@@ -1,8 +1,8 @@
 {
-  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. evolution-api é o nome interno do serviço da Evolution dela no projeto ml do Dokploy (o orquestrador confere na instalação, DEC-078).",
+  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. A Evolution dela é outro serviço do Dokploy, numa rede separada da do n8n: o n8n a chama pelo domínio automático, com HTTPS (DEC-080).",
   "hosts": [
     "token.actions.githubusercontent.com",
-    "evolution-api",
+    "ml-evolutionapi-7ab61e-187-127-49-110.sslip.io",
     "api.resend.com",
     "api.anthropic.com",
     "api.openai.com"

@@ -33,7 +33,7 @@ Levantamento feito em 01/12/2026 nos arquivos deste repositório:
 | O nome do Jean | quase todos os documentos | No público, "o dono" (ou um nome de exemplo); o privado continua com "o Jean" |
 | O número de WhatsApp e o e-mail do Jean | só nas variáveis do Dokploy (DEC-050); nunca no repositório | Nada a tirar; o público explica as variáveis, sem valor |
 | O domínio do e-mail de reserva (`duartecavalheiro.com`) | `docs/fase2/plano.md`, `docs/travas.md`, `docs/decisoes.md` | No público, "o domínio do dono, verificado no Resend" |
-| O endereço do n8n dela (o `sslip.io`, que traz o IP da VPS) | `docs/fase2/plano.md` | Só no privado; o público mostra um endereço de exemplo |
+| Os endereços do n8n e da Evolution dela (o `sslip.io`, que traz o IP da VPS) | `docs/fase2/plano.md`, `docs/decisoes.md`, `scripts/hosts_permitidos.json` e os workflows que chamam a Evolution | Só no privado; o público mostra um endereço de exemplo |
 | A VPS, o Bitwarden, o plano Max do Jean, os créditos do Console | `docs/fase2/plano.md`, `docs/travas.md`, `CLAUDE.md` | No público, como escolhas possíveis ("um gerenciador de senhas", "uma organização do Console com créditos"), sem o que é do Jean |
 | O histórico das decisões (DEC-001 em diante), as questões e as respostas do Jean | `docs/decisoes.md`, `docs/questoes-abertas.md` | Ficam só no privado. O público começa com as decisões de desenho, reescritas sem as respostas pessoais e sem os números das DEC daqui (DEC-072) |
 | As regras de trabalho do Jean (PR do iPad, orquestrador, o bloco do `saas-standards`) | `CLAUDE.md`, `.github/pull_request_template.md` | Ficam só no privado; o público tem um `CLAUDE.md` e um modelo de PR próprios, curtos |

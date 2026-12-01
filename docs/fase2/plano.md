@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-079; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-081; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -20,7 +20,7 @@ As decisões deste plano são as DEC-035 a DEC-079; o que falta o Jean decidir e
     manual), no endereço `https://ml-n8nwithpostgres-002353-187-127-49-110.sslip.io`, conta de dono com 2FA e o
     conector **"n8n Maria Luísa"** no Claude; vazio. As ferramentas de escrita do conector (criar, editar,
     publicar e as outras) ficam desligadas nas permissões do app; ficam a leitura e o `execute_workflow` (DEC-057);
-  - a **Evolution própria** no projeto `ml` está decidida (DEC-034, ADR 0011), mas ainda não instalada. Sem Telegram
+  - a **Evolution própria** no projeto `ml` está instalada desde 01/12/2026, com a instância `maria-luisa` criada e o número ainda não conectado (DEC-034, DEC-080). Sem Telegram
     em nenhum lugar (ADR 0011, item 5).
 - **O Supabase saiu** (ADR 0012, DEC-064): o Toada já roda no banco novo, e o projeto `marialuisa` de lá, vazio, é
   apagado pelo orquestrador. O banco dela nasce no Postgres do projeto `ml` (passo 1.1).
@@ -163,6 +163,8 @@ conector "n8n Maria Luísa" que as duas existem (o conector não mostra a senha)
    (trava 17).
 4. Desligar o que ela não usa: o Typebot, o Chatwoot, o RabbitMQ e o armazenamento de mídia em S3, se o template trouxer
    ligado. Fuso de Brasília.
+**Feito em 01/12/2026** (DEC-080): a v2.3.8, com o Postgres e o Redis próprios no projeto `ml`, sem porta publicada, sem guardar as conversas, sem Typebot, Chatwoot, OpenAI, Dify, n8n nem EvoAI. O n8n a chama pelo domínio automático, com HTTPS (`https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io`): ela é outro serviço do Dokploy, numa rede separada da do n8n.
+
 5. **A Evolution não guarda as conversas** (trava 19): nas variáveis do Dokploy, `DATABASE_SAVE_DATA_NEW_MESSAGE`,
    `DATABASE_SAVE_DATA_MESSAGE_UPDATE`, `DATABASE_SAVE_DATA_CONTACTS`, `DATABASE_SAVE_DATA_CHATS` e
    `DATABASE_SAVE_DATA_HISTORIC` em `false` (fica só a da instância), e sem sincronizar o histórico completo ao ler o
@@ -179,13 +181,13 @@ DEC-077)**
 3. **As travas do número:** no WhatsApp, ligar a confirmação em duas etapas e guardar o PIN no Bitwarden ("PIN do
    WhatsApp da Maria Luísa"); na conta da BR DID, ligar a verificação em duas etapas e o pagamento automático
    (DEC-074, DEC-076).
-4. Pelo gerenciador da Evolution (o endereço do 1.4, entrando com a chave geral), criar a instância **`maria-luisa`**.
+4. Pelo gerenciador da Evolution (o endereço do 1.4, entrando com a chave geral), criar a instância **`maria-luisa`**. **Feito em 01/12/2026**, sem ler o QR (DEC-080).
 5. No celular dela, WhatsApp › Aparelhos conectados › Conectar um aparelho, ler o QR da Evolution e conferir
    "conectado".
 6. Copiar o **token da instância** (não a chave geral) para a credencial **"Evolution (instância maria-luisa)"** do n8n
    (Header Auth, cabeçalho `apikey`), no lugar do `trocar-depois` (DEC-078). A chave geral nunca entra no n8n
-   (trava 17). Avisar o orquestrador: o 04 é ligado por PR, mudando `"active": true` no arquivo (DEC-073); ligado pela tela
-   do n8n, o vigia o veria diferente do git e o desligaria.
+   (trava 17). **Feito em 01/12/2026**; o 04 foi ligado por PR (DEC-080), e antes de o número ser conectado ele não muda
+   nada nem avisa.
 7. Configurar o webhook da instância para o endereço do workflow 20 (passo 3), só com o evento de mensagem que chega,
    sempre com um segredo que o 20 confere (DEC-047): o cabeçalho próprio, se a v2.3.8 mandar; senão, um caminho longo
    e aleatório no endereço do 20, guardado no Bitwarden.
@@ -319,22 +321,22 @@ no banco** (DEC-037), como no Toada.
 | 01 - Sistema - Falhas | Erro em qualquer workflow | `falhas` | `falhas` (só o workflow, o nó e o tipo, uma aberta por workflow e tipo); chama o 30 só quando a falha abre (a repetida não avisa de novo), e nunca para falha do próprio 30 |
 | 02 - Sistema - Limpeza | Todo dia às 3h30 | `missoes` | apaga o que passou dos 6 meses (trava 19, DEC-025) |
 | 03 - Sistema - Publicar manuais (GitHub) | Webhook, só a Action (token e OIDC) | nada | `manuais` (trava 11), inclusive o `projeto.md`, que o 17 lê |
-| 04 - Sistema - Vigiar o número | A cada 5 minutos; **desligado** até o token da instância (DEC-078) | a Evolution, só a rota da instância (`connectionState`) | `estado_geral` (pela `ml.conferir_numero`: sem resposta, só cai na segunda vez seguida); quando muda, chama o 30; fora do ar, nada sai da fila (trava 12) |
+| 04 - Sistema - Vigiar o número | A cada 5 minutos; ligado desde a DEC-080 (o token da instância já está na credencial) | a Evolution, só a rota da instância (`connectionState`) | `estado_geral` (pela `ml.conferir_numero`: sem resposta, só cai na segunda vez seguida); quando muda, chama o 30; fora do ar, nada sai da fila (trava 12) |
 | 05 - Sistema - Voltar à IA | De hora em hora, só com a reserva ligada ou a IA parada (DEC-069); **desligado** até as chaves do Claude e da OpenAI (DEC-078) | `estado_geral` | uma chamada mínima ao Claude (Haiku 5.5) e, com a IA parada, à OpenAI (`gpt-6-luna`); se responder, `estado_geral` (pela `ml.marcar_reserva` e `ml.marcar_ia_parada`) e chama o 30; as "sem resposta da IA" (`ml.mensagens_sem_resposta_ia`) vão de novo ao 21 quando ele existir |
-| 10 - Comandos - Criar missão | MCP | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
+| 10 - Comandos - Criar missão | MCP (Webhook, DEC-071) | `bloqueios`, `contatos`, `numeros_citados`, `nao_responder` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `mensagens` (a do lote, na fila), `comandos` (com as recusas), pela `ml.comando_criar_missao`; o banco normaliza os números e o HMAC sai no n8n; com "aprovar antes", chama o 30 com o código do lote (DEC-080) |
 | 11 - Comandos - Aprovar lote | MCP | `lotes` | `lotes`, `missoes`, `mensagens` (descarta as do lote recusado), `comandos` |
-| 12 - Comandos - Pausar missão | MCP | `missoes`, `contatos` | `missoes`, `lotes` (o agradecimento), `contatos` (inativos ao encerrar), `mensagens` (fila), `comandos` |
+| 12 - Comandos - Pausar missão | MCP | `missoes`, `contatos` | `missoes`, `lotes` (o agradecimento), `contatos` (inativos ao encerrar), `mensagens` (fila, com o texto do agradecimento), `comandos`, pela `ml.comando_pausar_missao` (DEC-080) |
 | 13 - Comandos - Parar tudo | MCP | nada | `estado_geral`, `comandos` |
-| 14 - Comandos - Pedir parecer | MCP | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos`; chama o 40 |
+| 14 - Comandos - Pedir parecer | MCP; entra na entrega 4, com o 40 (DEC-080) | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos`; chama o 40 |
 | 15 - Comandos - Mudar avisos | MCP | `missoes` | `avisos_preferencias`, `comandos` |
-| 16 - Comandos - Números que ela não responde | MCP (o 7º comando, no ADR 0009 desde 01/12/2026, DEC-060) e chamado pelo 17 | `nao_responder` | `nao_responder` (pela `ml.mudar_nao_responder`, que recusa o número do Jean), `comandos` |
+| 16 - Comandos - Números que ela não responde | MCP (o 7º comando, no ADR 0009 desde 01/12/2026, DEC-060) e chamado pelo 17 (o gatilho para o 17 entra com ele, DEC-080) | `nao_responder` | `nao_responder` (pela `ml.mudar_nao_responder`, que recusa o número do Jean), `comandos` |
 | 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só para conversa individual com o número do Jean (DEC-061); nunca exposto | `ordens_pendentes`, a cópia do `manuais/projeto.md` em `manuais`, `estado_geral` (a reserva) | `uso_ia`, `estado_geral` (a reserva); a IA traduz a ordem num dos comandos 10 a 16, em formato fixo; as que enviam ou mudam listas (inclusive retomar e encerrar) ficam em `ordens_pendentes` até o "pode" com o código, em 15 minutos; responde só no chat do Jean, fora da fila; `comandos` |
-| 18 - Comandos - Leitura do Projeto | MCP Server Trigger, no conector "n8n Maria Luísa (leitura)" (DEC-066); responde na hora | as ferramentas "Ler estado" (`ml.ler_estado()`) e "Ler conversa" (`ml.ler_conversa(contato)`), com o usuário `ml_leitura` | nada (nem `comandos`) |
+| 18 - Comandos - Leitura do Projeto | MCP Server Trigger, no conector "n8n Maria Luísa (leitura)" (DEC-066); responde na hora | as ferramentas "Ler estado" (`ml.ler_estado()`, com as recusas de cada comando desde o `004`) e "Ler conversa" (`ml.ler_conversa(contato)`), com o usuário `ml_leitura`; as duas consultas são fixas (DEC-080) | nada (nem `comandos`) |
 | 20 - Conversas - Receber mensagem | Webhook da Evolution, com o segredo (DEC-047) | `estado_geral`, `bloqueios`, `contatos`, `missoes` | `mensagens`, `bloqueios`, `contatos`, `uso_ia` (o classificador) (normaliza o número; se for o do Jean, chama o 17; se estiver na lista (pela `ml.registrar_ignorado`), descarta; depois, as 4 conferências fixas antes da IA e a confirmação do opt-out pela `ml.pode_confirmar_saida`) |
 | 21 - Conversas - Responder | Chamado pelo 20, pelo 23 e pelo 05 | `manuais`, `missoes`, a conversa, `estado_geral` (a reserva) | `mensagens` (na fila, ou a que chegou marcada "sem resposta da IA" se as duas IAs pararam), `campos_extraidos`, `uso_ia`, `estado_geral` (a reserva e a parada); chama o 30 quando a reserva ou a parada mudam |
 | 22 - Conversas - Enviar | A cada minuto | `estado_geral`, `bloqueios`, `missoes`, `lotes`, `contatos` | `mensagens` (enviada, retida ou descartada); chama o 30 se retém |
 | 23 - Conversas - Lembrar | Todo dia às 10h | `contatos`, `missoes`, `estado_geral` (a reserva) | chama o 21 com "lembrar ou não" (DEC-031); `uso_ia` |
-| 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento de uma lista fixa | o canal (`ml.canal_do_aviso`: WhatsApp com o número no ar; senão, e-mail) | manda pelo WhatsApp (se falhar, pelo e-mail do Resend) e anota em `avisos` (`ml.registrar_aviso`); o texto sai de uma lista fixa, sem conversa (DEC-078) |
+| 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento de uma lista fixa | o canal (`ml.canal_do_aviso`: WhatsApp com o número no ar; senão, e-mail) | manda pelo WhatsApp (se falhar, pelo e-mail do Resend) e anota em `avisos` (`ml.registrar_aviso`); o texto sai de uma lista fixa, sem conversa (DEC-078); o código do lote que espera aprovação só vai ao Jean por aqui (`lote_para_aprovar`, DEC-080) |
 | 31 - Avisos - Resumo | De hora em hora; manda só nas missões com resumo pedido, na hora escolhida | `missoes`, `avisos_preferencias` | `avisos` |
 | 40 - Parecer - Montar parecer | Chamado pelo 14 e pelo 41 | `campos_extraidos`, `contatos`, `estado_geral` (a reserva) | `pareceres`, `missoes`, `uso_ia`, `estado_geral` (a reserva) |
 | 41 - Parecer - Vigiar prazos | De hora em hora | `missoes`, `contatos` | `contatos` (`sem_resposta`), chama o 40 |
@@ -545,6 +547,14 @@ flowchart TD
   da anterior. **A entrega 2 sai em dois PRs** (DEC-073): o A (o pipeline, o `001`, o `002` e os 00 a 03) e, em
   seguida, o B (o 04, o 05, o 30 e o 01 chamando o 30), com as credenciais pelo nome; o que depende de chave que ainda
   não existe fica pronto e desligado até ela existir.
+- **A entrega 3 sai em três PRs** (DEC-080): (1) a Evolution nova, os comandos 10 a 13, 15 e 16 e a leitura 18; (2) o
+  20 e o 22, com o webhook da instância e o segredo da DEC-047; (3) o 21, o 17 e o 23, com o 05 mandando ao 21. O 14
+  entra na entrega 4, com o 40.
+- **A entrega 5 aplica a DEC-081 no `manuais/projeto.md`:** existe uma Maria Luísa só; o Projeto fala em primeira
+  pessoa do que aconteceu no WhatsApp ("mandei", "ele me respondeu"), sempre a partir do registro no banco, nunca de
+  memória, e o que não estiver registrado ela diz que não tem como saber. A mesma entrega escreve no manual os campos
+  novos dos comandos: o texto da mensagem do lote no "criar missão" e o do agradecimento no "pausar missão", e como
+  ler as recusas na "Ler estado" (a `posicao` conta da primeira da lista como 0; `-1` é número repetido) (DEC-080).
 - **A Fase 2 termina** quando a primeira missão de verdade chega ao parecer e o Jean decide. As correções dele viram
   PRs nos manuais (DEC-006).
 

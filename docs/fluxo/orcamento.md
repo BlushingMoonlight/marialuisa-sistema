@@ -36,9 +36,9 @@ transição cabe num comando, por um campo dele:
 
 | Comando | Campo | O que faz |
 | --- | --- | --- |
-| criar missão | `origem` (opcional) | Cria a missão. Com `origem`, põe um **lote novo na missão de origem** (DEC-031): a retomada (de "parecer pronto" volta a "em andamento") ou um recado do Jean a um contato no meio da missão. Missão encerrada não se retoma |
+| criar missão | `origem` (opcional), a mensagem do lote | Cria a missão e põe a mensagem do lote na fila (DEC-080). Com `origem`, põe um **lote novo na missão de origem** (DEC-031): a retomada (de "parecer pronto" volta a "em andamento") ou um recado do Jean a um contato no meio da missão. Missão encerrada não se retoma |
 | aprovar lote | `codigo`, `decisao` (aprovar ou recusar) | Libera o lote que o Jean viu, pelo código; recusar o primeiro lote encerra a missão, recusar um lote seguinte só descarta aquele lote (DEC-031) |
-| pausar missão | `acao` (pausar, retomar ou encerrar), `agradecer` (sim ou não), `escolhidos` | Pausa, retoma ou encerra; ao encerrar, `agradecer` manda um agradecimento a todos os contatos com resposta, menos os `escolhidos` |
+| pausar missão | `acao` (pausar, retomar ou encerrar), `agradecer` (sim ou não), `escolhidos`, a mensagem do agradecimento | Pausa, retoma ou encerra; ao encerrar, `agradecer` manda o agradecimento a todos os contatos com resposta, menos os `escolhidos`; sem a mensagem, recusa (DEC-080) |
 | parar tudo | `ligado` (sim ou não) | Liga ou desliga a parada geral |
 | pedir parecer | a missão | Gera o parecer na hora |
 | mudar avisos | a missão, a preferência | Muda como e quando o Jean é avisado naquela missão; não envia nada a ninguém |
@@ -75,7 +75,7 @@ flowchart TD
   HO -->|"não"| M["Primeira mensagem, pelo manual, sem falar do Jean"]
   M --> C["Comando criar missão"]
   C --> X{"O n8n confere: briefing completo, número bloqueado, número já em missão ativa, número vindo de uma conversa, horário"}
-  X -->|"algum problema"| VOLTA["Recusa o contato e diz por quê; o Projeto mostra ao Jean"]
+  X -->|"algum problema"| VOLTA["Recusa o contato e diz por quê (a posição e o motivo); o Projeto lê e mostra ao Jean"]
   X -->|"tudo certo"| G[("Grava missão, contatos e o primeiro lote")]
 ```
 
