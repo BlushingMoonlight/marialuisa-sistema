@@ -1,0 +1,307 @@
+{
+  "name": "30 - Avisos - Avisar o Jean",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Avisar o Jean\n\nChamado pelos outros workflows com um **evento** de uma lista fixa (falha, número caiu ou voltou, a reserva da IA). Monta o texto aqui, sem texto de conversa, e manda:\n- pelo **WhatsApp dela** ao número do Jean, quando o número dela está no ar;\n- senão, ou se o WhatsApp falhar, pelo **e-mail de reserva** (Resend, DEC-046).\n\nO canal vem do banco (ml.canal_do_aviso). O \"parar tudo\" não segura aviso ao Jean. Anota o aviso (evento e canal, sem o texto) em ml.avisos. Uma falha deste workflow vai ao 01, que não chama o 30 de volta.",
+        "height": 300,
+        "width": 460
+      },
+      "id": "b2a3d8e0-e106-47d0-a29d-742f68c837ad",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "evento",
+              "type": "string"
+            },
+            {
+              "name": "missao_id",
+              "type": "string"
+            },
+            {
+              "name": "detalhe",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "8ce1a82d-1873-4f2f-a303-f8a480f57f6c",
+      "name": "Receber o aviso",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Monta o aviso a partir de um evento de uma lista fixa (DEC-031, DEC-069). Nunca leva texto de conversa: o detalhe\n// só traz o que os outros workflows mandam do banco (o nome de um workflow e o tipo de uma falha), limpo aqui.\nconst e = $input.first().json || {};\nconst evento = /^[a-z_0-9]{1,40}$/.test(String(e.evento || '')) ? String(e.evento) : 'aviso';\nconst detalhe = String(e.detalhe || '').replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 200);\nconst missao = /^[0-9]{1,18}$/.test(String(e.missao_id || '')) ? String(e.missao_id) : '';\nconst TEXTOS = {\n  falha: ['Uma falha nova', 'Uma falha nova num workflow: ' + detalhe + '. A mesma falha não avisa de novo enquanto estiver aberta. Veja no Projeto, pela \"Ler estado\".'],\n  numero_caiu: ['O número dela caiu', 'O número dela não está conectado na Evolution. Os envios pararam e ficam na fila até ele voltar. Confira o aparelho do número e a conexão.'],\n  numero_voltou: ['O número dela voltou', 'O número dela voltou a ficar conectado. Os envios na fila seguem as travas de sempre.'],\n  ia_80: ['Os créditos do Claude passaram de 80%', 'O gasto do mês passou de 80% dos créditos do Claude. Quando acabarem, a OpenAI assume até eles voltarem.'],\n  ia_reserva: ['A OpenAI assumiu', 'Os créditos do Claude do mês acabaram. A OpenAI assumiu as conversas até eles voltarem.'],\n  ia_voltou: ['O Claude voltou', 'Os créditos do Claude voltaram. As conversas voltaram ao Claude.'],\n  ia_parada: ['A IA parou', 'O Claude e a OpenAI estão fora. As mensagens que chegam ficam esperando resposta, e as palavras fixas seguem funcionando.'],\n  ia_destravou: ['A IA voltou', 'Uma das IAs voltou a responder. As mensagens que esperavam são respondidas na ordem em que chegaram.'],\n};\nconst [assunto, texto] = TEXTOS[evento] || ['Aviso da Maria Luísa', 'Aviso: ' + evento + (detalhe ? ' (' + detalhe + ')' : '') + '.'];\nreturn [{ json: { evento, missao, assunto: 'Maria Luísa: ' + assunto, texto: 'Maria Luísa. ' + texto } }];\n"
+      },
+      "id": "5bd3079d-ec7d-4853-9764-3c5796a7c1f3",
+      "name": "Montar o aviso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.canal_do_aviso() AS canal;",
+        "options": {}
+      },
+      "id": "9b11a78a-ef9c-430b-a80c-1e842d17e843",
+      "name": "Ver o canal",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ac9ebd5a-28b6-4c19-8049-9a6fe81783e3",
+              "leftValue": "={{ $json.canal === 'whatsapp' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "69d88f36-5d19-4ab7-85f5-c9016b8b5efa",
+      "name": "Pelo WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution-api:8080/message/sendText/maria-luisa",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $env.ML_JEAN_WHATSAPP, text: $('Montar o aviso').first().json.texto }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "fada0b84-7f15-4c71-84a3-e1df3396342f",
+      "name": "Mandar pelo WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Evolution (instância maria-luisa)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.registrar_aviso($1, 'whatsapp', NULLIF($2, '')::bigint) AS id;",
+        "options": {
+          "queryReplacement": "={{ [ $('Montar o aviso').first().json.evento, $('Montar o aviso').first().json.missao ] }}"
+        }
+      },
+      "id": "13494cd9-ba47-4a5d-a226-4e30a68cda67",
+      "name": "Anotar (WhatsApp)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        120
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'Maria Luísa <maria-luisa@duartecavalheiro.com>', to: [$env.ML_JEAN_EMAIL], subject: $('Montar o aviso').first().json.assunto, text: $('Montar o aviso').first().json.texto }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "e89b1155-3052-42ae-ba61-a783cfecb211",
+      "name": "Mandar por e-mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Resend (aviso de reserva)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.registrar_aviso($1, 'email', NULLIF($2, '')::bigint) AS id;",
+        "options": {
+          "queryReplacement": "={{ [ $('Montar o aviso').first().json.evento, $('Montar o aviso').first().json.missao ] }}"
+        }
+      },
+      "id": "87fcab5e-b57c-4a27-8d28-926494da2926",
+      "name": "Anotar (e-mail)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o aviso": {
+      "main": [
+        [
+          {
+            "node": "Montar o aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar o aviso": {
+      "main": [
+        [
+          {
+            "node": "Ver o canal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver o canal": {
+      "main": [
+        [
+          {
+            "node": "Pelo WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pelo WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Mandar pelo WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mandar por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar pelo WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Anotar (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mandar por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar por e-mail": {
+      "main": [
+        [
+          {
+            "node": "Anotar (e-mail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": false,
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

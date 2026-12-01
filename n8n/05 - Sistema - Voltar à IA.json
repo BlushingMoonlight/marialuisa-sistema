@@ -1,0 +1,583 @@
+{
+  "name": "05 - Sistema - Voltar à IA",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.mensagens_sem_resposta_ia) são mandadas de novo ao 21 quando ele existir (entrega 3). **Fica desligado** até as chaves do Claude e da OpenAI existirem (DEC-073).",
+        "height": 340,
+        "width": 460
+      },
+      "id": "985306db-aafb-4182-bdf2-1ab41b358aa7",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1,
+              "triggerAtMinute": 23
+            }
+          ]
+        }
+      },
+      "id": "c2dfb378-e11d-4220-a7bc-40a8e7881610",
+      "name": "De hora em hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ia_reserva, ia_parada FROM ml.estado_geral WHERE id;",
+        "options": {}
+      },
+      "id": "29cea9ca-beeb-46cd-8301-1431a0581a7d",
+      "name": "Ler o estado da IA",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "71c6adc2-36f7-4d5d-9e95-f4847f358bce",
+              "leftValue": "={{ $json.ia_reserva === true || $json.ia_parada === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fd0f91b0-f2b3-451c-bcc7-868d1d9e2906",
+      "name": "Reserva ou parada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 16, thinking: { type: 'disabled' }, messages: [ { role: 'user', content: 'ok' } ] }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "3fa04586-205d-468c-b090-20fca6d28f71",
+      "name": "Tentar o Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "API do Claude (Maria Luísa)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_reserva(false) AS reserva_mudou, ml.marcar_ia_parada(false) AS parada_mudou;",
+        "options": {}
+      },
+      "id": "9cf9f5d2-e612-4f7c-b476-5c072b3fca7a",
+      "name": "Desligar a reserva e a parada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        120
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Um aviso para cada coisa que mudou (DEC-069): o Claude voltou e, se a IA estava parada, que ela voltou.\nconst r = $input.first().json || {};\nconst out = [];\nif (r.reserva_mudou === true) out.push({ json: { evento: 'ia_voltou' } });\nif (r.parada_mudou === true) out.push({ json: { evento: 'ia_destravou' } });\nreturn out;\n"
+      },
+      "id": "ea1b4368-dd31-4d18-b91d-c117fde44bed",
+      "name": "Montar os avisos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "bf2a63c4-0a8f-4664-98f7-ac4d598bc420",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "486791eb-c389-4ddf-ab53-ff98fa8d1886",
+              "leftValue": "={{ $('Ler o estado da IA').first().json.ia_parada === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c92008c-6be1-4d7e-bc05-ced0c1069bbb",
+      "name": "A IA está parada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-6-luna', max_completion_tokens: 16, messages: [ { role: 'user', content: 'ok' } ] }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "66667aa1-948c-4295-94dd-1f94bdf8623a",
+      "name": "Tentar a OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        360
+      ],
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI (áudio e reserva)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ea6cc910-ff52-4c43-99a7-f133db61ee8c",
+              "leftValue": "={{ !$json.error && Array.isArray($json.choices) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4759e85c-7778-420c-a875-16d5cd0a4a60",
+      "name": "A OpenAI respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_ia_parada(false) AS mudou;",
+        "options": {}
+      },
+      "id": "f658f312-9b5e-45d0-9b8f-3d1d9fabe06f",
+      "name": "Desligar a parada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1540,
+        340
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0569975b-3ad4-4eb5-8078-84f19f1fab64",
+              "leftValue": "={{ $json.mudou === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "97089ce2-526c-4366-b52e-ee8b75cb671a",
+      "name": "A parada mudou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'ia_destravou' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "c31cbc8c-9e93-40ca-9f8a-235f8ca5feac",
+      "name": "Avisar que a IA voltou",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "De hora em hora": {
+      "main": [
+        [
+          {
+            "node": "Ler o estado da IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o estado da IA": {
+      "main": [
+        [
+          {
+            "node": "Reserva ou parada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserva ou parada?": {
+      "main": [
+        [
+          {
+            "node": "Tentar o Claude",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tentar o Claude": {
+      "main": [
+        [
+          {
+            "node": "Desligar a reserva e a parada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "A IA está parada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desligar a reserva e a parada": {
+      "main": [
+        [
+          {
+            "node": "Montar os avisos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar os avisos": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A IA está parada?": {
+      "main": [
+        [
+          {
+            "node": "Tentar a OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tentar a OpenAI": {
+      "main": [
+        [
+          {
+            "node": "A OpenAI respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A OpenAI respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Desligar a parada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Desligar a parada": {
+      "main": [
+        [
+          {
+            "node": "A parada mudou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A parada mudou?": {
+      "main": [
+        [
+          {
+            "node": "Avisar que a IA voltou",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": false,
+    "errorWorkflow": "nome:01 - Sistema - Falhas"
+  }
+}

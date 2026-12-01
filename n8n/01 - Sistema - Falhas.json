@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nO aviso ao Jean (o workflow 30, só quando a falha abre e nunca para falha do próprio 30) entra com o 30.",
+        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a repetida não avisa de novo, e a falha do próprio 30 nunca chama o 30 (DEC-038).",
         "height": 260,
         "width": 420
       },
@@ -62,6 +62,102 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6dace226-3817-433e-8611-2be5f832f628",
+              "leftValue": "={{ $json.r && $json.r.nova === true && !String($('Montar a falha').first().json.workflow_nome).startsWith('30 - ') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c6865578-bb05-49fc-82f0-dfc1f89ad599",
+      "name": "Falha nova e não é do 30?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'falha' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ $('Montar a falha').first().json.workflow_nome + ' (' + $('Montar a falha').first().json.tipo + ')' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "b1e300da-b8bf-4265-9b15-17d6a930cfde",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        280
+      ]
     }
   ],
   "connections": {
@@ -85,6 +181,29 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Gravar a falha": {
+      "main": [
+        [
+          {
+            "node": "Falha nova e não é do 30?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falha nova e não é do 30?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

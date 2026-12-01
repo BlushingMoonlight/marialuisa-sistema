@@ -12,7 +12,7 @@
 // Bitwarden). --trocar <arquivo>: os workflows listados (um nome por linha) ganham um caminho novo (o PR que pede a troca
 // muda o n8n/trocar-caminho.txt). O caminho nunca é impresso no log.
 import fs from 'node:fs'; import path from 'node:path';
-import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverNomes, ordenarPorDependencias, nomesChamados, diferencaDoVivo, aplicarCaminhos } from './n8n_api.mjs';
+import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverNomes, ordenarPorDependencias, nomesChamados, nomeDoErro, diferencaDoVivo, aplicarCaminhos } from './n8n_api.mjs';
 
 // O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Comida - Refei\303\247\303\243o.json").
 function desfazerAspasDoGit(s) {
@@ -42,7 +42,10 @@ else if (args[0] === '--lista') {
   arquivos = linhas.filter(f => f.startsWith('n8n/') && f.endsWith('.json'));
 } else { console.log('Uso: node scripts/publicar_n8n.mjs --lista arquivo.txt | --todos [--infra | --resto] [--diferentes]'); process.exit(1); }
 const filtro = args.includes('--infra') ? 'infra' : (args.includes('--resto') ? 'resto' : '');
-const ehInfra = f => /^0[01] - /.test(path.basename(f));
+// O 00 e o 01 vão antes do SQL, junto com os workflows que eles chamam (o 01 chama o 30).
+const infraBase = fs.readdirSync('n8n').filter(f => /^0[01] - .*\.json$/.test(f));
+const chamadosPelaInfra = new Set(infraBase.flatMap(f => nomesChamados(JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')))));
+const ehInfra = f => /^0[01] - /.test(path.basename(f)) || chamadosPelaInfra.has(path.basename(f, '.json'));
 if (filtro) arquivos = arquivos.filter(f => (filtro === 'infra') === ehInfra(f));
 if (!arquivos.length) { console.log('Nenhum workflow para publicar.'); process.exit(0); }
 exigirConfig();
@@ -93,9 +96,11 @@ let fila;
 try { fila = ordenarPorDependencias(arquivos.map(arq => ({ arq, w: JSON.parse(fs.readFileSync(arq, 'utf8')) }))); }
 catch (e) { console.log(`::error title=Publicação::${e.message}`); process.exit(1); }
 const falhou = new Set();
+const segundaPassada = [];   // os que foram publicados sem o workflow de erro, porque ele ainda não existia
 for (const { arq, w: lido } of fila) {
   try {
-    const resolvido = resolverNomes(lido, vivos);
+    const resolvido = resolverNomes(lido, vivos, true);
+    if (nomeDoErro(lido) && !resolvido.settings.errorWorkflow) segundaPassada.push(lido);
     let alvo = resolvido.id && vivos.find(v => v.id === resolvido.id);
     if (!alvo) {
       const mesmos = vivos.filter(v => v.name === resolvido.name);
@@ -132,5 +137,19 @@ for (const { arq, w: lido } of fila) {
     falhou.add(lido.name);
     problema(`n8n ${arq}`, e.message);
   }
+}
+// Segunda passada: liga o workflow de erro que agora existe (só a configuração muda).
+for (const lido of segundaPassada) {
+  try {
+    const vivo = vivos.find(v => v.name === lido.name);
+    const atual = await api('GET', '/workflows/' + vivo.id);
+    const settings = { ...(atual.settings || {}), errorWorkflow: resolverNomes(lido, vivos).settings.errorWorkflow };
+    const corpo = corpoWorkflow({ ...atual, settings });
+    const ativo = !!atual.active;
+    if (ativo) await api('POST', `/workflows/${vivo.id}/deactivate`).catch(() => {});
+    await api('PUT', `/workflows/${vivo.id}`, corpo);
+    if (ativo) await ativar(vivo.id, lido.name);
+    console.log(`::notice title=n8n::${lido.name}: workflow de erro ligado na segunda passada`);
+  } catch (e) { problema(`n8n ${lido.name}`, 'segunda passada: ' + e.message); }
 }
 if (falhas) { console.log(`${falhas} problema(s) na publicação. Veja as linhas vermelhas acima.`); process.exit(1); }

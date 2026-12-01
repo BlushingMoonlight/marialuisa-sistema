@@ -26,4 +26,5 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `09_limpeza.sql` | Os 6 meses: o texto, os campos, o parecer, o número e a pessoa física saem; o bloqueio fica (DEC-025, DEC-031) |
 | `10_reserva.sql` | O aviso dos 80% uma vez por ciclo, só com o gasto do Claude; a reserva e a parada avisam uma vez (DEC-069) |
 | `11_falhas_e_parecer.sql` | A falha aberta avisa uma vez; a citação do parecer com até 200 letras (DEC-038, trava 10) |
+| `12_avisos.sql` | O canal do aviso (e-mail com o número fora, WhatsApp no ar, mesmo com o "parar tudo"), o aviso anotado só com um evento fixo e as mensagens sem resposta da IA em ordem (DEC-069, DEC-078) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |
