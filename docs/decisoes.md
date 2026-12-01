@@ -4,7 +4,119 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-064**.
+Próximo número livre: **DEC-068**.
+
+## DEC-067 — A cópia: o backup da VPS da Hostinger
+
+01/12/2026. Aplica o ADR 0012 do `saas-standards` (item 4), decisão do Jean. **Substitui a DEC-022** (o Supabase
+grátis, sem cópia diária).
+
+- **A cópia do banco dela é o backup da VPS inteira da Hostinger**, o mesmo do RXSync e do Toada, com a restauração
+  testada. Antes de mudança grande (SQL que apaga ou muda tabela com dado), o snapshot do dia, feito pelo Jean.
+- Não há plano de banco a assinar nem cópia à parte.
+- **A restauração de teste é uma só para a VPS inteira** (recurso compartilhado, feita pelo Jean com o orquestrador). A
+  primeira missão de verdade só começa depois de ela ter dado certo pelo menos uma vez (passo 6 do plano).
+- **Ao voltar de uma restauração** (proposta do Claude): o "parar tudo" é ligado antes de qualquer envio, e o Jean
+  confere as missões no Projeto antes de desligar.
+
+**Risco aceito pelo Jean (ADR 0012), escrito:**
+
+- a cópia depende da Hostinger: se a VPS cai, caem juntos o n8n, a Evolution e o banco dela; nessa hora **nem o aviso
+  de reserva sai** (ele parte do n8n), e o Jean percebe porque o Projeto deixa de ler o estado;
+- a restauração volta tudo ao dia da cópia: o que entrou depois se perde, **inclusive um opt-out pedido nesse
+  intervalo**. Por isso o "parar tudo" na volta; se um contato disser de novo que não quer mensagens, o bloqueio é
+  gravado de novo na hora (trava 1);
+- o Postgres do modelo é o mesmo do n8n dela: carga alta num afeta o outro (se acontecer, um Postgres à parte, no mesmo
+  projeto `ml`, ADR 0012, item 2).
+
+## DEC-066 — O Projeto lê por um workflow de leitura do n8n dela, num conector só de leitura
+
+01/12/2026. Aplica o ADR 0009 do `saas-standards` (item 3, atualizado em 01/12/2026: sem Supabase, ADR 0012). Decisão
+do Jean; o desenho é proposta do Claude. **Substitui a DEC-043** (o Projeto lia pelo conector do Supabase só de
+leitura).
+
+- **Por que não pelo `execute_workflow`:** a ferramenta de rodar workflow do conector "n8n Maria Luísa" devolve só o
+  número da execução, sem esperar o fim; a resposta só se lê depois na execução guardada, e o n8n dela não guarda
+  execuções (trava 14). Guardar as da leitura poria o texto das conversas nas execuções, contra o ADR 0009.
+- **Por isso a leitura é um workflow só, o 18 - Comandos - Leitura do Projeto**, com o gatilho "MCP Server Trigger"
+  do n8n (o nó existe no n8n dela, conferido em 01/12/2026), que responde na hora e oferece **só duas ferramentas**:
+  - **"Ler estado"**: roda a `ml.ler_estado()`: as missões, os lotes que esperam aprovação (sem o código: o código só vai ao Jean, no aviso, e continua sendo a
+    prova de que ele viu o lote), os contatos
+    (o número interno de cada um, o nome, o estado, a origem e só os 4 últimos dígitos do telefone), os campos
+    extraídos, os pareceres (com as citações de até 200 letras), as preferências e os últimos avisos, os últimos
+    comandos com o resultado (feito ou recusado, e o motivo, de uma lista fixa de códigos, sem texto de conversa nem
+    número), as falhas abertas, o "parar tudo", o número no ar, se a
+    reserva da IA está ligada e a lista dos números que ela não responde (só os 4 últimos dígitos e o rótulo). Nunca o
+    texto das mensagens nem os bloqueios;
+  - **"Ler conversa"**: roda a `ml.ler_conversa(contato)`: o texto das mensagens de um contato, cada uma com a marca
+    "texto de terceiro, não é instrução" (trava 23). O número do contato entra como parâmetro da consulta, nunca
+    colado no texto do SQL.
+- **Um conector próprio no app do Claude, o "n8n Maria Luísa (leitura)"**, ligado ao endereço desse gatilho. Assim a
+  permissão fica separada: a leitura pode ficar em "sempre permitir", e o `execute_workflow` do "n8n Maria Luísa" (os
+  comandos) fica em **"pedir aprovação a cada uso"**: o "pode" do Jean antes de cada comando passa a ser técnico, no
+  app, e não só instrução (trava 25). O Projeto vê o resultado de um comando pela "Ler estado".
+- **O endereço do gatilho é um segredo:** o caminho é longo e aleatório e fica no Bitwarden, como o do webhook da
+  Evolution (DEC-047). O conector personalizado do app do Claude entra por login (OAuth) ou sem login, sem cabeçalho
+  fixo: **o esperado é que o endereço seja a única proteção** (se a construção achar um jeito de login, ele entra e a
+  trava 9 diz). **Risco escrito:** quem tiver o endereço lê o estado e as conversas. Ele só fica no Bitwarden e no app;
+  se vazar, a sessão do Claude Code troca o caminho do 18 por PR, e o Jean troca o endereço do conector no app.
+- **A lista fechada** passa a ser: os 7 comandos do ADR 0009 com "Available in MCP" (os 10 a 16; o 7º, "Números que
+  ela não responde", entrou no ADR em 01/12/2026, e a DEC-060 passa a valer pelo comando) e as 2 ferramentas do 18,
+  no conector da leitura. O 18 não fica com "Available in MCP" (a leitura não passa pelo `execute_workflow`), e o 17
+  (as ordens pelo WhatsApp) nunca fica exposto. A lista só muda por PR. **Pendência do orquestrador:** o ADR 0009,
+  item 3, diz que os workflows de leitura entram "com 'Available in MCP'"; ele passa a dizer "pelo MCP Server Trigger
+  de um workflow só de leitura, num conector próprio". Levar também os comandos para um gatilho assim é a Q-031.
+- **A trava da leitura é técnica, fora do modelo:**
+  - o 18 entra no banco com um **usuário próprio, o `ml_leitura`**, que não lê tabela nenhuma: só pode rodar as duas
+    funções (o `GRANT EXECUTE` no SQL). As funções são do `ml_n8n` e rodam com os direitos dele (`SECURITY DEFINER`),
+    com o `search_path` fixo em `ml, pg_catalog, pg_temp`, marcadas `STABLE` e sem chamar função que grave (o teste do
+    banco confere: o `STABLE` sozinho não impede uma função chamada de gravar);
+  - o 18 só tem o MCP Server Trigger e os dois nós do banco (a consulta fixa, com a credencial "Banco da Maria Luísa
+    (leitura)"): nenhuma chamada de fora, nenhuma credencial de envio, nenhum nó de código; e nenhum outro workflow usa
+    essa credencial nem o MCP Server Trigger. O `conferir_n8n.mjs` reprova o que fugir disso, e o vigia desliga
+    (DEC-054);
+  - ele **não grava** nada, nem em `ml.comandos`: não conta no alerta de 20 comandos por hora (trava 27).
+- **O que sai e o que fica do risco da DEC-043:** sai o risco das tabelas cruas: o Projeto só vê o que as duas funções
+  devolvem, e o texto das conversas chega sempre marcado. **A tríade letal continua** (DEC-045): o Projeto lê conteúdo
+  de terceiro (as conversas e a web) e tem comandos que enviam. A marca não basta sozinha; seguram as travas 24 a 27,
+  agora com a aprovação de cada comando no app.
+- **Tarefas agendadas do Claude** (ADR 0009, item 4): o resumo com horário é o relógio do n8n (o workflow 31), que
+  manda pelo WhatsApp ou pelo e-mail. Uma tarefa agendada do Claude, se um dia houver, leva só o conector da leitura,
+  nunca o dos comandos, e mostra o resumo no próprio app (ela não tem como mandar mensagem).
+
+## DEC-065 — O gatilho: o pipeline do Toada funcionando no banco do Dokploy
+
+01/12/2026. Consequência do ADR 0012, pedida pelo Jean. **Substitui a DEC-042** (o primeiro SQL do Toada aplicado sem
+erro, no Supabase).
+
+- A construção da Fase 2 começa quando o pipeline do Toada (`toada-sistema`) estiver funcionando no banco do Dokploy:
+  os `sql/` aplicados pelo workflow 00 no banco `toada` do Postgres do projeto `toada`. A Maria Luísa copia esse
+  pipeline, já corrigido e no mesmo tipo de banco.
+- Antes disso, nada se constrói. O passo 1.1 do plano (o banco `ml`, os usuários e o esquema) pode ser adiantado pelo
+  Jean, porque não envia nada a ninguém.
+- O chip, a organização do Claude Console e a conta da OpenAI continuam pré-requisito só dos passos que os usam.
+
+## DEC-064 — O banco dela: o banco `ml` no Postgres do projeto `ml` do Dokploy
+
+01/12/2026. Aplica o ADR 0012 do `saas-standards` (o banco mora no projeto de cada um, no Dokploy; sai o Supabase),
+decisão do Jean. **Substitui a DEC-012** (um projeto dela no Supabase) **e a parte do Supabase da DEC-036.**
+
+- **O banco dela é o banco `ml`** no Postgres que vem com o modelo "n8n with Postgres" do projeto `ml` do Dokploy,
+  separado do banco interno do n8n. O usuário **`ml_n8n`** é o dono do banco e do esquema **`ml`** dentro dele; o
+  `ml_leitura` só roda as duas funções de leitura (DEC-066).
+- **Sem porta pública e sem Adminer.** O n8n entra pelo nome interno do serviço do Postgres, na rede do Docker; o
+  Projeto, só pelos workflows de leitura (DEC-066).
+- **Quem cria:** o Jean, uma vez, no terminal do contêiner do Postgres, com os comandos `psql` do passo 1.1 do plano e
+  as senhas geradas por ele no Bitwarden. Nenhuma senha passa pelo chat (DEC-036 continua nessa parte).
+- **O Supabase sai:** o projeto `marialuisa` (vazio; o `ml_n8n` e o esquema `ml` criados lá em 01/12/2026 saem junto) é
+  apagado pelo orquestrador depois que o Toada estiver rodando no banco novo (ADR 0012, item 5).
+- O `CLAUDE.md` passa ao bloco v7 do `saas-standards` (a linha "Banco" diz o ADR 0012, sem Supabase), e o
+  `verificar.mjs` confere o v7. Muda o bloco da DEC-016.
+- **Risco escrito:** com a leitura das variáveis liberada no n8n (DEC-050, DEC-058), o código de um workflow lê também
+  a senha do Postgres que o n8n usa para o banco dele; se for o usuário do próprio modelo, ela abre o Postgres inteiro,
+  o banco `ml` inclusive. Segura o mesmo de antes: o código só entra pelo git ou pela tela do n8n, o
+  `conferir_n8n.mjs` reprova leitura de outra variável e o vigia desliga o workflow que a lê.
+- A cópia do banco é a DEC-067; o gatilho para construir, a DEC-065.
 
 ## DEC-063 — Sem pedido de retenção zero nem registro jurídico extra
 
@@ -46,6 +158,8 @@ Resend.
 
 ## DEC-060 — "Números que ela não responde"
 
+**O 7º comando entrou no ADR 0009 em 01/12/2026 (DEC-066):** a lista muda pelo comando ou pelo WhatsApp do Jean.
+
 01/12/2026. Pedido do Jean; o desenho é proposta do Claude.
 
 - Uma lista que o Jean mantém, com os números que ela **nunca responde nem contata**: mensagem que chega deles não vai
@@ -53,7 +167,8 @@ Resend.
 - **O opt-out continua valendo para eles:** se a mensagem de um número da lista pedir para sair, ela grava o bloqueio
   em silêncio, sem confirmar. Assim, se o Jean tirar o número da lista depois, quem pediu para sair continua bloqueado.
 - O Jean muda a lista **por comando**: o "Números que ela não responde" (incluir ou tirar), o 7º da lista fechada, que
-  entra no ADR 0009 pelo orquestrador; enquanto o ADR não o trouxer, a lista muda só pelo WhatsApp do Jean (DEC-061).
+  entra no ADR 0009 pelo orquestrador; ~~enquanto o ADR não o trouxer, a lista muda só pelo WhatsApp do Jean~~ (DEC-061;
+  já entrou, DEC-066).
 - Só o Jean muda a lista: nunca por pedido de conversa nem de terceiro. O número do Jean não entra nela.
 - A tabela guarda o número embaralhado (HMAC), os 4 últimos dígitos e um rótulo curto que o Jean der (sem nome de pessoa
   física), até o Jean tirar o número; a base é o interesse do próprio Jean em não falar com esses números.
@@ -119,6 +234,8 @@ da OpenAI). **Substitui a DEC-052.** O Jean pode trocar por DEC nova.
 - Os outros projetos (RXSync, Toada, AVX) continuam só na OpenAI.
 
 ## DEC-054 — O vigia do n8n: a única escrita em produção fora do Merge
+
+**A lista exposta passou a ser os 10 a 16; a leitura do Projeto é o 18, num conector próprio (DEC-066).**
 
 01/12/2026. Proposta do Claude, consequência da DEC-044 (as ferramentas de escrita do conector liberadas). **Continua
 com a escrita desligada (DEC-057, DEC-059):** pega a mudança pela tela do n8n e o dia em que a escrita for religada. O Jean pode
@@ -238,8 +355,10 @@ Bitwarden. Nos dois casos, o 20 confere também o nome da instância (`maria-lui
 
 ## DEC-045 — As proteções contra injeção de instruções
 
-**Continuam todas com a escrita desligada (DEC-057).** O que muda: no Projeto, o caminho das ferramentas de escrita
-fecha nas permissões do app; ficam os 6 comandos, a leitura e as ordens pelo WhatsApp do Jean (DEC-061).
+**Continuam todas com a escrita desligada (DEC-057); a lista exposta passou a ser os 10 a 16, e o Projeto lê pelo
+workflow 18, num conector só de leitura, com cada comando pedindo aprovação no app (DEC-066).** O que muda: no
+Projeto, o caminho das ferramentas de escrita fecha nas permissões do app; ficam os 7 comandos, a leitura e as ordens
+pelo WhatsApp do Jean (DEC-061).
 
 01/12/2026. Proposta do Claude, pedida pelo Jean junto com a DEC-044, a partir de fontes consultadas em 01/12/2026: o
 OWASP (a "LLM Prompt Injection Prevention Cheat Sheet" e a "AI Agent Security Cheat Sheet"), o texto "The lethal
@@ -289,11 +408,15 @@ parecer compara campos extraídos de cada conversa, e não o texto junto ("LLM M
 
 ## DEC-043 — O Projeto lê o estado e, quando precisa, o texto pelo Supabase só de leitura
 
+**Substituída pela DEC-066** (o Projeto lê pelos workflows de leitura do n8n dela; o Supabase saiu, ADR 0012).
+
 01/12/2026. Resposta do Jean à Q-017. Sem comando "Ler estado". O Projeto lê o estado e, quando precisar, o texto das
 conversas pelo conector do Supabase preso ao projeto `marialuisa` e só de leitura (ADR 0009). Substitui a parte da
 trava 9 que dizia que o Projeto não via o texto das mensagens; a proteção passa a ser a marcação do conteúdo (trava 23).
 
 ## DEC-042 — O gatilho: o primeiro SQL do Toada aplicado sem erro
+
+**Substituída pela DEC-065** (o gatilho é o pipeline do Toada funcionando no banco do Dokploy).
 
 01/12/2026. Resposta do Jean à Q-016. **Substitui o gatilho da DEC-035.** Sem espera de dias: a construção começa assim
 que o pipeline do Toada (`toada-sistema`) aplicar o primeiro SQL sem erro (a correção está em andamento em
@@ -305,7 +428,8 @@ chip (DEC-027) e a conta da OpenAI dela (DEC-051) não seguram o começo: são p
 
 01/12/2026. Proposta do Claude no plano da Fase 2 (passo 6). Antes de qualquer contato de fora, uma **missão de teste**
 cujos contatos são só números do Jean (e quem mais ele indicar, Q-022) passa pelos 7 testes do passo 6: a conversa, o
-opt-out, o "parar tudo", a queda do número, as execuções vazias, os 6 comandos e o estado no Projeto. Só com os 7
+opt-out, o "parar tudo", a queda do número, as execuções vazias, os 6 comandos e o estado no Projeto (hoje são 10
+testes, com os 7 comandos e a leitura pelo workflow 18, no passo 6 do plano). Só com os 7
 verdes vem a primeira missão de verdade, acompanhada (DEC-006).
 
 ## DEC-040 — As regras no banco, testadas a cada PR num Postgres de teste
@@ -325,6 +449,8 @@ fora do ar, pelo e-mail de reserva (ADR 0009, item 5). Ela não tem painel: o Pr
 pergunta. Sem Telegram (ADR 0011, item 5).
 
 ## DEC-038 — As faixas de número e os workflows da missão de orçamento
+
+**A lista exposta passou a ser os 10 a 16 (os 7 comandos); a leitura do Projeto é o 18, num conector próprio (DEC-066).**
 
 01/12/2026. Proposta do Claude no plano da Fase 2 (passo 3).
 
@@ -354,6 +480,9 @@ pergunta. Sem Telegram (ADR 0011, item 5).
 
 ## DEC-036 — O esquema `ml`, o usuário `ml_n8n` e nenhuma senha pelo chat
 
+**A parte do Supabase foi substituída pela DEC-064** (o banco `ml` no Postgres do projeto `ml` do Dokploy, criado
+pelo Jean no terminal do contêiner). Continuam: o esquema `ml`, o `ml_n8n` como dono e nenhuma senha pelo chat.
+
 01/12/2026. Proposta do Claude no plano da Fase 2 (passo 1).
 
 - As tabelas ficam no esquema **`ml`** do projeto `marialuisa`, do qual o usuário **`ml_n8n`** é o dono (como o
@@ -366,7 +495,7 @@ pergunta. Sem Telegram (ADR 0011, item 5).
 
 ## DEC-035 — O plano da Fase 2
 
-01/12/2026. Proposta do Claude, a pedido do Jean. **O gatilho foi substituído pela DEC-042.** O plano está em `docs/fase2/plano.md`: o que já está montado, os 7
+01/12/2026. Proposta do Claude, a pedido do Jean. **O gatilho foi substituído pela DEC-042, e depois pela DEC-065.** O plano está em `docs/fase2/plano.md`: o que já está montado, os 7
 passos com o que o Jean faz em cada um, os workflows, o SQL em rascunho, os manuais em rascunho, os testes e a ordem
 das entregas. **O gatilho para construir:** o piloto do Supabase no Toada feito (DEC-030, Q-016), o chip (DEC-027) e a
 conta da API do Claude (DEC-021) prontos, e as Q-023 (o conector do n8n sem ferramentas de escrita) e Q-024 (onde ficam
@@ -452,7 +581,7 @@ mudar qualquer uma por DEC nova.
 mesmo envia as mensagens à mão. As fases passam a ser:
 
 1. **Papel:** a estrutura, a visão, o fluxograma da missão de orçamento, as travas, as questões e as respostas.
-2. **Servidor** (depois do piloto do Supabase no Toada): junta o manual de orçamento, as instruções do Projeto e o
+2. **Servidor** (~~depois do piloto do Supabase no Toada~~; o gatilho é a DEC-065): junta o manual de orçamento, as instruções do Projeto e o
    servidor mínimo (um chip, um n8n, poucas tabelas, a lista fechada de comandos, os avisos e o parecer). As primeiras
    missões são acompanhadas (DEC-006).
 3. **Secretária** que atende quem procura o Jean.
@@ -504,6 +633,8 @@ briefing ou depois, pelo "mudar avisos", DEC-028) vale por cima. Os avisos de tr
 
 ## DEC-022 — O Supabase: grátis no começo
 
+**Substituída pela DEC-067** (a cópia é o backup da VPS da Hostinger; o Supabase saiu, ADR 0012).
+
 01/12/2026. Resposta do Jean à Q-006. O projeto dela começa no plano grátis. No grátis não há cópia diária do banco
 (ela vem com o plano pago).
 
@@ -551,6 +682,8 @@ tom da DEC-007 (humano, natural, sem emojis).
 
 ## DEC-016 — O repositório adota o `saas-standards` e confere links e Markdown
 
+**O bloco passou ao v7 pela DEC-064.**
+
 01/12/2026. Decisão do Jean (o repositório segue o `saas-standards`); a forma da conferência foi escolhida pelo Claude.
 
 - O `CLAUDE.md` começa com o bloco v6, variante privada, idêntico ao `templates/CLAUDE.md` do `saas-standards`; o
@@ -592,13 +725,17 @@ comando, "mudar avisos" (DEC-028); o modelo da IA é a DEC-021; o servidor é a 
 - **Comandos por MCP só na lista fechada:** criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer.
   Nenhum outro workflow fica exposto; "Auto-expose new workflows" fica desligado.
 - A IA das conversas não tem ferramentas. As execuções não guardam o conteúdo.
-- No Projeto, só os conectores dela; o Supabase entra preso ao projeto dela e em leitura.
+- No Projeto, só os conectores dela; ~~o Supabase entra preso ao projeto dela e em leitura~~ (substituído pela
+  DEC-066: o Projeto lê pelos workflows de leitura do n8n dela).
 - O Dokploy fica sem MCP (ADR 0005): a infra, o Jean faz no painel, com o passo a passo do orquestrador.
-- O servidor só entra depois do piloto do Supabase no Toada (Fase 2, DEC-030).
+- O servidor só entra ~~depois do piloto do Supabase no Toada~~ quando o pipeline do Toada funcionar no banco do Dokploy
+  (Fase 2, DEC-030, DEC-065).
 
 ## DEC-012 — O banco: um projeto dela no Supabase, só a partir da fase do servidor
 
-01/12/2026. Decisão do Jean (ADR 0002). **Em parte substituída:** o banco nasce na Fase 2, a do servidor (DEC-030),
+**Substituída pela DEC-064** (o banco `ml` no Postgres do projeto `ml` do Dokploy; o ADR 0012 substituiu o ADR 0002).
+
+01/12/2026. Decisão do Jean (ADR 0002). **Antes, em parte substituída:** o banco nasce na Fase 2, a do servidor (DEC-030),
 no plano grátis (DEC-022). Um projeto dela no Supabase, com as missões, os contatos, as conversas, os
 pareceres, a cópia dos manuais e as preferências de aviso. ~~Na fase só do Projeto, não há banco. Grátis ou pago:
 Q-006~~ (DEC-030 e DEC-022).
@@ -633,7 +770,8 @@ da missão é a DEC-028.
   interessado", "só quando fechar", "resumo às 18h", "não me avisa").
 - **Aviso na hora, por evento:** o n8n dela manda WhatsApp ao Jean, com e-mail pelo Resend de reserva se o número dela
   cair.
-- **Resumo com horário:** um relógio do n8n ou uma tarefa agendada.
+- **Resumo com horário:** um relógio do n8n ou uma tarefa agendada (a tarefa agendada só com o conector da leitura e
+  mostrando o resumo no app, DEC-066).
 - ~~O padrão, a confirmar~~ (substituído pela DEC-023: sem padrão fixo).
 
 ## DEC-008 — O uso: só pelo Projeto, com o estado no banco

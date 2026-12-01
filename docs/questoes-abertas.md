@@ -10,11 +10,11 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-031**.
+Próximo número livre: **Q-032**.
 
 ## Em aberto
 
-As Q-026 a Q-029 foram respondidas pelo Jean em 01/12/2026. Ao aplicar as respostas, surgiu uma.
+A Q-030 segue em aberto. O PR do banco sem Supabase (DEC-064 a DEC-067) abriu a Q-031.
 
 ### Q-030 — O que acontece com as conversas quando os créditos do mês acabam
 
@@ -26,6 +26,19 @@ no fim, as respostas ficam na fila (como numa pausa) e voltam quando o mês vira
 conferência fixa (sair, pessoa ou robô, para quem é, fechar) segue funcionando, porque não depende da IA. Sem cair para
 outro provedor.
 
+### Q-031 — Os comandos também por um gatilho próprio, num conector com aprovação
+
+(DEC-066, ADR 0009) Hoje os 7 comandos rodam pelo `execute_workflow` do conector "n8n Maria Luísa": ele exige que
+cada comando tenha um gatilho de Webhook, com um endereço que, se vazar, dispara o comando sem o Projeto, e devolve só
+o número da execução (o resultado se lê depois pela "Ler estado"). A leitura já foi para o MCP Server Trigger do
+workflow 18, num conector próprio, que responde na hora.
+
+**Sugestão:** pôr os 7 comandos num segundo workflow com o MCP Server Trigger (um conector "n8n Maria Luísa
+(comandos)", com aprovação a cada uso no app), cada um chamando o seu workflow por dentro, sem Webhook. O resultado
+volta na hora, nenhum comando fica num endereço próprio e o conector "n8n Maria Luísa" passa a ser só de leitura dos
+workflows (o orquestrador). Muda o ADR 0009 (o "Available in MCP" sai dos comandos), por isso é decisão do Jean com
+o orquestrador.
+
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -33,7 +46,7 @@ outro provedor.
 - Q-003 → DEC-019 (o que ela pode prometer)
 - Q-004 → DEC-020 (sem limite fixo de envio)
 - Q-005 → DEC-021 (a IA das conversas)
-- Q-006 → DEC-022 (o Supabase)
+- Q-006 → DEC-022 (o Supabase; substituída pela DEC-067, a cópia da VPS)
 - Q-007 → DEC-023 (os avisos)
 - Q-008 → DEC-024 (o "Não me Ligue")
 - Q-009 → DEC-025 (quanto tempo guardar)
@@ -43,8 +56,8 @@ outro provedor.
 - Q-013 → DEC-029 (os padrões da missão)
 - Q-014 → DEC-030 (as fases)
 - Q-015 → DEC-032 ("é pra quem?")
-- Q-016 → DEC-042 (o gatilho: o primeiro SQL do Toada)
-- Q-017 → DEC-043 (o Projeto lê pelo Supabase só de leitura)
+- Q-016 → DEC-042 (o gatilho: o primeiro SQL do Toada; substituída pela DEC-065)
+- Q-017 → DEC-043 (o Projeto lê pelo Supabase só de leitura; substituída pela DEC-066)
 - Q-018 → DEC-044 (os conectores no Projeto)
 - Q-019 → DEC-046 (o e-mail de reserva)
 - Q-020 → DEC-047 (o segredo do webhook)
