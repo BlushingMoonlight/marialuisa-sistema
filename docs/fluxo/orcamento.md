@@ -93,7 +93,7 @@ O que o briefing fecha (DEC-004), e onde fica:
 | Prazo | "decidir até sexta; entrega em 20 dias" | `missoes.prazo_decisao`, `missoes.prazo_entrega` |
 | Tom | "direto" | `missoes.tom` (sobre a personalidade da DEC-017) |
 | O que pode dizer do Jean | por padrão, nada (DEC-018) | `missoes.pode_dizer` |
-| Em nome de quem | o contexto verdadeiro que ela sugere e o Jean confirma: o Jean, a AVX, o RXSync ou o negócio da missão (DEC-032) | `missoes.em_nome_de` |
+| Em nome de quem | o contexto verdadeiro que ela sugere e o Jean confirma ao fechar o briefing (DEC-004): o Jean, a AVX, o RXSync ou o negócio da missão (DEC-032) | `missoes.em_nome_de` |
 | Aprovar antes | "quero ver a lista e a primeira mensagem" | `missoes.aprovar_antes` |
 | Avisos | se o Jean não disser, ela decide (DEC-023) | `avisos_preferencias` |
 | Horário | a janela que o Jean mandar, junto com o horário de cada contato (DEC-026, DEC-031) | `missoes.janela`, `contatos.horario_atendimento` |
@@ -155,7 +155,10 @@ flowchart TD
   HF --> HJ{"O contato quer falar com o Jean?"}
   HJ -->|"sim"| AV1["Aviso ao Jean: precisa de você"]
   HJ -->|"não"| EST
-  H -->|"não"| FE{"Quer fechar, mandou proposta final ou pediu pagamento?"}
+  H -->|"não"| PQ{"Perguntou para quem é, de que empresa ou o CNPJ?"}
+  PQ -->|"sim"| PQF["Resposta fixa com o em_nome_de da missão; dados da nota só no fechamento"]
+  PQF --> SAI
+  PQ -->|"não"| FE{"Quer fechar, mandou proposta final ou pediu pagamento?"}
   FE -->|"sim"| FJ["Resposta fixa: vai confirmar e volta a falar"]
   FJ --> AV2["Aviso ao Jean: quer fechar"]
   FE -->|"não"| EST{"Missão em andamento?"}
@@ -171,12 +174,13 @@ flowchart TD
 - **O opt-out vale para qualquer número**, de missão ou não, e é conferido antes de tudo. A confirmação tem caminho
   próprio: não passa pela trava de bloqueado (que a descartaria), sai na hora, mesmo fora da janela (é a resposta a um
   pedido da pessoa), e só não sai com o número fora do ar ou com o "parar tudo" ligado.
-- As três primeiras conferências (sair, pessoa ou robô, fechar) são **palavras fixas, que decidem sozinhas a favor da
+- As quatro primeiras conferências (sair, pessoa ou robô, para quem é, fechar) são **palavras fixas, que decidem sozinhas a favor da
   segurança**: achou, vai pelo caminho seguro. Um classificador pode acrescentar casos que as palavras não pegaram, mas
   nunca libera o que elas pegaram. O que elas decidem não depende do texto que a IA gerar.
 - A resposta fixa do "pessoa ou robô" vai também para quem perguntou de brincadeira: na dúvida, ela não nega. Fora
-  disso, ela conversa como uma pessoa que pede um orçamento por conta própria e não diz para quem é (DEC-018).
-- As respostas fixas do "pessoa ou robô" e do "vai confirmar" saem pela fila da seção 3. A única que não passa pela
+  disso, ela conversa como uma pessoa que pede um orçamento por conta própria e não diz para quem é até alguém
+  perguntar; aí responde com o `em_nome_de` (DEC-018, DEC-032).
+- As respostas fixas do "pessoa ou robô", do "para quem é" e do "vai confirmar" saem pela fila da seção 3. A única que não passa pela
   fila é a confirmação do opt-out.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.

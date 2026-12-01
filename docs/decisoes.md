@@ -14,7 +14,8 @@ Próximo número livre: **DEC-033**.
   que melhor serve à missão: que trabalha para o Jean, para a AVX, para o RXSync ou para o negócio da missão.
 - **Nunca inventa** empresa, CNPJ nem pessoa.
 - Os dados para a nota vão na hora de fechar, que é do Jean (DEC-002).
-- O briefing passa a registrar **"em nome de quem"**; a sugestão vem do contexto da missão, e o Jean confirma.
+- O briefing passa a registrar **"em nome de quem"**; a sugestão vem do contexto da missão, e o Jean a confirma ao
+  fechar o briefing (DEC-004).
 - O "nada do Jean por padrão" da DEC-018 vale até alguém perguntar.
 
 ## DEC-031 — Como as respostas do Jean viram fluxo e trava
