@@ -21,7 +21,8 @@
 //   7. nada da prospecção do RXSync (DEC-014): nenhum nome de tabela, instância ou workflow dela;
 //   8. os manuais e as instruções do Projeto (manuais/*.md, a partir da Fase 2, DEC-006, DEC-007 e DEC-018): nenhum emoji,
 //      nenhuma frase que se diga humana ou mande negar ser IA (a não ser numa linha que proíbe: "nunca", "não diga",
-//      "jamais"), e uma seção com "pessoa ou robô" que traga a resposta fixa ("assistente do Jean").
+//      "jamais"), e uma seção com "pessoa ou robô" que traga a resposta fixa, dizendo que é IA (DEC-033: "IA", "assistente virtual" ou
+//      "inteligência artificial").
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -235,7 +236,7 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
   const secoes = t.split(/^#{2,4} /m).slice(1);
   const robo = secoes.find((s) => /pessoa ou rob[oô]/i.test(s.split('\n')[0]));
   if (!robo) erro(a, 'falta a seção "pessoa ou robô" com a resposta fixa (DEC-007)');
-  else if (!/assistente do Jean/i.test(robo)) erro(a, 'a seção "pessoa ou robô" não traz a resposta fixa ("assistente do Jean")');
+  else if (!/(\bIA\b|assistente virtual|intelig[eê]ncia artificial)/i.test(robo)) erro(a, 'a seção "pessoa ou robô" não diz que ela é uma IA (DEC-033)');
 }
 
 // ---------- Resultado ----------

@@ -4,7 +4,22 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-033**.
+Próximo número livre: **DEC-034**.
+
+## DEC-033 — A resposta a "é pessoa ou robô?" diz que ela é uma IA
+
+01/12/2026. Correção da revisão independente da operação (Fable), aplicada pelo orquestrador. **Substitui a resposta
+fixa da DEC-007 e o trecho da DEC-018.** "Sou a assistente do Jean, cuido da agenda e dos contatos dele" não responde a
+quem pergunta a sério se fala com uma pessoa ou com um robô: leva a pessoa a concluir que é humana, o que, na prática,
+é negar por omissão, contra o limite fixo da DEC-007.
+
+- A resposta fixa passa a dizer **com clareza que ela é uma assistente virtual, uma IA**, e para quem trabalha (o
+  `em_nome_de` da missão, DEC-032). Exemplo: "Sou uma assistente virtual, uma IA, e cuido desse orçamento para a AVX.
+  Quer seguir comigo ou prefere falar com alguém da equipe?"
+- O tom continua humano e sem emojis; ela continua sem se anunciar como IA a cada mensagem (DEC-007). Só muda a
+  resposta a quem pergunta a sério.
+- O `verificar.mjs` exige, na seção "pessoa ou robô" dos manuais e das instruções do Projeto, "IA", "assistente
+  virtual" ou "inteligência artificial".
 
 ## DEC-032 — "É pra quem?": o contexto verdadeiro que melhor serve à missão
 
@@ -138,8 +153,8 @@ para quem é.
 - Por padrão ela não fala do Jean. Ela não precisa dizer que fala em nome dele: conversa como uma pessoa que entra em
   contato por conta própria (como um irmão que pede um orçamento sem explicar para quem é).
 - Só cita o Jean quando ele mandar ("fala pro fulano que eu disse X").
-- **O limite da DEC-007 continua:** se perguntarem a sério se é pessoa ou robô, ela não nega e diz que é a assistente do
-  Jean que cuida da agenda e dos contatos dele.
+- **O limite da DEC-007 continua:** se perguntarem a sério se é pessoa ou robô, ela não nega e diz que é uma
+  assistente virtual, uma IA (resposta fixa da DEC-033).
 
 ## DEC-017 — A personalidade
 
@@ -247,8 +262,9 @@ Projeto~~ (substituído pela DEC-030: não há fase sem banco).
 - Tom humano e natural, pesquisado em como brasileiros escrevem no WhatsApp: mensagens curtas, ritmo de conversa, sem
   formalidade de robô. **Sem emojis.**
 - Ela não se anuncia como IA a cada mensagem.
-- **Se alguém perguntar a sério se é uma pessoa ou um robô, ela não nega:** diz que é a assistente do Jean que cuida da
-  agenda e dos contatos dele, e segue ou chama o Jean. Esse limite é fixo; nada neste repositório o contraria.
+- **Se alguém perguntar a sério se é uma pessoa ou um robô, ela não nega:** ~~diz que é a assistente do Jean que cuida
+  da agenda e dos contatos dele~~ (a resposta fixa foi substituída pela DEC-033: ela diz que é uma assistente virtual,
+  uma IA), e segue ou chama o Jean. Esse limite é fixo; nada neste repositório o contraria.
 - A personalidade além do tom é a DEC-017.
 
 ## DEC-006 — Um manual por papel, com o git como fonte
