@@ -10,11 +10,21 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-038**.
+Próximo número livre: **Q-039**.
 
 ## Em aberto
 
-Nenhuma. As Q-031 a Q-037 foram respondidas pelo Jean em 01/12/2026 (DEC-071 e DEC-072).
+As Q-031 a Q-037 foram respondidas pelo Jean em 01/12/2026 (DEC-071 e DEC-072). O PR que as aplicou abriu a Q-038.
+
+### Q-038 — A primeira entrega da construção em dois PRs
+
+([fase2/plano.md](fase2/plano.md), passo 7) O plano diz "um PR por entrega", e a entrega 2 traz o pipeline, o `001`,
+o `002` e os workflows 00 a 05 e o 30. Os 04, 05 e 30 precisam do chip, do Resend e das chaves do Claude e da OpenAI;
+os 00 a 03 e o pipeline só precisam do banco e do token do deploy.
+
+**Sugestão:** dois PRs. O A, já: o pipeline, o vigia, o `001`, o `002` com os testes e os workflows 00 a 03 (até o B,
+o 01 só grava a falha no banco, sem avisar o Jean). O B, quando houver o chip, o Resend e as chaves: o 04, o 05, o 30 e
+o 01 de novo, passando a chamar o 30. Assim a construção começa sem esperar o chip.
 
 ## Respondidas
 

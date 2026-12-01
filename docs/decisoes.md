@@ -35,15 +35,27 @@ Próximo número livre: **DEC-073**.
 - **O endereço de cada Webhook é tratado como o do conector da leitura:** um caminho longo e aleatório, só no
   Bitwarden e no n8n, **nunca no repositório**. Como os workflows vivem no git (`n8n/`), o caminho fica fora assim (a
   construção confere na versão 2.40.5 e escreve no `n8n/LEIA-ME.md`):
-  - no git, o campo do caminho de todo Webhook e do MCP Server Trigger guarda um marcador fixo, nunca o caminho;
-  - a cópia diária troca o caminho vivo pelo marcador antes de gravar;
-  - o "Publicar" nunca muda o caminho de um gatilho que já existe no n8n (mantém o que está lá); num workflow novo,
-    ele gera um caminho aleatório na primeira publicação, e o Jean o copia do n8n para o Bitwarden;
-  - o `conferir_n8n.mjs` reprova qualquer caminho de gatilho no git que não seja o marcador, e o vigia não trata a
-    diferença de caminho como mudança fora do pipeline.
-- Vale igual para o Webhook da Evolution (o 20, DEC-047) e para o MCP Server Trigger do 18 (DEC-066).
-- Se o endereço de um comando vazar, a sessão do Claude Code pede, por PR, um caminho novo para aquele workflow (o
-  "Publicar" troca o caminho só quando o PR marca a troca), e o Jean guarda o novo no Bitwarden.
+  - no git, o campo do caminho (`path`) de cada um desses gatilhos guarda um marcador fixo, nunca o caminho;
+  - a cópia diária troca o caminho vivo pelo marcador **antes** de rodar o `conferir_n8n.mjs` e de gravar;
+  - o "Publicar" nunca muda o caminho de um gatilho que já existe no n8n: lê o workflow vivo pela API do n8n, copia o
+    caminho de cada gatilho pelo nome do nó e manda a versão do git com ele; num workflow novo, gera um caminho
+    aleatório na primeira publicação (nunca o `webhookId` do nó), e o Jean o copia do n8n para o Bitwarden;
+  - a comparação com o que está no ar (a do "Publicar" e a do vigia) ignora o caminho desses gatilhos: a diferença de
+    caminho não é mudança fora do pipeline nem motivo para republicar;
+  - o `conferir_n8n.mjs` reprova, **no git** (no PR e na cópia, nunca no vivo), caminho que não seja o marcador,
+    caminho igual ao `webhookId` e caminho com parâmetro (`:x`, que põe o `webhookId` no endereço).
+- **Ficam fora da regra o 00 e o 03**, que a Action chama: o caminho deles é fixo e está no git (como no Toada), porque
+  eles já recusam tudo sem o token do deploy e a prova do GitHub (DEC-037).
+- Vale para o Webhook de cada comando (10 a 16), o da Evolution (o 20, DEC-047) e o MCP Server Trigger do 18
+  (DEC-066).
+- **Nenhuma sessão copia** para PR, Issue, commit, log ou chat um caminho visto pelo conector do n8n ou pela API; o
+  `conferir_n8n.mjs` pega o que escapar para o git.
+- Se o endereço de um gatilho vazar, a sessão do Claude Code abre um PR que pede um caminho novo para aquele workflow
+  (como o PR marca a troca fica escrito no `n8n/LEIA-ME.md`), e o Jean guarda o novo no Bitwarden. Trocar o do 18
+  obriga o Jean a refazer o endereço do conector da leitura no app.
+- **Se a API do n8n 2.40.5 não deixar o "Publicar" manter o caminho** (a construção confere), a saída é guardar o
+  caminho de cada gatilho num segredo do GitHub, um por workflow, que o "Publicar" põe no lugar do marcador; o
+  repositório continua sem caminho nenhum.
 
 ## DEC-070 — Abrir o projeto: primeiro o plano, nada público por enquanto
 
