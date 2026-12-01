@@ -58,7 +58,7 @@ Nenhum passo põe senha, token ou chave no chat, no GitHub (fora dos segredos da
 
 O banco dela é o banco **`ml`** do Postgres que vem com o modelo "n8n with Postgres" do projeto `ml` do Dokploy,
 separado do banco interno do n8n. Fica fora dos `sql/` porque o workflow 00 precisa de um usuário para entrar no banco
-antes de existir qualquer arquivo aplicado. Pode ser feito antes do gatilho (DEC-065): não envia nada a ninguém. Antes de tudo, o snapshot do dia da VPS na
+antes de existir qualquer arquivo aplicado. Não envia nada a ninguém e é o primeiro passo do Jean na construção. Antes de tudo, o snapshot do dia da VPS na
 Hostinger (ADR 0012, item 4).
 **Nenhuma senha passa pelo chat** (DEC-036): o Jean gera as duas e digita só no terminal.
 
@@ -242,12 +242,12 @@ banco do Dokploy, DEC-065) e trocando os nomes:
 
 | Peça | O que faz | Vem de |
 | --- | --- | --- |
-| Action "Publicar no banco e no n8n" | No Merge que muda `n8n/`, `sql/` ou `manuais/`: confere os arquivos, publica o 00 e o 01, manda os SQL novos ao 00, publica o resto e manda os manuais ao 03 | `publicar.yml` do `toada-sistema`, mais o passo dos manuais |
-| Action "Cópia diária do n8n" | Todo dia às 6h (Brasília) e quando muda `.github/backup-agora`: roda o `conferir_n8n.mjs` (se reprovar, grava mesmo assim e fica vermelha; o vigia desliga o perigoso) e grava os workflows em `n8n/`, num commit `[backup]` do robô `ml-backup` na `main`, igual ao Toada (DEC-059) | `backup.yml` |
+| Action "Publicar no banco e no n8n" | No Merge que muda `n8n/`, `sql/` ou `manuais/`: confere os arquivos, publica o 00 e o 01 (mantendo o caminho que cada gatilho já tem no n8n e gerando um aleatório no workflow novo, DEC-071), manda os SQL novos ao 00, publica o resto e manda os manuais ao 03 | `publicar.yml` do `toada-sistema`, mais o passo dos manuais |
+| Action "Cópia diária do n8n" | Todo dia às 6h (Brasília) e quando muda `.github/backup-agora`: roda o `conferir_n8n.mjs` (se reprovar, grava mesmo assim e fica vermelha; o vigia desliga o perigoso) troca o caminho de cada gatilho (Webhook e MCP Server Trigger) pelo marcador (DEC-071) e grava os workflows em `n8n/`, num commit `[backup]` do robô `ml-backup` na `main`, igual ao Toada (DEC-059) | `backup.yml` |
 | Action "Vigiar o n8n" | De hora em hora: roda as regras do `conferir_n8n.mjs` nos workflows vivos; mudança fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada) deixa a Action vermelha (e-mail do GitHub ao Jean); workflow novo ou editado fora do pipeline que usa credencial de envio ou de banco, lê variável do servidor (em qualquer nó), chama endereço fora de `scripts/hosts_permitidos.json`, usa a credencial da leitura ou o MCP Server Trigger fora do 18, ou está exposto fora dos 10 a 16, é desligado na hora; workflow do pipeline desligado avisa o Jean e volta com a republicação do git (DEC-054, trava 26) | nova |
 | Action "Conferir n8n e SQL" | Em todo PR que mexe em `n8n/` ou `sql/` | `conferir-n8n.yml` |
 | Action "Testar o banco" | Em todo PR que mexe em `sql/`: cria no Postgres de teste o mesmo do passo 1.1 (o banco `ml`, o `ml_n8n`, o `ml_leitura` e o esquema), aplica os `sql/` e roda os testes das travas (DEC-040) | nova |
-| `scripts/conferir_n8n.mjs` | O de lá, mais: **"não guardar" no sucesso, no erro e no manual**; nenhuma menção a `ml.nao_responder` ou à `ml.mudar_nao_responder` fora do 16 (trava 28); nenhuma leitura de variável do servidor fora das três da DEC-050; "Available in MCP" só nos 10 a 16 (trava 15); o 18 só com o MCP Server Trigger e dois nós do banco com a credencial "Banco da Maria Luísa (leitura)", com a consulta fixa (`SELECT ml.ler_estado()` e `SELECT ml.ler_conversa($1)`, o contato como parâmetro), sem nó de código nem chamada de fora; essa credencial e esse gatilho em nenhum outro workflow (DEC-066, trava 9); nenhuma chamada às rotas da chave geral da Evolution (trava 17); nenhuma menção a `ml.manuais` ou à `ml.publicar_manual` fora do 03 (trava 11) | `conferir_n8n.mjs` |
+| `scripts/conferir_n8n.mjs` | O de lá, mais: **"não guardar" no sucesso, no erro e no manual**; nenhuma menção a `ml.nao_responder` ou à `ml.mudar_nao_responder` fora do 16 (trava 28); nenhuma leitura de variável do servidor fora das três da DEC-050; "Available in MCP" só nos 10 a 16 (trava 15); o 18 só com o MCP Server Trigger e dois nós do banco com a credencial "Banco da Maria Luísa (leitura)", com a consulta fixa (`SELECT ml.ler_estado()` e `SELECT ml.ler_conversa($1)`, o contato como parâmetro), sem nó de código nem chamada de fora; essa credencial e esse gatilho em nenhum outro workflow (DEC-066, trava 9); nenhuma chamada às rotas da chave geral da Evolution (trava 17); o caminho de todo Webhook e MCP Server Trigger é o marcador, nunca um caminho de verdade (DEC-071, trava 22); nenhuma menção a `ml.manuais` ou à `ml.publicar_manual` fora do 03 (trava 11) | `conferir_n8n.mjs` |
 | `scripts/publicar_n8n.mjs`, `n8n_api.mjs`, `aplicar_sql.mjs`, `n8n_00.mjs`, `backup_n8n.mjs`, `conferir_publicacao.mjs` | Iguais | os de lá |
 | `scripts/publicar_manuais.mjs` | Manda cada manual alterado ao workflow 03, com o commit de origem | novo |
 
@@ -336,7 +336,9 @@ como conteúdo de terceiro (trava 23); nunca dados do Jean (trava 4). O 40 receb
   tivesse de mandar no `webhookData` poria o segredo no contexto dele, contra a trava 22, e não vale); se não puder,
   **quem tiver o caminho de um comando consegue dispará-lo sem o Projeto** (risco escrito; seguram as funções do banco: o "criar
   missão" recusa número que só apareceu numa conversa e contato sem origem, o "aprovar lote" exige o código, e tudo o
-  que sai passa pela fila e pelas travas 1 a 8). A Q-031 propõe tirar esse risco.
+  que sai passa pela fila e pelas travas 1 a 8). O Jean decidiu manter assim, com o risco aceito (DEC-071). O
+  caminho de cada Webhook fica só no Bitwarden e no n8n: no git, o campo guarda um marcador; a cópia diária troca o
+  caminho vivo pelo marcador, e o "Publicar" mantém o caminho que está no n8n (DEC-071, `n8n/LEIA-ME.md`).
 - **A leitura:** o 18, com o MCP Server Trigger, tem um endereço próprio (longo e aleatório, guardado no Bitwarden). O
   Jean cria no app do Claude o conector personalizado **"n8n Maria Luísa (leitura)"** com esse endereço; se o app
   aceitar login, o gatilho exige também a credencial (a construção confere; o esperado é que o endereço seja a única
@@ -573,7 +575,7 @@ primeira missão de verdade, acompanhada (DEC-006).
 
 ```mermaid
 flowchart TD
-    G{"Gatilho: o pipeline do Toada funcionando no banco do Dokploy"} --> P1["1. Passo 1: a infraestrutura; o chip, o Claude Console e a OpenAI no 1.5 e no 1.6"]
+    G{"Gatilho, cumprido em 01/12/2026: o pipeline do Toada funcionando no banco do Dokploy"} --> P1["1. Passo 1: a infraestrutura; o chip, o Claude Console e a OpenAI no 1.5 e no 1.6"]
     P1 --> P2["2. O pipeline, o vigia, o 001 e o 002, os workflows 00 a 05 e o 30"]
     P2 --> P3["3. Os comandos 10 a 17, a leitura 18 e as conversas 20 a 23"]
     P3 --> P4["4. O resumo 31 e o parecer 40 e 41"]
@@ -583,9 +585,8 @@ flowchart TD
 ```
 
 - **O gatilho** (DEC-065): o pipeline do Toada funcionando no banco do Dokploy (os `sql/` aplicados pelo 00 no banco
-  `toada` do Postgres do projeto `toada`). A Maria Luísa copia esse pipeline, já corrigido e no mesmo tipo de banco.
-  Antes disso, nada se constrói; o passo 1.1 (o banco, os usuários e o esquema) pode ser adiantado pelo Jean, porque
-  não envia nada a ninguém.
+  `toada` do Postgres do projeto `toada`). **Cumprido em 01/12/2026** (toada-sistema#96): a construção pode começar. A
+  Maria Luísa copia esse pipeline, já corrigido e no mesmo tipo de banco.
 - **O chip** (DEC-027), **a organização no Claude Console com os créditos do Max e a conta da OpenAI (o áudio e a reserva)**
   (DEC-055) não seguram o começo: são pré-requisito dos passos 1.5 e 1.6 e dos testes do passo 6.
 - **O 30 (avisar o Jean) e o vigia entram na entrega 2,** junto com o 01 e o 04: sem eles, a falha, a queda do número
@@ -597,11 +598,7 @@ flowchart TD
 
 ## Questões abertas para o Jean
 
-As questões que este plano abriu foram respondidas em 01/12/2026 (DEC-042 a DEC-063 e DEC-069). Fica uma, com sugestão em
-[questoes-abertas.md](../questoes-abertas.md):
-
-1. **Q-031** Os comandos também por um gatilho próprio (o MCP Server Trigger), num conector com aprovação, sem
-   Webhook.
+Nenhuma. As questões que este plano abriu foram respondidas em 01/12/2026 (DEC-042 a DEC-063, DEC-069 e DEC-071).
 
 ## Fontes
 

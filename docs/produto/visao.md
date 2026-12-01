@@ -94,7 +94,7 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | Fase | O que funciona |
 | --- | --- |
 | 1. Papel | Esta estrutura: a visão, o fluxograma do orçamento, as travas, as questões e as respostas do Jean |
-| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um chip, um n8n, poucas tabelas, os 7 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. Começa quando o pipeline do Toada funcionar no banco do Dokploy (DEC-065) |
+| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um chip, um n8n, poucas tabelas, os 7 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. O gatilho, o pipeline do Toada funcionando no banco do Dokploy, foi cumprido em 01/12/2026 (DEC-065) |
 | 3. Secretária | Atender quem procura o Jean |
 | 4. Prospecção | Um papel por vez, cada um com finalidade e teste de LGPD próprios |
 
@@ -125,6 +125,7 @@ A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
 - O Projeto lê conteúdo de terceiro e tem comandos que enviam (a tríade letal, DEC-045): seguram as travas 24 a 27 e
   a aprovação de cada comando no app (DEC-066).
 - O endereço do conector da leitura e os dos comandos são segredos de caminho: quem os tiver lê o estado e as
-  conversas, ou dispara um comando sem o Projeto (DEC-066, Q-031).
+  conversas, ou dispara um comando sem o Projeto; eles ficam só no Bitwarden e no n8n, nunca no repositório (DEC-066,
+  DEC-071).
 - Quando os créditos de API do mês acabam, a OpenAI assume até eles voltarem, e o texto das conversas de terceiros vai
   também a ela nesses dias (DEC-069).
