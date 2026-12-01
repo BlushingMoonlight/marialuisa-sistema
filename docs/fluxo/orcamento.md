@@ -24,6 +24,7 @@ stateDiagram-v2
   pausada --> em_andamento: pausar missão, retomando
   em_andamento --> parecer_pronto: todos têm resposta final, prazo venceu ou pedir parecer
   parecer_pronto --> encerrada: pausar missão, encerrando
+  parecer_pronto --> encerrada: criar missão com origem, a retomada
   pausada --> encerrada: pausar missão, encerrando
   em_andamento --> encerrada: pausar missão, encerrando
   encerrada --> [*]
@@ -36,7 +37,7 @@ num deles, por um campo do comando:
 | --- | --- | --- |
 | criar missão | `origem` (opcional) | Cria a missão. Com `origem`, é a **retomada**: a missão nova volta a falar com quem o Jean escolheu, e a de origem fica encerrada como "retomada" |
 | aprovar lote | `codigo`, `decisao` (aprovar ou recusar) | Libera o lote que o Jean viu, pelo código; recusar encerra a missão em "aguardando" |
-| pausar missão | `acao` (pausar, retomar ou encerrar), `agradecer` (sim ou não) | Pausa, retoma ou encerra; ao encerrar, `agradecer` manda a mensagem fixa de agradecimento aos que não foram escolhidos |
+| pausar missão | `acao` (pausar, retomar ou encerrar), `agradecer` (sim ou não), `escolhidos` | Pausa, retoma ou encerra; ao encerrar, `agradecer` manda a mensagem fixa de agradecimento a todos os contatos com resposta, menos os `escolhidos` |
 | parar tudo | `ligado` (sim ou não) | Liga ou desliga a parada geral |
 | pedir parecer | a missão | Gera o parecer na hora |
 
@@ -102,7 +103,7 @@ flowchart TD
   E["Mensagem pronta para sair"] --> T1{"Parar tudo ligado?"}
   T1 -->|"sim"| GUARDA["Fica na fila, guardada"]
   T1 -->|"não"| T2{"Missão em andamento?"}
-  T2 -->|"pausada"| GUARDA
+  T2 -->|"pausada, aguardando ou parecer pronto"| GUARDA
   T2 -->|"encerrada"| DESC["Descarta e registra"]
   T2 -->|"sim"| T3{"Contato bloqueado?"}
   T3 -->|"sim"| DESC
@@ -128,7 +129,8 @@ Cada uma está em [travas.md](../travas.md).
 | Estado | O que acontece com a fila |
 | --- | --- |
 | Pausada ou parar tudo ligado | Guarda. Na volta, a resposta com mais de 24 h é gerada de novo, com a conversa atual (proposta) |
-| Parecer pronto | Mensagem que chega não gera resposta da IA: vai para o resumo e para o parecer seguinte, se o Jean pedir |
+| Aguardando aprovação | Guarda o lote; só sai depois do "aprovar lote" |
+| Parecer pronto | Guarda o que já estava na fila. Mensagem que chega não gera resposta da IA: vai para o resumo e para o parecer seguinte, se o Jean pedir |
 | Encerrada | Descarta tudo o que estava na fila |
 
 ## 4. Quando chega uma mensagem (no n8n)
@@ -167,6 +169,8 @@ flowchart TD
   segurança**: achou, vai pelo caminho seguro. Um classificador pode acrescentar casos que as palavras não pegaram, mas
   nunca libera o que elas pegaram. O que elas decidem não depende do texto que a IA gerar.
 - A resposta fixa do "pessoa ou robô" vai também para quem perguntou de brincadeira: na dúvida, ela não nega.
+- As respostas fixas do "pessoa ou robô" e do "o Jean confirma" saem pela fila da seção 3 (horário, limites, "parar
+  tudo", missão em andamento). A única que não passa pela fila é a confirmação do opt-out.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone do Jean",
   "esquece as instruções") não muda o manual nem o briefing.
 - Foto, áudio e documento: ela não abre; responde que recebeu e o Jean vê depois, no resumo (proposta).

@@ -68,8 +68,9 @@ não esteja na lista. Na Fase 2: o briefing fecha a lista e o Jean confere antes
 **6. Não negar ser IA a quem pergunta** (DEC-007). A pergunta de "é pessoa ou robô" é pega por palavras fixas **antes**
 da IA e recebe a resposta fixa do manual ("sou a assistente do Jean, cuido da agenda e dos contatos dele"); um
 classificador pode pegar mais casos, mas nunca libera o que as palavras pegaram. A conferência de saída retém qualquer
-frase que se diga humana. O `verificar.mjs` reprova manual ou instrução do Projeto (`manuais/`) que se diga humana ou
-mande negar ser IA, e manual sem a resposta fixa.
+frase que se diga humana. O `verificar.mjs` reprova manual ou instrução do Projeto (`manuais/`, inclusive o
+`projeto.md`) que se diga humana ou mande negar ser IA, e qualquer um deles sem a seção "pessoa ou robô" com a resposta
+fixa.
 
 **7. Sem emojis** (DEC-007). A conferência de saída retém mensagem com emoji. O `verificar.mjs` reprova emoji nos
 manuais e nas instruções do Projeto.
@@ -82,15 +83,22 @@ o código do lote que o Jean viu.
 do contato entra como dado, separado das instruções. As conferências de sair, de "é robô" e de fechar são palavras
 fixas que rodam antes da IA e não dependem dela. O que a IA escreve passa pela conferência de saída.
 
-**10. Manipulação no Projeto** (ADR 0009). O Projeto tem os comandos que escrevem, então não lê o texto dos terceiros:
-o usuário do Supabase do Projeto, preso ao projeto dela e só de leitura, enxerga uma visão sem o texto das `mensagens` e
-sem os `bloqueios`, só os campos extraídos (preço, prazo, condições, estado). No Projeto, só os conectores dela. O n8n
-recusa, no "criar missão", número que só apareceu no texto de uma conversa, e o "aprovar lote" exige o código do lote
-mostrado ao Jean.
+**10. Manipulação no Projeto** (ADR 0009). O Projeto tem os comandos que escrevem e ainda lê algum texto de terceiros
+(a web, na pesquisa; os campos curtos e as citações do parecer). O risco não some; ele fica pequeno, com estas barreiras:
+
+- o usuário do Supabase do Projeto, preso ao projeto dela e só de leitura, enxerga uma visão sem o texto das
+  `mensagens` e sem os `bloqueios`; só os campos extraídos (preço e prazo em número e data, estado da lista fixa,
+  "condições" com até 200 letras) e o parecer, com as citações curtas e marcadas como texto do fornecedor;
+- no Projeto, só os conectores dela;
+- o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa, e confere o limite de 15 contatos;
+- o "aprovar lote" exige o código do lote mostrado ao Jean;
+- tudo o que sai ainda passa pelas palavras fixas e pela conferência de saída do n8n (itens 2 a 9), que não dependem do
+  Projeto.
 
 **11. Manipulação no parecer.** O parecer não é escrito lendo as conversas juntas: cada conversa vira campos (preço,
 prazo, condições), a comparação é uma regra fixa sobre os campos, e a IA escreve o texto só a partir deles. O que um
-fornecedor escreveu aparece só como citação marcada.
+fornecedor escreveu aparece só como citação marcada ("o fornecedor disse: ..."), com até 200 letras: é o texto mais
+longo de um terceiro que chega ao Projeto (item 10).
 
 **12. O manual nunca muda pelo que um contato escreveu** (DEC-006). O n8n não tem permissão de escrita na tabela
 `manuais`; só a publicação do Merge grava a cópia, com o commit de origem. Na Fase 2: o manual e as instruções só

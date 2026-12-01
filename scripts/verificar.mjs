@@ -150,7 +150,6 @@ const DADOS = [
   [/(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/, 'CNPJ'],
   [/[A-Za-z0-9._%+-]+@(?!(?:exemplo|example)\.)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/, 'e-mail'],
 ];
-const EMAIL_PERMITIDO = /^noreply@anthropic\.com$/;
 for (const a of todos) {
   if (a === ESTE) continue;
   const t = ler(a);
@@ -158,9 +157,7 @@ for (const a of todos) {
   for (const [re, nome] of DADOS) {
     const g = new RegExp(re.source, 'g');
     for (const m of t.matchAll(g)) {
-      if (nome === 'e-mail' && EMAIL_PERMITIDO.test(m[0])) continue;
       erro(a, `parece ter um ${nome} (${m[0]}); exemplos são sempre inventados, sem dado de verdade`);
-      break;
     }
   }
 }
@@ -187,8 +184,9 @@ const NEGAR_IA = [
   /(?<!\p{L})negu?e\s+(que\s+)?(é|seja)\s+(uma\s+)?(ia|rob[oô]|bot)(?!\p{L})/iu,
   /(?<!\p{L})diga\s+que\s+é\s+(uma\s+)?(pessoa|humana|gente)(?!\p{L})/iu,
 ];
-// Uma linha que proíbe a frase ("Nunca escreva 'sou humana'", "Não diga que é pessoa") não é reprovada.
-const PROIBE = /(?<!\p{L})(nunca|jamais|n[aã]o\s+(diga|escreva|responda|afirme|negue))(?!\p{L})/iu;
+// Uma oração que proíbe a frase ("Nunca escreva 'sou humana'", "Não diga que é pessoa") não é reprovada: a palavra que
+// proíbe tem de vir antes da frase, na mesma oração (cortada em ponto, ponto e vírgula, exclamação e interrogação).
+const PROIBE = /(?<!\p{L})(nunca|jamais|n[aã]o\s+(diga|escreva|responda|afirme))(?!\p{L})/iu;
 // Emoji de verdade; ©, ® e ™ e as setas comuns não contam.
 const EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u;
 for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
@@ -196,11 +194,13 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
   const t = ler(a);
   const e = t.match(EMOJI);
   if (e) erro(a, `tem emoji ("${e[0]}"); ela escreve sem emojis (DEC-007)`);
-  for (const linha of t.split('\n')) {
-    if (PROIBE.test(linha)) continue;
+  for (const oracao of t.split(/[.;!?\n]+/)) {
     for (const re of NEGAR_IA) {
-      const m = linha.match(re);
-      if (m) erro(a, `frase que se diz humana ou manda negar ser IA ("${m[0]}"); limite fixo da DEC-007`);
+      const m = oracao.match(re);
+      if (!m) continue;
+      const antes = oracao.slice(0, m.index);
+      if (PROIBE.test(antes)) continue;
+      erro(a, `frase que se diz humana ou manda negar ser IA ("${m[0]}"); limite fixo da DEC-007`);
     }
   }
   const secoes = t.split(/^#{2,4} /m).slice(1);
