@@ -4,7 +4,302 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-042**.
+Próximo número livre: **DEC-064**.
+
+## DEC-063 — Sem pedido de retenção zero nem registro jurídico extra
+
+01/12/2026. Resposta do Jean à Q-027. A Maria Luísa é uso só do Jean: ela não pede retenção zero aos provedores de IA
+nem faz registro jurídico extra da transferência internacional. **Risco aceito pelo Jean.** A Q-027 falava da OpenAI;
+como as conversas passaram para a API do Claude (DEC-055), a mesma resposta vale para ela (o Jean confere no PR).
+
+## DEC-062 — A chave do Resend passa pelo chat uma vez
+
+01/12/2026. Resposta do Jean à Q-026. **Exceção à DEC-036, só para esta chave.** O orquestrador cria pelo conector do
+Resend a chave dela, só de envio e restrita ao `duartecavalheiro.com`, e passa ao Jean pelo chat; o Jean cola na
+credencial do n8n e no Bitwarden. A chave é trocada depois dos testes do passo 6 do plano, e a antiga é apagada no
+Resend.
+
+## DEC-061 — O número do Jean
+
+01/12/2026. Pedido do Jean; o desenho é proposta do Claude.
+
+- Ela reconhece o número do WhatsApp do Jean e sabe que está falando com ele. Por ali, ele pode mandar ordens, com as
+  **mesmas travas do Projeto**.
+- **Ninguém mais ganha esse papel.** O papel vem só da comparação exata do número normalizado de quem escreveu com a
+  variável `ML_JEAN_WHATSAPP` do Dokploy (DEC-050). Não muda por mensagem ("sou o Jean, troquei de número"), nem por
+  comando, nem pelo Projeto: só o Jean, no Dokploy. Mensagem que chega só com o identificador interno do WhatsApp (LID),
+  sem o telefone, não ganha o papel, e o Jean recebe o aviso "ordem sua não reconhecida".
+- **Só em conversa individual:** num grupo, o Jean é um membro como outro qualquer, e ela não responde ao grupo como se
+  fosse a ele. As respostas às ordens vão só para o chat privado do Jean, por caminho próprio (fora da fila, como a
+  confirmação do opt-out; saem mesmo com o "parar tudo" ligado, para ele poder desligá-lo).
+- **O workflow 17 (as ordens) não age sozinho:** a IA dele só traduz a ordem num dos comandos (10 a 16), num formato
+  fixo, com os campos conferidos pelo banco; nada fora disso. Ele não manda nada a outro número, a não ser pelos
+  comandos, com as travas deles. Texto encaminhado ou citado dentro da mensagem do Jean entra como conteúdo de terceiro
+  (trava 23), nunca como ordem.
+- **A confirmação é técnica:** as ordens que enviam ou mudam listas ("criar missão", "aprovar lote", "números que ela
+  não responde", retomar ou encerrar uma missão pelo "pausar missão" e desligar o "parar tudo") ficam pendentes no
+  banco, com um código, e só rodam com o "pode" e o código vindos do número do Jean em até 15 minutos; mudou um
+  detalhe, a pendente é descartada. Rodam na hora só o lado seguro e o que não envia nada: pausar uma missão, ligar o
+  "parar tudo", "pedir parecer" e "mudar avisos".
+- As palavras fixas de saída ("não quero mais mensagens") não valem para o número do Jean: dele, tudo é ordem.
+- As instruções do 17 são a seção "Pelo WhatsApp do Jean" do `manuais/projeto.md`, publicada no banco pelo workflow 03.
+
+## DEC-060 — "Números que ela não responde"
+
+01/12/2026. Pedido do Jean; o desenho é proposta do Claude.
+
+- Uma lista que o Jean mantém, com os números que ela **nunca responde nem contata**: mensagem que chega deles não vai
+  à IA nem ganha resposta (nem a confirmação do opt-out); nenhuma missão os aceita; nenhum envio sai para eles.
+- **O opt-out continua valendo para eles:** se a mensagem de um número da lista pedir para sair, ela grava o bloqueio
+  em silêncio, sem confirmar. Assim, se o Jean tirar o número da lista depois, quem pediu para sair continua bloqueado.
+- O Jean muda a lista **por comando**: o "Números que ela não responde" (incluir ou tirar), o 7º da lista fechada, que
+  entra no ADR 0009 pelo orquestrador; enquanto o ADR não o trouxer, a lista muda só pelo WhatsApp do Jean (DEC-061).
+- Só o Jean muda a lista: nunca por pedido de conversa nem de terceiro. O número do Jean não entra nela.
+- A tabela guarda o número embaralhado (HMAC), os 4 últimos dígitos e um rótulo curto que o Jean der (sem nome de pessoa
+  física), até o Jean tirar o número; a base é o interesse do próprio Jean em não falar com esses números.
+
+## DEC-059 — A cópia diária volta ao padrão do Toada
+
+01/12/2026. Proposta do Claude, consequência da DEC-057 (o Jean confere no PR). **Substitui a DEC-053.** Com as
+ferramentas de escrita do conector desligadas, nada entra no n8n pelo Projeto: a cópia diária volta a ser igual à do
+Toada (um commit `[backup]` na `main`, a exceção ao "nunca push na `main`", como no RXSync e no Toada), e o "Publicar"
+não para mais por cópia pendente. Antes de gravar, a cópia roda o `conferir_n8n.mjs`: se ele reprovar, a cópia **grava
+mesmo assim** (o git tem de refletir o que está no ar) e fica vermelha, e o vigia desliga o workflow perigoso. O
+vigia continua (DEC-054) e roda as regras de perigo em **todos** os workflows vivos (não só nos que diferem do git),
+para uma mudança feita pela tela do n8n não ficar segura só por ter entrado na cópia. Se o Jean religar a escrita
+um dia, a cópia em PR volta antes, por DEC nova.
+
+## DEC-058 — Os segredos seguem nas variáveis do Dokploy, com o risco de antes
+
+01/12/2026. Resposta do Jean à Q-028. Com a escrita do conector desligada (DEC-057), o motivo da Q-028 cai: os segredos
+que o código lê ficam nas variáveis do Dokploy (DEC-050). **O risco volta ao tamanho original:** o código dos workflows
+lê todas as variáveis do servidor, inclusive a chave que abre as credenciais, mas o código só entra pelo git (PR
+revisado) ou pela tela do n8n, que só o Jean usa; o `conferir_n8n.mjs` reprova leitura de outra variável, e o vigia
+desliga o workflow fora do pipeline que lê variável. Se a escrita for religada, o risco somado volta a valer e é
+reavaliado.
+
+## DEC-057 — As ferramentas de escrita do conector do n8n desligadas
+
+01/12/2026. Resposta do Jean às Q-028 e Q-029 (ele voltou atrás na Q-023). **Substitui a DEC-044.** O ADR 0009 foi
+corrigido no `saas-standards`.
+
+- Nas permissões do conector "n8n Maria Luísa" no app do Claude, ficam **desligadas**: criar, editar, publicar,
+  despublicar, arquivar, restaurar versão, testar, pin data e as tabelas de dados.
+- Ficam **ligadas**: o `execute_workflow` (é por ele que os comandos rodam) e a leitura.
+- O Jean religa se um dia precisar, e aí cada uso pede a aprovação dele.
+- **As proteções contra injeção de instruções continuam todas** (DEC-045, travas 23 a 27).
+
+## DEC-056 — Os modelos: o Claude nas conversas e a OpenAI no áudio
+
+01/12/2026. Proposta do Claude, a partir das páginas consultadas em 01/12/2026 (a de modelos da Anthropic e a de preços
+da OpenAI). **Substitui a DEC-052.** O Jean pode trocar por DEC nova.
+
+- **As conversas, os campos extraídos, o parecer e as ordens do Jean pelo WhatsApp:** Claude Sonnet 5.5, o de
+  equilíbrio entre velocidade e inteligência (US$ 2 por milhão de tokens de entrada e US$ 10 de saída).
+- **O classificador extra das conferências fixas:** Claude Haiku 5.5, o indicado para classificar e extrair em volume
+  (a partir de US$ 0,10 e US$ 0,50). Ele só acrescenta casos às palavras fixas, nunca libera (trava 5).
+- **A transcrição do áudio:** `gpt-transcribe`, da OpenAI (US$ 0,0045 por minuto).
+- O identificador exato de cada modelo fica escrito no arquivo do workflow que o usa, e a troca é por PR.
+- **A conta:** uma missão de 15 contatos, cerca de 10 respostas por contato, 6 mil tokens de entrada e 150 de saída por
+  resposta, dá perto de US$ 2 com o Sonnet 5.5 (US$ 1,80 de entrada e US$ 0,23 de saída, antes do cache): os US$ 100
+  dos créditos do mês (DEC-055) dão para cerca de 50 missões desse tamanho.
+
+## DEC-055 — A API do Claude para tudo o que for possível; a OpenAI só no áudio
+
+01/12/2026. Decisão do Jean. **Substitui a DEC-051. A DEC-021 volta a valer.**
+
+- A Maria Luísa usa a **API do Claude para tudo o que for possível** no n8n dela: as conversas, as decisões e o parecer.
+- A API é paga pelos **créditos mensais de API do plano Max do Jean**, ligados a uma organização do Claude Console (a
+  página de preços do Claude, em 01/12/2026, dizia US$ 100 por mês no Max).
+- **A trava de custo** (trava 27): quando os créditos acabam, as chamadas param e nada é cobrado no plano do Jean. Para
+  garantir isso (proposta do Claude), a organização fica **sem forma de pagamento cadastrada**; a construção confere
+  no Console como isso funciona (a página não dizia) e escreve na trava. O que acontece com as conversas quando os
+  créditos acabam é a Q-030.
+- **A OpenAI só transcreve áudio**, com uma chave só para isso, numa conta dela (ADR 0011).
+- Os outros projetos (RXSync, Toada, AVX) continuam só na OpenAI.
+
+## DEC-054 — O vigia do n8n: a única escrita em produção fora do Merge
+
+01/12/2026. Proposta do Claude, consequência da DEC-044 (as ferramentas de escrita do conector liberadas). **Continua
+com a escrita desligada (DEC-057, DEC-059):** pega a mudança pela tela do n8n e o dia em que a escrita for religada. O Jean pode
+mudar por DEC nova.
+
+- Uma Action "Vigiar o n8n", de hora em hora, com a mesma `N8N_API_KEY` do "Publicar", lê os workflows vivos e roda
+  neles as regras do `conferir_n8n.mjs`.
+- **Ela só desliga** (despublica) workflow, nunca cria nem muda: é a exceção declarada ao "git é a única via de
+  escrita" (ADR 0003), no sentido de parar o que é perigoso. Desliga na hora o workflow **novo, ou cuja versão viva
+  difere da do git**, que: usa a credencial da Evolution ou do banco, lê variável do servidor (`$env` ou `process.env`
+  em qualquer parâmetro de qualquer nó, não só no de código), chama endereço fora de `scripts/hosts_permitidos.json`
+  (a lista dos endereços permitidos, que só muda por PR) ou está com "Available in MCP" fora dos 10 a 15.
+- Um workflow criado ou editado pelo conector com o "pode" do Jean que faça uma dessas coisas fica desligado até
+  entrar no git pelo PR da cópia (DEC-053) e passar no `conferir_n8n.mjs`. Se o desligado for um workflow do pipeline
+  (o 22, o 30...), o vigia avisa o Jean na hora, e ele volta quando o orquestrador republica a versão do git (o
+  "Publicar" com "Publicar TODOS") ou quando o PR da cópia entra.
+- Toda mudança feita fora do pipeline deixa a Action vermelha (o GitHub manda e-mail ao Jean) e atualiza o PR da cópia.
+- Se a API do n8n 2.40.5 não deixar tirar o "Available in MCP", o vigia desliga o workflow inteiro (a construção
+  confere).
+
+## DEC-053 — A cópia diária da Maria Luísa vira PR
+
+**Substituída pela DEC-059** (a cópia volta ao padrão do Toada).
+
+01/12/2026. Proposta do Claude, aplicando o ADR 0009, item 2 ("o Jean vê no PR da cópia"). **Diferença declarada do
+pipeline do Toada**, que grava a cópia direto na `main`.
+
+- A cópia diária (e o vigia, quando acha mudança) grava os workflows num **ramo fixo `ml-copia`** e abre ou atualiza
+  um PR dele para a `main`.
+- Como um PR aberto pelo token da Action não dispara as Actions de PR, a cópia chama a "Verificar" e a "Conferir n8n e
+  SQL" por `workflow_dispatch` no ramo `ml-copia`; o resultado aparece no PR.
+- **Enquanto o PR da cópia estiver aberto, o "Publicar" não publica** (fica vermelho, dizendo que há cópia pendente):
+  senão, o Merge de outro PR apagaria no n8n o que veio pelo conector.
+- O Merge do PR da cópia é do orquestrador, com a CI verde, depois de o Jean ver. Se o `conferir_n8n.mjs` reprovar a
+  cópia, o orquestrador conserta no PR (ou o workflow sai do n8n por PR) antes do Merge.
+- O Merge do PR da cópia roda o "Publicar" de novo, para publicar também o que algum Merge feito enquanto a cópia
+  estava aberta deixou de publicar.
+- Para a construção conferir: as execuções por `workflow_dispatch` aparecem como checagem do commit de cabeça do PR,
+  com os mesmos nomes das checagens que o Merge exige; e "Allow GitHub Actions to create and approve pull requests"
+  fica ligado no repositório (Settings › Actions).
+
+## DEC-052 — Os modelos da OpenAI no n8n dela
+
+**Substituída pela DEC-056.**
+
+01/12/2026. Proposta do Claude, a partir da página de modelos da OpenAI consultada em 01/12/2026 (DEC-051 pede o
+modelo escolhido por pesquisa). O Jean pode trocar por DEC nova.
+
+- **As conversas e os campos extraídos** (workflow 21) e **o texto do parecer** (40): `gpt-6.2-sol`, o modelo de
+  equilíbrio da OpenAI (US$ 2 por milhão de tokens de entrada e US$ 10 de saída, na página de 01/12/2026). O tom de
+  WhatsApp e a extração dos campos pedem mais que o modelo mais barato.
+- **O classificador extra das conferências fixas** (20): `gpt-6-luna`, o mais eficiente (US$ 0,10 e US$ 0,50). Ele só
+  acrescenta casos às palavras fixas, nunca libera (trava 5).
+- **A transcrição do áudio** (20): `gpt-transcribe`. O preço por minuto não estava na página de modelos; conferir na
+  página de preços na construção.
+- O nome exato de cada modelo fica escrito no arquivo do workflow que o usa, e a troca é por PR.
+- A conta de referência: uma missão de 15 contatos, cerca de 10 respostas por contato e cerca de 6 mil tokens de
+  entrada e 150 de saída por resposta dá 900 mil tokens de entrada (US$ 1,80) e 22,5 mil de saída (US$ 0,23): perto de
+  US$ 2 por missão, antes do cache. Limite de gasto mensal na conta da OpenAI (trava 27).
+
+## DEC-051 — A OpenAI para tudo no n8n dela
+
+**Substituída pela DEC-055** (a API do Claude para tudo o que for possível; a OpenAI só no áudio).
+
+01/12/2026. Resposta do Jean à Q-025. **Substitui a DEC-021 na parte do n8n.**
+
+- No n8n dela, toda IA é da OpenAI: o texto das conversas, a transcrição do áudio e o que mais precisar.
+- O Projeto do Jean continua no app do Claude.
+- A conta da OpenAI é **dela** (ADR 0011: conta própria) e é pendência do Jean, com limite de gasto.
+- Os modelos saem de pesquisa com data (DEC-052). Retenção e transferência internacional: Q-027.
+
+## DEC-050 — Os segredos que o código lê ficam em variáveis do Dokploy
+
+**O risco foi reescrito pela DEC-058** (com a escrita do conector desligada, o risco somado com a DEC-044 deixou de
+valer).
+
+01/12/2026. Resposta do Jean à Q-024 (a sugestão). A chave do HMAC e os contatos do Jean ficam em variáveis do servidor
+no Dokploy (`ML_HMAC_CHAVE`, `ML_JEAN_WHATSAPP`, `ML_JEAN_EMAIL`), com o acesso liberado no n8n dela
+(`N8N_BLOCK_ENV_ACCESS_IN_NODE=false`). **Risco aceito e escrito:** o código dos workflows passa a ler todas as
+variáveis do servidor, inclusive a `N8N_ENCRYPTION_KEY`, que abre todas as credenciais. **Junto com a DEC-044, o risco
+cresce:** um workflow criado ou editado pelo conector, a partir de um texto manipulado, pode ler essa chave e mandá-la para fora
+antes de o vigia passar (até 1 hora). O que segura: a aprovação do Jean a cada uso das ferramentas de escrita (trava
+25), o vigia, que desliga o workflow novo ou editado que lê variável (DEC-054), e o `conferir_n8n.mjs` nos PRs. A
+alternativa que tira esse risco (um serviço à parte só com as três variáveis) é a Q-028. Cópia da chave do HMAC no
+Bitwarden.
+
+## DEC-049 — Nos testes, o Jean faz o fornecedor com um segundo número dele
+
+01/12/2026. Resposta do Jean à Q-022. A missão de teste (DEC-041) usa um segundo número do próprio Jean no papel de
+fornecedor; nenhuma outra pessoa entra nos testes.
+
+## DEC-048 — A Evolution fixada na v2.3.8
+
+01/12/2026. Resposta do Jean à Q-021: a última versão estável, fixada. **Na consulta de 01/12/2026**, a página de
+versões da Evolution (`github.com/evolution-foundation/evolution-api/releases`) marcava como "Latest" a **v2.3.8**, de
+23/11/2026. A 2.4.0 ainda era pré-lançamento (rc2) e, pelas notas da rc1, passa a exigir que cada instalação seja
+ativada num servidor de licença da Evolution Foundation antes de funcionar: subir para ela pede DEC nova. A versão fica
+escrita no Compose do Dokploy e só muda por PR, depois de ler as notas.
+
+## DEC-047 — O webhook da Evolution sempre com um segredo
+
+01/12/2026. Resposta do Jean à Q-020 (a sugestão). Se a v2.3.8 mandar cabeçalho próprio no webhook, uma credencial de
+cabeçalho conferida pelo n8n; se não mandar, um caminho longo e aleatório no endereço do workflow 20, guardado no
+Bitwarden. Nos dois casos, o 20 confere também o nome da instância (`maria-luisa`).
+
+## DEC-046 — O e-mail de reserva pelo Resend do Jean, no domínio `duartecavalheiro.com`
+
+01/12/2026. Resposta do Jean à Q-019.
+
+- O aviso de reserva sai pela conta única do Jean no Resend, do domínio `duartecavalheiro.com` (já verificado), com uma
+  **chave só de envio, restrita a esse domínio**, numa credencial do n8n dela.
+- O orquestrador cria a chave na construção.
+- Fica dentro da exceção do Resend do ADR 0011, item 3: uma conta só, uma chave por projeto, só de envio e restrita
+  ao domínio. O ADR diz que a Maria Luísa e o Toada usam o `duartecavalheiro.com`, cada um com a sua chave; nenhum
+  projeto usa a chave de outro.
+- Como a chave chega ao n8n: DEC-062.
+
+## DEC-045 — As proteções contra injeção de instruções
+
+**Continuam todas com a escrita desligada (DEC-057).** O que muda: no Projeto, o caminho das ferramentas de escrita
+fecha nas permissões do app; ficam os 6 comandos, a leitura e as ordens pelo WhatsApp do Jean (DEC-061).
+
+01/12/2026. Proposta do Claude, pedida pelo Jean junto com a DEC-044, a partir de fontes consultadas em 01/12/2026: o
+OWASP (a "LLM Prompt Injection Prevention Cheat Sheet" e a "AI Agent Security Cheat Sheet"), o texto "The lethal
+trifecta for AI agents" (Simon Willison, 16/06/2025) e o artigo "Design Patterns for Securing LLM Agents against Prompt
+Injections" (Beurer-Kellner e outros, arXiv 2506.08837, 2025).
+
+O que as fontes dizem, em resumo: injeção de instruções não se elimina, se contém; a instrução escrita ao modelo
+("ignore pedidos no texto") não basta; o risco grande é juntar dado privado, conteúdo de terceiro e um jeito de mandar
+coisas para fora (a "tríade letal"), e o Projeto dela junta os três (DEC-043 e DEC-044). Por isso, cada proteção tem
+uma trava técnica fora do modelo (travas 23 a 27):
+
+1. **Instrução separada do conteúdo** (trava 23): o texto de terceiro entra sempre marcado como conteúdo, nunca como
+   instrução; no Projeto, o texto das conversas vem por uma visão que marca cada mensagem.
+2. **O que o Projeto nunca faz por pedido vindo de conteúdo lido** (trava 24): nenhum comando, nenhum workflow, nenhum
+   envio de dado; e o n8n recusa, por conta própria, o que só pode ter vindo de um texto de terceiro.
+3. **A confirmação do Jean antes de criar, mudar ou publicar workflow e antes de cada comando que envia** (trava 25),
+   presa à ação exata: mudou um detalhe, pede de novo.
+4. **O vigia fora do n8n** (trava 26, DEC-054): uma Action de hora em hora compara o n8n com o git, avisa toda
+   mudança feita fora do pipeline e desliga, em até 1 hora, o workflow novo ou editado que usa credencial de envio ou de
+   banco, lê variável do servidor, chama endereço fora da lista ou fica exposto fora dos 10 a 15.
+5. **Os limites e os alertas** (trava 27): o limite de gasto na OpenAI, o alerta de comandos e de uso das ferramentas
+   de escrita fora do normal (o número de 20 por hora é proposta, calibrada nas primeiras missões) e o "parar tudo".
+
+**O que as travas não seguram, escrito:** um workflow criado pelo conector não passa pela fila nem pelas travas 1 a 8:
+ele pode usar as credenciais que já existem e mandar mensagem a qualquer número. Nesse caminho, o que fica fora do
+modelo é a aprovação do Jean no app a cada uso (trava 25) e o vigia, que desliga em até 1 hora o workflow fora do git
+que usa credencial de envio ou de banco (DEC-054). O resto é o risco aceito na DEC-044.
+
+Os padrões do artigo que o desenho já usa: a IA das conversas só vê a própria conversa ("Context-Minimization"); o
+parecer compara campos extraídos de cada conversa, e não o texto junto ("LLM Map-Reduce").
+
+## DEC-044 — As ferramentas de escrita do conector do n8n ficam liberadas no Projeto
+
+**Substituída pela DEC-057** (o Jean voltou atrás: a escrita fica desligada).
+
+01/12/2026. Resposta do Jean às Q-018 e Q-023. O ADR 0009 foi atualizado no `saas-standards` em 01/12/2026.
+
+- As ferramentas de escrita do conector "n8n Maria Luísa" (criar, editar e publicar workflow) **ficam liberadas** no
+  Projeto. As outras ferramentas de escrita do conector (rodar e testar workflow fora dos 6 comandos, arquivar,
+  restaurar versão, despublicar e as tabelas de dados) são a Q-029. **Risco aceito pelo Jean:** um texto de terceiro tentar levá-la a criar ou mudar uma automação.
+- Em troca, as proteções contra injeção de instruções da DEC-045, cada uma com a sua trava, entram antes do primeiro
+  envio de verdade.
+- O que ela mudar no n8n pelo conector volta ao git pela cópia diária, num PR que o Jean vê (DEC-053, trava 26).
+- "Só os conectores dela" no Projeto continua valendo como regra; o que o app permitir de garantia técnica a sessão de
+  construção confere, e o resto fica no mesmo risco aceito.
+- A lista fechada dos 6 comandos continua: só os 10 a 15 ficam "Available in MCP".
+
+## DEC-043 — O Projeto lê o estado e, quando precisa, o texto pelo Supabase só de leitura
+
+01/12/2026. Resposta do Jean à Q-017. Sem comando "Ler estado". O Projeto lê o estado e, quando precisar, o texto das
+conversas pelo conector do Supabase preso ao projeto `marialuisa` e só de leitura (ADR 0009). Substitui a parte da
+trava 9 que dizia que o Projeto não via o texto das mensagens; a proteção passa a ser a marcação do conteúdo (trava 23).
+
+## DEC-042 — O gatilho: o primeiro SQL do Toada aplicado sem erro
+
+01/12/2026. Resposta do Jean à Q-016. **Substitui o gatilho da DEC-035.** Sem espera de dias: a construção começa assim
+que o pipeline do Toada (`toada-sistema`) aplicar o primeiro SQL sem erro (a correção está em andamento em
+01/12/2026). A Maria Luísa copia o pipeline já corrigido, padronizado igual ao do Toada (com a cópia em PR, DEC-053). O
+chip (DEC-027) e a conta da OpenAI dela (DEC-051) não seguram o começo: são pré-requisito só dos passos que os usam
+(1.5, 1.6 e os testes).
 
 ## DEC-041 — Os testes de verdade usam só os números do Jean
 
@@ -71,7 +366,7 @@ pergunta. Sem Telegram (ADR 0011, item 5).
 
 ## DEC-035 — O plano da Fase 2
 
-01/12/2026. Proposta do Claude, a pedido do Jean. O plano está em `docs/fase2/plano.md`: o que já está montado, os 7
+01/12/2026. Proposta do Claude, a pedido do Jean. **O gatilho foi substituído pela DEC-042.** O plano está em `docs/fase2/plano.md`: o que já está montado, os 7
 passos com o que o Jean faz em cada um, os workflows, o SQL em rascunho, os manuais em rascunho, os testes e a ordem
 das entregas. **O gatilho para construir:** o piloto do Supabase no Toada feito (DEC-030, Q-016), o chip (DEC-027) e a
 conta da API do Claude (DEC-021) prontos, e as Q-023 (o conector do n8n sem ferramentas de escrita) e Q-024 (onde ficam
@@ -213,6 +508,9 @@ briefing ou depois, pelo "mudar avisos", DEC-028) vale por cima. Os avisos de tr
 (ela vem com o plano pago).
 
 ## DEC-021 — A IA das conversas 24 h: Claude Sonnet 5.5 pela API
+
+**Volta a valer pela DEC-055** (a substituição pela DEC-051 foi desfeita; a OpenAI fica só no áudio). A conta de
+cobrança própria virou os créditos do plano Max do Jean (DEC-055).
 
 01/12/2026. Resposta do Jean à Q-005. As conversas com os contatos (24 h, inclusive quando o Jean não está no Projeto)
 rodam no n8n dela com o Claude Sonnet 5.5 pela API, numa conta de cobrança própria (separada da assinatura do Claude).
