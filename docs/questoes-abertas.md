@@ -93,8 +93,11 @@ avisos) precisam ser lidos pelo código dos workflows. Um nó de código não l�
 do n8n são de licença paga e o acesso às variáveis do servidor vem bloqueado por padrão na versão 2.
 
 **Sugestão:** variáveis do servidor no Dokploy (`ML_HMAC_CHAVE`, `ML_JEAN_WHATSAPP`, `ML_JEAN_EMAIL`), com o acesso a
-elas liberado no n8n dela (`N8N_BLOCK_ENV_ACCESS_IN_NODE=false`). Risco: o código dos workflows passa a ler todas as
-variáveis do servidor, mas o código só entra pelo git, conferido em PR. Cópia da chave do HMAC no Bitwarden. É
+elas liberado no n8n dela (`N8N_BLOCK_ENV_ACCESS_IN_NODE=false`). **O tamanho do risco:** o código dos workflows passa
+a ler todas as variáveis do servidor, inclusive a `N8N_ENCRYPTION_KEY`, que abre todas as credenciais (o token da
+Evolution, a chave da API do Claude, a do Resend). O que segura é que o código só entra pelo git, conferido em PR, e o
+`conferir_n8n.mjs` pode reprovar qualquer leitura de variável fora das três. Se o risco for grande demais: um serviço
+pequeno à parte, no projeto `ml`, só com essas três variáveis, que o n8n chama. Cópia da chave do HMAC no Bitwarden. É
 condição para começar (passo 7).
 
 ### Q-025 — Quem transcreve o áudio que os contatos mandam

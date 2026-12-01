@@ -268,11 +268,11 @@ Os passos no n8n (o que lê → o que grava):
 | Passo | Lê | Grava |
 | --- | --- | --- |
 | Criar missão | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
-| Aprovar lote | `lotes` | `lotes`, `missoes`, `comandos` |
+| Aprovar lote | `lotes` | `lotes`, `missoes`, `mensagens`, `comandos` |
 | Envio | `estado_geral`, `bloqueios`, `missoes`, `contatos` | `mensagens` |
 | Mensagem que chega | `estado_geral`, `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios` |
 | Aviso | `avisos_preferencias`, `estado_geral` | `avisos` |
-| Pausar missão | `missoes` | `missoes`, `comandos` |
+| Pausar missão | `missoes`, `contatos` | `missoes`, `lotes`, `contatos`, `mensagens`, `comandos` |
 | Parar tudo | nada | `estado_geral`, `comandos` |
 | Pedir parecer | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos` |
 | Mudar avisos | `missoes` | `avisos_preferencias`, `comandos` |

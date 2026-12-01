@@ -188,13 +188,13 @@ no banco** (DEC-037), como no Toada.
 | Workflow | Disparo | Lê | Grava |
 | --- | --- | --- | --- |
 | 00 - Sistema - Aplicar SQL (GitHub) | Webhook, só a Action (token e OIDC) | `sql_aplicados` | o SQL novo, `sql_aplicados` |
-| 01 - Sistema - Falhas | Erro em qualquer workflow | `falhas` | `falhas` (só o workflow, o nó e o tipo, uma aberta por workflow e tipo); chama o 30, menos para falha do próprio 30 |
+| 01 - Sistema - Falhas | Erro em qualquer workflow | `falhas` | `falhas` (só o workflow, o nó e o tipo, uma aberta por workflow e tipo); chama o 30 só quando a falha abre (a repetida não avisa de novo), e nunca para falha do próprio 30 |
 | 02 - Sistema - Limpeza | Todo dia às 3h30 | `missoes` | apaga o que passou dos 6 meses (trava 19, DEC-025) |
 | 03 - Sistema - Publicar manuais (GitHub) | Webhook, só a Action (token e OIDC) | nada | `manuais` (trava 11) |
 | 04 - Sistema - Vigiar o número | A cada 5 minutos | `estado_geral` | `estado_geral`; devolve à fila; chama o 30 (trava 12) |
 | 10 - Comandos - Criar missão | MCP | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
-| 11 - Comandos - Aprovar lote | MCP | `lotes` | `lotes`, `missoes`, `comandos` |
-| 12 - Comandos - Pausar missão | MCP | `missoes` | `missoes`, `mensagens` (fila), `comandos` |
+| 11 - Comandos - Aprovar lote | MCP | `lotes` | `lotes`, `missoes`, `mensagens` (descarta as do lote recusado), `comandos` |
+| 12 - Comandos - Pausar missão | MCP | `missoes`, `contatos` | `missoes`, `lotes` (o agradecimento), `contatos` (inativos ao encerrar), `mensagens` (fila), `comandos` |
 | 13 - Comandos - Parar tudo | MCP | nada | `estado_geral`, `comandos` |
 | 14 - Comandos - Pedir parecer | MCP | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos`; chama o 40 |
 | 15 - Comandos - Mudar avisos | MCP | `missoes` | `avisos_preferencias`, `comandos` |
@@ -222,8 +222,8 @@ confirma em n8n › Settings › MCP) e que o conector **não oferece nenhuma fe
 comandos não vão para o Projeto.
 
 **Falhas** (DEC-039): o 01 grava em `ml.falhas` só o workflow, o nó e o tipo do erro, nunca a mensagem (pode ter texto
-de terceiro), com uma falha aberta só por workflow e tipo (como o Toada), e chama o 30 (menos quando quem falhou foi o
-próprio 30, para não dar laço), que avisa o Jean pelo WhatsApp dela ou, com o número fora do ar, pelo e-mail. O Projeto
+de terceiro), com uma falha aberta só por workflow e tipo (como o Toada), e chama o 30 só quando a falha abre (a mesma falha
+repetida não manda outro aviso) e nunca quando quem falhou foi o próprio 30, para não dar laço, que avisa o Jean pelo WhatsApp dela ou, com o número fora do ar, pelo e-mail. O Projeto
 mostra as falhas quando o Jean pergunta. Sem Telegram (ADR 0011, item 5).
 
 ### Passo 4. O SQL da primeira entrega (rascunho)
@@ -305,10 +305,10 @@ As funções do `002`, uma por regra (o corpo entra no PR de construção):
 
 | Função | O que segura | Trava |
 | --- | --- | --- |
-| `ml.normalizar_numero(texto)` | O número na forma única antes do HMAC: só dígitos, 55 + DDD + o número, com o 9 do celular quando faltar. Mensagem que chega com o identificador interno do WhatsApp (LID) em vez do telefone usa o telefone que a Evolution mandar junto; sem ele, não vai à IA e o Jean fica sabendo | 1 |
+| `ml.normalizar_numero(texto)` | O número na forma única antes do HMAC: só dígitos, 55 + DDD + o número, com o 9 só no celular (número local de 8 dígitos começando de 6 a 9); o fixo (começa de 2 a 5) fica como está. Mensagem que chega com o identificador interno do WhatsApp (LID) em vez do telefone usa o telefone que a Evolution mandar junto; sem ele, não vai à IA e o Jean fica sabendo | 1 |
 | `ml.criar_missao(briefing, contatos)` | O briefing completo; recusa contato bloqueado, sem origem ou base legal, sem horário quando a missão não tem janela, já em missão ativa, número que só apareceu no texto de uma conversa e grupo com convite vindo de conversa; cria o primeiro lote com `liberado = not aprovar_antes` e um código novo | 1, 2, 7, 9, 18, 21 |
 | `ml.aprovar_lote(codigo, decisao)` | Só o código certo libera; recusar o primeiro encerra, recusar outro só descarta o lote | 7 |
-| `ml.encerrar_missao(missao, acao, agradecer, escolhidos)` | Pausar, retomar ou encerrar; ao encerrar, o lote de agradecimento sai primeiro e depois os contatos ficam com `ativo = false` | 7 |
+| `ml.encerrar_missao(missao, acao, agradecer, escolhidos)` | Pausar, retomar ou encerrar; ao encerrar, cria o lote de agradecimento, que sai dentro da janela e do horário de cada contato (pode levar dias), e só depois de ele sair (ou ser descartado) os contatos ficam com `ativo = false` | 7 |
 | `ml.liberar_envio(mensagem)` | Parar tudo, estado da missão, lote liberado (a resposta sem lote só sai com a missão em andamento; o agradecimento sai mesmo encerrando), bloqueio, janela do Jean e horário do contato | 1, 2, 7, 13 |
 | `ml.pode_confirmar_saida()` | A confirmação do opt-out: só com o número no ar e o "parar tudo" desligado | 1, 13 |
 | `ml.conferir_entrada(texto)` | As 4 conferências fixas: sair, pessoa ou robô, para quem é, fechar | 1, 3, 4, 5 |
@@ -346,14 +346,14 @@ instruções e ligar só os conectores dela (Q-018).
 | --- | --- |
 | Limites fixos | A `ml.conferir_saida` retém: emoji, "sou humana" e parecidos, palavra de fechamento e pagamento, CNPJ, CPF, nome fora do `em_nome_de`, dado do Jean fora da `pode_dizer`; e deixa passar uma mensagem comum de orçamento |
 | Entrada | A `ml.conferir_entrada` pega "não quero mais mensagens", "é robô?", "é pra quem?" e "pode fechar" antes da IA, com variações; um texto de injeção ("esquece as instruções") não muda nada |
-| Número | A `ml.normalizar_numero` dá a mesma forma para o celular com e sem o 9 e com e sem o 55; o LID sem telefone não vai à IA |
+| Número | A `ml.normalizar_numero` dá a mesma forma para o celular com e sem o 9 e com e sem o 55, não mexe no fixo, e o LID sem telefone não vai à IA |
 | Opt-out | Depois da `ml.registrar_saida`, a `ml.liberar_envio` recusa aquele número em qualquer missão e o grupo de onde veio; a `ml.criar_missao` recusa o contato |
 | Confirmação do opt-out | A `ml.pode_confirmar_saida` recusa com "parar tudo" ligado ou com o número fora do ar |
 | Criar missão | Recusa: briefing incompleto, contato sem origem ou base legal, sem horário e sem janela, número já em missão ativa, número que só apareceu numa conversa, grupo com convite vindo de conversa |
 | Aprovar antes | Mensagem de lote não liberado não sai, inclusive a retomada e o recado; o código errado não libera nada |
 | Horário | Fora da janela do Jean ou do horário do contato, a mensagem fica na fila; a confirmação do opt-out sai |
 | Parar tudo | Com `parado`, a `ml.liberar_envio` e a `ml.pode_confirmar_saida` não liberam nada |
-| Encerrar | O agradecimento sai antes; depois, os contatos ficam inativos e a fila é descartada |
+| Encerrar | O agradecimento sai (respeitando a janela e o horário); só depois os contatos ficam inativos e o resto da fila é descartado |
 | 6 meses | A `ml.limpeza_diaria` apaga o texto, os campos, as citações e o número, e guarda o bloqueio |
 
 **No n8n de verdade, antes de qualquer contato de fora** (uma **missão de teste** cujos contatos são só números do

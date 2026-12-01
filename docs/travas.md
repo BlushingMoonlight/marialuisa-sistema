@@ -153,7 +153,7 @@ apaga tudo dele, menos o bloqueio.
 **19. Guardar as conversas só 6 meses** (DEC-025, DEC-031, DEC-037). A Evolution dela não guarda as mensagens, os
 contatos, os chats nem o histórico (as variáveis `DATABASE_SAVE_DATA_*` desligadas, passo 1.4 do plano da Fase 2). Uma rotina do banco apaga, 6 meses depois de a missão
 encerrar, o texto das mensagens, os campos extraídos, as citações do parecer e o número do contato (que fica só com o
-nome da empresa; contato que é pessoa física sai por inteiro, menos o bloqueio). O bloqueio guarda o número embaralhado com uma chave secreta (HMAC, a chave só no n8n), que não se
+nome da empresa; contato que é pessoa física sai por inteiro, menos o bloqueio). O bloqueio guarda o número embaralhado com uma chave secreta (HMAC, a chave só no servidor do n8n e no Bitwarden), que não se
 reverte por tentativa; é dado pessoal pseudonimizado e fica para sempre, pelo legítimo interesse de não escrever de
 novo.
 

@@ -66,6 +66,8 @@ pergunta. Sem Telegram (ADR 0011, item 5).
 - **Nenhuma senha, token ou chave passa pelo chat**, nem em PR, Issue ou commit: o orquestrador cria o `ml_n8n` sem
   senha, e o Jean põe a senha ele mesmo no SQL Editor do Supabase, com o Bitwarden. No Toada, a senha do `toada_n8n`
   passou pelo chat e tem de ser trocada; aqui, isso não acontece.
+- A chave do HMAC (DEC-025) fica no servidor do n8n (onde exatamente é a Q-024) e tem cópia no Bitwarden: sem ela, o
+  opt-out "para sempre" cai.
 
 ## DEC-035 — O plano da Fase 2
 
