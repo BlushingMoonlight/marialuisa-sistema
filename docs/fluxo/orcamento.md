@@ -41,6 +41,7 @@ transição cabe num deles, por um campo do comando:
 | parar tudo | `ligado` (sim ou não) | Liga ou desliga a parada geral |
 | pedir parecer | a missão | Gera o parecer na hora |
 | mudar avisos | a missão, a preferência | Muda como e quando o Jean é avisado naquela missão; não envia nada a ninguém |
+| números que ela não responde (o 7º, DEC-060) | `acao` (incluir ou tirar), o número | Muda a lista; entra na lista fechada quando o ADR 0009 for atualizado pelo orquestrador; até lá, só pelo WhatsApp do Jean |
 
 **Regras da missão:**
 
@@ -143,7 +144,11 @@ ele mandou dizer (DEC-018). Ela não muda o texto em silêncio: retém e avisa. 
 
 ```mermaid
 flowchart TD
-  R["Mensagem chega na instância dela: texto, foto, áudio ou grupo"] --> O{"Pediu para sair? Qualquer número"}
+  R["Mensagem chega na instância dela: texto, foto, áudio ou grupo"] --> J{"O número é exatamente o do Jean?"}
+  J -->|"sim"| JO["Ordem do Jean: workflow 17, com as mesmas travas do Projeto"]
+  J -->|"não"| NR{"Está nos números que ela não responde?"}
+  NR -->|"sim"| NRI["Nada: não vai à IA, não responde, nem confirma saída"]
+  NR -->|"não"| O{"Pediu para sair? Qualquer número"}
   O -->|"sim"| BL[("Grava o bloqueio para sempre")]
   BL --> CF{"Número no ar e parar tudo desligado?"}
   CF -->|"sim"| CFE["Uma resposta fixa curta confirmando, na hora; depois, silêncio"]
@@ -171,7 +176,14 @@ flowchart TD
   SAI --> G
 ```
 
-- **O opt-out vale para qualquer número**, de missão ou não, e é conferido antes de tudo. A confirmação tem caminho
+- **O número do Jean** (DEC-061): o papel do Jean vem só da comparação exata do número normalizado com o que está no
+  Dokploy (`ML_JEAN_WHATSAPP`); mensagem só com o identificador interno do WhatsApp (LID), sem o telefone, não ganha o
+  papel. A ordem dele vai ao workflow 17, que a transforma num dos comandos (as mesmas funções do banco) e, antes de
+  "criar missão" e "aprovar lote", mostra o que vai fazer e espera o "pode" dele, ali mesmo.
+- **Os números que ela não responde** (DEC-060): conferidos antes de tudo, logo depois do número do Jean. Mensagem
+  deles não vai à IA, não ganha resposta nem a confirmação do opt-out, e não fica guardada (só a contagem de que houve
+  mensagem). A lista só muda pelo Jean.
+- **O opt-out vale para qualquer outro número**, de missão ou não, e é conferido antes de tudo. A confirmação tem caminho
   próprio: não passa pela trava de bloqueado (que a descartaria), sai na hora, mesmo fora da janela (é a resposta a um
   pedido da pessoa), e só não sai com o número fora do ar ou com o "parar tudo" ligado.
 - As quatro primeiras conferências (sair, pessoa ou robô, para quem é, fechar) são **palavras fixas, que decidem
@@ -184,7 +196,7 @@ flowchart TD
   que não passa pela fila é a confirmação do opt-out.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
-- Foto e áudio entram na IA como dado (o áudio vira texto pela transcrição da OpenAI, DEC-051).
+- Foto e áudio entram na IA como dado (o áudio vira texto pela transcrição da OpenAI, DEC-055).
 - **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa
   pela fila da seção 3. Quando o prazo de decisão vence, quem não respondeu fica `sem_resposta` (DEC-029, DEC-031).
 - **Grupos:** ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma conversa; o
@@ -270,7 +282,9 @@ Os passos no n8n (o que lê → o que grava):
 | Criar missão | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
 | Aprovar lote | `lotes` | `lotes`, `missoes`, `mensagens`, `comandos` |
 | Envio | `estado_geral`, `bloqueios`, `missoes`, `contatos` | `mensagens` |
-| Mensagem que chega | `estado_geral`, `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios` |
+| Mensagem que chega | `estado_geral`, `nao_responder`, `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios` |
+| Ordem do Jean pelo WhatsApp (17) | o mesmo do comando pedido | o mesmo do comando pedido, mais `comandos` |
+| Números que ela não responde | `nao_responder` | `nao_responder`, `comandos` |
 | Aviso | `avisos_preferencias`, `estado_geral` | `avisos` |
 | Pausar missão | `missoes`, `contatos` | `missoes`, `lotes`, `contatos`, `mensagens`, `comandos` |
 | Parar tudo | nada | `estado_geral`, `comandos` |
@@ -286,6 +300,7 @@ DEC-012, DEC-022 e DEC-036; o rascunho do SQL e os workflows de cada passo estã
 - `missoes` e `lotes`;
 - `contatos`, com a origem, a base legal e o horário de atendimento de cada um;
 - `bloqueios`, com o número embaralhado de quem pediu para sair (DEC-025);
+- `nao_responder`, os números que o Jean pôs na lista, até ele tirar (DEC-060);
 - `mensagens` e `campos_extraidos` (preço, prazo, condições e estado de cada conversa); o texto, os campos, as
   citações do parecer e o número do contato ficam 6 meses depois de a missão encerrar (DEC-025, DEC-031);
 - `avisos_preferencias` e `avisos`;
@@ -312,7 +327,8 @@ mensagem marcada como conteúdo de terceiro ([travas.md](../travas.md), travas 2
 | Voltar a falar com alguém | 1 (e mais 1 se quiser aprovar a mensagem) |
 | **Missão comum, do pedido à decisão** | **3 a 5** |
 
-Pausar, retomar, encerrar, parar tudo, mudar os avisos ou mandar um recado a um contato: 1 mensagem, a qualquer momento
+Pausar, retomar, encerrar, parar tudo, mudar os avisos, mexer nos números que ela não responde ou mandar um recado a
+um contato: 1 mensagem, a qualquer momento, no Projeto ou pelo WhatsApp do Jean (DEC-061)
 ("pausa a missão das camisetas", "para tudo", "só me avisa quando alguém quiser fechar").
 
 ## 9. As primeiras missões

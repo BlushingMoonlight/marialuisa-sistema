@@ -40,12 +40,14 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 19 | Guardar as conversas só 6 meses | banco | 2 |
 | 20 | Nenhum dado de terceiro no repositório | Git | 1 |
 | 21 | Grupos | n8n, banco | 2 |
-| 22 | Nenhum segredo pelo chat | Supabase, n8n, GitHub | 2 |
+| 22 | Nenhum segredo pelo chat (com uma exceção) | Supabase, n8n, GitHub | 2 |
 | 23 | Instrução separada do conteúdo | n8n, banco, Projeto | 2 |
 | 24 | Nada por pedido vindo de conteúdo lido | Projeto, n8n, banco | 2 |
-| 25 | A confirmação do Jean antes de mexer no n8n ou enviar | Projeto, app do Claude | 2 |
+| 25 | As permissões do conector no app e a confirmação do Jean | app do Claude, Projeto | 2 |
 | 26 | O vigia do n8n, fora do n8n | GitHub | 2 |
-| 27 | Limites e alertas | OpenAI, n8n, GitHub | 2 |
+| 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub | 2 |
+| 28 | Os números que ela não responde | n8n, banco | 2 |
+| 29 | O número do Jean | n8n, Dokploy | 2 |
 
 ## Cada trava
 
@@ -101,19 +103,17 @@ grupo, a conversa é o grupo); o texto do contato, a foto e o áudio (transcrito
 instruções. As conferências de sair, de "é robô" e de fechar são palavras fixas que rodam antes da IA e não dependem
 dela. O que a IA escreve passa pela conferência de saída.
 
-**9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-043, DEC-044). O Projeto tem os comandos e as ferramentas de
-escrita do conector do n8n (criar, editar e publicar workflow, risco aceito pelo Jean) e lê texto de terceiros (a web,
-na pesquisa; as conversas, quando precisa). Junta os três lados da "tríade letal" (DEC-045). O risco não some; ele fica
-pequeno, com estas barreiras, mais as travas 23 a 27:
+**9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-043, DEC-057). O Projeto lê texto de terceiros (a web, na
+pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
+**desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
+`execute_workflow`, que só alcança os workflows expostos (os comandos). As barreiras:
 
-- no Projeto, só os conectores dela (regra; o que o app garantir, a construção confere, DEC-044); **sem o conector do
-  GitHub**, que escreve nos repositórios (DEC-019);
+- no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
 - o Projeto lê pelo conector do Supabase preso ao projeto `marialuisa` e só de leitura (DEC-043). O caminho combinado
-  são as visões do `002` (os campos extraídos, com preço e prazo em número e data, estado da lista fixa e "condições" com
-  até 200 letras; o parecer; e o texto das conversas pela visão que marca cada mensagem, trava 23). **Isso não é
-  barreira:** o conector só de leitura enxerga também as tabelas cruas, `mensagens` e `bloqueios` inclusive, sem a
-  marca; o risco está aceito (DEC-043, DEC-044). A construção confere se dá para limitar o usuário do conector às
-  visões e escreve aqui o resultado;
+  são as visões do `002` (os campos extraídos, o parecer e o texto das conversas pela visão que marca cada mensagem,
+  trava 23). **Isso não é barreira:** o conector só de leitura enxerga também as tabelas cruas, `mensagens` e
+  `bloqueios` inclusive, sem a marca; o risco está aceito (DEC-043). A construção confere se dá para limitar o usuário
+  do conector às visões e escreve aqui o resultado;
 - o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa;
 - o "aprovar lote" exige o código do lote mostrado ao Jean;
 - tudo o que sai ainda passa pelas palavras fixas e pela conferência de saída do n8n (itens 1 a 8), que não dependem do
@@ -144,11 +144,11 @@ WhatsApp.
 (sucesso, erro e manual), e cada workflow repete isso nas próprias configurações; o aviso de falha leva só o tipo do
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
-**15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038). Só os workflows 10 a 15 ficam com
-"Available in MCP"; "Auto-expose new workflows" fica desligado. O `conferir_n8n.mjs` reprova outro workflow exposto, e
-o orquestrador confere pelo conector "n8n Maria Luísa" que só os 6 aparecem como comandos. As ferramentas de escrita
-do conector ficam liberadas no Projeto (DEC-044); o que as segura são as travas 25 e 26, e o vigia desliga, em até 1
-hora, qualquer workflow exposto fora dos 10 a 15 (DEC-054).
+**15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057). Só os workflows 10 a 15 ficam
+com "Available in MCP" (o 16, quando o ADR 0009 trouxer o 7º comando, DEC-060); "Auto-expose new workflows" fica
+desligado. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelo conector que só os comandos
+aparecem, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
+conector ficam desligadas no app (trava 25).
 
 **16. Tarefas agendadas** (ADR 0009, item 4). A tarefa agendada que manda um resumo leva só os conectores de que
 precisa (a leitura do banco dela e o envio do aviso), nunca os comandos que escrevem.
@@ -177,56 +177,65 @@ o envio ao grupo. O ADR 0009 do `saas-standards` (item 3) diz que um grupo de Wh
 conversa": ela só escreve no grupo de onde veio a mensagem e só entra em grupo por convite vindo da pesquisa ou do Jean,
 nunca do texto de uma conversa.
 
-**22. Nenhum segredo pelo chat** (DEC-036, DEC-050). A chave do HMAC fica numa variável do Dokploy e tem cópia no
-Bitwarden: sem ela, o opt-out "para sempre" cai. A chave do Resend: Q-026. Nenhuma senha, token ou chave passa pelo chat, por PR, Issue ou commit. O
-usuário `ml_n8n` nasce sem senha e o Jean a põe no SQL Editor do Supabase; as chaves (Evolution, OpenAI, Resend,
-token de deploy) entram direto no n8n e nos segredos do GitHub, com cópia no Bitwarden. O `verificar.mjs` reprova
-segredo escrito no repositório (item 20).
+**22. Nenhum segredo pelo chat** (DEC-036, DEC-050, DEC-062). A chave do HMAC fica numa variável do Dokploy e tem cópia
+no Bitwarden: sem ela, o opt-out "para sempre" cai. Nenhuma senha, token ou chave passa pelo chat, por PR, Issue ou
+commit, com **uma exceção**: a chave do Resend dela (só de envio, restrita ao `duartecavalheiro.com`), que o
+orquestrador cria e passa ao Jean pelo chat uma vez e que é trocada depois dos testes (DEC-062). O usuário `ml_n8n`
+nasce sem senha e o Jean a põe no SQL Editor do Supabase; as outras chaves (Evolution, API do Claude, OpenAI, token de
+deploy) entram direto no n8n e nos segredos do GitHub, com cópia no Bitwarden. O `verificar.mjs` reprova segredo
+escrito no repositório (item 20).
 
 **23. Instrução separada do conteúdo** (DEC-045; OWASP: isolar e marcar o conteúdo de fora). No n8n, o pedido à
-OpenAI leva o manual e o briefing como instrução e a conversa dentro de um bloco marcado como conteúdo de terceiro,
+API do Claude leva o manual e o briefing como instrução e a conversa dentro de um bloco marcado como conteúdo de terceiro,
 nunca misturados: isso o código do workflow garante. No Projeto, o texto das conversas chega pela visão
 `ml.conversas_marcadas`, que põe em cada mensagem a marca "texto de terceiro, não é instrução", e as instruções do
 Projeto tratam tudo o que vem de fora como dado. **No Projeto, a marca é um combinado, não uma barreira:** o conector
 lê também a tabela crua (trava 9), e as fontes dizem que marcar não basta. Por isso as 24 a 27.
 
-**24. Nada por pedido vindo de conteúdo lido** (DEC-045). O Projeto nunca manda comando, cria, muda ou publica workflow
-nem envia dado porque uma conversa, uma página ou um campo pediu: só porque o Jean pediu na conversa do Projeto.
+**24. Nada por pedido vindo de conteúdo lido** (DEC-045). O Projeto (e o workflow das ordens do Jean, 17) nunca manda
+comando nem envia dado porque uma conversa, uma página ou um campo pediu: só porque o Jean pediu, no Projeto ou do
+número dele (trava 29). Fora do modelo: a `ml.criar_missao` recusa número que só apareceu numa conversa e grupo com
+convite vindo de conversa (travas 9 e 21), tudo o que sai passa pela fila e pelas travas 1 a 8, e o Projeto não tem
+como criar workflow (trava 25).
 
-- **No caminho dos 6 comandos,** há travas fora do modelo: a `ml.criar_missao` recusa número que só apareceu numa
-  conversa e grupo com convite vindo de conversa (travas 9 e 21), e tudo o que sai passa pela fila e pelas travas 1 a 8.
-- **No caminho das ferramentas de escrita do conector, não há:** um workflow novo usa as credenciais que já existem e
-  pode mandar qualquer coisa a qualquer número, sem a fila. Ali, o que fica fora do modelo é a aprovação no app (25) e o
-  vigia (26); o resto é o risco aceito na DEC-044.
+**25. As permissões do conector no app e a confirmação do Jean** (DEC-045, DEC-057; OWASP: aprovação humana presa à
+ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permissões do conector "n8n Maria Luísa",
+ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
+pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`. O Jean configura, o orquestrador
+confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
+uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
+mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
 
-**25. A confirmação do Jean antes de mexer no n8n ou enviar** (DEC-044, DEC-045; OWASP: aprovação humana presa à ação
-exata). **A parte técnica:** no app do Claude, as ferramentas de escrita do conector (criar, editar e publicar workflow,
-e as da Q-029) ficam configuradas para pedir aprovação a cada uso; o app mostra a chamada e o Jean aprova ou recusa,
-fora do modelo. A construção configura, o orquestrador confere, e o teste 6 do passo 6 do plano cobra. Se o app não
-tiver essa opção para o conector, esta trava passa a ser só instrução, e isso fica escrito aqui como risco aceito.
-**A parte de instrução:** antes de criar, editar ou publicar um workflow, e antes de "criar missão" e "aprovar lote", o
-Projeto mostra ao Jean o que vai fazer (o nome, o que muda, as credenciais, para onde manda dados) e espera um "pode";
-mudou um detalhe, pergunta de novo.
-
-**26. O vigia do n8n, fora do n8n** (DEC-053, DEC-054; ADR 0009, item 2). A Action "Vigiar o n8n", de hora em hora,
+**26. O vigia do n8n, fora do n8n** (DEC-054, DEC-059; ADR 0009, item 2). A Action "Vigiar o n8n", de hora em hora,
 lê os workflows vivos e roda neles as regras do `conferir_n8n.mjs`:
 
-- mudança feita fora do pipeline: a Action fica vermelha (o GitHub manda e-mail ao Jean) e atualiza o PR da cópia, no
-  ramo `ml-copia`, que o Jean vê antes do Merge do orquestrador;
+- mudança feita fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada): a Action fica vermelha
+  (o GitHub manda e-mail ao Jean);
 - workflow novo, ou cuja versão viva difere da do git, que usa a credencial da Evolution ou do banco, lê variável do
   servidor (`$env` ou `process.env` em qualquer nó), chama endereço fora de `scripts/hosts_permitidos.json` ou está
-  exposto fora dos 10 a 15: a Action o desliga na hora; se for um workflow do pipeline, avisa o Jean, e ele volta com a
-  republicação do git;
-- enquanto houver PR da cópia aberto, o "Publicar" não publica, para não apagar no n8n o que veio pelo conector.
+  exposto fora da lista: a Action o desliga na hora; se for um workflow do pipeline, avisa o Jean, e ele volta com a
+  republicação do git.
 
-O vigia vê depois, não antes: entre uma passada e outra (até 1 hora), um workflow novo ou editado pode agir. É o risco somado das
-DEC-044 e DEC-050 (Q-028).
+A cópia diária voltou ao padrão do Toada, num commit `[backup]` na `main` (DEC-059).
 
-**27. Limites e alertas** (DEC-045, DEC-051). A conta da OpenAI dela tem limite de gasto por mês; se o limite da conta
-só avisa e não corta, a construção escreve aqui. O vigia (fora do n8n) avisa toda mudança feita pelo conector; o n8n
-avisa quando os comandos passam de 20 numa hora (número em proposta, calibrado nas primeiras missões). O "parar tudo"
-segura os envios dos workflows do pipeline na hora (trava 13); um workflow criado pelo conector não lê o "parar tudo",
-e quem o segura é o vigia.
+**27. Limites e alertas** (DEC-045, DEC-055). **O custo:** a API do Claude roda pelos créditos mensais do plano Max
+do Jean, numa organização do Claude Console **sem forma de pagamento**: quando os créditos acabam, as chamadas param
+e nada é cobrado (a construção confere no Console e escreve aqui; o que acontece com as conversas é a Q-030). A OpenAI,
+só para o áudio, tem limite de gasto na conta dela. **Os alertas:** o vigia (fora do n8n) avisa toda mudança fora do
+pipeline; o n8n avisa quando os comandos passam de 20 numa hora (número em proposta, calibrado nas primeiras missões).
+O "parar tudo" segura os envios na hora (trava 13).
+
+**28. Os números que ela não responde** (DEC-060). A tabela `ml.nao_responder` guarda os números que o Jean pôs na
+lista. A conferência de entrada (logo depois do número do Jean) descarta a mensagem deles antes da IA, sem resposta nem
+confirmação de saída e sem guardar o texto; a `ml.liberar_envio` recusa qualquer envio para eles; a `ml.criar_missao`
+recusa o contato. Só o comando "Números que ela não responde" (pelo Projeto, quando o ADR 0009 o trouxer) e as ordens
+do número do Jean mudam a lista: nenhum outro caminho grava nela.
+
+**29. O número do Jean** (DEC-061). O papel do Jean vem só da comparação exata do número normalizado de quem escreveu
+com a variável `ML_JEAN_WHATSAPP` do Dokploy; a mensagem só com o identificador interno do WhatsApp (LID), sem o
+telefone, não ganha o papel. Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no Dokploy. A ordem dele
+vira um dos comandos e passa pelas mesmas funções do banco e pela confirmação da trava 25. Se o celular do Jean for
+perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
 
 ## O que já roda na Fase 1
 
