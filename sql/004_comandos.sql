@@ -51,7 +51,7 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.enfileirar_lote(bigint, text, bigint[]) IS 'Põe na fila a mensagem do lote para os contatos escolhidos; a saída segue as travas da ml.liberar_envio (DEC-080).';
 
--- 10: o "criar missão" com o texto da mensagem do lote. Sem texto, recusa. Com a missão (ou o lote novo) criada, põe a
+-- 10: o "criar missão" com o texto da mensagem do lote. Sem texto, recusa (sem_mensagem); com mais de 4000 letras, também (mensagem_longa). Com a missão (ou o lote novo) criada, põe a
 -- mensagem na fila para todos os contatos da missão nova, ou só para os da lista na retomada e no recado. Recusado,
 -- guarda as recusas (posição e motivo) no comando, para o Projeto mostrar ao Jean.
 CREATE OR REPLACE FUNCTION ml.comando_criar_missao(p_briefing jsonb, p_contatos jsonb, p_mensagem text)
@@ -64,8 +64,11 @@ DECLARE
   v_ids bigint[];
   n     integer;
 BEGIN
-  IF COALESCE(trim(p_mensagem), '') = '' OR length(p_mensagem) > 4000 THEN
+  IF COALESCE(trim(p_mensagem), '') = '' THEN
     RETURN ml.recusar_comando('criar_missao', NULL, 'sem_mensagem');
+  END IF;
+  IF length(p_mensagem) > 4000 THEN
+    RETURN ml.recusar_comando('criar_missao', NULL, 'mensagem_longa');
   END IF;
   IF jsonb_typeof(p_briefing) IS DISTINCT FROM 'object' THEN
     RETURN ml.recusar_comando('criar_missao', NULL, 'briefing_incompleto');
@@ -73,8 +76,9 @@ BEGIN
   r := ml.criar_missao(p_briefing, p_contatos);
   IF NOT (r->>'ok')::boolean THEN
     IF r ? 'recusas' THEN
+      -- O comando que a ml.criar_missao acabou de anotar, nesta mesma sessão (o currval não vê o de outra).
       UPDATE ml.comandos SET recusas = r->'recusas'
-      WHERE id = (SELECT max(id) FROM ml.comandos WHERE comando = 'criar_missao');
+      WHERE id = currval(pg_get_serial_sequence('ml.comandos', 'id'));
     END IF;
     RETURN r;
   END IF;
@@ -100,9 +104,11 @@ DECLARE
   r jsonb;
   n integer := 0;
 BEGIN
-  IF p_acao = 'encerrar' AND COALESCE(p_agradecer, false)
-     AND (COALESCE(trim(p_mensagem), '') = '' OR length(p_mensagem) > 4000) THEN
+  IF p_acao = 'encerrar' AND COALESCE(p_agradecer, false) AND COALESCE(trim(p_mensagem), '') = '' THEN
     RETURN ml.recusar_comando('pausar_missao', p_missao, 'sem_mensagem');
+  END IF;
+  IF p_acao = 'encerrar' AND COALESCE(p_agradecer, false) AND length(p_mensagem) > 4000 THEN
+    RETURN ml.recusar_comando('pausar_missao', p_missao, 'mensagem_longa');
   END IF;
   r := ml.encerrar_missao(p_missao, p_acao, p_agradecer, p_escolhidos);
   IF (r->>'ok')::boolean AND jsonb_typeof(r->'lote_agradecimento') = 'number' THEN

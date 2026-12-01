@@ -8,7 +8,7 @@
         "height": 320,
         "width": 480
       },
-      "id": "150c45db-988d-46cf-8282-9cbc8759bc49",
+      "id": "95424b7a-d2f3-40b1-922b-910daf62f2c0",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -23,7 +23,7 @@
         "path": "caminho-guardado-no-bitwarden",
         "options": {}
       },
-      "id": "e02e7270-ce79-4640-8a31-9b0ef849d6ba",
+      "id": "264a8b38-f088-4826-97ea-c4219d322f3c",
       "name": "Receber o comando",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -31,13 +31,13 @@
         0,
         300
       ],
-      "webhookId": "3093f1f6-ced9-4755-aaeb-f5ad06cb322e"
+      "webhookId": "2ff1e331-1e0a-4896-b4e4-f6c7951cae05"
     },
     {
       "parameters": {
-        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\nconst numeroInterno = v => (/^[0-9]{1,18}$/.test(String(v ?? '')) ? String(v) : '');\nconst simNao = v => (v === true || v === 'true' || v === 'sim' ? 'true' : (v === false || v === 'false' || v === 'não' || v === 'nao' ? 'false' : ''));\nconst b = (($input.first().json || {}).body) || {};\nreturn [{ json: { acao: texto(b.acao, 20).trim().toLowerCase(), numero: texto(b.numero, 60), rotulo: texto(b.rotulo, 40) } }];\n"
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\nconst b = (($input.first().json || {}).body) || {};\nreturn [{ json: { acao: texto(b.acao, 20).trim().toLowerCase(), numero: texto(b.numero, 60), rotulo: texto(b.rotulo, 40) } }];\n"
       },
-      "id": "61c1e199-e663-4bac-b665-281b3d663076",
+      "id": "902ffc26-c826-4a28-9d71-2b88e82cb092",
       "name": "Preparar o pedido",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -54,7 +54,7 @@
           "queryReplacement": "={{ [ $json.numero, $env.ML_JEAN_WHATSAPP || '' ] }}"
         }
       },
-      "id": "5291941b-e82a-43a7-8f24-39a933009edf",
+      "id": "ac35f53c-d5b6-4b16-a598-29257a2c1be8",
       "name": "Normalizar os números",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -73,7 +73,7 @@
       "parameters": {
         "jsCode": "// O HMAC do número e o do Jean, com a chave do servidor (trava 1), e os 4 últimos dígitos, que a \"Ler estado\" mostra.\n// Sem o número do Jean, o HMAC dele vai vazio e o banco recusa tudo (trava 28).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\nconst p = $('Preparar o pedido').first().json;\nconst n = $input.first().json;\nreturn [{ json: { acao: p.acao, hmac: h(n.numero), final: n.numero ? String(n.numero).slice(-4) : '', rotulo: p.rotulo, hmac_jean: h(n.jean) } }];\n"
       },
-      "id": "b1114035-e510-4ae1-af09-244fddd40895",
+      "id": "146aec5a-50a0-4152-907b-ca870d713637",
       "name": "Calcular o HMAC",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -90,7 +90,7 @@
           "queryReplacement": "={{ [ $json.acao, $json.hmac, $json.final, $json.rotulo, $json.hmac_jean ] }}"
         }
       },
-      "id": "38ca5a32-826f-4812-bc6c-4aed502d2b4a",
+      "id": "d49ac18b-8166-40b0-aa0a-89fca4a18f83",
       "name": "Mudar a lista",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,

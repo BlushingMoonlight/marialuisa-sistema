@@ -553,7 +553,8 @@ flowchart TD
 - **A entrega 5 aplica a DEC-081 no `manuais/projeto.md`:** existe uma Maria Luísa só; o Projeto fala em primeira
   pessoa do que aconteceu no WhatsApp ("mandei", "ele me respondeu"), sempre a partir do registro no banco, nunca de
   memória, e o que não estiver registrado ela diz que não tem como saber. A mesma entrega escreve no manual os campos
-  novos dos comandos: o texto da mensagem do lote no "criar missão" e o do agradecimento no "pausar missão" (DEC-080).
+  novos dos comandos: o texto da mensagem do lote no "criar missão" e o do agradecimento no "pausar missão", e como
+  ler as recusas na "Ler estado" (a `posicao` conta da primeira da lista como 0; `-1` é número repetido) (DEC-080).
 - **A Fase 2 termina** quando a primeira missão de verdade chega ao parecer e o Jean decide. As correções dele viram
   PRs nos manuais (DEC-006).
 

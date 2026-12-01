@@ -62,6 +62,22 @@ da entrega 3. Substitui a parte do endereço da Evolution da DEC-078.
   estado;` e `SELECT ml.ler_conversa($1) AS conversa;`, o contato pelo parâmetro); o `conferir_n8n.mjs` e o vigia
   reprovam outra consulta no 18.
 - **O 16 recebe só o comando do Projeto** neste PR; o gatilho para o 17 chamá-lo entra com o 17.
+- **Risco escrito, maior que o da DEC-071:** como a mensagem do lote agora vem no comando, quem tiver o caminho do
+  Webhook do 10 consegue criar uma missão sem "aprovar antes" com um texto escolhido por ele, que sai do número dela.
+  O que segura: o caminho só no n8n (nem o Projeto o usa, ele chama pelo conector), as recusas do "criar missão"
+  (contato sem origem, número de conversa, bloqueado, na lista dos que ela não responde), a fila com o horário, a
+  conferência de saída do 22 e o "parar tudo". Com "aprovar antes", o código do lote segura também. Se o Jean quiser
+  fechar de vez, a saída é todo lote nascer preso até o código (uma DEC nova); até lá, o "aprovar antes" continua
+  sendo escolha dele em cada missão.
+- **O código do lote passa pela execução do 10 e do 30**, que não são guardadas (trava 14). O vigia passa a desligar o
+  workflow vivo que guarde execução (`regras_n8n.mjs`), para o código e o texto das conversas não ficarem no n8n.
+- **Se o aviso com o código não chegar** (o WhatsApp e o e-mail falharem juntos), o lote fica preso: o Projeto não vê o
+  código e não há comando que o mande de novo. A saída é encerrar a missão pelo 12 e criar de novo; a falha do 30 chega
+  ao Jean pela "Ler estado" (falhas abertas).
+- **Encerrar agradecendo sem ninguém a agradecer** (ninguém respondeu, ou todos foram escolhidos) cria o lote do
+  agradecimento sem mensagem; ele não faz mal (a `ml.fechar_encerradas` desativa os contatos) e fica assim para não
+  mudar a `ml.encerrar_missao` do `002`.
+- **Mensagem com mais de 4000 letras** é recusada como `mensagem_longa`; sem texto, `sem_mensagem`.
 
 ## DEC-079 — As credenciais dos workflows pelo nome e pelo id
 

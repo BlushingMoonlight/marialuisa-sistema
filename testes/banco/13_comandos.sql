@@ -14,6 +14,8 @@ BEGIN
   r := ml.comando_criar_missao(b, c, '  ');
   ASSERT r->>'motivo' = 'sem_mensagem', 'sem mensagem passou: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.missoes), 'missão criada sem mensagem';
+  r := ml.comando_criar_missao(b, c, repeat('a', 4001));
+  ASSERT r->>'motivo' = 'mensagem_longa', 'mensagem longa passou: ' || r::text;
   -- Briefing que não é objeto.
   r := ml.comando_criar_missao('"x"', c, 'Oi');
   ASSERT r->>'motivo' = 'briefing_incompleto', 'briefing de texto passou: ' || r::text;

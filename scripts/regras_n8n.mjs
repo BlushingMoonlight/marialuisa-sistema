@@ -19,6 +19,11 @@ export function perigos(w) {
   const s = w.settings || {};
   // Só os 7 comandos ficam "Available in MCP" (trava 15).
   if (s.availableInMCP === true && !(num >= 10 && num <= 16)) out.push('"Available in MCP" fora dos 10 a 16 (trava 15)');
+  // Guardar execuções põe no n8n o que passou por elas (o código do lote, o texto das conversas): o vigia desliga
+  // (trava 14, DEC-080).
+  // Só o valor que está lá e não é o "não guardar": a ausência no vivo é conferida no git (conferir_n8n.mjs).
+  if (['saveDataSuccessExecution', 'saveDataErrorExecution'].some(k => k in s && s[k] !== 'none') || ('saveManualExecutions' in s && s.saveManualExecutions !== false))
+    out.push('guarda execuções (trava 14)');
   for (const n of w.nodes || []) {
     const txt = textoDe(n);
     // O MCP Server Trigger e a credencial da leitura só no 18 (DEC-066).
