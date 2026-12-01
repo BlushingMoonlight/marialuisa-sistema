@@ -1,0 +1,386 @@
+{
+  "name": "03 - Sistema - Publicar manuais (GitHub)",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Publicar manuais (vem do GitHub)\n\nNo Merge que muda **manuais/**, a Action \"Publicar no banco e no n8n\" manda cada manual mudado para cá, e a cópia é gravada no banco pela **ml.publicar_manual**, com o commit de origem. O git é a fonte; o banco tem só a cópia (DEC-006, trava 11). Nenhum outro workflow grava nos manuais.\n\nSó aceita o pedido com o token de publicação (credencial **Token do deploy (GitHub)**) e a prova do GitHub (OIDC) de que veio da Action na **main**; sem a prova, recusa sempre (DEC-037). O caminho é fixo (publicar-manual), fora da regra do marcador (DEC-071). Deixe sempre **ativo**.",
+        "height": 360,
+        "width": 460
+      },
+      "id": "55515c89-8288-491d-a291-8c2d26780a86",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "publicar-manual",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b348dc90-18a5-4d8e-b092-4b660a05c9d9",
+      "name": "Receber do GitHub",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Token do deploy (GitHub)"
+        }
+      },
+      "webhookId": "23629a06-4eb7-4002-b6b2-caeaa2db0d52"
+    },
+    {
+      "parameters": {
+        "url": "https://token.actions.githubusercontent.com/.well-known/jwks",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "2fd50d10-4ed2-42cf-b08f-5dda50c3087a",
+      "name": "Buscar chaves do GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Só a Action \"Publicar no banco e no n8n\" (publicar.yml) rodando na main do marialuisa-sistema passa daqui (DEC-037).\n// A prova é o token OIDC que o próprio GitHub assina para a Action (cabeçalho X-GitHub-OIDC, pedido pelo\n// scripts/n8n_00.mjs com \"permissions: id-token: write\"). As chaves públicas do GitHub vêm do nó anterior: nada aqui é\n// segredo. A assinatura (RS256) é conferida pelo módulo crypto do Node (crypto.verify), sem biblioteca de fora. No n8n\n// 2.40.5, o nó de código não tem o globalThis.crypto e só libera o require('crypto') com a variável\n// NODE_FUNCTION_ALLOW_BUILTIN=crypto no serviço do n8n (plano da Fase 2, 1.8). Sem nenhum dos dois, RECUSA sempre: aqui\n// não existe o caminho só com o token (DEC-037). Base: o mesmo nó do toada-sistema.\n// O token de publicação (X-Deploy-Token) já foi conferido pelo próprio Webhook (credencial \"Token do deploy (GitHub)\").\nconst REPO = 'blushingmoonlight/marialuisa-sistema';\nconst PUBLICAR = REPO + '/.github/workflows/publicar.yml@refs/heads/main';\nconst DESTINO = 'ml-aplicar-sql';\nconst EMISSOR = 'https://token.actions.githubusercontent.com';\nconst h = $('Receber do GitHub').first().json.headers || {};\nconst jwt = String(h['x-github-oidc'] || '').trim();\nconst b64 = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\nlet cripto = null;\ntry { cripto = require('crypto'); } catch (e) { cripto = null; }\nconst subtle = (globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.verify === 'function') ? globalThis.crypto.subtle : null;\nconst temNode = !!(cripto && typeof cripto.verify === 'function' && typeof cripto.createPublicKey === 'function');\n\n// Confere a assinatura RS256 com a chave pública (JWK) do GitHub: pelo crypto do Node, ou pelo Web Crypto.\nasync function assinaturaConfere(k, dados, assinatura) {\n  const jwk = { kty: 'RSA', n: k.n, e: k.e };\n  if (temNode) return cripto.verify('RSA-SHA256', dados, cripto.createPublicKey({ key: jwk, format: 'jwk' }), assinatura);\n  const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n  const chave = await subtle.importKey('jwk', { ...jwk, alg: 'RS256', ext: true }, RSA, false, ['verify']);\n  return subtle.verify(RSA, chave, assinatura, dados);\n}\n\nasync function conferir() {\n  const partes = jwt.split('.');\n  if (partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return 'veio sem a prova do GitHub (X-GitHub-OIDC)';\n  let cab, cl;\n  try { cab = JSON.parse(b64(partes[0]).toString('utf8')); cl = JSON.parse(b64(partes[1]).toString('utf8')); }\n  catch (e) { return 'prova do GitHub ilegível'; }\n  if (!cab || cab.alg !== 'RS256') return 'prova com assinatura de tipo inesperado';\n  const jwks = $input.first().json || {};\n  const chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n  if (!chaves.length) return 'não deu para buscar as chaves públicas do GitHub';\n  const k = chaves.find(x => x && x.kty === 'RSA' && x.kid === cab.kid && x.n && x.e);\n  if (!k) return 'prova assinada com uma chave que o GitHub não publica';\n  let confere;\n  try { confere = await assinaturaConfere(k, Buffer.from(partes[0] + '.' + partes[1]), b64(partes[2])); }\n  catch (e) { return 'chave pública do GitHub ilegível'; }\n  if (!confere) return 'assinatura da prova não confere';\n  const agora = Math.floor(Date.now() / 1000);\n  if (cl.iss !== EMISSOR) return 'prova de outro emissor';\n  if (!(Array.isArray(cl.aud) ? cl.aud : [cl.aud]).includes(DESTINO)) return 'prova feita para outro destino';\n  if (!(Number(cl.exp) > agora - 60) || Number(cl.nbf || 0) > agora + 60) return 'prova vencida';\n  if (String(cl.repository || '').toLowerCase() !== REPO) return 'pedido de outro repositório';\n  if (cl.ref !== 'refs/heads/main') return 'pedido fora da main';\n  if (String(cl.workflow_ref || '').toLowerCase() !== PUBLICAR) return 'pedido de outra Action';\n  return '';\n}\n\nif (!temNode && !subtle) return [{ json: { ok: false, motivo: 'sem_crypto_no_n8n' } }];\nlet motivo;\ntry { motivo = await conferir(); } catch (e) { motivo = 'erro ao conferir a prova do GitHub'; }\nreturn [{ json: { ok: motivo === '', motivo } }];\n"
+      },
+      "id": "e4cd77af-35db-4c57-8618-5e3666c24613",
+      "name": "Conferir origem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f4572ec-6085-5952-beed-f0d235cea0fa",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8d3da1cc-23c9-4eb7-8a9e-68b4b38e3e94",
+      "name": "Veio da main?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Pedido recusado: nada roda no banco. Só o motivo, nunca o token nem o SQL (DEC-039).\nSELECT ml.registrar_falha($1, $2, $3) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ '03 - Sistema - Publicar manuais (GitHub)', 'Conferir origem', 'pedido_recusado:' + $('Conferir origem').first().json.motivo ] }}"
+        }
+      },
+      "id": "95112773-05ed-4c3b-999c-37f4b069c895",
+      "name": "Registrar recusa",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        60
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Pedido recusado: ' + $('Conferir origem').first().json.motivo + '. Nada foi gravado.' }) }}",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "eb6b7338-b94c-4a48-880b-182a6e2cd94b",
+      "name": "Responder recusado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Confere o pedido antes de tocar no banco: o papel (o nome do arquivo de manuais/), o commit de origem e o texto.\nconst b = $('Receber do GitHub').first().json.body || {};\nconst papel = String(b.papel || '');\nconst commit = String(b.commit || '');\nconst texto = typeof b.texto === 'string' ? b.texto : '';\nlet erro = '';\nif (!/^[a-z_]{1,40}$/.test(papel)) erro = 'papel inválido';\nelse if (!/^[0-9a-f]{40}$/.test(commit)) erro = 'commit inválido';\nelse if (!texto.trim()) erro = 'manual vazio';\nelse if (texto.length > 200000) erro = 'manual grande demais';\nreturn [{ json: { ok: erro === '', erro, papel, commit, texto } }];\n"
+      },
+      "id": "6862c1da-b96a-45eb-bdf1-d9440facea9c",
+      "name": "Conferir pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "04936016-cd41-51b9-bd80-d71a569db34d",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c272c2bc-595a-460b-bb09-022af227553a",
+      "name": "Pedido certo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Pedido inválido: ' + $('Conferir pedido').first().json.erro + '. Nada foi gravado.' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "ca664af1-7b4f-4b0e-a0a8-fc2e24fc00d4",
+      "name": "Responder pedido inválido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A cópia do manual, com o commit de origem (trava 11). Só este workflow grava nos manuais.\nSELECT ml.publicar_manual($1, $2, $3) AS resultado;",
+        "options": {
+          "queryReplacement": "={{ [ $('Conferir pedido').first().json.papel, $('Conferir pedido').first().json.texto, $('Conferir pedido').first().json.commit ] }}"
+        }
+      },
+      "id": "9a6e04ad-694a-4ce3-93ab-78504ce840a7",
+      "name": "Gravar a cópia do manual",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, papel: $('Conferir pedido').first().json.papel }) }}",
+        "options": {}
+      },
+      "id": "e0914cac-00d7-4f42-9f85-e0f5ec8edbd8",
+      "name": "Responder ok",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, papel: $('Conferir pedido').first().json.papel, erro: 'O banco recusou a cópia do manual.' }) }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "id": "7dd99d21-fc18-4812-a524-3f7f9cd09dbe",
+      "name": "Responder erro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Receber do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Buscar chaves do GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar chaves do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Conferir origem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir origem": {
+      "main": [
+        [
+          {
+            "node": "Veio da main?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Veio da main?": {
+      "main": [
+        [
+          {
+            "node": "Conferir pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar recusa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar recusa": {
+      "main": [
+        [
+          {
+            "node": "Responder recusado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir pedido": {
+      "main": [
+        [
+          {
+            "node": "Pedido certo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido certo?": {
+      "main": [
+        [
+          {
+            "node": "Gravar a cópia do manual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder pedido inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar a cópia do manual": {
+      "main": [
+        [
+          {
+            "node": "Responder ok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": false,
+    "errorWorkflow": "nome:01 - Sistema - Falhas"
+  }
+}

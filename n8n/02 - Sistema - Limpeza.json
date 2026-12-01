@@ -1,0 +1,85 @@
+{
+  "name": "02 - Sistema - Limpeza",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Limpeza\n\nTodo dia às 3h30 (Brasília), chama **ml.limpeza_diaria()**. A regra fica no banco: o que passou dos 6 meses depois de a missão encerrar (o texto das mensagens, os campos, as citações do parecer e o número; a pessoa física por inteiro, menos o bloqueio; DEC-025, DEC-031), os números citados de mais de 6 meses e as ordens pendentes de mais de um dia (trava 29). Devolve só contagens e marca a rodada.",
+        "height": 260,
+        "width": 420
+      },
+      "id": "1184a854-7146-465f-b833-4311a2d476c2",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 3,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "9c07624e-4b57-45f7-b789-4f9ca831b506",
+      "name": "Todo dia de madrugada",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.limpeza_diaria() AS resultado;",
+        "options": {}
+      },
+      "id": "a6b5e313-276f-4f4f-b64b-6a0817abbd6d",
+      "name": "Limpar o que venceu",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todo dia de madrugada": {
+      "main": [
+        [
+          {
+            "node": "Limpar o que venceu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": false,
+    "errorWorkflow": "nome:01 - Sistema - Falhas"
+  }
+}

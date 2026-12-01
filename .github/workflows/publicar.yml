@@ -1,0 +1,74 @@
+name: Publicar no banco e no n8n
+
+# No Merge que muda n8n/, sql/ ou manuais/ (DEC-037): confere os arquivos, publica o 00 e o 01 (o que falta ou está
+# diferente no n8n), manda os sql/ novos ao 00, que os aplica no banco, publica os outros workflows que faltam ou estão
+# diferentes e manda os manuais mudados ao 03. O caminho de cada gatilho é o que já está no n8n (DEC-071).
+# Base: o publicar.yml do toada-sistema.
+on:
+  push:
+    branches: [main]
+    paths: ['n8n/**', 'sql/**', 'manuais/**']
+  workflow_dispatch:
+    inputs:
+      todos:
+        description: 'Publicar TODOS os workflows e manuais (não só os mudados ou diferentes do n8n)'
+        type: boolean
+        default: false
+
+# Só lê o repositório: a publicação fala com o n8n e com o banco pelos segredos, nunca escreve no GitHub.
+# id-token: write só deixa a Action pedir ao GitHub a prova (token OIDC) de que ela roda na main; o 00 e o 03 só aceitam
+# o pedido com essa prova, sempre (DEC-037). Não dá nenhum acesso ao repositório.
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    # A cópia automática do n8n não precisa ser publicada de volta: pula só o commit do robô da cópia (autor
+    # ml-backup) com a mensagem começando por [backup].
+    if: ${{ !(github.event_name == 'push' && github.event.head_commit.author.name == 'ml-backup' && startsWith(github.event.head_commit.message, '[backup]')) }}
+    runs-on: ubuntu-latest
+    env:
+      N8N_URL: ${{ secrets.N8N_URL }}
+      N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      # "Publicar TODOS" marcado no Run workflow: publica todos, iguais ou não.
+      PUBLICAR_TODOS: ${{ github.event_name == 'workflow_dispatch' && inputs.todos }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Conferir arquivos
+        run: node scripts/conferir_n8n.mjs
+      # Os workflows mudados neste push: entram sempre (é o que pega um parâmetro tirado do arquivo).
+      - name: Listar workflows mudados no push
+        run: |
+          ANTES="${{ github.event.before }}"
+          if [ -n "$ANTES" ] && ! echo "$ANTES" | grep -qE '^0+$' && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt
+            git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- manuais/ > /tmp/manuais.txt
+            # O PR que pede caminho novo para um gatilho muda o n8n/trocar-caminho.txt (DEC-071).
+            if grep -qx 'n8n/trocar-caminho.txt' /tmp/alterados.txt; then cp n8n/trocar-caminho.txt /tmp/trocar.txt; else : > /tmp/trocar.txt; fi
+          else
+            : > /tmp/alterados.txt; : > /tmp/manuais.txt; : > /tmp/trocar.txt
+          fi
+          echo "Mudados no push:"; cat /tmp/alterados.txt /tmp/manuais.txt
+      # Publica os mudados no push e, além deles, o que falta, está desligado ou está diferente no n8n (DEC-108): o que
+      # ficou para trás numa publicação que falhou entra na próxima. "Publicar TODOS" (Run workflow) publica todos.
+      - name: 1. Publicar o 00 e o 01 (o que falta ou está diferente)
+        run: node scripts/publicar_n8n.mjs --todos --infra --trocar /tmp/trocar.txt $([ "$PUBLICAR_TODOS" = "true" ] || echo --diferentes --alterados /tmp/alterados.txt)
+      - name: 2. Aplicar os SQL novos no banco
+        run: node scripts/aplicar_sql.mjs
+      - name: 3. Publicar os outros workflows (o que falta ou está diferente)
+        run: node scripts/publicar_n8n.mjs --todos --resto --trocar /tmp/trocar.txt $([ "$PUBLICAR_TODOS" = "true" ] || echo --diferentes --alterados /tmp/alterados.txt)
+      - name: 4. Publicar os manuais mudados (o 03)
+        run: |
+          if [ "$PUBLICAR_TODOS" = "true" ]; then node scripts/publicar_manuais.mjs --todos
+          else node scripts/publicar_manuais.mjs --lista /tmp/manuais.txt; fi

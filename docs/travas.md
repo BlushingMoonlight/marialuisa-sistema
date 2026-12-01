@@ -121,7 +121,9 @@ leitura, com as 2 ferramentas do workflow 18 (DEC-066). As barreiras:
   fixo): quem o tiver lê o estado e as conversas (risco escrito na DEC-066); se vazar, o caminho muda por PR e o Jean
   troca no app. A "Ler estado" não traz o código dos lotes: ele só vai ao Jean, no aviso; O risco das tabelas cruas, aceito na DEC-043, saiu com ela; a
   tríade letal continua (DEC-045);
-- o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa;
+- o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa: o 20 anota o HMAC de todo número
+  achado dentro de uma mensagem (`ml.numeros_citados`), e a `ml.criar_missao` o recusa, a não ser por indicação do
+  Jean; a origem de cada contato é de uma lista fechada, sem "conversa" (DEC-075);
 - o "aprovar lote" exige o código do lote mostrado ao Jean;
 - tudo o que sai ainda passa pelas palavras fixas e pela conferência de saída do n8n (itens 1 a 8), que não dependem do
   Projeto.
@@ -138,14 +140,15 @@ workflow que cite `ml.manuais` ou a `ml.publicar_manual`. Risco aceito: o `ml_n8
 `manuais` (DEC-036). Os fatos dos negócios do Jean entram no
 manual por PR, copiados dos repositórios (DEC-019).
 
-**12. O número cair** (DEC-011, DEC-023, DEC-038). O workflow 04 confere o estado da instância a cada 5 minutos; fora do ar, marca
+**12. O número cair** (DEC-011, DEC-023, DEC-038, DEC-073). O `ml.estado_geral` nasce com o número fora do ar: até o
+número ser conectado, no fim, nada sai. O workflow 04 confere o estado da instância a cada 5 minutos; fora do ar, marca
 no `estado_geral`, devolve as mensagens à fila, pausa os envios e avisa o Jean por e-mail (Resend), sempre, qualquer
 que seja a preferência de aviso. Nunca tenta outro número nem a chave geral.
 
 **13. Parar tudo** (ADR 0009, DEC-020). O comando grava `parado` no `estado_geral`; a função de envio confere antes de
 cada mensagem e não libera nada, nem a confirmação do opt-out. Volta só pelo "parar tudo" desligado, a pedido do Jean.
-De reserva, sem depender da Evolution: no celular do chip, desconectar os aparelhos conectados do
-WhatsApp.
+De reserva, sem depender da Evolution: no aparelho que guarda o WhatsApp do número da BR DID, desconectar os aparelhos
+conectados (DEC-074).
 
 **14. O conteúdo das execuções** (ADR 0009, DEC-037, DEC-039). O n8n dela já está com "não guardar execuções"
 (sucesso, erro e manual), e cada workflow repete isso nas próprias configurações; o aviso de falha leva só o tipo do

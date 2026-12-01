@@ -1,0 +1,6 @@
+{
+  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. O endereço da Evolution dela (interno, do Dokploy) e os da IA e do Resend entram com os workflows que os usam.",
+  "hosts": [
+    "token.actions.githubusercontent.com"
+  ]
+}

@@ -178,13 +178,17 @@ const DADOS = [
   [/(?<![\d/])(?:\+?55[\s.-]?)?\(?[1-9]\d\)?[\s.-]?9?[2-9]\d{3}[\s.-]?\d{4}(?![\d/])/, 'telefone'],
   [/(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)/, 'CPF'],
   [/(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/, 'CNPJ'],
-  [/[A-Za-z0-9._%+-]+@(?!(?:exemplo|example)\.)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/, 'e-mail'],
+  [/[A-Za-z0-9._%+-]+@(?!(?:exemplo|example)\.|users\.noreply\.github\.com|g\.us(?![A-Za-z]))[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/, 'e-mail'],
 ];
+// Os testes do banco (testes/banco/) precisam de telefone, CPF e CNPJ para testar as travas: lá eles são aceitos, desde
+// que o arquivo diga nas 3 primeiras linhas "Dados inventados" (DEC-075). O e-mail e os segredos continuam proibidos.
+const testeInventado = (a, t) => a.startsWith('testes/banco/') && /Dados inventados/.test(t.split('\n').slice(0, 3).join('\n'));
 for (const a of todos) {
   if (a === ESTE) continue;
   const t = ler(a);
   for (const [re, nome] of SEGREDOS) if (re.test(t)) erro(a, `parece ter um segredo (${nome})`);
   for (const [re, nome] of DADOS) {
+    if (nome !== 'e-mail' && testeInventado(a, t)) continue;
     const g = new RegExp(re.source, 'g');
     for (const m of t.matchAll(g)) {
       erro(a, `parece ter um ${nome} (${m[0]}); exemplos são sempre inventados, sem dado de verdade`);

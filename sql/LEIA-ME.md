@@ -1,0 +1,49 @@
+# SQL
+
+O banco da Maria Luísa: o banco `ml` no Postgres do projeto `ml` do Dokploy, com o esquema `ml` e o `ml_n8n` como dono
+(DEC-064). Para quem muda o banco e para o revisor. Arquivos numerados `NNN_assunto.sql`.
+
+- Sempre o próximo número livre. **Um arquivo aplicado nunca é editado:** para corrigir, crie outro.
+- Cada arquivo começa com um cabeçalho (o que é, quem usa, se pode rodar de novo) e tem um comentário por coluna; use
+  `IF NOT EXISTS` e `CREATE OR REPLACE`.
+- Os dois primeiros comandos são `SET LOCAL lock_timeout = '5s';` e `SET LOCAL statement_timeout = '60s';`.
+- Sem `BEGIN`/`COMMIT` (o arquivo inteiro já roda numa transação) e sem `$1`, `$2`... fora de uma função com nome nos
+  parâmetros. Use `$fn$` no corpo das funções e `SET search_path = ml, pg_catalog, pg_temp` em cada uma.
+- **A regra fica no banco** (DEC-037, DEC-040): cada trava que o banco segura é uma função, com o teste dela em
+  [`testes/banco/`](../testes/banco/LEIA-ME.md), no mesmo PR.
+- Dados de terceiros: nenhum dado de verdade em exemplo, comentário ou teste (trava 20).
+
+## Como um arquivo chega ao banco (DEC-037)
+
+```mermaid
+flowchart LR
+    M["Merge na main<br/>com sql/ novo"] --> A["Action: Publicar no banco e no n8n"]
+    A -->|"o token e a prova do GitHub"| W["Workflow 00<br/>Aplicar SQL (GitHub)"]
+    W --> F["ml.aplicar_sql<br/>uma transação, uma vez só"]
+    F --> T[("ml.sql_aplicados")]
+```
+
+1. No Merge, a Action manda ao 00, em ordem, cada arquivo, com o resumo (SHA-256) do texto.
+2. O 00 confere o token (a credencial "Token do deploy (GitHub)") e a prova do GitHub (OIDC) de que o pedido vem da
+   Action na `main`; **sem a prova, recusa sempre**, mesmo com o token (DEC-037). Depois chama a `ml.aplicar_sql`: o
+   arquivo roda inteiro ou nada e fica anotado.
+3. Arquivo já aplicado não roda de novo; se mudou depois de aplicado, a Action avisa (amarelo) e não roda.
+
+**O primeiro arquivo:** o `001_sistema.sql` cria a própria `ml.aplicar_sql`. Enquanto ela não existe, o 00 aceita só o
+`001`: primeiro cria só a `ml.sql_aplicados` e a `ml.aplicar_sql`, com o mesmo texto deste arquivo (o nó "Criar o
+aplicador"; o `scripts/conferir_n8n.mjs` confere que o texto é igual), e depois manda o 001 por ela.
+
+## Passo zero: o banco, os usuários e o esquema (fora dos `sql/`)
+
+O 00 precisa de um usuário para entrar no banco antes de existir qualquer arquivo. Por isso o banco `ml`, o `ml_n8n`, o
+`ml_leitura` e o esquema `ml` são criados à mão, uma vez, pelo Jean, no terminal do contêiner do Postgres do projeto
+`ml` ([plano da Fase 2](../docs/fase2/plano.md), passo 1.1). As senhas ficam só nas credenciais do n8n e no Bitwarden.
+O `002` dá ao `ml_leitura` só o `EXECUTE` nas duas funções de leitura (DEC-066); por isso o passo 1.1 vem antes do
+primeiro Merge.
+
+## Os arquivos
+
+| Arquivo | O que cria |
+| --- | --- |
+| [001_sistema.sql](001_sistema.sql) | `sql_aplicados`, `estado_workflows`, `falhas`, `estado_geral`, `manuais`, `ia_config`, `uso_ia`, `ciclo_ia` e as funções do 00 a 05 e da IA (`aplicar_sql`, `registrar_falha`, `marcar_rodada`, `marcar_numero`, `marcar_reserva`, `marcar_ia_parada`, `publicar_manual`, `ler_manual`, `ciclo_de`, `somar_uso`, `limpeza_diaria`) |
+| [002_orcamento.sql](002_orcamento.sql) | As tabelas da missão de orçamento e uma função por trava: `normalizar_numero`, `criar_missao`, `aprovar_lote`, `encerrar_missao`, `fechar_encerradas`, `parar_tudo`, `mudar_avisos`, `mudar_nao_responder`, `criar_ordem_pendente`, `confirmar_ordem`, `conferir_entrada`, `conferir_saida`, `registrar_ignorado`, `anotar_citados`, `registrar_saida`, `pode_confirmar_saida`, `liberar_envio`, `comparar`, `gravar_parecer`, as duas leituras (`ler_estado`, `ler_conversa`) e a `limpeza_diaria` dos 6 meses |

@@ -1,0 +1,60 @@
+# n8n
+
+Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `active`, `nodes`, `connections`,
+`settings`). Para quem muda um workflow e para o revisor.
+
+- Nome do workflow: `NN - Área - Nome`, e o arquivo com o mesmo nome. Nós em português, começando pelo que fazem.
+- As faixas: 00 a 09 Sistema; 10 a 19 Comandos (os 7 do ADR 0009 nos 10 a 16, as ordens do Jean no 17, a leitura do
+  Projeto no 18); 20 a 29 Conversas; 30 a 39 Avisos; 40 a 49 Parecer (DEC-038, DEC-066).
+- **Em todo workflow** (o `scripts/conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual
+  (trava 14), o fuso de Brasília, o 01 como workflow de erro (menos no próprio 01), "Available in MCP" só nos 10 a 16
+  (trava 15), as credenciais só pelo nome, nenhum segredo, número ou texto de conversa no arquivo e as regras de perigo
+  de `scripts/regras_n8n.mjs` (as variáveis, os endereços de `scripts/hosts_permitidos.json`, a chave geral da
+  Evolution, quem cita o quê).
+- **A regra fica no banco** (DEC-037): o workflow chama uma função do esquema `ml` e devolve o resultado. A consulta é
+  fixa; os valores vão nos parâmetros (`$1`, `$2`... nas "Query Parameters"), nunca dentro do texto por expressão.
+- **Referência pelo nome:** o workflow de erro se escreve `"errorWorkflow": "nome:01 - Sistema - Falhas"`, e um
+  sub-workflow, `"nome:NN - Área - Nome"`. Na publicação, o nome vira o código do n8n.
+- **O que depende de uma chave que ainda não existe** fica pronto e desligado (`"active": false`) até ela existir
+  (DEC-073).
+
+## O caminho dos gatilhos é segredo (DEC-071)
+
+O caminho de cada Webhook (os comandos 10 a 16, o 20 da Evolution) e do MCP Server Trigger (o 18) fica só no Bitwarden
+e no n8n, **nunca no repositório**:
+
+- no git, o campo `path` desses gatilhos guarda o marcador `caminho-guardado-no-bitwarden`;
+- a cópia diária troca o caminho vivo pelo marcador antes de conferir e de gravar;
+- o "Publicar" mantém o caminho que o gatilho já tem no n8n (lê o workflow vivo pela API e copia o caminho pelo nome
+  do nó); num workflow novo, gera um caminho aleatório e longo, e o Jean o copia do n8n para o Bitwarden. O caminho
+  nunca aparece no log;
+- a comparação com o que está no ar (a do "Publicar" e a do vigia) ignora esse caminho;
+- o `conferir_n8n.mjs` reprova, no git, caminho que não seja o marcador, igual ao `webhookId` ou com parâmetro (`:x`);
+- **ficam fora o 00 e o 03**, que a Action chama pelo caminho fixo (`aplicar-sql` e `publicar-manual`): eles recusam
+  tudo sem o token do deploy e a prova do GitHub.
+
+**Para trocar o caminho de um gatilho** (por exemplo, se vazou): um PR acrescenta o nome do workflow numa linha de
+[`trocar-caminho.txt`](trocar-caminho.txt). No Merge, o "Publicar" gera um caminho novo só para ele; o Jean copia o novo
+do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Maria Luísa (leitura)" no app).
+
+## Como entra no n8n (DEC-037, DEC-059)
+
+- **Publicar:** no Merge que muda `n8n/`, `sql/` ou `manuais/`, a Action "Publicar no banco e no n8n" publica o que
+  falta ou está diferente no n8n: primeiro o 00 e o 01, depois os SQL novos pelo 00, depois o resto, e os manuais
+  mudados pelo 03. "Run workflow" com "Publicar TODOS" publica tudo.
+- **Copiar:** a Action "Cópia diária do n8n" grava os workflows aqui, num commit `[backup]` do robô `ml-backup` na
+  `main`, e roda o `conferir_n8n.mjs`: se ele reprovar, grava mesmo assim e fica vermelha. Antes de editar um workflow,
+  peça uma cópia nova criando ou mudando `.github/backup-agora` (a exceção do "nunca na `main`", DEC-059).
+- **Vigiar:** a Action "Vigiar o n8n", de hora em hora, desliga o workflow vivo que cair numa regra de perigo e fica
+  vermelha quando o n8n difere do git (DEC-054, trava 26).
+- **Nós de código:** o n8n dela tem `NODE_FUNCTION_ALLOW_BUILTIN=crypto`: um nó de código pode usar
+  `require('crypto')` e nenhum outro módulo, nem chamar a rede (as regras de perigo cobram).
+
+## Os workflows
+
+| Workflow | Disparo | O que faz |
+| --- | --- | --- |
+| 00 - Sistema - Aplicar SQL (GitHub) | Webhook `POST /aplicar-sql`, só a Action | Confere o token e a prova do GitHub (sem a prova, recusa); aplica o SQL pela `ml.aplicar_sql` |
+| 01 - Sistema - Falhas | Erro em qualquer workflow | Grava em `ml.falhas` só o workflow, o nó e o tipo do erro (DEC-039); o aviso ao Jean entra com o 30 |
+| 02 - Sistema - Limpeza | Todo dia às 3h30 | Chama `ml.limpeza_diaria()`: os 6 meses e as ordens pendentes |
+| 03 - Sistema - Publicar manuais (GitHub) | Webhook `POST /publicar-manual`, só a Action | Confere o token e a prova do GitHub; grava a cópia do manual pela `ml.publicar_manual` (trava 11) |

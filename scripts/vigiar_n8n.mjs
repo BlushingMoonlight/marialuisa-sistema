@@ -1,0 +1,39 @@
+// O vigia do n8n (Action "Vigiar o n8n", de hora em hora; DEC-054, DEC-059, trava 26). Fora do n8n e sem escrever no
+// git: lê todos os workflows vivos e
+//   1. roda neles as regras de perigo (scripts/regras_n8n.mjs): o que cair numa delas é DESLIGADO na hora, mesmo que já
+//      esteja no git pela cópia. É a única escrita em produção fora do Merge, e só desliga, nunca cria nem muda;
+//   2. compara cada um com o arquivo do git (sem contar o caminho dos gatilhos, DEC-071): mudança feita fora do pipeline
+//      (pela tela do n8n) deixa a Action vermelha, e o GitHub manda e-mail ao Jean.
+// Se o desligado for um workflow do pipeline (que existe no git), ele volta quando o orquestrador republica a versão do
+// git (o "Publicar" com "Publicar TODOS"). Nunca imprime caminho de gatilho nem conteúdo de nó.
+// Uso: node scripts/vigiar_n8n.mjs (com N8N_URL e N8N_API_KEY)
+import fs from 'node:fs'; import path from 'node:path';
+import { api, listarWorkflows, exigirConfig, nomeArquivo, diferencaDoVivo } from './n8n_api.mjs';
+import { perigos } from './regras_n8n.mjs';
+
+exigirConfig();
+const vivos = await listarWorkflows();
+if (!vivos.length) console.log('::warning title=Vigia::O n8n devolveu a lista de workflows vazia.');
+let vermelho = false;
+for (const resumo of vivos) {
+  const w = await api('GET', '/workflows/' + resumo.id);
+  const arq = path.join('n8n', nomeArquivo(w.name));
+  const noGit = fs.existsSync(arq);
+  const problemas = perigos(w);
+  if (problemas.length) {
+    vermelho = true;
+    if (w.active) {
+      try { await api('POST', `/workflows/${w.id}/deactivate`); console.log(`::error title=Vigia desligou::${w.name}: ${problemas.join('; ')}`); }
+      catch (e) { console.log(`::error title=Vigia NÃO conseguiu desligar::${w.name}: ${problemas.join('; ')} (${e.message.slice(0, 120)})`); }
+    } else console.log(`::error title=Vigia::${w.name} (já desligado): ${problemas.join('; ')}`);
+    if (noGit) console.log(`::warning title=Vigia::${w.name} é do pipeline: volta com o "Publicar TODOS", depois de conferir o que mudou.`);
+    continue;
+  }
+  if (!noGit) { vermelho = true; console.log(`::error title=Fora do pipeline::${w.name} existe no n8n e não no git (criado pela tela do n8n?).`); continue; }
+  let motivo;
+  try { motivo = diferencaDoVivo(JSON.parse(fs.readFileSync(arq, 'utf8')), w, vivos); }
+  catch (e) { motivo = 'não deu para comparar (' + e.message.slice(0, 120) + ')'; }
+  if (motivo) { vermelho = true; console.log(`::error title=Fora do pipeline::${w.name}: ${motivo}`); }
+}
+if (vermelho) { console.log('O n8n tem mudança fora do pipeline ou workflow perigoso. Veja as linhas acima.'); process.exit(1); }
+console.log(`::notice title=Vigia::${vivos.length} workflows conferidos; nada fora do pipeline.`);

@@ -1,0 +1,38 @@
+name: Conferir n8n e SQL
+
+# Em todo PR que mexe em n8n/, sql/ ou nos scripts de publicação: o padrão dos workflows e dos arquivos SQL e as regras
+# de perigo (scripts/conferir_n8n.mjs, scripts/regras_n8n.mjs). A "Publicar no banco e no n8n" roda o mesmo antes de
+# publicar, e a "Cópia diária do n8n", depois de copiar.
+on:
+  pull_request:
+    paths:
+      - 'n8n/**'
+      - 'sql/**'
+      - 'scripts/conferir_n8n.mjs'
+      - 'scripts/regras_n8n.mjs'
+      - 'scripts/hosts_permitidos.json'
+      - 'scripts/vigiar_n8n.mjs'
+      - 'scripts/publicar_manuais.mjs'
+      - '.github/workflows/vigiar.yml'
+      - 'scripts/publicar_n8n.mjs'
+      - 'scripts/aplicar_sql.mjs'
+      - 'scripts/n8n_api.mjs'
+      - 'scripts/n8n_00.mjs'
+      - 'scripts/backup_n8n.mjs'
+      - 'scripts/conferir_publicacao.mjs'
+      - '.github/workflows/publicar.yml'
+      - '.github/workflows/backup.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/conferir_n8n.mjs

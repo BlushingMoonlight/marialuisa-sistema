@@ -11,7 +11,9 @@ briefing, pesquisa, conversa com os contatos pelo WhatsApp dela e entrega um par
 - [`docs/fase2/plano.md`](docs/fase2/plano.md): o plano do servidor, passo a passo.
 - `manuais/`: as instruções do Projeto e o manual de orçamento (rascunho).
 - [`docs/decisoes.md`](docs/decisoes.md) e [`docs/questoes-abertas.md`](docs/questoes-abertas.md).
-- `scripts/verificar.mjs`: a conferência de todo PR (`node scripts/verificar.mjs`).
+- [`n8n/`](n8n/LEIA-ME.md) e [`sql/`](sql/LEIA-ME.md): os workflows e o banco; [`testes/banco/`](testes/banco/LEIA-ME.md): um
+  teste por trava.
+- [`scripts/`](scripts/LEIA-ME.md): a conferência de todo PR (`node scripts/verificar.mjs`), o pipeline e o vigia.
 
 ## Stack
 

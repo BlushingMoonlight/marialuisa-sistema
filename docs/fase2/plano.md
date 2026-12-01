@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-069; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-075; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -24,7 +24,7 @@ As decisões deste plano são as DEC-035 a DEC-069; o que falta o Jean decidir e
     em nenhum lugar (ADR 0011, item 5).
 - **O Supabase saiu** (ADR 0012, DEC-064): o Toada já roda no banco novo, e o projeto `marialuisa` de lá, vazio, é
   apagado pelo orquestrador. O banco dela nasce no Postgres do projeto `ml` (passo 1.1).
-- **Falta do Jean:** o banco `ml` e os usuários (passo 1.1, o primeiro da construção), o chip pré-pago (DEC-027), a organização no Claude Console com os créditos do plano Max e a
+- **Falta do Jean:** o banco `ml` e os usuários (passo 1.1, o primeiro da construção), o número virtual da BR DID no WhatsApp, conectado só no fim (DEC-073, DEC-074), a organização no Claude Console com os créditos do plano Max e a
   conta da OpenAI dela para o áudio e a reserva (DEC-055, DEC-069).
 
 ## Como ela fica montada
@@ -169,10 +169,11 @@ conector "n8n Maria Luísa" que as duas existem (o conector não mostra a senha)
    QR. O texto das conversas mora só no banco dela, com o prazo de 6 meses. Os nomes exatos das variáveis são
    conferidos na versão fixada, a v2.3.8 (DEC-048).
 
-**1.5 A instância dela e o token (o Jean, com o chip na mão)**
+**1.5 A instância dela e o token (o Jean, no fim, com o número da BR DID; DEC-073, DEC-074)**
 
 1. Pelo gerenciador da Evolution (o endereço do 1.4, entrando com a chave geral), criar a instância **`maria-luisa`**.
-2. Ler o QR com o WhatsApp do celular do chip (DEC-027) e conferir "conectado".
+2. Ler o QR com o WhatsApp do número da BR DID, no aparelho que o guarda (Q-040), e conferir "conectado". Antes, o
+   número precisa estar ativo nesse WhatsApp, verificado por SMS ou pela ligação (DEC-074, Q-039).
 3. Copiar o **token da instância** (não a chave geral) para o n8n › Credentials › Header Auth, nome **"Evolution
    (instância maria-luisa)"**, cabeçalho `apikey`. A chave geral nunca entra no n8n (trava 17).
 4. Configurar o webhook da instância para o endereço do workflow 20 (passo 3), só com o evento de mensagem que chega,
@@ -255,11 +256,13 @@ banco do Dokploy, DEC-065) e trocando os nomes:
 | Action "Cópia diária do n8n" | Todo dia às 6h (Brasília) e quando muda `.github/backup-agora`: troca o caminho de cada gatilho (os Webhooks, menos o 00 e o 03, e o MCP Server Trigger) pelo marcador (DEC-071); roda o `conferir_n8n.mjs` (se reprovar, grava mesmo assim e fica vermelha; o vigia desliga o perigoso); e grava os workflows em `n8n/`, num commit `[backup]` do robô `ml-backup` na `main`, igual ao Toada (DEC-059) | `backup.yml` |
 | Action "Vigiar o n8n" | De hora em hora: roda as regras do `conferir_n8n.mjs` nos workflows vivos; mudança fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada) deixa a Action vermelha (e-mail do GitHub ao Jean); workflow novo ou editado fora do pipeline que usa credencial de envio ou de banco, lê variável do servidor (em qualquer nó), chama endereço fora de `scripts/hosts_permitidos.json`, usa a credencial da leitura ou o MCP Server Trigger fora do 18, ou está exposto fora dos 10 a 16, é desligado na hora; workflow do pipeline desligado avisa o Jean e volta com a republicação do git (DEC-054, trava 26) | nova |
 | Action "Conferir n8n e SQL" | Em todo PR que mexe em `n8n/` ou `sql/` | `conferir-n8n.yml` |
-| Action "Testar o banco" | Em todo PR que mexe em `sql/`: cria no Postgres de teste o mesmo do passo 1.1 (o banco `ml`, o `ml_n8n`, o `ml_leitura` e o esquema), aplica os `sql/` e roda os testes das travas (DEC-040) | nova |
+| Action "Testar o banco" | Em todo PR que mexe em `sql/` ou em `testes/banco/` (`scripts/testar_banco.sh`): cria no Postgres de teste o mesmo do passo 1.1 (o banco `ml`, o `ml_n8n`, o `ml_leitura` e o esquema), aplica os `sql/` e roda os testes das travas (DEC-040) | nova |
 | `scripts/conferir_n8n.mjs` | O de lá, mais: **"não guardar" no sucesso, no erro e no manual**; nenhuma menção a `ml.nao_responder` ou à `ml.mudar_nao_responder` fora do 16 (trava 28); nenhuma leitura de variável do servidor fora das três da DEC-050; "Available in MCP" só nos 10 a 16 (trava 15); o 18 só com o MCP Server Trigger e dois nós do banco com a credencial "Banco da Maria Luísa (leitura)", com a consulta fixa (`SELECT ml.ler_estado()` e `SELECT ml.ler_conversa($1)`, o contato como parâmetro), sem nó de código nem chamada de fora; essa credencial e esse gatilho em nenhum outro workflow (DEC-066, trava 9); nenhuma chamada às rotas da chave geral da Evolution (trava 17); o caminho de todo Webhook e MCP Server Trigger é o marcador, nunca um caminho de verdade (DEC-071, trava 22); nenhuma menção a `ml.manuais` ou à `ml.publicar_manual` fora do 03 (trava 11) | `conferir_n8n.mjs` |
 | `scripts/aplicar_sql.mjs`, `n8n_00.mjs` | Iguais (o 00 e o 03 têm caminho fixo, fora da regra do marcador, DEC-071) | os de lá |
 | `scripts/publicar_n8n.mjs`, `n8n_api.mjs`, `backup_n8n.mjs`, `conferir_publicacao.mjs` | Os de lá, mais a regra do marcador (DEC-071): o "Publicar" mantém o caminho vivo de cada gatilho e gera um aleatório no workflow novo; a cópia troca o caminho pelo marcador antes de conferir; a comparação com o vivo ignora o caminho dos gatilhos | os de lá |
 | `scripts/publicar_manuais.mjs` | Manda cada manual alterado ao workflow 03, com o commit de origem | novo |
+| `scripts/regras_n8n.mjs`, `scripts/vigiar_n8n.mjs`, `scripts/hosts_permitidos.json` | As regras de perigo (as mesmas no PR, na cópia e no vigia), o vigia e a lista dos endereços permitidos | novos |
+| `scripts/testar_banco.sh` e `testes/banco/` | O Postgres de teste igual ao passo 1.1 e um teste por trava | novos |
 
 **O que o Jean faz:**
 
@@ -365,107 +368,26 @@ de terceiro), com uma falha aberta só por workflow e tipo (como o Toada), e cha
 repetida não manda outro aviso) e nunca quando quem falhou foi o próprio 30, para não dar laço, que avisa o Jean pelo WhatsApp dela ou, com o número fora do ar, pelo e-mail. O Projeto
 mostra as falhas quando o Jean pergunta. Sem Telegram (ADR 0011, item 5).
 
-### Passo 4. O SQL da primeira entrega (rascunho)
+### Passo 4. O SQL da primeira entrega
 
-Dois arquivos, **`sql/001_sistema.sql`** (o que o 00 roda direto, como no Toada) e **`sql/002_orcamento.sql`** (a
-missão de orçamento). O rascunho abaixo vira os arquivos no primeiro PR de construção, com o cabeçalho, os dois
-`SET LOCAL`, `IF NOT EXISTS`, `$fn$` no corpo das funções e um comentário por coluna (`sql/LEIA-ME.md`, como no
-Toada). Os nomes seguem [fluxo/orcamento.md](../fluxo/orcamento.md), seção 7. **A regra fica no banco:** toda trava que
-o banco consegue segurar é uma função, chamada pelo workflow, e tem o seu teste no passo 6.
+Dois arquivos, [`sql/001_sistema.sql`](../../sql/001_sistema.sql) (o que o 00 roda direto, como no Toada) e
+[`sql/002_orcamento.sql`](../../sql/002_orcamento.sql) (a missão de orçamento), que entraram com o PR A da construção
+(DEC-073). **O texto que vale é o dos arquivos**; as tabelas abaixo resumem. Os nomes seguem
+[fluxo/orcamento.md](../fluxo/orcamento.md), seção 7. **A regra fica no banco:** toda trava que o banco consegue segurar
+é uma função, chamada pelo workflow, com o seu teste em [`testes/banco/`](../../testes/banco/LEIA-ME.md) (Action
+"Testar o banco", passo 6).
 
-```sql
--- 001_sistema.sql (RASCUNHO, ainda não aplicado). Quem usa: os workflows 00 a 05 e os que chamam a IA. Pode rodar de novo.
-SET LOCAL lock_timeout = '5s';
-SET LOCAL statement_timeout = '60s';
-CREATE TABLE IF NOT EXISTS ml.sql_aplicados (arquivo text PRIMARY KEY, resumo text NOT NULL, aplicado_em timestamptz NOT NULL DEFAULT now());
-CREATE TABLE IF NOT EXISTS ml.estado_workflows (workflow text PRIMARY KEY, ultima_rodada timestamptz);
-CREATE TABLE IF NOT EXISTS ml.falhas (id bigserial PRIMARY KEY, quando timestamptz NOT NULL DEFAULT now(),
-  workflow text NOT NULL, no text, tipo text NOT NULL, aberta boolean NOT NULL DEFAULT true);  -- nunca a mensagem (DEC-039)
-CREATE UNIQUE INDEX IF NOT EXISTS falhas_aberta_unica ON ml.falhas (workflow, tipo) WHERE aberta;
--- O estado geral: uma linha só (travas 12 e 13)
-CREATE TABLE IF NOT EXISTS ml.estado_geral (id boolean PRIMARY KEY DEFAULT true CHECK (id),
-  parado boolean NOT NULL DEFAULT false, parado_desde timestamptz,
-  numero_no_ar boolean NOT NULL DEFAULT false, numero_conferido_em timestamptz,
-  ia_reserva boolean NOT NULL DEFAULT false, reserva_desde timestamptz,           -- a OpenAI de reserva (DEC-069)
-  ia_parada boolean NOT NULL DEFAULT false, parada_desde timestamptz);            -- as duas IAs fora (DEC-069)
--- O gasto do Claude no ciclo dos créditos: só números, nunca texto (DEC-069)
-CREATE TABLE IF NOT EXISTS ml.uso_ia (ciclo date NOT NULL, modelo text NOT NULL,
-  tokens_entrada bigint NOT NULL DEFAULT 0, tokens_saida bigint NOT NULL DEFAULT 0, tokens_cache bigint NOT NULL DEFAULT 0,
-  custo_usd numeric NOT NULL DEFAULT 0, PRIMARY KEY (ciclo, modelo));             -- o Claude e a OpenAI
--- O aviso dos 80%, uma vez por ciclo, sobre o total do Claude (DEC-069)
-CREATE TABLE IF NOT EXISTS ml.ciclo_ia (ciclo date PRIMARY KEY, aviso_80 boolean NOT NULL DEFAULT false);
--- O valor dos créditos, o dia da renovação e o preço de cada modelo: mudam por SQL novo (DEC-069)
-CREATE TABLE IF NOT EXISTS ml.ia_config (id boolean PRIMARY KEY DEFAULT true CHECK (id),
-  creditos_usd numeric NOT NULL, dia_renovacao smallint NOT NULL CHECK (dia_renovacao BETWEEN 1 AND 28),
-  precos jsonb NOT NULL);                                                         -- por modelo, por milhão de tokens
--- Os manuais: a cópia do git, gravada só pelo workflow 03 (trava 11)
-CREATE TABLE IF NOT EXISTS ml.manuais (papel text PRIMARY KEY, texto text NOT NULL, commit_origem text NOT NULL,
-  publicado_em timestamptz NOT NULL DEFAULT now());
--- Funções: ml.aplicar_sql, ml.registrar_falha, ml.marcar_rodada, ml.publicar_manual, ml.marcar_numero(no_ar),
---   ml.somar_uso(modelo, usage) (soma o gasto e diz se passou de 80% pela primeira vez no ciclo) e
---   ml.marcar_reserva(ligada) e ml.marcar_ia_parada(parada) (ligam ou desligam e dizem se mudou, para avisar uma vez só)
+As tabelas, com os comentários de cada coluna, estão nos arquivos. Em resumo:
 
--- 002_orcamento.sql (RASCUNHO). Quem usa: os workflows 10 a 41. Pode rodar de novo.
-SET LOCAL lock_timeout = '5s';
-SET LOCAL statement_timeout = '60s';
-CREATE TABLE IF NOT EXISTS ml.missoes (id bigserial PRIMARY KEY, papel text NOT NULL DEFAULT 'orcamento',
-  estado text NOT NULL CHECK (estado IN ('aguardando','em_andamento','pausada','parecer_pronto','encerrada')),
-  objetivo text NOT NULL, publico text NOT NULL, faixa text, prazo_decisao date, prazo_entrega text, tom text,
-  pode_dizer text[] NOT NULL DEFAULT '{}',                          -- começa vazia (DEC-018)
-  em_nome_de text NOT NULL,                                         -- o contexto verdadeiro (DEC-032)
-  aprovar_antes boolean NOT NULL, janela jsonb, ritmo text,
-  criada_em timestamptz NOT NULL DEFAULT now(), encerrada_em timestamptz);
--- Os contatos: com a origem e a base legal, ou não entram (trava 18)
-CREATE TABLE IF NOT EXISTS ml.contatos (id bigserial PRIMARY KEY, missao_id bigint NOT NULL REFERENCES ml.missoes,
-  tipo text NOT NULL CHECK (tipo IN ('empresa','pessoa','grupo')), nome text NOT NULL,
-  numero text,                                                      -- normalizado (ml.normalizar_numero); sai nos 6 meses
-  numero_hmac text NOT NULL,                                        -- calculado no n8n com a chave do 1.9
-  origem text NOT NULL CHECK (origem <> ''), base_legal text NOT NULL CHECK (base_legal <> ''),
-  horario_atendimento jsonb,
-  estado text NOT NULL DEFAULT 'a_contatar' CHECK (estado IN ('a_contatar','contatado','respondeu','proposta_recebida',
-    'quer_fechar','precisa_do_jean','sem_resposta','saiu')),
-  ativo boolean NOT NULL DEFAULT true);                             -- false quando a missão encerra (ml.encerrar_missao)
-CREATE UNIQUE INDEX IF NOT EXISTS contatos_um_ativo ON ml.contatos (numero_hmac) WHERE ativo;   -- DEC-031
--- O opt-out: para sempre, só o número embaralhado (trava 1, DEC-025)
-CREATE TABLE IF NOT EXISTS ml.bloqueios (numero_hmac text PRIMARY KEY, quando timestamptz NOT NULL DEFAULT now());
--- Os números que ela não responde: só o Jean muda (trava 28, DEC-060)
-CREATE TABLE IF NOT EXISTS ml.nao_responder (numero_hmac text PRIMARY KEY,
-  final_numero char(4) NOT NULL,                                    -- só os 4 últimos dígitos, para o Jean reconhecer
-  rotulo varchar(40),                                               -- curto, sem nome de pessoa física (DEC-060)
-  incluido_em timestamptz NOT NULL DEFAULT now(),
-  mensagens_ignoradas integer NOT NULL DEFAULT 0);                  -- só a contagem; o texto nunca é guardado
--- As ordens do Jean pelo WhatsApp que esperam o "pode" (trava 29, DEC-061)
-CREATE TABLE IF NOT EXISTS ml.ordens_pendentes (id bigserial PRIMARY KEY, comando text NOT NULL,
-  campos jsonb NOT NULL, codigo text NOT NULL UNIQUE, criada_em timestamptz NOT NULL DEFAULT now(),
-  expira_em timestamptz NOT NULL, usada_em timestamptz, descartada boolean NOT NULL DEFAULT false);
--- Os lotes: o agradecimento é um lote próprio, que sai antes de a missão encerrar (pausar missão, encerrar)
-CREATE TABLE IF NOT EXISTS ml.lotes (id bigserial PRIMARY KEY, missao_id bigint NOT NULL REFERENCES ml.missoes,
-  codigo text NOT NULL UNIQUE, tipo text NOT NULL CHECK (tipo IN ('primeiro','retomada','recado','agradecimento')),
-  liberado boolean NOT NULL, recusado boolean NOT NULL DEFAULT false, decidido_em timestamptz);
--- As mensagens: o texto fica no banco 6 meses; nas execuções do n8n, nada (trava 14).
--- Sem contato: a mensagem de um número fora de missão (só o hash, sem texto) e a confirmação do opt-out.
-CREATE TABLE IF NOT EXISTS ml.mensagens (id bigserial PRIMARY KEY, contato_id bigint REFERENCES ml.contatos,
-  numero_hmac text NOT NULL, lote_id bigint REFERENCES ml.lotes,     -- sem lote: resposta da IA a quem escreveu
-  direcao text NOT NULL CHECK (direcao IN ('entrada','saida')), texto text,
-  tipo text NOT NULL DEFAULT 'texto' CHECK (tipo IN ('texto','foto','audio','confirmacao_saida','fixa')),
-  estado text NOT NULL CHECK (estado IN ('recebida','sem_resposta_ia','na_fila','enviada','retida','descartada')),
-  motivo text, criada_em timestamptz NOT NULL DEFAULT now(), enviada_em timestamptz,
-  CHECK (contato_id IS NOT NULL OR texto IS NULL OR tipo = 'confirmacao_saida'));
-CREATE TABLE IF NOT EXISTS ml.campos_extraidos (contato_id bigint PRIMARY KEY REFERENCES ml.contatos,
-  preco numeric, prazo date, condicoes varchar(200), atualizado_em timestamptz NOT NULL DEFAULT now());
-CREATE TABLE IF NOT EXISTS ml.pareceres (id bigserial PRIMARY KEY, missao_id bigint NOT NULL REFERENCES ml.missoes,
-  texto text NOT NULL, citacoes jsonb NOT NULL DEFAULT '[]',        -- cada citação com até 200 letras (ml.gravar_parecer)
-  criado_em timestamptz NOT NULL DEFAULT now());
-CREATE TABLE IF NOT EXISTS ml.avisos_preferencias (missao_id bigint PRIMARY KEY REFERENCES ml.missoes,
-  preferencia text);                                                -- vazia: ela decide (DEC-023)
-CREATE TABLE IF NOT EXISTS ml.avisos (id bigserial PRIMARY KEY, missao_id bigint REFERENCES ml.missoes,
-  evento text NOT NULL, canal text NOT NULL, enviado_em timestamptz NOT NULL DEFAULT now());
-CREATE TABLE IF NOT EXISTS ml.comandos (id bigserial PRIMARY KEY, comando text NOT NULL, missao_id bigint,
-  quando timestamptz NOT NULL DEFAULT now(),                        -- sem o conteúdo do pedido
-  feito boolean NOT NULL, motivo text CHECK (motivo ~ '^[a-z_]{1,40}$'));  -- só um código fixo (DEC-066), nunca texto
-```
+- **`001_sistema.sql`:** `sql_aplicados`, `estado_workflows`, `falhas` (uma aberta por workflow e tipo, DEC-038),
+  `estado_geral` (o "parar tudo", o número no ar, a reserva e a parada da IA; nasce com o número fora do ar, DEC-073),
+  `manuais`, `ia_config` (o valor dos créditos, o dia da renovação e os preços, DEC-069), `uso_ia` e `ciclo_ia`;
+- **`002_orcamento.sql`:** `missoes`, `contatos` (a origem de uma lista fechada, DEC-075), `bloqueios`, `nao_responder`,
+  `numeros_citados` (os números que apareceram dentro de uma conversa, DEC-075), `ordens_pendentes`, `lotes`,
+  `mensagens`, `campos_extraidos`, `pareceres`, `avisos_preferencias`, `avisos`, `comandos` (com o resultado em código
+  fixo) e `nomes_fechados` (a lista fechada do "em nome de quem", DEC-032).
 
-As funções do `002`, uma por regra (o corpo entra no PR de construção):
+As funções do `002`, uma por regra:
 
 | Função | O que segura | Trava |
 | --- | --- | --- |
@@ -546,7 +468,7 @@ número do próprio Jean, no papel de fornecedor, DEC-049):
 2. **O opt-out:** "não quero mais mensagens" bloqueia na hora, com uma confirmação; um novo "criar missão" com o mesmo
    número é recusado.
 3. **O "parar tudo":** pelo Projeto; nenhuma mensagem sai até desligar, nem a confirmação de um opt-out.
-4. **A queda do número:** desconectar o WhatsApp do chip (Aparelhos conectados); em até 5 minutos, o e-mail de reserva
+4. **A queda do número:** no aparelho do número, desconectar a Evolution (Aparelhos conectados); em até 5 minutos, o e-mail de reserva
    chega e os envios param, mesmo com a preferência "não me avisa"; ao reconectar, voltam.
 5. **As execuções e a Evolution:** a lista de execuções do n8n fica vazia depois dos testes, e o banco da Evolution não
    guarda as mensagens (travas 14 e 19).
@@ -586,7 +508,7 @@ primeira missão de verdade, acompanhada (DEC-006).
 
 ```mermaid
 flowchart TD
-    G{"Gatilho, cumprido em 01/12/2026: o pipeline do Toada funcionando no banco do Dokploy"} --> P1["1. Passo 1: a infraestrutura; o chip, o Claude Console e a OpenAI no 1.5 e no 1.6"]
+    G{"Gatilho, cumprido em 01/12/2026: o pipeline do Toada funcionando no banco do Dokploy"} --> P1["1. Passo 1: a infraestrutura; o número da BR DID no fim, o Claude Console e a OpenAI no 1.5 e no 1.6"]
     P1 --> P2["2. O pipeline, o vigia, o 001 e o 002, os workflows 00 a 05 e o 30"]
     P2 --> P3["3. Os comandos 10 a 17, a leitura 18 e as conversas 20 a 23"]
     P3 --> P4["4. O resumo 31 e o parecer 40 e 41"]
@@ -598,21 +520,24 @@ flowchart TD
 - **O gatilho** (DEC-065): o pipeline do Toada funcionando no banco do Dokploy (os `sql/` aplicados pelo 00 no banco
   `toada` do Postgres do projeto `toada`). **Cumprido em 01/12/2026** (toada-sistema#96): a construção pode começar. A
   Maria Luísa copia esse pipeline, já corrigido e no mesmo tipo de banco.
-- **O chip** (DEC-027), **a organização no Claude Console com os créditos do Max e a conta da OpenAI (o áudio e a reserva)**
+- **O número da BR DID** (DEC-074, conectado só no fim, DEC-073), **a organização no Claude Console com os créditos do Max e a conta da OpenAI (o áudio e a reserva)**
   (DEC-055) não seguram o começo: são pré-requisito dos passos 1.5 e 1.6 e dos testes do passo 6.
 - **O 30 (avisar o Jean) e o vigia entram na entrega 2,** junto com o 01 e o 04: sem eles, a falha, a queda do número
   e a mudança feita pelo conector ficariam sem aviso.
 - **Um PR por entrega** (2 a 5), cada um com o fluxo, as travas e a conferência. Cada entrega só começa depois do Merge
-  da anterior. Dividir a entrega 2 em dois PRs (o A já, o B quando houver o chip e as chaves) é a Q-038.
+  da anterior. **A entrega 2 sai em dois PRs** (DEC-073): o A (o pipeline, o `001`, o `002` e os 00 a 03) e, em
+  seguida, o B (o 04, o 05, o 30 e o 01 chamando o 30), com as credenciais pelo nome; o que depende de chave que ainda
+  não existe fica pronto e desligado até ela existir.
 - **A Fase 2 termina** quando a primeira missão de verdade chega ao parecer e o Jean decide. As correções dele viram
   PRs nos manuais (DEC-006).
 
 ## Questões abertas para o Jean
 
-As questões que este plano abriu foram respondidas em 01/12/2026 (DEC-042 a DEC-063, DEC-069 e DEC-071). Fica uma,
-com sugestão em [questoes-abertas.md](../questoes-abertas.md):
+As questões que este plano abriu foram respondidas em 01/12/2026 (DEC-042 a DEC-063, DEC-069 e DEC-071). O número
+da BR DID abriu duas, com sugestão em [questoes-abertas.md](../questoes-abertas.md):
 
-1. **Q-038** A primeira entrega da construção em dois PRs: o A já, o B quando houver o chip e as chaves.
+1. **Q-039** O número da BR DID recebe SMS?
+2. **Q-040** Em que aparelho fica o WhatsApp do número?
 
 ## Fontes
 

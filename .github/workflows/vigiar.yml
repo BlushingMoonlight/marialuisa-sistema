@@ -1,0 +1,30 @@
+name: Vigiar o n8n
+
+# De hora em hora (DEC-054, DEC-059, trava 26): lê todos os workflows vivos do n8n dela, desliga o que cair numa regra de
+# perigo (scripts/regras_n8n.mjs) e fica vermelha quando algo no n8n difere do git (mudança fora do pipeline). A Action
+# vermelha faz o GitHub mandar e-mail ao Jean. Só desliga; nunca cria nem muda workflow.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigiar
+  cancel-in-progress: false
+
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    env:
+      N8N_URL: ${{ secrets.N8N_URL }}
+      N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Vigiar
+        run: node scripts/vigiar_n8n.mjs

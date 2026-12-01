@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Testa os sql/ num Postgres de teste, nunca no banco de verdade (Action "Testar o banco", DEC-040).
+# Monta o banco igual ao passo 1.1 do plano da Fase 2 (o banco ml, o ml_n8n dono, o ml_leitura, o esquema ml), aplica os
+# sql/ em ordem como o ml_n8n (cada arquivo numa transação, como o workflow 00), aplica de novo (todo arquivo pode rodar
+# de novo) e roda os testes de testes/banco/: os de nome leitura_* como o ml_leitura, os outros como o ml_n8n.
+# Uso: PGHOST=... PGPORT=... PGUSER=postgres bash scripts/testar_banco.sh   (apaga e recria o banco ml desse Postgres)
+set -euo pipefail
+export PGOPTIONS="-c client_min_messages=warning"
+cd "$(dirname "$0")/.."
+SENHA_TESTE="teste_local_sem_valor"   # só do Postgres de teste, que nasce e morre na Action
+ADM=(psql -v ON_ERROR_STOP=1 -q -X -U "${PGUSER:-postgres}")
+
+"${ADM[@]}" -d postgres <<SQL
+DROP DATABASE IF EXISTS ml;
+DROP ROLE IF EXISTS ml_leitura;
+DROP ROLE IF EXISTS ml_n8n;
+-- O passo 1.1 do plano (colagens A, B e C), com a senha de teste no lugar do \password.
+CREATE ROLE ml_n8n LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${SENHA_TESTE}';
+CREATE ROLE ml_leitura LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${SENHA_TESTE}';
+CREATE DATABASE ml OWNER ml_n8n;
+REVOKE ALL ON DATABASE ml FROM PUBLIC;
+GRANT CONNECT ON DATABASE ml TO ml_leitura;
+SQL
+"${ADM[@]}" -d ml <<'SQL'
+CREATE SCHEMA ml AUTHORIZATION ml_n8n;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+ALTER ROLE ml_n8n IN DATABASE ml SET search_path = ml, public;
+ALTER DEFAULT PRIVILEGES FOR ROLE ml_n8n REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+SQL
+
+COMO_N8N=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_n8n -d ml)
+COMO_LEITURA=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_leitura -d ml)
+
+for rodada in 1 2; do
+  for f in $(ls sql/ | grep -E '^[0-9]{3}_[a-z0-9_]+\.sql$' | sort); do
+    "${COMO_N8N[@]}" -1 -f "sql/$f"
+    [ "$rodada" = 1 ] && echo "aplicado: $f" || echo "aplicado de novo: $f"
+  done
+done
+
+falhas=0
+for t in $(ls testes/banco/ | grep -E '\.sql$' | sort); do
+  if [[ "$t" == leitura_* ]]; then quem=("${COMO_LEITURA[@]}"); else quem=("${COMO_N8N[@]}"); fi
+  if "${quem[@]}" -f "testes/banco/$t" > /tmp/teste_saida.txt 2>&1; then echo "✅ $t"
+  else echo "❌ $t"; sed 's/^/   /' /tmp/teste_saida.txt; falhas=$((falhas + 1)); fi
+done
+[ "$falhas" = 0 ] || { echo "$falhas teste(s) falharam."; exit 1; }
+echo "Todos os testes do banco passaram."

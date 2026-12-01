@@ -10,21 +10,28 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-039**.
+Próximo número livre: **Q-041**.
 
 ## Em aberto
 
-As Q-031 a Q-037 foram respondidas pelo Jean em 01/12/2026 (DEC-071 e DEC-072). O PR que as aplicou abriu a Q-038.
+A Q-038 foi respondida pelo Jean em 01/12/2026 (DEC-073). O número virtual da BR DID (DEC-074) abriu as Q-039 e Q-040.
 
-### Q-038 — A primeira entrega da construção em dois PRs
+### Q-039 — O número da BR DID recebe SMS?
 
-([fase2/plano.md](fase2/plano.md), passo 7) O plano diz "um PR por entrega", e a entrega 2 traz o pipeline, o `001`,
-o `002` e os workflows 00 a 05 e o 30. Os 04, 05 e 30 precisam do chip, do Resend e das chaves do Claude e da OpenAI;
-os 00 a 03 e o pipeline só precisam do banco e do token do deploy.
+(DEC-074) O WhatsApp verifica o número por SMS ou por ligação. Número fixo ou de VoIP costuma receber só ligação.
 
-**Sugestão:** dois PRs. O A, já: o pipeline, o vigia, o `001`, o `002` com os testes e os workflows 00 a 03 (até o B,
-o 01 só grava a falha no banco, sem avisar o Jean). O B, quando houver o chip, o Resend e as chaves: o 04, o 05, o 30 e
-o 01 de novo, passando a chamar o 30. Assim a construção começa sem esperar o chip.
+**Sugestão:** o Jean confere no painel da BR DID se o número recebe SMS. Se não receber, verificar pela opção de
+ligação do WhatsApp ("Ligar para mim"), com o desvio de chamada e a URA desligados no número durante a verificação.
+
+### Q-040 — Em que aparelho fica o WhatsApp do número?
+
+(DEC-074) A Evolution entra como aparelho conectado: antes, o número precisa estar ativo num WhatsApp, num aparelho, e
+esse aparelho precisa ficar com o WhatsApp funcionando para a conexão da Evolution não cair (a construção confere por
+quanto tempo ele pode ficar desligado).
+
+**Sugestão:** um aparelho só dela, ligado na tomada e no Wi-Fi, com o WhatsApp Business do número, a confirmação em
+duas etapas ligada (o PIN no Bitwarden) e nada mais instalado. Se não houver um aparelho sobrando, um segundo perfil
+do WhatsApp Business no celular do Jean, sabendo que o celular dele vira parte da cadeia.
 
 ## Respondidas
 
@@ -38,7 +45,7 @@ o 01 de novo, passando a chamar o 30. Assim a construção começa sem esperar o
 - Q-008 → DEC-024 (o "Não me Ligue")
 - Q-009 → DEC-025 (quanto tempo guardar)
 - Q-010 → DEC-026 (o horário)
-- Q-011 → DEC-027 (o chip)
+- Q-011 → DEC-027 (o chip; substituída pela DEC-074, o número da BR DID)
 - Q-012 → DEC-028 (o 6º comando)
 - Q-013 → DEC-029 (os padrões da missão)
 - Q-014 → DEC-030 (as fases)
@@ -65,8 +72,17 @@ o 01 de novo, passando a chamar o 30. Assim a construção começa sem esperar o
 - Q-035 → DEC-072 (só o resumo das decisões de desenho)
 - Q-036 → DEC-072 (abrir depois da primeira missão testada)
 - Q-037 → DEC-072 (Issues e PRs de fora, revisados)
+- Q-038 → DEC-073 (construir tudo já, em dois PRs, com o número conectado no fim)
 
 ## Fontes
+
+- O número virtual e a verificação do WhatsApp (DEC-074), consultados em 01/12/2026: [Sinch, WhatsApp Business com
+  número fixo](https://sinch.com/blog/whatsapp-business-using-landline/) (o "Call me" quando o SMS não chega);
+  [Trengo, WhatsApp Business com número fixo](https://trengo.com/blog/whatsapp-business-landline); [a página dos
+  números do WhatsApp Business Platform, da Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/phone-numbers/)
+  (verificação por SMS ou ligação; sem desvio de chamada nem URA); [Wati, número virtual para WhatsApp
+  Business](https://www.wati.io/pt-br/blog/virtual-number-for-whatsapp-business-setup/) (número fixo e 0800 pela
+  ligação). As fontes são quase todas de fornecedores: o que vale para o número da BR DID é conferido na Q-039.
 
 - Injeção de instruções (DEC-045), consultadas em 01/12/2026: [OWASP, LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html);
   [OWASP, AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html);

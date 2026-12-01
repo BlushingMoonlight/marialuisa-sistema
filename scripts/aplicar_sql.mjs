@@ -1,0 +1,31 @@
+// Manda ao workflow 00 cada arquivo da pasta sql/, em ordem (Action "Publicar no banco e no n8n", DEC-005).
+// O banco anota o que já rodou (ml.sql_aplicados): arquivo já aplicado não roda de novo; se ele mudou depois, só
+// avisa. Se um falhar, para tudo (nada dele fica no banco). O resumo é o SHA-256 do texto mandado.
+// Base: o mesmo script do toada-sistema.
+// Uso: node scripts/aplicar_sql.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
+import { BASE, TOKEN, pedir00 } from './n8n_00.mjs';
+
+const arquivos = fs.existsSync('sql') ? fs.readdirSync('sql').filter(f => /^\d{3}_[a-z0-9_]+\.sql$/.test(f)).sort() : [];
+if (!arquivos.length) { console.log('Nenhum SQL para aplicar.'); process.exit(0); }
+if (!BASE || !TOKEN) { console.log('::error::Faltam os segredos N8N_URL e/ou DEPLOY_TOKEN.'); process.exit(1); }
+for (const f of arquivos) {
+  // O arquivo inteiro já roda numa transação só; BEGIN/COMMIT soltos são tirados.
+  const sql = fs.readFileSync(path.join('sql', f), 'utf8').replace(/^\s*(BEGIN|COMMIT)\s*;\s*$/gim, '');
+  const resumo = createHash('sha256').update(sql, 'utf8').digest('hex');
+  let r;
+  try { r = await pedir00({ arquivo: f, sql, resumo }); } catch (e) { console.log('::error::' + e.message); process.exit(1); }
+  const j = r.j;
+  if (!r.ok) {
+    // A resposta pode trazer o erro como objeto: nunca imprimir [object Object] (DEC-107).
+    const comoTexto = v => (typeof v === 'string' ? v : JSON.stringify(v));
+    const txt = (j.erro !== undefined && j.erro !== null && j.erro !== '' ? comoTexto(j.erro) : '') || comoTexto(j.message || '') || ('HTTP ' + r.status);
+    console.log(`::error title=SQL ${f}::${String(txt).replace(/\n/g, ' ')}`);
+    console.log(`❌ ${f}: ${txt}`);
+    console.log('Nada deste arquivo ficou anotado no banco (no 001, o aplicador pode ter ficado: é esperado). Corrija com um PR e publique de novo.');
+    process.exit(1);
+  }
+  if (j.resultado === 'aplicado') console.log(`::notice title=SQL::${f} aplicado`);
+  else if (j.resultado === 'ja_aplicado_diferente') console.log(`::warning title=SQL ${f}::já tinha sido aplicado e foi alterado depois. Ele não roda de novo: para mudar o banco, crie um arquivo novo.`);
+  else console.log(`• ${f} já estava aplicado`);
+}
