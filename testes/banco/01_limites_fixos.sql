@@ -17,6 +17,8 @@ BEGIN
   r := ml.conferir_saida('CPF 123.456.789-09', m, jean);           ASSERT r->'motivos' ? 'cnpj_ou_cpf', 'cpf passou';
   r := ml.conferir_saida('É para o RXSync', m, jean);              ASSERT r->'motivos' ? 'nome_fora_do_em_nome_de', 'nome fora do em_nome_de passou';
   r := ml.conferir_saida('É para a AVX', m, jean);                 ASSERT NOT (r->'motivos' ? 'nome_fora_do_em_nome_de'), 'o em_nome_de foi retido';
+  r := ml.conferir_saida('Meu telefone é 11987654321', m, jean);  ASSERT NOT (r->'motivos' ? 'cnpj_ou_cpf'), 'telefone virou CPF';
+  r := ml.conferir_saida('Falei com a Jeanete da gráfica', m, jean); ASSERT NOT (r->'motivos' ? 'nome_fora_do_em_nome_de'), 'Jeanete virou Jean';
   r := ml.conferir_saida('Fala com o Fulano Inventado', m, jean);  ASSERT r->'motivos' ? 'dado_do_jean', 'nome do Jean passou';
   r := ml.conferir_saida('Liga no 11 99999 0000', m, jean);        ASSERT r->'motivos' ? 'dado_do_jean', 'número do Jean passou';
   r := ml.conferir_saida('Manda para fulano@exemplo.invalido', m, jean); ASSERT r->'motivos' ? 'dado_do_jean', 'e-mail do Jean passou';

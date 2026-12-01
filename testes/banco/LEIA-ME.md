@@ -16,14 +16,14 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | Teste | O que confere |
 | --- | --- |
 | `01_limites_fixos.sql` | A conferência de saída: emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome fora do "em nome de quem", dado do Jean fora da "pode dizer"; a mensagem comum passa (travas 3 a 6) |
-| `02_entrada.sql` | As 4 conferências fixas de entrada, sem pegar "eu ia"; um texto de injeção não muda nada (travas 1, 3, 4, 5) |
+| `02_entrada.sql` | As 4 conferências fixas de entrada, com o "PARE" sozinho e sem pegar "eu ia" nem o "não" sozinho; um texto de injeção não muda nada (travas 1, 3, 4, 5) |
 | `03_numero.sql` | A forma única do número: celular com e sem o 9, com e sem o 55, o fixo, o de fora (trava 1) |
-| `04_criar_missao.sql` | As recusas do "criar missão" (briefing, origem, horário, número de conversa, grupo, bloqueio, lista, missão ativa) e o "aprovar lote" pelo código (travas 1, 2, 7, 9, 18, 21, 24, 28) |
+| `04_criar_missao.sql` | As recusas do "criar missão" (briefing, origem, horário, a janela que não vale, número de conversa, grupo, bloqueio, lista, missão ativa) e o "aprovar lote" pelo código (travas 1, 2, 7, 9, 18, 21, 24, 28) |
 | `05_envio.sql` | A liberação de cada envio: o número fora, o lote não liberado, o "parar tudo", o horário, a pausa, a lista; o encerramento com o agradecimento (travas 1, 2, 7, 12, 13, 28) |
 | `06_opt_out.sql` | O opt-out na hora e para sempre, também no grupo; a confirmação só com o número no ar (travas 1, 13, 21) |
 | `07_nao_responder.sql` | A lista dos que ela não responde: recusa o número do Jean, soma a contagem, o bloqueio vale depois de tirar (trava 28) |
 | `08_ordens.sql` | As ordens pelo WhatsApp: o código errado, a ordem descartada pela nova, a usada, a vencida (trava 29) |
-| `09_limpeza.sql` | Os 6 meses: o texto, os campos, as citações, o número e a pessoa física saem; o bloqueio fica (DEC-025, DEC-031) |
+| `09_limpeza.sql` | Os 6 meses: o texto, os campos, o parecer, o número e a pessoa física saem; o bloqueio fica (DEC-025, DEC-031) |
 | `10_reserva.sql` | O aviso dos 80% uma vez por ciclo, só com o gasto do Claude; a reserva e a parada avisam uma vez (DEC-069) |
 | `11_falhas_e_parecer.sql` | A falha aberta avisa uma vez; a citação do parecer com até 200 letras (DEC-038, trava 10) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |

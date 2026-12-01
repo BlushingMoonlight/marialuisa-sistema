@@ -28,11 +28,20 @@ export function perigos(w) {
     if (num === 18 && !['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote'].includes(n.type))
       out.push(`o 18 só tem o MCP Server Trigger e os nós do banco: "${n.name}" (${n.type}) não pode`);
     if (num === 18) for (const c of Object.values(n.credentials || {})) if (c && c.name !== CREDENCIAL_LEITURA) out.push(`o 18 usa outra credencial: "${c.name}"`);
-    // Variáveis do servidor: só as três (DEC-050, DEC-058).
-    for (const m of txt.matchAll(/\$env(?:\.|\[\s*\\?["'])([A-Za-z0-9_]+)/g)) if (!VARIAVEIS.includes(m[1])) out.push(`o nó "${n.name}" lê a variável ${m[1]}`);
+    // Variáveis do servidor: só as três, sempre pelo nome (DEC-050, DEC-058). $env sem nome (o objeto inteiro, uma
+    // chave calculada) é reprovado.
+    for (const m of txt.matchAll(/\$env(?:\.([A-Za-z0-9_]+)|\[\s*\\?["']([A-Za-z0-9_]+)\\?["']\s*\])?/g)) {
+      const nome = m[1] || m[2];
+      if (!nome) out.push(`o nó "${n.name}" usa o $env sem o nome de uma variável`);
+      else if (!VARIAVEIS.includes(nome)) out.push(`o nó "${n.name}" lê a variável ${nome}`);
+    }
     if (/process\.env/.test(txt)) out.push(`o nó "${n.name}" lê process.env`);
-    // Endereços: só os da lista (DEC-054).
-    for (const m of txt.matchAll(/https?:\/\/([A-Za-z0-9.-]+)/g)) if (!HOSTS.includes(m[1].toLowerCase())) out.push(`o nó "${n.name}" chama ${m[1]}, fora de scripts/hosts_permitidos.json`);
+    // Endereços: só os da lista (DEC-054). A nota (sticky note) não chama nada e fica de fora. Usuário e senha no
+    // endereço (algo@host) escondem o host de verdade: reprovado.
+    if (n.type !== 'n8n-nodes-base.stickyNote') {
+      for (const m of txt.matchAll(/https?:\/\/([A-Za-z0-9.-]+)/g)) if (!HOSTS.includes(m[1].toLowerCase())) out.push(`o nó "${n.name}" chama ${m[1]}, fora de scripts/hosts_permitidos.json`);
+      if (/https?:\/\/[^\/\s"'\\]*@/.test(txt)) out.push(`o nó "${n.name}" tem um endereço com "@" antes do caminho`);
+    }
     if (n.type === 'n8n-nodes-base.httpRequest' && /^=/.test(String((n.parameters || {}).url || '')) && !/^=\s*https:\/\/[A-Za-z0-9.-]+\//.test(String(n.parameters.url)))
       out.push(`o nó "${n.name}" monta o endereço por expressão, sem um endereço fixo da lista na frente`);
     // Código: nada de rede nem de módulo além do crypto.
@@ -58,4 +67,11 @@ export function regrasDoGit(w) {
     if (/ml\.(ler_estado|ler_conversa)\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18`);
   }
   return out;
+}
+
+// O que mexe no banco ou fala com a Evolution (DEC-054): um workflow assim, novo ou diferente do git, é desligado pelo
+// vigia na hora, mesmo sem cair noutra regra.
+export function usaBancoOuEvolution(w) {
+  return (w.nodes || []).some(n => /postgres/i.test(n.type || '')
+    || Object.entries(n.credentials || {}).some(([tipo, c]) => /postgres/i.test(tipo) || /evolution/i.test((c && c.name) || '')));
 }

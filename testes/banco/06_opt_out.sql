@@ -20,7 +20,7 @@ BEGIN
   ASSERT (SELECT estado FROM ml.contatos WHERE id = g) = 'saiu', 'o grupo não parou';
   ASSERT (SELECT estado FROM ml.mensagens WHERE id = msg) = 'descartada', 'a mensagem ao grupo não foi descartada';
   -- Em qualquer missão nova, o número é recusado.
-  r := ml.criar_missao('{"objetivo":"o2","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{}}',
+  r := ml.criar_missao('{"objetivo":"o2","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
         jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','P','numero','11 98765-0001','numero_hmac',hx,'origem','indicacao_jean','origem_detalhe','o Jean','base_legal','b')));
   ASSERT r->'recusas'->0->>'motivo' = 'bloqueado', 'bloqueado aceito em missão nova: ' || r::text;
   -- A confirmação do opt-out: só com o número no ar e sem o parar tudo (trava 13).

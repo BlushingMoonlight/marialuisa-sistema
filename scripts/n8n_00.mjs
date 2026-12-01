@@ -8,10 +8,12 @@
 export const BASE = (process.env.N8N_URL || '').replace(/\/+$/, '');
 export const TOKEN = process.env.DEPLOY_TOKEN || '';
 
-async function provaDoGitHub() {
+// Uma audiência por webhook: a prova feita para o 00 não vale no 03, e o contrário.
+const AUDIENCIA = { 'aplicar-sql': 'ml-aplicar-sql', 'publicar-manual': 'ml-publicar-manual' };
+async function provaDoGitHub(audiencia) {
   const url = process.env.ACTIONS_ID_TOKEN_REQUEST_URL, pedido = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
   if (!url || !pedido) throw new Error('Sem a prova do GitHub (OIDC): o publicar.yml precisa de "permissions: id-token: write".');
-  const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'audience=ml-aplicar-sql', { headers: { Authorization: 'Bearer ' + pedido } });
+  const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'audience=' + audiencia, { headers: { Authorization: 'Bearer ' + pedido } });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.value) throw new Error(`O GitHub não deu a prova (OIDC): HTTP ${r.status}.`);
   return j.value;
@@ -22,7 +24,7 @@ export async function pedirWebhook(caminho, corpo) {
   if (!['aplicar-sql', 'publicar-manual'].includes(caminho)) throw new Error('caminho fora dos dois fixos: ' + caminho);
   const r = await fetch(BASE + '/webhook/' + caminho, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Deploy-Token': TOKEN, 'X-GitHub-OIDC': await provaDoGitHub() },
+    headers: { 'Content-Type': 'application/json', 'X-Deploy-Token': TOKEN, 'X-GitHub-OIDC': await provaDoGitHub(AUDIENCIA[caminho]) },
     body: JSON.stringify(corpo),
   });
   let j = {}; const texto = await r.text(); try { j = JSON.parse(texto); } catch { j = { erro: texto.slice(0, 300) }; }

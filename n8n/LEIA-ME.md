@@ -30,11 +30,14 @@ e no n8n, **nunca no repositório**:
   nunca aparece no log;
 - a comparação com o que está no ar (a do "Publicar" e a do vigia) ignora esse caminho;
 - o `conferir_n8n.mjs` reprova, no git, caminho que não seja o marcador, igual ao `webhookId` ou com parâmetro (`:x`);
+  todo nó com caminho e `webhookId` conta como gatilho (o Webhook, o MCP Server Trigger, o formulário). Renomear o nó
+  de um gatilho faz o "Publicar" gerar um caminho novo para ele: diga isso no PR;
 - **ficam fora o 00 e o 03**, que a Action chama pelo caminho fixo (`aplicar-sql` e `publicar-manual`): eles recusam
   tudo sem o token do deploy e a prova do GitHub.
 
 **Para trocar o caminho de um gatilho** (por exemplo, se vazou): um PR acrescenta o nome do workflow numa linha de
-[`trocar-caminho.txt`](trocar-caminho.txt). No Merge, o "Publicar" gera um caminho novo só para ele; o Jean copia o novo
+[`trocar-caminho.txt`](trocar-caminho.txt). No Merge, o "Publicar" gera um caminho novo só para os nomes acrescentados
+naquele push (as linhas antigas não contam de novo); o Jean copia o novo
 do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Maria Luísa (leitura)" no app).
 
 ## Como entra no n8n (DEC-037, DEC-059)

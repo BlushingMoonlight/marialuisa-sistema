@@ -54,8 +54,9 @@ jobs:
           if [ -n "$ANTES" ] && ! echo "$ANTES" | grep -qE '^0+$' && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
             git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt
             git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- manuais/ > /tmp/manuais.txt
-            # O PR que pede caminho novo para um gatilho muda o n8n/trocar-caminho.txt (DEC-071).
-            if grep -qx 'n8n/trocar-caminho.txt' /tmp/alterados.txt; then cp n8n/trocar-caminho.txt /tmp/trocar.txt; else : > /tmp/trocar.txt; fi
+            # O PR que pede caminho novo para um gatilho acrescenta o nome dele ao n8n/trocar-caminho.txt (DEC-071): valem
+            # só as linhas acrescentadas neste push, nunca as antigas.
+            git diff -U0 "$ANTES" "${{ github.sha }}" -- n8n/trocar-caminho.txt | grep '^+[^+]' | sed 's/^+//' > /tmp/trocar.txt || true
           else
             : > /tmp/alterados.txt; : > /tmp/manuais.txt; : > /tmp/trocar.txt
           fi

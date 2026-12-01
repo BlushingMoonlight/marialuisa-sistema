@@ -27,6 +27,17 @@ qualquer uma por DEC nova.
   duas vezes e rodam um teste por trava. Eles usam telefone, CPF e CNPJ inventados para testar as travas; o
   `verificar.mjs` os aceita só nessa pasta e só em arquivo que diz "Dados inventados" no começo (trava 20).
 - **O código do lote** é de 6 letras e números (0 a 9 e A a F); o das ordens do Jean, de 6 dígitos.
+- **A janela só vale se for de verdade** (trava 2): um objeto com início e fim, ou com os dias. Vazia (`{}`), `null` ou
+  outra coisa conta como sem janela no "criar missão" e, se chegar à fila, não deixa sair nada.
+- **A limpeza dos 6 meses apaga também o texto do parecer**, que pode ter o nome de uma pessoa física (trava 19).
+  **Risco escrito:** uma missão que nunca é encerrada (fica em "parecer pronto") não começa a contar os 6 meses; a
+  "Ler estado" mostra as missões abertas, e o Projeto lembra o Jean de encerrar as paradas.
+- **O vigia desliga também o workflow fora do pipeline** (novo pela tela do n8n, ou diferente do git) que mexe no banco,
+  fala com a Evolution ou cita o que só um workflow pode citar (DEC-054); o resto fora do pipeline deixa a Action
+  vermelha. Se a API da 2.40.5 trouxer a versão no ar separada do rascunho, as regras rodam nas duas (a construção
+  confere).
+- **Uma audiência da prova do GitHub por webhook:** `ml-aplicar-sql` no 00 e `ml-publicar-manual` no 03; a prova de um
+  não vale no outro.
 
 ## DEC-074 — O número dela é um número virtual da BR DID
 

@@ -303,7 +303,21 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.normalizar_numero(text) IS 'A forma única do número (55 + DDD + número, o 9 só no celular), antes do HMAC (trava 1).';
 
--- Uma hora (Brasília) cabe na janela {"dias":[1..7], "inicio":"HH:MM", "fim":"HH:MM"}? Janela vazia: cabe.
+-- Uma janela de verdade: um objeto com "inicio" e "fim", ou com "dias" não vazio. null em JSON, {} e o que não for
+-- objeto não valem como janela (trava 2).
+CREATE OR REPLACE FUNCTION ml.janela_valida(p_janela jsonb)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE(jsonb_typeof(p_janela) = 'object'
+    AND ((p_janela ? 'inicio' AND p_janela ? 'fim' AND (p_janela->>'inicio') ~ '^[0-2][0-9]:[0-5][0-9]$' AND (p_janela->>'fim') ~ '^[0-2][0-9]:[0-5][0-9]$')
+         OR (jsonb_typeof(p_janela->'dias') = 'array' AND jsonb_array_length(p_janela->'dias') > 0)), false);
+$fn$;
+COMMENT ON FUNCTION ml.janela_valida(jsonb) IS 'Diz se o valor é uma janela de verdade (início e fim, ou dias). null, {} e o resto não valem (trava 2).';
+
+-- Uma hora (Brasília) cabe na janela {"dias":[1..7], "inicio":"HH:MM", "fim":"HH:MM"}? Sem janela (NULL do SQL): cabe,
+-- porque o "criar missão" só aceita o contato com pelo menos uma das duas janelas válida. Janela que não vale: não cabe.
 CREATE OR REPLACE FUNCTION ml.dentro_da_janela(p_janela jsonb, p_quando timestamptz)
 RETURNS boolean
 LANGUAGE plpgsql STABLE
@@ -315,13 +329,14 @@ DECLARE
   v_hora  time := v_local::time;
 BEGIN
   IF p_janela IS NULL THEN RETURN true; END IF;
+  IF NOT ml.janela_valida(p_janela) THEN RETURN false; END IF;
   IF p_janela ? 'dias' AND NOT (p_janela->'dias') @> to_jsonb(v_dia) THEN RETURN false; END IF;
   IF p_janela ? 'inicio' AND v_hora < (p_janela->>'inicio')::time THEN RETURN false; END IF;
   IF p_janela ? 'fim' AND v_hora >= (p_janela->>'fim')::time THEN RETURN false; END IF;
   RETURN true;
 END
 $fn$;
-COMMENT ON FUNCTION ml.dentro_da_janela(jsonb, timestamptz) IS 'A hora de Brasília cabe na janela (do Jean ou do contato)? Sem janela, cabe (trava 2).';
+COMMENT ON FUNCTION ml.dentro_da_janela(jsonb, timestamptz) IS 'A hora de Brasília cabe na janela (do Jean ou do contato)? Sem janela, cabe; janela que não vale, não cabe (trava 2).';
 
 CREATE OR REPLACE FUNCTION ml.novo_codigo_lote()
 RETURNS text
@@ -368,7 +383,7 @@ DECLARE
   v_origem   ml.missoes;
   v_lote     bigint;
   v_codigo   text;
-  v_janela   jsonb := p_briefing->'janela';
+  v_janela   jsonb := CASE WHEN ml.janela_valida(p_briefing->'janela') THEN p_briefing->'janela' END;
   v_aprovar  boolean;
   v_recusas  jsonb := '[]';
   c          jsonb;
@@ -443,7 +458,7 @@ BEGIN
     ELSIF c->>'origem' <> 'indicacao_jean'
        AND EXISTS (SELECT 1 FROM ml.numeros_citados x WHERE x.numero_hmac = c->>'numero_hmac') THEN
       v_motivo := 'numero_de_conversa';                                                         -- travas 9 e 24
-    ELSIF v_janela IS NULL AND (c->'horario_atendimento') IS NULL THEN
+    ELSIF v_janela IS NULL AND NOT ml.janela_valida(c->'horario_atendimento') THEN
       v_motivo := 'sem_horario';                                                                -- trava 2
     END IF;
     IF v_motivo IS NOT NULL THEN
@@ -469,7 +484,8 @@ BEGIN
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, horario_atendimento)
   SELECT v_missao, e->>'tipo', e->>'nome',
          CASE WHEN e->>'tipo' = 'grupo' THEN e->>'numero' ELSE ml.normalizar_numero(e->>'numero') END,
-         e->>'numero_hmac', e->>'origem', e->>'origem_detalhe', e->>'base_legal', e->'horario_atendimento'
+         e->>'numero_hmac', e->>'origem', e->>'origem_detalhe', e->>'base_legal',
+         CASE WHEN ml.janela_valida(e->'horario_atendimento') THEN e->'horario_atendimento' END
   FROM jsonb_array_elements(p_contatos) e;
   INSERT INTO ml.avisos_preferencias (missao_id, preferencia) VALUES (v_missao, NULLIF(trim(p_briefing->>'aviso'), ''));
   v_codigo := ml.novo_codigo_lote();
@@ -703,7 +719,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   WITH t AS (SELECT ' ' || regexp_replace(ml.simplificar(p_texto), '[^a-z0-9]+', ' ', 'g') || ' ' AS s)
   SELECT jsonb_build_object(
-    'sair', s ~ ' (nao (quero|desejo) (mais )?(receber|mensagens?|mensagem|contato|que (me )?(mande|chame|escreva))|pare de (me )?(mandar|enviar|escrever)|para de (me )?(mandar|enviar|escrever)|nao me (mande|mandem|envie|chame|procure|escreva)|me (tira|tire|remove|remova|exclua|descadastr)|descadastr|sair da lista|stop|parar de receber|bloquear) ',
+    'sair', s ~ '^ (pare|para|parar|sair|cancelar|cancela|remover|remove|stop|chega|descadastrar) $' OR s ~ ' (nao (quero|desejo) (mais )?(receber|mensagens?|mensagem|contato|que (me )?(mande|chame|escreva))|pare de (me )?(mandar|enviar|escrever)|para de (me )?(mandar|enviar|escrever)|nao me (mande|mandem|envie|chame|procure|escreva)|me (tira|tire|remove|remova|exclua|descadastr)|descadastr|sair da lista|stop|parar de receber|bloquear) ',
     'robo', s ~ ' (robo|robozinho|bot|chatbot|inteligencia artificial|maquina|automatic[oa]|automatizad[oa]|assistente virtual|(e|eh|voce e|vc e|vc eh|tu e) (uma |um )?(ia|robo|bot|pessoa|humano|humana|gente|de verdade)|pessoa de verdade|pessoa real|ser humano|gente de verdade|falando com (uma |um )?(pessoa|humano|alguem de verdade)) ',
     'para_quem', s ~ ' (pra quem|para quem|qual (a )?empresa|que empresa|de onde (voce|vc|e)|cnpj|em nome de|quem (e|ta|esta) (falando|pedindo)|quem (e|eh) (voce|vc)|qual (seu|o seu) nome completo) ',
     'fechar', s ~ ' (pode fechar|vamos fechar|quero fechar|fechar (o )?(negocio|pedido|contrato)|fechado entao|fechamos|manda (o )?pix|chave pix|qual (o )?pix|dados bancarios|conta bancaria|boleto|como (eu )?pago|onde (eu )?pago|pagar agora|forma de pagamento|nota fiscal|emitir (a )?nota) ')
@@ -737,14 +753,16 @@ BEGIN
     v_motivos := v_motivos || 'fechar_ou_pagar'::text;
   END IF;
   -- CNPJ e CPF (trava 4: os dados para a nota são do Jean, na hora de fechar).
-  IF p_texto ~ '[0-9]{2}\.?[0-9]{3}\.?[0-9]{3}/?[0-9]{4}-?[0-9]{2}' OR p_texto ~ '[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}' THEN
+  IF p_texto ~ '[0-9]{2}\.?[0-9]{3}\.?[0-9]{3}/?[0-9]{4}-?[0-9]{2}' OR p_texto ~ '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}'
+     OR v_s ~ ' cpf( e| eh| :)? [0-9]{11} ' THEN
     v_motivos := v_motivos || 'cnpj_ou_cpf'::text;
   END IF;
   -- Os nomes da lista fechada que não são o em_nome_de nem estão na pode_dizer (trava 4).
-  FOR v_nome IN SELECT nome FROM ml.nomes_fechados LOOP
-    IF v_s ~ (' ' || ml.simplificar(v_nome) || ' ')
-       AND ml.simplificar(COALESCE(v_m.em_nome_de, '')) !~ ml.simplificar(v_nome)
-       AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(v_m.pode_dizer, '{}')) p WHERE ml.simplificar(p) ~ ml.simplificar(v_nome)) THEN
+  FOR v_nome IN SELECT ' ' || regexp_replace(ml.simplificar(nome), '[^a-z0-9]+', ' ', 'g') || ' ' FROM ml.nomes_fechados LOOP
+    IF position(v_nome IN v_s) > 0
+       AND position(v_nome IN ' ' || regexp_replace(ml.simplificar(COALESCE(v_m.em_nome_de, '')), '[^a-z0-9]+', ' ', 'g') || ' ') = 0
+       AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(v_m.pode_dizer, '{}')) p
+                       WHERE position(v_nome IN ' ' || regexp_replace(ml.simplificar(p), '[^a-z0-9]+', ' ', 'g') || ' ') > 0) THEN
       v_motivos := v_motivos || 'nome_fora_do_em_nome_de'::text;
       EXIT;
     END IF;
@@ -994,8 +1012,9 @@ BEGIN
   DELETE FROM ml.campos_extraidos c USING ml.contatos k, ml.missoes mi
   WHERE c.contato_id = k.id AND k.missao_id = mi.id AND mi.encerrada_em < v_limite;
   GET DIAGNOSTICS v_campos = ROW_COUNT;
-  UPDATE ml.pareceres p SET citacoes = '[]' FROM ml.missoes mi
-  WHERE p.missao_id = mi.id AND mi.encerrada_em < v_limite AND p.citacoes <> '[]';
+  -- O parecer inteiro sai do texto (pode ter o nome de uma pessoa física): fica só que houve um parecer.
+  UPDATE ml.pareceres p SET citacoes = '[]', texto = 'Parecer apagado pelos 6 meses (DEC-025).' FROM ml.missoes mi
+  WHERE p.missao_id = mi.id AND mi.encerrada_em < v_limite AND p.texto <> 'Parecer apagado pelos 6 meses (DEC-025).';
   -- Pessoa física sai por inteiro (menos o bloqueio, que é outra tabela); empresa e grupo ficam só com o nome.
   UPDATE ml.mensagens m SET contato_id = NULL FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
   WHERE m.contato_id = k.id AND k.tipo = 'pessoa' AND mi.encerrada_em < v_limite;
@@ -1013,7 +1032,7 @@ BEGIN
     'contatos', v_contatos, 'citados', v_citados, 'ordens', v_ordens), 'contatos_fechados', v_fechados);
 END
 $fn$;
-COMMENT ON FUNCTION ml.limpeza_diaria() IS 'Workflow 02: apaga o que passou dos 6 meses (o texto, os campos, as citações e o número; a pessoa física por inteiro, menos o bloqueio) e as ordens pendentes de mais de um dia.';
+COMMENT ON FUNCTION ml.limpeza_diaria() IS 'Workflow 02: apaga o que passou dos 6 meses (o texto, os campos, o parecer e o número; a pessoa física por inteiro, menos o bloqueio) e as ordens pendentes de mais de um dia.';
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 8. Ninguém de fora: o ml_leitura só roda as duas funções de leitura (DEC-066)

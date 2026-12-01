@@ -174,7 +174,7 @@ apaga tudo dele, menos o bloqueio.
 
 **19. Guardar as conversas só 6 meses** (DEC-025, DEC-031, DEC-037). A Evolution dela não guarda as mensagens, os
 contatos, os chats nem o histórico (as variáveis `DATABASE_SAVE_DATA_*` desligadas, passo 1.4 do plano da Fase 2). Uma rotina do banco apaga, 6 meses depois de a missão
-encerrar, o texto das mensagens, os campos extraídos, as citações do parecer e o número do contato (que fica só com o
+encerrar, o texto das mensagens, os campos extraídos, o texto e as citações do parecer e o número do contato (que fica só com o
 nome da empresa; contato que é pessoa física sai por inteiro, menos o bloqueio). O bloqueio guarda o número embaralhado com uma chave secreta (HMAC, a chave só no servidor do n8n e no Bitwarden), que não se
 reverte por tentativa; é dado pessoal pseudonimizado e fica para sempre, pelo legítimo interesse de não escrever de
 novo.
@@ -232,7 +232,8 @@ lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n
 - mudança feita fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada): a Action fica vermelha
   (o GitHub manda e-mail ao Jean); o caminho dos gatilhos não conta como mudança, porque o git guarda só o marcador
   (DEC-071);
-- workflow que usa a credencial da Evolution ou do banco fora do lugar (a da leitura, fora do 18), usa o MCP Server Trigger fora do 18, lê variável do servidor (`$env` ou
+- workflow novo ou diferente do git que mexe no banco, fala com a Evolution ou cita o que só um workflow pode citar
+  (DEC-075); workflow que usa a credencial da leitura fora do 18 ou o MCP Server Trigger fora do 18, lê variável do servidor (`$env` ou
   `process.env` em qualquer nó) fora das permitidas, chama endereço fora de `scripts/hosts_permitidos.json` ou está
   exposto fora da lista: a Action o desliga na hora, mesmo que já tenha entrado no git pela cópia; se for um workflow
   do pipeline, avisa o Jean, e ele volta com a republicação do git.

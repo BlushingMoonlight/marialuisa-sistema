@@ -6,7 +6,7 @@ DECLARE
   hp text := encode(sha256(convert_to('limp_p', 'UTF8')), 'hex');
   r jsonb; m bigint; ke bigint; kp bigint;
 BEGIN
-  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{}}',
+  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Empresa Inventada','numero','11 3456-0101','numero_hmac',he,'origem','pesquisa','origem_detalhe','s','base_legal','b'),
                           jsonb_build_object('tipo','pessoa','nome','Pessoa Inventada','numero','11 98765-0102','numero_hmac',hp,'origem','pesquisa','origem_detalhe','s','base_legal','b')));
   m := (r->>'missao_id')::bigint;
@@ -26,6 +26,7 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE texto IS NOT NULL) = 0, 'o texto ficou';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.campos_extraidos), 'os campos ficaram';
   ASSERT (SELECT citacoes FROM ml.pareceres WHERE missao_id = m) = '[]', 'as citações ficaram';
+  ASSERT (SELECT texto FROM ml.pareceres WHERE missao_id = m) LIKE 'Parecer apagado%', 'o texto do parecer ficou';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE id = kp), 'a pessoa física ficou';
   ASSERT (SELECT numero FROM ml.contatos WHERE id = ke) IS NULL AND (SELECT nome FROM ml.contatos WHERE id = ke) = 'Empresa Inventada', 'a empresa ficou com o número ou perdeu o nome';
   ASSERT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = hp), 'o bloqueio saiu';

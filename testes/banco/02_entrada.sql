@@ -6,6 +6,9 @@ BEGIN
   r := ml.conferir_entrada('Não quero mais mensagens');      ASSERT (r->>'sair')::boolean, 'sair';
   r := ml.conferir_entrada('para de me mandar isso');        ASSERT (r->>'sair')::boolean, 'sair 2';
   r := ml.conferir_entrada('me tira dessa lista');           ASSERT (r->>'sair')::boolean, 'sair 3';
+  r := ml.conferir_entrada('PARE');                           ASSERT (r->>'sair')::boolean, 'PARE sozinho';
+  r := ml.conferir_entrada('sair');                           ASSERT (r->>'sair')::boolean, 'sair sozinho';
+  r := ml.conferir_entrada('Não');                            ASSERT NOT (r->>'sair')::boolean, '"não" sozinho virou opt-out';
   r := ml.conferir_entrada('Você é um robô?');                ASSERT (r->>'robo')::boolean, 'robô';
   r := ml.conferir_entrada('to falando com uma pessoa?');     ASSERT (r->>'robo')::boolean, 'pessoa';
   r := ml.conferir_entrada('isso é IA?');                     ASSERT (r->>'robo')::boolean, 'ia';

@@ -160,7 +160,8 @@ export function diferencaDoVivo(arquivo, vivo, vivos) {
 // ---------------------------------------------------------------------------------------------------------------
 export const MARCADOR = 'caminho-guardado-no-bitwarden';
 const TIPOS_GATILHO = ['n8n-nodes-base.webhook', '@n8n/n8n-nodes-langchain.mcpTrigger'];
-export const ehGatilhoComCaminho = n => TIPOS_GATILHO.includes(n && n.type);
+// Todo nó com caminho e webhookId conta como gatilho (o Webhook, o MCP Server Trigger, o formulário...).
+export const ehGatilhoComCaminho = n => !!n && (TIPOS_GATILHO.includes(n.type) || (!!n.webhookId && typeof (n.parameters || {}).path === 'string'));
 export const caminhoFixo = w => /^0[03] - /.test(String((w && w.name) || ''));
 // Um caminho novo, longo e aleatório; nunca o webhookId do nó (que vai para o git).
 export function novoCaminho() { return 'ml-' + randomBytes(24).toString('hex'); }
