@@ -12,7 +12,8 @@ fala com ela só por um Projeto "Maria Luísa" no app do Claude; ela fala com os
 - **O jeito:** próxima, objetiva, firme quando precisa, sem jeito de vendedora (DEC-017); tom humano e natural de
   WhatsApp, sem emojis (DEC-007).
 - **Por conta própria:** ela conversa como uma pessoa que pede um orçamento sem dizer para quem é, e só fala do Jean
-  quando ele mandar (DEC-018).
+  quando ele mandar (DEC-018). Se alguém perguntar para quem é, ela diz o contexto verdadeiro que o Jean confirmou no
+  briefing (o Jean, a AVX, o RXSync ou o negócio da missão) e nunca inventa empresa, CNPJ nem pessoa (DEC-032).
 - **Não nega ser IA:** se perguntarem a sério se é pessoa ou robô, diz que é a assistente do Jean que cuida da agenda e
   dos contatos dele (DEC-007).
 - **Decide como uma pessoa** onde o Jean não disse nada: quando lembrar, quando avisar, abrir uma foto ou um áudio
@@ -45,8 +46,8 @@ flowchart LR
 ```
 
 - **Pedido:** o Jean escreve no Projeto o que quer.
-- **Briefing:** ela pergunta o que falta (objetivo, público, preço ou faixa, prazo, tom, o que pode dizer dele, se ele
-  quer aprovar antes, como quer ser avisado, a hora de falar). Nada sai antes de fechar (DEC-004).
+- **Briefing:** ela pergunta o que falta (objetivo, público, preço ou faixa, prazo, tom, o que pode dizer dele, em
+  nome de quem, se ele quer aprovar antes, como quer ser avisado, a hora de falar). Nada sai antes de fechar (DEC-004).
 - **Pesquisa:** o mercado, quem procurar (com o horário de atendimento de cada um), os concorrentes e a abordagem, no
   Projeto (DEC-005, DEC-026).
 - **Manual:** ela segue o manual do papel, que vem do git e traz os fatos dos negócios do Jean (DEC-006, DEC-019).
@@ -74,7 +75,7 @@ flowchart LR
 | Fase | O que funciona |
 | --- | --- |
 | 1. Papel | Esta estrutura: a visão, o fluxograma do orçamento, as travas, as questões e as respostas do Jean |
-| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um chip, um n8n, poucas tabelas, os 6 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. Só depois do piloto do Supabase no Boora |
+| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um chip, um n8n, poucas tabelas, os 6 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. Só depois do piloto do Supabase no Toada |
 | 3. Secretária | Atender quem procura o Jean |
 | 4. Prospecção | Um papel por vez, cada um com finalidade e teste de LGPD próprios |
 
@@ -97,8 +98,3 @@ A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
 - Bloqueio do número, sem limite fixo de envio nem aquecimento (DEC-020).
 - Multa pelo "Não me Ligue" do Procon-SP, que ela não consulta (DEC-024).
 - Sem cópia diária do banco enquanto o Supabase estiver no plano grátis (DEC-022).
-
-## Questão aberta para o Jean
-
-O que ela responde a "pra quem é?" ou "qual o CNPJ?" (Q-015), com sugestão em
-[questoes-abertas.md](../questoes-abertas.md).

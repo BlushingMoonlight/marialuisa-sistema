@@ -14,16 +14,7 @@ Próximo número livre: **Q-016**.
 
 ## Em aberto
 
-As Q-001 a Q-014 foram respondidas pelo Jean em 01/12/2026. Ao aplicar as respostas, surgiu uma pergunta nova.
-
-### Q-015 — O que ela responde a "pra quem é?" ou "qual o CNPJ?"
-
-(fluxo do orçamento, travas) Por padrão ela não fala do Jean e conversa como quem pede por conta própria (DEC-018), mas
-num orçamento é comum o fornecedor perguntar para quem é ou pedir o CNPJ para a nota. Ela não pode mentir (DEC-007).
-
-**Sugestão:** ela responde sem inventar: "é para um projeto que estou cuidando" e, sobre o CNPJ, que os dados vão na
-hora de fechar, com quem for fechar. Se o fornecedor insistir em saber para quem é antes de passar o preço, ela avisa
-o Jean e espera ele dizer o que pode contar.
+**Nenhuma.** As Q-001 a Q-015 foram respondidas pelo Jean em 01/12/2026; a Fase 1 fecha sem questão aberta.
 
 ## Respondidas
 
@@ -41,6 +32,7 @@ o Jean e espera ele dizer o que pode contar.
 - Q-012 → DEC-028 (o 6º comando)
 - Q-013 → DEC-029 (os padrões da missão)
 - Q-014 → DEC-030 (as fases)
+- Q-015 → DEC-032 ("é pra quem?")
 
 ## Fontes
 

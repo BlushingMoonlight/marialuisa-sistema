@@ -93,6 +93,7 @@ O que o briefing fecha (DEC-004), e onde fica:
 | Prazo | "decidir até sexta; entrega em 20 dias" | `missoes.prazo_decisao`, `missoes.prazo_entrega` |
 | Tom | "direto" | `missoes.tom` (sobre a personalidade da DEC-017) |
 | O que pode dizer do Jean | por padrão, nada (DEC-018) | `missoes.pode_dizer` |
+| Em nome de quem | o contexto verdadeiro que ela sugere e o Jean confirma: o Jean, a AVX, o RXSync ou o negócio da missão (DEC-032) | `missoes.em_nome_de` |
 | Aprovar antes | "quero ver a lista e a primeira mensagem" | `missoes.aprovar_antes` |
 | Avisos | se o Jean não disser, ela decide (DEC-023) | `avisos_preferencias` |
 | Horário | a janela que o Jean mandar, junto com o horário de cada contato (DEC-026, DEC-031) | `missoes.janela`, `contatos.horario_atendimento` |
@@ -183,9 +184,12 @@ flowchart TD
 - **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa
   pela fila da seção 3. Quando o prazo de decisão vence, quem não respondeu fica `sem_resposta` (DEC-029, DEC-031).
 - **Grupos:** ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma conversa; o
-  grupo é um contato, com origem e base legal, e a conversa é o grupo; se alguém do grupo pedir para sair, ela grava o
-  bloqueio da pessoa e para de escrever no grupo (DEC-031).
-- O que ela responde a "pra quem é?" ou "qual o CNPJ?" é a Q-015.
+  grupo é um contato, com origem e base legal, e a conversa é o grupo (ela só escreve no grupo de onde veio a
+  mensagem, ADR 0009); se alguém do grupo pedir para sair, ela grava o bloqueio da pessoa e para de escrever no grupo
+  (DEC-031).
+- **"É pra quem?" ou "qual o CNPJ?":** as palavras fixas pegam a pergunta antes da IA, e ela responde com o
+  `em_nome_de` da missão, o contexto verdadeiro que o Jean confirmou no briefing; nunca inventa empresa, CNPJ nem
+  pessoa, e os dados para a nota vão na hora de fechar, que é do Jean (DEC-032).
 
 Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, `proposta_recebida`, `quer_fechar`,
 `precisa_do_jean`, `sem_resposta`, `saiu`.
@@ -306,8 +310,3 @@ Pausar, retomar, encerrar, parar tudo, mudar os avisos ou mandar um recado a um 
 As primeiras missões são acompanhadas (DEC-006): o Jean segue pelo Projeto e corrige o que não gostou. Cada correção
 vira um PR pequeno no `manuais/orcamento.md` ou no `manuais/projeto.md` (as instruções do Projeto), conferido pelo
 `verificar.mjs`.
-
-## Questões abertas para o Jean
-
-O que ela responde a "pra quem é?" ou "qual o CNPJ?" (Q-015), com sugestão em
-[questoes-abertas.md](../questoes-abertas.md).
