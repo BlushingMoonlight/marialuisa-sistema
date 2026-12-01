@@ -1,0 +1,21 @@
+name: Verificar
+
+# Confere os documentos em todo PR: links internos, títulos e blocos, numeração das DEC e das Q, nenhum segredo nem
+# telefone, nenhum visual em docs/fluxo/, nada da prospecção do RXSync e, quando existirem, os manuais
+# (scripts/verificar.mjs, DEC-016).
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/verificar.mjs
