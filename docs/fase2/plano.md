@@ -210,9 +210,16 @@ no Bitwarden; a chave é trocada depois dos testes do passo 6.
 
 **1.8 Os contatos do Jean para os avisos (o Jean)**
 
-O WhatsApp e o e-mail do Jean ficam fora das tabelas e do repositório (trava 4), em variáveis do servidor no Dokploy,
-projeto `ml` › n8n › Environment: `ML_JEAN_WHATSAPP` e `ML_JEAN_EMAIL`, com `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`
-(DEC-050, DEC-058). **Risco aceito:** com isso, o código dos workflows lê todas as variáveis do servidor, inclusive a
+O WhatsApp e o e-mail do Jean ficam fora das tabelas e do repositório (trava 4), em variáveis do servidor:
+`ML_JEAN_WHATSAPP` e `ML_JEAN_EMAIL`, com `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` (DEC-050, DEC-058).
+
+**Como uma variável entra no n8n dela** (o que o Toada aprendeu, toada-sistema, passo 2.7 do plano da Fase 3): o
+modelo "n8n with Postgres" lista as variáveis uma a uma no `environment:` do serviço `n8n`, no próprio Compose, e não
+lê a aba Environment do Dokploy. Então: Dokploy › projeto `ml` › o serviço Compose › a aba do Compose (o editor do
+`docker-compose.yml`) › dentro de `n8n:` › `environment:`, acrescentar uma linha por variável (`- NOME=valor`) › **Save**
+› **Deploy**. Conferir que a imagem continua fixa em `n8nio/n8n:2.40.5`. Na mesma vez, acrescentar
+`- NODE_FUNCTION_ALLOW_BUILTIN=crypto` (o `crypto` do Node nos nós de código, para o 00 e o 03 conferirem a prova do
+GitHub, como no Toada). **Risco aceito:** com isso, o código dos workflows lê todas as variáveis do servidor, inclusive a
 que abre as credenciais e a senha do Postgres que o n8n usa para o banco dele (`DB_POSTGRESDB_PASSWORD`; se for o
 usuário do próprio modelo, ele manda no Postgres inteiro, banco `ml` inclusive, e passa por cima do `ml_leitura`,
 DEC-064). Com a escrita do conector desligada (DEC-057), esse código só entra pelo git (PR revisado) ou
@@ -224,7 +231,7 @@ dele (DEC-061): só muda no Dokploy.
 
 A chave secreta que embaralha os números dos bloqueios (DEC-025). **Sem ela, os bloqueios deixam de casar e o opt-out
 "para sempre" cai**: gerar no Bitwarden um texto aleatório longo, guardar como "Chave do HMAC da Maria Luísa" e pôr no
-Dokploy, na variável `ML_HMAC_CHAVE` (DEC-050). Ela nunca muda; se precisar mudar, um PR refaz os bloqueios antes.
+`environment:` do Compose, na variável `ML_HMAC_CHAVE` (DEC-050; o caminho está no 1.8). Ela nunca muda; se precisar mudar, um PR refaz os bloqueios antes.
 
 **1.10 A cópia (o Jean, com o orquestrador)** (DEC-067, ADR 0012, item 4)
 
