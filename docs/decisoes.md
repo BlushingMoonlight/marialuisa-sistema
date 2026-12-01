@@ -30,7 +30,8 @@ mudar qualquer uma por DEC nova.
   conversa; o grupo é um contato, com origem e base legal; se alguém do grupo pedir para sair, ela grava o bloqueio da
   pessoa e para de escrever no grupo.
 - **"Conversa", para os 6 meses da DEC-025:** o texto das mensagens, os campos extraídos, as citações do parecer e o
-  número do contato. Depois do prazo, o parecer fica sem as citações, e o contato fica só com o nome da empresa.
+  número do contato. Depois do prazo, o parecer fica sem as citações, e o contato fica só com o nome da empresa;
+  contato que é pessoa física sai por inteiro (menos o bloqueio).
 - **"Missão ativa"**, para a regra de um número em uma missão só: qualquer missão que não esteja encerrada.
 
 ## DEC-030 — Sem a fase "só o Projeto": as fases são 4
@@ -179,7 +180,7 @@ comando, "mudar avisos" (DEC-028); o modelo da IA é a DEC-021; o servidor é a 
 - O Dokploy fica sem MCP (ADR 0005): a infra, o Jean faz no painel, com o passo a passo do orquestrador.
 - O servidor só entra depois do piloto do Supabase no Boora (Fase 2, DEC-030).
 
-## DEC-012 — O banco: um projeto dela no Supabase, só a partir da Fase 3
+## DEC-012 — O banco: um projeto dela no Supabase, só a partir da fase do servidor
 
 01/12/2026. Decisão do Jean (ADR 0002). **Em parte substituída:** o banco nasce na Fase 2, a do servidor (DEC-030),
 no plano grátis (DEC-022). Um projeto dela no Supabase, com as missões, os contatos, as conversas, os

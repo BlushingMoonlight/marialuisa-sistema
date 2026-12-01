@@ -57,7 +57,8 @@ responde na hora a um pedido da pessoa.
 **3. Nunca fechar, aceitar valor nem pagar** (DEC-002, DEC-019). A IA das conversas não tem ferramentas: não paga, não
 assina, não acessa nada. A conferência de saída retém mensagem com palavra de fechamento ou pagamento (valor aceito,
 "fechado então", "pode fechar", Pix, dados bancários) e avisa o Jean. Quando o contato quer fechar, as palavras fixas o pegam
-antes da IA e a resposta é fixa (vai confirmar e volta a falar). Prazo e faixa de preço, ela pode dizer (DEC-019).
+antes da IA e a resposta é fixa (vai confirmar e volta a falar). A lista final das palavras é calibrada nas primeiras
+missões acompanhadas (DEC-006), para não reter frase comum de orçamento. Prazo e faixa de preço, ela pode dizer (DEC-019).
 
 **4. Nada do Jean, a não ser o que ele mandar** (DEC-018). Por padrão ela não fala do Jean: conversa como uma pessoa
 que entra em contato por conta própria. A lista `pode_dizer` da missão começa vazia e só recebe o que o Jean mandar
@@ -136,7 +137,7 @@ apaga tudo dele, menos o bloqueio.
 
 **19. Guardar as conversas só 6 meses** (DEC-025, DEC-031). Uma rotina do banco apaga, 6 meses depois de a missão
 encerrar, o texto das mensagens, os campos extraídos, as citações do parecer e o número do contato (que fica só com o
-nome da empresa). O bloqueio guarda o número embaralhado com uma chave secreta (HMAC, a chave só no n8n), que não se
+nome da empresa; contato que é pessoa física sai por inteiro, menos o bloqueio). O bloqueio guarda o número embaralhado com uma chave secreta (HMAC, a chave só no n8n), que não se
 reverte por tentativa; é dado pessoal pseudonimizado e fica para sempre, pelo legítimo interesse de não escrever de
 novo.
 

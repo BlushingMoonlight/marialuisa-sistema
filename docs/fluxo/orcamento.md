@@ -306,3 +306,8 @@ Pausar, retomar, encerrar, parar tudo, mudar os avisos ou mandar um recado a um 
 As primeiras missões são acompanhadas (DEC-006): o Jean segue pelo Projeto e corrige o que não gostou. Cada correção
 vira um PR pequeno no `manuais/orcamento.md` ou no `manuais/projeto.md` (as instruções do Projeto), conferido pelo
 `verificar.mjs`.
+
+## Questões abertas para o Jean
+
+O que ela responde a "pra quem é?" ou "qual o CNPJ?" (Q-015), com sugestão em
+[questoes-abertas.md](../questoes-abertas.md).
