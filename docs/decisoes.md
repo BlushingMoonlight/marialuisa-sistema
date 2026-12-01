@@ -4,7 +4,19 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-032**.
+Próximo número livre: **DEC-033**.
+
+## DEC-032 — "É pra quem?": o contexto verdadeiro que melhor serve à missão
+
+01/12/2026. Resposta do Jean à Q-015. **Completa a DEC-018.**
+
+- Quando um contato pergunta "é pra quem?", "de que empresa?" ou "qual o CNPJ?", ela escolhe o contexto **verdadeiro**
+  que melhor serve à missão: que trabalha para o Jean, para a AVX, para o RXSync ou para o negócio da missão.
+- **Nunca inventa** empresa, CNPJ nem pessoa.
+- Os dados para a nota vão na hora de fechar, que é do Jean (DEC-002).
+- O briefing passa a registrar **"em nome de quem"**; a sugestão vem do contexto da missão, e o Jean a confirma ao
+  fechar o briefing (DEC-004).
+- O "nada do Jean por padrão" da DEC-018 vale até alguém perguntar.
 
 ## DEC-031 — Como as respostas do Jean viram fluxo e trava
 
@@ -40,7 +52,7 @@ mudar qualquer uma por DEC nova.
 mesmo envia as mensagens à mão. As fases passam a ser:
 
 1. **Papel:** a estrutura, a visão, o fluxograma da missão de orçamento, as travas, as questões e as respostas.
-2. **Servidor** (depois do piloto do Supabase no Boora): junta o manual de orçamento, as instruções do Projeto e o
+2. **Servidor** (depois do piloto do Supabase no Toada): junta o manual de orçamento, as instruções do Projeto e o
    servidor mínimo (um chip, um n8n, poucas tabelas, a lista fechada de comandos, os avisos e o parecer). As primeiras
    missões são acompanhadas (DEC-006).
 3. **Secretária** que atende quem procura o Jean.
@@ -120,7 +132,8 @@ intervalo). **O risco de bloqueio do número é aceito pelo Jean.** O "parar tud
 
 ## DEC-018 — O que ela diz do Jean: nada por padrão
 
-01/12/2026. Resposta do Jean à Q-002.
+01/12/2026. Resposta do Jean à Q-002. **Completada pela DEC-032:** o "nada por padrão" vale até alguém perguntar
+para quem é.
 
 - Por padrão ela não fala do Jean. Ela não precisa dizer que fala em nome dele: conversa como uma pessoa que entra em
   contato por conta própria (como um irmão que pede um orçamento sem explicar para quem é).
@@ -154,7 +167,7 @@ tom da DEC-007 (humano, natural, sem emojis).
 2. **Só o Projeto, sem servidor:** as instruções do Projeto e o manual de orçamento. Ela faz o briefing, a pesquisa, a
    lista e as mensagens prontas; o Jean envia as primeiras à mão. Pronta quando o manual tiver sido testado em 2 ou 3
    orçamentos reais.
-3. **Servidor mínimo** (depois do piloto do Supabase no Boora): um chip, um n8n, poucas tabelas, a lista fechada de
+3. **Servidor mínimo** (depois do piloto do Supabase no Toada): um chip, um n8n, poucas tabelas, a lista fechada de
    comandos, os avisos e o parecer. Até 15 contatos por missão.
 4. **Secretária** que atende quem procura o Jean.
 5. **Prospecção de clientes**, papel por papel, cada um com a finalidade e o teste de LGPD próprios.
@@ -178,7 +191,7 @@ comando, "mudar avisos" (DEC-028); o modelo da IA é a DEC-021; o servidor é a 
 - A IA das conversas não tem ferramentas. As execuções não guardam o conteúdo.
 - No Projeto, só os conectores dela; o Supabase entra preso ao projeto dela e em leitura.
 - O Dokploy fica sem MCP (ADR 0005): a infra, o Jean faz no painel, com o passo a passo do orquestrador.
-- O servidor só entra depois do piloto do Supabase no Boora (Fase 2, DEC-030).
+- O servidor só entra depois do piloto do Supabase no Toada (Fase 2, DEC-030).
 
 ## DEC-012 — O banco: um projeto dela no Supabase, só a partir da fase do servidor
 

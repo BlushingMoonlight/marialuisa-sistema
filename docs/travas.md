@@ -22,7 +22,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 1 | Opt-out na hora e para sempre | n8n, banco | 2 |
 | 2 | O horário do Jean e o do contato | n8n, banco | 2 |
 | 3 | Nunca fechar, aceitar valor nem pagar | n8n | 2 |
-| 4 | Nada do Jean, a não ser o que ele mandar | n8n | 2 |
+| 4 | Nada do Jean até alguém perguntar; nunca inventar | n8n, banco, Git | 2 |
 | 5 | Não negar ser IA a quem pergunta | n8n, Git | 2 |
 | 6 | Sem emojis | n8n, Git | 2 |
 | 7 | Nada sai antes do briefing fechado | n8n, banco | 2 |
@@ -60,18 +60,27 @@ assina, não acessa nada. A conferência de saída retém mensagem com palavra d
 antes da IA e a resposta é fixa (vai confirmar e volta a falar). A lista final das palavras é calibrada nas primeiras
 missões acompanhadas (DEC-006), para não reter frase comum de orçamento. Prazo e faixa de preço, ela pode dizer (DEC-019).
 
-**4. Nada do Jean, a não ser o que ele mandar** (DEC-018). Por padrão ela não fala do Jean: conversa como uma pessoa
-que entra em contato por conta própria. A lista `pode_dizer` da missão começa vazia e só recebe o que o Jean mandar
-(no briefing ou num recado). Os dados do Jean (o nome, o WhatsApp e o e-mail dos avisos) ficam só nas credenciais do
-n8n, e a conferência de saída retém a mensagem que trouxer algum deles fora da `pode_dizer`. A única exceção é a
-resposta fixa do "pessoa ou robô" (item 5), que diz que ela é a assistente do Jean.
+**4. Nada do Jean até alguém perguntar; nunca inventar** (DEC-018, DEC-032). Por padrão ela não fala do Jean:
+conversa como uma pessoa que entra em contato por conta própria. A lista `pode_dizer` da missão começa vazia e só
+recebe o que o Jean mandar (no briefing ou num recado). Os dados do Jean (o nome, o WhatsApp e o e-mail dos avisos)
+ficam só nas credenciais do n8n, e a conferência de saída retém a mensagem que trouxer algum deles fora da `pode_dizer`.
+
+- **"É pra quem?"** As palavras fixas pegam "é pra quem?", "de que empresa?" e "qual o CNPJ?" antes da IA. A resposta
+  usa só o `em_nome_de` da missão, gravado no banco ao fechar o briefing com o Jean: um valor da lista fechada do
+  manual (o Jean, a AVX, o RXSync, cada um com o nome verdadeiro) ou o negócio da missão que o Jean informou.
+- **Nunca inventar:** a conferência de saída retém qualquer CNPJ ou CPF (os dados para a nota vão só na hora de
+  fechar, pelo Jean, DEC-002), qualquer nome da lista fechada do manual que não seja o `em_nome_de` e qualquer dado do
+  Jean fora da `pode_dizer`. O resto da lista de palavras é calibrado nas primeiras missões acompanhadas (DEC-006).
+- As exceções à `pode_dizer` são essa resposta e a resposta fixa do "pessoa ou robô" (item 5), que diz que ela é a
+  assistente do Jean.
 
 **5. Não negar ser IA a quem pergunta** (DEC-007, DEC-018). A pergunta de "é pessoa ou robô" é pega por palavras fixas
 **antes** da IA e recebe a resposta fixa do manual ("sou a assistente do Jean, cuido da agenda e dos contatos dele"); um
 classificador pode pegar mais casos, mas nunca libera o que as palavras pegaram. A conferência de saída retém qualquer
 frase que se diga humana. O `verificar.mjs` reprova manual ou instrução do Projeto (`manuais/`, inclusive o
 `projeto.md`) que se diga humana ou mande negar ser IA, e qualquer um deles sem a seção "pessoa ou robô" com a resposta
-fixa. Conversar sem dizer para quem é (DEC-018) não é negar: ela só não se anuncia.
+fixa. Conversar sem dizer para quem é (DEC-018) não é negar: ela só não se anuncia, e, se perguntarem para quem é,
+ela diz o `em_nome_de` (DEC-032).
 
 **6. Sem emojis** (DEC-007). A conferência de saída retém mensagem com emoji. O `verificar.mjs` reprova emoji nos
 manuais e nas instruções do Projeto.
@@ -147,7 +156,9 @@ CNPJ nos arquivos do repositório.
 **21. Grupos** (DEC-029, DEC-031, ADR 0009). O "criar missão" só aceita um grupo cujo convite veio da pesquisa ou do
 Jean; o n8n recusa entrar por convite que apareceu no texto de uma conversa. O grupo é um contato, com origem e base
 legal, e a IA das conversas lê só aquele grupo. Pedido de saída de alguém do grupo grava o bloqueio da pessoa e bloqueia
-o envio ao grupo. Como o ADR 0009 fala de "o contato da própria conversa", o grupo conta como uma conversa só.
+o envio ao grupo. O ADR 0009 do `saas-standards` (item 3) diz que um grupo de WhatsApp conta como "a própria
+conversa": ela só escreve no grupo de onde veio a mensagem e só entra em grupo por convite vindo da pesquisa ou do Jean,
+nunca do texto de uma conversa.
 
 ## O que já roda na Fase 1
 

@@ -93,6 +93,7 @@ O que o briefing fecha (DEC-004), e onde fica:
 | Prazo | "decidir até sexta; entrega em 20 dias" | `missoes.prazo_decisao`, `missoes.prazo_entrega` |
 | Tom | "direto" | `missoes.tom` (sobre a personalidade da DEC-017) |
 | O que pode dizer do Jean | por padrão, nada (DEC-018) | `missoes.pode_dizer` |
+| Em nome de quem | o contexto verdadeiro que ela sugere e o Jean confirma ao fechar o briefing (DEC-004): o Jean, a AVX, o RXSync ou o negócio da missão (DEC-032) | `missoes.em_nome_de` |
 | Aprovar antes | "quero ver a lista e a primeira mensagem" | `missoes.aprovar_antes` |
 | Avisos | se o Jean não disser, ela decide (DEC-023) | `avisos_preferencias` |
 | Horário | a janela que o Jean mandar, junto com o horário de cada contato (DEC-026, DEC-031) | `missoes.janela`, `contatos.horario_atendimento` |
@@ -154,7 +155,10 @@ flowchart TD
   HF --> HJ{"O contato quer falar com o Jean?"}
   HJ -->|"sim"| AV1["Aviso ao Jean: precisa de você"]
   HJ -->|"não"| EST
-  H -->|"não"| FE{"Quer fechar, mandou proposta final ou pediu pagamento?"}
+  H -->|"não"| PQ{"Perguntou para quem é, de que empresa ou o CNPJ?"}
+  PQ -->|"sim"| PQF["Resposta fixa com o em_nome_de da missão; dados da nota só no fechamento"]
+  PQF --> SAI
+  PQ -->|"não"| FE{"Quer fechar, mandou proposta final ou pediu pagamento?"}
   FE -->|"sim"| FJ["Resposta fixa: vai confirmar e volta a falar"]
   FJ --> AV2["Aviso ao Jean: quer fechar"]
   FE -->|"não"| EST{"Missão em andamento?"}
@@ -170,22 +174,26 @@ flowchart TD
 - **O opt-out vale para qualquer número**, de missão ou não, e é conferido antes de tudo. A confirmação tem caminho
   próprio: não passa pela trava de bloqueado (que a descartaria), sai na hora, mesmo fora da janela (é a resposta a um
   pedido da pessoa), e só não sai com o número fora do ar ou com o "parar tudo" ligado.
-- As três primeiras conferências (sair, pessoa ou robô, fechar) são **palavras fixas, que decidem sozinhas a favor da
-  segurança**: achou, vai pelo caminho seguro. Um classificador pode acrescentar casos que as palavras não pegaram, mas
-  nunca libera o que elas pegaram. O que elas decidem não depende do texto que a IA gerar.
+- As quatro primeiras conferências (sair, pessoa ou robô, para quem é, fechar) são **palavras fixas, que decidem
+  sozinhas a favor da segurança**: achou, vai pelo caminho seguro. Um classificador pode acrescentar casos que as
+  palavras não pegaram, mas nunca libera o que elas pegaram. O que elas decidem não depende do texto que a IA gerar.
 - A resposta fixa do "pessoa ou robô" vai também para quem perguntou de brincadeira: na dúvida, ela não nega. Fora
-  disso, ela conversa como uma pessoa que pede um orçamento por conta própria e não diz para quem é (DEC-018).
-- As respostas fixas do "pessoa ou robô" e do "vai confirmar" saem pela fila da seção 3. A única que não passa pela
-  fila é a confirmação do opt-out.
+  disso, ela conversa como uma pessoa que pede um orçamento por conta própria e não diz para quem é até alguém
+  perguntar; aí responde com o `em_nome_de` (DEC-018, DEC-032).
+- As respostas fixas do "pessoa ou robô", do "para quem é" e do "vai confirmar" saem pela fila da seção 3. A única
+  que não passa pela fila é a confirmação do opt-out.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
 - Foto e áudio entram na IA como dado (o áudio vira texto).
 - **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa
   pela fila da seção 3. Quando o prazo de decisão vence, quem não respondeu fica `sem_resposta` (DEC-029, DEC-031).
 - **Grupos:** ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma conversa; o
-  grupo é um contato, com origem e base legal, e a conversa é o grupo; se alguém do grupo pedir para sair, ela grava o
-  bloqueio da pessoa e para de escrever no grupo (DEC-031).
-- O que ela responde a "pra quem é?" ou "qual o CNPJ?" é a Q-015.
+  grupo é um contato, com origem e base legal, e a conversa é o grupo (ela só escreve no grupo de onde veio a
+  mensagem, ADR 0009); se alguém do grupo pedir para sair, ela grava o bloqueio da pessoa e para de escrever no grupo
+  (DEC-031).
+- **"É pra quem?" ou "qual o CNPJ?":** as palavras fixas pegam a pergunta antes da IA, e ela responde com o
+  `em_nome_de` da missão, o contexto verdadeiro que o Jean confirmou no briefing; nunca inventa empresa, CNPJ nem
+  pessoa, e os dados para a nota vão na hora de fechar, que é do Jean (DEC-032).
 
 Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, `proposta_recebida`, `quer_fechar`,
 `precisa_do_jean`, `sem_resposta`, `saiu`.
@@ -306,8 +314,3 @@ Pausar, retomar, encerrar, parar tudo, mudar os avisos ou mandar um recado a um 
 As primeiras missões são acompanhadas (DEC-006): o Jean segue pelo Projeto e corrige o que não gostou. Cada correção
 vira um PR pequeno no `manuais/orcamento.md` ou no `manuais/projeto.md` (as instruções do Projeto), conferido pelo
 `verificar.mjs`.
-
-## Questões abertas para o Jean
-
-O que ela responde a "pra quem é?" ou "qual o CNPJ?" (Q-015), com sugestão em
-[questoes-abertas.md](../questoes-abertas.md).
