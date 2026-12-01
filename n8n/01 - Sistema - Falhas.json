@@ -1,0 +1,99 @@
+{
+  "name": "01 - Sistema - Falhas",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nO aviso ao Jean (o workflow 30, só quando a falha abre e nunca para falha do próprio 30) entra com o 30.",
+        "height": 260,
+        "width": 420
+      },
+      "id": "18d93a24-0cfc-431b-a3e9-0f8ee05b2533",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9db47b1f-46cf-4603-8c4c-9024b82f98c1",
+      "name": "Receber o erro",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Guarda só onde e o tipo do erro (a classe e o código). A mensagem não é guardada: ela pode ter texto de terceiro\n// (DEC-039). Sem Telegram em lugar nenhum (ADR 0011).\nconst d = $input.first().json || {};\nconst ex = d.execution || {};\nconst e = ex.error || (d.trigger || {}).error || {};\nconst limpo = (s, n) => String(s || '').replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, n);\nconst classe = limpo(e.name || 'Erro', 60) || 'Erro';\nconst codigo = limpo(e.httpCode || e.code || (e.cause && e.cause.code) || '', 20);\nreturn [{ json: {\n  workflow_nome: limpo((d.workflow || {}).name, 120) || '(sem nome)',\n  no: limpo(ex.lastNodeExecuted || (e.node && e.node.name) || '', 120),\n  tipo: classe + (codigo ? ':' + codigo : ''),\n} }];\n"
+      },
+      "id": "daa5aea1-ff41-4a93-a4dc-d5d061882d5d",
+      "name": "Montar a falha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.registrar_falha($1, $2, $3) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow_nome, $json.no, $json.tipo ] }}"
+        }
+      },
+      "id": "446d4d83-26fb-4a8a-b235-4fbc8a6c5a49",
+      "name": "Gravar a falha",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o erro": {
+      "main": [
+        [
+          {
+            "node": "Montar a falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar a falha": {
+      "main": [
+        [
+          {
+            "node": "Gravar a falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": false
+  }
+}

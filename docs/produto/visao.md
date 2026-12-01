@@ -65,7 +65,7 @@ flowchart LR
 | As instruções, o briefing, a pesquisa funda, o parecer lido pelo Jean | Projeto "Maria Luísa" no Claude | Conversa com o Jean; lê o estado e, quando precisa, as conversas pelo workflow de leitura do n8n dela, num conector próprio (DEC-066); manda os comandos pelo conector do n8n, com a escrita desligada e cada comando pedindo aprovação no app (DEC-057, DEC-066); sem o conector do GitHub |
 | As conversas 24 h e os avisos na hora | n8n dela, no Dokploy | Manda e recebe as mensagens, aplica as travas e chama a IA das conversas (a API do Claude, pelos créditos do plano Max do Jean, sem ferramentas; a OpenAI para o áudio e de reserva quando os créditos acabam; DEC-055, DEC-056 e DEC-069); reconhece o número do Jean e recebe as ordens dele (DEC-061) |
 | O estado (missões, contatos, conversas, pareceres, a cópia dos manuais, os avisos) | O banco `ml`, no Postgres do projeto `ml` do Dokploy, separado do banco do n8n, sem porta pública (DEC-064) | Faz qualquer conversa nova no Projeto saber onde as coisas pararam (DEC-008); a cópia é o backup da VPS da Hostinger (DEC-067) |
-| O WhatsApp dela | Evolution própria, no projeto `ml` do Dokploy (DEC-034) | Um chip pré-pago novo, só dela, com o token só da instância dela (DEC-011, DEC-027) |
+| O WhatsApp dela | Evolution própria, no projeto `ml` do Dokploy (DEC-034) | Um número virtual da BR DID, só dela, conectado só no fim, com o token só da instância dela (DEC-011, DEC-073, DEC-074) |
 | O resumo, quando houver | Relógio do n8n (o workflow 31), pelo WhatsApp ou pelo e-mail; uma tarefa agendada do Claude, só com o conector da leitura, mostraria no app (DEC-066) | Manda o resumo na hora escolhida |
 | O aviso de reserva | Resend, do domínio do Jean | E-mail ao Jean quando o número dela cair (DEC-046) |
 | Os manuais e as regras | Este repositório | O git é a fonte; o banco tem só a cópia do Merge |
@@ -94,7 +94,7 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | Fase | O que funciona |
 | --- | --- |
 | 1. Papel | Esta estrutura: a visão, o fluxograma do orçamento, as travas, as questões e as respostas do Jean |
-| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um chip, um n8n, poucas tabelas, os 7 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. O gatilho, o pipeline do Toada funcionando no banco do Dokploy, foi cumprido em 01/12/2026 (DEC-065) |
+| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um número, um n8n, poucas tabelas, os 7 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. O gatilho, o pipeline do Toada funcionando no banco do Dokploy, foi cumprido em 01/12/2026 (DEC-065) |
 | 3. Secretária | Atender quem procura o Jean |
 | 4. Prospecção | Um papel por vez, cada um com finalidade e teste de LGPD próprios |
 
@@ -116,6 +116,8 @@ A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
 ## Riscos aceitos pelo Jean
 
 - Bloqueio do número, sem limite fixo de envio nem aquecimento (DEC-020).
+- O número é virtual, da BR DID: depende da conta lá (pagamento, cancelamento) e tende a ser olhado com mais rigor pelo
+  WhatsApp que um chip (DEC-074).
 - Multa pelo "Não me Ligue" do Procon-SP, que ela não consulta (DEC-024).
 - A cópia depende do backup da VPS da Hostinger: se a VPS cai, caem juntos o n8n, a Evolution e o banco, sem o aviso
   de reserva; uma restauração volta ao dia da cópia e perde o que entrou depois, até um opt-out (DEC-067).

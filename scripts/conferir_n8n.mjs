@@ -1,0 +1,77 @@
+// Confere os arquivos de n8n/ e de sql/ antes de publicar (Action "Conferir n8n e SQL" em todo PR que mexe neles, a
+// "Publicar no banco e no n8n" antes de publicar e a "Cópia diária do n8n" antes de gravar). Sai com código 1 se algo
+// não bate. Base: o mesmo script do toada-sistema, mais as regras da Maria Luísa (scripts/regras_n8n.mjs).
+// Uso: node scripts/conferir_n8n.mjs [--pasta n8n]
+// O que confere:
+//   n8n/: o nome "NN - Área - Nome" e o arquivo com o mesmo nome; "não guardar execuções" no sucesso, no erro e no manual
+//   (trava 14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); toda credencial com nome; nenhum
+//   segredo escrito; nenhuma consulta do Postgres por expressão ou com chaves duplas (os valores vão nos parâmetros);
+//   o "Criar o aplicador" do 00 com o mesmo texto do sql/001_sistema.sql; o caminho de todo Webhook e do MCP Server
+//   Trigger é o marcador, menos no 00 e no 03, nunca igual ao webhookId e sem parâmetro (DEC-071); e as regras de
+//   perigo e de quem cita o quê (regras_n8n.mjs: "Available in MCP" só nos 10 a 16, a leitura só no 18, as variáveis,
+//   os endereços, a chave geral da Evolution, a lista dos que ela não responde só no 16, os manuais só no 03).
+//   sql/: o nome NNN_assunto.sql, sem número repetido nem pulado; o cabeçalho (o que é, quem usa, pode rodar de novo);
+//   os dois SET LOCAL do começo; nenhum BEGIN/COMMIT; nenhum $1, $2... (o arquivo roda pelo EXECUTE da ml.aplicar_sql).
+import fs from 'node:fs'; import path from 'node:path';
+import { perigos, regrasDoGit } from './regras_n8n.mjs';
+import { MARCADOR, ehGatilhoComCaminho, caminhoFixo } from './n8n_api.mjs';
+
+const iPasta = process.argv.indexOf('--pasta');
+const PASTA = iPasta >= 0 ? process.argv[iPasta + 1] : 'n8n';
+const erros = [];
+const erro = (onde, msg) => erros.push(`${onde}: ${msg}`);
+const ERRO_DE_TODOS = 'nome:01 - Sistema - Falhas';
+
+for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsWith('.json')).sort() : []) {
+  let w; try { w = JSON.parse(fs.readFileSync(path.join(PASTA, f), 'utf8')); } catch (e) { erro(f, 'JSON inválido'); continue; }
+  if (!/^\d{2} - [A-ZÁÉÍÓÚÂÊÔÃÕÇ][^-]* - .+$/.test(w.name || '')) erro(f, `nome fora do padrão "NN - Área - Nome": "${w.name}"`);
+  if (f !== String(w.name).replace(/[\/\\:*?"<>|]/g, '_') + '.json') erro(f, `o arquivo não tem o nome do workflow ("${w.name}")`);
+  const s = w.settings || {};
+  if (s.saveDataSuccessExecution !== 'none') erro(f, 'precisa de "não guardar execuções que dão certo" (saveDataSuccessExecution: none, trava 14)');
+  if (s.saveDataErrorExecution !== 'none') erro(f, 'precisa de "não guardar execuções com erro" (saveDataErrorExecution: none, trava 14)');
+  if (s.saveManualExecutions !== false) erro(f, 'precisa de "não guardar execuções manuais" (saveManualExecutions: false, trava 14)');
+  if (s.timezone !== 'America/Sao_Paulo') erro(f, 'precisa do fuso de Brasília (timezone: America/Sao_Paulo)');
+  const ehErro = /^01 - /.test(w.name || '');
+  if (!ehErro && s.errorWorkflow !== ERRO_DE_TODOS) erro(f, `sem workflow de erro (errorWorkflow: "${ERRO_DE_TODOS}")`);
+  if (ehErro && s.errorWorkflow) erro(f, 'o 01 não aponta para si mesmo como workflow de erro');
+  for (const p of [...perigos(w), ...regrasDoGit(w)]) erro(f, p);
+  for (const n of w.nodes || []) {
+    for (const [tipo, c] of Object.entries(n.credentials || {})) if (!c || !c.name) erro(f, `o nó "${n.name}" usa uma credencial ${tipo} sem nome`);
+    if (/postgres/i.test(n.type) && /^=/.test(String(n.parameters?.query || '')))
+      erro(f, `o nó "${n.name}" monta a consulta por expressão: passe os valores em "Query Parameters"`);
+    if (/postgres/i.test(n.type) && /\{\{/.test(String(n.parameters?.query || '')))
+      erro(f, `o nó "${n.name}" tem chaves duplas na consulta: o n8n as trata como expressão`);
+    if (ehGatilhoComCaminho(n)) {
+      const p = String(n.parameters?.path || '');
+      if (!caminhoFixo(w) && p !== MARCADOR) erro(f, `o gatilho "${n.name}" tem um caminho no arquivo: no git vai só o marcador "${MARCADOR}" (DEC-071)`);
+      if (p && p === n.webhookId) erro(f, `o gatilho "${n.name}" tem o caminho igual ao webhookId (DEC-071)`);
+      if (p.includes(':')) erro(f, `o gatilho "${n.name}" tem parâmetro no caminho, que põe o webhookId no endereço (DEC-071)`);
+    }
+    if (n.name === 'Criar o aplicador' && fs.existsSync('sql/001_sistema.sql')) {
+      const s001 = fs.readFileSync('sql/001_sistema.sql', 'utf8');
+      const trecho = (ini, fim) => { const i = s001.indexOf(ini), j = s001.indexOf('\n', s001.indexOf(fim, i)); return i < 0 ? null : s001.slice(i, j + 1); };
+      for (const [ini, fim] of [['CREATE TABLE IF NOT EXISTS ml.sql_aplicados', 'COMMENT ON COLUMN ml.sql_aplicados.aplicado_em'], ['CREATE OR REPLACE FUNCTION ml.aplicar_sql', 'COMMENT ON FUNCTION ml.aplicar_sql']]) {
+        const t = trecho(ini, fim);
+        if (!t || !String(n.parameters?.query || '').includes(t)) erro(f, `o "Criar o aplicador" não tem o mesmo texto do 001 (${ini.split(' ').slice(-1)[0]})`);
+      }
+    }
+    const txt = JSON.stringify(n.parameters || {});
+    if (/(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|re_[A-Za-z0-9]{8,}_[A-Za-z0-9]{8,}|password["']?\s*[:=]\s*["'][^"']{6,})/i.test(txt)) erro(f, `o nó "${n.name}" parece ter um segredo escrito`);
+  }
+}
+
+const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith('.sql')).sort() : [];
+sqls.forEach((f, i) => {
+  if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }
+  if (Number(f.slice(0, 3)) !== i + 1) erro(f, `número fora de ordem (esperado ${String(i + 1).padStart(3, '0')})`);
+  const t = fs.readFileSync(path.join('sql', f), 'utf8');
+  const cab = t.split('\n').slice(0, 15).join('\n');
+  for (const [r, o] of [[/O que é:/, 'o que é'], [/Quem usa:/, 'quem usa'], [/Pode rodar de novo:/, 'se pode rodar de novo']]) if (!r.test(cab)) erro(f, `o cabeçalho não diz ${o}`);
+  const comandos = t.split('\n').filter(l => l.trim() && !l.trim().startsWith('--'));
+  if (!/^SET LOCAL lock_timeout/i.test(comandos[0] || '') || !/^SET LOCAL statement_timeout/i.test(comandos[1] || '')) erro(f, 'os dois primeiros comandos são SET LOCAL lock_timeout e SET LOCAL statement_timeout');
+  if (/^\s*(BEGIN|COMMIT)\s*;/im.test(t)) erro(f, 'sem BEGIN/COMMIT: o arquivo já roda numa transação');
+  if (/\$\d/.test(t.replace(/--.*$/gm, ''))) erro(f, 'tem $1, $2...: use parâmetros com nome dentro das funções');
+});
+
+if (erros.length) { for (const e of erros) console.log('::error::' + e); console.log(`\n${erros.length} problema(s).`); process.exit(1); }
+console.log(`OK n8n e SQL conferidos: ${fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsWith('.json')).length : 0} workflow(s), ${sqls.length} arquivo(s) SQL.`);

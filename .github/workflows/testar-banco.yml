@@ -1,0 +1,37 @@
+name: Testar o banco
+
+# Em todo PR que mexe em sql/ ou nos testes: monta um Postgres de teste igual ao passo 1.1 do plano, aplica os sql/ (duas
+# vezes: todo arquivo pode rodar de novo) e roda um teste por trava (testes/banco/). Nunca toca no banco de verdade
+# (DEC-040). O mesmo roda no computador: scripts/testar_banco.sh.
+on:
+  pull_request:
+    paths:
+      - 'sql/**'
+      - 'testes/banco/**'
+      - 'scripts/testar_banco.sh'
+      - '.github/workflows/testar-banco.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: teste_local_sem_valor
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: teste_local_sem_valor
+    steps:
+      - uses: actions/checkout@v5
+      - name: Testar
+        run: bash scripts/testar_banco.sh

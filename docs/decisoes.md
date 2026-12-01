@@ -4,7 +4,88 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-073**.
+Próximo número livre: **DEC-076**.
+
+## DEC-075 — O que a construção do PR A escolheu
+
+01/12/2026. Escolhas do Claude ao construir o pipeline, o `001`, o `002` e os workflows 00 a 03; o Jean pode mudar
+qualquer uma por DEC nova.
+
+- **"Número que só apareceu numa conversa" virou trava técnica** (travas 9, 21 e 24): a tabela `ml.numeros_citados`
+  guarda o HMAC de cada número que o 20 achar dentro do texto de uma mensagem (não o de quem escreveu), e o
+  `ml.criar_missao` o recusa, a não ser com a origem `indicacao_jean`. Sai em 6 meses.
+- **A origem de cada contato é uma lista fechada:** `pesquisa`, `indicacao_jean`, `convite_pesquisa` e `convite_jean`
+  (os dois últimos só para grupo), mais o detalhe da origem e a base legal (trava 18). Não existe a origem "conversa".
+- **O "criar missão" é tudo ou nada:** se um contato é recusado, nada é criado, e a resposta diz quem e por quê, num
+  código fixo; o resultado de todo comando fica em `ml.comandos` (DEC-066).
+- **Os valores de partida da IA** (`ml.ia_config`): créditos de US$ 100 por mês, renovando no dia 1, e os preços da
+  DEC-056 e da DEC-069; o Jean confere no Console e um SQL novo corrige (passo 1.6 do plano). A leitura do cache sem
+  preço conhecido conta como a entrada: o aviso dos 80% chega antes, nunca depois.
+- **O vigia, até o workflow 30 existir:** desliga o que for perigoso e avisa pela Action vermelha (o e-mail do GitHub
+  ao Jean); o aviso pelo WhatsApp entra com o 30.
+- **Os testes do banco** (`testes/banco/`, Action "Testar o banco") montam o banco igual ao passo 1.1, aplicam os `sql/`
+  duas vezes e rodam um teste por trava. Eles usam telefone, CPF e CNPJ inventados para testar as travas; o
+  `verificar.mjs` os aceita só nessa pasta e só em arquivo que diz "Dados inventados" no começo (trava 20).
+- **O código do lote** é de 6 letras e números (0 a 9 e A a F); o das ordens do Jean, de 6 dígitos.
+- **A janela só vale se for de verdade** (trava 2): um objeto com início e fim (de 00:00 a 23:59), ou com os dias (1 a
+  7). A janela do Jean ou o horário de um contato mandados e que não valem são recusados (`janela_invalida`,
+  `horario_invalido`); se algo assim chegar à fila, não deixa sair nada.
+- **A limpeza dos 6 meses apaga também o texto do parecer**, que pode ter o nome de uma pessoa física (trava 19).
+  **Risco escrito:** uma missão que nunca é encerrada (fica em "parecer pronto") não começa a contar os 6 meses; a
+  "Ler estado" mostra as missões abertas, e o Projeto lembra o Jean de encerrar as paradas.
+- **O vigia desliga também o workflow fora do pipeline** (novo pela tela do n8n, ou diferente do git) que usa qualquer
+  credencial (o banco, a Evolution, o Resend, a IA), o banco ou uma chamada HTTP, ou que cita o que só um workflow pode
+  citar (DEC-054); o resto fora do pipeline deixa a Action vermelha. **Como isso pode desligar o 00 a 03 se a
+  comparação acusar uma diferença que não existe**, o agendamento do vigia só roda com a variável `VIGIA_LIGADO` = `sim` no
+  repositório, que o orquestrador cria depois de rodá-lo à mão, logo depois da primeira publicação, e ver os 00 a 03
+  "iguais". Se a API da 2.40.5 trouxer a versão no ar separada do rascunho, as regras rodam nas duas (a construção
+  confere).
+- **Uma audiência da prova do GitHub por webhook:** `ml-aplicar-sql` no 00 e `ml-publicar-manual` no 03; a prova de um
+  não vale no outro.
+
+## DEC-074 — O número dela é um número virtual da BR DID
+
+01/12/2026. Decisão do Jean. **Substitui a parte do chip da DEC-027** (o chip pré-pago novo). O que muda e os riscos
+são levantamento do Claude, com as fontes de 01/12/2026 em [questoes-abertas.md](questoes-abertas.md); o que não se
+sabe está nas Q-039 e Q-040.
+
+- **O número:** um número virtual da BR DID que o Jean já tem, usado só por ela. Continua valendo o resto da DEC-011 e
+  da DEC-020 (um número só dela, sem limite fixo de envio, risco de bloqueio aceito).
+- **Como o WhatsApp verifica o número:** por SMS ou por ligação, com o código lido em voz. Número fixo ou de VoIP
+  costuma não receber SMS, e aí a verificação é pela opção de ligação ("Ligar para mim"), que o WhatsApp oferece
+  depois de o SMS falhar. Para a ligação chegar: sem desvio de chamada, sem URA e sem tocar em vários aparelhos ao
+  mesmo tempo. Se o número da BR DID recebe SMS é a Q-039.
+- **A Evolution trata igual:** ela entra no WhatsApp como um aparelho conectado, lendo o QR do WhatsApp do número.
+  Antes, o número precisa estar ativo num WhatsApp (o WhatsApp Business, num aparelho), verificado como acima. Depois
+  do QR, a Evolution não sabe se o número é de chip ou virtual. O aparelho que guarda esse WhatsApp é a Q-040.
+- **O número só é conectado no fim** (DEC-073): tudo pronto e testado antes, e o `ml.estado_geral` nasce com o número
+  fora do ar.
+- **Riscos aceitos pelo Jean, escritos:**
+  - **o número depende da conta na BR DID:** se a conta for cancelada, suspensa por falta de pagamento ou o número for
+    devolvido, ela perde o número e não consegue verificar de novo; o número pode ir para outra pessoa, que herdaria
+    o WhatsApp dele. Por isso (proposta do Claude): pagamento automático e verificação em duas etapas na conta da BR
+    DID, e a confirmação em duas etapas do WhatsApp (o PIN) ligada, com o PIN no Bitwarden;
+  - **bloqueio:** número virtual ou de VoIP tende a ser olhado com mais rigor pelo WhatsApp que um chip, somado ao
+    risco de bloqueio que o Jean já aceitou (DEC-011, DEC-020). Se o número for bloqueado, ela para (trava 12), e um
+    número novo é decisão do Jean;
+  - **a verificação de novo:** trocar de aparelho, reinstalar o WhatsApp ou o WhatsApp pedir de novo exige receber o
+    código no número da BR DID outra vez.
+- **De reserva, o "parar tudo" fora da Evolution** (trava 13) passa a ser: no aparelho que guarda o WhatsApp do
+  número, desconectar os aparelhos conectados.
+
+## DEC-073 — Construir tudo já, com o número conectado só no fim
+
+01/12/2026. Resposta do Jean à Q-038: **sim, em dois PRs, e tudo já.**
+
+- **PR A:** o pipeline (as Actions e os scripts), o `001` e o `002` com os testes do banco, e os workflows 00 a 03.
+  O Merge dele espera o Jean terminar os passos 1 a 7 da construção (o banco, as variáveis, as credenciais do banco e
+  os segredos do pipeline).
+- **PR B, logo em seguida:** o 04, o 05, o 30 e o 01 chamando o 30.
+- **As credenciais entram pelo nome** nos arquivos (nunca o valor). O que depende de uma chave que ainda não existe
+  (o token da instância, a chave do Claude, a da OpenAI) fica pronto e **desligado** (`"active": false`) até a chave
+  existir; o orquestrador liga quando o Jean avisar.
+- **O número só é conectado à Evolution no fim**, quando tudo estiver pronto e testado (DEC-074): até lá, o
+  `ml.estado_geral` diz que o número está fora do ar, e nada sai.
 
 ## DEC-072 — Abrir o projeto: como sugerido, depois da primeira missão testada
 
@@ -737,6 +818,8 @@ missão, parar tudo, pedir parecer e **mudar avisos** (só a preferência de avi
 ninguém). O ADR 0009 do `saas-standards` já foi atualizado. Muda a lista da DEC-013.
 
 ## DEC-027 — O chip: pré-pago novo, só dela
+
+**Substituída pela DEC-074** (o número é um número virtual da BR DID).
 
 01/12/2026. Resposta do Jean à Q-011. Um chip pré-pago novo, usado só por ela.
 

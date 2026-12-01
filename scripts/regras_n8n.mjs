@@ -1,0 +1,77 @@
+// As regras de perigo dos workflows da Maria Luísa (DEC-054, DEC-066, DEC-071; travas 11, 15, 17, 26 e 28). Valem para o
+// arquivo do git (scripts/conferir_n8n.mjs, em todo PR, na publicação e na cópia) e para o workflow vivo no n8n
+// (scripts/vigiar_n8n.mjs, de hora em hora: o vigia desliga o workflow que cair numa delas).
+// perigos(w) devolve a lista dos problemas (vazia: nenhum).
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+export const HOSTS = JSON.parse(fs.readFileSync(path.join(AQUI, 'hosts_permitidos.json'), 'utf8')).hosts;
+// As únicas variáveis do servidor que um workflow lê (DEC-050).
+export const VARIAVEIS = ['ML_HMAC_CHAVE', 'ML_JEAN_WHATSAPP', 'ML_JEAN_EMAIL'];
+export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
+const numero = w => Number((String(w.name || '').match(/^(\d{2}) - /) || [])[1]);
+const textoDe = n => JSON.stringify(n.parameters || {});
+
+export function perigos(w) {
+  const out = [];
+  const num = numero(w);
+  const s = w.settings || {};
+  // Só os 7 comandos ficam "Available in MCP" (trava 15).
+  if (s.availableInMCP === true && !(num >= 10 && num <= 16)) out.push('"Available in MCP" fora dos 10 a 16 (trava 15)');
+  for (const n of w.nodes || []) {
+    const txt = textoDe(n);
+    // O MCP Server Trigger e a credencial da leitura só no 18 (DEC-066).
+    if (n.type === '@n8n/n8n-nodes-langchain.mcpTrigger' && num !== 18) out.push(`o nó "${n.name}" é um MCP Server Trigger fora do 18`);
+    for (const c of Object.values(n.credentials || {})) {
+      if (c && c.name === CREDENCIAL_LEITURA && num !== 18) out.push(`o nó "${n.name}" usa a credencial da leitura fora do 18`);
+    }
+    if (num === 18 && !['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote'].includes(n.type))
+      out.push(`o 18 só tem o MCP Server Trigger e os nós do banco: "${n.name}" (${n.type}) não pode`);
+    if (num === 18) for (const c of Object.values(n.credentials || {})) if (c && c.name !== CREDENCIAL_LEITURA) out.push(`o 18 usa outra credencial: "${c.name}"`);
+    // Variáveis do servidor: só as três, sempre pelo nome (DEC-050, DEC-058). $env sem nome (o objeto inteiro, uma
+    // chave calculada) é reprovado.
+    for (const m of txt.matchAll(/\$env(?:\.([A-Za-z0-9_]+)|\[\s*\\?["']([A-Za-z0-9_]+)\\?["']\s*\])?/g)) {
+      const nome = m[1] || m[2];
+      if (!nome) out.push(`o nó "${n.name}" usa o $env sem o nome de uma variável`);
+      else if (!VARIAVEIS.includes(nome)) out.push(`o nó "${n.name}" lê a variável ${nome}`);
+    }
+    if (/process\.env/.test(txt)) out.push(`o nó "${n.name}" lê process.env`);
+    // Endereços: só os da lista (DEC-054). A nota (sticky note) não chama nada e fica de fora. Usuário e senha no
+    // endereço (algo@host) escondem o host de verdade: reprovado.
+    if (n.type !== 'n8n-nodes-base.stickyNote') {
+      for (const m of txt.matchAll(/https?:\/\/([A-Za-z0-9.-]+)/g)) if (!HOSTS.includes(m[1].toLowerCase())) out.push(`o nó "${n.name}" chama ${m[1]}, fora de scripts/hosts_permitidos.json`);
+      if (/https?:\/\/[^\/\s"'\\]*@/.test(txt)) out.push(`o nó "${n.name}" tem um endereço com "@" antes do caminho`);
+    }
+    if (n.type === 'n8n-nodes-base.httpRequest' && /^=/.test(String((n.parameters || {}).url || '')) && !/^=\s*https:\/\/[A-Za-z0-9.-]+\//.test(String(n.parameters.url)))
+      out.push(`o nó "${n.name}" monta o endereço por expressão, sem um endereço fixo da lista na frente`);
+    // Código: nada de rede nem de módulo além do crypto.
+    if (n.type === 'n8n-nodes-base.code') {
+      const js = String((n.parameters || {}).jsCode || (n.parameters || {}).pythonCode || '');
+      if (/\bfetch\s*\(|helpers\.httpRequest|XMLHttpRequest|\bimport\s*\(/.test(js)) out.push(`o nó de código "${n.name}" chama a rede`);
+      for (const m of js.matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g)) if (m[1] !== 'crypto') out.push(`o nó de código "${n.name}" usa o módulo ${m[1]}`);
+    }
+    // A chave geral da Evolution nunca: nada das rotas de instância (trava 17).
+    if (/\/instance\/(create|delete|logout|restart|fetchInstances|setPresence)|\/settings\/set|AUTHENTICATION_API_KEY/i.test(txt)) out.push(`o nó "${n.name}" chama uma rota da chave geral da Evolution`);
+  }
+  return out;
+}
+
+// As regras que só valem para o arquivo do git: quem pode citar o quê.
+export function regrasDoGit(w) {
+  const out = [];
+  const num = numero(w);
+  for (const n of w.nodes || []) {
+    const txt = textoDe(n);
+    if (/ml\.(mudar_nao_responder|nao_responder)\b/.test(txt) && num !== 16) out.push(`o nó "${n.name}" cita a lista dos que ela não responde fora do 16 (trava 28)`);
+    if (/ml\.(publicar_manual|manuais)\b/.test(txt) && num !== 3) out.push(`o nó "${n.name}" cita os manuais fora do 03 (trava 11); leia pela ml.ler_manual`);
+    if (/ml\.(ler_estado|ler_conversa)\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18`);
+  }
+  return out;
+}
+
+// O que pode mexer em dado ou mandar algo para fora (DEC-054, DEC-075): qualquer credencial (o banco, a Evolution, o
+// Resend, a IA), qualquer nó do banco e qualquer chamada HTTP. Um workflow assim, novo ou diferente do git, é desligado
+// pelo vigia na hora, mesmo sem cair noutra regra.
+export function usaBancoOuEvolution(w) {
+  return (w.nodes || []).some(n => /postgres|httpRequest/i.test(n.type || '') || Object.keys(n.credentials || {}).length > 0);
+}

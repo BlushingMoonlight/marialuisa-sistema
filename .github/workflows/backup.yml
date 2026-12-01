@@ -1,0 +1,63 @@
+name: Cópia diária do n8n
+
+# Todo dia, e quando o Claude pede uma cópia nova (mudando .github/backup-agora), lê todos os workflows pela API do n8n
+# e grava um arquivo por workflow em n8n/, num commit [backup] na main (DEC-059), com o caminho de cada gatilho trocado
+# pelo marcador (DEC-071). Antes, confere se a última publicação ficou verde, para não gravar uma versão velha por cima
+# de um PR. Depois de copiar, roda o conferir_n8n.mjs: se ele reprovar, grava mesmo assim (o git reflete o que está no
+# ar) e fica vermelha; o vigia desliga o que for perigoso. Base: o backup.yml do toada-sistema.
+on:
+  schedule:
+    - cron: '0 9 * * *'   # 6h da manhã (Brasília)
+  workflow_dispatch:
+    inputs:
+      ignorar_publicacao:
+        description: 'Copiar mesmo assim (pula a conferência das publicações; só depois de conferir que nada ficou fora do n8n)'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['.github/backup-agora']
+
+permissions:
+  contents: write
+  actions: read   # para conferir as execuções de "Publicar no banco e no n8n"
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    env:
+      N8N_URL: ${{ secrets.N8N_URL }}
+      N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Conferir as publicações no n8n
+        env:
+          IGNORAR: ${{ inputs.ignorar_publicacao }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/conferir_publicacao.mjs
+      - name: Copiar workflows do n8n
+        run: node scripts/backup_n8n.mjs
+      - name: Conferir a cópia (grava mesmo se reprovar)
+        id: conferir
+        continue-on-error: true
+        run: node scripts/conferir_n8n.mjs
+      - name: Guardar no repositório
+        run: |
+          git config user.name "ml-backup"
+          git config user.email "ml-backup@users.noreply.github.com"
+          git add -A n8n
+          if git diff --cached --quiet; then echo "Nada mudou no n8n."; exit 0; fi
+          git commit -m "[backup] cópia do n8n $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+          git push
+      - name: A cópia reprovou na conferência
+        if: steps.conferir.outcome == 'failure'
+        run: |
+          echo "::error title=Cópia::A cópia foi gravada, mas o conferir_n8n.mjs reprovou o que está no n8n (veja o passo acima). O vigia desliga o que for perigoso."
+          exit 1
