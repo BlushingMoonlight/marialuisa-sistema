@@ -143,9 +143,9 @@ exceção do Resend do ADR 0011, item 3; como ela chega ao n8n sem passar pelo c
 O WhatsApp e o e-mail do Jean ficam fora das tabelas e do repositório (trava 4), em variáveis do servidor no Dokploy,
 projeto `ml` › n8n › Environment: `ML_JEAN_WHATSAPP` e `ML_JEAN_EMAIL`, com `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`
 (DEC-050). **Risco aceito:** com isso, o código dos workflows lê todas as variáveis do servidor, inclusive a que abre as
-credenciais. Junto com as ferramentas de escrita liberadas (DEC-044), um workflow criado a partir de um texto
-manipulado pode ler essa chave antes de o vigia passar (até 1 hora). Seguram: a aprovação a cada uso no app (trava 25),
-o vigia, que desliga o workflow fora do git que lê variável (DEC-054), e o `conferir_n8n.mjs` nos PRs. A alternativa
+credenciais. Junto com as ferramentas de escrita liberadas (DEC-044), um workflow criado ou editado a partir de um
+texto manipulado pode ler essa chave antes de o vigia passar (até 1 hora). Seguram: a aprovação a cada uso no app (trava 25),
+o vigia, que desliga o workflow novo ou editado que lê variável (DEC-054), e o `conferir_n8n.mjs` nos PRs. A alternativa
 que tira esse risco (um serviço à parte só com as três variáveis) é a Q-028.
 
 **1.9 A chave do HMAC (o Jean)**
@@ -161,9 +161,9 @@ primeiro SQL sem erro, DEC-042) e trocando os nomes:
 
 | Peça | O que faz | Vem de |
 | --- | --- | --- |
-| Action "Publicar no banco e no n8n" | No Merge que muda `n8n/`, `sql/` ou `manuais/` (e só se não houver PR da cópia aberto, DEC-053): confere os arquivos, publica o 00 e o 01, manda os SQL novos ao 00, publica o resto e manda os manuais ao 03 | `publicar.yml` do `toada-sistema`, mais o passo dos manuais |
+| Action "Publicar no banco e no n8n" | No Merge que muda `n8n/`, `sql/` ou `manuais/` (e só se não houver PR da cópia aberto; o Merge da cópia publica de novo, DEC-053): confere os arquivos, publica o 00 e o 01, manda os SQL novos ao 00, publica o resto e manda os manuais ao 03 | `publicar.yml` do `toada-sistema`, mais o passo dos manuais |
 | Action "Cópia diária do n8n" | Todo dia às 6h (Brasília) e quando muda `.github/backup-agora`: grava os workflows em `n8n/` no ramo fixo `ml-copia` e abre ou atualiza um PR dele, nunca direto na `main`; chama a "Verificar" e a "Conferir n8n e SQL" por `workflow_dispatch` nesse ramo, para a CI aparecer no PR (DEC-053) | `backup.yml`, trocando o commit por um PR |
-| Action "Vigiar o n8n" | De hora em hora: roda as regras do `conferir_n8n.mjs` nos workflows vivos; mudança fora do pipeline deixa a Action vermelha (e-mail do GitHub ao Jean) e atualiza o PR da cópia; workflow fora do git que usa credencial de envio ou de banco, lê variável do servidor, chama endereço fora da lista ou está exposto fora dos 10 a 15 é desligado na hora (DEC-054, trava 26) | nova |
+| Action "Vigiar o n8n" | De hora em hora: roda as regras do `conferir_n8n.mjs` nos workflows vivos; mudança fora do pipeline deixa a Action vermelha (e-mail do GitHub ao Jean) e atualiza o PR da cópia; workflow novo ou editado fora do pipeline que usa credencial de envio ou de banco, lê variável do servidor (em qualquer nó), chama endereço fora de `scripts/hosts_permitidos.json` ou está exposto fora dos 10 a 15 é desligado na hora; workflow do pipeline desligado avisa o Jean e volta com a republicação do git (DEC-054, trava 26) | nova |
 | Action "Conferir n8n e SQL" | Em todo PR que mexe em `n8n/` ou `sql/` | `conferir-n8n.yml` |
 | Action "Testar o banco" | Em todo PR que mexe em `sql/`: aplica os `sql/` num Postgres de teste e roda os testes das travas (DEC-040) | nova |
 | `scripts/conferir_n8n.mjs` | O de lá, mais: **"não guardar" no sucesso, no erro e no manual**; nenhuma leitura de variável do servidor fora das três da DEC-050; "Available in MCP" só nos 10 a 15 (trava 15); nenhuma chamada às rotas da chave geral da Evolution (trava 17); nenhuma menção a `ml.manuais` ou à `ml.publicar_manual` fora do 03 (trava 11) | `conferir_n8n.mjs` |

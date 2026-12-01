@@ -213,11 +213,13 @@ lê os workflows vivos e roda neles as regras do `conferir_n8n.mjs`:
 
 - mudança feita fora do pipeline: a Action fica vermelha (o GitHub manda e-mail ao Jean) e atualiza o PR da cópia, no
   ramo `ml-copia`, que o Jean vê antes do Merge do orquestrador;
-- workflow que não está no git e usa a credencial da Evolution ou do banco, lê variável do servidor, chama endereço
-  fora da lista ou está exposto fora dos 10 a 15: a Action o desliga na hora;
+- workflow novo, ou cuja versão viva difere da do git, que usa a credencial da Evolution ou do banco, lê variável do
+  servidor (`$env` ou `process.env` em qualquer nó), chama endereço fora de `scripts/hosts_permitidos.json` ou está
+  exposto fora dos 10 a 15: a Action o desliga na hora; se for um workflow do pipeline, avisa o Jean, e ele volta com a
+  republicação do git;
 - enquanto houver PR da cópia aberto, o "Publicar" não publica, para não apagar no n8n o que veio pelo conector.
 
-O vigia vê depois, não antes: entre uma passada e outra (até 1 hora), um workflow novo pode agir. É o risco somado das
+O vigia vê depois, não antes: entre uma passada e outra (até 1 hora), um workflow novo ou editado pode agir. É o risco somado das
 DEC-044 e DEC-050 (Q-028).
 
 **27. Limites e alertas** (DEC-045, DEC-051). A conta da OpenAI dela tem limite de gasto por mês; se o limite da conta

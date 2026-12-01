@@ -14,10 +14,14 @@ mudar por DEC nova.
 - Uma Action "Vigiar o n8n", de hora em hora, com a mesma `N8N_API_KEY` do "Publicar", lê os workflows vivos e roda
   neles as regras do `conferir_n8n.mjs`.
 - **Ela só desliga** (despublica) workflow, nunca cria nem muda: é a exceção declarada ao "git é a única via de
-  escrita" (ADR 0003), no sentido de parar o que é perigoso. Desliga na hora o workflow que não está no git **e** que:
-  usa a credencial da Evolution ou do banco, lê variável do servidor, chama endereço fora da lista do repositório ou
-  está com "Available in MCP" fora dos 10 a 15. Um workflow criado pelo conector com o "pode" do Jean que faça uma
-  dessas coisas fica desligado até entrar no git pelo PR da cópia (DEC-053) e passar no `conferir_n8n.mjs`.
+  escrita" (ADR 0003), no sentido de parar o que é perigoso. Desliga na hora o workflow **novo, ou cuja versão viva
+  difere da do git**, que: usa a credencial da Evolution ou do banco, lê variável do servidor (`$env` ou `process.env`
+  em qualquer parâmetro de qualquer nó, não só no de código), chama endereço fora de `scripts/hosts_permitidos.json`
+  (a lista dos endereços permitidos, que só muda por PR) ou está com "Available in MCP" fora dos 10 a 15.
+- Um workflow criado ou editado pelo conector com o "pode" do Jean que faça uma dessas coisas fica desligado até
+  entrar no git pelo PR da cópia (DEC-053) e passar no `conferir_n8n.mjs`. Se o desligado for um workflow do pipeline
+  (o 22, o 30...), o vigia avisa o Jean na hora, e ele volta quando o orquestrador republica a versão do git (o
+  "Publicar" com "Publicar TODOS") ou quando o PR da cópia entra.
 - Toda mudança feita fora do pipeline deixa a Action vermelha (o GitHub manda e-mail ao Jean) e atualiza o PR da cópia.
 - Se a API do n8n 2.40.5 não deixar tirar o "Available in MCP", o vigia desliga o workflow inteiro (a construção
   confere).
@@ -35,6 +39,11 @@ pipeline do Toada**, que grava a cópia direto na `main`.
   senão, o Merge de outro PR apagaria no n8n o que veio pelo conector.
 - O Merge do PR da cópia é do orquestrador, com a CI verde, depois de o Jean ver. Se o `conferir_n8n.mjs` reprovar a
   cópia, o orquestrador conserta no PR (ou o workflow sai do n8n por PR) antes do Merge.
+- O Merge do PR da cópia roda o "Publicar" de novo, para publicar também o que algum Merge feito enquanto a cópia
+  estava aberta deixou de publicar.
+- Para a construção conferir: as execuções por `workflow_dispatch` aparecem como checagem do commit de cabeça do PR,
+  com os mesmos nomes das checagens que o Merge exige; e "Allow GitHub Actions to create and approve pull requests"
+  fica ligado no repositório (Settings › Actions).
 
 ## DEC-052 — Os modelos da OpenAI no n8n dela
 
@@ -68,9 +77,9 @@ modelo escolhido por pesquisa). O Jean pode trocar por DEC nova.
 no Dokploy (`ML_HMAC_CHAVE`, `ML_JEAN_WHATSAPP`, `ML_JEAN_EMAIL`), com o acesso liberado no n8n dela
 (`N8N_BLOCK_ENV_ACCESS_IN_NODE=false`). **Risco aceito e escrito:** o código dos workflows passa a ler todas as
 variáveis do servidor, inclusive a `N8N_ENCRYPTION_KEY`, que abre todas as credenciais. **Junto com a DEC-044, o risco
-cresce:** um workflow criado pelo conector, a partir de um texto manipulado, pode ler essa chave e mandá-la para fora
+cresce:** um workflow criado ou editado pelo conector, a partir de um texto manipulado, pode ler essa chave e mandá-la para fora
 antes de o vigia passar (até 1 hora). O que segura: a aprovação do Jean a cada uso das ferramentas de escrita (trava
-25), o vigia, que desliga o workflow fora do git que lê variável (DEC-054), e o `conferir_n8n.mjs` nos PRs. A
+25), o vigia, que desliga o workflow novo ou editado que lê variável (DEC-054), e o `conferir_n8n.mjs` nos PRs. A
 alternativa que tira esse risco (um serviço à parte só com as três variáveis) é a Q-028. Cópia da chave do HMAC no
 Bitwarden.
 
@@ -121,8 +130,9 @@ uma trava técnica fora do modelo (travas 23 a 27):
    envio de dado; e o n8n recusa, por conta própria, o que só pode ter vindo de um texto de terceiro.
 3. **A confirmação do Jean antes de criar, mudar ou publicar workflow e antes de cada comando que envia** (trava 25),
    presa à ação exata: mudou um detalhe, pede de novo.
-4. **O vigia fora do n8n** (trava 26): uma Action de hora em hora compara o n8n com o git, avisa toda mudança feita
-   fora do pipeline e desliga na hora o que fura a lista fechada.
+4. **O vigia fora do n8n** (trava 26, DEC-054): uma Action de hora em hora compara o n8n com o git, avisa toda
+   mudança feita fora do pipeline e desliga, em até 1 hora, o workflow novo ou editado que usa credencial de envio ou de
+   banco, lê variável do servidor, chama endereço fora da lista ou fica exposto fora dos 10 a 15.
 5. **Os limites e os alertas** (trava 27): o limite de gasto na OpenAI, o alerta de comandos e de uso das ferramentas
    de escrita fora do normal (o número de 20 por hora é proposta, calibrada nas primeiras missões) e o "parar tudo".
 

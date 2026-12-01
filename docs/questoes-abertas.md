@@ -39,7 +39,7 @@ conversa e o manual, nunca dados do Jean nem o número do contato.
 ### Q-028 — Os segredos que o código lê, agora que o conector escreve
 
 (DEC-050, DEC-044) Com as variáveis do servidor abertas ao código (DEC-050) e as ferramentas de escrita liberadas no
-Projeto (DEC-044), um workflow criado a partir de um texto manipulado pode ler a chave que abre todas as credenciais
+Projeto (DEC-044), um workflow criado ou editado a partir de um texto manipulado pode ler a chave que abre todas as credenciais
 do n8n e mandá-la para fora antes de o vigia passar (até 1 hora). A aprovação do Jean a cada uso (trava 25) e o vigia
 (DEC-054) diminuem o risco, mas não o tiram.
 
