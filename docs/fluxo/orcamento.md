@@ -184,7 +184,7 @@ flowchart TD
   que não passa pela fila é a confirmação do opt-out.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
-- Foto e áudio entram na IA como dado (o áudio vira texto).
+- Foto e áudio entram na IA como dado (o áudio vira texto; quem transcreve é a Q-025).
 - **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa
   pela fila da seção 3. Quando o prazo de decisão vence, quem não respondeu fica `sem_resposta` (DEC-029, DEC-031).
 - **Grupos:** ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma conversa; o
@@ -268,18 +268,20 @@ Os passos no n8n (o que lê → o que grava):
 | Passo | Lê | Grava |
 | --- | --- | --- |
 | Criar missão | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
-| Aprovar lote | `lotes` | `lotes`, `missoes`, `comandos` |
+| Aprovar lote | `lotes` | `lotes`, `missoes`, `mensagens`, `comandos` |
 | Envio | `estado_geral`, `bloqueios`, `missoes`, `contatos` | `mensagens` |
-| Mensagem que chega | `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios` |
+| Mensagem que chega | `estado_geral`, `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios` |
 | Aviso | `avisos_preferencias`, `estado_geral` | `avisos` |
-| Pausar missão | `missoes` | `missoes`, `comandos` |
+| Pausar missão | `missoes`, `contatos` | `missoes`, `lotes`, `contatos`, `mensagens`, `comandos` |
 | Parar tudo | nada | `estado_geral`, `comandos` |
 | Pedir parecer | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos` |
 | Mudar avisos | `missoes` | `avisos_preferencias`, `comandos` |
 
 A correção do manual passa pelo Git: um PR em `manuais/`, e a cópia em `manuais` no banco é atualizada no Merge.
 
-As tabelas, em rascunho (nascem na Fase 2, num projeto dela no Supabase, no plano grátis, DEC-012 e DEC-022):
+As tabelas, em rascunho (nascem na Fase 2, no esquema `ml` do projeto `marialuisa` no Supabase, no plano grátis,
+DEC-012, DEC-022 e DEC-036; o rascunho do SQL e os workflows de cada passo estão em
+[fase2/plano.md](../fase2/plano.md)):
 
 - `missoes` e `lotes`;
 - `contatos`, com a origem, a base legal e o horário de atendimento de cada um;
@@ -292,7 +294,9 @@ As tabelas, em rascunho (nascem na Fase 2, num projeto dela no Supabase, no plan
 - `estado_geral`, com o "parar tudo" e o número no ar;
 - `comandos`, com quem pediu o quê e quando.
 
-O Projeto lê por uma visão própria, sem o texto das `mensagens` nem os `bloqueios` ([travas.md](../travas.md)).
+Mais as do sistema: `sql_aplicados`, `estado_workflows` e `falhas` (só o tipo do erro, DEC-039).
+
+O Projeto lê por uma visão própria, sem o texto das `mensagens` nem os `bloqueios` ([travas.md](../travas.md), Q-017).
 
 ## 8. As mensagens do Jean (no lugar dos toques)
 

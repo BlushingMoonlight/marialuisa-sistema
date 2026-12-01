@@ -8,6 +8,8 @@ briefing, pesquisa, conversa com os contatos pelo WhatsApp dela e entrega um par
 - [`docs/produto/visao.md`](docs/produto/visao.md): quem ela é, os papéis, o ciclo de uma missão e as fases.
 - [`docs/fluxo/`](docs/fluxo/LEIA-ME.md): o fluxograma de cada missão (a primeira é o orçamento).
 - [`docs/travas.md`](docs/travas.md): cada regra e a trava técnica que a garante.
+- [`docs/fase2/plano.md`](docs/fase2/plano.md): o plano do servidor, passo a passo.
+- `manuais/`: as instruções do Projeto e o manual de orçamento (rascunho).
 - [`docs/decisoes.md`](docs/decisoes.md) e [`docs/questoes-abertas.md`](docs/questoes-abertas.md).
 - `scripts/verificar.mjs`: a conferência de todo PR (`node scripts/verificar.mjs`).
 
