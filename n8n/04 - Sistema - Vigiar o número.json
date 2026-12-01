@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela se a instância **maria-luisa** está conectada, com o **token só da instância** (credencial Evolution (instância maria-luisa); nunca a chave geral, trava 17). Grava em ml.estado_geral pela ml.marcar_numero; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**Fica desligado** até a instância existir, no fim da construção (DEC-073).",
+        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela se a instância **maria-luisa** está conectada, com o **token só da instância** (credencial Evolution (instância maria-luisa); nunca a chave geral, trava 17). Grava pela ml.conferir_numero: a resposta da Evolution vale na hora; sem resposta (um reinício), só marca fora do ar na segunda vez seguida; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**Fica desligado** até a instância existir, no fim da construção (DEC-073).",
         "height": 300,
         "width": 460
       },
@@ -64,7 +64,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// No ar só quando a Evolution diz que a instância está conectada (\"open\"). Erro ou outra resposta: fora do ar.\nconst j = $input.first().json || {};\nconst estado = (j.instance && j.instance.state) || j.state || '';\nreturn [{ json: { no_ar: estado === 'open' } }];\n"
+        "jsCode": "// 'open' só quando a Evolution diz que a instância está conectada; outra resposta dela: 'fechado'.\nconst j = $input.first().json || {};\nconst estado = (j.instance && j.instance.state) || j.state || '';\nreturn [{ json: { resultado: estado === 'open' ? 'open' : 'fechado' } }];\n"
       },
       "id": "558a895b-0bf7-4572-8062-cfe414bc7466",
       "name": "Ver se está no ar",
@@ -77,10 +77,10 @@
     },
     {
       "parameters": {
-        "jsCode": "// A Evolution não respondeu: conta como fora do ar.\nreturn [{ json: { no_ar: false } }];\n"
+        "jsCode": "// A Evolution não respondeu (reinício, tempo esgotado): o banco só marca fora do ar na segunda vez seguida.\nreturn [{ json: { resultado: 'sem_resposta' } }];\n"
       },
       "id": "a227c50b-a057-4928-b411-336a0d72892f",
-      "name": "Fora do ar (sem resposta)",
+      "name": "Sem resposta da Evolution",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -91,9 +91,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.marcar_numero($1::boolean) AS mudou, $1::boolean AS no_ar;",
+        "query": "SELECT (r->>'mudou')::boolean AS mudou, (r->>'no_ar')::boolean AS no_ar FROM ml.conferir_numero($1) AS r;",
         "options": {
-          "queryReplacement": "={{ [ $json.no_ar ] }}"
+          "queryReplacement": "={{ [ $json.resultado ] }}"
         }
       },
       "id": "935ddcd5-7295-4219-93d7-ca202393bd86",
@@ -230,7 +230,7 @@
         ],
         [
           {
-            "node": "Fora do ar (sem resposta)",
+            "node": "Sem resposta da Evolution",
             "type": "main",
             "index": 0
           }
@@ -238,17 +238,6 @@
       ]
     },
     "Ver se está no ar": {
-      "main": [
-        [
-          {
-            "node": "Gravar no banco",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Fora do ar (sem resposta)": {
       "main": [
         [
           {
@@ -280,6 +269,17 @@
           }
         ],
         []
+      ]
+    },
+    "Sem resposta da Evolution": {
+      "main": [
+        [
+          {
+            "node": "Gravar no banco",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

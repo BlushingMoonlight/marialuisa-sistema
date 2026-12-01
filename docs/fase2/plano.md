@@ -184,7 +184,8 @@ DEC-077)**
    "conectado".
 6. Copiar o **token da instância** (não a chave geral) para a credencial **"Evolution (instância maria-luisa)"** do n8n
    (Header Auth, cabeçalho `apikey`), no lugar do `trocar-depois` (DEC-078). A chave geral nunca entra no n8n
-   (trava 17). Avisar o orquestrador, que liga o 04 (DEC-073).
+   (trava 17). Avisar o orquestrador: o 04 é ligado por PR, mudando `"active": true` no arquivo (DEC-073); ligado pela tela
+   do n8n, o vigia o veria diferente do git e o desligaria.
 7. Configurar o webhook da instância para o endereço do workflow 20 (passo 3), só com o evento de mensagem que chega,
    sempre com um segredo que o 20 confere (DEC-047): o cabeçalho próprio, se a v2.3.8 mandar; senão, um caminho longo
    e aleatório no endereço do 20, guardado no Bitwarden.
@@ -204,7 +205,7 @@ DEC-077)**
    no lugar do `trocar-depois`. A chave fica só no n8n e no Bitwarden.
 3. **A OpenAI do áudio e da reserva** (DEC-055, DEC-069): a conta da OpenAI dela (ADR 0011: conta própria), com um
    limite de gasto por mês pensado para cobrir alguns dias de conversa, e uma chave na credencial **"OpenAI (áudio e
-   reserva)"** do n8n, no lugar do `trocar-depois`. Com as duas chaves, avisar o orquestrador, que liga o 05.
+   reserva)"** do n8n, no lugar do `trocar-depois`. Com as duas chaves, avisar o orquestrador: o 05 é ligado por PR, mudando `"active": true` no arquivo.
 4. Os modelos (DEC-056, DEC-069): Claude Sonnet 5.5 nas conversas, no parecer e nas ordens do Jean; Claude Haiku 5.5
    no classificador extra; `gpt-transcribe` no áudio. Na reserva: `gpt-6.2-sol` no lugar do Sonnet e `gpt-6-luna` no
    lugar do Haiku. O identificador de cada um fica escrito no arquivo do workflow que
@@ -317,7 +318,7 @@ no banco** (DEC-037), como no Toada.
 | 01 - Sistema - Falhas | Erro em qualquer workflow | `falhas` | `falhas` (só o workflow, o nó e o tipo, uma aberta por workflow e tipo); chama o 30 só quando a falha abre (a repetida não avisa de novo), e nunca para falha do próprio 30 |
 | 02 - Sistema - Limpeza | Todo dia às 3h30 | `missoes` | apaga o que passou dos 6 meses (trava 19, DEC-025) |
 | 03 - Sistema - Publicar manuais (GitHub) | Webhook, só a Action (token e OIDC) | nada | `manuais` (trava 11), inclusive o `projeto.md`, que o 17 lê |
-| 04 - Sistema - Vigiar o número | A cada 5 minutos; **desligado** até o token da instância (DEC-078) | a Evolution, só a rota da instância (`connectionState`) | `estado_geral` (pela `ml.marcar_numero`); quando muda, chama o 30; fora do ar, nada sai da fila (trava 12) |
+| 04 - Sistema - Vigiar o número | A cada 5 minutos; **desligado** até o token da instância (DEC-078) | a Evolution, só a rota da instância (`connectionState`) | `estado_geral` (pela `ml.conferir_numero`: sem resposta, só cai na segunda vez seguida); quando muda, chama o 30; fora do ar, nada sai da fila (trava 12) |
 | 05 - Sistema - Voltar à IA | De hora em hora, só com a reserva ligada ou a IA parada (DEC-069); **desligado** até as chaves do Claude e da OpenAI (DEC-078) | `estado_geral` | uma chamada mínima ao Claude (Haiku 5.5) e, com a IA parada, à OpenAI (`gpt-6-luna`); se responder, `estado_geral` (pela `ml.marcar_reserva` e `ml.marcar_ia_parada`) e chama o 30; as "sem resposta da IA" (`ml.mensagens_sem_resposta_ia`) vão de novo ao 21 quando ele existir |
 | 10 - Comandos - Criar missão | MCP | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
 | 11 - Comandos - Aprovar lote | MCP | `lotes` | `lotes`, `missoes`, `mensagens` (descarta as do lote recusado), `comandos` |

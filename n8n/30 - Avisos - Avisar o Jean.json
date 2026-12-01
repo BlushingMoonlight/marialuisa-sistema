@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Avisar o Jean\n\nChamado pelos outros workflows com um **evento** de uma lista fixa (falha, número caiu ou voltou, a reserva da IA). Monta o texto aqui, sem texto de conversa, e manda:\n- pelo **WhatsApp dela** ao número do Jean, quando o número dela está no ar;\n- senão, ou se o WhatsApp falhar, pelo **e-mail de reserva** (Resend, DEC-046).\n\nO canal vem do banco (ml.canal_do_aviso). O \"parar tudo\" não segura aviso ao Jean. Anota o aviso (evento e canal, sem o texto) em ml.avisos. Uma falha deste workflow vai ao 01, que não chama o 30 de volta.",
+        "content": "## Avisar o Jean\n\nChamado pelos outros workflows com um **evento** de uma lista fixa (falha, número caiu ou voltou, a reserva da IA). Monta o texto aqui, sem texto de conversa, e manda:\n- pelo **WhatsApp dela** ao número do Jean, quando o número dela está no ar;\n- senão, ou se o WhatsApp falhar, pelo **e-mail de reserva** (Resend, DEC-046).\n\nO canal vem do banco (ml.canal_do_aviso). O \"parar tudo\" não segura aviso ao Jean. Anota o aviso (evento e canal, sem o texto) em ml.avisos. Uma falha deste workflow vai ao 01, que não chama o 30 de volta.\n\nSe o banco não responder, o aviso sai mesmo assim pelo e-mail (sem anotar).",
         "height": 300,
         "width": 460
       },
@@ -76,7 +76,8 @@
         "postgres": {
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -160,7 +161,8 @@
         "postgres": {
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -209,7 +211,8 @@
         "postgres": {
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -240,6 +243,13 @@
         [
           {
             "node": "Pelo WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mandar por e-mail",
             "type": "main",
             "index": 0
           }

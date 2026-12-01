@@ -64,6 +64,6 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 | 01 - Sistema - Falhas | Erro em qualquer workflow | Grava em `ml.falhas` só o workflow, o nó e o tipo do erro (DEC-039); quando a falha abre, chama o 30 (nunca para falha do próprio 30) |
 | 02 - Sistema - Limpeza | Todo dia às 3h30 | Chama `ml.limpeza_diaria()`: os 6 meses e as ordens pendentes |
 | 03 - Sistema - Publicar manuais (GitHub) | Webhook `POST /publicar-manual`, só a Action | Confere o token e a prova do GitHub; grava a cópia do manual pela `ml.publicar_manual` (trava 11) |
-| 04 - Sistema - Vigiar o número | A cada 5 minutos; desligado até o token da instância | Pergunta à Evolution se a instância está conectada; grava pela `ml.marcar_numero`; quando muda, chama o 30 (trava 12) |
+| 04 - Sistema - Vigiar o número | A cada 5 minutos; desligado até o token da instância | Pergunta à Evolution se a instância está conectada; grava pela `ml.conferir_numero` (sem resposta, só cai na segunda vez seguida); quando muda, chama o 30 (trava 12) |
 | 05 - Sistema - Voltar à IA | De hora em hora; desligado até as chaves do Claude e da OpenAI | Com a reserva ligada ou a IA parada, tenta o Claude e a OpenAI; quando voltam, desliga a reserva ou a parada e chama o 30 (DEC-069) |
 | 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento | Monta o aviso de uma lista fixa; manda pelo WhatsApp com o número no ar ou pelo e-mail do Resend; anota em `ml.avisos` (DEC-078) |

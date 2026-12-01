@@ -43,8 +43,13 @@ else if (args[0] === '--lista') {
 } else { console.log('Uso: node scripts/publicar_n8n.mjs --lista arquivo.txt | --todos [--infra | --resto] [--diferentes]'); process.exit(1); }
 const filtro = args.includes('--infra') ? 'infra' : (args.includes('--resto') ? 'resto' : '');
 // O 00 e o 01 vão antes do SQL, junto com os workflows que eles chamam (o 01 chama o 30).
-const infraBase = fs.readdirSync('n8n').filter(f => /^0[01] - .*\.json$/.test(f));
-const chamadosPelaInfra = new Set(infraBase.flatMap(f => nomesChamados(JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')))));
+const lerArq = nome => { const f = path.join('n8n', nome + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
+const chamadosPelaInfra = new Set();
+const fila0 = fs.readdirSync('n8n').filter(f => /^0[01] - .*\.json$/.test(f)).map(f => path.basename(f, '.json'));
+while (fila0.length) {   // o fecho: quem o 00 e o 01 chamam, e quem esses chamam
+  const w = lerArq(fila0.shift());
+  for (const n of w ? nomesChamados(w) : []) if (!chamadosPelaInfra.has(n)) { chamadosPelaInfra.add(n); fila0.push(n); }
+}
 const ehInfra = f => /^0[01] - /.test(path.basename(f)) || chamadosPelaInfra.has(path.basename(f, '.json'));
 if (filtro) arquivos = arquivos.filter(f => (filtro === 'infra') === ehInfra(f));
 if (!arquivos.length) { console.log('Nenhum workflow para publicar.'); process.exit(0); }
@@ -144,10 +149,10 @@ for (const lido of segundaPassada) {
     const vivo = vivos.find(v => v.name === lido.name);
     const atual = await api('GET', '/workflows/' + vivo.id);
     const settings = { ...(atual.settings || {}), errorWorkflow: resolverNomes(lido, vivos).settings.errorWorkflow };
-    const corpo = corpoWorkflow({ ...atual, settings });
     const ativo = !!atual.active;
     if (ativo) await api('POST', `/workflows/${vivo.id}/deactivate`).catch(() => {});
-    await api('PUT', `/workflows/${vivo.id}`, corpo);
+    try { await api('PUT', `/workflows/${vivo.id}`, corpoWorkflow({ ...atual, settings })); }
+    catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; await api('PUT', `/workflows/${vivo.id}`, corpoWorkflow({ ...atual, settings }, SETTINGS_BASICAS)); }
     if (ativo) await ativar(vivo.id, lido.name);
     console.log(`::notice title=n8n::${lido.name}: workflow de erro ligado na segunda passada`);
   } catch (e) { problema(`n8n ${lido.name}`, 'segunda passada: ' + e.message); }

@@ -19,7 +19,8 @@ uma por DEC nova.
 - **O endereço da Evolution dentro do Dokploy:** `http://evolution-api:8080`, o nome interno que o modelo da Evolution
   costuma dar ao serviço. O orquestrador confere na instalação (passo 1.4); se for outro, um PR troca o endereço nos
   workflows e em `scripts/hosts_permitidos.json`. O 04 só usa a rota da própria instância (`connectionState`), com o
-  token dela (trava 17).
+  token dela (trava 17). Sem resposta da Evolution (um reinício), o 04 só marca o número fora do ar na segunda
+  conferência seguida (`ml.conferir_numero`); uma resposta dela vale na hora.
 - **O remetente do e-mail de reserva:** `Maria Luísa <maria-luisa@duartecavalheiro.com>`, para o e-mail do Jean
   (`ML_JEAN_EMAIL`).
 - **O texto dos avisos** sai de uma lista fixa por evento, no próprio 30 (falha, número caiu ou voltou, os 80%, a
@@ -28,6 +29,8 @@ uma por DEC nova.
 - **O 05 tenta o Claude** com uma chamada mínima ao Haiku 5.5 (16 tokens, sem raciocínio) e, com a IA parada, a OpenAI
   com o `gpt-6-luna`. Mandar de novo ao 21 as mensagens que ficaram sem resposta entra com o 21 (entrega 3); a função
   que as acha (`ml.mensagens_sem_resposta_ia`) já está no `003`.
+- **O 30 avisa mesmo com o banco fora:** sem o canal, manda pelo e-mail, sem anotar. O vigia trata a chamada a outro
+  workflow como grave (fora do pipeline, quem chama o 30 é desligado).
 - **A publicação e o ciclo do 01 com o 30:** o 01 chama o 30, e o 30 tem o 01 como workflow de erro. A ordem da
   publicação segue quem chama quem, o 30 sobe junto com o 00 e o 01 (antes do SQL), e um workflow de erro que ainda não
   existe é ligado numa segunda passada.
@@ -132,7 +135,8 @@ sabe está nas Q-039 e Q-040.
 - **PR B, logo em seguida:** o 04, o 05, o 30 e o 01 chamando o 30.
 - **As credenciais entram pelo nome** nos arquivos (nunca o valor). O que depende de uma chave que ainda não existe
   (o token da instância, a chave do Claude, a da OpenAI) fica pronto e **desligado** (`"active": false`) até a chave
-  existir; o orquestrador liga quando o Jean avisar.
+  existir; quando o Jean avisar, um PR muda o `"active"` para `true` no arquivo (ligar pela tela do n8n faria o vigia
+  ver o workflow diferente do git e desligá-lo).
 - **O número só é conectado à Evolution no fim**, quando tudo estiver pronto e testado (DEC-074): até lá, o
   `ml.estado_geral` diz que o número está fora do ar, e nada sai.
 

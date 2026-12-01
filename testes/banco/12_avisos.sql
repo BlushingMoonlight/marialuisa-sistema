@@ -15,6 +15,13 @@ BEGIN
   -- Evento fora do formato é recusado pela tabela.
   BEGIN PERFORM ml.registrar_aviso('Texto Livre Com Espaço', 'email', NULL); ASSERT false, 'evento com texto livre entrou';
   EXCEPTION WHEN check_violation THEN NULL; END;
+  -- O 04: a falta de resposta só derruba na segunda vez seguida; uma resposta zera a conta.
+  ASSERT (ml.conferir_numero('open')->>'no_ar')::boolean, 'open não ficou no ar';
+  r := ml.conferir_numero('sem_resposta'); ASSERT (r->>'no_ar')::boolean AND NOT (r->>'mudou')::boolean, 'uma falta derrubou';
+  r := ml.conferir_numero('sem_resposta'); ASSERT NOT (r->>'no_ar')::boolean AND (r->>'mudou')::boolean, 'duas faltas não derrubaram';
+  r := ml.conferir_numero('open');         ASSERT (r->>'no_ar')::boolean AND (r->>'mudou')::boolean, 'não voltou';
+  r := ml.conferir_numero('sem_resposta'); ASSERT (r->>'no_ar')::boolean, 'a conta não zerou';
+  r := ml.conferir_numero('fechado');      ASSERT NOT (r->>'no_ar')::boolean AND (r->>'mudou')::boolean, 'fechado não derrubou na hora';
   -- As mensagens sem resposta da IA, em ordem.
   r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','E','numero','11 3456-0401','numero_hmac',hx,'origem','pesquisa','origem_detalhe','s','base_legal','b')));
