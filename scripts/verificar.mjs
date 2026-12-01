@@ -9,7 +9,7 @@
 // O que confere:
 //   1. Markdown: todo arquivo começa com um título "# " (menos o CLAUDE.md, que começa com o bloco do saas-standards,
 //      e o modelo de PR); os blocos de código (```) fecham; os links internos apontam para arquivos que existem;
-//   2. o CLAUDE.md começa com o bloco v6 do saas-standards, variante privada;
+//   2. o CLAUDE.md começa com o bloco v7 do saas-standards, variante privada (DEC-064);
 //   3. as decisões (docs/decisoes.md): DEC-001 em diante, sem repetir nem pular, da mais nova para a mais antiga, e o
 //      "Próximo número livre" certo; toda DEC citada nos documentos existe;
 //   4. as questões (docs/questoes-abertas.md): as em aberto ("### Q-NNN —") sem repetir e cada uma com "Sugestão"; as
@@ -77,8 +77,8 @@ for (const a of markdown) {
 // ---------- 2. O bloco do saas-standards ----------
 if (fs.existsSync(path.join(RAIZ, 'CLAUDE.md'))) {
   const c = ler('CLAUDE.md');
-  if (!c.startsWith('<!-- bloco-saas-standards v6 — início')) erro('CLAUDE.md', 'não começa com o bloco v6 do saas-standards');
-  if (!c.includes('<!-- bloco-saas-standards v6 — fim -->')) erro('CLAUDE.md', 'o bloco v6 não tem a marca do fim');
+  if (!c.startsWith('<!-- bloco-saas-standards v7 — início')) erro('CLAUDE.md', 'não começa com o bloco v7 do saas-standards');
+  if (!c.includes('<!-- bloco-saas-standards v7 — fim -->')) erro('CLAUDE.md', 'o bloco v7 não tem a marca do fim');
   if (!c.includes('**Recurso compartilhado: pare e pergunte.** A VPS é única')) {
     erro('CLAUDE.md', 'o bloco não é o da variante privada');
   }

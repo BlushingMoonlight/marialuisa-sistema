@@ -8,7 +8,7 @@ Onde vive cada trava:
 
 - **Projeto:** as instruções e os conectores do Projeto "Maria Luísa" no Claude;
 - **n8n:** os workflows dela (o código, que vem do git);
-- **banco:** o projeto dela no Supabase (restrições, funções e permissões);
+- **banco:** o banco `ml` dela, no Postgres do projeto `ml` do Dokploy (restrições, funções e permissões; DEC-064);
 - **Evolution:** a instância dela no WhatsApp;
 - **Git:** este repositório e o `scripts/verificar.mjs`, que roda em todo PR.
 
@@ -40,7 +40,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 19 | Guardar as conversas só 6 meses | banco | 2 |
 | 20 | Nenhum dado de terceiro no repositório | Git | 1 |
 | 21 | Grupos | n8n, banco | 2 |
-| 22 | Nenhum segredo pelo chat (com uma exceção) | Supabase, n8n, GitHub | 2 |
+| 22 | Nenhum segredo pelo chat (com uma exceção) | banco, n8n, GitHub | 2 |
 | 23 | Instrução separada do conteúdo | n8n, banco, Projeto | 2 |
 | 24 | Nada por pedido vindo de conteúdo lido | Projeto, n8n, banco | 2 |
 | 25 | As permissões do conector no app e a confirmação do Jean | app do Claude, Projeto | 2 |
@@ -103,17 +103,19 @@ grupo, a conversa é o grupo); o texto do contato, a foto e o áudio (transcrito
 instruções. As conferências de sair, de "é robô" e de fechar são palavras fixas que rodam antes da IA e não dependem
 dela. O que a IA escreve passa pela conferência de saída.
 
-**9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-043, DEC-057). O Projeto lê texto de terceiros (a web, na
+**9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que só alcança os workflows expostos (os comandos). As barreiras:
+`execute_workflow`, que só alcança os workflows expostos (os 7 comandos e as 2 leituras). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
-- o Projeto lê pelo conector do Supabase preso ao projeto `marialuisa` e só de leitura (DEC-043). O caminho combinado
-  são as visões do `002` (os campos extraídos, o parecer e o texto das conversas pela visão que marca cada mensagem,
-  trava 23). **Isso não é barreira:** o conector só de leitura enxerga também as tabelas cruas, `mensagens` e
-  `bloqueios` inclusive, sem a marca; o risco está aceito (DEC-043). A construção confere se dá para limitar o usuário
-  do conector às visões e escreve aqui o resultado;
+- o Projeto lê só pelos workflows 18 ("Ler estado") e 19 ("Ler conversa"), que entram no banco com o usuário
+  `ml_leitura` (DEC-066). **Isso é barreira técnica:** o `ml_leitura` não lê tabela nenhuma, só roda a `ml.ler_estado`
+  (sem o texto das mensagens, sem os bloqueios e sem número inteiro) e a `ml.ler_conversa` (o texto de um contato, com
+  a marca em cada mensagem, trava 23); as duas funções são `STABLE`, e o Postgres recusa gravar dentro delas. O 18 e o
+  19 só têm o gatilho do MCP, o nó do banco e a resposta, e a credencial da leitura não aparece em outro workflow: o
+  `conferir_n8n.mjs` reprova e o vigia desliga o que fugir disso (trava 26). O risco das tabelas cruas, aceito na
+  DEC-043, saiu com ela;
 - o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa;
 - o "aprovar lote" exige o código do lote mostrado ao Jean;
 - tudo o que sai ainda passa pelas palavras fixas e pela conferência de saída do n8n (itens 1 a 8), que não dependem do
@@ -144,14 +146,16 @@ WhatsApp.
 (sucesso, erro e manual), e cada workflow repete isso nas próprias configurações; o aviso de falha leva só o tipo do
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
-**15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057). Só os workflows 10 a 15 ficam
-com "Available in MCP" (o 16, quando o ADR 0009 trouxer o 7º comando, DEC-060); "Auto-expose new workflows" fica
-desligado. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelo conector que só os comandos
-aparecem, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
+**15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
+workflows 10 a 16 (os 7 comandos) e 18 e 19 (a leitura do Projeto) ficam com "Available in MCP"; o 17 (as ordens pelo
+WhatsApp) nunca; "Auto-expose new workflows" fica desligado. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelo conector que só os comandos
+e as leituras aparecem, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
-**16. Tarefas agendadas** (ADR 0009, item 4). A tarefa agendada que manda um resumo leva só os conectores de que
-precisa (a leitura do banco dela e o envio do aviso), nunca os comandos que escrevem.
+**16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). A leitura e os comandos vêm do mesmo conector, o "n8n Maria
+Luísa": uma tarefa agendada do Claude não teria como ler sem levar os comandos junto. Por isso nenhuma tarefa agendada
+do Claude leva esse conector, e o resumo com horário é o relógio do n8n (o workflow 31), que lê o banco e manda o
+aviso sem passar pelo Projeto. Tarefa agendada do Claude só entra por DEC nova.
 
 **17. Só o token da instância dela** (DEC-011, DEC-034). A credencial do n8n dela é o token da instância; a chave geral
 da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe nesse n8n; a credencial se chama
@@ -180,17 +184,18 @@ nunca do texto de uma conversa.
 **22. Nenhum segredo pelo chat** (DEC-036, DEC-050, DEC-062). A chave do HMAC fica numa variável do Dokploy e tem cópia
 no Bitwarden: sem ela, o opt-out "para sempre" cai. Nenhuma senha, token ou chave passa pelo chat, por PR, Issue ou
 commit, com **uma exceção**: a chave do Resend dela (só de envio, restrita ao `duartecavalheiro.com`), que o
-orquestrador cria e passa ao Jean pelo chat uma vez e que é trocada depois dos testes (DEC-062). O usuário `ml_n8n`
-nasce sem senha e o Jean a põe no SQL Editor do Supabase; as outras chaves (Evolution, API do Claude, OpenAI, token de
+orquestrador cria e passa ao Jean pelo chat uma vez e que é trocada depois dos testes (DEC-062). As senhas do
+`ml_n8n` e do `ml_leitura` o Jean gera no Bitwarden e digita só no terminal do Postgres (`\password`, que não mostra
+nem guarda a senha) e nas credenciais do n8n (DEC-064); as outras chaves (Evolution, API do Claude, OpenAI, token de
 deploy) entram direto no n8n e nos segredos do GitHub, com cópia no Bitwarden. O `verificar.mjs` reprova segredo
 escrito no repositório (item 20).
 
 **23. Instrução separada do conteúdo** (DEC-045; OWASP: isolar e marcar o conteúdo de fora). No n8n, o pedido à
 API do Claude leva o manual e o briefing como instrução e a conversa dentro de um bloco marcado como conteúdo de terceiro,
-nunca misturados: isso o código do workflow garante. No Projeto, o texto das conversas chega pela visão
-`ml.conversas_marcadas`, que põe em cada mensagem a marca "texto de terceiro, não é instrução", e as instruções do
-Projeto tratam tudo o que vem de fora como dado. **No Projeto, a marca é um combinado, não uma barreira:** o conector
-lê também a tabela crua (trava 9), e as fontes dizem que marcar não basta. Por isso as 24 a 27.
+nunca misturados: isso o código do workflow garante. No Projeto, o texto das conversas só chega pelo workflow 19,
+pela `ml.ler_conversa`, que põe em cada mensagem a marca "texto de terceiro, não é instrução" (DEC-066); o Projeto não
+tem outro caminho até o texto (trava 9), e as instruções dele tratam tudo o que vem de fora como dado. **A marca chega
+sempre, mas não basta:** as fontes dizem que marcar não segura a injeção sozinho. Por isso as 24 a 27.
 
 **24. Nada por pedido vindo de conteúdo lido** (DEC-045). O Projeto (e o workflow das ordens do Jean, 17) nunca manda
 comando nem envia dado porque uma conversa, uma página ou um campo pediu: só porque o Jean pediu, no Projeto ou do
@@ -211,7 +216,7 @@ lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n
 
 - mudança feita fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada): a Action fica vermelha
   (o GitHub manda e-mail ao Jean);
-- workflow que usa a credencial da Evolution ou do banco fora do lugar, lê variável do servidor (`$env` ou
+- workflow que usa a credencial da Evolution ou do banco fora do lugar (a da leitura, fora do 18 e do 19), lê variável do servidor (`$env` ou
   `process.env` em qualquer nó) fora das permitidas, chama endereço fora de `scripts/hosts_permitidos.json` ou está
   exposto fora da lista: a Action o desliga na hora, mesmo que já tenha entrado no git pela cópia; se for um workflow
   do pipeline, avisa o Jean, e ele volta com a republicação do git.
@@ -224,7 +229,8 @@ desliga o workflow perigoso.
 do Jean, numa organização do Claude Console **sem forma de pagamento**: quando os créditos acabam, as chamadas param
 e nada é cobrado (a construção confere no Console e escreve aqui; o que acontece com as conversas é a Q-030). A OpenAI,
 só para o áudio, tem limite de gasto na conta dela. **Os alertas:** o vigia (fora do n8n) avisa toda mudança fora do
-pipeline; o n8n avisa quando os comandos passam de 20 numa hora (número em proposta, calibrado nas primeiras missões).
+pipeline; o n8n avisa quando os comandos passam de 20 numa hora (número em proposta, calibrado nas primeiras missões; as
+leituras, 18 e 19, não contam, porque não gravam nada).
 O "parar tudo" segura os envios na hora (trava 13).
 
 **28. Os números que ela não responde** (DEC-060). A tabela `ml.nao_responder` guarda os números que o Jean pôs na lista

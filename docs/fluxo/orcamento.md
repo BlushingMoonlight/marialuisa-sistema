@@ -30,9 +30,9 @@ stateDiagram-v2
   encerrada --> [*]
 ```
 
-**Os comandos e as transições.** Só existem os comandos da lista fechada: os 6 do ADR 0009 (DEC-013, DEC-028) e o 7º,
-quando o ADR o trouxer (DEC-060). Cada
-transição cabe num deles, por um campo do comando:
+**Os comandos e as transições.** Só existem os comandos da lista fechada do ADR 0009: os 7 (DEC-013, DEC-028,
+DEC-060). A lista tem ainda as 2 leituras do Projeto (o estado e uma conversa, DEC-066), que não mudam nada. Cada
+transição cabe num comando, por um campo dele:
 
 | Comando | Campo | O que faz |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ transição cabe num deles, por um campo do comando:
 | parar tudo | `ligado` (sim ou não) | Liga ou desliga a parada geral |
 | pedir parecer | a missão | Gera o parecer na hora |
 | mudar avisos | a missão, a preferência | Muda como e quando o Jean é avisado naquela missão; não envia nada a ninguém |
-| números que ela não responde (o 7º, DEC-060) | `acao` (incluir ou tirar), o número | Muda a lista; entra na lista fechada quando o ADR 0009 for atualizado pelo orquestrador; até lá, só pelo WhatsApp do Jean |
+| números que ela não responde (o 7º, DEC-060) | `acao` (incluir ou tirar), o número | Muda a lista; só o Jean, pelo Projeto ou pelo WhatsApp dele (com o código, DEC-061) |
 
 **Regras da missão:**
 
@@ -279,7 +279,7 @@ Os passos no Projeto:
 | Pedido | mensagem do Jean → perguntas do briefing | `missoes` ativas, `manuais` |
 | Briefing | respostas do Jean → briefing fechado | nada |
 | Pesquisa | briefing → lista com a origem e o horário de cada um | a web |
-| Estado | pergunta do Jean → o estado real | a visão do Projeto (campos, sem o texto das conversas) |
+| Estado | pergunta do Jean → o estado real | o workflow 18, "Ler estado" (campos, sem o texto das conversas; DEC-066) |
 
 Os passos no n8n (o que lê → o que grava):
 
@@ -296,11 +296,12 @@ Os passos no n8n (o que lê → o que grava):
 | Parar tudo | nada | `estado_geral`, `comandos` |
 | Pedir parecer | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos` |
 | Mudar avisos | `missoes` | `avisos_preferencias`, `comandos` |
+| Ler estado e ler conversa (18 e 19) | só as funções `ml.ler_estado` e `ml.ler_conversa` | nada |
 
 A correção do manual passa pelo Git: um PR em `manuais/`, e a cópia em `manuais` no banco é atualizada no Merge.
 
-As tabelas, em rascunho (nascem na Fase 2, no esquema `ml` do projeto `marialuisa` no Supabase, no plano grátis,
-DEC-012, DEC-022 e DEC-036; o rascunho do SQL e os workflows de cada passo estão em
+As tabelas, em rascunho (nascem na Fase 2, no esquema `ml` do banco `ml`, no Postgres do projeto `ml` do Dokploy,
+DEC-036 e DEC-064; o rascunho do SQL e os workflows de cada passo estão em
 [fase2/plano.md](../fase2/plano.md)):
 
 - `missoes` e `lotes`;
@@ -319,9 +320,10 @@ DEC-012, DEC-022 e DEC-036; o rascunho do SQL e os workflows de cada passo estã
 
 Mais as do sistema: `sql_aplicados`, `estado_workflows` e `falhas` (só o tipo do erro, DEC-039).
 
-O Projeto lê pelo conector do Supabase só de leitura (DEC-043): o estado por uma visão própria, sem o texto das
-`mensagens` nem os `bloqueios`, e o texto das conversas, quando precisa, pela `ml.conversas_marcadas`, com cada
-mensagem marcada como conteúdo de terceiro ([travas.md](../travas.md), travas 23 a 25).
+O Projeto lê pelos workflows de leitura do n8n dela (DEC-066): o estado pelo 18 ("Ler estado", a `ml.ler_estado`),
+sem o texto das `mensagens`, sem os `bloqueios` e sem número inteiro, e o texto das conversas, quando precisa, pelo 19
+("Ler conversa", a `ml.ler_conversa`), com cada mensagem marcada como conteúdo de terceiro. Os dois entram no banco com o
+usuário `ml_leitura`, que só roda essas duas funções ([travas.md](../travas.md), travas 23 a 25).
 
 ## 8. As mensagens do Jean (no lugar dos toques)
 
