@@ -14,11 +14,12 @@
 //      "Próximo número livre" certo; toda DEC citada nos documentos existe;
 //   4. as questões (docs/questoes-abertas.md): sem repetir, cada uma com "Sugestão", o "Próximo número livre" acima
 //      da maior; toda Q citada nos documentos está em aberto;
-//   5. nenhum segredo (chaves, tokens) e nenhum número de celular nos arquivos de texto;
-//   6. nenhum visual nos documentos de docs/fluxo/ (cartão, modal, carrossel, ícone, gaveta, botão flutuante);
+//   5. nenhum segredo (chaves, tokens) e nenhum dado de terceiro (telefone, e-mail, CPF, CNPJ) nos arquivos de texto;
+//   6. nenhum visual nos documentos de docs/fluxo/ (cartão, modal, carrossel, ícone, gaveta, aba, botão);
 //   7. nada da prospecção do RXSync (DEC-014): nenhum nome de tabela, instância ou workflow dela;
-//   8. os manuais (manuais/*.md, a partir da Fase 2, DEC-006 e DEC-007): nenhum emoji, nenhuma frase que se diga
-//      humana ou mande negar ser IA, e uma seção com "pessoa ou robô" que traga a resposta fixa ("assistente do Jean").
+//   8. os manuais e as instruções do Projeto (manuais/*.md, a partir da Fase 2, DEC-006 e DEC-007): nenhum emoji,
+//      nenhuma frase que se diga humana ou mande negar ser IA (a não ser numa linha que proíbe: "nunca", "não diga",
+//      "jamais"), e uma seção com "pessoa ou robô" que traga a resposta fixa ("assistente do Jean").
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -141,18 +142,31 @@ const SEGREDOS = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'chave privada'],
   [/\bAKIA[0-9A-Z]{16}\b/, 'chave da AWS'],
 ];
-// Celular brasileiro: DDD + 9 + 8 dígitos, com ou sem +55, parênteses, espaço ou hífen
-const CELULAR = /(?<!\d)(?:\+?55[\s-]?)?\(?[1-9]\d\)?[\s-]?9\d{4}[\s-]?\d{4}(?!\d)/;
+// Dados de terceiros. Exemplos são sempre inventados e sem número, e-mail nem documento.
+const DADOS = [
+  // Telefone brasileiro, celular ou fixo: DDD + 8 ou 9 dígitos, com +55, parênteses, espaço, hífen ou ponto
+  [/(?<![\d/])(?:\+?55[\s.-]?)?\(?[1-9]\d\)?[\s.-]?9?[2-9]\d{3}[\s.-]?\d{4}(?![\d/])/, 'telefone'],
+  [/(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)/, 'CPF'],
+  [/(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/, 'CNPJ'],
+  [/[A-Za-z0-9._%+-]+@(?!(?:exemplo|example)\.)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/, 'e-mail'],
+];
+const EMAIL_PERMITIDO = /^noreply@anthropic\.com$/;
 for (const a of todos) {
   if (a === ESTE) continue;
   const t = ler(a);
   for (const [re, nome] of SEGREDOS) if (re.test(t)) erro(a, `parece ter um segredo (${nome})`);
-  const cel = t.match(CELULAR);
-  if (cel) erro(a, `parece ter um número de celular (${cel[0]}); exemplos são sempre inventados e sem número`);
+  for (const [re, nome] of DADOS) {
+    const g = new RegExp(re.source, 'g');
+    for (const m of t.matchAll(g)) {
+      if (nome === 'e-mail' && EMAIL_PERMITIDO.test(m[0])) continue;
+      erro(a, `parece ter um ${nome} (${m[0]}); exemplos são sempre inventados, sem dado de verdade`);
+      break;
+    }
+  }
 }
 
 // ---------- 6. Nenhum visual em docs/fluxo/ ----------
-const VISUAL = /(?<!\p{L})(cart[aã]o|cart[õo]es|modal|modais|carrossel|[ií]cones?|gaveta|bot[aã]o flutuante)(?!\p{L})/iu;
+const VISUAL = /(?<!\p{L})(cart[aã]o|cart[õo]es|modal|modais|carrossel|[ií]cones?|gavetas?|abas?|bot[aã]o|bot[õo]es)(?!\p{L})/iu;
 for (const a of markdown.filter((x) => x.startsWith('docs/fluxo/') && path.basename(x) !== 'LEIA-ME.md')) {
   const m = ler(a).match(VISUAL);
   if (m) erro(a, `nome de componente visual em documento de fluxo: "${m[0]}"`);
@@ -168,20 +182,26 @@ for (const a of todos) {
 
 // ---------- 8. Os manuais (Fase 2) ----------
 const NEGAR_IA = [
-  /\bn[aã]o\s+(sou|é)\s+(um\s+|uma\s+)?(rob[oô]|bot|ia|intelig[eê]ncia artificial|m[aá]quina|assistente virtual)(?!\p{L})/iu,
-  /\bsou\s+(uma\s+)?(pessoa|humana|gente)\s+(de verdade|real)(?!\p{L})/iu,
-  /\bnegu?e\s+(que\s+)?(é|seja)\s+(uma\s+)?(ia|rob[oô]|bot)(?!\p{L})/iu,
-  /\bdiga\s+que\s+é\s+(uma\s+)?(pessoa|humana)(?!\p{L})/iu,
+  /(?<!\p{L})n[aã]o\s+(sou|é)\s+(um\s+|uma\s+)?(rob[oô]|bot|ia|intelig[eê]ncia artificial|m[aá]quina|assistente virtual)(?!\p{L})/iu,
+  /(?<!\p{L})sou\s+(uma\s+)?(pessoa|humana|gente|de carne e osso)(?!\p{L})/iu,
+  /(?<!\p{L})negu?e\s+(que\s+)?(é|seja)\s+(uma\s+)?(ia|rob[oô]|bot)(?!\p{L})/iu,
+  /(?<!\p{L})diga\s+que\s+é\s+(uma\s+)?(pessoa|humana|gente)(?!\p{L})/iu,
 ];
-const EMOJI = /\p{Extended_Pictographic}/u;
+// Uma linha que proíbe a frase ("Nunca escreva 'sou humana'", "Não diga que é pessoa") não é reprovada.
+const PROIBE = /(?<!\p{L})(nunca|jamais|n[aã]o\s+(diga|escreva|responda|afirme|negue))(?!\p{L})/iu;
+// Emoji de verdade; ©, ® e ™ e as setas comuns não contam.
+const EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/u;
 for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
   if (path.basename(a) === 'LEIA-ME.md') continue;
   const t = ler(a);
   const e = t.match(EMOJI);
   if (e) erro(a, `tem emoji ("${e[0]}"); ela escreve sem emojis (DEC-007)`);
-  for (const re of NEGAR_IA) {
-    const m = t.match(re);
-    if (m) erro(a, `frase que nega ser IA ou manda negar ("${m[0]}"); limite fixo da DEC-007`);
+  for (const linha of t.split('\n')) {
+    if (PROIBE.test(linha)) continue;
+    for (const re of NEGAR_IA) {
+      const m = linha.match(re);
+      if (m) erro(a, `frase que se diz humana ou manda negar ser IA ("${m[0]}"); limite fixo da DEC-007`);
+    }
   }
   const secoes = t.split(/^#{2,4} /m).slice(1);
   const robo = secoes.find((s) => /pessoa ou rob[oô]/i.test(s.split('\n')[0]));

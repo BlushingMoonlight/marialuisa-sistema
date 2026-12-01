@@ -35,7 +35,8 @@ escrita). O que muda:
 
 - O Jean trabalha **só pelo iPad**. Toda entrega é um **pull request em português**, pequeno, no modelo
   [`.github/pull_request_template.md`](.github/pull_request_template.md). Esta sessão roda o `verificar.mjs`, abre um
-  revisor independente, abre o PR e para. O Merge é do orquestrador, com a CI verde.
+  revisor independente, abre o PR e para. O Merge é do orquestrador, com a CI verde. A seção "Fluxo e travas" do
+  modelo é a adaptação da "Fluxo e design" do `standards/markdown.md`, porque ela não tem tela.
 - **Antes de abrir o PR:** `node scripts/verificar.mjs` (a Action "Verificar" roda o mesmo em todo PR).
 - Diagramas em Mermaid dentro do Markdown. Nada de imagem que o Jean não consiga abrir no iPad.
 - Tudo o que você não souber vai para "Questões abertas para o Jean", no fim do documento e em
@@ -68,7 +69,8 @@ escrita). O que muda:
 
 - `docs/produto/` (quem ela é), `docs/fluxo/` (o fluxograma de cada missão), `docs/travas.md`, `docs/decisoes.md` e
   `docs/questoes-abertas.md`.
-- `manuais/` (Fase 2): um manual por papel, em Markdown. **O git é a fonte**; o banco tem só a cópia publicada no Merge.
+- `manuais/` (Fase 2): as instruções do Projeto (`manuais/projeto.md`) e um manual por papel, em Markdown. **O git é a
+  fonte**; o banco tem só a cópia publicada no Merge. O `verificar.mjs` confere os dois (sem emoji, sem negar ser IA).
 - `n8n/` e `sql/` (Fase 3): os mesmos padrões dos outros repositórios (workflow `NN - Área - Nome`, o arquivo com o
   mesmo nome, nós em português começando pelo que fazem; `sql/NNN_assunto.sql`, o próximo número livre, arquivo
   aplicado nunca é editado). As faixas de número entram com a Fase 3.

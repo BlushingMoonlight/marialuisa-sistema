@@ -75,8 +75,7 @@ A versão 1 é a Fase 3 com a missão de orçamento. Ficam de fora:
 
 - fechar negócio, aceitar valor, pagar ou passar dado de pagamento (nunca entra: é do Jean);
 - atender quem procura o Jean (Fase 4) e prospectar clientes (Fase 5);
-- áudio, ligação, foto e documento enviados por ela (ela só lê o texto; o resto vai ao Jean);
-- grupos de WhatsApp;
+- áudio, ligação, foto e documento enviados por ela, e grupos de WhatsApp (proposta, Q-013);
 - mais de um número, ou um número de prospecção separado do de atendimento (entra com a Fase 4 ou 5);
 - comandos fora da lista fechada (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer);
 - o manual aprender sozinho com as conversas (ele só muda por correção do Jean, em PR);
@@ -84,5 +83,6 @@ A versão 1 é a Fase 3 com a missão de orçamento. Ficam de fora:
 
 ## Questões abertas para o Jean
 
-A personalidade (Q-001), o modelo de IA e o custo (Q-005), o Supabase grátis ou pago (Q-006) e o chip (Q-011). Todas
+A personalidade (Q-001), o modelo de IA e o custo (Q-005), o Supabase grátis ou pago (Q-006), o chip (Q-011) e o que
+entra ou não na versão 1 (Q-013). Todas
 com sugestão em [questoes-abertas.md](../questoes-abertas.md).

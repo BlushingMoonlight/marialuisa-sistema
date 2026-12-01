@@ -15,8 +15,9 @@ Próximo número livre: **DEC-017**.
   (ADR 0008), alinhamento perfeito, fluxograma primeiro, git como via de escrita.
 - O que é diferente de um SaaS fica no conteúdo local do `CLAUDE.md`: sem site público, sem clientes, uso pessoal.
 - A Action "Verificar" roda o `scripts/verificar.mjs` em todo PR: links internos, títulos e blocos dos documentos,
-  numeração das DEC e das Q, nenhum segredo, nenhum visual nos documentos de fluxo, nada da prospecção do RXSync e,
-  quando existirem, as conferências dos manuais (sem emoji, sem negar ser IA).
+  numeração das DEC e das Q, nenhum segredo nem dado de terceiro (telefone, e-mail, CPF, CNPJ), nenhum visual nos
+  documentos de fluxo, nada da prospecção do RXSync e, quando existirem, as conferências dos manuais e das instruções
+  do Projeto (sem emoji, sem negar ser IA, com a resposta fixa).
 
 ## DEC-015 — As fases
 

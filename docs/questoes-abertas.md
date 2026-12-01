@@ -8,10 +8,10 @@ Como funciona:
 - cada questão tem um número (`Q-NNN`), os documentos de onde veio e uma sugestão;
 - quando o Jean responde, a resposta vira uma decisão (`DEC-NNN` em [decisoes.md](decisoes.md)) e a questão sai
   daqui, no mesmo PR;
-- nenhuma delas trava a Fase 2, menos a Q-001 a Q-003 e a Q-010, que entram nas instruções do Projeto e no manual de
-  orçamento.
+- nenhuma delas trava a Fase 2, menos a Q-001 a Q-003, a Q-010 e a Q-014, que entram nas instruções do Projeto e no
+  manual de orçamento.
 
-Próximo número livre: **Q-012**.
+Próximo número livre: **Q-015**.
 
 ## Em aberto
 
@@ -71,11 +71,14 @@ contatos, cerca de 10 respostas por contato e cerca de 6 mil tokens de instruç�
 | Claude Sonnet 5.5 | US$ 2 / 10 | cerca de US$ 2 | cerca de US$ 8 |
 | Claude Opus 5.5 | US$ 4 / 20 | cerca de US$ 4 | cerca de US$ 16 |
 
-O cache de instruções baixa esses valores. O parecer, uma vez por missão, soma poucos centavos.
+O cache de instruções baixa esses valores. O parecer, uma vez por missão, soma poucos centavos. Atenção: esses modelos
+raciocinam antes de responder, e o raciocínio é cobrado como saída; com o esforço no padrão, a conta pode dobrar ou
+triplicar. Com o esforço baixo, que basta para uma mensagem curta de WhatsApp, ela fica perto da tabela.
 
-**Sugestão:** o Sonnet 5.5 nas conversas (o tom importa mais que o preço) e o Haiku 5.5 nas conferências rápidas
-(opt-out, pergunta se é robô, fechamento). Um limite de gasto de US$ 20 por mês no Console. Conferir os preços no dia
-de abrir a conta.
+**Sugestão:** o Sonnet 5.5 nas conversas, com o esforço baixo (o tom importa mais que o preço), e o Haiku 5.5 para
+extrair os campos de cada conversa e como classificador extra das conferências (que decidem pelas palavras fixas; o
+classificador só acrescenta casos, nunca libera). Um limite de gasto de US$ 20 por mês no Console. Conferir os preços
+no dia de abrir a conta.
 
 ### Q-006 — O Supabase: grátis ou pago
 
@@ -110,7 +113,8 @@ antes de você decidir se vai consultar a lista do Procon-SP (tarefa jurídica s
 
 **Sugestão:** o texto das conversas, 6 meses depois de a missão encerrar; depois disso, apagado. O parecer fica (sem
 telefone nem conversa de pessoa física). A lista de quem pediu para sair fica para sempre, mas só com o número
-embaralhado (hash), para ela nunca mais escrever sem guardar o número em si. Contato que pedir para apagar: tudo dele
+embaralhado com uma chave secreta (HMAC), para ela nunca mais escrever sem guardar o número em si; continua sendo dado
+pessoal pseudonimizado, guardado pelo legítimo interesse de não escrever de novo. Contato que pedir para apagar: tudo dele
 sai na hora, menos o hash do opt-out.
 
 ### Q-010 — A janela do horário comercial
@@ -127,6 +131,38 @@ Resposta a quem escreveu primeiro também só nessa janela; fora dela, fica na f
 **Sugestão:** um chip pré-pago novo, só para ela, com o titular que você escolher (você ou a empresa). Foto e nome do
 perfil "Maria Luísa", o recado do perfil dizendo que é a assistente do Jean. Comprar algumas semanas antes do servidor,
 para a semana 1 de aquecimento (Q-004).
+
+### Q-012 — Como mudar os avisos no meio da missão
+
+(fluxo do orçamento) Os avisos são escolhidos no briefing e mudam quando você pedir (DEC-009), mas nenhum dos 5
+comandos da lista fechada (ADR 0009) muda a preferência de uma missão em andamento. Mudar a lista é mudar um ADR do
+`saas-standards` (transversal: passa pelo orquestrador).
+
+**Sugestão:** um 6º comando, "mudar avisos", só com a preferência de aviso da missão (não envia nada a ninguém). Até
+lá, a mudança vale para a próxima missão.
+
+### Q-013 — Os padrões da missão de orçamento
+
+(fluxo do orçamento, travas) O fluxo marca como proposta o que você ainda não decidiu.
+
+**Sugestão:**
+
+- um lembrete a quem não respondeu, depois de 2 dias úteis, e só um; depois, "sem resposta";
+- foto, áudio e documento: ela não abre, responde que recebeu e você vê no resumo;
+- depois de uma pausa, a resposta guardada há mais de 24 h é escrita de novo, com a conversa atual;
+- a confirmação de quem pediu para sair vai na hora, mesmo fora do horário comercial;
+- "número caiu" e "mensagem retida" avisam na hora mesmo com "não me avisa";
+- na versão 1, ela não envia áudio, foto nem documento e não entra em grupos;
+- os estados de cada contato: a contatar, contatado, respondeu, proposta recebida, quer fechar, precisa do Jean, sem
+  resposta, saiu.
+
+### Q-014 — A voz das mensagens na Fase 2
+
+(fluxo do orçamento) Na Fase 2, quem envia é você, do seu WhatsApp, com o texto que ela escreveu. A pessoa do outro lado
+fala com você.
+
+**Sugestão:** na Fase 2, ela escreve na sua voz (primeira pessoa, "aqui é o Jean"), e quem responde a qualquer pergunta
+é você. A voz "assistente do Jean" começa na Fase 3, com o número dela.
 
 ## Fontes
 
