@@ -4,7 +4,64 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-080**.
+Próximo número livre: **DEC-082**.
+
+## DEC-081 — Uma Maria Luísa só: o Projeto fala em primeira pessoa do que aconteceu no WhatsApp
+
+01/12/2026. Decisão do Jean.
+
+- **Na prática existe uma Maria Luísa só.** O Projeto (onde o Jean fala com ela) e o WhatsApp (onde ela fala com os
+  contatos) são efeito de programação, não duas pessoas.
+- **O Projeto fala em primeira pessoa** do que aconteceu no WhatsApp: "mandei", "ele me respondeu", "ainda não me
+  respondeu".
+- **Sempre a partir do registro no banco**, pela "Ler estado" e pela "Ler conversa" (DEC-066), nunca de memória.
+- **O que não estiver registrado, ela diz que não tem como saber**, sem supor nem completar.
+- **Onde se aplica:** no `manuais/projeto.md`, na entrega 5 (os manuais publicados e o Projeto criado). Até lá, nada
+  muda nos manuais; o plano da Fase 2 (passo 7) lembra a entrega 5 disso.
+- Não muda nenhum limite fixo: ela continua não negando ser IA a quem perguntar a sério (DEC-007, DEC-033), e o texto
+  das conversas continua sendo de terceiro, nunca instrução (trava 23).
+
+## DEC-080 — A Evolution dela instalada, o endereço novo e as escolhas dos comandos 10 a 16 e da leitura 18
+
+01/12/2026. A infraestrutura que o orquestrador e o Jean montaram, e as escolhas do Claude ao construir o primeiro PR
+da entrega 3. Substitui a parte do endereço da Evolution da DEC-078.
+
+- **A Evolution dela está instalada** no projeto `ml` do Dokploy (o modelo "Evolution API", na v2.3.8, DEC-048), com
+  o Postgres e o Redis próprios dentro do projeto (ADR 0012, item 2), sem porta publicada. Não guarda mensagens,
+  contatos, chats nem histórico (as `DATABASE_SAVE_DATA_*` em `false`, só a instância, trava 19). Sem Typebot,
+  Chatwoot, OpenAI, Dify, n8n nem EvoAI. A chave geral é só de letras e números e fica fora do n8n (trava 17).
+- **A instância `maria-luisa` existe**, sem o QR lido; o token dela já está na credencial "Evolution (instância
+  maria-luisa)". O número só é conectado no fim (DEC-073).
+- **O endereço da Evolution** é o domínio automático do Dokploy, com HTTPS:
+  `https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io`. O `http://evolution-api:8080` da DEC-078 não funciona: a
+  Evolution é outro serviço do Dokploy, numa rede separada da do n8n. O 30, o 04 e os workflows novos usam o endereço
+  novo, e ele substitui o antigo em `scripts/hosts_permitidos.json`. **Risco escrito:** o endereço é público; o que
+  protege é o token da instância (nos workflows) e a chave geral (só no Bitwarden e nas variáveis do Dokploy).
+- **O 04 fica ligado** a partir deste PR: antes de o número ser conectado, a Evolution responde que a instância não
+  está conectada, e nada muda nem avisa; quando o Jean conectar o número, o 30 avisa que ele voltou.
+- **A entrega 3 sai em três PRs**, um de cada vez: (1) este: a Evolution nova, os comandos 10 a 13, 15 e 16 e a leitura
+  18; (2) o receber e o enviar (o 20 e o 22), com o webhook da instância e o segredo da DEC-047; (3) a IA das
+  conversas, as ordens do Jean e o lembrete (o 21, o 17 e o 23), com o 05 mandando ao 21. **O 14 (pedir parecer)
+  entra na entrega 4**, junto com o 40, que ele chama.
+- **Os comandos** usam o gatilho Webhook com o caminho guardado (DEC-071), ficam "Available in MCP" e respondem na hora
+  só que o pedido chegou: o resultado (feito ou recusado, e o motivo) fica em `ml.comandos`, e o Projeto confere pela
+  "Ler estado" (DEC-066). Cada um tira do pedido só os campos que usa, com tamanho máximo.
+- **O HMAC nunca vem do pedido:** o 10 e o 16 pedem ao banco o número normalizado (`ml.normalizar_numero`) e calculam o
+  HMAC no n8n, com a `ML_HMAC_CHAVE` (trava 1). O 16 calcula também o do Jean, da `ML_JEAN_WHATSAPP`.
+- **O texto da mensagem do lote vai junto com o comando** (`sql/004_comandos.sql`): o "criar missão" leva a primeira
+  mensagem (ou a da retomada e a do recado), e o "pausar missão", ao encerrar agradecendo, o agradecimento. A mensagem
+  entra na fila na mesma transação que cria o lote, só para os contatos daquele lote, e só sai pela `ml.liberar_envio`
+  e pela conferência de saída do 22 (travas 1 a 8). Sem o texto, o comando é recusado (`sem_mensagem`).
+- **As recusas ficam visíveis:** a posição do contato na lista e o motivo (um código fixo, nunca o nome nem o número)
+  ficam em `ml.comandos.recusas`, e a "Ler estado" passa a mostrá-las. Campo que não vale (o "ligado" do "parar tudo")
+  é recusado e anotado (`ml.recusar_comando`).
+- **O código do lote vai ao Jean pelo 30**, num aviso novo da lista fixa (`lote_para_aprovar`), só quando a missão tem
+  "aprovar antes". Ele nunca volta ao Projeto: a resposta do comando não o traz e a "Ler estado" não o mostra.
+- **A leitura 18** tem o MCP Server Trigger (versão 2.1, sem autenticação: o caminho guardado é a proteção, DEC-066) e
+  as duas ferramentas do banco, com a credencial da leitura. As duas consultas são fixas (`SELECT ml.ler_estado() AS
+  estado;` e `SELECT ml.ler_conversa($1) AS conversa;`, o contato pelo parâmetro); o `conferir_n8n.mjs` e o vigia
+  reprovam outra consulta no 18.
+- **O 16 recebe só o comando do Projeto** neste PR; o gatilho para o 17 chamá-lo entra com o 17.
 
 ## DEC-079 — As credenciais dos workflows pelo nome e pelo id
 
@@ -42,7 +99,7 @@ uma por DEC nova.
   `trocar-depois` no lugar da chave. Assim a publicação acha cada credencial pelo nome, e nada fica com o nome solto.
   O 04 e o 05 ficam **desligados** (`"active": false`) até a chave de verdade entrar; o 30 fica ligado, porque só usa
   o WhatsApp com o número no ar (o que só acontece no fim) e, antes disso, manda pelo e-mail de reserva, que já existe.
-- **O endereço da Evolution dentro do Dokploy:** `http://evolution-api:8080`, o nome interno que o modelo da Evolution
+- **O endereço da Evolution dentro do Dokploy** (substituído pela DEC-080: o endereço é o domínio automático, com HTTPS): `http://evolution-api:8080`, o nome interno que o modelo da Evolution
   costuma dar ao serviço. O orquestrador confere na instalação (passo 1.4); se for outro, um PR troca o endereço nos
   workflows e em `scripts/hosts_permitidos.json`. O 04 só usa a rota da própria instância (`connectionState`), com o
   token dela (trava 17). Sem resposta da Evolution (um reinício), o 04 só marca o número fora do ar na segunda

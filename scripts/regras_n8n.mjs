@@ -9,6 +9,7 @@ export const HOSTS = JSON.parse(fs.readFileSync(path.join(AQUI, 'hosts_permitido
 // As únicas variáveis do servidor que um workflow lê (DEC-050).
 export const VARIAVEIS = ['ML_HMAC_CHAVE', 'ML_JEAN_WHATSAPP', 'ML_JEAN_EMAIL'];
 export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
+export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;'];
 const numero = w => Number((String(w.name || '').match(/^(\d{2}) - /) || [])[1]);
 const textoDe = n => JSON.stringify(n.parameters || {});
 
@@ -28,6 +29,9 @@ export function perigos(w) {
     if (num === 18 && !['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote'].includes(n.type))
       out.push(`o 18 só tem o MCP Server Trigger e os nós do banco: "${n.name}" (${n.type}) não pode`);
     if (num === 18) for (const c of Object.values(n.credentials || {})) if (c && c.name !== CREDENCIAL_LEITURA) out.push(`o 18 usa outra credencial: "${c.name}"`);
+    // As duas consultas do 18 são fixas (DEC-066): o contato da "Ler conversa" vai só como parâmetro.
+    if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim()))
+      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das duas leituras`);
     // Variáveis do servidor: só as três, sempre pelo nome (DEC-050, DEC-058). $env sem nome (o objeto inteiro, uma
     // chave calculada) é reprovado.
     for (const m of txt.matchAll(/\$env(?:\.([A-Za-z0-9_]+)|\[\s*\\?["']([A-Za-z0-9_]+)\\?["']\s*\])?/g)) {

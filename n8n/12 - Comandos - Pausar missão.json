@@ -1,0 +1,106 @@
+{
+  "name": "12 - Comandos - Pausar missão",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Pausar missão (comando 12)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe a missão, a ação (pausar, retomar ou encerrar) e, ao encerrar, se agradece, os escolhidos e o texto do agradecimento.\n\nml.comando_pausar_missao: pausa, retoma ou encerra; ao encerrar agradecendo, o agradecimento entra na fila para quem respondeu, menos os escolhidos, e sai pelas travas de sempre. Encerrar agradecendo sem o texto é recusado (DEC-080).",
+        "height": 320,
+        "width": 480
+      },
+      "id": "d07b2000-868d-410d-95a4-0b13619acde8",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      },
+      "id": "9e839b32-3b51-4d8b-98ce-04aabbb73d28",
+      "name": "Receber o comando",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "87afe4ca-07a9-4271-bbaa-82382822d4ef"
+    },
+    {
+      "parameters": {
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\nconst numeroInterno = v => (/^[0-9]{1,18}$/.test(String(v ?? '')) ? String(v) : '');\nconst simNao = v => (v === true || v === 'true' || v === 'sim' ? 'true' : (v === false || v === 'false' || v === 'não' || v === 'nao' ? 'false' : ''));\nconst b = (($input.first().json || {}).body) || {};\nconst escolhidos = (Array.isArray(b.escolhidos) ? b.escolhidos : []).slice(0, 500).map(numeroInterno).filter(Boolean);\nreturn [{ json: { missao_id: numeroInterno(b.missao_id), acao: texto(b.acao, 20).trim().toLowerCase(), agradecer: simNao(b.agradecer),\n  escolhidos: JSON.stringify(escolhidos), mensagem: texto(b.mensagem, 5000) } }];\n"
+      },
+      "id": "bb95d603-ba4a-4f87-9b86-d48d497d7eda",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.comando_pausar_missao(NULLIF($1, '')::bigint, $2, NULLIF($3, '')::boolean, ARRAY(SELECT jsonb_array_elements_text($4::jsonb)::bigint), $5) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.missao_id, $json.acao, $json.agradecer, $json.escolhidos, $json.mensagem ] }}"
+        }
+      },
+      "id": "9d8166c5-0b4a-40e8-93b2-3b2fe014fd38",
+      "name": "Pausar, retomar ou encerrar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "Pausar, retomar ou encerrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": true,
+    "errorWorkflow": "nome:01 - Sistema - Falhas"
+  }
+}

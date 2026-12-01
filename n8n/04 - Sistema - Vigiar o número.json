@@ -1,10 +1,10 @@
 {
   "name": "04 - Sistema - Vigiar o número",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "parameters": {
-        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela se a instância **maria-luisa** está conectada, com o **token só da instância** (credencial Evolution (instância maria-luisa); nunca a chave geral, trava 17). Grava pela ml.conferir_numero: a resposta da Evolution vale na hora; sem resposta (um reinício), só marca fora do ar na segunda vez seguida; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**Fica desligado** até a instância existir, no fim da construção (DEC-073).",
+        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela se a instância **maria-luisa** está conectada, com o **token só da instância** (credencial Evolution (instância maria-luisa); nunca a chave geral, trava 17). Grava pela ml.conferir_numero: a resposta da Evolution vale na hora; sem resposta (um reinício), só marca fora do ar na segunda vez seguida; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**Ligado desde a DEC-080**, com o token da instância: antes de o número ser conectado, a Evolution responde que a instância não está conectada, e nada muda nem avisa; quando o Jean conectar o número, o 30 avisa que ele voltou.",
         "height": 300,
         "width": 460
       },
@@ -40,7 +40,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "http://evolution-api:8080/instance/connectionState/maria-luisa",
+        "url": "https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/instance/connectionState/maria-luisa",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
