@@ -102,4 +102,5 @@ A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
   DEC-058); o código só entra pelo git ou pela tela do n8n, que só o Jean usa.
 - O Projeto lê as tabelas cruas pelo Supabase só de leitura, sem a marca de conteúdo de terceiro (DEC-043).
 - Os dados das conversas nos provedores de IA, sem pedido de retenção zero (DEC-063).
-- Quando os créditos de API do mês acabam, as conversas param até o mês virar (DEC-055, Q-030).
+- Quando os créditos de API do mês acabam, as chamadas ao Claude param; o que acontece com as conversas é a Q-030
+  (DEC-055).

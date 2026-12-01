@@ -47,7 +47,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 26 | O vigia do n8n, fora do n8n | GitHub | 2 |
 | 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub | 2 |
 | 28 | Os números que ela não responde | n8n, banco | 2 |
-| 29 | O número do Jean | n8n, Dokploy | 2 |
+| 29 | O número do Jean | n8n, banco, Dokploy | 2 |
 
 ## Cada trava
 
@@ -207,16 +207,17 @@ uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no 
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
 
 **26. O vigia do n8n, fora do n8n** (DEC-054, DEC-059; ADR 0009, item 2). A Action "Vigiar o n8n", de hora em hora,
-lê os workflows vivos e roda neles as regras do `conferir_n8n.mjs`:
+lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n8n.mjs`:
 
 - mudança feita fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada): a Action fica vermelha
   (o GitHub manda e-mail ao Jean);
-- workflow novo, ou cuja versão viva difere da do git, que usa a credencial da Evolution ou do banco, lê variável do
-  servidor (`$env` ou `process.env` em qualquer nó), chama endereço fora de `scripts/hosts_permitidos.json` ou está
-  exposto fora da lista: a Action o desliga na hora; se for um workflow do pipeline, avisa o Jean, e ele volta com a
-  republicação do git.
+- workflow que usa a credencial da Evolution ou do banco fora do lugar, lê variável do servidor (`$env` ou
+  `process.env` em qualquer nó) fora das permitidas, chama endereço fora de `scripts/hosts_permitidos.json` ou está
+  exposto fora da lista: a Action o desliga na hora, mesmo que já tenha entrado no git pela cópia; se for um workflow
+  do pipeline, avisa o Jean, e ele volta com a republicação do git.
 
-A cópia diária voltou ao padrão do Toada, num commit `[backup]` na `main` (DEC-059).
+A cópia diária voltou ao padrão do Toada, num commit `[backup]` na `main` (DEC-059), e roda o `conferir_n8n.mjs` antes
+de gravar: se ele reprovar, a cópia fica vermelha.
 
 **27. Limites e alertas** (DEC-045, DEC-055). **O custo:** a API do Claude roda pelos créditos mensais do plano Max
 do Jean, numa organização do Claude Console **sem forma de pagamento**: quando os créditos acabam, as chamadas param
@@ -225,17 +226,31 @@ só para o áudio, tem limite de gasto na conta dela. **Os alertas:** o vigia (f
 pipeline; o n8n avisa quando os comandos passam de 20 numa hora (número em proposta, calibrado nas primeiras missões).
 O "parar tudo" segura os envios na hora (trava 13).
 
-**28. Os números que ela não responde** (DEC-060). A tabela `ml.nao_responder` guarda os números que o Jean pôs na
-lista. A conferência de entrada (logo depois do número do Jean) descarta a mensagem deles antes da IA, sem resposta nem
-confirmação de saída e sem guardar o texto; a `ml.liberar_envio` recusa qualquer envio para eles; a `ml.criar_missao`
-recusa o contato. Só o comando "Números que ela não responde" (pelo Projeto, quando o ADR 0009 o trouxer) e as ordens
-do número do Jean mudam a lista: nenhum outro caminho grava nela.
+**28. Os números que ela não responde** (DEC-060). A tabela `ml.nao_responder` guarda os números que o Jean pôs na lista
+(embaralhados, com os 4 últimos dígitos e um rótulo curto, sem nome de pessoa física), até ele tirar.
 
-**29. O número do Jean** (DEC-061). O papel do Jean vem só da comparação exata do número normalizado de quem escreveu
-com a variável `ML_JEAN_WHATSAPP` do Dokploy; a mensagem só com o identificador interno do WhatsApp (LID), sem o
-telefone, não ganha o papel. Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no Dokploy. A ordem dele
-vira um dos comandos e passa pelas mesmas funções do banco e pela confirmação da trava 25. Se o celular do Jean for
-perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
+- A conferência de entrada (logo depois do número do Jean) descarta a mensagem deles antes da IA, sem resposta nem
+  confirmação e sem guardar o texto, pela `ml.registrar_ignorado` (só soma a contagem); se a mensagem pedir para sair,
+  grava o bloqueio em silêncio (trava 1), que vale mesmo se o número sair da lista.
+- A `ml.liberar_envio` recusa qualquer envio para eles; a `ml.criar_missao` recusa o contato.
+- Só a `ml.mudar_nao_responder`, chamada pelo workflow 16 (o comando, ou a ordem do Jean pelo 17, com confirmação),
+  muda a lista; ela recusa o número do Jean. O `conferir_n8n.mjs` reprova qualquer outro workflow que cite
+  `ml.nao_responder` ou `ml.mudar_nao_responder` (o 20 só chama a `ml.registrar_ignorado`).
+
+**29. O número do Jean** (DEC-061).
+
+- **Quem é o Jean:** só a comparação exata do número normalizado com a variável `ML_JEAN_WHATSAPP` do Dokploy, e só em
+  conversa individual (num grupo, ele é um membro comum). Mensagem só com o LID, sem o telefone, não ganha o papel, e o
+  Jean recebe o aviso "ordem sua não reconhecida". Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
+  Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
+- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, num formato fixo, com os campos
+  conferidos pelas funções do banco; nada fora disso. O 17 não manda nada a outro número, a não ser pelos comandos, com
+  as travas deles. Texto encaminhado ou citado é conteúdo de terceiro (trava 23), nunca ordem.
+- **A confirmação técnica:** "criar missão", "aprovar lote", "números que ela não responde" e desligar o "parar tudo"
+  ficam em `ml.ordens_pendentes`, com um código, e só rodam com o "pode" e o código vindos do número do Jean em até 15
+  minutos; mudou um detalhe, a pendente é descartada. Pausar e ligar o "parar tudo" rodam na hora.
+- As palavras fixas de saída não valem para o número do Jean.
+- A resposta vai só para o chat privado do Jean, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
 
 ## O que já roda na Fase 1
 

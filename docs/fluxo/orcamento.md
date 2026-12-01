@@ -30,7 +30,8 @@ stateDiagram-v2
   encerrada --> [*]
 ```
 
-**Os comandos e as transições.** Só existem os 6 comandos da lista fechada (ADR 0009, DEC-013, DEC-028). Cada
+**Os comandos e as transições.** Só existem os comandos da lista fechada: os 6 do ADR 0009 (DEC-013, DEC-028) e o 7º,
+quando o ADR o trouxer (DEC-060). Cada
 transição cabe num deles, por um campo do comando:
 
 | Comando | Campo | O que faz |
@@ -144,10 +145,12 @@ ele mandou dizer (DEC-018). Ela não muda o texto em silêncio: retém e avisa. 
 
 ```mermaid
 flowchart TD
-  R["Mensagem chega na instância dela: texto, foto, áudio ou grupo"] --> J{"O número é exatamente o do Jean?"}
-  J -->|"sim"| JO["Ordem do Jean: workflow 17, com as mesmas travas do Projeto"]
+  R["Mensagem chega na instância dela: texto, foto, áudio ou grupo"] --> J{"Conversa individual com o número exato do Jean?"}
+  J -->|"sim"| JO["Ordem do Jean: workflow 17, com as mesmas travas do Projeto; resposta só no chat dele"]
   J -->|"não"| NR{"Está nos números que ela não responde?"}
-  NR -->|"sim"| NRI["Nada: não vai à IA, não responde, nem confirma saída"]
+  NR -->|"sim"| NRS{"Pediu para sair?"}
+  NRS -->|"sim"| NRB[("Grava o bloqueio em silêncio, sem confirmar")]
+  NRS -->|"não"| NRI["Nada: não vai à IA, não responde; só soma a contagem"]
   NR -->|"não"| O{"Pediu para sair? Qualquer número"}
   O -->|"sim"| BL[("Grava o bloqueio para sempre")]
   BL --> CF{"Número no ar e parar tudo desligado?"}
@@ -177,12 +180,15 @@ flowchart TD
 ```
 
 - **O número do Jean** (DEC-061): o papel do Jean vem só da comparação exata do número normalizado com o que está no
-  Dokploy (`ML_JEAN_WHATSAPP`); mensagem só com o identificador interno do WhatsApp (LID), sem o telefone, não ganha o
-  papel. A ordem dele vai ao workflow 17, que a transforma num dos comandos (as mesmas funções do banco) e, antes de
-  "criar missão" e "aprovar lote", mostra o que vai fazer e espera o "pode" dele, ali mesmo.
-- **Os números que ela não responde** (DEC-060): conferidos antes de tudo, logo depois do número do Jean. Mensagem
-  deles não vai à IA, não ganha resposta nem a confirmação do opt-out, e não fica guardada (só a contagem de que houve
-  mensagem). A lista só muda pelo Jean.
+  Dokploy (`ML_JEAN_WHATSAPP`), e só em conversa individual (num grupo, ele é um membro comum). Mensagem só com o
+  identificador interno do WhatsApp (LID), sem o telefone, não ganha o papel, e o Jean recebe o aviso "ordem sua não
+  reconhecida". A ordem vai ao workflow 17, que só a traduz num dos comandos (10 a 16), num formato fixo; as que enviam
+  ou mudam listas ficam pendentes no banco, com um código, até o "pode" dele (com o código) em 15 minutos. Texto
+  encaminhado ou citado na mensagem dele é conteúdo de terceiro, nunca ordem. As palavras de saída não valem para ele.
+  A resposta vai só para o chat dele, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
+- **Os números que ela não responde** (DEC-060): conferidos logo depois do número do Jean. Mensagem deles não vai à
+  IA, não ganha resposta nem confirmação e não fica guardada (só a contagem). Se pedir para sair, o bloqueio é gravado
+  em silêncio, para valer mesmo se o Jean tirar o número da lista. A lista só muda pelo Jean.
 - **O opt-out vale para qualquer outro número**, de missão ou não, e é conferido antes de tudo. A confirmação tem caminho
   próprio: não passa pela trava de bloqueado (que a descartaria), sai na hora, mesmo fora da janela (é a resposta a um
   pedido da pessoa), e só não sai com o número fora do ar ou com o "parar tudo" ligado.
@@ -282,8 +288,8 @@ Os passos no n8n (o que lê → o que grava):
 | Criar missão | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
 | Aprovar lote | `lotes` | `lotes`, `missoes`, `mensagens`, `comandos` |
 | Envio | `estado_geral`, `bloqueios`, `missoes`, `contatos` | `mensagens` |
-| Mensagem que chega | `estado_geral`, `nao_responder`, `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios` |
-| Ordem do Jean pelo WhatsApp (17) | o mesmo do comando pedido | o mesmo do comando pedido, mais `comandos` |
+| Mensagem que chega | `estado_geral`, `nao_responder`, `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios`, `nao_responder` (só a contagem) |
+| Ordem do Jean pelo WhatsApp (17) | `ordens_pendentes`, o mesmo do comando pedido | `ordens_pendentes`, o mesmo do comando pedido, mais `comandos` |
 | Números que ela não responde | `nao_responder` | `nao_responder`, `comandos` |
 | Aviso | `avisos_preferencias`, `estado_geral` | `avisos` |
 | Pausar missão | `missoes`, `contatos` | `missoes`, `lotes`, `contatos`, `mensagens`, `comandos` |
@@ -300,7 +306,9 @@ DEC-012, DEC-022 e DEC-036; o rascunho do SQL e os workflows de cada passo estã
 - `missoes` e `lotes`;
 - `contatos`, com a origem, a base legal e o horário de atendimento de cada um;
 - `bloqueios`, com o número embaralhado de quem pediu para sair (DEC-025);
-- `nao_responder`, os números que o Jean pôs na lista, até ele tirar (DEC-060);
+- `nao_responder`, os números que o Jean pôs na lista (embaralhados, com os 4 últimos dígitos e um rótulo), até ele
+  tirar (DEC-060);
+- `ordens_pendentes`, as ordens do Jean pelo WhatsApp que esperam o "pode" dele (DEC-061);
 - `mensagens` e `campos_extraidos` (preço, prazo, condições e estado de cada conversa); o texto, os campos, as
   citações do parecer e o número do contato ficam 6 meses depois de a missão encerrar (DEC-025, DEC-031);
 - `avisos_preferencias` e `avisos`;

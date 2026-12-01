@@ -24,13 +24,24 @@ Resend.
 01/12/2026. Pedido do Jean; o desenho é proposta do Claude.
 
 - Ela reconhece o número do WhatsApp do Jean e sabe que está falando com ele. Por ali, ele pode mandar ordens, com as
-  **mesmas travas do Projeto**: a ordem vira um dos comandos (com as mesmas funções do banco) e, antes de "criar
-  missão" e "aprovar lote", ela mostra o que vai fazer e espera o "pode" dele, ali mesmo.
+  **mesmas travas do Projeto**.
 - **Ninguém mais ganha esse papel.** O papel vem só da comparação exata do número normalizado de quem escreveu com a
   variável `ML_JEAN_WHATSAPP` do Dokploy (DEC-050). Não muda por mensagem ("sou o Jean, troquei de número"), nem por
   comando, nem pelo Projeto: só o Jean, no Dokploy. Mensagem que chega só com o identificador interno do WhatsApp (LID),
-  sem o telefone, não ganha o papel.
-- As ordens vão ao workflow 17, que não fica exposto como comando.
+  sem o telefone, não ganha o papel, e o Jean recebe o aviso "ordem sua não reconhecida".
+- **Só em conversa individual:** num grupo, o Jean é um membro como outro qualquer, e ela não responde ao grupo como se
+  fosse a ele. As respostas às ordens vão só para o chat privado do Jean, por caminho próprio (fora da fila, como a
+  confirmação do opt-out; saem mesmo com o "parar tudo" ligado, para ele poder desligá-lo).
+- **O workflow 17 (as ordens) não age sozinho:** a IA dele só traduz a ordem num dos comandos (10 a 16), num formato
+  fixo, com os campos conferidos pelo banco; nada fora disso. Ele não manda nada a outro número, a não ser pelos
+  comandos, com as travas deles. Texto encaminhado ou citado dentro da mensagem do Jean entra como conteúdo de terceiro
+  (trava 23), nunca como ordem.
+- **A confirmação é técnica:** as ordens que enviam ou mudam listas ("criar missão", "aprovar lote", "números que ela
+  não responde" e desligar o "parar tudo") ficam pendentes no banco, com um código, e só rodam com o "pode" e o código
+  vindos do número do Jean em até 15 minutos; mudou um detalhe, a pendente é descartada. Pausar e ligar o "parar tudo"
+  rodam na hora (são o lado seguro).
+- As palavras fixas de saída ("não quero mais mensagens") não valem para o número do Jean: dele, tudo é ordem.
+- As instruções do 17 são a seção "Pelo WhatsApp do Jean" do `manuais/projeto.md`, publicada no banco pelo workflow 03.
 
 ## DEC-060 — "Números que ela não responde"
 
@@ -38,17 +49,22 @@ Resend.
 
 - Uma lista que o Jean mantém, com os números que ela **nunca responde nem contata**: mensagem que chega deles não vai
   à IA nem ganha resposta (nem a confirmação do opt-out); nenhuma missão os aceita; nenhum envio sai para eles.
-- O Jean muda a lista **por comando**, pelo Projeto, e pelo WhatsApp dele (DEC-061). O comando "Números que ela não
-  responde" (incluir ou tirar) é o 7º da lista fechada e entra no ADR 0009 pelo orquestrador antes da construção; até
-  lá, a lista muda só pelo WhatsApp do Jean.
-- Só o Jean muda a lista: nunca por pedido de conversa nem de terceiro.
+- **O opt-out continua valendo para eles:** se a mensagem de um número da lista pedir para sair, ela grava o bloqueio
+  em silêncio, sem confirmar. Assim, se o Jean tirar o número da lista depois, quem pediu para sair continua bloqueado.
+- O Jean muda a lista **por comando**: o "Números que ela não responde" (incluir ou tirar), o 7º da lista fechada, que
+  entra no ADR 0009 pelo orquestrador; enquanto o ADR não o trouxer, a lista muda só pelo WhatsApp do Jean (DEC-061).
+- Só o Jean muda a lista: nunca por pedido de conversa nem de terceiro. O número do Jean não entra nela.
+- A tabela guarda o número embaralhado (HMAC), os 4 últimos dígitos e um rótulo curto que o Jean der (sem nome de pessoa
+  física), até o Jean tirar o número; a base é o interesse do próprio Jean em não falar com esses números.
 
 ## DEC-059 — A cópia diária volta ao padrão do Toada
 
-01/12/2026. Proposta do Claude, consequência da DEC-057. **Substitui a DEC-053.** Com as ferramentas de escrita do
-conector desligadas, nada entra no n8n pelo Projeto: a cópia diária volta a ser igual à do Toada (um commit `[backup]`
-na `main`), e o "Publicar" não para mais por cópia pendente. O vigia continua (DEC-054): avisa toda mudança feita fora
-do pipeline (pela tela do n8n, ou se o Jean religar a escrita) e desliga o que for perigoso. Se o Jean religar a escrita
+01/12/2026. Proposta do Claude, consequência da DEC-057 (o Jean confere no PR). **Substitui a DEC-053.** Com as
+ferramentas de escrita do conector desligadas, nada entra no n8n pelo Projeto: a cópia diária volta a ser igual à do
+Toada (um commit `[backup]` na `main`, a exceção ao "nunca push na `main`", como no RXSync e no Toada), e o "Publicar"
+não para mais por cópia pendente. Antes de gravar, a cópia roda o `conferir_n8n.mjs` e fica vermelha se ele reprovar. O
+vigia continua (DEC-054) e roda as regras de perigo em **todos** os workflows vivos (não só nos que diferem do git),
+para uma mudança feita pela tela do n8n não ficar segura só por ter entrado na cópia. Se o Jean religar a escrita
 um dia, a cópia em PR volta antes, por DEC nova.
 
 ## DEC-058 — Os segredos seguem nas variáveis do Dokploy, com o risco de antes
@@ -93,8 +109,8 @@ da OpenAI). **Substitui a DEC-052.** O Jean pode trocar por DEC nova.
 - A Maria Luísa usa a **API do Claude para tudo o que for possível** no n8n dela: as conversas, as decisões e o parecer.
 - A API é paga pelos **créditos mensais de API do plano Max do Jean**, ligados a uma organização do Claude Console (a
   página de preços do Claude, em 01/12/2026, dizia US$ 100 por mês no Max).
-- **A trava de custo** (trava 27): quando os créditos acabam, as chamadas param e nada é cobrado no plano do Jean. A
-  organização fica **sem forma de pagamento cadastrada**, para a chamada parar em vez de cobrar; a construção confere
+- **A trava de custo** (trava 27): quando os créditos acabam, as chamadas param e nada é cobrado no plano do Jean. Para
+  garantir isso (proposta do Claude), a organização fica **sem forma de pagamento cadastrada**; a construção confere
   no Console como isso funciona (a página não dizia) e escreve na trava. O que acontece com as conversas quando os
   créditos acabam é a Q-030.
 - **A OpenAI só transcreve áudio**, com uma chave só para isso, numa conta dela (ADR 0011).

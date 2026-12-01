@@ -50,6 +50,8 @@ escrita). O que muda:
   revisor independente, abre o PR e para. O Merge é do orquestrador, com a CI verde. A seção "Fluxo e travas" do
   modelo é a adaptação da "Fluxo e design" do `standards/markdown.md`, porque ela não tem tela.
 - **Antes de abrir o PR:** `node scripts/verificar.mjs` (a Action "Verificar" roda o mesmo em todo PR).
+- **A única escrita direta na `main`** (a partir da Fase 2) são os commits `[backup]` da cópia diária do n8n e o toque
+  em `.github/backup-agora`, como no RXSync e no Toada (DEC-059).
 - Diagramas em Mermaid dentro do Markdown. Nada de imagem que o Jean não consiga abrir no iPad.
 - Tudo o que você não souber vai para "Questões abertas para o Jean", no fim do documento e em
   [`docs/questoes-abertas.md`](docs/questoes-abertas.md), com uma sugestão. Nunca escreva como decidido.
