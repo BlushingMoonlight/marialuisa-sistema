@@ -18,15 +18,19 @@ Próximo número livre: **DEC-084**.
   normaliza, calcula os HMACs e faz o que a função manda.
 - **O número do Jean** (o exato, em conversa individual, DEC-061) não entra nas conversas: até o 17 existir (o PR 3
   da entrega 3), a mensagem dele pelo WhatsApp não faz nada.
-- **Mensagem sem o telefone** (só o identificador interno do WhatsApp): não vai à IA, e o Jean é avisado.
+- **Mensagem sem o telefone** (só o identificador interno do WhatsApp), também num grupo: não vai à IA, não guarda o
+  texto, e o Jean é avisado (num grupo, uma vez por dia). Sem o telefone, não dá para conferir a lista dos que ela não
+  responde nem o opt-out da pessoa.
 - **De fora de missão:** não responde e não guarda o texto; anota só que houve mensagem e avisa o Jean uma vez por dia
   por número.
 - **O áudio** só é transcrito (OpenAI, `gpt-transcribe`) quando vem de um contato de missão, fora da lista dos que ela
   não responde; o de fora não sai do n8n. **Risco escrito:** um "pare" falado por quem não é contato de missão não vira
   bloqueio (ela não escreve a quem não está numa missão, e o "criar missão" recusa o número que só apareceu numa
   conversa). Os números citados no áudio transcrito também são anotados (trava 9).
-- **A foto** vai à IA junto com a mensagem (até uns 10 MB); figurinha, vídeo, documento e reação ficam fora por enquanto.
-  A Evolution manda a foto e o áudio em base64 porque o webhook da instância fica com "Base64" ligado.
+- **A foto** vai à IA junto com a mensagem (até uns 5 MB, o limite da API; maior, vai só a legenda); figurinha, vídeo, documento e reação ficam fora por enquanto.
+  A Evolution manda a foto e o áudio em base64 porque o webhook da instância fica com "Base64" ligado; o áudio que
+  chega sem o arquivo avisa o Jean.
+- **A confirmação do opt-out sai uma vez só**, no bloqueio novo; depois, silêncio.
 - **Opt-out num grupo:** grava o bloqueio da pessoa e para de escrever no grupo, sem confirmar no grupo.
 - **As respostas fixas** têm o texto no banco (`ml.texto_fixo`): a de pessoa ou robô diz que é uma assistente virtual,
   uma IA, e para quem trabalha (o `em_nome_de`, DEC-033); a de para quem é dá o `em_nome_de` e deixa os dados da nota
@@ -36,27 +40,34 @@ Próximo número livre: **DEC-084**.
   JSON fixo (a resposta, o preço, o prazo, as condições e o estado de uma lista fechada), conferido pelo banco; a OpenAI
   (`gpt-6.2-sol`) com o mesmo pedido nos dias de reserva (DEC-069). Sem ferramentas (trava 8). O manual fica em cache
   no Claude. Não usa o "fallback" automático da API para outro modelo: uma recusa do modelo vira falha no 01, e a
-  mensagem fica sem resposta.
+  mensagem fica sem resposta. A resposta cortada pelo limite de tamanho também vira falha.
 - **As falhas da IA:** só o erro de cobrança do Claude liga a reserva (DEC-069); outra falha tenta de novo em 30
   segundos, uma vez, e depois abre a falha no 01 (a mensagem fica sem resposta, e o Jean vê pela "Ler estado"). A
   OpenAI fora depois de uma nova tentativa (ou sem limite de gasto, trava 27) para a IA: a mensagem fica "sem resposta
   da IA" e o Jean é avisado uma vez. Mandá-las de novo ao 21 quando a IA voltar entra com o 05, no PR 3.
-- **Duas mensagens seguidas do contato:** a IA responde só à mais nova, lendo as duas.
-- **A IA nunca marca "saiu" nem "sem resposta"**: o estado que ela devolve é de uma lista fechada (respondeu, proposta
-  recebida, quer fechar, precisa do Jean); "quer fechar" e "precisa do Jean" avisam o Jean na hora (a preferência de
+- **Duas mensagens seguidas do contato:** a IA responde só à mais nova, lendo as duas; a resposta à mais velha que
+  chegar depois não é gravada.
+- **A IA nunca marca "saiu" nem "sem resposta" e nunca rebaixa o estado** ("quer fechar" e "precisa do Jean" não
+  voltam por ela): o estado que ela devolve é de uma lista fechada (respondeu, proposta recebida, quer fechar,
+  precisa do Jean); "quer fechar" e "precisa do Jean" avisam o Jean na hora (a preferência de
   aviso da missão entra com o resumo, na entrega 4).
-- **O envio** (o 22): a cada minuto, até 5 mensagens, cada uma liberada pela `ml.liberar_envio` e conferida pela
+- **O envio** (o 22): com o "parar tudo" ou o número fora, nem olha a fila. Fora isso, a cada minuto, até 5 mensagens,
+  sem dar a vez ao que já se sabe que espera (o lote sem aprovação, a missão parada); a que espera o horário vai para o
+  fim da fila. Cada uma é liberada pela `ml.liberar_envio` e conferida pela
   `ml.conferir_saida` antes de sair; a retida avisa o Jean com o motivo; a Evolution que não aceita tenta de novo em
   5 minutos e, na terceira falha, retém e avisa. A resposta da IA que ficou mais de 24 horas na fila (a missão pausou,
   o número caiu) é descartada e escrita de novo, com a conversa atual. Os dados do Jean da conferência vêm da
   `ML_JEAN_WHATSAPP` e da `ML_JEAN_EMAIL`.
-- **O lembrete** (o 23): todo dia às 10h07, quem recebeu uma só mensagem há mais de 2 dias e não respondeu, dentro do
-  prazo de decisão; a IA decide se vale lembrar. Um lembrete no máximo. O 23 fica **desligado** até a chave do Claude
+- **O lembrete** (o 23): todo dia às 10h07, quem recebeu uma só mensagem entre 2 e 3 dias atrás e não respondeu,
+  dentro do prazo de decisão; a IA decide, uma vez só, se vale lembrar. Um lembrete no máximo. O 23 fica **desligado** até a chave do Claude
   (como o 05). Quem não respondeu até o prazo fica "sem resposta" pelo 41, na entrega 4.
 - **A "Ler conversa" diz o estado de cada mensagem** (enviada, na fila, retida, descartada): o Projeto só diz que
   mandou o que está como enviada (DEC-081).
-- **Os avisos novos** (quer fechar, precisa do Jean, mensagem retida, de fora, depois do parecer, sem o número) falam
-  em primeira pessoa (DEC-081).
+- **Os avisos novos** (quer fechar, precisa do Jean, mensagem retida, de fora, depois do parecer, sem o número, áudio
+  sem o arquivo) falam em primeira pessoa e só do que está registrado (DEC-081): o aviso de "quer fechar" não diz que
+  a resposta saiu, porque ela ainda pode estar na fila.
+- **Até a chave do Claude entrar** (hoje, `trocar-depois`), a mensagem de um contato abriria uma falha no 01 sem
+  resposta. Não há missão nem número conectado antes disso, e a chave entra antes do passo 6 (DEC-073).
 
 ## DEC-082 — O risco do Webhook do 10 fica aceito; o "aprovar antes" segue opcional
 
@@ -83,6 +94,9 @@ Próximo número livre: **DEC-084**.
   das conversas continua sendo de terceiro, nunca instrução (trava 23).
 
 ## DEC-080 — A Evolution dela instalada, o endereço novo e as escolhas dos comandos 10 a 16 e da leitura 18
+
+**A divisão da entrega 3 foi completada pela DEC-083:** o PR 2 trouxe as conversas 20 a 23; o PR 3 traz o 17 e o 05
+mandando ao 21.
 
 01/12/2026. A infraestrutura que o orquestrador e o Jean montaram, e as escolhas do Claude ao construir o primeiro PR
 da entrega 3. Substitui a parte do endereço da Evolution da DEC-078.

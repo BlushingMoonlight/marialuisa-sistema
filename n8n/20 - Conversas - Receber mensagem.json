@@ -8,7 +8,7 @@
         "height": 360,
         "width": 520
       },
-      "id": "79b21d72-4a48-4478-a7bd-a2c66d4f2674",
+      "id": "5b3b8420-c84e-48c6-b0bb-dea17756a937",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -23,7 +23,7 @@
         "path": "caminho-guardado-no-bitwarden",
         "options": {}
       },
-      "id": "9890f86c-ff26-4642-bfec-c63e923fb6a1",
+      "id": "865c5669-6a4e-4c3a-8bae-2565a4af24f3",
       "name": "Receber da Evolution",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -31,13 +31,13 @@
         0,
         300
       ],
-      "webhookId": "ee40a042-acb6-483d-9034-a8372bee28b2"
+      "webhookId": "82a65c9a-f77d-4997-a802-e76acf2b649d"
     },
     {
       "parameters": {
-        "jsCode": "// O que a Evolution mandou: só o evento de mensagem nova da instância maria-luisa (DEC-047). Fica só o que o fluxo\n// usa; o resto sai. O caminho deste Webhook é o segredo (DEC-071); o nome da instância também é conferido.\nconst b = (($input.first().json || {}).body) || {};\nif (b.event !== 'messages.upsert' || b.instance !== 'maria-luisa') return [];\nconst d = b.data || {};\nconst key = d.key || {};\nif (key.fromMe === true || typeof key.remoteJid !== 'string') return [];\nconst jid = key.remoteJid;\nif (!/@(s\\.whatsapp\\.net|g\\.us|lid)$/.test(jid)) return [];          // status, canal e lista de transmissão: fora\nconst grupo = jid.endsWith('@g.us');\nconst tel = j => (typeof j === 'string' && /@s\\.whatsapp\\.net$/.test(j) ? j.split('@')[0].split(':')[0] : '');\n// O telefone de quem escreveu. Com o identificador interno (LID), vale só o telefone que a Evolution mandar junto;\n// sem ele, a mensagem não vai à IA (DEC-061).\nconst quem = grupo ? [key.participant, key.participantPn, key.participantAlt, key.senderPn] : [jid, key.senderPn, key.remoteJidAlt];\nconst pessoa = quem.map(tel).find(Boolean) || '';\nconst msg = d.message || {};\nlet tipo = 'texto', texto = '';\nif (typeof msg.conversation === 'string') texto = msg.conversation;\nelse if (msg.extendedTextMessage && typeof msg.extendedTextMessage.text === 'string') texto = msg.extendedTextMessage.text;\nelse if (msg.imageMessage) { tipo = 'foto'; texto = String(msg.imageMessage.caption || ''); }\nelse if (msg.audioMessage) tipo = 'audio';\nelse return [];                                                          // figurinha, vídeo, documento, reação: fora\ntexto = texto.slice(0, 20000);\n// A foto e o áudio vêm em base64 (o webhook da instância com \"Base64\" ligado), até uns 10 MB.\nconst base64 = typeof msg.base64 === 'string' && msg.base64.length <= 14000000 ? msg.base64 : '';\nconst mime = String((msg.imageMessage || msg.audioMessage || {}).mimetype || '').split(';')[0].trim();\n// E oss números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nreturn [{ json: { citados: doTexto(texto), grupo, conversa: grupo ? jid : pessoa, pessoa, tipo, texto, base64, mime } }];\n"
+        "jsCode": "// O que a Evolution mandou: só o evento de mensagem nova da instância maria-luisa (DEC-047). Fica só o que o fluxo\n// usa; o resto sai. O caminho deste Webhook é o segredo (DEC-071); o nome da instância também é conferido.\nconst b = (($input.first().json || {}).body) || {};\nif (b.event !== 'messages.upsert' || b.instance !== 'maria-luisa') return [];\nconst d = b.data || {};\nconst key = d.key || {};\nif (key.fromMe === true || typeof key.remoteJid !== 'string') return [];\nconst jid = key.remoteJid;\nif (!/@(s\\.whatsapp\\.net|g\\.us|lid)$/.test(jid)) return [];          // status, canal e lista de transmissão: fora\nconst grupo = jid.endsWith('@g.us');\nconst tel = j => (typeof j === 'string' && /@s\\.whatsapp\\.net$/.test(j) ? j.split('@')[0].split(':')[0] : '');\n// O telefone de quem escreveu. Com o identificador interno (LID), vale só o telefone que a Evolution mandar junto;\n// sem ele, a mensagem não vai à IA (DEC-061).\nconst quem = grupo ? [key.participant, key.participantPn, key.participantAlt, key.senderPn] : [jid, key.senderPn, key.remoteJidAlt];\nconst pessoa = quem.map(tel).find(Boolean) || '';\nconst msg = d.message || {};\nlet tipo = 'texto', texto = '';\nif (typeof msg.conversation === 'string') texto = msg.conversation;\nelse if (msg.extendedTextMessage && typeof msg.extendedTextMessage.text === 'string') texto = msg.extendedTextMessage.text;\nelse if (msg.imageMessage) { tipo = 'foto'; texto = String(msg.imageMessage.caption || ''); }\nelse if (msg.audioMessage) tipo = 'audio';\nelse return [];                                                          // figurinha, vídeo, documento, reação: fora\ntexto = texto.slice(0, 20000);\n// A foto e o áudio vêm em base64 (o webhook da instância com \"Base64\" ligado). A foto vai à IA até uns 5 MB (o limite\n// da API); o áudio, até uns 10 MB.\nconst limite = tipo === 'foto' ? 6800000 : 14000000;\nconst base64 = typeof msg.base64 === 'string' && msg.base64.length <= limite ? msg.base64 : '';\nconst mime = String((msg.imageMessage || msg.audioMessage || {}).mimetype || '').split(';')[0].trim();\n// E oss números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nreturn [{ json: { citados: doTexto(texto), grupo, conversa: grupo ? jid : pessoa, pessoa, tipo, texto, base64, mime } }];\n"
       },
-      "id": "404e6e85-76eb-4b61-bc6c-42bbe9fc76d7",
+      "id": "d42237b1-60dd-41bc-b992-7378f338f640",
       "name": "Ler a mensagem",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -54,7 +54,7 @@
           "queryReplacement": "={{ [ $json.pessoa, $env.ML_JEAN_WHATSAPP || '', JSON.stringify($json.citados) ] }}"
         }
       },
-      "id": "c346f951-1853-46a8-bd89-d06c65b08886",
+      "id": "2ff559be-e6b6-4c07-aef7-56658cf45bdb",
       "name": "Normalizar os números",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -73,7 +73,7 @@
       "parameters": {
         "jsCode": "// O HMAC de quem escreveu, da conversa (num grupo, o grupo) e dos números citados, com a chave do servidor (trava 1).\n// O papel do Jean vem só da comparação exata, em conversa individual (DEC-061).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\nconst l = $('Ler a mensagem').first().json;\nconst n = $input.first().json;\nconst conversa = l.grupo ? l.conversa : (n.pessoa || '');\nreturn [{ json: {\n  eh_jean: !l.grupo && !!n.pessoa && !!n.jean && n.pessoa === n.jean,\n  sem_numero: !conversa,\n  hmac_pessoa: h(n.pessoa), hmac_conversa: h(conversa), grupo: l.grupo ? 'true' : 'false', tipo: l.tipo, texto: l.texto,\n  citados: JSON.stringify((n.citados || []).filter(Boolean).map(h)),\n} }];\n"
       },
-      "id": "df3b0f44-838e-46d3-a64a-76bb9bac4959",
+      "id": "f77b6c89-6e4f-4c26-b3f8-5defe906e784",
       "name": "Calcular o HMAC",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -93,7 +93,7 @@
           },
           "conditions": [
             {
-              "id": "ab3db37b-a50a-43a5-b36a-611d9d16f939",
+              "id": "2f864842-05ae-4865-a069-6ed8b5fbd8b8",
               "leftValue": "={{ !$json.eh_jean && !$json.sem_numero }}",
               "rightValue": "",
               "operator": {
@@ -107,7 +107,7 @@
         },
         "options": {}
       },
-      "id": "f6e59394-77e8-4a1d-ada7-b6303db5a0a6",
+      "id": "2d7547b1-3afc-4711-8ff6-b096d0e6e84a",
       "name": "Segue para as conversas?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -127,7 +127,7 @@
           },
           "conditions": [
             {
-              "id": "1318536d-6457-43dd-b9d8-ddfd306e0720",
+              "id": "f82cd570-0023-4ac1-a5ee-17da26b0e2f2",
               "leftValue": "={{ $json.sem_numero === true }}",
               "rightValue": "",
               "operator": {
@@ -141,7 +141,7 @@
         },
         "options": {}
       },
-      "id": "2bf74faa-b5bc-4c8d-abda-00f19f0cb1a8",
+      "id": "4e090503-19e9-4650-a90d-84813c85b9a2",
       "name": "Sem o número?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -203,7 +203,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "2af23f88-178d-44d3-8fc3-20e97f3d24b5",
+      "id": "a763ba6e-3360-4376-937c-7a6504b2ab35",
       "name": "Avisar: sem o número",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -220,7 +220,7 @@
           "queryReplacement": "={{ [ $json.hmac_pessoa, $json.hmac_conversa, $json.grupo, $json.texto, $json.tipo, $json.citados ] }}"
         }
       },
-      "id": "8ffb95a2-c262-4cb5-87b8-1788b798b0fc",
+      "id": "5f6d1a46-3b51-46a6-9a36-8c8b8fa6eb8d",
       "name": "Decidir",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -246,7 +246,7 @@
           },
           "conditions": [
             {
-              "id": "991fba93-894a-48f8-90a2-4489ef00d9f6",
+              "id": "b8c4fcf7-a95c-451b-a8e7-905c42381a68",
               "leftValue": "={{ $json.r.acao === 'transcrever' && !!$('Ler a mensagem').first().json.base64 }}",
               "rightValue": "",
               "operator": {
@@ -260,7 +260,7 @@
         },
         "options": {}
       },
-      "id": "4f4cf464-1310-45c1-8a1d-68cd0689b042",
+      "id": "44735244-8aa5-4739-86d3-b586cc595c67",
       "name": "Transcrever?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -273,13 +273,109 @@
       "parameters": {
         "jsCode": "// O áudio vira arquivo para a transcrição da OpenAI (DEC-055); ele não é guardado em lugar nenhum.\nconst l = $('Ler a mensagem').first().json;\nconst ext = /mp4|m4a|aac/.test(l.mime) ? 'm4a' : (/mpeg|mp3/.test(l.mime) ? 'mp3' : 'ogg');\nreturn [{ json: {}, binary: { audio: { data: l.base64, mimeType: l.mime || 'audio/ogg', fileName: 'audio.' + ext } } }];\n"
       },
-      "id": "2276f33d-503b-4bd1-8cc2-811c804a2635",
+      "id": "b02c2e17-91bf-4f0e-bbeb-1ee386efae36",
       "name": "Preparar o áudio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1540,
         -100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8be02cd9-0ba3-4ee9-a1b8-b3d3866e72e4",
+              "leftValue": "={{ $json.r.acao === 'transcrever' && !$('Ler a mensagem').first().json.base64 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "89da5a90-8bd4-46c5-8aaf-0abf30bd8092",
+      "name": "Áudio sem o arquivo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'audio_sem_arquivo' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "a9c9bdf8-8a7c-4d6a-b192-9b0c063ff70a",
+      "name": "Avisar: áudio sem o arquivo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        -220
       ]
     },
     {
@@ -313,7 +409,7 @@
           "timeout": 60000
         }
       },
-      "id": "13cb655a-93c5-4756-9177-88f8d34a2c5e",
+      "id": "063cc25a-f50c-4a5b-833c-7e2f2eff2e3e",
       "name": "Transcrever o áudio",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -332,7 +428,7 @@
       "parameters": {
         "jsCode": "// O texto do áudio entra no lugar do texto; os números citados nele também contam (trava 9).\n// Os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nconst t = String(($input.first().json || {}).text || '').trim().slice(0, 20000);\nif (!t) throw new Error('audio_sem_texto');\nreturn [{ json: { texto: t, numeros: JSON.stringify(doTexto(t)) } }];\n"
       },
-      "id": "9886475b-c969-4381-9d5e-83dd86e15247",
+      "id": "ca807cdb-1992-4483-881c-c38c5e6a8de3",
       "name": "Juntar o texto",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -349,7 +445,7 @@
           "queryReplacement": "={{ [ $json.numeros ] }}"
         }
       },
-      "id": "365c50c0-cdbc-42b6-8a06-12e781e7b8f5",
+      "id": "8e1d6d54-5ad6-4ad6-a0ae-4cd77042168b",
       "name": "Normalizar os citados",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -368,7 +464,7 @@
       "parameters": {
         "jsCode": "// O HMAC dos números citados no áudio; o resto vem do primeiro cálculo.\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\nconst antes = $('Calcular o HMAC').first().json;\nconst j = $('Juntar o texto').first().json;\nreturn [{ json: { ...antes, tipo: 'audio', texto: j.texto, citados: JSON.stringify(($input.first().json.citados || []).filter(Boolean).map(h)) } }];\n"
       },
-      "id": "1a4af3f2-a7e7-48e1-bc77-d311b1bbf437",
+      "id": "3c890065-e3f1-44e8-92bc-1e1b13b1bcaa",
       "name": "Calcular o HMAC do áudio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -388,7 +484,7 @@
           },
           "conditions": [
             {
-              "id": "bba056e6-64a5-4a17-bd58-0d15109bc91d",
+              "id": "ae35925b-13d1-4cce-a7bd-ae4be77a4e1b",
               "leftValue": "={{ $json.r.acao === 'confirmar_saida' }}",
               "rightValue": "",
               "operator": {
@@ -402,7 +498,7 @@
         },
         "options": {}
       },
-      "id": "2ed04697-c76a-41dd-aba7-c27dcf87ec7f",
+      "id": "5e8a3d98-6df9-4fbd-b249-93618bd9e06a",
       "name": "Confirmar a saída?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -424,7 +520,7 @@
           "timeout": 15000
         }
       },
-      "id": "a0b9eecb-5840-45f2-a368-32e6b3fcbc9d",
+      "id": "2b91e6e2-6ce7-4f69-9d78-4570db9d4cdf",
       "name": "Mandar a confirmação",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -451,7 +547,7 @@
           },
           "conditions": [
             {
-              "id": "71b54223-0fd7-4da2-b6f9-1d5ba43f09f3",
+              "id": "5d988350-26bc-43a0-877c-807c328d2a54",
               "leftValue": "={{ $json.r.acao === 'ia' }}",
               "rightValue": "",
               "operator": {
@@ -465,7 +561,7 @@
         },
         "options": {}
       },
-      "id": "af67d3a9-3935-4d1a-b345-f6cf646e3da0",
+      "id": "926e3a83-2e66-4bab-9aff-2135d26a32a1",
       "name": "Chamar a IA?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -547,7 +643,7 @@
           "waitForSubWorkflow": false
         }
       },
-      "id": "d2639ad9-b2f7-446f-acd1-a9ff08740220",
+      "id": "42668595-5590-4858-8fc8-d615dee1dfd7",
       "name": "Responder (21)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -567,7 +663,7 @@
           },
           "conditions": [
             {
-              "id": "b816e2b8-cc8b-4f5e-9c2b-24f1c24b9bf5",
+              "id": "55c4caa6-eba4-4dcf-a34f-2b0d0d8711ae",
               "leftValue": "={{ !!$json.r.aviso }}",
               "rightValue": "",
               "operator": {
@@ -581,7 +677,7 @@
         },
         "options": {}
       },
-      "id": "e774097f-4ed7-418b-9268-050b1ac9a0de",
+      "id": "63b9656a-8807-4c51-939e-66f71e99cd2c",
       "name": "Avisar o Jean?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -643,7 +739,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "cb1596b2-3773-42f5-bddb-051ba4527ce4",
+      "id": "27f8466c-be69-426c-bea1-710f48166083",
       "name": "Avisar o Jean",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -792,6 +888,11 @@
             "index": 0
           },
           {
+            "node": "Áudio sem o arquivo?",
+            "type": "main",
+            "index": 0
+          },
+          {
             "node": "Confirmar a saída?",
             "type": "main",
             "index": 0
@@ -807,6 +908,18 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Áudio sem o arquivo?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: áudio sem o arquivo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     },
     "Transcrever?": {

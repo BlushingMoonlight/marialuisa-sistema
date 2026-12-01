@@ -8,7 +8,7 @@
         "height": 360,
         "width": 520
       },
-      "id": "ad553f32-205a-4bfd-98d2-08ea612551dc",
+      "id": "702fd43d-9879-49cc-a001-fbce3f727261",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -28,7 +28,7 @@
           ]
         }
       },
-      "id": "7460252b-7ee0-4b80-91a3-11b39bdcc25c",
+      "id": "3b008a99-708c-41f4-a165-a9c99078f0d2",
       "name": "A cada minuto",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -45,7 +45,7 @@
           "queryReplacement": "={{ [ $env.ML_JEAN_WHATSAPP || '', $env.ML_JEAN_EMAIL || '' ] }}"
         }
       },
-      "id": "8170eb2a-9ee3-4cf5-90fb-4ccaa26b2707",
+      "id": "ba4987e7-d6eb-4bce-9808-836e032e2883",
       "name": "Pegar a fila",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -71,7 +71,7 @@
           },
           "conditions": [
             {
-              "id": "39b30ea9-a93a-4601-a418-8fb813ac793c",
+              "id": "b695bd0f-e584-4f84-8360-1ad6a277803d",
               "leftValue": "={{ $json.acao === 'enviar' }}",
               "rightValue": "",
               "operator": {
@@ -85,7 +85,7 @@
         },
         "options": {}
       },
-      "id": "3cd2068d-1b59-48ec-8a56-7090a2f477cf",
+      "id": "d08a6d6a-0778-4af0-a99c-05bd7bfe1c16",
       "name": "Enviar?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -107,7 +107,7 @@
           "timeout": 15000
         }
       },
-      "id": "0583421d-7784-48a8-952d-0fb80a2ba4b5",
+      "id": "cfc4bf4c-e970-4c70-8500-05cb3f5f5443",
       "name": "Mandar pelo WhatsApp",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -131,7 +131,7 @@
           "queryReplacement": "={{ [ $('Enviar?').item.json.mensagem_id ] }}"
         }
       },
-      "id": "5b73b80a-1fd7-45b2-a59a-ab6e5ac3702c",
+      "id": "922fdb90-d0c4-4c4f-992f-8dd4a6eeae02",
       "name": "Marcar enviada",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -154,7 +154,7 @@
           "queryReplacement": "={{ [ $('Enviar?').item.json.mensagem_id, String($('Enviar?').item.json.missao_id || '') ] }}"
         }
       },
-      "id": "a44d9e78-7f90-4cc8-837c-0b803795d296",
+      "id": "28a801ea-8965-4b16-b6f8-624db2b0781e",
       "name": "Anotar a falha",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -180,7 +180,7 @@
           },
           "conditions": [
             {
-              "id": "87eb28f6-dcf8-419c-a771-9cef0c7c6db0",
+              "id": "c8b68aab-03a9-4df5-b358-0e0d2c664da0",
               "leftValue": "={{ $json.retida === true }}",
               "rightValue": "",
               "operator": {
@@ -194,7 +194,7 @@
         },
         "options": {}
       },
-      "id": "3c992964-106c-499e-a6c4-ee58f44ec4a5",
+      "id": "b2c5a6f9-1f7d-4195-9598-f7a01f9024d5",
       "name": "Retida na terceira?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -256,7 +256,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "b073f9c5-f214-4f85-835c-bd84eabbd3b3",
+      "id": "333b210e-2396-4618-99ae-85bd351886d4",
       "name": "Avisar: falha no envio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -276,7 +276,7 @@
           },
           "conditions": [
             {
-              "id": "32ce4ad2-ff1d-47ca-afd1-80ac4c9c5b7c",
+              "id": "6be3fd79-ed23-40a6-9b96-c14dbffd2b14",
               "leftValue": "={{ $json.acao === 'retida' }}",
               "rightValue": "",
               "operator": {
@@ -290,7 +290,7 @@
         },
         "options": {}
       },
-      "id": "0f0ecba1-563c-45e3-adbb-2e203e30151b",
+      "id": "63b3fda1-be60-49b1-b3f6-7b326f486ca2",
       "name": "Retida?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -352,7 +352,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "17ba40ad-b3f7-4ccc-8d88-bce7024f59cb",
+      "id": "4d1e44cb-85d4-492d-add5-ae61afcf0a35",
       "name": "Avisar: mensagem retida",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -372,7 +372,7 @@
           },
           "conditions": [
             {
-              "id": "6ab92124-b011-4b1e-9dc4-70de41c21ac8",
+              "id": "1b96da66-03bb-4459-9ff0-7ec86f4d8705",
               "leftValue": "={{ $json.acao === 'reescrever' && !!$json.entrada_id }}",
               "rightValue": "",
               "operator": {
@@ -386,7 +386,7 @@
         },
         "options": {}
       },
-      "id": "542dcdbc-7a56-430b-9072-8c5c5ce9bfb2",
+      "id": "275d7496-db9b-4fa0-a04f-7b6bf160d701",
       "name": "Escrever de novo?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -468,7 +468,7 @@
           "waitForSubWorkflow": false
         }
       },
-      "id": "f873e286-e711-40d9-ae48-02783eb155bc",
+      "id": "463b31df-3e95-4cce-a366-c7e84efedc35",
       "name": "Responder de novo (21)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,

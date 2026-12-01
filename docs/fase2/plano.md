@@ -549,9 +549,9 @@ flowchart TD
   da anterior. **A entrega 2 sai em dois PRs** (DEC-073): o A (o pipeline, o `001`, o `002` e os 00 a 03) e, em
   seguida, o B (o 04, o 05, o 30 e o 01 chamando o 30), com as credenciais pelo nome; o que depende de chave que ainda
   não existe fica pronto e desligado até ela existir.
-- **A entrega 3 sai em três PRs** (DEC-080): (1) a Evolution nova, os comandos 10 a 13, 15 e 16 e a leitura 18; (2) o
-  20 e o 22, com o webhook da instância e o segredo da DEC-047; (3) o 21, o 17 e o 23, com o 05 mandando ao 21. O 14
-  entra na entrega 4, com o 40. O PR 2 (DEC-083) traz o 20 a 23; o PR 3, o 17 e o 05 mandando ao 21.
+- **A entrega 3 sai em três PRs** (DEC-080, DEC-083): (1) a Evolution nova, os comandos 10 a 13, 15 e 16 e a leitura
+  18; (2) as conversas 20 a 23, com o webhook da instância e o segredo da DEC-047; (3) as ordens do Jean pelo WhatsApp
+  (o 17) e o 05 mandando ao 21 as mensagens que ficaram sem resposta da IA. O 14 entra na entrega 4, com o 40.
 - **A entrega 5 aplica a DEC-081 no `manuais/projeto.md`:** existe uma Maria Luísa só; o Projeto fala em primeira
   pessoa do que aconteceu no WhatsApp ("mandei", "ele me respondeu"), sempre a partir do registro no banco, nunca de
   memória, e o que não estiver registrado ela diz que não tem como saber. A mesma entrega escreve no manual os campos

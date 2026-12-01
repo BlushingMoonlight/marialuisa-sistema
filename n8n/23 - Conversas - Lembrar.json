@@ -8,7 +8,7 @@
         "height": 260,
         "width": 520
       },
-      "id": "04dd1751-071e-4ba6-b6cf-2a8e39c61b4f",
+      "id": "a09a3f07-4899-4ff3-865b-f71d570c356c",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -30,7 +30,7 @@
           ]
         }
       },
-      "id": "d960ca69-ed2f-44e1-b8a0-166c4fdff896",
+      "id": "f7054613-69de-4c2a-b78c-6ae753725259",
       "name": "Todo dia às 10h",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -45,7 +45,7 @@
         "query": "SELECT contato_id FROM ml.contatos_para_lembrar();",
         "options": {}
       },
-      "id": "c33427d1-45c6-47ca-a680-b4fdc3f7cecc",
+      "id": "45ee2255-f42d-427b-a16e-73c6908192f5",
       "name": "Quem lembrar",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -133,7 +133,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "4616ff45-b912-4b08-9ae5-a9d791e4b47b",
+      "id": "2abb02bd-702a-465c-bf84-51a021a1cff8",
       "name": "Perguntar à IA (21)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,

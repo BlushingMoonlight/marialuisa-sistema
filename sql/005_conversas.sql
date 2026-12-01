@@ -81,8 +81,20 @@ DECLARE
   mi       ml.missoes;
   v_msg    bigint;
   v_fixa   text;
+  v_novo   boolean;
 BEGIN
   IF COALESCE(p_hmac_conversa, '') !~ '^[0-9a-f]{64}$' THEN RAISE EXCEPTION 'conversa sem número'; END IF;
+  -- Num grupo, sem o telefone de quem escreveu, não dá para conferir a lista nem o opt-out da pessoa: não vai à IA, não
+  -- guarda o texto, e o Jean fica sabendo uma vez por dia por grupo (DEC-083).
+  IF p_grupo AND v_pessoa IS NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.numero_hmac = p_hmac_conversa AND m.contato_id IS NULL
+                   AND m.direcao = 'entrada' AND m.criada_em > now() - interval '24 hours') THEN
+      INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado)
+      VALUES (NULL, p_hmac_conversa, 'entrada', NULL, v_tipo, 'recebida');
+      RETURN jsonb_build_object('acao', 'nada', 'aviso', 'mensagem_sem_numero');
+    END IF;
+    RETURN jsonb_build_object('acao', 'nada');
+  END IF;
   v_pessoa := COALESCE(v_pessoa, p_hmac_conversa);
   c := CASE WHEN v_texto IS NULL THEN '{}'::jsonb ELSE ml.conferir_entrada(v_texto) END;
 
@@ -96,8 +108,10 @@ BEGIN
 
   -- O opt-out, de qualquer número (trava 1). No grupo, bloqueia a pessoa e para de escrever no grupo (trava 21).
   IF (c->>'sair')::boolean THEN
+    v_novo := NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = v_pessoa);
     PERFORM ml.registrar_saida(v_pessoa, CASE WHEN p_grupo THEN k.id END);
-    IF NOT p_grupo AND ml.pode_confirmar_saida() THEN
+    -- Confirma uma vez só: depois, silêncio (o fluxo, seção 4).
+    IF v_novo AND NOT p_grupo AND ml.pode_confirmar_saida() THEN
       RETURN jsonb_build_object('acao', 'confirmar_saida', 'texto', ml.texto_fixo('saida', NULL));
     END IF;
     RETURN jsonb_build_object('acao', 'nada');
@@ -136,7 +150,8 @@ BEGIN
       UPDATE ml.contatos SET estado = 'quer_fechar' WHERE id = k.id;
       RETURN jsonb_build_object('acao', 'fixa', 'mensagem_id', v_msg, 'contato_id', k.id, 'missao_id', mi.id, 'aviso', 'quer_fechar');
     END IF;
-    RETURN jsonb_build_object('acao', 'fixa', 'mensagem_id', v_msg, 'contato_id', k.id, 'missao_id', mi.id);
+    RETURN jsonb_build_object('acao', 'fixa', 'mensagem_id', v_msg, 'contato_id', k.id, 'missao_id', mi.id,
+                              'aviso', CASE WHEN mi.estado = 'parecer_pronto' THEN 'mensagem_depois_do_parecer' END);
   END IF;
 
   IF mi.estado = 'em_andamento' THEN
@@ -222,6 +237,10 @@ BEGIN
   IF NOT FOUND OR NOT k.ativo OR k.estado = 'saiu' OR mi.estado <> 'em_andamento' THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'fora_de_missao');
   END IF;
+  -- Chegou outra mensagem enquanto a IA respondia: vale só a resposta à mais nova (DEC-083).
+  IF p_mensagem IS NOT NULL AND EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = k.id AND x.direcao = 'entrada' AND x.id > p_mensagem) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'mais_nova');
+  END IF;
   IF p_mensagem IS NOT NULL THEN
     UPDATE ml.mensagens SET estado = 'recebida' WHERE id = p_mensagem AND contato_id = k.id AND estado = 'sem_resposta_ia';
   END IF;
@@ -242,9 +261,12 @@ BEGIN
       condicoes = COALESCE(EXCLUDED.condicoes, ml.campos_extraidos.condicoes), atualizado_em = now();
   END IF;
 
-  -- O estado, de uma lista fixa; a IA nunca marca "saiu" nem "sem resposta".
+  -- O estado, de uma lista fixa; a IA nunca marca "saiu" nem "sem resposta" e nunca rebaixa: "quer fechar" e
+  -- "precisa do Jean" só o Jean tira, e "proposta recebida" não volta a "respondeu".
   IF p_mensagem IS NOT NULL AND p_estado IN ('respondeu', 'proposta_recebida', 'quer_fechar', 'precisa_do_jean')
-     AND p_estado <> k.estado THEN
+     AND p_estado <> k.estado
+     AND NOT (k.estado IN ('quer_fechar', 'precisa_do_jean') AND p_estado IN ('respondeu', 'proposta_recebida'))
+     AND NOT (k.estado = 'proposta_recebida' AND p_estado = 'respondeu') THEN
     UPDATE ml.contatos SET estado = p_estado WHERE id = k.id;
     IF p_estado IN ('quer_fechar', 'precisa_do_jean') THEN v_aviso := p_estado; END IF;
   END IF;
@@ -280,17 +302,33 @@ AS $fn$
 DECLARE
   m   ml.mensagens;
   k   ml.contatos;
+  g   ml.estado_geral;
   r   jsonb;
   cs  jsonb;
   n   integer := 0;
 BEGIN
   PERFORM ml.fechar_encerradas();
-  FOR m IN SELECT * FROM ml.mensagens x WHERE x.estado = 'na_fila' AND x.direcao = 'saida'
+  -- Com o "parar tudo" ou o número fora, nada sai (travas 12 e 13): nem olha a fila.
+  SELECT * INTO g FROM ml.estado_geral WHERE id;
+  IF g.parado OR NOT g.numero_no_ar THEN RETURN; END IF;
+  -- Fica de fora o que já se sabe que espera (o lote sem aprovação, a missão parada), para não ocupar a vez de quem
+  -- pode sair. O que espera pelo horário volta para o fim da fila (tentou_em), e a vez passa (DEC-083).
+  FOR m IN SELECT x.* FROM ml.mensagens x
+             JOIN ml.contatos kk ON kk.id = x.contato_id
+             JOIN ml.missoes mm ON mm.id = kk.missao_id
+             LEFT JOIN ml.lotes ll ON ll.id = x.lote_id
+           WHERE x.estado = 'na_fila' AND x.direcao = 'saida'
              AND (x.tentou_em IS NULL OR x.tentou_em < now() - interval '5 minutes')
-           ORDER BY x.criada_em, x.id LIMIT GREATEST(p_limite, 1) * 10 FOR UPDATE SKIP LOCKED LOOP
+             AND (mm.estado IN ('em_andamento', 'encerrada') OR kk.estado = 'saiu' OR NOT kk.ativo)
+             AND (ll.id IS NULL OR ll.liberado OR ll.recusado)
+           ORDER BY x.tentou_em NULLS FIRST, x.criada_em, x.id LIMIT GREATEST(p_limite, 1) * 10
+           FOR UPDATE OF x SKIP LOCKED LOOP
     EXIT WHEN n >= p_limite;
     r := ml.liberar_envio(m.id);
-    CONTINUE WHEN NOT (r->>'liberar')::boolean;
+    IF NOT (r->>'liberar')::boolean THEN
+      UPDATE ml.mensagens SET tentou_em = now() WHERE id = m.id AND estado = 'na_fila';
+      CONTINUE;
+    END IF;
     SELECT * INTO k FROM ml.contatos WHERE id = m.contato_id;
     n := n + 1;
     IF m.lote_id IS NULL AND m.tipo = 'texto' AND m.criada_em < now() - interval '24 hours' THEN
@@ -342,7 +380,7 @@ COMMENT ON FUNCTION ml.falha_no_envio(bigint) IS 'Workflow 22: na terceira falha
 -- ---------------------------------------------------------------------------------------------------------------
 -- 5. O 23: quem pode receber um lembrete (a IA decide se vale, DEC-029 e DEC-031)
 -- ---------------------------------------------------------------------------------------------------------------
--- O contato que recebeu uma só mensagem, há mais de 2 dias, e não respondeu, numa missão em andamento e dentro do prazo
+-- O contato que recebeu uma só mensagem, entre 2 e 3 dias atrás, e não respondeu, numa missão em andamento e dentro do prazo
 -- de decisão. Um lembrete no máximo: depois dele, são duas mensagens sem resposta, e ninguém é lembrado de novo.
 CREATE OR REPLACE FUNCTION ml.contatos_para_lembrar()
 RETURNS TABLE (contato_id bigint)
@@ -355,10 +393,12 @@ AS $fn$
     AND NOT EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada')
     AND NOT EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = k.id AND f.estado = 'na_fila')
     AND (SELECT count(*) FROM ml.mensagens s WHERE s.contato_id = k.id AND s.estado = 'enviada') = 1
-    AND (SELECT max(s.enviada_em) FROM ml.mensagens s WHERE s.contato_id = k.id AND s.estado = 'enviada') < now() - interval '2 days'
+    -- Entre 2 e 3 dias depois: o 23, uma vez por dia, pergunta à IA uma vez só; se ela não quis lembrar, fica assim.
+    AND (SELECT max(s.enviada_em) FROM ml.mensagens s WHERE s.contato_id = k.id AND s.estado = 'enviada')
+        BETWEEN now() - interval '3 days' AND now() - interval '2 days'
   ORDER BY k.id;
 $fn$;
-COMMENT ON FUNCTION ml.contatos_para_lembrar() IS 'Workflow 23: quem recebeu uma só mensagem há mais de 2 dias e não respondeu; um lembrete no máximo (DEC-083).';
+COMMENT ON FUNCTION ml.contatos_para_lembrar() IS 'Workflow 23: quem recebeu uma só mensagem entre 2 e 3 dias atrás e não respondeu; a IA é perguntada uma vez, e há um lembrete no máximo (DEC-083).';
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 6. O 18: a "Ler conversa" passa a dizer o estado de cada mensagem. Na fila, retida ou descartada não saiu: o Projeto

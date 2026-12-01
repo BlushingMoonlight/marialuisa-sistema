@@ -78,6 +78,8 @@ BEGIN
   -- Chegou outra antes de a IA responder: a mais velha não responde.
   PERFORM ml.receber_mensagem((SELECT x FROM h WHERE n=2), (SELECT x FROM h WHERE n=2), false, 'Ah, e o frete é grátis', 'texto', '{}');
   ASSERT ml.contexto_da_resposta(e, NULL)->>'motivo' = 'mais_nova', 'a mais velha respondeu';
+  -- A resposta da mais velha, que chega depois, não é gravada.
+  ASSERT ml.gravar_resposta(e, k2, 'Resposta velha', NULL, NULL, NULL, 'respondeu')->>'motivo' = 'mais_nova', 'gravou a resposta da mais velha';
   e := (SELECT max(id) FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'entrada');
   -- O que a IA devolve: a resposta na fila, os campos e o estado; preço que não é número fica de fora.
   r := ml.gravar_resposta(e, k2, 'Obrigada! Qual a forma de pagamento?', '25,00', '2026-12-20', 'frete grátis', 'proposta_recebida');
@@ -87,6 +89,8 @@ BEGIN
   ASSERT (SELECT preco FROM ml.campos_extraidos WHERE contato_id = k2) = 25 AND (SELECT estado FROM ml.contatos WHERE id = k2) = 'proposta_recebida', 'a IA marcou saiu ou apagou o preço';
   r := ml.gravar_resposta(e, k2, 'Vou ver com quem decide.', NULL, NULL, NULL, 'precisa_do_jean');
   ASSERT r->>'aviso' = 'precisa_do_jean', 'sem aviso de precisa do Jean';
+  PERFORM ml.gravar_resposta(e, k2, '', NULL, NULL, NULL, 'respondeu');
+  ASSERT (SELECT estado FROM ml.contatos WHERE id = k2) = 'precisa_do_jean', 'a IA rebaixou o estado';
 
   -- A conferência de saída retém (emoji, trava 6) e a resposta com mais de 24 horas é escrita de novo.
   PERFORM ml.enfileirar_resposta(k2, 'Combinado 🙂', 'texto');
@@ -111,7 +115,13 @@ BEGIN
   PERFORM ml.enfileirar_resposta(k1, 'Mais uma', 'texto');
   r := ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'Não quero mais receber mensagens', 'texto', '{}');
   ASSERT r->>'acao' = 'confirmar_saida' AND r->>'texto' = ml.texto_fixo('saida', NULL), 'opt-out: ' || r::text;
+  ASSERT ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'pare', 'texto', '{}')->>'acao' = 'nada', 'confirmou duas vezes';
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k1) = 'saiu' AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k1 AND estado = 'na_fila'), 'opt-out sem efeito';
+  -- Num grupo, sem o telefone de quem escreveu: não vai à IA, não guarda o texto, avisa uma vez.
+  r := ml.receber_mensagem(NULL, (SELECT x FROM h WHERE n=3), true, 'quanto fica?', 'texto', '{}');
+  ASSERT r->>'acao' = 'nada' AND r->>'aviso' = 'mensagem_sem_numero', 'grupo sem o telefone: ' || r::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE texto = 'quanto fica?'), 'guardou o texto sem o telefone';
+  ASSERT ml.receber_mensagem(NULL, (SELECT x FROM h WHERE n=3), true, 'oi', 'texto', '{}')->>'aviso' IS NULL, 'avisou duas vezes';
   r := ml.receber_mensagem((SELECT x FROM h WHERE n=12), (SELECT x FROM h WHERE n=3), true, 'me tira dessa lista', 'texto', '{}');
   ASSERT r->>'acao' = 'nada' AND (SELECT estado FROM ml.contatos WHERE id = g) = 'saiu', 'grupo: ' || r::text;
   ASSERT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = (SELECT x FROM h WHERE n=12)), 'a pessoa do grupo não foi bloqueada';
@@ -137,13 +147,41 @@ BEGIN
   SELECT id INTO k1 FROM ml.contatos WHERE numero_hmac = (SELECT x FROM h WHERE n=1);
   PERFORM ml.marcar_enviada((SELECT mensagem_id FROM ml.fila_para_enviar(5, '{}') LIMIT 1));
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos_para_lembrar()), 'lembrou antes de 2 dias';
-  UPDATE ml.mensagens SET enviada_em = now() - interval '3 days' WHERE contato_id = k1;
+  UPDATE ml.mensagens SET enviada_em = now() - interval '60 hours' WHERE contato_id = k1;
   ASSERT (SELECT contato_id FROM ml.contatos_para_lembrar()) = k1, 'não lembrou';
   ASSERT (ml.contexto_da_resposta(NULL, k1)->>'ok')::boolean, 'sem contexto para lembrar';
   r := ml.gravar_resposta(NULL, k1, 'Oi, conseguiu ver?', NULL, NULL, NULL, NULL);
   PERFORM ml.marcar_enviada((SELECT mensagem_id FROM ml.fila_para_enviar(5, '{}') LIMIT 1));
-  UPDATE ml.mensagens SET enviada_em = now() - interval '3 days' WHERE contato_id = k1;
+  UPDATE ml.mensagens SET enviada_em = now() - interval '60 hours' WHERE contato_id = k1;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos_para_lembrar()), 'lembrou duas vezes';
+  -- Depois de 3 dias, a IA não é perguntada de novo.
+  DELETE FROM ml.mensagens WHERE contato_id = k1 AND texto = 'Oi, conseguiu ver?';
+  UPDATE ml.mensagens SET enviada_em = now() - interval '4 days' WHERE contato_id = k1;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos_para_lembrar()), 'perguntou à IA depois do terceiro dia';
+END
+$t$;
+ROLLBACK;
+
+-- A fila não trava: 60 mensagens que esperam (a missão pausada) não tiram a vez da que pode sair (DEC-083).
+BEGIN;
+CREATE TEMP TABLE h AS SELECT n, encode(sha256(convert_to('fila' || n, 'UTF8')), 'hex') AS x FROM generate_series(1, 3) n;
+DO $t$
+DECLARE r jsonb; m1 bigint; k1 bigint; k2 bigint; i int;
+BEGIN
+  UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
+  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+    jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7801','numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')), 'Oi');
+  m1 := (r->>'missao_id')::bigint;
+  SELECT id INTO k1 FROM ml.contatos WHERE missao_id = m1;
+  PERFORM ml.encerrar_missao(m1, 'pausar', false, '{}');
+  FOR i IN 1..60 LOOP PERFORM ml.enfileirar_resposta(k1, 'Espera ' || i, 'texto'); END LOOP;
+  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+    jsonb_build_array(jsonb_build_object('tipo','empresa','nome','B','numero','11 3456-7802','numero_hmac',(SELECT x FROM h WHERE n=2),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')), 'Olá');
+  SELECT id INTO k2 FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint;
+  ASSERT (SELECT count(*) FROM ml.fila_para_enviar(5, '{}') f WHERE f.contato_id = k2 AND f.acao = 'enviar') = 1, 'a fila travou';
+  -- Com o "parar tudo", a fila nem é olhada.
+  UPDATE ml.estado_geral SET parado = true WHERE id;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, '{}')), 'saiu com o parar tudo';
 END
 $t$;
 ROLLBACK;
