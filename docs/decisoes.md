@@ -4,7 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-034**.
+Próximo número livre: **DEC-035**.
+
+## DEC-034 — A Evolution dela é própria, no projeto dela do Dokploy
+
+01/12/2026. Decisão do Jean. **Substitui a parte da Evolution compartilhada da DEC-011.**
+
+- **Nada de ligação entre projetos** (o Jean): cada projeto é independente. A Maria Luísa não usa a Evolution do
+  RXSync; ela tem **uma Evolution própria, no projeto `ml` do Dokploy**, ao lado do n8n dela, e a instância dela nasce
+  nesse serviço.
+- O n8n dela já está de pé no projeto `ml` (01/12/2026): template "n8n with Postgres", versão fixa 2.40.5, fuso de
+  Brasília e sem guardar execuções (sucesso, erro e manual), endereço automático com HTTPS e o conector `n8n Maria
+  Luísa` no Claude, só leitura até os 6 comandos do ADR 0009 existirem. A Evolution entra na Fase 2 dela, junto com o
+  chip (DEC-027).
+- **Continua:** o n8n dela usa **só o token da instância dela**; a chave geral da Evolution dela fica só no Dokploy e
+  nunca entra no n8n nem no repositório (trava 17).
+- **Por quê:** isolamento. Ela conversa com muitos desconhecidos (risco de bloqueio aceito, DEC-011); um problema no
+  número ou na Evolution dela não pode atingir as clínicas do RXSync, e mexer na Evolution dela deixa de ser recurso
+  compartilhado. A VPS continua sendo uma só: o que mexe na VPS (e não no projeto `ml`) ainda é recurso compartilhado.
+- **Custo aceito:** um pouco mais de memória na VPS e mais um serviço para manter atualizado.
 
 ## DEC-033 — A resposta a "é pessoa ou robô?" diz que ela é uma IA
 
@@ -218,11 +236,11 @@ Q-006~~ (DEC-030 e DEC-022).
 ## DEC-011 — O canal: WhatsApp pela Evolution, com número e chip só dela
 
 01/12/2026. Decisão do Jean. **A parte dos limites e do aquecimento foi substituída pela DEC-020**; o chip é a
-DEC-027.
+DEC-027; **a parte da Evolution compartilhada foi substituída pela DEC-034** (a Evolution é própria, no projeto `ml`).
 
 - WhatsApp pela Evolution (não oficial; **risco de bloqueio aceito**), com um número e um chip só dela no começo.
-- Ela usa **só o token da instância dela, nunca a chave geral**. A Evolution fica na VPS compartilhada: recurso
-  compartilhado, pare e pergunte antes de mexer.
+- Ela usa **só o token da instância dela, nunca a chave geral**. ~~A Evolution fica na VPS compartilhada: recurso
+  compartilhado, pare e pergunte antes de mexer~~ (substituído pela DEC-034: a Evolution é própria).
 - ~~Limites de envio por dia e por hora, mais o aquecimento do número~~ (substituído pela DEC-020).
 
 ## DEC-010 — Os contatos: empresas e pessoas, com opt-out, horário e origem
