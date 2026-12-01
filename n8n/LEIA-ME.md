@@ -80,4 +80,8 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 | 15 - Comandos - Mudar avisos | Webhook, pelo Projeto | `ml.mudar_avisos` (DEC-028) |
 | 16 - Comandos - Números que ela não responde | Webhook, pelo Projeto | Normaliza o número e o do Jean, calcula os HMACs; `ml.mudar_nao_responder` (trava 28) |
 | 18 - Comandos - Leitura do Projeto | MCP Server Trigger (caminho guardado), no conector "n8n Maria Luísa (leitura)" | As ferramentas "Ler estado" e "Ler conversa", com a credencial da leitura e as consultas fixas (DEC-066) |
+| 20 - Conversas - Receber mensagem | Webhook da Evolution (caminho guardado) | Normaliza os números e calcula os HMACs; `ml.receber_mensagem` decide (a lista, o opt-out, o contato, as palavras fixas); transcreve o áudio de contato; confirma o opt-out na hora; chama o 21 e o 30 (DEC-083) |
+| 21 - Conversas - Responder | Chamado pelo 20, pelo 22 e pelo 23 | A IA sem ferramentas: o Claude (Sonnet 5.5) ou, na reserva, a OpenAI; resposta num JSON fixo; `ml.somar_uso` e `ml.gravar_resposta`; avisa a reserva, a parada, os 80%, quer fechar e precisa do Jean (DEC-069, DEC-083) |
+| 22 - Conversas - Enviar | A cada minuto | `ml.fila_para_enviar` (liberar e conferir); manda pela Evolution; retida avisa; 3 tentativas; a resposta velha volta ao 21 (DEC-083) |
+| 23 - Conversas - Lembrar | Todo dia às 10h07; desligado até a chave do Claude | `ml.contatos_para_lembrar`; o 21 decide se vale um lembrete (DEC-031) |
 | 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento | Monta o aviso de uma lista fixa; manda pelo WhatsApp com o número no ar ou pelo e-mail do Resend; anota em `ml.avisos` (DEC-078); leva ao Jean o código do lote que espera aprovação (DEC-080) |

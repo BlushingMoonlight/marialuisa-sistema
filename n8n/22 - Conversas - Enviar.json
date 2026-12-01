@@ -1,0 +1,601 @@
+{
+  "name": "22 - Conversas - Enviar",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Enviar (22)\n\nA cada minuto, até 5 mensagens da fila. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote, janela e horário) e pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: manda pela instância dela; a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **reescrever**: a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu); o 21 escreve de novo, com a conversa atual.",
+        "height": 360,
+        "width": 520
+      },
+      "id": "702fd43d-9879-49cc-a001-fbce3f727261",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "3b008a99-708c-41f4-a165-a9c99078f0d2",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM ml.fila_para_enviar(5, ARRAY[$1, $2]);",
+        "options": {
+          "queryReplacement": "={{ [ $env.ML_JEAN_WHATSAPP || '', $env.ML_JEAN_EMAIL || '' ] }}"
+        }
+      },
+      "id": "ba4987e7-d6eb-4bce-9808-836e032e2883",
+      "name": "Pegar a fila",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b695bd0f-e584-4f84-8360-1ad6a277803d",
+              "leftValue": "={{ $json.acao === 'enviar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d08a6d6a-0778-4af0-a99c-05bd7bfe1c16",
+      "name": "Enviar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/message/sendText/maria-luisa",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $json.destino, text: $json.texto, delay: 1200 }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "cfc4bf4c-e970-4c70-8500-05cb3f5f5443",
+      "name": "Mandar pelo WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MABE8Sna1oYIz2zJ",
+          "name": "Evolution (instância maria-luisa)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_enviada($1::bigint);",
+        "options": {
+          "queryReplacement": "={{ [ $('Enviar?').item.json.mensagem_id ] }}"
+        }
+      },
+      "id": "922fdb90-d0c4-4c4f-992f-8dd4a6eeae02",
+      "name": "Marcar enviada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.falha_no_envio($1::bigint) AS retida, $2 AS missao_id;",
+        "options": {
+          "queryReplacement": "={{ [ $('Enviar?').item.json.mensagem_id, String($('Enviar?').item.json.missao_id || '') ] }}"
+        }
+      },
+      "id": "28a801ea-8965-4b16-b6f8-624db2b0781e",
+      "name": "Anotar a falha",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        180
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c8b68aab-03a9-4df5-b358-0e0d2c664da0",
+              "leftValue": "={{ $json.retida === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2c5a6f9-1f7d-4195-9598-f7a01f9024d5",
+      "name": "Retida na terceira?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'mensagem_retida' }}",
+            "missao_id": "={{ $json.missao_id }}",
+            "detalhe": "={{ 'falha_no_envio' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "333b210e-2396-4618-99ae-85bd351886d4",
+      "name": "Avisar: falha no envio",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6be3fd79-ed23-40a6-9b96-c14dbffd2b14",
+              "leftValue": "={{ $json.acao === 'retida' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "63b3fda1-be60-49b1-b3f6-7b326f486ca2",
+      "name": "Retida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'mensagem_retida' }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ $json.motivo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "4d1e44cb-85d4-492d-add5-ae61afcf0a35",
+      "name": "Avisar: mensagem retida",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1b96da66-03bb-4459-9ff0-7ec86f4d8705",
+              "leftValue": "={{ $json.acao === 'reescrever' && !!$json.entrada_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "275d7496-db9b-4fa0-a04f-7b6bf160d701",
+      "name": "Escrever de novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'responder' }}",
+            "mensagem_id": "={{ String($json.entrada_id) }}",
+            "contato_id": "={{ String($json.contato_id) }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "463b31df-3e95-4cce-a366-c7e84efedc35",
+      "name": "Responder de novo (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        540
+      ]
+    }
+  ],
+  "connections": {
+    "Pegar a fila": {
+      "main": [
+        [
+          {
+            "node": "Enviar?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Retida?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Escrever de novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Pegar a fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar?": {
+      "main": [
+        [
+          {
+            "node": "Mandar pelo WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Mandar pelo WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Marcar enviada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar a falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar a falha": {
+      "main": [
+        [
+          {
+            "node": "Retida na terceira?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retida na terceira?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: falha no envio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Retida?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: mensagem retida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Escrever de novo?": {
+      "main": [
+        [
+          {
+            "node": "Responder de novo (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": false,
+    "errorWorkflow": "nome:01 - Sistema - Falhas"
+  }
+}

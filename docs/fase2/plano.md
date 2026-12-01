@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-081; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-083; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -188,9 +188,11 @@ DEC-077)**
    (Header Auth, cabeçalho `apikey`), no lugar do `trocar-depois` (DEC-078). A chave geral nunca entra no n8n
    (trava 17). **Feito em 01/12/2026**; o 04 foi ligado por PR (DEC-080), e antes de o número ser conectado ele não muda
    nada nem avisa.
-7. Configurar o webhook da instância para o endereço do workflow 20 (passo 3), só com o evento de mensagem que chega,
-   sempre com um segredo que o 20 confere (DEC-047): o cabeçalho próprio, se a v2.3.8 mandar; senão, um caminho longo
-   e aleatório no endereço do 20, guardado no Bitwarden.
+7. **O webhook da instância** (depois do Merge do PR das conversas, DEC-047, DEC-083): no n8n, abrir o **20 - Conversas
+   - Receber mensagem**, nó "Receber da Evolution", e copiar o "Production URL" para o Bitwarden ("Endereço do webhook
+   da Maria Luísa"). No gerenciador da Evolution, instância `maria-luisa` › Events › Webhook: ligado, esse endereço,
+   "Webhook by events" desligado, **"Webhook Base64" ligado** (a foto e o áudio chegam junto) e só o evento
+   `MESSAGES_UPSERT`. O segredo é o caminho longo e aleatório; o 20 confere também a instância.
 
 **1.6 A API do Claude e a OpenAI do áudio e da reserva (o Jean)** (DEC-055, DEC-056, DEC-069)
 
@@ -332,10 +334,10 @@ no banco** (DEC-037), como no Toada.
 | 16 - Comandos - Números que ela não responde | MCP (o 7º comando, no ADR 0009 desde 01/12/2026, DEC-060) e chamado pelo 17 (o gatilho para o 17 entra com ele, DEC-080) | `nao_responder` | `nao_responder` (pela `ml.mudar_nao_responder`, que recusa o número do Jean), `comandos` |
 | 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só para conversa individual com o número do Jean (DEC-061); nunca exposto | `ordens_pendentes`, a cópia do `manuais/projeto.md` em `manuais`, `estado_geral` (a reserva) | `uso_ia`, `estado_geral` (a reserva); a IA traduz a ordem num dos comandos 10 a 16, em formato fixo; as que enviam ou mudam listas (inclusive retomar e encerrar) ficam em `ordens_pendentes` até o "pode" com o código, em 15 minutos; responde só no chat do Jean, fora da fila; `comandos` |
 | 18 - Comandos - Leitura do Projeto | MCP Server Trigger, no conector "n8n Maria Luísa (leitura)" (DEC-066); responde na hora | as ferramentas "Ler estado" (`ml.ler_estado()`, com as recusas de cada comando desde o `004`) e "Ler conversa" (`ml.ler_conversa(contato)`), com o usuário `ml_leitura`; as duas consultas são fixas (DEC-080) | nada (nem `comandos`) |
-| 20 - Conversas - Receber mensagem | Webhook da Evolution, com o segredo (DEC-047) | `estado_geral`, `bloqueios`, `contatos`, `missoes` | `mensagens`, `bloqueios`, `contatos`, `uso_ia` (o classificador) (normaliza o número; se for o do Jean, chama o 17; se estiver na lista (pela `ml.registrar_ignorado`), descarta; depois, as 4 conferências fixas antes da IA e a confirmação do opt-out pela `ml.pode_confirmar_saida`) |
-| 21 - Conversas - Responder | Chamado pelo 20, pelo 23 e pelo 05 | `manuais`, `missoes`, a conversa, `estado_geral` (a reserva) | `mensagens` (na fila, ou a que chegou marcada "sem resposta da IA" se as duas IAs pararam), `campos_extraidos`, `uso_ia`, `estado_geral` (a reserva e a parada); chama o 30 quando a reserva ou a parada mudam |
-| 22 - Conversas - Enviar | A cada minuto | `estado_geral`, `bloqueios`, `missoes`, `lotes`, `contatos` | `mensagens` (enviada, retida ou descartada); chama o 30 se retém |
-| 23 - Conversas - Lembrar | Todo dia às 10h | `contatos`, `missoes`, `estado_geral` (a reserva) | chama o 21 com "lembrar ou não" (DEC-031); `uso_ia` |
+| 20 - Conversas - Receber mensagem | Webhook da Evolution, com o caminho como segredo (DEC-047, DEC-083) | `estado_geral`, `bloqueios`, `contatos`, `missoes`, `nao_responder` (só pela função) | `mensagens`, `bloqueios`, `contatos`, `numeros_citados`, pela `ml.receber_mensagem` (normaliza o número; o do Jean vai ao 17, quando ele existir; depois, a lista, o opt-out, o contato de missão e as palavras fixas; o áudio de um contato é transcrito pela OpenAI); a confirmação do opt-out sai na hora; chama o 21 e o 30. O classificador extra (Haiku) fica para depois das primeiras missões: as palavras fixas valem sozinhas |
+| 21 - Conversas - Responder | Chamado pelo 20, pelo 22 (a resposta velha), pelo 23 e, no PR 3, pelo 05 | `manuais`, `missoes`, a conversa, `estado_geral` (a reserva) | `mensagens` (na fila, ou a que chegou marcada "sem resposta da IA" se as duas IAs pararam), `campos_extraidos`, `contatos` (o estado), `uso_ia`, `estado_geral` (a reserva e a parada), pela `ml.contexto_da_resposta` e pela `ml.gravar_resposta`; chama o 30 quando a reserva ou a parada mudam, nos 80% e em "quer fechar" e "precisa do Jean" (DEC-083) |
+| 22 - Conversas - Enviar | A cada minuto, até 5 | `estado_geral`, `bloqueios`, `missoes`, `lotes`, `contatos`, pela `ml.fila_para_enviar` (a `ml.liberar_envio` e a `ml.conferir_saida`) | `mensagens` (enviada, retida ou descartada; 3 tentativas); chama o 30 se retém e o 21 para a resposta com mais de 24 horas (DEC-083) |
+| 23 - Conversas - Lembrar | Todo dia às 10h07; **desligado** até a chave do Claude (DEC-083) | `contatos`, `missoes`, `mensagens`, pela `ml.contatos_para_lembrar` | chama o 21 com "lembrar ou não" (DEC-031); um lembrete no máximo; `uso_ia` |
 | 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento de uma lista fixa | o canal (`ml.canal_do_aviso`: WhatsApp com o número no ar; senão, e-mail) | manda pelo WhatsApp (se falhar, pelo e-mail do Resend) e anota em `avisos` (`ml.registrar_aviso`); o texto sai de uma lista fixa, sem conversa (DEC-078); o código do lote que espera aprovação só vai ao Jean por aqui (`lote_para_aprovar`, DEC-080) |
 | 31 - Avisos - Resumo | De hora em hora; manda só nas missões com resumo pedido, na hora escolhida | `missoes`, `avisos_preferencias` | `avisos` |
 | 40 - Parecer - Montar parecer | Chamado pelo 14 e pelo 41 | `campos_extraidos`, `contatos`, `estado_geral` (a reserva) | `pareceres`, `missoes`, `uso_ia`, `estado_geral` (a reserva) |
@@ -547,9 +549,9 @@ flowchart TD
   da anterior. **A entrega 2 sai em dois PRs** (DEC-073): o A (o pipeline, o `001`, o `002` e os 00 a 03) e, em
   seguida, o B (o 04, o 05, o 30 e o 01 chamando o 30), com as credenciais pelo nome; o que depende de chave que ainda
   não existe fica pronto e desligado até ela existir.
-- **A entrega 3 sai em três PRs** (DEC-080): (1) a Evolution nova, os comandos 10 a 13, 15 e 16 e a leitura 18; (2) o
-  20 e o 22, com o webhook da instância e o segredo da DEC-047; (3) o 21, o 17 e o 23, com o 05 mandando ao 21. O 14
-  entra na entrega 4, com o 40.
+- **A entrega 3 sai em três PRs** (DEC-080, DEC-083): (1) a Evolution nova, os comandos 10 a 13, 15 e 16 e a leitura
+  18; (2) as conversas 20 a 23, com o webhook da instância e o segredo da DEC-047; (3) as ordens do Jean pelo WhatsApp
+  (o 17) e o 05 mandando ao 21 as mensagens que ficaram sem resposta da IA. O 14 entra na entrega 4, com o 40.
 - **A entrega 5 aplica a DEC-081 no `manuais/projeto.md`:** existe uma Maria Luísa só; o Projeto fala em primeira
   pessoa do que aconteceu no WhatsApp ("mandei", "ele me respondeu"), sempre a partir do registro no banco, nunca de
   memória, e o que não estiver registrado ela diz que não tem como saber. A mesma entrega escreve no manual os campos

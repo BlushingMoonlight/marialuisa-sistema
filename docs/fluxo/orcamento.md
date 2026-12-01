@@ -215,6 +215,21 @@ flowchart TD
   `em_nome_de` da missão, o contexto verdadeiro que o Jean confirmou no briefing; nunca inventa empresa, CNPJ nem
   pessoa, e os dados para a nota vão na hora de fechar, que é do Jean (DEC-032).
 
+O que a construção decidiu nesta seção (DEC-083):
+
+- A ordem acima fica no banco, numa função só, que diz ao n8n o que fazer.
+- Até as ordens do Jean pelo WhatsApp existirem (o 17), a mensagem do número dele não faz nada.
+- Mensagem sem o telefone de quem escreveu não vai à IA, e o Jean fica sabendo.
+- De fora de missão: o Jean fica sabendo uma vez por dia por número, sem o texto.
+- O áudio só é transcrito quando vem de um contato de missão. Um "pare" falado por quem não é contato não vira bloqueio
+  (ela não escreve a quem não está numa missão).
+- O opt-out num grupo não é confirmado no grupo: o bloqueio vale e ela para de escrever no grupo.
+- Duas mensagens seguidas do contato: a IA responde só à mais nova, lendo as duas.
+- A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);
+  "saiu" e "sem resposta" nunca vêm dela.
+- A resposta da IA que ficou mais de 24 horas na fila é escrita de novo, com a conversa atual.
+- O lembrete: uma vez só, a quem recebeu uma mensagem há mais de 2 dias e não respondeu, e só se a IA achar que vale.
+
 Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, `proposta_recebida`, `quer_fechar`,
 `precisa_do_jean`, `sem_resposta`, `saiu`.
 
