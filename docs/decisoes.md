@@ -4,7 +4,68 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-082**.
+Próximo número livre: **DEC-084**.
+
+## DEC-083 — As conversas: receber, responder, enviar e lembrar (os workflows 20 a 23)
+
+01/12/2026. Escolhas do Claude ao construir o PR 2 da entrega 3 (DEC-080); o Jean pode mudar qualquer uma por DEC nova.
+
+- **O segredo do webhook é o caminho** (a segunda forma da DEC-047): o endereço do 20 é longo, aleatório e só no n8n e
+  no Bitwarden (DEC-071), porque daqui não dá para confirmar que a v2.3.8 manda um cabeçalho próprio. O 20 confere
+  também a instância (`maria-luisa`) e o evento (só a mensagem nova); o resto ele descarta sem guardar.
+- **A ordem do fluxo fica no banco**, numa função só (`ml.receber_mensagem`, `sql/005_conversas.sql`): a lista dos que
+  ela não responde, o opt-out, o contato de missão e as palavras fixas (pessoa ou robô, para quem é, fechar). O 20 só
+  normaliza, calcula os HMACs e faz o que a função manda.
+- **O número do Jean** (o exato, em conversa individual, DEC-061) não entra nas conversas: até o 17 existir (o PR 3
+  da entrega 3), a mensagem dele pelo WhatsApp não faz nada.
+- **Mensagem sem o telefone** (só o identificador interno do WhatsApp): não vai à IA, e o Jean é avisado.
+- **De fora de missão:** não responde e não guarda o texto; anota só que houve mensagem e avisa o Jean uma vez por dia
+  por número.
+- **O áudio** só é transcrito (OpenAI, `gpt-transcribe`) quando vem de um contato de missão, fora da lista dos que ela
+  não responde; o de fora não sai do n8n. **Risco escrito:** um "pare" falado por quem não é contato de missão não vira
+  bloqueio (ela não escreve a quem não está numa missão, e o "criar missão" recusa o número que só apareceu numa
+  conversa). Os números citados no áudio transcrito também são anotados (trava 9).
+- **A foto** vai à IA junto com a mensagem (até uns 10 MB); figurinha, vídeo, documento e reação ficam fora por enquanto.
+  A Evolution manda a foto e o áudio em base64 porque o webhook da instância fica com "Base64" ligado.
+- **Opt-out num grupo:** grava o bloqueio da pessoa e para de escrever no grupo, sem confirmar no grupo.
+- **As respostas fixas** têm o texto no banco (`ml.texto_fixo`): a de pessoa ou robô diz que é uma assistente virtual,
+  uma IA, e para quem trabalha (o `em_nome_de`, DEC-033); a de para quem é dá o `em_nome_de` e deixa os dados da nota
+  para o fechamento (DEC-032); a de fechar diz que vai confirmar (DEC-002) e avisa o Jean. Saem pela fila, como as da
+  IA; só a confirmação do opt-out sai na hora.
+- **A IA das conversas** (o 21): o Claude Sonnet 5.5 com o esforço baixo (resposta curta de WhatsApp) e a saída num
+  JSON fixo (a resposta, o preço, o prazo, as condições e o estado de uma lista fechada), conferido pelo banco; a OpenAI
+  (`gpt-6.2-sol`) com o mesmo pedido nos dias de reserva (DEC-069). Sem ferramentas (trava 8). O manual fica em cache
+  no Claude. Não usa o "fallback" automático da API para outro modelo: uma recusa do modelo vira falha no 01, e a
+  mensagem fica sem resposta.
+- **As falhas da IA:** só o erro de cobrança do Claude liga a reserva (DEC-069); outra falha tenta de novo em 30
+  segundos, uma vez, e depois abre a falha no 01 (a mensagem fica sem resposta, e o Jean vê pela "Ler estado"). A
+  OpenAI fora depois de uma nova tentativa (ou sem limite de gasto, trava 27) para a IA: a mensagem fica "sem resposta
+  da IA" e o Jean é avisado uma vez. Mandá-las de novo ao 21 quando a IA voltar entra com o 05, no PR 3.
+- **Duas mensagens seguidas do contato:** a IA responde só à mais nova, lendo as duas.
+- **A IA nunca marca "saiu" nem "sem resposta"**: o estado que ela devolve é de uma lista fechada (respondeu, proposta
+  recebida, quer fechar, precisa do Jean); "quer fechar" e "precisa do Jean" avisam o Jean na hora (a preferência de
+  aviso da missão entra com o resumo, na entrega 4).
+- **O envio** (o 22): a cada minuto, até 5 mensagens, cada uma liberada pela `ml.liberar_envio` e conferida pela
+  `ml.conferir_saida` antes de sair; a retida avisa o Jean com o motivo; a Evolution que não aceita tenta de novo em
+  5 minutos e, na terceira falha, retém e avisa. A resposta da IA que ficou mais de 24 horas na fila (a missão pausou,
+  o número caiu) é descartada e escrita de novo, com a conversa atual. Os dados do Jean da conferência vêm da
+  `ML_JEAN_WHATSAPP` e da `ML_JEAN_EMAIL`.
+- **O lembrete** (o 23): todo dia às 10h07, quem recebeu uma só mensagem há mais de 2 dias e não respondeu, dentro do
+  prazo de decisão; a IA decide se vale lembrar. Um lembrete no máximo. O 23 fica **desligado** até a chave do Claude
+  (como o 05). Quem não respondeu até o prazo fica "sem resposta" pelo 41, na entrega 4.
+- **A "Ler conversa" diz o estado de cada mensagem** (enviada, na fila, retida, descartada): o Projeto só diz que
+  mandou o que está como enviada (DEC-081).
+- **Os avisos novos** (quer fechar, precisa do Jean, mensagem retida, de fora, depois do parecer, sem o número) falam
+  em primeira pessoa (DEC-081).
+
+## DEC-082 — O risco do Webhook do 10 fica aceito; o "aprovar antes" segue opcional
+
+01/12/2026. Resposta do Jean ao risco escrito na DEC-080.
+
+- **O lote não nasce preso até o código:** o "aprovar antes" continua opcional, escolhido em cada missão.
+- **O risco fica aceito, escrito:** quem tiver o caminho do Webhook do 10 consegue criar uma missão sem "aprovar
+  antes" com um texto escolhido por ele, que sai do número dela. O que segura é o que a DEC-080 lista: o caminho só no
+  n8n, as recusas do "criar missão", a fila com o horário, a conferência de saída do 22 e o "parar tudo".
 
 ## DEC-081 — Uma Maria Luísa só: o Projeto fala em primeira pessoa do que aconteceu no WhatsApp
 
@@ -68,7 +129,7 @@ da entrega 3. Substitui a parte do endereço da Evolution da DEC-078.
   (contato sem origem, número de conversa, bloqueado, na lista dos que ela não responde), a fila com o horário, a
   conferência de saída do 22 e o "parar tudo". Com "aprovar antes", o código do lote segura também. Se o Jean quiser
   fechar de vez, a saída é todo lote nascer preso até o código (uma DEC nova); até lá, o "aprovar antes" continua
-  sendo escolha dele em cada missão.
+  sendo escolha dele em cada missão. **O Jean aceitou o risco e manteve o "aprovar antes" opcional (DEC-082).**
 - **O código do lote passa pela execução do 10 e do 30**, que não são guardadas (trava 14). O vigia passa a desligar o
   workflow vivo que guarde execução (`regras_n8n.mjs`), para o código e o texto das conversas não ficarem no n8n.
 - **Se o aviso com o código não chegar** (o WhatsApp e o e-mail falharem juntos), o lote fica preso: o Projeto não vê o

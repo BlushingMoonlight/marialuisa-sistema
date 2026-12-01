@@ -1,0 +1,179 @@
+{
+  "name": "23 - Conversas - Lembrar",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato.\n\n**Fica desligado** até a chave do Claude entrar na credencial (como o 05).",
+        "height": 260,
+        "width": 520
+      },
+      "id": "04dd1751-071e-4ba6-b6cf-2a8e39c61b4f",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 10,
+              "triggerAtMinute": 7
+            }
+          ]
+        }
+      },
+      "id": "d960ca69-ed2f-44e1-b8a0-166c4fdff896",
+      "name": "Todo dia às 10h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT contato_id FROM ml.contatos_para_lembrar();",
+        "options": {}
+      },
+      "id": "c33427d1-45c6-47ca-a680-b4fdc3f7cecc",
+      "name": "Quem lembrar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'lembrar' }}",
+            "mensagem_id": "={{ '' }}",
+            "contato_id": "={{ String($json.contato_id) }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "4616ff45-b912-4b08-9ae5-a9d791e4b47b",
+      "name": "Perguntar à IA (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Todo dia às 10h": {
+      "main": [
+        [
+          {
+            "node": "Quem lembrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem lembrar": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à IA (21)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": false,
+    "errorWorkflow": "nome:01 - Sistema - Falhas"
+  }
+}
