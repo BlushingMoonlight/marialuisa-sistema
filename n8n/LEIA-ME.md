@@ -16,7 +16,10 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
 - **Referência pelo nome:** o workflow de erro se escreve `"errorWorkflow": "nome:01 - Sistema - Falhas"`, e um
   sub-workflow, `"nome:NN - Área - Nome"`. Na publicação, o nome vira o código do n8n.
 - **O que depende de uma chave que ainda não existe** fica pronto e desligado (`"active": false`) até ela existir
-  (DEC-073).
+  (DEC-073); a credencial existe desde já, com o valor provisório `trocar-depois`, para a publicação a achar pelo nome
+  (DEC-078).
+- **A ordem da publicação** segue quem chama quem (o 01 chama o 30, então o 30 sobe antes, junto com o 00 e o 01); um
+  workflow de erro que ainda não existe é ligado numa segunda passada (DEC-078).
 
 ## O caminho dos gatilhos é segredo (DEC-071)
 
@@ -58,6 +61,9 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 | Workflow | Disparo | O que faz |
 | --- | --- | --- |
 | 00 - Sistema - Aplicar SQL (GitHub) | Webhook `POST /aplicar-sql`, só a Action | Confere o token e a prova do GitHub (sem a prova, recusa); aplica o SQL pela `ml.aplicar_sql` |
-| 01 - Sistema - Falhas | Erro em qualquer workflow | Grava em `ml.falhas` só o workflow, o nó e o tipo do erro (DEC-039); o aviso ao Jean entra com o 30 |
+| 01 - Sistema - Falhas | Erro em qualquer workflow | Grava em `ml.falhas` só o workflow, o nó e o tipo do erro (DEC-039); quando a falha abre, chama o 30 (nunca para falha do próprio 30) |
 | 02 - Sistema - Limpeza | Todo dia às 3h30 | Chama `ml.limpeza_diaria()`: os 6 meses e as ordens pendentes |
 | 03 - Sistema - Publicar manuais (GitHub) | Webhook `POST /publicar-manual`, só a Action | Confere o token e a prova do GitHub; grava a cópia do manual pela `ml.publicar_manual` (trava 11) |
+| 04 - Sistema - Vigiar o número | A cada 5 minutos; desligado até o token da instância | Pergunta à Evolution se a instância está conectada; grava pela `ml.conferir_numero` (sem resposta, só cai na segunda vez seguida); quando muda, chama o 30 (trava 12) |
+| 05 - Sistema - Voltar à IA | De hora em hora; desligado até as chaves do Claude e da OpenAI | Com a reserva ligada ou a IA parada, tenta o Claude e a OpenAI; quando voltam, desliga a reserva ou a parada e chama o 30 (DEC-069) |
+| 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento | Monta o aviso de uma lista fixa; manda pelo WhatsApp com o número no ar ou pelo e-mail do Resend; anota em `ml.avisos` (DEC-078) |

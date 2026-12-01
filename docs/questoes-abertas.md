@@ -14,24 +14,7 @@ Próximo número livre: **Q-041**.
 
 ## Em aberto
 
-A Q-038 foi respondida pelo Jean em 01/12/2026 (DEC-073). O número virtual da BR DID (DEC-074) abriu as Q-039 e Q-040.
-
-### Q-039 — O número da BR DID recebe SMS?
-
-(DEC-074) O WhatsApp verifica o número por SMS ou por ligação. Número fixo ou de VoIP costuma receber só ligação.
-
-**Sugestão:** o Jean confere no painel da BR DID se o número recebe SMS. Se não receber, verificar pela opção de
-ligação do WhatsApp ("Ligar para mim"), com o desvio de chamada e a URA desligados no número durante a verificação.
-
-### Q-040 — Em que aparelho fica o WhatsApp do número?
-
-(DEC-074) A Evolution entra como aparelho conectado: antes, o número precisa estar ativo num WhatsApp, num aparelho, e
-esse aparelho precisa ficar com o WhatsApp funcionando para a conexão da Evolution não cair (a construção confere por
-quanto tempo ele pode ficar desligado).
-
-**Sugestão:** um aparelho só dela, ligado na tomada e no Wi-Fi, com o WhatsApp Business do número, a confirmação em
-duas etapas ligada (o PIN no Bitwarden) e nada mais instalado. Se não houver um aparelho sobrando, um segundo perfil
-do WhatsApp Business no celular do Jean, sabendo que o celular dele vira parte da cadeia.
+Nenhuma. As Q-039 e Q-040 foram respondidas pelo Jean em 01/12/2026 (DEC-076 e DEC-077).
 
 ## Respondidas
 
@@ -73,6 +56,8 @@ do WhatsApp Business no celular do Jean, sabendo que o celular dele vira parte d
 - Q-036 → DEC-072 (abrir depois da primeira missão testada)
 - Q-037 → DEC-072 (Issues e PRs de fora, revisados)
 - Q-038 → DEC-073 (construir tudo já, em dois PRs, com o número conectado no fim)
+- Q-039 → DEC-076 (o número da BR DID não recebe SMS: o caminho próprio da BR DID para o WhatsApp)
+- Q-040 → DEC-077 (o WhatsApp dela num celular antigo do Jean)
 
 ## Fontes
 

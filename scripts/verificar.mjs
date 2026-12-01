@@ -191,6 +191,8 @@ for (const a of todos) {
     if (nome !== 'e-mail' && testeInventado(a, t)) continue;
     const g = new RegExp(re.source, 'g');
     for (const m of t.matchAll(g)) {
+      // O remetente do e-mail de reserva dela não é dado de pessoa (DEC-078): só este endereço exato passa.
+      if (nome === 'e-mail' && m[0] === 'maria-luisa@duartecavalheiro.com') continue;
       erro(a, `parece ter um ${nome} (${m[0]}); exemplos são sempre inventados, sem dado de verdade`);
     }
   }

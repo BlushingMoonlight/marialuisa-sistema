@@ -1,6 +1,10 @@
 {
-  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. O endereço da Evolution dela (interno, do Dokploy) e os da IA e do Resend entram com os workflows que os usam.",
+  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. evolution-api é o nome interno do serviço da Evolution dela no projeto ml do Dokploy (o orquestrador confere na instalação, DEC-078).",
   "hosts": [
-    "token.actions.githubusercontent.com"
+    "token.actions.githubusercontent.com",
+    "evolution-api",
+    "api.resend.com",
+    "api.anthropic.com",
+    "api.openai.com"
   ]
 }

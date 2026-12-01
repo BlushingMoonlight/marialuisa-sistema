@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-075; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-078; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -169,27 +169,43 @@ conector "n8n Maria Luísa" que as duas existem (o conector não mostra a senha)
    QR. O texto das conversas mora só no banco dela, com o prazo de 6 meses. Os nomes exatos das variáveis são
    conferidos na versão fixada, a v2.3.8 (DEC-048).
 
-**1.5 A instância dela e o token (o Jean, no fim, com o número da BR DID; DEC-073, DEC-074)**
+**1.5 O WhatsApp dela, a instância e o token (o Jean, no fim, com tudo pronto e testado; DEC-073, DEC-074, DEC-076,
+DEC-077)**
 
-1. Pelo gerenciador da Evolution (o endereço do 1.4, entrando com a chave geral), criar a instância **`maria-luisa`**.
-2. Ler o QR com o WhatsApp do número da BR DID, no aparelho que o guarda (Q-040), e conferir "conectado". Antes, o
-   número precisa estar ativo nesse WhatsApp, verificado por SMS ou pela ligação (DEC-074, Q-039).
-3. Copiar o **token da instância** (não a chave geral) para o n8n › Credentials › Header Auth, nome **"Evolution
-   (instância maria-luisa)"**, cabeçalho `apikey`. A chave geral nunca entra no n8n (trava 17).
-4. Configurar o webhook da instância para o endereço do workflow 20 (passo 3), só com o evento de mensagem que chega,
+1. **O celular dela:** um celular antigo do Jean, só dela, na tomada e no Wi-Fi o tempo todo (DEC-077). Instalar o
+   WhatsApp e nada além dele.
+2. **O número:** o número da BR DID não recebe SMS. Ativar o WhatsApp nele pelo caminho próprio da BR DID para o
+   WhatsApp, seguindo o passo a passo deles (DEC-076).
+3. **As travas do número:** no WhatsApp, ligar a confirmação em duas etapas e guardar o PIN no Bitwarden ("PIN do
+   WhatsApp da Maria Luísa"); na conta da BR DID, ligar a verificação em duas etapas e o pagamento automático
+   (DEC-074, DEC-076).
+4. Pelo gerenciador da Evolution (o endereço do 1.4, entrando com a chave geral), criar a instância **`maria-luisa`**.
+5. No celular dela, WhatsApp › Aparelhos conectados › Conectar um aparelho, ler o QR da Evolution e conferir
+   "conectado".
+6. Copiar o **token da instância** (não a chave geral) para a credencial **"Evolution (instância maria-luisa)"** do n8n
+   (Header Auth, cabeçalho `apikey`), no lugar do `trocar-depois` (DEC-078). A chave geral nunca entra no n8n
+   (trava 17). Avisar o orquestrador: o 04 é ligado por PR, mudando `"active": true` no arquivo (DEC-073); ligado pela tela
+   do n8n, o vigia o veria diferente do git e o desligaria.
+7. Configurar o webhook da instância para o endereço do workflow 20 (passo 3), só com o evento de mensagem que chega,
    sempre com um segredo que o 20 confere (DEC-047): o cabeçalho próprio, se a v2.3.8 mandar; senão, um caminho longo
    e aleatório no endereço do 20, guardado no Bitwarden.
 
 **1.6 A API do Claude e a OpenAI do áudio e da reserva (o Jean)** (DEC-055, DEC-056, DEC-069)
 
+0. **Antes do Merge do PR B, as três credenciais com um valor provisório** (DEC-078): no n8n › Credentials, criar a
+   **"Evolution (instância maria-luisa)"** (Header Auth, cabeçalho `apikey`), a **"API do Claude (Maria Luísa)"**
+   (Header Auth, cabeçalho `x-api-key`) e a **"OpenAI (áudio e reserva)"** (OpenAI), cada uma com o texto
+   `trocar-depois` no lugar da chave. A publicação as acha pelo nome; o 04 e o 05 ficam desligados até a chave de
+   verdade entrar no lugar do `trocar-depois`.
+
 1. **A API do Claude:** no Claude Console, a organização ligada aos créditos mensais de API do plano Max do Jean,
    **sem forma de pagamento cadastrada** (trava 27): quando os créditos acabam, as chamadas param e nada é cobrado. Na
    construção, conferir no Console como os créditos aparecem e se a chamada para mesmo (a página de preços não dizia).
-2. Criar na organização uma chave só para a Maria Luísa e pôr no n8n › Credentials › Header Auth, nome **"API do
-   Claude (Maria Luísa)"**, cabeçalho `x-api-key`. A chave fica só no n8n e no Bitwarden.
+2. Criar na organização uma chave só para a Maria Luísa e pôr na credencial **"API do Claude (Maria Luísa)"** do n8n,
+   no lugar do `trocar-depois`. A chave fica só no n8n e no Bitwarden.
 3. **A OpenAI do áudio e da reserva** (DEC-055, DEC-069): a conta da OpenAI dela (ADR 0011: conta própria), com um
-   limite de gasto por mês pensado para cobrir alguns dias de conversa, e uma chave no n8n › Credentials › OpenAI, nome
-   **"OpenAI (áudio e reserva)"**.
+   limite de gasto por mês pensado para cobrir alguns dias de conversa, e uma chave na credencial **"OpenAI (áudio e
+   reserva)"** do n8n, no lugar do `trocar-depois`. Com as duas chaves, avisar o orquestrador: o 05 é ligado por PR, mudando `"active": true` no arquivo.
 4. Os modelos (DEC-056, DEC-069): Claude Sonnet 5.5 nas conversas, no parecer e nas ordens do Jean; Claude Haiku 5.5
    no classificador extra; `gpt-transcribe` no áudio. Na reserva: `gpt-6.2-sol` no lugar do Sonnet e `gpt-6-luna` no
    lugar do Haiku. O identificador de cada um fica escrito no arquivo do workflow que
@@ -302,8 +318,8 @@ no banco** (DEC-037), como no Toada.
 | 01 - Sistema - Falhas | Erro em qualquer workflow | `falhas` | `falhas` (só o workflow, o nó e o tipo, uma aberta por workflow e tipo); chama o 30 só quando a falha abre (a repetida não avisa de novo), e nunca para falha do próprio 30 |
 | 02 - Sistema - Limpeza | Todo dia às 3h30 | `missoes` | apaga o que passou dos 6 meses (trava 19, DEC-025) |
 | 03 - Sistema - Publicar manuais (GitHub) | Webhook, só a Action (token e OIDC) | nada | `manuais` (trava 11), inclusive o `projeto.md`, que o 17 lê |
-| 04 - Sistema - Vigiar o número | A cada 5 minutos | `estado_geral` | `estado_geral`; devolve à fila; chama o 30 (trava 12) |
-| 05 - Sistema - Voltar à IA | De hora em hora, só com a reserva ligada ou a IA parada (DEC-069) | `estado_geral`, `mensagens` (as "sem resposta da IA") | uma chamada mínima ao Claude (e à OpenAI, se ela parou); se responder, `estado_geral` (pela `ml.marcar_reserva` e `ml.marcar_ia_parada`), manda as "sem resposta da IA" ao 21, na ordem, e chama o 30 |
+| 04 - Sistema - Vigiar o número | A cada 5 minutos; **desligado** até o token da instância (DEC-078) | a Evolution, só a rota da instância (`connectionState`) | `estado_geral` (pela `ml.conferir_numero`: sem resposta, só cai na segunda vez seguida); quando muda, chama o 30; fora do ar, nada sai da fila (trava 12) |
+| 05 - Sistema - Voltar à IA | De hora em hora, só com a reserva ligada ou a IA parada (DEC-069); **desligado** até as chaves do Claude e da OpenAI (DEC-078) | `estado_geral` | uma chamada mínima ao Claude (Haiku 5.5) e, com a IA parada, à OpenAI (`gpt-6-luna`); se responder, `estado_geral` (pela `ml.marcar_reserva` e `ml.marcar_ia_parada`) e chama o 30; as "sem resposta da IA" (`ml.mensagens_sem_resposta_ia`) vão de novo ao 21 quando ele existir |
 | 10 - Comandos - Criar missão | MCP | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
 | 11 - Comandos - Aprovar lote | MCP | `lotes` | `lotes`, `missoes`, `mensagens` (descarta as do lote recusado), `comandos` |
 | 12 - Comandos - Pausar missão | MCP | `missoes`, `contatos` | `missoes`, `lotes` (o agradecimento), `contatos` (inativos ao encerrar), `mensagens` (fila), `comandos` |
@@ -317,7 +333,7 @@ no banco** (DEC-037), como no Toada.
 | 21 - Conversas - Responder | Chamado pelo 20, pelo 23 e pelo 05 | `manuais`, `missoes`, a conversa, `estado_geral` (a reserva) | `mensagens` (na fila, ou a que chegou marcada "sem resposta da IA" se as duas IAs pararam), `campos_extraidos`, `uso_ia`, `estado_geral` (a reserva e a parada); chama o 30 quando a reserva ou a parada mudam |
 | 22 - Conversas - Enviar | A cada minuto | `estado_geral`, `bloqueios`, `missoes`, `lotes`, `contatos` | `mensagens` (enviada, retida ou descartada); chama o 30 se retém |
 | 23 - Conversas - Lembrar | Todo dia às 10h | `contatos`, `missoes`, `estado_geral` (a reserva) | chama o 21 com "lembrar ou não" (DEC-031); `uso_ia` |
-| 30 - Avisos - Avisar o Jean | Chamado pelos outros | `avisos_preferencias`, `estado_geral` | `avisos` |
+| 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento de uma lista fixa | o canal (`ml.canal_do_aviso`: WhatsApp com o número no ar; senão, e-mail) | manda pelo WhatsApp (se falhar, pelo e-mail do Resend) e anota em `avisos` (`ml.registrar_aviso`); o texto sai de uma lista fixa, sem conversa (DEC-078) |
 | 31 - Avisos - Resumo | De hora em hora; manda só nas missões com resumo pedido, na hora escolhida | `missoes`, `avisos_preferencias` | `avisos` |
 | 40 - Parecer - Montar parecer | Chamado pelo 14 e pelo 41 | `campos_extraidos`, `contatos`, `estado_geral` (a reserva) | `pareceres`, `missoes`, `uso_ia`, `estado_geral` (a reserva) |
 | 41 - Parecer - Vigiar prazos | De hora em hora | `missoes`, `contatos` | `contatos` (`sem_resposta`), chama o 40 |
@@ -533,11 +549,8 @@ flowchart TD
 
 ## Questões abertas para o Jean
 
-As questões que este plano abriu foram respondidas em 01/12/2026 (DEC-042 a DEC-063, DEC-069 e DEC-071). O número
-da BR DID abriu duas, com sugestão em [questoes-abertas.md](../questoes-abertas.md):
-
-1. **Q-039** O número da BR DID recebe SMS?
-2. **Q-040** Em que aparelho fica o WhatsApp do número?
+Nenhuma. As questões que este plano abriu foram respondidas em 01/12/2026 (DEC-042 a DEC-063, DEC-069, DEC-071 e
+DEC-073 a DEC-077).
 
 ## Fontes
 

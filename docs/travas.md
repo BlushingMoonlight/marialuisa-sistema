@@ -148,7 +148,7 @@ que seja a preferência de aviso. Nunca tenta outro número nem a chave geral.
 **13. Parar tudo** (ADR 0009, DEC-020). O comando grava `parado` no `estado_geral`; a função de envio confere antes de
 cada mensagem e não libera nada, nem a confirmação do opt-out. Volta só pelo "parar tudo" desligado, a pedido do Jean.
 De reserva, sem depender da Evolution: no aparelho que guarda o WhatsApp do número da BR DID, desconectar os aparelhos
-conectados (DEC-074).
+conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na tomada e no Wi-Fi (DEC-077).
 
 **14. O conteúdo das execuções** (ADR 0009, DEC-037, DEC-039). O n8n dela já está com "não guardar execuções"
 (sucesso, erro e manual), e cada workflow repete isso nas próprias configurações; o aviso de falha leva só o tipo do

@@ -81,7 +81,9 @@ function acharUm(vivos, nome) {
   if (achados.length !== 1) throw new Error(`o workflow "${nome}" ${achados.length ? 'existe ' + achados.length + ' vezes' : 'não existe'} no n8n`);
   return achados[0];
 }
-export function resolverNomes(w, vivos) {
+// semErro: o workflow de erro que ainda não existe no n8n fica de fora (a publicação liga numa segunda passada); serve
+// para o ciclo do 01 (que chama o 30) com o 30 (que tem o 01 como workflow de erro) na primeira instalação.
+export function resolverNomes(w, vivos, semErro = false) {
   const troca = o => {
     if (Array.isArray(o)) return o.map(troca);
     if (!o || typeof o !== 'object') return o;
@@ -93,13 +95,19 @@ export function resolverNomes(w, vivos) {
   };
   const settings = { ...(w.settings || {}) };
   const erro = nomeDoErro(w);
-  if (erro) settings.errorWorkflow = acharUm(vivos, erro).id;
+  if (erro) {
+    if (semErro && !vivos.some(v => v.name === erro)) delete settings.errorWorkflow;
+    else settings.errorWorkflow = acharUm(vivos, erro).id;
+  }
   return { ...w, nodes: troca(w.nodes || []), settings };
 }
-// Ordem de publicação: quem é chamado (ou é o workflow de erro) vai antes de quem depende dele.
+// Ordem de publicação: quem é chamado vai antes de quem o chama; o workflow de erro também, a não ser que ele mesmo
+// chame este (o 01 chama o 30, e o 30 tem o 01 como workflow de erro): aí vale só a chamada, e o erro entra depois.
 export function ordenarPorDependencias(itens) {
   const nomes = new Set(itens.map(i => i.w.name));
-  const precisa = i => dependencias(i.w).filter(n => nomes.has(n) && n !== i.w.name);
+  const porNome = new Map(itens.map(i => [i.w.name, i.w]));
+  const precisa = i => dependencias(i.w).filter(n => nomes.has(n) && n !== i.w.name
+    && !(n === nomeDoErro(i.w) && nomesChamados(porNome.get(n)).includes(i.w.name)));
   const feito = new Set(), out = [];
   const visita = (i, pilha = new Set()) => {
     if (feito.has(i.w.name)) return;

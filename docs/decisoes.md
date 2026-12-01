@@ -4,7 +4,57 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-076**.
+Próximo número livre: **DEC-079**.
+
+## DEC-078 — O que a construção do PR B escolheu
+
+01/12/2026. Escolhas do Claude ao construir o 04, o 05, o 30 e o 01 chamando o 30 (DEC-073); o Jean pode mudar qualquer
+uma por DEC nova.
+
+- **As credenciais que dependem de chave nascem com um valor provisório:** antes do Merge, o Jean cria no n8n a
+  "Evolution (instância maria-luisa)", a "API do Claude (Maria Luísa)" e a "OpenAI (áudio e reserva)" com o texto
+  `trocar-depois` no lugar da chave. Assim a publicação acha cada credencial pelo nome, e nada fica com o nome solto.
+  O 04 e o 05 ficam **desligados** (`"active": false`) até a chave de verdade entrar; o 30 fica ligado, porque só usa
+  o WhatsApp com o número no ar (o que só acontece no fim) e, antes disso, manda pelo e-mail de reserva, que já existe.
+- **O endereço da Evolution dentro do Dokploy:** `http://evolution-api:8080`, o nome interno que o modelo da Evolution
+  costuma dar ao serviço. O orquestrador confere na instalação (passo 1.4); se for outro, um PR troca o endereço nos
+  workflows e em `scripts/hosts_permitidos.json`. O 04 só usa a rota da própria instância (`connectionState`), com o
+  token dela (trava 17). Sem resposta da Evolution (um reinício), o 04 só marca o número fora do ar na segunda
+  conferência seguida (`ml.conferir_numero`); uma resposta dela vale na hora.
+- **O remetente do e-mail de reserva:** `Maria Luísa <maria-luisa@duartecavalheiro.com>`, para o e-mail do Jean
+  (`ML_JEAN_EMAIL`).
+- **O texto dos avisos** sai de uma lista fixa por evento, no próprio 30 (falha, número caiu ou voltou, os 80%, a
+  reserva, a volta, a IA parada ou de volta). Nunca leva texto de conversa; o detalhe de uma falha é o nome do
+  workflow e o tipo.
+- **O 05 tenta o Claude** com uma chamada mínima ao Haiku 5.5 (16 tokens, sem raciocínio) e, com a IA parada, a OpenAI
+  com o `gpt-6-luna`. Mandar de novo ao 21 as mensagens que ficaram sem resposta entra com o 21 (entrega 3); a função
+  que as acha (`ml.mensagens_sem_resposta_ia`) já está no `003`.
+- **O 30 avisa mesmo com o banco fora:** sem o canal, manda pelo e-mail, sem anotar. O vigia trata a chamada a outro
+  workflow como grave (fora do pipeline, quem chama o 30 é desligado).
+- **A publicação e o ciclo do 01 com o 30:** o 01 chama o 30, e o 30 tem o 01 como workflow de erro. A ordem da
+  publicação segue quem chama quem, o 30 sobe junto com o 00 e o 01 (antes do SQL), e um workflow de erro que ainda não
+  existe é ligado numa segunda passada.
+
+## DEC-077 — O WhatsApp dela fica num celular antigo do Jean
+
+01/12/2026. Resposta do Jean à Q-040.
+
+- O WhatsApp do número da BR DID fica num **celular antigo do Jean, só dela**, ligado na tomada e no Wi-Fi o tempo todo.
+  A Evolution entra nele como aparelho conectado (DEC-074).
+- Nada além do WhatsApp dela nesse celular; a confirmação em duas etapas do WhatsApp ligada, com o PIN no Bitwarden.
+- É nesse celular o "parar tudo" de reserva, fora da Evolution: desconectar os aparelhos conectados (trava 13).
+- **Risco escrito:** se o celular desligar, perder o Wi-Fi ou ficar muito tempo sem abrir o WhatsApp, a conexão da
+  Evolution pode cair; o 04 percebe em até 5 minutos e avisa o Jean pelo e-mail (trava 12).
+
+## DEC-076 — Como o número da BR DID entra no WhatsApp
+
+01/12/2026. Resposta do Jean à Q-039: o número da BR DID **não recebe SMS**. **Completa a DEC-074.**
+
+- A BR DID tem um caminho próprio para ativar o WhatsApp no número. O Jean instala o WhatsApp no celular dela (DEC-077),
+  ativa o número pelo caminho da BR DID e, no fim da construção, lê o QR da Evolution (passo 1.5 do plano).
+- Na mesma hora: a **confirmação em duas etapas do WhatsApp** ligada, com o PIN no Bitwarden, e a **verificação em duas
+  etapas na conta da BR DID**, com o pagamento automático (DEC-074).
+- Sem SMS, uma verificação nova do WhatsApp (trocar de aparelho, reinstalar) passa de novo pelo caminho da BR DID.
 
 ## DEC-075 — O que a construção do PR A escolheu
 
@@ -45,6 +95,8 @@ qualquer uma por DEC nova.
 
 ## DEC-074 — O número dela é um número virtual da BR DID
 
+**Completada pelas DEC-076 e DEC-077** (o caminho da BR DID para o WhatsApp e o celular antigo do Jean).
+
 01/12/2026. Decisão do Jean. **Substitui a parte do chip da DEC-027** (o chip pré-pago novo). O que muda e os riscos
 são levantamento do Claude, com as fontes de 01/12/2026 em [questoes-abertas.md](questoes-abertas.md); o que não se
 sabe está nas Q-039 e Q-040.
@@ -83,7 +135,8 @@ sabe está nas Q-039 e Q-040.
 - **PR B, logo em seguida:** o 04, o 05, o 30 e o 01 chamando o 30.
 - **As credenciais entram pelo nome** nos arquivos (nunca o valor). O que depende de uma chave que ainda não existe
   (o token da instância, a chave do Claude, a da OpenAI) fica pronto e **desligado** (`"active": false`) até a chave
-  existir; o orquestrador liga quando o Jean avisar.
+  existir; quando o Jean avisar, um PR muda o `"active"` para `true` no arquivo (ligar pela tela do n8n faria o vigia
+  ver o workflow diferente do git e desligá-lo).
 - **O número só é conectado à Evolution no fim**, quando tudo estiver pronto e testado (DEC-074): até lá, o
   `ml.estado_geral` diz que o número está fora do ar, e nada sai.
 
