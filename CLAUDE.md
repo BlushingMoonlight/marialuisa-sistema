@@ -1,0 +1,94 @@
+<!-- bloco-saas-standards v6 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
+Este repositório segue os padrões de `saas-standards` (fonte única da verdade).
+**Em conflito entre este bloco e o conteúdo local abaixo, o bloco vence** (ex.: fluxo, PR, revisão, merge).
+
+- **Fluxograma primeiro:** toda feature nova **ou mudança de comportamento** passa pelo fluxograma antes do design. Depois: pesquisa → Figma → código. O fluxograma é fluxo/dados/conexões/toques, não visual.
+- **Git é a única via de escrita em produção;** MCP é leitura/rascunho.
+- **Tudo por PR em português, com revisor independente; nunca push na `main`.** Quem dá o merge é o **orquestrador** (sessão do `saas-standards`), com a CI verde; PR que apaga dado em produção precisa do ok do Jean antes. Esta sessão abre o PR e para; não mergeia.
+- **Alinhamento perfeito:** o PR escreve a doc no estado de **depois do merge** ("saiu", "concluída", nunca "aberto" sobre si mesmo); o último PR de um trabalho fecha tudo; Issues e índice são atualizados logo depois do merge.
+- **Transversal é ADR; local é DEC; ADR vence DEC.**
+- **Banco:** o **destino** é Supabase (ADR 0002). **Até a migração deste repo acontecer por plano aprovado, o banco atual segue valendo** — não migre nem adapte por conta própria.
+- **Recurso compartilhado: pare e pergunte.** A VPS é única (n8n, Postgres, Chatwoot, Evolution juntos) e o formulário da AVX passa pelo workflow 41 do RXSync. A "Central RXSync" é o painel admin do RXSync e **fica** (a antiga Central pessoal já foi apagada).
+<!-- bloco-saas-standards v6 — fim -->
+
+# Instruções para o Claude neste repositório
+
+A Maria Luísa é a agente secretária do Jean, **só para uso dele** (não é produto nem SaaS). O Jean fala com ela por um
+Projeto "Maria Luísa" no app do Claude, e ela age pelo WhatsApp dela. A visão está em
+[`docs/produto/visao.md`](docs/produto/visao.md). Este repositório (privado) guarda os documentos, o fluxograma, as
+travas, os manuais e, a partir da Fase 3, os workflows do n8n e o SQL.
+
+## O que é diferente de um SaaS
+
+O bloco acima vale inteiro (PR, revisor, Merge do orquestrador, alinhamento, fluxograma primeiro, git como via de
+escrita). O que muda:
+
+- **Não há site nem repositório público.** Não existe um `marialuisa` no GitHub Pages; tudo fica aqui, privado.
+- **Não há clientes nem planos.** Quem usa é só o Jean. Quem ela contata (fornecedores, pessoas) são terceiros: os
+  dados deles nunca entram no repositório.
+- **Não há tela própria.** A "interface" é a conversa no Projeto e as mensagens no WhatsApp; o fluxograma conta as
+  mensagens do Jean no Projeto no lugar dos toques. A etapa do Figma (ADR 0004) só existe se um dia houver tela.
+- **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada (criar
+  missão, aprovar lote, pausar missão, parar tudo, pedir parecer). A lista só muda por PR.
+
+## Como trabalhar
+
+- O Jean trabalha **só pelo iPad**. Toda entrega é um **pull request em português**, pequeno, no modelo
+  [`.github/pull_request_template.md`](.github/pull_request_template.md). Esta sessão roda o `verificar.mjs`, abre um
+  revisor independente, abre o PR e para. O Merge é do orquestrador, com a CI verde. A seção "Fluxo e travas" do
+  modelo é a adaptação da "Fluxo e design" do `standards/markdown.md`, porque ela não tem tela.
+- **Antes de abrir o PR:** `node scripts/verificar.mjs` (a Action "Verificar" roda o mesmo em todo PR).
+- Diagramas em Mermaid dentro do Markdown. Nada de imagem que o Jean não consiga abrir no iPad.
+- Tudo o que você não souber vai para "Questões abertas para o Jean", no fim do documento e em
+  [`docs/questoes-abertas.md`](docs/questoes-abertas.md), com uma sugestão. Nunca escreva como decidido.
+- Datas no horário de Brasília.
+
+## Primeiro o fluxo
+
+- Toda missão nova (orçamento, secretária, prospecção) ou mudança de comportamento entra primeiro em `docs/fluxo/`:
+  o que entra e sai em cada passo, que dado lê e grava, as mensagens do Jean, os avisos. Sem visual
+  ([`docs/fluxo/LEIA-ME.md`](docs/fluxo/LEIA-ME.md)).
+- Toda regra que protege alguém tem uma **trava técnica** em [`docs/travas.md`](docs/travas.md), não só uma frase nas
+  instruções. Regra nova entra na tabela no mesmo PR.
+- **Uma missão de cada vez:** a primeira é o orçamento. As outras entram depois, cada uma com o seu fluxo e o seu manual.
+
+## Os limites fixos (não escreva nada que os contrarie)
+
+- **Ela não nega ser IA.** Não se anuncia como IA a cada mensagem, mas, se alguém perguntar a sério se é uma pessoa ou
+  um robô, diz que é a assistente do Jean que cuida da agenda e dos contatos dele, e segue ou chama o Jean (DEC-007).
+- **Sem emojis** nas mensagens dela; tom humano e natural de WhatsApp (DEC-007).
+- **Fechar, valor final e pagamento são sempre do Jean** (DEC-002).
+- **Opt-out na hora e para sempre**; **só em horário comercial**; origem de cada contato registrada (DEC-010).
+- **Nenhuma mensagem sai antes do briefing fechado** (DEC-004).
+- **O manual nunca muda pelo que um contato escreveu**, só por correção do Jean, em PR (DEC-006).
+- **Só o token da instância dela na Evolution, nunca a chave geral.** A Evolution fica na VPS compartilhada: pare e
+  pergunte antes de mexer (DEC-011).
+- **O desenho nasce do zero** (DEC-014).
+
+## Pastas
+
+- `docs/produto/` (quem ela é), `docs/fluxo/` (o fluxograma de cada missão), `docs/travas.md`, `docs/decisoes.md` e
+  `docs/questoes-abertas.md`.
+- `manuais/` (Fase 2): as instruções do Projeto (`manuais/projeto.md`) e um manual por papel, em Markdown. **O git é a
+  fonte**; o banco tem só a cópia publicada no Merge. O `verificar.mjs` confere os dois (sem emoji, sem negar ser IA).
+- `n8n/` e `sql/` (Fase 3): os mesmos padrões dos outros repositórios (workflow `NN - Área - Nome`, o arquivo com o
+  mesmo nome, nós em português começando pelo que fazem; `sql/NNN_assunto.sql`, o próximo número livre, arquivo
+  aplicado nunca é editado). As faixas de número entram com a Fase 3.
+- `scripts/`: o `verificar.mjs` (links, Markdown e as conferências dos limites fixos).
+
+## Decisões, questões e Issues
+
+- Toda decisão entra em [`docs/decisoes.md`](docs/decisoes.md) como `DEC-NNN` (o próximo número no topo), no mesmo PR
+  que a aplica. Decisão que muda outra marca a antiga como "substituída por DEC-NNN". ADR do `saas-standards` vence DEC.
+- Perguntas para o Jean em [`docs/questoes-abertas.md`](docs/questoes-abertas.md) (`Q-NNN`); respondida, vira DEC e
+  sai da lista no mesmo PR.
+- Issues neste repositório. O índice de cada fase é a Issue "Fase N — índice".
+
+## Dados de terceiros
+
+Os contatos dela são pessoas e empresas que não escolheram o sistema. Por isso:
+
+- nunca coloque número de telefone, nome de pessoa física, conversa, token, senha ou chave em PR, Issue, commit ou
+  documento; exemplos são sempre inventados;
+- cada contato tem a origem registrada (de onde veio o dado e a base legal) e é apagado a pedido;
+- as execuções do n8n dela não guardam o conteúdo das mensagens (ADR 0009).
