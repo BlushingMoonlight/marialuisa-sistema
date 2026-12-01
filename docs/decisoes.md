@@ -4,7 +4,107 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-017**.
+Próximo número livre: **DEC-031**.
+
+## DEC-030 — Sem a fase "só o Projeto": as fases são 4
+
+01/12/2026. Resposta do Jean à Q-014. **Substitui a DEC-015.** O Jean não quer tapar buraco com uma fase em que ele
+mesmo envia as mensagens à mão. As fases passam a ser:
+
+1. **Papel:** a estrutura, a visão, o fluxograma da missão de orçamento, as travas, as questões e as respostas.
+2. **Servidor** (depois do piloto do Supabase no Boora): junta o manual de orçamento, as instruções do Projeto e o
+   servidor mínimo (um chip, um n8n, poucas tabelas, a lista fechada de comandos, os avisos e o parecer). As primeiras
+   missões são acompanhadas (DEC-006).
+3. **Secretária** que atende quem procura o Jean.
+4. **Prospecção de clientes**, papel por papel, cada um com a finalidade e o teste de LGPD próprios.
+
+Como não há fase em que o Jean envia à mão, a pergunta sobre a voz das mensagens nessa fase deixa de existir.
+
+## DEC-029 — Os padrões da missão: ela decide como uma pessoa
+
+01/12/2026. Resposta do Jean à Q-013. Não há padrão fixo para lembrete, foto, áudio ou grupo: ela decide como uma
+pessoa decidiria, conforme a conversa pedir (lembrar quem não respondeu, abrir a foto ou o áudio que o contato mandou,
+entrar num grupo quando for o jeito de falar com o fornecedor). Os limites fixos continuam valendo em tudo.
+
+## DEC-028 — "Mudar avisos" é o 6º comando da lista fechada
+
+01/12/2026. Resposta do Jean à Q-012. A lista fechada passa a ter 6 comandos: criar missão, aprovar lote, pausar
+missão, parar tudo, pedir parecer e **mudar avisos** (só a preferência de aviso de uma missão; não envia nada a
+ninguém). O ADR 0009 do `saas-standards` já foi atualizado. Muda a lista da DEC-013.
+
+## DEC-027 — O chip: pré-pago novo, só dela
+
+01/12/2026. Resposta do Jean à Q-011. Um chip pré-pago novo, usado só por ela.
+
+## DEC-026 — O horário: o que o Jean mandar e o do contato
+
+01/12/2026. Resposta do Jean à Q-010. **Substitui a parte do horário comercial da DEC-010.**
+
+- Ela fala na hora que o Jean mandar.
+- Antes de falar com alguém, ela confere o horário de atendimento do contato (no Google Maps, no site) e respeita.
+- Se não achar o horário do contato e o Jean não tiver dito nada, ela pergunta no briefing.
+
+## DEC-025 — Quanto tempo guardar as conversas
+
+01/12/2026. Resposta do Jean à Q-009. O texto das conversas fica 6 meses depois de a missão encerrar e depois é
+apagado. Quem pediu para sair fica para sempre, só com o número embaralhado por uma chave secreta (HMAC, a chave só no
+n8n), que continua sendo dado pessoal pseudonimizado, guardado pelo legítimo interesse de não escrever de novo.
+
+## DEC-024 — O "Não me Ligue" do Procon-SP: ignorado
+
+01/12/2026. Resposta do Jean à Q-008. **Decisão do Jean, com o risco aceito:** ela não consulta o cadastro "Não me
+Ligue" do Procon-SP (Lei estadual 17.334/2021, que o levou ao WhatsApp para números de São Paulo). O risco de multa
+fica registrado aqui e é do Jean. O opt-out na hora e para sempre (DEC-010) continua valendo.
+
+## DEC-023 — Avisos: sem padrão fixo; ela decide como uma secretária
+
+01/12/2026. Resposta do Jean à Q-007. **Substitui o padrão a confirmar da DEC-009.** Se o Jean não disser no briefing
+como quer ser avisado, ela decide quando e como avisar, como uma secretária humana faria. O que o Jean disser (no
+briefing ou depois, pelo "mudar avisos", DEC-028) vale por cima. Os avisos de proteção (o número dela caiu, uma
+mensagem foi retida pela conferência de saída) não são preferência: são travas e vão sempre.
+
+## DEC-022 — O Supabase: grátis no começo
+
+01/12/2026. Resposta do Jean à Q-006. O projeto dela começa no plano grátis (o Boora usa o outro projeto ativo).
+
+## DEC-021 — A IA das conversas 24 h: Claude Sonnet 5.5 pela API
+
+01/12/2026. Resposta do Jean à Q-005. As conversas com os contatos, quando o Jean não está numa conversa no Projeto,
+rodam no n8n dela com o Claude Sonnet 5.5 pela API, numa conta de cobrança própria (separada da assinatura do Claude).
+O controle continua pelo Projeto no Claude.
+
+## DEC-020 — Sem limite fixo de envio nem aquecimento
+
+01/12/2026. Resposta do Jean à Q-004. **Substitui a parte dos limites e do aquecimento da DEC-011.** Não há limite fixo
+de envio nem aquecimento por padrão: ela manda como o Jean mandar (uma, cinco, dez mensagens, juntas, separadas, com
+intervalo). Também não há limite fixo de contatos por missão (o "até 15" da DEC-015 saiu com ela, DEC-030): quantos
+é o que o Jean mandar. **O risco de bloqueio do número é aceito pelo Jean.** O "parar tudo" continua.
+
+## DEC-019 — O que ela pode prometer, e de onde vêm os fatos
+
+01/12/2026. Resposta do Jean à Q-003.
+
+- Ela pode dizer o prazo e a faixa de preço da missão.
+- Os fatos dos negócios do Jean (preços, produtos, prazos) entram no manual de cada papel, copiados dos repositórios no
+  PR do manual.
+- **Ela não recebe o conector do GitHub:** o conector escreve, e texto de terceiros poderia mandar mexer nos
+  repositórios (a barreira do ADR 0009).
+- Fechar, aceitar o valor final e pagar continuam sendo do Jean (DEC-002).
+
+## DEC-018 — O que ela diz do Jean: nada por padrão
+
+01/12/2026. Resposta do Jean à Q-002.
+
+- Por padrão ela não fala do Jean. Ela não precisa dizer que fala em nome dele: conversa como uma pessoa que entra em
+  contato por conta própria (como um irmão que pede um orçamento sem explicar para quem é).
+- Só cita o Jean quando ele mandar ("fala pro fulano que eu disse X").
+- **O limite da DEC-007 continua:** se perguntarem a sério se é pessoa ou robô, ela não nega e diz que é a assistente do
+  Jean que cuida da agenda e dos contatos dele.
+
+## DEC-017 — A personalidade
+
+01/12/2026. Resposta do Jean à Q-001. Próxima, objetiva, firme quando precisa, sem jeito de vendedora. Vale junto com o
+tom da DEC-007 (humano, natural, sem emojis).
 
 ## DEC-016 — O repositório adota o `saas-standards` e confere links e Markdown
 
@@ -21,7 +121,7 @@ Próximo número livre: **DEC-017**.
 
 ## DEC-015 — As fases
 
-01/12/2026. Decisão do Jean.
+01/12/2026. Decisão do Jean. **Substituída pela DEC-030** (sem a fase "só o Projeto").
 
 1. **Papel:** a estrutura, a visão, o fluxograma da missão de orçamento, a tabela de travas e as questões.
 2. **Só o Projeto, sem servidor:** as instruções do Projeto e o manual de orçamento. Ela faz o briefing, a pesquisa, a
@@ -41,7 +141,8 @@ O índice fica na Issue "Fase 1 — índice".
 
 ## DEC-013 — O servidor: n8n próprio no Dokploy, com lista fechada de comandos
 
-01/12/2026. Decisão do Jean. Aplica o ADR 0009 do `saas-standards`.
+01/12/2026. Decisão do Jean. Aplica o ADR 0009 do `saas-standards`. A lista ganhou o 6º comando, "mudar avisos"
+(DEC-028); o modelo da IA é a DEC-021.
 
 - Um n8n só dela, no Dokploy, com a IA das conversas (sugestão: o Claude pela API; o modelo e o custo são a Q-005).
 - O n8n se conecta ao Claude como o conector personalizado "n8n Maria Luísa", com login.
@@ -60,7 +161,8 @@ pago: Q-006.
 
 ## DEC-011 — O canal: WhatsApp pela Evolution, com número e chip só dela
 
-01/12/2026. Decisão do Jean.
+01/12/2026. Decisão do Jean. **A parte dos limites e do aquecimento foi substituída pela DEC-020**; o chip é a
+DEC-027.
 
 - WhatsApp pela Evolution (não oficial; **risco de bloqueio aceito**), com um número e um chip só dela no começo.
 - Ela usa **só o token da instância dela, nunca a chave geral**. A Evolution fica na VPS compartilhada: recurso
@@ -69,7 +171,8 @@ pago: Q-006.
 
 ## DEC-010 — Os contatos: empresas e pessoas, com opt-out, horário e origem
 
-01/12/2026. Decisão do Jean.
+01/12/2026. Decisão do Jean. **A parte do horário comercial foi substituída pela DEC-026**; o "Não me Ligue" é a
+DEC-024.
 
 - Ela pode puxar conversa com empresas e também com pessoas físicas.
 - **Opt-out na hora:** "não quero mais mensagens" encerra o contato **para sempre**, em qualquer missão.
@@ -79,7 +182,8 @@ pago: Q-006.
 
 ## DEC-009 — Os avisos: escolhidos por missão no briefing
 
-01/12/2026. Decisão do Jean (ADR 0009, item 5).
+01/12/2026. Decisão do Jean (ADR 0009, item 5). **O padrão a confirmar foi substituído pela DEC-023**; mudar no meio
+da missão é a DEC-028.
 
 - O jeito de avisar é escolhido por missão no briefing e muda quando o Jean pedir ("só quando alguém ficar
   interessado", "só quando fechar", "resumo às 18h", "não me avisa").

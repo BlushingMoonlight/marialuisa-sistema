@@ -12,12 +12,13 @@
 //   2. o CLAUDE.md começa com o bloco v6 do saas-standards, variante privada;
 //   3. as decisões (docs/decisoes.md): DEC-001 em diante, sem repetir nem pular, da mais nova para a mais antiga, e o
 //      "Próximo número livre" certo; toda DEC citada nos documentos existe;
-//   4. as questões (docs/questoes-abertas.md): sem repetir, cada uma com "Sugestão", o "Próximo número livre" acima
-//      da maior; toda Q citada nos documentos está em aberto;
+//   4. as questões (docs/questoes-abertas.md): as em aberto ("### Q-NNN —") sem repetir e cada uma com "Sugestão"; as
+//      respondidas ("- Q-NNN → DEC-NNN") apontam para uma DEC que existe; o "Próximo número livre" passa da maior;
+//      fora das decisões e das questões, os documentos só citam Q em aberto (respondida, a citação vira a DEC);
 //   5. nenhum segredo (chaves, tokens) e nenhum dado de terceiro (telefone, e-mail, CPF, CNPJ) nos arquivos de texto;
 //   6. nenhum visual nos documentos de docs/fluxo/ (cartão, modal, carrossel, ícone, gaveta, aba, botão);
 //   7. nada da prospecção do RXSync (DEC-014): nenhum nome de tabela, instância ou workflow dela;
-//   8. os manuais e as instruções do Projeto (manuais/*.md, a partir da Fase 2, DEC-006 e DEC-007): nenhum emoji,
+//   8. os manuais e as instruções do Projeto (manuais/*.md, a partir da Fase 2, DEC-006, DEC-007 e DEC-018): nenhum emoji,
 //      nenhuma frase que se diga humana ou mande negar ser IA (a não ser numa linha que proíbe: "nunca", "não diga",
 //      "jamais"), e uma seção com "pessoa ou robô" que traga a resposta fixa ("assistente do Jean").
 
@@ -103,6 +104,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
 // ---------- 4. As questões ----------
 const QA = 'docs/questoes-abertas.md';
 const qs = new Set();
+const respondidas = new Set();
 if (fs.existsSync(path.join(RAIZ, QA))) {
   const t = ler(QA);
   const blocos = t.split(/^### /m).slice(1);
@@ -114,20 +116,33 @@ if (fs.existsSync(path.join(RAIZ, QA))) {
     qs.add(n);
     if (!b.includes('**Sugestão')) erro(QA, `Q-${m[1]} sem "Sugestão"`);
   }
+  for (const m of t.matchAll(/^- Q-(\d{3}) → DEC-(\d{3})\b/gm)) {
+    const n = Number(m[1]);
+    if (qs.has(n) || respondidas.has(n)) erro(QA, `Q-${m[1]} aparece mais de uma vez`);
+    respondidas.add(n);
+    if (!decs.has(Number(m[2]))) erro(QA, `Q-${m[1]} aponta para a DEC-${m[2]}, que não existe`);
+  }
   const prox = t.match(/Próximo número livre: \*\*Q-(\d{3})\*\*/);
-  const max = Math.max(0, ...qs);
+  const max = Math.max(0, ...qs, ...respondidas);
   if (!prox) erro(QA, 'falta a linha "Próximo número livre: **Q-NNN**"');
   else if (Number(prox[1]) <= max) erro(QA, `o próximo número livre deveria passar de Q-${String(max).padStart(3, '0')}`);
 } else erro(QA, 'não existe');
 
-// Citações: toda DEC citada existe; toda Q citada está em aberto (respondida, vira DEC e a citação muda junto)
+// Citações: toda DEC citada existe; toda Q citada existe; fora das decisões e das questões, só Q em aberto
+const HISTORICO = new Set([DEC, QA]);
 for (const a of markdown) {
   const t = semCodigo(ler(a)).replace(/^Próximo número livre:.*$/gm, '');
   for (const m of t.matchAll(/\bDEC-(\d{3})\b/g)) {
     if (!decs.has(Number(m[1]))) erro(a, `cita a DEC-${m[1]}, que não existe em ${DEC}`);
   }
   for (const m of t.matchAll(/\bQ-(\d{3})\b/g)) {
-    if (!qs.has(Number(m[1]))) erro(a, `cita a Q-${m[1]}, que não está em ${QA}`);
+    const n = Number(m[1]);
+    if (qs.has(n)) continue;
+    if (respondidas.has(n)) {
+      if (!HISTORICO.has(a)) erro(a, `cita a Q-${m[1]}, já respondida: cite a DEC dela`);
+      continue;
+    }
+    erro(a, `cita a Q-${m[1]}, que não está em ${QA}`);
   }
 }
 
@@ -177,7 +192,7 @@ for (const a of todos) {
   if (m) erro(a, `cita a prospecção do RXSync ("${m[0]}"); o desenho daqui nasce do zero (DEC-014)`);
 }
 
-// ---------- 8. Os manuais (Fase 2) ----------
+// ---------- 8. Os manuais (a partir da Fase 2, a do servidor) ----------
 const NEGAR_IA = [
   /(?<!\p{L})n[aã]o\s+(sou|é)\s+(um\s+|uma\s+)?(rob[oô]|bot|ia|intelig[eê]ncia artificial|m[aá]quina|assistente virtual)(?!\p{L})/iu,
   /(?<!\p{L})sou\s+(uma\s+)?(pessoa|humana|gente|de carne e osso)(?!\p{L})/iu,
@@ -215,4 +230,4 @@ if (erros.length) {
   for (const e of erros) console.error(`- ${e}`);
   process.exit(1);
 }
-console.log(`verificar.mjs: tudo certo (${markdown.length} documentos, ${decs.size} decisões, ${qs.size} questões em aberto).`);
+console.log(`verificar.mjs: tudo certo (${markdown.length} documentos, ${decs.size} decisões, ${qs.size} questões em aberto, ${respondidas.size} respondidas).`);

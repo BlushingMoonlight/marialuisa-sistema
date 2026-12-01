@@ -13,7 +13,7 @@ missão.
   Aviso que chega para ele não conta.
 - Toda missão nova ou mudança de comportamento entra aqui **antes** do manual e do código, no mesmo PR que a decisão.
 - Toda regra que protege alguém aponta para a trava em [travas.md](../travas.md).
-- Os nomes das tabelas e dos campos são o rascunho da Fase 3; mudam por PR, junto com este documento.
+- Os nomes das tabelas e dos campos são o rascunho da Fase 2 (a do servidor, DEC-030); mudam por PR, junto com este documento.
 
 ## Os documentos
 
@@ -21,5 +21,5 @@ missão.
 | --- | --- |
 | [orcamento.md](orcamento.md) | A missão de orçamento inteira: briefing, pesquisa, envio, conversa, opt-out, avisos, parecer e fechamento |
 
-As outras missões (secretária, Fase 4; prospecção, Fase 5) entram aqui, cada uma no seu documento, quando chegar a vez
+As outras missões (secretária, Fase 3; prospecção, Fase 4) entram aqui, cada uma no seu documento, quando chegar a vez
 delas.
