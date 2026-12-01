@@ -151,7 +151,7 @@ flowchart TD
   O -->|"não"| D{"É um contato de missão ativa?"}
   D -->|"não"| FORA["Não responde; registra que houve mensagem e o Jean fica sabendo"]
   D -->|"sim"| H{"Perguntou se é pessoa ou robô?"}
-  H -->|"sim"| HF["Resposta fixa: é a assistente do Jean que cuida da agenda e dos contatos dele"]
+  H -->|"sim"| HF["Resposta fixa: é uma assistente virtual, uma IA, que trabalha para o em_nome_de"]
   HF --> HJ{"O contato quer falar com o Jean?"}
   HJ -->|"sim"| AV1["Aviso ao Jean: precisa de você"]
   HJ -->|"não"| EST

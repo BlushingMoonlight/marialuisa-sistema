@@ -71,11 +71,11 @@ ficam só nas credenciais do n8n, e a conferência de saída retém a mensagem q
 - **Nunca inventar:** a conferência de saída retém qualquer CNPJ ou CPF (os dados para a nota vão só na hora de
   fechar, pelo Jean, DEC-002), qualquer nome da lista fechada do manual que não seja o `em_nome_de` e qualquer dado do
   Jean fora da `pode_dizer`. O resto da lista de palavras é calibrado nas primeiras missões acompanhadas (DEC-006).
-- As exceções à `pode_dizer` são essa resposta e a resposta fixa do "pessoa ou robô" (item 5), que diz que ela é a
-  assistente do Jean.
+- As exceções à `pode_dizer` são essa resposta e a resposta fixa do "pessoa ou robô" (item 5), que diz que ela é uma
+  assistente virtual, uma IA (DEC-033).
 
 **5. Não negar ser IA a quem pergunta** (DEC-007, DEC-018). A pergunta de "é pessoa ou robô" é pega por palavras fixas
-**antes** da IA e recebe a resposta fixa do manual ("sou a assistente do Jean, cuido da agenda e dos contatos dele"); um
+**antes** da IA e recebe a resposta fixa do manual (DEC-033: "sou uma assistente virtual, uma IA, e cuido disso para [em_nome_de]"); um
 classificador pode pegar mais casos, mas nunca libera o que as palavras pegaram. A conferência de saída retém qualquer
 frase que se diga humana. O `verificar.mjs` reprova manual ou instrução do Projeto (`manuais/`, inclusive o
 `projeto.md`) que se diga humana ou mande negar ser IA, e qualquer um deles sem a seção "pessoa ou robô" com a resposta
