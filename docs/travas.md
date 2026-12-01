@@ -217,7 +217,8 @@ lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n
   do pipeline, avisa o Jean, e ele volta com a republicação do git.
 
 A cópia diária voltou ao padrão do Toada, num commit `[backup]` na `main` (DEC-059), e roda o `conferir_n8n.mjs` antes
-de gravar: se ele reprovar, a cópia fica vermelha.
+de gravar: se ele reprovar, a cópia grava mesmo assim (o git reflete o que está no ar) e fica vermelha, e o vigia
+desliga o workflow perigoso.
 
 **27. Limites e alertas** (DEC-045, DEC-055). **O custo:** a API do Claude roda pelos créditos mensais do plano Max
 do Jean, numa organização do Claude Console **sem forma de pagamento**: quando os créditos acabam, as chamadas param
@@ -234,8 +235,10 @@ O "parar tudo" segura os envios na hora (trava 13).
   grava o bloqueio em silêncio (trava 1), que vale mesmo se o número sair da lista.
 - A `ml.liberar_envio` recusa qualquer envio para eles; a `ml.criar_missao` recusa o contato.
 - Só a `ml.mudar_nao_responder`, chamada pelo workflow 16 (o comando, ou a ordem do Jean pelo 17, com confirmação),
-  muda a lista; ela recusa o número do Jean. O `conferir_n8n.mjs` reprova qualquer outro workflow que cite
-  `ml.nao_responder` ou `ml.mudar_nao_responder` (o 20 só chama a `ml.registrar_ignorado`).
+  muda a lista. Ela recusa o número do Jean: o 16 calcula o HMAC dele da `ML_JEAN_WHATSAPP` e passa à função, que
+  recusa tudo se esse valor vier vazio. O `conferir_n8n.mjs` reprova qualquer outro workflow que cite `ml.nao_responder`
+  ou `ml.mudar_nao_responder`; o 20 não lê a tabela, só chama a `ml.registrar_ignorado`, que responde se o número está
+  na lista e soma a contagem.
 
 **29. O número do Jean** (DEC-061).
 
@@ -246,9 +249,12 @@ O "parar tudo" segura os envios na hora (trava 13).
 - **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, num formato fixo, com os campos
   conferidos pelas funções do banco; nada fora disso. O 17 não manda nada a outro número, a não ser pelos comandos, com
   as travas deles. Texto encaminhado ou citado é conteúdo de terceiro (trava 23), nunca ordem.
-- **A confirmação técnica:** "criar missão", "aprovar lote", "números que ela não responde" e desligar o "parar tudo"
-  ficam em `ml.ordens_pendentes`, com um código, e só rodam com o "pode" e o código vindos do número do Jean em até 15
-  minutos; mudou um detalhe, a pendente é descartada. Pausar e ligar o "parar tudo" rodam na hora.
+- **A confirmação técnica:** "criar missão", "aprovar lote", "números que ela não responde", retomar ou encerrar uma
+  missão e desligar o "parar tudo" ficam em `ml.ordens_pendentes`, com um código, e só rodam com o "pode" e o código
+  vindos do número do Jean em até 15 minutos; mudou um detalhe, a pendente é descartada. Rodam na hora só: pausar uma
+  missão, ligar o "parar tudo", "pedir parecer" e "mudar avisos" (o lado seguro, ou o que não envia nada). A
+  `ml.limpeza_diaria` apaga as pendentes vencidas, usadas ou descartadas depois de um dia (o campo pode ter números de
+  contatos).
 - As palavras fixas de saída não valem para o número do Jean.
 - A resposta vai só para o chat privado do Jean, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
 

@@ -37,9 +37,10 @@ Resend.
   comandos, com as travas deles. Texto encaminhado ou citado dentro da mensagem do Jean entra como conteúdo de terceiro
   (trava 23), nunca como ordem.
 - **A confirmação é técnica:** as ordens que enviam ou mudam listas ("criar missão", "aprovar lote", "números que ela
-  não responde" e desligar o "parar tudo") ficam pendentes no banco, com um código, e só rodam com o "pode" e o código
-  vindos do número do Jean em até 15 minutos; mudou um detalhe, a pendente é descartada. Pausar e ligar o "parar tudo"
-  rodam na hora (são o lado seguro).
+  não responde", retomar ou encerrar uma missão pelo "pausar missão" e desligar o "parar tudo") ficam pendentes no
+  banco, com um código, e só rodam com o "pode" e o código vindos do número do Jean em até 15 minutos; mudou um
+  detalhe, a pendente é descartada. Rodam na hora só o lado seguro e o que não envia nada: pausar uma missão, ligar o
+  "parar tudo", "pedir parecer" e "mudar avisos".
 - As palavras fixas de saída ("não quero mais mensagens") não valem para o número do Jean: dele, tudo é ordem.
 - As instruções do 17 são a seção "Pelo WhatsApp do Jean" do `manuais/projeto.md`, publicada no banco pelo workflow 03.
 
@@ -62,7 +63,8 @@ Resend.
 01/12/2026. Proposta do Claude, consequência da DEC-057 (o Jean confere no PR). **Substitui a DEC-053.** Com as
 ferramentas de escrita do conector desligadas, nada entra no n8n pelo Projeto: a cópia diária volta a ser igual à do
 Toada (um commit `[backup]` na `main`, a exceção ao "nunca push na `main`", como no RXSync e no Toada), e o "Publicar"
-não para mais por cópia pendente. Antes de gravar, a cópia roda o `conferir_n8n.mjs` e fica vermelha se ele reprovar. O
+não para mais por cópia pendente. Antes de gravar, a cópia roda o `conferir_n8n.mjs`: se ele reprovar, a cópia **grava
+mesmo assim** (o git tem de refletir o que está no ar) e fica vermelha, e o vigia desliga o workflow perigoso. O
 vigia continua (DEC-054) e roda as regras de perigo em **todos** os workflows vivos (não só nos que diferem do git),
 para uma mudança feita pela tela do n8n não ficar segura só por ter entrado na cópia. Se o Jean religar a escrita
 um dia, a cópia em PR volta antes, por DEC nova.

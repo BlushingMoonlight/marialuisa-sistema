@@ -170,7 +170,7 @@ primeiro SQL sem erro, DEC-042) e trocando os nomes:
 | Peça | O que faz | Vem de |
 | --- | --- | --- |
 | Action "Publicar no banco e no n8n" | No Merge que muda `n8n/`, `sql/` ou `manuais/`: confere os arquivos, publica o 00 e o 01, manda os SQL novos ao 00, publica o resto e manda os manuais ao 03 | `publicar.yml` do `toada-sistema`, mais o passo dos manuais |
-| Action "Cópia diária do n8n" | Todo dia às 6h (Brasília) e quando muda `.github/backup-agora`: roda o `conferir_n8n.mjs` (vermelha se ele reprovar) e grava os workflows em `n8n/`, num commit `[backup]` do robô `ml-backup` na `main`, igual ao Toada (DEC-059) | `backup.yml` |
+| Action "Cópia diária do n8n" | Todo dia às 6h (Brasília) e quando muda `.github/backup-agora`: roda o `conferir_n8n.mjs` (se reprovar, grava mesmo assim e fica vermelha; o vigia desliga o perigoso) e grava os workflows em `n8n/`, num commit `[backup]` do robô `ml-backup` na `main`, igual ao Toada (DEC-059) | `backup.yml` |
 | Action "Vigiar o n8n" | De hora em hora: roda as regras do `conferir_n8n.mjs` nos workflows vivos; mudança fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada) deixa a Action vermelha (e-mail do GitHub ao Jean); workflow novo ou editado fora do pipeline que usa credencial de envio ou de banco, lê variável do servidor (em qualquer nó), chama endereço fora de `scripts/hosts_permitidos.json` ou está exposto fora dos 10 a 15 é desligado na hora; workflow do pipeline desligado avisa o Jean e volta com a republicação do git (DEC-054, trava 26) | nova |
 | Action "Conferir n8n e SQL" | Em todo PR que mexe em `n8n/` ou `sql/` | `conferir-n8n.yml` |
 | Action "Testar o banco" | Em todo PR que mexe em `sql/`: aplica os `sql/` num Postgres de teste e roda os testes das travas (DEC-040) | nova |
@@ -223,8 +223,8 @@ no banco** (DEC-037), como no Toada.
 | 14 - Comandos - Pedir parecer | MCP | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos`; chama o 40 |
 | 15 - Comandos - Mudar avisos | MCP | `missoes` | `avisos_preferencias`, `comandos` |
 | 16 - Comandos - Números que ela não responde | MCP, quando o ADR 0009 trouxer o 7º comando (DEC-060); até lá, só chamado pelo 17 | `nao_responder` | `nao_responder` (pela `ml.mudar_nao_responder`, que recusa o número do Jean), `comandos` |
-| 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só para conversa individual com o número do Jean (DEC-061); nunca exposto | `ordens_pendentes`, a cópia do `manuais/projeto.md` em `manuais` | a IA traduz a ordem num dos comandos 10 a 16, em formato fixo; as que enviam ou mudam listas ficam em `ordens_pendentes` até o "pode" com o código, em 15 minutos; responde só no chat do Jean, fora da fila; `comandos` |
-| 20 - Conversas - Receber mensagem | Webhook da Evolution, com o segredo (DEC-047) | `estado_geral`, `nao_responder`, `bloqueios`, `contatos`, `missoes` | `mensagens`, `bloqueios`, `contatos` (normaliza o número; se for o do Jean, chama o 17; se estiver na lista, descarta; depois, as 4 conferências fixas antes da IA e a confirmação do opt-out pela `ml.pode_confirmar_saida`) |
+| 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só para conversa individual com o número do Jean (DEC-061); nunca exposto | `ordens_pendentes`, a cópia do `manuais/projeto.md` em `manuais` | a IA traduz a ordem num dos comandos 10 a 16, em formato fixo; as que enviam ou mudam listas (inclusive retomar e encerrar) ficam em `ordens_pendentes` até o "pode" com o código, em 15 minutos; responde só no chat do Jean, fora da fila; `comandos` |
+| 20 - Conversas - Receber mensagem | Webhook da Evolution, com o segredo (DEC-047) | `estado_geral`, `bloqueios`, `contatos`, `missoes` | `mensagens`, `bloqueios`, `contatos` (normaliza o número; se for o do Jean, chama o 17; se estiver na lista (pela `ml.registrar_ignorado`), descarta; depois, as 4 conferências fixas antes da IA e a confirmação do opt-out pela `ml.pode_confirmar_saida`) |
 | 21 - Conversas - Responder | Chamado pelo 20 e pelo 23 | `manuais`, `missoes`, a conversa | `mensagens` (na fila), `campos_extraidos` |
 | 22 - Conversas - Enviar | A cada minuto | `estado_geral`, `bloqueios`, `missoes`, `lotes`, `contatos` | `mensagens` (enviada, retida ou descartada); chama o 30 se retém |
 | 23 - Conversas - Lembrar | Todo dia às 10h | `contatos`, `missoes` | chama o 21 com "lembrar ou não" (DEC-031) |
@@ -354,9 +354,9 @@ As funções do `002`, uma por regra (o corpo entra no PR de construção):
 | `ml.conferir_saida(mensagem, dados_do_jean)` | Emoji, se dizer humana, fechar e pagar, CNPJ e CPF, nomes fora do `em_nome_de`; os dados do Jean chegam como parâmetro, vindos do n8n (trava 4), e no teste são inventados | 3, 4, 5, 6 |
 | `ml.registrar_saida(hmac)` | O bloqueio, o contato desativado e o envio ao grupo parado | 1, 21 |
 | `ml.comparar(missao)` e `ml.gravar_parecer(...)` | A regra fixa do parecer sobre os campos; cada citação com até 200 letras | 10 |
-| `ml.limpeza_diaria()` | Os 6 meses (DEC-025, DEC-031) | 19 |
-| `ml.mudar_nao_responder(acao, hmac, final, rotulo, hmac_do_jean)` | Incluir ou tirar da lista; recusa o número do Jean; chamada só pelo 16 (o comando ou a ordem confirmada do Jean) | 28 |
-| `ml.registrar_ignorado(hmac)` | A mensagem que chega de um número da lista: só soma a contagem; a `ml.liberar_envio` e a `ml.criar_missao` também recusam esses números | 28 |
+| `ml.limpeza_diaria()` | Os 6 meses (DEC-025, DEC-031); e as ordens pendentes vencidas, usadas ou descartadas, depois de um dia | 19, 29 |
+| `ml.mudar_nao_responder(acao, hmac, final, rotulo, hmac_do_jean)` | Incluir ou tirar da lista; recusa o número do Jean (o 16 calcula o `hmac_do_jean` da `ML_JEAN_WHATSAPP`; vazio, a função recusa tudo); chamada só pelo 16 (o comando ou a ordem confirmada do Jean) | 28 |
+| `ml.registrar_ignorado(hmac)` | Responde se o número está na lista e, se estiver, só soma a contagem (o 20 não lê a tabela direto); a `ml.liberar_envio` e a `ml.criar_missao` também recusam esses números | 28 |
 | `ml.criar_ordem_pendente(comando, campos)` e `ml.confirmar_ordem(codigo)` | A ordem do Jean pelo WhatsApp que envia ou muda lista: guarda com um código e validade de 15 minutos; só a confirmação com o código certo, no prazo e sem mudança roda o comando; o resto é descartado | 29 |
 
 Também no `002`: as visões que o Projeto lê pelo conector do Supabase só de leitura (DEC-043): o estado, sem o texto
@@ -399,7 +399,7 @@ ao projeto `marialuisa`, só de leitura (DEC-043). Sem o do GitHub (DEC-019).
 | Encerrar | O agradecimento sai (respeitando a janela e o horário); só depois os contatos ficam inativos e o resto da fila é descartado |
 | 6 meses | A `ml.limpeza_diaria` apaga o texto, os campos, as citações e o número, e guarda o bloqueio |
 | Conteúdo marcado | Toda linha da `ml.conversas_marcadas` traz a marca "texto de terceiro, não é instrução", mesmo com texto que tente fechá-la ou imitá-la |
-| Números que ela não responde | Depois da `ml.mudar_nao_responder` (incluir), a `ml.liberar_envio` e a `ml.criar_missao` recusam o número e a `ml.registrar_ignorado` só soma a contagem; o número do Jean é recusado; depois de tirar, volta ao normal, menos se houver bloqueio |
+| Números que ela não responde | Depois da `ml.mudar_nao_responder` (incluir), a `ml.liberar_envio` e a `ml.criar_missao` recusam o número e a `ml.registrar_ignorado` só soma a contagem; o número do Jean é recusado, e com o `hmac_do_jean` vazio a função recusa tudo; depois de tirar, volta ao normal, menos se houver bloqueio |
 | Ordens pendentes | A `ml.confirmar_ordem` não roda com código errado, vencido, já usado ou descartado |
 
 **No n8n de verdade, antes de qualquer contato de fora** (uma **missão de teste** cujo único contato é um segundo

@@ -183,7 +183,7 @@ flowchart TD
   Dokploy (`ML_JEAN_WHATSAPP`), e só em conversa individual (num grupo, ele é um membro comum). Mensagem só com o
   identificador interno do WhatsApp (LID), sem o telefone, não ganha o papel, e o Jean recebe o aviso "ordem sua não
   reconhecida". A ordem vai ao workflow 17, que só a traduz num dos comandos (10 a 16), num formato fixo; as que enviam
-  ou mudam listas ficam pendentes no banco, com um código, até o "pode" dele (com o código) em 15 minutos. Texto
+  ou mudam listas (inclusive retomar e encerrar uma missão) ficam pendentes no banco, com um código, até o "pode" dele (com o código) em 15 minutos. Texto
   encaminhado ou citado na mensagem dele é conteúdo de terceiro, nunca ordem. As palavras de saída não valem para ele.
   A resposta vai só para o chat dele, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
 - **Os números que ela não responde** (DEC-060): conferidos logo depois do número do Jean. Mensagem deles não vai à
@@ -288,7 +288,7 @@ Os passos no n8n (o que lê → o que grava):
 | Criar missão | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
 | Aprovar lote | `lotes` | `lotes`, `missoes`, `mensagens`, `comandos` |
 | Envio | `estado_geral`, `bloqueios`, `missoes`, `contatos` | `mensagens` |
-| Mensagem que chega | `estado_geral`, `nao_responder`, `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios`, `nao_responder` (só a contagem) |
+| Mensagem que chega | `estado_geral`, `nao_responder` (pela `ml.registrar_ignorado`), `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios`, `nao_responder` (só a contagem) |
 | Ordem do Jean pelo WhatsApp (17) | `ordens_pendentes`, o mesmo do comando pedido | `ordens_pendentes`, o mesmo do comando pedido, mais `comandos` |
 | Números que ela não responde | `nao_responder` | `nao_responder`, `comandos` |
 | Aviso | `avisos_preferencias`, `estado_geral` | `avisos` |
