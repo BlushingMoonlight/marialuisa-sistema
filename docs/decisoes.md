@@ -4,7 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-079**.
+Próximo número livre: **DEC-080**.
+
+## DEC-079 — As credenciais dos workflows pelo nome e pelo id
+
+01/12/2026. Correção do Claude depois do Merge do #14, quando o vigia desligou o 30 acusando "as credenciais do nó
+"Mandar pelo WhatsApp" são diferentes" (e o mesmo no 04 e no 05).
+
+- **O que aconteceu:** a comparação do vigia (e a do "Publicar") nunca olhou o id da credencial, só o tipo e o nome; o
+  teste novo (`testes/n8n/comparacao.mjs`) mostra que o arquivo só com o nome e o n8n com o id e o nome davam "igual".
+  Então o nome no n8n era outro. A explicação provável: no PR A só existia uma credencial "Header Auth" (o token do
+  deploy), e o 00 e o 03 foram ligados certo; no PR B já havia quatro do mesmo tipo, e o n8n, recebendo só o nome,
+  ligou os nós HTTP do 30, do 04 e do 05 a outra delas. O vigia fez o certo ao desligar.
+- **A correção:** todo nó cita a credencial **pelo nome e pelo id**, como na lista `scripts/credenciais.json` (o id não
+  é segredo; os ids vêm do conector só de leitura). O `conferir_n8n.mjs` reprova credencial fora da lista, de outro
+  tipo ou sem o id dela. A comparação continua pelo tipo e pelo nome (o id não conta) e passa a dizer os nomes que
+  diferem, para o próximo caso ser lido na hora.
+- **O 30 volta ligado** na publicação deste PR: o arquivo mudou (as credenciais com o id), então o "Publicar" o
+  republica e o liga (`"active": true`). O 04 e o 05 são republicados e seguem desligados.
+- **Risco a conferir:** enquanto o 30 esteve ligado com a credencial errada, um aviso pode ter levado o cabeçalho de
+  outra credencial a outro serviço. O orquestrador confere se houve aviso nesse intervalo (`ml.avisos` e
+  `ml.falhas`); se houve, a chave que pode ter saído é trocada.
 
 ## DEC-078 — O que a construção do PR B escolheu
 

@@ -10,6 +10,8 @@ on:
       - 'sql/**'
       - 'scripts/conferir_n8n.mjs'
       - 'scripts/regras_n8n.mjs'
+      - 'scripts/credenciais.json'
+      - 'testes/n8n/**'
       - 'scripts/hosts_permitidos.json'
       - 'scripts/vigiar_n8n.mjs'
       - 'scripts/publicar_manuais.mjs'
@@ -36,3 +38,5 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/conferir_n8n.mjs
+      - name: Testar a comparação com o n8n
+        run: node testes/n8n/comparacao.mjs

@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-078; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-079; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -277,6 +277,7 @@ banco do Dokploy, DEC-065) e trocando os nomes:
 | `scripts/aplicar_sql.mjs`, `n8n_00.mjs` | Iguais (o 00 e o 03 têm caminho fixo, fora da regra do marcador, DEC-071) | os de lá |
 | `scripts/publicar_n8n.mjs`, `n8n_api.mjs`, `backup_n8n.mjs`, `conferir_publicacao.mjs` | Os de lá, mais a regra do marcador (DEC-071): o "Publicar" mantém o caminho vivo de cada gatilho e gera um aleatório no workflow novo; a cópia troca o caminho pelo marcador antes de conferir; a comparação com o vivo ignora o caminho dos gatilhos | os de lá |
 | `scripts/publicar_manuais.mjs` | Manda cada manual alterado ao workflow 03, com o commit de origem | novo |
+| `scripts/credenciais.json` e `testes/n8n/comparacao.mjs` | As credenciais pelo nome e pelo id, e o teste da comparação com o n8n (DEC-079) | novos |
 | `scripts/regras_n8n.mjs`, `scripts/vigiar_n8n.mjs`, `scripts/hosts_permitidos.json` | As regras de perigo (as mesmas no PR, na cópia e no vigia), o vigia e a lista dos endereços permitidos | novos |
 | `scripts/testar_banco.sh` e `testes/banco/` | O Postgres de teste igual ao passo 1.1 e um teste por trava | novos |
 

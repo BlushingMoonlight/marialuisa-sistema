@@ -132,7 +132,9 @@ function contem(vivo, arq) {
   if (!vivo || typeof vivo !== 'object' || Array.isArray(vivo)) return false;
   return Object.keys(arq).every(k => contem(vivo[k], arq[k]));
 }
-const credenciais = n => Object.fromEntries(Object.entries(n.credentials || {}).map(([t, c]) => [t, c && c.name]));
+// A credencial vale pelo tipo e pelo nome; o id do n8n não conta (DEC-079). A diferença diz os nomes, nunca o valor.
+const credenciais = n => Object.fromEntries(Object.entries(n.credentials || {}).sort(([a], [b]) => a.localeCompare(b)).map(([t, c]) => [t, (c && c.name) || '(sem nome)']));
+const comoTexto = cs => Object.entries(cs).map(([t, nome]) => `${t}: "${nome}"`).join(', ') || 'nenhuma';
 // Os campos do nó (fora os parâmetros) que mudam o que ele faz. Falso, vazio e ausente valem o mesmo.
 const CAMPOS_DO_NO = ['disabled', 'onError', 'retryOnFail', 'maxTries', 'waitBetweenTries', 'alwaysOutputData', 'executeOnce', 'webhookId'];
 const campo = v => (v === false || v === '' || v === undefined || v === null ? null : v);
@@ -150,7 +152,8 @@ export function diferencaDoVivo(arquivo, vivo, vivos) {
     if (v.type !== n.type || Number(v.typeVersion) !== Number(n.typeVersion)) return `o nó "${n.name}" tem outro tipo ou versão`;
     for (const k of CAMPOS_DO_NO) if (JSON.stringify(campo(v[k])) !== JSON.stringify(campo(n[k]))) return `o nó "${n.name}" muda em ${k}`;
     if (!contem(v.parameters || {}, n.parameters || {})) return `os parâmetros do nó "${n.name}" são diferentes`;
-    if (JSON.stringify(credenciais(v)) !== JSON.stringify(credenciais(n))) return `as credenciais do nó "${n.name}" são diferentes`;
+    if (JSON.stringify(credenciais(v)) !== JSON.stringify(credenciais(n)))
+      return `as credenciais do nó "${n.name}" são diferentes (no git: ${comoTexto(credenciais(n))}; no n8n: ${comoTexto(credenciais(v))})`;
   }
   if (!contem(vivo.connections || {}, w.connections || {}) || !contem(w.connections || {}, vivo.connections || {})) return 'as ligações entre os nós são diferentes';
   // Uma configuração fora das básicas pode faltar no n8n: a publicação a tira quando a versão do n8n a recusa.

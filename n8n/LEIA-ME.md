@@ -11,6 +11,10 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
   (trava 15), as credenciais só pelo nome, nenhum segredo, número ou texto de conversa no arquivo e as regras de perigo
   de `scripts/regras_n8n.mjs` (as variáveis, os endereços de `scripts/hosts_permitidos.json`, a chave geral da
   Evolution, quem cita o quê).
+- **As credenciais pelo nome e pelo id** (DEC-079): cada nó cita a credencial como `{"id": ..., "name": ...}`, os dois
+  iguais aos de [`scripts/credenciais.json`](../scripts/credenciais.json). Só o nome deixa o n8n ligar o nó a outra
+  credencial do mesmo tipo. Credencial nova entra na lista no mesmo PR que a usa; o id se lê pelo conector "n8n Maria
+  Luísa" (só leitura).
 - **A regra fica no banco** (DEC-037): o workflow chama uma função do esquema `ml` e devolve o resultado. A consulta é
   fixa; os valores vão nos parâmetros (`$1`, `$2`... nas "Query Parameters"), nunca dentro do texto por expressão.
 - **Referência pelo nome:** o workflow de erro se escreve `"errorWorkflow": "nome:01 - Sistema - Falhas"`, e um

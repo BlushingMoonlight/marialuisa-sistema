@@ -74,6 +74,7 @@
       ],
       "credentials": {
         "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
       },
@@ -136,6 +137,7 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
+          "id": "MABE8Sna1oYIz2zJ",
           "name": "Evolution (instância maria-luisa)"
         }
       },
@@ -159,6 +161,7 @@
       ],
       "credentials": {
         "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
       },
@@ -187,6 +190,7 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
+          "id": "cqkv2PrS18jPBekK",
           "name": "Resend (aviso de reserva)"
         }
       }
@@ -209,6 +213,7 @@
       ],
       "credentials": {
         "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
       },

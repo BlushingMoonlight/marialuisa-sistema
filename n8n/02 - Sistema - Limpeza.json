@@ -55,6 +55,7 @@
       ],
       "credentials": {
         "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
       }

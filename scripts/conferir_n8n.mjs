@@ -4,7 +4,8 @@
 // Uso: node scripts/conferir_n8n.mjs [--pasta n8n]
 // O que confere:
 //   n8n/: o nome "NN - Área - Nome" e o arquivo com o mesmo nome; "não guardar execuções" no sucesso, no erro e no manual
-//   (trava 14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); toda credencial com nome; nenhum
+//   (trava 14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); toda credencial pelo nome e pelo
+//   id de scripts/credenciais.json, com o tipo certo (DEC-079); nenhum
 //   segredo escrito; nenhuma consulta do Postgres por expressão ou com chaves duplas (os valores vão nos parâmetros);
 //   o "Criar o aplicador" do 00 com o mesmo texto do sql/001_sistema.sql; o caminho de todo Webhook e do MCP Server
 //   Trigger é o marcador, menos no 00 e no 03, nunca igual ao webhookId e sem parâmetro (DEC-071); e as regras de
@@ -15,6 +16,8 @@
 import fs from 'node:fs'; import path from 'node:path';
 import { perigos, regrasDoGit } from './regras_n8n.mjs';
 import { MARCADOR, ehGatilhoComCaminho, caminhoFixo } from './n8n_api.mjs';
+// As credenciais conhecidas: o nome, o tipo e o id (DEC-079).
+const CREDENCIAIS = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8')).credenciais;
 
 const iPasta = process.argv.indexOf('--pasta');
 const PASTA = iPasta >= 0 ? process.argv[iPasta + 1] : 'n8n';
@@ -36,7 +39,14 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
   if (ehErro && s.errorWorkflow) erro(f, 'o 01 não aponta para si mesmo como workflow de erro');
   for (const p of [...perigos(w), ...regrasDoGit(w)]) erro(f, p);
   for (const n of w.nodes || []) {
-    for (const [tipo, c] of Object.entries(n.credentials || {})) if (!c || !c.name) erro(f, `o nó "${n.name}" usa uma credencial ${tipo} sem nome`);
+    for (const [tipo, c] of Object.entries(n.credentials || {})) {
+      if (!c || !c.name) { erro(f, `o nó "${n.name}" usa uma credencial ${tipo} sem nome`); continue; }
+      // Pelo nome e pelo id da lista: só o nome deixa o n8n ligar o nó a outra credencial do mesmo tipo (DEC-079).
+      const conhecida = CREDENCIAIS.find(k => k.nome === c.name);
+      if (!conhecida) erro(f, `o nó "${n.name}" usa a credencial "${c.name}", que não está em scripts/credenciais.json`);
+      else if (conhecida.tipo !== tipo) erro(f, `o nó "${n.name}" usa "${c.name}" como ${tipo}, mas ela é ${conhecida.tipo}`);
+      else if (c.id !== conhecida.id) erro(f, `o nó "${n.name}" cita "${c.name}" sem o id da lista (scripts/credenciais.json): o n8n pode ligar outra credencial do mesmo tipo`);
+    }
     if (/postgres/i.test(n.type) && /^=/.test(String(n.parameters?.query || '')))
       erro(f, `o nó "${n.name}" monta a consulta por expressão: passe os valores em "Query Parameters"`);
     if (/postgres/i.test(n.type) && /\{\{/.test(String(n.parameters?.query || '')))
