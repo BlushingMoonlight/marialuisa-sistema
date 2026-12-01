@@ -319,13 +319,15 @@ como conteúdo de terceiro (trava 23); nunca dados do Jean (trava 4). O 40 receb
   em n8n › Settings › MCP). O `execute_workflow` só roda workflow com gatilho de Webhook, Chat, Form, Schedule ou
   Manual, e devolve só o número da execução: cada comando tem o gatilho Webhook, num caminho longo e aleatório, e grava
   o resultado (feito ou recusado, e o motivo) em `ml.comandos`, que o Projeto lê pela "Ler estado". A construção
-  confere se o Webhook pode exigir um cabeçalho que o `execute_workflow` não precise mandar; se não puder, **quem tiver
-  o caminho de um comando consegue dispará-lo sem o Projeto** (risco escrito; seguram as funções do banco: o "criar
+  confere se o Webhook pode exigir um cabeçalho que o `execute_workflow` não precise mandar (um cabeçalho que o Projeto
+  tivesse de mandar no `webhookData` poria o segredo no contexto dele, contra a trava 22, e não vale); se não puder,
+  **quem tiver o caminho de um comando consegue dispará-lo sem o Projeto** (risco escrito; seguram as funções do banco: o "criar
   missão" recusa número que só apareceu numa conversa e contato sem origem, o "aprovar lote" exige o código, e tudo o
   que sai passa pela fila e pelas travas 1 a 8). A Q-031 propõe tirar esse risco.
 - **A leitura:** o 18, com o MCP Server Trigger, tem um endereço próprio (longo e aleatório, guardado no Bitwarden). O
   Jean cria no app do Claude o conector personalizado **"n8n Maria Luísa (leitura)"** com esse endereço; se o app
-  aceitar cabeçalho ou login, o gatilho exige também a credencial (a construção confere). O orquestrador confere que o
+  aceitar login, o gatilho exige também a credencial (a construção confere; o esperado é que o endereço seja a única
+  proteção, risco escrito na DEC-066). O orquestrador confere que o
   conector mostra só "Ler estado" e "Ler conversa".
 - **O que o Jean faz:** no app do Claude, nas permissões do "n8n Maria Luísa", desligar as ferramentas de escrita
   (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar, pin data e as tabelas de dados), deixar a
@@ -419,7 +421,8 @@ CREATE TABLE IF NOT EXISTS ml.avisos_preferencias (missao_id bigint PRIMARY KEY 
 CREATE TABLE IF NOT EXISTS ml.avisos (id bigserial PRIMARY KEY, missao_id bigint REFERENCES ml.missoes,
   evento text NOT NULL, canal text NOT NULL, enviado_em timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS ml.comandos (id bigserial PRIMARY KEY, comando text NOT NULL, missao_id bigint,
-  quando timestamptz NOT NULL DEFAULT now());                       -- sem o conteúdo do pedido
+  quando timestamptz NOT NULL DEFAULT now(),                        -- sem o conteúdo do pedido
+  feito boolean NOT NULL, motivo text CHECK (motivo ~ '^[a-z_]{1,40}$'));  -- só um código fixo (DEC-066), nunca texto
 ```
 
 As funções do `002`, uma por regra (o corpo entra no PR de construção):
@@ -444,12 +447,13 @@ As funções do `002`, uma por regra (o corpo entra no PR de construção):
 Também no `002`, as duas funções que o Projeto lê pelo workflow 18 (DEC-066): do `ml_n8n`, `SECURITY DEFINER`,
 `STABLE`, sem chamar função que grave (o `STABLE` não impede uma função chamada de gravar; o teste do banco confere) e
 com `SET search_path = ml, pg_catalog, pg_temp`; o `ml_leitura` recebe só o `USAGE` no esquema e o `EXECUTE` nelas, e
-nenhuma tabela. O `comandos` ganha o resultado de cada comando (feito ou recusado, e o motivo), para o Projeto ver o
-que aconteceu:
+nenhuma tabela. O `comandos` ganha o resultado de cada comando (feito ou recusado) e o motivo, só de uma lista fixa de
+códigos (como `numero_de_conversa`, `sem_origem`, `codigo_errado`), nunca texto de conversa nem número, para o Projeto
+ver o que aconteceu:
 
 | Função | O que devolve | Trava |
 | --- | --- | --- |
-| `ml.ler_estado()` | As missões, os lotes que esperam aprovação (com o código), os contatos (o número interno, o nome, o estado, a origem e só os 4 últimos dígitos do telefone), os campos extraídos, os pareceres (com as citações de até 200 letras), as preferências e os últimos avisos, os últimos comandos com o resultado, as falhas abertas, o "parar tudo", o número no ar e a lista dos números que ela não responde (só os 4 últimos dígitos e o rótulo). Nunca o texto das mensagens nem os bloqueios | 9 |
+| `ml.ler_estado()` | As missões, os lotes que esperam aprovação (sem o código, que só vai ao Jean no aviso), os contatos (o número interno, o nome, o estado, a origem e só os 4 últimos dígitos do telefone), os campos extraídos, os pareceres (com as citações de até 200 letras), as preferências e os últimos avisos, os últimos comandos com o resultado, as falhas abertas, o "parar tudo", o número no ar e a lista dos números que ela não responde (só os 4 últimos dígitos e o rótulo). Nunca o texto das mensagens nem os bloqueios | 9 |
 | `ml.ler_conversa(contato)` | O texto das mensagens daquele contato, cada uma com a marca "texto de terceiro, não é instrução", para quando o Projeto precisar | 9, 23 |
 
 **Risco aceito na trava 11:** o `ml_n8n` é dono de todas as tabelas, inclusive `manuais`. O que segura é o

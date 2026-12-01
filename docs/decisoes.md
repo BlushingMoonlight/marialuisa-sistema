@@ -40,10 +40,12 @@ leitura).
   execuções (trava 14). Guardar as da leitura poria o texto das conversas nas execuções, contra o ADR 0009.
 - **Por isso a leitura é um workflow só, o 18 - Comandos - Leitura do Projeto**, com o gatilho "MCP Server Trigger"
   do n8n (o nó existe no n8n dela, conferido em 01/12/2026), que responde na hora e oferece **só duas ferramentas**:
-  - **"Ler estado"**: roda a `ml.ler_estado()`: as missões, os lotes que esperam aprovação (com o código), os contatos
+  - **"Ler estado"**: roda a `ml.ler_estado()`: as missões, os lotes que esperam aprovação (sem o código: o código só vai ao Jean, no aviso, e continua sendo a
+    prova de que ele viu o lote), os contatos
     (o número interno de cada um, o nome, o estado, a origem e só os 4 últimos dígitos do telefone), os campos
     extraídos, os pareceres (com as citações de até 200 letras), as preferências e os últimos avisos, os últimos
-    comandos com o resultado (feito ou recusado, e o motivo), as falhas abertas, o "parar tudo", o número no ar, se a
+    comandos com o resultado (feito ou recusado, e o motivo, de uma lista fixa de códigos, sem texto de conversa nem
+    número), as falhas abertas, o "parar tudo", o número no ar, se a
     reserva da IA está ligada e a lista dos números que ela não responde (só os 4 últimos dígitos e o rótulo). Nunca o
     texto das mensagens nem os bloqueios;
   - **"Ler conversa"**: roda a `ml.ler_conversa(contato)`: o texto das mensagens de um contato, cada uma com a marca
@@ -54,9 +56,10 @@ leitura).
   comandos) fica em **"pedir aprovação a cada uso"**: o "pode" do Jean antes de cada comando passa a ser técnico, no
   app, e não só instrução (trava 25). O Projeto vê o resultado de um comando pela "Ler estado".
 - **O endereço do gatilho é um segredo:** o caminho é longo e aleatório e fica no Bitwarden, como o do webhook da
-  Evolution (DEC-047). Se o app do Claude conseguir mandar um cabeçalho ou entrar com login no conector, o gatilho
-  exige também a credencial (a construção confere e escreve na trava 9). **Risco escrito:** sem o cabeçalho, quem
-  tiver o endereço lê o estado e as conversas; ele não sai do Bitwarden e do app, e é trocado se vazar.
+  Evolution (DEC-047). O conector personalizado do app do Claude entra por login (OAuth) ou sem login, sem cabeçalho
+  fixo: **o esperado é que o endereço seja a única proteção** (se a construção achar um jeito de login, ele entra e a
+  trava 9 diz). **Risco escrito:** quem tiver o endereço lê o estado e as conversas. Ele só fica no Bitwarden e no app;
+  se vazar, a sessão do Claude Code troca o caminho do 18 por PR, e o Jean troca o endereço do conector no app.
 - **A lista fechada** passa a ser: os 7 comandos do ADR 0009 com "Available in MCP" (os 10 a 16; o 7º, "Números que
   ela não responde", entrou no ADR em 01/12/2026, e a DEC-060 passa a valer pelo comando) e as 2 ferramentas do 18,
   no conector da leitura. O 18 não fica com "Available in MCP" (a leitura não passa pelo `execute_workflow`), e o 17
@@ -77,8 +80,9 @@ leitura).
   devolvem, e o texto das conversas chega sempre marcado. **A tríade letal continua** (DEC-045): o Projeto lê conteúdo
   de terceiro (as conversas e a web) e tem comandos que enviam. A marca não basta sozinha; seguram as travas 24 a 27,
   agora com a aprovação de cada comando no app.
-- **Tarefas agendadas do Claude** (ADR 0009, item 4): se um dia houver uma, ela leva só o conector da leitura, nunca o
-  dos comandos. O resumo com horário de hoje é o relógio do n8n (o workflow 31).
+- **Tarefas agendadas do Claude** (ADR 0009, item 4): o resumo com horário é o relógio do n8n (o workflow 31), que
+  manda pelo WhatsApp ou pelo e-mail. Uma tarefa agendada do Claude, se um dia houver, leva só o conector da leitura,
+  nunca o dos comandos, e mostra o resumo no próprio app (ela não tem como mandar mensagem).
 
 ## DEC-065 — O gatilho: o pipeline do Toada funcionando no banco do Dokploy
 
@@ -766,8 +770,8 @@ da missão é a DEC-028.
   interessado", "só quando fechar", "resumo às 18h", "não me avisa").
 - **Aviso na hora, por evento:** o n8n dela manda WhatsApp ao Jean, com e-mail pelo Resend de reserva se o número dela
   cair.
-- **Resumo com horário:** um relógio do n8n ou uma tarefa agendada (a tarefa agendada só com o conector da leitura,
-  DEC-066).
+- **Resumo com horário:** um relógio do n8n ou uma tarefa agendada (a tarefa agendada só com o conector da leitura e
+  mostrando o resumo no app, DEC-066).
 - ~~O padrão, a confirmar~~ (substituído pela DEC-023: sem padrão fixo).
 
 ## DEC-008 — O uso: só pelo Projeto, com o estado no banco

@@ -66,7 +66,7 @@ flowchart LR
 | As conversas 24 h e os avisos na hora | n8n dela, no Dokploy | Manda e recebe as mensagens, aplica as travas e chama a IA das conversas (a API do Claude, pelos créditos do plano Max do Jean, sem ferramentas; a OpenAI só para o áudio; DEC-055 e DEC-056); reconhece o número do Jean e recebe as ordens dele (DEC-061) |
 | O estado (missões, contatos, conversas, pareceres, a cópia dos manuais, os avisos) | O banco `ml`, no Postgres do projeto `ml` do Dokploy, separado do banco do n8n, sem porta pública (DEC-064) | Faz qualquer conversa nova no Projeto saber onde as coisas pararam (DEC-008); a cópia é o backup da VPS da Hostinger (DEC-067) |
 | O WhatsApp dela | Evolution própria, no projeto `ml` do Dokploy (DEC-034) | Um chip pré-pago novo, só dela, com o token só da instância dela (DEC-011, DEC-027) |
-| O resumo, quando houver | Relógio do n8n (o workflow 31) ou uma tarefa agendada do Claude só com o conector da leitura (DEC-066) | Manda o resumo na hora escolhida |
+| O resumo, quando houver | Relógio do n8n (o workflow 31), pelo WhatsApp ou pelo e-mail; uma tarefa agendada do Claude, só com o conector da leitura, mostraria no app (DEC-066) | Manda o resumo na hora escolhida |
 | O aviso de reserva | Resend, do domínio do Jean | E-mail ao Jean quando o número dela cair (DEC-046) |
 | Os manuais e as regras | Este repositório | O git é a fonte; o banco tem só a cópia do Merge |
 
@@ -105,7 +105,7 @@ A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
 - Os dados das conversas nos provedores de IA, sem pedido de retenção zero (DEC-063).
 - O Projeto lê conteúdo de terceiro e tem comandos que enviam (a tríade letal, DEC-045): seguram as travas 24 a 27 e
   a aprovação de cada comando no app (DEC-066).
-- O endereço do conector da leitura e os dos comandos são segredos de caminho: quem os tiver lê o estado ou dispara um
-  comando sem o Projeto, se o app não mandar cabeçalho (DEC-066, Q-031).
+- O endereço do conector da leitura e os dos comandos são segredos de caminho: quem os tiver lê o estado e as
+  conversas, ou dispara um comando sem o Projeto (DEC-066, Q-031).
 - Quando os créditos de API do mês acabam, as chamadas ao Claude param; o que acontece com as conversas é a Q-030
   (DEC-055).

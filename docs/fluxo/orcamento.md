@@ -229,7 +229,7 @@ flowchart LR
   DEC --> N
   N -->|"sim"| WA["WhatsApp ao Jean, pela instância dela"]
   N -->|"não"| EM["E-mail ao Jean pelo Resend"]
-  REL["Relógio do n8n (o 31) ou tarefa agendada só com a leitura, quando houver resumo"] --> N
+  REL["Relógio do n8n (o 31), quando houver resumo"] --> N
   WA --> GA[("Grava o aviso enviado")]
   EM --> GA
 ```

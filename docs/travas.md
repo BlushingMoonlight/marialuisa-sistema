@@ -117,8 +117,9 @@ leitura, com as 2 ferramentas do workflow 18 (DEC-066). As barreiras:
   funções são `STABLE`, não chamam função que grave e têm o `search_path` fixo. O 18 só tem o gatilho e os dois nós
   do banco, com a consulta fixa e o contato como parâmetro; a credencial da leitura e o MCP Server Trigger não
   aparecem em outro workflow: o `conferir_n8n.mjs` reprova e o vigia desliga o que fugir disso (trava 26). O endereço
-  do gatilho é longo, aleatório e só no Bitwarden e no app; se o app mandar cabeçalho ou login, o gatilho exige também
-  a credencial (a construção confere e escreve aqui). O risco das tabelas cruas, aceito na DEC-043, saiu com ela; a
+  do gatilho é longo, aleatório e só no Bitwarden e no app, e deve ser a única proteção (o app não manda cabeçalho
+  fixo): quem o tiver lê o estado e as conversas (risco escrito na DEC-066); se vazar, o caminho muda por PR e o Jean
+  troca no app. A "Ler estado" não traz o código dos lotes: ele só vai ao Jean, no aviso; O risco das tabelas cruas, aceito na DEC-043, saiu com ela; a
   tríade letal continua (DEC-045);
 - o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa;
 - o "aprovar lote" exige o código do lote mostrado ao Jean;
@@ -157,9 +158,9 @@ ferramentas, num conector próprio (DEC-066); nenhum outro workflow usa esse gat
 e as 2 leituras aparecem, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
-**16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). Uma tarefa agendada do Claude, se um dia houver, leva só o
-conector "n8n Maria Luísa (leitura)", nunca o dos comandos. O resumo com horário de hoje é o relógio do n8n (o
-workflow 31), que lê o banco e manda o aviso sem passar pelo Projeto.
+**16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). O resumo com horário é o relógio do n8n (o workflow 31), que lê
+o banco e manda pelo WhatsApp ou pelo e-mail, sem passar pelo Projeto. Uma tarefa agendada do Claude, se um dia
+houver, leva só o conector "n8n Maria Luísa (leitura)", nunca o dos comandos, e mostra o resumo no app.
 
 **17. Só o token da instância dela** (DEC-011, DEC-034). A credencial do n8n dela é o token da instância; a chave geral
 da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe nesse n8n; a credencial se chama
