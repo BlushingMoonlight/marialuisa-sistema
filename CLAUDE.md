@@ -16,7 +16,7 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 A Maria Luísa é a agente secretária do Jean, **só para uso dele** (não é produto nem SaaS). O Jean fala com ela por um
 Projeto "Maria Luísa" no app do Claude, e ela age pelo WhatsApp dela. A visão está em
 [`docs/produto/visao.md`](docs/produto/visao.md). Este repositório (privado) guarda os documentos, o fluxograma, as
-travas, os manuais e, a partir da Fase 3, os workflows do n8n e o SQL.
+travas, os manuais e, a partir da Fase 2 (a do servidor, DEC-030), os workflows do n8n e o SQL.
 
 ## O que é diferente de um SaaS
 
@@ -28,8 +28,10 @@ escrita). O que muda:
   dados deles nunca entram no repositório.
 - **Não há tela própria.** A "interface" é a conversa no Projeto e as mensagens no WhatsApp; o fluxograma conta as
   mensagens do Jean no Projeto no lugar dos toques. A etapa do Figma (ADR 0004) só existe se um dia houver tela.
-- **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada (criar
-  missão, aprovar lote, pausar missão, parar tudo, pedir parecer). A lista só muda por PR.
+- **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada de 6 (criar
+  missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos; DEC-028). A lista só muda por PR.
+- **Sem o conector do GitHub no Projeto dela** (DEC-019): os fatos dos negócios do Jean entram no manual por PR,
+  copiados dos repositórios.
 
 ## Como trabalhar
 
@@ -54,11 +56,13 @@ escrita). O que muda:
 
 ## Os limites fixos (não escreva nada que os contrarie)
 
-- **Ela não nega ser IA.** Não se anuncia como IA a cada mensagem, mas, se alguém perguntar a sério se é uma pessoa ou
-  um robô, diz que é a assistente do Jean que cuida da agenda e dos contatos dele, e segue ou chama o Jean (DEC-007).
+- **Ela não nega ser IA.** Não se anuncia como IA a cada mensagem e, por padrão, conversa por conta própria, sem falar
+  do Jean (DEC-018); mas, se alguém perguntar a sério se é uma pessoa ou um robô, diz que é a assistente do Jean que
+  cuida da agenda e dos contatos dele, e segue ou chama o Jean (DEC-007).
 - **Sem emojis** nas mensagens dela; tom humano e natural de WhatsApp (DEC-007).
 - **Fechar, valor final e pagamento são sempre do Jean** (DEC-002).
-- **Opt-out na hora e para sempre**; **só em horário comercial**; origem de cada contato registrada (DEC-010).
+- **Opt-out na hora e para sempre**; origem de cada contato registrada (DEC-010); a hora que o Jean mandar ou, senão,
+  o horário de atendimento do contato (DEC-026).
 - **Nenhuma mensagem sai antes do briefing fechado** (DEC-004).
 - **O manual nunca muda pelo que um contato escreveu**, só por correção do Jean, em PR (DEC-006).
 - **Só o token da instância dela na Evolution, nunca a chave geral.** A Evolution fica na VPS compartilhada: pare e
@@ -69,11 +73,12 @@ escrita). O que muda:
 
 - `docs/produto/` (quem ela é), `docs/fluxo/` (o fluxograma de cada missão), `docs/travas.md`, `docs/decisoes.md` e
   `docs/questoes-abertas.md`.
-- `manuais/` (Fase 2): as instruções do Projeto (`manuais/projeto.md`) e um manual por papel, em Markdown. **O git é a
-  fonte**; o banco tem só a cópia publicada no Merge. O `verificar.mjs` confere os dois (sem emoji, sem negar ser IA).
-- `n8n/` e `sql/` (Fase 3): os mesmos padrões dos outros repositórios (workflow `NN - Área - Nome`, o arquivo com o
+- `manuais/` (Fase 2, DEC-030): as instruções do Projeto (`manuais/projeto.md`) e um manual por papel, em Markdown.
+  **O git é a fonte**; o banco tem só a cópia publicada no Merge. O `verificar.mjs` confere os dois (sem emoji, sem
+  negar ser IA). Os fatos dos negócios do Jean entram aqui, copiados dos repositórios no PR do manual (DEC-019).
+- `n8n/` e `sql/` (Fase 2): os mesmos padrões dos outros repositórios (workflow `NN - Área - Nome`, o arquivo com o
   mesmo nome, nós em português começando pelo que fazem; `sql/NNN_assunto.sql`, o próximo número livre, arquivo
-  aplicado nunca é editado). As faixas de número entram com a Fase 3.
+  aplicado nunca é editado). As faixas de número entram com a Fase 2.
 - `scripts/`: o `verificar.mjs` (links, Markdown e as conferências dos limites fixos).
 
 ## Decisões, questões e Issues
@@ -81,7 +86,7 @@ escrita). O que muda:
 - Toda decisão entra em [`docs/decisoes.md`](docs/decisoes.md) como `DEC-NNN` (o próximo número no topo), no mesmo PR
   que a aplica. Decisão que muda outra marca a antiga como "substituída por DEC-NNN". ADR do `saas-standards` vence DEC.
 - Perguntas para o Jean em [`docs/questoes-abertas.md`](docs/questoes-abertas.md) (`Q-NNN`); respondida, vira DEC e
-  sai da lista no mesmo PR.
+  passa para "Respondidas" (`- Q-NNN → DEC-NNN`) no mesmo PR, e os outros documentos passam a citar a DEC.
 - Issues neste repositório. O índice de cada fase é a Issue "Fase N — índice".
 
 ## Dados de terceiros
