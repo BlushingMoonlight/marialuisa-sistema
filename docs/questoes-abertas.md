@@ -10,21 +10,13 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-032**.
+Próximo número livre: **Q-038**.
 
 ## Em aberto
 
-A Q-030 segue em aberto. O PR do banco sem Supabase (DEC-064 a DEC-067) abriu a Q-031.
-
-### Q-030 — O que acontece com as conversas quando os créditos do mês acabam
-
-(DEC-055) Quando os créditos de API do plano Max acabam, as chamadas ao Claude param. Uma missão no meio fica sem
-resposta para os contatos até o mês virar.
-
-**Sugestão:** avisar o Jean quando o gasto do mês passar de 80% dos créditos e de novo quando acabar; com os créditos
-no fim, as respostas ficam na fila (como numa pausa) e voltam quando o mês virar ou quando o Jean disser; a
-conferência fixa (sair, pessoa ou robô, para quem é, fechar) segue funcionando, porque não depende da IA. Sem cair para
-outro provedor.
+A Q-030 foi respondida pelo Jean em 01/12/2026 (DEC-069). A Q-031 veio do PR do banco sem Supabase (DEC-066). O plano
+de abrir o projeto (DEC-070) abriu as Q-032 a Q-037; o porquê de cada uma está em
+[planos/abrir-o-projeto.md](planos/abrir-o-projeto.md).
 
 ### Q-031 — Os comandos também por um gatilho próprio, num conector com aprovação
 
@@ -38,6 +30,47 @@ workflow 18, num conector próprio, que responde na hora.
 volta na hora, nenhum comando fica num endereço próprio e o conector "n8n Maria Luísa" passa a ser só de leitura dos
 workflows (o orquestrador). Muda o ADR 0009 (o "Available in MCP" sai dos comandos), por isso é decisão do Jean com
 o orquestrador.
+
+### Q-032 — Um repositório público novo ou este mesmo
+
+(DEC-070) Para abrir o projeto, dá para criar um repositório público genérico, sem histórico, e manter este privado
+com a configuração do Jean; ou abrir este mesmo, limpando o histórico.
+
+**Sugestão:** um repositório público novo, sem histórico, alimentado por uma exportação de mão única daqui, por PR.
+Limpar o histórico daqui é arriscado, e as decisões pessoais do Jean ficariam à vista.
+
+### Q-033 — A licença
+
+(DEC-070) O público precisa de uma licença que deixe qualquer pessoa montar a sua.
+
+**Sugestão:** MIT no código (SQL, workflows, scripts) e CC BY 4.0 nos documentos e nos manuais-modelo: as duas deixam
+usar e mudar, pedindo só o crédito.
+
+### Q-034 — O nome no público
+
+(DEC-070) O público pode se chamar "Maria Luísa" ou ter um nome genérico.
+
+**Sugestão:** "Maria Luísa", como nome de exemplo que cada pessoa troca na configuração dela.
+
+### Q-035 — As decisões no público
+
+(DEC-070) O histórico das DEC e das questões tem as respostas pessoais do Jean.
+
+**Sugestão:** o público tem um resumo das decisões de desenho (o porquê de cada trava e de cada escolha), sem as
+respostas pessoais e sem os números das DEC daqui; o histórico fica só aqui.
+
+### Q-036 — Quando abrir
+
+(DEC-070) Abrir antes ou depois de ela funcionar de verdade.
+
+**Sugestão:** depois que a Fase 2 terminar, com a primeira missão de verdade decidida, para publicar algo testado.
+
+### Q-037 — Contribuições de fora
+
+(DEC-070) O público pode aceitar Issues e PRs de outras pessoas ou ficar só para leitura.
+
+**Sugestão:** aceitar Issues e PRs, revisados pela sessão daqui e com o Merge do orquestrador, como os outros
+repositórios; nada do que vem de fora entra aqui sem um PR revisado.
 
 ## Respondidas
 
@@ -65,11 +98,12 @@ o orquestrador.
 - Q-022 → DEC-049 (os testes com o segundo número do Jean)
 - Q-023 → DEC-044 (as ferramentas de escrita liberadas)
 - Q-024 → DEC-050 (os segredos em variáveis do Dokploy)
-- Q-025 → DEC-051 (a OpenAI no n8n; depois, a DEC-055 deixou a OpenAI só no áudio)
+- Q-025 → DEC-051 (a OpenAI no n8n; depois, a DEC-055 deixou a OpenAI só no áudio, e a DEC-069 a fez reserva)
 - Q-026 → DEC-062 (a chave do Resend pelo chat, uma vez)
 - Q-027 → DEC-063 (sem retenção zero nem registro extra)
 - Q-028 → DEC-058 (os segredos seguem nas variáveis, com o risco de antes)
 - Q-029 → DEC-057 (as ferramentas de escrita desligadas)
+- Q-030 → DEC-069 (a OpenAI de reserva quando os créditos do Claude acabam)
 
 ## Fontes
 

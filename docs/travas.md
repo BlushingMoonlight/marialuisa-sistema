@@ -234,8 +234,15 @@ desliga o workflow perigoso.
 
 **27. Limites e alertas** (DEC-045, DEC-055). **O custo:** a API do Claude roda pelos créditos mensais do plano Max
 do Jean, numa organização do Claude Console **sem forma de pagamento**: quando os créditos acabam, as chamadas param
-e nada é cobrado (a construção confere no Console e escreve aqui; o que acontece com as conversas é a Q-030). A OpenAI,
-só para o áudio, tem limite de gasto na conta dela. **Os alertas:** o vigia (fora do n8n) avisa toda mudança fora do
+e nada é cobrado (a construção confere no Console e escreve aqui). **A reserva** (DEC-069): quando os créditos acabam
+(o erro de cobrança da API; o 429 e o 529 não contam), o n8n marca a reserva no `ml.estado_geral`, refaz a mesma
+chamada na OpenAI e avisa o Jean; com a reserva ligada, toda chamada vai direto à OpenAI, e só o workflow 05, de hora
+em hora, tenta o Claude com uma chamada mínima e, quando ele responde, volta e avisa. O n8n soma o gasto
+do mês pelo `usage` de cada resposta (`ml.uso_ia`, sem texto) e avisa em 80% dos créditos. A OpenAI (o áudio e a
+reserva) tem limite de gasto na conta dela; se ela também parar, a mensagem que chegou fica "sem resposta da IA", nada
+sai no lugar, o Jean é avisado uma vez e o 05 a manda de novo ao 21 quando uma das duas voltar; as palavras fixas
+seguem funcionando. Nos dias de reserva, o pedido à OpenAI é o mesmo: sem ferramentas e com a conversa
+marcada como conteúdo de terceiro (travas 8 e 23). **Os alertas:** o vigia (fora do n8n) avisa toda mudança fora do
 pipeline; o n8n avisa quando os comandos passam de 20 numa hora (número em proposta, calibrado nas primeiras missões; as
 leituras do 18 não contam, porque não gravam nada).
 O "parar tudo" segura os envios na hora (trava 13).
