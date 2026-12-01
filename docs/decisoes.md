@@ -4,7 +4,81 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-068**.
+Próximo número livre: **DEC-071**.
+
+## DEC-070 — Abrir o projeto: primeiro o plano, nada público por enquanto
+
+01/12/2026. Pedido do Jean: abrir a Maria Luísa (open source), para quem quiser montar a própria no Claude. **Nada é
+aberto agora.** O plano está em [planos/abrir-o-projeto.md](planos/abrir-o-projeto.md): o que pode ficar público, o
+que sai ou vai para um lugar privado, a forma dos repositórios, a licença e o que o `verificar.mjs` passa a conferir.
+As dúvidas são as Q-032 a Q-037. Nenhum repositório fica público antes de o Jean responder a elas e de o orquestrador
+registrar a mudança no `saas-standards` (um repositório público novo é transversal).
+
+## DEC-069 — Os créditos do Claude acabaram: a OpenAI de reserva até o mês virar
+
+01/12/2026. Resposta do Jean à Q-030. **Exceção ao "OpenAI só no áudio" da DEC-055**, que passa a valer com ela. Os
+modelos e a forma de perceber são proposta do Claude; o Jean pode trocar por DEC nova.
+
+- **Quando os créditos de API do mês acabam,** tudo o que o n8n faz com o Claude passa para a OpenAI: as conversas e
+  os campos extraídos (21), as decisões (o lembrete do 23 e o classificador extra do 20), as ordens do Jean pelo
+  WhatsApp (17) e o parecer (40). Fica assim **até os créditos voltarem** no mês seguinte; aí tudo volta ao Claude.
+- **Os modelos da reserva**, pelas páginas de modelos e de preços da OpenAI consultadas em 01/12/2026:
+  - no lugar do **Claude Sonnet 5.5** (US$ 2 e US$ 10 por milhão de tokens de entrada e de saída): o **`gpt-6.2-sol`**,
+    que a OpenAI descreve como o modelo do dia a dia, o de equilíbrio, ao mesmo preço (US$ 2 e US$ 10);
+  - no lugar do **Claude Haiku 5.5** (US$ 0,10 e US$ 0,50), no classificador extra: o **`gpt-6-luna`**, o "mais
+    eficiente, para tarefas focadas e em volume", ao mesmo preço (US$ 0,10 e US$ 0,50);
+  - o identificador fica escrito no arquivo do workflow, ao lado do do Claude, e a troca é por PR (como na DEC-056).
+- **O pedido à OpenAI é o mesmo:** o manual e o briefing como instrução, a conversa num bloco marcado como conteúdo de
+  terceiro (trava 23), **sem ferramentas** (trava 8). As palavras fixas, a conferência de saída e a fila estão no
+  banco e não dependem do provedor: os limites fixos valem igual nos dias de reserva.
+- **Como o n8n percebe** (a tabela e as funções estão no passo 4 do plano):
+  - **o fim dos créditos:** a chamada ao Claude volta com o erro de cobrança da API (o `billing_error`, HTTP 402, ou o
+    erro que diz que o saldo de créditos acabou; a construção confere no Console qual dos dois vem com os créditos do
+    Max e escreve no workflow). O erro é tratado no próprio nó (sem abrir falha no 01 a cada chamada), e só ele liga
+    a reserva: os erros de limite e de sobrecarga (429 e 529) seguem a regra de tentar de novo, como qualquer falha.
+    Nessa hora o n8n marca a reserva no `ml.estado_geral`, refaz **a mesma chamada** na OpenAI e avisa o Jean. **Com
+    a reserva ligada, toda chamada vai direto à OpenAI; só o workflow 05 tenta o Claude**;
+  - **os 80%:** o n8n soma o gasto do mês a partir do `usage` que cada resposta do Claude traz (tokens de entrada, de
+    saída e de cache, vezes o preço do modelo, numa tabela de preços do SQL que muda por PR), na `ml.uso_ia`, sem texto
+    nenhum. Passou de 80% do valor dos créditos (o valor e o dia da renovação ficam numa linha de configuração do SQL,
+    conferidos no Console na construção), avisa uma vez por ciclo. A conta só vê a chave dela: se o mesmo crédito for
+    gasto por outra chave ou outro uso da organização, os 80% chegam depois; **o sinal que vale é o erro de cobrança**.
+    Não se usa a API de custo do Console, porque ela pede uma chave de administrador da organização inteira, poder
+    demais para ficar no n8n. O gasto da OpenAI nos dias de reserva também é somado ali, para o Jean ver;
+  - **a volta:** com a reserva ligada, o workflow novo **05 - Sistema - Voltar à IA** tenta o Claude uma vez por hora
+    com uma chamada mínima ao Haiku 5.5; quando ela responde, desliga a reserva e avisa. Assim não importa o dia exato
+    da renovação. A "Ler estado" mostra ao Projeto se a reserva está ligada.
+- **Os avisos ao Jean** (pelo 30, sempre, como os avisos de trava, qualquer que seja a preferência da missão), cada um
+  uma vez só: os créditos passaram de 80%; os créditos acabaram e a OpenAI assumiu; os créditos voltaram e o Claude
+  assumiu; a OpenAI também parou.
+- **Se a OpenAI também parar** (o erro de limite de gasto da conta dela, trava 27, ou ela fora do ar depois das novas
+  tentativas): o n8n marca no `ml.estado_geral` que a IA está parada e avisa o Jean uma vez; a mensagem que chegou
+  fica marcada como "sem resposta da IA", e nada é enviado no lugar. De hora em hora, o 05 tenta de novo (o Claude e,
+  com a reserva ligada, a OpenAI); quando uma delas responde, desmarca a parada e manda as mensagens "sem resposta da
+  IA" de novo ao 21, na ordem em que chegaram. As palavras fixas (sair, pessoa ou robô, para quem é, fechar) seguem
+  funcionando o tempo todo, porque não dependem da IA.
+- **A chave da OpenAI** passa a servir para o áudio e para a reserva: a credencial se chama "OpenAI (áudio e
+  reserva)", e a conta dela continua com o limite de gasto por mês (trava 27), agora pensado para cobrir alguns dias de
+  conversa.
+
+**Risco aceito pelo Jean, escrito:** nos dias de reserva, **o texto das conversas de terceiros vai também à OpenAI**
+(nos Estados Unidos, sem pedido de retenção zero, DEC-063), além de ir ao Claude nos outros dias. O áudio já ia à
+OpenAI sempre; nos dias de reserva vão também o texto, a foto, o manual, o briefing e o parecer. O tom pode mudar um pouco na troca de modelo no meio de uma conversa; o manual e as travas são os mesmos.
+**O que ela diz aos contatos não muda:** ela não fala de provedor; a quem perguntar a sério, diz que é uma assistente
+virtual, uma IA (DEC-033), o que continua verdadeiro nos dois provedores. A lista de para onde vão os dados está na
+visão ([produto/visao.md](produto/visao.md), "Para onde vão os dados").
+
+## DEC-068 — As 6 escolhas do #9 aprovadas pelo Jean
+
+01/12/2026. O Jean aprovou as escolhas que o Claude fez no #9 e que estavam marcadas para ele conferir no PR. Elas
+deixam de ser proposta e valem como decisão dele:
+
+1. **Sem pedido de retenção zero também na API do Claude** (DEC-063).
+2. **A organização do Claude Console sem forma de pagamento cadastrada** (DEC-055, trava 27).
+3. **A cópia diária igual à do Toada**, num commit `[backup]` na `main` (DEC-059).
+4. **O código de 15 minutos nas ordens pelo WhatsApp** que enviam ou mudam listas (DEC-061, trava 29).
+5. **O aviso "ordem sua não reconhecida"** quando a mensagem do número do Jean vier só com o LID (DEC-061, trava 29).
+6. **O vigia desliga sozinho o workflow perigoso**, sem esperar o Jean (DEC-054, DEC-059, trava 26).
 
 ## DEC-067 — A cópia: o backup da VPS da Hostinger
 
@@ -122,7 +196,8 @@ decisão do Jean. **Substitui a DEC-012** (um projeto dela no Supabase) **e a pa
 
 01/12/2026. Resposta do Jean à Q-027. A Maria Luísa é uso só do Jean: ela não pede retenção zero aos provedores de IA
 nem faz registro jurídico extra da transferência internacional. **Risco aceito pelo Jean.** A Q-027 falava da OpenAI;
-como as conversas passaram para a API do Claude (DEC-055), a mesma resposta vale para ela (o Jean confere no PR).
+como as conversas passaram para a API do Claude (DEC-055), a mesma resposta vale para ela (aprovado pelo Jean, DEC-068)
+e para a OpenAI nos dias de reserva (DEC-069).
 
 ## DEC-062 — A chave do Resend passa pelo chat uma vez
 
@@ -133,7 +208,8 @@ Resend.
 
 ## DEC-061 — O número do Jean
 
-01/12/2026. Pedido do Jean; o desenho é proposta do Claude.
+01/12/2026. Pedido do Jean; o desenho é proposta do Claude. O código de 15 minutos e o aviso "ordem sua não
+reconhecida" foram aprovados pelo Jean (DEC-068).
 
 - Ela reconhece o número do WhatsApp do Jean e sabe que está falando com ele. Por ali, ele pode mandar ordens, com as
   **mesmas travas do Projeto**.
@@ -175,7 +251,7 @@ Resend.
 
 ## DEC-059 — A cópia diária volta ao padrão do Toada
 
-01/12/2026. Proposta do Claude, consequência da DEC-057 (o Jean confere no PR). **Substitui a DEC-053.** Com as
+01/12/2026. Proposta do Claude, consequência da DEC-057, aprovada pelo Jean (DEC-068). **Substitui a DEC-053.** Com as
 ferramentas de escrita do conector desligadas, nada entra no n8n pelo Projeto: a cópia diária volta a ser igual à do
 Toada (um commit `[backup]` na `main`, a exceção ao "nunca push na `main`", como no RXSync e no Toada), e o "Publicar"
 não para mais por cópia pendente. Antes de gravar, a cópia roda o `conferir_n8n.mjs`: se ele reprovar, a cópia **grava
@@ -206,6 +282,9 @@ corrigido no `saas-standards`.
 
 ## DEC-056 — Os modelos: o Claude nas conversas e a OpenAI no áudio
 
+**Completada pela DEC-069:** os modelos da reserva (quando os créditos do Claude acabam) são o `gpt-6.2-sol` e o
+`gpt-6-luna`.
+
 01/12/2026. Proposta do Claude, a partir das páginas consultadas em 01/12/2026 (a de modelos da Anthropic e a de preços
 da OpenAI). **Substitui a DEC-052.** O Jean pode trocar por DEC nova.
 
@@ -221,16 +300,19 @@ da OpenAI). **Substitui a DEC-052.** O Jean pode trocar por DEC nova.
 
 ## DEC-055 — A API do Claude para tudo o que for possível; a OpenAI só no áudio
 
+**Substituída em parte pela DEC-069** (a OpenAI de reserva quando os créditos do mês acabam, até eles voltarem). A
+organização sem forma de pagamento foi aprovada pelo Jean (DEC-068).
+
 01/12/2026. Decisão do Jean. **Substitui a DEC-051. A DEC-021 volta a valer.**
 
 - A Maria Luísa usa a **API do Claude para tudo o que for possível** no n8n dela: as conversas, as decisões e o parecer.
 - A API é paga pelos **créditos mensais de API do plano Max do Jean**, ligados a uma organização do Claude Console (a
   página de preços do Claude, em 01/12/2026, dizia US$ 100 por mês no Max).
 - **A trava de custo** (trava 27): quando os créditos acabam, as chamadas param e nada é cobrado no plano do Jean. Para
-  garantir isso (proposta do Claude), a organização fica **sem forma de pagamento cadastrada**; a construção confere
+  garantir isso (aprovado pelo Jean, DEC-068), a organização fica **sem forma de pagamento cadastrada**; a construção confere
   no Console como isso funciona (a página não dizia) e escreve na trava. O que acontece com as conversas quando os
-  créditos acabam é a Q-030.
-- **A OpenAI só transcreve áudio**, com uma chave só para isso, numa conta dela (ADR 0011).
+  créditos acabam era a Q-030, respondida na DEC-069.
+- **A OpenAI transcreve o áudio**, numa conta dela (ADR 0011), e, desde a DEC-069, é a reserva.
 - Os outros projetos (RXSync, Toada, AVX) continuam só na OpenAI.
 
 ## DEC-054 — O vigia do n8n: a única escrita em produção fora do Merge
@@ -238,8 +320,8 @@ da OpenAI). **Substitui a DEC-052.** O Jean pode trocar por DEC nova.
 **A lista exposta passou a ser os 10 a 16; a leitura do Projeto é o 18, num conector próprio (DEC-066).**
 
 01/12/2026. Proposta do Claude, consequência da DEC-044 (as ferramentas de escrita do conector liberadas). **Continua
-com a escrita desligada (DEC-057, DEC-059):** pega a mudança pela tela do n8n e o dia em que a escrita for religada. O Jean pode
-mudar por DEC nova.
+com a escrita desligada (DEC-057, DEC-059):** pega a mudança pela tela do n8n e o dia em que a escrita for religada. Desligar
+sozinho o workflow perigoso foi aprovado pelo Jean (DEC-068).
 
 - Uma Action "Vigiar o n8n", de hora em hora, com a mesma `N8N_API_KEY` do "Publicar", lê os workflows vivos e roda
   neles as regras do `conferir_n8n.mjs`.
@@ -428,7 +510,7 @@ chip (DEC-027) e a conta da OpenAI dela (DEC-051) não seguram o começo: são p
 
 01/12/2026. Proposta do Claude no plano da Fase 2 (passo 6). Antes de qualquer contato de fora, uma **missão de teste**
 cujos contatos são só números do Jean (e quem mais ele indicar, Q-022) passa pelos 7 testes do passo 6: a conversa, o
-opt-out, o "parar tudo", a queda do número, as execuções vazias, os 6 comandos e o estado no Projeto (hoje são 10
+opt-out, o "parar tudo", a queda do número, as execuções vazias, os 6 comandos e o estado no Projeto (hoje são 11
 testes, com os 7 comandos e a leitura pelo workflow 18, no passo 6 do plano). Só com os 7
 verdes vem a primeira missão de verdade, acompanhada (DEC-006).
 

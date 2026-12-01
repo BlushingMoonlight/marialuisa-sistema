@@ -16,7 +16,7 @@ briefing, pesquisa, conversa com os contatos pelo WhatsApp dela e entrega um par
 ## Stack
 
 Projeto do Claude (as instruções e a pesquisa), n8n próprio no Dokploy (as conversas 24 h), a API do Claude no n8n
-(as conversas, pelos créditos do plano Max do Jean) e a OpenAI só para o áudio (DEC-055), o banco `ml` no Postgres do projeto `ml` do Dokploy (o estado, DEC-064), Evolution própria, no projeto `ml` (o WhatsApp dela, DEC-034) e
+(as conversas, pelos créditos do plano Max do Jean) e a OpenAI para o áudio e de reserva quando os créditos acabam (DEC-055, DEC-069), o banco `ml` no Postgres do projeto `ml` do Dokploy (o estado, DEC-064), Evolution própria, no projeto `ml` (o WhatsApp dela, DEC-034) e
 Resend (o aviso de reserva). O servidor entra na Fase 2, quando o pipeline do Toada funcionar no banco do Dokploy
 (DEC-065).
 

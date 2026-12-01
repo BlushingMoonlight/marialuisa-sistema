@@ -43,7 +43,8 @@ escrita). O que muda:
   banco do n8n, com o `ml_n8n` como dono e o esquema `ml` dentro; sem porta pública e sem Adminer (ADR 0012, DEC-064).
   A cópia é o backup da VPS da Hostinger (DEC-067). Sem Supabase.
 - **A IA do n8n dela é a API do Claude** para tudo o que for possível, pelos créditos mensais do plano Max do Jean
-  (quando acabam, as chamadas param e nada é cobrado); a **OpenAI só transcreve áudio** (DEC-055, DEC-056).
+  (quando acabam, nada é cobrado); a **OpenAI transcreve o áudio e é a reserva** quando os créditos do mês acabam, até
+  eles voltarem (DEC-055, DEC-056, DEC-069).
 - **Sem o conector do GitHub no Projeto dela** (DEC-019): os fatos dos negócios do Jean entram no manual por PR,
   copiados dos repositórios.
 

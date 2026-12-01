@@ -203,6 +203,8 @@ flowchart TD
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
 - Foto e áudio entram na IA como dado (o áudio vira texto pela transcrição da OpenAI, DEC-055).
+- Quando os créditos do Claude do mês acabam, a IA das conversas passa a ser a da OpenAI até eles voltarem, com o
+  mesmo manual, a mesma marca do conteúdo de terceiro e as mesmas conferências fixas (DEC-069).
 - **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa
   pela fila da seção 3. Quando o prazo de decisão vence, quem não respondeu fica `sem_resposta` (DEC-029, DEC-031).
 - **Grupos:** ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma conversa; o
@@ -220,7 +222,7 @@ Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, `proposta_re
 
 ```mermaid
 flowchart LR
-  EV["Evento: quer fechar, precisa do Jean, mensagem retida, número caiu, parecer pronto, outro"] --> TR{"É aviso de trava: número caiu ou mensagem retida?"}
+  EV["Evento: quer fechar, precisa do Jean, mensagem retida, número caiu, IA mudou, parecer pronto, outro"] --> TR{"É aviso de trava: número caiu, mensagem retida ou IA mudou?"}
   TR -->|"sim"| N{"Número dela no ar?"}
   TR -->|"não"| PR{"O Jean disse como quer ser avisado?"}
   PR -->|"sim"| SEG["Segue a preferência: na hora, no resumo ou não avisa"]
@@ -236,6 +238,8 @@ flowchart LR
 
 - A preferência vem do briefing e muda a qualquer hora pelo "mudar avisos" (DEC-028).
 - "Número caiu" e "mensagem retida" são travas, não preferência: avisam sempre (DEC-023).
+- "IA mudou" também avisa sempre, uma vez cada (DEC-069): os créditos do Claude passaram de 80%; os créditos acabaram e
+  a OpenAI assumiu; os créditos voltaram e o Claude assumiu; a OpenAI também parou.
 - O aviso diz o que aconteceu e o que o Jean pode fazer no Projeto. Não leva a conversa.
 - O WhatsApp e o e-mail do Jean ficam só nas credenciais do n8n dela, não nas tabelas.
 
@@ -296,6 +300,8 @@ Os passos no n8n (o que lê → o que grava):
 | Parar tudo | nada | `estado_geral`, `comandos` |
 | Pedir parecer | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos` |
 | Mudar avisos | `missoes` | `avisos_preferencias`, `comandos` |
+| Resposta da IA, nos dias de reserva (21, 17, 23, 40) | `estado_geral` (a reserva) | o mesmo de sempre, mais `uso_ia` e `estado_geral` (a reserva, a parada); a mensagem que chegou fica "sem resposta da IA" se as duas IAs pararam |
+| Voltar à IA (05) | `estado_geral`, `mensagens` "sem resposta da IA" | `estado_geral`; manda as pendentes de novo ao 21 |
 | Ler estado e ler conversa (o 18) | só as funções `ml.ler_estado` e `ml.ler_conversa` | nada |
 
 A correção do manual passa pelo Git: um PR em `manuais/`, e a cópia em `manuais` no banco é atualizada no Merge.
@@ -315,7 +321,9 @@ DEC-036 e DEC-064; o rascunho do SQL e os workflows de cada passo estão em
 - `avisos_preferencias` e `avisos`;
 - `pareceres`;
 - `manuais`, a cópia do git;
-- `estado_geral`, com o "parar tudo" e o número no ar;
+- `estado_geral`, com o "parar tudo", o número no ar, a reserva da IA e a parada da IA (DEC-069);
+- `uso_ia`, `ciclo_ia` e `ia_config`, o gasto da IA em números, o aviso dos 80% e o valor dos créditos (DEC-069), sem
+  texto nenhum;
 - `comandos`, com quem pediu o quê e quando.
 
 Mais as do sistema: `sql_aplicados`, `estado_workflows` e `falhas` (só o tipo do erro, DEC-039).
