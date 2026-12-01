@@ -102,7 +102,7 @@ barreiras:
 
 - no Projeto, só os conectores dela (como garantir no app, Q-018); **sem o conector do GitHub**, que escreve nos
   repositórios (DEC-019);
-- o Projeto enxerga só as visões do `001`, sem o texto das `mensagens` e sem os `bloqueios` (como garantir isso, se
+- o Projeto enxerga só as visões do `002`, sem o texto das `mensagens` e sem os `bloqueios` (como garantir isso, se
   pelo conector do Supabase só de leitura ou por um comando "Ler estado", é a Q-017); só os campos extraídos (preço e prazo em número e data, estado da lista fixa,
   "condições" com até 200 letras) e o parecer, com as citações curtas e marcadas como texto do fornecedor;
 - o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa;
@@ -118,7 +118,8 @@ longo de um terceiro que chega ao Projeto (item 9).
 **11. O manual nunca muda pelo que um contato escreveu** (DEC-006, DEC-037). Só o workflow 03 grava na tabela
 `manuais`, pela `ml.publicar_manual`, e ele só aceita o pedido da Action na `main`, com o token de deploy e a prova do
 GitHub, levando o commit de origem; a IA das conversas não tem ferramentas, e o `conferir_n8n.mjs` reprova outro
-workflow que chame a `ml.publicar_manual`. Os fatos dos negócios do Jean entram no
+workflow que cite `ml.manuais` ou a `ml.publicar_manual`. Risco aceito: o `ml_n8n` é dono de todas as tabelas, inclusive
+`manuais` (DEC-036). Os fatos dos negócios do Jean entram no
 manual por PR, copiados dos repositórios (DEC-019).
 
 **12. O número cair** (DEC-011, DEC-023, DEC-038). O workflow 04 confere o estado da instância a cada 5 minutos; fora do ar, marca
@@ -136,7 +137,8 @@ erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arqu
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038). Só os workflows 10 a 15 ficam com
 "Available in MCP"; "Auto-expose new workflows" fica desligado. O `conferir_n8n.mjs` reprova outro workflow exposto, e
-o orquestrador confere pelo conector "n8n Maria Luísa" que só os 6 aparecem.
+o orquestrador confere pelo conector "n8n Maria Luísa" que só os 6 aparecem e que o conector não oferece nenhuma
+ferramenta de escrita (criar, mudar, publicar ou rodar outro workflow); como garantir isso é a Q-023.
 
 **16. Tarefas agendadas** (ADR 0009, item 4). A tarefa agendada que manda um resumo leva só os conectores de que
 precisa (a leitura do banco dela e o envio do aviso), nunca os comandos que escrevem.
@@ -148,7 +150,8 @@ da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe 
 **18. A origem de cada contato** (DEC-010). O banco não aceita contato sem `origem` e `base_legal`; apagar a pedido
 apaga tudo dele, menos o bloqueio.
 
-**19. Guardar as conversas só 6 meses** (DEC-025, DEC-031). Uma rotina do banco apaga, 6 meses depois de a missão
+**19. Guardar as conversas só 6 meses** (DEC-025, DEC-031, DEC-037). A Evolution dela não guarda as mensagens, os
+contatos, os chats nem o histórico (as variáveis `DATABASE_SAVE_DATA_*` desligadas, passo 1.4 do plano da Fase 2). Uma rotina do banco apaga, 6 meses depois de a missão
 encerrar, o texto das mensagens, os campos extraídos, as citações do parecer e o número do contato (que fica só com o
 nome da empresa; contato que é pessoa física sai por inteiro, menos o bloqueio). O bloqueio guarda o número embaralhado com uma chave secreta (HMAC, a chave só no n8n), que não se
 reverte por tentativa; é dado pessoal pseudonimizado e fica para sempre, pelo legítimo interesse de não escrever de
@@ -164,7 +167,8 @@ o envio ao grupo. O ADR 0009 do `saas-standards` (item 3) diz que um grupo de Wh
 conversa": ela só escreve no grupo de onde veio a mensagem e só entra em grupo por convite vindo da pesquisa ou do Jean,
 nunca do texto de uma conversa.
 
-**22. Nenhum segredo pelo chat** (DEC-036). Nenhuma senha, token ou chave passa pelo chat, por PR, Issue ou commit. O
+**22. Nenhum segredo pelo chat** (DEC-036). A chave do HMAC tem cópia no Bitwarden: sem ela, o opt-out "para sempre" cai
+(Q-024). Nenhuma senha, token ou chave passa pelo chat, por PR, Issue ou commit. O
 usuário `ml_n8n` nasce sem senha e o Jean a põe no SQL Editor do Supabase; as chaves (Evolution, API do Claude, Resend,
 token de deploy) entram direto no n8n e nos segredos do GitHub, com cópia no Bitwarden. O `verificar.mjs` reprova
 segredo escrito no repositório (item 20).

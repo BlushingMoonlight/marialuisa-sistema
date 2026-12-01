@@ -16,7 +16,9 @@ verdes vem a primeira missão de verdade, acompanhada (DEC-006).
 ## DEC-040 — As regras no banco, testadas a cada PR num Postgres de teste
 
 01/12/2026. Proposta do Claude no plano da Fase 2. As conferências fixas de entrada e de saída, a liberação de cada
-envio, o opt-out, o parecer e a limpeza dos 6 meses são **funções do esquema `ml`** (como a regra no banco do Toada).
+envio, a confirmação do opt-out, a normalização do número, os comandos (criar missão, aprovar lote, encerrar), o
+parecer e a limpeza dos 6 meses são **funções do esquema `ml`** (como a regra no banco do Toada), uma por trava, na
+tabela do passo 4 do plano.
 A Action nova "Testar o banco" aplica os `sql/` num Postgres de teste do próprio GitHub (nunca no banco de verdade) e
 roda um caso de teste por trava, em todo PR que mexe em `sql/`.
 
@@ -37,6 +39,8 @@ pergunta. Sem Telegram (ADR 0011, item 5).
   15 (os comandos), 20 a 23 (receber, responder, enviar, lembrar), 30 e 31 (avisar e resumo), 40 e 41 (parecer e
   prazos), com o que cada um lê e grava no plano.
 - **Só os 10 a 15 ficam com "Available in MCP"**, e nenhum outro; "Auto-expose new workflows" desligado (trava 15).
+- **O 30 (avisar o Jean) entra na primeira entrega de workflows**, junto com o 01 e o 04, que o chamam; o 01 não
+  chama o 30 quando quem falhou foi o próprio 30, e guarda uma falha aberta só por workflow e tipo.
 
 ## DEC-037 — O pipeline igual ao do Toada, com os manuais e as execuções todas fora
 
@@ -46,6 +50,10 @@ pergunta. Sem Telegram (ADR 0011, item 5).
   e 106 de lá), com os segredos `N8N_URL`, `N8N_API_KEY` e `DEPLOY_TOKEN` e o robô `ml-backup`.
 - **A regra fica no banco:** cada workflow chama uma função do esquema `ml` e devolve o resultado.
 - **Os manuais** entram no Merge pelo workflow 03, com o mesmo token e a mesma prova do GitHub do 00 (trava 11).
+- **O 00 e o 03 recusam sempre o pedido sem a prova do GitHub** (o 00 do Toada aceita só o token quando falta o
+  recurso de conferir a prova); o primeiro arquivo, que o 00 roda direto, é o `001_sistema.sql`, como lá.
+- **A Evolution não guarda as conversas** (as variáveis `DATABASE_SAVE_DATA_*` desligadas): o texto mora só no banco
+  dela, com o prazo de 6 meses (trava 19).
 - **Em todo workflow:** "não guardar execuções" no sucesso, no erro e no manual (mais que no Toada, que guarda as com
   erro); o `conferir_n8n.mjs` cobra (trava 14).
 
@@ -64,7 +72,8 @@ pergunta. Sem Telegram (ADR 0011, item 5).
 01/12/2026. Proposta do Claude, a pedido do Jean. O plano está em `docs/fase2/plano.md`: o que já está montado, os 7
 passos com o que o Jean faz em cada um, os workflows, o SQL em rascunho, os manuais em rascunho, os testes e a ordem
 das entregas. **O gatilho para construir:** o piloto do Supabase no Toada feito (DEC-030, Q-016), o chip (DEC-027) e a
-conta da API do Claude (DEC-021) prontos. Só o passo 1.1 (o usuário e o esquema) pode ser adiantado, porque não envia
+conta da API do Claude (DEC-021) prontos, e as Q-023 (o conector do n8n sem ferramentas de escrita) e Q-024 (onde ficam
+os segredos que o código lê) respondidas. Só o passo 1.1 (o usuário e o esquema) pode ser adiantado, porque não envia
 nada a ninguém.
 
 ## DEC-034 — A Evolution dela é própria, no projeto dela do Dokploy

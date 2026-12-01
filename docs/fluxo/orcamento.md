@@ -184,7 +184,7 @@ flowchart TD
   que não passa pela fila é a confirmação do opt-out.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
-- Foto e áudio entram na IA como dado (o áudio vira texto).
+- Foto e áudio entram na IA como dado (o áudio vira texto; quem transcreve é a Q-025).
 - **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa
   pela fila da seção 3. Quando o prazo de decisão vence, quem não respondeu fica `sem_resposta` (DEC-029, DEC-031).
 - **Grupos:** ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma conversa; o
@@ -270,7 +270,7 @@ Os passos no n8n (o que lê → o que grava):
 | Criar missão | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
 | Aprovar lote | `lotes` | `lotes`, `missoes`, `comandos` |
 | Envio | `estado_geral`, `bloqueios`, `missoes`, `contatos` | `mensagens` |
-| Mensagem que chega | `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios` |
+| Mensagem que chega | `estado_geral`, `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios` |
 | Aviso | `avisos_preferencias`, `estado_geral` | `avisos` |
 | Pausar missão | `missoes` | `missoes`, `comandos` |
 | Parar tudo | nada | `estado_geral`, `comandos` |

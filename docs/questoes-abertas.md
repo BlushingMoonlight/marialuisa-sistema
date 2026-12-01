@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-023**.
+Próximo número livre: **Q-026**.
 
 ## Em aberto
 
@@ -28,13 +28,13 @@ dias seguidos. É o que prova o caminho Supabase, n8n e GitHub que ela vai repet
 ### Q-017 — Como o Projeto lê o estado sem ver o texto dos terceiros
 
 (plano da Fase 2, passos 4 e 6; trava 9) O ADR 0009 diz que o Supabase entra no Projeto preso ao projeto dela e só de
-leitura, e a trava 9 diz que o Projeto não lê o texto das mensagens. Mas o modo só de leitura do conector do Supabase
-pode enxergar todas as tabelas, inclusive as mensagens; isso precisa ser conferido.
+leitura, e a trava 9 diz que o Projeto não lê o texto das mensagens. O usuário só de leitura do conector do Supabase,
+pelo que se sabe, lê todas as tabelas (inclusive as do esquema `ml`), e os `REVOKE` do passo 1.1 não valem para ele.
 
-**Sugestão:** no passo 1, o orquestrador confere se o conector só de leitura, preso ao `marialuisa`, consegue ler
-`ml.mensagens`. Se não conseguir, o Projeto lê só as visões do 001. Se conseguir, o Projeto lê o estado por um 7º
-comando só de leitura, "Ler estado", que devolve as visões sem o texto (muda o ADR 0009, pelo orquestrador), e fica
-sem o conector do Supabase.
+**Sugestão:** o Projeto fica sem o conector do Supabase e lê o estado por um 7º comando só de leitura, "Ler estado",
+que devolve as visões do `002`, sem o texto das mensagens (muda o ADR 0009, pelo orquestrador). Antes, no passo 1, o
+orquestrador confere se o conector só de leitura lê mesmo `ml.mensagens`; se não ler, fica o conector e não há 7º
+comando.
 
 ### Q-018 — "No Projeto, só os conectores dela": como garantir
 
@@ -53,11 +53,12 @@ para o e-mail do dono da conta, que é o Jean, sem domínio. Conferir isso no Re
 
 ### Q-020 — Como o webhook da Evolution prova ao n8n que é ela
 
-(plano da Fase 2, passo 1.5) O workflow 20 recebe as mensagens que chegam; ninguém de fora pode fingir ser a Evolution.
+(plano da Fase 2, passo 1.5) O workflow 20 recebe as mensagens que chegam, e o endereço dele fica no domínio público do
+n8n, mesmo que a Evolution o chame pela rede interna do Dokploy. Ninguém de fora pode fingir ser a Evolution.
 
-**Sugestão:** o endereço interno do Dokploy, se a Evolution e o n8n se enxergarem no projeto `ml` (o webhook nem sai
-para a internet). Se não der, o endereço público com um caminho longo e secreto e, se a versão da Evolution mandar
-cabeçalho próprio no webhook, a credencial de cabeçalho conferida pelo n8n.
+**Sugestão:** sempre um segredo. Se a versão da Evolution mandar cabeçalho próprio no webhook, uma credencial de
+cabeçalho conferida pelo n8n; se não mandar, um caminho longo e aleatório no endereço do 20, guardado no Bitwarden. Nos
+dois casos, o 20 também confere o nome da instância (`maria-luisa`).
 
 ### Q-021 — Que versão da Evolution fixar
 
@@ -73,6 +74,36 @@ neste plano; atualizar só por PR, depois de ler as notas da versão.
 **Sugestão:** o Jean, do WhatsApp dele, e mais uma ou duas pessoas de confiança que aceitem fazer o papel de
 fornecedor, sabendo que falam com uma IA. Os números delas ficam só no banco, como os de qualquer contato, e saem nos 6
 meses.
+
+### Q-023 — Como tirar do Projeto as ferramentas de escrita do conector do n8n
+
+(plano da Fase 2, passo 3; trava 15) O conector "n8n Maria Luísa" oferece também criar, mudar, publicar e rodar
+workflows. O ADR 0009 só deixa no Projeto os 6 comandos, e o Projeto lê texto de terceiros: com essas ferramentas, um
+texto manipulado poderia levá-lo a criar e publicar um workflow.
+
+**Sugestão:** na instalação, conferir se o n8n 2.40.5 deixa o MCP só com os workflows expostos (sem as ferramentas de
+construção) ou se o conector, ligado por um usuário do n8n com o mínimo de acesso (sem poder criar nem editar),
+perde essas ferramentas. Se nenhum dos dois der, os comandos não vão ao Projeto até achar um jeito, e o orquestrador
+leva ao ADR 0009. É condição para começar (passo 7).
+
+### Q-024 — Onde ficam os segredos que o código do n8n lê
+
+(plano da Fase 2, passos 1.8 e 1.9; travas 1 e 4) A chave do HMAC e os contatos do Jean (o WhatsApp e o e-mail dos
+avisos) precisam ser lidos pelo código dos workflows. Um nó de código não lê o valor de uma credencial, as variáveis
+do n8n são de licença paga e o acesso às variáveis do servidor vem bloqueado por padrão na versão 2.
+
+**Sugestão:** variáveis do servidor no Dokploy (`ML_HMAC_CHAVE`, `ML_JEAN_WHATSAPP`, `ML_JEAN_EMAIL`), com o acesso a
+elas liberado no n8n dela (`N8N_BLOCK_ENV_ACCESS_IN_NODE=false`). Risco: o código dos workflows passa a ler todas as
+variáveis do servidor, mas o código só entra pelo git, conferido em PR. Cópia da chave do HMAC no Bitwarden. É
+condição para começar (passo 7).
+
+### Q-025 — Quem transcreve o áudio que os contatos mandam
+
+(plano da Fase 2, passo 3; DEC-029) Ela decide abrir o áudio como uma pessoa, mas a API do Claude não recebe áudio. Pelo
+ADR 0011, o serviço de transcrição teria de ser uma conta dela.
+
+**Sugestão:** uma conta própria num serviço de transcrição (com a chave no n8n, como a do Claude), só para o áudio dos
+contatos, sem guardar o áudio. Até a conta existir, ela responde ao áudio pedindo, com educação, que a pessoa escreva.
 
 ## Respondidas
 
