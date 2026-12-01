@@ -192,8 +192,13 @@ commit, com **uma exceção**: a chave do Resend dela (só de envio, restrita ao
 orquestrador cria e passa ao Jean pelo chat uma vez e que é trocada depois dos testes (DEC-062). As senhas do
 `ml_n8n` e do `ml_leitura` o Jean gera no Bitwarden e digita só no terminal do Postgres (`\password`, que não mostra
 nem guarda a senha) e nas credenciais do n8n (DEC-064); as outras chaves (Evolution, API do Claude, OpenAI, token de
-deploy) entram direto no n8n e nos segredos do GitHub, com cópia no Bitwarden. O `verificar.mjs` reprova segredo
-escrito no repositório (item 20).
+deploy) entram direto no n8n e nos segredos do GitHub, com cópia no Bitwarden. **Os caminhos dos gatilhos** (o
+Webhook de cada comando, o da Evolution e o MCP Server Trigger da leitura; o 00 e o 03, que a Action chama, têm caminho
+fixo e seguem só o token e a prova do GitHub) também são segredo: ficam só no Bitwarden e no n8n; no git, o campo guarda
+um marcador, a cópia diária troca o caminho vivo pelo marcador antes de conferir, e o "Publicar" mantém o caminho que
+está no n8n (DEC-071). Nenhuma sessão copia um caminho visto pelo conector ou pela API para PR, Issue, log ou chat. O
+`verificar.mjs` reprova segredo escrito no repositório (item 20), e o `conferir_n8n.mjs` reprova, no git, caminho de
+gatilho que não seja o marcador, igual ao `webhookId` ou com parâmetro.
 
 **23. Instrução separada do conteúdo** (DEC-045; OWASP: isolar e marcar o conteúdo de fora). No n8n, o pedido à
 API do Claude leva o manual e o briefing como instrução e a conversa dentro de um bloco marcado como conteúdo de terceiro,
@@ -222,7 +227,8 @@ mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
 lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n8n.mjs`:
 
 - mudança feita fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada): a Action fica vermelha
-  (o GitHub manda e-mail ao Jean);
+  (o GitHub manda e-mail ao Jean); o caminho dos gatilhos não conta como mudança, porque o git guarda só o marcador
+  (DEC-071);
 - workflow que usa a credencial da Evolution ou do banco fora do lugar (a da leitura, fora do 18), usa o MCP Server Trigger fora do 18, lê variável do servidor (`$env` ou
   `process.env` em qualquer nó) fora das permitidas, chama endereço fora de `scripts/hosts_permitidos.json` ou está
   exposto fora da lista: a Action o desliga na hora, mesmo que já tenha entrado no git pela cópia; se for um workflow

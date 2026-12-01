@@ -22,9 +22,9 @@ As decisões deste plano são as DEC-035 a DEC-069; o que falta o Jean decidir e
     publicar e as outras) ficam desligadas nas permissões do app; ficam a leitura e o `execute_workflow` (DEC-057);
   - a **Evolution própria** no projeto `ml` está decidida (DEC-034, ADR 0011), mas ainda não instalada. Sem Telegram
     em nenhum lugar (ADR 0011, item 5).
-- **O Supabase saiu** (ADR 0012, DEC-064): o projeto `marialuisa` de lá, vazio, é apagado pelo orquestrador depois que
-  o Toada estiver rodando no banco novo. O banco dela nasce no Postgres do projeto `ml` (passo 1.1).
-- **Falta do Jean:** o banco `ml` e os usuários (passo 1.1, pode ser adiantado), o chip pré-pago (DEC-027), a organização no Claude Console com os créditos do plano Max e a
+- **O Supabase saiu** (ADR 0012, DEC-064): o Toada já roda no banco novo, e o projeto `marialuisa` de lá, vazio, é
+  apagado pelo orquestrador. O banco dela nasce no Postgres do projeto `ml` (passo 1.1).
+- **Falta do Jean:** o banco `ml` e os usuários (passo 1.1, o primeiro da construção), o chip pré-pago (DEC-027), a organização no Claude Console com os créditos do plano Max e a
   conta da OpenAI dela para o áudio e a reserva (DEC-055, DEC-069).
 
 ## Como ela fica montada
@@ -58,7 +58,7 @@ Nenhum passo põe senha, token ou chave no chat, no GitHub (fora dos segredos da
 
 O banco dela é o banco **`ml`** do Postgres que vem com o modelo "n8n with Postgres" do projeto `ml` do Dokploy,
 separado do banco interno do n8n. Fica fora dos `sql/` porque o workflow 00 precisa de um usuário para entrar no banco
-antes de existir qualquer arquivo aplicado. Pode ser feito antes do gatilho (DEC-065): não envia nada a ninguém. Antes de tudo, o snapshot do dia da VPS na
+antes de existir qualquer arquivo aplicado. Não envia nada a ninguém e é o primeiro passo do Jean na construção. Antes de tudo, o snapshot do dia da VPS na
 Hostinger (ADR 0012, item 4).
 **Nenhuma senha passa pelo chat** (DEC-036): o Jean gera as duas e digita só no terminal.
 
@@ -100,9 +100,8 @@ Hostinger (ADR 0012, item 4).
      CREATE DATABASE ml OWNER ml_n8n;
      REVOKE ALL ON DATABASE ml FROM PUBLIC;
      GRANT CONNECT ON DATABASE ml TO ml_leitura;
-     -- Ninguém além do dono entra no banco do n8n nem no banco "postgres" (os donos continuam entrando).
-     SELECT format('REVOKE CONNECT ON DATABASE %I FROM PUBLIC', current_database()) \gexec
-     REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
+     -- O banco do n8n e o "postgres" ficam como vieram (o n8n pode entrar com um usuário que não é o dono, como o
+     -- Toada aprendeu); só o modelo vazio deixa de aceitar quem não é dono.
      REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
      \c ml
      ```
@@ -210,9 +209,19 @@ no Bitwarden; a chave é trocada depois dos testes do passo 6.
 
 **1.8 Os contatos do Jean para os avisos (o Jean)**
 
-O WhatsApp e o e-mail do Jean ficam fora das tabelas e do repositório (trava 4), em variáveis do servidor no Dokploy,
-projeto `ml` › n8n › Environment: `ML_JEAN_WHATSAPP` e `ML_JEAN_EMAIL`, com `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`
-(DEC-050, DEC-058). **Risco aceito:** com isso, o código dos workflows lê todas as variáveis do servidor, inclusive a
+O WhatsApp e o e-mail do Jean ficam fora das tabelas e do repositório (trava 4), em variáveis do servidor:
+`ML_JEAN_WHATSAPP` (só dígitos, na forma da `ml.normalizar_numero`: 55, o DDD e o número, com o 9 do celular, para a
+comparação exata casar) e `ML_JEAN_EMAIL`, com `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` (DEC-050, DEC-058). **Todo valor
+que vai no Compose é só de letras e números** (o Compose lê o `$` como variável e mudaria o valor sem avisar): vale
+para a `ML_HMAC_CHAVE` e para a chave geral da Evolution.
+
+**Como uma variável entra no n8n dela** (o que o Toada aprendeu, toada-sistema, passo 2.7 do plano da Fase 3): o
+modelo "n8n with Postgres" lista as variáveis uma a uma no `environment:` do serviço `n8n`, no próprio Compose, e não
+lê a aba Environment do Dokploy. Então: Dokploy › projeto `ml` › o serviço Compose › a aba do Compose (o editor do
+`docker-compose.yml`) › dentro de `n8n:` › `environment:`, acrescentar uma linha por variável (`- NOME=valor`) › **Save**
+› **Deploy**. Conferir que a imagem continua fixa em `n8nio/n8n:2.40.5`. Na mesma vez, acrescentar
+`- NODE_FUNCTION_ALLOW_BUILTIN=crypto` (o `crypto` do Node nos nós de código, para o 00 e o 03 conferirem a prova do
+GitHub, como no Toada). **Risco aceito:** com isso, o código dos workflows lê todas as variáveis do servidor, inclusive a
 que abre as credenciais e a senha do Postgres que o n8n usa para o banco dele (`DB_POSTGRESDB_PASSWORD`; se for o
 usuário do próprio modelo, ele manda no Postgres inteiro, banco `ml` inclusive, e passa por cima do `ml_leitura`,
 DEC-064). Com a escrita do conector desligada (DEC-057), esse código só entra pelo git (PR revisado) ou
@@ -224,7 +233,7 @@ dele (DEC-061): só muda no Dokploy.
 
 A chave secreta que embaralha os números dos bloqueios (DEC-025). **Sem ela, os bloqueios deixam de casar e o opt-out
 "para sempre" cai**: gerar no Bitwarden um texto aleatório longo, guardar como "Chave do HMAC da Maria Luísa" e pôr no
-Dokploy, na variável `ML_HMAC_CHAVE` (DEC-050). Ela nunca muda; se precisar mudar, um PR refaz os bloqueios antes.
+`environment:` do Compose, na variável `ML_HMAC_CHAVE` (DEC-050; o caminho está no 1.8). Ela nunca muda; se precisar mudar, um PR refaz os bloqueios antes.
 
 **1.10 A cópia (o Jean, com o orquestrador)** (DEC-067, ADR 0012, item 4)
 
@@ -242,22 +251,24 @@ banco do Dokploy, DEC-065) e trocando os nomes:
 
 | Peça | O que faz | Vem de |
 | --- | --- | --- |
-| Action "Publicar no banco e no n8n" | No Merge que muda `n8n/`, `sql/` ou `manuais/`: confere os arquivos, publica o 00 e o 01, manda os SQL novos ao 00, publica o resto e manda os manuais ao 03 | `publicar.yml` do `toada-sistema`, mais o passo dos manuais |
-| Action "Cópia diária do n8n" | Todo dia às 6h (Brasília) e quando muda `.github/backup-agora`: roda o `conferir_n8n.mjs` (se reprovar, grava mesmo assim e fica vermelha; o vigia desliga o perigoso) e grava os workflows em `n8n/`, num commit `[backup]` do robô `ml-backup` na `main`, igual ao Toada (DEC-059) | `backup.yml` |
+| Action "Publicar no banco e no n8n" | No Merge que muda `n8n/`, `sql/` ou `manuais/`: confere os arquivos, publica o 00 e o 01 (mantendo o caminho que cada gatilho já tem no n8n e gerando um aleatório no workflow novo, DEC-071), manda os SQL novos ao 00, publica o resto e manda os manuais ao 03 | `publicar.yml` do `toada-sistema`, mais o passo dos manuais |
+| Action "Cópia diária do n8n" | Todo dia às 6h (Brasília) e quando muda `.github/backup-agora`: troca o caminho de cada gatilho (os Webhooks, menos o 00 e o 03, e o MCP Server Trigger) pelo marcador (DEC-071); roda o `conferir_n8n.mjs` (se reprovar, grava mesmo assim e fica vermelha; o vigia desliga o perigoso); e grava os workflows em `n8n/`, num commit `[backup]` do robô `ml-backup` na `main`, igual ao Toada (DEC-059) | `backup.yml` |
 | Action "Vigiar o n8n" | De hora em hora: roda as regras do `conferir_n8n.mjs` nos workflows vivos; mudança fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada) deixa a Action vermelha (e-mail do GitHub ao Jean); workflow novo ou editado fora do pipeline que usa credencial de envio ou de banco, lê variável do servidor (em qualquer nó), chama endereço fora de `scripts/hosts_permitidos.json`, usa a credencial da leitura ou o MCP Server Trigger fora do 18, ou está exposto fora dos 10 a 16, é desligado na hora; workflow do pipeline desligado avisa o Jean e volta com a republicação do git (DEC-054, trava 26) | nova |
 | Action "Conferir n8n e SQL" | Em todo PR que mexe em `n8n/` ou `sql/` | `conferir-n8n.yml` |
 | Action "Testar o banco" | Em todo PR que mexe em `sql/`: cria no Postgres de teste o mesmo do passo 1.1 (o banco `ml`, o `ml_n8n`, o `ml_leitura` e o esquema), aplica os `sql/` e roda os testes das travas (DEC-040) | nova |
-| `scripts/conferir_n8n.mjs` | O de lá, mais: **"não guardar" no sucesso, no erro e no manual**; nenhuma menção a `ml.nao_responder` ou à `ml.mudar_nao_responder` fora do 16 (trava 28); nenhuma leitura de variável do servidor fora das três da DEC-050; "Available in MCP" só nos 10 a 16 (trava 15); o 18 só com o MCP Server Trigger e dois nós do banco com a credencial "Banco da Maria Luísa (leitura)", com a consulta fixa (`SELECT ml.ler_estado()` e `SELECT ml.ler_conversa($1)`, o contato como parâmetro), sem nó de código nem chamada de fora; essa credencial e esse gatilho em nenhum outro workflow (DEC-066, trava 9); nenhuma chamada às rotas da chave geral da Evolution (trava 17); nenhuma menção a `ml.manuais` ou à `ml.publicar_manual` fora do 03 (trava 11) | `conferir_n8n.mjs` |
-| `scripts/publicar_n8n.mjs`, `n8n_api.mjs`, `aplicar_sql.mjs`, `n8n_00.mjs`, `backup_n8n.mjs`, `conferir_publicacao.mjs` | Iguais | os de lá |
+| `scripts/conferir_n8n.mjs` | O de lá, mais: **"não guardar" no sucesso, no erro e no manual**; nenhuma menção a `ml.nao_responder` ou à `ml.mudar_nao_responder` fora do 16 (trava 28); nenhuma leitura de variável do servidor fora das três da DEC-050; "Available in MCP" só nos 10 a 16 (trava 15); o 18 só com o MCP Server Trigger e dois nós do banco com a credencial "Banco da Maria Luísa (leitura)", com a consulta fixa (`SELECT ml.ler_estado()` e `SELECT ml.ler_conversa($1)`, o contato como parâmetro), sem nó de código nem chamada de fora; essa credencial e esse gatilho em nenhum outro workflow (DEC-066, trava 9); nenhuma chamada às rotas da chave geral da Evolution (trava 17); o caminho de todo Webhook e MCP Server Trigger é o marcador, nunca um caminho de verdade (DEC-071, trava 22); nenhuma menção a `ml.manuais` ou à `ml.publicar_manual` fora do 03 (trava 11) | `conferir_n8n.mjs` |
+| `scripts/aplicar_sql.mjs`, `n8n_00.mjs` | Iguais (o 00 e o 03 têm caminho fixo, fora da regra do marcador, DEC-071) | os de lá |
+| `scripts/publicar_n8n.mjs`, `n8n_api.mjs`, `backup_n8n.mjs`, `conferir_publicacao.mjs` | Os de lá, mais a regra do marcador (DEC-071): o "Publicar" mantém o caminho vivo de cada gatilho e gera um aleatório no workflow novo; a cópia troca o caminho pelo marcador antes de conferir; a comparação com o vivo ignora o caminho dos gatilhos | os de lá |
 | `scripts/publicar_manuais.mjs` | Manda cada manual alterado ao workflow 03, com o commit de origem | novo |
 
 **O que o Jean faz:**
 
-1. No n8n dela › Settings › n8n API, criar a chave da API e copiar.
+1. No n8n dela › Settings › n8n API, criar a chave da API, **sem validade** (a que vence para o "Publicar", a cópia e
+   o vigia), e guardar no Bitwarden.
 2. No GitHub, `marialuisa-sistema` › Settings › Secrets and variables › Actions, criar três segredos:
    - `N8N_URL`: `https://ml-n8nwithpostgres-002353-187-127-49-110.sslip.io`;
    - `N8N_API_KEY`: a chave do item 1;
-   - `DEPLOY_TOKEN`: um texto aleatório longo, gerado no Bitwarden e guardado lá.
+   - `DEPLOY_TOKEN`: um texto aleatório longo, só com letras e números, gerado no Bitwarden e guardado lá.
 3. No n8n › Credentials › Header Auth, criar **"Token do deploy (GitHub)"**, cabeçalho `X-Deploy-Token`, com o mesmo
    valor do `DEPLOY_TOKEN`. É a que o Webhook do 00 e do 03 conferem; por cima, a prova do GitHub (OIDC) de que o
    pedido vem da Action na `main`.
@@ -336,7 +347,9 @@ como conteúdo de terceiro (trava 23); nunca dados do Jean (trava 4). O 40 receb
   tivesse de mandar no `webhookData` poria o segredo no contexto dele, contra a trava 22, e não vale); se não puder,
   **quem tiver o caminho de um comando consegue dispará-lo sem o Projeto** (risco escrito; seguram as funções do banco: o "criar
   missão" recusa número que só apareceu numa conversa e contato sem origem, o "aprovar lote" exige o código, e tudo o
-  que sai passa pela fila e pelas travas 1 a 8). A Q-031 propõe tirar esse risco.
+  que sai passa pela fila e pelas travas 1 a 8). O Jean decidiu manter assim, com o risco aceito (DEC-071). O
+  caminho de cada Webhook fica só no Bitwarden e no n8n: no git, o campo guarda um marcador; a cópia diária troca o
+  caminho vivo pelo marcador, e o "Publicar" mantém o caminho que está no n8n (DEC-071, `n8n/LEIA-ME.md`).
 - **A leitura:** o 18, com o MCP Server Trigger, tem um endereço próprio (longo e aleatório, guardado no Bitwarden). O
   Jean cria no app do Claude o conector personalizado **"n8n Maria Luísa (leitura)"** com esse endereço; se o app
   aceitar login, o gatilho exige também a credencial (a construção confere; o esperado é que o endereço seja a única
@@ -573,7 +586,7 @@ primeira missão de verdade, acompanhada (DEC-006).
 
 ```mermaid
 flowchart TD
-    G{"Gatilho: o pipeline do Toada funcionando no banco do Dokploy"} --> P1["1. Passo 1: a infraestrutura; o chip, o Claude Console e a OpenAI no 1.5 e no 1.6"]
+    G{"Gatilho, cumprido em 01/12/2026: o pipeline do Toada funcionando no banco do Dokploy"} --> P1["1. Passo 1: a infraestrutura; o chip, o Claude Console e a OpenAI no 1.5 e no 1.6"]
     P1 --> P2["2. O pipeline, o vigia, o 001 e o 002, os workflows 00 a 05 e o 30"]
     P2 --> P3["3. Os comandos 10 a 17, a leitura 18 e as conversas 20 a 23"]
     P3 --> P4["4. O resumo 31 e o parecer 40 e 41"]
@@ -583,25 +596,23 @@ flowchart TD
 ```
 
 - **O gatilho** (DEC-065): o pipeline do Toada funcionando no banco do Dokploy (os `sql/` aplicados pelo 00 no banco
-  `toada` do Postgres do projeto `toada`). A Maria Luísa copia esse pipeline, já corrigido e no mesmo tipo de banco.
-  Antes disso, nada se constrói; o passo 1.1 (o banco, os usuários e o esquema) pode ser adiantado pelo Jean, porque
-  não envia nada a ninguém.
+  `toada` do Postgres do projeto `toada`). **Cumprido em 01/12/2026** (toada-sistema#96): a construção pode começar. A
+  Maria Luísa copia esse pipeline, já corrigido e no mesmo tipo de banco.
 - **O chip** (DEC-027), **a organização no Claude Console com os créditos do Max e a conta da OpenAI (o áudio e a reserva)**
   (DEC-055) não seguram o começo: são pré-requisito dos passos 1.5 e 1.6 e dos testes do passo 6.
 - **O 30 (avisar o Jean) e o vigia entram na entrega 2,** junto com o 01 e o 04: sem eles, a falha, a queda do número
   e a mudança feita pelo conector ficariam sem aviso.
 - **Um PR por entrega** (2 a 5), cada um com o fluxo, as travas e a conferência. Cada entrega só começa depois do Merge
-  da anterior.
+  da anterior. Dividir a entrega 2 em dois PRs (o A já, o B quando houver o chip e as chaves) é a Q-038.
 - **A Fase 2 termina** quando a primeira missão de verdade chega ao parecer e o Jean decide. As correções dele viram
   PRs nos manuais (DEC-006).
 
 ## Questões abertas para o Jean
 
-As questões que este plano abriu foram respondidas em 01/12/2026 (DEC-042 a DEC-063 e DEC-069). Fica uma, com sugestão em
-[questoes-abertas.md](../questoes-abertas.md):
+As questões que este plano abriu foram respondidas em 01/12/2026 (DEC-042 a DEC-063, DEC-069 e DEC-071). Fica uma,
+com sugestão em [questoes-abertas.md](../questoes-abertas.md):
 
-1. **Q-031** Os comandos também por um gatilho próprio (o MCP Server Trigger), num conector com aprovação, sem
-   Webhook.
+1. **Q-038** A primeira entrega da construção em dois PRs: o A já, o B quando houver o chip e as chaves.
 
 ## Fontes
 

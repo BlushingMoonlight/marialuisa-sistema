@@ -10,67 +10,21 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-038**.
+Próximo número livre: **Q-039**.
 
 ## Em aberto
 
-A Q-030 foi respondida pelo Jean em 01/12/2026 (DEC-069). A Q-031 veio do PR do banco sem Supabase (DEC-066). O plano
-de abrir o projeto (DEC-070) abriu as Q-032 a Q-037; o porquê de cada uma está em
-[planos/abrir-o-projeto.md](planos/abrir-o-projeto.md).
+As Q-031 a Q-037 foram respondidas pelo Jean em 01/12/2026 (DEC-071 e DEC-072). O PR que as aplicou abriu a Q-038.
 
-### Q-031 — Os comandos também por um gatilho próprio, num conector com aprovação
+### Q-038 — A primeira entrega da construção em dois PRs
 
-(DEC-066, ADR 0009) Hoje os 7 comandos rodam pelo `execute_workflow` do conector "n8n Maria Luísa": ele exige que
-cada comando tenha um gatilho de Webhook, com um endereço que, se vazar, dispara o comando sem o Projeto, e devolve só
-o número da execução (o resultado se lê depois pela "Ler estado"). A leitura já foi para o MCP Server Trigger do
-workflow 18, num conector próprio, que responde na hora.
+([fase2/plano.md](fase2/plano.md), passo 7) O plano diz "um PR por entrega", e a entrega 2 traz o pipeline, o `001`,
+o `002` e os workflows 00 a 05 e o 30. Os 04, 05 e 30 precisam do chip, do Resend e das chaves do Claude e da OpenAI;
+os 00 a 03 e o pipeline só precisam do banco e do token do deploy.
 
-**Sugestão:** pôr os 7 comandos num segundo workflow com o MCP Server Trigger (um conector "n8n Maria Luísa
-(comandos)", com aprovação a cada uso no app), cada um chamando o seu workflow por dentro, sem Webhook. O resultado
-volta na hora, nenhum comando fica num endereço próprio e o conector "n8n Maria Luísa" passa a ser só de leitura dos
-workflows (o orquestrador). Muda o ADR 0009 (o "Available in MCP" sai dos comandos), por isso é decisão do Jean com
-o orquestrador.
-
-### Q-032 — Um repositório público novo ou este mesmo
-
-(DEC-070) Para abrir o projeto, dá para criar um repositório público genérico, sem histórico, e manter este privado
-com a configuração do Jean; ou abrir este mesmo, limpando o histórico.
-
-**Sugestão:** um repositório público novo, sem histórico, alimentado por uma exportação de mão única daqui, por PR.
-Limpar o histórico daqui é arriscado, e as decisões pessoais do Jean ficariam à vista.
-
-### Q-033 — A licença
-
-(DEC-070) O público precisa de uma licença que deixe qualquer pessoa montar a sua.
-
-**Sugestão:** MIT no código (SQL, workflows, scripts) e CC BY 4.0 nos documentos e nos manuais-modelo: as duas deixam
-usar e mudar, pedindo só o crédito.
-
-### Q-034 — O nome no público
-
-(DEC-070) O público pode se chamar "Maria Luísa" ou ter um nome genérico.
-
-**Sugestão:** "Maria Luísa", como nome de exemplo que cada pessoa troca na configuração dela.
-
-### Q-035 — As decisões no público
-
-(DEC-070) O histórico das DEC e das questões tem as respostas pessoais do Jean.
-
-**Sugestão:** o público tem um resumo das decisões de desenho (o porquê de cada trava e de cada escolha), sem as
-respostas pessoais e sem os números das DEC daqui; o histórico fica só aqui.
-
-### Q-036 — Quando abrir
-
-(DEC-070) Abrir antes ou depois de ela funcionar de verdade.
-
-**Sugestão:** depois que a Fase 2 terminar, com a primeira missão de verdade decidida, para publicar algo testado.
-
-### Q-037 — Contribuições de fora
-
-(DEC-070) O público pode aceitar Issues e PRs de outras pessoas ou ficar só para leitura.
-
-**Sugestão:** aceitar Issues e PRs, revisados pela sessão daqui e com o Merge do orquestrador, como os outros
-repositórios; nada do que vem de fora entra aqui sem um PR revisado.
+**Sugestão:** dois PRs. O A, já: o pipeline, o vigia, o `001`, o `002` com os testes e os workflows 00 a 03 (até o B,
+o 01 só grava a falha no banco, sem avisar o Jean). O B, quando houver o chip, o Resend e as chaves: o 04, o 05, o 30 e
+o 01 de novo, passando a chamar o 30. Assim a construção começa sem esperar o chip.
 
 ## Respondidas
 
@@ -104,6 +58,13 @@ repositórios; nada do que vem de fora entra aqui sem um PR revisado.
 - Q-028 → DEC-058 (os segredos seguem nas variáveis, com o risco de antes)
 - Q-029 → DEC-057 (as ferramentas de escrita desligadas)
 - Q-030 → DEC-069 (a OpenAI de reserva quando os créditos do Claude acabam)
+- Q-031 → DEC-071 (os comandos seguem pelo Webhook, com o endereço como segredo)
+- Q-032 → DEC-072 (um repositório público novo, sem histórico)
+- Q-033 → DEC-072 (MIT e CC BY 4.0)
+- Q-034 → DEC-072 (o nome "Maria Luísa" como exemplo)
+- Q-035 → DEC-072 (só o resumo das decisões de desenho)
+- Q-036 → DEC-072 (abrir depois da primeira missão testada)
+- Q-037 → DEC-072 (Issues e PRs de fora, revisados)
 
 ## Fontes
 

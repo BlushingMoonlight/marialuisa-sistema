@@ -4,9 +4,62 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-071**.
+Próximo número livre: **DEC-073**.
+
+## DEC-072 — Abrir o projeto: como sugerido, depois da primeira missão testada
+
+01/12/2026. Respostas do Jean às Q-032 a Q-037, todas como a sugestão do plano
+([planos/abrir-o-projeto.md](planos/abrir-o-projeto.md)). **Completa a DEC-070.** Nada fica público ainda.
+
+1. **Q-032:** um **repositório público novo, sem histórico**, alimentado daqui por uma **exportação de mão única, por
+   PR**. Este repositório continua privado e é a fonte.
+2. **Q-033:** a licença é **MIT** no código (SQL, workflows, scripts) e **CC BY 4.0** nos documentos e nos
+   manuais-modelo.
+3. **Q-034:** o nome **"Maria Luísa"** fica no público como exemplo, que cada pessoa troca na configuração dela.
+4. **Q-035:** no público vai só um **resumo das decisões de desenho**, sem as respostas pessoais do Jean e sem os
+   números das DEC daqui.
+5. **Q-036:** abrir **depois que a Fase 2 funcionar de verdade**, com a primeira missão testada.
+6. **Q-037:** o público **aceita Issues e PRs de fora**, revisados pela sessão daqui e com o Merge do orquestrador;
+   nada de fora entra aqui sem um PR revisado.
+
+## DEC-071 — Os comandos seguem pelo `execute_workflow`, com o endereço de cada Webhook guardado como segredo
+
+01/12/2026. Resposta do Jean à Q-031: **não**. O jeito de guardar o caminho fora do repositório é proposta do Claude.
+
+- Os 7 comandos (10 a 16) continuam pelo `execute_workflow` do conector "n8n Maria Luísa", cada um com o gatilho
+  Webhook, como na DEC-066. A leitura continua no 18, com o MCP Server Trigger, no conector próprio.
+- **Risco aceito pelo Jean, escrito:** quem tiver o endereço do Webhook de um comando consegue dispará-lo sem o
+  Projeto e sem a aprovação do app. O que segura: as funções do banco (o "criar missão" recusa número que só apareceu
+  numa conversa e contato sem origem; o "aprovar lote" exige o código, que só vai ao Jean no aviso), a fila e as
+  travas 1 a 8 em tudo o que sai, e o "parar tudo".
+- **O endereço de cada Webhook é tratado como o do conector da leitura:** um caminho longo e aleatório, só no
+  Bitwarden e no n8n, **nunca no repositório**. Como os workflows vivem no git (`n8n/`), o caminho fica fora assim (a
+  construção confere na versão 2.40.5 e escreve no `n8n/LEIA-ME.md`):
+  - no git, o campo do caminho (`path`) de cada um desses gatilhos guarda um marcador fixo, nunca o caminho;
+  - a cópia diária troca o caminho vivo pelo marcador **antes** de rodar o `conferir_n8n.mjs` e de gravar;
+  - o "Publicar" nunca muda o caminho de um gatilho que já existe no n8n: lê o workflow vivo pela API do n8n, copia o
+    caminho de cada gatilho pelo nome do nó e manda a versão do git com ele; num workflow novo, gera um caminho
+    aleatório na primeira publicação (nunca o `webhookId` do nó), e o Jean o copia do n8n para o Bitwarden;
+  - a comparação com o que está no ar (a do "Publicar" e a do vigia) ignora o caminho desses gatilhos: a diferença de
+    caminho não é mudança fora do pipeline nem motivo para republicar;
+  - o `conferir_n8n.mjs` reprova, **no git** (no PR e na cópia, nunca no vivo), caminho que não seja o marcador,
+    caminho igual ao `webhookId` e caminho com parâmetro (`:x`, que põe o `webhookId` no endereço).
+- **Ficam fora da regra o 00 e o 03**, que a Action chama: o caminho deles é fixo e está no git (como no Toada), porque
+  eles já recusam tudo sem o token do deploy e a prova do GitHub (DEC-037).
+- Vale para o Webhook de cada comando (10 a 16), o da Evolution (o 20, DEC-047) e o MCP Server Trigger do 18
+  (DEC-066).
+- **Nenhuma sessão copia** para PR, Issue, commit, log ou chat um caminho visto pelo conector do n8n ou pela API; o
+  `conferir_n8n.mjs` pega o que escapar para o git.
+- Se o endereço de um gatilho vazar, a sessão do Claude Code abre um PR que pede um caminho novo para aquele workflow
+  (como o PR marca a troca fica escrito no `n8n/LEIA-ME.md`), e o Jean guarda o novo no Bitwarden. Trocar o do 18
+  obriga o Jean a refazer o endereço do conector da leitura no app.
+- **Se a API do n8n 2.40.5 não deixar o "Publicar" manter o caminho** (a construção confere), a saída é guardar o
+  caminho de cada gatilho num segredo do GitHub, um por workflow, que o "Publicar" põe no lugar do marcador; o
+  repositório continua sem caminho nenhum.
 
 ## DEC-070 — Abrir o projeto: primeiro o plano, nada público por enquanto
+
+**Completada pela DEC-072** (as respostas às Q-032 a Q-037).
 
 01/12/2026. Pedido do Jean: abrir a Maria Luísa (open source), para quem quiser montar a própria no Claude. **Nada é
 aberto agora.** O plano está em [planos/abrir-o-projeto.md](planos/abrir-o-projeto.md): o que pode ficar público, o
@@ -137,9 +190,9 @@ leitura).
 - **A lista fechada** passa a ser: os 7 comandos do ADR 0009 com "Available in MCP" (os 10 a 16; o 7º, "Números que
   ela não responde", entrou no ADR em 01/12/2026, e a DEC-060 passa a valer pelo comando) e as 2 ferramentas do 18,
   no conector da leitura. O 18 não fica com "Available in MCP" (a leitura não passa pelo `execute_workflow`), e o 17
-  (as ordens pelo WhatsApp) nunca fica exposto. A lista só muda por PR. **Pendência do orquestrador:** o ADR 0009,
-  item 3, diz que os workflows de leitura entram "com 'Available in MCP'"; ele passa a dizer "pelo MCP Server Trigger
-  de um workflow só de leitura, num conector próprio". Levar também os comandos para um gatilho assim é a Q-031.
+  (as ordens pelo WhatsApp) nunca fica exposto. A lista só muda por PR. O ADR 0009, item 3,
+  foi ajustado pelo orquestrador em 01/12/2026: a leitura entra pelo MCP Server Trigger de um workflow só de leitura,
+  num conector próprio. Levar também os comandos para um gatilho assim era a Q-031: o Jean disse que não (DEC-071).
 - **A trava da leitura é técnica, fora do modelo:**
   - o 18 entra no banco com um **usuário próprio, o `ml_leitura`**, que não lê tabela nenhuma: só pode rodar as duas
     funções (o `GRANT EXECUTE` no SQL). As funções são do `ml_n8n` e rodam com os direitos dele (`SECURITY DEFINER`),
