@@ -4,7 +4,68 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-035**.
+Próximo número livre: **DEC-042**.
+
+## DEC-041 — Os testes de verdade usam só os números do Jean
+
+01/12/2026. Proposta do Claude no plano da Fase 2 (passo 6). Antes de qualquer contato de fora, uma **missão de teste**
+cujos contatos são só números do Jean (e quem mais ele indicar, Q-022) passa pelos 7 testes do passo 6: a conversa, o
+opt-out, o "parar tudo", a queda do número, as execuções vazias, os 6 comandos e o estado no Projeto. Só com os 7
+verdes vem a primeira missão de verdade, acompanhada (DEC-006).
+
+## DEC-040 — As regras no banco, testadas a cada PR num Postgres de teste
+
+01/12/2026. Proposta do Claude no plano da Fase 2. As conferências fixas de entrada e de saída, a liberação de cada
+envio, o opt-out, o parecer e a limpeza dos 6 meses são **funções do esquema `ml`** (como a regra no banco do Toada).
+A Action nova "Testar o banco" aplica os `sql/` num Postgres de teste do próprio GitHub (nunca no banco de verdade) e
+roda um caso de teste por trava, em todo PR que mexe em `sql/`.
+
+## DEC-039 — As falhas: só o tipo, avisadas ao Jean
+
+01/12/2026. Proposta do Claude no plano da Fase 2. O workflow 01 grava em `ml.falhas` só o workflow, o nó e o tipo do
+erro, nunca a mensagem (pode ter texto de terceiro), e chama o 30, que avisa o Jean pelo WhatsApp dela ou, com o número
+fora do ar, pelo e-mail de reserva (ADR 0009, item 5). Ela não tem painel: o Projeto mostra as falhas quando o Jean
+pergunta. Sem Telegram (ADR 0011, item 5).
+
+## DEC-038 — As faixas de número e os workflows da missão de orçamento
+
+01/12/2026. Proposta do Claude no plano da Fase 2 (passo 3).
+
+- **As faixas:** 00 a 09 Sistema; 10 a 19 Comandos (só os 6 do ADR 0009); 20 a 29 Conversas; 30 a 39 Avisos; 40 a 49
+  Parecer; 50 a 99 livres, para a secretária e a prospecção.
+- **Os workflows da primeira missão:** 00 a 04 (sistema, com o 03 publicando os manuais e o 04 vigiando o número), 10 a
+  15 (os comandos), 20 a 23 (receber, responder, enviar, lembrar), 30 e 31 (avisar e resumo), 40 e 41 (parecer e
+  prazos), com o que cada um lê e grava no plano.
+- **Só os 10 a 15 ficam com "Available in MCP"**, e nenhum outro; "Auto-expose new workflows" desligado (trava 15).
+
+## DEC-037 — O pipeline igual ao do Toada, com os manuais e as execuções todas fora
+
+01/12/2026. Proposta do Claude no plano da Fase 2 (passo 2), seguindo o ADR 0003.
+
+- As Actions "Publicar no banco e no n8n" e "Cópia diária do n8n" e os scripts vêm do `toada-sistema` (as decisões 005
+  e 106 de lá), com os segredos `N8N_URL`, `N8N_API_KEY` e `DEPLOY_TOKEN` e o robô `ml-backup`.
+- **A regra fica no banco:** cada workflow chama uma função do esquema `ml` e devolve o resultado.
+- **Os manuais** entram no Merge pelo workflow 03, com o mesmo token e a mesma prova do GitHub do 00 (trava 11).
+- **Em todo workflow:** "não guardar execuções" no sucesso, no erro e no manual (mais que no Toada, que guarda as com
+  erro); o `conferir_n8n.mjs` cobra (trava 14).
+
+## DEC-036 — O esquema `ml`, o usuário `ml_n8n` e nenhuma senha pelo chat
+
+01/12/2026. Proposta do Claude no plano da Fase 2 (passo 1).
+
+- As tabelas ficam no esquema **`ml`** do projeto `marialuisa`, do qual o usuário **`ml_n8n`** é o dono (como o
+  `toada_n8n` no Toada). O n8n entra pelo pooler em modo sessão.
+- **Nenhuma senha, token ou chave passa pelo chat**, nem em PR, Issue ou commit: o orquestrador cria o `ml_n8n` sem
+  senha, e o Jean põe a senha ele mesmo no SQL Editor do Supabase, com o Bitwarden. No Toada, a senha do `toada_n8n`
+  passou pelo chat e tem de ser trocada; aqui, isso não acontece.
+
+## DEC-035 — O plano da Fase 2
+
+01/12/2026. Proposta do Claude, a pedido do Jean. O plano está em `docs/fase2/plano.md`: o que já está montado, os 7
+passos com o que o Jean faz em cada um, os workflows, o SQL em rascunho, os manuais em rascunho, os testes e a ordem
+das entregas. **O gatilho para construir:** o piloto do Supabase no Toada feito (DEC-030, Q-016), o chip (DEC-027) e a
+conta da API do Claude (DEC-021) prontos. Só o passo 1.1 (o usuário e o esquema) pode ser adiantado, porque não envia
+nada a ninguém.
 
 ## DEC-034 — A Evolution dela é própria, no projeto dela do Dokploy
 

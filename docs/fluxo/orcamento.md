@@ -279,7 +279,9 @@ Os passos no n8n (o que lê → o que grava):
 
 A correção do manual passa pelo Git: um PR em `manuais/`, e a cópia em `manuais` no banco é atualizada no Merge.
 
-As tabelas, em rascunho (nascem na Fase 2, num projeto dela no Supabase, no plano grátis, DEC-012 e DEC-022):
+As tabelas, em rascunho (nascem na Fase 2, no esquema `ml` do projeto `marialuisa` no Supabase, no plano grátis,
+DEC-012, DEC-022 e DEC-036; o rascunho do SQL e os workflows de cada passo estão em
+[fase2/plano.md](../fase2/plano.md)):
 
 - `missoes` e `lotes`;
 - `contatos`, com a origem, a base legal e o horário de atendimento de cada um;
@@ -292,7 +294,9 @@ As tabelas, em rascunho (nascem na Fase 2, num projeto dela no Supabase, no plan
 - `estado_geral`, com o "parar tudo" e o número no ar;
 - `comandos`, com quem pediu o quê e quando.
 
-O Projeto lê por uma visão própria, sem o texto das `mensagens` nem os `bloqueios` ([travas.md](../travas.md)).
+Mais as do sistema: `sql_aplicados`, `estado_workflows` e `falhas` (só o tipo do erro, DEC-039).
+
+O Projeto lê por uma visão própria, sem o texto das `mensagens` nem os `bloqueios` ([travas.md](../travas.md), Q-017).
 
 ## 8. As mensagens do Jean (no lugar dos toques)
 

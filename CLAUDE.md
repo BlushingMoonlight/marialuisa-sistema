@@ -81,7 +81,7 @@ escrita). O que muda:
   negar ser IA). Os fatos dos negócios do Jean entram aqui, copiados dos repositórios no PR do manual (DEC-019).
 - `n8n/` e `sql/` (Fase 2): os mesmos padrões dos outros repositórios (workflow `NN - Área - Nome`, o arquivo com o
   mesmo nome, nós em português começando pelo que fazem; `sql/NNN_assunto.sql`, o próximo número livre, arquivo
-  aplicado nunca é editado). As faixas de número entram com a Fase 2.
+  aplicado nunca é editado). As faixas de número e os workflows estão no plano da Fase 2 (DEC-038).
 - `scripts/`: o `verificar.mjs` (links, Markdown e as conferências dos limites fixos).
 
 ## Decisões, questões e Issues

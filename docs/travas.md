@@ -40,6 +40,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 19 | Guardar as conversas só 6 meses | banco | 2 |
 | 20 | Nenhum dado de terceiro no repositório | Git | 1 |
 | 21 | Grupos | n8n, banco | 2 |
+| 22 | Nenhum segredo pelo chat | Supabase, n8n, GitHub | 2 |
 
 ## Cada trava
 
@@ -99,9 +100,10 @@ dela. O que a IA escreve passa pela conferência de saída.
 terceiros (a web, na pesquisa; os campos curtos e as citações do parecer). O risco não some; ele fica pequeno, com estas
 barreiras:
 
-- no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
-- o usuário do Supabase do Projeto, preso ao projeto dela e só de leitura, enxerga uma visão sem o texto das
-  `mensagens` e sem os `bloqueios`; só os campos extraídos (preço e prazo em número e data, estado da lista fixa,
+- no Projeto, só os conectores dela (como garantir no app, Q-018); **sem o conector do GitHub**, que escreve nos
+  repositórios (DEC-019);
+- o Projeto enxerga só as visões do `001`, sem o texto das `mensagens` e sem os `bloqueios` (como garantir isso, se
+  pelo conector do Supabase só de leitura ou por um comando "Ler estado", é a Q-017); só os campos extraídos (preço e prazo em número e data, estado da lista fixa,
   "condições" com até 200 letras) e o parecer, com as citações curtas e marcadas como texto do fornecedor;
 - o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa;
 - o "aprovar lote" exige o código do lote mostrado ao Jean;
@@ -113,11 +115,13 @@ prazo, condições), a comparação é uma regra fixa sobre os campos, e a IA es
 fornecedor escreveu aparece só como citação marcada ("o fornecedor disse: ..."), com até 200 letras: é o texto mais
 longo de um terceiro que chega ao Projeto (item 9).
 
-**11. O manual nunca muda pelo que um contato escreveu** (DEC-006). O n8n não tem permissão de escrita na tabela
-`manuais`; só a publicação do Merge grava a cópia, com o commit de origem. Os fatos dos negócios do Jean entram no
+**11. O manual nunca muda pelo que um contato escreveu** (DEC-006, DEC-037). Só o workflow 03 grava na tabela
+`manuais`, pela `ml.publicar_manual`, e ele só aceita o pedido da Action na `main`, com o token de deploy e a prova do
+GitHub, levando o commit de origem; a IA das conversas não tem ferramentas, e o `conferir_n8n.mjs` reprova outro
+workflow que chame a `ml.publicar_manual`. Os fatos dos negócios do Jean entram no
 manual por PR, copiados dos repositórios (DEC-019).
 
-**12. O número cair** (DEC-011, DEC-023). O n8n confere o estado da instância a cada poucos minutos; fora do ar, marca
+**12. O número cair** (DEC-011, DEC-023, DEC-038). O workflow 04 confere o estado da instância a cada 5 minutos; fora do ar, marca
 no `estado_geral`, devolve as mensagens à fila, pausa os envios e avisa o Jean por e-mail (Resend), sempre, qualquer
 que seja a preferência de aviso. Nunca tenta outro número nem a chave geral.
 
@@ -126,20 +130,20 @@ cada mensagem e não libera nada, nem a confirmação do opt-out. Volta só pelo
 De reserva, sem depender da Evolution: no celular do chip, desconectar os aparelhos conectados do
 WhatsApp.
 
-**14. O conteúdo das execuções** (ADR 0009). Os workflows dela ficam com "não guardar execuções" (sucesso, erro e
-manual); o aviso de falha leva só o tipo do erro. O `verificar.mjs` passa a conferir essas configurações em cada arquivo
-de `n8n/` quando a pasta existir.
+**14. O conteúdo das execuções** (ADR 0009, DEC-037, DEC-039). O n8n dela já está com "não guardar execuções"
+(sucesso, erro e manual), e cada workflow repete isso nas próprias configurações; o aviso de falha leva só o tipo do
+erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
-**15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028). Só os 6 workflows da lista ficam com "Available in
-MCP"; "Auto-expose new workflows" fica desligado. O `verificar.mjs` passa a reprovar outro workflow exposto quando a
-pasta `n8n/` existir.
+**15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038). Só os workflows 10 a 15 ficam com
+"Available in MCP"; "Auto-expose new workflows" fica desligado. O `conferir_n8n.mjs` reprova outro workflow exposto, e
+o orquestrador confere pelo conector "n8n Maria Luísa" que só os 6 aparecem.
 
 **16. Tarefas agendadas** (ADR 0009, item 4). A tarefa agendada que manda um resumo leva só os conectores de que
 precisa (a leitura do banco dela e o envio do aviso), nunca os comandos que escrevem.
 
 **17. Só o token da instância dela** (DEC-011, DEC-034). A credencial do n8n dela é o token da instância; a chave geral
-da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe nesse n8n. O `verificar.mjs` passa a reprovar chamada às rotas que pedem a chave geral quando a
-pasta `n8n/` existir.
+da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe nesse n8n; a credencial se chama
+"Evolution (instância maria-luisa)". O `conferir_n8n.mjs` reprova chamada às rotas que pedem a chave geral.
 
 **18. A origem de cada contato** (DEC-010). O banco não aceita contato sem `origem` e `base_legal`; apagar a pedido
 apaga tudo dele, menos o bloqueio.
@@ -160,9 +164,15 @@ o envio ao grupo. O ADR 0009 do `saas-standards` (item 3) diz que um grupo de Wh
 conversa": ela só escreve no grupo de onde veio a mensagem e só entra em grupo por convite vindo da pesquisa ou do Jean,
 nunca do texto de uma conversa.
 
+**22. Nenhum segredo pelo chat** (DEC-036). Nenhuma senha, token ou chave passa pelo chat, por PR, Issue ou commit. O
+usuário `ml_n8n` nasce sem senha e o Jean a põe no SQL Editor do Supabase; as chaves (Evolution, API do Claude, Resend,
+token de deploy) entram direto no n8n e nos segredos do GitHub, com cópia no Bitwarden. O `verificar.mjs` reprova
+segredo escrito no repositório (item 20).
+
 ## O que já roda na Fase 1
 
 O `scripts/verificar.mjs` confere os documentos: links, títulos, numeração das DEC e das Q, nenhum segredo, telefone,
 e-mail, CPF ou CNPJ, nenhum visual em `docs/fluxo/`, nada da prospecção do RXSync (DEC-014). As conferências dos manuais
 e das instruções do Projeto (emoji, se dizer humana ou mandar negar ser IA, a resposta fixa) já estão no script e
-passam a valer quando a pasta `manuais/` existir (Fase 2). As de `n8n/` entram junto com a pasta, também na Fase 2.
+valem para os rascunhos de `manuais/`. As de `n8n/` e `sql/` entram com o `conferir_n8n.mjs` e a Action "Testar o
+banco" (DEC-037, DEC-040), no primeiro PR de construção da Fase 2 ([fase2/plano.md](fase2/plano.md)).
