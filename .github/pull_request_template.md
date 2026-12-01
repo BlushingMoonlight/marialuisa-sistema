@@ -33,4 +33,4 @@
 - [ ] Revisor independente rodou, e o que ele apontou foi corrigido ou explicado aqui.
 - [ ] Nenhum token, senha, telefone, conversa ou dado de contato no PR.
 - [ ] Decisões novas em `docs/decisoes.md` (DEC-NNN), ou não houve decisão nova.
-- [ ] Se depende de PR em outro repositório (ou de recurso compartilhado, como a Evolution): a ordem do Merge está escrita aqui.
+- [ ] Se depende de PR em outro repositório (ou de recurso compartilhado, como a VPS fora do projeto `ml`): a ordem do Merge está escrita aqui.
