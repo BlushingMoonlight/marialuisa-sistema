@@ -31,7 +31,7 @@ stateDiagram-v2
 ```
 
 **Os comandos e as transições.** Só existem os comandos da lista fechada do ADR 0009: os 7 (DEC-013, DEC-028,
-DEC-060). A lista tem ainda as 2 leituras do Projeto (o estado e uma conversa, DEC-066), que não mudam nada. Cada
+DEC-060). O Projeto ainda lê o estado e uma conversa pelo workflow 18, num conector só de leitura (DEC-066); ler não muda nada. Cada
 transição cabe num comando, por um campo dele:
 
 | Comando | Campo | O que faz |
@@ -229,7 +229,7 @@ flowchart LR
   DEC --> N
   N -->|"sim"| WA["WhatsApp ao Jean, pela instância dela"]
   N -->|"não"| EM["E-mail ao Jean pelo Resend"]
-  REL["Relógio do n8n ou tarefa agendada, quando houver resumo"] --> N
+  REL["Relógio do n8n (o 31) ou tarefa agendada só com a leitura, quando houver resumo"] --> N
   WA --> GA[("Grava o aviso enviado")]
   EM --> GA
 ```
@@ -279,7 +279,7 @@ Os passos no Projeto:
 | Pedido | mensagem do Jean → perguntas do briefing | `missoes` ativas, `manuais` |
 | Briefing | respostas do Jean → briefing fechado | nada |
 | Pesquisa | briefing → lista com a origem e o horário de cada um | a web |
-| Estado | pergunta do Jean → o estado real | o workflow 18, "Ler estado" (campos, sem o texto das conversas; DEC-066) |
+| Estado | pergunta do Jean → o estado real | a "Ler estado" do workflow 18 (campos, sem o texto das conversas; DEC-066) |
 
 Os passos no n8n (o que lê → o que grava):
 
@@ -296,7 +296,7 @@ Os passos no n8n (o que lê → o que grava):
 | Parar tudo | nada | `estado_geral`, `comandos` |
 | Pedir parecer | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos` |
 | Mudar avisos | `missoes` | `avisos_preferencias`, `comandos` |
-| Ler estado e ler conversa (18 e 19) | só as funções `ml.ler_estado` e `ml.ler_conversa` | nada |
+| Ler estado e ler conversa (o 18) | só as funções `ml.ler_estado` e `ml.ler_conversa` | nada |
 
 A correção do manual passa pelo Git: um PR em `manuais/`, e a cópia em `manuais` no banco é atualizada no Merge.
 
@@ -320,10 +320,11 @@ DEC-036 e DEC-064; o rascunho do SQL e os workflows de cada passo estão em
 
 Mais as do sistema: `sql_aplicados`, `estado_workflows` e `falhas` (só o tipo do erro, DEC-039).
 
-O Projeto lê pelos workflows de leitura do n8n dela (DEC-066): o estado pelo 18 ("Ler estado", a `ml.ler_estado`),
-sem o texto das `mensagens`, sem os `bloqueios` e sem número inteiro, e o texto das conversas, quando precisa, pelo 19
-("Ler conversa", a `ml.ler_conversa`), com cada mensagem marcada como conteúdo de terceiro. Os dois entram no banco com o
-usuário `ml_leitura`, que só roda essas duas funções ([travas.md](../travas.md), travas 23 a 25).
+O Projeto lê pelo workflow de leitura do n8n dela, o 18, num conector só de leitura (DEC-066): o estado pela "Ler
+estado" (a `ml.ler_estado`), sem o texto das `mensagens`, sem os `bloqueios` e sem telefone inteiro, e o texto das
+conversas, quando precisa, pela "Ler conversa" (a `ml.ler_conversa`), com cada mensagem marcada como conteúdo de
+terceiro. O 18 entra no banco com o usuário `ml_leitura`, que só roda essas duas funções, e responde na hora, sem nada
+guardado nas execuções ([travas.md](../travas.md), travas 9 e 23 a 25).
 
 ## 8. As mensagens do Jean (no lugar dos toques)
 

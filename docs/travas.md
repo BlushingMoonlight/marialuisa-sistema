@@ -106,16 +106,20 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que só alcança os workflows expostos (os 7 comandos e as 2 leituras). As barreiras:
+`execute_workflow`, que só alcança os 7 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+leitura, com as 2 ferramentas do workflow 18 (DEC-066). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
-- o Projeto lê só pelos workflows 18 ("Ler estado") e 19 ("Ler conversa"), que entram no banco com o usuário
-  `ml_leitura` (DEC-066). **Isso é barreira técnica:** o `ml_leitura` não lê tabela nenhuma, só roda a `ml.ler_estado`
-  (sem o texto das mensagens, sem os bloqueios e sem número inteiro) e a `ml.ler_conversa` (o texto de um contato, com
-  a marca em cada mensagem, trava 23); as duas funções são `STABLE`, e o Postgres recusa gravar dentro delas. O 18 e o
-  19 só têm o gatilho do MCP, o nó do banco e a resposta, e a credencial da leitura não aparece em outro workflow: o
-  `conferir_n8n.mjs` reprova e o vigia desliga o que fugir disso (trava 26). O risco das tabelas cruas, aceito na
-  DEC-043, saiu com ela;
+- o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as ferramentas "Ler estado" e "Ler conversa", no
+  conector "n8n Maria Luísa (leitura)" (DEC-066). **Isso é barreira técnica:** o 18 entra no banco com o usuário
+  `ml_leitura`, que não lê tabela nenhuma, só roda a `ml.ler_estado` (sem o texto das mensagens, sem os bloqueios e
+  sem telefone inteiro) e a `ml.ler_conversa` (o texto de um contato, com a marca em cada mensagem, trava 23); as duas
+  funções são `STABLE`, não chamam função que grave e têm o `search_path` fixo. O 18 só tem o gatilho e os dois nós
+  do banco, com a consulta fixa e o contato como parâmetro; a credencial da leitura e o MCP Server Trigger não
+  aparecem em outro workflow: o `conferir_n8n.mjs` reprova e o vigia desliga o que fugir disso (trava 26). O endereço
+  do gatilho é longo, aleatório e só no Bitwarden e no app; se o app mandar cabeçalho ou login, o gatilho exige também
+  a credencial (a construção confere e escreve aqui). O risco das tabelas cruas, aceito na DEC-043, saiu com ela; a
+  tríade letal continua (DEC-045);
 - o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa;
 - o "aprovar lote" exige o código do lote mostrado ao Jean;
 - tudo o que sai ainda passa pelas palavras fixas e pela conferência de saída do n8n (itens 1 a 8), que não dependem do
@@ -147,15 +151,15 @@ WhatsApp.
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16 (os 7 comandos) e 18 e 19 (a leitura do Projeto) ficam com "Available in MCP"; o 17 (as ordens pelo
-WhatsApp) nunca; "Auto-expose new workflows" fica desligado. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelo conector que só os comandos
-e as leituras aparecem, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
+workflows 10 a 16 (os 7 comandos) ficam com "Available in MCP"; o 17 (as ordens pelo WhatsApp) nunca;
+"Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só duas
+ferramentas, num conector próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelos dois conectores que só os 7 comandos
+e as 2 leituras aparecem, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
-**16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). A leitura e os comandos vêm do mesmo conector, o "n8n Maria
-Luísa": uma tarefa agendada do Claude não teria como ler sem levar os comandos junto. Por isso nenhuma tarefa agendada
-do Claude leva esse conector, e o resumo com horário é o relógio do n8n (o workflow 31), que lê o banco e manda o
-aviso sem passar pelo Projeto. Tarefa agendada do Claude só entra por DEC nova.
+**16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). Uma tarefa agendada do Claude, se um dia houver, leva só o
+conector "n8n Maria Luísa (leitura)", nunca o dos comandos. O resumo com horário de hoje é o relógio do n8n (o
+workflow 31), que lê o banco e manda o aviso sem passar pelo Projeto.
 
 **17. Só o token da instância dela** (DEC-011, DEC-034). A credencial do n8n dela é o token da instância; a chave geral
 da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe nesse n8n; a credencial se chama
@@ -206,7 +210,9 @@ como criar workflow (trava 25).
 **25. As permissões do conector no app e a confirmação do Jean** (DEC-045, DEC-057; OWASP: aprovação humana presa à
 ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permissões do conector "n8n Maria Luísa",
 ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
-pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`. O Jean configura, o orquestrador
+pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`, **este em "pedir aprovação a
+cada uso"**: cada comando (os 10 a 16) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
+"n8n Maria Luísa (leitura)" só tem as 2 ferramentas de leitura e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
@@ -216,7 +222,7 @@ lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n
 
 - mudança feita fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada): a Action fica vermelha
   (o GitHub manda e-mail ao Jean);
-- workflow que usa a credencial da Evolution ou do banco fora do lugar (a da leitura, fora do 18 e do 19), lê variável do servidor (`$env` ou
+- workflow que usa a credencial da Evolution ou do banco fora do lugar (a da leitura, fora do 18), usa o MCP Server Trigger fora do 18, lê variável do servidor (`$env` ou
   `process.env` em qualquer nó) fora das permitidas, chama endereço fora de `scripts/hosts_permitidos.json` ou está
   exposto fora da lista: a Action o desliga na hora, mesmo que já tenha entrado no git pela cópia; se for um workflow
   do pipeline, avisa o Jean, e ele volta com a republicação do git.
@@ -230,7 +236,7 @@ do Jean, numa organização do Claude Console **sem forma de pagamento**: quando
 e nada é cobrado (a construção confere no Console e escreve aqui; o que acontece com as conversas é a Q-030). A OpenAI,
 só para o áudio, tem limite de gasto na conta dela. **Os alertas:** o vigia (fora do n8n) avisa toda mudança fora do
 pipeline; o n8n avisa quando os comandos passam de 20 numa hora (número em proposta, calibrado nas primeiras missões; as
-leituras, 18 e 19, não contam, porque não gravam nada).
+leituras do 18 não contam, porque não gravam nada).
 O "parar tudo" segura os envios na hora (trava 13).
 
 **28. Os números que ela não responde** (DEC-060). A tabela `ml.nao_responder` guarda os números que o Jean pôs na lista

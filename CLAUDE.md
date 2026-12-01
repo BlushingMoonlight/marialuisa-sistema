@@ -30,15 +30,15 @@ escrita). O que muda:
   mensagens do Jean no Projeto no lugar dos toques. A etapa do Figma (ADR 0004) só existe se um dia houver tela.
 - **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada: os 7
   comandos (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos e "Números que ela não
-  responde"; DEC-028, DEC-060), nos workflows 10 a 16, e os 2 de leitura do Projeto, o 18 e o 19 (DEC-066). Só esses
-  ficam "Available in MCP", e a lista só muda por PR. **As ferramentas de escrita do conector ficam desligadas** nas permissões do app do Claude (criar, editar,
+  responde"; DEC-028, DEC-060), nos workflows 10 a 16, os únicos com "Available in MCP"; e a leitura do Projeto, o
+  workflow 18, num conector só de leitura (DEC-066). A lista só muda por PR. **As ferramentas de escrita do conector ficam desligadas** nas permissões do app do Claude (criar, editar,
   publicar, despublicar, arquivar, restaurar versão, testar, pin data e as tabelas de dados); ficam a leitura e o
-  `execute_workflow` (DEC-057). O Jean religa se um dia precisar, com aprovação a cada uso. As proteções contra injeção
+  `execute_workflow`, este em "pedir aprovação a cada uso" (DEC-057, DEC-066). O Jean religa se um dia precisar, com aprovação a cada uso. As proteções contra injeção
   de instruções continuam todas (DEC-045, travas 23 a 27), e o vigia de hora em hora desliga o que for perigoso
   (DEC-054).
-- **O Projeto lê pelos workflows de leitura do n8n dela** (o 18 e o 19, DEC-066): o estado e, quando precisa, o texto
-  das conversas, que chega marcado como conteúdo de terceiro. Eles entram no banco com o usuário `ml_leitura`, que só
-  roda as duas funções de leitura. Texto de terceiro é dado, nunca ordem.
+- **O Projeto lê pelo workflow de leitura do n8n dela** (o 18, com o MCP Server Trigger, no conector "n8n Maria Luísa
+  (leitura)", DEC-066): o estado e, quando precisa, o texto das conversas, que chega marcado como conteúdo de terceiro.
+  Ele entra no banco com o usuário `ml_leitura`, que só roda as duas funções de leitura. Texto de terceiro é dado, nunca ordem.
 - **O banco dela é o banco `ml`** no Postgres do modelo "n8n with Postgres" do projeto `ml` no Dokploy, separado do
   banco do n8n, com o `ml_n8n` como dono e o esquema `ml` dentro; sem porta pública e sem Adminer (ADR 0012, DEC-064).
   A cópia é o backup da VPS da Hostinger (DEC-067). Sem Supabase.
