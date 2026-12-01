@@ -100,4 +100,6 @@ A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
 - Sem cópia diária do banco enquanto o Supabase estiver no plano grátis (DEC-022).
 - As ferramentas de escrita do conector do n8n liberadas no Projeto, que lê texto de terceiros: um texto manipulado
   pode tentar levá-la a criar uma automação; as travas 23 a 27 seguram (DEC-044, DEC-045).
-- Os segredos que o código lê em variáveis do servidor, que o código dos workflows consegue ler todas (DEC-050).
+- Os segredos que o código lê em variáveis do servidor, que o código dos workflows consegue ler todas (DEC-050); junto
+  com as ferramentas de escrita liberadas, a chave que abre as credenciais fica ao alcance de um texto manipulado até o
+  vigia passar (Q-028).

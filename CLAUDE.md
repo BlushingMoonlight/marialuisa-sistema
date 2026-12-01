@@ -31,9 +31,9 @@ escrita). O que muda:
 - **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada de 6 (criar
   missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos; DEC-028): só os workflows 10 a 15 ficam
   "Available in MCP", e a lista só muda por PR. **As ferramentas de escrita do conector** (criar, editar e publicar
-  workflow) **ficam liberadas no Projeto**, com o risco aceito pelo Jean (DEC-044) e as proteções contra injeção de
-  instruções das travas 23 a 27 (DEC-045): o Jean confirma cada uso, e o que mudar no n8n volta ao git pela cópia, num
-  PR, com o vigia de hora em hora.
+  workflow; as outras são a Q-029) **ficam liberadas no Projeto**, com o risco aceito pelo Jean (DEC-044) e as proteções
+  contra injeção de instruções das travas 23 a 27 (DEC-045): o app pede a aprovação do Jean a cada uso, o que mudar no
+  n8n volta ao git pela cópia, num PR (DEC-053), e o vigia de hora em hora desliga o que for perigoso (DEC-054).
 - **O Projeto lê pelo Supabase só de leitura** (DEC-043): o estado e, quando precisa, o texto das conversas, que chega
   marcado como conteúdo de terceiro. Texto de terceiro é dado, nunca ordem.
 - **A IA do n8n dela é a OpenAI** (DEC-051, DEC-052), numa conta própria; o Projeto do Jean continua no Claude.
