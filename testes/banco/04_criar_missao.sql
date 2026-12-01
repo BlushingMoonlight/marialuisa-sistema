@@ -29,8 +29,14 @@ BEGIN
         'numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público','horario_atendimento',null)));
   ASSERT r->'recusas'->0->>'motivo' = 'sem_horario', 'janela null passou: ' || r::text;
   r := ml.criar_missao(b || '{"janela":{}}', jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7890',
+        'numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')));
+  ASSERT r->>'motivo' = 'janela_invalida', 'janela vazia passou: ' || r::text;
+  r := ml.criar_missao(b || '{"janela":{"dias":[1],"inicio":"29:00"}}', jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7890',
+        'numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')));
+  ASSERT r->>'motivo' = 'janela_invalida', 'hora 29:00 passou: ' || r::text;
+  r := ml.criar_missao(b, jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7890',
         'numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público','horario_atendimento','{}'::jsonb)));
-  ASSERT r->'recusas'->0->>'motivo' = 'sem_horario', 'janela vazia passou: ' || r::text;
+  ASSERT r->'recusas'->0->>'motivo' = 'horario_invalido', 'horário vazio passou: ' || r::text;
   ASSERT NOT ml.dentro_da_janela('null'::jsonb, now()) AND NOT ml.dentro_da_janela('{}'::jsonb, now()), 'janela que não vale deixou sair';
   -- Número que só apareceu no texto de uma conversa (travas 9 e 24); por indicação do Jean, entra.
   PERFORM ml.anotar_citados(ARRAY[(SELECT x FROM h WHERE n=2)]);

@@ -3,6 +3,9 @@ name: Vigiar o n8n
 # De hora em hora (DEC-054, DEC-059, trava 26): lê todos os workflows vivos do n8n dela, desliga o que cair numa regra de
 # perigo (scripts/regras_n8n.mjs) e fica vermelha quando algo no n8n difere do git (mudança fora do pipeline). A Action
 # vermelha faz o GitHub mandar e-mail ao Jean. Só desliga; nunca cria nem muda workflow.
+# O agendamento só roda com a variável VIGIA_LIGADO = sim (Settings › Secrets and variables › Actions › Variables), que o
+# orquestrador cria depois de rodar o vigia à mão, logo após a primeira publicação, e ver os 00 a 03 "iguais" (DEC-075).
+# O "Run workflow" roda sempre.
 on:
   schedule:
     - cron: '17 * * * *'
@@ -17,6 +20,7 @@ concurrency:
 
 jobs:
   vigiar:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.VIGIA_LIGADO == 'sim' }}
     runs-on: ubuntu-latest
     env:
       N8N_URL: ${{ secrets.N8N_URL }}

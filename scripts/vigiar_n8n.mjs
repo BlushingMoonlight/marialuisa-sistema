@@ -4,8 +4,8 @@
 //      esteja no git pela cópia. É a única escrita em produção fora do Merge, e só desliga, nunca cria nem muda;
 //   2. compara cada um com o arquivo do git (sem contar o caminho dos gatilhos, DEC-071): mudança feita fora do pipeline
 //      (pela tela do n8n) deixa a Action vermelha, e o GitHub manda e-mail ao Jean. O workflow novo (fora do git) ou
-//      diferente do git que mexe no banco ou fala com a Evolution, ou que cite o que só um workflow pode citar, também
-//      é DESLIGADO (DEC-054);
+//      diferente do git que usa uma credencial, o banco ou uma chamada HTTP, ou que cite o que só um workflow pode
+//      citar, também é DESLIGADO (DEC-054, DEC-075);
 //   3. no n8n 2.x, a versão no ar pode ser outra que o rascunho: se a API trouxer a versão publicada (activeVersion),
 //      as regras rodam nela também (a construção confere o formato na 2.40.5).
 // Se o desligado for um workflow do pipeline (que existe no git), ele volta quando o orquestrador republica a versão do
@@ -44,7 +44,7 @@ for (const resumo of vivos) {
   if (!motivo) continue;
   // Fora do pipeline: desliga se mexe no banco, fala com a Evolution ou cita o que só um workflow pode citar.
   const graves = [...regrasDoGit(w), ...(publicada ? regrasDoGit(publicada) : [])];
-  if (usaBancoOuEvolution(w) || (publicada && usaBancoOuEvolution(publicada))) graves.push('mexe no banco ou fala com a Evolution');
+  if (usaBancoOuEvolution(w) || (publicada && usaBancoOuEvolution(publicada))) graves.push('usa uma credencial, o banco ou uma chamada HTTP');
   if (graves.length) { await desligar(w, [motivo, ...new Set(graves)], noGit); continue; }
   vermelho = true; console.log(`::error title=Fora do pipeline::${w.name}: ${motivo}`);
 }

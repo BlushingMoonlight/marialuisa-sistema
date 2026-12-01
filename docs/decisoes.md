@@ -27,14 +27,18 @@ qualquer uma por DEC nova.
   duas vezes e rodam um teste por trava. Eles usam telefone, CPF e CNPJ inventados para testar as travas; o
   `verificar.mjs` os aceita só nessa pasta e só em arquivo que diz "Dados inventados" no começo (trava 20).
 - **O código do lote** é de 6 letras e números (0 a 9 e A a F); o das ordens do Jean, de 6 dígitos.
-- **A janela só vale se for de verdade** (trava 2): um objeto com início e fim, ou com os dias. Vazia (`{}`), `null` ou
-  outra coisa conta como sem janela no "criar missão" e, se chegar à fila, não deixa sair nada.
+- **A janela só vale se for de verdade** (trava 2): um objeto com início e fim (de 00:00 a 23:59), ou com os dias (1 a
+  7). A janela do Jean ou o horário de um contato mandados e que não valem são recusados (`janela_invalida`,
+  `horario_invalido`); se algo assim chegar à fila, não deixa sair nada.
 - **A limpeza dos 6 meses apaga também o texto do parecer**, que pode ter o nome de uma pessoa física (trava 19).
   **Risco escrito:** uma missão que nunca é encerrada (fica em "parecer pronto") não começa a contar os 6 meses; a
   "Ler estado" mostra as missões abertas, e o Projeto lembra o Jean de encerrar as paradas.
-- **O vigia desliga também o workflow fora do pipeline** (novo pela tela do n8n, ou diferente do git) que mexe no banco,
-  fala com a Evolution ou cita o que só um workflow pode citar (DEC-054); o resto fora do pipeline deixa a Action
-  vermelha. Se a API da 2.40.5 trouxer a versão no ar separada do rascunho, as regras rodam nas duas (a construção
+- **O vigia desliga também o workflow fora do pipeline** (novo pela tela do n8n, ou diferente do git) que usa qualquer
+  credencial (o banco, a Evolution, o Resend, a IA), o banco ou uma chamada HTTP, ou que cita o que só um workflow pode
+  citar (DEC-054); o resto fora do pipeline deixa a Action vermelha. **Como isso pode desligar o 00 a 03 se a
+  comparação acusar uma diferença que não existe**, o agendamento do vigia só roda com a variável `VIGIA_LIGADO` = `sim` no
+  repositório, que o orquestrador cria depois de rodá-lo à mão, logo depois da primeira publicação, e ver os 00 a 03
+  "iguais". Se a API da 2.40.5 trouxer a versão no ar separada do rascunho, as regras rodam nas duas (a construção
   confere).
 - **Uma audiência da prova do GitHub por webhook:** `ml-aplicar-sql` no 00 e `ml-publicar-manual` no 03; a prova de um
   não vale no outro.

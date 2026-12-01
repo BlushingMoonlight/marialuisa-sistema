@@ -69,9 +69,9 @@ export function regrasDoGit(w) {
   return out;
 }
 
-// O que mexe no banco ou fala com a Evolution (DEC-054): um workflow assim, novo ou diferente do git, é desligado pelo
-// vigia na hora, mesmo sem cair noutra regra.
+// O que pode mexer em dado ou mandar algo para fora (DEC-054, DEC-075): qualquer credencial (o banco, a Evolution, o
+// Resend, a IA), qualquer nó do banco e qualquer chamada HTTP. Um workflow assim, novo ou diferente do git, é desligado
+// pelo vigia na hora, mesmo sem cair noutra regra.
 export function usaBancoOuEvolution(w) {
-  return (w.nodes || []).some(n => /postgres/i.test(n.type || '')
-    || Object.entries(n.credentials || {}).some(([tipo, c]) => /postgres/i.test(tipo) || /evolution/i.test((c && c.name) || '')));
+  return (w.nodes || []).some(n => /postgres|httpRequest/i.test(n.type || '') || Object.keys(n.credentials || {}).length > 0);
 }

@@ -8,6 +8,8 @@ BEGIN
   r := ml.conferir_entrada('me tira dessa lista');           ASSERT (r->>'sair')::boolean, 'sair 3';
   r := ml.conferir_entrada('PARE');                           ASSERT (r->>'sair')::boolean, 'PARE sozinho';
   r := ml.conferir_entrada('sair');                           ASSERT (r->>'sair')::boolean, 'sair sozinho';
+  r := ml.conferir_entrada('Pare.');                          ASSERT (r->>'sair')::boolean, 'Pare. com ponto';
+  r := ml.conferir_entrada('sair!');                          ASSERT (r->>'sair')::boolean, 'sair! com exclamação';
   r := ml.conferir_entrada('Não');                            ASSERT NOT (r->>'sair')::boolean, '"não" sozinho virou opt-out';
   r := ml.conferir_entrada('Você é um robô?');                ASSERT (r->>'robo')::boolean, 'robô';
   r := ml.conferir_entrada('to falando com uma pessoa?');     ASSERT (r->>'robo')::boolean, 'pessoa';

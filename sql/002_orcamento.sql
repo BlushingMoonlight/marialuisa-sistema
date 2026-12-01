@@ -311,8 +311,12 @@ LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE(jsonb_typeof(p_janela) = 'object'
-    AND ((p_janela ? 'inicio' AND p_janela ? 'fim' AND (p_janela->>'inicio') ~ '^[0-2][0-9]:[0-5][0-9]$' AND (p_janela->>'fim') ~ '^[0-2][0-9]:[0-5][0-9]$')
-         OR (jsonb_typeof(p_janela->'dias') = 'array' AND jsonb_array_length(p_janela->'dias') > 0)), false);
+    -- Hora, quando vem, sempre de 00:00 a 23:59.
+    AND (NOT p_janela ? 'inicio' OR (p_janela->>'inicio') ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$')
+    AND (NOT p_janela ? 'fim' OR (p_janela->>'fim') ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$')
+    AND (NOT p_janela ? 'dias' OR (jsonb_typeof(p_janela->'dias') = 'array' AND jsonb_array_length(p_janela->'dias') > 0
+         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p_janela->'dias') d WHERE d::text !~ '^[1-7]$')))
+    AND ((p_janela ? 'inicio' AND p_janela ? 'fim') OR p_janela ? 'dias'), false);
 $fn$;
 COMMENT ON FUNCTION ml.janela_valida(jsonb) IS 'Diz se o valor é uma janela de verdade (início e fim, ou dias). null, {} e o resto não valem (trava 2).';
 
@@ -430,6 +434,12 @@ BEGIN
   END IF;
 
   -- O briefing fechado (trava 7, DEC-004).
+  -- Janela mandada e que não vale: recusa, para não sumir o que o Jean pediu.
+  IF jsonb_typeof(p_briefing->'janela') IS NOT NULL AND jsonb_typeof(p_briefing->'janela') <> 'null'
+     AND NOT ml.janela_valida(p_briefing->'janela') THEN
+    PERFORM ml.anotar_comando('criar_missao', NULL, false, 'janela_invalida');
+    RETURN jsonb_build_object('ok', false, 'motivo', 'janela_invalida');
+  END IF;
   IF COALESCE(trim(p_briefing->>'objetivo'), '') = '' OR COALESCE(trim(p_briefing->>'publico'), '') = ''
      OR COALESCE(trim(p_briefing->>'em_nome_de'), '') = '' OR jsonb_typeof(p_briefing->'aprovar_antes') <> 'boolean' THEN
     PERFORM ml.anotar_comando('criar_missao', NULL, false, 'briefing_incompleto');
@@ -458,6 +468,9 @@ BEGIN
     ELSIF c->>'origem' <> 'indicacao_jean'
        AND EXISTS (SELECT 1 FROM ml.numeros_citados x WHERE x.numero_hmac = c->>'numero_hmac') THEN
       v_motivo := 'numero_de_conversa';                                                         -- travas 9 e 24
+    ELSIF jsonb_typeof(c->'horario_atendimento') IS NOT NULL AND jsonb_typeof(c->'horario_atendimento') <> 'null'
+       AND NOT ml.janela_valida(c->'horario_atendimento') THEN
+      v_motivo := 'horario_invalido';
     ELSIF v_janela IS NULL AND NOT ml.janela_valida(c->'horario_atendimento') THEN
       v_motivo := 'sem_horario';                                                                -- trava 2
     END IF;
@@ -719,7 +732,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   WITH t AS (SELECT ' ' || regexp_replace(ml.simplificar(p_texto), '[^a-z0-9]+', ' ', 'g') || ' ' AS s)
   SELECT jsonb_build_object(
-    'sair', s ~ '^ (pare|para|parar|sair|cancelar|cancela|remover|remove|stop|chega|descadastrar) $' OR s ~ ' (nao (quero|desejo) (mais )?(receber|mensagens?|mensagem|contato|que (me )?(mande|chame|escreva))|pare de (me )?(mandar|enviar|escrever)|para de (me )?(mandar|enviar|escrever)|nao me (mande|mandem|envie|chame|procure|escreva)|me (tira|tire|remove|remova|exclua|descadastr)|descadastr|sair da lista|stop|parar de receber|bloquear) ',
+    'sair', btrim(s) ~ '^(pare|para|parar|sair|cancelar|cancela|remover|remove|stop|chega|descadastrar)$' OR s ~ ' (nao (quero|desejo) (mais )?(receber|mensagens?|mensagem|contato|que (me )?(mande|chame|escreva))|pare de (me )?(mandar|enviar|escrever)|para de (me )?(mandar|enviar|escrever)|nao me (mande|mandem|envie|chame|procure|escreva)|me (tira|tire|remove|remova|exclua|descadastr)|descadastr|sair da lista|stop|parar de receber|bloquear) ',
     'robo', s ~ ' (robo|robozinho|bot|chatbot|inteligencia artificial|maquina|automatic[oa]|automatizad[oa]|assistente virtual|(e|eh|voce e|vc e|vc eh|tu e) (uma |um )?(ia|robo|bot|pessoa|humano|humana|gente|de verdade)|pessoa de verdade|pessoa real|ser humano|gente de verdade|falando com (uma |um )?(pessoa|humano|alguem de verdade)) ',
     'para_quem', s ~ ' (pra quem|para quem|qual (a )?empresa|que empresa|de onde (voce|vc|e)|cnpj|em nome de|quem (e|ta|esta) (falando|pedindo)|quem (e|eh) (voce|vc)|qual (seu|o seu) nome completo) ',
     'fechar', s ~ ' (pode fechar|vamos fechar|quero fechar|fechar (o )?(negocio|pedido|contrato)|fechado entao|fechamos|manda (o )?pix|chave pix|qual (o )?pix|dados bancarios|conta bancaria|boleto|como (eu )?pago|onde (eu )?pago|pagar agora|forma de pagamento|nota fiscal|emitir (a )?nota) ')
