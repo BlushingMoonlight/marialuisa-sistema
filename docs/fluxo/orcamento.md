@@ -184,7 +184,7 @@ flowchart TD
   que não passa pela fila é a confirmação do opt-out.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
-- Foto e áudio entram na IA como dado (o áudio vira texto; quem transcreve é a Q-025).
+- Foto e áudio entram na IA como dado (o áudio vira texto pela transcrição da OpenAI, DEC-051).
 - **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa
   pela fila da seção 3. Quando o prazo de decisão vence, quem não respondeu fica `sem_resposta` (DEC-029, DEC-031).
 - **Grupos:** ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma conversa; o
@@ -296,7 +296,9 @@ DEC-012, DEC-022 e DEC-036; o rascunho do SQL e os workflows de cada passo estã
 
 Mais as do sistema: `sql_aplicados`, `estado_workflows` e `falhas` (só o tipo do erro, DEC-039).
 
-O Projeto lê por uma visão própria, sem o texto das `mensagens` nem os `bloqueios` ([travas.md](../travas.md), Q-017).
+O Projeto lê pelo conector do Supabase só de leitura (DEC-043): o estado por uma visão própria, sem o texto das
+`mensagens` nem os `bloqueios`, e o texto das conversas, quando precisa, pela `ml.conversas_marcadas`, com cada
+mensagem marcada como conteúdo de terceiro ([travas.md](../travas.md), travas 23 a 25).
 
 ## 8. As mensagens do Jean (no lugar dos toques)
 

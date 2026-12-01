@@ -15,9 +15,10 @@ briefing, pesquisa, conversa com os contatos pelo WhatsApp dela e entrega um par
 
 ## Stack
 
-Projeto do Claude (as instruções e a pesquisa), n8n próprio no Dokploy (as conversas 24 h), Supabase (o estado),
-Evolution própria, no projeto `ml` (o WhatsApp dela, DEC-034) e Resend (o aviso de reserva). O servidor entra na Fase 2, depois do piloto do Supabase
-no Toada.
+Projeto do Claude (as instruções e a pesquisa), n8n próprio no Dokploy (as conversas 24 h), a OpenAI no n8n (a IA das
+conversas e do áudio, DEC-051), Supabase (o estado), Evolution própria, no projeto `ml` (o WhatsApp dela, DEC-034) e
+Resend (o aviso de reserva). O servidor entra na Fase 2, quando o pipeline do Toada aplicar o primeiro SQL sem erro
+(DEC-042).
 
 ## Padrões
 

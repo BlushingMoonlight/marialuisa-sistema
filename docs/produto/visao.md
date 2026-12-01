@@ -62,12 +62,12 @@ flowchart LR
 
 | Parte | Onde | O que faz |
 | --- | --- | --- |
-| As instruções, o briefing, a pesquisa funda, o parecer lido pelo Jean | Projeto "Maria Luísa" no Claude | Conversa com o Jean; lê o estado pelos conectores dela (sem o do GitHub); manda os 6 comandos da lista fechada |
-| As conversas 24 h e os avisos na hora | n8n dela, no Dokploy | Manda e recebe as mensagens, aplica as travas e chama a IA das conversas (Claude Sonnet 5.5 pela API, numa conta de cobrança própria, sem ferramentas, DEC-021) |
+| As instruções, o briefing, a pesquisa funda, o parecer lido pelo Jean | Projeto "Maria Luísa" no Claude | Conversa com o Jean; lê o estado e, quando precisa, as conversas pelo Supabase só de leitura (DEC-043); manda os 6 comandos e, com o OK do Jean, mexe nos workflows pelo conector do n8n (DEC-044); sem o conector do GitHub |
+| As conversas 24 h e os avisos na hora | n8n dela, no Dokploy | Manda e recebe as mensagens, aplica as travas e chama a IA das conversas (a OpenAI, numa conta própria, sem ferramentas, DEC-051 e DEC-052) |
 | O estado (missões, contatos, conversas, pareceres, a cópia dos manuais, os avisos) | Supabase, um projeto dela, no plano grátis | Faz qualquer conversa nova no Projeto saber onde as coisas pararam (DEC-008, DEC-022) |
 | O WhatsApp dela | Evolution própria, no projeto `ml` do Dokploy (DEC-034) | Um chip pré-pago novo, só dela, com o token só da instância dela (DEC-011, DEC-027) |
 | O resumo, quando houver | Relógio do n8n ou tarefa agendada do Claude | Manda o resumo na hora escolhida |
-| O aviso de reserva | Resend | E-mail ao Jean quando o número dela cair |
+| O aviso de reserva | Resend, do domínio do Jean | E-mail ao Jean quando o número dela cair (DEC-046) |
 | Os manuais e as regras | Este repositório | O git é a fonte; o banco tem só a cópia do Merge |
 
 ## O que funciona em cada fase
@@ -75,7 +75,7 @@ flowchart LR
 | Fase | O que funciona |
 | --- | --- |
 | 1. Papel | Esta estrutura: a visão, o fluxograma do orçamento, as travas, as questões e as respostas do Jean |
-| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um chip, um n8n, poucas tabelas, os 6 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. Só depois do piloto do Supabase no Toada |
+| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um chip, um n8n, poucas tabelas, os 6 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. Começa quando o pipeline do Toada aplicar o primeiro SQL sem erro (DEC-042) |
 | 3. Secretária | Atender quem procura o Jean |
 | 4. Prospecção | Um papel por vez, cada um com finalidade e teste de LGPD próprios |
 
@@ -98,3 +98,6 @@ A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
 - Bloqueio do número, sem limite fixo de envio nem aquecimento (DEC-020).
 - Multa pelo "Não me Ligue" do Procon-SP, que ela não consulta (DEC-024).
 - Sem cópia diária do banco enquanto o Supabase estiver no plano grátis (DEC-022).
+- As ferramentas de escrita do conector do n8n liberadas no Projeto, que lê texto de terceiros: um texto manipulado
+  pode tentar levá-la a criar uma automação; as travas 23 a 27 seguram (DEC-044, DEC-045).
+- Os segredos que o código lê em variáveis do servidor, que o código dos workflows consegue ler todas (DEC-050).
