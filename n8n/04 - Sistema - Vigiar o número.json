@@ -57,6 +57,7 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
+          "id": "MABE8Sna1oYIz2zJ",
           "name": "Evolution (instância maria-luisa)"
         }
       },
@@ -106,6 +107,7 @@
       ],
       "credentials": {
         "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
       }

@@ -54,6 +54,7 @@
       ],
       "credentials": {
         "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
       }
@@ -124,6 +125,7 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
+          "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
       },
@@ -145,6 +147,7 @@
       ],
       "credentials": {
         "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
       }
@@ -281,6 +284,7 @@
       ],
       "credentials": {
         "openAiApi": {
+          "id": "bYjOseVJUz0QM7em",
           "name": "OpenAI (áudio e reserva)"
         }
       },
@@ -336,6 +340,7 @@
       ],
       "credentials": {
         "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
       }

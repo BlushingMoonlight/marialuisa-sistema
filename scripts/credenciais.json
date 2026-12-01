@@ -1,0 +1,12 @@
+{
+  "_leia": "As credenciais do n8n dela: o nome, o tipo e o id (o id não é segredo; o valor nunca entra aqui). Os workflows de n8n/ citam cada credencial pelo nome e pelo id desta lista, para o n8n ligar o nó à credencial certa mesmo com várias do mesmo tipo (DEC-079). Os ids vêm do conector \"n8n Maria Luísa\" (só leitura). Credencial nova entra aqui no mesmo PR que a usa.",
+  "credenciais": [
+    { "nome": "Banco da Maria Luísa", "tipo": "postgres", "id": "WBPjA2uUcyoa1Lpm" },
+    { "nome": "Banco da Maria Luísa (leitura)", "tipo": "postgres", "id": "Y4WH0O4xnvr9YiYW" },
+    { "nome": "Token do deploy (GitHub)", "tipo": "httpHeaderAuth", "id": "cxYBceMCex1EVeB5" },
+    { "nome": "Resend (aviso de reserva)", "tipo": "httpHeaderAuth", "id": "cqkv2PrS18jPBekK" },
+    { "nome": "Evolution (instância maria-luisa)", "tipo": "httpHeaderAuth", "id": "MABE8Sna1oYIz2zJ" },
+    { "nome": "API do Claude (Maria Luísa)", "tipo": "httpHeaderAuth", "id": "8rUtPxIDA87ow5Vv" },
+    { "nome": "OpenAI (áudio e reserva)", "tipo": "openAiApi", "id": "bYjOseVJUz0QM7em" }
+  ]
+}
