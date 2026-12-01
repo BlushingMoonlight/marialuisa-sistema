@@ -20,7 +20,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | # | Regra | Onde vive | Fase |
 | --- | --- | --- | --- |
 | 1 | Opt-out na hora e para sempre | n8n, banco | 2 |
-| 2 | O horário do Jean ou o do contato | n8n, banco | 2 |
+| 2 | O horário do Jean e o do contato | n8n, banco | 2 |
 | 3 | Nunca fechar, aceitar valor nem pagar | n8n | 2 |
 | 4 | Nada do Jean, a não ser o que ele mandar | n8n | 2 |
 | 5 | Não negar ser IA a quem pergunta | n8n, Git | 2 |
@@ -39,6 +39,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 18 | A origem de cada contato | banco | 2 |
 | 19 | Guardar as conversas só 6 meses | banco | 2 |
 | 20 | Nenhum dado de terceiro no repositório | Git | 1 |
+| 21 | Grupos | n8n, banco | 2 |
 
 ## Cada trava
 
@@ -47,15 +48,15 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 recusa número bloqueado, em qualquer missão, e o "criar missão" recusa contato bloqueado. O opt-out continua valendo
 mesmo sem a consulta ao "Não me Ligue" (DEC-024).
 
-**2. O horário do Jean ou o do contato** (DEC-026). Cada missão tem a janela que o Jean mandou; cada contato tem o
-horário de atendimento que ela achou na pesquisa (Google Maps, site). A função de envio confere a hora de Brasília
-contra a janela do Jean, se houver, e senão contra a do contato; fora dela, a mensagem fica na fila. O "criar missão"
-não aceita contato sem uma das duas: se ela não achou o horário e o Jean não disse, a pergunta vai no briefing. A única
-exceção é a confirmação do opt-out, que responde na hora a um pedido da pessoa.
+**2. O horário do Jean e o do contato** (DEC-026, DEC-031). Cada missão tem a janela que o Jean mandou, se mandou;
+cada contato tem o horário de atendimento que ela achou na pesquisa (Google Maps, site), se achou. A função de envio
+confere a hora de Brasília contra **as duas** (as que existirem); fora delas, a mensagem fica na fila. O "criar missão"
+não aceita contato sem nenhuma das duas: ela pergunta ao Jean antes. A única exceção é a confirmação do opt-out, que
+responde na hora a um pedido da pessoa.
 
 **3. Nunca fechar, aceitar valor nem pagar** (DEC-002, DEC-019). A IA das conversas não tem ferramentas: não paga, não
 assina, não acessa nada. A conferência de saída retém mensagem com palavra de fechamento ou pagamento (valor aceito,
-"fechado", "pode mandar", Pix, dados bancários) e avisa o Jean. Quando o contato quer fechar, as palavras fixas o pegam
+"fechado então", "pode fechar", Pix, dados bancários) e avisa o Jean. Quando o contato quer fechar, as palavras fixas o pegam
 antes da IA e a resposta é fixa (vai confirmar e volta a falar). Prazo e faixa de preço, ela pode dizer (DEC-019).
 
 **4. Nada do Jean, a não ser o que ele mandar** (DEC-018). Por padrão ela não fala do Jean: conversa como uma pessoa
@@ -74,9 +75,10 @@ fixa. Conversar sem dizer para quem é (DEC-018) não é negar: ela só não se 
 **6. Sem emojis** (DEC-007). A conferência de saída retém mensagem com emoji. O `verificar.mjs` reprova emoji nos
 manuais e nas instruções do Projeto.
 
-**7. Nada sai antes do briefing fechado** (DEC-004). O "criar missão" só aceita briefing com todos os campos; o banco
-não cria lote nem mensagem sem missão com o briefing fechado. Com "aprovar antes", nada sai antes do "aprovar lote" com
-o código do lote que o Jean viu.
+**7. Nada sai antes do briefing fechado** (DEC-004, DEC-031). O "criar missão" só aceita briefing com todos os
+campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. Com "aprovar antes", cada lote nasce
+"não liberado", inclusive a retomada e o recado, e a função de envio não libera mensagem de lote que não passou pelo
+"aprovar lote" com o código que o Jean viu.
 
 **8. Manipulação nas conversas** (ADR 0009). A IA das conversas não tem ferramentas e só lê a própria conversa (num
 grupo, a conversa é o grupo); o texto do contato, a foto e o áudio (transcrito) entram como dado, separados das
@@ -132,13 +134,19 @@ pasta `n8n/` existir.
 **18. A origem de cada contato** (DEC-010). O banco não aceita contato sem `origem` e `base_legal`; apagar a pedido
 apaga tudo dele, menos o bloqueio.
 
-**19. Guardar as conversas só 6 meses** (DEC-025). Uma rotina do banco apaga o texto das conversas 6 meses depois de a
-missão encerrar. O bloqueio guarda o número embaralhado com uma chave secreta (HMAC, a chave só no n8n), que não se
+**19. Guardar as conversas só 6 meses** (DEC-025, DEC-031). Uma rotina do banco apaga, 6 meses depois de a missão
+encerrar, o texto das mensagens, os campos extraídos, as citações do parecer e o número do contato (que fica só com o
+nome da empresa). O bloqueio guarda o número embaralhado com uma chave secreta (HMAC, a chave só no n8n), que não se
 reverte por tentativa; é dado pessoal pseudonimizado e fica para sempre, pelo legítimo interesse de não escrever de
 novo.
 
 **20. Nenhum dado de terceiro no repositório** (DEC-016). O `verificar.mjs` reprova segredo, telefone, e-mail, CPF e
 CNPJ nos arquivos do repositório.
+
+**21. Grupos** (DEC-029, DEC-031, ADR 0009). O "criar missão" só aceita um grupo cujo convite veio da pesquisa ou do
+Jean; o n8n recusa entrar por convite que apareceu no texto de uma conversa. O grupo é um contato, com origem e base
+legal, e a IA das conversas lê só aquele grupo. Pedido de saída de alguém do grupo grava o bloqueio da pessoa e bloqueia
+o envio ao grupo. Como o ADR 0009 fala de "o contato da própria conversa", o grupo conta como uma conversa só.
 
 ## O que já roda na Fase 1
 

@@ -35,8 +35,8 @@ transição cabe num deles, por um campo do comando:
 
 | Comando | Campo | O que faz |
 | --- | --- | --- |
-| criar missão | `origem` (opcional) | Cria a missão. Com `origem`, põe um **lote novo na missão de origem**: a retomada (de "parecer pronto" volta a "em andamento") ou um recado do Jean a um contato no meio da missão |
-| aprovar lote | `codigo`, `decisao` (aprovar ou recusar) | Libera o lote que o Jean viu, pelo código; recusar o primeiro lote encerra a missão |
+| criar missão | `origem` (opcional) | Cria a missão. Com `origem`, põe um **lote novo na missão de origem** (DEC-031): a retomada (de "parecer pronto" volta a "em andamento") ou um recado do Jean a um contato no meio da missão. Missão encerrada não se retoma |
+| aprovar lote | `codigo`, `decisao` (aprovar ou recusar) | Libera o lote que o Jean viu, pelo código; recusar o primeiro lote encerra a missão, recusar um lote seguinte só descarta aquele lote (DEC-031) |
 | pausar missão | `acao` (pausar, retomar ou encerrar), `agradecer` (sim ou não), `escolhidos` | Pausa, retoma ou encerra; ao encerrar, `agradecer` manda um agradecimento a todos os contatos com resposta, menos os `escolhidos` |
 | parar tudo | `ligado` (sim ou não) | Liga ou desliga a parada geral |
 | pedir parecer | a missão | Gera o parecer na hora |
@@ -45,9 +45,11 @@ transição cabe num deles, por um campo do comando:
 **Regras da missão:**
 
 - Ela nunca encerra fechando negócio: encerrar é sempre decisão do Jean.
-- **Cada número fica em no máximo uma missão ativa** (uma restrição do banco).
+- **Cada número fica em no máximo uma missão ativa** (uma restrição do banco); ativa é qualquer missão que não esteja
+  encerrada (DEC-031).
+- **Com "aprovar antes", todo lote espera o "aprovar lote"**, inclusive a retomada e o recado (DEC-031).
 - "Todos têm resposta final" quer dizer: cada contato está em `proposta_recebida`, `sem_resposta` ou `saiu`.
-- Não há limite fixo de contatos nem de mensagens: quantos e em que ritmo é o que o Jean mandar (DEC-020).
+- Não há limite fixo de contatos nem de mensagens: quantos e em que ritmo é o que o Jean mandar (DEC-020, DEC-031).
 
 ## 2. Briefing e pesquisa (no Projeto)
 
@@ -65,8 +67,9 @@ flowchart TD
   B --> PE["Pesquisa: mercado, fornecedores, concorrentes, abordagem"]
   PE --> LI["Lista de fornecedores com a origem e o horário de atendimento de cada um"]
   LI --> HO{"Algum contato sem horário, e o Jean não deu janela?"}
-  HO -->|"sim"| QH["Ela pergunta ao Jean a hora de falar com esses"]
-  QH --> R
+  HO -->|"sim"| QH["Ela pergunta ao Jean a hora de falar com esses, antes do criar missão"]
+  QH --> RH["Jean responde"]
+  RH --> M
   HO -->|"não"| M["Primeira mensagem, pelo manual, sem falar do Jean"]
   M --> C["Comando criar missão"]
   C --> X{"O n8n confere: briefing completo, número bloqueado, número já em missão ativa, número vindo de uma conversa, horário"}
@@ -86,14 +89,14 @@ O que o briefing fecha (DEC-004), e onde fica:
 | --- | --- | --- |
 | Objetivo | "orçamento de 200 camisetas com logo" | `missoes.objetivo` |
 | Público | "confecções da Grande Florianópolis" | `missoes.publico` |
-| Preço ou faixa | "até R$ 30 por peça" | `missoes.faixa`, `missoes.pode_dizer_faixa` (DEC-019) |
+| Preço ou faixa | "até R$ 30 por peça" | `missoes.faixa` (ela pode dizer, DEC-019) |
 | Prazo | "decidir até sexta; entrega em 20 dias" | `missoes.prazo_decisao`, `missoes.prazo_entrega` |
 | Tom | "direto" | `missoes.tom` (sobre a personalidade da DEC-017) |
 | O que pode dizer do Jean | por padrão, nada (DEC-018) | `missoes.pode_dizer` |
 | Aprovar antes | "quero ver a lista e a primeira mensagem" | `missoes.aprovar_antes` |
 | Avisos | se o Jean não disser, ela decide (DEC-023) | `avisos_preferencias` |
-| Horário | o que o Jean mandar; senão, o de cada contato (DEC-026) | `missoes.janela`, `contatos.horario_atendimento` |
-| Ritmo e quantidade | o que o Jean mandar; senão, ela decide (DEC-020) | `missoes.ritmo` |
+| Horário | a janela que o Jean mandar, junto com o horário de cada contato (DEC-026, DEC-031) | `missoes.janela`, `contatos.horario_atendimento` |
+| Ritmo e quantidade | o que o Jean mandar; senão, ela decide como uma pessoa (DEC-020, DEC-029) | `missoes.ritmo` |
 
 ## 3. A execução: cada mensagem que sai (no n8n)
 
@@ -107,9 +110,11 @@ flowchart TD
   T1 -->|"não"| T2{"Missão em andamento?"}
   T2 -->|"pausada, aguardando ou parecer pronto"| GUARDA
   T2 -->|"encerrada"| DESC["Descarta e registra"]
-  T2 -->|"sim"| T3{"Contato bloqueado?"}
+  T2 -->|"sim"| TL{"Lote liberado? Com aprovar antes, só depois do aprovar lote"}
+  TL -->|"não"| GUARDA
+  TL -->|"sim"| T3{"Contato bloqueado?"}
   T3 -->|"sim"| DESC
-  T3 -->|"não"| T4{"Dentro da janela do Jean ou do horário do contato?"}
+  T3 -->|"não"| T4{"Dentro da janela do Jean, se houver, e do horário do contato, se conhecido?"}
   T4 -->|"não"| FILA["Fila para o começo da próxima janela"]
   T4 -->|"sim"| T6{"Número dela no ar?"}
   T6 -->|"não"| QUEDA["Volta para a fila, pausa os envios e avisa o Jean por e-mail"]
@@ -120,7 +125,7 @@ flowchart TD
 ```
 
 A **conferência de saída** retém a mensagem quando ela tem: um emoji; uma frase que se diga humana; uma palavra de
-fechamento ou de pagamento (valor aceito, "fechado", "pode mandar", Pix, dados bancários); um dado do Jean fora do que
+fechamento ou de pagamento (valor aceito, "fechado então", "pode fechar", Pix, dados bancários); um dado do Jean fora do que
 ele mandou dizer (DEC-018). Ela não muda o texto em silêncio: retém e avisa. Cada uma está em
 [travas.md](../travas.md).
 
@@ -174,8 +179,13 @@ flowchart TD
   fila é a confirmação do opt-out.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
-- Foto e áudio entram na IA como dado (o áudio vira texto). Lembrar quem não respondeu, e quando, e entrar num grupo
-  quando for o jeito de falar com o fornecedor, ela decide como uma pessoa (DEC-029). Num grupo, a conversa é o grupo.
+- Foto e áudio entram na IA como dado (o áudio vira texto).
+- **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa
+  pela fila da seção 3. Quando o prazo de decisão vence, quem não respondeu fica `sem_resposta` (DEC-029, DEC-031).
+- **Grupos:** ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma conversa; o
+  grupo é um contato, com origem e base legal, e a conversa é o grupo; se alguém do grupo pedir para sair, ela grava o
+  bloqueio da pessoa e para de escrever no grupo (DEC-031).
+- O que ela responde a "pra quem é?" ou "qual o CNPJ?" é a Q-015.
 
 Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, `proposta_recebida`, `quer_fechar`,
 `precisa_do_jean`, `sem_resposta`, `saiu`.
@@ -266,8 +276,8 @@ As tabelas, em rascunho (nascem na Fase 2, num projeto dela no Supabase, no plan
 - `missoes` e `lotes`;
 - `contatos`, com a origem, a base legal e o horário de atendimento de cada um;
 - `bloqueios`, com o número embaralhado de quem pediu para sair (DEC-025);
-- `mensagens` (o texto fica 6 meses depois de a missão encerrar, DEC-025) e `campos_extraidos` (preço, prazo,
-  condições e estado de cada conversa);
+- `mensagens` e `campos_extraidos` (preço, prazo, condições e estado de cada conversa); o texto, os campos, as
+  citações do parecer e o número do contato ficam 6 meses depois de a missão encerrar (DEC-025, DEC-031);
 - `avisos_preferencias` e `avisos`;
 - `pareceres`;
 - `manuais`, a cópia do git;

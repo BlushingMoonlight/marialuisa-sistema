@@ -96,3 +96,9 @@ A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
 
 - Bloqueio do número, sem limite fixo de envio nem aquecimento (DEC-020).
 - Multa pelo "Não me Ligue" do Procon-SP, que ela não consulta (DEC-024).
+- Sem cópia diária do banco enquanto o Supabase estiver no plano grátis (DEC-022).
+
+## Questão aberta para o Jean
+
+O que ela responde a "pra quem é?" ou "qual o CNPJ?" (Q-015), com sugestão em
+[questoes-abertas.md](../questoes-abertas.md).

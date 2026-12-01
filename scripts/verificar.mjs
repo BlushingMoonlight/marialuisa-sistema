@@ -13,7 +13,8 @@
 //   3. as decisões (docs/decisoes.md): DEC-001 em diante, sem repetir nem pular, da mais nova para a mais antiga, e o
 //      "Próximo número livre" certo; toda DEC citada nos documentos existe;
 //   4. as questões (docs/questoes-abertas.md): as em aberto ("### Q-NNN —") sem repetir e cada uma com "Sugestão"; as
-//      respondidas ("- Q-NNN → DEC-NNN") apontam para uma DEC que existe; o "Próximo número livre" passa da maior;
+//      respondidas ("- Q-NNN → DEC-NNN") apontam para uma DEC que existe e cita a Q; nenhuma Q some; o "Próximo
+//      número livre" passa da maior;
 //      fora das decisões e das questões, os documentos só citam Q em aberto (respondida, a citação vira a DEC);
 //   5. nenhum segredo (chaves, tokens) e nenhum dado de terceiro (telefone, e-mail, CPF, CNPJ) nos arquivos de texto;
 //   6. nenhum visual nos documentos de docs/fluxo/ (cartão, modal, carrossel, ícone, gaveta, aba, botão);
@@ -85,10 +86,15 @@ if (fs.existsSync(path.join(RAIZ, 'CLAUDE.md'))) {
 // ---------- 3. As decisões ----------
 const DEC = 'docs/decisoes.md';
 const decs = new Set();
+const textoDec = new Map(); // número da DEC → o texto da seção dela
 if (fs.existsSync(path.join(RAIZ, DEC))) {
   const t = ler(DEC);
   const nums = [...t.matchAll(/^## DEC-(\d{3}) — /gm)].map((m) => Number(m[1]));
   nums.forEach((n) => decs.add(n));
+  for (const s of t.split(/^## /m).slice(1)) {
+    const m = s.match(/^DEC-(\d{3}) — /);
+    if (m) textoDec.set(Number(m[1]), s);
+  }
   if (nums.length === 0) erro(DEC, 'nenhuma decisão');
   if (decs.size !== nums.length) erro(DEC, 'há número de decisão repetido');
   nums.forEach((n, i) => {
@@ -121,11 +127,19 @@ if (fs.existsSync(path.join(RAIZ, QA))) {
     if (qs.has(n) || respondidas.has(n)) erro(QA, `Q-${m[1]} aparece mais de uma vez`);
     respondidas.add(n);
     if (!decs.has(Number(m[2]))) erro(QA, `Q-${m[1]} aponta para a DEC-${m[2]}, que não existe`);
+    else if (!(textoDec.get(Number(m[2])) || '').includes(`Q-${m[1]}`)) {
+      erro(QA, `Q-${m[1]} aponta para a DEC-${m[2]}, que não cita a Q-${m[1]}`);
+    }
   }
   const prox = t.match(/Próximo número livre: \*\*Q-(\d{3})\*\*/);
   const max = Math.max(0, ...qs, ...respondidas);
   if (!prox) erro(QA, 'falta a linha "Próximo número livre: **Q-NNN**"');
-  else if (Number(prox[1]) <= max) erro(QA, `o próximo número livre deveria passar de Q-${String(max).padStart(3, '0')}`);
+  else {
+    if (Number(prox[1]) <= max) erro(QA, `o próximo número livre deveria passar de Q-${String(max).padStart(3, '0')}`);
+    for (let n = 1; n < Number(prox[1]); n++) {
+      if (!qs.has(n) && !respondidas.has(n)) erro(QA, `a Q-${String(n).padStart(3, '0')} sumiu: não está em aberto nem nas respondidas`);
+    }
+  }
 } else erro(QA, 'não existe');
 
 // Citações: toda DEC citada existe; toda Q citada existe; fora das decisões e das questões, só Q em aberto

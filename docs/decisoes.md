@@ -4,7 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-031**.
+Próximo número livre: **DEC-032**.
+
+## DEC-031 — Como as respostas do Jean viram fluxo e trava
+
+01/12/2026. Escolhas do Claude ao aplicar as DEC-017 a DEC-030, conferidas pelo revisor independente; o Jean pode
+mudar qualquer uma por DEC nova.
+
+- **Sem limite de contatos por missão:** o "até 15" saiu com a DEC-015 (DEC-030); quantos é o que o Jean mandar
+  (DEC-020).
+- **"Criar missão" com `origem` põe um lote novo na missão de origem**, para retomar ou para levar um recado do Jean a
+  um contato; assim a lista fechada não ganha um 7º comando. Missão encerrada não se retoma: o Jean cria outra.
+- **Todo lote passa pela aprovação quando a missão tem "aprovar antes"**, inclusive a retomada e o recado. Recusar o
+  primeiro lote encerra a missão; recusar um lote seguinte só descarta aquele lote.
+- **Os avisos de trava vão sempre:** o número dela caiu ou uma mensagem foi retida pela conferência de saída. Sem eles,
+  a missão para sem o Jean saber (DEC-023).
+- **O horário: as duas regras valem juntas** (DEC-026): a mensagem sai dentro da janela que o Jean mandar, se houver, e
+  dentro do horário de atendimento do contato, se ela achou. Sem nenhum dos dois, ela pergunta ao Jean antes do
+  "criar missão".
+- **A confirmação do opt-out sai na hora**, mesmo fora da janela: é a resposta a um pedido da própria pessoa.
+- **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu (DEC-029); a
+  mensagem passa pela fila e pelas travas. Quando o prazo de decisão vence, quem não respondeu fica "sem resposta".
+  Sem teto de lembretes: risco aceito junto com a DEC-020.
+- **Grupos** (DEC-029): ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma
+  conversa; o grupo é um contato, com origem e base legal; se alguém do grupo pedir para sair, ela grava o bloqueio da
+  pessoa e para de escrever no grupo.
+- **"Conversa", para os 6 meses da DEC-025:** o texto das mensagens, os campos extraídos, as citações do parecer e o
+  número do contato. Depois do prazo, o parecer fica sem as citações, e o contato fica só com o nome da empresa.
+- **"Missão ativa"**, para a regra de um número em uma missão só: qualquer missão que não esteja encerrada.
 
 ## DEC-030 — Sem a fase "só o Projeto": as fases são 4
 
@@ -42,7 +69,7 @@ ninguém). O ADR 0009 do `saas-standards` já foi atualizado. Muda a lista da DE
 
 - Ela fala na hora que o Jean mandar.
 - Antes de falar com alguém, ela confere o horário de atendimento do contato (no Google Maps, no site) e respeita.
-- Se não achar o horário do contato e o Jean não tiver dito nada, ela pergunta no briefing.
+- Como as duas regras valem juntas, e o que acontece sem nenhuma delas, está na DEC-031.
 
 ## DEC-025 — Quanto tempo guardar as conversas
 
@@ -60,25 +87,24 @@ fica registrado aqui e é do Jean. O opt-out na hora e para sempre (DEC-010) con
 
 01/12/2026. Resposta do Jean à Q-007. **Substitui o padrão a confirmar da DEC-009.** Se o Jean não disser no briefing
 como quer ser avisado, ela decide quando e como avisar, como uma secretária humana faria. O que o Jean disser (no
-briefing ou depois, pelo "mudar avisos", DEC-028) vale por cima. Os avisos de proteção (o número dela caiu, uma
-mensagem foi retida pela conferência de saída) não são preferência: são travas e vão sempre.
+briefing ou depois, pelo "mudar avisos", DEC-028) vale por cima. Os avisos de trava, que vão sempre, estão na DEC-031.
 
 ## DEC-022 — O Supabase: grátis no começo
 
-01/12/2026. Resposta do Jean à Q-006. O projeto dela começa no plano grátis (o Boora usa o outro projeto ativo).
+01/12/2026. Resposta do Jean à Q-006. O projeto dela começa no plano grátis. No grátis não há cópia diária do banco
+(ela vem com o plano pago).
 
 ## DEC-021 — A IA das conversas 24 h: Claude Sonnet 5.5 pela API
 
-01/12/2026. Resposta do Jean à Q-005. As conversas com os contatos, quando o Jean não está numa conversa no Projeto,
+01/12/2026. Resposta do Jean à Q-005. As conversas com os contatos (24 h, inclusive quando o Jean não está no Projeto)
 rodam no n8n dela com o Claude Sonnet 5.5 pela API, numa conta de cobrança própria (separada da assinatura do Claude).
-O controle continua pelo Projeto no Claude.
+O Projeto não fala com os contatos: as conversas rodam sempre no n8n, e o controle continua pelo Projeto no Claude.
 
 ## DEC-020 — Sem limite fixo de envio nem aquecimento
 
 01/12/2026. Resposta do Jean à Q-004. **Substitui a parte dos limites e do aquecimento da DEC-011.** Não há limite fixo
 de envio nem aquecimento por padrão: ela manda como o Jean mandar (uma, cinco, dez mensagens, juntas, separadas, com
-intervalo). Também não há limite fixo de contatos por missão (o "até 15" da DEC-015 saiu com ela, DEC-030): quantos
-é o que o Jean mandar. **O risco de bloqueio do número é aceito pelo Jean.** O "parar tudo" continua.
+intervalo). **O risco de bloqueio do número é aceito pelo Jean.** O "parar tudo" continua.
 
 ## DEC-019 — O que ela pode prometer, e de onde vêm os fatos
 
@@ -141,23 +167,24 @@ O índice fica na Issue "Fase 1 — índice".
 
 ## DEC-013 — O servidor: n8n próprio no Dokploy, com lista fechada de comandos
 
-01/12/2026. Decisão do Jean. Aplica o ADR 0009 do `saas-standards`. A lista ganhou o 6º comando, "mudar avisos"
-(DEC-028); o modelo da IA é a DEC-021.
+01/12/2026. Decisão do Jean. Aplica o ADR 0009 do `saas-standards`. **Em parte substituída:** a lista ganhou o 6º
+comando, "mudar avisos" (DEC-028); o modelo da IA é a DEC-021; o servidor é a Fase 2 (DEC-030).
 
-- Um n8n só dela, no Dokploy, com a IA das conversas (sugestão: o Claude pela API; o modelo e o custo são a Q-005).
+- Um n8n só dela, no Dokploy, com a IA das conversas (o Claude Sonnet 5.5 pela API, DEC-021).
 - O n8n se conecta ao Claude como o conector personalizado "n8n Maria Luísa", com login.
 - **Comandos por MCP só na lista fechada:** criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer.
   Nenhum outro workflow fica exposto; "Auto-expose new workflows" fica desligado.
 - A IA das conversas não tem ferramentas. As execuções não guardam o conteúdo.
 - No Projeto, só os conectores dela; o Supabase entra preso ao projeto dela e em leitura.
 - O Dokploy fica sem MCP (ADR 0005): a infra, o Jean faz no painel, com o passo a passo do orquestrador.
-- O servidor só entra depois do piloto do Supabase no Boora (Fase 3).
+- O servidor só entra depois do piloto do Supabase no Boora (Fase 2, DEC-030).
 
 ## DEC-012 — O banco: um projeto dela no Supabase, só a partir da Fase 3
 
-01/12/2026. Decisão do Jean (ADR 0002). Um projeto dela no Supabase, com as missões, os contatos, as conversas, os
-pareceres, a cópia dos manuais e as preferências de aviso. Na fase só do Projeto (Fase 2), não há banco. Grátis ou
-pago: Q-006.
+01/12/2026. Decisão do Jean (ADR 0002). **Em parte substituída:** o banco nasce na Fase 2, a do servidor (DEC-030),
+no plano grátis (DEC-022). Um projeto dela no Supabase, com as missões, os contatos, as conversas, os
+pareceres, a cópia dos manuais e as preferências de aviso. ~~Na fase só do Projeto, não há banco. Grátis ou pago:
+Q-006~~ (DEC-030 e DEC-022).
 
 ## DEC-011 — O canal: WhatsApp pela Evolution, com número e chip só dela
 
@@ -167,7 +194,7 @@ DEC-027.
 - WhatsApp pela Evolution (não oficial; **risco de bloqueio aceito**), com um número e um chip só dela no começo.
 - Ela usa **só o token da instância dela, nunca a chave geral**. A Evolution fica na VPS compartilhada: recurso
   compartilhado, pare e pergunte antes de mexer.
-- Limites de envio por dia e por hora, mais o aquecimento do número (os números são a Q-004).
+- ~~Limites de envio por dia e por hora, mais o aquecimento do número~~ (substituído pela DEC-020).
 
 ## DEC-010 — Os contatos: empresas e pessoas, com opt-out, horário e origem
 
@@ -176,9 +203,9 @@ DEC-024.
 
 - Ela pode puxar conversa com empresas e também com pessoas físicas.
 - **Opt-out na hora:** "não quero mais mensagens" encerra o contato **para sempre**, em qualquer missão.
-- **Só em horário comercial** (a janela exata é a Q-010).
+- ~~Só em horário comercial~~ (substituída pela DEC-026).
 - A origem de cada contato fica registrada (LGPD: a base legal, de onde veio o dado, apagar a pedido).
-- Em aberto: o "Não me Ligue" do Procon-SP, que vale para WhatsApp de consumidor (Q-008).
+- ~~Em aberto: o "Não me Ligue" do Procon-SP~~ (decidido na DEC-024).
 
 ## DEC-009 — Os avisos: escolhidos por missão no briefing
 
@@ -190,14 +217,14 @@ da missão é a DEC-028.
 - **Aviso na hora, por evento:** o n8n dela manda WhatsApp ao Jean, com e-mail pelo Resend de reserva se o número dela
   cair.
 - **Resumo com horário:** um relógio do n8n ou uma tarefa agendada.
-- O padrão, a confirmar (Q-007): na hora, quando alguém quiser fechar ou precisar do Jean, mais um resumo por dia
-  enquanto a missão estiver ativa.
+- ~~O padrão, a confirmar~~ (substituído pela DEC-023: sem padrão fixo).
 
 ## DEC-008 — O uso: só pelo Projeto, com o estado no banco
 
 01/12/2026. Decisão do Jean. O Jean usa a Maria Luísa só pelo Projeto "Maria Luísa" no Claude, sem abrir o WhatsApp
 dela. Ela lê o estado das missões pelos conectores e responde com o estado real. O estado fica no banco: qualquer
-conversa nova no Projeto sabe onde as coisas pararam. Na Fase 2, sem banco, o estado é o que o Jean conta no Projeto.
+conversa nova no Projeto sabe onde as coisas pararam. ~~Na Fase 2, sem banco, o estado é o que o Jean conta no
+Projeto~~ (substituído pela DEC-030: não há fase sem banco).
 
 ## DEC-007 — Como ela fala
 
@@ -208,7 +235,7 @@ conversa nova no Projeto sabe onde as coisas pararam. Na Fase 2, sem banco, o es
 - Ela não se anuncia como IA a cada mensagem.
 - **Se alguém perguntar a sério se é uma pessoa ou um robô, ela não nega:** diz que é a assistente do Jean que cuida da
   agenda e dos contatos dele, e segue ou chama o Jean. Esse limite é fixo; nada neste repositório o contraria.
-- A personalidade além do tom é a Q-001.
+- A personalidade além do tom é a DEC-017.
 
 ## DEC-006 — Um manual por papel, com o git como fonte
 
