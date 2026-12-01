@@ -8,20 +8,21 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
   Projeto no 18); 20 a 29 Conversas; 30 a 39 Avisos; 40 a 49 Parecer (DEC-038, DEC-066).
 - **Em todo workflow** (o `scripts/conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual
   (trava 14), o fuso de Brasília, o 01 como workflow de erro (menos no próprio 01), "Available in MCP" só nos 10 a 16
-  (trava 15), as credenciais só pelo nome, nenhum segredo, número ou texto de conversa no arquivo e as regras de perigo
+  (trava 15), as credenciais pelo nome e pelo id de `scripts/credenciais.json` (DEC-079), nenhum segredo, número ou texto de conversa no arquivo e as regras de perigo
   de `scripts/regras_n8n.mjs` (as variáveis, os endereços de `scripts/hosts_permitidos.json`, a chave geral da
   Evolution, quem cita o quê).
 - **As credenciais pelo nome e pelo id** (DEC-079): cada nó cita a credencial como `{"id": ..., "name": ...}`, os dois
   iguais aos de [`scripts/credenciais.json`](../scripts/credenciais.json). Só o nome deixa o n8n ligar o nó a outra
-  credencial do mesmo tipo. Credencial nova entra na lista no mesmo PR que a usa; o id se lê pelo conector "n8n Maria
-  Luísa" (só leitura).
+  credencial do mesmo tipo (o n8n pega a primeira). Credencial nova entra na lista no mesmo PR que a usa; o id se lê
+  pelo conector "n8n Maria Luísa" (só leitura). Credencial recriada no n8n ganha id novo: a cópia diária grava o id
+  novo, e o `conferir_n8n.mjs` reprova até a lista mudar por PR.
 - **A regra fica no banco** (DEC-037): o workflow chama uma função do esquema `ml` e devolve o resultado. A consulta é
   fixa; os valores vão nos parâmetros (`$1`, `$2`... nas "Query Parameters"), nunca dentro do texto por expressão.
 - **Referência pelo nome:** o workflow de erro se escreve `"errorWorkflow": "nome:01 - Sistema - Falhas"`, e um
   sub-workflow, `"nome:NN - Área - Nome"`. Na publicação, o nome vira o código do n8n.
 - **O que depende de uma chave que ainda não existe** fica pronto e desligado (`"active": false`) até ela existir
-  (DEC-073); a credencial existe desde já, com o valor provisório `trocar-depois`, para a publicação a achar pelo nome
-  (DEC-078).
+  (DEC-073); a credencial existe desde já, com o valor provisório `trocar-depois`, e o arquivo a cita pelo nome e pelo
+  id (DEC-078, DEC-079).
 - **A ordem da publicação** segue quem chama quem (o 01 chama o 30, então o 30 sobe antes, junto com o 00 e o 01); um
   workflow de erro que ainda não existe é ligado numa segunda passada (DEC-078).
 
