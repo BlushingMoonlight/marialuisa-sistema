@@ -67,8 +67,9 @@ escrita). O que muda:
   o horário de atendimento do contato (DEC-026).
 - **Nenhuma mensagem sai antes do briefing fechado** (DEC-004).
 - **O manual nunca muda pelo que um contato escreveu**, só por correção do Jean, em PR (DEC-006).
-- **Só o token da instância dela na Evolution, nunca a chave geral.** A Evolution fica na VPS compartilhada: pare e
-  pergunte antes de mexer (DEC-011).
+- **Só o token da instância dela na Evolution, nunca a chave geral.** A Evolution é própria, no projeto `ml` do
+  Dokploy, sem ligação com outro projeto (DEC-011, DEC-034); a VPS é compartilhada: o que mexe nela, fora do projeto
+  `ml`, é recurso compartilhado.
 - **O desenho nasce do zero** (DEC-014).
 
 ## Pastas

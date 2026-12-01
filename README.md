@@ -14,7 +14,7 @@ briefing, pesquisa, conversa com os contatos pelo WhatsApp dela e entrega um par
 ## Stack
 
 Projeto do Claude (as instruções e a pesquisa), n8n próprio no Dokploy (as conversas 24 h), Supabase (o estado),
-Evolution (o WhatsApp dela) e Resend (o aviso de reserva). O servidor entra na Fase 2, depois do piloto do Supabase
+Evolution própria, no projeto `ml` (o WhatsApp dela, DEC-034) e Resend (o aviso de reserva). O servidor entra na Fase 2, depois do piloto do Supabase
 no Toada.
 
 ## Padrões

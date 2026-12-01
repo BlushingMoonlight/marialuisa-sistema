@@ -65,7 +65,7 @@ flowchart LR
 | As instruções, o briefing, a pesquisa funda, o parecer lido pelo Jean | Projeto "Maria Luísa" no Claude | Conversa com o Jean; lê o estado pelos conectores dela (sem o do GitHub); manda os 6 comandos da lista fechada |
 | As conversas 24 h e os avisos na hora | n8n dela, no Dokploy | Manda e recebe as mensagens, aplica as travas e chama a IA das conversas (Claude Sonnet 5.5 pela API, numa conta de cobrança própria, sem ferramentas, DEC-021) |
 | O estado (missões, contatos, conversas, pareceres, a cópia dos manuais, os avisos) | Supabase, um projeto dela, no plano grátis | Faz qualquer conversa nova no Projeto saber onde as coisas pararam (DEC-008, DEC-022) |
-| O WhatsApp dela | Evolution, na VPS compartilhada | Um chip pré-pago novo, só dela, com o token só da instância dela (DEC-011, DEC-027) |
+| O WhatsApp dela | Evolution própria, no projeto `ml` do Dokploy (DEC-034) | Um chip pré-pago novo, só dela, com o token só da instância dela (DEC-011, DEC-027) |
 | O resumo, quando houver | Relógio do n8n ou tarefa agendada do Claude | Manda o resumo na hora escolhida |
 | O aviso de reserva | Resend | E-mail ao Jean quando o número dela cair |
 | Os manuais e as regras | Este repositório | O git é a fonte; o banco tem só a cópia do Merge |

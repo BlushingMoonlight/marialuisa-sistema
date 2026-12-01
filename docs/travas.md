@@ -123,7 +123,7 @@ que seja a preferência de aviso. Nunca tenta outro número nem a chave geral.
 
 **13. Parar tudo** (ADR 0009, DEC-020). O comando grava `parado` no `estado_geral`; a função de envio confere antes de
 cada mensagem e não libera nada, nem a confirmação do opt-out. Volta só pelo "parar tudo" desligado, a pedido do Jean.
-De reserva, sem tocar na Evolution (que é compartilhada): no celular do chip, desconectar os aparelhos conectados do
+De reserva, sem depender da Evolution: no celular do chip, desconectar os aparelhos conectados do
 WhatsApp.
 
 **14. O conteúdo das execuções** (ADR 0009). Os workflows dela ficam com "não guardar execuções" (sucesso, erro e
@@ -137,8 +137,8 @@ pasta `n8n/` existir.
 **16. Tarefas agendadas** (ADR 0009, item 4). A tarefa agendada que manda um resumo leva só os conectores de que
 precisa (a leitura do banco dela e o envio do aviso), nunca os comandos que escrevem.
 
-**17. Só o token da instância dela** (DEC-011). A credencial do n8n dela é o token da instância; a chave geral da
-Evolution não existe nesse n8n. O `verificar.mjs` passa a reprovar chamada às rotas que pedem a chave geral quando a
+**17. Só o token da instância dela** (DEC-011, DEC-034). A credencial do n8n dela é o token da instância; a chave geral
+da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe nesse n8n. O `verificar.mjs` passa a reprovar chamada às rotas que pedem a chave geral quando a
 pasta `n8n/` existir.
 
 **18. A origem de cada contato** (DEC-010). O banco não aceita contato sem `origem` e `base_legal`; apagar a pedido
