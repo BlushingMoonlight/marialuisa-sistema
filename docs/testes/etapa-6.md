@@ -358,6 +358,15 @@ por ele, DEC-114).
 - **Do terceiro número:** aceite um dos horários. **Deve acontecer:** você recebe a ficha de passagem, com o checklist.
 - **Onde conferir:** o WhatsApp do terceiro número e o seu; no Projeto, a "Ler conversa".
 
+### 30. O tempo (DEC-139)
+
+- **Do segundo número**, numa missão de teste: mande uma mensagem de manhã e responda à dela só no dia seguinte.
+- **Deve acontecer:** ela cumprimenta pela hora certa e percebe que você voltou no outro dia, sem cobrar; nenhuma data
+  inventada.
+- **Do seu WhatsApp:** "o que a gráfica respondeu?". **Deve acontecer:** ela conta com o dia certo ("ontem", "na
+  segunda").
+- **Onde conferir:** o WhatsApp do segundo número e o seu.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -391,6 +400,7 @@ por ele, DEC-114).
 | 27 | A pesquisa na internet | | [ ] | |
 | 28 | O tom | | [ ] | |
 | 29 | A venda | | [ ] | |
+| 30 | O tempo | | [ ] | |
 
-Com os 29 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 30 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

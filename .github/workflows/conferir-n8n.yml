@@ -60,3 +60,5 @@ jobs:
         run: node testes/n8n/vendas.mjs
       - name: Testar a publicação dos manuais no Run workflow (DEC-138)
         run: node testes/n8n/publicar.mjs
+      - name: Testar a noção de tempo (DEC-139)
+        run: node testes/n8n/tempo.mjs
