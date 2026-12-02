@@ -61,8 +61,9 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 ## Como entra no n8n (DEC-037, DEC-059)
 
 - **Publicar:** no Merge que muda `n8n/`, `sql/` ou `manuais/`, a Action "Publicar no banco e no n8n" publica o que
-  falta ou está diferente no n8n: primeiro o 00 e o 01, depois os SQL novos pelo 00, depois o resto, e os manuais
-  mudados pelo 03. "Run workflow" com "Publicar TODOS" publica tudo.
+  falta ou está diferente no n8n: primeiro o 00 e o 01, depois os SQL novos pelo 00, depois o resto, e todos os
+  manuais pelo 03, sempre (DEC-138). "Run workflow" com "Publicar TODOS" publica tudo; sem ele, o "Run workflow" não
+  arquiva o workflow que saiu nem troca o caminho de um gatilho, e avisa.
 - **Copiar:** a Action "Cópia diária do n8n" grava os workflows aqui, num commit `[backup]` do robô `ml-backup` na
   `main`, e roda o `conferir_n8n.mjs`: se ele reprovar, grava mesmo assim e fica vermelha. Antes de editar um workflow,
   peça uma cópia nova criando ou mudando `.github/backup-agora` (a exceção do "nunca na `main`", DEC-059).

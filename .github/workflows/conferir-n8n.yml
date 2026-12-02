@@ -57,3 +57,5 @@ jobs:
         run: node testes/n8n/pesquisa.mjs
       - name: Testar a venda (DEC-128, DEC-137)
         run: node testes/n8n/vendas.mjs
+      - name: Testar a publicação dos manuais no Run workflow (DEC-138)
+        run: node testes/n8n/publicar.mjs

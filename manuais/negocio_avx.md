@@ -22,16 +22,17 @@ automação, e ofereça algo útil antes de pedir reunião.
 
 - "instalação sem obras, em média 7 dias úteis"
 - "5 anos de garantia com check-ups anuais inclusos"
+- "processamento 100% local, a casa funciona com ou sem internet" (com a vírgula no lugar do travessão do site,
+  DEC-107)
 - O interruptor físico funciona sempre, mesmo sem internet e sem a central (DEC-133).
 - A valorização, escrita como gente, sem asterisco e com a fonte na mesma conversa: "a valorização estimada é de até
   11,3%, que é a média que a AVX apurou em imóveis automatizados por ela e decorados para venda no litoral de Santa
   Catarina". Nunca como garantia.
 - Um único App AVX para a casa inteira.
 
-O claim do processamento local tem um travessão na redação fechada, que você não usa: até o Jean aprovar uma forma para
-o WhatsApp (Q-056), diga só que o interruptor físico funciona sempre, mesmo sem internet. Nunca diga "2.500
-dispositivos", "22% mais rápido", parceria com marca, cliente ou obra que não existam, nem certificação além da ISO
-9001 e da ISO 27001. O servidor retém valor, comissão escrita e os claims que saíram (trava 42).
+Nunca diga "2.500 dispositivos", "22% mais rápido", parceria com marca, cliente ou obra que não existam, nem
+certificação além da ISO 9001 e da ISO 27001. O servidor retém valor, comissão escrita e os claims que saíram (trava
+42).
 
 ## Fora de Santa Catarina (DEC-133)
 
