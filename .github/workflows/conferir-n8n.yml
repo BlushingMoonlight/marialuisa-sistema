@@ -45,3 +45,5 @@ jobs:
         run: node testes/n8n/chamados.mjs
       - name: Testar o aviso com o banco fora, o envio e o LID
         run: node testes/n8n/robustez.mjs
+      - name: Testar o texto de terceiro e o pode
+        run: node testes/n8n/terceiros.mjs

@@ -451,7 +451,7 @@ da Action na `main` com o token e a prova do GitHub.
 ### Passo 5. As instruções do Projeto e o manual de orçamento (rascunho)
 
 - [`manuais/projeto.md`](../../manuais/projeto.md): as instruções do Projeto "Maria Luísa" no app do Claude (o
-  briefing, a pesquisa, os 7 comandos, a leitura, o que ler e o que nunca fazer).
+  briefing, a pesquisa, os 9 comandos, a leitura, o que ler e o que nunca fazer).
 - [`manuais/orcamento.md`](../../manuais/orcamento.md): o manual do papel de orçamento, que a IA das conversas lê.
 
 Os dois passam no `verificar.mjs` (sem emoji, sem se dizer humana, a seção "pessoa ou robô" dizendo que é uma IA,
@@ -587,8 +587,10 @@ flowchart TD
 - **As missões novas** (DEC-090, DEC-091) saíram em 5 PRs: a prospecção (DEC-104 a DEC-106), a busca (DEC-107 a
   DEC-109), a secretária com os recados (DEC-110), os lembretes e a agenda (DEC-111) e as sugestões para o manual com
   os testes 16 a 21 (DEC-112).
+- **A revisão independente da Fase 2** (no commit c5c1901) foi aplicada inteira (DEC-115 a DEC-121), e **a Fase 2
+  está fechada** (DEC-121).
 - **A construção da Fase 2 está concluída** (DEC-112), em 02/12/2026: o servidor, os comandos, as conversas, o parecer,
-  os manuais e as três missões. O que segue é do Jean, sem código novo: os 21 testes do quadro
+  os manuais e as três missões. O que segue é do Jean, sem código novo: os 23 testes do quadro
   ([testes/etapa-6.md](../testes/etapa-6.md)) e a primeira missão de verdade,
   acompanhada, que chega ao parecer com a decisão dele. O que der errado num teste, e as correções dele nos manuais,
   viram PRs (DEC-006).

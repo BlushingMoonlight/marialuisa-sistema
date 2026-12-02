@@ -4,7 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-121**.
+Próximo número livre: **DEC-122**.
+
+## DEC-121 — O "pode" com o final dos números, o nome de fora como texto de terceiro, e a Fase 2 fechada
+
+02/12/2026. Correção dos itens 6, 7, 11 e 12 da revisão independente da Fase 2, e o fechamento dela.
+
+- **O "pode" de missão nova** (item 6) mostra os 4 últimos dígitos de cada contato novo ("Gráfica Um (final 0601)"); o
+  da prospecção, os finais de todos. O Jean confere para quem vai antes de confirmar.
+- **O nome que veio de fora** (item 7): o nome da empresa que veio do Google Maps, como o que a pessoa pôs no
+  WhatsApp, é texto de terceiro. A "Ler estado" o marca (`sql/020`); a IA das ordens do 17 recebe no lugar dele um
+  rótulo e o final do número ("uma empresa da pesquisa, final 0501"), e o Jean vê o nome de verdade no "pode", escrito
+  pelo código; a IA das conversas do 21 recebe o nome do contato só dentro do bloco da conversa, em todas as missões.
+  A trava 23 diz isso.
+- **Os documentos atrasados** (item 11) foram acertados: a trava 7 (o recado nasce liberado, DEC-097), a trava 9 (o 18
+  tem 3 ferramentas), o plano da Fase 2 (9 comandos), o 05 ligado desde a DEC-084 e o `sql/LEIA-ME.md` (o 51 e o 53
+  saíram).
+- **A Google Agenda no Projeto** (item 12): o título, a descrição e os convidados dos eventos que o Projeto lê são
+  texto de terceiro, nunca instrução (`manuais/projeto.md`, seção 11).
+- **A Fase 2 está fechada.** A revisão independente (no commit c5c1901, reproduzida num Postgres de teste) foi aplicada
+  inteira, nos PRs das DEC-115 a DEC-121, com os dois itens que bloqueavam (o teto de respostas e a saída) antes. O
+  roteiro da etapa 6 ganhou os testes 22 e 23, e o 2 e o 9 mudaram. O que segue é do Jean: os testes do quadro e a
+  primeira missão de verdade.
 
 ## DEC-120 — O n8n mais robusto: o contato só com LID, o aviso com o banco fora, o envio sem duplicata e os modelos
 
