@@ -318,9 +318,10 @@ mensagem a frio de cada prospecção por rodada; os dias e as horas são a janel
 automática é a do número caído (trava 12). As respostas a quem escreveu e o recado do Jean não contam (DEC-093,
 DEC-097). O teste `20_prospeccao.sql` confere.
 
-**31. Quem fala e a saída na mensagem a frio** (DEC-091, DEC-103). A abertura diz quem fala (o nome dela e o negócio) e
-traz a saída ("se não quiser receber mais, é só me dizer"). O "criar missão" de prospecção recusa a abertura (a A e a
-B) sem uma frase de saída (`sem_saida`). A palavra de saída da pessoa segue a trava 1. Contato só de quem anuncia o
+**31. Quem fala e a saída na mensagem a frio** (DEC-091, DEC-103). A abertura diz quem fala (o nome dela e o negócio,
+pelo manual e pelo roteiro) e traz a saída ("se não quiser receber mais, é só me dizer"). O "criar missão" de
+prospecção recusa a abertura (a A e a B) e a rodada nova sem uma frase de saída com a negação (`sem_saida`,
+`ml.tem_saida`); quem fala não é conferido pelo código, só pelo manual. A palavra de saída da pessoa segue a trava 1. Contato só de quem anuncia o
 serviço publicamente (DEC-103), com a origem e a base legal (trava 18).
 
 **32. Ninguém promete nem marca pelo Jean** (DEC-091). Na prospecção e na secretária, ela não promete preço, prazo,

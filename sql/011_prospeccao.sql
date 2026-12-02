@@ -4,7 +4,7 @@
 -- O que é: o primeiro PR da construção da prospecção (DEC-091), com as respostas do Jean (DEC-100 a DEC-106).
 -- Quem usa: o 10 (ml.comando_criar_missao), o 20 (ml.receber_mensagem), o 21 (ml.contexto_da_resposta,
 --   ml.gravar_resposta), o 22 (ml.fila_para_enviar, ml.liberar_envio), o 30 (ml.nome_da_missao, ml.aviso_vai_agora),
---   o 41 (ml.vigiar_prazos) e o 18 e o 17 (ml.ler_estado, com o roteiro e os números da prospecção).
+--   o 41 (ml.vigiar_prazos), o 23 (ml.contatos_para_lembrar) e o 18 e o 17 (ml.ler_estado, com o roteiro e os números da prospecção).
 -- Pode rodar de novo: sim. Tudo é IF NOT EXISTS ou CREATE OR REPLACE, e as restrições são refeitas com o mesmo texto.
 -- O que muda:
 --   (1) a missão ganha o negócio, o apelido (o nome dela nos avisos), o ritmo da prospecção e o roteiro do nicho;
@@ -88,8 +88,8 @@ LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE(mi.apelido,
-    'a missão de ' || lower(left(btrim(split_part(split_part(mi.objetivo, ';', 1), '.', 1)), 1))
-      || substr(left(btrim(split_part(split_part(mi.objetivo, ';', 1), '.', 1)), 70), 2)
+    'a missão de ' || (SELECT CASE WHEN substr(o, 2, 1) ~ '[a-zà-ú]' THEN lower(left(o, 1)) || substr(o, 2) ELSE o END
+                         FROM (SELECT left(btrim(split_part(split_part(mi.objetivo, ';', 1), '.', 1)), 70) AS o) x)
       || COALESCE(' com ' || (SELECT min(k.nome) FROM ml.contatos k WHERE k.missao_id = mi.id
                                HAVING count(*) = 1), ''))
   FROM ml.missoes mi WHERE mi.id = p_missao;
@@ -104,9 +104,11 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE WHEN mi.papel = 'prospeccao' THEN
     CASE p_tipo
-      WHEN 'robo' THEN 'Sou uma assistente virtual, uma IA, e falo em nome de ' || mi.em_nome_de
+      WHEN 'robo' THEN 'Sou uma assistente virtual, uma IA, e falo em nome de ' || regexp_replace(mi.em_nome_de, '^(a|o|as|os) ', '', 'i')
                        || '. Quer seguir comigo ou prefere que eu passe para uma pessoa?'
-      WHEN 'para_quem' THEN 'Falo em nome de ' || mi.em_nome_de || '.'
+      WHEN 'para_quem' THEN 'Falo em nome de ' || regexp_replace(mi.em_nome_de, '^(a|o|as|os) ', '', 'i') || '.'
+      -- Na prospecção, quem quer fechar é um lead: ela passa ao responsável, sem prometer quando (trava 32).
+      WHEN 'fechar' THEN 'Que bom! Vou passar para o responsável, que fala com você.'
       ELSE ml.texto_fixo(p_tipo, mi.em_nome_de) END
     ELSE ml.texto_fixo(p_tipo, mi.em_nome_de) END
   FROM ml.missoes mi WHERE mi.id = p_missao;
@@ -212,13 +214,14 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.receber_mensagem(text, text, boolean, text, text, text[]) IS 'Workflow 20: a lista dos que ela não responde, o opt-out, o contato de missão e as palavras fixas, nessa ordem; diz o que o 20 faz (DEC-083, DEC-104).';
 
--- A abertura a frio traz a saída (trava 31): "se não quiser receber mais", "é só me dizer", "é só avisar" e parecidas.
+-- A abertura a frio traz a saída (trava 31): uma frase com a negação, como "se não quiser receber mais, é só me dizer",
+-- "se não tiver interesse", "parar de receber". "É só me dizer" sozinho não é saída.
 CREATE OR REPLACE FUNCTION ml.tem_saida(p_texto text)
 RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT COALESCE(lower(p_texto) ~ '(n[aã]o quiser|n[aã]o tiver interesse|[eé] s[oó] (me )?(dizer|avisar|falar|responder)|pode me dizer que (eu )?paro)', false);
+  SELECT COALESCE(lower(p_texto) ~ '(se n[aã]o (quiser|tiver interesse|for do seu interesse)|parar de receber|n[aã]o (quer|quiser) (mais )?receber|(me )?(diga|avise|fale) que eu paro|(eu )?paro de (te )?(escrever|mandar))', false);
 $fn$;
 COMMENT ON FUNCTION ml.tem_saida(text) IS 'Workflow 10: a abertura a frio diz como sair? (trava 31, DEC-103)';
 
@@ -268,10 +271,11 @@ DECLARE
   v_b text;
   n   integer;
 BEGIN
-  -- Só a abertura (a primeira mensagem e a rodada nova); o recado não muda a versão de ninguém.
-  IF NOT EXISTS (SELECT 1 FROM ml.lotes WHERE id = p_lote AND tipo IN ('primeiro', 'retomada')) THEN RETURN 0; END IF;
+  -- Só a abertura (o primeiro lote); a rodada nova e o recado levam o texto que o Jean aprovou, para todos, e não
+  -- mudam a versão de ninguém.
+  IF NOT EXISTS (SELECT 1 FROM ml.lotes WHERE id = p_lote AND tipo = 'primeiro') THEN RETURN 0; END IF;
   SELECT ro.abertura_b INTO v_b FROM ml.lotes l JOIN ml.missoes mi ON mi.id = l.missao_id
-    JOIN ml.roteiros ro ON ro.id = mi.roteiro_id WHERE l.id = p_lote AND l.tipo IN ('primeiro', 'retomada');
+    JOIN ml.roteiros ro ON ro.id = mi.roteiro_id WHERE l.id = p_lote;
   WITH lista AS (SELECT m.id, m.contato_id, row_number() OVER (ORDER BY m.contato_id) AS o
                  FROM ml.mensagens m WHERE m.lote_id = p_lote)
   UPDATE ml.contatos k SET versao = CASE WHEN v_b IS NOT NULL AND lista.o % 2 = 0 THEN 'b' ELSE 'a' END
@@ -285,24 +289,38 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.dividir_aberturas(bigint) IS 'Workflow 10: metade do lote recebe a abertura B, alternando; cada contato guarda a versão (DEC-105).';
 
+-- O ritmo parou a missão (a data de parar passou, ou já tem os leads de parar)? Para a "Ler estado" mostrar.
+CREATE OR REPLACE FUNCTION ml.ritmo_parou(p_missao bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE((mi.ritmo_prospeccao ? 'parar_em' AND (mi.ritmo_prospeccao->>'parar_em')::date < (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+      OR (mi.ritmo_prospeccao ? 'parar_com_leads' AND (SELECT count(*) FROM ml.contatos k WHERE k.missao_id = mi.id AND k.estado = 'lead')
+          >= (mi.ritmo_prospeccao->>'parar_com_leads')::int), false)
+  FROM ml.missoes mi WHERE mi.id = p_missao;
+$fn$;
+COMMENT ON FUNCTION ml.ritmo_parou(bigint) IS 'Workflows 17 e 18: o ritmo do Jean parou a prospecção (a data ou os leads de parar)? (DEC-101)';
+
 -- Os números da prospecção, por versão da abertura, para o Jean ver a rodada e para ela propor a melhora (DEC-105).
 CREATE OR REPLACE FUNCTION ml.numeros_da_prospeccao(p_missao bigint)
 RETURNS jsonb
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT COALESCE(jsonb_object_agg(v.versao, v.n), '{}') FROM (
+  SELECT COALESCE(jsonb_object_agg(v.versao, v.n), '{}') || jsonb_build_object('ritmo_parou', ml.ritmo_parou(p_missao)) FROM (
     SELECT COALESCE(k.versao, 'a') AS versao, jsonb_build_object(
       'contatos', count(*),
-      'receberam', count(*) FILTER (WHERE k.estado NOT IN ('a_contatar')),
-      'responderam', count(*) FILTER (WHERE k.estado IN ('respondeu', 'interessado', 'lead', 'sem_interesse', 'precisa_do_jean', 'saiu')),
+      'receberam', count(*) FILTER (WHERE EXISTS (SELECT 1 FROM ml.mensagens m JOIN ml.lotes l ON l.id = m.lote_id
+                                                WHERE m.contato_id = k.id AND l.tipo = 'primeiro' AND m.estado = 'enviada')),
+      'responderam', count(*) FILTER (WHERE EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada')),
       'interessados', count(*) FILTER (WHERE k.estado = 'interessado'),
       'leads', count(*) FILTER (WHERE k.estado = 'lead'),
       'sem_interesse', count(*) FILTER (WHERE k.estado = 'sem_interesse'),
       'sairam', count(*) FILTER (WHERE k.estado = 'saiu')) AS n
     FROM ml.contatos k WHERE k.missao_id = p_missao GROUP BY COALESCE(k.versao, 'a')) v;
 $fn$;
-COMMENT ON FUNCTION ml.numeros_da_prospeccao(bigint) IS 'Workflows 17 e 18: os números da prospecção por versão da abertura: quantos receberam, responderam, se interessaram, viraram lead, disseram não e saíram (DEC-105).';
+COMMENT ON FUNCTION ml.numeros_da_prospeccao(bigint) IS 'Workflows 17 e 18: os números da prospecção por versão da abertura (quantos receberam a abertura, escreveram de volta, se interessaram, viraram lead, disseram não e saíram) e se o ritmo parou a missão (DEC-101, DEC-105).';
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 4. O ritmo que o Jean mandou (trava 30, DEC-101)
@@ -333,7 +351,7 @@ COMMENT ON FUNCTION ml.ritmo_valido(jsonb) IS 'Workflow 10: o ritmo da prospecç
 -- saindo), o intervalo desde a última, a data de parar e o número de leads de parar. NULL: o ritmo deixa sair.
 CREATE OR REPLACE FUNCTION ml.ritmo_segura(p_missao bigint)
 RETURNS text
-LANGUAGE plpgsql STABLE
+LANGUAGE plpgsql VOLATILE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
@@ -341,6 +359,9 @@ DECLARE
   rt     jsonb;
   v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
 BEGIN
+  -- Duas rodadas do 22 ao mesmo tempo (o minuto e o "Enviar agora") não furam o ritmo: a segunda espera a primeira
+  -- terminar, e aí vê o que ela entregou.
+  PERFORM pg_advisory_xact_lock(hashtext('ml.ritmo'), hashtext(p_missao::text));
   SELECT * INTO mi FROM ml.missoes WHERE id = p_missao;
   rt := mi.ritmo_prospeccao;
   IF rt IS NULL OR jsonb_typeof(rt) <> 'object' THEN RETURN NULL; END IF;
@@ -625,6 +646,10 @@ BEGIN
      AND NOT (k.estado IN ('proposta_recebida', 'interessado') AND p_estado = 'respondeu') THEN
     UPDATE ml.contatos SET estado = p_estado WHERE id = k.id;
     IF p_estado IN ('quer_fechar', 'precisa_do_jean', 'lead') THEN v_aviso := p_estado; END IF;
+    -- Mudou de ideia (interessado ou lead depois de dizer não): sai da lista do não.
+    IF p_estado IN ('interessado', 'lead') AND mi.negocio IS NOT NULL THEN
+      DELETE FROM ml.sem_interesse WHERE numero_hmac = k.numero_hmac AND negocio = mi.negocio;
+    END IF;
     -- "Não tenho interesse" não volta numa prospecção do mesmo negócio por 6 meses (DEC-103).
     IF p_estado = 'sem_interesse' AND mi.negocio IS NOT NULL THEN
       INSERT INTO ml.sem_interesse (numero_hmac, negocio, ate) VALUES (k.numero_hmac, mi.negocio, now() + interval '6 months')
@@ -685,6 +710,28 @@ BEGIN
   IF NOT ml.ritmo_valido(p_briefing->'ritmo_prospeccao') THEN
     RETURN ml.recusar_comando('criar_missao', NULL, 'ritmo_invalido');
   END IF;
+  IF jsonb_typeof(p_contatos) IS DISTINCT FROM 'array' THEN
+    RETURN ml.recusar_comando('criar_missao', NULL, 'sem_contatos');
+  END IF;
+  -- A rodada nova de uma prospecção (iniciativa dela): a saída na mensagem, e nunca para quem disse não (DEC-103).
+  IF v_papel = 'prospeccao' AND p_briefing ? 'origem' AND p_briefing->>'tipo_lote' = 'retomada' THEN
+    IF NOT ml.tem_saida(p_mensagem) THEN RETURN ml.recusar_comando('criar_missao', NULL, 'sem_saida'); END IF;
+    FOR c IN SELECT * FROM jsonb_array_elements(p_contatos) LOOP
+      IF EXISTS (SELECT 1 FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+                 WHERE k.id = CASE WHEN (c->>'contato_id') ~ '^[0-9]{1,18}$' THEN (c->>'contato_id')::bigint END
+                   AND (k.estado = 'sem_interesse'
+                        OR EXISTS (SELECT 1 FROM ml.sem_interesse s WHERE s.numero_hmac = k.numero_hmac
+                                     AND s.negocio = mi.negocio AND s.ate > now()))) THEN
+        v_rec := v_rec || jsonb_build_object('posicao', i, 'motivo', 'sem_interesse_recente');
+      END IF;
+      i := i + 1;
+    END LOOP;
+    IF jsonb_array_length(v_rec) > 0 THEN
+      PERFORM ml.anotar_comando('criar_missao', (p_briefing->>'origem')::bigint, false, 'contato_recusado');
+      UPDATE ml.comandos SET recusas = v_rec WHERE id = currval(pg_get_serial_sequence('ml.comandos', 'id'));
+      RETURN jsonb_build_object('ok', false, 'motivo', 'contato_recusado', 'recusas', v_rec);
+    END IF;
+  END IF;
   IF v_papel = 'prospeccao' AND NOT (p_briefing ? 'origem') THEN
     IF COALESCE(btrim(p_briefing->>'negocio'), '') = '' OR COALESCE(btrim(p_briefing->'roteiro'->>'nicho'), '') = '' THEN
       RETURN ml.recusar_comando('criar_missao', NULL, 'briefing_incompleto');
@@ -738,7 +785,8 @@ BEGIN
       ritmo_prospeccao = CASE WHEN v_papel = 'prospeccao' THEN p_briefing->'ritmo_prospeccao' END
     WHERE id = v_mis;
   END IF;
-  IF v_papel = 'prospeccao' AND jsonb_typeof(p_briefing->'roteiro') = 'object' THEN
+  -- O roteiro entra só com a prospecção nova: a versão nova vale para as próximas empresas (DEC-105).
+  IF v_papel = 'prospeccao' AND NOT (p_briefing ? 'origem') AND jsonb_typeof(p_briefing->'roteiro') = 'object' THEN
     v_rot := ml.guardar_roteiro(v_mis, p_briefing->'roteiro', p_mensagem);
     UPDATE ml.missoes SET roteiro_id = v_rot WHERE id = v_mis;
   END IF;
@@ -817,6 +865,26 @@ BEGIN
 END
 $fn$;
 COMMENT ON FUNCTION ml.vigiar_prazos() IS 'Workflow 41: no orçamento, "sem resposta" para quem recebeu e não respondeu até o prazo; as missões que ganham o parecer agora, sem repetir (DEC-088, DEC-104).';
+
+-- A mesma ml.contatos_para_lembrar do 005, só no orçamento: na prospecção, um segundo toque a frio fica de fora
+-- (DEC-104), para não somar mensagem a frio ao número.
+CREATE OR REPLACE FUNCTION ml.contatos_para_lembrar()
+RETURNS TABLE (contato_id bigint)
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT k.id FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+  WHERE k.ativo AND k.estado = 'contatado' AND mi.estado = 'em_andamento' AND mi.papel = 'orcamento'   -- a prospecção não tem lembrete (DEC-104)
+    AND (mi.prazo_decisao IS NULL OR mi.prazo_decisao >= (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+    AND NOT EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada')
+    AND NOT EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = k.id AND f.estado = 'na_fila')
+    AND (SELECT count(*) FROM ml.mensagens s WHERE s.contato_id = k.id AND s.estado = 'enviada') = 1
+    -- Entre 2 e 3 dias depois: o 23, uma vez por dia, pergunta à IA uma vez só; se ela não quis lembrar, fica assim.
+    AND (SELECT max(s.enviada_em) FROM ml.mensagens s WHERE s.contato_id = k.id AND s.estado = 'enviada')
+        BETWEEN now() - interval '3 days' AND now() - interval '2 days'
+  ORDER BY k.id;
+$fn$;
+COMMENT ON FUNCTION ml.contatos_para_lembrar() IS 'Workflow 23: no orçamento, quem recebeu uma só mensagem entre 2 e 3 dias atrás e não respondeu; um lembrete no máximo (DEC-083, DEC-104).';
 
 -- A mesma ml.aviso_vai_agora do 008, com o lead entre os avisos que seguem a preferência da missão.
 CREATE OR REPLACE FUNCTION ml.aviso_vai_agora(p_evento text, p_missao bigint)

@@ -116,7 +116,10 @@ flowchart TD
 - O que o ritmo segura (`ml.ritmo_segura`): quantas por dia, o intervalo entre duas, a data de parar e o número de
   leads de parar. Só as mensagens a frio contam; as respostas a quem escreveu e o recado do Jean saem na hora
   (DEC-093, DEC-097).
-- Sai uma mensagem a frio de cada prospecção por rodada do envio, e o intervalo, na prática, é de pelo menos 5 minutos.
+- Sai uma mensagem a frio de cada prospecção por rodada do envio (a cada minuto). Sem o intervalo, sai até uma por minuto:
+  o Projeto sempre pergunta o intervalo ao Jean.
+- Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, com a saída, que nunca
+  vai a quem disse não (DEC-104).
 - **A única pausa automática é a do número caído** (o aviso de bloqueio chega como o número fora do ar, trava 12).
 - **O risco, com clareza:** as regras do WhatsApp proíbem mensagem em massa e automática, e a Evolution não é um
   cliente oficial; um bloqueio, que pode ser definitivo, leva junto o orçamento e a secretária.
@@ -148,7 +151,8 @@ flowchart TD
 - **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e encerra; o número não volta numa
   prospecção do mesmo negócio por 6 meses.
 - **Preço, prazo, contrato:** só o que estiver nos fatos do negócio; o resto, o Jean responde. Fechar é sempre do Jean
-  (DEC-002).
+  (DEC-002). Quem quer fechar recebe a resposta fixa "Que bom! Vou passar para o responsável, que fala com você.", e o
+  Jean é avisado.
 
 ## 7. O relatório e a melhora a cada rodada (DEC-105)
 
@@ -162,7 +166,7 @@ flowchart TD
   AN --> PR["Propõe a próxima versão do roteiro, com o motivo e os números"]
   PR --> D{"O Jean diz pode?"}
   D -->|"não"| X
-  D -->|"sim"| NV[("A versão nova entra no próximo criar missão; a anterior fica guardada")]
+  D -->|"sim"| NV[("A versão nova entra na próxima prospecção; a anterior fica guardada")]
 ```
 
 - **Os números são sinal, não prova:** com dezenas de mensagens por versão, a diferença entre as aberturas não é

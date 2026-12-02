@@ -5,7 +5,7 @@ DO $t$
 DECLARE
   rot jsonb := '{"nicho": "arquitetos de interiores", "abertura_b": "Oi, aqui é a Maria Luísa, da Empresa Exemplo. Posso te mandar uma ideia rápida? Se não quiser, é só me dizer.", "objecoes": "Já tenho fornecedor, responder que a ideia é complementar.", "quando_chamar": "Quando pedir proposta ou visita.", "pesquisa": "Fontes inventadas para o teste."}';
   b jsonb;
-  r jsonb; m bigint; m2 bigint; ks bigint[]; k bigint; e bigint; msg bigint; i int;
+  r jsonb; m bigint; m2 bigint; ks bigint[]; k bigint; e bigint; msg bigint; i int; vs jsonb;
   contatos jsonb;
 BEGIN
   PERFORM ml.marcar_numero(true);
@@ -20,6 +20,8 @@ BEGIN
   ASSERT ml.comando_criar_missao(b || '{"negocio": "Negócio Ç"}', contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'negocio_invalido', 'negócio com acento passou';
   ASSERT ml.comando_criar_missao(b || '{"ritmo_prospeccao": {"por_dia": 0}}', contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'ritmo_invalido', 'ritmo inválido passou';
   ASSERT ml.comando_criar_missao(b, contatos, 'Oi, abertura sem a saída.')->>'motivo' = 'sem_saida', 'a abertura sem a saída passou';
+  ASSERT ml.comando_criar_missao(b, contatos, 'Oi, quer saber mais? É só me dizer.')->>'motivo' = 'sem_saida', '"é só me dizer" sozinho contou como saída';
+  ASSERT ml.comando_criar_missao(b, '{"tipo": "empresa"}', 'Oi. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'sem_contatos', 'contatos fora de lista deu erro';
   ASSERT ml.comando_criar_missao(b || '{"papel": "vendas"}', contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'papel_invalido', 'papel inválido passou';
   r := ml.comando_criar_missao(b, contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.');
   ASSERT (r->>'ok')::boolean, 'a prospecção não foi criada: ' || r::text;
@@ -48,13 +50,14 @@ BEGIN
   ASSERT ml.liberar_envio(msg)->>'motivo' = 'intervalo', 'não esperou o intervalo';
   UPDATE ml.missoes SET ritmo_prospeccao = '{"parar_em": "2020-01-01"}' WHERE id = m;
   ASSERT ml.liberar_envio(msg)->>'motivo' = 'ritmo_parou', 'não parou na data';
+  ASSERT (ml.numeros_da_prospeccao(m)->>'ritmo_parou')::boolean, 'a Ler estado não mostra que o ritmo parou';
   UPDATE ml.missoes SET ritmo_prospeccao = NULL WHERE id = m;
   ASSERT (ml.liberar_envio(msg)->>'liberar')::boolean, 'sem ritmo, não saiu';
 
   -- A resposta fixa de "pessoa ou robô" fala do negócio.
   r := ml.receber_mensagem((SELECT x FROM h WHERE n = 1), (SELECT x FROM h WHERE n = 1), false, 'Você é um robô?', 'texto', '{}');
   ASSERT (SELECT texto FROM ml.mensagens WHERE contato_id = ks[1] AND tipo = 'fixa' ORDER BY id DESC LIMIT 1)
-         LIKE 'Sou uma assistente virtual, uma IA, e falo em nome de a Empresa Exemplo.%', 'a resposta fixa não falou do negócio';
+         LIKE 'Sou uma assistente virtual, uma IA, e falo em nome de Empresa Exemplo.%', 'a resposta fixa não falou do negócio';
   -- Os estados: interessado, lead (avisa o Jean, e a IA não rebaixa), sem interesse.
   e := (SELECT max(id) FROM ml.mensagens WHERE contato_id = ks[1] AND direcao = 'entrada');
   r := ml.gravar_resposta(e, ks[1], 'Que bom! Te conto mais.', NULL, NULL, NULL, 'interessado');
@@ -69,6 +72,23 @@ BEGIN
   e := (SELECT max(id) FROM ml.mensagens WHERE contato_id = ks[2] AND direcao = 'entrada');
   PERFORM ml.gravar_resposta(e, ks[2], 'Tudo bem, obrigada.', NULL, NULL, NULL, 'sem_interesse');
   ASSERT EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = (SELECT x FROM h WHERE n = 2) AND negocio = 'exemplo'), 'o sem interesse não foi anotado';
+  -- A rodada nova: o texto do Jean para todos, as versões não mudam, e quem disse não fica de fora.
+  ASSERT (ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'retomada'),
+          jsonb_build_array(jsonb_build_object('contato_id', ks[2]), jsonb_build_object('contato_id', ks[3])), 'Oi de novo. Se não quiser receber mais, é só me dizer.')
+          ->'recusas') @> '[{"posicao": 0, "motivo": "sem_interesse_recente"}]', 'a rodada nova foi para quem disse não';
+  SELECT to_jsonb(array_agg(versao ORDER BY id)) INTO vs FROM ml.contatos WHERE missao_id = m;
+  r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'retomada', 'roteiro', rot),
+         jsonb_build_array(jsonb_build_object('contato_id', ks[3]), jsonb_build_object('contato_id', ks[4])), 'Oi de novo. Se não quiser receber mais, é só me dizer.');
+  ASSERT (r->>'ok')::boolean, 'a rodada nova foi recusada: ' || r::text;
+  ASSERT (SELECT bool_and(texto = 'Oi de novo. Se não quiser receber mais, é só me dizer.') FROM ml.mensagens WHERE lote_id = (r->>'lote_id')::bigint), 'a rodada nova trocou o texto do Jean';
+  ASSERT (SELECT to_jsonb(array_agg(versao ORDER BY id)) FROM ml.contatos WHERE missao_id = m) = vs, 'a rodada nova mudou as versões';
+  ASSERT (SELECT versao FROM ml.roteiros WHERE id = (SELECT roteiro_id FROM ml.missoes WHERE id = m)) = 1, 'a rodada nova mudou o roteiro';
+  -- Quem mudou de ideia sai da lista do não.
+  PERFORM ml.gravar_resposta(e, ks[2], 'Que bom.', NULL, NULL, NULL, 'interessado');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = (SELECT x FROM h WHERE n = 2)), 'quem mudou de ideia ficou na lista do não';
+  PERFORM ml.gravar_resposta(e, ks[2], 'Tudo bem.', NULL, NULL, NULL, 'sem_interesse');
+  -- Sem lembrete na prospecção.
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos_para_lembrar() x JOIN ml.contatos kk ON kk.id = x.contato_id WHERE kk.missao_id = m), 'lembrete na prospecção';
   -- Os números por versão.
   ASSERT (ml.numeros_da_prospeccao(m)->'a'->>'leads')::int + (ml.numeros_da_prospeccao(m)->'b'->>'leads')::int = 1, 'os números sem o lead: ' || ml.numeros_da_prospeccao(m)::text;
   -- O lead segue a preferência de aviso da missão.

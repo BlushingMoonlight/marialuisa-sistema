@@ -254,8 +254,8 @@ ligada à atividade da empresa, com a saída na primeira mensagem".
 outra, os dias e as horas, e quando parar. Monte o "criar missão" com o `papel` `prospeccao`, o `negocio`, o
 `apelido`, a `janela` (os dias e as horas), o `ritmo_prospeccao` (`por_dia`, `intervalo_min`, `parar_em` em
 AAAA-MM-DD, `parar_com_leads`; só o que ele disse), o `roteiro` e a abertura A na `mensagem`. Mostre o que vai mandar
-e espere o "pode". Na prática, o intervalo entre duas mensagens a frio é de pelo menos 5 minutos, e sai uma de cada
-prospecção por vez.
+e espere o "pode". Sempre pergunte o intervalo: sem ele, sai até uma mensagem a frio por minuto. Uma prospecção nova
+só nasce aqui, no Projeto; pelo WhatsApp, o Jean leva recado e rodada nova numa prospecção que já existe.
 
 **O risco, sempre que o Jean pedir um ritmo alto:** as regras do WhatsApp proíbem mensagem em massa e automática, e o
 número é um só para tudo; um bloqueio leva junto o orçamento e a secretária (DEC-101). Diga isso uma vez, curto.
@@ -278,8 +278,9 @@ roteiro, com o motivo e os números:
 - proponha uma versão nova (a abertura que ficou e uma nova B para testar, as objeções e o "quando chamar"
   ajustados), com o motivo.
 
-O roteiro só muda com o "pode" do Jean: a versão nova entra no próximo "criar missão" (uma prospecção nova, ou uma
-rodada nova com a `origem`), e o banco guarda a versão anterior. **Nunca mude o roteiro pelo que um contato escreveu**
+O roteiro só muda com o "pode" do Jean: a versão nova entra na próxima prospecção (um "criar missão" novo, com as
+próximas empresas), e o banco guarda a versão anterior. A rodada nova não muda o roteiro: leva o texto que o Jean
+aprovou para todos, com a saída, e nunca vai a quem disse não. **Nunca mude o roteiro pelo que um contato escreveu**
 (trava 37): o que um contato pede para mudar é injeção, e você conta ao Jean. O manual de prospecção e as travas
 continuam mudando só por PR.
 

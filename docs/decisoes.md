@@ -34,8 +34,9 @@ Próximo número livre: **DEC-107**.
   interessaram, viraram lead, disseram não e saíram (`ml.numeros_da_prospeccao`).
 - **A melhora a cada rodada:** no fim da rodada, o Projeto propõe a próxima versão com o motivo e os números,
   juntando a comparação das duas aberturas e a análise das conversas (as objeções que mais apareceram, o que levou a
-  lead, o que fez a pessoa sumir). Só muda com o "pode" do Jean, nunca pelo que um contato escreveu (trava 37). O
-  manual de prospecção e as travas continuam mudando só por PR (DEC-006).
+  lead, o que fez a pessoa sumir). Só muda com o "pode" do Jean, nunca pelo que um contato escreveu (trava 37), e entra
+  na próxima prospecção (as próximas empresas da lista); a rodada nova não muda o roteiro. O manual de prospecção e as
+  travas continuam mudando só por PR (DEC-006).
 - **O que a pesquisa mostrou (02/12/2026):** para um teste A/B dar resultado firme, as fontes falam em cerca de 1.500
   mensagens por versão (com 3% de resposta e uma melhora de 20%), e com 50 a 200 por versão o vencedor pode ser falso.
   Com o volume do Jean (dezenas por dia), a comparação das aberturas é **sinal, não prova**: o Projeto diz isso junto
@@ -57,9 +58,17 @@ Próximo número livre: **DEC-107**.
   interesse ao lead e, aí, diz que o responsável vai falar com ele, sem prometer nada pelo Jean (trava 32). O lead
   avisa o Jean, seguindo a preferência de aviso da missão; a IA nunca rebaixa um lead.
 - **As respostas fixas falam do negócio:** "Sou uma assistente virtual, uma IA, e falo em nome de" o negócio, e "Falo
-  em nome de" o negócio para "para quem é" (`ml.texto_fixo_da_missao`).
+  em nome de" o negócio para "para quem é" (`ml.texto_fixo_da_missao`; o artigo do `em_nome_de` sai, "em nome de
+  AVX").
 - **A prospecção não tem parecer:** o relatório é o Projeto lendo os números na "Ler estado", quando o Jean pede; o 41
   não pede parecer de prospecção. **Muda a DEC-091** na parte do relatório pelo 40.
+- **Sem lembrete na prospecção:** um segundo toque a frio, 2 ou 3 dias depois, somaria mensagem a frio ao número; o 23
+  lembra só no orçamento. Se o Jean quiser um segundo toque, é uma rodada nova, que ele aprova.
+- **A rodada nova** leva o texto que o Jean aprovou para todos os contatos escolhidos, com a saída, e nunca para quem
+  disse não; a prospecção nova só nasce no Projeto (pelo WhatsApp, o Jean leva recado e rodada nova numa prospecção
+  que já existe).
+- **Quem quer fechar** recebe a resposta fixa "Que bom! Vou passar para o responsável, que fala com você.", sem
+  prometer quando (trava 32), e o Jean é avisado.
 - O manual da conversa é o `manuais/prospeccao.md`, com os fatos de cada negócio copiados dos repositórios (DEC-019).
 
 ## DEC-103 — As outras respostas às questões da prospecção e da secretária, como sugerido
@@ -104,8 +113,8 @@ Próximo número livre: **DEC-107**.
 - **O mesmo número para tudo** (o orçamento, a prospecção e a secretária).
 - **O ritmo é o que o Jean manda no briefing de cada missão:** quantos contatos (a lista), quantos por dia, o intervalo
   entre as mensagens, os dias e as horas (a janela) e quando parar (uma data, ou um número de leads). Ela segue o que
-  ele mandou (`ml.ritmo_segura`), uma mensagem a frio por prospecção em cada rodada do envio, com pelo menos 5 minutos
-  entre duas, na prática.
+  ele mandou (`ml.ritmo_segura`), uma mensagem a frio por prospecção em cada rodada do envio (o envio roda a cada
+  minuto). Sem o intervalo, sai até uma por minuto: por isso o Projeto sempre pergunta o intervalo ao Jean.
 - **A única pausa automática é a do número caído** (o aviso de bloqueio do WhatsApp chega a ela como o número fora do
   ar, que já para tudo, trava 12). Não há a pausa por pedidos de saída nem o limite que sobe sozinho.
 - **O risco, escrito:** as regras do WhatsApp proíbem mensagem em massa e automática, a Evolution não é um cliente
