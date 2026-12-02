@@ -17,11 +17,17 @@ BEGIN
   ASSERT cardinality(ml.conferir_venda('No anual sai 12x de 269,10, e a implantação completa é R$ 999, opcional', rx)) = 0, 'segurou o anual e a implantação';
   ASSERT cardinality(ml.conferir_venda('O Gestão é R$ 599/mês e o anual à vista R$ 5.990', rx)) = 0, 'segurou o Gestão';
   ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda('Pra vocês faço 249 por mês', rx)), 'passou o preço fora da tabela';
-  ASSERT 'desconto' = ANY (ml.conferir_venda('consigo um desconto no primeiro mês', rx)), 'passou o desconto';
+  ASSERT 'desconto' = ANY (ml.conferir_venda('consigo 20% de desconto no primeiro mês', rx)), 'passou o desconto';
+  ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda('fica 249/mês pra vocês', rx)), 'passou o 249/mês';
+  ASSERT cardinality(ml.conferir_venda('desconto quem vê é o Jean, isso eu levo a ele', rx)) = 0, 'segurou a resposta sobre o desconto';
+  ASSERT cardinality(ml.conferir_venda('No anual parcelado dá R$ 3.229,20 no total', rx)) = 0, 'segurou o total do anual';
   ASSERT cardinality(ml.conferir_venda('São 2 médicos e 30 mensagens por noite, é isso?', rx)) = 0, 'segurou um número que não é preço';
   -- AVX: nenhum valor, nenhuma comissão escrita, nenhum claim que saiu.
   ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('Fica uns R$ 80 mil o projeto', avx)), 'passou o valor da AVX';
   ASSERT 'comissao_por_escrito' = ANY (ml.conferir_venda('A reserva técnica é de 10%', avx)), 'passou a comissão escrita';
+  ASSERT cardinality(ml.conferir_venda('Sobre a comissão quem conversa é o Jean, pessoalmente. Ele consegue terça às 10h ou quinta às 15h?', avx)) = 0, 'segurou a resposta sobre a comissão';
+  ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('fica uns 80 mil', avx)), 'passou o valor em mil';
+  ASSERT cardinality(ml.conferir_venda('é um projeto de 2500 m2', avx)) = 0, 'segurou a metragem';
   ASSERT 'claim_proibido' = ANY (ml.conferir_venda('São mais de 2.500 dispositivos compatíveis', avx)), 'passou o claim que saiu';
   ASSERT cardinality(ml.conferir_venda('A instalação é sem obras, em média 7 dias úteis, e são 5 anos de garantia com check-ups anuais inclusos', avx)) = 0, 'segurou o claim fechado';
   ASSERT cardinality(ml.conferir_venda('Sobre isso quem conversa é o Jean, pessoalmente', avx)) = 0, 'segurou a resposta sobre a RT';
@@ -35,8 +41,14 @@ BEGIN
   ASSERT ml.gravar_ficha(k, 'lead', 'dor', NULL, NULL, NULL, '') IS NULL, 'a ficha nasceu sem o próximo passo';
   r := ml.gravar_ficha(k, 'lead', 'perdem as mensagens da noite, umas 30 por semana', 'até 400 por mês', 'o dono, que vai estar', NULL, 'terça às 10h, por vídeo');
   ASSERT r->>'aviso' = 'ficha_de_passagem' AND r->>'detalhe' LIKE '%As objeções, nenhuma%' AND r->>'detalhe' LIKE '%terça às 10h%', 'a ficha sem o aviso: ' || COALESCE(r::text, '(nada)');
-  ASSERT ml.gravar_ficha(k, 'lead', NULL, NULL, NULL, 'o preço', 'quinta às 15h') IS NULL, 'avisou duas vezes';
+  ASSERT ml.gravar_ficha(k, 'lead', NULL, NULL, NULL, 'o preço', 'terça às 10h, por vídeo') IS NULL, 'avisou duas vezes';
+  r := ml.gravar_ficha(k, 'lead', NULL, NULL, NULL, NULL, 'quinta às 15h');
+  ASSERT r->>'detalhe' LIKE 'o horário mudou%quinta às 15h', 'o horário novo não avisou o Jean';
   ASSERT (SELECT proximo_passo = 'quinta às 15h' AND objecoes = 'o preço' AND dor LIKE 'perdem%' FROM ml.fichas_passagem WHERE contato_id = k), 'não atualizou a ficha';
+  -- A limpeza diária tira a ficha de mais de 6 meses.
+  UPDATE ml.fichas_passagem SET criada_em = now() - interval '7 months' WHERE contato_id = k;
+  PERFORM ml.limpeza_diaria();
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fichas_passagem WHERE contato_id = k), 'a ficha de mais de 6 meses ficou';
 
   -- A IA da prospecção lê o manual dela, o de vendas e o do negócio.
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)), ('vendas', 'manual de vendas', repeat('a', 40)),
@@ -44,6 +56,8 @@ BEGIN
   m := (ml.receber_mensagem(h, h, false, 'Quanto custa?', 'texto', '{}')->>'mensagem_id')::bigint;
   r := ml.contexto_da_resposta(m, NULL);
   ASSERT r->>'manual' LIKE 'manual da prospecção%manual de vendas%manual da RXSync', 'os manuais não vieram juntos: ' || COALESCE(r->>'manual', r::text);
+  -- A ordem dos planos vem do banco (DEC-132), pelo número do contato.
+  ASSERT r->>'ordem_planos' = CASE WHEN k % 2 = 0 THEN 'do maior para o menor (o Gestão Inteligente primeiro)' ELSE 'do menor para o maior (o Essencial primeiro)' END, 'a ordem dos planos: ' || COALESCE(r->>'ordem_planos', '(nada)');
 END
 $t$;
 ROLLBACK;

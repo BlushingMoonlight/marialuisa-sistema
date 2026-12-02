@@ -13,7 +13,9 @@ horários, a IA preenche a ficha (a dor, o orçamento, quem decide, as objeçõe
 banco a guarda por 6 meses (`ml.fichas_passagem`, `ml.gravar_ficha`, uma por contato a cada 24 horas) e o Jean
 recebe o aviso com a ficha e o checklist da reunião: orçamento antes do preço, o preço da tabela, o próximo passo com
 data, nenhum número sem fonte e nenhuma funcionalidade prometida. O que o lead não disse fica "não sei", nunca
-estimado. A ficha é resumo de terceiro, marcada assim no aviso. O teste `33_vendas.sql` confere.
+estimado. A ficha é resumo de terceiro, marcada assim no aviso. Ela vai sempre na hora (o Jean precisa dela antes da
+reunião), além do aviso de lead de sempre; se o horário mudar nas 24 horas seguintes, ela vai de novo, com "o horário
+mudou". Sai pela limpeza diária em 6 meses. O teste `33_vendas.sql` confere.
 
 ## DEC-136 — A regra dos testes de abertura
 
@@ -60,15 +62,17 @@ O servidor retém, na prospecção da AVX, valor, desconto, comissão escrita co
 ## DEC-132 — A ordem dos planos da RXSync é uma variável testada
 
 02/12/2026. Decisão do Jean (relatório, decisão 13). Sem teste de abertura rodando, o contato de número par ouve os
-planos do maior para o menor e o ímpar, do menor para o maior; com o teste de abertura rodando, todos ouvem do maior
-para o menor (uma variável por vez, DEC-136).
+planos do maior para o menor e o ímpar, do menor para o maior; com o teste de abertura rodando (o roteiro tem a
+abertura B), todos ouvem do maior para o menor (uma variável por vez, DEC-136). Quem calcula é o banco
+(`ml.contexto_da_resposta`, o campo `ordem_planos`), não a IA; a ordem que cada contato ouviu se refaz depois pelo
+número dele e pelo roteiro.
 
 ## DEC-131 — A RXSync: o link oficial e os preços públicos, e a reunião com o Jean; ajusta a DEC-002 só para a RXSync
 
 02/12/2026. Decisão do Jean (relatório, capítulo 5 e decisão 7). Na prospecção da RXSync, ela oferece o link oficial
 de contratação, com o teste grátis e os preços públicos (só os da tabela `precos`, copiados no manual, DEC-019), e
 oferece também uma reunião por vídeo ou ligação com o Jean para tirar as dúvidas. Valor final, desconto e exceção
-continuam do Jean. **Isso ajusta a DEC-002 só para a RXSync:** mandar o link público com o preço público não é fechar
+continuam do Jean (dizer que o desconto é com o Jean pode; escrever um desconto com número, não). **Isso ajusta a DEC-002 só para a RXSync:** mandar o link público com o preço público não é fechar
 nem negociar; o fechamento é a clínica no site. A linguagem do CFM vale sempre. O servidor retém o preço fora da
 tabela e o desconto (trava 42).
 
@@ -93,7 +97,9 @@ publicados como os outros: `manuais/vendas.md` (a base de toda prospecção), `m
 `manuais/negocio_rxsync.md`. Na prospecção, a IA das conversas lê o manual de prospecção, o de vendas e o do negócio
 da missão (`ml.contexto_da_resposta`). A regra: a descoberta antes do preço (o que fez buscar agora, a dor em número,
 quem mais decide, a faixa de orçamento), o preço oficial sempre e o próximo passo com dia e hora em toda conversa,
-oferecendo dois horários, que o Jean deixa no "pode dizer" do briefing.
+oferecendo dois horários, que o Jean deixa no "pode dizer" do briefing (nunca um que já passou). Na prospecção nova,
+o banco põe no "pode dizer" a frase com que ela apresenta o Jean (DEC-130), para a conferência de saída não reter as
+mensagens que o citam.
 
 ## DEC-127 — O guia de tom: ninguém percebe pela escrita que é uma IA
 

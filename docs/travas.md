@@ -436,9 +436,10 @@ entram na conta.
 
 **42. A venda só com o preço da tabela e sem valor da AVX** (DEC-128, DEC-131, DEC-133). Na prospecção, a
 conferência de venda (`ml.conferir_venda`, chamada pela `ml.fila_para_enviar` junto com a conferência de saída) retém:
-na RXSync, o preço que não está na tabela pública (299, 599, 269,10, 539,10, 2.990, 5.990 e 999) e o desconto; na
-AVX, qualquer valor ou desconto (ela leva à reunião), a comissão ou reserva técnica escrita com número e os claims que
-saíram ("2.500 dispositivos", "22%"). A mensagem retida não sai, e o Jean é avisado com o motivo (trava 6). A tabela é
+na RXSync, o preço que não está na tabela pública (299, 599, 269,10, 539,10, 2.990, 5.990, os totais do anual
+parcelado e 999) e o desconto escrito com número; na AVX, qualquer valor escrito (em reais ou em mil) ou desconto com
+número (ela leva à reunião), a comissão ou reserva técnica escrita com número e os claims que não entram ("2.500
+dispositivos", "22% mais rápido"). Dizer que o desconto ou a comissão é com o Jean passa. A mensagem retida não sai, e o Jean é avisado com o motivo (trava 6). A tabela é
 copiada do RXSync no PR (DEC-019); mudou o preço lá, muda aqui no mesmo dia. O teste `33_vendas.sql` confere.
 
 ## O que já roda na Fase 1

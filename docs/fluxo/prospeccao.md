@@ -173,8 +173,9 @@ flowchart TD
   Q -->|"o que o roteiro diz em quando chamar o Jean"| LE["Lead: oferece dois horários do pode dizer do briefing"]
   LE --> AC{"Aceitou um horário?"}
   AC -->|"sim"| FI[("A ficha de passagem: a dor, o orçamento, quem decide, as objeções, o próximo passo")]
-  FI --> AF["Aviso ao Jean: a ficha e o checklist da reunião; ele confirma"]
-  AC -->|"não"| AV["Aviso ao Jean: lead, pelo nome da missão"]
+  LE --> AV["Aviso ao Jean: lead, pelo nome da missão"]
+  FI --> AF["Aviso ao Jean, sempre na hora: a ficha e o checklist da reunião; ele confirma"]
+  AC -->|"não"| AV
   IN --> Q
 ```
 

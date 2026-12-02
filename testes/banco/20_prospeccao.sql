@@ -26,6 +26,9 @@ BEGIN
   r := ml.comando_criar_missao(b, contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.');
   ASSERT (r->>'ok')::boolean, 'a prospecção não foi criada: ' || r::text;
   m := (r->>'missao_id')::bigint;
+  -- O Jean entra no "pode dizer" da prospecção nova, como ela o apresenta (DEC-130): "isso eu levo ao Jean" não fica retido.
+  ASSERT (SELECT 'o Jean, que cuida pessoalmente da implantação' = ANY (pode_dizer) FROM ml.missoes WHERE id = m), 'o Jean fora do pode dizer da prospecção';
+  ASSERT (ml.conferir_saida('isso eu levo ao Jean', m, '{}')->>'ok')::boolean, 'a mensagem que cita o Jean ficou retida na prospecção';
   ASSERT (SELECT papel = 'prospeccao' AND negocio = 'exemplo' AND roteiro_id IS NOT NULL FROM ml.missoes WHERE id = m), 'a missão sem o papel, o negócio ou o roteiro';
   ASSERT (SELECT versao FROM ml.roteiros WHERE id = (SELECT roteiro_id FROM ml.missoes WHERE id = m)) = 1, 'o roteiro não nasceu na versão 1';
   -- As duas aberturas: metade recebe a B, e cada contato guarda a versão.
