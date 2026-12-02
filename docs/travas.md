@@ -61,6 +61,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto | n8n, Git | 3 |
 | 41 | Um teto de respostas por contato | banco | 3 |
 | 42 | A venda só com o preço da tabela e sem valor da AVX | banco | 3 |
+| 43 | Esquecer alguém só com o código da ordem vista | n8n, banco | 3 |
 
 ## Cada trava
 
@@ -138,7 +139,7 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que roda os 9 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+`execute_workflow`, que roda os 10 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
 leitura, com as 4 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
@@ -189,14 +190,14 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16, o 19 e o 50 (os 9 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111; o
-"confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
+workflows 10 a 16, o 19, o 50 e o 54 (os 10 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111; o
+54, "esquecer alguém", DEC-142; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só quatro
 ferramentas (as duas leituras, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
 os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
-"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 9 comandos, e que o
+"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 10 comandos, e que o
 conector da leitura tem só as 4 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
@@ -268,7 +269,7 @@ como criar workflow (trava 25).
 ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permissões do conector "n8n Maria Luísa",
 ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
 pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`, **este em "pedir aprovação a
-cada uso"**: cada comando (os 10 a 16, o 19 e o 50) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
+cada uso"**: cada comando (os 10 a 16, o 19, o 50 e o 54) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
 "n8n Maria Luísa (leitura)" só tem as 4 ferramentas (as duas leituras, a "Buscar empresas" e a "Pesquisar na internet") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
@@ -324,7 +325,7 @@ O "parar tudo" segura os envios na hora (trava 13).
   conversa individual (num grupo, ele é um membro comum). Mensagem só com o LID, sem o telefone, não ganha o papel, e o
   Jean recebe o aviso "ordem sua não reconhecida". Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
   Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
-- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, 19 e 50, num formato fixo, com os campos
+- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, 19, 50 e 54, num formato fixo, com os campos
   conferidos pelas funções do banco; nada fora disso. **O que espera o "pode" e o que roda na hora é decidido pelo código do 17, não pela
   IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código, como uma pessoa, com a
   mensagem inteira e quem recebe (DEC-085, DEC-098). A pergunta sobre o estado ou sobre o que um contato respondeu é
@@ -454,3 +455,11 @@ e-mail, CPF ou CNPJ, nenhum visual em `docs/fluxo/`, nada da prospecção do RXS
 e das instruções do Projeto (emoji, se dizer humana ou mandar negar ser IA, a resposta fixa) já estão no script e
 valem para os rascunhos de `manuais/`. As de `n8n/` e `sql/` entram com o `conferir_n8n.mjs` e a Action "Testar o
 banco" (DEC-037, DEC-040), no primeiro PR de construção da Fase 2 ([fase2/plano.md](fase2/plano.md)).
+
+**43. Esquecer alguém só com o código da ordem vista** (DEC-142). O "esquece o fulano" apaga sem volta, então só roda
+com o código da ordem que mostrou ao Jean o que vai ser apagado (`ml.pedir_esquecer`), em 15 minutos, uma vez só
+(`ml.esquecer_pelo_codigo`); a função que apaga não é chamada por nenhum workflow. Pelo WhatsApp, o 17 só manda o
+código depois do "pode" (trava 29). Pelo Projeto, o código vai só ao WhatsApp do Jean, no aviso, nunca ao Projeto: um
+texto de terceiro lido lá não consegue apagar ninguém, e essa ordem fica à parte (um "sim" no WhatsApp não a confirma).
+Ficam as travas que são só o número embaralhado (o bloqueio, a
+lista do "não", os números vistos). O teste `37_esquecer.sql` confere.

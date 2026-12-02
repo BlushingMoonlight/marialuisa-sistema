@@ -34,9 +34,10 @@ export function perigos(w) {
   const out = [];
   const num = numero(w);
   const s = w.settings || {};
-  // Só os 9 comandos ficam "Available in MCP": os 10 a 16, o 19 ("mudar janela") e o 50 ("lembrete"), os da lista
-  // fechada do ADR 0009 (trava 15, DEC-094, DEC-111; o 51, "confirmar marcação", saiu com a DEC-114).
-  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19 || num === 50)) out.push('"Available in MCP" fora dos 10 a 16, do 19 e do 50 (trava 15)');
+  // Só os 10 comandos ficam "Available in MCP": os 10 a 16, o 19 ("mudar janela"), o 50 ("lembrete") e o 54 ("esquecer
+  // alguém"), os da lista fechada do ADR 0009 (trava 15, DEC-094, DEC-111, DEC-142; o 51, "confirmar marcação", saiu
+  // com a DEC-114).
+  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19 || num === 50 || num === 54)) out.push('"Available in MCP" fora dos 10 a 16, do 19, do 50 e do 54 (trava 15)');
   // Guardar execuções põe no n8n o que passou por elas (o código do lote, o texto das conversas): o vigia desliga
   // (trava 14, DEC-080).
   // Só o valor que está lá e não é o "não guardar": a ausência no vivo é conferida no git (conferir_n8n.mjs).

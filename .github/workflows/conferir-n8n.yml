@@ -65,3 +65,5 @@ jobs:
         run: node testes/n8n/quem_volta.mjs
       - name: Testar quem chega por indicação (DEC-141)
         run: node testes/n8n/indicacao.mjs
+      - name: Testar o esquecer (DEC-142)
+        run: node testes/n8n/esquecer.mjs

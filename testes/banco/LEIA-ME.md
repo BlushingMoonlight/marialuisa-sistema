@@ -51,4 +51,5 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `34_tempo.sql` | A conversa que vai à IA com o momento exato de cada mensagem (DEC-139) |
 | `35_quem_volta.sql` | Quem volta: o aviso sem a secretária, o histórico com ela, o opt-out e os 6 meses (DEC-140) |
 | `36_indicacao.sql` | Quem chega por indicação: a origem uma vez só, o negócio só com a indicação e sem troca, os manuais, o lead, a ficha e a conferência de venda na fila (DEC-141) |
+| `37_esquecer.sql` | Esquece o fulano: a prévia não apaga, só o código apaga, uma vez; o que apaga e o que fica; o agradecimento; a limpeza (DEC-142) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |

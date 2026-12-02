@@ -4,7 +4,40 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-142**.
+Próximo número livre: **DEC-143**.
+
+## DEC-142 — "Esquece o fulano"
+
+02/12/2026. Pedido do Jean. Um comando novo, pelo WhatsApp dele e pelo Projeto, para apagar de uma vez tudo o que ela
+guarda de uma pessoa ([fluxo/esquecer.md](fluxo/esquecer.md)).
+
+- **Antes do "pode":** ela mostra quem (com o final do número), em que missões, quantas mensagens, o combinado, os
+  recados, a ficha, o parecer que cita a pessoa e se o número vai para a lista dos que ela não responde.
+- **Com o "pode":** encerra a conversa com a pessoa, sem agradecer (a não ser que o Jean peça, com o texto dele), e
+  apaga na hora as conversas e os dados em todas as missões com o mesmo número (`ml.esquecer_pelo_codigo`,
+  `sql/029`). A missão que fica sem ninguém termina (a secretária não). Se ele pedir, o número vai para a lista dos que
+  ela não responde; nesse caso, não há agradecimento.
+- **O que fica:** as travas, que são só o número embaralhado (o bloqueio de quem pediu para sair, a lista do "não" da
+  prospecção, os números vistos em conversas) e o registro do comando, sem dado da pessoa. O opt-out e a origem
+  (DEC-010) continuam valendo.
+- **Com o agradecimento:** fica só o contato, fora das conversas, até a mensagem sair; a limpeza diária (o 02) apaga o
+  resto, em até 2 dias de todo jeito.
+- **O parecer** que cita a pessoa sai inteiro (o texto pode ter o nome dela); o Jean pode pedir outro.
+- **O que ela escreveu num grupo** também sai (a mensagem é do contato do grupo, com o número dela); o que outras
+  pessoas escreveram no grupo fica.
+- **Quem escreve de novo** antes de o agradecimento sair vira um contato novo, como qualquer pessoa; o esquecido não
+  reabre (`ml.entrar_na_secretaria`).
+- **Sobras curtas, que saem sozinhas:** uma ordem de outro comando que citava a pessoa (some em 1 dia), a busca de
+  empresas (7 dias) e um parecer que a cite pelo nome sem a citação marcada (6 meses).
+- **A trava (43):** só com o código da ordem que o Jean viu, em 15 minutos, uma vez só. Pelo Projeto, em dois passos
+  (o "ver" e o "apagar"), e o código vai só ao WhatsApp do Jean, no começo do aviso: o 54 devolve ao Projeto só se
+  deu certo. A ordem do Projeto fica à parte: um "sim" no WhatsApp não a confirma, e uma ordem nova do WhatsApp não a
+  descarta. O agradecimento tem até 300 letras, para caber inteiro no aviso, e só vai a quem tem o número guardado. Cada
+  chamada do Projeto passa também pela aprovação do Jean no app (trava 25).
+- **O comando 54** ("54 - Secretária - Esquecer alguém") é o 10º da lista fechada do ADR 0009, o único novo com
+  "Available in MCP". Os números 51 e 53 não foram usados porque já foram de outros workflows (DEC-114). O
+  orquestrador atualiza o ADR 0009 do `saas-standards` (a lista passa a ter 10 comandos).
+- Os testes `37_esquecer.sql` e `testes/n8n/esquecer.mjs` conferem; o teste 33 da etapa 6 é o do Jean.
 
 ## DEC-141 — Quem chega por indicação, na secretária
 
