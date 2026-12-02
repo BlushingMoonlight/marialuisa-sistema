@@ -15,6 +15,19 @@ export function travas(execucoes, desde) {
   return depois(execucoes, desde).filter(r => r.status !== 'completed' || !OK.includes(r.conclusion));
 }
 
+// O vigia (vigiar_n8n.mjs) pergunta se a última publicação da main terminou verde. Sem o GITHUB_TOKEN ou sem resposta,
+// devolve false (o vigia então só avisa, sem desligar o que difere do git).
+export async function ultimaPublicacaoVerde() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/publicar.yml/runs?branch=main&per_page=1`, {
+      headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
+    });
+    if (!r.ok) return false;
+    const u = ((await r.json()).workflow_runs || [])[0];
+    return !u || (u.status === 'completed' && OK.includes(u.conclusion));
+  } catch (e) { return false; }
+}
+
 async function principal() {
   if (process.env.IGNORAR === 'true') { console.log('"Copiar mesmo assim" marcado: conferência das publicações pulada.'); return; }
   const repo = process.env.GITHUB_REPOSITORY;

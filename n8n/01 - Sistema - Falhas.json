@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a repetida não avisa de novo, e a falha do próprio 30 nunca chama o 30 (DEC-038).",
+        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a repetida não avisa de novo, e a falha do próprio 30 nunca chama o 30 (DEC-038).\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda pelo e-mail de reserva), no máximo um por hora.",
         "height": 260,
         "width": 420
       },
@@ -62,7 +62,9 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -76,7 +78,7 @@
           "conditions": [
             {
               "id": "6dace226-3817-433e-8611-2be5f832f628",
-              "leftValue": "={{ $json.r && $json.r.nova === true && !String($('Montar a falha').first().json.workflow_nome).startsWith('30 - ') }}",
+              "leftValue": "={{ $json.avisar === true }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -90,7 +92,7 @@
         "options": {}
       },
       "id": "c6865578-bb05-49fc-82f0-dfc1f89ad599",
-      "name": "Falha nova e não é do 30?",
+      "name": "Avisar a falha?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -112,7 +114,7 @@
           "value": {
             "evento": "={{ 'falha' }}",
             "missao_id": "={{ '' }}",
-            "detalhe": "={{ $('Montar a falha').first().json.workflow_nome + ' (' + $('Montar a falha').first().json.tipo + ')' }}"
+            "detalhe": "={{ $('Montar a falha').first().json.workflow_nome + ' (' + $('Montar a falha').first().json.tipo + ($('Decidir o aviso').first().json.banco_fora ? ' e o banco não respondeu' : '') + ')' }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -159,6 +161,19 @@
         1100,
         280
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Avisa a falha nova (a primeira vez daquele workflow e tipo), nunca a do próprio 30 (DEC-038). Com o banco fora, o\n// \"Gravar a falha\" não responde: o aviso vai mesmo assim (o 30 cai no e-mail de reserva, DEC-120), no máximo uma vez\n// por hora, para não mandar um e-mail a cada falha enquanto o banco estiver fora.\nconst g = $input.first().json || {};\nconst f = $('Montar a falha').first().json;\nif (String(f.workflow_nome).startsWith('30 - ')) return [{ json: { avisar: false } }];\nif (g.r && g.r.nova === true) return [{ json: { avisar: true, banco_fora: false } }];\nif (g.error || !g.r) {\n  const s = $getWorkflowStaticData('global');\n  const agora = Date.now();\n  if (!s.banco_fora_em || agora - s.banco_fora_em > 3600000) { s.banco_fora_em = agora; return [{ json: { avisar: true, banco_fora: true } }]; }\n}\nreturn [{ json: { avisar: false } }];\n"
+      },
+      "id": "e6175cb6-6882-4cdc-aff3-109815962fb6",
+      "name": "Decidir o aviso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        360
+      ]
     }
   ],
   "connections": {
@@ -188,14 +203,25 @@
       "main": [
         [
           {
-            "node": "Falha nova e não é do 30?",
+            "node": "Decidir o aviso",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Falha nova e não é do 30?": {
+    "Decidir o aviso": {
+      "main": [
+        [
+          {
+            "node": "Avisar a falha?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a falha?": {
       "main": [
         [
           {

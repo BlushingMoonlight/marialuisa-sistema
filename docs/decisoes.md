@@ -4,7 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-144**.
+Próximo número livre: **DEC-145**.
+
+## DEC-144 — A revisão ampla de 02/12/2026, 1: a operação
+
+02/12/2026. Antes do primeiro uso de verdade, sete revisores independentes leram o repositório inteiro, cada um num
+aspecto. Os achados viraram PRs encadeados, uma DEC cada, e as decisões do Jean viraram questões. Este é o da operação:
+
+- **A cópia diária volta os nomes:** o n8n guarda o workflow de erro e o sub-workflow chamado pelo id; a cópia agora
+  grava de volta o "nome:NN - Área - Nome" que o git usa (`nomesDeVolta`). Sem isto, a primeira cópia que gravasse
+  algo deixaria a `main` reprovada no `conferir_n8n.mjs` e travaria o "Publicar".
+- **A cópia não muda o "ligado" de um arquivo que já existe** (um workflow desligado no n8n não vira "desligado pelo
+  git") e **não apaga arquivo**: o que sumiu do n8n fica no git, e o vigia acusa. Um workflow só sai do git por PR.
+- **O vigia:** fica vermelho com a lista vazia, com o workflow do git que sumiu do n8n e com dois workflows de mesmo
+  nome; e, se a última publicação da `main` não ficou verde (o git na frente do n8n), o que difere do git só avisa, sem
+  desligar. O perigoso continua sendo desligado na hora.
+- **Só na `main`:** o "Publicar", o vigia e a cópia não rodam em outro ramo.
+- **O 01 com o banco fora** avisa mesmo assim (o 30 cai no e-mail), no máximo uma vez por hora.
+- **Guardar o progresso das execuções** (`saveExecutionProgress`) entrou nas regras de perigo (trava 14).
+- O teste `testes/n8n/operacao.mjs` confere: publicar, copiar e conferir dá OK.
 
 ## DEC-143 — O acabamento automático do tom
 

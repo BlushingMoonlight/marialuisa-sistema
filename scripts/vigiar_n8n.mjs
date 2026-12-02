@@ -14,13 +14,26 @@
 import fs from 'node:fs'; import path from 'node:path';
 import { api, listarWorkflows, exigirConfig, nomeArquivo, diferencaDoVivo, chamadosDaPasta } from './n8n_api.mjs';
 import { perigos, regrasDoGit, usaBancoOuEvolution } from './regras_n8n.mjs';
+import { ultimaPublicacaoVerde } from './conferir_publicacao.mjs';
 
 exigirConfig();
 // Os sub-workflows (chamados por outro arquivo do git) ficam sempre ligados: a mesma regra da publicação.
 const chamados = chamadosDaPasta();
 const vivos = await listarWorkflows();
-if (!vivos.length) console.log('::warning title=Vigia::O n8n devolveu a lista de workflows vazia.');
+// Lista vazia é a API respondendo outra coisa (chave de outro usuário, endereço errado), não "nada no ar": vermelho.
+if (!vivos.length) { console.log('::error title=Vigia::O n8n devolveu a lista de workflows vazia. Confira os segredos N8N_URL e N8N_API_KEY e se o n8n está no ar.'); process.exit(1); }
 let vermelho = false;
+// A publicação da main que ainda não terminou (ou falhou no meio) deixa o git na frente do n8n: nessa hora, o diferente
+// do git só avisa, sem desligar (o perigoso continua sendo desligado). Sem conseguir conferir, também só avisa.
+const publicacaoOk = await ultimaPublicacaoVerde();
+// O que está no git e sumiu do n8n (arquivado, apagado pela tela): vermelho, um por um.
+const nomesVivos = new Set(vivos.map(v => v.name));
+for (const f of fs.readdirSync('n8n').filter(f => f.endsWith('.json'))) {
+  let nome = ''; try { nome = JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')).name; } catch (e) { nome = f; }
+  if (!nomesVivos.has(nome)) { vermelho = true; console.log(`::error title=Sumiu do n8n::${nome}: está no git e não no n8n (arquivado ou apagado fora do pipeline). Publique de novo com o "Publicar TODOS".`); }
+}
+// Dois workflows com o mesmo nome no n8n: um sobrou (um segundo 20 recebendo pelo mesmo número, por exemplo).
+for (const [nome, qtd] of Object.entries(vivos.reduce((o, v) => ({ ...o, [v.name]: (o[v.name] || 0) + 1 }), {}))) if (qtd > 1) { vermelho = true; console.log(`::error title=Nome repetido::${nome}: ${qtd} workflows com esse nome no n8n. Arquive o que sobrou.`); }
 async function desligar(w, problemas, noGit) {
   vermelho = true;
   if (w.active) {
@@ -47,6 +60,7 @@ for (const resumo of vivos) {
   // Fora do pipeline: desliga se mexe no banco, fala com a Evolution ou cita o que só um workflow pode citar.
   const graves = [...regrasDoGit(w), ...(publicada ? regrasDoGit(publicada) : [])];
   if (usaBancoOuEvolution(w) || (publicada && usaBancoOuEvolution(publicada))) graves.push('usa uma credencial, o banco ou uma chamada HTTP');
+  if (graves.length && noGit && !publicacaoOk) { vermelho = true; console.log(`::error title=Fora do pipeline (não desliguei)::${w.name}: ${motivo}. A última publicação da main não ficou verde: o git pode estar na frente do n8n. Confira a publicação.`); continue; }
   if (graves.length) { await desligar(w, [motivo, ...new Set(graves)], noGit); continue; }
   vermelho = true; console.log(`::error title=Fora do pipeline::${w.name}: ${motivo}`);
 }

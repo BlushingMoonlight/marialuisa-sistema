@@ -278,6 +278,8 @@ mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
 **26. O vigia do n8n, fora do n8n** (DEC-054, DEC-059; ADR 0009, item 2). A Action "Vigiar o n8n", de hora em hora,
 lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n8n.mjs`:
 
+- a lista vazia, o workflow do git que sumiu do n8n e dois workflows de mesmo nome deixam a Action vermelha; com a
+  última publicação da `main` sem ficar verde, o que difere do git só avisa, sem desligar (DEC-144);
 - mudança feita fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada): a Action fica vermelha
   (o GitHub manda e-mail ao Jean); o caminho dos gatilhos não conta como mudança, porque o git guarda só o marcador
   (DEC-071);
