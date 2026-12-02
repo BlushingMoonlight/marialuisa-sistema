@@ -4,7 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-123**.
+Próximo número livre: **DEC-125**.
+
+## DEC-124 — Qualquer sim claro confirma; o ajuste refaz a ordem; o "não" recusa
+
+02/12/2026. Pedido do Jean. Ajusta a DEC-097 (o "pode" sem código), que continua valendo no resto.
+
+- **O sim:** "sim", "manda", "tá vai", "pode mandar", "isso", "ok", "beleza", "bora", "fechado" e parecidos, sozinhos ou
+  juntos ("beleza, manda", "sim por favor"), confirmam a última ordem que espera, pela mesma
+  `ml.confirmar_ultima_ordem`, em 15 minutos. Sem ordem esperando, "pode", "sim" e "manda" ganham a resposta de sempre
+  ("Não tenho nada esperando o seu ok agora"); "ok", "beleza" e "certo" são só um ok e não ganham resposta.
+- **O ajuste:** um sim seguido de "mas", "só que" ou "porém" e do que mudar ("sim, mas fala bom dia antes"), ou a
+  mensagem que começa por "mas", é um ajuste. A IA recebe a ordem que espera (`ml.ordem_esperando`, sem descartá-la) e
+  a devolve refeita, só com o que ele pediu; a refeita toma o lugar da de antes e o servidor mostra de novo e pergunta
+  o "pode". Se a IA não conseguir, a de antes continua esperando, e ela diz isso. Nada se perde.
+- **O não:** "não", "deixa", "deixa pra lá", "cancela", "esquece", "não manda", "melhor não" recusam a ordem que espera
+  (`ml.recusar_ultima_ordem`), e ela responde "Tá, não faço". Sem ordem esperando, o "não" era resposta a outra coisa,
+  e ela não responde.
+- **O risco continua o da DEC-097:** um sim solto confirma a última ordem, se ela ainda estiver nos 15 minutos. O "ok"
+  entra na lista a pedido do Jean.
+- Os testes `30_sim_e_ajuste.sql` e `testes/n8n/sim_e_ajuste.mjs` conferem; o teste 25 da etapa 6 é o do Jean.
+
+## DEC-123 — O aviso ao WhatsApp do Jean sem "Maria Luísa." no começo
+
+02/12/2026. Pedido do Jean. O WhatsApp dele já mostra quem escreve: o aviso do 30 começa direto pelo assunto ("Numa
+missão, um contato quer fechar..."). No e-mail de reserva, o assunto continua com o nome ("Maria Luísa, ..."). O teste
+`testes/n8n/sim_e_ajuste.mjs` confere.
 
 ## DEC-122 — As mensagens seguidas viram uma só
 

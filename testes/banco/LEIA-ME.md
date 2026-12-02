@@ -44,4 +44,5 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `27_envio_e_lid.sql` | A mensagem marcada antes de ir à Evolution não sai duas vezes; enviada com o id e o LID; a recusa volta à fila, a terceira retém, o tempo esgotado e a presa viram envio incerto; o LID casa com o contato e o PARE dele vale; o aviso sem o número uma vez por dia (travas 1 e 35; DEC-120) |
 | `28_nome_de_terceiro.sql` | O nome que veio de pesquisa vem marcado na leitura; o que o Jean indicou, não (trava 23; DEC-121) |
 | `29_mensagens_seguidas.sql` | Os pedaços seguidos do Jean: só o último junta, na ordem, uma vez; o pedaço órfão não entra; com os contatos, só a mais nova responde, e a foto logo antes de um texto responde pelos dois (DEC-122) |
+| `30_sim_e_ajuste.sql` | O ajuste lê a ordem sem descartá-la e a refeita toma o lugar dela; o "não" recusa; a vencida não conta (DEC-124) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |
