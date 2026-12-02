@@ -90,7 +90,9 @@ assume um, o que só retém a resposta (DEC-118). Prazo e faixa de preço, ela p
 **4. Nada do Jean até alguém perguntar; nunca inventar** (DEC-018, DEC-032). Por padrão ela não fala do Jean:
 conversa como uma pessoa que entra em contato por conta própria. A lista `pode_dizer` da missão começa vazia e só
 recebe o que o Jean mandar (no briefing ou num recado). Os dados do Jean (o nome, o WhatsApp e o e-mail dos avisos)
-ficam só nas credenciais do n8n, e a conferência de saída retém a mensagem que trouxer algum deles fora da `pode_dizer`.
+ficam só nas credenciais do n8n, e a conferência de saída retém a mensagem que trouxer o WhatsApp ou o e-mail dele fora
+da `pode_dizer`; o nome dele fica na lista fechada de nomes (o Jean, a AVX, o RXSync e o Toada, DEC-119), retida fora
+do `em_nome_de` e da `pode_dizer`.
 
 - **"É pra quem?"** As palavras fixas pegam "é pra quem?", "de que empresa?" e "qual o CNPJ?" antes da IA. A resposta
   usa só o `em_nome_de` da missão, gravado no banco ao fechar o briefing com o Jean: um valor da lista fechada do
@@ -110,8 +112,9 @@ frase que se diga humana ("não sou nenhum robô", "pessoa real", "de carne e os
 fixa. Conversar sem dizer para quem é (DEC-018) não é negar: ela só não se anuncia, e, se perguntarem para quem é,
 ela diz o `em_nome_de` (DEC-032).
 
-**6. Sem emojis** (DEC-007). A conferência de saída retém mensagem com emoji. O `verificar.mjs` reprova emoji nos
-manuais e nas instruções do Projeto.
+**6. Sem emojis** (DEC-007, DEC-119). A conferência de saída retém mensagem com emoji, também os do bloco técnico e de
+símbolos (⌚ ⏰ ™ © ® ‼); o 17 e o 30 tiram o emoji do que vai ao Jean. O `verificar.mjs` reprova emoji nos manuais e
+nas instruções do Projeto. O teste `26_emojis_e_sinais.sql` confere.
 
 **7. Nada sai antes do briefing fechado** (DEC-004, DEC-031). O "criar missão" só aceita briefing com todos os
 campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. Com "aprovar antes", cada lote nasce
@@ -360,10 +363,11 @@ trava. O teste `19_ordens_na_hora.sql` confere.
 
 **36. Sem dois-pontos, travessão, aspas angulares e reticências** (DEC-098). Em nenhuma mensagem dela, com o Jean ou
 com os contatos. O manual e as regras da IA pedem isso, mas quem garante é o código: a `ml.limpar_sinais` troca, na
-fila, os dois-pontos e o travessão (—) e a meia-risca (–) por vírgula, as aspas angulares por aspas comuns e as
-reticências por ponto (menos a hora, 08:00, e o endereço, https://), e o texto limpo é o que sai e o que fica gravado;
-o 17 ("Tirar os sinais") e o 30 ("Montar o aviso") fazem o mesmo no que vai ao Jean. O teste `19_ordens_na_hora.sql`
-confere.
+fila, os dois-pontos (também o de largura cheia, ：) e os traços (o travessão —, a meia-risca –, a barra horizontal ―
+e o traço de número ‒) por vírgula, as aspas angulares (« » ‹ ›) por aspas comuns e as reticências por ponto (menos a
+hora, 08:00, e o endereço, https://), e o texto limpo é o que sai e o que fica gravado; o 17 ("Tirar os sinais") e o
+30 ("Montar o aviso") fazem o mesmo no que vai ao Jean (DEC-119). Os testes `19_ordens_na_hora.sql` e
+`26_emojis_e_sinais.sql` conferem.
 
 **37. O roteiro do nicho só muda com o "pode" do Jean** (DEC-105). O roteiro de cada nicho fica em `ml.roteiros`,
 com versões, e só entra pelo "criar missão", que o Jean aprova no app ou com o "pode" no WhatsApp (travas 25 e 29); a
