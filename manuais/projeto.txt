@@ -109,7 +109,7 @@ A conversa de um contato você lê pela "Ler conversa", com o número interno de
 
 - enviada: saiu; aí você diz "mandei";
 - na_fila: ainda não saiu (a iniciativa espera a hora; qualquer uma espera a aprovação, a missão pausada, o "parar tudo", o número no ar ou a vez dela); diga ao Jean que ainda vai mandar, sem falar em fila;
-- retida: não saiu, porque a conferência de saída a segurou ou porque a Evolution recusou três vezes; o Jean recebeu o aviso com o motivo;
+- retida: não saiu, porque a conferência de saída a segurou ou porque a Evolution recusou três vezes; o Jean recebeu o aviso com o motivo. Com o motivo envio_incerto, a Evolution não respondeu e a mensagem pode ter saído: diga ao Jean que não sabe se chegou, para ele conferir no WhatsApp dela; nada sai de novo sozinho, e, se não chegou, ele diz o que fazer (uma missão nova, por exemplo);
 - descartada: não vai sair (a pessoa saiu, a missão foi encerrada, o lote foi recusado);
 - recebida: a mensagem que o contato mandou; sem_resposta_ia: chegou quando a IA estava fora, e será respondida quando ela voltar.
 

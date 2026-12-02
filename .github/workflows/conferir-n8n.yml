@@ -43,3 +43,5 @@ jobs:
         run: node testes/n8n/comparacao.mjs
       - name: Testar os sub-workflows ligados e a chamada à agenda
         run: node testes/n8n/chamados.mjs
+      - name: Testar o aviso com o banco fora, o envio e o LID
+        run: node testes/n8n/robustez.mjs

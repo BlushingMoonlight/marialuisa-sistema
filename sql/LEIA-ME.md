@@ -63,3 +63,4 @@ primeiro Merge.
 | [016_teto_de_respostas.sql](016_teto_de_respostas.sql) | `tetos_avisados`; `passou_do_teto` e `avisar_teto`: o teto de 20 respostas por contato por hora e 60 por dia, com um aviso por dia (DEC-115, trava 41) |
 | [017_palavras_fixas.sql](017_palavras_fixas.sql) | A `conferir_entrada` e a `conferir_saida` com as listas da revisão (a saída, o fechar, o \"é IA\"); `saida_pela_ia` e `sinais_da_resposta`: os sinais da IA, só a favor da segurança (DEC-118) |
 | [018_nomes_emojis_e_sinais.sql](018_nomes_emojis_e_sinais.sql) | O Toada na `nomes_fechados`; a `conferir_saida` com mais emojis e a `limpar_sinais` com mais sinais (DEC-119) |
+| [019_envio_e_lid.sql](019_envio_e_lid.sql) | `mensagens.evolution_id`, `contatos.lid_hmac` e `sem_numero_avisados`; `reservar_envio`, `marcar_enviada` com o id e o LID, `falha_no_envio` com o envio incerto, `envios_presos`, `numero_pelo_lid` e `avisar_sem_numero` (a reserva pela `tentou_em`, sem estado novo; DEC-120) |
