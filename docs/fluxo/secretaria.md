@@ -30,7 +30,7 @@ aprovar o desenho e para quem constrói. Segue o método de [LEIA-ME.md](LEIA-ME
 | Como ela se apresenta | "Maria Luísa, assistente do Jean" | `missoes.em_nome_de` |
 | O que ela pode dizer do Jean | "que ele trabalha com automação residencial e software" | `missoes.pode_dizer` |
 | A janela de atendimento | "todo dia, das 8h às 20h"; fora dela, a resposta espera na fila até a janela abrir (trava 2) | `missoes.janela` |
-| O que ela faz com cada assunto | "orçamento de cliente da AVX: anota e passa como lead; vendedor: agradece e não passa" | o manual da secretária |
+| O que ela faz com cada assunto | "orçamento de cliente da AVX: passa como recado de cliente; vendedor: agradece e não passa" | o manual da secretária |
 | A agenda | qual agenda, e o que ela pode fazer nela (Q-050) | a credencial e o manual |
 | Como passar os recados | na hora, ou num resumo (DEC-088) | `avisos_preferencias` |
 

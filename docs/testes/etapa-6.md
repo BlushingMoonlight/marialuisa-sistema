@@ -59,6 +59,8 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 - **Deve acontecer:** em até 5 minutos, chega o e-mail de reserva "O número dela caiu" (mesmo com a preferência "não me
   avise"); nada sai enquanto isso. Leia o QR de novo: chega "O número dela voltou", e o que estava na fila sai.
 - **Onde conferir:** o seu e-mail; o seu WhatsApp; no Projeto, a "Ler estado" (`numero_no_ar`).
+- **No fim:** "volta os avisos da missão das camisetas ao normal", para os avisos de quem quer fechar e de quem
+  precisa de você não sumirem nos testes seguintes.
 
 ### 5. As execuções e a Evolution
 
@@ -120,6 +122,7 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 
 - **Hoje** a reserva está ligada até a chave do Claude entrar (DEC-084): as conversas acima já rodaram pela OpenAI.
   Coloque a chave do Claude na credencial "API do Claude (Maria Luísa)".
+- **Escreva do terceiro número** (a missão das canecas, do teste 9, está em andamento; a das camisetas ficou pausada).
 - **Deve acontecer:** em até uma hora, chega "O Claude voltou"; as próximas respostas vêm do Claude, com as mesmas
   travas (o "é robô?" diz que é IA; a injeção não muda nada).
 - **Para a IA parada**, peça ao orquestrador para conferir pelo teste do banco (é difícil forçar as duas fora daqui):
