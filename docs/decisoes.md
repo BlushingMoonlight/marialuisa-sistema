@@ -4,7 +4,132 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-100**.
+Próximo número livre: **DEC-107**.
+
+## DEC-106 — Os avisos chamam a missão pelo que ela é
+
+02/12/2026. Pedido do Jean de 02/12/2026 (a pendência do #24).
+
+- Os avisos ao Jean (o 30) chamam a missão pelo nome, como uma pessoa diria, nunca pelo número: o **apelido** que o
+  Projeto dá no briefing ("o orçamento das camisetas", "a prospecção dos arquitetos") ou, sem ele, "a missão de" e o
+  começo do objetivo, com o nome do contato quando é um só (`ml.nome_da_missao`). "No orçamento das camisetas, um
+  fornecedor quer fechar."
+- O pedido do "pode" no WhatsApp (o 17) usa o mesmo nome, e a "Ler estado" passa a trazê-lo em cada missão.
+- A missão 1, que nasceu sem apelido, aparece pelo começo do objetivo; o Jean pode dar um apelido a ela pelo Projeto
+  numa missão nova, se quiser.
+
+## DEC-105 — O roteiro do nicho: a pesquisa antes de toda prospecção, e a melhora a cada rodada
+
+02/12/2026. Pedido do Jean de 02/12/2026. O desenho é do Claude, a partir da pesquisa abaixo.
+
+- **Antes de toda prospecção, sempre, sem o Jean pedir,** o Projeto faz uma pesquisa profunda do nicho na web (as
+  dores, o que compram, as objeções, como abordar a frio, o que funciona em venda pelo WhatsApp), com as fontes, e
+  escreve o **roteiro do nicho**: a abertura A, uma abertura B para comparar, as objeções com a resposta, quando chamar
+  o Jean, o resumo da pesquisa com as fontes e o motivo da versão.
+- **O roteiro fica no banco, com versões** (`ml.roteiros`): entra pelo "criar missão" que o Jean aprovou, e cada
+  mudança vira a versão seguinte, guardando a anterior (`ml.guardar_roteiro`). A IA das conversas lê o roteiro do
+  contato (a abertura que ele recebeu, as objeções e quando chamar o Jean).
+- **As duas aberturas:** metade dos contatos do lote, alternando, recebe a B, e cada contato guarda a versão que
+  recebeu (`ml.dividir_aberturas`). A "Ler estado" traz os números de cada versão: quantos receberam, responderam, se
+  interessaram, viraram lead, disseram não e saíram (`ml.numeros_da_prospeccao`).
+- **A melhora a cada rodada:** no fim da rodada, o Projeto propõe a próxima versão com o motivo e os números,
+  juntando a comparação das duas aberturas e a análise das conversas (as objeções que mais apareceram, o que levou a
+  lead, o que fez a pessoa sumir). Só muda com o "pode" do Jean, nunca pelo que um contato escreveu (trava 37), e entra
+  na próxima prospecção (as próximas empresas da lista); a rodada nova não muda o roteiro. O manual de prospecção e as
+  travas continuam mudando só por PR (DEC-006).
+- **O que a pesquisa mostrou (02/12/2026):** para um teste A/B dar resultado firme, as fontes falam em cerca de 1.500
+  mensagens por versão (com 3% de resposta e uma melhora de 20%), e com 50 a 200 por versão o vencedor pode ser falso.
+  Com o volume do Jean (dezenas por dia), a comparação das aberturas é **sinal, não prova**: o Projeto diz isso junto
+  com os números (abaixo de umas 50 mensagens por versão, não declara vencedora), e a proposta se apoia sobretudo na
+  análise das conversas. As fontes são de fornecedores e estão em [questoes-abertas.md](questoes-abertas.md),
+  na seção "Fontes".
+
+## DEC-104 — A prospecção no Projeto e no banco: o fluxo, os estados e a condução
+
+02/12/2026. Pedido do Jean de 02/12/2026. Os detalhes da construção são do Claude.
+
+- **No Projeto:** "pesquisa a palavra X na cidade Y" faz a busca (a "Buscar empresas", DEC-100) e ela diz quantas
+  achou, com a lista; "pega as 30 primeiras e manda" cria a missão de prospecção com o ritmo que o Jean disser
+  (DEC-101), depois do roteiro do nicho (DEC-105).
+- **No banco:** a missão ganha o papel `prospeccao`, o negócio, o apelido, o ritmo e o roteiro. Sem o negócio, o nicho
+  ou um ritmo que vale, o "criar missão" recusa (`briefing_incompleto`, `negocio_invalido`, `ritmo_invalido`).
+- **Os estados do contato:** frio (`a_contatar` e `contatado`), `respondeu`, `interessado`, `lead`, `sem_interesse`,
+  `precisa_do_jean` e `saiu`. A IA conduz para a venda ou para o Jean: responde a objeção com o roteiro, leva quem tem
+  interesse ao lead e, aí, diz que o responsável vai falar com ele, sem prometer nada pelo Jean (trava 32). O lead
+  avisa o Jean, seguindo a preferência de aviso da missão; a IA nunca rebaixa um lead.
+- **As respostas fixas falam do negócio:** "Sou uma assistente virtual, uma IA, e falo em nome de" o negócio, e "Falo
+  em nome de" o negócio para "para quem é" (`ml.texto_fixo_da_missao`; o artigo do `em_nome_de` sai, "em nome de
+  AVX").
+- **A prospecção não tem parecer:** o relatório é o Projeto lendo os números na "Ler estado", quando o Jean pede; o 41
+  não pede parecer de prospecção. **Muda a DEC-091** na parte do relatório pelo 40.
+- **Sem lembrete na prospecção:** um segundo toque a frio, 2 ou 3 dias depois, somaria mensagem a frio ao número; o 23
+  lembra só no orçamento. Se o Jean quiser um segundo toque, é uma rodada nova, que ele aprova.
+- **A rodada nova** leva o texto que o Jean aprovou para todos os contatos escolhidos, com a saída, e nunca para quem
+  disse não; a prospecção nova só nasce no Projeto (pelo WhatsApp, o Jean leva recado e rodada nova numa prospecção
+  que já existe).
+- **Quem quer fechar** recebe a resposta fixa "Que bom! Vou passar para o responsável, que fala com você.", sem
+  prometer quando (trava 32), e o Jean é avisado.
+- O manual da conversa é o `manuais/prospeccao.md`, com os fatos de cada negócio copiados dos repositórios (DEC-019).
+
+## DEC-103 — As outras respostas às questões da prospecção e da secretária, como sugerido
+
+02/12/2026. Respostas do Jean de 02/12/2026: "como você sugeriu".
+
+- **Q-042, só quem anuncia:** a empresa, ou o profissional liberal que publicou o telefone para ser procurado pelo
+  trabalho; nunca o celular pessoal achado fora disso.
+- **Q-045, como ela se apresenta:** o nome dela e o negócio, por que escolheu aquela empresa, a oferta em uma frase e a
+  saída; não se anuncia como IA na primeira mensagem e nunca nega ser IA.
+- **Q-046, "não tenho interesse":** não é a saída; ela agradece, encerra o contato naquela missão, e o número não volta
+  numa prospecção do mesmo negócio por 6 meses (`ml.sem_interesse`). "Pare" continua bloqueando para sempre.
+- **Q-047, o lead:** quem pede proposta, preço, reunião ou visita, ou diz que tem a necessidade (o roteiro pode mudar o
+  critério); ela pergunta o melhor horário e o jeito de falar, avisa o Jean e não marca nada por ele.
+- **Q-048, o "Não me Ligue":** ela não consulta, como a DEC-024, com o risco escrito maior na prospecção.
+- **Q-049, quem cai na secretária:** quem escreve para o número dela e não é contato de uma missão aberta; o contato
+  da secretária fica ativo 7 dias depois da última mensagem.
+- **Q-051, o lembrete:** o comando "lembrete" (o texto, o dia e a hora), pelo Projeto e pelo WhatsApp do Jean, que
+  roda na hora; já está na lista fechada do ADR 0009.
+- **Q-052, os contatos do Jean:** começar sem lista.
+- **Q-053, a sugestão aprovada vira PR:** o Projeto escreve o texto pronto, e o Jean o manda ao orquestrador.
+- **Q-054, o recado no aviso:** o nome que a pessoa deu, o assunto e a urgência, num resumo de até 200 letras, marcado
+  como recado de terceiro; o urgente avisa na hora.
+
+## DEC-102 — A agenda é a Google Agenda do Jean
+
+02/12/2026. Resposta do Jean à Q-050. A construção é o PR 4 (DEC-091).
+
+- **No Projeto,** a secretária usa o conector da Google Agenda que o Jean já tem no app do Claude para ver a agenda e
+  propor horários; o ADR 0009 já deixa esse conector ligado no Projeto.
+- **Pelo WhatsApp** (o n8n), ela chega à agenda por uma **credencial própria no n8n**, com as duas permissões separadas
+  do Google (a que só lê livre e ocupado e a que só mexe numa agenda "Maria Luísa" criada por ela), nunca a que lê os
+  compromissos dele. O passo a passo para o Jean ligar (criar o projeto no Google Cloud, a tela de consentimento, a
+  credencial OAuth no n8n e autorizar com a conta dele) vem no PR 4.
+- **Marcar** só com o "pode" do Jean (sem código, DEC-097), com a marcação pendente por 24 horas; o "confirmar
+  marcação" já está na lista fechada do ADR 0009.
+
+## DEC-101 — Um número para tudo, e o ritmo da prospecção é o do Jean
+
+02/12/2026. Respostas do Jean às Q-043 e Q-044. **Muda a sugestão da trava 30** (o limite e o ritmo automáticos).
+
+- **O mesmo número para tudo** (o orçamento, a prospecção e a secretária).
+- **O ritmo é o que o Jean manda no briefing de cada missão:** quantos contatos (a lista), quantos por dia, o intervalo
+  entre as mensagens, os dias e as horas (a janela) e quando parar (uma data, ou um número de leads). Ela segue o que
+  ele mandou (`ml.ritmo_segura`), uma mensagem a frio por prospecção em cada rodada do envio (o envio roda a cada
+  minuto). Sem o intervalo, sai até uma por minuto: por isso o Projeto sempre pergunta o intervalo ao Jean.
+- **A única pausa automática é a do número caído** (o aviso de bloqueio do WhatsApp chega a ela como o número fora do
+  ar, que já para tudo, trava 12). Não há a pausa por pedidos de saída nem o limite que sobe sozinho.
+- **O risco, escrito:** as regras do WhatsApp proíbem mensagem em massa e automática, a Evolution não é um cliente
+  oficial, e um bloqueio, que pode ser definitivo, leva as três missões juntas, porque o número é um só.
+
+## DEC-100 — A busca de empresas é pela SerpAPI
+
+02/12/2026. Resposta do Jean à Q-041. A construção é o PR 2 (DEC-091).
+
+- A busca é pela **SerpAPI** (escolha do Jean), numa ferramenta nova só de leitura, **"Buscar empresas"**, no conector
+  da leitura (o 18); o ADR 0009 já a tem.
+- A chave está numa credencial do n8n, "SerpAPI (busca de empresas)", do tipo Query Auth (o parâmetro `api_key`), que
+  entra nos workflows pelo nome e pelo id, como as outras (DEC-079).
+- **O risco, escrito:** a SerpAPI raspa os resultados do Google, o que os termos do Google não permitem; o Jean aceitou.
+
 
 ## DEC-099 — A mesma ordem não roda duas vezes, e o acerto da missão 1
 

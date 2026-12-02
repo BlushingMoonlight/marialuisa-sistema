@@ -112,7 +112,7 @@ A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
 
 - fechar negócio, aceitar o valor final, pagar ou passar dado de pagamento (nunca entra: é do Jean);
 - atender quem procura o Jean e prospectar clientes (as outras missões, DEC-090, entram pelo fluxo aprovado);
-- mais de um número, ou um número de prospecção separado do de atendimento (a Q-044);
+- mais de um número, ou um número de prospecção separado do de atendimento (por ora, um número só, DEC-101);
 - comandos fora da lista fechada (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos,
   números que ela não responde; e as 2 leituras do Projeto, pelo workflow 18);
 - o conector do GitHub no Projeto (DEC-019);
