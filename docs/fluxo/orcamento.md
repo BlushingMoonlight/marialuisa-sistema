@@ -42,8 +42,8 @@ transição cabe num comando, por um campo dele:
 | parar tudo | `ligado` (sim ou não) | Liga ou desliga a parada geral |
 | pedir parecer | a missão | Gera o parecer na hora |
 | mudar avisos | a missão, a preferência | Muda como e quando o Jean é avisado naquela missão; não envia nada a ninguém |
-| números que ela não responde (o 7º, DEC-060) | `acao` (incluir ou tirar), o número | Muda a lista; só o Jean, pelo Projeto ou pelo WhatsApp dele (com o código, DEC-061) |
-| mudar janela (o 8º, o workflow 19, DEC-094) | a missão, a `janela` (início e fim; os dias, opcional) | Muda a hora em que ela toma a iniciativa naquela missão; a fila da missão é reavaliada na hora, e o que couber sai pelas travas de sempre. Recusa a missão que não existe, a encerrada e a janela que não vale. Pelo WhatsApp do Jean, com o código |
+| números que ela não responde (o 7º, DEC-060) | `acao` (incluir ou tirar), o número | Muda a lista; só o Jean, pelo Projeto ou pelo WhatsApp dele (com o "pode", DEC-061, DEC-097) |
+| mudar janela (o 8º, o workflow 19, DEC-094) | a missão, a `janela` (início e fim; os dias, opcional) | Muda a hora em que ela toma a iniciativa naquela missão; a fila da missão é reavaliada na hora, e o que couber sai pelas travas de sempre. Recusa a missão que não existe, a encerrada e a janela que não vale. Pelo WhatsApp do Jean, com o "pode" |
 
 **Regras da missão:**
 
@@ -106,10 +106,11 @@ O que o briefing fecha (DEC-004), e onde fica:
 
 Toda mensagem da IA, das respostas fixas e da primeira abordagem passa pela fila e pelas travas, nesta ordem. A única
 que tem caminho próprio é a confirmação do opt-out (seção 4). **A janela e o horário valem só para a iniciativa dela**
-(a primeira mensagem, a rodada nova, o recado, o agradecimento, o lembrete); a resposta a quem escreveu sai a qualquer
-hora, com a missão em andamento (DEC-093). Antes de cada envio, ela mostra o "digitando..." por um tempo proporcional
-ao tamanho da mensagem, de 4 a 20 segundos; a fila manda uma mensagem por contato em cada rodada, para a ordem não
-trocar (DEC-093).
+(a primeira mensagem de uma missão nova, a rodada nova, o lembrete); a resposta a quem escreveu e o que o Jean manda (o
+recado, o agradecimento) saem na hora, com a missão em andamento (DEC-093, DEC-097). Antes de cada envio, ela mostra o "digitando..." por um tempo proporcional
+ao tamanho da mensagem, de 4 a 20 segundos; o 22 manda uma de cada vez, da mais velha para a mais nova, para a ordem
+não trocar, e o comando do Jean chama o 22 na hora (DEC-097). O texto sai sem dois-pontos, travessão, aspas angulares
+e reticências (DEC-098).
 
 ```mermaid
 flowchart TD
@@ -122,7 +123,7 @@ flowchart TD
   TL -->|"não"| GUARDA
   TL -->|"sim"| T3{"Contato bloqueado?"}
   T3 -->|"sim"| DESC
-  T3 -->|"não"| TR{"É resposta a quem escreveu?"}
+  T3 -->|"não"| TR{"É resposta a quem escreveu, ou ordem do Jean?"}
   TR -->|"sim"| T6{"Número dela no ar?"}
   TR -->|"não, é iniciativa dela"| T4{"Dentro da janela do Jean, se houver, e do horário do contato, se conhecido?"}
   T4 -->|"não"| FILA["Fila para o começo da próxima janela"]
@@ -130,7 +131,7 @@ flowchart TD
   T6 -->|"não"| QUEDA["Volta para a fila, pausa os envios e avisa o Jean por e-mail"]
   T6 -->|"sim"| T7{"Conferência de saída passou?"}
   T7 -->|"não"| RET["Retém a mensagem e avisa o Jean"]
-  T7 -->|"sim"| DIG["O digitando... pelo tempo da mensagem"]
+  T7 -->|"sim"| DIG["Tira os sinais e mostra o digitando... pelo tempo da mensagem"]
   DIG --> ENV["Envia pela instância dela"]
   ENV --> GR[("Grava a mensagem")]
 ```
@@ -191,10 +192,10 @@ flowchart TD
   Dokploy (`ML_JEAN_WHATSAPP`), e só em conversa individual (num grupo, ele é um membro comum). Mensagem só com o
   identificador interno do WhatsApp (LID), sem o telefone, não ganha o papel, e o Jean recebe o aviso "ordem sua não
   reconhecida". A ordem vai ao workflow 17, que só a traduz num dos comandos (10 a 16 e 19), num formato fixo; as que enviam
-  ou mudam listas (inclusive retomar e encerrar uma missão e mudar a janela) ficam pendentes no banco, com um código, até o "pode" dele (com o código) em 15 minutos. Texto
+  ou mudam listas (inclusive retomar e encerrar uma missão e mudar a janela) ficam pendentes no banco, uma de cada vez, até o "pode" dele (ou "sim", "manda", "pode mandar"), sem código, em 15 minutos; a mesma ordem feita há pouco não roda de novo (DEC-097, DEC-099). Texto
   encaminhado ou citado na mensagem dele é conteúdo de terceiro, nunca ordem. As palavras de saída não valem para ele.
   A resposta vai só para o chat dele, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
-  **Ele também pergunta** como estão as missões e o que um contato respondeu ("e o Kevin?"): só leitura e sem código,
+  **Ele também pergunta** como estão as missões e o que um contato respondeu ("e o Paulo?"): só leitura e sem o "pode",
   pelas mesmas leituras do 18; ela responde em primeira pessoa, só a partir do banco, e o texto dos contatos continua
   marcado como de terceiro (DEC-095).
 - **Os números que ela não responde** (DEC-060): conferidos logo depois do número do Jean. Mensagem deles não vai à
@@ -233,7 +234,7 @@ O que a construção decidiu nesta seção (DEC-083):
 - A ordem acima fica no banco, numa função só, que diz ao n8n o que fazer.
 - A mensagem do número do Jean vai às ordens dele (DEC-085): encaminhada, áudio e foto não viram ordem; cada mensagem
   é lida sozinha; daqui ela lê o estado e, quando ele pede, a conversa de um contato, só para responder a ele (DEC-095);
-  o "pedir parecer" roda na hora, pelo 14 (DEC-087); o "mudar janela" espera o código (DEC-094).
+  o "pedir parecer" roda na hora, pelo 14 (DEC-087); o "mudar janela" espera o "pode" (DEC-094).
 - Mensagem sem o telefone de quem escreveu não vai à IA, e o Jean fica sabendo.
 - De fora de missão: o Jean fica sabendo uma vez por dia por número, sem o texto.
 - O áudio só é transcrito quando vem de um contato de missão. Um "pare" falado por quem não é contato não vira bloqueio

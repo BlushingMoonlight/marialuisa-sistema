@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Pausar missão (comando 12)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe a missão, a ação (pausar, retomar ou encerrar) e, ao encerrar, se agradece, os escolhidos e o texto do agradecimento.\n\nml.comando_pausar_missao: pausa, retoma ou encerra; ao encerrar agradecendo, o agradecimento entra na fila para quem respondeu, menos os escolhidos, e sai pelas travas de sempre. Encerrar agradecendo sem o texto é recusado (DEC-080).\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
+        "content": "## Pausar missão (comando 12)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe a missão, a ação (pausar, retomar ou encerrar) e, ao encerrar, se agradece, os escolhidos e o texto do agradecimento.\n\nml.comando_pausar_missao: pausa, retoma ou encerra; ao encerrar agradecendo, o agradecimento entra na fila para quem respondeu, menos os escolhidos, e sai pelas travas de sempre. Encerrar agradecendo sem o texto é recusado (DEC-080).\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.\n\nDepois, chama o 22 (\"Enviar agora\"): o que o Jean mandou sai na hora, com o \"digitando...\", sem esperar a rodada do minuto (DEC-097).",
         "height": 320,
         "width": 480
       },
@@ -88,6 +88,49 @@
         0,
         520
       ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:22 - Conversas - Enviar",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "motivo": "={{ 'ordem' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "b5fdb77d-45ce-4aab-8bd2-db0fb484a818",
+      "name": "Enviar agora (22)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        520
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -118,6 +161,17 @@
         [
           {
             "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pausar, retomar ou encerrar": {
+      "main": [
+        [
+          {
+            "node": "Enviar agora (22)",
             "type": "main",
             "index": 0
           }

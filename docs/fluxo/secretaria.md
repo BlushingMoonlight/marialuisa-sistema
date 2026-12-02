@@ -90,7 +90,7 @@ flowchart TD
   E -->|"não"| PR
   E -->|"sim"| PEND["Guarda a marcação como pendente e avisa o Jean"]
   PEND --> J{"O Jean confirma?"}
-  J -->|"sim, pelo pode e o código"| M[("Marca na agenda dela e confirma à pessoa")]
+  J -->|"sim, pelo pode"| M[("Marca na agenda dela e confirma à pessoa")]
   J -->|"não, ou não responde em 24 horas"| D["Diz à pessoa que o horário não pôde ser confirmado e propõe outros"]
 ```
 
@@ -100,7 +100,7 @@ flowchart TD
   com a dele. Na agenda do Google, isso são duas permissões separadas: uma que só lê livre e ocupado, e outra que só
   mexe nas agendas que o próprio aplicativo criou (Q-050). Assim, nem a credencial consegue ler os compromissos dele.
 - **Nada entra na agenda sem o "pode" do Jean** (Q-050): a marcação fica pendente por 24 horas; para confirmar, o Jean
-  pede no Projeto ou pelo WhatsApp, e o servidor responde com um código de 15 minutos, como as ordens (trava 29).
+  pede no Projeto ou pelo WhatsApp, e o servidor pede o "pode" dele, que vale 15 minutos, como as ordens (trava 29, DEC-097).
   Confirmar a marcação é um comando novo, que muda a lista fechada do ADR 0009, pelo orquestrador. Horários
   pré-autorizados ("terças à tarde para clientes da AVX") só por DEC nova.
 
@@ -136,7 +136,7 @@ legal do legítimo interesse (LGPD, art. 7º, IX), para atender o pedido que a p
 meses como as conversas.
 
 As mensagens do Jean no Projeto: uma vez, o briefing da secretária (duas ou três mensagens); depois, só quando ele quer
-um lembrete, confirmar um horário ("pode" e o código) ou ler o relatório do mês.
+um lembrete, confirmar um horário (o "pode") ou ler o relatório do mês.
 
 ## Questões abertas para o Jean
 

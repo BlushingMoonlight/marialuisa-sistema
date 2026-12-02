@@ -57,13 +57,15 @@ BEGIN
   PERFORM ml.marcar_enviada(resp);
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = fixa AND f.acao = 'enviar'), 'a seguinte não saiu depois';
   PERFORM ml.marcar_enviada(fixa);
-  -- Duas na fila do mesmo contato: uma por rodada, a mais velha primeiro.
+  -- Duas na fila do mesmo contato: saem na mesma rodada, a mais velha primeiro (o 22 manda uma de cada vez, DEC-097).
   resp := ml.enfileirar_resposta(k, 'Primeira', 'texto');
   fixa := ml.enfileirar_resposta(k, 'Segunda', 'texto');
-  ASSERT (SELECT array_agg(f.mensagem_id) FROM ml.fila_para_enviar(5, ARRAY['', '']) f) = ARRAY[resp], 'a rodada não pegou só a primeira do contato';
-  -- A primeira falhou (a Evolution recusou): a segunda espera a nova tentativa dela, para a ordem não trocar.
+  ASSERT (SELECT array_agg(f.mensagem_id) FROM ml.fila_para_enviar(5, ARRAY['', '']) f) = ARRAY[resp, fixa], 'a rodada não pegou as duas, na ordem';
+  PERFORM ml.marcar_enviada(fixa);
+  -- A primeira falhou (a Evolution recusou): a seguinte do contato espera a nova tentativa dela.
   UPDATE ml.mensagens SET tentou_em = now() - interval '3 minutes', enviando_em = now() - interval '3 minutes' WHERE id = resp;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = fixa), 'a segunda passou a primeira que falhou';
+  fixa := ml.enfileirar_resposta(k, 'Terceira', 'texto');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = fixa), 'a terceira passou a primeira que falhou';
   PERFORM ml.marcar_enviada(resp);
   UPDATE ml.mensagens SET estado = 'descartada' WHERE id = fixa;
   UPDATE ml.contatos SET horario_atendimento = NULL WHERE id = k;

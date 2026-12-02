@@ -3,7 +3,6 @@ BEGIN;
 CREATE TEMP TABLE h AS SELECT n, encode(sha256(convert_to('conv' || n, 'UTF8')), 'hex') AS x FROM generate_series(1, 20) n;
 DO $t$
 DECLARE
-  rodada integer;
   b jsonb := '{"objetivo":"camisetas","publico":"gráficas","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}';
   r jsonb; m bigint; k1 bigint; k2 bigint; g bigint; e bigint; f record; i int;
 BEGIN
@@ -58,14 +57,14 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k1 AND estado = 'na_fila' AND texto LIKE 'O pedido é para a AVX.%') = 1, 'para quem: ' || r::text;
   r := ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'Pode fechar, manda o pix', 'texto', '{}');
   ASSERT r->>'aviso' = 'quer_fechar' AND (SELECT estado FROM ml.contatos WHERE id = k1) = 'quer_fechar', 'fechar: ' || r::text;
-  -- As respostas fixas passam pela conferência de saída e saem, uma por rodada (uma por contato, DEC-093).
-  i := 0;
-  FOR rodada IN 1..4 LOOP
-    FOR f IN SELECT * FROM ml.fila_para_enviar(10, ARRAY['5548999990000']) LOOP
-      ASSERT f.acao = 'enviar', 'resposta fixa retida: ' || COALESCE(f.motivo, f.acao);
-      PERFORM ml.marcar_enviada(f.mensagem_id); i := i + 1;
-    END LOOP;
-    IF rodada < 4 THEN ASSERT i = rodada, 'mais de uma do mesmo contato na rodada: ' || i; END IF;
+  -- As respostas fixas passam pela conferência de saída e saem na mesma rodada, da mais velha para a mais nova (o 22
+  -- manda uma de cada vez, nessa ordem; DEC-097).
+  i := 0; e := 0;
+  FOR f IN SELECT * FROM ml.fila_para_enviar(10, ARRAY['5548999990000']) LOOP
+    ASSERT f.acao = 'enviar', 'resposta fixa retida: ' || COALESCE(f.motivo, f.acao);
+    ASSERT f.mensagem_id > e, 'a fila trocou a ordem';
+    e := f.mensagem_id;
+    PERFORM ml.marcar_enviada(f.mensagem_id); i := i + 1;
   END LOOP;
   ASSERT i = 3, 'respostas fixas que saíram: ' || i;
 
@@ -99,11 +98,9 @@ BEGIN
   -- A conferência de saída retém (emoji, trava 6) e a resposta com mais de 24 horas é escrita de novo.
   PERFORM ml.enfileirar_resposta(k2, 'Combinado 🙂', 'texto');
   UPDATE ml.mensagens SET criada_em = now() - interval '25 hours' WHERE contato_id = k2 AND estado = 'na_fila' AND texto = 'Obrigada! Qual a forma de pagamento?';
-  FOR rodada IN 1..4 LOOP                                  -- uma do contato por rodada (DEC-093)
-    FOR f IN SELECT * FROM ml.fila_para_enviar(10, '{}') LOOP
-      IF f.acao = 'enviar' THEN PERFORM ml.marcar_enviada(f.mensagem_id); END IF;
-      IF f.acao = 'reescrever' THEN ASSERT f.entrada_id = e, 'reescrever sem a última mensagem'; END IF;
-    END LOOP;
+  FOR f IN SELECT * FROM ml.fila_para_enviar(10, '{}') LOOP
+    IF f.acao = 'enviar' THEN PERFORM ml.marcar_enviada(f.mensagem_id); END IF;
+    IF f.acao = 'reescrever' THEN ASSERT f.entrada_id = e, 'reescrever sem a última mensagem'; END IF;
   END LOOP;
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE texto = 'Combinado 🙂' AND estado = 'retida' AND motivo = 'emoji'), 'emoji saiu';
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE texto = 'Obrigada! Qual a forma de pagamento?' AND motivo = 'resposta_velha'), 'resposta velha saiu';
