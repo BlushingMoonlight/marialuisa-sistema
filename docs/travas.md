@@ -242,7 +242,8 @@ tem outro caminho até o texto (trava 9). Pelo WhatsApp do Jean, o 17 usa a mesm
 sem nenhum comando possível (a resposta é só texto, para o chat do Jean; DEC-095); a chamada do 17 que pode virar
 comando recebe o estado sem nada que veio de terceiros (sem as condições, sem o texto e as citações dos pareceres, sem o
 assunto dos recados, e com um rótulo e o final do número no lugar do nome que veio de fora: o de uma pesquisa no Google
-Maps ou o que a pessoa pôs no WhatsApp, DEC-110, DEC-121), e as instruções dele tratam tudo o que vem de fora como dado.
+Maps ou o que a pessoa pôs no WhatsApp, DEC-110, DEC-121; o nome da missão de um contato só leva o nome dele só
+quando foi o Jean que o deu), e as instruções dele tratam tudo o que vem de fora como dado.
 Na "Ler estado", esse nome vem marcado como texto de terceiro; e, na IA das conversas, o nome do contato vai só dentro
 do bloco da conversa, nunca nas instruções. **A marca chega
 sempre, mas não basta:** as fontes dizem que marcar não segura a injeção sozinho. Por isso as 24 a 27.

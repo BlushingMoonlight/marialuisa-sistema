@@ -5,11 +5,28 @@
 -- Quem usa: o 18 e o 17 (ml.ler_estado).
 -- Pode rodar de novo: sim. CREATE OR REPLACE.
 -- O que muda: a ml.ler_estado do 015 marca também o nome do contato que veio de pesquisa (as origens pesquisa e
---   convite_pesquisa), como já marcava o de quem procurou o Jean.
+--   convite_pesquisa), como já marcava o de quem procurou o Jean; e a ml.nome_da_missao do 011 não usa o nome que
+--   veio de fora (o da missão de um contato só, que chegava cru à leitura e ao aviso).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
+
+-- A ml.nome_da_missao do 011: o nome do contato entra só quando foi o Jean que o deu (indicação ou convite dele); o
+-- que veio de uma pesquisa ou de quem procurou o Jean é texto de terceiro e não entra no nome da missão.
+CREATE OR REPLACE FUNCTION ml.nome_da_missao(p_missao bigint)
+RETURNS text
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE(mi.apelido,
+    'a missão de ' || (SELECT CASE WHEN substr(o, 2, 1) ~ '[a-zà-ú]' THEN lower(left(o, 1)) || substr(o, 2) ELSE o END
+                         FROM (SELECT left(btrim(split_part(split_part(mi.objetivo, ';', 1), '.', 1)), 70) AS o) x)
+      || COALESCE(' com ' || (SELECT min(k.nome) FILTER (WHERE k.origem IN ('indicacao_jean', 'convite_jean'))
+                               FROM ml.contatos k WHERE k.missao_id = mi.id HAVING count(*) = 1), ''))
+  FROM ml.missoes mi WHERE mi.id = p_missao;
+$fn$;
+COMMENT ON FUNCTION ml.nome_da_missao(bigint) IS 'Workflows 30 e 17: o nome da missão como uma pessoa diria, pelo apelido ou pelo começo do objetivo; o nome do contato só quando foi o Jean que o deu (DEC-106, DEC-121).';
 
 -- A ml.ler_estado do 015, com o nome de pesquisa marcado.
 CREATE OR REPLACE FUNCTION ml.ler_estado()

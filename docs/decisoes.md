@@ -11,10 +11,12 @@ Próximo número livre: **DEC-122**.
 02/12/2026. Correção dos itens 6, 7, 11 e 12 da revisão independente da Fase 2, e o fechamento dela.
 
 - **O "pode" de missão nova** (item 6) mostra os 4 últimos dígitos de cada contato novo ("Gráfica Um (final 0601)"); o
-  da prospecção, os finais de todos. O Jean confere para quem vai antes de confirmar.
+  da prospecção, os finais de até 20 e a contagem do resto, para o "pode" caber inteiro (trava 29). O Jean confere para quem vai antes de confirmar.
 - **O nome que veio de fora** (item 7): o nome da empresa que veio do Google Maps, como o que a pessoa pôs no
   WhatsApp, é texto de terceiro. A "Ler estado" o marca (`sql/020`); a IA das ordens do 17 recebe no lugar dele um
-  rótulo e o final do número ("uma empresa da pesquisa, final 0501"), e o Jean vê o nome de verdade no "pode", escrito
+  rótulo e o final do número ("uma empresa da pesquisa, final 0501"; no grupo, que não tem número, o número do
+  contato), o nome da missão de um contato só (`ml.nome_da_missao`) leva o nome dele só quando foi o Jean que o deu, e
+  o Jean vê o nome de verdade no "pode", escrito
   pelo código; a IA das conversas do 21 recebe o nome do contato só dentro do bloco da conversa, em todas as missões.
   A trava 23 diz isso.
 - **Os documentos atrasados** (item 11) foram acertados: a trava 7 (o recado nasce liberado, DEC-097), a trava 9 (o 18

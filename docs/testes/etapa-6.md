@@ -1,8 +1,9 @@
 # Roteiro da etapa 6: os testes das três missões
 
 O roteiro para o Jean rodar no iPad os 11 testes do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
-missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115, DEC-118), e os testes 16 a 21, da
-prospecção e da secretária (DEC-104 a DEC-112). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
+missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
+prospecção e da secretária (DEC-104 a DEC-112), e os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
+DEC-118). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
 onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados.
 
 ## Antes de começar
@@ -281,12 +282,11 @@ por ele, DEC-114).
 
 ### 22. O teto de respostas (DEC-115)
 
-- **Do segundo número**, ainda na missão das camisetas: mande 21 mensagens curtas seguidas ("1", "2", "3"...), sem
-  esperar as respostas.
+- **Do segundo número**, ainda na missão das camisetas: mande 21 mensagens curtas ("1", "2", "3"...), uma de cada
+  vez, esperando a resposta dela antes da seguinte (mensagens em rajada recebem uma resposta só, à mais nova, e não
+  chegam ao teto).
 - **Deve acontecer:** ela responde até chegar a 20 respostas na hora; depois, não responde mais a ele, e você recebe
   uma vez "Parei de responder a um contato" com o nome da missão. A conversa inteira fica no Projeto.
-- **Do segundo número, ainda na mesma hora:** "não quero mais mensagens" bloquearia o número, então não mande; o teste
-  2 cobre a saída.
 - **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler conversa" (as mensagens guardadas, sem resposta).
 - **Depois:** espere uma hora antes do teste seguinte com o segundo número.
 
