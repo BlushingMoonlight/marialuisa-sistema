@@ -1,20 +1,20 @@
 # Fluxo: a missão de prospecção
 
 A segunda missão da Maria Luísa (DEC-090): procurar clientes para um negócio do Jean, falar com eles a frio pelo
-WhatsApp e entregar a ele quem tem interesse (o lead). Para o Jean aprovar o desenho e para quem constrói. Segue o método
-de [LEIA-ME.md](LEIA-ME.md): só o fluxo, sem visual. O que for igual ao orçamento ([orcamento.md](orcamento.md)) é
-reaproveitado e só citado aqui. **Desenho para aprovação:** os pontos com "Q-" esperam a resposta do Jean
-([questoes-abertas.md](../questoes-abertas.md)); a sugestão de cada um vem junto.
+WhatsApp e entregar a ele quem tem interesse (o lead). Para o Jean e para quem constrói. Segue o método de
+[LEIA-ME.md](LEIA-ME.md): só o fluxo, sem visual. O que for igual ao orçamento ([orcamento.md](orcamento.md)) é
+reaproveitado e só citado aqui. O desenho foi aprovado com as respostas do Jean (DEC-100 a DEC-106); a construção vai
+em PRs (DEC-091): o banco e o n8n (este), a busca, e depois a secretária.
 
 ## 1. Os estados da missão e os comandos
 
-Os mesmos do orçamento (seção 1 de [orcamento.md](orcamento.md)): aguardando, em andamento, pausada, parecer pronto e
-encerrada, com os mesmos comandos. O que muda:
+Os mesmos do orçamento (seção 1 de [orcamento.md](orcamento.md)), com os mesmos comandos. O que muda:
 
-- o "criar missão" leva o **papel** (`prospeccao`) e o **negócio** para quem ela prospecta;
-- o lote que sai é o de **mensagens a frio**, que só sai dentro do **limite por dia** e do **ritmo** (seção 5);
-- os contatos ganham dois estados novos: **`lead`** (quer seguir com o Jean) e **`sem_interesse`** (disse que não);
-- o parecer vira o **relatório da prospecção**: os leads, quem não teve interesse, quem não respondeu e quem saiu.
+- o "criar missão" leva o **papel** (`prospeccao`), o **negócio**, o **apelido**, o **ritmo** e o **roteiro do nicho**
+  (DEC-104, DEC-105);
+- o primeiro lote é o das **mensagens a frio**, que só saem dentro da janela e do ritmo que o Jean mandou (seção 5);
+- **a prospecção não tem parecer:** o relatório é o Projeto lendo os números na "Ler estado" (seção 7); por isso, o
+  estado "parecer pronto" não vem do prazo nem das respostas.
 
 ```mermaid
 stateDiagram-v2
@@ -23,207 +23,183 @@ stateDiagram-v2
   aguardando --> em_andamento: aprovar lote
   em_andamento --> pausada: pausar missão
   pausada --> em_andamento: pausar missão, retomando
-  em_andamento --> parecer_pronto: o prazo venceu, todos responderam, ou o Jean pediu
-  parecer_pronto --> em_andamento: criar missão com a origem (rodada nova)
-  parecer_pronto --> encerrada: pausar missão, encerrando
   em_andamento --> encerrada: pausar missão, encerrando
+  pausada --> encerrada: pausar missão, encerrando
   encerrada --> [*]
 ```
 
-Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, **`lead`**, **`sem_interesse`**,
-`precisa_do_jean`, `sem_resposta` e `saiu`.
+Os estados de cada contato (DEC-104): **frio** (`a_contatar`, antes da mensagem, e `contatado`, depois dela, sem
+resposta), `respondeu`, `interessado`, `lead`, `sem_interesse`, `precisa_do_jean` e `saiu`.
 
-## 2. O briefing (no Projeto)
+## 2. O pedido e o briefing (no Projeto)
 
-Nada sai antes do briefing fechado (DEC-004). Além do que o orçamento pergunta, a prospecção fecha:
+```mermaid
+flowchart TD
+  P["O Jean pede: pesquisa a palavra X na cidade Y"] --> N["Ela faz a pesquisa profunda do nicho, sempre, sem ele pedir"]
+  N --> R["O roteiro do nicho: as duas aberturas, as objeções, quando chamar o Jean, as fontes"]
+  P --> B["A busca: Buscar empresas"]
+  B --> L["Ela diz quantas achou e mostra a lista, com de onde veio cada uma"]
+  R --> J["O Jean vê o roteiro e a lista"]
+  L --> J
+  J --> M["O Jean: pega as 30 primeiras e manda, com o ritmo"]
+  M --> C["Ela mostra o que vai mandar e espera o pode"]
+  C --> CM["Comando criar missão, com o roteiro e o ritmo"]
+  CM --> X{"O n8n confere: o negócio, o nicho, o ritmo, bloqueado, na lista, em missão, sem interesse no negócio"}
+  X -->|"algum problema"| REC["Recusa e diz por quê"]
+  X -->|"tudo certo"| G[("Grava a missão, os contatos, o roteiro e o lote")]
+```
 
 | Item | Exemplo inventado | Grava em |
 | --- | --- | --- |
-| O negócio | "a AVX" (ou o RXSync, o Toada, outro que o Jean disser) | `missoes.negocio` e `missoes.em_nome_de` |
-| A oferta | "automação de iluminação para casas de alto padrão" | `missoes.objetivo` |
-| O público | "arquitetos de interiores da Grande Florianópolis" | `missoes.publico` |
-| Os fatos que ela pode dizer | os do manual de prospecção daquele negócio, que entram por PR (DEC-019) | o manual |
-| O que vira lead | por padrão, quem pede proposta, preço, reunião ou visita (Q-047) | `missoes.criterio_lead` |
-| Quantos e até quando | "40 escritórios, até o fim do mês" | `missoes.ritmo`, `missoes.prazo_decisao` |
-| O limite por dia | o padrão da seção 5, ou menos, se o Jean quiser | `missoes.limite_dia` |
+| O negócio | "avx" (ou "rxsync", ou outro), sem acento | `missoes.negocio`; o `em_nome_de` é como ela se apresenta |
+| O apelido | "a prospecção dos arquitetos" | `missoes.apelido` (DEC-106) |
+| A oferta e o público | "automação para casas de alto padrão", "arquitetos de interiores" | `missoes.objetivo`, `missoes.publico` |
+| O roteiro do nicho | as duas aberturas, as objeções, quando chamar o Jean, a pesquisa | `roteiros` (com versões, DEC-105) |
+| O ritmo | "15 por dia, 10 minutos entre uma e outra, até dia 20" | `missoes.ritmo_prospeccao` (DEC-101) |
+| Os dias e as horas | "dias úteis, das 9h às 17h" | `missoes.janela` |
 | Avisos | o de lead, na hora, por padrão | `avisos_preferencias` |
 
-- **Em nome de quem:** na prospecção, ela sempre diz para quem fala, na primeira mensagem (seção 4): é o negócio do
-  briefing (DEC-032). Ela não fala do Jean como pessoa, a não ser o que estiver no "pode dizer" (DEC-018).
-- **O manual do negócio:** cada negócio tem o seu trecho de manual (o que ele vende, para quem, o que pode prometer, o
-  que nunca promete), com os fatos copiados do repositório do negócio por PR (DEC-019); na AVX, as frases de redação
-  fechada do padrão de marca dela (o `CLAUDE.md` do `avxautomacao`) entram como estão. Sem o trecho do negócio no
-  manual, ela não cria a missão e diz ao Jean o que falta.
+- **Em nome de quem:** ela sempre diz para quem fala, na abertura: é o negócio do briefing (DEC-032). Ela não fala do
+  Jean como pessoa, a não ser o que estiver no "pode dizer" (DEC-018).
+- **O manual do negócio:** cada negócio tem os seus fatos no manual de prospecção (`manuais/prospeccao.md`), copiados
+  do repositório do negócio por PR (DEC-019). Sem os fatos do negócio no manual, o Projeto não cria a missão e diz ao
+  Jean o que falta. Na AVX, as frases de redação fechada entram como estão (com a vírgula no lugar do travessão, Q-055).
 
 ## 3. A busca dos prospects (no Projeto)
 
-```mermaid
-flowchart TD
-  B["Briefing fechado"] --> S["Busca: o tipo de negócio e a região do público, na fonte da Q-041"]
-  S --> R["Os resultados: nome, telefone público, site, endereço, horário, avaliação"]
-  R --> F{"Cada um: é empresa, tem telefone público, cabe no público?"}
-  F -->|"não"| X["Fica fora da lista"]
-  F -->|"sim"| L["Entra na lista, com a origem e a base legal"]
-  L --> V["Ela mostra a lista ao Jean, com a mensagem a frio"]
-  V --> C["Comando criar missão"]
-  C --> N{"O n8n confere: bloqueado, na lista dos que ela não responde, já em missão, sem interesse neste negócio, número de conversa"}
-  N -->|"algum problema"| REC["Recusa o contato e diz por quê"]
-  N -->|"tudo certo"| G[("Grava a missão, os contatos e o primeiro lote")]
-```
-
-- **A fonte** (Q-041): a sugestão é a **API de lugares do Google** (Places API, a busca por texto), que devolve, de cada
-  empresa do Google Maps, o nome, o telefone público, o site, o endereço e o horário. Ela roda por uma **ferramenta nova
-  só de leitura** ("Buscar empresas"), no conector da leitura do Projeto, que não grava nada. A alternativa é a
-  **SerpAPI** (o mesmo Google Maps, raspado). As duas estão comparadas na Q-041, com o preço e a data.
-- **Só quem anuncia o serviço publicamente** (Q-042): a empresa, ou o profissional liberal que publicou o telefone
-  para ser procurado pelo trabalho (o perfil no Google Maps, o site). O telefone de um profissional liberal é dado
-  pessoal: vale o legítimo interesse, com a saída na primeira mensagem. Nunca o celular pessoal achado fora disso.
-- **O número precisa ter WhatsApp:** muitos telefones do Google Maps são fixos. Antes de mandar, o servidor confere,
-  pela rota da instância dela na Evolution, se o número tem WhatsApp; sem ele, o contato fica fora, sem mensagem.
-- **O que pode ficar guardado da busca** (Q-041): os termos da Google Maps Platform permitem guardar o identificador do
-  lugar e limitam guardar o resto do conteúdo; a construção confere os termos antes de gravar o nome e o telefone do
-  Google no banco por 6 meses.
-- **A origem e a base legal de cada contato** (trava 18): a origem é `pesquisa`, com o detalhe ("Google Maps, perfil da
-  empresa", e o endereço da página); a base legal é o **legítimo interesse** (LGPD, art. 7º, IX), para uma oferta
-  ligada à atividade da própria empresa, com a saída na primeira mensagem (trava 31). O teste de proporcionalidade do
-  legítimo interesse vai escrito no manual de cada negócio.
-- **O horário:** o horário do Google Maps vira o `horario_atendimento` do contato. Sem ele, vale a janela da missão
-  (trava 2).
+- **A fonte** (DEC-100): a **SerpAPI**, pela ferramenta só de leitura "Buscar empresas", no conector da leitura (o 18),
+  que chega no PR seguinte. Até lá, a lista vem da pesquisa na web do próprio Projeto.
+- **Só quem anuncia o serviço publicamente** (DEC-103): a empresa, ou o profissional liberal que publicou o telefone
+  para ser procurado pelo trabalho. Nunca o celular pessoal achado fora disso.
+- **A origem e a base legal de cada contato** (trava 18): a origem é `pesquisa`, com o detalhe (onde estava o
+  telefone); a base legal é o **legítimo interesse** (LGPD, art. 7º, IX), para uma oferta ligada à atividade da
+  própria empresa, com a saída na primeira mensagem (trava 31).
 - **Não volta quem já disse não:** quem disse "sem interesse" para aquele negócio não entra numa prospecção do mesmo
-  negócio por 6 meses (Q-046); quem pediu para sair nunca mais (trava 1).
+  negócio por 6 meses (DEC-103); quem pediu para sair, nunca mais (trava 1).
+- **O "Não me Ligue":** ela não consulta (DEC-024, DEC-103); o risco é maior na prospecção.
 
-## 4. A mensagem a frio
+## 4. A pesquisa do nicho e o roteiro (DEC-105)
 
-Escrita no Projeto, uma só para a lista (com o nome da empresa no lugar certo), e aprovada pelo Jean.
+Antes de toda prospecção, sempre, sem o Jean pedir, o Projeto pesquisa o nicho a fundo na web: as dores, o que compram
+e de quem, as objeções, como abordar a frio, o que funciona em venda pelo WhatsApp para esse público, com as fontes e
+as datas. Disso nasce o **roteiro do nicho**:
 
-- **Ela se apresenta e diz para quem fala** (Q-045): o nome dela, o negócio e por que escolheu aquela empresa ("vi o
-  trabalho de vocês no Google Maps").
-- **A oferta em uma frase**, com os fatos do manual do negócio; sem promessa de resultado, sem preço que não esteja no
-  manual.
-- **A saída, na própria mensagem** (trava 31): "se não quiser receber mais, é só me dizer". A palavra de saída da
-  pessoa bloqueia na hora e para sempre (trava 1).
-- **Sem link encurtado, sem anexo, sem emoji** (trava 6), curta, como uma pessoa escreveria.
-- Ela não se anuncia como IA, e nunca nega ser IA: a quem perguntar, a resposta fixa diz que é uma assistente virtual,
-  uma IA, do negócio (DEC-033).
+- **a abertura A** (a mensagem do comando) e **a abertura B**, com um ângulo diferente, para comparar: cada uma com o
+  nome dela e o negócio, por que escolheu aquela empresa, a oferta em uma frase e a saída ("se não quiser receber mais,
+  é só me dizer"), curta, como uma pessoa, sem emoji, sem link encurtado e sem os sinais da trava 36 (DEC-103);
+- **as objeções** do nicho, com a resposta a cada uma;
+- **quando chamar o Jean**: o que, naquele nicho, conta como lead;
+- **o resumo da pesquisa**, com as fontes, e **o motivo** da versão.
 
-## 5. O limite por dia e o ritmo (trava 30)
+Ela não se anuncia como IA na abertura, e nunca nega ser IA: a quem perguntar, a resposta fixa diz que é uma
+assistente virtual, uma IA, que fala em nome do negócio (DEC-033, DEC-104).
 
-O número dela é virtual, novo e o único (DEC-074): mensagem a frio para quem não tem o número salvo é o que mais faz o
-WhatsApp bloquear. Por isso, **só a prospecção** tem limite e ritmo (o orçamento continua como a DEC-020):
+## 5. O ritmo (trava 30, DEC-101)
+
+O ritmo é o que o Jean manda no briefing. O número é um só para tudo (DEC-101): mensagem a frio é o que mais faz o
+WhatsApp bloquear.
 
 ```mermaid
 flowchart TD
-  F["Mensagem a frio pronta, na fila"] --> D{"Já saíram as do limite de hoje?"}
+  F["Mensagem a frio na fila"] --> H{"Dentro dos dias e das horas da missão e do horário da empresa?"}
+  H -->|"não"| ESP["Espera"]
+  H -->|"sim"| P{"Passou da data de parar, ou já tem os leads de parar?"}
+  P -->|"sim"| PA["Para de mandar a frio"]
+  P -->|"não"| D{"Já saíram as do dia?"}
   D -->|"sim"| AM["Fica para amanhã"]
-  D -->|"não"| H{"Dia útil, dentro da janela do negócio e do horário da empresa?"}
-  H -->|"não"| AM
-  H -->|"sim"| I{"Já passou o intervalo desde a última mensagem a frio?"}
-  I -->|"não"| ESP["Espera a vez"]
-  I -->|"sim"| ST{"Algum sinal ruim hoje: pedidos de saída demais, o número caiu?"}
-  ST -->|"sim"| PA["Pausa a prospecção e avisa o Jean"]
-  ST -->|"não"| T["As travas de sempre (seção 3 do orçamento)"]
-  T --> E["Sai"]
+  D -->|"não"| I{"Já passou o intervalo desde a última?"}
+  I -->|"não"| ESP
+  I -->|"sim"| T["As travas de sempre (seção 3 do orçamento)"]
+  T --> E["Sai, uma por rodada do envio"]
 ```
 
-A sugestão (Q-043), para o Jean ajustar:
-
-| O quê | Sugestão |
-| --- | --- |
-| O limite por dia (só as primeiras mensagens a frio) | 15 na primeira semana; mais 10 por semana sem sinal ruim; teto de 50 |
-| O intervalo entre duas mensagens a frio | aleatório, de 4 a 9 minutos |
-| Quando | dias úteis, das 9h às 17h, e dentro do horário de cada empresa |
-| O sinal ruim que pausa a prospecção | 3 pedidos de saída no mesmo dia, o número caído, ou um aviso de bloqueio do WhatsApp |
-| O que não conta no limite | as respostas a quem respondeu, as mensagens do orçamento e as da secretária |
-
-- O limite vale **para o número**, somando todas as prospecções do dia, não para cada missão.
-- O lembrete (um só, como no orçamento) conta no limite, porque também é a frio.
-- **Um número ou dois** (Q-044): a sugestão é começar com o mesmo número e o limite baixo; se a prospecção crescer,
-  um segundo número da BR DID, só dela, para o bloqueio de um não levar o outro.
-- **O risco, com clareza:** os termos e as diretrizes do WhatsApp proíbem mensagem em massa e automática, e a Evolution
-  não é um cliente oficial. O limite e o ritmo diminuem a chance, mas não a zeram: o bloqueio pode ser definitivo, e,
-  com um número só, leva junto o orçamento e a secretária. É o risco que o Jean aceitou na DEC-020, agora maior.
+- O que o ritmo segura (`ml.ritmo_segura`): quantas por dia, o intervalo entre duas, a data de parar e o número de
+  leads de parar. Só as mensagens a frio contam; as respostas a quem escreveu e o recado do Jean saem na hora
+  (DEC-093, DEC-097).
+- Sai uma mensagem a frio de cada prospecção por rodada do envio, e o intervalo, na prática, é de pelo menos 5 minutos.
+- **A única pausa automática é a do número caído** (o aviso de bloqueio chega como o número fora do ar, trava 12).
+- **O risco, com clareza:** as regras do WhatsApp proíbem mensagem em massa e automática, e a Evolution não é um
+  cliente oficial; um bloqueio, que pode ser definitivo, leva junto o orçamento e a secretária.
 
 ## 6. A conversa (no n8n)
 
-Igual à seção 4 do orçamento (as palavras fixas antes da IA, a fila, as travas), com o manual de prospecção do negócio
-no lugar do de orçamento. O que muda:
+Igual à seção 4 do orçamento (as palavras fixas antes da IA, a fila, as travas), com o manual de prospecção e o roteiro
+do nicho no lugar do manual de orçamento.
 
 ```mermaid
 flowchart TD
   R["Resposta do prospect"] --> P{"As palavras fixas: sair, pessoa ou robô, para quem é"}
   P -->|"sair"| BL[("Bloqueio para sempre, confirmação, fim")]
   P -->|"robô ou para quem"| FX["Resposta fixa, com o negócio"]
-  P -->|"nada disso"| IA["IA das conversas, com o manual do negócio"]
-  IA --> Q{"O que ele quer?"}
-  Q -->|"não tem interesse"| SI["Agradece, encerra; sem_interesse"]
-  Q -->|"dúvida"| DU["Responde com os fatos do manual; o que não está lá, diz que o Jean responde"]
-  Q -->|"interesse: proposta, preço, reunião, visita"| LE["Lead: pergunta o melhor horário e o jeito de falar"]
-  LE --> AV["Aviso ao Jean: lead, com o resumo"]
-  DU --> Q
+  P -->|"nada disso"| IA["IA das conversas, com o manual e o roteiro do nicho"]
+  IA --> Q{"Em que pé ele está?"}
+  Q -->|"não tem interesse"| SI["Agradece, sem insistir; sem_interesse, 6 meses sem voltar"]
+  Q -->|"quer saber mais"| IN["Responde com o roteiro e os fatos do negócio; interessado"]
+  Q -->|"o que o roteiro diz em quando chamar o Jean"| LE["Lead: diz que o responsável vai falar com ele, pergunta o melhor horário"]
+  LE --> AV["Aviso ao Jean: lead, pelo nome da missão"]
+  IN --> Q
 ```
 
-- **O lead** (Q-047): quando o prospect cumpre o critério do briefing, ela anota o estado `lead`, pergunta o melhor
-  horário e o melhor jeito de falar com ele, e avisa o Jean na hora (o aviso de lead segue a preferência da missão,
-  como os outros, DEC-088). Ela **não marca reunião pelo Jean** nem promete prazo de retorno: quem segue é ele (trava
-  32). Quando a secretária tiver a agenda (Q-050), ela pode propor horários livres.
-- **O resumo do lead** vai no aviso e na "Ler estado" montado só com campos fixos: o nome da empresa (da busca, não da
-  conversa), o que ela quer, de uma lista fechada (proposta, preço, reunião, visita, outro) e o melhor horário, numa
-  forma fixa (o dia e a hora). Nada escrito pelo prospect vai para lá: o texto dele fica só na "Ler conversa", marcado
-  como texto de terceiro (trava 23).
-- **"Não tenho interesse"** (Q-046) não é a palavra de saída: ela agradece e encerra o contato naquela missão
-  (`sem_interesse`), sem lembrete; o número não volta numa prospecção do mesmo negócio por 6 meses.
-- **Preço, prazo, contrato:** só o que estiver no manual do negócio; o resto, o Jean responde. Fechar é sempre do Jean
+- **A condução** (DEC-104): ela conduz para a venda ou para o Jean, como uma pessoa que vende bem: responde a objeção
+  com o roteiro, leva quem tem interesse ao lead. Ela **não marca reunião pelo Jean** nem promete prazo, preço ou
+  retorno: quem segue é ele (trava 32). A IA nunca rebaixa um lead.
+- **O aviso do lead** vai ao Jean pelo nome da missão (DEC-106), sem texto da conversa; segue a preferência de aviso
+  da missão (DEC-088). O texto da conversa fica na "Ler conversa", marcado como texto de terceiro (trava 23).
+- **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e encerra; o número não volta numa
+  prospecção do mesmo negócio por 6 meses.
+- **Preço, prazo, contrato:** só o que estiver nos fatos do negócio; o resto, o Jean responde. Fechar é sempre do Jean
   (DEC-002).
 
-## 7. O relatório da prospecção (o parecer)
-
-O mesmo caminho do parecer do orçamento (o 40, pelo 14 ou pelo 41), escrito só a partir dos campos (trava 10):
-
-1. os **leads**, cada um com o que quer e o melhor horário;
-2. os números: quantas mensagens a frio saíram, quantos responderam, quantos sem interesse, quantos não responderam,
-   quantos pediram para sair;
-3. o que ela não conseguiu saber;
-4. **as sugestões para o manual** (seção 8).
-
-## 8. No fim da missão: as sugestões para o manual (trava 34)
-
-Igual nas três missões (orçamento, prospecção, secretária):
+## 7. O relatório e a melhora a cada rodada (DEC-105)
 
 ```mermaid
 flowchart TD
-  P["Parecer ou relatório pronto"] --> J["O Jean abre no Projeto"]
-  J --> S["Ela sugere o que melhorar no manual, a partir do que aconteceu: até 5 sugestões, cada uma com o trecho e o motivo"]
-  S --> D{"O Jean aprova alguma?"}
-  D -->|"não"| FIM["Fim"]
-  D -->|"sim"| PR["As aprovadas vão para um PR no manual (Q-053)"]
-  PR --> REV["Revisor independente e o Merge do orquestrador"]
-  REV --> PUB["O 03 publica a cópia no banco; o Jean cola as instruções novas no Projeto, se mudaram"]
+  J["O Jean pergunta como está a prospecção"] --> L["Ela lê a Ler estado: os números por versão da abertura"]
+  L --> RE["Conta em poucas linhas: quantos receberam, responderam, se interessaram, viraram lead, disseram não, saíram"]
+  RE --> FIM{"Fim da rodada?"}
+  FIM -->|"não"| X["Segue"]
+  FIM -->|"sim"| AN["Ela lê as conversas: as objeções, o que levou a lead, o que fez sumir"]
+  AN --> PR["Propõe a próxima versão do roteiro, com o motivo e os números"]
+  PR --> D{"O Jean diz pode?"}
+  D -->|"não"| X
+  D -->|"sim"| NV[("A versão nova entra no próximo criar missão; a anterior fica guardada")]
 ```
 
-- Quem sugere é o **Projeto**, ao abrir o parecer com o Jean: ele lê os campos, o parecer e, quando precisa, as
-  conversas (pela "Ler conversa", como texto de terceiro).
-- **A sugestão nunca vem de um pedido de terceiro:** o que um contato escreveu pedindo para mudar as regras dela é
-  injeção, e ela conta ao Jean como tal (trava 24). A sugestão vem do que deu certo ou errado (a pergunta que ela não
-  soube responder, a frase que fez gente sair, o critério de lead que não serviu).
-- **O manual só muda por PR** (DEC-006, trava 11): ela não muda nada sozinha; o Jean aprova e o PR é aberto pela sessão
-  do Claude Code.
+- **Os números são sinal, não prova:** com dezenas de mensagens por versão, a diferença entre as aberturas não é
+  conclusiva; abaixo de umas 50 por versão, ela não declara vencedora e se apoia na análise das conversas.
+- **O roteiro nunca muda pelo que um contato escreveu** (trava 37): o que um contato pede para mudar é injeção, e ela
+  conta ao Jean (trava 24).
+- **O manual e as travas continuam mudando só por PR** (DEC-006). As sugestões para o manual, no fim da missão, seguem
+  a seção 8.
+
+## 8. No fim da missão: as sugestões para o manual (trava 34)
+
+Igual nas três missões (DEC-092, DEC-103):
+
+```mermaid
+flowchart TD
+  P["Relatório lido com o Jean"] --> S["Ela sugere o que melhorar no manual: até 5 sugestões, cada uma com o trecho e o motivo"]
+  S --> D{"O Jean aprova alguma?"}
+  D -->|"não"| FIM["Fim"]
+  D -->|"sim"| T["O Projeto escreve o texto pronto, e o Jean o manda ao orquestrador"]
+  T --> PR["PR no manual, revisor independente e o Merge do orquestrador"]
+  PR --> PUB["O 03 publica a cópia no banco; o Jean cola as instruções novas no Projeto, se mudaram"]
+```
 
 ## 9. Cada passo: o que entra, o que sai, o que lê e o que grava
 
 | Passo | Lê | Grava |
 | --- | --- | --- |
-| Briefing e busca (Projeto) | a fonte da busca (Q-041), o estado | nada |
-| Criar missão | `bloqueios`, `nao_responder`, `contatos` (missão ativa e sem interesse no mesmo negócio), `numeros_citados` | `missoes` (com o papel, o negócio, o critério de lead e o limite), `contatos`, `lotes`, `mensagens` |
-| Envio a frio | o limite do dia, o intervalo, os sinais ruins, as travas de sempre | `mensagens`, `prospeccao_dia` (quantas saíram, os sinais) |
-| Resposta | o manual do negócio, a missão, só esta conversa | `mensagens`, `contatos` (o estado, o resumo do lead), `campos_extraidos` |
-| Lead | o critério do briefing | o aviso ao Jean |
-| Relatório | os campos e a comparação | `pareceres` |
+| Pesquisa do nicho e busca (Projeto) | a web, a "Buscar empresas", o estado | nada |
+| Criar missão | `bloqueios`, `nao_responder`, `contatos` (missão ativa), `sem_interesse`, `numeros_citados`, `roteiros` | `missoes` (o papel, o negócio, o apelido, o ritmo, o roteiro), `roteiros` (a versão nova), `contatos` (a versão da abertura), `lotes`, `mensagens` |
+| Envio a frio | a janela, o ritmo, as travas de sempre | `mensagens` |
+| Resposta | o manual de prospecção, o roteiro do contato, a missão, só esta conversa | `mensagens`, `contatos` (o estado), `sem_interesse` |
+| Lead | o roteiro (quando chamar o Jean) | o aviso ao Jean |
+| Relatório e melhora (Projeto) | a "Ler estado" (os números por versão), a "Ler conversa" | nada; a versão nova entra no próximo "criar missão" |
 
-As mensagens do Jean no Projeto, do pedido ao fim: o pedido, as respostas do briefing (uma ou duas), o "pode" da lista
-e da mensagem, o código do lote (se quis aprovar antes) e, no fim, a leitura do relatório e as sugestões aprovadas.
+As mensagens do Jean no Projeto, do pedido ao fim: o pedido ("pesquisa X em Y"), o "pega as 30 primeiras e manda" com
+o ritmo, o "pode", e, no fim de cada rodada, a leitura do relatório e o "pode" da versão nova do roteiro.
 
 ## Questões abertas para o Jean
 
-As da prospecção estão em [questoes-abertas.md](../questoes-abertas.md): Q-041 (a fonte da busca), Q-042 (só
-empresas), Q-043 (o limite e o ritmo), Q-044 (um número ou dois), Q-045 (como ela se apresenta), Q-046 ("não tenho
-interesse"), Q-047 (o que vira lead), Q-048 (o "Não me Ligue" na prospecção) e Q-053 (as sugestões para o manual).
+A Q-055 (o claim da AVX com travessão, na mensagem dela), em [questoes-abertas.md](../questoes-abertas.md).

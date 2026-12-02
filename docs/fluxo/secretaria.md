@@ -4,8 +4,7 @@ A terceira missão da Maria Luísa (DEC-090): o que ela faz **pelo Jean**, como 
 anotar e passar recados, lembrar o Jean do que ele pediu, cuidar da agenda dele e saber quem é quem. A visão já dizia
 "atender quem procura o Jean" ([produto/visao.md](../produto/visao.md)); este documento junta o resto. Para o Jean
 aprovar o desenho e para quem constrói. Segue o método de [LEIA-ME.md](LEIA-ME.md): só o fluxo, sem visual.
-**Desenho para aprovação:** os pontos com "Q-" esperam a resposta do Jean
-([questoes-abertas.md](../questoes-abertas.md)).
+O desenho foi aprovado com as respostas do Jean (DEC-102, DEC-103); a construção é o PR 3 e o PR 4 da DEC-091.
 
 ## 1. O que muda em relação às outras missões
 
@@ -16,10 +15,10 @@ aprovar o desenho e para quem constrói. Segue o método de [LEIA-ME.md](LEIA-ME
   dentro da janela. Ao Jean, ela manda os recados e os lembretes, pelo aviso.
 - **Ela fala em nome do Jean, como a secretária dele** (DEC-032): diz que é a assistente do Jean, sem dar dado dele
   que não esteja no "pode dizer" (o endereço, o celular, a agenda por dentro; trava 33).
-- **Quem cai na secretária** (Q-049): quem escreve para o número dela e **não é contato de uma missão aberta** (hoje,
+- **Quem cai na secretária** (DEC-103): quem escreve para o número dela e **não é contato de uma missão aberta** (hoje,
   quem escreve de fora não recebe resposta). Contato de orçamento ou de prospecção continua na missão dele; a lista
   dos que ela não responde e o número do Jean continuam antes de tudo.
-- **O contato da secretária fica ativo só enquanto a conversa está viva** (Q-049): 7 dias depois da última mensagem,
+- **O contato da secretária fica ativo só enquanto a conversa está viva** (DEC-103): 7 dias depois da última mensagem,
   ele deixa de estar ativo, e o número fica livre para entrar num orçamento ou numa prospecção (um número só pode estar
   numa missão ativa de cada vez). Se a pessoa voltar a escrever, ela vira ativa de novo, com a conversa guardada.
 
@@ -31,7 +30,7 @@ aprovar o desenho e para quem constrói. Segue o método de [LEIA-ME.md](LEIA-ME
 | O que ela pode dizer do Jean | "que ele trabalha com automação residencial e software" | `missoes.pode_dizer` |
 | A janela de atendimento | "todo dia, das 8h às 20h"; fora dela, a resposta espera na fila até a janela abrir (trava 2) | `missoes.janela` |
 | O que ela faz com cada assunto | "orçamento de cliente da AVX: passa como recado de cliente; vendedor: agradece e não passa" | o manual da secretária |
-| A agenda | qual agenda, e o que ela pode fazer nela (Q-050) | a credencial e o manual |
+| A agenda | a Google Agenda do Jean: no Projeto, pelo conector dele; pelo WhatsApp, por uma credencial própria (DEC-102) | a credencial e o manual |
 | Como passar os recados | na hora, ou num resumo (DEC-088) | `avisos_preferencias` |
 
 ## 3. Atender quem procura o Jean (no n8n)
@@ -54,7 +53,7 @@ flowchart TD
   LE --> AV
 ```
 
-- **O recado** vai ao Jean no aviso (Q-054): o nome que a pessoa deu, o assunto e a urgência, num resumo de até 200
+- **O recado** vai ao Jean no aviso (DEC-103): o nome que a pessoa deu, o assunto e a urgência, num resumo de até 200
   letras escrito pela IA e marcado como recado de terceiro; o texto inteiro fica na "Ler conversa". O recado urgente
   ("é urgente", "preciso falar hoje") avisa na hora, mesmo com "só no resumo".
 - **Ela não promete pelo Jean:** nem prazo de retorno, nem preço, nem presença; diz que passa o recado (trava 32).
@@ -65,7 +64,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  P["O Jean pede, no Projeto ou pelo WhatsApp dele: me lembra amanhã às 9h de ligar para o fornecedor"] --> C["Comando lembrete (Q-051): o texto, o dia e a hora"]
+  P["O Jean pede, no Projeto ou pelo WhatsApp dele: me lembra amanhã às 9h de ligar para o fornecedor"] --> C["Comando lembrete (DEC-103): o texto, o dia e a hora"]
   C --> G[("Grava o lembrete")]
   G --> R["Relógio do n8n, a cada minuto"]
   R --> H{"Chegou a hora?"}
@@ -77,14 +76,14 @@ flowchart TD
 - O lembrete é **só para o Jean**: ela nunca manda lembrete a terceiro por conta própria (o lembrete a um fornecedor é
   o do orçamento, dentro da missão).
 - O texto do lembrete é do Jean e vai só para ele; fica no banco até ser dado e mais 30 dias.
-- **É um comando novo** (Q-051): a lista fechada do ADR 0009 muda pelo orquestrador antes da construção.
+- **É um comando novo** (DEC-103), que o ADR 0009 já tem na lista fechada.
 - Pelo WhatsApp do Jean, o lembrete roda na hora (não envia nada a ninguém além dele).
 
 ## 5. A agenda do Jean
 
 ```mermaid
 flowchart TD
-  Q["Alguém quer um horário com o Jean, ou o Jean pede para marcar"] --> L["Ela lê só livre e ocupado na agenda do Jean (Q-050)"]
+  Q["Alguém quer um horário com o Jean, ou o Jean pede para marcar"] --> L["Ela lê só livre e ocupado na agenda do Jean (DEC-102)"]
   L --> PR["Propõe até 3 horários livres, dentro das regras do briefing"]
   PR --> E{"A pessoa escolheu um?"}
   E -->|"não"| PR
@@ -98,15 +97,15 @@ flowchart TD
   nunca conta a terceiros o que ele faz (trava 33).
 - **Ela marca numa agenda própria**, uma agenda "Maria Luísa" criada por ela dentro da conta do Jean, que ele vê junto
   com a dele. Na agenda do Google, isso são duas permissões separadas: uma que só lê livre e ocupado, e outra que só
-  mexe nas agendas que o próprio aplicativo criou (Q-050). Assim, nem a credencial consegue ler os compromissos dele.
-- **Nada entra na agenda sem o "pode" do Jean** (Q-050): a marcação fica pendente por 24 horas; para confirmar, o Jean
+  mexe nas agendas que o próprio aplicativo criou (DEC-102). Assim, nem a credencial consegue ler os compromissos dele.
+- **Nada entra na agenda sem o "pode" do Jean** (DEC-102): a marcação fica pendente por 24 horas; para confirmar, o Jean
   pede no Projeto ou pelo WhatsApp, e o servidor pede o "pode" dele, que vale 15 minutos, como as ordens (trava 29, DEC-097).
   Confirmar a marcação é um comando novo, que muda a lista fechada do ADR 0009, pelo orquestrador. Horários
   pré-autorizados ("terças à tarde para clientes da AVX") só por DEC nova.
 
 ## 6. Os contatos do Jean (quem é quem)
 
-- **Por padrão, sem lista** (Q-052): quem escreve se apresenta, e ela anota no recado. Ela não guarda uma agenda de
+- **Por padrão, sem lista** (DEC-103): quem escreve se apresenta, e ela anota no recado. Ela não guarda uma agenda de
   contatos do Jean.
 - **Se o Jean quiser uma lista** de quem é quem (o sócio, o contador, a escola dos filhos), ela guarda só o nome, a
   relação e o que pode dizer a cada um, ligados ao número embaralhado (HMAC), mudados só pelo Jean, por um comando, e
@@ -128,7 +127,7 @@ viram PR.
 | Atender | o manual da secretária, só esta conversa, a lista dos que ela não responde, os bloqueios | `mensagens`, `contatos` (quem procurou, com a origem "procurou o Jean"), `recados` |
 | Recado | o resumo | o aviso ao Jean |
 | Lembrete | `lembretes` | o aviso ao Jean |
-| Agenda | livre e ocupado (Q-050) | `marcacoes` (pendentes), o evento na agenda, depois do "pode" |
+| Agenda | livre e ocupado (DEC-102) | `marcacoes` (pendentes), o evento na agenda, depois do "pode" |
 | Relatório do mês | os recados, as conversas (no Projeto, como texto de terceiro) | nada |
 
 **A origem de quem procura** (trava 18): quem escreve para ela vira contato com a origem `procurou_o_jean` e a base
@@ -140,6 +139,5 @@ um lembrete, confirmar um horário (o "pode") ou ler o relatório do mês.
 
 ## Questões abertas para o Jean
 
-As da secretária estão em [questoes-abertas.md](../questoes-abertas.md): Q-049 (quem cai na secretária), Q-050 (a
-agenda), Q-051 (o comando de lembrete), Q-052 (os contatos do Jean), Q-053 (as sugestões para o manual) e Q-054 (o
-recado no aviso).
+Nenhuma. As da secretária foram respondidas: a DEC-102 (a agenda) e a DEC-103 (quem cai na secretária, o lembrete, os
+contatos do Jean, as sugestões para o manual e o recado no aviso).

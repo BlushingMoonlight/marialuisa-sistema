@@ -10,127 +10,16 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-055**.
+Próximo número livre: **Q-056**.
 
 ## Em aberto
 
-As questões do desenho da prospecção e da secretária (DEC-091), de 02/12/2026. Cada uma vem de
-[fluxo/prospeccao.md](fluxo/prospeccao.md) ou de [fluxo/secretaria.md](fluxo/secretaria.md) e traz uma sugestão. As
-fontes, com a data, estão no fim.
+### Q-055 — O claim da AVX com travessão, na mensagem dela
 
-**A prospecção**
-
-### Q-041 — De onde vêm os prospects?
-
-O Projeto precisa de uma lista de empresas com o telefone público. Opções,
-consultadas em 02/12/2026:
-
-- **a API de lugares do Google** (Places API, a busca por texto): os dados oficiais do Google Maps (o nome, o
-  telefone, o site, o endereço, o horário). Na tabela de preços do Google, a busca por texto com o telefone e o site
-  (o nível "Enterprise") tem 1.000 chamadas grátis por mês e custa US$ 35 por mil depois; cada chamada traz até 20
-  empresas. Uma missão de 40 empresas cabe com folga no grátis. Pede uma conta no Google Cloud com cartão;
-- **a SerpAPI**: o mesmo Google Maps, raspado da página. Na página de preços dela, 250 buscas grátis por mês, US$ 25
-  por mês para mil e US$ 75 para cinco mil. Mais simples de começar, mas depende de raspar o Google, o que os termos
-  do Google não permitem;
-- **a busca na web do próprio Projeto** (a do app do Claude): sem custo nem chave, mas sem uma lista estruturada, com
-  telefone faltando e mais trabalho do Jean para conferir.
-
-**Sugestão:** a API de lugares do Google, numa **ferramenta nova só de leitura** ("Buscar empresas") no conector da
-leitura do Projeto (o workflow 18), que não grava nada; ela muda o item 3 do ADR 0009, pelo orquestrador. A chave fica
-numa credencial do n8n, com um teto de gasto no Google Cloud. Dois cuidados: os termos da Google Maps Platform permitem
-guardar o identificador do lugar e limitam guardar o resto do conteúdo, então a construção confere os termos antes de
-gravar o nome e o telefone no banco; e muitos telefones do Google Maps são fixos, então o servidor confere se o número
-tem WhatsApp antes de mandar.
-
-### Q-042 — Só empresas, ou pessoas físicas também?
-
-**Sugestão:** só quem anuncia o serviço publicamente: a
-empresa, ou o profissional liberal que publicou o telefone para ser procurado pelo trabalho (muitos arquitetos, por
-exemplo, são pessoa física ou MEI). O telefone do profissional liberal é dado pessoal: vale o legítimo interesse, com a
-saída na primeira mensagem. Nunca o celular pessoal achado fora disso.
-
-### Q-043 — O limite por dia e o ritmo
-
-As fontes (quase todas de fornecedores, e em desacordo entre si) dizem que a
-mensagem a frio de um número novo é o que mais leva ao bloqueio, e falam em começar com 20 a 50 por dia, subindo
-devagar. **Sugestão:** 15 mensagens a frio por dia na primeira semana, mais 10 por semana sem sinal ruim, teto de 50;
-de 4 a 9 minutos (ao acaso) entre duas; só em dia útil, das 9h às 17h e no horário da empresa; pausa automática com
-3 pedidos de saída no mesmo dia, com o número caído ou com o aviso de bloqueio do WhatsApp. As respostas não contam.
-**O risco, com clareza:** os termos e as diretrizes do WhatsApp proíbem mensagem em massa e automática, e a Evolution
-não é um cliente oficial; o limite diminui a chance, mas não a zera, e o bloqueio pode ser definitivo.
-
-### Q-044 — Um número ou dois?
-
-**Sugestão:** começar com o mesmo número e o limite baixo; se a prospecção crescer, um
-segundo número da BR DID, só para ela, num segundo celular, para um bloqueio não levar o orçamento e a secretária.
-Com um número só, um bloqueio definitivo leva as três missões juntas.
-
-### Q-045 — Como ela se apresenta na mensagem a frio?
-
-**Sugestão:** o nome dela e o negócio ("Sou a Maria Luísa, da
-AVX"), por que escolheu aquela empresa, a oferta em uma frase e a saída ("se não quiser receber mais, é só me
-dizer"). Ela não se anuncia como IA na primeira mensagem e nunca nega ser IA (DEC-033).
-
-### Q-046 — "Não tenho interesse"
-
-**Sugestão:** não é a palavra de saída: ela agradece, encerra o contato naquela
-missão, sem lembrete, e o número não volta numa prospecção do mesmo negócio por 6 meses. "Pare" e "não quero mais
-mensagens" continuam bloqueando para sempre.
-
-### Q-047 — O que vira lead, e o que ela faz com ele?
-
-**Sugestão:** é lead quem pede proposta, preço, reunião ou
-visita, ou diz que tem a necessidade; o briefing pode mudar o critério. Ela pergunta o melhor horário e o jeito de
-falar, avisa o Jean na hora com um resumo, e quem segue é ele; ela não marca reunião pelo Jean até a agenda da
-secretária existir.
-
-### Q-048 — O "Não me Ligue" na prospecção
-
-A DEC-024 deixou a consulta de lado para o orçamento. **Sugestão:** manter
-(ela não consulta), com o risco escrito maior na prospecção, e reduzido pela Q-042 (só empresas).
-
-**A secretária**
-
-### Q-049 — Quem cai na secretária?
-
-**Sugestão:** quem escreve para o número dela e não é contato de uma missão aberta
-(hoje, essa pessoa não recebe resposta). O Jean passa a dar o número dela como o da secretária dele. O contato da
-secretária fica ativo só por 7 dias depois da última mensagem, para o número poder entrar num orçamento ou numa
-prospecção depois (um número só pode estar numa missão ativa de cada vez).
-
-### Q-050 — Qual agenda, e o que ela pode fazer nela?
-
-**Sugestão:** a agenda do Google do Jean (se for outra, diga qual), com duas permissões separadas: uma que só lê livre e
-ocupado da agenda principal e outra que só mexe numa agenda "Maria Luísa" criada por ela na conta dele, que ele vê
-junto com a dele. Assim, nem a credencial lê os compromissos dele. Ela propõe até 3 horários; a marcação fica pendente
-por 24 horas e só entra com a confirmação do Jean, com um código de 15 minutos, como as ordens do WhatsApp. Confirmar a
-marcação é um comando novo, que muda a lista fechada do ADR 0009, pelo orquestrador.
-
-### Q-051 — O comando de lembrete
-
-Lembrar o Jean é um comando novo, que muda a lista fechada do ADR 0009.
-**Sugestão:** "lembrete" (o texto, o dia e a hora), pelo Projeto e pelo WhatsApp dele, avisado no WhatsApp dele na
-hora; pelo WhatsApp, roda na hora (só manda para ele).
-
-### Q-052 — Os contatos do Jean
-
-**Sugestão:** começar sem lista (quem escreve se apresenta e ela anota no recado); se o
-Jean quiser uma lista de quem é quem, o nome, a relação e o que ela pode dizer, ligados ao número embaralhado,
-mudados só por ele.
-
-### Q-054 — O recado no aviso
-
-Os avisos não levam texto de conversa (DEC-078). **Sugestão:** o recado leva o nome que a
-pessoa deu, o assunto e a urgência, num resumo de até 200 letras escrito pela IA e marcado como recado de terceiro; o
-texto inteiro fica na "Ler conversa". O recado urgente avisa na hora, mesmo com "só no resumo".
-
-**As três missões**
-
-### Q-053 — Como a sugestão aprovada vira PR?
-
-O Projeto não tem o conector do GitHub (DEC-019). **Sugestão:** o Projeto
-escreve as sugestões aprovadas num texto pronto; o Jean o manda ao orquestrador, que abre a sessão do Claude Code
-para o PR no manual.
+O padrão de marca da AVX (o `CLAUDE.md` do `avxautomacao`) manda copiar literalmente "processamento 100% local — a casa
+funciona com ou sem internet", com o travessão. A trava 36 (DEC-098) tira o travessão de toda mensagem dela e põe uma
+vírgula no lugar. **Sugestão:** na mensagem dela pelo WhatsApp, a vírgula ("processamento 100% local, a casa funciona
+com ou sem internet"); no site, continua o travessão. Vem de [fluxo/prospeccao.md](fluxo/prospeccao.md).
 
 ## Respondidas
 
@@ -174,6 +63,20 @@ para o PR no manual.
 - Q-038 → DEC-073 (construir tudo já, em dois PRs, com o número conectado no fim)
 - Q-039 → DEC-076 (o número da BR DID não recebe SMS: o caminho próprio da BR DID para o WhatsApp)
 - Q-040 → DEC-077 (o WhatsApp dela num celular antigo do Jean)
+- Q-041 → DEC-100 (a busca de empresas pela SerpAPI)
+- Q-042 → DEC-103 (só quem anuncia o serviço publicamente)
+- Q-043 → DEC-101 (o ritmo é o do Jean; a única pausa automática é a do número caído)
+- Q-044 → DEC-101 (o mesmo número para tudo)
+- Q-045 → DEC-103 (como ela se apresenta)
+- Q-046 → DEC-103 ("não tenho interesse": 6 meses sem voltar ao negócio)
+- Q-047 → DEC-103 (o lead)
+- Q-048 → DEC-103 (sem o "Não me Ligue")
+- Q-049 → DEC-103 (quem cai na secretária)
+- Q-050 → DEC-102 (a Google Agenda do Jean)
+- Q-051 → DEC-103 (o comando de lembrete)
+- Q-052 → DEC-103 (começar sem a lista de contatos)
+- Q-053 → DEC-103 (o Projeto escreve, o Jean manda ao orquestrador)
+- Q-054 → DEC-103 (o recado no aviso)
 
 ## Fontes
 
@@ -222,3 +125,11 @@ para o PR no manual.
 - Lei 17.334/2021 e o "Não me Ligue" com WhatsApp e SMS (DEC-024): [Teletime, 12/03/2021](https://teletime.com.br/12/03/2021/lei-estadual-inclui-sms-e-whatsapp-em-cadastro-nao-me-ligue-do-procon-sp/)
   e [Canaltech](https://canaltech.com.br/legislacao/procon-sp-amplia-lei-e-proibe-telemarketing-por-sms-ou-whatsapp-180681/),
   consultados em 01/12/2026.
+- **O teste A/B na abordagem a frio** (consultadas em 02/12/2026; fontes de fornecedores, opinião): a conta do tamanho
+  da amostra (cerca de 1.500 mensagens por versão, com 3% de resposta e uma melhora de 20%) e o alerta de que 50 a 200
+  por versão podem dar um vencedor falso, na [Instantly](https://www.instantly.ai/blog/email-sequence-a-b-testing-a-guide-to-statistically-valid-experiments/)
+  e na [Woodpecker](https://www.woodpecker.co/cold-email-ab-test-calculator/); a análise das objeções nas conversas
+  (a frequência e a ligação com a perda), na [Rework](https://resources.rework.com/libraries/ai-for-sales-operations/objection-mining-buyer-pushback).
+- **A abordagem a frio pelo WhatsApp** (consultadas em 02/12/2026; fontes de fornecedores, opinião): mensagem curta,
+  com uma pergunta no fim, e a cadência em vez da mensagem única, na [SocialHub](https://www.socialhub.pro/blog/prospeccao-ativa-whatsapp-outbound-scripts-leads-frios-2026/)
+  e na [Agendor](https://www.agendor.com.br/blog/prospecao-ativa-whatsapp/).
