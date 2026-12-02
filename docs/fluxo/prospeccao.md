@@ -159,8 +159,11 @@ do nicho no lugar do manual de orçamento.
 
 ```mermaid
 flowchart TD
-  R["Resposta do prospect"] --> P{"As palavras fixas: sair, pessoa ou robô, para quem é"}
-  P -->|"sair"| BL[("Bloqueio para sempre, confirmação, fim")]
+  R["Resposta do prospect"] --> S{"Pediu para sair?"}
+  S -->|"sim"| BL[("Bloqueio para sempre, confirmação, fim")]
+  S -->|"não"| TT{"Chegou ao teto de respostas a ele?"}
+  TT -->|"sim"| TTA["Guarda e não responde; aviso ao Jean, uma vez por dia"]
+  TT -->|"não"| P{"As palavras fixas: pessoa ou robô, para quem é"}
   P -->|"robô ou para quem"| FX["Resposta fixa, com o negócio"]
   P -->|"nada disso"| IA["IA das conversas, com o manual e o roteiro do nicho"]
   IA --> Q{"Em que pé ele está?"}

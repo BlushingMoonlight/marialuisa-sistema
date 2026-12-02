@@ -394,8 +394,8 @@ Pelo WhatsApp, o pedido de horário vira recado (o nome, o assunto e a sugestão
 recado do Jean na secretária, com o "pode" dele (trava 29). O lembrete só avisa o Jean. O teste
 `23_lembretes_e_agenda.sql` e o `testes/n8n/chamados.mjs` conferem.
 
-**41. Um teto de respostas por contato** (DEC-115). Nenhum laço de mensagens sem freio: acima de 20 respostas a um
-contato na última hora ou de 60 no último dia (as da IA e as fixas), ela não responde e não chama a IA; a mensagem fica
+**41. Um teto de respostas por contato** (DEC-115). Nenhum laço de mensagens sem freio: ao chegar a 20 respostas a um
+contato na última hora ou a 60 no último dia (as da IA e as fixas), ela não responde e não chama a IA; a mensagem fica
 guardada e o Jean é avisado uma vez por dia por contato (`ml.passou_do_teto` na `ml.receber_mensagem` e de novo na
 `ml.gravar_resposta`). A saída (trava 1) vale sempre, acima do teto também. O teste `24_teto_de_respostas.sql` confere.
 

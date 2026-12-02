@@ -40,8 +40,11 @@ Projeto, sem Google no n8n dela (DEC-114).
 flowchart TD
   M["Mensagem de quem não está em missão aberta, fora de grupo"] --> SE{"A secretária está ligada?"}
   SE -->|"não"| FORA["Como hoje: nenhuma resposta, nem a confirmação de saída; o Jean fica sabendo uma vez por dia"]
-  SE -->|"sim"| T{"As palavras fixas de sempre: sair, pessoa ou robô"}
-  T -->|"sair"| BL[("Bloqueio para sempre, confirmação")]
+  SE -->|"sim"| S{"Pediu para sair?"}
+  S -->|"sim"| BL[("Bloqueio para sempre, confirmação")]
+  S -->|"não"| TT{"Chegou ao teto de respostas a ela?"}
+  TT -->|"sim"| TTA["Guarda e não responde; aviso ao Jean, uma vez por dia"]
+  TT -->|"não"| T{"As palavras fixas de sempre: pessoa ou robô"}
   T -->|"pessoa ou robô"| FX["Resposta fixa: uma assistente virtual, uma IA, do Jean"]
   T -->|"nada disso"| IA["IA das conversas, com o manual da secretária, a qualquer hora"]
   IA --> A{"Qual o assunto?"}

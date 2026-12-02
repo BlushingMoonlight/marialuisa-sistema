@@ -26,14 +26,17 @@ registro da ideia).
 02/12/2026. Correção do item 1 da revisão independente da Fase 2 (no commit c5c1901, reproduzida num Postgres de
 teste: 40 mensagens automáticas seguidas receberam 40 respostas).
 
-- **O teto:** 20 respostas por contato na última hora e 60 no último dia (as respostas da IA e as fixas, as que saem
-  fora de lote). Acima dele, ela não responde: a mensagem fica guardada, a IA nem é chamada (nem o áudio é transcrito),
+- **O teto:** ao chegar a 20 respostas a um contato na última hora ou a 60 no último dia (as respostas da IA e as
+  fixas, as que saem fora de lote; os lotes, como o recado do Jean, não contam), ela para de responder: a mensagem fica guardada, a IA nem é chamada (nem o áudio é transcrito),
   e o Jean recebe o aviso `teto_de_respostas` uma vez por dia por contato (`ml.passou_do_teto`, `ml.avisar_teto`,
   `sql/016`). A resposta que a IA escreveu enquanto o contato passava do teto também não sai.
 - **Vale para as três missões** (o orçamento, a prospecção e a secretária). **A saída continua valendo sempre:** o
   "pare" acima do teto bloqueia o número como antes.
-- Uma pessoa de verdade raramente passa de 20 trocas numa hora; se acontecer, o Jean lê a conversa no Projeto e segue
-  por um recado. A trava 41 junta a regra; o teste `24_teto_de_respostas.sql` confere.
+- **Acima do teto, as palavras fixas também param** (o "quero fechar" não vira aviso), de propósito: do outro lado
+  quase sempre é um robô. O aviso do teto nunca apaga outro aviso da mesma resposta (o "quer fechar" vai antes, e o do
+  teto sai na vez seguinte), e os números citados na mensagem guardada continuam anotados (travas 9 e 24).
+- Os números 20 e 60 são a sugestão desta correção: uma pessoa de verdade raramente passa de 20 trocas numa hora; se
+  acontecer, o Jean lê a conversa no Projeto e segue por um recado. Mudam por PR, se o Jean quiser outros. A trava 41 junta a regra; o teste `24_teto_de_respostas.sql` confere.
 
 ## DEC-114 — A agenda só pelo Projeto: sem Google no n8n dela
 

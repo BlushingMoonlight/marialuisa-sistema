@@ -5,7 +5,7 @@
 -- Quem usa: o 20 (ml.receber_mensagem, pela ml.receber_e_atender) e o 21 (ml.gravar_resposta).
 -- Pode rodar de novo: sim. IF NOT EXISTS e CREATE OR REPLACE.
 -- O que muda:
---   (1) o teto: 20 respostas por contato na última hora e 60 no último dia (as respostas da IA e as fixas, as que saem
+--   (1) o teto: ao chegar a 20 respostas a um contato na última hora ou a 60 no último dia (as respostas da IA e as fixas, as que saem
 --       fora de lote); acima dele, ela não responde (nem a IA é chamada) e o Jean é avisado uma vez por dia por contato;
 --   (2) vale para a secretária, o orçamento e a prospecção; a saída (o opt-out) continua valendo sempre;
 --   (3) a ml.receber_mensagem e a ml.gravar_resposta do 013, com o teto (o resto igual).
@@ -38,7 +38,7 @@ AS $fn$
   WHERE m.contato_id = p_contato AND m.direcao = 'saida' AND m.lote_id IS NULL
     AND m.estado <> 'descartada' AND m.criada_em > now() - interval '1 day';
 $fn$;
-COMMENT ON FUNCTION ml.passou_do_teto(bigint) IS 'Workflows 20 e 21: o contato passou de 20 respostas na última hora ou de 60 no último dia (DEC-115).';
+COMMENT ON FUNCTION ml.passou_do_teto(bigint) IS 'Workflows 20 e 21: o contato chegou a 20 respostas na última hora ou a 60 no último dia (DEC-115).';
 
 -- Avisa uma vez por dia por contato: devolve true só na primeira vez do dia.
 CREATE OR REPLACE FUNCTION ml.avisar_teto(p_contato bigint)
@@ -131,12 +131,15 @@ BEGIN
     RETURN jsonb_build_object('acao', 'nada');
   END IF;
 
-  -- O teto de respostas por contato (DEC-115): passou de 20 respostas na última hora ou de 60 no último dia, a mensagem
+  -- O teto de respostas por contato (DEC-115): chegou a 20 respostas na última hora ou a 60 no último dia, a mensagem
   -- fica guardada, ela não responde (nem a IA, nem a resposta fixa, nem o áudio é transcrito) e o Jean é avisado uma vez
   -- por dia por contato. A saída (acima) continua valendo sempre.
+  -- O contato fica preso enquanto esta mensagem é decidida: duas ao mesmo tempo não passam juntas do teto.
+  PERFORM 1 FROM ml.contatos WHERE id = k.id FOR UPDATE;
   IF ml.passou_do_teto(k.id) THEN
     INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado)
     VALUES (k.id, v_pessoa, 'entrada', v_texto, v_tipo, 'recebida');
+    PERFORM ml.anotar_citados(p_citados);                                                       -- travas 9 e 24
     RETURN jsonb_build_object('acao', 'nada', 'contato_id', k.id, 'missao_id', k.missao_id,
                               'aviso', CASE WHEN ml.avisar_teto(k.id) THEN 'teto_de_respostas' END);
   END IF;
@@ -196,6 +199,7 @@ DECLARE
   v_texto  text := NULLIF(btrim(COALESCE(p_texto, '')), '');
   v_aviso  text;
   v_fila   bigint;
+  v_teto   boolean := false;
 BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
@@ -216,9 +220,10 @@ BEGIN
   END IF;
   IF length(v_texto) > 4000 THEN RETURN jsonb_build_object('ok', false, 'motivo', 'resposta_longa'); END IF;
   -- O teto de respostas (DEC-115), de novo aqui: a resposta que a IA escreveu enquanto o contato passava do teto não sai.
+  -- O aviso do teto vai no fim, só se não houver outro (o "quer fechar" vem antes, e o do teto sai na vez seguinte).
   IF v_texto IS NOT NULL AND ml.passou_do_teto(k.id) THEN
     v_texto := NULL;
-    IF ml.avisar_teto(k.id) THEN v_aviso := 'teto_de_respostas'; END IF;
+    v_teto := true;
   END IF;
   IF v_texto IS NOT NULL THEN v_fila := ml.enfileirar_resposta(k.id, v_texto, 'texto'); END IF;
 
@@ -245,7 +250,7 @@ BEGIN
      AND NOT (k.estado IN ('quer_fechar', 'precisa_do_jean', 'lead') AND p_estado IN ('respondeu', 'proposta_recebida', 'interessado', 'sem_interesse'))
      AND NOT (k.estado IN ('proposta_recebida', 'interessado') AND p_estado = 'respondeu') THEN
     UPDATE ml.contatos SET estado = p_estado WHERE id = k.id;
-    IF p_estado IN ('quer_fechar', 'precisa_do_jean', 'lead') THEN v_aviso := COALESCE(v_aviso, p_estado); END IF;
+    IF p_estado IN ('quer_fechar', 'precisa_do_jean', 'lead') THEN v_aviso := p_estado; END IF;
     -- Mudou de ideia (interessado ou lead depois de dizer não): sai da lista do não.
     IF p_estado IN ('interessado', 'lead') AND mi.negocio IS NOT NULL THEN
       DELETE FROM ml.sem_interesse WHERE numero_hmac = k.numero_hmac AND negocio = mi.negocio;
@@ -256,6 +261,7 @@ BEGIN
       ON CONFLICT (numero_hmac, negocio) DO UPDATE SET ate = EXCLUDED.ate;
     END IF;
   END IF;
+  IF v_teto AND v_aviso IS NULL AND ml.avisar_teto(k.id) THEN v_aviso := 'teto_de_respostas'; END IF;
   RETURN jsonb_build_object('ok', true, 'missao_id', mi.id, 'na_fila', v_fila, 'aviso', v_aviso);
 END
 $fn$;

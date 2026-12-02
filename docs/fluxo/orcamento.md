@@ -167,7 +167,9 @@ flowchart TD
   CF -->|"não"| CFN["Sem confirmação; o bloqueio já vale"]
   O -->|"não"| D{"É um contato de missão ativa?"}
   D -->|"não"| FORA["Não responde; registra que houve mensagem e o Jean fica sabendo"]
-  D -->|"sim"| H{"Perguntou se é pessoa ou robô?"}
+  D -->|"sim"| TT{"Chegou ao teto de respostas a ele: 20 na última hora ou 60 no dia?"}
+  TT -->|"sim"| TTA["Guarda a mensagem e não responde; aviso ao Jean, uma vez por dia por contato"]
+  TT -->|"não"| H{"Perguntou se é pessoa ou robô?"}
   H -->|"sim"| HF["Resposta fixa: é uma assistente virtual, uma IA, que trabalha para o em_nome_de"]
   HF --> HJ{"O contato quer falar com o Jean?"}
   HJ -->|"sim"| AV1["Aviso ao Jean: precisa de você"]
@@ -188,6 +190,10 @@ flowchart TD
   SAI --> G
 ```
 
+- **O teto de respostas** (DEC-115, trava 41): ao chegar a 20 respostas a um contato na última hora ou a 60 no dia
+  (as da IA e as fixas), ela não responde mais a ele por enquanto, nem chama a IA; a mensagem fica guardada e o Jean é
+  avisado uma vez por dia. A saída, antes do teto, vale sempre. Nenhum laço de mensagens sem freio, nem com um robô do
+  outro lado.
 - **O número do Jean** (DEC-061): o papel do Jean vem só da comparação exata do número normalizado com o que está no
   Dokploy (`ML_JEAN_WHATSAPP`), e só em conversa individual (num grupo, ele é um membro comum). Mensagem só com o
   identificador interno do WhatsApp (LID), sem o telefone, não ganha o papel, e o Jean recebe o aviso "ordem sua não
@@ -253,7 +259,7 @@ Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, `proposta_re
 
 ```mermaid
 flowchart LR
-  EV["Evento: quer fechar, precisa do Jean, mensagem retida, número caiu, IA mudou, parecer pronto, outro"] --> TR{"É aviso de trava: número caiu, mensagem retida ou IA mudou?"}
+  EV["Evento: quer fechar, precisa do Jean, mensagem retida, número caiu, IA mudou, teto de respostas, parecer pronto, outro"] --> TR{"É aviso de trava: número caiu, mensagem retida, IA mudou ou teto de respostas?"}
   TR -->|"sim"| N{"Número dela no ar?"}
   TR -->|"não"| PR{"O Jean disse como quer ser avisado?"}
   PR -->|"sim"| SEG["Segue a preferência: na hora, no resumo ou não avisa"]
@@ -271,7 +277,8 @@ flowchart LR
   "resumo" e a hora ("resumo às 18h"; sem hora, às 18h) pedem o resumo do dia, só com a contagem por estado; "não me
   avise" e "só no resumo" seguram quer fechar, precisa do Jean, mensagem depois do parecer e parecer pronto. Os de
   trava vão sempre. Sem preferência, ela avisa na hora (DEC-088).
-- "Número caiu" e "mensagem retida" são travas, não preferência: avisam sempre (DEC-023).
+- "Número caiu", "mensagem retida" e "teto de respostas" são travas, não preferência: avisam sempre (DEC-023,
+  DEC-115).
 - "IA mudou" também avisa sempre, uma vez cada (DEC-069): os créditos do Claude passaram de 80%; os créditos acabaram e
   a OpenAI assumiu; os créditos voltaram e o Claude assumiu; a OpenAI também parou.
 - O aviso diz o que aconteceu e o que o Jean pode fazer no Projeto. Não leva a conversa.
