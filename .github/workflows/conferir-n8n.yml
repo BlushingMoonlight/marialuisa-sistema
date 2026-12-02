@@ -63,3 +63,5 @@ jobs:
         run: node testes/n8n/tempo.mjs
       - name: Testar quem volta (DEC-140)
         run: node testes/n8n/quem_volta.mjs
+      - name: Testar quem chega por indicação (DEC-141)
+        run: node testes/n8n/indicacao.mjs

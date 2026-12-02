@@ -77,6 +77,9 @@ flowchart TD
   conversas anteriores (a missão, o estado, o combinado, as últimas mensagens), dentro do bloco de terceiro, e ela
   retoma o assunto. Sem a secretária ligada, o Jean recebe o aviso "voltou a escrever", com o nome da missão antiga,
   sem o texto.
+- **Quem chega por indicação** (DEC-141): ela pergunta quem indicou e o que a pessoa procura; a origem vira "indicação
+  de terceiro". Se o assunto é da AVX ou do RXSync, a conversa segue o manual de vendas e o do negócio, e quem topa
+  falar com o Jean vira lead, com a ficha de passagem ao Jean no lugar do recado.
 - **O recado avulso do Jean** (DEC-125): pelo WhatsApp dele, ele pede um recado a um número novo; com o sim dele, o
   contato entra na secretária, com a origem "indicação do Jean", e o recado sai na hora. A resposta da pessoa é atendida
   aqui, como a de quem escreve. Sem a secretária ligada, o recado não sai.
@@ -151,7 +154,7 @@ As aprovadas, o Projeto escreve num bloco pronto, que o Jean manda ao orquestrad
 | Passo | Lê | Grava |
 | --- | --- | --- |
 | Criar a secretária | o briefing | `missoes` (o papel `secretaria`), `avisos_preferencias` |
-| Atender | o manual da secretária, esta conversa e as anteriores do mesmo número noutras missões (DEC-140), a lista dos que ela não responde, os bloqueios | `mensagens`, `contatos` (quem procurou, com a origem "procurou o Jean"), `recados` |
+| Atender | o manual da secretária, esta conversa e as anteriores do mesmo número noutras missões (DEC-140), a lista dos que ela não responde, os bloqueios | `mensagens`, `contatos` (quem procurou, com a origem "procurou o Jean" ou, se disse que foi indicado, "indicação de terceiro" e o negócio, DEC-141), `recados`, a ficha de passagem do lead da AVX ou do RXSync |
 | Recado | o nome, o assunto e a urgência que a IA anotou | `recados`, o aviso ao Jean |
 | Lembrete | o texto, o dia e a hora | `lembretes`, o aviso ao Jean na hora |
 | Agenda | no WhatsApp, nada (o pedido é recado); no Projeto, a agenda do Jean pelo conector dele | o recado ao Jean; no Projeto, o evento na agenda dele, com a aprovação dele; a resposta à pessoa, pelo recado com o "pode" |

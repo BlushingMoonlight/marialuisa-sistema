@@ -72,3 +72,4 @@ primeiro Merge.
 | [025_vendas.sql](025_vendas.sql) | `fichas_passagem` (6 meses) e `gravar_ficha` (DEC-137); `conferir_venda` (trava 42) e a `fila_para_enviar` com ela; a `contexto_da_resposta` com o manual de vendas e o do negócio na prospecção (DEC-128) |
 | [026_tempo.sql](026_tempo.sql) | A `contexto_da_resposta` com o momento exato de cada mensagem ("em"), para a noção de tempo (DEC-139) |
 | [027_quem_volta.sql](027_quem_volta.sql) | `historico_do_numero`; a `receber_e_atender` com o aviso "voltou a escrever"; a `contexto_da_resposta` com as conversas anteriores na secretária (DEC-140) |
+| [028_indicacao.sql](028_indicacao.sql) | A origem "indicação de terceiro" e `contatos.negocio_interesse`; `marcar_indicacao`; a `contexto_da_resposta`, a `gravar_resposta`, a `gravar_ficha`, a `conferir_venda` e a `fila_para_enviar` com a venda na secretária por indicação; a `ler_estado` com a marca do nome (DEC-141) |

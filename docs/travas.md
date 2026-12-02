@@ -209,7 +209,9 @@ da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe 
 "Evolution (instância maria-luisa)". O `conferir_n8n.mjs` reprova chamada às rotas que pedem a chave geral.
 
 **18. A origem de cada contato** (DEC-010). O banco não aceita contato sem `origem` e `base_legal`; apagar a pedido
-apaga tudo dele, menos o bloqueio.
+apaga tudo dele, menos o bloqueio. Na secretária, quem disse que foi indicado passa de "procurou o Jean" a "indicação de
+terceiro", com quem indicou como a pessoa disse (`ml.marcar_indicacao`, DEC-141): só esse contato, só nessa troca, e
+nenhum contato novo nasce de uma conversa.
 
 **19. Guardar as conversas só 6 meses** (DEC-025, DEC-031, DEC-037). A Evolution dela não guarda as mensagens, os
 contatos, os chats nem o histórico (as variáveis `DATABASE_SAVE_DATA_*` desligadas, passo 1.4 do plano da Fase 2). Uma rotina do banco apaga, 6 meses depois de a missão
