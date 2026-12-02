@@ -12,12 +12,12 @@ BEGIN
   ASSERT ml.limpar_sinais('Mando assim: Oi — voltei') = 'Mando assim, Oi, voltei', 'dois-pontos ou travessão: ' || ml.limpar_sinais('Mando assim: Oi — voltei');
   ASSERT ml.limpar_sinais('Bom dia – tudo bem') = 'Bom dia, tudo bem', 'meia-risca';
   ASSERT ml.limpar_sinais('Ele disse «sim»') = 'Ele disse "sim"', 'aspas angulares';
-  ASSERT ml.limpar_sinais('Voltei… e então...') = 'Voltei. e então', 'reticências: ' || ml.limpar_sinais('Voltei… e então...');
+  ASSERT ml.limpar_sinais('Voltei… e então...') = 'Voltei. e então.', 'reticências: ' || ml.limpar_sinais('Voltei… e então...');
   ASSERT ml.limpar_sinais('Às 08:00 em https://exemplo.invalid') = 'Às 08:00 em https://exemplo.invalid', 'mexeu na hora ou no endereço';
   ASSERT ml.limpar_sinais('Segue:') = 'Segue', 'dois-pontos no fim';
   ASSERT ml.limpar_sinais('Prazo de 10–15 dias') = 'Prazo de 10-15 dias', 'meia-risca entre números';
   ASSERT ml.limpar_sinais(E'Segue a lista:\nitem um') = E'Segue a lista\nitem um', 'vírgula sobrando no fim da linha: ' || ml.limpar_sinais(E'Segue a lista:\nitem um');
-  ASSERT ml.limpar_sinais('Vou ver ...') = 'Vou ver', 'reticências com espaço (o ponto final da última frase sai, DEC-127)';
+  ASSERT ml.limpar_sinais('Vou ver ...') = 'Vou ver.', 'reticências com espaço';
   ASSERT ml.limpar_sinais(NULL) IS NULL, 'texto vazio';
 
   -- A missão: a janela é só amanhã, então agora ela está fora da janela.
@@ -37,7 +37,7 @@ BEGIN
   ASSERT ml.sai_na_hora(a) AND (ml.liberar_envio(a)->>'liberar')::boolean, 'o recado esperou a janela';
   -- O texto sai limpo, e é o limpo que fica gravado.
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.mensagem_id = a;
-  ASSERT f.acao = 'enviar' AND f.texto = 'Oi, o Jean mandou avisar, amanhã ele liga', 'o recado não saiu limpo: ' || COALESCE(f.texto, '');
+  ASSERT f.acao = 'enviar' AND f.texto = 'Oi, o Jean mandou avisar, amanhã ele liga.', 'o recado não saiu limpo: ' || COALESCE(f.texto, '');
   ASSERT (SELECT texto FROM ml.mensagens WHERE id = a) = f.texto, 'o texto gravado não é o limpo';
   PERFORM ml.marcar_enviada(a);
   -- O que o 17 conta: a ordem saiu.

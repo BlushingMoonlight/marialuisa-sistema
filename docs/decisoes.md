@@ -24,9 +24,13 @@ Próximo número livre: **DEC-128**.
   primeira e descarta as outras; a parte retida pela conferência segura as outras; a resposta velha volta à IA uma vez
   só; e o teto (DEC-115) conta a vez de responder, não as mensagens.
 - **As conferências** aceitam o estilo novo (minúscula, "vc", "kkk", sem ponto final) e não deixam passar o proibido:
-  a `ml.limpar_sinais` passa a tirar também o asterisco, o marcador de lista, o "Claro!", "Com certeza!" e "Ótima
-  pergunta!" do começo, o "fico à disposição" do fim e o ponto final da última frase (`ml.limpar_tom`); a conferência
-  de saída continua retendo o emoji e o resto (trava 6).
+  na resposta da IA, o 22 tira também o asterisco, o marcador de lista, o "Claro!", "Com certeza!" e "Ótima pergunta!"
+  do começo, o "fico à disposição" que começa a última frase e o ponto final dela (`ml.limpar_tom`); a conferência de
+  saída continua retendo o emoji e o resto, e confere também a resposta separada inteira (trava 6). O texto do Jean (a
+  primeira mensagem, o recado, o agradecimento, o lembrete) sai como ele aprovou: só a limpeza dos sinais proibidos
+  de sempre, e numa mensagem só.
+- **A parte velha:** a parte 2 ou 3 que passou de 24 horas na fila, com a primeira já entregue, não sai sozinha, e o
+  Jean recebe o aviso de mensagem retida (o contato ficou com metade da resposta).
 - **Antes e depois** (cada "/" é uma mensagem):
 
 | Antes | Depois |

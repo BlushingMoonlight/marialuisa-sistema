@@ -7,24 +7,30 @@ DO $t$
 DECLARE r jsonb; m bigint; k bigint; f bigint; i int; h text := encode(sha256('tom1'::bytea), 'hex');
 BEGIN
   -- O estilo novo passa como está.
-  ASSERT ml.limpar_sinais('tá, vc consegue amanhã de manhã?') = 'tá, vc consegue amanhã de manhã?', 'mexeu no estilo novo';
-  ASSERT ml.limpar_sinais('kkk combinado então') = 'kkk combinado então', 'mexeu no kkk';
+  ASSERT ml.limpar_tom('tá, vc consegue amanhã de manhã?') = 'tá, vc consegue amanhã de manhã?', 'mexeu no estilo novo';
+  ASSERT ml.limpar_tom('kkk combinado então') = 'kkk combinado então', 'mexeu no kkk';
   -- O ponto final da última frase sai; o do meio fica; a pergunta e a exclamação ficam.
-  ASSERT ml.limpar_sinais('Anotei. Vou passar pra ele.') = 'Anotei. Vou passar pra ele', 'o ponto final ficou: ' || ml.limpar_sinais('Anotei. Vou passar pra ele.');
-  ASSERT ml.limpar_sinais('Pode ser às 10h?') = 'Pode ser às 10h?', 'tirou a interrogação';
-  ASSERT ml.limpar_sinais('Ótimo!') = 'Ótimo!', 'tirou a exclamação';
-  ASSERT ml.limpar_sinais('O site é https://exemplo.com.br') = 'O site é https://exemplo.com.br', 'mexeu no endereço';
+  ASSERT ml.limpar_tom('Anotei. Vou passar pra ele.') = 'Anotei. Vou passar pra ele', 'o ponto final ficou: ' || ml.limpar_tom('Anotei. Vou passar pra ele.');
+  ASSERT ml.limpar_tom('Pode ser às 10h?') = 'Pode ser às 10h?', 'tirou a interrogação';
+  ASSERT ml.limpar_tom('Ótimo!') = 'Ótimo!', 'tirou a exclamação';
+  ASSERT ml.limpar_tom('O site é https://exemplo.com.br') = 'O site é https://exemplo.com.br', 'mexeu no endereço';
   -- O molde sai.
-  ASSERT ml.limpar_sinais('Claro! O prazo é de *10 dias* úteis.') = 'O prazo é de 10 dias úteis', 'o molde ficou: ' || ml.limpar_sinais('Claro! O prazo é de *10 dias* úteis.');
-  ASSERT ml.limpar_sinais(E'São três opções\n- cozinha\n- lavabo\n1. sala') = E'São três opções\ncozinha\nlavabo\nsala', 'a lista ficou';
-  ASSERT ml.limpar_sinais('Obrigada pelo retorno. Fico à disposição para quaisquer esclarecimentos.') = 'Obrigada pelo retorno', 'o fico à disposição ficou: ' || ml.limpar_sinais('Obrigada pelo retorno. Fico à disposição para quaisquer esclarecimentos.');
+  ASSERT ml.limpar_tom('Claro! O prazo é de *10 dias* úteis.') = 'O prazo é de 10 dias úteis', 'o molde ficou: ' || ml.limpar_tom('Claro! O prazo é de *10 dias* úteis.');
+  ASSERT ml.limpar_tom(E'São três opções\n- cozinha\n- lavabo\n1. sala') = E'São três opções\ncozinha\nlavabo\nsala', 'a lista ficou';
+  ASSERT ml.limpar_tom('Obrigada pelo retorno. Fico à disposição para quaisquer esclarecimentos.') = 'Obrigada pelo retorno', 'o fico à disposição ficou: ' || ml.limpar_tom('Obrigada pelo retorno. Fico à disposição para quaisquer esclarecimentos.');
   -- O proibido continua não passando.
   ASSERT ml.limpar_sinais('Então seriam 30 dias: 12 mil em 3x…') !~ '[:…]', 'passou dois-pontos ou reticências';
   ASSERT ml.limpar_sinais('é isso — fechado') !~ '—', 'passou o travessão';
   ASSERT (ml.conferir_saida('kkk pode sim 😀', NULL, '{}')->'motivos') ? 'emoji', 'o emoji passou';
   ASSERT (ml.conferir_saida('vc consegue amanhã? kkk', NULL, '{}')->>'ok')::boolean, 'a conferência segurou o estilo novo';
+  -- O "fico à disposição" só sai quando começa a frase; o texto do Jean (lote, recado) não passa pela limpeza de tom.
+  ASSERT ml.limpar_tom('Se precisar de algo mais, fico à disposição.') = 'Se precisar de algo mais, fico à disposição', 'cortou a frase no meio';
+  ASSERT ml.limpar_tom('Obrigado! Fico à disposição.') = 'Obrigado!', 'o fico à disposição ficou';
+  ASSERT ml.limpar_tom(E'ok.\n') = 'ok', 'o ponto antes da quebra de linha ficou';
+  ASSERT ml.limpar_tom(E'Claro!!\n\nok') = 'ok', 'o Claro!! ficou';
+  ASSERT ml.limpar_sinais('Recado do Jean.') = 'Recado do Jean.', 'a limpeza de sempre tirou o ponto final do texto do Jean';
   -- Se a limpeza deixasse a mensagem vazia, fica o texto de antes.
-  ASSERT ml.limpar_sinais('Claro!') = 'Claro!', 'a mensagem ficou vazia';
+  ASSERT ml.limpar_tom('Claro!') = 'Claro!', 'a mensagem ficou vazia';
 
   -- As mensagens separadas.
   PERFORM ml.marcar_numero(true);
@@ -61,6 +67,10 @@ BEGIN
   f := ml.enfileirar_resposta(k, E'oi 😀\n\ntudo certo?', 'texto');
   PERFORM ml.fila_para_enviar(10, '{}');
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND (id = f OR parte_de = f) AND estado = 'retida') = 2, 'a outra parte saiu sem a retida';
+  -- A resposta partida também é conferida inteira: "não sou" / "robô não" não escapa.
+  f := ml.enfileirar_resposta(k, E'não sou\n\nrobô não kkk', 'texto');
+  PERFORM ml.fila_para_enviar(10, '{}');
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND (id = f OR parte_de = f) AND estado = 'retida') = 2, 'a negação partida escapou';
   -- O teto conta a vez de responder: três mensagens de uma resposta contam uma.
   DELETE FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida';
   FOR i IN 1..19 LOOP f := ml.enfileirar_resposta(k, E'a\n\nb\n\nc', 'texto'); END LOOP;
