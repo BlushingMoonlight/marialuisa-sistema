@@ -397,7 +397,8 @@ com o "pode" do Jean (a ordem que espera o "pode", trava 29, ou o comando 51 no 
 antes de marcar, o 53 confere de novo o livre e ocupado. Sem a resposta dele, ela vence e a pessoa fica sabendo. O
 lembrete só avisa o Jean. O `regras_n8n.mjs` reprova o Google ou a credencial fora do 53, outra chamada no 53 e o
 banco no 53 além das regras da agenda, e o vigia desliga (o 53 volta ligado na publicação seguinte do git, porque o 21
-e o 51 o chamam). O teste `23_lembretes_e_agenda.sql` confere.
+e o 51 o chamam). Ponto de atenção: se o 51 parar entre pôr o evento e gravar o resultado, a marcação volta a
+pendente em 10 minutos, e um novo "pode" pode pôr o evento de novo (raro; o Jean apaga o repetido). O teste `23_lembretes_e_agenda.sql` confere.
 
 ## O que já roda na Fase 1
 

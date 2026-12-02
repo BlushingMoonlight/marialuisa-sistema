@@ -37,7 +37,7 @@ BEGIN
   ASSERT r->>'aviso' = 'marcacao_pendente' AND r->>'detalhe' LIKE 'Pessoa Um, %, Reunião sobre a obra', 'a marcação: ' || COALESCE(r::text, 'nulo');
   m := (r->>'marcacao_id')::bigint;
   ASSERT (SELECT estado = 'pendente' AND expira_em <= now() + interval '24 hours' FROM ml.marcacoes WHERE id = m), 'não ficou pendente 24 horas';
-  ASSERT ml.pedir_marcacao(k, livres->>0, 'Reunião sobre a obra', livres) IS NULL, 'avisou duas vezes a mesma marcação';
+  ASSERT ml.pedir_marcacao(k, livres->>0, 'Reunião sobre a obra', livres)->>'ja_pedida' = 'true', 'avisou duas vezes a mesma marcação';
   -- O mesmo horário para outra pessoa, não; e ele aparece como tomado para o 53.
   ASSERT ml.pedir_marcacao(k2, livres->>0, 'Outra', livres) IS NULL, 'marcou duas pessoas no mesmo horário';
   ASSERT jsonb_array_length(ml.agenda_regras()->'tomados') = 1, 'o horário pendente não está tomado';
@@ -91,7 +91,7 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.marcacoes WHERE contato_id = k2) = 2 AND ml.pedir_marcacao(k2, livres->>0, NULL, livres) IS NOT NULL, 'o terceiro pedido';
   livre := livre + interval '1 day';
   livres := jsonb_build_array(to_char(livre AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'));
-  ASSERT ml.pedir_marcacao(k2, livres->>0, NULL, livres) IS NULL, 'o quarto pedido em 24 horas';
+  ASSERT ml.pedir_marcacao(k2, livres->>0, NULL, livres)->>'limite' = 'true', 'o quarto pedido em 24 horas';
   -- Na prospecção ou no orçamento, não há marcação.
   ASSERT ml.pedir_marcacao((SELECT min(id) FROM ml.contatos WHERE missao_id <> s), livres->>0, NULL, livres) IS NULL, 'marcou fora da secretária';
   -- Nenhuma mensagem dela com dois-pontos.

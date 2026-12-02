@@ -186,7 +186,8 @@ COMMENT ON FUNCTION ml.tenta_hora(text) IS 'A hora de um texto, ou NULL se não 
 -- O 21: a pessoa escolheu um dos horários livres que a secretária propôs. Só vale um horário da lista que o 53 leu
 -- (p_livres, do servidor, não da IA), daqui a mais de 30 minutos e sem outra marcação no mesmo horário. A marcação
 -- fica pendente 24 horas (ou até o horário), e o "pode" do Jean a confirma (a ordem que espera o "pode" é criada aqui,
--- e o aviso diz isso a ele). Devolve o aviso para o 30, ou NULL.
+-- e o aviso diz isso a ele). Devolve o aviso para o 30; sem aviso, quando o horário já foi pedido ou passou do
+-- limite; ou NULL, quando a escolha não vale (aí o 21 manda o pedido ao Jean como recado).
 CREATE OR REPLACE FUNCTION ml.pedir_marcacao(p_contato bigint, p_inicio text, p_assunto text, p_livres jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -212,12 +213,17 @@ BEGIN
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
   IF NOT FOUND OR mi.papel <> 'secretaria' OR mi.estado <> 'em_andamento' OR NOT k.ativo THEN RETURN NULL; END IF;
   -- Até 3 pedidos de horário por pessoa em 24 horas: quem fica trocando não enche o Jean de avisos.
-  IF (SELECT count(*) FROM ml.marcacoes WHERE contato_id = k.id AND criada_em > now() - interval '24 hours') >= 3 THEN RETURN NULL; END IF;
+  -- O mesmo horário já pendente para esta pessoa (a IA repetiu): nada de novo, nem recado (não é NULL).
+  IF EXISTS (SELECT 1 FROM ml.marcacoes WHERE contato_id = k.id AND estado IN ('pendente', 'marcando', 'confirmada') AND inicio = v_i) THEN
+    RETURN jsonb_build_object('ja_pedida', true);
+  END IF;
+  -- Até 3 pedidos de horário por pessoa em 24 horas: quem fica trocando não enche o Jean de avisos (nem de recados).
+  IF (SELECT count(*) FROM ml.marcacoes WHERE contato_id = k.id AND criada_em > now() - interval '24 hours') >= 3 THEN
+    RETURN jsonb_build_object('limite', true);
+  END IF;
   IF v_i < now() + interval '30 minutes' THEN RETURN NULL; END IF;
   SELECT * INTO a FROM ml.agenda_config WHERE id = 1;
   v_f := v_i + make_interval(mins => a.duracao_min);
-  -- O mesmo horário já pendente para esta pessoa: nada de novo (a IA repetiu).
-  IF EXISTS (SELECT 1 FROM ml.marcacoes WHERE contato_id = k.id AND estado = 'pendente' AND inicio = v_i) THEN RETURN NULL; END IF;
   -- Outra marcação no mesmo horário: não.
   IF EXISTS (SELECT 1 FROM ml.marcacoes WHERE estado IN ('pendente', 'marcando', 'confirmada') AND contato_id <> k.id
              AND inicio < v_f AND fim > v_i) THEN RETURN NULL; END IF;
