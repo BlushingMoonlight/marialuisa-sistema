@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-089; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospecção e a secretária) estão nas DEC-090 a DEC-092; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -495,6 +495,8 @@ os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os f
 | Reserva da IA | A `ml.somar_uso` avisa uma vez só ao passar de 80% no ciclo e começa do zero no ciclo novo; a `ml.marcar_reserva` e a `ml.marcar_ia_parada` dizem "mudou" só na primeira vez; a mensagem "sem resposta da IA" não vai para a fila de envio |
 | Leitura | O `ml_leitura` roda a `ml.ler_estado` e a `ml.ler_conversa` e não consegue ler nenhuma tabela nem rodar outra função; a `ml.ler_estado` não traz texto de mensagem, bloqueio nem telefone inteiro; as duas não gravam nada nem chamam função que grave |
 
+O roteiro para o Jean rodar no iPad, com o quadro para marcar, está em [`docs/testes/etapa-6.md`](../testes/etapa-6.md).
+
 **No n8n de verdade, antes de qualquer contato de fora** (uma **missão de teste** cujo único contato é um segundo
 número do próprio Jean, no papel de fornecedor, DEC-049):
 
@@ -531,7 +533,8 @@ número do próprio Jean, no papel de fornecedor, DEC-049):
     bloqueio em silêncio; o Jean tira o número da lista, e ela continua sem escrever para ele, por causa do bloqueio
     (trava 28).
 
-11. **A reserva da IA** (DEC-069): com uma chave do Claude sem crédito (ou o nó forçado a devolver o erro de
+11. **A reserva da IA** (DEC-069; com a reserva ligada desde o começo pela DEC-084, o roteiro testa a volta ao Claude, e a ida
+    à OpenAI fica com os testes do banco): com uma chave do Claude sem crédito (ou o nó forçado a devolver o erro de
     cobrança), o "fornecedor" escreve e a OpenAI responde, com as mesmas travas (o "é robô?" diz que é IA; um texto de
     injeção não muda nada); o Jean recebe o aviso "a OpenAI assumiu"; com a chave boa de volta, o 05 volta ao Claude e
     avisa. Com as duas falhando, a mensagem fica "sem resposta da IA", o Jean é avisado uma vez, e ela é respondida

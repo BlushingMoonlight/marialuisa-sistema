@@ -20,6 +20,8 @@ missão.
 | Documento | O que responde |
 | --- | --- |
 | [orcamento.md](orcamento.md) | A missão de orçamento inteira: briefing, pesquisa, envio, conversa, opt-out, avisos, parecer e fechamento |
+| [prospeccao.md](prospeccao.md) | A prospecção: o briefing com o negócio, a busca, a lista com a origem e a base legal, a mensagem a frio, o limite por dia e o ritmo, a conversa, o lead e o relatório |
+| [secretaria.md](secretaria.md) | A secretária: atender quem procura o Jean, os recados, os lembretes, a agenda e os contatos dele |
 
-As outras missões (secretária, Fase 3; prospecção, Fase 4) entram aqui, cada uma no seu documento, quando chegar a vez
-delas.
+Ela tem todas as missões (DEC-090): cada uma com o seu documento aqui, o seu manual e as suas travas. No fim de cada
+missão, junto com o parecer, ela sugere o que melhorar no manual, e o que o Jean aprovar vira PR (DEC-092).

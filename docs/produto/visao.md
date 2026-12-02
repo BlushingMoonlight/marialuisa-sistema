@@ -22,11 +22,18 @@ fala com ela só por um Projeto "Maria Luísa" no app do Claude; ela fala com os
 
 ## Os papéis, em ordem
 
-1. **Orçamento** (o primeiro): pedir preço a fornecedores, conversar com todos, comparar e entregar um parecer.
-2. **Secretária:** atender quem procura o Jean.
-3. **Prospecção de clientes** para os negócios dele, papel por papel.
+Ela tem todas as missões (DEC-090):
 
-Cada papel entra sozinho, com o seu fluxo, o seu manual e as suas travas (DEC-001).
+1. **Orçamento** (no ar desde a entrega 5): pedir preço a fornecedores, conversar com todos, comparar e entregar um
+   parecer ([fluxo/orcamento.md](../fluxo/orcamento.md)).
+2. **Prospecção de clientes** para os negócios dele (a AVX, o RXSync, o Toada ou outro, pelo briefing): achar as
+   empresas, mandar a mensagem a frio no limite e no ritmo que protegem o número, e entregar os leads
+   ([fluxo/prospeccao.md](../fluxo/prospeccao.md)).
+3. **Secretária:** atender quem procura o Jean, os recados, os lembretes, a agenda e os contatos dele
+   ([fluxo/secretaria.md](../fluxo/secretaria.md)).
+
+Cada missão tem o seu fluxo, o seu manual e as suas travas; a prospecção e a secretária esperam a aprovação do Jean
+(DEC-091). No fim de cada missão, ela sugere o que melhorar no manual, e o que o Jean aprovar vira PR (DEC-092).
 
 ## O ciclo de uma missão
 
@@ -95,8 +102,7 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | --- | --- |
 | 1. Papel | Esta estrutura: a visão, o fluxograma do orçamento, as travas, as questões e as respostas do Jean |
 | 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um número, um n8n, poucas tabelas, os 7 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. O gatilho, o pipeline do Toada funcionando no banco do Dokploy, foi cumprido em 01/12/2026 (DEC-065) |
-| 3. Secretária | Atender quem procura o Jean |
-| 4. Prospecção | Um papel por vez, cada um com finalidade e teste de LGPD próprios |
+| 3 e 4. As outras missões | A prospecção e a secretária, juntas com o orçamento (DEC-090), depois de o Jean aprovar o fluxo de cada uma (DEC-091) |
 
 Não há fase em que o Jean envia as mensagens à mão (DEC-030).
 
@@ -105,8 +111,8 @@ Não há fase em que o Jean envia as mensagens à mão (DEC-030).
 A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
 
 - fechar negócio, aceitar o valor final, pagar ou passar dado de pagamento (nunca entra: é do Jean);
-- atender quem procura o Jean (Fase 3) e prospectar clientes (Fase 4);
-- mais de um número, ou um número de prospecção separado do de atendimento (entra com a Fase 3 ou 4);
+- atender quem procura o Jean e prospectar clientes (as outras missões, DEC-090, entram pelo fluxo aprovado);
+- mais de um número, ou um número de prospecção separado do de atendimento (a Q-044);
 - comandos fora da lista fechada (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos,
   números que ela não responde; e as 2 leituras do Projeto, pelo workflow 18);
 - o conector do GitHub no Projeto (DEC-019);
