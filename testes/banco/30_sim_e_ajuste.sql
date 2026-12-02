@@ -17,6 +17,8 @@ BEGIN
   r := ml.confirmar_ultima_ordem();
   ASSERT (r->>'ok')::boolean AND r->'campos'->>'missao_id' = '8', 'o pode não confirmou a ordem refeita';
   ASSERT ml.ordem_esperando() IS NULL, 'a confirmada continua esperando';
+  -- O "não" logo depois do "pode": a ordem já rodou, e ele ouve como parar.
+  ASSERT ml.recusar_ultima_ordem()->>'motivo' = 'ja_confirmada', 'o não tardio não disse que já rodou';
   -- O "não" descarta a que espera, e o "pode" depois não acha nada.
   r := ml.criar_ordem_pendente('retomar_missao', '{"missao_id": 9}');
   r := ml.recusar_ultima_ordem();
