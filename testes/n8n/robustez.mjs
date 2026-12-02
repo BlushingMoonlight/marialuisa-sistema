@@ -24,7 +24,7 @@ caso('o 30: com o banco fora, o aviso é montado sem o nome da missão', () => {
   const r = rodar(js, $, mk({ error: { message: 'connect ECONNREFUSED' } }))[0].json;
   assert.match(r.texto, /O meu número caiu/);
   const r2 = rodar(js, nome => ({ 'Receber o aviso': mk({ evento: 'quer_fechar', missao_id: '7', detalhe: '' }) })[nome], mk({ error: { message: 'x' } }))[0].json;
-  assert.match(r2.texto, /^Maria Luísa\. Numa missão, um contato quer fechar/);
+  assert.match(r2.texto, /^Numa missão, um contato quer fechar/);
 });
 
 // 2. O 22 guarda o id da Evolution e o LID; o 20 embaralha o LID do mesmo jeito.
