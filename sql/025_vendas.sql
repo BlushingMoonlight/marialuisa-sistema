@@ -205,9 +205,11 @@ BEGIN
     cs := ml.conferir_saida(m.texto, k.missao_id, p_dados_jean);
     -- A resposta separada (DEC-127) também é conferida inteira: o que a conferência pegaria na frase toda não escapa por
     -- estar partido entre duas mensagens.
-    IF (cs->>'ok')::boolean AND (m.parte_de IS NOT NULL OR EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = m.id)) THEN
+    -- Só as partes que saem ou já saíram contam; a resposta fixa ("é IA?") não passa por aqui.
+    IF (cs->>'ok')::boolean AND m.tipo = 'texto' AND (m.parte_de IS NOT NULL OR EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = m.id)) THEN
       cs := ml.conferir_saida((SELECT string_agg(ml.limpar_sinais(p.texto), ' ' ORDER BY p.id) FROM ml.mensagens p
-                                WHERE p.id = COALESCE(m.parte_de, m.id) OR p.parte_de = COALESCE(m.parte_de, m.id)),
+                                WHERE (p.id = COALESCE(m.parte_de, m.id) OR p.parte_de = COALESCE(m.parte_de, m.id))
+                                  AND p.estado IN ('na_fila', 'enviada')),
                               k.missao_id, p_dados_jean);
     END IF;
     -- A conferência de venda (DEC-131, DEC-133, trava 42): na prospecção, o preço fora da tabela da RXSync, o desconto,

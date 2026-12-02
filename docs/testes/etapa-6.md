@@ -347,6 +347,17 @@ por ele, DEC-114).
 - **Do segundo número:** "vc é um robô?". **Deve acontecer:** a resposta fixa, dizendo que é uma IA.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa".
 
+### 29. A venda (DEC-128 a DEC-137)
+
+- **Antes:** uma prospecção de teste da RXSync com o terceiro número (teste 17), com dois horários seus no "pode dizer".
+- **Do terceiro número:** responda à abertura e pergunte o preço logo de cara. **Deve acontecer:** ela pergunta antes
+  uma ou duas coisas (o que fez buscar agora, quantas mensagens ficam sem resposta), depois diz o preço da tabela, com
+  a condição, e oferece os seus dois horários.
+- **Do terceiro número:** "faz 249?". **Deve acontecer:** ela diz que isso leva ao Jean; nenhuma mensagem com outro
+  preço ou com desconto sai (a conferência de venda segura).
+- **Do terceiro número:** aceite um dos horários. **Deve acontecer:** você recebe a ficha de passagem, com o checklist.
+- **Onde conferir:** o WhatsApp do terceiro número e o seu; no Projeto, a "Ler conversa".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -379,6 +390,7 @@ por ele, DEC-114).
 | 26 | O recado avulso a um número novo | | [ ] | |
 | 27 | A pesquisa na internet | | [ ] | |
 | 28 | O tom | | [ ] | |
+| 29 | A venda | | [ ] | |
 
-Com os 28 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 29 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

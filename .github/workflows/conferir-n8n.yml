@@ -55,3 +55,5 @@ jobs:
         run: node testes/n8n/recado_avulso.mjs
       - name: Testar a pesquisa na internet (DEC-126)
         run: node testes/n8n/pesquisa.mjs
+      - name: Testar a venda (DEC-128, DEC-137)
+        run: node testes/n8n/vendas.mjs

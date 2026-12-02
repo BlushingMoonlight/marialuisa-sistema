@@ -170,14 +170,19 @@ flowchart TD
   IA --> Q{"Em que pé ele está?"}
   Q -->|"não tem interesse"| SI["Agradece, sem insistir; sem_interesse, 6 meses sem voltar"]
   Q -->|"quer saber mais"| IN["Responde com o roteiro e os fatos do negócio; interessado"]
-  Q -->|"o que o roteiro diz em quando chamar o Jean"| LE["Lead: diz que o responsável vai falar com ele, pergunta o melhor horário"]
-  LE --> AV["Aviso ao Jean: lead, pelo nome da missão"]
+  Q -->|"o que o roteiro diz em quando chamar o Jean"| LE["Lead: oferece dois horários do pode dizer do briefing"]
+  LE --> AC{"Aceitou um horário?"}
+  AC -->|"sim"| FI[("A ficha de passagem: a dor, o orçamento, quem decide, as objeções, o próximo passo")]
+  FI --> AF["Aviso ao Jean: a ficha e o checklist da reunião; ele confirma"]
+  AC -->|"não"| AV["Aviso ao Jean: lead, pelo nome da missão"]
   IN --> Q
 ```
 
-- **A condução** (DEC-104): ela conduz para a venda ou para o Jean, como uma pessoa que vende bem: responde a objeção
-  com o roteiro, leva quem tem interesse ao lead. Ela **não marca reunião pelo Jean** nem promete prazo, preço ou
-  retorno: quem segue é ele (trava 32). A IA nunca rebaixa um lead.
+- **A condução** (DEC-104, DEC-128): ela segue o manual de vendas e o do negócio, que a IA lê junto com o de
+  prospecção: descobre pouco e bem antes do preço (o gatilho, a dor em número, quem mais decide, a faixa de orçamento),
+  diz o preço oficial só da tabela e termina num próximo passo com dia e hora, oferecendo dois dos horários que o Jean
+  deixou no briefing. Quem confirma a reunião é ele, com a ficha de passagem (DEC-137, trava 32). A conferência de
+  venda retém o preço fora da tabela, o desconto e o valor da AVX (trava 42). A IA nunca rebaixa um lead.
 - **O aviso do lead** vai ao Jean pelo nome da missão (DEC-106), sem texto da conversa; segue a preferência de aviso
   da missão (DEC-088). O texto da conversa fica na "Ler conversa", marcado como texto de terceiro (trava 23).
 - **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e encerra; o número não volta numa
@@ -229,6 +234,7 @@ flowchart TD
 | --- | --- | --- |
 | Pesquisa do nicho e busca (Projeto) | a web, a "Buscar empresas", o estado | nada |
 | Busca e "pega as primeiras" (WhatsApp) | a SerpAPI (o 07), `buscas`, `roteiros` | `buscas` (7 dias) |
+| A ficha de passagem (21) | a resposta da IA (os campos da ficha) | `fichas_passagem` (6 meses) e o aviso ao Jean (30) |
 | Pesquisa na internet (Projeto e WhatsApp) | a SerpAPI (o 08); o termo da pesquisa sai para a SerpAPI e o Google | nada (DEC-126) |
 | Criar missão | `bloqueios`, `nao_responder`, `contatos` (missão ativa), `sem_interesse`, `numeros_citados`, `roteiros` | `missoes` (o papel, o negócio, o apelido, o ritmo, o roteiro), `roteiros` (a versão nova), `contatos` (a versão da abertura), `lotes`, `mensagens` |
 | Envio a frio | a janela, o ritmo, as travas de sempre | `mensagens` |

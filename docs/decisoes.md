@@ -2304,7 +2304,8 @@ primeira mensagem antes de sair.
 
 01/12/2026. Decisão do Jean. **Limite fixo.** Na missão, ela manda as mensagens e conversa com todos sozinha, e no fim
 entrega um parecer (com quem vale seguir e por quê). O Jean decide com quem seguir e se ela volta a falar para fechar.
-**Fechar, o valor final e o pagamento são sempre do Jean.**
+**Fechar, o valor final e o pagamento são sempre do Jean.** (Ajustada pela DEC-131 só na RXSync: ela manda o link
+oficial com o preço público, e valor final, desconto e exceção continuam do Jean.)
 
 ## DEC-001 — As missões, com o orçamento primeiro
 

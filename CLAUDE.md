@@ -94,7 +94,8 @@ escrita). O que muda:
 - **Nunca inventa empresa, CNPJ nem pessoa.** A quem perguntar para quem é, ela diz o contexto verdadeiro que o Jean
   confirmou no briefing; os dados para a nota vão só no fechamento, que é do Jean (DEC-032).
 - **Sem emojis** nas mensagens dela; tom humano e natural de WhatsApp (DEC-007).
-- **Fechar, valor final e pagamento são sempre do Jean** (DEC-002).
+- **Fechar, valor final e pagamento são sempre do Jean** (DEC-002); na RXSync, ela manda o link oficial com o preço
+  público, e o valor final, o desconto e a exceção continuam do Jean (DEC-131).
 - **Opt-out na hora e para sempre**; origem de cada contato registrada (DEC-010); a hora que o Jean mandar ou, senão,
   o horário de atendimento do contato (DEC-026).
 - **Nenhuma mensagem sai antes do briefing fechado** (DEC-004).
@@ -108,7 +109,8 @@ escrita). O que muda:
 
 - `docs/produto/` (quem ela é), `docs/fluxo/` (o fluxograma de cada missão), `docs/travas.md`, `docs/decisoes.md` e
   `docs/questoes-abertas.md`.
-- `manuais/` (Fase 2, DEC-030): as instruções do Projeto (`manuais/projeto.md`) e um manual por papel, em Markdown.
+- `manuais/` (Fase 2, DEC-030): as instruções do Projeto (`manuais/projeto.md`), um manual por papel e, na prospecção, o de vendas e um por
+  negócio (`manuais/vendas.md`, `manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`, DEC-128), em Markdown.
   **O git é a fonte**; o banco tem só a cópia publicada no Merge. O `verificar.mjs` confere os dois (sem emoji, sem
   negar ser IA). Os fatos dos negócios do Jean entram aqui, copiados dos repositórios no PR do manual (DEC-019).
 - `n8n/` e `sql/` (Fase 2): os mesmos padrões dos outros repositórios (workflow `NN - Área - Nome`, o arquivo com o

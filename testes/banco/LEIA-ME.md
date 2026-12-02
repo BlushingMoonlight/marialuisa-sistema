@@ -47,4 +47,5 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `30_sim_e_ajuste.sql` | O ajuste lê a ordem sem descartá-la e a refeita toma o lugar dela; o "não" recusa; a vencida não conta (DEC-124) |
 | `31_recado_avulso.sql` | O recado a um número novo: sem a secretária não sai; com ela, a origem e a fila; o bloqueado, a lista e outra missão recusados (DEC-125) |
 | `32_tom.sql` | O guia de tom: o estilo novo passa, o molde sai, o proibido continua retido; as mensagens separadas, os sinais, a parte retida, a resposta velha e o teto pela vez de responder (DEC-127) |
+| `33_vendas.sql` | A conferência de venda (o preço da tabela da RXSync, o desconto, o valor da AVX, a comissão, os claims), a ficha de passagem e os manuais de venda na conversa (DEC-128 a DEC-137) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |
