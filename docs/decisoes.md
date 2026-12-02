@@ -10,16 +10,24 @@ Próximo número livre: **DEC-123**.
 
 02/12/2026. Pedido do Jean: ele escreve em pedaços, e ela respondia a cada pedaço. Vale também para os contatos.
 
-- **Pelo WhatsApp do Jean (o 17):** cada pedaço de texto dele fica guardado (`ml.pedacos_do_jean`, por no máximo um
-  dia); ela espera 9 segundos de silêncio a partir do último pedaço e só então junta todos, na ordem, um por linha,
-  e entende a ordem inteira (`ml.guardar_pedaco`, `ml.juntar_pedacos`). As execuções dos pedaços anteriores param. O
-  "pode" sozinho continua sendo o "pode"; o "pode" junto com outro pedaço vira uma ordem nova. Encaminhado, áudio e
-  foto não entram na junção e seguem como antes (não viram ordem).
-- **Com os contatos (o 20 e o 21):** a resposta a quem escreveu espera 9 segundos de silêncio antes de ler a conversa;
-  se chegou mais um pedaço, a execução dele responde, lendo todos (a `ml.contexto_da_resposta` já parava a que não é a
-  da mais nova, DEC-083). O lembrete e a resposta que volta da reserva não esperam mais do que isso.
-- **O risco, escrito:** se o contato manda uma foto e logo depois um texto, a IA responde ao texto lendo a conversa, mas
-  sem ver a foto (a foto só vai junto da execução dela). É raro, e a conversa mostra que chegou uma foto.
+- **Pelo WhatsApp do Jean (o 17):** cada pedaço de texto dele fica guardado (`ml.pedacos_do_jean`); ela espera 9
+  segundos de silêncio a partir do último pedaço e só então junta a sequência, na ordem de chegada, um por linha, e
+  entende a ordem inteira (`ml.guardar_pedaco`, `ml.juntar_pedacos`). As execuções dos pedaços anteriores param. A
+  sequência para no primeiro intervalo de mais de 20 segundos, e o pedaço sem uso de antes (de uma execução que caiu) é
+  descartado, para não entrar numa ordem que não é dele. Os pedaços saem depois de um dia, apagados na mensagem
+  seguinte do Jean.
+- **O "pode" continua sendo o "pode":** sozinho, ou seguido só de "valeu", "obrigado" ou de outro "pode". O "pode"
+  seguido de uma ordem vira essa ordem, e a que esperava fica de lado (DEC-097); quando a resposta é só texto, ela
+  avisa "A ordem que esperava o seu ok ficou de lado; se ainda quiser, me pede de novo". Encaminhado, áudio e foto não
+  entram na junção e seguem como antes (não viram ordem).
+- **Com os contatos (o 20 e o 21):** a resposta a quem escreveu (também a que volta da reserva, pelo 05, e a que o 22
+  manda escrever de novo) espera 9 segundos de silêncio, e a `ml.quem_responde` diz qual execução responde: a da
+  mensagem mais nova, lendo todas; ou, quando uma foto chegou até 8 segundos antes do texto (o fornecedor manda a foto
+  do orçamento e "segue o orçamento"), a execução da foto, que responde pelos dois com a imagem, porque só ela tem a
+  imagem (a foto não fica guardada). O lembrete (o 23) não espera.
+- **Os riscos, escritos:** um pedaço do Jean que chega no instante em que a sequência é juntada vira uma ordem sozinha,
+  como era antes; dois pedaços que chegam no mesmo instante podem ser juntados na ordem em que o banco os recebeu; se
+  outro texto do contato chega enquanto a IA responde à foto, vale a resposta ao texto, sem a foto (DEC-083).
 - Os testes `29_mensagens_seguidas.sql` e `testes/n8n/mensagens_seguidas.mjs` conferem; o teste 24 da etapa 6 é o do
   Jean.
 

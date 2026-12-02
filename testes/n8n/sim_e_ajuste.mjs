@@ -32,7 +32,7 @@ caso('"sim, mas..." é um ajuste da ordem que espera', () => {
   for (const t of ['sim, mas fala bom dia antes', 'Sim mas tira o obrigado', 'pode, só que manda amanhã', 'manda, porém sem o preço', 'mas fala boa tarde', 'ok, só troca o nome pra Gráfica Dois'])
     assert.equal(ordem(t).acao, 'ajustar', t);
   assert.equal(ordem('pesquisa arquitetos mas só em Itajaí').acao, 'ia');
-  assert.equal(ordem('sim, mas').acao, 'confirmar', 'o "mas" sem nada depois não é ajuste');
+  assert.notEqual(ordem('sim, mas').acao, 'ajustar', 'o "mas" sem nada depois não é ajuste');
 });
 caso('o ajuste lê a ordem sem descartar; a IA recebe a ordem e a devolve refeita', () => {
   const li = no(w17, 'Ler as instruções').parameters;

@@ -25,7 +25,7 @@ caso('o 17: o pedaço de texto espera o silêncio antes de virar ordem', () => {
   assert.match(no(w17, 'Juntar os pedaços').parameters.query, /ml\.juntar_pedacos/);
   assert.equal(prox(w17, 'Juntar os pedaços'), 'É o último pedaço?');
   assert.equal(prox(w17, 'É o último pedaço?', 0), 'Ler a ordem');
-  assert.equal(prox(w17, 'É o último pedaço?', 1), undefined, 'o pedaço que não é o último segue');
+  assert.equal(prox(w17, 'É o último pedaço?', 1), undefined, 'o pedaço que não é o último para');
 });
 caso('o 17: só o texto do Jean é juntado; o encaminhado, o áudio e a foto seguem direto', () => {
   const p = no(w17, 'Pedaço de texto?');
@@ -45,6 +45,16 @@ caso('o 17: a ordem juntada é entendida inteira, e o "pode" sozinho continua se
   assert.equal(rodar(js, () => null, mk({ j: { mais_nova: false, texto: 'pode', pedacos: 1 } }))[0].json.acao, 'confirmar');
   assert.equal(rodar(js, () => null, mk({ tipo: 'texto', encaminhado: 'true', texto: 'oi' }))[0].json.acao, 'responder');
   assert.equal(rodar(js, () => null, mk({ tipo: 'audio', encaminhado: 'false', texto: '' }))[0].json.acao, 'responder');
+  // O "pode" seguido de "valeu" ou de outro "pode" continua sendo o "pode"; seguido de uma ordem, vira ordem.
+  for (const t of ['pode\nvaleu', 'pode\npode', 'manda\nobrigado!']) assert.equal(rodar(js, () => null, mk({ j: { mais_nova: false, texto: t } }))[0].json.acao, 'confirmar', t);
+  assert.equal(rodar(js, () => null, mk({ j: { mais_nova: false, texto: 'pode\ne pausa a das camisetas' } }))[0].json.acao, 'ia');
+});
+caso('o 17: quando a mensagem nova descarta a ordem que esperava, ela avisa', () => {
+  const js = no(w17, 'Entender a ordem').parameters.jsCode;
+  const $ = d => nome => ({ 'Ler as instruções': mk({ descartadas: d }) })[nome];
+  const r = rodar(js, $(1), mk({ ok: true, r: { comando: 'nenhum', campos: '{}', resposta: 'Oi' } }))[0].json;
+  assert.match(r.texto, /^Oi A ordem que esperava o seu ok ficou de lado/);
+  assert.equal(rodar(js, $(0), mk({ ok: true, r: { comando: 'nenhum', campos: '{}', resposta: 'Oi' } }))[0].json.texto, 'Oi');
 });
 
 const w21 = ler('21 - Conversas - Responder');
@@ -52,11 +62,23 @@ caso('o 21: a resposta a quem escreveu espera o silêncio; os outros modos, não
   assert.equal(prox(w21, 'Receber o pedido'), 'Esperar o silêncio?');
   const p = no(w21, 'Esperar o silêncio?');
   assert.equal(condicao(p, { modo: 'responder' }), true);
-  for (const m of ['lembrar', 'reescrever', 'retomar']) assert.equal(condicao(p, { modo: m }), false);
+  // O 20, o 22 e o 05 chamam com "responder" (esperam); o 23, com "lembrar" (não espera).
+  assert.equal(condicao(p, { modo: 'lembrar' }), false);
   assert.equal(prox(w21, 'Esperar o silêncio?', 0), 'Esperar o silêncio');
   assert.equal(prox(w21, 'Esperar o silêncio?', 1), 'Ler o contexto');
   const e = no(w21, 'Esperar o silêncio');
   assert.ok(e.parameters.amount >= 8 && e.parameters.amount <= 10 && e.parameters.unit === 'seconds');
-  assert.equal(prox(w21, 'Esperar o silêncio'), 'Ler o contexto');
+  assert.equal(prox(w21, 'Esperar o silêncio'), 'Quem responde');
+  assert.match(no(w21, 'Quem responde').parameters.query, /ml\.quem_responde/);
+  assert.equal(prox(w21, 'Quem responde'), 'Esta responde?');
+  assert.equal(prox(w21, 'Esta responde?', 0), 'Usar a mensagem certa');
+  assert.equal(prox(w21, 'Esta responde?', 1), undefined);
+  assert.equal(prox(w21, 'Usar a mensagem certa'), 'Ler o contexto');
+});
+caso('o 21: a execução da foto responde pela mensagem mais nova, com a imagem', () => {
+  const u = rodar(no(w21, 'Usar a mensagem certa').parameters.jsCode, nome => ({ 'Receber o pedido': mk({ modo: 'responder', mensagem_id: '5', contato_id: '2', imagem: 'AAAA', imagem_tipo: 'image/jpeg' }) })[nome],
+    mk({ q: { responder: true, mensagem_id: 7, com_imagem: true } }))[0].json;
+  assert.equal(u.mensagem_id, '7'); assert.equal(u.imagem, 'AAAA');
+  assert.match(no(w21, 'Montar o pedido').parameters.jsCode, /certa && certa\.isExecuted/);
 });
 console.log(`Mensagens seguidas: ${n} casos certos.`);
