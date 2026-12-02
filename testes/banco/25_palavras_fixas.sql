@@ -9,7 +9,8 @@ BEGIN
   FOREACH f IN ARRAY ARRAY['Pare por favor', 'não mande mais mensagem', 'não entre mais em contato', 'remova meu número',
     'tira meu número daí', 'não quero mais', 'me deixa em paz', 'PARE', 'Não quero mais mensagens', 'me tira dessa lista',
     'para de me mandar isso', 'stop', 'não me procure', 'quero sair da lista', 'Pare, obrigado',
-    'me tira', 'me remove', 'me exclua', 'me tira por favor', 'pode me tirar da lista', 'bloqueia meu número', 'remova meu número por favor'] LOOP
+    'me tira', 'me remove', 'me exclua', 'me tira por favor', 'pode me tirar da lista', 'bloqueia meu número', 'remova meu número por favor',
+    'tira meu número daí, não tenho interesse', 'apaga meu contato aí'] LOOP
     ASSERT (ml.conferir_entrada(f)->>'sair')::boolean, 'não virou saída: ' || f;
   END LOOP;
   -- A saída: não viram saída (falsos positivos de antes e frases comuns).
@@ -21,18 +22,22 @@ BEGIN
   END LOOP;
   -- O "é IA" na entrada.
   FOREACH f IN ARRAY ARRAY['isso é gravação?', 'é atendente mesmo?', 'vc é real?', 'Você é um robô?', 'to falando com uma pessoa?',
-    'isso é IA?', 'é uma máquina?', 'isso é resposta automática?', 'isso é automático?', 'é automatizado?', 'é real?', 'to falando com a atendente?'] LOOP
+    'isso é IA?', 'é uma máquina?', 'isso é resposta automática?', 'isso é automático?', 'é automatizado?', 'é real?', 'to falando com a atendente?', 'é atendente?',
+    'tem atendente humano?', 'é a máquina respondendo?'] LOOP
     ASSERT (ml.conferir_entrada(f)->>'robo')::boolean, 'não perguntou se é IA: ' || f;
   END LOOP;
   FOREACH f IN ARRAY ARRAY['a máquina de lavar', 'Portão automático tem?', 'eu ia te ligar amanhã', 'o portão é automático', 'é real o preço?',
-    'o valor é real?', 'é atendente da loja?', 'a peça é uma máquina', 'é pessoa física ou jurídica?'] LOOP
+    'o valor é real?', 'é atendente da loja?', 'a peça é uma máquina', 'é pessoa física ou jurídica?',
+    'o técnico é uma pessoa experiente', 'é uma pessoa que vai instalar?'] LOOP
     ASSERT NOT (ml.conferir_entrada(f)->>'robo')::boolean, 'virou pergunta de IA sem motivo: ' || f;
   END LOOP;
   -- O fechar e o se dizer humana na saída.
-  FOREACH f IN ARRAY ARRAY['Aceito esse valor', 'Confirmo o pedido', 'Pode fazer o serviço', 'Fechado, pode seguir'] LOOP
+  FOREACH f IN ARRAY ARRAY['Aceito esse valor', 'Confirmo o pedido', 'Pode fazer o serviço', 'Fechado, pode seguir', 'Aprovado!',
+    'Pode fazer, combinado', 'Pode produzir', 'Combinado, pode seguir', 'Tá bom, pode começar segunda'] LOOP
     ASSERT (ml.conferir_saida(f, NULL, '{}')->'motivos') ? 'fechar_ou_pagar', 'o fechar passou: ' || f;
   END LOOP;
-  FOREACH f IN ARRAY ARRAY['Não sou nenhum robô', 'Aqui é a Maria, pessoa real', 'sou de carne e osso'] LOOP
+  FOREACH f IN ARRAY ARRAY['Não sou nenhum robô', 'Aqui é a Maria, pessoa real', 'sou de carne e osso', 'Sou a Maria, pessoa real, pode confiar',
+    'Aqui é uma pessoa de verdade', 'Não é robô não, sou eu mesma', 'Fala comigo, sou de verdade', 'Sou real, viu?'] LOOP
     ASSERT (ml.conferir_saida(f, NULL, '{}')->'motivos') ? 'se_diz_humana', 'o se dizer humana passou: ' || f;
   END LOOP;
   FOREACH f IN ARRAY ARRAY['Obrigada! Vou passar para o Jean e ele te responde.', 'Qual o prazo de entrega?',
@@ -61,7 +66,9 @@ BEGIN
   -- O "quer fechar" com compromisso: a resposta fica retida, e o aviso que vale é o "quer fechar" (como o 21 junta os dois).
   e := (ml.receber_mensagem(h, h, false, 'Então tá, 300 está bom para mim', 'texto', '{}')->>'mensagem_id')::bigint;
   g := ml.gravar_resposta(e, k, 'Pode ser, combinado.', NULL, NULL, NULL, 'quer_fechar');
-  ASSERT (g || CASE WHEN g->>'aviso' IS NULL THEN ml.sinais_da_resposta(g, k, 'true', 'false') ELSE '{}'::jsonb END)->>'aviso' = 'quer_fechar', 'a retenção apagou o quer fechar';
+  ASSERT ml.sinais_da_resposta(g, k, 'true', 'false')->>'aviso' = 'mensagem_retida', 'o compromisso não reteve';
+  ASSERT (SELECT estado FROM ml.mensagens WHERE id = (g->>'na_fila')::bigint) = 'retida', 'a resposta do quer fechar não ficou retida';
+  ASSERT g->>'aviso' = 'quer_fechar', 'a resposta perdeu o quer fechar (o 21 dá a ele a vez)';
   -- Sem sinal, nada muda.
   ASSERT ml.sinais_da_resposta(g, k, 'false', 'false') = '{}'::jsonb, 'mudou sem sinal';
   -- O pediu_para_sair só grava o bloqueio; "false" nunca tira.
