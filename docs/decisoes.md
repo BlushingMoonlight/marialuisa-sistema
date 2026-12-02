@@ -30,9 +30,11 @@ Próximo número livre: **DEC-140**.
   respondidas, e o claim entra no `manuais/negocio_avx.md` com as outras frases que ela pode dizer.
 - **A publicação dos manuais:** quando a "Publicar no banco e no n8n" rodava pelo "Run workflow" sem "todos" (como no
   Merge do #38 ao #43, em que os eventos do GitHub atrasaram), não havia o commit de antes, e a lista dos manuais
-  mudados ficava vazia: nenhum manual saía. Os workflows já iam pela comparação com o n8n. Agora, sem o commit de
-  antes, os manuais vão todos (publicar de novo um manual igual só regrava a mesma cópia). O
-  `testes/n8n/publicar.mjs` roda os dois passos do `publicar.yml` com o bash de verdade e confere.
+  mudados ficava vazia: nenhum manual saía. Os workflows já iam pela comparação com o n8n. Agora os manuais vão
+  todos, em toda publicação (publicar de novo um manual igual só regrava a mesma cópia): nenhum fica para trás, nem
+  no "Run workflow" nem num push cancelado na fila. Sem o commit de antes, o arquivamento do workflow que saiu e o
+  caminho novo de um gatilho continuam não rodando, e a publicação avisa isso. O `testes/n8n/publicar.mjs` roda os
+  passos do `publicar.yml` com o bash como o GitHub roda e confere.
 
 ## DEC-137 — A ficha de passagem antes de cada reunião, com o checklist
 
