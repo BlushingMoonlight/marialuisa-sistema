@@ -4,7 +4,42 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-111**.
+Próximo número livre: **DEC-112**.
+
+## DEC-111 — A secretária, parte 2: os lembretes e a agenda
+
+02/12/2026. Pedido do Jean de 02/12/2026. Constrói o lembrete da DEC-103 e a agenda da DEC-102.
+
+- **O lembrete** é o comando "lembrete" (o texto até 300 letras, o dia e a hora em Brasília, até um ano), pelo
+  Projeto (o 50, com a aprovação a cada uso) e pelo WhatsApp do Jean (o 17 roda o 50 na hora, sem o "pode", porque
+  só avisa ele). O 52, a cada minuto, avisa o Jean na hora (o aviso `lembrete`, pelo 30). Sai 30 dias depois de dado.
+- **A agenda pelo WhatsApp** usa uma credencial própria no n8n, "Google Agenda (Maria Luísa)" (OAuth2, com as duas
+  permissões `calendar.freebusy` e `calendar.app.created`), só no 53, que faz três coisas: lê livre e ocupado da agenda
+  principal e da agenda dela, cria a agenda "Maria Luísa" na conta do Jean na primeira marcação e põe o evento nela.
+  A credencial ainda não existe: o Jean cria pelo passo a passo do PR, com esse nome exato, e um PR põe o nome e o id
+  dela em `scripts/credenciais.json` e nos três nós do Google do 53, e os liga. Até lá, os três nós ficam desligados
+  (sem credencial, o n8n não publicaria o nó ligado), e a secretária anota o pedido de horário como recado. Sem acesso
+  (o Google desligou a permissão, por exemplo), o 53 vira falha, e o Jean recebe o aviso de falha uma vez.
+- **No Projeto,** o conector da Google Agenda que o Jean já tem.
+- **A marcação:** antes de responder, o 21 pede ao 53 até 8 horários livres nos próximos 7 dias, nas regras da agenda
+  (`ml.agenda_config`: de segunda a sexta, das 9h às 18h, uma hora cada, até 2 por dia, um de manhã e outro à tarde;
+  muda por PR), sem os horários que a secretária já tomou. A IA propõe até 3 deles; quando a pessoa escolhe, o banco
+  só aceita um horário que o servidor leu como livre (`ml.pedir_marcacao`, contra toda a grade livre, não só os
+  propostos), até 3 pedidos por pessoa em 24 horas, e a marcação fica pendente 24 horas (ou até o horário). Se a
+  escolha não puder ser guardada, o pedido vai ao Jean como recado, para não se perder. O Jean recebe o aviso
+  `marcacao_pendente` com quem, quando e o assunto, e o "pode" dele nos 15 minutos seguintes já confirma (o aviso cria
+  a ordem que espera o "pode"; uma ordem nova dele a descarta, como sempre). Se ele já tiver uma ordem esperando o
+  "pode", ela não é descartada por um pedido de terceiro: o aviso diz para ele pedir para marcar depois. Depois dos 15
+  minutos, "marca o de quinta às 9h" ou "esse não dá", também com o "pode". No Projeto, o
+  comando "confirmar marcação" (o 51). Confirmada (a marcação passa a "marcando", e um segundo "confirmar" não marca
+  duas vezes), o 53 confere de novo o livre e ocupado e marca, com o nome e o assunto na descrição, marcados como
+  texto de terceiro; a pessoa recebe
+  "Combinado, ficou marcado com o Jean para" o dia e a hora. Ocupada nesse meio tempo, recusada ou vencida, a pessoa
+  fica sabendo e pode pedir outro. Sem a agenda (o Google fora), a marcação continua pendente.
+- **Os dois comandos novos já estão na lista fechada do ADR 0009** ("lembrete" e "confirmar marcação"): ficam nos
+  workflows 50 e 51 (a faixa 50 a 59, a da secretária, porque a 10 a 19 está cheia), com "Available in MCP". Nenhum
+  comando fora da lista.
+- As marcações saem em 6 meses. A trava 40 junta as regras; o teste `23_lembretes_e_agenda.sql` confere.
 
 ## DEC-110 — A secretária, parte 1: atender quem escreve de fora e os recados
 
