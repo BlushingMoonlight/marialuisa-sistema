@@ -88,4 +88,11 @@ caso('o 17: a resposta da IA ganha o acabamento, e a frase do código depois del
   assert.match(js, /const resp = acabar\(/);
   assert.match(js, /fecha\(resp\)/);
 });
+caso('a revisão do tom (DEC-149): "entrando em contato com", "gostaria de", a minúscula só em mensagem curta', () => {
+  assert.equal(acabar('Estou entrando em contato com o escritório porque vi os projetos de vocês.'), 'Tô falando com o escritório porque vi os projetos de vocês');
+  assert.equal(acabar('Você gostaria de marcar uma conversa com o Jean essa semana?'), 'Você quer marcar uma conversa com o Jean essa semana?');
+  assert.match(acabar('Eu gostaria de saber o prazo.'), /^Eu queria saber o prazo$/);
+  const longa = 'Obrigada pelo retorno, Marcos. Vou comparar com as outras propostas e volto a falar com você.';
+  assert.ok(acabar(longa).startsWith('Obrigada'), 'minúscula em mensagem longa');
+});
 console.log(`Tom: ${n} casos certos.`);
