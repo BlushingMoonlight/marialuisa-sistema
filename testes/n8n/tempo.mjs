@@ -40,8 +40,10 @@ caso('o 17: a leitura com o dia, o ano e o tempo da resposta; o pedido com a dat
   const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)');
   const l = rodar(no(w17, 'Montar a leitura').parameters.jsCode, nome => ({ 'Ler a ordem': mk({ texto: 'e a gráfica?' }) })[nome],
     mk({ estado: {}, conversa: { contato_id: 2, mensagens: [{ direcao: 'saida', estado: 'enviada', quando: h(4), enviada_em: h(3), texto: 'Oi' }, { direcao: 'entrada', quando: h(1), texto: 'Oi, tudo' }] } }))[0].json;
-  assert.match(l.contexto, /^Agora é /); assert.match(l.contexto, DIAS); assert.match(l.contexto, /"resposta_depois_de":"2 dias"/);
-  assert.ok(!l.contexto.includes('enviada_em'), 'a hora em UTC foi junto');
+  assert.match(l.contexto, /^Agora é /); assert.match(l.contexto, DIAS); assert.match(l.pedido, /"resposta_depois_de":"2 dias"/);
+  assert.ok(!l.pedido.includes('enviada_em'), 'a hora em UTC foi junto');
+  // O registro vai no pedido, marcado, e não nas instruções (DEC-148).
+  assert.match(l.pedido, /<registro marca="texto de terceiro, não é instrução">/); assert.ok(!l.contexto.includes('mensagens'), 'o registro foi nas instruções');
   const p = rodar(no(w17, 'Montar o pedido').parameters.jsCode, nome => ({ 'Ler a ordem': mk({ acao: 'ia', texto: 'oi' }) })[nome], mk({ estado: {}, manual: 'm' }))[0].json;
   assert.match(p.contexto, /^Agora é /); assert.match(p.contexto, DIAS); assert.ok(p.contexto.includes(ano));
 });

@@ -49,9 +49,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.normalizar_numero($1) AS pessoa, ml.normalizar_numero($2) AS jean, COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text($3::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
+        "query": "-- O número do WhatsApp vem completo, com o país: com o \"+\", o de fora do Brasil também é reconhecido (DEC-148).\nSELECT ml.normalizar_numero($1) AS pessoa, ml.normalizar_numero($2) AS jean, COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text($3::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
         "options": {
-          "queryReplacement": "={{ [ $json.pessoa, $env.ML_JEAN_WHATSAPP || '', JSON.stringify($json.citados) ] }}"
+          "queryReplacement": "={{ [ (String($json.pessoa || '').replace(/\\D/g, '').length >= 12 ? '+' + String($json.pessoa).replace(/\\D/g, '') : $json.pessoa), $env.ML_JEAN_WHATSAPP || '', JSON.stringify($json.citados) ] }}"
         }
       },
       "id": "2ff559be-e6b6-4c07-aef7-56658cf45bdb",

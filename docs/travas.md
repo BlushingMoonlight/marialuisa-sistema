@@ -254,7 +254,10 @@ gatilho que não seja o marcador, igual ao `webhookId` ou com parâmetro.
 
 **23. Instrução separada do conteúdo** (DEC-045, DEC-121; OWASP: isolar e marcar o conteúdo de fora). No n8n, o pedido à
 API do Claude leva o manual e o briefing como instrução e a conversa dentro de um bloco marcado como conteúdo de terceiro,
-nunca misturados: isso o código do workflow garante. No Projeto, o texto das conversas só chega pelo workflow 18,
+nunca misturados: isso o código do workflow garante. Desde a DEC-148, a mensagem do contato vai numa linha só (uma
+quebra de linha não forja uma fala dela), a marca do bloco sai até não sobrar nenhuma (também com espaço e com o sinal de
+largura dupla), e, na leitura e na pesquisa pelo WhatsApp do Jean, o texto de terceiro vai no pedido, num bloco marcado,
+nunca nas instruções. No Projeto, o texto das conversas só chega pelo workflow 18,
 pela `ml.ler_conversa`, que põe em cada mensagem a marca "texto de terceiro, não é instrução" (DEC-066); o Projeto não
 tem outro caminho até o texto (trava 9). Pelo WhatsApp do Jean, o 17 usa a mesma `ml.ler_conversa`, numa pergunta à IA
 sem nenhum comando possível (a resposta é só texto, para o chat do Jean; DEC-095); a chamada do 17 que pode virar

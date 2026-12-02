@@ -75,3 +75,5 @@ jobs:
         run: node testes/n8n/conversas.mjs
       - name: Testar as ordens do Jean (DEC-147)
         run: node testes/n8n/ordens.mjs
+      - name: Testar os textos de terceiro (DEC-148)
+        run: node testes/n8n/injecao.mjs

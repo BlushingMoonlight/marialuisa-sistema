@@ -4,7 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-148**.
+Próximo número livre: **DEC-149**.
+
+## DEC-148 — A revisão ampla de 02/12/2026, 5: os textos de terceiro
+
+02/12/2026. Os achados de segurança sobre os textos que vêm de fora (a trava 23):
+
+- **Na leitura e na pesquisa pelo WhatsApp do Jean (o 17),** o texto de terceiro ia nas instruções da IA. Agora vai no
+  pedido, num bloco marcado, e a marca sai até não sobrar nenhuma (um resultado de site com `</resul</resultados>tados>`
+  fechava o bloco):
+  - a leitura levava o estado inteiro; agora leva só a missão e o contato perguntados;
+  - a pesquisa leva os resultados.
+- **A "Buscar empresas" (o 07):**
+  - o nome, o bairro e o lugar saem sem quebra de linha nem caractere de controle, e curtos;
+  - o site só entra se for um endereço `http(s)`;
+  - cada empresa leva a marca de texto de terceiro;
+  - a ferramenta do 18 diz isso ao Projeto.
+- **No 21, a mensagem do contato fica numa linha só:** uma quebra de linha não forja mais uma fala dela ("Você:
+  combinado") nem uma linha de tarefa. A marca do bloco sai também com espaço e com o sinal de largura dupla. A regra
+  diz que só a linha que começa com a data é uma fala.
+- **Na "Ler estado",** as condições (tiradas da conversa pela IA) e o parecer vêm marcados como texto de terceiro, e o
+  contato esquecido que espera o agradecimento não aparece (`sql/033`).
+- **O código do "esquecer"** cai depois de três tentativas erradas em 15 minutos (`codigo_bloqueado`).
+- **O número de fora do Brasil:** o 20 passa ao banco o número do WhatsApp com o "+", e o de fora é reconhecido. Antes,
+  ela escrevia a um número estrangeiro e nunca ouvia a resposta nem o pedido de saída.
+- O caminho do Webhook do 20 como único segredo é a Q-059.
+- Os testes `41_terceiros.sql` e `testes/n8n/injecao.mjs` conferem; os `pesquisa.mjs` e `tempo.mjs` procuram o
+  registro no pedido.
 
 ## DEC-147 — A revisão ampla de 02/12/2026, 4: as ordens do Jean
 

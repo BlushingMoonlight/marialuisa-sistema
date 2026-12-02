@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-059**.
+Próximo número livre: **Q-060**.
 
 ## Em aberto
 
@@ -32,6 +32,15 @@ reconhecidos como sim: vão à IA como mensagem nova e descartam a ordem que esp
 uma resposta muito comum.
 
 **Sugestão:** o joinha sozinho (ou junto de um sim) conta como sim fraco, com a mesma regra da Q-057.
+
+### Q-059 — O Webhook do 20 só com o caminho como segredo?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-148). O 20 recebe as mensagens da Evolution por um
+Webhook cujo único segredo é o caminho (DEC-047, DEC-071). Quem tivesse o caminho conseguiria forjar uma mensagem com o
+número do Jean e o "pode" em seguida.
+
+**Sugestão:** se a Evolution dela permite mandar um cabeçalho próprio no webhook, ligar a credencial de cabeçalho que a
+DEC-047 já previa, com o valor no Bitwarden e no n8n; senão, manter como está e registrar o risco aceito.
 
 ## Respondidas
 
