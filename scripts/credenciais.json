@@ -8,6 +8,7 @@
     { "nome": "Evolution (instância maria-luisa)", "tipo": "httpHeaderAuth", "id": "MABE8Sna1oYIz2zJ" },
     { "nome": "API do Claude (Maria Luísa)", "tipo": "httpHeaderAuth", "id": "8rUtPxIDA87ow5Vv" },
     { "nome": "OpenAI (áudio e reserva)", "tipo": "openAiApi", "id": "bYjOseVJUz0QM7em" },
-    { "nome": "SerpAPI (busca de empresas)", "tipo": "httpQueryAuth", "id": "GMQboiky38WpV0uw" }
+    { "nome": "SerpAPI (busca de empresas)", "tipo": "httpQueryAuth", "id": "GMQboiky38WpV0uw" },
+    { "nome": "Google Agenda (Maria Luísa)", "tipo": "oAuth2Api", "id": "criar-no-n8n", "_leia": "Ainda não existe no n8n (DEC-111): o Jean cria pelo passo a passo do PR da parte 2, com este nome exato; depois, um PR troca o id pelo de verdade. Até lá, o 53 falha e a secretária anota como recado." }
   ]
 }

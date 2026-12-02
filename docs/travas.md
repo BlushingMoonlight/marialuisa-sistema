@@ -58,6 +58,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 37 | O roteiro do nicho só muda com o "pode" do Jean | banco, Projeto | 3 |
 | 38 | A busca de empresas só lê | n8n, banco | 3 |
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco | 3 |
+| 40 | A agenda do Jean: só livre e ocupado, e nada marcado sem o "pode" | n8n, banco | 3 |
 
 ## Cada trava
 
@@ -169,11 +170,12 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16 e o 19 (os 8 comandos; o 19, "mudar janela", DEC-094) ficam com "Available in MCP"; o 17 (as
+workflows 10 a 16, o 19, o 50 e o 51 (os 10 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", e o 51,
+"confirmar marcação", DEC-111) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só três
 ferramentas (as duas leituras e a "Buscar empresas", que só chama o 07 e não grava nada, DEC-108), num conector
-próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelos dois conectores que só os 8 comandos
+próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelos dois conectores que só os 10 comandos
 e as 3 ferramentas da leitura aparecem, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
@@ -294,7 +296,7 @@ O "parar tudo" segura os envios na hora (trava 13).
   conversa individual (num grupo, ele é um membro comum). Mensagem só com o LID, sem o telefone, não ganha o papel, e o
   Jean recebe o aviso "ordem sua não reconhecida". Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
   Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
-- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16 e 19, num formato fixo, com os campos
+- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, 19, 50 e 51, num formato fixo, com os campos
   conferidos pelas funções do banco; nada fora disso. **O que espera o "pode" e o que roda na hora é decidido pelo código do 17, não pela
   IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código, como uma pessoa, com a
   mensagem inteira e quem recebe (DEC-085, DEC-098). A pergunta sobre o estado ou sobre o que um contato respondeu é
@@ -382,6 +384,17 @@ estado que vai à IA das ordens. O recado tem até 200 letras e um aviso por con
 (`ml.gravar_recado`); no aviso, ele vai marcado como de quem escreveu e sem os sinais (trava 36); na "Ler estado", com
 a marca de texto de terceiro; e no estado que vai à IA das ordens, só a hora e a urgência (travas 23 e 36). A IA das
 conversas na secretária só tem os estados `respondeu` e `precisa_do_jean`. O teste `22_secretaria.sql` confere.
+
+**40. A agenda do Jean: só livre e ocupado, e nada marcado sem o "pode"** (DEC-102, DEC-111). O 53 é o único
+workflow com a credencial "Google Agenda (Maria Luísa)" e o único que chama o Google, e só de três jeitos: livre e
+ocupado (freeBusy), criar a agenda "Maria Luísa" e pôr um evento nela. A credencial tem só as duas permissões (ler
+livre e ocupado, e mexer nas agendas que o próprio aplicativo criou), então nem ela lê o que é cada compromisso do
+Jean. A IA das conversas só propõe os horários que o 53 leu, e o banco só aceita um deles (`ml.pedir_marcacao`), daqui
+a mais de 30 minutos e sem outra marcação no mesmo horário. A marcação fica pendente 24 horas e só entra na agenda
+com o "pode" do Jean (a ordem que espera o "pode", trava 29, ou o comando 51 no Projeto, com a aprovação a cada uso);
+antes de marcar, o 53 confere de novo o livre e ocupado. Sem a resposta dele, ela vence e a pessoa fica sabendo. O
+lembrete só avisa o Jean. O `regras_n8n.mjs` reprova o Google ou a credencial fora do 53, outra chamada no 53 e o
+banco no 53 além das regras da agenda, e o vigia desliga. O teste `23_lembretes_e_agenda.sql` confere.
 
 ## O que já roda na Fase 1
 

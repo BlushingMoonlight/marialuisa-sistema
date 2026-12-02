@@ -308,11 +308,12 @@ audiência `ml-aplicar-sql`; e o primeiro arquivo, que o 00 roda direto, é o `0
 | Faixa | Área | O que tem |
 | --- | --- | --- |
 | 00 a 09 | Sistema | Publicação, falhas, limpeza, manuais, vigia do número, a volta ao Claude depois da reserva |
-| 10 a 19 | Comandos | **A lista fechada do ADR 0009**: os 8 comandos (10 a 16 e o 19, "mudar janela", DEC-094), os únicos com "Available in MCP"; as ordens do Jean pelo WhatsApp (17), nunca exposto; e a leitura do Projeto (18, pelo MCP Server Trigger, num conector próprio, DEC-066) |
+| 10 a 19 | Comandos | **A lista fechada do ADR 0009**: 8 dos 10 comandos (10 a 16 e o 19, "mudar janela", DEC-094; o lembrete e o confirmar marcação nos 50 e 51, DEC-111), os únicos com "Available in MCP"; as ordens do Jean pelo WhatsApp (17), nunca exposto; e a leitura do Projeto (18, pelo MCP Server Trigger, num conector próprio, DEC-066) |
 | 20 a 29 | Conversas | Receber, responder, enviar, lembrar |
 | 30 a 39 | Avisos | Avisar o Jean e o resumo |
 | 40 a 49 | Parecer | Parecer e prazos |
-| 50 a 99 | Livres | Para a secretária (Fase 3) e a prospecção (Fase 4) |
+| 50 a 59 | Secretária | O lembrete (50) e o confirmar marcação (51), com "Available in MCP"; o relógio (52) e a agenda (53) (DEC-111) |
+| 60 a 99 | Livres | |
 
 **Os workflows da missão de orçamento.** Cada um chama uma função do esquema `ml` e devolve o resultado: **a regra fica
 no banco** (DEC-037), como no Toada.
@@ -347,7 +348,7 @@ no banco** (DEC-037), como no Toada.
 | 41 - Parecer - Vigiar prazos | De hora em hora (minuto 35) | `missoes`, `contatos`, `lotes`, `pareceres`, `comandos`, pela `ml.vigiar_prazos` | `contatos` (`sem_resposta`), `comandos` (`parecer_automatico`); chama o 40, nunca na missão com o parecer pronto (DEC-088) |
 
 **Em todo workflow** (o `conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual (trava
-14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); **"Available in MCP" só nos 10 a 16 e no 19**
+14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); **"Available in MCP" só nos 10 a 16, no 19, no 50 e no 51**
 (trava 15); credenciais só pelo nome; nenhum número, texto de conversa ou chave escrito no arquivo.
 
 **A IA das conversas** (o 17, o 20, o 21 e o 40): chamadas à API do Claude pela credencial "API do Claude (Maria
