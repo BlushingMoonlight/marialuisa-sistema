@@ -1,0 +1,71 @@
+// Teste: o acabamento do tom (DEC-143). O bloco é o mesmo no 21 e no 17; os 5 exemplos de antes e depois; e o que
+// nunca muda: os números, os preços, as horas, os endereços, a frase de que é IA, os limites fixos (sem ":" nem "—"
+// a mais) e no máximo três mensagens. Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/tom.mjs
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
+let n = 0;
+const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
+const bloco = js => { const i = js.indexOf('// <acabamento>'), f = js.indexOf('// </acabamento>'); return i >= 0 && f > i ? js.slice(i, f) : null; };
+const w21 = ler('21 - Conversas - Responder'), w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)');
+const nos = [[w21, 'Acabar o tom'], [w17, 'Entender a ordem'], [w17, 'Escrever a leitura'], [w17, 'Escrever a pesquisa']];
+const blocos = nos.map(([w, nome]) => bloco(w.nodes.find(x => x.name === nome).parameters.jsCode));
+const acabar = new Function(blocos[0] + '\nreturn acabar;')();
+
+caso('o mesmo bloco nos quatro nós (o 21 e o 17)', () => {
+  for (const b of blocos) { assert.ok(b, 'sem o bloco'); assert.equal(b, blocos[0]); }
+});
+caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
+  assert.deepEqual(w21.connections['A IA respondeu?'].main[0], [{ node: 'Acabar o tom', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Acabar o tom'].main[0], [{ node: 'Gravar a resposta', type: 'main', index: 0 }]);
+  const js = w21.nodes.find(x => x.name === 'Acabar o tom').parameters.jsCode;
+  const mk = o => ({ first: () => ({ json: o }) });
+  const r = new Function('$input', js)(mk({ ok: true, r: { resposta: 'Estou vendo aqui.', estado: 'respondeu' } }))[0].json;
+  assert.match(r.r.resposta, /^[Tt]ô vendo aqui$/); assert.equal(r.r.estado, 'respondeu'); assert.equal(r.ok, true);
+});
+// Os 5 exemplos: o 1 é a resposta da IA na conversa de teste do número do próprio Jean (sem o nome que estava nela); os
+// outros 4 são os textos "robóticos" de teste do guia de tom (docs/pesquisa/vendas/tom_whatsapp.md, seção 5).
+const EXEMPLOS = [
+  ['Certo, sem notícia dele. Pode apagar as velas. Os planos da clínica não são o que eu tô procurando.',
+   'Certo, sem notícia dele. Pode apagar as velas. Os planos da clínica não são o que eu tô procurando'],
+  ['Olá! Tudo bem? Meu nome é Maria Luísa e estou entrando em contato para solicitar um orçamento referente aos serviços de marcenaria oferecidos pela sua empresa. O projeto tem três ambientes, cozinha, área de serviço e lavabo, e gostaria de saber se vocês fazem visita técnica no momento.',
+   'Oi! Tudo bem? Meu nome é Maria Luísa e tô falando com você pra pedir um orçamento sobre os serviços de marcenaria oferecidos pela sua empresa\n\nO projeto tem três ambientes, cozinha, área de serviço e lavabo, e queria saber se vocês fazem visita técnica agora'],
+  ['Agradeço imensamente pelo retorno! Fico no aguardo do orçamento.', 'obrigada pelo retorno! Fico no aguardo do orçamento'],
+  ['Entendido. Para confirmar, o prazo é de 30 dias, o valor é R$ 12.000 e o pagamento é em 3 vezes. Está correto?',
+   'Entendi. Pra confirmar, o prazo é de 30 dias, o valor é R$ 12.000 e o pagamento é em 3 vezes. Tá correto?'],
+  ['Infelizmente, não será possível comparecer à visita técnica agendada. Poderíamos, por gentileza, reagendar para outra data?',
+   'Infelizmente, não vai dar pra ir à visita técnica agendada. A gente pode, por favor, reagendar pra outra data?'],
+];
+caso('os 5 exemplos de antes e depois', () => {
+  for (const [antes, depois] of EXEMPLOS) assert.equal(acabar(antes), depois);
+});
+const numeros = s => (s.match(/[0-9][0-9.,:/h]*/g) || []).map(t => t.replace(/[.,:/]+$/, '')).join(' ');
+const ENTRADAS = [...EXEMPLOS.map(e => e[0]),
+  'Entendido! Então o valor fica R$ 2.500,00, com entrega em 10 dias, e o pagamento é em 3 vezes. Você poderia me mandar o PIX para verificar com o Jean? Caso queira, eu passo o endereço https://exemplo.com.br/para-voce.',
+  'Sou uma assistente virtual, uma IA, e trabalho para o Jean.', 'Às 14:30 está ótimo. Na terça, 09/12, às 8h.',
+  'O Essencial fica 299 por mês. O Gestão é R$ 599/mês. Os dois têm 14 dias de teste. A implantação completa é R$ 999, opcional. Quer que eu passe ao Jean? Ele consegue falar com você essa semana.',
+  'Oi\n\ntudo bem\n\nposso te ajudar\n\ncom mais alguma coisa\n\nentão'];
+caso('nunca muda número, preço, hora, data nem endereço', () => {
+  for (const e of ENTRADAS) { const d = acabar(e); assert.equal(numeros(d), numeros(e), e); for (const u of e.match(/https?:\/\/\S+?(?=[.,]?(\s|$))/g) || []) assert.ok(d.includes(u), u); }
+});
+caso('a frase de que é IA fica; sem ponto final; nada de ":" ou "—" a mais; até três mensagens', () => {
+  assert.match(acabar('Sou uma assistente virtual, uma IA, e trabalho para o Jean.'), /assistente virtual, uma IA/);
+  for (const e of ENTRADAS) {
+    const d = acabar(e);
+    for (const b of d.split('\n\n')) assert.ok(!/(?<![.])\.$/.test(b), 'ponto final: ' + b);
+    assert.ok(d.split('\n\n').length <= 3, 'mais de três: ' + d);
+    assert.equal((d.match(/[—–]/g) || []).length, 0);
+    assert.ok((d.match(/:/g) || []).length <= (e.match(/:/g) || []).length);
+  }
+});
+caso('minúscula só nas palavras comuns, nunca num nome', () => {
+  for (const nome of ['Jean', 'Paulo', 'AVX', 'RXSync', 'Florianópolis']) for (let i = 0; i < 12; i++) {
+    const d = acabar(nome + ' pediu ' + 'x'.repeat(i) + '.');
+    assert.ok(d.startsWith(nome), d);
+  }
+});
+caso('o 17: a resposta da IA ganha o acabamento, e a frase do código depois dela fecha com ponto', () => {
+  const js = w17.nodes.find(x => x.name === 'Entender a ordem').parameters.jsCode;
+  assert.match(js, /const resp = acabar\(/);
+  assert.match(js, /fecha\(resp\)/);
+});
+console.log(`Tom: ${n} casos certos.`);

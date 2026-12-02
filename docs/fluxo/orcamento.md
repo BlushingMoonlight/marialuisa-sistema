@@ -111,7 +111,8 @@ recado, o agradecimento) saem na hora, com a missão em andamento (DEC-093, DEC-
 ao tamanho da mensagem, de 4 a 20 segundos; o 22 manda uma de cada vez, da mais velha para a mais nova, para a ordem
 não trocar, e o comando do Jean chama o 22 na hora (DEC-097). O texto sai sem dois-pontos, travessão, aspas angulares
 e reticências (DEC-098); a resposta da IA sai também sem asterisco, lista, "Claro!" e o ponto final da última frase (o
-guia de tom, DEC-127). A resposta da IA pode vir em até três mensagens, separadas por uma linha em branco: elas entram na fila na ordem e saem
+guia de tom, DEC-127); antes de gravar, o acabamento do 21 troca as construções formais pelas do guia, quebra a mensagem longa,
+às vezes começa com minúscula e tira o ponto final de cada mensagem, sem mexer em número, preço, hora nem nome (DEC-143). A resposta da IA pode vir em até três mensagens, separadas por uma linha em branco: elas entram na fila na ordem e saem
 uma depois da outra, cada uma com o "digitando..."; a parte retida segura as outras.
 
 ```mermaid

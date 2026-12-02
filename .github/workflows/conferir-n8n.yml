@@ -67,3 +67,5 @@ jobs:
         run: node testes/n8n/indicacao.mjs
       - name: Testar o esquecer (DEC-142)
         run: node testes/n8n/esquecer.mjs
+      - name: Testar o acabamento do tom (DEC-143)
+        run: node testes/n8n/tom.mjs
