@@ -118,9 +118,9 @@ ela diz o `em_nome_de` (DEC-032).
 **6. Sem emojis** (DEC-007, DEC-119). A conferência de saída retém mensagem com emoji, também os do bloco técnico e de
 símbolos (⌚ ⏰ ™ © ® ‼); o 17 e o 30 tiram o emoji do que vai ao Jean. O `verificar.mjs` reprova emoji nos manuais e
 nas instruções do Projeto. O teste `26_emojis_e_sinais.sql` confere. **O guia de tom** (DEC-127) não afrouxa nada:
-a limpeza tira também o asterisco, a lista, o "Claro!" do começo, o "fico à disposição" do fim e o ponto final
-(`ml.limpar_tom`), e a conferência continua retendo o emoji; a parte retida de uma resposta separada segura as outras
-(o teste `32_tom.sql` confere).
+na resposta da IA, a limpeza tira também o asterisco, a lista, o "Claro!" do começo, o "fico à disposição" do fim e o
+ponto final (`ml.limpar_tom`; o texto do Jean sai como ele aprovou), e a conferência continua retendo o emoji, também
+na resposta separada vista inteira; a parte retida segura as outras (o teste `32_tom.sql` confere).
 
 **7. Nada sai antes do briefing fechado** (DEC-004, DEC-031). O "criar missão" só aceita briefing com todos os
 campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. Com "aprovar antes", cada lote nasce

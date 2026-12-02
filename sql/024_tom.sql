@@ -5,10 +5,10 @@
 --   linha em branco); o servidor guarda cada uma como uma mensagem na fila, na ordem; os sinais da IA (DEC-118) valem
 --   para todas; o teto (DEC-115) conta a vez de responder, não as mensagens (a coluna parte_de); e a limpeza tira o que denuncia o molde:
 --   o asterisco do negrito, o marcador de lista, o "Claro!" do começo, o "fico à disposição" do fim e o ponto final da
---   última frase. Os limites fixos não mudam: sem emoji, sem dois-pontos, travessão, meia-risca, aspas angulares nem
+--   última frase, só na resposta da IA (o texto do Jean sai como ele aprovou). Os limites fixos não mudam: sem emoji, sem dois-pontos, travessão, meia-risca, aspas angulares nem
 --   reticências, e ela nunca nega ser IA.
 -- Quem usa: o 21 (ml.gravar_resposta, pela ml.enfileirar_resposta; ml.sinais_da_resposta) e o 22 (ml.fila_para_enviar,
---   com a ml.limpar_sinais).
+--   com a ml.limpar_tom só na resposta da IA).
 -- Pode rodar de novo: sim. CREATE OR REPLACE.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
@@ -17,60 +17,30 @@ SET LOCAL statement_timeout = '60s';
 
 -- As mensagens 2 e 3 de uma resposta separada apontam para a primeira; o teto conta só a primeira (DEC-127).
 ALTER TABLE ml.mensagens ADD COLUMN IF NOT EXISTS parte_de bigint REFERENCES ml.mensagens (id) ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS mensagens_parte_de ON ml.mensagens (parte_de) WHERE parte_de IS NOT NULL;
 COMMENT ON COLUMN ml.mensagens.parte_de IS 'Na resposta que a IA separou em duas ou três mensagens, a primeira; vazio na primeira e na resposta que não foi separada (DEC-127).';
 
--- A ml.limpar_sinais do 018, com outro nome: a limpeza dos sinais proibidos, que continua a mesma.
-CREATE OR REPLACE FUNCTION ml.limpar_sinais_base(p_texto text)
-RETURNS text
-LANGUAGE sql IMMUTABLE
-SET search_path = ml, pg_catalog, pg_temp
-AS $fn$
-  SELECT CASE WHEN p_texto IS NULL THEN NULL ELSE
-    regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(
-      translate(p_texto, '：﹕', '::'),
-      '([0-9])[ \t]*[\u2012\u2013\u2014\u2015][ \t]*([0-9])', '\1-\2', 'g'),
-      '[ \t]*[\u2012\u2013\u2014\u2015][ \t]*', ', ', 'g'),
-      '[\u00ab\u00bb\u2039\u203a]', '"', 'g'),
-      '[ \t]*(\u2026|\.{3,})', '.', 'g'),
-      '[ \t]*(?<![0-9]):(?!//)[ \t]*|[ \t]*:(?![0-9]|//)[ \t]*', ', ', 'g'),
-      ',[ \t]*([,.!?])', '\1', 'g'),
-      '[ \t]+([,.!?])', '\1', 'g'),
-      '^[ \t,]+', '', 'g'),
-      '[ \t,]+$', '', 'g'),
-      '[ \t,]+\n', E'\n', 'g'),
-      '[ \t]{2,}', ' ', 'g')
-  END;
-$fn$;
-COMMENT ON FUNCTION ml.limpar_sinais_base(text) IS 'A limpeza dos sinais proibidos do 018 (dois-pontos, traços, aspas angulares, reticências), chamada pela ml.limpar_sinais (DEC-098, DEC-119).';
-
--- O que denuncia o molde de IA no WhatsApp (DEC-127): o asterisco (no WhatsApp, o negrito), o marcador de lista no
--- começo da linha, o "Claro!", "Com certeza!" ou "Ótima pergunta!" do começo, o "fico à disposição" do fim e o ponto
--- final da última frase. O "?" e o "!" ficam; o endereço e a hora, também. Se sobrar nada, fica o texto de antes.
+-- O que denuncia o molde de IA no WhatsApp (DEC-127), só na resposta da IA (o texto do Jean, no lote, no recado e no
+-- lembrete, sai como ele aprovou): o asterisco (no WhatsApp, o negrito), o marcador de lista no começo da linha, o
+-- "Claro!", "Com certeza!" ou "Ótima pergunta!" do começo, o "fico à disposição" quando começa a última frase e o
+-- ponto final da última frase. O "?" e o "!" ficam; o endereço e a hora, também. Se sobrar nada, fica o texto de antes.
 CREATE OR REPLACE FUNCTION ml.limpar_tom(p_texto text)
 RETURNS text
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT CASE WHEN p_texto IS NULL THEN NULL ELSE COALESCE(NULLIF(btrim(
-    regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(
-      replace(p_texto, '*', ''),
-      '(^|\n)[ \t]*([-•·]|[0-9]{1,2}[.)])[ \t]+', '\1', 'g'),
-      '^[ \t]*(claro|com certeza|ótima pergunta|otima pergunta|excelente pergunta)[ \t]*![ \t]*', '', 'i'),
-      '[ \t,.]*(fico|estou|sigo|permaneço) (à|a) (sua )?disposição[^.!?\n]*[.!]?[ \t]*$', '', 'i'),
-      '(?<![.])\.[ \t]*$', ''),
-      '[ \t]{2,}', ' ', 'g')), ''), p_texto) END;
+  SELECT CASE WHEN p_texto IS NULL THEN NULL ELSE COALESCE(
+    NULLIF(btrim(
+      regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(
+        btrim(replace(p_texto, '*', ''), E' \t\n'),
+        '(^|\n)[ \t]*([-•·]|[0-9]{1,2}[.)])[ \t]+', '\1', 'g'),
+        '^(claro|com certeza|ótima pergunta|otima pergunta|excelente pergunta)[ \t]*!+[ \t\n]*', '', 'i'),
+        '(^|[.!?][ \t]+|\n)(fico|estou|sigo|permaneço) (à|a) (sua )?disposição[^.!?\n]*[.!]?[ \t]*$', '\1', 'i'),
+        '(?<![.])\.[ \t]*$', ''),
+        '[ \t]{2,}', ' ', 'g'), E' \t\n'), ''),
+    NULLIF(btrim(replace(p_texto, '*', ''), E' \t\n'), ''), p_texto) END;
 $fn$;
-COMMENT ON FUNCTION ml.limpar_tom(text) IS 'Tira o que denuncia o molde de IA no WhatsApp: o asterisco, o marcador de lista, o "Claro!" do começo, o "fico à disposição" do fim e o ponto final da última frase (DEC-127).';
-
--- A ml.limpar_sinais que o 22 chama: os sinais proibidos e, depois, o tom.
-CREATE OR REPLACE FUNCTION ml.limpar_sinais(p_texto text)
-RETURNS text
-LANGUAGE sql IMMUTABLE
-SET search_path = ml, pg_catalog, pg_temp
-AS $fn$
-  SELECT ml.limpar_tom(ml.limpar_sinais_base(p_texto));
-$fn$;
-COMMENT ON FUNCTION ml.limpar_sinais(text) IS 'Tira os sinais proibidos (ml.limpar_sinais_base: dois-pontos, traços, aspas angulares, reticências) e o que denuncia o molde de IA (ml.limpar_tom) do texto que ela manda (DEC-098, DEC-119, DEC-127).';
+COMMENT ON FUNCTION ml.limpar_tom(text) IS 'Na resposta da IA: tira o que denuncia o molde de IA no WhatsApp (o asterisco, o marcador de lista, o "Claro!" do começo, o "fico à disposição" que começa a última frase e o ponto final dela) (DEC-127).';
 
 -- A ml.enfileirar_resposta do 005, com as mensagens separadas (DEC-127): a resposta da IA com uma linha em branco vira
 -- até três mensagens na fila, na ordem (o que passar da terceira vai junto na terceira). A fixa vai sempre inteira.
@@ -87,8 +57,8 @@ DECLARE
   v_partes text[];
 BEGIN
   IF p_tipo = 'texto' THEN
-    v_partes := ARRAY(SELECT btrim(x) FROM regexp_split_to_table(COALESCE(p_texto, ''), '\n[ \t]*\n+') WITH ORDINALITY t(x, o)
-                      WHERE btrim(x) <> '' ORDER BY o);
+    v_partes := ARRAY(SELECT btrim(x, E' \t\n') FROM regexp_split_to_table(COALESCE(p_texto, ''), '\n[ \t]*\n[ \t\n]*') WITH ORDINALITY t(x, o)
+                      WHERE btrim(x, E' \t\n') <> '' ORDER BY o);
     IF cardinality(v_partes) > 3 THEN
       v_partes := v_partes[1:2] || array_to_string(v_partes[3:], E'\n');
     END IF;
@@ -211,7 +181,13 @@ BEGIN
       -- A parte 2 ou 3 de uma resposta separada (DEC-127) só sai junto: a primeira é que volta ao 21, uma vez.
       UPDATE ml.mensagens SET estado = 'descartada', motivo = 'resposta_velha'
       WHERE contato_id = m.contato_id AND estado = 'na_fila' AND (parte_de = COALESCE(m.parte_de, m.id) OR id = m.parte_de);
-      CONTINUE WHEN m.parte_de IS NOT NULL;
+      -- A parte velha cuja primeira já saiu: não sai sozinha, e o Jean é avisado (o contato ficou com metade da resposta).
+      IF m.parte_de IS NOT NULL THEN
+        IF EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = m.parte_de AND p.estado = 'enviada') THEN
+          RETURN QUERY SELECT m.id, 'retida'::text, NULL::text, NULL::text, 'resposta_velha'::text, k.missao_id, k.id, NULL::bigint;
+        END IF;
+        CONTINUE;
+      END IF;
       RETURN QUERY SELECT m.id, 'reescrever'::text, NULL::text, NULL::text, NULL::text, k.missao_id, k.id,
         (SELECT max(e.id) FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada');
       CONTINUE;
@@ -219,6 +195,8 @@ BEGIN
     -- Sem dois-pontos, travessão, meia-risca, aspas angulares nem reticências (DEC-098): o texto que sai é o limpo, e
     -- é ele que fica gravado.
     v_texto := ml.limpar_sinais(m.texto);
+    -- O guia de tom (DEC-127), só na resposta da IA (fora de lote, do tipo texto): o texto do Jean sai como ele aprovou.
+    IF m.lote_id IS NULL AND m.tipo = 'texto' THEN v_texto := ml.limpar_tom(v_texto); END IF;
     IF COALESCE(btrim(v_texto), '') = '' THEN                                   -- só sinais: não sai mensagem vazia
       UPDATE ml.mensagens SET estado = 'descartada', motivo = 'vazia' WHERE id = m.id;
       CONTINUE;
@@ -228,6 +206,13 @@ BEGIN
       m.texto := v_texto;
     END IF;
     cs := ml.conferir_saida(m.texto, k.missao_id, p_dados_jean);
+    -- A resposta separada (DEC-127) também é conferida inteira: o que a conferência pegaria na frase toda não escapa por
+    -- estar partido entre duas mensagens.
+    IF (cs->>'ok')::boolean AND (m.parte_de IS NOT NULL OR EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = m.id)) THEN
+      cs := ml.conferir_saida((SELECT string_agg(ml.limpar_sinais(p.texto), ' ' ORDER BY p.id) FROM ml.mensagens p
+                                WHERE p.id = COALESCE(m.parte_de, m.id) OR p.parte_de = COALESCE(m.parte_de, m.id)),
+                              k.missao_id, p_dados_jean);
+    END IF;
     IF NOT (cs->>'ok')::boolean THEN
       UPDATE ml.mensagens SET estado = 'retida', motivo = cs->'motivos'->>0 WHERE id = m.id;
       -- As outras partes da mesma resposta (DEC-127) não saem sem ela: ficam retidas também.
@@ -244,9 +229,7 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.fila_para_enviar(integer, text[]) IS 'Workflow 22: as mensagens que podem sair agora, da mais velha para a mais nova, uma a frio por prospecção em cada rodada, já liberadas (ml.liberar_envio), com o texto limpo e conferidas; as partes de uma resposta separada saem, são reescritas e são retidas juntas (DEC-083, DEC-097, DEC-098, DEC-101, DEC-127).';
 
-REVOKE ALL ON FUNCTION ml.limpar_sinais_base(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.limpar_tom(text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION ml.limpar_sinais(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.enfileirar_resposta(bigint, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.sinais_da_resposta(jsonb, bigint, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.passou_do_teto(bigint) FROM PUBLIC;
