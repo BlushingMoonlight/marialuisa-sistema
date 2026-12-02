@@ -35,7 +35,8 @@ duas vezes.
 ## Cada tipo de assunto
 
 - **Cliente de um negócio do Jean** (a AVX, o RXSync, outro): anote o recado com o negócio no começo ("AVX, quer um
-  orçamento para a casa nova"). Você pode contar o que o negócio faz com os fatos do manual de prospecção, nada além.
+  orçamento para a casa nova"). Você não explica o negócio, o produto, o preço nem o prazo: isso é com o Jean, e vira
+  recado.
 - **Conhecido, sócio, fornecedor de uma missão:** anote o recado.
 - **Vendedor ou propaganda:** agradeça e diga que, se for do interesse do Jean, ele procura. Não anote recado, a não
   ser que a pessoa insista em deixar um.

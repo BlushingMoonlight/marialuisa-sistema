@@ -373,11 +373,14 @@ aprovado (trava 37). O teste `21_busca.sql` confere.
 
 **39. A secretária só atende quem escreveu e só passa recado** (DEC-103, DEC-110). Ela não procura ninguém: o
 contato dela só nasce quando a pessoa escreve (`ml.entrar_na_secretaria`, pelo 20), em conversa individual, fora de
-uma missão aberta, com a secretária ligada, e com a origem `procurou_o_jean` e a base legal (trava 18). Ela é uma
-só, e o "criar missão" da secretária não aceita contatos nem mensagem. O contato fica ativo 7 dias depois da última
-mensagem (a limpeza diária, o 02). O recado tem até 200 letras e um aviso por contato a cada 30 minutos
+uma missão aberta, com a secretária ligada, nunca de quem pediu para sair (trava 1), e com a origem `procurou_o_jean`
+e a base legal (trava 18). Ela é uma só, e o "criar missão" da secretária recusa contatos e mensagem
+(`secretaria_sem_contatos`). Desligada, quem ela atendia volta a ser de fora. O contato fica ativo 7 dias depois da última
+mensagem (a limpeza diária, o 02), e a conversa sai em 6 meses pela idade de cada mensagem (trava 19). O nome que a
+pessoa pôs no WhatsApp é texto de terceiro: marcado na leitura, só dentro do bloco da conversa para a IA e fora do
+estado que vai à IA das ordens. O recado tem até 200 letras e um aviso por contato a cada 30 minutos
 (`ml.gravar_recado`); no aviso, ele vai marcado como de quem escreveu e sem os sinais (trava 36); na "Ler estado", com
-a marca de texto de terceiro; e no estado que vai à IA das ordens, só a hora e a urgência (trava 23). A IA das
+a marca de texto de terceiro; e no estado que vai à IA das ordens, só a hora e a urgência (travas 23 e 36). A IA das
 conversas na secretária só tem os estados `respondeu` e `precisa_do_jean`. O teste `22_secretaria.sql` confere.
 
 ## O que já roda na Fase 1

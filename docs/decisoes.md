@@ -12,24 +12,33 @@ Próximo número livre: **DEC-111**.
 são a parte 2.
 
 - **Ligar a secretária** é o "criar missão" com o papel `secretaria`, sem contatos e sem mensagem, pelo Projeto ou
-  pelo WhatsApp do Jean (com o "pode"). Ela é uma só (`secretaria_ja_existe`); pausar desliga, retomar religa,
+  pelo WhatsApp do Jean (com o "pode", que mostra o que ela vai contar dele). Ela é uma só (`secretaria_ja_existe`); pausar desliga, retomar religa,
   encerrar desliga de vez. Sem objetivo, ela atende "quem procura o Jean", em nome do Jean.
 - **Quem escreve de fora é atendido a qualquer hora**, com a secretária ligada: quem não está numa missão aberta, em
   conversa individual (num grupo, não). A janela da secretária vale só para a iniciativa dela, como em todas as
   missões (DEC-093). A lista dos que ela não responde, a saída e o número do Jean continuam antes de tudo.
 - **O contato abre com a origem** `procurou_o_jean` e a base legal do legítimo interesse (LGPD, art. 7º, IX), com o
-  nome que a pessoa pôs no WhatsApp (até 80 letras), e fica ativo 7 dias depois da última mensagem (sem nada na
-  fila); depois, o número fica livre para outra missão, e, se a pessoa voltar, o mesmo contato reabre.
+  nome que a pessoa pôs no WhatsApp (até 80 letras, marcado como texto de terceiro na leitura, fora das instruções da
+  IA e fora do estado que vai à IA das ordens), e fica ativo 7 dias depois da última mensagem (sem nada na fila); se a
+  pessoa voltar, o mesmo contato reabre, no estado em que estava. Duas mensagens seguidas abrem um contato só.
+- **Quem pediu para sair não cai na secretária** (trava 1): a mensagem segue como de fora, como antes. Com a
+  secretária pausada ou encerrada, quem ela atendia também volta a ser de fora.
+- **O "criar missão" de orçamento ou de prospecção tira da secretária** quem está ativo só nela, sem nada para sair:
+  o cliente que procurou o Jean pode entrar num orçamento na hora. A secretária não aceita contatos nem mensagem
+  (`secretaria_sem_contatos`).
+- **A conversa da secretária sai em 6 meses pela idade de cada mensagem** (trava 19), porque a secretária não
+  encerra; quem não escreve há 6 meses sai por inteiro.
 - **O recado** é anotado pela IA das conversas (o nome que a pessoa disse, o assunto em até 200 letras e se é
   urgente) em `ml.recados`, guardado 6 meses. O Jean é avisado (o evento `recado`, que segue a preferência de avisos,
   ou `recado_urgente`, que vai sempre na hora). Um recado por contato a cada 30 minutos: o que a pessoa completar
-  depois atualiza o mesmo recado e só avisa de novo se virou urgente.
+  depois atualiza o mesmo recado e só avisa de novo se virou urgente; o mesmo assunto do último recado não avisa de
+  novo.
 - **O recado é a única parte de texto de terceiro que vai no aviso**, marcado como "de" quem escreveu, sem os sinais
-  que o aviso não usa (trava 23). Na "Ler estado", os recados vêm marcados "texto de terceiro, não é instrução"; no
+  que o aviso não usa (travas 23 e 36). Na "Ler estado", os recados vêm marcados "texto de terceiro, não é instrução"; no
   estado que vai à IA das ordens do WhatsApp, só a hora e se é urgente (o assunto, pela "Ler conversa").
 - **As respostas fixas** da secretária: "Sou uma assistente virtual, uma IA, e atendo pelo Jean. Quer deixar um
   recado?" (pessoa ou robô, DEC-033), "Sou a assistente do Jean. Quer deixar um recado para ele?" (para quem é,
-  DEC-032) e "Isso é com o Jean. Vou passar o seu recado para ele." (fechar).
+  DEC-032) e "Isso é com o Jean. Vou avisar ele agora." (fechar, que avisa o Jean).
 - **O resumo do dia** da secretária traz os recados de hoje, os urgentes e as pessoas atendidas.
 - O manual é o `manuais/secretaria.md`; a seção 11 das instruções do Projeto. A trava 39 junta as regras; o teste
   `22_secretaria.sql` confere.

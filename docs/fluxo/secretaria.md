@@ -59,7 +59,8 @@ flowchart TD
   hora, mesmo com "só no resumo". Um aviso por contato a cada 30 minutos: o que a pessoa completa depois atualiza o
   mesmo recado, e só avisa de novo se virou urgente.
 - **O contato** abre quando a pessoa escreve (`ml.entrar_na_secretaria`), com o nome que ela pôs no WhatsApp, a origem
-  e a base legal (seção 8), e fica ativo 7 dias depois da última mensagem.
+  e a base legal (seção 8), e fica ativo 7 dias depois da última mensagem. Quem pediu para sair um dia não cai nela;
+  o "criar missão" de um orçamento ou de uma prospecção tira da secretária quem está ativo só nela.
 - **Ela não promete pelo Jean:** nem prazo de retorno, nem preço, nem presença; diz que passa o recado (trava 32).
 - **Quem procura de novo** é reconhecido pelo número (o HMAC): ela sabe que já falou com a pessoa e o que foi dito, pela
   conversa guardada (6 meses, trava 19).
@@ -135,8 +136,9 @@ viram PR.
 | Relatório do mês | os recados, as conversas (no Projeto, como texto de terceiro) | nada |
 
 **A origem de quem procura** (trava 18): quem escreve para ela vira contato com a origem `procurou_o_jean` e a base
-legal do legítimo interesse (LGPD, art. 7º, IX), para atender o pedido que a própria pessoa fez ao escrever; sai em 6
-meses como as conversas.
+legal do legítimo interesse (LGPD, art. 7º, IX), para atender o pedido que a própria pessoa fez ao escrever; como a
+secretária não encerra, a conversa sai em 6 meses pela idade de cada mensagem, e quem não escreve há 6 meses sai por
+inteiro.
 
 As mensagens do Jean no Projeto: uma vez, o briefing da secretária (duas ou três mensagens); depois, só quando ele quer
 um lembrete, confirmar um horário (o "pode") ou ler o relatório do mês.
