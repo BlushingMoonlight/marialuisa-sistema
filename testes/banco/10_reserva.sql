@@ -21,6 +21,8 @@ BEGIN
   BEGIN PERFORM ml.somar_uso('modelo-inventado', 1, 1, 0); ASSERT false, 'modelo sem preço passou';
   EXCEPTION WHEN raise_exception THEN NULL; END;
   -- A reserva e a parada dizem "mudou" só na primeira vez.
+  -- O 006 liga a reserva até a chave do Claude (DEC-084); o teste começa com ela desligada.
+  PERFORM ml.marcar_reserva(false);
   ASSERT ml.marcar_reserva(true) AND NOT ml.marcar_reserva(true), 'a reserva avisou duas vezes';
   ASSERT ml.marcar_reserva(false), 'a volta não mudou';
   ASSERT ml.marcar_ia_parada(true) AND NOT ml.marcar_ia_parada(true), 'a parada avisou duas vezes';

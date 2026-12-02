@@ -4,9 +4,57 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-084**.
+Próximo número livre: **DEC-086**.
+
+## DEC-085 — As ordens do Jean pelo WhatsApp (o 17) e a IA num workflow só (o 06)
+
+02/12/2026. Escolhas do Claude ao construir o PR 3 da entrega 3 (DEC-080, DEC-083); o Jean pode mudar qualquer uma por
+DEC nova.
+
+- **A IA do texto fica num workflow só, o 06 - Sistema - Perguntar à IA.** O 21 (as conversas) e o 17 (as ordens) mandam
+  as regras, o manual, o contexto, o pedido e o esquema da resposta; o 06 faz o resto como a DEC-069 e a DEC-083
+  disseram (o Claude ou, na reserva, a OpenAI; só o erro de cobrança liga a reserva; uma nova tentativa; a IA parada;
+  o gasto e os 80%). Assim a regra da reserva existe num lugar só.
+- **O 17 é chamado pelo 20** só com mensagem do número exato do Jean, em conversa individual (DEC-061). Responde só no
+  chat dele, pela instância, fora da fila (sai mesmo com o "parar tudo" ligado).
+- **O que não vira ordem:** texto encaminhado (o WhatsApp marca), áudio e foto; o texto citado numa resposta não entra,
+  fica só o que o Jean escreveu (trava 23).
+- **A IA só traduz; quem decide é o 17.** A IA devolve um dos comandos (criar missão, aprovar lote, pausar missão,
+  parar tudo, mudar avisos, números que ela não responde, pedir parecer), com os campos, ou uma resposta. O código do
+  17 decide, sem a IA: criar missão, aprovar lote, números que ela não responde, retomar, encerrar e desligar o "parar
+  tudo" esperam o "pode" e o código (`ml.criar_ordem_pendente`, trava 29); pausar, ligar o "parar tudo" e mudar
+  avisos rodam na hora. O pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código, não pela
+  IA (o número, só os 4 últimos dígitos).
+- **O comando roda pelo mesmo workflow do Projeto** (10 a 16), que ganha um segundo gatilho, só para o 17, com as
+  mesmas travas. A resposta ao Jean sai do registro do comando (`ml.resultado_do_ultimo_comando`): feito, ou recusado
+  com o motivo e as recusas (DEC-081). Na ordem confirmada, a ação vem do tipo da ordem guardada, não dos campos.
+- **Pelo WhatsApp, ela não lê o estado das missões:** a leitura é só do 18, no Projeto (DEC-066). A quem pergunta como
+  as coisas estão, ela diz que ele vê no Projeto. O "pedir parecer" pelo WhatsApp entra com o 14, na entrega 4.
+- **Cada mensagem do Jean é lida sozinha** (sem a conversa anterior): se faltar algo, ela pergunta, e ele manda a ordem
+  de novo, completa.
+- **As mensagens que ficaram "sem resposta da IA"** voltam ao 21 pelo 05 quando a IA volta, uma por contato, a mais
+  nova (`ml.retomar_sem_resposta_ia`); as mais velhas do mesmo contato saem da espera, porque a resposta lê a conversa
+  toda.
+
+## DEC-084 — A reserva da OpenAI ligada até a chave do Claude
+
+02/12/2026. Pedido do orquestrador, pelo Jean: a IA das conversas e das ordens anda pela OpenAI enquanto a chave do
+Claude não entra.
+
+- **O `sql/006` liga a reserva** (`ml.marcar_reserva`), sem aviso. Com ela ligada, toda chamada da IA do texto vai
+  direto à OpenAI (`gpt-6.2-sol`), como nos dias de reserva da DEC-069.
+- **O 05 fica ligado:** de hora em hora, tenta o Claude; com o `trocar-depois`, a API responde que a chave não vale, e
+  nada muda. Quando o Jean puser a chave de verdade, em até uma hora o 05 desliga a reserva e avisa ("O Claude
+  voltou"). Nenhum PR é preciso para isso.
+- **O 23 (o lembrete) fica ligado**, porque a IA anda pela OpenAI.
+- **Risco, o mesmo que o Jean aceitou na DEC-069, agora desde o começo:** até a chave do Claude entrar, o texto das
+  conversas, a foto, o manual, o briefing e as ordens dele vão à OpenAI (nos Estados Unidos, sem retenção zero,
+  DEC-063). O gasto vai na conta da OpenAI dela, com o limite de gasto (trava 27).
 
 ## DEC-083 — As conversas: receber, responder, enviar e lembrar (os workflows 20 a 23)
+
+**Completada pelas DEC-084 e DEC-085:** a reserva ligada até a chave do Claude (o 05 e o 23 ligados), a IA do texto no
+06 e o 05 mandando ao 21 as mensagens sem resposta.
 
 01/12/2026. Escolhas do Claude ao construir o PR 2 da entrega 3 (DEC-080); o Jean pode mudar qualquer uma por DEC nova.
 

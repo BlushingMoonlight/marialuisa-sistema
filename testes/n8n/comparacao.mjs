@@ -7,8 +7,10 @@ import { diferencaDoVivo, trocarPorMarcador } from '../../scripts/n8n_api.mjs';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const copia = o => JSON.parse(JSON.stringify(o));
 const WF = ['30 - Avisos - Avisar o Jean', '04 - Sistema - Vigiar o número', '05 - Sistema - Voltar à IA'];
-// Os vivos que os nomes "nome:..." precisam achar (o 01 é o workflow de erro de todos; o 05 e o 04 chamam o 30).
-const vivos = [{ id: 'wf01', name: '01 - Sistema - Falhas' }, { id: 'wf30', name: '30 - Avisos - Avisar o Jean' }];
+// Os vivos que os nomes "nome:..." precisam achar (o 01 é o workflow de erro de todos; o 05 e o 04 chamam o 30; o 05
+// chama também o 21).
+const vivos = [{ id: 'wf01', name: '01 - Sistema - Falhas' }, { id: 'wf30', name: '30 - Avisos - Avisar o Jean' }, { id: 'wf21', name: '21 - Conversas - Responder' }];
+const IDS = Object.fromEntries(vivos.map(v => [v.name, v.id]));
 
 // Como o n8n devolve: os nomes "nome:" trocados pelos códigos, o id do workflow, o caminho de verdade nos gatilhos e
 // as credenciais com o id e o nome.
@@ -17,7 +19,7 @@ function comoONoAr(arq) {
   v.id = 'vivo'; v.settings = { ...v.settings, errorWorkflow: 'wf01' };
   for (const n of v.nodes) {
     const wf = n.parameters && n.parameters.workflowId;
-    if (wf && wf.__rl && String(wf.value).startsWith('nome:')) n.parameters.workflowId = { ...wf, value: 'wf30', cachedResultName: wf.value.slice(5) };
+    if (wf && wf.__rl && String(wf.value).startsWith('nome:')) n.parameters.workflowId = { ...wf, value: IDS[wf.value.slice(5)], cachedResultName: wf.value.slice(5) };
   }
   return v;
 }

@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Parar tudo (comando 13)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe \"ligado\": sim ou não.\n\nml.parar_tudo liga ou desliga a parada geral (trava 13): ligada, nada sai da fila. Outro valor é recusado (ligado_invalido). O \"parar tudo\" de reserva, sem o n8n, é desconectar o número no aparelho dela (trava 13).",
+        "content": "## Parar tudo (comando 13)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe \"ligado\": sim ou não.\n\nml.parar_tudo liga ou desliga a parada geral (trava 13): ligada, nada sai da fila. Outro valor é recusado (ligado_invalido). O \"parar tudo\" de reserva, sem o n8n, é desconectar o número no aparelho dela (trava 13).\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
         "height": 320,
         "width": 480
       },
@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst simNao = v => (v === true || v === 'true' || v === 'sim' ? 'true' : (v === false || v === 'false' || v === 'não' || v === 'nao' ? 'false' : ''));\nconst b = (($input.first().json || {}).body) || {};\nreturn [{ json: { ligado: simNao(b.ligado) } }];\n"
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst simNao = v => (v === true || v === 'true' || v === 'sim' ? 'true' : (v === false || v === 'false' || v === 'não' || v === 'nao' ? 'false' : ''));\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nreturn [{ json: { ligado: simNao(b.ligado) } }];\n"
       },
       "id": "43d6ec08-bbd1-4354-93a8-700c88bbe130",
       "name": "Preparar o pedido",
@@ -68,6 +68,26 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "28b77efc-e4b0-4ae9-9082-401b89376db8",
+      "name": "Receber do 17",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        520
+      ]
     }
   ],
   "connections": {
@@ -87,6 +107,17 @@
         [
           {
             "node": "Ligar ou desligar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber do 17": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
             "type": "main",
             "index": 0
           }

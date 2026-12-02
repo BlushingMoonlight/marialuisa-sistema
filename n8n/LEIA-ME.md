@@ -72,16 +72,18 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 | 02 - Sistema - Limpeza | Todo dia às 3h30 | Chama `ml.limpeza_diaria()`: os 6 meses e as ordens pendentes |
 | 03 - Sistema - Publicar manuais (GitHub) | Webhook `POST /publicar-manual`, só a Action | Confere o token e a prova do GitHub; grava a cópia do manual pela `ml.publicar_manual` (trava 11) |
 | 04 - Sistema - Vigiar o número | A cada 5 minutos; ligado desde a DEC-080 | Pergunta à Evolution se a instância está conectada; grava pela `ml.conferir_numero` (sem resposta, só cai na segunda vez seguida); quando muda, chama o 30 (trava 12) |
-| 05 - Sistema - Voltar à IA | De hora em hora; desligado até as chaves do Claude e da OpenAI | Com a reserva ligada ou a IA parada, tenta o Claude e a OpenAI; quando voltam, desliga a reserva ou a parada e chama o 30 (DEC-069) |
-| 10 - Comandos - Criar missão | Webhook (caminho guardado), pelo `execute_workflow` do Projeto | Normaliza os números no banco e calcula o HMAC; `ml.comando_criar_missao` cria a missão ou o lote e põe a mensagem na fila; com "aprovar antes", chama o 30 com o código do lote (DEC-080) |
-| 11 - Comandos - Aprovar lote | Webhook, pelo Projeto | `ml.aprovar_lote` com o código e a decisão (trava 7) |
-| 12 - Comandos - Pausar missão | Webhook, pelo Projeto | `ml.comando_pausar_missao`: pausar, retomar ou encerrar, com o agradecimento na fila (DEC-080) |
-| 13 - Comandos - Parar tudo | Webhook, pelo Projeto | `ml.parar_tudo` (trava 13); outro valor é recusado |
-| 15 - Comandos - Mudar avisos | Webhook, pelo Projeto | `ml.mudar_avisos` (DEC-028) |
-| 16 - Comandos - Números que ela não responde | Webhook, pelo Projeto | Normaliza o número e o do Jean, calcula os HMACs; `ml.mudar_nao_responder` (trava 28) |
+| 05 - Sistema - Voltar à IA | De hora em hora; ligado desde a DEC-084 | Com a reserva ligada ou a IA parada, tenta o Claude e a OpenAI; quando voltam, desliga a reserva ou a parada, chama o 30 e manda de novo ao 21 as mensagens que ficaram sem resposta (DEC-069, DEC-085) |
+| 06 - Sistema - Perguntar à IA | Chamado pelo 21 e pelo 17 | A IA do texto num lugar só: o Claude ou, na reserva, a OpenAI, sem ferramentas, no JSON do esquema; a reserva, a parada, o gasto e os avisos (DEC-069, DEC-085) |
+| 10 - Comandos - Criar missão | Webhook (caminho guardado), pelo `execute_workflow` do Projeto, e o 17 | Normaliza os números no banco e calcula o HMAC; `ml.comando_criar_missao` cria a missão ou o lote e põe a mensagem na fila; com "aprovar antes", chama o 30 com o código do lote (DEC-080) |
+| 11 - Comandos - Aprovar lote | Webhook, pelo Projeto, e o 17 | `ml.aprovar_lote` com o código e a decisão (trava 7) |
+| 12 - Comandos - Pausar missão | Webhook, pelo Projeto, e o 17 | `ml.comando_pausar_missao`: pausar, retomar ou encerrar, com o agradecimento na fila (DEC-080) |
+| 13 - Comandos - Parar tudo | Webhook, pelo Projeto, e o 17 | `ml.parar_tudo` (trava 13); outro valor é recusado |
+| 15 - Comandos - Mudar avisos | Webhook, pelo Projeto, e o 17 | `ml.mudar_avisos` (DEC-028) |
+| 16 - Comandos - Números que ela não responde | Webhook, pelo Projeto, e o 17 | Normaliza o número e o do Jean, calcula os HMACs; `ml.mudar_nao_responder` (trava 28) |
+| 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só com o número exato do Jean | A IA (o 06) traduz; o 17 decide o que espera o "pode" com o código e o que roda na hora; roda o 10 a 16; responde só no chat do Jean (DEC-061, DEC-085) |
 | 18 - Comandos - Leitura do Projeto | MCP Server Trigger (caminho guardado), no conector "n8n Maria Luísa (leitura)" | As ferramentas "Ler estado" e "Ler conversa", com a credencial da leitura e as consultas fixas (DEC-066) |
 | 20 - Conversas - Receber mensagem | Webhook da Evolution (caminho guardado) | Normaliza os números e calcula os HMACs; `ml.receber_mensagem` decide (a lista, o opt-out, o contato, as palavras fixas); transcreve o áudio de contato; confirma o opt-out na hora; chama o 21 e o 30 (DEC-083) |
-| 21 - Conversas - Responder | Chamado pelo 20, pelo 22 e pelo 23 | A IA sem ferramentas: o Claude (Sonnet 5.5) ou, na reserva, a OpenAI; resposta num JSON fixo; `ml.somar_uso` e `ml.gravar_resposta`; avisa a reserva, a parada, os 80%, quer fechar e precisa do Jean (DEC-069, DEC-083) |
+| 21 - Conversas - Responder | Chamado pelo 20, pelo 22, pelo 23 e pelo 05 | A IA pelo 06 (o Claude ou, na reserva, a OpenAI), sem ferramentas; resposta num JSON fixo; `ml.gravar_resposta`; avisa a reserva, a parada, os 80%, quer fechar e precisa do Jean (DEC-069, DEC-083) |
 | 22 - Conversas - Enviar | A cada minuto | `ml.fila_para_enviar` (liberar e conferir); manda pela Evolution; retida avisa; 3 tentativas; a resposta velha volta ao 21 (DEC-083) |
-| 23 - Conversas - Lembrar | Todo dia às 10h07; desligado até a chave do Claude | `ml.contatos_para_lembrar`; o 21 decide se vale um lembrete (DEC-031) |
+| 23 - Conversas - Lembrar | Todo dia às 10h07; ligado desde a DEC-084 | `ml.contatos_para_lembrar`; o 21 decide se vale um lembrete (DEC-031) |
 | 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento | Monta o aviso de uma lista fixa; manda pelo WhatsApp com o número no ar ou pelo e-mail do Resend; anota em `ml.avisos` (DEC-078); leva ao Jean o código do lote que espera aprovação (DEC-080) |

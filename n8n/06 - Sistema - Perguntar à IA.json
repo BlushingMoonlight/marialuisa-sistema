@@ -1,0 +1,1102 @@
+{
+  "name": "06 - Sistema - Perguntar à IA",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Perguntar à IA (06)\n\nO único lugar que chama a IA do texto (DEC-085): o 21 (as conversas) e o 17 (as ordens do Jean) mandam as regras, o manual, o contexto, o pedido e o esquema da resposta, e recebem { ok, r } ou { ok: false, motivo }.\n\n- **O Claude** (Sonnet 5.5, esforço baixo, a resposta num JSON fixo); com a reserva ligada, direto **a OpenAI** (gpt-6.2-sol), com o mesmo pedido (DEC-069). Sem ferramentas (trava 8).\n- Só o erro de cobrança do Claude liga a reserva e avisa. Outra falha tenta de novo em 30 segundos, uma vez; depois, abre a falha no 01.\n- A OpenAI fora depois de uma nova tentativa (ou sem limite de gasto, trava 27): a IA fica parada (aviso uma vez), e quem chamou guarda a mensagem para depois.\n- Cada resposta soma o gasto (ml.somar_uso) e avisa nos 80% dos créditos.",
+        "height": 380,
+        "width": 520
+      },
+      "id": "7ecb4305-6a4f-4d28-a8f7-877ad96800cf",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "regras",
+              "type": "string"
+            },
+            {
+              "name": "manual",
+              "type": "string"
+            },
+            {
+              "name": "contexto",
+              "type": "string"
+            },
+            {
+              "name": "pedido",
+              "type": "string"
+            },
+            {
+              "name": "esquema",
+              "type": "string"
+            },
+            {
+              "name": "imagem",
+              "type": "string"
+            },
+            {
+              "name": "imagem_tipo",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "8218a9ca-d998-470e-9bec-74c65ef0166d",
+      "name": "Receber o pedido",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ia_reserva FROM ml.estado_geral WHERE id;",
+        "options": {}
+      },
+      "id": "6cf09e8d-3637-4527-a96d-80e004a054e4",
+      "name": "Ler a reserva",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Os dois pedidos, iguais (DEC-069): as regras, o manual e o contexto como instrução, e o pedido (com a conversa marcada\n// como texto de terceiro, trava 23) como mensagem. Sem ferramentas (trava 8). A resposta vem no JSON do esquema.\nconst p = $('Receber o pedido').first().json;\nconst esquema = JSON.parse(p.esquema);\nconst img = p.imagem && /^image\\/(jpeg|png|webp|gif)$/.test(p.imagem_tipo) ? { dados: p.imagem, tipo: p.imagem_tipo } : null;\nconst claude = {\n  model: 'claude-sonnet-5-5', max_tokens: 4000,\n  system: [{ type: 'text', text: p.regras }, { type: 'text', text: p.manual, cache_control: { type: 'ephemeral' } }, { type: 'text', text: p.contexto }],\n  messages: [{ role: 'user', content: [ ...(img ? [{ type: 'image', source: { type: 'base64', media_type: img.tipo, data: img.dados } }] : []), { type: 'text', text: p.pedido } ] }],\n  output_config: { effort: 'low', format: { type: 'json_schema', schema: esquema } },\n};\nconst openai = {\n  model: 'gpt-6.2-sol', max_completion_tokens: 4000,\n  messages: [{ role: 'system', content: p.regras + '\\n\\n' + p.manual + '\\n\\n' + p.contexto },\n    { role: 'user', content: [{ type: 'text', text: p.pedido }, ...(img ? [{ type: 'image_url', image_url: { url: 'data:' + img.tipo + ';base64,' + img.dados } }] : [])] }],\n  response_format: { type: 'json_schema', json_schema: { name: 'resposta', strict: true, schema: esquema } },\n};\nreturn [{ json: { reserva: $input.first().json.ia_reserva === true, claude, openai } }];\n"
+      },
+      "id": "b6b50807-4de5-40ae-b038-393fe9edad94",
+      "name": "Montar os pedidos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "180d4937-0976-4e31-bd7a-fe07374187fc",
+              "leftValue": "={{ $json.reserva === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d810b720-74eb-4439-af2d-ec217bb6b548",
+      "name": "Na reserva?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Montar os pedidos').first().json.claude) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "a1ded23f-d9e8-48a1-97da-65590efcce15",
+      "name": "Perguntar ao Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        460
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8rUtPxIDA87ow5Vv",
+          "name": "API do Claude (Maria Luísa)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// A resposta do Claude: ok, créditos acabados (só o erro de cobrança liga a reserva, DEC-069) ou tentar de novo uma vez\n// (limite, sobrecarga, fora do ar). Na segunda falha, abre a falha no 01; a mensagem fica sem resposta.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200 && body.stop_reason === 'max_tokens') throw new Error('claude_cortou');\nif (st === 200 && body.stop_reason !== 'refusal') {\n  const bloco = (body.content || []).find(x => x.type === 'text');\n  let j; try { j = JSON.parse(bloco.text); } catch (e) { throw new Error('claude_resposta_invalida'); }\n  const u = body.usage || {};\n  return [{ json: { resultado: 'ok', modelo: 'claude-sonnet-5-5', r: j,\n    entrada: String((u.input_tokens || 0) + (u.cache_creation_input_tokens || 0)), saida: String(u.output_tokens || 0), cache: String(u.cache_read_input_tokens || 0) } }];\n}\nif (st === 200) throw new Error('claude_recusou');\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { resultado: 'cobranca' } }];\nif ($runIndex === 0 && (st === 429 || st === 529 || st >= 500 || st === 0)) return [{ json: { resultado: 'de_novo' } }];\nthrow new Error('claude_erro_' + (st || 'sem_resposta'));\n"
+      },
+      "id": "e4d209ba-2d11-46ba-ac5e-f5e544f78144",
+      "name": "Ver a resposta do Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b0f03d35-b5d8-4280-9346-275421a74a2f",
+              "leftValue": "={{ $json.resultado === 'ok' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5f01bc5a-233e-42cf-964d-9ac659fc2fd7",
+      "name": "O Claude respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9abc67d2-b381-472b-8633-94ed584fb85a",
+              "leftValue": "={{ $json.resultado === 'cobranca' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0b46f2bc-400b-4c6c-ac6b-6a1459d62675",
+      "name": "Os créditos acabaram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "10b4bb3d-4ad3-4cff-9d93-607776128106",
+      "name": "Esperar (Claude)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        700
+      ],
+      "webhookId": "f2cef20d-53ac-40ca-8cba-39f6dff88844"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_reserva(true) AS mudou;",
+        "options": {}
+      },
+      "id": "5792d6be-d639-42ba-b34b-7c8547112c42",
+      "name": "Ligar a reserva",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        520
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "329e97b0-1e92-4fd9-87b6-a63a9ad7695e",
+              "leftValue": "={{ $json.mudou === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "90e3d11c-569c-413d-8e65-9028ed3ab7a2",
+      "name": "A reserva mudou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'ia_reserva' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "4621fdc9-a24c-4877-9736-ba2ad015b718",
+      "name": "Avisar: a OpenAI assumiu",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2200,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Montar os pedidos').first().json.openai) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "f5ffb105-6892-4dbd-937d-2c695231a5ba",
+      "name": "Perguntar à OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        120
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "bYjOseVJUz0QM7em",
+          "name": "OpenAI (áudio e reserva)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// A resposta da OpenAI (a reserva, DEC-069): ok, tentar de novo uma vez, ou parada (o limite de gasto, trava 27, ou fora\n// do ar de novo): quem chamou guarda a mensagem, e o 05 a manda de novo quando uma das IAs voltar.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200) {\n  const ch = (body.choices || [])[0] || {};\n  if (ch.message && ch.message.refusal) throw new Error('openai_recusou');\n  let j; try { j = JSON.parse(ch.message.content); } catch (e) { throw new Error('openai_resposta_invalida'); }\n  const u = body.usage || {};\n  const cache = (u.prompt_tokens_details || {}).cached_tokens || 0;\n  return [{ json: { resultado: 'ok', modelo: 'gpt-6.2-sol', r: j,\n    entrada: String(Math.max((u.prompt_tokens || 0) - cache, 0)), saida: String(u.completion_tokens || 0), cache: String(cache) } }];\n}\nif ($runIndex === 0 && erro.code !== 'insufficient_quota' && (st === 429 || st >= 500 || st === 0)) return [{ json: { resultado: 'de_novo' } }];\nreturn [{ json: { resultado: 'parou' } }];\n"
+      },
+      "id": "9d7a2c29-efa7-4291-a17c-ee129ad6e68f",
+      "name": "Ver a resposta da OpenAI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "836c7e7d-5700-4cc2-b15d-f11fe5f8f930",
+              "leftValue": "={{ $json.resultado === 'ok' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c51c011-73cf-4542-9b6a-ce3965fdb1f1",
+      "name": "A OpenAI respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "26297388-01b3-452b-8678-d2032dfe0eb9",
+              "leftValue": "={{ $json.resultado === 'de_novo' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b11c53f1-c0ab-4342-acf2-af131ac872c4",
+      "name": "Tentar de novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "9b942e52-a8b2-49ba-a864-3a7d5559e7f4",
+      "name": "Esperar (OpenAI)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        -60
+      ],
+      "webhookId": "e7f154da-ca67-4269-9c44-eced20268546"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_ia_parada(true) AS mudou;",
+        "options": {}
+      },
+      "id": "7f7673ba-90d0-4da7-ad09-289658be3e0e",
+      "name": "Parar a IA",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "525efd83-52a4-4059-8fe3-1bfbcd39769d",
+              "leftValue": "={{ $json.mudou === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9e616952-61a6-439b-97fa-30f41bffe44e",
+      "name": "A parada mudou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'ia_parada' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "52784449-c09e-4d31-bed2-1a650293a4d3",
+      "name": "Avisar: a IA parou",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2200,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// As duas IAs fora: quem chamou guarda a mensagem para depois (DEC-069).\nreturn [{ json: { ok: false, motivo: 'ia_parada' } }];\n"
+      },
+      "id": "6f81ca69-1dd2-4508-a4ee-2c631f121732",
+      "name": "Devolver: a IA parou",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT (ml.somar_uso($1, $2::bigint, $3::bigint, $4::bigint)->>'avisar_80')::boolean AS avisar_80, $5::jsonb AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.modelo, $json.entrada, $json.saida, $json.cache, JSON.stringify($json.r) ] }}"
+        }
+      },
+      "id": "18f60c53-5270-4af8-8996-a86ceba6d7ee",
+      "name": "Somar o gasto",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9a93bc45-0702-4b6f-bb17-ecd746aa4f84",
+              "leftValue": "={{ $json.avisar_80 === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "78cac14d-e7da-40af-927b-5e0ac22d84cc",
+      "name": "Avisar os 80%?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'ia_80' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "2959afb7-ab3b-45a7-9eb2-691431cf97c8",
+      "name": "Avisar: 80% dos créditos",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2200,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// A resposta da IA, já no JSON do esquema, para quem chamou.\nreturn [{ json: { ok: true, r: $('Somar o gasto').first().json.r } }];\n"
+      },
+      "id": "9f2253d3-de94-45b4-aedd-790d91e79f3c",
+      "name": "Devolver a resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Receber o pedido": {
+      "main": [
+        [
+          {
+            "node": "Ler a reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a reserva": {
+      "main": [
+        [
+          {
+            "node": "Montar os pedidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar os pedidos": {
+      "main": [
+        [
+          {
+            "node": "Na reserva?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar ao Claude": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta do Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver a resposta do Claude": {
+      "main": [
+        [
+          {
+            "node": "O Claude respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Perguntar ao Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ligar a reserva": {
+      "main": [
+        [
+          {
+            "node": "A reserva mudou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: a OpenAI assumiu": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta da OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver a resposta da OpenAI": {
+      "main": [
+        [
+          {
+            "node": "A OpenAI respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parar a IA": {
+      "main": [
+        [
+          {
+            "node": "A parada mudou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: a IA parou": {
+      "main": [
+        [
+          {
+            "node": "Devolver: a IA parou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Somar o gasto": {
+      "main": [
+        [
+          {
+            "node": "Avisar os 80%?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: 80% dos créditos": {
+      "main": [
+        [
+          {
+            "node": "Devolver a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Na reserva?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar ao Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O Claude respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Somar o gasto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Os créditos acabaram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Os créditos acabaram?": {
+      "main": [
+        [
+          {
+            "node": "Ligar a reserva",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Esperar (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A reserva mudou?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: a OpenAI assumiu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A OpenAI respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Somar o gasto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tentar de novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tentar de novo?": {
+      "main": [
+        [
+          {
+            "node": "Esperar (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parar a IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A parada mudou?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: a IA parou",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver: a IA parou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar os 80%?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: 80% dos créditos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": false,
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

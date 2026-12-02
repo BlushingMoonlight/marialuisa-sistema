@@ -1,10 +1,10 @@
 {
   "name": "05 - Sistema - Voltar à IA",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "parameters": {
-        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.mensagens_sem_resposta_ia) são mandadas de novo ao 21 quando ele existir (entrega 3). **Fica desligado** até as chaves do Claude e da OpenAI existirem (DEC-073).",
+        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta. **Ligado desde a DEC-084:** a reserva começa ligada até a chave do Claude; com o `trocar-depois`, o Claude responde que a chave não vale, e nada muda. Quando a chave entrar, em até uma hora ele desliga a reserva e avisa o Jean.",
         "height": 340,
         "width": 460
       },
@@ -440,6 +440,109 @@
         1980,
         320
       ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM ml.retomar_sem_resposta_ia();",
+        "options": {}
+      },
+      "id": "031f61a3-2c92-44b9-a2ec-79b63856ab45",
+      "name": "Ler as que ficaram sem resposta",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1540,
+        620
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'responder' }}",
+            "mensagem_id": "={{ String($json.mensagem_id) }}",
+            "contato_id": "={{ String($json.contato_id) }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "7644301e-fd40-49b4-96ff-f50f75bce879",
+      "name": "Responder de novo (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        620
+      ]
     }
   ],
   "connections": {
@@ -502,6 +605,11 @@
             "node": "Montar os avisos",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Ler as que ficaram sem resposta",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -559,6 +667,11 @@
             "node": "A parada mudou?",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Ler as que ficaram sem resposta",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -573,6 +686,17 @@
           }
         ],
         []
+      ]
+    },
+    "Ler as que ficaram sem resposta": {
+      "main": [
+        [
+          {
+            "node": "Responder de novo (21)",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
