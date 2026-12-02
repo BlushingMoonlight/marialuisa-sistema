@@ -307,6 +307,8 @@ por ele, DEC-114).
 - **Deve acontecer:** uns 10 segundos depois da última, uma resposta só, com a pesquisa de arquitetos em Itajaí.
 - **Do segundo número**, numa missão de teste: "oi" / "queria saber o prazo" / "e o valor", seguidas.
 - **Deve acontecer:** uma resposta só, que fala do prazo e do valor.
+- **Do segundo número:** uma foto qualquer e, logo depois, "segue o orçamento".
+- **Deve acontecer:** uma resposta só, que fala da foto.
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa".
 
 ## O quadro
