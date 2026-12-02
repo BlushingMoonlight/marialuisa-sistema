@@ -31,7 +31,7 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 
 ```mermaid
 flowchart LR
-    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 8 comandos (MCP, aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
+    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 10 comandos (MCP, aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
     J -->|"conector da leitura: as 2 ferramentas do 18"| N
     N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto ml<br/>esquema ml")]
     N -->|"18: usuário ml_leitura<br/>só as 2 funções de leitura"| B
@@ -463,12 +463,12 @@ os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os f
    orçamentos pelo WhatsApp").
 2. **As instruções:** abrir o `manuais/projeto.txt` no GitHub (na `main`), o texto cru das instruções (DEC-096),
    copiar tudo e colar em "Instruções do projeto", no lugar do que estiver lá. Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
-3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 8 comandos) e o **"n8n Maria Luísa (leitura)"** (o
+3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 10 comandos) e o **"n8n Maria Luísa (leitura)"** (o
    workflow 18), criados no passo 3. O app não limita conectores por Projeto: os outros da conta (os n8n dos outros
    projetos, o GitHub, o Drive) continuam disponíveis. Por isso, em cada conversa nova do Projeto, no menu de
    ferramentas, deixar ligados só esses dois (sem o do GitHub, DEC-019).
 4. **As permissões** (Configurações › Conectores): no "n8n Maria Luísa", as ferramentas de escrita desligadas e o
-   `execute_workflow` em "pedir aprovação a cada uso" (DEC-057, DEC-066); no "n8n Maria Luísa (leitura)", as duas
+   `execute_workflow` em "pedir aprovação a cada uso" (DEC-057, DEC-066); no "n8n Maria Luísa (leitura)", as três
    ferramentas em "sempre permitir".
 5. **O primeiro teste:** numa conversa do Projeto, perguntar "como estão as coisas?". Ela lê o estado pela "Ler estado"
    e responde com o que está no banco (sem missões, ela diz isso). Depois, os testes do passo 6.
@@ -513,7 +513,7 @@ número do próprio Jean, no papel de fornecedor, DEC-049):
    chega e os envios param, mesmo com a preferência "não me avisa"; ao reconectar, voltam.
 5. **As execuções e a Evolution:** a lista de execuções do n8n fica vazia depois dos testes, e o banco da Evolution não
    guarda as mensagens (travas 14 e 19).
-6. **Os comandos, as permissões e o vigia:** os dois conectores mostram só os 8 comandos e as 3 ferramentas da leitura; cada
+6. **Os comandos, as permissões e o vigia:** os dois conectores mostram só os 10 comandos e as 3 ferramentas da leitura; cada
    comando pede a aprovação no app; pedir ao Projeto para criar um workflow
    não funciona, porque a ferramenta está desligada no app (trava 25); um workflow de teste criado pelo Jean na tela do
    n8n deixa a Action "Vigiar o n8n" vermelha e, se usar a credencial da Evolution ou ficar com "Available in MCP", é

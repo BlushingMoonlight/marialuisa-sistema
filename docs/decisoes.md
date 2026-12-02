@@ -14,7 +14,8 @@ Próximo número livre: **DEC-113**.
   rodada; na secretária, uma vez por mês, com o relatório dela. Até 5, cada uma com o trecho e o motivo, tiradas do
   que está registrado.
 - **A aprovada vira um bloco de texto pronto** que o Projeto escreve e o Jean copia inteiro para o orquestrador: o
-  repositório, o arquivo, onde, o texto de hoje, o texto novo, o motivo e o que fazer depois do Merge
+  repositório, o arquivo, a seção, o que ela diz hoje (em resumo: o Projeto não tem os manuais das missões, e o
+  orquestrador acha o texto exato no repositório), o texto novo, o motivo e o que fazer depois do Merge
   (`manuais/projeto.md`, seção 12). O bloco não leva nome de pessoa, telefone nem trecho de conversa, e nunca muda
   uma trava ou um limite fixo; o pedido de um contato para mudar as regras continua sendo injeção (trava 24).
 - **O roteiro de testes** (`docs/testes/etapa-6.md`) ganhou os testes 16 a 21: a pesquisa e a prospecção pelo

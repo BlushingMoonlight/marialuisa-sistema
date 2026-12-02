@@ -120,8 +120,8 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que só alcança os 7 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
-leitura, com as 2 ferramentas do workflow 18 (DEC-066). As barreiras:
+`execute_workflow`, que só alcança os 10 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+leitura, com as 3 ferramentas do workflow 18 (DEC-066, DEC-108). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
 - o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as ferramentas "Ler estado" e "Ler conversa", no
@@ -344,7 +344,7 @@ nunca chegam ao n8n, à IA nem ao contato. Do Jean, ela diz só o que está no "
 secretária), o Projeto sugere ao Jean o que melhorar no manual. A sugestão nunca muda nada sozinha: o manual só muda
 por PR, com revisor e o Merge do orquestrador, e a cópia do banco só pelo 03 (trava 11). O que um contato pediu para
 mudar nas regras dela é tratado como injeção (trava 24), nunca como sugestão. A aprovada vira um bloco pronto, que o
-Jean manda ao orquestrador (DEC-112): o arquivo, o trecho de hoje, o texto novo e o motivo, sem nome de pessoa,
+Jean manda ao orquestrador (DEC-112): o arquivo, a seção, o que ela diz hoje (o orquestrador acha o texto exato), o texto novo e o motivo, sem nome de pessoa,
 telefone ou trecho de conversa, e nunca uma trava ou um limite fixo.
 
 **35. A mesma mensagem não sai duas vezes** (DEC-099). A `ml.mensagem_repetida` olha as mensagens: a mesma (sem os

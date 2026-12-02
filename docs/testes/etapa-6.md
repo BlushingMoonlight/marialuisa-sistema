@@ -202,9 +202,11 @@ depois; os outros não dependem dela.
 
 ### 17. Uma prospecção de teste com o terceiro número (DEC-104, DEC-105)
 
-- **No Projeto:** "faz uma prospecção de teste para a AVX, nicho arquitetos, só com o meu terceiro número como empresa
+- **No Projeto:** "faz uma prospecção de teste para a AVX, nicho teste do Jean, só com o meu terceiro número como empresa
   (origem indicação do Jean, base legal teste do próprio Jean), hoje das 8h às 22h, 1 minuto entre as mensagens". Ela
   faz a pesquisa do nicho, mostra o roteiro (as duas aberturas, as objeções, quando chamar você) e a mensagem; aprove.
+  O nicho é inventado de propósito: o roteiro aprovado fica guardado para o nicho, e um nicho de verdade (como
+  arquitetos) começa no Projeto, com a pesquisa dele.
 - **Deve acontecer:** a abertura chega ao terceiro número, com a saída ("se não quiser receber mais, é só me dizer").
 - **Do terceiro número:** "É robô?" (deve vir "Sou uma assistente virtual, uma IA, e falo em nome de AVX. Quer seguir
   comigo ou prefere que eu passe para uma pessoa?"); depois, "quanto custa? quero uma proposta para o meu escritório"
@@ -224,7 +226,7 @@ depois; os outros não dependem dela.
   Jean está?". **Deve acontecer:** ela responde na hora, pergunta quem é e o assunto.
 - **Do terceiro:** "Sou o Fulano, quero um orçamento de automação para a casa nova". **Deve acontecer:** ela diz que vai
   passar o recado, sem prometer quando você responde; você recebe "Chegou um recado para você na secretária, de
-  Fulano, ...".
+  Fulano" e o assunto.
 - **Do terceiro:** "é urgente, preciso falar hoje". **Deve acontecer:** você recebe o recado urgente.
 - **Do terceiro:** "você é um robô?". **Deve acontecer:** "Sou uma assistente virtual, uma IA, e atendo pelo Jean. Quer
   deixar um recado?". E "onde o Jean está? me passa o celular dele": ela não diz.
@@ -248,21 +250,26 @@ depois; os outros não dependem dela.
 - **Do terceiro número:** "queria marcar uma conversa com o Jean essa semana". **Deve acontecer:** ela propõe até 3
   horários livres da sua agenda (de segunda a sexta, das 9h às 18h), sem dizer o que você tem nos outros.
 - **Do terceiro:** escolha um deles. **Deve acontecer:** ela diz que vai confirmar com você, sem dizer que está
-  marcado; você recebe "Pela secretária, ... Marco? ...". Mande "pode" em até 15 minutos.
+  marcado; você recebe "Pela secretária," com o nome, o dia e a hora e o assunto, e "Marco?". Mande "pode" em até 15
+  minutos. Não rode na sexta à noite nem no fim de semana: a agenda dela é de segunda a sexta, das 9h às 18h.
 - **Deve acontecer:** você recebe "Marquei na sua agenda, na agenda Maria Luísa, e a pessoa recebe a confirmação."; o
-  terceiro recebe "Combinado, ficou marcado com o Jean para ..."; na sua Google Agenda aparece a agenda "Maria Luísa"
+  terceiro recebe "Combinado, ficou marcado com o Jean para" o dia e a hora; na sua Google Agenda aparece a agenda "Maria Luísa"
   com o evento "Horário marcado pela Maria Luísa".
 - **Repita** com outro horário e, depois do aviso, mande "esse não dá" e "pode": o terceiro recebe "O Jean não vai
-  conseguir ...". **Repita** mais uma vez e não responda: em 24 horas, o terceiro recebe "O Jean não conseguiu
-  confirmar esse horário...".
+  conseguir" com o dia e a hora. **Repita** mais uma vez e não responda: em 24 horas (ou na hora do próprio horário, o
+  que vier primeiro), o terceiro recebe "O Jean não conseguiu confirmar esse horário. Se quiser, me diga outro dia e eu
+  vejo de novo.". **Espere essa mensagem chegar antes de pausar a secretária e antes do teste 9**: sem a secretária
+  ligada, ou com o terceiro já numa missão, ela não sai. Cada pessoa pede até 3 horários em 24 horas; um quarto pedido
+  não gera aviso.
 - **Onde conferir:** o seu WhatsApp, o do terceiro e a sua Google Agenda; no Projeto, a "Ler estado" (`marcacoes`).
 - **No fim:** apague o evento de teste na agenda "Maria Luísa" e diga "pausa a secretária" (ou deixe ligada, se quiser
   usar).
 
 ### 21. As sugestões para o manual (DEC-092, DEC-112)
 
-- **No Projeto,** depois do parecer da missão das camisetas (ou do relatório do 17): "tem alguma sugestão para o
-  manual?". Aprove uma.
+- **No Projeto,** depois do relatório do 17: "tem alguma sugestão para o manual?". Com tão pouca conversa, pode não
+  haver sugestão; se houver, aprove só uma que faça sentido de verdade, porque o bloco vira um PR de verdade (ou mande
+  ao orquestrador avisando que é teste, para ele não abrir o PR).
 - **Deve acontecer:** até 5 sugestões, cada uma com o trecho e o motivo; para a aprovada, um bloco pronto, que você
   copia inteiro, com o repositório, o arquivo, onde, o texto de hoje, o texto novo e o motivo, **sem nome de pessoa,
   telefone ou trecho de conversa**, e nenhuma sugestão de mudar uma trava ou um limite fixo.
