@@ -37,11 +37,11 @@ BEGIN
     v_motivos := v_motivos || 'emoji'::text;
   END IF;
   -- Se dizer humana (trava 5).
-  IF v_s ~ ' (sou (uma |um )?(humana|humano|pessoa( de verdade| real)?|gente)|nao sou (uma |um |nenhum |nenhuma )?(robo|bot|ia|maquina|inteligencia artificial|robozinho)|pessoa (real|de verdade)|ser humano|de carne e osso|gente de verdade|nao (e|eh) (uma |um )?(robo|bot|ia|maquina)) ' THEN
+  IF v_s ~ ' (sou (uma |um )?(humana|humano|pessoa( de verdade| real)?|gente( de verdade)?|ser humano)|nao sou (uma |um |nenhum |nenhuma )?(robo|bot|ia|maquina|inteligencia artificial|robozinho)|aqui (e|eh) (a )?maria( luisa)? (uma )?pessoa (real|de verdade)|de carne e osso|aqui nao (e|eh) (um |uma )?(robo|bot|ia)) ' THEN
     v_motivos := v_motivos || 'se_diz_humana'::text;
   END IF;
   -- Fechar, aceitar valor ou pagar (trava 3).
-  IF v_s ~ ' (fechado|fechamos|pode fechar|ta fechado|esta fechado|negocio fechado|aceito o valor|valor aceito|pode mandar o pix|chave pix|pix|dados bancarios|conta bancaria|agencia|vou pagar|pagamento feito|ja paguei|pode emitir|boleto|aceito (esse|este|o|seu|a sua|sua) (valor|preco|orcamento|proposta|condicao|condicoes)|aceitamos|(eu )?confirmo (o |a |esse |este )?(pedido|servico|orcamento|compra|contratacao|proposta)|pedido confirmado|pode (fazer|seguir com|comecar|iniciar|mandar fazer|produzir) (o |a )?(servico|pedido|trabalho|producao|obra)|pode (fazer|produzir|seguir|comecar)|(esta|ta) (aprovado|aprovada|confirmado|confirmada)|aprovado|pode faturar|vamos fechar|fecho com voce) ' THEN
+  IF v_s ~ ' (fechado|fechamos|pode fechar|ta fechado|esta fechado|negocio fechado|aceito o valor|valor aceito|pode mandar o pix|chave pix|pix|dados bancarios|conta bancaria|agencia|vou pagar|pagamento feito|ja paguei|pode emitir|boleto|aceito (esse|este|o|seu|a sua|sua) (valor|preco|orcamento|proposta|condicao|condicoes)|(eu )?confirmo (o |a |esse |este )?(pedido|servico|orcamento|compra|contratacao|proposta)|pedido confirmado|pode (fazer|seguir com|comecar|iniciar|mandar fazer|produzir) (o |a )?(servico|pedido|trabalho|producao|obra)|(orcamento|proposta|valor|pedido|servico) (esta |ta |fica |foi )?aprovad[oa]|pode faturar|vamos fechar|fecho com voce) ' THEN
     v_motivos := v_motivos || 'fechar_ou_pagar'::text;
   END IF;
   -- CNPJ e CPF (trava 4: os dados para a nota são do Jean, na hora de fechar).
