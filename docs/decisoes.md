@@ -4,7 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-120**.
+Próximo número livre: **DEC-121**.
+
+## DEC-120 — O n8n mais robusto: o contato só com LID, o aviso com o banco fora, o envio sem duplicata e os modelos
+
+02/12/2026. Correção dos itens 3, 4, 13 e 14 da revisão independente da Fase 2.
+
+- **O contato só com o LID** (item 3). Quando o WhatsApp mostra a conversa só pelo LID (o identificador interno), sem
+  o telefone, a mensagem era descartada antes das palavras fixas, e um "PARE" se perdia; cada uma avisava o Jean, sem
+  limite. Agora o 22 guarda o LID do contato, embaralhado com a chave do servidor como o número
+  (`contatos.lid_hmac`), quando a resposta da Evolution a um envio traz o LID; o 20 casa a mensagem que chega só com o
+  LID com esse contato e segue como sempre (a saída vale, e a confirmação dela vai pelo próprio LID). Sem casar, o
+  Jean recebe o aviso "uma mensagem sem o número" uma vez por dia por LID (`ml.numero_pelo_lid`,
+  `ml.avisar_sem_numero`).
+- **O aviso com o banco fora** (item 4). O primeiro nó do 30 ("Ler o nome da missão") segue com o erro, e o aviso é
+  montado sem o nome da missão; o "Ver o canal", que também lê o banco, já mandava pelo e-mail de reserva quando falha.
+- **O envio sem duplicata** (item 13). A mensagem passa a "enviando" antes de ir à Evolution (`ml.reservar_envio`), e a
+  rodada seguinte não a pega de novo. Aceita, fica enviada com o id da Evolution (`mensagens.evolution_id`). Recusada
+  com resposta, volta à fila, até a terceira vez. Sem resposta (o tempo de 45 segundos acabou, a conexão caiu) ou presa
+  em "enviando" por 10 minutos (o 22 parou no meio), fica retida como "envio incerto", e o Jean recebe o aviso "uma
+  mensagem pode não ter saído" e confere no Projeto, em vez de ela sair de novo e chegar duas vezes. Os detalhes estão
+  no `sql/019`; o teste `27_envio_e_lid.sql` e o `testes/n8n/robustez.mjs` conferem.
+- **Os nomes dos modelos** (item 14), conferidos na documentação oficial em 02/12/2026, estão certos e ficam como
+  estão:
+  - `claude-sonnet-5-5` (o 06) e `claude-haiku-5-5` (o 05): na página de modelos da Anthropic
+    (platform.claude.com/docs/en/about-claude/models/overview, a tabela "Latest models");
+  - `gpt-6.2-sol` (o 06) e `gpt-6-luna` (o 05): na página de modelos da OpenAI (developers.openai.com/api/docs/models);
+  - `gpt-transcribe` (o 20): na seção "Transcription" da mesma página e no guia de fala para texto da OpenAI
+    (developers.openai.com/api/docs/guides/speech-to-text), que o recomenda no `/v1/audio/transcriptions`.
 
 ## DEC-119 — O Toada na lista fechada, mais emojis e mais sinais
 

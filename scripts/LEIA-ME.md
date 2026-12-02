@@ -13,6 +13,7 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | `credenciais.json` | As credenciais do n8n dela: o nome, o tipo e o id (nunca o valor), que os workflows citam (DEC-079) | Lido pelo `conferir_n8n.mjs` |
 | `../testes/n8n/comparacao.mjs` | Testa a comparação do git com o n8n (a do "Publicar" e a do vigia) com o 30, o 04 e o 05 de verdade | Action "Conferir n8n e SQL" |
 | `../testes/n8n/chamados.mjs` | Testa que todo sub-workflow fica ligado no arquivo, na publicação e no vigia (DEC-113), que o 51 e o 53 saíram e ninguém os chama, que nenhum workflow cita o Google, e que o 21 anota o pedido de horário como recado (DEC-114) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/robustez.mjs` | O 30 avisa com o banco fora; o 22 marca antes de mandar e guarda o id e o LID; o 20 casa o LID do mesmo jeito (DEC-120) | Action \"Conferir n8n e SQL\" |
 | `vigiar_n8n.mjs` | Desliga o workflow vivo que cair numa regra de perigo e acusa o que difere do git (o sub-workflow, esperado sempre ligado, DEC-113) | Action "Vigiar o n8n", de hora em hora |
 | `despublicar_n8n.mjs` | Desliga e arquiva no n8n o workflow cujo arquivo saiu da pasta `n8n/` no push (pelo id, ou pelo nome único; nunca o 00, o 01 nem um chamado; DEC-114) | Action "Publicar no banco e no n8n", passo 5 |
 | `publicar_n8n.mjs` | Publica os workflows pela API do n8n (`--infra`, `--resto`, `--diferentes`, `--trocar`), mantendo o caminho vivo de cada gatilho | Action "Publicar no banco e no n8n" |

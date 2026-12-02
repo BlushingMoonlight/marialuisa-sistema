@@ -63,7 +63,9 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 
 ## Cada trava
 
-**1. Opt-out na hora e para sempre** (DEC-010). Toda mensagem que chega, de qualquer número, passa por palavras fixas
+**1. Opt-out na hora e para sempre** (DEC-010). O contato que o WhatsApp mostra só pelo LID (o identificador interno,
+sem o telefone) é casado pelo LID que o 22 guardou, embaralhado, num envio a ele, e o "PARE" dele vale; sem casar, a
+mensagem não vai à IA, e o Jean é avisado uma vez por dia por LID (DEC-120). Toda mensagem que chega, de qualquer número, passa por palavras fixas
 **antes** da IA; pedido de saída grava o bloqueio e manda uma confirmação fixa, por caminho próprio. A função de envio
 recusa número bloqueado, em qualquer missão, e o "criar missão" recusa contato bloqueado. A lista pega frases comuns
 ("remova meu número", "me deixa em paz", "não quero mais") sem pegar palavra solta do dia a dia ("stop na obra",
@@ -360,7 +362,10 @@ sinais) aos mesmos contatos, nos últimos 30 minutos, na fila ou enviada. Pelo W
 não guarda a ordem que a repete, e a `ml.confirmar_ultima_ordem` não roda a que ficou repetida enquanto esperava; pelo
 WhatsApp e pelo Projeto, a `ml.comando_criar_missao` recusa com `mensagem_repetida` (saiu) ou `mensagem_ja_na_fila`
 (ainda vai sair). O Jean ouve "Esse eu já mandei" só do que saiu. As ordens que não mandam mensagem não têm essa
-trava. O teste `19_ordens_na_hora.sql` confere.
+trava. **No envio** (DEC-120): a mensagem passa a "enviando" antes de ir à Evolution, e a rodada seguinte não a pega
+de novo; aceita, fica enviada com o id da Evolution; recusada com resposta, volta à fila (retida na terceira); sem
+resposta (o tempo acabou) ou presa em "enviando" por 10 minutos, fica retida como "envio incerto", e o Jean confere
+no Projeto, em vez de ela sair de novo. Os testes `19_ordens_na_hora.sql` e `27_envio_e_lid.sql` conferem.
 
 **36. Sem dois-pontos, travessão, aspas angulares e reticências** (DEC-098). Em nenhuma mensagem dela, com o Jean ou
 com os contatos. O manual e as regras da IA pedem isso, mas quem garante é o código: a `ml.limpar_sinais` troca, na

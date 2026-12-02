@@ -199,7 +199,8 @@ flowchart TD
   outro lado.
 - **O número do Jean** (DEC-061): o papel do Jean vem só da comparação exata do número normalizado com o que está no
   Dokploy (`ML_JEAN_WHATSAPP`), e só em conversa individual (num grupo, ele é um membro comum). Mensagem só com o
-  identificador interno do WhatsApp (LID), sem o telefone, não ganha o papel, e o Jean recebe o aviso "ordem sua não
+  identificador interno do WhatsApp (LID), sem o telefone, não ganha o papel (de um contato, o 20 casa o LID que o 22
+  guardou num envio e segue como sempre, DEC-120), e o Jean recebe o aviso "ordem sua não
   reconhecida". A ordem vai ao workflow 17, que só a traduz num dos comandos (10 a 16 e 19), num formato fixo; as que enviam
   ou mudam listas (inclusive retomar e encerrar uma missão e mudar a janela) ficam pendentes no banco, uma de cada vez, até o "pode" dele (ou "sim", "manda", "pode mandar"), sem código, em 15 minutos; a mesma ordem feita há pouco não roda de novo (DEC-097, DEC-099). Texto
   encaminhado ou citado na mensagem dele é conteúdo de terceiro, nunca ordem. As palavras de saída não valem para ele.

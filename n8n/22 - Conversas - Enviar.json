@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Enviar (22)\n\nA cada minuto e na hora em que o 10, o 12 ou o 19 chamam (\"Enviar agora\", a ordem do Jean, DEC-097), até 5 mensagens da fila, da mais velha para a mais nova. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu nem para a ordem do Jean, DEC-093 e DEC-097), tira os sinais que ela não usa (ml.limpar_sinais, DEC-098) e confere pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: \"Uma de cada vez\" manda pela instância dela, com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos), e só depois passa à seguinte, para a ordem não trocar (\"Conferir antes de mandar\": a que vem depois de uma do mesmo contato que falhou nesta rodada espera, ml.antes_de_mandar); a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **reescrever**: a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu); o 21 escreve de novo, com a conversa atual.",
+        "content": "## Enviar (22)\n\nA cada minuto e na hora em que o 10, o 12 ou o 19 chamam (\"Enviar agora\", a ordem do Jean, DEC-097), até 5 mensagens da fila, da mais velha para a mais nova. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu nem para a ordem do Jean, DEC-093 e DEC-097), tira os sinais que ela não usa (ml.limpar_sinais, DEC-098) e confere pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: \"Uma de cada vez\" manda pela instância dela, com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos), e só depois passa à seguinte, para a ordem não trocar (\"Conferir antes de mandar\": a que vem depois de uma do mesmo contato que falhou nesta rodada espera, ml.antes_de_mandar); a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **reescrever**: a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu); o 21 escreve de novo, com a conversa atual.\n\nSem duplicata (DEC-120): a mensagem passa a \"enviando\" antes de ir à Evolution (ml.reservar_envio); aceita, fica enviada com o id da Evolution e o LID do contato, embaralhado; recusada com resposta, volta à fila (retida na terceira); sem resposta (o tempo acabou) ou presa em \"enviando\" por 10 minutos, fica retida como envio incerto, e o Jean confere, em vez de sair de novo.",
         "height": 440,
         "width": 520
       },
@@ -126,9 +126,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.marcar_enviada($1::bigint);",
+        "query": "SELECT ml.marcar_enviada($1::bigint, NULLIF($2, ''), NULLIF($3, ''));",
         "options": {
-          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id ] }}"
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, $json.evolution_id, $json.lid_hmac ] }}"
         }
       },
       "id": "922fdb90-d0c4-4c4f-992f-8dd4a6eeae02",
@@ -149,9 +149,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.falha_no_envio($1::bigint) AS retida, $2 AS missao_id;",
+        "query": "SELECT ml.falha_no_envio($1::bigint, $3) AS f, $2 AS missao_id;",
         "options": {
-          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, String($('Uma de cada vez').item.json.missao_id || '') ] }}"
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, String($('Uma de cada vez').item.json.missao_id || ''), JSON.stringify($json.error || $json || {}).slice(0, 500) ] }}"
         }
       },
       "id": "28a801ea-8965-4b16-b6f8-624db2b0781e",
@@ -181,7 +181,7 @@
           "conditions": [
             {
               "id": "c8b68aab-03a9-4df5-b358-0e0d2c664da0",
-              "leftValue": "={{ $json.retida === true }}",
+              "leftValue": "={{ !!($json.f && $json.f.retida === true) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -215,9 +215,9 @@
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "evento": "={{ 'mensagem_retida' }}",
+            "evento": "={{ $json.f.motivo === 'envio_incerto' ? 'envio_incerto' : 'mensagem_retida' }}",
             "missao_id": "={{ $json.missao_id }}",
-            "detalhe": "={{ 'falha_no_envio' }}"
+            "detalhe": "={{ $json.f.motivo === 'envio_incerto' ? '' : 'falha_no_envio' }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -515,7 +515,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.antes_de_mandar($1::bigint) AS pode;",
+        "query": "SELECT ml.reservar_envio($1::bigint) AS pode;",
         "options": {
           "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id ] }}"
         }
@@ -568,6 +568,103 @@
         1100,
         -120
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// O que a Evolution devolveu ao aceitar a mensagem: o id dela e, se o WhatsApp usar o LID com este contato, o LID\n// (o identificador interno), que fica guardado embaralhado com a chave do servidor, como o número (trava 1, DEC-120).\n// Assim, a mensagem que chegar depois só com o LID casa com o contato.\nconst crypto = require('crypto');\nconst r = $input.first().json || {};\nconst key = r.key || {};\nconst id = /^[A-Za-z0-9_-]{1,100}$/.test(String(key.id || '')) ? String(key.id) : '';\nconst jid = String(key.remoteJid || '');\nconst lid = jid.endsWith('@lid') ? jid.split('@')[0].split(':')[0] : '';\nconst chave = $env.ML_HMAC_CHAVE;\nconst lid_hmac = lid && chave ? crypto.createHmac('sha256', chave).update('lid:' + lid).digest('hex') : '';\nreturn [{ json: { evolution_id: id, lid_hmac } }];\n"
+      },
+      "id": "40f30016-b2a2-4af3-9bde-90a44f80608e",
+      "name": "Ler a resposta do envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM ml.envios_presos();",
+        "options": {}
+      },
+      "id": "317925f3-9e30-4aef-bdbc-5571ea598146",
+      "name": "Ver os envios presos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        520
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'envio_incerto' }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "bca05174-7ea5-489d-8458-a07130549acb",
+      "name": "Avisar: envio incerto",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        520
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -599,6 +696,11 @@
             "node": "Pegar a fila",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Ver os envios presos",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -619,7 +721,7 @@
       "main": [
         [
           {
-            "node": "Marcar enviada",
+            "node": "Ler a resposta do envio",
             "type": "main",
             "index": 0
           }
@@ -748,6 +850,28 @@
         [
           {
             "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a resposta do envio": {
+      "main": [
+        [
+          {
+            "node": "Marcar enviada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver os envios presos": {
+      "main": [
+        [
+          {
+            "node": "Avisar: envio incerto",
             "type": "main",
             "index": 0
           }
