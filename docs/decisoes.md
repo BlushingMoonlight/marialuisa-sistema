@@ -54,8 +54,9 @@ Próximo número livre: **DEC-148**.
   - pega mais jeitos de negar ser IA ("aqui é uma pessoa mesmo", "não sou chatbot", "não é robô");
   - pega mais jeitos de aceitar ou pagar ("fechou então", "aceito", "negócio feito", "pago 50% de entrada", "segue o
     comprovante", "quero contratar");
-  - deixa de reter "agência" sem conta, "pix" e "boleto" em pergunta e "pedido confirmado" numa pergunta. "Tem sócio
-    ou agência de marketing junto?", que o manual de vendas manda perguntar, passa.
+  - deixa de reter "agência" sem conta e "pix" e "boleto" em pergunta ("aceitam pix?", "Quanto pagamos de frete?", "Pode
+    vir amanhã às 10h?"); "Já fiz o pix", "me manda o boleto que eu pago" e "Pedido confirmado" continuam retidos. "Tem
+    sócio ou agência de marketing junto?", que o manual de vendas manda perguntar, passa.
 - **A conferência de venda:**
   - pega o preço do RXSync sem "R$" ("fica 249", "sai por 199 pra vocês");
   - pega o grátis fora do teste oficial ("primeiro mês grátis", "50% off", "metade do preço");
@@ -64,7 +65,11 @@ Próximo número livre: **DEC-148**.
   - na AVX, pega os claims e os valores por extenso e a garantia que não é a de 5 anos.
 - **Os sinais proibidos parecidos** (o sinal de menos, os traços de outros alfabetos, os dois-pontos de outros
   alfabetos, ".." e "<<") saem. O traço entre palavras vira "a" ("segunda a sexta", "10h a 12h"), sem mudar o sentido.
-- **As respostas fixas** ficam com o artigo ("em nome da AVX", "do RXSync") e sem o ponto final, no tom das outras.
+- **As respostas fixas** ficam com o artigo ("em nome da AVX", "pro Jean"; sem artigo, "para Jean") e sem o ponto
+  final, no tom das outras.
+- **Sem falso positivo novo:** "não mande mais que 3 fotos" e "como faço pra descadastrar um paciente?" não são
+  saída; "Fechamos às 18h" e "pode fechar a janela?" não são fechar; uma palavra solta ("Virtual", "Automático") não é
+  "é IA?". O traço entre palavras vira "a" só no meia-risca, e o hífen que não quebra vira hífen ("e-mail", "Wi-Fi").
 - **A pergunta "é IA?" com a resposta da IA vazia** recebe a resposta fixa mesmo assim.
 - O teste `39_palavras.sql` confere com as frases que os revisores usaram; o `14_conversas.sql` e o `20_prospeccao.sql`
   esperam o texto novo das respostas fixas.

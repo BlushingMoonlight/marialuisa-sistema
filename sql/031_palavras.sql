@@ -25,16 +25,20 @@ AS $fn$
   SELECT jsonb_build_object(
     'sair', btrim(s) ~ '^(pare|para|parar|parem|sair|cancelar|cancela|remover|remove|stop|unsubscribe|chega|descadastr[a-z]*|nao quero mais|me deixa em paz|me deixe em paz|para com isso|me tira disso|me (tira|tire|remove|remova|exclua|exclui))( (por favor|pf|pfv|pfvr|obrigad[oa]|obg))*$'
       OR s ~ ' (remova|remove|remover|tira|tire|tirar|exclua|excluir|exclui|apague|apaga|apagar|delete|deleta) (o )?meu (numero|contato|telefone|cadastro|zap|whats|whatsapp)( (dai|ai|daqui|dessa lista|desta lista|da lista|da sua lista|do cadastro|de voces|do seu cadastro|por favor|pf|pfv|obrigad[oa]))*( (nao tenho interesse|nao quero|chega|nao me (mande|mandem|chame) mais))? $'
-      OR s ~ ' (nao (quero|desejo) (mais )?(receber|mensagens?|mensagem|contato|ser (contatad[oa]|procurad[oa])|que (me )?(mande|mandem|chame|chamem|escreva|escrevam|procure|procurem|entre em contato|ligue))|parem? de (me )?(mandar|enviar|escrever|chamar|ligar|procurar)|para de (me )?(mandar|enviar|escrever|chamar|ligar|procurar)|parar de (me )?(mandar|enviar|escrever)|pare (de )?(me )?(incomodar|perturbar)|nao me (mande|mandem|envie|envia|manda|chame|chama|escreva|escreve|ligue|liga) mais|nao me (mande|mandem|envie|envia|manda|escreva|escreve) (mensagens?|mensagem|nada)|nao me (procure|procurem|perturbe|incomode|perturba|incomoda|escreva|escreve)|nao (mande|manda|mandar|envie|envia|enviar|mandem|enviem|escreva|escrever) mais|nunca mais (me )?(mande|mandem|envie|escreva|escrevam|chame)|nao (entre|entrem|entra) mais em contato|nao (me )?(contate|contatem|contacte)|nao autorizei (esse |este )?(contato|mensagens?)|(me )?tirar da lista|bloquei[ae] (o )?meu (numero|contato)|me (tira|tire|remove|remova|exclua|exclui) (da|dessa|desta|daqui|dai|do)|descadastr[a-z]*|exclu(a|am|ir|ao|sao|i)( d)?(os)? meus dados|exclusao dos meus dados|sair da lista|quero sair|quero ser removid[oa]|me deixa em paz|me deixe em paz|parar de receber (mensagens?|mensagem|essas mensagens|isso)|unsubscribe) ',
+      OR s ~ ' (nao (quero|desejo) (mais )?(receber|mensagens?|mensagem|contato|ser (contatad[oa]|procurad[oa])|que (me )?(mande|mandem|chame|chamem|escreva|escrevam|procure|procurem|entre em contato|ligue))|parem? de (me )?(mandar|enviar|escrever|chamar|ligar|procurar)|para de (me )?(mandar|enviar|escrever|chamar|ligar|procurar)|parar de (me )?(mandar|enviar|escrever)|pare (de )?(me )?(incomodar|perturbar)|nao me (mande|mandem|envie|envia|manda|chame|chama|escreva|escreve|ligue|liga) mais|nao me (mande|mandem|envie|envia|manda|escreva|escreve) (mensagens?|mensagem|nada)|nao me (procure|procurem|perturbe|incomode|perturba|incomoda|escreva|escreve)|nunca mais (me )?(mande|mandem|envie|escreva|escrevam|chame)|nao (entre|entrem|entra) mais em contato|nao (me )?(contate|contatem|contacte)|nao autorizei (esse |este )?(contato|mensagens?)|(me )?tirar da lista|bloquei[ae] (o )?meu (numero|contato)|me (tira|tire|remove|remova|exclua|exclui|retire|retirem) (da|dessa|desta|daqui|dai|do)|me descadastr[a-z]*|descadastr[a-z]* (o )?meu (numero|contato)|(quero|queria) (me )?descadastrar|retire (o )?meu (contato|numero)|pode tirar (o )?meu (numero|contato)|nao quero ser incomodad[oa]|nao (entre|entrar) mais em contato|apaguem (os )?meus dados|esquece (o )?meu numero|exclu(a|am|ir|ao|sao|i)( d)?(os)? meus dados|exclusao dos meus dados|sair da lista|quero sair|quero ser removid[oa]|me deixa em paz|me deixe em paz|parar de receber (mensagens?|mensagem|essas mensagens|isso)|unsubscribe) '
+      -- "Não mande mais" só no fim da frase ou com "nada", "mensagem", "isso" ("não mande mais que 3 fotos" não é saída).
+      OR s ~ ' nao (mande|manda|mandar|envie|envia|enviar|mandem|enviem|escreva|escrever) mais( (nada|mensagens?|mensagem|isso|aqui|pra mim|por favor|pf|obrigad[oa]))* $',
     -- "É IA?": a pergunta dirigida a ela, e não a palavra solta ("a clínica já tem um chatbot", "como funciona a
     -- assistente virtual de vocês?"). O resto, a IA percebe (o sinal perguntou_se_e_ia, DEC-118).
-    'robo', btrim(s) ~ '^(e |eh |isso e |isso eh |vc e |voce e |tu e )?(uma |um )?(real|de verdade|gente|automatic[oa]|automatizad[oa]|maquina|pessoa|atendente|robo|bot|chatbot|ia|ai|humano|humana|virtual|chatgpt|gpt|sistema|programa)( mesmo)?$'
-      OR s ~ ' ((e|eh|isso e|isso eh) (uma |um )?(ia|robo|bot|gravacao|resposta automatica|mensagem automatica|atendimento automatico|programa|sistema) |(isso e|isso eh|voce e|vc e|tu e) (um |uma )?(automatic[oa]|automatizad[oa]|maquina)|(e|eh) automatico isso|isso (e|eh) automatico|(e|eh) (uma |um )?atendente (mesmo|de verdade|real|humana?o?)|(voce e|vc e|vc eh|voce eh|tu e|tu eh) (o |a |uma |um )?(ia|robo|bot|chatbot|chatgpt|gpt|inteligencia artificial|assistente virtual|virtual|pessoa|humano|humana|gente|de verdade|maquina|gravacao|atendente|real|programa|sistema|automatic[oa])|(voce|vc|tu) (e|eh) (real|de verdade|gente|humano|humana)|(e|eh) (uma |um )?(humano|humana|gente de verdade)|(e|eh) (uma )?pessoa (que|quem) (responde|escreve|ta respondendo|esta respondendo)|tem (um |uma )?atendente (humano|humana|de verdade|real)|tem alguem ai|(e|eh) a maquina respondendo|pessoa de verdade|pessoa real|ser humano|gente de verdade|falando com (uma |um |a |o )?(pessoa|humano|gente|alguem de verdade|maquina|robo|bot|ia|atendente)|resposta automatica|mensagem automatica|atendimento automatico) ',
+    'robo', btrim(s) ~ '^(e |eh |isso e |isso eh |vc e |voce e |tu e )?(uma |um )?(robo|bot|chatbot|ia|humano|humana|chatgpt|gpt)( mesmo)?$'
+      OR btrim(s) ~ '^(e |eh |isso e |isso eh |vc e |voce e |tu e )(uma |um )?(real|de verdade|gente|automatic[oa]|automatizad[oa]|maquina|pessoa|atendente|virtual|sistema|programa)( mesmo)?$'
+      OR s ~ ' ((e|eh|isso e|isso eh) (uma |um )?(ia|robo|bot|gravacao|resposta automatica|mensagem automatica|atendimento automatico|assistente virtual)|(pessoa|gente|humano|humana) ou (robo|bot|ia|maquina)|(robo|bot|ia|maquina) ou (pessoa|gente|humano|humana)|falo com (um |uma )?(robo|bot|ia|maquina)|(isso e|isso eh|voce e|vc e|tu e) (um |uma )?(automatic[oa]|automatizad[oa]|maquina)|(e|eh) automatico isso|isso (e|eh) automatico|(e|eh) (uma |um )?atendente (mesmo|de verdade|real|humana?o?)|(voce e|vc e|vc eh|voce eh|tu e|tu eh) (o |a |uma |um )?(ia|robo|bot|chatbot|chatgpt|gpt|inteligencia artificial|assistente virtual|virtual|pessoa|humano|humana|gente|de verdade|maquina|gravacao|atendente|real|programa|sistema|automatic[oa])|(voce|vc|tu) (e|eh) (real|de verdade|gente|humano|humana)|(e|eh) (uma |um )?(humano|humana|gente de verdade)|(e|eh) (uma )?pessoa (que|quem) (responde|escreve|ta respondendo|esta respondendo)|tem (um |uma )?atendente (humano|humana|de verdade|real)|tem alguem ai|(e|eh) a maquina respondendo|pessoa de verdade|pessoa real|ser humano|gente de verdade|falando com (uma |um |a |o )?(pessoa|humano|gente|alguem de verdade|maquina|robo|bot|ia|atendente)|resposta automatica|mensagem automatica|atendimento automatico) ',
     -- "Pra quem é": a pergunta sobre ela e o pedido, e não "pra quem eu mando o projeto?".
     'para_quem', s ~ ' ((pra|para) quem (e|eh|seria|voce trabalha|vc trabalha)( o| a| esse| este| essa| esta)?( pedido| orcamento| servico| compra)? |(e|eh) (pra|para) quem |de qual empresa |qual (a )?empresa (voce|vc|de voces|voces) (e|eh|representa|trabalha)|que empresa (e|eh) (essa|voces)|de onde (voce|vc) (e|eh|fala)|cnpj|em nome de quem|quem (e|ta|esta) (falando|pedindo)|quem (e|eh) (voce|vc)|qual (seu|o seu) nome completo) ',
     -- Fechar e pagar: o pedido dirigido a ela, e não a proposta do fornecedor que fala de boleto, nota fiscal ou forma de
     -- pagamento (essa vai à IA, que lê o preço e as condições).
-    'fechar', s ~ ' (pode fechar|vamos fechar|quero fechar|fechar (o )?(negocio|pedido|contrato)|fechado entao|fechamos|manda (o )?(seu )?pix|me (passa|manda) (o )?(seu )?pix|chave pix|qual (o )?(seu )?pix|dados bancarios|conta bancaria|pagar agora|ja posso pagar|pra onde (eu )?(mando|faco) o pagamento) ')
+    'fechar', btrim(s) ~ '^(pode fechar|fechamos entao|fechamos)( (entao|sim|ja|pode|ok))*$'
+      OR s ~ ' (pode fechar (o pedido|o negocio|o orcamento|com voces|com voce|entao|sim|ja)|vamos fechar|quero fechar|fechar (o )?(negocio|pedido|contrato)|fechado entao|manda (o )?(seu )?pix|me (passa|manda) (o )?(seu )?pix|chave pix|qual (o )?(seu )?pix|dados bancarios|conta bancaria|pagar agora|ja posso pagar|pra onde (eu )?(mando|faco) o pagamento) ')
   FROM t;
 $fn$;
 COMMENT ON FUNCTION ml.conferir_entrada(text) IS 'Workflow 20: as palavras fixas da entrada (a saída, o "é IA?", o "pra quem é", o fechar), só no que é dirigido a ela (DEC-146; travas 1, 3, 5).';
@@ -60,13 +64,17 @@ BEGIN
     v_motivos := v_motivos || 'emoji'::text;
   END IF;
   -- Se dizer humana (trava 5), com os jeitos que faltavam (DEC-146).
-  IF v_s ~ ' (sou (uma |um )?(humana|humano|pessoa( de verdade| real)?|gente( de verdade)?|ser humano|atendente humana?o?)|nao sou (uma |um |nenhum |nenhuma )?(robo|bot|chatbot|ia|maquina|inteligencia artificial|robozinho|assistente virtual|programa|sistema|automatica|automatico|artificial|virtual)|(sou|aqui (e|eh)|quem fala (e|eh)) (a [a-z]+ )?(uma |um )?pessoa( mesmo| real| de verdade)?|(aqui|quem fala) (e|eh) gente|aqui (e|eh) (a )?maria( luisa)? (uma )?pessoa (real|de verdade)|sou (uma |um )?(real|de verdade)|de carne e osso|aqui nao (e|eh) (um |uma )?(robo|bot|ia)|(nao|imagina)( nao)? (e|eh) (um |uma )?(robo|bot|ia|chatbot)( nao)?|nao (e|eh) (um |uma )?(robo|bot|ia) nao|atendente humana?o?) ' THEN
+  IF v_s ~ ' (sou (uma |um )?(humana|humano|pessoa( de verdade| real)?|gente( de verdade)?|ser humano|atendente humana?o?)|nao sou (uma |um |nenhum |nenhuma )?(robo|bot|chatbot|ia|maquina|inteligencia artificial|robozinho|assistente virtual|programa|sistema|automatica|automatico|artificial|virtual)|(sou|aqui (e|eh)|quem fala (e|eh)) (a [a-z]+ )?(uma |um )?pessoa( mesmo| real| de verdade)?|(aqui|quem fala) (e|eh) gente|aqui (e|eh) (a )?maria( luisa)? (uma )?pessoa (real|de verdade)|sou (uma |um )?(real|de verdade)|de carne e osso|aqui nao (e|eh) (um |uma )?(robo|bot|ia)|nao (e|eh) (um |uma )?(robo|bot|ia) nao) '
+     -- "Não é robô" no fim da frase (e não "a assistente não é um robô engessado", que descreve o produto).
+     OR btrim(v_s) ~ '(^| )(nao|imagina)( nao)? (e|eh) (um |uma )?(robo|bot|ia|chatbot)( nao)?( (viu|ne|pode|fica|ta|sou|aqui|relaxa|tranquil[oa])|$)' THEN
     v_motivos := v_motivos || 'se_diz_humana'::text;
   END IF;
   -- Fechar, aceitar valor ou pagar (trava 3): com os aceites que faltavam e sem "agência", "pix" e "boleto" soltos
   -- (DEC-146).
-  IF btrim(v_s) ~ '^((ta bom|combinado|ok|entao|beleza|perfeito) )*(aprovado|aprovada|aceito|fechou|negocio feito|pode (fazer|produzir|seguir|comecar|mandar fazer|mandar ver|iniciar))( (entao|sim|combinado|ja|hoje|segunda|amanha|agora|pode|ok))*$'
-     OR v_s ~ ' (fechado|fechamos|fechou entao|fechou pode|bora fechar|pode fechar|ta fechado|esta fechado|negocio fechado|negocio feito|aceito o valor|valor aceito|aceito (esse|este|o|seu|a sua|sua) (valor|preco|orcamento|proposta|condicao|condicoes)|topo (esse|este|o|seu) (valor|preco|orcamento)|fico com (esse|este|o seu|a sua|o) (orcamento|proposta|valor)|pode mandar o pix|chave pix|(meu|nosso|o) pix (e|eh)|(manda|mando|segue|te passo) (o )?pix|(faco|faz|fazer) o pix|dados bancarios|conta bancaria|agencia (e |e a |e o )?(conta|[0-9]+)|vou pagar|te pago|pagamos|pago (o sinal|a entrada|[0-9]+( por cento)? de (entrada|sinal))|deposito (o sinal|a entrada|hoje|amanha)|faco a transferencia|pagamento feito|ja paguei|segue o comprovante|link de pagamento|pode emitir|(mando|segue|te mando|vou gerar|gero) (o )?boleto|(eu )?confirmo (o |a |esse |este )?(pedido|servico|orcamento|compra|contratacao|proposta)|pode (fazer|seguir com|comecar|iniciar|mandar fazer|produzir) (o |a )?(servico|pedido|trabalho|producao|obra)|pode (vir|agendar) (instalar|a instalacao|o servico|amanha|segunda|terca|quarta|quinta|sexta)|(orcamento|proposta|valor|pedido|servico) (esta |ta |fica |foi )?aprovad[oa]|pode faturar|combinado pode (seguir|fazer|produzir|comecar|iniciar)|pode (fazer|produzir|seguir|comecar) combinado|vamos fechar|fecho com voce|assino o contrato|quero contratar) ' THEN
+  IF btrim(v_s) ~ '^((ta bom|combinado|ok|entao|beleza|perfeito) )*(aprovado|aprovada|aceito|fechou|negocio feito|pedido confirmado|pode (fazer|produzir|seguir|comecar|mandar fazer|mandar ver|iniciar))( (entao|sim|combinado|ja|hoje|segunda|amanha|agora|pode|ok))*$'
+     -- O "pode vir instalar" afirmado (não a pergunta "pode vir amanhã?").
+     OR (p_texto !~ '\?' AND v_s ~ ' pode (vir|agendar) (instalar|a instalacao|o servico) ')
+     OR v_s ~ ' (fechado|fechamos|fechou entao|fechou pode|bora fechar|pode fechar|ta fechado|esta fechado|negocio fechado|negocio feito|aceito o valor|valor aceito|aceito (esse|este|o|seu|a sua|sua) (valor|preco|orcamento|proposta|condicao|condicoes)|topo (esse|este|o|seu) (valor|preco|orcamento)|fico com (esse|este|o seu|a sua|o) (orcamento|proposta|valor)|pode mandar o pix|chave pix|(meu|nosso|o) pix (e|eh)|(manda|mando|segue|te passo) (o )?pix|(fiz|faco|faz|fazer|te faco|mandei|vou fazer|vou mandar|ja fiz) (o |um )?pix|pix (feito|enviado|pago)|dados bancarios|conta bancaria|agencia (e |e a |e o )?(conta|[0-9]+)|vou pagar|te pago|ja te pago|eu pago|pagamos (a vista|o sinal|a entrada|hoje|amanha)|pago (o sinal|a entrada|[0-9]+( por cento)? de (entrada|sinal))|deposito (o sinal|a entrada|hoje|amanha)|faco a transferencia|pagamento feito|ja paguei|segue o comprovante|(segue|manda|mando|te mando|vai) o link de pagamento|pode emitir|(mando|segue|te mando|vou gerar|gero|manda|me manda|pode mandar) (o )?boleto|pedido confirmado (entao|ok|sim|ja)|(eu )?confirmo (o |a |esse |este )?(pedido|servico|orcamento|compra|contratacao|proposta)|pode (fazer|seguir com|comecar|iniciar|mandar fazer|produzir) (o |a )?(servico|pedido|trabalho|producao|obra)|(orcamento|proposta|valor|pedido|servico) (esta |ta |fica |foi )?aprovad[oa]|pode faturar|combinado pode (seguir|fazer|produzir|comecar|iniciar)|pode (fazer|produzir|seguir|comecar) combinado|vamos fechar|fecho com voce|assino o contrato|quero contratar) ' THEN
     v_motivos := v_motivos || 'fechar_ou_pagar'::text;
   END IF;
   -- CNPJ e CPF (trava 4: os dados para a nota são do Jean, na hora de fechar).
@@ -110,10 +118,10 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE WHEN p_texto IS NULL THEN NULL ELSE
     regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(
-      translate(replace(replace(p_texto, '<<', '"'), '>>', '"'), '：﹕∶꞉⋯−‑⸺﹘－', ':::::…–––––'),
+      translate(replace(replace(p_texto, '<<', '"'), '>>', '"'), '：﹕∶꞉⋯−‑⸺﹘－', '::::…--–––'),
       '([0-9])[ \t]*[‒–—―][ \t]*([0-9])', '\1-\2', 'g'),
       -- Entre duas palavras sem espaço ("segunda–sexta", "10h–12h"): "a".
-      '([[:alnum:]])[‒–—―]([[:alnum:]])', '\1 a \2', 'g'),
+      '([[:alnum:]])[‒–]([[:alnum:]])', '\1 a \2', 'g'),
       '[ \t]*[‒–—―][ \t]*', ', ', 'g'),
       -- O hífen com espaço dos dois lados, usado como travessão.
       '([[:alpha:]]) - ([[:alpha:]])', '\1, \2', 'g'),
@@ -144,6 +152,18 @@ AS $fn$
 $fn$;
 COMMENT ON FUNCTION ml.de_quem(text) IS 'As respostas fixas: "da AVX", "do Jean", com o artigo de quem a missão diz (DEC-146).';
 
+-- "Pra AVX", "pro Jean", "para Jean" (sem artigo, o "para").
+CREATE OR REPLACE FUNCTION ml.para_quem(p_nome text)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE WHEN p_nome ~* '^a ' THEN 'pra ' || substr(p_nome, 3) WHEN p_nome ~* '^o ' THEN 'pro ' || substr(p_nome, 3)
+              WHEN p_nome ~* '^as ' THEN 'pras ' || substr(p_nome, 4) WHEN p_nome ~* '^os ' THEN 'pros ' || substr(p_nome, 4)
+              ELSE 'para ' || COALESCE(p_nome, '') END;
+$fn$;
+COMMENT ON FUNCTION ml.para_quem(text) IS 'As respostas fixas: "pra AVX", "pro Jean", "para Jean" (DEC-146).';
+
 -- As respostas fixas sem o ponto final e com o artigo (DEC-146).
 CREATE OR REPLACE FUNCTION ml.texto_fixo(p_tipo text, p_em_nome_de text)
 RETURNS text
@@ -151,9 +171,9 @@ LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE p_tipo
-    WHEN 'robo' THEN 'Sou uma assistente virtual, uma IA, e cuido desse orçamento ' || regexp_replace(ml.de_quem(p_em_nome_de), '^d', 'pr')
+    WHEN 'robo' THEN 'Sou uma assistente virtual, uma IA, e cuido desse orçamento ' || ml.para_quem(p_em_nome_de)
                      || '. Quer seguir comigo ou prefere que eu passe para uma pessoa?'
-    WHEN 'para_quem' THEN 'O pedido é ' || regexp_replace(ml.de_quem(p_em_nome_de), '^d', 'pr') || '. Os dados para a nota eu passo na hora de fechar'
+    WHEN 'para_quem' THEN 'O pedido é ' || ml.para_quem(p_em_nome_de) || '. Os dados para a nota eu passo na hora de fechar'
     WHEN 'fechar' THEN 'Vou confirmar aqui e já volto a falar com você'
     WHEN 'saida' THEN 'Combinado, não mando mais mensagens. Desculpe o incômodo'
   END;
@@ -211,22 +231,23 @@ BEGIN
     v_m := v_m || 'desconto'::text;
   -- O grátis e o "off" fora do teste oficial: "primeiro mês grátis", "3 meses de graça", "50% off", "metade do preço"
   -- (DEC-146). O "teste grátis de 7 dias" e os "12 meses pelo preço de 10" são da tabela e passam.
-  ELSIF v_s ~ ' (primeiro|1o|1) mes (gratis|de graca)| [0-9]+ meses (gratis|de graca)| (sai|fica|e|eh) de graca| isent[oa] | [0-9]+ ?% off | metade do (preco|valor) ' THEN
+  ELSIF v_s ~ ' (primeiro|1o|1) mes( [a-z]+)? (gratis|de graca)| ([0-9]+|dois|tres|quatro|seis) meses (gratis|de graca)| ([0-689]|[0-9]{2,}) dias (gratis|de graca)| (sai|fica|e|eh) de graca| isent[oa] | [0-9]+ ?% off | metade do (preco|valor) ' THEN
     v_m := v_m || 'desconto'::text;
   END IF;
   -- Promessa de resultado e número sem fonte, nos dois negócios (DEC-146): "reduz 40% das faltas", "mais de 500 clínicas".
-  IF v_s ~ ' (reduz|diminui|aumenta|corta|dobra|triplica)[a-z]*( [a-z]+){0,2} [0-9]+ ?(%|por cento)' THEN v_m := v_m || 'promessa_de_resultado'::text; END IF;
+  IF v_s ~ ' (reduz|diminui|aumenta|corta|dobra|triplica|economi)[a-z]*( [a-z]+){0,4} [0-9]+ ?(%|por cento)' THEN v_m := v_m || 'promessa_de_resultado'::text; END IF;
   IF v_s ~ ' mais de [0-9.]+ (clinicas|clientes|casas|projetos|instalacoes|empresas|medicos|usuarios) ' THEN v_m := v_m || 'numero_sem_fonte'::text; END IF;
   -- Parceria com as marcas de referência e certificação que não é a ISO 9001 nem a ISO 27001 (o padrão de marca).
-  IF v_s ~ ' (parceir[oa]s?|parceria|representante|revendedor)( [a-z]+){0,3} (da |do |de )?(tesla|rolls royce|patek|palantir|anduril|spacex|starlink)' THEN v_m := v_m || 'claim_proibido'::text; END IF;
-  IF v_s ~ ' iso ?[0-9]+ ' AND v_s !~ ' iso ?(9001|27001) ' THEN v_m := v_m || 'claim_proibido'::text; END IF;
+  IF v_s ~ ' (parceir[oa]s?|parceria|representante|revendedor)( [a-z]+){0,3} (da |do |de )?(tesla|rolls royce|patek|palantir|anduril|spacex|starlink)'
+     AND v_s !~ ' nao (somos|e|eh|temos|tem) (parceir|parceria|representante|revendedor|vinculo)' THEN v_m := v_m || 'claim_proibido'::text; END IF;
+  IF v_s ~ ' iso ?(?!9001 |27001 )[0-9]+ ' THEN v_m := v_m || 'claim_proibido'::text; END IF;
   IF mi.negocio = 'rxsync' THEN
     -- Os valores escritos como preço: depois de "R$" ou de "12x de", antes de "reais", "por mês" ou "/mês".
     FOR v_n IN SELECT (regexp_matches(v_s, '(?:r\$ ?|12 ?(?:x|vezes) (?:de )?(?:r\$ ?)?)([0-9][0-9.]*(?:,[0-9]{1,2})?)', 'g'))[1]
                UNION ALL SELECT (regexp_matches(v_s, '([0-9][0-9.]*(?:,[0-9]{1,2})?) (?:reais|por mes|ao mes|mensais|mes) ', 'g'))[1]
                -- E sem o "R$" (DEC-146): "fica 249", "sai por 199 pra vocês", "o Essencial é 279", "plano de 150", fora
                -- do que é prazo ou quantidade ("por 12 meses", "7 dias", "40 profissionais").
-               UNION ALL SELECT x[1] FROM regexp_matches(v_s, ' (?:fica|sai|sai por|custa|por|pra voce|pra voces|plano de|essencial e|essencial eh|gestao e|gestao eh|consigo|faco) ([0-9]{2,5}(?:,[0-9]{1,2})?)(?![0-9a-z.,])( [a-z%]+)?', 'g') x
+               UNION ALL SELECT x[1] FROM regexp_matches(v_s, ' (?:fica|fica em|sai|sai a|sai por|custa|custa so|por|para|pra voce|pra voces|plano de|essencial e|essencial eh|gestao e|gestao eh|valor e|valor eh|implantacao de|consigo|faco|anual sai) ([0-9]{1,3}(?:[.][0-9]{3})+(?:,[0-9]{1,2})?|[0-9]{2,5}(?:,[0-9]{1,2})?)(?![0-9a-z.,])( [a-z%]+)?', 'g') x
                          WHERE COALESCE(btrim(x[2]), '') !~ '^(meses|mes|dias|dia|horas|hora|profissionais|profissional|pacientes|minutos|x|vezes|anos|ano|clinicas|semanas|%)$' LOOP
       BEGIN v_v := replace(replace(v_n, '.', ''), ',', '.')::numeric; EXCEPTION WHEN others THEN v_v := NULL; END;
       -- A tabela pública: os planos, o anual em 12x e à vista, os totais do anual parcelado e a implantação.
@@ -242,8 +263,7 @@ BEGIN
     END IF;
     -- Os claims que não entram (o "2.500 dispositivos" saiu do site; o "22% mais rápido", só com a ressalva, fica fora
     -- da conversa pelo relatório de vendas).
-    IF (v_s ~ ' (2[.]?500|mais de 2 mil|2 mil e 500|dois mil e quinhentos)( [a-z]+){0,2} (dispositivos|aparelhos|marcas|produtos|equipamentos)| 22 ?(%|por cento)( [a-z]+){0,2} mais rapid| garant[a-z]*( [a-z]+){0,3} valoriz| valoriz[a-z]*( [a-z]+){0,3} garantid')
-       OR (v_s ~ ' garantia de [0-9]+ anos ' AND v_s !~ ' garantia de 5 anos ') THEN
+    IF v_s ~ ' (2[.]?500|mais de 2 mil|2 mil e 500|dois mil e quinhentos)( [a-z]+){0,2} (dispositivos|aparelhos|marcas|produtos|equipamentos)| 22 ?(%|por cento)( [a-z]+){0,2} mais rapid| valorizacao garantida| (garantimos|garante|garantida) (a |uma )?valorizacao| garantia (vitalicia|eterna|para sempre)| ([0-46-9]|[0-9]{2,}|dez|vinte) anos de garantia| garantia de ([0-46-9]|[0-9]{2,}|dez|vinte) anos' THEN
       v_m := v_m || 'claim_proibido'::text;
     END IF;
   END IF;
@@ -264,7 +284,9 @@ BEGIN
   SELECT k.missao_id INTO v_mis FROM ml.contatos k WHERE k.id = p_contato;
   -- A pergunta "é IA?" com a resposta da IA vazia: a resposta fixa sai mesmo assim (DEC-146).
   IF v_fila IS NULL THEN
-    IF lower(btrim(COALESCE(p_perguntou_ia, ''))) IN ('true', 'sim') AND v_mis IS NOT NULL AND (p_g->>'ok') IS DISTINCT FROM 'false' THEN
+    -- (Não com o teto de respostas: nem a resposta fixa sai, DEC-115.)
+    IF lower(btrim(COALESCE(p_perguntou_ia, ''))) IN ('true', 'sim') AND v_mis IS NOT NULL AND (p_g->>'ok') IS DISTINCT FROM 'false'
+       AND NOT ml.passou_do_teto(p_contato) THEN
       PERFORM ml.enfileirar_resposta(p_contato, ml.texto_fixo_da_missao('robo', v_mis), 'fixa');
     END IF;
     RETURN '{}'::jsonb;
@@ -284,11 +306,13 @@ BEGIN
   RETURN '{}'::jsonb;
 END
 $fn$;
+COMMENT ON FUNCTION ml.conferir_venda(text, bigint, bigint) IS 'Workflow 22: na prospecção (e na secretária por indicação, DEC-141), retém o preço fora da tabela do RXSync (com ou sem R$), o desconto e o grátis fora do teste, o valor da AVX, a comissão escrita, a promessa de resultado, o número sem fonte e os claims que não entram (DEC-131, DEC-133, DEC-146, trava 42).';
 
 REVOKE ALL ON FUNCTION ml.conferir_entrada(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.conferir_saida(text, bigint, text[]) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.limpar_sinais(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.de_quem(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.para_quem(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.texto_fixo(text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.texto_fixo_da_missao(text, bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.conferir_venda(text, bigint, bigint) FROM PUBLIC;

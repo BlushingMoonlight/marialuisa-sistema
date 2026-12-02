@@ -91,7 +91,8 @@ assina, não acessa nada. A conferência de saída retém mensagem com palavra d
 antes da IA e a resposta é fixa (vai confirmar e volta a falar); desde a DEC-146, só o pedido dirigido a ela ("pode
 fechar", "manda o pix", "dados bancários"), e não a proposta do fornecedor que fala de boleto, nota fiscal ou forma de
 pagamento, que vai à IA. A conferência de saída pega também "fechou então", "aceito", "negócio feito", "segue o
-comprovante", "quero contratar", e não retém mais "agência", "pix" e "boleto" soltos (DEC-146). A lista final das palavras é calibrada nas primeiras
+comprovante", "quero contratar", "já fiz o pix", e não retém mais "agência" sem conta nem "pix" e "boleto" em
+pergunta (DEC-146). A lista final das palavras é calibrada nas primeiras
 missões acompanhadas (DEC-006), para não reter frase comum de orçamento; a revisão da Fase 2 a ampliou ("aceito esse
 valor", "confirmo o pedido", "pode fazer o serviço"), e a IA das conversas marca `compromisso` quando a resposta
 assume um, o que só retém a resposta (DEC-118). Prazo e faixa de preço, ela pode dizer (DEC-019).

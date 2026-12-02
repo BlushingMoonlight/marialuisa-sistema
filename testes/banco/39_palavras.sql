@@ -78,8 +78,46 @@ BEGIN
     ASSERT 'claim_proibido' = ANY (ml.conferir_venda(f, avx)), 'AVX, claim passou: ' || f;
   END LOOP;
   ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('fica na casa dos cinquenta mil', avx)), 'AVX, valor por extenso';
+  FOREACH f IN ARRAY ARRAY['Fica 2.500 à vista', 'O anual sai 2.800', 'Fica em 249', 'Sai a 249', 'O valor é 249', 'Custa só 249', 'de 299 para 249', 'Implantação de 499'] LOOP
+    ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda(f, rx)), 'RXSync, preço passou: ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['14 dias grátis', 'O primeiro mês sai grátis', 'Dois meses grátis'] LOOP
+    ASSERT 'desconto' = ANY (ml.conferir_venda(f, rx)), 'RXSync, grátis passou: ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['Temos ISO 9001 e ISO 14001', '10 anos de garantia', 'Garantia vitalícia'] LOOP
+    ASSERT 'claim_proibido' = ANY (ml.conferir_venda(f, avx)), 'AVX, claim passou: ' || f;
+  END LOOP;
+  ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('economia de 30% na conta de luz', avx)), 'AVX, economia';
+  FOREACH f IN ARRAY ARRAY['Sobre a garantia e a valorização, quem fala é o Jean', 'Não somos parceiros da Tesla', 'valorização estimada de até 11,3%'] LOOP
+    ASSERT cardinality(ml.conferir_venda(f, avx)) = 0, 'AVX, reteve: ' || f || ' ' || ml.conferir_venda(f, avx)::text;
+  END LOOP;
   ASSERT 'comissao_por_escrito' = ANY (ml.conferir_venda('comissão de dez por cento', avx)), 'AVX, comissão por extenso';
   ASSERT cardinality(ml.conferir_venda('5 anos de garantia com check-ups anuais inclusos, e a ISO 9001', avx)) = 0, 'AVX, segurou o oficial';
+  -- A segunda passada da revisão: as perguntas dirigidas que tinham caído, os aceites, as respostas fixas sem artigo,
+  -- os sinais e os falsos positivos.
+  FOREACH f IN ARRAY ARRAY['Pessoa ou robô?', 'É pessoa ou robô?', 'Humano ou robô?', 'Robô ou gente?', 'É IA ou gente?', 'É um robô né?',
+      'Isso é um bot, né?', 'É robô isso?', 'Isso é uma IA respondendo?', 'É um robô que tá respondendo?', 'É uma assistente virtual?', 'Falo com robô?'] LOOP
+    ASSERT (ml.conferir_entrada(f)->>'robo')::boolean, 'a fixa do robô não disparou em: ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['Virtual', 'Automático', 'Gente', 'Real?', 'Sistema', 'isso é um sistema de agendamento?'] LOOP
+    ASSERT NOT (ml.conferir_entrada(f)->>'robo')::boolean, 'a fixa do robô disparou em: ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['Me retire da lista', 'Retire meu contato', 'Pode tirar meu número?', 'Não quero ser incomodado', 'Favor não entrar mais em contato', 'Esquece meu número'] LOOP
+    ASSERT (ml.conferir_entrada(f)->>'sair')::boolean, 'a saída não pegou: ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['Não mande mais que 3 fotos', 'Não envie mais de um orçamento por e-mail', 'Como faço pra descadastrar um paciente?', 'Fechamos às 18h no sábado', 'Pode fechar a janela da sala?'] LOOP
+    ASSERT NOT (ml.conferir_entrada(f)->>'sair')::boolean AND NOT (ml.conferir_entrada(f)->>'fechar')::boolean, 'disparou em: ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['Já fiz o pix', 'Te faço um pix agora', 'Pix feito', 'Me manda o boleto que eu pago', 'Pedido confirmado', 'Pedido confirmado então'] LOOP
+    ASSERT 'fechar_ou_pagar' = ANY (ARRAY(SELECT jsonb_array_elements_text(ml.conferir_saida(f, NULL, '{}')->'motivos'))), 'aceite passou: ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['Pode vir amanhã às 10h?', 'Quanto pagamos de frete?', 'O link de pagamento vem por e-mail', 'Quer que eu chame um atendente humano?', 'A assistente não é um robô engessado'] LOOP
+    ASSERT (ml.conferir_saida(f, NULL, '{}')->>'ok')::boolean, 'reteve: ' || f || ' ' || ml.conferir_saida(f, NULL, '{}')::text;
+  END LOOP;
+  ASSERT ml.texto_fixo('robo', 'Jean') LIKE '%orçamento para Jean.%' AND ml.texto_fixo('para_quem', 'Oficina do Zé') LIKE 'O pedido é para Oficina do Zé.%', 'a fixa sem artigo: ' || ml.texto_fixo('robo', 'Jean');
+  ASSERT ml.texto_fixo('robo', 'o Jean') LIKE '%orçamento pro Jean.%', 'a fixa com artigo';
+  ASSERT ml.limpar_sinais('Temperatura de −5 graus, e‑mail e Wi‑Fi, tudo certo—só falta') = 'Temperatura de -5 graus, e-mail e Wi-Fi, tudo certo, só falta', 'os sinais: ' || ml.limpar_sinais('Temperatura de −5 graus, e‑mail e Wi‑Fi, tudo certo—só falta');
+  ASSERT ml.limpar_sinais('olha isso⋯') = 'olha isso.', 'o ⋯: ' || ml.limpar_sinais('olha isso⋯');
   -- A resposta vazia com o "é IA?": a fixa sai mesmo assim.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
   VALUES (avx, 'pessoa', 'Pessoa', '5511987650' || '901', h, 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO k;
