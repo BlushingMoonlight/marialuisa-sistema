@@ -137,10 +137,11 @@ BEGIN
            THEN 'do maior para o menor (o Gestão Inteligente primeiro)' ELSE 'do menor para o maior (o Essencial primeiro)' END END,
     'conversa', COALESCE((SELECT jsonb_agg(jsonb_build_object('de', CASE x.direcao WHEN 'entrada' THEN 'contato' ELSE 'voce' END,
         'quando', to_char(x.criada_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI'), 'tipo', x.tipo, 'texto', x.texto,
-        -- O momento exato (DEC-139): quando chegou, ou quando saiu (a dela), para o 21 dizer o dia da semana, o ano e o
-        -- tempo entre uma e outra.
-        'em', COALESCE(x.enviada_em, x.criada_em))
-        ORDER BY x.criada_em, x.id)
+        -- O momento exato (DEC-139): quando chegou, ou quando saiu (a dela; vazio na que ainda não saiu), para o 21 dizer
+        -- o dia da semana, o ano e o tempo entre uma e outra. A conversa vai na ordem em que as mensagens chegaram e saíram.
+        'em', CASE WHEN x.direcao = 'entrada' THEN x.criada_em ELSE x.enviada_em END,
+        'saiu', x.direcao = 'entrada' OR x.estado = 'enviada')
+        ORDER BY COALESCE(CASE WHEN x.direcao = 'entrada' THEN x.criada_em ELSE x.enviada_em END, x.criada_em), x.id)
       FROM (SELECT * FROM ml.mensagens WHERE contato_id = k.id AND texto IS NOT NULL
               AND (direcao = 'entrada' OR estado IN ('enviada', 'na_fila'))
             ORDER BY criada_em DESC, id DESC LIMIT 60) x), '[]'::jsonb));

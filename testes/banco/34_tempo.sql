@@ -16,6 +16,10 @@ BEGIN
   ASSERT (r->'conversa'->0->>'em')::timestamptz BETWEEN now() - interval '4 days 1 minute' AND now() - interval '3 days 23 hours', 'a dela sem o momento em que saiu: ' || COALESCE(r->'conversa'->0->>'em', '(nada)');
   ASSERT (r->'conversa'->1->>'em')::timestamptz > now() - interval '1 minute', 'a do contato sem o momento em que chegou';
   ASSERT r->'conversa'->0->>'quando' ~ '^[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}$', 'o quando de antes sumiu';
+  -- A resposta dela que ainda está na fila vai sem hora de envio, marcada como não saída.
+  PERFORM ml.enfileirar_resposta(k, 'Claro, mando já', 'texto');
+  r := ml.contexto_da_resposta(m, NULL);
+  ASSERT (SELECT bool_or(x->>'em' IS NULL AND (x->>'saiu')::boolean = false) FROM jsonb_array_elements(r->'conversa') x), 'a da fila veio como se tivesse saído';
 END
 $t$;
 ROLLBACK;
