@@ -10,11 +10,17 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-056**.
+Próximo número livre: **Q-057**.
 
 ## Em aberto
 
-Nenhuma.
+### Q-056 — A forma do claim do processamento local no WhatsApp
+
+(`manuais/negocio_avx.md`, DEC-133) A redação fechada da AVX, "processamento 100% local — a casa funciona com ou sem
+internet", tem um travessão, que as mensagens dela não usam (DEC-098), e ela não muda claim fechado por conta própria.
+
+**Sugestão:** aprovar para o WhatsApp "processamento 100% local, a casa funciona com ou sem internet" (a vírgula no
+lugar do travessão). Até lá, ela diz só que o interruptor físico funciona sempre, mesmo sem internet.
 
 ## Respondidas
 

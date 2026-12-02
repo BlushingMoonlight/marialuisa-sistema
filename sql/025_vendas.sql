@@ -178,7 +178,13 @@ BEGIN
       -- A parte 2 ou 3 de uma resposta separada (DEC-127) só sai junto: a primeira é que volta ao 21, uma vez.
       UPDATE ml.mensagens SET estado = 'descartada', motivo = 'resposta_velha'
       WHERE contato_id = m.contato_id AND estado = 'na_fila' AND (parte_de = COALESCE(m.parte_de, m.id) OR id = m.parte_de);
-      CONTINUE WHEN m.parte_de IS NOT NULL;
+      -- A parte velha cuja primeira já saiu: não sai sozinha, e o Jean é avisado (o contato ficou com metade da resposta).
+      IF m.parte_de IS NOT NULL THEN
+        IF EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = m.parte_de AND p.estado = 'enviada') THEN
+          RETURN QUERY SELECT m.id, 'retida'::text, NULL::text, NULL::text, 'resposta_velha'::text, k.missao_id, k.id, NULL::bigint;
+        END IF;
+        CONTINUE;
+      END IF;
       RETURN QUERY SELECT m.id, 'reescrever'::text, NULL::text, NULL::text, NULL::text, k.missao_id, k.id,
         (SELECT max(e.id) FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada');
       CONTINUE;
@@ -186,6 +192,8 @@ BEGIN
     -- Sem dois-pontos, travessão, meia-risca, aspas angulares nem reticências (DEC-098): o texto que sai é o limpo, e
     -- é ele que fica gravado.
     v_texto := ml.limpar_sinais(m.texto);
+    -- O guia de tom (DEC-127), só na resposta da IA (fora de lote, do tipo texto): o texto do Jean sai como ele aprovou.
+    IF m.lote_id IS NULL AND m.tipo = 'texto' THEN v_texto := ml.limpar_tom(v_texto); END IF;
     IF COALESCE(btrim(v_texto), '') = '' THEN                                   -- só sinais: não sai mensagem vazia
       UPDATE ml.mensagens SET estado = 'descartada', motivo = 'vazia' WHERE id = m.id;
       CONTINUE;
@@ -195,6 +203,13 @@ BEGIN
       m.texto := v_texto;
     END IF;
     cs := ml.conferir_saida(m.texto, k.missao_id, p_dados_jean);
+    -- A resposta separada (DEC-127) também é conferida inteira: o que a conferência pegaria na frase toda não escapa por
+    -- estar partido entre duas mensagens.
+    IF (cs->>'ok')::boolean AND (m.parte_de IS NOT NULL OR EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = m.id)) THEN
+      cs := ml.conferir_saida((SELECT string_agg(ml.limpar_sinais(p.texto), ' ' ORDER BY p.id) FROM ml.mensagens p
+                                WHERE p.id = COALESCE(m.parte_de, m.id) OR p.parte_de = COALESCE(m.parte_de, m.id)),
+                              k.missao_id, p_dados_jean);
+    END IF;
     -- A conferência de venda (DEC-131, DEC-133, trava 42): na prospecção, o preço fora da tabela da RXSync, o desconto,
     -- o valor da AVX, a comissão por escrito e os claims proibidos também retêm.
     IF cardinality(ml.conferir_venda(m.texto, k.missao_id)) > 0 THEN

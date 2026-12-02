@@ -4,7 +4,96 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-128**.
+Próximo número livre: **DEC-138**.
+
+## DEC-137 — A ficha de passagem antes de cada reunião, com o checklist
+
+02/12/2026. Decisão do Jean, a partir do relatório de vendas (capítulo 1 e decisão 15). Quando um lead aceita um dos
+horários, a IA preenche a ficha (a dor, o orçamento, quem decide, as objeções, o próximo passo com dia e hora), o
+banco a guarda por 6 meses (`ml.fichas_passagem`, `ml.gravar_ficha`, uma por contato a cada 24 horas) e o Jean
+recebe o aviso com a ficha e o checklist da reunião: orçamento antes do preço, o preço da tabela, o próximo passo com
+data, nenhum número sem fonte e nenhuma funcionalidade prometida. O que o lead não disse fica "não sei", nunca
+estimado. A ficha é resumo de terceiro, marcada assim no aviso. O teste `33_vendas.sql` confere.
+
+## DEC-136 — A regra dos testes de abertura
+
+02/12/2026. Decisão do Jean (relatório, capítulo 8 e decisão 12). A abertura B só troca a A quando a chance de ela ser
+melhor passar de 90%, sem piorar as reuniões marcadas, com um teto de cerca de 150 envios por abertura; com 150 de
+cada e nenhuma vencedora, escolhe-se pela qualidade das conversas e passa-se ao teste seguinte. Abaixo de 100 por
+versão, vale mais ler as conversas. Uma variável por vez. Isso entra na proposta de versão nova do roteiro (DEC-105),
+nas instruções do Projeto.
+
+## DEC-135 — Os riscos aceitos: sem pós-venda, sem ficha de LGPD por nicho e sem alarme semanal
+
+02/12/2026. Decisão do Jean (relatório, capítulos 2, 6 e 7). Por enquanto, ela não faz o acompanhamento depois da
+venda (os contatos dos dias 7, 14 e 30), não há o teste de balanceamento do legítimo interesse escrito por nicho e não
+há o alarme semanal da taxa de resposta e de bloqueio. **Os riscos, escritos:** sem o acompanhamento, o cancelamento
+cedo aparece tarde; sem o teste de balanceamento por nicho, a base legal da prospecção fica mais fraca numa
+fiscalização (o caso Telekall da ANPD); sem o alarme, a queda do número chega sem aviso antes (DEC-020, DEC-027). A
+origem e a base legal de cada contato continuam registradas (trava 18).
+
+## DEC-134 — O follow-up decidido no briefing
+
+02/12/2026. Decisão do Jean (relatório, decisão 11). Quantas tentativas e quando parar, o Jean decide no briefing de
+cada missão de prospecção. Ela não insiste sozinha: a rodada nova é dele (DEC-103), e ela pode lembrar o Jean nas datas
+que ele disse (o lembrete, DEC-111). Fechou, acabou; não fechou, ele diz quantos contatos a mais; sem resposta, para.
+
+## DEC-133 — A AVX: arquitetos e decoradores, sempre até uma reunião com o Jean
+
+02/12/2026. Decisões do Jean (relatório, capítulos 4 e 10, decisões 2 a 6). Escritas em `manuais/negocio_avx.md`:
+
+- ela fala com arquitetos e decoradores e leva sempre a uma reunião com o Jean; não orça, não fala de valor, não
+  negocia;
+- a "valorização estimada de até 11,3%" pode entrar, escrita como gente, sem asterisco, com a fonte numa frase natural
+  ("a média que a AVX apurou em imóveis automatizados por ela e decorados para venda no litoral de Santa Catarina"),
+  nunca como garantia;
+- o interruptor físico funciona sempre, mesmo sem internet e sem a central;
+- fora de SC, o modelo misto (projeto e programação pela AVX, central pré-montada em SC, viagem curta ou eletricista
+  local, suporte remoto, check-ups por região, viagem como item à parte); até o Jean confirmar o prazo e o check-up
+  fora de SC, ela diz que o Jean explica isso na reunião;
+- reserva técnica (RT) ou comissão: ela nunca puxa o assunto; se o profissional perguntar, o Jean trata pessoalmente e
+  ela oferece a conversa, sem escrever condição;
+- a forma do claim do processamento local no WhatsApp fica em aberto (Q-056).
+
+O servidor retém, na prospecção da AVX, valor, desconto, comissão escrita com número e os claims que saíram (trava 42).
+
+## DEC-132 — A ordem dos planos da RXSync é uma variável testada
+
+02/12/2026. Decisão do Jean (relatório, decisão 13). Sem teste de abertura rodando, o contato de número par ouve os
+planos do maior para o menor e o ímpar, do menor para o maior; com o teste de abertura rodando, todos ouvem do maior
+para o menor (uma variável por vez, DEC-136).
+
+## DEC-131 — A RXSync: o link oficial e os preços públicos, e a reunião com o Jean; ajusta a DEC-002 só para a RXSync
+
+02/12/2026. Decisão do Jean (relatório, capítulo 5 e decisão 7). Na prospecção da RXSync, ela oferece o link oficial
+de contratação, com o teste grátis e os preços públicos (só os da tabela `precos`, copiados no manual, DEC-019), e
+oferece também uma reunião por vídeo ou ligação com o Jean para tirar as dúvidas. Valor final, desconto e exceção
+continuam do Jean. **Isso ajusta a DEC-002 só para a RXSync:** mandar o link público com o preço público não é fechar
+nem negociar; o fechamento é a clínica no site. A linguagem do CFM vale sempre. O servidor retém o preço fora da
+tabela e o desconto (trava 42).
+
+## DEC-130 — Como ela apresenta o Jean, e o que ela nunca diz
+
+02/12/2026. Decisão do Jean (relatório, decisão 8 e capítulo 1). "O Jean, que cuida pessoalmente da implantação."
+Nada de tamanho de equipe, senioridade, estatística sem fonte nem funcionalidade que ainda não existe: "isso eu levo
+ao Jean". Está em `manuais/vendas.md`.
+
+## DEC-129 — O modelo fixo de pesquisa por nicho
+
+02/12/2026. Decisão do Jean (relatório, capítulo 9). Toda pesquisa profunda de um nicho novo preenche a ficha de 16
+campos do relatório (o nicho, as alternativas, o valor, quem lê e quem decide, a dor e o futuro desejado, os medos e o
+hábito, os gatilhos, a referência de preço, os sistemas, o vocabulário, o que nunca dizer, os horários, a origem e a
+base legal, as perguntas de qualificação, a saída para o Jean, a versão e as métricas). Cada campo leva a fonte e a
+data, ou "sem dado" quando não há evidência; nunca é inventado. Está nas instruções do Projeto (seção 10).
+
+## DEC-128 — Os manuais de venda: a descoberta antes do preço e o próximo passo com dia e hora
+
+02/12/2026. Decisão do Jean, a partir de `docs/pesquisa/vendas/` (relatório, capítulos 1 a 10). Três manuais novos,
+publicados como os outros: `manuais/vendas.md` (a base de toda prospecção), `manuais/negocio_avx.md` e
+`manuais/negocio_rxsync.md`. Na prospecção, a IA das conversas lê o manual de prospecção, o de vendas e o do negócio
+da missão (`ml.contexto_da_resposta`). A regra: a descoberta antes do preço (o que fez buscar agora, a dor em número,
+quem mais decide, a faixa de orçamento), o preço oficial sempre e o próximo passo com dia e hora em toda conversa,
+oferecendo dois horários, que o Jean deixa no "pode dizer" do briefing.
 
 ## DEC-127 — O guia de tom: ninguém percebe pela escrita que é uma IA
 
