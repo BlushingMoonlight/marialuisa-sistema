@@ -19,7 +19,10 @@ qualquer uma por DEC nova.
   fila, nem na que teve o parecer pedido nas últimas 6 horas. **Depois de uma retomada** (um lote novo depois do
   último parecer), só quando os contatos do lote novo responderam depois dele ou, com o prazo vencido, 2 dias depois do
   lote: a retomada não vira parecer na hora seguinte. **No máximo duas tentativas automáticas** desde o último lote:
-  com a IA fora, o Jean recebe o aviso "o parecer não saiu" duas vezes, não para sempre; depois, ele pede. Cada pedido automático fica anotado como
+  com a IA fora, o Jean recebe o aviso "o parecer não saiu" duas vezes, não para sempre; depois, ele pede. **Risco
+  escrito:** um lote preso na fila (um recado que o Jean não aprovou, o número fora por dias) segura o parecer
+  automático, mesmo com o prazo vencido; a "Ler estado" mostra o lote esperando, e o Jean pede o parecer (o 14) ou
+  recusa o lote. Cada pedido automático fica anotado como
   `parecer_automatico`, com o motivo (prazo ou todos responderam), e a "Ler estado" o mostra.
 - **O resumo (o 31), de hora em hora:** só nas missões em que o Jean pediu resumo na preferência de aviso (no briefing
   ou pelo "mudar avisos"), na hora que ele disse ("resumo às 18h"; sem hora, às 18h), uma vez por dia. Leva só a

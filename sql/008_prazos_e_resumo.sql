@@ -1,8 +1,9 @@
 -- 008_prazos_e_resumo.sql — Os prazos (o 41), o resumo (o 31) e a preferência de aviso de cada missão (o 30).
 --
 -- O que é: (1) a ml.vigiar_prazos: quem não respondeu até o prazo de decisão fica "sem resposta", e a missão em
---   andamento cujo prazo venceu, ou em que todos já têm resposta final, ganha o parecer, uma vez só (nunca a que já está
---   com ele pronto, nem a que já teve parecer depois do último lote); (2) a ml.missoes_para_resumo: as missões em que o
+--   andamento cujo prazo venceu, ou em que todos já têm resposta final, ganha o parecer (nunca a que já está com ele
+--   pronto, nem com lote na fila; depois de uma retomada, só com o lote novo respondido; no máximo duas tentativas por
+--   lote); (2) a ml.missoes_para_resumo: as missões em que o
 --   Jean pediu resumo, na hora que ele escolheu, com a contagem por estado, sem texto de conversa; (3) a
 --   ml.aviso_vai_agora: o que a preferência da missão diz para os avisos que não são de trava (DEC-023, DEC-088).
 -- Quem usa: o 41 (ml.vigiar_prazos), o 31 (ml.missoes_para_resumo) e o 30 (ml.aviso_vai_agora).
@@ -74,7 +75,7 @@ BEGIN
   END LOOP;
 END
 $fn$;
-COMMENT ON FUNCTION ml.vigiar_prazos() IS 'Workflow 41: "sem resposta" para quem não respondeu até o prazo; as missões que ganham o parecer agora, uma vez só (DEC-088).';
+COMMENT ON FUNCTION ml.vigiar_prazos() IS 'Workflow 41: "sem resposta" para quem recebeu e não respondeu até o prazo; as missões que ganham o parecer agora, sem repetir (sem lote na fila, a retomada respondida, duas tentativas por lote; DEC-088).';
 
 -- 30: os avisos que seguem a preferência da missão (DEC-023): quer fechar, precisa do Jean, mensagem depois do
 -- parecer e parecer pronto. Os de trava e os do sistema vão sempre (DEC-031). "Não me avise" segura; "só no resumo"
