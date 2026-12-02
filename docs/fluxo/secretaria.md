@@ -68,6 +68,9 @@ flowchart TD
   e a base legal (seção 8), e fica ativo 7 dias depois da última mensagem. Quem pediu para sair um dia não cai nela;
   o "criar missão" de um orçamento ou de uma prospecção tira da secretária quem está ativo só nela.
 - **Ela não promete pelo Jean:** nem prazo de retorno, nem preço, nem presença; diz que passa o recado (trava 32).
+- **O recado avulso do Jean** (DEC-125): pelo WhatsApp dele, ele pede um recado a um número novo; com o sim dele, o
+  contato entra na secretária, com a origem "indicação do Jean", e o recado sai na hora. A resposta da pessoa é atendida
+  aqui, como a de quem escreve. Sem a secretária ligada, o recado não sai.
 - **Quem procura de novo** é reconhecido pelo número (o HMAC): ela sabe que já falou com a pessoa e o que foi dito, pela
   conversa guardada (6 meses, trava 19).
 

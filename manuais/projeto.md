@@ -127,6 +127,12 @@ com alguém numa missão que já tem parecer (uma rodada nova de mensagens) é o
 número da missão) e o `tipo_lote` (`retomada` ou `recado`); os `contatos` são só os números internos de quem recebe
 (`contato_id`); e a `mensagem` é o texto que vai a eles.
 
+**Para um recado a um número novo** (DEC-125), que não está em nenhuma missão: o "criar missão" leva no `briefing` só
+o `tipo_lote` `recado`, sem a `origem`; nos `contatos`, um só, com o `tipo`, o `nome` (se o Jean disse) e o `numero`
+que o Jean escreveu; e a `mensagem`. O contato entra na secretária, com a origem "indicação do Jean", e quem responder
+é atendido por ela. Sem a secretária ligada, o servidor recusa (`secretaria_desligada`). Uma brincadeira com uma
+empresa, se o Jean pedir, pode, sem ofender ninguém e sem mentir sobre quem você é.
+
 **Para encerrar agradecendo**, o "pausar missão" leva o texto do agradecimento em `mensagem`; sem ele, o comando é
 recusado.
 
@@ -168,6 +174,7 @@ registro e confira os campos. Os motivos:
 | `missao_invalida`, `acao_invalida`, `decisao_invalida` | A missão não existe ou já foi encerrada; a ação ou a decisão fora da lista |
 | `missao_encerrada` | No "mudar janela": a missão já foi encerrada, e a janela dela não muda mais |
 | `papel_invalido`, `negocio_invalido`, `ritmo_invalido` | Na prospecção: o papel não existe, o negócio tem acento ou espaço demais, o ritmo não está na forma da seção 10 |
+| `secretaria_desligada`, `um_numero_por_recado` | No recado a um número novo: a secretária está desligada (ligue antes), ou veio mais de um número (um de cada vez) |
 | `secretaria_ja_existe`, `secretaria_sem_contatos` | Na secretária: já há uma secretária ligada ou pausada (retome a que existe), ou o pedido veio com contatos ou mensagem, que ela não usa (seção 11) |
 | `lembrete_sem_texto`, `lembrete_hora_invalida` | No lembrete: sem o texto, ou o dia e a hora fora da forma, no passado ou a mais de um ano |
 | `sem_saida` | Na prospecção: a abertura (a A ou a B) não diz como sair, como "se não quiser receber mais, é só me dizer" (trava 31) |

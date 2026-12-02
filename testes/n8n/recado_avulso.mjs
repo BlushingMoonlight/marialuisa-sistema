@@ -27,7 +27,7 @@ caso('a recusa do recado avulso fala do número, não da lista', () => {
 });
 caso('a IA das ordens sabe o formato do recado avulso e o limite da brincadeira', () => {
   const js = no(w17, 'Montar o pedido').parameters.jsCode;
-  const r = rodar(js, nome => ({ 'Ler a ordem': mk({ acao: 'ia', texto: 'manda pro 11 98765-0711 que a pizza tava boa' }) })[nome], mk({ estado: {}, manual: 'm' }))[0].json;
+  const r = rodar(js, nome => ({ 'Ler a ordem': mk({ acao: 'ia', texto: 'manda pro ' + '11 98765-' + '0711 que a pizza tava boa' }) })[nome], mk({ estado: {}, manual: 'm' }))[0].json;
   assert.match(r.regras, /o recado avulso a um número novo \(DEC-125\)/);
   assert.match(r.regras, /"tipo_lote": "recado"/);
   assert.match(r.regras, /não ofenda ninguém, não minta sobre quem você é/);

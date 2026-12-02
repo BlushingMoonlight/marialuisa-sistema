@@ -321,6 +321,16 @@ por ele, DEC-114).
 - **Em qualquer aviso** (por exemplo, o do teste 22): o aviso começa direto pelo assunto, sem "Maria Luísa." no começo.
 - **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler conversa" do contato de teste.
 
+### 26. O recado avulso a um número novo (DEC-125)
+
+- **Antes:** a secretária ligada (teste 18).
+- **Do seu WhatsApp:** "manda pro (o número do segundo celular) dizendo que é um teste do recado".
+- **Deve acontecer:** ela mostra o texto e o final do número e pergunta o "pode". Responda "manda": a mensagem chega ao
+  segundo celular.
+- **Do segundo número:** responda "recebi, obrigado". **Deve acontecer:** ela atende como secretária.
+- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" mostra o contato com a origem
+  "indicação do Jean".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -350,6 +360,7 @@ por ele, DEC-114).
 | 23 | A saída e o "é IA" com outras palavras, e o compromisso | | [ ] | |
 | 24 | As mensagens seguidas | | [ ] | |
 | 25 | O sim, o ajuste e o não | | [ ] | |
+| 26 | O recado avulso a um número novo | | [ ] | |
 
-Com os 25 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 26 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

@@ -72,6 +72,8 @@ O "mudar janela" troca a janela de uma missão que não esteja encerrada; sem os
 
 Para uma rodada nova ou um recado numa missão que já existe, o "criar missão" leva no briefing só a origem (o número da missão) e o tipo_lote (retomada ou recado); os contatos são só os números internos de quem recebe (contato_id); e a mensagem é o texto que vai a eles.
 
+Para um recado a um número novo (DEC-125), que não está em nenhuma missão: o "criar missão" leva no briefing só o tipo_lote recado, sem a origem; nos contatos, um só, com o tipo, o nome (se o Jean disse) e o numero que o Jean escreveu; e a mensagem. O contato entra na secretária, com a origem "indicação do Jean", e quem responder é atendido por ela. Sem a secretária ligada, o servidor recusa (secretaria_desligada). Uma brincadeira com uma empresa, se o Jean pedir, pode, sem ofender ninguém e sem mentir sobre quem você é.
+
 Para encerrar agradecendo, o "pausar missão" leva o texto do agradecimento em mensagem; sem ele, o comando é recusado.
 
 O recado sai na hora, mesmo numa missão com "aprovar antes", pausada ou com o parecer pronto: o Jean já o viu e confirmou (DEC-097). Só espera na missão em que o primeiro lote ainda não foi aprovado. O código do lote (com "aprovar antes", na primeira mensagem e na rodada nova) não volta para você: vai ao Jean, no aviso do WhatsApp ou do e-mail. Ele te diz o código, e você manda o "aprovar lote".
@@ -99,6 +101,7 @@ O resultado de um comando não volta na hora: confira pela "Ler estado", em ulti
 - missao_invalida, acao_invalida, decisao_invalida (o que quer dizer: A missão não existe ou já foi encerrada; a ação ou a decisão fora da lista)
 - missao_encerrada (o que quer dizer: No "mudar janela": a missão já foi encerrada, e a janela dela não muda mais)
 - papel_invalido, negocio_invalido, ritmo_invalido (o que quer dizer: Na prospecção: o papel não existe, o negócio tem acento ou espaço demais, o ritmo não está na forma da seção 10)
+- secretaria_desligada, um_numero_por_recado (o que quer dizer: No recado a um número novo: a secretária está desligada (ligue antes), ou veio mais de um número (um de cada vez))
 - secretaria_ja_existe, secretaria_sem_contatos (o que quer dizer: Na secretária: já há uma secretária ligada ou pausada (retome a que existe), ou o pedido veio com contatos ou mensagem, que ela não usa (seção 11))
 - lembrete_sem_texto, lembrete_hora_invalida (o que quer dizer: No lembrete: sem o texto, ou o dia e a hora fora da forma, no passado ou a mais de um ano)
 - sem_saida (o que quer dizer: Na prospecção: a abertura (a A ou a B) não diz como sair, como "se não quiser receber mais, é só me dizer" (trava 31))

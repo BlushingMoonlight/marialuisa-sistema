@@ -405,7 +405,10 @@ pessoa pôs no WhatsApp é texto de terceiro: marcado na leitura, só dentro do 
 estado que vai à IA das ordens. O recado tem até 200 letras e um aviso por contato a cada 30 minutos
 (`ml.gravar_recado`); no aviso, ele vai marcado como de quem escreveu e sem os sinais (trava 36); na "Ler estado", com
 a marca de texto de terceiro; e no estado que vai à IA das ordens, só a hora e a urgência (travas 23 e 36). A IA das
-conversas na secretária só tem os estados `respondeu` e `precisa_do_jean`. O teste `22_secretaria.sql` confere.
+conversas na secretária só tem os estados `respondeu` e `precisa_do_jean`. O teste `22_secretaria.sql` confere. **O recado avulso do Jean** (DEC-125) é a única exceção ao "só nasce quando a
+pessoa escreve": o contato nasce com a origem `indicacao_jean` e a base legal, por um número que o Jean escreveu, com o
+sim dele, um de cada vez; nunca de quem pediu para sair, da lista dos que ela não responde ou de outra missão aberta
+(`ml.preparar_recado_avulso`, o teste `31_recado_avulso.sql`).
 
 **40. Sem Google no n8n: a agenda do Jean só pelo Projeto** (DEC-114, ADR 0009). O n8n dela não tem credencial nem
 integração do Google, nem Google Cloud: o `regras_n8n.mjs` reprova qualquer endereço do Google e qualquer credencial do
