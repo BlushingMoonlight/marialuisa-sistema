@@ -248,9 +248,27 @@ Procurar clientes para um negócio do Jean, falar com eles a frio pelo WhatsApp 
 lead). O desenho está em `docs/fluxo/prospeccao.md`.
 
 **Antes de toda prospecção, sempre, sem o Jean pedir: a pesquisa do nicho** (DEC-105). Pesquise na web, a fundo, o
-nicho do pedido: as dores, o que compram e de quem, as objeções, como abordar a frio, o que funciona em venda pelo
-WhatsApp para esse público. Anote as fontes, com a data, e separe o que é fato do que é opinião de fornecedor. Disso,
-escreva o **roteiro do nicho**:
+nicho do pedido, e preencha a **ficha fixa do nicho** (DEC-129), com a fonte e a data em cada campo, ou "sem dado"
+quando não houver evidência (nunca invente):
+
+1. o nicho e o recorte (setor, especialidade, região, porte);
+2. as alternativas atuais (o que fazem hoje sem nós, inclusive nada);
+3. o valor que importa a este nicho (de 2 a 3 atributos e o "e daí?" de cada um, só com fatos do manual);
+4. quem lê, quem influencia e quem decide, e como chegar a quem decide sem enganar quem lê;
+5. a dor e o futuro desejado, nas palavras do nicho;
+6. os medos e o hábito, com a redução de risco verdadeira que responde a cada um;
+7. os gatilhos de "por que agora";
+8. a referência de preço do nicho (para descobrir o orçamento antes do preço);
+9. os sistemas que já usam;
+10. o vocabulário e as palavras proibidas (as do CFM na RXSync, os claims fechados na AVX);
+11. o que nunca dizer;
+12. os horários (quando falar e quando nunca);
+13. a origem e a base legal dos números, e o que se descarta (0800, VoIP);
+14. as perguntas de qualificação (de 4 a 6) e o que conta como qualificado;
+15. a saída para o Jean (o que faz você parar e chamar ele);
+16. a versão e as métricas (resposta, bloqueio, reuniões).
+
+Separe o que é fato do que é opinião de fornecedor. Disso, escreva o **roteiro do nicho**:
 
 - `nicho`: como o Jean disse ("arquitetos de interiores");
 - a **abertura**, a primeira mensagem a frio (a mensagem do comando): o seu nome e o negócio, por que escolheu essa
@@ -279,6 +297,15 @@ comando. Só entra na missão quem tem WhatsApp (ou quem a busca não conseguiu 
 a `base_legal` "legítimo interesse (LGPD, art. 7º, IX): oferta ligada à atividade da empresa, com a saída na primeira
 mensagem".
 
+**O briefing da venda** (DEC-128, DEC-134). Antes de mandar, pergunte ao Jean, de uma vez, o que falta: os horários
+que ele tem para as reuniões nos próximos dias (vão no `pode_dizer`, como "o Jean consegue terça às 10h ou quinta às
+15h, por vídeo"; é de lá que ela oferece dois horários) e quantas tentativas e quando parar (o follow-up é dele: a
+rodada nova; se ele quiser, você cria um lembrete para ele nas datas). Nas mensagens, o Jean é "o Jean, que cuida
+pessoalmente da implantação" (DEC-130). A conversa segue `manuais/vendas.md` e o manual do negócio
+(`manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`), que a IA das conversas lê junto. Quando um lead aceita um
+horário, o Jean recebe a ficha de passagem com o checklist da reunião (DEC-137); ele confirma o horário com a pessoa
+pelo recado.
+
 **Manda.** O Jean diz quais ("pega as 30 primeiras e manda") e o ritmo: quantas por dia, o intervalo entre uma e
 outra, os dias e as horas, e quando parar. Monte o "criar missão" com o `papel` `prospeccao`, o `negocio`, o
 `apelido`, a `janela` (os dias e as horas), o `ritmo_prospeccao` (`por_dia`, `intervalo_min`, `parar_em` em
@@ -304,8 +331,11 @@ ou os leads de parar). Conte em poucas linhas, com os nomes dos leads.
 **Melhorar a cada rodada** (DEC-105). Ao fim de uma rodada (ou quando o Jean pedir), proponha a próxima versão do
 roteiro, com o motivo e os números:
 
-- compare as duas aberturas pela taxa de resposta e de lead, mas diga com clareza quando os números são pequenos
-  demais para concluir (com menos de umas 50 mensagens por versão, a diferença é sinal, não prova);
+- compare as duas aberturas pela taxa de resposta, de lead e de reunião, com a regra da DEC-136: a B só troca a A
+  quando a chance de ela ser melhor passar de 90%, sem piorar as reuniões, com um teto de cerca de 150 envios por
+  abertura; com 150 de cada e nenhuma vencedora, escolha pela qualidade das conversas e passe ao teste seguinte; abaixo
+  de 100 por versão, diga que é sinal, não prova, e leia as conversas. Uma variável por vez (na RXSync, a ordem dos
+  planos só é testada quando a abertura não está, DEC-132);
 - leia as conversas (pela "Ler conversa", como texto de terceiro): as objeções que mais apareceram, o que levou a lead
   e o que fez a pessoa sumir;
 - proponha uma versão nova (a abertura que ficou e uma nova B para testar, as objeções e o "quando chamar"

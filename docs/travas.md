@@ -60,6 +60,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco | 3 |
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto | n8n, Git | 3 |
 | 41 | Um teto de respostas por contato | banco | 3 |
+| 42 | A venda só com o preço da tabela e sem valor da AVX | banco | 3 |
 
 ## Cada trava
 
@@ -355,7 +356,8 @@ serviço publicamente (DEC-103), com a origem e a base legal (trava 18).
 
 **32. Ninguém promete nem marca pelo Jean** (DEC-091). Na prospecção e na secretária, ela não promete preço, prazo,
 presença nem retorno que não esteja no manual, e não marca nada: pelo WhatsApp, o pedido de horário vira recado, e
-quem marca é o Jean, no Projeto (DEC-114). O lead e o recado vão ao Jean, que segue. A conferência de saída continua retendo fechar e pagar (trava 3).
+quem marca é o Jean, no Projeto (DEC-114). Na prospecção, ela só oferece os horários que o Jean deixou no "pode dizer"
+do briefing, e o lead que aceita um vai ao Jean com a ficha de passagem; quem confirma é ele (DEC-128, DEC-137). O lead e o recado vão ao Jean, que segue. A conferência de saída continua retendo fechar e pagar (trava 3).
 
 **33. A secretária não abre a vida do Jean** (DEC-091, DEC-102, DEC-114). O n8n dela não tem Google: a agenda do Jean
 só passa pelo conector dele, no Projeto, e nada dela chega ao n8n, à IA das conversas nem ao contato. Do Jean, ela diz só o que está no "pode dizer" da secretária; a conferência de saída retém os dados dele
@@ -431,6 +433,14 @@ guardada e o Jean é avisado uma vez por dia por contato (`ml.passou_do_teto` na
 `ml.gravar_resposta`). A saída (trava 1) vale sempre, acima do teto também. O teste `24_teto_de_respostas.sql` confere.
 A resposta separada em duas ou três mensagens (DEC-127) conta uma vez: as partes 2 e 3 (`mensagens.parte_de`) não
 entram na conta.
+
+**42. A venda só com o preço da tabela e sem valor da AVX** (DEC-128, DEC-131, DEC-133). Na prospecção, a
+conferência de venda (`ml.conferir_venda`, chamada pela `ml.fila_para_enviar` junto com a conferência de saída) retém:
+na RXSync, o preço que não está na tabela pública (299, 599, 269,10, 539,10, 2.990, 5.990, os totais do anual
+parcelado e 999) e o desconto escrito com número; na AVX, qualquer valor escrito (em reais ou em mil) ou desconto com
+número (ela leva à reunião), a comissão ou reserva técnica escrita com número e os claims que não entram ("2.500
+dispositivos", "22% mais rápido"). Dizer que o desconto ou a comissão é com o Jean passa. A mensagem retida não sai, e o Jean é avisado com o motivo (trava 6). A tabela é
+copiada do RXSync no PR (DEC-019); mudou o preço lá, muda aqui no mesmo dia. O teste `33_vendas.sql` confere.
 
 ## O que já roda na Fase 1
 

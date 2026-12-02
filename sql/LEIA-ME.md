@@ -69,3 +69,4 @@ primeiro Merge.
 | [022_sim_e_ajuste.sql](022_sim_e_ajuste.sql) | `ordem_esperando` (o ajuste lê a ordem sem descartá-la) e `recusar_ultima_ordem` (o "não") (DEC-124) |
 | [023_recado_avulso.sql](023_recado_avulso.sql) | `preparar_recado_avulso` e a `comando_criar_missao` com o recado a um número novo, pela secretária, com a origem "indicação do Jean" (DEC-125) |
 | [024_tom.sql](024_tom.sql) | O guia de tom (DEC-127): `mensagens.parte_de`; `limpar_tom` (só na resposta da IA); a `enfileirar_resposta` em até três mensagens; a `sinais_da_resposta`, a `passou_do_teto` e a `fila_para_enviar` com as partes juntas |
+| [025_vendas.sql](025_vendas.sql) | `fichas_passagem` (6 meses) e `gravar_ficha` (DEC-137); `conferir_venda` (trava 42) e a `fila_para_enviar` com ela; a `contexto_da_resposta` com o manual de vendas e o do negócio na prospecção (DEC-128) |
