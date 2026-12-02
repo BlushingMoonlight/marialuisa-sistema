@@ -17,8 +17,8 @@ export function perigos(w) {
   const out = [];
   const num = numero(w);
   const s = w.settings || {};
-  // Só os 7 comandos ficam "Available in MCP" (trava 15).
-  if (s.availableInMCP === true && !(num >= 10 && num <= 16)) out.push('"Available in MCP" fora dos 10 a 16 (trava 15)');
+  // Só os 8 comandos ficam "Available in MCP": os 10 a 16 e o 19, "mudar janela" (trava 15, DEC-094).
+  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19)) out.push('"Available in MCP" fora dos 10 a 16 e do 19 (trava 15)');
   // Guardar execuções põe no n8n o que passou por elas (o código do lote, o texto das conversas): o vigia desliga
   // (trava 14, DEC-080).
   // Só o valor que está lá e não é o "não guardar": a ausência no vivo é conferida no git (conferir_n8n.mjs).
@@ -73,7 +73,8 @@ export function regrasDoGit(w) {
     const txt = textoDe(n);
     if (/ml\.(mudar_nao_responder|nao_responder)\b/.test(txt) && num !== 16) out.push(`o nó "${n.name}" cita a lista dos que ela não responde fora do 16 (trava 28)`);
     if (/ml\.(publicar_manual|manuais)\b/.test(txt) && num !== 3) out.push(`o nó "${n.name}" cita os manuais fora do 03 (trava 11); leia pela ml.ler_manual`);
-    if (/ml\.(ler_estado|ler_conversa)\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18`);
+    // As duas leituras: o 18 (o Projeto) e o 17 (as perguntas do Jean pelo WhatsApp, DEC-095), nunca outro.
+    if (/ml\.(ler_estado|ler_conversa)\b/.test(txt) && num !== 18 && num !== 17) out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18 e do 17`);
   }
   return out;
 }

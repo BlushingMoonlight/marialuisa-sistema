@@ -31,7 +31,7 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 
 ```mermaid
 flowchart LR
-    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 7 comandos (MCP, aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
+    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 8 comandos (MCP, aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
     J -->|"conector da leitura: as 2 ferramentas do 18"| N
     N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto ml<br/>esquema ml")]
     N -->|"18: usuário ml_leitura<br/>só as 2 funções de leitura"| B
@@ -308,7 +308,7 @@ audiência `ml-aplicar-sql`; e o primeiro arquivo, que o 00 roda direto, é o `0
 | Faixa | Área | O que tem |
 | --- | --- | --- |
 | 00 a 09 | Sistema | Publicação, falhas, limpeza, manuais, vigia do número, a volta ao Claude depois da reserva |
-| 10 a 19 | Comandos | **A lista fechada do ADR 0009**: os 7 comandos (10 a 16), os únicos com "Available in MCP"; as ordens do Jean pelo WhatsApp (17), nunca exposto; e a leitura do Projeto (18, pelo MCP Server Trigger, num conector próprio, DEC-066) |
+| 10 a 19 | Comandos | **A lista fechada do ADR 0009**: os 8 comandos (10 a 16 e o 19, "mudar janela", DEC-094), os únicos com "Available in MCP"; as ordens do Jean pelo WhatsApp (17), nunca exposto; e a leitura do Projeto (18, pelo MCP Server Trigger, num conector próprio, DEC-066) |
 | 20 a 29 | Conversas | Receber, responder, enviar, lembrar |
 | 30 a 39 | Avisos | Avisar o Jean e o resumo |
 | 40 a 49 | Parecer | Parecer e prazos |
@@ -333,11 +333,12 @@ no banco** (DEC-037), como no Toada.
 | 14 - Comandos - Pedir parecer | MCP e o 17 (roda na hora, DEC-061) | `missoes`, `contatos` (pela `ml.pedir_parecer`) | `comandos`; chama o 40 (DEC-087) |
 | 15 - Comandos - Mudar avisos | MCP e o 17 | `missoes` | `avisos_preferencias`, `comandos` |
 | 16 - Comandos - Números que ela não responde | MCP (o 7º comando, no ADR 0009 desde 01/12/2026, DEC-060) e chamado pelo 17 (DEC-085) | `nao_responder` | `nao_responder` (pela `ml.mudar_nao_responder`, que recusa o número do Jean), `comandos` |
-| 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só para conversa individual com o número do Jean (DEC-061); nunca exposto | `ordens_pendentes`, a cópia do `manuais/projeto.md` (pela `ml.ler_manual`), `comandos` (pela `ml.ponto_dos_comandos` e pela `ml.resultado_do_comando`) | a IA (pelo 06) traduz a ordem num dos comandos, em formato fixo; o 17 decide, sem a IA, o que espera o "pode" com o código (`ml.criar_ordem_pendente`, `ml.confirmar_ordem`, 15 minutos) e o que roda na hora; o comando roda pelo 10 a 16; responde só no chat do Jean, fora da fila (DEC-085) |
+| 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só para conversa individual com o número do Jean (DEC-061); nunca exposto | `ordens_pendentes`, a cópia do `manuais/projeto.md` (pela `ml.ler_manual`), `comandos` (pela `ml.ponto_dos_comandos` e pela `ml.resultado_do_comando`) | a IA (pelo 06) traduz a ordem num dos comandos, em formato fixo; o 17 decide, sem a IA, o que espera o "pode" com o código (`ml.criar_ordem_pendente`, `ml.confirmar_ordem`, 15 minutos) e o que roda na hora; o comando roda pelo 10 a 16 e 19; a pergunta sobre o estado ou sobre o que um contato respondeu lê `ml.ler_estado` e `ml.ler_conversa`, sem código e sem comando (DEC-095); responde só no chat do Jean, fora da fila (DEC-085) |
 | 18 - Comandos - Leitura do Projeto | MCP Server Trigger, no conector "n8n Maria Luísa (leitura)" (DEC-066); responde na hora | as ferramentas "Ler estado" (`ml.ler_estado()`, com as recusas de cada comando desde o `004`) e "Ler conversa" (`ml.ler_conversa(contato)`), com o usuário `ml_leitura`; as duas consultas são fixas (DEC-080) | nada (nem `comandos`) |
+| 19 - Comandos - Mudar janela | MCP (o 8º comando, no ADR 0009 desde 02/12/2026, DEC-094) e o 17, com o código | `missoes` | `missoes` (a janela), `mensagens` (a fila da missão reavaliada), `comandos`, pela `ml.mudar_janela` |
 | 20 - Conversas - Receber mensagem | Webhook da Evolution, com o caminho como segredo (DEC-047, DEC-083) | `estado_geral`, `bloqueios`, `contatos`, `missoes`, `nao_responder` (só pela função) | `mensagens`, `bloqueios`, `contatos`, `numeros_citados`, pela `ml.receber_mensagem` (normaliza o número; o do Jean vai ao 17 (DEC-085); depois, a lista, o opt-out, o contato de missão e as palavras fixas; o áudio de um contato é transcrito pela OpenAI); a confirmação do opt-out sai na hora; chama o 21 e o 30. O classificador extra (Haiku) fica para depois das primeiras missões: as palavras fixas valem sozinhas |
 | 21 - Conversas - Responder | Chamado pelo 20, pelo 22 (a resposta velha), pelo 23 e pelo 05; a IA pelo 06 (DEC-085) | `manuais`, `missoes`, a conversa, `estado_geral` (a reserva) | `mensagens` (na fila, ou a que chegou marcada "sem resposta da IA" se as duas IAs pararam), `campos_extraidos`, `contatos` (o estado), `uso_ia`, `estado_geral` (a reserva e a parada), pela `ml.contexto_da_resposta` e pela `ml.gravar_resposta`; chama o 30 quando a reserva ou a parada mudam, nos 80% e em "quer fechar" e "precisa do Jean" (DEC-083) |
-| 22 - Conversas - Enviar | A cada minuto, até 5 | `estado_geral`, `bloqueios`, `missoes`, `lotes`, `contatos`, pela `ml.fila_para_enviar` (a `ml.liberar_envio` e a `ml.conferir_saida`) | `mensagens` (enviada, retida ou descartada; 3 tentativas); chama o 30 se retém e o 21 para a resposta com mais de 24 horas (DEC-083) |
+| 22 - Conversas - Enviar | A cada minuto, até 5, uma por contato | `estado_geral`, `bloqueios`, `missoes`, `lotes`, `contatos`, pela `ml.fila_para_enviar` (a `ml.liberar_envio`, com a janela só para a iniciativa, DEC-093, e a `ml.conferir_saida`) | `mensagens` (enviada, retida ou descartada; 3 tentativas); o "digitando..." pela `ml.tempo_digitando` (DEC-093); chama o 30 se retém e o 21 para a resposta com mais de 24 horas (DEC-083) |
 | 23 - Conversas - Lembrar | Todo dia às 10h07; ligado desde a DEC-084 (a IA anda pela OpenAI até a chave do Claude) | `contatos`, `missoes`, `mensagens`, pela `ml.contatos_para_lembrar` | chama o 21 com "lembrar ou não" (DEC-031); um lembrete no máximo; `uso_ia` |
 | 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento de uma lista fixa | o canal (`ml.canal_do_aviso`: WhatsApp com o número no ar; senão, e-mail) | manda pelo WhatsApp (se falhar, pelo e-mail do Resend) e anota em `avisos` (`ml.registrar_aviso`); o texto sai de uma lista fixa, sem conversa (DEC-078); o código do lote que espera aprovação só vai ao Jean por aqui (`lote_para_aprovar`, DEC-080) |
 | 31 - Avisos - Resumo | De hora em hora (minuto 5); manda só nas missões com resumo pedido, na hora escolhida, uma vez por dia | `missoes`, `avisos_preferencias`, `contatos`, `mensagens` (só a contagem), pela `ml.missoes_para_resumo` | chama o 30 com a contagem por estado (DEC-088) |
@@ -345,7 +346,7 @@ no banco** (DEC-037), como no Toada.
 | 41 - Parecer - Vigiar prazos | De hora em hora (minuto 35) | `missoes`, `contatos`, `lotes`, `pareceres`, `comandos`, pela `ml.vigiar_prazos` | `contatos` (`sem_resposta`), `comandos` (`parecer_automatico`); chama o 40, nunca na missão com o parecer pronto (DEC-088) |
 
 **Em todo workflow** (o `conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual (trava
-14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); **"Available in MCP" só nos 10 a 16**
+14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); **"Available in MCP" só nos 10 a 16 e no 19**
 (trava 15); credenciais só pelo nome; nenhum número, texto de conversa ou chave escrito no arquivo.
 
 **A IA das conversas** (o 17, o 20, o 21 e o 40): chamadas à API do Claude pela credencial "API do Claude (Maria
@@ -363,8 +364,8 @@ como conteúdo de terceiro (trava 23); nunca dados do Jean (trava 4). O 40 receb
 
 **Os comandos e a leitura no Claude** (DEC-066):
 
-- **Os comandos:** quando os 10 a 16 forem publicados com "Available in MCP", o conector "n8n Maria Luísa" passa a
-  mostrá-los. O orquestrador confere que são só esses 7, que "Auto-expose new workflows" está desligado (o Jean confirma
+- **Os comandos:** quando os 10 a 16 e o 19 forem publicados com "Available in MCP", o conector "n8n Maria Luísa" passa a
+  mostrá-los. O orquestrador confere que são só esses 8, que "Auto-expose new workflows" está desligado (o Jean confirma
   em n8n › Settings › MCP). O `execute_workflow` só roda workflow com gatilho de Webhook, Chat, Form, Schedule ou
   Manual, e devolve só o número da execução: cada comando tem o gatilho Webhook, num caminho longo e aleatório, e grava
   o resultado (feito ou recusado, e o motivo) em `ml.comandos`, que o Projeto lê pela "Ler estado". A construção
@@ -458,9 +459,9 @@ os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os f
 
 1. **Criar o Projeto:** Projetos › "Criar projeto", com o nome **"Maria Luísa"** e uma descrição curta ("minha secretária:
    orçamentos pelo WhatsApp").
-2. **As instruções:** abrir o `manuais/projeto.md` no GitHub (na `main`), copiar o texto **a partir da linha `---`** (o
-   cabeçalho acima dela é para quem mantém o arquivo) e colar em "Instruções do projeto". Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
-3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 7 comandos) e o **"n8n Maria Luísa (leitura)"** (o
+2. **As instruções:** abrir o `manuais/projeto.txt` no GitHub (na `main`), o texto cru das instruções (DEC-096),
+   copiar tudo e colar em "Instruções do projeto", no lugar do que estiver lá. Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
+3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 8 comandos) e o **"n8n Maria Luísa (leitura)"** (o
    workflow 18), criados no passo 3. O app não limita conectores por Projeto: os outros da conta (os n8n dos outros
    projetos, o GitHub, o Drive) continuam disponíveis. Por isso, em cada conversa nova do Projeto, no menu de
    ferramentas, deixar ligados só esses dois (sem o do GitHub, DEC-019).
@@ -510,7 +511,7 @@ número do próprio Jean, no papel de fornecedor, DEC-049):
    chega e os envios param, mesmo com a preferência "não me avisa"; ao reconectar, voltam.
 5. **As execuções e a Evolution:** a lista de execuções do n8n fica vazia depois dos testes, e o banco da Evolution não
    guarda as mensagens (travas 14 e 19).
-6. **Os comandos, as permissões e o vigia:** os dois conectores mostram só os 7 comandos e as 2 leituras; cada
+6. **Os comandos, as permissões e o vigia:** os dois conectores mostram só os 8 comandos e as 2 leituras; cada
    comando pede a aprovação no app; pedir ao Projeto para criar um workflow
    não funciona, porque a ferramenta está desligada no app (trava 25); um workflow de teste criado pelo Jean na tela do
    n8n deixa a Action "Vigiar o n8n" vermelha e, se usar a credencial da Evolution ou ficar com "Available in MCP", é

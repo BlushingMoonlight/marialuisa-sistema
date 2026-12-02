@@ -6,10 +6,12 @@ briefing, pesquisa, conversa com os contatos pelo WhatsApp dela e entrega um par
 ## Onde está cada coisa
 
 - [`docs/produto/visao.md`](docs/produto/visao.md): quem ela é, os papéis, o ciclo de uma missão e as fases.
-- [`docs/fluxo/`](docs/fluxo/LEIA-ME.md): o fluxograma de cada missão (a primeira é o orçamento).
+- [`docs/fluxo/`](docs/fluxo/LEIA-ME.md): o fluxograma de cada missão (o orçamento, no ar; a prospecção e a secretária).
+- [`docs/testes/etapa-6.md`](docs/testes/etapa-6.md): o roteiro dos testes do Jean no iPad.
 - [`docs/travas.md`](docs/travas.md): cada regra e a trava técnica que a garante.
 - [`docs/fase2/plano.md`](docs/fase2/plano.md): o plano do servidor, passo a passo.
-- `manuais/`: as instruções do Projeto e o manual de orçamento (rascunho).
+- `manuais/`: as instruções do Projeto (o `projeto.md` e, para o Jean colar no app, o `projeto.txt`, em texto cru) e o
+  manual de orçamento.
 - [`docs/decisoes.md`](docs/decisoes.md) e [`docs/questoes-abertas.md`](docs/questoes-abertas.md).
 - [`n8n/`](n8n/LEIA-ME.md) e [`sql/`](sql/LEIA-ME.md): os workflows e o banco; [`testes/banco/`](testes/banco/LEIA-ME.md): um
   teste por trava.

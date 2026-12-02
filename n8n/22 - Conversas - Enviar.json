@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Enviar (22)\n\nA cada minuto, até 5 mensagens da fila. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote, janela e horário) e pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: manda pela instância dela; a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **reescrever**: a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu); o 21 escreve de novo, com a conversa atual.",
+        "content": "## Enviar (22)\n\nA cada minuto, até 5 mensagens da fila, uma por contato (as de um mesmo contato saem uma por rodada, na ordem, DEC-093). ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu, DEC-093) e pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: manda pela instância dela, com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos, proporcional ao tamanho, DEC-093); a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **reescrever**: a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu); o 21 escreve de novo, com a conversa atual.",
         "height": 360,
         "width": 520
       },
@@ -40,7 +40,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM ml.fila_para_enviar(5, ARRAY[$1, $2]);",
+        "query": "SELECT f.*, ml.tempo_digitando(f.texto) AS espera_ms FROM ml.fila_para_enviar(5, ARRAY[$1, $2]) f;",
         "options": {
           "queryReplacement": "={{ [ $env.ML_JEAN_WHATSAPP || '', $env.ML_JEAN_EMAIL || '' ] }}"
         }
@@ -102,9 +102,9 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ number: $json.destino, text: $json.texto, delay: 1200 }) }}",
+        "jsonBody": "={{ JSON.stringify({ number: $json.destino, text: $json.texto, delay: Math.min(20000, Math.max(4000, Number($json.espera_ms) || 4000)) }) }}",
         "options": {
-          "timeout": 15000
+          "timeout": 45000
         }
       },
       "id": "cfc4bf4c-e970-4c70-8500-05cb3f5f5443",

@@ -22,7 +22,8 @@
 //   8. os manuais e as instruções do Projeto (manuais/*.md, a partir da Fase 2, DEC-006, DEC-007 e DEC-018): nenhum emoji,
 //      nenhuma frase que se diga humana ou mande negar ser IA (a não ser numa linha que proíbe: "nunca", "não diga",
 //      "jamais"), e uma seção com "pessoa ou robô" que traga a resposta fixa, dizendo que é IA (DEC-033: "IA", "assistente virtual" ou
-//      "inteligência artificial").
+//      "inteligência artificial"); o texto cru das instruções (manuais/projeto.txt, DEC-096) igual ao gerado do
+//      projeto.md pelo scripts/texto_cru.mjs, sem Markdown nem emoji.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -243,6 +244,23 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
   const robo = secoes.find((s) => /pessoa ou rob[oô]/i.test(s.split('\n')[0]));
   if (!robo) erro(a, 'falta a seção "pessoa ou robô" com a resposta fixa (DEC-007)');
   else if (!/(\bIA\b|assistente virtual|intelig[eê]ncia artificial)/i.test(robo)) erro(a, 'a seção "pessoa ou robô" não diz que ela é uma IA (DEC-033)');
+}
+
+// O texto cru das instruções do Projeto (manuais/projeto.txt), para o Jean colar no app: igual ao gerado do projeto.md
+// e sem Markdown nem emoji.
+{
+  const { textoCru, ORIGEM, DESTINO } = await import('./texto_cru.mjs');
+  if (fs.existsSync(path.join(RAIZ, ORIGEM))) {
+    const esperado = textoCru(fs.readFileSync(path.join(RAIZ, ORIGEM), 'utf8'));
+    if (!fs.existsSync(path.join(RAIZ, DESTINO))) erro(DESTINO, `falta o texto cru das instruções: rode node scripts/texto_cru.mjs --gravar`);
+    else {
+      const t = fs.readFileSync(path.join(RAIZ, DESTINO), 'utf8');
+      if (t !== esperado) erro(DESTINO, `diferente do ${ORIGEM}: rode node scripts/texto_cru.mjs --gravar`);
+      const md = t.match(/^#|\*\*|`|^\s*\|/m);
+      if (md) erro(DESTINO, `ainda tem Markdown ("${md[0]}")`);
+      if (EMOJI.test(t)) erro(DESTINO, 'tem emoji (DEC-007)');
+    }
+  }
 }
 
 // ---------- Resultado ----------

@@ -4,11 +4,11 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
 `settings`). Para quem muda um workflow e para o revisor.
 
 - Nome do workflow: `NN - Área - Nome`, e o arquivo com o mesmo nome. Nós em português, começando pelo que fazem.
-- As faixas: 00 a 09 Sistema; 10 a 19 Comandos (os 7 do ADR 0009 nos 10 a 16, as ordens do Jean no 17, a leitura do
-  Projeto no 18); 20 a 29 Conversas; 30 a 39 Avisos; 40 a 49 Parecer (DEC-038, DEC-066).
+- As faixas: 00 a 09 Sistema; 10 a 19 Comandos (os 8 do ADR 0009 nos 10 a 16 e no 19, as ordens do Jean no 17, a
+  leitura do Projeto no 18); 20 a 29 Conversas; 30 a 39 Avisos; 40 a 49 Parecer (DEC-038, DEC-066).
 - **Em todo workflow** (o `scripts/conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual
   (trava 14), o fuso de Brasília, o 01 como workflow de erro (menos no próprio 01), "Available in MCP" só nos 10 a 16
-  (trava 15), as credenciais pelo nome e pelo id de `scripts/credenciais.json` (DEC-079), nenhum segredo, número ou texto de conversa no arquivo e as regras de perigo
+  e no 19 (trava 15), as credenciais pelo nome e pelo id de `scripts/credenciais.json` (DEC-079), nenhum segredo, número ou texto de conversa no arquivo e as regras de perigo
   de `scripts/regras_n8n.mjs` (as variáveis, os endereços de `scripts/hosts_permitidos.json`, a chave geral da
   Evolution, quem cita o quê).
 - **As credenciais pelo nome e pelo id** (DEC-079): cada nó cita a credencial como `{"id": ..., "name": ...}`, os dois
@@ -28,7 +28,7 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
 
 ## O caminho dos gatilhos é segredo (DEC-071)
 
-O caminho de cada Webhook (os comandos 10 a 16, o 20 da Evolution) e do MCP Server Trigger (o 18) fica só no Bitwarden
+O caminho de cada Webhook (os comandos 10 a 16 e 19, o 20 da Evolution) e do MCP Server Trigger (o 18) fica só no Bitwarden
 e no n8n, **nunca no repositório**:
 
 - no git, o campo `path` desses gatilhos guarda o marcador `caminho-guardado-no-bitwarden`;
@@ -81,11 +81,12 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 | 14 - Comandos - Pedir parecer | Webhook, pelo Projeto, e o 17 | `ml.pedir_parecer` confere a missão e anota; chama o 40 (DEC-087) |
 | 15 - Comandos - Mudar avisos | Webhook, pelo Projeto, e o 17 | `ml.mudar_avisos` (DEC-028) |
 | 16 - Comandos - Números que ela não responde | Webhook, pelo Projeto, e o 17 | Normaliza o número e o do Jean, calcula os HMACs; `ml.mudar_nao_responder` (trava 28) |
-| 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só com o número exato do Jean | A IA (o 06) traduz; o 17 decide o que espera o "pode" com o código e o que roda na hora; roda o 10 a 16; responde só no chat do Jean (DEC-061, DEC-085) |
+| 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só com o número exato do Jean | A IA (o 06), com o estado de agora, traduz; o 17 decide o que espera o "pode" com o código e o que roda na hora; roda o 10 a 16 e o 19; a pergunta sobre o estado ou sobre o que um contato respondeu é só leitura (`ml.ler_estado`, `ml.ler_conversa`), sem código e sem comando; responde só no chat do Jean (DEC-061, DEC-085, DEC-095) |
 | 18 - Comandos - Leitura do Projeto | MCP Server Trigger (caminho guardado), no conector "n8n Maria Luísa (leitura)" | As ferramentas "Ler estado" e "Ler conversa", com a credencial da leitura e as consultas fixas (DEC-066) |
+| 19 - Comandos - Mudar janela | Webhook, pelo Projeto, e o 17 (com o código) | `ml.mudar_janela`: a janela nova (início antes do fim, dias opcionais) e a fila da missão reavaliada na hora; recusa a missão que não existe, a encerrada e a janela que não vale (DEC-094) |
 | 20 - Conversas - Receber mensagem | Webhook da Evolution (caminho guardado) | Normaliza os números e calcula os HMACs; `ml.receber_mensagem` decide (a lista, o opt-out, o contato, as palavras fixas); transcreve o áudio de contato; confirma o opt-out na hora; chama o 21 e o 30 (DEC-083) |
 | 21 - Conversas - Responder | Chamado pelo 20, pelo 22, pelo 23 e pelo 05 | A IA pelo 06 (o Claude ou, na reserva, a OpenAI), sem ferramentas; resposta num JSON fixo; `ml.gravar_resposta`; avisa a reserva, a parada, os 80%, quer fechar e precisa do Jean (DEC-069, DEC-083) |
-| 22 - Conversas - Enviar | A cada minuto | `ml.fila_para_enviar` (liberar e conferir); manda pela Evolution; retida avisa; 3 tentativas; a resposta velha volta ao 21 (DEC-083) |
+| 22 - Conversas - Enviar | A cada minuto | `ml.fila_para_enviar` (liberar e conferir; a janela só para a iniciativa, DEC-093); uma por contato em cada rodada; manda pela Evolution com o "digitando..." pelo tempo da `ml.tempo_digitando` (de 4 a 20 segundos); retida avisa; 3 tentativas; a resposta velha volta ao 21 (DEC-083) |
 | 23 - Conversas - Lembrar | Todo dia às 10h07; ligado desde a DEC-084 | `ml.contatos_para_lembrar`; o 21 decide se vale um lembrete (DEC-031) |
 | 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento | Monta o aviso de uma lista fixa; manda pelo WhatsApp com o número no ar ou pelo e-mail do Resend; anota em `ml.avisos` (DEC-078); leva ao Jean o código do lote que espera aprovação (DEC-080); segue a preferência de aviso da missão nos avisos que não são de trava (`ml.aviso_vai_agora`, DEC-088) |
 | 31 - Avisos - Resumo | De hora em hora (minuto 5) | `ml.missoes_para_resumo`: nas missões com resumo pedido, na hora escolhida, uma vez por dia, o 30 manda a contagem por estado (DEC-088) |

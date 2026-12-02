@@ -7,7 +7,8 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | --- | --- | --- |
 | `verificar.mjs` | Os documentos: links, títulos, DEC e Q, nenhum segredo nem dado de terceiro, nada visual em `docs/fluxo/`, os manuais | Action "Verificar", em todo PR |
 | `conferir_n8n.mjs` | Os arquivos de `n8n/` (nome, "não guardar" no sucesso, no erro e no manual, o 01 como workflow de erro, o marcador dos caminhos, o "Criar o aplicador" igual ao 001, as regras de `regras_n8n.mjs`) e de `sql/` (nome, cabeçalho, os dois `SET LOCAL`, sem `BEGIN`/`COMMIT` nem `$1`) | Actions "Conferir n8n e SQL", "Publicar no banco e no n8n" e "Cópia diária do n8n" |
-| `regras_n8n.mjs` | As regras de perigo ("Available in MCP" só nos 10 a 16, a leitura só no 18, as variáveis, os endereços de `hosts_permitidos.json`, a chave geral da Evolution, os nós de código) e quem cita o quê | Usado pelo `conferir_n8n.mjs` e pelo `vigiar_n8n.mjs` |
+| `regras_n8n.mjs` | As regras de perigo ("Available in MCP" só nos 10 a 16 e no 19, a leitura só no 18 e no 17, as variáveis, os endereços de `hosts_permitidos.json`, a chave geral da Evolution, os nós de código) e quem cita o quê | Usado pelo `conferir_n8n.mjs` e pelo `vigiar_n8n.mjs` |
+| `texto_cru.mjs` | Gera o `manuais/projeto.txt`, as instruções do Projeto em texto cru para o Jean colar (`--gravar`; DEC-096) | No PR que muda o `manuais/projeto.md`; o `verificar.mjs` confere |
 | `hosts_permitidos.json` | Os endereços que os workflows podem chamar; só muda por PR | Lido pelo `regras_n8n.mjs` |
 | `credenciais.json` | As credenciais do n8n dela: o nome, o tipo e o id (nunca o valor), que os workflows citam (DEC-079) | Lido pelo `conferir_n8n.mjs` |
 | `../testes/n8n/comparacao.mjs` | Testa a comparação do git com o n8n (a do "Publicar" e a do vigia) com o 30, o 04 e o 05 de verdade | Action "Conferir n8n e SQL" |
