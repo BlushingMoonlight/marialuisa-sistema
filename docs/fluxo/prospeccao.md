@@ -31,7 +31,7 @@ stateDiagram-v2
 Os estados de cada contato (DEC-104): **frio** (`a_contatar`, antes da mensagem, e `contatado`, depois dela, sem
 resposta), `respondeu`, `interessado`, `lead`, `sem_interesse`, `precisa_do_jean` e `saiu`.
 
-## 2. O pedido e o briefing (no Projeto)
+## 2. O pedido e o briefing (no Projeto; pelo WhatsApp, a seção 3)
 
 ```mermaid
 flowchart TD
@@ -63,16 +63,41 @@ flowchart TD
   Jean como pessoa, a não ser o que estiver no "pode dizer" (DEC-018).
 - **O manual do negócio:** cada negócio tem os seus fatos no manual de prospecção (`manuais/prospeccao.md`), copiados
   do repositório do negócio por PR (DEC-019). Sem os fatos do negócio no manual, o Projeto não cria a missão e diz ao
-  Jean o que falta. Na AVX, as frases de redação fechada entram como estão (com a vírgula no lugar do travessão, Q-055).
+  Jean o que falta. Na AVX, as frases de redação fechada entram como estão, com a vírgula no lugar do travessão (DEC-107).
 
-## 3. A busca dos prospects (no Projeto)
+## 3. A busca dos prospects (no Projeto e pelo WhatsApp do Jean)
 
-- **A fonte** (DEC-100): a **SerpAPI**, pela ferramenta só de leitura "Buscar empresas", no conector da leitura (o 18),
-  que chega no PR seguinte. Até lá, a lista vem da pesquisa na web do próprio Projeto.
+```mermaid
+flowchart TD
+  PJ["No Projeto: pesquisa X em Y"] --> T["Ferramenta Buscar empresas, no conector da leitura (o 18)"]
+  WA["Pelo WhatsApp do Jean: pesquisa X em Y"] --> O17["O 17 entende: buscar_empresas"]
+  T --> B7["O 07 busca no Google Maps pela SerpAPI, de 20 em 20, até 60"]
+  O17 --> B7
+  B7 --> W["Confere na Evolution quais telefones têm WhatsApp"]
+  W --> L["A lista: o nome, o bairro, a nota, as avaliações, o telefone público, o lugar, se tem WhatsApp"]
+  L -->|"Projeto"| PL["Ela diz quantas achou e mostra a lista; nada é gravado"]
+  L -->|"WhatsApp"| G[("O 17 guarda a busca por 7 dias e conta ao Jean")]
+  G --> P30["O Jean: pega as 30 primeiras e manda, com o negócio, os dias e as horas e o intervalo"]
+  P30 --> R{"O nicho já tem roteiro aprovado?"}
+  R -->|"não"| NP["Ela diz que a primeira prospecção do nicho é no Projeto, com a pesquisa do nicho"]
+  R -->|"sim"| M["Monta a prospecção: as primeiras com WhatsApp, a última versão do roteiro, o ritmo dele"]
+  M --> PD["Ela mostra tudo e espera o pode, sem código"]
+  PD --> CM["Comando criar missão (o 10)"]
+```
+
+- **A fonte** (DEC-100, DEC-108): a **SerpAPI**, no Google Maps, pelo workflow 07, o único que a chama. No Projeto, é
+  a ferramenta só de leitura "Buscar empresas", no conector da leitura (o 18), que só chama o 07 e não grava nada.
+  Pelo WhatsApp, o 17 chama o mesmo 07 (DEC-109).
+- **O que a lista traz:** o nome, o bairro, a nota, as avaliações, o telefone público, o identificador do lugar, o site
+  e se o telefone tem WhatsApp (conferido pela instância dela na Evolution, só consulta). Só entra na missão quem tem
+  WhatsApp, ou quem a busca não conseguiu conferir.
+- **Pelo WhatsApp, a busca fica 7 dias** (`ml.buscas`), para a ordem seguinte ("pega as 30 primeiras") achar a lista;
+  "pega as primeiras" usa a busca das últimas 24 horas. A prospecção pelo WhatsApp só sai com um roteiro do nicho que
+  o Jean já aprovou (a última versão); a primeira de um nicho nasce no Projeto, com a pesquisa do nicho (DEC-105).
 - **Só quem anuncia o serviço publicamente** (DEC-103): a empresa, ou o profissional liberal que publicou o telefone
   para ser procurado pelo trabalho. Nunca o celular pessoal achado fora disso.
-- **A origem e a base legal de cada contato** (trava 18): a origem é `pesquisa`, com o detalhe (onde estava o
-  telefone); a base legal é o **legítimo interesse** (LGPD, art. 7º, IX), para uma oferta ligada à atividade da
+- **A origem e a base legal de cada contato** (trava 18, DEC-010): a origem é `pesquisa`, com o detalhe ("Google Maps
+  pela SerpAPI", o identificador do lugar, a busca e a data); a base legal é o **legítimo interesse** (LGPD, art. 7º, IX), para uma oferta ligada à atividade da
   própria empresa, com a saída na primeira mensagem (trava 31).
 - **Não volta quem já disse não:** quem disse "sem interesse" para aquele negócio não entra numa prospecção do mesmo
   negócio por 6 meses (DEC-103); quem pediu para sair, nunca mais (trava 1).
@@ -195,15 +220,17 @@ flowchart TD
 | Passo | Lê | Grava |
 | --- | --- | --- |
 | Pesquisa do nicho e busca (Projeto) | a web, a "Buscar empresas", o estado | nada |
+| Busca e "pega as primeiras" (WhatsApp) | a SerpAPI (o 07), `buscas`, `roteiros` | `buscas` (7 dias) |
 | Criar missão | `bloqueios`, `nao_responder`, `contatos` (missão ativa), `sem_interesse`, `numeros_citados`, `roteiros` | `missoes` (o papel, o negócio, o apelido, o ritmo, o roteiro), `roteiros` (a versão nova), `contatos` (a versão da abertura), `lotes`, `mensagens` |
 | Envio a frio | a janela, o ritmo, as travas de sempre | `mensagens` |
 | Resposta | o manual de prospecção, o roteiro do contato, a missão, só esta conversa | `mensagens`, `contatos` (o estado), `sem_interesse` |
 | Lead | o roteiro (quando chamar o Jean) | o aviso ao Jean |
 | Relatório e melhora (Projeto) | a "Ler estado" (os números por versão), a "Ler conversa" | nada; a versão nova entra no próximo "criar missão" |
 
-As mensagens do Jean no Projeto, do pedido ao fim: o pedido ("pesquisa X em Y"), o "pega as 30 primeiras e manda" com
-o ritmo, o "pode", e, no fim de cada rodada, a leitura do relatório e o "pode" da versão nova do roteiro.
+As mensagens do Jean, do pedido ao fim (no Projeto ou, com o nicho já com roteiro, pelo WhatsApp): o pedido
+("pesquisa X em Y"), o "pega as 30 primeiras e manda" com o negócio, os dias e as horas e o intervalo, o "pode", e, no
+fim de cada rodada, a leitura do relatório e o "pode" da versão nova do roteiro (no Projeto).
 
 ## Questões abertas para o Jean
 
-A Q-055 (o claim da AVX com travessão, na mensagem dela), em [questoes-abertas.md](../questoes-abertas.md).
+Nenhuma. A última (o claim da AVX com travessão) virou a DEC-107.

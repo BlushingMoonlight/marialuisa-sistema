@@ -10,6 +10,9 @@ export const HOSTS = JSON.parse(fs.readFileSync(path.join(AQUI, 'hosts_permitido
 export const VARIAVEIS = ['ML_HMAC_CHAVE', 'ML_JEAN_WHATSAPP', 'ML_JEAN_EMAIL'];
 export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
 export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;'];
+// A busca de empresas (DEC-108): o 07 é o único que chama a SerpAPI, com a credencial dela, e o 18 só chama o 07.
+export const BUSCA = '07 - Sistema - Buscar empresas';
+export const CREDENCIAL_BUSCA = 'SerpAPI (busca de empresas)';
 const numero = w => Number((String(w.name || '').match(/^(\d{2}) - /) || [])[1]);
 const textoDe = n => JSON.stringify(n.parameters || {});
 
@@ -31,8 +34,18 @@ export function perigos(w) {
     for (const c of Object.values(n.credentials || {})) {
       if (c && c.name === CREDENCIAL_LEITURA && num !== 18) out.push(`o nó "${n.name}" usa a credencial da leitura fora do 18`);
     }
-    if (num === 18 && !['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote'].includes(n.type))
-      out.push(`o 18 só tem o MCP Server Trigger e os nós do banco: "${n.name}" (${n.type}) não pode`);
+    if (num === 18 && !['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote',
+        '@n8n/n8n-nodes-langchain.toolWorkflow'].includes(n.type))
+      out.push(`o 18 só tem o MCP Server Trigger, os nós do banco e a "Buscar empresas": "${n.name}" (${n.type}) não pode`);
+    // A terceira ferramenta do 18 (ADR 0009, DEC-108): só a "Buscar empresas", que chama o 07 e nada mais.
+    if (num === 18 && n.type === '@n8n/n8n-nodes-langchain.toolWorkflow'
+        && (n.name !== 'Buscar empresas' || String((n.parameters || {}).workflowId?.value || '') !== 'nome:' + BUSCA))
+      out.push(`o nó "${n.name}" do 18 chama outro workflow que não o ${BUSCA}`);
+    // O 07 (a busca) não usa o banco: o que o Projeto pede por ele não grava nada (trava 38).
+    if (num === 7 && /postgres/i.test(n.type || '')) out.push(`o nó "${n.name}" do 07 usa o banco (trava 38)`);
+    // A SerpAPI só no 07 (trava 38).
+    if (num !== 7 && /serpapi\.com/i.test(txt)) out.push(`o nó "${n.name}" chama a SerpAPI fora do 07`);
+    for (const c of Object.values(n.credentials || {})) if (c && c.name === CREDENCIAL_BUSCA && num !== 7) out.push(`o nó "${n.name}" usa a credencial da busca fora do 07`);
     if (num === 18) for (const c of Object.values(n.credentials || {})) if (c && c.name !== CREDENCIAL_LEITURA) out.push(`o 18 usa outra credencial: "${c.name}"`);
     // As duas consultas do 18 são fixas (DEC-066): o contato da "Ler conversa" vai só como parâmetro.
     if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim()))
@@ -83,5 +96,5 @@ export function regrasDoGit(w) {
 // Resend, a IA), qualquer nó do banco, qualquer chamada HTTP e qualquer chamada a outro workflow (o 30 manda avisos). Um workflow assim, novo ou diferente do git, é desligado
 // pelo vigia na hora, mesmo sem cair noutra regra.
 export function usaBancoOuEvolution(w) {
-  return (w.nodes || []).some(n => /postgres|httpRequest|executeWorkflow$/i.test(n.type || '') || Object.keys(n.credentials || {}).length > 0);
+  return (w.nodes || []).some(n => /postgres|httpRequest|executeWorkflow$|toolWorkflow$/i.test(n.type || '') || Object.keys(n.credentials || {}).length > 0);
 }

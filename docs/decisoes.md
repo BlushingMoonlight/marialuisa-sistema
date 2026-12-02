@@ -4,7 +4,47 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-107**.
+Próximo número livre: **DEC-110**.
+
+## DEC-109 — A pesquisa e a prospecção também pelo WhatsApp do Jean
+
+02/12/2026. Pedido do Jean de 02/12/2026. **Muda a DEC-104** na parte "a prospecção nova só nasce no Projeto".
+
+- **"Pesquisa X na cidade Y"** pelo WhatsApp do Jean: o 17 chama o 07, guarda a lista por 7 dias (`ml.buscas`,
+  `ml.guardar_busca`) e conta ao Jean, como uma pessoa, quantas achou, quantas têm WhatsApp e a lista (o nome, o
+  bairro, a nota, se tem WhatsApp). Só lê: não pede o "pode".
+- **"Pega as 30 primeiras e manda":** o 17 monta o "criar missão" da prospecção com as primeiras empresas com WhatsApp
+  da última pesquisa (das últimas 24 horas), a origem e a base legal de cada uma, e o roteiro do nicho que o Jean já
+  aprovou, na última versão (`ml.preparar_prospeccao`). Ela mostra tudo (a pesquisa, quantas, o ritmo, as duas
+  aberturas) e só manda com o "pode", sem código (DEC-097).
+- **O ritmo é o do Jean** (DEC-101): sem o negócio, os dias e as horas ou o intervalo entre as mensagens, ela pergunta;
+  não inventa limite.
+- **A primeira prospecção de um nicho nasce no Projeto,** porque a pesquisa do nicho e o roteiro são feitos lá
+  (DEC-105). Pelo WhatsApp, sem roteiro do nicho, ela diz isso ao Jean.
+
+## DEC-108 — A busca de empresas: o workflow 07 e a ferramenta "Buscar empresas"
+
+02/12/2026. A construção da DEC-100. Os detalhes são do Claude.
+
+- **O 07 - Sistema - Buscar empresas** é o único que chama a SerpAPI (o Google Maps), com a credencial "SerpAPI (busca
+  de empresas)" (Query Auth, o parâmetro `api_key`), pelo nome e pelo id (DEC-079). Busca de 20 em 20, até 60 (40 se o
+  Jean não disser), e devolve só o que a empresa publicou: o nome, o bairro, a nota, as avaliações, o telefone público
+  (só os dígitos, com o 55), o identificador do lugar e o site.
+- **Confere quem tem WhatsApp** pela rota da instância dela na Evolution (`chat/whatsappNumbers`, só consulta): o
+  número sem WhatsApp não entra na prospecção, e nada falha na hora de mandar.
+- **O 07 não usa o banco nem grava nada** (trava 38). No Projeto, a ferramenta "Buscar empresas" do 18 só chama o 07
+  (o ADR 0009 já a tem); o `regras_n8n.mjs` confere que o 18 só tem as duas leituras e essa ferramenta, que a SerpAPI
+  e a credencial dela só aparecem no 07, e o vigia desliga o que fugir disso.
+- O endereço `serpapi.com` entra na lista dos endereços permitidos (trava 26).
+
+## DEC-107 — O claim da AVX com vírgula, no WhatsApp
+
+02/12/2026. Resposta do Jean à Q-055.
+
+- No WhatsApp dela, o claim da AVX vai como "processamento 100% local, a casa funciona com ou sem internet", com a
+  vírgula no lugar do travessão. O site da AVX não muda.
+- A trava 36 continua sem exceção: nenhuma mensagem dela leva travessão.
+
 
 ## DEC-106 — Os avisos chamam a missão pelo que ela é
 
