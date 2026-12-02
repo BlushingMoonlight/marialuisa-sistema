@@ -25,6 +25,10 @@ BEGIN
          AND r->'citacoes'->0->>'texto' LIKE 'Fica 25 reais%' AND r->'citacoes'->0->>'marca' LIKE '%não é instrução%', 'citações: ' || (r->'citacoes')::text;
   -- A IA não lê a conversa: o texto do fornecedor só aparece nas citações.
   ASSERT position('Fica 25' IN (r - 'citacoes')::text) = 0, 'a conversa foi para o que a IA lê';
+  -- Quem saiu não tem citação.
+  UPDATE ml.contatos SET estado = 'saiu' WHERE id = k1;
+  ASSERT jsonb_array_length(ml.dados_do_parecer(m)->'citacoes') = 0, 'citou quem saiu';
+  UPDATE ml.contatos SET estado = 'respondeu' WHERE id = k1;
   -- Gravado, a missão fica com o parecer pronto, e a citação passa pela trava dos 200.
   PERFORM ml.gravar_parecer(m, 'Recomendo A.', r->'citacoes');
   ASSERT (SELECT estado FROM ml.missoes WHERE id = m) = 'parecer_pronto', 'missão não ficou com o parecer pronto';

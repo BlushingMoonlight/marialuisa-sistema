@@ -219,7 +219,7 @@ O que a construção decidiu nesta seção (DEC-083):
 
 - A ordem acima fica no banco, numa função só, que diz ao n8n o que fazer.
 - A mensagem do número do Jean vai às ordens dele (DEC-085): encaminhada, áudio e foto não viram ordem; cada mensagem
-  é lida sozinha; daqui ela não lê o estado das missões (ele vê no Projeto); o "pedir parecer" entra com o 14.
+  é lida sozinha; daqui ela não lê o estado das missões (ele vê no Projeto); o "pedir parecer" roda na hora, pelo 14 (DEC-087).
 - Mensagem sem o telefone de quem escreveu não vai à IA, e o Jean fica sabendo.
 - De fora de missão: o Jean fica sabendo uma vez por dia por número, sem o texto.
 - O áudio só é transcrito quando vem de um contato de missão. Um "pare" falado por quem não é contato não vira bloqueio

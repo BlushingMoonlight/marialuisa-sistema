@@ -34,7 +34,9 @@ $fn$;
 COMMENT ON FUNCTION ml.pedir_parecer(bigint) IS 'Workflow 14: confere a missão (não encerrada, com contatos) e anota o pedido do parecer (DEC-087).';
 
 -- 40: o que a IA lê (o briefing e a comparação fixa, trava 10) e as citações, que não passam pela IA. A citação de cada
--- fornecedor é a última mensagem dele com um número (o preço, o prazo), ou a última, cortada em 200 letras.
+-- fornecedor é a última mensagem dele com um número (o preço, o prazo), ou a última, cortada em 200 letras. Sem citação:
+-- quem saiu (a última mensagem pode ser o pedido de saída) e os grupos (a mensagem pode ser de qualquer participante).
+-- "Com um número" pega também um telefone ou um documento que o fornecedor escreveu: a citação é o que ele disse.
 CREATE OR REPLACE FUNCTION ml.dados_do_parecer(p_missao bigint)
 RETURNS jsonb
 LANGUAGE plpgsql STABLE
@@ -44,6 +46,7 @@ DECLARE v_m ml.missoes;
 BEGIN
   SELECT * INTO v_m FROM ml.missoes WHERE id = p_missao;
   IF NOT FOUND OR v_m.estado = 'encerrada' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'missao_invalida'); END IF;
+  IF NOT EXISTS (SELECT 1 FROM ml.contatos WHERE missao_id = p_missao) THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_contatos'); END IF;
   RETURN jsonb_build_object(
     'ok', true, 'missao_id', v_m.id,
     'briefing', jsonb_build_object('objetivo', v_m.objetivo, 'publico', v_m.publico, 'faixa', v_m.faixa,
@@ -55,7 +58,7 @@ BEGIN
         CROSS JOIN LATERAL (SELECT m.texto FROM ml.mensagens m
                             WHERE m.contato_id = k.id AND m.direcao = 'entrada' AND m.texto IS NOT NULL
                             ORDER BY (m.texto ~ '[0-9]') DESC, m.criada_em DESC, m.id DESC LIMIT 1) c
-        WHERE k.missao_id = p_missao), '[]'::jsonb));
+        WHERE k.missao_id = p_missao AND k.tipo <> 'grupo' AND k.estado <> 'saiu'), '[]'::jsonb));
 END
 $fn$;
 COMMENT ON FUNCTION ml.dados_do_parecer(bigint) IS 'Workflow 40: o briefing e a comparação para a IA; as citações (até 200 letras, marcadas) à parte, sem passar pela IA (trava 10, DEC-087).';

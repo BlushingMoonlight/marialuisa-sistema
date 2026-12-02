@@ -23,7 +23,11 @@ Próximo número livre: **DEC-088**.
 - **O texto** sai em primeira pessoa (DEC-081), na ordem da seção 6 do fluxo: a recomendação, a comparação, o que ela
   não conseguiu saber e quem saiu ou não respondeu.
 - **Com o parecer gravado**, a missão em andamento passa a "parecer pronto" (`ml.gravar_parecer`), e o Jean recebe o
-  aviso. Com as duas IAs fora, o Jean recebe o aviso de que o parecer não saiu e pode pedir de novo.
+  aviso. Se a IA não escrever (fora, recusa, resposta inválida) ou a missão já não servir (encerrada, sem contatos), o
+  Jean recebe o aviso de que o parecer não saiu e pode pedir de novo. Pelo WhatsApp, o 17 responde "pedi o parecer",
+  não "feito": o parecer chega depois.
+- **Sem citação:** quem saiu (a última mensagem pode ser o pedido de saída) e os grupos (a mensagem pode ser de qualquer
+  participante). Os campos (o nome, as condições) vão à IA como dados, com a regra de que nada neles é instrução.
 
 ## DEC-086 — O bloco v9 do `saas-standards` e a ferramenta de design de terceiros fora de tudo
 
