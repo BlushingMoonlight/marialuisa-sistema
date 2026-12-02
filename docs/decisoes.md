@@ -4,7 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-125**.
+Próximo número livre: **DEC-126**.
+
+## DEC-125 — O recado avulso a um número novo, pelo WhatsApp do Jean
+
+02/12/2026. Pedido do Jean: "manda pro 11 9xxxx-xxxx dizendo que..." para alguém que não está em nenhuma missão.
+
+- **Como funciona:** o "criar missão" com `tipo_lote` `recado` e sem `origem`, um número de cada vez, só o número que
+  o Jean escreveu (nunca do estado nem de uma conversa). O 17 mostra o texto e o final do número ("Mando para Pizzaria
+  Um (final 0711) assim, ... Fica registrado que o número veio de você. Pode?") e manda com o sim dele (DEC-124), na
+  hora, como os recados (DEC-097).
+- **Onde o contato fica:** na secretária, com a origem `indicacao_jean`, o detalhe "recado avulso que o Jean pediu
+  pelo WhatsApp dele em" (a data) e a base legal escrita (trava 18) (`ml.preparar_recado_avulso`). Quem responder é
+  atendido por ela, como quem escreve para o número dela: anota o recado e avisa o Jean. **Sem a secretária ligada, o
+  recado não sai**, e ela diz isso ao Jean ("me diz liga a secretária e depois me pede o recado de novo"): sem ela,
+  ninguém atenderia a resposta.
+- **O que continua valendo:** quem pediu para sair, quem está na lista dos que ela não responde e quem está noutra
+  missão aberta são recusados; a mesma mensagem ao mesmo número em 30 minutos não sai de novo (trava 35); a
+  conferência de saída (sem emoji, sem se dizer humana, sem fechar) vale como sempre.
+- **A trava técnica do número** (trava 39): o 17 só aceita o número que está escrito na mensagem do Jean (os dígitos
+  dele aparecem no texto) e nunca o número do próprio Jean; o contato nasce "a contatar" e só passa a "contatado"
+  quando a mensagem sai.
+- **A hora:** o recado avulso sai na hora em que o Jean manda, como os outros recados dele (DEC-026, DEC-097), e não
+  leva o texto de como sair (é um recado dele, não uma prospecção); o opt-out vale do mesmo jeito.
+- **A brincadeira com uma empresa pode**, a pedido do Jean, sem ofender ninguém, sem mentir sobre quem ela é (a
+  assistente do Jean) e sem se passar por outra pessoa. Isso está nas regras da IA das ordens.
+- Os testes `31_recado_avulso.sql` e `testes/n8n/recado_avulso.mjs` conferem; o teste 26 da etapa 6 é o do Jean.
 
 ## DEC-124 — Qualquer sim claro confirma; o ajuste refaz a ordem; o "não" recusa
 

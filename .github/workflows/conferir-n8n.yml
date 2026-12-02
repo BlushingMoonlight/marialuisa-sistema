@@ -51,3 +51,5 @@ jobs:
         run: node testes/n8n/mensagens_seguidas.mjs
       - name: Testar o aviso, o sim e o ajuste (DEC-123, DEC-124)
         run: node testes/n8n/sim_e_ajuste.mjs
+      - name: Testar o recado avulso (DEC-125)
+        run: node testes/n8n/recado_avulso.mjs
