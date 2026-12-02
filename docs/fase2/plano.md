@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-088; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-089; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -450,16 +450,16 @@ da Action na `main` com o token e a prova do GitHub.
   briefing, a pesquisa, os 7 comandos, a leitura, o que ler e o que nunca fazer).
 - [`manuais/orcamento.md`](../../manuais/orcamento.md): o manual do papel de orçamento, que a IA das conversas lê.
 
-Os dois já passam no `verificar.mjs` (sem emoji, sem se dizer humana, a seção "pessoa ou robô" dizendo que é uma IA,
-DEC-033). São rascunho: a cópia no banco só nasce quando o workflow 03 existir, e as primeiras missões acompanhadas os
-corrigem por PR (DEC-006). Os fatos dos negócios do Jean entram no manual por PR, copiados dos repositórios (DEC-019).
+Os dois passam no `verificar.mjs` (sem emoji, sem se dizer humana, a seção "pessoa ou robô" dizendo que é uma IA,
+DEC-033). Desde a entrega 5 (DEC-089), descrevem o que foi construído; o 03 publica a cópia no banco a cada Merge que
+os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os fatos dos negócios do Jean entram no manual por PR, copiados dos repositórios (DEC-019).
 
 **O que o Jean faz, depois do Merge da entrega 5** (com as instruções finais), no app do Claude, no iPad:
 
 1. **Criar o Projeto:** Projetos › "Criar projeto", com o nome **"Maria Luísa"** e uma descrição curta ("minha secretária:
    orçamentos pelo WhatsApp").
-2. **As instruções:** abrir o `manuais/projeto.md` no GitHub (na `main`), copiar o texto inteiro e colar em
-   "Instruções do projeto". Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
+2. **As instruções:** abrir o `manuais/projeto.md` no GitHub (na `main`), copiar o texto **a partir da linha `---`** (o
+   cabeçalho acima dela é para quem mantém o arquivo) e colar em "Instruções do projeto". Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
 3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 7 comandos) e o **"n8n Maria Luísa (leitura)"** (o
    workflow 18), criados no passo 3. O app não limita conectores por Projeto: os outros da conta (os n8n dos outros
    projetos, o GitHub, o Drive) continuam disponíveis. Por isso, em cada conversa nova do Projeto, no menu de
@@ -568,13 +568,12 @@ flowchart TD
   18; (2) as conversas 20 a 23, com o webhook da instância e o segredo da DEC-047; (3) as ordens do Jean pelo WhatsApp
   (o 17) e o 05 mandando ao 21 as mensagens que ficaram sem resposta da IA. O 14 entra na entrega 4, com o 40.
 - **A entrega 4 saiu em dois PRs** (DEC-087, DEC-088): (1) o 14 e o 40; (2) o 41 e o 31. Com eles, a entrega 4 fechou.
-- **A entrega 5 aplica a DEC-081 no `manuais/projeto.md`:** existe uma Maria Luísa só; o Projeto fala em primeira
-  pessoa do que aconteceu no WhatsApp ("mandei", "ele me respondeu"), sempre a partir do registro no banco, nunca de
-  memória, e o que não estiver registrado ela diz que não tem como saber. A mesma entrega escreve no manual os campos
-  novos dos comandos: o texto da mensagem do lote no "criar missão" e o do agradecimento no "pausar missão", e como
-  ler as recusas na "Ler estado" (a `posicao` conta da primeira da lista como 0; `-1` é número repetido) (DEC-080),
-  e como pedir o resumo e a preferência de aviso ("resumo às 18h", "só no resumo", "não me avise"; só essas palavras
-  são lidas, DEC-088).
+- **A entrega 5 aplicou a DEC-081 no `manuais/projeto.md` (DEC-089):** existe uma Maria Luísa só; o Projeto fala em
+  primeira pessoa do que aconteceu no WhatsApp, sempre a partir do registro no banco, e o que não estiver registrado
+  ela diz que não tem como saber. O mesmo PR escreveu no manual os campos dos comandos, como ler as recusas e o estado
+  de cada mensagem, a preferência de aviso (só as palavras fixas da DEC-088) e o que muda pelo WhatsApp, e revisou o
+  `manuais/orcamento.md` contra o que foi construído. Com ele, a entrega 5 fechou; falta o Jean criar o Projeto (passo
+  5) e a entrega 6, os 11 testes do passo 6.
 - **A Fase 2 termina** quando a primeira missão de verdade chega ao parecer e o Jean decide. As correções dele viram
   PRs nos manuais (DEC-006).
 
