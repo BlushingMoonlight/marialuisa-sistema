@@ -129,7 +129,9 @@ campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. 
 "aprovar lote" com o código que o Jean viu.
 
 **8. Manipulação nas conversas** (ADR 0009). A IA das conversas não tem ferramentas e só lê a própria conversa (num
-grupo, a conversa é o grupo); o texto do contato, a foto e o áudio (transcrito) entram como dado, separados das
+grupo, a conversa é o grupo); a única exceção é a secretária, que recebe as conversas anteriores do mesmo número noutras
+missões (até 3, nos 6 meses de guarda, sem o nome nem o objetivo da missão, nunca de quem pediu para sair), dentro do
+bloco de terceiro (DEC-140); o texto do contato, a foto e o áudio (transcrito) entram como dado, separados das
 instruções. As conferências de sair, de "é robô" e de fechar são palavras fixas que rodam antes da IA e não dependem
 dela. O que a IA escreve passa pela conferência de saída.
 

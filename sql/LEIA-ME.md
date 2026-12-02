@@ -71,3 +71,4 @@ primeiro Merge.
 | [024_tom.sql](024_tom.sql) | O guia de tom (DEC-127): `mensagens.parte_de`; `limpar_tom` (só na resposta da IA); a `enfileirar_resposta` em até três mensagens; a `sinais_da_resposta`, a `passou_do_teto` e a `fila_para_enviar` com as partes juntas |
 | [025_vendas.sql](025_vendas.sql) | `fichas_passagem` (6 meses) e `gravar_ficha` (DEC-137); `conferir_venda` (trava 42) e a `fila_para_enviar` com ela; a `contexto_da_resposta` com o manual de vendas e o do negócio na prospecção (DEC-128) |
 | [026_tempo.sql](026_tempo.sql) | A `contexto_da_resposta` com o momento exato de cada mensagem ("em"), para a noção de tempo (DEC-139) |
+| [027_quem_volta.sql](027_quem_volta.sql) | `historico_do_numero`; a `receber_e_atender` com o aviso "voltou a escrever"; a `contexto_da_resposta` com as conversas anteriores na secretária (DEC-140) |

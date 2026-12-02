@@ -4,7 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-140**.
+Próximo número livre: **DEC-141**.
+
+## DEC-140 — Quem volta depois de muito tempo
+
+02/12/2026. Pedido do Jean. Um número que já conversou com ela numa missão (encerrada ou não), nos 6 meses de guarda,
+volta a escrever, às vezes atrás de uma informação.
+
+- **Com a secretária ligada:** o contato abre nela como sempre, e a IA recebe, dentro do bloco de terceiro, um resumo
+  curto das conversas anteriores dele noutras missões (até 3: o papel da missão e quando terminou, o estado dele, o
+  combinado, como o preço, o prazo e as condições, e as últimas 6 mensagens; `ml.historico_do_numero`, `sql/027`). Ela
+  retoma o assunto como uma pessoa que lembra, sem recitar o histórico. O nome e o objetivo da missão antiga, que o
+  Jean escreveu, não vão à IA: ela fala só do que já foi dito na conversa com aquela pessoa (DEC-018).
+- **Sem a secretária:** em vez da "mensagem de fora" sem contexto, o Jean recebe "Quem conversou comigo" na missão
+  antiga "voltou a escrever", com o nome dela, sem o texto (`ml.receber_e_atender`), um aviso por dia por número.
+- **O que não muda:** os 6 meses de guarda (o que a limpeza apagou não volta) e o opt-out (quem pediu para sair
+  continua bloqueado antes de tudo, e não vira aviso nem histórico).
+- **Os 6 meses** contam da última mensagem com aquele contato, e não do fim da missão: é mais curto que a guarda
+  (que conta do fim da missão), então nada que a limpeza já devia ter apagado aparece.
+- **O "voltou a escrever" vai sempre**, como os do sistema: a preferência de aviso era da missão antiga, que já
+  terminou, e quem escreve agora é outra conversa. Continua um aviso por dia por número.
+- A IA das conversas continua lendo só a conversa daquele número: a exceção da trava 8 é o histórico do mesmo número,
+  na secretária, dentro do bloco de terceiro.
+- Os testes `35_quem_volta.sql` e `testes/n8n/quem_volta.mjs` conferem; o teste 31 da etapa 6 é o do Jean.
 
 ## DEC-139 — A noção de tempo
 
