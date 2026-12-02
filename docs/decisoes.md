@@ -26,6 +26,11 @@ por PR, nas primeiras missões (DEC-006).
 - **O `manuais/orcamento.md`** passa a dizer as respostas fixas do servidor (pessoa ou robô, para quem é, fechar), o
   estado de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean), a resposta vazia quando não
   é caso de responder, o opt-out confirmado uma vez (no grupo, sem confirmar) e o lembrete (uma vez, se valer).
+- **Pelo WhatsApp, a IA do 17 não pede confirmação:** devolve o comando direto, e o servidor pede o "pode" com o código
+  quando a ordem é sensível; o "mostrar e esperar o pode" vale só no Projeto.
+- **O manual diz o que o servidor ainda não faz:** o ritmo do briefing fica anotado, mas os envios não se espaçam por
+  ele (a fila manda até 5 por minuto, dentro da janela e do horário). O `orcamento.md` lista as palavras que a
+  conferência de saída segura ("fechado", "pix", "boleto"...), para a IA não escrevê-las.
 - **O Jean copia as instruções a partir da linha `---`** do `manuais/projeto.md`; o cabeçalho acima dela é para quem
   mantém o arquivo.
 
