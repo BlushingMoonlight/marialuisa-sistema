@@ -77,7 +77,8 @@ resposta: a janela do Jean e o horário do contato passam a valer só para o que
   segundos; uma de 340 ou mais, 20. O 22 passa esse tempo à Evolution no campo `delay`, que manda a presença
   "composing" (o "digitando...") durante a espera e só então a mensagem (conferido no código da Evolution 2.3.8, a
   versão instalada). Para a ordem não trocar com esperas diferentes, a fila pega **uma mensagem por contato em cada
-  rodada** e nada do contato que tem uma sendo enviada (a coluna `enviando_em`, por 2 minutos): as de um mesmo
+  rodada** e nada do contato que tem uma sendo enviada ou esperando a nova tentativa depois de uma falha (a coluna
+  `enviando_em`, por 5 minutos): as de um mesmo
   contato saem uma por minuto, na ordem; as de contatos diferentes saem juntas.
 - Ela continua nunca negando ser IA quando perguntam a sério (DEC-033): a espera imita o ritmo, não a identidade.
 

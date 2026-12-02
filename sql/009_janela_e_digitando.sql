@@ -160,7 +160,7 @@ COMMENT ON FUNCTION ml.gravar_resposta(bigint, bigint, text, text, text, text, t
 -- um contato não trocar, a rodada pega uma mensagem por contato, e nada do contato que tem uma sendo enviada. A coluna
 -- enviando_em marca quando a mensagem foi entregue ao 22.
 ALTER TABLE ml.mensagens ADD COLUMN IF NOT EXISTS enviando_em timestamptz;
-COMMENT ON COLUMN ml.mensagens.enviando_em IS 'Quando a mensagem foi entregue ao 22 para sair; por 2 minutos, ela conta como sendo enviada (DEC-093).';
+COMMENT ON COLUMN ml.mensagens.enviando_em IS 'Quando a mensagem foi entregue ao 22 para sair: por 2 minutos, ela conta como sendo enviada; por 5, segura as outras do mesmo contato (DEC-093).';
 
 -- A mesma ml.fila_para_enviar do 005, com a uma por contato e a enviando_em.
 CREATE OR REPLACE FUNCTION ml.fila_para_enviar(p_limite integer, p_dados_jean text[])
@@ -194,9 +194,10 @@ BEGIN
              AND (mm.estado IN ('em_andamento', 'encerrada') OR kk.estado = 'saiu' OR NOT kk.ativo)
              AND (ll.id IS NULL OR ll.liberado OR ll.recusado)
              -- Nada do mesmo contato enquanto outra mensagem dele está sendo enviada (o "digitando..." e o envio levam
-             -- até uns 25 segundos): assim a ordem não troca (DEC-093).
+             -- até uns 25 segundos) ou espera a nova tentativa depois de uma falha (5 minutos): assim a ordem não troca
+             -- (DEC-093).
              AND NOT EXISTS (SELECT 1 FROM ml.mensagens y WHERE y.contato_id = x.contato_id AND y.id <> x.id
-                               AND y.estado = 'na_fila' AND y.enviando_em > now() - interval '2 minutes')
+                               AND y.estado = 'na_fila' AND y.enviando_em > now() - interval '5 minutes')
            ORDER BY x.tentou_em NULLS FIRST, x.criada_em, x.id LIMIT GREATEST(p_limite, 1) * 10
            FOR UPDATE OF x SKIP LOCKED LOOP
     EXIT WHEN n >= p_limite;
@@ -246,7 +247,9 @@ COMMENT ON FUNCTION ml.pode_reavaliar(bigint) IS 'A mensagem está na fila e nã
 -- todas as travas (DEC-093). Vale também para a missão 1, que estava em andamento quando a regra mudou. A resposta que
 -- ficou mais de 24 horas na fila não sai: a fila a descarta e o 21 escreve outra, com a conversa atual (DEC-083).
 UPDATE ml.mensagens m SET tentou_em = NULL
-WHERE m.estado = 'na_fila' AND m.direcao = 'saida' AND m.tentou_em IS NOT NULL AND ml.e_resposta(m.id) AND ml.pode_reavaliar(m.id);
+WHERE m.estado = 'na_fila' AND m.direcao = 'saida' AND m.tentou_em IS NOT NULL AND ml.e_resposta(m.id) AND ml.pode_reavaliar(m.id)
+  -- a que o 22 antigo pode estar mandando agora (já entregue, sem a enviando_em) fica como está
+  AND (m.tentativas = 0 OR m.tentou_em < now() - interval '2 minutes');
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 3. O "digitando..." (DEC-093)
