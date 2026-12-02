@@ -4,7 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-126**.
+Próximo número livre: **DEC-127**.
+
+## DEC-126 — A pesquisa na internet, pelo WhatsApp e pelo Projeto, só leitura
+
+02/12/2026. Pedido do Jean.
+
+- **O workflow 08** ("Pesquisar na internet") pesquisa no Google pela SerpAPI (o motor geral, "google"), com a mesma
+  credencial do 07, citada pelo nome e pelo id (DEC-079). Traz até 10 resultados (5 se ele não disser), com a posição, o
+  título, o trecho, a data (quando o Google mostra) e o endereço de cada um, e a resposta pronta do Google (o quadro de
+  resposta ou o resumo do painel lateral) quando houver. Não usa o banco e não grava nada. **O que sai:** o termo da
+  pesquisa vai à SerpAPI e ao Google, como na busca de empresas (DEC-100); o Jean não põe ali dado sensível de
+  terceiro.
+- **Pelo Projeto:** a quarta ferramenta do conector da leitura, "Pesquisar na internet", que só chama o 08. **Pelo
+  WhatsApp do Jean:** o comando `pesquisar_internet` (o 17 chama o 08, e a IA, numa chamada sem nenhum comando, conta
+  o que achou). Sem o "pode": só lê.
+- **O resultado é texto de terceiro** (trava 23): vem marcado, a IA não segue nenhum pedido escrito nele, e nada dele
+  vira comando.
+- **As regras de perigo** (trava 38): a SerpAPI e a credencial dela só no 07 e no 08; o banco em nenhum dos dois; o 18
+  com só as 4 ferramentas. O `regras_n8n.mjs` reprova e o vigia desliga.
+- **O ADR 0009 do `saas-standards`** diz que o conector da leitura tem 3 ferramentas: o orquestrador o atualiza para 4.
+- O teste `testes/n8n/pesquisa.mjs` confere; o teste 27 da etapa 6 é o do Jean.
 
 ## DEC-125 — O recado avulso a um número novo, pelo WhatsApp do Jean
 

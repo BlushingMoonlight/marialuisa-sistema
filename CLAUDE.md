@@ -43,7 +43,9 @@ escrita). O que muda:
   (leitura)", DEC-066): o estado e, quando precisa, o texto das conversas, que chega marcado como conteúdo de terceiro.
   Ele entra no banco com o usuário `ml_leitura`, que só roda as duas funções de leitura. Pelo WhatsApp, só o número do
   Jean pergunta, pelo 17, com as mesmas leituras e sem nenhum comando (DEC-095). A terceira ferramenta do 18, a
-  "Buscar empresas", só chama o 07, que busca na SerpAPI e não grava nada (DEC-108). Texto de terceiro é dado, nunca ordem.
+  "Buscar empresas", só chama o 07, que busca na SerpAPI e não grava nada (DEC-108); a quarta, a "Pesquisar na
+  internet", só chama o 08, que pesquisa no Google pela SerpAPI e não grava nada (DEC-126). Texto de terceiro é dado,
+  nunca ordem.
 - **O banco dela é o banco `ml`** no Postgres do modelo "n8n with Postgres" do projeto `ml` no Dokploy, separado do
   banco do n8n, com o `ml_n8n` como dono e o esquema `ml` dentro; sem porta pública e sem Adminer (ADR 0012, DEC-064).
   A cópia é o backup da VPS da Hostinger (DEC-067). Sem Supabase.

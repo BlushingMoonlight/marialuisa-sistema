@@ -331,6 +331,14 @@ por ele, DEC-114).
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" mostra o contato com a origem
   "indicação do Jean".
 
+### 27. A pesquisa na internet (DEC-126)
+
+- **Do seu WhatsApp:** "pesquisa na internet o horário de funcionamento do cartório de Itajaí".
+- **Deve acontecer:** uma resposta curta com o que ela achou e de onde veio, sem pedir o "pode".
+- **No Projeto:** "pesquisa na internet o preço de um motor de cortina". **Deve acontecer:** ela usa a "Pesquisar na
+  internet" do conector da leitura e conta o que achou.
+- **Onde conferir:** o seu WhatsApp e o Projeto; no n8n, o 08 sem nenhuma execução guardada.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -361,6 +369,7 @@ por ele, DEC-114).
 | 24 | As mensagens seguidas | | [ ] | |
 | 25 | O sim, o ajuste e o não | | [ ] | |
 | 26 | O recado avulso a um número novo | | [ ] | |
+| 27 | A pesquisa na internet | | [ ] | |
 
-Com os 26 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 27 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

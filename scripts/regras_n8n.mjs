@@ -12,6 +12,9 @@ export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
 export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;'];
 // A busca de empresas (DEC-108): o 07 é o único que chama a SerpAPI, com a credencial dela, e o 18 só chama o 07.
 export const BUSCA = '07 - Sistema - Buscar empresas';
+// A pesquisa na internet (DEC-126): o 08 chama a SerpAPI (o motor geral do Google), com a mesma credencial do 07, e o
+// 18 só chama o 08 pela "Pesquisar na internet". Os dois são só leitura e não usam o banco.
+export const PESQUISA = '08 - Sistema - Pesquisar na internet';
 export const CREDENCIAL_BUSCA = 'SerpAPI (busca de empresas)';
 // Sem Google no n8n dela (DEC-114): a agenda do Jean só passa pelo conector dele, no Projeto. O endereço do Google
 // não está em hosts_permitidos.json, e nenhuma credencial do Google entra em scripts/credenciais.json (trava 40).
@@ -20,10 +23,12 @@ const textoDe = n => JSON.stringify(n.parameters || {});
 
 // A "Buscar empresas" chama o 07: no git, pelo nome ("nome:07 - ..."); no n8n, depois da publicação, pelo código do
 // 07, com o nome guardado ao lado (cachedResultName). Os dois valem; outro workflow, não.
-function chamaABusca(alvo) {
+function chama(alvo, nome) {
   const v = String(alvo?.value || '');
-  return v === 'nome:' + BUSCA || (alvo?.cachedResultName === BUSCA && /^[A-Za-z0-9]{8,40}$/.test(v));
+  return v === 'nome:' + nome || (alvo?.cachedResultName === nome && /^[A-Za-z0-9]{8,40}$/.test(v));
 }
+// As ferramentas do 18 que chamam outro workflow: cada uma só o seu (DEC-108, DEC-126).
+const FERRAMENTAS_18 = { 'Buscar empresas': BUSCA, 'Pesquisar na internet': PESQUISA };
 
 export function perigos(w) {
   const out = [];
@@ -46,16 +51,17 @@ export function perigos(w) {
     }
     if (num === 18 && !['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote',
         '@n8n/n8n-nodes-langchain.toolWorkflow'].includes(n.type))
-      out.push(`o 18 só tem o MCP Server Trigger, os nós do banco e a "Buscar empresas": "${n.name}" (${n.type}) não pode`);
-    // A terceira ferramenta do 18 (ADR 0009, DEC-108): só a "Buscar empresas", que chama o 07 e nada mais.
+      out.push(`o 18 só tem o MCP Server Trigger, os nós do banco, a "Buscar empresas" e a "Pesquisar na internet": "${n.name}" (${n.type}) não pode`);
+    // As ferramentas do 18 que chamam outro workflow (ADR 0009, DEC-108, DEC-126): a "Buscar empresas", que chama o 07, e
+    // a "Pesquisar na internet", que chama o 08; nada mais.
     if (num === 18 && n.type === '@n8n/n8n-nodes-langchain.toolWorkflow'
-        && (n.name !== 'Buscar empresas' || !chamaABusca((n.parameters || {}).workflowId)))
-      out.push(`o nó "${n.name}" do 18 chama outro workflow que não o ${BUSCA}`);
-    // O 07 (a busca) não usa o banco: o que o Projeto pede por ele não grava nada (trava 38).
-    if (num === 7 && /postgres/i.test(n.type || '')) out.push(`o nó "${n.name}" do 07 usa o banco (trava 38)`);
-    // A SerpAPI só no 07 (trava 38).
-    if (num !== 7 && /serpapi\.com/i.test(txt)) out.push(`o nó "${n.name}" chama a SerpAPI fora do 07`);
-    for (const c of Object.values(n.credentials || {})) if (c && c.name === CREDENCIAL_BUSCA && num !== 7) out.push(`o nó "${n.name}" usa a credencial da busca fora do 07`);
+        && (!Object.hasOwn(FERRAMENTAS_18, n.name) || !chama((n.parameters || {}).workflowId, FERRAMENTAS_18[n.name])))
+      out.push(`o nó "${n.name}" do 18 chama outro workflow que não o ${BUSCA} nem o ${PESQUISA}`);
+    // O 07 (a busca) e o 08 (a pesquisa) não usam o banco: o que o Projeto pede por eles não grava nada (trava 38).
+    if ((num === 7 || num === 8) && /postgres/i.test(n.type || '')) out.push(`o nó "${n.name}" do 0${num} usa o banco (trava 38)`);
+    // A SerpAPI só no 07 e no 08 (trava 38).
+    if (num !== 7 && num !== 8 && /serpapi\.com/i.test(txt)) out.push(`o nó "${n.name}" chama a SerpAPI fora do 07 e do 08`);
+    for (const c of Object.values(n.credentials || {})) if (c && c.name === CREDENCIAL_BUSCA && num !== 7 && num !== 8) out.push(`o nó "${n.name}" usa a credencial da busca fora do 07 e do 08`);
     if (num === 18) for (const c of Object.values(n.credentials || {})) if (c && c.name !== CREDENCIAL_LEITURA) out.push(`o 18 usa outra credencial: "${c.name}"`);
     // Nenhum Google no n8n dela (DEC-114, trava 40): nem o endereço, nem uma credencial do Google.
     if (/googleapis\.com|accounts\.google\.com|oauth2\.googleapis/i.test(txt)) out.push(`o nó "${n.name}" chama o Google: a agenda do Jean só passa pelo Projeto (trava 40)`);
