@@ -10,7 +10,8 @@
 //   o "Criar o aplicador" do 00 com o mesmo texto do sql/001_sistema.sql; o caminho de todo Webhook e do MCP Server
 //   Trigger é o marcador, menos no 00 e no 03, nunca igual ao webhookId e sem parâmetro (DEC-071); e as regras de
 //   perigo e de quem cita o quê (regras_n8n.mjs: "Available in MCP" só nos 10 a 16, a leitura só no 18, as variáveis,
-//   os endereços, a chave geral da Evolution, a lista dos que ela não responde só no 16, os manuais só no 03).
+//   os endereços, a chave geral da Evolution, a lista dos que ela não responde só no 16, os manuais só no 03); e todo
+//   workflow chamado por outro com "active": true (DEC-113).
 //   sql/: o nome NNN_assunto.sql, sem número repetido nem pulado; o cabeçalho (o que é, quem usa, pode rodar de novo);
 //   os dois SET LOCAL do começo; nenhum BEGIN/COMMIT; nenhum $1, $2... (o arquivo roda pelo EXECUTE da ml.aplicar_sql).
 import fs from 'node:fs'; import path from 'node:path';
@@ -41,7 +42,7 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
   if (!ehErro && s.errorWorkflow !== ERRO_DE_TODOS) erro(f, `sem workflow de erro (errorWorkflow: "${ERRO_DE_TODOS}")`);
   if (ehErro && s.errorWorkflow) erro(f, 'o 01 não aponta para si mesmo como workflow de erro');
   for (const p of [...perigos(w), ...regrasDoGit(w)]) erro(f, p);
-  if (CHAMADOS.has(w.name) && w.active !== true) erro(f, 'é chamado por outro workflow e fica sempre ligado: o arquivo precisa de "active": true, como o 07 (DEC-113)');
+  if (CHAMADOS.has(w.name) && w.active !== true) erro(f, 'é chamado por outro workflow e fica sempre ligado: o arquivo precisa de "active": true, como o 07 (DEC-113). Se veio desligado da cópia diária, veja por que ele foi desligado (o vigia?), corrija, volte o arquivo para true e republique');
   for (const n of w.nodes || []) {
     for (const [tipo, c] of Object.entries(n.credentials || {})) {
       if (!c || !c.name) { erro(f, `o nó "${n.name}" usa uma credencial ${tipo} sem nome`); continue; }

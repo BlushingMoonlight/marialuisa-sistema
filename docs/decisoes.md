@@ -19,6 +19,10 @@ Próximo número livre: **DEC-114**.
 - **O 53 volta a ligar** na publicação deste PR (ele mudou), e o vigia seguinte o vê igual ao git. Os três nós do
   Google continuam desligados até a credencial existir (DEC-111): ligado, o 53 devolve "ok falso", e a secretária
   anota o pedido de horário como recado.
+- **Se a cópia diária gravar um sub-workflow desligado** (porque o vigia o derrubou por perigo, por exemplo), o
+  `conferir_n8n.mjs` da cópia e de todo PR seguinte reprova, e o vigia acusa de hora em hora, até alguém ver por que
+  ele caiu, corrigir, voltar o arquivo para `"active": true` e republicar. É de propósito: o sub-workflow desligado
+  quebra quem o chama.
 - O teste `testes/n8n/chamados.mjs` confere a regra e roda o 53 nó a nó, com os nós do Google desligados e ligados.
 
 ## DEC-112 — As sugestões para o manual nas três missões, e a Fase 2 construída

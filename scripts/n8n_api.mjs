@@ -143,7 +143,10 @@ const campo = v => (v === false || v === '' || v === undefined || v === null ? n
 // estejam ligados, e o arquivo diz "active": true (o conferir_n8n.mjs cobra). É a mesma regra nos três (o 07 é o
 // modelo; o 53 caiu nela em 02/12/2026, DEC-113).
 export function chamadosDaPasta(pasta = 'n8n') {
-  const todos = fs.readdirSync(pasta).filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')));
+  const todos = [];
+  for (const f of fs.readdirSync(pasta).filter(x => x.endsWith('.json'))) {
+    try { todos.push(JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8'))); } catch (e) { /* o conferir acusa o JSON inválido */ }
+  }
   return new Set(todos.flatMap(w => nomesChamados(w)));
 }
 // Ligado ou desligado, como o arquivo manda (o chamado, sempre ligado).

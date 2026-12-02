@@ -75,10 +75,16 @@ function rodar(w, entrada, { regras, google }) {
       const r = new Function('$', '$input', no.parameters.jsCode)($, { first: () => ({ json }) });
       json = r[0].json;
     } else if (no.type === 'n8n-nodes-base.httpRequest') json = google(no, json);
-    else if (no.type === 'n8n-nodes-base.if') saida = avaliar(no.parameters.conditions.conditions[0].leftValue, json) ? 0 : 1;
+    else if (no.type === 'n8n-nodes-base.if') {
+      // Só o IF simples (uma condição booleana "é verdadeiro"); outro formato pede um simulador melhor.
+      const cs = no.parameters.conditions.conditions;
+      if (cs.length !== 1 || cs[0].operator.type !== 'boolean' || cs[0].operator.operation !== 'true') throw new Error('IF que o teste não simula: ' + no.name);
+      saida = avaliar(cs[0].leftValue, json) ? 0 : 1;
+    }
     else throw new Error('tipo de nó sem simulação: ' + no.type);
     saidas.set(atual, [json]); ultimo = atual;
     const prox = ((w.connections[atual] || {}).main || [])[saida] || [];
+    if (prox.length > 1) throw new Error('saída com mais de uma ligação, que o teste não simula: ' + atual);
     atual = prox.length ? prox[0].node : null;
   }
   return { json, ultimo };
