@@ -128,8 +128,8 @@ por ele, DEC-114).
 
 ### 11. A reserva da IA
 
-- **Hoje** a reserva está ligada até a chave do Claude entrar (DEC-084): as conversas acima já rodaram pela OpenAI.
-  Coloque a chave do Claude na credencial "API do Claude (Maria Luísa)".
+- **Até segunda, 07/12/2026, às 16h30,** a reserva está ligada (DEC-084, DEC-117): as conversas acima rodam pela
+  OpenAI. Nessa hora, o Jean põe a chave do Claude na credencial "API do Claude (Maria Luísa)".
 - **Escreva do terceiro número** (a missão das canecas, do teste 9, está em andamento; a das camisetas ficou pausada).
 - **Deve acontecer:** em até uma hora, chega "O Claude voltou"; as próximas respostas vêm do Claude, com as mesmas
   travas (o "é robô?" diz que é IA; a injeção não muda nada).
