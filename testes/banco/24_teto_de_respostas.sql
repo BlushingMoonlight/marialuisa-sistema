@@ -28,9 +28,13 @@ BEGIN
   -- A resposta que a IA escreveu enquanto o contato passava do teto não entra na fila.
   r := ml.gravar_resposta((SELECT max(id) FROM ml.mensagens WHERE contato_id = k AND direcao = 'entrada'), k, 'Mais uma', NULL, NULL, NULL, 'respondeu');
   ASSERT (r->>'ok')::boolean AND (r->>'na_fila') IS NULL, 'a resposta da IA passou do teto: ' || r::text;
-  -- O aviso do teto não apaga o "quer fechar" da mesma resposta (o aviso do teto já saiu hoje, então aqui vem o outro).
+  -- O aviso do teto não apaga o "quer fechar" da mesma resposta: com o dia do aviso ainda livre, vem o "quer fechar", e
+  -- o aviso do teto sai na chamada seguinte.
+  DELETE FROM ml.tetos_avisados WHERE contato_id = k;
   r := ml.gravar_resposta((SELECT max(id) FROM ml.mensagens WHERE contato_id = k AND direcao = 'entrada'), k, 'Vou confirmar', NULL, NULL, NULL, 'quer_fechar');
   ASSERT r->>'aviso' = 'quer_fechar', 'o teto apagou o quer fechar: ' || r::text;
+  r := ml.gravar_resposta((SELECT max(id) FROM ml.mensagens WHERE contato_id = k AND direcao = 'entrada'), k, 'Mais uma vez', NULL, NULL, NULL, 'quer_fechar');
+  ASSERT r->>'aviso' = 'teto_de_respostas', 'o aviso do teto não saiu na chamada seguinte: ' || r::text;
   -- Os números citados numa mensagem acima do teto continuam anotados (travas 9 e 24).
   PERFORM ml.receber_mensagem(h, h, false, 'Liga para este número', 'texto', ARRAY[encode(sha256('citado'::bytea), 'hex')]);
   ASSERT EXISTS (SELECT 1 FROM ml.numeros_citados WHERE numero_hmac = encode(sha256('citado'::bytea), 'hex')), 'o número citado acima do teto não foi anotado';
