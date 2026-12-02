@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Vigiar prazos (41)\n\nDe hora em hora (no minuto 35). ml.vigiar_prazos:\n- quem não respondeu até o prazo de decisão fica \"sem resposta\" (DEC-029, DEC-031);\n- a missão em andamento cujo prazo venceu, ou em que todos já têm resposta final, ganha o parecer (o 40).\n\n**Uma vez só:** nunca a missão que já está com o parecer pronto, nem a que já teve parecer depois do último lote (a retomada só volta a valer com um lote novo), nem a que teve o parecer pedido nas últimas 6 horas (DEC-088).",
+        "content": "## Vigiar prazos (41)\n\nDe hora em hora (no minuto 35). ml.vigiar_prazos:\n- quem recebeu e não respondeu até o prazo de decisão fica \"sem resposta\" (DEC-029, DEC-031);\n- a missão em andamento cujo prazo venceu, ou em que todos já têm resposta final, ganha o parecer (o 40).\n\n**Sem repetir:** nunca a missão que já está com o parecer pronto, nem com lote ainda na fila, nem a que teve o parecer pedido nas últimas 6 horas; depois de uma retomada, só quando o lote novo foi respondido (ou 2 dias depois dele, com o prazo vencido); no máximo duas tentativas automáticas por lote (DEC-088).",
         "height": 300,
         "width": 520
       },

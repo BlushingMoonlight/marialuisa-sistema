@@ -11,22 +11,29 @@ Próximo número livre: **DEC-089**.
 02/12/2026. Escolhas do Claude ao construir o PR 2 da entrega 4 (DEC-087), que fecha a entrega; o Jean pode mudar
 qualquer uma por DEC nova.
 
-- **O 41, de hora em hora:** quem não respondeu até o prazo de decisão fica "sem resposta" (DEC-029, DEC-031); a missão
+- **O 41, de hora em hora:** quem recebeu a mensagem e não respondeu até o prazo de decisão fica "sem resposta"
+  (DEC-029, DEC-031); quem nunca recebeu (a mensagem na fila, retida ou fora da janela) fica "a contatar". A missão
   em andamento cujo prazo venceu, ou em que todos já têm resposta final (proposta recebida, sem resposta ou saiu),
   ganha o parecer pelo 40 (`ml.vigiar_prazos`).
-- **Sem pedir o parecer de novo:** nunca na missão que já está com o parecer pronto; nem na que já teve parecer depois
-  do último lote (depois de uma retomada, só volta a valer com um lote novo); nem na que teve o parecer pedido nas
-  últimas 6 horas (com a IA fora, o Jean é avisado uma vez, não a cada hora). Cada pedido automático fica anotado como
+- **Sem pedir o parecer de novo:** nunca na missão que já está com o parecer pronto, nem com mensagem de lote ainda na
+  fila, nem na que teve o parecer pedido nas últimas 6 horas. **Depois de uma retomada** (um lote novo depois do
+  último parecer), só quando os contatos do lote novo responderam depois dele ou, com o prazo vencido, 2 dias depois do
+  lote: a retomada não vira parecer na hora seguinte. **No máximo duas tentativas automáticas** desde o último lote:
+  com a IA fora, o Jean recebe o aviso "o parecer não saiu" duas vezes, não para sempre; depois, ele pede. Cada pedido automático fica anotado como
   `parecer_automatico`, com o motivo (prazo ou todos responderam), e a "Ler estado" o mostra.
 - **O resumo (o 31), de hora em hora:** só nas missões em que o Jean pediu resumo na preferência de aviso (no briefing
   ou pelo "mudar avisos"), na hora que ele disse ("resumo às 18h"; sem hora, às 18h), uma vez por dia. Leva só a
-  contagem por estado e as mensagens retidas no dia, nunca texto de conversa. Sem pedido, não há resumo.
+  contagem por estado e as mensagens retidas em 24 horas, nunca texto de conversa. Sem pedido, não há resumo. A hora
+  vale depois de "às" ("às 18h", "às 9:30"); "sem resumo" e "não quero resumo" não pedem; "não me avise na hora, só
+  no resumo" pede o resumo e segura os avisos.
 - **A preferência de aviso passa a valer** (DEC-023, completando a DEC-083): quer fechar, precisa do Jean, mensagem
   depois do parecer e parecer pronto seguem o que o Jean disse na missão ("não me avise" ou "só no resumo" seguram;
   `ml.aviso_vai_agora`, no 30). Os avisos de trava (número caiu, mensagem retida, a IA) e os do sistema vão sempre
-  (DEC-031). Sem preferência, ela avisa na hora.
+  (DEC-031). Sem preferência, ela avisa na hora: **restringe a DEC-023**, em que ela decidia sozinha. O aviso segurado
+  não fica registrado em lugar nenhum; o resumo, se pedido, conta quem quer fechar e quem precisa do Jean.
 - **A preferência continua um texto livre**, lido por palavras fixas ("resumo", a hora, "não me avise", "só no
-  resumo"); a entrega 5 escreve no manual do Projeto como pedir.
+  resumo", "não precisa me avisar"); o resto do texto não é lido ("só quando alguém quiser fechar", o exemplo antigo da
+  DEC-028, não tem efeito). A entrega 5 escreve no manual do Projeto como pedir.
 
 ## DEC-087 — O parecer (o 40) e o pedir parecer (o 14)
 
@@ -1181,6 +1188,8 @@ Ligue" do Procon-SP (Lei estadual 17.334/2021, que o levou ao WhatsApp para núm
 fica registrado aqui e é do Jean. O opt-out na hora e para sempre (DEC-010) continua valendo.
 
 ## DEC-023 — Avisos: sem padrão fixo; ela decide como uma secretária
+
+**Restringida pela DEC-088:** sem preferência, ela avisa na hora; a preferência é lida por palavras fixas.
 
 01/12/2026. Resposta do Jean à Q-007. **Substitui o padrão a confirmar da DEC-009.** Se o Jean não disser no briefing
 como quer ser avisado, ela decide quando e como avisar, como uma secretária humana faria. O que o Jean disser (no

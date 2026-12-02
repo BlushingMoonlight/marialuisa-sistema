@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Resumo (31)\n\nDe hora em hora (no minuto 5). ml.missoes_para_resumo: as missões em que o Jean pediu resumo (na preferência de aviso, pelo \"criar missão\" ou pelo \"mudar avisos\": \"resumo às 18h\"; sem hora, às 18h), na hora escolhida, uma vez por dia.\n\nO aviso (30) leva só a contagem por estado (a contatar, contatados, responderam, com proposta, querem fechar, precisam de você, sem resposta, saíram) e as mensagens retidas no dia; nunca texto de conversa (DEC-023, DEC-088).",
+        "content": "## Resumo (31)\n\nDe hora em hora (no minuto 5). ml.missoes_para_resumo: as missões em que o Jean pediu resumo (na preferência de aviso, pelo \"criar missão\" ou pelo \"mudar avisos\": \"resumo às 18h\"; sem \"às\" e a hora, às 18h; \"sem resumo\" não pede), na hora escolhida, uma vez por dia.\n\nO aviso (30) leva só a contagem por estado (a contatar, contatados, responderam, com proposta, querem fechar, precisam de você, sem resposta, saíram) e as mensagens retidas em 24 horas; nunca texto de conversa (DEC-023, DEC-088).",
         "height": 280,
         "width": 520
       },

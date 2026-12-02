@@ -461,8 +461,9 @@ corrigem por PR (DEC-006). Os fatos dos negócios do Jean entram no manual por P
 2. **As instruções:** abrir o `manuais/projeto.md` no GitHub (na `main`), copiar o texto inteiro e colar em
    "Instruções do projeto". Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
 3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 7 comandos) e o **"n8n Maria Luísa (leitura)"** (o
-   workflow 18). Sem o do GitHub (DEC-019) e sem outros. Numa conversa nova do Projeto, no menu de ferramentas, deixar
-   ligados só esses dois.
+   workflow 18), criados no passo 3. O app não limita conectores por Projeto: os outros da conta (os n8n dos outros
+   projetos, o GitHub, o Drive) continuam disponíveis. Por isso, em cada conversa nova do Projeto, no menu de
+   ferramentas, deixar ligados só esses dois (sem o do GitHub, DEC-019).
 4. **As permissões** (Configurações › Conectores): no "n8n Maria Luísa", as ferramentas de escrita desligadas e o
    `execute_workflow` em "pedir aprovação a cada uso" (DEC-057, DEC-066); no "n8n Maria Luísa (leitura)", as duas
    ferramentas em "sempre permitir".
@@ -572,7 +573,8 @@ flowchart TD
   memória, e o que não estiver registrado ela diz que não tem como saber. A mesma entrega escreve no manual os campos
   novos dos comandos: o texto da mensagem do lote no "criar missão" e o do agradecimento no "pausar missão", e como
   ler as recusas na "Ler estado" (a `posicao` conta da primeira da lista como 0; `-1` é número repetido) (DEC-080),
-  e como pedir o resumo e a preferência de aviso ("resumo às 18h", "só no resumo", "não me avise", DEC-088).
+  e como pedir o resumo e a preferência de aviso ("resumo às 18h", "só no resumo", "não me avise"; só essas palavras
+  são lidas, DEC-088).
 - **A Fase 2 termina** quando a primeira missão de verdade chega ao parecer e o Jean decide. As correções dele viram
   PRs nos manuais (DEC-006).
 
