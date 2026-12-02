@@ -385,6 +385,15 @@ por ele, DEC-114).
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" (o contato aparece como "quem
   procurou o Jean por indicação", e ela não diz o nome de quem indicou).
 
+### 33. Esquece o fulano (DEC-142)
+
+- **Antes:** uma missão de teste com o segundo número, com algumas mensagens.
+- **Do seu WhatsApp:** "esquece o (nome do segundo número)". **Deve acontecer:** ela mostra quem, a missão e o que vai
+  apagar, e pergunta se pode. Responda "pode": ela conta que apagou.
+- **Pelo Projeto, com o terceiro número:** peça para esquecer. **Deve acontecer:** você recebe no WhatsApp o que vai
+  ser apagado e um código; diga o código no Projeto, e ela apaga.
+- **Onde conferir:** no Projeto, a "Ler estado" (o contato sumiu) e a "Ler conversa" (nada).
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -421,6 +430,7 @@ por ele, DEC-114).
 | 30 | O tempo | | [ ] | |
 | 31 | Quem volta | | [ ] | |
 | 32 | Quem chega por indicação | | [ ] | |
+| 33 | Esquece o fulano | | [ ] | |
 
-Com os 32 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 33 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.
