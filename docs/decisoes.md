@@ -21,8 +21,15 @@ Próximo número livre: **DEC-125**.
 - **O não:** "não", "deixa", "deixa pra lá", "cancela", "esquece", "não manda", "melhor não" recusam a ordem que espera
   (`ml.recusar_ultima_ordem`), e ela responde "Tá, não faço". Sem ordem esperando, o "não" era resposta a outra coisa,
   e ela não responde.
-- **O risco continua o da DEC-097:** um sim solto confirma a última ordem, se ela ainda estiver nos 15 minutos. O "ok"
-  entra na lista a pedido do Jean.
+- **O que não muda no ajuste:** para quem vai. Os contatos, o número, o código do lote, a origem e o papel vêm da ordem
+  guardada, e a IA não os recebe (o nome pode ter vindo de uma pesquisa, trava 23); dela, só o que ele pediu para
+  mudar. A prospecção não se ajusta por aqui: ela diz que ajusta pelo Projeto, e a de antes continua esperando.
+- **O "ok" que não confirmou nada** (o agradecimento depois do "Mandei", a resposta a um aviso) não ganha resposta. O
+  "não" logo depois de uma ordem que já rodou ganha "Essa eu já fiz. Se quiser parar o que está saindo, me diz pausa a
+  missão ou para tudo". "Não manda mais nada" não é recusa: vai à IA, que pausa ou liga o "parar tudo".
+- **O risco continua o da DEC-097:** um sim solto confirma a última ordem, se ela ainda estiver nos 15 minutos; um "ok"
+  dado a um aviso que chegou entre a pergunta do "pode" e a resposta dele também confirma. O "ok" entra na lista a
+  pedido do Jean.
 - Os testes `30_sim_e_ajuste.sql` e `testes/n8n/sim_e_ajuste.mjs` conferem; o teste 25 da etapa 6 é o do Jean.
 
 ## DEC-123 — O aviso ao WhatsApp do Jean sem "Maria Luísa." no começo
