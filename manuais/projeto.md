@@ -369,7 +369,7 @@ um negócio do Jean, um conhecido, um vendedor. Ela é uma missão sempre aberta
   volta a não ser atendido, e o Jean fica sabendo uma vez por dia); retomar religa; encerrar desliga de vez.
 - **Quem cai nela:** só quem escreve em conversa individual e não está numa missão aberta. Num grupo, ela não atende.
   O contato abre com a origem "procurou o Jean" e a base legal do legítimo interesse, e fica ativo por 7 dias depois
-  da última mensagem, e se a pessoa voltar, o mesmo contato reabre, com a conversa guardada. Quem pediu para sair um
+  da última mensagem, e se a pessoa voltar, o mesmo contato reabre, com a conversa guardada e o estado de novo em "respondeu" (DEC-145). Quem pediu para sair um
   dia não cai nela. Se o Jean quiser pôr essa pessoa num orçamento ou numa prospecção, o "criar missão" a tira da
   secretária na hora (se não houver nada dela para sair). A conversa sai em 6 meses, pela idade de cada mensagem.
 - **O recado:** ela anota o nome que a pessoa disse, o assunto em até 200 letras e se é urgente, e o Jean é avisado

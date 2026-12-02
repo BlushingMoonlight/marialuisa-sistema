@@ -1,0 +1,33 @@
+// Teste: a revisão ampla, as conversas (DEC-145). A IA que falha não perde a mensagem (o 21 guarda para depois, o 05
+// retoma com a IA no ar); os avisos do 06 não derrubam a resposta; o áudio que não deu para ouvir não se perde.
+// Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/conversas.mjs
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
+const no = (w, nome) => w.nodes.find(x => x.name === nome);
+let n = 0;
+const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
+caso('o 21: a IA que falha vai para "Guardar para depois"', () => {
+  const w = ler('21 - Conversas - Responder');
+  assert.equal(no(w, 'Perguntar à IA (06)').onError, 'continueRegularOutput');
+  assert.deepEqual(w.connections['Perguntar à IA (06)'].main[0], [{ node: 'A IA respondeu?', type: 'main', index: 0 }]);
+  assert.deepEqual(w.connections['A IA respondeu?'].main[1], [{ node: 'Guardar para depois', type: 'main', index: 0 }]);
+  assert.match(JSON.stringify(no(w, 'A IA respondeu?').parameters), /\$json\.ok === true/);
+});
+caso('o 05: com a IA no ar, retoma as que ficaram sem resposta', () => {
+  const w = ler('05 - Sistema - Voltar à IA');
+  assert.deepEqual(w.connections['Reserva ou parada?'].main[1], [{ node: 'Ler as que ficaram sem resposta', type: 'main', index: 0 }]);
+});
+caso('o 06: os avisos não derrubam a resposta', () => {
+  const w = ler('06 - Sistema - Perguntar à IA');
+  const av = w.nodes.filter(x => x.name.startsWith('Avisar:'));
+  assert.equal(av.length, 3);
+  for (const a of av) assert.equal(a.onError, 'continueRegularOutput', a.name);
+});
+caso('o 20: o áudio que não deu para ouvir vira um aviso à IA, sem cair', () => {
+  const w = ler('20 - Conversas - Receber mensagem');
+  assert.equal(no(w, 'Transcrever o áudio').onError, 'continueRegularOutput');
+  const js = no(w, 'Juntar o texto').parameters.jsCode;
+  const r = new Function('$input', js)({ first: () => ({ json: { error: { message: 'fora' } } }) })[0].json;
+  assert.match(r.texto, /áudio que não deu para ouvir/); assert.equal(r.numeros, '[]');
+});
+console.log(`Conversas: ${n} casos certos.`);

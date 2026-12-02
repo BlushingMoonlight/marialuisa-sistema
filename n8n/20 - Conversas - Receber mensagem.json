@@ -422,11 +422,13 @@
           "id": "bYjOseVJUz0QM7em",
           "name": "OpenAI (áudio e reserva)"
         }
-      }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
-        "jsCode": "// O texto do áudio entra no lugar do texto; os números citados nele também contam (trava 9).\n// Os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nconst t = String(($input.first().json || {}).text || '').trim().slice(0, 20000);\nif (!t) throw new Error('audio_sem_texto');\nreturn [{ json: { texto: t, numeros: JSON.stringify(doTexto(t)) } }];\n"
+        "jsCode": "// O texto do áudio entra no lugar do texto; os números citados nele também contam (trava 9).\n// Os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nconst t = String(($input.first().json || {}).text || '').trim().slice(0, 20000);\n// O áudio que não deu para transcrever (a OpenAI fora, o áudio mudo) não se perde: entra como um aviso para a IA, que\n// pede para a pessoa escrever (DEC-145).\nif (!t) return [{ json: { texto: '(a pessoa mandou um áudio que não deu para ouvir; peça, com naturalidade, que ela escreva)', numeros: '[]' } }];\nreturn [{ json: { texto: t, numeros: JSON.stringify(doTexto(t)) } }];\n"
       },
       "id": "ca807cdb-1992-4483-881c-c38c5e6a8de3",
       "name": "Juntar o texto",

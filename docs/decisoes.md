@@ -4,7 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-145**.
+Próximo número livre: **DEC-146**.
+
+## DEC-145 — A revisão ampla de 02/12/2026, 2: as conversas
+
+02/12/2026. Os achados das conversas de ponta a ponta (`sql/030`):
+
+- **Nenhuma mensagem de contato fica sem resposta para sempre:**
+  - a IA que falha (o 06 com erro) não derruba o 21: a mensagem vai para "sem resposta da IA", e o 05 a retoma de hora
+    em hora sempre que a IA está no ar (antes, só com a reserva ou a parada ligada);
+  - a mensagem que chega com a missão pausada fica guardada e é respondida depois do "retomar";
+  - a mensagem que recebeu a resposta fixa (a saída, o "é IA?", o fechar) não tira a vez da anterior, que é
+    respondida normalmente (`ml.tratada_pela_fixa`);
+  - o áudio que não deu para ouvir (a OpenAI fora, o áudio mudo) entra como um pedido para a pessoa escrever.
+- **Sem respostas em dobro:** de várias respostas velhas (mais de 24 horas na fila) do mesmo contato, só uma volta ao 21.
+- **O lembrete não envelhece:** a regra das 24 horas vale só para a resposta a quem escreveu; o lembrete espera a
+  janela e sai.
+- **Na hora de mandar** (`ml.reservar_envio`), o "parar tudo", o número, o bloqueio, a lista dos que ela não responde e a
+  missão são conferidos de novo, e a parte 2 ou 3 só sai depois da 1.
+- **O agradecimento do "esquecer"** sai também com a missão pausada ou com o parecer pronto, como o recado, e não é
+  aceito para quem pediu para sair (`agradecer_saiu`).
+- **Na secretária, quem volta depois dos 7 dias começa de novo:** o estado volta a "respondeu", e o "precisa do Jean" e o
+  lead avisam de novo. Isto muda a regra da DEC-110, que guardava o estado na reabertura.
+- **A limpeza diária** apaga o que a IA anotou de um contato da secretária antes do contato (a chave estrangeira
+  derrubava a limpeza inteira).
+- **Os avisos do 06** (a reserva, a parada, os 80%) não derrubam a resposta quando o 30 falha.
+- Os testes `38_conversas.sql` e `testes/n8n/conversas.mjs` conferem.
 
 ## DEC-144 — A revisão ampla de 02/12/2026, 1: a operação
 

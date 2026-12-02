@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta. **Ligado desde a DEC-084:** a reserva começa ligada até a chave do Claude; com o `trocar-depois`, o Claude responde que a chave não vale, e nada muda. Quando a chave entrar, em até uma hora ele desliga a reserva e avisa o Jean.",
+        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta. **Ligado desde a DEC-084:** a reserva começa ligada até a chave do Claude; com o `trocar-depois`, o Claude responde que a chave não vale, e nada muda. Quando a chave entrar, em até uma hora ele desliga a reserva e avisa o Jean.\n\nCom a IA no ar (sem reserva nem parada), de hora em hora ele responde as mensagens que ficaram sem resposta: a da IA que falhou e a da missão que voltou da pausa (DEC-145).",
         "height": 340,
         "width": 460
       },
@@ -611,7 +611,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Ler as que ficaram sem resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Tentar o Claude": {
