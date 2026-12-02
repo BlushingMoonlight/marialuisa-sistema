@@ -57,6 +57,8 @@ flowchart TD
   LE --> AV
 ```
 
+- **As travas de sempre valem aqui também:** a saída, as palavras fixas, o teto de respostas e os sinais da IA (pediu para
+  sair, perguntou se é IA, compromisso), que só bloqueiam, retêm ou põem a resposta fixa (DEC-115, DEC-118).
 - **O recado** vai ao Jean no aviso (DEC-103, DEC-110): o nome que a pessoa deu, o assunto e a urgência, num resumo de
   até 200 letras escrito pela IA (`ml.gravar_recado`, guardado 6 meses em `recados`) e marcado como recado de quem
   escreveu; o texto inteiro fica na "Ler conversa". O recado urgente ("é urgente", "preciso falar hoje") avisa na

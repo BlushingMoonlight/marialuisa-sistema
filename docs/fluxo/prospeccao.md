@@ -154,8 +154,9 @@ flowchart TD
 
 ## 6. A conversa (no n8n)
 
-Igual à seção 4 do orçamento (as palavras fixas antes da IA, a fila, as travas), com o manual de prospecção e o roteiro
-do nicho no lugar do manual de orçamento.
+Igual à seção 4 do orçamento (as palavras fixas antes da IA, a fila, as travas, o teto de respostas e os sinais da IA,
+que só bloqueiam, retêm ou põem a resposta fixa, DEC-115, DEC-118), com o manual de prospecção e o roteiro do nicho no
+lugar do manual de orçamento.
 
 ```mermaid
 flowchart TD
