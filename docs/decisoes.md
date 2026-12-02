@@ -4,7 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-089**.
+Próximo número livre: **DEC-090**.
+
+## DEC-089 — Os manuais finais da entrega 5
+
+02/12/2026. Escolhas do Claude ao escrever a entrega 5 (DEC-081, DEC-083, DEC-085, DEC-088); o Jean corrige qualquer uma
+por PR, nas primeiras missões (DEC-006).
+
+- **Os dois manuais saem do rascunho:** o `manuais/projeto.md` e o `manuais/orcamento.md` descrevem o que foi
+  construído nas entregas 2 a 4, e o 03 os publica no banco no Merge.
+- **O `manuais/projeto.md` aplica a DEC-081:** existe uma Maria Luísa só; no Projeto, ela fala em primeira pessoa do
+  que aconteceu no WhatsApp, só a partir da "Ler estado" e da "Ler conversa", e diz que não tem como saber o que não
+  está registrado. Só diz "mandei" do que está como enviada.
+- **Os comandos no manual:** cada um pelo nome do workflow (10 a 16), com os campos em JSON, os formatos da janela e do
+  horário, a retomada e o recado, o texto do agradecimento, o código do lote que só vai ao Jean, e a tabela dos
+  motivos de recusa (a posição a partir de 0; -1 é número repetido).
+- **A primeira mensagem é escrita no Projeto** e aprovada pelo Jean, com as regras do manual de orçamento resumidas
+  no `projeto.md` (o Projeto não lê o `orcamento.md`); a IA das conversas cuida do que vem depois.
+- **Os avisos no manual:** só as palavras fixas da DEC-088; outras frases não são lidas, e ela explica as opções ao
+  Jean.
+- **O `manuais/orcamento.md`** passa a dizer as respostas fixas do servidor (pessoa ou robô, para quem é, fechar), o
+  estado de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean), a resposta vazia quando não
+  é caso de responder, o opt-out confirmado uma vez (no grupo, sem confirmar) e o lembrete (uma vez, se valer).
+- **O Jean copia as instruções a partir da linha `---`** do `manuais/projeto.md`; o cabeçalho acima dela é para quem
+  mantém o arquivo.
 
 ## DEC-088 — Os prazos (o 41), o resumo (o 31) e a preferência de aviso de cada missão
 
