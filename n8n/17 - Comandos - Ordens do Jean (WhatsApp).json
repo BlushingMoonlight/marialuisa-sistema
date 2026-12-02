@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Ordens do Jean (17)\n\nChamado pelo 20, só com mensagem do número exato do Jean em conversa individual (DEC-061). Responde só no chat dele, fora da fila (sai mesmo com o \"parar tudo\" ligado), como uma pessoa, curto e sem os sinais que ela não usa (o nó \"Tirar os sinais\", DEC-098).\n\n1. Texto encaminhado, áudio e foto não viram ordem (trava 23).\n2. \"pode\" (ou \"sim\", \"manda\", \"pode mandar\"), sem código: ml.confirmar_ultima_ordem confirma a última ordem que espera, uma vez, em 15 minutos; outra mensagem do Jean descarta a que esperava (ml.descartar_pendentes); a mensagem que repete uma dos últimos 30 minutos não sai de novo, e ela diz \"Esse eu já mandei\" só se saiu (trava 29, trava 35, DEC-097, DEC-099).\n3. O resto vai à IA (o 06), com o estado de agora sem texto de terceiro, que só traduz num dos comandos, com os campos, ou responde a pergunta sobre como as coisas estão. **Quem decide é este workflow:** o que envia ou muda lista espera o \"pode\" (ml.criar_ordem_pendente; também o \"mudar janela\"); pausar, ligar o \"parar tudo\", mudar avisos e pedir parecer rodam na hora.\n4. \"O que o contato respondeu\" (DEC-095): só leitura, sem \"pode\". ml.ler_conversa e ml.ler_estado, as mesmas leituras do 18; a IA responde em primeira pessoa, só a partir do registro (DEC-081), sem nenhum comando.\n5. O comando roda pelo mesmo workflow do Projeto (10 a 16 e 19), que manda na hora o que a ordem pôs para sair (o 22, \"Enviar agora\"); a resposta ao Jean sai do registro (ml.resultado_do_comando e ml.envios_da_ordem): \"Mandei!\" só do que saiu.\n6. A pesquisa de empresas (DEC-109): \"pesquisa X em Y\" chama o 07, guarda a lista por 7 dias (ml.guardar_busca) e conta ao Jean, sem o \"pode\". \"Pega as 30 primeiras e manda\" monta o \"criar missão\" da prospecção com a última pesquisa e o roteiro do nicho já aprovado (ml.preparar_prospeccao) e espera o \"pode\"; sem roteiro, a prospecção nasce no Projeto.",
+        "content": "## Ordens do Jean (17)\n\nChamado pelo 20, só com mensagem do número exato do Jean em conversa individual (DEC-061). Responde só no chat dele, fora da fila (sai mesmo com o \"parar tudo\" ligado), como uma pessoa, curto e sem os sinais que ela não usa (o nó \"Tirar os sinais\", DEC-098).\n\n1. Texto encaminhado, áudio e foto não viram ordem (trava 23). As mensagens de texto seguidas viram uma ordem só (DEC-122): cada pedaço fica guardado (ml.guardar_pedaco), ela espera 9 segundos de silêncio e só a execução do último pedaço junta todos (ml.juntar_pedacos) e segue; as outras param.\n2. \"pode\" (ou \"sim\", \"manda\", \"pode mandar\"), sem código: ml.confirmar_ultima_ordem confirma a última ordem que espera, uma vez, em 15 minutos; outra mensagem do Jean descarta a que esperava (ml.descartar_pendentes); a mensagem que repete uma dos últimos 30 minutos não sai de novo, e ela diz \"Esse eu já mandei\" só se saiu (trava 29, trava 35, DEC-097, DEC-099).\n3. O resto vai à IA (o 06), com o estado de agora sem texto de terceiro, que só traduz num dos comandos, com os campos, ou responde a pergunta sobre como as coisas estão. **Quem decide é este workflow:** o que envia ou muda lista espera o \"pode\" (ml.criar_ordem_pendente; também o \"mudar janela\"); pausar, ligar o \"parar tudo\", mudar avisos e pedir parecer rodam na hora.\n4. \"O que o contato respondeu\" (DEC-095): só leitura, sem \"pode\". ml.ler_conversa e ml.ler_estado, as mesmas leituras do 18; a IA responde em primeira pessoa, só a partir do registro (DEC-081), sem nenhum comando.\n5. O comando roda pelo mesmo workflow do Projeto (10 a 16 e 19), que manda na hora o que a ordem pôs para sair (o 22, \"Enviar agora\"); a resposta ao Jean sai do registro (ml.resultado_do_comando e ml.envios_da_ordem): \"Mandei!\" só do que saiu.\n6. A pesquisa de empresas (DEC-109): \"pesquisa X em Y\" chama o 07, guarda a lista por 7 dias (ml.guardar_busca) e conta ao Jean, sem o \"pode\". \"Pega as 30 primeiras e manda\" monta o \"criar missão\" da prospecção com a última pesquisa e o roteiro do nicho já aprovado (ml.preparar_prospeccao) e espera o \"pode\"; sem roteiro, a prospecção nasce no Projeto.",
         "height": 560,
         "width": 520
       },
@@ -41,13 +41,13 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
+        -1100,
         400
       ]
     },
     {
       "parameters": {
-        "jsCode": "// A mensagem do Jean (só do número dele, em conversa individual; o 20 confere, DEC-061). Texto encaminhado não é ordem\n// (trava 23); áudio e foto não viram ordem; o \"pode\" é a confirmação da última ordem que espera (trava 29, DEC-097).\nconst e = $input.first().json || {};\nconst texto = String(e.texto || '').trim().slice(0, 8000);\nif (e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Isso chegou encaminhado, então não tomo como ordem. Me escreve com as suas palavras o que quer que eu faça.' } }];\nif (e.tipo !== 'texto' || !texto) return [{ json: { acao: 'responder', texto: 'Por aqui eu só entendo texto. Me escreve o que quer que eu faça.' } }];\n// O \"pode\", sem código (DEC-097): pode, sim, manda, pode mandar (e o jeito de dizer junto, como \"pode sim\"). Um código\n// de 6 dígitos de antes, se vier, é ignorado: vale a última ordem que espera.\nconst curto = texto.toLowerCase().replace(/[.!,]+/g, ' ').replace(/\\s+/g, ' ').trim().replace(/\\s+\\d{6}$/, '');\nif (/^(pode|sim|manda|pode mandar|pode sim|sim pode|manda sim|sim manda|pode fazer|pode sim manda)$/.test(curto)) return [{ json: { acao: 'confirmar' } }];\nreturn [{ json: { acao: 'ia', texto } }];\n"
+        "jsCode": "// A mensagem do Jean (só do número dele, em conversa individual; o 20 confere, DEC-061). Texto encaminhado não é ordem\n// (trava 23); áudio e foto não viram ordem; o \"pode\" é a confirmação da última ordem que espera (trava 29, DEC-097).\n// Os pedaços seguidos já chegam juntos (DEC-122): o texto de vários pedaços, um por linha, vem da \"Juntar os pedaços\".\nconst x = $input.first().json || {};\nconst e = x.j ? { texto: x.j.texto, tipo: 'texto', encaminhado: 'false' } : x;\nconst texto = String(e.texto || '').trim().slice(0, 8000);\nif (e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Isso chegou encaminhado, então não tomo como ordem. Me escreve com as suas palavras o que quer que eu faça.' } }];\nif (e.tipo !== 'texto' || !texto) return [{ json: { acao: 'responder', texto: 'Por aqui eu só entendo texto. Me escreve o que quer que eu faça.' } }];\n// O \"pode\", sem código (DEC-097): pode, sim, manda, pode mandar (e o jeito de dizer junto, como \"pode sim\"). Um código\n// de 6 dígitos de antes, se vier, é ignorado: vale a última ordem que espera.\nconst curto = texto.toLowerCase().replace(/[.!,]+/g, ' ').replace(/\\s+/g, ' ').trim().replace(/\\s+\\d{6}$/, '');\nif (/^(pode|sim|manda|pode mandar|pode sim|sim pode|manda sim|sim manda|pode fazer|pode sim manda)$/.test(curto)) return [{ json: { acao: 'confirmar' } }];\nreturn [{ json: { acao: 'ia', texto } }];\n"
       },
       "id": "89f22cc2-e800-413e-b3df-2bf8caa24b5d",
       "name": "Ler a ordem",
@@ -1745,6 +1745,135 @@
       ],
       "onError": "continueRegularOutput",
       "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "abd1b02f-1e02-4e54-b940-41db270fadf2",
+              "leftValue": "={{ $json.tipo === 'texto' && $json.encaminhado !== 'true' && String($json.texto || '').trim() !== '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c6852db4-bc99-4c7e-b83c-5ace83f8aacc",
+      "name": "Pedaço de texto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -880,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.guardar_pedaco($1) AS pedaco;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.texto || '').slice(0, 8000) ] }}"
+        }
+      },
+      "id": "cf831dcc-7d79-4949-9ced-9e5df60f82a7",
+      "name": "Guardar o pedaço",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -660,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 9,
+        "unit": "seconds"
+      },
+      "id": "546386c0-1112-4f96-93e8-2e2ddedc2161",
+      "name": "Esperar o silêncio",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -440,
+        300
+      ],
+      "webhookId": "cde94c5a-626c-41b5-ae36-06ca8bee302d"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.juntar_pedacos($1::bigint) AS j;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Guardar o pedaço').first().json.pedaco) ] }}"
+        }
+      },
+      "id": "db7aa422-b1b3-40a4-b8fa-6135049e9742",
+      "name": "Juntar os pedaços",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -220,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c17dfacc-0060-49a8-b974-48110092f321",
+              "leftValue": "={{ $json.j && $json.j.mais_nova === false && !!$json.j.texto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a2bc9cf0-cd44-420a-8b36-d4479a08e78b",
+      "name": "É o último pedaço?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ]
     }
   ],
   "connections": {
@@ -1926,7 +2055,7 @@
       "main": [
         [
           {
-            "node": "Ler a ordem",
+            "node": "Pedaço de texto?",
             "type": "main",
             "index": 0
           }
@@ -2442,6 +2571,69 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Pedaço de texto?": {
+      "main": [
+        [
+          {
+            "node": "Guardar o pedaço",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler a ordem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar o pedaço": {
+      "main": [
+        [
+          {
+            "node": "Esperar o silêncio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar o silêncio": {
+      "main": [
+        [
+          {
+            "node": "Juntar os pedaços",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar os pedaços": {
+      "main": [
+        [
+          {
+            "node": "É o último pedaço?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É o último pedaço?": {
+      "main": [
+        [
+          {
+            "node": "Ler a ordem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

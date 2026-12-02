@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Responder (21)\n\nA IA das conversas. Chamado pelo 20 (responder), pelo 22 (escrever de novo a resposta que ficou mais de 24 horas na fila), pelo 23 (lembrar) e pelo 05 (as mensagens que ficaram sem resposta da IA).\n\n1. ml.contexto_da_resposta: o manual, o briefing (sem dado do Jean) e só esta conversa; nada a fazer, para.\n2. O pedido: as regras, o manual e o briefing como instrução; a conversa num bloco marcado como texto de terceiro (trava 23); a foto junto; a resposta num JSON fixo.\n3. O 06 pergunta à IA (o Claude ou, na reserva, a OpenAI; DEC-069, DEC-085).\n4. ml.gravar_resposta: a resposta vai para a fila (o 22 confere e manda), os campos e o estado; \"quer fechar\" e \"precisa do Jean\" avisam. Na secretária, ml.gravar_recado anota o recado (nome, assunto até 200 letras, urgência) e o 30 avisa o Jean (DEC-110). O pedido de horário é recado, com a sugestão da pessoa: a agenda do Jean só passa pelo Projeto (DEC-114). As duas IAs fora: a mensagem fica \"sem resposta da IA\", e o 05 a manda de novo. Os sinais da IA (pediu para sair, compromisso, perguntou se é IA) só valem a favor da segurança: bloqueiam, retêm ou põem a resposta fixa (DEC-118).",
+        "content": "## Responder (21)\n\nA IA das conversas. Chamado pelo 20 (responder), pelo 22 (escrever de novo a resposta que ficou mais de 24 horas na fila), pelo 23 (lembrar) e pelo 05 (as mensagens que ficaram sem resposta da IA).\n\n1. Na resposta a quem escreveu, ela espera 9 segundos de silêncio antes (DEC-122): se o contato mandou mais um pedaço, a execução dele é que responde, lendo todos (ml.contexto_da_resposta para a que não é a da mais nova). Depois, ml.contexto_da_resposta: o manual, o briefing (sem dado do Jean) e só esta conversa; nada a fazer, para.\n2. O pedido: as regras, o manual e o briefing como instrução; a conversa num bloco marcado como texto de terceiro (trava 23); a foto junto; a resposta num JSON fixo.\n3. O 06 pergunta à IA (o Claude ou, na reserva, a OpenAI; DEC-069, DEC-085).\n4. ml.gravar_resposta: a resposta vai para a fila (o 22 confere e manda), os campos e o estado; \"quer fechar\" e \"precisa do Jean\" avisam. Na secretária, ml.gravar_recado anota o recado (nome, assunto até 200 letras, urgência) e o 30 avisa o Jean (DEC-110). O pedido de horário é recado, com a sugestão da pessoa: a agenda do Jean só passa pelo Projeto (DEC-114). As duas IAs fora: a mensagem fica \"sem resposta da IA\", e o 05 a manda de novo. Os sinais da IA (pediu para sair, compromisso, perguntou se é IA) só valem a favor da segurança: bloqueiam, retêm ou põem a resposta fixa (DEC-118).",
         "height": 360,
         "width": 520
       },
@@ -49,7 +49,7 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        0,
+        -440,
         300
       ]
     },
@@ -496,6 +496,55 @@
         1760,
         20
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3d506187-ee93-4141-98cd-f9c173f22f87",
+              "leftValue": "={{ $json.modo === 'responder' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6fe5edcb-b56d-46eb-9bab-fa53c50cdeee",
+      "name": "Esperar o silêncio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 9,
+        "unit": "seconds"
+      },
+      "id": "ea6d3c54-9923-45a3-9f8a-49eb7abc4890",
+      "name": "Esperar o silêncio",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        160
+      ],
+      "webhookId": "2375a4db-715f-41d4-9ce5-b5c2e77fe333"
     }
   ],
   "connections": {
@@ -503,7 +552,7 @@
       "main": [
         [
           {
-            "node": "Ler o contexto",
+            "node": "Esperar o silêncio?",
             "type": "main",
             "index": 0
           }
@@ -611,6 +660,35 @@
           }
         ],
         []
+      ]
+    },
+    "Esperar o silêncio?": {
+      "main": [
+        [
+          {
+            "node": "Esperar o silêncio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler o contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar o silêncio": {
+      "main": [
+        [
+          {
+            "node": "Ler o contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

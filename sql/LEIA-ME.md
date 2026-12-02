@@ -65,3 +65,4 @@ primeiro Merge.
 | [018_nomes_emojis_e_sinais.sql](018_nomes_emojis_e_sinais.sql) | O Toada na `nomes_fechados`; a `conferir_saida` com mais emojis e a `limpar_sinais` com mais sinais (DEC-119) |
 | [019_envio_e_lid.sql](019_envio_e_lid.sql) | `mensagens.evolution_id`, `contatos.lid_hmac` e `sem_numero_avisados`; `reservar_envio`, `marcar_enviada` com o id e o LID, `falha_no_envio` com o envio incerto, `envios_presos`, `numero_pelo_lid` e `avisar_sem_numero` (a reserva pela `tentou_em`, sem estado novo; DEC-120) |
 | [020_nome_de_terceiro.sql](020_nome_de_terceiro.sql) | A `ler_estado` marca também o nome do contato que veio de pesquisa como texto de terceiro (DEC-121, trava 23) |
+| [021_mensagens_seguidas.sql](021_mensagens_seguidas.sql) | `pedacos_do_jean` (um dia); `guardar_pedaco` e `juntar_pedacos`: os pedaços seguidos do Jean viram uma ordem só (DEC-122) |

@@ -590,7 +590,8 @@ flowchart TD
 - **A revisão independente da Fase 2** (no commit c5c1901) foi aplicada inteira (DEC-115 a DEC-121), e **a Fase 2
   está fechada** (DEC-121).
 - **A construção da Fase 2 está concluída** (DEC-112), em 02/12/2026: o servidor, os comandos, as conversas, o parecer,
-  os manuais e as três missões. O que segue é do Jean, sem código novo: os 23 testes do quadro
+  os manuais e as três missões. Depois do fechamento, os pedidos do Jean de 02/12/2026 entraram (DEC-122 em
+  diante). O que segue é do Jean: os testes do quadro
   ([testes/etapa-6.md](../testes/etapa-6.md)) e a primeira missão de verdade,
   acompanhada, que chega ao parecer com a decisão dele. O que der errado num teste, e as correções dele nos manuais,
   viram PRs (DEC-006).

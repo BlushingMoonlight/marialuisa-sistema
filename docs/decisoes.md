@@ -4,7 +4,24 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-122**.
+Próximo número livre: **DEC-123**.
+
+## DEC-122 — As mensagens seguidas viram uma só
+
+02/12/2026. Pedido do Jean: ele escreve em pedaços, e ela respondia a cada pedaço. Vale também para os contatos.
+
+- **Pelo WhatsApp do Jean (o 17):** cada pedaço de texto dele fica guardado (`ml.pedacos_do_jean`, por no máximo um
+  dia); ela espera 9 segundos de silêncio a partir do último pedaço e só então junta todos, na ordem, um por linha,
+  e entende a ordem inteira (`ml.guardar_pedaco`, `ml.juntar_pedacos`). As execuções dos pedaços anteriores param. O
+  "pode" sozinho continua sendo o "pode"; o "pode" junto com outro pedaço vira uma ordem nova. Encaminhado, áudio e
+  foto não entram na junção e seguem como antes (não viram ordem).
+- **Com os contatos (o 20 e o 21):** a resposta a quem escreveu espera 9 segundos de silêncio antes de ler a conversa;
+  se chegou mais um pedaço, a execução dele responde, lendo todos (a `ml.contexto_da_resposta` já parava a que não é a
+  da mais nova, DEC-083). O lembrete e a resposta que volta da reserva não esperam mais do que isso.
+- **O risco, escrito:** se o contato manda uma foto e logo depois um texto, a IA responde ao texto lendo a conversa, mas
+  sem ver a foto (a foto só vai junto da execução dela). É raro, e a conversa mostra que chegou uma foto.
+- Os testes `29_mensagens_seguidas.sql` e `testes/n8n/mensagens_seguidas.mjs` conferem; o teste 24 da etapa 6 é o do
+  Jean.
 
 ## DEC-121 — O "pode" com o final dos números, o nome de fora como texto de terceiro, e a Fase 2 fechada
 

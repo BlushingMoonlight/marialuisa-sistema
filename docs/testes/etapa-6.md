@@ -2,8 +2,8 @@
 
 O roteiro para o Jean rodar no iPad os 11 testes do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
 missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
-prospecção e da secretária (DEC-104 a DEC-112), e os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
-DEC-118). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
+prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
+DEC-118), e os testes 24 em diante, dos pedidos do Jean de 02/12/2026 (DEC-122 em diante). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
 onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados.
 
 ## Antes de começar
@@ -301,6 +301,14 @@ por ele, DEC-114).
   normais; nenhuma vira saída.
 - **Onde conferir:** o WhatsApp do segundo número e o seu; no Projeto, a "Ler conversa".
 
+### 24. As mensagens seguidas (DEC-122)
+
+- **Do seu WhatsApp:** mande em três mensagens seguidas, sem esperar, "pesquisa" / "arquitetos" / "em Itajaí".
+- **Deve acontecer:** uns 10 segundos depois da última, uma resposta só, com a pesquisa de arquitetos em Itajaí.
+- **Do segundo número**, numa missão de teste: "oi" / "queria saber o prazo" / "e o valor", seguidas.
+- **Deve acontecer:** uma resposta só, que fala do prazo e do valor.
+- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -328,6 +336,7 @@ por ele, DEC-114).
 | 21 | As sugestões para o manual | | [ ] | |
 | 22 | O teto de respostas | | [ ] | |
 | 23 | A saída e o "é IA" com outras palavras, e o compromisso | | [ ] | |
+| 24 | As mensagens seguidas | | [ ] | |
 
-Com os 23 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 24 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

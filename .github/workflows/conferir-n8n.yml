@@ -47,3 +47,5 @@ jobs:
         run: node testes/n8n/robustez.mjs
       - name: Testar o texto de terceiro e o pode
         run: node testes/n8n/terceiros.mjs
+      - name: Testar as mensagens seguidas (DEC-122)
+        run: node testes/n8n/mensagens_seguidas.mjs

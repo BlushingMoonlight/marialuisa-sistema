@@ -155,7 +155,8 @@ ele mandou dizer (DEC-018). Ela não muda o texto em silêncio: retém e avisa. 
 ```mermaid
 flowchart TD
   R["Mensagem chega na instância dela: texto, foto, áudio ou grupo"] --> J{"Conversa individual com o número exato do Jean?"}
-  J -->|"sim"| JO["Ordem do Jean: workflow 17, com as mesmas travas do Projeto; resposta só no chat dele"]
+  J -->|"sim"| JP["Pedaços de texto seguidos: espera 9 segundos de silêncio e junta"]
+  JP --> JO["Ordem do Jean: workflow 17, com as mesmas travas do Projeto; resposta só no chat dele"]
   J -->|"não"| NR{"Está nos números que ela não responde?"}
   NR -->|"sim"| NRS{"Pediu para sair?"}
   NRS -->|"sim"| NRB[("Grava o bloqueio em silêncio, sem confirmar")]
@@ -182,7 +183,9 @@ flowchart TD
   FJ --> AV2["Aviso ao Jean: quer fechar"]
   FE -->|"não"| EST{"Missão em andamento?"}
   EST -->|"não"| FORA
-  EST -->|"sim"| IA["IA das conversas, sem ferramentas: lê o manual, o briefing e só esta conversa"]
+  EST -->|"sim"| SIL{"Chegou outro pedaço do contato nos 9 segundos seguintes?"}
+  SIL -->|"sim"| SILN["Esta para; a do pedaço mais novo responde, lendo todos"]
+  SIL -->|"não"| IA["IA das conversas, sem ferramentas: lê o manual, o briefing e só esta conversa"]
   IA --> EXT[("Extrai os campos: preço, prazo, condições, estado")]
   IA --> SAI["A resposta vai para a fila da seção 3"]
   AV1 --> G[("Grava o estado do contato")]
@@ -242,15 +245,16 @@ flowchart TD
 O que a construção decidiu nesta seção (DEC-083):
 
 - A ordem acima fica no banco, numa função só, que diz ao n8n o que fazer.
-- A mensagem do número do Jean vai às ordens dele (DEC-085): encaminhada, áudio e foto não viram ordem; cada mensagem
-  é lida sozinha; daqui ela lê o estado e, quando ele pede, a conversa de um contato, só para responder a ele (DEC-095);
+- A mensagem do número do Jean vai às ordens dele (DEC-085): encaminhada, áudio e foto não viram ordem; os pedaços
+  de texto seguidos viram uma ordem só, depois de 9 segundos de silêncio (DEC-122); daqui ela lê o estado e, quando ele pede, a conversa de um contato, só para responder a ele (DEC-095);
   o "pedir parecer" roda na hora, pelo 14 (DEC-087); o "mudar janela" espera o "pode" (DEC-094).
 - Mensagem sem o telefone de quem escreveu não vai à IA, e o Jean fica sabendo.
 - De fora de missão: o Jean fica sabendo uma vez por dia por número, sem o texto.
 - O áudio só é transcrito quando vem de um contato de missão. Um "pare" falado por quem não é contato não vira bloqueio
   (ela não escreve a quem não está numa missão).
 - O opt-out num grupo não é confirmado no grupo: o bloqueio vale e ela para de escrever no grupo.
-- Duas mensagens seguidas do contato: a IA responde só à mais nova, lendo as duas.
+- Duas mensagens seguidas do contato: ela espera 9 segundos de silêncio e a IA responde só à mais nova, lendo as
+  duas (DEC-122).
 - A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);
   "saiu" e "sem resposta" nunca vêm dela.
 - A resposta da IA que ficou mais de 24 horas na fila é escrita de novo, com a conversa atual.

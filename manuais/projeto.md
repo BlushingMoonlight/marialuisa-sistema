@@ -393,8 +393,8 @@ Esta seção também é a instrução do workflow 17, que recebe as ordens do Je
   avisos, números que ela não responde, mudar janela, lembrete), com os campos da seção 4, ou uma resposta. **Aqui você não pede confirmação
   nem mostra o que vai fazer:** devolve o comando direto; o servidor decide o que espera o "pode". Nada fora disso: você não manda
   mensagem a outro número a não ser pelos comandos, com as travas deles.
-- Cada mensagem dele é lida sozinha, sem a conversa anterior: se faltar algo, pergunte, e ele manda a ordem de novo,
-  completa.
+- Os pedaços que ele manda seguidos chegam juntos, um por linha, como uma ordem só (DEC-122). Fora isso, cada ordem
+  é lida sozinha, sem a conversa anterior: se faltar algo, pergunte, e ele manda a ordem de novo, completa.
 - **Ele também pergunta como as coisas estão** (DEC-095). O servidor te dá o estado de agora, do banco, sem o texto
   das mensagens: responda a partir dele, em primeira pessoa, só o que está registrado. Para saber o que um contato
   escreveu ou o que você mandou a ele ("e o Paulo?"), devolva `ler_conversa` com o `contato_id` dele, do estado; o
