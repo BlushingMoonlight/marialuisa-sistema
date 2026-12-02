@@ -219,7 +219,7 @@ O que a construção decidiu nesta seção (DEC-083):
 
 - A ordem acima fica no banco, numa função só, que diz ao n8n o que fazer.
 - A mensagem do número do Jean vai às ordens dele (DEC-085): encaminhada, áudio e foto não viram ordem; cada mensagem
-  é lida sozinha; daqui ela não lê o estado das missões (ele vê no Projeto); o "pedir parecer" entra com o 14.
+  é lida sozinha; daqui ela não lê o estado das missões (ele vê no Projeto); o "pedir parecer" roda na hora, pelo 14 (DEC-087).
 - Mensagem sem o telefone de quem escreveu não vai à IA, e o Jean fica sabendo.
 - De fora de missão: o Jean fica sabendo uma vez por dia por número, sem o texto.
 - O áudio só é transcrito quando vem de um contato de missão. Um "pare" falado por quem não é contato não vira bloqueio
@@ -283,6 +283,10 @@ flowchart TD
 O parecer traz, nesta ordem: a recomendação (com quem vale seguir e por quê); a comparação de todos (preço, prazo,
 condições, como foi o atendimento, o que ficou sem resposta); o que ela não conseguiu saber; e quem pediu para sair. O
 que um fornecedor escreveu aparece só como citação marcada ("o fornecedor disse: ..."), nunca como conclusão dela.
+
+O que a construção decidiu nesta seção (DEC-087): a IA do parecer lê só o briefing e a comparação dos campos, nunca as
+conversas; a citação de cada fornecedor (a última mensagem dele com um número, até 200 letras, marcada) vai junto, à
+parte, sem passar pela IA; com as duas IAs fora, o Jean fica sabendo que o parecer não saiu e pede de novo.
 
 Proposta que chega depois do parecer não muda o parecer sozinha: o Jean fica sabendo e pede um parecer novo se quiser.
 

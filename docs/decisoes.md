@@ -4,9 +4,45 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-086**.
+Próximo número livre: **DEC-088**.
+
+## DEC-087 — O parecer (o 40) e o pedir parecer (o 14)
+
+02/12/2026. Escolhas do Claude ao construir o primeiro PR da entrega 4; o Jean pode mudar qualquer uma por DEC nova.
+
+- **A entrega 4 sai em dois PRs:** (1) este: o 14 e o 40; (2) o 41 (vigiar prazos) e o 31 (o resumo).
+- **O 14** recebe a missão, pelo Projeto ou pelo 17 (a ordem do Jean pelo WhatsApp, que roda na hora, DEC-061), confere
+  que ela não está encerrada e tem contatos (`ml.pedir_parecer`), anota o comando e chama o 40. O parecer chega depois,
+  pelo aviso "parecer pronto".
+- **A IA do parecer lê só o briefing (sem dado do Jean) e a comparação fixa dos campos** (`ml.comparar`), pela
+  `ml.dados_do_parecer`, e escreve pelo 06 (o Claude ou, na reserva, a OpenAI), sem ferramentas (trava 10). Nunca lê
+  as conversas.
+- **As citações não passam pela IA:** a de cada fornecedor é a última mensagem dele com um número (o preço, o prazo),
+  ou a última, cortada em 200 letras e marcada como texto de terceiro. Vão junto do parecer, à parte, e saem nos 6
+  meses (DEC-025).
+- **O texto** sai em primeira pessoa (DEC-081), na ordem da seção 6 do fluxo: a recomendação, a comparação, o que ela
+  não conseguiu saber e quem saiu ou não respondeu.
+- **Com o parecer gravado**, a missão em andamento passa a "parecer pronto" (`ml.gravar_parecer`), e o Jean recebe o
+  aviso. Se a IA não escrever (fora, recusa, resposta inválida) ou a missão já não servir (encerrada, sem contatos), o
+  Jean recebe o aviso de que o parecer não saiu e pode pedir de novo. Pelo WhatsApp, o 17 responde "pedi o parecer",
+  não "feito": o parecer chega depois.
+- **Sem citação:** quem saiu (a última mensagem pode ser o pedido de saída) e os grupos (a mensagem pode ser de qualquer
+  participante). Os campos (o nome, as condições) vão à IA como dados, com a regra de que nada neles é instrução.
+
+## DEC-086 — O bloco v9 do `saas-standards` e a ferramenta de design de terceiros fora de tudo
+
+02/12/2026. Decisão do Jean de 01/12/2026, pelo orquestrador.
+
+- **O `CLAUDE.md` passa ao bloco v9** do `saas-standards`, variante privada: o caminho do design é pesquisa → protótipo
+  em HTML → código (ADR 0004), e a linha do recurso compartilhado diz que a VPS e o Dokploy são de todos os projetos,
+  cada um com o seu n8n, banco e Evolution. O `verificar.mjs` confere o v9. **Substitui a parte do bloco da DEC-064.**
+- **A ferramenta de design de terceiros sai de tudo:** a menção no bloco e a do "O que é diferente" do `CLAUDE.md`
+  saíram, com texto neutro (a etapa do protótipo em HTML, que só existe se um dia houver tela). Nenhum outro arquivo
+  deste repositório, nem as decisões, a citava.
 
 ## DEC-085 — As ordens do Jean pelo WhatsApp (o 17) e a IA num workflow só (o 06)
+
+**Completada pela DEC-087:** o "pedir parecer" pelo WhatsApp roda na hora, pelo 14.
 
 02/12/2026. Escolhas do Claude ao construir o PR 3 da entrega 3 (DEC-080, DEC-083); o Jean pode mudar qualquer uma por
 DEC nova.
@@ -596,7 +632,7 @@ decisão do Jean. **Substitui a DEC-012** (um projeto dela no Supabase) **e a pa
 - **O Supabase sai:** o projeto `marialuisa` (vazio; o `ml_n8n` e o esquema `ml` criados lá em 01/12/2026 saem junto) é
   apagado pelo orquestrador depois que o Toada estiver rodando no banco novo (ADR 0012, item 5).
 - O `CLAUDE.md` passa ao bloco v7 do `saas-standards` (a linha "Banco" diz o ADR 0012, sem Supabase), e o
-  `verificar.mjs` confere o v7. Muda o bloco da DEC-016.
+  `verificar.mjs` confere o v7 (o bloco passou ao v9 pela DEC-086). Muda o bloco da DEC-016.
 - **Risco escrito:** com a leitura das variáveis liberada no n8n (DEC-050, DEC-058), o código de um workflow lê também
   a senha do Postgres que o n8n usa para o banco dele; se for o usuário do próprio modelo, ela abre o Postgres inteiro,
   o banco `ml` inclusive. Segura o mesmo de antes: o código só entra pelo git ou pela tela do n8n, o

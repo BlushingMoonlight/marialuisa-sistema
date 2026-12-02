@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-085; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-087; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -330,7 +330,7 @@ no banco** (DEC-037), como no Toada.
 | 11 - Comandos - Aprovar lote | MCP e o 17 | `lotes` | `lotes`, `missoes`, `mensagens` (descarta as do lote recusado), `comandos` |
 | 12 - Comandos - Pausar missão | MCP e o 17 | `missoes`, `contatos` | `missoes`, `lotes` (o agradecimento), `contatos` (inativos ao encerrar), `mensagens` (fila, com o texto do agradecimento), `comandos`, pela `ml.comando_pausar_missao` (DEC-080) |
 | 13 - Comandos - Parar tudo | MCP e o 17 | nada | `estado_geral`, `comandos` |
-| 14 - Comandos - Pedir parecer | MCP; entra na entrega 4, com o 40 (DEC-080) | `missoes`, `contatos`, `campos_extraidos` | `pareceres`, `comandos`; chama o 40 |
+| 14 - Comandos - Pedir parecer | MCP e o 17 (roda na hora, DEC-061) | `missoes`, `contatos` (pela `ml.pedir_parecer`) | `comandos`; chama o 40 (DEC-087) |
 | 15 - Comandos - Mudar avisos | MCP e o 17 | `missoes` | `avisos_preferencias`, `comandos` |
 | 16 - Comandos - Números que ela não responde | MCP (o 7º comando, no ADR 0009 desde 01/12/2026, DEC-060) e chamado pelo 17 (DEC-085) | `nao_responder` | `nao_responder` (pela `ml.mudar_nao_responder`, que recusa o número do Jean), `comandos` |
 | 17 - Comandos - Ordens do Jean (WhatsApp) | Chamado pelo 20, só para conversa individual com o número do Jean (DEC-061); nunca exposto | `ordens_pendentes`, a cópia do `manuais/projeto.md` (pela `ml.ler_manual`), `comandos` (pela `ml.ponto_dos_comandos` e pela `ml.resultado_do_comando`) | a IA (pelo 06) traduz a ordem num dos comandos, em formato fixo; o 17 decide, sem a IA, o que espera o "pode" com o código (`ml.criar_ordem_pendente`, `ml.confirmar_ordem`, 15 minutos) e o que roda na hora; o comando roda pelo 10 a 16; responde só no chat do Jean, fora da fila (DEC-085) |
@@ -341,7 +341,7 @@ no banco** (DEC-037), como no Toada.
 | 23 - Conversas - Lembrar | Todo dia às 10h07; ligado desde a DEC-084 (a IA anda pela OpenAI até a chave do Claude) | `contatos`, `missoes`, `mensagens`, pela `ml.contatos_para_lembrar` | chama o 21 com "lembrar ou não" (DEC-031); um lembrete no máximo; `uso_ia` |
 | 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento de uma lista fixa | o canal (`ml.canal_do_aviso`: WhatsApp com o número no ar; senão, e-mail) | manda pelo WhatsApp (se falhar, pelo e-mail do Resend) e anota em `avisos` (`ml.registrar_aviso`); o texto sai de uma lista fixa, sem conversa (DEC-078); o código do lote que espera aprovação só vai ao Jean por aqui (`lote_para_aprovar`, DEC-080) |
 | 31 - Avisos - Resumo | De hora em hora; manda só nas missões com resumo pedido, na hora escolhida | `missoes`, `avisos_preferencias` | `avisos` |
-| 40 - Parecer - Montar parecer | Chamado pelo 14 e pelo 41 | `campos_extraidos`, `contatos`, `estado_geral` (a reserva) | `pareceres`, `missoes`, `uso_ia`, `estado_geral` (a reserva) |
+| 40 - Parecer - Montar parecer | Chamado pelo 14 e pelo 41 | `missoes`, `campos_extraidos`, `contatos`, `mensagens` (só as citações), pela `ml.dados_do_parecer` | a IA (pelo 06) lê só o briefing e a comparação fixa (trava 10); `pareceres` (com as citações, à parte), `missoes` (parecer pronto), pela `ml.gravar_parecer`; chama o 30 (DEC-087) |
 | 41 - Parecer - Vigiar prazos | De hora em hora | `missoes`, `contatos` | `contatos` (`sem_resposta`), chama o 40 |
 
 **Em todo workflow** (o `conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual (trava
@@ -553,6 +553,7 @@ flowchart TD
 - **A entrega 3 sai em três PRs** (DEC-080, DEC-083): (1) a Evolution nova, os comandos 10 a 13, 15 e 16 e a leitura
   18; (2) as conversas 20 a 23, com o webhook da instância e o segredo da DEC-047; (3) as ordens do Jean pelo WhatsApp
   (o 17) e o 05 mandando ao 21 as mensagens que ficaram sem resposta da IA. O 14 entra na entrega 4, com o 40.
+- **A entrega 4 sai em dois PRs** (DEC-087): (1) o 14 e o 40; (2) o 41 e o 31.
 - **A entrega 5 aplica a DEC-081 no `manuais/projeto.md`:** existe uma Maria Luísa só; o Projeto fala em primeira
   pessoa do que aconteceu no WhatsApp ("mandei", "ele me respondeu"), sempre a partir do registro no banco, nunca de
   memória, e o que não estiver registrado ela diz que não tem como saber. A mesma entrega escreve no manual os campos
