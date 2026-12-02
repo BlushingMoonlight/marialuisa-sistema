@@ -14,13 +14,7 @@ Próximo número livre: **Q-057**.
 
 ## Em aberto
 
-### Q-056 — A forma do claim do processamento local no WhatsApp
-
-(`manuais/negocio_avx.md`, DEC-133) A redação fechada da AVX, "processamento 100% local — a casa funciona com ou sem
-internet", tem um travessão, que as mensagens dela não usam (DEC-098), e ela não muda claim fechado por conta própria.
-
-**Sugestão:** aprovar para o WhatsApp "processamento 100% local, a casa funciona com ou sem internet" (a vírgula no
-lugar do travessão). Até lá, ela diz só que o interruptor físico funciona sempre, mesmo sem internet.
+Nenhuma.
 
 ## Respondidas
 
@@ -79,6 +73,7 @@ lugar do travessão). Até lá, ela diz só que o interruptor físico funciona s
 - Q-053 → DEC-103 (o Projeto escreve, o Jean manda ao orquestrador)
 - Q-054 → DEC-103 (o recado no aviso)
 - Q-055 → DEC-107 (o claim da AVX com vírgula, no WhatsApp)
+- Q-056 → DEC-107 (a mesma pergunta, aberta por engano; registrada na DEC-138)
 
 ## Fontes
 

@@ -4,7 +4,20 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-138**.
+Próximo número livre: **DEC-139**.
+
+## DEC-138 — A Q-056 respondida pela DEC-107, e os manuais publicados no "Run workflow"
+
+02/12/2026. Pedido do Jean.
+
+- **O claim do processamento local:** a Q-056 foi aberta por engano; a DEC-107 já decidia que, no WhatsApp, o claim
+  vai com a vírgula ("processamento 100% local, a casa funciona com ou sem internet"). A Q-056 passa para as
+  respondidas, e o claim entra no `manuais/negocio_avx.md` com as outras frases que ela pode dizer.
+- **A publicação dos manuais:** quando a "Publicar no banco e no n8n" rodava pelo "Run workflow" sem "todos" (como no
+  Merge do #38 ao #43, em que os eventos do GitHub atrasaram), não havia o commit de antes, e a lista dos manuais
+  mudados ficava vazia: nenhum manual saía. Os workflows já iam pela comparação com o n8n. Agora, sem o commit de
+  antes, os manuais vão todos (publicar de novo um manual igual só regrava a mesma cópia). O
+  `testes/n8n/publicar.mjs` roda os dois passos do `publicar.yml` com o bash de verdade e confere.
 
 ## DEC-137 — A ficha de passagem antes de cada reunião, com o checklist
 
@@ -55,7 +68,8 @@ que ele disse (o lembrete, DEC-111). Fechou, acabou; não fechou, ele diz quanto
   fora de SC, ela diz que o Jean explica isso na reunião;
 - reserva técnica (RT) ou comissão: ela nunca puxa o assunto; se o profissional perguntar, o Jean trata pessoalmente e
   ela oferece a conversa, sem escrever condição;
-- a forma do claim do processamento local no WhatsApp fica em aberto (Q-056).
+- o claim do processamento local vai com a vírgula no lugar do travessão, como a DEC-107 já decidia (a Q-056, aberta
+  por engano, foi respondida por ela, DEC-138).
 
 O servidor retém, na prospecção da AVX, valor, desconto, comissão escrita com número e os claims que saíram (trava 42).
 
@@ -564,6 +578,7 @@ são a parte 2.
 - No WhatsApp dela, o claim da AVX vai como "processamento 100% local, a casa funciona com ou sem internet", com a
   vírgula no lugar do travessão. O site da AVX não muda.
 - A trava 36 continua sem exceção: nenhuma mensagem dela leva travessão.
+- A Q-056, a mesma pergunta aberta de novo por engano, fica respondida por esta decisão (DEC-138).
 
 
 ## DEC-106 — Os avisos chamam a missão pelo que ela é

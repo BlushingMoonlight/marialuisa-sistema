@@ -16,6 +16,7 @@ on:
       - 'scripts/vigiar_n8n.mjs'
       - 'scripts/publicar_manuais.mjs'
       - '.github/workflows/vigiar.yml'
+      - '.github/workflows/publicar.yml'
       - 'scripts/publicar_n8n.mjs'
       - 'scripts/despublicar_n8n.mjs'
       - 'scripts/aplicar_sql.mjs'
@@ -57,3 +58,5 @@ jobs:
         run: node testes/n8n/pesquisa.mjs
       - name: Testar a venda (DEC-128, DEC-137)
         run: node testes/n8n/vendas.mjs
+      - name: Testar a publicação dos manuais no Run workflow (DEC-138)
+        run: node testes/n8n/publicar.mjs
