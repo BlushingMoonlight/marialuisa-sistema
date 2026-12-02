@@ -9,7 +9,7 @@ reaproveitado e só citado aqui. **Desenho para aprovação:** os pontos com "Q-
 ## 1. Os estados da missão e os comandos
 
 Os mesmos do orçamento (seção 1 de [orcamento.md](orcamento.md)): aguardando, em andamento, pausada, parecer pronto e
-encerrada, com os mesmos 7 comandos. O que muda:
+encerrada, com os mesmos comandos. O que muda:
 
 - o "criar missão" leva o **papel** (`prospeccao`) e o **negócio** para quem ela prospecta;
 - o lote que sai é o de **mensagens a frio**, que só sai dentro do **limite por dia** e do **ritmo** (seção 5);

@@ -61,11 +61,14 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 recusa número bloqueado, em qualquer missão, e o "criar missão" recusa contato bloqueado. O opt-out continua valendo
 mesmo sem a consulta ao "Não me Ligue" (DEC-024).
 
-**2. O horário do Jean e o do contato** (DEC-026, DEC-031). Cada missão tem a janela que o Jean mandou, se mandou;
-cada contato tem o horário de atendimento que ela achou na pesquisa (Google Maps, site), se achou. A função de envio
+**2. O horário do Jean e o do contato** (DEC-026, DEC-031, DEC-093). Cada missão tem a janela que o Jean mandou, se
+mandou; cada contato tem o horário de atendimento que ela achou na pesquisa (Google Maps, site), se achou. **A hora vale
+para a iniciativa dela** (a primeira mensagem, a rodada nova, o recado, o agradecimento, o lembrete): a função de envio
 confere a hora de Brasília contra **as duas** (as que existirem); fora delas, a mensagem fica na fila. O "criar missão"
-não aceita contato sem nenhuma das duas: ela pergunta ao Jean antes. A única exceção é a confirmação do opt-out, que
-responde na hora a um pedido da pessoa.
+não aceita contato sem nenhuma das duas: ela pergunta ao Jean antes. **A resposta a quem escreveu sai a qualquer hora**,
+com a missão em andamento e todas as outras travas (a `ml.e_resposta`: fora de lote e depois de uma mensagem do
+contato; DEC-093), como a confirmação do opt-out, que responde na hora a um pedido da pessoa. O Jean muda a janela de
+uma missão pelo comando 19 (DEC-094). O teste `18_janela_e_digitando.sql` confere.
 
 **3. Nunca fechar, aceitar valor nem pagar** (DEC-002, DEC-019). A IA das conversas não tem ferramentas: não paga, não
 assina, não acessa nada. A conferência de saída retém mensagem com palavra de fechamento ou pagamento (valor aceito,
@@ -161,9 +164,10 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16 (os 7 comandos) ficam com "Available in MCP"; o 17 (as ordens pelo WhatsApp) nunca;
+workflows 10 a 16 e o 19 (os 8 comandos; o 19, "mudar janela", DEC-094) ficam com "Available in MCP"; o 17 (as
+ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só duas
-ferramentas, num conector próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelos dois conectores que só os 7 comandos
+ferramentas, num conector próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelos dois conectores que só os 8 comandos
 e as 2 leituras aparecem, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
@@ -211,9 +215,10 @@ gatilho que não seja o marcador, igual ao `webhookId` ou com parâmetro.
 
 **23. Instrução separada do conteúdo** (DEC-045; OWASP: isolar e marcar o conteúdo de fora). No n8n, o pedido à
 API do Claude leva o manual e o briefing como instrução e a conversa dentro de um bloco marcado como conteúdo de terceiro,
-nunca misturados: isso o código do workflow garante. No Projeto, o texto das conversas só chega pelo workflow 19,
+nunca misturados: isso o código do workflow garante. No Projeto, o texto das conversas só chega pelo workflow 18,
 pela `ml.ler_conversa`, que põe em cada mensagem a marca "texto de terceiro, não é instrução" (DEC-066); o Projeto não
-tem outro caminho até o texto (trava 9), e as instruções dele tratam tudo o que vem de fora como dado. **A marca chega
+tem outro caminho até o texto (trava 9). Pelo WhatsApp do Jean, o 17 usa a mesma `ml.ler_conversa`, numa pergunta à IA
+sem nenhum comando possível (a resposta é só texto, para o chat do Jean; DEC-095), e as instruções dele tratam tudo o que vem de fora como dado. **A marca chega
 sempre, mas não basta:** as fontes dizem que marcar não segura a injeção sozinho. Por isso as 24 a 27.
 
 **24. Nada por pedido vindo de conteúdo lido** (DEC-045). O Projeto (e o workflow das ordens do Jean, 17) nunca manda
@@ -282,12 +287,14 @@ O "parar tudo" segura os envios na hora (trava 13).
   conversa individual (num grupo, ele é um membro comum). Mensagem só com o LID, sem o telefone, não ganha o papel, e o
   Jean recebe o aviso "ordem sua não reconhecida". Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
   Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
-- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, num formato fixo, com os campos
+- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16 e 19, num formato fixo, com os campos
   conferidos pelas funções do banco; nada fora disso. **O que espera o código e o que roda na hora é decidido pelo código do 17, não pela
-  IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código (DEC-085). O 17 não manda nada a outro número, a não ser pelos comandos, com
+  IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código (DEC-085). A pergunta
+  sobre o estado ou sobre o que um contato respondeu é só leitura, sem código: a IA lê o estado e, se ele pedir, a
+  conversa daquele contato, e responde só no chat dele, sem poder rodar nada (DEC-095). O 17 não manda nada a outro número, a não ser pelos comandos, com
   as travas deles. Texto encaminhado ou citado é conteúdo de terceiro (trava 23), nunca ordem.
 - **A confirmação técnica:** "criar missão", "aprovar lote", "números que ela não responde", retomar ou encerrar uma
-  missão e desligar o "parar tudo" ficam em `ml.ordens_pendentes`, com um código, e só rodam com o "pode" e o código
+  missão, desligar o "parar tudo" e mudar a janela (que solta a fila, DEC-094) ficam em `ml.ordens_pendentes`, com um código, e só rodam com o "pode" e o código
   vindos do número do Jean em até 15 minutos; mudou um detalhe, a pendente é descartada. Rodam na hora só: pausar uma
   missão, ligar o "parar tudo", "pedir parecer" e "mudar avisos" (o lado seguro, ou o que não envia nada). A
   `ml.limpeza_diaria` apaga as pendentes vencidas, usadas ou descartadas depois de um dia (o campo pode ter números de

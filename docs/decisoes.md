@@ -4,7 +4,76 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-093**.
+Próximo número livre: **DEC-097**.
+
+## DEC-096 — O texto cru das instruções do Projeto, para colar
+
+02/12/2026. Pedido do Jean de 02/12/2026. **Muda a última linha da DEC-089** (copiar a partir da linha `---`).
+
+- Sempre que o `manuais/projeto.md` mudar, o mesmo PR traz o `manuais/projeto.txt`: o texto completo das instruções,
+  a partir da linha `---`, **em texto cru** (sem #, sem negrito, sem crase, sem tabela; cada linha de tabela vira um
+  item de lista; os títulos das seções em maiúsculas; os parágrafos numa linha só). O Jean abre o `projeto.txt` no
+  GitHub, pelo iPad, copia tudo e cola nas instruções do Projeto.
+- O `.txt` é gerado do `.md` pelo `scripts/texto_cru.mjs --gravar`; o `verificar.mjs` reprova o PR em que os dois não
+  batem, ou em que o `.txt` tenha Markdown ou emoji. O banco continua recebendo o `.md` (o 03 publica só `*.md`), que é
+  a instrução do 17.
+
+
+## DEC-095 — Ler pelo WhatsApp do Jean: como estão as missões e o que um contato respondeu
+
+02/12/2026. Decisão do Jean de 02/12/2026. **Substitui o limite da DEC-085** ("pelo WhatsApp, ela não lê o estado das
+missões").
+
+- **Só o número exato do Jean, em conversa individual** (DEC-061; o 20 confere antes de chamar o 17), pode perguntar
+  como estão as missões ("como estão as coisas?") e o que um contato respondeu ("e o Kevin?").
+- **As mesmas leituras do 18** (`ml.ler_estado` e `ml.ler_conversa`), só leitura e **sem código**: perguntar não envia
+  nada a ninguém nem muda nada. Para responder, a IA do 17 recebe o estado de agora (sem o texto das mensagens); para
+  "o que ele respondeu", ela pede a conversa daquele contato pelo número interno (`ler_conversa`), e o 17 a lê e
+  pergunta à IA de novo, agora sem nenhum comando possível: a resposta é só texto.
+- **A resposta vai só para o chat do Jean**, em primeira pessoa e só a partir do banco (DEC-081): "mandei" só do que
+  está como enviada; o que não está registrado, ela diz que não tem como saber. O texto dos contatos continua marcado
+  como de terceiro (trava 23): um pedido dentro dele nunca vira ordem, e ela conta ao Jean o que o texto pedia.
+- O `regras_n8n.mjs` passa a aceitar as duas leituras no 17, além do 18; em nenhum outro workflow.
+
+## DEC-094 — O comando 19, "mudar janela"
+
+02/12/2026. Decisão do Jean de 02/12/2026. O ADR 0009 do `saas-standards` já tem o "mudar janela" na lista fechada (o
+8º comando); os campos e as recusas são escolha do Claude.
+
+- **O workflow 19 - Comandos - Mudar janela**, com "Available in MCP" e a aprovação a cada uso no app, como os 10 a 16.
+  Campos: `missao_id` e `janela` (`inicio` e `fim` em HH:MM, o início antes do fim; `dias` de 1 a 7, opcional, 1 =
+  segunda; sem os dias, vale todo dia).
+- **As recusas, no banco (`ml.mudar_janela`):** `missao_invalida` (a missão não existe), `missao_encerrada` e
+  `janela_invalida` (falta o início ou o fim, a hora fora da forma, o início depois do fim, um dia fora de 1 a 7). A
+  recusa não muda nada. O resultado vai para os últimos comandos.
+- **Ao mudar, a fila da missão é reavaliada na hora:** as mensagens dela na fila voltam para a frente, e o 22 as pega
+  na rodada seguinte; o que couber na janela nova sai pela fila normal, com todas as travas.
+- **Pelo WhatsApp do Jean (o 17), pede o "pode" e o código** (trava 29), porque solta mensagens da fila. A mensagem do
+  "pode" diz a missão, a janela nova e que o que couber sai na hora.
+
+## DEC-093 — A janela limita só a iniciativa dela, e ela responde no tempo de uma pessoa
+
+02/12/2026. Decisão do Jean de 01 e 02/12/2026, depois da missão 1. **Muda a DEC-026 e a DEC-031** na parte da
+resposta: a janela do Jean e o horário do contato passam a valer só para o que ela manda por iniciativa própria.
+
+- **A iniciativa** (a primeira mensagem, a rodada nova, o recado, o agradecimento e o lembrete) espera a janela da missão
+  e o horário de atendimento do contato, como antes (trava 2).
+- **A resposta a quem escreveu sai a qualquer hora**, sem esperar a janela abrir, desde que a missão esteja em
+  andamento (pausada, aguardando ou com o parecer pronto, a resposta espera, como antes). Todas as outras travas
+  continuam: o "parar tudo", o número no ar, o bloqueio, a lista dos que ela não responde, a conferência de saída. Vale
+  para as missões novas e para as em andamento, inclusive a missão 1; as respostas que estavam na fila só por causa da
+  janela saíram na hora, com o `sql/009`.
+- **Como o banco sabe que é resposta** (`ml.e_resposta`): a mensagem fora de lote escrita depois de o contato ter
+  escrito para ela (a resposta da IA e a resposta fixa). A iniciativa é sempre um lote, ou o lembrete do 23, que só vai
+  a quem nunca escreveu.
+- **O tempo de uma pessoa:** antes de mandar cada mensagem, de qualquer missão, ela fica com o "digitando..." da
+  Evolution por um tempo proporcional ao tamanho: 3 segundos mais 1 segundo a cada 20 letras, nunca menos de 4 nem mais
+  de 20 segundos (`ml.tempo_digitando`; proposta do Claude, o Jean pode mudar). Uma resposta de 100 letras espera 8
+  segundos; uma de 340 ou mais, 20. O 22 passa esse tempo à Evolution no campo `delay`, que manda a presença
+  "composing" (o "digitando...") durante a espera e só então a mensagem (conferido no código da Evolution 2.3.8, a
+  versão instalada). O 22 manda uma mensagem de cada vez, para a ordem não trocar.
+- Ela continua nunca negando ser IA quando perguntam a sério (DEC-033): a espera imita o ritmo, não a identidade.
+
 
 ## DEC-092 — No fim de cada missão, as sugestões para o manual
 
@@ -78,7 +147,7 @@ por PR, nas primeiras missões (DEC-006).
   ele (a fila manda até 5 por minuto, dentro da janela e do horário). O `orcamento.md` lista as palavras que a
   conferência de saída segura ("fechado", "pix", "boleto"...), para a IA não escrevê-las.
 - **O Jean copia as instruções a partir da linha `---`** do `manuais/projeto.md`; o cabeçalho acima dela é para quem
-  mantém o arquivo.
+  mantém o arquivo. (**Mudado pela DEC-096:** ele copia o `manuais/projeto.txt`, o texto cru.)
 
 ## DEC-088 — Os prazos (o 41), o resumo (o 31) e a preferência de aviso de cada missão
 
@@ -148,7 +217,8 @@ qualquer uma por DEC nova.
 
 ## DEC-085 — As ordens do Jean pelo WhatsApp (o 17) e a IA num workflow só (o 06)
 
-**Completada pela DEC-087:** o "pedir parecer" pelo WhatsApp roda na hora, pelo 14.
+**Completada pela DEC-087:** o "pedir parecer" pelo WhatsApp roda na hora, pelo 14. **O limite "pelo WhatsApp, ela não
+lê o estado" foi substituído pela DEC-095; o "mudar janela" (DEC-094) também espera o código.**
 
 02/12/2026. Escolhas do Claude ao construir o PR 3 da entrega 3 (DEC-080, DEC-083); o Jean pode mudar qualquer uma por
 DEC nova.
@@ -1197,7 +1267,8 @@ mudar qualquer uma por DEC nova.
   primeiro lote encerra a missão; recusar um lote seguinte só descarta aquele lote.
 - **Os avisos de trava vão sempre:** o número dela caiu ou uma mensagem foi retida pela conferência de saída. Sem eles,
   a missão para sem o Jean saber (DEC-023).
-- **O horário: as duas regras valem juntas** (DEC-026): a mensagem sai dentro da janela que o Jean mandar, se houver, e
+- **O horário: as duas regras valem juntas** (DEC-026; **mudada pela DEC-093**: só para a iniciativa dela, a resposta sai a
+  qualquer hora): a mensagem sai dentro da janela que o Jean mandar, se houver, e
   dentro do horário de atendimento do contato, se ela achou. Sem nenhum dos dois, ela pergunta ao Jean antes do
   "criar missão".
 - **A confirmação do opt-out sai na hora**, mesmo fora da janela: é a resposta a um pedido da própria pessoa.
@@ -1248,7 +1319,8 @@ ninguém). O ADR 0009 do `saas-standards` já foi atualizado. Muda a lista da DE
 
 ## DEC-026 — O horário: o que o Jean mandar e o do contato
 
-01/12/2026. Resposta do Jean à Q-010. **Substitui a parte do horário comercial da DEC-010.**
+01/12/2026. Resposta do Jean à Q-010. **Substitui a parte do horário comercial da DEC-010.** **Mudada pela DEC-093:** a
+hora vale só para a iniciativa dela; a resposta a quem escreveu sai a qualquer hora.
 
 - Ela fala na hora que o Jean mandar.
 - Antes de falar com alguém, ela confere o horário de atendimento do contato (no Google Maps, no site) e respeita.

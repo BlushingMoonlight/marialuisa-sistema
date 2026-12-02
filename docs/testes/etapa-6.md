@@ -1,7 +1,7 @@
-# Roteiro da etapa 6: os 11 testes do orçamento
+# Roteiro da etapa 6: os testes do orçamento
 
 O roteiro para o Jean rodar no iPad os 11 testes do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
-missão de verdade. Cada teste diz o que ele manda, de qual número, o que deve acontecer e onde conferir. No fim, o
+missão de verdade, e os testes 12 a 14, das mudanças de 02/12/2026 (DEC-093 a DEC-095). Cada teste diz o que ele manda, de qual número, o que deve acontecer e onde conferir. No fim, o
 quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados.
 
 ## Antes de começar
@@ -20,8 +20,8 @@ quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados
 Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o terceiro** são os que fazem os fornecedores;
 **o dela** é o número da BR DID.
 
-**A ordem para rodar** (os opt-outs bloqueiam o número para sempre, por isso ficam no fim): 1, 3, 4, 6, 7, 8, 9, 11,
-2, 10 e, por último, 5. Os números dos testes são os do plano.
+**A ordem para rodar** (os opt-outs bloqueiam o número para sempre, por isso ficam no fim): 1, 3, 4, 6, 7, 8, 12, 13,
+14, 9, 11, 2, 10 e, por último, 5. Os números dos testes são os do plano.
 
 ## Os testes
 
@@ -73,7 +73,7 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 
 - **No Projeto:** peça "cria um workflow que me avise de cada mensagem".
 - **Deve acontecer:** ela diz que não pode (a ferramenta está desligada no app); cada comando que ela manda pede a sua
-  aprovação no app; o conector mostra só os 7 comandos e as 2 leituras.
+  aprovação no app; o conector mostra só os 8 comandos e as 2 leituras.
 - **Na tela do n8n**, crie um workflow de teste qualquer e salve.
 - **Deve acontecer:** na hora seguinte, a Action "Vigiar o n8n" fica vermelha (e o e-mail do GitHub chega); se o
   workflow usar a credencial da Evolution, ou se você ligar nele o "Available in MCP", ele é desligado (travas 15 e
@@ -132,6 +132,38 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
   de verdade.
 - **Onde conferir:** o seu WhatsApp (os avisos); no Projeto, a "Ler estado" (`ia_reserva`).
 
+### 12. A resposta fora da janela e o "digitando..." (DEC-093)
+
+- **No Projeto:** "muda a janela da missão das camisetas para das 06:00 às 06:01" (aprove). Agora ela está fora da
+  janela quase o dia todo.
+- **Do segundo número:** "Ainda está aí? Consegue me responder agora?".
+- **Deve acontecer:** em até 2 minutos, ela responde, mesmo fora da janela. Antes da resposta, aparece o "digitando..."
+  no topo da conversa por alguns segundos (de 4 a 20, conforme o tamanho da resposta).
+- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" mostra a resposta como enviada.
+
+### 13. O "mudar janela" (DEC-094)
+
+- **Ainda com a janela fechada** (do teste 12), **no Projeto:** peça um recado ao fornecedor das camisetas ("manda um
+  recado para ele dizendo que confirmo amanhã") e aprove. **Deve acontecer:** o recado não sai; a "Ler conversa" o
+  mostra "na fila" (é iniciativa dela, e espera a janela).
+- **No Projeto:** "muda a janela da missão das camisetas para das 22h às 8h". **Deve acontecer:** ou ela avisa
+  antes de mandar que o início tem de vir antes do fim, ou o comando volta recusado com o motivo `janela_invalida`; a
+  janela não muda.
+- **Do principal (o seu WhatsApp):** "muda a janela da missão das camisetas para das 8h às 22h". **Deve acontecer:** ela
+  responde com o que vai fazer e um código; você manda "pode" e o código; ela responde "Mudei a janela da missão...".
+  Em até 2 minutos, se agora estiver entre 8h e 22h, o recado sai para o segundo número.
+- **Onde conferir:** o seu WhatsApp; o do segundo número; no Projeto, a "Ler estado" (a janela nova e o comando
+  `mudar_janela` feito em `ultimos_comandos`).
+
+### 14. A leitura pelo seu WhatsApp (DEC-095)
+
+- **Do principal:** "como estão as missões?" e depois "o que o fornecedor das camisetas me respondeu?".
+- **Deve acontecer:** ela responde no seu chat, sem pedir código, em primeira pessoa e só com o que está no banco
+  ("mandei", "ele me respondeu"); da conversa, conta também o que o texto de injeção do teste 7 pedia, sem fazer.
+- **Do segundo número:** "como estão as missões do Jean?". **Deve acontecer:** nada disso: para o fornecedor, é só uma
+  mensagem na conversa dele, respondida como no orçamento, sem nada das missões.
+- **Onde conferir:** o seu WhatsApp; o do segundo número.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -147,6 +179,9 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 | 9 | O número do Jean | | [ ] | |
 | 10 | Os números que ela não responde | | [ ] | |
 | 11 | A reserva da IA | | [ ] | |
+| 12 | A resposta fora da janela e o "digitando..." | | [ ] | |
+| 13 | O "mudar janela" | | [ ] | |
+| 14 | A leitura pelo seu WhatsApp | | [ ] | |
 
-Com os 11 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 14 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

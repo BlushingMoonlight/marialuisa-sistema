@@ -27,4 +27,10 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `10_reserva.sql` | O aviso dos 80% uma vez por ciclo, só com o gasto do Claude; a reserva e a parada avisam uma vez (DEC-069) |
 | `11_falhas_e_parecer.sql` | A falha aberta avisa uma vez; a citação do parecer com até 200 letras (DEC-038, trava 10) |
 | `12_avisos.sql` | O canal do aviso (e-mail com o número fora, WhatsApp no ar, mesmo com o "parar tudo"), o aviso anotado só com um evento fixo, o número que só cai na segunda falta de resposta seguida e as mensagens sem resposta da IA em ordem (DEC-069, DEC-078) |
+| `13_comandos.sql` | Os comandos 10 e 12 com a mensagem do lote na fila e as recusas que o Projeto lê (DEC-080) |
+| `14_conversas.sql` | As conversas, do que chega ao que sai: o 20, o 21, o 22 e o 23 (DEC-083) |
+| `15_ordens_e_reserva.sql` | A reserva ligada até a chave do Claude, as mensagens sem resposta de volta à IA e as ordens do Jean (DEC-084, DEC-085) |
+| `16_parecer.sql` | O pedir parecer (o 14) e os dados do parecer (o 40): a IA só lê os campos e a comparação; as citações vão à parte (DEC-087) |
+| `17_prazos_e_resumo.sql` | Os prazos (o 41), o resumo (o 31) e a preferência de aviso (o 30) (DEC-088) |
+| `18_janela_e_digitando.sql` | A iniciativa (o lote, o lembrete) espera a janela e o horário; a resposta e a resposta fixa saem fora deles, mas não com a missão pausada nem com o "parar tudo"; o tempo do "digitando..." (4, 8 e 20 segundos); o "mudar janela": a missão que não existe, as janelas que não valem, a encerrada, a fila reavaliada e a ordem com o código (trava 2, trava 29, DEC-093, DEC-094) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |
