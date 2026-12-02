@@ -55,7 +55,7 @@ export function perigos(w) {
     // As ferramentas do 18 que chamam outro workflow (ADR 0009, DEC-108, DEC-126): a "Buscar empresas", que chama o 07, e
     // a "Pesquisar na internet", que chama o 08; nada mais.
     if (num === 18 && n.type === '@n8n/n8n-nodes-langchain.toolWorkflow'
-        && (!FERRAMENTAS_18[n.name] || !chama((n.parameters || {}).workflowId, FERRAMENTAS_18[n.name])))
+        && (!Object.hasOwn(FERRAMENTAS_18, n.name) || !chama((n.parameters || {}).workflowId, FERRAMENTAS_18[n.name])))
       out.push(`o nó "${n.name}" do 18 chama outro workflow que não o ${BUSCA} nem o ${PESQUISA}`);
     // O 07 (a busca) e o 08 (a pesquisa) não usam o banco: o que o Projeto pede por eles não grava nada (trava 38).
     if ((num === 7 || num === 8) && /postgres/i.test(n.type || '')) out.push(`o nó "${n.name}" do 0${num} usa o banco (trava 38)`);

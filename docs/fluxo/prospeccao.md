@@ -85,7 +85,7 @@ flowchart TD
   PD --> CM["Comando criar missão (o 10)"]
 ```
 
-- **A fonte** (DEC-100, DEC-108): a **SerpAPI**, no Google Maps, pelo workflow 07, o único que a chama. No Projeto, é
+- **A fonte** (DEC-100, DEC-108): a **SerpAPI**, no Google Maps, pelo workflow 07 (o 08, a pesquisa geral na internet, é o outro que a chama, DEC-126). No Projeto, é
   a ferramenta só de leitura "Buscar empresas", no conector da leitura (o 18), que só chama o 07 e não grava nada.
   Pelo WhatsApp, o 17 chama o mesmo 07 (DEC-109).
 - **O que a lista traz:** o nome, o bairro, a nota, as avaliações, o telefone público, o identificador do lugar, o site
@@ -229,6 +229,7 @@ flowchart TD
 | --- | --- | --- |
 | Pesquisa do nicho e busca (Projeto) | a web, a "Buscar empresas", o estado | nada |
 | Busca e "pega as primeiras" (WhatsApp) | a SerpAPI (o 07), `buscas`, `roteiros` | `buscas` (7 dias) |
+| Pesquisa na internet (Projeto e WhatsApp) | a SerpAPI (o 08); o termo da pesquisa sai para a SerpAPI e o Google | nada (DEC-126) |
 | Criar missão | `bloqueios`, `nao_responder`, `contatos` (missão ativa), `sem_interesse`, `numeros_citados`, `roteiros` | `missoes` (o papel, o negócio, o apelido, o ritmo, o roteiro), `roteiros` (a versão nova), `contatos` (a versão da abertura), `lotes`, `mensagens` |
 | Envio a frio | a janela, o ritmo, as travas de sempre | `mensagens` |
 | Resposta | o manual de prospecção, o roteiro do contato, a missão, só esta conversa | `mensagens`, `contatos` (o estado), `sem_interesse` |

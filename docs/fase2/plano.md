@@ -32,7 +32,7 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 ```mermaid
 flowchart LR
     J["Jean no Projeto<br/>Maria Luísa"] -->|"os 9 comandos, pelo execute_workflow (aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
-    J -->|"conector da leitura: as 3 ferramentas do 18"| N
+    J -->|"conector da leitura: as 4 ferramentas do 18"| N
     N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto ml<br/>esquema ml")]
     N -->|"18: usuário ml_leitura<br/>só as 2 funções de leitura"| B
     N -->|"token só da instância"| E["Evolution dela<br/>projeto ml do Dokploy"]
@@ -327,6 +327,7 @@ no banco** (DEC-037), como no Toada.
 | 04 - Sistema - Vigiar o número | A cada 5 minutos; ligado desde a DEC-080 (o token da instância já está na credencial) | a Evolution, só a rota da instância (`connectionState`) | `estado_geral` (pela `ml.conferir_numero`: sem resposta, só cai na segunda vez seguida); quando muda, chama o 30; fora do ar, nada sai da fila (trava 12) |
 | 05 - Sistema - Voltar à IA | De hora em hora, só com a reserva ligada ou a IA parada (DEC-069); **ligado** desde a DEC-084 (a reserva começa ligada até a chave do Claude) | `estado_geral` | uma chamada mínima ao Claude (Haiku 5.5) e, com a IA parada, à OpenAI (`gpt-6-luna`); se responder, `estado_geral` (pela `ml.marcar_reserva` e `ml.marcar_ia_parada`) e chama o 30; as "sem resposta da IA" (`ml.retomar_sem_resposta_ia`, a mais nova de cada contato) vão de novo ao 21 (DEC-085) |
 | 06 - Sistema - Perguntar à IA | Chamado pelo 21 e pelo 17 | `estado_geral` (a reserva) | a IA do texto num lugar só (DEC-085): o Claude (Sonnet 5.5) ou, na reserva, a OpenAI (`gpt-6.2-sol`), sem ferramentas, a resposta no JSON do esquema; `estado_geral` (a reserva e a parada), `uso_ia` (pela `ml.somar_uso`); chama o 30 na reserva, na parada e nos 80% |
+| 08 - Sistema - Pesquisar na internet | Chamado pelo 18 (a "Pesquisar na internet") e pelo 17 (DEC-126) | a SerpAPI (o Google) | nada; não usa o banco (trava 38) |
 | 07 - Sistema - Buscar empresas | Chamado pelo 18 (a "Buscar empresas") e pelo 17 (DEC-108, DEC-109) | a SerpAPI (o Google Maps) e a Evolution (quem tem WhatsApp, só consulta) | nada; não usa o banco (trava 38) |
 | 10 - Comandos - Criar missão | MCP (Webhook, DEC-071) e o 17 (DEC-085) | `bloqueios`, `contatos`, `numeros_citados`, `nao_responder` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `mensagens` (a do lote, na fila), `comandos` (com as recusas), pela `ml.comando_criar_missao`; o banco normaliza os números e o HMAC sai no n8n; com "aprovar antes", chama o 30 com o código do lote (DEC-080) |
 | 11 - Comandos - Aprovar lote | MCP e o 17 | `lotes` | `lotes`, `missoes`, `mensagens` (descarta as do lote recusado), `comandos` |
@@ -515,7 +516,7 @@ número do próprio Jean, no papel de fornecedor, DEC-049):
    chega e os envios param, mesmo com a preferência "não me avisa"; ao reconectar, voltam.
 5. **As execuções e a Evolution:** a lista de execuções do n8n fica vazia depois dos testes, e o banco da Evolution não
    guarda as mensagens (travas 14 e 19).
-6. **Os comandos, as permissões e o vigia:** o conector "n8n Maria Luísa" não mostra cada comando pelo nome: ele tem as ferramentas gerais do n8n (procurar e ler workflows, rodar um workflow), e cada comando é um workflow rodado pelo `execute_workflow`, em "pedir aprovação a cada uso"; as que criam ou mudam workflow ficam desligadas, e o conector da leitura tem só as 3 ferramentas; cada
+6. **Os comandos, as permissões e o vigia:** o conector "n8n Maria Luísa" não mostra cada comando pelo nome: ele tem as ferramentas gerais do n8n (procurar e ler workflows, rodar um workflow), e cada comando é um workflow rodado pelo `execute_workflow`, em "pedir aprovação a cada uso"; as que criam ou mudam workflow ficam desligadas, e o conector da leitura tem só as 4 ferramentas; cada
    comando pede a aprovação no app; pedir ao Projeto para criar um workflow
    não funciona, porque a ferramenta está desligada no app (trava 25); um workflow de teste criado pelo Jean na tela do
    n8n deixa a Action "Vigiar o n8n" vermelha e, se usar a credencial da Evolution ou ficar com "Available in MCP", é

@@ -11,9 +11,11 @@ Próximo número livre: **DEC-127**.
 02/12/2026. Pedido do Jean.
 
 - **O workflow 08** ("Pesquisar na internet") pesquisa no Google pela SerpAPI (o motor geral, "google"), com a mesma
-  credencial do 07, citada pelo nome e pelo id (DEC-079). Traz até 10 resultados (5 se ele não disser), só com o
-  título, o trecho e o endereço de cada um, e a resposta pronta do Google quando houver. Não usa o banco e não grava
-  nada.
+  credencial do 07, citada pelo nome e pelo id (DEC-079). Traz até 10 resultados (5 se ele não disser), com a posição, o
+  título, o trecho, a data (quando o Google mostra) e o endereço de cada um, e a resposta pronta do Google (o quadro de
+  resposta ou o resumo do painel lateral) quando houver. Não usa o banco e não grava nada. **O que sai:** o termo da
+  pesquisa vai à SerpAPI e ao Google, como na busca de empresas (DEC-100); o Jean não põe ali dado sensível de
+  terceiro.
 - **Pelo Projeto:** a quarta ferramenta do conector da leitura, "Pesquisar na internet", que só chama o 08. **Pelo
   WhatsApp do Jean:** o comando `pesquisar_internet` (o 17 chama o 08, e a IA, numa chamada sem nenhum comando, conta
   o que achou). Sem o "pode": só lê.

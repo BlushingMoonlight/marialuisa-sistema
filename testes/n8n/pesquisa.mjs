@@ -45,6 +45,20 @@ caso('o 18 tem a "Pesquisar na internet", que só chama o 08', () => {
   assert.equal(no(w18, 'Pesquisar na internet').parameters.workflowId.value, 'nome:08 - Sistema - Pesquisar na internet');
   const trocado = copia(w18); no(trocado, 'Pesquisar na internet').parameters.workflowId.value = 'nome:10 - Comandos - Criar missão';
   assert.ok(perigos(trocado).some(p => /chama outro workflow/.test(p)));
+  // A "Buscar empresas" apontando para o 08, e uma ferramenta nova apontando para o 08: reprovadas.
+  const cruzado = copia(w18); no(cruzado, 'Buscar empresas').parameters.workflowId.value = 'nome:08 - Sistema - Pesquisar na internet';
+  assert.ok(perigos(cruzado).some(p => /chama outro workflow/.test(p)));
+  const nova = copia(w18); const x = copia(no(nova, 'Pesquisar na internet')); x.name = 'Outra'; nova.nodes.push(x);
+  assert.ok(perigos(nova).some(p => /"Outra" do 18 chama outro workflow/.test(p)));
+  // (No n8n, o alvo vai pelo código com o nome guardado ao lado; um código trocado com o nome certo passa aqui, e quem
+  // pega é o vigia, que compara o 18 vivo com o git e o desliga.)
+});
+caso('o 08: o Google sem resultado é "nada achado", não falha; o termo mantém R$ e os parênteses', () => {
+  const $ = nome => ({ 'Preparar a pesquisa': mk({ termo: 'x', quantos: 5 }) })[nome];
+  const r = rodar(no(w08, 'Montar o resultado').parameters.jsCode, $, mk({ error: "Google hasn't returned any results for this query." }))[0].json;
+  assert.equal(r.motivo, 'nada_achado');
+  const p = rodar(no(w08, 'Preparar a pesquisa').parameters.jsCode, () => null, mk({ termo: 'motor de cortina R$ 500 (48)', quantos: '3' }))[0].json;
+  assert.equal(p.termo, 'motor de cortina R$ 500 (48)');
 });
 caso('o 17: "pesquisa na internet" roda sem o "pode", e a IA só conta o que achou', () => {
   const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)');
