@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Receber mensagem (20)\n\nRecebe o webhook da instância **maria-luisa** na Evolution (só o evento de mensagem nova). O caminho é o segredo (DEC-047, DEC-071), e o nome da instância também é conferido.\n\n1. Fica só o que o fluxo usa: quem escreveu, a conversa (num grupo, o grupo), o tipo e o texto.\n2. O banco normaliza os números; aqui saem os HMACs (trava 1).\n3. **O número do Jean** (só o exato, em conversa individual) não vai às conversas: as ordens dele pelo WhatsApp entram com o 17.\n4. ml.receber_mensagem decide, na ordem do fluxo: a lista dos que ela não responde, o opt-out, o contato de missão e as palavras fixas. O áudio de um contato é transcrito pela OpenAI e volta.\n5. Depois: a confirmação do opt-out (fora da fila), o 21 (a IA) ou o aviso ao Jean (30).\n\nNão guarda execução: o texto fica só no banco, 6 meses.",
+        "content": "## Receber mensagem (20)\n\nRecebe o webhook da instância **maria-luisa** na Evolution (só o evento de mensagem nova). O caminho é o segredo (DEC-047, DEC-071), e o nome da instância também é conferido.\n\n1. Fica só o que o fluxo usa: quem escreveu, a conversa (num grupo, o grupo), o tipo e o texto.\n2. O banco normaliza os números; aqui saem os HMACs (trava 1).\n3. **O número do Jean** (só o exato, em conversa individual) não vai às conversas: vai ao 17, as ordens dele (DEC-061, DEC-085).\n4. ml.receber_mensagem decide, na ordem do fluxo: a lista dos que ela não responde, o opt-out, o contato de missão e as palavras fixas. O áudio de um contato é transcrito pela OpenAI e volta.\n5. Depois: a confirmação do opt-out (fora da fila), o 21 (a IA) ou o aviso ao Jean (30).\n\nNão guarda execução: o texto fica só no banco, 6 meses.",
         "height": 360,
         "width": 520
       },
@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// O que a Evolution mandou: só o evento de mensagem nova da instância maria-luisa (DEC-047). Fica só o que o fluxo\n// usa; o resto sai. O caminho deste Webhook é o segredo (DEC-071); o nome da instância também é conferido.\nconst b = (($input.first().json || {}).body) || {};\nif (b.event !== 'messages.upsert' || b.instance !== 'maria-luisa') return [];\nconst d = b.data || {};\nconst key = d.key || {};\nif (key.fromMe === true || typeof key.remoteJid !== 'string') return [];\nconst jid = key.remoteJid;\nif (!/@(s\\.whatsapp\\.net|g\\.us|lid)$/.test(jid)) return [];          // status, canal e lista de transmissão: fora\nconst grupo = jid.endsWith('@g.us');\nconst tel = j => (typeof j === 'string' && /@s\\.whatsapp\\.net$/.test(j) ? j.split('@')[0].split(':')[0] : '');\n// O telefone de quem escreveu. Com o identificador interno (LID), vale só o telefone que a Evolution mandar junto;\n// sem ele, a mensagem não vai à IA (DEC-061).\nconst quem = grupo ? [key.participant, key.participantPn, key.participantAlt, key.senderPn] : [jid, key.senderPn, key.remoteJidAlt];\nconst pessoa = quem.map(tel).find(Boolean) || '';\nconst msg = d.message || {};\nlet tipo = 'texto', texto = '';\nif (typeof msg.conversation === 'string') texto = msg.conversation;\nelse if (msg.extendedTextMessage && typeof msg.extendedTextMessage.text === 'string') texto = msg.extendedTextMessage.text;\nelse if (msg.imageMessage) { tipo = 'foto'; texto = String(msg.imageMessage.caption || ''); }\nelse if (msg.audioMessage) tipo = 'audio';\nelse return [];                                                          // figurinha, vídeo, documento, reação: fora\ntexto = texto.slice(0, 20000);\n// A foto e o áudio vêm em base64 (o webhook da instância com \"Base64\" ligado). A foto vai à IA até uns 5 MB (o limite\n// da API); o áudio, até uns 10 MB.\nconst limite = tipo === 'foto' ? 6800000 : 14000000;\nconst base64 = typeof msg.base64 === 'string' && msg.base64.length <= limite ? msg.base64 : '';\nconst mime = String((msg.imageMessage || msg.audioMessage || {}).mimetype || '').split(';')[0].trim();\n// E oss números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nreturn [{ json: { citados: doTexto(texto), grupo, conversa: grupo ? jid : pessoa, pessoa, tipo, texto, base64, mime } }];\n"
+        "jsCode": "// O que a Evolution mandou: só o evento de mensagem nova da instância maria-luisa (DEC-047). Fica só o que o fluxo\n// usa; o resto sai. O caminho deste Webhook é o segredo (DEC-071); o nome da instância também é conferido.\nconst b = (($input.first().json || {}).body) || {};\nif (b.event !== 'messages.upsert' || b.instance !== 'maria-luisa') return [];\nconst d = b.data || {};\nconst key = d.key || {};\nif (key.fromMe === true || typeof key.remoteJid !== 'string') return [];\nconst jid = key.remoteJid;\nif (!/@(s\\.whatsapp\\.net|g\\.us|lid)$/.test(jid)) return [];          // status, canal e lista de transmissão: fora\nconst grupo = jid.endsWith('@g.us');\nconst tel = j => (typeof j === 'string' && /@s\\.whatsapp\\.net$/.test(j) ? j.split('@')[0].split(':')[0] : '');\n// O telefone de quem escreveu. Com o identificador interno (LID), vale só o telefone que a Evolution mandar junto;\n// sem ele, a mensagem não vai à IA (DEC-061).\nconst quem = grupo ? [key.participant, key.participantPn, key.participantAlt, key.senderPn] : [jid, key.senderPn, key.remoteJidAlt];\nconst pessoa = quem.map(tel).find(Boolean) || '';\nconst msg = d.message || {};\nlet tipo = 'texto', texto = '';\nif (typeof msg.conversation === 'string') texto = msg.conversation;\nelse if (msg.extendedTextMessage && typeof msg.extendedTextMessage.text === 'string') texto = msg.extendedTextMessage.text;\nelse if (msg.imageMessage) { tipo = 'foto'; texto = String(msg.imageMessage.caption || ''); }\nelse if (msg.audioMessage) tipo = 'audio';\nelse return [];                                                          // figurinha, vídeo, documento, reação: fora\ntexto = texto.slice(0, 20000);\n// A foto e o áudio vêm em base64 (o webhook da instância com \"Base64\" ligado). A foto vai à IA até uns 5 MB (o limite\n// da API); o áudio, até uns 10 MB.\nconst limite = tipo === 'foto' ? 6800000 : 14000000;\nconst base64 = typeof msg.base64 === 'string' && msg.base64.length <= limite ? msg.base64 : '';\nconst mime = String((msg.imageMessage || msg.audioMessage || {}).mimetype || '').split(';')[0].trim();\n// E oss números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\n// Encaminhada: para o Jean, não é ordem (trava 23). O texto citado numa resposta não entra: fica só o texto dele.\nconst ctx = (msg.extendedTextMessage || msg.imageMessage || msg.audioMessage || {}).contextInfo || d.contextInfo || {};\nconst encaminhado = ctx.isForwarded === true;\nreturn [{ json: { encaminhado, citados: doTexto(texto), grupo, conversa: grupo ? jid : pessoa, pessoa, tipo, texto, base64, mime } }];\n"
       },
       "id": "d42237b1-60dd-41bc-b992-7378f338f640",
       "name": "Ler a mensagem",
@@ -747,6 +747,102 @@
         1540,
         580
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "70991583-9277-4ac2-a53d-c184eb270c26",
+              "leftValue": "={{ $json.eh_jean === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "68f9ac89-cf90-493e-99ab-513c5197de46",
+      "name": "É o Jean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:17 - Comandos - Ordens do Jean (WhatsApp)",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "texto": "={{ $('Ler a mensagem').first().json.texto }}",
+            "tipo": "={{ $('Ler a mensagem').first().json.tipo }}",
+            "encaminhado": "={{ String($('Ler a mensagem').first().json.encaminhado === true) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "encaminhado",
+              "displayName": "encaminhado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "3bd94d51-37ee-4e63-8231-e5d351898d4a",
+      "name": "Ordem do Jean (17)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        760
+      ]
     }
   ],
   "connections": {
@@ -875,6 +971,11 @@
             "node": "Sem o número?",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "É o Jean?",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -963,6 +1064,18 @@
         [
           {
             "node": "Avisar o Jean",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "É o Jean?": {
+      "main": [
+        [
+          {
+            "node": "Ordem do Jean (17)",
             "type": "main",
             "index": 0
           }

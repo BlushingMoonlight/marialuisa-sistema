@@ -277,7 +277,8 @@ O "parar tudo" segura os envios na hora (trava 13).
   Jean recebe o aviso "ordem sua não reconhecida". Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
   Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
 - **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, num formato fixo, com os campos
-  conferidos pelas funções do banco; nada fora disso. O 17 não manda nada a outro número, a não ser pelos comandos, com
+  conferidos pelas funções do banco; nada fora disso. **O que espera o código e o que roda na hora é decidido pelo código do 17, não pela
+  IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código (DEC-085). O 17 não manda nada a outro número, a não ser pelos comandos, com
   as travas deles. Texto encaminhado ou citado é conteúdo de terceiro (trava 23), nunca ordem.
 - **A confirmação técnica:** "criar missão", "aprovar lote", "números que ela não responde", retomar ou encerrar uma
   missão e desligar o "parar tudo" ficam em `ml.ordens_pendentes`, com um código, e só rodam com o "pode" e o código

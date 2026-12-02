@@ -77,7 +77,7 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 
 | Dado | Onde fica | Para onde vai, além dali |
 | --- | --- | --- |
-| O texto das conversas, os campos extraídos e o número dos contatos | O banco `ml`, na VPS da Hostinger, por 6 meses (DEC-025, DEC-064) | A API do Claude, a cada resposta; a OpenAI, só nos dias de reserva (DEC-069); o Projeto do Jean, quando ele precisa, pela "Ler conversa" (DEC-066) |
+| O texto das conversas, os campos extraídos e o número dos contatos | O banco `ml`, na VPS da Hostinger, por 6 meses (DEC-025, DEC-064) | A API do Claude, a cada resposta; a OpenAI, nos dias de reserva (DEC-069) e até a chave do Claude entrar (DEC-084); o Projeto do Jean, quando ele precisa, pela "Ler conversa" (DEC-066) |
 | A foto que o contato manda | Não é guardada | A API do Claude (ou a OpenAI, na reserva), junto com a conversa |
 | O áudio que o contato manda | Não é guardado; fica só o texto | A OpenAI, sempre, para virar texto (DEC-055) |
 | As mensagens no WhatsApp | A Evolution dela não guarda (trava 19) | O WhatsApp (o caminho da própria mensagem) |

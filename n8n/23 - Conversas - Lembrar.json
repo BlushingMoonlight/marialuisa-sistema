@@ -1,10 +1,10 @@
 {
   "name": "23 - Conversas - Lembrar",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "parameters": {
-        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato.\n\n**Fica desligado** até a chave do Claude entrar na credencial (como o 05).",
+        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato.\n\n**Ligado desde a DEC-084:** a IA anda pela OpenAI (a reserva) até a chave do Claude entrar.",
         "height": 260,
         "width": 520
       },
@@ -141,6 +141,40 @@
         440,
         300
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "97cf5a7e-9954-4590-b54f-da4e48a5cc88",
+              "leftValue": "={{ !!$json.contato_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6552d1cf-f206-43bc-9061-e5e0bafc760e",
+      "name": "Tem quem lembrar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        330,
+        460
+      ]
     }
   ],
   "connections": {
@@ -159,11 +193,23 @@
       "main": [
         [
           {
-            "node": "Perguntar à IA (21)",
+            "node": "Tem quem lembrar?",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Tem quem lembrar?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à IA (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

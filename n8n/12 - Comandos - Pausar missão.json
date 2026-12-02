@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Pausar missão (comando 12)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe a missão, a ação (pausar, retomar ou encerrar) e, ao encerrar, se agradece, os escolhidos e o texto do agradecimento.\n\nml.comando_pausar_missao: pausa, retoma ou encerra; ao encerrar agradecendo, o agradecimento entra na fila para quem respondeu, menos os escolhidos, e sai pelas travas de sempre. Encerrar agradecendo sem o texto é recusado (DEC-080).",
+        "content": "## Pausar missão (comando 12)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe a missão, a ação (pausar, retomar ou encerrar) e, ao encerrar, se agradece, os escolhidos e o texto do agradecimento.\n\nml.comando_pausar_missao: pausa, retoma ou encerra; ao encerrar agradecendo, o agradecimento entra na fila para quem respondeu, menos os escolhidos, e sai pelas travas de sempre. Encerrar agradecendo sem o texto é recusado (DEC-080).\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
         "height": 320,
         "width": 480
       },
@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\nconst numeroInterno = v => (/^[0-9]{1,18}$/.test(String(v ?? '')) ? String(v) : '');\nconst simNao = v => (v === true || v === 'true' || v === 'sim' ? 'true' : (v === false || v === 'false' || v === 'não' || v === 'nao' ? 'false' : ''));\nconst b = (($input.first().json || {}).body) || {};\nconst escolhidos = (Array.isArray(b.escolhidos) ? b.escolhidos : []).slice(0, 500).map(numeroInterno).filter(Boolean);\nreturn [{ json: { missao_id: numeroInterno(b.missao_id), acao: texto(b.acao, 20).trim().toLowerCase(), agradecer: simNao(b.agradecer),\n  escolhidos: JSON.stringify(escolhidos), mensagem: texto(b.mensagem, 5000) } }];\n"
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\nconst numeroInterno = v => (/^[0-9]{1,18}$/.test(String(v ?? '')) ? String(v) : '');\nconst simNao = v => (v === true || v === 'true' || v === 'sim' ? 'true' : (v === false || v === 'false' || v === 'não' || v === 'nao' ? 'false' : ''));\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nconst escolhidos = (Array.isArray(b.escolhidos) ? b.escolhidos : []).slice(0, 500).map(numeroInterno).filter(Boolean);\nreturn [{ json: { missao_id: numeroInterno(b.missao_id), acao: texto(b.acao, 20).trim().toLowerCase(), agradecer: simNao(b.agradecer),\n  escolhidos: JSON.stringify(escolhidos), mensagem: texto(b.mensagem, 5000) } }];\n"
       },
       "id": "acc9cb2b-2d7d-4f90-89bb-d03528c8724f",
       "name": "Preparar o pedido",
@@ -68,6 +68,26 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "ae013752-7ebb-41da-a3e7-47ca681e22d4",
+      "name": "Receber do 17",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        520
+      ]
     }
   ],
   "connections": {
@@ -92,6 +112,17 @@
           }
         ]
       ]
+    },
+    "Receber do 17": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -101,6 +132,7 @@
     "saveManualExecutions": false,
     "timezone": "America/Sao_Paulo",
     "availableInMCP": true,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "callerPolicy": "workflowsFromSameOwner"
   }
 }
