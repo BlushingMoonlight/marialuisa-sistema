@@ -55,4 +55,27 @@ caso('o ajuste que vira outro comando descarta a ordem que esperava', () => {
   assert.equal(r.acao, 'rodar'); assert.equal(r.descartar, true);
   assert.match(w17.nodes.find(x => x.name === 'Marcar o ponto').parameters.query, /descartar_pendentes/);
 });
+caso('a segunda passada: os números de verdade, o ajuste da lista, a origem do ajuste, o emoji e o "ficou de lado"', () => {
+  const avulso = num => ({ briefing: { tipo_lote: 'recado' }, contatos: [{ tipo: 'pessoa', nome: '', numero: num }], mensagem: 'oi' });
+  for (const t of ['manda pro 11 98765-' + '4321 2 vezes', 'às 14:30 11 98765-' + '4321 manda oi', 'manda pro +55 (11) 9 8765 - ' + '4321 oi', 'manda pro 011 98765-' + '4321 oi'])
+    assert.equal(entender(t, 'criar_missao', avulso('119876' + '54321')).acao, 'pendente', t);
+  assert.equal(entender('manda pro 11 98765\n' + '4321 oi', 'criar_missao', avulso('119876' + '54321')).acao, 'responder', 'juntou duas linhas');
+  assert.equal(entender('CPF 123.456.' + '789-01, manda oi', 'criar_missao', avulso('123456' + '78901')).acao, 'responder', 'CPF virou telefone');
+  // O ajuste da lista usa o número guardado.
+  const g = { comando: 'nao_responder', campos: { acao: 'incluir', numero: '11987650' + '101' } };
+  const aj = entender('sim, mas põe o rótulo gráfica', 'nao_responder', { acao: 'incluir', rotulo: 'gráfica' }, g);
+  assert.equal(aj.acao, 'pendente', JSON.stringify(aj)); assert.equal(JSON.parse(aj.campos).numero, '11987650' + '101');
+  // A origem que a IA inventa no ajuste de um recado avulso não entra.
+  const ga = { comando: 'criar_missao', campos: { briefing: { tipo_lote: 'recado' }, contatos: [{ tipo: 'pessoa', nome: '', numero: '11987650' + '101' }], mensagem: 'oi' } };
+  const ao = entender('sim, mas fala bom dia', 'criar_missao', { briefing: { tipo_lote: 'recado', origem: 3 }, contatos: [{ contato_id: 5 }], mensagem: 'bom dia' }, ga);
+  assert.ok(!('origem' in JSON.parse(ao.campos).briefing), 'a origem vazou: ' + ao.campos);
+  // O emoji que a conferência do banco retém sai também ("✓ ★"); a mensagem só de emoji pergunta o texto.
+  const em = entender('manda pro 11 99999-' + '1234: ok ✓ ★', 'criar_missao', { ...avulso('119999' + '91234'), mensagem: 'ok ✓ ★' });
+  assert.equal(JSON.parse(em.campos).mensagem, 'ok'); assert.equal(em.sem_emoji, true);
+  assert.match(entender('manda pro 11 99999-' + '1234: 👍', 'criar_missao', { ...avulso('119999' + '91234'), mensagem: '👍' }).texto, /só com emoji/);
+  // "Liguei a secretária" e o "ficou de lado".
+  const contar = (ponto, r) => rodar(no('Contar ao Jean'), nome => ({ 'Ver o resultado': mk({ r }), 'Marcar o ponto': mk(ponto) })[nome], mk({ e: {} }))[0].json.texto;
+  assert.equal(contar({ comando: '10', pedido: JSON.stringify({ briefing: { papel: 'secretaria' } }) }, { feito: true, comando: 'criar_missao' }), 'Liguei a secretária.');
+  assert.match(contar({ comando: '12', pedido: JSON.stringify({ acao: 'pausar' }), descartadas: 1 }, { feito: true, comando: 'pausar_missao' }), /^Pausei a missão\. A ordem que esperava o seu ok ficou de lado/);
+});
 console.log(`Ordens: ${n} casos certos.`);

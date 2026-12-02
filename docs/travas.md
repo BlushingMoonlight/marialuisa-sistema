@@ -431,7 +431,7 @@ estado que vai à IA das ordens. O recado tem até 200 letras e um aviso por con
 a marca de texto de terceiro; e no estado que vai à IA das ordens, só a hora e a urgência (travas 23 e 36). A IA das
 conversas na secretária só tem os estados `respondeu` e `precisa_do_jean`. O teste `22_secretaria.sql` confere. **O recado avulso do Jean** (DEC-125) é a única exceção ao "só nasce quando a
 pessoa escreve": o contato nasce com a origem `indicacao_jean` e a base legal, por um número que o Jean escreveu (o 17
-confere que os dígitos estão na mensagem dele e que não é o número dele), com o sim dele, um de cada vez; nunca de quem pediu para sair, da lista dos que ela não responde ou de outra missão aberta
+confere que o número, com o DDD e válido, está escrito na mensagem dele, num trecho só, e que não é o número dele; o mesmo vale para a lista dos que ela não responde, DEC-147), com o sim dele, um de cada vez; nunca de quem pediu para sair, da lista dos que ela não responde ou de outra missão aberta
 (`ml.preparar_recado_avulso`, o teste `31_recado_avulso.sql`).
 
 **40. Sem Google no n8n: a agenda do Jean só pelo Projeto** (DEC-114, ADR 0009). O n8n dela não tem credencial nem

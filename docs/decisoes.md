@@ -14,7 +14,8 @@ Próximo número livre: **DEC-148**.
   como ajuste, e a ordem continua esperando. "Ver", "ir", "lá" e "faz" soltos deixam de contar como sim; "manda ver",
   "pode ir" e "vai lá" continuam.
 - **O recado avulso e a lista dos que ela não responde** só com o número que o Jean escreveu, com o DDD, num trecho só
-  da mensagem dele: a IA não completa o DDD nem junta dígitos soltos (uma data, uma sala). O "pode" mostra o DDD e o
+  da mensagem dele (os grupos de dígitos seguidos, na mesma linha), e um telefone válido (DDD de 11 a 99, o 9 do
+  celular): a IA não completa o DDD nem junta dígitos soltos (uma data, uma sala, um CPF). O "pode" mostra o DDD e o
   final. Sem a variável do número do Jean, o recado avulso não sai.
 - **O ajuste do recado avulso** ("sim, mas fala bom dia antes") usa o número da ordem guardada.
 - **Recado a quem não está no estado** não espera o "pode": ela pergunta de novo quem é.
@@ -22,13 +23,17 @@ Próximo número livre: **DEC-148**.
 - **O ajuste que vira outro comando** ("sim, mas pausa a missão antes") descarta a ordem que esperava; um "ok" depois
   não a confirma por engano.
 - **O "não" no WhatsApp** recusa a ordem que espera ali, e não a de esquecer pedida pelo Projeto.
-- **O emoji sai da mensagem antes do "pode"**, e o "pode" diz que saiu: o que o Jean aprova é o que sai.
+- **O emoji sai da mensagem antes do "pode"** (o mesmo conjunto que a conferência do banco retém), e o "pode" diz que
+  saiu: o que o Jean aprova é o que sai. A mensagem só de emoji pergunta o texto.
+- **No ajuste,** o que não existia na ordem guardada (uma origem inventada) não entra, e o ajuste da lista usa o número
+  guardado. Quando o ajuste vira outro comando, ela conta que a ordem que esperava ficou de lado.
 - Menores:
   - "liga a secretária" responde "Liguei a secretária";
   - o número inválido na lista tem resposta própria;
   - a IA sabe que os "escolhidos" são os que não recebem o agradecimento;
   - a resposta da IA fora diz que a ordem ficou de lado.
-- O "ok" solto dado a outra mensagem (um aviso, um lembrete) ainda confirma a ordem que espera: é a Q-057.
+- O "ok" solto dado a outra mensagem (um aviso, um lembrete) ainda confirma a ordem que espera: é a Q-057. O joinha
+  ("👍") como resposta ao "pode" é a Q-058.
 - Os testes `40_ordens.sql` e `testes/n8n/ordens.mjs` conferem.
 
 ## DEC-146 — A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências
