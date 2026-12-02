@@ -8,7 +8,7 @@ Próximo número livre: **DEC-093**.
 
 ## DEC-092 — No fim de cada missão, as sugestões para o manual
 
-02/12/2026. Decisão do Jean. O desenho é proposta do Claude (Q-053).
+02/12/2026. Decisão do Jean. O desenho é proposta do Claude; **o "como" a sugestão aprovada vira PR depende da Q-053**.
 
 - No fim de cada missão (o orçamento, a prospecção; na secretária, uma vez por mês), junto com o parecer, ela sugere ao
   Jean o que melhorar no manual, a partir do que aconteceu: até 5 sugestões, cada uma com o trecho e o motivo.

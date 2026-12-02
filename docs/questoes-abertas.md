@@ -37,12 +37,17 @@ consultadas em 02/12/2026:
 
 **Sugestão:** a API de lugares do Google, numa **ferramenta nova só de leitura** ("Buscar empresas") no conector da
 leitura do Projeto (o workflow 18), que não grava nada; ela muda o item 3 do ADR 0009, pelo orquestrador. A chave fica
-numa credencial do n8n, com um teto de gasto no Google Cloud.
+numa credencial do n8n, com um teto de gasto no Google Cloud. Dois cuidados: os termos da Google Maps Platform permitem
+guardar o identificador do lugar e limitam guardar o resto do conteúdo, então a construção confere os termos antes de
+gravar o nome e o telefone no banco; e muitos telefones do Google Maps são fixos, então o servidor confere se o número
+tem WhatsApp antes de mandar.
 
 ### Q-042 — Só empresas, ou pessoas físicas também?
 
-**Sugestão:** só empresas, pelo telefone que a empresa publicou
-para ser procurada; pessoa física fica fora da prospecção (a base legal fica clara, e o risco do "Não me Ligue" cai).
+**Sugestão:** só quem anuncia o serviço publicamente: a
+empresa, ou o profissional liberal que publicou o telefone para ser procurado pelo trabalho (muitos arquitetos, por
+exemplo, são pessoa física ou MEI). O telefone do profissional liberal é dado pessoal: vale o legítimo interesse, com a
+saída na primeira mensagem. Nunca o celular pessoal achado fora disso.
 
 ### Q-043 — O limite por dia e o ritmo
 
@@ -51,11 +56,14 @@ mensagem a frio de um número novo é o que mais leva ao bloqueio, e falam em co
 devagar. **Sugestão:** 15 mensagens a frio por dia na primeira semana, mais 10 por semana sem sinal ruim, teto de 50;
 de 4 a 9 minutos (ao acaso) entre duas; só em dia útil, das 9h às 17h e no horário da empresa; pausa automática com
 3 pedidos de saída no mesmo dia, com o número caído ou com o aviso de bloqueio do WhatsApp. As respostas não contam.
+**O risco, com clareza:** os termos e as diretrizes do WhatsApp proíbem mensagem em massa e automática, e a Evolution
+não é um cliente oficial; o limite diminui a chance, mas não a zera, e o bloqueio pode ser definitivo.
 
 ### Q-044 — Um número ou dois?
 
 **Sugestão:** começar com o mesmo número e o limite baixo; se a prospecção crescer, um
 segundo número da BR DID, só para ela, num segundo celular, para um bloqueio não levar o orçamento e a secretária.
+Com um número só, um bloqueio definitivo leva as três missões juntas.
 
 ### Q-045 — Como ela se apresenta na mensagem a frio?
 
@@ -86,13 +94,17 @@ A DEC-024 deixou a consulta de lado para o orçamento. **Sugestão:** manter
 ### Q-049 — Quem cai na secretária?
 
 **Sugestão:** quem escreve para o número dela e não é contato de uma missão aberta
-(hoje, essa pessoa não recebe resposta). O Jean passa a dar o número dela como o da secretária dele.
+(hoje, essa pessoa não recebe resposta). O Jean passa a dar o número dela como o da secretária dele. O contato da
+secretária fica ativo só por 7 dias depois da última mensagem, para o número poder entrar num orçamento ou numa
+prospecção depois (um número só pode estar numa missão ativa de cada vez).
 
 ### Q-050 — Qual agenda, e o que ela pode fazer nela?
 
-**Sugestão:** a agenda que o Jean usa (dizer qual: a do Google, a
-da Microsoft, outra), por uma credencial do n8n com o acesso mínimo; ela lê só livre e ocupado, propõe até 3
-horários e só marca com o "pode" e o código do Jean (como as ordens do WhatsApp).
+**Sugestão:** a agenda do Google do Jean (se for outra, diga qual), com duas permissões separadas: uma que só lê livre e
+ocupado da agenda principal e outra que só mexe numa agenda "Maria Luísa" criada por ela na conta dele, que ele vê
+junto com a dele. Assim, nem a credencial lê os compromissos dele. Ela propõe até 3 horários; a marcação fica pendente
+por 24 horas e só entra com a confirmação do Jean, com um código de 15 minutos, como as ordens do WhatsApp. Confirmar a
+marcação é um comando novo, que muda a lista fechada do ADR 0009, pelo orquestrador.
 
 ### Q-051 — O comando de lembrete
 
@@ -164,6 +176,16 @@ para o PR no manual.
 - Q-040 → DEC-077 (o WhatsApp dela num celular antigo do Jean)
 
 ## Fontes
+
+- A agenda (Q-050), consultada em 02/12/2026: [as permissões da API da agenda do Google](https://developers.google.com/workspace/calendar/api/auth)
+  (a de só ler livre e ocupado das agendas da própria conta; e a de criar agendas secundárias e mexer só nos eventos
+  delas).
+- O WhatsApp e a mensagem automática (Q-043, Q-044), consultados em 02/12/2026: [as diretrizes de mensagens do
+  WhatsApp](https://www.whatsapp.com/legal/messaging-guidelines) (proíbem a mensagem em massa e a automática) e [os
+  termos de uso para empresas](https://www.whatsapp.com/legal/business-terms).
+- Os termos da Google Maps Platform sobre guardar o conteúdo (Q-041), consultados em 02/12/2026: [os termos
+  específicos do serviço](https://cloud.google.com/maps-platform/terms/maps-service-terms) (o identificador do lugar
+  pode ser guardado; o resto, com limites, conferidos na construção).
 
 - A busca de prospects (Q-041), consultada em 02/12/2026: [os preços da SerpAPI](https://serpapi.com/pricing) e [os
   planos de volume](https://serpapi.com/high-volume); [o uso e os preços da API de lugares do

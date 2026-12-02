@@ -277,7 +277,7 @@ flowchart TD
   DJ -->|"fechar com alguém"| FJ["O Jean fecha, acerta o valor e paga, ele mesmo"]
   FJ --> EN["Pausar missão, encerrando"]
   DJ -->|"não seguir"| EN
-  EN --> SU["Ela sugere o que melhorar no manual, a partir do que aconteceu (DEC-092)"]
+  EN --> SU["Ela sugere o que melhorar no manual, a partir do que aconteceu (DEC-092; a construir, PR 5 da DEC-091)"]
   SU --> CO{"O Jean aprovou alguma sugestão ou corrigiu algo?"}
   CO -->|"sim"| PRM["PR pequeno no manual de orçamento"]
   PRM --> PUB["Merge do orquestrador; a cópia do banco é atualizada"]
@@ -292,7 +292,7 @@ O que a construção decidiu nesta seção (DEC-087): a IA do parecer lê só o 
 conversas; a citação de cada fornecedor (a última mensagem dele com um número, até 200 letras, marcada) vai junto, à
 parte, sem passar pela IA; com as duas IAs fora, o Jean fica sabendo que o parecer não saiu e pede de novo.
 
-**As sugestões para o manual** (DEC-092, trava 34): ao abrir o parecer com o Jean, ela sugere até 5 mudanças no manual
+**As sugestões para o manual** (DEC-092, trava 34; a construir no PR 5 da DEC-091): ao abrir o parecer com o Jean, ela sugere até 5 mudanças no manual
 de orçamento, cada uma com o trecho e o motivo, a partir do que aconteceu (a pergunta que ela não soube responder, o
 pedido que fez gente sair); as que o Jean aprovar viram um PR no manual, como na seção 8 de
 [prospeccao.md](prospeccao.md).

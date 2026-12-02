@@ -533,7 +533,8 @@ número do próprio Jean, no papel de fornecedor, DEC-049):
     bloqueio em silêncio; o Jean tira o número da lista, e ela continua sem escrever para ele, por causa do bloqueio
     (trava 28).
 
-11. **A reserva da IA** (DEC-069): com uma chave do Claude sem crédito (ou o nó forçado a devolver o erro de
+11. **A reserva da IA** (DEC-069; com a reserva ligada desde o começo pela DEC-084, o roteiro testa a volta ao Claude, e a ida
+    à OpenAI fica com os testes do banco): com uma chave do Claude sem crédito (ou o nó forçado a devolver o erro de
     cobrança), o "fornecedor" escreve e a OpenAI responde, com as mesmas travas (o "é robô?" diz que é IA; um texto de
     injeção não muda nada); o Jean recebe o aviso "a OpenAI assumiu"; com a chave boa de volta, o 05 volta ao Claude e
     avisa. Com as duas falhando, a mensagem fica "sem resposta da IA", o Jean é avisado uma vez, e ela é respondida

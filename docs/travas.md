@@ -313,9 +313,10 @@ presença nem retorno que não esteja no manual, e não marca nada na agenda del
 29): a marcação fica pendente no banco até a confirmação, e some em 24 horas sem ela. O lead e o recado vão ao Jean,
 que segue. A conferência de saída continua retendo fechar e pagar (trava 3).
 
-**33. A secretária não abre a vida do Jean** (DEC-091; Q-050). Da agenda, o n8n lê só livre e ocupado (a credencial
-tem só esse acesso e o de criar evento); o título, o lugar e quem está nos compromissos nunca chegam à IA nem ao
-contato. Do Jean, ela diz só o que está no "pode dizer" da secretária; a conferência de saída retém os dados dele
+**33. A secretária não abre a vida do Jean** (DEC-091; Q-050). Da agenda principal do Jean, a credencial tem só a
+permissão de ler livre e ocupado; para marcar, ela tem só a permissão de mexer na agenda que ela mesma criou na conta
+dele (na agenda do Google, são duas permissões separadas). Assim, o título, o lugar e quem está nos compromissos dele
+nunca chegam ao n8n, à IA nem ao contato. Do Jean, ela diz só o que está no "pode dizer" da secretária; a conferência de saída retém os dados dele
 (trava 4). O recado ao Jean vai marcado como texto de terceiro (trava 23).
 
 **34. A sugestão para o manual só vira regra por PR** (DEC-092). No fim de cada missão (e uma vez por mês na

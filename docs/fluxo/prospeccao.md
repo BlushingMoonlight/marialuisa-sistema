@@ -51,7 +51,9 @@ Nada sai antes do briefing fechado (DEC-004). Além do que o orçamento pergunta
 - **Em nome de quem:** na prospecção, ela sempre diz para quem fala, na primeira mensagem (seção 4): é o negócio do
   briefing (DEC-032). Ela não fala do Jean como pessoa, a não ser o que estiver no "pode dizer" (DEC-018).
 - **O manual do negócio:** cada negócio tem o seu trecho de manual (o que ele vende, para quem, o que pode prometer, o
-  que nunca promete). Sem o trecho do negócio no manual, ela não cria a missão e diz ao Jean o que falta.
+  que nunca promete), com os fatos copiados do repositório do negócio por PR (DEC-019); na AVX, as frases de redação
+  fechada do padrão de marca dela (o `CLAUDE.md` do `avxautomacao`) entram como estão. Sem o trecho do negócio no
+  manual, ela não cria a missão e diz ao Jean o que falta.
 
 ## 3. A busca dos prospects (no Projeto)
 
@@ -73,8 +75,14 @@ flowchart TD
   empresa do Google Maps, o nome, o telefone público, o site, o endereço e o horário. Ela roda por uma **ferramenta nova
   só de leitura** ("Buscar empresas"), no conector da leitura do Projeto, que não grava nada. A alternativa é a
   **SerpAPI** (o mesmo Google Maps, raspado). As duas estão comparadas na Q-041, com o preço e a data.
-- **Só empresas, pelo contato público** (Q-042): o telefone que a empresa publicou para ser procurada. Pessoa física
-  fica fora da prospecção.
+- **Só quem anuncia o serviço publicamente** (Q-042): a empresa, ou o profissional liberal que publicou o telefone
+  para ser procurado pelo trabalho (o perfil no Google Maps, o site). O telefone de um profissional liberal é dado
+  pessoal: vale o legítimo interesse, com a saída na primeira mensagem. Nunca o celular pessoal achado fora disso.
+- **O número precisa ter WhatsApp:** muitos telefones do Google Maps são fixos. Antes de mandar, o servidor confere,
+  pela rota da instância dela na Evolution, se o número tem WhatsApp; sem ele, o contato fica fora, sem mensagem.
+- **O que pode ficar guardado da busca** (Q-041): os termos da Google Maps Platform permitem guardar o identificador do
+  lugar e limitam guardar o resto do conteúdo; a construção confere os termos antes de gravar o nome e o telefone do
+  Google no banco por 6 meses.
 - **A origem e a base legal de cada contato** (trava 18): a origem é `pesquisa`, com o detalhe ("Google Maps, perfil da
   empresa", e o endereço da página); a base legal é o **legítimo interesse** (LGPD, art. 7º, IX), para uma oferta
   ligada à atividade da própria empresa, com a saída na primeira mensagem (trava 31). O teste de proporcionalidade do
@@ -131,6 +139,9 @@ A sugestão (Q-043), para o Jean ajustar:
 - O lembrete (um só, como no orçamento) conta no limite, porque também é a frio.
 - **Um número ou dois** (Q-044): a sugestão é começar com o mesmo número e o limite baixo; se a prospecção crescer,
   um segundo número da BR DID, só dela, para o bloqueio de um não levar o outro.
+- **O risco, com clareza:** os termos e as diretrizes do WhatsApp proíbem mensagem em massa e automática, e a Evolution
+  não é um cliente oficial. O limite e o ritmo diminuem a chance, mas não a zeram: o bloqueio pode ser definitivo, e,
+  com um número só, leva junto o orçamento e a secretária. É o risco que o Jean aceitou na DEC-020, agora maior.
 
 ## 6. A conversa (no n8n)
 
@@ -155,8 +166,10 @@ flowchart TD
   horário e o melhor jeito de falar com ele, e avisa o Jean na hora (o aviso de lead segue a preferência da missão,
   como os outros, DEC-088). Ela **não marca reunião pelo Jean** nem promete prazo de retorno: quem segue é ele (trava
   32). Quando a secretária tiver a agenda (Q-050), ela pode propor horários livres.
-- **O resumo do lead** vai no aviso e na "Ler estado": o nome da empresa, o que ela quer e o melhor horário, em até
-  200 letras, escrito pela IA a partir dos campos (trava 10), sem o texto da conversa.
+- **O resumo do lead** vai no aviso e na "Ler estado" montado só com campos fixos: o nome da empresa (da busca, não da
+  conversa), o que ela quer, de uma lista fechada (proposta, preço, reunião, visita, outro) e o melhor horário, numa
+  forma fixa (o dia e a hora). Nada escrito pelo prospect vai para lá: o texto dele fica só na "Ler conversa", marcado
+  como texto de terceiro (trava 23).
 - **"Não tenho interesse"** (Q-046) não é a palavra de saída: ela agradece e encerra o contato naquela missão
   (`sem_interesse`), sem lembrete; o número não volta numa prospecção do mesmo negócio por 6 meses.
 - **Preço, prazo, contrato:** só o que estiver no manual do negócio; o resto, o Jean responde. Fechar é sempre do Jean
