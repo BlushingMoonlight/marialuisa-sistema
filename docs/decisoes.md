@@ -22,6 +22,11 @@ Próximo número livre: **DEC-126**.
 - **O que continua valendo:** quem pediu para sair, quem está na lista dos que ela não responde e quem está noutra
   missão aberta são recusados; a mesma mensagem ao mesmo número em 30 minutos não sai de novo (trava 35); a
   conferência de saída (sem emoji, sem se dizer humana, sem fechar) vale como sempre.
+- **A trava técnica do número** (trava 39): o 17 só aceita o número que está escrito na mensagem do Jean (os dígitos
+  dele aparecem no texto) e nunca o número do próprio Jean; o contato nasce "a contatar" e só passa a "contatado"
+  quando a mensagem sai.
+- **A hora:** o recado avulso sai na hora em que o Jean manda, como os outros recados dele (DEC-026, DEC-097), e não
+  leva o texto de como sair (é um recado dele, não uma prospecção); o opt-out vale do mesmo jeito.
 - **A brincadeira com uma empresa pode**, a pedido do Jean, sem ofender ninguém, sem mentir sobre quem ela é (a
   assistente do Jean) e sem se passar por outra pessoa. Isso está nas regras da IA das ordens.
 - Os testes `31_recado_avulso.sql` e `testes/n8n/recado_avulso.mjs` conferem; o teste 26 da etapa 6 é o do Jean.

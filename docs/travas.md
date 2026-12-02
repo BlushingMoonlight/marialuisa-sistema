@@ -395,8 +395,8 @@ ferramenta no 18, e o vigia desliga. A lista traz só o que a empresa publicou n
 continua com o "pode" do Jean (trava 29), o ritmo dele (trava 30), a saída na abertura (trava 31) e o roteiro já
 aprovado (trava 37). O teste `21_busca.sql` confere.
 
-**39. A secretária só atende quem escreveu e só passa recado** (DEC-103, DEC-110). Ela não procura ninguém: o
-contato dela só nasce quando a pessoa escreve (`ml.entrar_na_secretaria`, pelo 20), em conversa individual, fora de
+**39. A secretária só atende quem escreveu e só passa recado** (DEC-103, DEC-110, DEC-125). Ela não procura
+ninguém: o contato dela só nasce quando a pessoa escreve (ou, a exceção abaixo, pelo recado avulso do Jean) (`ml.entrar_na_secretaria`, pelo 20), em conversa individual, fora de
 uma missão aberta, com a secretária ligada, nunca de quem pediu para sair (trava 1), e com a origem `procurou_o_jean`
 e a base legal (trava 18). Ela é uma só, e o "criar missão" da secretária recusa contatos e mensagem
 (`secretaria_sem_contatos`). Desligada, quem ela atendia volta a ser de fora. O contato fica ativo 7 dias depois da última
@@ -406,8 +406,8 @@ estado que vai à IA das ordens. O recado tem até 200 letras e um aviso por con
 (`ml.gravar_recado`); no aviso, ele vai marcado como de quem escreveu e sem os sinais (trava 36); na "Ler estado", com
 a marca de texto de terceiro; e no estado que vai à IA das ordens, só a hora e a urgência (travas 23 e 36). A IA das
 conversas na secretária só tem os estados `respondeu` e `precisa_do_jean`. O teste `22_secretaria.sql` confere. **O recado avulso do Jean** (DEC-125) é a única exceção ao "só nasce quando a
-pessoa escreve": o contato nasce com a origem `indicacao_jean` e a base legal, por um número que o Jean escreveu, com o
-sim dele, um de cada vez; nunca de quem pediu para sair, da lista dos que ela não responde ou de outra missão aberta
+pessoa escreve": o contato nasce com a origem `indicacao_jean` e a base legal, por um número que o Jean escreveu (o 17
+confere que os dígitos estão na mensagem dele e que não é o número dele), com o sim dele, um de cada vez; nunca de quem pediu para sair, da lista dos que ela não responde ou de outra missão aberta
 (`ml.preparar_recado_avulso`, o teste `31_recado_avulso.sql`).
 
 **40. Sem Google no n8n: a agenda do Jean só pelo Projeto** (DEC-114, ADR 0009). O n8n dela não tem credencial nem
