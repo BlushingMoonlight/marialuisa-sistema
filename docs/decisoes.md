@@ -4,7 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-143**.
+Próximo número livre: **DEC-144**.
+
+## DEC-143 — O acabamento automático do tom
+
+02/12/2026. Pedido do Jean. Depois da resposta da IA, antes de gravar (o 21, as conversas) ou de mandar ao Jean (o 17,
+as respostas que a IA escreve a ele), um acabamento fixo, escrito em código, deixa o texto mais perto do guia de tom
+(`docs/pesquisa/vendas/tom_whatsapp.md`, DEC-127):
+
+- **as construções formais viram as do guia:** "estou" e "está" viram "tô" e "tá"; "para" vira "pra" (e "para o"
+  vira "pro"); "gostaria de" vira "queria"; "por gentileza", "por favor"; "no momento", "agora"; "referente a" e
+  "a respeito de", "sobre"; "agradeço pelo retorno", "obrigada pelo retorno"; "poderíamos", "a gente pode"; "caso
+  queira", "se quiser"; "solicitar", "pedir"; "verificar", "ver"; "Olá", "Oi"; "Entendido", "Entendi"; "não será
+  possível", "não vai dar pra"; "comparecer", "ir"; "entrando em contato", "falando com você";
+- **a mensagem longa** (mais de 200 letras) vira até três curtas, sempre entre frases inteiras;
+- **às vezes começa com minúscula:** numa a cada três mensagens, escolhida pelo próprio texto (a mesma resposta sai
+  sempre igual), e só quando a primeira palavra é uma palavra comum da lista (nunca um nome, uma sigla ou um número);
+- **sai sem o ponto final** em cada mensagem.
+
+Não mexe em número, preço, hora, data, endereço (com ou sem https), e-mail, nome nem no que está entre aspas (o que
+alguém disse); não quebra nem tira o ponto depois de uma abreviação ("Sr.", "Av."); "no momento" só vira "agora" no
+fim da frase ("no momento da entrega" fica); "para" como verbo ("ele para o serviço") fica. No 17, o relato ao Jean
+vai numa mensagem só: só as trocas e o ponto final, sem quebrar. Não inventa erro de digitação e não tira a frase de que ela
+é uma IA (DEC-007, DEC-033). Os limites fixos continuam no servidor: o que vem com emoji, ":", "—", "–" ou «» é trocado
+ou retido na fila, como antes (`ml.limpar_tom` e a conferência de saída). O texto que o Jean aprova no "pode" (a
+primeira mensagem, um recado, um agradecimento) sai exatamente como ele viu: o acabamento é só da resposta da IA. O
+mesmo bloco está no 21 e nos três nós do 17 que levam texto da IA; o `testes/n8n/tom.mjs` confere que são iguais e
+traz os 5 exemplos de antes e depois.
 
 ## DEC-142 — "Esquece o fulano"
 

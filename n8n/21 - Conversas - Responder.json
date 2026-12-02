@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Responder (21)\n\nA IA das conversas. Chamado pelo 20 (nova: a mensagem que acabou de chegar), pelo 22 (escrever de novo a resposta que ficou mais de 24 horas na fila), pelo 23 (lembrar) e pelo 05 (as mensagens que ficaram sem resposta da IA).\n\n1. Na mensagem que acabou de chegar (o modo \"nova\", só do 20), ela espera 9 segundos de silêncio antes (DEC-122), e a ml.quem_responde diz se esta execução responde e por qual mensagem: a da mensagem mais nova, lendo todas; ou a da foto que veio até 6 segundos antes de um texto, que responde pelos dois com a imagem. As outras param. Depois, ml.contexto_da_resposta: o manual, o briefing (sem dado do Jean) e só esta conversa; nada a fazer, para.\n2. O pedido: as regras, o manual e o briefing como instrução; a conversa num bloco marcado como texto de terceiro (trava 23); a foto junto; a resposta num JSON fixo; a resposta pode vir em até três mensagens, separadas por uma linha em branco, que o banco guarda como mensagens na ordem (ml.enfileirar_resposta, DEC-127).\n3. O 06 pergunta à IA (o Claude ou, na reserva, a OpenAI; DEC-069, DEC-085).\n4. ml.gravar_resposta: a resposta vai para a fila (o 22 confere e manda), os campos e o estado; \"quer fechar\" e \"precisa do Jean\" avisam. Na secretária, ml.gravar_recado anota o recado (nome, assunto até 200 letras, urgência) e o 30 avisa o Jean (DEC-110). O pedido de horário é recado, com a sugestão da pessoa: a agenda do Jean só passa pelo Projeto (DEC-114). As duas IAs fora: a mensagem fica \"sem resposta da IA\", e o 05 a manda de novo. Os sinais da IA (pediu para sair, compromisso, perguntou se é IA) só valem a favor da segurança: bloqueiam, retêm ou põem a resposta fixa (DEC-118). Na prospecção, a IA lê também o manual de vendas e o do negócio (DEC-128), e quando o lead aceita um horário preenche a ficha de passagem (ml.gravar_ficha), que o 30 manda ao Jean com o checklist da reunião (DEC-137). O tempo (DEC-139): a IA recebe a data e a hora de Brasília, com o dia da semana e o ano, cada mensagem com o dia, a hora e quanto tempo depois veio a resposta, e há quanto tempo cada lado escreveu pela última vez. Quem volta (DEC-140): na secretária, as conversas anteriores do número noutras missões vão dentro do bloco de terceiro.",
+        "content": "## Responder (21)\n\nA IA das conversas. Chamado pelo 20 (nova: a mensagem que acabou de chegar), pelo 22 (escrever de novo a resposta que ficou mais de 24 horas na fila), pelo 23 (lembrar) e pelo 05 (as mensagens que ficaram sem resposta da IA).\n\n1. Na mensagem que acabou de chegar (o modo \"nova\", só do 20), ela espera 9 segundos de silêncio antes (DEC-122), e a ml.quem_responde diz se esta execução responde e por qual mensagem: a da mensagem mais nova, lendo todas; ou a da foto que veio até 6 segundos antes de um texto, que responde pelos dois com a imagem. As outras param. Depois, ml.contexto_da_resposta: o manual, o briefing (sem dado do Jean) e só esta conversa; nada a fazer, para.\n2. O pedido: as regras, o manual e o briefing como instrução; a conversa num bloco marcado como texto de terceiro (trava 23); a foto junto; a resposta num JSON fixo; a resposta pode vir em até três mensagens, separadas por uma linha em branco, que o banco guarda como mensagens na ordem (ml.enfileirar_resposta, DEC-127).\n3. O 06 pergunta à IA (o Claude ou, na reserva, a OpenAI; DEC-069, DEC-085).\n4. ml.gravar_resposta: a resposta vai para a fila (o 22 confere e manda), os campos e o estado; \"quer fechar\" e \"precisa do Jean\" avisam. Na secretária, ml.gravar_recado anota o recado (nome, assunto até 200 letras, urgência) e o 30 avisa o Jean (DEC-110). O pedido de horário é recado, com a sugestão da pessoa: a agenda do Jean só passa pelo Projeto (DEC-114). As duas IAs fora: a mensagem fica \"sem resposta da IA\", e o 05 a manda de novo. Os sinais da IA (pediu para sair, compromisso, perguntou se é IA) só valem a favor da segurança: bloqueiam, retêm ou põem a resposta fixa (DEC-118). Na prospecção, a IA lê também o manual de vendas e o do negócio (DEC-128), e quando o lead aceita um horário preenche a ficha de passagem (ml.gravar_ficha), que o 30 manda ao Jean com o checklist da reunião (DEC-137). O tempo (DEC-139): a IA recebe a data e a hora de Brasília, com o dia da semana e o ano, cada mensagem com o dia, a hora e quanto tempo depois veio a resposta, e há quanto tempo cada lado escreveu pela última vez. Quem volta (DEC-140): na secretária, as conversas anteriores do número noutras missões vão dentro do bloco de terceiro.\n\n**O acabamento do tom** (DEC-143): depois da IA, o nó \"Acabar o tom\" troca as construções formais pelas do guia, quebra a mensagem longa em até três curtas, às vezes começa com minúscula e tira o ponto final de cada mensagem, sem mexer em número, preço, hora, endereço nem nome.",
         "height": 360,
         "width": 520
       },
@@ -272,7 +272,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        1320,
+        1540,
         220
       ],
       "credentials": {
@@ -711,6 +711,19 @@
         1760,
         -180
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// <acabamento> O acabamento do tom (DEC-143): o mesmo bloco no 21 e no 17 (o testes/n8n/tom.mjs confere que são iguais).\n// Depois da resposta da IA, antes de gravar ou mandar: troca as construções formais pelas do guia de tom, quebra a\n// mensagem longa em até três curtas, às vezes começa com minúscula (só nas palavras comuns da lista) e tira o ponto\n// final de cada mensagem. Nunca mexe em número, preço, hora, endereço nem nome, e não inventa erro de digitação.\nconst acabar = (texto, opcoes = {}) => {\n  // No 17, o relato ao Jean (a leitura, a pesquisa) vai numa mensagem só: sem quebrar nem juntar (quebrar: false).\n  const comQuebra = opcoes.quebrar !== false;\n  const t0 = String(texto == null ? '' : texto).trim();\n  if (!t0) return t0;\n  const MAIUSC = (orig, novo) => (/^[A-ZÀ-Ý]/.test(orig) ? novo.charAt(0).toUpperCase() + novo.slice(1) : novo);\n  const ART = { a: '', ao: 'o ', 'à': 'a ', aos: 'os ', 'às': 'as ', de: '', do: 'o ', da: 'a ', dos: 'os ', das: 'as ' };\n  // As fronteiras de palavra com acento (o \\b do JavaScript não entende \"está\" nem \"olá\"): aqui, \\b marca o começo\n  // e \\B o fim de uma palavra, trocados antes de virar expressão.\n  const P = (fonte, flags = 'giu') => new RegExp(fonte.replace(/\\\\b/g, '(?<![\\\\p{L}\\\\p{N}])').replace(/\\\\B/g, '(?![\\\\p{L}\\\\p{N}])'), flags);\n  const TROCAS = [\n    [P('\\\\bpor gentileza\\\\B'), () => 'por favor'],\n    [P('\\\\bgostaria de\\\\B'), () => 'queria'],\n    // \"No momento\" só no fim da frase ou antes de \"não\", \"tô\" e \"tá\" (\"no momento da entrega\" fica).\n    [P('\\\\bno momento(?=\\\\s*[,.!?]|\\\\s*$|\\\\s+(?:não|tô|tá|estou|está)\\\\B)'), () => 'agora'],\n    [P('\\\\breferente (a|ao|à|aos|às) '), (m, a) => 'sobre ' + ART[a.toLowerCase()]],\n    [P('\\\\ba respeito (de|do|da|dos|das) '), (m, a) => 'sobre ' + ART[a.toLowerCase()]],\n    [P('^entendido\\\\B', 'iu'), () => 'entendi'],\n    [P('^olá\\\\B', 'iu'), () => 'oi'],\n    [P('\\\\bentrando em contato\\\\B'), () => 'falando com você'],\n    [P('\\\\bnão será possível\\\\B'), () => 'não vai dar pra'],\n    [P('\\\\bcomparecer\\\\B'), () => 'ir'],\n    [P('\\\\bagradeço (?:muito |imensamente )?(?:pelo|o) retorno\\\\B'), () => 'obrigada pelo retorno'],\n    [P('\\\\bvocê poderia(?= (?:me|nos|mandar|passar|enviar|confirmar|ver|dizer|falar|explicar)\\\\B)'), () => 'você consegue'],\n    [P('\\\\bpoderíamos\\\\B'), () => 'a gente pode'],\n    [P('\\\\bnós vamos\\\\B'), () => 'a gente vai'],\n    [P('\\\\bnós podemos\\\\B'), () => 'a gente pode'],\n    [P('\\\\bcaso (?:você )?queira\\\\B'), () => 'se quiser'],\n    [P('\\\\bcaso (?:você )?precise\\\\B'), () => 'se precisar'],\n    [P('\\\\bsolicitar\\\\B'), () => 'pedir'],\n    [P('\\\\bverificar\\\\B'), () => 'ver'],\n    [P('\\\\bestou\\\\B'), () => 'tô'],\n    [P('\\\\bestá\\\\B'), () => 'tá'],\n    // \"Para\" como verbo (\"ele para o serviço\") fica.\n    [P('(?<!(?:ele|ela|eles|elas|isso|não|que|quem|ninguém|tudo) )\\\\bpara (o|os)\\\\B'), (m, a) => 'pr' + a.toLowerCase()],\n    [P('(?<!(?:ele|ela|eles|elas|isso|não|que|quem|ninguém|tudo) )\\\\bpara (a|as)\\\\B'), (m, a) => 'pr' + a.toLowerCase()],\n    [P('(?<!(?:ele|ela|eles|elas|isso|não|que|quem|ninguém|tudo) )\\\\bpara (?=(?:um|uma|você|vocês|mim|ele|ela|eles|elas|isso|esse|essa|esses|essas|a gente|outro|outra|outros|outras|lá|cá|depois|amanhã|hoje|quando|que|onde|semana|segunda|terça|quarta|quinta|sexta|sábado|domingo|[a-zà-ú]+(?:ar|er|ir))\\\\B)'), () => 'pra '],\n    [/(?:^|\\n)\\s*atenciosamente,?\\s*$/i, () => ''],\n  ];\n  // Fica como veio: o endereço (com ou sem https), o e-mail e o que está entre aspas (o que alguém disse).\n  const trocar = s => s.split(/(\\S*(?::\\/\\/|www\\.|@)\\S*|\\S+\\.(?:com|br|net|org|gov|io|app|me)(?![\\p{L}\\p{N}])\\S*|\"[^\"\\n]*\"|“[^”\\n]*”)/iu).map((p, i) => (i % 2 ? p : TROCAS.reduce((x, [re, f]) => x.replace(re, (...a) => MAIUSC(a[0], f(...a))), p))).join('');\n  // Às vezes, minúscula no começo: só nas palavras comuns (nunca num nome, num número ou numa sigla), e numa a cada três\n  // mensagens, escolhida pelo próprio texto (a mesma resposta sai sempre igual).\n  const COMUNS = new Set(['oi', 'então', 'certo', 'beleza', 'perfeito', 'ótimo', 'combinado', 'obrigada', 'tá', 'tô', 'entendi', 'consigo', 'pode',\n    'sim', 'não', 'vou', 'posso', 'só', 'ah', 'ok', 'fechado', 'legal', 'acho', 'vejo', 'te', 'me', 'a', 'sem', 'de', 'com', 'e', 'mas', 'aí', 'agora',\n    'hoje', 'amanhã', 'boa', 'bom', 'que', 'se', 'pra', 'o', 'os', 'as', 'faz', 'fica', 'vai', 'tem', 'já', 'claro', 'eu', 'é', 'isso', 'esse', 'essa']);\n  const sorte = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 3 === 0;\n  const minuscula = s => { const p = s.match(/^([A-ZÀ-Ý][a-zà-ÿ]*)(?![\\p{L}\\p{N}])(.*)$/su); return p && COMUNS.has(p[1].toLowerCase()) && sorte(s) ? p[1].toLowerCase() + p[2] : s; };\n  // As abreviações com ponto (\"Sr.\", \"Av.\"): nem a quebra nem a retirada do ponto acontecem depois delas.\n  const ABREV = '(?<!(?:^|[^\\\\p{L}])(?:Sr|Sra|Srta|Dr|Dra|Prof|Profa|Eng|Av|R|Al|Rod|Est|Jd|Vl|Pq|apto|ap|bl|Ltda|Cia|etc|nº|p|tel|n|S\\\\.A|Exmo|Exma)\\\\.)';\n  const abreviada = b => new RegExp('(?:^|[^\\\\p{L}])(?:Sr|Sra|Srta|Dr|Dra|Prof|Profa|Eng|Av|R|Al|Rod|Est|Jd|Vl|Pq|apto|ap|bl|Ltda|Cia|etc|nº|p|tel|n|S\\\\.A|Exmo|Exma)\\\\.$', 'iu').test(b);\n  // A mensagem longa vira até três curtas, sempre entre frases inteiras.\n  const quebrar = b => {\n    if (b.length <= 200) return [b];\n    const frases = b.split(new RegExp('(?<=[.!?])' + ABREV + '\\\\s+(?=[A-ZÀ-Ý\"])', 'u'));\n    const out = [];\n    for (const f of frases) { if (out.length && (out[out.length - 1] + ' ' + f).length <= 160) out[out.length - 1] += ' ' + f; else out.push(f); }\n    return out;\n  };\n  if (!comQuebra) { const b = trocar(t0); return abreviada(b) ? b : b.replace(/(?<![.])\\.[ \\t]*$/, ''); }\n  let bolhas = t0.split(/\\n[ \\t]*\\n+/).map(b => b.trim()).filter(Boolean).flatMap(b => quebrar(trocar(b).trim())).filter(Boolean);\n  if (bolhas.length > 3) bolhas = [...bolhas.slice(0, 2), bolhas.slice(2).join(' ')];\n  return bolhas.map(b => { const m = minuscula(b); return abreviada(m) ? m : m.replace(/(?<![.])\\.[ \\t]*$/, ''); }).join('\\n\\n');\n};\n// </acabamento>\n\n// A resposta da IA, com o acabamento; o resto passa igual. O servidor ainda confere tudo na fila (ml.limpar_tom e a\n// conferência de saída).\nconst x = $input.first().json || {};\nconst r = x.r && typeof x.r === 'object' ? { ...x.r, resposta: acabar(x.r.resposta) } : x.r;\nreturn [{ json: { ...x, r } }];\n"
+      },
+      "id": "cc771e2f-9a97-4dbb-b8b8-5544687d5915",
+      "name": "Acabar o tom",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        220
+      ]
     }
   ],
   "connections": {
@@ -795,7 +808,7 @@
       "main": [
         [
           {
-            "node": "Gravar a resposta",
+            "node": "Acabar o tom",
             "type": "main",
             "index": 0
           }
@@ -911,6 +924,17 @@
     "Avisar a ficha": {
       "main": [
         []
+      ]
+    },
+    "Acabar o tom": {
+      "main": [
+        [
+          {
+            "node": "Gravar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

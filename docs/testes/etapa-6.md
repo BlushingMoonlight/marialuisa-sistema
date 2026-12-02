@@ -394,6 +394,14 @@ por ele, DEC-114).
   ser apagado e um código; diga o código no Projeto, e ela apaga.
 - **Onde conferir:** no Projeto, a "Ler estado" (o contato sumiu) e a "Ler conversa" (nada).
 
+### 34. O acabamento do tom (DEC-143)
+
+- **Do segundo número, numa missão de teste:** escreva de um jeito formal e peça algo que renda uma resposta longa
+  ("Boa tarde, poderia me explicar como funciona o prazo e o pagamento?"). **Deve acontecer:** a resposta chega em até
+  três mensagens curtas, sem ponto final no fim de cada uma, com "pra" e "tá" em vez de "para" e "está", e os números
+  e as horas iguais aos que ela disse.
+- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -431,6 +439,7 @@ por ele, DEC-114).
 | 31 | Quem volta | | [ ] | |
 | 32 | Quem chega por indicação | | [ ] | |
 | 33 | Esquece o fulano | | [ ] | |
+| 34 | O acabamento do tom | | [ ] | |
 
-Com os 33 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 34 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

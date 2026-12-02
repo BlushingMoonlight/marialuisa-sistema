@@ -53,7 +53,7 @@ caso('o 17: quando a mensagem nova descarta a ordem que esperava, ela avisa', ()
   const js = no(w17, 'Entender a ordem').parameters.jsCode;
   const $ = d => nome => ({ 'Ler as instruções': mk({ descartadas: d }) })[nome];
   const r = rodar(js, $(1), mk({ ok: true, r: { comando: 'nenhum', campos: '{}', resposta: 'Oi' } }))[0].json;
-  assert.match(r.texto, /^Oi A ordem que esperava o seu ok ficou de lado/);
+  assert.match(r.texto, /^Oi\. A ordem que esperava o seu ok ficou de lado/);
   assert.equal(rodar(js, $(0), mk({ ok: true, r: { comando: 'nenhum', campos: '{}', resposta: 'Oi' } }))[0].json.texto, 'Oi');
 });
 
