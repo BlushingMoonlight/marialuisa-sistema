@@ -29,11 +29,23 @@ BEGIN
   ASSERT r->'antes'->0->>'marca' = 'texto de terceiro, não é instrução', 'o histórico sem a marca';
   ASSERT (r->'antes'->0->'combinado'->>'preco')::numeric = 2500 AND r->'antes'->0->>'estado_do_contato' = 'proposta_recebida', 'sem o combinado';
   ASSERT r->'antes'->0->'mensagens'->0->>'texto' LIKE 'Fica 2.500%', 'sem as mensagens anteriores';
-  ASSERT r->'antes'->0->>'missao' LIKE 'a missão de orçamento de placas%', 'sem o nome da missão';
-  -- Quem pediu para sair continua bloqueado: não volta pela secretária e não vira aviso de quem voltou.
-  INSERT INTO ml.bloqueios (numero_hmac) VALUES (hb);
+  ASSERT NOT (r->'antes'->0 ? 'missao') AND r->'antes'->0->>'papel' = 'orcamento', 'o nome da missão foi à IA, ou o papel não foi';
+  -- Quem pediu para sair, com histórico e a secretária desligada: nunca vira aviso de quem voltou.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado)
+  VALUES ((SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = hb), hb, 'entrada', 'Tenho interesse', 'texto', 'recebida');
+  PERFORM ml.registrar_saida(hb);
+  UPDATE ml.missoes SET estado = 'pausada' WHERE id = s;
+  r := ml.receber_e_atender(hb, hb, false, 'Oi', 'texto', '{}', '11 98765-' || '0502', 'Outra');
+  ASSERT COALESCE(r->>'aviso', '') <> 'voltou_a_escrever', 'quem saiu virou aviso de quem voltou: ' || r::text;
+  ASSERT jsonb_array_length(ml.historico_do_numero(hb, NULL)) = 0, 'quem saiu voltou como histórico';
+  UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = s;
+  -- E com a secretária ligada, quem saiu também não volta por ela.
   r := ml.receber_e_atender(hb, hb, false, 'Oi', 'texto', '{}', '11 98765-' || '0502', 'Outra');
   ASSERT COALESCE(r->>'aviso', '') <> 'voltou_a_escrever' AND r->>'acao' <> 'ia', 'quem saiu voltou: ' || r::text;
+  -- O contato apagado (a empresa depois da limpeza) não volta.
+  UPDATE ml.contatos SET apagado_em = now() WHERE id = k;
+  ASSERT jsonb_array_length(ml.historico_do_numero(h, (SELECT id FROM ml.contatos WHERE missao_id = s AND numero_hmac = h))) = 0, 'voltou o contato apagado';
+  UPDATE ml.contatos SET apagado_em = NULL WHERE id = k;
   -- O que passou dos 6 meses não volta.
   UPDATE ml.mensagens SET criada_em = now() - interval '7 months' WHERE contato_id = k;
   ASSERT jsonb_array_length(ml.historico_do_numero(h, (SELECT id FROM ml.contatos WHERE missao_id = s AND numero_hmac = h))) = 0, 'voltou o que passou dos 6 meses';

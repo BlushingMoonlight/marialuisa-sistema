@@ -151,7 +151,7 @@ As aprovadas, o Projeto escreve num bloco pronto, que o Jean manda ao orquestrad
 | Passo | Lê | Grava |
 | --- | --- | --- |
 | Criar a secretária | o briefing | `missoes` (o papel `secretaria`), `avisos_preferencias` |
-| Atender | o manual da secretária, só esta conversa, a lista dos que ela não responde, os bloqueios | `mensagens`, `contatos` (quem procurou, com a origem "procurou o Jean"), `recados` |
+| Atender | o manual da secretária, esta conversa e as anteriores do mesmo número noutras missões (DEC-140), a lista dos que ela não responde, os bloqueios | `mensagens`, `contatos` (quem procurou, com a origem "procurou o Jean"), `recados` |
 | Recado | o nome, o assunto e a urgência que a IA anotou | `recados`, o aviso ao Jean |
 | Lembrete | o texto, o dia e a hora | `lembretes`, o aviso ao Jean na hora |
 | Agenda | no WhatsApp, nada (o pedido é recado); no Projeto, a agenda do Jean pelo conector dele | o recado ao Jean; no Projeto, o evento na agenda dele, com a aprovação dele; a resposta à pessoa, pelo recado com o "pode" |
