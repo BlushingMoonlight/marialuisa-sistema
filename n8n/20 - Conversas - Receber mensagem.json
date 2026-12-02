@@ -260,7 +260,7 @@
         },
         "options": {}
       },
-      "id": "1e542b7f-70a9-4c25-ac03-9c37d5a4c253",
+      "id": "44735244-8aa5-4739-86d3-b586cc595c67",
       "name": "Transcrever?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -445,7 +445,7 @@
           "queryReplacement": "={{ [ $json.numeros ] }}"
         }
       },
-      "id": "d99d55dc-6c1d-449b-b88b-164bf228fd4b",
+      "id": "8e1d6d54-5ad6-4ad6-a0ae-4cd77042168b",
       "name": "Normalizar os citados",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -643,7 +643,7 @@
           "waitForSubWorkflow": false
         }
       },
-      "id": "d8cd74f9-f4b2-4fba-b984-ecacdec5d764",
+      "id": "42668595-5590-4858-8fc8-d615dee1dfd7",
       "name": "Responder (21)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -739,7 +739,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "0e7badbc-57df-47e6-9af5-d3e658bd4e24",
+      "id": "27f8466c-be69-426c-bea1-710f48166083",
       "name": "Avisar o Jean",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -847,7 +847,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.numero_pelo_lid(NULLIF($1, '')) AS numero, ml.avisar_sem_numero(NULLIF($1, '')) AS avisar;",
+        "query": "SELECT ml.numero_pelo_lid(NULLIF($1, '')) AS numero, $1 AS hmac_lid;",
         "options": {
           "queryReplacement": "={{ [ $json.hmac_lid ] }}"
         }
@@ -916,6 +916,29 @@
     },
     {
       "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.avisar_sem_numero(NULLIF($1, '')) AS avisar;",
+        "options": {
+          "queryReplacement": "={{ [ $json.hmac_lid ] }}"
+        }
+      },
+      "id": "b6000e61-31a4-4f5f-9460-82c0c70136a9",
+      "name": "Anotar o aviso do dia",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1540,
+        640
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
@@ -925,7 +948,7 @@
           },
           "conditions": [
             {
-              "id": "c5f32cef-53c7-4d85-9d06-f4fefb602fea",
+              "id": "66c7cee7-9bc1-475e-b2bf-b62247e40a07",
               "leftValue": "={{ $json.avisar === true }}",
               "rightValue": "",
               "operator": {
@@ -939,12 +962,12 @@
         },
         "options": {}
       },
-      "id": "b6000e61-31a4-4f5f-9460-82c0c70136a9",
+      "id": "eb1e87c6-9c45-4e7d-b9f8-5e6f26a57b3e",
       "name": "Avisar hoje?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1540,
+        1760,
         640
       ]
     }
@@ -1209,7 +1232,7 @@
         ],
         [
           {
-            "node": "Avisar hoje?",
+            "node": "Anotar o aviso do dia",
             "type": "main",
             "index": 0
           }
@@ -1237,6 +1260,17 @@
           }
         ],
         []
+      ]
+    },
+    "Anotar o aviso do dia": {
+      "main": [
+        [
+          {
+            "node": "Avisar hoje?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
