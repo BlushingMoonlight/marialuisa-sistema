@@ -7,6 +7,7 @@
     { "nome": "Resend (aviso de reserva)", "tipo": "httpHeaderAuth", "id": "cqkv2PrS18jPBekK" },
     { "nome": "Evolution (instância maria-luisa)", "tipo": "httpHeaderAuth", "id": "MABE8Sna1oYIz2zJ" },
     { "nome": "API do Claude (Maria Luísa)", "tipo": "httpHeaderAuth", "id": "8rUtPxIDA87ow5Vv" },
-    { "nome": "OpenAI (áudio e reserva)", "tipo": "openAiApi", "id": "bYjOseVJUz0QM7em" }
+    { "nome": "OpenAI (áudio e reserva)", "tipo": "openAiApi", "id": "bYjOseVJUz0QM7em" },
+    { "nome": "SerpAPI (busca de empresas)", "tipo": "httpQueryAuth", "id": "GMQboiky38WpV0uw" }
   ]
 }

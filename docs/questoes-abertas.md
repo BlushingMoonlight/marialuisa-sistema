@@ -14,12 +14,7 @@ Próximo número livre: **Q-056**.
 
 ## Em aberto
 
-### Q-055 — O claim da AVX com travessão, na mensagem dela
-
-O padrão de marca da AVX (o `CLAUDE.md` do `avxautomacao`) manda copiar literalmente "processamento 100% local — a casa
-funciona com ou sem internet", com o travessão. A trava 36 (DEC-098) tira o travessão de toda mensagem dela e põe uma
-vírgula no lugar. **Sugestão:** na mensagem dela pelo WhatsApp, a vírgula ("processamento 100% local, a casa funciona
-com ou sem internet"); no site, continua o travessão. Vem de [fluxo/prospeccao.md](fluxo/prospeccao.md).
+Nenhuma.
 
 ## Respondidas
 
@@ -77,6 +72,7 @@ com ou sem internet"); no site, continua o travessão. Vem de [fluxo/prospeccao.
 - Q-052 → DEC-103 (começar sem a lista de contatos)
 - Q-053 → DEC-103 (o Projeto escreve, o Jean manda ao orquestrador)
 - Q-054 → DEC-103 (o recado no aviso)
+- Q-055 → DEC-107 (o claim da AVX com vírgula, no WhatsApp)
 
 ## Fontes
 

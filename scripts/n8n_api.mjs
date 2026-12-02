@@ -58,7 +58,7 @@ export function nomeArquivo(nome) {
 export function nomesChamados(w) {
   const out = [];
   for (const n of w.nodes || []) {
-    if (!/\.executeWorkflow$/.test(n.type || '') || n.disabled) continue;
+    if (!/\.(executeWorkflow|toolWorkflow)$/.test(n.type || '') || n.disabled) continue;
     const alvo = n.parameters?.workflowId;
     const nome = typeof alvo?.value === 'string' && alvo.value.startsWith('nome:') ? alvo.value.slice(5) : alvo?.cachedResultName;
     if (nome && !out.includes(nome)) out.push(nome);

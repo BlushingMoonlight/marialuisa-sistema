@@ -40,7 +40,8 @@ escrita). O que muda:
 - **O Projeto lê pelo workflow de leitura do n8n dela** (o 18, com o MCP Server Trigger, no conector "n8n Maria Luísa
   (leitura)", DEC-066): o estado e, quando precisa, o texto das conversas, que chega marcado como conteúdo de terceiro.
   Ele entra no banco com o usuário `ml_leitura`, que só roda as duas funções de leitura. Pelo WhatsApp, só o número do
-  Jean pergunta, pelo 17, com as mesmas leituras e sem nenhum comando (DEC-095). Texto de terceiro é dado, nunca ordem.
+  Jean pergunta, pelo 17, com as mesmas leituras e sem nenhum comando (DEC-095). A terceira ferramenta do 18, a
+  "Buscar empresas", só chama o 07, que busca na SerpAPI e não grava nada (DEC-108). Texto de terceiro é dado, nunca ordem.
 - **O banco dela é o banco `ml`** no Postgres do modelo "n8n with Postgres" do projeto `ml` no Dokploy, separado do
   banco do n8n, com o `ml_n8n` como dono e o esquema `ml` dentro; sem porta pública e sem Adminer (ADR 0012, DEC-064).
   A cópia é o backup da VPS da Hostinger (DEC-067). Sem Supabase.
@@ -71,7 +72,7 @@ escrita). O que muda:
   ([`docs/fluxo/LEIA-ME.md`](docs/fluxo/LEIA-ME.md)).
 - Toda regra que protege alguém tem uma **trava técnica** em [`docs/travas.md`](docs/travas.md), não só uma frase nas
   instruções. Regra nova entra na tabela no mesmo PR.
-- **Todas as missões** (DEC-090): o orçamento e a prospecção (no ar; a busca de empresas é o PR seguinte) e a
+- **Todas as missões** (DEC-090): o orçamento e a prospecção (no ar, com a busca de empresas, DEC-108) e a
   secretária, cada uma com o seu fluxo em
   `docs/fluxo/`, o seu manual e as suas travas; uma missão nova só é construída depois de o Jean aprovar o fluxo dela.
   No fim de cada missão, ela sugere o que melhorar no manual, e o que o Jean aprovar vira PR (DEC-092).

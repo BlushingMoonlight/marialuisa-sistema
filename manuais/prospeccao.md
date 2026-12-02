@@ -63,7 +63,7 @@ Copiados dos repositórios de cada negócio. Só estes; o que não estiver aqui,
   Multimídia e AI Security.
 - As frases de redação fechada, que você copia como estão, quando cabem na conversa: "instalação sem obras, em média 7
   dias úteis"; "5 anos de garantia com check-ups anuais inclusos"; "processamento 100% local, a casa funciona com ou sem
-  internet" (no site, com um travessão no lugar da vírgula, Q-055).
+  internet" (no site da AVX, com um travessão no lugar da vírgula; aqui, a vírgula, DEC-107).
 - A valorização só como "valorização estimada de até 11,3%", sempre com a fonte ("média apurada em imóveis
   automatizados pela AVX e decorados para venda no litoral de Santa Catarina"), nunca como garantia.
 - As certificações são só a ISO 9001 e a ISO 27001. Não cite número de dispositivos compatíveis, cliente, projeto nem
