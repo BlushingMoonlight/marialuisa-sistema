@@ -4,7 +4,39 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-115**.
+Próximo número livre: **DEC-118**.
+
+## DEC-117 — A chave do Claude entra na segunda, 07/12/2026, às 16h30
+
+02/12/2026. Decisão do Jean. A chave do Claude entra na credencial "API do Claude (Maria Luísa)" na segunda,
+07/12/2026, às 16h30. Até lá, vale a reserva da OpenAI (DEC-084): as conversas, as ordens do WhatsApp e o parecer andam
+pela OpenAI, e o 05 desliga a reserva, sozinho, em até uma hora depois de a chave entrar.
+
+## DEC-116 — O código aberto sai dos objetivos
+
+02/12/2026. Decisão do Jean. **Substitui a DEC-072 na parte do "quando abrir"** (a DEC-070 e a DEC-072 ficam como
+registro da ideia).
+
+- Abrir o projeto (open source) deixa de ser plano em andamento: o `docs/planos/abrir-o-projeto.md` e as respostas das
+  Q-032 a Q-037 ficam como ideia para um dia, sem data.
+- Antes, o Jean quer usar e polir bastante a Maria Luísa.
+
+## DEC-115 — O teto de respostas por contato
+
+02/12/2026. Correção do item 1 da revisão independente da Fase 2 (no commit c5c1901, reproduzida num Postgres de
+teste: 40 mensagens automáticas seguidas receberam 40 respostas).
+
+- **O teto:** ao chegar a 20 respostas a um contato na última hora ou a 60 no último dia (as respostas da IA e as
+  fixas, as que saem fora de lote; os lotes, como o recado do Jean, não contam), ela para de responder: a mensagem fica guardada, a IA nem é chamada (nem o áudio é transcrito),
+  e o Jean recebe o aviso `teto_de_respostas` uma vez por dia por contato (`ml.passou_do_teto`, `ml.avisar_teto`,
+  `sql/016`). A resposta que a IA escreveu enquanto o contato passava do teto também não sai.
+- **Vale para as três missões** (o orçamento, a prospecção e a secretária). **A saída continua valendo sempre:** o
+  "pare" acima do teto bloqueia o número como antes.
+- **Acima do teto, as palavras fixas também param** (o "quero fechar" não vira aviso), de propósito: do outro lado
+  quase sempre é um robô. O aviso do teto nunca apaga outro aviso da mesma resposta (o "quer fechar" vai antes, e o do
+  teto sai na vez seguinte), e os números citados na mensagem guardada continuam anotados (travas 9 e 24).
+- Os números 20 e 60 são a sugestão desta correção: uma pessoa de verdade raramente passa de 20 trocas numa hora; se
+  acontecer, o Jean lê a conversa no Projeto e segue por um recado. Mudam por PR, se o Jean quiser outros. A trava 41 junta a regra; o teste `24_teto_de_respostas.sql` confere.
 
 ## DEC-114 — A agenda só pelo Projeto: sem Google no n8n dela
 
@@ -983,6 +1015,8 @@ sabe está nas Q-039 e Q-040.
   `ml.estado_geral` diz que o número está fora do ar, e nada sai.
 
 ## DEC-072 — Abrir o projeto: como sugerido, depois da primeira missão testada
+
+**O "quando abrir" foi substituído pela DEC-116** (o código aberto saiu dos objetivos; fica como ideia, sem data).
 
 01/12/2026. Respostas do Jean às Q-032 a Q-037, todas como a sugestão do plano
 ([planos/abrir-o-projeto.md](planos/abrir-o-projeto.md)). **Completa a DEC-070.** Nada fica público ainda.

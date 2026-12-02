@@ -1,4 +1,8 @@
-# Plano: abrir o projeto (open source)
+# Ideia: abrir o projeto (open source)
+
+**Ideia para um dia, sem data, fora dos objetivos** (DEC-116, 02/12/2026): antes, o Jean quer usar e polir bastante a
+Maria Luísa. Nada aqui está em andamento; o texto abaixo fica como estava, para quando ele quiser retomar.
+
 
 Escrito em 01/12/2026, a pedido do Jean (DEC-070); atualizado no mesmo dia com as respostas dele (DEC-072). Para a
 sessão que fizer a abertura e para o Jean conferir. O Jean quer que qualquer pessoa possa montar a própria Maria Luísa

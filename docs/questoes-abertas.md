@@ -53,7 +53,7 @@ Nenhuma.
 - Q-033 → DEC-072 (MIT e CC BY 4.0)
 - Q-034 → DEC-072 (o nome "Maria Luísa" como exemplo)
 - Q-035 → DEC-072 (só o resumo das decisões de desenho)
-- Q-036 → DEC-072 (abrir depois da primeira missão testada)
+- Q-036 → DEC-072 (abrir depois da primeira missão testada), substituída pela DEC-116 (o código aberto saiu dos objetivos, sem data)
 - Q-037 → DEC-072 (Issues e PRs de fora, revisados)
 - Q-038 → DEC-073 (construir tudo já, em dois PRs, com o número conectado no fim)
 - Q-039 → DEC-076 (o número da BR DID não recebe SMS: o caminho próprio da BR DID para o WhatsApp)

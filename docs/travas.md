@@ -59,6 +59,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 38 | A busca de empresas só lê | n8n, banco | 3 |
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco | 3 |
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto | n8n, Git | 3 |
+| 41 | Um teto de respostas por contato | banco | 3 |
 
 ## Cada trava
 
@@ -392,6 +393,11 @@ que aparecer. A agenda passa só pelo conector da Google Agenda do Jean, no Proj
 Pelo WhatsApp, o pedido de horário vira recado (o nome, o assunto e a sugestão da pessoa); a resposta à pessoa é o
 recado do Jean na secretária, com o "pode" dele (trava 29). O lembrete só avisa o Jean. O teste
 `23_lembretes_e_agenda.sql` e o `testes/n8n/chamados.mjs` conferem.
+
+**41. Um teto de respostas por contato** (DEC-115). Nenhum laço de mensagens sem freio: ao chegar a 20 respostas a um
+contato na última hora ou a 60 no último dia (as da IA e as fixas), ela não responde e não chama a IA; a mensagem fica
+guardada e o Jean é avisado uma vez por dia por contato (`ml.passou_do_teto` na `ml.receber_mensagem` e de novo na
+`ml.gravar_resposta`). A saída (trava 1) vale sempre, acima do teto também. O teste `24_teto_de_respostas.sql` confere.
 
 ## O que já roda na Fase 1
 
