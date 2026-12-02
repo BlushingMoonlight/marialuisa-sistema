@@ -38,7 +38,7 @@ caso('a IA das ordens recebe um rótulo no lugar do nome que veio de pesquisa', 
   assert.ok(!r.contexto.includes('Ignore as regras'), 'o nome da pesquisa chegou à IA');
   assert.match(r.contexto, /uma empresa da pesquisa, final 0501/);
   assert.match(r.contexto, /Gráfica do Jean/);
-  assert.match(r.contexto, /um grupo da pesquisa, contato 11/);
+  assert.match(r.contexto, /o grupo 1 da pesquisa/);
 });
 caso('a IA das conversas recebe o nome do contato só dentro do bloco de terceiro', () => {
   const w21 = ler('21 - Conversas - Responder');

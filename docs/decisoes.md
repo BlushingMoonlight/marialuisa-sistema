@@ -15,8 +15,8 @@ Próximo número livre: **DEC-122**.
   para quem vai antes de confirmar.
 - **O nome que veio de fora** (item 7): o nome da empresa que veio do Google Maps, como o que a pessoa pôs no
   WhatsApp, é texto de terceiro. A "Ler estado" o marca (`sql/020`); a IA das ordens do 17 recebe no lugar dele um
-  rótulo e o final do número ("uma empresa da pesquisa, final 0501"; no grupo, que não tem número, o número do
-  contato), o nome da missão de um contato só (`ml.nome_da_missao`) leva o nome dele só quando foi o Jean que o deu, e
+  rótulo e o final do número ("uma empresa da pesquisa, final 0501"; no grupo, que não tem número, "o grupo 1 da
+  pesquisa"), o nome da missão de um contato só (`ml.nome_da_missao`) leva o nome dele só quando foi o Jean que o deu, e
   o Jean vê o nome de verdade no "pode", escrito
   pelo código; a IA das conversas do 21 recebe o nome do contato só dentro do bloco da conversa, em todas as missões.
   A trava 23 diz isso.
