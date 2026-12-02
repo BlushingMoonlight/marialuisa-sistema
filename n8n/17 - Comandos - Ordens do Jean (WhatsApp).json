@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Ordens do Jean (17)\n\nChamado pelo 20, só com mensagem do número exato do Jean em conversa individual (DEC-061). Responde só no chat dele, fora da fila (sai mesmo com o \"parar tudo\" ligado).\n\n1. Texto encaminhado, áudio e foto não viram ordem (trava 23).\n2. \"pode\" e o código: ml.confirmar_ordem (uma vez, em 15 minutos, só a última, trava 29) e roda o comando.\n3. O resto vai à IA (o 06), que só traduz num dos comandos, com os campos. **Quem decide é este workflow:** o que envia ou muda lista espera o código (ml.criar_ordem_pendente); pausar, ligar o \"parar tudo\" e mudar avisos rodam na hora.\n4. O comando roda pelo mesmo workflow do Projeto (10 a 16), com as mesmas travas; a resposta ao Jean sai do registro daquele comando (ml.ponto_dos_comandos antes, ml.resultado_do_comando depois).",
+        "content": "## Ordens do Jean (17)\n\nChamado pelo 20, só com mensagem do número exato do Jean em conversa individual (DEC-061). Responde só no chat dele, fora da fila (sai mesmo com o \"parar tudo\" ligado).\n\n1. Texto encaminhado, áudio e foto não viram ordem (trava 23).\n2. \"pode\" e o código: ml.confirmar_ordem (uma vez, em 15 minutos, só a última, trava 29) e roda o comando.\n3. O resto vai à IA (o 06), que só traduz num dos comandos, com os campos. **Quem decide é este workflow:** o que envia ou muda lista espera o código (ml.criar_ordem_pendente); pausar, ligar o \"parar tudo\", mudar avisos e pedir parecer rodam na hora.\n4. O comando roda pelo mesmo workflow do Projeto (10 a 16), com as mesmas travas; a resposta ao Jean sai do registro daquele comando (ml.ponto_dos_comandos antes, ml.resultado_do_comando depois).",
         "height": 400,
         "width": 520
       },
@@ -382,7 +382,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// O que a IA traduziu vira uma de três coisas (DEC-061, trava 29), decidido aqui, não pela IA:\n// - responder (nenhum comando, ou a IA fora);\n// - pendente: o que envia ou muda lista (criar missão, aprovar lote, números que ela não responde, retomar, encerrar,\n//   desligar o \"parar tudo\") espera o \"pode\" com o código, em 15 minutos;\n// - rodar: o lado seguro roda na hora (pausar, ligar o \"parar tudo\", mudar avisos).\nconst x = $input.first().json || {};\nif (x.ok !== true) return [{ json: { acao: 'responder', texto: 'Não consegui entender a ordem agora (a IA falhou ou está fora). Tente de novo mais tarde, ou use o Projeto.' } }];\nconst r = x.r || {};\nlet campos = {};\ntry { campos = JSON.parse(r.campos || '{}'); } catch (e) { campos = null; }\nconst resp = String(r.resposta || '').slice(0, 2000);\nif (r.comando === 'nenhum' || !r.comando) return [{ json: { acao: 'responder', texto: resp || 'Não entendi o que você quer que eu faça. Pode me dizer de outro jeito?' } }];\nif (!campos || typeof campos !== 'object' || Array.isArray(campos)) return [{ json: { acao: 'responder', texto: 'Não consegui montar o comando. Pode me dizer de outro jeito?' } }];\nif (r.comando === 'pedir_parecer') return [{ json: { acao: 'responder', texto: 'O parecer pelo WhatsApp ainda não existe. Por enquanto, peça no Projeto.' } }];\nconst sim = v => v === true || v === 'true' || v === 'sim';\nlet pendente = null, workflow = null;\nif (r.comando === 'criar_missao') pendente = 'criar_missao';\nelse if (r.comando === 'aprovar_lote') pendente = 'aprovar_lote';\nelse if (r.comando === 'nao_responder') pendente = 'nao_responder';\nelse if (r.comando === 'pausar_missao') {\n  const a = String(campos.acao || '').toLowerCase();\n  if (a === 'retomar') pendente = 'retomar_missao'; else if (a === 'encerrar') pendente = 'encerrar_missao'; else workflow = '12';\n} else if (r.comando === 'parar_tudo') { if (sim(campos.ligado)) workflow = '13'; else pendente = 'desligar_parar_tudo'; }\nelse if (r.comando === 'mudar_avisos') workflow = '15';\nif (pendente) return [{ json: { acao: 'pendente', comando: pendente, campos: JSON.stringify(campos) } }];\nif (workflow) return [{ json: { acao: 'rodar', comando: workflow, pedido: JSON.stringify(workflow === '12' ? { ...campos, acao: 'pausar' } : workflow === '13' ? { ligado: true } : campos) } }];\nreturn [{ json: { acao: 'responder', texto: 'Esse comando eu não tenho. Pode me dizer de outro jeito?' } }];\n"
+        "jsCode": "// O que a IA traduziu vira uma de três coisas (DEC-061, trava 29), decidido aqui, não pela IA:\n// - responder (nenhum comando, ou a IA fora);\n// - pendente: o que envia ou muda lista (criar missão, aprovar lote, números que ela não responde, retomar, encerrar,\n//   desligar o \"parar tudo\") espera o \"pode\" com o código, em 15 minutos;\n// - rodar: o lado seguro roda na hora (pausar, ligar o \"parar tudo\", mudar avisos, pedir parecer).\nconst x = $input.first().json || {};\nif (x.ok !== true) return [{ json: { acao: 'responder', texto: 'Não consegui entender a ordem agora (a IA falhou ou está fora). Tente de novo mais tarde, ou use o Projeto.' } }];\nconst r = x.r || {};\nlet campos = {};\ntry { campos = JSON.parse(r.campos || '{}'); } catch (e) { campos = null; }\nconst resp = String(r.resposta || '').slice(0, 2000);\nif (r.comando === 'nenhum' || !r.comando) return [{ json: { acao: 'responder', texto: resp || 'Não entendi o que você quer que eu faça. Pode me dizer de outro jeito?' } }];\nif (!campos || typeof campos !== 'object' || Array.isArray(campos)) return [{ json: { acao: 'responder', texto: 'Não consegui montar o comando. Pode me dizer de outro jeito?' } }];\nconst sim = v => v === true || v === 'true' || v === 'sim';\nlet pendente = null, workflow = null;\nif (r.comando === 'criar_missao') pendente = 'criar_missao';\nelse if (r.comando === 'aprovar_lote') pendente = 'aprovar_lote';\nelse if (r.comando === 'nao_responder') pendente = 'nao_responder';\nelse if (r.comando === 'pausar_missao') {\n  const a = String(campos.acao || '').toLowerCase();\n  if (a === 'retomar') pendente = 'retomar_missao'; else if (a === 'encerrar') pendente = 'encerrar_missao'; else workflow = '12';\n} else if (r.comando === 'parar_tudo') { if (sim(campos.ligado)) workflow = '13'; else pendente = 'desligar_parar_tudo'; }\nelse if (r.comando === 'mudar_avisos') workflow = '15';\nelse if (r.comando === 'pedir_parecer') workflow = '14';\nif (pendente) return [{ json: { acao: 'pendente', comando: pendente, campos: JSON.stringify(campos) } }];\nif (workflow) return [{ json: { acao: 'rodar', comando: workflow, pedido: JSON.stringify(workflow === '12' ? { ...campos, acao: 'pausar' } : workflow === '13' ? { ligado: true } : campos) } }];\nreturn [{ json: { acao: 'responder', texto: 'Esse comando eu não tenho. Pode me dizer de outro jeito?' } }];\n"
       },
       "id": "d57f521d-0cef-4e80-b4af-d0181d408894",
       "name": "Entender a ordem",
@@ -1021,7 +1021,7 @@
         "operation": "executeQuery",
         "query": "SELECT ml.resultado_do_comando($1::bigint, $2) AS r;",
         "options": {
-          "queryReplacement": "={{ [ String($('Marcar o ponto').first().json.ponto), ({ '10': 'criar_missao', '11': 'aprovar_lote', '12': 'pausar_missao', '13': 'parar_tudo', '15': 'mudar_avisos', '16': 'nao_responder' })[$('Marcar o ponto').first().json.comando] ] }}"
+          "queryReplacement": "={{ [ String($('Marcar o ponto').first().json.ponto), ({ '10': 'criar_missao', '11': 'aprovar_lote', '12': 'pausar_missao', '13': 'parar_tudo', '15': 'mudar_avisos', '16': 'nao_responder', '14': 'pedir_parecer' })[$('Marcar o ponto').first().json.comando] ] }}"
         }
       },
       "id": "ca734aaa-11a5-4655-ae8e-6414b30ce2b9",
@@ -1080,6 +1080,83 @@
           "name": "Evolution (instância maria-luisa)"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "37757073-637e-4805-8513-e2b0ae3ef1f9",
+              "leftValue": "={{ $json.comando === '14' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ac64c46f-5a00-4924-9208-129005e556ab",
+      "name": "É o 14?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:14 - Comandos - Pedir parecer",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pedido": "={{ $json.pedido }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido",
+              "displayName": "pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "6a5250f6-d454-40cd-9e26-35cd1b801db8",
+      "name": "Rodar o 14 (Pedir parecer)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3300,
+        1180
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -1237,7 +1314,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "É o 14?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Rodar o 16 (Números que ela não responde)": {
@@ -1513,6 +1596,29 @@
           }
         ],
         []
+      ]
+    },
+    "É o 14?": {
+      "main": [
+        [
+          {
+            "node": "Rodar o 14 (Pedir parecer)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Rodar o 14 (Pedir parecer)": {
+      "main": [
+        [
+          {
+            "node": "Ver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

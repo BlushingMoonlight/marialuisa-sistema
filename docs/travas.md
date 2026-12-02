@@ -131,7 +131,8 @@ leitura, com as 2 ferramentas do workflow 18 (DEC-066). As barreiras:
 **10. Manipulação no parecer.** O parecer não é escrito lendo as conversas juntas: cada conversa vira campos (preço,
 prazo, condições), a comparação é uma regra fixa sobre os campos, e a IA escreve o texto só a partir deles. O que um
 fornecedor escreveu aparece só como citação marcada ("o fornecedor disse: ..."), com até 200 letras: é o texto mais
-longo de um terceiro que chega ao Projeto (item 9).
+longo de um terceiro que chega ao Projeto (item 9). **A citação não passa pela IA:** a `ml.dados_do_parecer` a tira
+da conversa e a manda à parte, e a IA lê só o briefing e a comparação (DEC-087).
 
 **11. O manual nunca muda pelo que um contato escreveu** (DEC-006, DEC-037). Só o workflow 03 grava na tabela
 `manuais`, pela `ml.publicar_manual`, e ele só aceita o pedido da Action na `main`, com o token de deploy e a prova do

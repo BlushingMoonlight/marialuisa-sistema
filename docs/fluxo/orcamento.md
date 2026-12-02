@@ -284,6 +284,10 @@ O parecer traz, nesta ordem: a recomendação (com quem vale seguir e por quê);
 condições, como foi o atendimento, o que ficou sem resposta); o que ela não conseguiu saber; e quem pediu para sair. O
 que um fornecedor escreveu aparece só como citação marcada ("o fornecedor disse: ..."), nunca como conclusão dela.
 
+O que a construção decidiu nesta seção (DEC-087): a IA do parecer lê só o briefing e a comparação dos campos, nunca as
+conversas; a citação de cada fornecedor (a última mensagem dele com um número, até 200 letras, marcada) vai junto, à
+parte, sem passar pela IA; com as duas IAs fora, o Jean fica sabendo que o parecer não saiu e pede de novo.
+
 Proposta que chega depois do parecer não muda o parecer sozinha: o Jean fica sabendo e pede um parecer novo se quiser.
 
 Quando o Jean decide voltar a falar "para fechar", ela leva a mensagem que ele aprovar ("pode seguir, a gente acerta os

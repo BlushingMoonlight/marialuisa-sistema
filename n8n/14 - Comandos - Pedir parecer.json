@@ -1,0 +1,237 @@
+{
+  "name": "14 - Comandos - Pedir parecer",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Pedir parecer (comando 14)\n\nChamado pelo Projeto, pelo execute_workflow do conector \"n8n Maria Luísa\", com a aprovação do Jean a cada uso, e pelo 17 (a ordem do Jean pelo WhatsApp, que roda na hora, DEC-061). Recebe a missão.\n\nml.pedir_parecer confere a missão (não encerrada, com contatos) e anota o comando; o 40 escreve o parecer, e o Jean recebe o aviso \"parecer pronto\". O Projeto lê o parecer pela \"Ler estado\".",
+        "height": 360,
+        "width": 520
+      },
+      "id": "278adbd2-d98b-46fd-8552-4f167459b142",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      },
+      "id": "c1b6412b-e593-4fcf-b93d-d0b5d4eda151",
+      "name": "Receber o comando",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "8cb1f4fb-98c8-4db4-8de8-1f5f862d0866"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "b1f90aea-9401-4a91-94d3-8a8cd075e08b",
+      "name": "Receber do 17",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook) ou do 17 (a ordem do Jean, o pedido em JSON). Fica\n// só a missão. A regra fica no banco (DEC-037).\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nconst numeroInterno = v => (/^[0-9]{1,18}$/.test(String(v ?? '')) ? String(v) : '');\nreturn [{ json: { missao_id: numeroInterno(b.missao_id) } }];\n"
+      },
+      "id": "ff1b9a86-10ee-46ab-82f5-715841bf898d",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.pedir_parecer(NULLIF($1, '')::bigint) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.missao_id ] }}"
+        }
+      },
+      "id": "6021bf3b-8130-47a1-9b77-b0086e4f2052",
+      "name": "Pedir o parecer",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a2557528-31a6-42a1-9249-35e50ecd7981",
+              "leftValue": "={{ $json.r && $json.r.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b3baa579-ec4e-48c2-9190-f7f1efc9d55d",
+      "name": "Pode fazer?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:40 - Parecer - Montar parecer",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "missao_id": "={{ String($json.r.missao_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "e4774031-9414-48fe-9881-aa23e8b29183",
+      "name": "Montar o parecer (40)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber do 17": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "Pedir o parecer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir o parecer": {
+      "main": [
+        [
+          {
+            "node": "Pode fazer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode fazer?": {
+      "main": [
+        [
+          {
+            "node": "Montar o parecer (40)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": true,
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}
