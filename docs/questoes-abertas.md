@@ -10,11 +10,115 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-041**.
+Próximo número livre: **Q-055**.
 
 ## Em aberto
 
-Nenhuma. As Q-039 e Q-040 foram respondidas pelo Jean em 01/12/2026 (DEC-076 e DEC-077).
+As questões do desenho da prospecção e da secretária (DEC-091), de 02/12/2026. Cada uma vem de
+[fluxo/prospeccao.md](fluxo/prospeccao.md) ou de [fluxo/secretaria.md](fluxo/secretaria.md) e traz uma sugestão. As
+fontes, com a data, estão no fim.
+
+**A prospecção**
+
+### Q-041 — De onde vêm os prospects?
+
+O Projeto precisa de uma lista de empresas com o telefone público. Opções,
+consultadas em 02/12/2026:
+
+- **a API de lugares do Google** (Places API, a busca por texto): os dados oficiais do Google Maps (o nome, o
+  telefone, o site, o endereço, o horário). Na tabela de preços do Google, a busca por texto com o telefone e o site
+  (o nível "Enterprise") tem 1.000 chamadas grátis por mês e custa US$ 35 por mil depois; cada chamada traz até 20
+  empresas. Uma missão de 40 empresas cabe com folga no grátis. Pede uma conta no Google Cloud com cartão;
+- **a SerpAPI**: o mesmo Google Maps, raspado da página. Na página de preços dela, 250 buscas grátis por mês, US$ 25
+  por mês para mil e US$ 75 para cinco mil. Mais simples de começar, mas depende de raspar o Google, o que os termos
+  do Google não permitem;
+- **a busca na web do próprio Projeto** (a do app do Claude): sem custo nem chave, mas sem uma lista estruturada, com
+  telefone faltando e mais trabalho do Jean para conferir.
+
+**Sugestão:** a API de lugares do Google, numa **ferramenta nova só de leitura** ("Buscar empresas") no conector da
+leitura do Projeto (o workflow 18), que não grava nada; ela muda o item 3 do ADR 0009, pelo orquestrador. A chave fica
+numa credencial do n8n, com um teto de gasto no Google Cloud.
+
+### Q-042 — Só empresas, ou pessoas físicas também?
+
+**Sugestão:** só empresas, pelo telefone que a empresa publicou
+para ser procurada; pessoa física fica fora da prospecção (a base legal fica clara, e o risco do "Não me Ligue" cai).
+
+### Q-043 — O limite por dia e o ritmo
+
+As fontes (quase todas de fornecedores, e em desacordo entre si) dizem que a
+mensagem a frio de um número novo é o que mais leva ao bloqueio, e falam em começar com 20 a 50 por dia, subindo
+devagar. **Sugestão:** 15 mensagens a frio por dia na primeira semana, mais 10 por semana sem sinal ruim, teto de 50;
+de 4 a 9 minutos (ao acaso) entre duas; só em dia útil, das 9h às 17h e no horário da empresa; pausa automática com
+3 pedidos de saída no mesmo dia, com o número caído ou com o aviso de bloqueio do WhatsApp. As respostas não contam.
+
+### Q-044 — Um número ou dois?
+
+**Sugestão:** começar com o mesmo número e o limite baixo; se a prospecção crescer, um
+segundo número da BR DID, só para ela, num segundo celular, para um bloqueio não levar o orçamento e a secretária.
+
+### Q-045 — Como ela se apresenta na mensagem a frio?
+
+**Sugestão:** o nome dela e o negócio ("Sou a Maria Luísa, da
+AVX"), por que escolheu aquela empresa, a oferta em uma frase e a saída ("se não quiser receber mais, é só me
+dizer"). Ela não se anuncia como IA na primeira mensagem e nunca nega ser IA (DEC-033).
+
+### Q-046 — "Não tenho interesse"
+
+**Sugestão:** não é a palavra de saída: ela agradece, encerra o contato naquela
+missão, sem lembrete, e o número não volta numa prospecção do mesmo negócio por 6 meses. "Pare" e "não quero mais
+mensagens" continuam bloqueando para sempre.
+
+### Q-047 — O que vira lead, e o que ela faz com ele?
+
+**Sugestão:** é lead quem pede proposta, preço, reunião ou
+visita, ou diz que tem a necessidade; o briefing pode mudar o critério. Ela pergunta o melhor horário e o jeito de
+falar, avisa o Jean na hora com um resumo, e quem segue é ele; ela não marca reunião pelo Jean até a agenda da
+secretária existir.
+
+### Q-048 — O "Não me Ligue" na prospecção
+
+A DEC-024 deixou a consulta de lado para o orçamento. **Sugestão:** manter
+(ela não consulta), com o risco escrito maior na prospecção, e reduzido pela Q-042 (só empresas).
+
+**A secretária**
+
+### Q-049 — Quem cai na secretária?
+
+**Sugestão:** quem escreve para o número dela e não é contato de uma missão aberta
+(hoje, essa pessoa não recebe resposta). O Jean passa a dar o número dela como o da secretária dele.
+
+### Q-050 — Qual agenda, e o que ela pode fazer nela?
+
+**Sugestão:** a agenda que o Jean usa (dizer qual: a do Google, a
+da Microsoft, outra), por uma credencial do n8n com o acesso mínimo; ela lê só livre e ocupado, propõe até 3
+horários e só marca com o "pode" e o código do Jean (como as ordens do WhatsApp).
+
+### Q-051 — O comando de lembrete
+
+Lembrar o Jean é um comando novo, que muda a lista fechada do ADR 0009.
+**Sugestão:** "lembrete" (o texto, o dia e a hora), pelo Projeto e pelo WhatsApp dele, avisado no WhatsApp dele na
+hora; pelo WhatsApp, roda na hora (só manda para ele).
+
+### Q-052 — Os contatos do Jean
+
+**Sugestão:** começar sem lista (quem escreve se apresenta e ela anota no recado); se o
+Jean quiser uma lista de quem é quem, o nome, a relação e o que ela pode dizer, ligados ao número embaralhado,
+mudados só por ele.
+
+### Q-054 — O recado no aviso
+
+Os avisos não levam texto de conversa (DEC-078). **Sugestão:** o recado leva o nome que a
+pessoa deu, o assunto e a urgência, num resumo de até 200 letras escrito pela IA e marcado como recado de terceiro; o
+texto inteiro fica na "Ler conversa". O recado urgente avisa na hora, mesmo com "só no resumo".
+
+**As três missões**
+
+### Q-053 — Como a sugestão aprovada vira PR?
+
+O Projeto não tem o conector do GitHub (DEC-019). **Sugestão:** o Projeto
+escreve as sugestões aprovadas num texto pronto; o Jean o manda ao orquestrador, que abre a sessão do Claude Code
+para o PR no manual.
 
 ## Respondidas
 
@@ -60,6 +164,22 @@ Nenhuma. As Q-039 e Q-040 foram respondidas pelo Jean em 01/12/2026 (DEC-076 e D
 - Q-040 → DEC-077 (o WhatsApp dela num celular antigo do Jean)
 
 ## Fontes
+
+- A busca de prospects (Q-041), consultada em 02/12/2026: [os preços da SerpAPI](https://serpapi.com/pricing) e [os
+  planos de volume](https://serpapi.com/high-volume); [o uso e os preços da API de lugares do
+  Google](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing) e [a tabela de preços
+  da Google Maps Platform](https://developers.google.com/maps/billing-and-pricing/pricing) (desde março de 2025, um
+  limite grátis por mês para cada nível, no lugar do crédito de US$ 200). A construção confere os preços e o nível que
+  traz o telefone antes de usar.
+- O bloqueio de número por mensagem a frio (Q-043), consultado em 02/12/2026, quase tudo de fornecedores, com números em
+  desacordo: [Whapi, como evitar o bloqueio](https://whapi.cloud/blog/how-to-avoid-whatsapp-ban-2026); [Whapi, aquecer
+  o número](https://whapi.cloud/blog/how-to-warm-up-whatsapp-number-real-inbound-conversations); [Green API, dicas
+  contra o bloqueio](https://green-api.com/articles/en/blog/these-tips-will-help-you-avoid-bans-in-whatsapp-and-telegram/).
+- A LGPD na prospecção entre empresas (Q-042, Q-045), consultada em 02/12/2026, de fontes não oficiais: [Social Hub, é
+  legal prospectar pelo CNPJ?](https://www.socialhub.pro/blog/e-legal-prospectar-cnpj-lgpd/); [Migalhas, vendas por
+  WhatsApp e a LGPD](https://www.migalhas.com.br/depeso/411038/vendas-por-whatsapp-no-contexto-da-lgpd). A base legal
+  é o legítimo interesse (LGPD, art. 7º, IX), com transparência e saída; o guia de legítimo interesse da ANPD é a
+  referência oficial, a conferir pelo Jean (tarefa jurídica dele).
 
 - O número virtual e a verificação do WhatsApp (DEC-074), consultados em 01/12/2026: [Sinch, WhatsApp Business com
   número fixo](https://sinch.com/blog/whatsapp-business-using-landline/) (o "Call me" quando o SMS não chega);

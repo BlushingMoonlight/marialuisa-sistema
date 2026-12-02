@@ -4,7 +4,53 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-090**.
+Próximo número livre: **DEC-093**.
+
+## DEC-092 — No fim de cada missão, as sugestões para o manual
+
+02/12/2026. Decisão do Jean. O desenho é proposta do Claude (Q-053).
+
+- No fim de cada missão (o orçamento, a prospecção; na secretária, uma vez por mês), junto com o parecer, ela sugere ao
+  Jean o que melhorar no manual, a partir do que aconteceu: até 5 sugestões, cada uma com o trecho e o motivo.
+- **O Jean aprova, e vira PR:** o manual só muda por PR (DEC-006); a sugestão aprovada é escrita no manual pela sessão
+  do Claude Code, com revisor independente e o Merge do orquestrador, e o 03 publica a cópia no banco.
+- Quem sugere é o Projeto, ao abrir o parecer com o Jean; nada muda sozinho (trava 34). O que um contato pediu para
+  mudar nas regras dela é injeção (trava 24), nunca sugestão.
+
+## DEC-091 — O desenho da prospecção e da secretária, para aprovação
+
+02/12/2026. Proposta do Claude, em `docs/fluxo/prospeccao.md` e `docs/fluxo/secretaria.md`, com as travas 30 a 34. Os
+pontos que dependem do Jean estão nas Q-041 a Q-054, cada um com uma sugestão; o que ele responder vira DEC nova e entra
+nos documentos no mesmo PR.
+
+- **A prospecção** procura clientes para um negócio do Jean (o briefing diz qual: a AVX, o RXSync, o Toada ou outro),
+  busca as empresas numa fonte da web (Q-041), monta a lista com a origem e a base legal de cada contato, manda a
+  mensagem a frio aprovada pelo Jean, respeita o opt-out na hora e para sempre, e entrega ao Jean quem tem interesse (o
+  lead). Ela usa os mesmos comandos, a mesma fila, as mesmas travas e o mesmo parecer do orçamento, mais: o papel e o
+  negócio na missão, os estados `lead` e `sem_interesse`, o limite por dia e o ritmo (trava 30), a apresentação e a
+  saída na mensagem a frio (trava 31) e o manual de cada negócio.
+- **O limite e o ritmo valem só para a prospecção:** a DEC-020 (sem limite fixo) continua no orçamento; a mensagem a
+  frio é o que mais faz o WhatsApp bloquear um número novo.
+- **A secretária** é uma missão sempre aberta: atende quem escreve para o número dela fora de uma missão, anota e passa
+  os recados, lembra o Jean do que ele pediu, propõe horários na agenda dele e só marca com o "pode" dele, e não abre a
+  vida dele a ninguém (travas 32 e 33).
+- **A construção, depois das respostas, em 5 PRs**, um de cada vez, cada um com revisor:
+  1. a prospecção no banco e no n8n: o papel e o negócio, os estados novos, o limite e o ritmo, o lead e o relatório,
+     e o manual de prospecção por negócio;
+  2. a busca dos prospects, pela fonte escolhida (com a mudança do ADR 0009, se for uma ferramenta nova no conector);
+  3. a secretária: atender quem procura o Jean e os recados;
+  4. os lembretes e a agenda (com o comando novo e a credencial da agenda);
+  5. as sugestões para o manual nas três missões e o roteiro de testes da prospecção e da secretária.
+
+## DEC-090 — Todas as missões, não uma de cada vez
+
+02/12/2026. Decisão do Jean, de 01/12/2026. **Substitui o "uma de cada vez" da DEC-001** e a ordem das fases 3 e 4 da
+DEC-030.
+
+- A Maria Luísa tem **todas as missões**: o orçamento (no ar desde a entrega 5), a prospecção e a secretária.
+- Cada missão continua com o seu fluxo em `docs/fluxo/`, o seu manual e as suas travas, e passa pelo método: primeiro o
+  fluxo, aprovado pelo Jean, depois a construção, por PR.
+- O `CLAUDE.md` e a visão passam a dizer isso.
 
 ## DEC-089 — Os manuais finais da entrega 5
 
@@ -1168,6 +1214,8 @@ mudar qualquer uma por DEC nova.
 
 ## DEC-030 — Sem a fase "só o Projeto": as fases são 4
 
+**As fases 3 e 4 viraram missões que ela tem juntas (DEC-090).**
+
 01/12/2026. Resposta do Jean à Q-014. **Substitui a DEC-015.** O Jean não quer tapar buraco com uma fase em que ele
 mesmo envia as mensagens à mão. As fases passam a ser:
 
@@ -1243,6 +1291,8 @@ rodam no n8n dela com o Claude Sonnet 5.5 pela API, numa conta de cobrança pró
 O Projeto não fala com os contatos: as conversas rodam sempre no n8n, e o controle continua pelo Projeto no Claude.
 
 ## DEC-020 — Sem limite fixo de envio nem aquecimento
+
+**Na prospecção, a mensagem a frio tem limite e ritmo (DEC-091, trava 30);** no orçamento, esta continua valendo.
 
 01/12/2026. Resposta do Jean à Q-004. **Substitui a parte dos limites e do aquecimento da DEC-011.** Não há limite fixo
 de envio nem aquecimento por padrão: ela manda como o Jean mandar (uma, cinco, dez mensagens, juntas, separadas, com
@@ -1421,6 +1471,8 @@ entrega um parecer (com quem vale seguir e por quê). O Jean decide com quem seg
 **Fechar, o valor final e o pagamento são sempre do Jean.**
 
 ## DEC-001 — As missões, com o orçamento primeiro
+
+**O "uma de cada vez" foi substituído pela DEC-090:** ela tem todas as missões.
 
 01/12/2026. Decisão do Jean. Ela faz qualquer missão que o Jean pedir, adaptando-se a ela. A **primeira** que ela
 aprende a fazer bem é o **orçamento**: pedir preço a fornecedores, conversar com todos, comparar e entregar um parecer.

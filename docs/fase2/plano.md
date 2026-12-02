@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-089; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospecção e a secretária) estão nas DEC-090 a DEC-092; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -494,6 +494,8 @@ os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os f
 | Ordens pendentes | A `ml.confirmar_ordem` não roda com código errado, vencido, já usado ou descartado |
 | Reserva da IA | A `ml.somar_uso` avisa uma vez só ao passar de 80% no ciclo e começa do zero no ciclo novo; a `ml.marcar_reserva` e a `ml.marcar_ia_parada` dizem "mudou" só na primeira vez; a mensagem "sem resposta da IA" não vai para a fila de envio |
 | Leitura | O `ml_leitura` roda a `ml.ler_estado` e a `ml.ler_conversa` e não consegue ler nenhuma tabela nem rodar outra função; a `ml.ler_estado` não traz texto de mensagem, bloqueio nem telefone inteiro; as duas não gravam nada nem chamam função que grave |
+
+O roteiro para o Jean rodar no iPad, com o quadro para marcar, está em [`docs/testes/etapa-6.md`](../testes/etapa-6.md).
 
 **No n8n de verdade, antes de qualquer contato de fora** (uma **missão de teste** cujo único contato é um segundo
 número do próprio Jean, no papel de fornecedor, DEC-049):

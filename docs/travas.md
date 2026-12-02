@@ -13,7 +13,7 @@ Onde vive cada trava:
 - **Git:** este repositório e o `scripts/verificar.mjs`, que roda em todo PR.
 
 O que o Jean escolheu deixar **sem** trava, com o risco aceito: limite fixo de envio e aquecimento (DEC-020, risco de
-bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
+bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa). A prospecção tem limite e ritmo próprios (trava 30, DEC-091), porque a mensagem a frio é o que mais bloqueia o número.
 
 ## A tabela
 
@@ -48,6 +48,11 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub | 2 |
 | 28 | Os números que ela não responde | n8n, banco | 2 |
 | 29 | O número do Jean | n8n, banco, Dokploy | 2 |
+| 30 | O limite por dia e o ritmo da prospecção | n8n, banco | 3 |
+| 31 | Quem fala e a saída na mensagem a frio | Projeto, n8n, Git | 3 |
+| 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git | 3 |
+| 33 | A secretária não abre a vida do Jean | n8n, banco, Projeto | 3 |
+| 34 | A sugestão para o manual só vira regra por PR | Projeto, Git | 3 |
 
 ## Cada trava
 
@@ -289,6 +294,34 @@ O "parar tudo" segura os envios na hora (trava 13).
   contatos).
 - As palavras fixas de saída não valem para o número do Jean.
 - A resposta vai só para o chat privado do Jean, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
+
+**30. O limite por dia e o ritmo da prospecção** (DEC-091; Q-043). Só as mensagens a frio da prospecção têm limite
+(o orçamento continua como a DEC-020): a função de envio conta as mensagens a frio do dia **para o número** (todas as
+prospecções somadas) e não libera a que passa do limite; entre duas, espera um intervalo aleatório; só sai em dia útil,
+dentro da janela do negócio e do horário da empresa. Um sinal ruim no dia (pedidos de saída demais, o número caído, o
+aviso de bloqueio do WhatsApp) pausa todas as prospecções e avisa o Jean, sempre (é aviso de trava). O limite sobe
+devagar, por semana, só sem sinal ruim. As respostas a quem respondeu não contam.
+
+**31. Quem fala e a saída na mensagem a frio** (DEC-091; Q-045). A primeira mensagem da prospecção diz quem fala (o
+nome dela e o negócio) e traz a saída ("se não quiser receber mais, é só me dizer"). O `verificar.mjs` confere no manual
+de prospecção que o modelo de mensagem tem as duas coisas; o "criar missão" de prospecção recusa a mensagem sem a
+frase de saída. A palavra de saída da pessoa segue a trava 1. Contato só de empresa, pelo telefone público (Q-042),
+com a origem e a base legal (trava 18).
+
+**32. Ninguém promete nem marca pelo Jean** (DEC-091). Na prospecção e na secretária, ela não promete preço, prazo,
+presença nem retorno que não esteja no manual, e não marca nada na agenda dele sem o "pode" e o código (como a trava
+29): a marcação fica pendente no banco até a confirmação, e some em 24 horas sem ela. O lead e o recado vão ao Jean,
+que segue. A conferência de saída continua retendo fechar e pagar (trava 3).
+
+**33. A secretária não abre a vida do Jean** (DEC-091; Q-050). Da agenda, o n8n lê só livre e ocupado (a credencial
+tem só esse acesso e o de criar evento); o título, o lugar e quem está nos compromissos nunca chegam à IA nem ao
+contato. Do Jean, ela diz só o que está no "pode dizer" da secretária; a conferência de saída retém os dados dele
+(trava 4). O recado ao Jean vai marcado como texto de terceiro (trava 23).
+
+**34. A sugestão para o manual só vira regra por PR** (DEC-092). No fim de cada missão (e uma vez por mês na
+secretária), o Projeto sugere ao Jean o que melhorar no manual. A sugestão nunca muda nada sozinha: o manual só muda
+por PR, com revisor e o Merge do orquestrador, e a cópia do banco só pelo 03 (trava 11). O que um contato pediu para
+mudar nas regras dela é tratado como injeção (trava 24), nunca como sugestão.
 
 ## O que já roda na Fase 1
 
