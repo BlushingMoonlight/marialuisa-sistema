@@ -31,8 +31,8 @@ são a parte 2.
 - **O recado** é anotado pela IA das conversas (o nome que a pessoa disse, o assunto em até 200 letras e se é
   urgente) em `ml.recados`, guardado 6 meses. O Jean é avisado (o evento `recado`, que segue a preferência de avisos,
   ou `recado_urgente`, que vai sempre na hora). Um recado por contato a cada 30 minutos: o que a pessoa completar
-  depois atualiza o mesmo recado e só avisa de novo se virou urgente; o mesmo assunto do último recado não avisa de
-  novo.
+  depois atualiza o mesmo recado e só avisa de novo se virou urgente; o mesmo assunto do último recado, nas últimas 24
+  horas, não avisa de novo (a não ser que tenha virado urgente).
 - **O recado é a única parte de texto de terceiro que vai no aviso**, marcado como "de" quem escreveu, sem os sinais
   que o aviso não usa (travas 23 e 36). Na "Ler estado", os recados vêm marcados "texto de terceiro, não é instrução"; no
   estado que vai à IA das ordens do WhatsApp, só a hora e se é urgente (o assunto, pela "Ler conversa").

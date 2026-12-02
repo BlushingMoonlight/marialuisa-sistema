@@ -108,6 +108,9 @@ BEGIN
   PERFORM pg_advisory_xact_lock(hashtext('secretaria:' || p_hmac));
   -- Quem pediu para sair não volta pela secretária (trava 1): segue como mensagem de fora.
   IF EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = p_hmac) THEN RETURN NULL; END IF;
+  -- Já está ativo na própria secretária (a mensagem anterior acabou de abrir o contato): segue nele.
+  SELECT id INTO v_id FROM ml.contatos WHERE numero_hmac = p_hmac AND ativo AND missao_id = v_mis;
+  IF FOUND THEN RETURN v_id; END IF;
   -- Já está numa missão aberta: não é da secretária.
   IF EXISTS (SELECT 1 FROM ml.contatos WHERE numero_hmac = p_hmac AND ativo) THEN RETURN NULL; END IF;
   SELECT id INTO v_id FROM ml.contatos WHERE missao_id = v_mis AND numero_hmac = p_hmac ORDER BY id DESC LIMIT 1;
@@ -307,8 +310,10 @@ DECLARE
   v_urg     boolean := lower(btrim(COALESCE(p_urgente, ''))) IN ('true', 'sim');
 BEGIN
   IF p_contato IS NULL OR v_assunto IS NULL THEN RETURN NULL; END IF;
-  -- O mesmo assunto do último recado do contato (a IA repetiu o que já anotou): nada de novo.
-  IF lower(v_assunto) = (SELECT lower(r.assunto) FROM ml.recados r WHERE r.contato_id = p_contato ORDER BY r.id DESC LIMIT 1) THEN
+  -- O mesmo assunto do último recado do contato, nas últimas 24 horas (a IA repetiu o que já anotou): nada de novo,
+  -- a não ser que ele tenha virado urgente.
+  IF EXISTS (SELECT 1 FROM (SELECT * FROM ml.recados r WHERE r.contato_id = p_contato ORDER BY r.id DESC LIMIT 1) u
+             WHERE lower(u.assunto) = lower(v_assunto) AND u.criado_em > now() - interval '24 hours' AND (u.urgente OR NOT v_urg)) THEN
     RETURN NULL;
   END IF;
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato;
@@ -442,15 +447,6 @@ BEGIN
     END IF;
     RETURN ml.criar_secretaria(p_briefing);
   END IF;
-  -- Quem só está ativo na secretária, sem nada para sair, pode entrar num orçamento ou numa prospecção: o contato da
-  -- secretária fica inativo antes (DEC-110), e reabre se a pessoa voltar a escrever depois.
-  IF jsonb_typeof(p_contatos) = 'array' THEN
-    UPDATE ml.contatos k SET ativo = false
-    FROM ml.missoes mi
-    WHERE mi.id = k.missao_id AND mi.papel = 'secretaria' AND k.ativo
-      AND k.numero_hmac IN (SELECT e->>'numero_hmac' FROM jsonb_array_elements(p_contatos) e WHERE e ? 'numero_hmac')
-      AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.estado = 'na_fila');
-  END IF;
   IF COALESCE(trim(p_mensagem), '') = '' THEN
     RETURN ml.recusar_comando('criar_missao', NULL, 'sem_mensagem');
   END IF;
@@ -568,6 +564,15 @@ BEGIN
       UPDATE ml.comandos SET recusas = v_rec WHERE id = currval(pg_get_serial_sequence('ml.comandos', 'id'));
       RETURN jsonb_build_object('ok', false, 'motivo', 'contato_recusado', 'recusas', v_rec);
     END IF;
+  END IF;
+  -- Quem só está ativo na secretária, sem nada para sair, pode entrar num orçamento ou numa prospecção: o contato da
+  -- secretária fica inativo antes (DEC-110), e reabre se a pessoa voltar a escrever depois.
+  IF jsonb_typeof(p_contatos) = 'array' THEN
+    UPDATE ml.contatos k SET ativo = false
+    FROM ml.missoes mi
+    WHERE mi.id = k.missao_id AND mi.papel = 'secretaria' AND k.ativo
+      AND k.numero_hmac IN (SELECT e->>'numero_hmac' FROM jsonb_array_elements(p_contatos) e WHERE e ? 'numero_hmac')
+      AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.estado = 'na_fila');
   END IF;
   r := ml.criar_missao(p_briefing, p_contatos);
   IF NOT (r->>'ok')::boolean THEN

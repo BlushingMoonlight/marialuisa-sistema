@@ -56,6 +56,13 @@ BEGIN
   UPDATE ml.recados SET criado_em = now() - interval '40 minutes' WHERE contato_id = k;
   ASSERT ml.gravar_recado(k, NULL, 'quer um orçamento HOJE', 'false') IS NULL, 'o mesmo recado avisou de novo';
   ASSERT ml.gravar_recado(k, NULL, 'Outra coisa', 'false')->>'aviso' = 'recado', 'o recado novo não avisou';
+  -- O mesmo assunto que virou urgente avisa; o mesmo assunto dias depois é um pedido novo.
+  UPDATE ml.recados SET criado_em = now() - interval '40 minutes' WHERE contato_id = k;
+  ASSERT ml.gravar_recado(k, NULL, 'Outra coisa', 'true')->>'aviso' = 'recado_urgente', 'o mesmo assunto urgente não avisou';
+  UPDATE ml.recados SET criado_em = now() - interval '20 days' WHERE contato_id = k;
+  ASSERT ml.gravar_recado(k, NULL, 'Outra coisa', 'false')->>'aviso' = 'recado', 'o mesmo assunto 20 dias depois não avisou';
+  -- A segunda mensagem de quem já está na secretária segue no mesmo contato.
+  ASSERT ml.entrar_na_secretaria((SELECT x FROM h WHERE n = 1), '11 98765-0001', 'Fulano Exemplo') = k, 'a segunda mensagem não achou o contato';
   -- O recado comum segue a preferência de aviso; o urgente vai sempre.
   UPDATE ml.avisos_preferencias SET preferencia = 'só no resumo' WHERE missao_id = s;
   ASSERT NOT ml.aviso_vai_agora('recado', s) AND ml.aviso_vai_agora('recado_urgente', s), 'a preferência do recado';
