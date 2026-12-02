@@ -4,7 +4,22 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-139**.
+Próximo número livre: **DEC-140**.
+
+## DEC-139 — A noção de tempo
+
+02/12/2026. Pedido do Jean. A IA recebia só a data de hoje e cada mensagem como "[DD/MM HH:MM]".
+
+- **No 21 (as conversas):** a data e a hora atuais em Brasília, com o dia da semana e o ano; cada mensagem com o dia
+  da semana, o ano e a hora; quando muda quem fala, quanto tempo depois veio a resposta ("ele respondeu 3 dias
+  depois"); e há quanto tempo cada lado escreveu pela última vez. O banco manda o momento exato de cada mensagem (a
+  do contato, quando chegou; a dela, quando saiu; `ml.contexto_da_resposta`, `sql/026`).
+- **No 17 (as ordens do Jean):** a data e a hora atuais, com o dia da semana e o ano, no pedido; e, na leitura de uma
+  conversa, cada mensagem com o dia, o ano, a hora e o tempo da resposta.
+- **Como ela usa:** como uma pessoa, sem anunciar: "bom dia", "boa tarde" ou "boa noite" pela hora; "ontem", "semana
+  passada"; percebe a demora de quem voltou, sem cobrar. **Nunca inventa data, dia nem hora:** o que não está no
+  contexto, ela não diz.
+- Os testes `34_tempo.sql` e `testes/n8n/tempo.mjs` conferem; o teste 30 da etapa 6 é o do Jean.
 
 ## DEC-138 — A Q-056 respondida pela DEC-107, e os manuais publicados no "Run workflow"
 

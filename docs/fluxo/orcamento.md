@@ -232,6 +232,9 @@ flowchart TD
   que não passa pela fila é a confirmação do opt-out.
 - **A resposta sai a qualquer hora** (DEC-093): quem escreve não espera a janela abrir; ela só espera o
   "digitando...", como uma pessoa.
+- **O tempo** (DEC-139): a IA recebe a data e a hora de Brasília, com o dia da semana e o ano, cada mensagem com o
+  dia, a hora e quanto tempo depois veio a resposta, e há quanto tempo cada lado escreveu; usa isso como uma pessoa e
+  nunca inventa data.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
 - Foto e áudio entram na IA como dado (o áudio vira texto pela transcrição da OpenAI, DEC-055).
