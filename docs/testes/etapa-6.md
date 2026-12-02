@@ -271,7 +271,7 @@ depois; os outros não dependem dela.
   haver sugestão; se houver, aprove só uma que faça sentido de verdade, porque o bloco vira um PR de verdade (ou mande
   ao orquestrador avisando que é teste, para ele não abrir o PR).
 - **Deve acontecer:** até 5 sugestões, cada uma com o trecho e o motivo; para a aprovada, um bloco pronto, que você
-  copia inteiro, com o repositório, o arquivo, onde, o texto de hoje, o texto novo e o motivo, **sem nome de pessoa,
+  copia inteiro, com o repositório, o arquivo, a seção, o que ela diz hoje (em resumo), o texto novo e o motivo, **sem nome de pessoa,
   telefone ou trecho de conversa**, e nenhuma sugestão de mudar uma trava ou um limite fixo.
 - **Depois:** mande o bloco ao orquestrador. **Deve acontecer:** ele abre o PR no manual; no Merge, o 03 publica a
   cópia no banco.

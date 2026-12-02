@@ -32,7 +32,7 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 ```mermaid
 flowchart LR
     J["Jean no Projeto<br/>Maria Luísa"] -->|"os 10 comandos (MCP, aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
-    J -->|"conector da leitura: as 2 ferramentas do 18"| N
+    J -->|"conector da leitura: as 3 ferramentas do 18"| N
     N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto ml<br/>esquema ml")]
     N -->|"18: usuário ml_leitura<br/>só as 2 funções de leitura"| B
     N -->|"token só da instância"| E["Evolution dela<br/>projeto ml do Dokploy"]

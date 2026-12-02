@@ -240,8 +240,8 @@ como criar workflow (trava 25).
 ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permissões do conector "n8n Maria Luísa",
 ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
 pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`, **este em "pedir aprovação a
-cada uso"**: cada comando (os 10 a 16) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
-"n8n Maria Luísa (leitura)" só tem as 2 ferramentas de leitura e pode ficar em "sempre permitir". O Jean configura, o orquestrador
+cada uso"**: cada comando (os 10 a 16, o 19, o 50 e o 51) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
+"n8n Maria Luísa (leitura)" só tem as 3 ferramentas (as duas leituras e a "Buscar empresas") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
