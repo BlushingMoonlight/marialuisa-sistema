@@ -25,7 +25,7 @@ Próximo número livre: **DEC-121**.
 - **O envio sem duplicata** (item 13). A mensagem fica reservada antes de ir à Evolution (`ml.reservar_envio`): continua
   "na fila" para as travas de ordem e de ritmo, mas a rodada seguinte não a pega de novo. Aceita, fica enviada com o id da Evolution (`mensagens.evolution_id`). Recusada
   com resposta, volta à fila, até a terceira vez. Sem resposta (o tempo de 45 segundos acabou, a conexão caiu, a
-  Evolution devolveu 502 ou 504) ou reservada há mais de 10 minutos (o 22 parou no meio), fica retida como "envio incerto", e o Jean recebe o aviso "uma
+  Evolution devolveu 502 ou 504) ou reservada há mais de 5 minutos (o 22 parou no meio), fica retida como "envio incerto", e o Jean recebe o aviso "uma
   mensagem pode não ter saído" e confere no Projeto, em vez de ela sair de novo e chegar duas vezes. Os detalhes estão
   no `sql/019`; o teste `27_envio_e_lid.sql` e o `testes/n8n/robustez.mjs` conferem.
 - **Os nomes dos modelos** (item 14), conferidos na documentação oficial em 02/12/2026, estão certos e ficam como

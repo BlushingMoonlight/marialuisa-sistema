@@ -58,10 +58,15 @@ BEGIN
   PERFORM ml.reservar_envio(x);
   ASSERT ml.falha_no_envio(x, 'ECONNABORTED timeout of 45000ms exceeded')->>'motivo' = 'envio_incerto', 'o tempo esgotado não virou envio incerto';
   ASSERT (SELECT estado = 'retida' AND motivo = 'envio_incerto' FROM ml.mensagens WHERE id = x), 'o envio incerto não ficou retido';
-  -- Reservada há mais de 10 minutos (o 22 parou no meio): envio incerto, e o 22 avisa.
-  UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL, tentou_em = 'infinity', enviando_em = now() - interval '11 minutes' WHERE id = x;
+  -- Reservada há mais de 5 minutos (o 22 parou no meio): envio incerto, e o 22 avisa.
+  UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL, tentou_em = 'infinity', enviando_em = now() - interval '6 minutes' WHERE id = x;
   ASSERT (SELECT count(*) FROM ml.envios_presos() p WHERE p.mensagem_id = x AND p.missao_id = m) = 1, 'a presa não virou envio incerto';
   ASSERT (SELECT motivo FROM ml.mensagens WHERE id = x) = 'envio_incerto', 'a presa sem o motivo';
+  -- A reservada parada há 3 minutos não volta para a fila pela "mudar janela" (nem pela pode_reavaliar).
+  UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL, tentou_em = 'infinity', enviando_em = now() - interval '3 minutes' WHERE id = x;
+  ASSERT NOT ml.pode_reavaliar(x), 'a reservada pode ser reavaliada';
+  PERFORM ml.mudar_janela(m, '{"inicio": "08:00", "fim": "20:00"}'::jsonb);
+  ASSERT (SELECT tentou_em = 'infinity'::timestamptz FROM ml.mensagens WHERE id = x), 'a mudar janela desfez a reserva';
   -- A reservada conta como na fila para a mensagem repetida.
   UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL, tentou_em = 'infinity', enviando_em = now() WHERE id = x;
   ASSERT ml.mensagem_repetida(jsonb_build_array(jsonb_build_object('contato_id', k)), 'Oi, tudo bem?') = 'ja_na_fila', 'a reservada não contou como na fila';
