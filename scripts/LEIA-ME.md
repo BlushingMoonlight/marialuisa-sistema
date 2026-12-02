@@ -6,13 +6,14 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | Script | O que faz | Onde roda |
 | --- | --- | --- |
 | `verificar.mjs` | Os documentos: links, títulos, DEC e Q, nenhum segredo nem dado de terceiro, nada visual em `docs/fluxo/`, os manuais | Action "Verificar", em todo PR |
-| `conferir_n8n.mjs` | Os arquivos de `n8n/` (nome, "não guardar" no sucesso, no erro e no manual, o 01 como workflow de erro, o marcador dos caminhos, o "Criar o aplicador" igual ao 001, as regras de `regras_n8n.mjs`) e de `sql/` (nome, cabeçalho, os dois `SET LOCAL`, sem `BEGIN`/`COMMIT` nem `$1`) | Actions "Conferir n8n e SQL", "Publicar no banco e no n8n" e "Cópia diária do n8n" |
+| `conferir_n8n.mjs` | Os arquivos de `n8n/` (nome, "não guardar" no sucesso, no erro e no manual, o 01 como workflow de erro, o marcador dos caminhos, o "Criar o aplicador" igual ao 001, as regras de `regras_n8n.mjs`, todo sub-workflow com `"active": true`, DEC-113) e de `sql/` (nome, cabeçalho, os dois `SET LOCAL`, sem `BEGIN`/`COMMIT` nem `$1`) | Actions "Conferir n8n e SQL", "Publicar no banco e no n8n" e "Cópia diária do n8n" |
 | `regras_n8n.mjs` | As regras de perigo ("Available in MCP" só nos 10 a 16, no 19, no 50 e no 51, a leitura só no 18 e no 17, a SerpAPI e a credencial dela só no 07, o Google e a credencial da agenda só no 53, com três chamadas fixas, o 18 só com as duas leituras e a "Buscar empresas", as variáveis, os endereços de `hosts_permitidos.json`, a chave geral da Evolution, os nós de código) e quem cita o quê | Usado pelo `conferir_n8n.mjs` e pelo `vigiar_n8n.mjs` |
 | `texto_cru.mjs` | Gera o `manuais/projeto.txt`, as instruções do Projeto em texto cru para o Jean colar (`--gravar`; DEC-096) | No PR que muda o `manuais/projeto.md`; o `verificar.mjs` confere |
 | `hosts_permitidos.json` | Os endereços que os workflows podem chamar; só muda por PR | Lido pelo `regras_n8n.mjs` |
 | `credenciais.json` | As credenciais do n8n dela: o nome, o tipo e o id (nunca o valor), que os workflows citam (DEC-079) | Lido pelo `conferir_n8n.mjs` |
 | `../testes/n8n/comparacao.mjs` | Testa a comparação do git com o n8n (a do "Publicar" e a do vigia) com o 30, o 04 e o 05 de verdade | Action "Conferir n8n e SQL" |
-| `vigiar_n8n.mjs` | Desliga o workflow vivo que cair numa regra de perigo e acusa o que difere do git | Action "Vigiar o n8n", de hora em hora |
+| `../testes/n8n/chamados.mjs` | Testa que todo sub-workflow fica ligado no arquivo, na publicação e no vigia (DEC-113) e roda o 53 nó a nó, com os nós do Google desligados e ligados, e quem o chama (o 21 e o 51) | Action "Conferir n8n e SQL" |
+| `vigiar_n8n.mjs` | Desliga o workflow vivo que cair numa regra de perigo e acusa o que difere do git (o sub-workflow, esperado sempre ligado, DEC-113) | Action "Vigiar o n8n", de hora em hora |
 | `publicar_n8n.mjs` | Publica os workflows pela API do n8n (`--infra`, `--resto`, `--diferentes`, `--trocar`), mantendo o caminho vivo de cada gatilho | Action "Publicar no banco e no n8n" |
 | `aplicar_sql.mjs` | Manda cada arquivo de `sql/` ao workflow 00, com o resumo (SHA-256); para no primeiro erro | Action "Publicar no banco e no n8n" |
 | `publicar_manuais.mjs` | Manda cada manual mudado ao workflow 03, com o commit de origem | Action "Publicar no banco e no n8n" |

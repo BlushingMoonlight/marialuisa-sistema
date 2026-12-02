@@ -12,6 +12,9 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
   no 19, no 50 e no 51 (trava 15), as credenciais pelo nome e pelo id de `scripts/credenciais.json` (DEC-079), nenhum segredo, número ou texto de conversa no arquivo e as regras de perigo
   de `scripts/regras_n8n.mjs` (as variáveis, os endereços de `scripts/hosts_permitidos.json`, a chave geral da
   Evolution, quem cita o quê).
+- **Todo workflow chamado por outro fica sempre ligado** (DEC-113): o arquivo diz `"active": true` (o
+  `conferir_n8n.mjs` cobra), a publicação o liga e o vigia o espera ligado; os três usam a mesma lista dos chamados
+  (`chamadosDaPasta`, em `scripts/n8n_api.mjs`). O 07 e o 53 são assim.
 - **As credenciais pelo nome e pelo id** (DEC-079): cada nó cita a credencial como `{"id": ..., "name": ...}`, os dois
   iguais aos de [`scripts/credenciais.json`](../scripts/credenciais.json). Só o nome deixa o n8n ligar o nó a outra
   credencial do mesmo tipo (o n8n pega a primeira). Credencial nova entra na lista no mesmo PR que a usa; o id se lê
@@ -97,4 +100,4 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 | 50 - Secretária - Lembrete | Webhook (caminho guardado), pelo `execute_workflow` do Projeto, e o 17, na hora | `ml.comando_lembrete`: o texto (até 300 letras), o dia e a hora em Brasília, até um ano; só avisa o Jean (DEC-111) |
 | 51 - Secretária - Confirmar marcação | Webhook (caminho guardado), pelo Projeto, e o 17, com o "pode" | `ml.decidir_marcacao`: confirma (o 53 confere o livre e ocupado de novo e põe o evento na agenda "Maria Luísa"; `ml.marcacao_feita`) ou recusa; a pessoa recebe a resposta na hora pelo 22 (DEC-102, DEC-111, trava 40) |
 | 52 - Secretária - Lembrar o Jean | A cada minuto | `ml.lembretes_devidos`: cada lembrete na hora vai ao Jean pelo 30; `ml.marcacoes_vencidas`: a marcação sem o "pode" em 24 horas vence, e a pessoa fica sabendo pelo 22 (DEC-111) |
-| 53 - Secretária - Agenda | Chamado pelo 21 e pelo 51 (publicado ligado, porque é chamado) | O único com a credencial "Google Agenda (Maria Luísa)" e o Google: livre e ocupado da agenda principal (nunca o que é cada compromisso), até 8 horários livres nas regras da agenda (`ml.agenda_regras`) e o evento na agenda "Maria Luísa" criada por ele; os três nós do Google ficam desligados até o PR da credencial (DEC-111); sem acesso, vira falha (o 01 avisa); sem resposta, devolve ok falso, e a secretária anota como recado (DEC-102, DEC-111, trava 40) |
+| 53 - Secretária - Agenda | Chamado pelo 21 e pelo 51; sempre ligado, como todo sub-workflow (DEC-113) | O único com a credencial "Google Agenda (Maria Luísa)" e o Google: livre e ocupado da agenda principal (nunca o que é cada compromisso), até 8 horários livres nas regras da agenda (`ml.agenda_regras`) e o evento na agenda "Maria Luísa" criada por ele; os três nós do Google ficam desligados até o PR da credencial (DEC-111); sem acesso, vira falha (o 01 avisa); sem resposta, devolve ok falso, e a secretária anota como recado (DEC-102, DEC-111, trava 40) |

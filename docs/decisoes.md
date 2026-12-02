@@ -4,7 +4,26 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-113**.
+Próximo número livre: **DEC-114**.
+
+## DEC-113 — Todo workflow chamado por outro fica sempre ligado, com a mesma regra na publicação e no vigia
+
+02/12/2026. Pedido do Jean de 02/12/2026, depois de o vigia desligar o 53 logo depois da publicação dos #27 a #29.
+
+- **O que aconteceu:** o arquivo do 53 dizia `"active": false`, mas a publicação liga todo sub-workflow (quem é chamado
+  por outro), e ligou o 53. O vigia comparava só com o arquivo, viu "está ligado no n8n", e, como o 53 faz chamada
+  HTTP, o desligou. Os dois seguiam regras diferentes.
+- **A regra, uma só:** todo workflow chamado por outro (como o 07 e o 53) fica sempre ligado. O arquivo diz
+  `"active": true` (o `conferir_n8n.mjs` reprova o contrário), a publicação o liga e o vigia o espera ligado; os três
+  usam a mesma lista (`chamadosDaPasta`, em `scripts/n8n_api.mjs`).
+- **O 53 volta a ligar** na publicação deste PR (ele mudou), e o vigia seguinte o vê igual ao git. Os três nós do
+  Google continuam desligados até a credencial existir (DEC-111): ligado, o 53 devolve "ok falso", e a secretária
+  anota o pedido de horário como recado.
+- **Se a cópia diária gravar um sub-workflow desligado** (porque o vigia o derrubou por perigo, por exemplo), o
+  `conferir_n8n.mjs` da cópia e de todo PR seguinte reprova, e o vigia acusa de hora em hora, até alguém ver por que
+  ele caiu, corrigir, voltar o arquivo para `"active": true` e republicar. É de propósito: o sub-workflow desligado
+  quebra quem o chama.
+- O teste `testes/n8n/chamados.mjs` confere a regra e roda o 53 nó a nó, com os nós do Google desligados e ligados.
 
 ## DEC-112 — As sugestões para o manual nas três missões, e a Fase 2 construída
 

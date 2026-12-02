@@ -12,7 +12,7 @@
 // Bitwarden). --trocar <arquivo>: os workflows listados (um nome por linha) ganham um caminho novo (o PR que pede a troca
 // muda o n8n/trocar-caminho.txt). O caminho nunca é impresso no log.
 import fs from 'node:fs'; import path from 'node:path';
-import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverNomes, ordenarPorDependencias, nomesChamados, nomeDoErro, diferencaDoVivo, aplicarCaminhos } from './n8n_api.mjs';
+import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverNomes, ordenarPorDependencias, nomesChamados, nomeDoErro, diferencaDoVivo, aplicarCaminhos, chamadosDaPasta, deveFicarLigado } from './n8n_api.mjs';
 
 // O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Comida - Refei\303\247\303\243o.json").
 function desfazerAspasDoGit(s) {
@@ -41,6 +41,8 @@ else if (args[0] === '--lista') {
   }
   arquivos = linhas.filter(f => f.startsWith('n8n/') && f.endsWith('.json'));
 } else { console.log('Uso: node scripts/publicar_n8n.mjs --lista arquivo.txt | --todos [--infra | --resto] [--diferentes]'); process.exit(1); }
+// Quem é chamado como sub-workflow por algum arquivo da pasta n8n/ (esses ficam sempre ligados, a mesma regra do vigia).
+const chamados = chamadosDaPasta();
 const filtro = args.includes('--infra') ? 'infra' : (args.includes('--resto') ? 'resto' : '');
 // O 00 e o 01 vão antes do SQL, junto com os workflows que eles chamam (o 01 chama o 30).
 const lerArq = nome => { const f = path.join('n8n', nome + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
@@ -77,7 +79,7 @@ if (args.includes('--diferentes')) {
     else if (trocar.has(w.name)) motivo = 'pedido de caminho novo (n8n/trocar-caminho.txt)';
     else if (mesmos.length > 1) motivo = `existe ${mesmos.length} vezes no n8n`;
     else {
-      try { motivo = diferencaDoVivo(w, v ? await api('GET', '/workflows/' + v.id) : null, vivos); }
+      try { motivo = diferencaDoVivo(w, v ? await api('GET', '/workflows/' + v.id) : null, vivos, chamados); }
       catch (e) { motivo = 'não deu para comparar (' + e.message.slice(0, 120) + ')'; }
     }
     if (motivo) { fica.push(arq); console.log(`• ${w.name}: ${motivo}`); } else console.log(`• ${w.name}: igual no n8n`);
@@ -93,9 +95,6 @@ const ativar = async (id, nome) => {
   catch (e) { throw new Error(`"${nome}" ficou DESLIGADO no n8n (o n8n recusou ligar: ${e.message})`); }
   const v = vivos.find(x => x.id === id); if (v) v.active = true;
 };
-// Todos os arquivos da pasta n8n/: para saber quem é chamado como sub-workflow (esses ficam sempre ligados).
-const todos = fs.readdirSync('n8n').filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')));
-const chamados = new Set(todos.flatMap(w => nomesChamados(w)));
 
 let fila;
 try { fila = ordenarPorDependencias(arquivos.map(arq => ({ arq, w: JSON.parse(fs.readFileSync(arq, 'utf8')) }))); }
@@ -135,7 +134,7 @@ for (const { arq, w: lido } of fila) {
       id = novo.id;
       vivos.push({ id, name: w.name, active: false });   // quem depende dele pelo nome já o acha
     }
-    const ligar = chamados.has(w.name) || (w.active === undefined ? estavaAtivo : !!w.active);
+    const ligar = w.active === undefined && !chamados.has(w.name) ? estavaAtivo : deveFicarLigado(w, chamados);
     if (ligar) await ativar(id, w.name);
     console.log(`::notice title=n8n::${w.name} (${alvo ? 'atualizado' : 'criado'}${ligar ? ', ativo' : ', inativo'})`);
   } catch (e) {
