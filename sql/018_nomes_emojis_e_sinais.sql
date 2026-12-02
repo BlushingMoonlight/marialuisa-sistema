@@ -8,7 +8,7 @@
 --       não for o em_nome_de nem estiver na pode_dizer da missão;
 --   (2) a ml.conferir_saida do 017 retém também os emojis do bloco técnico e de símbolos (⌚ ⏰ ™ © ® ‼);
 --   (3) a ml.limpar_sinais do 010 troca também a barra horizontal (―), o traço de número (‒), o dois-pontos de largura
---       cheia (：) e as aspas angulares simples (‹ ›).
+--       cheia (：) e as aspas angulares simples (‹ ›), e tira o espaço antes da pontuação.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
@@ -54,7 +54,7 @@ BEGIN
   FOR v_nome IN SELECT ' ' || regexp_replace(ml.simplificar(nome), '[^a-z0-9]+', ' ', 'g') || ' ' FROM ml.nomes_fechados LOOP
     IF position(v_nome IN v_s) > 0
        -- "toada" também é palavra comum ("nessa toada"): o Toada só conta escrito com maiúscula (DEC-119).
-       AND (v_nome <> ' toada ' OR p_texto ~ '\mToada\M')
+       AND (v_nome <> ' toada ' OR p_texto ~ '\m(Toada|TOADA)\M')
        AND position(v_nome IN ' ' || regexp_replace(ml.simplificar(COALESCE(v_m.em_nome_de, '')), '[^a-z0-9]+', ' ', 'g') || ' ') = 0
        AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(v_m.pode_dizer, '{}')) p
                        WHERE position(v_nome IN ' ' || regexp_replace(ml.simplificar(p), '[^a-z0-9]+', ' ', 'g') || ' ') > 0) THEN
@@ -86,7 +86,7 @@ LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE WHEN p_texto IS NULL THEN NULL ELSE
-    regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(
+    regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(
       translate(p_texto, '：﹕', '::'),
       '([0-9])[ \t]*[\u2012\u2013\u2014\u2015][ \t]*([0-9])', '\1-\2', 'g'),
       '[ \t]*[\u2012\u2013\u2014\u2015][ \t]*', ', ', 'g'),
@@ -94,6 +94,7 @@ AS $fn$
       '[ \t]*(\u2026|\.{3,})', '.', 'g'),
       '[ \t]*(?<![0-9]):(?!//)[ \t]*|[ \t]*:(?![0-9]|//)[ \t]*', ', ', 'g'),
       ',[ \t]*([,.!?])', '\1', 'g'),
+      '[ \t]+([,.!?])', '\1', 'g'),
       '^[ \t,]+', '', 'g'),
       '[ \t,]+$', '', 'g'),
       '[ \t,]+\n', E'\n', 'g'),
