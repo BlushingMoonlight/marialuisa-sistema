@@ -93,7 +93,7 @@ conversa como uma pessoa que entra em contato por conta própria. A lista `pode_
 recebe o que o Jean mandar (no briefing ou num recado). Os dados do Jean (o nome, o WhatsApp e o e-mail dos avisos)
 ficam só nas credenciais do n8n, e a conferência de saída retém a mensagem que trouxer o WhatsApp ou o e-mail dele fora
 da `pode_dizer`; o nome dele fica na lista fechada de nomes (o Jean, a AVX, o RXSync e o Toada, DEC-119), retida fora
-do `em_nome_de` e da `pode_dizer`.
+do `em_nome_de` e da `pode_dizer` (o Toada só escrito com maiúscula, porque "toada" também é palavra comum).
 
 - **"É pra quem?"** As palavras fixas pegam "é pra quem?", "de que empresa?" e "qual o CNPJ?" antes da IA. A resposta
   usa só o `em_nome_de` da missão, gravado no banco ao fechar o briefing com o Jean: um valor da lista fechada do

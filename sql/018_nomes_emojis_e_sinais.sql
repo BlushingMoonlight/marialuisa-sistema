@@ -31,9 +31,9 @@ DECLARE
   v_dig     text := regexp_replace(COALESCE(p_texto, ''), '[^0-9]', '', 'g');
 BEGIN
   SELECT * INTO v_m FROM ml.missoes WHERE id = p_missao;
-  -- Emoji (trava 6).
-  -- Emoji (trava 6), também os do bloco técnico e de símbolos (⌚ ⏰ ™ © ® ‼ ⁉ ℹ, setas, quadrados, DEC-119).
-  IF p_texto ~ '[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3\u00A9\u00AE\u203C\u2049\u2122\u2139\u2194-\u21FF\u2300-\u23FF\u24C2\u25A0-\u25FF\u2934\u2935\u3030\u303D\u3297\u3299]' THEN
+  -- Emoji (trava 6), também os do bloco técnico e de símbolos (⌚ ⏰ ™ © ® ‼ ⁉ ℹ e as setas e os quadrados que são emoji; não o
+  -- ⌀ do diâmetro nem o ● e o ■ de lista, DEC-119).
+  IF p_texto ~ '[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3\u00A9\u00AE\u203C\u2049\u2122\u2139\u2194-\u2199\u21A9\u21AA\u231A\u231B\u2328\u23CF\u23E9-\u23F3\u23F8-\u23FA\u24C2\u25AA\u25AB\u25B6\u25C0\u25FB-\u25FE\u2934\u2935\u3030\u303D\u3297\u3299]' THEN
     v_motivos := v_motivos || 'emoji'::text;
   END IF;
   -- Se dizer humana (trava 5).
@@ -53,6 +53,8 @@ BEGIN
   -- Os nomes da lista fechada que não são o em_nome_de nem estão na pode_dizer (trava 4).
   FOR v_nome IN SELECT ' ' || regexp_replace(ml.simplificar(nome), '[^a-z0-9]+', ' ', 'g') || ' ' FROM ml.nomes_fechados LOOP
     IF position(v_nome IN v_s) > 0
+       -- "toada" também é palavra comum ("nessa toada"): o Toada só conta escrito com maiúscula (DEC-119).
+       AND (v_nome <> ' toada ' OR p_texto ~ '\mToada\M')
        AND position(v_nome IN ' ' || regexp_replace(ml.simplificar(COALESCE(v_m.em_nome_de, '')), '[^a-z0-9]+', ' ', 'g') || ' ') = 0
        AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(v_m.pode_dizer, '{}')) p
                        WHERE position(v_nome IN ' ' || regexp_replace(ml.simplificar(p), '[^a-z0-9]+', ' ', 'g') || ' ') > 0) THEN

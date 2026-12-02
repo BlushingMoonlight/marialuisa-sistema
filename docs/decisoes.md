@@ -13,9 +13,10 @@ Próximo número livre: **DEC-120**.
 - **O nome do Jean e os negócios dele:** o 22 passa à conferência de saída só o WhatsApp e o e-mail do Jean
   (`ML_JEAN_WHATSAPP` e `ML_JEAN_EMAIL`); o nome dele é retido pela lista fechada de nomes. O Toada entrou na lista,
   ao lado do Jean, da AVX e do RXSync (`sql/018`). O teste `01_limites_fixos.sql` passou a usar só o que o 22 passa de
-  verdade.
-- **Os emojis:** a conferência de saída retém também os do bloco técnico e de símbolos (⌚ ⏰ ™ © ® ‼ ⁉ ℹ, setas e
-  quadrados). O que vai ao Jean (o "Tirar os sinais" do 17 e o "Montar o aviso" do 30) sai sem emoji.
+  verdade. Como "toada" também é palavra comum ("nessa toada"), o Toada só conta escrito com maiúscula.
+- **Os emojis:** a conferência de saída retém também os do bloco técnico e de símbolos (⌚ ⏰ ™ © ® ‼ ⁉ ℹ e as setas e
+  os quadrados que são emoji), sem pegar sinal tipográfico comum (o ⌀ do diâmetro, o ● e o ■ de lista, a seta →). O
+  JS tira também o tom de pele, as bandeiras e os caracteres invisíveis das bandeiras. O que vai ao Jean (o "Tirar os sinais" do 17 e o "Montar o aviso" do 30) sai sem emoji.
 - **Os sinais:** a `ml.limpar_sinais` e os dois nós do 17 e do 30 trocam também a barra horizontal (―), o traço de
   número (‒), o dois-pontos de largura cheia (：) e as aspas angulares simples (‹ ›). O teste
   `26_emojis_e_sinais.sql` confere.
