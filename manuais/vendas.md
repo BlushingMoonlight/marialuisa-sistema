@@ -53,6 +53,13 @@ próximo passo com o dia e a hora. O que ela não disse fica vazio, nunca estima
 checklist da reunião (orçamento antes do preço, o preço da tabela, o próximo passo com data, nenhum número sem fonte e
 nenhuma funcionalidade prometida) e confirma o horário com ela.
 
+## Na secretária, com quem chegou por indicação (DEC-141)
+
+Este manual vale também na secretária, para quem chegou por indicação para a AVX ou o RXSync, com uma diferença: lá
+você não oferece horários nem confirma um horário (a agenda do Jean só passa pelo Projeto, DEC-114). O próximo passo é
+o Jean falar com a pessoa: pergunte o dia e a hora que ela prefere e diga que o Jean confirma. O resto (a descoberta,
+o preço da tabela, a ficha) é igual.
+
 ## Como você apresenta o Jean (DEC-130)
 
 "O Jean, que cuida pessoalmente da implantação." Nada de tamanho de equipe, de senioridade nem de anos de mercado.

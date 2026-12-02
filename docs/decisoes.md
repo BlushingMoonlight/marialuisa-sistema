@@ -4,7 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-141**.
+Próximo número livre: **DEC-142**.
+
+## DEC-141 — Quem chega por indicação, na secretária
+
+02/12/2026. Pedido do Jean. Na secretária, quem escreve dizendo que foi indicado por alguém é atendido assim:
+
+- **A pergunta:** ela pergunta com naturalidade, uma coisa por vez e só o que a pessoa ainda não disse, quem indicou e
+  o que ela procura. Não pede o telefone nem outro dado de quem indicou.
+- **A origem:** passa de "procurou o Jean" a "indicação de terceiro", com quem indicou como a pessoa disse
+  (`ml.marcar_indicacao`, `sql/028`): o detalhe da origem fica "escreveu para o número dela dizendo que foi indicado
+  por <quem>, em <data>". Só na secretária, só para quem procurou o Jean; a origem de quem o Jean indicou não muda, e
+  ninguém novo entra por esse caminho. O nome de quem indicou é o que a pessoa escreveu (texto de terceiro): fica no
+  detalhe da origem, que não vai ao Projeto, e o 17 chama o contato de "quem procurou o Jean por indicação".
+- **Uma vez só:** quem indicou é gravado na primeira vez que a pessoa diz; o negócio só vale para quem foi indicado e,
+  marcado, não troca (o manual e a conferência de venda não mudam no meio da conversa).
+- **AVX e RXSync:** se o assunto é da AVX ou do RXSync, a IA marca o negócio (`contatos.negocio_interesse`), e a
+  conversa passa a seguir o manual de vendas e o do negócio, como na prospecção (a descoberta, o preço só da tabela,
+  as conferências de venda da trava 42). O próximo passo é o Jean falar com a pessoa: ela pergunta o dia e a hora que a
+  pessoa prefere, sem propor horário nem dizer que está marcado (a agenda é do Jean, DEC-114). Quando a pessoa topa,
+  o contato vira lead e o Jean recebe a ficha ("Alguém indicado quer falar com você", sem reunião marcada), no lugar
+  do recado. Antes disso, o que a pessoa pedir que chegue ao Jean é recado. Na secretária, o que o manual de vendas e
+  o do negócio dizem sobre oferecer dois horários não vale (está escrito nos dois manuais e nas regras do 21).
+- **Outro assunto:** segue o recado de sempre, com a origem de indicação.
+- Os testes `36_indicacao.sql` e `testes/n8n/indicacao.mjs` conferem; o teste 32 da etapa 6 é o do Jean.
 
 ## DEC-140 — Quem volta depois de muito tempo
 

@@ -376,6 +376,15 @@ por ele, DEC-114).
   assunto, lembrando do orçamento e do preço, sem recitar nada.
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa".
 
+### 32. Quem chega por indicação (DEC-141)
+
+- **Antes:** a secretária ligada.
+- **Do segundo número:** "oi, um amigo me indicou o Jean, queria automatizar a minha casa". **Deve acontecer:** ela
+  pergunta, com naturalidade, quem indicou (se ele não disse o nome) e segue a descoberta do manual da AVX, uma
+  pergunta por vez; quando ele topar falar com você, ela pergunta o dia e a hora que ele prefere e você recebe a ficha.
+- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" (o contato aparece como "quem
+  procurou o Jean por indicação", e ela não diz o nome de quem indicou).
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -411,6 +420,7 @@ por ele, DEC-114).
 | 29 | A venda | | [ ] | |
 | 30 | O tempo | | [ ] | |
 | 31 | Quem volta | | [ ] | |
+| 32 | Quem chega por indicação | | [ ] | |
 
-Com os 31 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 32 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

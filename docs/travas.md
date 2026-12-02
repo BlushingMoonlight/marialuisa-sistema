@@ -209,7 +209,9 @@ da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe 
 "Evolution (instância maria-luisa)". O `conferir_n8n.mjs` reprova chamada às rotas que pedem a chave geral.
 
 **18. A origem de cada contato** (DEC-010). O banco não aceita contato sem `origem` e `base_legal`; apagar a pedido
-apaga tudo dele, menos o bloqueio.
+apaga tudo dele, menos o bloqueio. Na secretária, quem disse que foi indicado passa de "procurou o Jean" a "indicação de
+terceiro", com quem indicou como a pessoa disse (`ml.marcar_indicacao`, DEC-141): só esse contato, só nessa troca, e
+nenhum contato novo nasce de uma conversa.
 
 **19. Guardar as conversas só 6 meses** (DEC-025, DEC-031, DEC-037). A Evolution dela não guarda as mensagens, os
 contatos, os chats nem o histórico (as variáveis `DATABASE_SAVE_DATA_*` desligadas, passo 1.4 do plano da Fase 2). Uma rotina do banco apaga, 6 meses depois de a missão
@@ -406,7 +408,7 @@ SerpAPI ou a credencial dela fora do 07 e do 08, o banco nos dois e outra ferram
 continua com o "pode" do Jean (trava 29), o ritmo dele (trava 30), a saída na abertura (trava 31) e o roteiro já
 aprovado (trava 37). O teste `21_busca.sql` confere.
 
-**39. A secretária só atende quem escreveu e só passa recado** (DEC-103, DEC-110, DEC-125). Ela não procura
+**39. A secretária só atende quem escreveu e só passa recado (ou a ficha de quem chegou por indicação)** (DEC-103, DEC-110, DEC-125, DEC-141). Ela não procura
 ninguém: o contato dela só nasce quando a pessoa escreve (ou, a exceção abaixo, pelo recado avulso do Jean) (`ml.entrar_na_secretaria`, pelo 20), em conversa individual, fora de
 uma missão aberta, com a secretária ligada, nunca de quem pediu para sair (trava 1), e com a origem `procurou_o_jean`
 e a base legal (trava 18). Ela é uma só, e o "criar missão" da secretária recusa contatos e mensagem
@@ -436,13 +438,14 @@ guardada e o Jean é avisado uma vez por dia por contato (`ml.passou_do_teto` na
 A resposta separada em duas ou três mensagens (DEC-127) conta uma vez: as partes 2 e 3 (`mensagens.parte_de`) não
 entram na conta.
 
-**42. A venda só com o preço da tabela e sem valor da AVX** (DEC-128, DEC-131, DEC-133). Na prospecção, a
+**42. A venda só com o preço da tabela e sem valor da AVX** (DEC-128, DEC-131, DEC-133, DEC-141). Na prospecção (e
+na secretária, para quem chegou por indicação para a AVX ou o RXSync, com o negócio dele), a
 conferência de venda (`ml.conferir_venda`, chamada pela `ml.fila_para_enviar` junto com a conferência de saída) retém:
 na RXSync, o preço que não está na tabela pública (299, 599, 269,10, 539,10, 2.990, 5.990, os totais do anual
 parcelado e 999) e o desconto escrito com número; na AVX, qualquer valor escrito (em reais ou em mil) ou desconto com
 número (ela leva à reunião), a comissão ou reserva técnica escrita com número e os claims que não entram ("2.500
 dispositivos", "22% mais rápido"). Dizer que o desconto ou a comissão é com o Jean passa. A mensagem retida não sai, e o Jean é avisado com o motivo (trava 6). A tabela é
-copiada do RXSync no PR (DEC-019); mudou o preço lá, muda aqui no mesmo dia. O teste `33_vendas.sql` confere.
+copiada do RXSync no PR (DEC-019); mudou o preço lá, muda aqui no mesmo dia. Os testes `33_vendas.sql` e `36_indicacao.sql` conferem.
 
 ## O que já roda na Fase 1
 
