@@ -19,7 +19,7 @@ caso('o "pode" de missão nova mostra o final do número de cada contato novo', 
     contatos: [{ nome: 'Gráfica Um', numero: '11 98765-' + '0601' }, { nome: 'Gráfica Dois', numero: '11 98765-' + '0602' }], mensagem: 'Oi' };
   const $ = nome => ({ 'Ler as instruções': mk({ estado }) })[nome];
   const r = rodar(no(w17, 'Pedir o pode').parameters.jsCode, $, mk({ comando: 'criar_missao', campos: JSON.stringify(campos), o: { ok: true } }))[0].json;
-  assert.match(r.texto, /Gráfica Um \(final 0601\) e Gráfica Dois \(final 0602\)/);
+  assert.match(r.texto, /Gráfica Um \(DDD 11, final 0601\) e Gráfica Dois \(DDD 11, final 0602\)/);
 });
 caso('o "pode" da prospecção mostra os finais dos números', () => {
   const campos = { briefing: { papel: 'prospeccao', em_nome_de: 'a AVX', roteiro: { nicho: 'arquitetos' } },

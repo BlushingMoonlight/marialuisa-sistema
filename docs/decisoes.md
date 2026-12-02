@@ -4,7 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-147**.
+Próximo número livre: **DEC-148**.
+
+## DEC-147 — A revisão ampla de 02/12/2026, 4: as ordens do Jean
+
+02/12/2026. Os achados das ordens do Jean pelo WhatsApp (o 17, `sql/032`):
+
+- **Uma pergunta nunca confirma** a ordem que espera o "pode": "sim?", "tá certo isso?", "pode ver isso?" vão à IA
+  como ajuste, e a ordem continua esperando. "Ver", "ir", "lá" e "faz" soltos deixam de contar como sim; "manda ver",
+  "pode ir" e "vai lá" continuam.
+- **O recado avulso e a lista dos que ela não responde** só com o número que o Jean escreveu, com o DDD, num trecho só
+  da mensagem dele: a IA não completa o DDD nem junta dígitos soltos (uma data, uma sala). O "pode" mostra o DDD e o
+  final. Sem a variável do número do Jean, o recado avulso não sai.
+- **O ajuste do recado avulso** ("sim, mas fala bom dia antes") usa o número da ordem guardada.
+- **Recado a quem não está no estado** não espera o "pode": ela pergunta de novo quem é.
+- **O "pode" mostra o final do número** do contato do estado (dois "Maria" não se confundem).
+- **O ajuste que vira outro comando** ("sim, mas pausa a missão antes") descarta a ordem que esperava; um "ok" depois
+  não a confirma por engano.
+- **O "não" no WhatsApp** recusa a ordem que espera ali, e não a de esquecer pedida pelo Projeto.
+- **O emoji sai da mensagem antes do "pode"**, e o "pode" diz que saiu: o que o Jean aprova é o que sai.
+- Menores:
+  - "liga a secretária" responde "Liguei a secretária";
+  - o número inválido na lista tem resposta própria;
+  - a IA sabe que os "escolhidos" são os que não recebem o agradecimento;
+  - a resposta da IA fora diz que a ordem ficou de lado.
+- O "ok" solto dado a outra mensagem (um aviso, um lembrete) ainda confirma a ordem que espera: é a Q-057.
+- Os testes `40_ordens.sql` e `testes/n8n/ordens.mjs` conferem.
 
 ## DEC-146 — A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências
 

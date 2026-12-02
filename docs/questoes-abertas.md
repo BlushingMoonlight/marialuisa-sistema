@@ -10,11 +10,20 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-057**.
+Próximo número livre: **Q-058**.
 
 ## Em aberto
 
-Nenhuma.
+### Q-057 — O "ok" solto dado a outra mensagem confirma a ordem que espera?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-147). Hoje, um sim fraco ("ok", "beleza", "certo") do
+Jean confirma a última ordem que espera o "pode", em 15 minutos, mesmo que entre o "Pode?" e o "ok" tenha chegado outra
+mensagem dela (um aviso, um lembrete, a resposta a uma pergunta). Exemplo: "Pode?" fica sem resposta, chega o aviso de
+um recado, o Jean responde "ok" ao recado, e a ordem roda.
+
+**Sugestão:** o sim fraco ("ok", "beleza", "certo", "show") só confirma se o "Pode?" foi a última mensagem dela; depois de
+outra mensagem, ela pergunta de novo ("aquele recado para a Maria, mando?"). O sim forte ("pode", "manda", "sim",
+"confirmo") continua valendo em 15 minutos.
 
 ## Respondidas
 

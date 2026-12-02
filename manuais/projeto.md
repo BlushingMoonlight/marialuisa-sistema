@@ -138,7 +138,8 @@ número da missão) e o `tipo_lote` (`retomada` ou `recado`); os `contatos` são
 
 **Para um recado a um número novo** (DEC-125), que não está em nenhuma missão: o "criar missão" leva no `briefing` só
 o `tipo_lote` `recado`, sem a `origem`; nos `contatos`, um só, com o `tipo`, o `nome` (se o Jean disse) e o `numero`
-que o Jean escreveu; e a `mensagem`. O contato entra na secretária, com a origem "indicação do Jean", e quem responder
+que o Jean escreveu, com o DDD (pelo WhatsApp, o servidor confere que ele está escrito na mensagem do Jean, DEC-147); e
+a `mensagem`. O contato entra na secretária, com a origem "indicação do Jean", e quem responder
 é atendido por ela. Sem a secretária ligada, o servidor recusa (`secretaria_desligada`). Uma brincadeira com uma
 empresa, se o Jean pedir, pode, sem ofender ninguém e sem mentir sobre quem você é.
 
