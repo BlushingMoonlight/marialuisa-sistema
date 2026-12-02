@@ -75,11 +75,11 @@ $fn$;
 COMMENT ON FUNCTION ml.juntar_pedacos(bigint) IS 'Workflow 17: depois do silêncio, só o último pedaço junta a sequência dele (sem intervalo de mais de 20 segundos) numa ordem só; os outros param (mais_nova); o pedaço velho sem uso é descartado (DEC-122).';
 
 -- Os contatos (o 21), depois dos 9 segundos de silêncio: qual execução responde, e por qual mensagem.
--- - A da mensagem mais nova do contato responde por ela, lendo a conversa inteira; menos quando uma foto chegou até 8
+-- - A da mensagem mais nova do contato responde por ela, lendo a conversa inteira; menos quando uma foto chegou até 6
 --   segundos antes dela: aí quem responde é a execução da foto, que é a única que tem a imagem.
 -- - A execução de uma foto que não é a mais nova responde pela mais nova (com a imagem) quando é a última foto e a
---   mais nova chegou até 8 segundos depois dela; se veio mais tarde, a mais nova responde sozinha.
--- - As outras param. Como cada execução acorda pelo menos 9 segundos depois da mensagem dela, o que chegou até 8
+--   mais nova chegou até 6 segundos depois dela; se veio mais tarde, a mais nova responde sozinha.
+-- - As outras param. Como cada execução acorda pelo menos 9 segundos depois da mensagem dela, o que chegou até 6
 --   segundos depois já está no banco quando ela decide: as duas pontas veem a mesma coisa.
 CREATE OR REPLACE FUNCTION ml.quem_responde(p_mensagem bigint)
 RETURNS jsonb
@@ -93,12 +93,12 @@ BEGIN
   SELECT * INTO n FROM ml.mensagens WHERE contato_id = m.contato_id AND direcao = 'entrada' ORDER BY id DESC LIMIT 1;
   IF n.id = m.id THEN
     IF m.tipo <> 'foto' AND EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = m.contato_id AND f.direcao = 'entrada'
-                AND f.tipo = 'foto' AND f.id < m.id AND f.criada_em >= m.criada_em - interval '8 seconds') THEN
+                AND f.tipo = 'foto' AND f.id < m.id AND f.criada_em >= m.criada_em - interval '6 seconds') THEN
       RETURN jsonb_build_object('responder', false, 'motivo', 'a_foto_responde');
     END IF;
     RETURN jsonb_build_object('responder', true, 'mensagem_id', m.id, 'com_imagem', m.tipo = 'foto');
   END IF;
-  IF m.tipo = 'foto' AND n.criada_em <= m.criada_em + interval '8 seconds'
+  IF m.tipo = 'foto' AND n.criada_em <= m.criada_em + interval '6 seconds'
      AND NOT EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = m.contato_id AND f.direcao = 'entrada'
                        AND f.tipo = 'foto' AND f.id > m.id) THEN
     RETURN jsonb_build_object('responder', true, 'mensagem_id', n.id, 'com_imagem', true);

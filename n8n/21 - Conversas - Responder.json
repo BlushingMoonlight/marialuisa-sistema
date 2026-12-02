@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Responder (21)\n\nA IA das conversas. Chamado pelo 20 (responder), pelo 22 (escrever de novo a resposta que ficou mais de 24 horas na fila), pelo 23 (lembrar) e pelo 05 (as mensagens que ficaram sem resposta da IA).\n\n1. Na resposta a quem escreveu, ela espera 9 segundos de silêncio antes (DEC-122), e a ml.quem_responde diz se esta execução responde e por qual mensagem: a da mensagem mais nova, lendo todas; ou a da foto que veio até 8 segundos antes de um texto, que responde pelos dois com a imagem. As outras param. Depois, ml.contexto_da_resposta: o manual, o briefing (sem dado do Jean) e só esta conversa; nada a fazer, para.\n2. O pedido: as regras, o manual e o briefing como instrução; a conversa num bloco marcado como texto de terceiro (trava 23); a foto junto; a resposta num JSON fixo.\n3. O 06 pergunta à IA (o Claude ou, na reserva, a OpenAI; DEC-069, DEC-085).\n4. ml.gravar_resposta: a resposta vai para a fila (o 22 confere e manda), os campos e o estado; \"quer fechar\" e \"precisa do Jean\" avisam. Na secretária, ml.gravar_recado anota o recado (nome, assunto até 200 letras, urgência) e o 30 avisa o Jean (DEC-110). O pedido de horário é recado, com a sugestão da pessoa: a agenda do Jean só passa pelo Projeto (DEC-114). As duas IAs fora: a mensagem fica \"sem resposta da IA\", e o 05 a manda de novo. Os sinais da IA (pediu para sair, compromisso, perguntou se é IA) só valem a favor da segurança: bloqueiam, retêm ou põem a resposta fixa (DEC-118).",
+        "content": "## Responder (21)\n\nA IA das conversas. Chamado pelo 20 (nova: a mensagem que acabou de chegar), pelo 22 (escrever de novo a resposta que ficou mais de 24 horas na fila), pelo 23 (lembrar) e pelo 05 (as mensagens que ficaram sem resposta da IA).\n\n1. Na mensagem que acabou de chegar (o modo \"nova\", só do 20), ela espera 9 segundos de silêncio antes (DEC-122), e a ml.quem_responde diz se esta execução responde e por qual mensagem: a da mensagem mais nova, lendo todas; ou a da foto que veio até 6 segundos antes de um texto, que responde pelos dois com a imagem. As outras param. Depois, ml.contexto_da_resposta: o manual, o briefing (sem dado do Jean) e só esta conversa; nada a fazer, para.\n2. O pedido: as regras, o manual e o briefing como instrução; a conversa num bloco marcado como texto de terceiro (trava 23); a foto junto; a resposta num JSON fixo.\n3. O 06 pergunta à IA (o Claude ou, na reserva, a OpenAI; DEC-069, DEC-085).\n4. ml.gravar_resposta: a resposta vai para a fila (o 22 confere e manda), os campos e o estado; \"quer fechar\" e \"precisa do Jean\" avisam. Na secretária, ml.gravar_recado anota o recado (nome, assunto até 200 letras, urgência) e o 30 avisa o Jean (DEC-110). O pedido de horário é recado, com a sugestão da pessoa: a agenda do Jean só passa pelo Projeto (DEC-114). As duas IAs fora: a mensagem fica \"sem resposta da IA\", e o 05 a manda de novo. Os sinais da IA (pediu para sair, compromisso, perguntou se é IA) só valem a favor da segurança: bloqueiam, retêm ou põem a resposta fixa (DEC-118).",
         "height": 360,
         "width": 520
       },
@@ -509,7 +509,7 @@
           "conditions": [
             {
               "id": "3d506187-ee93-4141-98cd-f9c173f22f87",
-              "leftValue": "={{ $json.modo === 'responder' }}",
+              "leftValue": "={{ $json.modo === 'nova' }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",

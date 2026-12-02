@@ -50,7 +50,7 @@ BEGIN
   ASSERT ml.quem_responde(t1)->>'motivo' = 'a_foto_responde', 'o texto respondeu sem a foto';
   r := ml.quem_responde(f);
   ASSERT (r->>'responder')::boolean AND (r->>'mensagem_id')::bigint = t1 AND (r->>'com_imagem')::boolean, 'a foto não respondeu pelo texto';
-  -- O texto que veio mais de 8 segundos depois da foto responde sozinho, e a foto para.
+  -- O texto que veio mais de 6 segundos depois da foto responde sozinho, e a foto para.
   UPDATE ml.mensagens SET criada_em = criada_em - interval '20 seconds' WHERE id = f;
   ASSERT (ml.quem_responde(t1)->>'responder')::boolean, 'o texto de depois não respondeu';
   ASSERT NOT (ml.quem_responde(f)->>'responder')::boolean, 'a foto de antes respondeu também';

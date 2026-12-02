@@ -46,7 +46,7 @@ caso('o 17: a ordem juntada é entendida inteira, e o "pode" sozinho continua se
   assert.equal(rodar(js, () => null, mk({ tipo: 'texto', encaminhado: 'true', texto: 'oi' }))[0].json.acao, 'responder');
   assert.equal(rodar(js, () => null, mk({ tipo: 'audio', encaminhado: 'false', texto: '' }))[0].json.acao, 'responder');
   // O "pode" seguido de "valeu" ou de outro "pode" continua sendo o "pode"; seguido de uma ordem, vira ordem.
-  for (const t of ['pode\nvaleu', 'pode\npode', 'manda\nobrigado!']) assert.equal(rodar(js, () => null, mk({ j: { mais_nova: false, texto: t } }))[0].json.acao, 'confirmar', t);
+  for (const t of ['pode\nvaleu', 'pode\npode', 'manda\nobrigado!', 'pode\nvaleu, obrigado']) assert.equal(rodar(js, () => null, mk({ j: { mais_nova: false, texto: t } }))[0].json.acao, 'confirmar', t);
   assert.equal(rodar(js, () => null, mk({ j: { mais_nova: false, texto: 'pode\ne pausa a das camisetas' } }))[0].json.acao, 'ia');
 });
 caso('o 17: quando a mensagem nova descarta a ordem que esperava, ela avisa', () => {
@@ -61,9 +61,13 @@ const w21 = ler('21 - Conversas - Responder');
 caso('o 21: a resposta a quem escreveu espera o silêncio; os outros modos, não', () => {
   assert.equal(prox(w21, 'Receber o pedido'), 'Esperar o silêncio?');
   const p = no(w21, 'Esperar o silêncio?');
-  assert.equal(condicao(p, { modo: 'responder' }), true);
-  // O 20, o 22 e o 05 chamam com "responder" (esperam); o 23, com "lembrar" (não espera).
+  // Só a mensagem que acabou de chegar (o 20, modo "nova") espera e passa pela escolha; o 05 e o 22 ("responder") e o
+  // 23 ("lembrar") seguem direto, porque a execução da foto já não existe.
+  assert.equal(condicao(p, { modo: 'nova' }), true);
+  assert.equal(condicao(p, { modo: 'responder' }), false);
   assert.equal(condicao(p, { modo: 'lembrar' }), false);
+  const w20 = ler('20 - Conversas - Receber mensagem');
+  assert.equal(no(w20, 'Responder (21)').parameters.workflowInputs.value.modo, "={{ 'nova' }}");
   assert.equal(prox(w21, 'Esperar o silêncio?', 0), 'Esperar o silêncio');
   assert.equal(prox(w21, 'Esperar o silêncio?', 1), 'Ler o contexto');
   const e = no(w21, 'Esperar o silêncio');
