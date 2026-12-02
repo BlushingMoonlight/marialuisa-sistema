@@ -63,6 +63,26 @@ caso('minúscula só nas palavras comuns, nunca num nome', () => {
     assert.ok(d.startsWith(nome), d);
   }
 });
+caso('a revisão: abreviação, "no momento da", endereço sem https, e-mail, aspas, "para" como verbo', () => {
+  const longo = 'Combinado então, o orçamento fica pronto amanhã cedo e eu te mando por aqui mesmo assim que sair. Quem cuida da medição é o Sr. Paulo Henrique da equipe técnica, que chega na terça às 9h para medir tudo com calma.';
+  assert.ok(!/Sr\n|Sr$/m.test(acabar(longo)) && acabar(longo).includes('o Sr. Paulo Henrique'), acabar(longo));
+  const end = 'O endereço é a Av. Governador Irineu Bornhausen, 3500, e a gente chega por volta das dez da manhã pra conversar com calma sobre o projeto inteiro. A visita leva umas duas horas no total. Depois disso a gente fecha o orçamento.';
+  assert.ok(acabar(end).includes('a Av. Governador Irineu Bornhausen, 3500'), acabar(end));
+  assert.equal(acabar('Fica com o Sr.'), 'Fica com o Sr.');
+  assert.match(acabar('O pagamento é no momento da entrega.'), /no momento da entrega$/);
+  assert.match(acabar('No momento em que a peça chegar, eu te aviso.'), /^No momento em que/);
+  assert.match(acabar('No momento não tenho essa informação.'), /^[Aa]gora não tenho/);
+  assert.equal(acabar('Veja em exemplo.com.br/estou-aqui ou mande para estou@exemplo.com.'), 'Veja em exemplo.com.br/estou-aqui ou mande para estou@exemplo.com');
+  assert.match(acabar('Ele disse "está ótimo, para mim serve" e estou esperando.'), /"está ótimo, para mim serve" e tô esperando$/);
+  assert.equal(acabar('Ele para o serviço às 18h.'), 'Ele para o serviço às 18h');
+  assert.equal(acabar('você poderia ter avisado.'), 'você poderia ter avisado');
+  assert.match(acabar('Você poderia me mandar a foto?'), /consegue me mandar/);
+});
+caso('o 17: sem quebrar nem juntar (o relato ao Jean vai numa mensagem só)', () => {
+  assert.equal(acabar('Linha um.\nLinha dois está aqui.\n\nP2.\n\nP3.\n\nP4 para você.', { quebrar: false }), 'Linha um.\nLinha dois tá aqui.\n\nP2.\n\nP3.\n\nP4 pra você');
+  for (const nome of ['Entender a ordem', 'Escrever a leitura', 'Escrever a pesquisa'])
+    assert.match(w17.nodes.find(x => x.name === nome).parameters.jsCode, /\{ quebrar: false \}\)/, nome);
+});
 caso('o 17: a resposta da IA ganha o acabamento, e a frase do código depois dela fecha com ponto', () => {
   const js = w17.nodes.find(x => x.name === 'Entender a ordem').parameters.jsCode;
   assert.match(js, /const resp = acabar\(/);

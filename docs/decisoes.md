@@ -22,7 +22,10 @@ as respostas que a IA escreve a ele), um acabamento fixo, escrito em código, de
   sempre igual), e só quando a primeira palavra é uma palavra comum da lista (nunca um nome, uma sigla ou um número);
 - **sai sem o ponto final** em cada mensagem.
 
-Não mexe em número, preço, hora, data, endereço nem nome, não inventa erro de digitação e não tira a frase de que ela
+Não mexe em número, preço, hora, data, endereço (com ou sem https), e-mail, nome nem no que está entre aspas (o que
+alguém disse); não quebra nem tira o ponto depois de uma abreviação ("Sr.", "Av."); "no momento" só vira "agora" no
+fim da frase ("no momento da entrega" fica); "para" como verbo ("ele para o serviço") fica. No 17, o relato ao Jean
+vai numa mensagem só: só as trocas e o ponto final, sem quebrar. Não inventa erro de digitação e não tira a frase de que ela
 é uma IA (DEC-007, DEC-033). Os limites fixos continuam no servidor: o que vem com emoji, ":", "—", "–" ou «» é trocado
 ou retido na fila, como antes (`ml.limpar_tom` e a conferência de saída). O texto que o Jean aprova no "pode" (a
 primeira mensagem, um recado, um agradecimento) sai exatamente como ele viu: o acabamento é só da resposta da IA. O
