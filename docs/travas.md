@@ -460,5 +460,6 @@ banco" (DEC-037, DEC-040), no primeiro PR de construção da Fase 2 ([fase2/plan
 com o código da ordem que mostrou ao Jean o que vai ser apagado (`ml.pedir_esquecer`), em 15 minutos, uma vez só
 (`ml.esquecer_pelo_codigo`); a função que apaga não é chamada por nenhum workflow. Pelo WhatsApp, o 17 só manda o
 código depois do "pode" (trava 29). Pelo Projeto, o código vai só ao WhatsApp do Jean, no aviso, nunca ao Projeto: um
-texto de terceiro lido lá não consegue apagar ninguém. Ficam as travas que são só o número embaralhado (o bloqueio, a
+texto de terceiro lido lá não consegue apagar ninguém, e essa ordem fica à parte (um "sim" no WhatsApp não a confirma).
+Ficam as travas que são só o número embaralhado (o bloqueio, a
 lista do "não", os números vistos). O teste `37_esquecer.sql` confere.

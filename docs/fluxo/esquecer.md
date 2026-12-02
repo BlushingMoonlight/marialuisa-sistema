@@ -44,6 +44,10 @@ flowchart TD
 | O parecer que cita a pessoa (o texto inteiro, que pode ter o nome dela; o Jean pode pedir outro) | O registro de que houve um "esquecer" (`comandos`), sem dado da pessoa |
 | O contato (ou, com o agradecimento, tudo menos o número, até ele sair) | A ordem usada, só com "feito" |
 
+Saem sozinhas, em pouco tempo: uma ordem de outro comando que citava a pessoa (1 dia), a busca de empresas (7 dias) e um
+parecer que a cite pelo nome sem a citação marcada (os 6 meses da guarda). O que ela escreveu num grupo sai; o que
+outras pessoas escreveram no grupo fica.
+
 O opt-out e a origem continuam valendo (DEC-010): quem pediu para sair continua bloqueado, e, se a pessoa escrever de
 novo, ela entra como qualquer pessoa nova, com a origem de novo.
 
@@ -51,7 +55,8 @@ novo, ela entra como qualquer pessoa nova, com a origem de novo.
 
 - Só com o código da ordem que o Jean viu, em 15 minutos, uma vez só (trava 43, que é a 29 aplicada a apagar).
 - Pelo Projeto, o código só vai ao WhatsApp do Jean, nunca ao Projeto: um texto de terceiro lido no Projeto não
-  consegue apagar ninguém sozinho.
+  consegue apagar ninguém sozinho. A ordem do Projeto fica à parte: um "sim" no WhatsApp não a confirma, e uma ordem
+  nova do WhatsApp não a descarta.
 - Grupo não se esquece por aqui; agradecer e pôr na lista ao mesmo tempo não vale (quem vai para a lista não recebe
   mensagem).
 - O comando 54 entra na lista fechada do ADR 0009 (o 10º comando); o `regras_n8n.mjs` aceita "Available in MCP" só

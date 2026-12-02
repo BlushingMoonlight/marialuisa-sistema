@@ -110,7 +110,7 @@ pedido, em JSON:
 | números que ela não responde | 16 - Comandos - Números que ela não responde | `acao` (`incluir` ou `tirar`), `numero` e `rotulo` (até 40 letras) (DEC-060) |
 | mudar janela | 19 - Comandos - Mudar janela | `missao_id` e `janela` (`inicio` e `fim` em `HH:MM`, o início antes do fim; `dias`, se quiser) (DEC-094) |
 | lembrete | 50 - Secretária - Lembrete | `texto` (até 300 letras) e `quando` (`AAAA-MM-DD HH:MM`, no horário de Brasília, até um ano) (DEC-111) |
-| esquecer alguém | 54 - Secretária - Esquecer alguém | `acao` (`ver` ou `apagar`); no `ver`, `contato_id`, `nao_responder` (true ou false), `agradecer` (true ou false) e `mensagem` (o agradecimento); no `apagar`, `codigo` (o que o Jean recebeu no aviso) (DEC-142) |
+| esquecer alguém | 54 - Secretária - Esquecer alguém | `acao` (`ver` ou `apagar`); no `ver`, `contato_id`, `nao_responder` (true ou false), `agradecer` (true ou false) e `mensagem` (o agradecimento, até 300 letras); no `apagar`, `codigo` (o que o Jean recebeu no aviso) (DEC-142) |
 
 **O "criar missão"** leva:
 

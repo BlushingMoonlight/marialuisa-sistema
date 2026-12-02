@@ -5,7 +5,8 @@
 --   peça), apaga na hora as conversas e os dados dela (em todas as missões com o mesmo número) e, se ele quiser, põe o
 --   número na lista dos que ela não responde. O bloqueio de quem pediu para sair, a lista do "não" da prospecção e os
 --   números vistos em conversas (as travas) ficam: são só o número embaralhado, e protegem a pessoa.
--- Quem usa: o 17 (ml.pedir_esquecer, ml.confirmar_ultima_ordem), o 54 (ml.pedir_esquecer, ml.esquecer_pelo_codigo) e o
+-- Quem usa: o 17 (ml.pedir_esquecer, ml.confirmar_ultima_ordem, ml.criar_ordem_pendente, ml.descartar_pendentes,
+--   ml.ordem_esperando), o 20 (ml.entrar_na_secretaria), o 54 (ml.pedir_esquecer, ml.esquecer_pelo_codigo) e o
 --   02 (ml.limpeza_diaria).
 -- Pode rodar de novo: sim. IF NOT EXISTS e CREATE OR REPLACE.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
@@ -37,7 +38,9 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'contato_id', k.id, 'nome', k.nome, 'tipo', k.tipo,
     'final', NULLIF(right(regexp_replace(COALESCE(k.numero, ''), '\D', '', 'g'), 4), ''),
     'missoes', (SELECT COALESCE(jsonb_agg(DISTINCT ml.nome_da_missao(x.missao_id)), '[]') FROM ml.contatos x WHERE x.id = ANY (v_ids)),
-    'mensagens', (SELECT count(*) FROM ml.mensagens m WHERE m.contato_id = ANY (v_ids) OR (m.contato_id IS NULL AND m.numero_hmac = k.numero_hmac)),
+    -- As dele em qualquer conversa: as do contato, as de fora e as que ele escreveu num grupo.
+    'mensagens', (SELECT count(*) FROM ml.mensagens m WHERE m.contato_id = ANY (v_ids) OR (m.contato_id IS NULL AND m.numero_hmac = k.numero_hmac)
+                    OR (m.direcao = 'entrada' AND m.numero_hmac = k.numero_hmac)),
     'recados', (SELECT count(*) FROM ml.recados r WHERE r.contato_id = ANY (v_ids)),
     'fichas', (SELECT count(*) FROM ml.fichas_passagem f WHERE f.contato_id = ANY (v_ids)),
     'combinados', (SELECT count(*) FROM ml.campos_extraidos c WHERE c.contato_id = ANY (v_ids)),
@@ -54,7 +57,7 @@ RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE v jsonb; o jsonb; v_id bigint; v_nr boolean; v_ag boolean; v_msg text;
+DECLARE v jsonb; o jsonb; v_id bigint; v_nr boolean; v_ag boolean; v_msg text; v_cod text;
 BEGIN
   v_id  := CASE WHEN COALESCE(p_campos->>'contato_id', '') ~ '^[0-9]{1,18}$' THEN (p_campos->>'contato_id')::bigint END;
   v_nr  := COALESCE(p_campos->>'nao_responder', 'false') IN ('true', 'sim');
@@ -64,11 +67,25 @@ BEGIN
   IF NOT (v->>'ok')::boolean THEN RETURN ml.recusar_comando('esquecer', NULL, v->>'motivo'); END IF;
   -- O agradecimento precisa do texto, que o Jean vê no "pode"; e não vai a quem entra na lista dos que ela não responde.
   IF v_ag AND v_msg = '' THEN RETURN ml.recusar_comando('esquecer', NULL, 'sem_mensagem'); END IF;
-  IF v_ag AND length(v_msg) > 1000 THEN RETURN ml.recusar_comando('esquecer', NULL, 'mensagem_longa'); END IF;
+  -- O agradecimento cabe inteiro no aviso que o Jean vê (trava 29).
+  IF v_ag AND length(v_msg) > 300 THEN RETURN ml.recusar_comando('esquecer', NULL, 'mensagem_longa'); END IF;
   IF v_ag AND v_nr THEN RETURN ml.recusar_comando('esquecer', NULL, 'agradecer_e_nao_responder'); END IF;
-  IF v_nr AND v->>'final' IS NULL THEN RETURN ml.recusar_comando('esquecer', NULL, 'sem_numero'); END IF;
-  o := ml.criar_ordem_pendente('esquecer', jsonb_build_object('contato_id', v_id, 'nao_responder', v_nr, 'agradecer', v_ag,
-                                                              'mensagem', CASE WHEN v_ag THEN v_msg ELSE '' END));
+  IF (v_nr OR v_ag) AND v->>'final' IS NULL THEN RETURN ml.recusar_comando('esquecer', NULL, 'sem_numero'); END IF;
+  IF COALESCE(p_campos->>'origem', '') = 'projeto' THEN
+    -- Pelo Projeto: a ordem fica à parte, sem descartar a que espera o "pode" no WhatsApp, e só vale com o código.
+    LOOP
+      v_cod := lpad((('x' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0');
+      EXIT WHEN NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE codigo = v_cod);
+    END LOOP;
+    INSERT INTO ml.ordens_pendentes (comando, campos, codigo, expira_em)
+    VALUES ('esquecer', jsonb_build_object('contato_id', v_id, 'nao_responder', v_nr, 'agradecer', v_ag,
+                                           'mensagem', CASE WHEN v_ag THEN v_msg ELSE '' END, 'origem', 'projeto'),
+            v_cod, now() + interval '15 minutes');
+    o := jsonb_build_object('ok', true, 'codigo', v_cod);
+  ELSE
+    o := ml.criar_ordem_pendente('esquecer', jsonb_build_object('contato_id', v_id, 'nao_responder', v_nr, 'agradecer', v_ag,
+                                                                'mensagem', CASE WHEN v_ag THEN v_msg ELSE '' END));
+  END IF;
   IF NOT (o->>'ok')::boolean THEN RETURN o; END IF;
   RETURN jsonb_build_object('ok', true, 'codigo', o->>'codigo', 'previa', v,
                             'nao_responder', v_nr, 'agradecer', v_ag, 'mensagem', CASE WHEN v_ag THEN v_msg ELSE '' END);
@@ -96,9 +113,10 @@ BEGIN
   UPDATE ml.pareceres p SET citacoes = '[]', texto = 'Parecer apagado porque o Jean pediu para esquecer um contato desta missão (DEC-142).'
   WHERE EXISTS (SELECT 1 FROM jsonb_array_elements(p.citacoes) e
                 WHERE (e->>'contato_id') ~ '^[0-9]{1,18}$' AND (e->>'contato_id')::bigint = ANY (v_ids));
-  -- As conversas, o combinado, os recados, as fichas e o teto, de todas as missões com o mesmo número; e as mensagens de
-  -- fora do mesmo número (que já não têm texto).
-  DELETE FROM ml.mensagens WHERE contato_id = ANY (v_ids) OR (contato_id IS NULL AND numero_hmac = k.numero_hmac);
+  -- As conversas, o combinado, os recados, as fichas e o teto, de todas as missões com o mesmo número; as mensagens de
+  -- fora do mesmo número (que já não têm texto) e o que ele escreveu num grupo.
+  DELETE FROM ml.mensagens WHERE contato_id = ANY (v_ids) OR (contato_id IS NULL AND numero_hmac = k.numero_hmac)
+    OR (direcao = 'entrada' AND numero_hmac = k.numero_hmac);
   DELETE FROM ml.campos_extraidos WHERE contato_id = ANY (v_ids);
   DELETE FROM ml.recados WHERE contato_id = ANY (v_ids);
   DELETE FROM ml.fichas_passagem WHERE contato_id = ANY (v_ids);
@@ -188,7 +206,8 @@ DECLARE o ml.ordens_pendentes;
 BEGIN
   -- A última ordem, qualquer que seja: se foi descartada (por uma mensagem nova do Jean ou uma ordem nova), não há o que
   -- confirmar.
-  SELECT * INTO o FROM ml.ordens_pendentes ORDER BY id DESC LIMIT 1 FOR UPDATE;
+  -- A ordem de esquecer pedida pelo Projeto só vale com o código, nunca com um "sim" no WhatsApp (DEC-142).
+  SELECT * INTO o FROM ml.ordens_pendentes WHERE COALESCE(campos->>'origem', '') <> 'projeto' ORDER BY id DESC LIMIT 1 FOR UPDATE;
   IF NOT FOUND OR o.descartada THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nada_esperando'); END IF;
   IF o.usada_em IS NOT NULL THEN
     IF o.usada_em <= now() - interval '30 minutes' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nada_esperando'); END IF;
@@ -210,6 +229,96 @@ BEGIN
 END
 $fn$;
 COMMENT ON FUNCTION ml.confirmar_ultima_ordem() IS 'Workflow 17: o "pode" sem código confirma a última ordem que espera, em 15 minutos; já confirmada ou repetida, não roda de novo, e diz a situação da mensagem (trava 29, trava 35, DEC-097, DEC-099). Devolve também o código (DEC-142).';
+
+-- A ml.criar_ordem_pendente e a ml.descartar_pendentes do 010 e a ml.ordem_esperando do 022, sem a ordem de esquecer
+-- pedida pelo Projeto.
+CREATE OR REPLACE FUNCTION ml.criar_ordem_pendente(p_comando text, p_campos jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE c text;
+BEGIN
+  -- A ordem de esquecer pedida pelo Projeto fica (DEC-142): ela só vale com o código.
+  UPDATE ml.ordens_pendentes SET descartada = true WHERE usada_em IS NULL AND NOT descartada AND COALESCE(campos->>'origem', '') <> 'projeto';
+  -- A mesma mensagem aos mesmos contatos, nos últimos 30 minutos: não volta a esperar o "pode" (DEC-099, trava 35).
+  c := ml.ordem_repetida(p_comando, p_campos);
+  IF c IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'repetida', 'situacao', c); END IF;
+  LOOP
+    c := lpad((('x' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0');
+    EXIT WHEN NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE codigo = c);
+  END LOOP;
+  INSERT INTO ml.ordens_pendentes (comando, campos, codigo, expira_em)
+  VALUES (p_comando, COALESCE(p_campos, '{}'), c, now() + interval '15 minutes');
+  RETURN jsonb_build_object('ok', true, 'codigo', c);
+END
+$fn$;
+COMMENT ON FUNCTION ml.criar_ordem_pendente(text, jsonb) IS 'Workflow 17: a ordem que espera o "pode", por 15 minutos, uma de cada vez (fora a de esquecer pedida pelo Projeto, DEC-142); a que repete uma mensagem dos últimos 30 minutos é recusada (repetida, com a situação) (trava 29, trava 35, DEC-097, DEC-099).';
+
+CREATE OR REPLACE FUNCTION ml.descartar_pendentes()
+RETURNS integer
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE n integer;
+BEGIN
+  UPDATE ml.ordens_pendentes SET descartada = true WHERE usada_em IS NULL AND NOT descartada AND COALESCE(campos->>'origem', '') <> 'projeto';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  RETURN n;
+END
+$fn$;
+COMMENT ON FUNCTION ml.descartar_pendentes() IS 'Workflow 17: descarta a ordem que esperava o "pode" quando o Jean manda outra mensagem (DEC-097); a de esquecer pedida pelo Projeto fica (DEC-142).';
+
+CREATE OR REPLACE FUNCTION ml.ordem_esperando()
+RETURNS jsonb
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE WHEN o.id IS NOT NULL AND o.usada_em IS NULL AND NOT o.descartada AND o.expira_em >= now()
+              THEN jsonb_build_object('comando', o.comando, 'campos', o.campos) END
+  FROM (SELECT NULL::bigint AS x) z
+  LEFT JOIN LATERAL (SELECT * FROM ml.ordens_pendentes WHERE COALESCE(campos->>'origem', '') <> 'projeto' ORDER BY id DESC LIMIT 1) o ON true;
+$fn$;
+COMMENT ON FUNCTION ml.ordem_esperando() IS 'Workflow 17: a ordem que espera o "pode" agora, para o ajuste do Jean ("sim, mas..."), sem descartá-la (DEC-124); a de esquecer pedida pelo Projeto não conta (DEC-142).';
+
+-- A ml.entrar_na_secretaria do 013, que não reabre o contato esquecido.
+CREATE OR REPLACE FUNCTION ml.entrar_na_secretaria(p_hmac text, p_numero text, p_nome text)
+RETURNS bigint
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  v_mis bigint := ml.secretaria_ligada();
+  v_id  bigint;
+  v_num text := ml.normalizar_numero(p_numero);
+BEGIN
+  IF v_mis IS NULL OR COALESCE(p_hmac, '') !~ '^[0-9a-f]{64}$' OR v_num IS NULL THEN RETURN NULL; END IF;
+  -- Duas mensagens seguidas do mesmo número não abrem dois contatos: uma espera a outra.
+  PERFORM pg_advisory_xact_lock(hashtext('secretaria:' || p_hmac));
+  -- Quem pediu para sair não volta pela secretária (trava 1): segue como mensagem de fora.
+  IF EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = p_hmac) THEN RETURN NULL; END IF;
+  -- Já está ativo na própria secretária (a mensagem anterior acabou de abrir o contato): segue nele.
+  SELECT id INTO v_id FROM ml.contatos WHERE numero_hmac = p_hmac AND ativo AND missao_id = v_mis;
+  IF FOUND THEN RETURN v_id; END IF;
+  -- Já está numa missão aberta: não é da secretária.
+  IF EXISTS (SELECT 1 FROM ml.contatos WHERE numero_hmac = p_hmac AND ativo) THEN RETURN NULL; END IF;
+  -- O contato que o Jean mandou esquecer (que só espera o agradecimento sair) não reabre: quem escreve vira um contato
+  -- novo (DEC-142).
+  SELECT id INTO v_id FROM ml.contatos WHERE missao_id = v_mis AND numero_hmac = p_hmac AND esquecido_em IS NULL ORDER BY id DESC LIMIT 1;
+  IF v_id IS NOT NULL THEN
+    UPDATE ml.contatos SET ativo = true, numero = v_num, apagado_em = NULL WHERE id = v_id;
+  ELSE
+    INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
+    VALUES (v_mis, 'pessoa', COALESCE(NULLIF(left(regexp_replace(btrim(COALESCE(p_nome, '')), '[^[:alnum:] .''-]', '', 'g'), 80), ''), 'Quem escreveu'),
+            v_num, p_hmac, 'procurou_o_jean',
+            'escreveu para o número dela em ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY'),
+            'legítimo interesse (LGPD, art. 7º, IX): atender o pedido que a própria pessoa fez ao escrever', 'respondeu')
+    RETURNING id INTO v_id;
+  END IF;
+  RETURN v_id;
+END
+$fn$;
+COMMENT ON FUNCTION ml.entrar_na_secretaria(text, text, text) IS 'Workflow 20: abre ou reabre o contato de quem escreveu na secretária, com a origem e a base legal (trava 18, DEC-110); o contato esquecido não reabre (DEC-142).';
 
 -- A ml.limpeza_diaria do 025, que termina o "esquecer" que esperava o agradecimento.
 CREATE OR REPLACE FUNCTION ml.limpeza_diaria()
@@ -283,3 +392,7 @@ REVOKE ALL ON FUNCTION ml.esquecer_pelo_codigo(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.terminar_esquecimentos() FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.confirmar_ultima_ordem() FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.limpeza_diaria() FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.criar_ordem_pendente(text, jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.descartar_pendentes() FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.ordem_esperando() FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.entrar_na_secretaria(text, text, text) FROM PUBLIC;

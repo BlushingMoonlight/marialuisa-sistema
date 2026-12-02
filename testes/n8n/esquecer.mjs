@@ -37,14 +37,19 @@ caso('o 54: pelo 17, sempre "apagar"; pelo Projeto, "ver" ou "apagar"', () => {
   const js = no(w54, 'Preparar o pedido').parameters.jsCode;
   assert.equal(rodar(js, () => null, mk({ pedido: JSON.stringify({ acao: 'ver', codigo: '123456' }) }))[0].json.acao, 'apagar');
   const p = rodar(js, () => null, mk({ body: { acao: 'ver', contato_id: '12', nao_responder: true } }))[0].json;
-  assert.equal(p.acao, 'ver'); assert.equal(p.origem, 'projeto'); assert.equal(JSON.parse(p.campos).nao_responder, true);
+  assert.equal(p.acao, 'ver'); assert.equal(p.origem, 'projeto'); assert.equal(JSON.parse(p.campos).nao_responder, true); assert.equal(JSON.parse(p.campos).origem, 'projeto');
 });
 caso('o 54: o aviso do Projeto leva o que vai ser apagado e o código, e o 30 deixa os dígitos', () => {
   const r = { ok: true, codigo: '654321', agradecer: false, nao_responder: false, previa: { nome: 'Paulo', final: '0701', missoes: [], mensagens: 3 } };
   const a = rodar(no(w54, 'Montar o aviso').parameters.jsCode, nome => ({ 'Preparar o pedido': mk({ acao: 'ver', origem: 'projeto' }) })[nome], mk({ r }))[0].json;
   assert.equal(a.evento, 'esquecer_pedido');
   const t = rodar(no(ler('30 - Avisos - Avisar o Jean'), 'Montar o aviso').parameters.jsCode, nome => ({ 'Receber o aviso': mk({ evento: a.evento, missao_id: '', detalhe: a.detalhe }) })[nome], mk({}))[0].json.texto;
-  assert.match(t, /esquecer Paulo \(final 0701\)/); assert.match(t, /apago agora 3 mensagens/); assert.match(t, /o código 654321, em 15 minutos/);
+  assert.match(t, /^O código é 654321/); assert.match(t, /esquecer Paulo \(final 0701\)/); assert.match(t, /apago agora 3 mensagens/);
+  // Com muitas missões, o código continua lá (vem primeiro) e o aviso cabe.
+  const muitas = { ...r, previa: { ...r.previa, missoes: Array.from({ length: 9 }, (_, i) => 'a missão de teste número ' + i + ' ' + 'x'.repeat(120)) } };
+  const a2 = rodar(no(w54, 'Montar o aviso').parameters.jsCode, nome => ({ 'Preparar o pedido': mk({ acao: 'ver', origem: 'projeto' }) })[nome], mk({ r: muitas }))[0].json;
+  const t2 = rodar(no(ler('30 - Avisos - Avisar o Jean'), 'Montar o aviso').parameters.jsCode, nome => ({ 'Receber o aviso': mk({ evento: a2.evento, missao_id: '', detalhe: a2.detalhe }) })[nome], mk({}))[0].json.texto;
+  assert.match(t2, /^O código é 654321/); assert.match(t2, /mais 6/); assert.match(t2, /Isso não volta/);
 });
 caso('o 54: a quem chamou volta só o resultado, sem o código', () => {
   const r = rodar(no(w54, 'Devolver só o resultado').parameters.jsCode, nome => ({ 'Ver ou apagar': mk({ r: { ok: true, codigo: '654321', previa: { nome: 'Paulo' } } }) })[nome], mk({}))[0].json;

@@ -64,6 +64,39 @@ BEGIN
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k2;
   PERFORM ml.limpeza_diaria();
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE id = k2) AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE numero_hmac = h2), 'a limpeza não terminou o esquecer';
+  -- O que ele escreveu num grupo também sai (a mensagem é do contato do grupo, com o número de quem escreveu).
+  r := ml.criar_missao('{"objetivo":"Grupo de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+        jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Terceira','numero','11 98765-' || '0703','numero_hmac',encode(sha256('esq3'::bytea), 'hex'),'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
+  m2 := (r->>'missao_id')::bigint;
+  k := (SELECT id FROM ml.contatos WHERE numero_hmac = encode(sha256('esq3'::bytea), 'hex'));
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo)
+  VALUES (m2, 'grupo', 'Grupo de teste', '1203630' || '00000000001@g.us', encode(sha256('grupo'::bytea), 'hex'), 'convite_jean', 'teste', 'teste', 'contatado', true) RETURNING id INTO k2;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES
+    (k2, encode(sha256('esq3'::bytea), 'hex'), 'entrada', 'escrevi num grupo', 'texto', 'recebida'),
+    (k2, encode(sha256('esq4'::bytea), 'hex'), 'entrada', 'outra pessoa no grupo', 'texto', 'recebida');
+  ASSERT (ml.ver_esquecer(k)->>'mensagens')::int >= 1, 'a prévia não contou a mensagem no grupo';
+  -- Pelo Projeto: a ordem fica à parte; um "sim" no WhatsApp não a confirma, e uma ordem do WhatsApp não a descarta.
+  r := ml.pedir_esquecer(jsonb_build_object('contato_id', k, 'origem', 'projeto'));
+  c := r->>'codigo';
+  PERFORM ml.criar_ordem_pendente('mudar_janela', jsonb_build_object('missao_id', m2));
+  PERFORM ml.descartar_pendentes();
+  ASSERT COALESCE(ml.confirmar_ultima_ordem()->>'comando', '') <> 'esquecer', 'o sim do WhatsApp confirmou a ordem do Projeto';
+  ASSERT COALESCE(ml.ordem_esperando()->>'comando', '') <> 'esquecer', 'a ordem do Projeto apareceu como a que espera o pode';
+  r := ml.esquecer_pelo_codigo(c);
+  ASSERT r->>'ok' = 'true', 'a ordem do Projeto não valeu com o código: ' || r::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE texto = 'escrevi num grupo'), 'a mensagem no grupo ficou';
+  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE texto = 'outra pessoa no grupo'), 'apagou a mensagem de outra pessoa no grupo';
+  -- Na secretária, com o agradecimento: quem escreve antes da limpeza vira um contato novo, e o esquecido não reabre.
+  INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('secretaria', 'manual', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
+  r := ml.receber_e_atender(encode(sha256('esq5'::bytea), 'hex'), encode(sha256('esq5'::bytea), 'hex'), false, 'Oi', 'texto', '{}', '11 98765-' || '0705', 'Quinta');
+  ASSERT r->>'acao' = 'ia', 'a secretária não atendeu: ' || r::text;
+  k := (r->>'contato_id')::bigint;
+  r := ml.pedir_esquecer(jsonb_build_object('contato_id', k, 'agradecer', true, 'mensagem', 'Obrigada'));
+  r := ml.esquecer_pelo_codigo(r->>'codigo');
+  ASSERT r->>'ok' = 'true', 'não esqueceu na secretária: ' || r::text;
+  r := ml.receber_e_atender(encode(sha256('esq5'::bytea), 'hex'), encode(sha256('esq5'::bytea), 'hex'), false, 'Oi de novo', 'texto', '{}', '11 98765-' || '0705', 'Quinta');
+  ASSERT r->>'acao' = 'ia' AND (r->>'contato_id')::bigint <> k, 'o esquecido reabriu: ' || r::text;
+  ASSERT (SELECT esquecido_em IS NOT NULL AND NOT ativo FROM ml.contatos WHERE id = k), 'o esquecido mudou';
   -- O bloqueio fica.
   INSERT INTO ml.bloqueios (numero_hmac) VALUES (h2);
   ASSERT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = h2), 'o bloqueio saiu';
