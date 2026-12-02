@@ -4,7 +4,22 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-119**.
+Próximo número livre: **DEC-120**.
+
+## DEC-119 — O Toada na lista fechada, mais emojis e mais sinais
+
+02/12/2026. Correção dos itens 8, 9 e 10 da revisão independente da Fase 2.
+
+- **O nome do Jean e os negócios dele:** o 22 passa à conferência de saída só o WhatsApp e o e-mail do Jean
+  (`ML_JEAN_WHATSAPP` e `ML_JEAN_EMAIL`); o nome dele é retido pela lista fechada de nomes. O Toada entrou na lista,
+  ao lado do Jean, da AVX e do RXSync (`sql/018`). O teste `01_limites_fixos.sql` passou a usar só o que o 22 passa de
+  verdade. Como "toada" também é palavra comum ("nessa toada"), o Toada só conta escrito com maiúscula.
+- **Os emojis:** a conferência de saída retém também os do bloco técnico e de símbolos (⌚ ⏰ ™ © ® ‼ ⁉ ℹ e as setas e
+  os quadrados que são emoji), sem pegar sinal tipográfico comum (o ⌀ do diâmetro, o ● e o ■ de lista, a seta →). O
+  JS tira também o tom de pele, as bandeiras e os caracteres invisíveis das bandeiras. O que vai ao Jean (o "Tirar os sinais" do 17 e o "Montar o aviso" do 30) sai sem emoji.
+- **Os sinais:** a `ml.limpar_sinais` e os dois nós do 17 e do 30 trocam também a barra horizontal (―), o traço de
+  número (‒), o dois-pontos de largura cheia (：) e as aspas angulares simples (‹ ›). O teste
+  `26_emojis_e_sinais.sql` confere.
 
 ## DEC-118 — A saída, o fechar e o "é IA" mais certos
 
