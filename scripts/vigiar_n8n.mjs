@@ -12,10 +12,12 @@
 // git (o "Publicar" com "Publicar TODOS"). Nunca imprime caminho de gatilho nem conteúdo de nó.
 // Uso: node scripts/vigiar_n8n.mjs (com N8N_URL e N8N_API_KEY)
 import fs from 'node:fs'; import path from 'node:path';
-import { api, listarWorkflows, exigirConfig, nomeArquivo, diferencaDoVivo } from './n8n_api.mjs';
+import { api, listarWorkflows, exigirConfig, nomeArquivo, diferencaDoVivo, chamadosDaPasta } from './n8n_api.mjs';
 import { perigos, regrasDoGit, usaBancoOuEvolution } from './regras_n8n.mjs';
 
 exigirConfig();
+// Os sub-workflows (chamados por outro arquivo do git) ficam sempre ligados: a mesma regra da publicação.
+const chamados = chamadosDaPasta();
 const vivos = await listarWorkflows();
 if (!vivos.length) console.log('::warning title=Vigia::O n8n devolveu a lista de workflows vazia.');
 let vermelho = false;
@@ -38,7 +40,7 @@ for (const resumo of vivos) {
   let motivo = '';
   if (!noGit) motivo = 'existe no n8n e não no git (criado pela tela do n8n?)';
   else {
-    try { motivo = diferencaDoVivo(JSON.parse(fs.readFileSync(arq, 'utf8')), publicada || w, vivos); }
+    try { motivo = diferencaDoVivo(JSON.parse(fs.readFileSync(arq, 'utf8')), publicada || w, vivos, chamados); }
     catch (e) { motivo = 'não deu para comparar (' + e.message.slice(0, 120) + ')'; }
   }
   if (!motivo) continue;

@@ -15,7 +15,7 @@
 //   os dois SET LOCAL do começo; nenhum BEGIN/COMMIT; nenhum $1, $2... (o arquivo roda pelo EXECUTE da ml.aplicar_sql).
 import fs from 'node:fs'; import path from 'node:path';
 import { perigos, regrasDoGit } from './regras_n8n.mjs';
-import { MARCADOR, ehGatilhoComCaminho, caminhoFixo } from './n8n_api.mjs';
+import { MARCADOR, ehGatilhoComCaminho, caminhoFixo, chamadosDaPasta } from './n8n_api.mjs';
 // As credenciais conhecidas: o nome, o tipo e o id (DEC-079).
 const CREDENCIAIS = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8')).credenciais;
 
@@ -25,6 +25,9 @@ const erros = [];
 const erro = (onde, msg) => erros.push(`${onde}: ${msg}`);
 const ERRO_DE_TODOS = 'nome:01 - Sistema - Falhas';
 
+// Quem é chamado por outro workflow fica sempre ligado (a publicação o liga e o vigia o espera ligado): o arquivo diz
+// "active": true, como o 07 (DEC-113).
+const CHAMADOS = fs.existsSync(PASTA) ? chamadosDaPasta(PASTA) : new Set();
 for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsWith('.json')).sort() : []) {
   let w; try { w = JSON.parse(fs.readFileSync(path.join(PASTA, f), 'utf8')); } catch (e) { erro(f, 'JSON inválido'); continue; }
   if (!/^\d{2} - [A-ZÁÉÍÓÚÂÊÔÃÕÇ][^-]* - .+$/.test(w.name || '')) erro(f, `nome fora do padrão "NN - Área - Nome": "${w.name}"`);
@@ -38,6 +41,7 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
   if (!ehErro && s.errorWorkflow !== ERRO_DE_TODOS) erro(f, `sem workflow de erro (errorWorkflow: "${ERRO_DE_TODOS}")`);
   if (ehErro && s.errorWorkflow) erro(f, 'o 01 não aponta para si mesmo como workflow de erro');
   for (const p of [...perigos(w), ...regrasDoGit(w)]) erro(f, p);
+  if (CHAMADOS.has(w.name) && w.active !== true) erro(f, 'é chamado por outro workflow e fica sempre ligado: o arquivo precisa de "active": true, como o 07 (DEC-113)');
   for (const n of w.nodes || []) {
     for (const [tipo, c] of Object.entries(n.credentials || {})) {
       if (!c || !c.name) { erro(f, `o nó "${n.name}" usa uma credencial ${tipo} sem nome`); continue; }

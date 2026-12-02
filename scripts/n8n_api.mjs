@@ -1,6 +1,7 @@
 // Conversa com a API pública do n8n (Configurações › n8n API). Usa os segredos N8N_URL e N8N_API_KEY (DEC-037).
 // Base: o scripts/n8n_api.mjs do toada-sistema. A diferença: a regra do marcador dos caminhos dos gatilhos (DEC-071).
 import { randomBytes } from 'node:crypto';
+import fs from 'node:fs'; import path from 'node:path';
 export const BASE = (process.env.N8N_URL || '').replace(/\/+$/, '');
 const KEY = process.env.N8N_API_KEY || '';
 
@@ -138,11 +139,21 @@ const comoTexto = cs => Object.entries(cs).map(([t, nome]) => `${t}: "${nome}"`)
 // Os campos do nó (fora os parâmetros) que mudam o que ele faz. Falso, vazio e ausente valem o mesmo.
 const CAMPOS_DO_NO = ['disabled', 'onError', 'retryOnFail', 'maxTries', 'waitBetweenTries', 'alwaysOutputData', 'executeOnce', 'webhookId'];
 const campo = v => (v === false || v === '' || v === undefined || v === null ? null : v);
-export function diferencaDoVivo(arquivo, vivo, vivos) {
+// Os workflows chamados por outro (sub-workflows) ficam sempre ligados: a publicação os liga, o vigia espera que
+// estejam ligados, e o arquivo diz "active": true (o conferir_n8n.mjs cobra). É a mesma regra nos três (o 07 é o
+// modelo; o 53 caiu nela em 02/12/2026, DEC-113).
+export function chamadosDaPasta(pasta = 'n8n') {
+  const todos = fs.readdirSync(pasta).filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')));
+  return new Set(todos.flatMap(w => nomesChamados(w)));
+}
+// Ligado ou desligado, como o arquivo manda (o chamado, sempre ligado).
+export const deveFicarLigado = (arquivo, chamados) => !!arquivo.active || !!(chamados && chamados.has(arquivo.name));
+
+export function diferencaDoVivo(arquivo, vivo, vivos, chamados) {
   if (!vivo) return 'não existe no n8n';
   // O caminho dos gatilhos não conta: no git ele é o marcador, no n8n é o de verdade (DEC-071).
   const w = semCaminhos(resolverNomes(arquivo, vivos), vivo);
-  const ligarArquivo = !!w.active;
+  const ligarArquivo = deveFicarLigado(w, chamados);
   if (ligarArquivo !== !!vivo.active) return ligarArquivo ? 'está desligado no n8n' : 'está ligado no n8n';
   const vivosPorNome = new Map((vivo.nodes || []).map(n => [n.name, n]));
   if ((w.nodes || []).length !== vivosPorNome.size) return `o número de nós é diferente (${(w.nodes || []).length} no arquivo, ${vivosPorNome.size} no n8n)`;

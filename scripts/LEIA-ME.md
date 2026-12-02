@@ -12,7 +12,8 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | `hosts_permitidos.json` | Os endereços que os workflows podem chamar; só muda por PR | Lido pelo `regras_n8n.mjs` |
 | `credenciais.json` | As credenciais do n8n dela: o nome, o tipo e o id (nunca o valor), que os workflows citam (DEC-079) | Lido pelo `conferir_n8n.mjs` |
 | `../testes/n8n/comparacao.mjs` | Testa a comparação do git com o n8n (a do "Publicar" e a do vigia) com o 30, o 04 e o 05 de verdade | Action "Conferir n8n e SQL" |
-| `vigiar_n8n.mjs` | Desliga o workflow vivo que cair numa regra de perigo e acusa o que difere do git | Action "Vigiar o n8n", de hora em hora |
+| `../testes/n8n/chamados.mjs` | Testa que todo sub-workflow fica ligado no arquivo, na publicação e no vigia (DEC-113) e roda o 53 nó a nó, com os nós do Google desligados e ligados, e quem o chama (o 21 e o 51) | Action "Conferir n8n e SQL" |
+| `vigiar_n8n.mjs` | Desliga o workflow vivo que cair numa regra de perigo e acusa o que difere do git (o sub-workflow, esperado sempre ligado, DEC-113) | Action "Vigiar o n8n", de hora em hora |
 | `publicar_n8n.mjs` | Publica os workflows pela API do n8n (`--infra`, `--resto`, `--diferentes`, `--trocar`), mantendo o caminho vivo de cada gatilho | Action "Publicar no banco e no n8n" |
 | `aplicar_sql.mjs` | Manda cada arquivo de `sql/` ao workflow 00, com o resumo (SHA-256); para no primeiro erro | Action "Publicar no banco e no n8n" |
 | `publicar_manuais.mjs` | Manda cada manual mudado ao workflow 03, com o commit de origem | Action "Publicar no banco e no n8n" |
