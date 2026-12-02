@@ -80,7 +80,7 @@
           ]
         }
       },
-      "id": "221fb434-a53b-4f36-94b9-87ef81684249",
+      "id": "e59eef96-5030-484b-a44d-ed31583be86c",
       "name": "Receber do 17",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -132,6 +132,7 @@
     "saveManualExecutions": false,
     "timezone": "America/Sao_Paulo",
     "availableInMCP": true,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "callerPolicy": "workflowsFromSameOwner"
   }
 }

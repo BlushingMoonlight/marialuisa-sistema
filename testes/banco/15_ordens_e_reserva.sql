@@ -26,10 +26,18 @@ BEGIN
   c := (SELECT codigo FROM ml.ordens_pendentes WHERE NOT descartada AND usada_em IS NULL);
   ASSERT ml.confirmar_ordem(c)->>'comando' = 'desligar_parar_tudo', 'a ordem nova não valeu';
   ASSERT ml.confirmar_ordem(c)->>'motivo' = 'ja_usada', 'o código valeu duas vezes';
-  -- O resultado do último comando, para a resposta ao Jean.
+  -- O resultado do comando que a ordem rodou: só o do tipo esperado, depois do ponto.
+  e1 := ml.ponto_dos_comandos();
+  ASSERT ml.resultado_do_comando(e1, 'parar_tudo')->>'feito' IS NULL, 'achou resultado de antes do ponto';
+  PERFORM ml.mudar_avisos(999999, 'x');
+  ASSERT ml.resultado_do_comando(e1, 'parar_tudo')->>'feito' IS NULL, 'achou resultado de outro comando';
   PERFORM ml.parar_tudo(true);
-  r := ml.resultado_do_ultimo_comando();
+  r := ml.resultado_do_comando(e1, 'parar_tudo');
   ASSERT r->>'comando' = 'parar_tudo' AND (r->>'feito')::boolean, 'resultado: ' || r::text;
+  -- Contato que saiu: a mensagem sem resposta sai da espera.
+  PERFORM ml.marcar_sem_resposta_ia(e2);
+  UPDATE ml.contatos SET estado = 'saiu', ativo = false WHERE id = k1;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomar_sem_resposta_ia()), 'voltou mensagem de quem saiu';
 END
 $t$;
 ROLLBACK;

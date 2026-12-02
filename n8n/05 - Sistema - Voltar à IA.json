@@ -447,7 +447,7 @@
         "query": "SELECT * FROM ml.retomar_sem_resposta_ia();",
         "options": {}
       },
-      "id": "031f61a3-2c92-44b9-a2ec-79b63856ab45",
+      "id": "49b9a84c-9ebc-4c1e-ab20-405b76575a11",
       "name": "Ler as que ficaram sem resposta",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -461,6 +461,40 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9528e5b7-5af0-419a-85c9-041ce04b5e43",
+              "leftValue": "={{ !!$json.mensagem_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f8592058-a569-450d-875f-cfcee6ae14c4",
+      "name": "Tem alguma?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1650,
+        620
+      ]
     },
     {
       "parameters": {
@@ -535,7 +569,7 @@
           "waitForSubWorkflow": false
         }
       },
-      "id": "7644301e-fd40-49b4-96ff-f50f75bce879",
+      "id": "79594b28-0c2e-4a20-af5b-e3fb0bb62ad8",
       "name": "Responder de novo (21)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -692,11 +726,23 @@
       "main": [
         [
           {
-            "node": "Responder de novo (21)",
+            "node": "Tem alguma?",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Tem alguma?": {
+      "main": [
+        [
+          {
+            "node": "Responder de novo (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

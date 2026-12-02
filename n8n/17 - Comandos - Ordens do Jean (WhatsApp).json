@@ -4,11 +4,11 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Ordens do Jean (17)\n\nChamado pelo 20, só com mensagem do número exato do Jean em conversa individual (DEC-061). Responde só no chat dele, fora da fila (sai mesmo com o \"parar tudo\" ligado).\n\n1. Texto encaminhado, áudio e foto não viram ordem (trava 23).\n2. \"pode\" e o código: ml.confirmar_ordem (uma vez, em 15 minutos, só a última, trava 29) e roda o comando.\n3. O resto vai à IA (o 06), que só traduz num dos comandos, com os campos. **Quem decide é este workflow:** o que envia ou muda lista espera o código (ml.criar_ordem_pendente); pausar, ligar o \"parar tudo\" e mudar avisos rodam na hora.\n4. O comando roda pelo mesmo workflow do Projeto (10 a 16), com as mesmas travas; a resposta ao Jean sai do registro (ml.resultado_do_ultimo_comando).",
+        "content": "## Ordens do Jean (17)\n\nChamado pelo 20, só com mensagem do número exato do Jean em conversa individual (DEC-061). Responde só no chat dele, fora da fila (sai mesmo com o \"parar tudo\" ligado).\n\n1. Texto encaminhado, áudio e foto não viram ordem (trava 23).\n2. \"pode\" e o código: ml.confirmar_ordem (uma vez, em 15 minutos, só a última, trava 29) e roda o comando.\n3. O resto vai à IA (o 06), que só traduz num dos comandos, com os campos. **Quem decide é este workflow:** o que envia ou muda lista espera o código (ml.criar_ordem_pendente); pausar, ligar o \"parar tudo\" e mudar avisos rodam na hora.\n4. O comando roda pelo mesmo workflow do Projeto (10 a 16), com as mesmas travas; a resposta ao Jean sai do registro daquele comando (ml.ponto_dos_comandos antes, ml.resultado_do_comando depois).",
         "height": 400,
         "width": 520
       },
-      "id": "c4510c76-bf9d-459e-ae4e-8c89dfb4e416",
+      "id": "07be07a7-0f70-4a84-935a-93831f41bb56",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -36,7 +36,7 @@
           ]
         }
       },
-      "id": "fa78a049-3ecf-4014-9cbe-ab3e0d5333ce",
+      "id": "fba98072-7fad-4029-b5ad-81c8f4e80902",
       "name": "Receber a ordem",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -49,7 +49,7 @@
       "parameters": {
         "jsCode": "// A mensagem do Jean (só do número dele, em conversa individual; o 20 confere, DEC-061). Texto encaminhado não é ordem\n// (trava 23); áudio e foto não viram ordem; \"pode\" com 6 dígitos é a confirmação de uma ordem que espera (trava 29).\nconst e = $input.first().json || {};\nconst texto = String(e.texto || '').trim().slice(0, 8000);\nif (e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Isso chegou encaminhado, então não tomo como ordem. Se quiser que eu faça algo, me escreva com as suas palavras.' } }];\nif (e.tipo !== 'texto' || !texto) return [{ json: { acao: 'responder', texto: 'Por aqui eu entendo ordem só por texto. Me escreva o que quer que eu faça.' } }];\nconst pode = texto.match(/^pode\\s+(\\d{6})\\s*[.!]?$/i);\nif (pode) return [{ json: { acao: 'confirmar', codigo: pode[1] } }];\nreturn [{ json: { acao: 'ia', texto } }];\n"
       },
-      "id": "da6aa291-7316-46de-8e53-fbd7ca5c8c0b",
+      "id": "89f22cc2-e800-413e-b3df-2bf8caa24b5d",
       "name": "Ler a ordem",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -69,7 +69,7 @@
           },
           "conditions": [
             {
-              "id": "e84dff46-d7df-47f2-806d-eb7a2d4c6f03",
+              "id": "3b9b6757-95d4-4317-8731-4f782d1511c1",
               "leftValue": "={{ $json.acao === 'responder' }}",
               "rightValue": "",
               "operator": {
@@ -83,7 +83,7 @@
         },
         "options": {}
       },
-      "id": "75331e20-e3ce-4c42-a7ff-44f176e04c44",
+      "id": "9ec4f208-dbe0-4f94-9de5-b366f19652f2",
       "name": "Só responder?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -103,7 +103,7 @@
           },
           "conditions": [
             {
-              "id": "ee12f865-17b0-41be-80f9-d9a9d407aa26",
+              "id": "4c977f19-36a7-464f-beeb-94cc3828fbf6",
               "leftValue": "={{ $json.acao === 'confirmar' }}",
               "rightValue": "",
               "operator": {
@@ -117,7 +117,7 @@
         },
         "options": {}
       },
-      "id": "1bad0ba0-9d79-47f0-9653-df8d90150f58",
+      "id": "128d64f0-e4dd-479b-bfc6-206e745065f8",
       "name": "É o pode?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -137,7 +137,7 @@
           },
           "conditions": [
             {
-              "id": "57e128ef-b7f4-4592-b500-b074900dcf74",
+              "id": "0695fb10-0f9c-4978-9cd8-a4a32afda132",
               "leftValue": "={{ $json.acao === 'ia' }}",
               "rightValue": "",
               "operator": {
@@ -151,7 +151,7 @@
         },
         "options": {}
       },
-      "id": "63e94b3b-b29f-42c4-9dd1-f14bad9c8d91",
+      "id": "0b70c508-7d74-43ff-9707-e7591bf0bcc8",
       "name": "Pela IA?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -168,7 +168,7 @@
           "queryReplacement": "={{ [ $json.codigo ] }}"
         }
       },
-      "id": "ac06f1ef-4a24-4de2-bdc4-106a6eff6f87",
+      "id": "6c3fe78e-769e-4a22-b16f-a852ee0de29c",
       "name": "Conferir o código",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -194,7 +194,7 @@
           },
           "conditions": [
             {
-              "id": "543116e4-700e-49fc-b98c-680fabbad79d",
+              "id": "c9465a5d-a2f7-4a6e-bde1-697d9081c06c",
               "leftValue": "={{ $json.o && $json.o.ok === true }}",
               "rightValue": "",
               "operator": {
@@ -208,7 +208,7 @@
         },
         "options": {}
       },
-      "id": "cbe7c119-692d-4522-b705-f54ad68ba5f8",
+      "id": "fd3651f7-ef87-4490-b775-1e56e7d1a682",
       "name": "O código valeu?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -221,7 +221,7 @@
       "parameters": {
         "jsCode": "// A ordem confirmada com o código (trava 29) vira o pedido do comando; a ação vem do tipo da ordem, não dos campos.\nconst o = $input.first().json.o || {};\nconst c = o.campos || {};\nconst MAPA = { criar_missao: ['10', c], aprovar_lote: ['11', c], nao_responder: ['16', c],\n  retomar_missao: ['12', { ...c, acao: 'retomar' }], encerrar_missao: ['12', { ...c, acao: 'encerrar' }], desligar_parar_tudo: ['13', { ligado: false }] };\nconst m = MAPA[o.comando];\nif (!m) throw new Error('ordem_desconhecida');\nreturn [{ json: { comando: m[0], pedido: JSON.stringify(m[1]) } }];\n"
       },
-      "id": "cf711f4d-ea0e-420e-bc17-eac133dec756",
+      "id": "2e338933-5cb8-43ab-899b-bdc201f782b4",
       "name": "Preparar a ordem confirmada",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -234,7 +234,7 @@
       "parameters": {
         "jsCode": "// O \"pode\" não valeu: diz por quê (trava 29).\nconst M = { codigo_errado: 'esse código não é de nenhuma ordem', ja_usada: 'essa ordem já foi feita', descartada: 'veio uma ordem mais nova depois dela, e vale só a última', vencida: 'passaram os 15 minutos' };\nconst m = ($input.first().json.o || {}).motivo;\nreturn [{ json: { texto: 'Não fiz: ' + (M[m] || 'o código não valeu') + '. Se ainda quiser, me peça de novo.' } }];\n"
       },
-      "id": "28742a3e-10d2-46f5-a1c9-27dc3b3da1a3",
+      "id": "f6c67600-a3f8-4533-bebb-f0c3880cdaa4",
       "name": "Explicar o código",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -249,7 +249,7 @@
         "query": "SELECT ml.ler_manual('projeto') AS manual;",
         "options": {}
       },
-      "id": "3899e9ac-c6d4-4bfc-8d76-af45d9a77705",
+      "id": "6fe09f0c-38ea-40f4-a61f-a2d25775c0f2",
       "name": "Ler as instruções",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -268,7 +268,7 @@
       "parameters": {
         "jsCode": "// O pedido à IA (o 06): as instruções do Projeto (a seção \"Pelo WhatsApp do Jean\", DEC-061) e as regras do formato. A\n// IA só traduz a ordem num dos comandos, com os campos; quem decide o que roda na hora e o que espera o código é o\n// código abaixo, no 17, não a IA.\nconst t = $('Ler a ordem').first().json.texto;\nconst ESQUEMA = { type: 'object', additionalProperties: false,\n  properties: { comando: { type: 'string', enum: ['nenhum', 'criar_missao', 'aprovar_lote', 'pausar_missao', 'parar_tudo', 'mudar_avisos', 'nao_responder', 'pedir_parecer'] },\n    campos: { type: 'string' }, resposta: { type: 'string' } },\n  required: ['comando', 'campos', 'resposta'] };\nconst REGRAS = [\n  'Você é a Maria Luísa. O Jean, de quem você é secretária, te escreveu pelo WhatsApp. Siga as instruções do Projeto abaixo, em especial a seção \"Pelo WhatsApp do Jean\".',\n  'Traduza a mensagem num dos comandos, com os campos em JSON (num texto), ou responda sem comando:',\n  '- criar_missao: {\"briefing\": {\"objetivo\", \"publico\", \"em_nome_de\", \"aprovar_antes\" (true ou false), \"faixa\", \"prazo_decisao\" (AAAA-MM-DD), \"prazo_entrega\", \"tom\", \"janela\" ({\"inicio\": \"HH:MM\", \"fim\": \"HH:MM\"}), \"aviso\", \"origem\" (a missão de origem, para retomar ou levar um recado), \"tipo_lote\" (\"retomada\" ou \"recado\")}, \"contatos\": [{\"tipo\" (empresa, pessoa ou grupo), \"nome\", \"numero\", \"origem\" (pesquisa, indicacao_jean, convite_pesquisa ou convite_jean), \"origem_detalhe\", \"base_legal\", \"horario_atendimento\"}] (ou [{\"contato_id\"}] com origem), \"mensagem\" (o texto que vai a cada contato)};',\n  '- aprovar_lote: {\"codigo\", \"decisao\" (aprovar ou recusar)};',\n  '- pausar_missao: {\"missao_id\", \"acao\" (pausar, retomar ou encerrar), \"agradecer\" (true ou false), \"escolhidos\" ([contato_id]), \"mensagem\" (o agradecimento)};',\n  '- parar_tudo: {\"ligado\" (true ou false)};',\n  '- mudar_avisos: {\"missao_id\", \"preferencia\"};',\n  '- nao_responder: {\"acao\" (incluir ou tirar), \"numero\", \"rotulo\"};',\n  '- pedir_parecer: {\"missao_id\"}.',\n  'Se faltar algo para o comando, use \"nenhum\" e pergunte na resposta. Se for conversa ou pergunta sobre como as coisas estão, use \"nenhum\" e responda; daqui você não lê o estado das missões: diga que ele vê no Projeto.',\n  'Nunca invente número, contato, código ou missão. Fale em primeira pessoa, curto, sem emojis.',\n].join('\\n');\nconst hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nreturn [{ json: { regras: REGRAS, manual: $input.first().json.manual || 'As instruções do Projeto ainda não foram publicadas: siga só as regras acima.', contexto: 'Hoje é ' + hoje + '.',\n  pedido: 'A mensagem do Jean:\\n<mensagem_do_jean>\\n' + t.replace(/<\\/?mensagem_do_jean>/gi, '') + '\\n</mensagem_do_jean>',\n  esquema: JSON.stringify(ESQUEMA), imagem: '', imagem_tipo: '' } }];\n"
       },
-      "id": "186cb34e-6871-4c67-9653-14dda1dedc6c",
+      "id": "51b1e3fb-c2e1-4501-995c-78cb42a4053f",
       "name": "Montar o pedido",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -370,20 +370,21 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "334c1ee9-3e46-4185-83f7-ce3556174d04",
+      "id": "93760ff6-f5b3-47b7-9139-c51f33c429da",
       "name": "Perguntar à IA (06)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         1100,
         640
-      ]
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "// O que a IA traduziu vira uma de três coisas (DEC-061, trava 29), decidido aqui, não pela IA:\n// - responder (nenhum comando, ou a IA fora);\n// - pendente: o que envia ou muda lista (criar missão, aprovar lote, números que ela não responde, retomar, encerrar,\n//   desligar o \"parar tudo\") espera o \"pode\" com o código, em 15 minutos;\n// - rodar: o lado seguro roda na hora (pausar, ligar o \"parar tudo\", mudar avisos).\nconst x = $input.first().json || {};\nif (x.ok !== true) return [{ json: { acao: 'responder', texto: 'A IA está fora agora, então não consegui entender a ordem. Tente de novo mais tarde, ou use o Projeto.' } }];\nconst r = x.r || {};\nlet campos = {};\ntry { campos = JSON.parse(r.campos || '{}'); } catch (e) { campos = null; }\nconst resp = String(r.resposta || '').slice(0, 2000);\nif (r.comando === 'nenhum' || !r.comando) return [{ json: { acao: 'responder', texto: resp || 'Não entendi o que você quer que eu faça. Pode me dizer de outro jeito?' } }];\nif (!campos || typeof campos !== 'object' || Array.isArray(campos)) return [{ json: { acao: 'responder', texto: 'Não consegui montar o comando. Pode me dizer de outro jeito?' } }];\nif (r.comando === 'pedir_parecer') return [{ json: { acao: 'responder', texto: 'O parecer pelo WhatsApp ainda não existe. Por enquanto, peça no Projeto.' } }];\nconst sim = v => v === true || v === 'true' || v === 'sim';\nlet pendente = null, workflow = null;\nif (r.comando === 'criar_missao') pendente = 'criar_missao';\nelse if (r.comando === 'aprovar_lote') pendente = 'aprovar_lote';\nelse if (r.comando === 'nao_responder') pendente = 'nao_responder';\nelse if (r.comando === 'pausar_missao') {\n  const a = String(campos.acao || '').toLowerCase();\n  if (a === 'retomar') pendente = 'retomar_missao'; else if (a === 'encerrar') pendente = 'encerrar_missao'; else workflow = '12';\n} else if (r.comando === 'parar_tudo') { if (sim(campos.ligado)) workflow = '13'; else pendente = 'desligar_parar_tudo'; }\nelse if (r.comando === 'mudar_avisos') workflow = '15';\nif (pendente) return [{ json: { acao: 'pendente', comando: pendente, campos: JSON.stringify(campos) } }];\nif (workflow) return [{ json: { acao: 'rodar', comando: workflow, pedido: JSON.stringify(workflow === '12' ? { ...campos, acao: 'pausar' } : workflow === '13' ? { ligado: true } : campos) } }];\nreturn [{ json: { acao: 'responder', texto: 'Esse comando eu não tenho. Pode me dizer de outro jeito?' } }];\n"
+        "jsCode": "// O que a IA traduziu vira uma de três coisas (DEC-061, trava 29), decidido aqui, não pela IA:\n// - responder (nenhum comando, ou a IA fora);\n// - pendente: o que envia ou muda lista (criar missão, aprovar lote, números que ela não responde, retomar, encerrar,\n//   desligar o \"parar tudo\") espera o \"pode\" com o código, em 15 minutos;\n// - rodar: o lado seguro roda na hora (pausar, ligar o \"parar tudo\", mudar avisos).\nconst x = $input.first().json || {};\nif (x.ok !== true) return [{ json: { acao: 'responder', texto: 'Não consegui entender a ordem agora (a IA falhou ou está fora). Tente de novo mais tarde, ou use o Projeto.' } }];\nconst r = x.r || {};\nlet campos = {};\ntry { campos = JSON.parse(r.campos || '{}'); } catch (e) { campos = null; }\nconst resp = String(r.resposta || '').slice(0, 2000);\nif (r.comando === 'nenhum' || !r.comando) return [{ json: { acao: 'responder', texto: resp || 'Não entendi o que você quer que eu faça. Pode me dizer de outro jeito?' } }];\nif (!campos || typeof campos !== 'object' || Array.isArray(campos)) return [{ json: { acao: 'responder', texto: 'Não consegui montar o comando. Pode me dizer de outro jeito?' } }];\nif (r.comando === 'pedir_parecer') return [{ json: { acao: 'responder', texto: 'O parecer pelo WhatsApp ainda não existe. Por enquanto, peça no Projeto.' } }];\nconst sim = v => v === true || v === 'true' || v === 'sim';\nlet pendente = null, workflow = null;\nif (r.comando === 'criar_missao') pendente = 'criar_missao';\nelse if (r.comando === 'aprovar_lote') pendente = 'aprovar_lote';\nelse if (r.comando === 'nao_responder') pendente = 'nao_responder';\nelse if (r.comando === 'pausar_missao') {\n  const a = String(campos.acao || '').toLowerCase();\n  if (a === 'retomar') pendente = 'retomar_missao'; else if (a === 'encerrar') pendente = 'encerrar_missao'; else workflow = '12';\n} else if (r.comando === 'parar_tudo') { if (sim(campos.ligado)) workflow = '13'; else pendente = 'desligar_parar_tudo'; }\nelse if (r.comando === 'mudar_avisos') workflow = '15';\nif (pendente) return [{ json: { acao: 'pendente', comando: pendente, campos: JSON.stringify(campos) } }];\nif (workflow) return [{ json: { acao: 'rodar', comando: workflow, pedido: JSON.stringify(workflow === '12' ? { ...campos, acao: 'pausar' } : workflow === '13' ? { ligado: true } : campos) } }];\nreturn [{ json: { acao: 'responder', texto: 'Esse comando eu não tenho. Pode me dizer de outro jeito?' } }];\n"
       },
-      "id": "06ee7cb1-addd-4937-b611-b0e4b1f029f1",
+      "id": "d57f521d-0cef-4e80-b4af-d0181d408894",
       "name": "Entender a ordem",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -403,7 +404,7 @@
           },
           "conditions": [
             {
-              "id": "6c89a54e-cc5f-4f17-a0ba-c8c90be65de2",
+              "id": "70900652-e699-4e2c-9b4c-1bfab44d3a45",
               "leftValue": "={{ $json.acao === 'pendente' }}",
               "rightValue": "",
               "operator": {
@@ -417,7 +418,7 @@
         },
         "options": {}
       },
-      "id": "bce4f78c-11cf-4189-b5d7-1c4259dc321b",
+      "id": "d1c4c602-18a0-416b-b1eb-f16dce98a94d",
       "name": "Esperar o código?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -434,7 +435,7 @@
           "queryReplacement": "={{ [ $json.comando, $json.campos ] }}"
         }
       },
-      "id": "c2a3d896-6d10-4615-b338-39cc46a11021",
+      "id": "6ec054e7-c13b-4592-bf69-b7619de800d7",
       "name": "Guardar a ordem",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -451,9 +452,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// O que vai rodar, escrito daqui (não pela IA), e o código: só roda com \"pode\" e o código, em 15 minutos (trava 29).\nconst e = $('Entender a ordem').first().json;\nconst c = JSON.parse(e.campos || '{}');\nconst codigo = $input.first().json.o.codigo;\nconst n = v => String(v == null ? '' : v).slice(0, 80);\nconst fim4 = v => String(v || '').replace(/\\D/g, '').slice(-4);\nconst O = {\n  criar_missao: () => c.briefing && c.briefing.origem\n    ? 'levar ' + (c.briefing.tipo_lote === 'recado' ? 'um recado' : 'a retomada') + ' na missão ' + n(c.briefing.origem) + ' a ' + (c.contatos || []).length + ' contato(s), com a mensagem: \"' + String(c.mensagem || '').slice(0, 500) + '\"'\n    : 'criar a missão \"' + n((c.briefing || {}).objetivo) + '\" com ' + (c.contatos || []).length + ' contato(s)' + ((c.briefing || {}).aprovar_antes === false ? ', sem aprovar antes' : '') + ', com a primeira mensagem: \"' + String(c.mensagem || '').slice(0, 500) + '\"',\n  aprovar_lote: () => (String(c.decisao).toLowerCase() === 'recusar' ? 'recusar' : 'aprovar') + ' o lote ' + n(c.codigo).toUpperCase(),\n  nao_responder: () => (String(c.acao).toLowerCase() === 'tirar' ? 'tirar da' : 'pôr na') + ' lista dos números que eu não respondo o número que termina em ' + fim4(c.numero),\n  retomar_missao: () => 'retomar a missão ' + n(c.missao_id),\n  encerrar_missao: () => 'encerrar a missão ' + n(c.missao_id) + (c.agradecer === true || c.agradecer === 'true' ? ', agradecendo a quem respondeu' : ''),\n  desligar_parar_tudo: () => 'desligar o \"parar tudo\"',\n};\nreturn [{ json: { texto: 'Vou ' + O[e.comando]() + '. Para eu fazer, responda: pode ' + codigo + ' (vale por 15 minutos).' } }];\n"
+        "jsCode": "// O que vai rodar, escrito daqui (não pela IA), com tudo o que vai a terceiros, e o código: só roda com \"pode\" e o\n// código, em 15 minutos (trava 29, DEC-085).\nconst e = $('Entender a ordem').first().json;\nconst c = JSON.parse(e.campos || '{}');\nconst codigo = $input.first().json.o.codigo;\nconst n = v => String(v == null ? '' : v).slice(0, 200);\nconst fim4 = v => String(v || '').replace(/\\D/g, '').slice(-4);\nconst lista = Array.isArray(c.contatos) ? c.contatos : [];\nconst msg = String(c.mensagem || '');\nconst b = c.briefing || {};\nconst contatos = lista.map(k => k && k.contato_id ? 'contato ' + n(k.contato_id) : n((k || {}).nome) + (fim4((k || {}).numero) ? ' (final ' + fim4(k.numero) + ')' : '')).join('; ');\nconst O = {\n  criar_missao: () => (b.origem\n      ? 'levar ' + (b.tipo_lote === 'recado' ? 'um recado' : 'a retomada') + ' na missão ' + n(b.origem)\n      : 'criar a missão \"' + n(b.objetivo) + '\", em nome de ' + n(b.em_nome_de) + (b.aprovar_antes === true ? ', com aprovar antes' : ', sem aprovar antes') + (b.janela ? ', na janela ' + n(JSON.stringify(b.janela)) : ''))\n    + ', para ' + lista.length + ' contato(s): ' + contatos + '. A mensagem a cada um: \"' + msg + '\"',\n  aprovar_lote: () => (String(c.decisao).toLowerCase() === 'recusar' ? 'recusar' : 'aprovar') + ' o lote ' + n(c.codigo).toUpperCase(),\n  nao_responder: () => (String(c.acao).toLowerCase() === 'tirar' ? 'tirar da' : 'pôr na') + ' lista dos números que eu não respondo o número que termina em ' + fim4(c.numero),\n  retomar_missao: () => 'retomar a missão ' + n(c.missao_id),\n  encerrar_missao: () => 'encerrar a missão ' + n(c.missao_id) + (c.agradecer === true || c.agradecer === 'true'\n    ? ', agradecendo a quem respondeu' + (Array.isArray(c.escolhidos) && c.escolhidos.length ? ', menos os contatos ' + c.escolhidos.map(n).join(', ') : '') + '. O agradecimento: \"' + msg + '\"'\n    : ', sem agradecer'),\n  desligar_parar_tudo: () => 'desligar o \"parar tudo\"',\n};\nconst texto = 'Vou ' + O[e.comando]() + '. Para eu fazer, responda: pode ' + codigo + ' (vale por 15 minutos).';\nif (texto.length > 4000) return [{ json: { texto: 'A ordem ficou longa demais para eu mostrar aqui. Faça pelo Projeto.' } }];\nreturn [{ json: { texto } }];\n"
       },
-      "id": "67f9947c-9315-4137-8a9b-cde51fd0a8e7",
+      "id": "87dc1547-c0db-4b5a-ab10-b8cacd7121be",
       "name": "Pedir o pode",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -473,7 +474,7 @@
           },
           "conditions": [
             {
-              "id": "0735e2b4-2b13-4c07-807f-1ef92cea0518",
+              "id": "5bf414db-ec68-47cc-8ecf-4a62ecffcc1f",
               "leftValue": "={{ $json.acao === 'rodar' }}",
               "rightValue": "",
               "operator": {
@@ -487,7 +488,7 @@
         },
         "options": {}
       },
-      "id": "81b7877e-73a6-49db-ad86-2c7b1352d09d",
+      "id": "1c03de53-fa7a-4b3f-95cb-a50c542d0b19",
       "name": "Rodar já?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -507,7 +508,7 @@
           },
           "conditions": [
             {
-              "id": "e7390c30-b453-488d-9efe-d9a49adcffc6",
+              "id": "64d51358-db40-4dfa-97a9-f0408553b9ff",
               "leftValue": "={{ $json.acao === 'responder' }}",
               "rightValue": "",
               "operator": {
@@ -521,7 +522,7 @@
         },
         "options": {}
       },
-      "id": "95d74efc-411e-4fe6-b13f-dc93c0427573",
+      "id": "15cf0f59-f94e-4ac3-a61d-3190d1b8beb0",
       "name": "Responder só?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -541,7 +542,7 @@
           },
           "conditions": [
             {
-              "id": "6c6dd19d-df57-4b0a-a65a-c26cd6f89932",
+              "id": "bf6c087b-b60d-4faa-b012-fa88af61b1c3",
               "leftValue": "={{ $json.comando === '10' }}",
               "rightValue": "",
               "operator": {
@@ -555,7 +556,7 @@
         },
         "options": {}
       },
-      "id": "4ff489ef-06e0-49c3-8583-0f1a86751a7a",
+      "id": "c50a3f1b-a151-4f81-8625-f39f20be4a73",
       "name": "É o 10?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -597,7 +598,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "ea8e4555-5050-4166-98d4-3e89c42cddf7",
+      "id": "0eb826f0-ec68-4fa1-ad8f-ab29af285a41",
       "name": "Rodar o 10 (Criar missão)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -618,7 +619,7 @@
           },
           "conditions": [
             {
-              "id": "c0b5f891-1f58-4bde-8eea-584d0baf2e6c",
+              "id": "71685148-a716-424e-9296-d172e9d0f6ee",
               "leftValue": "={{ $json.comando === '11' }}",
               "rightValue": "",
               "operator": {
@@ -632,7 +633,7 @@
         },
         "options": {}
       },
-      "id": "b3d5c11e-e2a0-42f2-adaf-03720675494b",
+      "id": "71d49888-736a-4fac-a5da-d1c39f65a756",
       "name": "É o 11?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -674,7 +675,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "f002ccd3-0c72-4889-a0c5-05d0b7ee028f",
+      "id": "b28c0c5c-231f-40fa-8b40-e9ae9794445d",
       "name": "Rodar o 11 (Aprovar lote)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -695,7 +696,7 @@
           },
           "conditions": [
             {
-              "id": "3a1f3e90-860b-44a7-bac9-95bb79002e52",
+              "id": "8573b5a0-da5d-45f5-8832-3f8b4f6215a9",
               "leftValue": "={{ $json.comando === '12' }}",
               "rightValue": "",
               "operator": {
@@ -709,7 +710,7 @@
         },
         "options": {}
       },
-      "id": "14fff045-eb6d-40bb-a63d-0cc16240c8cc",
+      "id": "d5dafc61-2dc5-441a-98c2-3e89ab44e8db",
       "name": "É o 12?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -751,7 +752,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "da9dba0e-a25b-4776-8cd0-7c67c20aa195",
+      "id": "fd84acd7-f2e3-4051-b076-9fb8177b05bc",
       "name": "Rodar o 12 (Pausar missão)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -772,7 +773,7 @@
           },
           "conditions": [
             {
-              "id": "48e14e59-a0f5-41f2-8d24-08b63c5af85a",
+              "id": "f91f1fb1-e51a-4e77-9c56-45c82a776915",
               "leftValue": "={{ $json.comando === '13' }}",
               "rightValue": "",
               "operator": {
@@ -786,7 +787,7 @@
         },
         "options": {}
       },
-      "id": "31c78272-72ad-4e94-bb1d-b21a87f2b32c",
+      "id": "6e123af2-8f7a-42f0-b51d-7f92b4286250",
       "name": "É o 13?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -828,7 +829,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "1a7c20df-666a-48f2-85f1-1f5f54d5e8f6",
+      "id": "8cdf57b5-f14c-4e97-a9b1-4e9d5130a9e9",
       "name": "Rodar o 13 (Parar tudo)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -849,7 +850,7 @@
           },
           "conditions": [
             {
-              "id": "b61383a8-3a95-4677-ae46-a74edd99e44e",
+              "id": "9729774f-bfda-4dd9-ad58-ba882a91bef0",
               "leftValue": "={{ $json.comando === '15' }}",
               "rightValue": "",
               "operator": {
@@ -863,7 +864,7 @@
         },
         "options": {}
       },
-      "id": "9c69e411-0ed9-4bb7-9e14-3d9d6f8e5890",
+      "id": "24fb2e76-b5dc-4940-bf65-3fcd7af054b4",
       "name": "É o 15?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -905,7 +906,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "c3e972ed-4eed-4437-8ac1-94d52f4c74be",
+      "id": "ed8e752a-7f2d-41af-8245-d90b4c1854f3",
       "name": "Rodar o 15 (Mudar avisos)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -926,7 +927,7 @@
           },
           "conditions": [
             {
-              "id": "a5379e8b-251e-448a-8c41-14ea6e51f9d8",
+              "id": "949e7a48-f811-4205-bc1a-2a88e6c04f04",
               "leftValue": "={{ $json.comando === '16' }}",
               "rightValue": "",
               "operator": {
@@ -940,7 +941,7 @@
         },
         "options": {}
       },
-      "id": "179b4c1b-f0ca-4a6a-b139-4ce726ef5289",
+      "id": "b72c4754-9c2b-46c7-9913-0944e7c0c557",
       "name": "É o 16?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -982,7 +983,7 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "dfe6314d-dfc6-45fb-aaf7-1606491b0973",
+      "id": "d7866f94-9c0e-46d6-a442-79bb4fb59798",
       "name": "Rodar o 16 (Números que ela não responde)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -995,10 +996,35 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.resultado_do_ultimo_comando() AS r;",
-        "options": {}
+        "query": "SELECT ml.ponto_dos_comandos() AS ponto, $1 AS comando, $2 AS pedido;",
+        "options": {
+          "queryReplacement": "={{ [ $json.comando, $json.pedido ] }}"
+        }
       },
-      "id": "75192f17-0160-462c-b9e3-d6efd4dae17c",
+      "id": "a1d02781-0a97-409b-8bf6-f13f3d7b25a1",
+      "name": "Marcar o ponto",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        1000
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.resultado_do_comando($1::bigint, $2) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Marcar o ponto').first().json.ponto), ({ '10': 'criar_missao', '11': 'aprovar_lote', '12': 'pausar_missao', '13': 'parar_tudo', '15': 'mudar_avisos', '16': 'nao_responder' })[$('Marcar o ponto').first().json.comando] ] }}"
+        }
+      },
+      "id": "ca734aaa-11a5-4655-ae8e-6414b30ce2b9",
       "name": "Ver o resultado",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -1016,9 +1042,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// O resultado do comando, do registro no banco (DEC-081): feito ou recusado, e por quê.\nconst r = $input.first().json.r || {};\nif (r.feito === true) return [{ json: { texto: 'Feito' + (r.missao_id ? ' (missão ' + r.missao_id + ')' : '') + '. Os detalhes estão no Projeto.' } }];\nif (r.feito === false) {\n  const rec = Array.isArray(r.recusas) && r.recusas.length ? ' Os contatos recusados: ' + r.recusas.map(x => (x.posicao === -1 ? 'número repetido' : 'o ' + (x.posicao + 1) + 'º (' + x.motivo + ')')).join(', ') + '.' : '';\n  return [{ json: { texto: 'Não fiz: o banco recusou (' + (r.motivo || 'sem motivo') + ').' + rec } }];\n}\nreturn [{ json: { texto: 'Mandei o comando, mas não consegui confirmar o resultado. Confira no Projeto.' } }];\n"
+        "jsCode": "// O resultado do comando que esta ordem rodou, do registro no banco (DEC-081): feito, recusado (e por quê) ou sem registro.\nconst r = $input.first().json.r || {};\nif (r.feito === true) return [{ json: { texto: 'Feito' + (r.missao_id ? ' (missão ' + r.missao_id + ')' : '') + '. Os detalhes estão no Projeto.' } }];\nif (r.feito === false) {\n  const rec = Array.isArray(r.recusas) && r.recusas.length ? ' Os contatos recusados: ' + r.recusas.map(x => (x.posicao === -1 ? 'número repetido' : 'o ' + (x.posicao + 1) + 'º (' + x.motivo + ')')).join(', ') + '.' : '';\n  return [{ json: { texto: 'Não fiz: o banco recusou (' + (r.motivo || 'sem motivo') + ').' + rec } }];\n}\nreturn [{ json: { texto: 'Não consegui confirmar que deu certo: não há registro do comando. Confira no Projeto.' } }];\n"
       },
-      "id": "3977c7d5-7c16-4eba-8be8-651b0d057d2e",
+      "id": "acea7511-5b0c-41a0-abd9-279d8e21916e",
       "name": "Contar ao Jean",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1040,7 +1066,7 @@
           "timeout": 15000
         }
       },
-      "id": "157adcc5-8833-4851-b321-43b11199ac75",
+      "id": "466cbfce-a124-42c3-96fd-c0badcfab8c8",
       "name": "Mandar ao Jean",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1339,6 +1365,17 @@
       "main": [
         [
           {
+            "node": "Marcar o ponto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar o ponto": {
+      "main": [
+        [
+          {
             "node": "É o 10?",
             "type": "main",
             "index": 0
@@ -1458,7 +1495,7 @@
       "main": [
         [
           {
-            "node": "É o 10?",
+            "node": "Marcar o ponto",
             "type": "main",
             "index": 0
           }
@@ -1486,6 +1523,7 @@
     "saveManualExecutions": false,
     "timezone": "America/Sao_Paulo",
     "availableInMCP": false,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "callerPolicy": "workflowsFromSameOwner"
   }
 }

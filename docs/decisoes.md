@@ -24,10 +24,12 @@ DEC nova.
   17 decide, sem a IA: criar missão, aprovar lote, números que ela não responde, retomar, encerrar e desligar o "parar
   tudo" esperam o "pode" e o código (`ml.criar_ordem_pendente`, trava 29); pausar, ligar o "parar tudo" e mudar
   avisos rodam na hora. O pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código, não pela
-  IA (o número, só os 4 últimos dígitos).
+  IA, com tudo o que vai a terceiros: os contatos (o número, só os 4 últimos dígitos), o texto inteiro da mensagem
+  ou do agradecimento e os escolhidos.
 - **O comando roda pelo mesmo workflow do Projeto** (10 a 16), que ganha um segundo gatilho, só para o 17, com as
-  mesmas travas. A resposta ao Jean sai do registro do comando (`ml.resultado_do_ultimo_comando`): feito, ou recusado
-  com o motivo e as recusas (DEC-081). Na ordem confirmada, a ação vem do tipo da ordem guardada, não dos campos.
+  mesmas travas. A resposta ao Jean sai do registro daquele comando (o 17 marca onde o registro estava antes de
+  rodar, `ml.ponto_dos_comandos`, e lê só o resultado do tipo esperado depois disso, `ml.resultado_do_comando`): feito,
+  recusado com o motivo e as recusas, ou "não há registro" (DEC-081). Na ordem confirmada, a ação vem do tipo da ordem guardada, não dos campos.
 - **Pelo WhatsApp, ela não lê o estado das missões:** a leitura é só do 18, no Projeto (DEC-066). A quem pergunta como
   as coisas estão, ela diz que ele vê no Projeto. O "pedir parecer" pelo WhatsApp entra com o 14, na entrega 4.
 - **Cada mensagem do Jean é lida sozinha** (sem a conversa anterior): se faltar algo, ela pergunta, e ele manda a ordem
