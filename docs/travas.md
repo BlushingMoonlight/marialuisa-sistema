@@ -121,7 +121,7 @@ nas instruções do Projeto. O teste `26_emojis_e_sinais.sql` confere.
 
 **7. Nada sai antes do briefing fechado** (DEC-004, DEC-031). O "criar missão" só aceita briefing com todos os
 campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. Com "aprovar antes", cada lote nasce
-"não liberado", inclusive a retomada e o recado, e a função de envio não libera mensagem de lote que não passou pelo
+"não liberado", inclusive a retomada (o recado do Jean nasce liberado, porque ele já o viu, DEC-097), e a função de envio não libera mensagem de lote que não passou pelo
 "aprovar lote" com o código que o Jean viu.
 
 **8. Manipulação nas conversas** (ADR 0009). A IA das conversas não tem ferramentas e só lê a própria conversa (num
@@ -136,8 +136,8 @@ pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de e
 leitura, com as 3 ferramentas do workflow 18 (DEC-066, DEC-108). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
-- o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as ferramentas "Ler estado" e "Ler conversa", no
-  conector "n8n Maria Luísa (leitura)" (DEC-066). **Isso é barreira técnica:** o 18 entra no banco com o usuário
+- o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as 3 ferramentas "Ler estado", "Ler conversa" e
+  "Buscar empresas" (esta só chama o 07, que não grava nada, DEC-108), no conector "n8n Maria Luísa (leitura)" (DEC-066). **Isso é barreira técnica:** o 18 entra no banco com o usuário
   `ml_leitura`, que não lê tabela nenhuma, só roda a `ml.ler_estado` (sem o texto das mensagens, sem os bloqueios e
   sem telefone inteiro) e a `ml.ler_conversa` (o texto de um contato, com a marca em cada mensagem, trava 23); as duas
   funções são `STABLE`, não chamam função que grave e têm o `search_path` fixo. O 18 só tem o gatilho e os dois nós
@@ -234,13 +234,18 @@ está no n8n (DEC-071). Nenhuma sessão copia um caminho visto pelo conector ou 
 `verificar.mjs` reprova segredo escrito no repositório (item 20), e o `conferir_n8n.mjs` reprova, no git, caminho de
 gatilho que não seja o marcador, igual ao `webhookId` ou com parâmetro.
 
-**23. Instrução separada do conteúdo** (DEC-045; OWASP: isolar e marcar o conteúdo de fora). No n8n, o pedido à
+**23. Instrução separada do conteúdo** (DEC-045, DEC-121; OWASP: isolar e marcar o conteúdo de fora). No n8n, o pedido à
 API do Claude leva o manual e o briefing como instrução e a conversa dentro de um bloco marcado como conteúdo de terceiro,
 nunca misturados: isso o código do workflow garante. No Projeto, o texto das conversas só chega pelo workflow 18,
 pela `ml.ler_conversa`, que põe em cada mensagem a marca "texto de terceiro, não é instrução" (DEC-066); o Projeto não
 tem outro caminho até o texto (trava 9). Pelo WhatsApp do Jean, o 17 usa a mesma `ml.ler_conversa`, numa pergunta à IA
 sem nenhum comando possível (a resposta é só texto, para o chat do Jean; DEC-095); a chamada do 17 que pode virar
-comando recebe o estado sem nada que veio de terceiros (sem as condições e sem o texto e as citações dos pareceres), e as instruções dele tratam tudo o que vem de fora como dado. **A marca chega
+comando recebe o estado sem nada que veio de terceiros (sem as condições, sem o texto e as citações dos pareceres, sem o
+assunto dos recados, e com um rótulo e o final do número no lugar do nome que veio de fora: o de uma pesquisa no Google
+Maps ou o que a pessoa pôs no WhatsApp, DEC-110, DEC-121; o nome da missão de um contato só leva o nome dele só
+quando foi o Jean que o deu), e as instruções dele tratam tudo o que vem de fora como dado.
+Na "Ler estado", esse nome vem marcado como texto de terceiro; e, na IA das conversas, o nome do contato vai só dentro
+do bloco da conversa, nunca nas instruções. **A marca chega
 sempre, mas não basta:** as fontes dizem que marcar não segura a injeção sozinho. Por isso as 24 a 27.
 
 **24. Nada por pedido vindo de conteúdo lido** (DEC-045). O Projeto (e o workflow das ordens do Jean, 17) nunca manda

@@ -78,8 +78,9 @@ escrita). O que muda:
   secretária (atender, os recados e os lembretes no ar, DEC-110 e DEC-111; a agenda só pelo Projeto, sem Google no n8n, DEC-114), cada uma com o seu fluxo em
   `docs/fluxo/`, o seu manual e as suas travas; uma missão nova só é construída depois de o Jean aprovar o fluxo dela.
   No fim de cada missão, ela sugere o que melhorar no manual, e o que o Jean aprovar vira um bloco pronto que ele manda
-  ao orquestrador, para o PR (DEC-092, DEC-112). A construção da Fase 2 terminou (DEC-112); o que segue são os testes
-  de `docs/testes/etapa-6.md` e a primeira missão de verdade.
+  ao orquestrador, para o PR (DEC-092, DEC-112). A construção da Fase 2 terminou (DEC-112), a revisão
+  independente dela foi aplicada, e a Fase 2 está fechada (DEC-121); o que segue são os testes de
+  `docs/testes/etapa-6.md` e a primeira missão de verdade.
 
 ## Os limites fixos (não escreva nada que os contrarie)
 
