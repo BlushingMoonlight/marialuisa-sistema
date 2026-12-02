@@ -5,15 +5,19 @@
 --   horário vira recado. Sai a marcação pelo WhatsApp do 014 (a tabela, as funções e o "pode" dela).
 -- Quem usa: o 10 e o 17 (ml.comando_criar_missao: o recado do Jean a quem escreveu à secretária) e o 18 e o 17
 --   (ml.ler_estado, sem as marcações).
--- Pode rodar de novo: sim. CREATE OR REPLACE e DROP ... IF EXISTS; as tabelas só saem vazias (nenhum dado é apagado).
+-- Pode rodar de novo: sim. CREATE OR REPLACE e DROP ... IF EXISTS; nenhum dado é apagado (as tabelas saem só vazias,
+--   ou só com a linha padrão das regras da agenda).
 -- O que muda:
 --   (1) o recado do Jean a quem escreveu à secretária (o "criar missão" com a origem e o tipo recado), para ela
 --       responder à pessoa depois que ele marcou o horário no Projeto;
---   (2) saem as funções da marcação e das regras da agenda (o 51 e o 53 saíram do n8n);
---   (3) a ml.pedir_marcacao e a ml.marcacoes_vencidas ficam vazias (não fazem nada) só para a troca não falhar no
---       minuto entre este SQL e a publicação do 21 e do 52 novos, que não as chamam; saem no próximo SQL;
---   (4) as tabelas ml.marcacoes e ml.agenda_config saem se estiverem vazias (nenhuma marcação foi feita: a credencial
---       do Google nunca existiu); senão, ficam, e o Jean decide;
+--   (2) saem as funções da marcação (o 51 e o 53 saíram do n8n);
+--   (3) a ml.pedir_marcacao, a ml.marcacoes_vencidas e a ml.agenda_regras ficam vazias (não fazem nada) só para a troca
+--       não falhar no minuto entre este SQL e a publicação do 21 e do 52 novos e o arquivamento do 53; saem no próximo
+--       SQL;
+--   (4) a tabela ml.marcacoes sai se estiver vazia (nenhuma marcação foi feita: a credencial do Google nunca existiu), e
+--       a ml.agenda_config, se não tiver a agenda "Maria Luísa" guardada (só a linha padrão dos dias e das horas, que
+--       não é dado de ninguém); senão, ficam, e o Jean decide;
+--   (7) o recado do Jean na secretária reabre o contato que ficou inativo pelos 7 dias;
 --   (5) o "pode" da marcação sai da lista das ordens que esperam o "pode", se não houver nenhuma esperando;
 --   (6) a ml.ler_estado sem as marcações.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
@@ -26,9 +30,9 @@ SET LOCAL statement_timeout = '60s';
 -- ---------------------------------------------------------------------------------------------------------------
 DROP FUNCTION IF EXISTS ml.decidir_marcacao(bigint, bigint, text);
 DROP FUNCTION IF EXISTS ml.marcacao_feita(bigint, text, text, text);
-DROP FUNCTION IF EXISTS ml.agenda_regras();
 
--- Vazias, só para a troca: o 21 e o 52 antigos ainda as chamam até a publicação deles, logo depois deste SQL.
+-- Vazias, só para a troca: o 21, o 52 e o 53 antigos ainda as chamam até a publicação (e o arquivamento) deles, logo
+-- depois deste SQL.
 CREATE OR REPLACE FUNCTION ml.pedir_marcacao(p_contato bigint, p_inicio text, p_assunto text, p_livres jsonb)
 RETURNS jsonb
 LANGUAGE sql STABLE
@@ -41,6 +45,12 @@ LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$ SELECT 0; $fn$;
 COMMENT ON FUNCTION ml.marcacoes_vencidas() IS 'Sem uso desde a DEC-114 (a marcação só no Projeto): não faz nada; sai no próximo SQL.';
+CREATE OR REPLACE FUNCTION ml.agenda_regras()
+RETURNS jsonb
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$ SELECT NULL::jsonb; $fn$;
+COMMENT ON FUNCTION ml.agenda_regras() IS 'Sem uso desde a DEC-114 (o 53 saiu): não faz nada; sai no próximo SQL.';
 DROP FUNCTION IF EXISTS ml.tenta_hora(text);
 
 -- As tabelas saem só vazias (nenhum dado é apagado).
@@ -222,6 +232,15 @@ BEGIN
     WHERE mi.id = k.missao_id AND mi.papel = 'secretaria' AND k.ativo
       AND k.numero_hmac IN (SELECT e->>'numero_hmac' FROM jsonb_array_elements(p_contatos) e WHERE e ? 'numero_hmac')
       AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.estado = 'na_fila');
+  END IF;
+  -- O recado do Jean a quem escreveu à secretária reabre o contato que ficou inativo pelos 7 dias (DEC-114), como quando
+  -- a pessoa volta a escrever: só o contato daquela secretária, que não pediu para sair e não está noutra missão aberta.
+  IF v_papel = 'secretaria' AND jsonb_typeof(p_contatos) = 'array' THEN
+    UPDATE ml.contatos k SET ativo = true
+    WHERE k.missao_id = (p_briefing->>'origem')::bigint AND NOT k.ativo AND k.estado <> 'saiu' AND k.apagado_em IS NULL
+      AND k.id IN (SELECT (e->>'contato_id')::bigint FROM jsonb_array_elements(p_contatos) e WHERE (e->>'contato_id') ~ '^[0-9]{1,18}$')
+      AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+      AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = k.numero_hmac AND x.ativo);
   END IF;
   r := ml.criar_missao(p_briefing, p_contatos);
   IF NOT (r->>'ok')::boolean THEN

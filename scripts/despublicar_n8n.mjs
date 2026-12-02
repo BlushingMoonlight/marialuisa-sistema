@@ -18,6 +18,9 @@ import { api, listarWorkflows, exigirConfig, chamadosDaPasta } from './n8n_api.m
 const [base, novo] = process.argv.slice(2);
 if (!base || !novo || /^0+$/.test(base)) { console.log('Sem commit de comparação: nenhum workflow para arquivar.'); process.exit(0); }
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' });
+// O commit de antes pode não existir aqui (depois de um push forçado): avisa e não arquiva nada.
+try { git('cat-file', '-e', `${base}^{commit}`); }
+catch (e) { console.log(`::warning title=Arquivar::o commit ${base} não existe neste repositório; nenhum workflow foi arquivado (confira à mão)`); process.exit(0); }
 const apagados = git('-c', 'core.quotepath=off', 'diff', '--no-renames', '--name-only', '--diff-filter=D', base, novo, '--', 'n8n/')
   .split('\n').map(s => s.trim()).filter(f => f.startsWith('n8n/') && f.endsWith('.json'));
 if (!apagados.length) { console.log('Nenhum workflow saiu do repositório.'); process.exit(0); }

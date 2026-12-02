@@ -28,10 +28,14 @@ Jean."
 - **O 53 (a agenda) e o 51 saíram da pasta**, e a publicação os desliga e arquiva no n8n (`scripts/despublicar_n8n.mjs`,
   o passo 5 da Action "Publicar no banco e no n8n", que passa a fazer isso com todo workflow que sai da pasta). O 52
   ficou só com os lembretes; o 21, sem a agenda; o 17, sem o "confirmar marcação"; o 30, sem o aviso da marcação.
-- **No banco** (`sql/015`): saem as funções da marcação e das regras da agenda; as tabelas `marcacoes` e
-  `agenda_config` saem só vazias (nenhuma marcação chegou a existir: a credencial nunca existiu), sem apagar dado; a
-  `ml.pedir_marcacao` e a `ml.marcacoes_vencidas` ficam vazias, só para a troca não falhar no minuto entre o SQL e a
-  publicação do 21 e do 52, e saem no próximo SQL; a "Ler estado" não traz mais as marcações.
+- **No banco** (`sql/015`): saem as funções da marcação; a `marcacoes` sai só vazia (nenhuma marcação chegou a
+  existir: a credencial nunca existiu), e a `agenda_config` só com a linha padrão dos dias e das horas, sem apagar dado
+  de ninguém; a `ml.pedir_marcacao`, a `ml.marcacoes_vencidas` e a `ml.agenda_regras` ficam vazias, só para a troca não
+  falhar no minuto entre o SQL e a publicação do 21 e do 52 e o arquivamento do 53, e saem no próximo SQL; a "Ler
+  estado" não traz mais as marcações.
+- **O recado do Jean reabre o contato da secretária** que ficou inativo pelos 7 dias (DEC-110), como quando a pessoa
+  volta a escrever: o Jean pode responder sobre o horário mesmo dias depois. Só se a pessoa não pediu para sair e não
+  está noutra missão aberta.
 - **O conector "n8n Maria Luísa"** não mostra cada comando pelo nome: ele tem as ferramentas gerais do n8n, e os
   comandos passam pelo `execute_workflow`, em "pedir aprovação a cada uso"; as que criam ou mudam workflow ficam
   desligadas. Os documentos que diziam o contrário foram corrigidos.

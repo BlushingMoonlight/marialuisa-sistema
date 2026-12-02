@@ -24,8 +24,8 @@ BEGIN
   -- A agenda só pelo Projeto (DEC-114): a marcação pelo WhatsApp saiu; o pedido de horário é recado, e o Jean, depois
   -- de marcar no Projeto, manda a Maria responder à pessoa por um recado na secretária.
   ASSERT to_regclass('ml.marcacoes') IS NULL AND to_regclass('ml.agenda_config') IS NULL, 'as tabelas da marcação ficaram';
-  ASSERT to_regprocedure('ml.decidir_marcacao(bigint,bigint,text)') IS NULL AND to_regprocedure('ml.agenda_regras()') IS NULL, 'as funções da marcação ficaram';
-  ASSERT ml.pedir_marcacao(1, '2030-01-01T12:00:00Z', 'x', '[]') IS NULL AND ml.marcacoes_vencidas() = 0, 'as funções vazias da troca fazem algo';
+  ASSERT to_regprocedure('ml.decidir_marcacao(bigint,bigint,text)') IS NULL AND to_regprocedure('ml.marcacao_feita(bigint,text,text,text)') IS NULL, 'as funções da marcação ficaram';
+  ASSERT ml.pedir_marcacao(1, '2030-01-01T12:00:00Z', 'x', '[]') IS NULL AND ml.marcacoes_vencidas() = 0 AND ml.agenda_regras() IS NULL, 'as funções vazias da troca fazem algo';
   ASSERT NOT (ml.ler_estado()::text LIKE '%marcacoes%'), 'a leitura ainda traz as marcações';
   s := (ml.comando_criar_missao('{"papel": "secretaria"}', '[]', NULL)->>'missao_id')::bigint;
   PERFORM ml.receber_e_atender(encode(sha256('ag1'::bytea), 'hex'), encode(sha256('ag1'::bytea), 'hex'), false, 'Quero marcar com o Jean quinta à tarde', 'texto', '{}', '11 98765-0101', 'Pessoa Um');
@@ -38,6 +38,18 @@ BEGIN
   m := (SELECT max(id) FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida');
   ASSERT (SELECT texto FROM ml.mensagens WHERE id = m) = 'Combinado, ficou marcado com o Jean para quinta, às 15h.', 'o recado não entrou na fila';
   ASSERT (ml.liberar_envio(m)->>'liberar')::boolean, 'o recado do Jean esperou';
+  -- Dias depois (o contato ficou inativo pelos 7 dias), o recado do Jean reabre o contato e sai.
+  UPDATE ml.mensagens SET criada_em = now() - interval '8 days', estado = CASE WHEN estado = 'na_fila' THEN 'enviada' ELSE estado END WHERE contato_id = k;
+  PERFORM ml.limpeza_diaria();
+  ASSERT NOT (SELECT ativo FROM ml.contatos WHERE id = k), 'o contato não ficou inativo';
+  r := ml.comando_criar_missao(jsonb_build_object('origem', s, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)),
+         'Combinado, então fica para sexta, às 10h.');
+  ASSERT (r->>'ok')::boolean AND (SELECT ativo FROM ml.contatos WHERE id = k), 'o recado dias depois: ' || r::text;
+  -- Quem pediu para sair não é reaberto.
+  UPDATE ml.contatos SET ativo = false WHERE id = k;
+  INSERT INTO ml.bloqueios (numero_hmac) VALUES (encode(sha256('ag1'::bytea), 'hex'));
+  ASSERT NOT (ml.comando_criar_missao(jsonb_build_object('origem', s, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)),
+         'Oi de novo, tudo certo?')->>'ok')::boolean AND NOT (SELECT ativo FROM ml.contatos WHERE id = k), 'reabriu quem pediu para sair';
   -- A rodada nova e a mensagem a quem não escreveu continuam recusadas na secretária.
   ASSERT ml.comando_criar_missao(jsonb_build_object('origem', s, 'tipo_lote', 'retomada'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Oi de novo.')->>'motivo' = 'papel_invalido', 'a rodada nova na secretária';
 END

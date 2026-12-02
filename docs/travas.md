@@ -297,7 +297,7 @@ O "parar tudo" segura os envios na hora (trava 13).
   conversa individual (num grupo, ele é um membro comum). Mensagem só com o LID, sem o telefone, não ganha o papel, e o
   Jean recebe o aviso "ordem sua não reconhecida". Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
   Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
-- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, 19, 50 e 51, num formato fixo, com os campos
+- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, 19 e 50, num formato fixo, com os campos
   conferidos pelas funções do banco; nada fora disso. **O que espera o "pode" e o que roda na hora é decidido pelo código do 17, não pela
   IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código, como uma pessoa, com a
   mensagem inteira e quem recebe (DEC-085, DEC-098). A pergunta sobre o estado ou sobre o que um contato respondeu é

@@ -18,7 +18,9 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
   (`chamadosDaPasta`, em `scripts/n8n_api.mjs`). O 07 é o modelo.
 - **O workflow que sai da pasta** é desligado e arquivado no n8n pela publicação (`scripts/despublicar_n8n.mjs`, o passo
   5 da Action "Publicar no banco e no n8n", DEC-114): só o do arquivo apagado, pelo id (ou, sem id, pelo nome único),
-  nunca o 00 nem o 01 nem um que ainda é chamado. O 51 e o 53 saíram assim.
+  nunca o 00 nem o 01 nem um que ainda é chamado. O 51 e o 53 saíram assim. O passo só roda no push do Merge: se a
+  publicação falhar antes dele, use o "Re-run jobs" daquela execução (que guarda o commit de antes), não o "Run
+  workflow".
 - **As credenciais pelo nome e pelo id** (DEC-079): cada nó cita a credencial como `{"id": ..., "name": ...}`, os dois
   iguais aos de [`scripts/credenciais.json`](../scripts/credenciais.json). Só o nome deixa o n8n ligar o nó a outra
   credencial do mesmo tipo (o n8n pega a primeira). Credencial nova entra na lista no mesmo PR que a usa; o id se lê
@@ -36,7 +38,7 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
 
 ## O caminho dos gatilhos é segredo (DEC-071)
 
-O caminho de cada Webhook (os comandos 10 a 16, 19, 50 e 51, o 20 da Evolution) e do MCP Server Trigger (o 18) fica só no Bitwarden
+O caminho de cada Webhook (os comandos 10 a 16, 19 e 50, o 20 da Evolution) e do MCP Server Trigger (o 18) fica só no Bitwarden
 e no n8n, **nunca no repositório**:
 
 - no git, o campo `path` desses gatilhos guarda o marcador `caminho-guardado-no-bitwarden`;

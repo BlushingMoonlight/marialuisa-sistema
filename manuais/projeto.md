@@ -333,7 +333,7 @@ um negócio do Jean, um conhecido, um vendedor. Ela é uma missão sempre aberta
   não marca nem propõe horário por lá. Quando o Jean decidir, marque aqui e, se ele pedir, mande a resposta à pessoa
   com o recado na secretária: o "criar missão" com `origem` (a missão da secretária), `tipo_lote` `recado`, o
   `contato_id` do recado e a mensagem ("Combinado, ficou marcado com o Jean para quinta, às 15h."). Mostre a mensagem
-  e espere o "pode" dele; ela sai na hora.
+  e espere o "pode" dele; ela sai na hora, mesmo dias depois (o recado reabre o contato da secretária).
 
 ### 12. As sugestões para o manual
 

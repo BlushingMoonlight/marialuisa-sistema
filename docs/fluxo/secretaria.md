@@ -108,7 +108,8 @@ flowchart TD
   se ele está livre e nunca diz que está marcado (trava 32).
 - **A resposta à pessoa** é do Jean: depois de marcar no Projeto, ele manda a Maria responder (pelo Projeto ou pelo
   WhatsApp dele), com o recado na secretária (o "criar missão" com a origem e o tipo recado), que mostra o texto e
-  espera o "pode" dele (trava 29) e sai na hora.
+  espera o "pode" dele (trava 29) e sai na hora. Mesmo dias depois: o recado reabre o contato que ficou inativo pelos 7
+  dias, menos o de quem pediu para sair ou está noutra missão aberta.
 - **Ela não abre a vida do Jean** (trava 33): no WhatsApp, ela não vê a agenda; no Projeto, o que a agenda mostra não
   vai a terceiros.
 
