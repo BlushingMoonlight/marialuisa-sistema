@@ -106,14 +106,16 @@ flowchart TD
   com a dele. Na agenda do Google, isso são duas permissões separadas: uma que só lê livre e ocupado, e outra que só
   mexe nas agendas que o próprio aplicativo criou (DEC-102). Assim, nem a credencial consegue ler os compromissos dele.
 - **Nada entra na agenda sem o "pode" do Jean** (DEC-102, trava 40): a marcação fica pendente por 24 horas; o aviso
-  ao Jean já deixa o "pode" esperando (15 minutos, como as ordens, trava 29, DEC-097); depois disso, ele pede no
+  ao Jean já deixa o "pode" esperando (15 minutos, como as ordens, trava 29, DEC-097), a não ser que ele tenha uma
+  ordem dele esperando, que um pedido de terceiro nunca descarta; depois disso, ele pede no
   Projeto (o 51) ou pelo WhatsApp, e o servidor pede o "pode" de novo. "Confirmar marcação" já está na lista fechada
   do ADR 0009 (DEC-111). Antes de marcar, ela confere de novo o livre e ocupado. Horários pré-autorizados ("terças à
   tarde para clientes da AVX") só por DEC nova.
 - **As regras da agenda** (DEC-111): de segunda a sexta, das 9h às 18h, uma hora cada, até 2 horários por dia nos
   próximos 7 dias, sem os horários que ela já tomou (`agenda_config`, muda por PR). Ela só propõe horários que o
   servidor leu; o banco recusa qualquer outro.
-- **Sem a credencial da agenda** (ou com o Google fora), ela anota o pedido de horário como recado.
+- **Sem a credencial da agenda** (ou com o Google fora), ela anota o pedido de horário como recado. Se a pessoa
+  escolher um horário que não pode mais ser guardado, o pedido vai ao Jean como recado.
 
 ## 6. Os contatos do Jean (quem é quem)
 

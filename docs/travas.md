@@ -390,11 +390,14 @@ workflow com a credencial "Google Agenda (Maria Luísa)" e o único que chama o 
 ocupado (freeBusy), criar a agenda "Maria Luísa" e pôr um evento nela. A credencial tem só as duas permissões (ler
 livre e ocupado, e mexer nas agendas que o próprio aplicativo criou), então nem ela lê o que é cada compromisso do
 Jean. A IA das conversas só propõe os horários que o 53 leu, e o banco só aceita um deles (`ml.pedir_marcacao`), daqui
-a mais de 30 minutos e sem outra marcação no mesmo horário. A marcação fica pendente 24 horas e só entra na agenda
+a mais de 30 minutos, sem outra marcação no mesmo horário (uma de cada vez, com uma trava no banco) e até 3 pedidos
+por pessoa em 24 horas. Um pedido de horário nunca descarta uma ordem do Jean que espera o "pode". No evento, o nome e
+o assunto vão na descrição, marcados como texto de terceiro (trava 23). A marcação fica pendente 24 horas e só entra na agenda
 com o "pode" do Jean (a ordem que espera o "pode", trava 29, ou o comando 51 no Projeto, com a aprovação a cada uso);
 antes de marcar, o 53 confere de novo o livre e ocupado. Sem a resposta dele, ela vence e a pessoa fica sabendo. O
 lembrete só avisa o Jean. O `regras_n8n.mjs` reprova o Google ou a credencial fora do 53, outra chamada no 53 e o
-banco no 53 além das regras da agenda, e o vigia desliga. O teste `23_lembretes_e_agenda.sql` confere.
+banco no 53 além das regras da agenda, e o vigia desliga (o 53 volta ligado na publicação seguinte do git, porque o 21
+e o 51 o chamam). O teste `23_lembretes_e_agenda.sql` confere.
 
 ## O que já roda na Fase 1
 

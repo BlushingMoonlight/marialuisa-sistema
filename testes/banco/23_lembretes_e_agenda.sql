@@ -46,14 +46,21 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND r->>'comando' = 'confirmar_marcacao' AND (r->'campos'->>'marcacao_id')::bigint = m, 'o pode não pegou a marcação: ' || r::text;
   -- Confirmar devolve o que marcar; a agenda fora deixa pendente; confirmada, a pessoa recebe a resposta na hora.
   r := ml.decidir_marcacao(m, NULL, 'confirmar');
-  ASSERT r->>'acao' = 'marcar' AND r->>'inicio' = livres->>0, 'o que marcar: ' || r::text;
-  ASSERT ml.marcacao_feita(m, 'falhou', NULL, NULL)->>'motivo' = 'agenda_fora' AND (SELECT estado FROM ml.marcacoes WHERE id = m) = 'pendente', 'a agenda fora perdeu a marcação';
+  ASSERT r->>'acao' = 'marcar' AND r->>'inicio' = livres->>0 AND r->>'titulo' NOT LIKE '%Pessoa Um%', 'o que marcar: ' || r::text;
+  ASSERT ml.decidir_marcacao(m, NULL, 'confirmar')->>'motivo' = 'marcacao_invalida', 'dois confirmar seguidos marcariam duas vezes';
+  ASSERT ml.marcacao_feita(m, 'falhou', NULL, NULL)->>'motivo' = 'agenda_fora', 'a agenda fora';
+  ASSERT (SELECT estado FROM ml.marcacoes WHERE id = m) = 'pendente', 'a agenda fora perdeu a marcação';
   ASSERT (ml.marcacao_feita(m, 'confirmada', 'evento1', 'agenda1')->>'ok')::boolean, 'não confirmou';
   ASSERT (SELECT calendario_id FROM ml.agenda_config) = 'agenda1', 'não guardou a agenda dela';
   ASSERT (SELECT texto FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' ORDER BY id DESC LIMIT 1) LIKE 'Combinado, ficou marcado com o Jean para %', 'a confirmação à pessoa';
   ASSERT (ml.liberar_envio((SELECT max(id) FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida'))->>'liberar')::boolean, 'a confirmação esperou';
   ASSERT ml.decidir_marcacao(m, NULL, 'confirmar')->>'motivo' = 'marcacao_invalida', 'confirmou duas vezes';
 
+  -- A agenda dela apagada pelo Jean: esquece, para criar outra.
+  UPDATE ml.marcacoes SET estado = 'pendente' WHERE id = m;
+  PERFORM ml.marcacao_feita(m, 'falhou', NULL, 'apagada');
+  ASSERT (SELECT calendario_id FROM ml.agenda_config) IS NULL, 'não esqueceu a agenda apagada';
+  UPDATE ml.marcacoes SET estado = 'confirmada' WHERE id = m;
   -- Recusar: a pessoa fica sabendo.
   livre := livre + interval '1 day';
   livres := jsonb_build_array(to_char(livre AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'));
@@ -71,6 +78,20 @@ BEGIN
   n := ml.marcacoes_vencidas();
   ASSERT n = 1 AND (SELECT estado FROM ml.marcacoes WHERE id = m) = 'vencida', 'não venceu';
   ASSERT (SELECT texto FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'saida' ORDER BY id DESC LIMIT 1) LIKE 'O Jean não conseguiu confirmar%', 'a pessoa não soube';
+  -- Uma ordem do Jean esperando o "pode" não é descartada por um pedido de horário: o aviso diz para ele pedir depois.
+  PERFORM ml.criar_ordem_pendente('mudar_janela', '{"missao_id": 1}');
+  livre := livre + interval '1 day';
+  livres := jsonb_build_array(to_char(livre AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+  r := ml.pedir_marcacao(k, livres->>0, NULL, livres);
+  ASSERT r->>'aviso' = 'marcacao_pendente_sem_pode', 'o aviso com a ordem do Jean esperando: ' || COALESCE(r::text, 'nulo');
+  ASSERT (SELECT comando FROM ml.ordens_pendentes WHERE NOT descartada AND usada_em IS NULL ORDER BY id DESC LIMIT 1) = 'mudar_janela', 'descartou a ordem do Jean';
+  -- Até 3 pedidos por pessoa em 24 horas.
+  livre := livre + interval '1 day';
+  livres := jsonb_build_array(to_char(livre AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+  ASSERT (SELECT count(*) FROM ml.marcacoes WHERE contato_id = k2) = 2 AND ml.pedir_marcacao(k2, livres->>0, NULL, livres) IS NOT NULL, 'o terceiro pedido';
+  livre := livre + interval '1 day';
+  livres := jsonb_build_array(to_char(livre AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+  ASSERT ml.pedir_marcacao(k2, livres->>0, NULL, livres) IS NULL, 'o quarto pedido em 24 horas';
   -- Na prospecção ou no orçamento, não há marcação.
   ASSERT ml.pedir_marcacao((SELECT min(id) FROM ml.contatos WHERE missao_id <> s), livres->>0, NULL, livres) IS NULL, 'marcou fora da secretária';
   -- Nenhuma mensagem dela com dois-pontos.

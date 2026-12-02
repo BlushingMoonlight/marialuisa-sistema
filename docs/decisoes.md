@@ -15,17 +15,25 @@ Próximo número livre: **DEC-112**.
   só avisa ele). O 52, a cada minuto, avisa o Jean na hora (o aviso `lembrete`, pelo 30). Sai 30 dias depois de dado.
 - **A agenda pelo WhatsApp** usa uma credencial própria no n8n, "Google Agenda (Maria Luísa)" (OAuth2, com as duas
   permissões `calendar.freebusy` e `calendar.app.created`), só no 53, que faz três coisas: lê livre e ocupado da agenda
-  principal, cria a agenda "Maria Luísa" na conta do Jean na primeira marcação e põe o evento nela. A credencial ainda
-  não existe: o Jean cria pelo passo a passo do PR, com esse nome exato, e um PR troca o id em
-  `scripts/credenciais.json` (até lá, `criar-no-n8n`, e a secretária anota o pedido de horário como recado).
+  principal e da agenda dela, cria a agenda "Maria Luísa" na conta do Jean na primeira marcação e põe o evento nela.
+  A credencial ainda não existe: o Jean cria pelo passo a passo do PR, com esse nome exato, e um PR põe o nome e o id
+  dela em `scripts/credenciais.json` e nos três nós do Google do 53, e os liga. Até lá, os três nós ficam desligados
+  (sem credencial, o n8n não publicaria o nó ligado), e a secretária anota o pedido de horário como recado. Sem acesso
+  (o Google desligou a permissão, por exemplo), o 53 vira falha, e o Jean recebe o aviso de falha uma vez.
 - **No Projeto,** o conector da Google Agenda que o Jean já tem.
 - **A marcação:** antes de responder, o 21 pede ao 53 até 8 horários livres nos próximos 7 dias, nas regras da agenda
-  (`ml.agenda_config`: de segunda a sexta, das 9h às 18h, uma hora cada, até 2 por dia; muda por PR), sem os horários
-  que a secretária já tomou. A IA propõe até 3 deles; quando a pessoa escolhe, o banco só aceita um da lista do
-  servidor (`ml.pedir_marcacao`), e a marcação fica pendente 24 horas (ou até o horário). O Jean recebe o aviso
-  `marcacao_pendente` com quem, quando e o assunto, e o "pode" dele já confirma (o aviso cria a ordem que espera o
-  "pode", e uma ordem nova dele a descarta, como sempre); "esse não dá" recusa, também com o "pode". No Projeto, o
-  comando "confirmar marcação" (o 51). Confirmada, o 53 confere de novo o livre e ocupado e marca; a pessoa recebe
+  (`ml.agenda_config`: de segunda a sexta, das 9h às 18h, uma hora cada, até 2 por dia, um de manhã e outro à tarde;
+  muda por PR), sem os horários que a secretária já tomou. A IA propõe até 3 deles; quando a pessoa escolhe, o banco
+  só aceita um horário que o servidor leu como livre (`ml.pedir_marcacao`, contra toda a grade livre, não só os
+  propostos), até 3 pedidos por pessoa em 24 horas, e a marcação fica pendente 24 horas (ou até o horário). Se a
+  escolha não puder ser guardada, o pedido vai ao Jean como recado, para não se perder. O Jean recebe o aviso
+  `marcacao_pendente` com quem, quando e o assunto, e o "pode" dele nos 15 minutos seguintes já confirma (o aviso cria
+  a ordem que espera o "pode"; uma ordem nova dele a descarta, como sempre). Se ele já tiver uma ordem esperando o
+  "pode", ela não é descartada por um pedido de terceiro: o aviso diz para ele pedir para marcar depois. Depois dos 15
+  minutos, "marca o de quinta às 9h" ou "esse não dá", também com o "pode". No Projeto, o
+  comando "confirmar marcação" (o 51). Confirmada (a marcação passa a "marcando", e um segundo "confirmar" não marca
+  duas vezes), o 53 confere de novo o livre e ocupado e marca, com o nome e o assunto na descrição, marcados como
+  texto de terceiro; a pessoa recebe
   "Combinado, ficou marcado com o Jean para" o dia e a hora. Ocupada nesse meio tempo, recusada ou vencida, a pessoa
   fica sabendo e pode pedir outro. Sem a agenda (o Google fora), a marcação continua pendente.
 - **Os dois comandos novos já estão na lista fechada do ADR 0009** ("lembrete" e "confirmar marcação"): ficam nos
