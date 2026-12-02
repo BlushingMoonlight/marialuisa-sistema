@@ -184,6 +184,7 @@ registro e confira os campos. Os motivos:
 | `missao_invalida`, `acao_invalida`, `decisao_invalida` | A missão não existe ou já foi encerrada; a ação ou a decisão fora da lista |
 | `missao_encerrada` | No "mudar janela": a missão já foi encerrada, e a janela dela não muda mais |
 | `papel_invalido`, `negocio_invalido`, `ritmo_invalido` | Na prospecção: o papel não existe, o negócio tem acento ou espaço demais, o ritmo não está na forma da seção 10 |
+| `codigo_bloqueado` | No "esquecer alguém": três códigos errados em 15 minutos; as ordens de esquecer caíram, e o Jean pede de novo depois (DEC-148) |
 | `codigo_invalido`, `codigo_vencido`, `agradecer_e_nao_responder`, `sem_numero`, `grupo`, `contato_invalido` | No "esquecer alguém": o código não confere, já foi usado ou venceu (peça de novo); agradecer e pôr na lista ao mesmo tempo; o contato sem número para a lista; um grupo; o contato não existe ou já foi esquecido |
 | `secretaria_desligada`, `um_numero_por_recado` | No recado a um número novo: a secretária está desligada (ligue antes), ou veio mais de um número (um de cada vez) |
 | `secretaria_ja_existe`, `secretaria_sem_contatos` | Na secretária: já há uma secretária ligada ou pausada (retome a que existe), ou o pedido veio com contatos ou mensagem, que ela não usa (seção 11) |
