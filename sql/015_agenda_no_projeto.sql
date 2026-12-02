@@ -17,9 +17,9 @@
 --   (4) a tabela ml.marcacoes sai se estiver vazia (nenhuma marcação foi feita: a credencial do Google nunca existiu), e
 --       a ml.agenda_config, se não tiver a agenda "Maria Luísa" guardada (só a linha padrão dos dias e das horas, que
 --       não é dado de ninguém); senão, ficam, e o Jean decide;
---   (7) o recado do Jean na secretária reabre o contato que ficou inativo pelos 7 dias;
 --   (5) o "pode" da marcação sai da lista das ordens que esperam o "pode", se não houver nenhuma esperando;
---   (6) a ml.ler_estado sem as marcações.
+--   (6) a ml.ler_estado sem as marcações;
+--   (7) o recado do Jean na secretária reabre o contato que ficou inativo pelos 7 dias.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
@@ -238,6 +238,7 @@ BEGIN
   IF v_papel = 'secretaria' AND jsonb_typeof(p_contatos) = 'array' THEN
     UPDATE ml.contatos k SET ativo = true
     WHERE k.missao_id = (p_briefing->>'origem')::bigint AND NOT k.ativo AND k.estado <> 'saiu' AND k.apagado_em IS NULL
+      AND EXISTS (SELECT 1 FROM ml.missoes mi WHERE mi.id = k.missao_id AND mi.estado <> 'encerrada')
       AND k.id IN (SELECT (e->>'contato_id')::bigint FROM jsonb_array_elements(p_contatos) e WHERE (e->>'contato_id') ~ '^[0-9]{1,18}$')
       AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
       AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = k.numero_hmac AND x.ativo);
