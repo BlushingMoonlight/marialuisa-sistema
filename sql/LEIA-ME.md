@@ -52,3 +52,4 @@ primeiro Merge.
 | [005_conversas.sql](005_conversas.sql) | As colunas `mensagens.tentativas` e `tentou_em`; `texto_fixo`, `enfileirar_resposta`, `receber_mensagem` (o 20), `contexto_da_resposta`, `gravar_resposta`, `marcar_sem_resposta_ia` (o 21), `fila_para_enviar`, `marcar_enviada`, `falha_no_envio` (o 22), `contatos_para_lembrar` (o 23); a `ler_conversa` com o estado de cada mensagem (DEC-083) |
 | [006_ordens_e_reserva.sql](006_ordens_e_reserva.sql) | Nenhuma tabela: liga a reserva até a chave do Claude (DEC-084); `retomar_sem_resposta_ia` (o 05) e `ponto_dos_comandos` e `resultado_do_comando` (o 17, DEC-085) |
 | [007_parecer.sql](007_parecer.sql) | Nenhuma tabela: `pedir_parecer` (o 14) e `dados_do_parecer` (o 40: o que a IA lê e, à parte, as citações; DEC-087) |
+| [008_prazos_e_resumo.sql](008_prazos_e_resumo.sql) | Nenhuma tabela: `vigiar_prazos` (o 41), `missoes_para_resumo` (o 31) e `aviso_vai_agora` (o 30; DEC-088) |

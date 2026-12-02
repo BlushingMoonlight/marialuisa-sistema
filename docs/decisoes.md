@@ -4,7 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-088**.
+Próximo número livre: **DEC-089**.
+
+## DEC-088 — Os prazos (o 41), o resumo (o 31) e a preferência de aviso de cada missão
+
+02/12/2026. Escolhas do Claude ao construir o PR 2 da entrega 4 (DEC-087), que fecha a entrega; o Jean pode mudar
+qualquer uma por DEC nova.
+
+- **O 41, de hora em hora:** quem não respondeu até o prazo de decisão fica "sem resposta" (DEC-029, DEC-031); a missão
+  em andamento cujo prazo venceu, ou em que todos já têm resposta final (proposta recebida, sem resposta ou saiu),
+  ganha o parecer pelo 40 (`ml.vigiar_prazos`).
+- **Sem pedir o parecer de novo:** nunca na missão que já está com o parecer pronto; nem na que já teve parecer depois
+  do último lote (depois de uma retomada, só volta a valer com um lote novo); nem na que teve o parecer pedido nas
+  últimas 6 horas (com a IA fora, o Jean é avisado uma vez, não a cada hora). Cada pedido automático fica anotado como
+  `parecer_automatico`, com o motivo (prazo ou todos responderam), e a "Ler estado" o mostra.
+- **O resumo (o 31), de hora em hora:** só nas missões em que o Jean pediu resumo na preferência de aviso (no briefing
+  ou pelo "mudar avisos"), na hora que ele disse ("resumo às 18h"; sem hora, às 18h), uma vez por dia. Leva só a
+  contagem por estado e as mensagens retidas no dia, nunca texto de conversa. Sem pedido, não há resumo.
+- **A preferência de aviso passa a valer** (DEC-023, completando a DEC-083): quer fechar, precisa do Jean, mensagem
+  depois do parecer e parecer pronto seguem o que o Jean disse na missão ("não me avise" ou "só no resumo" seguram;
+  `ml.aviso_vai_agora`, no 30). Os avisos de trava (número caiu, mensagem retida, a IA) e os do sistema vão sempre
+  (DEC-031). Sem preferência, ela avisa na hora.
+- **A preferência continua um texto livre**, lido por palavras fixas ("resumo", a hora, "não me avise", "só no
+  resumo"); a entrega 5 escreve no manual do Projeto como pedir.
 
 ## DEC-087 — O parecer (o 40) e o pedir parecer (o 14)
 
@@ -90,6 +112,8 @@ Claude não entra.
   DEC-063). O gasto vai na conta da OpenAI dela, com o limite de gasto (trava 27).
 
 ## DEC-083 — As conversas: receber, responder, enviar e lembrar (os workflows 20 a 23)
+
+**A preferência de aviso passou a valer pela DEC-088.**
 
 **Completada pelas DEC-084 e DEC-085:** a reserva ligada até a chave do Claude (o 05 e o 23 ligados), a IA do texto no
 06 e o 05 mandando ao 21 as mensagens sem resposta.

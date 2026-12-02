@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Montar parecer (40)\n\nChamado pelo 14 (o Jean pediu) e, no PR 2 da entrega 4, pelo 41 (o prazo venceu ou todos responderam). Escreve o parecer só a partir dos campos (trava 10):\n\n1. ml.dados_do_parecer: o briefing (sem dado do Jean) e a comparação fixa (ml.comparar), que vão à IA; e as citações de cada fornecedor (até 200 letras, marcadas como texto de terceiro), que não passam pela IA.\n2. O 06 escreve o texto (o Claude ou, na reserva, a OpenAI), sem ferramentas.\n3. ml.gravar_parecer: o parecer com as citações; a missão fica com o parecer pronto; o Jean recebe o aviso (30).\n4. A IA não escreveu, ou a missão já não serve (encerrada, sem contatos): o Jean recebe o aviso de que o parecer não saiu.",
+        "content": "## Montar parecer (40)\n\nChamado pelo 14 (o Jean pediu) e pelo 41 (o prazo venceu ou todos responderam). Escreve o parecer só a partir dos campos (trava 10):\n\n1. ml.dados_do_parecer: o briefing (sem dado do Jean) e a comparação fixa (ml.comparar), que vão à IA; e as citações de cada fornecedor (até 200 letras, marcadas como texto de terceiro), que não passam pela IA.\n2. O 06 escreve o texto (o Claude ou, na reserva, a OpenAI), sem ferramentas.\n3. ml.gravar_parecer: o parecer com as citações; a missão fica com o parecer pronto; o Jean recebe o aviso (30).\n4. A IA não escreveu, ou a missão já não serve (encerrada, sem contatos): o Jean recebe o aviso de que o parecer não saiu.",
         "height": 360,
         "width": 520
       },

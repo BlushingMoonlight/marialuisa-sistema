@@ -1,0 +1,184 @@
+{
+  "name": "41 - Parecer - Vigiar prazos",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Vigiar prazos (41)\n\nDe hora em hora (no minuto 35). ml.vigiar_prazos:\n- quem não respondeu até o prazo de decisão fica \"sem resposta\" (DEC-029, DEC-031);\n- a missão em andamento cujo prazo venceu, ou em que todos já têm resposta final, ganha o parecer (o 40).\n\n**Uma vez só:** nunca a missão que já está com o parecer pronto, nem a que já teve parecer depois do último lote (a retomada só volta a valer com um lote novo), nem a que teve o parecer pedido nas últimas 6 horas (DEC-088).",
+        "height": 300,
+        "width": 520
+      },
+      "id": "e9241d7d-f243-4a19-bbc0-ded33cfd3867",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1,
+              "triggerAtMinute": 35
+            }
+          ]
+        }
+      },
+      "id": "6a13245d-2c51-46da-a8ee-abb3d2ca7b8a",
+      "name": "De hora em hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM ml.vigiar_prazos();",
+        "options": {}
+      },
+      "id": "01954786-cbe4-4336-b893-c7c5bb7b407e",
+      "name": "Ver os prazos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fff99d90-5d42-4734-aeac-72ba56a70ec8",
+              "leftValue": "={{ !!$json.missao_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4c765cb9-bfa8-4367-ba95-71cee3358030",
+      "name": "Tem alguma?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:40 - Parecer - Montar parecer",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "missao_id": "={{ String($json.missao_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "5c58f41d-a593-41a7-a246-8e60d1a8b944",
+      "name": "Montar o parecer (40)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "De hora em hora": {
+      "main": [
+        [
+          {
+            "node": "Ver os prazos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver os prazos": {
+      "main": [
+        [
+          {
+            "node": "Tem alguma?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem alguma?": {
+      "main": [
+        [
+          {
+            "node": "Montar o parecer (40)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Sao_Paulo",
+    "availableInMCP": false,
+    "errorWorkflow": "nome:01 - Sistema - Falhas"
+  }
+}
