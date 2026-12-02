@@ -58,6 +58,7 @@ BEGIN
   ASSERT (SELECT array_agg(x.mensagem_id) FROM ml.fila_para_enviar(5, ARRAY['', '']) x) = ARRAY[b, c], 'a rodada não pegou as duas, na ordem';
   ASSERT ml.antes_de_mandar(b), 'a primeira não pôde sair';
   ASSERT NOT ml.antes_de_mandar(c), 'a segunda passou a primeira que falhou';
+  ASSERT (SELECT tentou_em IS NULL AND enviando_em IS NULL FROM ml.mensagens WHERE id = c), 'a segunda não voltou para a frente da fila';
   ASSERT (SELECT tentativas FROM ml.mensagens WHERE id = c) = 0, 'a tentativa da que esperou contou';
   PERFORM ml.marcar_enviada(b);
   ASSERT ml.antes_de_mandar(c), 'a segunda não saiu depois da primeira';

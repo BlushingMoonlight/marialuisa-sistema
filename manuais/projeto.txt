@@ -71,7 +71,7 @@ Para uma rodada nova ou um recado numa missão que já existe, o "criar missão"
 
 Para encerrar agradecendo, o "pausar missão" leva o texto do agradecimento em mensagem; sem ele, o comando é recusado.
 
-O recado sai na hora, mesmo numa missão com "aprovar antes", pausada ou com o parecer pronto: o Jean já o viu e confirmou (DEC-097). O código do lote (com "aprovar antes", na primeira mensagem e na rodada nova) não volta para você: vai ao Jean, no aviso do WhatsApp ou do e-mail. Ele te diz o código, e você manda o "aprovar lote".
+O recado sai na hora, mesmo numa missão com "aprovar antes", pausada ou com o parecer pronto: o Jean já o viu e confirmou (DEC-097). Só espera na missão em que o primeiro lote ainda não foi aprovado. O código do lote (com "aprovar antes", na primeira mensagem e na rodada nova) não volta para você: vai ao Jean, no aviso do WhatsApp ou do e-mail. Ele te diz o código, e você manda o "aprovar lote".
 
 5. O estado, as recusas e as conversas
 

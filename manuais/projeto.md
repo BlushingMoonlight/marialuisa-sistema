@@ -125,7 +125,7 @@ número da missão) e o `tipo_lote` (`retomada` ou `recado`); os `contatos` são
 recusado.
 
 **O recado sai na hora**, mesmo numa missão com "aprovar antes", pausada ou com o parecer pronto: o Jean já o viu e
-confirmou (DEC-097). **O código do
+confirmou (DEC-097). Só espera na missão em que o primeiro lote ainda não foi aprovado. **O código do
 lote** (com "aprovar antes", na primeira mensagem e na rodada nova) não volta para você: vai ao Jean, no aviso do WhatsApp ou do e-mail. Ele te
 diz o código, e você manda o "aprovar lote".
 

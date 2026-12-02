@@ -8,7 +8,7 @@
 -- O que muda:
 --   (1) A ordem do Jean sai na hora, sem janela: o recado e o agradecimento saem como a resposta a quem escreveu; a
 --       janela fica só para a iniciativa dela (a primeira mensagem de uma missão nova, a rodada nova, o lembrete). O
---       recado nasce liberado, porque o Jean já o confirmou, e sai em qualquer missão aberta.
+--       recado nasce liberado, porque o Jean já o confirmou, e sai também com a missão pausada ou com o parecer pronto.
 --   (2) O "pode" sem código: a ordem pendente é uma só, por 15 minutos, e o "pode" confirma a última
 --       (ml.confirmar_ultima_ordem); outra mensagem do Jean descarta a que esperava. A mensagem que repete uma dos
 --       últimos 30 minutos aos mesmos contatos não sai de novo (ml.mensagem_repetida).
@@ -106,8 +106,10 @@ BEGIN
   -- Fica na fila (trava 7, a pausa e o horário).
   IF m.lote_id IS NOT NULL AND NOT l.liberado THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'lote_nao_liberado'); END IF;
   IF mi.estado = 'encerrada' THEN NULL;                                                  -- só o agradecimento chega aqui
-  ELSIF mi.estado <> 'em_andamento' AND COALESCE(l.tipo, '') <> 'recado' THEN       -- o recado do Jean sai em qualquer
-    RETURN jsonb_build_object('liberar', false, 'motivo', 'missao_' || mi.estado);  -- missão aberta (DEC-097)
+  -- O recado do Jean sai com a missão pausada ou com o parecer pronto (DEC-097); na que ainda espera a aprovação do
+  -- primeiro lote, espera com ela, para não chegar antes da primeira mensagem.
+  ELSIF mi.estado <> 'em_andamento' AND NOT (COALESCE(l.tipo, '') = 'recado' AND mi.estado IN ('pausada', 'parecer_pronto')) THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'missao_' || mi.estado);
   END IF;
   -- A janela e o horário limitam só a iniciativa dela; a resposta a quem escreveu e a ordem do Jean (o recado, o
   -- agradecimento) saem na hora (DEC-093, DEC-097).
@@ -154,7 +156,8 @@ BEGIN
              LEFT JOIN ml.lotes ll ON ll.id = x.lote_id
            WHERE x.estado = 'na_fila' AND x.direcao = 'saida'
              AND (x.tentou_em IS NULL OR x.tentou_em < now() - interval '5 minutes')
-             AND (mm.estado IN ('em_andamento', 'encerrada') OR kk.estado = 'saiu' OR NOT kk.ativo OR ll.tipo = 'recado')
+             AND (mm.estado IN ('em_andamento', 'encerrada') OR kk.estado = 'saiu' OR NOT kk.ativo
+                  OR (ll.tipo = 'recado' AND mm.estado IN ('pausada', 'parecer_pronto')))
              AND (ll.id IS NULL OR ll.liberado OR ll.recusado)
              -- Nada do mesmo contato enquanto outra mensagem dele está sendo enviada (o "digitando..." e o envio levam
              -- até uns 25 segundos) ou espera a nova tentativa depois de uma falha (5 minutos): assim a ordem não troca
@@ -182,6 +185,10 @@ BEGIN
     -- Sem dois-pontos, travessão, meia-risca, aspas angulares nem reticências (DEC-098): o texto que sai é o limpo, e
     -- é ele que fica gravado.
     v_texto := ml.limpar_sinais(m.texto);
+    IF COALESCE(btrim(v_texto), '') = '' THEN                                   -- só sinais: não sai mensagem vazia
+      UPDATE ml.mensagens SET estado = 'descartada', motivo = 'vazia' WHERE id = m.id;
+      CONTINUE;
+    END IF;
     IF v_texto IS DISTINCT FROM m.texto THEN
       UPDATE ml.mensagens SET texto = v_texto WHERE id = m.id;
       m.texto := v_texto;
@@ -386,7 +393,8 @@ AS $fn$
                          WHEN NOT (SELECT numero_no_ar FROM g) THEN 'esperando:numero_fora'
                          WHEN NOT l.liberado THEN 'esperando:aprovacao'
                          WHEN mi.estado = 'encerrada' AND l.tipo <> 'agradecimento' THEN 'esperando:missao_encerrada'
-                         WHEN mi.estado NOT IN ('em_andamento', 'encerrada') AND l.tipo <> 'recado' THEN 'esperando:missao_' || mi.estado
+                         WHEN mi.estado NOT IN ('em_andamento', 'encerrada')
+                              AND NOT (l.tipo = 'recado' AND mi.estado IN ('pausada', 'parecer_pronto')) THEN 'esperando:missao_' || mi.estado
                          WHEN NOT ml.sai_na_hora(y.id) THEN 'horario'
                          ELSE 'saindo' END AS sit
              FROM ml.mensagens y JOIN ml.lotes l ON l.id = y.lote_id JOIN ml.contatos k ON k.id = y.contato_id
@@ -469,7 +477,8 @@ BEGIN
   IF NOT FOUND OR m.estado <> 'na_fila' THEN RETURN false; END IF;
   IF EXISTS (SELECT 1 FROM ml.mensagens y WHERE y.contato_id = m.contato_id AND y.id < m.id AND y.direcao = 'saida'
                AND y.estado = 'na_fila' AND y.enviando_em > now() - interval '5 minutes') THEN
-    UPDATE ml.mensagens SET tentativas = GREATEST(tentativas - 1, 0) WHERE id = m.id;
+    -- Volta para a frente da fila, sem a tentativa: sai na rodada seguinte, depois da mais velha.
+    UPDATE ml.mensagens SET tentativas = GREATEST(tentativas - 1, 0), tentou_em = NULL, enviando_em = NULL WHERE id = m.id;
     RETURN false;
   END IF;
   RETURN true;

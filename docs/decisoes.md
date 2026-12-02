@@ -54,8 +54,8 @@ ordens estava nestas).
   (DEC-093). O recado, o agradecimento e qualquer mensagem que ele manda, pelo WhatsApp ou pelo Projeto, saem na hora,
   sem a janela; o recado nasce liberado, mesmo numa missão com "aprovar antes", porque ele já o viu e confirmou. **A
   janela vale só para o que ela faz por conta própria:** a primeira mensagem de uma missão nova, a rodada nova e o
-  lembrete (`ml.sai_na_hora`). O recado sai em qualquer missão aberta, também pausada, esperando ou com o parecer
-  pronto (é o Jean que manda). **Muda a DEC-093** na lista da iniciativa (o recado e o agradecimento saíram dela).
+  lembrete (`ml.sai_na_hora`). O recado sai também com a missão pausada ou com o parecer pronto (é o Jean que manda);
+  na missão que ainda espera a aprovação do primeiro lote, espera com ela, para não chegar antes da primeira mensagem. **Muda a DEC-093** na lista da iniciativa (o recado e o agradecimento saíram dela).
 - **Na hora mesmo:** o 10, o 12 e o 19 chamam o 22 ("Enviar agora") logo depois do comando, sem esperar a rodada do
   minuto; o 22 manda uma de cada vez, da mais velha para a mais nova, então dois recados ao mesmo contato saem um
   depois do outro, na mesma rodada (a uma por contato da DEC-093 saiu). Se a Evolution recusar o primeiro, o segundo
