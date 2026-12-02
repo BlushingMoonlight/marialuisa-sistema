@@ -412,7 +412,7 @@ mudança vira a versão seguinte e a anterior fica guardada (`ml.guardar_roteiro
 ao roteiro: a IA das conversas só lê o roteiro e não tem ferramenta para gravar (trava 8), e o que um contato pede para
 mudar é injeção (trava 24). O manual de prospecção e as travas continuam mudando só por PR (trava 11).
 
-**38. A busca de empresas e a pesquisa na internet só leem** (DEC-108, DEC-109, DEC-126). O 07 (a busca de empresas)
+**38. A busca de empresas e a pesquisa na internet só leem** (DEC-108, DEC-109, DEC-126, DEC-148; o que a empresa publicou sai limpo, curto e marcado como texto de terceiro). O 07 (a busca de empresas)
 e o 08 (a pesquisa geral no Google) são os únicos workflows que chamam a SerpAPI e os únicos com a credencial dela;
 eles não usam o banco, e o 07 só consulta a Evolution (quem tem WhatsApp). No Projeto, a "Buscar empresas" do 18 só
 chama o 07 e a "Pesquisar na internet" só chama o 08; pelo WhatsApp, o 17 chama o 08 e a IA só conta o que achou, sem
@@ -471,7 +471,7 @@ banco" (DEC-037, DEC-040), no primeiro PR de construção da Fase 2 ([fase2/plan
 
 **43. Esquecer alguém só com o código da ordem vista** (DEC-142). O "esquece o fulano" apaga sem volta, então só roda
 com o código da ordem que mostrou ao Jean o que vai ser apagado (`ml.pedir_esquecer`), em 15 minutos, uma vez só
-(`ml.esquecer_pelo_codigo`); a função que apaga não é chamada por nenhum workflow. Pelo WhatsApp, o 17 só manda o
+(`ml.esquecer_pelo_codigo`); três códigos errados em 15 minutos derrubam as ordens de esquecer que esperam (DEC-148); a função que apaga não é chamada por nenhum workflow. Pelo WhatsApp, o 17 só manda o
 código depois do "pode" (trava 29). Pelo Projeto, o código vai só ao WhatsApp do Jean, no aviso, nunca ao Projeto: um
 texto de terceiro lido lá não consegue apagar ninguém, e essa ordem fica à parte (um "sim" no WhatsApp não a confirma).
 Ficam as travas que são só o número embaralhado (o bloqueio, a

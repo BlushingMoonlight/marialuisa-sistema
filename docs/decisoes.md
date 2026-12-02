@@ -20,8 +20,9 @@ Próximo número livre: **DEC-149**.
   - o site só entra se for um endereço `http(s)`;
   - cada empresa leva a marca de texto de terceiro;
   - a ferramenta do 18 diz isso ao Projeto.
-- **No 21, a mensagem do contato fica numa linha só:** uma quebra de linha não forja mais uma fala dela ("Você:
-  combinado") nem uma linha de tarefa. A marca do bloco sai também com espaço e com o sinal de largura dupla. A regra
+- **No 21, a mensagem do contato, o nome do WhatsApp e o combinado de quem volta ficam numa linha só:** uma quebra de linha não forja mais uma fala dela ("Você:
+  combinado") nem uma linha de tarefa. A marca do bloco sai também com espaço, com os sinais parecidos ("＜", "﹤", "∕") e com o caractere invisível
+  no meio. A regra
   diz que só a linha que começa com a data é uma fala.
 - **Na "Ler estado",** as condições (tiradas da conversa pela IA) e o parecer vêm marcados como texto de terceiro, e o
   contato esquecido que espera o agradecimento não aparece (`sql/033`).
