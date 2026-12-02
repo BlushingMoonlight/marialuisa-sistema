@@ -9,7 +9,7 @@
 --       como sempre), mas com a última tentativa (tentou_em) no infinito, e a rodada seguinte não a pega de novo;
 --   (2) o que a Evolution devolve (o id da mensagem e, se vier, o LID do contato) fica gravado com a mensagem enviada;
 --   (3) a Evolution recusou (com resposta): volta à fila, até a terceira vez; a Evolution não respondeu (o tempo acabou)
---       ou o 22 parou no meio (reservada há mais de 10 minutos): a mensagem fica retida como "envio incerto" e o Jean
+--       ou o 22 parou no meio (reservada há mais de 5 minutos): a mensagem fica retida como "envio incerto" e o Jean
 --       é avisado, em vez de sair de novo e chegar duas vezes;
 --   (4) o LID do contato (o identificador interno do WhatsApp), guardado embaralhado (HMAC) no envio, casa a mensagem
 --       que chega só com o LID, sem o telefone, com o contato: o "PARE" dele vale, e a conversa segue; sem casar, o
@@ -115,7 +115,8 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.falha_no_envio(bigint, text) IS 'Workflow 22: a Evolution recusou (volta à fila; retida na terceira) ou não respondeu (retida como envio incerto, sem sair de novo) (DEC-120).';
 
--- A cada rodada: a mensagem reservada há mais de 10 minutos (o 22 parou no meio, ou o "Marcar enviada" falhou) fica
+-- A cada rodada: a mensagem reservada há mais de 5 minutos (o 22 parou no meio, ou o "Marcar enviada" falhou; os mesmos 5 minutos em
+-- que a trava de ordem segura as outras do contato) fica
 -- retida como envio incerto, e o 22 avisa o Jean.
 CREATE OR REPLACE FUNCTION ml.envios_presos()
 RETURNS TABLE (mensagem_id bigint, missao_id bigint)
@@ -124,11 +125,11 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   UPDATE ml.mensagens m SET estado = 'retida', motivo = 'envio_incerto'
   FROM ml.contatos k
-  WHERE m.estado = 'na_fila' AND m.tentou_em = 'infinity'::timestamptz AND m.enviando_em < now() - interval '10 minutes'
+  WHERE m.estado = 'na_fila' AND m.tentou_em = 'infinity'::timestamptz AND m.enviando_em < now() - interval '5 minutes'
     AND k.id = m.contato_id
   RETURNING m.id, k.missao_id;
 $fn$;
-COMMENT ON FUNCTION ml.envios_presos() IS 'Workflow 22: a mensagem reservada há mais de 10 minutos vira envio incerto, retida, e o Jean é avisado (DEC-120).';
+COMMENT ON FUNCTION ml.envios_presos() IS 'Workflow 22: a mensagem reservada há mais de 5 minutos vira envio incerto, retida, e o Jean é avisado (DEC-120).';
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 3. O LID (o 20)
@@ -165,3 +166,17 @@ COMMENT ON FUNCTION ml.avisar_sem_numero(text) IS 'Workflow 20: o aviso da mensa
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA ml FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ml.ler_estado() TO ml_leitura;
 GRANT EXECUTE ON FUNCTION ml.ler_conversa(bigint) TO ml_leitura;
+
+-- A ml.pode_reavaliar do 009, sem a reservada: a "mudar janela" e as ordens na hora não desfazem uma reserva (a
+-- mensagem que foi à Evolution e não teve resposta não volta para a fila, nem depois dos 2 minutos).
+CREATE OR REPLACE FUNCTION ml.pode_reavaliar(p_mensagem bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE((SELECT m.estado = 'na_fila' AND m.direcao = 'saida'
+                     AND m.tentou_em IS DISTINCT FROM 'infinity'::timestamptz
+                     AND (m.enviando_em IS NULL OR m.enviando_em < now() - interval '2 minutes')
+                   FROM ml.mensagens m WHERE m.id = p_mensagem), false);
+$fn$;
+COMMENT ON FUNCTION ml.pode_reavaliar(bigint) IS 'A mensagem está na fila, não está sendo enviada nem reservada: pode voltar para a frente da fila (DEC-093, DEC-094, DEC-120).';
