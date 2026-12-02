@@ -279,7 +279,8 @@ mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
 lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n8n.mjs`:
 
 - a lista vazia, o workflow do git que sumiu do n8n e dois workflows de mesmo nome deixam a Action vermelha; com a
-  última publicação da `main` sem ficar verde, o que difere do git só avisa, sem desligar (DEC-144);
+  última publicação da `main` sem ficar verde, o workflow do git que difere e só usa o banco avisa, sem desligar; o
+  perigoso e o que cai nas travas 11 e 28 ou nas leituras desligam sempre (DEC-144);
 - mudança feita fora do pipeline (pela tela do n8n, ou se a escrita do conector for religada): a Action fica vermelha
   (o GitHub manda e-mail ao Jean); o caminho dos gatilhos não conta como mudança, porque o git guarda só o marcador
   (DEC-071);

@@ -17,8 +17,9 @@ aspecto. Os achados viraram PRs encadeados, uma DEC cada, e as decisões do Jean
 - **A cópia não muda o "ligado" de um arquivo que já existe** (um workflow desligado no n8n não vira "desligado pelo
   git") e **não apaga arquivo**: o que sumiu do n8n fica no git, e o vigia acusa. Um workflow só sai do git por PR.
 - **O vigia:** fica vermelho com a lista vazia, com o workflow do git que sumiu do n8n e com dois workflows de mesmo
-  nome; e, se a última publicação da `main` não ficou verde (o git na frente do n8n), o que difere do git só avisa, sem
-  desligar. O perigoso continua sendo desligado na hora.
+  nome; e, se a última publicação da `main` não ficou verde (o git na frente do n8n), o workflow do git que difere e usa o banco só
+  avisa, sem desligar; o perigoso e o que cai nas regras que o git nunca passa (as travas 11 e 28, as leituras)
+  continuam sendo desligados na hora.
 - **Só na `main`:** o "Publicar", o vigia e a cópia não rodam em outro ramo.
 - **O 01 com o banco fora** avisa mesmo assim (o 30 cai no e-mail), no máximo uma vez por hora.
 - **Guardar o progresso das execuções** (`saveExecutionProgress`) entrou nas regras de perigo (trava 14).

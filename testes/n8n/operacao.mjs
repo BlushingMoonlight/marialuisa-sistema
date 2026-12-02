@@ -18,6 +18,7 @@ caso('publicar, copiar e conferir: a cópia volta tudo para o nome, e o conferir
     assert.ok(!JSON.stringify(noAr).includes('"nome:'), 'a publicação deixou um nome: ' + w.name);
     const volta = trocarPorMarcador(nomesDeVolta({ ...noAr, id: w.id }, vivos));
     assert.deepEqual(volta.settings, w.settings, w.name);
+    assert.deepEqual(volta.nodes, w.nodes, w.name);
     fs.writeFileSync(path.join(pasta, arquivos[i]), JSON.stringify(volta, null, 2) + '\n');
   }
   execFileSync('node', ['scripts/conferir_n8n.mjs', '--pasta', pasta], { stdio: 'pipe' });
@@ -45,7 +46,9 @@ caso('o 01: com o banco fora, avisa uma vez por hora; a falha do 30 nunca', () =
 caso('o vigia, a publicação e a cópia só rodam na main', () => {
   for (const y of ['vigiar', 'publicar', 'backup']) assert.match(fs.readFileSync(`.github/workflows/${y}.yml`, 'utf8'), /github\.ref == 'refs\/heads\/main'/, y);
   const v = fs.readFileSync('scripts/vigiar_n8n.mjs', 'utf8');
-  assert.match(v, /ultimaPublicacaoVerde/); assert.match(v, /Sumiu do n8n/); assert.match(v, /process\.exit\(1\); \}\nlet vermelho/);
+  assert.match(v, /ultimaPublicacaoVerde/); assert.match(v, /Sumiu do n8n/); assert.match(v, /lista de workflows vazia[^\n]*process\.exit\(1\)/);
+  // As regras do git desligam sempre; só o "usa o banco" espera a publicação.
+  assert.ok(v.indexOf('if (regras.length) { await desligar') < v.indexOf('!publicacaoOk) { vermelho'), 'as regras do git dependem da publicação');
   const b = fs.readFileSync('scripts/backup_n8n.mjs', 'utf8');
   assert.ok(!/unlinkSync/.test(b), 'a cópia ainda apaga arquivo'); assert.match(b, /nomesDeVolta/);
 });

@@ -32,5 +32,10 @@ for (const w of lista) {
 // Workflow que está no git e não no n8n: o arquivo FICA. Um workflow só sai do git por PR (o despublicar_n8n.mjs arquiva
 // no n8n o que saiu da pasta); se ele sumiu do n8n por fora, a cópia avisa e o vigia fica vermelho até alguém publicar
 // de novo ou tirar por PR.
+// Renomeado pela tela: o mesmo id em outro arquivo. Avisa, para o PR tirar o arquivo do nome antigo.
+const idsCopiados = new Set(usados.values());
+for (const f of fs.readdirSync(PASTA)) if (f.endsWith('.json') && !usados.has(f)) {
+  try { const id = JSON.parse(fs.readFileSync(path.join(PASTA, f), 'utf8')).id; if (id && idsCopiados.has(id)) console.log(`::warning title=Cópia::${f} tem o mesmo id de outro workflow do n8n (renomeado pela tela?). Tire o arquivo antigo por PR.`); } catch (e) { /* segue */ }
+}
 for (const f of fs.readdirSync(PASTA)) if (f.endsWith('.json') && !usados.has(f)) console.log(`::warning title=Cópia::${f} está no git e não no n8n. O arquivo ficou; publique de novo ou tire por PR.`);
 console.log(`::notice title=Cópia::${lista.length} workflows copiados.`);
