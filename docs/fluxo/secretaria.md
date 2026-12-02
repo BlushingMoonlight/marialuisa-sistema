@@ -4,15 +4,15 @@ A terceira missão da Maria Luísa (DEC-090): o que ela faz **pelo Jean**, como 
 anotar e passar recados, lembrar o Jean do que ele pediu, cuidar da agenda dele e saber quem é quem. A visão já dizia
 "atender quem procura o Jean" ([produto/visao.md](../produto/visao.md)); este documento junta o resto. Para o Jean
 aprovar o desenho e para quem constrói. Segue o método de [LEIA-ME.md](LEIA-ME.md): só o fluxo, sem visual.
-O desenho foi aprovado com as respostas do Jean (DEC-102, DEC-103); a construção é o PR 3 e o PR 4 da DEC-091.
+O desenho foi aprovado com as respostas do Jean (DEC-102, DEC-103). A parte 1, atender e os recados (seções 1 a 3),
+está construída (DEC-110); a parte 2 são os lembretes e a agenda (seções 4 e 5).
 
 ## 1. O que muda em relação às outras missões
 
-- **Ela não termina:** a secretária é uma missão sempre aberta (o papel `secretaria`), criada uma vez pelo "criar
-  missão", com o briefing dela (seção 2). Pausar e retomar valem como nas outras; encerrar desliga a secretária.
+- **Ela não termina:** a secretária é uma missão sempre aberta (o papel `secretaria`), uma só, criada uma vez pelo
+  "criar missão", sem contatos e sem mensagem, no Projeto ou pelo WhatsApp do Jean com o "pode" (DEC-110). Pausar e retomar valem como nas outras; encerrar desliga a secretária.
 - **Ela não procura ninguém:** só fala com quem escreveu para ela. Fora a resposta na hora, a única mensagem que ela manda
-  a essa pessoa depois é a da marcação de horário (a confirmação, ou o "não pôde ser confirmado", seção 5), pela fila e
-  dentro da janela. Ao Jean, ela manda os recados e os lembretes, pelo aviso.
+  a essa pessoa depois é a da marcação de horário (a confirmação, ou o "não pôde ser confirmado", seção 5). Ao Jean, ela manda os recados e os lembretes, pelo aviso.
 - **Ela fala em nome do Jean, como a secretária dele** (DEC-032): diz que é a assistente do Jean, sem dar dado dele
   que não esteja no "pode dizer" (o endereço, o celular, a agenda por dentro; trava 33).
 - **Quem cai na secretária** (DEC-103): quem escreve para o número dela e **não é contato de uma missão aberta** (hoje,
@@ -28,7 +28,7 @@ O desenho foi aprovado com as respostas do Jean (DEC-102, DEC-103); a construç�
 | --- | --- | --- |
 | Como ela se apresenta | "Maria Luísa, assistente do Jean" | `missoes.em_nome_de` |
 | O que ela pode dizer do Jean | "que ele trabalha com automação residencial e software" | `missoes.pode_dizer` |
-| A janela de atendimento | "todo dia, das 8h às 20h"; fora dela, a resposta espera na fila até a janela abrir (trava 2) | `missoes.janela` |
+| A janela | opcional; vale só para a iniciativa dela: a resposta a quem escreveu sai a qualquer hora (DEC-093, DEC-110) | `missoes.janela` |
 | O que ela faz com cada assunto | "orçamento de cliente da AVX: passa como recado de cliente; vendedor: agradece e não passa" | o manual da secretária |
 | A agenda | a Google Agenda do Jean: no Projeto, pelo conector dele; pelo WhatsApp, por uma credencial própria (DEC-102) | a credencial e o manual |
 | Como passar os recados | na hora, ou num resumo (DEC-088) | `avisos_preferencias` |
@@ -37,15 +37,15 @@ O desenho foi aprovado com as respostas do Jean (DEC-102, DEC-103); a construç�
 
 ```mermaid
 flowchart TD
-  M["Mensagem de quem não está em missão aberta"] --> SE{"A secretária está ligada?"}
+  M["Mensagem de quem não está em missão aberta, fora de grupo"] --> SE{"A secretária está ligada?"}
   SE -->|"não"| FORA["Como hoje: nenhuma resposta, nem a confirmação de saída; o Jean fica sabendo uma vez por dia"]
   SE -->|"sim"| T{"As palavras fixas de sempre: sair, pessoa ou robô"}
   T -->|"sair"| BL[("Bloqueio para sempre, confirmação")]
   T -->|"pessoa ou robô"| FX["Resposta fixa: uma assistente virtual, uma IA, do Jean"]
-  T -->|"nada disso"| IA["IA das conversas, com o manual da secretária"]
+  T -->|"nada disso"| IA["IA das conversas, com o manual da secretária, a qualquer hora"]
   IA --> A{"Qual o assunto?"}
   A -->|"recado para o Jean"| RE["Anota quem é, o assunto e a urgência; diz que passa ao Jean"]
-  A -->|"quer marcar um horário"| AG["A agenda (seção 5)"]
+  A -->|"quer marcar um horário"| AG["Na parte 1, anota como recado; na parte 2, a agenda (seção 5)"]
   A -->|"cliente de um negócio do Jean"| LE["Passa ao Jean como recado de cliente, com o negócio"]
   A -->|"venda, spam"| NE["Agradece; não passa, ou passa no resumo"]
   A -->|"dúvida que o manual responde"| RP["Responde com o manual; o resto, o Jean responde"]
@@ -53,9 +53,14 @@ flowchart TD
   LE --> AV
 ```
 
-- **O recado** vai ao Jean no aviso (DEC-103): o nome que a pessoa deu, o assunto e a urgência, num resumo de até 200
-  letras escrito pela IA e marcado como recado de terceiro; o texto inteiro fica na "Ler conversa". O recado urgente
-  ("é urgente", "preciso falar hoje") avisa na hora, mesmo com "só no resumo".
+- **O recado** vai ao Jean no aviso (DEC-103, DEC-110): o nome que a pessoa deu, o assunto e a urgência, num resumo de
+  até 200 letras escrito pela IA (`ml.gravar_recado`, guardado 6 meses em `recados`) e marcado como recado de quem
+  escreveu; o texto inteiro fica na "Ler conversa". O recado urgente ("é urgente", "preciso falar hoje") avisa na
+  hora, mesmo com "só no resumo". Um aviso por contato a cada 30 minutos: o que a pessoa completa depois atualiza o
+  mesmo recado, e só avisa de novo se virou urgente.
+- **O contato** abre quando a pessoa escreve (`ml.entrar_na_secretaria`), com o nome que ela pôs no WhatsApp, a origem
+  e a base legal (seção 8), e fica ativo 7 dias depois da última mensagem. Quem pediu para sair um dia não cai nela;
+  o "criar missão" de um orçamento ou de uma prospecção tira da secretária quem está ativo só nela.
 - **Ela não promete pelo Jean:** nem prazo de retorno, nem preço, nem presença; diz que passa o recado (trava 32).
 - **Quem procura de novo** é reconhecido pelo número (o HMAC): ela sabe que já falou com a pessoa e o que foi dito, pela
   conversa guardada (6 meses, trava 19).
@@ -125,14 +130,15 @@ viram PR.
 | --- | --- | --- |
 | Criar a secretária | o briefing | `missoes` (o papel `secretaria`), `avisos_preferencias` |
 | Atender | o manual da secretária, só esta conversa, a lista dos que ela não responde, os bloqueios | `mensagens`, `contatos` (quem procurou, com a origem "procurou o Jean"), `recados` |
-| Recado | o resumo | o aviso ao Jean |
+| Recado | o nome, o assunto e a urgência que a IA anotou | `recados`, o aviso ao Jean |
 | Lembrete | `lembretes` | o aviso ao Jean |
 | Agenda | livre e ocupado (DEC-102) | `marcacoes` (pendentes), o evento na agenda, depois do "pode" |
 | Relatório do mês | os recados, as conversas (no Projeto, como texto de terceiro) | nada |
 
 **A origem de quem procura** (trava 18): quem escreve para ela vira contato com a origem `procurou_o_jean` e a base
-legal do legítimo interesse (LGPD, art. 7º, IX), para atender o pedido que a própria pessoa fez ao escrever; sai em 6
-meses como as conversas.
+legal do legítimo interesse (LGPD, art. 7º, IX), para atender o pedido que a própria pessoa fez ao escrever; como a
+secretária não encerra, a conversa sai em 6 meses pela idade de cada mensagem, e quem não escreve há 6 meses sai por
+inteiro.
 
 As mensagens do Jean no Projeto: uma vez, o briefing da secretária (duas ou três mensagens); depois, só quando ele quer
 um lembrete, confirmar um horário (o "pode") ou ler o relatório do mês.

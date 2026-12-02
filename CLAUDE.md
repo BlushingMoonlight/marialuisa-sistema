@@ -72,8 +72,8 @@ escrita). O que muda:
   ([`docs/fluxo/LEIA-ME.md`](docs/fluxo/LEIA-ME.md)).
 - Toda regra que protege alguém tem uma **trava técnica** em [`docs/travas.md`](docs/travas.md), não só uma frase nas
   instruções. Regra nova entra na tabela no mesmo PR.
-- **Todas as missões** (DEC-090): o orçamento e a prospecção (no ar, com a busca de empresas, DEC-108) e a
-  secretária, cada uma com o seu fluxo em
+- **Todas as missões** (DEC-090): o orçamento, a prospecção (no ar, com a busca de empresas, DEC-108) e a
+  secretária (atender e os recados no ar, DEC-110), cada uma com o seu fluxo em
   `docs/fluxo/`, o seu manual e as suas travas; uma missão nova só é construída depois de o Jean aprovar o fluxo dela.
   No fim de cada missão, ela sugere o que melhorar no manual, e o que o Jean aprovar vira PR (DEC-092).
 
