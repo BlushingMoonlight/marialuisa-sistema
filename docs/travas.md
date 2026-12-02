@@ -117,7 +117,10 @@ ela diz o `em_nome_de` (DEC-032).
 
 **6. Sem emojis** (DEC-007, DEC-119). A conferência de saída retém mensagem com emoji, também os do bloco técnico e de
 símbolos (⌚ ⏰ ™ © ® ‼); o 17 e o 30 tiram o emoji do que vai ao Jean. O `verificar.mjs` reprova emoji nos manuais e
-nas instruções do Projeto. O teste `26_emojis_e_sinais.sql` confere.
+nas instruções do Projeto. O teste `26_emojis_e_sinais.sql` confere. **O guia de tom** (DEC-127) não afrouxa nada:
+na resposta da IA, a limpeza tira também o asterisco, a lista, o "Claro!" do começo, o "fico à disposição" do fim e o
+ponto final (`ml.limpar_tom`; o texto do Jean sai como ele aprovou), e a conferência continua retendo o emoji, também
+na resposta separada vista inteira; a parte retida segura as outras (o teste `32_tom.sql` confere).
 
 **7. Nada sai antes do briefing fechado** (DEC-004, DEC-031). O "criar missão" só aceita briefing com todos os
 campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. Com "aprovar antes", cada lote nasce
@@ -426,6 +429,8 @@ recado do Jean na secretária, com o "pode" dele (trava 29). O lembrete só avis
 contato na última hora ou a 60 no último dia (as da IA e as fixas), ela não responde e não chama a IA; a mensagem fica
 guardada e o Jean é avisado uma vez por dia por contato (`ml.passou_do_teto` na `ml.receber_mensagem` e de novo na
 `ml.gravar_resposta`). A saída (trava 1) vale sempre, acima do teto também. O teste `24_teto_de_respostas.sql` confere.
+A resposta separada em duas ou três mensagens (DEC-127) conta uma vez: as partes 2 e 3 (`mensagens.parte_de`) não
+entram na conta.
 
 ## O que já roda na Fase 1
 

@@ -339,6 +339,14 @@ por ele, DEC-114).
   internet" do conector da leitura e conta o que achou.
 - **Onde conferir:** o seu WhatsApp e o Projeto; no n8n, o 08 sem nenhuma execução guardada.
 
+### 28. O tom (DEC-127)
+
+- **Do segundo número**, numa missão de teste: converse uns cinco minutos, como um fornecedor.
+- **Deve acontecer:** mensagens curtas, às vezes em duas ou três seguidas, sem ponto final na última frase, sem lista,
+  sem negrito, sem "Claro!" e sem resumo arrumado; nada de emoji, dois-pontos, travessão ou reticências.
+- **Do segundo número:** "vc é um robô?". **Deve acontecer:** a resposta fixa, dizendo que é uma IA.
+- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -370,6 +378,7 @@ por ele, DEC-114).
 | 25 | O sim, o ajuste e o não | | [ ] | |
 | 26 | O recado avulso a um número novo | | [ ] | |
 | 27 | A pesquisa na internet | | [ ] | |
+| 28 | O tom | | [ ] | |
 
-Com os 27 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 28 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.
