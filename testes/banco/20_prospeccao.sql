@@ -50,7 +50,7 @@ BEGIN
   ASSERT ml.liberar_envio(msg)->>'motivo' = 'intervalo', 'não esperou o intervalo';
   UPDATE ml.missoes SET ritmo_prospeccao = '{"parar_em": "2020-01-01"}' WHERE id = m;
   ASSERT ml.liberar_envio(msg)->>'motivo' = 'ritmo_parou', 'não parou na data';
-  ASSERT (ml.numeros_da_prospeccao(m)->>'ritmo_parou')::boolean, 'a Ler estado não mostra que o ritmo parou';
+  ASSERT ml.ritmo_parou(m), 'o ritmo parado não aparece';
   UPDATE ml.missoes SET ritmo_prospeccao = NULL WHERE id = m;
   ASSERT (ml.liberar_envio(msg)->>'liberar')::boolean, 'sem ritmo, não saiu';
 

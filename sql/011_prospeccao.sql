@@ -104,9 +104,9 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE WHEN mi.papel = 'prospeccao' THEN
     CASE p_tipo
-      WHEN 'robo' THEN 'Sou uma assistente virtual, uma IA, e falo em nome de ' || regexp_replace(mi.em_nome_de, '^(a|o|as|os) ', '', 'i')
+      WHEN 'robo' THEN 'Sou uma assistente virtual, uma IA, e falo em nome de ' || regexp_replace(mi.em_nome_de, '^(a|o|as|os) ', '')
                        || '. Quer seguir comigo ou prefere que eu passe para uma pessoa?'
-      WHEN 'para_quem' THEN 'Falo em nome de ' || regexp_replace(mi.em_nome_de, '^(a|o|as|os) ', '', 'i') || '.'
+      WHEN 'para_quem' THEN 'Falo em nome de ' || regexp_replace(mi.em_nome_de, '^(a|o|as|os) ', '') || '.'
       -- Na prospecção, quem quer fechar é um lead: ela passa ao responsável, sem prometer quando (trava 32).
       WHEN 'fechar' THEN 'Que bom! Vou passar para o responsável, que fala com você.'
       ELSE ml.texto_fixo(p_tipo, mi.em_nome_de) END
@@ -308,7 +308,7 @@ RETURNS jsonb
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT COALESCE(jsonb_object_agg(v.versao, v.n), '{}') || jsonb_build_object('ritmo_parou', ml.ritmo_parou(p_missao)) FROM (
+  SELECT COALESCE(jsonb_object_agg(v.versao, v.n), '{}') FROM (
     SELECT COALESCE(k.versao, 'a') AS versao, jsonb_build_object(
       'contatos', count(*),
       'receberam', count(*) FILTER (WHERE EXISTS (SELECT 1 FROM ml.mensagens m JOIN ml.lotes l ON l.id = m.lote_id
@@ -320,7 +320,7 @@ AS $fn$
       'sairam', count(*) FILTER (WHERE k.estado = 'saiu')) AS n
     FROM ml.contatos k WHERE k.missao_id = p_missao GROUP BY COALESCE(k.versao, 'a')) v;
 $fn$;
-COMMENT ON FUNCTION ml.numeros_da_prospeccao(bigint) IS 'Workflows 17 e 18: os números da prospecção por versão da abertura (quantos receberam a abertura, escreveram de volta, se interessaram, viraram lead, disseram não e saíram) e se o ritmo parou a missão (DEC-101, DEC-105).';
+COMMENT ON FUNCTION ml.numeros_da_prospeccao(bigint) IS 'Workflows 17 e 18: os números da prospecção por versão da abertura (quantos receberam a abertura, escreveram de volta, se interessaram, viraram lead, disseram não e saíram) (DEC-105).';
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 4. O ritmo que o Jean mandou (trava 30, DEC-101)
@@ -359,9 +359,9 @@ DECLARE
   rt     jsonb;
   v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
 BEGIN
-  -- Duas rodadas do 22 ao mesmo tempo (o minuto e o "Enviar agora") não furam o ritmo: a segunda espera a primeira
-  -- terminar, e aí vê o que ela entregou.
-  PERFORM pg_advisory_xact_lock(hashtext('ml.ritmo'), hashtext(p_missao::text));
+  -- Duas rodadas do 22 ao mesmo tempo (o minuto e o "Enviar agora") não furam o ritmo: a segunda não pega a vez da
+  -- missão que a primeira está olhando, e a mensagem espera a rodada seguinte (sem esperar o lock, para não travar).
+  IF NOT pg_try_advisory_xact_lock(hashtext('ml.ritmo'), hashtext(p_missao::text)) THEN RETURN 'intervalo'; END IF;
   SELECT * INTO mi FROM ml.missoes WHERE id = p_missao;
   rt := mi.ritmo_prospeccao;
   IF rt IS NULL OR jsonb_typeof(rt) <> 'object' THEN RETURN NULL; END IF;
@@ -916,6 +916,7 @@ AS $fn$
                       'abertura_a', ro.abertura_a, 'abertura_b', ro.abertura_b, 'objecoes', ro.objecoes,
                       'quando_chamar', ro.quando_chamar, 'motivo', ro.motivo) FROM ml.roteiros ro WHERE ro.id = mi.roteiro_id),
         'numeros', CASE WHEN mi.papel = 'prospeccao' THEN ml.numeros_da_prospeccao(mi.id) END,
+        'ritmo_parou', CASE WHEN mi.papel = 'prospeccao' THEN ml.ritmo_parou(mi.id) END,
         'estado', mi.estado, 'objetivo', mi.objetivo, 'publico', mi.publico, 'faixa', mi.faixa,
         'prazo_decisao', mi.prazo_decisao, 'em_nome_de', mi.em_nome_de, 'aprovar_antes', mi.aprovar_antes,
         'pode_dizer', mi.pode_dizer, 'janela', mi.janela, 'criada_em', mi.criada_em, 'encerrada_em', mi.encerrada_em,

@@ -266,7 +266,8 @@ promete prazo, preço ou retorno (trava 32).
 
 **O relatório da prospecção** não é um parecer: quando o Jean perguntar, leia a "Ler estado". Cada missão de
 prospecção traz `numeros`, por versão da abertura (`a` e `b`): quantos contatos, quantos receberam, responderam, se
-interessaram, viraram lead, disseram não e saíram. Conte em poucas linhas, com os nomes dos leads.
+interessaram, viraram lead, disseram não e saíram; e `ritmo_parou` diz se o ritmo do Jean parou a missão (a data
+ou os leads de parar). Conte em poucas linhas, com os nomes dos leads.
 
 **Melhorar a cada rodada** (DEC-105). Ao fim de uma rodada (ou quando o Jean pedir), proponha a próxima versão do
 roteiro, com o motivo e os números:
