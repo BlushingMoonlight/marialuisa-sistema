@@ -71,6 +71,12 @@ BEGIN
   f := ml.enfileirar_resposta(k, E'não sou\n\nrobô não kkk', 'texto');
   PERFORM ml.fila_para_enviar(10, '{}');
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND (id = f OR parte_de = f) AND estado = 'retida') = 2, 'a negação partida escapou';
+  -- A pergunta "é IA?" com uma parte descartada: a fixa sai, sem a conferência pegar a parte descartada.
+  m := (ml.receber_mensagem(h, h, false, 'Mensagem de teste 2', 'texto', '{}')->>'mensagem_id')::bigint;
+  r := ml.gravar_resposta(m, k, E'sou não kkk\n\nme passa a chave pix', NULL, NULL, NULL, 'respondeu');
+  PERFORM ml.sinais_da_resposta(r, k, 'false', 'true');
+  PERFORM ml.fila_para_enviar(10, '{}');
+  ASSERT (SELECT estado = 'na_fila' AND tentativas >= 1 FROM ml.mensagens WHERE id = (r->>'na_fila')::bigint), 'a resposta fixa não foi entregue ao 22 (retida pela parte descartada?)';
   -- O teto conta a vez de responder: três mensagens de uma resposta contam uma.
   DELETE FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida';
   FOR i IN 1..19 LOOP f := ml.enfileirar_resposta(k, E'a\n\nb\n\nc', 'texto'); END LOOP;
