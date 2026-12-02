@@ -20,11 +20,12 @@ Próximo número livre: **DEC-123**.
   seguido de uma ordem vira essa ordem, e a que esperava fica de lado (DEC-097); quando a resposta é só texto, ela
   avisa "A ordem que esperava o seu ok ficou de lado; se ainda quiser, me pede de novo". Encaminhado, áudio e foto não
   entram na junção e seguem como antes (não viram ordem).
-- **Com os contatos (o 20 e o 21):** a resposta a quem escreveu (também a que volta da reserva, pelo 05, e a que o 22
-  manda escrever de novo) espera 9 segundos de silêncio, e a `ml.quem_responde` diz qual execução responde: a da
-  mensagem mais nova, lendo todas; ou, quando uma foto chegou até 8 segundos antes do texto (o fornecedor manda a foto
+- **Com os contatos (o 20 e o 21):** a resposta à mensagem que acabou de chegar (o 20 chama o 21 com o modo "nova")
+  espera 9 segundos de silêncio, e a `ml.quem_responde` diz qual execução responde: a da
+  mensagem mais nova, lendo todas; ou, quando uma foto chegou até 6 segundos antes do texto (o fornecedor manda a foto
   do orçamento e "segue o orçamento"), a execução da foto, que responde pelos dois com a imagem, porque só ela tem a
-  imagem (a foto não fica guardada). O lembrete (o 23) não espera.
+  imagem (a foto não fica guardada). A resposta que volta da reserva (o 05), a que o 22 manda escrever
+  de novo e o lembrete (o 23) não esperam nem passam por essa escolha: a execução da foto, nesses casos, já não existe.
 - **Os riscos, escritos:** um pedaço do Jean que chega no instante em que a sequência é juntada vira uma ordem sozinha,
   como era antes; dois pedaços que chegam no mesmo instante podem ser juntados na ordem em que o banco os recebeu; se
   outro texto do contato chega enquanto a IA responde à foto, vale a resposta ao texto, sem a foto (DEC-083).
