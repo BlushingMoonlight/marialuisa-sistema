@@ -367,6 +367,15 @@ por ele, DEC-114).
   segunda").
 - **Onde conferir:** o WhatsApp do segundo número e o seu.
 
+### 31. Quem volta (DEC-140)
+
+- **Antes:** uma missão de teste encerrada, com o segundo número, em que ele mandou um preço.
+- **Com a secretária desligada, do segundo número:** "oi, ainda precisam?". **Deve acontecer:** você recebe "voltou a
+  escrever", com o nome da missão, e ela não responde.
+- **Com a secretária ligada, do segundo número:** "oi, aquele preço ainda vale?". **Deve acontecer:** ela retoma o
+  assunto, lembrando do orçamento e do preço, sem recitar nada.
+- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -401,6 +410,7 @@ por ele, DEC-114).
 | 28 | O tom | | [ ] | |
 | 29 | A venda | | [ ] | |
 | 30 | O tempo | | [ ] | |
+| 31 | Quem volta | | [ ] | |
 
-Com os 30 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 31 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

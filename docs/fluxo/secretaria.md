@@ -44,7 +44,7 @@ flowchart TD
   RS -->|"não"| RN["Não sai; ela diz ao Jean para ligar a secretária"]
   RS -->|"sim"| RC[("O contato entra nela, com a origem indicação do Jean; o recado vai para a fila")]
   M["Mensagem de quem não está em missão aberta, fora de grupo"] --> SE{"A secretária está ligada?"}
-  SE -->|"não"| FORA["Como hoje: nenhuma resposta, nem a confirmação de saída; o Jean fica sabendo uma vez por dia"]
+  SE -->|"não"| FORA["Como hoje: nenhuma resposta, nem a confirmação de saída; o Jean fica sabendo uma vez por dia (quem já esteve numa missão: voltou a escrever, com a missão antiga)"]
   SE -->|"sim"| S{"Pediu para sair?"}
   S -->|"sim"| BL[("Bloqueio para sempre, confirmação")]
   S -->|"não"| TT{"Chegou ao teto de respostas a ela?"}
@@ -73,6 +73,10 @@ flowchart TD
   e a base legal (seção 8), e fica ativo 7 dias depois da última mensagem. Quem pediu para sair um dia não cai nela;
   o "criar missão" de um orçamento ou de uma prospecção tira da secretária quem está ativo só nela.
 - **Ela não promete pelo Jean:** nem prazo de retorno, nem preço, nem presença; diz que passa o recado (trava 32).
+- **Quem volta** (DEC-140): o número que já conversou numa missão, nos 6 meses de guarda, chega com um resumo curto das
+  conversas anteriores (a missão, o estado, o combinado, as últimas mensagens), dentro do bloco de terceiro, e ela
+  retoma o assunto. Sem a secretária ligada, o Jean recebe o aviso "voltou a escrever", com o nome da missão antiga,
+  sem o texto.
 - **O recado avulso do Jean** (DEC-125): pelo WhatsApp dele, ele pede um recado a um número novo; com o sim dele, o
   contato entra na secretária, com a origem "indicação do Jean", e o recado sai na hora. A resposta da pessoa é atendida
   aqui, como a de quem escreve. Sem a secretária ligada, o recado não sai.

@@ -61,3 +61,5 @@ jobs:
         run: node testes/n8n/publicar.mjs
       - name: Testar a noção de tempo (DEC-139)
         run: node testes/n8n/tempo.mjs
+      - name: Testar quem volta (DEC-140)
+        run: node testes/n8n/quem_volta.mjs
