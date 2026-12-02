@@ -211,6 +211,9 @@ flowchart TD
   **Ele também pergunta** como estão as missões e o que um contato respondeu ("e o Paulo?"): só leitura e sem o "pode",
   pelas mesmas leituras do 18; ela responde em primeira pessoa, só a partir do banco, e o texto dos contatos continua
   marcado como de terceiro (DEC-095).
+  **Ele também pede pesquisas na internet** ("pesquisa na internet o horário do cartório"): o 17 chama o 08, que só
+  lê o Google pela SerpAPI, e a IA conta o que achou, sem nenhum comando e sem o "pode"; o resultado é texto de
+  terceiro (DEC-126). No Projeto, é a ferramenta "Pesquisar na internet" do conector da leitura.
 - **Os números que ela não responde** (DEC-060): conferidos logo depois do número do Jean. Mensagem deles não vai à
   IA, não ganha resposta nem confirmação e não fica guardada (só a contagem). Se pedir para sair, o bloqueio é gravado
   em silêncio, para valer mesmo se o Jean tirar o número da lista. A lista só muda pelo Jean.

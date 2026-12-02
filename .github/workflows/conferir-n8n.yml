@@ -53,3 +53,5 @@ jobs:
         run: node testes/n8n/sim_e_ajuste.mjs
       - name: Testar o recado avulso (DEC-125)
         run: node testes/n8n/recado_avulso.mjs
+      - name: Testar a pesquisa na internet (DEC-126)
+        run: node testes/n8n/pesquisa.mjs

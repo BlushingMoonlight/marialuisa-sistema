@@ -56,7 +56,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 35 | A mesma mensagem não sai duas vezes | n8n, banco | 3 |
 | 36 | Sem dois-pontos, travessão, aspas angulares e reticências | n8n, banco | 3 |
 | 37 | O roteiro do nicho só muda com o "pode" do Jean | banco, Projeto | 3 |
-| 38 | A busca de empresas só lê | n8n, banco | 3 |
+| 38 | A busca de empresas e a pesquisa na internet só leem | n8n, banco | 3 |
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco | 3 |
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto | n8n, Git | 3 |
 | 41 | Um teto de respostas por contato | banco | 3 |
@@ -133,11 +133,12 @@ dela. O que a IA escreve passa pela conferência de saída.
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
 `execute_workflow`, que roda os 9 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
-leitura, com as 3 ferramentas do workflow 18 (DEC-066, DEC-108). As barreiras:
+leitura, com as 4 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
-- o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as 3 ferramentas "Ler estado", "Ler conversa" e
-  "Buscar empresas" (esta só chama o 07, que não grava nada, DEC-108), no conector "n8n Maria Luísa (leitura)" (DEC-066). **Isso é barreira técnica:** o 18 entra no banco com o usuário
+- o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as 4 ferramentas "Ler estado", "Ler conversa",
+  "Buscar empresas" (só chama o 07, que não grava nada, DEC-108) e "Pesquisar na internet" (só chama o 08, que não
+  grava nada, DEC-126), no conector "n8n Maria Luísa (leitura)" (DEC-066). **Isso é barreira técnica:** o 18 entra no banco com o usuário
   `ml_leitura`, que não lê tabela nenhuma, só roda a `ml.ler_estado` (sem o texto das mensagens, sem os bloqueios e
   sem telefone inteiro) e a `ml.ler_conversa` (o texto de um contato, com a marca em cada mensagem, trava 23); as duas
   funções são `STABLE`, não chamam função que grave e têm o `search_path` fixo. O 18 só tem o gatilho e os dois nós
@@ -185,11 +186,12 @@ erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arqu
 workflows 10 a 16, o 19 e o 50 (os 9 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111; o
 "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
-"Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só três
-ferramentas (as duas leituras e a "Buscar empresas", que só chama o 07 e não grava nada, DEC-108), num conector
+"Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só quatro
+ferramentas (as duas leituras, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
+os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
 "n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 9 comandos, e que o
-conector da leitura tem só as 3 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
+conector da leitura tem só as 4 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
 **16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). O resumo com horário é o relógio do n8n (o workflow 31), que lê
@@ -259,7 +261,7 @@ ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permi
 ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
 pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`, **este em "pedir aprovação a
 cada uso"**: cada comando (os 10 a 16, o 19 e o 50) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
-"n8n Maria Luísa (leitura)" só tem as 3 ferramentas (as duas leituras e a "Buscar empresas") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
+"n8n Maria Luísa (leitura)" só tem as 4 ferramentas (as duas leituras, a "Buscar empresas" e a "Pesquisar na internet") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
@@ -387,10 +389,12 @@ mudança vira a versão seguinte e a anterior fica guardada (`ml.guardar_roteiro
 ao roteiro: a IA das conversas só lê o roteiro e não tem ferramenta para gravar (trava 8), e o que um contato pede para
 mudar é injeção (trava 24). O manual de prospecção e as travas continuam mudando só por PR (trava 11).
 
-**38. A busca de empresas só lê** (DEC-108, DEC-109). O 07 é o único workflow que chama a SerpAPI e o único com a
-credencial dela; ele não usa o banco e só consulta a Evolution (quem tem WhatsApp). No Projeto, a "Buscar empresas"
-do 18 só chama o 07. O `regras_n8n.mjs` reprova a SerpAPI ou a credencial dela fora do 07, o banco no 07 e outra
-ferramenta no 18, e o vigia desliga. A lista traz só o que a empresa publicou no Google Maps; pelo WhatsApp, ela fica
+**38. A busca de empresas e a pesquisa na internet só leem** (DEC-108, DEC-109, DEC-126). O 07 (a busca de empresas)
+e o 08 (a pesquisa geral no Google) são os únicos workflows que chamam a SerpAPI e os únicos com a credencial dela;
+eles não usam o banco, e o 07 só consulta a Evolution (quem tem WhatsApp). No Projeto, a "Buscar empresas" do 18 só
+chama o 07 e a "Pesquisar na internet" só chama o 08; pelo WhatsApp, o 17 chama o 08 e a IA só conta o que achou, sem
+nenhum comando. O resultado da pesquisa vem marcado como texto de terceiro (trava 23). O `regras_n8n.mjs` reprova a
+SerpAPI ou a credencial dela fora do 07 e do 08, o banco nos dois e outra ferramenta no 18, e o vigia desliga. A lista traz só o que a empresa publicou no Google Maps; pelo WhatsApp, ela fica
 7 dias em `ml.buscas` e sai pela limpeza diária (o 02). Quem não tem WhatsApp não entra na prospecção. A prospecção a partir da busca
 continua com o "pode" do Jean (trava 29), o ritmo dele (trava 30), a saída na abertura (trava 31) e o roteiro já
 aprovado (trava 37). O teste `21_busca.sql` confere.
