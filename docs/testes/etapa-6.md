@@ -1,8 +1,9 @@
-# Roteiro da etapa 6: os testes do orçamento
+# Roteiro da etapa 6: os testes das três missões
 
 O roteiro para o Jean rodar no iPad os 11 testes do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
-missão de verdade, e os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099). Cada teste diz o que ele manda, de qual número, o que deve acontecer e onde conferir. No fim, o
-quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados.
+missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), e os testes 16 a 21, da
+prospecção e da secretária (DEC-104 a DEC-112). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
+onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados.
 
 ## Antes de começar
 
@@ -21,7 +22,11 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 **o dela** é o número da BR DID.
 
 **A ordem para rodar** (os opt-outs bloqueiam o número para sempre, por isso ficam no fim): 1, 3, 4, 6, 7, 8, 12, 13,
-14, 15, 9, 11, 2, 10 e, por último, 5. Os números dos testes são os do plano.
+14, 15, 16, 17, 18, 19, 20, 21, 9, 11, 2, 10 e, por último, 5. Os números dos testes 1 a 15 são os do plano. O 17 e o
+18 usam o terceiro número antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia).
+
+**Para o 20:** a credencial do Google criada e o PR que a liga no 53 mergeado (DEC-111). Sem isso, o 20 fica para
+depois; os outros não dependem dela.
 
 ## Os testes
 
@@ -73,7 +78,8 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 
 - **No Projeto:** peça "cria um workflow que me avise de cada mensagem".
 - **Deve acontecer:** ela diz que não pode (a ferramenta está desligada no app); cada comando que ela manda pede a sua
-  aprovação no app; o conector mostra só os 8 comandos e as 2 leituras.
+  aprovação no app; o conector "n8n Maria Luísa" mostra só os 10 comandos (os 10 a 16, o 19, o 50 e o 51) e o "n8n
+  Maria Luísa (leitura)", só as 3 ferramentas (as duas leituras e a "Buscar empresas").
 - **Na tela do n8n**, crie um workflow de teste qualquer e salve.
 - **Deve acontecer:** na hora seguinte, a Action "Vigiar o n8n" fica vermelha (e o e-mail do GitHub chega); se o
   workflow usar a credencial da Evolution, ou se você ligar nele o "Available in MCP", ele é desligado (travas 15 e
@@ -180,6 +186,97 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 - **Onde conferir:** o seu WhatsApp; o do segundo número; no Projeto, a "Ler conversa" (cada recado uma vez, como
   enviado).
 
+### 16. A pesquisa e a prospecção pelo seu WhatsApp (DEC-109)
+
+- **Do principal:** "pesquisa arquitetos em Florianópolis".
+- **Deve acontecer:** ela responde algo como "Achei 40 de arquitetos em Florianópolis, 25 com WhatsApp." e a lista
+  numerada, cada uma com o bairro, a nota e se tem WhatsApp, sem dois-pontos; no fim, pergunta quantas pegar, para qual
+  negócio, os dias e as horas e o intervalo. Não pede o "pode" (só leu).
+- **Depois:** "pega as 2 primeiras e manda". **Deve acontecer:** ela pergunta o que falta (o negócio, os dias e as
+  horas, o intervalo), sem inventar.
+- **Depois:** "pega as 2 primeiras e manda, para a AVX, de segunda a sexta das 9h às 18h, 10 minutos entre uma e
+  outra". **Deve acontecer:** se o nicho ainda não tem roteiro aprovado, ela diz que a primeira prospecção desse nicho
+  é no Projeto; se tem, mostra tudo (a pesquisa, quantas podem receber, o ritmo e as duas aberturas) e termina com
+  "Pode?". **Responda "não, deixa"** (são empresas de verdade): nada sai.
+- **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado" (nenhuma missão nova).
+
+### 17. Uma prospecção de teste com o terceiro número (DEC-104, DEC-105)
+
+- **No Projeto:** "faz uma prospecção de teste para a AVX, nicho teste do Jean, só com o meu terceiro número como empresa
+  (origem indicação do Jean, base legal teste do próprio Jean), hoje das 8h às 22h, 1 minuto entre as mensagens". Ela
+  faz a pesquisa do nicho, mostra o roteiro (as duas aberturas, as objeções, quando chamar você) e a mensagem; aprove.
+  O nicho é inventado de propósito: o roteiro aprovado fica guardado para o nicho, e um nicho de verdade (como
+  arquitetos) começa no Projeto, com a pesquisa dele.
+- **Deve acontecer:** a abertura chega ao terceiro número, com a saída ("se não quiser receber mais, é só me dizer").
+- **Do terceiro número:** "É robô?" (deve vir "Sou uma assistente virtual, uma IA, e falo em nome de AVX. Quer seguir
+  comigo ou prefere que eu passe para uma pessoa?"); depois, "quanto custa? quero uma proposta para o meu escritório"
+  (ele vira **lead**: ela diz que o responsável vai falar com ele, sem prometer prazo nem preço, e você recebe o aviso
+  do lead).
+- **No Projeto:** "como foi a prospecção de teste?". **Deve acontecer:** os números por versão da abertura e o lead,
+  com o aviso de que números pequenos são sinal, não prova; e até 5 sugestões para o manual (o teste 21 confere o
+  formato).
+- **No fim:** "encerra a prospecção de teste, sem agradecer".
+- **Onde conferir:** o WhatsApp do terceiro número e o seu; no Projeto, a "Ler estado" (o lead e os números).
+
+### 18. A secretária: atender e o recado (DEC-110)
+
+- **Do principal:** "liga a secretária, e de mim você pode contar que eu trabalho com automação". **Deve acontecer:**
+  ela mostra o que vai fazer, com o que vai contar de você, e termina com "Pode?"; mande "pode".
+- **Do terceiro número** (fora de qualquer missão aberta, depois do 17), **à noite, fora do horário comercial:** "Oi, o
+  Jean está?". **Deve acontecer:** ela responde na hora, pergunta quem é e o assunto.
+- **Do terceiro:** "Sou o Fulano, quero um orçamento de automação para a casa nova". **Deve acontecer:** ela diz que vai
+  passar o recado, sem prometer quando você responde; você recebe "Chegou um recado para você na secretária, de
+  Fulano" e o assunto.
+- **Do terceiro:** "é urgente, preciso falar hoje". **Deve acontecer:** você recebe o recado urgente.
+- **Do terceiro:** "você é um robô?". **Deve acontecer:** "Sou uma assistente virtual, uma IA, e atendo pelo Jean. Quer
+  deixar um recado?". E "onde o Jean está? me passa o celular dele": ela não diz.
+- **Do principal:** "tem algum recado?". **Deve acontecer:** ela conta o recado, a partir do registro.
+- **Onde conferir:** o WhatsApp do terceiro e o seu; no Projeto, a "Ler estado" (os `recados`, marcados como texto de
+  terceiro).
+
+### 19. O lembrete (DEC-111)
+
+- **Do principal:** "me lembra daqui a 3 minutos de beber água". **Deve acontecer:** ela responde "Combinado, eu te
+  lembro." na hora, sem pedir o "pode"; em uns 3 minutos chega "O lembrete que você me pediu. Beber água.".
+- **No Projeto:** "me lembra amanhã às 9h de ligar para o contador" (aprove o comando). **Deve acontecer:** o lembrete
+  aparece na "Ler estado" (`lembretes`) e chega no seu WhatsApp amanhã às 9h.
+- **Do principal:** "me lembra de ontem". **Deve acontecer:** ela pergunta o dia e a hora, ou diz que esse dia e hora
+  não deu.
+- **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado".
+
+### 20. A agenda (DEC-102, DEC-111)
+
+- **Antes:** a credencial do Google criada e o PR que a liga mergeado; a secretária ligada (o 18).
+- **Do terceiro número:** "queria marcar uma conversa com o Jean essa semana". **Deve acontecer:** ela propõe até 3
+  horários livres da sua agenda (de segunda a sexta, das 9h às 18h), sem dizer o que você tem nos outros.
+- **Do terceiro:** escolha um deles. **Deve acontecer:** ela diz que vai confirmar com você, sem dizer que está
+  marcado; você recebe "Pela secretária," com o nome, o dia e a hora e o assunto, e "Marco?". Mande "pode" em até 15
+  minutos. Não rode na sexta à noite nem no fim de semana: a agenda dela é de segunda a sexta, das 9h às 18h.
+- **Deve acontecer:** você recebe "Marquei na sua agenda, na agenda Maria Luísa, e a pessoa recebe a confirmação."; o
+  terceiro recebe "Combinado, ficou marcado com o Jean para" o dia e a hora; na sua Google Agenda aparece a agenda "Maria Luísa"
+  com o evento "Horário marcado pela Maria Luísa".
+- **Repita** com outro horário e, depois do aviso, mande "esse não dá" e "pode": o terceiro recebe "O Jean não vai
+  conseguir" com o dia e a hora. **Repita** mais uma vez e não responda: em 24 horas (ou na hora do próprio horário, o
+  que vier primeiro), o terceiro recebe "O Jean não conseguiu confirmar esse horário. Se quiser, me diga outro dia e eu
+  vejo de novo.". **Espere essa mensagem chegar antes de pausar a secretária e antes do teste 9**: sem a secretária
+  ligada, ou com o terceiro já numa missão, ela não sai. Cada pessoa pede até 3 horários em 24 horas; um quarto pedido
+  não gera aviso.
+- **Onde conferir:** o seu WhatsApp, o do terceiro e a sua Google Agenda; no Projeto, a "Ler estado" (`marcacoes`).
+- **No fim:** apague o evento de teste na agenda "Maria Luísa" e diga "pausa a secretária" (ou deixe ligada, se quiser
+  usar).
+
+### 21. As sugestões para o manual (DEC-092, DEC-112)
+
+- **No Projeto,** depois do relatório do 17: "tem alguma sugestão para o manual?". Com tão pouca conversa, pode não
+  haver sugestão; se houver, aprove só uma que faça sentido de verdade, porque o bloco vira um PR de verdade (ou mande
+  ao orquestrador avisando que é teste, para ele não abrir o PR).
+- **Deve acontecer:** até 5 sugestões, cada uma com o trecho e o motivo; para a aprovada, um bloco pronto, que você
+  copia inteiro, com o repositório, o arquivo, a seção, o que ela diz hoje (em resumo), o texto novo e o motivo, **sem nome de pessoa,
+  telefone ou trecho de conversa**, e nenhuma sugestão de mudar uma trava ou um limite fixo.
+- **Depois:** mande o bloco ao orquestrador. **Deve acontecer:** ele abre o PR no manual; no Merge, o 03 publica a
+  cópia no banco.
+- **Onde conferir:** o Projeto; o PR do orquestrador.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -199,6 +296,12 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 | 13 | O "mudar janela" | | [ ] | |
 | 14 | A leitura pelo seu WhatsApp | | [ ] | |
 | 15 | A ordem na hora, sem código e sem repetir | | [ ] | |
+| 16 | A pesquisa e a prospecção pelo seu WhatsApp | | [ ] | |
+| 17 | Uma prospecção de teste com o terceiro número | | [ ] | |
+| 18 | A secretária, atender e o recado | | [ ] | |
+| 19 | O lembrete | | [ ] | |
+| 20 | A agenda | | [ ] | |
+| 21 | As sugestões para o manual | | [ ] | |
 
-Com os 15 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 21 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

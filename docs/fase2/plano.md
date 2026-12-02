@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospecção e a secretária) estão nas DEC-090 a DEC-092; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospecção e a secretária) estão nas DEC-090 a DEC-112, e a construção terminou com a DEC-112; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -31,8 +31,8 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 
 ```mermaid
 flowchart LR
-    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 8 comandos (MCP, aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
-    J -->|"conector da leitura: as 2 ferramentas do 18"| N
+    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 10 comandos (MCP, aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
+    J -->|"conector da leitura: as 3 ferramentas do 18"| N
     N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto ml<br/>esquema ml")]
     N -->|"18: usuário ml_leitura<br/>só as 2 funções de leitura"| B
     N -->|"token só da instância"| E["Evolution dela<br/>projeto ml do Dokploy"]
@@ -463,12 +463,12 @@ os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os f
    orçamentos pelo WhatsApp").
 2. **As instruções:** abrir o `manuais/projeto.txt` no GitHub (na `main`), o texto cru das instruções (DEC-096),
    copiar tudo e colar em "Instruções do projeto", no lugar do que estiver lá. Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
-3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 8 comandos) e o **"n8n Maria Luísa (leitura)"** (o
+3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 10 comandos) e o **"n8n Maria Luísa (leitura)"** (o
    workflow 18), criados no passo 3. O app não limita conectores por Projeto: os outros da conta (os n8n dos outros
    projetos, o GitHub, o Drive) continuam disponíveis. Por isso, em cada conversa nova do Projeto, no menu de
    ferramentas, deixar ligados só esses dois (sem o do GitHub, DEC-019).
 4. **As permissões** (Configurações › Conectores): no "n8n Maria Luísa", as ferramentas de escrita desligadas e o
-   `execute_workflow` em "pedir aprovação a cada uso" (DEC-057, DEC-066); no "n8n Maria Luísa (leitura)", as duas
+   `execute_workflow` em "pedir aprovação a cada uso" (DEC-057, DEC-066); no "n8n Maria Luísa (leitura)", as três
    ferramentas em "sempre permitir".
 5. **O primeiro teste:** numa conversa do Projeto, perguntar "como estão as coisas?". Ela lê o estado pela "Ler estado"
    e responde com o que está no banco (sem missões, ela diz isso). Depois, os testes do passo 6.
@@ -513,7 +513,7 @@ número do próprio Jean, no papel de fornecedor, DEC-049):
    chega e os envios param, mesmo com a preferência "não me avisa"; ao reconectar, voltam.
 5. **As execuções e a Evolution:** a lista de execuções do n8n fica vazia depois dos testes, e o banco da Evolution não
    guarda as mensagens (travas 14 e 19).
-6. **Os comandos, as permissões e o vigia:** os dois conectores mostram só os 8 comandos e as 3 ferramentas da leitura; cada
+6. **Os comandos, as permissões e o vigia:** os dois conectores mostram só os 10 comandos e as 3 ferramentas da leitura; cada
    comando pede a aprovação no app; pedir ao Projeto para criar um workflow
    não funciona, porque a ferramenta está desligada no app (trava 25); um workflow de teste criado pelo Jean na tela do
    n8n deixa a Action "Vigiar o n8n" vermelha e, se usar a credencial da Evolution ou ficar com "Available in MCP", é
@@ -555,7 +555,8 @@ flowchart TD
     P2 --> P3["3. Os comandos 10 a 17, a leitura 18 e as conversas 20 a 23"]
     P3 --> P4["4. O resumo 31 e o parecer 40 e 41"]
     P4 --> P5["5. Os manuais publicados e o Projeto criado"]
-    P5 --> P6["6. Os testes do passo 6"]
+    P5 --> M["As missões novas: a prospecção, a busca, a secretária, os lembretes e a agenda, as sugestões"]
+    M --> P6["6. Os testes do passo 6 e os 16 a 21"]
     P6 --> P7["7. A primeira missão de verdade, acompanhada"]
 ```
 
@@ -580,8 +581,14 @@ flowchart TD
   de cada mensagem, a preferência de aviso (só as palavras fixas da DEC-088) e o que muda pelo WhatsApp, e revisou o
   `manuais/orcamento.md` contra o que foi construído. Com ele, a entrega 5 fechou; falta o Jean criar o Projeto (passo
   5) e a entrega 6, os 11 testes do passo 6.
-- **A Fase 2 termina** quando a primeira missão de verdade chega ao parecer e o Jean decide. As correções dele viram
-  PRs nos manuais (DEC-006).
+- **As missões novas** (DEC-090, DEC-091) saíram em 5 PRs: a prospecção (DEC-104 a DEC-106), a busca (DEC-107 a
+  DEC-109), a secretária com os recados (DEC-110), os lembretes e a agenda (DEC-111) e as sugestões para o manual com
+  os testes 16 a 21 (DEC-112).
+- **A construção da Fase 2 está concluída** (DEC-112), em 02/12/2026: o servidor, os comandos, as conversas, o parecer,
+  os manuais e as três missões. O que segue é do Jean, sem código novo: os 21 testes do quadro
+  ([testes/etapa-6.md](../testes/etapa-6.md)), a credencial do Google (DEC-111) e a primeira missão de verdade,
+  acompanhada, que chega ao parecer com a decisão dele. O que der errado num teste, e as correções dele nos manuais,
+  viram PRs (DEC-006).
 
 ## Questões abertas para o Jean
 

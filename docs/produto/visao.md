@@ -101,20 +101,21 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | Fase | O que funciona |
 | --- | --- |
 | 1. Papel | Esta estrutura: a visão, o fluxograma do orçamento, as travas, as questões e as respostas do Jean |
-| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um número, um n8n, poucas tabelas, os 7 comandos, os avisos e o parecer. As primeiras missões são acompanhadas. O gatilho, o pipeline do Toada funcionando no banco do Dokploy, foi cumprido em 01/12/2026 (DEC-065) |
-| 3 e 4. As outras missões | A prospecção e a secretária, juntas com o orçamento (DEC-090), depois de o Jean aprovar o fluxo de cada uma (DEC-091) |
+| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um número, um n8n, poucas tabelas, os comandos (7 no começo, 10 hoje), os avisos e o parecer. As primeiras missões são acompanhadas. O gatilho, o pipeline do Toada funcionando no banco do Dokploy, foi cumprido em 01/12/2026 (DEC-065) |
+| 3 e 4. As outras missões | A prospecção e a secretária, juntas com o orçamento (DEC-090), com o fluxo aprovado pelo Jean (DEC-091); construídas em 02/12/2026 (DEC-104 a DEC-112) |
 
 Não há fase em que o Jean envia as mensagens à mão (DEC-030).
 
 ## O que não entra na versão 1
 
-A versão 1 é a Fase 2 com a missão de orçamento. Ficam de fora:
+A versão 1 é a Fase 2, construída em 02/12/2026 (DEC-112), com as três missões: o orçamento, a prospecção e a
+secretária (DEC-090). Ficam de fora:
 
 - fechar negócio, aceitar o valor final, pagar ou passar dado de pagamento (nunca entra: é do Jean);
-- atender quem procura o Jean e prospectar clientes (as outras missões, DEC-090, entram pelo fluxo aprovado);
 - mais de um número, ou um número de prospecção separado do de atendimento (por ora, um número só, DEC-101);
 - comandos fora da lista fechada (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos,
-  números que ela não responde; e as 2 leituras do Projeto, pelo workflow 18);
+  números que ela não responde, mudar janela, lembrete e confirmar marcação; e as 3 ferramentas da leitura do
+  Projeto, pelo workflow 18);
 - o conector do GitHub no Projeto (DEC-019);
 - o manual aprender sozinho com as conversas (ele só muda por correção do Jean, em PR);
 - qualquer tela própria: a interface é a conversa no Projeto.
