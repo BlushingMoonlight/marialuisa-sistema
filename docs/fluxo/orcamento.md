@@ -190,6 +190,9 @@ flowchart TD
   SAI --> G
 ```
 
+- **As palavras fixas e os sinais da IA** (DEC-118): a saída, o "é IA" e o fechar são palavras fixas, antes da IA; a IA
+  das conversas também marca se o contato pediu para sair, se perguntou se ela é uma IA e se a resposta dela assume um
+  compromisso. Esses sinais só bloqueiam, trocam pela resposta fixa ou retêm; nunca soltam nada.
 - **O teto de respostas** (DEC-115, trava 41): ao chegar a 20 respostas a um contato na última hora ou a 60 no dia
   (as da IA e as fixas), ela não responde mais a ele por enquanto, nem chama a IA; a mensagem fica guardada e o Jean é
   avisado uma vez por dia. A saída, antes do teto, vale sempre. Nenhum laço de mensagens sem freio, nem com um robô do
