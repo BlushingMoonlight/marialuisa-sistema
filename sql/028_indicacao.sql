@@ -21,7 +21,8 @@ ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS negocio_interesse text CHECK (n
 COMMENT ON COLUMN ml.contatos.negocio_interesse IS 'Na secretária, o negócio do Jean pelo qual a pessoa chegou por indicação (avx ou rxsync): a conversa segue o manual de vendas e o dele (DEC-141).';
 
 -- O que a IA anotou: quem indicou (até 80 letras, o que a pessoa disse; texto de terceiro) e o negócio. Só na
--- secretária, só a quem procurou o Jean (ou já é indicação de terceiro); a origem de quem o Jean indicou não muda.
+-- secretária, só a quem procurou o Jean (ou já é indicação de terceiro); a origem de quem o Jean indicou não muda. O
+-- negócio só vale para quem chegou por indicação, e não troca depois de marcado.
 CREATE OR REPLACE FUNCTION ml.marcar_indicacao(p_contato bigint, p_indicado_por text, p_negocio text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -37,13 +38,20 @@ BEGIN
      OR NOT EXISTS (SELECT 1 FROM ml.missoes mi WHERE mi.id = k.missao_id AND mi.papel = 'secretaria') THEN
     RETURN NULL;
   END IF;
-  UPDATE ml.contatos SET
-    origem = CASE WHEN v_quem IS NOT NULL THEN 'indicacao_terceiro' ELSE origem END,
-    origem_detalhe = CASE WHEN v_quem IS NOT NULL
-      THEN 'escreveu para o número dela dizendo que foi indicado por ' || v_quem || ', em ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY')
-      ELSE origem_detalhe END,
-    negocio_interesse = COALESCE(v_neg, negocio_interesse)
-  WHERE id = k.id;
+  -- Quem indicou é gravado uma vez só, na primeira vez que a pessoa diz (a data é a do dia em que ela disse).
+  IF k.origem = 'procurou_o_jean' AND v_quem IS NOT NULL THEN
+    UPDATE ml.contatos SET origem = 'indicacao_terceiro',
+      origem_detalhe = 'escreveu para o número dela dizendo que foi indicado por ' || v_quem || ', em ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY')
+    WHERE id = k.id;
+    k.origem := 'indicacao_terceiro';
+  END IF;
+  -- O negócio só para quem chegou por indicação, e uma vez marcado não troca (o manual e a conferência de venda não
+  -- mudam no meio da conversa).
+  IF v_neg IS NOT NULL AND k.origem = 'indicacao_terceiro' AND k.negocio_interesse IS NULL THEN
+    UPDATE ml.contatos SET negocio_interesse = v_neg WHERE id = k.id;
+  ELSE
+    v_neg := NULL;
+  END IF;
   RETURN jsonb_build_object('indicado_por', v_quem, 'negocio', v_neg);
 END
 $fn$;
@@ -99,15 +107,14 @@ BEGIN
     'briefing', jsonb_build_object('objetivo', mi.objetivo, 'publico', mi.publico, 'faixa', mi.faixa,
       'prazo_decisao', mi.prazo_decisao, 'prazo_entrega', mi.prazo_entrega, 'tom', mi.tom, 'em_nome_de', mi.em_nome_de,
       'pode_dizer', to_jsonb(mi.pode_dizer)),
-    'contato', jsonb_build_object('tipo', k.tipo, 'nome', k.nome, 'estado', k.estado, 'versao', k.versao),
+    -- O negócio de quem chegou por indicação (avx ou rxsync, um valor fixo) vai no contato (DEC-141).
+    'contato', jsonb_strip_nulls(jsonb_build_object('tipo', k.tipo, 'nome', k.nome, 'estado', k.estado, 'versao', k.versao, 'negocio_interesse', k.negocio_interesse)),
     -- Quem volta (DEC-140): na secretária, as conversas anteriores deste número noutras missões, nos 6 meses de guarda
     -- (ml.historico_do_numero). Texto de terceiro, como a conversa.
     'antes', CASE WHEN mi.papel = 'secretaria' THEN ml.historico_do_numero(k.numero_hmac, k.id) END,
     -- A ordem dos planos da RXSync (DEC-132), calculada aqui e não pela IA: com o teste de abertura rodando (o roteiro
     -- tem a abertura B), do maior para o menor para todos; sem ele, pelo número do contato, par do maior para o menor e
     -- ímpar do menor para o maior. A ordem que cada contato ouviu se refaz depois pelo número e pelo roteiro.
-    -- Na secretária, o negócio pelo qual a pessoa chegou e quem indicou (DEC-141).
-    'negocio_interesse', k.negocio_interesse, 'indicado_por', CASE WHEN k.origem = 'indicacao_terceiro' THEN k.origem_detalhe END,
     'ordem_planos', CASE WHEN (mi.papel = 'prospeccao' AND mi.negocio = 'rxsync') OR k.negocio_interesse = 'rxsync' THEN
       CASE WHEN EXISTS (SELECT 1 FROM ml.roteiros ro WHERE ro.id = mi.roteiro_id AND ro.abertura_b IS NOT NULL) OR k.id % 2 = 0
            THEN 'do maior para o menor (o Gestão Inteligente primeiro)' ELSE 'do menor para o maior (o Essencial primeiro)' END END,
@@ -243,13 +250,13 @@ BEGIN
     UPDATE ml.fichas_passagem SET dor = COALESCE(t[1], dor), orcamento = COALESCE(t[2], orcamento),
       quem_decide = COALESCE(t[3], quem_decide), objecoes = COALESCE(t[4], objecoes), proximo_passo = t[5] WHERE id = v_id;
     SELECT ARRAY[f.dor, f.orcamento, f.quem_decide, f.objecoes, t[5]] INTO t FROM ml.fichas_passagem f WHERE f.id = v_id;
-    RETURN jsonb_build_object('aviso', 'ficha_de_passagem', 'missao_id', mi.id, 'detalhe',
+    RETURN jsonb_build_object('aviso', CASE WHEN mi.papel = 'secretaria' THEN 'ficha_secretaria' ELSE 'ficha_de_passagem' END, 'missao_id', mi.id, 'detalhe',
       'o horário mudou. A dor, ' || COALESCE(t[1], 'não sei') || '. O orçamento, ' || COALESCE(t[2], 'não sei') || '. Quem decide, '
       || COALESCE(t[3], 'não sei') || '. As objeções, ' || COALESCE(t[4], 'nenhuma') || '. O próximo passo, ' || t[5]);
   END IF;
   INSERT INTO ml.fichas_passagem (missao_id, contato_id, dor, orcamento, quem_decide, objecoes, proximo_passo)
   VALUES (mi.id, k.id, t[1], t[2], t[3], t[4], t[5]);
-  RETURN jsonb_build_object('aviso', 'ficha_de_passagem', 'missao_id', mi.id, 'detalhe',
+  RETURN jsonb_build_object('aviso', CASE WHEN mi.papel = 'secretaria' THEN 'ficha_secretaria' ELSE 'ficha_de_passagem' END, 'missao_id', mi.id, 'detalhe',
     'a dor, ' || COALESCE(t[1], 'não sei') || '. O orçamento, ' || COALESCE(t[2], 'não sei') || '. Quem decide, '
     || COALESCE(t[3], 'não sei') || '. As objeções, ' || COALESCE(t[4], 'nenhuma') || '. O próximo passo, ' || t[5]);
 END

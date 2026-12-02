@@ -9,8 +9,8 @@ const rodar = (js, $, $input) => new Function('$', '$input', js)($, $input);
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const w21 = ler('21 - Conversas - Responder');
-const pedido = papel => rodar(no(w21, 'Montar o pedido').parameters.jsCode, nome => ({
-  'Ler o contexto': mk({ c: { papel, briefing: {}, contato: { tipo: 'pessoa' }, conversa: [], manual: 'm', contato_id: 2 } }),
+const pedido = (papel, contato = { tipo: 'pessoa' }) => rodar(no(w21, 'Montar o pedido').parameters.jsCode, nome => ({
+  'Ler o contexto': mk({ c: { papel, briefing: {}, contato, conversa: [], manual: 'm', contato_id: 2 } }),
   'Receber o pedido': mk({ modo: 'responder', mensagem_id: '1' }) })[nome], mk({}))[0].json;
 caso('o 21: na secretária, quem indicou, o negócio, o lead e a ficha', () => {
   const r = pedido('secretaria'), e = JSON.parse(r.esquema);
@@ -19,6 +19,19 @@ caso('o 21: na secretária, quem indicou, o negócio, o lead e a ficha', () => {
   assert.ok(e.properties.estado.enum.includes('lead'));
   assert.match(r.regras, /Quem chega por indicação \(DEC-141\)/);
   assert.match(r.regras, /sem propor horário nem dizer que está marcado/);
+  // O manual de vendas manda oferecer dois horários; na secretária, a regra diz que isso não vale (DEC-114).
+  assert.match(r.regras, /oferecer dois horários ou confirmar um horário não vale/);
+  assert.match(r.regras, /negocio: só para quem disse que foi indicado/);
+});
+caso('o 21: o negócio já marcado chega à IA, no contato', () => {
+  const r = pedido('secretaria', { tipo: 'pessoa', negocio_interesse: 'avx' });
+  assert.match(r.contexto, /"negocio_interesse":"avx"/);
+});
+caso('o 30: a ficha da secretária, sem reunião marcada', () => {
+  const w30 = ler('30 - Avisos - Avisar o Jean');
+  const t = rodar(no(w30, 'Montar o aviso').parameters.jsCode, nome => ({ 'Receber o aviso': mk({ evento: 'ficha_secretaria', missao_id: '3', detalhe: 'a dor, quer automatizar a casa. O próximo passo, quinta à tarde' }) })[nome], mk({ nome: 'a secretária' }))[0].json.texto;
+  assert.match(t, /^Chegou na secretária alguém indicado que quer falar com você/);
+  assert.match(t, /Não marquei nada, a agenda é sua/);
 });
 caso('o 21: o orçamento não ganha os campos da indicação', () => {
   const e = JSON.parse(pedido('orcamento').esquema);

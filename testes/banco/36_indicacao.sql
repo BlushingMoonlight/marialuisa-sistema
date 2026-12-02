@@ -25,20 +25,29 @@ BEGIN
           FROM ml.contatos WHERE id = k), 'a origem não mudou';
   r := ml.contexto_da_resposta(e, NULL);
   ASSERT r->>'manual' LIKE 'manual da secretária%manual de vendas%manual da AVX', 'os manuais não vieram: ' || COALESCE(r->>'manual', r::text);
-  ASSERT r->>'negocio_interesse' = 'avx' AND r->>'indicado_por' LIKE '%Carlos%', 'o contexto sem o negócio';
-  -- A conferência de venda vale para ele, com o negócio dele.
-  ASSERT 'desconto' = ANY (ml.conferir_venda('faço 20% de desconto', s, k)), 'passou o desconto na secretária por indicação';
+  ASSERT r->'contato'->>'negocio_interesse' = 'avx' AND NOT (r ? 'indicado_por'), 'o contexto sem o negócio no contato, ou com quem indicou';
+  -- Uma vez só: quem indicou não é regravado, e o negócio não troca.
+  PERFORM ml.marcar_indicacao(k, 'outra pessoa', 'rxsync');
+  ASSERT (SELECT origem_detalhe LIKE '%o Carlos, da academia%' AND negocio_interesse = 'avx' FROM ml.contatos WHERE id = k), 'regravou quem indicou ou trocou o negócio';
+  -- A conferência de venda vale para ele, com o negócio dele, também na fila.
+  ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('fica uns 80 mil', s, k)), 'passou o valor da AVX na secretária por indicação';
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k, h, 'saida', 'O projeto fica uns 80 mil', 'texto', 'na_fila') RETURNING id INTO o;
+  PERFORM ml.fila_para_enviar(5, '{}');
+  ASSERT (SELECT estado = 'retida' AND motivo = 'valor_na_avx' FROM ml.mensagens WHERE id = o), 'a fila não reteve o valor da AVX na secretária: ' || (SELECT estado || ' ' || COALESCE(motivo, '') FROM ml.mensagens WHERE id = o);
+  DELETE FROM ml.mensagens WHERE id = o;
   -- O lead vale na secretária por indicação, e a ficha vai ao Jean.
   r := ml.gravar_resposta(e, k, 'Que bom, o Jean te chama, qual dia fica melhor?', NULL, NULL, NULL, 'lead');
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'lead', 'o lead não valeu: ' || r::text;
-  ASSERT ml.gravar_ficha(k, 'lead', 'quer automatizar a casa', 'não disse', 'ele e a esposa', 'nenhuma', 'quinta à tarde') IS NOT NULL, 'a ficha não saiu';
+  ASSERT ml.gravar_ficha(k, 'lead', 'quer automatizar a casa', 'não disse', 'ele e a esposa', 'nenhuma', 'quinta à tarde')->>'aviso' = 'ficha_secretaria', 'a ficha da secretária não saiu';
   -- Sem o negócio, o lead não vale na secretária.
   r := ml.receber_e_atender(h2, h2, false, 'Oi, quero falar com o Jean', 'texto', '{}', '11 98765-' || '0602', 'Outra');
   o := (SELECT id FROM ml.contatos WHERE missao_id = s AND numero_hmac = h2);
   PERFORM ml.gravar_resposta((r->>'mensagem_id')::bigint, o, 'Claro, me conta o assunto', NULL, NULL, NULL, 'lead');
   ASSERT (SELECT estado FROM ml.contatos WHERE id = o) <> 'lead', 'o lead valeu sem o negócio';
   ASSERT ml.gravar_ficha(o, 'lead', 'a', 'b', 'c', 'd', 'e') IS NULL, 'a ficha saiu sem o negócio';
-  -- Negócio que não é da lista não entra; quem o Jean indicou não muda de origem.
+  -- O negócio sem a indicação não entra; negócio fora da lista também não; quem o Jean indicou não muda de origem.
+  PERFORM ml.marcar_indicacao(o, NULL, 'avx');
+  ASSERT (SELECT negocio_interesse IS NULL AND origem = 'procurou_o_jean' FROM ml.contatos WHERE id = o), 'o negócio entrou sem a indicação';
   ASSERT ml.marcar_indicacao(o, NULL, 'outra coisa') IS NULL, 'aceitou negócio fora da lista';
   UPDATE ml.contatos SET origem = 'indicacao_jean' WHERE id = o;
   ASSERT ml.marcar_indicacao(o, 'alguém', 'avx') IS NULL AND (SELECT origem FROM ml.contatos WHERE id = o) = 'indicacao_jean', 'mudou a origem de quem o Jean indicou';
