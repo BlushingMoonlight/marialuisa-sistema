@@ -311,6 +311,16 @@ por ele, DEC-114).
 - **Deve acontecer:** uma resposta só, que fala da foto.
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa".
 
+### 25. O sim, o ajuste e o não (DEC-123, DEC-124)
+
+- **Do seu WhatsApp:** peça um recado a um contato de teste. Quando ela perguntar o "pode", responda "sim, mas fala bom
+  dia antes".
+- **Deve acontecer:** ela mostra a mesma mensagem com o "bom dia" e pergunta de novo. Responda "tá vai": sai.
+- **Do seu WhatsApp:** peça outro recado e responda "não". **Deve acontecer:** "Tá, não faço", e nada sai.
+- **Do seu WhatsApp:** "ok", sem nada esperando. **Deve acontecer:** nenhuma resposta.
+- **Em qualquer aviso** (por exemplo, o do teste 22): o aviso começa direto pelo assunto, sem "Maria Luísa." no começo.
+- **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler conversa" do contato de teste.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -339,6 +349,7 @@ por ele, DEC-114).
 | 22 | O teto de respostas | | [ ] | |
 | 23 | A saída e o "é IA" com outras palavras, e o compromisso | | [ ] | |
 | 24 | As mensagens seguidas | | [ ] | |
+| 25 | O sim, o ajuste e o não | | [ ] | |
 
-Com os 24 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 25 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

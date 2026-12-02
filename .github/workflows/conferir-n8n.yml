@@ -49,3 +49,5 @@ jobs:
         run: node testes/n8n/terceiros.mjs
       - name: Testar as mensagens seguidas (DEC-122)
         run: node testes/n8n/mensagens_seguidas.mjs
+      - name: Testar o aviso, o sim e o ajuste (DEC-123, DEC-124)
+        run: node testes/n8n/sim_e_ajuste.mjs

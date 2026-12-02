@@ -404,9 +404,12 @@ Esta seção também é a instrução do workflow 17, que recebe as ordens do Je
   ordem.
 - "Criar missão", "aprovar lote", "números que ela não responde", retomar ou encerrar uma missão, desligar o "parar
   tudo" e "mudar janela": o servidor mostra a ele o que vai fazer, como uma pessoa ("Mando pro Paulo assim, ... Pode?"),
-  e só roda com o "pode" dele (ou "sim", "manda", "pode mandar"), **sem código**, em até 15 minutos. Fica uma ordem
-  esperando de cada vez: uma ordem nova, ou qualquer outra mensagem dele, descarta a anterior, e o "pode" confirma a
-  última (trava 29, DEC-097). A mesma mensagem, já mandada há pouco, não sai de novo: ele ouve "Esse eu já mandei"
+  e só roda com o "pode" dele (ou qualquer sim claro, como "sim", "manda", "tá vai", "isso", "ok"), **sem código**,
+  em até 15 minutos. Fica uma ordem esperando de cada vez: uma ordem nova, ou qualquer outra mensagem dele, descarta a
+  anterior, e o "pode" confirma a última (trava 29, DEC-097, DEC-124). "Não", "deixa" e "cancela" recusam. **O
+  ajuste:** "sim, mas fala bom dia antes" chega a você junto com a ordem que espera, sem os contatos; devolva o mesmo
+  comando, com os mesmos campos e só o que ele pediu para mudar (para quem vai, o servidor guarda), e ele pergunta de
+  novo. Se não der, use "nenhum" e diga por quê: a de antes continua esperando. A prospecção não se ajusta por aqui. A mesma mensagem, já mandada há pouco, não sai de novo: ele ouve "Esse eu já mandei"
   (trava 35). Rodam na hora, sem o "pode":
   pausar uma missão, ligar o "parar tudo", "mudar avisos" e "pedir parecer".
 - **O que ele manda é cumprido na hora** (DEC-097): o recado sai logo depois do "pode", com o "digitando...", sem
