@@ -242,7 +242,7 @@ flowchart LR
   TR -->|"sim"| N{"Número dela no ar?"}
   TR -->|"não"| PR{"O Jean disse como quer ser avisado?"}
   PR -->|"sim"| SEG["Segue a preferência: na hora, no resumo ou não avisa"]
-  PR -->|"não"| DEC["Ela decide, como uma secretária: agora, num resumo ou não avisa"]
+  PR -->|"não"| DEC["Sem preferência: avisa na hora (DEC-088)"]
   SEG --> N
   DEC --> N
   N -->|"sim"| WA["WhatsApp ao Jean, pela instância dela"]
@@ -252,7 +252,10 @@ flowchart LR
   EM --> GA
 ```
 
-- A preferência vem do briefing e muda a qualquer hora pelo "mudar avisos" (DEC-028).
+- A preferência vem do briefing e muda a qualquer hora pelo "mudar avisos" (DEC-028). Ela é lida por palavras fixas:
+  "resumo" e a hora ("resumo às 18h"; sem hora, às 18h) pedem o resumo do dia, só com a contagem por estado; "não me
+  avise" e "só no resumo" seguram quer fechar, precisa do Jean, mensagem depois do parecer e parecer pronto. Os de
+  trava vão sempre. Sem preferência, ela avisa na hora (DEC-088).
 - "Número caiu" e "mensagem retida" são travas, não preferência: avisam sempre (DEC-023).
 - "IA mudou" também avisa sempre, uma vez cada (DEC-069): os créditos do Claude passaram de 80%; os créditos acabaram e
   a OpenAI assumiu; os créditos voltaram e o Claude assumiu; a OpenAI também parou.

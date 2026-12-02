@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-087; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-088; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -340,9 +340,9 @@ no banco** (DEC-037), como no Toada.
 | 22 - Conversas - Enviar | A cada minuto, até 5 | `estado_geral`, `bloqueios`, `missoes`, `lotes`, `contatos`, pela `ml.fila_para_enviar` (a `ml.liberar_envio` e a `ml.conferir_saida`) | `mensagens` (enviada, retida ou descartada; 3 tentativas); chama o 30 se retém e o 21 para a resposta com mais de 24 horas (DEC-083) |
 | 23 - Conversas - Lembrar | Todo dia às 10h07; ligado desde a DEC-084 (a IA anda pela OpenAI até a chave do Claude) | `contatos`, `missoes`, `mensagens`, pela `ml.contatos_para_lembrar` | chama o 21 com "lembrar ou não" (DEC-031); um lembrete no máximo; `uso_ia` |
 | 30 - Avisos - Avisar o Jean | Chamado pelos outros, com um evento de uma lista fixa | o canal (`ml.canal_do_aviso`: WhatsApp com o número no ar; senão, e-mail) | manda pelo WhatsApp (se falhar, pelo e-mail do Resend) e anota em `avisos` (`ml.registrar_aviso`); o texto sai de uma lista fixa, sem conversa (DEC-078); o código do lote que espera aprovação só vai ao Jean por aqui (`lote_para_aprovar`, DEC-080) |
-| 31 - Avisos - Resumo | De hora em hora; manda só nas missões com resumo pedido, na hora escolhida | `missoes`, `avisos_preferencias` | `avisos` |
+| 31 - Avisos - Resumo | De hora em hora (minuto 5); manda só nas missões com resumo pedido, na hora escolhida, uma vez por dia | `missoes`, `avisos_preferencias`, `contatos`, `mensagens` (só a contagem), pela `ml.missoes_para_resumo` | chama o 30 com a contagem por estado (DEC-088) |
 | 40 - Parecer - Montar parecer | Chamado pelo 14 e pelo 41 | `missoes`, `campos_extraidos`, `contatos`, `mensagens` (só as citações), pela `ml.dados_do_parecer` | a IA (pelo 06) lê só o briefing e a comparação fixa (trava 10); `pareceres` (com as citações, à parte), `missoes` (parecer pronto), pela `ml.gravar_parecer`; chama o 30 (DEC-087) |
-| 41 - Parecer - Vigiar prazos | De hora em hora | `missoes`, `contatos` | `contatos` (`sem_resposta`), chama o 40 |
+| 41 - Parecer - Vigiar prazos | De hora em hora (minuto 35) | `missoes`, `contatos`, `lotes`, `pareceres`, `comandos`, pela `ml.vigiar_prazos` | `contatos` (`sem_resposta`), `comandos` (`parecer_automatico`); chama o 40, nunca na missão com o parecer pronto (DEC-088) |
 
 **Em todo workflow** (o `conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual (trava
 14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); **"Available in MCP" só nos 10 a 16**
@@ -454,9 +454,23 @@ Os dois já passam no `verificar.mjs` (sem emoji, sem se dizer humana, a seção
 DEC-033). São rascunho: a cópia no banco só nasce quando o workflow 03 existir, e as primeiras missões acompanhadas os
 corrigem por PR (DEC-006). Os fatos dos negócios do Jean entram no manual por PR, copiados dos repositórios (DEC-019).
 
-**O que o Jean faz:** no app do Claude, criar o Projeto **"Maria Luísa"**, colar o texto do `manuais/projeto.md` nas
-instruções e ligar só os conectores dela: o "n8n Maria Luísa" (com a escrita desligada e cada comando pedindo aprovação, DEC-057,
-DEC-066) e o "n8n Maria Luísa (leitura)" (o workflow 18, DEC-066). Sem o do GitHub (DEC-019) e sem o do Supabase (saiu, DEC-064).
+**O que o Jean faz, depois do Merge da entrega 5** (com as instruções finais), no app do Claude, no iPad:
+
+1. **Criar o Projeto:** Projetos › "Criar projeto", com o nome **"Maria Luísa"** e uma descrição curta ("minha secretária:
+   orçamentos pelo WhatsApp").
+2. **As instruções:** abrir o `manuais/projeto.md` no GitHub (na `main`), copiar o texto inteiro e colar em
+   "Instruções do projeto". Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
+3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 7 comandos) e o **"n8n Maria Luísa (leitura)"** (o
+   workflow 18), criados no passo 3. O app não limita conectores por Projeto: os outros da conta (os n8n dos outros
+   projetos, o GitHub, o Drive) continuam disponíveis. Por isso, em cada conversa nova do Projeto, no menu de
+   ferramentas, deixar ligados só esses dois (sem o do GitHub, DEC-019).
+4. **As permissões** (Configurações › Conectores): no "n8n Maria Luísa", as ferramentas de escrita desligadas e o
+   `execute_workflow` em "pedir aprovação a cada uso" (DEC-057, DEC-066); no "n8n Maria Luísa (leitura)", as duas
+   ferramentas em "sempre permitir".
+5. **O primeiro teste:** numa conversa do Projeto, perguntar "como estão as coisas?". Ela lê o estado pela "Ler estado"
+   e responde com o que está no banco (sem missões, ela diz isso). Depois, os testes do passo 6.
+6. **Quando o manual mudar por PR**, o Jean cola o texto novo nas instruções do Projeto (o banco recebe a cópia
+   sozinho, pelo 03; o Projeto, não).
 
 ### Passo 6. Os testes antes do primeiro envio de verdade (DEC-040, DEC-041)
 
@@ -553,12 +567,14 @@ flowchart TD
 - **A entrega 3 sai em três PRs** (DEC-080, DEC-083): (1) a Evolution nova, os comandos 10 a 13, 15 e 16 e a leitura
   18; (2) as conversas 20 a 23, com o webhook da instância e o segredo da DEC-047; (3) as ordens do Jean pelo WhatsApp
   (o 17) e o 05 mandando ao 21 as mensagens que ficaram sem resposta da IA. O 14 entra na entrega 4, com o 40.
-- **A entrega 4 sai em dois PRs** (DEC-087): (1) o 14 e o 40; (2) o 41 e o 31.
+- **A entrega 4 saiu em dois PRs** (DEC-087, DEC-088): (1) o 14 e o 40; (2) o 41 e o 31. Com eles, a entrega 4 fechou.
 - **A entrega 5 aplica a DEC-081 no `manuais/projeto.md`:** existe uma Maria Luísa só; o Projeto fala em primeira
   pessoa do que aconteceu no WhatsApp ("mandei", "ele me respondeu"), sempre a partir do registro no banco, nunca de
   memória, e o que não estiver registrado ela diz que não tem como saber. A mesma entrega escreve no manual os campos
   novos dos comandos: o texto da mensagem do lote no "criar missão" e o do agradecimento no "pausar missão", e como
-  ler as recusas na "Ler estado" (a `posicao` conta da primeira da lista como 0; `-1` é número repetido) (DEC-080).
+  ler as recusas na "Ler estado" (a `posicao` conta da primeira da lista como 0; `-1` é número repetido) (DEC-080),
+  e como pedir o resumo e a preferência de aviso ("resumo às 18h", "só no resumo", "não me avise"; só essas palavras
+  são lidas, DEC-088).
 - **A Fase 2 termina** quando a primeira missão de verdade chega ao parecer e o Jean decide. As correções dele viram
   PRs nos manuais (DEC-006).
 
