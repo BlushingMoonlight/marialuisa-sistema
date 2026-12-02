@@ -20,8 +20,11 @@ Próximo número livre: **DEC-110**.
   sem o WhatsApp conferido, o ritmo, as duas aberturas) e só manda com o "pode", sem código (DEC-097).
 - **Quem não pode entrar fica de fora, sem derrubar a prospecção:** o bloqueado, o da lista dos que ela não responde,
   o que já está noutra missão, o que disse não ao negócio há menos de 6 meses, o número repetido ou que não é telefone
-  (o `pular_recusados` do "criar missão"). Ela conta ao Jean quantas ficaram de fora, e elas ficam nas recusas do
-  comando.
+  (o `pular_recusados` do "criar missão", que o Projeto também usa na prospecção a partir da "Buscar empresas"). Ela
+  conta ao Jean quantas ficaram de fora, e elas ficam nas recusas do comando. As travas não mudam: o banco confere
+  cada contato do mesmo jeito; só não derruba a missão inteira por um.
+- **O nome do negócio** na missão é o da última missão dele, a grafia da marca nos conhecidos (AVX, RXSync, Toada) ou
+  o que o Jean escreveu.
 - **A busca vazia não é guardada** (não esconde a anterior), e a busca sai em 7 dias pela limpeza diária.
 - **O ritmo é o do Jean** (DEC-101): sem o negócio, os dias e as horas ou o intervalo entre as mensagens, ela pergunta;
   não inventa limite.
