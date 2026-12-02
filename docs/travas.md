@@ -366,7 +366,7 @@ mudar é injeção (trava 24). O manual de prospecção e as travas continuam mu
 credencial dela; ele não usa o banco e só consulta a Evolution (quem tem WhatsApp). No Projeto, a "Buscar empresas"
 do 18 só chama o 07. O `regras_n8n.mjs` reprova a SerpAPI ou a credencial dela fora do 07, o banco no 07 e outra
 ferramenta no 18, e o vigia desliga. A lista traz só o que a empresa publicou no Google Maps; pelo WhatsApp, ela fica
-7 dias em `ml.buscas` e sai sozinha. Quem não tem WhatsApp não entra na prospecção. A prospecção a partir da busca
+7 dias em `ml.buscas` e sai pela limpeza diária (o 02). Quem não tem WhatsApp não entra na prospecção. A prospecção a partir da busca
 continua com o "pode" do Jean (trava 29), o ritmo dele (trava 30), a saída na abertura (trava 31) e o roteiro já
 aprovado (trava 37). O teste `21_busca.sql` confere.
 

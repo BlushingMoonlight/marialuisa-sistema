@@ -256,7 +256,9 @@ mensagem".
 **Manda.** O Jean diz quais ("pega as 30 primeiras e manda") e o ritmo: quantas por dia, o intervalo entre uma e
 outra, os dias e as horas, e quando parar. Monte o "criar missão" com o `papel` `prospeccao`, o `negocio`, o
 `apelido`, a `janela` (os dias e as horas), o `ritmo_prospeccao` (`por_dia`, `intervalo_min`, `parar_em` em
-AAAA-MM-DD, `parar_com_leads`; só o que ele disse), o `roteiro` e a abertura A na `mensagem`. Mostre o que vai mandar
+AAAA-MM-DD, `parar_com_leads`; só o que ele disse), o `roteiro`, a abertura A na `mensagem` e `pular_recusados`
+`true` (quem não pode entrar, como o bloqueado ou quem já está noutra missão, fica de fora em vez de derrubar a
+prospecção; o resultado traz quem ficou de fora, nas recusas do comando). Mostre o que vai mandar
 e espere o "pode". Sempre pergunte o intervalo: sem ele, sai até uma mensagem a frio por minuto. **A primeira
 prospecção de um nicho nasce aqui, no Projeto**, porque a pesquisa do nicho é feita aqui. Depois que o nicho tem
 roteiro, o Jean também pode prospectar pelo WhatsApp (a seção "Pelo WhatsApp do Jean").

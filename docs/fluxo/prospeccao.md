@@ -92,7 +92,10 @@ flowchart TD
   e se o telefone tem WhatsApp (conferido pela instância dela na Evolution, só consulta). Só entra na missão quem tem
   WhatsApp, ou quem a busca não conseguiu conferir.
 - **Pelo WhatsApp, a busca fica 7 dias** (`ml.buscas`), para a ordem seguinte ("pega as 30 primeiras") achar a lista;
-  "pega as primeiras" usa a busca das últimas 24 horas. A prospecção pelo WhatsApp só sai com um roteiro do nicho que
+  "pega as primeiras" usa a busca das últimas 24 horas: as N primeiras posições da lista que o Jean viu, das quais
+  entram as que têm WhatsApp, sem número repetido e sem quem já está numa missão aberta. Quem não pode entrar (o
+  bloqueado, o da lista, o que disse não ao negócio) fica de fora, sem derrubar a prospecção, e ela conta ao Jean
+  quantas ficaram de fora. A busca vazia não é guardada. A prospecção pelo WhatsApp só sai com um roteiro do nicho que
   o Jean já aprovou (a última versão); a primeira de um nicho nasce no Projeto, com a pesquisa do nicho (DEC-105).
 - **Só quem anuncia o serviço publicamente** (DEC-103): a empresa, ou o profissional liberal que publicou o telefone
   para ser procurado pelo trabalho. Nunca o celular pessoal achado fora disso.

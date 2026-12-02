@@ -16,6 +16,13 @@ export const CREDENCIAL_BUSCA = 'SerpAPI (busca de empresas)';
 const numero = w => Number((String(w.name || '').match(/^(\d{2}) - /) || [])[1]);
 const textoDe = n => JSON.stringify(n.parameters || {});
 
+// A "Buscar empresas" chama o 07: no git, pelo nome ("nome:07 - ..."); no n8n, depois da publicação, pelo código do
+// 07, com o nome guardado ao lado (cachedResultName). Os dois valem; outro workflow, não.
+function chamaABusca(alvo) {
+  const v = String(alvo?.value || '');
+  return v === 'nome:' + BUSCA || (alvo?.cachedResultName === BUSCA && /^[A-Za-z0-9]{8,40}$/.test(v));
+}
+
 export function perigos(w) {
   const out = [];
   const num = numero(w);
@@ -39,7 +46,7 @@ export function perigos(w) {
       out.push(`o 18 só tem o MCP Server Trigger, os nós do banco e a "Buscar empresas": "${n.name}" (${n.type}) não pode`);
     // A terceira ferramenta do 18 (ADR 0009, DEC-108): só a "Buscar empresas", que chama o 07 e nada mais.
     if (num === 18 && n.type === '@n8n/n8n-nodes-langchain.toolWorkflow'
-        && (n.name !== 'Buscar empresas' || String((n.parameters || {}).workflowId?.value || '') !== 'nome:' + BUSCA))
+        && (n.name !== 'Buscar empresas' || !chamaABusca((n.parameters || {}).workflowId)))
       out.push(`o nó "${n.name}" do 18 chama outro workflow que não o ${BUSCA}`);
     // O 07 (a busca) não usa o banco: o que o Projeto pede por ele não grava nada (trava 38).
     if (num === 7 && /postgres/i.test(n.type || '')) out.push(`o nó "${n.name}" do 07 usa o banco (trava 38)`);
