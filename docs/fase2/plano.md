@@ -5,7 +5,7 @@ mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instr
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
-As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospecção e a secretária) estão nas DEC-090 a DEC-092; o que falta o Jean decidir está no fim e em
+As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospecção e a secretária) estão nas DEC-090 a DEC-112, e a construção terminou com a DEC-112; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
 ## O que a Fase 2 recebe pronto
@@ -555,7 +555,8 @@ flowchart TD
     P2 --> P3["3. Os comandos 10 a 17, a leitura 18 e as conversas 20 a 23"]
     P3 --> P4["4. O resumo 31 e o parecer 40 e 41"]
     P4 --> P5["5. Os manuais publicados e o Projeto criado"]
-    P5 --> P6["6. Os testes do passo 6"]
+    P5 --> M["As missões novas: a prospecção, a busca, a secretária, os lembretes e a agenda, as sugestões"]
+    M --> P6["6. Os testes do passo 6 e os 16 a 21"]
     P6 --> P7["7. A primeira missão de verdade, acompanhada"]
 ```
 
@@ -580,8 +581,14 @@ flowchart TD
   de cada mensagem, a preferência de aviso (só as palavras fixas da DEC-088) e o que muda pelo WhatsApp, e revisou o
   `manuais/orcamento.md` contra o que foi construído. Com ele, a entrega 5 fechou; falta o Jean criar o Projeto (passo
   5) e a entrega 6, os 11 testes do passo 6.
-- **A Fase 2 termina** quando a primeira missão de verdade chega ao parecer e o Jean decide. As correções dele viram
-  PRs nos manuais (DEC-006).
+- **As missões novas** (DEC-090, DEC-091) saíram em 5 PRs: a prospecção (DEC-104 a DEC-106), a busca (DEC-107 a
+  DEC-109), a secretária com os recados (DEC-110), os lembretes e a agenda (DEC-111) e as sugestões para o manual com
+  os testes 16 a 21 (DEC-112).
+- **A construção da Fase 2 está concluída** (DEC-112), em 02/12/2026: o servidor, os comandos, as conversas, o parecer,
+  os manuais e as três missões. O que segue é do Jean, sem código novo: os 21 testes do quadro
+  ([testes/etapa-6.md](../testes/etapa-6.md)), a credencial do Google (DEC-111) e a primeira missão de verdade,
+  acompanhada, que chega ao parecer com a decisão dele. O que der errado num teste, e as correções dele nos manuais,
+  viram PRs (DEC-006).
 
 ## Questões abertas para o Jean
 

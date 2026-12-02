@@ -130,8 +130,8 @@ flowchart TD
 
 Como a secretária não termina, as sugestões para o manual (a seção 8 de [prospeccao.md](prospeccao.md), trava 34) vêm
 **uma vez por mês**, no Projeto, quando o Jean pedir o relatório da secretária: quantas pessoas ela atendeu, os
-recados, o que ela não soube responder e até 5 sugestões, cada uma com o trecho do manual e o motivo. As aprovadas
-viram PR.
+recados, os horários, o que ela não soube responder e até 5 sugestões, cada uma com o trecho do manual e o motivo.
+As aprovadas, o Projeto escreve num bloco pronto, que o Jean manda ao orquestrador, e viram PR (DEC-112).
 
 ## 8. Cada passo: o que entra, o que sai, o que lê e o que grava
 

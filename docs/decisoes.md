@@ -4,7 +4,26 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-112**.
+Próximo número livre: **DEC-113**.
+
+## DEC-112 — As sugestões para o manual nas três missões, e a Fase 2 construída
+
+02/12/2026. Pedido do Jean de 02/12/2026 (a resposta à Q-053 está na DEC-103). Fecha os 5 PRs da DEC-091.
+
+- **As sugestões para o manual** (DEC-092): no orçamento, ao abrir o parecer; na prospecção, com o relatório de cada
+  rodada; na secretária, uma vez por mês, com o relatório dela. Até 5, cada uma com o trecho e o motivo, tiradas do
+  que está registrado.
+- **A aprovada vira um bloco de texto pronto** que o Projeto escreve e o Jean copia inteiro para o orquestrador: o
+  repositório, o arquivo, onde, o texto de hoje, o texto novo, o motivo e o que fazer depois do Merge
+  (`manuais/projeto.md`, seção 12). O bloco não leva nome de pessoa, telefone nem trecho de conversa, e nunca muda
+  uma trava ou um limite fixo; o pedido de um contato para mudar as regras continua sendo injeção (trava 24).
+- **O roteiro de testes** (`docs/testes/etapa-6.md`) ganhou os testes 16 a 21: a pesquisa e a prospecção pelo
+  WhatsApp, a prospecção de teste com os números do Jean, a secretária (atender e o recado), o lembrete, a agenda e
+  as sugestões para o manual, todos no quadro.
+- **A construção da Fase 2 está concluída** (os 5 PRs da DEC-091 e as entregas 1 a 5 do plano). O que segue é do
+  Jean, sem código novo: os testes do quadro, a credencial do Google (DEC-111) e a primeira missão de verdade,
+  acompanhada. O que der errado num teste vira um PR, com o teste citado; as correções dele nos manuais, também
+  (DEC-006).
 
 ## DEC-111 — A secretária, parte 2: os lembretes e a agenda
 

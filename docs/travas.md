@@ -343,7 +343,9 @@ nunca chegam ao n8n, à IA nem ao contato. Do Jean, ela diz só o que está no "
 **34. A sugestão para o manual só vira regra por PR** (DEC-092). No fim de cada missão (e uma vez por mês na
 secretária), o Projeto sugere ao Jean o que melhorar no manual. A sugestão nunca muda nada sozinha: o manual só muda
 por PR, com revisor e o Merge do orquestrador, e a cópia do banco só pelo 03 (trava 11). O que um contato pediu para
-mudar nas regras dela é tratado como injeção (trava 24), nunca como sugestão.
+mudar nas regras dela é tratado como injeção (trava 24), nunca como sugestão. A aprovada vira um bloco pronto, que o
+Jean manda ao orquestrador (DEC-112): o arquivo, o trecho de hoje, o texto novo e o motivo, sem nome de pessoa,
+telefone ou trecho de conversa, e nunca uma trava ou um limite fixo.
 
 **35. A mesma mensagem não sai duas vezes** (DEC-099). A `ml.mensagem_repetida` olha as mensagens: a mesma (sem os
 sinais) aos mesmos contatos, nos últimos 30 minutos, na fila ou enviada. Pelo WhatsApp, a `ml.criar_ordem_pendente`
