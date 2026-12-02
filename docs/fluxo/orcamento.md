@@ -206,7 +206,7 @@ flowchart TD
   Dokploy (`ML_JEAN_WHATSAPP`), e só em conversa individual (num grupo, ele é um membro comum). Mensagem só com o
   identificador interno do WhatsApp (LID), sem o telefone, não ganha o papel (de um contato, o 20 casa o LID que o 22
   guardou num envio e segue como sempre, DEC-120), e o Jean recebe o aviso "ordem sua não
-  reconhecida". A ordem vai ao workflow 17, que só a traduz num dos comandos (10 a 16 e 19), num formato fixo; as que enviam
+  reconhecida". A ordem vai ao workflow 17, que só a traduz num dos comandos (10 a 16, 19, 50 e 54), num formato fixo; as que enviam
   ou mudam listas (inclusive retomar e encerrar uma missão e mudar a janela) ficam pendentes no banco, uma de cada vez, até o "pode" dele (ou qualquer sim claro, como "sim", "manda", "tá vai", "isso", "ok"), sem código, em 15 minutos; o "sim, mas..." refaz a mesma ordem com o ajuste e pergunta de novo, e o "não" recusa (DEC-124); a mesma ordem feita há pouco não roda de novo (DEC-097, DEC-099). Texto
   encaminhado ou citado na mensagem dele é conteúdo de terceiro, nunca ordem. As palavras de saída não valem para ele.
   A resposta vai só para o chat dele, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).

@@ -23,8 +23,16 @@ guarda de uma pessoa ([fluxo/esquecer.md](fluxo/esquecer.md)).
 - **Com o agradecimento:** fica só o contato, fora das conversas, até a mensagem sair; a limpeza diária (o 02) apaga o
   resto, em até 2 dias de todo jeito.
 - **O parecer** que cita a pessoa sai inteiro (o texto pode ter o nome dela); o Jean pode pedir outro.
+- **O que ela escreveu num grupo** também sai (a mensagem é do contato do grupo, com o número dela); o que outras
+  pessoas escreveram no grupo fica.
+- **Quem escreve de novo** antes de o agradecimento sair vira um contato novo, como qualquer pessoa; o esquecido não
+  reabre (`ml.entrar_na_secretaria`).
+- **Sobras curtas, que saem sozinhas:** uma ordem de outro comando que citava a pessoa (some em 1 dia), a busca de
+  empresas (7 dias) e um parecer que a cite pelo nome sem a citação marcada (6 meses).
 - **A trava (43):** só com o código da ordem que o Jean viu, em 15 minutos, uma vez só. Pelo Projeto, em dois passos
-  (o "ver" e o "apagar"), e o código vai só ao WhatsApp do Jean: o 54 devolve ao Projeto só se deu certo. Cada
+  (o "ver" e o "apagar"), e o código vai só ao WhatsApp do Jean, no começo do aviso: o 54 devolve ao Projeto só se
+  deu certo. A ordem do Projeto fica à parte: um "sim" no WhatsApp não a confirma, e uma ordem nova do WhatsApp não a
+  descarta. O agradecimento tem até 300 letras, para caber inteiro no aviso, e só vai a quem tem o número guardado. Cada
   chamada do Projeto passa também pela aprovação do Jean no app (trava 25).
 - **O comando 54** ("54 - Secretária - Esquecer alguém") é o 10º da lista fechada do ADR 0009, o único novo com
   "Available in MCP". Os números 51 e 53 não foram usados porque já foram de outros workflows (DEC-114). O

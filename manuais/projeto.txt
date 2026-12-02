@@ -59,7 +59,7 @@ Cada comando é um workflow do conector "n8n Maria Luísa" (o execute_workflow),
 - números que ela não responde (workflow: 16 - Comandos - Números que ela não responde; os campos: acao (incluir ou tirar), numero e rotulo (até 40 letras) (DEC-060))
 - mudar janela (workflow: 19 - Comandos - Mudar janela; os campos: missao_id e janela (inicio e fim em HH:MM, o início antes do fim; dias, se quiser) (DEC-094))
 - lembrete (workflow: 50 - Secretária - Lembrete; os campos: texto (até 300 letras) e quando (AAAA-MM-DD HH:MM, no horário de Brasília, até um ano) (DEC-111))
-- esquecer alguém (workflow: 54 - Secretária - Esquecer alguém; os campos: acao (ver ou apagar); no ver, contato_id, nao_responder (true ou false), agradecer (true ou false) e mensagem (o agradecimento); no apagar, codigo (o que o Jean recebeu no aviso) (DEC-142))
+- esquecer alguém (workflow: 54 - Secretária - Esquecer alguém; os campos: acao (ver ou apagar); no ver, contato_id, nao_responder (true ou false), agradecer (true ou false) e mensagem (o agradecimento, até 300 letras); no apagar, codigo (o que o Jean recebeu no aviso) (DEC-142))
 
 O "criar missão" leva:
 

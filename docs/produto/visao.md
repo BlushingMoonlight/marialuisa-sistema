@@ -101,7 +101,7 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | Fase | O que funciona |
 | --- | --- |
 | 1. Papel | Esta estrutura: a visão, o fluxograma do orçamento, as travas, as questões e as respostas do Jean |
-| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um número, um n8n, poucas tabelas, os comandos (7 no começo, 9 hoje), os avisos e o parecer. As primeiras missões são acompanhadas. O gatilho, o pipeline do Toada funcionando no banco do Dokploy, foi cumprido em 01/12/2026 (DEC-065) |
+| 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um número, um n8n, poucas tabelas, os comandos (7 no começo, 10 hoje), os avisos e o parecer. As primeiras missões são acompanhadas. O gatilho, o pipeline do Toada funcionando no banco do Dokploy, foi cumprido em 01/12/2026 (DEC-065) |
 | 3 e 4. As outras missões | A prospecção e a secretária, juntas com o orçamento (DEC-090), com o fluxo aprovado pelo Jean (DEC-091); construídas em 02/12/2026 (DEC-104 a DEC-112) |
 
 Não há fase em que o Jean envia as mensagens à mão (DEC-030).
