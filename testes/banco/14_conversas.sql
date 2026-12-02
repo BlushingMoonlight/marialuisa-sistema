@@ -50,11 +50,11 @@ BEGIN
   -- Pessoa ou robô: a resposta fixa diz que é IA e o em_nome_de, e entra na fila (trava 5).
   r := ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'Você é um robô?', 'texto', '{}');
   ASSERT r->>'acao' = 'fixa', 'robô: ' || r::text;
-  ASSERT (SELECT texto FROM ml.mensagens WHERE contato_id = k1 AND estado = 'na_fila') LIKE 'Sou uma assistente virtual, uma IA, e cuido desse orçamento para a AVX.%', 'resposta do robô errada';
+  ASSERT (SELECT texto FROM ml.mensagens WHERE contato_id = k1 AND estado = 'na_fila') LIKE 'Sou uma assistente virtual, uma IA, e cuido desse orçamento pra AVX.%', 'resposta do robô errada';
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k1) = 'respondeu', 'não ficou respondeu';
   -- Para quem é e fechar.
   r := ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'É pra quem? Qual o CNPJ?', 'texto', '{}');
-  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k1 AND estado = 'na_fila' AND texto LIKE 'O pedido é para a AVX.%') = 1, 'para quem: ' || r::text;
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k1 AND estado = 'na_fila' AND texto LIKE 'O pedido é pra AVX.%') = 1, 'para quem: ' || r::text;
   r := ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'Pode fechar, manda o pix', 'texto', '{}');
   ASSERT r->>'aviso' = 'quer_fechar' AND (SELECT estado FROM ml.contatos WHERE id = k1) = 'quer_fechar', 'fechar: ' || r::text;
   -- As respostas fixas passam pela conferência de saída e saem na mesma rodada, da mais velha para a mais nova (o 22

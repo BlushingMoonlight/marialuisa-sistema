@@ -70,7 +70,8 @@ sem o telefone) é casado pelo LID que o 22 guardou, embaralhado, num envio a el
 mensagem não vai à IA, e o Jean é avisado uma vez por dia por LID (DEC-120). Toda mensagem que chega, de qualquer número, passa por palavras fixas
 **antes** da IA; pedido de saída grava o bloqueio e manda uma confirmação fixa, por caminho próprio. A função de envio
 recusa número bloqueado, em qualquer missão, e o "criar missão" recusa contato bloqueado. A lista pega frases comuns
-("remova meu número", "me deixa em paz", "não quero mais") sem pegar palavra solta do dia a dia ("stop na obra",
+("remova meu número", "me deixa em paz", "não quero mais", e, desde a DEC-146, "não mande mais", "me descadastra",
+"excluam meus dados", "não autorizei esse contato") sem pegar palavra solta do dia a dia ("stop na obra",
 "bloquear a rua"), e a IA das conversas também marca `pediu_para_sair` (só pela última mensagem do contato), que só grava o bloqueio, nunca
 tira; essa saída, percebida só pela IA, não manda a confirmação fixa, mas o bloqueio vale na hora (DEC-118). O opt-out continua valendo
 mesmo sem a consulta ao "Não me Ligue" (DEC-024).
@@ -87,7 +88,10 @@ uma missão pelo comando 19 (DEC-094). O teste `18_janela_e_digitando.sql` confe
 **3. Nunca fechar, aceitar valor nem pagar** (DEC-002, DEC-019). A IA das conversas não tem ferramentas: não paga, não
 assina, não acessa nada. A conferência de saída retém mensagem com palavra de fechamento ou pagamento (valor aceito,
 "fechado então", "pode fechar", Pix, dados bancários) e avisa o Jean. Quando o contato quer fechar, as palavras fixas o pegam
-antes da IA e a resposta é fixa (vai confirmar e volta a falar). A lista final das palavras é calibrada nas primeiras
+antes da IA e a resposta é fixa (vai confirmar e volta a falar); desde a DEC-146, só o pedido dirigido a ela ("pode
+fechar", "manda o pix", "dados bancários"), e não a proposta do fornecedor que fala de boleto, nota fiscal ou forma de
+pagamento, que vai à IA. A conferência de saída pega também "fechou então", "aceito", "negócio feito", "segue o
+comprovante", "quero contratar", e não retém mais "agência", "pix" e "boleto" soltos (DEC-146). A lista final das palavras é calibrada nas primeiras
 missões acompanhadas (DEC-006), para não reter frase comum de orçamento; a revisão da Fase 2 a ampliou ("aceito esse
 valor", "confirmo o pedido", "pode fazer o serviço"), e a IA das conversas marca `compromisso` quando a resposta
 assume um, o que só retém a resposta (DEC-118). Prazo e faixa de preço, ela pode dizer (DEC-019).
@@ -109,10 +113,12 @@ do `em_nome_de` e da `pode_dizer` (o Toada só escrito com maiúscula, porque "t
   assistente virtual, uma IA (DEC-033).
 
 **5. Não negar ser IA a quem pergunta** (DEC-007, DEC-018). A pergunta de "é pessoa ou robô" é pega por palavras fixas
-**antes** da IA e recebe a resposta fixa do manual (DEC-033: "sou uma assistente virtual, uma IA, e cuido disso para [em_nome_de]"); um
+**antes** da IA (desde a DEC-146, só a dirigida a ela, "você é um robô?", "isso é automático?", "IA?", e não a palavra
+solta, como "a clínica já tem um chatbot", que a IA percebe pelo sinal) e recebe a resposta fixa do manual (DEC-033: "sou uma assistente virtual, uma IA, e cuido disso para [em_nome_de]"); um
 classificador pode pegar mais casos, mas nunca libera o que as palavras pegaram: a IA das conversas marca
 `perguntou_se_e_ia`, que só troca a resposta dela pela resposta fixa (DEC-118). A conferência de saída retém qualquer
-frase que se diga humana ("não sou nenhum robô", "pessoa real", "de carne e osso"). O `verificar.mjs` reprova manual ou instrução do Projeto (`manuais/`, inclusive o
+frase que se diga humana ("não sou nenhum robô", "pessoa real", "de carne e osso", e, desde a DEC-146, "aqui é uma
+pessoa mesmo", "não sou chatbot", "não é robô"). O `verificar.mjs` reprova manual ou instrução do Projeto (`manuais/`, inclusive o
 `projeto.md`) que se diga humana ou mande negar ser IA, e qualquer um deles sem a seção "pessoa ou robô" com a resposta
 fixa. Conversar sem dizer para quem é (DEC-018) não é negar: ela só não se anuncia, e, se perguntarem para quem é,
 ela diz o `em_nome_de` (DEC-032).
