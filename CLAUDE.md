@@ -29,10 +29,11 @@ escrita). O que muda:
 - **Não há tela própria.** A "interface" é a conversa no Projeto e as mensagens no WhatsApp; o fluxograma conta as
   mensagens do Jean no Projeto no lugar dos toques. A etapa do protótipo em HTML (ADR 0004) só existe se um dia houver
   tela.
-- **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada: os 10
+- **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada: os 9
   comandos (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos, "Números que ela não
-  responde", mudar janela, lembrete e confirmar marcação; DEC-028, DEC-060, DEC-094, DEC-111), nos workflows 10 a 16,
-  19, 50 e 51, os únicos com "Available in MCP"; e a leitura do Projeto, o
+  responde", mudar janela e lembrete; DEC-028, DEC-060, DEC-094, DEC-111, DEC-114), nos workflows 10 a 16, 19 e 50, os
+  únicos com "Available in MCP". O conector "n8n Maria Luísa" não mostra cada comando pelo nome: tem as ferramentas
+  gerais do n8n, e os comandos passam pelo `execute_workflow`. E a leitura do Projeto, o
   workflow 18, num conector só de leitura (DEC-066). A lista só muda por PR. **As ferramentas de escrita do conector ficam desligadas** nas permissões do app do Claude (criar, editar,
   publicar, despublicar, arquivar, restaurar versão, testar, pin data e as tabelas de dados); ficam a leitura e o
   `execute_workflow`, este em "pedir aprovação a cada uso" (DEC-057, DEC-066). O Jean religa se um dia precisar, com aprovação a cada uso. As proteções contra injeção
@@ -74,7 +75,7 @@ escrita). O que muda:
 - Toda regra que protege alguém tem uma **trava técnica** em [`docs/travas.md`](docs/travas.md), não só uma frase nas
   instruções. Regra nova entra na tabela no mesmo PR.
 - **Todas as missões** (DEC-090): o orçamento, a prospecção (no ar, com a busca de empresas, DEC-108) e a
-  secretária (atender, os recados, os lembretes e a agenda no ar, DEC-110 e DEC-111), cada uma com o seu fluxo em
+  secretária (atender, os recados e os lembretes no ar, DEC-110 e DEC-111; a agenda só pelo Projeto, sem Google no n8n, DEC-114), cada uma com o seu fluxo em
   `docs/fluxo/`, o seu manual e as suas travas; uma missão nova só é construída depois de o Jean aprovar o fluxo dela.
   No fim de cada missão, ela sugere o que melhorar no manual, e o que o Jean aprovar vira um bloco pronto que ele manda
   ao orquestrador, para o PR (DEC-092, DEC-112). A construção da Fase 2 terminou (DEC-112); o que segue são os testes

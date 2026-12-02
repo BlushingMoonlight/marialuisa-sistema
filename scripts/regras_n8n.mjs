@@ -13,8 +13,8 @@ export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_con
 // A busca de empresas (DEC-108): o 07 é o único que chama a SerpAPI, com a credencial dela, e o 18 só chama o 07.
 export const BUSCA = '07 - Sistema - Buscar empresas';
 export const CREDENCIAL_BUSCA = 'SerpAPI (busca de empresas)';
-// A agenda do Jean (DEC-102, DEC-111): o 53 é o único que chama o Google, com a credencial dele (trava 40).
-export const CREDENCIAL_AGENDA = 'Google Agenda (Maria Luísa)';
+// Sem Google no n8n dela (DEC-114): a agenda do Jean só passa pelo conector dele, no Projeto. O endereço do Google
+// não está em hosts_permitidos.json, e nenhuma credencial do Google entra em scripts/credenciais.json (trava 40).
 const numero = w => Number((String(w.name || '').match(/^(\d{2}) - /) || [])[1]);
 const textoDe = n => JSON.stringify(n.parameters || {});
 
@@ -29,9 +29,9 @@ export function perigos(w) {
   const out = [];
   const num = numero(w);
   const s = w.settings || {};
-  // Só os 10 comandos ficam "Available in MCP": os 10 a 16, o 19 ("mudar janela"), o 50 ("lembrete") e o 51
-  // ("confirmar marcação"), os da lista fechada do ADR 0009 (trava 15, DEC-094, DEC-111).
-  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19 || num === 50 || num === 51)) out.push('"Available in MCP" fora dos 10 a 16, do 19, do 50 e do 51 (trava 15)');
+  // Só os 9 comandos ficam "Available in MCP": os 10 a 16, o 19 ("mudar janela") e o 50 ("lembrete"), os da lista
+  // fechada do ADR 0009 (trava 15, DEC-094, DEC-111; o 51, "confirmar marcação", saiu com a DEC-114).
+  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19 || num === 50)) out.push('"Available in MCP" fora dos 10 a 16, do 19 e do 50 (trava 15)');
   // Guardar execuções põe no n8n o que passou por elas (o código do lote, o texto das conversas): o vigia desliga
   // (trava 14, DEC-080).
   // Só o valor que está lá e não é o "não guardar": a ausência no vivo é conferida no git (conferir_n8n.mjs).
@@ -57,20 +57,9 @@ export function perigos(w) {
     if (num !== 7 && /serpapi\.com/i.test(txt)) out.push(`o nó "${n.name}" chama a SerpAPI fora do 07`);
     for (const c of Object.values(n.credentials || {})) if (c && c.name === CREDENCIAL_BUSCA && num !== 7) out.push(`o nó "${n.name}" usa a credencial da busca fora do 07`);
     if (num === 18) for (const c of Object.values(n.credentials || {})) if (c && c.name !== CREDENCIAL_LEITURA) out.push(`o 18 usa outra credencial: "${c.name}"`);
-    // O Google (a agenda do Jean) só no 53, e o 53 não usa o banco para gravar: só lê as regras (trava 40).
-    if (num !== 53 && /googleapis\.com/i.test(txt)) out.push(`o nó "${n.name}" chama o Google fora do 53`);
-    for (const c of Object.values(n.credentials || {})) if (c && c.name === CREDENCIAL_AGENDA && num !== 53) out.push(`o nó "${n.name}" usa a credencial da agenda fora do 53`);
-    if (num === 53 && /postgres/i.test(n.type || '') && String((n.parameters || {}).query || '').trim() !== 'SELECT ml.agenda_regras() AS r;')
-      out.push(`o nó "${n.name}" do 53 faz no banco outra coisa que ler as regras da agenda (trava 40)`);
-    // No 53, só a leitura de livre e ocupado, a criação da agenda dela e o evento nela: nunca a lista de eventos da
-    // agenda principal (trava 40).
-    if (num === 53 && n.type === 'n8n-nodes-base.httpRequest') {
-      const u = String((n.parameters || {}).url || '');
-      if (!(u === 'https://www.googleapis.com/calendar/v3/freeBusy' || u === 'https://www.googleapis.com/calendar/v3/calendars'
-            || /^=https:\/\/www\.googleapis\.com\/calendar\/v3\/calendars\/\{\{.*\}\}\/events$/.test(u)) || /primary/.test(u)
-          || String((n.parameters || {}).method || 'GET') !== 'POST')
-        out.push(`o nó "${n.name}" do 53 chama o Google fora das três chamadas permitidas (trava 40)`);
-    }
+    // Nenhum Google no n8n dela (DEC-114, trava 40): nem o endereço, nem uma credencial do Google.
+    if (/googleapis\.com|accounts\.google\.com|oauth2\.googleapis/i.test(txt)) out.push(`o nó "${n.name}" chama o Google: a agenda do Jean só passa pelo Projeto (trava 40)`);
+    for (const [t, c] of Object.entries(n.credentials || {})) if (/google|oAuth2Api/i.test(t) || /google/i.test((c && c.name) || '')) out.push(`o nó "${n.name}" usa uma credencial do Google ou OAuth2: a agenda do Jean só passa pelo Projeto (trava 40)`);
     // As duas consultas do 18 são fixas (DEC-066): o contato da "Ler conversa" vai só como parâmetro.
     if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim()))
       out.push(`o nó "${n.name}" do 18 tem uma consulta fora das duas leituras`);

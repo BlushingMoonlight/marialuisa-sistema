@@ -1,12 +1,11 @@
 {
-  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. A Evolution dela é outro serviço do Dokploy, numa rede separada da do n8n: o n8n a chama pelo domínio automático, com HTTPS (DEC-080). A SerpAPI (serpapi.com) é a busca de empresas, só no 07 (DEC-100, DEC-108). O Google (www.googleapis.com) é a agenda do Jean, só no 53: livre e ocupado e a agenda \"Maria Luísa\" (DEC-102, DEC-111).",
+  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. A Evolution dela é outro serviço do Dokploy, numa rede separada da do n8n: o n8n a chama pelo domínio automático, com HTTPS (DEC-080). A SerpAPI (serpapi.com) é a busca de empresas, só no 07 (DEC-100, DEC-108).",
   "hosts": [
     "token.actions.githubusercontent.com",
     "ml-evolutionapi-7ab61e-187-127-49-110.sslip.io",
     "api.resend.com",
     "api.anthropic.com",
     "api.openai.com",
-    "serpapi.com",
-    "www.googleapis.com"
+    "serpapi.com"
   ]
 }

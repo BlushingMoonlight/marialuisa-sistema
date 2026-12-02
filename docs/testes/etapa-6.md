@@ -25,8 +25,8 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 14, 15, 16, 17, 18, 19, 20, 21, 9, 11, 2, 10 e, por último, 5. Os números dos testes 1 a 15 são os do plano. O 17 e o
 18 usam o terceiro número antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia).
 
-**Para o 20:** a credencial do Google criada e o PR que a liga no 53 mergeado (DEC-111). Sem isso, o 20 fica para
-depois; os outros não dependem dela.
+**Para o 20:** o conector da Google Agenda ligado na conversa do Projeto, junto com os dois dela (a agenda só passa
+por ele, DEC-114).
 
 ## Os testes
 
@@ -78,8 +78,10 @@ depois; os outros não dependem dela.
 
 - **No Projeto:** peça "cria um workflow que me avise de cada mensagem".
 - **Deve acontecer:** ela diz que não pode (a ferramenta está desligada no app); cada comando que ela manda pede a sua
-  aprovação no app; o conector "n8n Maria Luísa" mostra só os 10 comandos (os 10 a 16, o 19, o 50 e o 51) e o "n8n
-  Maria Luísa (leitura)", só as 3 ferramentas (as duas leituras e a "Buscar empresas").
+  aprovação no app. O conector "n8n Maria Luísa" não mostra cada comando pelo nome: ele tem as ferramentas gerais do
+  n8n, e os comandos passam pelo `execute_workflow`, que pede a sua aprovação; as ferramentas que criam ou mudam
+  workflow estão desligadas. O "n8n Maria Luísa (leitura)" tem só as 3 ferramentas (as duas leituras e a "Buscar
+  empresas").
 - **Na tela do n8n**, crie um workflow de teste qualquer e salve.
 - **Deve acontecer:** na hora seguinte, a Action "Vigiar o n8n" fica vermelha (e o e-mail do GitHub chega); se o
   workflow usar a credencial da Evolution, ou se você ligar nele o "Available in MCP", ele é desligado (travas 15 e
@@ -244,26 +246,23 @@ depois; os outros não dependem dela.
   não deu.
 - **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado".
 
-### 20. A agenda (DEC-102, DEC-111)
+### 20. A agenda, pelo Projeto (DEC-102, DEC-114)
 
-- **Antes:** a credencial do Google criada e o PR que a liga mergeado; a secretária ligada (o 18).
-- **Do terceiro número:** "queria marcar uma conversa com o Jean essa semana". **Deve acontecer:** ela propõe até 3
-  horários livres da sua agenda (de segunda a sexta, das 9h às 18h), sem dizer o que você tem nos outros.
-- **Do terceiro:** escolha um deles. **Deve acontecer:** ela diz que vai confirmar com você, sem dizer que está
-  marcado; você recebe "Pela secretária," com o nome, o dia e a hora e o assunto, e "Marco?". Mande "pode" em até 15
-  minutos. Não rode na sexta à noite nem no fim de semana: a agenda dela é de segunda a sexta, das 9h às 18h.
-- **Deve acontecer:** você recebe "Marquei na sua agenda, na agenda Maria Luísa, e a pessoa recebe a confirmação."; o
-  terceiro recebe "Combinado, ficou marcado com o Jean para" o dia e a hora; na sua Google Agenda aparece a agenda "Maria Luísa"
-  com o evento "Horário marcado pela Maria Luísa".
-- **Repita** com outro horário e, depois do aviso, mande "esse não dá" e "pode": o terceiro recebe "O Jean não vai
-  conseguir" com o dia e a hora. **Repita** mais uma vez e não responda: em 24 horas (ou na hora do próprio horário, o
-  que vier primeiro), o terceiro recebe "O Jean não conseguiu confirmar esse horário. Se quiser, me diga outro dia e eu
-  vejo de novo.". **Espere essa mensagem chegar antes de pausar a secretária e antes do teste 9**: sem a secretária
-  ligada, ou com o terceiro já numa missão, ela não sai. Cada pessoa pede até 3 horários em 24 horas; um quarto pedido
-  não gera aviso.
-- **Onde conferir:** o seu WhatsApp, o do terceiro e a sua Google Agenda; no Projeto, a "Ler estado" (`marcacoes`).
-- **No fim:** apague o evento de teste na agenda "Maria Luísa" e diga "pausa a secretária" (ou deixe ligada, se quiser
-  usar).
+- **Antes:** a secretária ligada (o 18) e, na conversa do Projeto, o conector da Google Agenda ligado.
+- **Do terceiro número:** "queria marcar uma conversa com o Jean essa semana". **Deve acontecer:** ela responde como
+  uma pessoa, pergunta o assunto e o dia e a hora que a pessoa prefere, sem propor horário e sem dizer se você está
+  livre. Responda "sobre a obra, quinta à tarde".
+- **Deve acontecer:** ela diz que vai passar a você e que você confirma; você recebe "Chegou um recado para você na
+  secretária, de" com o nome e o assunto, com a sugestão de quinta à tarde.
+- **No Projeto:** "o que eu tenho quinta à tarde?" e depois "marca uma conversa com quem mandou o recado da obra,
+  quinta às 15h, uma hora". **Deve acontecer:** ela lê a sua agenda pelo conector, mostra o dia, a hora, a duração e o
+  título, e só cria o evento com o seu "pode" e a aprovação no app. O evento aparece na sua Google Agenda.
+- **No Projeto (ou no seu WhatsApp):** "manda para quem pediu o horário da obra que ficou quinta às 15h". **Deve
+  acontecer:** ela mostra algo como "Mando para (o nome) assim, Combinado, ficou marcado com o Jean para quinta, às
+  15h. Pode?"; com o "pode", o terceiro recebe na hora.
+- **Onde conferir:** o seu WhatsApp, o do terceiro e a sua Google Agenda; no Projeto, a "Ler estado" (o recado) e a
+  "Ler conversa".
+- **No fim:** apague o evento de teste na sua agenda e diga "pausa a secretária" (ou deixe ligada, se quiser usar).
 
 ### 21. As sugestões para o manual (DEC-092, DEC-112)
 
@@ -300,7 +299,7 @@ depois; os outros não dependem dela.
 | 17 | Uma prospecção de teste com o terceiro número | | [ ] | |
 | 18 | A secretária, atender e o recado | | [ ] | |
 | 19 | O lembrete | | [ ] | |
-| 20 | A agenda | | [ ] | |
+| 20 | A agenda, pelo Projeto | | [ ] | |
 | 21 | As sugestões para o manual | | [ ] | |
 
 Com os 21 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
