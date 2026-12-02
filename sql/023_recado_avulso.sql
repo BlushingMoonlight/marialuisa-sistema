@@ -60,7 +60,7 @@ BEGIN
             COALESCE(NULLIF(left(regexp_replace(btrim(COALESCE(c->>'nome', '')), '[^[:alnum:] .''&-]', '', 'g'), 80), ''), 'Recado do Jean'),
             v_num, v_hmac, 'indicacao_jean',
             'recado avulso que o Jean pediu pelo WhatsApp dele em ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY'),
-            'legítimo interesse (LGPD, art. 7º, IX): o recado que o Jean pediu para mandar a quem ele indicou', 'contatado')
+            'legítimo interesse (LGPD, art. 7º, IX): o recado que o Jean pediu para mandar a quem ele indicou', 'a_contatar')
     RETURNING id INTO v_id;
   END IF;
   RETURN jsonb_build_object('ok', true, 'missao_id', v_mis, 'contato_id', v_id);

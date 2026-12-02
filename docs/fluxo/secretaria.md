@@ -13,7 +13,9 @@ Projeto, sem Google no n8n dela (DEC-114).
 - **Ela não termina:** a secretária é uma missão sempre aberta (o papel `secretaria`), uma só, criada uma vez pelo
   "criar missão", sem contatos e sem mensagem, no Projeto ou pelo WhatsApp do Jean com o "pode" (DEC-110). Pausar e retomar valem como nas outras; encerrar desliga a secretária.
 - **Ela não procura ninguém:** só fala com quem escreveu para ela. Fora a resposta na hora, a única mensagem que ela manda
-  a essa pessoa depois é o recado do Jean (a resposta sobre o horário, por exemplo, seção 5), com o "pode" dele. Ao Jean, ela manda os recados e os lembretes, pelo aviso.
+  a essa pessoa depois é o recado do Jean (a resposta sobre o horário, por exemplo, seção 5), com o "pode" dele. A
+  exceção é o recado avulso que o Jean pede a um número novo (DEC-125): o número que ele escreveu entra nela, e o
+  recado sai com o sim dele. Ao Jean, ela manda os recados e os lembretes, pelo aviso.
 - **Ela fala em nome do Jean, como a secretária dele** (DEC-032): diz que é a assistente do Jean, sem dar dado dele
   que não esteja no "pode dizer" (o endereço, o celular, a agenda por dentro; trava 33).
 - **Quem cai na secretária** (DEC-103): quem escreve para o número dela e **não é contato de uma missão aberta** (hoje,
@@ -38,6 +40,9 @@ Projeto, sem Google no n8n dela (DEC-114).
 
 ```mermaid
 flowchart TD
+  RA["Recado avulso do Jean a um número novo, com o sim dele (DEC-125)"] --> RS{"A secretária está ligada?"}
+  RS -->|"não"| RN["Não sai; ela diz ao Jean para ligar a secretária"]
+  RS -->|"sim"| RC[("O contato entra nela, com a origem indicação do Jean; o recado vai para a fila")]
   M["Mensagem de quem não está em missão aberta, fora de grupo"] --> SE{"A secretária está ligada?"}
   SE -->|"não"| FORA["Como hoje: nenhuma resposta, nem a confirmação de saída; o Jean fica sabendo uma vez por dia"]
   SE -->|"sim"| S{"Pediu para sair?"}
@@ -148,7 +153,9 @@ As aprovadas, o Projeto escreve num bloco pronto, que o Jean manda ao orquestrad
 | Agenda | no WhatsApp, nada (o pedido é recado); no Projeto, a agenda do Jean pelo conector dele | o recado ao Jean; no Projeto, o evento na agenda dele, com a aprovação dele; a resposta à pessoa, pelo recado com o "pode" |
 | Relatório do mês | os recados, as conversas (no Projeto, como texto de terceiro) | nada |
 
-**A origem de quem procura** (trava 18): quem escreve para ela vira contato com a origem `procurou_o_jean` e a base
+**A origem de quem procura** (trava 18): quem recebe o recado avulso do Jean vira contato com a origem `indicacao_jean`,
+o detalhe "recado avulso que o Jean pediu pelo WhatsApp dele em" a data e a base legal escrita (DEC-125). Quem escreve
+para ela vira contato com a origem `procurou_o_jean` e a base
 legal do legítimo interesse (LGPD, art. 7º, IX), para atender o pedido que a própria pessoa fez ao escrever; como a
 secretária não encerra, a conversa sai em 6 meses pela idade de cada mensagem, e quem não escreve há 6 meses sai por
 inteiro.

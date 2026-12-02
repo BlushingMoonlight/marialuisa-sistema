@@ -18,7 +18,7 @@ BEGIN
   ASSERT (r->>'ok')::boolean, 'o recado avulso não saiu: ' || r::text;
   SELECT id INTO k FROM ml.contatos WHERE numero_hmac = (SELECT x FROM h WHERE n = 1);
   ASSERT (SELECT missao_id = s AND origem = 'indicacao_jean' AND origem_detalhe LIKE 'recado avulso%' AND base_legal LIKE 'legítimo interesse%' AND ativo
-          FROM ml.contatos WHERE id = k), 'o contato do recado sem a origem';
+          AND estado = 'a_contatar' FROM ml.contatos WHERE id = k), 'o contato do recado sem a origem (ou já contatado antes de sair)';
   ASSERT (SELECT count(*) FROM ml.mensagens m JOIN ml.lotes l ON l.id = m.lote_id
           WHERE m.contato_id = k AND m.estado = 'na_fila' AND l.tipo = 'recado' AND l.liberado) = 1, 'o recado não ficou na fila, liberado';
   -- O mesmo recado de novo, logo depois: não sai duas vezes (trava 35).
@@ -34,6 +34,15 @@ BEGIN
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Outra','numero','11 98765-' || '0714','numero_hmac',(SELECT x FROM h WHERE n = 4),'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   r := ml.comando_criar_missao('{"tipo_lote": "recado"}', jsonb_build_array(jsonb_build_object('numero', '11 98765-' || '0714', 'numero_hmac', (SELECT x FROM h WHERE n = 4))), 'Oi');
   ASSERT r->'recusas'->0->>'motivo' = 'ja_em_missao_ativa', 'mandou para quem está noutra missão: ' || r::text;
+  -- Quem já estava na secretária, inativo, é reaberto, sem linha nova.
+  UPDATE ml.contatos SET ativo = false WHERE id = k;
+  UPDATE ml.mensagens SET estado = 'enviada' WHERE contato_id = k;
+  r := ml.comando_criar_missao('{"tipo_lote": "recado"}', um, 'Oi de novo');
+  ASSERT (r->>'ok')::boolean AND (SELECT count(*) FROM ml.contatos WHERE numero_hmac = (SELECT x FROM h WHERE n = 1)) = 1
+         AND (SELECT ativo FROM ml.contatos WHERE id = k), 'não reabriu o mesmo contato: ' || r::text;
+  -- O grupo não recebe recado avulso.
+  r := ml.comando_criar_missao('{"tipo_lote": "recado"}', jsonb_build_array(jsonb_build_object('tipo', 'grupo', 'numero', '11 98765-' || '0715', 'numero_hmac', (SELECT x FROM h WHERE n = 6))), 'Oi');
+  ASSERT r->'recusas'->0->>'motivo' = 'tipo_invalido', 'mandou recado avulso a um grupo: ' || r::text;
   -- Um número de cada vez; e o número que não é telefone.
   ASSERT ml.comando_criar_missao('{"tipo_lote": "recado"}', um || um, 'Oi')->>'motivo' = 'um_numero_por_recado', 'mandou para dois de uma vez';
   r := ml.comando_criar_missao('{"tipo_lote": "recado"}', jsonb_build_array(jsonb_build_object('numero', '123', 'numero_hmac', (SELECT x FROM h WHERE n = 5))), 'Oi');
