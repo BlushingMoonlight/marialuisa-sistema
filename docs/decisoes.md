@@ -4,7 +4,64 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-097**.
+Próximo número livre: **DEC-100**.
+
+## DEC-099 — A mesma ordem não roda duas vezes, e o acerto da missão 1
+
+02/12/2026. Decisão do Jean de 02/12/2026, depois de um recado entrar duas vezes na missão 1.
+
+- **A trava da ordem repetida (trava 35):**
+  - pelo WhatsApp, a mesma ordem já feita nos últimos 30 minutos não volta a esperar o "pode" nem roda de novo, e ela
+    diz "Esse eu já mandei" (`ml.chave_da_ordem`: no "criar missão", a mensagem, sem os sinais, os contatos, a origem
+    e o objetivo; nos outros, todos os campos);
+  - pelo WhatsApp e pelo Projeto, a mesma mensagem aos mesmos contatos, nos últimos 30 minutos, é recusada com
+    `mensagem_repetida` no "criar missão". Para repetir de propósito, o Jean muda a mensagem.
+- **A missão 1, no Merge (`sql/010`):**
+  - o recado repetido (o segundo igual, das 02:59 em UTC) sai da fila como descartado, com o motivo `repetida`;
+  - a rodada nova que o Jean mandou de madrugada, com a missão em andamento, passa a contar como recado;
+  - os dois recados que ficaram saem na hora, um depois do outro, com o "digitando...";
+  - se a missão estiver pausada, ela volta a andar.
+
+## DEC-098 — Ela fala com o Jean como uma pessoa, e sem dois-pontos nem travessão
+
+02/12/2026. Decisão do Jean de 02/12/2026.
+
+- **Com o Jean, como uma pessoa, curta e natural, sem molde.** O 17 escreve o pedido do "pode" a partir dos campos,
+  como "Mando para Paulo assim, Oi Paulo, voltei. Pode?" (exemplo inventado), sem contagem, número interno de
+  contato, "(s)" nem texto de sistema; os contatos aparecem pelo nome. Depois de fazer, diz o que fez ("Mandei!",
+  "Pausei a missão.") e, se a ordem já foi feita, "Esse eu já mandei". Nunca fala em "fila" com o Jean. **Muda a
+  DEC-085** na parte do pedido do "pode" (que listava os contatos com os 4 últimos dígitos do número); o número que
+  termina em tal fica só na lista dos que ela não responde, onde é o único jeito de saber qual é.
+- **Sem dois-pontos, travessão (—), meia-risca (–), aspas angulares («») e reticências (…) em nenhuma mensagem dela**,
+  com o Jean ou com os contatos. Dois-pontos e travessão viram vírgula, as aspas angulares viram aspas comuns, as
+  reticências viram ponto; a hora (08:00) e o endereço (https://) ficam como estão. Quem garante é o servidor: a
+  `ml.limpar_sinais` na fila (o texto limpo é o que sai e o que fica gravado) e a mesma regra nos nós "Tirar os sinais"
+  do 17 e "Montar o aviso" do 30. O manual e as regras da IA (o 17 e o 21) dizem o mesmo.
+- **"Mandei!" só do que saiu** (DEC-081): o 17 lê quantas mensagens da ordem saíram (`ml.envios_da_ordem`) antes de
+  responder.
+
+## DEC-097 — O que o Jean manda é cumprido na hora, e o "pode" não tem código
+
+02/12/2026. Decisão do Jean de 02/12/2026, que manda nas DEC-098 e DEC-099. **Substitui a parte do código da DEC-061,
+da DEC-085, da DEC-094 e da trava 29** (o pedido citava a DEC-063, que é sobre a retenção de dados; o código das
+ordens estava nestas).
+
+- **Não existe fila nem espera para ordem do Jean.** A única espera é o "digitando...", proporcional ao tamanho
+  (DEC-093). O recado, o agradecimento e qualquer mensagem que ele manda, pelo WhatsApp ou pelo Projeto, saem na hora,
+  sem a janela; o recado nasce liberado, mesmo numa missão com "aprovar antes", porque ele já o viu e confirmou. **A
+  janela vale só para o que ela faz por conta própria:** a primeira mensagem de uma missão nova, a rodada nova e o
+  lembrete (`ml.sai_na_hora`). **Muda a DEC-093** na lista da iniciativa (o recado e o agradecimento saíram dela).
+- **Na hora mesmo:** o 10, o 12 e o 19 chamam o 22 ("Enviar agora") logo depois do comando, sem esperar a rodada do
+  minuto; o 22 manda uma de cada vez, da mais velha para a mais nova, então dois recados ao mesmo contato saem um
+  depois do outro, na mesma rodada (a uma por contato da DEC-093 saiu).
+- **O "pode" sem código:** para confirmar, basta "pode" (ou "sim", "manda", "pode mandar"). Fica uma ordem esperando
+  de cada vez, por 15 minutos; uma nova descarta a anterior, e o "pode" confirma a última
+  (`ml.confirmar_ultima_ordem`). Continua só o número exato do Jean, em conversa individual, sem mensagem encaminhada.
+  O que espera o "pode" e o que roda na hora não muda.
+- **Risco, escrito:** sem o código, um "pode" solto (respondendo a outra conversa, por exemplo) confirma a última
+  ordem, se ela ainda estiver dentro dos 15 minutos. Por isso o pedido do "pode" mostra tudo o que vai a terceiros,
+  a ordem vale só 15 minutos, e uma ordem nova descarta a anterior.
+
 
 ## DEC-096 — O texto cru das instruções do Projeto, para colar
 
@@ -25,7 +82,7 @@ Próximo número livre: **DEC-097**.
 missões").
 
 - **Só o número exato do Jean, em conversa individual** (DEC-061; o 20 confere antes de chamar o 17), pode perguntar
-  como estão as missões ("como estão as coisas?") e o que um contato respondeu ("e o Kevin?").
+  como estão as missões ("como estão as coisas?") e o que um contato respondeu ("e o Paulo?").
 - **As mesmas leituras do 18** (`ml.ler_estado` e `ml.ler_conversa`), só leitura e **sem código**: perguntar não envia
   nada a ninguém nem muda nada. Para responder, a IA do 17 recebe o estado de agora **sem nada que veio de terceiros**
   (sem o texto das mensagens, sem as condições tiradas delas e sem o texto e as citações dos pareceres), marcado como
@@ -50,10 +107,13 @@ missões").
   recusa não muda nada. O resultado vai para os últimos comandos.
 - **Ao mudar, a fila da missão é reavaliada na hora:** as mensagens dela na fila voltam para a frente, e o 22 as pega
   na rodada seguinte; o que couber na janela nova sai pela fila normal, com todas as travas.
-- **Pelo WhatsApp do Jean (o 17), pede o "pode" e o código** (trava 29), porque solta mensagens da fila. A mensagem do
+- **Pelo WhatsApp do Jean (o 17), pede o "pode"** (trava 29; sem o código desde a DEC-097), porque solta mensagens da fila. A mensagem do
   "pode" diz a missão, a janela nova e que o que couber sai na hora.
 
 ## DEC-093 — A janela limita só a iniciativa dela, e ela responde no tempo de uma pessoa
+
+**Mudada pela DEC-097:** o recado e o agradecimento são ordem do Jean e saem na hora; a uma por contato em cada
+rodada deu lugar ao 22 mandando uma de cada vez.
 
 02/12/2026. Decisão do Jean de 01 e 02/12/2026, depois da missão 1. **Muda a DEC-026 e a DEC-031** na parte da
 resposta: a janela do Jean e o horário do contato passam a valer só para o que ela manda por iniciativa própria.
@@ -226,7 +286,8 @@ qualquer uma por DEC nova.
 ## DEC-085 — As ordens do Jean pelo WhatsApp (o 17) e a IA num workflow só (o 06)
 
 **Completada pela DEC-087:** o "pedir parecer" pelo WhatsApp roda na hora, pelo 14. **O limite "pelo WhatsApp, ela não
-lê o estado" foi substituído pela DEC-095; o "mudar janela" (DEC-094) também espera o código.**
+lê o estado" foi substituído pela DEC-095; o "mudar janela" (DEC-094) também espera o "pode". A parte do código saiu
+pela DEC-097, e o pedido do "pode" passou a ser escrito como uma pessoa, pela DEC-098.**
 
 02/12/2026. Escolhas do Claude ao construir o PR 3 da entrega 3 (DEC-080, DEC-083); o Jean pode mudar qualquer uma por
 DEC nova.
@@ -840,6 +901,8 @@ credencial do n8n e no Bitwarden. A chave é trocada depois dos testes do passo 
 Resend.
 
 ## DEC-061 — O número do Jean
+
+**A parte do código saiu pela DEC-097:** o "pode" confirma a última ordem, sem código, em 15 minutos.
 
 01/12/2026. Pedido do Jean; o desenho é proposta do Claude. O código de 15 minutos e o aviso "ordem sua não
 reconhecida" foram aprovados pelo Jean (DEC-068).

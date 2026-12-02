@@ -4,8 +4,8 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Enviar (22)\n\nA cada minuto, até 5 mensagens da fila, uma por contato (as de um mesmo contato saem uma por rodada, na ordem, DEC-093). ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu, DEC-093) e pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: manda pela instância dela, com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos, proporcional ao tamanho, DEC-093); a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **reescrever**: a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu); o 21 escreve de novo, com a conversa atual.",
-        "height": 360,
+        "content": "## Enviar (22)\n\nA cada minuto e na hora em que o 10, o 12 ou o 19 chamam (\"Enviar agora\", a ordem do Jean, DEC-097), até 5 mensagens da fila, da mais velha para a mais nova. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu nem para a ordem do Jean, DEC-093 e DEC-097), tira os sinais que ela não usa (ml.limpar_sinais, DEC-098) e confere pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: \"Uma de cada vez\" manda pela instância dela, com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos), e só depois passa à seguinte, para a ordem não trocar; a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **reescrever**: a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu); o 21 escreve de novo, com a conversa atual.",
+        "height": 440,
         "width": 520
       },
       "id": "702fd43d-9879-49cc-a001-fbce3f727261",
@@ -112,7 +112,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
+        880,
         80
       ],
       "credentials": {
@@ -128,7 +128,7 @@
         "operation": "executeQuery",
         "query": "SELECT ml.marcar_enviada($1::bigint);",
         "options": {
-          "queryReplacement": "={{ [ $('Enviar?').item.json.mensagem_id ] }}"
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id ] }}"
         }
       },
       "id": "922fdb90-d0c4-4c4f-992f-8dd4a6eeae02",
@@ -136,7 +136,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        880,
+        1100,
         0
       ],
       "credentials": {
@@ -151,7 +151,7 @@
         "operation": "executeQuery",
         "query": "SELECT ml.falha_no_envio($1::bigint) AS retida, $2 AS missao_id;",
         "options": {
-          "queryReplacement": "={{ [ $('Enviar?').item.json.mensagem_id, String($('Enviar?').item.json.missao_id || '') ] }}"
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, String($('Uma de cada vez').item.json.missao_id || '') ] }}"
         }
       },
       "id": "28a801ea-8965-4b16-b6f8-624db2b0781e",
@@ -159,7 +159,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        880,
+        1100,
         180
       ],
       "credentials": {
@@ -199,7 +199,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1100,
+        1320,
         180
       ]
     },
@@ -261,7 +261,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1320,
+        1540,
         180
       ]
     },
@@ -476,6 +476,40 @@
         660,
         540
       ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "motivo",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "b5b6cb46-437a-4682-afe9-fc99e667dfa5",
+      "name": "Enviar agora",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "a751e99c-8b7d-454a-8e51-18ba308f5921",
+      "name": "Uma de cada vez",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        100
+      ]
     }
   ],
   "connections": {
@@ -515,7 +549,7 @@
       "main": [
         [
           {
-            "node": "Mandar pelo WhatsApp",
+            "node": "Uma de cada vez",
             "type": "main",
             "index": 0
           }
@@ -561,7 +595,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Retida?": {
@@ -587,6 +627,51 @@
         ],
         []
       ]
+    },
+    "Enviar agora": {
+      "main": [
+        [
+          {
+            "node": "Pegar a fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uma de cada vez": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Mandar pelo WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar enviada": {
+      "main": [
+        [
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: falha no envio": {
+      "main": [
+        [
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -596,6 +681,7 @@
     "saveManualExecutions": false,
     "timezone": "America/Sao_Paulo",
     "availableInMCP": false,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "callerPolicy": "workflowsFromSameOwner"
   }
 }

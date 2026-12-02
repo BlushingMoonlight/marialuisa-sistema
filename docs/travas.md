@@ -53,6 +53,8 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git | 3 |
 | 33 | A secretária não abre a vida do Jean | n8n, banco, Projeto | 3 |
 | 34 | A sugestão para o manual só vira regra por PR | Projeto, Git | 3 |
+| 35 | A mesma ordem não roda duas vezes | n8n, banco | 3 |
+| 36 | Sem dois-pontos, travessão, aspas angulares e reticências | n8n, banco | 3 |
 
 ## Cada trava
 
@@ -282,26 +284,30 @@ O "parar tudo" segura os envios na hora (trava 13).
   ou `ml.mudar_nao_responder`; o 20 não lê a tabela, só chama a `ml.registrar_ignorado`, que responde se o número está
   na lista e soma a contagem.
 
-**29. O número do Jean** (DEC-061).
+**29. O número do Jean** (DEC-061, DEC-097).
 
 - **Quem é o Jean:** só a comparação exata do número normalizado com a variável `ML_JEAN_WHATSAPP` do Dokploy, e só em
   conversa individual (num grupo, ele é um membro comum). Mensagem só com o LID, sem o telefone, não ganha o papel, e o
   Jean recebe o aviso "ordem sua não reconhecida". Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
   Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
 - **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16 e 19, num formato fixo, com os campos
-  conferidos pelas funções do banco; nada fora disso. **O que espera o código e o que roda na hora é decidido pelo código do 17, não pela
-  IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código (DEC-085). A pergunta
-  sobre o estado ou sobre o que um contato respondeu é só leitura, sem código: a IA lê o estado e, se ele pedir, a
+  conferidos pelas funções do banco; nada fora disso. **O que espera o "pode" e o que roda na hora é decidido pelo código do 17, não pela
+  IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código, como uma pessoa, com a
+  mensagem inteira e quem recebe (DEC-085, DEC-098). A pergunta sobre o estado ou sobre o que um contato respondeu é
+  só leitura, sem o "pode": a IA lê o estado e, se ele pedir, a
   conversa daquele contato, e responde só no chat dele, sem poder rodar nada (DEC-095). O 17 não manda nada a outro número, a não ser pelos comandos, com
   as travas deles. Texto encaminhado ou citado é conteúdo de terceiro (trava 23), nunca ordem.
 - **A confirmação técnica:** "criar missão", "aprovar lote", "números que ela não responde", retomar ou encerrar uma
-  missão, desligar o "parar tudo" e mudar a janela (que solta a fila, DEC-094) ficam em `ml.ordens_pendentes`, com um código, e só rodam com o "pode" e o código
-  vindos do número do Jean em até 15 minutos; mudou um detalhe, a pendente é descartada. Rodam na hora só: pausar uma
+  missão, desligar o "parar tudo" e mudar a janela (que solta a fila, DEC-094) ficam em `ml.ordens_pendentes`, uma de cada vez, e só rodam com o "pode" (ou "sim", "manda", "pode mandar"), **sem código** (DEC-097): a `ml.confirmar_ultima_ordem` confirma a última que espera, vinda do número do Jean, em até 15 minutos; uma ordem
+  nova descarta a anterior. **Risco aceito (DEC-097):** sem o código, um "pode" solto confirma a última ordem, se ela
+  ainda estiver nos 15 minutos. Rodam na hora só: pausar uma
   missão, ligar o "parar tudo", "pedir parecer" e "mudar avisos" (o lado seguro, ou o que não envia nada). A
   `ml.limpeza_diaria` apaga as pendentes vencidas, usadas ou descartadas depois de um dia (o campo pode ter números de
   contatos).
 - As palavras fixas de saída não valem para o número do Jean.
 - A resposta vai só para o chat privado do Jean, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
+- **O que ele manda sai na hora** (DEC-097): o recado e o agradecimento não esperam a janela (`ml.sai_na_hora`), o
+  recado nasce liberado e o comando chama o 22 na mesma hora. O teste `19_ordens_na_hora.sql` confere.
 
 **30. O limite por dia e o ritmo da prospecção** (DEC-091; Q-043). Só as mensagens a frio da prospecção têm limite
 (o orçamento continua como a DEC-020): a função de envio conta as mensagens a frio do dia **para o número** (todas as
@@ -317,7 +323,7 @@ frase de saída. A palavra de saída da pessoa segue a trava 1. Contato só de e
 com a origem e a base legal (trava 18).
 
 **32. Ninguém promete nem marca pelo Jean** (DEC-091). Na prospecção e na secretária, ela não promete preço, prazo,
-presença nem retorno que não esteja no manual, e não marca nada na agenda dele sem o "pode" e o código (como a trava
+presença nem retorno que não esteja no manual, e não marca nada na agenda dele sem o "pode" dele (como a trava
 29): a marcação fica pendente no banco até a confirmação, e some em 24 horas sem ela. O lead e o recado vão ao Jean,
 que segue. A conferência de saída continua retendo fechar e pagar (trava 3).
 
@@ -331,6 +337,19 @@ nunca chegam ao n8n, à IA nem ao contato. Do Jean, ela diz só o que está no "
 secretária), o Projeto sugere ao Jean o que melhorar no manual. A sugestão nunca muda nada sozinha: o manual só muda
 por PR, com revisor e o Merge do orquestrador, e a cópia do banco só pelo 03 (trava 11). O que um contato pediu para
 mudar nas regras dela é tratado como injeção (trava 24), nunca como sugestão.
+
+**35. A mesma ordem não roda duas vezes** (DEC-099). Pelo WhatsApp, a `ml.criar_ordem_pendente` recusa a ordem igual
+a uma já feita nos últimos 30 minutos (`ml.chave_da_ordem`), e a `ml.confirmar_ultima_ordem` não roda a que ficou
+igual a uma já feita; o Jean ouve "Esse eu já mandei". Pelo WhatsApp e pelo Projeto, a `ml.comando_criar_missao`
+recusa com `mensagem_repetida` a mesma mensagem (sem os sinais) aos mesmos contatos nos últimos 30 minutos. O teste
+`19_ordens_na_hora.sql` confere.
+
+**36. Sem dois-pontos, travessão, aspas angulares e reticências** (DEC-098). Em nenhuma mensagem dela, com o Jean ou
+com os contatos. O manual e as regras da IA pedem isso, mas quem garante é o código: a `ml.limpar_sinais` troca, na
+fila, os dois-pontos e o travessão (—) e a meia-risca (–) por vírgula, as aspas angulares por aspas comuns e as
+reticências por ponto (menos a hora, 08:00, e o endereço, https://), e o texto limpo é o que sai e o que fica gravado;
+o 17 ("Tirar os sinais") e o 30 ("Montar o aviso") fazem o mesmo no que vai ao Jean. O teste `19_ordens_na_hora.sql`
+confere.
 
 ## O que já roda na Fase 1
 

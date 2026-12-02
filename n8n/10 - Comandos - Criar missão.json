@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Criar missão (comando 10)\n\nChamado pelo Projeto, pelo execute_workflow do conector \"n8n Maria Luísa\", com a aprovação do Jean a cada uso (trava 25). Recebe o briefing, a lista de contatos e o texto da mensagem do lote.\n\n1. Fica só o que o comando usa.\n2. O banco normaliza cada número (ml.normalizar_numero) e aqui sai o HMAC, com a chave do servidor (trava 1). O HMAC nunca vem do pedido.\n3. ml.comando_criar_missao: cria a missão (ou o lote da retomada e do recado) com as recusas das travas 1, 2, 7, 9, 18, 21, 24 e 28 e põe a mensagem na fila. Recusado, a posição e o motivo ficam em ml.comandos.\n4. Com \"aprovar antes\", chama o 30 com o código do lote: o código só vai ao Jean, no aviso (DEC-066).\n\nNão guarda execução; o Projeto confere o resultado pela \"Ler estado\".\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
+        "content": "## Criar missão (comando 10)\n\nChamado pelo Projeto, pelo execute_workflow do conector \"n8n Maria Luísa\", com a aprovação do Jean a cada uso (trava 25). Recebe o briefing, a lista de contatos e o texto da mensagem do lote.\n\n1. Fica só o que o comando usa.\n2. O banco normaliza cada número (ml.normalizar_numero) e aqui sai o HMAC, com a chave do servidor (trava 1). O HMAC nunca vem do pedido.\n3. ml.comando_criar_missao: cria a missão (ou o lote da retomada e do recado) com as recusas das travas 1, 2, 7, 9, 18, 21, 24 e 28 e põe a mensagem na fila. Recusado, a posição e o motivo ficam em ml.comandos.\n4. Com \"aprovar antes\", chama o 30 com o código do lote: o código só vai ao Jean, no aviso (DEC-066).\n\nNão guarda execução; o Projeto confere o resultado pela \"Ler estado\".\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.\n\nDepois, chama o 22 (\"Enviar agora\"): o que o Jean mandou sai na hora, com o \"digitando...\", sem esperar a rodada do minuto (DEC-097).",
         "height": 380,
         "width": 480
       },
@@ -220,6 +220,49 @@
         0,
         520
       ]
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:22 - Conversas - Enviar",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "motivo": "={{ 'ordem' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "6ada2cd5-773d-4a97-b02a-1fb3328e12df",
+      "name": "Enviar agora (22)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        520
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -272,6 +315,11 @@
         [
           {
             "node": "Espera a aprovação?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enviar agora (22)",
             "type": "main",
             "index": 0
           }
