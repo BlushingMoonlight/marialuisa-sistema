@@ -366,9 +366,9 @@ sinais) aos mesmos contatos, nos últimos 30 minutos, na fila ou enviada. Pelo W
 não guarda a ordem que a repete, e a `ml.confirmar_ultima_ordem` não roda a que ficou repetida enquanto esperava; pelo
 WhatsApp e pelo Projeto, a `ml.comando_criar_missao` recusa com `mensagem_repetida` (saiu) ou `mensagem_ja_na_fila`
 (ainda vai sair). O Jean ouve "Esse eu já mandei" só do que saiu. As ordens que não mandam mensagem não têm essa
-trava. **No envio** (DEC-120): a mensagem passa a "enviando" antes de ir à Evolution, e a rodada seguinte não a pega
-de novo; aceita, fica enviada com o id da Evolution; recusada com resposta, volta à fila (retida na terceira); sem
-resposta (o tempo acabou) ou presa em "enviando" por 10 minutos, fica retida como "envio incerto", e o Jean confere
+trava. **No envio** (DEC-120): a mensagem fica reservada antes de ir à Evolution (continua "na fila" para as travas
+de ordem e de ritmo), e a rodada seguinte não a pega de novo; aceita, fica enviada com o id da Evolution; recusada com resposta, volta à fila (retida na terceira); sem
+resposta (o tempo acabou, 502 ou 504) ou reservada há mais de 10 minutos, fica retida como "envio incerto", e o Jean confere
 no Projeto, em vez de ela sair de novo. Os testes `19_ordens_na_hora.sql` e `27_envio_e_lid.sql` conferem.
 
 **36. Sem dois-pontos, travessão, aspas angulares e reticências** (DEC-098). Em nenhuma mensagem dela, com o Jean ou

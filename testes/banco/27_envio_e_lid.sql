@@ -15,10 +15,14 @@ BEGIN
   -- Marcada antes de ir à Evolution: a fila não a devolve de novo.
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, '{}') f WHERE f.mensagem_id = x AND f.acao = 'enviar'), 'a resposta não saiu da fila';
   ASSERT ml.reservar_envio(x), 'não reservou';
-  ASSERT (SELECT estado FROM ml.mensagens WHERE id = x) = 'enviando', 'não ficou enviando';
+  ASSERT (SELECT estado = 'na_fila' AND tentou_em = 'infinity'::timestamptz FROM ml.mensagens WHERE id = x), 'não ficou reservada';
   ASSERT NOT ml.reservar_envio(x), 'reservou duas vezes';
-  UPDATE ml.mensagens SET tentou_em = now() - interval '1 hour' WHERE id = x;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, '{}') f WHERE f.mensagem_id = x), 'a fila pegou a que está enviando';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, '{}') f WHERE f.mensagem_id = x), 'a fila pegou a reservada';
+  -- A trava de ordem enxerga a reservada: a mensagem seguinte do mesmo contato espera.
+  e := (ml.receber_mensagem(h, h, false, 'E o preço?', 'texto', '{}')->>'mensagem_id')::bigint;
+  e := (ml.gravar_resposta(e, k, 'O preço eu confirmo já.', NULL, NULL, NULL, 'respondeu')->>'na_fila')::bigint;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, '{}') f WHERE f.mensagem_id = e AND f.acao = 'enviar'), 'a seguinte saiu junto com a reservada';
+  ASSERT NOT ml.antes_de_mandar(e), 'a seguinte passou na frente da reservada';
   -- A Evolution aceitou: enviada, com o id dela e o LID do contato.
   PERFORM ml.marcar_enviada(x, 'ABC123', lid);
   ASSERT (SELECT estado = 'enviada' AND evolution_id = 'ABC123' FROM ml.mensagens WHERE id = x), 'não ficou enviada com o id';
@@ -41,26 +45,30 @@ BEGIN
   e := (ml.receber_mensagem(h, h, false, 'Oi', 'texto', '{}')->>'mensagem_id')::bigint;
   x := (ml.gravar_resposta(e, k, 'Oi, tudo bem?', NULL, NULL, NULL, 'respondeu')->>'na_fila')::bigint;
   UPDATE ml.mensagens SET tentativas = 1 WHERE id = x;
-  -- A Evolution recusou com resposta: volta à fila.
+  -- A Evolution recusou com resposta: volta à fila, e a rodada de daqui a 5 minutos a pega.
   PERFORM ml.reservar_envio(x);
-  ASSERT ml.falha_no_envio(x, '{"error":{"message":"400 - Bad request","httpCode":"400"}}') = '{"retida": false}'::jsonb, 'a recusa não voltou à fila';
-  ASSERT (SELECT estado FROM ml.mensagens WHERE id = x) = 'na_fila', 'a recusa não ficou na fila';
+  ASSERT ml.falha_no_envio(x, 'ERR_BAD_REQUEST Request failed with status code 400 400') = '{"retida": false}'::jsonb, 'a recusa não voltou à fila';
+  ASSERT (SELECT estado = 'na_fila' AND tentou_em <= now() FROM ml.mensagens WHERE id = x), 'a recusa não ficou na fila para a próxima rodada';
   -- Na terceira, retém.
   UPDATE ml.mensagens SET tentativas = 3 WHERE id = x;
   PERFORM ml.reservar_envio(x);
-  ASSERT ml.falha_no_envio(x, '{"error":{"message":"500"}}')->>'motivo' = 'falha_no_envio', 'a terceira não reteve';
+  ASSERT ml.falha_no_envio(x, 'ERR_BAD_RESPONSE Request failed with status code 500 500')->>'motivo' = 'falha_no_envio', 'a terceira não reteve';
   -- Sem resposta (o tempo acabou): fica retida como envio incerto, sem sair de novo.
   UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL, tentativas = 1 WHERE id = x;
   PERFORM ml.reservar_envio(x);
-  ASSERT ml.falha_no_envio(x, '{"error":{"message":"timeout of 45000ms exceeded","code":"ECONNABORTED"}}')->>'motivo' = 'envio_incerto', 'o tempo esgotado não virou envio incerto';
+  ASSERT ml.falha_no_envio(x, 'ECONNABORTED timeout of 45000ms exceeded')->>'motivo' = 'envio_incerto', 'o tempo esgotado não virou envio incerto';
   ASSERT (SELECT estado = 'retida' AND motivo = 'envio_incerto' FROM ml.mensagens WHERE id = x), 'o envio incerto não ficou retido';
-  -- Presa em "enviando" por 10 minutos (o 22 parou no meio): envio incerto, e o 22 avisa.
-  UPDATE ml.mensagens SET estado = 'enviando', motivo = NULL, enviando_em = now() - interval '11 minutes' WHERE id = x;
+  -- Reservada há mais de 10 minutos (o 22 parou no meio): envio incerto, e o 22 avisa.
+  UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL, tentou_em = 'infinity', enviando_em = now() - interval '11 minutes' WHERE id = x;
   ASSERT (SELECT count(*) FROM ml.envios_presos() p WHERE p.mensagem_id = x AND p.missao_id = m) = 1, 'a presa não virou envio incerto';
   ASSERT (SELECT motivo FROM ml.mensagens WHERE id = x) = 'envio_incerto', 'a presa sem o motivo';
-  -- A que está saindo conta como na fila para a mensagem repetida.
-  UPDATE ml.mensagens SET estado = 'enviando', enviando_em = now() WHERE id = x;
-  ASSERT ml.mensagem_repetida(jsonb_build_array(jsonb_build_object('contato_id', k)), 'Oi, tudo bem?') = 'ja_na_fila', 'a que está saindo não contou como na fila';
+  -- A reservada conta como na fila para a mensagem repetida.
+  UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL, tentou_em = 'infinity', enviando_em = now() WHERE id = x;
+  ASSERT ml.mensagem_repetida(jsonb_build_array(jsonb_build_object('contato_id', k)), 'Oi, tudo bem?') = 'ja_na_fila', 'a reservada não contou como na fila';
+  -- O 502 e o 504 (o proxy desistiu de esperar) também são envio incerto.
+  UPDATE ml.mensagens SET tentou_em = now() - interval '1 hour', tentativas = 1 WHERE id = x;
+  PERFORM ml.reservar_envio(x);
+  ASSERT ml.falha_no_envio(x, 'ERR_BAD_RESPONSE Request failed with status code 504 504')->>'motivo' = 'envio_incerto', 'o 504 não virou envio incerto';
 END
 $t$;
 ROLLBACK;

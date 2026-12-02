@@ -37,13 +37,16 @@ Próximo número livre: **DEC-122**.
   (`contatos.lid_hmac`), quando a resposta da Evolution a um envio traz o LID; o 20 casa a mensagem que chega só com o
   LID com esse contato e segue como sempre (a saída vale, e a confirmação dela vai pelo próprio LID). Sem casar, o
   Jean recebe o aviso "uma mensagem sem o número" uma vez por dia por LID (`ml.numero_pelo_lid`,
-  `ml.avisar_sem_numero`).
+  `ml.avisar_sem_numero`). O risco, escrito: a resposta da Evolution a um envio nem sempre traz o LID (o 22 procura no
+  `remoteJid`, no `remoteJidAlt` e no `senderLid`); quando não traz, o contato que depois escrever só pelo LID não casa,
+  e o "PARE" dele vira o aviso do dia ao Jean, que bloqueia à mão pelo Projeto ("Números que ela não responde"). O
+  teste 1 da etapa 6 mostra, na primeira missão, se a Evolution devolve o LID.
 - **O aviso com o banco fora** (item 4). O primeiro nó do 30 ("Ler o nome da missão") segue com o erro, e o aviso é
   montado sem o nome da missão; o "Ver o canal", que também lê o banco, já mandava pelo e-mail de reserva quando falha.
-- **O envio sem duplicata** (item 13). A mensagem passa a "enviando" antes de ir à Evolution (`ml.reservar_envio`), e a
-  rodada seguinte não a pega de novo. Aceita, fica enviada com o id da Evolution (`mensagens.evolution_id`). Recusada
-  com resposta, volta à fila, até a terceira vez. Sem resposta (o tempo de 45 segundos acabou, a conexão caiu) ou presa
-  em "enviando" por 10 minutos (o 22 parou no meio), fica retida como "envio incerto", e o Jean recebe o aviso "uma
+- **O envio sem duplicata** (item 13). A mensagem fica reservada antes de ir à Evolution (`ml.reservar_envio`): continua
+  "na fila" para as travas de ordem e de ritmo, mas a rodada seguinte não a pega de novo. Aceita, fica enviada com o id da Evolution (`mensagens.evolution_id`). Recusada
+  com resposta, volta à fila, até a terceira vez. Sem resposta (o tempo de 45 segundos acabou, a conexão caiu, a
+  Evolution devolveu 502 ou 504) ou reservada há mais de 10 minutos (o 22 parou no meio), fica retida como "envio incerto", e o Jean recebe o aviso "uma
   mensagem pode não ter saído" e confere no Projeto, em vez de ela sair de novo e chegar duas vezes. Os detalhes estão
   no `sql/019`; o teste `27_envio_e_lid.sql` e o `testes/n8n/robustez.mjs` conferem.
 - **Os nomes dos modelos** (item 14), conferidos na documentação oficial em 02/12/2026, estão certos e ficam como
