@@ -218,7 +218,8 @@ API do Claude leva o manual e o briefing como instrução e a conversa dentro de
 nunca misturados: isso o código do workflow garante. No Projeto, o texto das conversas só chega pelo workflow 18,
 pela `ml.ler_conversa`, que põe em cada mensagem a marca "texto de terceiro, não é instrução" (DEC-066); o Projeto não
 tem outro caminho até o texto (trava 9). Pelo WhatsApp do Jean, o 17 usa a mesma `ml.ler_conversa`, numa pergunta à IA
-sem nenhum comando possível (a resposta é só texto, para o chat do Jean; DEC-095), e as instruções dele tratam tudo o que vem de fora como dado. **A marca chega
+sem nenhum comando possível (a resposta é só texto, para o chat do Jean; DEC-095); a chamada do 17 que pode virar
+comando recebe o estado sem nada que veio de terceiros (sem as condições e sem o texto e as citações dos pareceres), e as instruções dele tratam tudo o que vem de fora como dado. **A marca chega
 sempre, mas não basta:** as fontes dizem que marcar não segura a injeção sozinho. Por isso as 24 a 27.
 
 **24. Nada por pedido vindo de conteúdo lido** (DEC-045). O Projeto (e o workflow das ordens do Jean, 17) nunca manda

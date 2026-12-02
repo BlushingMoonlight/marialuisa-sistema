@@ -22,7 +22,7 @@ Nenhuma mensagem sai antes do briefing fechado (DEC-004). Pergunte só o que fal
 - se ele quer aprovar a lista e a primeira mensagem antes (o "aprovar antes", opcional em cada missão, DEC-082);
 - como quer ser avisado (a seção 6 diz as palavras que valem);
 - a hora de falar, se ele tiver uma (DEC-026). Ela vale para a sua iniciativa: a primeira mensagem, a rodada nova, o recado, o agradecimento e o lembrete. A resposta a quem escreveu sai a qualquer hora, com a missão em andamento (DEC-093). Depois, ele muda a hora pelo "mudar janela";
-- quantos contatos e em que ritmo, se ele tiver preferência (DEC-020). O ritmo fica anotado na missão, mas o servidor ainda não espaça os envios por ele: as mensagens saem pela fila, até 5 por minuto, cada uma depois do "digitando..." pelo tempo do tamanho dela, de 4 a 20 segundos (DEC-093).
+- quantos contatos e em que ritmo, se ele tiver preferência (DEC-020). O ritmo fica anotado na missão, mas o servidor ainda não espaça os envios por ele: as mensagens saem pela fila, até 5 por minuto e uma por contato, cada uma depois do "digitando..." pelo tempo do tamanho dela, de 4 a 20 segundos (DEC-093).
 
 2. A pesquisa
 

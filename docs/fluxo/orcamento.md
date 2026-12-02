@@ -108,7 +108,8 @@ Toda mensagem da IA, das respostas fixas e da primeira abordagem passa pela fila
 que tem caminho próprio é a confirmação do opt-out (seção 4). **A janela e o horário valem só para a iniciativa dela**
 (a primeira mensagem, a rodada nova, o recado, o agradecimento, o lembrete); a resposta a quem escreveu sai a qualquer
 hora, com a missão em andamento (DEC-093). Antes de cada envio, ela mostra o "digitando..." por um tempo proporcional
-ao tamanho da mensagem, de 4 a 20 segundos (DEC-093).
+ao tamanho da mensagem, de 4 a 20 segundos; a fila manda uma mensagem por contato em cada rodada, para a ordem não
+trocar (DEC-093).
 
 ```mermaid
 flowchart TD

@@ -5,9 +5,11 @@
 --   recado, o agradecimento, o lembrete; DEC-093); as respostas que esperavam na fila só por causa disso saem na hora;
 --   (2) o tempo que ela espera, com o "digitando...", antes de mandar cada mensagem, proporcional ao tamanho (DEC-093);
 --   (3) o comando 19, "mudar janela", que muda a janela de uma missão e reavalia a fila dela na hora (DEC-094).
--- Quem usa: o 22 (ml.liberar_envio, pela ml.fila_para_enviar; ml.tempo_digitando), o 19 (ml.mudar_janela) e o 17 (a
+-- Quem usa: o 22 (ml.fila_para_enviar, uma mensagem por contato em cada rodada, e ml.liberar_envio; ml.tempo_digitando),
+--   o 21 (ml.gravar_resposta: o lembrete só a quem nunca escreveu), o 19 (ml.mudar_janela) e o 17 (a
 --   ordem "mudar_janela" espera o "pode" com o código, trava 29).
--- Pode rodar de novo: sim. Tudo é CREATE OR REPLACE, e a restrição das ordens é refeita com o mesmo texto.
+-- Pode rodar de novo: sim. Tudo é CREATE OR REPLACE ou IF NOT EXISTS, e a restrição das ordens é refeita com o mesmo
+--   texto.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
@@ -85,13 +87,169 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.liberar_envio(bigint) IS 'Workflow 22: parar tudo, número no ar, bloqueio, lista, missão, lote liberado; a janela do Jean e o horário do contato só para a iniciativa dela, nunca para a resposta (travas 1, 2, 7, 12, 13 e 28; DEC-093).';
 
--- As respostas que esperavam na fila só pela janela voltam para a frente da fila: o 22 as pega na rodada seguinte, com
--- todas as travas (DEC-093). Vale também para a missão 1, que estava em andamento quando a regra mudou.
-UPDATE ml.mensagens m SET tentou_em = NULL
-WHERE m.estado = 'na_fila' AND m.direcao = 'saida' AND m.tentou_em IS NOT NULL AND ml.e_resposta(m.id);
+-- O lembrete do 23 que perdeu a corrida (o contato escreveu enquanto a IA pensava) não entra: a mesma
+-- ml.gravar_resposta do 005, com essa conferência a mais. Assim, a resposta fora de lote é sempre resposta.
+CREATE OR REPLACE FUNCTION ml.gravar_resposta(p_mensagem bigint, p_contato bigint, p_texto text, p_preco text,
+                                              p_prazo text, p_condicoes text, p_estado text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  k        ml.contatos;
+  mi       ml.missoes;
+  v_preco  numeric;
+  v_prazo  date;
+  v_cond   text := NULLIF(left(btrim(COALESCE(p_condicoes, '')), 200), '');
+  v_texto  text := NULLIF(btrim(COALESCE(p_texto, '')), '');
+  v_aviso  text;
+  v_fila   bigint;
+BEGIN
+  SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
+  SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
+  IF NOT FOUND OR NOT k.ativo OR k.estado = 'saiu' OR mi.estado <> 'em_andamento' THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'fora_de_missao');
+  END IF;
+  -- O lembrete (sem a mensagem) só vale para quem nunca escreveu: se o contato escreveu enquanto a IA pensava, o
+  -- lembrete não entra, e a mensagem dele é respondida pelo caminho de sempre (DEC-093).
+  IF p_mensagem IS NULL AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada') THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'contato_escreveu');
+  END IF;
+  -- Chegou outra mensagem enquanto a IA respondia: vale só a resposta à mais nova (DEC-083).
+  IF p_mensagem IS NOT NULL AND EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = k.id AND x.direcao = 'entrada' AND x.id > p_mensagem) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'mais_nova');
+  END IF;
+  IF p_mensagem IS NOT NULL THEN
+    UPDATE ml.mensagens SET estado = 'recebida' WHERE id = p_mensagem AND contato_id = k.id AND estado = 'sem_resposta_ia';
+  END IF;
+  IF length(v_texto) > 4000 THEN RETURN jsonb_build_object('ok', false, 'motivo', 'resposta_longa'); END IF;
+  IF v_texto IS NOT NULL THEN v_fila := ml.enfileirar_resposta(k.id, v_texto, 'texto'); END IF;
+
+  -- Os campos (trava 10): só o que veio certo; o resto fica como estava.
+  IF replace(btrim(COALESCE(p_preco, '')), ',', '.') ~ '^[0-9]{1,12}(\.[0-9]{1,2})?$' THEN
+    v_preco := replace(btrim(p_preco), ',', '.')::numeric;
+  END IF;
+  IF btrim(COALESCE(p_prazo, '')) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN
+    BEGIN v_prazo := btrim(p_prazo)::date; EXCEPTION WHEN others THEN v_prazo := NULL; END;
+  END IF;
+  IF p_mensagem IS NOT NULL AND (v_preco IS NOT NULL OR v_prazo IS NOT NULL OR v_cond IS NOT NULL) THEN
+    INSERT INTO ml.campos_extraidos (contato_id, preco, prazo, condicoes) VALUES (k.id, v_preco, v_prazo, v_cond)
+    ON CONFLICT (contato_id) DO UPDATE SET preco = COALESCE(EXCLUDED.preco, ml.campos_extraidos.preco),
+      prazo = COALESCE(EXCLUDED.prazo, ml.campos_extraidos.prazo),
+      condicoes = COALESCE(EXCLUDED.condicoes, ml.campos_extraidos.condicoes), atualizado_em = now();
+  END IF;
+
+  -- O estado, de uma lista fixa; a IA nunca marca "saiu" nem "sem resposta" e nunca rebaixa: "quer fechar" e
+  -- "precisa do Jean" só o Jean tira, e "proposta recebida" não volta a "respondeu".
+  IF p_mensagem IS NOT NULL AND p_estado IN ('respondeu', 'proposta_recebida', 'quer_fechar', 'precisa_do_jean')
+     AND p_estado <> k.estado
+     AND NOT (k.estado IN ('quer_fechar', 'precisa_do_jean') AND p_estado IN ('respondeu', 'proposta_recebida'))
+     AND NOT (k.estado = 'proposta_recebida' AND p_estado = 'respondeu') THEN
+    UPDATE ml.contatos SET estado = p_estado WHERE id = k.id;
+    IF p_estado IN ('quer_fechar', 'precisa_do_jean') THEN v_aviso := p_estado; END IF;
+  END IF;
+  RETURN jsonb_build_object('ok', true, 'missao_id', mi.id, 'na_fila', v_fila, 'aviso', v_aviso);
+END
+$fn$;
+COMMENT ON FUNCTION ml.gravar_resposta(bigint, bigint, text, text, text, text, text) IS 'Workflow 21: a resposta na fila, os campos (trava 10) e o estado do contato, de uma lista fixa; o lembrete só a quem nunca escreveu; diz quando avisar o Jean (DEC-083, DEC-093).';
 
 -- ---------------------------------------------------------------------------------------------------------------
--- 2. O "digitando..." (DEC-093)
+-- 2. A fila: uma mensagem por contato em cada rodada (DEC-093)
+-- ---------------------------------------------------------------------------------------------------------------
+-- Com o "digitando...", cada envio leva de 4 a 20 segundos, e o 22 manda as da rodada ao mesmo tempo. Para a ordem de
+-- um contato não trocar, a rodada pega uma mensagem por contato, e nada do contato que tem uma sendo enviada. A coluna
+-- enviando_em marca quando a mensagem foi entregue ao 22.
+ALTER TABLE ml.mensagens ADD COLUMN IF NOT EXISTS enviando_em timestamptz;
+COMMENT ON COLUMN ml.mensagens.enviando_em IS 'Quando a mensagem foi entregue ao 22 para sair; por 2 minutos, ela conta como sendo enviada (DEC-093).';
+
+-- A mesma ml.fila_para_enviar do 005, com a uma por contato e a enviando_em.
+CREATE OR REPLACE FUNCTION ml.fila_para_enviar(p_limite integer, p_dados_jean text[])
+RETURNS TABLE (mensagem_id bigint, acao text, destino text, texto text, motivo text, missao_id bigint, contato_id bigint,
+               entrada_id bigint)
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+#variable_conflict use_column
+DECLARE
+  m   ml.mensagens;
+  k   ml.contatos;
+  g   ml.estado_geral;
+  r   jsonb;
+  cs  jsonb;
+  n   integer := 0;
+  v_contatos bigint[] := '{}';
+BEGIN
+  PERFORM ml.fechar_encerradas();
+  -- Com o "parar tudo" ou o número fora, nada sai (travas 12 e 13): nem olha a fila.
+  SELECT * INTO g FROM ml.estado_geral WHERE id;
+  IF g.parado OR NOT g.numero_no_ar THEN RETURN; END IF;
+  -- Fica de fora o que já se sabe que espera (o lote sem aprovação, a missão parada), para não ocupar a vez de quem
+  -- pode sair. O que espera pelo horário volta para o fim da fila (tentou_em), e a vez passa (DEC-083).
+  FOR m IN SELECT x.* FROM ml.mensagens x
+             JOIN ml.contatos kk ON kk.id = x.contato_id
+             JOIN ml.missoes mm ON mm.id = kk.missao_id
+             LEFT JOIN ml.lotes ll ON ll.id = x.lote_id
+           WHERE x.estado = 'na_fila' AND x.direcao = 'saida'
+             AND (x.tentou_em IS NULL OR x.tentou_em < now() - interval '5 minutes')
+             AND (mm.estado IN ('em_andamento', 'encerrada') OR kk.estado = 'saiu' OR NOT kk.ativo)
+             AND (ll.id IS NULL OR ll.liberado OR ll.recusado)
+             -- Nada do mesmo contato enquanto outra mensagem dele está sendo enviada (o "digitando..." e o envio levam
+             -- até uns 25 segundos): assim a ordem não troca (DEC-093).
+             AND NOT EXISTS (SELECT 1 FROM ml.mensagens y WHERE y.contato_id = x.contato_id AND y.id <> x.id
+                               AND y.estado = 'na_fila' AND y.enviando_em > now() - interval '2 minutes')
+           ORDER BY x.tentou_em NULLS FIRST, x.criada_em, x.id LIMIT GREATEST(p_limite, 1) * 10
+           FOR UPDATE OF x SKIP LOCKED LOOP
+    EXIT WHEN n >= p_limite;
+    -- Uma mensagem por contato em cada rodada: as do mesmo contato saem uma por minuto, na ordem (DEC-093).
+    CONTINUE WHEN m.contato_id = ANY (v_contatos);
+    r := ml.liberar_envio(m.id);
+    IF NOT (r->>'liberar')::boolean THEN
+      UPDATE ml.mensagens SET tentou_em = now() WHERE id = m.id AND estado = 'na_fila';
+      CONTINUE;
+    END IF;
+    SELECT * INTO k FROM ml.contatos WHERE id = m.contato_id;
+    n := n + 1;
+    v_contatos := v_contatos || m.contato_id;
+    IF m.lote_id IS NULL AND m.tipo = 'texto' AND m.criada_em < now() - interval '24 hours' THEN
+      UPDATE ml.mensagens SET estado = 'descartada', motivo = 'resposta_velha' WHERE id = m.id;
+      RETURN QUERY SELECT m.id, 'reescrever'::text, NULL::text, NULL::text, NULL::text, k.missao_id, k.id,
+        (SELECT max(e.id) FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada');
+      CONTINUE;
+    END IF;
+    cs := ml.conferir_saida(m.texto, k.missao_id, p_dados_jean);
+    IF NOT (cs->>'ok')::boolean THEN
+      UPDATE ml.mensagens SET estado = 'retida', motivo = cs->'motivos'->>0 WHERE id = m.id;
+      RETURN QUERY SELECT m.id, 'retida'::text, NULL::text, NULL::text, (cs->'motivos'->>0), k.missao_id, k.id, NULL::bigint;
+      CONTINUE;
+    END IF;
+    UPDATE ml.mensagens SET tentativas = tentativas + 1, tentou_em = now(), enviando_em = now() WHERE id = m.id;
+    RETURN QUERY SELECT m.id, 'enviar'::text, k.numero, m.texto, NULL::text, k.missao_id, k.id, NULL::bigint;
+  END LOOP;
+END
+$fn$;
+COMMENT ON FUNCTION ml.fila_para_enviar(integer, text[]) IS 'Workflow 22: as mensagens que podem sair agora, já liberadas (ml.liberar_envio) e conferidas (ml.conferir_saida), uma por contato em cada rodada; a retida não sai (DEC-083, DEC-093).';
+
+-- A mensagem que pode ser reavaliada na hora: na fila e não entregue ao 22 nos últimos 2 minutos (a que está sendo
+-- enviada não volta para a frente, para não sair duas vezes).
+CREATE OR REPLACE FUNCTION ml.pode_reavaliar(p_mensagem bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE((SELECT m.estado = 'na_fila' AND m.direcao = 'saida'
+                     AND (m.enviando_em IS NULL OR m.enviando_em < now() - interval '2 minutes')
+                   FROM ml.mensagens m WHERE m.id = p_mensagem), false);
+$fn$;
+COMMENT ON FUNCTION ml.pode_reavaliar(bigint) IS 'A mensagem está na fila e não está sendo enviada: pode voltar para a frente da fila (DEC-093, DEC-094).';
+
+-- As respostas que esperavam na fila só pela janela voltam para a frente da fila: o 22 as pega na rodada seguinte, com
+-- todas as travas (DEC-093). Vale também para a missão 1, que estava em andamento quando a regra mudou. A resposta que
+-- ficou mais de 24 horas na fila não sai: a fila a descarta e o 21 escreve outra, com a conversa atual (DEC-083).
+UPDATE ml.mensagens m SET tentou_em = NULL
+WHERE m.estado = 'na_fila' AND m.direcao = 'saida' AND m.tentou_em IS NOT NULL AND ml.e_resposta(m.id) AND ml.pode_reavaliar(m.id);
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 3. O "digitando..." (DEC-093)
 -- ---------------------------------------------------------------------------------------------------------------
 -- Quanto tempo ela fica "digitando..." antes de mandar: 3 segundos mais 1 segundo a cada 20 letras, nunca menos de 4
 -- nem mais de 20 segundos. O 22 passa esse tempo à Evolution, que mostra o "digitando..." e só então manda.
@@ -105,7 +263,7 @@ $fn$;
 COMMENT ON FUNCTION ml.tempo_digitando(text) IS 'Workflow 22: os milissegundos de "digitando..." antes de mandar, proporcionais ao tamanho: 3 s mais 1 s a cada 20 letras, de 4 a 20 s (DEC-093).';
 
 -- ---------------------------------------------------------------------------------------------------------------
--- 3. O comando 19, "mudar janela" (DEC-094)
+-- 4. O comando 19, "mudar janela" (DEC-094)
 -- ---------------------------------------------------------------------------------------------------------------
 -- A ordem pelo WhatsApp do Jean espera o "pode" com o código, como as outras que fazem mensagem sair (trava 29).
 ALTER TABLE ml.ordens_pendentes DROP CONSTRAINT IF EXISTS ordens_pendentes_comando_check;
@@ -134,8 +292,12 @@ BEGIN
     PERFORM ml.anotar_comando('mudar_janela', p_missao, false, 'missao_encerrada');
     RETURN jsonb_build_object('ok', false, 'motivo', 'missao_encerrada');
   END IF;
-  IF NOT ml.janela_valida(p_janela) OR NOT (p_janela ? 'inicio' AND p_janela ? 'fim')
-     OR (p_janela->>'inicio')::time >= (p_janela->>'fim')::time THEN
+  -- Em dois passos: a hora só é lida como hora depois de conferida a forma.
+  IF NOT ml.janela_valida(p_janela) OR NOT (p_janela ? 'inicio' AND p_janela ? 'fim') THEN
+    PERFORM ml.anotar_comando('mudar_janela', p_missao, false, 'janela_invalida');
+    RETURN jsonb_build_object('ok', false, 'motivo', 'janela_invalida');
+  END IF;
+  IF (p_janela->>'inicio')::time >= (p_janela->>'fim')::time THEN
     PERFORM ml.anotar_comando('mudar_janela', p_missao, false, 'janela_invalida');
     RETURN jsonb_build_object('ok', false, 'motivo', 'janela_invalida');
   END IF;
@@ -143,7 +305,7 @@ BEGIN
                                                                        'dias', p_janela->'dias'))
   WHERE id = p_missao;
   UPDATE ml.mensagens m SET tentou_em = NULL
-  FROM ml.contatos k WHERE m.contato_id = k.id AND k.missao_id = p_missao AND m.estado = 'na_fila' AND m.direcao = 'saida';
+  FROM ml.contatos k WHERE m.contato_id = k.id AND k.missao_id = p_missao AND ml.pode_reavaliar(m.id);
   GET DIAGNOSTICS n = ROW_COUNT;
   PERFORM ml.anotar_comando('mudar_janela', p_missao, true, NULL);
   RETURN jsonb_build_object('ok', true, 'missao_id', p_missao, 'na_fila', n);

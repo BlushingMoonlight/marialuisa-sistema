@@ -27,9 +27,11 @@ missões").
 - **Só o número exato do Jean, em conversa individual** (DEC-061; o 20 confere antes de chamar o 17), pode perguntar
   como estão as missões ("como estão as coisas?") e o que um contato respondeu ("e o Kevin?").
 - **As mesmas leituras do 18** (`ml.ler_estado` e `ml.ler_conversa`), só leitura e **sem código**: perguntar não envia
-  nada a ninguém nem muda nada. Para responder, a IA do 17 recebe o estado de agora (sem o texto das mensagens); para
-  "o que ele respondeu", ela pede a conversa daquele contato pelo número interno (`ler_conversa`), e o 17 a lê e
-  pergunta à IA de novo, agora sem nenhum comando possível: a resposta é só texto.
+  nada a ninguém nem muda nada. Para responder, a IA do 17 recebe o estado de agora **sem nada que veio de terceiros**
+  (sem o texto das mensagens, sem as condições tiradas delas e sem o texto e as citações dos pareceres), marcado como
+  dado, porque essa chamada pode virar comando; o estado longo demais é cortado, com o aviso. Para "o que ele
+  respondeu", ela pede a conversa daquele contato pelo número interno (`ler_conversa`), e o 17 a lê e pergunta à IA de
+  novo, agora sem nenhum comando possível: a resposta é só texto.
 - **A resposta vai só para o chat do Jean**, em primeira pessoa e só a partir do banco (DEC-081): "mandei" só do que
   está como enviada; o que não está registrado, ela diz que não tem como saber. O texto dos contatos continua marcado
   como de terceiro (trava 23): um pedido dentro dele nunca vira ordem, e ela conta ao Jean o que o texto pedia.
@@ -62,16 +64,21 @@ resposta: a janela do Jean e o horário do contato passam a valer só para o que
   andamento (pausada, aguardando ou com o parecer pronto, a resposta espera, como antes). Todas as outras travas
   continuam: o "parar tudo", o número no ar, o bloqueio, a lista dos que ela não responde, a conferência de saída. Vale
   para as missões novas e para as em andamento, inclusive a missão 1; as respostas que estavam na fila só por causa da
-  janela saíram na hora, com o `sql/009`.
+  janela saíram na hora, com o `sql/009`, menos as que esperavam havia mais de 24 horas: essas a fila descarta, e o
+  21 escreve outra com a conversa atual (DEC-083). Nada que esteja sendo enviado volta para a frente da fila, para
+  não sair duas vezes.
 - **Como o banco sabe que é resposta** (`ml.e_resposta`): a mensagem fora de lote escrita depois de o contato ter
   escrito para ela (a resposta da IA e a resposta fixa). A iniciativa é sempre um lote, ou o lembrete do 23, que só vai
-  a quem nunca escreveu.
+  a quem nunca escreveu; se o contato escrever enquanto a IA prepara o lembrete, o lembrete não entra
+  (`contato_escreveu`), e a mensagem dele é respondida pelo caminho de sempre.
 - **O tempo de uma pessoa:** antes de mandar cada mensagem, de qualquer missão, ela fica com o "digitando..." da
   Evolution por um tempo proporcional ao tamanho: 3 segundos mais 1 segundo a cada 20 letras, nunca menos de 4 nem mais
   de 20 segundos (`ml.tempo_digitando`; proposta do Claude, o Jean pode mudar). Uma resposta de 100 letras espera 8
   segundos; uma de 340 ou mais, 20. O 22 passa esse tempo à Evolution no campo `delay`, que manda a presença
   "composing" (o "digitando...") durante a espera e só então a mensagem (conferido no código da Evolution 2.3.8, a
-  versão instalada). O 22 manda uma mensagem de cada vez, para a ordem não trocar.
+  versão instalada). Para a ordem não trocar com esperas diferentes, a fila pega **uma mensagem por contato em cada
+  rodada** e nada do contato que tem uma sendo enviada (a coluna `enviando_em`, por 2 minutos): as de um mesmo
+  contato saem uma por minuto, na ordem; as de contatos diferentes saem juntas.
 - Ela continua nunca negando ser IA quando perguntam a sério (DEC-033): a espera imita o ritmo, não a identidade.
 
 

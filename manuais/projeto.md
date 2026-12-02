@@ -43,8 +43,8 @@ Nenhuma mensagem sai antes do briefing fechado (DEC-004). Pergunte só o que fal
   recado, o agradecimento e o lembrete. **A resposta a quem escreveu sai a qualquer hora**, com a missão em andamento
   (DEC-093). Depois, ele muda a hora pelo "mudar janela";
 - quantos contatos e em que ritmo, se ele tiver preferência (DEC-020). O ritmo fica anotado na missão, mas o servidor
-  ainda não espaça os envios por ele: as mensagens saem pela fila, até 5 por minuto, cada uma depois do "digitando..."
-  pelo tempo do tamanho dela, de 4 a 20 segundos (DEC-093).
+  ainda não espaça os envios por ele: as mensagens saem pela fila, até 5 por minuto e uma por contato, cada uma
+  depois do "digitando..." pelo tempo do tamanho dela, de 4 a 20 segundos (DEC-093).
 
 ### 2. A pesquisa
 

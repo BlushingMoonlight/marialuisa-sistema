@@ -22,7 +22,7 @@
 //   8. os manuais e as instruções do Projeto (manuais/*.md, a partir da Fase 2, DEC-006, DEC-007 e DEC-018): nenhum emoji,
 //      nenhuma frase que se diga humana ou mande negar ser IA (a não ser numa linha que proíbe: "nunca", "não diga",
 //      "jamais"), e uma seção com "pessoa ou robô" que traga a resposta fixa, dizendo que é IA (DEC-033: "IA", "assistente virtual" ou
-//      "inteligência artificial"); o texto cru das instruções (manuais/projeto.txt, DEC-095) igual ao gerado do
+//      "inteligência artificial"); o texto cru das instruções (manuais/projeto.txt, DEC-096) igual ao gerado do
 //      projeto.md pelo scripts/texto_cru.mjs, sem Markdown nem emoji.
 
 import fs from 'node:fs';

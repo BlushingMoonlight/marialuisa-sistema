@@ -41,10 +41,31 @@ BEGIN
   PERFORM ml.parar_tudo(true);
   ASSERT ml.liberar_envio(resp)->>'motivo' = 'parar_tudo', 'a resposta saiu com o parar tudo';
   PERFORM ml.parar_tudo(false);
-  -- A resposta que esperava a janela volta para a frente da fila (o 009 faz isso uma vez; aqui, a mesma regra).
+  -- A resposta que esperava a janela volta para a frente da fila: a mesma instrução do 009, e ela sai na fila.
+  UPDATE ml.mensagens SET estado = 'descartada' WHERE id = fixa;
   UPDATE ml.mensagens SET tentou_em = now() - interval '1 minute' WHERE id = resp;
-  ASSERT EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.id = resp AND x.tentou_em IS NOT NULL AND ml.e_resposta(x.id)), 'a resposta não está marcada';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = resp), 'a resposta saiu antes dos 5 minutos';
+  UPDATE ml.mensagens m SET tentou_em = NULL
+  WHERE m.estado = 'na_fila' AND m.direcao = 'saida' AND m.tentou_em IS NOT NULL AND ml.e_resposta(m.id) AND ml.pode_reavaliar(m.id);
+  ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = resp AND f.acao = 'enviar'),
+    'a resposta presa pela janela não saiu depois da instrução do 009';
+  -- Entregue ao 22, ela está sendo enviada: não volta para a frente da fila (não sai duas vezes).
+  ASSERT NOT ml.pode_reavaliar(resp), 'a mensagem sendo enviada pode ser reavaliada';
+  -- Enquanto ela é enviada, nada mais do mesmo contato sai (a ordem não troca).
+  fixa := ml.enfileirar_resposta(k, 'Outra resposta', 'texto');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = fixa), 'saiu outra do contato durante o envio';
+  PERFORM ml.marcar_enviada(resp);
+  ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = fixa AND f.acao = 'enviar'), 'a seguinte não saiu depois';
+  PERFORM ml.marcar_enviada(fixa);
+  -- Duas na fila do mesmo contato: uma por rodada, a mais velha primeiro.
+  resp := ml.enfileirar_resposta(k, 'Primeira', 'texto');
+  fixa := ml.enfileirar_resposta(k, 'Segunda', 'texto');
+  ASSERT (SELECT array_agg(f.mensagem_id) FROM ml.fila_para_enviar(5, ARRAY['', '']) f) = ARRAY[resp], 'a rodada não pegou só a primeira do contato';
+  PERFORM ml.marcar_enviada(resp);
+  UPDATE ml.mensagens SET estado = 'descartada' WHERE id = fixa;
   UPDATE ml.contatos SET horario_atendimento = NULL WHERE id = k;
+  -- O lembrete que perdeu a corrida (o contato escreveu enquanto a IA pensava) não entra.
+  ASSERT ml.gravar_resposta(NULL, k, 'Oi, conseguiu ver?', NULL, NULL, NULL, NULL)->>'motivo' = 'contato_escreveu', 'o lembrete entrou depois de o contato escrever';
 
   -- 3. O "digitando...": de 4 a 20 segundos, proporcional ao tamanho.
   ASSERT ml.tempo_digitando('') = 4000, 'o mínimo não é 4 s';
@@ -67,10 +88,15 @@ BEGIN
   -- A iniciativa na fila, presa pela janela; a janela nova (o dia todo, todos os dias) a reavalia na hora.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, estado, tentou_em)
   VALUES (k, hx, l, 'saida', 'Rodada', 'na_fila', now()) RETURNING id INTO ini;
+  -- E uma que está sendo enviada (entregue ao 22 agora): essa não volta para a frente.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, tentou_em, enviando_em)
+  VALUES (k, hx, 'saida', 'Sendo enviada', 'na_fila', now(), now()) RETURNING id INTO lembrete;
   ASSERT ml.liberar_envio(ini)->>'motivo' = 'fora_do_horario', 'a iniciativa saiu antes de mudar a janela';
   r := ml.mudar_janela(m, '{"inicio":"00:00","fim":"23:59","dias":[1,2,3,4,5,6,7]}');
-  ASSERT (r->>'ok')::boolean AND (r->>'na_fila')::int >= 1, 'a janela válida foi recusada: ' || r::text;
+  ASSERT (r->>'ok')::boolean AND (r->>'na_fila')::int = 1, 'a janela válida foi recusada: ' || r::text;
   ASSERT (SELECT tentou_em FROM ml.mensagens WHERE id = ini) IS NULL, 'a fila não foi reavaliada';
+  ASSERT (SELECT tentou_em FROM ml.mensagens WHERE id = lembrete) IS NOT NULL, 'a que está sendo enviada voltou para a frente';
+  UPDATE ml.mensagens SET estado = 'enviada' WHERE id = lembrete;
   ASSERT (SELECT feito FROM ml.comandos WHERE comando = 'mudar_janela' ORDER BY id DESC LIMIT 1), 'o comando feito não foi anotado';
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = ini AND f.acao = 'enviar'),
     'a mensagem que cabe na janela nova não saiu pela fila';
