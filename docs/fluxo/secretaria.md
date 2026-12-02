@@ -5,14 +5,15 @@ anotar e passar recados, lembrar o Jean do que ele pediu, cuidar da agenda dele 
 "atender quem procura o Jean" ([produto/visao.md](../produto/visao.md)); este documento junta o resto. Para o Jean
 aprovar o desenho e para quem constrói. Segue o método de [LEIA-ME.md](LEIA-ME.md): só o fluxo, sem visual.
 O desenho foi aprovado com as respostas do Jean (DEC-102, DEC-103). A parte 1, atender e os recados (seções 1 a 3),
-está construída (DEC-110), e a parte 2, os lembretes e a agenda (seções 4 e 5), também (DEC-111).
+está construída (DEC-110), e a parte 2, os lembretes e a agenda (seções 4 e 5), também (DEC-111); a agenda só pelo
+Projeto, sem Google no n8n dela (DEC-114).
 
 ## 1. O que muda em relação às outras missões
 
 - **Ela não termina:** a secretária é uma missão sempre aberta (o papel `secretaria`), uma só, criada uma vez pelo
   "criar missão", sem contatos e sem mensagem, no Projeto ou pelo WhatsApp do Jean com o "pode" (DEC-110). Pausar e retomar valem como nas outras; encerrar desliga a secretária.
 - **Ela não procura ninguém:** só fala com quem escreveu para ela. Fora a resposta na hora, a única mensagem que ela manda
-  a essa pessoa depois é a da marcação de horário (a confirmação, ou o "não pôde ser confirmado", seção 5). Ao Jean, ela manda os recados e os lembretes, pelo aviso.
+  a essa pessoa depois é o recado do Jean (a resposta sobre o horário, por exemplo, seção 5), com o "pode" dele. Ao Jean, ela manda os recados e os lembretes, pelo aviso.
 - **Ela fala em nome do Jean, como a secretária dele** (DEC-032): diz que é a assistente do Jean, sem dar dado dele
   que não esteja no "pode dizer" (o endereço, o celular, a agenda por dentro; trava 33).
 - **Quem cai na secretária** (DEC-103): quem escreve para o número dela e **não é contato de uma missão aberta** (hoje,
@@ -30,7 +31,7 @@ está construída (DEC-110), e a parte 2, os lembretes e a agenda (seções 4 e 
 | O que ela pode dizer do Jean | "que ele trabalha com automação residencial e software" | `missoes.pode_dizer` |
 | A janela | opcional; vale só para a iniciativa dela: a resposta a quem escreveu sai a qualquer hora (DEC-093, DEC-110) | `missoes.janela` |
 | O que ela faz com cada assunto | "orçamento de cliente da AVX: passa como recado de cliente; vendedor: agradece e não passa" | o manual da secretária |
-| A agenda | a Google Agenda do Jean: no Projeto, pelo conector dele; pelo WhatsApp, por uma credencial própria (DEC-102) | a credencial e o manual |
+| A agenda | a Google Agenda do Jean, só no Projeto, pelo conector dele; pelo WhatsApp, o pedido de horário é recado (DEC-114) | o manual |
 | Como passar os recados | na hora, ou num resumo (DEC-088) | `avisos_preferencias` |
 
 ## 3. Atender quem procura o Jean (no n8n)
@@ -45,7 +46,7 @@ flowchart TD
   T -->|"nada disso"| IA["IA das conversas, com o manual da secretária, a qualquer hora"]
   IA --> A{"Qual o assunto?"}
   A -->|"recado para o Jean"| RE["Anota quem é, o assunto e a urgência; diz que passa ao Jean"]
-  A -->|"quer marcar um horário"| AG["Na parte 1, anota como recado; na parte 2, a agenda (seção 5)"]
+  A -->|"quer marcar um horário"| AG["Anota como recado, com a sugestão de horário da pessoa (seção 5)"]
   A -->|"cliente de um negócio do Jean"| LE["Passa ao Jean como recado de cliente, com o negócio"]
   A -->|"venda, spam"| NE["Agradece; não passa, ou passa no resumo"]
   A -->|"dúvida que o manual responde"| RP["Responde com o manual; o resto, o Jean responde"]
@@ -85,37 +86,31 @@ flowchart TD
 - Pelo WhatsApp do Jean, o lembrete roda na hora (não envia nada a ninguém além dele).
 - O texto do lembrete vai ao Jean como ele escreveu, sem os sinais (trava 36); o lembrete dado sai em 30 dias.
 
-## 5. A agenda do Jean
+## 5. A agenda do Jean (só no Projeto)
 
 ```mermaid
 flowchart TD
-  Q["Alguém quer um horário com o Jean"] --> L["Ela lê só livre e ocupado na agenda do Jean (DEC-102)"]
-  L --> PR["Propõe até 3 horários livres, dentro das regras da agenda"]
-  PR --> E{"A pessoa escolheu um?"}
-  E -->|"não"| PR
-  E -->|"sim"| PEND["Guarda a marcação como pendente e avisa o Jean"]
-  PEND --> J{"O Jean confirma?"}
-  J -->|"sim, pelo pode"| M[("Marca na agenda dela e confirma à pessoa")]
-  J -->|"sim, e o horário ficou ocupado"| D
-  J -->|"não, ou não responde em 24 horas"| D["Diz à pessoa que o horário não pôde ser confirmado"]
+  Q["Alguém pede, pelo WhatsApp, um horário com o Jean"] --> R["Ela responde como uma pessoa, pergunta o assunto e o dia e a hora que a pessoa prefere"]
+  R --> RE["Recado ao Jean: o nome, o assunto e a sugestão de horário da pessoa"]
+  RE --> P["O Jean, no Projeto, vê a agenda dele pelo conector da Google Agenda"]
+  P --> M{"Ele marca?"}
+  M -->|"sim"| E["O Projeto põe o evento na agenda dele, com a aprovação dele no app"]
+  M -->|"não, ou outro horário"| X["Ele decide o que dizer"]
+  E --> RS["Ele manda a Maria responder à pessoa: o recado na secretária, com o pode"]
+  X --> RS
 ```
 
-- **Ela só vê livre e ocupado** da agenda principal do Jean: nunca o título, o lugar ou quem está nos compromissos, e
-  nunca conta a terceiros o que ele faz (trava 33).
-- **Ela marca numa agenda própria**, uma agenda "Maria Luísa" criada por ela dentro da conta do Jean, que ele vê junto
-  com a dele. Na agenda do Google, isso são duas permissões separadas: uma que só lê livre e ocupado, e outra que só
-  mexe nas agendas que o próprio aplicativo criou (DEC-102). Assim, nem a credencial consegue ler os compromissos dele.
-- **Nada entra na agenda sem o "pode" do Jean** (DEC-102, trava 40): a marcação fica pendente por 24 horas; o aviso
-  ao Jean já deixa o "pode" esperando (15 minutos, como as ordens, trava 29, DEC-097), a não ser que ele tenha uma
-  ordem dele esperando, que um pedido de terceiro nunca descarta; depois disso, ele pede no
-  Projeto (o 51) ou pelo WhatsApp, e o servidor pede o "pode" de novo. "Confirmar marcação" já está na lista fechada
-  do ADR 0009 (DEC-111). Antes de marcar, ela confere de novo o livre e ocupado. Horários pré-autorizados ("terças à
-  tarde para clientes da AVX") só por DEC nova.
-- **As regras da agenda** (DEC-111): de segunda a sexta, das 9h às 18h, uma hora cada, até 2 horários por dia nos
-  próximos 7 dias, sem os horários que ela já tomou (`agenda_config`, muda por PR). Ela só propõe horários que o
-  servidor leu; o banco recusa qualquer outro.
-- **Sem a credencial da agenda** (ou com o Google fora), ela anota o pedido de horário como recado. Se a pessoa
-  escolher um horário que não pode mais ser guardado, o pedido vai ao Jean como recado.
+- **O n8n dela não tem Google** (DEC-114): nenhuma credencial nem integração do Google, nenhum Google Cloud. A agenda
+  do Jean só passa pelo conector da Google Agenda que ele já tem no app do Claude, dentro do Projeto (ADR 0009); lá, o
+  Projeto vê os horários e marca, com a aprovação dele a cada uso.
+- **Pelo WhatsApp, o pedido de horário é recado** (DEC-114): ela responde como uma pessoa, pergunta o assunto e o dia
+  e a hora que a pessoa prefere, e passa ao Jean o nome, o assunto e a sugestão. Ela nunca propõe horário, nunca diz
+  se ele está livre e nunca diz que está marcado (trava 32).
+- **A resposta à pessoa** é do Jean: depois de marcar no Projeto, ele manda a Maria responder (pelo Projeto ou pelo
+  WhatsApp dele), com o recado na secretária (o "criar missão" com a origem e o tipo recado), que mostra o texto e
+  espera o "pode" dele (trava 29) e sai na hora.
+- **Ela não abre a vida do Jean** (trava 33): no WhatsApp, ela não vê a agenda; no Projeto, o que a agenda mostra não
+  vai a terceiros.
 
 ## 6. Os contatos do Jean (quem é quem)
 
@@ -141,7 +136,7 @@ As aprovadas, o Projeto escreve num bloco pronto, que o Jean manda ao orquestrad
 | Atender | o manual da secretária, só esta conversa, a lista dos que ela não responde, os bloqueios | `mensagens`, `contatos` (quem procurou, com a origem "procurou o Jean"), `recados` |
 | Recado | o nome, o assunto e a urgência que a IA anotou | `recados`, o aviso ao Jean |
 | Lembrete | o texto, o dia e a hora | `lembretes`, o aviso ao Jean na hora |
-| Agenda | livre e ocupado (DEC-102), `agenda_config` | `marcacoes` (pendentes), o aviso ao Jean, o evento na agenda "Maria Luísa", depois do "pode", e a resposta à pessoa |
+| Agenda | no WhatsApp, nada (o pedido é recado); no Projeto, a agenda do Jean pelo conector dele | o recado ao Jean; no Projeto, o evento na agenda dele, com a aprovação dele; a resposta à pessoa, pelo recado com o "pode" |
 | Relatório do mês | os recados, as conversas (no Projeto, como texto de terceiro) | nada |
 
 **A origem de quem procura** (trava 18): quem escreve para ela vira contato com a origem `procurou_o_jean` e a base

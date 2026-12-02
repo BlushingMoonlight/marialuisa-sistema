@@ -73,3 +73,9 @@ jobs:
         run: |
           if [ "$PUBLICAR_TODOS" = "true" ]; then node scripts/publicar_manuais.mjs --todos
           else node scripts/publicar_manuais.mjs --lista /tmp/manuais.txt; fi
+      # O workflow cujo arquivo saiu da pasta n8n/ neste push é desligado e arquivado no n8n (DEC-114): só o do arquivo
+      # apagado (pelo id ou, sem id, pelo nome único), nunca o 00 nem o 01 nem um que ainda é chamado. Vem depois do
+      # passo 3, quando quem o chamava já foi publicado sem ele.
+      - name: 5. Arquivar no n8n os workflows que saíram do repositório
+        if: ${{ github.event_name == 'push' }}
+        run: node scripts/despublicar_n8n.mjs "${{ github.event.before }}" "${{ github.sha }}"

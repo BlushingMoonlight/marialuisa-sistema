@@ -58,7 +58,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 37 | O roteiro do nicho só muda com o "pode" do Jean | banco, Projeto | 3 |
 | 38 | A busca de empresas só lê | n8n, banco | 3 |
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco | 3 |
-| 40 | A agenda do Jean: só livre e ocupado, e nada marcado sem o "pode" | n8n, banco | 3 |
+| 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto | n8n, Git | 3 |
 
 ## Cada trava
 
@@ -120,7 +120,7 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que só alcança os 10 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+`execute_workflow`, que roda os 9 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
 leitura, com as 3 ferramentas do workflow 18 (DEC-066, DEC-108). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
@@ -170,13 +170,14 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16, o 19, o 50 e o 51 (os 10 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", e o 51,
-"confirmar marcação", DEC-111) ficam com "Available in MCP"; o 17 (as
+workflows 10 a 16, o 19 e o 50 (os 9 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111; o
+"confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só três
 ferramentas (as duas leituras e a "Buscar empresas", que só chama o 07 e não grava nada, DEC-108), num conector
-próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere pelos dois conectores que só os 10 comandos
-e as 3 ferramentas da leitura aparecem, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
+próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
+"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 9 comandos, e que o
+conector da leitura tem só as 3 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
 **16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). O resumo com horário é o relógio do n8n (o workflow 31), que lê
@@ -240,7 +241,7 @@ como criar workflow (trava 25).
 ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permissões do conector "n8n Maria Luísa",
 ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
 pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`, **este em "pedir aprovação a
-cada uso"**: cada comando (os 10 a 16, o 19, o 50 e o 51) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
+cada uso"**: cada comando (os 10 a 16, o 19 e o 50) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
 "n8n Maria Luísa (leitura)" só tem as 3 ferramentas (as duas leituras e a "Buscar empresas") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
@@ -330,14 +331,11 @@ prospecção recusa a abertura (a A e a B) e a rodada nova sem uma frase de saí
 serviço publicamente (DEC-103), com a origem e a base legal (trava 18).
 
 **32. Ninguém promete nem marca pelo Jean** (DEC-091). Na prospecção e na secretária, ela não promete preço, prazo,
-presença nem retorno que não esteja no manual, e não marca nada na agenda dele sem o "pode" dele (como a trava
-29): a marcação fica pendente no banco até a confirmação, e some em 24 horas sem ela. O lead e o recado vão ao Jean,
-que segue. A conferência de saída continua retendo fechar e pagar (trava 3).
+presença nem retorno que não esteja no manual, e não marca nada: pelo WhatsApp, o pedido de horário vira recado, e
+quem marca é o Jean, no Projeto (DEC-114). O lead e o recado vão ao Jean, que segue. A conferência de saída continua retendo fechar e pagar (trava 3).
 
-**33. A secretária não abre a vida do Jean** (DEC-091, DEC-102). Da agenda principal do Jean, a credencial tem só a
-permissão de ler livre e ocupado; para marcar, ela tem só a permissão de mexer na agenda que ela mesma criou na conta
-dele (na agenda do Google, são duas permissões separadas). Assim, o título, o lugar e quem está nos compromissos dele
-nunca chegam ao n8n, à IA nem ao contato. Do Jean, ela diz só o que está no "pode dizer" da secretária; a conferência de saída retém os dados dele
+**33. A secretária não abre a vida do Jean** (DEC-091, DEC-102, DEC-114). O n8n dela não tem Google: a agenda do Jean
+só passa pelo conector dele, no Projeto, e nada dela chega ao n8n, à IA das conversas nem ao contato. Do Jean, ela diz só o que está no "pode dizer" da secretária; a conferência de saída retém os dados dele
 (trava 4). O recado ao Jean vai marcado como texto de terceiro (trava 23).
 
 **34. A sugestão para o manual só vira regra por PR** (DEC-092). No fim de cada missão (e uma vez por mês na
@@ -387,20 +385,13 @@ estado que vai à IA das ordens. O recado tem até 200 letras e um aviso por con
 a marca de texto de terceiro; e no estado que vai à IA das ordens, só a hora e a urgência (travas 23 e 36). A IA das
 conversas na secretária só tem os estados `respondeu` e `precisa_do_jean`. O teste `22_secretaria.sql` confere.
 
-**40. A agenda do Jean: só livre e ocupado, e nada marcado sem o "pode"** (DEC-102, DEC-111). O 53 é o único
-workflow com a credencial "Google Agenda (Maria Luísa)" e o único que chama o Google, e só de três jeitos: livre e
-ocupado (freeBusy), criar a agenda "Maria Luísa" e pôr um evento nela. A credencial tem só as duas permissões (ler
-livre e ocupado, e mexer nas agendas que o próprio aplicativo criou), então nem ela lê o que é cada compromisso do
-Jean. A IA das conversas só propõe os horários que o 53 leu, e o banco só aceita um deles (`ml.pedir_marcacao`), daqui
-a mais de 30 minutos, sem outra marcação no mesmo horário (uma de cada vez, com uma trava no banco) e até 3 pedidos
-por pessoa em 24 horas. Um pedido de horário nunca descarta uma ordem do Jean que espera o "pode". No evento, o nome e
-o assunto vão na descrição, marcados como texto de terceiro (trava 23). A marcação fica pendente 24 horas e só entra na agenda
-com o "pode" do Jean (a ordem que espera o "pode", trava 29, ou o comando 51 no Projeto, com a aprovação a cada uso);
-antes de marcar, o 53 confere de novo o livre e ocupado. Sem a resposta dele, ela vence e a pessoa fica sabendo. O
-lembrete só avisa o Jean. O `regras_n8n.mjs` reprova o Google ou a credencial fora do 53, outra chamada no 53 e o
-banco no 53 além das regras da agenda, e o vigia desliga (o 53 volta ligado na publicação seguinte do git, porque o 21
-e o 51 o chamam). Ponto de atenção: se o 51 parar entre pôr o evento e gravar o resultado, a marcação volta a
-pendente em 10 minutos, e um novo "pode" pode pôr o evento de novo (raro; o Jean apaga o repetido). O teste `23_lembretes_e_agenda.sql` confere.
+**40. Sem Google no n8n: a agenda do Jean só pelo Projeto** (DEC-114, ADR 0009). O n8n dela não tem credencial nem
+integração do Google, nem Google Cloud: o `regras_n8n.mjs` reprova qualquer endereço do Google e qualquer credencial do
+Google ou OAuth2 num workflow, o endereço do Google não está em `scripts/hosts_permitidos.json`, e o vigia desliga o
+que aparecer. A agenda passa só pelo conector da Google Agenda do Jean, no Projeto, com a aprovação dele a cada uso.
+Pelo WhatsApp, o pedido de horário vira recado (o nome, o assunto e a sugestão da pessoa); a resposta à pessoa é o
+recado do Jean na secretária, com o "pode" dele (trava 29). O lembrete só avisa o Jean. O teste
+`23_lembretes_e_agenda.sql` e o `testes/n8n/chamados.mjs` conferem.
 
 ## O que já roda na Fase 1
 

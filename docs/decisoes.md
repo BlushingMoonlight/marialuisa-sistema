@@ -4,7 +4,37 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-114**.
+Próximo número livre: **DEC-115**.
+
+## DEC-114 — A agenda só pelo Projeto: sem Google no n8n dela
+
+02/12/2026. Decisão do Jean de 02/12/2026. **Substitui a DEC-102 na parte da credencial própria pelo WhatsApp e a
+DEC-111 na parte da agenda** (o lembrete da DEC-111 fica). O ADR 0009 já diz: "A agenda só passa por esse conector, no
+Projeto: o n8n dela não tem credencial nem integração do Google; pelo WhatsApp, o pedido de horário vira recado ao
+Jean."
+
+- **Sem Google Cloud e sem nenhuma credencial ou integração do Google no n8n dela.** A credencial "Google Agenda (Maria
+  Luísa)" não vai existir. O `regras_n8n.mjs` reprova qualquer endereço do Google e qualquer credencial do Google ou
+  OAuth2 num workflow, e o endereço saiu de `scripts/hosts_permitidos.json` (trava 40).
+- **A agenda passa só pelo conector da Google Agenda do Jean, no Projeto:** lá, ela vê os horários e marca, com a
+  aprovação dele a cada uso.
+- **Pelo WhatsApp, o pedido de horário é recado:** ela responde como uma pessoa, pergunta o assunto e o dia e a hora
+  que a pessoa prefere, e passa ao Jean o nome, o assunto e a sugestão. Ela não propõe horário, não diz se ele está
+  livre e não diz que está marcado.
+- **A resposta à pessoa** é o recado do Jean na secretária (o "criar missão" com a origem e o tipo recado), que a
+  `ml.comando_criar_missao` passou a aceitar na secretária (`sql/015`); ela mostra o texto, espera o "pode" e sai na
+  hora. Por isso **o 51 ("confirmar marcação") saiu**, e o "confirmar marcação" sai da lista fechada do ADR 0009 (o
+  orquestrador atualiza o ADR): ficam 9 comandos, nos workflows 10 a 16, 19 e 50.
+- **O 53 (a agenda) e o 51 saíram da pasta**, e a publicação os desliga e arquiva no n8n (`scripts/despublicar_n8n.mjs`,
+  o passo 5 da Action "Publicar no banco e no n8n", que passa a fazer isso com todo workflow que sai da pasta). O 52
+  ficou só com os lembretes; o 21, sem a agenda; o 17, sem o "confirmar marcação"; o 30, sem o aviso da marcação.
+- **No banco** (`sql/015`): saem as funções da marcação e das regras da agenda; as tabelas `marcacoes` e
+  `agenda_config` saem só vazias (nenhuma marcação chegou a existir: a credencial nunca existiu), sem apagar dado; a
+  `ml.pedir_marcacao` e a `ml.marcacoes_vencidas` ficam vazias, só para a troca não falhar no minuto entre o SQL e a
+  publicação do 21 e do 52, e saem no próximo SQL; a "Ler estado" não traz mais as marcações.
+- **O conector "n8n Maria Luísa"** não mostra cada comando pelo nome: ele tem as ferramentas gerais do n8n, e os
+  comandos passam pelo `execute_workflow`, em "pedir aprovação a cada uso"; as que criam ou mudam workflow ficam
+  desligadas. Os documentos que diziam o contrário foram corrigidos.
 
 ## DEC-113 — Todo workflow chamado por outro fica sempre ligado, com a mesma regra na publicação e no vigia
 
@@ -23,7 +53,7 @@ Próximo número livre: **DEC-114**.
   `conferir_n8n.mjs` da cópia e de todo PR seguinte reprova, e o vigia acusa de hora em hora, até alguém ver por que
   ele caiu, corrigir, voltar o arquivo para `"active": true` e republicar. É de propósito: o sub-workflow desligado
   quebra quem o chama.
-- O teste `testes/n8n/chamados.mjs` confere a regra e roda o 53 nó a nó, com os nós do Google desligados e ligados.
+- O teste `testes/n8n/chamados.mjs` confere a regra (o 53 saiu depois, com a DEC-114).
 
 ## DEC-112 — As sugestões para o manual nas três missões, e a Fase 2 construída
 
@@ -46,6 +76,8 @@ Próximo número livre: **DEC-114**.
   (DEC-006).
 
 ## DEC-111 — A secretária, parte 2: os lembretes e a agenda
+
+**A parte da agenda foi substituída pela DEC-114** (a agenda só pelo Projeto, sem Google no n8n); o lembrete fica.
 
 02/12/2026. Pedido do Jean de 02/12/2026. Constrói o lembrete da DEC-103 e a agenda da DEC-102.
 
@@ -259,6 +291,9 @@ que já tem roteiro.
   como recado de terceiro; o urgente avisa na hora.
 
 ## DEC-102 — A agenda é a Google Agenda do Jean
+
+**A credencial própria pelo WhatsApp foi substituída pela DEC-114** (sem Google no n8n; pelo WhatsApp, o pedido de
+horário vira recado). O conector do Projeto fica.
 
 02/12/2026. Resposta do Jean à Q-050. A construção é o PR 4 (DEC-091).
 

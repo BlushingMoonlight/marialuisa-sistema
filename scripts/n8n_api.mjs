@@ -141,7 +141,7 @@ const CAMPOS_DO_NO = ['disabled', 'onError', 'retryOnFail', 'maxTries', 'waitBet
 const campo = v => (v === false || v === '' || v === undefined || v === null ? null : v);
 // Os workflows chamados por outro (sub-workflows) ficam sempre ligados: a publicação os liga, o vigia espera que
 // estejam ligados, e o arquivo diz "active": true (o conferir_n8n.mjs cobra). É a mesma regra nos três (o 07 é o
-// modelo; o 53 caiu nela em 02/12/2026, DEC-113).
+// modelo; DEC-113).
 export function chamadosDaPasta(pasta = 'n8n') {
   const todos = [];
   for (const f of fs.readdirSync(pasta).filter(x => x.endsWith('.json'))) {

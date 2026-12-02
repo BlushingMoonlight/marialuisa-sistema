@@ -17,6 +17,7 @@ on:
       - 'scripts/publicar_manuais.mjs'
       - '.github/workflows/vigiar.yml'
       - 'scripts/publicar_n8n.mjs'
+      - 'scripts/despublicar_n8n.mjs'
       - 'scripts/aplicar_sql.mjs'
       - 'scripts/n8n_api.mjs'
       - 'scripts/n8n_00.mjs'

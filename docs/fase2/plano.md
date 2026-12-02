@@ -31,7 +31,7 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 
 ```mermaid
 flowchart LR
-    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 10 comandos (MCP, aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
+    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 9 comandos, pelo execute_workflow (aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
     J -->|"conector da leitura: as 3 ferramentas do 18"| N
     N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto ml<br/>esquema ml")]
     N -->|"18: usuário ml_leitura<br/>só as 2 funções de leitura"| B
@@ -308,11 +308,11 @@ audiência `ml-aplicar-sql`; e o primeiro arquivo, que o 00 roda direto, é o `0
 | Faixa | Área | O que tem |
 | --- | --- | --- |
 | 00 a 09 | Sistema | Publicação, falhas, limpeza, manuais, vigia do número, a volta ao Claude depois da reserva |
-| 10 a 19 | Comandos | **A lista fechada do ADR 0009**: 8 dos 10 comandos (10 a 16 e o 19, "mudar janela", DEC-094; o lembrete e o confirmar marcação nos 50 e 51, DEC-111), os únicos com "Available in MCP"; as ordens do Jean pelo WhatsApp (17), nunca exposto; e a leitura do Projeto (18, pelo MCP Server Trigger, num conector próprio, DEC-066) |
+| 10 a 19 | Comandos | **A lista fechada do ADR 0009**: 8 dos 9 comandos (10 a 16 e o 19, "mudar janela", DEC-094; o lembrete no 50, DEC-111), os únicos com "Available in MCP"; as ordens do Jean pelo WhatsApp (17), nunca exposto; e a leitura do Projeto (18, pelo MCP Server Trigger, num conector próprio, DEC-066) |
 | 20 a 29 | Conversas | Receber, responder, enviar, lembrar |
 | 30 a 39 | Avisos | Avisar o Jean e o resumo |
 | 40 a 49 | Parecer | Parecer e prazos |
-| 50 a 59 | Secretária | O lembrete (50) e o confirmar marcação (51), com "Available in MCP"; o relógio (52) e a agenda (53) (DEC-111) |
+| 50 a 59 | Secretária | O lembrete (50), com "Available in MCP", e o relógio dos lembretes (52) (DEC-111); a agenda só pelo Projeto, sem workflow (DEC-114) |
 | 60 a 99 | Livres | |
 
 **Os workflows da missão de orçamento.** Cada um chama uma função do esquema `ml` e devolve o resultado: **a regra fica
@@ -348,7 +348,7 @@ no banco** (DEC-037), como no Toada.
 | 41 - Parecer - Vigiar prazos | De hora em hora (minuto 35) | `missoes`, `contatos`, `lotes`, `pareceres`, `comandos`, pela `ml.vigiar_prazos` | `contatos` (`sem_resposta`), `comandos` (`parecer_automatico`); chama o 40, nunca na missão com o parecer pronto (DEC-088) |
 
 **Em todo workflow** (o `conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual (trava
-14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); **"Available in MCP" só nos 10 a 16, no 19, no 50 e no 51**
+14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); **"Available in MCP" só nos 10 a 16, no 19 e no 50**
 (trava 15); credenciais só pelo nome; nenhum número, texto de conversa ou chave escrito no arquivo.
 
 **A IA das conversas** (o 17, o 20, o 21 e o 40): chamadas à API do Claude pela credencial "API do Claude (Maria
@@ -366,8 +366,9 @@ como conteúdo de terceiro (trava 23); nunca dados do Jean (trava 4). O 40 receb
 
 **Os comandos e a leitura no Claude** (DEC-066):
 
-- **Os comandos:** quando os 10 a 16 e o 19 forem publicados com "Available in MCP", o conector "n8n Maria Luísa" passa a
-  mostrá-los. O orquestrador confere que são só esses 8, que "Auto-expose new workflows" está desligado (o Jean confirma
+- **Os comandos:** os 10 a 16, o 19 e o 50 são publicados com "Available in MCP" (os 9 comandos, DEC-114). O conector
+  "n8n Maria Luísa" não os mostra pelo nome: ele tem as ferramentas gerais do n8n, e cada comando é um workflow rodado
+  pelo `execute_workflow`. O orquestrador confere, pela procura de workflows, que só esses 9 estão expostos, que "Auto-expose new workflows" está desligado (o Jean confirma
   em n8n › Settings › MCP). O `execute_workflow` só roda workflow com gatilho de Webhook, Chat, Form, Schedule ou
   Manual, e devolve só o número da execução: cada comando tem o gatilho Webhook, num caminho longo e aleatório, e grava
   o resultado (feito ou recusado, e o motivo) em `ml.comandos`, que o Projeto lê pela "Ler estado". A construção
@@ -463,7 +464,8 @@ os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os f
    orçamentos pelo WhatsApp").
 2. **As instruções:** abrir o `manuais/projeto.txt` no GitHub (na `main`), o texto cru das instruções (DEC-096),
    copiar tudo e colar em "Instruções do projeto", no lugar do que estiver lá. Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
-3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (os 10 comandos) e o **"n8n Maria Luísa (leitura)"** (o
+3. **Os conectores:** só os dois dela, o **"n8n Maria Luísa"** (as ferramentas gerais do n8n; os comandos passam pelo
+   `execute_workflow`) e o **"n8n Maria Luísa (leitura)"** (o
    workflow 18), criados no passo 3. O app não limita conectores por Projeto: os outros da conta (os n8n dos outros
    projetos, o GitHub, o Drive) continuam disponíveis. Por isso, em cada conversa nova do Projeto, no menu de
    ferramentas, deixar ligados só esses dois (sem o do GitHub, DEC-019).
@@ -513,7 +515,7 @@ número do próprio Jean, no papel de fornecedor, DEC-049):
    chega e os envios param, mesmo com a preferência "não me avisa"; ao reconectar, voltam.
 5. **As execuções e a Evolution:** a lista de execuções do n8n fica vazia depois dos testes, e o banco da Evolution não
    guarda as mensagens (travas 14 e 19).
-6. **Os comandos, as permissões e o vigia:** os dois conectores mostram só os 10 comandos e as 3 ferramentas da leitura; cada
+6. **Os comandos, as permissões e o vigia:** o conector "n8n Maria Luísa" não mostra cada comando pelo nome: ele tem as ferramentas gerais do n8n (procurar e ler workflows, rodar um workflow), e cada comando é um workflow rodado pelo `execute_workflow`, em "pedir aprovação a cada uso"; as que criam ou mudam workflow ficam desligadas, e o conector da leitura tem só as 3 ferramentas; cada
    comando pede a aprovação no app; pedir ao Projeto para criar um workflow
    não funciona, porque a ferramenta está desligada no app (trava 25); um workflow de teste criado pelo Jean na tela do
    n8n deixa a Action "Vigiar o n8n" vermelha e, se usar a credencial da Evolution ou ficar com "Available in MCP", é
@@ -581,12 +583,13 @@ flowchart TD
   de cada mensagem, a preferência de aviso (só as palavras fixas da DEC-088) e o que muda pelo WhatsApp, e revisou o
   `manuais/orcamento.md` contra o que foi construído. Com ele, a entrega 5 fechou; falta o Jean criar o Projeto (passo
   5) e a entrega 6, os 11 testes do passo 6.
+- **A agenda só pelo Projeto** (DEC-114): o n8n dela não tem Google; o 51 e o 53 saíram.
 - **As missões novas** (DEC-090, DEC-091) saíram em 5 PRs: a prospecção (DEC-104 a DEC-106), a busca (DEC-107 a
   DEC-109), a secretária com os recados (DEC-110), os lembretes e a agenda (DEC-111) e as sugestões para o manual com
   os testes 16 a 21 (DEC-112).
 - **A construção da Fase 2 está concluída** (DEC-112), em 02/12/2026: o servidor, os comandos, as conversas, o parecer,
   os manuais e as três missões. O que segue é do Jean, sem código novo: os 21 testes do quadro
-  ([testes/etapa-6.md](../testes/etapa-6.md)), a credencial do Google (DEC-111) e a primeira missão de verdade,
+  ([testes/etapa-6.md](../testes/etapa-6.md)) e a primeira missão de verdade,
   acompanhada, que chega ao parecer com a decisão dele. O que der errado num teste, e as correções dele nos manuais,
   viram PRs (DEC-006).
 
