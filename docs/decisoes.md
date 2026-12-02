@@ -4,7 +4,41 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-127**.
+Próximo número livre: **DEC-128**.
+
+## DEC-127 — O guia de tom: ninguém percebe pela escrita que é uma IA
+
+02/12/2026. Pedido do Jean, a partir de `docs/pesquisa/vendas/tom_whatsapp.md` e do capítulo 3 do relatório de vendas.
+
+- **O guia** entra no manual de cada papel (orçamento, prospecção, secretária) e nas instruções do Projeto: frases
+  curtas, às vezes em duas ou três mensagens; sem ponto final na última frase; "pra", "tá", "tô" e "né" desde o
+  começo, "vc", "pq", "tb" e "blz" com moderação, minúscula no começo às vezes, um "kkk" quando a pessoa riu antes;
+  nada de lista, resumo arrumado, molde repetido, asterisco, negrito, "Claro!" ou "fico à disposição"; sem erro de
+  digitação de propósito (a pesquisa não recomenda: a informalidade vem do jeito de falar, não do erro).
+- **Os limites fixos não mudam:** sem emoji, sem dois-pontos, travessão, meia-risca, aspas angulares nem reticências;
+  e, se alguém perguntar a sério se é robô, ela diz que é uma IA (DEC-007, DEC-033). Soar humano é registro, não
+  disfarce.
+- **As mensagens separadas:** a IA separa por uma linha em branco, e o banco guarda até três mensagens na fila, na
+  ordem (`ml.enfileirar_resposta`; as partes 2 e 3 apontam para a primeira, `mensagens.parte_de`). Elas saem uma depois
+  da outra, cada uma com o "digitando...". O compromisso retém todas; a pergunta "é IA?" põe a resposta fixa na
+  primeira e descarta as outras; a parte retida pela conferência segura as outras; a resposta velha volta à IA uma vez
+  só; e o teto (DEC-115) conta a vez de responder, não as mensagens.
+- **As conferências** aceitam o estilo novo (minúscula, "vc", "kkk", sem ponto final) e não deixam passar o proibido:
+  a `ml.limpar_sinais` passa a tirar também o asterisco, o marcador de lista, o "Claro!", "Com certeza!" e "Ótima
+  pergunta!" do começo, o "fico à disposição" do fim e o ponto final da última frase (`ml.limpar_tom`); a conferência
+  de saída continua retendo o emoji e o resto (trava 6).
+- **Antes e depois** (cada "/" é uma mensagem):
+
+| Antes | Depois |
+| --- | --- |
+| "Olá! Tudo bem? Meu nome é Maria Luísa e estou entrando em contato para solicitar um orçamento referente aos serviços de marcenaria." | "Oi, boa tarde, tudo bem? Aqui é a Maria Luísa" / "Tô procurando marcenaria pra uma cozinha planejada e queria ver se vocês fazem orçamento por aqui" |
+| "Claro! Ótima pergunta. O projeto contempla três ambientes, cozinha, área de serviço e lavabo." | "São três ambientes, cozinha, área de serviço e lavabo" |
+| "Entendi perfeitamente! Para recapitular, o prazo é de 30 dias e o valor é R$ 12.000." | "Então seriam 30 dias, 12 mil, é isso?" |
+| "Agradeço imensamente pelo retorno! Fico no aguardo e permaneço à disposição." | "Obrigada pelo retorno" / "fico no aguardo então" |
+| "Ok." | "combinado então" |
+| "Infelizmente não será possível comparecer à visita agendada. Poderíamos reagendar?" | "Oi, não vai dar pra visita de quinta" / "Consegue outro dia na semana que vem?" |
+
+- O teste `32_tom.sql` confere; o teste 28 da etapa 6 é o do Jean.
 
 ## DEC-126 — A pesquisa na internet, pelo WhatsApp e pelo Projeto, só leitura
 

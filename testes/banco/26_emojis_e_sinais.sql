@@ -17,7 +17,7 @@ BEGIN
   ASSERT ml.limpar_sinais('o ‹modelo› novo') = 'o "modelo" novo', 'as aspas angulares simples: ' || ml.limpar_sinais('o ‹modelo› novo');
   ASSERT ml.limpar_sinais('às 08：00') = 'às 08:00', 'a hora com o dois-pontos de largura cheia: ' || ml.limpar_sinais('às 08：00');
   ASSERT ml.limpar_sinais('Oi — tudo bem… «certo»') = 'Oi, tudo bem. "certo"', 'os sinais de antes';
-  ASSERT ml.limpar_sinais('Ok , certo .') = 'Ok, certo.', 'o espaço antes da pontuação';
+  ASSERT ml.limpar_sinais('Ok , certo .') = 'Ok, certo', 'o espaço antes da pontuação';
   ASSERT (ml.conferir_saida('É do TOADA', NULL, '{}')->'motivos') ? 'nome_fora_do_em_nome_de', 'o TOADA passou';
   ASSERT EXISTS (SELECT 1 FROM ml.nomes_fechados WHERE nome = 'Toada'), 'o Toada fora da lista fechada';
   ASSERT (ml.conferir_saida('É do Toada', NULL, '{}')->'motivos') ? 'nome_fora_do_em_nome_de', 'o Toada passou';

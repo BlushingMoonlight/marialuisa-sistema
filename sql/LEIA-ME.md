@@ -68,3 +68,4 @@ primeiro Merge.
 | [021_mensagens_seguidas.sql](021_mensagens_seguidas.sql) | `pedacos_do_jean` (um dia); `guardar_pedaco` e `juntar_pedacos`: os pedaços seguidos do Jean viram uma ordem só; `quem_responde`: qual execução responde ao contato depois do silêncio (DEC-122) |
 | [022_sim_e_ajuste.sql](022_sim_e_ajuste.sql) | `ordem_esperando` (o ajuste lê a ordem sem descartá-la) e `recusar_ultima_ordem` (o "não") (DEC-124) |
 | [023_recado_avulso.sql](023_recado_avulso.sql) | `preparar_recado_avulso` e a `comando_criar_missao` com o recado a um número novo, pela secretária, com a origem "indicação do Jean" (DEC-125) |
+| [024_tom.sql](024_tom.sql) | O guia de tom (DEC-127): `mensagens.parte_de`; `limpar_sinais_base` (a do 018) e `limpar_tom`, juntas na `limpar_sinais`; a `enfileirar_resposta` em até três mensagens; a `sinais_da_resposta`, a `passou_do_teto` e a `fila_para_enviar` com as partes juntas |

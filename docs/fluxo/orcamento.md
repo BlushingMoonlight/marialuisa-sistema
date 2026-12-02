@@ -110,7 +110,9 @@ que tem caminho próprio é a confirmação do opt-out (seção 4). **A janela e
 recado, o agradecimento) saem na hora, com a missão em andamento (DEC-093, DEC-097). Antes de cada envio, ela mostra o "digitando..." por um tempo proporcional
 ao tamanho da mensagem, de 4 a 20 segundos; o 22 manda uma de cada vez, da mais velha para a mais nova, para a ordem
 não trocar, e o comando do Jean chama o 22 na hora (DEC-097). O texto sai sem dois-pontos, travessão, aspas angulares
-e reticências (DEC-098).
+e reticências (DEC-098), e sem asterisco, lista, "Claro!" e o ponto final da última frase (o guia de tom, DEC-127). A
+resposta da IA pode vir em até três mensagens, separadas por uma linha em branco: elas entram na fila na ordem e saem
+uma depois da outra, cada uma com o "digitando..."; a parte retida segura as outras.
 
 ```mermaid
 flowchart TD
