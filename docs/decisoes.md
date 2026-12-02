@@ -4,7 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-122**.
+Próximo número livre: **DEC-123**.
+
+## DEC-122 — As mensagens seguidas viram uma só
+
+02/12/2026. Pedido do Jean: ele escreve em pedaços, e ela respondia a cada pedaço. Vale também para os contatos.
+
+- **Pelo WhatsApp do Jean (o 17):** cada pedaço de texto dele fica guardado (`ml.pedacos_do_jean`); ela espera 9
+  segundos de silêncio a partir do último pedaço e só então junta a sequência, na ordem de chegada, um por linha, e
+  entende a ordem inteira (`ml.guardar_pedaco`, `ml.juntar_pedacos`). As execuções dos pedaços anteriores param. A
+  sequência para no primeiro intervalo de mais de 20 segundos, e o pedaço sem uso de antes (de uma execução que caiu) é
+  descartado, para não entrar numa ordem que não é dele. Os pedaços saem depois de um dia, apagados na mensagem
+  seguinte do Jean.
+- **O "pode" continua sendo o "pode":** sozinho, ou seguido só de "valeu", "obrigado" ou de outro "pode". O "pode"
+  seguido de uma ordem vira essa ordem, e a que esperava fica de lado (DEC-097); quando a resposta é só texto, ela
+  avisa "A ordem que esperava o seu ok ficou de lado; se ainda quiser, me pede de novo". Encaminhado, áudio e foto não
+  entram na junção e seguem como antes (não viram ordem).
+- **Com os contatos (o 20 e o 21):** a resposta à mensagem que acabou de chegar (o 20 chama o 21 com o modo "nova")
+  espera 9 segundos de silêncio, e a `ml.quem_responde` diz qual execução responde: a da
+  mensagem mais nova, lendo todas; ou, quando uma foto chegou até 6 segundos antes do texto (o fornecedor manda a foto
+  do orçamento e "segue o orçamento"), a execução da foto, que responde pelos dois com a imagem, porque só ela tem a
+  imagem (a foto não fica guardada). A resposta que volta da reserva (o 05), a que o 22 manda escrever
+  de novo e o lembrete (o 23) não esperam nem passam por essa escolha: a execução da foto, nesses casos, já não existe.
+- **Os riscos, escritos:** um pedaço do Jean que chega no instante em que a sequência é juntada vira uma ordem sozinha,
+  como era antes; dois pedaços que chegam no mesmo instante podem ser juntados na ordem em que o banco os recebeu; se
+  outro texto do contato chega enquanto a IA responde à foto, vale a resposta ao texto, sem a foto (DEC-083).
+- Os testes `29_mensagens_seguidas.sql` e `testes/n8n/mensagens_seguidas.mjs` conferem; o teste 24 da etapa 6 é o do
+  Jean.
 
 ## DEC-121 — O "pode" com o final dos números, o nome de fora como texto de terceiro, e a Fase 2 fechada
 

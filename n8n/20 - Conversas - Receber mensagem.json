@@ -582,7 +582,7 @@
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "modo": "={{ 'responder' }}",
+            "modo": "={{ 'nova' }}",
             "mensagem_id": "={{ String($json.r.mensagem_id) }}",
             "contato_id": "={{ String($json.r.contato_id) }}",
             "imagem": "={{ $('Ler a mensagem').first().json.tipo === 'foto' ? $('Ler a mensagem').first().json.base64 : '' }}",
