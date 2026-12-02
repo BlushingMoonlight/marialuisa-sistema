@@ -23,7 +23,8 @@ Próximo número livre: **DEC-125**.
   e ela não responde.
 - **O que não muda no ajuste:** para quem vai. Os contatos, o número, o código do lote, a origem e o papel vêm da ordem
   guardada, e a IA não os recebe (o nome pode ter vindo de uma pesquisa, trava 23); dela, só o que ele pediu para
-  mudar. A prospecção não se ajusta por aqui: ela diz que ajusta pelo Projeto, e a de antes continua esperando.
+  mudar; acrescentar ou trocar alguém é uma ordem nova. A prospecção não se ajusta por aqui: ela diz que ajusta pelo
+  Projeto, e a de antes continua esperando.
 - **O "ok" que não confirmou nada** (o agradecimento depois do "Mandei", a resposta a um aviso) não ganha resposta. O
   "não" logo depois de uma ordem que já rodou ganha "Essa eu já fiz. Se quiser parar o que está saindo, me diz pausa a
   missão ou para tudo". "Não manda mais nada" não é recusa: vai à IA, que pausa ou liga o "parar tudo".
