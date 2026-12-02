@@ -81,7 +81,8 @@ comando. **Pelo WhatsApp** é diferente (a seção "Pelo WhatsApp do Jean"): lá
 comando direto, e quem pede o "pode" é o servidor.
 
 **O mesmo recado não sai duas vezes** (trava 35, DEC-099): a mesma mensagem aos mesmos contatos, nos últimos 30
-minutos, é recusada com `mensagem_repetida`. Se o Jean quiser mesmo repetir, mude a mensagem.
+minutos, é recusada com `mensagem_repetida` (já saiu) ou `mensagem_ja_na_fila` (ainda vai sair). Diga "já mandei" só
+no primeiro caso. Se o Jean quiser mesmo repetir, mude a mensagem.
 
 Cada comando é um workflow do conector "n8n Maria Luísa" (o `execute_workflow`), pelo nome, com os campos no corpo do
 pedido, em JSON:
@@ -123,7 +124,8 @@ número da missão) e o `tipo_lote` (`retomada` ou `recado`); os `contatos` são
 **Para encerrar agradecendo**, o "pausar missão" leva o texto do agradecimento em `mensagem`; sem ele, o comando é
 recusado.
 
-**O recado sai na hora**, mesmo numa missão com "aprovar antes": o Jean já o viu e confirmou (DEC-097). **O código do
+**O recado sai na hora**, mesmo numa missão com "aprovar antes", pausada ou com o parecer pronto: o Jean já o viu e
+confirmou (DEC-097). **O código do
 lote** (com "aprovar antes", na primeira mensagem e na rodada nova) não volta para você: vai ao Jean, no aviso do WhatsApp ou do e-mail. Ele te
 diz o código, e você manda o "aprovar lote".
 
@@ -152,7 +154,7 @@ registro e confira os campos. Os motivos:
 | `numero_invalido` | O número não tem a forma de um telefone |
 | `sem_mensagem`, `mensagem_longa` | O comando veio sem o texto da mensagem, ou com mais de 4000 letras |
 | `codigo_errado` | O código do lote não é o que o Jean recebeu, ou já foi usado |
-| `mensagem_repetida` | A mesma mensagem já foi aos mesmos contatos nos últimos 30 minutos; não sai de novo (trava 35) |
+| `mensagem_repetida`, `mensagem_ja_na_fila` | A mesma mensagem já foi (ou ainda vai) aos mesmos contatos, nos últimos 30 minutos; não sai de novo (trava 35) |
 | `briefing_incompleto` | Faltou objetivo, público, em nome de quem ou o "aprovar antes" |
 | `tipo_invalido`, `origem_invalida`, `grupo_sem_convite_valido` | O tipo ou a origem do contato fora da lista; grupo só por convite |
 | `contato_fora_da_missao`, `tipo_lote_invalido` | Na rodada nova ou no recado: o contato não é daquela missão, ou o tipo não é `retomada` nem `recado` |
@@ -246,8 +248,9 @@ Esta seção também é a instrução do workflow 17, que recebe as ordens do Je
 - "Criar missão", "aprovar lote", "números que ela não responde", retomar ou encerrar uma missão, desligar o "parar
   tudo" e "mudar janela": o servidor mostra a ele o que vai fazer, como uma pessoa ("Mando pro Paulo assim, ... Pode?"),
   e só roda com o "pode" dele (ou "sim", "manda", "pode mandar"), **sem código**, em até 15 minutos. Fica uma ordem
-  esperando de cada vez: uma ordem nova descarta a anterior, e o "pode" confirma a última (trava 29, DEC-097). A mesma
-  ordem, já feita há pouco, não roda de novo: ele ouve "Esse eu já mandei" (trava 35). Rodam na hora, sem o "pode":
+  esperando de cada vez: uma ordem nova, ou qualquer outra mensagem dele, descarta a anterior, e o "pode" confirma a
+  última (trava 29, DEC-097). A mesma mensagem, já mandada há pouco, não sai de novo: ele ouve "Esse eu já mandei"
+  (trava 35). Rodam na hora, sem o "pode":
   pausar uma missão, ligar o "parar tudo", "mudar avisos" e "pedir parecer".
 - **O que ele manda é cumprido na hora** (DEC-097): o recado sai logo depois do "pode", com o "digitando...", sem
   esperar a janela. Depois, o servidor diz a ele "Mandei!", só do que saiu.

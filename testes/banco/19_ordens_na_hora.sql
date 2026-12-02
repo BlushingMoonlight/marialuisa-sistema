@@ -10,11 +10,14 @@ BEGIN
 
   -- 1. Os sinais: dois-pontos, travessão, meia-risca, aspas angulares e reticências saem; a hora e o endereço ficam.
   ASSERT ml.limpar_sinais('Mando assim: Oi — voltei') = 'Mando assim, Oi, voltei', 'dois-pontos ou travessão: ' || ml.limpar_sinais('Mando assim: Oi — voltei');
-  ASSERT ml.limpar_sinais('Das 8 – 18') = 'Das 8, 18', 'meia-risca';
+  ASSERT ml.limpar_sinais('Bom dia – tudo bem') = 'Bom dia, tudo bem', 'meia-risca';
   ASSERT ml.limpar_sinais('Ele disse «sim»') = 'Ele disse "sim"', 'aspas angulares';
   ASSERT ml.limpar_sinais('Voltei… e então...') = 'Voltei. e então.', 'reticências: ' || ml.limpar_sinais('Voltei… e então...');
   ASSERT ml.limpar_sinais('Às 08:00 em https://exemplo.invalid') = 'Às 08:00 em https://exemplo.invalid', 'mexeu na hora ou no endereço';
   ASSERT ml.limpar_sinais('Segue:') = 'Segue', 'dois-pontos no fim';
+  ASSERT ml.limpar_sinais('Prazo de 10–15 dias') = 'Prazo de 10-15 dias', 'meia-risca entre números';
+  ASSERT ml.limpar_sinais(E'Segue a lista:\nitem um') = E'Segue a lista\nitem um', 'vírgula sobrando no fim da linha: ' || ml.limpar_sinais(E'Segue a lista:\nitem um');
+  ASSERT ml.limpar_sinais('Vou ver ...') = 'Vou ver.', 'reticências com espaço';
   ASSERT ml.limpar_sinais(NULL) IS NULL, 'texto vazio';
 
   -- A missão: a janela é só amanhã, então agora ela está fora da janela.
@@ -39,11 +42,26 @@ BEGIN
   PERFORM ml.marcar_enviada(a);
   -- O que o 17 conta: a ordem saiu.
   p := (SELECT max(id) FROM ml.comandos) - 1;
-  ASSERT (ml.envios_da_ordem(p)->>'enviadas')::int = 1 AND (ml.envios_da_ordem(p)->>'saindo')::int = 0 AND ml.envios_da_ordem(p)->'nomes' @> '["Fulano Exemplo"]', 'envios da ordem: ' || ml.envios_da_ordem(p)::text;
+  ASSERT ml.envios_da_ordem(p)->'enviadas' = '["Fulano Exemplo"]' AND ml.envios_da_ordem(p)->'saindo' = '[]', 'envios da ordem: ' || ml.envios_da_ordem(p)::text;
 
-  -- 3. O mesmo recado de novo, aos mesmos contatos, em 30 minutos: recusado (trava 35).
+  -- 3. O mesmo recado de novo, aos mesmos contatos, em 30 minutos: recusado (trava 35), dizendo que saiu.
   r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Oi, o Jean mandou avisar: amanhã ele liga.');
   ASSERT r->>'motivo' = 'mensagem_repetida', 'o recado repetido entrou: ' || r::text;
+  -- Ainda na fila (não saiu): recusado, mas dizendo que ainda vai sair, nunca "já mandei".
+  r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Recado ainda na fila.');
+  SELECT id INTO b FROM ml.mensagens WHERE lote_id = (r->>'lote_id')::bigint;
+  ASSERT ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Recado ainda na fila.')->>'motivo' = 'mensagem_ja_na_fila', 'o recado na fila contou como mandado';
+  ASSERT ml.ordem_repetida('criar_missao', jsonb_build_object('briefing', jsonb_build_object('origem', m), 'contatos', jsonb_build_array(jsonb_build_object('contato_id', k)), 'mensagem', 'Recado ainda na fila.')) = 'ja_na_fila', 'a ordem repetida não viu a fila';
+  -- Duas do mesmo contato na rodada; a mais velha falhou: a mais nova espera, e a tentativa dela não conta.
+  r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Segundo recado da rodada.');
+  SELECT id INTO c FROM ml.mensagens WHERE lote_id = (r->>'lote_id')::bigint;
+  ASSERT (SELECT array_agg(x.mensagem_id) FROM ml.fila_para_enviar(5, ARRAY['', '']) x) = ARRAY[b, c], 'a rodada não pegou as duas, na ordem';
+  ASSERT ml.antes_de_mandar(b), 'a primeira não pôde sair';
+  ASSERT NOT ml.antes_de_mandar(c), 'a segunda passou a primeira que falhou';
+  ASSERT (SELECT tentativas FROM ml.mensagens WHERE id = c) = 0, 'a tentativa da que esperou contou';
+  PERFORM ml.marcar_enviada(b);
+  ASSERT ml.antes_de_mandar(c), 'a segunda não saiu depois da primeira';
+  PERFORM ml.marcar_enviada(c);
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND lote_id IS NOT NULL AND texto LIKE 'Oi, o Jean mandou avisar%') = 1, 'o recado entrou duas vezes';
   -- Um recado diferente entra.
   r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Ele confirmou para sexta.');
@@ -54,6 +72,25 @@ BEGIN
   UPDATE ml.lotes SET liberado = true WHERE id = (r->>'lote_id')::bigint;
   ASSERT NOT ml.sai_na_hora(b) AND ml.liberar_envio(b)->>'motivo' = 'fora_do_horario', 'a rodada nova saiu fora da janela';
   UPDATE ml.mensagens SET estado = 'descartada' WHERE id = b;
+  -- O recado sai também com a missão pausada ou com o parecer pronto (ordem do Jean, em qualquer missão aberta).
+  PERFORM ml.encerrar_missao(m, 'pausar', false, NULL);
+  r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Recado com a missão pausada.');
+  SELECT id INTO a FROM ml.mensagens WHERE lote_id = (r->>'lote_id')::bigint;
+  ASSERT (ml.liberar_envio(a)->>'liberar')::boolean, 'o recado ficou preso na missão pausada';
+  ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.mensagem_id = a AND x.acao = 'enviar'), 'a fila não pegou o recado da missão pausada';
+  PERFORM ml.marcar_enviada(a);
+  UPDATE ml.missoes SET estado = 'parecer_pronto' WHERE id = m;
+  r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Fechei com outro, obrigado.');
+  SELECT id INTO a FROM ml.mensagens WHERE lote_id = (r->>'lote_id')::bigint;
+  ASSERT (ml.liberar_envio(a)->>'liberar')::boolean, 'o recado ficou preso no parecer pronto';
+  -- Com o número fora, o 17 diz que ainda não saiu e por quê, nunca "estou mandando".
+  p := (SELECT max(id) FROM ml.comandos) - 1;
+  PERFORM ml.marcar_numero(false);
+  ASSERT ml.envios_da_ordem(p)->'esperando' = '["Fulano Exemplo"]' AND ml.envios_da_ordem(p)->>'espera_motivo' = 'numero_fora', 'espera: ' || ml.envios_da_ordem(p)::text;
+  PERFORM ml.marcar_numero(true);
+  ASSERT ml.envios_da_ordem(p)->'saindo' = '["Fulano Exemplo"]', 'saindo: ' || ml.envios_da_ordem(p)::text;
+  PERFORM ml.marcar_enviada(a);
+  UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = m;
   -- O agradecimento (ordem do Jean ao encerrar) sai na hora.
   UPDATE ml.contatos SET estado = 'respondeu' WHERE id = k;
   r := ml.comando_pausar_missao(m, 'encerrar', true, '{}', 'Obrigada pela ajuda.');
@@ -66,13 +103,20 @@ BEGIN
   r := ml.criar_ordem_pendente('retomar_missao', '{"missao_id": 8}');
   r := ml.confirmar_ultima_ordem();
   ASSERT (r->>'ok')::boolean AND r->'campos'->>'missao_id' = '8', 'não confirmou a última: ' || r::text;
-  ASSERT ml.confirmar_ultima_ordem()->>'motivo' = 'ja_feita', 'o segundo "pode" rodou de novo';
-  -- A mesma ordem de novo, em 30 minutos: não volta a esperar o "pode".
-  ASSERT ml.criar_ordem_pendente('retomar_missao', '{"missao_id": 8}')->>'motivo' = 'repetida', 'a ordem repetida voltou a esperar';
-  -- A mensagem igual, mesmo com outro sinal, é a mesma ordem.
-  r := ml.criar_ordem_pendente('criar_missao', '{"briefing": {"origem": 3, "tipo_lote": "recado"}, "contatos": [{"contato_id": 4}], "mensagem": "Oi: tudo certo"}');
-  PERFORM ml.confirmar_ultima_ordem();
-  ASSERT ml.criar_ordem_pendente('criar_missao', '{"briefing": {"origem": 3, "tipo_lote": "recado"}, "contatos": [{"contato_id": 4}], "mensagem": "Oi, tudo certo"}')->>'motivo' = 'repetida', 'a mensagem igual com outro sinal passou';
+  ASSERT ml.confirmar_ultima_ordem()->>'motivo' = 'ja_confirmada', 'o segundo "pode" rodou de novo';
+  -- Liga e desliga, e liga de novo: cada ordem vale (a trava da repetida é só para mensagem).
+  r := ml.criar_ordem_pendente('desligar_parar_tudo', '{}');
+  ASSERT (ml.confirmar_ultima_ordem()->>'ok')::boolean, 'o primeiro desligar não rodou';
+  r := ml.criar_ordem_pendente('desligar_parar_tudo', '{}');
+  ASSERT (r->>'ok')::boolean AND (ml.confirmar_ultima_ordem()->>'ok')::boolean, 'o segundo desligar foi barrado como repetido';
+  -- Outra mensagem do Jean descarta a que esperava: o "pode" depois dela não confirma nada.
+  r := ml.criar_ordem_pendente('retomar_missao', '{"missao_id": 9}');
+  ASSERT ml.descartar_pendentes() = 1, 'não descartou a que esperava';
+  ASSERT ml.confirmar_ultima_ordem()->>'motivo' = 'nada_esperando', 'confirmou a ordem descartada';
+  -- A ordem de recado que repete uma mensagem já enviada: não espera o "pode", e diz que saiu.
+  r := ml.criar_ordem_pendente('criar_missao', jsonb_build_object('briefing', jsonb_build_object('origem', m, 'tipo_lote', 'recado'),
+         'contatos', jsonb_build_array(jsonb_build_object('contato_id', k)), 'mensagem', 'Oi, o Jean mandou avisar, amanhã ele liga.'));
+  ASSERT r->>'motivo' = 'repetida' AND r->>'situacao' = 'enviada', 'a ordem repetida voltou a esperar: ' || r::text;
   -- Passou dos 15 minutos: vencida.
   r := ml.criar_ordem_pendente('nao_responder', '{"acao": "incluir"}');
   UPDATE ml.ordens_pendentes SET expira_em = now() - interval '1 minute' WHERE id = (SELECT max(id) FROM ml.ordens_pendentes);

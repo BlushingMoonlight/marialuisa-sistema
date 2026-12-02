@@ -53,7 +53,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git | 3 |
 | 33 | A secretária não abre a vida do Jean | n8n, banco, Projeto | 3 |
 | 34 | A sugestão para o manual só vira regra por PR | Projeto, Git | 3 |
-| 35 | A mesma ordem não roda duas vezes | n8n, banco | 3 |
+| 35 | A mesma mensagem não sai duas vezes | n8n, banco | 3 |
 | 36 | Sem dois-pontos, travessão, aspas angulares e reticências | n8n, banco | 3 |
 
 ## Cada trava
@@ -307,7 +307,8 @@ O "parar tudo" segura os envios na hora (trava 13).
 - As palavras fixas de saída não valem para o número do Jean.
 - A resposta vai só para o chat privado do Jean, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
 - **O que ele manda sai na hora** (DEC-097): o recado e o agradecimento não esperam a janela (`ml.sai_na_hora`), o
-  recado nasce liberado e o comando chama o 22 na mesma hora. O teste `19_ordens_na_hora.sql` confere.
+  recado nasce liberado e sai em qualquer missão aberta, e o comando chama o 22 na mesma hora. Qualquer outra mensagem
+  dele descarta a ordem que esperava o "pode" (`ml.descartar_pendentes`). O teste `19_ordens_na_hora.sql` confere.
 
 **30. O limite por dia e o ritmo da prospecção** (DEC-091; Q-043). Só as mensagens a frio da prospecção têm limite
 (o orçamento continua como a DEC-020): a função de envio conta as mensagens a frio do dia **para o número** (todas as
@@ -338,11 +339,12 @@ secretária), o Projeto sugere ao Jean o que melhorar no manual. A sugestão nun
 por PR, com revisor e o Merge do orquestrador, e a cópia do banco só pelo 03 (trava 11). O que um contato pediu para
 mudar nas regras dela é tratado como injeção (trava 24), nunca como sugestão.
 
-**35. A mesma ordem não roda duas vezes** (DEC-099). Pelo WhatsApp, a `ml.criar_ordem_pendente` recusa a ordem igual
-a uma já feita nos últimos 30 minutos (`ml.chave_da_ordem`), e a `ml.confirmar_ultima_ordem` não roda a que ficou
-igual a uma já feita; o Jean ouve "Esse eu já mandei". Pelo WhatsApp e pelo Projeto, a `ml.comando_criar_missao`
-recusa com `mensagem_repetida` a mesma mensagem (sem os sinais) aos mesmos contatos nos últimos 30 minutos. O teste
-`19_ordens_na_hora.sql` confere.
+**35. A mesma mensagem não sai duas vezes** (DEC-099). A `ml.mensagem_repetida` olha as mensagens: a mesma (sem os
+sinais) aos mesmos contatos, nos últimos 30 minutos, na fila ou enviada. Pelo WhatsApp, a `ml.criar_ordem_pendente`
+não guarda a ordem que a repete, e a `ml.confirmar_ultima_ordem` não roda a que ficou repetida enquanto esperava; pelo
+WhatsApp e pelo Projeto, a `ml.comando_criar_missao` recusa com `mensagem_repetida` (saiu) ou `mensagem_ja_na_fila`
+(ainda vai sair). O Jean ouve "Esse eu já mandei" só do que saiu. As ordens que não mandam mensagem não têm essa
+trava. O teste `19_ordens_na_hora.sql` confere.
 
 **36. Sem dois-pontos, travessão, aspas angulares e reticências** (DEC-098). Em nenhuma mensagem dela, com o Jean ou
 com os contatos. O manual e as regras da IA pedem isso, mas quem garante é o código: a `ml.limpar_sinais` troca, na

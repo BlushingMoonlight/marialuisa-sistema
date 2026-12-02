@@ -10,12 +10,15 @@ Próximo número livre: **DEC-100**.
 
 02/12/2026. Decisão do Jean de 02/12/2026, depois de um recado entrar duas vezes na missão 1.
 
-- **A trava da ordem repetida (trava 35):**
-  - pelo WhatsApp, a mesma ordem já feita nos últimos 30 minutos não volta a esperar o "pode" nem roda de novo, e ela
-    diz "Esse eu já mandei" (`ml.chave_da_ordem`: no "criar missão", a mensagem, sem os sinais, os contatos, a origem
-    e o objetivo; nos outros, todos os campos);
-  - pelo WhatsApp e pelo Projeto, a mesma mensagem aos mesmos contatos, nos últimos 30 minutos, é recusada com
-    `mensagem_repetida` no "criar missão". Para repetir de propósito, o Jean muda a mensagem.
+- **A trava da ordem repetida (trava 35), pelo estado das mensagens, não da ordem:**
+  - a mesma mensagem (sem os sinais) aos mesmos contatos, nos últimos 30 minutos, não sai de novo: pelo WhatsApp, a
+    ordem nem volta a esperar o "pode"; pelo WhatsApp e pelo Projeto, o "criar missão" a recusa
+    (`ml.mensagem_repetida`). Para repetir de propósito, o Jean muda a mensagem;
+  - ela diz "Esse eu já mandei" só se a mensagem saiu (`mensagem_repetida`); se ainda está para sair, "Esse eu já vou
+    mandar" (`mensagem_ja_na_fila`). Um segundo "pode" para a mesma ordem não roda nada e diz o mesmo, pelo estado das
+    mensagens (DEC-081);
+  - as ordens que não mandam mensagem (ligar e desligar o "parar tudo", pausar e retomar, mudar a janela, a lista dos
+    que ela não responde) não têm essa trava: pedir de novo é uma ordem nova, que vale.
 - **A missão 1, no Merge (`sql/010`):**
   - o recado repetido (o segundo igual, das 02:59 em UTC) sai da fila como descartado, com o motivo `repetida`;
   - a rodada nova que o Jean mandou de madrugada, com a missão em andamento, passa a contar como recado;
@@ -37,8 +40,9 @@ Próximo número livre: **DEC-100**.
   reticências viram ponto; a hora (08:00) e o endereço (https://) ficam como estão. Quem garante é o servidor: a
   `ml.limpar_sinais` na fila (o texto limpo é o que sai e o que fica gravado) e a mesma regra nos nós "Tirar os sinais"
   do 17 e "Montar o aviso" do 30. O manual e as regras da IA (o 17 e o 21) dizem o mesmo.
-- **"Mandei!" só do que saiu** (DEC-081): o 17 lê quantas mensagens da ordem saíram (`ml.envios_da_ordem`) antes de
-  responder.
+- **"Mandei!" só do que saiu** (DEC-081): o 17 lê o que aconteceu com cada mensagem da ordem (`ml.envios_da_ordem`)
+  antes de responder: "Mandei para Paulo!", "Já estou mandando", "mando no horário da missão", "ainda não saiu,
+  porque o meu número está fora agora", "não mandei, porque a conferência segurou".
 
 ## DEC-097 — O que o Jean manda é cumprido na hora, e o "pode" não tem código
 
@@ -50,13 +54,15 @@ ordens estava nestas).
   (DEC-093). O recado, o agradecimento e qualquer mensagem que ele manda, pelo WhatsApp ou pelo Projeto, saem na hora,
   sem a janela; o recado nasce liberado, mesmo numa missão com "aprovar antes", porque ele já o viu e confirmou. **A
   janela vale só para o que ela faz por conta própria:** a primeira mensagem de uma missão nova, a rodada nova e o
-  lembrete (`ml.sai_na_hora`). **Muda a DEC-093** na lista da iniciativa (o recado e o agradecimento saíram dela).
+  lembrete (`ml.sai_na_hora`). O recado sai em qualquer missão aberta, também pausada, esperando ou com o parecer
+  pronto (é o Jean que manda). **Muda a DEC-093** na lista da iniciativa (o recado e o agradecimento saíram dela).
 - **Na hora mesmo:** o 10, o 12 e o 19 chamam o 22 ("Enviar agora") logo depois do comando, sem esperar a rodada do
   minuto; o 22 manda uma de cada vez, da mais velha para a mais nova, então dois recados ao mesmo contato saem um
-  depois do outro, na mesma rodada (a uma por contato da DEC-093 saiu).
+  depois do outro, na mesma rodada (a uma por contato da DEC-093 saiu). Se a Evolution recusar o primeiro, o segundo
+  espera ele sair (`ml.antes_de_mandar`), para a ordem não trocar.
 - **O "pode" sem código:** para confirmar, basta "pode" (ou "sim", "manda", "pode mandar"). Fica uma ordem esperando
-  de cada vez, por 15 minutos; uma nova descarta a anterior, e o "pode" confirma a última
-  (`ml.confirmar_ultima_ordem`). Continua só o número exato do Jean, em conversa individual, sem mensagem encaminhada.
+  de cada vez, por 15 minutos; uma nova descarta a anterior, **qualquer outra mensagem do Jean também** (o "pode" só
+  confirma o que ela acabou de mostrar), e o "pode" confirma a última (`ml.confirmar_ultima_ordem`). Continua só o número exato do Jean, em conversa individual, sem mensagem encaminhada.
   O que espera o "pode" e o que roda na hora não muda.
 - **Risco, escrito:** sem o código, um "pode" solto (respondendo a outra conversa, por exemplo) confirma a última
   ordem, se ela ainda estiver dentro dos 15 minutos. Por isso o pedido do "pode" mostra tudo o que vai a terceiros,
