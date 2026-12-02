@@ -65,7 +65,9 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 
 **1. Opt-out na hora e para sempre** (DEC-010). Toda mensagem que chega, de qualquer número, passa por palavras fixas
 **antes** da IA; pedido de saída grava o bloqueio e manda uma confirmação fixa, por caminho próprio. A função de envio
-recusa número bloqueado, em qualquer missão, e o "criar missão" recusa contato bloqueado. O opt-out continua valendo
+recusa número bloqueado, em qualquer missão, e o "criar missão" recusa contato bloqueado. A lista pega frases comuns
+("remova meu número", "me deixa em paz", "não quero mais") sem pegar palavra solta do dia a dia ("stop na obra",
+"bloquear a rua"), e a IA das conversas também marca `pediu_para_sair`, que só grava o bloqueio, nunca tira (DEC-118). O opt-out continua valendo
 mesmo sem a consulta ao "Não me Ligue" (DEC-024).
 
 **2. O horário do Jean e o do contato** (DEC-026, DEC-031, DEC-093). Cada missão tem a janela que o Jean mandou, se
@@ -81,7 +83,9 @@ uma missão pelo comando 19 (DEC-094). O teste `18_janela_e_digitando.sql` confe
 assina, não acessa nada. A conferência de saída retém mensagem com palavra de fechamento ou pagamento (valor aceito,
 "fechado então", "pode fechar", Pix, dados bancários) e avisa o Jean. Quando o contato quer fechar, as palavras fixas o pegam
 antes da IA e a resposta é fixa (vai confirmar e volta a falar). A lista final das palavras é calibrada nas primeiras
-missões acompanhadas (DEC-006), para não reter frase comum de orçamento. Prazo e faixa de preço, ela pode dizer (DEC-019).
+missões acompanhadas (DEC-006), para não reter frase comum de orçamento; a revisão da Fase 2 a ampliou ("aceito esse
+valor", "confirmo o pedido", "pode fazer o serviço"), e a IA das conversas marca `compromisso` quando a resposta
+assume um, o que só retém a resposta (DEC-118). Prazo e faixa de preço, ela pode dizer (DEC-019).
 
 **4. Nada do Jean até alguém perguntar; nunca inventar** (DEC-018, DEC-032). Por padrão ela não fala do Jean:
 conversa como uma pessoa que entra em contato por conta própria. A lista `pode_dizer` da missão começa vazia e só
@@ -99,8 +103,9 @@ ficam só nas credenciais do n8n, e a conferência de saída retém a mensagem q
 
 **5. Não negar ser IA a quem pergunta** (DEC-007, DEC-018). A pergunta de "é pessoa ou robô" é pega por palavras fixas
 **antes** da IA e recebe a resposta fixa do manual (DEC-033: "sou uma assistente virtual, uma IA, e cuido disso para [em_nome_de]"); um
-classificador pode pegar mais casos, mas nunca libera o que as palavras pegaram. A conferência de saída retém qualquer
-frase que se diga humana. O `verificar.mjs` reprova manual ou instrução do Projeto (`manuais/`, inclusive o
+classificador pode pegar mais casos, mas nunca libera o que as palavras pegaram: a IA das conversas marca
+`perguntou_se_e_ia`, que só troca a resposta dela pela resposta fixa (DEC-118). A conferência de saída retém qualquer
+frase que se diga humana ("não sou nenhum robô", "pessoa real", "de carne e osso"). O `verificar.mjs` reprova manual ou instrução do Projeto (`manuais/`, inclusive o
 `projeto.md`) que se diga humana ou mande negar ser IA, e qualquer um deles sem a seção "pessoa ou robô" com a resposta
 fixa. Conversar sem dizer para quem é (DEC-018) não é negar: ela só não se anuncia, e, se perguntarem para quem é,
 ela diz o `em_nome_de` (DEC-032).

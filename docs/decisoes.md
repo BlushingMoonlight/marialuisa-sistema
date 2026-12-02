@@ -4,7 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-118**.
+Próximo número livre: **DEC-119**.
+
+## DEC-118 — A saída, o fechar e o "é IA" mais certos
+
+02/12/2026. Correção dos itens 2 e 5 da revisão independente da Fase 2 (no commit c5c1901).
+
+- **A saída** (trava 1). As palavras fixas da entrada passam a pegar frases comuns que antes passavam, como "Pare por
+  favor", "não mande mais mensagem", "não entre mais em contato", "remova meu número", "tira meu número daí", "não
+  quero mais" (a mensagem inteira) e "me deixa em paz". Saem as palavras soltas que davam falso positivo: o "stop" no
+  meio da frase ("stop na obra amanhã"), o "bloquear" ("bloquear a rua") e o "parar de receber" sem "mensagem" ("parar
+  de receber material"). "Stop" sozinho continua sendo saída.
+- **O "é IA" na entrada** (trava 5) pega "isso é gravação?", "é atendente mesmo?" e "vc é real?". Não pega mais
+  "máquina" e "automático" soltos ("a máquina de lavar", "portão automático tem?").
+- **O fechar e o se dizer humana na saída** (travas 3 e 5). A conferência retém "aceito esse valor", "confirmo o
+  pedido", "pode fazer o serviço", "não sou nenhum robô", "pessoa real" e "de carne e osso".
+- **Os sinais da IA das conversas**, três campos novos no JSON dela, que só valem a favor da segurança (`sql/017`, o
+  21):
+  - `pediu_para_sair`: só grava o bloqueio, como a palavra fixa, e nunca tira um;
+  - `compromisso`: a resposta que aceita valor, confirma pedido ou manda fazer fica retida, e o Jean é avisado;
+  - `perguntou_se_e_ia`: a resposta vira a resposta fixa ("Sou uma assistente virtual, uma IA...").
+- **A saída percebida só pela IA não manda a confirmação fixa** (ela sai pelo 20, só com a palavra fixa); o bloqueio
+  vale na hora do mesmo jeito.
+- As listas continuam sendo calibradas nas primeiras missões (DEC-006). O teste `25_palavras_fixas.sql` confere cada
+  frase da revisão.
 
 ## DEC-117 — A chave do Claude entra na segunda, 07/12/2026, às 16h30
 
