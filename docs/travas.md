@@ -67,7 +67,8 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 **antes** da IA; pedido de saída grava o bloqueio e manda uma confirmação fixa, por caminho próprio. A função de envio
 recusa número bloqueado, em qualquer missão, e o "criar missão" recusa contato bloqueado. A lista pega frases comuns
 ("remova meu número", "me deixa em paz", "não quero mais") sem pegar palavra solta do dia a dia ("stop na obra",
-"bloquear a rua"), e a IA das conversas também marca `pediu_para_sair`, que só grava o bloqueio, nunca tira (DEC-118). O opt-out continua valendo
+"bloquear a rua"), e a IA das conversas também marca `pediu_para_sair` (só pela última mensagem do contato), que só grava o bloqueio, nunca
+tira; essa saída, percebida só pela IA, não manda a confirmação fixa, mas o bloqueio vale na hora (DEC-118). O opt-out continua valendo
 mesmo sem a consulta ao "Não me Ligue" (DEC-024).
 
 **2. O horário do Jean e o do contato** (DEC-026, DEC-031, DEC-093). Cada missão tem a janela que o Jean mandou, se

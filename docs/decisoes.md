@@ -33,10 +33,11 @@ Próximo número livre: **DEC-120**.
   "máquina" e "automático" soltos ("a máquina de lavar", "portão automático tem?").
 - **O fechar e o se dizer humana na saída** (travas 3 e 5). A conferência retém "aceito esse valor", "confirmo o
   pedido", "pode fazer o serviço", "não sou nenhum robô", "pessoa real" e "de carne e osso".
-- **Os sinais da IA das conversas**, três campos novos no JSON dela, que só valem a favor da segurança (`sql/017`, o
-  21):
+- **Os sinais da IA das conversas**, três campos novos no JSON dela, que só valem a favor da segurança e olham só a
+  última mensagem do contato (uma pergunta antiga não prende a conversa na resposta fixa) (`sql/017`, o 21):
   - `pediu_para_sair`: só grava o bloqueio, como a palavra fixa, e nunca tira um;
-  - `compromisso`: a resposta que aceita valor, confirma pedido ou manda fazer fica retida, e o Jean é avisado;
+  - `compromisso`: a resposta que aceita valor, confirma pedido ou manda fazer fica retida, e o Jean é avisado (o aviso
+    que a resposta já trazia, como o "quer fechar" ou o lead, vale mais que o da retenção);
   - `perguntou_se_e_ia`: a resposta vira a resposta fixa ("Sou uma assistente virtual, uma IA...").
 - **A saída percebida só pela IA não manda a confirmação fixa** (ela sai pelo 20, só com a palavra fixa); o bloqueio
   vale na hora do mesmo jeito.
