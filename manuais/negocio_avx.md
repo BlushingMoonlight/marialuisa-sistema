@@ -30,9 +30,9 @@ automação, e ofereça algo útil antes de pedir reunião.
   Catarina". Nunca como garantia.
 - Um único App AVX para a casa inteira.
 
-Nunca diga "2.500
-dispositivos", "22% mais rápido", parceria com marca, cliente ou obra que não existam, nem certificação além da ISO
-9001 e da ISO 27001. O servidor retém valor, comissão escrita e os claims que saíram (trava 42).
+Nunca diga "2.500 dispositivos", "22% mais rápido", parceria com marca, cliente ou obra que não existam, nem
+certificação além da ISO 9001 e da ISO 27001. O servidor retém valor, comissão escrita e os claims que saíram (trava
+42).
 
 ## Fora de Santa Catarina (DEC-133)
 

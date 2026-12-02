@@ -59,10 +59,10 @@ jobs:
             git diff -U0 "$ANTES" "${{ github.sha }}" -- n8n/trocar-caminho.txt | grep '^+[^+]' | sed 's/^+//' > /tmp/trocar.txt || true
           else
             # Sem o commit de antes (o "Run workflow", ou um push que chegou sem ele): não dá para saber o que mudou. Os
-            # workflows vão pela comparação com o n8n (--diferentes); os manuais, todos (DEC-138), porque publicar de
-            # novo um manual igual só regrava a mesma cópia.
+            # workflows vão pela comparação com o n8n (--diferentes) e os manuais vão todos, como sempre (DEC-138). O que
+            # depende do que mudou no push (o arquivamento do workflow que saiu, o caminho novo de um gatilho) não roda.
             : > /tmp/alterados.txt; : > /tmp/manuais.txt; : > /tmp/trocar.txt
-            echo sim > /tmp/manuais_todos.txt
+            echo "::warning title=Publicar::sem o commit de antes; o arquivamento do workflow que saiu e o caminho novo de um gatilho (n8n/trocar-caminho.txt) não rodam nesta publicação. Confira à mão se o push mexeu nisso."
           fi
           echo "Mudados no push:"; cat /tmp/alterados.txt /tmp/manuais.txt
       # Publica os mudados no push e, além deles, o que falta, está desligado ou está diferente no n8n (DEC-108): o que
@@ -73,10 +73,10 @@ jobs:
         run: node scripts/aplicar_sql.mjs
       - name: 3. Publicar os outros workflows (o que falta ou está diferente)
         run: node scripts/publicar_n8n.mjs --todos --resto --trocar /tmp/trocar.txt $([ "$PUBLICAR_TODOS" = "true" ] || echo --diferentes --alterados /tmp/alterados.txt)
-      - name: 4. Publicar os manuais mudados (o 03)
-        run: |
-          if [ "$PUBLICAR_TODOS" = "true" ] || [ -s /tmp/manuais_todos.txt ]; then node scripts/publicar_manuais.mjs --todos
-          else node scripts/publicar_manuais.mjs --lista /tmp/manuais.txt; fi
+      # Os manuais vão todos, sempre (DEC-138): publicar de novo um manual igual só regrava a mesma cópia, e assim nenhum
+      # manual fica para trás (o "Run workflow" sem o commit de antes, um push cancelado na fila).
+      - name: 4. Publicar os manuais (o 03)
+        run: node scripts/publicar_manuais.mjs --todos
       # O workflow cujo arquivo saiu da pasta n8n/ neste push é desligado e arquivado no n8n (DEC-114): só o do arquivo
       # apagado (pelo id ou, sem id, pelo nome único), nunca o 00 nem o 01 nem um que ainda é chamado. Vem depois do
       # passo 3, quando quem o chamava já foi publicado sem ele.

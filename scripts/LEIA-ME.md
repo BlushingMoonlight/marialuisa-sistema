@@ -19,7 +19,7 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | `despublicar_n8n.mjs` | Desliga e arquiva no n8n o workflow cujo arquivo saiu da pasta `n8n/` no push (pelo id, ou pelo nome único; nunca o 00, o 01 nem um chamado; DEC-114) | Action "Publicar no banco e no n8n", passo 5 |
 | `publicar_n8n.mjs` | Publica os workflows pela API do n8n (`--infra`, `--resto`, `--diferentes`, `--trocar`), mantendo o caminho vivo de cada gatilho | Action "Publicar no banco e no n8n" |
 | `aplicar_sql.mjs` | Manda cada arquivo de `sql/` ao workflow 00, com o resumo (SHA-256); para no primeiro erro | Action "Publicar no banco e no n8n" |
-| `publicar_manuais.mjs` | Manda cada manual mudado ao workflow 03, com o commit de origem | Action "Publicar no banco e no n8n" |
+| `publicar_manuais.mjs` | Manda os manuais ao workflow 03, com o commit de origem; na publicação, todos, sempre (`--todos`, DEC-138) | Action "Publicar no banco e no n8n", passo 4 |
 | `n8n_00.mjs` | Fala com o 00 e o 03: o `DEPLOY_TOKEN` e a prova do GitHub (OIDC) | Usado pelos dois acima |
 | `n8n_api.mjs` | A API do n8n, os nomes que viram códigos, a ordem de publicação, a comparação com o vivo e o marcador dos caminhos | Usado pelos de publicação, cópia e vigia |
 | `backup_n8n.mjs` | Copia todos os workflows do n8n para `n8n/`, com o caminho dos gatilhos trocado pelo marcador | Action "Cópia diária do n8n" |
