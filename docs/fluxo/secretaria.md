@@ -23,7 +23,8 @@ Projeto, sem Google no n8n dela (DEC-114).
   dos que ela não responde e o número do Jean continuam antes de tudo.
 - **O contato da secretária fica ativo só enquanto a conversa está viva** (DEC-103): 7 dias depois da última mensagem,
   ele deixa de estar ativo, e o número fica livre para entrar num orçamento ou numa prospecção (um número só pode estar
-  numa missão ativa de cada vez). Se a pessoa voltar a escrever, ela vira ativa de novo, com a conversa guardada.
+  numa missão ativa de cada vez). Se a pessoa voltar a escrever, ela vira ativa de novo, com a conversa guardada e o estado de novo em "respondeu"
+  (o "precisa do Jean" e o lead avisam de novo, DEC-145).
 
 ## 2. O briefing da secretária (no Projeto, uma vez)
 

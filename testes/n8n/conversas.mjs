@@ -28,6 +28,7 @@ caso('o 20: o áudio que não deu para ouvir vira um aviso à IA, sem cair', () 
   assert.equal(no(w, 'Transcrever o áudio').onError, 'continueRegularOutput');
   const js = no(w, 'Juntar o texto').parameters.jsCode;
   const r = new Function('$input', js)({ first: () => ({ json: { error: { message: 'fora' } } }) })[0].json;
-  assert.match(r.texto, /áudio que não deu para ouvir/); assert.equal(r.numeros, '[]');
+  assert.equal(r.texto, '[áudio que não deu para ouvir]'); assert.equal(r.numeros, '[]');
+  assert.match(no(ler('21 - Conversas - Responder'), 'Montar o pedido').parameters.jsCode, /\[áudio que não deu para ouvir\]/);
 });
 console.log(`Conversas: ${n} casos certos.`);

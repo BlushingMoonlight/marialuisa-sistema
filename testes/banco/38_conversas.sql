@@ -25,6 +25,9 @@ BEGIN
   ASSERT ml.quem_responde(e1)->>'responder' = 'true', 'a primeira perdeu a vez para a da fixa: ' || ml.quem_responde(e1)::text;
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('orcamento', 'manual', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
   ASSERT ml.contexto_da_resposta(e1, NULL)->>'ok' IS DISTINCT FROM 'false', 'o contexto recusou a primeira: ' || ml.contexto_da_resposta(e1, NULL)::text;
+  -- De ponta a ponta: a resposta da IA à primeira é gravada.
+  ASSERT ml.gravar_resposta(e1, k, 'São uns 30 dias', NULL, NULL, NULL, 'respondeu')->>'ok' IS DISTINCT FROM 'false', 'a gravar_resposta recusou a primeira';
+  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND texto = 'São uns 30 dias'), 'a resposta à primeira não entrou na fila';
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k AND direcao = 'saida';
 
   -- 2. A missão pausada guarda a mensagem; o 05 a devolve depois do retomar.
@@ -36,6 +39,9 @@ BEGIN
   ASSERT (SELECT estado FROM ml.mensagens WHERE id = e2) = 'sem_resposta_ia', 'a pausa limpou a guardada';
   PERFORM ml.encerrar_missao(m, 'retomar', false, NULL);
   ASSERT EXISTS (SELECT 1 FROM ml.retomar_sem_resposta_ia() x WHERE x.mensagem_id = e2), 'o retomar não devolveu a guardada';
+  -- Até 3 vezes.
+  PERFORM ml.retomar_sem_resposta_ia(); PERFORM ml.retomar_sem_resposta_ia();
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomar_sem_resposta_ia() x WHERE x.mensagem_id = e2), 'voltou mais de 3 vezes';
 
   -- 3. Duas respostas velhas do mesmo contato: uma só volta ao 21.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em) VALUES
@@ -59,10 +65,18 @@ BEGIN
   PERFORM ml.parar_tudo(true);
   ASSERT NOT ml.reservar_envio(s2), 'mandou com o parar tudo ligado';
   PERFORM ml.parar_tudo(false);
+  UPDATE ml.mensagens SET enviando_em = NULL WHERE id = s2;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (s1, encode(sha256('conv3'::bytea), 'hex'), 'saida', 'Parte um', 'texto', 'retida') RETURNING id INTO e1;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, parte_de) VALUES (s1, encode(sha256('conv3'::bytea), 'hex'), 'saida', 'Parte dois', 'texto', 'na_fila', e1) RETURNING id INTO e2;
   ASSERT NOT ml.reservar_envio(e2), 'a parte dois saiu sem a um';
+  ASSERT (SELECT estado = 'retida' AND motivo = 'parte_retida' FROM ml.mensagens WHERE id = e2), 'a parte dois ficou presa em vez de retida';
 
+  -- O lembrete depois de o contato escrever não sai.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em)
+  VALUES (s1, encode(sha256('conv3'::bytea), 'hex'), 'entrada', 'oi', 'texto', 'recebida', now());
+  UPDATE ml.mensagens SET tentou_em = NULL, enviando_em = NULL WHERE contato_id = s1 AND direcao = 'saida';
+  PERFORM ml.fila_para_enviar(10, '{}');
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'lembrete_velho' FROM ml.mensagens WHERE id = s2), 'o lembrete saiu depois de o contato escrever';
   -- 6. O agradecimento do esquecer: não vai a quem saiu; sai com a missão pausada.
   INSERT INTO ml.bloqueios (numero_hmac) VALUES (encode(sha256('conv3'::bytea), 'hex'));
   ASSERT ml.pedir_esquecer(jsonb_build_object('contato_id', s1, 'agradecer', true, 'mensagem', 'Obrigada'))->>'motivo' = 'agradecer_saiu', 'aceitou agradecer a quem saiu';
