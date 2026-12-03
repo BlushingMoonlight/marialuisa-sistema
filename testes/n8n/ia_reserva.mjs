@@ -17,10 +17,22 @@ caso('o Claude ok responde; o erro de cobrança liga a reserva', () => {
   assert.equal(ver({ statusCode: 402, body: {} }, 1).resultado, 'cobranca');
 });
 caso('outro erro tenta de novo uma vez e depois vai à OpenAI só nesta mensagem', () => {
-  const erros = [{ statusCode: 529, body: {} }, { statusCode: 500, body: {} }, { statusCode: 0 }, { statusCode: 401, body: { error: { type: 'authentication_error' } } },
+  // O erro de rede chega sem status: o nó segue com o erro (onError), e o código lê st = 0.
+  assert.equal(no(w06, 'Perguntar ao Claude').onError, 'continueRegularOutput');
+  assert.equal(no(w06, 'Perguntar à OpenAI').onError, 'continueRegularOutput');
+  const erros = [{ statusCode: 529, body: {} }, { statusCode: 500, body: {} }, { error: { message: 'ETIMEDOUT' } },
     { statusCode: 200, body: { stop_reason: 'max_tokens', content: [{ type: 'text', text: '{"resp' }] } },
     { statusCode: 200, body: { stop_reason: 'end_turn', content: [{ type: 'text', text: 'não é JSON' }] } }];
   for (const e of erros) { assert.equal(ver(e, 0).resultado, 'de_novo', JSON.stringify(e)); assert.equal(ver(e, 1).resultado, 'outra_ia', JSON.stringify(e)); }
+  // O pedido ou a chave recusados vão direto, sem esperar 30 segundos.
+  for (const st of [400, 401, 403, 404, 413]) assert.equal(ver({ statusCode: st, body: { error: { type: 'x' } } }, 0).resultado, 'outra_ia', String(st));
+});
+caso('na OpenAI, o pedido recusado abre a falha sem parar a IA; o erro de rede tenta de novo e depois para', () => {
+  const verO = (r, run) => new Function('$input', '$runIndex', no(w06, 'Ver a resposta da OpenAI').parameters.jsCode)(mk(r), run)[0].json;
+  assert.throws(() => verO({ statusCode: 400, body: { error: {} } }, 0), /openai_pedido_recusado_400/);
+  assert.equal(verO({ error: { message: 'ECONNRESET' } }, 0).resultado, 'de_novo');
+  assert.equal(verO({ error: { message: 'ECONNRESET' } }, 1).resultado, 'parou');
+  assert.equal(verO({ statusCode: 429, body: { error: { code: 'insufficient_quota' } } }, 0).resultado, 'parou');
 });
 caso('a recusa do Claude não vai à OpenAI: abre a falha', () => {
   assert.throws(() => ver({ statusCode: 200, body: { stop_reason: 'refusal', content: [] } }, 1), /claude_recusou/);
@@ -44,6 +56,6 @@ caso('o aviso dos 80% saiu do 06 e do 30', () => {
   assert.equal(w06.connections['Somar o gasto'].main[0][0].node, 'Devolver a resposta');
   const js30 = no(ler('30 - Avisos - Avisar o Jean'), 'Montar o aviso').parameters.jsCode;
   assert.ok(!/ia_80|80%/.test(js30), 'o aviso dos 80% ficou no 30');
-  assert.match(js30, /ia_claude_falhou: \['A OpenAI respondeu no lugar do Claude'/);
+  assert.match(js30, /ia_claude_falhou: \['O Claude deu erro', '.*passei essa mensagem para a OpenAI/);
 });
 console.log(`A reserva por mensagem: ${n} casos certos.`);

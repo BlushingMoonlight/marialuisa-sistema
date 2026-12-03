@@ -171,7 +171,8 @@
           "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "2ac0ccdb-1a7c-4b65-8ae1-d1eac2e1683a",
@@ -183,7 +184,7 @@
         460
       ],
       "parameters": {
-        "jsCode": "// A resposta do Claude: ok, créditos acabados (só o erro de cobrança liga a reserva, DEC-069), ou outro erro (limite,\n// sobrecarga, fora do ar, a resposta cortada ou fora do esquema): tenta de novo uma vez e, na segunda, a OpenAI responde\n// só esta mensagem, sem ligar a reserva (DEC-160). A recusa do Claude não é erro: abre a falha no 01.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200 && body.stop_reason !== 'refusal') {\n  const bloco = (body.content || []).find(x => x.type === 'text');\n  let j = null; try { j = JSON.parse(bloco.text); } catch (e) { j = null; }\n  if (body.stop_reason === 'max_tokens' || !j || typeof j !== 'object') return [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia' } }];\n  const u = body.usage || {};\n  return [{ json: { resultado: 'ok', modelo: 'claude-sonnet-5-5', r: j,\n    entrada: String((u.input_tokens || 0) + (u.cache_creation_input_tokens || 0)), saida: String(u.output_tokens || 0), cache: String(u.cache_read_input_tokens || 0) } }];\n}\nif (st === 200) throw new Error('claude_recusou');\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { resultado: 'cobranca' } }];\nreturn [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia' } }];\n"
+        "jsCode": "// A resposta do Claude: ok, créditos acabados (só o erro de cobrança liga a reserva, DEC-069), ou outro erro (limite,\n// sobrecarga, fora do ar, a resposta cortada ou fora do esquema): tenta de novo uma vez e, na segunda, a OpenAI responde\n// só esta mensagem, sem ligar a reserva (DEC-160). A recusa do Claude não é erro: abre a falha no 01.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200 && body.stop_reason !== 'refusal') {\n  const bloco = (body.content || []).find(x => x.type === 'text');\n  let j = null; try { j = JSON.parse(bloco.text); } catch (e) { j = null; }\n  if (body.stop_reason === 'max_tokens' || !j || typeof j !== 'object') return [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia' } }];\n  const u = body.usage || {};\n  return [{ json: { resultado: 'ok', modelo: 'claude-sonnet-5-5', r: j,\n    entrada: String((u.input_tokens || 0) + (u.cache_creation_input_tokens || 0)), saida: String(u.output_tokens || 0), cache: String(u.cache_read_input_tokens || 0) } }];\n}\nif (st === 200) throw new Error('claude_recusou');\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { resultado: 'cobranca' } }];\n// O erro de rede (o tempo acabou, a conexão caiu) chega sem status (o nó segue com o erro, st = 0). O pedido ou a chave\n// recusados (400, 401, 403, 404, 413) não mudam em 30 segundos: vão direto à OpenAI.\nif ([400, 401, 403, 404, 413].includes(st)) return [{ json: { resultado: 'outra_ia' } }];\nreturn [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia' } }];\n"
       }
     },
     {
@@ -420,7 +421,8 @@
           "id": "bYjOseVJUz0QM7em",
           "name": "OpenAI (áudio e reserva)"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "9be526bb-9fe1-4905-a1aa-122e843ae4f3",
@@ -432,7 +434,7 @@
         120
       ],
       "parameters": {
-        "jsCode": "// A resposta da OpenAI (a reserva, DEC-069): ok, tentar de novo uma vez, ou parada (o limite de gasto, trava 27, ou fora\n// do ar de novo): quem chamou guarda a mensagem, e o 05 a manda de novo quando uma das IAs voltar.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200) {\n  const ch = (body.choices || [])[0] || {};\n  if (ch.message && ch.message.refusal) throw new Error('openai_recusou');\n  let j; try { j = JSON.parse(ch.message.content); } catch (e) { throw new Error('openai_resposta_invalida'); }\n  const u = body.usage || {};\n  const cache = (u.prompt_tokens_details || {}).cached_tokens || 0;\n  return [{ json: { resultado: 'ok', modelo: 'gpt-6.2-sol', r: j,\n    entrada: String(Math.max((u.prompt_tokens || 0) - cache, 0)), saida: String(u.completion_tokens || 0), cache: String(cache) } }];\n}\nif ($runIndex === 0 && erro.code !== 'insufficient_quota' && (st === 429 || st >= 500 || st === 0)) return [{ json: { resultado: 'de_novo' } }];\nreturn [{ json: { resultado: 'parou' } }];\n"
+        "jsCode": "// A resposta da OpenAI (a reserva, DEC-069): ok, tentar de novo uma vez, ou parada (o limite de gasto, trava 27, ou fora\n// do ar de novo): quem chamou guarda a mensagem, e o 05 a manda de novo quando uma das IAs voltar.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200) {\n  const ch = (body.choices || [])[0] || {};\n  if (ch.message && ch.message.refusal) throw new Error('openai_recusou');\n  let j; try { j = JSON.parse(ch.message.content); } catch (e) { throw new Error('openai_resposta_invalida'); }\n  const u = body.usage || {};\n  const cache = (u.prompt_tokens_details || {}).cached_tokens || 0;\n  return [{ json: { resultado: 'ok', modelo: 'gpt-6.2-sol', r: j,\n    entrada: String(Math.max((u.prompt_tokens || 0) - cache, 0)), saida: String(u.completion_tokens || 0), cache: String(cache) } }];\n}\nif ($runIndex === 0 && erro.code !== 'insufficient_quota' && (st === 429 || st >= 500 || st === 0)) return [{ json: { resultado: 'de_novo' } }];\n// O pedido recusado (400, 404, 413, 422) é desta mensagem, não da OpenAI: abre a falha no 01 e a mensagem fica para\n// depois, sem parar a IA (uma mensagem ruim não para todas, DEC-160).\nif ([400, 404, 413, 422].includes(st)) throw new Error('openai_pedido_recusado_' + st);\nreturn [{ json: { resultado: 'parou' } }];\n"
       }
     },
     {

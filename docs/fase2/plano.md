@@ -409,7 +409,7 @@ As tabelas, com os comentários de cada coluna, estão nos arquivos. Em resumo:
 
 - **`001_sistema.sql`:** `sql_aplicados`, `estado_workflows`, `falhas` (uma aberta por workflow e tipo, DEC-038),
   `estado_geral` (o "parar tudo", o número no ar, a reserva e a parada da IA; nasce com o número fora do ar, DEC-073),
-  `manuais`, `ia_config` (o dia da renovação e os preços, DEC-069; o valor dos créditos ficou vazio pela DEC-161), `uso_ia` e `ciclo_ia` (saiu pela DEC-161);
+  `manuais`, `ia_config` (o dia da renovação e os preços, DEC-069; o valor dos créditos ficou vazio pela DEC-161), `uso_ia`; a `ciclo_ia` saiu pela DEC-161;
 - **`002_orcamento.sql`:** `missoes`, `contatos` (a origem de uma lista fechada, DEC-075), `bloqueios`, `nao_responder`,
   `numeros_citados` (os números que apareceram dentro de uma conversa, DEC-075), `ordens_pendentes`, `lotes`,
   `mensagens`, `campos_extraidos`, `pareceres`, `avisos_preferencias`, `avisos`, `comandos` (com o resultado em código
