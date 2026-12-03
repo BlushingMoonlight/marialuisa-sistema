@@ -1,6 +1,6 @@
 # Roteiro da etapa 6: os testes das três missões
 
-O roteiro para o Jean rodar no iPad os 45 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
+O roteiro para o Jean rodar no iPad os 46 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
 missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
 prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
 DEC-118), os testes 24 a 41, dos pedidos do Jean de 02/12/2026 (DEC-122 a DEC-179), e os testes 42 a 44, do CRM (DEC-180 a
@@ -39,7 +39,7 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
    recusarem), o 37 e o 40 (com o segundo e o terceiro; encerre as missões no fim, sem agradecer) e o 43 (umas duas
    semanas; no fim, encerre a prospecção dele e rode o 33 do terceiro número de novo). Enquanto o 43 corre, o 35 com o
    segundo número (ele espera cinco dias sem movimento; no fim, encerre a missão). Por fim, 26 (o recado avulso: ao
-   segundo número pelo seu WhatsApp e ao terceiro pelo Projeto).
+   segundo número pelo seu WhatsApp e ao terceiro pelo Projeto) e o 46 (com o segundo e o terceiro).
 5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -626,6 +626,19 @@ e o 2 esperam por ele.
 - **No fim:** encerre a prospecção, sem agradecer.
 - **Onde conferir:** o WhatsApp do segundo número (a hora de cada mensagem) e o seu.
 
+### 46. Quem decide, indicado pela empresa (DEC-196)
+
+- **Antes:** o terceiro número livre (o 43 encerrado e o 33 do terceiro rodado de novo) e o 33 do segundo número
+  (o 45 o deixou no CRM do RXSync, e os 6 meses o recusariam).
+- **No Projeto:** uma prospecção de teste do RXSync para o segundo número, a janela de agora até o fim do dia.
+- **Do segundo número, depois da abertura:** "quem vê isso é o" um nome inventado ", o número é" e o número do
+  terceiro, com o DDD. **Deve acontecer:** ela agradece em uma frase, sem insistir; chega a você "Indicaram quem decide",
+  com o nome, o final do terceiro número, a mensagem que ela escreveu e o número do lote; nada chega ao terceiro número.
+- **Do seu WhatsApp:** "aprova o lote" e o número. **Deve acontecer:** a mensagem chega ao terceiro número, a apresentação
+  e depois a pergunta, citando a empresa que indicou; na "Ler CRM", as duas pessoas na mesma empresa.
+- **No fim:** encerre a prospecção sem agradecer e rode o 33 do segundo e do terceiro número.
+- **Onde conferir:** o seu WhatsApp, o do terceiro número e a "Ler CRM".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -675,6 +688,7 @@ e o 2 esperam por ele.
 | 43 | Os retornos | | [ ] | |
 | 44 | O Jean conta e o Jean pergunta | | [ ] | |
 | 45 | As mensagens seguidas com intervalo e a abertura em duas | | [ ] | |
+| 46 | Quem decide, indicado pela empresa | | [ ] | |
 
-Com os 45 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 46 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

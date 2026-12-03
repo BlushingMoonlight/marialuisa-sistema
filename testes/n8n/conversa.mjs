@@ -59,7 +59,8 @@ caso('as regras: responder antes de perguntar, o preço primeiro, o que falta do
   assert.match(pedido, /Antes de dar o contato como completo, passe por tudo o que o briefing pede/);
   assert.match(pedido, /"obrigada pelo retorno" e "fico no aguardo" no máximo uma vez na conversa/);
   assert.deepEqual(w21.connections['Conferir a conversa'].main[0].map(x => x.node), ['É retorno?']);
-  assert.deepEqual(w21.connections['É retorno?'].main.map(s => s.map(x => x.node)), [['Gravar o retorno'], ['Gravar a resposta']]);
+  assert.deepEqual(w21.connections['É retorno?'].main.map(s => s.map(x => x.node)), [['Gravar o retorno'], ['Embaralhar o número indicado']]);
+  assert.deepEqual(w21.connections['Embaralhar o número indicado'].main[0].map(x => x.node), ['Gravar a resposta']);
 });
 caso('os casos da revisão: nada de pedaço de frase, nem o número cortado, nem a pergunta do preço tirada', () => {
   // As negações do briefing não viram ordem de desconto.

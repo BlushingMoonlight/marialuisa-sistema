@@ -109,3 +109,5 @@ jobs:
         run: node testes/n8n/ler_crm.mjs
       - name: Testar o aviso de quem ficou sem a primeira mensagem (DEC-195)
         run: node testes/n8n/partes.mjs
+      - name: Testar quem decide, indicado pela empresa (DEC-196)
+        run: node testes/n8n/quem_decide.mjs

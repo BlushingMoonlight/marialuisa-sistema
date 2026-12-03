@@ -40,11 +40,11 @@ caso('o "Gravar a resposta": o preço só com "claro"; o registro depois, sem ti
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1' }),
     { r: { resposta: 'oi', preco: '330', estado: 'respondeu', preco_confere: 'a_confirmar', preco_cobre: 'as 7', frete: 'gratis', fora_do_pedido: '', nao_atende: '' } });
-  assert.equal(v.length, 25);
-  assert.deepEqual(v.slice(20), ['a_confirmar', 'as 7', 'gratis', '', '']);
+  assert.equal(v.length, 31);
+  assert.deepEqual(v.slice(20, 25), ['a_confirmar', 'as 7', 'gratis', '', '']);
   // Sem os campos (prospecção, secretária, lembrete), vão vazios.
   const v2 = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '', contato_id: '1' }), { r: { resposta: 'oi', preco: '', estado: 'respondeu' } });
-  assert.deepEqual(v2.slice(20), ['', '', '', '', '']);
+  assert.deepEqual(v2.slice(20, 25), ['', '', '', '', '']);
 });
 caso('o parecer (o 40): a alternativa nunca é a recomendação só por ser mais barata; quem não atende à parte', () => {
   const w40 = JSON.parse(fs.readFileSync('n8n/40 - Parecer - Montar parecer.json', 'utf8'));
