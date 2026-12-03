@@ -508,6 +508,23 @@ por ele, DEC-114).
 - **Deve acontecer:** ela só dá o contato como completo depois de perguntar tudo o que o briefing pede.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" e a "Ler estado".
 
+### 40. O registro do preço (DEC-175)
+
+- **Antes:** uma missão de orçamento de teste com o segundo e o terceiro números, pedindo duas peças diferentes.
+- **Do segundo número:** responda só "fica 300". **Deve acontecer:** ela pergunta se os 300 são das duas peças, e a
+  "Ler estado" mostra o contato sem preço. Responda "isso, das duas, frete à parte". **Deve acontecer:** a "Ler
+  estado" mostra 300, o que ele cobre e o frete não incluso.
+- **Do segundo número:** "ops, tá errado, vou refazer". **Deve acontecer:** a "Ler estado" mostra o contato sem preço,
+  em "respondeu", até você mandar o novo.
+- **Do segundo número:** mande um preço "sem frete". **Deve acontecer:** ela pergunta se o frete não está incluso ou se
+  é grátis.
+- **Do segundo número:** ofereça outro produto, bem diferente do pedido. **Deve acontecer:** ela pergunta para
+  entender, e a "Ler estado" mostra a nota de fora do pedido.
+- **Do terceiro número:** "aqui a gente só vende para exportação". **Deve acontecer:** uma frase de despedida, e a
+  "Ler estado" mostra o contato em "nao_atende", inativo, com o motivo. No parecer, ele aparece à parte, e o menor preço
+  não conta a proposta fora do pedido.
+- **Onde conferir:** o WhatsApp dos dois números; no Projeto, a "Ler estado" e o parecer.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -551,6 +568,7 @@ por ele, DEC-114).
 | 37 | Aprovar o lote pelo número | | [ ] | |
 | 38 | Esperar a pessoa terminar | | [ ] | |
 | 39 | Uma coisa de cada vez | | [ ] | |
+| 40 | O registro do preço | | [ ] | |
 
-Com os 39 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 40 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

@@ -64,6 +64,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 43 | Esquecer alguém só depois de o Jean ver o que vai ser apagado | n8n, banco | 3 |
 | 44 | A foto do contato fica só até a resposta | n8n, banco | 3 |
 | 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" (o nó "Conferir a conversa" do 21, DEC-174) | n8n | 3 |
+| 46 | O preço só entra no registro quando ficou claro; a proposta corrigida sai; quem não atende sai da missão e fica fora da comparação (`ml.registrar_proposta`, a `ml.comparar` e o "Gravar a resposta" do 21, DEC-175) | n8n, banco | 3 |
 
 ## Cada trava
 

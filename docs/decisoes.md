@@ -4,7 +4,40 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-175**.
+Próximo número livre: **DEC-176**.
+
+## DEC-175 — O preço só entra certo, quem não atende sai, e o que foge do pedido fica marcado
+
+03/12/2026. Da análise do orquestrador da missão 4 (itens 8 a 10). Um preço ficou registrado sem se saber o que cobria
+(a pergunta e a resposta se cruzaram); uma proposta que o fornecedor disse estar errada continuou valendo; o "sem
+frete" ficou ambíguo; quatro contatos que não vendem o que foi pedido (só exportação, só embalagem, só com instalação,
+um número de outro setor) contaram como resposta; e um produto diferente do briefing entrou como proposta normal.
+
+- **O preço só entra claro:** junto da resposta, a IA diz se o preço ficou claro (o que ele cobre está claro, ou a
+  pessoa confirmou o total que ela calculou), se está a confirmar ou se foi corrigido. O "Gravar a resposta" do 21 só
+  passa o preço à `ml.gravar_resposta` quando ficou claro. Quando não ficou, ela confirma numa pergunta curta ("os 330
+  são das 7 de 5x5 e das 14 de 2,5x7?"). O total que ela mesma calculou só entra se a pessoa confirmar.
+- **A proposta corrigida sai:** quando a pessoa diz que a proposta está errada ou que vai refazer, o preço, o que ele
+  cobre e a nota saem do registro (`ml.registrar_proposta`, sql/047) até vir a nova. Sem preço registrado, ninguém
+  fica em "proposta recebida": o contato volta a "respondeu". É a única volta de estado que o servidor faz.
+- **O que o preço cobre e o frete:** `campos_extraidos.cobre` (as peças e as quantidades) e `frete` (incluso,
+  nao_incluso, gratis ou a_combinar). O "sem frete" é ambíguo: ela pergunta, e o frete fica vazio até a resposta.
+- **O que foge do pedido:** quando o produto, a qualidade ou o preço foge muito do briefing, ela pergunta para
+  entender ("é pinus ou araucária?") e a proposta fica com a nota em `fora_do_pedido`, como alternativa. A
+  `ml.comparar` mostra as alternativas depois das outras e o menor preço e o menor prazo só entre as propostas dentro
+  do pedido.
+- **Quem não atende:** quando o contato diz que não vende o que foi pedido, ou que o número não é de vendas, ela
+  agradece numa frase e encerra; o contato vira `nao_atende`, inativo, com o motivo em `campos_extraidos.nao_atende`.
+  A resposta dela ainda sai. Não conta como resposta: a `ml.comparar` o mostra à parte (`nao_atendem`), o resumo não o
+  conta entre os que responderam, e para o parecer sozinho ele já tem resposta final (a `ml.vigiar_prazos`). O "quer
+  fechar" e o "precisa do Jean" não viram "não atende": só o Jean tira.
+- **O Projeto vê tudo:** a "Ler estado" traz o que o preço cobre, o frete, a nota e o motivo, marcados como texto de
+  terceiro (DEC-148).
+- **Risco aceito:** quem decide se o preço ficou claro, se foge do pedido ou se o contato não atende é a IA, pela
+  conversa; o servidor só garante o que acontece com cada resposta dela. Um "não atende" por engano tira o contato da
+  missão; ele aparece no parecer e na "Ler estado" com o motivo, e a volta é uma rodada nova (o "criar missão"). Uma
+  mensagem nova de quem não atende segue o caminho de quem escreve de fora (com a secretária ligada, ela atende; senão, o
+  Jean fica sabendo uma vez por dia, sem o texto, DEC-110).
 
 ## DEC-174 — Uma coisa de cada vez, responder antes de perguntar, breve e sem regatear
 
