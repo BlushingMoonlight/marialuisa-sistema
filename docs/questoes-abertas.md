@@ -14,13 +14,6 @@ Próximo número livre: **Q-077**.
 
 ## Em aberto
 
-### Q-065 — O recado avulso, para um número novo, também pelo Projeto?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Hoje o recado a um número que não está em nenhuma missão só existe pelo WhatsApp do Jean (DEC-125, ajustado pela
-DEC-147); pelo Projeto, ele precisa criar uma missão.
-
-**Sugestão:** deixar só pelo WhatsApp por ora (menos uma porta), e rever depois das primeiras semanas.
-
 ### Q-076 — O código do "esquecer" também por e-mail, com o número fora?
 
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O código do "esquecer" pedido pelo Projeto vai ao
@@ -97,6 +90,7 @@ resposta.
 - Q-062 → DEC-158 ("manda por e-mail")
 - Q-063 → DEC-159 (o desconto só por ordem do briefing)
 - Q-064 → DEC-163 (o aviso dos comandos demais numa hora)
+- Q-065 → DEC-169 (o recado avulso a um número novo também pelo Projeto)
 - Q-066 → DEC-164 (a prospecção sem manual é recusada)
 - Q-067 → DEC-162 (a falha que continua e a que voltou)
 - Q-068 → DEC-160 (a OpenAI responde a mensagem que o Claude não conseguiu)

@@ -8,7 +8,7 @@ const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], isExecu
 const rodar = (js, $, $input, $env = {}) => new Function('$', '$input', '$env', js)($, $input, $env);
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
-const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)');
+const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)'), w10 = ler('10 - Comandos - Criar missão');
 const campos = { briefing: { tipo_lote: 'recado' }, contatos: [{ tipo: 'empresa', nome: 'Pizzaria Um', numero: '11 98765-' + '0711' }], mensagem: 'Oi, aqui é a Maria Luísa, assistente do Jean. Ele mandou dizer que a pizza de ontem estava boa demais' };
 
 caso('o "pode" do recado avulso mostra o texto, o final do número e a origem', () => {
@@ -45,5 +45,19 @@ caso('o número tem de estar escrito na mensagem do Jean e não pode ser o dele 
   assert.equal(fora.acao, 'responder'); assert.match(fora.texto, /número escrito/);
   const jean = rodar(js, $('manda pro ' + num + ' oi'), mk({ ok: true, r: { comando: 'criar_missao', campos: JSON.stringify(campos), resposta: '' } }), { ML_JEAN_WHATSAPP: '55' + '1198765' + '0711' })[0].json;
   assert.match(jean.texto, /seu número/);
+});
+caso('o 10 marca por onde veio o recado: o Projeto ou o WhatsApp, nunca pelo pedido (DEC-169)', () => {
+  const js = no(w10, 'Preparar o pedido').parameters.jsCode;
+  const pedido = { ...campos, contatos: [{ ...campos.contatos[0], via: 'whatsapp' }] };
+  // Pelo Projeto: o corpo do Webhook, e o "via" do pedido não vale.
+  const doProjeto = rodar(js, () => undefined, mk({ body: pedido }))[0].json;
+  assert.equal(doProjeto.contatos[0].via, 'projeto');
+  // Pelo 17.
+  const do17 = rodar(js, nome => (nome === 'Receber do 17' ? mk({}) : undefined), mk({ pedido: JSON.stringify({ ...campos, contatos: [{ ...campos.contatos[0], via: 'projeto' }] }) }))[0].json;
+  assert.equal(do17.contatos[0].via, 'whatsapp');
+  // No n8n, o nó que não rodou vem com isExecuted false (ou dá erro): é o Projeto.
+  assert.equal(rodar(js, () => ({ isExecuted: false }), mk({ body: pedido }))[0].json.contatos[0].via, 'projeto');
+  assert.equal(rodar(js, () => { throw new Error('não rodou'); }, mk({ body: pedido }))[0].json.contatos[0].via, 'projeto');
+  assert.ok(w10.nodes.some(x => x.name === 'Receber do 17'));
 });
 console.log(`O recado avulso: ${n} casos certos.`);

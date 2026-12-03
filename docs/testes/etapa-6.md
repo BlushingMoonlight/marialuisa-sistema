@@ -31,9 +31,9 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 3. **Encerre a missão das camisetas** ("encerra a missão das camisetas, sem agradecer"): o segundo número fica livre.
 4. Com o segundo número livre: 31 (quem volta; a primeira parte com a secretária pausada, "pausa a secretária", e
    depois "retoma a secretária", com o "pode", para a segunda), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
-   segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para limpar) e, por fim, 26 (o recado
-   avulso ao segundo número). Pelo Projeto, peça também o 33 para o **terceiro número** (que ainda está na prospecção
-   do 17 e do 29): sem isso, o 9 recusa a missão das canecas.
+   segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para limpar), depois, pelo Projeto, o 33
+   para o **terceiro número** (que ainda está na prospecção do 17 e do 29: sem isso, o 26 e o 9 o recusam) e, por fim,
+   26 (o recado avulso: ao segundo número pelo seu WhatsApp e ao terceiro pelo Projeto).
 5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -349,13 +349,17 @@ por ele, DEC-114).
 
 ### 26. O recado avulso a um número novo (DEC-125)
 
-- **Antes:** a secretária ligada (teste 18).
+- **Antes:** a secretária ligada (teste 18), e o segundo e o terceiro número fora de qualquer missão aberta (o 33 de
+  cada um, no passo 4 da ordem).
 - **Do seu WhatsApp:** "manda pro (o número do segundo celular) dizendo que é um teste do recado".
 - **Deve acontecer:** ela mostra o texto e o final do número e pergunta o "pode". Responda "manda": a mensagem chega ao
   segundo celular.
 - **Do segundo número:** responda "recebi, obrigado". **Deve acontecer:** ela atende como secretária.
-- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" mostra o contato com a origem
-  "indicação do Jean".
+- **No Projeto, com o terceiro número** (DEC-169): "manda pro (o número do terceiro celular) dizendo que é um teste do
+  recado pelo Projeto". **Deve acontecer:** o Projeto mostra o texto e o número, pede a aprovação do `execute_workflow`
+  e, com ela, a mensagem chega ao terceiro celular.
+- **Onde conferir:** o seu WhatsApp e o do segundo e do terceiro número; no Projeto, a "Ler estado" mostra os contatos
+  com a origem "indicação do Jean".
 
 ### 27. A pesquisa na internet (DEC-126)
 
