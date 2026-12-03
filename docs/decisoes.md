@@ -32,6 +32,10 @@ continua de 9 segundos.
 - **Risco aceito:** a pergunta "parecida" é por palavras, não por sentido. Uma pergunta curta mais específica ("qual o
   prazo do autoclavado?" depois de "qual o prazo?") pode sair por engano nos 15 minutos, e uma pergunta repetida com
   outras palavras passa. O teste 38 da etapa 6 confere na prática.
+- **Risco aceito:** a resposta que não saiu é tirada antes de a nova ser escrita. Se a IA falhar depois, ou se não
+  sobrar nada depois de "Tirar a pergunta repetida", o contato fica sem resposta até ser retomado pelo 05, de
+  hora em hora (`ml.retomar_sem_resposta_ia`, DEC-085). A resposta fixa ao "é IA?" (DEC-033) espera o silêncio, mas sai sem o tempo de pessoa, de
+  propósito: a pergunta séria merece resposta rápida.
 
 ## DEC-172 — A missão 4 começou atrasada: o n8n estava fora do ar
 
@@ -920,7 +924,7 @@ missão, um contato quer fechar..."). No e-mail de reserva, o assunto continua c
 
 ## DEC-122 — As mensagens seguidas viram uma só
 
-02/12/2026. Pedido do Jean: ele escreve em pedaços, e ela respondia a cada pedaço. Vale também para os contatos.
+02/12/2026. Pedido do Jean: ele escreve em pedaços, e ela respondia a cada pedaço. Vale também para os contatos. O tempo de silêncio das conversas (o 21) foi substituído pela DEC-173; o do Jean (o 17) continua.
 
 - **Pelo WhatsApp do Jean (o 17):** cada pedaço de texto dele fica guardado (`ml.pedacos_do_jean`); ela espera 9
   segundos de silêncio a partir do último pedaço e só então junta a sequência, na ordem de chegada, um por linha, e

@@ -47,7 +47,8 @@ AS $fn$
       -- A que está saindo agora (o "digitando...") não volta atrás.
       AND (enviando_em IS NULL OR enviando_em < now() - interval '5 minutes')
       -- Nem a parte de uma resposta cuja primeira já saiu: ela sai inteira.
-      AND NOT EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = ml.mensagens.parte_de AND p.estado = 'enviada')
+      AND NOT EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = ml.mensagens.parte_de
+                      AND (p.estado = 'enviada' OR p.enviando_em > now() - interval '5 minutes'))
     RETURNING 1)
   SELECT count(*)::int FROM t;
 $fn$;

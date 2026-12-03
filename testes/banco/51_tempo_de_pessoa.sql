@@ -36,6 +36,11 @@ BEGIN
   v := ml.tirar_respostas_na_fila(k);
   ASSERT v = 1 AND (SELECT estado = 'descartada' AND motivo = 'substituida' FROM ml.mensagens WHERE id = s3), 'não tirou a que não saiu: ' || v;
   ASSERT (SELECT estado FROM ml.mensagens WHERE id = s2) = 'na_fila', 'tirou a parte de uma que já saiu';
+  -- A parte cuja primeira está saindo agora (o "digitando...") também fica.
+  UPDATE ml.mensagens SET estado = 'na_fila', enviando_em = now() WHERE id = s1;
+  PERFORM ml.tirar_respostas_na_fila(k);
+  ASSERT (SELECT estado FROM ml.mensagens WHERE id = s2) = 'na_fila', 'tirou a parte de uma que está saindo';
+  UPDATE ml.mensagens SET estado = 'enviada', enviando_em = NULL WHERE id = s1;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviando_em) VALUES (k, h, 'saida', 'Saindo', 'texto', 'na_fila', now()) RETURNING id INTO s3;
   PERFORM ml.tirar_respostas_na_fila(k);
   ASSERT (SELECT estado FROM ml.mensagens WHERE id = s3) = 'na_fila', 'tirou a que está saindo';
