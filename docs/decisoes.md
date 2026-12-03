@@ -4,7 +4,179 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-204**.
+Próximo número livre: **DEC-221**.
+
+## DEC-220 — O repositório público `marialuisa-painel`, só para o painel de TV
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 16). O orquestrador criou em 03/12/2026 o
+`BlushingMoonlight/marialuisa-painel`, **público**, com o GitHub Pages ligado, só para o painel de TV (DEC-219).
+- **Ajusta a regra do `CLAUDE.md`** "não há site nem repositório público" e o "Maria Luísa: não tem tela" do ADR 0004
+  do `saas-standards`, **só para o painel**. Todo o resto (documentos, manuais, n8n, SQL, testes) continua aqui,
+  privado.
+- **Nenhum dado no repositório público:** só a página, sem número, nome, conversa, endereço de servidor que não seja
+  público, chave nem total de verdade. Os números chegam ao painel na hora, pela leitura própria (trava 70).
+- O ADR 0004 muda pelo orquestrador antes do PR do painel (o 9 da ordem em `docs/fluxo/empresa.md`, seção 11).
+
+## DEC-219 — O painel de TV: um panorama em 3D, só para olhar
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 15). Um panorama em 3D da empresa trabalhando,
+sempre em movimento e **sem nada para tocar**, aberto no navegador de um notebook ligado à TV. Só mostra; não manda
+comando, não muda nada e não lê conversa: lê os totais do diário de bordo (DEC-217) por uma leitura própria, só de
+leitura (trava 70). O desenho e a construção são os PRs 9 e 10 da ordem; o tipo da TV é a Q-106.
+
+## DEC-218 — O teste de legítimo interesse por nicho e o registro de cada contato
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 14). A base legal da prospecção é o legítimo
+interesse (LGPD, art. 7º, IX, e art. 10).
+- **Um teste por nicho**, no modelo do Anexo II do guia de legítimo interesse da ANPD (fevereiro de 2024): finalidade,
+  necessidade, balanceamento e salvaguardas, e a conclusão. Os dois primeiros estão em `docs/juridico/`: o das
+  clínicas (RXSync) e o dos escritórios de arquitetura (AVX). Nicho novo só entra na cerca (DEC-210) com o seu teste.
+- **O registro de cada contato** (art. 37): a origem, a data, a base legal, a versão do teste, as mensagens (quantas e
+  quando, sem o texto) e o opt-out. O desenho está em `docs/juridico/LEIA-ME.md`; a construção vem com o diário de
+  bordo (o PR 3 da ordem).
+- **O risco da primeira mensagem sem a origem e sem a saída** (DEC-214) fica escrito nos dois testes, com as
+  salvaguardas que o compensam.
+- **Revisão jurídica do Jean** (DEC-036): os testes são uma proposta do Claude até ele conferir e assinar.
+
+## DEC-217 — O diário de bordo: tudo o que a empresa faz, sem texto, por 6 meses
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 13 e seção 6).
+- **Uma tabela só de acréscimo** (nada se edita), com os nomes do padrão GenAI do OpenTelemetry: a hora, o rastro, o
+  papel e a versão do manual, a operação, de quem para quem, a missão, a frente, o apelido do contato, o resultado, a
+  empresa e o modelo da IA, os tokens, o custo, o acerto do cache e o tipo de erro, com um resumo curto montado pelo
+  código a partir de um vocabulário fixo. **Nenhum texto de mensagem.**
+- **Se a gravação falhar, o passo para e avisa** (nada roda sem deixar rastro).
+- **Guarda 6 meses**; os totais de cada mês ficam. No "esquece" (DEC-142) e no opt-out, a ligação entre o apelido e o
+  contato é apagada na hora.
+- Uma tabela de totais, refeita a cada minuto, alimenta a Analista, o relatório e o painel (DEC-219).
+- Nasce junto com o primeiro agente (o PR 3 da ordem). Trava 65.
+
+## DEC-216 — De onde vêm os leads: o Google Maps e o CNPJ ativo
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 12).
+- **Só o Google Maps** (a busca do 07, DEC-108) **e o CNPJ ativo na Receita**. Só o número comercial publicado, nunca
+  o telefone pessoal de um sócio. Sem Instagram, sem vida pessoal, sem dado de paciente e sem pergunta sobre a casa
+  de um cliente do arquiteto.
+- **Os conselhos ficam de fora:** o CFM proíbe o uso comercial da lista, o CAU bloqueia robôs, e o CRO não traz nada
+  além do CNPJ ativo.
+- **O CNPJ ativo não é a busca de quem decide** que saiu na DEC-200: só a situação cadastral (ativa ou não), para não
+  falar com empresa fechada; nunca os sócios. O plano cita as Q-099 a Q-102 como abertas, mas elas foram respondidas
+  na DEC-200; a fonte e o endereço da consulta são a Q-107, e o endereço entra na trava 26 no PR da Pesquisadora.
+- Trava 68.
+
+## DEC-215 — O conjunto de testes da Revisora
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 11). Cerca de 30 casos, preparados e marcados pelo
+Claude, **reescritos** a partir dos erros vistos na madeireira e em Blumenau (a pergunta repetida, as duas perguntas
+na mesma mensagem, o final de IA), **nunca uma conversa copiada**, com empresas e pessoas inventadas; o
+`verificar.mjs` confere. O Jean corrige uma marcação por PR. Toda falha de verdade que a Revisora deixar passar vira
+um caso novo, por PR. A marcação pelo Claude é um risco anotado (`docs/fluxo/empresa.md`, seção 12). Construído no
+PR 4 da ordem.
+
+## DEC-214 — A primeira mensagem não fala de IA nem do Jean
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 10). **Confirma a DEC-018.**
+- A primeira mensagem não cita a IA nem o Jean: de 1 a 3 linhas, uma pergunta de sim ou não, sem vender.
+- Se perguntarem de onde veio o número: "do Google" (o Google Maps), que é a verdade.
+- **Os limites continuam:** ela nunca nega ser IA (DEC-007, DEC-033) e o opt-out é na hora e para sempre (DEC-010).
+- **O risco fica registrado:** a pesquisa de LGPD recomendou dizer a origem e a saída já na primeira mensagem; o Jean
+  escolheu não dizer. Os testes de legítimo interesse (DEC-218) registram a escolha e as outras salvaguardas.
+
+## DEC-213 — O fechamento na empresa de agentes
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 9).
+- **RXSync:** o link de cadastro com o preço público, sem negociar (DEC-131). O novo: a clínica pode pedir uma reunião
+  com o Jean, e a reunião segue a agenda dele (DEC-197, DEC-202).
+- **AVX:** sempre uma reunião com o Jean.
+- Desconto, condição especial e pagamento fora do site continuam do Jean (DEC-002).
+
+## DEC-212 — As escaladas vão ao WhatsApp do Jean na hora
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 8). A Maria manda ao WhatsApp do Jean, na hora: o
+interessado quente, o pedido de LGPD, o risco de bloqueio e toda exceção que a Supervisora não resolver. **Sem
+resposta, o contato fica pausado**: ninguém age por conta própria. O pedido de LGPD vai sempre ao Jean, com o prazo de
+15 dias (art. 19). Trava 69.
+
+## DEC-211 — O freio por dano
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 7). Qualquer aviso de número bloqueado, ou 3
+pedidos para sair a cada 50 contatos de uma frente, **para aquela frente na hora**, sem esperar a Diretora. O freio é
+regra do n8n e do banco, não da IA; a frente só volta pelo Jean, e a Diretora roda de novo quando um freio dispara.
+Trava 61.
+
+## DEC-210 — A cerca do "bora trabalhar" substitui o briefing por missão
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 6). **Ajusta a DEC-003 e a DEC-004**, e o "cada
+comando pede a aprovação do Jean" do ADR 0009 (o orquestrador muda o ADR no PR 1b).
+- **Dentro do "bora trabalhar"**, o briefing é a cerca que o Jean aprovou: os nichos e as cidades, a verba do mês e
+  o teto do dia, a janela (o horário do contato, DEC-026), as aberturas aprovadas, os freios e o que a Analista pode
+  mudar. Dentro dela, a trava do lote (o "aprova o lote" de cada lote) **não vale**.
+- **Fora dele, tudo fica como hoje:** o briefing por missão (DEC-004) e a aprovação que o Jean pedir (DEC-003).
+- **Nenhuma mensagem sai antes da cerca aprovada.** A cerca fica ligada até o Jean pausar ou parar tudo.
+- **A ordem do dia:** responder quem escreveu fora do horário, os retornos vencidos, o lote novo, o relatório.
+- Os comandos novos (pausar e retomar o "bora trabalhar", entre outros) entram na lista fechada pelo ADR 0009, antes
+  do PR 7 da ordem. Trava 60.
+
+## DEC-209 — As 4 primeiras semanas: o plano é só proposta
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 5). Nas 4 primeiras semanas, o plano da Diretora vai
+ao Jean pela Maria e só roda com o "pode" dele. Depois, roda sozinho, e o Jean só veta. Nessas semanas, a Diretora
+propõe a amostra mínima e a barra de cada frente, que o Jean aprova (Q-105).
+
+## DEC-208 — A Diretora divide a verba pelo resultado
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 4). Começa em 50% para cada negócio e ajusta toda
+semana: de 70% a 80% no que já passou da barra e de 20% a 30% em testes, com no máximo 2 testes novos por semana e uma
+variável por teste. Uma frente só sai depois da amostra mínima (Q-105).
+
+## DEC-207 — RXSync e AVX ao mesmo tempo, com as métricas separadas
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 3). As duas frentes rodam juntas, e as métricas
+nunca se somam:
+- **RXSync:** clínica cadastrada ou reunião marcada;
+- **AVX:** reunião com o Jean.
+
+## DEC-206 — A verba: teto de R$ 150 por mês
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 2).
+- **Teto de R$ 150 por mês**, dentro dos créditos de API do plano Max, sem cartão novo. O n8n corta ao chegar no teto
+  do dia ou do mês (trava 62), como a trava 27 já corta quando os créditos acabam.
+- **A estimativa de 03/12/2026** (câmbio de R$ 5,59): cerca de R$ 24 por mês com cache e Batch, ou R$ 55 sem eles, para
+  cerca de 600 mensagens e 400 leads. A Maria é cerca de 80% do custo.
+- Os créditos do Max só pagam a API da Anthropic; se a OpenAI entra no teto é a Q-108.
+
+## DEC-205 — A IA por API, trocável entre a Anthropic e a OpenAI, papel por papel
+
+03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 1). **Ajusta a DEC-055, a DEC-069, a trava 27** e o
+item 3 do ADR 0009 (o orquestrador muda o ADR no PR 1b).
+- **A tabela de modelos:** cada papel tem uma linha com a empresa (Anthropic ou OpenAI), o modelo e a versão. O
+  modelo sai do arquivo do workflow e vai para a tabela, que muda por PR (PR 2 da ordem).
+- **O Jean troca o modelo pedindo à Maria no Projeto**, pelo comando novo "trocar modelo" (entra na lista fechada pelo
+  ADR 0009, no PR 1b).
+- **A troca só vale depois de o papel passar no próprio conjunto de testes**, rodado pelo n8n com a chave da Maria. Se
+  falhar, fica o modelo anterior, e a Maria avisa o Jean. Trava 63.
+- **A reserva da DEC-069 continua** para o papel que estiver na Anthropic: quando os créditos acabam, ele vai ao modelo
+  de reserva da OpenAI que está na linha dele, até os créditos voltarem (proposta do Claude; o Jean pode trocar).
+- Os modelos de partida (seção 3 do plano): a Diretora, a Supervisora e a Analista no Opus, a Maria no Sonnet e a
+  Pesquisadora e a Revisora no Haiku, todos na versão 5.5; a Revisora pode ficar em outra empresa que não a da Maria.
+
+## DEC-204 — A Maria Luísa vira uma empresa de agentes
+
+03/12/2026. Decisão do Jean, pelo plano "A empresa de agentes da Maria Luísa e o painel de TV" (versão final de
+03/12/2026, que passou por um revisor independente). O fluxo está em `docs/fluxo/empresa.md`; as decisões, nas
+DEC-205 a DEC-220.
+- **O Jean é o conselho:** a verba, a meta e o veto. Fala só com a Maria, no Projeto, que continua a única porta.
+- **As camadas:** a Direção (a Diretora, uma IA, com o plano semanal); a Gerência (as regras do n8n e a Supervisora,
+  uma IA, para as exceções); a Operação (a Pesquisadora, a Maria, a Revisora e a Analista). **Só a Maria fala com fora.**
+- **A regra de ouro:** cada papel se define pelo que não pode fazer. Os outros papéis só entregam dados, planos ou
+  vereditos; o n8n executa, depois de conferir com a cerca (DEC-210); ninguém além do Jean muda a régua.
+- **O que fica travado** (só muda por PR): a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o
+  que a Analista pode mudar e os freios. O `verificar.mjs` marca esses arquivos, e o PR que mexe neles diz isso no
+  título (PR 2 da ordem). Trava 67.
+- **A economia:** IA só onde precisa de julgamento; o cache, com o manual primeiro; o Batch (50% mais barato) na
+  Pesquisadora, na Diretora e na Analista; contexto curto e saídas em JSON; os papéis fortes rodam pouco; o teste de
+  troca de modelo só roda na troca; manuais curtos, e os fatos dos negócios só nos manuais da Maria e da Pesquisadora.
+- **Os limites fixos continuam todos** (o `CLAUDE.md`, "Os limites fixos").
 
 ## DEC-203 — O material também vai a quem volta depois do fim da missão
 
@@ -2629,6 +2801,9 @@ registrar a mudança no `saas-standards` (um repositório público novo é trans
 
 ## DEC-069 — Os créditos do Claude acabaram: a OpenAI de reserva até o mês virar
 
+**Ajustada pela DEC-205:** o modelo de cada papel, e o da reserva, passa para a tabela de modelos; a reserva continua
+para o papel que estiver na Anthropic.
+
 **O aviso dos 80% saiu (DEC-161); outro erro do Claude vai à OpenAI só naquela mensagem (DEC-160).**
 
 01/12/2026. Resposta do Jean à Q-030. **Exceção ao "OpenAI só no áudio" da DEC-055**, que passa a valer com ela. Os
@@ -2923,7 +3098,8 @@ da OpenAI). **Substitui a DEC-052.** O Jean pode trocar por DEC nova.
 
 ## DEC-055 — A API do Claude para tudo o que for possível; a OpenAI só no áudio
 
-**Substituída em parte pela DEC-069** (a OpenAI de reserva quando os créditos do mês acabam, até eles voltarem). A
+**Substituída em parte pela DEC-069** (a OpenAI de reserva quando os créditos do mês acabam, até eles voltarem) **e
+pela DEC-205** (cada papel na Anthropic ou na OpenAI, pela tabela de modelos, com o teto da DEC-206). A
 organização sem forma de pagamento foi aprovada pelo Jean (DEC-068).
 
 01/12/2026. Decisão do Jean. **Substitui a DEC-051. A DEC-021 volta a valer.**
@@ -3396,7 +3572,7 @@ intervalo). **O risco de bloqueio do número é aceito pelo Jean.** O "parar tud
 ## DEC-018 — O que ela diz do Jean: nada por padrão
 
 01/12/2026. Resposta do Jean à Q-002. **Completada pela DEC-032:** o "nada por padrão" vale até alguém perguntar
-para quem é.
+para quem é. **Confirmada pela DEC-214** na empresa de agentes.
 
 - Por padrão ela não fala do Jean. Ela não precisa dizer que fala em nome dele: conversa como uma pessoa que entra em
   contato por conta própria (como um irmão que pede um orçamento sem explicar para quem é).
@@ -3541,11 +3717,15 @@ abordagem. A pesquisa funda roda no Claude (Projeto); as conversas 24 h rodam no
 
 ## DEC-004 — Briefing antes de agir
 
+**Ajustada pela DEC-210:** dentro do "bora trabalhar", o briefing é a cerca que o Jean aprovou; fora dele, continua.
+
 01/12/2026. Decisão do Jean. Toda missão começa com perguntas ao Jean sobre o que falta: o objetivo, o público, o preço
 ou a faixa, o prazo, o tom, o que pode dizer dele, se quer aprovar antes e como quer ser avisado. **Nenhuma mensagem sai
 antes do briefing fechado.**
 
 ## DEC-003 — Aprovação: depende do que o Jean pedir na missão
+
+**Ajustada pela DEC-210:** dentro do "bora trabalhar", vale a cerca aprovada, sem o ok a cada lote; fora dele, continua.
 
 01/12/2026. Decisão do Jean. Se ele não disser, ela pergunta no briefing, com naturalidade, se ele quer ver a lista e a
 primeira mensagem antes de sair.

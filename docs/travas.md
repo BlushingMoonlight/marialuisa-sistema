@@ -45,7 +45,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 24 | Nada por pedido vindo de conteúdo lido | Projeto, n8n, banco | 2 |
 | 25 | As permissões do conector no app e a confirmação do Jean | app do Claude, Projeto | 2 |
 | 26 | O vigia do n8n, fora do n8n | GitHub | 2 |
-| 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub | 2 |
+| 27 | Limites e alertas (o teto de verba e a IA trocável vêm nas travas 62 e 63) | Claude Console, OpenAI, n8n, GitHub | 2 |
 | 28 | Os números que ela não responde | n8n, banco | 2 |
 | 29 | O número do Jean | n8n, banco, Dokploy | 2 |
 | 30 | O ritmo da prospecção, o do Jean | n8n, banco | 3 |
@@ -76,6 +76,19 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 55 | A pessoa indicada pela empresa como quem decide só recebe com o ok do Jean ao lote, e só pelo número que a empresa escreveu na conversa (`ml.registrar_indicacao`, DEC-196) | banco, n8n | 2 |
 | 56 | A agenda do Jean: só o 09 lê o endereço secreto (a variável, só no código dele, num GET sem credencial) e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda, a faixa nem as exceções, que só o comando 55 grava (DEC-202); o horário que a pessoa pede é conferido pelo servidor e reservado até o Jean confirmar ou recusar pelo lote, no máximo 2 dias úteis; a confirmação só sai com o ok dele (`ml.conferir_horario`, `ml.reservar_horario`, DEC-197) | n8n, banco, Git | 2 |
 | 57 | A biblioteca: só o número do Jean guarda material, pela legenda, e tira só com o pode; até 30, PDF e imagem até 10 MB, vídeo até 16 MB, conferidos pelo conteúdo; ela manda cada material no máximo uma vez por pessoa (pelo número), só do negócio da conversa, só depois de a pessoa ter escrito (nunca na abertura a frio), só pela fila, como a parte seguinte da resposta; o arquivo só vai ao 22, nunca à IA nem à leitura (`ml.guardar_material`, `ml.materiais_da_conversa`, `ml.enfileirar_material`, DEC-199) | banco, n8n | 2 |
+| 58 | Só a Maria fala com fora: a Diretora, a Supervisora, a Pesquisadora, a Revisora e a Analista não têm a Evolution nem a fila entre as ferramentas; só entregam dados, planos e vereditos (DEC-204) | n8n, Git | a construir (PRs 5 a 8) |
+| 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas (resolver, pausar, escalar); o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar (DEC-212) | n8n, banco | a construir (PR 6) |
+| 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela (nicho, cidade, verba, janela, abertura); fora do "bora trabalhar", o briefing e o lote de hoje (DEC-210) | banco, n8n | a construir (PR 7) |
+| 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma (DEC-211) | banco, n8n | a construir (PR 7) |
+| 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês (R$ 150 por mês, DEC-206) | banco, n8n | a construir (PR 3) |
+| 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado (DEC-205) | n8n, banco | a construir (PR 2) |
+| 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é avisado (DEC-215) | n8n, banco, Git | a construir (PR 4) |
+| 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada na hora (DEC-217) | banco, n8n | a construir (PR 3) |
+| 66 | A Analista muda sozinha só dado do banco (a escolha entre aberturas aprovadas, pausar e retomar uma frente) e volta atrás se o sinal não melhorar; manual, régua e travas ela só propõe (DEC-204) | banco, n8n | a construir (PR 8) |
+| 67 | O que está travado (a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista pode mudar, os freios) só muda por PR, e o PR diz isso no título; o `verificar.mjs` confere (DEC-204) | Git | a construir (PR 2) |
+| 68 | Os leads vêm só do Google Maps, com o CNPJ ativo e o número comercial publicado; nunca telefone pessoal de sócio, rede social, vida pessoal nem dado de paciente; quem falou nos últimos 6 meses ou já está no CRM não é pesquisado (DEC-216) | n8n, banco | a construir (PR 5) |
+| 69 | A escalada pausa o contato: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção sem saída vão ao WhatsApp do Jean na hora, e o contato espera a resposta dele (DEC-212) | n8n, banco | a construir (PR 6) |
+| 70 | O painel de TV só lê os totais, por uma leitura própria só de leitura, sem texto de conversa, número nem nome; o repositório público não guarda dado nenhum (DEC-219, DEC-220) | n8n, banco, Git | a construir (PRs 9 e 10) |
 
 ## Cada trava
 
@@ -329,7 +342,9 @@ A cópia diária voltou ao padrão do Toada, num commit `[backup]` na `main` (DE
 de gravar: se ele reprovar, a cópia grava mesmo assim (o git reflete o que está no ar) e fica vermelha, e o vigia
 desliga o workflow perigoso.
 
-**27. Limites e alertas** (DEC-045, DEC-055). **O custo:** a API do Claude roda pelos créditos mensais do plano Max
+**27. Limites e alertas** (DEC-045, DEC-055; ajustada pela DEC-205). **Na empresa de agentes** (a construir): cada papel fica na
+Anthropic ou na OpenAI pela tabela de modelos (trava 63), e o teto de R$ 150 por mês corta antes dos créditos (trava
+62); até lá, vale o que segue. **O custo:** a API do Claude roda pelos créditos mensais do plano Max
 do Jean, numa organização do Claude Console **sem forma de pagamento**: quando os créditos acabam, as chamadas param
 e nada é cobrado (a construção confere no Console e escreve aqui). **A reserva** (DEC-069): quando os créditos acabam
 (o erro de cobrança da API; o 429 e o 529 não contam), o n8n marca a reserva no `ml.estado_geral`, refaz a mesma
@@ -675,6 +690,11 @@ envio incerto conta como mandado. O 22 lê o arquivo só na hora de mandar (`ml.
 `sendMedia` da instância dela; o material tirado no meio do envio é descartado ali, sem sair nem o nome. A "Ler estado"
 mostra a lista, sem o arquivo. Quando cabe é o manual do negócio que diz, em PR (DEC-006). Os testes
 `65_biblioteca.sql` e `biblioteca.mjs` conferem.
+
+**58 a 70. A empresa de agentes** (DEC-204 a DEC-220; `docs/fluxo/empresa.md`). Decididas e ainda **não
+construídas**: cada uma entra no PR da ordem que está na tabela, com o seu teste, e este texto ganha o detalhe de
+cada trava no mesmo PR. Até lá, valem as travas 1 a 57 como estão. A regra comum: cada papel se define pelo que não
+pode fazer, e quem confere é o código (o n8n e o banco), nunca a própria IA.
 
 ## O que roda em todo PR
 

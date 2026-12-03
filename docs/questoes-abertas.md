@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-105**.
+Próximo número livre: **Q-110**.
 
 ## Em aberto
 
@@ -34,6 +34,65 @@ Os caminhos possíveis:
 
 **Sugestão:** o caminho 1. É o único que guarda o segredo fora do git e do banco com o código de hoje. Até a
 resposta, a variável continua vazia, e a conferência é só pela faixa e pelas exceções.
+
+### Q-105 — A amostra mínima e a barra de cada frente
+
+De: `docs/decisoes.md` (DEC-208, DEC-209), `docs/fluxo/empresa.md` (seções 8 e 12).
+
+O plano diz que a Diretora propõe, nas 4 primeiras semanas, quantos contatos uma frente precisa antes de ser julgada
+(a amostra mínima) e o que conta como passar (a barra), e que você aprova. Os números de referência que existem vêm
+do e-mail a frio nos Estados Unidos, não do WhatsApp no Brasil.
+
+**Sugestão:** partir de 50 contatos por frente (o mesmo número do freio e do alarme da Analista) e, como barra, ao
+menos 1 resultado da métrica da frente (DEC-207) a cada 50 contatos, com menos de 3 pedidos para sair. A Diretora
+revê os dois números no fim da 4ª semana, com os dados de verdade, e você aprova ou troca.
+
+### Q-106 — A TV do painel é OLED ou LCD?
+
+De: `docs/decisoes.md` (DEC-219), o plano (seção 9).
+
+O painel fica sempre ligado e sempre em movimento. Numa TV OLED, uma imagem parada por horas pode marcar a tela, e o
+desenho precisa mover tudo, inclusive os números fixos; numa LCD, isso não preocupa.
+
+**Sugestão:** se não souber, olhe o nome do modelo na etiqueta de trás ou no menu da TV; na dúvida, o painel é
+desenhado como se fosse OLED (nada parado na mesma posição por muito tempo), que serve para as duas.
+
+### Q-107 — De onde vem o CNPJ ativo
+
+De: `docs/decisoes.md` (DEC-216, DEC-200), `docs/fluxo/empresa.md` (seção 3).
+
+O plano pede conferir o CNPJ ativo na Receita antes de pesquisar um lead e cita as Q-099 a Q-102 como abertas, mas
+elas foram respondidas na DEC-200 (a busca de quem decide pela Receita saiu). A conferência nova é outra: só a
+situação cadastral (ativa ou não), nunca os sócios. Falta escolher a fonte: a consulta do site da Receita tem
+verificação contra robôs; os dados abertos do CNPJ, que a Receita publica por mês, são um arquivo grande; e há
+serviços de terceiros que leem esses dados.
+
+**Sugestão:** os dados abertos da Receita, baixados uma vez por mês para uma tabela só com o CNPJ e a situação, sem os
+sócios, e lidos só pela Pesquisadora. O endereço de download entra na trava 26 no PR da Pesquisadora. Nenhum serviço
+de terceiro.
+
+### Q-108 — O gasto na OpenAI conta dentro dos R$ 150?
+
+De: `docs/decisoes.md` (DEC-205, DEC-206), trava 62.
+
+Os créditos do Max só pagam a API da Anthropic. O papel que você puser na OpenAI (e a reserva da DEC-069) é cobrado
+na conta da OpenAI, que tem o limite de gasto próprio.
+
+**Sugestão:** o teto de R$ 150 soma as duas empresas, pelo diário de bordo; a conta da OpenAI continua com o limite
+dela como segunda trava.
+
+### Q-109 — A transparência da prospecção nas Políticas da AVX e da RXSync
+
+De: `docs/juridico/` (os dois testes de legítimo interesse), `docs/decisoes.md` (DEC-214, DEC-218).
+
+O guia da ANPD pergunta, no balanceamento, que informação clara e fácil de achar a pessoa tem sobre o tratamento.
+Como a primeira mensagem não diz a origem nem a saída (DEC-214), a informação pública que sobra é a Política de cada
+negócio. Mexer nelas é um PR em cada repositório público (o `avxautomacao` e o `rxsync`), por isso é recurso
+compartilhado.
+
+**Sugestão:** um parágrafo curto na Política de cada um: que a empresa contata outras empresas a partir do número
+comercial publicado no Google Maps, com que finalidade, por quanto tempo guarda e como pedir para sair. Os PRs vão
+pelo orquestrador, depois da sua revisão jurídica dos testes.
 
 ## Respondidas
 
@@ -163,6 +222,10 @@ resposta, a variável continua vazia, e a conferência é só pela faixa e pelas
   desacordo: [Whapi, como evitar o bloqueio](https://whapi.cloud/blog/how-to-avoid-whatsapp-ban-2026); [Whapi, aquecer
   o número](https://whapi.cloud/blog/how-to-warm-up-whatsapp-number-real-inbound-conversations); [Green API, dicas
   contra o bloqueio](https://green-api.com/articles/en/blog/these-tips-will-help-you-avoid-bans-in-whatsapp-and-telegram/).
+- O guia de legítimo interesse da ANPD (Q-109, DEC-218), consultado em 03/12/2026: [Guia orientativo, hipóteses legais
+  de tratamento de dados pessoais, legítimo interesse, fevereiro de 2024, cópia publicada pelo
+  TCE-PB](https://tce.pb.gov.br/wp-content/uploads/2025/03/guia_legitimo_interesse.pdf) (o Anexo II, "Modelo de teste
+  simplificado", nas páginas 45 a 52).
 - A LGPD na prospecção entre empresas (Q-042, Q-045), consultada em 02/12/2026, de fontes não oficiais: [Social Hub, é
   legal prospectar pelo CNPJ?](https://www.socialhub.pro/blog/e-legal-prospectar-cnpj-lgpd/); [Migalhas, vendas por
   WhatsApp e a LGPD](https://www.migalhas.com.br/depeso/411038/vendas-por-whatsapp-no-contexto-da-lgpd). A base legal

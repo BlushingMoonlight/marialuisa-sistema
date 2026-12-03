@@ -23,12 +23,13 @@ travas, os manuais e, a partir da Fase 2 (a do servidor, DEC-030), os workflows 
 O bloco acima vale inteiro (PR, revisor, Merge do orquestrador, alinhamento, fluxograma primeiro, git como via de
 escrita). O que muda:
 
-- **Não há site nem repositório público.** Não existe um `marialuisa` no GitHub Pages; tudo fica aqui, privado.
+- **Não há site, e o único repositório público é o do painel de TV.** Não existe um `marialuisa` no GitHub Pages; tudo
+  fica aqui, privado. A exceção é o `marialuisa-painel` (DEC-220): público, só a página do painel, sem dado nenhum.
 - **Não há clientes nem planos.** Quem usa é só o Jean. Quem ela contata (fornecedores, pessoas) são terceiros: os
   dados deles nunca entram no repositório.
 - **Não há tela própria.** A "interface" é a conversa no Projeto e as mensagens no WhatsApp; o fluxograma conta as
-  mensagens do Jean no Projeto no lugar dos toques. A etapa do protótipo em HTML (ADR 0004) só existe se um dia houver
-  tela.
+  mensagens do Jean no Projeto no lugar dos toques. A exceção é o painel de TV (DEC-219): só para olhar, sem nada para
+  tocar, lendo só os totais (trava 70); o ADR 0004 muda pelo orquestrador antes do PR dele.
 - **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada: os 12
   comandos (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos, "Números que ela não
   responde", mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião e atualizar o CRM; DEC-028, DEC-060, DEC-094,
@@ -52,7 +53,16 @@ escrita). O que muda:
   A cópia é o backup da VPS da Hostinger (DEC-067). Sem Supabase.
 - **A IA do n8n dela é a API do Claude** para tudo o que for possível, pelos créditos mensais do plano Max do Jean
   (quando acabam, nada é cobrado); a **OpenAI transcreve o áudio e é a reserva** quando os créditos do mês acabam, até
-  eles voltarem (DEC-055, DEC-056, DEC-069).
+  eles voltarem (DEC-055, DEC-056, DEC-069). **Na empresa de agentes** (DEC-205, DEC-206, a construir): cada papel fica
+  na Anthropic ou na OpenAI pela tabela de modelos, a troca só vale depois de o papel passar no próprio conjunto de
+  testes, e o teto é de R$ 150 por mês.
+- **A empresa de agentes** (DEC-204 a DEC-220, [`docs/fluxo/empresa.md`](docs/fluxo/empresa.md)), construída pela ordem
+  da seção 11 de lá: o Jean é o conselho e fala só com a Maria, no Projeto; a Diretora, a Supervisora, a Pesquisadora,
+  a Revisora e a Analista só entregam dados, planos e vereditos, e **só a Maria fala com fora**. Cada papel se define
+  pelo que não pode fazer; o n8n executa depois de conferir com a cerca; o que está travado (a régua, as travas, a
+  Revisora, os conjuntos de teste, o que a Analista muda, os freios) só muda por PR, e o PR diz isso no título. Os
+  comandos novos (trocar modelo, aprovar e vetar o plano, mudar a verba e a meta, pausar e retomar o "bora trabalhar")
+  só entram na lista fechada depois de o orquestrador mudar o ADR 0009.
 - **Sem o conector do GitHub no Projeto dela** (DEC-019): os fatos dos negócios do Jean entram no manual por PR,
   copiados dos repositórios.
 
@@ -96,11 +106,15 @@ escrita). O que muda:
   confirmou no briefing; os dados para a nota vão só no fechamento, que é do Jean (DEC-032).
 - **Sem emojis** nas mensagens dela; tom humano e natural de WhatsApp (DEC-007).
 - **Fechar, valor final e pagamento são sempre do Jean** (DEC-002); na RXSync, ela manda o link oficial com o preço
-  público, e o valor final, o desconto e a exceção continuam do Jean (DEC-131).
+  público, e o valor final, o desconto e a exceção continuam do Jean (DEC-131); na AVX, sempre uma reunião com o Jean
+  (DEC-213).
 - **Opt-out na hora e para sempre**; origem de cada contato registrada (DEC-010); no que ela faz por iniciativa
   própria, a hora que o Jean mandar ou, senão, o horário de atendimento do contato (DEC-026); a resposta, o recado e
   o que o Jean manda saem na hora (DEC-097).
-- **Nenhuma mensagem sai antes do briefing fechado** (DEC-004).
+- **Nenhuma mensagem sai antes do briefing fechado** (DEC-004) ou, no "bora trabalhar", **antes da cerca aprovada pelo
+  Jean** (DEC-210); dentro da cerca, a trava do lote não vale.
+- **Só a Maria fala com fora** (DEC-204); a primeira mensagem não cita a IA nem o Jean, e, se perguntarem de onde veio
+  o número, ela diz "do Google" (DEC-214).
 - **O manual nunca muda pelo que um contato escreveu**, só por correção do Jean, em PR (DEC-006).
 - **Só o token da instância dela na Evolution, nunca a chave geral.** A Evolution é própria, no projeto `ml` do
   Dokploy, sem ligação com outro projeto (DEC-011, DEC-034); a VPS é compartilhada: o que mexe nela, fora do projeto
@@ -109,8 +123,9 @@ escrita). O que muda:
 
 ## Pastas
 
-- `docs/produto/` (quem ela é), `docs/fluxo/` (o fluxograma de cada missão), `docs/travas.md`, `docs/decisoes.md` e
-  `docs/questoes-abertas.md`.
+- `docs/produto/` (quem ela é), `docs/fluxo/` (o fluxograma de cada missão e a empresa de agentes), `docs/travas.md`,
+  `docs/decisoes.md`, `docs/questoes-abertas.md` e `docs/juridico/` (os testes de legítimo interesse de cada nicho e o
+  registro de cada contato, DEC-218; revisão jurídica do Jean).
 - `manuais/` (Fase 2, DEC-030): as instruções do Projeto (`manuais/projeto.md`), um manual por papel e, na prospecção, o de vendas e um por
   negócio (`manuais/vendas.md`, `manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`, DEC-128), em Markdown.
   **O git é a fonte**; o banco tem só a cópia publicada no Merge. O `verificar.mjs` confere os dois (sem emoji, sem

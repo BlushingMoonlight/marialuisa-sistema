@@ -26,6 +26,7 @@ missão.
 | [crm.md](crm.md) | O CRM dela, sem tela: a pessoa e a empresa uma só em todas as missões, as etapas, o próximo passo com data, o retorno, o que o Jean conta e pergunta, o que é apagado (DEC-180 a DEC-192) |
 | [esquecer.md](esquecer.md) | "Esquece o fulano": o que o Jean vê antes, o que apaga e o que fica, as travas (DEC-142) |
 | [mecanismos.md](mecanismos.md) | A agenda real do Jean nas reuniões da prospecção, a revisão das conversas pelo Projeto e a biblioteca de material (DEC-197 a DEC-199; quem decide pela Receita saiu, DEC-200) |
+| [empresa.md](empresa.md) | A empresa de agentes: as camadas e a regra de ouro, a cerca do "bora trabalhar", o lead da busca à primeira mensagem, a resposta, a Revisora, a escalada, o freio, o plano da semana, a Analista, a troca de modelo, o diário de bordo e a ordem de construir (DEC-204 a DEC-220) |
 
 Ela tem todas as missões (DEC-090): cada uma com o seu documento aqui, o seu manual e as suas travas. No fim de cada
 missão, junto com o parecer, ela sugere o que melhorar no manual, e o que o Jean aprovar vira PR (DEC-092).
