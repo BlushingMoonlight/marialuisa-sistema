@@ -613,15 +613,17 @@ e o 2 esperam por ele.
 ### 45. As mensagens seguidas com intervalo e a abertura em duas (DEC-195)
 
 - **Antes:** o segundo número livre (o 41 encerrado).
-- **No Projeto:** uma prospecção de teste do RXSync para o segundo número, com a janela de agora até o fim do dia e a
-  abertura em duas linhas (a apresentação numa linha, a pergunta na outra). **Deve acontecer:** chega a apresentação
-  e, de uns 20 segundos a pouco mais de um minuto depois, com o "digitando...", a pergunta, nunca no mesmo segundo.
+- **No Projeto, primeiro:** uma prospecção de teste do RXSync para o segundo número, com a janela de amanhã cedo e a
+  abertura em duas linhas. Antes da janela, "encerra a prospecção, sem agradecer". **Deve acontecer:** "Encerrei a
+  missão. Uma empresa ficou sem a primeira mensagem, porque a missão parou antes da vez." (pelo Projeto, ela diz o
+  mesmo e pergunta se você quer um recado ou uma missão nova), e nada chega ao segundo número. Como nada saiu, o
+  segundo número continua livre para a próxima (os 6 meses só contam o que saiu).
+- **No Projeto, depois:** outra prospecção igual, com a janela de agora até o fim do dia. **Deve acontecer:** chega a
+  apresentação e, de uns 20 segundos a pouco mais de um minuto depois, com o "digitando...", a pergunta, nunca no
+  mesmo segundo.
 - **Do segundo número:** uma pergunta que peça uma resposta longa ("como funciona com a minha agenda?"). **Deve
   acontecer:** se a resposta vier em duas ou três mensagens, cada uma sai com um intervalo de pessoa depois da anterior.
-- **No Projeto:** encerre essa prospecção sem agradecer e abra outra igual, mas com a janela de amanhã cedo. Antes da
-  janela, "encerra a prospecção, sem agradecer". **Deve acontecer:** "Encerrei a missão. Uma empresa ficou sem a
-  primeira mensagem, porque a missão parou antes da vez." (pelo Projeto, ela diz o mesmo e pergunta se você quer um
-  recado ou uma missão nova), e nada chega ao segundo número.
+- **No fim:** encerre a prospecção, sem agradecer.
 - **Onde conferir:** o WhatsApp do segundo número (a hora de cada mensagem) e o seu.
 
 ## O quadro

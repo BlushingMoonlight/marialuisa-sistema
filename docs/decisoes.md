@@ -14,7 +14,8 @@ Próximo número livre: **DEC-196**.
   anterior sair e de um intervalo do tamanho do texto (de cerca de 10 a 45 segundos, mais a rodada do envio, a cada
   minuto), com o "digitando..." de sempre (`ml.parte_pode_sair`, `ml.intervalo_entre_partes`). A parte cuja anterior
   não saiu (retida ou descartada) não sai sozinha; na iniciativa dela, se a pessoa responder à primeira, ou se a
-  primeira saiu há mais de 2 horas, a segunda fica de fora.
+  primeira saiu há mais de 2 horas, a segunda fica de fora. Na fila, a parte cuja primeira já saiu vem na frente,
+  para não ficar atrás das aberturas que esperam o ritmo.
 - **A abertura da prospecção em duas:** quando a abertura a frio tem quebra de linha, ela sai em duas mensagens, a
   apresentação (a primeira linha) e o resto, com o intervalo de pessoa entre elas (`ml.separar_abertura`). A abertura
   numa linha só sai inteira. A segunda parte não conta no ritmo nem espera a janela: ela continua a primeira.
