@@ -4,7 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-173**.
+Próximo número livre: **DEC-174**.
+
+## DEC-173 — Ela espera a pessoa terminar e responde no tempo de uma pessoa
+
+03/12/2026. Da análise do orquestrador da missão 4. O fornecedor manda a resposta em 2 a 4 mensagens seguidas (texto e
+áudio), e ela respondia a cada pedaço, em 13 a 20 segundos. Daí vinham as perguntas repetidas (a mesma pergunta duas
+vezes em quatro conversas) e o ritmo de máquina. Muda a DEC-122 só no tempo de silêncio das conversas; o do Jean (o 17)
+continua de 9 segundos.
+
+- **O silêncio:** o 21 espera de 40 a 55 segundos sem mensagem nova, e de 55 a 63 se veio áudio no último minuto
+  (`ml.silencio_segundos`, sql/046), sorteado a cada vez. Cada pedaço novo recomeça a espera, e só o último responde,
+  lendo todos (a `ml.quem_responde` da DEC-122). O teto de 63 segundos é de propósito: acima de 65, o n8n guarda a
+  execução que espera no banco, com a foto que veio junto, e a foto só fica no `ml.fotos_da_vez` (DEC-168).
+- **Uma resposta de cada vez:** quando ela vai responder de novo, a resposta dela que ainda não saiu sai da fila
+  (`ml.tirar_respostas_na_fila`, descartada como `substituida`), e a nova é escrita com a conversa inteira. Fica a
+  que já está saindo (o "digitando...") e a parte de uma resposta cuja primeira já saiu.
+- **Nunca a mesma pergunta:** depois do acabamento do tom, o nó "Tirar a pergunta repetida" do 21 tira da resposta a
+  pergunta parecida com uma que ela mandou, ou deixou na fila, nos últimos 15 minutos (as palavras quase todas
+  iguais, sem acento). Se não sobrar nada, ela não manda nada agora; os campos e o estado continuam sendo gravados.
+  É a garantia técnica, fora da IA.
+- **O tempo de pessoa:** ao gravar, a resposta ganha um `sai_depois_de` sorteado (`ml.dar_um_tempo`): em 55% das
+  vezes até 20 segundos a mais, em 30% de 30 a 90 segundos, em 15% de 2 a 4 minutos. A `ml.fila_para_enviar` só a
+  manda depois dele. Com o silêncio, o 22 de minuto em minuto e o "digitando...", a resposta chega de 1 a 5 minutos
+  depois da última mensagem da pessoa. As partes da mesma resposta saem juntas, uma depois da outra, com o
+  "digitando..." entre elas, nunca no mesmo segundo.
+- **Risco aceito:** a pergunta "parecida" é por palavras, não por sentido. Uma pergunta curta mais específica ("qual o
+  prazo do autoclavado?" depois de "qual o prazo?") pode sair por engano nos 15 minutos, e uma pergunta repetida com
+  outras palavras passa. O teste 38 da etapa 6 confere na prática.
 
 ## DEC-172 — A missão 4 começou atrasada: o n8n estava fora do ar
 

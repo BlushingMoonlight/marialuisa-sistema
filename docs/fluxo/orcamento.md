@@ -189,11 +189,13 @@ flowchart TD
   FJ --> AV2["Aviso ao Jean: quer fechar"]
   FE -->|"não"| EST{"Missão em andamento?"}
   EST -->|"não"| FORA
-  EST -->|"sim"| SIL{"Chegou outro pedaço do contato nos 9 segundos seguintes?"}
+  EST -->|"sim"| SIL{"Chegou outro pedaço do contato no silêncio de 40 a 63 segundos?"}
   SIL -->|"sim"| SILN["Esta para; a do pedaço mais novo responde, lendo todos (ou a da foto que veio logo antes, com a imagem)"]
-  SIL -->|"não"| IA["IA das conversas, sem ferramentas: lê o manual, o briefing e só esta conversa"]
+  SIL -->|"não"| TIR["A resposta dela que ainda não saiu sai da fila"]
+  TIR --> IA["IA das conversas, sem ferramentas: lê o manual, o briefing e só esta conversa"]
   IA --> EXT[("Extrai os campos: preço, prazo, condições, estado")]
-  IA --> SAI["A resposta vai para a fila da seção 3"]
+  IA --> REP["Sai a pergunta que ela já fez nos últimos 15 minutos"]
+  REP --> SAI["A resposta vai para a fila da seção 3, com o tempo de pessoa"]
   AV1 --> G[("Grava o estado do contato")]
   AV2 --> G
   SAI --> G
@@ -265,8 +267,11 @@ O que a construção decidiu nesta seção (DEC-083):
 - O áudio só é transcrito quando vem de um contato de missão. Um "pare" falado por quem não é contato não vira bloqueio
   (ela não escreve a quem não está numa missão).
 - O opt-out num grupo não é confirmado no grupo: o bloqueio vale e ela para de escrever no grupo.
-- Duas mensagens seguidas do contato: ela espera 9 segundos de silêncio e a IA responde só à mais nova, lendo as
-  duas; a foto que veio até 6 segundos antes de um texto responde pelos dois, com a imagem (DEC-122). Várias fotos
+- Duas mensagens seguidas do contato: ela espera a pessoa terminar, de 40 a 55 segundos sem mensagem nova (de 55 a
+  63 se veio áudio no último minuto), e a IA responde só à mais nova, lendo todas (DEC-122, DEC-173). A resposta dela
+  que ainda não saiu dá lugar à nova, escrita com a conversa inteira; a pergunta parecida com uma que ela fez nos
+  últimos 15 minutos sai da resposta; e a resposta espera um tempo de pessoa, variado (quase sempre logo, às vezes 1
+  ou 2 minutos, às vezes alguns), com as partes uma depois da outra, nunca no mesmo segundo. A foto que veio até 6 segundos antes de um texto responde pelos dois, com a imagem (DEC-122). Várias fotos
   seguidas: a IA olha as primeiras, até 3, e responde como quem olhou, sem dizer quantas viu; cada foto fica no banco
   só até a resposta (a que sobrar sai de hora em hora), e o lembrete não leva foto (DEC-168).
 - A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);

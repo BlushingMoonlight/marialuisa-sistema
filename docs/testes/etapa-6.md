@@ -462,9 +462,9 @@ por ele, DEC-114).
 ### 36. Várias fotos seguidas (DEC-168)
 
 - **Do segundo número, numa missão de teste de orçamento:** mande 4 fotos diferentes em seguida (por exemplo, quatro
-  cores de parede) e, logo depois, em menos de 9 segundos, "qual você acha melhor?" (ou mande a pergunta na legenda da
+  cores de parede) e, logo depois, em menos de 40 segundos, "qual você acha melhor?" (ou mande a pergunta na legenda da
   última foto). **Deve acontecer:** uma resposta só, que fala das primeiras fotos como quem olhou, sem dizer que viu só
-  algumas, nem todas, nem quantas. Se a pergunta chegar mais de 9 segundos depois, ela já terá respondido às fotos e
+  algumas, nem todas, nem quantas. Se a pergunta chegar mais de 40 segundos depois, ela já terá respondido às fotos e
   responde à pergunta em seguida, sem as fotos: é o esperado.
 - **Do segundo número:** mande uma foto sozinha. **Deve acontecer:** ela responde sobre a foto, como antes.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" (as fotos aparecem só marcadas como
@@ -483,6 +483,17 @@ por ele, DEC-114).
   sai.
 - **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado" (nenhum lote esperando e o comando `aprovar_lote`
   feito em `ultimos_comandos`).
+
+### 38. Esperar a pessoa terminar (DEC-173)
+
+- **Do segundo número, numa missão de teste de orçamento:** responda à primeira mensagem dela em três pedaços, com
+  uns 10 a 15 segundos entre eles (por exemplo, "tenho sim", um áudio curto com um preço inventado e "o frete é à
+  parte").
+- **Deve acontecer:** nenhuma resposta entre os pedaços; uma resposta só, de 1 a 5 minutos depois do último, que fala
+  dos três, com uma pergunta só (ou duas curtas), sem repetir pergunta que ela já fez. Se vier em duas mensagens, elas
+  saem uma depois da outra, com o "digitando..." entre elas, nunca no mesmo segundo.
+- **Repita** mais duas vezes, com uma mensagem só: o tempo da resposta muda de uma vez para outra.
+- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" (a hora de cada mensagem).
 
 ## O quadro
 
@@ -525,6 +536,7 @@ por ele, DEC-114).
 | 35 | A missão parada, o negócio sem manual e o lembrete | | [ ] | |
 | 36 | Várias fotos seguidas | | [ ] | |
 | 37 | Aprovar o lote pelo número | | [ ] | |
+| 38 | Esperar a pessoa terminar | | [ ] | |
 
-Com os 37 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 38 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

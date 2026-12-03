@@ -93,3 +93,5 @@ jobs:
         run: node testes/n8n/fotos.mjs
       - name: Testar a conferência de que o n8n está no ar (DEC-172)
         run: node testes/n8n/no_ar.mjs
+      - name: Testar o tempo de pessoa (DEC-173)
+        run: node testes/n8n/tempo_de_pessoa.mjs
