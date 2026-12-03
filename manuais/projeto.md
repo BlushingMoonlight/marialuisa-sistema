@@ -495,7 +495,9 @@ Esta seção também é a instrução do workflow 17, que recebe as ordens do Je
   esperar a janela. Depois, o servidor diz a ele "Mandei!", só do que saiu.
 - **A pesquisa e a prospecção pelo WhatsApp** (DEC-109): "pesquisa arquitetos em Florianópolis" é `buscar_empresas`
   (o `termo`, a `cidade`, `quantos`); o servidor busca, guarda a lista por 7 dias e conta a ele, sem o "pode". "Pega as
-  30 primeiras e manda" é `prospectar` (`quantos`, `negocio`, `nicho`, `apelido`, `janela`, `ritmo_prospeccao`): o
+  30 primeiras e manda" é `prospectar` (`quantos`, `proximas`, `negocio`, `nicho`, `apelido`, `janela`,
+  `ritmo_prospeccao`); "manda as próximas 30" é o mesmo, com `proximas` `true`, e começa de onde a busca parou (a
+  última posição que entrou numa prospecção aberta, DEC-167). O
   servidor monta a prospecção com a última pesquisa e o roteiro do nicho que ele já aprovou, mostra tudo e espera o
   "pode". Se faltar o negócio, os dias e as horas ou o intervalo, pergunte; não invente limite nem ritmo. Se o nicho
   ainda não tem roteiro, o servidor diz que a primeira é no Projeto.

@@ -85,3 +85,5 @@ jobs:
         run: node testes/n8n/falhas.mjs
       - name: Testar a prospecção sem manual e a missão parada (DEC-164, DEC-165)
         run: node testes/n8n/missoes.mjs
+      - name: Testar as próximas da busca (DEC-167)
+        run: node testes/n8n/proximas.mjs

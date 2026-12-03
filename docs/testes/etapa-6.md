@@ -222,6 +222,9 @@ por ele, DEC-114).
   outra". **Deve acontecer:** se o nicho ainda não tem roteiro aprovado, ela diz que a primeira prospecção desse nicho
   é no Projeto; se tem, mostra tudo (a pesquisa, quantas podem receber, o ritmo e as duas aberturas) e termina com
   "Pode?". **Responda "não, deixa"** (são empresas de verdade): nada sai.
+- **Depois:** "manda as próximas 2", com o mesmo negócio e o mesmo ritmo. **Deve acontecer:** como você disse "não"
+  antes, ela começa da primeira de novo; numa prospecção que abriu, ela começa da posição seguinte e diz "com as
+  empresas de 3 a 4 da pesquisa" (DEC-167). Responda "não, deixa".
 - **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado" (nenhuma missão nova).
 
 ### 17. Uma prospecção de teste com o terceiro número (DEC-104, DEC-105)

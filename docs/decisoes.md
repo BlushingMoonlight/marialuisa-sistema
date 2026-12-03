@@ -4,7 +4,18 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-167**.
+Próximo número livre: **DEC-168**.
+
+## DEC-167 — "As próximas" da busca de empresas começam de onde ela parou
+
+03/12/2026. Resposta do Jean à Q-074 (a sugestão). A busca de empresas guardada pelo WhatsApp (DEC-109) lembra até
+onde foi: a última posição que entrou numa prospecção aberta (`ml.buscas.ate_onde`, `sql/040`). "Manda as próximas
+30" é o `prospectar` com `proximas`: a `ml.preparar_prospeccao` pega as posições seguintes da última busca (de até 7
+dias) e diz quais (de, até), e o "pode" mostra "com as empresas de 31 a 60 da pesquisa de...". A busca só anda quando
+a prospecção abre, com o "pode" (o 17 põe o `busca_id` e o `busca_ate` no briefing, e a `ml.comando_criar_missao`
+avança a busca), e só para a frente; o "não" ou a recusa não a movem. Quando a lista acaba, ela diz que já foi até a
+última (`busca_acabou`). "Pega as 30 primeiras" continua como antes (a busca das últimas 24 horas, do começo). Os
+testes `45_proximas.sql` e `testes/n8n/proximas.mjs` conferem.
 
 ## DEC-166 — O lembrete por iniciativa dela sai sozinho, mesmo com "aprovar antes"
 

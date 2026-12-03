@@ -98,6 +98,11 @@ flowchart TD
   bloqueado, o da lista, o que disse não ao negócio) fica de fora, sem derrubar a prospecção, e ela conta ao Jean
   quantas ficaram de fora. A busca vazia não é guardada. A prospecção pelo WhatsApp só sai com um roteiro do nicho que
   o Jean já aprovou (a última versão); a primeira de um nicho nasce no Projeto, com a pesquisa do nicho (DEC-105).
+- **"As próximas" começam de onde a busca parou** (DEC-167): a busca lembra a última posição que entrou numa prospecção
+  aberta (`ml.buscas.ate_onde`), e "manda as próximas 30" pega as 30 posições seguintes da última busca (de até 7
+  dias); o "pode" diz quais ("com as empresas de 31 a 60 da pesquisa de..."). A busca só anda quando a prospecção abre,
+  com o "pode"; o pedido recusado ou o "não" não a movem. Quando a lista acaba, ela diz que já foi até a última e
+  sugere uma pesquisa nova.
 - **Só quem anuncia o serviço publicamente** (DEC-103): a empresa, ou o profissional liberal que publicou o telefone
   para ser procurado pelo trabalho. Nunca o celular pessoal achado fora disso.
 - **A origem e a base legal de cada contato** (trava 18, DEC-010): a origem é `pesquisa`, com o detalhe ("Google Maps
