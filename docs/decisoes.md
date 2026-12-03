@@ -37,7 +37,9 @@ Muda a DEC-149 no número de perguntas (de duas para uma, no máximo duas curtas
 - **Risco aceito:** a ordem de desconto é lida por palavras no objetivo e no "pode dizer": vale a palavra "desconto" (ou
   "abatimento") sem uma negação perto ("não peça um desconto", "nada de desconto", "sem desconto" não contam); na
   dúvida, ela não pede. O "obrigada pelos valores" só passa com o contato em "proposta recebida" ou "quer fechar", ou
-  com o preço nesta resposta: depois de "precisa do Jean", ele sai mesmo com o preço já dado. "Responder antes de perguntar" e "passar por todo o briefing" ficam com a IA, sem
+  com o preço nesta resposta: depois de "precisa do Jean", ele sai mesmo com o preço já dado.
+  A pergunta que junta o preço e o desconto ("qual o total e tem desconto no Pix?"), sem a ordem do briefing, sai
+  inteira; a do preço volta na resposta seguinte. "Responder antes de perguntar" e "passar por todo o briefing" ficam com a IA, sem
   trava; o teste 39 da etapa 6 confere.
 
 ## DEC-173 — Ela espera a pessoa terminar e responde no tempo de uma pessoa

@@ -88,10 +88,22 @@ caso('os casos da revisão: nada de pedaço de frase, nem o número cortado, nem
   assert.equal(conferir('Certo, anotei os R$ 2.500. E no total de R$ 2.500 dá pra melhorar o valor?'), 'Certo, anotei os R$ 2.500.');
   // A pergunta do preço não é desconto.
   assert.equal(conferir('Qual o melhor preço para 50 unidades?'), 'Qual o melhor preço para 50 unidades?');
+  // O link, o e-mail e a quebra de linha ficam como estavam, em todos os papéis (segunda passada da revisão).
+  assert.equal(conferir('O link é https://rxsync.com.br/precos/?plano=gestao', { papel: 'prospeccao' }), 'O link é https://rxsync.com.br/precos/?plano=gestao');
+  assert.equal(conferir('Pode escrever para contato@exemplo.com.br', { papel: 'secretaria' }), 'Pode escrever para contato@exemplo.com.br');
+  assert.equal(conferir('Linha um\nlinha dois?'), 'Linha um\nlinha dois?');
+  assert.equal(conferir('Certo.\nQual o prazo? E o frete? E a forma de pagamento?'), 'Certo.\nQual o prazo? E o frete?');
+  // O que sobra do "fico no aguardo" sem ser frase sai junto; a resposta depois do "pelo retorno" fica.
+  assert.equal(conferir('Certo, então fico no aguardo do valor. Vocês cortam na medida?', aguardo), 'Vocês cortam na medida?');
+  assert.equal(conferir('Qualquer coisa, fico no aguardo', aguardo), '');
+  assert.equal(conferir('Obrigada pelo retorno, a gente precisa até dia 20. Qual o valor?', obrigada), 'A gente precisa até dia 20. Qual o valor?');
   // E a pergunta repetida (DEC-173) também não corta o número.
   const tirar = new Function('$', '$input', no('Tirar a pergunta repetida').parameters.jsCode);
   const r = tirar(nome => ({ 'Ler o contexto': mk({ c: { conversa: [{ de: 'voce', texto: 'Tem frete?' }] } }) })[nome],
     mk({ r: { resposta: 'O de R$ 2.500 inclui instalação? Tem frete?' } }))[0].json.r.resposta;
   assert.equal(r, 'O de R$ 2.500 inclui instalação?');
+  const r2 = tirar(nome => ({ 'Ler o contexto': mk({ c: { conversa: [{ de: 'voce', texto: 'O link é https://exemplo.com.br/?a=1 certo?' }] } }) })[nome],
+    mk({ r: { resposta: 'O link é https://exemplo.com.br/?a=1 certo?' } }))[0].json.r.resposta;
+  assert.equal(r2, '', 'a pergunta com link repetida não saiu inteira');
 });
 console.log(`${n} casos.`);
