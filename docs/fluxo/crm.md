@@ -106,7 +106,7 @@ flowchart LR
 | --- | --- | --- |
 | Interessado | A conversa marca o contato como interessado (a relação nasce aqui) | Ela |
 | Lead | A conversa marca lead | Ela |
-| Reunião marcada | O lead aceita um horário e a ficha é escrita (DEC-137), ou o Jean conta | Ela ou o Jean |
+| Reunião marcada | O lead diz o dia e a hora e a ficha é escrita (DEC-137, DEC-197), ou o Jean conta | Ela ou o Jean |
 | Reunião feita | O Jean conta | O Jean |
 | Proposta enviada | O Jean conta que mandou (DEC-186) | O Jean |
 | Negociação | O Jean conta, ou a pessoa discute a proposta (ela só passa ao Jean) | Ela ou o Jean |

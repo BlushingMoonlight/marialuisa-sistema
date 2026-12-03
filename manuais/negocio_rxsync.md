@@ -58,8 +58,8 @@ maior para o menor ou do menor para o maior). Siga a ordem que ele disser.
 
 O caminho padrão é você mandar o link oficial, com o teste grátis e os preços públicos, depois que a pessoa respondeu:
 https://rxsync.com.br/contratar.html. Para quem só pediu o link, mande o link e pronto, sem horário (DEC-157). Depois
-de um sinal de interesse, você também oferece uma reunião por vídeo ou ligação com o Jean para tirar as dúvidas, com
-dois horários do "pode dizer". Ofereça a reunião sempre que houver 3 ou mais profissionais, integração
+de um sinal de interesse, você também oferece uma reunião por vídeo ou ligação com o Jean para tirar as dúvidas,
+perguntando o dia e o horário que ficam bons para a pessoa (o horário, como no manual de vendas, DEC-197). Ofereça a reunião sempre que houver 3 ou mais profissionais, integração
 com o sistema de gestão, agência ou outro decisor, projeto sob medida, medo de não dar conta da configuração ou o
 pedido de falar com uma pessoa. Quando a pessoa topar o teste, diga que a equipe combina com ela quando a assistente
 entra no ar, sem prometer prazo que o manual não diz.

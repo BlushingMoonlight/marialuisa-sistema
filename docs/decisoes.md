@@ -69,10 +69,14 @@ iCal, só leitura); as travas 26, 32, 33 e 40 mudam com o código.
     Jean, ou pede outro quando não há livre perto. A disponibilidade (a faixa de reunião) nunca vai para a conversa.
 - **A reserva** vale até o Jean confirmar ou recusar, no máximo 2 dias úteis. Ninguém mais recebe o horário reservado.
   Ela nunca vira compromisso sem o Jean.
-- Os manuais de vendas e de prospecção, que mandam oferecer dois horários do "pode dizer", passam a mandar perguntar
-  no PR da agenda, junto com o código (ajusta a DEC-157 só nisso); até lá, vale a DEC-157.
+- Os manuais de vendas, de prospecção e dos negócios, que mandavam oferecer dois horários do "pode dizer", mandam
+  perguntar (ajusta a DEC-157 só nisso); os horários saem do briefing.
 
-A construir no PR da agenda, com o fluxo em `docs/fluxo/mecanismos.md` (seção 1).
+Construída com o `sql/058` (a faixa de reunião, os ocupados, as reservas, a conferência e o vencimento), o 09 (ler a
+agenda), o 21 (a IA escreve as três respostas, o servidor escolhe e reserva) e o 30 (os avisos "reuniao",
+"reuniao_vencida" e "agenda_sem_ler"), com a trava 56 e o fluxo em `docs/fluxo/mecanismos.md` (seção 1). A
+confirmação e a recusa são o "aprova o lote" e o "recusa o lote" de sempre (o comando 11): nenhum comando novo. A
+faixa de reunião começa como a Q-104 sugere, até o Jean responder.
 
 ## DEC-196 — Quem decide, indicado pela empresa na prospecção
 

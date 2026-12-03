@@ -58,7 +58,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 37 | O roteiro do nicho só muda com o "pode" do Jean | banco, Projeto | 3 |
 | 38 | A busca de empresas e a pesquisa na internet só leem | n8n, banco | 3 |
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco | 3 |
-| 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto | n8n, Git | 3 |
+| 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto, menos a leitura dos ocupados pelo 09 (trava 56) | n8n, Git | 3 |
 | 41 | Um teto de respostas por contato | banco | 3 |
 | 42 | A venda só com o preço da tabela e sem valor da AVX | banco | 3 |
 | 43 | Esquecer alguém só depois de o Jean ver o que vai ser apagado | n8n, banco | 3 |
@@ -74,6 +74,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual; reabrir não faz retorno sair na hora; a data que não vale é recusada; a nota sobre a pessoa tem até 120 letras, até 5 por pessoa e nunca dado sensível (`ml.comando_atualizar_crm`, `ml.nota_sensivel`, o 60, DEC-185) | banco, n8n | 2 |
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às segundas (o resumo só quando o Jean pede); nada vai à pessoa, e a leitura do CRM não grava (`ml.perguntas_do_dia`, `ml.ler_crm`, o 62, DEC-185, DEC-187) | banco, n8n | 2 |
 | 55 | A pessoa indicada pela empresa como quem decide só recebe com o ok do Jean ao lote, e só pelo número que a empresa escreveu na conversa (`ml.registrar_indicacao`, DEC-196) | banco, n8n | 2 |
+| 56 | A agenda do Jean: só o 09 lê o endereço secreto (a variável, só no código dele, num GET sem credencial) e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda nem a faixa; o horário que a pessoa pede é conferido pelo servidor e reservado até o Jean confirmar ou recusar pelo lote, no máximo 2 dias úteis; a confirmação só sai com o ok dele (`ml.conferir_horario`, `ml.reservar_horario`, DEC-197) | n8n, banco, Git | 2 |
 
 ## Cada trava
 
@@ -319,8 +320,8 @@ lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n
   (DEC-071);
 - workflow novo ou diferente do git que mexe no banco, fala com a Evolution ou cita o que só um workflow pode citar
   (DEC-075); workflow que usa a credencial da leitura fora do 18 ou o MCP Server Trigger fora do 18, lê variável do servidor (`$env` ou
-  `process.env` em qualquer nó) fora das permitidas, chama endereço fora de `scripts/hosts_permitidos.json` ou está
-  exposto fora da lista: a Action o desliga na hora, mesmo que já tenha entrado no git pela cópia; se for um workflow
+  `process.env` em qualquer nó) fora das permitidas (a `ML_AGENDA_ICAL` só no código do 09, trava 56), chama endereço
+  fora de `scripts/hosts_permitidos.json` (o `calendar.google.com` só no 09) ou está exposto fora da lista: a Action o desliga na hora, mesmo que já tenha entrado no git pela cópia; se for um workflow
   do pipeline, avisa o Jean, e ele volta com a republicação do git.
 
 A cópia diária voltou ao padrão do Toada, num commit `[backup]` na `main` (DEC-059), e roda o `conferir_n8n.mjs` antes
@@ -411,11 +412,15 @@ negócio sem os fatos dele.
 
 **32. Ninguém promete nem marca pelo Jean** (DEC-091). Na prospecção e na secretária, ela não promete preço, prazo,
 presença nem retorno que não esteja no manual, e não marca nada: pelo WhatsApp, o pedido de horário vira recado, e
-quem marca é o Jean, no Projeto (DEC-114). Na prospecção, ela só oferece os horários que o Jean deixou no "pode dizer"
-do briefing, só depois de um sinal de interesse e nunca a quem só pediu o link (DEC-157), e o lead que aceita um vai ao Jean com a ficha de passagem; quem confirma é ele (DEC-128, DEC-137). O lead e o recado vão ao Jean, que segue. Ela não manda e-mail: na AVX, o e-mail que a pessoa pede vai ao Jean na ficha (o contato vira lead, com o e-mail no próximo passo) ou no recado, e ela diz "passo pro Jean te mandar", sem prazo (DEC-158). A conferência de saída continua retendo fechar e pagar (trava 3).
+quem marca é o Jean, no Projeto (DEC-114). Na prospecção, ela não oferece horários: só depois de um sinal de interesse
+e nunca a quem só pediu o link (DEC-157), pergunta quando a pessoa pode; o servidor confere na agenda do Jean e
+reserva o livre, e a confirmação à pessoa só sai com o ok dele ao lote (trava 56, DEC-197); o lead vai ao Jean com a
+ficha de passagem (DEC-128, DEC-137). A reserva nunca vira compromisso na agenda: quem marca é o Jean. O lead e o recado vão ao Jean, que segue. Ela não manda e-mail: na AVX, o e-mail que a pessoa pede vai ao Jean na ficha (o contato vira lead, com o e-mail no próximo passo) ou no recado, e ela diz "passo pro Jean te mandar", sem prazo (DEC-158). A conferência de saída continua retendo fechar e pagar (trava 3).
 
 **33. A secretária não abre a vida do Jean** (DEC-091, DEC-102, DEC-114). O n8n dela não tem Google: a agenda do Jean
-só passa pelo conector dele, no Projeto, e nada dela chega ao n8n, à IA das conversas nem ao contato. Do Jean, ela diz só o que está no "pode dizer" da secretária; a conferência de saída retém os dados dele
+só passa pelo conector dele, no Projeto, e nada dela chega à IA das conversas nem ao contato. A exceção é a da trava 56
+(DEC-197): o 09 lê só o começo e o fim dos ocupados, que ficam no banco para a conferência do horário e nunca vão à IA,
+à conversa nem a um aviso. Do Jean, ela diz só o que está no "pode dizer" da secretária; a conferência de saída retém os dados dele
 (trava 4). O recado ao Jean vai marcado como texto de terceiro (trava 23).
 
 **34. A sugestão para o manual só vira regra por PR** (DEC-092). No fim de cada missão (e uma vez por mês na
@@ -483,9 +488,11 @@ gatilho que rodou, nunca pelo pedido. O teste `47_recado_pelo_projeto.sql` confe
 conversa.
 
 **40. Sem Google no n8n: a agenda do Jean só pelo Projeto** (DEC-114, ADR 0009). O n8n dela não tem credencial nem
-integração do Google, nem Google Cloud: o `regras_n8n.mjs` reprova qualquer endereço do Google e qualquer credencial do
-Google ou OAuth2 num workflow, o endereço do Google não está em `scripts/hosts_permitidos.json`, e o vigia desliga o
-que aparecer. A agenda passa só pelo conector da Google Agenda do Jean, no Projeto, com a aprovação dele a cada uso.
+integração do Google, nem Google Cloud: o `regras_n8n.mjs` reprova as APIs do Google e qualquer credencial do Google
+ou OAuth2 num workflow, e o vigia desliga o que aparecer. A exceção do ADR 0009 é a da trava 56: o `calendar.google.com`
+está em `scripts/hosts_permitidos.json` só para o 09 ler o endereço secreto em iCal, sem conta e sem credencial
+(DEC-197). Marcar e mudar compromisso passa só pelo conector da Google Agenda do Jean, no Projeto, com a aprovação
+dele a cada uso.
 Pelo WhatsApp, o pedido de horário vira recado (o nome, o assunto e a sugestão da pessoa); a resposta à pessoa é o
 recado do Jean na secretária, com o "pode" dele (trava 29). O lembrete só avisa o Jean. O teste
 `23_lembretes_e_agenda.sql` e o `testes/n8n/chamados.mjs` conferem.
@@ -634,6 +641,19 @@ segue todas as travas de sempre (a janela, o ritmo, a conferência de saída). R
 (o gatilho `indicacao_recusada`). A trava da mesma empresa (51) e a do número de conversa (9, 21 e 24) não valem só
 para ela. O aviso vai ao Jean sempre, na hora, com a mensagem inteira (até 600 letras; a mais longa não entra) e o número do lote posto pelo banco no fim; o nome de quem está bloqueado ou na lista não fica na linha do tempo. Os testes
 `62_indicacao.sql` e `quem_decide.mjs` conferem.
+
+**56. A agenda do Jean nas reuniões** (DEC-197, a exceção do ADR 0009; docs/fluxo/mecanismos.md, seção 1). A leitura:
+só o 09 lê o endereço secreto em iCal, pela variável `ML_AGENDA_ICAL`, que só o código dele lê, conferida (só o meio
+do endereço do Google, com o `private-`), num GET sem credencial e sem corpo, com o começo do endereço fixo; o 09 só
+tem o gatilho de tempo, o código, as decisões, o banco, essa leitura e o aviso pelo 30 (nunca a IA, a Evolution nem o
+e-mail), e o `regras_n8n.mjs` e o vigia conferem. Do arquivo sai só o começo e o fim de cada ocupado dos próximos 30
+dias; a `ml.gravar_agenda` recusa a leitura inteira se vier outra chave, e a tabela só tem as duas colunas. O 09 não
+guarda execuções e, na falha, anota só o tipo e o código HTTP, nunca o endereço. A conversa: a IA nunca vê a agenda
+nem a faixa de reunião do Jean (`ml.reuniao_config`); ela escreve as três respostas, e o servidor confere
+(`ml.conferir_horario`) e escolhe uma. O horário livre fica reservado (`ml.reservar_horario`, um de cada vez, e
+ninguém mais recebe o mesmo), com a confirmação num lote **não liberado**: sai só com o "aprova o lote" do Jean; a
+recusa pede outro horário à pessoa; 2 dias úteis sem resposta vencem a reserva sem mandar nada e avisam o Jean. A
+reserva nunca vira compromisso na agenda (trava 32). Os testes `64_agenda.sql` e `agenda.mjs` conferem.
 
 ## O que roda em todo PR
 

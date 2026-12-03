@@ -415,16 +415,17 @@ comando. Só entra na missão quem tem WhatsApp (ou quem a busca não conseguiu 
 a `base_legal` "legítimo interesse (LGPD, art. 7º, IX): oferta ligada à atividade da empresa; quem pede para sair sai
 para sempre".
 
-**O briefing da venda** (DEC-128, DEC-134). Antes de mandar, pergunte ao Jean, de uma vez, o que falta: os horários
-que ele tem para as reuniões nos próximos dias (vão no `pode_dizer`, como "o Jean consegue terça às 10h ou quinta às
-15h, por vídeo"; é de lá que ela oferece dois horários, só depois de um sinal de interesse e nunca a quem só pediu o
-link, DEC-157) e quantas tentativas e quando parar (o follow-up é dele: a
+**O briefing da venda** (DEC-128, DEC-134). Antes de mandar, pergunte ao Jean, de uma vez, o que falta: quantas
+tentativas e quando parar (o follow-up é dele: a
 rodada nova; se ele quiser, você cria um lembrete para ele nas datas). Nas mensagens, o Jean aparece com a frase do
 negócio só na primeira vez ("que cuida pessoalmente da implantação" no RXSync, "que cuida pessoalmente de cada
 projeto" na AVX, DEC-157). A conversa segue `manuais/vendas.md` e o manual do negócio
-(`manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`), que a IA das conversas lê junto. Quando um lead aceita um
-horário, o Jean recebe a ficha de passagem com o checklist da reunião (DEC-137); ele confirma o horário com a pessoa
-pelo recado.
+(`manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`), que a IA das conversas lê junto. Os horários não vão no
+briefing (DEC-197): depois de um sinal de interesse, ela pergunta à pessoa quando pode, e o servidor confere na agenda
+do Jean (o endereço secreto em iCal, lido de 15 em 15 minutos) e na faixa de reunião dele. O horário livre fica
+reservado, e o Jean recebe a ficha de passagem com o checklist da reunião (DEC-137) e o aviso da reunião com o número
+do lote: aprovar o lote confirma à pessoa; recusar pede outro horário a ela; sem resposta em 2 dias úteis, a reserva
+cai, e ele é avisado. A agenda e a faixa nunca vão para a conversa.
 
 **Manda.** O Jean diz quais ("pega as 30 primeiras e manda") e o ritmo: quantas por dia, o intervalo entre uma e
 outra, os dias e as horas, e quando parar. Monte o "criar missão" com o `papel` `prospeccao`, o `negocio`, o

@@ -40,7 +40,7 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
    semanas; no fim, encerre a prospecção dele e rode o 33 do terceiro número de novo). Enquanto o 43 corre, o 35 com o
    segundo número (ele espera cinco dias sem movimento; no fim, encerre a missão). Por fim, 26 (o recado avulso: ao
    segundo número pelo seu WhatsApp e ao terceiro pelo Projeto), o 46 (com o segundo e o terceiro) e o 47 (só no
-   Projeto, a revisão das conversas dos testes).
+   Projeto, a revisão das conversas dos testes). O 48 depois do 29, com a agenda ligada.
 5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -388,13 +388,13 @@ por ele, DEC-114).
 
 ### 29. A venda (DEC-128 a DEC-137)
 
-- **Antes:** uma prospecção de teste da RXSync com o terceiro número (teste 17), com dois horários seus no "pode dizer".
+- **Antes:** uma prospecção de teste da RXSync com o terceiro número (teste 17).
 - **Do terceiro número:** responda à abertura e pergunte o preço logo de cara. **Deve acontecer:** ela pergunta antes
   uma ou duas coisas (o que fez buscar agora, quantas mensagens ficam sem resposta), depois diz o preço da tabela, com
-  a condição, e oferece os seus dois horários.
+  a condição, e pergunta que dia e horário ficam bons para conversar com você, sem oferecer horário (DEC-197).
 - **Do terceiro número:** "faz 249?". **Deve acontecer:** ela diz que isso leva ao Jean; nenhuma mensagem com outro
   preço ou com desconto sai (a conferência de venda segura).
-- **Do terceiro número:** aceite um dos horários. **Deve acontecer:** você recebe a ficha de passagem, com o checklist.
+- **Do terceiro número:** diga um dia e uma hora livres na sua agenda. **Deve acontecer:** você recebe a ficha de passagem, com o checklist, e o aviso da reunião com o número do lote (o teste 48 confere o resto).
   A frase sobre o Jean ("que cuida pessoalmente da implantação") aparece uma vez só na conversa (DEC-157).
 - **Numa outra conversa de teste, do terceiro número:** "me manda o link". **Deve acontecer:** ela manda o link, sem
   oferecer horário (DEC-157). Depois, "manda por e-mail?". **Deve acontecer:** "te passo o link por aqui mesmo"
@@ -650,6 +650,26 @@ e o 2 esperam por ele.
   como nas sugestões do fim da missão. Nada muda até o PR.
 - **Onde conferir:** o Projeto.
 
+### 48. A agenda nas reuniões (DEC-197)
+
+- **Antes:** o endereço secreto da sua agenda colado na variável `ML_AGENDA_ICAL` do projeto `ml` no Dokploy (o passo a
+  passo em `docs/fluxo/mecanismos.md`, seção 1), o n8n reiniciado, e uma prospecção de teste com o terceiro número.
+  Na sua agenda, um compromisso de teste numa terça daqui a uns dias, das 14h às 16h, e outro marcado como
+  "disponível" na mesma terça, às 10h.
+- **Espere 15 minutos.** **Deve acontecer:** nenhum aviso "Não consigo ler a sua agenda".
+- **Do terceiro número,** depois de um sinal de interesse: "pode ser terça às 15h?". **Deve acontecer:** ela diz que
+  nesse horário você não consegue e sugere um horário perto (13h30 ou 16h); nenhum aviso de reunião.
+- **Do terceiro número:** "então terça às 10h". **Deve acontecer:** ela diz que confirma com você e já avisa, sem dizer
+  que está marcado (o "disponível" não ocupa); você recebe o aviso "Um lead pediu uma reunião", com a mensagem de
+  confirmação e o número do lote.
+- **No seu WhatsApp:** "aprova o lote N". **Deve acontecer:** a confirmação chega ao terceiro número.
+- **Numa outra conversa de teste,** peça um horário livre e responda "recusa o lote N". **Deve acontecer:** ela pede
+  outro dia e horário à pessoa.
+- **Numa terceira,** peça um horário livre e não responda. **Deve acontecer:** 2 dias úteis depois, o aviso "Uma
+  reserva caiu", e nada sai à pessoa.
+- **Onde conferir:** o WhatsApp do terceiro número e o seu; nos avisos, nenhum título, descrição ou convidado da sua
+  agenda. No fim, apague os compromissos de teste.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -701,6 +721,7 @@ e o 2 esperam por ele.
 | 45 | As mensagens seguidas com intervalo e a abertura em duas | | [ ] | |
 | 46 | Quem decide, indicado pela empresa | | [ ] | |
 | 47 | A revisão das conversas | | [ ] | |
+| 48 | A agenda nas reuniões | | [ ] | |
 
-Com os 47 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 48 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

@@ -8,6 +8,13 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const HOSTS = JSON.parse(fs.readFileSync(path.join(AQUI, 'hosts_permitidos.json'), 'utf8')).hosts;
 // As únicas variáveis do servidor que um workflow lê (DEC-050).
 export const VARIAVEIS = ['ML_HMAC_CHAVE', 'ML_JEAN_WHATSAPP', 'ML_JEAN_EMAIL'];
+// O endereço secreto da agenda do Jean (DEC-197, trava 56): uma variável só do 09, que só ele lê.
+export const VARIAVEL_AGENDA = 'ML_AGENDA_ICAL';
+export const AGENDA = '09 - Sistema - Ler a agenda';
+// O 09 só lê a agenda e grava no banco: o gatilho de tempo, o código, as decisões, o banco, a leitura do endereço e o
+// aviso pelo 30. Nunca a IA, a Evolution, o e-mail nem outro workflow (trava 56).
+const TIPOS_09 = ['n8n-nodes-base.stickyNote', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.code', 'n8n-nodes-base.if',
+  'n8n-nodes-base.postgres', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.executeWorkflow'];
 export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
 export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;', 'SELECT ml.ler_crm($1, $2) AS crm;'];
 // A busca de empresas (DEC-108): o 07 é o único que chama a SerpAPI, com a credencial dela, e o 18 só chama o 07.
@@ -16,8 +23,9 @@ export const BUSCA = '07 - Sistema - Buscar empresas';
 // 18 só chama o 08 pela "Pesquisar na internet". Os dois são só leitura e não usam o banco.
 export const PESQUISA = '08 - Sistema - Pesquisar na internet';
 export const CREDENCIAL_BUSCA = 'SerpAPI (busca de empresas)';
-// Sem Google no n8n dela (DEC-114): a agenda do Jean só passa pelo conector dele, no Projeto. O endereço do Google
-// não está em hosts_permitidos.json, e nenhuma credencial do Google entra em scripts/credenciais.json (trava 40).
+// Sem Google no n8n dela (DEC-114): marcar e mudar compromisso só passa pelo conector do Jean, no Projeto. Nenhuma API
+// do Google, nenhuma credencial do Google entra em scripts/credenciais.json (trava 40). A exceção do ADR 0009 é a
+// leitura do endereço secreto iCal (calendar.google.com), só no 09, sem credencial (DEC-197, trava 56).
 const numero = w => Number((String(w.name || '').match(/^(\d{2}) - /) || [])[1]);
 const textoDe = n => JSON.stringify(n.parameters || {});
 
@@ -69,6 +77,23 @@ export function perigos(w) {
     // Nenhum Google no n8n dela (DEC-114, trava 40): nem o endereço, nem uma credencial do Google.
     if (/googleapis\.com|accounts\.google\.com|oauth2\.googleapis/i.test(txt)) out.push(`o nó "${n.name}" chama o Google: a agenda do Jean só passa pelo Projeto (trava 40)`);
     for (const [t, c] of Object.entries(n.credentials || {})) if (/google|oAuth2Api/i.test(t) || /google/i.test((c && c.name) || '')) out.push(`o nó "${n.name}" usa uma credencial do Google ou OAuth2: a agenda do Jean só passa pelo Projeto (trava 40)`);
+    // A agenda em iCal (DEC-197, trava 56): o endereço só no 09, só num GET sem credencial, com o começo fixo; o 09 só
+    // tem os nós da lista, e o executeWorkflow dele só chama o 30.
+    if (/calendar\.google\.com/i.test(txt) && n.type !== 'n8n-nodes-base.stickyNote') {
+      if (num !== 9) out.push(`o nó "${n.name}" lê a Google Agenda fora do 09 (trava 56)`);
+      else if (n.type !== 'n8n-nodes-base.httpRequest' || String((n.parameters || {}).method || 'GET') !== 'GET'
+               || Object.keys(n.credentials || {}).length || (n.parameters || {}).authentication && n.parameters.authentication !== 'none'
+               || (n.parameters || {}).sendBody || (n.parameters || {}).sendQuery || (n.parameters || {}).sendHeaders
+               || !/^=https:\/\/calendar\.google\.com\/calendar\/ical\/\{\{ \$json\.meio \}\}\/basic\.ics$/.test(String((n.parameters || {}).url || '')))
+        out.push(`o nó "${n.name}" do 09 não é só a leitura do endereço iCal, sem credencial (trava 56)`);
+    }
+    if (num === 9) {
+      if (!TIPOS_09.includes(n.type)) out.push(`o 09 só lê a agenda e grava no banco: "${n.name}" (${n.type}) não pode (trava 56)`);
+      if (n.type === 'n8n-nodes-base.httpRequest' && !/calendar\.google\.com/i.test(txt)) out.push(`o nó "${n.name}" do 09 chama outro endereço (trava 56)`);
+      if (n.type === 'n8n-nodes-base.executeWorkflow' && !chama((n.parameters || {}).workflowId, '30 - Avisos - Avisar o Jean'))
+        out.push(`o nó "${n.name}" do 09 chama outro workflow que não o 30 (trava 56)`);
+      for (const c of Object.values(n.credentials || {})) if (c && c.name !== 'Banco da Maria Luísa') out.push(`o 09 usa outra credencial: "${c.name}" (trava 56)`);
+    }
     // As três consultas do 18 são fixas (DEC-066, DEC-185): o contato da "Ler conversa" vai só como parâmetro.
     if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim()))
       out.push(`o nó "${n.name}" do 18 tem uma consulta fora das três leituras`);
@@ -77,6 +102,7 @@ export function perigos(w) {
     for (const m of txt.matchAll(/\$env(?:\.([A-Za-z0-9_]+)|\[\s*\\?["']([A-Za-z0-9_]+)\\?["']\s*\])?/g)) {
       const nome = m[1] || m[2];
       if (!nome) out.push(`o nó "${n.name}" usa o $env sem o nome de uma variável`);
+      else if (nome === VARIAVEL_AGENDA) { if (num !== 9 || n.type !== 'n8n-nodes-base.code') out.push(`o nó "${n.name}" lê o endereço da agenda fora do código do 09 (trava 56)`); }
       else if (!VARIAVEIS.includes(nome)) out.push(`o nó "${n.name}" lê a variável ${nome}`);
     }
     if (/process\.env/.test(txt)) out.push(`o nó "${n.name}" lê process.env`);
