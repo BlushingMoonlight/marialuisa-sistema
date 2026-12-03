@@ -14,9 +14,17 @@ BEGIN
   ASSERT ml.limpar_tom('Pode ser às 10h?') = 'Pode ser às 10h?', 'tirou a interrogação';
   ASSERT ml.limpar_tom('Ótimo!') = 'Ótimo!', 'tirou a exclamação';
   ASSERT ml.limpar_tom('O site é https://exemplo.com.br') = 'O site é https://exemplo.com.br', 'mexeu no endereço';
-  -- O molde sai.
+  -- O molde sai, com as aberturas da DEC-149 e uma exclamação só.
+  ASSERT ml.limpar_tom('Perfeito! Muito obrigada pelas informações.') = 'Muito obrigada pelas informações', 'o Perfeito ficou';
+  ASSERT ml.limpar_tom('Que ótimo! Anotei aqui! Vou passar pro Jean!') = 'Anotei aqui! Vou passar pro Jean', 'as exclamações: ' || ml.limpar_tom('Que ótimo! Anotei aqui! Vou passar pro Jean!');
+  ASSERT ml.limpar_tom(E'Oi\n\nTudo bem?') = E'Oi\n\nTudo bem?', 'juntou duas mensagens';
   ASSERT ml.limpar_tom('Claro! O prazo é de *10 dias* úteis.') = 'O prazo é de 10 dias úteis', 'o molde ficou: ' || ml.limpar_tom('Claro! O prazo é de *10 dias* úteis.');
-  ASSERT ml.limpar_tom(E'São três opções\n- cozinha\n- lavabo\n1. sala') = E'São três opções\ncozinha\nlavabo\nsala', 'a lista ficou';
+  ASSERT ml.limpar_tom(E'São três opções\n- cozinha\n- lavabo\n1. sala') = 'São três opções, cozinha, lavabo, sala', 'a lista ficou (DEC-149: as linhas soltas viram uma frase)';
+  ASSERT ml.limpar_tom(E'O endereço é\nRua das Flores') = 'O endereço é, Rua das Flores', 'a linha solta: ' || ml.limpar_tom(E'O endereço é\nRua das Flores');
+  ASSERT ml.limpar_tom('Combinado! Até amanhã, Sr.!') = 'Combinado! Até amanhã, Sr', 'o ponto duplo: ' || ml.limpar_tom('Combinado! Até amanhã, Sr.!');
+  ASSERT ml.limpar_tom('Entendi! O prazo é de 10 dias') = 'O prazo é de 10 dias', 'o Entendi ficou';
+  ASSERT ml.limpar_tom('Que bom! A gente vê isso amanhã') = 'A gente vê isso amanhã', 'o Que bom ficou';
+  ASSERT ml.limpar_tom('Combinado! O app Yahoo!Mail não abre') = 'Combinado! O app Yahoo!Mail não abre', 'mexeu na exclamação do meio de um nome';
   ASSERT ml.limpar_tom('Obrigada pelo retorno. Fico à disposição para quaisquer esclarecimentos.') = 'Obrigada pelo retorno', 'o fico à disposição ficou: ' || ml.limpar_tom('Obrigada pelo retorno. Fico à disposição para quaisquer esclarecimentos.');
   -- O proibido continua não passando.
   ASSERT ml.limpar_sinais('Então seriam 30 dias: 12 mil em 3x…') !~ '[:…]', 'passou dois-pontos ou reticências';

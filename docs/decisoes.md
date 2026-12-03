@@ -4,7 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-149**.
+Próximo número livre: **DEC-150**.
+
+## DEC-149 — A revisão ampla de 02/12/2026, 6: o tom
+
+02/12/2026. Os achados do revisor do tom, que simulou 20 respostas típicas e as passou pelo que roda de verdade:
+
+- **O acabamento (DEC-143):**
+  - "entrando em contato com" vira "falando com" (antes saía "falando com você com o escritório");
+  - "gostaria de" vira "queria" só na primeira pessoa, e "você gostaria de" vira "você quer" (antes saía "Você queria
+    marcar...?", que soa passado);
+  - a minúscula no começo só em mensagem curta, de até 60 letras, e não em "fechado".
+- **A limpeza do servidor (a `ml.limpar_tom`, `sql/034`):**
+  - tira também as aberturas "Perfeito!", "Entendido!", "Entendi!", "Maravilha!", "Que ótimo!", "Que bom!" e "Ótimo!";
+  - deixa uma exclamação só por mensagem (as outras, no fim de frase, viram ponto, e o ponto final sai de novo; a do
+    meio de um nome ou de um link fica);
+  - junta numa frase as linhas soltas que sobram de uma lista.
+- **Os manuais e as regras do 21:**
+  - sem molde de começo e de fim;
+  - no máximo duas perguntas por vez (no orçamento, a lista do que perguntar é para a conversa toda);
+  - "você", e não "o senhor", a não ser que a pessoa use;
+  - "isso eu vejo com o Jean", no lugar de "isso eu levo ao Jean";
+  - no RXSync, nunca a palavra "desconto" no anual: "12 meses pelo preço de 10";
+  - no orçamento, a lista das palavras que a conferência de saída segura acompanha a DEC-146;
+  - os fatos de cada negócio ficam só no manual dele (antes, a prospecção tinha uma segunda redação de cada fato): as
+    categorias da AVX, sem construtora e o contato pelo formulário no `negocio_avx.md`; o "nunca erra", o "substitui a
+    secretária" e as 24 horas no `negocio_rxsync.md`.
+- **O que pede decisão do Jean virou questão:**
+  - Q-060: o registro formal com quem escreve formal;
+  - Q-061: o aposto do Jean e os dois horários em toda resposta;
+  - Q-062: o "manda por e-mail";
+  - Q-063: pedir desconto no orçamento.
+- Os testes `32_tom.sql` (a limpeza) e `testes/n8n/tom.mjs` (o acabamento) conferem.
 
 ## DEC-148 — A revisão ampla de 02/12/2026, 5: os textos de terceiro
 
