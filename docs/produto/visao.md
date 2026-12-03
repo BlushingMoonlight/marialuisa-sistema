@@ -97,9 +97,10 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | As ordens do Jean pelo WhatsApp | O banco `ml` (só as pendentes, por um dia, DEC-061) | A API do Claude (ou a OpenAI, na reserva), com as instruções do `projeto.md` |
 | Os avisos ao Jean | O banco `ml` (só o evento, sem a conversa) | O WhatsApp do Jean ou, com o número dela fora do ar, o e-mail pelo Resend |
 | O gasto da IA | O banco `ml` (só números, `ml.uso_ia`) | Nenhum |
-| Os recados, os lembretes e as fichas de quem procura o Jean | O banco `ml`, com a conversa (6 meses, DEC-025; DEC-110, DEC-111) | A API do Claude (ou a OpenAI, na reserva), quando ela responde; o WhatsApp do Jean, no aviso |
-| A busca de empresas e a pesquisa na internet | O banco `ml` guarda a busca por 7 dias, para não repetir (DEC-108); a pesquisa não é guardada (DEC-126) | A SerpAPI, que busca no Google Maps e no Google, com o termo e o lugar que o Jean pediu |
-| A consulta se um número tem WhatsApp | Não é guardada | A Evolution dela, só a consulta, na busca de empresas (o 07, DEC-108) |
+| Os recados e as fichas de quem procura o Jean | O banco `ml`, com a conversa (6 meses, DEC-025; DEC-110, DEC-137) | A API do Claude (ou a OpenAI, na reserva), quando ela responde; o WhatsApp do Jean, no aviso |
+| Os lembretes do Jean | O banco `ml`, até 30 dias depois de dados (DEC-111) | O WhatsApp do Jean, no aviso |
+| A busca de empresas e a pesquisa na internet | A busca pedida pelo WhatsApp do Jean fica 7 dias em `ml.buscas`, para o "pega as N primeiras" (DEC-109); pelo Projeto, não é guardada (DEC-108); a pesquisa não é guardada (DEC-126) | A SerpAPI, que busca no Google Maps e no Google, com o termo e o lugar que o Jean pediu |
+| A consulta se um número tem WhatsApp | Só na busca pedida pelo WhatsApp do Jean, junto dela, por 7 dias (DEC-109) | A Evolution dela, só a consulta, na busca de empresas (o 07, DEC-108) |
 | A agenda do Jean | Não fica no n8n dela (DEC-114) | O Google Agenda, só pelo conector do Jean no Projeto |
 | A cópia de tudo | O backup da VPS na Hostinger (DEC-067) | Nenhum |
 

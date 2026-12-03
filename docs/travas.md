@@ -466,7 +466,8 @@ copiada do RXSync no PR (DEC-019); mudou o preço lá, muda aqui no mesmo dia. O
 **43. Esquecer alguém só com o código da ordem vista** (DEC-142). O "esquece o fulano" apaga sem volta, então só roda
 com o código da ordem que mostrou ao Jean o que vai ser apagado (`ml.pedir_esquecer`), em 15 minutos, uma vez só
 (`ml.esquecer_pelo_codigo`); três códigos errados em 15 minutos derrubam as ordens de esquecer que esperam (DEC-148); a função que apaga não é chamada por nenhum workflow. Pelo WhatsApp, o 17 só manda o
-código depois do "pode" (trava 29). Pelo Projeto, o código vai só ao WhatsApp do Jean, no aviso, nunca ao Projeto: um
+código depois do "pode" (trava 29). Pelo Projeto, o código vai ao Jean no aviso, nunca ao Projeto (com o número dela fora do ar, o aviso vai pelo
+e-mail, como os outros; a Q-076 trata disso): um
 texto de terceiro lido lá não consegue apagar ninguém, e essa ordem fica à parte (um "sim" no WhatsApp não a confirma).
 Ficam as travas que são só o número embaralhado (o bloqueio, a
 lista do "não", os números vistos). O teste `37_esquecer.sql` confere.

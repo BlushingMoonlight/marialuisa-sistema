@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-078**.
+Próximo número livre: **Q-077**.
 
 ## Em aberto
 
@@ -87,7 +87,8 @@ Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A DEC-045
 
 ### Q-065 — O recado avulso, para um número novo, também pelo Projeto?
 
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Hoje o recado a um número que não está em nenhuma missão só existe pelo WhatsApp do Jean (DEC-147); pelo Projeto, ele precisa criar uma missão.
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Hoje o recado a um número que não está em nenhuma missão só existe pelo WhatsApp do Jean (DEC-125, ajustado pela
+DEC-147); pelo Projeto, ele precisa criar uma missão.
 
 **Sugestão:** deixar só pelo WhatsApp por ora (menos uma porta), e rever depois das primeiras semanas.
 
@@ -117,15 +118,15 @@ Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Os segred
 
 ### Q-070 — Como e quando o Jean testa a restauração da VPS?
 
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A cópia é o backup da VPS da Hostinger (DEC-067), mas a restauração da Maria Luísa (o banco `ml`, o n8n, a Evolution) não foi testada nem tem passo a passo.
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A cópia é o backup da VPS da Hostinger, e o teste da restauração vem antes da primeira missão de verdade (DEC-067, passo 1.10 do plano da Fase 2). Falta o passo a passo da restauração da Maria Luísa (o banco `ml`, o n8n, a Evolution).
 
-**Sugestão:** um passo a passo curto no `docs/testes/`, e um teste antes da primeira missão de verdade, restaurando a cópia numa VPS de teste.
+**Sugestão:** um passo a passo curto no `docs/testes/`, restaurando a cópia numa VPS de teste.
 
 ### Q-071 — Quanto valem os créditos mensais do Claude, para o aviso dos 80%?
 
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O aviso dos 80% (DEC-069) depende do valor dos créditos do mês, que vem do plano do Jean e precisa estar certo no servidor.
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O aviso dos 80% (DEC-069) depende do valor dos créditos do mês, a linha `ml.ia_config.creditos_usd` (hoje 100), que vem do plano do Jean e precisa estar certa.
 
-**Sugestão:** o Jean confere o valor na página do plano e o passa ao orquestrador, que o põe na variável por PR.
+**Sugestão:** o Jean confere o valor na página do plano e o passa ao orquestrador, que o muda por um SQL novo, em PR.
 
 ### Q-072 — A missão que nunca encerra?
 
@@ -141,27 +142,27 @@ Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Quando ch
 
 ### Q-074 — "Manda as próximas 30" da busca de empresas?
 
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Pelo WhatsApp, "pega as 30 primeiras e manda" vira a prospecção (DEC-109). "As próximas 30" da mesma busca não tem regra: a IA pode repetir as primeiras.
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Pelo WhatsApp, "pega as 30 primeiras e manda" vira a prospecção (DEC-109). "As próximas 30" da mesma busca não tem regra: a `ml.preparar_prospeccao` já pula quem está ativo numa missão aberta, mas usa só a busca das últimas 24 horas e não sabe até onde foi.
 
-**Sugestão:** o banco lembra até onde foi cada busca (nos 7 dias dela), e "as próximas" começa dali.
+**Sugestão:** o banco lembra até onde foi cada busca, e "as próximas" começa dali.
 
-### Q-075 — Um opt-out dentro de um grupo fecha o grupo inteiro?
+### Q-075 — O lembrete numa missão com "aprovar antes"?
 
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Num grupo, quem pede para sair é uma pessoa, mas a conversa é do grupo. Hoje a regra não está escrita.
-
-**Sugestão:** fechar o grupo inteiro (ela não escreve mais nele), por segurança, e avisar o Jean.
-
-### Q-076 — O lembrete numa missão com "aprovar antes"?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O lembrete a um contato (DEC-031) é iniciativa dela. Numa missão com "aprovar antes", não está escrito se ele passa pela aprovação do lote.
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O lembrete a um contato (DEC-031) só existe no
+orçamento (`ml.contatos_para_lembrar`) e é iniciativa dela. Numa missão com "aprovar antes", não está escrito se ele
+passa pela aprovação do lote.
 
 **Sugestão:** passa: na missão com "aprovar antes", todo texto por iniciativa dela espera o "pode".
 
-### Q-077 — O código do "esquecer" também por e-mail, com o número fora?
+### Q-076 — O código do "esquecer" também por e-mail, com o número fora?
 
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O código do "esquecer" pedido pelo Projeto vai só ao WhatsApp do Jean (DEC-142). Com o número dela fora do ar, os avisos vão pelo e-mail do Resend, mas o código não.
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O código do "esquecer" pedido pelo Projeto vai ao
+Jean no aviso `esquecer_pedido` (DEC-142). Hoje, com o número dela fora do ar ou com o envio pelo WhatsApp falhando, o
+30 manda esse aviso pelo e-mail do Resend, como qualquer aviso (`ml.canal_do_aviso`), com o código dentro.
 
-**Sugestão:** não mandar o código por e-mail (o e-mail é menos protegido), e o "esquecer" espera o número voltar; ela diz isso ao Jean no Projeto.
+**Sugestão:** o 30 não manda o `esquecer_pedido` por e-mail (o e-mail é menos protegido que o WhatsApp do Jean): o
+"esquecer" pelo Projeto espera o número voltar, e ela diz isso ao Jean. É uma mudança de código, num PR depois da
+resposta.
 
 ## Respondidas
 

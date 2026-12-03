@@ -32,10 +32,10 @@ Próximo número livre: **DEC-151**.
 - **O `n8n/LEIA-ME.md`:** esperar a publicação ficar verde entre um Merge e o seguinte, e o que muda ao renomear um nó
   ou um gatilho; as linhas do 02, do 17 e do 41 atualizadas. O `scripts/LEIA-ME.md` lista todos os testes de
   `testes/n8n/`. O `CLAUDE.md` diz que a hora do contato vale só para o que ela faz por iniciativa própria.
-- **O que pede decisão do Jean virou questão** (Q-064 a Q-077): o alerta de comandos por hora, o recado avulso pelo
+- **O que pede decisão do Jean virou questão** (Q-064 a Q-076): o alerta de comandos por hora, o recado avulso pelo
   Projeto, a prospecção de outro negócio sem manual, o reaviso de falha, o erro do Claude que não é de crédito, os
   segredos num Environment, a restauração da VPS, o valor dos créditos, a missão que nunca encerra, as várias fotos, as
-  "próximas 30" da busca, o opt-out no grupo, o lembrete com "aprovar antes" e o código do "esquecer" por e-mail.
+  "próximas 30" da busca, o lembrete com "aprovar antes" e o código do "esquecer" por e-mail.
 
 ## DEC-149 — A revisão ampla de 02/12/2026, 6: o tom
 
@@ -2082,9 +2082,8 @@ organização sem forma de pagamento foi aprovada pelo Jean (DEC-068).
 
 ## DEC-054 — O vigia do n8n: a única escrita em produção fora do Merge
 
-**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
-
-**A lista exposta passou a ser os 10 a 16; a leitura do Projeto é o 18, num conector próprio (DEC-066).**
+**A lista exposta passou a ser os 10 a 16 e, hoje, os 10 comandos nos 10 a 16, 19, 50 e 54; a leitura do Projeto é
+o 18, num conector próprio (DEC-066), com 4 ferramentas (DEC-150).**
 
 01/12/2026. Proposta do Claude, consequência da DEC-044 (as ferramentas de escrita do conector liberadas). **Continua
 com a escrita desligada (DEC-057, DEC-059):** pega a mudança pela tela do n8n e o dia em que a escrita for religada. Desligar
@@ -2204,9 +2203,8 @@ Bitwarden. Nos dois casos, o 20 confere também o nome da instância (`maria-lui
 
 ## DEC-045 — As proteções contra injeção de instruções
 
-**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
-
-**Continuam todas com a escrita desligada (DEC-057); a lista exposta passou a ser os 10 a 16, e o Projeto lê pelo
+**Continuam todas com a escrita desligada (DEC-057); a lista exposta passou a ser os 10 a 16 e, hoje, os 10 a 16,
+19, 50 e 54 (os 10 comandos; DEC-150), e o Projeto lê pelo
 workflow 18, num conector só de leitura, com cada comando pedindo aprovação no app (DEC-066).** O que muda: no
 Projeto, o caminho das ferramentas de escrita fecha nas permissões do app; ficam os 7 comandos, a leitura e as ordens
 pelo WhatsApp do Jean (DEC-061).
@@ -2301,9 +2299,9 @@ pergunta. Sem Telegram (ADR 0011, item 5).
 
 ## DEC-038 — As faixas de número e os workflows da missão de orçamento
 
-**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
-
-**A lista exposta passou a ser os 10 a 16 (os 7 comandos); a leitura do Projeto é o 18, num conector próprio (DEC-066).**
+**A lista exposta passou a ser os 10 a 16 (os 7 comandos) e, hoje, os 10 comandos nos 10 a 16, 19, 50 e 54
+(DEC-094, DEC-111, DEC-142); a leitura do Projeto é o 18, num conector próprio (DEC-066), com 4 ferramentas (DEC-108,
+DEC-126; DEC-150).**
 
 01/12/2026. Proposta do Claude no plano da Fase 2 (passo 3).
 
