@@ -9,7 +9,7 @@ export const HOSTS = JSON.parse(fs.readFileSync(path.join(AQUI, 'hosts_permitido
 // As únicas variáveis do servidor que um workflow lê (DEC-050).
 export const VARIAVEIS = ['ML_HMAC_CHAVE', 'ML_JEAN_WHATSAPP', 'ML_JEAN_EMAIL'];
 export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
-export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;'];
+export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;', 'SELECT ml.ler_crm($1, $2) AS crm;'];
 // A busca de empresas (DEC-108): o 07 é o único que chama a SerpAPI, com a credencial dela, e o 18 só chama o 07.
 export const BUSCA = '07 - Sistema - Buscar empresas';
 // A pesquisa na internet (DEC-126): o 08 chama a SerpAPI (o motor geral do Google), com a mesma credencial do 07, e o
@@ -69,9 +69,9 @@ export function perigos(w) {
     // Nenhum Google no n8n dela (DEC-114, trava 40): nem o endereço, nem uma credencial do Google.
     if (/googleapis\.com|accounts\.google\.com|oauth2\.googleapis/i.test(txt)) out.push(`o nó "${n.name}" chama o Google: a agenda do Jean só passa pelo Projeto (trava 40)`);
     for (const [t, c] of Object.entries(n.credentials || {})) if (/google|oAuth2Api/i.test(t) || /google/i.test((c && c.name) || '')) out.push(`o nó "${n.name}" usa uma credencial do Google ou OAuth2: a agenda do Jean só passa pelo Projeto (trava 40)`);
-    // As duas consultas do 18 são fixas (DEC-066): o contato da "Ler conversa" vai só como parâmetro.
+    // As três consultas do 18 são fixas (DEC-066, DEC-185): o contato da "Ler conversa" vai só como parâmetro.
     if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim()))
-      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das duas leituras`);
+      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das três leituras`);
     // Variáveis do servidor: só as três, sempre pelo nome (DEC-050, DEC-058). $env sem nome (o objeto inteiro, uma
     // chave calculada) é reprovado.
     for (const m of txt.matchAll(/\$env(?:\.([A-Za-z0-9_]+)|\[\s*\\?["']([A-Za-z0-9_]+)\\?["']\s*\])?/g)) {
@@ -108,8 +108,8 @@ export function regrasDoGit(w) {
     const txt = textoDe(n);
     if (/ml\.(mudar_nao_responder|nao_responder)\b/.test(txt) && num !== 16) out.push(`o nó "${n.name}" cita a lista dos que ela não responde fora do 16 (trava 28)`);
     if (/ml\.(publicar_manual|manuais)\b/.test(txt) && num !== 3) out.push(`o nó "${n.name}" cita os manuais fora do 03 (trava 11); leia pela ml.ler_manual`);
-    // As duas leituras: o 18 (o Projeto) e o 17 (as perguntas do Jean pelo WhatsApp, DEC-095), nunca outro.
-    if (/ml\.(ler_estado|ler_conversa)\b/.test(txt) && num !== 18 && num !== 17) out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18 e do 17`);
+    // As leituras: o 18 (o Projeto) e o 17 (as perguntas do Jean pelo WhatsApp, DEC-095; o CRM, DEC-185), nunca outro.
+    if (/ml\.(ler_estado|ler_conversa|ler_crm)\b/.test(txt) && num !== 18 && num !== 17) out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18 e do 17`);
   }
   return out;
 }

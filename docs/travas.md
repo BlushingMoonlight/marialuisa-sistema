@@ -72,6 +72,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa (`ml.no_crm_recente`, `ml.empresa_de_fora`, DEC-181, DEC-188) | banco | 3 |
 | 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, quem espera o Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual; reabrir não faz retorno sair na hora; a data que não vale é recusada; a nota sobre a pessoa tem até 120 letras, até 5 por pessoa e nunca dado sensível (`ml.comando_atualizar_crm`, `ml.nota_sensivel`, o 60, DEC-185) | banco, n8n | 2 |
+| 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às segundas (o resumo só quando o Jean pede); nada vai à pessoa, e a leitura do CRM não grava (`ml.perguntas_do_dia`, `ml.ler_crm`, o 62, DEC-185, DEC-187) | banco, n8n | 2 |
 
 ## Cada trava
 
@@ -164,15 +165,16 @@ dela. O que a IA escreve passa pela conferência de saída.
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
 `execute_workflow`, que roda os 11 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
-leitura, com as 4 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126). As barreiras:
+leitura, com as 5 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
-- o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as 4 ferramentas "Ler estado", "Ler conversa",
-  "Buscar empresas" (só chama o 07, que não grava nada, DEC-108) e "Pesquisar na internet" (só chama o 08, que não
+- o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as 5 ferramentas "Ler estado", "Ler conversa",
+  "Ler CRM" (DEC-185), "Buscar empresas" (só chama o 07, que não grava nada, DEC-108) e "Pesquisar na internet" (só chama o 08, que não
   grava nada, DEC-126), no conector "n8n Maria Luísa (leitura)" (DEC-066). **Isso é barreira técnica:** o 18 entra no banco com o usuário
   `ml_leitura`, que não lê tabela nenhuma, só roda a `ml.ler_estado` (sem o texto das mensagens, sem os bloqueios e
-  sem telefone inteiro) e a `ml.ler_conversa` (o texto de um contato, com a marca em cada mensagem, trava 23); as duas
-  funções são `STABLE`, não chamam função que grave e têm o `search_path` fixo. O 18 só tem o gatilho, os dois nós
+  sem telefone inteiro) e a `ml.ler_conversa` (o texto de um contato, com a marca em cada mensagem, trava 23), e a `ml.ler_crm` (o resumo
+  do CRM ou o retrato de uma pessoa, com os nomes marcados, DEC-185); as três
+  funções são `STABLE`, não chamam função que grave e têm o `search_path` fixo. O 18 só tem o gatilho, os três nós
   do banco, com a consulta fixa e o contato como parâmetro, e os dois nós de ferramenta que chamam o 07 e o 08 (DEC-150); a credencial da leitura e o MCP Server Trigger não
   aparecem em outro workflow: o `conferir_n8n.mjs` reprova e o vigia desliga o que fugir disso (trava 26). O endereço
   do gatilho é longo, aleatório e só no Bitwarden e no app, e deve ser a única proteção (o app não manda cabeçalho
@@ -217,12 +219,12 @@ erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arqu
 workflows 10 a 16, o 19, o 50, o 54 e o 60 (os 11 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
 o 54, "esquecer alguém", DEC-142; o 60, "atualizar o CRM", DEC-185; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
-"Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só quatro
-ferramentas (as duas leituras, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
+"Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só cinco
+ferramentas (as três leituras, a do CRM com a DEC-185, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
 os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
 "n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 11 comandos, e que o
-conector da leitura tem só as 4 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
+conector da leitura tem só as 5 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
 **16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). O resumo com horário é o relógio do n8n (o workflow 31), que lê
@@ -298,8 +300,8 @@ como criar workflow (trava 25).
 ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permissões do conector "n8n Maria Luísa",
 ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
 pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`, **este em "pedir aprovação a
-cada uso"**: cada comando (os 10 a 16, o 19, o 50 e o 54) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
-"n8n Maria Luísa (leitura)" só tem as 4 ferramentas (as duas leituras, a "Buscar empresas" e a "Pesquisar na internet") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
+cada uso"**: cada comando (os 10 a 16, o 19, o 50, o 54 e o 60) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
+"n8n Maria Luísa (leitura)" só tem as 5 ferramentas (as três leituras, a "Buscar empresas" e a "Pesquisar na internet") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
@@ -599,6 +601,17 @@ só nas 5 mais novas da pessoa e é recusada com uma palavra da lista de dado se
 clínica de psicologia, plano de saúde e síndico, passam); o próximo passo passa pela
 mesma lista. As notas saem com a pessoa (o "pare", o "esquecer", os 6 meses). O nome e a empresa que voltam ao Projeto
 levam a marca de texto de terceiro (trava 23). O teste `59_crm_jean_conta.sql` confere.
+
+**54. As perguntas dela e o resumo do CRM** (DEC-185, DEC-187, DEC-189, DEC-190; docs/fluxo/crm.md, seções 5 e 6). O
+Jean não recebe aviso automático todo dia nem resumo às segundas: além dos avisos que vão na hora (o lead, o "quer falar
+com o Jean", o fim dos retornos de um lead), só a pergunta que trava um passo. O 62 roda uma vez por dia útil e chama a
+`ml.perguntas_do_dia`, que só em dia útil, até 3 por dia, pergunta a reunião que passou, o próximo passo depois da
+reunião e o lead sem reunião marcada; cada pergunta fica em `ml.perguntas_crm`, que não a deixa voltar (uma reunião
+nova pergunta de novo), e vai ao Jean pelo 30 (`pergunta_crm`), com o nome limpo; nada vai à pessoa. O que o Jean conta
+pelo comando 60 dá as perguntas daquela pessoa como respondidas. O resumo vai só quando o Jean pede, pela "Ler CRM" (o
+18) ou pelo 17: a `ml.ler_crm` é `STABLE`, só lê, roda pelo `ml_leitura` e traz os nomes, as notas e a linha do tempo
+marcados como texto de terceiro (trava 23); a temperatura (`ml.temperatura`) é calculada na leitura, sem pontos. Os
+testes `60_crm_leitura.sql`, `leitura_02_crm.sql` e `ler_crm.mjs` conferem.
 
 ## O que roda em todo PR
 

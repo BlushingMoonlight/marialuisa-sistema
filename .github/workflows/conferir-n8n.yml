@@ -105,3 +105,5 @@ jobs:
         run: node testes/n8n/retornos.mjs
       - name: Testar o atualizar o CRM (DEC-185)
         run: node testes/n8n/atualizar_crm.mjs
+      - name: Testar a leitura do CRM e as perguntas dela (DEC-185, DEC-187)
+        run: node testes/n8n/ler_crm.mjs
