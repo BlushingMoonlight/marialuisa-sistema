@@ -313,7 +313,10 @@ e nada é cobrado (a construção confere no Console e escreve aqui). **A reserv
 (o erro de cobrança da API; o 429 e o 529 não contam), o n8n marca a reserva no `ml.estado_geral`, refaz a mesma
 chamada na OpenAI e avisa o Jean; com a reserva ligada, toda chamada vai direto à OpenAI, e só o workflow 05, de hora
 em hora, tenta o Claude com uma chamada mínima e, quando ele responde, volta e avisa. O n8n soma o gasto
-do mês pelo `usage` de cada resposta (`ml.uso_ia`, sem texto) e avisa em 80% dos créditos. A OpenAI (o áudio e a
+do mês pelo `usage` de cada resposta (`ml.uso_ia`, sem texto); o aviso dos 80% saiu (DEC-161). **Outro erro do
+Claude** (DEC-160): depois de 2 tentativas com erro que não é de crédito, a OpenAI responde só aquela mensagem, sem
+ligar a reserva, com o mesmo pedido, e o Jean é avisado no máximo uma vez por dia (`ml.avisar_claude_falhou`); a recusa
+do Claude não vai à OpenAI. A OpenAI (o áudio e a
 reserva) tem limite de gasto na conta dela; se ela também parar, a mensagem que chegou fica "sem resposta da IA", nada
 sai no lugar, o Jean é avisado uma vez e o 05 a manda de novo ao 21 quando uma das duas voltar; as palavras fixas
 seguem funcionando. Nos dias de reserva, o pedido à OpenAI é o mesmo: sem ferramentas e com a conversa

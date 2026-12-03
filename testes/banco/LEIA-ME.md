@@ -24,7 +24,7 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `07_nao_responder.sql` | A lista dos que ela não responde: recusa o número do Jean, soma a contagem, o bloqueio vale depois de tirar (trava 28) |
 | `08_ordens.sql` | As ordens pelo WhatsApp: o código errado, a ordem descartada pela nova, a usada, a vencida (trava 29) |
 | `09_limpeza.sql` | Os 6 meses: o texto, os campos, o parecer, o número e a pessoa física saem; o bloqueio fica (DEC-025, DEC-031) |
-| `10_reserva.sql` | O aviso dos 80% uma vez por ciclo, só com o gasto do Claude; a reserva e a parada avisam uma vez (DEC-069) |
+| `10_reserva.sql` | O gasto em números, sem o aviso dos 80% (DEC-161); o aviso de que a OpenAI respondeu no lugar do Claude, uma vez por dia (DEC-160); a reserva e a parada avisam uma vez (DEC-069) |
 | `11_falhas_e_parecer.sql` | A falha aberta avisa uma vez; a citação do parecer com até 200 letras (DEC-038, trava 10) |
 | `12_avisos.sql` | O canal do aviso (e-mail com o número fora, WhatsApp no ar, mesmo com o "parar tudo"), o aviso anotado só com um evento fixo, o número que só cai na segunda falta de resposta seguida e as mensagens sem resposta da IA em ordem (DEC-069, DEC-078) |
 | `13_comandos.sql` | Os comandos 10 e 12 com a mensagem do lote na fila e as recusas que o Projeto lê (DEC-080) |

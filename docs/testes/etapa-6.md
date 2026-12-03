@@ -154,6 +154,9 @@ por ele, DEC-114).
 - **O desvio, escrito:** com a reserva ligada desde o começo (DEC-084), a passagem do Claude para a OpenAI ("A OpenAI
   assumiu") não é testada aqui; ela fica conferida pelos testes do banco e, se um dia os créditos acabarem, pelo aviso
   de verdade.
+- **O erro do Claude que não é de crédito** (DEC-160) também é difícil de forçar daqui: fica conferido pelo
+  `testes/n8n/ia_reserva.mjs` e pelo `10_reserva.sql`. Se acontecer de verdade, chega "A OpenAI respondeu no lugar do
+  Claude" uma vez no dia, e a resposta ao contato sai normalmente. O aviso dos 80% não existe mais (DEC-161).
 - **Onde conferir:** o seu WhatsApp (os avisos); no Projeto, a "Ler estado" (`ia_reserva`).
 
 ### 12. A resposta fora da janela e o "digitando..." (DEC-093)
