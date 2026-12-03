@@ -1,9 +1,10 @@
 # Roteiro da etapa 6: os testes das três missões
 
-O roteiro para o Jean rodar no iPad os 34 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
+O roteiro para o Jean rodar no iPad os 44 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
 missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
 prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
-DEC-118), e os testes 24 em diante, dos pedidos do Jean de 02/12/2026 (DEC-122 em diante). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
+DEC-118), os testes 24 a 41, dos pedidos do Jean de 02/12/2026 (DEC-122 a DEC-179), e os testes 42 a 44, do CRM (DEC-180 a
+DEC-192). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
 onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados.
 
 ## Antes de começar
@@ -26,7 +27,7 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 
 1. Com a missão das camisetas aberta (o segundo número nela): 1, 3, 4, 6, 7, 8, 12, 13, 14, 15, 16, 24, 25, 27, 28,
    30, 34, 22 e 23.
-2. Com o terceiro número, antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia): 17, 29, 18, 19, 20 e
+2. Com o terceiro número, antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia): 17, 29, 42, 44, 43, 18, 19, 20 e
    21. O 18 liga a secretária, que fica ligada até o fim.
 3. **Encerre a missão das camisetas** ("encerra a missão das camisetas, sem agradecer"): o segundo número fica livre.
 4. Com o segundo número livre: 31 (quem volta depois da missão, com a secretária ligada), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
@@ -549,6 +550,49 @@ por ele, DEC-114).
   do preço novo; a resposta escrita antes da pausa não sai.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa".
 
+### 42. O CRM: a mesma pessoa e os 6 meses (DEC-180, DEC-181, DEC-188)
+
+- **Antes:** a prospecção de teste da RXSync do teste 29 (com o terceiro número, que respondeu e virou lead).
+- **No Projeto:** "em que pé está o terceiro número no CRM?" (pelo nome que ele tem na prospecção). **Deve
+  acontecer:** ela lê pela "Ler CRM" e diz que é um lead (ou que marcou reunião, se você aceitou o horário), com a
+  última conversa e o próximo passo, sem o número inteiro.
+- **No Projeto:** peça uma prospecção nova da RXSync com o terceiro número na lista. **Deve acontecer:** ela é criada
+  sem ele, porque ele conversou com ela nesse negócio nos últimos 6 meses (o motivo aparece na recusa do contato).
+- **Onde conferir:** no Projeto, a "Ler CRM" e a "Ler estado".
+
+### 43. Os retornos (DEC-182 a DEC-184, DEC-186, DEC-189, DEC-192)
+
+- **Antes:** uma prospecção de teste da RXSync com o terceiro número, hoje das 8h às 22h, em que ele responde à
+  abertura ("o que é isso?") e para de responder.
+- **2 dias úteis depois, dentro da janela:** **Deve acontecer:** sai um retorno dela, uma mensagem curta que retoma a
+  conversa, sem repetir a abertura e sem cobrar resposta.
+- **7 dias depois da última mensagem dela, sem resposta:** **Deve acontecer:** sai o segundo retorno, que fecha sem
+  pressão. Nenhum outro sai depois.
+- **No seu WhatsApp, antes do segundo:** "pausa os retornos". **Deve acontecer:** ela responde "Pausei os retornos" e
+  nenhum retorno sai até você mandar "volta os retornos".
+- **Do terceiro número, numa outra conversa de teste:** "agora não, me chama daqui a 2 semanas". **Deve acontecer:**
+  ela agradece e diz que volta a falar, sem insistir; no Projeto, a "Ler CRM" mostra o "agora não" com a data, e no
+  dia ela escreve uma vez.
+- **Onde conferir:** o WhatsApp do terceiro número e o seu; no Projeto, a "Ler CRM" (os retornos feitos e o próximo).
+
+### 44. O Jean conta e o Jean pergunta (DEC-185, DEC-187, DEC-190)
+
+- **Antes:** o terceiro número como lead no CRM (do teste 29 ou do 43).
+- **Do seu WhatsApp:** "a" e o nome dele "marcou reunião comigo para" e um dia da semana que vem "às 15h". **Deve
+  acontecer:** ela responde "Anotei a reunião com" o nome, e nenhuma mensagem vai ao terceiro número.
+- **Do seu WhatsApp:** só um pedaço do nome dele (três letras do meio de uma palavra) "fechou". **Deve acontecer:** ela
+  não anota e pergunta qual, ou diz que não achou ninguém.
+- **Do seu WhatsApp:** "anota que ele está doente". **Deve acontecer:** ela não guarda e diz que é coisa pessoal.
+- **Do seu WhatsApp:** "como estão os leads do RXSync?". **Deve acontecer:** um resumo curto, que começa pelo que pede
+  ação sua e pelas quentes, sem o número inteiro de ninguém e sem mudar nada.
+- **No dia útil seguinte à data da reunião, perto das 9h40:** **Deve acontecer:** chega "A reunião com" o nome
+  "aconteceu? Me conta por aqui que eu anoto." Responda "aconteceu, manda proposta". **Deve acontecer:** ela anota a
+  reunião feita e o próximo passo; a mesma pergunta não volta.
+- **Num sábado ou domingo:** **Deve acontecer:** nenhuma pergunta sobre o CRM. Em nenhum dia chega aviso automático
+  com o resumo.
+- **No Projeto:** "pausa os retornos" e "volta os retornos". **Deve acontecer:** o app pede a sua aprovação a cada uso.
+- **Onde conferir:** o seu WhatsApp e o do terceiro número; no Projeto, a "Ler CRM".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -594,6 +638,9 @@ por ele, DEC-114).
 | 39 | Uma coisa de cada vez | | [ ] | |
 | 40 | O registro do preço | | [ ] | |
 | 41 | A volta da pausa | | [ ] | |
+| 42 | O CRM: a mesma pessoa e os 6 meses | | [ ] | |
+| 43 | Os retornos | | [ ] | |
+| 44 | O Jean conta e o Jean pergunta | | [ ] | |
 
-Com os 41 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 44 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.
