@@ -16,7 +16,10 @@ caso('na prospecção, a IA preenche a ficha de passagem; fora dela, não', () =
   const p = pedido('prospeccao');
   const e = JSON.parse(p.esquema);
   for (const k of ['ficha_dor', 'ficha_orcamento', 'ficha_quem_decide', 'ficha_objecoes', 'ficha_proximo_passo']) assert.ok(e.required.includes(k), k);
-  assert.match(p.regras, /dois horários dos que estão no "pode dizer"/);
+  // Ela não oferece horários: pergunta, e o servidor confere na agenda (DEC-197).
+  assert.match(p.regras, /termine perguntando que dia e horário ficam bons/);
+  assert.doesNotMatch(p.regras, /dois horários dos que estão no "pode dizer"/);
+  for (const k of ['horario_pedido', 'resposta_ocupado', 'resposta_sem_horario']) assert.ok(e.required.includes(k), k);
   assert.ok(!JSON.parse(pedido('orcamento').esquema).required.includes('ficha_dor'));
 });
 caso('a ordem dos planos vem do banco e vai no contexto da IA (DEC-132)', () => {
@@ -36,7 +39,7 @@ caso('o 30 manda a ficha com o checklist da reunião', () => {
   const w30 = ler('30 - Avisos - Avisar o Jean');
   const $ = nome => ({ 'Receber o aviso': mk({ evento: 'ficha_de_passagem', missao_id: '', detalhe: 'a dor, perdem 30 mensagens por semana. O orçamento, até 400 por mês. O próximo passo, terça às 10h' }) })[nome];
   const r = rodar(no(w30, 'Montar o aviso').parameters.jsCode, $, mk({ nome: null }))[0].json;
-  assert.match(r.texto, /um lead aceitou uma reunião com você/i);
+  assert.match(r.texto, /um lead quer uma reunião com você/i);
   assert.match(r.texto, /terça às 10h/);
   assert.match(r.texto, /orçamento antes do preço, o preço da tabela, o próximo passo com data, nenhum número sem fonte e nenhuma funcionalidade prometida/);
   assert.ok(!/[:—–…]/.test(r.texto), 'o aviso tem sinal proibido');

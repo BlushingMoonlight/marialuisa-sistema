@@ -20,7 +20,7 @@ caso('o 21: na secretária, quem indicou, o negócio, o lead e a ficha', () => {
   assert.match(r.regras, /Quem chega por indicação \(DEC-141\)/);
   assert.match(r.regras, /sem propor horário nem dizer que está marcado/);
   // O manual de vendas manda oferecer dois horários; na secretária, a regra diz que isso não vale (DEC-114).
-  assert.match(r.regras, /oferecer dois horários ou confirmar um horário não vale/);
+  assert.match(r.regras, /conferir o horário na agenda e reservar não vale/);
   assert.match(r.regras, /negocio: só para quem disse que foi indicado/);
 });
 caso('o 21: o negócio já marcado chega à IA, no contato', () => {

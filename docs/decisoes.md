@@ -61,18 +61,26 @@ iCal, só leitura); as travas 26, 32, 33 e 40 mudam com o código.
   "como credencial do n8n", mas o segredo do endereço iCal está no próprio caminho do link, e o n8n não põe uma
   credencial dentro do endereço; por isso ele fica numa variável do servidor no Dokploy (`ML_AGENDA_ICAL`), que só o
   09 lê (o `regras_n8n.mjs` confere); o 09 não guarda execuções e, na falha, anota só o tipo e o código HTTP, nunca o
-  endereço. Como isso difere da resposta e da palavra do ADR 0009, a Q-103 pede o ok do Jean antes do PR da agenda.
+  endereço. Como isso difere da resposta e da palavra do ADR 0009 ("credencial do n8n"), o código saiu com a variável
+  vazia: sem ela, o 09 não lê nada e só vence as reservas. O endereço só entra na variável depois do ok do Jean à
+  Q-103 e do ajuste da palavra no ADR 0009 pelo orquestrador.
 - **A conversa (Q-093):** ela **não oferece horários**. Depois do sinal de interesse (DEC-157), ela pergunta quando a
   pessoa pode. Quando a pessoa diz um dia e uma hora, o servidor confere na agenda, sem a IA ver a agenda:
   - **livre:** reserva o horário e avisa o Jean para confirmar; à pessoa, ela diz que confirma com o Jean;
   - **ocupado:** diz que esse não dá e sugere o livre mais perto do que a pessoa pediu, dentro da disponibilidade do
     Jean, ou pede outro quando não há livre perto. A disponibilidade (a faixa de reunião) nunca vai para a conversa.
 - **A reserva** vale até o Jean confirmar ou recusar, no máximo 2 dias úteis. Ninguém mais recebe o horário reservado.
-  Ela nunca vira compromisso sem o Jean.
-- Os manuais de vendas e de prospecção, que mandam oferecer dois horários do "pode dizer", passam a mandar perguntar
-  no PR da agenda, junto com o código (ajusta a DEC-157 só nisso); até lá, vale a DEC-157.
+  Ela nunca vira compromisso sem o Jean: a ficha de passagem só vai com o horário livre, e a "reunião marcada" do CRM
+  (o fim do acompanhamento, DEC-184) só com o ok dele. A confirmação e o pedido de outro horário saem também se a
+  prospecção acabar enquanto a reserva espera.
+- Os manuais de vendas, de prospecção e dos negócios, que mandavam oferecer dois horários do "pode dizer", mandam
+  perguntar (ajusta a DEC-157 só nisso); os horários saem do briefing.
 
-A construir no PR da agenda, com o fluxo em `docs/fluxo/mecanismos.md` (seção 1).
+Construída com o `sql/058` (a faixa de reunião, os ocupados, as reservas, a conferência e o vencimento), o 09 (ler a
+agenda), o 21 (a IA escreve as três respostas, o servidor escolhe e reserva) e o 30 (os avisos "reuniao",
+"reuniao_vencida" e "agenda_sem_ler"), com a trava 56 e o fluxo em `docs/fluxo/mecanismos.md` (seção 1). A
+confirmação e a recusa são o "aprova o lote" e o "recusa o lote" de sempre (o comando 11): nenhum comando novo. A
+faixa de reunião começa como a Q-104 sugere, até o Jean responder.
 
 ## DEC-196 — Quem decide, indicado pela empresa na prospecção
 

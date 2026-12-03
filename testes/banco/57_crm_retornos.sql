@@ -175,9 +175,14 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND (r->>'acompanhamento')::boolean AND NOT (r->>'depois_da_missao')::boolean, 'o contexto do acompanhamento: ' || r::text;
   r := ml.gravar_resposta(f, k2, 'Te mando os horários.', NULL, NULL, NULL, 'lead');
   ASSERT (r->>'acompanhamento')::boolean AND (SELECT depois_da_missao FROM ml.mensagens WHERE id = (r->>'na_fila')::bigint), 'a resposta do acompanhamento: ' || r::text;
-  -- A ficha marca a reunião: o fim do acompanhamento dela.
+  -- A ficha sozinha não marca a reunião na prospecção: só a reserva confirmada pelo Jean (DEC-197); com ela, é o fim
+  -- do acompanhamento.
   r := ml.gravar_ficha(k2, 'lead', 'a dor', NULL, NULL, NULL, 'Reunião na terça às 10h');
   ASSERT r->>'aviso' = 'ficha_de_passagem', 'a ficha no acompanhamento: ' || COALESCE(r::text, 'nada');
+  ASSERT (SELECT aberta AND etapa <> 'reuniao_marcada' FROM ml.relacoes WHERE id = rel2), 'a ficha marcou a reunião sem o ok do Jean';
+  INSERT INTO ml.reservas (contato_id, missao_id, inicio, fim, conferida, estado, vence_em)
+  VALUES (k2, m, now() + interval '3 days', now() + interval '3 days 30 minutes', true, 'confirmada', now() + interval '2 days');
+  PERFORM ml.marcar_reuniao_pela_ficha(k2);
   SELECT * INTO x FROM ml.relacoes WHERE id = rel2;
   ASSERT x.etapa = 'reuniao_marcada' AND NOT x.aberta AND x.fim = 'reuniao_marcada', 'a reunião marcada: ' || row_to_json(x)::text;
 

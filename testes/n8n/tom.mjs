@@ -15,7 +15,9 @@ caso('o mesmo bloco nos quatro nós (o 21 e o 17)', () => {
   for (const b of blocos) { assert.ok(b, 'sem o bloco'); assert.equal(b, blocos[0]); }
 });
 caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
-  assert.deepEqual(w21.connections['A IA respondeu?'].main[0], [{ node: 'Acabar o tom', type: 'main', index: 0 }]);
+  // Antes, a conferência do horário pedido escolhe uma das respostas da IA (DEC-197).
+  assert.deepEqual(w21.connections['A IA respondeu?'].main[0], [{ node: 'Conferir o horário', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Escolher a resposta do horário'].main[0], [{ node: 'Acabar o tom', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Acabar o tom'].main[0], [{ node: 'Tirar a pergunta repetida', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Tirar a pergunta repetida'].main[0], [{ node: 'Conferir a conversa', type: 'main', index: 0 }]);
   // O retorno (DEC-182) passa pelo mesmo acabamento e grava pela ml.gravar_retorno.
@@ -123,8 +125,8 @@ caso('o registro formal (DEC-156): sem "tô", "tá", "pro" nem minúscula; o res
 });
 caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários depois do interesse, o e-mail e o desconto', () => {
   const js = w21.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode;
-  assert.match(js, /depois de um sinal de interesse, termine em um próximo passo/);
-  assert.match(js, /para quem só pediu o link, nada de horário \(DEC-157\)/);
+  assert.match(js, /depois de um sinal de interesse, termine perguntando que dia e horário ficam bons/);
+  assert.match(js, /para quem só pediu o link, nada de horário \(DEC-157, DEC-197\)/);
   assert.match(js, /Desconto \(DEC-159, DEC-174\): o briefing não manda pedir/);
   const man = f => fs.readFileSync('manuais/' + f, 'utf8');
   assert.match(man('negocio_avx.md'), /que cuida pessoalmente de cada projeto/);

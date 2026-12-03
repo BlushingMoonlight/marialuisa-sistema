@@ -38,9 +38,9 @@ caso('o "Gravar a resposta": o preço só com "claro"; o registro depois, sem ti
   assert.match(g.query, /LEFT JOIN LATERAL \(SELECT ml\.registrar_proposta\(NULLIF\(\$1, ''\)::bigint, \$2::bigint, \$21, \$22, \$23, \$24, \$25, \$4\) AS reg\s+WHERE \(g\.g->>'ok'\)::boolean\) rg ON true/);
   assert.ok(g.query.indexOf('ml.gravar_resposta(') < g.query.indexOf('ml.registrar_proposta('));
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
-  const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1' }),
+  const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }),
     { r: { resposta: 'oi', preco: '330', estado: 'respondeu', preco_confere: 'a_confirmar', preco_cobre: 'as 7', frete: 'gratis', fora_do_pedido: '', nao_atende: '' } });
-  assert.equal(v.length, 31);
+  assert.equal(v.length, 32);
   assert.deepEqual(v.slice(20, 25), ['a_confirmar', 'as 7', 'gratis', '', '']);
   // Sem os campos (prospecção, secretária, lembrete), vão vazios.
   const v2 = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '', contato_id: '1' }), { r: { resposta: 'oi', preco: '', estado: 'respondeu' } });

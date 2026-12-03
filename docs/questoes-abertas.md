@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-104**.
+Próximo número livre: **Q-105**.
 
 ## Em aberto
 
@@ -26,6 +26,16 @@ seria pior (a cópia do banco levaria o segredo).
 **Sugestão:** a variável `ML_AGENDA_ICAL` do projeto `ml` no Dokploy, fora do git e do banco, que só o 09 lê (o
 `regras_n8n.mjs` confere); o 09 não guarda execuções e, na falha, anota só o tipo e o código HTTP; o orquestrador
 ajusta a palavra do ADR 0009 para "credencial ou variável do servidor".
+
+### Q-104 — A faixa de reunião
+
+De: `docs/fluxo/mecanismos.md` (seção 1), `sql/058_agenda_real.sql` (`ml.reuniao_config`).
+
+O servidor só reserva dentro da faixa que você aceita reunião, que nunca vai para a conversa. Ela começou com um valor
+de partida, para o código funcionar; muda por um SQL novo.
+
+**Sugestão:** de segunda a sexta, das 9h às 18h, reunião de 30 minutos, marcada com pelo menos 2 horas de antecedência
+e até 30 dias à frente (o que o 09 lê). Diga se quer outra faixa, intervalo entre reuniões ou um dia de fora.
 
 ## Respondidas
 
