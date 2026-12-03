@@ -301,7 +301,7 @@ ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permi
 ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
 pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`, **este em "pedir aprovação a
 cada uso"**: cada comando (os 10 a 16, o 19, o 50, o 54 e o 60) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
-"n8n Maria Luísa (leitura)" só tem as 5 ferramentas (as três leituras, a "Buscar empresas" e a "Pesquisar na internet") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
+"n8n Maria Luísa (leitura)" só tem as 5 ferramentas ("Ler estado", "Ler conversa", "Ler CRM", "Buscar empresas" e "Pesquisar na internet") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
@@ -607,10 +607,15 @@ Jean não recebe aviso automático todo dia nem resumo às segundas: além dos a
 com o Jean", o fim dos retornos de um lead), só a pergunta que trava um passo. O 62 roda uma vez por dia útil e chama a
 `ml.perguntas_do_dia`, que só em dia útil, até 3 por dia, pergunta a reunião que passou, o próximo passo depois da
 reunião e o lead sem reunião marcada; cada pergunta fica em `ml.perguntas_crm`, que não a deixa voltar (uma reunião
-nova pergunta de novo), e vai ao Jean pelo 30 (`pergunta_crm`), com o nome limpo; nada vai à pessoa. O que o Jean conta
-pelo comando 60 dá as perguntas daquela pessoa como respondidas. O resumo vai só quando o Jean pede, pela "Ler CRM" (o
+nova pergunta de novo), e vai ao Jean pelo 30 (`pergunta_crm`), com o nome limpo; nada vai à pessoa. Só entra o que
+andou nos últimos 30 dias, feriado conta como dia útil (o servidor não tem a lista), e só o 62 chama a função (`scripts/regras_n8n.mjs`).
+O que o Jean conta de uma relação pelo comando 60 dá as perguntas dela como respondidas, e o que ele contou depois da
+data da pergunta já a evita; a nota não responde. Se o 30 falhar, a pergunta não volta (fica sem resposta no resumo,
+por até 30 dias). O resumo vai só quando o Jean pede, pela "Ler CRM" (o
 18) ou pelo 17: a `ml.ler_crm` é `STABLE`, só lê, roda pelo `ml_leitura` e traz os nomes, as notas e a linha do tempo
-marcados como texto de terceiro (trava 23); a temperatura (`ml.temperatura`) é calculada na leitura, sem pontos. Os
+marcados como texto de terceiro (trava 23); a temperatura (`ml.temperatura`) é calculada na leitura, sem pontos. Toda
+lista do resumo tem teto, com quantas ficaram de fora (`mais_...`); se o registro ainda passar do limite no 17, a IA é
+avisada de que ele foi cortado e não conclui nada do resto. Os
 testes `60_crm_leitura.sql`, `leitura_02_crm.sql` e `ler_crm.mjs` conferem.
 
 ## O que roda em todo PR
