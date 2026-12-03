@@ -17,7 +17,8 @@ caso('o mesmo bloco nos quatro nós (o 21 e o 17)', () => {
 caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
   assert.deepEqual(w21.connections['A IA respondeu?'].main[0], [{ node: 'Acabar o tom', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Acabar o tom'].main[0], [{ node: 'Tirar a pergunta repetida', type: 'main', index: 0 }]);
-  assert.deepEqual(w21.connections['Tirar a pergunta repetida'].main[0], [{ node: 'Gravar a resposta', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Tirar a pergunta repetida'].main[0], [{ node: 'Conferir a conversa', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Conferir a conversa'].main[0], [{ node: 'Gravar a resposta', type: 'main', index: 0 }]);
   const js = w21.nodes.find(x => x.name === 'Acabar o tom').parameters.jsCode;
   const mk = o => ({ first: () => ({ json: o }) });
   const ctx = c => nome => ({ 'Ler o contexto': mk({ c }) })[nome];
@@ -122,7 +123,7 @@ caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários 
   const js = w21.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode;
   assert.match(js, /depois de um sinal de interesse, termine em um próximo passo/);
   assert.match(js, /para quem só pediu o link, nada de horário \(DEC-157\)/);
-  assert.match(js, /Desconto \(DEC-159\): só peça se o briefing mandar/);
+  assert.match(js, /Desconto \(DEC-159, DEC-174\): o briefing não manda pedir/);
   const man = f => fs.readFileSync('manuais/' + f, 'utf8');
   assert.match(man('negocio_avx.md'), /que cuida pessoalmente de cada projeto/);
   assert.ok(!/cuida pessoalmente da implantação/.test(man('negocio_avx.md')), 'a frase do RXSync na AVX');

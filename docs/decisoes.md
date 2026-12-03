@@ -4,7 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-174**.
+Próximo número livre: **DEC-175**.
+
+## DEC-174 — Uma coisa de cada vez, responder antes de perguntar, breve e sem regatear
+
+03/12/2026. Da análise do orquestrador da missão 4 (itens 4 a 7 e 11). Ela empilhava 2 ou 3 perguntas, como um
+questionário; ignorou a pergunta de um fornecedor ("pra quando você precisa?"); repetia "obrigada pelo retorno", "fico
+no aguardo" e o "Obrigada." no começo; agradeceu "pelo orçamento" antes de ter um preço; pediu desconto com o
+"consegue melhorar o valor?" solto; e quase não perguntou o certificado e as formas de pagamento que o briefing pedia.
+Muda a DEC-149 no número de perguntas (de duas para uma, no máximo duas curtas) e completa a DEC-159.
+
+- **Responder antes de perguntar:** se a pessoa perguntou, ela responde primeiro com o que o briefing diz; se não
+  souber, diz que vai confirmar.
+- **Uma pergunta por mensagem, no máximo duas curtas** (no orçamento). Primeiro o preço do que foi pedido; depois o
+  que falta do briefing, uma coisa de cada vez. O contato só está completo depois de ela passar por tudo o que o
+  briefing pede.
+- **Breve e variada:** sem agradecer a cada mensagem; "obrigada pelo retorno" e "fico no aguardo" no máximo uma vez
+  na conversa; nunca duas mensagens seguidas começando com "Obrigada"; "obrigada pelo orçamento" só depois de um
+  preço.
+- **O desconto (completa a DEC-159):** só com a ordem do briefing, uma vez, nos termos dele ("tem desconto no Pix ou à
+  vista?"), depois do preço e do resto, nunca o "consegue melhorar o valor?" solto. Na missão 4, o briefing pedia "as
+  formas de pagamento e desconto no Pix ou à vista", então pedir estava certo; o erro foi o jeito (o pedido genérico de
+  regatear) e a hora.
+- **A garantia técnica (trava 45):** as regras vão no pedido à IA (o "Montar o pedido" do 21), e o nó "Conferir a
+  conversa", depois de "Tirar a pergunta repetida" (DEC-173) e antes de gravar, tira da resposta a pergunta a mais
+  (no orçamento, fica a primeira, ou as duas se forem curtas, até 70 letras cada), o pedido de desconto sem a ordem do
+  briefing ou o segundo pedido, o "obrigada pelo retorno" e o "fico no aguardo" repetidos, o "Obrigada" no começo de
+  duas seguidas e o "obrigada pelo orçamento" sem preço. Se não sobrar nada, ela não manda nada agora; os campos e o
+  estado continuam sendo gravados.
+- **Risco aceito:** a ordem de desconto é lida por palavras no objetivo e no "pode dizer" ("desconto", "abatimento",
+  "melhorar o preço"; "sem desconto" e "não peça desconto" não contam). Um briefing que fale de desconto de outro jeito
+  vira permissão, e o pedido sai uma vez só, nos termos do briefing. "Responder antes de perguntar" e "passar por todo o briefing" ficam com a IA, sem
+  trava; o teste 39 da etapa 6 confere.
 
 ## DEC-173 — Ela espera a pessoa terminar e responde no tempo de uma pessoa
 
@@ -260,7 +291,7 @@ reserva ligada. Os testes `10_reserva.sql` e
 
 ## DEC-159 — O desconto só por ordem do briefing, sem valor nem faixa
 
-03/12/2026. Resposta do Jean à Q-063. No orçamento, ela só pede desconto se o Jean mandar no briefing (no objetivo ou
+03/12/2026. Resposta do Jean à Q-063. Completada pela DEC-174 (nos termos do briefing, nunca o pedido solto). No orçamento, ela só pede desconto se o Jean mandar no briefing (no objetivo ou
 no `pode_dizer`, como "pode pedir um desconto"). Quando pedir, pede uma vez, sem citar valor nem faixa e sem insistir.
 Sem a ordem, não pede. Aceitar um valor, fechar e o valor final continuam do Jean (DEC-002, trava 3). Está no
 `manuais/orcamento.md`, no `manuais/projeto.md` (o briefing) e nas regras do 21 para o orçamento.
@@ -382,7 +413,7 @@ vazar, ele muda por PR e o Jean o troca no Bitwarden e na Evolution (trava 22).
 
 ## DEC-149 — A revisão ampla de 02/12/2026, 6: o tom
 
-02/12/2026. Os achados do revisor do tom, que simulou 20 respostas típicas e as passou pelo que roda de verdade:
+02/12/2026. O número de perguntas por mensagem no orçamento foi mudado pela DEC-174. Os achados do revisor do tom, que simulou 20 respostas típicas e as passou pelo que roda de verdade:
 
 - **O acabamento (DEC-143):**
   - "entrando em contato com" vira "falando com" (antes saía "falando com você com o escritório");
