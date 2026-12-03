@@ -117,7 +117,10 @@ não trocar, e o comando do Jean chama o 22 na hora (DEC-097). O texto sai sem d
 e reticências (DEC-098); a resposta da IA sai também sem asterisco, lista, "Claro!" e o ponto final da última frase (o
 guia de tom, DEC-127); antes de gravar, o acabamento do 21 troca as construções formais pelas do guia, quebra a mensagem longa,
 às vezes começa com minúscula e tira o ponto final de cada mensagem, sem mexer em número, preço, hora nem nome (DEC-143); no registro formal (o `tom` formal do briefing, ou o contato que escreve "senhor", "senhora" ou "prezado"), sem o "tô", o "tá", o "pro" e a minúscula (DEC-156). Ela só pede desconto se o briefing mandar, uma vez, sem citar valor nem faixa (DEC-159). A resposta da IA pode vir em até três mensagens, separadas por uma linha em branco: elas entram na fila na ordem e saem
-uma depois da outra, cada uma com o "digitando..."; a parte retida segura as outras.
+uma depois da outra, cada uma com o "digitando..."; a parte retida segura as outras. **Entre duas partes, um intervalo de
+pessoa** (DEC-195): a parte seguinte só sai depois de a anterior sair e de um intervalo do tamanho do texto, nunca no
+mesmo segundo; na iniciativa dela, se a pessoa responder à primeira, ou se a primeira saiu há mais de 2 horas, a
+seguinte fica de fora.
 
 ```mermaid
 flowchart TD
@@ -155,7 +158,7 @@ ele mandou dizer (DEC-018). Ela não muda o texto em silêncio: retém e avisa. 
 | Pausada ou parar tudo ligado | Guarda. Na volta, a resposta com mais de 24 h é escrita de novo, com a conversa atual |
 | Aguardando aprovação | Guarda o lote; só sai depois do "aprovar lote" |
 | Parecer pronto | Guarda o que já estava na fila. Mensagem que chega não gera resposta da IA: vai para o Jean e para o parecer seguinte, se ele pedir |
-| Encerrada | Descarta tudo o que estava na fila |
+| Encerrada | Descarta tudo o que estava na fila. Quem ficou sem a primeira mensagem entra na resposta do encerrar, com quantos (DEC-195) |
 
 ## 4. Quando chega uma mensagem (no n8n)
 

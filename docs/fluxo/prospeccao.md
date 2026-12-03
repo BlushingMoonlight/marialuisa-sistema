@@ -156,6 +156,14 @@ flowchart TD
   o Projeto sempre pergunta o intervalo ao Jean.
 - Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, que nunca vai a quem
   disse não (DEC-104).
+- **A abertura em duas** (DEC-195): a abertura com quebra de linha sai em duas mensagens, a apresentação e o resto,
+  com um intervalo de pessoa entre elas. Só a primeira conta no ritmo e espera a janela; a segunda continua a primeira.
+  Se a empresa responder à apresentação antes da segunda sair, a segunda fica de fora, e a resposta vai à IA, como
+  sempre.
+- **O que não sai na janela** fica na fila e sai no começo da próxima janela. Se a missão acaba com alguém sem a
+  primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica sabendo: no encerrar, na
+  resposta; no ritmo que parou, pelo aviso "Alguém ficou sem a primeira mensagem", uma vez por missão (DEC-195). Ela
+  não manda nada a essas empresas sozinha.
 - **A única pausa automática é a do número caído** (o aviso de bloqueio chega como o número fora do ar, trava 12).
 - **O risco, com clareza:** as regras do WhatsApp proíbem mensagem em massa e automática, e a Evolution não é um
   cliente oficial; um bloqueio, que pode ser definitivo, leva junto o orçamento e a secretária.

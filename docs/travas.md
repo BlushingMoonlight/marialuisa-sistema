@@ -393,7 +393,10 @@ no briefing de cada missão: quantas por dia, o intervalo entre duas, a data de 
 função de envio (`ml.ritmo_segura`, dentro da `ml.liberar_envio`) não libera a que passa disso, e a fila manda uma
 mensagem a frio de cada prospecção por rodada; os dias e as horas são a janela da missão (trava 2). A única pausa
 automática é a do número caído (trava 12). As respostas a quem escreveu e o recado do Jean não contam (DEC-093,
-DEC-097). O teste `20_prospeccao.sql` confere.
+DEC-097). O teste `20_prospeccao.sql` confere. A segunda parte da abertura (a abertura com quebra de linha sai em duas)
+não conta no ritmo nem espera a janela, porque continua a primeira; ela só sai depois da primeira e de um intervalo de
+pessoa, como toda parte 2 ou 3 (`ml.parte_pode_sair`). A missão que acaba com alguém sem a primeira mensagem avisa o
+Jean, uma vez (DEC-195). O teste `61_partes_e_janela.sql` confere.
 
 **31. Quem fala na mensagem a frio** (DEC-091, DEC-103, DEC-177). A abertura diz quem fala (o nome dela e o negócio,
 pelo manual e pelo roteiro); isso não é conferido pelo código, só pelo manual. A abertura não precisa mais dizer como

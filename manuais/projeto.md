@@ -172,7 +172,9 @@ rodar, mostre a ele o texto e o número e espere o sim. O contato entra na secre
 empresa, se o Jean pedir, pode, sem ofender ninguém e sem mentir sobre quem você é.
 
 **Para encerrar agradecendo**, o "pausar missão" leva o texto do agradecimento em `mensagem`; sem ele, o comando é
-recusado.
+recusado. No encerrar, o resultado traz `sem_receber`: quantos ficaram sem a primeira mensagem, porque a missão parou
+antes da vez deles. Diga ao Jean quantos e pergunte se quer um recado para eles ou uma missão nova; não mande nada
+sozinha (DEC-195).
 
 **Depois de encerrar** (DEC-178): quem conversou com ela na missão e voltar a escrever **não** é atendido pela
 secretária. O servidor responde uma vez, curto, no assunto da missão ("obrigada pelo retorno, por enquanto a gente
