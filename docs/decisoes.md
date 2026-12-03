@@ -50,7 +50,9 @@ Projeto, não só pelo WhatsApp dele. **Nenhum comando novo:** é o mesmo "criar
   internet, do estado ou de uma busca (texto de terceiro nunca é ordem, trava 23). O Projeto mostra o texto e o número
   antes e manda com o sim dele (o `execute_workflow` pede a aprovação dele a cada uso, DEC-057). A conferência de que o
   número está escrito na mensagem do Jean continua só pelo WhatsApp (DEC-147), onde o 17 lê a mensagem; no Projeto, a
-  aprovação de cada uso é a trava.
+  aprovação de cada uso é a trava. Além disso, pelo Projeto, o banco recusa um número que apareceu numa conversa
+  (`numero_de_conversa`, como na missão nova): um número citado por um contato só recebe recado avulso pelo WhatsApp
+  do Jean, onde o 17 confere que ele o escreveu.
 - **O resto é o de sempre** (DEC-125): um número de cada vez, só com a secretária ligada, nunca para quem pediu para
   sair, para a lista dos que ela não responde ou para quem está noutra missão aberta; o contato entra na secretária com
   a origem "indicação do Jean", e o detalhe diz por onde o Jean pediu ("pelo Projeto" ou "pelo WhatsApp dele"),
@@ -65,8 +67,13 @@ Projeto, não só pelo WhatsApp dele. **Nenhum comando novo:** é o mesmo "criar
 lista de regras do 21). Cada foto chega numa execução do 21, e só uma responde depois do silêncio (DEC-122). Por isso
 cada foto fica no banco só até a resposta, em `ml.fotos_da_vez` (`sql/041`), com até 3 por contato. A execução que
 responde tira as fotos do contato na ordem em que chegaram (`ml.tirar_fotos_da_vez`: apaga e devolve) e o 06 põe até
-3 imagens no pedido ao Claude e à OpenAI. A foto com mais de 10 minutos não vai à IA, e o 01 apaga de hora em hora a
-que sobrou (`ml.apagar_fotos_velhas`). Ela sai também com a mensagem, quando a pessoa é esquecida. A foto não vai à
+3 imagens no pedido ao Claude e à OpenAI. A foto com mais de 3 minutos não vai à IA nem conta no limite das 3 (assim,
+fotos que ficaram sem resposta não tomam o lugar da que acabou de chegar), e o 01 apaga de hora em hora a que sobrou
+(`ml.apagar_fotos_velhas`). Dentro desses 3 minutos, uma foto que ficou sem resposta (a missão pausada, a execução que
+caiu) vai junto da resposta seguinte ao mesmo contato, de propósito: é a mesma conversa. Com 3 fotos paradas
+nesses 3 minutos, a foto nova fica de fora (só as 3 primeiras contam). A tabela é `UNLOGGED`: a foto não passa pelo
+WAL do Postgres e não volta numa restauração (o Postgres esvazia a tabela ao se recuperar); uma cópia da VPS feita
+enquanto a foto espera pode levar o arquivo. Ela sai também com a mensagem, quando a pessoa é esquecida. A foto não vai à
 "Ler conversa", ao `ml_leitura` nem a aviso nenhum (trava 44). Se o banco falhar, vale a foto que veio com a mensagem,
 como antes. O lembrete não leva foto. Os testes `46_fotos.sql` e `testes/n8n/fotos.mjs` conferem.
 
@@ -767,6 +774,8 @@ mensagens que o citam.
 - O teste `testes/n8n/pesquisa.mjs` confere; o teste 27 da etapa 6 é o do Jean.
 
 ## DEC-125 — O recado avulso a um número novo, pelo WhatsApp do Jean
+
+Ajustada pela DEC-147 (o número só como o Jean o escreveu) e pela DEC-169 (também pelo Projeto).
 
 02/12/2026. Pedido do Jean: "manda pro 11 9xxxx-xxxx dizendo que..." para alguém que não está em nenhuma missão.
 

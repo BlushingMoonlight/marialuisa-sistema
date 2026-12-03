@@ -42,7 +42,7 @@ flowchart TD
 
 | Apaga na hora | Fica |
 | --- | --- |
-| As mensagens (com e sem texto), de todas as missões com o mesmo número, e as de fora do mesmo número | O bloqueio de quem pediu para sair (trava 1): só o número embaralhado |
+| As mensagens (com e sem texto), de todas as missões com o mesmo número, e as de fora do mesmo número (e a foto que esperava a resposta, junto com a mensagem, DEC-168) | O bloqueio de quem pediu para sair (trava 1): só o número embaralhado |
 | O combinado (preço, prazo, condições) | A lista do "não" da prospecção (trava 31): só o número embaralhado |
 | Os recados e as fichas de passagem | Os números vistos em conversas (trava 9): só o número embaralhado |
 | O parecer que cita a pessoa (o texto inteiro, que pode ter o nome dela; o Jean pode pedir outro) | O registro de que houve um "esquecer" (`comandos`), sem dado da pessoa |

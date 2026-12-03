@@ -13,7 +13,7 @@
         -120
       ],
       "parameters": {
-        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a falha do próprio 30 nunca chama o 30 (DEC-038).\n\n**De hora em hora** (minuto 47), a `ml.vigiar_falhas_e_comandos` diz o que avisar: a falha aberta que continua se repetindo ganha um aviso novo a cada 6 horas; a que não se repete há 6 horas é dada como resolvida, com o \"voltou a funcionar\" (DEC-162); e mais de 20 comandos na última hora avisam, no máximo uma vez por hora (DEC-163). No mesmo gatilho, a foto que ficou esperando a resposta mais de 10 minutos sai (ml.apagar_fotos_velhas, DEC-168). Os limites têm 5 minutos de folga. Num workflow que roda uma vez por dia (o 02, o 23), a falha de todo dia vira \"falha nova\" de madrugada e \"resolvida\" de manhã, sem o \"continua\".\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda pelo e-mail de reserva), no máximo um por hora.",
+        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a falha do próprio 30 nunca chama o 30 (DEC-038).\n\n**De hora em hora** (minuto 47), a `ml.vigiar_falhas_e_comandos` diz o que avisar: a falha aberta que continua se repetindo ganha um aviso novo a cada 6 horas; a que não se repete há 6 horas é dada como resolvida, com o \"voltou a funcionar\" (DEC-162); e mais de 20 comandos na última hora avisam, no máximo uma vez por hora (DEC-163). No mesmo gatilho, a foto que ficou esperando a resposta mais de 3 minutos sai (ml.apagar_fotos_velhas, DEC-168). Os limites têm 5 minutos de folga. Num workflow que roda uma vez por dia (o 02, o 23), a falha de todo dia vira \"falha nova\" de madrugada e \"resolvida\" de manhã, sem o \"continua\".\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda pelo e-mail de reserva), no máximo um por hora.",
         "height": 260,
         "width": 420
       }
@@ -292,7 +292,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A foto que ficou mais de 10 minutos esperando a resposta (a IA que falhou, a execução que caiu) sai (DEC-168).\nSELECT ml.apagar_fotos_velhas() AS apagadas;",
+        "query": "-- A foto que ficou mais de 3 minutos esperando a resposta (a IA que falhou, a execução que caiu) sai (DEC-168).\nSELECT ml.apagar_fotos_velhas() AS apagadas;",
         "options": {}
       },
       "credentials": {

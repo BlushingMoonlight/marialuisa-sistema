@@ -5,7 +5,8 @@
 --   fechada do MCP (ADR 0009); nada de comando novo. O que muda aqui:
 --   - ml.preparar_recado_avulso (a do 023, com isto a mais): o detalhe da origem diz por onde o Jean pediu, "pelo
 --     Projeto" ou "pelo WhatsApp dele", pelo campo via que o 10 põe em cada contato (decidido pelo 10, pelo gatilho
---     que rodou, nunca pelo pedido).
+--     que rodou, nunca pelo pedido); e, pelo Projeto, recusa o número que apareceu numa conversa (numero_de_conversa,
+--     ml.numeros_citados), porque o Projeto lê texto de terceiro.
 -- Quem usa: o 10 (criar missão), pela ml.comando_criar_missao.
 -- Pode rodar de novo: sim. CREATE OR REPLACE.
 -- Apaga dado: não.
@@ -43,6 +44,9 @@ BEGIN
     WHEN EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = v_hmac) THEN 'bloqueado'
     WHEN EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = v_hmac) THEN 'nao_responder'
     WHEN EXISTS (SELECT 1 FROM ml.contatos k WHERE k.numero_hmac = v_hmac AND k.ativo AND k.missao_id <> v_mis) THEN 'ja_em_missao_ativa'
+    -- Pelo Projeto, que lê texto de terceiro, o número que apareceu numa conversa não entra (DEC-169); pelo WhatsApp,
+    -- o 17 já conferiu que o Jean o escreveu (DEC-147).
+    WHEN c->>'via' = 'projeto' AND EXISTS (SELECT 1 FROM ml.numeros_citados x WHERE x.numero_hmac = v_hmac) THEN 'numero_de_conversa'
   END;
   IF v_mot IS NOT NULL THEN
     PERFORM ml.anotar_comando('criar_missao', v_mis, false, 'contato_recusado');

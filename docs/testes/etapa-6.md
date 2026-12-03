@@ -31,9 +31,9 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 3. **Encerre a missão das camisetas** ("encerra a missão das camisetas, sem agradecer"): o segundo número fica livre.
 4. Com o segundo número livre: 31 (quem volta; a primeira parte com a secretária pausada, "pausa a secretária", e
    depois "retoma a secretária", com o "pode", para a segunda), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
-   segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para limpar) e, por fim, 26 (o recado
-   avulso ao segundo número). Pelo Projeto, peça também o 33 para o **terceiro número** (que ainda está na prospecção
-   do 17 e do 29): sem isso, o 9 recusa a missão das canecas.
+   segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para limpar), depois, pelo Projeto, o 33
+   para o **terceiro número** (que ainda está na prospecção do 17 e do 29: sem isso, o 26 e o 9 o recusam) e, por fim,
+   26 (o recado avulso: ao segundo número pelo seu WhatsApp e ao terceiro pelo Projeto).
 5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -349,7 +349,8 @@ por ele, DEC-114).
 
 ### 26. O recado avulso a um número novo (DEC-125)
 
-- **Antes:** a secretária ligada (teste 18).
+- **Antes:** a secretária ligada (teste 18), e o segundo e o terceiro número fora de qualquer missão aberta (o 33 de
+  cada um, no passo 4 da ordem).
 - **Do seu WhatsApp:** "manda pro (o número do segundo celular) dizendo que é um teste do recado".
 - **Deve acontecer:** ela mostra o texto e o final do número e pergunta o "pode". Responda "manda": a mensagem chega ao
   segundo celular.
@@ -459,8 +460,10 @@ por ele, DEC-114).
 ### 36. Várias fotos seguidas (DEC-168)
 
 - **Do segundo número, numa missão de teste de orçamento:** mande 4 fotos diferentes em seguida (por exemplo, quatro
-  cores de parede) e depois "qual você acha melhor?". **Deve acontecer:** uma resposta só, que fala das primeiras fotos
-  como quem olhou, sem dizer que viu só algumas, nem todas, nem quantas.
+  cores de parede) e, logo depois, em menos de 9 segundos, "qual você acha melhor?" (ou mande a pergunta na legenda da
+  última foto). **Deve acontecer:** uma resposta só, que fala das primeiras fotos como quem olhou, sem dizer que viu só
+  algumas, nem todas, nem quantas. Se a pergunta chegar mais de 9 segundos depois, ela já terá respondido às fotos e
+  responde à pergunta em seguida, sem as fotos: é o esperado.
 - **Do segundo número:** mande uma foto sozinha. **Deve acontecer:** ela responde sobre a foto, como antes.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" (as fotos aparecem só marcadas como
   foto, sem a imagem).
