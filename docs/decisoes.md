@@ -8,12 +8,13 @@ Próximo número livre: **DEC-180**.
 
 ## DEC-179 — O n8n fora do ar em 03/12 foi o reinício da VPS
 
-03/12/2026. Resposta do Jean à Q-078: o n8n dela caiu na manhã de 03/12 porque ele reiniciou a VPS da Hostinger. Não
-foi o backup nem uma falha do Postgres. Por isso:
+03/12/2026. Resposta do Jean à Q-078: o n8n dela caiu na manhã de 03/12 porque ele reiniciou a VPS da Hostinger (o
+"Database is not ready!" das 7h53 era o banco subindo junto com ela). A causa foi o reinício da VPS. Por isso:
 
-- **Nada mais a corrigir.** O aviso de 15 minutos da DEC-172 já cobre esse caso: num reinício da VPS, o 22 para de
-  rodar e, na volta, a `ml.ver_se_fiquei_fora` vê a rodada anterior a 15 minutos ou mais e o Jean recebe o aviso
-  `fora_do_ar`, com o começo e o fim. A Action "Conferir se o n8n está no ar" continua como o aviso de fora.
+- **Nada mais a corrigir.** O aviso de 15 minutos da DEC-172 já cobre esse caso: num reinício da VPS de 15 minutos ou
+  mais (o de 03/12 deixou cerca de 90 minutos sem rodada), o 22 para de rodar e, na volta, a `ml.ver_se_fiquei_fora`
+  vê a rodada anterior a 15 minutos ou mais e o Jean recebe o aviso `fora_do_ar`, com o começo e o fim. A Action
+  "Conferir se o n8n está no ar" continua como o aviso de fora.
 - **O backup da Hostinger fica como está.** A escolha que a DEC-172 deixava (mudar o horário dele ou guardar o aviso
   noturno até de manhã) não se aplica.
 
@@ -208,7 +209,7 @@ continua de 9 segundos.
   (que soltaria um contato de cada vez) nem o fuso (a `ml.dentro_da_janela` usa o horário de Brasília). Com o n8n no
   ar, o lote aprovado de noite sai na abertura da janela: o 22 roda a cada minuto, e a mensagem que esperou o horário
   é olhada de novo em até 5 minutos. As execuções não ficam guardadas (ADR 0009), então o começo e o fim exatos do
-  buraco não dá para saber; a Q-078 perguntou ao Jean o que houve (foi o reinício da VPS, DEC-179).
+  buraco não dá para saber; a Q-078 pergunta ao Jean o que o Dokploy e a Hostinger mostram dessa hora.
 - **Ela avisa quando volta:** o 22 anota cada rodada (`ml.ver_se_fiquei_fora`, sql/045); se a anterior foi há 15
   minutos ou mais, o Jean recebe pelo 30 o aviso `fora_do_ar`, com o começo e o fim em Brasília, dizendo que nada
   saiu, que quem escreveu pode não ter chegado, e que a fila voltou a sair, uma de cada vez, espaçada como sempre.
