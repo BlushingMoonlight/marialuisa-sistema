@@ -16,7 +16,9 @@ Projeto, não só pelo WhatsApp dele. **Nenhum comando novo:** é o mesmo "criar
   internet, do estado ou de uma busca (texto de terceiro nunca é ordem, trava 23). O Projeto mostra o texto e o número
   antes e manda com o sim dele (o `execute_workflow` pede a aprovação dele a cada uso, DEC-057). A conferência de que o
   número está escrito na mensagem do Jean continua só pelo WhatsApp (DEC-147), onde o 17 lê a mensagem; no Projeto, a
-  aprovação de cada uso é a trava.
+  aprovação de cada uso é a trava. Além disso, pelo Projeto, o banco recusa um número que apareceu numa conversa
+  (`numero_de_conversa`, como na missão nova): um número citado por um contato só recebe recado avulso pelo WhatsApp
+  do Jean, onde o 17 confere que ele o escreveu.
 - **O resto é o de sempre** (DEC-125): um número de cada vez, só com a secretária ligada, nunca para quem pediu para
   sair, para a lista dos que ela não responde ou para quem está noutra missão aberta; o contato entra na secretária com
   a origem "indicação do Jean", e o detalhe diz por onde o Jean pediu ("pelo Projeto" ou "pelo WhatsApp dele"),
@@ -731,6 +733,8 @@ mensagens que o citam.
 - O teste `testes/n8n/pesquisa.mjs` confere; o teste 27 da etapa 6 é o do Jean.
 
 ## DEC-125 — O recado avulso a um número novo, pelo WhatsApp do Jean
+
+Ajustada pela DEC-147 (o número só como o Jean o escreveu) e pela DEC-169 (também pelo Projeto).
 
 02/12/2026. Pedido do Jean: "manda pro 11 9xxxx-xxxx dizendo que..." para alguém que não está em nenhuma missão.
 

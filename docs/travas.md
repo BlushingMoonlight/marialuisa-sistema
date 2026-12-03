@@ -451,10 +451,13 @@ a marca de texto de terceiro; e no estado que vai à IA das ordens, só a hora e
 conversas na secretária só tem os estados `respondeu` e `precisa_do_jean`. O teste `22_secretaria.sql` confere. **O recado avulso do Jean** (DEC-125) é a única exceção ao "só nasce quando a
 pessoa escreve": o contato nasce com a origem `indicacao_jean` e a base legal, por um número que o Jean escreveu (o 17
 confere que o número, com o DDD e válido, está escrito na mensagem dele, num trecho só, e que não é o número dele; o mesmo vale para a lista dos que ela não responde, DEC-147), com o sim dele, um de cada vez; nunca de quem pediu para sair, da lista dos que ela não responde ou de outra missão aberta
-(`ml.preparar_recado_avulso`, o teste `31_recado_avulso.sql`). Pelo Projeto (DEC-169), o mesmo comando, só com o número
-que o Jean escreveu na conversa, nunca um de texto de terceiro (trava 23), e com a aprovação dele a cada uso do
-`execute_workflow` (DEC-057); o detalhe da origem diz "pelo Projeto", marcado pelo 10 pelo gatilho que rodou, nunca
-pelo pedido (o teste `47_recado_pelo_projeto.sql`).
+(`ml.preparar_recado_avulso`, o teste `31_recado_avulso.sql`). Pelo Projeto (DEC-169), o mesmo comando, com a instrução de
+usar só o número que o Jean escreveu na conversa, nunca um de texto de terceiro (trava 23). O servidor **não** confere
+no Projeto que o número foi escrito pelo Jean (ele não vê a conversa do Projeto): a trava é a aprovação dele a cada uso
+do `execute_workflow` (DEC-057), que mostra o número, e o banco recusa, pelo Projeto, um número que apareceu numa
+conversa (`numero_de_conversa`, `ml.numeros_citados`). O detalhe da origem diz "pelo Projeto", marcado pelo 10 pelo
+gatilho que rodou, nunca pelo pedido. O teste `47_recado_pelo_projeto.sql` confere o detalhe e a recusa do número de
+conversa.
 
 **40. Sem Google no n8n: a agenda do Jean só pelo Projeto** (DEC-114, ADR 0009). O n8n dela não tem credencial nem
 integração do Google, nem Google Cloud: o `regras_n8n.mjs` reprova qualquer endereço do Google e qualquer credencial do
