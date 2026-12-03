@@ -1,13 +1,9 @@
 {
+  "id": "NCA8RAxlYeoWqR0O",
   "name": "13 - Comandos - Parar tudo",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Parar tudo (comando 13)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe \"ligado\": sim ou não.\n\nml.parar_tudo liga ou desliga a parada geral (trava 13): ligada, nada sai da fila. Outro valor é recusado (ligado_invalido). O \"parar tudo\" de reserva, sem o n8n, é desconectar o número no aparelho dela (trava 13).\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
-        "height": 320,
-        "width": 480
-      },
       "id": "90e543f5-b525-4bef-b6db-f9f426bc9315",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,28 +11,30 @@
       "position": [
         -280,
         -200
-      ]
+      ],
+      "parameters": {
+        "content": "## Parar tudo (comando 13)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe \"ligado\": sim ou não.\n\nml.parar_tudo liga ou desliga a parada geral (trava 13): ligada, nada sai da fila. Outro valor é recusado (ligado_invalido). O \"parar tudo\" de reserva, sem o n8n, é desconectar o número no aparelho dela (trava 13).\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
+        "height": 320,
+        "width": 480
+      }
     },
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "caminho-guardado-no-bitwarden",
-        "options": {}
-      },
       "id": "d5fb124e-4b22-4900-bcb3-04a45bf60bc2",
       "name": "Receber o comando",
+      "webhookId": "eacb6d12-98f0-4f53-88f6-6fa078ebaa31",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         300
       ],
-      "webhookId": "eacb6d12-98f0-4f53-88f6-6fa078ebaa31"
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst simNao = v => (v === true || v === 'true' || v === 'sim' ? 'true' : (v === false || v === 'false' || v === 'não' || v === 'nao' ? 'false' : ''));\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nreturn [{ json: { ligado: simNao(b.ligado) } }];\n"
-      },
       "id": "43d6ec08-bbd1-4354-93a8-700c88bbe130",
       "name": "Preparar o pedido",
       "type": "n8n-nodes-base.code",
@@ -44,16 +42,12 @@
       "position": [
         220,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst simNao = v => (v === true || v === 'true' || v === 'sim' ? 'true' : (v === false || v === 'false' || v === 'não' || v === 'nao' ? 'false' : ''));\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nreturn [{ json: { ligado: simNao(b.ligado) } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT CASE WHEN $1 IN ('true', 'false') THEN ml.parar_tudo($1::boolean) ELSE ml.recusar_comando('parar_tudo', NULL, 'ligado_invalido') END AS r;",
-        "options": {
-          "queryReplacement": "={{ [ $json.ligado ] }}"
-        }
-      },
       "id": "bbb53348-b505-4323-8a40-b6626b45d68b",
       "name": "Ligar ou desligar",
       "type": "n8n-nodes-base.postgres",
@@ -62,6 +56,13 @@
         440,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT CASE WHEN $1 IN ('true', 'false') THEN ml.parar_tudo($1::boolean) ELSE ml.recusar_comando('parar_tudo', NULL, 'ligado_invalido') END AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.ligado ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -70,6 +71,14 @@
       }
     },
     {
+      "id": "e38477ac-0531-4065-a17b-31d8ffea4424",
+      "name": "Receber do 17",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        520
+      ],
       "parameters": {
         "workflowInputs": {
           "values": [
@@ -79,15 +88,7 @@
             }
           ]
         }
-      },
-      "id": "e38477ac-0531-4065-a17b-31d8ffea4424",
-      "name": "Receber do 17",
-      "type": "n8n-nodes-base.executeWorkflowTrigger",
-      "typeVersion": 1.1,
-      "position": [
-        0,
-        520
-      ]
+      }
     }
   ],
   "connections": {
@@ -126,13 +127,13 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
-    "timezone": "America/Sao_Paulo",
-    "availableInMCP": true,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
     "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "availableInMCP": true,
     "callerPolicy": "workflowsFromSameOwner"
   }
 }

@@ -1,13 +1,9 @@
 {
+  "id": "u33RBkwb5THHrZ3a",
   "name": "16 - Comandos - Números que ela não responde",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Números que ela não responde (comando 16)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (e, na entrega seguinte, pelo 17, com a ordem do Jean confirmada pelo código). Recebe a ação (incluir ou tirar), o número e um rótulo curto.\n\nO banco normaliza o número e o do Jean; aqui saem os HMACs e os 4 últimos dígitos. ml.mudar_nao_responder recusa o número do Jean e, sem ele, recusa tudo (trava 28, DEC-060). Só este workflow cita a lista.\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
-        "height": 320,
-        "width": 480
-      },
       "id": "95424b7a-d2f3-40b1-922b-910daf62f2c0",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,28 +11,30 @@
       "position": [
         -280,
         -200
-      ]
+      ],
+      "parameters": {
+        "content": "## Números que ela não responde (comando 16)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (e, na entrega seguinte, pelo 17, com a ordem do Jean confirmada pelo código). Recebe a ação (incluir ou tirar), o número e um rótulo curto.\n\nO banco normaliza o número e o do Jean; aqui saem os HMACs e os 4 últimos dígitos. ml.mudar_nao_responder recusa o número do Jean e, sem ele, recusa tudo (trava 28, DEC-060). Só este workflow cita a lista.\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
+        "height": 320,
+        "width": 480
+      }
     },
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "caminho-guardado-no-bitwarden",
-        "options": {}
-      },
       "id": "264a8b38-f088-4826-97ea-c4219d322f3c",
       "name": "Receber o comando",
+      "webhookId": "2ff1e331-1e0a-4896-b4e4-f6c7951cae05",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         300
       ],
-      "webhookId": "2ff1e331-1e0a-4896-b4e4-f6c7951cae05"
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nreturn [{ json: { acao: texto(b.acao, 20).trim().toLowerCase(), numero: texto(b.numero, 60), rotulo: texto(b.rotulo, 40) } }];\n"
-      },
       "id": "902ffc26-c826-4a28-9d71-2b88e82cb092",
       "name": "Preparar o pedido",
       "type": "n8n-nodes-base.code",
@@ -44,16 +42,12 @@
       "position": [
         220,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nreturn [{ json: { acao: texto(b.acao, 20).trim().toLowerCase(), numero: texto(b.numero, 60), rotulo: texto(b.rotulo, 40) } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.normalizar_numero($1) AS numero, ml.normalizar_numero($2) AS jean;",
-        "options": {
-          "queryReplacement": "={{ [ $json.numero, $env.ML_JEAN_WHATSAPP || '' ] }}"
-        }
-      },
       "id": "ac35f53c-d5b6-4b16-a598-29257a2c1be8",
       "name": "Normalizar os números",
       "type": "n8n-nodes-base.postgres",
@@ -62,6 +56,13 @@
         440,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.normalizar_numero($1) AS numero, ml.normalizar_numero($2) AS jean;",
+        "options": {
+          "queryReplacement": "={{ [ $json.numero, $env.ML_JEAN_WHATSAPP || '' ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -70,9 +71,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// O HMAC do número e o do Jean, com a chave do servidor (trava 1), e os 4 últimos dígitos, que a \"Ler estado\" mostra.\n// Sem o número do Jean, o HMAC dele vai vazio e o banco recusa tudo (trava 28).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\nconst p = $('Preparar o pedido').first().json;\nconst n = $input.first().json;\nreturn [{ json: { acao: p.acao, hmac: h(n.numero), final: n.numero ? String(n.numero).slice(-4) : '', rotulo: p.rotulo, hmac_jean: h(n.jean) } }];\n"
-      },
       "id": "146aec5a-50a0-4152-907b-ca870d713637",
       "name": "Calcular o HMAC",
       "type": "n8n-nodes-base.code",
@@ -80,16 +78,12 @@
       "position": [
         660,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O HMAC do número e o do Jean, com a chave do servidor (trava 1), e os 4 últimos dígitos, que a \"Ler estado\" mostra.\n// Sem o número do Jean, o HMAC dele vai vazio e o banco recusa tudo (trava 28).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\nconst p = $('Preparar o pedido').first().json;\nconst n = $input.first().json;\nreturn [{ json: { acao: p.acao, hmac: h(n.numero), final: n.numero ? String(n.numero).slice(-4) : '', rotulo: p.rotulo, hmac_jean: h(n.jean) } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.mudar_nao_responder($1, $2, $3, $4, $5) AS r;",
-        "options": {
-          "queryReplacement": "={{ [ $json.acao, $json.hmac, $json.final, $json.rotulo, $json.hmac_jean ] }}"
-        }
-      },
       "id": "d49ac18b-8166-40b0-aa0a-89fca4a18f83",
       "name": "Mudar a lista",
       "type": "n8n-nodes-base.postgres",
@@ -98,6 +92,13 @@
         880,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.mudar_nao_responder($1, $2, $3, $4, $5) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.acao, $json.hmac, $json.final, $json.rotulo, $json.hmac_jean ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -106,6 +107,14 @@
       }
     },
     {
+      "id": "807c6c5f-fcd3-4ea0-98a6-8e382dfb8a6e",
+      "name": "Receber do 17",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        520
+      ],
       "parameters": {
         "workflowInputs": {
           "values": [
@@ -115,15 +124,7 @@
             }
           ]
         }
-      },
-      "id": "807c6c5f-fcd3-4ea0-98a6-8e382dfb8a6e",
-      "name": "Receber do 17",
-      "type": "n8n-nodes-base.executeWorkflowTrigger",
-      "typeVersion": 1.1,
-      "position": [
-        0,
-        520
-      ]
+      }
     }
   ],
   "connections": {
@@ -184,13 +185,13 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
-    "timezone": "America/Sao_Paulo",
-    "availableInMCP": true,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
     "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "availableInMCP": true,
     "callerPolicy": "workflowsFromSameOwner"
   }
 }

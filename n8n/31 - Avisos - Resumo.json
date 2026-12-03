@@ -1,13 +1,9 @@
 {
+  "id": "aEITZ6ZbQutg8HlM",
   "name": "31 - Avisos - Resumo",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Resumo (31)\n\nDe hora em hora (no minuto 5). ml.missoes_para_resumo: as missões em que o Jean pediu resumo (na preferência de aviso, pelo \"criar missão\" ou pelo \"mudar avisos\": \"resumo às 18h\"; sem \"às\" e a hora, às 18h; \"sem resumo\" não pede), na hora escolhida, uma vez por dia.\n\nO aviso (30) leva só a contagem por estado (a contatar, contatados, responderam, com proposta, querem fechar, precisam de você, sem resposta, saíram) e as mensagens retidas em 24 horas; nunca texto de conversa (DEC-023, DEC-088).",
-        "height": 280,
-        "width": 520
-      },
       "id": "3e0421c5-71ab-48c5-b8c3-6df612d32d0a",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,9 +11,22 @@
       "position": [
         -320,
         -260
-      ]
+      ],
+      "parameters": {
+        "content": "## Resumo (31)\n\nDe hora em hora (no minuto 5). ml.missoes_para_resumo: as missões em que o Jean pediu resumo (na preferência de aviso, pelo \"criar missão\" ou pelo \"mudar avisos\": \"resumo às 18h\"; sem \"às\" e a hora, às 18h; \"sem resumo\" não pede), na hora escolhida, uma vez por dia.\n\nO aviso (30) leva só a contagem por estado (a contatar, contatados, responderam, com proposta, querem fechar, precisam de você, sem resposta, saíram) e as mensagens retidas em 24 horas; nunca texto de conversa (DEC-023, DEC-088).",
+        "height": 280,
+        "width": 520
+      }
     },
     {
+      "id": "c68c85e5-658f-40ab-a06a-218cf6dc9f51",
+      "name": "De hora em hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -28,22 +37,9 @@
             }
           ]
         }
-      },
-      "id": "c68c85e5-658f-40ab-a06a-218cf6dc9f51",
-      "name": "De hora em hora",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        300
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT * FROM ml.missoes_para_resumo();",
-        "options": {}
-      },
       "id": "0a792457-54cb-4063-bdac-7ebb572cd2fa",
       "name": "Ver quem pediu resumo",
       "type": "n8n-nodes-base.postgres",
@@ -52,6 +48,11 @@
         220,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM ml.missoes_para_resumo();",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -60,6 +61,14 @@
       }
     },
     {
+      "id": "c1fb7d3e-1d50-4bba-bccc-9d5d2a745bed",
+      "name": "Tem alguma?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -83,17 +92,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "c1fb7d3e-1d50-4bba-bccc-9d5d2a745bed",
-      "name": "Tem alguma?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        440,
-        300
-      ]
+      }
     },
     {
+      "id": "93277fef-3995-4623-8000-e5fb531686d0",
+      "name": "Mandar o resumo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        280
+      ],
       "parameters": {
         "mode": "each",
         "source": "database",
@@ -145,15 +154,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "93277fef-3995-4623-8000-e5fb531686d0",
-      "name": "Mandar o resumo",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        660,
-        280
-      ]
+      }
     }
   ],
   "connections": {
@@ -193,12 +194,12 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
     "timezone": "America/Sao_Paulo",
-    "availableInMCP": false,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "executionOrder": "v1",
+    "availableInMCP": false
   }
 }

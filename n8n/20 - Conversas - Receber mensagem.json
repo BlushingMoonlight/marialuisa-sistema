@@ -1,13 +1,9 @@
 {
+  "id": "GnzJ3UboZ4LMwvdm",
   "name": "20 - Conversas - Receber mensagem",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Receber mensagem (20)\n\nRecebe o webhook da instância **maria-luisa** na Evolution (só o evento de mensagem nova). O caminho é o segredo (DEC-047, DEC-071), e o nome da instância também é conferido.\n\n1. Fica só o que o fluxo usa: quem escreveu, a conversa (num grupo, o grupo), o tipo e o texto.\n2. O banco normaliza os números; aqui saem os HMACs (trava 1).\n3. **O número do Jean** (só o exato, em conversa individual) não vai às conversas: vai ao 17, as ordens dele (DEC-061, DEC-085).\n4. ml.receber_e_atender decide, na ordem do fluxo: a lista dos que ela não responde, o opt-out, o contato de missão e as palavras fixas. Com a secretária ligada, quem escreve de fora (fora de grupo) vira contato dela, a qualquer hora (DEC-110). O áudio de um contato é transcrito pela OpenAI e volta.\n5. Depois: a confirmação do opt-out (fora da fila), o 21 (a IA) ou o aviso ao Jean (30).\n\nNão guarda execução: o texto fica só no banco, 6 meses.\n\nO contato só com o LID (DEC-120): sem o telefone, o 20 casa o LID com o contato que o 22 guardou num envio (ml.numero_pelo_lid) e segue como sempre (a saída vale); sem casar, o Jean recebe o aviso uma vez por dia por LID (ml.avisar_sem_numero).",
-        "height": 360,
-        "width": 520
-      },
       "id": "5b3b8420-c84e-48c6-b0bb-dea17756a937",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,28 +11,30 @@
       "position": [
         -320,
         -260
-      ]
+      ],
+      "parameters": {
+        "content": "## Receber mensagem (20)\n\nRecebe o webhook da instância **maria-luisa** na Evolution (só o evento de mensagem nova). O caminho é o segredo (DEC-047, DEC-071), e o nome da instância também é conferido.\n\n1. Fica só o que o fluxo usa: quem escreveu, a conversa (num grupo, o grupo), o tipo e o texto.\n2. O banco normaliza os números; aqui saem os HMACs (trava 1).\n3. **O número do Jean** (só o exato, em conversa individual) não vai às conversas: vai ao 17, as ordens dele (DEC-061, DEC-085).\n4. ml.receber_e_atender decide, na ordem do fluxo: a lista dos que ela não responde, o opt-out, o contato de missão e as palavras fixas. Com a secretária ligada, quem escreve de fora (fora de grupo) vira contato dela, a qualquer hora (DEC-110). O áudio de um contato é transcrito pela OpenAI e volta.\n5. Depois: a confirmação do opt-out (fora da fila), o 21 (a IA) ou o aviso ao Jean (30).\n\nNão guarda execução: o texto fica só no banco, 6 meses.\n\nO contato só com o LID (DEC-120): sem o telefone, o 20 casa o LID com o contato que o 22 guardou num envio (ml.numero_pelo_lid) e segue como sempre (a saída vale); sem casar, o Jean recebe o aviso uma vez por dia por LID (ml.avisar_sem_numero).",
+        "height": 360,
+        "width": 520
+      }
     },
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "caminho-guardado-no-bitwarden",
-        "options": {}
-      },
       "id": "865c5669-6a4e-4c3a-8bae-2565a4af24f3",
       "name": "Receber da Evolution",
+      "webhookId": "82a65c9a-f77d-4997-a802-e76acf2b649d",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         300
       ],
-      "webhookId": "82a65c9a-f77d-4997-a802-e76acf2b649d"
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O que a Evolution mandou: só o evento de mensagem nova da instância maria-luisa (DEC-047). Fica só o que o fluxo\n// usa; o resto sai. O caminho deste Webhook é o segredo (DEC-071); o nome da instância também é conferido.\nconst b = (($input.first().json || {}).body) || {};\nif (b.event !== 'messages.upsert' || b.instance !== 'maria-luisa') return [];\nconst d = b.data || {};\nconst key = d.key || {};\nif (key.fromMe === true || typeof key.remoteJid !== 'string') return [];\nconst jid = key.remoteJid;\nif (!/@(s\\.whatsapp\\.net|g\\.us|lid)$/.test(jid)) return [];          // status, canal e lista de transmissão: fora\nconst grupo = jid.endsWith('@g.us');\nconst tel = j => (typeof j === 'string' && /@s\\.whatsapp\\.net$/.test(j) ? j.split('@')[0].split(':')[0] : '');\n// O telefone de quem escreveu. Com o identificador interno (LID), vale só o telefone que a Evolution mandar junto;\n// sem ele, a mensagem não vai à IA (DEC-061).\nconst quem = grupo ? [key.participant, key.participantPn, key.participantAlt, key.senderPn] : [jid, key.senderPn, key.remoteJidAlt];\nconst pessoa = quem.map(tel).find(Boolean) || '';\nconst msg = d.message || {};\nlet tipo = 'texto', texto = '';\nif (typeof msg.conversation === 'string') texto = msg.conversation;\nelse if (msg.extendedTextMessage && typeof msg.extendedTextMessage.text === 'string') texto = msg.extendedTextMessage.text;\nelse if (msg.imageMessage) { tipo = 'foto'; texto = String(msg.imageMessage.caption || ''); }\nelse if (msg.audioMessage) tipo = 'audio';\nelse return [];                                                          // figurinha, vídeo, documento, reação: fora\ntexto = texto.slice(0, 20000);\n// A foto e o áudio vêm em base64 (o webhook da instância com \"Base64\" ligado). A foto vai à IA até uns 5 MB (o limite\n// da API); o áudio, até uns 10 MB.\nconst limite = tipo === 'foto' ? 6800000 : 14000000;\nconst base64 = typeof msg.base64 === 'string' && msg.base64.length <= limite ? msg.base64 : '';\nconst mime = String((msg.imageMessage || msg.audioMessage || {}).mimetype || '').split(';')[0].trim();\n// E os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\n// Encaminhada: para o Jean, não é ordem (trava 23). O texto citado numa resposta não entra: fica só o texto dele.\nconst ctx = (msg.extendedTextMessage || msg.imageMessage || msg.audioMessage || {}).contextInfo || d.contextInfo || {};\nconst encaminhado = ctx.isForwarded === true;\n// O nome que a pessoa pôs no WhatsApp, só para o contato da secretária (DEC-110).\nconst nome = String(d.pushName || '').replace(/[\\u0000-\\u001f]/g, ' ').trim().slice(0, 80);\n// O LID (o identificador interno do WhatsApp), quando a conversa vem só com ele, sem o telefone: o 20 casa o contato\n// pelo LID que o 22 guardou num envio (DEC-120).\nconst lid = !grupo && jid.endsWith('@lid') ? jid.split('@')[0].split(':')[0] : '';\nreturn [{ json: { encaminhado, citados: doTexto(texto), grupo, conversa: grupo ? jid : pessoa, pessoa, nome, tipo, texto, base64, mime, lid, jid } }];\n"
-      },
       "id": "d42237b1-60dd-41bc-b992-7378f338f640",
       "name": "Ler a mensagem",
       "type": "n8n-nodes-base.code",
@@ -44,16 +42,12 @@
       "position": [
         220,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O que a Evolution mandou: só o evento de mensagem nova da instância maria-luisa (DEC-047). Fica só o que o fluxo\n// usa; o resto sai. O caminho deste Webhook é o segredo (DEC-071); o nome da instância também é conferido.\nconst b = (($input.first().json || {}).body) || {};\nif (b.event !== 'messages.upsert' || b.instance !== 'maria-luisa') return [];\nconst d = b.data || {};\nconst key = d.key || {};\nif (key.fromMe === true || typeof key.remoteJid !== 'string') return [];\nconst jid = key.remoteJid;\nif (!/@(s\\.whatsapp\\.net|g\\.us|lid)$/.test(jid)) return [];          // status, canal e lista de transmissão: fora\nconst grupo = jid.endsWith('@g.us');\nconst tel = j => (typeof j === 'string' && /@s\\.whatsapp\\.net$/.test(j) ? j.split('@')[0].split(':')[0] : '');\n// O telefone de quem escreveu. Com o identificador interno (LID), vale só o telefone que a Evolution mandar junto;\n// sem ele, a mensagem não vai à IA (DEC-061).\nconst quem = grupo ? [key.participant, key.participantPn, key.participantAlt, key.senderPn] : [jid, key.senderPn, key.remoteJidAlt];\nconst pessoa = quem.map(tel).find(Boolean) || '';\nconst msg = d.message || {};\nlet tipo = 'texto', texto = '';\nif (typeof msg.conversation === 'string') texto = msg.conversation;\nelse if (msg.extendedTextMessage && typeof msg.extendedTextMessage.text === 'string') texto = msg.extendedTextMessage.text;\nelse if (msg.imageMessage) { tipo = 'foto'; texto = String(msg.imageMessage.caption || ''); }\nelse if (msg.audioMessage) tipo = 'audio';\nelse return [];                                                          // figurinha, vídeo, documento, reação: fora\ntexto = texto.slice(0, 20000);\n// A foto e o áudio vêm em base64 (o webhook da instância com \"Base64\" ligado). A foto vai à IA até uns 5 MB (o limite\n// da API); o áudio, até uns 10 MB.\nconst limite = tipo === 'foto' ? 6800000 : 14000000;\nconst base64 = typeof msg.base64 === 'string' && msg.base64.length <= limite ? msg.base64 : '';\nconst mime = String((msg.imageMessage || msg.audioMessage || {}).mimetype || '').split(';')[0].trim();\n// E os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\n// Encaminhada: para o Jean, não é ordem (trava 23). O texto citado numa resposta não entra: fica só o texto dele.\nconst ctx = (msg.extendedTextMessage || msg.imageMessage || msg.audioMessage || {}).contextInfo || d.contextInfo || {};\nconst encaminhado = ctx.isForwarded === true;\n// O nome que a pessoa pôs no WhatsApp, só para o contato da secretária (DEC-110).\nconst nome = String(d.pushName || '').replace(/[\\u0000-\\u001f]/g, ' ').trim().slice(0, 80);\n// O LID (o identificador interno do WhatsApp), quando a conversa vem só com ele, sem o telefone: o 20 casa o contato\n// pelo LID que o 22 guardou num envio (DEC-120).\nconst lid = !grupo && jid.endsWith('@lid') ? jid.split('@')[0].split(':')[0] : '';\nreturn [{ json: { encaminhado, citados: doTexto(texto), grupo, conversa: grupo ? jid : pessoa, pessoa, nome, tipo, texto, base64, mime, lid, jid } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- O número do WhatsApp vem completo, com o país: com o \"+\", o de fora do Brasil também é reconhecido (DEC-148).\nSELECT ml.normalizar_numero($1) AS pessoa, ml.normalizar_numero($2) AS jean, COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text($3::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
-        "options": {
-          "queryReplacement": "={{ [ (String($json.pessoa || '').replace(/\\D/g, '').length >= 8 ? '+' + String($json.pessoa).replace(/\\D/g, '') : $json.pessoa), $env.ML_JEAN_WHATSAPP || '', JSON.stringify($json.citados) ] }}"
-        }
-      },
       "id": "2ff559be-e6b6-4c07-aef7-56658cf45bdb",
       "name": "Normalizar os números",
       "type": "n8n-nodes-base.postgres",
@@ -62,6 +56,13 @@
         440,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O número do WhatsApp vem completo, com o país: com o \"+\", o de fora do Brasil também é reconhecido (DEC-148).\nSELECT ml.normalizar_numero($1) AS pessoa, ml.normalizar_numero($2) AS jean, COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text($3::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
+        "options": {
+          "queryReplacement": "={{ [ (String($json.pessoa || '').replace(/\\D/g, '').length >= 8 ? '+' + String($json.pessoa).replace(/\\D/g, '') : $json.pessoa), $env.ML_JEAN_WHATSAPP || '', JSON.stringify($json.citados) ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -70,9 +71,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// O HMAC de quem escreveu, da conversa (num grupo, o grupo) e dos números citados, com a chave do servidor (trava 1).\n// O papel do Jean vem só da comparação exata, em conversa individual (DEC-061).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\nconst l = $('Ler a mensagem').first().json;\nconst n = $input.first().json;\nconst conversa = l.grupo ? l.conversa : (n.pessoa || '');\nreturn [{ json: {\n  eh_jean: !l.grupo && !!n.pessoa && !!n.jean && n.pessoa === n.jean,\n  sem_numero: !conversa,\n  hmac_pessoa: h(n.pessoa), hmac_conversa: h(conversa), grupo: l.grupo ? 'true' : 'false', tipo: l.tipo, texto: l.texto,\n  citados: JSON.stringify((n.citados || []).filter(Boolean).map(h)),\n  // O LID, embaralhado do mesmo jeito que no 22 (com o prefixo lid:), para casar com o contato (DEC-120).\n  hmac_lid: l.lid ? h('lid:' + l.lid) : '',\n} }];\n"
-      },
       "id": "f77b6c89-6e4f-4c26-b3f8-5defe906e784",
       "name": "Calcular o HMAC",
       "type": "n8n-nodes-base.code",
@@ -80,9 +78,20 @@
       "position": [
         660,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O HMAC de quem escreveu, da conversa (num grupo, o grupo) e dos números citados, com a chave do servidor (trava 1).\n// O papel do Jean vem só da comparação exata, em conversa individual (DEC-061).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\nconst l = $('Ler a mensagem').first().json;\nconst n = $input.first().json;\nconst conversa = l.grupo ? l.conversa : (n.pessoa || '');\nreturn [{ json: {\n  eh_jean: !l.grupo && !!n.pessoa && !!n.jean && n.pessoa === n.jean,\n  sem_numero: !conversa,\n  hmac_pessoa: h(n.pessoa), hmac_conversa: h(conversa), grupo: l.grupo ? 'true' : 'false', tipo: l.tipo, texto: l.texto,\n  citados: JSON.stringify((n.citados || []).filter(Boolean).map(h)),\n  // O LID, embaralhado do mesmo jeito que no 22 (com o prefixo lid:), para casar com o contato (DEC-120).\n  hmac_lid: l.lid ? h('lid:' + l.lid) : '',\n} }];\n"
+      }
     },
     {
+      "id": "2d7547b1-3afc-4711-8ff6-b096d0e6e84a",
+      "name": "Segue para as conversas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -106,17 +115,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "2d7547b1-3afc-4711-8ff6-b096d0e6e84a",
-      "name": "Segue para as conversas?",
+      }
+    },
+    {
+      "id": "4e090503-19e9-4650-a90d-84813c85b9a2",
+      "name": "Sem o número?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        880,
-        300
-      ]
-    },
-    {
+        1100,
+        560
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -140,17 +149,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "4e090503-19e9-4650-a90d-84813c85b9a2",
-      "name": "Sem o número?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1100,
-        560
-      ]
+      }
     },
     {
+      "id": "a763ba6e-3360-4376-937c-7a6504b2ab35",
+      "name": "Avisar: sem o número",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        560
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -202,24 +211,9 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "a763ba6e-3360-4376-937c-7a6504b2ab35",
-      "name": "Avisar: sem o número",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1320,
-        560
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.receber_e_atender($1, $2, $3::boolean, NULLIF($4, ''), $5, ARRAY(SELECT jsonb_array_elements_text($6::jsonb)), NULLIF($7, ''), NULLIF($8, '')) AS r;",
-        "options": {
-          "queryReplacement": "={{ [ $json.hmac_pessoa, $json.hmac_conversa, $json.grupo, $json.texto, $json.tipo, $json.citados, String($('Normalizar os números').first().json.pessoa || ''), $('Ler a mensagem').first().json.nome ] }}"
-        }
-      },
       "id": "5f6d1a46-3b51-46a6-9a36-8c8b8fa6eb8d",
       "name": "Decidir",
       "type": "n8n-nodes-base.postgres",
@@ -228,6 +222,13 @@
         1100,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.receber_e_atender($1, $2, $3::boolean, NULLIF($4, ''), $5, ARRAY(SELECT jsonb_array_elements_text($6::jsonb)), NULLIF($7, ''), NULLIF($8, '')) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.hmac_pessoa, $json.hmac_conversa, $json.grupo, $json.texto, $json.tipo, $json.citados, String($('Normalizar os números').first().json.pessoa || ''), $('Ler a mensagem').first().json.nome ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -236,6 +237,14 @@
       }
     },
     {
+      "id": "44735244-8aa5-4739-86d3-b586cc595c67",
+      "name": "Transcrever?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -259,20 +268,9 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "44735244-8aa5-4739-86d3-b586cc595c67",
-      "name": "Transcrever?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        0
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O áudio vira arquivo para a transcrição da OpenAI (DEC-055); ele não é guardado em lugar nenhum.\nconst l = $('Ler a mensagem').first().json;\nconst ext = /mp4|m4a|aac/.test(l.mime) ? 'm4a' : (/mpeg|mp3/.test(l.mime) ? 'mp3' : 'ogg');\nreturn [{ json: {}, binary: { audio: { data: l.base64, mimeType: l.mime || 'audio/ogg', fileName: 'audio.' + ext } } }];\n"
-      },
       "id": "b02c2e17-91bf-4f0e-bbeb-1ee386efae36",
       "name": "Preparar o áudio",
       "type": "n8n-nodes-base.code",
@@ -280,9 +278,20 @@
       "position": [
         1540,
         -100
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O áudio vira arquivo para a transcrição da OpenAI (DEC-055); ele não é guardado em lugar nenhum.\nconst l = $('Ler a mensagem').first().json;\nconst ext = /mp4|m4a|aac/.test(l.mime) ? 'm4a' : (/mpeg|mp3/.test(l.mime) ? 'mp3' : 'ogg');\nreturn [{ json: {}, binary: { audio: { data: l.base64, mimeType: l.mime || 'audio/ogg', fileName: 'audio.' + ext } } }];\n"
+      }
     },
     {
+      "id": "89da5a90-8bd4-46c5-8aaf-0abf30bd8092",
+      "name": "Áudio sem o arquivo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -200
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -306,17 +315,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "89da5a90-8bd4-46c5-8aaf-0abf30bd8092",
-      "name": "Áudio sem o arquivo?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        -200
-      ]
+      }
     },
     {
+      "id": "a9c9bdf8-8a7c-4d6a-b192-9b0c063ff70a",
+      "name": "Avisar: áudio sem o arquivo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        -220
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -368,17 +377,19 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "a9c9bdf8-8a7c-4d6a-b192-9b0c063ff70a",
-      "name": "Avisar: áudio sem o arquivo",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1540,
-        -220
-      ]
+      }
     },
     {
+      "id": "063cc25a-f50c-4a5b-833c-7e2f2eff2e3e",
+      "name": "Transcrever o áudio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1760,
+        -100
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.openai.com/v1/audio/transcriptions",
@@ -409,27 +420,14 @@
           "timeout": 60000
         }
       },
-      "id": "063cc25a-f50c-4a5b-833c-7e2f2eff2e3e",
-      "name": "Transcrever o áudio",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1760,
-        -100
-      ],
       "credentials": {
         "openAiApi": {
           "id": "bYjOseVJUz0QM7em",
           "name": "OpenAI (áudio e reserva)"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O texto do áudio entra no lugar do texto; os números citados nele também contam (trava 9).\n// Os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nconst t = String(($input.first().json || {}).text || '').trim().slice(0, 20000);\n// O áudio que não deu para transcrever (a OpenAI fora, o áudio mudo) não se perde: entra com uma marca fixa, e a regra do\n// 21 diz o que fazer com ela (DEC-145).\nif (!t) return [{ json: { texto: '[áudio que não deu para ouvir]', numeros: '[]' } }];\nreturn [{ json: { texto: t, numeros: JSON.stringify(doTexto(t)) } }];\n"
-      },
       "id": "ca807cdb-1992-4483-881c-c38c5e6a8de3",
       "name": "Juntar o texto",
       "type": "n8n-nodes-base.code",
@@ -437,16 +435,12 @@
       "position": [
         1980,
         -100
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O texto do áudio entra no lugar do texto; os números citados nele também contam (trava 9).\n// Os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nconst t = String(($input.first().json || {}).text || '').trim().slice(0, 20000);\n// O áudio que não deu para transcrever (a OpenAI fora, o áudio mudo) não se perde: entra com uma marca fixa, e a regra do\n// 21 diz o que fazer com ela (DEC-145).\nif (!t) return [{ json: { texto: '[áudio que não deu para ouvir]', numeros: '[]' } }];\nreturn [{ json: { texto: t, numeros: JSON.stringify(doTexto(t)) } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text($1::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
-        "options": {
-          "queryReplacement": "={{ [ $json.numeros ] }}"
-        }
-      },
       "id": "8e1d6d54-5ad6-4ad6-a0ae-4cd77042168b",
       "name": "Normalizar os citados",
       "type": "n8n-nodes-base.postgres",
@@ -455,6 +449,13 @@
         2200,
         -100
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text($1::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
+        "options": {
+          "queryReplacement": "={{ [ $json.numeros ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -463,9 +464,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// O HMAC dos números citados no áudio; o resto vem do primeiro cálculo.\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\n// Quem veio só pelo LID segue com o número do contato que casou (DEC-120).\nlet antes = $('Calcular o HMAC').first().json;\ntry { if ($('Seguir com o contato do LID').isExecuted) antes = $('Seguir com o contato do LID').first().json; } catch (e) { /* segue com o primeiro cálculo */ }\nconst j = $('Juntar o texto').first().json;\nreturn [{ json: { ...antes, tipo: 'audio', texto: j.texto, citados: JSON.stringify(($input.first().json.citados || []).filter(Boolean).map(h)) } }];\n"
-      },
       "id": "3c890065-e3f1-44e8-92bc-1e1b13b1bcaa",
       "name": "Calcular o HMAC do áudio",
       "type": "n8n-nodes-base.code",
@@ -473,9 +471,20 @@
       "position": [
         2420,
         -100
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O HMAC dos números citados no áudio; o resto vem do primeiro cálculo.\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\n// Quem veio só pelo LID segue com o número do contato que casou (DEC-120).\nlet antes = $('Calcular o HMAC').first().json;\ntry { if ($('Seguir com o contato do LID').isExecuted) antes = $('Seguir com o contato do LID').first().json; } catch (e) { /* segue com o primeiro cálculo */ }\nconst j = $('Juntar o texto').first().json;\nreturn [{ json: { ...antes, tipo: 'audio', texto: j.texto, citados: JSON.stringify(($input.first().json.citados || []).filter(Boolean).map(h)) } }];\n"
+      }
     },
     {
+      "id": "5e8a3d98-6df9-4fbd-b249-93618bd9e06a",
+      "name": "Confirmar a saída?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        200
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -499,17 +508,18 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "5e8a3d98-6df9-4fbd-b249-93618bd9e06a",
-      "name": "Confirmar a saída?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        200
-      ]
+      }
     },
     {
+      "id": "2b91e6e2-6ce7-4f69-9d78-4570db9d4cdf",
+      "name": "Mandar a confirmação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1540,
+        180
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/message/sendText/maria-luisa",
@@ -522,23 +532,22 @@
           "timeout": 15000
         }
       },
-      "id": "2b91e6e2-6ce7-4f69-9d78-4570db9d4cdf",
-      "name": "Mandar a confirmação",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1540,
-        180
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "MABE8Sna1oYIz2zJ",
           "name": "Evolution (instância maria-luisa)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "926e3a83-2e66-4bab-9aff-2135d26a32a1",
+      "name": "Chamar a IA?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        400
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -562,17 +571,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "926e3a83-2e66-4bab-9aff-2135d26a32a1",
-      "name": "Chamar a IA?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        400
-      ]
+      }
     },
     {
+      "id": "42668595-5590-4858-8fc8-d615dee1dfd7",
+      "name": "Responder (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        380
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -644,17 +653,17 @@
         "options": {
           "waitForSubWorkflow": false
         }
-      },
-      "id": "42668595-5590-4858-8fc8-d615dee1dfd7",
-      "name": "Responder (21)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1540,
-        380
-      ]
+      }
     },
     {
+      "id": "63b9656a-8807-4c51-939e-66f71e99cd2c",
+      "name": "Avisar o Jean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        600
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -678,17 +687,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "63b9656a-8807-4c51-939e-66f71e99cd2c",
-      "name": "Avisar o Jean?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        600
-      ]
+      }
     },
     {
+      "id": "27f8466c-be69-426c-bea1-710f48166083",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        580
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -740,17 +749,17 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "27f8466c-be69-426c-bea1-710f48166083",
-      "name": "Avisar o Jean",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1540,
-        580
-      ]
+      }
     },
     {
+      "id": "68f9ac89-cf90-493e-99ab-513c5197de46",
+      "name": "É o Jean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        760
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -774,17 +783,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "68f9ac89-cf90-493e-99ab-513c5197de46",
-      "name": "É o Jean?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1100,
-        760
-      ]
+      }
     },
     {
+      "id": "3bd94d51-37ee-4e63-8231-e5d351898d4a",
+      "name": "Ordem do Jean (17)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        760
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -836,24 +845,9 @@
         "options": {
           "waitForSubWorkflow": false
         }
-      },
-      "id": "3bd94d51-37ee-4e63-8231-e5d351898d4a",
-      "name": "Ordem do Jean (17)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1320,
-        760
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.numero_pelo_lid(NULLIF($1, '')) AS numero, $1 AS hmac_lid;",
-        "options": {
-          "queryReplacement": "={{ [ $json.hmac_lid ] }}"
-        }
-      },
       "id": "0fff57be-7c1b-4d3d-b219-9beddd45b5b4",
       "name": "Casar pelo LID",
       "type": "n8n-nodes-base.postgres",
@@ -862,6 +856,13 @@
         1100,
         560
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.numero_pelo_lid(NULLIF($1, '')) AS numero, $1 AS hmac_lid;",
+        "options": {
+          "queryReplacement": "={{ [ $json.hmac_lid ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -870,6 +871,14 @@
       }
     },
     {
+      "id": "edbc992a-a2ea-47d2-bdb1-f389e7fe398b",
+      "name": "Casou com um contato?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        560
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -893,20 +902,9 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "edbc992a-a2ea-47d2-bdb1-f389e7fe398b",
-      "name": "Casou com um contato?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        560
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O contato que o LID casou: a mensagem segue como a de qualquer contato, com o número embaralhado dele (a saída, as\n// palavras fixas, a IA). A resposta vai pelo LID (a Evolution aceita o identificador da conversa no lugar do número).\nconst c = $('Calcular o HMAC').first().json;\nconst numero = String($input.first().json.numero || '');\nreturn [{ json: { ...c, hmac_pessoa: numero, hmac_conversa: numero, sem_numero: false } }];\n"
-      },
       "id": "a2b60688-b2b7-468c-9976-adfc1a8d9026",
       "name": "Seguir com o contato do LID",
       "type": "n8n-nodes-base.code",
@@ -914,16 +912,12 @@
       "position": [
         1540,
         500
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O contato que o LID casou: a mensagem segue como a de qualquer contato, com o número embaralhado dele (a saída, as\n// palavras fixas, a IA). A resposta vai pelo LID (a Evolution aceita o identificador da conversa no lugar do número).\nconst c = $('Calcular o HMAC').first().json;\nconst numero = String($input.first().json.numero || '');\nreturn [{ json: { ...c, hmac_pessoa: numero, hmac_conversa: numero, sem_numero: false } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.avisar_sem_numero(NULLIF($1, '')) AS avisar;",
-        "options": {
-          "queryReplacement": "={{ [ $json.hmac_lid ] }}"
-        }
-      },
       "id": "b6000e61-31a4-4f5f-9460-82c0c70136a9",
       "name": "Anotar o aviso do dia",
       "type": "n8n-nodes-base.postgres",
@@ -932,6 +926,13 @@
         1540,
         640
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.avisar_sem_numero(NULLIF($1, '')) AS avisar;",
+        "options": {
+          "queryReplacement": "={{ [ $json.hmac_lid ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -940,6 +941,14 @@
       }
     },
     {
+      "id": "eb1e87c6-9c45-4e7d-b9f8-5e6f26a57b3e",
+      "name": "Avisar hoje?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        640
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -963,15 +972,7 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "eb1e87c6-9c45-4e7d-b9f8-5e6f26a57b3e",
-      "name": "Avisar hoje?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1760,
-        640
-      ]
+      }
     }
   ],
   "connections": {
@@ -1277,12 +1278,12 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
     "timezone": "America/Sao_Paulo",
-    "availableInMCP": false,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "executionOrder": "v1",
+    "availableInMCP": false
   }
 }

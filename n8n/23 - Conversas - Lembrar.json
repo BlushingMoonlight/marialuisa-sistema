@@ -1,13 +1,9 @@
 {
+  "id": "FGnR5eaTK3Moxyxn",
   "name": "23 - Conversas - Lembrar",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato.\n\n**Ligado desde a DEC-084:** a IA anda pela OpenAI (a reserva) até a chave do Claude entrar.",
-        "height": 260,
-        "width": 520
-      },
       "id": "a09a3f07-4899-4ff3-865b-f71d570c356c",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,9 +11,22 @@
       "position": [
         -320,
         -260
-      ]
+      ],
+      "parameters": {
+        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato.\n\n**Ligado desde a DEC-084:** a IA anda pela OpenAI (a reserva) até a chave do Claude entrar.",
+        "height": 260,
+        "width": 520
+      }
     },
     {
+      "id": "f7054613-69de-4c2a-b78c-6ae753725259",
+      "name": "Todo dia às 10h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -29,22 +38,9 @@
             }
           ]
         }
-      },
-      "id": "f7054613-69de-4c2a-b78c-6ae753725259",
-      "name": "Todo dia às 10h",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        300
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT contato_id FROM ml.contatos_para_lembrar();",
-        "options": {}
-      },
       "id": "45ee2255-f42d-427b-a16e-73c6908192f5",
       "name": "Quem lembrar",
       "type": "n8n-nodes-base.postgres",
@@ -53,6 +49,11 @@
         220,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT contato_id FROM ml.contatos_para_lembrar();",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -61,6 +62,14 @@
       }
     },
     {
+      "id": "2abb02bd-702a-465c-bf84-51a021a1cff8",
+      "name": "Perguntar à IA (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        300
+      ],
       "parameters": {
         "mode": "each",
         "source": "database",
@@ -132,17 +141,17 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "2abb02bd-702a-465c-bf84-51a021a1cff8",
-      "name": "Perguntar à IA (21)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        440,
-        300
-      ]
+      }
     },
     {
+      "id": "6552d1cf-f206-43bc-9061-e5e0bafc760e",
+      "name": "Tem quem lembrar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        330,
+        460
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -166,15 +175,7 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "6552d1cf-f206-43bc-9061-e5e0bafc760e",
-      "name": "Tem quem lembrar?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        330,
-        460
-      ]
+      }
     }
   ],
   "connections": {
@@ -214,12 +215,12 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
     "timezone": "America/Sao_Paulo",
-    "availableInMCP": false,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "executionOrder": "v1",
+    "availableInMCP": false
   }
 }

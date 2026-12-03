@@ -1,13 +1,9 @@
 {
+  "id": "arqOU3OlMV2A5tu4",
   "name": "41 - Parecer - Vigiar prazos",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Vigiar prazos (41)\n\nDe hora em hora (no minuto 35). ml.vigiar_prazos:\n- quem recebeu e não respondeu até o prazo de decisão fica \"sem resposta\" (DEC-029, DEC-031);\n- a missão em andamento cujo prazo venceu, ou em que todos já têm resposta final, ganha o parecer (o 40).\n\n**Sem repetir:** nunca a missão que já está com o parecer pronto, nem com lote ainda na fila, nem a que teve o parecer pedido nas últimas 6 horas; depois de uma retomada, só quando o lote novo foi respondido (ou 2 dias depois dele, com o prazo vencido); no máximo duas tentativas automáticas por lote (DEC-088).",
-        "height": 300,
-        "width": 520
-      },
       "id": "e9241d7d-f243-4a19-bbc0-ded33cfd3867",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,9 +11,22 @@
       "position": [
         -320,
         -260
-      ]
+      ],
+      "parameters": {
+        "content": "## Vigiar prazos (41)\n\nDe hora em hora (no minuto 35). ml.vigiar_prazos:\n- quem recebeu e não respondeu até o prazo de decisão fica \"sem resposta\" (DEC-029, DEC-031);\n- a missão em andamento cujo prazo venceu, ou em que todos já têm resposta final, ganha o parecer (o 40).\n\n**Sem repetir:** nunca a missão que já está com o parecer pronto, nem com lote ainda na fila, nem a que teve o parecer pedido nas últimas 6 horas; depois de uma retomada, só quando o lote novo foi respondido (ou 2 dias depois dele, com o prazo vencido); no máximo duas tentativas automáticas por lote (DEC-088).",
+        "height": 300,
+        "width": 520
+      }
     },
     {
+      "id": "6a13245d-2c51-46da-a8ee-abb3d2ca7b8a",
+      "name": "De hora em hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -28,22 +37,9 @@
             }
           ]
         }
-      },
-      "id": "6a13245d-2c51-46da-a8ee-abb3d2ca7b8a",
-      "name": "De hora em hora",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        300
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT * FROM ml.vigiar_prazos();",
-        "options": {}
-      },
       "id": "01954786-cbe4-4336-b893-c7c5bb7b407e",
       "name": "Ver os prazos",
       "type": "n8n-nodes-base.postgres",
@@ -52,6 +48,11 @@
         220,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM ml.vigiar_prazos();",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -60,6 +61,14 @@
       }
     },
     {
+      "id": "4c765cb9-bfa8-4367-ba95-71cee3358030",
+      "name": "Tem alguma?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -83,17 +92,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "4c765cb9-bfa8-4367-ba95-71cee3358030",
-      "name": "Tem alguma?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        440,
-        300
-      ]
+      }
     },
     {
+      "id": "5c58f41d-a593-41a7-a246-8e60d1a8b944",
+      "name": "Montar o parecer (40)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        280
+      ],
       "parameters": {
         "mode": "each",
         "source": "database",
@@ -125,15 +134,7 @@
         "options": {
           "waitForSubWorkflow": false
         }
-      },
-      "id": "5c58f41d-a593-41a7-a246-8e60d1a8b944",
-      "name": "Montar o parecer (40)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        660,
-        280
-      ]
+      }
     }
   ],
   "connections": {
@@ -173,12 +174,12 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
     "timezone": "America/Sao_Paulo",
-    "availableInMCP": false,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "executionOrder": "v1",
+    "availableInMCP": false
   }
 }

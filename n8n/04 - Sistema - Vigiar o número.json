@@ -1,13 +1,9 @@
 {
+  "id": "E1ArwSszUZVlEUBm",
   "name": "04 - Sistema - Vigiar o número",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela se a instância **maria-luisa** está conectada, com o **token só da instância** (credencial Evolution (instância maria-luisa); nunca a chave geral, trava 17). Grava pela ml.conferir_numero: a resposta da Evolution vale na hora; sem resposta (um reinício), só marca fora do ar na segunda vez seguida; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**Ligado desde a DEC-080**, com o token da instância: antes de o número ser conectado, a Evolution responde que a instância não está conectada, e nada muda nem avisa; quando o Jean conectar o número, o 30 avisa que ele voltou.",
-        "height": 300,
-        "width": 460
-      },
       "id": "cca96997-b47f-4650-b3b9-7161d38bec69",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,9 +11,22 @@
       "position": [
         -260,
         -160
-      ]
+      ],
+      "parameters": {
+        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela se a instância **maria-luisa** está conectada, com o **token só da instância** (credencial Evolution (instância maria-luisa); nunca a chave geral, trava 17). Grava pela ml.conferir_numero: a resposta da Evolution vale na hora; sem resposta (um reinício), só marca fora do ar na segunda vez seguida; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**Ligado desde a DEC-080**, com o token da instância: antes de o número ser conectado, a Evolution responde que a instância não está conectada, e nada muda nem avisa; quando o Jean conectar o número, o 30 avisa que ele voltou.",
+        "height": 300,
+        "width": 460
+      }
     },
     {
+      "id": "eee1eb2d-39c0-46d5-a1ef-793d08941081",
+      "name": "A cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -27,17 +36,18 @@
             }
           ]
         }
-      },
-      "id": "eee1eb2d-39c0-46d5-a1ef-793d08941081",
-      "name": "A cada 5 minutos",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        300
-      ]
+      }
     },
     {
+      "id": "2bacc67a-532c-4047-bd78-f31c1586740c",
+      "name": "Perguntar à Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        220,
+        300
+      ],
       "parameters": {
         "method": "GET",
         "url": "https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/instance/connectionState/maria-luisa",
@@ -47,26 +57,14 @@
           "timeout": 15000
         }
       },
-      "id": "2bacc67a-532c-4047-bd78-f31c1586740c",
-      "name": "Perguntar à Evolution",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        220,
-        300
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "MABE8Sna1oYIz2zJ",
           "name": "Evolution (instância maria-luisa)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// 'open' só quando a Evolution diz que a instância está conectada; outra resposta dela: 'fechado'.\nconst j = $input.first().json || {};\nconst estado = (j.instance && j.instance.state) || j.state || '';\nreturn [{ json: { resultado: estado === 'open' ? 'open' : 'fechado' } }];\n"
-      },
       "id": "558a895b-0bf7-4572-8062-cfe414bc7466",
       "name": "Ver se está no ar",
       "type": "n8n-nodes-base.code",
@@ -74,12 +72,12 @@
       "position": [
         440,
         220
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// 'open' só quando a Evolution diz que a instância está conectada; outra resposta dela: 'fechado'.\nconst j = $input.first().json || {};\nconst estado = (j.instance && j.instance.state) || j.state || '';\nreturn [{ json: { resultado: estado === 'open' ? 'open' : 'fechado' } }];\n"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// A Evolution não respondeu (reinício, tempo esgotado): o banco só marca fora do ar na segunda vez seguida.\nreturn [{ json: { resultado: 'sem_resposta' } }];\n"
-      },
       "id": "a227c50b-a057-4928-b411-336a0d72892f",
       "name": "Sem resposta da Evolution",
       "type": "n8n-nodes-base.code",
@@ -87,16 +85,12 @@
       "position": [
         440,
         400
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// A Evolution não respondeu (reinício, tempo esgotado): o banco só marca fora do ar na segunda vez seguida.\nreturn [{ json: { resultado: 'sem_resposta' } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT (r->>'mudou')::boolean AS mudou, (r->>'no_ar')::boolean AS no_ar FROM ml.conferir_numero($1) AS r;",
-        "options": {
-          "queryReplacement": "={{ [ $json.resultado ] }}"
-        }
-      },
       "id": "935ddcd5-7295-4219-93d7-ca202393bd86",
       "name": "Gravar no banco",
       "type": "n8n-nodes-base.postgres",
@@ -105,6 +99,13 @@
         660,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT (r->>'mudou')::boolean AS mudou, (r->>'no_ar')::boolean AS no_ar FROM ml.conferir_numero($1) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.resultado ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -113,6 +114,14 @@
       }
     },
     {
+      "id": "b70569f0-2de8-4895-a9d2-32f781bc4113",
+      "name": "Mudou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -136,17 +145,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "b70569f0-2de8-4895-a9d2-32f781bc4113",
-      "name": "Mudou?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        880,
-        300
-      ]
+      }
     },
     {
+      "id": "bef3affe-b16c-4020-b13b-18511dfd6f56",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        280
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -198,15 +207,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "bef3affe-b16c-4020-b13b-18511dfd6f56",
-      "name": "Avisar o Jean",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1100,
-        280
-      ]
+      }
     }
   ],
   "connections": {
@@ -286,12 +287,12 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
     "timezone": "America/Sao_Paulo",
-    "availableInMCP": false,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "executionOrder": "v1",
+    "availableInMCP": false
   }
 }

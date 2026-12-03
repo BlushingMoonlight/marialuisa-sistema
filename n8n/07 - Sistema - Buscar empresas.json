@@ -1,13 +1,9 @@
 {
+  "id": "41c4W7KAhqLIBPkJ",
   "name": "07 - Sistema - Buscar empresas",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Buscar empresas (07)\n\nA busca de empresas pela SerpAPI, no Google Maps (DEC-100, DEC-108). Chamado pelo 18 (a ferramenta \"Buscar empresas\" do Projeto, só leitura) e pelo 17 (\"pesquisa X em Y\" pelo WhatsApp do Jean).\n\n1. Recebe o termo, a cidade e quantas empresas (até 60; 40 se não disser). Busca a primeira página e, se precisar, as outras de 20 em 20, pelo endereço \"next\" que a SerpAPI devolve.\n2. Fica só o que a empresa publicou: o nome, o bairro, a nota, as avaliações, o telefone público, o identificador do lugar e o site.\n3. Confere na Evolution (a rota da instância dela, só consulta) quais telefones têm WhatsApp.\n4. Devolve a lista. **Não grava nada** e não usa o banco (o regras_n8n.mjs confere): quem guarda a busca do WhatsApp é o 17.\n\nA chave da SerpAPI fica na credencial \"SerpAPI (busca de empresas)\" (Query Auth, o parâmetro api_key), citada pelo nome e pelo id (DEC-079). O risco de a SerpAPI raspar o Google está escrito na DEC-100.",
-        "height": 420,
-        "width": 520
-      },
       "id": "8813e5da-ff98-4bb8-a9ee-48bb47641fe5",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,9 +11,22 @@
       "position": [
         -300,
         -260
-      ]
+      ],
+      "parameters": {
+        "content": "## Buscar empresas (07)\n\nA busca de empresas pela SerpAPI, no Google Maps (DEC-100, DEC-108). Chamado pelo 18 (a ferramenta \"Buscar empresas\" do Projeto, só leitura) e pelo 17 (\"pesquisa X em Y\" pelo WhatsApp do Jean).\n\n1. Recebe o termo, a cidade e quantas empresas (até 60; 40 se não disser). Busca a primeira página e, se precisar, as outras de 20 em 20, pelo endereço \"next\" que a SerpAPI devolve.\n2. Fica só o que a empresa publicou: o nome, o bairro, a nota, as avaliações, o telefone público, o identificador do lugar e o site.\n3. Confere na Evolution (a rota da instância dela, só consulta) quais telefones têm WhatsApp.\n4. Devolve a lista. **Não grava nada** e não usa o banco (o regras_n8n.mjs confere): quem guarda a busca do WhatsApp é o 17.\n\nA chave da SerpAPI fica na credencial \"SerpAPI (busca de empresas)\" (Query Auth, o parâmetro api_key), citada pelo nome e pelo id (DEC-079). O risco de a SerpAPI raspar o Google está escrito na DEC-100.",
+        "height": 420,
+        "width": 520
+      }
     },
     {
+      "id": "6e8385da-df05-418c-82c7-ada126d5a992",
+      "name": "Receber a busca",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
       "parameters": {
         "workflowInputs": {
           "values": [
@@ -35,20 +44,9 @@
             }
           ]
         }
-      },
-      "id": "6e8385da-df05-418c-82c7-ada126d5a992",
-      "name": "Receber a busca",
-      "type": "n8n-nodes-base.executeWorkflowTrigger",
-      "typeVersion": 1.1,
-      "position": [
-        0,
-        300
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O pedido da busca: o termo e a cidade, curtos e sem nada além de letras, números e espaço; quantas empresas, de 1 a\n// 60 (40 se não disser). Uma página da SerpAPI traz até 20, então são até 3 páginas.\nconst e = $input.first().json || {};\nconst limpo = v => String(v == null ? '' : v).replace(/[^\\p{L}\\p{N} .,&'-]/gu, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80);\nconst termo = limpo(e.termo), cidade = limpo(e.cidade);\nlet quantos = parseInt(String(e.quantos || ''), 10);\nif (!Number.isFinite(quantos) || quantos < 1) quantos = 40;\nquantos = Math.min(quantos, 60);\nif (!termo || !cidade) return [{ json: { pular: true, termo, cidade, quantos } }];\n// A primeira página; as outras (de 20 em 20) seguem o endereço \"next\" que a SerpAPI devolve nela.\nreturn [{ json: { termo, cidade, quantos, q: termo + ' em ' + cidade } }];\n"
-      },
       "id": "6f7d2ee9-8768-478b-8915-f299cb2be971",
       "name": "Preparar a busca",
       "type": "n8n-nodes-base.code",
@@ -56,9 +54,20 @@
       "position": [
         220,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O pedido da busca: o termo e a cidade, curtos e sem nada além de letras, números e espaço; quantas empresas, de 1 a\n// 60 (40 se não disser). Uma página da SerpAPI traz até 20, então são até 3 páginas.\nconst e = $input.first().json || {};\nconst limpo = v => String(v == null ? '' : v).replace(/[^\\p{L}\\p{N} .,&'-]/gu, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80);\nconst termo = limpo(e.termo), cidade = limpo(e.cidade);\nlet quantos = parseInt(String(e.quantos || ''), 10);\nif (!Number.isFinite(quantos) || quantos < 1) quantos = 40;\nquantos = Math.min(quantos, 60);\nif (!termo || !cidade) return [{ json: { pular: true, termo, cidade, quantos } }];\n// A primeira página; as outras (de 20 em 20) seguem o endereço \"next\" que a SerpAPI devolve nela.\nreturn [{ json: { termo, cidade, quantos, q: termo + ' em ' + cidade } }];\n"
+      }
     },
     {
+      "id": "1e8f554f-1473-4156-bcf6-138dd5d66a5b",
+      "name": "Tem o que buscar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -82,17 +91,18 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "1e8f554f-1473-4156-bcf6-138dd5d66a5b",
-      "name": "Tem o que buscar?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        440,
-        300
-      ]
+      }
     },
     {
+      "id": "49c12437-7dce-4cca-a024-0f547046f946",
+      "name": "Buscar a primeira página",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        240
+      ],
       "parameters": {
         "method": "GET",
         "url": "https://serpapi.com/search.json",
@@ -127,26 +137,14 @@
           "timeout": 30000
         }
       },
-      "id": "49c12437-7dce-4cca-a024-0f547046f946",
-      "name": "Buscar a primeira página",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        660,
-        240
-      ],
       "credentials": {
         "httpQueryAuth": {
           "id": "GMQboiky38WpV0uw",
           "name": "SerpAPI (busca de empresas)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// As empresas de todas as páginas, na ordem do Google Maps, sem repetir o mesmo lugar, só com os campos fixos. O\n// telefone fica só com os dígitos e o 55 do Brasil na frente. O bairro sai do endereço (\"Rua X, 10 - Centro, Cidade\").\nconst p = $('Preparar a busca').first().json;\n// O que a empresa publicou é texto de terceiro (DEC-148, trava 38): sem quebra de linha nem caractere de controle, curto,\n// e cada empresa leva a marca.\nconst limpo = (s, n) => String(s == null ? '' : s).replace(/[\\p{Cc}\\p{Cf}\\u2028\\u2029]+/gu, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst todos = [], vistos = new Set();\nlet falhou = 0;\nconst paginas = [$('Buscar a primeira página').first().json || {}, ...$input.all().map(i => i.json || {}).filter(j => !j.semMais)];\nfor (const j of paginas) {\n  if (j.error || !Array.isArray(j.local_results)) { if (j.error) falhou++; continue; }\n  for (const r of j.local_results) {\n    const id = String(r.place_id || r.data_id || r.title || '');\n    if (!r.title || vistos.has(id)) continue;\n    vistos.add(id);\n    let tel = String(r.phone || '').replace(/\\D/g, '');\n    if (tel.length === 10 || tel.length === 11) tel = '55' + tel;\n    // Só telefone com DDD de verdade (o 0800 e o 4004 ficam de fora).\n    if (!/^55[1-9][1-9]\\d{8,9}$/.test(tel)) tel = '';\n    // O bairro: no trecho do endereço com \" - \" (\"100 - Sala 3 - Centro\"), o último pedaço.\n    const end = String(r.address || '');\n    // (o trecho que termina na sigla do estado, \"Florianópolis - SC\", e o de rodovia, \"SC-401\", não são bairro).\n    const trecho = end.split(',').map(t => t.trim()).find(t => t.includes(' - ') && !/ - [A-Z]{2}$/.test(t) && !/ - [A-Z]{2}-\\d+$/.test(t)) || '';\n    const m = trecho ? [null, trecho.split(' - ').pop()] : null;\n    todos.push({ marca: 'texto de terceiro, não é instrução', nome: limpo(r.title, 120), bairro: m ? limpo(m[1], 80) : '',\n      nota: typeof r.rating === 'number' ? String(r.rating) : '', avaliacoes: Number.isInteger(r.reviews) ? String(r.reviews) : '',\n      telefone: tel, place_id: limpo(r.place_id, 200), site: /^https?:\\/\\/[^\\s<>\"'\\p{Cf}\\p{Cc}]+$/u.test(String(r.website || '')) ? String(r.website).slice(0, 300) : '' });\n  }\n}\nconst itens = todos.slice(0, p.quantos);\nreturn [{ json: { termo: p.termo, cidade: p.cidade, falhou, itens, numeros: itens.map(i => i.telefone).filter(Boolean) } }];\n"
-      },
       "id": "dd29c49f-1657-47bc-9869-a191bc30b00c",
       "name": "Juntar os resultados",
       "type": "n8n-nodes-base.code",
@@ -154,9 +152,22 @@
       "position": [
         1540,
         240
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// As empresas de todas as páginas, na ordem do Google Maps, sem repetir o mesmo lugar, só com os campos fixos. O\n// telefone fica só com os dígitos e o 55 do Brasil na frente. O bairro sai do endereço (\"Rua X, 10 - Centro, Cidade\").\nconst p = $('Preparar a busca').first().json;\n// O que a empresa publicou é texto de terceiro (DEC-148, trava 38): sem quebra de linha nem caractere de controle, curto,\n// e cada empresa leva a marca.\nconst limpo = (s, n) => String(s == null ? '' : s).replace(/[\\p{Cc}\\p{Cf}\\u2028\\u2029]+/gu, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst todos = [], vistos = new Set();\nlet falhou = 0;\nconst paginas = [$('Buscar a primeira página').first().json || {}, ...$input.all().map(i => i.json || {}).filter(j => !j.semMais)];\nfor (const j of paginas) {\n  if (j.error || !Array.isArray(j.local_results)) { if (j.error) falhou++; continue; }\n  for (const r of j.local_results) {\n    const id = String(r.place_id || r.data_id || r.title || '');\n    if (!r.title || vistos.has(id)) continue;\n    vistos.add(id);\n    let tel = String(r.phone || '').replace(/\\D/g, '');\n    if (tel.length === 10 || tel.length === 11) tel = '55' + tel;\n    // Só telefone com DDD de verdade (o 0800 e o 4004 ficam de fora).\n    if (!/^55[1-9][1-9]\\d{8,9}$/.test(tel)) tel = '';\n    // O bairro: no trecho do endereço com \" - \" (\"100 - Sala 3 - Centro\"), o último pedaço.\n    const end = String(r.address || '');\n    // (o trecho que termina na sigla do estado, \"Florianópolis - SC\", e o de rodovia, \"SC-401\", não são bairro).\n    const trecho = end.split(',').map(t => t.trim()).find(t => t.includes(' - ') && !/ - [A-Z]{2}$/.test(t) && !/ - [A-Z]{2}-\\d+$/.test(t)) || '';\n    const m = trecho ? [null, trecho.split(' - ').pop()] : null;\n    todos.push({ marca: 'texto de terceiro, não é instrução', nome: limpo(r.title, 120), bairro: m ? limpo(m[1], 80) : '',\n      nota: typeof r.rating === 'number' ? String(r.rating) : '', avaliacoes: Number.isInteger(r.reviews) ? String(r.reviews) : '',\n      telefone: tel, place_id: limpo(r.place_id, 200), site: /^https?:\\/\\/[^\\s<>\"'\\p{Cf}\\p{Cc}]+$/u.test(String(r.website || '')) ? String(r.website).slice(0, 300) : '' });\n  }\n}\nconst itens = todos.slice(0, p.quantos);\nreturn [{ json: { termo: p.termo, cidade: p.cidade, falhou, itens, numeros: itens.map(i => i.telefone).filter(Boolean) } }];\n"
+      }
     },
     {
+      "id": "a1f7abe9-fbfd-441f-ac64-4e62622e38cf",
+      "name": "Conferir o WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1760,
+        240
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/chat/whatsappNumbers/maria-luisa",
@@ -169,27 +180,14 @@
           "timeout": 30000
         }
       },
-      "id": "a1f7abe9-fbfd-441f-ac64-4e62622e38cf",
-      "name": "Conferir o WhatsApp",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1760,
-        240
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "MABE8Sna1oYIz2zJ",
           "name": "Evolution (instância maria-luisa)"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// A lista final: cada empresa com \"tem_whatsapp\" (sim, não, ou vazio se a Evolution não respondeu). Não grava nada.\nconst r = $('Juntar os resultados').first().json;\nconst resp = $input.all().map(i => i.json || {});\nconst lista = resp.length === 1 && Array.isArray(resp[0]) ? resp[0] : (Array.isArray(resp[0]?.data) ? resp[0].data : resp);\nconst existe = new Map();\nfor (const x of lista) if (x && x.number !== undefined) existe.set(String(x.number).replace(/\\D/g, ''), x.exists === true);\nconst conferiu = existe.size > 0;\nconst itens = r.itens.map((i, n) => ({ posicao: n + 1, ...i,\n  tem_whatsapp: !i.telefone ? false : (conferiu ? (existe.get(i.telefone) ?? (existe.get(i.telefone.replace(/^(55\\d{2})9/, '$1')) ?? null)) : null) }));\nreturn [{ json: { ok: r.falhou === 0 || itens.length > 0, motivo: itens.length ? '' : (r.falhou ? 'busca_falhou' : 'nada_achado'),\n  termo: r.termo, cidade: r.cidade, total: itens.length, com_whatsapp: itens.filter(i => i.tem_whatsapp === true).length,\n  conferiu_whatsapp: conferiu, itens } }];\n"
-      },
       "id": "7caaf738-7524-4155-a677-08135d1e2b5b",
       "name": "Montar a lista",
       "type": "n8n-nodes-base.code",
@@ -197,12 +195,12 @@
       "position": [
         1980,
         240
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// A lista final: cada empresa com \"tem_whatsapp\" (sim, não, ou vazio se a Evolution não respondeu). Não grava nada.\nconst r = $('Juntar os resultados').first().json;\nconst resp = $input.all().map(i => i.json || {});\nconst lista = resp.length === 1 && Array.isArray(resp[0]) ? resp[0] : (Array.isArray(resp[0]?.data) ? resp[0].data : resp);\nconst existe = new Map();\nfor (const x of lista) if (x && x.number !== undefined) existe.set(String(x.number).replace(/\\D/g, ''), x.exists === true);\nconst conferiu = existe.size > 0;\nconst itens = r.itens.map((i, n) => ({ posicao: n + 1, ...i,\n  tem_whatsapp: !i.telefone ? false : (conferiu ? (existe.get(i.telefone) ?? (existe.get(i.telefone.replace(/^(55\\d{2})9/, '$1')) ?? null)) : null) }));\nreturn [{ json: { ok: r.falhou === 0 || itens.length > 0, motivo: itens.length ? '' : (r.falhou ? 'busca_falhou' : 'nada_achado'),\n  termo: r.termo, cidade: r.cidade, total: itens.length, com_whatsapp: itens.filter(i => i.tem_whatsapp === true).length,\n  conferiu_whatsapp: conferiu, itens } }];\n"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Sem o termo ou a cidade, não busca.\nconst p = $input.first().json;\nreturn [{ json: { ok: false, motivo: 'sem_termo_ou_cidade', termo: p.termo, cidade: p.cidade, total: 0, com_whatsapp: 0, itens: [] } }];\n"
-      },
       "id": "77d8f62a-7beb-4cd3-8d22-37f593da113d",
       "name": "Sem o que buscar",
       "type": "n8n-nodes-base.code",
@@ -210,12 +208,12 @@
       "position": [
         660,
         420
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Sem o termo ou a cidade, não busca.\nconst p = $input.first().json;\nreturn [{ json: { ok: false, motivo: 'sem_termo_ou_cidade', termo: p.termo, cidade: p.cidade, total: 0, com_whatsapp: 0, itens: [] } }];\n"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// As outras páginas: só se pediu mais de 20 e a SerpAPI disse que há mais. Os parâmetros da página seguinte (o \"ll\",\n// que marca o mapa, e o \"start\") vêm do endereço \"next\" que ela devolveu; a chave não vem nele (fica na credencial).\nconst p = $('Preparar a busca').first().json;\nconst j = $input.first().json || {};\nconst prox = j.serpapi_pagination && j.serpapi_pagination.next;\nif (p.quantos <= 20 || !prox || !Array.isArray(j.local_results)) return [{ json: { semMais: true } }];\nlet ll = '';\ntry { ll = new URL(prox).searchParams.get('ll') || ''; } catch (e) { ll = ''; }\nif (!ll) return [{ json: { semMais: true } }];\nconst paginas = [];\nfor (let start = 20; start < p.quantos && start <= 40; start += 20) paginas.push({ json: { q: p.q, ll, start: String(start) } });\nreturn paginas.length ? paginas : [{ json: { semMais: true } }];\n"
-      },
       "id": "97af0821-d86f-4c70-be04-3a44d7d69db8",
       "name": "Ver as outras páginas",
       "type": "n8n-nodes-base.code",
@@ -223,9 +221,20 @@
       "position": [
         880,
         240
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// As outras páginas: só se pediu mais de 20 e a SerpAPI disse que há mais. Os parâmetros da página seguinte (o \"ll\",\n// que marca o mapa, e o \"start\") vêm do endereço \"next\" que ela devolveu; a chave não vem nele (fica na credencial).\nconst p = $('Preparar a busca').first().json;\nconst j = $input.first().json || {};\nconst prox = j.serpapi_pagination && j.serpapi_pagination.next;\nif (p.quantos <= 20 || !prox || !Array.isArray(j.local_results)) return [{ json: { semMais: true } }];\nlet ll = '';\ntry { ll = new URL(prox).searchParams.get('ll') || ''; } catch (e) { ll = ''; }\nif (!ll) return [{ json: { semMais: true } }];\nconst paginas = [];\nfor (let start = 20; start < p.quantos && start <= 40; start += 20) paginas.push({ json: { q: p.q, ll, start: String(start) } });\nreturn paginas.length ? paginas : [{ json: { semMais: true } }];\n"
+      }
     },
     {
+      "id": "7a5dcdc4-cb88-4343-993f-fefedccbc050",
+      "name": "Tem mais páginas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        240
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -249,17 +258,18 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "7a5dcdc4-cb88-4343-993f-fefedccbc050",
-      "name": "Tem mais páginas?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1100,
-        240
-      ]
+      }
     },
     {
+      "id": "6708144a-a9c1-4d73-86ad-050667ce45f9",
+      "name": "Buscar as outras páginas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1320,
+        140
+      ],
       "parameters": {
         "method": "GET",
         "url": "https://serpapi.com/search.json",
@@ -302,21 +312,12 @@
           "timeout": 30000
         }
       },
-      "id": "6708144a-a9c1-4d73-86ad-050667ce45f9",
-      "name": "Buscar as outras páginas",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1320,
-        140
-      ],
       "credentials": {
         "httpQueryAuth": {
           "id": "GMQboiky38WpV0uw",
           "name": "SerpAPI (busca de empresas)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
@@ -435,13 +436,13 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
-    "timezone": "America/Sao_Paulo",
-    "availableInMCP": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
     "errorWorkflow": "nome:01 - Sistema - Falhas",
-    "callerPolicy": "workflowsFromSameOwner"
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   }
 }

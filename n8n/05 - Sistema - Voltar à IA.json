@@ -1,13 +1,9 @@
 {
+  "id": "C7VesQCGvlh52t3f",
   "name": "05 - Sistema - Voltar à IA",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta. **Ligado desde a DEC-084:** a reserva começa ligada até a chave do Claude; com o `trocar-depois`, o Claude responde que a chave não vale, e nada muda. Quando a chave entrar, em até uma hora ele desliga a reserva e avisa o Jean.\n\nCom a IA no ar (sem reserva nem parada), de hora em hora ele responde as mensagens que ficaram sem resposta: a da IA que falhou e a da missão que voltou da pausa (DEC-145).",
-        "height": 340,
-        "width": 460
-      },
       "id": "985306db-aafb-4182-bdf2-1ab41b358aa7",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,9 +11,22 @@
       "position": [
         -260,
         -160
-      ]
+      ],
+      "parameters": {
+        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta. **Ligado desde a DEC-084:** a reserva começa ligada até a chave do Claude; com o `trocar-depois`, o Claude responde que a chave não vale, e nada muda. Quando a chave entrar, em até uma hora ele desliga a reserva e avisa o Jean.\n\nCom a IA no ar (sem reserva nem parada), de hora em hora ele responde as mensagens que ficaram sem resposta: a da IA que falhou e a da missão que voltou da pausa (DEC-145).",
+        "height": 340,
+        "width": 460
+      }
     },
     {
+      "id": "c2dfb378-e11d-4220-a7bc-40a8e7881610",
+      "name": "De hora em hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -28,22 +37,9 @@
             }
           ]
         }
-      },
-      "id": "c2dfb378-e11d-4220-a7bc-40a8e7881610",
-      "name": "De hora em hora",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        300
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ia_reserva, ia_parada FROM ml.estado_geral WHERE id;",
-        "options": {}
-      },
       "id": "29cea9ca-beeb-46cd-8301-1431a0581a7d",
       "name": "Ler o estado da IA",
       "type": "n8n-nodes-base.postgres",
@@ -52,6 +48,11 @@
         220,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ia_reserva, ia_parada FROM ml.estado_geral WHERE id;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -60,6 +61,14 @@
       }
     },
     {
+      "id": "fd0f91b0-f2b3-451c-bcc7-868d1d9e2906",
+      "name": "Reserva ou parada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -83,17 +92,18 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "fd0f91b0-f2b3-451c-bcc7-868d1d9e2906",
-      "name": "Reserva ou parada?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        440,
-        300
-      ]
+      }
     },
     {
+      "id": "3fa04586-205d-468c-b090-20fca6d28f71",
+      "name": "Tentar o Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        660,
+        200
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.anthropic.com/v1/messages",
@@ -115,28 +125,14 @@
           "timeout": 30000
         }
       },
-      "id": "3fa04586-205d-468c-b090-20fca6d28f71",
-      "name": "Tentar o Claude",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        660,
-        200
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.marcar_reserva(false) AS reserva_mudou, ml.marcar_ia_parada(false) AS parada_mudou;",
-        "options": {}
-      },
       "id": "9cf9f5d2-e612-4f7c-b476-5c072b3fca7a",
       "name": "Desligar a reserva e a parada",
       "type": "n8n-nodes-base.postgres",
@@ -145,6 +141,11 @@
         880,
         120
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_reserva(false) AS reserva_mudou, ml.marcar_ia_parada(false) AS parada_mudou;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -153,9 +154,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// Um aviso para cada coisa que mudou (DEC-069): o Claude voltou e, se a IA estava parada, que ela voltou.\nconst r = $input.first().json || {};\nconst out = [];\nif (r.reserva_mudou === true) out.push({ json: { evento: 'ia_voltou' } });\nif (r.parada_mudou === true) out.push({ json: { evento: 'ia_destravou' } });\nreturn out;\n"
-      },
       "id": "ea1b4368-dd31-4d18-b91d-c117fde44bed",
       "name": "Montar os avisos",
       "type": "n8n-nodes-base.code",
@@ -163,9 +161,20 @@
       "position": [
         1100,
         120
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Um aviso para cada coisa que mudou (DEC-069): o Claude voltou e, se a IA estava parada, que ela voltou.\nconst r = $input.first().json || {};\nconst out = [];\nif (r.reserva_mudou === true) out.push({ json: { evento: 'ia_voltou' } });\nif (r.parada_mudou === true) out.push({ json: { evento: 'ia_destravou' } });\nreturn out;\n"
+      }
     },
     {
+      "id": "bf2a63c4-0a8f-4664-98f7-ac4d598bc420",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        120
+      ],
       "parameters": {
         "mode": "each",
         "source": "database",
@@ -217,17 +226,17 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "bf2a63c4-0a8f-4664-98f7-ac4d598bc420",
-      "name": "Avisar o Jean",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1320,
-        120
-      ]
+      }
     },
     {
+      "id": "5c92008c-6be1-4d7e-bc05-ced0c1069bbb",
+      "name": "A IA está parada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        360
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -251,17 +260,18 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "5c92008c-6be1-4d7e-bc05-ced0c1069bbb",
-      "name": "A IA está parada?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        880,
-        360
-      ]
+      }
     },
     {
+      "id": "66667aa1-948c-4295-94dd-1f94bdf8623a",
+      "name": "Tentar a OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1100,
+        360
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.openai.com/v1/chat/completions",
@@ -274,23 +284,22 @@
           "timeout": 30000
         }
       },
-      "id": "66667aa1-948c-4295-94dd-1f94bdf8623a",
-      "name": "Tentar a OpenAI",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1100,
-        360
-      ],
       "credentials": {
         "openAiApi": {
           "id": "bYjOseVJUz0QM7em",
           "name": "OpenAI (áudio e reserva)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "4759e85c-7778-420c-a875-16d5cd0a4a60",
+      "name": "A OpenAI respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        360
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -314,22 +323,9 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "4759e85c-7778-420c-a875-16d5cd0a4a60",
-      "name": "A OpenAI respondeu?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        360
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.marcar_ia_parada(false) AS mudou;",
-        "options": {}
-      },
       "id": "f658f312-9b5e-45d0-9b8f-3d1d9fabe06f",
       "name": "Desligar a parada",
       "type": "n8n-nodes-base.postgres",
@@ -338,6 +334,11 @@
         1540,
         340
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_ia_parada(false) AS mudou;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -346,6 +347,14 @@
       }
     },
     {
+      "id": "97089ce2-526c-4366-b52e-ee8b75cb671a",
+      "name": "A parada mudou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        340
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -369,17 +378,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "97089ce2-526c-4366-b52e-ee8b75cb671a",
-      "name": "A parada mudou?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1760,
-        340
-      ]
+      }
     },
     {
+      "id": "c31cbc8c-9e93-40ca-9f8a-235f8ca5feac",
+      "name": "Avisar que a IA voltou",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        320
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -431,22 +440,9 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "c31cbc8c-9e93-40ca-9f8a-235f8ca5feac",
-      "name": "Avisar que a IA voltou",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1980,
-        320
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT * FROM ml.retomar_sem_resposta_ia();",
-        "options": {}
-      },
       "id": "49b9a84c-9ebc-4c1e-ab20-405b76575a11",
       "name": "Ler as que ficaram sem resposta",
       "type": "n8n-nodes-base.postgres",
@@ -455,6 +451,11 @@
         1540,
         620
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM ml.retomar_sem_resposta_ia();",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -463,6 +464,14 @@
       }
     },
     {
+      "id": "f8592058-a569-450d-875f-cfcee6ae14c4",
+      "name": "Tem alguma?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1650,
+        620
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -486,17 +495,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "f8592058-a569-450d-875f-cfcee6ae14c4",
-      "name": "Tem alguma?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1650,
-        620
-      ]
+      }
     },
     {
+      "id": "79594b28-0c2e-4a20-af5b-e3fb0bb62ad8",
+      "name": "Responder de novo (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        620
+      ],
       "parameters": {
         "mode": "each",
         "source": "database",
@@ -568,15 +577,7 @@
         "options": {
           "waitForSubWorkflow": false
         }
-      },
-      "id": "79594b28-0c2e-4a20-af5b-e3fb0bb62ad8",
-      "name": "Responder de novo (21)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1760,
-        620
-      ]
+      }
     }
   ],
   "connections": {
@@ -753,12 +754,12 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
     "timezone": "America/Sao_Paulo",
-    "availableInMCP": false,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "executionOrder": "v1",
+    "availableInMCP": false
   }
 }

@@ -1,13 +1,9 @@
 {
+  "id": "YSQU9uPhZEc6n2Db",
   "name": "10 - Comandos - Criar missão",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Criar missão (comando 10)\n\nChamado pelo Projeto, pelo execute_workflow do conector \"n8n Maria Luísa\", com a aprovação do Jean a cada uso (trava 25). Recebe o briefing, a lista de contatos e o texto da mensagem do lote.\n\n1. Fica só o que o comando usa.\n2. O banco normaliza cada número (ml.normalizar_numero) e aqui sai o HMAC, com a chave do servidor (trava 1). O HMAC nunca vem do pedido.\n3. ml.comando_criar_missao: cria a missão (ou o lote da retomada e do recado) com as recusas das travas 1, 2, 7, 9, 18, 21, 24 e 28 e põe a mensagem na fila. Recusado, a posição e o motivo ficam em ml.comandos.\n4. Com \"aprovar antes\", chama o 30 com o código do lote: o código só vai ao Jean, no aviso (DEC-066).\n\nNão guarda execução; o Projeto confere o resultado pela \"Ler estado\".\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.\n\nDepois, chama o 22 (\"Enviar agora\"): o que o Jean mandou sai na hora, com o \"digitando...\", sem esperar a rodada do minuto (DEC-097).\n\nNa prospecção (DEC-104), o briefing leva também o papel, o negócio, o apelido, o ritmo e o roteiro do nicho; ml.comando_criar_missao guarda o roteiro com versões e divide as duas aberturas (DEC-105).",
-        "height": 380,
-        "width": 480
-      },
       "id": "231a36e1-f101-48e9-bb3c-a5090e79cd29",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,28 +11,30 @@
       "position": [
         -280,
         -200
-      ]
+      ],
+      "parameters": {
+        "content": "## Criar missão (comando 10)\n\nChamado pelo Projeto, pelo execute_workflow do conector \"n8n Maria Luísa\", com a aprovação do Jean a cada uso (trava 25). Recebe o briefing, a lista de contatos e o texto da mensagem do lote.\n\n1. Fica só o que o comando usa.\n2. O banco normaliza cada número (ml.normalizar_numero) e aqui sai o HMAC, com a chave do servidor (trava 1). O HMAC nunca vem do pedido.\n3. ml.comando_criar_missao: cria a missão (ou o lote da retomada e do recado) com as recusas das travas 1, 2, 7, 9, 18, 21, 24 e 28 e põe a mensagem na fila. Recusado, a posição e o motivo ficam em ml.comandos.\n4. Com \"aprovar antes\", chama o 30 com o código do lote: o código só vai ao Jean, no aviso (DEC-066).\n\nNão guarda execução; o Projeto confere o resultado pela \"Ler estado\".\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.\n\nDepois, chama o 22 (\"Enviar agora\"): o que o Jean mandou sai na hora, com o \"digitando...\", sem esperar a rodada do minuto (DEC-097).\n\nNa prospecção (DEC-104), o briefing leva também o papel, o negócio, o apelido, o ritmo e o roteiro do nicho; ml.comando_criar_missao guarda o roteiro com versões e divide as duas aberturas (DEC-105).",
+        "height": 380,
+        "width": 480
+      }
     },
     {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "caminho-guardado-no-bitwarden",
-        "options": {}
-      },
       "id": "acfee46d-5bf9-4679-a319-ed4bf57d3ae8",
       "name": "Receber o comando",
+      "webhookId": "15fd8471-2865-4902-b2c1-0d8b23112d8e",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         300
       ],
-      "webhookId": "15fd8471-2865-4902-b2c1-0d8b23112d8e"
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nconst obj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};\nconst briefing = obj(b.briefing);\n// Os textos com tamanho máximo; os outros campos (aprovar_antes, janela, origem) o banco confere.\nconst curto = v => (typeof v === 'string' ? v.slice(0, 2000) : v);\nconst br = {};\nfor (const k of ['objetivo', 'publico', 'em_nome_de', 'aprovar_antes', 'faixa', 'prazo_decisao', 'prazo_entrega', 'tom', 'janela', 'ritmo', 'aviso', 'origem', 'tipo_lote',\n  'papel', 'negocio', 'apelido', 'ritmo_prospeccao', 'pular_recusados'])\n  if (k in briefing) br[k] = curto(briefing[k]);\n// O roteiro do nicho (a prospecção, DEC-105): só os campos dele, cada um com o tamanho máximo.\nconst rot = obj(briefing.roteiro);\nif (Object.keys(rot).length) {\n  br.roteiro = {};\n  for (const [k, max] of [['nicho', 120], ['abertura_b', 4000], ['objecoes', 8000], ['quando_chamar', 2000], ['pesquisa', 20000], ['motivo', 2000]])\n    if (k in rot) br.roteiro[k] = texto(rot[k], max);\n}\nif (Array.isArray(briefing.pode_dizer)) br.pode_dizer = briefing.pode_dizer.slice(0, 50).map(x => texto(x, 500));\n// O HMAC nunca vem do pedido: é calculado aqui, com a chave do servidor (trava 1).\nconst contatos = (Array.isArray(b.contatos) ? b.contatos : []).slice(0, 500).map(c0 => {\n  const c = obj(c0), o = {};\n  for (const k of ['tipo', 'nome', 'origem', 'origem_detalhe', 'base_legal']) if (k in c) o[k] = texto(c[k], 500);\n  for (const k of ['horario_atendimento', 'contato_id']) if (k in c) o[k] = c[k];\n  o.numero = texto(c.numero, 60);\n  return o;\n});\nreturn [{ json: { briefing: br, contatos, mensagem: texto(b.mensagem, 5000) } }];\n"
-      },
       "id": "81fca25c-018b-42b9-8974-7e3ff18a4a3a",
       "name": "Preparar o pedido",
       "type": "n8n-nodes-base.code",
@@ -44,16 +42,12 @@
       "position": [
         220,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nconst obj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};\nconst briefing = obj(b.briefing);\n// Os textos com tamanho máximo; os outros campos (aprovar_antes, janela, origem) o banco confere.\nconst curto = v => (typeof v === 'string' ? v.slice(0, 2000) : v);\nconst br = {};\nfor (const k of ['objetivo', 'publico', 'em_nome_de', 'aprovar_antes', 'faixa', 'prazo_decisao', 'prazo_entrega', 'tom', 'janela', 'ritmo', 'aviso', 'origem', 'tipo_lote',\n  'papel', 'negocio', 'apelido', 'ritmo_prospeccao', 'pular_recusados'])\n  if (k in briefing) br[k] = curto(briefing[k]);\n// O roteiro do nicho (a prospecção, DEC-105): só os campos dele, cada um com o tamanho máximo.\nconst rot = obj(briefing.roteiro);\nif (Object.keys(rot).length) {\n  br.roteiro = {};\n  for (const [k, max] of [['nicho', 120], ['abertura_b', 4000], ['objecoes', 8000], ['quando_chamar', 2000], ['pesquisa', 20000], ['motivo', 2000]])\n    if (k in rot) br.roteiro[k] = texto(rot[k], max);\n}\nif (Array.isArray(briefing.pode_dizer)) br.pode_dizer = briefing.pode_dizer.slice(0, 50).map(x => texto(x, 500));\n// O HMAC nunca vem do pedido: é calculado aqui, com a chave do servidor (trava 1).\nconst contatos = (Array.isArray(b.contatos) ? b.contatos : []).slice(0, 500).map(c0 => {\n  const c = obj(c0), o = {};\n  for (const k of ['tipo', 'nome', 'origem', 'origem_detalhe', 'base_legal']) if (k in c) o[k] = texto(c[k], 500);\n  for (const k of ['horario_atendimento', 'contato_id']) if (k in c) o[k] = c[k];\n  o.numero = texto(c.numero, 60);\n  return o;\n});\nreturn [{ json: { briefing: br, contatos, mensagem: texto(b.mensagem, 5000) } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT COALESCE(jsonb_agg(CASE WHEN e->>'tipo' = 'grupo' THEN e->>'numero' ELSE ml.normalizar_numero(e->>'numero') END ORDER BY o), '[]'::jsonb) AS normalizados FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY AS t(e, o);",
-        "options": {
-          "queryReplacement": "={{ [ JSON.stringify($json.contatos) ] }}"
-        }
-      },
       "id": "0d97c33a-9062-49c3-b105-322dc32845ea",
       "name": "Normalizar os números",
       "type": "n8n-nodes-base.postgres",
@@ -62,6 +56,13 @@
         440,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE(jsonb_agg(CASE WHEN e->>'tipo' = 'grupo' THEN e->>'numero' ELSE ml.normalizar_numero(e->>'numero') END ORDER BY o), '[]'::jsonb) AS normalizados FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY AS t(e, o);",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json.contatos) ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -70,9 +71,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// O HMAC de cada número já normalizado pelo banco, com a chave do servidor (trava 1). Número que não normalizou fica\n// sem HMAC, e o banco recusa o contato (numero_invalido).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst p = $('Preparar o pedido').first().json;\nconst norm = $input.first().json.normalizados || [];\nconst contatos = p.contatos.map((c, i) => ({ ...c, numero_hmac: norm[i] ? crypto.createHmac('sha256', chave).update(String(norm[i])).digest('hex') : '' }));\nreturn [{ json: { briefing: JSON.stringify(p.briefing), contatos: JSON.stringify(contatos), mensagem: p.mensagem } }];\n"
-      },
       "id": "37f5b3db-bf32-415d-8587-ee44fd120b9b",
       "name": "Calcular o HMAC",
       "type": "n8n-nodes-base.code",
@@ -80,16 +78,12 @@
       "position": [
         660,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O HMAC de cada número já normalizado pelo banco, com a chave do servidor (trava 1). Número que não normalizou fica\n// sem HMAC, e o banco recusa o contato (numero_invalido).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst p = $('Preparar o pedido').first().json;\nconst norm = $input.first().json.normalizados || [];\nconst contatos = p.contatos.map((c, i) => ({ ...c, numero_hmac: norm[i] ? crypto.createHmac('sha256', chave).update(String(norm[i])).digest('hex') : '' }));\nreturn [{ json: { briefing: JSON.stringify(p.briefing), contatos: JSON.stringify(contatos), mensagem: p.mensagem } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r;",
-        "options": {
-          "queryReplacement": "={{ [ $json.briefing, $json.contatos, $json.mensagem ] }}"
-        }
-      },
       "id": "e0fc47d2-01bf-4018-9cfc-65288e4a1410",
       "name": "Criar a missão",
       "type": "n8n-nodes-base.postgres",
@@ -98,6 +92,13 @@
         880,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.briefing, $json.contatos, $json.mensagem ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -106,6 +107,14 @@
       }
     },
     {
+      "id": "b8f31204-2e00-41c5-ad5e-5fff6bc90777",
+      "name": "Espera a aprovação?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -129,17 +138,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "b8f31204-2e00-41c5-ad5e-5fff6bc90777",
-      "name": "Espera a aprovação?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1100,
-        300
-      ]
+      }
     },
     {
+      "id": "2a52bfd5-f041-4cfc-992a-ff187f732d29",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        280
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -191,17 +200,17 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "2a52bfd5-f041-4cfc-992a-ff187f732d29",
-      "name": "Avisar o Jean",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1320,
-        280
-      ]
+      }
     },
     {
+      "id": "b413a282-f3a6-405c-a092-a348d19d519b",
+      "name": "Receber do 17",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        520
+      ],
       "parameters": {
         "workflowInputs": {
           "values": [
@@ -211,17 +220,18 @@
             }
           ]
         }
-      },
-      "id": "b413a282-f3a6-405c-a092-a348d19d519b",
-      "name": "Receber do 17",
-      "type": "n8n-nodes-base.executeWorkflowTrigger",
-      "typeVersion": 1.1,
-      "position": [
-        0,
-        520
-      ]
+      }
     },
     {
+      "id": "6ada2cd5-773d-4a97-b02a-1fb3328e12df",
+      "name": "Enviar agora (22)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1100,
+        520
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -253,16 +263,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "6ada2cd5-773d-4a97-b02a-1fb3328e12df",
-      "name": "Enviar agora (22)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1100,
-        520
-      ],
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
@@ -351,13 +352,13 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
-    "timezone": "America/Sao_Paulo",
-    "availableInMCP": true,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
     "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "availableInMCP": true,
     "callerPolicy": "workflowsFromSameOwner"
   }
 }

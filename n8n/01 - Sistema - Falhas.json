@@ -1,13 +1,9 @@
 {
+  "id": "4FIn4GxgVmW4neBo",
   "name": "01 - Sistema - Falhas",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a repetida não avisa de novo, e a falha do próprio 30 nunca chama o 30 (DEC-038).\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda pelo e-mail de reserva), no máximo um por hora.",
-        "height": 260,
-        "width": 420
-      },
       "id": "18d93a24-0cfc-431b-a3e9-0f8ee05b2533",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,10 +11,14 @@
       "position": [
         -200,
         -120
-      ]
+      ],
+      "parameters": {
+        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a repetida não avisa de novo, e a falha do próprio 30 nunca chama o 30 (DEC-038).\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda pelo e-mail de reserva), no máximo um por hora.",
+        "height": 260,
+        "width": 420
+      }
     },
     {
-      "parameters": {},
       "id": "9db47b1f-46cf-4603-8c4c-9024b82f98c1",
       "name": "Receber o erro",
       "type": "n8n-nodes-base.errorTrigger",
@@ -26,12 +26,10 @@
       "position": [
         0,
         200
-      ]
+      ],
+      "parameters": {}
     },
     {
-      "parameters": {
-        "jsCode": "// Guarda só onde e o tipo do erro (a classe e o código). A mensagem não é guardada: ela pode ter texto de terceiro\n// (DEC-039). Sem Telegram em lugar nenhum (ADR 0011).\nconst d = $input.first().json || {};\nconst ex = d.execution || {};\nconst e = ex.error || (d.trigger || {}).error || {};\nconst limpo = (s, n) => String(s || '').replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, n);\nconst classe = limpo(e.name || 'Erro', 60) || 'Erro';\nconst codigo = limpo(e.httpCode || e.code || (e.cause && e.cause.code) || '', 20);\nreturn [{ json: {\n  workflow_nome: limpo((d.workflow || {}).name, 120) || '(sem nome)',\n  no: limpo(ex.lastNodeExecuted || (e.node && e.node.name) || '', 120),\n  tipo: classe + (codigo ? ':' + codigo : ''),\n} }];\n"
-      },
       "id": "daa5aea1-ff41-4a93-a4dc-d5d061882d5d",
       "name": "Montar a falha",
       "type": "n8n-nodes-base.code",
@@ -39,9 +37,22 @@
       "position": [
         220,
         200
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Guarda só onde e o tipo do erro (a classe e o código). A mensagem não é guardada: ela pode ter texto de terceiro\n// (DEC-039). Sem Telegram em lugar nenhum (ADR 0011).\nconst d = $input.first().json || {};\nconst ex = d.execution || {};\nconst e = ex.error || (d.trigger || {}).error || {};\nconst limpo = (s, n) => String(s || '').replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, n);\nconst classe = limpo(e.name || 'Erro', 60) || 'Erro';\nconst codigo = limpo(e.httpCode || e.code || (e.cause && e.cause.code) || '', 20);\nreturn [{ json: {\n  workflow_nome: limpo((d.workflow || {}).name, 120) || '(sem nome)',\n  no: limpo(ex.lastNodeExecuted || (e.node && e.node.name) || '', 120),\n  tipo: classe + (codigo ? ':' + codigo : ''),\n} }];\n"
+      }
     },
     {
+      "id": "446d4d83-26fb-4a8a-b235-4fbc8a6c5a49",
+      "name": "Gravar a falha",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        200
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT ml.registrar_falha($1, $2, $3) AS r;",
@@ -49,24 +60,22 @@
           "queryReplacement": "={{ [ $json.workflow_nome, $json.no, $json.tipo ] }}"
         }
       },
-      "id": "446d4d83-26fb-4a8a-b235-4fbc8a6c5a49",
-      "name": "Gravar a falha",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        440,
-        200
-      ],
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
+      "id": "c6865578-bb05-49fc-82f0-dfc1f89ad599",
+      "name": "Avisar a falha?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -90,17 +99,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "c6865578-bb05-49fc-82f0-dfc1f89ad599",
-      "name": "Avisar a falha?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        880,
-        300
-      ]
+      }
     },
     {
+      "id": "b1e300da-b8bf-4265-9b15-17d6a930cfde",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        280
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -152,20 +161,9 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "b1e300da-b8bf-4265-9b15-17d6a930cfde",
-      "name": "Avisar o Jean",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "position": [
-        1100,
-        280
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Avisa a falha nova (a primeira vez daquele workflow e tipo), nunca a do próprio 30 (DEC-038). Com o banco fora, o\n// \"Gravar a falha\" não responde: o aviso vai mesmo assim (o 30 cai no e-mail de reserva, DEC-120), no máximo uma vez\n// por hora, para não mandar um e-mail a cada falha enquanto o banco estiver fora.\nconst g = $input.first().json || {};\nconst f = $('Montar a falha').first().json;\nif (String(f.workflow_nome).startsWith('30 - ')) return [{ json: { avisar: false } }];\nif (g.r && g.r.nova === true) return [{ json: { avisar: true, banco_fora: false } }];\nif (g.error || !g.r) {\n  const s = $getWorkflowStaticData('global');\n  const agora = Date.now();\n  if (!s.banco_fora_em || agora - s.banco_fora_em > 3600000) { s.banco_fora_em = agora; return [{ json: { avisar: true, banco_fora: true } }]; }\n}\nreturn [{ json: { avisar: false } }];\n"
-      },
       "id": "e6175cb6-6882-4cdc-aff3-109815962fb6",
       "name": "Decidir o aviso",
       "type": "n8n-nodes-base.code",
@@ -173,7 +171,10 @@
       "position": [
         550,
         360
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Avisa a falha nova (a primeira vez daquele workflow e tipo), nunca a do próprio 30 (DEC-038). Com o banco fora, o\n// \"Gravar a falha\" não responde: o aviso vai mesmo assim (o 30 cai no e-mail de reserva, DEC-120), no máximo uma vez\n// por hora, para não mandar um e-mail a cada falha enquanto o banco estiver fora.\nconst g = $input.first().json || {};\nconst f = $('Montar a falha').first().json;\nif (String(f.workflow_nome).startsWith('30 - ')) return [{ json: { avisar: false } }];\nif (g.r && g.r.nova === true) return [{ json: { avisar: true, banco_fora: false } }];\nif (g.error || !g.r) {\n  const s = $getWorkflowStaticData('global');\n  const agora = Date.now();\n  if (!s.banco_fora_em || agora - s.banco_fora_em > 3600000) { s.banco_fora_em = agora; return [{ json: { avisar: true, banco_fora: true } }]; }\n}\nreturn [{ json: { avisar: false } }];\n"
+      }
     }
   ],
   "connections": {
@@ -235,11 +236,11 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
     "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
     "availableInMCP": false
   }
 }

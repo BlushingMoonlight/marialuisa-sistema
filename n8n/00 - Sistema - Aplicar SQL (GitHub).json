@@ -1,13 +1,9 @@
 {
+  "id": "4F2mMgA2Kq6XtVqT",
   "name": "00 - Sistema - Aplicar SQL (GitHub)",
   "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Aplicar SQL (vem do GitHub)\n\nQuando um arquivo novo entra na pasta **sql/** do marialuisa-sistema, a Action \"Publicar no banco e no n8n\" manda para cá e ele roda no banco **uma única vez**, inteiro ou nada (ml.aplicar_sql).\n\nSó aceita o pedido com:\n1. o token de publicação no cabeçalho X-Deploy-Token (a credencial **Token do deploy (GitHub)**, igual ao segredo DEPLOY_TOKEN);\n2. a prova do GitHub (OIDC) de que veio da Action na **main**. Sem a prova, recusa sempre (DEC-037).\n\nO caminho deste webhook é fixo (aplicar-sql): ele fica fora da regra do marcador (DEC-071). Antes do primeiro arquivo, o 00 cria só a ml.sql_aplicados e a ml.aplicar_sql (o mesmo texto do 001_sistema.sql) e manda o 001 por ela. Pedido recusado não roda nada e vira falha. Deixe sempre **ativo**.",
-        "height": 380,
-        "width": 460
-      },
       "id": "20ccc090-f64f-4f45-a225-bb9a46fdc52a",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -15,9 +11,23 @@
       "position": [
         -200,
         -120
-      ]
+      ],
+      "parameters": {
+        "content": "## Aplicar SQL (vem do GitHub)\n\nQuando um arquivo novo entra na pasta **sql/** do marialuisa-sistema, a Action \"Publicar no banco e no n8n\" manda para cá e ele roda no banco **uma única vez**, inteiro ou nada (ml.aplicar_sql).\n\nSó aceita o pedido com:\n1. o token de publicação no cabeçalho X-Deploy-Token (a credencial **Token do deploy (GitHub)**, igual ao segredo DEPLOY_TOKEN);\n2. a prova do GitHub (OIDC) de que veio da Action na **main**. Sem a prova, recusa sempre (DEC-037).\n\nO caminho deste webhook é fixo (aplicar-sql): ele fica fora da regra do marcador (DEC-071). Antes do primeiro arquivo, o 00 cria só a ml.sql_aplicados e a ml.aplicar_sql (o mesmo texto do 001_sistema.sql) e manda o 001 por ela. Pedido recusado não roda nada e vira falha. Deixe sempre **ativo**.",
+        "height": 380,
+        "width": 460
+      }
     },
     {
+      "id": "d2628f73-1a10-43ae-8383-dc56e352865b",
+      "name": "Receber do GitHub",
+      "webhookId": "c516f06c-d43c-4d50-9ca9-7d7536927f46",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
       "parameters": {
         "httpMethod": "POST",
         "path": "aplicar-sql",
@@ -25,29 +35,14 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "d2628f73-1a10-43ae-8383-dc56e352865b",
-      "name": "Receber do GitHub",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [
-        0,
-        300
-      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "cxYBceMCex1EVeB5",
           "name": "Token do deploy (GitHub)"
         }
-      },
-      "webhookId": "c516f06c-d43c-4d50-9ca9-7d7536927f46"
+      }
     },
     {
-      "parameters": {
-        "url": "https://token.actions.githubusercontent.com/.well-known/jwks",
-        "options": {
-          "timeout": 15000
-        }
-      },
       "id": "5a63de51-1f2e-48c7-b125-24b4c21810af",
       "name": "Buscar chaves do GitHub",
       "type": "n8n-nodes-base.httpRequest",
@@ -55,12 +50,15 @@
       "position": [
         220,
         300
-      ]
+      ],
+      "parameters": {
+        "url": "https://token.actions.githubusercontent.com/.well-known/jwks",
+        "options": {
+          "timeout": 15000
+        }
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Só a Action \"Publicar no banco e no n8n\" (publicar.yml) rodando na main do marialuisa-sistema passa daqui (DEC-037).\n// A prova é o token OIDC que o próprio GitHub assina para a Action (cabeçalho X-GitHub-OIDC, pedido pelo\n// scripts/n8n_00.mjs com \"permissions: id-token: write\"). As chaves públicas do GitHub vêm do nó anterior: nada aqui é\n// segredo. A assinatura (RS256) é conferida pelo módulo crypto do Node (crypto.verify), sem biblioteca de fora. No n8n\n// 2.40.5, o nó de código não tem o globalThis.crypto e só libera o require('crypto') com a variável\n// NODE_FUNCTION_ALLOW_BUILTIN=crypto no serviço do n8n (plano da Fase 2, 1.8). Sem nenhum dos dois, RECUSA sempre: aqui\n// não existe o caminho só com o token (DEC-037). Base: o mesmo nó do toada-sistema.\n// O token de publicação (X-Deploy-Token) já foi conferido pelo próprio Webhook (credencial \"Token do deploy (GitHub)\").\nconst REPO = 'blushingmoonlight/marialuisa-sistema';\nconst PUBLICAR = REPO + '/.github/workflows/publicar.yml@refs/heads/main';\nconst DESTINO = 'ml-aplicar-sql';\nconst EMISSOR = 'https://token.actions.githubusercontent.com';\nconst h = $('Receber do GitHub').first().json.headers || {};\nconst jwt = String(h['x-github-oidc'] || '').trim();\nconst b64 = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\nlet cripto = null;\ntry { cripto = require('crypto'); } catch (e) { cripto = null; }\nconst subtle = (globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.verify === 'function') ? globalThis.crypto.subtle : null;\nconst temNode = !!(cripto && typeof cripto.verify === 'function' && typeof cripto.createPublicKey === 'function');\n\n// Confere a assinatura RS256 com a chave pública (JWK) do GitHub: pelo crypto do Node, ou pelo Web Crypto.\nasync function assinaturaConfere(k, dados, assinatura) {\n  const jwk = { kty: 'RSA', n: k.n, e: k.e };\n  if (temNode) return cripto.verify('RSA-SHA256', dados, cripto.createPublicKey({ key: jwk, format: 'jwk' }), assinatura);\n  const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n  const chave = await subtle.importKey('jwk', { ...jwk, alg: 'RS256', ext: true }, RSA, false, ['verify']);\n  return subtle.verify(RSA, chave, assinatura, dados);\n}\n\nasync function conferir() {\n  const partes = jwt.split('.');\n  if (partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return 'veio sem a prova do GitHub (X-GitHub-OIDC)';\n  let cab, cl;\n  try { cab = JSON.parse(b64(partes[0]).toString('utf8')); cl = JSON.parse(b64(partes[1]).toString('utf8')); }\n  catch (e) { return 'prova do GitHub ilegível'; }\n  if (!cab || cab.alg !== 'RS256') return 'prova com assinatura de tipo inesperado';\n  const jwks = $input.first().json || {};\n  const chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n  if (!chaves.length) return 'não deu para buscar as chaves públicas do GitHub';\n  const k = chaves.find(x => x && x.kty === 'RSA' && x.kid === cab.kid && x.n && x.e);\n  if (!k) return 'prova assinada com uma chave que o GitHub não publica';\n  let confere;\n  try { confere = await assinaturaConfere(k, Buffer.from(partes[0] + '.' + partes[1]), b64(partes[2])); }\n  catch (e) { return 'chave pública do GitHub ilegível'; }\n  if (!confere) return 'assinatura da prova não confere';\n  const agora = Math.floor(Date.now() / 1000);\n  if (cl.iss !== EMISSOR) return 'prova de outro emissor';\n  if (!(Array.isArray(cl.aud) ? cl.aud : [cl.aud]).includes(DESTINO)) return 'prova feita para outro destino';\n  if (!(Number(cl.exp) > agora - 60) || Number(cl.nbf || 0) > agora + 60) return 'prova vencida';\n  if (String(cl.repository || '').toLowerCase() !== REPO) return 'pedido de outro repositório';\n  if (cl.ref !== 'refs/heads/main') return 'pedido fora da main';\n  if (String(cl.workflow_ref || '').toLowerCase() !== PUBLICAR) return 'pedido de outra Action';\n  return '';\n}\n\nif (!temNode && !subtle) return [{ json: { ok: false, motivo: 'sem_crypto_no_n8n' } }];\nlet motivo;\ntry { motivo = await conferir(); } catch (e) { motivo = 'erro ao conferir a prova do GitHub'; }\nreturn [{ json: { ok: motivo === '', motivo } }];\n"
-      },
       "id": "8e14ec5c-0098-4e95-947a-679243924654",
       "name": "Conferir origem",
       "type": "n8n-nodes-base.code",
@@ -68,9 +66,20 @@
       "position": [
         440,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Só a Action \"Publicar no banco e no n8n\" (publicar.yml) rodando na main do marialuisa-sistema passa daqui (DEC-037).\n// A prova é o token OIDC que o próprio GitHub assina para a Action (cabeçalho X-GitHub-OIDC, pedido pelo\n// scripts/n8n_00.mjs com \"permissions: id-token: write\"). As chaves públicas do GitHub vêm do nó anterior: nada aqui é\n// segredo. A assinatura (RS256) é conferida pelo módulo crypto do Node (crypto.verify), sem biblioteca de fora. No n8n\n// 2.40.5, o nó de código não tem o globalThis.crypto e só libera o require('crypto') com a variável\n// NODE_FUNCTION_ALLOW_BUILTIN=crypto no serviço do n8n (plano da Fase 2, 1.8). Sem nenhum dos dois, RECUSA sempre: aqui\n// não existe o caminho só com o token (DEC-037). Base: o mesmo nó do toada-sistema.\n// O token de publicação (X-Deploy-Token) já foi conferido pelo próprio Webhook (credencial \"Token do deploy (GitHub)\").\nconst REPO = 'blushingmoonlight/marialuisa-sistema';\nconst PUBLICAR = REPO + '/.github/workflows/publicar.yml@refs/heads/main';\nconst DESTINO = 'ml-aplicar-sql';\nconst EMISSOR = 'https://token.actions.githubusercontent.com';\nconst h = $('Receber do GitHub').first().json.headers || {};\nconst jwt = String(h['x-github-oidc'] || '').trim();\nconst b64 = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\nlet cripto = null;\ntry { cripto = require('crypto'); } catch (e) { cripto = null; }\nconst subtle = (globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.verify === 'function') ? globalThis.crypto.subtle : null;\nconst temNode = !!(cripto && typeof cripto.verify === 'function' && typeof cripto.createPublicKey === 'function');\n\n// Confere a assinatura RS256 com a chave pública (JWK) do GitHub: pelo crypto do Node, ou pelo Web Crypto.\nasync function assinaturaConfere(k, dados, assinatura) {\n  const jwk = { kty: 'RSA', n: k.n, e: k.e };\n  if (temNode) return cripto.verify('RSA-SHA256', dados, cripto.createPublicKey({ key: jwk, format: 'jwk' }), assinatura);\n  const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n  const chave = await subtle.importKey('jwk', { ...jwk, alg: 'RS256', ext: true }, RSA, false, ['verify']);\n  return subtle.verify(RSA, chave, assinatura, dados);\n}\n\nasync function conferir() {\n  const partes = jwt.split('.');\n  if (partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return 'veio sem a prova do GitHub (X-GitHub-OIDC)';\n  let cab, cl;\n  try { cab = JSON.parse(b64(partes[0]).toString('utf8')); cl = JSON.parse(b64(partes[1]).toString('utf8')); }\n  catch (e) { return 'prova do GitHub ilegível'; }\n  if (!cab || cab.alg !== 'RS256') return 'prova com assinatura de tipo inesperado';\n  const jwks = $input.first().json || {};\n  const chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n  if (!chaves.length) return 'não deu para buscar as chaves públicas do GitHub';\n  const k = chaves.find(x => x && x.kty === 'RSA' && x.kid === cab.kid && x.n && x.e);\n  if (!k) return 'prova assinada com uma chave que o GitHub não publica';\n  let confere;\n  try { confere = await assinaturaConfere(k, Buffer.from(partes[0] + '.' + partes[1]), b64(partes[2])); }\n  catch (e) { return 'chave pública do GitHub ilegível'; }\n  if (!confere) return 'assinatura da prova não confere';\n  const agora = Math.floor(Date.now() / 1000);\n  if (cl.iss !== EMISSOR) return 'prova de outro emissor';\n  if (!(Array.isArray(cl.aud) ? cl.aud : [cl.aud]).includes(DESTINO)) return 'prova feita para outro destino';\n  if (!(Number(cl.exp) > agora - 60) || Number(cl.nbf || 0) > agora + 60) return 'prova vencida';\n  if (String(cl.repository || '').toLowerCase() !== REPO) return 'pedido de outro repositório';\n  if (cl.ref !== 'refs/heads/main') return 'pedido fora da main';\n  if (String(cl.workflow_ref || '').toLowerCase() !== PUBLICAR) return 'pedido de outra Action';\n  return '';\n}\n\nif (!temNode && !subtle) return [{ json: { ok: false, motivo: 'sem_crypto_no_n8n' } }];\nlet motivo;\ntry { motivo = await conferir(); } catch (e) { motivo = 'erro ao conferir a prova do GitHub'; }\nreturn [{ json: { ok: motivo === '', motivo } }];\n"
+      }
     },
     {
+      "id": "e5dd80d8-1131-4ab9-b6aa-0380f7a2e241",
+      "name": "Veio da main?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        200
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -94,17 +103,18 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "e5dd80d8-1131-4ab9-b6aa-0380f7a2e241",
-      "name": "Veio da main?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        660,
-        200
-      ]
+      }
     },
     {
+      "id": "a94df712-ff3b-4931-b19f-1c3d4dcef897",
+      "name": "Registrar recusa",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        60
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Pedido recusado: nada roda no banco. Só o motivo, nunca o token nem o SQL (DEC-039).\nSELECT ml.registrar_falha($1, $2, $3) AS r;",
@@ -112,30 +122,14 @@
           "queryReplacement": "={{ [ '00 - Sistema - Aplicar SQL (GitHub)', 'Conferir origem', 'pedido_recusado:' + $('Conferir origem').first().json.motivo ] }}"
         }
       },
-      "id": "a94df712-ff3b-4931-b19f-1c3d4dcef897",
-      "name": "Registrar recusa",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        880,
-        60
-      ],
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Pedido recusado: ' + $('Conferir origem').first().json.motivo + '. Nada rodou no banco.' }) }}",
-        "options": {
-          "responseCode": 403
-        }
-      },
       "id": "c746afa9-c956-4c78-a0bf-d34da0e1a6f1",
       "name": "Responder recusado",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -143,12 +137,16 @@
       "position": [
         1100,
         60
-      ]
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Pedido recusado: ' + $('Conferir origem').first().json.motivo + '. Nada rodou no banco.' }) }}",
+        "options": {
+          "responseCode": 403
+        }
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Confere o pedido antes de tocar no banco: o nome do arquivo, o resumo (SHA-256) e o texto do SQL.\nconst b = $('Receber do GitHub').first().json.body || {};\nconst arquivo = String(b.arquivo || '');\nconst resumo = String(b.resumo || '');\nconst sql = typeof b.sql === 'string' ? b.sql : '';\nlet erro = '';\nif (!/^[0-9]{3}_[a-z0-9_]+\\.sql$/.test(arquivo)) erro = 'nome de arquivo inválido';\nelse if (!/^[0-9a-f]{64}$/.test(resumo)) erro = 'resumo inválido';\nelse if (!sql.trim()) erro = 'SQL vazio';\nelse if (sql.length > 1000000) erro = 'SQL grande demais';\nreturn [{ json: { ok: erro === '', erro, arquivo, resumo, sql } }];\n"
-      },
       "id": "a371f987-ad16-41b1-b84b-03ffd342dc08",
       "name": "Conferir pedido",
       "type": "n8n-nodes-base.code",
@@ -156,9 +154,20 @@
       "position": [
         880,
         220
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Confere o pedido antes de tocar no banco: o nome do arquivo, o resumo (SHA-256) e o texto do SQL.\nconst b = $('Receber do GitHub').first().json.body || {};\nconst arquivo = String(b.arquivo || '');\nconst resumo = String(b.resumo || '');\nconst sql = typeof b.sql === 'string' ? b.sql : '';\nlet erro = '';\nif (!/^[0-9]{3}_[a-z0-9_]+\\.sql$/.test(arquivo)) erro = 'nome de arquivo inválido';\nelse if (!/^[0-9a-f]{64}$/.test(resumo)) erro = 'resumo inválido';\nelse if (!sql.trim()) erro = 'SQL vazio';\nelse if (sql.length > 1000000) erro = 'SQL grande demais';\nreturn [{ json: { ok: erro === '', erro, arquivo, resumo, sql } }];\n"
+      }
     },
     {
+      "id": "102fcdbe-7346-4500-a5ea-24451aa4b2f0",
+      "name": "Pedido certo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        220
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -182,24 +191,9 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "102fcdbe-7346-4500-a5ea-24451aa4b2f0",
-      "name": "Pedido certo?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1100,
-        220
-      ]
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Pedido inválido: ' + $('Conferir pedido').first().json.erro + '. Nada rodou no banco.' }) }}",
-        "options": {
-          "responseCode": 400
-        }
-      },
       "id": "d3453843-a41a-43a4-ba96-3dc5b36ef0da",
       "name": "Responder pedido inválido",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -207,14 +201,16 @@
       "position": [
         1320,
         360
-      ]
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Pedido inválido: ' + $('Conferir pedido').first().json.erro + '. Nada rodou no banco.' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- A ml.aplicar_sql nasce no 001_sistema.sql. Antes dele, só o 001 pode entrar, pelo nó Criar o aplicador.\nSELECT to_regprocedure('ml.aplicar_sql(text,text,text)') IS NOT NULL AS tem;",
-        "options": {}
-      },
       "id": "3ceb78ed-90f5-48c3-8e56-ddc2455fbcb1",
       "name": "Ver se o aplicador existe",
       "type": "n8n-nodes-base.postgres",
@@ -223,6 +219,11 @@
         1320,
         200
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A ml.aplicar_sql nasce no 001_sistema.sql. Antes dele, só o 001 pode entrar, pelo nó Criar o aplicador.\nSELECT to_regprocedure('ml.aplicar_sql(text,text,text)') IS NOT NULL AS tem;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -231,6 +232,14 @@
       }
     },
     {
+      "id": "614a99e4-dc53-4067-885a-35ae57b6da4f",
+      "name": "Tem o aplicador?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        200
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -254,17 +263,18 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "614a99e4-dc53-4067-885a-35ae57b6da4f",
-      "name": "Tem o aplicador?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1540,
-        200
-      ]
+      }
     },
     {
+      "id": "55d3a2fd-1ce9-4465-a3ce-d4d8bb9c202a",
+      "name": "Aplicar no banco",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueErrorOutput",
+      "position": [
+        1760,
+        100
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O arquivo roda inteiro ou nada e fica anotado em ml.sql_aplicados (DEC-037). O limite de tempo vale para o arquivo todo.\nSET LOCAL statement_timeout = '60s';\nSELECT ml.aplicar_sql($1, $2, $3) AS resultado;",
@@ -272,23 +282,22 @@
           "queryReplacement": "={{ [ $('Conferir pedido').first().json.arquivo, $('Conferir pedido').first().json.sql, $('Conferir pedido').first().json.resumo ] }}"
         }
       },
-      "id": "55d3a2fd-1ce9-4465-a3ce-d4d8bb9c202a",
-      "name": "Aplicar no banco",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        1760,
-        100
-      ],
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
+      "id": "6ceccab6-4297-471f-9b33-4ae5188b4d06",
+      "name": "É o primeiro arquivo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        320
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -312,42 +321,31 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "6ceccab6-4297-471f-9b33-4ae5188b4d06",
-      "name": "É o primeiro arquivo?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1760,
-        320
-      ]
+      }
     },
     {
+      "id": "9180c3e2-99c3-4ce2-970c-069803c50253",
+      "name": "Criar o aplicador",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueErrorOutput",
+      "position": [
+        1980,
+        260
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Cria só a tabela ml.sql_aplicados e a ml.aplicar_sql, com o MESMO texto do sql/001_sistema.sql (o\n-- scripts/conferir_n8n.mjs confere). O SQL nunca vai dentro do texto da consulta por expressão: o n8n troca a\n-- expressão pelo valor com String.replace, e o dólar seguido de aspa de uma regex some. O 001 vai depois, como\n-- parâmetro da aplicar_sql.\nSET LOCAL lock_timeout = '5s';\n\nCREATE TABLE IF NOT EXISTS ml.sql_aplicados (\n  arquivo     text        PRIMARY KEY CHECK (arquivo ~ '^[0-9]{3}_[a-z0-9_]+\\.sql$'),\n  resumo      text        NOT NULL CHECK (resumo ~ '^[0-9a-f]{64}$'),\n  aplicado_em timestamptz NOT NULL DEFAULT now()\n);\nCOMMENT ON TABLE  ml.sql_aplicados IS 'Cada arquivo de sql/ que o workflow 00 já aplicou. Arquivo aplicado não roda de novo (DEC-037).';\nCOMMENT ON COLUMN ml.sql_aplicados.arquivo IS 'O nome do arquivo (NNN_assunto.sql).';\nCOMMENT ON COLUMN ml.sql_aplicados.resumo IS 'O SHA-256 do texto do arquivo, como a Action mandou: mostra se o arquivo mudou depois de aplicado.';\nCOMMENT ON COLUMN ml.sql_aplicados.aplicado_em IS 'Quando foi aplicado.';\n\nCREATE OR REPLACE FUNCTION ml.aplicar_sql(p_arquivo text, p_sql text, p_resumo text)\nRETURNS text\nLANGUAGE plpgsql\nSET search_path = ml, pg_catalog, pg_temp\nAS $fn$\nDECLARE\n  v_resumo text;\nBEGIN\n  IF p_arquivo IS NULL OR p_arquivo !~ '^[0-9]{3}_[a-z0-9_]+\\.sql$' THEN\n    RAISE EXCEPTION 'nome de arquivo inválido';\n  END IF;\n  IF p_resumo IS NULL OR p_resumo !~ '^[0-9a-f]{64}$' THEN\n    RAISE EXCEPTION 'resumo inválido';\n  END IF;\n  -- Um pedido de cada vez: duas publicações juntas esperam uma pela outra.\n  PERFORM pg_advisory_xact_lock(hashtext('ml.aplicar_sql'));\n  SELECT s.resumo INTO v_resumo FROM ml.sql_aplicados s WHERE s.arquivo = p_arquivo;\n  IF FOUND THEN\n    RETURN CASE WHEN v_resumo = p_resumo THEN 'ja_aplicado' ELSE 'ja_aplicado_diferente' END;\n  END IF;\n  EXECUTE p_sql;\n  INSERT INTO ml.sql_aplicados (arquivo, resumo) VALUES (p_arquivo, p_resumo);\n  RETURN 'aplicado';\nEND\n$fn$;\nCOMMENT ON FUNCTION ml.aplicar_sql(text, text, text) IS 'Workflow 00: aplica um arquivo de sql/ uma vez só, inteiro ou nada, e anota em sql_aplicados.';\n\n-- Fechada para PUBLIC já aqui, sem esperar o fim do 001 (o 001 repete o REVOKE).\nREVOKE ALL ON FUNCTION ml.aplicar_sql(text, text, text) FROM PUBLIC;\n",
         "options": {}
       },
-      "id": "9180c3e2-99c3-4ce2-970c-069803c50253",
-      "name": "Criar o aplicador",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        1980,
-        260
-      ],
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Monta a mensagem de erro de verdade: a mensagem do nó, a descrição, o código do Postgres; ou o objeto em\n// JSON. Sem o texto do SQL (\"Failed query: ...\") e até 1000 letras. O 00 só recebe arquivos de sql/: não há dado de terceiro.\nconst j = $input.first().json || {};\nconst e = j.error;\nconst partes = [];\nconst add = s => { s = String(s || '').replace(/\\s+/g, ' ').trim(); if (s && !partes.includes(s)) partes.push(s); };\nif (typeof e === 'string') add(e);\nadd(j.message);\nif (e && typeof e === 'object') {\n  add(e.message);\n  if (e.description && !String(e.description).startsWith('Failed query')) add(e.description);\n  const codigo = e.code || (e.cause && e.cause.code) || (e.context && e.context.code);\n  if (codigo) add('código ' + codigo);\n}\nlet texto = partes.join(' — ');\nif (!texto) { try { texto = JSON.stringify(e === undefined ? j : e); } catch (x) { texto = 'erro desconhecido'; } }\nreturn [{ json: { texto: String(texto).slice(0, 1000) } }];\n"
-      },
       "id": "cf13e1c4-1596-4b20-896e-1ee53921941a",
       "name": "Montar o erro",
       "type": "n8n-nodes-base.code",
@@ -355,14 +353,12 @@
       "position": [
         2420,
         400
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Monta a mensagem de erro de verdade: a mensagem do nó, a descrição, o código do Postgres; ou o objeto em\n// JSON. Sem o texto do SQL (\"Failed query: ...\") e até 1000 letras. O 00 só recebe arquivos de sql/: não há dado de terceiro.\nconst j = $input.first().json || {};\nconst e = j.error;\nconst partes = [];\nconst add = s => { s = String(s || '').replace(/\\s+/g, ' ').trim(); if (s && !partes.includes(s)) partes.push(s); };\nif (typeof e === 'string') add(e);\nadd(j.message);\nif (e && typeof e === 'object') {\n  add(e.message);\n  if (e.description && !String(e.description).startsWith('Failed query')) add(e.description);\n  const codigo = e.code || (e.cause && e.cause.code) || (e.context && e.context.code);\n  if (codigo) add('código ' + codigo);\n}\nlet texto = partes.join(' — ');\nif (!texto) { try { texto = JSON.stringify(e === undefined ? j : e); } catch (x) { texto = 'erro desconhecido'; } }\nreturn [{ json: { texto: String(texto).slice(0, 1000) } }];\n"
+      }
     },
     {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, arquivo: $('Conferir pedido').first().json.arquivo, resultado: $json.resultado }) }}",
-        "options": {}
-      },
       "id": "cc061ff7-1844-4ce4-8eb4-ac41c8002bb6",
       "name": "Responder ok",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -370,16 +366,14 @@
       "position": [
         2420,
         120
-      ]
-    },
-    {
+      ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, arquivo: $('Conferir pedido').first().json.arquivo, erro: $json.texto }) }}",
-        "options": {
-          "responseCode": 500
-        }
-      },
+        "responseBody": "={{ JSON.stringify({ ok: true, arquivo: $('Conferir pedido').first().json.arquivo, resultado: $json.resultado }) }}",
+        "options": {}
+      }
+    },
+    {
       "id": "aad4fdd7-bd69-4aad-a4f2-442820075967",
       "name": "Responder erro",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -387,16 +381,16 @@
       "position": [
         2640,
         400
-      ]
-    },
-    {
+      ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'O 001_sistema.sql precisa entrar antes de ' + $('Conferir pedido').first().json.arquivo + '. Nada rodou no banco.' }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, arquivo: $('Conferir pedido').first().json.arquivo, erro: $json.texto }) }}",
         "options": {
-          "responseCode": 409
+          "responseCode": 500
         }
-      },
+      }
+    },
+    {
       "id": "4029541d-e5ca-4ec3-8933-51b79c5b54e6",
       "name": "Responder (falta o 001)",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -404,7 +398,14 @@
       "position": [
         1980,
         420
-      ]
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'O 001_sistema.sql precisa entrar antes de ' + $('Conferir pedido').first().json.arquivo + '. Nada rodou no banco.' }) }}",
+        "options": {
+          "responseCode": 409
+        }
+      }
     }
   ],
   "connections": {
@@ -595,12 +596,12 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none",
     "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
     "timezone": "America/Sao_Paulo",
-    "availableInMCP": false,
-    "errorWorkflow": "nome:01 - Sistema - Falhas"
+    "executionOrder": "v1",
+    "availableInMCP": false
   }
 }
