@@ -42,9 +42,11 @@ mesma regra. O bloco do acabamento continua o mesmo nos quatro nós (no 17, o re
 ## DEC-155 — O joinha é o sim fraco
 
 03/12/2026. Resposta do Jean à Q-058. O joinha, sozinho ou junto de um sim ("sim 👍", "ok 👍", "pode 👍"), com ou sem
-o tom de pele, é o sim fraco, com a regra da DEC-154. Vale digitado e como reação a uma mensagem dela: o 20 passa ao
-17 a reação de joinha só do número do Jean, em conversa individual; as outras reações, e as dos contatos, continuam
-fora. Uma pergunta ("👍?") continua sem confirmar (DEC-147). O teste `testes/n8n/sim_fraco.mjs` confere.
+o tom de pele, é o sim fraco, com a regra da DEC-154. Vale digitado e como reação: o 20 passa ao 17 a reação de joinha
+só do número do Jean, em conversa individual, e só a uma mensagem dela, com o id dessa mensagem; a reação só confirma
+se foi à própria mensagem do "Pode?" que ainda é a última (o 17 guarda o id de cada mensagem ao Jean em
+`ml.ultima_ao_jean`); a reação a outra mensagem faz ela perguntar de novo. As outras reações, e as dos contatos,
+continuam fora. Uma pergunta ("👍?") continua sem confirmar (DEC-147). O teste `testes/n8n/sim_fraco.mjs` confere.
 
 ## DEC-154 — O sim fraco só confirma se o "Pode?" foi a última mensagem dela
 
@@ -54,12 +56,16 @@ fora. Uma pergunta ("👍?") continua sem confirmar (DEC-147). O teste `testes/n
   como antes.
 - **O sim fraco** ("ok", "beleza", "certo", "show" e parecidos, e o joinha da DEC-155) só confirma se o "Pode?" daquela
   ordem foi a última mensagem dela ao Jean pelo WhatsApp. Se depois saiu outra (um aviso do 30 pelo WhatsApp, como o
-  de um recado; o aviso por e-mail não conta), ela pergunta de novo ("Esse ok foi para o que você me pediu antes, a
+  de um recado; o aviso por e-mail não conta), ela pergunta de novo ("Isso foi para o que você me pediu antes, a
   mensagem que você pediu? Se for, me manda um pode."), e a ordem continua esperando, nos mesmos 15 minutos. A
   pergunta de novo conta como o "Pode?": um sim fraco logo depois confirma.
 - **Como:** o 17 anota cada mensagem que manda ao Jean, sem o texto, e se era um "Pode?" (`ml.ultima_ao_jean`, o nó
   "Anotar a mensagem ao Jean"); a `ml.confirmar_ultima_ordem` recebe se o sim é forte e, no fraco, pergunta à
   `ml.pode_foi_a_ultima`, que olha essa anotação e os avisos do 30 (`sql/036`).
+- Só o "Pode?" de uma ordem guardada de verdade conta; a recusa ("Não achei essa pessoa", "Esse eu já mandei") é
+  anotada como uma mensagem qualquer.
+- O lado seguro: um aviso do 30 gravado logo depois do "Pode?" faz ela perguntar de novo sem precisar; se a anotação
+  de um aviso falhar, o aviso não conta.
 - Os testes `42_sim_fraco.sql` e `testes/n8n/sim_fraco.mjs` conferem; o teste 25 da etapa 6 ganhou os dois casos.
 
 ## DEC-153 — A restauração da VPS já foi testada e volta
