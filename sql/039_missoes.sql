@@ -248,7 +248,8 @@ COMMENT ON FUNCTION ml.comando_criar_missao(jsonb, jsonb, text) IS 'Workflow 10:
 ALTER TABLE ml.missoes ADD COLUMN IF NOT EXISTS perguntou_encerrar_em timestamptz;
 COMMENT ON COLUMN ml.missoes.perguntou_encerrar_em IS 'A última vez que ela perguntou ao Jean "encerro?" por a missão estar parada (DEC-165).';
 
--- O último movimento de uma missão: a criação, uma mensagem que entrou ou saiu, um lote criado ou decidido, um
+-- O último movimento de uma missão: a criação, uma mensagem que entrou, entrou na fila ou saiu (a prospecção com ritmo
+-- lento continua se movendo enquanto envia), um lote criado ou decidido, um
 -- parecer, um comando feito nela. O aviso ao Jean não conta.
 CREATE OR REPLACE FUNCTION ml.ultimo_movimento(p_missao bigint)
 RETURNS timestamptz
@@ -257,7 +258,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT GREATEST(
     (SELECT mi.criada_em FROM ml.missoes mi WHERE mi.id = p_missao),
-    (SELECT max(m.criada_em) FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id WHERE k.missao_id = p_missao),
+    (SELECT max(GREATEST(m.criada_em, m.enviada_em)) FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id WHERE k.missao_id = p_missao),
     (SELECT max(GREATEST(l.criado_em, l.decidido_em)) FROM ml.lotes l WHERE l.missao_id = p_missao),
     (SELECT max(p.criado_em) FROM ml.pareceres p WHERE p.missao_id = p_missao),
     (SELECT max(c.quando) FROM ml.comandos c WHERE c.missao_id = p_missao AND c.feito));
@@ -285,7 +286,7 @@ BEGIN
     WHERE mi.id = p.id AND p.ultimo <= now() - interval '4 days 23 hours 55 minutes'
     RETURNING mi.id, p.ultimo
   )
-  SELECT x.id, (floor(extract(epoch FROM now() - x.ultimo) / 86400))::int::text FROM marcadas x ORDER BY x.id;
+  SELECT x.id, GREATEST(5, floor(extract(epoch FROM now() - x.ultimo) / 86400))::int::text FROM marcadas x ORDER BY x.id;
 END
 $fn$;
 COMMENT ON FUNCTION ml.missoes_paradas() IS 'Workflow 41, de hora em hora: a missão sem movimento há 5 dias (fora a secretária e a encerrada), com os dias parada; marca a pergunta "encerro?", que se repete a cada 5 dias enquanto ela continuar parada (DEC-165).';

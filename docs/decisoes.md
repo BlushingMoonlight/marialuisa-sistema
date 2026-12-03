@@ -20,7 +20,10 @@ e o teste `44_missoes.sql` confere.
 propósito, e a encerrada) faz o Jean receber "Encerro a missão?", com o nome da missão e os dias parada; a pergunta se
 repete a cada 5 dias enquanto ela continuar parada (`ml.missoes_paradas`, `sql/039`, chamada pelo 41 de hora em hora,
 com 5 minutos de folga). Movimento é a criação, uma mensagem que entrou ou saiu, um lote criado ou decidido, um parecer
-ou um comando feito nela (`ml.ultimo_movimento`); o próprio aviso não conta. A pergunta vai sempre, sem seguir a
+ou um comando feito nela (`ml.ultimo_movimento`); a mensagem que entrou na fila ou saiu conta, e a prospecção de ritmo
+lento, que ainda envia, não é parada; o próprio aviso não conta. A pausada, a que espera o "aprovar lote" e a de
+parecer pronto também recebem a pergunta, porque também estão sem movimento. Se o 30 falhar, a pergunta daquela vez se
+perde e volta 5 dias depois (o 30 já tem a reserva do e-mail). A pergunta vai sempre, sem seguir a
 preferência de avisos da missão. Ela nunca encerra sozinha: o Jean encerra pelo "pausar missão" com `encerrar`, aqui ou
 no Projeto; se quiser manter, não precisa responder. O teste `44_missoes.sql` e o `testes/n8n/missoes.mjs` conferem.
 

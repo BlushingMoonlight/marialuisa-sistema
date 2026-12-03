@@ -39,9 +39,13 @@ BEGIN
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = v_lemb;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.missoes_paradas() x WHERE x.missao_id = m), 'perguntou da missão com movimento';
   UPDATE ml.missoes SET criada_em = now() - interval '9 days' WHERE id = m;
-  UPDATE ml.mensagens SET criada_em = now() - interval '6 days' WHERE contato_id = k;
+  UPDATE ml.mensagens SET criada_em = now() - interval '6 days', enviada_em = now() - interval '6 days' WHERE contato_id = k;
   UPDATE ml.lotes SET criado_em = now() - interval '9 days', decidido_em = now() - interval '9 days' WHERE missao_id = m;
   UPDATE ml.comandos SET quando = now() - interval '9 days' WHERE missao_id = m;
+  -- A mensagem que saiu hoje (a prospecção de ritmo lento, que ainda envia) é movimento: não pergunta.
+  UPDATE ml.mensagens SET enviada_em = now() - interval '1 hour' WHERE id = v_lemb;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.missoes_paradas() x WHERE x.missao_id = m), 'perguntou da missão que ainda envia';
+  UPDATE ml.mensagens SET enviada_em = now() - interval '6 days' WHERE id = v_lemb;
   -- Quase 5 dias: ainda não (a folga é de 5 minutos).
   UPDATE ml.mensagens SET criada_em = now() - interval '4 days 23 hours' WHERE contato_id = k;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.missoes_paradas() x WHERE x.missao_id = m), 'perguntou antes dos 5 dias';
@@ -49,6 +53,11 @@ BEGIN
   SELECT count(*) INTO qtos FROM ml.missoes_paradas() x WHERE x.missao_id = m AND x.detalhe = '6';
   ASSERT qtos = 1, 'não perguntou da missão parada há 6 dias';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.missoes_paradas() x WHERE x.missao_id = m), 'perguntou duas vezes seguidas';
+  -- No limite (5 dias menos a folga), diz 5 dias, nunca 4.
+  UPDATE ml.missoes SET perguntou_encerrar_em = NULL WHERE id = m;
+  UPDATE ml.mensagens SET criada_em = now() - interval '4 days 23 hours 57 minutes', enviada_em = now() - interval '4 days 23 hours 57 minutes' WHERE contato_id = k;
+  ASSERT (SELECT x.detalhe FROM ml.missoes_paradas() x WHERE x.missao_id = m) = '5', 'disse menos de 5 dias';
+  UPDATE ml.mensagens SET criada_em = now() - interval '6 days', enviada_em = now() - interval '6 days' WHERE contato_id = k;
   -- Continua parada: pergunta de novo 5 dias depois (a rodada que começa um pouco antes não pula).
   UPDATE ml.missoes SET perguntou_encerrar_em = now() - interval '4 days 23 hours 59 minutes' WHERE id = m;
   ASSERT EXISTS (SELECT 1 FROM ml.missoes_paradas() x WHERE x.missao_id = m), 'não perguntou de novo depois de 5 dias';

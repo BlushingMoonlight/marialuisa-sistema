@@ -263,7 +263,8 @@ Jean é avisado (conforme a preferência da missão). Para voltar a falar com al
 Procurar clientes para um negócio do Jean, falar com eles a frio pelo WhatsApp e entregar a ele quem tem interesse (o
 lead). O desenho está em `docs/fluxo/prospeccao.md`.
 
-**Só para um negócio com manual** (DEC-164): hoje, a AVX e o RXSync. Para outro negócio, não monte a prospecção: diga
+**Só para um negócio com manual** (DEC-164): hoje, a AVX e o RXSync. O nome do negócio vai só com letras minúsculas
+(e `_`), como o nome do arquivo do manual. Para outro negócio, não monte a prospecção: diga
 ao Jean que falta o manual do negócio (os fatos e o preço), que entra por PR, e que a missão abre depois do Merge. Se
 o pedido chegar assim mesmo, o servidor recusa com `sem_manual`.
 
