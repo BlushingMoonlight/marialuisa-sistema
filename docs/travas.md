@@ -65,11 +65,12 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 44 | A foto do contato fica só até a resposta | n8n, banco | 3 |
 | 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" (o nó "Conferir a conversa" do 21, DEC-174) | n8n | 3 |
 | 46 | O preço só entra no registro quando ficou claro; a proposta corrigida sai; quem não atende sai da missão e fica fora da comparação (`ml.registrar_proposta`, a `ml.comparar` e o "Gravar a resposta" do 21, DEC-175) | n8n, banco | 3 |
-| 47 | Quem volta depois da missão não cai na secretária: uma resposta curta, depois só o novo, que vai ao Jean (`ml.receber_depois_da_missao`, `ml.gravar_depois_da_missao`, DEC-178) | n8n, banco | 3 |
+| 47 | Quem volta depois da missão não cai na secretária: uma resposta curta, depois só o novo, que vai ao Jean; quem tem o acompanhamento aberto conversa como na prospecção, até um fim (`ml.receber_depois_da_missao`, `ml.gravar_depois_da_missao`, `ml.gravar_acompanhamento`, DEC-178, DEC-184) | n8n, banco | 3 |
 | 48 | O mesmo número é sempre a mesma pessoa no CRM: nenhum caminho cria uma pessoa repetida; nunca um grupo nem um bloqueado (o gatilho `crm_ligar_pessoa`, DEC-180) | banco | 3 |
 | 49 | O CRM sai no "pare" e no "esquecer" na hora, e 6 meses depois da última conversa (o gatilho `crm_pare`, a `ml.esquecer_contato` e a `ml.limpeza_diaria`, DEC-181) | banco | 3 |
 | 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu (`ml.mover_etapa_pela_conversa`, DEC-104, DEC-190) | banco | 3 |
 | 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa (`ml.no_crm_recente`, `ml.empresa_de_fora`, DEC-181, DEC-188) | banco | 3 |
+| 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, quem espera o Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
 
 ## Cada trava
 
@@ -535,7 +536,10 @@ passa ao Jean. O 05 retoma a mensagem se a IA falhar, e a missão pausada segura
 `ml.gravar_depois_da_missao` só põe a resposta na fila e avisa o Jean (`depois_da_missao`): não grava preço, estado,
 recado nem ficha, e a `ml.gravar_recado` e a `ml.gravar_ficha` recusam o contato que não está na missão. A saída (trava
 1), a lista dos que ela não responde (trava 28), o teto de respostas (trava 41) e as palavras fixas (travas 3 a 5)
-valem antes. O teste `54_depois_da_missao.sql` confere.
+valem antes. O teste `54_depois_da_missao.sql` confere. **Mudada pela DEC-184:** quem tem o acompanhamento aberto
+(`ml.acompanhamento_aberto`, também depois dos 6 meses da missão) ou volta mostrando interesse num negócio conversa como
+na prospecção (a `ml.gravar_acompanhamento`: a fila com a marca, o estado e a etapa, os avisos), e a ficha de passagem
+vale para ele e marca a reunião, o fim do acompanhamento. O teste `57_crm_retornos.sql` confere.
 
 **48. O mesmo número é sempre a mesma pessoa no CRM** (DEC-180). O gatilho `crm_ligar_pessoa` (antes de gravar todo
 contato, em qualquer caminho: a missão, a secretária, a indicação, o recado) liga o contato à pessoa do mesmo número
@@ -561,6 +565,22 @@ prospecção do mesmo negócio ou chegou por indicação a ele nos últimos 6 me
 que saiu, uma da pessoa ou uma relação com conversa), mesmo quem só recebeu a abertura; e a mesma empresa, pelo site ou
 pelo lugar da busca, de outro número da mesma prospecção ou de alguém nessa situação (`ml.empresa_de_fora`). O
 fornecedor não fica de fora de um orçamento novo (DEC-191). O teste `55_crm_base.sql` confere.
+
+**52. O retorno só sai na vez dele, nas travas de sempre, e toda oportunidade tem um fim** (DEC-182 a DEC-184,
+DEC-192). O 61, de meia em meia hora, pede à `ml.retornos_a_fazer` o que pode sair: a relação de um tipo com retornos
+(o fornecedor não tem), com o acompanhamento aberto e o retorno vencido (`ml.agendar_retorno`: 2 dias úteis depois da
+última mensagem, 3 depois da proposta, o segundo 7 dias depois dela e ao menos 5 depois do primeiro, ou a data do
+"agora não", de até 5 meses), dentro da janela da missão do contato da conversa (a de origem, `ml.missao_dos_retornos`) e do horário da empresa, até 10 por dia, os mais quentes primeiro. Nada sai com o "parar tudo", o "pausa os
+retornos", a missão pausada, o retorno parado pelo Jean, o bloqueio (trava 1), a lista dos que ela não responde (trava
+28), quem espera o Jean (precisa do Jean, quer fechar), o número numa outra missão aberta ou algo dela ainda na fila; a `ml.retorno_vale` confere de novo ao escrever e ao
+gravar. O retorno vai à fila marcado (`mensagens.retorno`): não é resposta, então espera a janela, o horário e o ritmo
+na saída (travas 2 e 30; o "parar em" do ritmo só para as aberturas), e o que fica mais de 20 horas na fila só sai dela
+(a parte que já saiu fica). A contagem anda uma vez por retorno, mesmo em partes, quando ele sai, e volta a zero quando
+a pessoa escreve; quem a cadência deu como perdido e volta a escrever volta a ser interessado. Acabados os retornos, a `ml.fim_dos_retornos`
+fecha a oportunidade: antes do lead, perdida, sem resposta; do lead em diante, o Jean é avisado e a etapa fica. O
+retorno a quem nunca respondeu só sai quando o Jean liga a missão "com um retorno" (DEC-183). O retorno parado pelo
+Jean, quem espera o Jean e o número noutra missão aberta deixam a oportunidade sem retorno: ela fecha pela conversa, pelo
+Jean ou pelos 6 meses da DEC-181. Os testes `57_crm_retornos.sql` e `58_crm_retornos_revisao.sql` conferem.
 
 ## O que roda em todo PR
 
