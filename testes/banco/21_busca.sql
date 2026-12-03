@@ -37,6 +37,7 @@ BEGIN
 
   -- Do "criar missão" com o pular_recusados: quem não pode entrar fica de fora, e a prospecção sai com o resto.
   PERFORM ml.marcar_numero(true);
+  PERFORM ml.publicar_manual('negocio_exemplo', 'Manual de teste.', repeat('a', 40));
   INSERT INTO ml.bloqueios (numero_hmac) VALUES (encode(sha256(convert_to('busca2', 'UTF8')), 'hex'));
   r := ml.comando_criar_missao(jsonb_build_object('papel', 'prospeccao', 'negocio', 'exemplo', 'objetivo', 'Prospecção de arquitetos',
          'publico', 'arquitetos', 'em_nome_de', 'Exemplo', 'aprovar_antes', false, 'janela', '{"inicio":"00:00","fim":"23:59"}'::jsonb,

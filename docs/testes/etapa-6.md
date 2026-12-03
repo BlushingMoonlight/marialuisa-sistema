@@ -436,6 +436,19 @@ por ele, DEC-114).
   quebra das mensagens longas (DEC-156). O mesmo numa missão com o `tom` formal no briefing.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa".
 
+### 35. A missão parada, o negócio sem manual e o lembrete (DEC-164 a DEC-166)
+
+- **Pelo Projeto:** peça uma prospecção de um negócio inventado (sem manual). **Deve acontecer:** ela não monta a
+  missão e diz que falta o manual do negócio, que entra por PR.
+- **Antes:** uma missão de teste de orçamento, com "aprovar antes", com o segundo número, que você aprova e deixa sem
+  responder.
+- **Dois dias depois:** **deve acontecer:** se a IA achar que vale, o lembrete sai sozinho, sem pedir a aprovação do
+  lote (DEC-166).
+- **Cinco dias sem movimento:** **deve acontecer:** você recebe "Encerro a missão?", com o nome dela e os dias parada.
+  Não responda: cinco dias depois, a pergunta volta. Responda "encerra": ela mostra o que vai fazer e encerra com o seu
+  "pode".
+- **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -474,6 +487,7 @@ por ele, DEC-114).
 | 32 | Quem chega por indicação | | [ ] | |
 | 33 | Esquece o fulano | | [ ] | |
 | 34 | O acabamento do tom | | [ ] | |
+| 35 | A missão parada, o negócio sem manual e o lembrete | | [ ] | |
 
-Com os 34 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 35 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

@@ -21,18 +21,6 @@ DEC-147); pelo Projeto, ele precisa criar uma missão.
 
 **Sugestão:** deixar só pelo WhatsApp por ora (menos uma porta), e rever depois das primeiras semanas.
 
-### Q-066 — A prospecção de um negócio que não é a AVX nem o RXSync?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Na prospecção, a IA lê o manual do negócio da missão (DEC-128). Só existem o da AVX e o do RXSync; com outro negócio, ela fica sem fatos e sem preço.
-
-**Sugestão:** o "criar missão" recusa a prospecção de um negócio sem manual e diz ao Jean que falta o manual, que entra por PR.
-
-### Q-072 — A missão que nunca encerra?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A prospecção e o orçamento encerram pelo parecer e pelo Jean; uma missão esquecida, sem contato ativo, fica aberta para sempre (a secretária é a exceção, de propósito).
-
-**Sugestão:** avisar o Jean de uma missão sem movimento há 30 dias, com a pergunta "encerro?".
-
 ### Q-073 — Várias fotos seguidas do mesmo contato?
 
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Quando chegam várias fotos em sequência, a IA vê a que veio junto do texto (DEC-122); as outras ficam só marcadas como foto.
@@ -44,14 +32,6 @@ Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Quando ch
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Pelo WhatsApp, "pega as 30 primeiras e manda" vira a prospecção (DEC-109). "As próximas 30" da mesma busca não tem regra: a `ml.preparar_prospeccao` já pula quem está ativo numa missão aberta, mas usa só a busca das últimas 24 horas e não sabe até onde foi.
 
 **Sugestão:** o banco lembra até onde foi cada busca, e "as próximas" começa dali.
-
-### Q-075 — O lembrete numa missão com "aprovar antes"?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O lembrete a um contato (DEC-031) só existe no
-orçamento (`ml.contatos_para_lembrar`) e é iniciativa dela. Numa missão com "aprovar antes", não está escrito se ele
-passa pela aprovação do lote.
-
-**Sugestão:** passa: na missão com "aprovar antes", todo texto por iniciativa dela espera o "pode".
 
 ### Q-076 — O código do "esquecer" também por e-mail, com o número fora?
 
@@ -129,11 +109,14 @@ resposta.
 - Q-062 → DEC-158 ("manda por e-mail")
 - Q-063 → DEC-159 (o desconto só por ordem do briefing)
 - Q-064 → DEC-163 (o aviso dos comandos demais numa hora)
+- Q-066 → DEC-164 (a prospecção sem manual é recusada)
 - Q-067 → DEC-162 (a falha que continua e a que voltou)
 - Q-068 → DEC-160 (a OpenAI responde a mensagem que o Claude não conseguiu)
 - Q-069 → DEC-152 (os segredos das Actions sem Environment; risco aceito)
 - Q-070 → DEC-153 (a restauração da VPS já testada)
 - Q-071 → DEC-161 (sai o aviso dos 80%)
+- Q-072 → DEC-165 (a missão parada há 5 dias: "encerro?")
+- Q-075 → DEC-166 (o lembrete sai sozinho, mesmo com "aprovar antes")
 
 ## Fontes
 

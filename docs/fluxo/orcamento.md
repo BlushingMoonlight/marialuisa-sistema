@@ -47,10 +47,13 @@ transição cabe num comando, por um campo dele:
 
 **Regras da missão:**
 
-- Ela nunca encerra fechando negócio: encerrar é sempre decisão do Jean.
+- Ela nunca encerra fechando negócio: encerrar é sempre decisão do Jean. A missão sem movimento há 5 dias (fora a
+  secretária) faz o Jean receber "encerro?", que se repete a cada 5 dias enquanto ela continuar parada; ela não
+  encerra sozinha (DEC-165).
 - **Cada número fica em no máximo uma missão ativa** (uma restrição do banco); ativa é qualquer missão que não esteja
   encerrada (DEC-031).
-- **Com "aprovar antes", todo lote espera o "aprovar lote"**, inclusive a retomada e o recado (DEC-031).
+- **Com "aprovar antes", todo lote espera o "aprovar lote"**, inclusive a retomada e o recado (DEC-031). O lembrete a
+  quem não respondeu não é lote: sai sozinho, pelas travas de sempre (DEC-166).
 - "Todos têm resposta final" quer dizer: cada contato está em `proposta_recebida`, `sem_resposta` ou `saiu`.
 - Não há limite fixo de contatos nem de mensagens: quantos e em que ritmo é o que o Jean mandar (DEC-020, DEC-031).
 
