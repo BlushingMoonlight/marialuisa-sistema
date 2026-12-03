@@ -10,11 +10,60 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-091**.
+Próximo número livre: **Q-103**.
 
 ## Em aberto
 
-Nenhuma no momento.
+Os quatro mecanismos pedidos em 03/12/2026, com o fluxo em [mecanismos.md](fluxo/mecanismos.md). Cada um só é
+construído depois da resposta.
+
+### Q-091 — A agenda real: a exceção na trava 40 (sem Google no n8n)
+
+**Sugestão:** um workflow só lê o endereço secreto da agenda no formato iCal, sem credencial do Google nem OAuth; o endereço fica numa variável nova do servidor, fora do git e do banco; o ADR 0009 do `saas-standards` ganha a exceção, pelo orquestrador, antes do código.
+
+### Q-092 — A agenda real: o que se guarda e de quanto em quanto tempo
+
+**Sugestão:** só o começo e o fim dos ocupados dos próximos 30 dias, lidos a cada 15 minutos; o compromisso marcado como "disponível" e o de dia inteiro não ocupam.
+
+### Q-093 — A agenda real: os horários de reunião e a reserva
+
+**Sugestão:** o briefing diz a duração e a faixa; ela oferece dois dos próximos 3 dias úteis; a reserva vale até o Jean confirmar ou recusar, no máximo 2 dias úteis.
+
+### Q-094 — A revisão das conversas: o alcance
+
+**Sugestão:** até 30 conversas dos últimos 7 dias, as respondidas primeiro; no máximo 5 mudanças propostas, cada uma com o exemplo, sem nome nem número de quem conversou.
+
+### Q-095 — A biblioteca: os tipos e o tamanho
+
+**Sugestão:** PDF e imagem até 10 MB, vídeo até 16 MB, até 30 materiais.
+
+### Q-096 — A biblioteca: onde guardar
+
+**Sugestão:** no banco dela, fora do git, coberto pelo backup da VPS (DEC-067).
+
+### Q-097 — A biblioteca: por onde o Jean guarda, lista e tira
+
+**Sugestão:** só pelo WhatsApp dele, sem comando novo no MCP; no Projeto, a lista aparece na leitura.
+
+### Q-098 — A biblioteca: quem decide que cabe
+
+**Sugestão:** o manual de cada negócio lista os materiais e quando cada um cabe; uma vez por pessoa, nunca na abertura a frio, sem o ok do Jean a cada envio.
+
+### Q-099 — Quem decide: como achar o CNPJ
+
+**Sugestão:** o site da empresa, depois a pesquisa com o nome e a cidade; só vale com os dígitos verificadores certos e o nome e a cidade da Receita batendo com a busca.
+
+### Q-100 — Quem decide: a API
+
+**Sugestão:** a BrasilAPI, gratuita e sem chave, com a do CNPJá e a Minha Receita de reserva; os endereços entram na trava 26 por PR.
+
+### Q-101 — Quem decide: o que guardar e o limite da LGPD
+
+**Sugestão:** só o primeiro nome e a qualificação de um sócio administrador, nunca o CPF, a idade nem a lista dos sócios; nada no MEI e no empresário individual; a origem e o legítimo interesse registrados, com o teste de balanceamento escrito antes de ligar.
+
+### Q-102 — Quem decide: como usar o nome e o CNAE
+
+**Sugestão:** o nome só com um sócio administrador só, pelo primeiro nome, dizendo de onde veio se perguntarem; a empresa com atividade fora do nicho sai da prospecção, com o número no relatório.
 
 ## Respondidas
 
