@@ -6,7 +6,7 @@
 --   conversa andou durante a pausa (um contato corrigiu a proposta em dois áudios). Na volta, a fila mandaria o texto
 --   velho.
 --   - ml.missoes.retomada_em: quando a missão voltou de uma pausa, gravada por um gatilho em toda volta de "pausada"
---     para "em andamento" (o "retomar" do 12 e qualquer outro caminho).
+--     ou de "parecer pronto" para "em andamento" (o "retomar" do 12, a rodada nova e qualquer outro caminho).
 --   - ml.fila_para_enviar: a do 046; a resposta da IA escrita antes da retomada é velha, como a de mais de 24 horas:
 --     volta ao 21, uma vez por contato, e é escrita de novo com a conversa inteira. Se já há uma resposta nova (a
 --     retomada do 05 respondeu antes), a velha só sai da fila.
@@ -25,7 +25,8 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
-  IF OLD.estado = 'pausada' AND NEW.estado = 'em_andamento' THEN NEW.retomada_em := now(); END IF;
+  -- A volta da pausa e a rodada nova depois do parecer: nos dois casos a conversa pode ter andado.
+  IF OLD.estado IN ('pausada', 'parecer_pronto') AND NEW.estado = 'em_andamento' THEN NEW.retomada_em := now(); END IF;
   RETURN NEW;
 END
 $fn$;
@@ -108,8 +109,12 @@ BEGIN
     -- horas, ou a escrita antes de a missão ser retomada de uma pausa: a conversa pode ter andado (DEC-176).
     v_retomada := (SELECT mi.retomada_em FROM ml.missoes mi WHERE mi.id = k.missao_id);
     v_velha := GREATEST(now() - interval '24 hours', v_retomada);
+    -- A parte de uma resposta cuja primeira já saiu, velha só pela retomada (menos de 24 horas), sai inteira, como na
+    -- DEC-173: o contato não fica com meia resposta.
     IF m.lote_id IS NULL AND m.tipo = 'texto' AND m.criada_em < v_velha
-       AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada' AND e.id < m.id) THEN
+       AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada' AND e.id < m.id)
+       AND NOT (m.parte_de IS NOT NULL AND m.criada_em >= now() - interval '24 hours'
+                AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = m.parte_de AND p.estado = 'enviada')) THEN
       -- Escrita antes da retomada, com uma resposta nova escrita depois dela (a retomada do 05 respondeu antes): a velha
       -- só sai da fila (DEC-176).
       IF v_retomada IS NOT NULL AND m.criada_em < v_retomada

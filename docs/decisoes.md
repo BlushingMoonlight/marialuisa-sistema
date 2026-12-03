@@ -13,14 +13,17 @@ estavam na fila, e numa das conversas o contato corrigiu a proposta em dois áud
 mandaria o texto escrito antes, como se nada tivesse mudado: ela só escrevia de novo a resposta com mais de 24 horas
 (DEC-145).
 
-- **A hora da volta:** `ml.missoes.retomada_em`, gravada por um gatilho em toda volta de "pausada" para "em andamento"
-  (sql/048), pelo "retomar" do 12 ou por qualquer outro caminho.
+- **A hora da volta:** `ml.missoes.retomada_em`, gravada por um gatilho em toda volta de "pausada" ou de "parecer
+  pronto" (a rodada nova) para "em andamento" (sql/048), pelo "retomar" do 12 ou por qualquer outro caminho.
 - **A resposta de antes da volta é velha:** na `ml.fila_para_enviar`, a resposta da IA escrita antes da retomada é
   tratada como a de mais de 24 horas: sai da fila e volta ao 21, uma vez por contato, que a escreve de novo com a
-  conversa inteira, inclusive o que chegou na pausa. As partes dela saem junto.
-- **Se já há uma resposta nova:** quando a retomada do 05 (as mensagens que chegaram na pausa, de hora em hora,
-  DEC-145) respondeu antes de a fila olhar, a resposta de antes da volta só sai da fila (`substituida`), sem voltar
-  ao 21, e sai a nova. Assim não saem duas respostas à mesma conversa.
+  conversa inteira, inclusive o que chegou na pausa. As partes dela saem junto, menos a parte de uma resposta cuja
+  primeira já saiu antes da pausa: essa sai inteira, para a resposta não ficar pela metade (DEC-173).
+- **Uma resposta só:** a resposta que o 21 grava para uma mensagem tira da fila a que esperava para o mesmo contato
+  (`ml.tirar_respostas_na_fila` no "Gravar a resposta") e responde as mensagens que chegaram na pausa. Assim, o
+  reescrever e a retomada do 05 (de hora em hora, DEC-145) não mandam duas respostas à mesma conversa: quem chega
+  primeiro responde, e o outro não acha mais nada. No caso raro de a do 05 já estar na fila quando a fila olha, a de
+  antes da volta só sai (`substituida`), sem voltar ao 21.
 - O lote do Jean (a abertura, a retomada, o recado, o agradecimento) e a resposta fixa não mudam: saem como ele
   aprovou.
 

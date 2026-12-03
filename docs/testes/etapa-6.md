@@ -528,8 +528,9 @@ por ele, DEC-114).
 ### 41. A volta da pausa (DEC-176)
 
 - **Antes:** uma missão de orçamento de teste com o segundo número, já conversando.
-- **Do segundo número:** mande um preço e, logo depois (antes de ela responder), diga ao Projeto "pausa a missão" e dê
-  o "pode". **Deve acontecer:** a resposta dela não sai enquanto a missão estiver pausada.
+- **Do segundo número:** mande um preço. Quando a "Ler conversa" mostrar a resposta dela na fila (ainda não saiu),
+  diga ao Projeto "pausa a missão" e dê o "pode". **Deve acontecer:** a resposta dela não sai enquanto a missão estiver
+  pausada.
 - **Do segundo número, na pausa:** "errei, o valor certo é outro" e um preço novo.
 - **No Projeto:** "retoma a missão", com o "pode". **Deve acontecer:** em alguns minutos, sai uma resposta só, que fala
   do preço novo; a resposta escrita antes da pausa não sai.
