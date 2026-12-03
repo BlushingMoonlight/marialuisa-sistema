@@ -83,6 +83,8 @@ caso('o 21: a resposta a quem escreveu espera o silêncio; os outros modos, não
   // Depois da espera, a mensagem vem do pedido (o nó do banco trocou o $json).
   assert.match(no(w21, 'Quem responde').parameters.options.queryReplacement, /\$\('Receber o pedido'\)\.first\(\)\.json\.mensagem_id/);
   assert.match(no(w21, 'Quem responde').parameters.query, /ml\.tirar_respostas_na_fila/);
+  // A resposta a uma mensagem tira a que esperava na fila do mesmo contato (o reescrever e o 05 na volta, DEC-176).
+  assert.match(no(w21, 'Gravar a resposta').parameters.query, /CASE WHEN \$1 <> '' THEN ml\.tirar_respostas_na_fila\(\$2::bigint\) END/);
   assert.equal(prox(w21, 'Esperar o silêncio'), 'Quem responde');
   assert.match(no(w21, 'Quem responde').parameters.query, /ml\.quem_responde/);
   assert.equal(prox(w21, 'Quem responde'), 'Esta responde?');

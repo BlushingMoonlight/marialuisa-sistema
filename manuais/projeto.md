@@ -131,7 +131,8 @@ se quiser, `dias` (de 1, segunda, a 7, domingo). Pelo menos uma das duas tem de 
 **O "mudar janela"** troca a janela de uma missão que não esteja encerrada; sem os `dias`, vale todo dia. O que
 estiver na fila daquela missão é reavaliado na hora: o que couber na janela nova sai, com todas as travas.
 
-**"Retomar" tem dois sentidos.** Tirar uma missão da pausa é o "pausar missão" com `acao` `retomar`. Voltar a falar
+**"Retomar" tem dois sentidos.** Tirar uma missão da pausa é o "pausar missão" com `acao` `retomar`. Na volta, a resposta dela
+que esperava na fila é escrita de novo, com o que chegou na pausa (DEC-176). Voltar a falar
 com alguém numa missão que já tem parecer (uma rodada nova de mensagens) é o "criar missão" com a origem, abaixo.
 
 **Para uma rodada nova ou um recado** numa missão que já existe, o "criar missão" leva no `briefing` só a `origem` (o

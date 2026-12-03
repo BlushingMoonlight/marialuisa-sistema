@@ -525,6 +525,17 @@ por ele, DEC-114).
   não conta a proposta fora do pedido.
 - **Onde conferir:** o WhatsApp dos dois números; no Projeto, a "Ler estado" e o parecer.
 
+### 41. A volta da pausa (DEC-176)
+
+- **Antes:** uma missão de orçamento de teste com o segundo número, já conversando.
+- **Do segundo número:** mande um preço. Quando a "Ler conversa" mostrar a resposta dela na fila (ainda não saiu),
+  diga ao Projeto "pausa a missão" e dê o "pode". **Deve acontecer:** a resposta dela não sai enquanto a missão estiver
+  pausada.
+- **Do segundo número, na pausa:** "errei, o valor certo é outro" e um preço novo.
+- **No Projeto:** "retoma a missão", com o "pode". **Deve acontecer:** em alguns minutos, sai uma resposta só, que fala
+  do preço novo; a resposta escrita antes da pausa não sai.
+- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -569,6 +580,7 @@ por ele, DEC-114).
 | 38 | Esperar a pessoa terminar | | [ ] | |
 | 39 | Uma coisa de cada vez | | [ ] | |
 | 40 | O registro do preço | | [ ] | |
+| 41 | A volta da pausa | | [ ] | |
 
-Com os 40 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 41 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

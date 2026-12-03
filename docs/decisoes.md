@@ -4,7 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-176**.
+Próximo número livre: **DEC-177**.
+
+## DEC-176 — Na volta da pausa, a resposta que esperava é escrita de novo
+
+03/12/2026. Da análise do orquestrador da missão 4 (item 12). Quando o Jean pausou a missão, duas respostas dela
+estavam na fila, e numa das conversas o contato corrigiu a proposta em dois áudios durante a pausa. Na volta, a fila
+mandaria o texto escrito antes, como se nada tivesse mudado: ela só escrevia de novo a resposta com mais de 24 horas
+(DEC-145).
+
+- **A hora da volta:** `ml.missoes.retomada_em`, gravada por um gatilho em toda volta de "pausada" ou de "parecer
+  pronto" (a rodada nova) para "em andamento" (sql/048), pelo "retomar" do 12 ou por qualquer outro caminho.
+- **A resposta de antes da volta é velha:** na `ml.fila_para_enviar`, a resposta da IA escrita antes da retomada é
+  tratada como a de mais de 24 horas: sai da fila e volta ao 21, uma vez por contato, que a escreve de novo com a
+  conversa inteira, inclusive o que chegou na pausa. As partes dela saem junto, menos a parte de uma resposta cuja
+  primeira já saiu antes da pausa: essa sai inteira, para a resposta não ficar pela metade (DEC-173).
+- **Uma resposta só:** a resposta que o 21 grava para uma mensagem tira da fila a que esperava para o mesmo contato
+  (`ml.tirar_respostas_na_fila` no "Gravar a resposta") e responde as mensagens que chegaram na pausa. Assim, o
+  reescrever e a retomada do 05 (de hora em hora, DEC-145) não mandam duas respostas à mesma conversa: quem chega
+  primeiro responde, e o outro não acha mais nada. No caso raro de a do 05 já estar na fila quando a fila olha, a de
+  antes da volta só sai (`substituida`), sem voltar ao 21. Se o 21 tirar a da fila e depois não gravar a nova (o teto
+  de respostas, ou a pergunta repetida que esvaziou o texto), o contato fica sem essa resposta: é o mesmo que já
+  acontecia na DEC-173, e quem responde é a execução da mensagem mais nova.
+- O lote do Jean (a abertura, a retomada, o recado, o agradecimento) e a resposta fixa não mudam: saem como ele
+  aprovou.
 
 ## DEC-175 — O preço só entra certo, quem não atende sai, e o que foge do pedido fica marcado
 

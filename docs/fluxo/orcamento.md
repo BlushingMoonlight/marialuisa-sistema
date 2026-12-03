@@ -284,7 +284,8 @@ O que a construção decidiu nesta seção (DEC-083):
 - A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);
   "saiu" e "sem resposta" nunca vêm dela. O "não atende" vem do campo dela com o motivo, e é o servidor que muda o
   estado (DEC-175).
-- A resposta da IA que ficou mais de 24 horas na fila é escrita de novo, com a conversa atual.
+- A resposta da IA que ficou mais de 24 horas na fila, ou que foi escrita antes de a missão ser retomada de uma pausa,
+  é escrita de novo, com a conversa atual; se já há uma resposta nova, a velha só sai da fila (DEC-145, DEC-176).
 - O lembrete: uma vez só, a quem recebeu uma mensagem há mais de 2 dias e não respondeu, e só se a IA achar que vale.
   Ele espera a janela, mas não sai se o contato escrever antes nem depois de 7 dias (DEC-145).
 - A mensagem que fica sem a resposta da IA (a IA que falhou, a missão pausada) é retomada pelo 05 de hora em hora,
