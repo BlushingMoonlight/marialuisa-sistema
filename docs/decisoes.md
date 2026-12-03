@@ -4,7 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-172**.
+Próximo número livre: **DEC-173**.
+
+## DEC-172 — A missão 4 começou atrasada: o n8n estava fora do ar
+
+03/12/2026. Da análise do orquestrador da missão 4 ("o orçamento da madeira"). A janela era das 8h às 18h nos dias
+úteis, o lote foi aprovado na véspera, e as primeiras mensagens saíram às 9h25.
+
+- **A causa (provável):** o n8n dela estava fora do ar na abertura da janela. Às 7h53, a "Cópia diária do n8n"
+  recebeu do n8n "Database is not ready!" (HTTP 503). Às 9h25, as primeiras mensagens dos 10 contatos saíram juntas,
+  uma a cada 20 segundos, como o 22 manda quando volta: foi uma trava geral que abriu, não o horário de cada contato
+  (que soltaria um contato de cada vez) nem o fuso (a `ml.dentro_da_janela` usa o horário de Brasília). Com o n8n no
+  ar, o lote aprovado de noite sai na abertura da janela: o 22 roda a cada minuto, e a mensagem que esperou o horário
+  é olhada de novo em até 5 minutos. As execuções não ficam guardadas (ADR 0009), então o começo e o fim exatos do
+  buraco não dá para saber; a Q-078 pergunta ao Jean o que o Dokploy e a Hostinger mostram dessa hora.
+- **Ela avisa quando volta:** o 22 anota cada rodada (`ml.ver_se_fiquei_fora`, sql/045); se a anterior foi há 15
+  minutos ou mais, o Jean recebe pelo 30 o aviso `fora_do_ar`, com o começo e o fim em Brasília, dizendo que nada
+  saiu, que quem escreveu pode não ter chegado, e que a fila voltou a sair, uma de cada vez, espaçada como sempre.
+- **Uma conferência de fora:** a Action "Conferir se o n8n está no ar" (`scripts/conferir_no_ar.mjs`), de meia em
+  meia hora das 7h às 21h, lê o `/healthz/readiness` do n8n, a lista de workflows e se o 20, o 21 e o 22 estão
+  ligados; se não, fica vermelha, e o GitHub manda e-mail ao Jean. Só lê. **Risco aceito:** o agendamento do GitHub
+  atrasa e às vezes pula (em 02 e 03/12, o vigia de hora em hora rodou uma vez pelo agendamento, e a cópia das 6h
+  rodou às 7h52); é um aviso a mais, não um relógio. O aviso de dentro (o do 22) chega sempre, mas só na volta.
 
 ## DEC-171 — O esquecer só com o sim forte
 

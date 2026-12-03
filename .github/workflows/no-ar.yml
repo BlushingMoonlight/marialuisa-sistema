@@ -1,0 +1,32 @@
+name: Conferir se o n8n está no ar
+
+# De meia em meia hora, das 7h às 21h de Brasília, todos os dias (DEC-172): confere se o n8n dela e o banco dele estão
+# prontos e se o 20, o 21 e o 22 estão ligados (scripts/conferir_no_ar.mjs). Se não, fica vermelha, e o GitHub manda
+# e-mail ao Jean. Só lê; nunca liga, desliga nem muda nada. O agendamento do GitHub pode atrasar (a cópia das 6h já
+# rodou às 7h52): é um aviso, não um relógio.
+on:
+  schedule:
+    - cron: '10,40 10-23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: no-ar
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    env:
+      N8N_URL: ${{ secrets.N8N_URL }}
+      N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Conferir
+        run: node scripts/conferir_no_ar.mjs
