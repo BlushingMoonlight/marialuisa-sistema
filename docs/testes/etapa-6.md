@@ -428,7 +428,7 @@ por ele, DEC-114).
 - **Antes:** uma missão de teste com o segundo número, com algumas mensagens.
 - **Do seu WhatsApp:** "esquece o (nome do segundo número)". **Deve acontecer:** ela mostra quem, a missão e o que vai
   apagar, e pergunta se pode. Responda com um joinha (ou "ok"). **Deve acontecer:** não apaga; ela pede que você
-  escreva pode ou confirmo. Responda "pode": ela conta que apagou.
+  escreva pode ou confirmo, sem o joinha. Responda "pode": ela conta que apagou.
 - **Pelo Projeto, com o terceiro número:** peça para esquecer. **Deve acontecer:** o Projeto mostra o que vai ser
   apagado (o nome marcado como texto de terceiro) e pergunta se pode; diga que sim, aprove o `execute_workflow` no app, e ela apaga. Você
   recebe no WhatsApp o aviso de que foi feito. O "apagar" leva o final do número que o Projeto te mostrou; se você

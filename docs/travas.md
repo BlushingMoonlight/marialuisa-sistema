@@ -502,7 +502,7 @@ O nome que o "ver" devolve vem marcado como texto de terceiro. Um texto de terce
 aprovação é do Jean, no app. **Risco aceito (DEC-170):** pelo Projeto, o servidor não sabe se o "ver" veio antes; o
 "ver antes" vem do manual do Projeto, e a barreira é a aprovação do Jean no app a cada uso. O final do número evita
 apagar o contato errado por um número trocado, mas não é segredo: não prova que ele viu. Pelo WhatsApp, só o sim forte
-escrito ("pode", "manda", "sim", "confirmo") confirma o esquecer: o sim fraco e o joinha, digitado ou como reação, nem
+escrito ("pode", "manda", "sim", "confirmo" e os parecidos da DEC-154, sem o joinha junto) confirma o esquecer: o sim fraco e o joinha, digitado ou como reação, nem
 logo depois do "Pode?", devolvem `so_sim_forte`, e ela pede o "pode" com a ordem esperando (DEC-171).
 Ficam as travas que são só o número embaralhado (o bloqueio, a
 lista do "não", os números vistos). Os testes `37_esquecer.sql` e `49_esquecer_sim_forte.sql` conferem.

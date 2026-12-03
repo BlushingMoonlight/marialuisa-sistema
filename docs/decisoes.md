@@ -11,10 +11,14 @@ Próximo número livre: **DEC-172**.
 03/12/2026. Resposta do Jean à Q-077, pela análise do orquestrador da missão 4: o "esquecer alguém" aceita só o sim
 forte ("pode", "manda", "sim", "confirmo"), nunca o sim fraco nem o joinha.
 
+- O sim forte é o da DEC-154: "pode", "manda", "sim", "confirmo" e os parecidos que o 17 já conta como forte
+  ("mandar", "confirma", "vai", "bora", "segue"). Com o joinha junto ("pode 👍"), o sim é sempre fraco (DEC-155), e
+  ela pede o "pode" escrito sem o joinha. Nos pedaços juntados (DEC-122), a primeira linha decide ("ok" e depois
+  "pode" é fraco), o que erra para o lado seguro.
 - Pelo WhatsApp, a `ml.confirmar_ultima_ordem` (sql/044) devolve `so_sim_forte` quando a ordem que espera é o
   esquecer e o sim é fraco ("ok", "beleza", "certo", "show") ou é o joinha, digitado ou como reação, mesmo logo depois
   do "Pode?". A ordem continua esperando, e o 17 responde "Como apagar não tem volta, para esquecer a pessoa eu preciso
-  que você escreva pode ou confirmo." (essa resposta conta como o "Pode?", DEC-154).
+  que você escreva pode ou confirmo, sem o joinha." (essa resposta conta como o "Pode?", DEC-154).
 - Os outros comandos continuam como na DEC-154 e na DEC-155. Pelo Projeto nada muda: o "apagar" é outra chamada, com
   a aprovação do Jean no app a cada uso (DEC-170).
 - A trava 43 e a 29 dizem isso; o teste `49_esquecer_sim_forte.sql` e o `sim_fraco.mjs` conferem; o teste 33 da

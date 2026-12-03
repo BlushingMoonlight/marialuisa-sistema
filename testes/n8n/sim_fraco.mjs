@@ -45,7 +45,7 @@ caso('o esquecer só com o sim forte: o fraco e o joinha ganham o pedido do pode
   for (const forte of [false, true]) {
     const r = rodar(js, nome => ({ 'Ler a ordem': mk({ acao: 'confirmar', forte }) })[nome], mk({ o: { ok: false, motivo: 'so_sim_forte', comando: 'esquecer' } }));
     assert.equal(r.length, 1);
-    assert.match(r[0].json.texto, /preciso que você escreva pode ou confirmo/);
+    assert.match(r[0].json.texto, /preciso que você escreva pode ou confirmo, sem o joinha\./);
     assert.ok(!/:/.test(r[0].json.texto), 'dois-pontos no pedido');
   }
   const expr = no(w17, 'Anotar a mensagem ao Jean').parameters.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
