@@ -29,14 +29,15 @@ sócios e a atividade) não entra. A indicação pela própria empresa, na conve
 - **Quando cabe:** o manual de cada negócio lista os materiais e quando cada um cabe; ela manda uma vez por pessoa,
   nunca na abertura a frio, sem o ok do Jean a cada envio, pela fila, com as travas de sempre.
 
-Construída no PR da biblioteca, com o fluxo em `docs/fluxo/mecanismos.md` (seção 3).
+A construir no PR da biblioteca, com o fluxo em `docs/fluxo/mecanismos.md` (seção 3).
 
 ## DEC-198 — A revisão das conversas pelo Projeto
 
 03/12/2026. Resposta do Jean à Q-094, que pediu ler mais do que a sugestão. Quando o Jean pede no Projeto ("revisa as
 conversas da semana"), o Projeto:
 - lê **todas** as conversas do período que o Jean disser (7 dias, se ele não disser), sem teto, em partes quando forem
-  muitas (conta quantas são, lê um pedaço, resume e segue, até o fim);
+  muitas (conta quantas são, lê um pedaço, resume e segue, até o fim); o único limite é o da lista (os últimos 6 meses,
+  até 1000 conversas) e o da "Ler conversa" (as últimas 200 mensagens de cada contato);
 - aponta os erros (o que contrariou o manual), os sinais de IA do guia de tom (DEC-127), o que a pessoa não entendeu e
   as aberturas que mais tiveram resposta;
 - propõe as mudanças nos manuais **em ordem de importância**, cada uma com o exemplo, sem nome nem número de ninguém;
@@ -51,7 +52,7 @@ no `manuais/projeto.md` (seção 13).
 ## DEC-197 — A agenda real do Jean nas reuniões da prospecção
 
 03/12/2026. Respostas do Jean às Q-091, Q-092 e Q-093. A exceção já está no ADR 0009 do `saas-standards` (a agenda em
-iCal, só leitura); as travas 32, 33 e 40 mudam com o código.
+iCal, só leitura); as travas 26, 32, 33 e 40 mudam com o código.
 - **A leitura (Q-091, Q-092):** um workflow só, o 09, lê o "endereço secreto no formato iCal" da agenda do Jean, sem
   Google Cloud, sem OAuth e sem login, a cada 15 minutos, e guarda só o começo e o fim dos ocupados dos próximos 30
   dias. O compromisso marcado como "disponível" e o de dia inteiro não ocupam. O título, a descrição e os convidados
@@ -59,8 +60,8 @@ iCal, só leitura); as travas 32, 33 e 40 mudam com o código.
   só pelo conector do Projeto (DEC-114). **Onde fica o endereço:** fora do git e do banco. A resposta do Jean foi
   "como credencial do n8n", mas o segredo do endereço iCal está no próprio caminho do link, e o n8n não põe uma
   credencial dentro do endereço; por isso ele fica numa variável do servidor no Dokploy (`ML_AGENDA_ICAL`), que só o
-  09 lê (o `regras_n8n.mjs` confere). O ADR 0009 diz "credencial"; o orquestrador ajusta a palavra, ou o Jean decide
-  outro lugar.
+  09 lê (o `regras_n8n.mjs` confere); o 09 não guarda execuções e, na falha, anota só o tipo e o código HTTP, nunca o
+  endereço. Como isso difere da resposta e da palavra do ADR 0009, a Q-103 pede o ok do Jean antes do PR da agenda.
 - **A conversa (Q-093):** ela **não oferece horários**. Depois do sinal de interesse (DEC-157), ela pergunta quando a
   pessoa pode. Quando a pessoa diz um dia e uma hora, o servidor confere na agenda, sem a IA ver a agenda:
   - **livre:** reserva o horário e avisa o Jean para confirmar; à pessoa, ela diz que confirma com o Jean;
@@ -68,10 +69,10 @@ iCal, só leitura); as travas 32, 33 e 40 mudam com o código.
     Jean, ou pede outro quando não há livre perto. A disponibilidade (a faixa de reunião) nunca vai para a conversa.
 - **A reserva** vale até o Jean confirmar ou recusar, no máximo 2 dias úteis. Ninguém mais recebe o horário reservado.
   Ela nunca vira compromisso sem o Jean.
-- Os manuais de vendas e de prospecção, que mandavam oferecer dois horários do "pode dizer", passam a mandar perguntar
-  (ajusta a DEC-157 só nisso).
+- Os manuais de vendas e de prospecção, que mandam oferecer dois horários do "pode dizer", passam a mandar perguntar
+  no PR da agenda, junto com o código (ajusta a DEC-157 só nisso); até lá, vale a DEC-157.
 
-Construída no PR da agenda, com o fluxo em `docs/fluxo/mecanismos.md` (seção 1).
+A construir no PR da agenda, com o fluxo em `docs/fluxo/mecanismos.md` (seção 1).
 
 ## DEC-196 — Quem decide, indicado pela empresa na prospecção
 

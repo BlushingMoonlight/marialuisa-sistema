@@ -10,11 +10,22 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-103**.
+Próximo número livre: **Q-104**.
 
 ## Em aberto
 
-Nenhuma no momento.
+### Q-103 — Onde fica o endereço secreto da agenda
+
+De: `docs/decisoes.md` (DEC-197), `docs/fluxo/mecanismos.md` (seção 1).
+
+A resposta à Q-091 foi "o endereço como credencial do n8n", e o ADR 0009 fala em credencial. Mas o segredo do
+endereço iCal do Google está no próprio caminho do link (`.../private-.../basic.ics`), e as credenciais do n8n só põem
+cabeçalho, parâmetro de busca ou corpo, nunca o caminho; uma expressão também não lê credencial. Guardar no banco
+seria pior (a cópia do banco levaria o segredo).
+
+**Sugestão:** a variável `ML_AGENDA_ICAL` do projeto `ml` no Dokploy, fora do git e do banco, que só o 09 lê (o
+`regras_n8n.mjs` confere); o 09 não guarda execuções e, na falha, anota só o tipo e o código HTTP; o orquestrador
+ajusta a palavra do ADR 0009 para "credencial ou variável do servidor".
 
 ## Respondidas
 

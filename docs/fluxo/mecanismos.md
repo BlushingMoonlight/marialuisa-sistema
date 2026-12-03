@@ -46,8 +46,11 @@ flowchart TD
 - **Mensagens do Jean:** uma para confirmar ou recusar cada reserva. Ele cola o endereço uma vez (o passo a passo
   abaixo).
 - **Travas:** a exceção do ADR 0009 nas travas 40 e 33 e na DEC-114: os ocupados chegam ao n8n, mas nunca o título, a
-  descrição nem os convidados, e nunca à IA das conversas nem a terceiros. O que é lido não fica nas execuções (trava
-  14). A trava 32 ganha a reserva, que nunca vira compromisso sem o Jean.
+  descrição nem os convidados, e nunca à IA das conversas nem a terceiros. A trava 26 ganha o endereço da agenda e a
+  variável, que só o 09 lê. O que é lido não fica nas execuções (trava 14), e, na falha, o 09 anota só o tipo e o
+  código HTTP, nunca o endereço. A trava 32 ganha a reserva, que nunca vira compromisso sem o Jean.
+- **Onde fica o endereço:** na variável `ML_AGENDA_ICAL` do servidor, se o Jean aprovar (a Q-103); o n8n não põe uma
+  credencial dentro do caminho do endereço.
 
 **O passo a passo para o Jean copiar o endereço** (pelo navegador do iPad, na versão para computador do Google Agenda,
 porque o app não mostra essa opção):
@@ -123,11 +126,11 @@ flowchart TD
 
 ## 4. A ordem de construir
 
-| # | Mecanismo | Servidor | Projeto | Travas |
-| --- | --- | --- | --- | --- |
-| 1 | A revisão das conversas | a lista das conversas na "Ler estado" (`sql/057`) | a rotina no `projeto.md` | nenhuma nova |
-| 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas, o 21 e o 17 | nada novo | 32, 33 e 40 (a exceção) |
-| 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila | a lista na leitura | nova: só o Jean guarda |
+| # | Mecanismo | Servidor | Projeto | Travas | Estado |
+| --- | --- | --- | --- | --- | --- |
+| 1 | A revisão das conversas | a lista das conversas na "Ler estado" (`sql/057`) | a rotina no `projeto.md` | nenhuma nova | feito |
+| 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas, o 21 e o 17 | nada novo | 26, 32, 33 e 40 (a exceção) | a construir, depois da Q-103 |
+| 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila | a lista na leitura | nova: só o Jean guarda | a construir |
 
 ## Fontes
 

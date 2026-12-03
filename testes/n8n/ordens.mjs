@@ -78,4 +78,12 @@ caso('a segunda passada: os números de verdade, o ajuste da lista, a origem do 
   assert.equal(contar({ comando: '10', pedido: JSON.stringify({ briefing: { papel: 'secretaria' } }) }, { feito: true, comando: 'criar_missao' }), 'Liguei a secretária.');
   assert.match(contar({ comando: '12', pedido: JSON.stringify({ acao: 'pausar' }), descartadas: 1 }, { feito: true, comando: 'pausar_missao' }), /^Pausei a missão\. A ordem que esperava o seu ok ficou de lado/);
 });
+caso('a lista das conversas da revisão não vai à IA do 17 (DEC-198)', () => {
+  const pedido = rodar(no('Montar o pedido'), nome => ({ 'Ler a ordem': mk({ texto: 'como estão as missões?' }),
+    'Ler as instruções': mk({ instrucoes: 'x', estado: { missoes: [], conversas: [{ contato_id: 1, recebidas: 3 }] } }) })[nome] || mk({}),
+    mk({ instrucoes: 'x', estado: { missoes: [], conversas: [{ contato_id: 1, recebidas: 3 }] } }), JEAN);
+  const txt = JSON.stringify(pedido);
+  assert.ok(!/"conversas"|recebidas/.test(txt), 'a lista chegou ao pedido');
+  assert.ok(/missoes/.test(txt), 'o estado sumiu do pedido');
+});
 console.log(`Ordens: ${n} casos certos.`);

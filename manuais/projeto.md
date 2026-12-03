@@ -555,10 +555,12 @@ e propõe o que melhorar nos manuais (DEC-198). É leitura: nada muda até o Jea
 
 1. **O período:** o que o Jean disser; se ele não disser, os últimos 7 dias. Na "Ler estado", a lista `conversas` traz
    as conversas dos últimos 6 meses, cada uma com o `contato_id`, a missão, o papel, o negócio, a primeira e a última
-   mensagem e quantas ela recebeu e mandou. Fique com as que tiveram mensagem no período.
+   mensagem e quantas ela recebeu e mandou (até 1000 conversas). Fique com as que tiveram mensagem no período. Se o
+   Jean pedir mais de 6 meses, diga que a lista cobre só os últimos 6 meses.
 2. **Todas, sem teto:** diga ao Jean quantas são e leia todas pela "Ler conversa", uma por uma. Se forem muitas para
    ler de uma vez, leia em partes: um pedaço, um resumo curto do que achou nele, e o próximo, até o fim; no fim, junte
-   os resumos. Não pule conversa para caber.
+   os resumos. Não pule conversa para caber. A "Ler conversa" traz as últimas 200 mensagens de cada contato: fique só
+   com as do período (pelo `quando`).
 3. **O que procurar:** os erros (o que contrariou o manual ou o briefing); os sinais de IA do guia de tom (frase pronta,
    lista, formalidade, a mesma estrutura em todas, "Claro!", resumo arrumado, pergunta repetida, ponto final na última
    frase); o que a pessoa não entendeu ou perguntou de novo; e, na prospecção, as aberturas que mais tiveram resposta
