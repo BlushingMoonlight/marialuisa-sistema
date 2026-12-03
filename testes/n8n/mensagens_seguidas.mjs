@@ -69,10 +69,20 @@ caso('o 21: a resposta a quem escreveu espera o silêncio; os outros modos, não
   assert.equal(condicao(p, { modo: 'lembrar' }), false);
   const w20 = ler('20 - Conversas - Receber mensagem');
   assert.equal(no(w20, 'Responder (21)').parameters.workflowInputs.value.modo, "={{ 'nova' }}");
-  assert.equal(prox(w21, 'Esperar o silêncio?', 0), 'Esperar o silêncio');
+  // O silêncio vem do banco (DEC-173): de 40 a 63 segundos, sempre abaixo dos 65 em que o n8n guarda a execução.
+  assert.equal(prox(w21, 'Esperar o silêncio?', 0), 'Quanto esperar');
+  assert.match(no(w21, 'Quanto esperar').parameters.query, /ml\.silencio_segundos\(\$1::bigint\)/);
+  assert.equal(no(w21, 'Quanto esperar').onError, 'continueRegularOutput');
+  assert.equal(prox(w21, 'Quanto esperar'), 'Esperar o silêncio');
   assert.equal(prox(w21, 'Esperar o silêncio?', 1), 'Ler o contexto');
   const e = no(w21, 'Esperar o silêncio');
-  assert.ok(e.parameters.amount >= 8 && e.parameters.amount <= 10 && e.parameters.unit === 'seconds');
+  assert.equal(e.parameters.unit, 'seconds');
+  const quanto = s => new Function('$json', 'return ' + e.parameters.amount.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, ''))({ s });
+  assert.equal(quanto(50), 50); assert.equal(quanto(58), 58); assert.equal(quanto(undefined), 45, 'sem o banco, 45');
+  assert.equal(quanto(200), 63, 'nunca acima dos 63'); assert.equal(quanto(5), 40, 'nunca abaixo dos 40');
+  // Depois da espera, a mensagem vem do pedido (o nó do banco trocou o $json).
+  assert.match(no(w21, 'Quem responde').parameters.options.queryReplacement, /\$\('Receber o pedido'\)\.first\(\)\.json\.mensagem_id/);
+  assert.match(no(w21, 'Quem responde').parameters.query, /ml\.tirar_respostas_na_fila/);
   assert.equal(prox(w21, 'Esperar o silêncio'), 'Quem responde');
   assert.match(no(w21, 'Quem responde').parameters.query, /ml\.quem_responde/);
   assert.equal(prox(w21, 'Quem responde'), 'Esta responde?');

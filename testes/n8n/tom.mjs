@@ -16,7 +16,8 @@ caso('o mesmo bloco nos quatro nós (o 21 e o 17)', () => {
 });
 caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
   assert.deepEqual(w21.connections['A IA respondeu?'].main[0], [{ node: 'Acabar o tom', type: 'main', index: 0 }]);
-  assert.deepEqual(w21.connections['Acabar o tom'].main[0], [{ node: 'Gravar a resposta', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Acabar o tom'].main[0], [{ node: 'Tirar a pergunta repetida', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Tirar a pergunta repetida'].main[0], [{ node: 'Gravar a resposta', type: 'main', index: 0 }]);
   const js = w21.nodes.find(x => x.name === 'Acabar o tom').parameters.jsCode;
   const mk = o => ({ first: () => ({ json: o }) });
   const ctx = c => nome => ({ 'Ler o contexto': mk({ c }) })[nome];
