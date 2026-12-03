@@ -20,6 +20,8 @@ BEGIN
   PERFORM ml.limpeza_diaria();
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE texto IS NOT NULL) = 2, 'apagou antes dos 6 meses';
   UPDATE ml.missoes SET encerrada_em = now() - interval '6 months 1 day' WHERE id = m;
+  -- Os 6 meses contam da última conversa (DEC-181): a conversa também é de 6 meses atrás.
+  UPDATE ml.mensagens SET criada_em = now() - interval '6 months 2 days';
   PERFORM ml.criar_ordem_pendente('aprovar_lote', '{}');
   UPDATE ml.ordens_pendentes SET criada_em = now() - interval '2 days';
   r := ml.limpeza_diaria();

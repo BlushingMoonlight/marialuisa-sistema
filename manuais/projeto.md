@@ -207,6 +207,7 @@ registro e confira os campos. Os motivos:
 | `secretaria_ja_existe`, `secretaria_sem_contatos` | Na secretária: já há uma secretária ligada ou pausada (retome a que existe), ou o pedido veio com contatos ou mensagem, que ela não usa (seção 11) |
 | `lembrete_sem_texto`, `lembrete_hora_invalida` | No lembrete: sem o texto, ou o dia e a hora fora da forma, no passado ou a mais de um ano |
 | `sem_interesse_recente` | Na prospecção: o contato disse que não tinha interesse neste negócio nos últimos 6 meses (DEC-103) |
+| `no_crm_recente`, `mesma_empresa` | Na prospecção: o contato já conversou com ela neste negócio nos últimos 6 meses (mesmo que só tenha recebido a abertura), ou é da mesma empresa de outro contato desta prospecção ou de alguém nessa situação; fica de fora (DEC-181, DEC-188) |
 | `numero_do_jean`, `sem_numero_do_jean`, `final_invalido` | Na lista dos que ela não responde: o número do Jean não entra; sem ele configurado, nada muda; o número não tem os 4 últimos dígitos |
 
 **A conversa de um contato** você lê pela "Ler conversa", com o número interno dele (`contato_id`, da "Ler estado"),
