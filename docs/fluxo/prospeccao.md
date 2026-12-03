@@ -170,7 +170,7 @@ flowchart TD
   IA --> Q{"Em que pé ele está?"}
   Q -->|"não tem interesse"| SI["Agradece, sem insistir; sem_interesse, 6 meses sem voltar"]
   Q -->|"quer saber mais"| IN["Responde com o roteiro e os fatos do negócio; interessado"]
-  Q -->|"o que o roteiro diz em quando chamar o Jean"| LE["Lead: oferece dois horários do pode dizer do briefing"]
+  Q -->|"o que o roteiro diz em quando chamar o Jean"| LE["Lead: oferece dois horários do pode dizer do briefing (depois do sinal de interesse, nunca a quem só pediu o link, DEC-157)"]
   LE --> AC{"Aceitou um horário?"}
   AC -->|"sim"| FI[("A ficha de passagem: a dor, o orçamento, quem decide, as objeções, o próximo passo")]
   LE --> AV["Aviso ao Jean: lead, pelo nome da missão"]
