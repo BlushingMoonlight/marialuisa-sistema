@@ -49,7 +49,8 @@ ou a chave recusados (400, 401, 403, 404, 413) vão direto, sem esperar os 30 se
 erro... passei essa mensagem para a OpenAI" no máximo uma vez por dia, no horário de Brasília
 (`ml.avisar_claude_falhou`, `sql/037`). A recusa do Claude não é erro: abre a falha no 01, como antes, e não vai à
 OpenAI. Se a OpenAI também cair, vale a parada da DEC-069; se ela recusar o próprio pedido (400, 404, 413, 422), abre a
-falha no 01 e a mensagem fica para depois, sem parar a IA, porque uma mensagem ruim não para todas. Os testes `10_reserva.sql` e
+falha no 01 e a mensagem fica para depois, sem parar a IA, porque uma mensagem ruim não para todas; isso vale também com a
+reserva ligada. Os testes `10_reserva.sql` e
 `testes/n8n/ia_reserva.mjs` conferem.
 
 ## DEC-159 — O desconto só por ordem do briefing, sem valor nem faixa
