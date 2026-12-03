@@ -30,11 +30,15 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 2. Com o terceiro número, antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia): 17, 29, 44, 18, 19, 20,
    21 e 42 (que encerra a prospecção do 29). O 18 liga a secretária, que fica ligada até o fim.
 3. **Encerre a missão das camisetas** ("encerra a missão das camisetas, sem agradecer"): o segundo número fica livre.
-4. Com o segundo número livre: 31 (quem volta depois da missão, com a secretária ligada), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
-   segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para limpar), depois, pelo Projeto, o 33
+4. Com o segundo número livre: 31 (quem volta depois da missão, com a secretária ligada), depois 33 (esquece o segundo
+   número, que limpa tudo dele), 32 (o segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para
+   limpar), depois 36, 38, 39 e 41, com o segundo número, cada um na sua missão de teste de orçamento (encerre cada
+   uma, sem agradecer, antes da seguinte: o número só entra numa missão ativa de cada vez). Depois, pelo Projeto, o 33
    para o **terceiro número** (que conversou com ela nos testes 17 e 29: sem isso, os 6 meses fazem o 43, o 26 e o 9 o
-   recusarem), o 43 (umas duas semanas; no fim, encerre a prospecção dele e rode o 33 do terceiro número de novo) e, por
-   fim, 26 (o recado avulso: ao segundo número pelo seu WhatsApp e ao terceiro pelo Projeto).
+   recusarem), o 37 e o 40 (com o segundo e o terceiro; encerre as missões no fim, sem agradecer) e o 43 (umas duas
+   semanas; no fim, encerre a prospecção dele e rode o 33 do terceiro número de novo). Enquanto o 43 corre, o 35 com o
+   segundo número (ele espera cinco dias sem movimento; no fim, encerre a missão). Por fim, 26 (o recado avulso: ao
+   segundo número pelo seu WhatsApp e ao terceiro pelo Projeto).
 5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -488,8 +492,9 @@ por ele, DEC-114).
 
 ### 37. Aprovar o lote pelo número (DEC-170)
 
-- **Antes, pelo Projeto:** duas missões de teste de orçamento, com "aprovar antes", cada uma com o segundo número (por
-  exemplo, "orçamento das placas" e "orçamento das camisetas").
+- **Antes, pelo Projeto:** duas missões de teste de orçamento, com "aprovar antes", uma com o segundo número e outra
+  com o terceiro (um número só entra numa missão ativa de cada vez; por exemplo, "orçamento das placas" e "orçamento
+  das canetas").
 - **Pelo WhatsApp:** você recebe o aviso de cada lote, com a missão e o número do lote ("tem um lote esperando a sua
   aprovação (o lote 41)"), sem código nenhum. Responda "aprova o lote 41". **Deve acontecer:** ela responde algo como
   "Aprovo o lote 41, do orçamento das placas. Pode?"; você manda "pode", e o lote sai. Mande de novo "aprova o lote

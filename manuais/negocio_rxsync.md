@@ -10,6 +10,14 @@ PR (DEC-019): os preços da tabela `precos` (`sql/046` do `rxsync-sistema`) e da
 O RXSync é uma assistente que atende o WhatsApp da clínica quando a recepção não consegue, à noite e nos picos: agenda,
 informa horário e valor e passa para a equipe tudo o que é clínico. A equipe assume qualquer conversa.
 
+Serve para qualquer clínica ou consultório com hora marcada, dentista incluído (DEC-194). A agenda (o que o site diz):
+- vem pronta no painel do RXSync, em todos os planos: a assistente marca ali, e a recepção acompanha e marca também;
+- se a clínica usa Google Agenda ou Reservio, a assistente se conecta direto;
+- se usa Clinicorp, Simples Dental, iClinic ou outro sistema com página de agendamento, a assistente manda ao paciente
+  o link de agendamento da própria clínica, em vez de marcar ela mesma.
+
+Não prometa integração com nenhum outro sistema além desses dois; com o resto, é o link da própria clínica.
+
 ## A conversa
 
 - A porta de entrada costuma ser a recepção: ajude quem atende, nunca ameace o emprego de ninguém ("a assistente

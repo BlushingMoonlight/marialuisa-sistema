@@ -4,7 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-193**.
+Próximo número livre: **DEC-195**.
+
+## DEC-194 — O manual do RXSync com o texto do site, e o robô de atendimento
+
+03/12/2026. Correções do Jean depois da prospecção dos dentistas de Blumenau (a missão 5), analisada pelo orquestrador.
+- **O manual do RXSync** (`manuais/negocio_rxsync.md`), com o texto do site:
+  - a assistente serve para qualquer clínica ou consultório com hora marcada, dentista incluído;
+  - a agenda vem pronta no painel;
+  - com Google Agenda ou Reservio, a assistente se conecta direto;
+  - com Clinicorp, Simples Dental, iClinic ou outro sistema com página de agendamento, ela manda ao paciente o link de
+    agendamento da própria clínica.
+
+  Até aqui isso estava só no `pode_dizer` da missão 5; agora vale para toda prospecção do RXSync.
+- **O robô de atendimento:** quando a abertura cai num robô de atendimento da empresa (o menu, o formulário de
+  cadastro do paciente), ela diz em uma frase quem é, que não é para marcar nada, e pede para falar com uma pessoa,
+  como fez na missão 5. Não responde ao formulário nem escolhe opção do menu. Entra no `manuais/prospeccao.md`.
+
+## DEC-193 — As perguntas do CRM: as escolhas da construção, aprovadas
+
+03/12/2026. O Jean aprovou as quatro escolhas do #81 que nenhuma DEC fixava (a DEC-185 deixou a frequência em aberto):
+- ela pergunta **no máximo 3 por dia, às 9h40, de segunda a sexta**;
+- **feriado conta como dia útil**, porque o servidor não tem a lista dos feriados;
+- **a pergunta cujo aviso falha não volta**: ela fica sem resposta no resumo por até 30 dias;
+- **a reunião marcada sem data é perguntada 7 dias depois de marcada.**
+
+Aplicadas no `sql/054` e no workflow 62 (trava 54); os documentos passam a citar esta decisão.
 
 ## DEC-192 — Os retornos depois da missão seguem a janela da missão de origem
 
