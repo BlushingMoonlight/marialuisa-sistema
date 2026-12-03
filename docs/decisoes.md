@@ -15,18 +15,20 @@ antes de qualquer envio, e o opt-out pedido depois da cópia é o risco aceito d
 
 ## DEC-152 — Os segredos das Actions ficam nos segredos do repositório, sem Environment
 
-03/12/2026. Resposta do Jean à Q-069. Os segredos que as Actions usam (o token do n8n, o do deploy e os do banco)
-ficam nos segredos do repositório, sem um Environment do GitHub preso à `main`. **Risco aceito:** o segredo não está
-preso à `main` pelo próprio GitHub; o que segura é a regra das Actions de escrita só na `main` (DEC-144) e o repositório
-privado, em que só o Jean e as sessões dele escrevem.
+03/12/2026. Resposta do Jean à Q-069. Os segredos que as Actions usam (o endereço e a chave da API do n8n e o token
+do deploy; o banco não tem segredo nas Actions, que chegam a ele pelo 00) ficam nos segredos do repositório, sem um
+Environment do GitHub preso à `main`. **Risco aceito:** o segredo não está preso à `main` pelo próprio GitHub; o "só na
+`main`" das Actions de escrita (DEC-144) é uma condição dentro do próprio arquivo da Action, que um ramo pode mudar. O
+que segura é o repositório privado, em que só o Jean e as sessões dele escrevem, e a revisão de todo PR.
 
 ## DEC-151 — O Webhook do 20 só com o caminho como segredo
 
 03/12/2026. Resposta do Jean à Q-059. O 20 continua recebendo as mensagens da Evolution por um Webhook cujo único
 segredo é o caminho, longo e aleatório (DEC-047, DEC-071), sem um cabeçalho fixo a mais. **Risco aceito:** quem
-tivesse o caminho conseguiria forjar uma mensagem que parece vir de um contato (não do Jean: o papel do Jean é só do
-número exato dele, e as ordens passam pelo "pode", DEC-061, DEC-097). Se o caminho vazar, ele muda por PR e o Jean o
-troca no Bitwarden e na Evolution (trava 22).
+tivesse o caminho conseguiria forjar uma mensagem de qualquer número, inclusive o do Jean, com uma ordem e o "pode" em
+seguida: o número vem no próprio pedido, e o 20 não tem como conferi-lo com a Evolution. O que segura é o caminho longo
+e aleatório, só no Bitwarden e no n8n; as funções do banco e as travas de cada comando; e o "parar tudo". Se o caminho
+vazar, ele muda por PR e o Jean o troca no Bitwarden e na Evolution (trava 22).
 
 ## DEC-150 — A revisão ampla de 02/12/2026, 7: os documentos
 
@@ -2206,6 +2208,8 @@ ativada num servidor de licença da Evolution Foundation antes de funcionar: sub
 escrita no Compose do Dokploy e só muda por PR, depois de ler as notas.
 
 ## DEC-047 — O webhook da Evolution sempre com um segredo
+
+**Ficou o caminho, sem cabeçalho (DEC-151).**
 
 01/12/2026. Resposta do Jean à Q-020 (a sugestão). Se a v2.3.8 mandar cabeçalho próprio no webhook, uma credencial de
 cabeçalho conferida pelo n8n; se não mandar, um caminho longo e aleatório no endereço do workflow 20, guardado no
