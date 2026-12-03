@@ -14,12 +14,6 @@ Próximo número livre: **Q-077**.
 
 ## Em aberto
 
-### Q-064 — O alerta de quando os comandos passam de 20 numa hora?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A DEC-045 previa um aviso ao Jean quando os comandos passassem de 20 numa hora (trava 27), como sinal de injeção ou de engano. Ele não foi construído: hoje cada comando pede a aprovação do Jean a cada uso, e a contagem fica em `ml.comandos`.
-
-**Sugestão:** construir o aviso, simples: o 01 conta os comandos da última hora e, passando de 20, avisa o Jean uma vez por hora. Ou tirar a frase da trava 27, se a aprovação a cada uso bastar.
-
 ### Q-065 — O recado avulso, para um número novo, também pelo Projeto?
 
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Hoje o recado a um número que não está em nenhuma missão só existe pelo WhatsApp do Jean (DEC-125, ajustado pela
@@ -32,12 +26,6 @@ DEC-147); pelo Projeto, ele precisa criar uma missão.
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Na prospecção, a IA lê o manual do negócio da missão (DEC-128). Só existem o da AVX e o do RXSync; com outro negócio, ela fica sem fatos e sem preço.
 
 **Sugestão:** o "criar missão" recusa a prospecção de um negócio sem manual e diz ao Jean que falta o manual, que entra por PR.
-
-### Q-067 — De quanto em quanto tempo ela repete o aviso de uma falha que continua?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Uma falha de workflow avisa o Jean e fica registrada; a mesma falha, enquanto dura, não tem regra escrita de quando avisar de novo nem de quando se dá por encerrada.
-
-**Sugestão:** avisar de novo depois de 6 horas se a falha continua, e contar quando ela parar ("voltou a funcionar").
 
 ### Q-072 — A missão que nunca encerra?
 
@@ -140,6 +128,8 @@ resposta.
 - Q-061 → DEC-157 (a frase sobre o Jean uma vez; os horários depois do interesse)
 - Q-062 → DEC-158 ("manda por e-mail")
 - Q-063 → DEC-159 (o desconto só por ordem do briefing)
+- Q-064 → DEC-163 (o aviso dos comandos demais numa hora)
+- Q-067 → DEC-162 (a falha que continua e a que voltou)
 - Q-068 → DEC-160 (a OpenAI responde a mensagem que o Claude não conseguiu)
 - Q-069 → DEC-152 (os segredos das Actions sem Environment; risco aceito)
 - Q-070 → DEC-153 (a restauração da VPS já testada)

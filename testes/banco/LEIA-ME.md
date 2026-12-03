@@ -57,4 +57,5 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `40_ordens.sql` | O "não" do WhatsApp recusa a ordem que espera ali, não a do Projeto (DEC-147) |
 | `41_terceiros.sql` | As condições e o parecer marcados, o esquecido fora da "Ler estado", três códigos errados (DEC-148) |
 | `42_sim_fraco.sql` | O sim fraco só depois do "Pode?": outra mensagem do 17 ou um aviso pelo WhatsApp faz ela perguntar de novo; o e-mail não conta (DEC-154) |
+| `43_falhas_e_comandos.sql` | A falha que continua avisa a cada 6 horas e a que não se repete há 6 horas voltou a funcionar, com a folga de 5 minutos; a do 30 fecha sem aviso (DEC-162); mais de 20 comandos numa hora avisam uma vez por hora (DEC-163) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |

@@ -13,7 +13,7 @@
         -120
       ],
       "parameters": {
-        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a repetida não avisa de novo, e a falha do próprio 30 nunca chama o 30 (DEC-038).\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda pelo e-mail de reserva), no máximo um por hora.",
+        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a falha do próprio 30 nunca chama o 30 (DEC-038).\n\n**De hora em hora** (minuto 47), a `ml.vigiar_falhas_e_comandos` diz o que avisar: a falha aberta que continua se repetindo ganha um aviso novo a cada 6 horas; a que não se repete há 6 horas é dada como resolvida, com o \"voltou a funcionar\" (DEC-162); e mais de 20 comandos na última hora avisam, no máximo uma vez por hora (DEC-163). Os limites têm 5 minutos de folga. Num workflow que roda uma vez por dia (o 02, o 23), a falha de todo dia vira \"falha nova\" de madrugada e \"resolvida\" de manhã, sem o \"continua\".\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda pelo e-mail de reserva), no máximo um por hora.",
         "height": 260,
         "width": 420
       }
@@ -175,6 +175,111 @@
       "parameters": {
         "jsCode": "// Avisa a falha nova (a primeira vez daquele workflow e tipo), nunca a do próprio 30 (DEC-038). Com o banco fora, o\n// \"Gravar a falha\" não responde: o aviso vai mesmo assim (o 30 cai no e-mail de reserva, DEC-120), no máximo uma vez\n// por hora, para não mandar um e-mail a cada falha enquanto o banco estiver fora.\nconst g = $input.first().json || {};\nconst f = $('Montar a falha').first().json;\nif (String(f.workflow_nome).startsWith('30 - ')) return [{ json: { avisar: false } }];\nif (g.r && g.r.nova === true) return [{ json: { avisar: true, banco_fora: false } }];\nif (g.error || !g.r) {\n  const s = $getWorkflowStaticData('global');\n  const agora = Date.now();\n  if (!s.banco_fora_em || agora - s.banco_fora_em > 3600000) { s.banco_fora_em = agora; return [{ json: { avisar: true, banco_fora: true } }]; }\n}\nreturn [{ json: { avisar: false } }];\n"
       }
+    },
+    {
+      "id": "ba7b080e-46c1-478d-98af-7c0fb6518df5",
+      "name": "De hora em hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        560
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1,
+              "triggerAtMinute": 47
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "22819df3-6289-4ca9-a265-63f2dfafd026",
+      "name": "Ver as falhas e os comandos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        560
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A falha que continua (a cada 6 horas), a que voltou a funcionar (DEC-162) e os comandos demais numa hora (DEC-163):\n-- um aviso por linha, sem texto de conversa.\nSELECT evento, detalhe FROM ml.vigiar_falhas_e_comandos();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "505a275a-eecc-4abe-89a1-867230a9bfcb",
+      "name": "Avisar o Jean (de hora em hora)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        560
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ $json.detalhe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -232,6 +337,28 @@
           }
         ],
         []
+      ]
+    },
+    "De hora em hora": {
+      "main": [
+        [
+          {
+            "node": "Ver as falhas e os comandos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver as falhas e os comandos": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean (de hora em hora)",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

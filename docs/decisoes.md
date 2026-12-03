@@ -4,7 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-162**.
+Próximo número livre: **DEC-164**.
+
+## DEC-163 — O aviso dos comandos demais numa hora
+
+03/12/2026. Resposta do Jean à Q-064 (construir o aviso). Cumpre o que a DEC-045 previa na trava 27. De hora em hora
+(minuto 47), o 01 conta os comandos da última hora (`ml.comandos`, de todas as origens); passou de 20, o Jean recebe
+"Comandos demais numa hora", com a contagem e a sugestão do parar tudo, no máximo uma vez por hora
+(`ml.vigiar_falhas_e_comandos`, `sql/038`). O aviso não para nada sozinho. Os testes `43_falhas_e_comandos.sql` e
+`testes/n8n/falhas.mjs` conferem.
+
+## DEC-162 — A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou
+
+03/12/2026. Resposta do Jean à Q-067 (a sugestão). Ajusta a DEC-038, que continua valendo no resto. A falha abre e avisa
+como antes. De hora em hora, o 01 confere as abertas (`ml.vigiar_falhas_e_comandos`, `sql/038`):
+
+- a que se repetiu depois do último aviso, que foi há 6 horas ou mais, ganha "A falha continua", com quantas vezes;
+- a que não se repete há 6 horas é dada como resolvida (`resolvida_em`), com "Voltou a funcionar"; se ela voltar
+  depois, abre de novo como falha nova.
+- A falha do 30 fecha do mesmo jeito, mas nunca chama o 30 (DEC-038).
+- O limite, escrito: num workflow que roda uma vez por dia (o 02, o 23), "não se repete há 6 horas" pode ser só porque
+  ele não rodou. O aviso diz "Sem a falha há 6 horas, dou como resolvida" e lembra isso; se o 02 quebrar todo dia, o
+  Jean recebe a falha nova de madrugada e o "resolvida" de manhã, todo dia, sem o "continua".
+- Os limites têm 5 minutos de folga (5 h 55 min; 55 minutos nos comandos), porque o 01 roda de hora em hora e a rodada
+  pode começar um pouco antes da hora cheia.
+- Na publicação, o `sql/038` fecha em silêncio as falhas abertas paradas há mais de 6 horas, para a primeira rodada não
+  mandar vários avisos de uma vez.
 
 ## DEC-161 — Sai o aviso dos 80% dos créditos do Claude
 
@@ -2428,6 +2453,8 @@ fora do ar, pelo e-mail de reserva (ADR 0009, item 5). Ela não tem painel: o Pr
 pergunta. Sem Telegram (ADR 0011, item 5).
 
 ## DEC-038 — As faixas de número e os workflows da missão de orçamento
+
+**A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou (DEC-162).**
 
 **A lista exposta passou a ser os 10 a 16 (os 7 comandos) e, hoje, os 10 comandos nos 10 a 16, 19, 50 e 54
 (DEC-094, DEC-111, DEC-142); a leitura do Projeto é o 18, num conector próprio (DEC-066), com 4 ferramentas (DEC-108,
