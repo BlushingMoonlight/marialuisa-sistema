@@ -4,7 +4,121 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-181**.
+Próximo número livre: **DEC-193**.
+
+## DEC-192 — Os retornos depois da missão seguem a janela da missão de origem
+
+03/12/2026. Resposta do Jean à Q-090, como sugerido. Depois que a missão acaba, os retornos da oportunidade usam a janela
+da missão de origem, sempre com o horário da empresa (trava 2) e o teto de retornos do dia (DEC-182). O "parar tudo"
+(trava 13) e o comando "atualizar o CRM" (DEC-185: "para de falar com a U", "pausa os retornos") seguram os retornos.
+
+## DEC-191 — Os tipos de contato do CRM
+
+03/12/2026. Resposta do Jean à Q-089. Os fornecedores entram no CRM com o histórico do que cotaram, sem funil e sem
+retorno. O CRM separa os contatos por tipo:
+- o fornecedor (o orçamento);
+- quem a AVX quer vender;
+- quem o RXSync quer vender;
+- os outros tipos que o Jean pedir no futuro.
+
+Os tipos são uma lista no banco (`ml.tipos_crm`), com o que vale para cada um (funil, retornos, os 6 meses de fora de
+uma prospecção nova), e não uma regra escrita no código: um tipo novo é uma linha nova, sem mexer no desenho. A
+prospecção de um negócio novo cria o tipo "venda" dele sozinha. O funil, os retornos e a regra dos 6 meses valem por
+tipo e por negócio.
+
+- **O fornecedor não fica de fora de um orçamento novo:** a regra dos 6 meses de fora existe para a prospecção (DEC-181).
+  Pedir preço de novo a quem já cotou é o uso normal do orçamento, e o histórico ajuda a escolher. Fica como uma chave
+  do tipo, que o Jean pode mudar.
+
+## DEC-190 — A temperatura do lead por regra simples
+
+03/12/2026. Resposta do Jean à Q-088, como sugerido. Quente, morna ou fria, por uma regra de etapa e de dias desde a
+última resposta, sem pontos:
+- **quente:** de lead a negociação, com resposta nos últimos 7 dias;
+- **morna:** interessado, proposta enviada, ou uma quente parada há mais de 7 dias;
+- **fria:** o resto, ou sem resposta há mais de 21 dias.
+
+A temperatura ordena o resumo e os retornos do dia, nunca decide ganho ou perda.
+
+## DEC-189 — O "agora não" sem data aparece no resumo aos 90 dias
+
+03/12/2026. Resposta do Jean à Q-087, como sugerido. Sem data, ela não volta sozinha: aos 90 dias, a pessoa aparece no
+resumo que o Jean pedir, e ele decide. Com data ("me chama em março"), ela volta na data, e daí seguem os retornos
+(DEC-182).
+
+## DEC-188 — Junta empresa só com certeza
+
+03/12/2026. Resposta do Jean à Q-086, como sugerido. Duas pessoas são a mesma empresa só pelo mesmo CNPJ (ou a mesma
+raiz, para matriz e filiais), o mesmo site, o mesmo endereço da busca, ou pelo Jean. Nome parecido não basta. Duas
+pessoas da mesma empresa não recebem mensagem a frio na mesma prospecção, e quem tem a empresa em conversa nos 6 meses
+do mesmo tipo fica de fora de uma prospecção nova (DEC-181).
+
+## DEC-187 — Os avisos do CRM: só na hora, e o resumo quando o Jean pedir
+
+03/12/2026. Resposta do Jean à Q-085. **Sem aviso automático todo dia e sem resumo às segundas.** Vão na hora só:
+- o lead e o "quer falar com o Jean", como hoje;
+- o fim dos retornos de um lead (DEC-182);
+- uma pergunta dela que trava um passo (DEC-185).
+
+O resumo do CRM vai só quando o Jean pede.
+
+## DEC-186 — O retorno da proposta
+
+03/12/2026. Resposta do Jean à Q-084, como sugerido. O Jean manda a proposta, do jeito dele, e conta pelo "atualizar o
+CRM" (DEC-185). Ela marca "proposta enviada". Três dias úteis depois, ela pergunta à pessoa se viu e se ficou alguma
+dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou condição vão ao Jean na hora.
+
+## DEC-185 — O comando "atualizar o CRM" e as perguntas dela ao Jean
+
+03/12/2026. Resposta do Jean à Q-083.
+
+- **O comando:** o 11º comando da lista fechada do ADR 0009, "atualizar o CRM", pelo Projeto e pelo WhatsApp do Jean.
+  Só anota a etapa, o próximo passo, a nota, a parada dos retornos e a junção de empresas. Nunca manda mensagem à
+  pessoa. É o workflow 60, numa faixa nova, de 60 a 69, a do CRM. A trava 29 (o 17 só traduz a ordem do Jean num
+  comando da lista) e a trava 15 (o "Available in MCP") ganham o 60. **O orquestrador atualiza o ADR 0009 depois do
+  Merge.**
+- **As perguntas dela:** de vez em quando (uma vez por dia útil), ela olha o próprio CRM. Quando falta ao Jean dizer
+  algo que trava um passo, ela pergunta uma vez ("a reunião com a clínica X aconteceu?"). É um dos avisos que vão na
+  hora (DEC-187). Não repete a mesma pergunta.
+
+## DEC-184 — Quem se interessou continua sendo acompanhado depois da prospecção, até um fim
+
+03/12/2026. Resposta do Jean à Q-082. **Muda a DEC-178 e a trava 47 na prospecção.** Quem já se interessou continua
+sendo acompanhado depois do fim da prospecção, com a conversa e os retornos. O acompanhamento dela vai até um destes
+fins:
+- fechou;
+- reunião marcada (daí em diante, o passo é do Jean);
+- sem interesse;
+- o fim dos retornos.
+
+Toda oportunidade tem um fim: nada fica aberto para sempre. O que não andar sai pelos 6 meses (DEC-181). O que o Jean
+contar depois (a proposta) abre um passo novo dela (DEC-186). A DEC-178 continua valendo para quem não tem
+acompanhamento aberto e para o orçamento.
+
+## DEC-183 — Sem retorno a quem nunca respondeu, salvo um que o Jean ligue
+
+03/12/2026. Resposta do Jean à Q-081, como sugerido. Na prospecção, quem nunca respondeu à abertura não recebe retorno
+(DEC-104). A exceção é um retorno só, de 3 a 5 dias úteis depois da abertura, quando o Jean liga na missão ao criá-la
+("com um retorno").
+
+## DEC-182 — Dois retornos, e o fim deles
+
+03/12/2026. Resposta do Jean à Q-080. **Muda a DEC-134** (o follow-up decidido no briefing): passa a ter um padrão.
+- **A cadência:** a quem respondeu e sumiu, dois retornos. O primeiro sai de 2 a 3 dias úteis depois da última mensagem
+  dela; o segundo, 7 dias depois da mesma mensagem. O último fecha sem pressão.
+- **O fim:** sem resposta, 3 dias úteis depois do segundo, os retornos acabam. Antes do lead, a oportunidade vira
+  perdida, com o motivo "sem resposta". Do lead em diante, vai ao Jean (a IA não rebaixa um lead, DEC-104).
+- **O teto:** no máximo 10 retornos por dia no número dela, os mais quentes primeiro, sempre dentro da janela e do
+  horário da empresa (trava 2).
+
+## DEC-181 — O CRM guarda 6 meses da última conversa; o "pare" sai na hora
+
+03/12/2026. Resposta do Jean à Q-079. **Muda a DEC-025** para o CRM.
+- **O prazo:** tudo fica 6 meses, contados da última conversa: quem nunca respondeu, quem disse sem interesse, quem foi
+  perdido e quem fechou. Depois, sai. As mensagens da conversa que continua depois da missão ficam pelo mesmo prazo.
+- **O "pare":** o CRM da pessoa sai na hora. O bloqueio continua para sempre, só com o número embaralhado (trava 1).
+- **O motivo principal do Jean:** nesses 6 meses, a pessoa não recebe mensagem de novo numa prospecção nova (por
+  exemplo, na mesma cidade). A busca e a criação da missão já a deixam de fora, por tipo e por negócio (DEC-191).
 
 ## DEC-180 — O CRM dela, sem tela: primeiro a pesquisa, o fluxo e as questões
 
@@ -36,6 +150,8 @@ manda proposta") e pergunta quando quiser ("como estão os leads do RXSync?").
   noturno até de manhã) não se aplica.
 
 ## DEC-178 — Quem volta depois da missão não cai na secretária
+
+**Mudada pela DEC-184** na prospecção: quem se interessou continua sendo acompanhado depois do fim.
 
 03/12/2026. Decisão do Jean. Ao encerrar o orçamento da madeira, o Projeto disse que atenderia as madeireiras "pela
 secretária, anoto o recado e te aviso". O Jean não quer isso: a madeireira ficaria perdida, falando de outro assunto
@@ -913,6 +1029,8 @@ origem e a base legal de cada contato continuam registradas (trava 18).
 
 ## DEC-134 — O follow-up decidido no briefing
 
+**Mudada pela DEC-182:** a cadência de retorno tem um padrão, que o briefing pode mudar.
+
 02/12/2026. Decisão do Jean (relatório, decisão 11). Quantas tentativas e quando parar, o Jean decide no briefing de
 cada missão de prospecção. Ela não insiste sozinha: a rodada nova é dele (DEC-103), e ela pode lembrar o Jean nas datas
 que ele disse (o lembrete, DEC-111). Fechou, acabou; não fechou, ele diz quantos contatos a mais; sem resposta, para.
@@ -1502,6 +1620,8 @@ são a parte 2.
   na seção "Fontes".
 
 ## DEC-104 — A prospecção no Projeto e no banco: o fluxo, os estados e a condução
+
+**Mudada pela DEC-183:** um retorno a frio, quando o Jean liga na missão.
 
 **Os manuais que a IA lê na prospecção mudaram pela DEC-128** (o de vendas e o do negócio, junto com o de prospecção).
 
@@ -3038,6 +3158,8 @@ hora vale só para a iniciativa dela; a resposta a quem escreveu sai a qualquer 
 - Como as duas regras valem juntas, e o que acontece sem nenhuma delas, está na DEC-031.
 
 ## DEC-025 — Quanto tempo guardar as conversas
+
+**Mudada pela DEC-181** para o CRM: 6 meses contados da última conversa.
 
 01/12/2026. Resposta do Jean à Q-009. O texto das conversas fica 6 meses depois de a missão encerrar e depois é
 apagado. Quem pediu para sair fica para sempre, só com o número embaralhado por uma chave secreta (HMAC, a chave só no
