@@ -4,7 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-154**.
+Próximo número livre: **DEC-156**.
+
+## DEC-155 — O joinha é o sim fraco
+
+03/12/2026. Resposta do Jean à Q-058. O joinha, sozinho ou junto de um sim ("sim 👍", "ok 👍", "pode 👍"), com ou sem
+o tom de pele, é o sim fraco, com a regra da DEC-154. Vale digitado e como reação a uma mensagem dela: o 20 passa ao
+17 a reação de joinha só do número do Jean, em conversa individual; as outras reações, e as dos contatos, continuam
+fora. Uma pergunta ("👍?") continua sem confirmar (DEC-147). O teste `testes/n8n/sim_fraco.mjs` confere.
+
+## DEC-154 — O sim fraco só confirma se o "Pode?" foi a última mensagem dela
+
+03/12/2026. Resposta do Jean à Q-057 (a sugestão). Ajusta a DEC-124, que continua valendo no resto.
+
+- **O sim forte** ("pode", "manda", "sim", "confirmo" e parecidos) confirma a última ordem que espera, nos 15 minutos,
+  como antes.
+- **O sim fraco** ("ok", "beleza", "certo", "show" e parecidos, e o joinha da DEC-155) só confirma se o "Pode?" daquela
+  ordem foi a última mensagem dela ao Jean pelo WhatsApp. Se depois saiu outra (um aviso do 30 pelo WhatsApp, como o
+  de um recado; o aviso por e-mail não conta), ela pergunta de novo ("Esse ok foi para o que você me pediu antes, a
+  mensagem que você pediu? Se for, me manda um pode."), e a ordem continua esperando, nos mesmos 15 minutos. A
+  pergunta de novo conta como o "Pode?": um sim fraco logo depois confirma.
+- **Como:** o 17 anota cada mensagem que manda ao Jean, sem o texto, e se era um "Pode?" (`ml.ultima_ao_jean`, o nó
+  "Anotar a mensagem ao Jean"); a `ml.confirmar_ultima_ordem` recebe se o sim é forte e, no fraco, pergunta à
+  `ml.pode_foi_a_ultima`, que olha essa anotação e os avisos do 30 (`sql/036`).
+- Os testes `42_sim_fraco.sql` e `testes/n8n/sim_fraco.mjs` conferem; o teste 25 da etapa 6 ganhou os dois casos.
 
 ## DEC-153 — A restauração da VPS já foi testada e volta
 
@@ -554,6 +577,8 @@ mensagens que o citam.
 - Os testes `31_recado_avulso.sql` e `testes/n8n/recado_avulso.mjs` conferem; o teste 26 da etapa 6 é o do Jean.
 
 ## DEC-124 — Qualquer sim claro confirma; o ajuste refaz a ordem; o "não" recusa
+
+**O sim fraco foi ajustado pela DEC-154** (só depois do "Pode?") **e pela DEC-155** (o joinha).
 
 02/12/2026. Pedido do Jean. Ajusta a DEC-097 (o "pode" sem código), que continua valendo no resto.
 

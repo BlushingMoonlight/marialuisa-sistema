@@ -80,3 +80,4 @@ primeiro Merge.
 | [033_terceiros.sql](033_terceiros.sql) | A "Ler estado" com as condições e o parecer marcados e sem o esquecido; o código do esquecer cai depois de três erros (DEC-148) |
 | [034_tom.sql](034_tom.sql) | A `limpar_tom` sem as aberturas de molde, com uma exclamação só e as linhas soltas numa frase (DEC-149) |
 | [035_tirar_a_agenda.sql](035_tirar_a_agenda.sql) | Saem as três funções vazias da agenda que o 015 deixou para a troca (DEC-114, DEC-150) |
+| [036_sim_fraco.sql](036_sim_fraco.sql) | `ultima_ao_jean` (a última mensagem do 17 ao Jean, sem o texto), `anotar_ao_jean`, `pode_foi_a_ultima` e a `confirmar_ultima_ordem` com o sim forte ou fraco (DEC-154, DEC-155) |

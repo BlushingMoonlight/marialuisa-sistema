@@ -14,25 +14,6 @@ Próximo número livre: **Q-077**.
 
 ## Em aberto
 
-### Q-057 — O "ok" solto dado a outra mensagem confirma a ordem que espera?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-147). Hoje, um sim fraco ("ok", "beleza", "certo") do
-Jean confirma a última ordem que espera o "pode", em 15 minutos, mesmo que entre o "Pode?" e o "ok" tenha chegado outra
-mensagem dela (um aviso, um lembrete, a resposta a uma pergunta). Exemplo: "Pode?" fica sem resposta, chega o aviso de
-um recado, o Jean responde "ok" ao recado, e a ordem roda.
-
-**Sugestão:** o sim fraco ("ok", "beleza", "certo", "show") só confirma se o "Pode?" foi a última mensagem dela; depois de
-outra mensagem, ela pergunta de novo ("aquele recado para a Maria, mando?"). O sim forte ("pode", "manda", "sim",
-"confirmo") continua valendo em 15 minutos.
-
-### Q-058 — O joinha ("👍") vale como "pode"?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-147). Hoje, "👍", "sim 👍" e "pode 🙏" não são
-reconhecidos como sim: vão à IA como mensagem nova e descartam a ordem que esperava o "pode". No WhatsApp, o joinha é
-uma resposta muito comum.
-
-**Sugestão:** o joinha sozinho (ou junto de um sim) conta como sim fraco, com a mesma regra da Q-057.
-
 ### Q-060 — Com quem escreve formal, ela fica no registro formal?
 
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-149). O acabamento troca "estou" por "tô", "está" por
@@ -201,6 +182,8 @@ resposta.
 - Q-054 → DEC-103 (o recado no aviso)
 - Q-055 → DEC-107 (o claim da AVX com vírgula, no WhatsApp)
 - Q-056 → DEC-107 (a mesma pergunta, aberta por engano; registrada na DEC-138)
+- Q-057 → DEC-154 (o sim fraco só depois do "Pode?")
+- Q-058 → DEC-155 (o joinha é o sim fraco)
 - Q-059 → DEC-151 (o Webhook do 20 só com o caminho; risco aceito)
 - Q-069 → DEC-152 (os segredos das Actions sem Environment; risco aceito)
 - Q-070 → DEC-153 (a restauração da VPS já testada)
