@@ -68,7 +68,7 @@ AS $fn$
     WHEN substring(p_conteudo FROM 1 FOR 4) = '\x52494646'::bytea
          AND substring(p_conteudo FROM 9 FOR 4) = '\x57454250'::bytea THEN 'image/webp'                     -- RIFF....WEBP
     WHEN substring(p_conteudo FROM 5 FOR 4) = '\x66747970'::bytea
-     AND encode(substring(p_conteudo FROM 9 FOR 4), 'escape') IN ('isom', 'iso2', 'mp41', 'mp42', 'avc1', 'M4V ') THEN 'video/mp4'                          -- ....ftyp
+     AND encode(substring(p_conteudo FROM 9 FOR 4), 'escape') IN ('isom', 'iso2', 'iso4', 'iso5', 'iso6', 'mp41', 'mp42', 'mp4v', 'avc1', 'M4V ') THEN 'video/mp4'                          -- ....ftyp
   END;
 $fn$;
 COMMENT ON FUNCTION ml.tipo_do_arquivo(bytea) IS 'O tipo do arquivo pelos primeiros bytes (PDF, JPEG, PNG, WebP ou MP4), ou NULL (DEC-199).';
