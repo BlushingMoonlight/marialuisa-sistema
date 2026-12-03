@@ -97,3 +97,5 @@ jobs:
         run: node testes/n8n/tempo_de_pessoa.mjs
       - name: Testar como uma pessoa conversa (DEC-174)
         run: node testes/n8n/conversa.mjs
+      - name: Testar o registro do preço (DEC-175)
+        run: node testes/n8n/registro.mjs

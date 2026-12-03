@@ -41,7 +41,8 @@ caso('o 21: a indicação é anotada antes da resposta, com os dois valores novo
   const g = no(w21, 'Gravar a resposta').parameters;
   const q = g.query;
   assert.ok(q.indexOf('ml.marcar_indicacao($2::bigint, NULLIF($19') < q.indexOf('ml.gravar_resposta('), 'a indicação depois da resposta');
-  assert.match(g.options.queryReplacement, /\$json\.r\.indicado_por \|\| ''\), String\(\$json\.r\.negocio \|\| ''\) \] \}\}$/);
+  // O 19.º e o 20.º valores; depois deles, os do registro do preço (DEC-175).
+  assert.match(g.options.queryReplacement, /\$json\.r\.indicado_por \|\| ''\), String\(\$json\.r\.negocio \|\| ''\), String\(\$json\.r\.preco_confere/);
 });
 caso('o 17: "quem procurou o Jean por indicação"', () => {
   const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)');

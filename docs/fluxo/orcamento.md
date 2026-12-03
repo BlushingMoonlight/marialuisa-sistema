@@ -54,7 +54,8 @@ transição cabe num comando, por um campo dele:
   encerrada (DEC-031).
 - **Com "aprovar antes", todo lote espera o "aprovar lote"**, inclusive a retomada e o recado (DEC-031). O lembrete a
   quem não respondeu não é lote: sai sozinho, pelas travas de sempre (DEC-166).
-- "Todos têm resposta final" quer dizer: cada contato está em `proposta_recebida`, `sem_resposta` ou `saiu`.
+- "Todos têm resposta final" quer dizer: cada contato está em `proposta_recebida`, `sem_resposta`, `saiu` ou
+  `nao_atende` (DEC-175).
 - Não há limite fixo de contatos nem de mensagens: quantos e em que ritmo é o que o Jean mandar (DEC-020, DEC-031).
 
 ## 2. Briefing e pesquisa (no Projeto)
@@ -281,7 +282,8 @@ O que a construção decidiu nesta seção (DEC-083):
   segundo pedido), o "obrigada pelo retorno" e o "fico no aguardo" repetidos, o "Obrigada." sozinho no começo de duas
   seguidas e o "obrigada pelo orçamento" sem preço (trava 45).
 - A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);
-  "saiu" e "sem resposta" nunca vêm dela.
+  "saiu" e "sem resposta" nunca vêm dela. O "não atende" vem do campo dela com o motivo, e é o servidor que muda o
+  estado (DEC-175).
 - A resposta da IA que ficou mais de 24 horas na fila é escrita de novo, com a conversa atual.
 - O lembrete: uma vez só, a quem recebeu uma mensagem há mais de 2 dias e não respondeu, e só se a IA achar que vale.
   Ele espera a janela, mas não sai se o contato escrever antes nem depois de 7 dias (DEC-145).
@@ -289,7 +291,14 @@ O que a construção decidiu nesta seção (DEC-083):
   até 3 vezes, com a missão em andamento (DEC-145).
 
 Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, `proposta_recebida`, `quer_fechar`,
-`precisa_do_jean`, `sem_resposta`, `saiu`.
+`precisa_do_jean`, `sem_resposta`, `saiu`, `nao_atende`.
+
+O registro do preço (DEC-175, trava 46): o preço só entra quando ficou claro o que cobre, ou quando a pessoa confirmou
+o total que ela calculou; a proposta que a pessoa disse estar errada sai do registro até vir a nova, e o contato volta
+a `respondeu`; sem preço registrado, ninguém fica em `proposta_recebida`. O frete fica como incluso, não incluso,
+grátis ou a combinar. O produto ou o preço que foge do briefing fica com a nota, como alternativa, fora do menor preço
+do parecer. Quem não vende o que foi pedido (ou cujo número não é de vendas) recebe uma frase de despedida e vira
+`nao_atende`, inativo, com o motivo; não conta como resposta, aparece à parte no parecer e já tem resposta final.
 
 ## 5. Os avisos
 
@@ -344,7 +353,9 @@ flowchart TD
 ```
 
 O parecer traz, nesta ordem: a recomendação (com quem vale seguir e por quê); a comparação de todos (preço, prazo,
-condições, como foi o atendimento, o que ficou sem resposta); o que ela não conseguiu saber; e quem pediu para sair. O
+condições, como foi o atendimento, o que ficou sem resposta); o que ela não conseguiu saber; e quem pediu para sair e
+quem não atende o pedido, com o motivo. A proposta que foge do pedido é citada como alternativa, nunca a recomendação
+principal só por ser mais barata (DEC-175). O
 que um fornecedor escreveu aparece só como citação marcada ("o fornecedor disse: ..."), nunca como conclusão dela.
 
 O que a construção decidiu nesta seção (DEC-087): a IA do parecer lê só o briefing e a comparação dos campos, nunca as
