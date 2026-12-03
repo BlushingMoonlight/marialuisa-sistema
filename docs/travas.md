@@ -61,7 +61,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto | n8n, Git | 3 |
 | 41 | Um teto de respostas por contato | banco | 3 |
 | 42 | A venda só com o preço da tabela e sem valor da AVX | banco | 3 |
-| 43 | Esquecer alguém só com o código da ordem vista | n8n, banco | 3 |
+| 43 | Esquecer alguém só depois de o Jean ver o que vai ser apagado | n8n, banco | 3 |
 | 44 | A foto do contato fica só até a resposta | n8n, banco | 3 |
 
 ## Cada trava
@@ -136,7 +136,10 @@ na resposta separada vista inteira; a parte retida segura as outras (o teste `32
 **7. Nada sai antes do briefing fechado** (DEC-004, DEC-031). O "criar missão" só aceita briefing com todos os
 campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. Com "aprovar antes", cada lote nasce
 "não liberado", inclusive a retomada (o recado do Jean nasce liberado, porque ele já o viu, DEC-097), e a função de envio não libera mensagem de lote que não passou pelo
-"aprovar lote" com o código que o Jean viu.
+"aprovar lote" do Jean, pelo número do lote, sem código nenhum (DEC-170): pelo Projeto, com a aprovação dele a cada
+uso (trava 25), depois de ver a lista e a mensagem; pelo WhatsApp, com o "pode" (trava 29), que diz de que missão é o
+lote. Um lote que não espera a aprovação (não existe, ou já foi aprovado ou recusado) é recusado (`lote_invalido`); os
+testes `04_criar_missao.sql` e `48_sem_codigos.sql` conferem.
 
 **8. Manipulação nas conversas** (ADR 0009). A IA das conversas não tem ferramentas e só lê a própria conversa (num
 grupo, a conversa é o grupo); a única exceção é a secretária, que recebe as conversas anteriores do mesmo número noutras
@@ -162,12 +165,12 @@ leitura, com as 4 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126). As bar
   aparecem em outro workflow: o `conferir_n8n.mjs` reprova e o vigia desliga o que fugir disso (trava 26). O endereço
   do gatilho é longo, aleatório e só no Bitwarden e no app, e deve ser a única proteção (o app não manda cabeçalho
   fixo): quem o tiver lê o estado e as conversas (risco escrito na DEC-066); se vazar, o caminho muda por PR e o Jean
-  troca no app. A "Ler estado" não traz o código dos lotes: ele só vai ao Jean, no aviso; O risco das tabelas cruas, aceito na DEC-043, saiu com ela; a
+  troca no app. A "Ler estado" traz os lotes que esperam a aprovação pelo número, sem código nenhum (DEC-170); o risco das tabelas cruas, aceito na DEC-043, saiu com ela; a
   tríade letal continua (DEC-045);
 - o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa: o 20 anota o HMAC de todo número
   achado dentro de uma mensagem (`ml.numeros_citados`), e a `ml.criar_missao` o recusa, a não ser por indicação do
   Jean; a origem de cada contato é de uma lista fechada, sem "conversa" (DEC-075);
-- o "aprovar lote" exige o código do lote mostrado ao Jean;
+- o "aprovar lote" só libera o lote que espera a aprovação, e só com a aprovação do Jean a cada uso (trava 25, DEC-170);
 - tudo o que sai ainda passa pelas palavras fixas e pela conferência de saída do n8n (itens 1 a 8), que não dependem do
   Projeto.
 
@@ -357,9 +360,9 @@ O "parar tudo" segura os envios na hora (trava 13).
   conversa daquele contato, e responde só no chat dele, sem poder rodar nada (DEC-095). O 17 não manda nada a outro número, a não ser pelos comandos, com
   as travas deles. Texto encaminhado ou citado é conteúdo de terceiro (trava 23), nunca ordem.
 - **A confirmação técnica:** "criar missão", "aprovar lote", "números que ela não responde", retomar ou encerrar uma
-  missão, desligar o "parar tudo" e mudar a janela (que solta a fila, DEC-094) ficam em `ml.ordens_pendentes`, uma de cada vez, e só rodam com o "pode" (ou qualquer sim claro, "sim", "manda", "tá vai", "isso", "ok", nunca uma pergunta como "sim?", DEC-147), **sem código** (DEC-097, DEC-124): a `ml.confirmar_ultima_ordem` confirma a última que espera, vinda do número do Jean, em até 15 minutos; o sim forte ("pode", "manda", "sim", "confirmo") vale nos 15 minutos, e o sim fraco ("ok", "beleza", "certo", "show" e o joinha, digitado ou como reação, sozinho ou junto de um sim) só se o "Pode?" foi a última mensagem dela ao Jean pelo WhatsApp (`ml.pode_foi_a_ultima`, com a `ml.ultima_ao_jean` que o 17 anota e os avisos do 30); a reação só vale na própria mensagem do "Pode?", pelo id dela na Evolution; senão ela pergunta de novo, e a ordem continua esperando (DEC-154, DEC-155); uma ordem
+  missão, desligar o "parar tudo", mudar a janela (que solta a fila, DEC-094) e esquecer alguém (DEC-170) ficam em `ml.ordens_pendentes`, uma de cada vez, e só rodam com o "pode" (ou qualquer sim claro, "sim", "manda", "tá vai", "isso", "ok", nunca uma pergunta como "sim?", DEC-147), **sem código nenhum** (DEC-097, DEC-124, DEC-170): a `ml.confirmar_ultima_ordem` confirma a última que espera, vinda do número do Jean, em até 15 minutos; o sim forte ("pode", "manda", "sim", "confirmo") vale nos 15 minutos, e o sim fraco ("ok", "beleza", "certo", "show" e o joinha, digitado ou como reação, sozinho ou junto de um sim) só se o "Pode?" foi a última mensagem dela ao Jean pelo WhatsApp (`ml.pode_foi_a_ultima`, com a `ml.ultima_ao_jean` que o 17 anota e os avisos do 30); a reação só vale na própria mensagem do "Pode?", pelo id dela na Evolution; senão ela pergunta de novo, e a ordem continua esperando (DEC-154, DEC-155); uma ordem
   nova descarta a anterior. O ajuste ("sim, mas...") refaz a mesma ordem, que espera o "pode" de novo, e o "não"
-  recusa (`ml.recusar_ultima_ordem`). **Risco aceito (DEC-097):** sem o código, um "pode" solto confirma a última ordem, se ela
+  recusa (`ml.recusar_ultima_ordem`). **Risco aceito (DEC-097, DEC-170):** sem código, um "pode" solto confirma a última ordem, se ela
   ainda estiver nos 15 minutos. Rodam na hora só: pausar uma
   missão, ligar o "parar tudo", "pedir parecer", "mudar avisos", o lembrete, a busca de empresas e a pesquisa na
   internet (o lado seguro, ou o que não envia nada). A
@@ -480,12 +483,13 @@ número (ela leva à reunião), a comissão ou reserva técnica escrita com núm
 dispositivos", "22% mais rápido"). Dizer que o desconto ou a comissão é com o Jean passa. A mensagem retida não sai, e o Jean é avisado com o motivo (trava 6). A tabela é
 copiada do RXSync no PR (DEC-019); mudou o preço lá, muda aqui no mesmo dia. Os testes `33_vendas.sql` e `36_indicacao.sql` conferem.
 
-**43. Esquecer alguém só com o código da ordem vista** (DEC-142). O "esquece o fulano" apaga sem volta, então só roda
-com o código da ordem que mostrou ao Jean o que vai ser apagado (`ml.pedir_esquecer`), em 15 minutos, uma vez só
-(`ml.esquecer_pelo_codigo`); três códigos errados em 15 minutos derrubam as ordens de esquecer que esperam (DEC-148); a função que apaga não é chamada por nenhum workflow. Pelo WhatsApp, o 17 só manda o
-código depois do "pode" (trava 29). Pelo Projeto, o código vai ao Jean no aviso, nunca ao Projeto (com o número dela fora do ar, o aviso vai pelo
-e-mail, como os outros; a Q-076 trata disso): um
-texto de terceiro lido lá não consegue apagar ninguém, e essa ordem fica à parte (um "sim" no WhatsApp não a confirma).
+**43. Esquecer alguém só depois de o Jean ver o que vai ser apagado** (DEC-142, DEC-170). O "esquece o fulano" apaga
+sem volta, e é confirmado como os outros comandos, sem código nenhum. Pelo WhatsApp, a ordem mostra ao Jean o que vai
+ser apagado (`ml.pedir_esquecer`) e só roda com o "pode" dele, em 15 minutos, uma vez só (trava 29). Pelo Projeto, o
+"ver" só confere e devolve o que vai ser apagado (`ml.conferir_esquecer`, sem guardar nada); o "apagar" é outra chamada,
+com a aprovação do Jean no app a cada uso (trava 25), depois de ele ver. A `ml.esquecer` confere tudo de novo antes de
+apagar (o contato que existe e não foi esquecido, o grupo, o agradecimento) e a `ml.esquecer_contato`, que apaga, não
+é chamada por nenhum workflow. Um texto de terceiro lido no Projeto não aprova nada: a aprovação é do Jean, no app.
 Ficam as travas que são só o número embaralhado (o bloqueio, a
 lista do "não", os números vistos). O teste `37_esquecer.sql` confere.
 

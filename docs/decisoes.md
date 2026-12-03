@@ -4,7 +4,41 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-170**.
+Próximo número livre: **DEC-171**.
+
+## DEC-170 — Nenhum código de confirmação
+
+03/12/2026. Resposta do Jean à Q-076: "nenhum código em lugar nenhum". Sai do sistema inteiro todo código de
+confirmação, como se nunca tivesse existido: o do lote, o das ordens que esperam o "pode" e o do "esquecer" (o aviso
+`esquecer_pedido`, por WhatsApp ou e-mail). Tudo é confirmado como os outros comandos (DEC-097): pelo WhatsApp, com o
+"pode" do Jean à ordem que espera (trava 29); pelo Projeto, com a aprovação dele no app a cada uso do
+`execute_workflow` (trava 25).
+
+- **O lote se aprova pelo número.** A "Ler estado" já traz os `lotes_esperando` de cada missão com o `lote_id`; o aviso
+  do 30 (`lote_para_aprovar`) diz a missão e o número do lote ("tem um lote esperando a sua aprovação (o lote 41)").
+  O 11 recebe `lote_id` e `decisao`; a `ml.aprovar_lote(bigint, text)` só libera o lote que espera, uma vez, e recusa o
+  resto com `lote_invalido` (no lugar do `codigo_errado`). Pelo WhatsApp, o 17 só aceita um lote que está nos
+  `lotes_esperando`, e o "pode" diz de que missão ("Aprovo o lote do orçamento das placas. Pode?"). A trava 7 foi
+  reescrita.
+- **O "esquecer" é um comando como os outros.** Pelo WhatsApp, a ordem mostra o que vai ser apagado e espera o "pode";
+  confirmada, o 17 manda ao 54 o "apagar" com os campos da ordem. Pelo Projeto, o "ver" do 54 só confere e devolve ao
+  Projeto o que vai ser apagado (`ml.conferir_esquecer`, sem guardar nada), e o "apagar" é outra chamada, depois de o
+  Jean ver e dizer que sim, com a aprovação dele no app (`ml.esquecer`, que confere tudo de novo). O aviso "esqueci"
+  continua. A trava 43 passa a ser "esquecer alguém só depois de o Jean ver o que vai ser apagado".
+- **O que saiu:** a `ml.esquecer_pelo_codigo`, a `ml.confirmar_ordem` antiga, a `ml.aprovar_lote` pelo código e a
+  `ml.novo_codigo_lote`; o código nas ordens (`ml.criar_ordem_pendente` devolve só o ok) e a ordem de esquecer à parte
+  pedida pelo Projeto; os "três códigos errados" (`codigo_bloqueado`, DEC-148) e os motivos `codigo_errado`,
+  `codigo_invalido` e `codigo_vencido`; o aviso `esquecer_pedido` do 30; o código de 6 dígitos que o 17 tirava do fim do
+  "pode"; os textos, os manuais, as travas e os testes que falavam deles (o `testes/banco/08_ordens.sql` saiu).
+- **As colunas `ml.lotes.codigo` e `ml.ordens_pendentes.codigo`** ficam vazias e sem uso: o `sql/002`, que roda de novo
+  a cada publicação, ainda as cita, e um arquivo aplicado nunca é editado (como a `creditos_usd` do `sql/037`).
+- **Apaga dado em produção** (`sql/043`, precisa do ok do Jean antes do Merge): o código de cada lote; o código de cada
+  ordem do último dia; as ordens de esquecer pedidas pelo Projeto ainda guardadas; as linhas de `ml.comandos`
+  recusadas por código; as linhas de `ml.avisos` do `esquecer_pedido` (só o evento, o canal e a hora). Nenhum dado de
+  contato.
+- **O ADR 0009 não muda:** a lista fechada continua com os mesmos comandos; muda só o que o 11 e o 54 recebem.
+- Os testes `48_sem_codigos.sql`, `37_esquecer.sql`, `04_criar_missao.sql` e `testes/n8n/esquecer.mjs` conferem; o
+  teste 33 da etapa 6 foi reescrito.
 
 ## DEC-169 — O recado avulso a um número novo também pelo Projeto
 
@@ -287,6 +321,8 @@ vazar, ele muda por PR e o Jean o troca no Bitwarden e na Evolution (trava 22).
 
 ## DEC-148 — A revisão ampla de 02/12/2026, 5: os textos de terceiro
 
+**Os três códigos errados do "esquecer" saíram com a DEC-170** (não existe mais código).
+
 02/12/2026. Os achados de segurança sobre os textos que vêm de fora (a trava 23):
 
 - **Na leitura e na pesquisa pelo WhatsApp do Jean (o 17),** o texto de terceiro ia nas instruções da IA. Agora vai no
@@ -462,6 +498,9 @@ mesmo bloco está no 21 e nos três nós do 17 que levam texto da IA; o `testes/
 traz os 5 exemplos de antes e depois.
 
 ## DEC-142 — "Esquece o fulano"
+
+**O código foi substituído pela DEC-170:** o "esquecer" é confirmado como os outros comandos, pelo "pode" ou pela
+aprovação no app; saíram a `ml.esquecer_pelo_codigo`, a ordem à parte do Projeto e o aviso com o código.
 
 02/12/2026. Pedido do Jean. Um comando novo, pelo WhatsApp dele e pelo Projeto, para apagar de uma vez tudo o que ela
 guarda de uma pessoa ([fluxo/esquecer.md](fluxo/esquecer.md)).
@@ -753,6 +792,8 @@ mensagens que o citam.
 - Os testes `31_recado_avulso.sql` e `testes/n8n/recado_avulso.mjs` conferem; o teste 26 da etapa 6 é o do Jean.
 
 ## DEC-124 — Qualquer sim claro confirma; o ajuste refaz a ordem; o "não" recusa
+
+**O código do lote, no ajuste, virou o número do lote pela DEC-170.**
 
 **O sim fraco foi ajustado pela DEC-154** (só depois do "Pode?") **e pela DEC-155** (o joinha).
 
@@ -1475,6 +1516,8 @@ DEC-030.
 
 ## DEC-089 — Os manuais finais da entrega 5
 
+**O código do lote dos manuais saiu com a DEC-170** (o lote se aprova pelo número).
+
 **O "pode" com código, pelo WhatsApp, saiu pela DEC-097:** o "pode" confirma a última ordem, sem código.
 
 02/12/2026. Escolhas do Claude ao escrever a entrega 5 (DEC-081, DEC-083, DEC-085, DEC-088); o Jean corrige qualquer uma
@@ -1714,6 +1757,8 @@ Claude não entra.
 
 ## DEC-080 — A Evolution dela instalada, o endereço novo e as escolhas dos comandos 10 a 16 e da leitura 18
 
+**O código do lote foi substituído pela DEC-170:** o lote se aprova pelo número, e o aviso do 30 leva o número.
+
 **A divisão da entrega 3 foi completada pela DEC-083:** o PR 2 trouxe as conversas 20 a 23; o PR 3 traz o 17 e o 05
 mandando ao 21.
 
@@ -1850,6 +1895,8 @@ uma por DEC nova.
 - Sem SMS, uma verificação nova do WhatsApp (trocar de aparelho, reinstalar) passa de novo pelo caminho da BR DID.
 
 ## DEC-075 — O que a construção do PR A escolheu
+
+**O código do lote e o das ordens foram substituídos pela DEC-170** (nenhum código de confirmação).
 
 01/12/2026. Escolhas do Claude ao construir o pipeline, o `001`, o `002` e os workflows 00 a 03; o Jean pode mudar
 qualquer uma por DEC nova.

@@ -18,11 +18,10 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `01_limites_fixos.sql` | A conferência de saída: emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome fora do "em nome de quem", dado do Jean fora da "pode dizer"; a mensagem comum passa (travas 3 a 6) |
 | `02_entrada.sql` | As 4 conferências fixas de entrada, com o "PARE" sozinho e sem pegar "eu ia" nem o "não" sozinho; um texto de injeção não muda nada (travas 1, 3, 4, 5) |
 | `03_numero.sql` | A forma única do número: celular com e sem o 9, com e sem o 55, o fixo, o de fora (trava 1) |
-| `04_criar_missao.sql` | As recusas do "criar missão" (briefing, origem, horário, a janela que não vale, número de conversa, grupo, bloqueio, lista, missão ativa) e o "aprovar lote" pelo código (travas 1, 2, 7, 9, 18, 21, 24, 28) |
+| `04_criar_missao.sql` | As recusas do "criar missão" (briefing, origem, horário, a janela que não vale, número de conversa, grupo, bloqueio, lista, missão ativa) e o "aprovar lote" pelo número do lote (travas 1, 2, 7, 9, 18, 21, 24, 28; DEC-170) |
 | `05_envio.sql` | A liberação de cada envio: o número fora, o lote não liberado, o "parar tudo", o horário, a pausa, a lista; o encerramento com o agradecimento (travas 1, 2, 7, 12, 13, 28) |
 | `06_opt_out.sql` | O opt-out na hora e para sempre, também no grupo; a confirmação só com o número no ar (travas 1, 13, 21) |
 | `07_nao_responder.sql` | A lista dos que ela não responde: recusa o número do Jean, soma a contagem, o bloqueio vale depois de tirar (trava 28) |
-| `08_ordens.sql` | As ordens pelo WhatsApp: o código errado, a ordem descartada pela nova, a usada, a vencida (trava 29) |
 | `09_limpeza.sql` | Os 6 meses: o texto, os campos, o parecer, o número e a pessoa física saem; o bloqueio fica (DEC-025, DEC-031) |
 | `10_reserva.sql` | O gasto em números, sem o aviso dos 80% (DEC-161); o aviso de que a OpenAI respondeu no lugar do Claude, uma vez por dia (DEC-160); a reserva e a parada avisam uma vez (DEC-069) |
 | `11_falhas_e_parecer.sql` | A falha aberta avisa uma vez; a citação do parecer com até 200 letras (DEC-038, trava 10) |
@@ -51,15 +50,16 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `34_tempo.sql` | A conversa que vai à IA com o momento exato de cada mensagem (DEC-139) |
 | `35_quem_volta.sql` | Quem volta: o aviso sem a secretária, o histórico com ela, o opt-out e os 6 meses (DEC-140) |
 | `36_indicacao.sql` | Quem chega por indicação: a origem uma vez só, o negócio só com a indicação e sem troca, os manuais, o lead, a ficha e a conferência de venda na fila (DEC-141) |
-| `37_esquecer.sql` | Esquece o fulano: a prévia não apaga, só o código apaga, uma vez; o que apaga e o que fica; o agradecimento; a limpeza (DEC-142) |
+| `37_esquecer.sql` | Esquece o fulano: o pedido e o "ver" não apagam; apaga o "pode" à ordem ou o "apagar" do Projeto, uma vez; o que apaga e o que fica; o agradecimento; a limpeza (DEC-142, DEC-170) |
 | `38_conversas.sql` | A revisão das conversas: a pausada guardada, a fixa nos 9 segundos, a resposta velha, o lembrete, o parar tudo na hora de mandar, a parte 2, o agradecimento, a limpeza da secretária (DEC-145) |
 | `39_palavras.sql` | As palavras fixas e as conferências com as frases da revisão ampla (DEC-146) |
-| `40_ordens.sql` | O "não" do WhatsApp recusa a ordem que espera ali, não a do Projeto (DEC-147) |
-| `41_terceiros.sql` | As condições e o parecer marcados, o esquecido fora da "Ler estado", três códigos errados (DEC-148) |
+| `40_ordens.sql` | O "não" do WhatsApp recusa a ordem que espera, a de esquecer também, e ninguém é apagado (DEC-147, DEC-170) |
+| `41_terceiros.sql` | As condições e o parecer marcados, o esquecido fora da "Ler estado" (DEC-148) |
 | `42_sim_fraco.sql` | O sim fraco só depois do "Pode?": outra mensagem do 17 ou um aviso pelo WhatsApp faz ela perguntar de novo; o e-mail não conta (DEC-154) |
 | `43_falhas_e_comandos.sql` | A falha que continua avisa a cada 6 horas e a que não se repete há 6 horas voltou a funcionar, com a folga de 5 minutos; a do 30 fecha sem aviso (DEC-162); mais de 20 comandos numa hora avisam uma vez por hora (DEC-163) |
 | `44_missoes.sql` | A prospecção sem manual recusada (DEC-164); a missão parada há 5 dias e o "encerro?" a cada 5 dias, sem a secretária nem a encerrada (DEC-165); o lembrete sai sozinho com "aprovar antes" (DEC-166) |
 | `45_proximas.sql` | "As próximas" da busca começam de onde ela parou; a busca só anda quando a prospecção abre, só para a frente, e avisa quando acabou (DEC-167) |
 | `46_fotos.sql` | Até 3 fotos da mesma sequência, na ordem; a foto fica só até a resposta: só de contato, só imagem, até 3, apagada ao ler, a velha fora, e sai com a mensagem (DEC-168) |
 | `47_recado_pelo_projeto.sql` | O recado avulso a um número novo também pelo Projeto, com o detalhe da origem dizendo por onde o Jean pediu (DEC-169) |
-| `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |
+| `48_sem_codigos.sql` | Nenhum código de confirmação: as funções do código saíram, as colunas antigas vazias, o lote aprovado pelo número, o esquecer pelo "pode" (DEC-170) |
+| `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código nenhum; cada mensagem marcada (DEC-066, travas 9 e 23) |

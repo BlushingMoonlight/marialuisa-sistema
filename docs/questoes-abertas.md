@@ -14,15 +14,7 @@ Próximo número livre: **Q-077**.
 
 ## Em aberto
 
-### Q-076 — O código do "esquecer" também por e-mail, com o número fora?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O código do "esquecer" pedido pelo Projeto vai ao
-Jean no aviso `esquecer_pedido` (DEC-142). Hoje, com o número dela fora do ar ou com o envio pelo WhatsApp falhando, o
-30 manda esse aviso pelo e-mail do Resend, como qualquer aviso (`ml.canal_do_aviso`), com o código dentro.
-
-**Sugestão:** o 30 não manda o `esquecer_pedido` por e-mail (o e-mail é menos protegido que o WhatsApp do Jean): o
-"esquecer" pelo Projeto espera o número voltar, e ela diz isso ao Jean. É uma mudança de código, num PR depois da
-resposta.
+Nenhuma.
 
 ## Respondidas
 
@@ -101,6 +93,7 @@ resposta.
 - Q-073 → DEC-168 (até 3 fotos da sequência vão à IA)
 - Q-074 → DEC-167 ("as próximas" da busca começam de onde ela parou)
 - Q-075 → DEC-166 (o lembrete sai sozinho, mesmo com "aprovar antes")
+- Q-076 → DEC-170 (nenhum código de confirmação)
 
 ## Fontes
 

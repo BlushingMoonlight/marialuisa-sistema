@@ -13,7 +13,7 @@
         -200
       ],
       "parameters": {
-        "content": "## Números que ela não responde (comando 16)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (e, na entrega seguinte, pelo 17, com a ordem do Jean confirmada pelo código). Recebe a ação (incluir ou tirar), o número e um rótulo curto.\n\nO banco normaliza o número e o do Jean; aqui saem os HMACs e os 4 últimos dígitos. ml.mudar_nao_responder recusa o número do Jean e, sem ele, recusa tudo (trava 28, DEC-060). Só este workflow cita a lista.\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
+        "content": "## Números que ela não responde (comando 16)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (e, na entrega seguinte, pelo 17, com a ordem do Jean confirmada pelo \"pode\"). Recebe a ação (incluir ou tirar), o número e um rótulo curto.\n\nO banco normaliza o número e o do Jean; aqui saem os HMACs e os 4 últimos dígitos. ml.mudar_nao_responder recusa o número do Jean e, sem ele, recusa tudo (trava 28, DEC-060). Só este workflow cita a lista.\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
         "height": 320,
         "width": 480
       }

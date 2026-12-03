@@ -37,7 +37,7 @@ transição cabe num comando, por um campo dele:
 | Comando | Campo | O que faz |
 | --- | --- | --- |
 | criar missão | `origem` (opcional), a mensagem do lote | Cria a missão e põe a mensagem do lote na fila (DEC-080). Com `origem`, põe um **lote novo na missão de origem** (DEC-031): a retomada (de "parecer pronto" volta a "em andamento") ou um recado do Jean a um contato no meio da missão. Missão encerrada não se retoma |
-| aprovar lote | `codigo`, `decisao` (aprovar ou recusar) | Libera o lote que o Jean viu, pelo código; recusar o primeiro lote encerra a missão, recusar um lote seguinte só descarta aquele lote (DEC-031) |
+| aprovar lote | `lote_id`, `decisao` (aprovar ou recusar) | Libera o lote que o Jean viu, pelo número do lote, sem código nenhum (DEC-170); recusar o primeiro lote encerra a missão, recusar um lote seguinte só descarta aquele lote (DEC-031) |
 | pausar missão | `acao` (pausar, retomar ou encerrar), `agradecer` (sim ou não), `escolhidos`, a mensagem do agradecimento | Pausa, retoma ou encerra; ao encerrar, `agradecer` manda o agradecimento a todos os contatos com resposta, menos os `escolhidos`; sem a mensagem, recusa (DEC-080) |
 | parar tudo | `ligado` (sim ou não) | Liga ou desliga a parada geral |
 | pedir parecer | a missão | Gera o parecer na hora |

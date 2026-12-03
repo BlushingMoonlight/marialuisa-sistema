@@ -422,13 +422,14 @@ por ele, DEC-114).
   "indicação de terceiro", sem o nome de quem indicou; pelo seu WhatsApp, ela o chama de "quem procurou o Jean por
   indicação").
 
-### 33. Esquece o fulano (DEC-142)
+### 33. Esquece o fulano (DEC-142, DEC-170)
 
 - **Antes:** uma missão de teste com o segundo número, com algumas mensagens.
 - **Do seu WhatsApp:** "esquece o (nome do segundo número)". **Deve acontecer:** ela mostra quem, a missão e o que vai
   apagar, e pergunta se pode. Responda "pode": ela conta que apagou.
-- **Pelo Projeto, com o terceiro número:** peça para esquecer. **Deve acontecer:** você recebe no WhatsApp o que vai
-  ser apagado e um código; diga o código no Projeto, e ela apaga.
+- **Pelo Projeto, com o terceiro número:** peça para esquecer. **Deve acontecer:** o Projeto mostra o que vai ser
+  apagado e pergunta se pode, sem código nenhum; diga que sim, aprove o `execute_workflow` no app, e ela apaga. Você
+  recebe no WhatsApp o aviso de que foi feito.
 - **Onde conferir:** no Projeto, a "Ler estado" (o contato sumiu) e a "Ler conversa" (nada).
 
 ### 34. O acabamento do tom (DEC-143)

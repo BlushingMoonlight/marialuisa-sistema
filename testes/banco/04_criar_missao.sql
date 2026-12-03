@@ -66,16 +66,16 @@ BEGIN
   r := ml.criar_missao(b || '{"janela":{"inicio":"00:00","fim":"23:59"}}', jsonb_build_array(
         jsonb_build_object('tipo','empresa','nome','E','numero','11 3456-7896','numero_hmac',(SELECT x FROM h WHERE n=6),'origem','pesquisa','origem_detalhe','s','base_legal','b')));
   ASSERT r->'recusas'->0->>'motivo' = 'ja_em_missao_ativa', 'número em duas missões ativas';
-  -- Aprovar lote: código errado não libera; o certo libera e a missão anda.
-  r := ml.aprovar_lote('ZZZZZZ', 'aprovar');
-  ASSERT r->>'motivo' = 'codigo_errado', 'código errado liberou';
-  r := ml.aprovar_lote((SELECT codigo FROM ml.lotes WHERE missao_id = m), 'aprovar');
-  ASSERT (r->>'ok')::boolean AND (SELECT liberado FROM ml.lotes WHERE missao_id = m), 'código certo não liberou';
+  -- Aprovar lote, pelo número (DEC-170): o lote que não existe não libera; o que espera libera e a missão anda.
+  r := ml.aprovar_lote(0, 'aprovar');
+  ASSERT r->>'motivo' = 'lote_invalido', 'um lote que não existe liberou';
+  r := ml.aprovar_lote((SELECT id FROM ml.lotes WHERE missao_id = m), 'aprovar');
+  ASSERT (r->>'ok')::boolean AND (SELECT liberado FROM ml.lotes WHERE missao_id = m), 'o lote que esperava não liberou';
   ASSERT (SELECT estado FROM ml.missoes WHERE id = m) = 'em_andamento', 'missão não andou';
-  -- O mesmo código não serve duas vezes.
-  r := ml.aprovar_lote((SELECT codigo FROM ml.lotes WHERE missao_id = m), 'aprovar');
-  ASSERT r->>'motivo' = 'codigo_errado', 'código usado de novo';
-  -- O resultado de cada comando fica em ml.comandos, com código fixo.
+  -- O lote já decidido não é decidido de novo.
+  r := ml.aprovar_lote((SELECT id FROM ml.lotes WHERE missao_id = m), 'aprovar');
+  ASSERT r->>'motivo' = 'lote_invalido', 'o lote foi aprovado duas vezes';
+  -- O resultado de cada comando fica em ml.comandos, com o motivo fixo.
   ASSERT (SELECT count(*) FROM ml.comandos WHERE NOT feito) >= 7 AND (SELECT count(*) FROM ml.comandos WHERE feito) = 2, 'comandos não anotados';
 END
 $t$;

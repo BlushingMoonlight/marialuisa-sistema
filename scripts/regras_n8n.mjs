@@ -38,12 +38,12 @@ export function perigos(w) {
   // alguém"), os da lista fechada do ADR 0009 (trava 15, DEC-094, DEC-111, DEC-142; o 51, "confirmar marcação", saiu
   // com a DEC-114).
   if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19 || num === 50 || num === 54)) out.push('"Available in MCP" fora dos 10 a 16, do 19, do 50 e do 54 (trava 15)');
-  // Guardar execuções põe no n8n o que passou por elas (o código do lote, o texto das conversas): o vigia desliga
+  // Guardar execuções põe no n8n o que passou por elas (o texto das conversas, os números): o vigia desliga
   // (trava 14, DEC-080).
   // Só o valor que está lá e não é o "não guardar": a ausência no vivo é conferida no git (conferir_n8n.mjs).
   if (['saveDataSuccessExecution', 'saveDataErrorExecution'].some(k => k in s && s[k] !== 'none') || ('saveManualExecutions' in s && s.saveManualExecutions !== false))
     out.push('guarda execuções (trava 14)');
-  // Guardar o progresso grava os dados de cada nó durante a execução (o texto, os códigos): também não (trava 14).
+  // Guardar o progresso grava os dados de cada nó durante a execução (o texto, os números): também não (trava 14).
   if (s.saveExecutionProgress === true) out.push('guarda o progresso das execuções (trava 14)');
   for (const n of w.nodes || []) {
     const txt = textoDe(n);
