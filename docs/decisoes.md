@@ -23,7 +23,9 @@ mandaria o texto escrito antes, como se nada tivesse mudado: ela só escrevia de
   (`ml.tirar_respostas_na_fila` no "Gravar a resposta") e responde as mensagens que chegaram na pausa. Assim, o
   reescrever e a retomada do 05 (de hora em hora, DEC-145) não mandam duas respostas à mesma conversa: quem chega
   primeiro responde, e o outro não acha mais nada. No caso raro de a do 05 já estar na fila quando a fila olha, a de
-  antes da volta só sai (`substituida`), sem voltar ao 21.
+  antes da volta só sai (`substituida`), sem voltar ao 21. Se o 21 tirar a da fila e depois não gravar a nova (o teto
+  de respostas, ou a pergunta repetida que esvaziou o texto), o contato fica sem essa resposta: é o mesmo que já
+  acontecia na DEC-173, e quem responde é a execução da mensagem mais nova.
 - O lote do Jean (a abertura, a retomada, o recado, o agradecimento) e a resposta fixa não mudam: saem como ele
   aprovou.
 

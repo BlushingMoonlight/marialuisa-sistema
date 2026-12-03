@@ -130,7 +130,10 @@ BEGIN
       -- As outras respostas velhas do mesmo contato saem junto: uma só volta ao 21 (DEC-145).
       UPDATE ml.mensagens SET estado = 'descartada', motivo = 'resposta_velha'
       WHERE contato_id = m.contato_id AND estado = 'na_fila' AND lote_id IS NULL AND tipo = 'texto' AND id <> m.id
-        AND criada_em < v_velha;
+        AND criada_em < v_velha
+        -- menos a parte de uma resposta cuja primeira já saiu, com menos de 24 horas: essa sai inteira (DEC-176).
+        AND NOT (parte_de IS NOT NULL AND criada_em >= now() - interval '24 hours'
+                 AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = ml.mensagens.parte_de AND p.estado = 'enviada'));
       -- A parte 2 ou 3 de uma resposta separada (DEC-127) só sai junto: a primeira é que volta ao 21, uma vez.
       UPDATE ml.mensagens SET estado = 'descartada', motivo = 'resposta_velha'
       WHERE contato_id = m.contato_id AND estado = 'na_fila' AND (parte_de = COALESCE(m.parte_de, m.id) OR id = m.parte_de);

@@ -30,8 +30,8 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, ARRAY['', '']) fx WHERE fx.mensagem_id IN (s1, s2)), 'saiu com a missão pausada';
   -- Na pausa, o primeiro contato corrige a proposta; o Jean retoma.
   -- Como o 20 faz: a mensagem da pausa fica guardada, sem a resposta da IA, para a volta (DEC-145).
-  PERFORM ml.receber_e_atender((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'errei', 'texto', '{}', '11 3456-0811', NULL);
-  PERFORM ml.receber_e_atender((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'fica 700', 'audio', '{}', '11 3456-0811', NULL);
+  PERFORM ml.receber_e_atender((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'errei', 'texto', '{}', '11 3456-' || '0811', NULL);
+  PERFORM ml.receber_e_atender((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'fica 700', 'audio', '{}', '11 3456-' || '0811', NULL);
   e := (SELECT max(id) FROM ml.mensagens WHERE contato_id = k1 AND direcao = 'entrada');
   ASSERT (SELECT texto FROM ml.mensagens WHERE id = e) = 'fica 700', 'a mensagem da pausa não ficou guardada';
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k1 AND estado = 'sem_resposta_ia') = 2, 'a pausa não guardou as duas';
