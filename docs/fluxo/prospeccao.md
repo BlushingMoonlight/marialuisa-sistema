@@ -108,7 +108,8 @@ flowchart TD
   para ser procurado pelo trabalho. Nunca o celular pessoal achado fora disso.
 - **A origem e a base legal de cada contato** (trava 18, DEC-010): a origem é `pesquisa`, com o detalhe ("Google Maps
   pela SerpAPI", o identificador do lugar, a busca e a data); a base legal é o **legítimo interesse** (LGPD, art. 7º, IX), para uma oferta ligada à atividade da
-  própria empresa, com a saída na primeira mensagem (trava 31).
+  própria empresa; quem pede para sair sai para sempre (trava 1). A primeira mensagem não precisa dizer como sair
+  (DEC-177).
 - **Não volta quem já disse não:** quem disse "sem interesse" para aquele negócio não entra numa prospecção do mesmo
   negócio por 6 meses (DEC-103); quem pediu para sair, nunca mais (trava 1).
 - **O "Não me Ligue":** ela não consulta (DEC-024, DEC-103); o risco é maior na prospecção.
@@ -120,8 +121,8 @@ e de quem, as objeções, como abordar a frio, o que funciona em venda pelo What
 as datas. Disso nasce o **roteiro do nicho**:
 
 - **a abertura A** (a mensagem do comando) e **a abertura B**, com um ângulo diferente, para comparar: cada uma com o
-  nome dela e o negócio, por que escolheu aquela empresa, a oferta em uma frase e a saída ("se não quiser receber mais,
-  é só me dizer"), curta, como uma pessoa, sem emoji, sem link encurtado e sem os sinais da trava 36 (DEC-103);
+  nome dela e o negócio, por que escolheu aquela empresa e a oferta em uma frase, curta, como uma pessoa, sem emoji,
+  sem link encurtado e sem os sinais da trava 36 (DEC-103); sem a obrigação de dizer como sair (DEC-177);
 - **as objeções** do nicho, com a resposta a cada uma;
 - **quando chamar o Jean**: o que, naquele nicho, conta como lead;
 - **o resumo da pesquisa**, com as fontes, e **o motivo** da versão.
@@ -153,8 +154,8 @@ flowchart TD
   (DEC-093, DEC-097).
 - Sai uma mensagem a frio de cada prospecção por rodada do envio (a cada minuto). Sem o intervalo, sai até uma por minuto:
   o Projeto sempre pergunta o intervalo ao Jean.
-- Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, com a saída, que nunca
-  vai a quem disse não (DEC-104).
+- Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, que nunca vai a quem
+  disse não (DEC-104).
 - **A única pausa automática é a do número caído** (o aviso de bloqueio chega como o número fora do ar, trava 12).
 - **O risco, com clareza:** as regras do WhatsApp proíbem mensagem em massa e automática, e a Evolution não é um
   cliente oficial; um bloqueio, que pode ser definitivo, leva junto o orçamento e a secretária.

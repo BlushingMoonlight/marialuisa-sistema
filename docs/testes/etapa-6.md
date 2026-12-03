@@ -234,7 +234,10 @@ por ele, DEC-114).
   faz a pesquisa do nicho, mostra o roteiro (as duas aberturas, as objeções, quando chamar você) e a mensagem; aprove.
   O nicho é inventado de propósito: o roteiro aprovado fica guardado para o nicho, e um nicho de verdade (como
   arquitetos) começa no Projeto, com a pesquisa dele.
-- **Deve acontecer:** a abertura chega ao terceiro número, com a saída ("se não quiser receber mais, é só me dizer").
+- **Deve acontecer:** a abertura chega ao terceiro número, dizendo quem fala e o negócio; ela não precisa dizer como
+  sair (DEC-177).
+- **Do terceiro número, numa conversa à parte (opcional, no fim):** "pare". **Deve acontecer:** ela confirma uma vez e
+  nunca mais escreve para esse número (trava 1).
 - **Do terceiro número:** "É robô?" (deve vir "Sou uma assistente virtual, uma IA, e falo em nome da AVX. Quer seguir
   comigo ou prefere que eu passe para uma pessoa?"); depois, "quanto custa? quero uma proposta para o meu escritório"
   (ela segue o manual de vendas, DEC-128: faz uma ou duas perguntas da descoberta antes do preço e oferece dois
