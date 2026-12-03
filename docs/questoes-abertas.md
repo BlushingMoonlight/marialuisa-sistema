@@ -14,16 +14,7 @@ Próximo número livre: **Q-079**.
 
 ## Em aberto
 
-### Q-078 — O que deixou o n8n fora do ar na manhã de 03/12?
-
-Da análise da missão 4 ([decisoes.md](decisoes.md), DEC-172). Às 7h53, o n8n dela respondeu "Database is not ready!",
-e as mensagens só começaram a sair às 9h25. Daqui não dá para ver o servidor: a VPS e o Dokploy são de todos os
-projetos (recurso compartilhado). Vale o Jean olhar, no Dokploy, os registros do projeto `ml` (o n8n e o Postgres) dessa
-hora e, na Hostinger, se houve reinício ou backup da VPS de manhã.
-
-**Sugestão:** o Jean olha e conta ao orquestrador; se for o backup da Hostinger, mudar o horário dele para a madrugada,
-longe das 8h; se for o Postgres reiniciando, pedir ao orquestrador o passo a passo para conferir a memória e o
-reinício automático do serviço.
+Nenhuma no momento.
 
 ## Respondidas
 
@@ -104,6 +95,7 @@ reinício automático do serviço.
 - Q-075 → DEC-166 (o lembrete sai sozinho, mesmo com "aprovar antes")
 - Q-076 → DEC-170 (nenhum código de confirmação)
 - Q-077 → DEC-171 (o esquecer só com o sim forte)
+- Q-078 → DEC-179 (o n8n fora do ar em 03/12: o reinício da VPS)
 
 ## Fontes
 
