@@ -653,7 +653,10 @@ nem a faixa de reunião do Jean (`ml.reuniao_config`); ela escreve as três resp
 (`ml.conferir_horario`) e escolhe uma. O horário livre fica reservado (`ml.reservar_horario`, um de cada vez, e
 ninguém mais recebe o mesmo), com a confirmação num lote **não liberado**: sai só com o "aprova o lote" do Jean; a
 recusa pede outro horário à pessoa; 2 dias úteis sem resposta vencem a reserva sem mandar nada e avisam o Jean. A
-reserva nunca vira compromisso na agenda (trava 32). Os testes `64_agenda.sql` e `agenda.mjs` conferem.
+reserva nunca vira compromisso na agenda (trava 32): a ficha de passagem só vai com o horário livre, e a "reunião
+marcada" do CRM só com o ok do Jean. O nó da leitura só tem as opções de tempo, redirecionamento e formato (nada de
+proxy); o código do 09, que vê o endereço, é conferido pela revisão do PR e pelo vigia (o publicado igual ao git). Os
+testes `64_agenda.sql` e `agenda.mjs` conferem.
 
 ## O que roda em todo PR
 

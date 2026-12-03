@@ -84,6 +84,8 @@ export function perigos(w) {
       else if (n.type !== 'n8n-nodes-base.httpRequest' || String((n.parameters || {}).method || 'GET') !== 'GET'
                || Object.keys(n.credentials || {}).length || (n.parameters || {}).authentication && n.parameters.authentication !== 'none'
                || (n.parameters || {}).sendBody || (n.parameters || {}).sendQuery || (n.parameters || {}).sendHeaders
+               // Só o tempo, o redirecionamento e o formato da resposta: nada de proxy nem de outra opção.
+               || Object.keys((n.parameters || {}).options || {}).some(o => !['timeout', 'redirect', 'response'].includes(o))
                || !/^=https:\/\/calendar\.google\.com\/calendar\/ical\/\{\{ \$json\.meio \}\}\/basic\.ics$/.test(String((n.parameters || {}).url || '')))
         out.push(`o nó "${n.name}" do 09 não é só a leitura do endereço iCal, sem credencial (trava 56)`);
     }

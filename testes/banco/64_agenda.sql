@@ -6,7 +6,7 @@
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; m bigint; k bigint; k2 bigint; lote bigint; lote2 bigint; x record; b jsonb; n integer;
+  r jsonb; m bigint; k bigint; k2 bigint; lote bigint; lote2 bigint; lote3 bigint; lote4 bigint; m3 bigint; m4 bigint; x record; b jsonb; n integer;
   h1 text := encode(sha256('i64a'::bytea), 'hex'); h2 text := encode(sha256('i64b'::bytea), 'hex');
   dia date; dom date; q1 text; q2 text; sab text;
 BEGIN
@@ -95,8 +95,18 @@ BEGIN
   ASSERT ml.conferir_horario(k, to_char(dia, 'YYYY-MM-DD') || 'T11:00')->>'resultado' = 'livre', 'o horário trocado continuou preso';
   lote2 := (r->>'lote_id')::bigint;
 
-  -- O ok do Jean (o comando 11): a reserva fica confirmada, e a confirmação sai.
+  -- A ficha de um horário que espera o ok não marca a reunião no CRM (trava 32): só o ok do Jean marca.
+  PERFORM ml.receber_mensagem(h1, h1, false, 'Pode me contar mais?', 'texto', '{}');
+  UPDATE ml.contatos SET estado = 'interessado' WHERE id = k;
+  ASSERT EXISTS (SELECT 1 FROM ml.relacoes rl JOIN ml.contatos kk ON kk.pessoa_id = rl.pessoa_id WHERE kk.id = k), 'o contato sem relação no CRM';
+  PERFORM ml.gravar_ficha(k, 'lead', 'a dor', '', '', '', 'conversar com o Jean');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.relacoes rl JOIN ml.contatos kk ON kk.pessoa_id = rl.pessoa_id WHERE kk.id = k AND rl.etapa = 'reuniao_marcada'),
+    'a ficha marcou a reunião sem o ok';
+
+  -- O ok do Jean (o comando 11): a reserva fica confirmada, a confirmação sai e o CRM marca a reunião.
   r := ml.aprovar_lote(lote, 'aprovar');
+  ASSERT EXISTS (SELECT 1 FROM ml.relacoes rl JOIN ml.contatos kk ON kk.pessoa_id = rl.pessoa_id WHERE kk.id = k AND rl.etapa = 'reuniao_marcada'),
+    'o ok não marcou a reunião';
   ASSERT (SELECT estado FROM ml.reservas WHERE lote_id = lote) = 'confirmada', 'não confirmou';
   UPDATE ml.mensagens SET tentou_em = NULL WHERE estado = 'na_fila';
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, ARRAY['', '']) f WHERE f.contato_id = k AND f.acao = 'enviar'
@@ -140,6 +150,23 @@ BEGIN
   r := ml.reservar_horario(k2, to_char(dia, 'YYYY-MM-DD') || 'T09:00');
   ASSERT r->>'aviso' = 'reuniao' AND r->>'detalhe' LIKE '%não consegui reservar%' AND NOT (r ? 'lote_id'), 'o inativo: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.reservas WHERE contato_id = k2 AND inicio = ml.ler_horario(to_char(dia, 'YYYY-MM-DD') || 'T09:00')), 'reservou para o inativo';
+  -- A missão acaba enquanto as reservas esperam o ok: a confirmação e o pedido de outro horário saem do mesmo jeito.
+  UPDATE ml.contatos SET ativo = true WHERE id = k2;
+  lote3 := (ml.reservar_horario(k2, to_char(dia, 'YYYY-MM-DD') || 'T17:00'))->>'lote_id';
+  lote4 := (ml.reservar_horario(k, to_char(dia, 'YYYY-MM-DD') || 'T12:00'))->>'lote_id';
+  ASSERT lote3 IS NOT NULL AND lote4 IS NOT NULL, 'as reservas antes do fim';
+  UPDATE ml.missoes SET estado = 'encerrada', encerrada_em = now() WHERE id = m;
+  UPDATE ml.contatos SET ativo = false WHERE id IN (k, k2);
+  PERFORM ml.aprovar_lote(lote3, 'aprovar');
+  m3 := (SELECT id FROM ml.mensagens WHERE lote_id = lote3);
+  ASSERT (ml.liberar_envio(m3))->>'liberar' = 'true', 'a confirmação não sai depois do fim: ' || (ml.liberar_envio(m3))::text;
+  PERFORM ml.aprovar_lote(lote4, 'recusar');
+  m4 := (SELECT mm.id FROM ml.mensagens mm JOIN ml.lotes l ON l.id = mm.lote_id
+         WHERE mm.contato_id = k AND l.liberado AND mm.texto LIKE 'O Jean não vai conseguir%' AND mm.estado = 'na_fila' ORDER BY mm.id DESC LIMIT 1);
+  ASSERT m4 IS NOT NULL, 'a recusa não entrou na fila do contato fora da missão';
+  ASSERT (ml.liberar_envio(m4))->>'liberar' = 'true', 'a recusa não sai depois do fim: ' || (ml.liberar_envio(m4))::text;
+  UPDATE ml.missoes SET estado = 'em_andamento', encerrada_em = NULL WHERE id = m;
+  UPDATE ml.contatos SET ativo = true WHERE id = k;
   -- Na missão pausada, nada.
   UPDATE ml.missoes SET estado = 'pausada' WHERE id = m;
   ASSERT ml.conferir_horario(k, q2) IS NULL AND ml.reservar_horario(k, q2) IS NULL, 'a missão pausada';

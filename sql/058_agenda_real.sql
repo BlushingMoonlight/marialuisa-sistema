@@ -156,8 +156,9 @@ $fn$;
 COMMENT ON FUNCTION ml.horario_livre(bigint, timestamptz) IS 'Se o horário cabe na disponibilidade do Jean, na agenda e nas reservas de outras pessoas (DEC-197).';
 REVOKE ALL ON FUNCTION ml.horario_livre(bigint, timestamptz) FROM PUBLIC;
 
--- O contato da prospecção que pode pedir reunião: também depois do fim da missão, no acompanhamento (DEC-184); nunca
--- na missão pausada, nem quem saiu ou foi apagado.
+-- O contato da prospecção que pode pedir reunião; nunca na missão pausada, nem quem saiu ou foi apagado. Depois do fim
+-- da missão, no acompanhamento (DEC-184), a conferência responde, mas a reserva não acontece (a confirmação não entra
+-- na fila de um contato fora da missão aberta): o Jean é avisado de que não deu para reservar e fala com a pessoa.
 CREATE OR REPLACE FUNCTION ml.contato_da_reuniao(p_contato bigint)
 RETURNS ml.contatos
 LANGUAGE sql STABLE
@@ -166,7 +167,7 @@ AS $fn$
   SELECT k.* FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
   WHERE k.id = p_contato AND k.estado <> 'saiu' AND k.apagado_em IS NULL AND mi.papel = 'prospeccao' AND mi.estado <> 'pausada';
 $fn$;
-COMMENT ON FUNCTION ml.contato_da_reuniao(bigint) IS 'O contato da prospecção que pode pedir reunião, também no acompanhamento depois da missão (DEC-197, DEC-184).';
+COMMENT ON FUNCTION ml.contato_da_reuniao(bigint) IS 'O contato da prospecção que pode pedir reunião; depois da missão, só a conferência, e o Jean é avisado de que não deu para reservar (DEC-197, DEC-184).';
 REVOKE ALL ON FUNCTION ml.contato_da_reuniao(bigint) FROM PUBLIC;
 
 -- O 21, antes de escolher o texto: o horário que a pessoa pediu cabe? Se não, o livre mais perto do pedido (de 30 em
@@ -276,8 +277,12 @@ AS $fn$
 DECLARE
   r ml.reservas;
 BEGIN
-  FOR r IN UPDATE ml.reservas SET estado = 'vencida', decidida_em = now()
-           WHERE estado = 'esperando' AND vence_em <= now() RETURNING * LOOP
+  -- O lote que o Jean está decidindo agora fica para a próxima rodada (SKIP LOCKED): o ok e o vencimento nunca se
+  -- travam um ao outro.
+  FOR r IN SELECT rs.* FROM ml.reservas rs JOIN ml.lotes l ON l.id = rs.lote_id
+           WHERE rs.estado = 'esperando' AND rs.vence_em <= now() AND NOT l.liberado AND NOT l.recusado
+           FOR UPDATE OF rs, l SKIP LOCKED LOOP
+    UPDATE ml.reservas SET estado = 'vencida', decidida_em = now() WHERE id = r.id;
     IF r.lote_id IS NOT NULL THEN
       UPDATE ml.lotes SET recusado = true, decidido_em = now() WHERE id = r.lote_id AND NOT liberado AND NOT recusado;
       UPDATE ml.mensagens SET estado = 'descartada', motivo = 'reserva_vencida' WHERE lote_id = r.lote_id AND estado = 'na_fila';
@@ -288,6 +293,8 @@ BEGIN
       || ' pediu uma reunião ' || ml.horario_falado(r.inicio);
     RETURN NEXT;
   END LOOP;
+  -- As reservas decididas há mais de 6 meses saem, como as conversas (trava 14).
+  DELETE FROM ml.reservas WHERE estado <> 'esperando' AND criada_em < now() - interval '6 months';
 END
 $fn$;
 COMMENT ON FUNCTION ml.vencer_reservas() IS 'Workflow 09: a reserva sem resposta do Jean em 2 dias úteis cai, sem mandar a confirmação, e devolve o aviso "reuniao_vencida" (DEC-197).';
@@ -344,8 +351,41 @@ $fn$;
 COMMENT ON FUNCTION ml.agenda_falhou(text) IS 'Workflow 09: a leitura da agenda falhou; avisa o Jean depois de 6 horas sem leitura boa, uma vez por dia, só com o tipo (DEC-197).';
 REVOKE ALL ON FUNCTION ml.agenda_falhou(text) FROM PUBLIC;
 
--- O Jean decidiu o lote da confirmação: aprovou (a reserva fica confirmada e a mensagem sai) ou recusou (a reserva
--- sai, e ela pede outro horário à pessoa, na hora). A troca e o vencimento mudam a reserva antes, e aqui nada sai.
+-- A ml.marcar_reuniao_pela_ficha do 052: na prospecção, a reunião só fica marcada no CRM com a reserva confirmada pelo
+-- Jean (o gatilho abaixo chama esta função no ok dele). A ficha de um horário que ainda espera o ok, que não deu ou que
+-- foi recusado não muda a etapa nem fecha o acompanhamento (DEC-184, DEC-197, trava 32). Na secretária, como antes.
+CREATE OR REPLACE FUNCTION ml.marcar_reuniao_pela_ficha(p_contato bigint)
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE k ml.contatos; r ml.relacoes; v_confirmada boolean;
+BEGIN
+  SELECT * INTO k FROM ml.contatos WHERE id = p_contato;
+  IF k.pessoa_id IS NULL THEN RETURN; END IF;
+  v_confirmada := EXISTS (SELECT 1 FROM ml.reservas WHERE contato_id = k.id AND estado = 'confirmada');
+  IF (SELECT papel FROM ml.missoes WHERE id = k.missao_id) = 'prospeccao' AND NOT v_confirmada THEN RETURN; END IF;
+  SELECT * INTO r FROM ml.relacoes WHERE pessoa_id = k.pessoa_id AND tipo = ml.tipo_do_contato(k.id) FOR UPDATE;
+  IF NOT FOUND OR r.etapa = 'ganho' OR ml.ordem_da_etapa(r.etapa) >= ml.ordem_da_etapa('reuniao_marcada')
+     OR (r.etapa_por = 'jean' AND r.etapa IN ('perdido', 'agora_nao')) THEN
+    RETURN;
+  END IF;
+  UPDATE ml.relacoes SET etapa = 'reuniao_marcada', motivo_perda = NULL, etapa_por = 'ela', contato_id = k.id,
+    atualizada_em = now(), fim = NULL
+  WHERE id = r.id;
+  INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
+  VALUES (k.pessoa_id, r.id, k.missao_id, 'ela', 'etapa',
+          CASE WHEN v_confirmada THEN 'Etapa: reunião marcada, confirmada pelo Jean' ELSE 'Etapa: reunião marcada, pela ficha de passagem' END);
+  PERFORM ml.ajustar_acompanhamento(r.id);
+END
+$fn$;
+COMMENT ON FUNCTION ml.marcar_reuniao_pela_ficha(bigint) IS 'A reunião marcada no CRM, o fim do acompanhamento dela (DEC-184): na prospecção, só com a reserva confirmada pelo Jean (DEC-197); na secretária, pela ficha.';
+REVOKE ALL ON FUNCTION ml.marcar_reuniao_pela_ficha(bigint) FROM PUBLIC;
+
+-- O Jean decidiu o lote da confirmação: aprovou (a reserva fica confirmada, a mensagem sai e o CRM marca a reunião) ou
+-- recusou (a reserva sai, e ela pede outro horário à pessoa, na hora). As duas mensagens levam a marca de depois da
+-- missão (DEC-178): saem também se a prospecção acabou enquanto a reserva esperava o ok. A troca e o vencimento mudam a
+-- reserva antes, e aqui nada sai.
 CREATE OR REPLACE FUNCTION ml.reserva_decidida()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -354,16 +394,29 @@ AS $fn$
 DECLARE
   r      ml.reservas;
   v_lote bigint;
+  v_txt  text := 'O Jean não vai conseguir nesse horário, que outro dia e horário ficam bons pra você?';
 BEGIN
   IF NEW.liberado AND NOT OLD.liberado THEN
-    UPDATE ml.reservas SET estado = 'confirmada', decidida_em = now() WHERE lote_id = NEW.id AND estado = 'esperando';
+    UPDATE ml.reservas SET estado = 'confirmada', decidida_em = now() WHERE lote_id = NEW.id AND estado = 'esperando'
+    RETURNING * INTO r;
+    IF r.id IS NOT NULL THEN
+      UPDATE ml.mensagens SET depois_da_missao = true WHERE lote_id = NEW.id AND estado = 'na_fila';
+      -- Só agora, com o ok do Jean, a reunião está marcada no CRM, e o acompanhamento dela acaba (DEC-184).
+      PERFORM ml.marcar_reuniao_pela_ficha(r.contato_id);
+    END IF;
   END IF;
   IF NEW.recusado AND NOT OLD.recusado THEN
     UPDATE ml.reservas SET estado = 'recusada', decidida_em = now() WHERE lote_id = NEW.id AND estado = 'esperando'
     RETURNING * INTO r;
     IF r.id IS NOT NULL THEN
       INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (r.missao_id, 'recado', true, now()) RETURNING id INTO v_lote;
-      PERFORM ml.enfileirar_lote(v_lote, 'O Jean não vai conseguir nesse horário, que outro dia e horário ficam bons pra você?', ARRAY[r.contato_id]);
+      -- O contato que ficou fora da missão aberta (ela acabou) recebe do mesmo jeito, menos quem saiu ou foi apagado.
+      IF ml.enfileirar_lote(v_lote, v_txt, ARRAY[r.contato_id]) = 0 THEN
+        INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado)
+        SELECT k.id, k.numero_hmac, v_lote, 'saida', v_txt, 'texto', 'na_fila' FROM ml.contatos k
+        WHERE k.id = r.contato_id AND k.estado <> 'saiu' AND k.apagado_em IS NULL AND k.esquecido_em IS NULL;
+      END IF;
+      UPDATE ml.mensagens SET depois_da_missao = true WHERE lote_id = v_lote AND estado = 'na_fila';
     END IF;
   END IF;
   RETURN NULL;
