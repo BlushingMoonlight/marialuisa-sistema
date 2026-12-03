@@ -27,6 +27,7 @@ caso('o 30 tem os textos da falha que continua, da que voltou e dos comandos dem
   assert.match(aviso('falha', '12 - Comandos - Pausar missão (Erro:500)').texto, /aviso de novo a cada 6 horas, e aviso quando voltar a funcionar/);
   assert.match(aviso('falha_continua', '12 - Comandos - Pausar missão (Erro:500) 3 vezes').texto, /^A falha continua \(12 - Comandos - Pausar missão \(Erro, 500\) 3 vezes\)\. Aviso de novo daqui a 6 horas/);
   assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').assunto, /Voltou a funcionar/);
+  assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /^Sem a falha há 6 horas, dou como resolvida .*ainda não rodou de novo/);
   assert.match(aviso('comandos_demais', '23').texto, /Passaram de 20 comandos na última hora \(23\)/);
 });
 console.log(`As falhas e os comandos: ${n} casos certos.`);

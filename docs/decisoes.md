@@ -24,7 +24,12 @@ como antes. De hora em hora, o 01 confere as abertas (`ml.vigiar_falhas_e_comand
   depois, abre de novo como falha nova.
 - A falha do 30 fecha do mesmo jeito, mas nunca chama o 30 (DEC-038).
 - O limite, escrito: num workflow que roda uma vez por dia (o 02, o 23), "não se repete há 6 horas" pode ser só porque
-  ele não rodou; o aviso diz "sem a falha há 6 horas", sem afirmar mais do que isso.
+  ele não rodou. O aviso diz "Sem a falha há 6 horas, dou como resolvida" e lembra isso; se o 02 quebrar todo dia, o
+  Jean recebe a falha nova de madrugada e o "resolvida" de manhã, todo dia, sem o "continua".
+- Os limites têm 5 minutos de folga (5 h 55 min; 55 minutos nos comandos), porque o 01 roda de hora em hora e a rodada
+  pode começar um pouco antes da hora cheia.
+- Na publicação, o `sql/038` fecha em silêncio as falhas abertas paradas há mais de 6 horas, para a primeira rodada não
+  mandar vários avisos de uma vez.
 
 ## DEC-161 — Sai o aviso dos 80% dos créditos do Claude
 

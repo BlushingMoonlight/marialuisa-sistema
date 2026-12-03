@@ -11,6 +11,10 @@ BEGIN
   UPDATE ml.falhas SET primeira_em = now() - interval '7 hours' WHERE workflow_nome LIKE '12 - %';
   PERFORM ml.registrar_falha('12 - Comandos - Pausar missão', 'Ler', 'Erro:500');
   ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_continua' AND v.detalhe = '12 - Comandos - Pausar missão (Erro:500) 2 vezes') = 1, 'não avisou a que continua';
+  -- A rodada seguinte que começa um pouco antes das 6 horas cheias não pula o aviso (a folga).
+  UPDATE ml.falhas SET avisada_em = now() - interval '5 hours 59 minutes 59 seconds' WHERE workflow_nome LIKE '12 - %';
+  PERFORM ml.registrar_falha('12 - Comandos - Pausar missão', 'Ler', 'Erro:500');
+  ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_continua') = 1, 'pulou o aviso perto das 6 horas';
   -- Logo depois, não avisa de novo (o último aviso foi agora).
   PERFORM ml.registrar_falha('12 - Comandos - Pausar missão', 'Ler', 'Erro:500');
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos()), 'avisou de novo antes das 6 horas';
@@ -35,7 +39,7 @@ BEGIN
   SELECT count(*) INTO n FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'comandos_demais' AND v.detalhe = '21';
   ASSERT n = 1, 'não avisou com 21';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'comandos_demais'), 'avisou duas vezes na hora';
-  UPDATE ml.estado_workflows SET atualizado_em = now() - interval '61 minutes' WHERE workflow = 1 AND chave = 'aviso_comandos';
+  UPDATE ml.estado_workflows SET atualizado_em = now() - interval '59 minutes 59 seconds' WHERE workflow = 1 AND chave = 'aviso_comandos';
   ASSERT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'comandos_demais'), 'não avisou na hora seguinte';
 END
 $t$;
