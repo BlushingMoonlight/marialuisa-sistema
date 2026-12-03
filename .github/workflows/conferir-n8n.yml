@@ -107,3 +107,5 @@ jobs:
         run: node testes/n8n/atualizar_crm.mjs
       - name: Testar a leitura do CRM e as perguntas dela (DEC-185, DEC-187)
         run: node testes/n8n/ler_crm.mjs
+      - name: Testar o aviso de quem ficou sem a primeira mensagem (DEC-195)
+        run: node testes/n8n/partes.mjs

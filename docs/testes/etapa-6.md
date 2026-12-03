@@ -1,6 +1,6 @@
 # Roteiro da etapa 6: os testes das três missões
 
-O roteiro para o Jean rodar no iPad os 44 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
+O roteiro para o Jean rodar no iPad os 45 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
 missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
 prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
 DEC-118), os testes 24 a 41, dos pedidos do Jean de 02/12/2026 (DEC-122 a DEC-179), e os testes 42 a 44, do CRM (DEC-180 a
@@ -33,7 +33,8 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 4. Com o segundo número livre: 31 (quem volta depois da missão, com a secretária ligada), depois 33 (esquece o segundo
    número, que limpa tudo dele), 32 (o segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para
    limpar), depois 36, 38, 39 e 41, com o segundo número, cada um na sua missão de teste de orçamento (encerre cada
-   uma, sem agradecer, antes da seguinte: o número só entra numa missão ativa de cada vez). Depois, pelo Projeto, o 33
+   uma, sem agradecer, antes da seguinte: o número só entra numa missão ativa de cada vez), e o 45 (duas prospecções de
+   teste do RXSync com o segundo número, uma depois da outra, encerradas no fim). Depois, pelo Projeto, o 33
    para o **terceiro número** (que conversou com ela nos testes 17 e 29: sem isso, os 6 meses fazem o 43, o 26 e o 9 o
    recusarem), o 37 e o 40 (com o segundo e o terceiro; encerre as missões no fim, sem agradecer) e o 43 (umas duas
    semanas; no fim, encerre a prospecção dele e rode o 33 do terceiro número de novo). Enquanto o 43 corre, o 35 com o
@@ -609,6 +610,22 @@ e o 2 esperam por ele.
 - **No Projeto:** "pausa os retornos" e "volta os retornos". **Deve acontecer:** o app pede a sua aprovação a cada uso.
 - **Onde conferir:** o seu WhatsApp e o do terceiro número; no Projeto, a "Ler CRM".
 
+### 45. As mensagens seguidas com intervalo e a abertura em duas (DEC-195)
+
+- **Antes:** o segundo número livre (o 41 encerrado).
+- **No Projeto, primeiro:** uma prospecção de teste do RXSync para o segundo número, com a janela de amanhã cedo e a
+  abertura em duas linhas. Antes da janela, "encerra a prospecção, sem agradecer". **Deve acontecer:** "Encerrei a
+  missão. Uma empresa ficou sem a primeira mensagem, porque a missão parou antes da vez." (pelo Projeto, ela diz o
+  mesmo e pergunta se você quer um recado ou uma missão nova), e nada chega ao segundo número. Como nada saiu, o
+  segundo número continua livre para a próxima (os 6 meses só contam o que saiu).
+- **No Projeto, depois:** outra prospecção igual, com a janela de agora até o fim do dia. **Deve acontecer:** chega a
+  apresentação e, de uns 20 segundos a pouco mais de um minuto depois, com o "digitando...", a pergunta, nunca no
+  mesmo segundo.
+- **Do segundo número:** uma pergunta que peça uma resposta longa ("como funciona com a minha agenda?"). **Deve
+  acontecer:** se a resposta vier em duas ou três mensagens, cada uma sai com um intervalo de pessoa depois da anterior.
+- **No fim:** encerre a prospecção, sem agradecer.
+- **Onde conferir:** o WhatsApp do segundo número (a hora de cada mensagem) e o seu.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -657,6 +674,7 @@ e o 2 esperam por ele.
 | 42 | O CRM: a mesma pessoa e os 6 meses | | [ ] | |
 | 43 | Os retornos | | [ ] | |
 | 44 | O Jean conta e o Jean pergunta | | [ ] | |
+| 45 | As mensagens seguidas com intervalo e a abertura em duas | | [ ] | |
 
-Com os 44 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 45 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

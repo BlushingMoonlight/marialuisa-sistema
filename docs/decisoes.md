@@ -4,7 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-195**.
+Próximo número livre: **DEC-196**.
+
+## DEC-195 — As mensagens seguidas com intervalo de pessoa, a abertura em duas e quem fica sem receber
+
+03/12/2026. Correções do Jean depois da prospecção dos dentistas de Blumenau (a missão 5), analisada pelo orquestrador.
+- **Duas mensagens seguidas, só com um intervalo de pessoa:** na missão 5, a explicação e a pergunta saíram no mesmo
+  segundo. Agora a parte 2 ou 3 de uma mensagem (a resposta da IA em partes, o retorno, a abertura) só sai depois de a
+  anterior sair e de um intervalo do tamanho do texto (de cerca de 10 a 45 segundos, mais a rodada do envio, a cada
+  minuto), com o "digitando..." de sempre (`ml.parte_pode_sair`, `ml.intervalo_entre_partes`). A parte cuja anterior
+  não saiu (retida ou descartada) não sai sozinha; na iniciativa dela, se a pessoa responder à primeira, ou se a
+  primeira saiu há mais de 2 horas, a segunda fica de fora. Na fila, a parte cuja primeira já saiu vem na frente,
+  para não ficar atrás das aberturas que esperam o ritmo.
+- **A abertura da prospecção em duas:** quando a abertura a frio tem quebra de linha, ela sai em duas mensagens, a
+  apresentação (a primeira linha) e o resto, com o intervalo de pessoa entre elas (`ml.separar_abertura`). A abertura
+  numa linha só sai inteira. A segunda parte não conta no ritmo nem espera a janela: ela continua a primeira.
+- **O que não sai na janela:** a abertura que não coube na janela de hoje já fica na fila e sai no começo da próxima
+  janela (a janela sem dias vale todo dia; o teste `61_partes_e_janela.sql` confere). O que muda é o aviso: se a missão
+  acaba com alguém sem a primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica
+  sabendo. No encerrar, a resposta diz quantos ficaram sem receber; no ritmo que parou, o 22 manda o aviso
+  "Alguém ficou sem a primeira mensagem", com quantos, uma vez por missão (de novo depois de uma retomada). Ela não
+  manda nada a essas empresas sozinha: o Jean decide (um recado ou uma missão nova).
+- Aplicada no `sql/055`, no 22 (o "Ficou sem receber?"), no 30 (o aviso) e no 17 (a resposta do encerrar).
 
 ## DEC-194 — O manual do RXSync com o texto do site, e o robô de atendimento
 
