@@ -14,14 +14,7 @@ Próximo número livre: **Q-078**.
 
 ## Em aberto
 
-### Q-077 — O esquecer, que não tem volta, deve exigir o sim forte?
-
-Da revisão do PR da DEC-170 ([decisoes.md](decisoes.md), DEC-170; [fluxo/esquecer.md](fluxo/esquecer.md)). Pelo
-WhatsApp, o "esquece o fulano" é confirmado como os outros comandos: o sim forte ("pode", "manda", "sim", "confirmo")
-nos 15 minutos, e o sim fraco ("ok", "beleza", "certo", "show" e o joinha) só se o "Pode?" foi a última mensagem dela
-(DEC-154, DEC-155). Apagar não tem volta, e um joinha solto pode ser só um "vi".
-
-**Sugestão:** sim, só o sim forte confirma o esquecer.
+Nenhuma.
 
 ## Respondidas
 
@@ -101,6 +94,7 @@ nos 15 minutos, e o sim fraco ("ok", "beleza", "certo", "show" e o joinha) só s
 - Q-074 → DEC-167 ("as próximas" da busca começam de onde ela parou)
 - Q-075 → DEC-166 (o lembrete sai sozinho, mesmo com "aprovar antes")
 - Q-076 → DEC-170 (nenhum código de confirmação)
+- Q-077 → DEC-171 (o esquecer só com o sim forte)
 
 ## Fontes
 

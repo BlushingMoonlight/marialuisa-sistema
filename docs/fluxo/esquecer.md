@@ -13,7 +13,7 @@ missões (orçamento, prospecção e secretária), porque a pessoa pode estar em
   1. ele diz quem (o nome ou o final do número) e, se quiser, que ela não seja mais respondida ou que ela agradeça;
   2. ela mostra o que vai apagar: quem (com o final do número), em que missões, quantas mensagens, o combinado, os
      recados, a ficha, o parecer que cita a pessoa e se o número entra na lista dos que ela não responde;
-  3. ele diz "pode" (pelo WhatsApp, em 15 minutos) ou que sim (pelo Projeto, que manda o "apagar" com o contato e o
+  3. ele diz "pode" (pelo WhatsApp, em 15 minutos, só o sim forte escrito, DEC-171) ou que sim (pelo Projeto, que manda o "apagar" com o contato e o
      final do número que viu, com a aprovação dele no app);
   4. ela apaga na hora e conta que apagou.
 - **Mensagens do Jean:** duas, pelo WhatsApp (o pedido e o "pode") ou pelo Projeto (o pedido e o sim).
@@ -60,7 +60,8 @@ novo, ela entra como qualquer pessoa nova, com a origem de novo.
 ## 3. As travas
 
 - Só depois de o Jean ver o que vai ser apagado, sem código nenhum (trava 43, DEC-170): pelo WhatsApp, com o "pode",
-  em 15 minutos, uma vez só (a trava 29 aplicada a apagar); pelo Projeto, com o "apagar", que é outra chamada e pede a
+  em 15 minutos, uma vez só (a trava 29 aplicada a apagar), e só o sim forte escrito ("pode", "manda", "sim",
+  "confirmo"): o sim fraco e o joinha, nem logo depois do "Pode?", não confirmam, e ela pede o "pode" (DEC-171); pelo Projeto, com o "apagar", que é outra chamada e pede a
   aprovação dele no app a cada uso (trava 25). Um texto de terceiro lido no Projeto não aprova nada: o nome que o
   "ver" devolve vem marcado como texto de terceiro.
 - O "apagar" leva o `final` do número (os 4 últimos dígitos) junto com o contato; o banco confere e recusa o que não
@@ -79,11 +80,10 @@ novo, ela entra como qualquer pessoa nova, com a origem de novo.
 | --- | --- | --- |
 | Ver (Projeto) | o contato, as missões com o mesmo número, as contagens | nada (só `comandos`, se recusar) |
 | Pedir (WhatsApp) | o contato, as missões com o mesmo número, as contagens | `ordens_pendentes` (o "esquecer", com o contato e o final do número, que espera o "pode") |
-| Confirmar (WhatsApp) | a ordem que espera | `ordens_pendentes` (usada) |
+| Confirmar (WhatsApp) | a ordem que espera; só o sim forte (DEC-171) | `ordens_pendentes` (usada) |
 | Apagar | o contato, o final e o número | apaga em `mensagens`, `campos_extraidos`, `recados`, `fichas_passagem`, `tetos_avisados`, `sem_numero_avisados`, `contatos`; muda `pareceres`, `missoes` (a que ficou sem ninguém); grava `nao_responder` (se ele pediu), `comandos`; a ordem de esquecer usada fica só com "feito" |
 | Agradecer | o texto que o Jean aprovou | `lotes` (agradecimento), `mensagens` (a que sai); a limpeza (o 02) apaga o resto quando sai |
 
 ## Questões abertas para o Jean
 
-- Q-077: o esquecer, que não tem volta, deve exigir o sim forte pelo WhatsApp ("pode", "manda", "sim", "confirmo"),
-  sem o sim fraco nem o joinha? Sugestão: sim, só o sim forte.
+Nenhuma. O sim forte no esquecer foi decidido na DEC-171.
