@@ -261,7 +261,7 @@ A chave secreta que embaralha os números dos bloqueios (DEC-025). **Sem ela, os
 A cópia do banco dela é o **backup da VPS inteira da Hostinger**, o mesmo do RXSync e do Toada; não há cópia à parte
 nem plano de banco a assinar. Antes de mudança grande (SQL que apaga ou muda tabela com dado), o Jean tira o snapshot do
 dia na Hostinger. A restauração de teste é uma só para a VPS inteira (recurso compartilhado): **a primeira missão de
-verdade só começa depois de ela ter dado certo pelo menos uma vez** (passo 6). Ao voltar de uma restauração, o "parar
+verdade só começa depois de ela ter dado certo pelo menos uma vez** (passo 6). O Jean a testou, e ela volta (DEC-153). Ao voltar de uma restauração, o "parar
 tudo" é ligado antes de qualquer envio, e o Jean confere as missões no Projeto antes de desligar: o que entrou depois
 da cópia se perdeu, inclusive um opt-out pedido nesse intervalo (risco aceito, DEC-067).
 
@@ -546,7 +546,7 @@ número do próprio Jean, no papel de fornecedor, DEC-049):
     avisa. Com as duas falhando, a mensagem fica "sem resposta da IA", o Jean é avisado uma vez, e ela é respondida
     quando uma delas volta.
 
-Só depois dos 11 itens verdes, e da restauração de teste da VPS feita pelo menos uma vez (passo 1.10, DEC-067), vem a
+Só depois dos 11 itens verdes, e da restauração de teste da VPS feita pelo menos uma vez (passo 1.10, DEC-067; feita, DEC-153), vem a
 primeira missão de verdade, acompanhada (DEC-006).
 
 ### Passo 7. A ordem das entregas e o gatilho para começar (DEC-065)

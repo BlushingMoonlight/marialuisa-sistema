@@ -4,7 +4,31 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-151**.
+Próximo número livre: **DEC-154**.
+
+## DEC-153 — A restauração da VPS já foi testada e volta
+
+03/12/2026. Resposta do Jean à Q-070. O Jean testou a restauração da VPS da Hostinger e ela volta: o passo 1.10 do plano
+da Fase 2 está cumprido, e a condição da DEC-067 para a primeira missão de verdade também. Não há passo a passo
+escrito da restauração da Maria Luísa: não é preciso. O que vale ao voltar de uma restauração continua (o "parar tudo"
+antes de qualquer envio, e o opt-out pedido depois da cópia é o risco aceito da DEC-067).
+
+## DEC-152 — Os segredos das Actions ficam nos segredos do repositório, sem Environment
+
+03/12/2026. Resposta do Jean à Q-069. Os segredos que as Actions usam (o endereço e a chave da API do n8n e o token
+do deploy; o banco não tem segredo nas Actions, que chegam a ele pelo 00) ficam nos segredos do repositório, sem um
+Environment do GitHub preso à `main`. **Risco aceito:** o segredo não está preso à `main` pelo próprio GitHub; o "só na
+`main`" das Actions de escrita (DEC-144) é uma condição dentro do próprio arquivo da Action, que um ramo pode mudar. O
+que segura é o repositório privado, em que só o Jean e as sessões dele escrevem, e a revisão de todo PR.
+
+## DEC-151 — O Webhook do 20 só com o caminho como segredo
+
+03/12/2026. Resposta do Jean à Q-059. O 20 continua recebendo as mensagens da Evolution por um Webhook cujo único
+segredo é o caminho, longo e aleatório (DEC-047, DEC-071), sem um cabeçalho fixo a mais. **Risco aceito:** quem
+tivesse o caminho conseguiria forjar uma mensagem de qualquer número, inclusive o do Jean, com uma ordem e o "pode" em
+seguida: o número vem no próprio pedido, e o 20 não tem como conferi-lo com a Evolution. O que segura é o caminho longo
+e aleatório, só no Bitwarden e no n8n; as funções do banco e as travas de cada comando; e o "parar tudo". Se o caminho
+vazar, ele muda por PR e o Jean o troca no Bitwarden e na Evolution (trava 22).
 
 ## DEC-150 — A revisão ampla de 02/12/2026, 7: os documentos
 
@@ -91,7 +115,7 @@ Próximo número livre: **DEC-151**.
 - **O código do "esquecer"** cai depois de três tentativas erradas em 15 minutos (`codigo_bloqueado`).
 - **O número de fora do Brasil:** o 20 passa ao banco o número do WhatsApp com o "+", e o de fora é reconhecido. Antes,
   ela escrevia a um número estrangeiro e nunca ouvia a resposta nem o pedido de saída.
-- O caminho do Webhook do 20 como único segredo é a Q-059.
+- O caminho do Webhook do 20 como único segredo era a Q-059 (risco aceito na DEC-151).
 - Os testes `41_terceiros.sql` e `testes/n8n/injecao.mjs` conferem; os `pesquisa.mjs` e `tempo.mjs` procuram o
   registro no pedido.
 
@@ -2184,6 +2208,8 @@ ativada num servidor de licença da Evolution Foundation antes de funcionar: sub
 escrita no Compose do Dokploy e só muda por PR, depois de ler as notas.
 
 ## DEC-047 — O webhook da Evolution sempre com um segredo
+
+**Ficou o caminho, sem cabeçalho (DEC-151).**
 
 01/12/2026. Resposta do Jean à Q-020 (a sugestão). Se a v2.3.8 mandar cabeçalho próprio no webhook, uma credencial de
 cabeçalho conferida pelo n8n; se não mandar, um caminho longo e aleatório no endereço do workflow 20, guardado no

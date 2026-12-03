@@ -455,5 +455,5 @@ por ele, DEC-114).
 | 33 | Esquece o fulano | | [ ] | |
 | 34 | O acabamento do tom | | [ ] | |
 
-Com os 34 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano), vem a primeira
+Com os 34 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

@@ -33,15 +33,6 @@ uma resposta muito comum.
 
 **Sugestão:** o joinha sozinho (ou junto de um sim) conta como sim fraco, com a mesma regra da Q-057.
 
-### Q-059 — O Webhook do 20 só com o caminho como segredo?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-148). O 20 recebe as mensagens da Evolution por um
-Webhook cujo único segredo é o caminho (DEC-047, DEC-071). Quem tivesse o caminho conseguiria forjar uma mensagem com o
-número do Jean e o "pode" em seguida.
-
-**Sugestão:** se a Evolution dela permite mandar um cabeçalho próprio no webhook, ligar a credencial de cabeçalho que a
-DEC-047 já previa, com o valor no Bitwarden e no n8n; senão, manter como está e registrar o risco aceito.
-
 ### Q-060 — Com quem escreve formal, ela fica no registro formal?
 
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-149). O acabamento troca "estou" por "tô", "está" por
@@ -109,18 +100,6 @@ Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Uma falha
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A OpenAI é a reserva quando os créditos do mês acabam (DEC-055, DEC-069). Um erro de outro tipo (o Claude fora do ar, sobrecarga) hoje vira falha, e a mensagem espera a retomada (DEC-145).
 
 **Sugestão:** depois de 2 tentativas com erro que não é de crédito, usar a OpenAI só naquela resposta, e avisar o Jean uma vez por dia.
-
-### Q-069 — Os segredos das Actions num Environment do GitHub, só para a `main`?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Os segredos do n8n e do banco usados pelas Actions estão nos segredos do repositório. Desde a DEC-144, as Actions de escrita só rodam na `main`, mas o segredo em si não está preso à `main`.
-
-**Sugestão:** criar um Environment "producao" com os segredos e a regra "só a `main`". Quem faz é o Jean, nas configurações do repositório, com o passo a passo do orquestrador.
-
-### Q-070 — Como e quando o Jean testa a restauração da VPS?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A cópia é o backup da VPS da Hostinger, e o teste da restauração vem antes da primeira missão de verdade (DEC-067, passo 1.10 do plano da Fase 2). Falta o passo a passo da restauração da Maria Luísa (o banco `ml`, o n8n, a Evolution).
-
-**Sugestão:** um passo a passo curto no `docs/testes/`, restaurando a cópia numa VPS de teste.
 
 ### Q-071 — Quanto valem os créditos mensais do Claude, para o aviso dos 80%?
 
@@ -222,6 +201,9 @@ resposta.
 - Q-054 → DEC-103 (o recado no aviso)
 - Q-055 → DEC-107 (o claim da AVX com vírgula, no WhatsApp)
 - Q-056 → DEC-107 (a mesma pergunta, aberta por engano; registrada na DEC-138)
+- Q-059 → DEC-151 (o Webhook do 20 só com o caminho; risco aceito)
+- Q-069 → DEC-152 (os segredos das Actions sem Environment; risco aceito)
+- Q-070 → DEC-153 (a restauração da VPS já testada)
 
 ## Fontes
 
