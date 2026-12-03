@@ -346,7 +346,7 @@ O "parar tudo" segura os envios na hora (trava 13).
 - As palavras fixas de saída não valem para o número do Jean.
 - A resposta vai só para o chat privado do Jean, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
 - **O que ele manda sai na hora** (DEC-097): o recado e o agradecimento não esperam a janela (`ml.sai_na_hora`), o
-  recado nasce liberado e sai também com a missão pausada ou com o parecer pronto, e o comando chama o 22 na mesma hora. Qualquer outra mensagem
+  recado nasce liberado e sai também com a missão pausada ou com o parecer pronto (e o agradecimento também, DEC-145), e o comando chama o 22 na mesma hora. Qualquer outra mensagem
   dele descarta a ordem que esperava o "pode" (`ml.descartar_pendentes`). O teste `19_ordens_na_hora.sql` confere.
 
 **30. O ritmo da prospecção** (DEC-091, DEC-101). As mensagens a frio da prospecção seguem o ritmo que o Jean mandou

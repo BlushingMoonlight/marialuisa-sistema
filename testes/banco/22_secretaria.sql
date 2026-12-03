@@ -81,7 +81,8 @@ BEGIN
   r := ml.receber_e_atender((SELECT x FROM h WHERE n = 1), (SELECT x FROM h WHERE n = 1), false, 'Voltei', 'texto', '{}', '11 98765-0001', 'Fulano Exemplo');
   ASSERT (SELECT ativo FROM ml.contatos WHERE id = k) AND (SELECT count(*) FROM ml.contatos WHERE missao_id = s AND numero_hmac = (SELECT x FROM h WHERE n = 1)) = 1,
     'não reabriu o mesmo contato';
-  ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'precisa_do_jean', 'a reabertura perdeu o estado';
+  -- Quem volta depois dos 7 dias começa de novo (DEC-145): o "precisa do Jean" avisa de novo, se for o caso.
+  ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'respondeu', 'a reabertura não começou de novo';
   -- O cliente que procurou o Jean entra num orçamento: sai da secretária na hora.
   PERFORM ml.receber_e_atender((SELECT x FROM h WHERE n = 7), (SELECT x FROM h WHERE n = 7), false, 'Quero um orçamento', 'texto', '{}', '11 98765-0007', 'Cliente');
   UPDATE ml.mensagens SET estado = 'enviada' WHERE contato_id IN (SELECT id FROM ml.contatos WHERE numero_hmac = (SELECT x FROM h WHERE n = 7)) AND estado = 'na_fila';

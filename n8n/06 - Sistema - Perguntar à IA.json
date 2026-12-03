@@ -383,7 +383,9 @@
       "position": [
         2200,
         460
-      ]
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -630,7 +632,9 @@
       "position": [
         2200,
         40
-      ]
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -762,7 +766,9 @@
       "position": [
         2200,
         240
-      ]
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
