@@ -1,7 +1,7 @@
 # Teste de legítimo interesse: os escritórios de arquitetura (AVX)
 
 O teste de balanceamento do nicho de escritórios de arquitetura na prospecção da AVX, no modelo do Anexo II do guia de legítimo
-interesse da ANPD (`LEIA-ME.md`). Para o Jean, que faz a revisão jurídica (DEC-036, DEC-218). **Proposta do Claude,
+interesse da ANPD (`LEIA-ME.md`). Para o Jean, que faz a revisão jurídica (DEC-218). **Proposta do Claude,
 ainda não revista.**
 
 ## Cabeçalho
@@ -14,12 +14,13 @@ ainda não revista.**
 | Preenchido por | o Claude, como proposta; revisão jurídica do Jean |
 | Dados pessoais tratados | o nome do escritório, o número comercial publicado no Google Maps, a cidade, a atividade, a situação do CNPJ (ativo ou não) e até 10 fatos públicos do escritório (o site, os projetos que ele mesmo publica); o escritório pode ser de um arquiteto só, por isso o número é tratado como dado pessoal |
 | Finalidade do tratamento | oferecer ao escritório a automação residencial da AVX para os projetos dos clientes dele |
-| Hipótese legal utilizada | Legítimo interesse (LGPD, art. 7º, IX, e art. 10), de a AVX |
+| Hipótese legal utilizada | Legítimo interesse (LGPD, art. 7º, IX, e art. 10), da AVX |
 
 ## Parte 1: finalidade
 
 **Natureza dos dados pessoais.** Dados de contato profissional e fatos públicos da empresa. **Nenhum dado sensível**
-(art. 5º, II): **nenhuma pergunta sobre a casa, a planta, o endereço ou a vida de um cliente do arquiteto**, e nenhum dado do conselho profissional (o CAU bloqueia robôs). O guia lembra que o legítimo interesse não vale para dado sensível; por isso, o que for sensível
+(art. 5º, II) entra. Além disso, por minimização (e por serem dados de terceiros):
+**nenhuma pergunta sobre a casa, a planta, o endereço ou a vida de um cliente do arquiteto**, e nenhum dado do conselho profissional (o CAU bloqueia robôs). O guia lembra que o legítimo interesse não vale para dado sensível; por isso, o que for sensível
 nunca entra (trava 68).
 
 **Dados de crianças e adolescentes.** Não. O público são empresas e quem responde por elas.
@@ -66,7 +67,9 @@ mostrar que sabe demais, e o risco de a mesma pessoa ser procurada várias vezes
 locomoção, integridade nem não discriminação: é uma mensagem de negócio para um número comercial, que a pessoa pode
 ignorar ou recusar.
 
-**O ponto mais fraco: a primeira mensagem não diz a origem nem a saída** (DEC-214). A pesquisa de LGPD recomendou dizer
+**O ponto mais fraco: a primeira mensagem não diz a origem nem a saída** (DEC-214). É o ponto que mais
+esbarra no dever de transparência do legítimo interesse (art. 10, §2º) e no acesso fácil à informação (art. 9º), e o
+que pesa ao usar um dado tornado público para uma finalidade nova (art. 7º, §§3º, 4º e 7º). A pesquisa de LGPD recomendou dizer
 as duas já na primeira mensagem; o Jean escolheu não dizer, para a conversa começar natural. A escolha fica
 registrada aqui. O que a compensa é a lista de salvaguardas abaixo; se a ANPD ou a prática mostrarem que não basta, a
 mudança é na abertura (Q-109).
@@ -78,12 +81,12 @@ AVX neste tratamento.
 - **A saída:** qualquer pedido para sair vale na hora e para sempre, em qualquer forma de escrever (DEC-010, trava 1).
 - **A origem, quando perguntam:** "do Google", que é a verdade (DEC-214); ela nunca nega ser IA (DEC-007, DEC-033).
 - **O freio por dano:** 3 pedidos para sair a cada 50 contatos param a frente na hora (DEC-211, trava 61).
-- **O pedido de LGPD** (acesso, correção, eliminação, oposição) vai sempre ao Jean, na hora, com o prazo de 15 dias do
-  art. 19 (DEC-212).
+- **O pedido de LGPD** (acesso, correção, eliminação, oposição, art. 18, inclusive o §2º) vai sempre ao Jean, na hora,
+  e é respondido em até 15 dias, por prudência, tomando para todos o prazo do art. 19, II (DEC-212).
 - **O "esquece":** o Jean apaga a pessoa a pedido (DEC-142); a ligação do apelido no diário some na hora (DEC-217).
 - **A guarda:** o diário de bordo guarda 6 meses, sem texto de mensagem; o registro de cada contato (art. 37) guarda a
   origem, a base legal e esta versão do teste (`LEIA-ME.md`).
-- **A Revisora** confere toda mensagem antes de sair, inclusive o tamanho, a pergunta única e a saída (DEC-215).
+- **A Revisora** confere toda mensagem antes de sair, inclusive o tamanho, a pergunta única e o respeito ao pedido para sair (DEC-215).
 - **A transparência:** hoje, só a resposta quando a pessoa pergunta. A Q-109 propõe um parágrafo na Política da
   AVX.
 

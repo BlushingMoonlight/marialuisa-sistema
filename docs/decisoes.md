@@ -36,7 +36,7 @@ interesse (LGPD, art. 7º, IX, e art. 10).
   bordo (o PR 3 da ordem).
 - **O risco da primeira mensagem sem a origem e sem a saída** (DEC-214) fica escrito nos dois testes, com as
   salvaguardas que o compensam.
-- **Revisão jurídica do Jean** (DEC-036): os testes são uma proposta do Claude até ele conferir e assinar.
+- **Revisão jurídica do Jean:** os testes são uma proposta do Claude até ele conferir e assinar.
 
 ## DEC-217 — O diário de bordo: tudo o que a empresa faz, sem texto, por 6 meses
 
@@ -85,8 +85,9 @@ PR 4 da ordem.
 ## DEC-213 — O fechamento na empresa de agentes
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 9).
-- **RXSync:** o link de cadastro com o preço público, sem negociar (DEC-131). O novo: a clínica pode pedir uma reunião
-  com o Jean, e a reunião segue a agenda dele (DEC-197, DEC-202).
+- **RXSync:** o link de cadastro com o preço público, sem negociar, ou a reunião com o Jean quando a clínica pedir,
+  como a DEC-131 já previa; o que muda é só o lugar: dentro do "bora trabalhar", e a reunião segue a agenda dele
+  (DEC-197, DEC-202).
 - **AVX:** sempre uma reunião com o Jean.
 - Desconto, condição especial e pagamento fora do site continuam do Jean (DEC-002).
 
@@ -94,8 +95,9 @@ PR 4 da ordem.
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 8). A Maria manda ao WhatsApp do Jean, na hora: o
 interessado quente, o pedido de LGPD, o risco de bloqueio e toda exceção que a Supervisora não resolver. **Sem
-resposta, o contato fica pausado**: ninguém age por conta própria. O pedido de LGPD vai sempre ao Jean, com o prazo de
-15 dias (art. 19). Trava 69.
+resposta, o contato fica pausado**: ninguém age por conta própria. O pedido de LGPD vai sempre ao Jean, com 15 dias para
+responder qualquer direito, por prudência (o prazo do art. 19, II, para o acesso; os outros direitos do art. 18 têm o
+prazo do regulamento). Sem resposta do Jean, nada sai; como a resposta dele tira o contato da pausa é a Q-110. Trava 69.
 
 ## DEC-211 — O freio por dano
 
@@ -110,7 +112,7 @@ Trava 61.
 comando pede a aprovação do Jean" do ADR 0009 (o orquestrador muda o ADR no PR 1b).
 - **Dentro do "bora trabalhar"**, o briefing é a cerca que o Jean aprovou: os nichos e as cidades, a verba do mês e
   o teto do dia, a janela (o horário do contato, DEC-026), as aberturas aprovadas, os freios e o que a Analista pode
-  mudar. Dentro dela, a trava do lote (o "aprova o lote" de cada lote) **não vale**.
+  mudar. Dentro dela, a trava do lote (o "aprova o lote" de cada lote, trava 7) **não vale**.
 - **Fora dele, tudo fica como hoje:** o briefing por missão (DEC-004) e a aprovação que o Jean pedir (DEC-003).
 - **Nenhuma mensagem sai antes da cerca aprovada.** A cerca fica ligada até o Jean pausar ou parar tudo.
 - **A ordem do dia:** responder quem escreveu fora do horário, os retornos vencidos, o lote novo, o relatório.
@@ -157,8 +159,16 @@ item 3 do ADR 0009 (o orquestrador muda o ADR no PR 1b).
   falhar, fica o modelo anterior, e a Maria avisa o Jean. Trava 63.
 - **A reserva da DEC-069 continua** para o papel que estiver na Anthropic: quando os créditos acabam, ele vai ao modelo
   de reserva da OpenAI que está na linha dele, até os créditos voltarem (proposta do Claude; o Jean pode trocar).
-- Os modelos de partida (seção 3 do plano): a Diretora, a Supervisora e a Analista no Opus, a Maria no Sonnet e a
-  Pesquisadora e a Revisora no Haiku, todos na versão 5.5; a Revisora pode ficar em outra empresa que não a da Maria.
+- **Os papéis e os modelos de partida** (seção 3 do plano; o detalhe de cada um em `docs/fluxo/empresa.md`):
+  - a **Diretora** (Opus 5.5, pelo Batch, toda semana e quando um freio dispara): lê só os totais por frente, entrega o
+    plano em JSON e não tem ferramenta de envio nem de CRM;
+  - a **Supervisora** (Opus 5.5, só quando uma regra do n8n a chama): um JSON fixo com 3 saídas (resolver, pausar,
+    escalar);
+  - a **Pesquisadora** (Haiku 5.5, pelo Batch): até 3 buscas por lead e uma ficha de até 10 fatos, que vencem em 90
+    dias;
+  - a **Maria** (Sonnet 5.5, com o cache de 1 hora no manual): a única que fala com fora;
+  - a **Revisora** (Haiku 5.5, que pode ser de outra empresa que não a da Maria): o código e o juiz;
+  - a **Analista** (Opus 5.5, pelo Batch, só quando o SQL da noite marca um sinal).
 
 ## DEC-204 — A Maria Luísa vira uma empresa de agentes
 

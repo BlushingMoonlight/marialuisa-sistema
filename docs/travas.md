@@ -25,7 +25,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 4 | Nada do Jean até alguém perguntar; nunca inventar | n8n, banco, Git | 2 |
 | 5 | Não negar ser IA a quem pergunta | n8n, Git | 2 |
 | 6 | Sem emojis | n8n, Git | 2 |
-| 7 | Nada sai antes do briefing fechado | n8n, banco | 2 |
+| 7 | Nada sai antes do briefing fechado (no "bora trabalhar", a cerca aprovada, trava 60, DEC-210) | n8n, banco | 2 |
 | 8 | Manipulação por texto de terceiros, nas conversas | n8n | 2 |
 | 9 | Manipulação por texto de terceiros, no Projeto | banco, n8n, Projeto | 2 |
 | 10 | Manipulação por texto de terceiros, no parecer | n8n | 2 |
@@ -86,7 +86,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada na hora (DEC-217) | banco, n8n | a construir (PR 3) |
 | 66 | A Analista muda sozinha só dado do banco (a escolha entre aberturas aprovadas, pausar e retomar uma frente) e volta atrás se o sinal não melhorar; manual, régua e travas ela só propõe (DEC-204) | banco, n8n | a construir (PR 8) |
 | 67 | O que está travado (a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista pode mudar, os freios) só muda por PR, e o PR diz isso no título; o `verificar.mjs` confere (DEC-204) | Git | a construir (PR 2) |
-| 68 | Os leads vêm só do Google Maps, com o CNPJ ativo e o número comercial publicado; nunca telefone pessoal de sócio, rede social, vida pessoal nem dado de paciente; quem falou nos últimos 6 meses ou já está no CRM não é pesquisado (DEC-216) | n8n, banco | a construir (PR 5) |
+| 68 | Os leads vêm só do Google Maps, com o CNPJ ativo e o número comercial publicado; nunca telefone pessoal de sócio, Instagram ou outra rede social, vida pessoal, dado de paciente nem pergunta sobre a casa de um cliente do arquiteto; quem falou nos últimos 6 meses ou já está no CRM não é pesquisado (DEC-216) | n8n, banco | a construir (PR 5) |
 | 69 | A escalada pausa o contato: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção sem saída vão ao WhatsApp do Jean na hora, e o contato espera a resposta dele (DEC-212) | n8n, banco | a construir (PR 6) |
 | 70 | O painel de TV só lê os totais, por uma leitura própria só de leitura, sem texto de conversa, número nem nome; o repositório público não guarda dado nenhum (DEC-219, DEC-220) | n8n, banco, Git | a construir (PRs 9 e 10) |
 
@@ -159,7 +159,8 @@ na resposta da IA, a limpeza tira também o asterisco, a lista, o "Claro!" do co
 ponto final (`ml.limpar_tom`; o texto do Jean sai como ele aprovou), e a conferência continua retendo o emoji, também
 na resposta separada vista inteira; a parte retida segura as outras (o teste `32_tom.sql` confere). O acabamento do 21 (DEC-143) só troca palavras e quebra mensagens; no registro formal (o `tom` formal do briefing, ou o contato que escreve "senhor", "senhora" ou "prezado"), fica sem o "tô", o "tá", o "pro" e a minúscula (DEC-156; o `testes/n8n/tom.mjs` confere).
 
-**7. Nada sai antes do briefing fechado** (DEC-004, DEC-031). O "criar missão" só aceita briefing com todos os
+**7. Nada sai antes do briefing fechado** (DEC-004, DEC-031; ajustada pela DEC-210: dentro do "bora trabalhar", o
+briefing é a cerca aprovada e o "aprovar lote" não vale, trava 60; fora dele, tudo como segue). O "criar missão" só aceita briefing com todos os
 campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. Com "aprovar antes", cada lote nasce
 "não liberado", inclusive a retomada (o recado do Jean nasce liberado, porque ele já o viu, DEC-097), e a função de envio não libera mensagem de lote que não passou pelo
 "aprovar lote" do Jean, pelo número do lote, sem código nenhum (DEC-170): pelo Projeto, com a aprovação dele a cada

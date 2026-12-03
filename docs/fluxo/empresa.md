@@ -121,9 +121,9 @@ flowchart TD
   R -->|falhou 3 vezes| P2["Nada sai; contato espera;<br/>Jean avisado"]
 ```
 
-- A Maria faz uma pergunta por mensagem, guarda a lista do que já perguntou e evita os vícios de IA da lista proibida
+- A Maria (com o cache de 1 hora no manual) faz uma pergunta por mensagem, guarda a lista do que já perguntou e evita os vícios de IA da lista proibida
   ("Fico à disposição" e os outros).
-- O pedido de LGPD vai sempre ao Jean, com o prazo de 15 dias (art. 19).
+- O pedido de LGPD vai sempre ao Jean, respondido em até 15 dias, por prudência (o prazo do art. 19, II).
 - O fechamento: na RXSync, o link com o preço público, sem negociar, ou a reunião com o Jean se a clínica pedir; na
   AVX, sempre a reunião com o Jean (DEC-213). Desconto, condição e pagamento fora do site são do Jean (DEC-002).
 
@@ -148,7 +148,8 @@ flowchart TD
 
 O que vai ao WhatsApp do Jean na hora: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção que a
 Supervisora não resolveu. Enquanto o Jean não responde, o contato fica pausado e ninguém age. A resposta do Jean volta
-pela Maria, no Projeto ou no WhatsApp dele (o 17), e só então o contato sai da pausa.
+pela Maria, e só então o contato sai da pausa. Por qual caminho ela volta (o recado do Jean, DEC-097, ou um comando
+novo) é a Q-110: o 17 só lê (DEC-095).
 
 ## 7. O freio por dano (DEC-211)
 
@@ -250,3 +251,4 @@ pode mudar e os freios.
 - Q-107: a fonte do CNPJ ativo.
 - Q-108: se o gasto na OpenAI conta dentro dos R$ 150.
 - Q-109: a transparência da prospecção nas Políticas da AVX e da RXSync.
+- Q-110: como a resposta do Jean a uma escalada tira o contato da pausa.

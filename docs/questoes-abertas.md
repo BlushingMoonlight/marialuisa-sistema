@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-110**.
+Próximo número livre: **Q-111**.
 
 ## Em aberto
 
@@ -85,7 +85,7 @@ dela como segunda trava.
 
 De: `docs/juridico/` (os dois testes de legítimo interesse), `docs/decisoes.md` (DEC-214, DEC-218).
 
-O guia da ANPD pergunta, no balanceamento, que informação clara e fácil de achar a pessoa tem sobre o tratamento.
+O guia da ANPD pergunta, no balanceamento (LGPD, art. 10, §2º, e art. 9º), que informação clara e fácil de achar a pessoa tem sobre o tratamento.
 Como a primeira mensagem não diz a origem nem a saída (DEC-214), a informação pública que sobra é a Política de cada
 negócio. Mexer nelas é um PR em cada repositório público (o `avxautomacao` e o `rxsync`), por isso é recurso
 compartilhado.
@@ -93,6 +93,17 @@ compartilhado.
 **Sugestão:** um parágrafo curto na Política de cada um: que a empresa contata outras empresas a partir do número
 comercial publicado no Google Maps, com que finalidade, por quanto tempo guarda e como pedir para sair. Os PRs vão
 pelo orquestrador, depois da sua revisão jurídica dos testes.
+
+### Q-110 — Como a resposta do Jean a uma escalada tira o contato da pausa
+
+De: `docs/decisoes.md` (DEC-212), `docs/fluxo/empresa.md` (seção 6), trava 69.
+
+Na escalada, o contato fica pausado até o Jean responder. Pelo WhatsApp, o 17 só lê e não tem comando (DEC-095); o
+recado do Jean (DEC-097) manda uma mensagem, mas não diz "pode seguir" ao contato pausado.
+
+**Sugestão:** a resposta do Jean pelo WhatsApp vira uma ordem pendente com o "pode", como o "tira o material" (DEC-199),
+e pelo Projeto, uma ação do comando novo de pausar e retomar (ADR 0009, PR 1b). As duas tiram a pausa só daquele
+contato. Fica decidido no PR 6, o das escaladas.
 
 ## Respondidas
 
