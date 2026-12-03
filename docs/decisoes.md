@@ -14,7 +14,7 @@ aprendeu. Ela mesma gerencia. O Jean só conta o que acontece fora dela ("a clí
 manda proposta") e pergunta quando quiser ("como estão os leads do RXSync?").
 
 - **O método:** primeiro a pesquisa ([pesquisa/vendas/crm.md](pesquisa/vendas/crm.md)), depois o fluxo
-  ([fluxo/crm.md](fluxo/crm.md)), depois as questões Q-079 a Q-089, cada uma com a sugestão. O SQL, os workflows, os
+  ([fluxo/crm.md](fluxo/crm.md)), depois as questões Q-079 a Q-090, cada uma com a sugestão. O SQL, os workflows, os
   manuais e os testes vêm só depois das respostas, em PRs pequenos.
 - **O que já está decidido pelo pedido:**
   - a pessoa é uma só em todas as missões (o mesmo número é sempre a mesma pessoa);

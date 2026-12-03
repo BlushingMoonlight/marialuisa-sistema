@@ -5,10 +5,19 @@ cada oportunidade, qual é o próximo passo e quando, quando ela escreve sozinha
 é apagado. Para quem vai construir o CRM e para o revisor. Pedido do Jean de 03/12/2026 (DEC-180); a pesquisa está em
 [../pesquisa/vendas/crm.md](../pesquisa/vendas/crm.md).
 
-**Estado:** desenho para o Jean aprovar. Os pontos que dependem dele estão nas questões Q-079 a Q-089, no fim deste
+**Estado:** desenho para o Jean aprovar. Os pontos que dependem dele estão nas questões Q-079 a Q-090, no fim deste
 documento e em [questoes-abertas.md](../questoes-abertas.md), cada uma com a sugestão. O desenho abaixo já segue as
 sugestões; o que o Jean responder diferente muda este documento no PR que aplica a resposta, antes do SQL. Nenhum
 código antes das respostas.
+
+**O que o desenho muda, se o Jean aceitar as sugestões** (cada mudança está escrita na questão dela):
+
+- a DEC-134 (o follow-up decidido no briefing) e a DEC-104 (sem lembrete na prospecção): a cadência de retorno passa a
+  ter um padrão, que o briefing pode mudar (Q-080, Q-081);
+- a DEC-178 e a trava 47 (nenhum estado novo na missão que acabou), só na prospecção: a oportunidade aberta continua
+  depois do fim da missão (Q-082);
+- a trava 29 (o 17 só traduz a ordem nos comandos da lista): entra um comando novo, pelo Projeto e pelo WhatsApp
+  (Q-083).
 
 **O que não muda:** o CRM não tem tela. O Jean não abre nada: ele conta o que aconteceu fora dela e pergunta quando
 quiser, por uma frase no WhatsApp ou no Projeto. Todas as travas de hoje continuam valendo, e nenhuma fica mais fraca:
@@ -44,24 +53,28 @@ flowchart TD
   M["Mensagem chega"] --> S{"Pediu para sair, ou está na lista dos que ela não responde?"}
   S -->|"sim"| FIM["Como hoje: bloqueio, ou nada (travas 1 e 28)"]
   S -->|"não"| P{"O número ou o identificador já é uma pessoa do CRM?"}
-  P -->|"não"| NOVA["Pessoa nova, com a origem 'procurou o Jean' (DEC-010)"]
+  P -->|"não"| NOVA["Pessoa nova, com a origem de hoje: 'procurou o Jean' ou 'indicação de terceiro' (DEC-010, DEC-141)"]
   P -->|"sim"| A{"Ela está num contato de missão aberta?"}
   A -->|"sim"| MIS["A conversa da missão, como hoje, e a atividade na linha do tempo da pessoa"]
   A -->|"não"| O{"Tem oportunidade aberta (interessado em diante)?"}
   O -->|"sim"| OP["A conversa da oportunidade: ela responde dentro do assunto e segue o próximo passo (seção 4)"]
   O -->|"não"| D{"Foi contato de missão nos últimos 6 meses?"}
   D -->|"sim"| DEP["Depois da missão (DEC-178): uma resposta curta; o novo vai ao Jean"]
-  D -->|"não"| SEC["A secretária atende, ligada à MESMA pessoa: o recado leva o histórico dela"]
+  D -->|"não"| SEC["A secretária atende: o contato da secretária é ligado à MESMA pessoa, e o recado leva o histórico dela"]
   NOVA --> SEC2["A secretária atende (ou a missão, se for de missão)"]
 ```
 
 - **O caso que já aconteceu.** Uma madeireira da missão da madeira (a missão 4) voltou a escrever depois do fim e virou
-  um contato novo da secretária, com o mesmo número, sem a conversa da missão. No CRM, isso não acontece: o número já é
-  uma pessoa, e qualquer caminho (a missão, a oportunidade, o depois da missão ou a secretária) usa essa pessoa. A
-  secretária nunca cria uma pessoa nova para um número que o CRM já conhece; ela cria só o recado, ligado à pessoa, e
-  o recado leva o resumo do que a pessoa já fez com ela ("cotou madeira na missão da madeira em 02/12").
+  um contato novo da secretária, com o mesmo número, sem a conversa da missão. Nos 6 meses depois da missão, a DEC-178
+  já manda essa pessoa para a resposta curta, não para a secretária. O CRM estende isso para sempre: o número já é uma
+  pessoa, e qualquer caminho (a missão, a oportunidade, o depois da missão ou a secretária) usa essa pessoa. Depois dos
+  6 meses, a secretária atende, mas o contato dela é ligado à mesma pessoa (nunca uma pessoa nova), e o recado leva o
+  resumo do que a pessoa já fez com ela ("cotou madeira na missão da madeira em 02/12").
+- **Os contatos de hoje:** quando o CRM entrar, cada contato que já existe é ligado à pessoa do mesmo número, sem apagar
+  nada e sem juntar empresas (a junção de empresa é só pelos sinais acima).
 - **A busca nova** (a "Buscar empresas" e a criação de uma missão) confere cada número na pessoa antes de entrar:
-  - quem já é pessoa entra na missão com a mesma pessoa;
+  - quem já é pessoa entra na missão com a mesma pessoa, menos quem está ativo noutra missão ou na secretária, que
+    fica de fora como hoje (um número numa missão ativa só, DEC-031);
   - quem tem oportunidade aberta no mesmo negócio não entra numa prospecção nova a frio, e o Projeto diz ao Jean
     quantos ficaram de fora e por quê (como hoje com o `sem_interesse`);
   - duas pessoas da mesma empresa não recebem a frio na mesma rodada: vai a primeira, e a outra fica para depois
@@ -109,15 +122,17 @@ flowchart LR
 | Reunião feita | O Jean conta ("a reunião foi boa") | Só o Jean | O próximo passo é o que o Jean disser ("manda proposta") |
 | Proposta enviada | O Jean conta que mandou, ou pede que ela registre | Só o Jean (Q-084) | O próximo passo é o retorno da proposta, com a data |
 | Negociação | A pessoa discute a proposta, ou o Jean conta | Ela, pela conversa (só marca e passa ao Jean); ou o Jean | Ela não negocia: passa ao Jean na hora |
-| Ganho | O Jean conta ("a clínica X fechou") | Só o Jean | A oportunidade fecha; o cliente passa ao sistema do negócio; os retornos param |
-| Perdido | A pessoa diz que não, some no fim da cadência, ou o Jean conta | Ela (o "não" e o fim da cadência) ou o Jean | O motivo, de uma lista fechada; os retornos param |
+| Ganho | O Jean conta ("a clínica X fechou") | Só o Jean | A oportunidade fecha e os retornos param. O cadastro do cliente no sistema do negócio (o RXSync, a AVX) é do Jean, à mão: ela não toca em outro sistema |
+| Perdido | A pessoa diz que não, ou o Jean conta; ou, antes do lead, some no fim da cadência | Ela (o "não", e o fim da cadência só antes do lead) ou o Jean | O motivo, de uma lista fechada; os retornos param |
 | Agora não | A pessoa diz "agora não", "me chama em março", "depois do fim do ano" | Ela, pela conversa; ou o Jean | Os retornos param até a data; na data, uma mensagem só (seção 4) |
 
 - **Os motivos da perda** (lista fechada, uma palavra cada; a pesquisa, capítulo 1): sem interesse, sem resposta (fim
   da cadência), sem decisão (a pessoa não decide e some, o maior grupo de perdas nas fontes), preço, já tem outro, sem
   orçamento agora, não é quem decide, não atende o que o negócio faz, pediu para sair, outro. Com "sem interesse", entra
   também a lista dos 6 meses (DEC-103), como hoje.
-- **A IA nunca rebaixa um lead sozinha** (DEC-104) e nunca marca ganho: o ganho é sempre do Jean, como o fechar.
+- **A IA nunca rebaixa um lead sozinha** (DEC-104) e nunca marca ganho: o ganho é sempre do Jean, como o fechar. Do
+  lead em diante, o fim da cadência não vira perdido: vai ao Jean ("a clínica X não respondeu aos retornos da
+  proposta"), e ele decide; só o "não" da própria pessoa fecha sozinho.
 - **"Pare" não é etapa:** o número é bloqueado para sempre (trava 1), a oportunidade vira perdida com o motivo "pediu
   para sair", e nada mais é dito a ele.
 - **O estado da conversa e a etapa:** dentro da missão, o estado da conversa (`ml.contatos.estado`) continua como hoje,
@@ -150,7 +165,7 @@ quem é (dela ou do Jean) e a data. Sem próximo passo, ela escolhe um pela tabe
 
 ## 4. O retorno (follow-up): quando ela escreve sozinha e quando para
 
-O retorno é iniciativa dela: sai só dentro da janela do negócio, do horário da empresa e do ritmo (trava 2, trava 30),
+O retorno é iniciativa dela: sai só dentro da janela, do horário da empresa e do ritmo (trava 2, trava 30),
 nunca a quem pediu para sair, a quem está na lista dos que ela não responde, a quem disse "não tenho interesse" nos 6
 meses ou a quem o Jean mandou parar. O texto é escrito pela IA com a conversa inteira, no tom do guia (DEC-127), sem
 repetir uma mensagem anterior.
@@ -164,7 +179,9 @@ flowchart TD
   J -->|"não"| ESP["Espera a próxima hora boa"]
   J -->|"sim"| E["Ela escreve o retorno, curto, no assunto, com algo novo; o próximo passo vai para o próximo intervalo"]
   Q -->|"chegou ao máximo"| U["A última mensagem, que fecha sem pressão ('se não for a hora, sem problema')"]
-  U --> PD["Perdido por sem resposta; sai do resumo de abertos"]
+  U --> PD{"Antes do lead?"}
+  PD -->|"sim"| PE["Perdido por sem resposta"]
+  PD -->|"não, do lead em diante"| PJ["Vai ao Jean, que decide; a IA não rebaixa"]
   E --> RESP{"A pessoa respondeu?"}
   RESP -->|"sim"| CONV["A cadência zera; a conversa segue pela etapa"]
   RESP -->|"não"| V
@@ -173,7 +190,9 @@ flowchart TD
 - **A cadência sugerida** (Q-080), para quem respondeu e sumiu, e depois do retorno da proposta: até 3 retornos, 2 a 3
   dias úteis, 7 dias e 30 dias depois da última mensagem dela (a pesquisa, capítulo 3: metade das respostas vem nos
   dois primeiros toques, e o número comum de WhatsApp pede poucos); o terceiro é a última mensagem, que fecha a porta
-  com educação. Depois dele, a oportunidade é perdida, com o motivo "sem resposta", e ela não escreve mais.
+  com educação. Depois dele, ela não escreve mais: antes do lead, a oportunidade é perdida, com o motivo "sem
+  resposta"; do lead em diante, vai ao Jean. Hoje a DEC-134 deixa a cadência para o briefing de cada missão: a sugestão
+  é que esta seja o padrão, e que o briefing possa mudar (menos retornos, nenhum, outra data).
 - **O que muda entre o primeiro e o último:**
   - o primeiro retoma o ponto em que a conversa parou;
   - o segundo traz algo novo e útil (um fato do manual do negócio, nunca um número inventado);
@@ -190,6 +209,15 @@ flowchart TD
 - **O ritmo do retorno** (Q-080): até 10 retornos por dia no número dela, somados às mensagens a frio do dia, para não
   pesar no número (o risco de bloqueio da Evolution, DEC-104). O que passar fica para o dia útil seguinte, os mais
   quentes primeiro.
+- **A janela depois da missão** (Q-090): a janela e o ritmo são de cada missão. Enquanto ela está aberta, o retorno usa
+  os dela. Depois que ela acaba, a sugestão é que a oportunidade guarde a janela da missão de origem e use o ritmo de
+  retornos do dia acima.
+- **Como o Jean segura:** "para de falar com a U" para os retornos de uma pessoa, e "pausa os retornos" para todos,
+  pelo comando novo (Q-083); o "pausar missão" não alcança a missão que acabou. O "parar tudo" (trava 13) para também
+  os retornos, porque eles saem pela mesma fila e pelo mesmo envio de sempre, com as mesmas conferências (o 22).
+- **Onde fica a conversa depois da missão:** no mesmo contato da prospecção, ligado à oportunidade; o retorno e a
+  resposta saem com a missão encerrada, como hoje sai a resposta da DEC-178, e o texto fica pelo prazo da pessoa
+  (Q-079), não pelos 6 meses da missão.
 
 ## 5. O que vai ao Jean e quando
 
@@ -207,7 +235,9 @@ flowchart TD
 
 ### O Jean conta (uma mensagem)
 
-O Jean conta o que aconteceu fora dela, por uma frase, no WhatsApp (o 17) ou no Projeto:
+O Jean conta o que aconteceu fora dela, por uma frase, no WhatsApp (o 17) ou no Projeto, sempre pelo comando novo
+"atualizar o CRM" (Q-083): o 17 só traduz a ordem do Jean num comando da lista fechada (trava 29), então o comando
+novo vale nos dois lugares.
 
 - "a clínica X fechou": ganho;
 - "a reunião com a Y foi boa, manda proposta": reunião feita, e o próximo passo do Jean é a proposta;
@@ -229,9 +259,9 @@ flowchart TD
 - **Mensagens do Jean:** 1, quando a pessoa é uma só; 2, quando ela pergunta qual.
 - **O que ela não faz com o que o Jean contou:** não escreve à pessoa sem o "pode" do Jean, não muda preço nem
   condição, e não usa a frase do Jean como texto para a pessoa.
-- **Pelo Projeto:** hoje o Projeto só lê e roda os 10 comandos da lista fechada (ADR 0009). Para o Jean contar pelo
-  Projeto, entra um 11º comando, "atualizar o CRM", que só grava a etapa, o próximo passo e a nota, e nunca manda
-  mensagem. A lista muda por PR (Q-083).
+- **O comando novo:** hoje o Projeto e o 17 rodam só os 10 comandos da lista fechada (ADR 0009, trava 29). Entra um
+  11º, "atualizar o CRM", que só grava a etapa, o próximo passo, a nota e a parada dos retornos, e nunca manda
+  mensagem. A lista muda por PR, com o ok do orquestrador (Q-083).
 
 ### O Jean pergunta (uma mensagem)
 
@@ -281,11 +311,12 @@ legal, etapas, próximos passos, notas curtas e a linha do tempo.
 
 | Caso | O que acontece |
 | --- | --- |
-| "Pare" | Na hora: tudo da pessoa sai, menos o bloqueio, que fica para sempre, só com o número embaralhado (trava 1, DEC-025) |
+| "Pare" | Na hora: a oportunidade fecha, e a pessoa, as notas e a linha do tempo saem do CRM; as mensagens seguem a guarda de hoje (DEC-025); o bloqueio fica para sempre, só com o número embaralhado (trava 1) (Q-079) |
 | "Esquece o fulano" (o Jean) | Na hora: tudo da pessoa sai, como hoje (DEC-142); ficam o bloqueio, a lista do "não" e os números citados, só embaralhados |
 | A pessoa pede para ver ou apagar os dados dela | O Jean é avisado e decide; apagar é o "esquecer" (DEC-142) |
 | Frio que nunca respondeu | Sai 6 meses depois de a missão encerrar, como hoje (DEC-025) |
-| Perdido (qualquer motivo) | A pessoa e a linha do tempo saem 12 meses depois da perda (Q-079), o tempo da volta de 6 a 12 meses que a pesquisa cita; o "não" fica na lista dos 6 meses, só embaralhado |
+| Perdido por "sem interesse" | A pessoa e a linha do tempo saem com a lista dos 6 meses (Q-079): quem disse não, não precisa ficar com nome e histórico |
+| Perdido por outro motivo | A pessoa e a linha do tempo saem 12 meses depois da perda (Q-079), o tempo da volta de 6 a 12 meses que a pesquisa cita |
 | Ganho | A pessoa sai do CRM dela 6 meses depois do ganho: o cliente vive no sistema do negócio (Q-079) |
 | Agora não | Fica até a data de voltar, mais 6 meses sem resposta |
 | Sem nenhuma conversa há 12 meses, em qualquer etapa aberta | Sai (Q-079) |
@@ -328,5 +359,5 @@ As regras novas que protegem alguém, para entrar em [travas.md](../travas.md) n
 
 ## Questões abertas para o Jean
 
-As mesmas de [questoes-abertas.md](../questoes-abertas.md), Q-079 a Q-089, com a sugestão de cada uma. O desenho acima
+As mesmas de [questoes-abertas.md](../questoes-abertas.md), Q-079 a Q-090, com a sugestão de cada uma. O desenho acima
 segue as sugestões.
