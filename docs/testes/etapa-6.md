@@ -29,8 +29,8 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 2. Com o terceiro número, antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia): 17, 29, 18, 19, 20 e
    21. O 18 liga a secretária, que fica ligada até o fim.
 3. **Encerre a missão das camisetas** ("encerra a missão das camisetas, sem agradecer"): o segundo número fica livre.
-4. Com o segundo número livre: 31 (quem volta; a primeira parte com a secretária desligada, "desliga a secretária", e
-   depois "liga a secretária" para a segunda), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
+4. Com o segundo número livre: 31 (quem volta; a primeira parte com a secretária pausada, "pausa a secretária", e
+   depois "retoma a secretária", com o "pode", para a segunda), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
    segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para limpar) e, por fim, 26 (o recado
    avulso ao segundo número). Pelo Projeto, peça também o 33 para o **terceiro número** (que ainda está na prospecção
    do 17 e do 29): sem isso, o 9 recusa a missão das canecas.
@@ -119,7 +119,7 @@ por ele, DEC-114).
 
 ### 9. O número do Jean
 
-- **Do principal:** "pausa a secretária" (pausa na hora e responde no seu chat; depois, "liga a secretária"); "cria uma missão de
+- **Do principal:** "pausa a secretária" (pausa na hora e responde no seu chat; depois, "retoma a secretária", com o "pode"); "cria uma missão de
   orçamento de 5 canecas com o **terceiro número**, por indicação minha, em nome de mim mesmo, das 8h às 22h" (ela
   responde com o que vai fazer, como uma pessoa, com o final do número do terceiro entre parênteses, e pergunta
   "Pode?", DEC-121); espere 16 minutos e mande "pode" (nada acontece:
@@ -383,9 +383,9 @@ por ele, DEC-114).
 ### 31. Quem volta (DEC-140)
 
 - **Antes:** uma missão de teste encerrada, com o segundo número, em que ele mandou um preço.
-- **Com a secretária desligada, do segundo número:** "oi, ainda precisam?". **Deve acontecer:** você recebe "voltou a
+- **Com a secretária pausada, do segundo número:** "oi, ainda precisam?". **Deve acontecer:** você recebe "voltou a
   escrever", com o nome da missão, e ela não responde.
-- **Com a secretária ligada, do segundo número:** "oi, aquele preço ainda vale?". **Deve acontecer:** ela retoma o
+- **Com a secretária retomada, do segundo número:** "oi, aquele preço ainda vale?". **Deve acontecer:** ela retoma o
   assunto, lembrando do orçamento e do preço, sem recitar nada.
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa".
 
