@@ -75,10 +75,12 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel), 'o retorno saiu duas vezes';
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = f;
   SELECT * INTO x FROM ml.relacoes WHERE id = rel;
-  ASSERT x.retornos_feitos = 1 AND x.retorno_em = base + interval '7 days', 'o segundo não ficou para 7 dias: ' || row_to_json(x)::text;
+  ASSERT x.retornos_feitos = 1 AND x.retorno_em = GREATEST(base + interval '7 days', x.ultimo_retorno_em + interval '5 days'), 'o segundo não ficou para 7 dias (e 5 depois do primeiro): ' || row_to_json(x)::text;
   ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND tipo = 'retorno' AND texto = 'Retorno 1 enviado'), 'a linha do tempo do retorno';
 
   -- O segundo, o último: depois dele, o fim 3 dias úteis depois.
+  UPDATE ml.relacoes SET ultimo_retorno_em = now() - interval '6 days' WHERE id = rel;
+  PERFORM ml.agendar_retorno(rel);
   ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel AND acao = 'retorno'), 'o segundo retorno não veio';
   ASSERT (ml.contexto_do_retorno(rel)->'retorno'->>'ultimo')::boolean, 'o segundo não é o último';
   f := (ml.gravar_retorno(rel, 'Vou deixar contigo, fico à disposição.')->>'na_fila')::bigint;

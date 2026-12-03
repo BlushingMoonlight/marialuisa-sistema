@@ -70,7 +70,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 49 | O CRM sai no "pare" e no "esquecer" na hora, e 6 meses depois da última conversa (o gatilho `crm_pare`, a `ml.esquecer_contato` e a `ml.limpeza_diaria`, DEC-181) | banco | 3 |
 | 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu (`ml.mover_etapa_pela_conversa`, DEC-104, DEC-190) | banco | 3 |
 | 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa (`ml.no_crm_recente`, `ml.empresa_de_fora`, DEC-181, DEC-188) | banco | 3 |
-| 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
+| 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, quem espera o Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
 
 ## Cada trava
 
@@ -569,16 +569,18 @@ fornecedor não fica de fora de um orçamento novo (DEC-191). O teste `55_crm_ba
 **52. O retorno só sai na vez dele, nas travas de sempre, e toda oportunidade tem um fim** (DEC-182 a DEC-184,
 DEC-192). O 61, de meia em meia hora, pede à `ml.retornos_a_fazer` o que pode sair: a relação de um tipo com retornos
 (o fornecedor não tem), com o acompanhamento aberto e o retorno vencido (`ml.agendar_retorno`: 2 dias úteis depois da
-última mensagem, 3 depois da proposta, o segundo 7 dias depois, ou a data do "agora não"), dentro da janela da missão
-de origem e do horário da empresa, até 10 por dia, os mais quentes primeiro. Nada sai com o "parar tudo", o "pausa os
+última mensagem, 3 depois da proposta, o segundo 7 dias depois dela e ao menos 5 depois do primeiro, ou a data do
+"agora não", de até 5 meses), dentro da janela da missão do contato da conversa (a de origem, `ml.missao_dos_retornos`) e do horário da empresa, até 10 por dia, os mais quentes primeiro. Nada sai com o "parar tudo", o "pausa os
 retornos", a missão pausada, o retorno parado pelo Jean, o bloqueio (trava 1), a lista dos que ela não responde (trava
-28), o número numa outra missão aberta ou algo dela ainda na fila; a `ml.retorno_vale` confere de novo ao escrever e ao
+28), quem espera o Jean (precisa do Jean, quer fechar), o número numa outra missão aberta ou algo dela ainda na fila; a `ml.retorno_vale` confere de novo ao escrever e ao
 gravar. O retorno vai à fila marcado (`mensagens.retorno`): não é resposta, então espera a janela, o horário e o ritmo
-na saída (travas 2 e 30; o "parar em" do ritmo só para as aberturas), e o que fica mais de 20 horas na fila só sai dela.
-A contagem anda quando ele sai, e volta a zero quando a pessoa escreve. Acabados os retornos, a `ml.fim_dos_retornos`
+na saída (travas 2 e 30; o "parar em" do ritmo só para as aberturas), e o que fica mais de 20 horas na fila só sai dela
+(a parte que já saiu fica). A contagem anda uma vez por retorno, mesmo em partes, quando ele sai, e volta a zero quando
+a pessoa escreve; quem a cadência deu como perdido e volta a escrever volta a ser interessado. Acabados os retornos, a `ml.fim_dos_retornos`
 fecha a oportunidade: antes do lead, perdida, sem resposta; do lead em diante, o Jean é avisado e a etapa fica. O
-retorno a quem nunca respondeu só sai quando o Jean liga a missão "com um retorno" (DEC-183). O teste
-`57_crm_retornos.sql` confere.
+retorno a quem nunca respondeu só sai quando o Jean liga a missão "com um retorno" (DEC-183). O retorno parado pelo
+Jean, quem espera o Jean e o número noutra missão aberta deixam a oportunidade sem retorno: ela fecha pela conversa, pelo
+Jean ou pelos 6 meses da DEC-181. Os testes `57_crm_retornos.sql` e `58_crm_retornos_revisao.sql` conferem.
 
 ## O que roda em todo PR
 

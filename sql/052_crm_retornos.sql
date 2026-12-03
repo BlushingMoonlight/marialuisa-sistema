@@ -80,6 +80,19 @@ REVOKE ALL ON FUNCTION ml.somar_dias_uteis(timestamptz, integer) FROM PUBLIC;
 
 -- Quando vence o próximo retorno (DEC-182, DEC-186, DEC-189): o primeiro 2 dias úteis depois da última mensagem (3
 -- depois da proposta; na data, no "agora não" com data); o segundo 7 dias depois dela; o fim 3 dias úteis depois do
+-- A missão que vale para os retornos de uma relação (DEC-192): a do contato onde a conversa continua; sem ele, a de
+-- origem. A mesma em todas as funções dos retornos.
+CREATE OR REPLACE FUNCTION ml.missao_dos_retornos(p_relacao bigint)
+RETURNS bigint
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE((SELECT k.missao_id FROM ml.contatos k WHERE k.id = r.contato_id), r.missao_origem_id)
+  FROM ml.relacoes r WHERE r.id = p_relacao;
+$fn$;
+COMMENT ON FUNCTION ml.missao_dos_retornos(bigint) IS 'A missão cujos retornos, janela e ritmo valem para a relação: a do contato da conversa, ou a de origem (DEC-192).';
+REVOKE ALL ON FUNCTION ml.missao_dos_retornos(bigint) FROM PUBLIC;
+
 -- último. O briefing pode pedir menos retornos.
 CREATE OR REPLACE FUNCTION ml.agendar_retorno(p_relacao bigint)
 RETURNS timestamptz
@@ -90,7 +103,7 @@ DECLARE r ml.relacoes; v_prev integer; v timestamptz;
 BEGIN
   SELECT * INTO r FROM ml.relacoes WHERE id = p_relacao;
   IF NOT FOUND THEN RETURN NULL; END IF;
-  v_prev := COALESCE((SELECT retornos FROM ml.missoes WHERE id = r.missao_origem_id), 2);
+  v_prev := COALESCE((SELECT retornos FROM ml.missoes WHERE id = ml.missao_dos_retornos(r.id)), 2);
   IF NOT r.aberta OR r.retorno_base_em IS NULL THEN
     v := NULL;
   ELSIF r.etapa = 'agora_nao' AND r.retornos_feitos = 0 AND r.volta_em IS NOT NULL THEN
@@ -98,7 +111,9 @@ BEGIN
   ELSIF r.retornos_feitos = 0 AND v_prev > 0 THEN
     v := ml.somar_dias_uteis(r.retorno_base_em, CASE WHEN r.etapa = 'proposta_enviada' THEN 3 ELSE 2 END);
   ELSIF r.retornos_feitos = 1 AND v_prev >= 2 THEN
-    v := r.retorno_base_em + interval '7 days';
+    -- 7 dias depois da última mensagem dela, e nunca menos de 5 dias depois do primeiro retorno (o do "agora não" e o da
+    -- proposta saem bem depois da base).
+    v := GREATEST(r.retorno_base_em + interval '7 days', COALESCE(r.ultimo_retorno_em, r.retorno_base_em) + interval '5 days');
   ELSE
     v := ml.somar_dias_uteis(COALESCE(r.ultimo_retorno_em, r.retorno_base_em), 3);
   END IF;
@@ -184,7 +199,8 @@ DECLARE v_data date; v_rel bigint;
 BEGIN
   IF btrim(COALESCE(p_data, '')) !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN RETURN; END IF;
   BEGIN v_data := btrim(p_data)::date; EXCEPTION WHEN others THEN RETURN; END;
-  IF v_data <= (now() AT TIME ZONE 'America/Sao_Paulo')::date OR v_data > (now() AT TIME ZONE 'America/Sao_Paulo')::date + 365 THEN RETURN; END IF;
+  -- Até 5 meses: a relação sai 6 meses depois da última conversa (DEC-181), e a volta e os retornos cabem antes.
+  IF v_data <= (now() AT TIME ZONE 'America/Sao_Paulo')::date OR v_data > (now() AT TIME ZONE 'America/Sao_Paulo')::date + 150 THEN RETURN; END IF;
   SELECT r.id INTO v_rel FROM ml.relacoes r JOIN ml.contatos k ON k.pessoa_id = r.pessoa_id
   WHERE k.id = p_contato AND r.tipo = ml.tipo_do_contato(k.id) AND r.etapa = 'agora_nao';
   IF v_rel IS NULL THEN RETURN; END IF;
@@ -192,7 +208,7 @@ BEGIN
   PERFORM ml.ajustar_acompanhamento(v_rel);
 END
 $fn$;
-COMMENT ON FUNCTION ml.anotar_volta(bigint, text) IS 'O "agora não" com data (AAAA-MM-DD, de amanhã a um ano): ela volta na data (DEC-189).';
+COMMENT ON FUNCTION ml.anotar_volta(bigint, text) IS 'O "agora não" com data (AAAA-MM-DD, de amanhã a 5 meses, para caber nos 6 meses da DEC-181): ela volta na data (DEC-189).';
 REVOKE ALL ON FUNCTION ml.anotar_volta(bigint, text) FROM PUBLIC;
 
 -- O estado da conversa no acompanhamento depois da missão: a mesma lista da prospecção, sem rebaixar (DEC-104).
@@ -294,7 +310,8 @@ BEGIN
     JOIN ml.contatos k ON k.id = r.contato_id
     JOIN ml.missoes mi ON mi.id = k.missao_id
     WHERE r.aberta AND r.retorno_em <= now() AND NOT r.retornos_parados
-      AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.pessoa_id = r.pessoa_id
+      -- Quem espera o Jean (precisa do Jean, quer fechar) não recebe retorno: o silêncio é dele.
+      AND k.estado NOT IN ('saiu', 'precisa_do_jean', 'quer_fechar') AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.pessoa_id = r.pessoa_id
       AND mi.estado <> 'pausada'
       AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
       AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac)
@@ -325,7 +342,7 @@ AS $fn$
     WHERE g.id AND r.id = p_relacao AND r.aberta AND r.retorno_em <= now() AND NOT r.retornos_parados
       AND r.retornos_feitos < COALESCE(mi.retornos, 2)
       AND NOT g.parado AND NOT g.retornos_pausados AND g.numero_no_ar
-      AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.pessoa_id = r.pessoa_id AND mi.estado <> 'pausada'
+      AND k.estado NOT IN ('saiu', 'precisa_do_jean', 'quer_fechar') AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.pessoa_id = r.pessoa_id AND mi.estado <> 'pausada'
       AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
       AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
       AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac)
@@ -424,20 +441,20 @@ DECLARE r ml.relacoes;
 BEGIN
   SELECT * INTO r FROM ml.relacoes WHERE id = p_relacao FOR UPDATE;
   IF NOT FOUND OR NOT r.aberta OR r.retorno_em > now()
-     OR r.retornos_feitos < COALESCE((SELECT mi.retornos FROM ml.missoes mi WHERE mi.id = r.missao_origem_id), 2) THEN
+     OR r.retornos_feitos < COALESCE((SELECT mi.retornos FROM ml.missoes mi WHERE mi.id = ml.missao_dos_retornos(r.id)), 2) THEN
     RETURN jsonb_build_object('ok', false);
   END IF;
   IF r.etapa IN ('interessado', 'agora_nao') THEN
     UPDATE ml.relacoes SET etapa = 'perdido', motivo_perda = 'sem_resposta', etapa_por = 'ela', aberta = false,
       fim = 'sem_resposta', retorno_em = NULL, atualizada_em = now() WHERE id = r.id;
     INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
-    VALUES (r.pessoa_id, r.id, r.missao_origem_id, 'ela', 'fim', 'Fim dos retornos: perdido, sem resposta');
+    VALUES (r.pessoa_id, r.id, ml.missao_dos_retornos(r.id), 'ela', 'fim', 'Fim dos retornos: perdido, sem resposta');
     RETURN jsonb_build_object('ok', true, 'aviso', NULL);
   END IF;
   UPDATE ml.relacoes SET aberta = false, fim = 'fim_dos_retornos', retorno_em = NULL WHERE id = r.id;
   INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
-  VALUES (r.pessoa_id, r.id, r.missao_origem_id, 'ela', 'fim', 'Fim dos retornos (' || replace(r.etapa, '_', ' ') || '): o próximo passo é do Jean');
-  RETURN jsonb_build_object('ok', true, 'aviso', 'fim_dos_retornos', 'missao_id', r.missao_origem_id);
+  VALUES (r.pessoa_id, r.id, ml.missao_dos_retornos(r.id), 'ela', 'fim', 'Fim dos retornos (' || replace(r.etapa, '_', ' ') || '): o próximo passo é do Jean');
+  RETURN jsonb_build_object('ok', true, 'aviso', 'fim_dos_retornos', 'missao_id', ml.missao_dos_retornos(r.id));
 END
 $fn$;
 COMMENT ON FUNCTION ml.fim_dos_retornos(bigint) IS 'Workflow 61: o fim dos retornos; antes do lead, perdido sem resposta; do lead em diante, o aviso ao Jean (DEC-182, DEC-187).';
@@ -449,7 +466,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE k ml.contatos; v_p bigint; v_quando timestamptz := now(); v_tipo text; v_rel bigint;
+DECLARE k ml.contatos; v_p bigint; v_quando timestamptz := now(); v_tipo text; v_rel bigint; v_volta boolean;
 BEGIN
   IF NEW.contato_id IS NULL THEN RETURN NULL; END IF;
   IF NOT ((TG_OP = 'INSERT' AND NEW.direcao = 'entrada')
@@ -470,16 +487,28 @@ BEGIN
   WHERE id = v_p;
   v_tipo := ml.tipo_do_contato(k.id);
   IF v_tipo IS NOT NULL THEN
+    v_volta := NEW.direcao = 'entrada' AND EXISTS (SELECT 1 FROM ml.relacoes WHERE pessoa_id = v_p AND tipo = v_tipo
+                 AND etapa = 'perdido' AND fim = 'sem_resposta' AND etapa_por = 'ela');
     UPDATE ml.relacoes SET ultima_conversa_em = GREATEST(COALESCE(ultima_conversa_em, v_quando), v_quando),
       ultima_resposta_em = CASE WHEN NEW.direcao = 'entrada' THEN v_quando ELSE ultima_resposta_em END,
       -- Os retornos (DEC-182): a pessoa escreveu, a contagem volta a zero (e o fim dos retornos de um lead reabre); o
       -- retorno que saiu conta; a mensagem de sempre dela é a nova base da cadência.
-      retornos_feitos = CASE WHEN NEW.direcao = 'entrada' THEN 0 WHEN NEW.retorno THEN retornos_feitos + 1 ELSE retornos_feitos END,
-      ultimo_retorno_em = CASE WHEN NEW.direcao = 'entrada' THEN NULL WHEN NEW.retorno THEN v_quando ELSE ultimo_retorno_em END,
+      -- O retorno conta uma vez, mesmo quando sai em partes (só a primeira parte conta).
+      retornos_feitos = CASE WHEN NEW.direcao = 'entrada' THEN 0 WHEN NEW.retorno AND NEW.parte_de IS NULL THEN retornos_feitos + 1 ELSE retornos_feitos END,
+      ultimo_retorno_em = CASE WHEN NEW.direcao = 'entrada' THEN NULL WHEN NEW.retorno AND NEW.parte_de IS NULL THEN v_quando ELSE ultimo_retorno_em END,
       retorno_base_em = CASE WHEN NEW.retorno THEN retorno_base_em ELSE GREATEST(COALESCE(retorno_base_em, v_quando), v_quando) END,
-      fim = CASE WHEN NEW.direcao = 'entrada' AND fim = 'fim_dos_retornos' THEN NULL ELSE fim END
+      -- Quem a cadência deu como perdido sem resposta e volta a escrever volta a ser interessado (só o perdido dela;
+      -- o do Jean fica).
+      etapa = CASE WHEN NEW.direcao = 'entrada' AND etapa = 'perdido' AND fim = 'sem_resposta' AND etapa_por = 'ela' THEN 'interessado' ELSE etapa END,
+      motivo_perda = CASE WHEN NEW.direcao = 'entrada' AND etapa = 'perdido' AND fim = 'sem_resposta' AND etapa_por = 'ela' THEN NULL ELSE motivo_perda END,
+      fim = CASE WHEN NEW.direcao = 'entrada' AND (fim = 'fim_dos_retornos' OR (etapa = 'perdido' AND fim = 'sem_resposta' AND etapa_por = 'ela')) THEN NULL ELSE fim END
     WHERE pessoa_id = v_p AND tipo = v_tipo
     RETURNING id INTO v_rel;
+    IF v_volta THEN
+      UPDATE ml.relacoes SET atualizada_em = now() WHERE id = v_rel;
+      INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
+      VALUES (v_p, v_rel, k.missao_id, 'pessoa', 'etapa', 'Etapa: interessado, voltou a escrever depois do fim');
+    END IF;
     IF v_rel IS NOT NULL THEN
       INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
       SELECT v_p, v_rel, k.missao_id, 'ela', 'retorno', 'Retorno ' || r.retornos_feitos || ' enviado'
@@ -718,8 +747,9 @@ BEGIN
   IF btrim(COALESCE(p_prazo, '')) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN
     BEGIN v_prazo := btrim(p_prazo)::date; EXCEPTION WHEN others THEN v_prazo := NULL; END;
   END IF;
-  -- Na prospecção, o prazo é a data do "agora não" (DEC-189), e não vai aos campos do orçamento.
-  IF p_mensagem IS NOT NULL AND mi.papel <> 'prospeccao' AND (v_preco IS NOT NULL OR v_prazo IS NOT NULL OR v_cond IS NOT NULL) THEN
+  -- Na prospecção, o prazo é a data do "agora não" (DEC-189), e não vai aos campos; o preço e as condições, sim.
+  IF mi.papel = 'prospeccao' THEN v_prazo := NULL; END IF;
+  IF p_mensagem IS NOT NULL AND (v_preco IS NOT NULL OR v_prazo IS NOT NULL OR v_cond IS NOT NULL) THEN
     INSERT INTO ml.campos_extraidos (contato_id, preco, prazo, condicoes) VALUES (k.id, v_preco, v_prazo, v_cond)
     ON CONFLICT (contato_id) DO UPDATE SET preco = COALESCE(EXCLUDED.preco, ml.campos_extraidos.preco),
       prazo = COALESCE(EXCLUDED.prazo, ml.campos_extraidos.prazo),
@@ -1243,7 +1273,7 @@ BEGIN
     -- só sai da fila, e o 61 escreve outro na vez seguinte.
     IF m.retorno THEN
       IF m.criada_em < GREATEST(now() - interval '20 hours', (SELECT mi.retomada_em FROM ml.missoes mi WHERE mi.id = k.missao_id)) THEN
-        UPDATE ml.mensagens SET estado = 'descartada', motivo = 'retorno_velho' WHERE id = m.id OR parte_de = COALESCE(m.parte_de, m.id) OR id = m.parte_de;
+        UPDATE ml.mensagens SET estado = 'descartada', motivo = 'retorno_velho' WHERE (id = m.id OR parte_de = COALESCE(m.parte_de, m.id) OR id = m.parte_de) AND estado = 'na_fila';
         CONTINUE;
       END IF;
     ELSE
@@ -1345,3 +1375,9 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.fila_para_enviar(integer, text[]) IS 'Workflow 22: o que sai agora, com as conferências; a resposta velha (mais de 24 horas, ou escrita antes de a missão ser retomada de uma pausa) volta ao 21 uma vez por contato, ou só sai da fila se já há uma nova, e o lembrete espera a janela até 7 dias (DEC-145, DEC-176); a resposta da IA espera o tempo de pessoa (sai_depois_de, DEC-173). O retorno velho só sai da fila (DEC-182).';
 REVOKE ALL ON FUNCTION ml.fila_para_enviar(integer, text[]) FROM PUBLIC;
+
+-- As relações que já existiam (as da carga do 051): as com conversa nos últimos 14 dias entram no acompanhamento agora,
+-- com a cadência contada da última conversa; as mais antigas ficam como estão até a pessoa escrever ou o Jean contar, e
+-- a limpeza dos 6 meses as fecha (DEC-181). Assim ninguém recebe um retorno meses depois de ter parado de falar.
+SELECT ml.ajustar_acompanhamento(r.id) FROM ml.relacoes r
+WHERE NOT r.aberta AND r.fim IS NULL AND COALESCE(r.ultima_conversa_em, r.criada_em) >= now() - interval '14 days';

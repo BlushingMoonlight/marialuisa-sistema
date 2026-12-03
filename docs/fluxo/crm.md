@@ -160,11 +160,13 @@ flowchart TD
 
 - **A cadência** (DEC-182), a quem respondeu e sumiu:
   - o primeiro retorno, de 2 a 3 dias úteis depois da última mensagem dela;
-  - o segundo, 7 dias depois da mesma mensagem, fecha sem pressão ("se não for a hora, sem problema");
+  - o segundo, 7 dias depois da mesma mensagem (e nunca menos de 5 dias depois do primeiro), fecha sem pressão ("se não
+    for a hora, sem problema");
   - 3 dias úteis depois do segundo, sem resposta, é o fim.
   O briefing da prospecção pode pedir menos retornos ou nenhum (DEC-182, interpretação).
 - **O retorno da proposta** (DEC-186): o primeiro sai 3 dias úteis depois de o Jean contar; o segundo, 7 dias depois.
-- **O "agora não" com data:** o primeiro retorno sai na data; daí segue a cadência. Sem data, ela não volta: aos 90 dias,
+- **O "agora não" com data** (até 5 meses, para caber nos 6 meses da DEC-181): o primeiro retorno sai na data; daí
+  segue a cadência. Sem data, ela não volta: aos 90 dias,
   a pessoa aparece no resumo que o Jean pedir (DEC-189).
 - **Quem nunca respondeu à abertura** não recebe retorno (DEC-104), salvo um só, de 3 a 5 dias úteis depois, quando o
   Jean liga a missão "com um retorno" (DEC-183). É o lembrete de hoje (o 23), agora também na prospecção.
@@ -173,7 +175,10 @@ flowchart TD
 - **As travas:** sai pela mesma fila e pelo mesmo envio de sempre (o 22), com as mesmas conferências. Por isso valem:
   - o "parar tudo", o bloqueio, a lista e o teto de respostas;
   - a janela da missão de origem e o horário da empresa (DEC-192);
-  - o máximo de 10 retornos por dia (DEC-182).
+  - o máximo de 10 retornos por dia (DEC-182);
+  - quem espera o Jean (precisa do Jean, quer fechar) não recebe retorno: o silêncio é dele (interpretação).
+- **Quem a cadência deu como perdido e volta a escrever** volta a ser interessado, e a conversa segue (o perdido que o
+  Jean deu fica).
 - **Como o Jean segura:** "para de falar com a U" (uma pessoa) e "pausa os retornos" (todos), pelo "atualizar o CRM"
   (DEC-185).
 
