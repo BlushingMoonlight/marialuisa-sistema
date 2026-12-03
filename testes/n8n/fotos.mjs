@@ -23,6 +23,10 @@ caso('o 21 guarda a foto que chegou, antes de esperar o silêncio', () => {
   assert.equal(w21.connections['Tem foto?'].main[0][0].node, 'Guardar a foto');
   assert.match(g.parameters.query, /ml\.guardar_foto\(NULLIF\(\$1, ''\)::bigint, \$2, \$3\)/);
   assert.equal(g.onError, 'continueRegularOutput');
+  // Com o executionOrder v1, o ramo mais acima roda primeiro: a foto é guardada antes dos 9 segundos de espera.
+  assert.equal(w21.settings.executionOrder, 'v1');
+  const y = nome => no(w21, nome).position[1];
+  assert.ok(y('Tem foto?') < y('Esperar o silêncio?') && y('Guardar a foto') < y('Esperar o silêncio?'), 'a foto seria guardada depois da espera');
   // A resposta tira as fotos do banco logo antes de montar o pedido; o lembrete não tira.
   assert.equal(w21.connections['Tem o que fazer?'].main[0][0].node, 'Ler as fotos');
   assert.equal(w21.connections['Ler as fotos'].main[0][0].node, 'Montar o pedido');

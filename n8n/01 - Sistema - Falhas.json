@@ -292,7 +292,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A foto que ficou mais de 10 minutos esperando a resposta (a IA que falhou, a execução que caiu) sai (DEC-168).\nSELECT ml.apagar_fotos_velhas() AS apagadas;",
+        "query": "-- A foto que ficou mais de 3 minutos esperando a resposta (a IA que falhou, a execução que caiu) sai (DEC-168).\nSELECT ml.apagar_fotos_velhas() AS apagadas;",
         "options": {}
       },
       "credentials": {

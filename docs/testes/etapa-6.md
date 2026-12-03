@@ -458,8 +458,10 @@ por ele, DEC-114).
 ### 36. Várias fotos seguidas (DEC-168)
 
 - **Do segundo número, numa missão de teste de orçamento:** mande 4 fotos diferentes em seguida (por exemplo, quatro
-  cores de parede) e depois "qual você acha melhor?". **Deve acontecer:** uma resposta só, que fala das primeiras fotos
-  como quem olhou, sem dizer que viu só algumas, nem todas, nem quantas.
+  cores de parede) e, logo depois, em menos de 9 segundos, "qual você acha melhor?" (ou mande a pergunta na legenda da
+  última foto). **Deve acontecer:** uma resposta só, que fala das primeiras fotos como quem olhou, sem dizer que viu só
+  algumas, nem todas, nem quantas. Se a pergunta chegar mais de 9 segundos depois, ela já terá respondido às fotos e
+  responde à pergunta em seguida, sem as fotos: é o esperado.
 - **Do segundo número:** mande uma foto sozinha. **Deve acontecer:** ela responde sobre a foto, como antes.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" (as fotos aparecem só marcadas como
   foto, sem a imagem).

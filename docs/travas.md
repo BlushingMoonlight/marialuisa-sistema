@@ -491,8 +491,9 @@ lista do "não", os números vistos). O teste `37_esquecer.sql` confere.
 
 **44. A foto do contato fica só até a resposta** (DEC-168). Para a IA ver até 3 fotos seguidas, cada foto espera a
 resposta em `ml.fotos_da_vez`, e só ali: até 3 por contato, só de quem é contato, só imagem (JPEG, PNG, WebP ou GIF) e
-de até 5 MB. A execução que responde apaga as fotos ao lê-las (`ml.tirar_fotos_da_vez`); a com mais de 10 minutos não
-vai à IA, e o 01 apaga de hora em hora a que sobrou (`ml.apagar_fotos_velhas`). Esquecer a pessoa apaga a foto com a
+de até 5 MB. A execução que responde apaga as fotos ao lê-las (`ml.tirar_fotos_da_vez`); a com mais de 3 minutos não
+vai à IA, e o 01 apaga de hora em hora a que sobrou (`ml.apagar_fotos_velhas`). Um contato nunca vê nem conta a foto de
+outro. A tabela é `UNLOGGED`, fora do WAL e do backup. Esquecer a pessoa apaga a foto com a
 mensagem. A tabela não tem permissão para o `ml_leitura`, e nenhuma função de leitura nem aviso a lê. A execução do n8n
 não guarda o conteúdo (ADR 0009). O teste `46_fotos.sql` confere.
 
