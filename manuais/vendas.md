@@ -95,7 +95,8 @@ para sempre (DEC-010).
 
 ## O WhatsApp frio
 
-A primeira mensagem é a abertura do roteiro, sem link e sem anexo. Depois que a pessoa respondeu, o link oficial
+A primeira mensagem é a abertura do roteiro, sem link e sem anexo. Ela diz quem fala e o negócio; não precisa dizer
+como sair (DEC-177). Se a pessoa disser "pare" ou parecido, o servidor bloqueia o número para sempre, antes de você. Depois que a pessoa respondeu, o link oficial
 (quando o manual do negócio tiver) pode ir. Respeite o horário de atendimento do contato.
 
 ## Se perguntarem se você é pessoa ou robô

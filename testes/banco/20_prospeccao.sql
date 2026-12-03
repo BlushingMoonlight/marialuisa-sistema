@@ -3,7 +3,7 @@ BEGIN;
 CREATE TEMP TABLE h AS SELECT n, encode(sha256(convert_to('prosp' || n, 'UTF8')), 'hex') AS x FROM generate_series(1, 9) n;
 DO $t$
 DECLARE
-  rot jsonb := '{"nicho": "arquitetos de interiores", "abertura_b": "Oi, aqui é a Maria Luísa, da Empresa Exemplo. Posso te mandar uma ideia rápida? Se não quiser, é só me dizer.", "objecoes": "Já tenho fornecedor, responder que a ideia é complementar.", "quando_chamar": "Quando pedir proposta ou visita.", "pesquisa": "Fontes inventadas para o teste."}';
+  rot jsonb := '{"nicho": "arquitetos de interiores", "abertura_b": "Oi, aqui é a Maria Luísa, da Empresa Exemplo. Posso te mandar uma ideia rápida?", "objecoes": "Já tenho fornecedor, responder que a ideia é complementar.", "quando_chamar": "Quando pedir proposta ou visita.", "pesquisa": "Fontes inventadas para o teste."}';
   b jsonb;
   r jsonb; m bigint; m2 bigint; ks bigint[]; k bigint; e bigint; msg bigint; i int; vs jsonb;
   contatos jsonb;
@@ -21,12 +21,12 @@ BEGIN
   ASSERT ml.comando_criar_missao(b - 'negocio', contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'briefing_incompleto', 'sem negócio passou';
   ASSERT ml.comando_criar_missao(b || '{"negocio": "Negócio Ç"}', contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'negocio_invalido', 'negócio com acento passou';
   ASSERT ml.comando_criar_missao(b || '{"ritmo_prospeccao": {"por_dia": 0}}', contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'ritmo_invalido', 'ritmo inválido passou';
-  ASSERT ml.comando_criar_missao(b, contatos, 'Oi, abertura sem a saída.')->>'motivo' = 'sem_saida', 'a abertura sem a saída passou';
-  ASSERT ml.comando_criar_missao(b, contatos, 'Oi, quer saber mais? É só me dizer.')->>'motivo' = 'sem_saida', '"é só me dizer" sozinho contou como saída';
+  -- A abertura não precisa dizer como sair (DEC-177): a conferência saiu.
+  ASSERT to_regprocedure('ml.tem_saida(text)') IS NULL, 'a conferência da saída continua no banco';
   ASSERT ml.comando_criar_missao(b, '{"tipo": "empresa"}', 'Oi. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'sem_contatos', 'contatos fora de lista deu erro';
   ASSERT ml.comando_criar_missao(b || '{"papel": "vendas"}', contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'papel_invalido', 'papel inválido passou';
-  r := ml.comando_criar_missao(b, contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.');
-  ASSERT (r->>'ok')::boolean, 'a prospecção não foi criada: ' || r::text;
+  r := ml.comando_criar_missao(b, contatos, 'Oi, abertura A, sem dizer como sair.');
+  ASSERT (r->>'ok')::boolean, 'a prospecção sem a saída na abertura não foi criada: ' || r::text;
   m := (r->>'missao_id')::bigint;
   -- O Jean entra no "pode dizer" da prospecção nova, como ela o apresenta (DEC-130): "isso eu levo ao Jean" não fica retido.
   ASSERT (SELECT 'o Jean, que cuida pessoalmente da implantação' = ANY (pode_dizer) FROM ml.missoes WHERE id = m), 'o Jean fora do pode dizer da prospecção';
@@ -79,13 +79,13 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = (SELECT x FROM h WHERE n = 2) AND negocio = 'exemplo'), 'o sem interesse não foi anotado';
   -- A rodada nova: o texto do Jean para todos, as versões não mudam, e quem disse não fica de fora.
   ASSERT (ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'retomada'),
-          jsonb_build_array(jsonb_build_object('contato_id', ks[2]), jsonb_build_object('contato_id', ks[3])), 'Oi de novo. Se não quiser receber mais, é só me dizer.')
+          jsonb_build_array(jsonb_build_object('contato_id', ks[2]), jsonb_build_object('contato_id', ks[3])), 'Oi de novo, tudo bem por aí?')
           ->'recusas') @> '[{"posicao": 0, "motivo": "sem_interesse_recente"}]', 'a rodada nova foi para quem disse não';
   SELECT to_jsonb(array_agg(versao ORDER BY id)) INTO vs FROM ml.contatos WHERE missao_id = m;
   r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'retomada', 'roteiro', rot),
-         jsonb_build_array(jsonb_build_object('contato_id', ks[3]), jsonb_build_object('contato_id', ks[4])), 'Oi de novo. Se não quiser receber mais, é só me dizer.');
+         jsonb_build_array(jsonb_build_object('contato_id', ks[3]), jsonb_build_object('contato_id', ks[4])), 'Oi de novo, tudo bem por aí?');
   ASSERT (r->>'ok')::boolean, 'a rodada nova foi recusada: ' || r::text;
-  ASSERT (SELECT bool_and(texto = 'Oi de novo. Se não quiser receber mais, é só me dizer.') FROM ml.mensagens WHERE lote_id = (r->>'lote_id')::bigint), 'a rodada nova trocou o texto do Jean';
+  ASSERT (SELECT bool_and(texto = 'Oi de novo, tudo bem por aí?') FROM ml.mensagens WHERE lote_id = (r->>'lote_id')::bigint), 'a rodada nova trocou o texto do Jean';
   ASSERT (SELECT to_jsonb(array_agg(versao ORDER BY id)) FROM ml.contatos WHERE missao_id = m) = vs, 'a rodada nova mudou as versões';
   ASSERT (SELECT versao FROM ml.roteiros WHERE id = (SELECT roteiro_id FROM ml.missoes WHERE id = m)) = 1, 'a rodada nova mudou o roteiro';
   -- Quem mudou de ideia sai da lista do não.
@@ -102,9 +102,9 @@ BEGIN
 
   -- Quem disse não ao negócio não entra noutra prospecção dele por 6 meses; o roteiro igual é a mesma versão, o mudado é a seguinte.
   UPDATE ml.contatos SET ativo = false WHERE missao_id = m;
-  r := ml.comando_criar_missao(b, contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.');
+  r := ml.comando_criar_missao(b, contatos, 'Oi, abertura A, sem dizer como sair.');
   ASSERT r->>'motivo' = 'contato_recusado' AND r->'recusas' @> '[{"posicao": 1, "motivo": "sem_interesse_recente"}]', 'quem disse não voltou: ' || r::text;
-  r := ml.comando_criar_missao(b, contatos - 1, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.');
+  r := ml.comando_criar_missao(b, contatos - 1, 'Oi, abertura A, sem dizer como sair.');
   ASSERT (r->>'ok')::boolean, 'a segunda prospecção não foi criada: ' || r::text;
   m2 := (r->>'missao_id')::bigint;
   ASSERT (SELECT roteiro_id FROM ml.missoes WHERE id = m2) = (SELECT roteiro_id FROM ml.missoes WHERE id = m), 'o roteiro igual virou outra versão';

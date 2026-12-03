@@ -4,7 +4,21 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-177**.
+Próximo número livre: **DEC-178**.
+
+## DEC-177 — A abertura não precisa mais dizer como sair
+
+03/12/2026. Decisão do Jean. A trava 31 exigia, na primeira mensagem a frio da prospecção (a abertura A, a B e a
+rodada nova), uma frase de saída com a negação ("se não quiser receber mais, é só me dizer"). Ela sai: a abertura
+não precisa mais dizer como sair, e o Jean aceita o risco de mais denúncias de spam.
+
+- **O que sai:** a `ml.tem_saida` e as duas conferências dela na `ml.comando_criar_missao` (sql/049); o motivo
+  `sem_saida` deixa de existir, no 17 e no Projeto.
+- **O que fica:** o "pare" e parecidos bloqueiam o número para sempre, antes da IA (trava 1); quem disse "não tenho
+  interesse" não volta ao mesmo negócio por 6 meses (DEC-103); a abertura diz quem fala, pelo manual e pelo roteiro
+  (trava 31, agora só isso). Uma abertura que diz como sair continua permitida.
+- **Onde mudou:** a trava 31, os manuais (o do Projeto, o de prospecção e o de vendas), o fluxo da prospecção, o
+  teste 17 da etapa 6 e o `testes/banco/20_prospeccao.sql`.
 
 ## DEC-176 — Na volta da pausa, a resposta que esperava é escrita de novo
 
@@ -1441,7 +1455,8 @@ que já tem roteiro.
   não pede parecer de prospecção. **Muda a DEC-091** na parte do relatório pelo 40.
 - **Sem lembrete na prospecção:** um segundo toque a frio, 2 ou 3 dias depois, somaria mensagem a frio ao número; o 23
   lembra só no orçamento. Se o Jean quiser um segundo toque, é uma rodada nova, que ele aprova.
-- **A rodada nova** leva o texto que o Jean aprovou para todos os contatos escolhidos, com a saída, e nunca para quem
+- **A rodada nova** leva o texto que o Jean aprovou para todos os contatos escolhidos (com a saída até a DEC-177, que
+  a tirou), e nunca para quem
   disse não; a prospecção nova só nasce no Projeto (pelo WhatsApp, o Jean leva recado e rodada nova numa prospecção
   que já existe).
 - **Quem quer fechar** recebe a resposta fixa "Que bom! Vou passar para o responsável, que fala com você.", sem
@@ -1449,6 +1464,8 @@ que já tem roteiro.
 - O manual da conversa é o `manuais/prospeccao.md`, com os fatos de cada negócio copiados dos repositórios (DEC-019).
 
 ## DEC-103 — As outras respostas às questões da prospecção e da secretária, como sugerido
+
+**A saída na abertura foi substituída pela DEC-177:** a abertura não precisa mais dizer como sair.
 
 **Os manuais que a IA lê na prospecção mudaram pela DEC-128** (o de vendas e o do negócio, junto com o de prospecção).
 
@@ -1674,6 +1691,7 @@ resposta: a janela do Jean e o horário do contato passam a valer só para o que
 ## DEC-091 — O desenho da prospecção e da secretária, para aprovação
 
 **A agenda saiu do n8n pela DEC-114:** ela não propõe nem marca horário; o pedido vira recado, e a agenda é só pelo Projeto.
+**A saída na mensagem a frio saiu pela DEC-177.**
 
 02/12/2026. Proposta do Claude, em `docs/fluxo/prospeccao.md` e `docs/fluxo/secretaria.md`, com as travas 30 a 34. Os
 pontos que dependem do Jean estão nas Q-041 a Q-054, cada um com uma sugestão; o que ele responder vira DEC nova e entra

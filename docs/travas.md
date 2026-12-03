@@ -49,7 +49,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 28 | Os números que ela não responde | n8n, banco | 2 |
 | 29 | O número do Jean | n8n, banco, Dokploy | 2 |
 | 30 | O ritmo da prospecção, o do Jean | n8n, banco | 3 |
-| 31 | Quem fala e a saída na mensagem a frio | Projeto, n8n, Git | 3 |
+| 31 | Quem fala na mensagem a frio | Projeto, Git | 3 |
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git | 3 |
 | 33 | A secretária não abre a vida do Jean | n8n, banco, Projeto | 3 |
 | 34 | A sugestão para o manual só vira regra por PR | Projeto, Git | 3 |
@@ -386,11 +386,12 @@ mensagem a frio de cada prospecção por rodada; os dias e as horas são a janel
 automática é a do número caído (trava 12). As respostas a quem escreveu e o recado do Jean não contam (DEC-093,
 DEC-097). O teste `20_prospeccao.sql` confere.
 
-**31. Quem fala e a saída na mensagem a frio** (DEC-091, DEC-103). A abertura diz quem fala (o nome dela e o negócio,
-pelo manual e pelo roteiro) e traz a saída ("se não quiser receber mais, é só me dizer"). O "criar missão" de
-prospecção recusa a abertura (a A e a B) e a rodada nova sem uma frase de saída com a negação (`sem_saida`,
-`ml.tem_saida`); quem fala não é conferido pelo código, só pelo manual. A palavra de saída da pessoa segue a trava 1. Contato só de quem anuncia o
-serviço publicamente (DEC-103), com a origem e a base legal (trava 18). Só um negócio com manual tem prospecção: sem o
+**31. Quem fala na mensagem a frio** (DEC-091, DEC-103, DEC-177). A abertura diz quem fala (o nome dela e o negócio,
+pelo manual e pelo roteiro); isso não é conferido pelo código, só pelo manual. A abertura não precisa mais dizer como
+sair: a conferência da frase de saída (`ml.tem_saida`, o motivo `sem_saida`) saiu no `sql/049`, e o Jean aceita o risco
+de mais denúncias de spam (DEC-177). A palavra de saída da pessoa ("pare" e parecidas) continua bloqueando o número
+para sempre, antes da IA (trava 1). Contato só de quem anuncia o serviço publicamente (DEC-103), com a origem e a base
+legal (trava 18). Só um negócio com manual tem prospecção: sem o
 `manuais/negocio_<nome>.md` publicado, o "criar missão" recusa com `sem_manual` (DEC-164), e ela não fala de um
 negócio sem os fatos dele.
 
@@ -441,7 +442,7 @@ chama o 07 e a "Pesquisar na internet" só chama o 08; pelo WhatsApp, o 17 chama
 nenhum comando. O resultado da pesquisa vem marcado como texto de terceiro (trava 23). O `regras_n8n.mjs` reprova a
 SerpAPI ou a credencial dela fora do 07 e do 08, o banco nos dois e outra ferramenta no 18, e o vigia desliga. A lista traz só o que a empresa publicou no Google Maps; pelo WhatsApp, ela fica
 7 dias em `ml.buscas` e sai pela limpeza diária (o 02). Quem não tem WhatsApp não entra na prospecção. A prospecção a partir da busca
-continua com o "pode" do Jean (trava 29), o ritmo dele (trava 30), a saída na abertura (trava 31) e o roteiro já
+continua com o "pode" do Jean (trava 29), o ritmo dele (trava 30), quem fala na abertura (trava 31) e o roteiro já
 aprovado (trava 37). "As próximas" começam de onde a busca parou, que só anda com o "pode", quando a prospecção abre
 ou quando todas as empresas oferecidas foram recusadas, só para a frente e nunca além do fim da lista
 (`ml.buscas.ate_onde`, `ml.andar_busca`, DEC-167). Os testes `21_busca.sql` e `45_proximas.sql` conferem.
