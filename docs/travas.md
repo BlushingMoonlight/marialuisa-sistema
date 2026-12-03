@@ -343,7 +343,7 @@ O "parar tudo" segura os envios na hora (trava 13).
   conversa daquele contato, e responde só no chat dele, sem poder rodar nada (DEC-095). O 17 não manda nada a outro número, a não ser pelos comandos, com
   as travas deles. Texto encaminhado ou citado é conteúdo de terceiro (trava 23), nunca ordem.
 - **A confirmação técnica:** "criar missão", "aprovar lote", "números que ela não responde", retomar ou encerrar uma
-  missão, desligar o "parar tudo" e mudar a janela (que solta a fila, DEC-094) ficam em `ml.ordens_pendentes`, uma de cada vez, e só rodam com o "pode" (ou qualquer sim claro, "sim", "manda", "tá vai", "isso", "ok"), **sem código** (DEC-097, DEC-124): a `ml.confirmar_ultima_ordem` confirma a última que espera, vinda do número do Jean, em até 15 minutos; uma ordem
+  missão, desligar o "parar tudo" e mudar a janela (que solta a fila, DEC-094) ficam em `ml.ordens_pendentes`, uma de cada vez, e só rodam com o "pode" (ou qualquer sim claro, "sim", "manda", "tá vai", "isso", "ok", nunca uma pergunta como "sim?", DEC-147), **sem código** (DEC-097, DEC-124): a `ml.confirmar_ultima_ordem` confirma a última que espera, vinda do número do Jean, em até 15 minutos; uma ordem
   nova descarta a anterior. O ajuste ("sim, mas...") refaz a mesma ordem, que espera o "pode" de novo, e o "não"
   recusa (`ml.recusar_ultima_ordem`). **Risco aceito (DEC-097):** sem o código, um "pode" solto confirma a última ordem, se ela
   ainda estiver nos 15 minutos. Rodam na hora só: pausar uma
@@ -431,7 +431,7 @@ estado que vai à IA das ordens. O recado tem até 200 letras e um aviso por con
 a marca de texto de terceiro; e no estado que vai à IA das ordens, só a hora e a urgência (travas 23 e 36). A IA das
 conversas na secretária só tem os estados `respondeu` e `precisa_do_jean`. O teste `22_secretaria.sql` confere. **O recado avulso do Jean** (DEC-125) é a única exceção ao "só nasce quando a
 pessoa escreve": o contato nasce com a origem `indicacao_jean` e a base legal, por um número que o Jean escreveu (o 17
-confere que os dígitos estão na mensagem dele e que não é o número dele), com o sim dele, um de cada vez; nunca de quem pediu para sair, da lista dos que ela não responde ou de outra missão aberta
+confere que o número, com o DDD e válido, está escrito na mensagem dele, num trecho só, e que não é o número dele; o mesmo vale para a lista dos que ela não responde, DEC-147), com o sim dele, um de cada vez; nunca de quem pediu para sair, da lista dos que ela não responde ou de outra missão aberta
 (`ml.preparar_recado_avulso`, o teste `31_recado_avulso.sql`).
 
 **40. Sem Google no n8n: a agenda do Jean só pelo Projeto** (DEC-114, ADR 0009). O n8n dela não tem credencial nem

@@ -14,7 +14,7 @@ const campos = { briefing: { tipo_lote: 'recado' }, contatos: [{ tipo: 'empresa'
 caso('o "pode" do recado avulso mostra o texto, o final do número e a origem', () => {
   const $ = nome => ({ 'Ler as instruções': mk({ estado: {} }) })[nome];
   const r = rodar(no(w17, 'Pedir o pode').parameters.jsCode, $, mk({ comando: 'criar_missao', campos: JSON.stringify(campos), o: { ok: true } }))[0].json;
-  assert.match(r.texto, /^Mando para Pizzaria Um \(final 0711\) assim, Oi, aqui é a Maria Luísa/);
+  assert.match(r.texto, /^Mando para Pizzaria Um \(DDD 11, final 0711\) assim, Oi, aqui é a Maria Luísa/);
   assert.match(r.texto, /Fica registrado que o número veio de você\. Pode\?$/);
 });
 caso('a recusa do recado avulso fala do número, não da lista', () => {
@@ -39,7 +39,7 @@ caso('o número tem de estar escrito na mensagem do Jean e não pode ser o dele 
   const js = no(w17, 'Entender a ordem').parameters.jsCode;
   const num = '11 98765-' + '0711';
   const $ = texto => nome => ({ 'Ler a ordem': mk({ texto }), 'Ler as instruções': mk({}) })[nome];
-  const ok = rodar(js, $('manda pro ' + num + ' que a pizza tava boa'), mk({ ok: true, r: { comando: 'criar_missao', campos: JSON.stringify({ ...campos, briefing: { tipo_lote: 'recado', papel: 'secretaria' } }), resposta: '' } }))[0].json;
+  const ok = rodar(js, $('manda pro ' + num + ' que a pizza tava boa'), mk({ ok: true, r: { comando: 'criar_missao', campos: JSON.stringify({ ...campos, briefing: { tipo_lote: 'recado', papel: 'secretaria' } }), resposta: '' } }), { ML_JEAN_WHATSAPP: '55' + '4899999' + '0000' })[0].json;
   assert.equal(ok.acao, 'pendente'); assert.ok(!('papel' in JSON.parse(ok.campos).briefing), 'o papel ficou no recado avulso');
   const fora = rodar(js, $('manda pra pizzaria que a pizza tava boa'), mk({ ok: true, r: { comando: 'criar_missao', campos: JSON.stringify(campos), resposta: '' } }))[0].json;
   assert.equal(fora.acao, 'responder'); assert.match(fora.texto, /número escrito/);

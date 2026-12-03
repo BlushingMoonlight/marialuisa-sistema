@@ -73,3 +73,5 @@ jobs:
         run: node testes/n8n/operacao.mjs
       - name: Testar as conversas (DEC-145)
         run: node testes/n8n/conversas.mjs
+      - name: Testar as ordens do Jean (DEC-147)
+        run: node testes/n8n/ordens.mjs

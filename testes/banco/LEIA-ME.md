@@ -54,4 +54,5 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `37_esquecer.sql` | Esquece o fulano: a prévia não apaga, só o código apaga, uma vez; o que apaga e o que fica; o agradecimento; a limpeza (DEC-142) |
 | `38_conversas.sql` | A revisão das conversas: a pausada guardada, a fixa nos 9 segundos, a resposta velha, o lembrete, o parar tudo na hora de mandar, a parte 2, o agradecimento, a limpeza da secretária (DEC-145) |
 | `39_palavras.sql` | As palavras fixas e as conferências com as frases da revisão ampla (DEC-146) |
+| `40_ordens.sql` | O "não" do WhatsApp recusa a ordem que espera ali, não a do Projeto (DEC-147) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |
