@@ -77,3 +77,5 @@ jobs:
         run: node testes/n8n/ordens.mjs
       - name: Testar os textos de terceiro (DEC-148)
         run: node testes/n8n/injecao.mjs
+      - name: Testar o sim fraco e o joinha (DEC-154, DEC-155)
+        run: node testes/n8n/sim_fraco.mjs

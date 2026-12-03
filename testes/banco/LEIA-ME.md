@@ -56,4 +56,5 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `39_palavras.sql` | As palavras fixas e as conferências com as frases da revisão ampla (DEC-146) |
 | `40_ordens.sql` | O "não" do WhatsApp recusa a ordem que espera ali, não a do Projeto (DEC-147) |
 | `41_terceiros.sql` | As condições e o parecer marcados, o esquecido fora da "Ler estado", três códigos errados (DEC-148) |
+| `42_sim_fraco.sql` | O sim fraco só depois do "Pode?": outra mensagem do 17 ou um aviso pelo WhatsApp faz ela perguntar de novo; o e-mail não conta (DEC-154) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |

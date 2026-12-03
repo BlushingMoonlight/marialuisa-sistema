@@ -324,13 +324,17 @@ por ele, DEC-114).
 - **Deve acontecer:** uma resposta só, que fala da foto.
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa".
 
-### 25. O sim, o ajuste e o não (DEC-123, DEC-124)
+### 25. O sim, o ajuste e o não (DEC-123, DEC-124, DEC-154, DEC-155)
 
 - **Do seu WhatsApp:** peça um recado a um contato de teste. Quando ela perguntar o "pode", responda "sim, mas fala bom
   dia antes".
 - **Deve acontecer:** ela mostra a mesma mensagem com o "bom dia" e pergunta de novo. Responda "tá vai": sai.
 - **Do seu WhatsApp:** peça outro recado e responda "não". **Deve acontecer:** "Tá, não faço", e nada sai.
 - **Do seu WhatsApp:** "ok", sem nada esperando. **Deve acontecer:** nenhuma resposta.
+- **O sim fraco:** peça outro recado e, no "Pode?", reaja com um joinha. **Deve acontecer:** sai. Peça mais um e não
+  responda; do segundo número, deixe um recado para você na secretária ("fala pro Jean que é um teste") e espere o
+  aviso do recado chegar; depois mande "ok". **Deve acontecer:** ela pergunta de novo ("Isso foi para o que você me
+  pediu antes...?"); responda "pode": sai.
 - **Em qualquer aviso** (por exemplo, o do teste 22): o aviso começa direto pelo assunto, sem "Maria Luísa." no começo.
 - **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler conversa" do contato de teste.
 

@@ -41,6 +41,10 @@
             {
               "name": "encaminhado",
               "type": "string"
+            },
+            {
+              "name": "reacao_a",
+              "type": "string"
             }
           ]
         }
@@ -56,7 +60,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// A mensagem do Jean (só do número dele, em conversa individual; o 20 confere, DEC-061). Texto encaminhado não é ordem\n// (trava 23); áudio e foto não viram ordem; o \"pode\" é a confirmação da última ordem que espera (trava 29, DEC-097).\n// Os pedaços seguidos já chegam juntos (DEC-122): o texto de vários pedaços, um por linha, vem da \"Juntar os pedaços\".\nconst x = $input.first().json || {};\nconst e = x.j ? { texto: x.j.texto, tipo: 'texto', encaminhado: 'false' } : x;\nconst texto = String(e.texto || '').trim().slice(0, 8000);\nif (e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Isso chegou encaminhado, então não tomo como ordem. Me escreve com as suas palavras o que quer que eu faça.' } }];\nif (e.tipo !== 'texto' || !texto) return [{ json: { acao: 'responder', texto: 'Por aqui eu só entendo texto. Me escreve o que quer que eu faça.' } }];\n// O \"pode\", sem código (DEC-097), e qualquer sim claro (DEC-124): \"sim\", \"manda\", \"tá vai\", \"pode mandar\", \"isso\",\n// \"ok\" e parecidos, sozinhos ou juntos, confirmam a última ordem que espera. Um código de 6 dígitos de antes, se vier,\n// é ignorado. \"Sim, mas fala bom dia antes\" é um ajuste: a mesma ordem, refeita com o ajuste, espera o \"pode\" de novo.\n// \"Não\", \"deixa\" e \"cancela\" recusam a ordem que espera.\nconst curto = texto.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim().replace(/\\s+\\d{6}$/, '');\n// As combinações que são sim (\"manda ver\", \"pode ir\") viram \"pode\"; \"ver\", \"ir\", \"lá\" e \"faz\" soltos não são sim\n// (DEC-147: \"pode ver isso?\", \"vai lá ver\" não confirmam).\nconst palavras = curto.replace(/\\b(manda ver|pode ir|vai la|pode fazer|faz isso|vai fundo)\\b/g, 'pode').split(' ');\n// Uma pergunta nunca confirma (\"sim?\", \"tá certo isso?\"): vai à IA como ajuste, e a ordem continua esperando (DEC-147).\nconst pergunta = texto.includes('?');\nconst SIM = ['pode', 'sim', 'manda', 'mandar', 'ta', 'vai', 'isso', 'ok', 'okay', 'beleza', 'blz', 'bora', 'claro', 'certo', 'perfeito',\n  'fechado', 'fechou', 'positivo', 'confirmo', 'confirma', 'confirmado', 'segue', 'show', 'otimo', 'combinado', 'exato', 'aham', 'uhum', 's', 'ss'];\nconst LIGA = ['mesmo', 'por', 'favor', 'pfv', 'pf', 'ai', 'entao', 'seguir', 'sim', 'bom', 'ser', 'crer', 'de', 'bola',\n  'obrigado', 'obrigada', 'valeu', 'vlw', 'obg'];\n// Os que só dizem \"pode\" de verdade; os outros (\"ok\", \"beleza\", \"certo\"), sem ordem esperando, não ganham resposta.\nconst FORTE = ['pode', 'sim', 'manda', 'mandar', 'vai', 'confirmo', 'confirma', 'bora', 'segue'];\nconst eSim = l => l.length > 0 && l.length <= 6 && l.some(p => SIM.includes(p)) && l.every(p => SIM.includes(p) || LIGA.includes(p));\nif (eSim(palavras) && pergunta) return [{ json: { acao: 'ajustar', texto } }];\nif (eSim(palavras)) return [{ json: { acao: 'confirmar', forte: palavras.some(p => FORTE.includes(p)) } }];\n// Os pedaços juntados (DEC-122): o sim seguido só de agradecimento ou de outro sim continua sendo o sim.\nconst linha = l => l.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim().split(' ');\nconst OBRIGADO = ['valeu', 'vlw', 'obrigado', 'obrigada', 'obg', 'brigado', 'brigada', 'tks', 'thanks'];\nconst linhas = texto.split('\\n').map(l => l.trim()).filter(Boolean);\nif (!pergunta && linhas.length > 1 && eSim(linha(linhas[0])) && linhas.slice(1).every(l => eSim(linha(l)) || linha(l).every(p => OBRIGADO.includes(p))))\n  return [{ json: { acao: 'confirmar', forte: linha(linhas[0]).some(p => FORTE.includes(p)) } }];\nconst NAO = ['nao', 'n', 'deixa', 'cancela', 'cancelar', 'cancelado', 'esquece', 'negativo', 'nem'];\n// Sem \"mais\" e \"nada\": \"não manda mais nada\" é pedido de parar, e vai à IA (pausar ou o \"parar tudo\").\nconst NAO_LIGA = ['pra', 'la', 'manda', 'faz', 'precisa', 'melhor', 'agora', 'obrigado', 'obrigada', 'valeu', 'isso', 'entao', 'essa', 'esse', 'mesmo'];\nif (palavras.length <= 5 && palavras.some(p => NAO.includes(p)) && palavras.every(p => NAO.includes(p) || NAO_LIGA.includes(p))) return [{ json: { acao: 'recusar' } }];\n// O ajuste: um sim seguido de \"mas\", \"só que\" ou \"porém\" e do que mudar; ou a mensagem que começa por \"mas\".\nconst m = curto.match(/^((?:[a-z]+ ){0,3}?)(mas|so que|porem|so muda|so troca|so tira|so poe|so coloca|so acrescenta)\\b(.*)$/);\nif (m && m[3].trim() && (!m[1].trim() || eSim(m[1].trim().split(' ')))) return [{ json: { acao: 'ajustar', texto } }];\nreturn [{ json: { acao: 'ia', texto } }];\n"
+        "jsCode": "// A mensagem do Jean (só do número dele, em conversa individual; o 20 confere, DEC-061). Texto encaminhado não é ordem\n// (trava 23); áudio e foto não viram ordem; o \"pode\" é a confirmação da última ordem que espera (trava 29, DEC-097).\n// Os pedaços seguidos já chegam juntos (DEC-122): o texto de vários pedaços, um por linha, vem da \"Juntar os pedaços\".\nconst x = $input.first().json || {};\nconst e = x.j ? { texto: x.j.texto, tipo: 'texto', encaminhado: 'false' } : x;\n// A reação de joinha do Jean (a uma mensagem dela) chega do 20 como \"reacao\", com o texto \"👍\" (DEC-155).\nconst reacaoA = e.tipo === 'reacao' ? String(e.reacao_a || '') : '';\nif (e.tipo === 'reacao') { if (!reacaoA) return []; e.tipo = 'texto'; }\nconst texto = String(e.texto || '').trim().slice(0, 8000);\nif (e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Isso chegou encaminhado, então não tomo como ordem. Me escreve com as suas palavras o que quer que eu faça.' } }];\nif (e.tipo !== 'texto' || !texto) return [{ json: { acao: 'responder', texto: 'Por aqui eu só entendo texto. Me escreve o que quer que eu faça.' } }];\n// O \"pode\", sem código (DEC-097), e qualquer sim claro (DEC-124): \"sim\", \"manda\", \"tá vai\", \"pode mandar\", \"isso\",\n// \"ok\" e parecidos, sozinhos ou juntos, confirmam a última ordem que espera. Um código de 6 dígitos de antes, se vier,\n// é ignorado. \"Sim, mas fala bom dia antes\" é um ajuste: a mesma ordem, refeita com o ajuste, espera o \"pode\" de novo.\n// \"Não\", \"deixa\" e \"cancela\" recusam a ordem que espera.\n// O joinha (com ou sem o tom de pele) é um sim fraco, sozinho ou junto de um sim (DEC-155).\nconst JOINHA = /\\u{1F44D}[\\u{1F3FB}-\\u{1F3FF}]?\\u{FE0F}?/gu;\nconst temJoinha = new RegExp(JOINHA.source, 'u').test(texto);\nconst curto = texto.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim().replace(/\\s+\\d{6}$/, '');\n// As combinações que são sim (\"manda ver\", \"pode ir\") viram \"pode\"; \"ver\", \"ir\", \"lá\" e \"faz\" soltos não são sim\n// (DEC-147: \"pode ver isso?\", \"vai lá ver\" não confirmam).\nconst palavras = curto.replace(/\\b(manda ver|pode ir|vai la|pode fazer|faz isso|vai fundo)\\b/g, 'pode').split(' ');\n// Uma pergunta nunca confirma (\"sim?\", \"tá certo isso?\"): vai à IA como ajuste, e a ordem continua esperando (DEC-147).\nconst pergunta = texto.includes('?');\nconst SIM = ['pode', 'sim', 'manda', 'mandar', 'ta', 'vai', 'isso', 'ok', 'okay', 'beleza', 'blz', 'bora', 'claro', 'certo', 'perfeito',\n  'fechado', 'fechou', 'positivo', 'confirmo', 'confirma', 'confirmado', 'segue', 'show', 'otimo', 'combinado', 'exato', 'aham', 'uhum', 's', 'ss', 'joinha'];\nconst LIGA = ['mesmo', 'por', 'favor', 'pfv', 'pf', 'ai', 'entao', 'seguir', 'sim', 'bom', 'ser', 'crer', 'de', 'bola',\n  'obrigado', 'obrigada', 'valeu', 'vlw', 'obg'];\n// Os que só dizem \"pode\" de verdade (o sim forte, que vale nos 15 minutos); os outros (\"ok\", \"beleza\", \"certo\", \"show\")\n// são o sim fraco: confirmam só se o \"Pode?\" foi a última mensagem dela ao Jean, e sem ordem esperando não ganham\n// resposta (DEC-124, DEC-154). Com o joinha, é sempre fraco (DEC-155).\nconst FORTE = ['pode', 'sim', 'manda', 'mandar', 'vai', 'confirmo', 'confirma', 'bora', 'segue'];\nconst forte = l => !temJoinha && l.some(p => FORTE.includes(p));\nconst eSim = l => l.length > 0 && l.length <= 6 && l.some(p => SIM.includes(p)) && l.every(p => SIM.includes(p) || LIGA.includes(p));\nif (eSim(palavras) && pergunta) return [{ json: { acao: 'ajustar', texto } }];\nif (eSim(palavras)) return [{ json: { acao: 'confirmar', forte: forte(palavras), reacao_a: reacaoA } }];\n// Os pedaços juntados (DEC-122): o sim seguido só de agradecimento ou de outro sim continua sendo o sim.\nconst linha = l => l.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim().split(' ');\nconst OBRIGADO = ['valeu', 'vlw', 'obrigado', 'obrigada', 'obg', 'brigado', 'brigada', 'tks', 'thanks'];\nconst linhas = texto.split('\\n').map(l => l.trim()).filter(Boolean);\nif (!pergunta && linhas.length > 1 && eSim(linha(linhas[0])) && linhas.slice(1).every(l => eSim(linha(l)) || linha(l).every(p => OBRIGADO.includes(p))))\n  return [{ json: { acao: 'confirmar', forte: forte(linha(linhas[0])), reacao_a: reacaoA } }];\nconst NAO = ['nao', 'n', 'deixa', 'cancela', 'cancelar', 'cancelado', 'esquece', 'negativo', 'nem'];\n// Sem \"mais\" e \"nada\": \"não manda mais nada\" é pedido de parar, e vai à IA (pausar ou o \"parar tudo\").\nconst NAO_LIGA = ['pra', 'la', 'manda', 'faz', 'precisa', 'melhor', 'agora', 'obrigado', 'obrigada', 'valeu', 'isso', 'entao', 'essa', 'esse', 'mesmo'];\nif (palavras.length <= 5 && palavras.some(p => NAO.includes(p)) && palavras.every(p => NAO.includes(p) || NAO_LIGA.includes(p))) return [{ json: { acao: 'recusar' } }];\n// O ajuste: um sim seguido de \"mas\", \"só que\" ou \"porém\" e do que mudar; ou a mensagem que começa por \"mas\".\nconst m = curto.match(/^((?:[a-z]+ ){0,3}?)(mas|so que|porem|so muda|so troca|so tira|so poe|so coloca|so acrescenta)\\b(.*)$/);\nif (m && m[3].trim() && (!m[1].trim() || eSim(m[1].trim().split(' ')))) return [{ json: { acao: 'ajustar', texto } }];\nreturn [{ json: { acao: 'ia', texto } }];\n"
       }
     },
     {
@@ -172,8 +176,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.confirmar_ultima_ordem() AS o;",
-        "options": {}
+        "query": "-- O sim forte ou fraco (DEC-154) e, na reação, a mensagem a que ela foi (DEC-155).\nSELECT ml.confirmar_ultima_ordem($1::boolean, NULLIF($2, '')) AS o;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Ler a ordem').first().json.forte === true), String($('Ler a ordem').first().json.reacao_a || '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -239,7 +245,7 @@
         500
       ],
       "parameters": {
-        "jsCode": "// O \"pode\" não rodou nada: diz por quê, como uma pessoa, pelo estado das mensagens (trava 29, trava 35, DEC-081,\n// DEC-097, DEC-099). \"Já mandei\" só do que saiu.\nconst o = $input.first().json.o || {};\n// \"ok\", \"beleza\", \"certo\" que não confirmou nada é só um ok (um agradecimento depois do \"Mandei\", a resposta a um\n// aviso), não um \"pode\": não precisa de resposta (DEC-124).\nif ($('Ler a ordem').first().json.forte !== true) return [];\nconst sit = o.situacao === 'enviada' ? 'Esse eu já mandei.' : o.situacao === 'ja_na_fila' ? 'Esse eu já vou mandar, não precisa pedir de novo.' : '';\nconst M = {\n  ja_confirmada: sit || (o.comando === 'criar_missao' || o.comando === 'encerrar_missao'\n    ? 'Esse você já tinha confirmado. Se não chegou, me pede de novo que eu vejo.' : 'Esse você já tinha confirmado.'),\n  repetida: sit || 'Esse eu já fiz.',\n  nada_esperando: 'Não tenho nada esperando o seu ok agora. Me diz de novo o que quer que eu faça.',\n  vencida: 'Passou um tempo desde que você pediu, então não fiz. Me pede de novo?' };\nreturn [{ json: { texto: M[o.motivo] || 'Não consegui confirmar agora. Me pede de novo?' } }];\n"
+        "jsCode": "// O \"pode\" não rodou nada: diz por quê, como uma pessoa, pelo estado das mensagens (trava 29, trava 35, DEC-081,\n// DEC-097, DEC-099). \"Já mandei\" só do que saiu.\nconst o = $input.first().json.o || {};\n// \"ok\", \"beleza\", \"certo\" que não confirmou nada é só um ok (um agradecimento depois do \"Mandei\", a resposta a um\n// aviso), não um \"pode\": não precisa de resposta (DEC-124).\n// O sim fraco depois de outra mensagem dela: ela pergunta de novo, e a ordem continua esperando (DEC-154).\nconst SOBRE = { criar_missao: 'a mensagem que você pediu', aprovar_lote: 'liberar o lote', nao_responder: 'a lista dos números que eu não respondo',\n  retomar_missao: 'retomar a missão', encerrar_missao: 'encerrar a missão', desligar_parar_tudo: 'desligar o parar tudo',\n  mudar_janela: 'mudar o horário', esquecer: 'esquecer a pessoa' };\nif (o.motivo === 'perguntar_de_novo') return [{ json: { texto: 'Isso foi para o que você me pediu antes, ' + (SOBRE[o.comando] || 'a ordem que está esperando') + '? Se for, me manda um pode.' } }];\nif ($('Ler a ordem').first().json.forte !== true) return [];\nconst sit = o.situacao === 'enviada' ? 'Esse eu já mandei.' : o.situacao === 'ja_na_fila' ? 'Esse eu já vou mandar, não precisa pedir de novo.' : '';\nconst M = {\n  ja_confirmada: sit || (o.comando === 'criar_missao' || o.comando === 'encerrar_missao'\n    ? 'Esse você já tinha confirmado. Se não chegou, me pede de novo que eu vejo.' : 'Esse você já tinha confirmado.'),\n  repetida: sit || 'Esse eu já fiz.',\n  nada_esperando: 'Não tenho nada esperando o seu ok agora. Me diz de novo o que quer que eu faça.',\n  vencida: 'Passou um tempo desde que você pediu, então não fiz. Me pede de novo?' };\nreturn [{ json: { texto: M[o.motivo] || 'Não consegui confirmar agora. Me pede de novo?' } }];\n"
       }
     },
     {
@@ -2240,6 +2246,30 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A última mensagem ao Jean, sem o texto: se era um \"Pode?\" de uma ordem guardada de verdade (as recusas do \"Pedir o pode\"\n-- não contam) e o id dela na Evolution, para a reação valer só nela (DEC-154, DEC-155).\nSELECT ml.anotar_ao_jean($1::boolean, NULLIF($2, ''));",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Pedir o pode').isExecuted && (($('Guardar a ordem').first().json.o || {}).ok === true)) || ($('Conferir o pode').isExecuted && ($('Conferir o pode').first().json.o || {}).motivo === 'perguntar_de_novo')), String((($json.key || {}).id) || '').slice(0, 100) ] }}"
+        }
+      },
+      "id": "ab29a409-5af1-4973-a074-b3112189af12",
+      "name": "Anotar a mensagem ao Jean",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        4260,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -3125,6 +3155,17 @@
         [
           {
             "node": "Ver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar ao Jean": {
+      "main": [
+        [
+          {
+            "node": "Anotar a mensagem ao Jean",
             "type": "main",
             "index": 0
           }
