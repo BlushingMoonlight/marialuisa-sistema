@@ -66,7 +66,7 @@ BEGIN
     -- Cada preço claro que entrou (no mesmo formato que a ml.gravar_resposta aceita) diz o que cobre e se foge do pedido
     -- (o anterior não vale para o novo); o preço fora do formato não entrou, e o que cobre fica o de antes.
     UPDATE ml.campos_extraidos SET cobre = v_cobre, fora_do_pedido = v_fora, atualizado_em = now() WHERE contato_id = k.id;
-  ELSIF v_fora IS NOT NULL THEN
+  ELSIF v_fora IS NOT NULL AND p_confere IS DISTINCT FROM 'claro' THEN
     UPDATE ml.campos_extraidos SET fora_do_pedido = v_fora, atualizado_em = now() WHERE contato_id = k.id;
   END IF;
   IF v_frete IS NOT NULL THEN

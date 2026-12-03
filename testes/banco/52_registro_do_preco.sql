@@ -70,8 +70,9 @@ BEGIN
   -- Depois disso, nada mais do contato é registrado.
   ASSERT NOT (ml.registrar_proposta(e, k3, 'claro', 'x', '', '', '', '1')->>'ok')::boolean, 'registrou de quem saiu';
   -- O preço claro fora do formato não entrou: o que ele cobre fica o de antes.
-  PERFORM ml.registrar_proposta(e, k1, 'claro', 'outra coisa', '', '', '', '1.500,00');
+  PERFORM ml.registrar_proposta(e, k1, 'claro', 'outra coisa', '', 'nota de outra coisa', '', '1.500,00');
   ASSERT (SELECT cobre FROM ml.campos_extraidos WHERE contato_id = k1) = '7 peças de 5x5 e 14 de 2,5x7', 'o que cobre mudou sem o preço';
+  ASSERT (SELECT fora_do_pedido FROM ml.campos_extraidos WHERE contato_id = k1) IS NULL, 'a nota foi para a proposta antiga';
   -- O "quer fechar" não vira "não atende": só o Jean tira.
   UPDATE ml.contatos SET estado = 'quer_fechar' WHERE id = k1;
   PERFORM ml.registrar_proposta(e, k1, '', '', '', '', 'não faz mais', '');
