@@ -54,7 +54,9 @@ BEGIN
   IF NOT FOUND THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'sem_roteiro', 'termo', b.termo, 'cidade', b.cidade);
   END IF;
-  SELECT COALESCE(jsonb_agg(jsonb_build_object(
+  <<janela>>
+  LOOP
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
            'tipo', 'empresa', 'nome', x.e->>'nome', 'numero', x.e->>'telefone', 'origem', 'pesquisa',
            'origem_detalhe', left('Google Maps pela SerpAPI, place_id ' || COALESCE(NULLIF(x.e->>'place_id', ''), 'sem') || ', busca "'
                                   || b.termo || '" em ' || b.cidade || ', ' || to_char(b.criada_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY'), 500),
@@ -67,6 +69,10 @@ BEGIN
           AND ml.normalizar_numero(e->>'telefone') IS NOT NULL
           AND NOT EXISTS (SELECT 1 FROM ml.contatos k WHERE k.ativo AND k.numero = ml.normalizar_numero(e->>'telefone'))
         ORDER BY ml.normalizar_numero(e->>'telefone'), n) x;
+    -- Nas próximas, a janela sem ninguém aproveitável não trava a busca: ela segue até achar alguém ou até o fim.
+    EXIT janela WHEN jsonb_array_length(v_contatos) > 0 OR NOT COALESCE(p_proximas, false) OR v_ate >= jsonb_array_length(b.itens);
+    v_ate := LEAST(v_ate + v_q, jsonb_array_length(b.itens));
+  END LOOP;
   IF jsonb_array_length(v_contatos) = 0 THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'sem_whatsapp', 'termo', b.termo, 'cidade', b.cidade, 'de', v_de + 1, 'ate', v_ate);
   END IF;
@@ -83,6 +89,23 @@ BEGIN
 END
 $fn$;
 COMMENT ON FUNCTION ml.preparar_prospeccao(integer, text, text, boolean) IS 'Workflow 17: as primeiras empresas com WhatsApp da última busca (ou as próximas, de onde a busca parou, DEC-167) e o roteiro do nicho já aprovado, no formato do "criar missão"; sem roteiro, a prospecção nasce no Projeto (DEC-105, DEC-109).';
+
+-- A busca lembra até onde foi (DEC-167): só para a frente e nunca além do tamanho da lista. Chamada pela
+-- ml.comando_criar_missao quando a prospecção abre ou quando todas as empresas da janela foram recusadas.
+CREATE OR REPLACE FUNCTION ml.andar_busca(p_briefing jsonb)
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  IF COALESCE(p_briefing->>'busca_id', '') ~ '^[0-9]{1,18}$' AND COALESCE(p_briefing->>'busca_ate', '') ~ '^[0-9]{1,4}$' THEN
+    UPDATE ml.buscas SET ate_onde = GREATEST(ate_onde, LEAST((p_briefing->>'busca_ate')::int, jsonb_array_length(itens)))
+    WHERE id = (p_briefing->>'busca_id')::bigint;
+  END IF;
+END
+$fn$;
+COMMENT ON FUNCTION ml.andar_busca(jsonb) IS 'A busca anda até a posição oferecida na prospecção (só para a frente, no máximo até o fim da lista), DEC-167.';
+REVOKE ALL ON FUNCTION ml.andar_busca(jsonb) FROM PUBLIC;
 
 -- A mesma ml.comando_criar_missao do 039, com a busca que anda quando a prospecção abre (DEC-167).
 CREATE OR REPLACE FUNCTION ml.comando_criar_missao(p_briefing jsonb, p_contatos jsonb, p_mensagem text)
@@ -189,6 +212,8 @@ BEGIN
     END LOOP;
     i := 0;
     IF jsonb_array_length(v_ok) = 0 THEN
+      -- Todos recusados: a busca anda do mesmo jeito, para "as próximas" não oferecerem a mesma janela de novo (DEC-167).
+      IF v_papel = 'prospeccao' AND NOT (p_briefing ? 'origem') THEN PERFORM ml.andar_busca(p_briefing); END IF;
       PERFORM ml.anotar_comando('criar_missao', NULL, false, 'contato_recusado');
       UPDATE ml.comandos SET recusas = v_pul WHERE id = currval(pg_get_serial_sequence('ml.comandos', 'id'));
       RETURN jsonb_build_object('ok', false, 'motivo', 'contato_recusado', 'recusas', v_pul);
@@ -304,11 +329,7 @@ BEGIN
   END IF;
   -- A prospecção que veio de uma busca pelo WhatsApp (DEC-109): a busca lembra até onde foi, e "as próximas" começam
   -- dali (DEC-167). Só anda para a frente, e só quando a missão abriu.
-  IF v_papel = 'prospeccao' AND NOT (p_briefing ? 'origem')
-     AND COALESCE(p_briefing->>'busca_id', '') ~ '^[0-9]{1,18}$' AND COALESCE(p_briefing->>'busca_ate', '') ~ '^[0-9]{1,4}$' THEN
-    UPDATE ml.buscas SET ate_onde = GREATEST(ate_onde, (p_briefing->>'busca_ate')::int)
-    WHERE id = (p_briefing->>'busca_id')::bigint;
-  END IF;
+  IF v_papel = 'prospeccao' AND NOT (p_briefing ? 'origem') THEN PERFORM ml.andar_busca(p_briefing); END IF;
   n := ml.enfileirar_lote((r->>'lote_id')::bigint, p_mensagem, v_ids);
   -- As duas aberturas (DEC-105): com a versão B no roteiro, metade dos contatos do lote, alternando, recebe a B.
   IF v_papel = 'prospeccao' THEN PERFORM ml.dividir_aberturas((r->>'lote_id')::bigint); END IF;

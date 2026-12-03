@@ -13,9 +13,14 @@ onde foi: a última posição que entrou numa prospecção aberta (`ml.buscas.at
 30" é o `prospectar` com `proximas`: a `ml.preparar_prospeccao` pega as posições seguintes da última busca (de até 7
 dias) e diz quais (de, até), e o "pode" mostra "com as empresas de 31 a 60 da pesquisa de...". A busca só anda quando
 a prospecção abre, com o "pode" (o 17 põe o `busca_id` e o `busca_ate` no briefing, e a `ml.comando_criar_missao`
-avança a busca), e só para a frente; o "não" ou a recusa não a movem. Quando a lista acaba, ela diz que já foi até a
-última (`busca_acabou`). "Pega as 30 primeiras" continua como antes (a busca das últimas 24 horas, do começo). Os
-testes `45_proximas.sql` e `testes/n8n/proximas.mjs` conferem.
+avança a busca pela `ml.andar_busca`), só para a frente e nunca além do fim da lista; o "não" do Jean não a move.
+O workflow 10, por onde o 17 confirma a ordem, deixa passar o `busca_id` e o `busca_ate`. Se todas as empresas
+oferecidas forem recusadas pelo banco (já numa missão, recusaram antes), a missão não abre, mas a busca anda do mesmo
+jeito, para "as próximas" não oferecerem a mesma janela de novo. Nas próximas, uma janela sem ninguém com WhatsApp não
+trava: ela segue até achar alguém ou até o fim da lista, e o "pode" diz as posições de verdade. "As próximas" usam a
+última busca guardada, de até 7 dias, sem o limite das 24 horas das primeiras; o "pode" mostra o termo, a cidade e as
+posições. Quando a lista acaba, ela diz que já foi até a última (`busca_acabou`). "Pega as 30 primeiras" continua como
+antes (a busca das últimas 24 horas, do começo). Os testes `45_proximas.sql` e `testes/n8n/proximas.mjs` conferem.
 
 ## DEC-166 — O lembrete por iniciativa dela sai sozinho, mesmo com "aprovar antes"
 
