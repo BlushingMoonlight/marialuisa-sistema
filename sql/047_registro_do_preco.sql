@@ -1,6 +1,6 @@
 -- 047_registro_do_preco.sql — O preço só entra certo; quem não atende sai; o que foge do pedido fica marcado.
 --
--- Quem usa: o 21 (responder), o 40 (parecer), o 41 (prazos), o 17 e o 18 (ler o estado).
+-- Quem usa: o 21 (responder), o 40 (parecer), o 41 (prazos), o 31 (resumo), o 17 e o 18 (ler o estado).
 -- Pode rodar de novo: sim. ADD COLUMN IF NOT EXISTS, DROP/ADD CONSTRAINT, CREATE OR REPLACE.
 -- O que é: a análise da missão 4 (DEC-175). Um preço ficou registrado sem se saber o que cobria; uma proposta que o
 --   fornecedor disse estar errada continuou valendo; quem não vende o que foi pedido contou como resposta; e um produto
@@ -15,6 +15,7 @@
 --     dentro do pedido; quem não atende à parte, sem contar como resposta.
 --   - ml.ler_estado(): a do 033 com os campos novos, marcados como texto de terceiro.
 --   - ml.vigiar_prazos(): a do 011; quem não atende já tem resposta final, para o parecer.
+--   - ml.missoes_para_resumo(): a do 013; o resumo conta quem não atende à parte.
 -- Apaga dado: não.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
@@ -36,7 +37,7 @@ ALTER TABLE ml.contatos ADD CONSTRAINT contatos_estado_check CHECK (estado IN ('
 COMMENT ON COLUMN ml.contatos.estado IS 'Onde a conversa está (orcamento.md, seção 4, com nao_atende, DEC-175; na prospecção, prospeccao.md, seção 6: frio, respondeu, interessado, lead, sem_interesse).';
 
 CREATE OR REPLACE FUNCTION ml.registrar_proposta(p_mensagem bigint, p_contato bigint, p_confere text, p_cobre text,
-                                                 p_frete text, p_fora text, p_nao_atende text)
+                                                 p_frete text, p_fora text, p_nao_atende text, p_preco text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
@@ -57,11 +58,13 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'motivo', 'nada_a_registrar');
   END IF;
   INSERT INTO ml.campos_extraidos (contato_id) VALUES (k.id) ON CONFLICT (contato_id) DO NOTHING;
-  -- A proposta que o contato disse estar errada sai do registro até vir a nova.
+  -- A proposta que o contato disse estar errada sai do registro até vir a nova: o preço, o prazo, o que cobre e a nota
+  -- (as condições ficam: o pagamento e a validade costumam valer para a nova).
   IF p_confere = 'corrigido' THEN
-    UPDATE ml.campos_extraidos SET preco = NULL, cobre = NULL, fora_do_pedido = NULL, atualizado_em = now() WHERE contato_id = k.id;
-  ELSIF p_confere = 'claro' THEN
-    -- Cada preço claro diz o que cobre e se foge do pedido (o anterior não vale para o novo).
+    UPDATE ml.campos_extraidos SET preco = NULL, prazo = NULL, cobre = NULL, fora_do_pedido = NULL, atualizado_em = now() WHERE contato_id = k.id;
+  ELSIF p_confere = 'claro' AND replace(btrim(COALESCE(p_preco, '')), ',', '.') ~ '^[0-9]{1,12}(\.[0-9]{1,2})?$' THEN
+    -- Cada preço claro que entrou (no mesmo formato que a ml.gravar_resposta aceita) diz o que cobre e se foge do pedido
+    -- (o anterior não vale para o novo); o preço fora do formato não entrou, e o que cobre fica o de antes.
     UPDATE ml.campos_extraidos SET cobre = v_cobre, fora_do_pedido = v_fora, atualizado_em = now() WHERE contato_id = k.id;
   ELSIF v_fora IS NOT NULL THEN
     UPDATE ml.campos_extraidos SET fora_do_pedido = v_fora, atualizado_em = now() WHERE contato_id = k.id;
@@ -71,11 +74,13 @@ BEGIN
   END IF;
   SELECT preco INTO v_preco FROM ml.campos_extraidos WHERE contato_id = k.id;
   -- Quem não atende o pedido sai da conversa, com o motivo, e não conta como resposta. O "quer fechar" e o "precisa do
-  -- Jean" ficam: só o Jean tira.
-  IF v_nao IS NOT NULL AND k.estado NOT IN ('quer_fechar', 'precisa_do_jean') THEN
+  -- Jean" ficam: só o Jean tira; o motivo fica anotado, para ele ver.
+  IF v_nao IS NOT NULL THEN
     UPDATE ml.campos_extraidos SET nao_atende = v_nao, atualizado_em = now() WHERE contato_id = k.id;
-    UPDATE ml.contatos SET estado = 'nao_atende', ativo = false WHERE id = k.id;
-    RETURN jsonb_build_object('ok', true, 'estado', 'nao_atende');
+    IF k.estado NOT IN ('quer_fechar', 'precisa_do_jean') THEN
+      UPDATE ml.contatos SET estado = 'nao_atende', ativo = false WHERE id = k.id;
+      RETURN jsonb_build_object('ok', true, 'estado', 'nao_atende');
+    END IF;
   END IF;
   -- Sem preço registrado, não há proposta recebida.
   IF v_preco IS NULL AND k.estado = 'proposta_recebida' THEN
@@ -85,7 +90,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'estado', k.estado);
 END
 $fn$;
-COMMENT ON FUNCTION ml.registrar_proposta(bigint, bigint, text, text, text, text, text) IS 'Workflow 21, depois da ml.gravar_resposta, no orçamento: a proposta corrigida sai do registro; o que o preço cobre, o frete e o que foge do pedido; quem não atende vira nao_atende, inativo; sem preço, não há proposta recebida (DEC-175).';
+COMMENT ON FUNCTION ml.registrar_proposta(bigint, bigint, text, text, text, text, text, text) IS 'Workflow 21, depois da ml.gravar_resposta, no orçamento: a proposta corrigida sai do registro; o que o preço cobre, o frete e o que foge do pedido; quem não atende vira nao_atende, inativo; sem preço, não há proposta recebida (DEC-175).';
 
 CREATE OR REPLACE FUNCTION ml.comparar(p_missao bigint)
 RETURNS jsonb
@@ -177,6 +182,52 @@ AS $fn$
 $fn$;
 COMMENT ON FUNCTION ml.ler_estado() IS 'Workflows 17 e 18: o estado, com os nomes, as condições, o que o preço cobre, o frete, as notas, os recados e os pareceres de terceiros marcados (DEC-066, DEC-110, DEC-141, DEC-148, DEC-175).';
 
+-- A ml.missoes_para_resumo do 013, com quem não atende contado à parte (DEC-175).
+CREATE OR REPLACE FUNCTION ml.missoes_para_resumo()
+RETURNS TABLE (missao_id bigint, detalhe text)
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  WITH agora AS (SELECT (now() AT TIME ZONE 'America/Sao_Paulo') AS t),
+  pedidas AS (
+    SELECT p.missao_id,
+           COALESCE((regexp_match(ml.simplificar(p.preferencia), '(^|[^a-z])as ([01]?[0-9]|2[0-3]) ?(h|:[0-5][0-9]|horas)'))[2]::int, 18) AS hora
+    FROM ml.avisos_preferencias p JOIN ml.missoes mi ON mi.id = p.missao_id
+    WHERE mi.estado <> 'encerrada' AND ml.simplificar(p.preferencia) ~ 'resumo'
+      AND ml.simplificar(p.preferencia) !~ '(nao quero|sem|nada de|nao precisa( de)?) (o |um )?resumo')
+  SELECT q.missao_id,
+    CASE WHEN (SELECT papel FROM ml.missoes WHERE id = q.missao_id) = 'secretaria' THEN
+      -- Na secretária, os recados do dia (DEC-110).
+      'recados de hoje ' || (SELECT count(*) FROM ml.recados r WHERE r.missao_id = q.missao_id
+                              AND (r.criado_em AT TIME ZONE 'America/Sao_Paulo')::date = a.t::date)
+      || '. urgentes ' || (SELECT count(*) FROM ml.recados r WHERE r.missao_id = q.missao_id AND r.urgente
+                            AND (r.criado_em AT TIME ZONE 'America/Sao_Paulo')::date = a.t::date)
+      || '. pessoas atendidas hoje ' || (SELECT count(DISTINCT m.contato_id) FROM ml.mensagens m JOIN ml.contatos kk ON kk.id = m.contato_id
+                            WHERE kk.missao_id = q.missao_id AND m.direcao = 'entrada'
+                              AND (m.criada_em AT TIME ZONE 'America/Sao_Paulo')::date = a.t::date)
+    ELSE
+         'a contatar ' || count(*) FILTER (WHERE k.estado = 'a_contatar')
+      || '. contatados ' || count(*) FILTER (WHERE k.estado = 'contatado')
+      || '. responderam ' || count(*) FILTER (WHERE k.estado = 'respondeu')
+      || '. com proposta ' || count(*) FILTER (WHERE k.estado = 'proposta_recebida')
+      || '. querem fechar ' || count(*) FILTER (WHERE k.estado = 'quer_fechar')
+      || '. precisam de você ' || count(*) FILTER (WHERE k.estado = 'precisa_do_jean')
+      || '. sem resposta ' || count(*) FILTER (WHERE k.estado = 'sem_resposta')
+      || '. saíram ' || count(*) FILTER (WHERE k.estado = 'saiu')
+      || '. não atendem ' || count(*) FILTER (WHERE k.estado = 'nao_atende')
+      || '. mensagens retidas em 24 horas ' || (SELECT count(*) FROM ml.mensagens m JOIN ml.contatos kk ON kk.id = m.contato_id
+                                           WHERE kk.missao_id = q.missao_id AND m.estado = 'retida'
+                                             AND m.criada_em > now() - interval '24 hours')
+    END
+  FROM pedidas q CROSS JOIN agora a LEFT JOIN ml.contatos k ON k.missao_id = q.missao_id
+  WHERE q.hora = extract(hour FROM a.t)::int
+    AND NOT EXISTS (SELECT 1 FROM ml.avisos v WHERE v.missao_id = q.missao_id AND v.evento = 'resumo'
+                    AND (v.enviado_em AT TIME ZONE 'America/Sao_Paulo')::date = a.t::date)
+  GROUP BY q.missao_id, a.t
+  ORDER BY q.missao_id;
+$fn$;
+COMMENT ON FUNCTION ml.missoes_para_resumo() IS 'Workflow 31: as missões com resumo pedido, na hora escolhida, uma vez por dia; só a contagem, sem conversa, com quem não atende à parte; na secretária, os recados do dia (DEC-088, DEC-110, DEC-175).';
+
 -- A ml.vigiar_prazos do 011: quem não atende já tem resposta final (DEC-175).
 CREATE OR REPLACE FUNCTION ml.vigiar_prazos()
 RETURNS TABLE (missao_id bigint, motivo text)
@@ -242,8 +293,9 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.vigiar_prazos() IS 'Workflow 41: no orçamento, "sem resposta" para quem recebeu e não respondeu até o prazo; as missões que ganham o parecer agora, sem repetir; quem não atende é resposta final (DEC-088, DEC-104, DEC-175).';
 
-REVOKE ALL ON FUNCTION ml.registrar_proposta(bigint, bigint, text, text, text, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.registrar_proposta(bigint, bigint, text, text, text, text, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.comparar(bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.vigiar_prazos() FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.missoes_para_resumo() FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.ler_estado() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ml.ler_estado() TO ml_leitura;

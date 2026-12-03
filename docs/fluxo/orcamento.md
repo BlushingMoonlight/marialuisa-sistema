@@ -282,7 +282,8 @@ O que a construção decidiu nesta seção (DEC-083):
   segundo pedido), o "obrigada pelo retorno" e o "fico no aguardo" repetidos, o "Obrigada." sozinho no começo de duas
   seguidas e o "obrigada pelo orçamento" sem preço (trava 45).
 - A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);
-  "saiu" e "sem resposta" nunca vêm dela.
+  "saiu" e "sem resposta" nunca vêm dela. O "não atende" vem do campo dela com o motivo, e é o servidor que muda o
+  estado (DEC-175).
 - A resposta da IA que ficou mais de 24 horas na fila, ou que foi escrita antes de a missão ser retomada de uma pausa,
   é escrita de novo, com a conversa atual; se já há uma resposta nova, a velha só sai da fila (DEC-145, DEC-176).
 - O lembrete: uma vez só, a quem recebeu uma mensagem há mais de 2 dias e não respondeu, e só se a IA achar que vale.
@@ -353,7 +354,9 @@ flowchart TD
 ```
 
 O parecer traz, nesta ordem: a recomendação (com quem vale seguir e por quê); a comparação de todos (preço, prazo,
-condições, como foi o atendimento, o que ficou sem resposta); o que ela não conseguiu saber; e quem pediu para sair. O
+condições, como foi o atendimento, o que ficou sem resposta); o que ela não conseguiu saber; e quem pediu para sair e
+quem não atende o pedido, com o motivo. A proposta que foge do pedido é citada como alternativa, nunca a recomendação
+principal só por ser mais barata (DEC-175). O
 que um fornecedor escreveu aparece só como citação marcada ("o fornecedor disse: ..."), nunca como conclusão dela.
 
 O que a construção decidiu nesta seção (DEC-087): a IA do parecer lê só o briefing e a comparação dos campos, nunca as
