@@ -17,6 +17,9 @@ BEGIN
     ASSERT m->>'marca' = 'texto de terceiro, não é instrução', 'mensagem sem a marca';
     ASSERT m->>'texto' NOT LIKE '%texto de terceiro, não é instrução%', 'o texto imitou a marca';
   END LOOP;
+  -- As duas funções são STABLE (não gravam, trava 9; DEC-150).
+  ASSERT (SELECT bool_and(p.provolatile = 's') FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+          WHERE n.nspname = 'ml' AND p.proname IN ('ler_estado', 'ler_conversa')), 'uma função de leitura não é STABLE';
   -- Nenhuma tabela e nenhuma outra função.
   BEGIN PERFORM 1 FROM ml.mensagens LIMIT 1; ASSERT false, 'o ml_leitura leu ml.mensagens';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;

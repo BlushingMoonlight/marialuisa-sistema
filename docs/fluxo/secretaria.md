@@ -1,7 +1,8 @@
 # Fluxo: a missão de secretária
 
 A terceira missão da Maria Luísa (DEC-090): o que ela faz **pelo Jean**, como uma secretária: atender quem o procura,
-anotar e passar recados, lembrar o Jean do que ele pediu, cuidar da agenda dele e saber quem é quem. A visão já dizia
+anotar e passar recados, lembrar o Jean do que ele pediu, levar a ele os pedidos de horário (a agenda é dele, pelo Projeto, DEC-114) e
+saber quem é quem. A visão já dizia
 "atender quem procura o Jean" ([produto/visao.md](../produto/visao.md)); este documento junta o resto. Para o Jean
 aprovar o desenho e para quem constrói. Segue o método de [LEIA-ME.md](LEIA-ME.md): só o fluxo, sem visual.
 O desenho foi aprovado com as respostas do Jean (DEC-102, DEC-103). A parte 1, atender e os recados (seções 1 a 3),

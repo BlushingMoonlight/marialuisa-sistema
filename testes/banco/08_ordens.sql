@@ -1,4 +1,6 @@
--- Teste: as ordens do Jean pelo WhatsApp esperam o "pode" com o código, em 15 minutos (trava 29). Dados inventados.
+-- Teste legado: as funções antigas do "pode" com código (ml.criar_ordem_pendente e ml.confirmar_ordem), que ficam no
+-- banco mas o 17 não usa desde a DEC-097 (o "pode" sem código, pela ml.confirmar_ultima_ordem; teste 40_ordens.sql).
+-- Continuam conferidas enquanto existirem (DEC-150). Dados inventados.
 BEGIN;
 DO $t$
 DECLARE r jsonb; c1 text; c2 text;

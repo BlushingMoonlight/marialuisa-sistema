@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-064**.
+Próximo número livre: **Q-077**.
 
 ## Em aberto
 
@@ -79,6 +79,91 @@ faixa do briefing.
 **Sugestão:** pode pedir uma vez, citando a faixa do briefing ("tinha em mente até uns 16 mil"), sem insistir. Fechar e
 aceitar valor continuam com o Jean.
 
+### Q-064 — O alerta de quando os comandos passam de 20 numa hora?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A DEC-045 previa um aviso ao Jean quando os comandos passassem de 20 numa hora (trava 27), como sinal de injeção ou de engano. Ele não foi construído: hoje cada comando pede a aprovação do Jean a cada uso, e a contagem fica em `ml.comandos`.
+
+**Sugestão:** construir o aviso, simples: o 01 conta os comandos da última hora e, passando de 20, avisa o Jean uma vez por hora. Ou tirar a frase da trava 27, se a aprovação a cada uso bastar.
+
+### Q-065 — O recado avulso, para um número novo, também pelo Projeto?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Hoje o recado a um número que não está em nenhuma missão só existe pelo WhatsApp do Jean (DEC-125, ajustado pela
+DEC-147); pelo Projeto, ele precisa criar uma missão.
+
+**Sugestão:** deixar só pelo WhatsApp por ora (menos uma porta), e rever depois das primeiras semanas.
+
+### Q-066 — A prospecção de um negócio que não é a AVX nem o RXSync?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Na prospecção, a IA lê o manual do negócio da missão (DEC-128). Só existem o da AVX e o do RXSync; com outro negócio, ela fica sem fatos e sem preço.
+
+**Sugestão:** o "criar missão" recusa a prospecção de um negócio sem manual e diz ao Jean que falta o manual, que entra por PR.
+
+### Q-067 — De quanto em quanto tempo ela repete o aviso de uma falha que continua?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Uma falha de workflow avisa o Jean e fica registrada; a mesma falha, enquanto dura, não tem regra escrita de quando avisar de novo nem de quando se dá por encerrada.
+
+**Sugestão:** avisar de novo depois de 6 horas se a falha continua, e contar quando ela parar ("voltou a funcionar").
+
+### Q-068 — Um erro do Claude que não é de crédito também passa para a OpenAI?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A OpenAI é a reserva quando os créditos do mês acabam (DEC-055, DEC-069). Um erro de outro tipo (o Claude fora do ar, sobrecarga) hoje vira falha, e a mensagem espera a retomada (DEC-145).
+
+**Sugestão:** depois de 2 tentativas com erro que não é de crédito, usar a OpenAI só naquela resposta, e avisar o Jean uma vez por dia.
+
+### Q-069 — Os segredos das Actions num Environment do GitHub, só para a `main`?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Os segredos do n8n e do banco usados pelas Actions estão nos segredos do repositório. Desde a DEC-144, as Actions de escrita só rodam na `main`, mas o segredo em si não está preso à `main`.
+
+**Sugestão:** criar um Environment "producao" com os segredos e a regra "só a `main`". Quem faz é o Jean, nas configurações do repositório, com o passo a passo do orquestrador.
+
+### Q-070 — Como e quando o Jean testa a restauração da VPS?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A cópia é o backup da VPS da Hostinger, e o teste da restauração vem antes da primeira missão de verdade (DEC-067, passo 1.10 do plano da Fase 2). Falta o passo a passo da restauração da Maria Luísa (o banco `ml`, o n8n, a Evolution).
+
+**Sugestão:** um passo a passo curto no `docs/testes/`, restaurando a cópia numa VPS de teste.
+
+### Q-071 — Quanto valem os créditos mensais do Claude, para o aviso dos 80%?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O aviso dos 80% (DEC-069) depende do valor dos créditos do mês, a linha `ml.ia_config.creditos_usd` (hoje 100), que vem do plano do Jean e precisa estar certa.
+
+**Sugestão:** o Jean confere o valor na página do plano e o passa ao orquestrador, que o muda por um SQL novo, em PR.
+
+### Q-072 — A missão que nunca encerra?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A prospecção e o orçamento encerram pelo parecer e pelo Jean; uma missão esquecida, sem contato ativo, fica aberta para sempre (a secretária é a exceção, de propósito).
+
+**Sugestão:** avisar o Jean de uma missão sem movimento há 30 dias, com a pergunta "encerro?".
+
+### Q-073 — Várias fotos seguidas do mesmo contato?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Quando chegam várias fotos em sequência, a IA vê a que veio junto do texto (DEC-122); as outras ficam só marcadas como foto.
+
+**Sugestão:** mandar até 3 fotos da mesma sequência à IA, e dizer à pessoa que viu só as primeiras se vierem mais.
+
+### Q-074 — "Manda as próximas 30" da busca de empresas?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Pelo WhatsApp, "pega as 30 primeiras e manda" vira a prospecção (DEC-109). "As próximas 30" da mesma busca não tem regra: a `ml.preparar_prospeccao` já pula quem está ativo numa missão aberta, mas usa só a busca das últimas 24 horas e não sabe até onde foi.
+
+**Sugestão:** o banco lembra até onde foi cada busca, e "as próximas" começa dali.
+
+### Q-075 — O lembrete numa missão com "aprovar antes"?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O lembrete a um contato (DEC-031) só existe no
+orçamento (`ml.contatos_para_lembrar`) e é iniciativa dela. Numa missão com "aprovar antes", não está escrito se ele
+passa pela aprovação do lote.
+
+**Sugestão:** passa: na missão com "aprovar antes", todo texto por iniciativa dela espera o "pode".
+
+### Q-076 — O código do "esquecer" também por e-mail, com o número fora?
+
+Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O código do "esquecer" pedido pelo Projeto vai ao
+Jean no aviso `esquecer_pedido` (DEC-142). Hoje, com o número dela fora do ar ou com o envio pelo WhatsApp falhando, o
+30 manda esse aviso pelo e-mail do Resend, como qualquer aviso (`ml.canal_do_aviso`), com o código dentro.
+
+**Sugestão:** o 30 não manda o `esquecer_pedido` por e-mail (o e-mail é menos protegido que o WhatsApp do Jean): o
+"esquecer" pelo Projeto espera o número voltar, e ela diz isso ao Jean. É uma mudança de código, num PR depois da
+resposta.
+
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -98,12 +183,12 @@ aceitar valor continuam com o Jean.
 - Q-015 → DEC-032 ("é pra quem?")
 - Q-016 → DEC-042 (o gatilho: o primeiro SQL do Toada; substituída pela DEC-065)
 - Q-017 → DEC-043 (o Projeto lê pelo Supabase só de leitura; substituída pela DEC-066)
-- Q-018 → DEC-044 (os conectores no Projeto)
+- Q-018 → DEC-044 (os conectores no Projeto; substituída pela DEC-057)
 - Q-019 → DEC-046 (o e-mail de reserva)
 - Q-020 → DEC-047 (o segredo do webhook)
 - Q-021 → DEC-048 (a Evolution v2.3.8)
 - Q-022 → DEC-049 (os testes com o segundo número do Jean)
-- Q-023 → DEC-044 (as ferramentas de escrita liberadas)
+- Q-023 → DEC-044 (as ferramentas de escrita liberadas; substituída pela DEC-057, que as desligou)
 - Q-024 → DEC-050 (os segredos em variáveis do Dokploy)
 - Q-025 → DEC-051 (a OpenAI no n8n; depois, a DEC-055 deixou a OpenAI só no áudio, e a DEC-069 a fez reserva)
 - Q-026 → DEC-062 (a chave do Resend pelo chat, uma vez)
@@ -130,7 +215,7 @@ aceitar valor continuam com o Jean.
 - Q-047 → DEC-103 (o lead)
 - Q-048 → DEC-103 (sem o "Não me Ligue")
 - Q-049 → DEC-103 (quem cai na secretária)
-- Q-050 → DEC-102 (a Google Agenda do Jean)
+- Q-050 → DEC-102 (a Google Agenda do Jean; a agenda saiu do n8n pela DEC-114)
 - Q-051 → DEC-103 (o comando de lembrete)
 - Q-052 → DEC-103 (começar sem a lista de contatos)
 - Q-053 → DEC-103 (o Projeto escreve, o Jean manda ao orquestrador)

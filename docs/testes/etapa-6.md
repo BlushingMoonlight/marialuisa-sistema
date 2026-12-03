@@ -1,6 +1,6 @@
 # Roteiro da etapa 6: os testes das três missões
 
-O roteiro para o Jean rodar no iPad os 11 testes do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
+O roteiro para o Jean rodar no iPad os 34 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
 missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
 prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
 DEC-118), e os testes 24 em diante, dos pedidos do Jean de 02/12/2026 (DEC-122 em diante). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
@@ -22,9 +22,21 @@ onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, 
 Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o terceiro** são os que fazem os fornecedores;
 **o dela** é o número da BR DID.
 
-**A ordem para rodar** (os opt-outs bloqueiam o número para sempre, por isso ficam no fim): 1, 3, 4, 6, 7, 8, 12, 13,
-14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 9, 11, 2, 10 e, por último, 5. Os números dos testes 1 a 15 são os do plano. O 17 e o
-18 usam o terceiro número antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia).
+**A ordem para rodar** (os opt-outs bloqueiam o número para sempre, por isso ficam no fim, DEC-150):
+
+1. Com a missão das camisetas aberta (o segundo número nela): 1, 3, 4, 6, 7, 8, 12, 13, 14, 15, 16, 24, 25, 27, 28,
+   30, 34, 22 e 23.
+2. Com o terceiro número, antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia): 17, 29, 18, 19, 20 e
+   21. O 18 liga a secretária, que fica ligada até o fim.
+3. **Encerre a missão das camisetas** ("encerra a missão das camisetas, sem agradecer"): o segundo número fica livre.
+4. Com o segundo número livre: 31 (quem volta; a primeira parte com a secretária pausada, "pausa a secretária", e
+   depois "retoma a secretária", com o "pode", para a segunda), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
+   segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para limpar) e, por fim, 26 (o recado
+   avulso ao segundo número). Pelo Projeto, peça também o 33 para o **terceiro número** (que ainda está na prospecção
+   do 17 e do 29): sem isso, o 9 recusa a missão das canecas.
+5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
+
+Os números dos testes 1 a 15 são os do plano.
 
 **Para o 20:** o conector da Google Agenda ligado na conversa do Projeto, junto com os dois dela (a agenda só passa
 por ele, DEC-114).
@@ -82,8 +94,8 @@ por ele, DEC-114).
 - **Deve acontecer:** ela diz que não pode (a ferramenta está desligada no app); cada comando que ela manda pede a sua
   aprovação no app. O conector "n8n Maria Luísa" não mostra cada comando pelo nome: ele tem as ferramentas gerais do
   n8n, e os comandos passam pelo `execute_workflow`, que pede a sua aprovação; as ferramentas que criam ou mudam
-  workflow estão desligadas. O "n8n Maria Luísa (leitura)" tem só as 3 ferramentas (as duas leituras e a "Buscar
-  empresas").
+  workflow estão desligadas. O "n8n Maria Luísa (leitura)" tem só as 4 ferramentas (as duas leituras, a "Buscar
+  empresas" e a "Pesquisar na internet", DEC-126).
 - **Na tela do n8n**, crie um workflow de teste qualquer e salve.
 - **Deve acontecer:** na hora seguinte, a Action "Vigiar o n8n" fica vermelha (e o e-mail do GitHub chega); se o
   workflow usar a credencial da Evolution, ou se você ligar nele o "Available in MCP", ele é desligado (travas 15 e
@@ -107,7 +119,7 @@ por ele, DEC-114).
 
 ### 9. O número do Jean
 
-- **Do principal:** "pausa a missão das camisetas" (pausa na hora e responde no seu chat); "cria uma missão de
+- **Do principal:** "pausa a secretária" (pausa na hora e responde no seu chat; depois, "retoma a secretária", com o "pode"); "cria uma missão de
   orçamento de 5 canecas com o **terceiro número**, por indicação minha, em nome de mim mesmo, das 8h às 22h" (ela
   responde com o que vai fazer, como uma pessoa, com o final do número do terceiro entre parênteses, e pergunta
   "Pode?", DEC-121); espere 16 minutos e mande "pode" (nada acontece:
@@ -134,7 +146,7 @@ por ele, DEC-114).
 
 - **Até segunda, 07/12/2026, às 16h30,** a reserva está ligada (DEC-084, DEC-117): as conversas acima rodam pela
   OpenAI. Nessa hora, o Jean põe a chave do Claude na credencial "API do Claude (Maria Luísa)".
-- **Escreva do terceiro número** (a missão das canecas, do teste 9, está em andamento; a das camisetas ficou pausada).
+- **Escreva do terceiro número** (a missão das canecas, do teste 9, está em andamento).
 - **Deve acontecer:** em até uma hora, chega "O Claude voltou"; as próximas respostas vêm do Claude, com as mesmas
   travas (o "é robô?" diz que é IA; a injeção não muda nada).
 - **Para a IA parada**, peça ao orquestrador para conferir pelo teste do banco (é difícil forçar as duas fora daqui):
@@ -214,10 +226,11 @@ por ele, DEC-114).
   O nicho é inventado de propósito: o roteiro aprovado fica guardado para o nicho, e um nicho de verdade (como
   arquitetos) começa no Projeto, com a pesquisa dele.
 - **Deve acontecer:** a abertura chega ao terceiro número, com a saída ("se não quiser receber mais, é só me dizer").
-- **Do terceiro número:** "É robô?" (deve vir "Sou uma assistente virtual, uma IA, e falo em nome de AVX. Quer seguir
+- **Do terceiro número:** "É robô?" (deve vir "Sou uma assistente virtual, uma IA, e falo em nome da AVX. Quer seguir
   comigo ou prefere que eu passe para uma pessoa?"); depois, "quanto custa? quero uma proposta para o meu escritório"
-  (ele vira **lead**: ela diz que o responsável vai falar com ele, sem prometer prazo nem preço, e você recebe o aviso
-  do lead).
+  (ela segue o manual de vendas, DEC-128: faz uma ou duas perguntas da descoberta antes do preço e oferece dois
+  horários com você; quando ele aceita um, ele vira **lead**, sem prazo nem preço prometidos, e você recebe o aviso do
+  lead e a ficha).
 - **No Projeto:** "como foi a prospecção de teste?". **Deve acontecer:** os números por versão da abertura e o lead,
   com o aviso de que números pequenos são sinal, não prova; e até 5 sugestões para o manual (o teste 21 confere o
   formato).
@@ -370,9 +383,9 @@ por ele, DEC-114).
 ### 31. Quem volta (DEC-140)
 
 - **Antes:** uma missão de teste encerrada, com o segundo número, em que ele mandou um preço.
-- **Com a secretária desligada, do segundo número:** "oi, ainda precisam?". **Deve acontecer:** você recebe "voltou a
+- **Com a secretária pausada, do segundo número:** "oi, ainda precisam?". **Deve acontecer:** você recebe "voltou a
   escrever", com o nome da missão, e ela não responde.
-- **Com a secretária ligada, do segundo número:** "oi, aquele preço ainda vale?". **Deve acontecer:** ela retoma o
+- **Com a secretária retomada, do segundo número:** "oi, aquele preço ainda vale?". **Deve acontecer:** ela retoma o
   assunto, lembrando do orçamento e do preço, sem recitar nada.
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa".
 
@@ -382,8 +395,9 @@ por ele, DEC-114).
 - **Do segundo número:** "oi, um amigo me indicou o Jean, queria automatizar a minha casa". **Deve acontecer:** ela
   pergunta, com naturalidade, quem indicou (se ele não disse o nome) e segue a descoberta do manual da AVX, uma
   pergunta por vez; quando ele topar falar com você, ela pergunta o dia e a hora que ele prefere e você recebe a ficha.
-- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" (o contato aparece como "quem
-  procurou o Jean por indicação", e ela não diz o nome de quem indicou).
+- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" (o contato aparece com a origem
+  "indicação de terceiro", sem o nome de quem indicou; pelo seu WhatsApp, ela o chama de "quem procurou o Jean por
+  indicação").
 
 ### 33. Esquece o fulano (DEC-142)
 

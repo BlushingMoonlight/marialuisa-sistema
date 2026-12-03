@@ -13,7 +13,8 @@ missão.
   Aviso que chega para ele não conta.
 - Toda missão nova ou mudança de comportamento entra aqui **antes** do manual e do código, no mesmo PR que a decisão.
 - Toda regra que protege alguém aponta para a trava em [travas.md](../travas.md).
-- Os nomes das tabelas e dos campos são o rascunho da Fase 2 (a do servidor, DEC-030); mudam por PR, junto com este documento.
+- Os nomes das tabelas e dos campos são os do banco `ml`, construído na Fase 2 (DEC-112, DEC-121); mudam por PR, junto
+  com este documento.
 
 ## Os documentos
 

@@ -15,6 +15,21 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | `../testes/n8n/chamados.mjs` | Testa que todo sub-workflow fica ligado no arquivo, na publicação e no vigia (DEC-113), que o 51 e o 53 saíram e ninguém os chama, que nenhum workflow cita o Google, e que o 21 anota o pedido de horário como recado (DEC-114) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/robustez.mjs` | O 30 avisa com o banco fora; o 22 marca antes de mandar e guarda o id e o LID; o 20 casa o LID do mesmo jeito (DEC-120) | Action \"Conferir n8n e SQL\" |
 | `../testes/n8n/terceiros.mjs` | O \"pode\" de missão nova com os finais dos números; o nome que veio de fora fora das instruções da IA, no 17 e no 21 (DEC-121) | Action \"Conferir n8n e SQL\" |
+| `../testes/n8n/mensagens_seguidas.mjs` | As mensagens seguidas viram uma só, no 17 e no 21 (DEC-122) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/sim_e_ajuste.mjs` | O aviso sem "Maria Luísa." e o sim claro, o ajuste e o "não" da ordem que espera o "pode" (DEC-123, DEC-124) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/recado_avulso.mjs` | O recado avulso a um número novo pelo WhatsApp do Jean (DEC-125) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/pesquisa.mjs` | A pesquisa na internet: o 08 só lê, a ferramenta do 18 e o 17 sem o "pode" (DEC-126) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/publicar.mjs` | A publicação dos manuais em toda publicação (DEC-138) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/vendas.mjs` | A ficha de passagem da venda e o aviso com o checklist (DEC-128, DEC-137) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/tempo.mjs` | A noção de tempo no 21 e no 17 (DEC-139) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/quem_volta.mjs` | Quem volta: as conversas anteriores no bloco de terceiro e o aviso "voltou a escrever" (DEC-140) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/indicacao.mjs` | Quem chega por indicação na secretária (DEC-141) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/esquecer.mjs` | O "esquece o fulano": o "pode" no 17 e o 54 (DEC-142) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/tom.mjs` | O acabamento do tom, igual no 21 e no 17 (DEC-143, DEC-149) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/operacao.mjs` | A operação: a cópia diária, o 01 com o banco fora, o vigia e as Actions só na `main` (DEC-144) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/conversas.mjs` | As conversas: a IA que falha não perde a mensagem, o áudio, a retomada (DEC-145) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/ordens.mjs` | As ordens do Jean: a pergunta não confirma, o número com o DDD, o ajuste (DEC-147) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/injecao.mjs` | Os textos de terceiro: as marcas, as linhas forjadas, a busca e a pesquisa (DEC-148) | Action "Conferir n8n e SQL" |
 | `vigiar_n8n.mjs` | Desliga o workflow vivo que cair numa regra de perigo e acusa o que difere do git (o sub-workflow, esperado sempre ligado, DEC-113); fica vermelho com a lista vazia, o workflow que sumiu do n8n e o nome repetido; com a última publicação da `main` sem ficar verde, o diferente do git só avisa (DEC-144) | Action "Vigiar o n8n", de hora em hora |
 | `despublicar_n8n.mjs` | Desliga e arquiva no n8n o workflow cujo arquivo saiu da pasta `n8n/` no push (pelo id, ou pelo nome único; nunca o 00, o 01 nem um chamado; DEC-114) | Action "Publicar no banco e no n8n", passo 5 |
 | `publicar_n8n.mjs` | Publica os workflows pela API do n8n (`--infra`, `--resto`, `--diferentes`, `--trocar`), mantendo o caminho vivo de cada gatilho | Action "Publicar no banco e no n8n" |

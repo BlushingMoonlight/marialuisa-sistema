@@ -97,8 +97,9 @@ escrita). O que muda:
 - **Sem emojis** nas mensagens dela; tom humano e natural de WhatsApp (DEC-007).
 - **Fechar, valor final e pagamento são sempre do Jean** (DEC-002); na RXSync, ela manda o link oficial com o preço
   público, e o valor final, o desconto e a exceção continuam do Jean (DEC-131).
-- **Opt-out na hora e para sempre**; origem de cada contato registrada (DEC-010); a hora que o Jean mandar ou, senão,
-  o horário de atendimento do contato (DEC-026).
+- **Opt-out na hora e para sempre**; origem de cada contato registrada (DEC-010); no que ela faz por iniciativa
+  própria, a hora que o Jean mandar ou, senão, o horário de atendimento do contato (DEC-026); a resposta, o recado e
+  o que o Jean manda saem na hora (DEC-097).
 - **Nenhuma mensagem sai antes do briefing fechado** (DEC-004).
 - **O manual nunca muda pelo que um contato escreveu**, só por correção do Jean, em PR (DEC-006).
 - **Só o token da instância dela na Evolution, nunca a chave geral.** A Evolution é própria, no projeto `ml` do
