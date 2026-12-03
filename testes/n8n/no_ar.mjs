@@ -35,8 +35,13 @@ caso('o 22 percebe na volta que ficou fora e avisa o Jean com o começo e o fim'
   const v = no('Avisar: fiquei fora').parameters.workflowInputs.value;
   assert.equal(v.evento, "={{ 'fora_do_ar' }}");
   const det = f => new Function('$json', 'return ' + v.detalhe.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, ''))({ f });
-  assert.equal(det({ de: '7h50', ate: '9h25', dias: 0 }), 'das 7h50 às 9h25');
-  assert.equal(det({ de: '23h10', ate: '6h05', dias: 1 }), 'desde 23h10 de um dia antes até 6h05');
+  assert.equal(w.connections['A cada minuto'].main[0][0].node, 'Ver se fiquei fora', 'não é o primeiro ramo: um erro nos outros pareceria queda');
+  assert.equal(det({ de: '7h50', ate: '9h25', dias: 0, na_fila: 0 }), 'das 7h50 às 9h25');
+  assert.equal(det({ de: '7h50', ate: '9h25', dias: 0, na_fila: 10 }), 'das 7h50 às 9h25 (10 mensagens esperavam na fila)');
+  assert.equal(det({ de: '23h10', ate: '6h05', dias: 1, na_fila: 1 }), 'desde ontem às 23h10 até hoje às 6h05 (1 mensagem esperava na fila)');
+  assert.equal(det({ de: '23h10', ate: '6h05', dias: 3, desde: '30', na_fila: 0 }), 'desde o dia 30 às 23h10 até hoje às 6h05');
+  for (const d of ['das 7h50 às 9h25 (10 mensagens esperavam na fila)', 'desde o dia 30 às 23h10 até hoje às 6h05'])
+    assert.equal(d.replace(/[^\p{L}\p{N} .:()_-]/gu, ''), d, 'a limpeza do 30 mudou o detalhe');
   // O texto do 30: o detalhe passa pela limpeza dele sem perder nada, e o aviso diz o que aconteceu.
   const w30 = JSON.parse(fs.readFileSync('n8n/30 - Avisos - Avisar o Jean.json', 'utf8'));
   const js = w30.nodes.find(x => x.name === 'Montar o aviso').parameters.jsCode;

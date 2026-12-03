@@ -34,6 +34,7 @@ BEGIN
   RETURN jsonb_build_object('avisar', true,
     'de', to_char(v_antes AT TIME ZONE 'America/Sao_Paulo', hm),
     'ate', to_char(now() AT TIME ZONE 'America/Sao_Paulo', hm),
+    'desde', to_char(v_antes AT TIME ZONE 'America/Sao_Paulo', 'FMDD'),
     'dias', (now() AT TIME ZONE 'America/Sao_Paulo')::date - (v_antes AT TIME ZONE 'America/Sao_Paulo')::date,
     'na_fila', v_fila);
 END

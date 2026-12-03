@@ -13,6 +13,7 @@ BEGIN
   ASSERT r->>'avisar' = 'true' AND r->>'de' ~ '^[0-9]{1,2}h[0-9]{2}$' AND r->>'ate' ~ '^[0-9]{1,2}h[0-9]{2}$' AND r ? 'na_fila', 'o buraco: ' || r::text;
   ASSERT r->>'de' = to_char((now() - interval '85 minutes') AT TIME ZONE 'America/Sao_Paulo', 'FMHH24"h"MI'), 'o começo em Brasília: ' || r::text;
   -- Avisa uma vez: a rodada seguinte já é normal.
+  ASSERT r->>'desde' ~ '^[0-9]{1,2}$' AND (r->>'dias')::int >= 0, 'o dia: ' || r::text;
   ASSERT ml.ver_se_fiquei_fora()->>'avisar' = 'false', 'avisou duas vezes';
 END
 $t$;

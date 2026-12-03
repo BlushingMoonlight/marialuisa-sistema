@@ -26,6 +26,9 @@ Próximo número livre: **DEC-173**.
   ligados; se não, fica vermelha, e o GitHub manda e-mail ao Jean. Só lê. **Risco aceito:** o agendamento do GitHub
   atrasa e às vezes pula (em 02 e 03/12, o vigia de hora em hora rodou uma vez pelo agendamento, e a cópia das 6h
   rodou às 7h52); é um aviso a mais, não um relógio. O aviso de dentro (o do 22) chega sempre, mas só na volta.
+- **O aviso vai sempre, também de madrugada:** o 22 roda dia e noite, e um reinício ou backup noturno de 15 minutos
+  ou mais também avisa. Se a Q-078 mostrar que é o backup da Hostinger, a escolha é mudar o horário dele ou guardar
+  o aviso noturno até de manhã, por decisão do Jean.
 
 ## DEC-171 — O esquecer só com o sim forte
 

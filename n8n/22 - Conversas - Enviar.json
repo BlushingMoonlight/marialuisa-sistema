@@ -13,7 +13,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Enviar (22)\n\nA cada minuto e na hora em que o 10, o 12 ou o 19 chamam (\"Enviar agora\", a ordem do Jean, DEC-097), até 5 mensagens da fila, da mais velha para a mais nova. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu nem para a ordem do Jean, DEC-093 e DEC-097), tira os sinais que ela não usa (ml.limpar_sinais, DEC-098) e confere pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: \"Uma de cada vez\" manda pela instância dela, com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos), e só depois passa à seguinte, para a ordem não trocar (\"Conferir antes de mandar\": a que vem depois de uma do mesmo contato que falhou nesta rodada espera, ml.antes_de_mandar); a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **reescrever**: a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu); o 21 escreve de novo, com a conversa atual.\n\nSem duplicata (DEC-120): a mensagem fica reservada antes de ir à Evolution (ml.reservar_envio); aceita, fica enviada com o id da Evolution e o LID do contato, embaralhado; recusada com resposta, volta à fila (retida na terceira); sem resposta (o tempo acabou) ou reservada há mais de 5 minutos, fica retida como envio incerto, e o Jean confere, em vez de sair de novo.\n\nFora do ar (DEC-172): a cada minuto, \"Ver se fiquei fora\" anota a rodada (ml.ver_se_fiquei_fora); se a anterior foi há 15 minutos ou mais, o n8n ou o banco esteve fora, e o Jean recebe o aviso fora_do_ar com o começo e o fim. O que estava na fila sai na volta, uma de cada vez, como sempre.",
+        "content": "## Enviar (22)\n\nA cada minuto e na hora em que o 10, o 12 ou o 19 chamam (\"Enviar agora\", a ordem do Jean, DEC-097), até 5 mensagens da fila, da mais velha para a mais nova. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu nem para a ordem do Jean, DEC-093 e DEC-097), tira os sinais que ela não usa (ml.limpar_sinais, DEC-098) e confere pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: \"Uma de cada vez\" manda pela instância dela, com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos), e só depois passa à seguinte, para a ordem não trocar (\"Conferir antes de mandar\": a que vem depois de uma do mesmo contato que falhou nesta rodada espera, ml.antes_de_mandar); a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **reescrever**: a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu); o 21 escreve de novo, com a conversa atual.\n\nSem duplicata (DEC-120): a mensagem fica reservada antes de ir à Evolution (ml.reservar_envio); aceita, fica enviada com o id da Evolution e o LID do contato, embaralhado; recusada com resposta, volta à fila (retida na terceira); sem resposta (o tempo acabou) ou reservada há mais de 5 minutos, fica retida como envio incerto, e o Jean confere, em vez de sair de novo.\n\nFora do ar (DEC-172): a cada minuto, antes de tudo (o primeiro ramo, para um erro nos outros não parecer queda), \"Ver se fiquei fora\" anota a rodada (ml.ver_se_fiquei_fora); se a anterior foi há 15 minutos ou mais, o n8n ou o banco esteve fora, e o Jean recebe o aviso fora_do_ar com o começo e o fim. O que estava na fila sai na volta, uma de cada vez, como sempre.",
         "height": 440,
         "width": 520
       }
@@ -679,7 +679,7 @@
       "typeVersion": 2.6,
       "position": [
         220,
-        760
+        -300
       ],
       "credentials": {
         "postgres": {
@@ -696,7 +696,7 @@
       "typeVersion": 2.2,
       "position": [
         440,
-        760
+        -300
       ],
       "parameters": {
         "conditions": {
@@ -731,7 +731,7 @@
       "onError": "continueRegularOutput",
       "position": [
         660,
-        760
+        -300
       ],
       "parameters": {
         "mode": "each",
@@ -746,7 +746,7 @@
           "value": {
             "evento": "={{ 'fora_do_ar' }}",
             "missao_id": "={{ '' }}",
-            "detalhe": "={{ ($json.f.dias > 0 ? 'desde ' + $json.f.de + ' de um dia antes até ' : 'das ' + $json.f.de + ' às ') + $json.f.ate }}"
+            "detalhe": "={{ ($json.f.dias > 1 ? 'desde o dia ' + $json.f.desde + ' às ' + $json.f.de + ' até hoje às ' : $json.f.dias === 1 ? 'desde ontem às ' + $json.f.de + ' até hoje às ' : 'das ' + $json.f.de + ' às ') + $json.f.ate + ($json.f.na_fila > 0 ? ' (' + $json.f.na_fila + (Number($json.f.na_fila) === 1 ? ' mensagem esperava' : ' mensagens esperavam') + ' na fila)' : '') }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -813,17 +813,17 @@
       "main": [
         [
           {
+            "node": "Ver se fiquei fora",
+            "type": "main",
+            "index": 0
+          },
+          {
             "node": "Pegar a fila",
             "type": "main",
             "index": 0
           },
           {
             "node": "Ver os envios presos",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Ver se fiquei fora",
             "type": "main",
             "index": 0
           }
