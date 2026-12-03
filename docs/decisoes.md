@@ -4,7 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-151**.
+Próximo número livre: **DEC-154**.
+
+## DEC-153 — A restauração da VPS já foi testada e volta
+
+03/12/2026. Resposta do Jean à Q-070. O Jean testou a restauração da VPS da Hostinger e ela volta: o passo 1.10 do plano
+da Fase 2 está cumprido, e a condição da DEC-067 para a primeira missão de verdade também. Não há passo a passo
+escrito da restauração da Maria Luísa: não é preciso. O que vale ao voltar de uma restauração continua (o "parar tudo"
+antes de qualquer envio, e o opt-out pedido depois da cópia é o risco aceito da DEC-067).
+
+## DEC-152 — Os segredos das Actions ficam nos segredos do repositório, sem Environment
+
+03/12/2026. Resposta do Jean à Q-069. Os segredos que as Actions usam (o token do n8n, o do deploy e os do banco)
+ficam nos segredos do repositório, sem um Environment do GitHub preso à `main`. **Risco aceito:** o segredo não está
+preso à `main` pelo próprio GitHub; o que segura é a regra das Actions de escrita só na `main` (DEC-144) e o repositório
+privado, em que só o Jean e as sessões dele escrevem.
+
+## DEC-151 — O Webhook do 20 só com o caminho como segredo
+
+03/12/2026. Resposta do Jean à Q-059. O 20 continua recebendo as mensagens da Evolution por um Webhook cujo único
+segredo é o caminho, longo e aleatório (DEC-047, DEC-071), sem um cabeçalho fixo a mais. **Risco aceito:** quem
+tivesse o caminho conseguiria forjar uma mensagem que parece vir de um contato (não do Jean: o papel do Jean é só do
+número exato dele, e as ordens passam pelo "pode", DEC-061, DEC-097). Se o caminho vazar, ele muda por PR e o Jean o
+troca no Bitwarden e na Evolution (trava 22).
 
 ## DEC-150 — A revisão ampla de 02/12/2026, 7: os documentos
 
@@ -91,7 +113,7 @@ Próximo número livre: **DEC-151**.
 - **O código do "esquecer"** cai depois de três tentativas erradas em 15 minutos (`codigo_bloqueado`).
 - **O número de fora do Brasil:** o 20 passa ao banco o número do WhatsApp com o "+", e o de fora é reconhecido. Antes,
   ela escrevia a um número estrangeiro e nunca ouvia a resposta nem o pedido de saída.
-- O caminho do Webhook do 20 como único segredo é a Q-059.
+- O caminho do Webhook do 20 como único segredo era a Q-059 (risco aceito na DEC-151).
 - Os testes `41_terceiros.sql` e `testes/n8n/injecao.mjs` conferem; os `pesquisa.mjs` e `tempo.mjs` procuram o
   registro no pedido.
 

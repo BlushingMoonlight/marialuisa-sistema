@@ -251,7 +251,9 @@ fixo e seguem só o token e a prova do GitHub) também são segredo: ficam só n
 um marcador, a cópia diária troca o caminho vivo pelo marcador antes de conferir, e o "Publicar" mantém o caminho que
 está no n8n (DEC-071). Nenhuma sessão copia um caminho visto pelo conector ou pela API para PR, Issue, log ou chat. O
 `verificar.mjs` reprova segredo escrito no repositório (item 20), e o `conferir_n8n.mjs` reprova, no git, caminho de
-gatilho que não seja o marcador, igual ao `webhookId` ou com parâmetro.
+gatilho que não seja o marcador, igual ao `webhookId` ou com parâmetro. O caminho do Webhook do 20 (o da Evolution) é o único segredo dele, sem
+cabeçalho a mais (risco aceito, DEC-151); os segredos das Actions ficam nos segredos do repositório, sem Environment
+(risco aceito, DEC-152).
 
 **23. Instrução separada do conteúdo** (DEC-045, DEC-121; OWASP: isolar e marcar o conteúdo de fora). No n8n, o pedido à
 API do Claude leva o manual e o briefing como instrução e a conversa dentro de um bloco marcado como conteúdo de terceiro,
