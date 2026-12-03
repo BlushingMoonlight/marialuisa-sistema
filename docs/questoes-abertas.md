@@ -10,11 +10,107 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-079**.
+Próximo número livre: **Q-090**.
 
 ## Em aberto
 
-Nenhuma no momento.
+### Q-079 — Quanto tempo o CRM guarda cada pessoa?
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 8). Hoje tudo sai 6 meses depois de a missão encerrar (DEC-025). O CRM vive
+mais que a missão, então precisa de um prazo próprio, que a LGPD pede curto e justificado (o legítimo interesse).
+
+**Sugestão:** o perdido sai 6 meses depois da perda; o ganho, 6 meses depois do ganho (o cliente vive no sistema do
+negócio); o "agora não", na data de voltar mais 6 meses sem resposta; e qualquer pessoa sem conversa há 12 meses sai.
+O "pare" e a lista do "não" ficam como hoje, só com o número embaralhado.
+
+### Q-080 — A cadência de retorno e o ritmo
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 4). Vale para quem respondeu e sumiu e para o retorno da proposta.
+
+**Sugestão:** até 3 retornos, em 2, 5 e 10 dias úteis depois da última mensagem dela. O terceiro é a última mensagem,
+que fecha sem pressão. Sem resposta, a oportunidade vira perdida ("sem resposta"). No máximo 10 retornos por dia no
+número dela, somados às mensagens a frio do dia, os mais quentes primeiro; sempre dentro da janela e do horário da
+empresa.
+
+### Q-081 — Retorno a quem nunca respondeu à abertura?
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 4). Hoje a prospecção não tem segundo toque a frio (DEC-104), por causa do
+risco de bloqueio do número.
+
+**Sugestão:** manter sem retorno a frio, salvo um retorno só, de 3 a 5 dias úteis depois, que o Jean ligue por missão
+ao criá-la ("com um retorno"). Desligado por padrão.
+
+### Q-082 — A oportunidade continua depois do fim da prospecção?
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seções 1 e 4). Hoje, quando a missão acaba, ela só responde uma vez, curto, a
+quem voltar (DEC-178).
+
+**Sugestão:** sim, para quem já está de "interessado" em diante. O fim da prospecção para só as mensagens a frio. A
+oportunidade aberta continua, com os retornos e o próximo passo, até ganho, perdido ou "agora não". A DEC-178
+continua valendo para quem não tem oportunidade aberta e para o orçamento.
+
+### Q-083 — Como o Jean conta pelo Projeto?
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 6). Pelo WhatsApp, o 17 já entende as ordens do Jean. Pelo Projeto, ela só
+roda os 10 comandos da lista fechada do ADR 0009.
+
+**Sugestão:** um 11º comando na lista fechada, "atualizar o CRM": só grava a etapa, o próximo passo e a nota de uma
+pessoa, e nunca manda mensagem. Precisa do ok do orquestrador, porque muda a lista do ADR 0009. Mudar o que vai para a
+pessoa continua pedindo o "pode".
+
+### Q-084 — Quem manda a proposta, e o que ela faz depois?
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seções 2 e 3).
+
+**Sugestão:** o Jean manda a proposta, do jeito dele, e conta a ela ("mandei a proposta para a clínica X"). Ela marca
+"proposta enviada" e, 3 dias úteis depois, faz o retorno: pergunta se a pessoa viu e se ficou alguma dúvida, sem
+negociar. O que for preço, desconto ou condição vai ao Jean na hora.
+
+### Q-085 — O que vai ao Jean na hora, no aviso do dia e no resumo?
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 5).
+
+**Sugestão:**
+- **na hora**, como hoje: lead, reunião marcada, "quer fechar", resposta à proposta e negociação;
+- **num aviso por dia útil, de manhã:** os passos do Jean que vencem no dia;
+- **no resumo**, quando ele pergunta e às segundas de manhã: os passos dele parados há 3 dias úteis, as oportunidades
+  sem atividade há 30 dias, o "agora não" sem data que fez 90 dias, os perdidos da semana e as possíveis empresas
+  repetidas.
+
+### Q-086 — Quando duas pessoas são a mesma empresa?
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 1). O mesmo número é sempre a mesma pessoa. Uma empresa pode ter vários
+números.
+
+**Sugestão:** a mesma empresa só pelo mesmo CNPJ, o mesmo site ou o mesmo endereço da busca, ou pelo Jean. Nome
+parecido não basta: ficam separadas, e ela pergunta no resumo. Duas pessoas da mesma empresa nunca recebem mensagem a
+frio na mesma rodada, e quem tem oportunidade aberta num negócio não entra numa prospecção nova dele.
+
+### Q-087 — O "agora não" sem data
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 4). Com data ("me chama em março"), ela volta na data, uma vez.
+
+**Sugestão:** sem data, ela não volta sozinha. Aos 90 dias, a pessoa sobe no resumo, e o Jean decide se ela manda uma
+mensagem.
+
+### Q-088 — A temperatura do lead
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 6). Uma operação pequena não tem dados para uma pontuação em número.
+
+**Sugestão:** três palavras (quente, morna, fria), por uma regra simples de etapa e de dias desde a última resposta:
+- **quente:** de lead a negociação, com resposta nos últimos 7 dias;
+- **morna:** interessado, proposta enviada, ou uma quente parada há mais de 7 dias;
+- **fria:** o resto, ou sem resposta há mais de 21 dias.
+
+A temperatura serve para ordenar o resumo e os retornos do dia, nunca para decidir sozinha ganho ou perda.
+
+### Q-089 — Os fornecedores do orçamento entram no CRM?
+
+Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 7). O caso da madeireira da missão da madeira é um fornecedor.
+
+**Sugestão:** sim, como pessoa (e empresa), com o histórico do que cotou: o quê, quando, o preço, o prazo, se respondeu
+e se ganhou a compra. Assim, a próxima missão de orçamento sabe quem respondeu bem. Sem funil de venda e sem retorno:
+o fornecedor só recebe mensagem dentro de uma missão de orçamento.
 
 ## Respondidas
 
