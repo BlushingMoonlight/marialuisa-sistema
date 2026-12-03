@@ -4,7 +4,75 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-197**.
+Próximo número livre: **DEC-202**.
+
+## DEC-201 — Os sistemas de agenda citados no manual do RXSync são os do site
+
+03/12/2026. Correção do Jean, pelo orquestrador. Ajusta a DEC-194, que continua valendo no resto: o "Simples Dental"
+sai do `manuais/negocio_rxsync.md`, porque o site não o cita. Ficam os que o site cita: com Clinicorp, iClinic,
+Doctoralia, Feegow, Amplimed, Clínica nas Nuvens ou outro sistema com página de agendamento, a assistente manda ao
+paciente o link de agendamento da própria clínica.
+
+## DEC-200 — Quem decide, pela Receita, sai
+
+03/12/2026. Resposta do Jean às Q-099, Q-100, Q-101 e Q-102: a busca de quem decide pelo cadastro de CNPJ da Receita (o CNPJ, os
+sócios e a atividade) não entra. A indicação pela própria empresa, na conversa (DEC-196), já resolve. Sai do fluxo
+(`docs/fluxo/mecanismos.md`), das questões e da ordem de construir; nenhum endereço novo entra na trava 26.
+
+## DEC-199 — A biblioteca de material
+
+03/12/2026. Respostas do Jean às Q-095, Q-096, Q-097 e Q-098, como sugerido:
+- **Os tipos e o tamanho:** PDF e imagem até 10 MB e vídeo até 16 MB, até 30 materiais.
+- **Onde:** no banco dela, fora do git, coberto pelo backup da VPS (DEC-067); nenhum serviço de arquivo de fora.
+- **Por onde:** o Jean guarda (o arquivo com a legenda: o negócio e do que é), lista e tira só pelo WhatsApp dele; só
+  o número dele guarda material (DEC-061); nenhum comando novo no MCP. No Projeto, a lista aparece na leitura.
+- **Quando cabe:** o manual de cada negócio lista os materiais e quando cada um cabe; ela manda uma vez por pessoa,
+  nunca na abertura a frio, sem o ok do Jean a cada envio, pela fila, com as travas de sempre.
+
+A construir no PR da biblioteca, com o fluxo em `docs/fluxo/mecanismos.md` (seção 3).
+
+## DEC-198 — A revisão das conversas pelo Projeto
+
+03/12/2026. Resposta do Jean à Q-094, que pediu ler mais do que a sugestão. Quando o Jean pede no Projeto ("revisa as
+conversas da semana"), o Projeto:
+- lê **todas** as conversas do período que o Jean disser (7 dias, se ele não disser), sem teto, em partes quando forem
+  muitas (conta quantas são, lê um pedaço, resume e segue, até o fim); o único limite é o da lista (os últimos 6 meses,
+  até 1000 conversas) e o da "Ler conversa" (as últimas 200 mensagens de cada contato);
+- aponta os erros (o que contrariou o manual), os sinais de IA do guia de tom (DEC-127), o que a pessoa não entendeu e
+  as aberturas que mais tiveram resposta;
+- propõe as mudanças nos manuais **em ordem de importância**, cada uma com o exemplo, sem nome nem número de ninguém;
+- com o ok do Jean, escreve o bloco para o orquestrador, como as sugestões do fim da missão (DEC-112); o manual só
+  muda por PR (DEC-006, trava 34).
+
+Para achar as conversas do período, a "Ler estado" ganha a lista das conversas dos últimos 6 meses (`conversas`: o
+número interno, a missão, as datas e as contagens, nunca o texto, o nome ou o número; `sql/057`), e o texto de cada
+uma vem pela "Ler conversa". Sem ferramenta nova; o 17 tira a lista antes de mandar o estado à IA dele. A rotina está
+no `manuais/projeto.md` (seção 13).
+
+## DEC-197 — A agenda real do Jean nas reuniões da prospecção
+
+03/12/2026. Respostas do Jean às Q-091, Q-092 e Q-093. A exceção já está no ADR 0009 do `saas-standards` (a agenda em
+iCal, só leitura); as travas 26, 32, 33 e 40 mudam com o código.
+- **A leitura (Q-091, Q-092):** um workflow só, o 09, lê o "endereço secreto no formato iCal" da agenda do Jean, sem
+  Google Cloud, sem OAuth e sem login, a cada 15 minutos, e guarda só o começo e o fim dos ocupados dos próximos 30
+  dias. O compromisso marcado como "disponível" e o de dia inteiro não ocupam. O título, a descrição e os convidados
+  nunca são guardados, e nada da agenda chega à IA das conversas nem a terceiros. Marcar e mudar compromisso continua
+  só pelo conector do Projeto (DEC-114). **Onde fica o endereço:** fora do git e do banco. A resposta do Jean foi
+  "como credencial do n8n", mas o segredo do endereço iCal está no próprio caminho do link, e o n8n não põe uma
+  credencial dentro do endereço; por isso ele fica numa variável do servidor no Dokploy (`ML_AGENDA_ICAL`), que só o
+  09 lê (o `regras_n8n.mjs` confere); o 09 não guarda execuções e, na falha, anota só o tipo e o código HTTP, nunca o
+  endereço. Como isso difere da resposta e da palavra do ADR 0009, a Q-103 pede o ok do Jean antes do PR da agenda.
+- **A conversa (Q-093):** ela **não oferece horários**. Depois do sinal de interesse (DEC-157), ela pergunta quando a
+  pessoa pode. Quando a pessoa diz um dia e uma hora, o servidor confere na agenda, sem a IA ver a agenda:
+  - **livre:** reserva o horário e avisa o Jean para confirmar; à pessoa, ela diz que confirma com o Jean;
+  - **ocupado:** diz que esse não dá e sugere o livre mais perto do que a pessoa pediu, dentro da disponibilidade do
+    Jean, ou pede outro quando não há livre perto. A disponibilidade (a faixa de reunião) nunca vai para a conversa.
+- **A reserva** vale até o Jean confirmar ou recusar, no máximo 2 dias úteis. Ninguém mais recebe o horário reservado.
+  Ela nunca vira compromisso sem o Jean.
+- Os manuais de vendas e de prospecção, que mandam oferecer dois horários do "pode dizer", passam a mandar perguntar
+  no PR da agenda, junto com o código (ajusta a DEC-157 só nisso); até lá, vale a DEC-157.
+
+A construir no PR da agenda, com o fluxo em `docs/fluxo/mecanismos.md` (seção 1).
 
 ## DEC-196 — Quem decide, indicado pela empresa na prospecção
 
@@ -46,7 +114,7 @@ disse com quem eram as propostas comerciais e passou o número da pessoa, e ela 
   manda nada a essas empresas sozinha: o Jean decide (um recado ou uma missão nova).
 - Aplicada no `sql/055`, no 22 (o "Ficou sem receber?"), no 30 (o aviso) e no 17 (a resposta do encerrar).
 
-## DEC-194 — O manual do RXSync com o texto do site, e o robô de atendimento
+## DEC-194 — O manual do RXSync com o texto do site, e o robô de atendimento (os sistemas citados, ajustados pela DEC-201)
 
 03/12/2026. Correções do Jean depois da prospecção dos dentistas de Blumenau (a missão 5), analisada pelo orquestrador.
 - **O manual do RXSync** (`manuais/negocio_rxsync.md`), com o texto do site:
@@ -644,7 +712,7 @@ o e-mail vai ao Jean na ficha de passagem, no próximo passo (DEC-137), pelo mes
 quem não chegou por indicação, vai no recado. Está no `manuais/vendas.md`, nos manuais dos dois negócios, nas regras
 do 21 e na trava 32.
 
-## DEC-157 — A frase sobre o Jean uma vez, e os dois horários depois do interesse
+## DEC-157 — A frase sobre o Jean uma vez, e os dois horários depois do interesse (os horários, ajustados pela DEC-197)
 
 03/12/2026. Resposta do Jean à Q-061 (a sugestão). Ajusta a DEC-128 e a DEC-130, que continuam valendo no resto.
 

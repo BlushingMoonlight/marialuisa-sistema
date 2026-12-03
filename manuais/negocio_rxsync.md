@@ -13,8 +13,9 @@ informa horário e valor e passa para a equipe tudo o que é clínico. A equipe 
 Serve para qualquer clínica ou consultório com hora marcada, dentista incluído (DEC-194). A agenda (o que o site diz):
 - vem pronta no painel do RXSync, em todos os planos: a assistente marca ali, e a recepção acompanha e marca também;
 - se a clínica usa Google Agenda ou Reservio, a assistente se conecta direto;
-- se usa Clinicorp, Simples Dental, iClinic ou outro sistema com página de agendamento, a assistente manda ao paciente
-  o link de agendamento da própria clínica, em vez de marcar ela mesma.
+- se usa Clinicorp, iClinic, Doctoralia, Feegow, Amplimed, Clínica nas Nuvens ou outro sistema com página de
+  agendamento, a assistente manda ao paciente o link de agendamento da própria clínica, em vez de marcar ela mesma
+  (DEC-201).
 
 Não prometa integração com nenhum outro sistema além desses dois; com o resto, é o link da própria clínica.
 

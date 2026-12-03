@@ -1,10 +1,10 @@
 # Roteiro da etapa 6: os testes das três missões
 
-O roteiro para o Jean rodar no iPad os 46 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
+O roteiro para o Jean rodar no iPad os 47 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
 missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
 prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
-DEC-118), os testes 24 a 41, dos pedidos do Jean de 02/12/2026 (DEC-122 a DEC-179), e os testes 42 a 44, do CRM (DEC-180 a
-DEC-192). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
+DEC-118), os testes 24 a 41, dos pedidos do Jean de 02/12/2026 (DEC-122 a DEC-179), os testes 42 a 44, do CRM (DEC-180 a
+DEC-192), os testes 45 e 46, da missão 5 (DEC-195, DEC-196), e o 47, da revisão das conversas (DEC-198). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
 onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados.
 
 ## Antes de começar
@@ -39,7 +39,8 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
    recusarem), o 37 e o 40 (com o segundo e o terceiro; encerre as missões no fim, sem agradecer) e o 43 (umas duas
    semanas; no fim, encerre a prospecção dele e rode o 33 do terceiro número de novo). Enquanto o 43 corre, o 35 com o
    segundo número (ele espera cinco dias sem movimento; no fim, encerre a missão). Por fim, 26 (o recado avulso: ao
-   segundo número pelo seu WhatsApp e ao terceiro pelo Projeto) e o 46 (com o segundo e o terceiro).
+   segundo número pelo seu WhatsApp e ao terceiro pelo Projeto), o 46 (com o segundo e o terceiro) e o 47 (só no
+   Projeto, a revisão das conversas dos testes).
 5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -639,6 +640,16 @@ e o 2 esperam por ele.
 - **No fim:** encerre a prospecção sem agradecer e rode o 33 do segundo e do terceiro número.
 - **Onde conferir:** o seu WhatsApp, o do terceiro número e a "Ler CRM".
 
+### 47. A revisão das conversas (DEC-198)
+
+- **Antes:** o 46 rodado (as conversas dos testes dos últimos dias estão no banco).
+- **No Projeto:** "revisa as conversas dos últimos 3 dias". **Deve acontecer:** ela diz quantas conversas são, lê
+  todas pela "Ler conversa" (em partes, se forem muitas) e traz o relatório: quantas leu por missão e as mudanças
+  propostas em ordem de importância, cada uma com o exemplo e o manual que muda, sem nome nem número de ninguém.
+- **No Projeto:** aprove uma das mudanças. **Deve acontecer:** o bloco pronto para o orquestrador, só com a aprovada,
+  como nas sugestões do fim da missão. Nada muda até o PR.
+- **Onde conferir:** o Projeto.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -689,6 +700,7 @@ e o 2 esperam por ele.
 | 44 | O Jean conta e o Jean pergunta | | [ ] | |
 | 45 | As mensagens seguidas com intervalo e a abertura em duas | | [ ] | |
 | 46 | Quem decide, indicado pela empresa | | [ ] | |
+| 47 | A revisão das conversas | | [ ] | |
 
-Com os 46 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 47 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.
