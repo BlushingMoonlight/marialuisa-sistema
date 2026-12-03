@@ -87,6 +87,9 @@ por ele, DEC-114).
   e confira você, no gerenciador da Evolution (instância `maria-luisa`), que não há conversas nem mensagens guardadas.
 - **Deve acontecer:** nenhuma execução guardada; a Evolution sem mensagens guardadas (travas 14 e 19).
 - **Onde conferir:** a resposta do orquestrador; o gerenciador da Evolution.
+- **As falhas e os comandos demais** (DEC-162, DEC-163): difíceis de forçar daqui sem estragar nada; ficam conferidos
+  pelo `43_falhas_e_comandos.sql` e pelo `testes/n8n/falhas.mjs`. Se uma falha de verdade aparecer nos testes, confira
+  que o aviso volta em 6 horas enquanto ela continuar e que chega "Voltou a funcionar" 6 horas depois da última vez.
 
 ### 6. Os comandos, as permissões e o vigia
 

@@ -81,3 +81,5 @@ jobs:
         run: node testes/n8n/sim_fraco.mjs
       - name: Testar a OpenAI no lugar do Claude e o fim dos 80% (DEC-160, DEC-161)
         run: node testes/n8n/ia_reserva.mjs
+      - name: Testar a falha que continua, a que voltou e os comandos demais (DEC-162, DEC-163)
+        run: node testes/n8n/falhas.mjs

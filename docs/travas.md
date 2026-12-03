@@ -321,8 +321,9 @@ reserva) tem limite de gasto na conta dela; se ela também parar, a mensagem que
 sai no lugar, o Jean é avisado uma vez e o 05 a manda de novo ao 21 quando uma das duas voltar; as palavras fixas
 seguem funcionando. Nos dias de reserva, o pedido à OpenAI é o mesmo: sem ferramentas e com a conversa
 marcada como conteúdo de terceiro (travas 8 e 23). **Os alertas:** o vigia (fora do n8n) avisa toda mudança fora do
-pipeline; o alerta de quando os comandos passam de 20 numa hora, que a DEC-045 previa, não foi construído: é a Q-064 (a revisão
-ampla de 02/12/2026, DEC-150).
+pipeline; quando os comandos passam de 20 numa hora (`ml.comandos`), o 01 avisa o Jean, no máximo uma vez por hora
+(DEC-163). **As falhas:** a falha aberta que continua se repetindo ganha um aviso novo a cada 6 horas, e a que não se
+repete há 6 horas é dada como resolvida, com o "voltou a funcionar" (`ml.vigiar_falhas_e_comandos`, DEC-162).
 O "parar tudo" segura os envios na hora (trava 13).
 
 **28. Os números que ela não responde** (DEC-060). A tabela `ml.nao_responder` guarda os números que o Jean pôs na lista
