@@ -214,7 +214,7 @@ Uma frase, no WhatsApp (o 17) ou no Projeto, vira o comando 60. Ele só anota, n
 | O Jean diz | O que o comando grava |
 | --- | --- |
 | "a clínica X fechou" | Ganho; o acompanhamento fecha |
-| "a reunião com a Y foi boa, manda proposta" | Reunião feita; o próximo passo do Jean, a proposta |
+| "a reunião com a Y aconteceu" e, numa segunda mensagem, "o próximo passo com a Y é mandar a proposta" | Reunião feita; depois, o próximo passo do Jean (uma coisa por mensagem) |
 | "mandei a proposta para a Z" | Proposta enviada; o retorno da proposta (DEC-186) |
 | "a W não quer, achou caro" | Perdido, motivo preço |
 | "a V pediu para falar em fevereiro" | Agora não, com a data |
