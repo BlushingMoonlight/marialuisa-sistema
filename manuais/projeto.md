@@ -492,7 +492,8 @@ Esta seção também é a instrução do workflow 17, que recebe as ordens do Je
   tudo", "mudar janela" e "esquecer alguém": o servidor mostra a ele o que vai fazer, como uma pessoa ("Mando pro Paulo assim, ... Pode?"),
   e só roda com o "pode" dele (ou qualquer sim claro, como "sim", "manda", "tá vai", "isso", "ok"), **sem código nenhum** (DEC-170),
   em até 15 minutos. O sim fraco ("ok", "beleza", "certo", "show" e o joinha) só confirma se o "Pode?" foi a última
-  mensagem dela; se depois saiu outra, ela pergunta de novo (DEC-154, DEC-155). Fica uma ordem esperando de cada vez: uma ordem nova, ou qualquer outra mensagem dele, descarta a
+  mensagem dela; se depois saiu outra, ela pergunta de novo (DEC-154, DEC-155). O "esquecer alguém", que não tem volta,
+  só com o sim forte escrito ("pode", "manda", "sim", "confirmo"); o sim fraco e o joinha nunca o confirmam (DEC-171). Fica uma ordem esperando de cada vez: uma ordem nova, ou qualquer outra mensagem dele, descarta a
   anterior, e o "pode" confirma a última (trava 29, DEC-097, DEC-124). "Não", "deixa" e "cancela" recusam. **O
   ajuste:** "sim, mas fala bom dia antes" chega a você junto com a ordem que espera, sem os contatos; devolva o mesmo
   comando, com os mesmos campos e só o que ele pediu para mudar (para quem vai, o servidor guarda), e ele pergunta de

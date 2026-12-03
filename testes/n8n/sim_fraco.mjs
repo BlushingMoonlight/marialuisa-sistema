@@ -1,4 +1,4 @@
-// Teste: o sim fraco e o joinha (DEC-154, DEC-155). No 17, "ok", "beleza", "certo", "show" e o joinha são o sim fraco;
+// Teste: o sim fraco e o joinha (DEC-154, DEC-155); o esquecer só com o sim forte (DEC-171). No 17, "ok", "beleza", "certo", "show" e o joinha são o sim fraco;
 // o joinha, sozinho ou junto de um sim, é sempre fraco; o sim vai ao banco dizendo se é forte; o "perguntar de novo"
 // ganha a pergunta; a mensagem ao Jean é anotada depois de sair. No 20, a reação de joinha só vale do Jean.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/sim_fraco.mjs
@@ -39,6 +39,18 @@ caso('o sim fraco depois de outra mensagem: ela pergunta de novo; o fraco sem na
   assert.match(r[0].json.texto, /Isso foi para o que você me pediu antes, a mensagem que você pediu\? Se for, me manda um pode\./);
   assert.ok(!/:/.test(r[0].json.texto), 'dois-pontos na pergunta');
   assert.deepEqual(rodar(js, fraco, mk({ o: { ok: false, motivo: 'nada_esperando' } })), []);
+});
+caso('o esquecer só com o sim forte: o fraco e o joinha ganham o pedido do pode escrito (DEC-171)', () => {
+  const js = no(w17, 'Explicar o pode').parameters.jsCode;
+  for (const forte of [false, true]) {
+    const r = rodar(js, nome => ({ 'Ler a ordem': mk({ acao: 'confirmar', forte }) })[nome], mk({ o: { ok: false, motivo: 'so_sim_forte', comando: 'esquecer' } }));
+    assert.equal(r.length, 1);
+    assert.match(r[0].json.texto, /preciso que você escreva pode ou confirmo/);
+    assert.ok(!/:/.test(r[0].json.texto), 'dois-pontos no pedido');
+  }
+  const expr = no(w17, 'Anotar a mensagem ao Jean').parameters.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
+  const avaliar = (nos, json) => new Function('$', '$json', 'return ' + expr)(nome => nos[nome] || { isExecuted: false, first: () => ({ json: {} }) }, json);
+  assert.deepEqual(avaliar({ 'Conferir o pode': mk({ o: { ok: false, motivo: 'so_sim_forte' } }) }, { key: { id: 'Z' } }), ['true', 'Z'], 'o pedido do pode não contou como Pode?');
 });
 caso('a mensagem ao Jean é anotada depois de sair, sem o texto, e se era o "Pode?"', () => {
   assert.deepEqual(w17.connections['Mandar ao Jean'].main[0].map(x => x.node), ['Anotar a mensagem ao Jean']);

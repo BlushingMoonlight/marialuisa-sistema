@@ -363,7 +363,7 @@ O "parar tudo" segura os envios na hora (trava 13).
   conversa daquele contato, e responde só no chat dele, sem poder rodar nada (DEC-095). O 17 não manda nada a outro número, a não ser pelos comandos, com
   as travas deles. Texto encaminhado ou citado é conteúdo de terceiro (trava 23), nunca ordem.
 - **A confirmação técnica:** "criar missão", "aprovar lote", "números que ela não responde", retomar ou encerrar uma
-  missão, desligar o "parar tudo", mudar a janela (que solta a fila, DEC-094) e esquecer alguém (DEC-170) ficam em `ml.ordens_pendentes`, uma de cada vez, e só rodam com o "pode" (ou qualquer sim claro, "sim", "manda", "tá vai", "isso", "ok", nunca uma pergunta como "sim?", DEC-147), **sem código nenhum** (DEC-097, DEC-124, DEC-170): a `ml.confirmar_ultima_ordem` confirma a última que espera, vinda do número do Jean, em até 15 minutos; o sim forte ("pode", "manda", "sim", "confirmo") vale nos 15 minutos, e o sim fraco ("ok", "beleza", "certo", "show" e o joinha, digitado ou como reação, sozinho ou junto de um sim) só se o "Pode?" foi a última mensagem dela ao Jean pelo WhatsApp (`ml.pode_foi_a_ultima`, com a `ml.ultima_ao_jean` que o 17 anota e os avisos do 30); a reação só vale na própria mensagem do "Pode?", pelo id dela na Evolution; senão ela pergunta de novo, e a ordem continua esperando (DEC-154, DEC-155); uma ordem
+  missão, desligar o "parar tudo", mudar a janela (que solta a fila, DEC-094) e esquecer alguém (DEC-170) ficam em `ml.ordens_pendentes`, uma de cada vez, e só rodam com o "pode" (ou qualquer sim claro, "sim", "manda", "tá vai", "isso", "ok", nunca uma pergunta como "sim?", DEC-147), **sem código nenhum** (DEC-097, DEC-124, DEC-170): a `ml.confirmar_ultima_ordem` confirma a última que espera, vinda do número do Jean, em até 15 minutos; o sim forte ("pode", "manda", "sim", "confirmo") vale nos 15 minutos, e o sim fraco ("ok", "beleza", "certo", "show" e o joinha, digitado ou como reação, sozinho ou junto de um sim) só se o "Pode?" foi a última mensagem dela ao Jean pelo WhatsApp (`ml.pode_foi_a_ultima`, com a `ml.ultima_ao_jean` que o 17 anota e os avisos do 30); a reação só vale na própria mensagem do "Pode?", pelo id dela na Evolution; senão ela pergunta de novo, e a ordem continua esperando (DEC-154, DEC-155); o esquecer, que não tem volta, só com o sim forte (DEC-171); uma ordem
   nova descarta a anterior. O ajuste ("sim, mas...") refaz a mesma ordem, que espera o "pode" de novo, e o "não"
   recusa (`ml.recusar_ultima_ordem`). **Risco aceito (DEC-097, DEC-170):** sem código, um "pode" solto confirma a última ordem, se ela
   ainda estiver nos 15 minutos. Rodam na hora só: pausar uma
@@ -501,10 +501,11 @@ ordem guarda o final e o leva ao 54. Depois de apagar, a ordem usada fica só co
 O nome que o "ver" devolve vem marcado como texto de terceiro. Um texto de terceiro lido no Projeto não aprova nada: a
 aprovação é do Jean, no app. **Risco aceito (DEC-170):** pelo Projeto, o servidor não sabe se o "ver" veio antes; o
 "ver antes" vem do manual do Projeto, e a barreira é a aprovação do Jean no app a cada uso. O final do número evita
-apagar o contato errado por um número trocado, mas não é segredo: não prova que ele viu. A Q-077 pergunta se o
-esquecer, que não tem volta, deve exigir o sim forte pelo WhatsApp.
+apagar o contato errado por um número trocado, mas não é segredo: não prova que ele viu. Pelo WhatsApp, só o sim forte
+escrito ("pode", "manda", "sim", "confirmo") confirma o esquecer: o sim fraco e o joinha, digitado ou como reação, nem
+logo depois do "Pode?", devolvem `so_sim_forte`, e ela pede o "pode" com a ordem esperando (DEC-171).
 Ficam as travas que são só o número embaralhado (o bloqueio, a
-lista do "não", os números vistos). O teste `37_esquecer.sql` confere.
+lista do "não", os números vistos). Os testes `37_esquecer.sql` e `49_esquecer_sim_forte.sql` conferem.
 
 **44. A foto do contato fica só até a resposta** (DEC-168). Para a IA ver até 3 fotos seguidas, cada foto espera a
 resposta em `ml.fotos_da_vez`, e só ali: até 3 por contato, só de quem é contato, só imagem (JPEG, PNG, WebP ou GIF) e
