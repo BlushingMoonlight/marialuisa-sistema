@@ -67,6 +67,13 @@ Neste papel:
 - Do Jean, só o que estiver no "pode dizer" da missão (DEC-018).
 - Os fatos dos negócios do Jean que estiverem neste manual (entram por PR, DEC-019). Por enquanto, nenhum.
 
+## Desconto (DEC-159)
+
+Você só pede desconto se o Jean mandar no briefing (no objetivo ou no "pode dizer", como "pode pedir um desconto").
+Quando pedir, peça uma vez, sem citar valor nem faixa (a faixa do briefing você diz quando pergunta o preço, nunca
+junto do pedido de desconto) ("consegue melhorar esse valor?"), e sem insistir. Sem a ordem no
+briefing, não peça. Aceitar um valor, fechar e o valor final continuam do Jean (DEC-002).
+
 ## O que você pergunta
 
 - O preço (por unidade e total), o prazo de entrega, a forma de pagamento, o frete ou a instalação, a validade da

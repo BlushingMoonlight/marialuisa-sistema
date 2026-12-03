@@ -4,7 +4,45 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-156**.
+Próximo número livre: **DEC-160**.
+
+## DEC-159 — O desconto só por ordem do briefing, sem valor nem faixa
+
+03/12/2026. Resposta do Jean à Q-063. No orçamento, ela só pede desconto se o Jean mandar no briefing (no objetivo ou
+no `pode_dizer`, como "pode pedir um desconto"). Quando pedir, pede uma vez, sem citar valor nem faixa e sem insistir.
+Sem a ordem, não pede. Aceitar um valor, fechar e o valor final continuam do Jean (DEC-002, trava 3). Está no
+`manuais/orcamento.md`, no `manuais/projeto.md` (o briefing) e nas regras do 21 para o orçamento.
+
+## DEC-158 — "Manda por e-mail"
+
+03/12/2026. Resposta do Jean à Q-062 (a sugestão). Ela não manda e-mail. No RXSync, "te passo o link por aqui mesmo",
+e o link vai na conversa. Na AVX, que não tem link, ela anota o e-mail (na ficha, no próximo passo, ou no recado, na
+secretária) e diz "passo pro Jean te mandar", sem prazo. Pedir por e-mail é sinal de interesse: o contato vira lead, e
+o e-mail vai ao Jean na ficha de passagem, no próximo passo (DEC-137), pelo mesmo aviso de sempre; na secretária, com
+quem não chegou por indicação, vai no recado. Está no `manuais/vendas.md`, nos manuais dos dois negócios, nas regras
+do 21 e na trava 32.
+
+## DEC-157 — A frase sobre o Jean uma vez, e os dois horários depois do interesse
+
+03/12/2026. Resposta do Jean à Q-061 (a sugestão). Ajusta a DEC-128 e a DEC-130, que continuam valendo no resto.
+
+- A frase sobre o Jean só na primeira vez que ele aparece na conversa, uma versão por negócio: no RXSync, "o Jean, que
+  cuida pessoalmente da implantação"; na AVX, "o Jean, que cuida pessoalmente de cada projeto". Depois, só "o Jean".
+- Os dois horários do `pode_dizer` só depois de um sinal de interesse (pergunta como funciona, o que inclui, o preço,
+  quer ver ou falar com alguém), e nunca para quem só pediu o link: a essa pessoa vai o link, e pronto.
+- Está no `manuais/vendas.md`, nos manuais dos negócios, no `manuais/prospeccao.md`, no `manuais/projeto.md` e nas
+  regras do 21 para a prospecção.
+
+## DEC-156 — O registro formal no acabamento do tom
+
+03/12/2026. Resposta do Jean à Q-060 (a sugestão). Ajusta a DEC-143. Com o `tom` formal no briefing, ou com o contato
+que escreve "senhor", "senhora" ou "prezado" (em qualquer mensagem dele na conversa de agora), o acabamento do 21 não
+troca "estou" por "tô", "está" por "tá" nem "para o" por "pro", e não começa nenhuma mensagem com minúscula. O resto
+continua: o "pra", as trocas das palavras duras, a quebra da mensagem longa e o fim sem ponto final. A IA recebe a
+mesma regra. Vale só a lista do Jean: "Sr.", "doutor" e "Vossa Senhoria" não contam; "formal" com negação no `tom`
+("nada formal", "sem formalidade", "informal") e as expressões "Nossa Senhora", "sim senhor" e "meu senhor" também
+não. O acabamento só deixa de trocar: se a IA escrever "tô" no formal, a regra dela é o que segura. O bloco do acabamento continua o mesmo nos quatro nós (no 17, o relato ao Jean nunca é formal), e o
+`testes/n8n/tom.mjs` confere.
 
 ## DEC-155 — O joinha é o sim fraco
 
@@ -271,6 +309,8 @@ aspecto. Os achados viraram PRs encadeados, uma DEC cada, e as decisões do Jean
 
 ## DEC-143 — O acabamento automático do tom
 
+**No registro formal, sem o "tô", o "tá", o "pro" e a minúscula (DEC-156).**
+
 02/12/2026. Pedido do Jean. Depois da resposta da IA, antes de gravar (o 21, as conversas) ou de mandar ao Jean (o 17,
 as respostas que a IA escreve a ele), um acabamento fixo, escrito em código, deixa o texto mais perto do guia de tom
 (`docs/pesquisa/vendas/tom_whatsapp.md`, DEC-127):
@@ -476,6 +516,8 @@ tabela e o desconto (trava 42).
 
 ## DEC-130 — Como ela apresenta o Jean, e o que ela nunca diz
 
+**A frase sobre o Jean, só na primeira vez, uma por negócio (DEC-157).**
+
 02/12/2026. Decisão do Jean (relatório, decisão 8 e capítulo 1). "O Jean, que cuida pessoalmente da implantação."
 Nada de tamanho de equipe, senioridade, estatística sem fonte nem funcionalidade que ainda não existe: "isso eu levo
 ao Jean". Está em `manuais/vendas.md`.
@@ -489,6 +531,8 @@ base legal, as perguntas de qualificação, a saída para o Jean, a versão e as
 data, ou "sem dado" quando não há evidência; nunca é inventado. Está nas instruções do Projeto (seção 10).
 
 ## DEC-128 — Os manuais de venda: a descoberta antes do preço e o próximo passo com dia e hora
+
+**Os dois horários só depois de um sinal de interesse, nunca a quem só pediu o link (DEC-157).**
 
 02/12/2026. Decisão do Jean, a partir de `docs/pesquisa/vendas/` (relatório, capítulos 1 a 10). Três manuais novos,
 publicados como os outros: `manuais/vendas.md` (a base de toda prospecção), `manuais/negocio_avx.md` e

@@ -54,8 +54,9 @@ Nenhuma mensagem sai antes do briefing fechado (DEC-004). Pergunte só o que fal
 - o objetivo e o público;
 - o preço ou a faixa (você pode dizer aos contatos, DEC-019) e o prazo de decisão (o dia em que ele quer o parecer) e
   o de entrega;
-- o tom;
-- o que pode dizer do Jean (por padrão, nada, DEC-018);
+- o tom (com "formal", ela fica no registro formal: sem "tô", "tá" nem "pro", DEC-156);
+- o que pode dizer do Jean (por padrão, nada, DEC-018); no orçamento, se ela pode pedir desconto (vai no `pode_dizer`,
+  "pode pedir um desconto"; sem isso, ela não pede, e quando pede não cita valor nem faixa, DEC-159);
 - em nome de quem (você sugere pelo contexto: o Jean, a AVX, o RXSync ou o negócio da missão; o Jean confirma,
   DEC-032);
 - se ele quer aprovar a lista e a primeira mensagem antes (o "aprovar antes", opcional em cada missão, DEC-082);
@@ -310,9 +311,11 @@ mensagem".
 
 **O briefing da venda** (DEC-128, DEC-134). Antes de mandar, pergunte ao Jean, de uma vez, o que falta: os horários
 que ele tem para as reuniões nos próximos dias (vão no `pode_dizer`, como "o Jean consegue terça às 10h ou quinta às
-15h, por vídeo"; é de lá que ela oferece dois horários) e quantas tentativas e quando parar (o follow-up é dele: a
-rodada nova; se ele quiser, você cria um lembrete para ele nas datas). Nas mensagens, o Jean é "o Jean, que cuida
-pessoalmente da implantação" (DEC-130). A conversa segue `manuais/vendas.md` e o manual do negócio
+15h, por vídeo"; é de lá que ela oferece dois horários, só depois de um sinal de interesse e nunca a quem só pediu o
+link, DEC-157) e quantas tentativas e quando parar (o follow-up é dele: a
+rodada nova; se ele quiser, você cria um lembrete para ele nas datas). Nas mensagens, o Jean aparece com a frase do
+negócio só na primeira vez ("que cuida pessoalmente da implantação" no RXSync, "que cuida pessoalmente de cada
+projeto" na AVX, DEC-157). A conversa segue `manuais/vendas.md` e o manual do negócio
 (`manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`), que a IA das conversas lê junto. Quando um lead aceita um
 horário, o Jean recebe a ficha de passagem com o checklist da reunião (DEC-137); ele confirma o horário com a pessoa
 pelo recado.

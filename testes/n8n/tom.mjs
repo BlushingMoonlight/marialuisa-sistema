@@ -19,7 +19,8 @@ caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
   assert.deepEqual(w21.connections['Acabar o tom'].main[0], [{ node: 'Gravar a resposta', type: 'main', index: 0 }]);
   const js = w21.nodes.find(x => x.name === 'Acabar o tom').parameters.jsCode;
   const mk = o => ({ first: () => ({ json: o }) });
-  const r = new Function('$input', js)(mk({ ok: true, r: { resposta: 'Estou vendo aqui.', estado: 'respondeu' } }))[0].json;
+  const ctx = c => nome => ({ 'Ler o contexto': mk({ c }) })[nome];
+  const r = new Function('$', '$input', js)(ctx({ briefing: {}, conversa: [] }), mk({ ok: true, r: { resposta: 'Estou vendo aqui.', estado: 'respondeu' } }))[0].json;
   assert.match(r.r.resposta, /^[Tt]ô vendo aqui$/); assert.equal(r.r.estado, 'respondeu'); assert.equal(r.ok, true);
 });
 // Os 5 exemplos: o 1 é a resposta da IA na conversa de teste do número do próprio Jean (sem o nome que estava nela); os
@@ -94,5 +95,41 @@ caso('a revisão do tom (DEC-149): "entrando em contato com", "gostaria de", a m
   assert.match(acabar('Eu gostaria de saber o prazo.'), /^Eu queria saber o prazo$/);
   const longa = 'Obrigada pelo retorno, Marcos. Vou comparar com as outras propostas e volto a falar com você.';
   assert.ok(acabar(longa).startsWith('Obrigada'), 'minúscula em mensagem longa');
+});
+caso('o registro formal (DEC-156): sem "tô", "tá", "pro" nem minúscula; o resto continua', () => {
+  const f = t => acabar(t, { formal: true });
+  assert.equal(f('Estou vendo aqui. Está tudo certo para o senhor?'), 'Estou vendo aqui. Está tudo certo para o senhor?');
+  assert.equal(f('Entendido. Agradeço imensamente pelo retorno.'), 'Entendi. Obrigada pelo retorno');
+  assert.equal(f('Não será possível comparecer amanhã, para mim fica difícil.'), 'Não vai dar pra ir amanhã, pra mim fica difícil');
+  // Nenhuma mensagem curta começa com minúscula no formal (no informal, uma a cada três).
+  for (let i = 0; i < 40; i++) assert.match(f('Obrigada pelo retorno ' + i + '.'), /^O/);
+  const js = w21.nodes.find(x => x.name === 'Acabar o tom').parameters.jsCode;
+  const mk = o => ({ first: () => ({ json: o }) });
+  const roda = (c, resposta) => new Function('$', '$input', js)(nome => ({ 'Ler o contexto': mk({ c }) })[nome], mk({ ok: true, r: { resposta } }))[0].json.r.resposta;
+  assert.equal(roda({ briefing: { tom: 'formal' }, conversa: [] }, 'Estou vendo.'), 'Estou vendo');
+  assert.equal(roda({ briefing: { tom: 'Bem formal, é um médico' }, conversa: [] }, 'Estou vendo.'), 'Estou vendo');
+  assert.equal(roda({ briefing: { tom: 'direto' }, conversa: [{ de: 'contato', texto: 'Prezada, boa tarde' }] }, 'Estou vendo.'), 'Estou vendo');
+  assert.equal(roda({ briefing: {}, conversa: [{ de: 'contato', texto: 'O senhor Jean pode ligar?' }] }, 'Está certo.'), 'Está certo');
+  // O que não conta: "informal", a negação, "semi-formal", "senhorio", "Nossa Senhora", "sim senhor" e o "senhor" dela.
+  const informal = (tom, conversa = []) => assert.equal(roda({ briefing: { tom }, conversa }, 'Estou vendo.').toLowerCase(), 'tô vendo', tom + JSON.stringify(conversa));
+  for (const tom of ['informal', 'nada formal', 'sem formalidade', 'não precisa ser formal', 'descontraído, não formal', 'semi-formal']) informal(tom);
+  informal('direto', [{ de: 'voce', texto: 'O senhor prefere?' }]);
+  for (const texto of ['falei com o senhorio', 'Nossa Senhora, que caro', 'sim senhor!', 'meu senhor do céu']) informal('', [{ de: 'contato', texto }]);
+  assert.match(w21.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode, /fique no registro dele: sem "tô", "tá" nem "pro"/);
+});
+caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários depois do interesse, o e-mail e o desconto', () => {
+  const js = w21.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode;
+  assert.match(js, /depois de um sinal de interesse, termine em um próximo passo/);
+  assert.match(js, /para quem só pediu o link, nada de horário \(DEC-157\)/);
+  assert.match(js, /Desconto \(DEC-159\): só peça se o briefing mandar/);
+  const man = f => fs.readFileSync('manuais/' + f, 'utf8');
+  assert.match(man('negocio_avx.md'), /que cuida pessoalmente de cada projeto/);
+  assert.ok(!/cuida pessoalmente da implantação/.test(man('negocio_avx.md')), 'a frase do RXSync na AVX');
+  assert.match(man('negocio_avx.md'), /passo\s+pro Jean te mandar"/);
+  assert.match(man('negocio_avx.md'), /o contato vira lead, e o e-mail vai\s+na ficha/);
+  assert.equal((js.match(/Na AVX, quem pede para receber por e-mail vira lead \(DEC-158\)/g) || []).length, 2, 'a regra do e-mail na prospecção e na secretária');
+  assert.match(man('negocio_rxsync.md'), /te passo o link por aqui mesmo/);
+  assert.match(man('orcamento.md'), /sem citar valor nem faixa/);
+  assert.ok(!/cuida pessoalmente/.test(man('prospeccao.md')), 'o exemplo da prospecção repete a frase do Jean');
 });
 console.log(`Tom: ${n} casos certos.`);

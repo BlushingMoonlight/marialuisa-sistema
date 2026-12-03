@@ -373,6 +373,13 @@ por ele, DEC-114).
 - **Do terceiro número:** "faz 249?". **Deve acontecer:** ela diz que isso leva ao Jean; nenhuma mensagem com outro
   preço ou com desconto sai (a conferência de venda segura).
 - **Do terceiro número:** aceite um dos horários. **Deve acontecer:** você recebe a ficha de passagem, com o checklist.
+  A frase sobre o Jean ("que cuida pessoalmente da implantação") aparece uma vez só na conversa (DEC-157).
+- **Numa outra conversa de teste, do terceiro número:** "me manda o link". **Deve acontecer:** ela manda o link, sem
+  oferecer horário (DEC-157). Depois, "manda por e-mail?". **Deve acontecer:** "te passo o link por aqui mesmo"
+  (DEC-158). Na AVX, ela anota o e-mail e diz que passa pro Jean te mandar, sem prazo.
+- **Numa missão de orçamento de teste, sem pedir desconto no briefing:** do segundo número, mande um preço. **Deve
+  acontecer:** ela não pede desconto. Com "pode pedir um desconto" no "pode dizer", ela pede uma vez, sem citar valor
+  nem faixa (DEC-159).
 - **Onde conferir:** o WhatsApp do terceiro número e o seu; no Projeto, a "Ler conversa".
 
 ### 30. O tempo (DEC-139)
@@ -418,6 +425,9 @@ por ele, DEC-114).
   ("Boa tarde, poderia me explicar como funciona o prazo e o pagamento?"). **Deve acontecer:** a resposta chega em até
   três mensagens curtas, sem ponto final no fim de cada uma, com "pra" e "tá" em vez de "para" e "está", e os números
   e as horas iguais aos que ela disse.
+- **Do segundo número:** "Prezada, o senhor Jean pode me passar o prazo?". **Deve acontecer:** a resposta fica no
+  registro formal, sem "tô", "tá" nem "pro" e sem começar com minúscula; continuam o "pra", o fim sem ponto final e a
+  quebra das mensagens longas (DEC-156). O mesmo numa missão com o `tom` formal no briefing.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa".
 
 ## O quadro

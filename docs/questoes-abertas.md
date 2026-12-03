@@ -14,43 +14,6 @@ Próximo número livre: **Q-077**.
 
 ## Em aberto
 
-### Q-060 — Com quem escreve formal, ela fica no registro formal?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-149). O acabamento troca "estou" por "tô", "está" por
-"tá" e "para o" por "pro" em toda resposta, mesmo com um médico que escreve "o senhor" ou com o `tom` formal no
-briefing. O guia de tom pede espelhar o registro de quem escreve.
-
-**Sugestão:** o 21 passa ao acabamento o `tom` do briefing e a última mensagem do contato. Com o `tom` formal, ou com
-quem escreve "senhor", "senhora", "prezado", ficam de fora o "tô", o "tá", o "pro" e a minúscula. Continuam o "pra", o
-ponto final, a quebra das mensagens longas e as trocas de palavra dura.
-
-### Q-061 — O aposto do Jean e os dois horários em toda resposta de venda?
-
-Da revisão ampla de 02/12/2026 (DEC-149). O manual de vendas manda dizer "o Jean, que cuida pessoalmente da
-implantação" e oferecer dois horários em toda conversa. Na simulação, isso soou como o molde de vendedor mais
-reconhecível. Além disso, "implantação" é palavra do RXSync e não da AVX.
-
-**Sugestão:**
-- o aposto só na primeira vez que o Jean aparece na conversa, com uma versão por negócio (na AVX, "que cuida
-  pessoalmente de cada projeto");
-- os dois horários só depois de um sinal de interesse, e não para quem só pediu o link.
-
-### Q-062 — O que ela faz com "manda por e-mail"?
-
-Da revisão ampla de 02/12/2026 (DEC-149). Os manuais não dizem nada, e a IA improvisa ("por e-mail eu não consigo"). Na
-AVX não há link para mandar.
-
-**Sugestão:** no RXSync, "te passo o link por aqui mesmo". Na AVX, anotar o e-mail no recado ou na ficha e dizer
-"passo pro Jean te mandar", sem prazo.
-
-### Q-063 — No orçamento, ela pode pedir desconto?
-
-Da revisão ampla de 02/12/2026 (DEC-149). O manual de orçamento não diz se ela pode pedir um preço melhor nem citar a
-faixa do briefing.
-
-**Sugestão:** pode pedir uma vez, citando a faixa do briefing ("tinha em mente até uns 16 mil"), sem insistir. Fechar e
-aceitar valor continuam com o Jean.
-
 ### Q-064 — O alerta de quando os comandos passam de 20 numa hora?
 
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A DEC-045 previa um aviso ao Jean quando os comandos passassem de 20 numa hora (trava 27), como sinal de injeção ou de engano. Ele não foi construído: hoje cada comando pede a aprovação do Jean a cada uso, e a contagem fica em `ml.comandos`.
@@ -185,6 +148,10 @@ resposta.
 - Q-057 → DEC-154 (o sim fraco só depois do "Pode?")
 - Q-058 → DEC-155 (o joinha é o sim fraco)
 - Q-059 → DEC-151 (o Webhook do 20 só com o caminho; risco aceito)
+- Q-060 → DEC-156 (o registro formal no acabamento)
+- Q-061 → DEC-157 (a frase sobre o Jean uma vez; os horários depois do interesse)
+- Q-062 → DEC-158 ("manda por e-mail")
+- Q-063 → DEC-159 (o desconto só por ordem do briefing)
 - Q-069 → DEC-152 (os segredos das Actions sem Environment; risco aceito)
 - Q-070 → DEC-153 (a restauração da VPS já testada)
 
