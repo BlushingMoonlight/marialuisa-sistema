@@ -74,7 +74,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual; reabrir não faz retorno sair na hora; a data que não vale é recusada; a nota sobre a pessoa tem até 120 letras, até 5 por pessoa e nunca dado sensível (`ml.comando_atualizar_crm`, `ml.nota_sensivel`, o 60, DEC-185) | banco, n8n | 2 |
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às segundas (o resumo só quando o Jean pede); nada vai à pessoa, e a leitura do CRM não grava (`ml.perguntas_do_dia`, `ml.ler_crm`, o 62, DEC-185, DEC-187) | banco, n8n | 2 |
 | 55 | A pessoa indicada pela empresa como quem decide só recebe com o ok do Jean ao lote, e só pelo número que a empresa escreveu na conversa (`ml.registrar_indicacao`, DEC-196) | banco, n8n | 2 |
-| 56 | A agenda do Jean: só o 09 lê o endereço secreto (a variável, só no código dele, num GET sem credencial) e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda nem a faixa; o horário que a pessoa pede é conferido pelo servidor e reservado até o Jean confirmar ou recusar pelo lote, no máximo 2 dias úteis; a confirmação só sai com o ok dele (`ml.conferir_horario`, `ml.reservar_horario`, DEC-197) | n8n, banco, Git | 2 |
+| 56 | A agenda do Jean: só o 09 lê o endereço secreto (a variável, só no código dele, num GET sem credencial) e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda, a faixa nem as exceções, que só o comando 55 grava (DEC-202); o horário que a pessoa pede é conferido pelo servidor e reservado até o Jean confirmar ou recusar pelo lote, no máximo 2 dias úteis; a confirmação só sai com o ok dele (`ml.conferir_horario`, `ml.reservar_horario`, DEC-197) | n8n, banco, Git | 2 |
 | 57 | A biblioteca: só o número do Jean guarda material, pela legenda, e tira só com o pode; até 30, PDF e imagem até 10 MB, vídeo até 16 MB, conferidos pelo conteúdo; ela manda cada material no máximo uma vez por pessoa (pelo número), só do negócio da conversa, só depois de a pessoa ter escrito (nunca na abertura a frio), só pela fila, como a parte seguinte da resposta; o arquivo só vai ao 22, nunca à IA nem à leitura (`ml.guardar_material`, `ml.materiais_da_conversa`, `ml.enfileirar_material`, DEC-199) | banco, n8n | 2 |
 
 ## Cada trava
@@ -167,7 +167,7 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que roda os 11 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+`execute_workflow`, que roda os 12 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
 leitura, com as 5 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
@@ -219,14 +219,14 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16, o 19, o 50, o 54 e o 60 (os 11 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
-o 54, "esquecer alguém", DEC-142; o 60, "atualizar o CRM", DEC-185; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
+workflows 10 a 16, o 19, o 50, o 54, o 55 e o 60 (os 12 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
+o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só cinco
 ferramentas (as três leituras, a do CRM com a DEC-185, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
 os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
-"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 11 comandos, e que o
+"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 12 comandos, e que o
 conector da leitura tem só as 5 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
@@ -304,7 +304,7 @@ como criar workflow (trava 25).
 ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permissões do conector "n8n Maria Luísa",
 ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
 pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`, **este em "pedir aprovação a
-cada uso"**: cada comando (os 10 a 16, o 19, o 50, o 54 e o 60) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
+cada uso"**: cada comando (os 10 a 16, o 19, o 50, o 54, o 55 e o 60) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
 "n8n Maria Luísa (leitura)" só tem as 5 ferramentas ("Ler estado", "Ler conversa", "Ler CRM", "Buscar empresas" e "Pesquisar na internet") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
@@ -650,14 +650,15 @@ tem o gatilho de tempo, o código, as decisões, o banco, essa leitura e o aviso
 e-mail), e o `regras_n8n.mjs` e o vigia conferem. Do arquivo sai só o começo e o fim de cada ocupado dos próximos 30
 dias; a `ml.gravar_agenda` recusa a leitura inteira se vier outra chave, e a tabela só tem as duas colunas. O 09 não
 guarda execuções e, na falha, anota só o tipo e o código HTTP, nunca o endereço. A conversa: a IA nunca vê a agenda
-nem a faixa de reunião do Jean (`ml.reuniao_config`); ela escreve as três respostas, e o servidor confere
+nem a faixa de reunião do Jean (`ml.reuniao_faixas`, `ml.reuniao_config`) e as exceções dele (`ml.reuniao_excecoes`),
+que só o comando 55, pelo Projeto, grava (DEC-202); ela escreve as três respostas, e o servidor confere
 (`ml.conferir_horario`) e escolhe uma. O horário livre fica reservado (`ml.reservar_horario`, um de cada vez, e
 ninguém mais recebe o mesmo), com a confirmação num lote **não liberado**: sai só com o "aprova o lote" do Jean; a
 recusa pede outro horário à pessoa; 2 dias úteis sem resposta vencem a reserva sem mandar nada e avisam o Jean. A
 reserva nunca vira compromisso na agenda (trava 32): a ficha de passagem só vai com o horário livre, e a "reunião
 marcada" do CRM só com o ok do Jean. O nó da leitura só tem as opções de tempo, redirecionamento e formato (nada de
 proxy); o código do 09, que vê o endereço, é conferido pela revisão do PR e pelo vigia (o publicado igual ao git). Os
-testes `64_agenda.sql` e `agenda.mjs` conferem.
+testes `64_agenda.sql`, `66_agenda_de_reuniao.sql`, `agenda.mjs` e `agenda_reuniao.mjs` conferem.
 
 **57. A biblioteca de material** (DEC-199; docs/fluxo/mecanismos.md, seção 3). Guardar: só o número do Jean (o 20
 descarta documento e vídeo de qualquer outro número antes de tudo, e o 17 só roda para ele), com a legenda "material

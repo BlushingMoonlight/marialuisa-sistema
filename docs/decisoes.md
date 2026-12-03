@@ -4,7 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-202**.
+Próximo número livre: **DEC-204**.
+
+## DEC-203 — O material também vai a quem volta depois do fim da missão
+
+03/12/2026. Resposta do Jean, pelo orquestrador, à pendência do PR da biblioteca (#89): **sim**. Na resposta a quem
+voltou depois do fim da missão (DEC-178) ou no acompanhamento (DEC-184), o material pode ir junto, quando o manual do
+negócio diz que cabe, uma vez por pessoa e nunca na abertura a frio, como em qualquer conversa (DEC-199). Já é assim
+desde o `sql/059`: o material herda a marca da resposta e sai com a missão encerrada (trava 57). No retorno do CRM
+(DEC-182), que é iniciativa dela, continua sem material.
+
+## DEC-202 — A agenda de reunião do Jean: a faixa por dia e as exceções pelo Projeto
+
+03/12/2026. Resposta do Jean à Q-104.
+- **A faixa padrão:** segunda e quinta, das 9h às 11h e das 13h30 às 20h; reunião de 30 minutos, marcada com pelo menos
+  2 horas de antecedência e até 30 dias à frente. A faixa passa a ser uma lista por dia da semana, com mais de um
+  horário no mesmo dia (`ml.reuniao_faixas`), no lugar do início e do fim únicos da DEC-197.
+- **O Jean cuida da agenda com ela, pelo Projeto:** muda a faixa padrão ("às sextas também, das 14h às 18h") e diz as
+  exceções de um dia ("quinta não posso", "dia 10 só de tarde", "na terça dá das 15h às 17h"). O Projeto traduz para um
+  dia e um horário exatos, confirma com o Jean e roda o comando **"mudar a agenda de reunião"**, o 12º da lista fechada
+  (workflow 55), com a aprovação a cada uso. Uma exceção é "não posso" (o dia inteiro ou um pedaço) ou "só neste
+  horário" (troca a faixa daquele dia, mesmo num dia fora dela); ela vence sozinha quando o dia passa.
+- **Quando o Jean não diz nada**, vale a faixa padrão, e a agenda do Google lida pelo iCal (o 09) continua sendo
+  conferida sempre: um horário só fica livre se estiver na faixa, sem exceção, sem compromisso na agenda e sem reserva.
+- A faixa e as exceções nunca vão à IA das conversas (trava 56); só o Projeto e o 17 as leem, na "Ler estado". As
+  reservas que já esperam o Jean não mudam com a faixa nova: o Projeto conta quantas ficaram fora.
+- O comando novo muda a lista fechada do ADR 0009; o orquestrador ajusta o ADR antes do Merge.
+
+Construída com o `sql/060` e o workflow 55, com o fluxo em `docs/fluxo/mecanismos.md` (seção 1) e a trava 56.
 
 ## DEC-201 — Os sistemas de agenda citados no manual do RXSync são os do site
 
@@ -81,7 +108,7 @@ Construída com o `sql/058` (a faixa de reunião, os ocupados, as reservas, a co
 agenda), o 21 (a IA escreve as três respostas, o servidor escolhe e reserva) e o 30 (os avisos "reuniao",
 "reuniao_vencida" e "agenda_sem_ler"), com a trava 56 e o fluxo em `docs/fluxo/mecanismos.md` (seção 1). A
 confirmação e a recusa são o "aprova o lote" e o "recusa o lote" de sempre (o comando 11): nenhum comando novo. A
-faixa de reunião começa como a Q-104 sugere, até o Jean responder.
+faixa de reunião começou como a Q-104 sugeria; a do Jean, por dia e com exceções, é a DEC-202.
 
 ## DEC-196 — Quem decide, indicado pela empresa na prospecção
 

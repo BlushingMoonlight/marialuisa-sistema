@@ -47,7 +47,7 @@ flowchart TD
   11, aqui ou no Projeto). Ele cola o endereço uma vez (o passo a passo abaixo).
 - **Como fica no servidor:** o 09 lê de 15 em 15 minutos e guarda só o começo e o fim (`ml.agenda_ocupados`); a IA
   escreve três respostas (a de quando dá, a de quando não dá com um horário perto, com `[HORARIO]`, e a de quando não
-  dá); o 21 confere (`ml.conferir_horario`, com a faixa de `ml.reuniao_config` e as reservas) e escolhe uma; o horário
+  dá); o 21 confere (`ml.conferir_horario`, com a faixa, as exceções e as reservas) e escolhe uma; o horário
   livre é reservado ao gravar (`ml.reservar_horario`), com a confirmação num lote que espera o ok do Jean, e o aviso
   "reuniao" vai com o número do lote. A recusa pede outro horário à pessoa; 2 dias úteis sem resposta vencem a reserva
   sem mandar nada, e o Jean recebe "Uma reserva caiu". Sem a agenda lida na última hora, ela reserva mesmo assim e o
@@ -57,9 +57,49 @@ flowchart TD
   variável, que só o 09 lê. O que é lido não fica nas execuções (trava 14), e, na falha, o 09 anota só o tipo e o
   código HTTP, nunca o endereço. A trava 32 ganha a reserva, que nunca vira compromisso sem o Jean. Tudo isso é a
   trava 56.
-- **Onde fica o endereço:** na variável `ML_AGENDA_ICAL` do servidor, que saiu vazia: o endereço entra depois do ok do
-  Jean à Q-103 e do ajuste do ADR 0009 (o n8n não põe uma credencial dentro do caminho do endereço). Vazia, o 09 só
-  vence as reservas.
+- **Onde fica o endereço:** na variável `ML_AGENDA_ICAL` do servidor, que saiu vazia. A resposta à Q-103 foi
+  "credencial do n8n", mas o n8n não põe uma credencial dentro do caminho do endereço; a Q-103 continua aberta com os
+  caminhos possíveis. Vazia, o 09 só vence as reservas e as exceções, e a conferência é só pela faixa.
+
+### A faixa de reunião e as exceções (DEC-202)
+
+**Para que:** o Jean cuida da agenda de reunião com ela, pelo Projeto: muda a faixa padrão e diz as exceções de um dia.
+Quando ele não diz nada, vale a faixa, e a agenda do Google continua sendo conferida.
+
+```mermaid
+flowchart TD
+  J["O Jean, no Projeto: quinta não posso / dia 10 só de tarde / às sextas também, das 14h às 18h"] --> T["O Projeto traduz para o dia e o horário exatos e lê a faixa de agora na Ler estado"]
+  T --> C["Confirma com o Jean: quinta, 10/12, o dia inteiro fora"]
+  C --> OK{"O Jean aprova o comando no app?"}
+  OK -->|"não"| NADA["Nada muda"]
+  OK -->|"sim"| CMD["O comando 55, mudar a agenda de reunião"]
+  CMD --> V{"O servidor confere: dia, horário, faixa que não se cruza"}
+  V -->|"não vale"| REC["Recusa com o motivo; o Projeto conta ao Jean"]
+  V -->|"vale"| G[("Grava a faixa inteira ou a exceção do dia")]
+  G --> R["O Projeto conta ao Jean o que mudou e quantas reservas que esperam por ele ficaram fora"]
+  PED["A pessoa pede um dia e uma hora"] --> F{"Cabe na faixa do dia, sem exceção que tire?"}
+  G --> F
+  F -->|"não"| FORA["Fora: ela sugere o livre mais perto ou pede outro"]
+  F -->|"sim"| AG{"Livre na agenda do Google e sem reserva?"}
+  AG -->|"sim"| LIV["Livre: reserva e avisa o Jean"]
+  AG -->|"não"| FORA
+  DIA["O dia da exceção passa"] --> VENCE[("A exceção sai, no 09")]
+```
+
+- **O que entra e sai:** entra o que o Jean diz no Projeto; sai a faixa nova ou a exceção, e o horário que o servidor
+  aceita ou não.
+- **O que lê e grava:** grava a faixa por dia da semana (`ml.reuniao_faixas`: o dia, o início e o fim; mais de um
+  horário no mesmo dia), a duração, a antecedência e até quantos dias (`ml.reuniao_config`) e as exceções
+  (`ml.reuniao_excecoes`: o dia, "não posso" ou "só neste horário", e o pedaço, quando há). Quem grava é só o comando
+  55. Lê na conferência de cada horário (`ml.horario_livre`) e na "Ler estado", para o Projeto.
+- **As regras do dia:** "só neste horário" troca a faixa daquele dia (e abre um dia fora da faixa); "não posso" tira
+  o dia inteiro ou o pedaço; o resto do dia segue a faixa. Depois disso, a agenda do Google e as reservas.
+- **Como vencem:** a faixa padrão não vence; a exceção sai quando o dia passa (o 09, a cada 15 minutos). Ela vale até
+  60 dias à frente.
+- **Mensagens do Jean:** uma para dizer a mudança e a aprovação do comando no app; o Projeto confirma o dia exato antes
+  ("a próxima quinta, 10/12?").
+- **Travas:** a faixa e as exceções nunca vão à IA das conversas nem a terceiros (trava 56); o comando nunca manda
+  mensagem; as reservas que já esperam o Jean não mudam sozinhas.
 
 **O passo a passo para o Jean copiar o endereço** (pelo navegador do iPad, na versão para computador do Google Agenda,
 porque o app não mostra essa opção):
@@ -132,7 +172,8 @@ flowchart TD
   listar (a lista vem da leitura, com o número de cada um); uma para tirar ("tira o material 3") e o "pode".
 - **Travas:** só o número do Jean guarda material (DEC-061); arquivo de outra pessoa nunca entra na biblioteca. O
   material sai só pela fila, com a janela e a conferência de saída, nunca na abertura a frio, e no máximo uma vez por
-  pessoa. Quando cabe é o manual do negócio que diz, em PR (DEC-006). A IA vê só o número, o nome e o tipo, nunca o
+  pessoa. Vale também na resposta a quem voltou depois do fim da missão (DEC-203); no retorno do CRM, que é
+  iniciativa dela, não. Quando cabe é o manual do negócio que diz, em PR (DEC-006). A IA vê só o número, o nome e o tipo, nunca o
   arquivo. Tudo isso é a trava 57.
 - **Como fica no servidor:** a tabela `ml.materiais` (`sql/059`); o 20 passa o arquivo do Jean ao 17, que guarda
   (`ml.guardar_material`) e tira (`ml.pedir_tirar_material`, com o pode); o 21 recebe a lista do que cabe
@@ -145,7 +186,7 @@ flowchart TD
 | # | Mecanismo | Servidor | Projeto | Travas | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 1 | A revisão das conversas | a lista das conversas na "Ler estado" (`sql/057`) | a rotina no `projeto.md` | nenhuma nova | feito |
-| 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito, com a variável vazia: o endereço entra depois da Q-103 e do ajuste do ADR 0009; a faixa, pela Q-104 |
+| 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito, com a variável vazia: o endereço entra depois da Q-103; a faixa e as exceções pelo Projeto (o comando 55, DEC-202) |
 | 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila (o 21 e o 22, `sql/059`) | a lista na leitura | a nova 57 | feito |
 
 ## Fontes

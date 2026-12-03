@@ -115,3 +115,5 @@ jobs:
         run: node testes/n8n/agenda.mjs
       - name: Testar a biblioteca de material (DEC-199)
         run: node testes/n8n/biblioteca.mjs
+      - name: Testar o comando da agenda de reunião (DEC-202)
+        run: node testes/n8n/agenda_reuniao.mjs

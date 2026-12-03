@@ -1,10 +1,11 @@
 # Roteiro da etapa 6: os testes das três missões
 
-O roteiro para o Jean rodar no iPad os 47 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
+O roteiro para o Jean rodar no iPad os 50 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
 missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
 prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
 DEC-118), os testes 24 a 41, dos pedidos do Jean de 02/12/2026 (DEC-122 a DEC-179), os testes 42 a 44, do CRM (DEC-180 a
-DEC-192), os testes 45 e 46, da missão 5 (DEC-195, DEC-196), e o 47, da revisão das conversas (DEC-198). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
+DEC-192), os testes 45 e 46, da missão 5 (DEC-195, DEC-196), o 47, da revisão das conversas (DEC-198), o 48, da agenda nas reuniões (DEC-197), o 49, da biblioteca
+(DEC-199), e o 50, da agenda de reunião pelo Projeto (DEC-202). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
 onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados.
 
 ## Antes de começar
@@ -41,7 +42,7 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
    segundo número (ele espera cinco dias sem movimento; no fim, encerre a missão). Por fim, 26 (o recado avulso: ao
    segundo número pelo seu WhatsApp e ao terceiro pelo Projeto), o 46 (com o segundo e o terceiro) e o 47 (só no
    Projeto, a revisão das conversas dos testes). O 48 depois do 29, com a agenda ligada, e o 49 (a
-   biblioteca) depois do 48, com o terceiro número.
+   biblioteca) depois do 48, com o terceiro número. O 50 (a agenda de reunião pelo Projeto) antes do 48.
 5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -688,6 +689,19 @@ e o 2 esperam por ele.
 - **Onde conferir:** o WhatsApp do terceiro número e o seu; no Projeto, a "Ler estado" mostra os materiais sem o
   arquivo.
 
+### 50. A agenda de reunião pelo Projeto (DEC-202)
+
+- **No Projeto:** "qual é a minha faixa de reunião?". **Deve acontecer:** segunda e quinta, das 9h às 11h e das 13h30
+  às 20h, reunião de 30 minutos.
+- **No Projeto:** "na próxima quinta não posso". **Deve acontecer:** ela confirma a data por extenso; com o seu ok e a
+  aprovação do comando no app, diz que a quinta saiu.
+- **No Projeto:** "na terça que vem dá das 15h às 17h". **Deve acontecer:** o mesmo, com a terça aberta só nesse
+  horário.
+- **No teste 48,** peça pelo terceiro número um horário na quinta da exceção. **Deve acontecer:** ela diz que esse
+  não dá e sugere outro; nenhum aviso de reunião.
+- **No Projeto:** "tira a exceção da quinta". **Deve acontecer:** a quinta volta à faixa.
+- **Onde conferir:** no Projeto, a "Ler estado" mostra a faixa e as exceções; nada disso aparece nas conversas.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -741,6 +755,7 @@ e o 2 esperam por ele.
 | 47 | A revisão das conversas | | [ ] | |
 | 48 | A agenda nas reuniões | | [ ] | |
 | 49 | A biblioteca | | [ ] | |
+| 50 | A agenda de reunião pelo Projeto | | [ ] | |
 
-Com os 49 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 50 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

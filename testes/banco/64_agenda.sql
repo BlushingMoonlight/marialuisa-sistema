@@ -26,6 +26,10 @@ BEGIN
   k2 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h2);
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '1 hour' WHERE contato_id IN (k, k2) AND direcao = 'saida';
 
+  -- Este teste usa uma faixa de segunda a sexta, das 9h às 18h (a faixa do Jean e as exceções são do teste 66).
+  DELETE FROM ml.reuniao_faixas;
+  INSERT INTO ml.reuniao_faixas (dia, inicio, fim) SELECT d, '09:00', '18:00' FROM generate_series(1, 5) d;
+
   -- Um dia útil daqui a pelo menos 3 dias, às 10h, e um sábado.
   dia := (now() AT TIME ZONE 'America/Sao_Paulo')::date + 3;
   WHILE extract(isodow FROM dia) > 5 LOOP dia := dia + 1; END LOOP;
