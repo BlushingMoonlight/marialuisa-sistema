@@ -71,7 +71,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu (`ml.mover_etapa_pela_conversa`, DEC-104, DEC-190) | banco | 3 |
 | 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa (`ml.no_crm_recente`, `ml.empresa_de_fora`, DEC-181, DEC-188) | banco | 3 |
 | 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, quem espera o Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
-| 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma ou várias pessoas, não grava e pergunta qual; a nota sobre a pessoa tem até 120 letras, até 5 por pessoa e nunca dado sensível (`ml.comando_atualizar_crm`, `ml.nota_sensivel`, o 60, DEC-185) | banco, n8n | 2 |
+| 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual; reabrir não faz retorno sair na hora; a data que não vale é recusada; a nota sobre a pessoa tem até 120 letras, até 5 por pessoa e nunca dado sensível (`ml.comando_atualizar_crm`, `ml.nota_sensivel`, o 60, DEC-185) | banco, n8n | 2 |
 
 ## Cada trava
 
@@ -588,10 +588,15 @@ Projeto, com a aprovação a cada uso, e pelo WhatsApp do Jean, que roda na hora
 CRM, pela `ml.comando_atualizar_crm`: a etapa (com `etapa_por = 'jean'`, que a conversa não desfaz, trava 51), o próximo
 passo, a data da reunião, a nota, parar ou voltar os retornos (sem bloquear o número), pausar ou voltar todos, e a mesma
 empresa. Nunca põe mensagem na fila: mandar algo à pessoa continua sendo o recado, com o "pode" (trava 29). Acha a
-pessoa pelo nome (dela ou da empresa), pelo final do número e pelo negócio; com nenhuma ou mais de uma, não grava e
-devolve as achadas para ela perguntar qual; nunca cria uma pessoa. A nota (`ml.notas_pessoa`) tem até 120 letras, fica
+pessoa por uma palavra inteira do nome (dela ou da empresa; "Ana" não acha a "Mariana"), pelo final do número e pelo
+negócio; com nenhuma, com mais de uma ou com uma só achada por um pedaço do nome, não grava e devolve as achadas para ela
+perguntar qual; pelo WhatsApp, o número interno da pessoa nunca vem da IA; nunca cria uma pessoa. A etapa que o Jean dá
+recomeça a contagem dos retornos a partir de agora: reabrir uma relação parada nunca faz um retorno ou o fim sair na
+hora. A data que não vale (fora da forma, no passado ou, no "agora não", a mais de 5 meses) é recusada, nunca jogada
+fora calada. A nota (`ml.notas_pessoa`) tem até 120 letras, fica
 só nas 5 mais novas da pessoa e é recusada com uma palavra da lista de dado sensível ou de vida pessoal
-(`ml.nota_sensivel`: saúde, religião, política, vida sexual, família, origem, biometria); o próximo passo passa pela
+(`ml.nota_sensivel`: saúde, religião, política, vida sexual, família, origem, biometria; as palavras do negócio, como
+clínica de psicologia, plano de saúde e síndico, passam); o próximo passo passa pela
 mesma lista. As notas saem com a pessoa (o "pare", o "esquecer", os 6 meses). O nome e a empresa que voltam ao Projeto
 levam a marca de texto de terceiro (trava 23). O teste `59_crm_jean_conta.sql` confere.
 

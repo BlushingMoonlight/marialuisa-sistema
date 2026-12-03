@@ -63,13 +63,13 @@ RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT ml.texto_simples(p_texto) ~ ('(^|[^a-z0-9])(saude|doen|cancer|diabet|depress|ansiedad|remedio|gravid|gestant|deficien|'
-           || 'psiquiatr|psicolog|terapi|internad|falec|religi|igreja|evangelic|catolic|espirita|umbanda|candomble|judaic|'
-           || 'muculman|politic|partido|eleic|eleitor|sindica|sexualid|homossex|heterossex|divorci|traic|biometr)')
+  SELECT ml.texto_simples(p_texto) ~ ('(^|[^a-z0-9])(doen|cancer|cirurgi|hospital|internac|covid|alzheimer|parkinson|autis|cadeirant|alcoolat|dependencia quimica|diabet|depress|ansiedad|remedio|gravid|gestant|deficien|'
+           || 'psiquiatr|terapi|internad|falec|religi|igreja|evangelic|catolic|espirita|umbanda|candomble|judaic|'
+           || 'muculman|politic|partido|eleic|eleitor|sexualid|homossex|heterossex|divorci|traic|biometr)')
       OR ml.texto_simples(p_texto) ~ ('(^|[^a-z0-9])(hiv|aids|morte|morreu|luto|ateu|ateia|judeu|judia|sexo|sexual|gay|lesbica|'
            || 'bissexual|trans|transgenero|namorado|namorada|namora|casamento|casado|casada|separado|separada|amante|'
            || 'filho|filha|filhos|filhas|esposa|marido|raca|racial|etnia|negro|negra|genetica|genetico|crime|preso|presa|'
-           || 'lula|bolsonaro|petista)([^a-z0-9]|$)');
+           || 'lula|bolsonaro|petista|pt|psol|drogas|saude dele|saude dela|esta doente)([^a-z0-9]|$)');
 $fn$;
 COMMENT ON FUNCTION ml.nota_sensivel(text) IS 'Se a nota tem uma palavra da lista de dado sensível ou de vida pessoal (crm.md, seção 7; trava 53): saúde, religião, política, vida sexual, família, origem, biometria, processo. Começo de palavra ("doen") ou a palavra inteira ("trans", que não pega "transporte"). Na dúvida, recusa.';
 REVOKE ALL ON FUNCTION ml.nota_sensivel(text) FROM PUBLIC;
@@ -86,7 +86,7 @@ BEGIN
   IF length(v) > 120 THEN RETURN 'nota_longa'; END IF;
   IF ml.nota_sensivel(v) THEN RETURN 'nota_sensivel'; END IF;
   IF EXISTS (SELECT 1 FROM ml.notas_pessoa WHERE pessoa_id = p_pessoa AND ml.texto_simples(texto) = ml.texto_simples(v)) THEN
-    RETURN NULL;
+    RETURN 'ja_era';
   END IF;
   INSERT INTO ml.notas_pessoa (pessoa_id, quem, texto) VALUES (p_pessoa, p_quem, v);
   DELETE FROM ml.notas_pessoa WHERE pessoa_id = p_pessoa AND id NOT IN (
@@ -94,7 +94,7 @@ BEGIN
   RETURN NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.anotar_nota(bigint, text, text) IS 'Grava a nota (até 120 letras, sem dado sensível, sem repetir) e deixa só as 5 mais novas da pessoa. Devolve o motivo da recusa, ou nada.';
+COMMENT ON FUNCTION ml.anotar_nota(bigint, text, text) IS 'Grava a nota (até 120 letras, sem dado sensível, sem repetir) e deixa só as 5 mais novas da pessoa. Devolve o motivo da recusa, ja_era quando a nota já estava, ou nada.';
 REVOKE ALL ON FUNCTION ml.anotar_nota(bigint, text, text) FROM PUBLIC;
 
 -- ---------------------------------------------------------------------------------------------------------------
@@ -102,24 +102,45 @@ REVOKE ALL ON FUNCTION ml.anotar_nota(bigint, text, text) FROM PUBLIC;
 -- ---------------------------------------------------------------------------------------------------------------
 
 -- As pessoas com esse nome (no nome dela ou da empresa), e, se vierem, com esse final de número (de um contato dela)
--- e com uma relação nesse tipo. Até 6, as de conversa mais recente primeiro.
+-- e com uma relação nesse tipo. Até 6, as de conversa mais recente primeiro. O nome casa por palavras inteiras ("Aurora"
+-- acha a "Clínica Aurora"; "Ana" não acha a "Mariana"): certo. Só sem nenhuma assim, vale o começo de palavra ("Auro"),
+-- e aí nunca é certo: o comando pergunta qual, mesmo com uma só. Pelo final do número, é certo.
+CREATE OR REPLACE FUNCTION ml.palavras(p_texto text)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT ' ' || btrim(regexp_replace(ml.texto_simples(p_texto), '[^a-z0-9]+', ' ', 'g')) || ' ';
+$fn$;
+COMMENT ON FUNCTION ml.palavras(text) IS 'O texto só com letras e números, sem acento, entre espaços: para casar palavras inteiras.';
+REVOKE ALL ON FUNCTION ml.palavras(text) FROM PUBLIC;
+
+DROP FUNCTION IF EXISTS ml.achar_pessoas(text, text, text);
 CREATE OR REPLACE FUNCTION ml.achar_pessoas(p_nome text, p_final text, p_tipo text)
-RETURNS SETOF bigint
+RETURNS TABLE (id bigint, certo boolean)
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT p.id FROM ml.pessoas p LEFT JOIN ml.empresas e ON e.id = p.empresa_id
-  WHERE (length(ml.texto_simples(p_nome)) >= 3 OR p_final ~ '^[0-9]{4}$')
-    AND (length(ml.texto_simples(p_nome)) < 3
-         OR strpos(ml.texto_simples(p.nome), ml.texto_simples(p_nome)) > 0
-         OR strpos(ml.texto_simples(e.nome), ml.texto_simples(p_nome)) > 0)
-    AND (COALESCE(p_final, '') !~ '^[0-9]{4}$'
-         OR EXISTS (SELECT 1 FROM ml.contatos k WHERE k.pessoa_id = p.id AND right(k.numero, 4) = p_final))
-    AND (p_tipo IS NULL OR EXISTS (SELECT 1 FROM ml.relacoes r WHERE r.pessoa_id = p.id AND r.tipo = p_tipo))
-  ORDER BY p.ultima_conversa_em DESC NULLS LAST, p.id DESC
+  WITH q AS (SELECT ml.palavras(p_nome) AS n, COALESCE(p_final, '') ~ '^[0-9]{4}$' AS com_final),
+  todas AS (
+    SELECT p.id, p.ultima_conversa_em,
+           CASE WHEN length(btrim(q.n)) < 3 THEN 2
+                WHEN strpos(ml.palavras(p.nome), q.n) > 0 OR strpos(ml.palavras(e.nome), q.n) > 0 THEN 2
+                WHEN strpos(ml.palavras(p.nome), ' ' || btrim(q.n)) > 0 OR strpos(ml.palavras(e.nome), ' ' || btrim(q.n)) > 0 THEN 1
+                ELSE 0 END AS casa,
+           q.com_final
+    FROM q, ml.pessoas p LEFT JOIN ml.empresas e ON e.id = p.empresa_id
+    WHERE (length(btrim(q.n)) >= 3 OR q.com_final)
+      AND (NOT q.com_final OR EXISTS (SELECT 1 FROM ml.contatos k WHERE k.pessoa_id = p.id AND right(k.numero, 4) = p_final))
+      AND (p_tipo IS NULL OR EXISTS (SELECT 1 FROM ml.relacoes r WHERE r.pessoa_id = p.id AND r.tipo = p_tipo))),
+  melhor AS (SELECT max(casa) AS m FROM todas)
+  SELECT t.id, (t.casa = 2 OR t.com_final) AS certo
+  FROM todas t, melhor
+  WHERE t.casa > 0 AND t.casa = melhor.m
+  ORDER BY t.ultima_conversa_em DESC NULLS LAST, t.id DESC
   LIMIT 6;
 $fn$;
-COMMENT ON FUNCTION ml.achar_pessoas(text, text, text) IS 'Comando 60: as pessoas pelo nome (dela ou da empresa, sem acento), pelo final do número e pelo tipo. Até 6.';
+COMMENT ON FUNCTION ml.achar_pessoas(text, text, text) IS 'Comando 60: as pessoas pelo nome (dela ou da empresa, sem acento, por palavras inteiras; o começo de palavra só sem nenhuma inteira, e nunca certo), pelo final do número e pelo tipo. Até 6.';
 REVOKE ALL ON FUNCTION ml.achar_pessoas(text, text, text) FROM PUBLIC;
 
 -- Quem achou, para ela perguntar qual: o nome, a empresa, o final de um número e as relações com a etapa. O nome e a
@@ -206,6 +227,8 @@ DECLARE
   v_lista  text[];
   v_falta  text;
   v_n      integer;
+  v_certo  boolean;
+  v_dtxt   text;
   -- Acha uma pessoa pelo id que o Jean escolheu ou pelo nome e o final; devolve os ids achados.
 BEGIN
   IF v_acao NOT IN ('etapa', 'proximo_passo', 'nota', 'parar_retornos', 'voltar_retornos', 'pausar_todos', 'voltar_todos',
@@ -229,13 +252,17 @@ BEGIN
   -- A pessoa: pelo id escolhido, ou pelo nome (e o final do número).
   IF COALESCE(p_pedido->>'pessoa_id', '') ~ '^[0-9]{1,18}$' THEN
     v_ids := ARRAY(SELECT id FROM ml.pessoas WHERE id = (p_pedido->>'pessoa_id')::bigint);
+    v_certo := true;
   ELSE
-    v_ids := ARRAY(SELECT ml.achar_pessoas(p_pedido->>'pessoa', NULLIF(regexp_replace(COALESCE(p_pedido->>'final', ''), '\D', '', 'g'), ''), v_tipo));
+    SELECT array_agg(a.id), bool_and(a.certo) INTO v_ids, v_certo
+    FROM ml.achar_pessoas(p_pedido->>'pessoa', NULLIF(regexp_replace(COALESCE(p_pedido->>'final', ''), '\D', '', 'g'), ''), v_tipo) a;
+    v_ids := COALESCE(v_ids, '{}');
   END IF;
   IF cardinality(v_ids) = 0 THEN
     PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'pessoa_nao_achada');
     RETURN jsonb_build_object('ok', false, 'motivo', 'pessoa_nao_achada', 'acao', v_acao, 'candidatos', '[]'::jsonb);
-  ELSIF cardinality(v_ids) > 1 THEN
+  ELSIF cardinality(v_ids) > 1 OR NOT v_certo THEN
+    -- Mais de uma, ou uma só por um pedaço do nome: não grava e pergunta qual.
     PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'qual_pessoa');
     RETURN jsonb_build_object('ok', false, 'motivo', 'qual_pessoa', 'acao', v_acao, 'candidatos', ml.candidatos_crm(v_ids[1:5]));
   END IF;
@@ -244,6 +271,10 @@ BEGIN
   -- A nota é da pessoa, não da relação.
   IF v_acao = 'nota' THEN
     v_rec := ml.anotar_nota(v_pes.id, 'jean', p_pedido->>'nota');
+    IF v_rec = 'ja_era' THEN
+      PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
+      RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'ja_era', true);
+    END IF;
     IF v_rec IS NOT NULL THEN RETURN ml.recusar_comando('atualizar_crm', NULL, v_rec); END IF;
     INSERT INTO ml.atividades (pessoa_id, quem, tipo, texto) VALUES (v_pes.id, 'jean', 'jean_contou', 'O Jean anotou uma nota');
     PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
@@ -254,14 +285,18 @@ BEGIN
   IF v_acao = 'mesma_empresa' THEN
     IF COALESCE(p_pedido->>'outra_id', '') ~ '^[0-9]{1,18}$' THEN
       v_ids := ARRAY(SELECT id FROM ml.pessoas WHERE id = (p_pedido->>'outra_id')::bigint);
+      v_certo := true;
     ELSE
-      v_ids := ARRAY(SELECT ml.achar_pessoas(p_pedido->>'outra', NULLIF(regexp_replace(COALESCE(p_pedido->>'outra_final', ''), '\D', '', 'g'), ''), NULL));
+      SELECT array_agg(a.id), bool_and(a.certo) INTO v_ids, v_certo
+      FROM ml.achar_pessoas(p_pedido->>'outra', NULLIF(regexp_replace(COALESCE(p_pedido->>'outra_final', ''), '\D', '', 'g'), ''), NULL) a
+      WHERE a.id <> v_pes.id;
+      v_ids := COALESCE(v_ids, '{}');
     END IF;
     v_ids := array_remove(v_ids, v_pes.id);
     IF cardinality(v_ids) = 0 THEN
       PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'outra_nao_achada');
       RETURN jsonb_build_object('ok', false, 'motivo', 'outra_nao_achada', 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'candidatos', '[]'::jsonb);
-    ELSIF cardinality(v_ids) > 1 THEN
+    ELSIF cardinality(v_ids) > 1 OR NOT v_certo THEN
       PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'qual_outra');
       RETURN jsonb_build_object('ok', false, 'motivo', 'qual_outra', 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'candidatos', ml.candidatos_crm(v_ids[1:5]));
     END IF;
@@ -343,11 +378,17 @@ BEGIN
     IF v_txt = '' THEN RETURN ml.recusar_comando('atualizar_crm', NULL, 'sem_passo'); END IF;
     IF length(v_txt) > 120 THEN RETURN ml.recusar_comando('atualizar_crm', NULL, 'passo_longo'); END IF;
     IF ml.nota_sensivel(v_txt) THEN RETURN ml.recusar_comando('atualizar_crm', NULL, 'nota_sensivel'); END IF;
-    v_data := ml.data_do_jean(p_pedido->>'data');
+    v_dtxt := NULLIF(btrim(COALESCE(p_pedido->>'data', '')), '');
+    v_data := ml.data_do_jean(v_dtxt);
+    -- A data que veio e não vale (ou já passou) não some calada: ela pergunta de novo.
+    IF v_dtxt IS NOT NULL AND (v_data IS NULL OR (v_data AT TIME ZONE 'America/Sao_Paulo')::date < (now() AT TIME ZONE 'America/Sao_Paulo')::date) THEN
+      RETURN ml.recusar_comando('atualizar_crm', NULL, 'data_invalida');
+    END IF;
     UPDATE ml.relacoes SET proximo_passo = v_txt, proximo_passo_em = (v_data AT TIME ZONE 'America/Sao_Paulo')::date WHERE id = r.id;
     INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto) VALUES (v_pes.id, r.id, 'jean', 'jean_contou', left('Próximo passo do Jean: ' || v_txt, 200));
     PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
-    RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'tipo', r.tipo);
+    RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'tipo', r.tipo,
+      'data', to_char(v_data AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'));
   END IF;
 
   -- A etapa (DEC-185): só nos tipos com funil.
@@ -365,7 +406,13 @@ BEGIN
       v_motivo := 'outro';
     END IF;
   END IF;
-  v_data := ml.data_do_jean(p_pedido->>'data');
+  v_dtxt := NULLIF(btrim(COALESCE(p_pedido->>'data', '')), '');
+  v_data := ml.data_do_jean(v_dtxt);
+  IF v_dtxt IS NOT NULL AND v_etapa IN ('reuniao_marcada', 'agora_nao')
+     AND (v_data IS NULL OR (v_data AT TIME ZONE 'America/Sao_Paulo')::date < (now() AT TIME ZONE 'America/Sao_Paulo')::date) THEN
+    -- A data que veio e não vale, ou a reunião no passado: não grava calado (o Jean diz de novo).
+    RETURN ml.recusar_comando('atualizar_crm', NULL, 'data_invalida');
+  END IF;
   IF v_data IS NOT NULL AND v_etapa = 'agora_nao'
      AND ((v_data AT TIME ZONE 'America/Sao_Paulo')::date <= (now() AT TIME ZONE 'America/Sao_Paulo')::date
           OR (v_data AT TIME ZONE 'America/Sao_Paulo')::date > (now() AT TIME ZONE 'America/Sao_Paulo')::date + 150) THEN
@@ -378,10 +425,9 @@ BEGIN
     fim = NULL,
     reuniao_em = CASE WHEN v_etapa = 'reuniao_marcada' THEN COALESCE(v_data, reuniao_em) ELSE reuniao_em END,
     volta_em = CASE WHEN v_etapa = 'agora_nao' THEN (v_data AT TIME ZONE 'America/Sao_Paulo')::date END,
-    -- A proposta enviada começa a contagem do retorno dela (DEC-186); o "agora não" com data, a da volta.
-    retorno_base_em = CASE WHEN v_etapa IN ('proposta_enviada', 'agora_nao') THEN now() ELSE retorno_base_em END,
-    retornos_feitos = CASE WHEN v_etapa IN ('proposta_enviada', 'agora_nao') THEN 0 ELSE retornos_feitos END,
-    ultimo_retorno_em = CASE WHEN v_etapa IN ('proposta_enviada', 'agora_nao') THEN NULL ELSE ultimo_retorno_em END
+    -- A etapa dada pelo Jean recomeça a contagem dos retornos a partir de agora (DEC-186: a proposta enviada; o "agora
+    -- não" com data, até a volta): reabrir uma relação parada nunca faz um retorno ou o fim sair na hora (trava 53).
+    retorno_base_em = now(), retornos_feitos = 0, ultimo_retorno_em = NULL
   WHERE id = r.id;
   PERFORM ml.ajustar_acompanhamento(r.id);
   INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto)
@@ -391,7 +437,8 @@ BEGIN
       WHEN 'ganho' THEN 'fechou' WHEN 'perdido' THEN 'perdido (' || replace(v_motivo, '_', ' ') || ')' ELSE 'agora não' END
       || CASE WHEN v_data IS NOT NULL AND v_etapa IN ('reuniao_marcada', 'agora_nao') THEN ', ' || to_char(v_data AT TIME ZONE 'America/Sao_Paulo', 'DD/MM') ELSE '' END);
   PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
-  RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'tipo', r.tipo, 'etapa', v_etapa);
+  RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'tipo', r.tipo, 'etapa', v_etapa,
+    'data', CASE WHEN v_etapa IN ('reuniao_marcada', 'agora_nao') THEN to_char(v_data AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') END);
 END
 $fn$;
 COMMENT ON FUNCTION ml.comando_atualizar_crm(jsonb) IS 'Workflow 60 (DEC-185): o Jean conta e ela anota a etapa, o próximo passo, a reunião, a nota, os retornos parados ou voltando e a mesma empresa. Nunca manda mensagem e nunca cria pessoa; com nenhuma ou várias pessoas, devolve as achadas para ela perguntar qual (trava 53).';

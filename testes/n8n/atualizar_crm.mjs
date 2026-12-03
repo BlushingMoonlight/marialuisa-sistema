@@ -31,6 +31,9 @@ caso('o 17: a IA conhece o comando, e ele roda na hora, sem o "pode"', () => {
   assert.equal(entender({ acao: 'etapa', etapa: 'ganho' }).acao, 'responder');
   assert.equal(entender({ acao: 'mandar_mensagem', pessoa: 'X' }).acao, 'responder');
   assert.equal(entender({ acao: 'nota', final: '0951', nota: 'quem decide é o sócio' }).comando, '60');
+  // O número interno da pessoa é escolha do Projeto, nunca da IA do 17 (a revisão).
+  assert.deepEqual(JSON.parse(entender({ acao: 'etapa', pessoa: 'Clínica Exemplo', etapa: 'ganho', pessoa_id: 7, outra_id: 8 }).pedido),
+    { acao: 'etapa', pessoa: 'Clínica Exemplo', etapa: 'ganho' });
 });
 caso('o 17: o 60 entra na fila dos "É o NN?" e no "Ver o resultado"', () => {
   assert.deepEqual(w17.connections['É o 54?'].main[1], [{ node: 'É o 60?', type: 'main', index: 0 }]);
@@ -46,12 +49,22 @@ caso('o 17: conta ao Jean o que anotou', () => {
   assert.match(contar({ ok: true, acao: 'etapa', etapa: 'proposta_enviada', pessoa: 'Clínica Exemplo' }), /3 dias úteis/);
   assert.equal(contar({ ok: true, acao: 'pausar_todos' }), 'Pausei os retornos. Nenhum sai até você mandar voltar.');
   assert.match(contar({ ok: true, acao: 'parar_retornos', pessoa: 'Clínica Exemplo' }), /Se ela escrever, eu respondo/);
+  // A data vem do que o 60 gravou, não do que a IA mandou (a revisão).
+  assert.equal(contar({ ok: true, acao: 'etapa', etapa: 'agora_nao', pessoa: 'Clínica Exemplo', data: '2027-02-15' }, { data: 'fevereiro' }),
+    'Anotei. Volto a falar com a Clínica Exemplo em 15/02.');
+  assert.equal(contar({ ok: true, acao: 'etapa', etapa: 'agora_nao', pessoa: 'Clínica Exemplo', data: null }, { data: 'fevereiro' }),
+    'Anotei que agora não é a hora de a Clínica Exemplo.');
+  assert.equal(contar({ ok: true, acao: 'nota', pessoa: 'Clínica Exemplo', ja_era: true }), 'Essa nota já estava.');
 });
 caso('o 17: com várias pessoas, lista as achadas com o final; sem nenhuma, pergunta', () => {
   const t = contar({ ok: false, motivo: 'qual_pessoa', acao: 'etapa', candidatos: [
     { pessoa_id: '1', nome: 'Clínica Aurora Centro', empresa: '', final: '0951' }, { pessoa_id: '2', nome: 'Clínica Aurora Norte', empresa: 'Rede Aurora', final: '0952' }] });
   assert.equal(t, 'Achei mais de uma. Clínica Aurora Centro, final 0951; Clínica Aurora Norte, da Rede Aurora, final 0952. Me diz de novo com o final do número?');
   assert.match(contar({ ok: false, motivo: 'pessoa_nao_achada', candidatos: [] }), /Não achei ninguém/);
+  // Uma só, por um pedaço do nome: confere antes de gravar.
+  assert.equal(contar({ ok: false, motivo: 'qual_pessoa', candidatos: [{ pessoa_id: '1', nome: 'Estúdio Brisa', empresa: '', final: '0953' }] }),
+    'Só achei Estúdio Brisa, final 0953. É ela? Me diz de novo com o nome inteiro ou o final do número.');
+  assert.match(contar({ ok: false, motivo: 'data_invalida' }), /Essa data não deu/);
   assert.match(contar({ ok: false, motivo: 'nota_sensivel' }), /coisa pessoal/);
   assert.match(contar({ error: 'falhou' }), /Não consegui anotar/);
 });

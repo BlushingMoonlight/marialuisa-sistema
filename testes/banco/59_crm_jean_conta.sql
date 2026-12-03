@@ -87,18 +87,32 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND x.aberta AND x.volta_em = (now() + interval '60 days')::date
      AND x.retorno_em = ((x.volta_em + time '10:00') AT TIME ZONE 'America/Sao_Paulo'), 'o agora não com data: ' || row_to_json(x)::text;
   -- A reunião marcada com dia e hora.
-  r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Aurora Norte", "etapa": "reuniao_marcada", "data": "2027-01-14 15:00"}');
+  r := ml.comando_atualizar_crm(jsonb_build_object('acao', 'etapa', 'pessoa', 'Aurora Norte', 'etapa', 'reuniao_marcada',
+         'data', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 40, 'YYYY-MM-DD') || ' 15:00'));
   SELECT * INTO x FROM ml.relacoes WHERE id = rel2;
-  ASSERT (r->>'ok')::boolean AND x.reuniao_em = '2027-01-14 15:00-03'::timestamptz AND x.fim = 'reuniao_marcada' AND NOT x.aberta, 'a reunião: ' || row_to_json(x)::text;
-  ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel2 AND texto = 'O Jean contou: reunião marcada, 14/01'), 'a linha do tempo da reunião';
+  ASSERT (r->>'ok')::boolean AND x.reuniao_em = (((now() AT TIME ZONE 'America/Sao_Paulo')::date + 40 + time '15:00') AT TIME ZONE 'America/Sao_Paulo')
+     AND x.fim = 'reuniao_marcada' AND NOT x.aberta, 'a reunião: ' || row_to_json(x)::text;
+  ASSERT r->>'data' = to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 40, 'YYYY-MM-DD'), 'a data da reunião não voltou: ' || r::text;
+  ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel2
+                 AND texto = 'O Jean contou: reunião marcada, ' || to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 40, 'DD/MM')), 'a linha do tempo da reunião';
+  -- A data que não vale, ou a reunião no passado, não somem caladas (a revisão): recusa, e nada muda.
+  r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Aurora Norte", "etapa": "agora_nao", "data": "fevereiro"}');
+  ASSERT r->>'motivo' = 'data_invalida' AND (SELECT etapa FROM ml.relacoes WHERE id = rel2) = 'reuniao_marcada', 'a data em palavras virou agora não sem data: ' || r::text;
+  r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Aurora Norte", "etapa": "agora_nao", "data": "2027-02-30"}');
+  ASSERT r->>'motivo' = 'data_invalida', 'o dia que não existe: ' || r::text;
+  r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Aurora Norte", "etapa": "reuniao_marcada", "data": "2020-01-01 10:00"}');
+  ASSERT r->>'motivo' = 'data_invalida', 'a reunião no passado: ' || r::text;
+  r := ml.comando_atualizar_crm('{"acao": "proximo_passo", "pessoa": "Aurora Norte", "passo": "ligar", "data": "amanhã"}');
+  ASSERT r->>'motivo' = 'data_invalida', 'o passo com a data em palavras: ' || r::text;
   -- Etapa fora da lista.
   r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Aurora Norte", "etapa": "fechou_quase"}');
   ASSERT r->>'motivo' = 'etapa_invalida', 'etapa fora da lista: ' || r::text;
 
   -- O próximo passo, com a data.
-  r := ml.comando_atualizar_crm('{"acao": "proximo_passo", "pessoa": "Aurora Norte", "passo": "mandar a proposta revisada", "data": "2027-01-20"}');
+  r := ml.comando_atualizar_crm(jsonb_build_object('acao', 'proximo_passo', 'pessoa', 'Aurora Norte', 'passo', 'mandar a proposta revisada',
+         'data', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 10, 'YYYY-MM-DD')));
   SELECT * INTO x FROM ml.relacoes WHERE id = rel2;
-  ASSERT (r->>'ok')::boolean AND x.proximo_passo = 'mandar a proposta revisada' AND x.proximo_passo_em = '2027-01-20', 'o próximo passo: ' || row_to_json(x)::text;
+  ASSERT (r->>'ok')::boolean AND x.proximo_passo = 'mandar a proposta revisada' AND x.proximo_passo_em = (now() AT TIME ZONE 'America/Sao_Paulo')::date + 10, 'o próximo passo: ' || row_to_json(x)::text;
 
   -- As notas: sem dado sensível, até 120 letras, só as 5 mais novas, sem repetir.
   r := ml.comando_atualizar_crm('{"acao": "nota", "pessoa": "Brisa", "nota": "quem decide é o sócio"}');
@@ -116,7 +130,15 @@ BEGIN
   FOR i IN 1..5 LOOP
     r := ml.comando_atualizar_crm(jsonb_build_object('acao', 'nota', 'pessoa', 'Aurora Norte', 'nota', 'nota de teste ' || i));
   END LOOP;
+  n := (SELECT count(*) FROM ml.atividades WHERE pessoa_id = x.pessoa_id);
   r := ml.comando_atualizar_crm('{"acao": "nota", "pessoa": "Aurora Norte", "nota": "nota de teste 5"}');
+  ASSERT (r->>'ok')::boolean AND (r->>'ja_era')::boolean AND (SELECT count(*) FROM ml.atividades WHERE pessoa_id = x.pessoa_id) = n,
+    'a nota repetida gravou de novo na linha do tempo: ' || r::text;
+  -- Os nomes de negócio não são dado sensível (a revisão): a clínica de psicologia, o plano de saúde, o síndico.
+  ASSERT NOT ml.nota_sensivel('é uma clínica de psicologia') AND NOT ml.nota_sensivel('aceita plano de saúde')
+     AND NOT ml.nota_sensivel('quem decide é o síndico do prédio'), 'nome de negócio recusado como sensível';
+  ASSERT ml.nota_sensivel('o dono fez uma cirurgia') AND ml.nota_sensivel('está no hospital') AND ml.nota_sensivel('vota no PT'),
+    'palavra sensível passou';
   ASSERT (SELECT count(*) FROM ml.notas_pessoa WHERE pessoa_id = x.pessoa_id) = 5, 'mais de 5 notas, ou repetida';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.notas_pessoa WHERE pessoa_id = x.pessoa_id AND texto = 'quem decide é o sócio'), 'a mais antiga não saiu';
 
@@ -149,6 +171,24 @@ BEGIN
   -- Negócio que não existe.
   r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Brisa", "negocio": "padaria", "etapa": "lead"}');
   ASSERT r->>'motivo' = 'negocio_invalido', 'negócio que não existe: ' || r::text;
+
+  -- Um pedaço de palavra não acha ninguém ("Isa" não é a "Brisa"); o começo de uma palavra acha, mas não grava: ela
+  -- pergunta qual, mesmo com uma só (a revisão).
+  r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Isa", "etapa": "lead"}');
+  ASSERT r->>'motivo' = 'pessoa_nao_achada', 'o pedaço de palavra achou alguém: ' || r::text;
+  r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Bris", "etapa": "lead"}');
+  ASSERT r->>'motivo' = 'qual_pessoa' AND jsonb_array_length(r->'candidatos') = 1, 'o começo do nome gravou sem perguntar: ' || r::text;
+  ASSERT (SELECT etapa FROM ml.relacoes r2 JOIN ml.contatos c ON c.pessoa_id = r2.pessoa_id WHERE c.id = k3) = 'interessado', 'o começo do nome mudou a etapa';
+
+  -- Reabrir uma relação parada recomeça a contagem: nenhum retorno nem fim sai na hora (a revisão; trava 53).
+  UPDATE ml.relacoes SET etapa = 'perdido', motivo_perda = 'sem_resposta', etapa_por = 'ela', fim = 'fim_dos_retornos', aberta = false,
+    retorno_base_em = now() - interval '40 days', retornos_feitos = 2, ultimo_retorno_em = now() - interval '30 days', retorno_em = NULL,
+    ultima_conversa_em = now() - interval '40 days'
+  WHERE id = rel2;
+  r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Aurora Norte", "etapa": "lead"}');
+  SELECT * INTO x FROM ml.relacoes WHERE id = rel2;
+  ASSERT (r->>'ok')::boolean AND x.aberta AND x.retornos_feitos = 0 AND x.retorno_em > now(), 'reabrir deixou o retorno vencido: ' || row_to_json(x)::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel2), 'reabrir fez um retorno ou o fim sair na hora';
 
   -- Nenhuma mensagem saiu nem foi à fila por causa do comando.
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida') = msgs, 'o comando pôs mensagem na fila';
