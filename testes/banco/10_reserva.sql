@@ -1,20 +1,21 @@
--- Teste: a reserva da IA (DEC-069): o aviso dos 80% uma vez por ciclo, a reserva e a parada avisando uma vez. Dados inventados.
+-- Teste: a reserva da IA (DEC-069): o gasto em números (sem o aviso dos 80%, DEC-161), o aviso de que a OpenAI respondeu
+-- no lugar do Claude uma vez por dia (DEC-160), a reserva e a parada avisando uma vez. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE r jsonb;
 BEGIN
-  UPDATE ml.ia_config SET creditos_usd = 10;
-  -- 7 dólares do Sonnet: 70%, sem aviso.
+  -- O gasto soma em números (DEC-069), sem o aviso dos 80%, que saiu (DEC-161).
   r := ml.somar_uso('claude-sonnet-5-5', 1000000, 500000, 0);
-  ASSERT NOT (r->>'avisar_80')::boolean, 'avisou antes dos 80%';
-  -- O gasto da OpenAI não conta nos créditos do Claude.
+  ASSERT (r->>'custo_ciclo')::numeric = 7, 'o gasto não somou: ' || r::text;
+  ASSERT NOT r ? 'avisar_80', 'o aviso dos 80% continua';
   r := ml.somar_uso('gpt-6.2-sol', 1000000, 1000000, 0);
-  ASSERT NOT (r->>'avisar_80')::boolean, 'a OpenAI contou nos créditos do Claude';
-  -- Mais 1 dólar: 80%, avisa; de novo, não avisa.
-  r := ml.somar_uso('claude-haiku-5-5', 0, 2000000, 0);
-  ASSERT (r->>'avisar_80')::boolean, 'não avisou nos 80%: ' || r::text;
-  r := ml.somar_uso('claude-haiku-5-5', 0, 2000000, 0);
-  ASSERT NOT (r->>'avisar_80')::boolean, 'avisou duas vezes no mesmo ciclo';
+  ASSERT (r->>'custo_ciclo')::numeric = 19, 'a OpenAI não somou: ' || r::text;
+  ASSERT (SELECT creditos_usd IS NULL FROM ml.ia_config WHERE id), 'o valor dos créditos continua';
+  ASSERT to_regclass('ml.ciclo_ia') IS NULL, 'a ciclo_ia continua';
+  -- O aviso de que a OpenAI respondeu no lugar do Claude: uma vez por dia (DEC-160).
+  ASSERT ml.avisar_claude_falhou() AND NOT ml.avisar_claude_falhou(), 'o aviso do Claude saiu duas vezes no dia';
+  UPDATE ml.estado_workflows SET valor = '2000-01-01' WHERE workflow = 6 AND chave = 'aviso_claude_falhou';
+  ASSERT ml.avisar_claude_falhou(), 'o aviso do Claude não voltou no dia seguinte';
   -- Ciclo novo começa do zero.
   ASSERT ml.ciclo_de(now() + interval '40 days') <> ml.ciclo_de(now()), 'o ciclo não muda';
   -- Modelo sem preço é erro, não conta zero.

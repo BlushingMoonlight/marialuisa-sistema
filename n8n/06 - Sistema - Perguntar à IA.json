@@ -13,7 +13,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Perguntar à IA (06)\n\nO único lugar que chama a IA do texto (DEC-085): o 21 (as conversas) e o 17 (as ordens do Jean) mandam as regras, o manual, o contexto, o pedido e o esquema da resposta, e recebem { ok, r } ou { ok: false, motivo }.\n\n- **O Claude** (Sonnet 5.5, esforço baixo, a resposta num JSON fixo); com a reserva ligada, direto **a OpenAI** (gpt-6.2-sol), com o mesmo pedido (DEC-069). Sem ferramentas (trava 8).\n- Só o erro de cobrança do Claude liga a reserva e avisa. Outra falha tenta de novo em 30 segundos, uma vez; depois, abre a falha no 01.\n- A OpenAI fora depois de uma nova tentativa (ou sem limite de gasto, trava 27): a IA fica parada (aviso uma vez), e quem chamou guarda a mensagem para depois.\n- Cada resposta soma o gasto (ml.somar_uso) e avisa nos 80% dos créditos.",
+        "content": "## Perguntar à IA (06)\n\nO único lugar que chama a IA do texto (DEC-085): o 21 (as conversas) e o 17 (as ordens do Jean) mandam as regras, o manual, o contexto, o pedido e o esquema da resposta, e recebem { ok, r } ou { ok: false, motivo }.\n\n- **O Claude** (Sonnet 5.5, esforço baixo, a resposta num JSON fixo); com a reserva ligada, direto **a OpenAI** (gpt-6.2-sol), com o mesmo pedido (DEC-069). Sem ferramentas (trava 8).\n- Só o erro de cobrança do Claude liga a reserva e avisa. Outro erro (limite, sobrecarga, fora do ar, erro de rede, resposta cortada ou fora do esquema) tenta de novo em 30 segundos, uma vez (o pedido ou a chave recusados, 400, 401, 403, 404 e 413, vão direto); depois, a OpenAI responde só esta mensagem, sem ligar a reserva, e o Jean é avisado no máximo uma vez por dia (DEC-160). A recusa do Claude abre a falha no 01.\n- A OpenAI fora depois de uma nova tentativa (ou sem limite de gasto, trava 27): a IA fica parada (aviso uma vez), e quem chamou guarda a mensagem para depois. O pedido que a OpenAI recusa (400, 404, 413, 422), com ou sem a reserva, abre a falha no 01 sem parar a IA.\n- Cada resposta soma o gasto em números (ml.somar_uso); o aviso dos 80% saiu (DEC-161).",
         "height": 380,
         "width": 520
       }
@@ -171,7 +171,8 @@
           "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "2ac0ccdb-1a7c-4b65-8ae1-d1eac2e1683a",
@@ -183,7 +184,7 @@
         460
       ],
       "parameters": {
-        "jsCode": "// A resposta do Claude: ok, créditos acabados (só o erro de cobrança liga a reserva, DEC-069) ou tentar de novo uma vez\n// (limite, sobrecarga, fora do ar). Na segunda falha, abre a falha no 01; a mensagem fica sem resposta.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200 && body.stop_reason === 'max_tokens') throw new Error('claude_cortou');\nif (st === 200 && body.stop_reason !== 'refusal') {\n  const bloco = (body.content || []).find(x => x.type === 'text');\n  let j; try { j = JSON.parse(bloco.text); } catch (e) { throw new Error('claude_resposta_invalida'); }\n  const u = body.usage || {};\n  return [{ json: { resultado: 'ok', modelo: 'claude-sonnet-5-5', r: j,\n    entrada: String((u.input_tokens || 0) + (u.cache_creation_input_tokens || 0)), saida: String(u.output_tokens || 0), cache: String(u.cache_read_input_tokens || 0) } }];\n}\nif (st === 200) throw new Error('claude_recusou');\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { resultado: 'cobranca' } }];\nif ($runIndex === 0 && (st === 429 || st === 529 || st >= 500 || st === 0)) return [{ json: { resultado: 'de_novo' } }];\nthrow new Error('claude_erro_' + (st || 'sem_resposta'));\n"
+        "jsCode": "// A resposta do Claude: ok, créditos acabados (só o erro de cobrança liga a reserva, DEC-069), ou outro erro (limite,\n// sobrecarga, fora do ar, a resposta cortada ou fora do esquema): tenta de novo uma vez e, na segunda, a OpenAI responde\n// só esta mensagem, sem ligar a reserva (DEC-160). A recusa do Claude não é erro: abre a falha no 01.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200 && body.stop_reason !== 'refusal') {\n  const bloco = (body.content || []).find(x => x.type === 'text');\n  let j = null; try { j = JSON.parse(bloco.text); } catch (e) { j = null; }\n  if (body.stop_reason === 'max_tokens' || !j || typeof j !== 'object') return [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia' } }];\n  const u = body.usage || {};\n  return [{ json: { resultado: 'ok', modelo: 'claude-sonnet-5-5', r: j,\n    entrada: String((u.input_tokens || 0) + (u.cache_creation_input_tokens || 0)), saida: String(u.output_tokens || 0), cache: String(u.cache_read_input_tokens || 0) } }];\n}\nif (st === 200) throw new Error('claude_recusou');\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { resultado: 'cobranca' } }];\n// O erro de rede (o tempo acabou, a conexão caiu) chega sem status (o nó segue com o erro, st = 0). O pedido ou a chave\n// recusados (400, 401, 403, 404, 413) não mudam em 30 segundos: vão direto à OpenAI.\nif ([400, 401, 403, 404, 413].includes(st)) return [{ json: { resultado: 'outra_ia' } }];\nreturn [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia' } }];\n"
       }
     },
     {
@@ -261,8 +262,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        1760,
-        700
+        1980,
+        760
       ],
       "parameters": {
         "amount": 30,
@@ -420,7 +421,8 @@
           "id": "bYjOseVJUz0QM7em",
           "name": "OpenAI (áudio e reserva)"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "9be526bb-9fe1-4905-a1aa-122e843ae4f3",
@@ -432,7 +434,7 @@
         120
       ],
       "parameters": {
-        "jsCode": "// A resposta da OpenAI (a reserva, DEC-069): ok, tentar de novo uma vez, ou parada (o limite de gasto, trava 27, ou fora\n// do ar de novo): quem chamou guarda a mensagem, e o 05 a manda de novo quando uma das IAs voltar.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200) {\n  const ch = (body.choices || [])[0] || {};\n  if (ch.message && ch.message.refusal) throw new Error('openai_recusou');\n  let j; try { j = JSON.parse(ch.message.content); } catch (e) { throw new Error('openai_resposta_invalida'); }\n  const u = body.usage || {};\n  const cache = (u.prompt_tokens_details || {}).cached_tokens || 0;\n  return [{ json: { resultado: 'ok', modelo: 'gpt-6.2-sol', r: j,\n    entrada: String(Math.max((u.prompt_tokens || 0) - cache, 0)), saida: String(u.completion_tokens || 0), cache: String(cache) } }];\n}\nif ($runIndex === 0 && erro.code !== 'insufficient_quota' && (st === 429 || st >= 500 || st === 0)) return [{ json: { resultado: 'de_novo' } }];\nreturn [{ json: { resultado: 'parou' } }];\n"
+        "jsCode": "// A resposta da OpenAI (a reserva, DEC-069): ok, tentar de novo uma vez, ou parada (o limite de gasto, trava 27, ou fora\n// do ar de novo): quem chamou guarda a mensagem, e o 05 a manda de novo quando uma das IAs voltar.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200) {\n  const ch = (body.choices || [])[0] || {};\n  if (ch.message && ch.message.refusal) throw new Error('openai_recusou');\n  let j; try { j = JSON.parse(ch.message.content); } catch (e) { throw new Error('openai_resposta_invalida'); }\n  const u = body.usage || {};\n  const cache = (u.prompt_tokens_details || {}).cached_tokens || 0;\n  return [{ json: { resultado: 'ok', modelo: 'gpt-6.2-sol', r: j,\n    entrada: String(Math.max((u.prompt_tokens || 0) - cache, 0)), saida: String(u.completion_tokens || 0), cache: String(cache) } }];\n}\nif ($runIndex === 0 && erro.code !== 'insufficient_quota' && (st === 429 || st >= 500 || st === 0)) return [{ json: { resultado: 'de_novo' } }];\n// O pedido recusado (400, 404, 413, 422) é desta mensagem, não da OpenAI: abre a falha no 01 e a mensagem fica para\n// depois, sem parar a IA (uma mensagem ruim não para todas, DEC-160).\nif ([400, 404, 413, 422].includes(st)) throw new Error('openai_pedido_recusado_' + st);\nreturn [{ json: { resultado: 'parou' } }];\n"
       }
     },
     {
@@ -661,7 +663,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT (ml.somar_uso($1, $2::bigint, $3::bigint, $4::bigint)->>'avisar_80')::boolean AS avisar_80, $5::jsonb AS r;",
+        "query": "SELECT ml.somar_uso($1, $2::bigint, $3::bigint, $4::bigint) AS uso, $5::jsonb AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.modelo, $json.entrada, $json.saida, $json.cache, JSON.stringify($json.r) ] }}"
         }
@@ -674,49 +676,15 @@
       }
     },
     {
-      "id": "1f5f8cd9-14b1-4312-9d87-45431da559dc",
-      "name": "Avisar os 80%?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1980,
-        300
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "06826b8a-499c-40ab-b6bc-a0f6cbdb8281",
-              "leftValue": "={{ $json.avisar_80 === true }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
       "id": "3790a732-231f-4e0f-8322-6edd97e6987f",
-      "name": "Avisar: 80% dos créditos",
+      "name": "Avisar: o Claude falhou",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
-        2200,
-        240
+        2420,
+        820
       ],
       "parameters": {
         "mode": "once",
@@ -729,7 +697,7 @@
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "evento": "={{ 'ia_80' }}",
+            "evento": "={{ 'ia_claude_falhou' }}",
             "missao_id": "={{ '' }}",
             "detalhe": "={{ '' }}"
           },
@@ -782,6 +750,97 @@
       ],
       "parameters": {
         "jsCode": "// A resposta da IA, já no JSON do esquema, para quem chamou.\nreturn [{ json: { ok: true, r: $('Somar o gasto').first().json.r } }];\n"
+      }
+    },
+    {
+      "id": "b3872d84-832b-4b89-9ec0-475de2b13f21",
+      "name": "Tentar o Claude de novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        700
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ab29ec75-12ad-4931-8346-3361c3ef8ccb",
+              "leftValue": "={{ $json.resultado === 'de_novo' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8bfac1c3-9d4e-4f93-80ca-eb72ee7e676e",
+      "name": "Avisar hoje?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1980,
+        880
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O aviso de que a OpenAI respondeu no lugar do Claude, no máximo uma vez por dia (DEC-160).\nSELECT ml.avisar_claude_falhou() AS avisar;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "74f90901-8e05-4156-9a21-c3a7b812ee0d",
+      "name": "Avisar o Jean hoje?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f73c5254-62c4-4e1c-bece-58145efa26da",
+              "leftValue": "={{ $json.avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       }
     }
   ],
@@ -933,17 +992,6 @@
       "main": [
         [
           {
-            "node": "Avisar os 80%?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Avisar: 80% dos créditos": {
-      "main": [
-        [
-          {
             "node": "Devolver a resposta",
             "type": "main",
             "index": 0
@@ -998,7 +1046,7 @@
         ],
         [
           {
-            "node": "Esperar (Claude)",
+            "node": "Tentar o Claude de novo?",
             "type": "main",
             "index": 0
           }
@@ -1077,18 +1125,58 @@
         ]
       ]
     },
-    "Avisar os 80%?": {
+    "Tentar o Claude de novo?": {
       "main": [
         [
           {
-            "node": "Avisar: 80% dos créditos",
+            "node": "Esperar (Claude)",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Devolver a resposta",
+            "node": "Avisar hoje?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar hoje?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean hoje?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean hoje?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: o Claude falhou",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: o Claude falhou": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI",
             "type": "main",
             "index": 0
           }

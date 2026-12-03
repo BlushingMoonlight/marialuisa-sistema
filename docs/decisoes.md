@@ -4,7 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-160**.
+Próximo número livre: **DEC-162**.
+
+## DEC-161 — Sai o aviso dos 80% dos créditos do Claude
+
+03/12/2026. Resposta do Jean à Q-071. Ajusta a DEC-069, que continua valendo no resto (a reserva, a parada e o gasto em
+números). Sai o aviso dos 80%, com tudo o que só existia para ele:
+
+- o nó "Avisar os 80%?" do 06 (o "Avisar: 80% dos créditos" virou o aviso da DEC-160) e o evento `ia_80` do 30;
+- a tabela `ml.ciclo_ia` e o `avisar_80` da `ml.somar_uso`, que continua somando o gasto (`sql/037`);
+- o valor dos créditos (`ml.ia_config.creditos_usd`): a coluna fica vazia e sem uso, sem sair, porque o `sql/001`, que
+  pode rodar de novo, ainda a cita;
+- as linhas da trava 27, do plano da Fase 2 e do fluxo do orçamento.
+
+O `sql/037` apaga dado: o valor dos créditos (100) e as marcas da `ciclo_ia`. Nada de conversa nem de contato.
+
+## DEC-160 — A OpenAI responde a mensagem que o Claude não conseguiu
+
+03/12/2026. Resposta do Jean à Q-068 (a sugestão). Ajusta a DEC-069. Quando o Claude dá um erro que não é de crédito (o
+limite, a sobrecarga, fora do ar, a chave recusada, a resposta cortada ou fora do esquema), o 06 tenta de novo em 30
+segundos; na segunda vez, a OpenAI responde só aquela mensagem, com o mesmo pedido e sem ligar a reserva, e a próxima
+volta a tentar o Claude. O erro de rede (o tempo acabou, a conexão caiu) conta como erro (o nó segue com ele); o pedido
+ou a chave recusados (400, 401, 403, 404, 413) vão direto, sem esperar os 30 segundos. O Jean recebe "O Claude deu
+erro... passei essa mensagem para a OpenAI" no máximo uma vez por dia, no horário de Brasília
+(`ml.avisar_claude_falhou`, `sql/037`). A recusa do Claude não é erro: abre a falha no 01, como antes, e não vai à
+OpenAI. Se a OpenAI também cair, vale a parada da DEC-069; se ela recusar o próprio pedido (400, 404, 413, 422), abre a
+falha no 01 e a mensagem fica para depois, sem parar a IA, porque uma mensagem ruim não para todas; isso vale também com a
+reserva ligada. Os testes `10_reserva.sql` e
+`testes/n8n/ia_reserva.mjs` conferem.
 
 ## DEC-159 — O desconto só por ordem do briefing, sem valor nem faixa
 
@@ -1873,6 +1900,8 @@ As dúvidas são as Q-032 a Q-037. Nenhum repositório fica público antes de o 
 registrar a mudança no `saas-standards` (um repositório público novo é transversal).
 
 ## DEC-069 — Os créditos do Claude acabaram: a OpenAI de reserva até o mês virar
+
+**O aviso dos 80% saiu (DEC-161); outro erro do Claude vai à OpenAI só naquela mensagem (DEC-160).**
 
 01/12/2026. Resposta do Jean à Q-030. **Exceção ao "OpenAI só no áudio" da DEC-055**, que passa a valer com ela. Os
 modelos e a forma de perceber são proposta do Claude; o Jean pode trocar por DEC nova.

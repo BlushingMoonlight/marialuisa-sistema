@@ -299,8 +299,9 @@ flowchart LR
   trava vão sempre. Sem preferência, ela avisa na hora (DEC-088).
 - "Número caiu", "mensagem retida" e "teto de respostas" são travas, não preferência: avisam sempre (DEC-023,
   DEC-115).
-- "IA mudou" também avisa sempre, uma vez cada (DEC-069): os créditos do Claude passaram de 80%; os créditos acabaram e
-  a OpenAI assumiu; os créditos voltaram e o Claude assumiu; a OpenAI também parou.
+- "IA mudou" também avisa sempre, uma vez cada (DEC-069): os créditos acabaram e a OpenAI assumiu; os créditos voltaram
+  e o Claude assumiu; a OpenAI também parou. A OpenAI que respondeu no lugar do Claude depois de 2 erros que não são de
+  crédito avisa no máximo uma vez por dia (DEC-160). O aviso dos 80% dos créditos saiu (DEC-161).
 - O aviso diz o que aconteceu e o que o Jean pode fazer no Projeto. Não leva a conversa.
 - O WhatsApp e o e-mail do Jean ficam só nas credenciais do n8n dela, não nas tabelas.
 
@@ -393,7 +394,7 @@ DEC-036 e DEC-064; o rascunho do SQL e os workflows de cada passo estão em
 - `pareceres`;
 - `manuais`, a cópia do git;
 - `estado_geral`, com o "parar tudo", o número no ar, a reserva da IA e a parada da IA (DEC-069);
-- `uso_ia`, `ciclo_ia` e `ia_config`, o gasto da IA em números, o aviso dos 80% e o valor dos créditos (DEC-069), sem
+- `uso_ia` e `ia_config`, o gasto da IA em números e os preços (DEC-069; o aviso dos 80% e o valor dos créditos saíram, DEC-161), sem
   texto nenhum;
 - `comandos`, com quem pediu o quê e quando.
 

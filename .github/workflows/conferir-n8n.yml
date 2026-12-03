@@ -79,3 +79,5 @@ jobs:
         run: node testes/n8n/injecao.mjs
       - name: Testar o sim fraco e o joinha (DEC-154, DEC-155)
         run: node testes/n8n/sim_fraco.mjs
+      - name: Testar a OpenAI no lugar do Claude e o fim dos 80% (DEC-160, DEC-161)
+        run: node testes/n8n/ia_reserva.mjs

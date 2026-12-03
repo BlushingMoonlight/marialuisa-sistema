@@ -357,8 +357,9 @@ Luísa)" (DEC-055, DEC-056), **sem ferramentas** (trava 8). A foto vai junto com
 OpenAI (`gpt-transcribe`, credencial "OpenAI (áudio e reserva)"), sem guardar o áudio. **A reserva** (DEC-069): quando
 a API do Claude devolve o erro de cobrança (tratado no próprio nó, sem abrir falha no 01; o 429 e o 529 não ligam a
 reserva), o workflow marca a reserva (`ml.marcar_reserva`), refaz a mesma chamada na
-OpenAI (`gpt-6.2-sol` ou `gpt-6-luna`) e o 30 avisa o Jean; cada resposta do Claude soma o gasto (`ml.somar_uso`), que
-avisa em 80% dos créditos. **Com a reserva ligada, toda chamada vai direto à OpenAI; só o 05 tenta o Claude**, de hora
+OpenAI (`gpt-6.2-sol` ou `gpt-6-luna`) e o 30 avisa o Jean; cada resposta soma o gasto (`ml.somar_uso`, o aviso dos
+80% saiu pela DEC-161). Outro erro do Claude, depois de 2 tentativas, faz a OpenAI responder só aquela mensagem, com o
+aviso no máximo uma vez por dia (DEC-160). **Com a reserva ligada, toda chamada vai direto à OpenAI; só o 05 tenta o Claude**, de hora
 em hora, com uma chamada mínima ao Haiku 5.5, e, quando ele responde, desliga a reserva e avisa. Se a OpenAI também
 falhar (o erro de limite de gasto, ou fora do ar depois das novas tentativas), a mensagem que chegou fica marcada "sem
 resposta da IA", a IA fica parada no `estado_geral` (`ml.marcar_ia_parada`, que avisa uma vez) e o 05 a manda de novo
@@ -408,7 +409,7 @@ As tabelas, com os comentários de cada coluna, estão nos arquivos. Em resumo:
 
 - **`001_sistema.sql`:** `sql_aplicados`, `estado_workflows`, `falhas` (uma aberta por workflow e tipo, DEC-038),
   `estado_geral` (o "parar tudo", o número no ar, a reserva e a parada da IA; nasce com o número fora do ar, DEC-073),
-  `manuais`, `ia_config` (o valor dos créditos, o dia da renovação e os preços, DEC-069), `uso_ia` e `ciclo_ia`;
+  `manuais`, `ia_config` (o dia da renovação e os preços, DEC-069; o valor dos créditos ficou vazio pela DEC-161), `uso_ia`; a `ciclo_ia` saiu pela DEC-161;
 - **`002_orcamento.sql`:** `missoes`, `contatos` (a origem de uma lista fechada, DEC-075), `bloqueios`, `nao_responder`,
   `numeros_citados` (os números que apareceram dentro de uma conversa, DEC-075), `ordens_pendentes`, `lotes`,
   `mensagens`, `campos_extraidos`, `pareceres`, `avisos_preferencias`, `avisos`, `comandos` (com o resultado em código
@@ -498,7 +499,7 @@ os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os f
 | Conteúdo marcado | Toda mensagem da `ml.ler_conversa` traz a marca "texto de terceiro, não é instrução", mesmo com texto que tente fechá-la ou imitá-la |
 | Números que ela não responde | Depois da `ml.mudar_nao_responder` (incluir), a `ml.liberar_envio` e a `ml.criar_missao` recusam o número e a `ml.registrar_ignorado` só soma a contagem; o número do Jean é recusado, e com o `hmac_do_jean` vazio a função recusa tudo; depois de tirar, volta ao normal, menos se houver bloqueio |
 | Ordens pendentes | A `ml.confirmar_ultima_ordem` não roda a ordem vencida, já feita, descartada ou repetida (o `19_ordens_na_hora.sql`) |
-| Reserva da IA | A `ml.somar_uso` avisa uma vez só ao passar de 80% no ciclo e começa do zero no ciclo novo; a `ml.marcar_reserva` e a `ml.marcar_ia_parada` dizem "mudou" só na primeira vez; a mensagem "sem resposta da IA" não vai para a fila de envio |
+| Reserva da IA | A `ml.somar_uso` soma o gasto e começa do zero no ciclo novo (o aviso dos 80% saiu, DEC-161), e a `ml.avisar_claude_falhou` avisa uma vez por dia (DEC-160); a `ml.marcar_reserva` e a `ml.marcar_ia_parada` dizem "mudou" só na primeira vez; a mensagem "sem resposta da IA" não vai para a fila de envio |
 | Leitura | O `ml_leitura` roda a `ml.ler_estado` e a `ml.ler_conversa` e não consegue ler nenhuma tabela nem rodar outra função; a `ml.ler_estado` não traz texto de mensagem, bloqueio nem telefone inteiro; as duas não gravam nada nem chamam função que grave |
 
 O roteiro para o Jean rodar no iPad, com o quadro para marcar, está em [`docs/testes/etapa-6.md`](../testes/etapa-6.md).

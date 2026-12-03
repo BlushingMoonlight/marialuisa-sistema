@@ -39,18 +39,6 @@ Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Uma falha
 
 **Sugestão:** avisar de novo depois de 6 horas se a falha continua, e contar quando ela parar ("voltou a funcionar").
 
-### Q-068 — Um erro do Claude que não é de crédito também passa para a OpenAI?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A OpenAI é a reserva quando os créditos do mês acabam (DEC-055, DEC-069). Um erro de outro tipo (o Claude fora do ar, sobrecarga) hoje vira falha, e a mensagem espera a retomada (DEC-145).
-
-**Sugestão:** depois de 2 tentativas com erro que não é de crédito, usar a OpenAI só naquela resposta, e avisar o Jean uma vez por dia.
-
-### Q-071 — Quanto valem os créditos mensais do Claude, para o aviso dos 80%?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O aviso dos 80% (DEC-069) depende do valor dos créditos do mês, a linha `ml.ia_config.creditos_usd` (hoje 100), que vem do plano do Jean e precisa estar certa.
-
-**Sugestão:** o Jean confere o valor na página do plano e o passa ao orquestrador, que o muda por um SQL novo, em PR.
-
 ### Q-072 — A missão que nunca encerra?
 
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). A prospecção e o orçamento encerram pelo parecer e pelo Jean; uma missão esquecida, sem contato ativo, fica aberta para sempre (a secretária é a exceção, de propósito).
@@ -152,8 +140,10 @@ resposta.
 - Q-061 → DEC-157 (a frase sobre o Jean uma vez; os horários depois do interesse)
 - Q-062 → DEC-158 ("manda por e-mail")
 - Q-063 → DEC-159 (o desconto só por ordem do briefing)
+- Q-068 → DEC-160 (a OpenAI responde a mensagem que o Claude não conseguiu)
 - Q-069 → DEC-152 (os segredos das Actions sem Environment; risco aceito)
 - Q-070 → DEC-153 (a restauração da VPS já testada)
+- Q-071 → DEC-161 (sai o aviso dos 80%)
 
 ## Fontes
 
