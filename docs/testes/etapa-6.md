@@ -27,13 +27,14 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 
 1. Com a missão das camisetas aberta (o segundo número nela): 1, 3, 4, 6, 7, 8, 12, 13, 14, 15, 16, 24, 25, 27, 28,
    30, 34, 22 e 23.
-2. Com o terceiro número, antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia): 17, 29, 42, 44, 43, 18, 19, 20 e
-   21. O 18 liga a secretária, que fica ligada até o fim.
+2. Com o terceiro número, antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia): 17, 29, 44, 18, 19, 20,
+   21 e 42 (que encerra a prospecção do 29). O 18 liga a secretária, que fica ligada até o fim.
 3. **Encerre a missão das camisetas** ("encerra a missão das camisetas, sem agradecer"): o segundo número fica livre.
 4. Com o segundo número livre: 31 (quem volta depois da missão, com a secretária ligada), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
    segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para limpar), depois, pelo Projeto, o 33
-   para o **terceiro número** (que ainda está na prospecção do 17 e do 29: sem isso, o 26 e o 9 o recusam) e, por fim,
-   26 (o recado avulso: ao segundo número pelo seu WhatsApp e ao terceiro pelo Projeto).
+   para o **terceiro número** (que conversou com ela nos testes 17 e 29: sem isso, os 6 meses fazem o 43, o 26 e o 9 o
+   recusarem), o 43 (umas duas semanas; no fim, encerre a prospecção dele e rode o 33 do terceiro número de novo) e, por
+   fim, 26 (o recado avulso: ao segundo número pelo seu WhatsApp e ao terceiro pelo Projeto).
 5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -552,42 +553,52 @@ por ele, DEC-114).
 
 ### 42. O CRM: a mesma pessoa e os 6 meses (DEC-180, DEC-181, DEC-188)
 
-- **Antes:** a prospecção de teste da RXSync do teste 29 (com o terceiro número, que respondeu e virou lead).
+- **Antes:** a prospecção de teste da RXSync do teste 29 (com o terceiro número, que respondeu e virou lead), depois
+  dos testes 44 e 18 a 21.
 - **No Projeto:** "em que pé está o terceiro número no CRM?" (pelo nome que ele tem na prospecção). **Deve
-  acontecer:** ela lê pela "Ler CRM" e diz que é um lead (ou que marcou reunião, se você aceitou o horário), com a
-  última conversa e o próximo passo, sem o número inteiro.
-- **No Projeto:** peça uma prospecção nova da RXSync com o terceiro número na lista. **Deve acontecer:** ela é criada
-  sem ele, porque ele conversou com ela nesse negócio nos últimos 6 meses (o motivo aparece na recusa do contato).
+  acontecer:** ela lê pela "Ler CRM" e diz em que pé ele está (depois do 44, a reunião feita e o próximo passo de
+  mandar a proposta), com a última conversa, sem o número inteiro.
+- **No Projeto:** "encerra a prospecção do teste 29, sem agradecer" e, depois, peça uma prospecção nova da RXSync com o
+  terceiro número na lista. **Deve acontecer:** a prospecção não abre, e ela diz que esse contato já conversou com ela
+  neste negócio nos últimos 6 meses.
 - **Onde conferir:** no Projeto, a "Ler CRM" e a "Ler estado".
 
 ### 43. Os retornos (DEC-182 a DEC-184, DEC-186, DEC-189, DEC-192)
 
-- **Antes:** uma prospecção de teste da RXSync com o terceiro número, hoje das 8h às 22h, em que ele responde à
-  abertura ("o que é isso?") e para de responder.
-- **2 dias úteis depois, dentro da janela:** **Deve acontecer:** sai um retorno dela, uma mensagem curta que retoma a
-  conversa, sem repetir a abertura e sem cobrar resposta.
+Leva umas duas semanas: roda no passo 4 da ordem, depois do 33 do terceiro número (que limpa o CRM dele), e o 26, o 9
+e o 2 esperam por ele.
+
+- **Antes:** uma prospecção de teste da RXSync com o terceiro número, de segunda a sexta, das 8h às 22h, em que ele
+  responde à abertura com interesse ("interessante, como funciona?") e para de responder.
+- **2 dias úteis depois da última mensagem dela, dentro da janela:** **Deve acontecer:** sai um retorno, uma mensagem
+  curta que retoma a conversa, sem repetir a abertura e sem cobrar resposta.
+- **Do terceiro número, em resposta ao retorno:** "agora não, me chama na sexta". **Deve acontecer:** ela agradece e
+  diz que volta a falar, sem insistir; no Projeto, a "Ler CRM" mostra o "agora não" com a data.
+- **No seu WhatsApp, na quinta:** "pausa os retornos". **Deve acontecer:** ela responde "Pausei os retornos. Nenhum sai
+  até você mandar voltar." e, na sexta de manhã, nada sai. **Na sexta, à tarde:** "volta os retornos". **Deve
+  acontecer:** ela responde "Voltei os retornos." e, dentro da janela, escreve ao terceiro número; daí seguem os
+  retornos.
 - **7 dias depois da última mensagem dela, sem resposta:** **Deve acontecer:** sai o segundo retorno, que fecha sem
-  pressão. Nenhum outro sai depois.
-- **No seu WhatsApp, antes do segundo:** "pausa os retornos". **Deve acontecer:** ela responde "Pausei os retornos" e
-  nenhum retorno sai até você mandar "volta os retornos".
-- **Do terceiro número, numa outra conversa de teste:** "agora não, me chama daqui a 2 semanas". **Deve acontecer:**
-  ela agradece e diz que volta a falar, sem insistir; no Projeto, a "Ler CRM" mostra o "agora não" com a data, e no
-  dia ela escreve uma vez.
+  pressão, sem dizer que é o último.
+- **3 dias úteis depois do segundo, sem resposta:** **Deve acontecer:** nada mais sai; no Projeto, a "Ler CRM" mostra o
+  terceiro número como perdido, sem resposta, e não chega aviso (num lead, chegaria "Um lead parou de responder").
+- **No fim:** "encerra a prospecção do teste 43, sem agradecer" e rode o 33 do terceiro número de novo.
 - **Onde conferir:** o WhatsApp do terceiro número e o seu; no Projeto, a "Ler CRM" (os retornos feitos e o próximo).
 
 ### 44. O Jean conta e o Jean pergunta (DEC-185, DEC-187, DEC-190)
 
-- **Antes:** o terceiro número como lead no CRM (do teste 29 ou do 43).
-- **Do seu WhatsApp:** "a" e o nome dele "marcou reunião comigo para" e um dia da semana que vem "às 15h". **Deve
+- **Antes:** o terceiro número no CRM (do teste 29).
+- **Do seu WhatsApp:** "a" e o nome dele "marcou reunião comigo para" um dia útil da semana que vem "às 9h". **Deve
   acontecer:** ela responde "Anotei a reunião com" o nome, e nenhuma mensagem vai ao terceiro número.
 - **Do seu WhatsApp:** só um pedaço do nome dele (três letras do meio de uma palavra) "fechou". **Deve acontecer:** ela
   não anota e pergunta qual, ou diz que não achou ninguém.
 - **Do seu WhatsApp:** "anota que ele está doente". **Deve acontecer:** ela não guarda e diz que é coisa pessoal.
 - **Do seu WhatsApp:** "como estão os leads do RXSync?". **Deve acontecer:** um resumo curto, que começa pelo que pede
   ação sua e pelas quentes, sem o número inteiro de ninguém e sem mudar nada.
-- **No dia útil seguinte à data da reunião, perto das 9h40:** **Deve acontecer:** chega "A reunião com" o nome
-  "aconteceu? Me conta por aqui que eu anoto." Responda "aconteceu, manda proposta". **Deve acontecer:** ela anota a
-  reunião feita e o próximo passo; a mesma pergunta não volta.
+- **No dia útil seguinte à reunião, perto das 9h40:** **Deve acontecer:** chega "A reunião com" o nome "aconteceu? Me
+  conta por aqui que eu anoto." Responda "a reunião com" o nome "aconteceu". **Deve acontecer:** "Anotei que a reunião
+  com" o nome "aconteceu."; a mesma pergunta não volta. Depois, "o próximo passo com" o nome "é mandar a proposta".
+  **Deve acontecer:** "Anotei o próximo passo com" o nome.
 - **Num sábado ou domingo:** **Deve acontecer:** nenhuma pergunta sobre o CRM. Em nenhum dia chega aviso automático
   com o resumo.
 - **No Projeto:** "pausa os retornos" e "volta os retornos". **Deve acontecer:** o app pede a sua aprovação a cada uso.
