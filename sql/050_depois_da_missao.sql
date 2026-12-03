@@ -70,7 +70,9 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT EXISTS (SELECT 1 FROM ml.mensagens s JOIN ml.contatos k ON k.id = s.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
                  WHERE s.contato_id = p_contato AND s.direcao = 'saida' AND s.estado <> 'descartada'
-                   AND (s.depois_da_missao OR (mi.encerrada_em IS NOT NULL AND s.criada_em >= mi.encerrada_em)));
+                   -- o agradecimento retido nunca saiu: não conta
+                   AND (s.depois_da_missao OR (mi.encerrada_em IS NOT NULL AND s.criada_em >= mi.encerrada_em
+                                               AND s.estado <> 'retida')));
 $fn$;
 COMMENT ON FUNCTION ml.ja_respondeu_depois(bigint) IS 'Workflows 20 e 21: ela já respondeu a quem voltou depois da missão (a resposta marcada ou o agradecimento do encerrar, DEC-178).';
 
