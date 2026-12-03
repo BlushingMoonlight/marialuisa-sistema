@@ -87,3 +87,5 @@ jobs:
         run: node testes/n8n/missoes.mjs
       - name: Testar as próximas da busca (DEC-167)
         run: node testes/n8n/proximas.mjs
+      - name: Testar as fotos seguidas (DEC-168)
+        run: node testes/n8n/fotos.mjs

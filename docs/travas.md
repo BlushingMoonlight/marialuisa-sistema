@@ -62,6 +62,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 41 | Um teto de respostas por contato | banco | 3 |
 | 42 | A venda só com o preço da tabela e sem valor da AVX | banco | 3 |
 | 43 | Esquecer alguém só com o código da ordem vista | n8n, banco | 3 |
+| 44 | A foto do contato fica só até a resposta | n8n, banco | 3 |
 
 ## Cada trava
 
@@ -484,6 +485,13 @@ e-mail, como os outros; a Q-076 trata disso): um
 texto de terceiro lido lá não consegue apagar ninguém, e essa ordem fica à parte (um "sim" no WhatsApp não a confirma).
 Ficam as travas que são só o número embaralhado (o bloqueio, a
 lista do "não", os números vistos). O teste `37_esquecer.sql` confere.
+
+**44. A foto do contato fica só até a resposta** (DEC-168). Para a IA ver até 3 fotos seguidas, cada foto espera a
+resposta em `ml.fotos_da_vez`, e só ali: até 3 por contato, só de quem é contato, só imagem (JPEG, PNG, WebP ou GIF) e
+de até 5 MB. A execução que responde apaga as fotos ao lê-las (`ml.tirar_fotos_da_vez`); a com mais de 10 minutos não
+vai à IA, e o 01 apaga de hora em hora a que sobrou (`ml.apagar_fotos_velhas`). Esquecer a pessoa apaga a foto com a
+mensagem. A tabela não tem permissão para o `ml_leitura`, e nenhuma função de leitura nem aviso a lê. A execução do n8n
+não guarda o conteúdo (ADR 0009). O teste `46_fotos.sql` confere.
 
 ## O que roda em todo PR
 

@@ -266,7 +266,9 @@ O que a construção decidiu nesta seção (DEC-083):
   (ela não escreve a quem não está numa missão).
 - O opt-out num grupo não é confirmado no grupo: o bloqueio vale e ela para de escrever no grupo.
 - Duas mensagens seguidas do contato: ela espera 9 segundos de silêncio e a IA responde só à mais nova, lendo as
-  duas; a foto que veio até 6 segundos antes de um texto responde pelos dois, com a imagem (DEC-122).
+  duas; a foto que veio até 6 segundos antes de um texto responde pelos dois, com a imagem (DEC-122). Várias fotos
+  seguidas: a IA olha as primeiras, até 3, e responde como quem olhou, sem dizer quantas viu; cada foto fica no banco
+  só até a resposta (no máximo uma hora e pouco, se a resposta falhar), e o lembrete não leva foto (DEC-168).
 - A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);
   "saiu" e "sem resposta" nunca vêm dela.
 - A resposta da IA que ficou mais de 24 horas na fila é escrita de novo, com a conversa atual.
