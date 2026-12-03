@@ -8,7 +8,8 @@ Escrito em 01/12/2026, a pedido do Jean (DEC-070); atualizado no mesmo dia com a
 sessão que fizer a abertura e para o Jean conferir. O Jean quer que qualquer pessoa possa montar a própria Maria Luísa
 no Claude, a partir deste trabalho. **Este documento não abre nada:** diz o que fica público, o que sai ou fica só no
 privado, a forma dos repositórios, a licença, o que o `verificar.mjs` passa a conferir e quando abrir. **Quando:** depois
-que a Fase 2 funcionar de verdade, com a primeira missão testada (DEC-072).
+que a Fase 2, fechada em 02/12/2026 (DEC-121), funcionar de verdade, com os testes da etapa 6 e a primeira missão
+testada (DEC-072).
 
 ## 1. O que vale a pena abrir
 

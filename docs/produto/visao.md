@@ -32,8 +32,10 @@ Ela tem todas as missões (DEC-090):
 3. **Secretária:** atender quem procura o Jean, os recados, os lembretes, a agenda e os contatos dele
    ([fluxo/secretaria.md](../fluxo/secretaria.md)).
 
-Cada missão tem o seu fluxo, o seu manual e as suas travas; a prospecção e a secretária esperam a aprovação do Jean
-(DEC-091). No fim de cada missão, ela sugere o que melhorar no manual, e o que o Jean aprovar vira PR (DEC-092).
+Cada missão tem o seu fluxo, o seu manual e as suas travas. As três estão no ar: a prospecção com a busca de empresas
+(DEC-108) e a secretária com o atender, os recados e os lembretes (DEC-110, DEC-111); a agenda só pelo Projeto
+(DEC-114). No fim de cada missão, ela sugere o que melhorar no manual, e o que o Jean aprovar vira um bloco pronto que
+ele manda ao orquestrador, para o PR (DEC-092, DEC-112).
 
 ## O ciclo de uma missão
 
@@ -63,7 +65,8 @@ flowchart LR
 - **Avisos:** do jeito que o Jean escolheu; se ele não escolheu, ela decide como uma secretária (DEC-023).
 - **Parecer:** com quem vale seguir e por quê.
 - **Decisão do Jean:** com quem seguir; se ela volta a falar (retomar) ou se a missão encerra.
-- **Correção no manual:** o que o Jean corrigir vira um PR pequeno no manual.
+- **Correção no manual:** o que o Jean corrigir vira um bloco pronto, que ele manda ao orquestrador, para um PR pequeno
+  no manual (DEC-112).
 
 ## Onde cada parte roda
 
@@ -94,6 +97,10 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | As ordens do Jean pelo WhatsApp | O banco `ml` (só as pendentes, por um dia, DEC-061) | A API do Claude (ou a OpenAI, na reserva), com as instruções do `projeto.md` |
 | Os avisos ao Jean | O banco `ml` (só o evento, sem a conversa) | O WhatsApp do Jean ou, com o número dela fora do ar, o e-mail pelo Resend |
 | O gasto da IA | O banco `ml` (só números, `ml.uso_ia`) | Nenhum |
+| Os recados, os lembretes e as fichas de quem procura o Jean | O banco `ml`, com a conversa (6 meses, DEC-025; DEC-110, DEC-111) | A API do Claude (ou a OpenAI, na reserva), quando ela responde; o WhatsApp do Jean, no aviso |
+| A busca de empresas e a pesquisa na internet | O banco `ml` guarda a busca por 7 dias, para não repetir (DEC-108); a pesquisa não é guardada (DEC-126) | A SerpAPI, que busca no Google Maps e no Google, com o termo e o lugar que o Jean pediu |
+| A consulta se um número tem WhatsApp | Não é guardada | A Evolution dela, só a consulta, na busca de empresas (o 07, DEC-108) |
+| A agenda do Jean | Não fica no n8n dela (DEC-114) | O Google Agenda, só pelo conector do Jean no Projeto |
 | A cópia de tudo | O backup da VPS na Hostinger (DEC-067) | Nenhum |
 
 ## O que funciona em cada fase
@@ -114,8 +121,8 @@ secretária (DEC-090). Ficam de fora:
 - fechar negócio, aceitar o valor final, pagar ou passar dado de pagamento (nunca entra: é do Jean);
 - mais de um número, ou um número de prospecção separado do de atendimento (por ora, um número só, DEC-101);
 - comandos fora da lista fechada (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos,
-  números que ela não responde, mudar janela e lembrete; e as 3 ferramentas da leitura do
-  Projeto, pelo workflow 18);
+  números que ela não responde, mudar janela, lembrete e esquecer alguém, os 10 comandos; e as 4 ferramentas da leitura
+  do Projeto, pelo workflow 18: ler o estado, ler uma conversa, buscar empresas e pesquisar na internet);
 - o conector do GitHub no Projeto (DEC-019);
 - qualquer credencial ou integração do Google no n8n dela: a agenda do Jean só passa pelo conector dele, no Projeto
   (DEC-114);

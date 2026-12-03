@@ -25,7 +25,7 @@ BEGIN
   -- de marcar no Projeto, manda a Maria responder à pessoa por um recado na secretária.
   ASSERT to_regclass('ml.marcacoes') IS NULL AND to_regclass('ml.agenda_config') IS NULL, 'as tabelas da marcação ficaram';
   ASSERT to_regprocedure('ml.decidir_marcacao(bigint,bigint,text)') IS NULL AND to_regprocedure('ml.marcacao_feita(bigint,text,text,text)') IS NULL, 'as funções da marcação ficaram';
-  ASSERT ml.pedir_marcacao(1, '2030-01-01T12:00:00Z', 'x', '[]') IS NULL AND ml.marcacoes_vencidas() = 0 AND ml.agenda_regras() IS NULL, 'as funções vazias da troca fazem algo';
+  ASSERT to_regprocedure('ml.pedir_marcacao(bigint,text,text,jsonb)') IS NULL AND to_regprocedure('ml.marcacoes_vencidas()') IS NULL AND to_regprocedure('ml.agenda_regras()') IS NULL, 'as funções vazias da troca ficaram (sql/035)';
   ASSERT NOT (ml.ler_estado()::text LIKE '%marcacoes%'), 'a leitura ainda traz as marcações';
   s := (ml.comando_criar_missao('{"papel": "secretaria"}', '[]', NULL)->>'missao_id')::bigint;
   PERFORM ml.receber_e_atender(encode(sha256('ag1'::bytea), 'hex'), encode(sha256('ag1'::bytea), 'hex'), false, 'Quero marcar com o Jean quinta à tarde', 'texto', '{}', '11 98765-0101', 'Pessoa Um');

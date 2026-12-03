@@ -31,7 +31,7 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 
 ```mermaid
 flowchart LR
-    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 9 comandos, pelo execute_workflow (aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
+    J["Jean no Projeto<br/>Maria Luísa"] -->|"os 10 comandos, pelo execute_workflow (aprovação a cada uso)"| N["n8n dela<br/>projeto ml do Dokploy"]
     J -->|"conector da leitura: as 4 ferramentas do 18"| N
     N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto ml<br/>esquema ml")]
     N -->|"18: usuário ml_leitura<br/>só as 2 funções de leitura"| B
@@ -308,11 +308,11 @@ audiência `ml-aplicar-sql`; e o primeiro arquivo, que o 00 roda direto, é o `0
 | Faixa | Área | O que tem |
 | --- | --- | --- |
 | 00 a 09 | Sistema | Publicação, falhas, limpeza, manuais, vigia do número, a volta ao Claude depois da reserva |
-| 10 a 19 | Comandos | **A lista fechada do ADR 0009**: 8 dos 9 comandos (10 a 16 e o 19, "mudar janela", DEC-094; o lembrete no 50, DEC-111), os únicos com "Available in MCP"; as ordens do Jean pelo WhatsApp (17), nunca exposto; e a leitura do Projeto (18, pelo MCP Server Trigger, num conector próprio, DEC-066) |
+| 10 a 19 | Comandos | **A lista fechada do ADR 0009**: 8 dos 10 comandos (10 a 16 e o 19, "mudar janela", DEC-094; o lembrete no 50, DEC-111, e o "esquecer alguém" no 54, DEC-142), os únicos com "Available in MCP"; as ordens do Jean pelo WhatsApp (17), nunca exposto; e a leitura do Projeto (18, pelo MCP Server Trigger, num conector próprio, DEC-066) |
 | 20 a 29 | Conversas | Receber, responder, enviar, lembrar |
 | 30 a 39 | Avisos | Avisar o Jean e o resumo |
 | 40 a 49 | Parecer | Parecer e prazos |
-| 50 a 59 | Secretária | O lembrete (50), com "Available in MCP", e o relógio dos lembretes (52) (DEC-111); a agenda só pelo Projeto, sem workflow (DEC-114) |
+| 50 a 59 | Secretária | O lembrete (50), com "Available in MCP", o relógio dos lembretes (52) (DEC-111) e o "esquecer alguém" (54), com "Available in MCP" (DEC-142); a agenda só pelo Projeto, sem workflow (DEC-114) |
 | 60 a 99 | Livres | |
 
 **Os workflows da missão de orçamento.** Cada um chama uma função do esquema `ml` e devolve o resultado: **a regra fica
@@ -367,9 +367,9 @@ como conteúdo de terceiro (trava 23); nunca dados do Jean (trava 4). O 40 receb
 
 **Os comandos e a leitura no Claude** (DEC-066):
 
-- **Os comandos:** os 10 a 16, o 19 e o 50 são publicados com "Available in MCP" (os 9 comandos, DEC-114). O conector
+- **Os comandos:** os 10 a 16, o 19, o 50 e o 54 são publicados com "Available in MCP" (os 10 comandos, DEC-114, DEC-142). O conector
   "n8n Maria Luísa" não os mostra pelo nome: ele tem as ferramentas gerais do n8n, e cada comando é um workflow rodado
-  pelo `execute_workflow`. O orquestrador confere, pela procura de workflows, que só esses 9 estão expostos, que "Auto-expose new workflows" está desligado (o Jean confirma
+  pelo `execute_workflow`. O orquestrador confere, pela procura de workflows, que só esses 10 estão expostos, que "Auto-expose new workflows" está desligado (o Jean confirma
   em n8n › Settings › MCP). O `execute_workflow` só roda workflow com gatilho de Webhook, Chat, Form, Schedule ou
   Manual, e devolve só o número da execução: cada comando tem o gatilho Webhook, num caminho longo e aleatório, e grava
   o resultado (feito ou recusado, e o motivo) em `ml.comandos`, que o Projeto lê pela "Ler estado". A construção
@@ -452,7 +452,7 @@ da Action na `main` com o token e a prova do GitHub.
 ### Passo 5. As instruções do Projeto e o manual de orçamento (rascunho)
 
 - [`manuais/projeto.md`](../../manuais/projeto.md): as instruções do Projeto "Maria Luísa" no app do Claude (o
-  briefing, a pesquisa, os 9 comandos, a leitura, o que ler e o que nunca fazer).
+  briefing, a pesquisa, os 10 comandos, a leitura, o que ler e o que nunca fazer).
 - [`manuais/orcamento.md`](../../manuais/orcamento.md): o manual do papel de orçamento, que a IA das conversas lê.
 
 Os dois passam no `verificar.mjs` (sem emoji, sem se dizer humana, a seção "pessoa ou robô" dizendo que é uma IA,

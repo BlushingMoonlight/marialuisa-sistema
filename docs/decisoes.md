@@ -4,7 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-150**.
+Próximo número livre: **DEC-151**.
+
+## DEC-150 — A revisão ampla de 02/12/2026, 7: os documentos
+
+02/12/2026. Os achados do revisor da coerência dos documentos, e o fechamento da revisão ampla (DEC-144 a DEC-150):
+
+- **Os testes da etapa 6** (`docs/testes/etapa-6.md`) rodam numa ordem nova, em 5 passos: os opt-outs, que bloqueiam o
+  número para sempre, ficam no fim; o teste 6 conta 4 ferramentas na leitura; o teste 17 segue o fluxo de venda
+  (a descoberta e os dois horários); são 34 testes.
+- **As travas:** a 2 deixa o recado e o agradecimento fora da iniciativa (eles saem na hora, DEC-097); a 9 conta as
+  duas ferramentas do 18 que chamam o 07 e o 08; a 27 diz que o alerta de 20 comandos por hora não foi construído
+  (Q-064); a 29 traz o aviso "uma mensagem sem o número" e o que roda na hora (o lembrete, a busca, a pesquisa); uma
+  seção nova diz o que roda em todo PR.
+- **Os números de hoje** (10 comandos, nos workflows 10 a 16, 19, 50 e 54; 4 ferramentas na leitura) estão na visão, no
+  plano da Fase 2, no `n8n/LEIA-ME.md`, e marcados nas DECs antigas que contavam menos (DEC-013, DEC-028, DEC-038,
+  DEC-045, DEC-054, DEC-066, DEC-071, DEC-108, DEC-114).
+- **As DECs que mudaram depois ganharam a marca no topo:** a DEC-097 (pela DEC-124 e pela DEC-147), a DEC-089 e os
+  itens 4 e 5 da DEC-068 (pela DEC-097 e pela DEC-120), a DEC-098 (pela DEC-121), a DEC-031 (pela DEC-097), a DEC-091
+  (pela DEC-114), as DEC-103 e DEC-104 (pela DEC-128) e a DEC-105 (pela DEC-136, com o fluxo da prospecção em umas 100
+  mensagens por versão, e não 50). As Q-018, Q-023 e Q-050 respondidas citam a decisão que as substituiu.
+- **A visão** diz que as três missões estão no ar e a tabela "Para onde vão os dados" ganhou os recados e as fichas, a
+  busca e a pesquisa (a SerpAPI), a consulta à Evolution e a agenda só pelo Projeto.
+- **O banco:** saem as três funções vazias da agenda que o `sql/015` deixou para a troca (`sql/035`, sem dado); o teste
+  `leitura_01.sql` confere que as duas funções da leitura são `STABLE`; o `08_ordens.sql` diz que testa as funções
+  antigas do "pode" com código.
+- **O `n8n/LEIA-ME.md`:** esperar a publicação ficar verde entre um Merge e o seguinte, e o que muda ao renomear um nó
+  ou um gatilho; as linhas do 02, do 17 e do 41 atualizadas. O `scripts/LEIA-ME.md` lista todos os testes de
+  `testes/n8n/`. O `CLAUDE.md` diz que a hora do contato vale só para o que ela faz por iniciativa própria.
+- **O que pede decisão do Jean virou questão** (Q-064 a Q-077): o alerta de comandos por hora, o recado avulso pelo
+  Projeto, a prospecção de outro negócio sem manual, o reaviso de falha, o erro do Claude que não é de crédito, os
+  segredos num Environment, a restauração da VPS, o valor dos créditos, a missão que nunca encerra, as várias fotos, as
+  "próximas 30" da busca, o opt-out no grupo, o lembrete com "aprovar antes" e o código do "esquecer" por e-mail.
 
 ## DEC-149 — A revisão ampla de 02/12/2026, 6: o tom
 
@@ -684,6 +715,8 @@ teste: 40 mensagens automáticas seguidas receberam 40 respostas).
 
 ## DEC-114 — A agenda só pelo Projeto: sem Google no n8n dela
 
+**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
+
 02/12/2026. Decisão do Jean de 02/12/2026. **Substitui a DEC-102 na parte da credencial própria pelo WhatsApp e a
 DEC-111 na parte da agenda** (o lembrete da DEC-111 fica). O ADR 0009 já diz: "A agenda só passa por esse conector, no
 Projeto: o n8n dela não tem credencial nem integração do Google; pelo WhatsApp, o pedido de horário vira recado ao
@@ -856,6 +889,8 @@ são a parte 2.
 
 ## DEC-108 — A busca de empresas: o workflow 07 e a ferramenta "Buscar empresas"
 
+**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
+
 02/12/2026. A construção da DEC-100. Os detalhes são do Claude.
 
 - **O 07 - Sistema - Buscar empresas** é o único que chama a SerpAPI (o Google Maps), com a credencial "SerpAPI (busca
@@ -895,6 +930,8 @@ são a parte 2.
 
 ## DEC-105 — O roteiro do nicho: a pesquisa antes de toda prospecção, e a melhora a cada rodada
 
+**A regra dos testes de abertura é a da DEC-136:** abaixo de umas 100 mensagens por versão, vale mais ler as conversas.
+
 02/12/2026. Pedido do Jean de 02/12/2026. O desenho é do Claude, a partir da pesquisa abaixo.
 
 - **Antes de toda prospecção, sempre, sem o Jean pedir,** o Projeto faz uma pesquisa profunda do nicho na web (as
@@ -920,6 +957,8 @@ são a parte 2.
   na seção "Fontes".
 
 ## DEC-104 — A prospecção no Projeto e no banco: o fluxo, os estados e a condução
+
+**Os manuais que a IA lê na prospecção mudaram pela DEC-128** (o de vendas e o do negócio, junto com o de prospecção).
 
 **Mudada pela DEC-109:** a prospecção nova também sai pelo WhatsApp do Jean, a partir de uma pesquisa e de um nicho
 que já tem roteiro.
@@ -950,6 +989,8 @@ que já tem roteiro.
 - O manual da conversa é o `manuais/prospeccao.md`, com os fatos de cada negócio copiados dos repositórios (DEC-019).
 
 ## DEC-103 — As outras respostas às questões da prospecção e da secretária, como sugerido
+
+**Os manuais que a IA lê na prospecção mudaram pela DEC-128** (o de vendas e o do negócio, junto com o de prospecção).
 
 02/12/2026. Respostas do Jean de 02/12/2026: "como você sugeriu".
 
@@ -1033,6 +1074,8 @@ horário vira recado). O conector do Projeto fica.
 
 ## DEC-098 — Ela fala com o Jean como uma pessoa, e sem dois-pontos nem travessão
 
+**O "pode" passou a mostrar o final dos números pela DEC-121.**
+
 02/12/2026. Decisão do Jean de 02/12/2026.
 
 - **Com o Jean, como uma pessoa, curta e natural, sem molde.** O 17 escreve o pedido do "pode" a partir dos campos,
@@ -1051,6 +1094,8 @@ horário vira recado). O conector do Projeto fica.
   porque o meu número está fora agora", "não mandei, porque a conferência segurou".
 
 ## DEC-097 — O que o Jean manda é cumprido na hora, e o "pode" não tem código
+
+**O sim foi ajustado pela DEC-124** (qualquer sim claro confirma, e o ajuste refaz a ordem) e **pela DEC-147** (uma pergunta nunca confirma).
 
 02/12/2026. Decisão do Jean de 02/12/2026, que manda nas DEC-098 e DEC-099. **Substitui a parte do código da DEC-061,
 da DEC-085, da DEC-094 e da trava 29** (o pedido citava a DEC-063, que é sobre a retenção de dados; o código das
@@ -1168,6 +1213,8 @@ resposta: a janela do Jean e o horário do contato passam a valer só para o que
 
 ## DEC-091 — O desenho da prospecção e da secretária, para aprovação
 
+**A agenda saiu do n8n pela DEC-114:** ela não propõe nem marca horário; o pedido vira recado, e a agenda é só pelo Projeto.
+
 02/12/2026. Proposta do Claude, em `docs/fluxo/prospeccao.md` e `docs/fluxo/secretaria.md`, com as travas 30 a 34. Os
 pontos que dependem do Jean estão nas Q-041 a Q-054, cada um com uma sugestão; o que ele responder vira DEC nova e entra
 nos documentos no mesmo PR.
@@ -1202,6 +1249,8 @@ DEC-030.
 - O `CLAUDE.md` e a visão passam a dizer isso.
 
 ## DEC-089 — Os manuais finais da entrega 5
+
+**O "pode" com código, pelo WhatsApp, saiu pela DEC-097:** o "pode" confirma a última ordem, sem código.
 
 02/12/2026. Escolhas do Claude ao escrever a entrega 5 (DEC-081, DEC-083, DEC-085, DEC-088); o Jean corrige qualquer uma
 por PR, nas primeiras missões (DEC-006).
@@ -1679,6 +1728,8 @@ sabe está nas Q-039 e Q-040.
 
 ## DEC-071 — Os comandos seguem pelo `execute_workflow`, com o endereço de cada Webhook guardado como segredo
 
+**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
+
 01/12/2026. Resposta do Jean à Q-031: **não**. O jeito de guardar o caminho fora do repositório é proposta do Claude.
 
 - Os 7 comandos (10 a 16) continuam pelo `execute_workflow` do conector "n8n Maria Luísa", cada um com o gatilho
@@ -1778,6 +1829,8 @@ visão ([produto/visao.md](produto/visao.md), "Para onde vão os dados").
 
 ## DEC-068 — As 6 escolhas do #9 aprovadas pelo Jean
 
+**Os itens 4 e 5 mudaram:** o código de 15 minutos saiu pela DEC-097, e a mensagem só com o LID é casada com o contato pela DEC-120.
+
 01/12/2026. O Jean aprovou as escolhas que o Claude fez no #9 e que estavam marcadas para ele conferir no PR. Elas
 deixam de ser proposta e valem como decisão dele:
 
@@ -1812,6 +1865,8 @@ grátis, sem cópia diária).
   projeto `ml`, ADR 0012, item 2).
 
 ## DEC-066 — O Projeto lê por um workflow de leitura do n8n dela, num conector só de leitura
+
+**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
 
 01/12/2026. Aplica o ADR 0009 do `saas-standards` (item 3, atualizado em 01/12/2026: sem Supabase, ADR 0012). Decisão
 do Jean; o desenho é proposta do Claude. **Substitui a DEC-043** (o Projeto lia pelo conector do Supabase só de
@@ -2027,6 +2082,8 @@ organização sem forma de pagamento foi aprovada pelo Jean (DEC-068).
 
 ## DEC-054 — O vigia do n8n: a única escrita em produção fora do Merge
 
+**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
+
 **A lista exposta passou a ser os 10 a 16; a leitura do Projeto é o 18, num conector próprio (DEC-066).**
 
 01/12/2026. Proposta do Claude, consequência da DEC-044 (as ferramentas de escrita do conector liberadas). **Continua
@@ -2147,6 +2204,8 @@ Bitwarden. Nos dois casos, o 20 confere também o nome da instância (`maria-lui
 
 ## DEC-045 — As proteções contra injeção de instruções
 
+**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
+
 **Continuam todas com a escrita desligada (DEC-057); a lista exposta passou a ser os 10 a 16, e o Projeto lê pelo
 workflow 18, num conector só de leitura, com cada comando pedindo aprovação no app (DEC-066).** O que muda: no
 Projeto, o caminho das ferramentas de escrita fecha nas permissões do app; ficam os 7 comandos, a leitura e as ordens
@@ -2241,6 +2300,8 @@ fora do ar, pelo e-mail de reserva (ADR 0009, item 5). Ela não tem painel: o Pr
 pergunta. Sem Telegram (ADR 0011, item 5).
 
 ## DEC-038 — As faixas de número e os workflows da missão de orçamento
+
+**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
 
 **A lista exposta passou a ser os 10 a 16 (os 7 comandos); a leitura do Projeto é o 18, num conector próprio (DEC-066).**
 
@@ -2341,6 +2402,8 @@ quem pergunta a sério se fala com uma pessoa ou com um robô: leva a pessoa a c
 
 ## DEC-031 — Como as respostas do Jean viram fluxo e trava
 
+**O recado do Jean não passa mais pela aprovação do lote:** nasce liberado, pela DEC-097.
+
 01/12/2026. Escolhas do Claude ao aplicar as DEC-017 a DEC-030, conferidas pelo revisor independente; o Jean pode
 mudar qualquer uma por DEC nova.
 
@@ -2391,6 +2454,8 @@ pessoa decidiria, conforme a conversa pedir (lembrar quem não respondeu, abrir 
 entrar num grupo quando for o jeito de falar com o fornecedor). Os limites fixos continuam valendo em tudo.
 
 ## DEC-028 — "Mudar avisos" é o 6º comando da lista fechada
+
+**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
 
 01/12/2026. Resposta do Jean à Q-012. A lista fechada passa a ter 6 comandos: criar missão, aprovar lote, pausar
 missão, parar tudo, pedir parecer e **mudar avisos** (só a preferência de aviso de uma missão; não envia nada a
@@ -2518,6 +2583,8 @@ O índice fica na Issue "Fase 1 — índice".
 `verificar.mjs` acusa nome de tabela, instância ou workflow dela nos documentos daqui.
 
 ## DEC-013 — O servidor: n8n próprio no Dokploy, com lista fechada de comandos
+
+**Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
 
 01/12/2026. Decisão do Jean. Aplica o ADR 0009 do `saas-standards`. **Em parte substituída:** a lista ganhou o 6º
 comando, "mudar avisos" (DEC-028); o modelo da IA é a DEC-021; o servidor é a Fase 2 (DEC-030).

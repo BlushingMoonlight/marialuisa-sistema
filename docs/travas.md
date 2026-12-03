@@ -78,7 +78,8 @@ mesmo sem a consulta ao "Não me Ligue" (DEC-024).
 
 **2. O horário do Jean e o do contato** (DEC-026, DEC-031, DEC-093). Cada missão tem a janela que o Jean mandou, se
 mandou; cada contato tem o horário de atendimento que ela achou na pesquisa (Google Maps, site), se achou. **A hora vale
-para a iniciativa dela** (a primeira mensagem, a rodada nova, o recado, o agradecimento, o lembrete): a função de envio
+para a iniciativa dela** (a primeira mensagem, a rodada nova, o lembrete; o recado e o agradecimento, que o Jean manda,
+saem na hora, DEC-097): a função de envio
 confere a hora de Brasília contra **as duas** (as que existirem); fora delas, a mensagem fica na fila. O "criar missão"
 não aceita contato sem nenhuma das duas: ela pergunta ao Jean antes. **A resposta a quem escreveu sai a qualquer hora**,
 com a missão em andamento e todas as outras travas (a `ml.e_resposta`: fora de lote e depois de uma mensagem do
@@ -155,8 +156,8 @@ leitura, com as 4 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126). As bar
   grava nada, DEC-126), no conector "n8n Maria Luísa (leitura)" (DEC-066). **Isso é barreira técnica:** o 18 entra no banco com o usuário
   `ml_leitura`, que não lê tabela nenhuma, só roda a `ml.ler_estado` (sem o texto das mensagens, sem os bloqueios e
   sem telefone inteiro) e a `ml.ler_conversa` (o texto de um contato, com a marca em cada mensagem, trava 23); as duas
-  funções são `STABLE`, não chamam função que grave e têm o `search_path` fixo. O 18 só tem o gatilho e os dois nós
-  do banco, com a consulta fixa e o contato como parâmetro; a credencial da leitura e o MCP Server Trigger não
+  funções são `STABLE`, não chamam função que grave e têm o `search_path` fixo. O 18 só tem o gatilho, os dois nós
+  do banco, com a consulta fixa e o contato como parâmetro, e os dois nós de ferramenta que chamam o 07 e o 08 (DEC-150); a credencial da leitura e o MCP Server Trigger não
   aparecem em outro workflow: o `conferir_n8n.mjs` reprova e o vigia desliga o que fugir disso (trava 26). O endereço
   do gatilho é longo, aleatório e só no Bitwarden e no app, e deve ser a única proteção (o app não manda cabeçalho
   fixo): quem o tiver lê o estado e as conversas (risco escrito na DEC-066); se vazar, o caminho muda por PR e o Jean
@@ -315,8 +316,8 @@ reserva) tem limite de gasto na conta dela; se ela também parar, a mensagem que
 sai no lugar, o Jean é avisado uma vez e o 05 a manda de novo ao 21 quando uma das duas voltar; as palavras fixas
 seguem funcionando. Nos dias de reserva, o pedido à OpenAI é o mesmo: sem ferramentas e com a conversa
 marcada como conteúdo de terceiro (travas 8 e 23). **Os alertas:** o vigia (fora do n8n) avisa toda mudança fora do
-pipeline; o n8n avisa quando os comandos passam de 20 numa hora (número em proposta, calibrado nas primeiras missões; as
-leituras do 18 não contam, porque não gravam nada).
+pipeline; o alerta de quando os comandos passam de 20 numa hora, que a DEC-045 previa, não foi construído: é a Q-064 (a revisão
+ampla de 02/12/2026, DEC-150).
 O "parar tudo" segura os envios na hora (trava 13).
 
 **28. Os números que ela não responde** (DEC-060). A tabela `ml.nao_responder` guarda os números que o Jean pôs na lista
@@ -336,7 +337,7 @@ O "parar tudo" segura os envios na hora (trava 13).
 
 - **Quem é o Jean:** só a comparação exata do número normalizado com a variável `ML_JEAN_WHATSAPP` do Dokploy, e só em
   conversa individual (num grupo, ele é um membro comum). Mensagem só com o LID, sem o telefone, não ganha o papel, e o
-  Jean recebe o aviso "ordem sua não reconhecida". Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
+  Jean recebe o aviso "Uma mensagem sem o número", uma vez por dia (DEC-120). Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
   Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
 - **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, 19, 50 e 54, num formato fixo, com os campos
   conferidos pelas funções do banco; nada fora disso. **O que espera o "pode" e o que roda na hora é decidido pelo código do 17, não pela
@@ -350,7 +351,8 @@ O "parar tudo" segura os envios na hora (trava 13).
   nova descarta a anterior. O ajuste ("sim, mas...") refaz a mesma ordem, que espera o "pode" de novo, e o "não"
   recusa (`ml.recusar_ultima_ordem`). **Risco aceito (DEC-097):** sem o código, um "pode" solto confirma a última ordem, se ela
   ainda estiver nos 15 minutos. Rodam na hora só: pausar uma
-  missão, ligar o "parar tudo", "pedir parecer" e "mudar avisos" (o lado seguro, ou o que não envia nada). A
+  missão, ligar o "parar tudo", "pedir parecer", "mudar avisos", o lembrete, a busca de empresas e a pesquisa na
+  internet (o lado seguro, ou o que não envia nada). A
   `ml.limpeza_diaria` apaga as pendentes vencidas, usadas ou descartadas depois de um dia (o campo pode ter números de
   contatos).
 - As palavras fixas de saída não valem para o número do Jean.
@@ -461,14 +463,6 @@ número (ela leva à reunião), a comissão ou reserva técnica escrita com núm
 dispositivos", "22% mais rápido"). Dizer que o desconto ou a comissão é com o Jean passa. A mensagem retida não sai, e o Jean é avisado com o motivo (trava 6). A tabela é
 copiada do RXSync no PR (DEC-019); mudou o preço lá, muda aqui no mesmo dia. Os testes `33_vendas.sql` e `36_indicacao.sql` conferem.
 
-## O que já roda na Fase 1
-
-O `scripts/verificar.mjs` confere os documentos: links, títulos, numeração das DEC e das Q, nenhum segredo, telefone,
-e-mail, CPF ou CNPJ, nenhum visual em `docs/fluxo/`, nada da prospecção do RXSync (DEC-014). As conferências dos manuais
-e das instruções do Projeto (emoji, se dizer humana ou mandar negar ser IA, a resposta fixa) já estão no script e
-valem para os rascunhos de `manuais/`. As de `n8n/` e `sql/` entram com o `conferir_n8n.mjs` e a Action "Testar o
-banco" (DEC-037, DEC-040), no primeiro PR de construção da Fase 2 ([fase2/plano.md](fase2/plano.md)).
-
 **43. Esquecer alguém só com o código da ordem vista** (DEC-142). O "esquece o fulano" apaga sem volta, então só roda
 com o código da ordem que mostrou ao Jean o que vai ser apagado (`ml.pedir_esquecer`), em 15 minutos, uma vez só
 (`ml.esquecer_pelo_codigo`); três códigos errados em 15 minutos derrubam as ordens de esquecer que esperam (DEC-148); a função que apaga não é chamada por nenhum workflow. Pelo WhatsApp, o 17 só manda o
@@ -476,3 +470,10 @@ código depois do "pode" (trava 29). Pelo Projeto, o código vai só ao WhatsApp
 texto de terceiro lido lá não consegue apagar ninguém, e essa ordem fica à parte (um "sim" no WhatsApp não a confirma).
 Ficam as travas que são só o número embaralhado (o bloqueio, a
 lista do "não", os números vistos). O teste `37_esquecer.sql` confere.
+
+## O que roda em todo PR
+
+O `scripts/verificar.mjs` confere os documentos e os manuais (links, títulos, numeração das DEC e das Q, nenhum segredo,
+telefone, e-mail, CPF ou CNPJ, nenhum visual em `docs/fluxo/`, emoji, se dizer humana ou mandar negar ser IA, a
+resposta fixa). O `scripts/conferir_n8n.mjs` e os `testes/n8n/*.mjs` conferem os workflows e as regras de perigo; a
+Action "Testar o banco" roda os `testes/banco/` num Postgres de teste (DEC-037, DEC-040).

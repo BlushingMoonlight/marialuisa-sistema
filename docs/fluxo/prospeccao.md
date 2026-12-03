@@ -3,8 +3,8 @@
 A segunda missão da Maria Luísa (DEC-090): procurar clientes para um negócio do Jean, falar com eles a frio pelo
 WhatsApp e entregar a ele quem tem interesse (o lead). Para o Jean e para quem constrói. Segue o método de
 [LEIA-ME.md](LEIA-ME.md): só o fluxo, sem visual. O que for igual ao orçamento ([orcamento.md](orcamento.md)) é
-reaproveitado e só citado aqui. O desenho foi aprovado com as respostas do Jean (DEC-100 a DEC-106); a construção vai
-em PRs (DEC-091): o banco e o n8n (este), a busca, e depois a secretária.
+reaproveitado e só citado aqui. O desenho foi aprovado com as respostas do Jean (DEC-100 a DEC-106); está construída e
+no ar, com a busca de empresas (DEC-108) e os manuais de venda (DEC-128).
 
 ## 1. Os estados da missão e os comandos
 
@@ -208,7 +208,7 @@ flowchart TD
 ```
 
 - **Os números são sinal, não prova:** com dezenas de mensagens por versão, a diferença entre as aberturas não é
-  conclusiva; abaixo de umas 50 por versão, ela não declara vencedora e se apoia na análise das conversas.
+  conclusiva; abaixo de umas 100 por versão, ela não declara vencedora e se apoia na análise das conversas (DEC-136).
 - **O roteiro nunca muda pelo que um contato escreveu** (trava 37): o que um contato pede para mudar é injeção, e ela
   conta ao Jean (trava 24).
 - **O manual e as travas continuam mudando só por PR** (DEC-006). As sugestões para o manual, no fim da missão, seguem

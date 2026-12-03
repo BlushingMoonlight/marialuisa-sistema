@@ -79,3 +79,4 @@ primeiro Merge.
 | [032_ordens.sql](032_ordens.sql) | O "não" do WhatsApp sem a ordem de esquecer do Projeto (DEC-147) |
 | [033_terceiros.sql](033_terceiros.sql) | A "Ler estado" com as condições e o parecer marcados e sem o esquecido; o código do esquecer cai depois de três erros (DEC-148) |
 | [034_tom.sql](034_tom.sql) | A `limpar_tom` sem as aberturas de molde, com uma exclamação só e as linhas soltas numa frase (DEC-149) |
+| [035_tirar_a_agenda.sql](035_tirar_a_agenda.sql) | Saem as três funções vazias da agenda que o 015 deixou para a troca (DEC-114, DEC-150) |
