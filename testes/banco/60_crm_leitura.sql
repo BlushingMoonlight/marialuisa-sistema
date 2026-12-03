@@ -13,7 +13,8 @@ DECLARE
 BEGIN
   -- A temperatura (DEC-190).
   ASSERT ml.temperatura('lead', now() - interval '2 days') = 'quente', 'lead com resposta recente';
-  ASSERT ml.temperatura('proposta_enviada', now() - interval '10 days') = 'morna', 'a quente que esfriou';
+  ASSERT ml.temperatura('negociacao', now() - interval '10 days') = 'morna', 'a quente que esfriou';
+  ASSERT ml.temperatura('proposta_enviada', now() - interval '1 day') = 'morna', 'a proposta enviada é morna (DEC-190)';
   ASSERT ml.temperatura('interessado', now() - interval '1 day') = 'morna', 'o interessado';
   ASSERT ml.temperatura('negociacao', now() - interval '30 days') = 'fria', 'sem resposta há mais de 21 dias';
   ASSERT ml.temperatura('lead', NULL) = 'fria' AND ml.temperatura('agora_nao', now()) = 'fria', 'a que nunca respondeu e o agora não';
@@ -80,7 +81,19 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.perguntas_do_dia(v_agora)) = 0, 'passou de 3 no dia';
   ASSERT (SELECT count(*) FROM ml.perguntas_do_dia(v_agora + interval '1 day')) = 1, 'a reunião nova não perguntou';
 
-  -- O Jean conta (o 60): a pergunta daquela pessoa fica respondida.
+  -- O que andou há mais de 30 dias não vira pergunta; o que o Jean contou depois da referência também não.
+  UPDATE ml.relacoes SET reuniao_em = now() - interval '40 days', atualizada_em = now() - interval '45 days' WHERE id = rel;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.perguntas_do_dia(v_agora + interval '7 days') WHERE relacao_id = rel), 'perguntou da reunião antiga';
+  UPDATE ml.relacoes SET reuniao_em = now() - interval '3 days' WHERE id = rel;
+  INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto)
+  VALUES ((SELECT pessoa_id FROM ml.relacoes WHERE id = rel), rel, 'jean', 'jean_contou', 'O Jean contou: teste');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.perguntas_do_dia(v_agora + interval '7 days') WHERE relacao_id = rel), 'perguntou o que o Jean já contou';
+  DELETE FROM ml.atividades WHERE relacao_id = rel AND tipo = 'jean_contou';
+  -- Uma nota (sem relação) não responde nada.
+  PERFORM ml.comando_atualizar_crm('{"acao": "nota", "pessoa": "Aurora Norte", "texto": "prefere de manhã"}');
+  ASSERT EXISTS (SELECT 1 FROM ml.perguntas_crm WHERE relacao_id = rel2 AND respondida_em IS NULL), 'a nota respondeu a pergunta';
+
+  -- O Jean conta (o 60): a pergunta daquela relação fica respondida.
   r := ml.comando_atualizar_crm('{"acao": "etapa", "pessoa": "Aurora Centro", "etapa": "reuniao_feita"}');
   ASSERT (r->>'ok')::boolean, 'o comando: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.perguntas_crm WHERE relacao_id = rel AND respondida_em IS NULL), 'a pergunta não ficou respondida';
@@ -98,6 +111,7 @@ BEGIN
   ASSERT t->'abertas'->0->>'nome' = 'Estúdio Brisa' AND t->'abertas'->0->>'temperatura' = 'quente', 'a quente primeiro: ' || (t->'abertas')::text;
   ASSERT t->'abertas'->2->>'temperatura' = 'fria', 'a fria por último';
   ASSERT jsonb_array_length(t->'perguntas_sem_resposta') = 2, 'as perguntas sem resposta: ' || (t->'perguntas_sem_resposta')::text;
+  ASSERT (t->>'mais_abertas')::int = 0 AND (t->>'mais_passos_do_jean')::int = 0 AND (t->>'mais_perdas_30_dias')::int = 0, 'os mais_: ' || t::text;
   ASSERT (SELECT count(*) FROM ml.atividades) = n, 'a leitura gravou';
   ASSERT r::text NOT LIKE '%3456-0961%' AND r::text NOT LIKE '%34560961%', 'o resumo trouxe o telefone inteiro';
   -- O passo do Jean, o "agora não" de 90 dias, o ganho e a perda de 30 dias.
@@ -123,6 +137,8 @@ BEGIN
   r := ml.ler_crm(NULL, 'Aurora Centro');
   ASSERT (r->>'ok')::boolean AND r->'pessoa'->>'nome' = 'Clínica Aurora Centro' AND r->'pessoa'->>'final' = '0961', 'o retrato: ' || left(r::text, 300);
   ASSERT r->'pessoa'->'notas'->0->>'texto' = 'quem decide é o sócio', 'as notas';
+  ASSERT NOT (r->>'achada_pelo_comeco_do_nome')::boolean, 'o nome inteiro não é pelo começo';
+  ASSERT (ml.ler_crm(NULL, 'Bris')->>'achada_pelo_comeco_do_nome')::boolean, 'o começo do nome não avisou';
   ASSERT r->'pessoa'->'relacoes'->0->>'etapa' = 'ganho' AND r->'pessoa'->'missoes'->0->>'contato_id' = k::text, 'as relações e as missões';
   ASSERT jsonb_array_length(r->'pessoa'->'linha_do_tempo') >= 3, 'a linha do tempo';
   -- Várias, nenhuma, negócio que não existe.

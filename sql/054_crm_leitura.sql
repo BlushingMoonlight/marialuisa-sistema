@@ -20,8 +20,9 @@ SET LOCAL statement_timeout = '60s';
 -- 1. A temperatura (DEC-190)
 -- ---------------------------------------------------------------------------------------------------------------
 
--- Quente: do lead à negociação, com resposta da pessoa nos últimos 7 dias. Fria: o "agora não", a que nunca respondeu
--- ou sem resposta há mais de 21 dias. Morna: o resto (o interessado, a quente que esfriou). Sem temperatura: o ganho, o
+-- Como a DEC-190: quente, o lead, a reunião e a negociação, com resposta da pessoa nos últimos 7 dias; morna, o
+-- interessado e a proposta enviada, ou a quente sem resposta há mais de 7 dias; fria, o "agora não", a que nunca
+-- respondeu ou sem resposta há mais de 21 dias. Sem temperatura: o ganho, o
 -- perdido e o tipo sem funil.
 CREATE OR REPLACE FUNCTION ml.temperatura(p_etapa text, p_resposta timestamptz)
 RETURNS text
@@ -31,7 +32,7 @@ AS $fn$
   SELECT CASE
     WHEN p_etapa IS NULL OR p_etapa IN ('ganho', 'perdido') THEN NULL
     WHEN p_etapa = 'agora_nao' OR p_resposta IS NULL OR p_resposta < now() - interval '21 days' THEN 'fria'
-    WHEN p_etapa IN ('lead', 'reuniao_marcada', 'reuniao_feita', 'proposta_enviada', 'negociacao')
+    WHEN p_etapa IN ('lead', 'reuniao_marcada', 'reuniao_feita', 'negociacao')
          AND p_resposta >= now() - interval '7 days' THEN 'quente'
     ELSE 'morna' END;
 $fn$;
@@ -58,9 +59,10 @@ COMMENT ON COLUMN ml.perguntas_crm.relacao_id IS 'A relação de que ela pergunt
 COMMENT ON COLUMN ml.perguntas_crm.tipo IS 'O que trava: a reunião que passou (reuniao_aconteceu), o próximo passo depois da reunião (proximo_passo) ou o lead sem horário (horario_do_lead).';
 COMMENT ON COLUMN ml.perguntas_crm.referencia IS 'O momento a que a pergunta se refere (a data da reunião, a da etapa): a mesma pergunta não volta, mas uma reunião nova pergunta de novo.';
 COMMENT ON COLUMN ml.perguntas_crm.perguntada_em IS 'Quando ela perguntou.';
-COMMENT ON COLUMN ml.perguntas_crm.respondida_em IS 'Quando o Jean contou algo daquela pessoa pelo comando 60.';
+COMMENT ON COLUMN ml.perguntas_crm.respondida_em IS 'Quando o Jean contou algo daquela relação pelo comando 60.';
 
--- O que o Jean conta de uma pessoa (o comando 60) responde as perguntas abertas dela.
+-- O que o Jean conta de uma relação (o comando 60: a etapa, o próximo passo, os retornos) responde as perguntas abertas
+-- dela; a nota e a mesma empresa, que não são de uma relação, não respondem nada.
 CREATE OR REPLACE FUNCTION ml.crm_respondida()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -68,15 +70,14 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
   UPDATE ml.perguntas_crm q SET respondida_em = now()
-  FROM ml.relacoes r
-  WHERE q.relacao_id = r.id AND r.pessoa_id = NEW.pessoa_id AND q.respondida_em IS NULL;
+  WHERE q.relacao_id = NEW.relacao_id AND q.respondida_em IS NULL;
   RETURN NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.crm_respondida() IS 'Gatilho: o que o Jean contou de uma pessoa responde as perguntas abertas dela.';
+COMMENT ON FUNCTION ml.crm_respondida() IS 'Gatilho: o que o Jean contou de uma relação responde as perguntas abertas dela.';
 REVOKE ALL ON FUNCTION ml.crm_respondida() FROM PUBLIC;
 DROP TRIGGER IF EXISTS crm_respondida ON ml.atividades;
-CREATE TRIGGER crm_respondida AFTER INSERT ON ml.atividades FOR EACH ROW WHEN (NEW.tipo = 'jean_contou')
+CREATE TRIGGER crm_respondida AFTER INSERT ON ml.atividades FOR EACH ROW WHEN (NEW.tipo = 'jean_contou' AND NEW.relacao_id IS NOT NULL)
   EXECUTE FUNCTION ml.crm_respondida();
 
 -- O nome como o Jean conhece: o da empresa, se houver, senão o da pessoa. Texto de terceiro: só letras, números e
@@ -86,7 +87,7 @@ RETURNS text
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT left(btrim(regexp_replace(COALESCE(e.nome, p.nome), '[^[:alnum:] .,&()-]+', ' ', 'g')), 60)
+  SELECT COALESCE(NULLIF(left(btrim(regexp_replace(COALESCE(e.nome, p.nome), '[^[:alnum:] .,&()-]+', ' ', 'g')), 60), ''), 'um contato sem nome')
   FROM ml.pessoas p LEFT JOIN ml.empresas e ON e.id = p.empresa_id WHERE p.id = p_pessoa;
 $fn$;
 COMMENT ON FUNCTION ml.nome_no_crm(bigint) IS 'O nome da empresa (ou da pessoa), limpo e curto, para a pergunta ao Jean.';
@@ -96,7 +97,9 @@ REVOKE ALL ON FUNCTION ml.nome_no_crm(bigint) FROM PUBLIC;
 -- linha do tempo e devolve o texto, que o 30 manda ao Jean. Nunca manda nada à pessoa.
 --   - a reunião marcada cuja data passou há 1 dia útil (sem a data, 7 dias depois de marcada);
 --   - a reunião feita há 3 dias úteis, sem o próximo passo;
---   - o lead há 2 dias úteis sem reunião marcada.
+--   - o lead há 2 dias úteis sem reunião marcada, sem o próximo passo do Jean e sem o fim dos retornos avisado.
+-- Só o que andou nos últimos 30 dias (a carga antiga não vira uma fila de perguntas), e nunca o que o Jean contou
+-- daquela relação depois da referência. Feriado conta como dia útil (o servidor não tem a lista). Se o 30 falhar, a pergunta não volta.
 CREATE OR REPLACE FUNCTION ml.perguntas_do_dia(p_agora timestamptz DEFAULT now())
 RETURNS TABLE (relacao_id bigint, missao_id bigint, pergunta text)
 LANGUAGE plpgsql
@@ -114,23 +117,30 @@ BEGIN
       FROM ml.relacoes r
       WHERE r.etapa = 'reuniao_marcada'
         AND ml.somar_dias_uteis(COALESCE(r.reuniao_em, r.atualizada_em + interval '7 days'), 1) <= p_agora
+        AND COALESCE(r.reuniao_em, r.atualizada_em) >= p_agora - interval '30 days'
       UNION ALL
       SELECT r.id, r.pessoa_id, r.missao_origem_id, 2, 'proximo_passo',
              to_char(r.atualizada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI'),
              'depois da reunião com ' || ml.nome_no_crm(r.pessoa_id) || ', qual é o próximo passo', r.atualizada_em
       FROM ml.relacoes r
       WHERE r.etapa = 'reuniao_feita' AND r.proximo_passo IS NULL AND ml.somar_dias_uteis(r.atualizada_em, 3) <= p_agora
+        AND r.atualizada_em >= p_agora - interval '30 days'
       UNION ALL
       SELECT r.id, r.pessoa_id, r.missao_origem_id, 3, 'horario_do_lead',
              to_char(r.atualizada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI'),
-             ml.nome_no_crm(r.pessoa_id) || ' virou lead e ainda está sem reunião marcada. Você já falou com ela', r.atualizada_em
+             ml.nome_no_crm(r.pessoa_id) || ' virou lead e ainda está sem reunião marcada. Você já conseguiu conversar', r.atualizada_em
       FROM ml.relacoes r
       WHERE r.etapa = 'lead' AND ml.somar_dias_uteis(r.atualizada_em, 2) <= p_agora
+        AND r.atualizada_em >= p_agora - interval '30 days' AND r.proximo_passo IS NULL
+        AND r.fim IS DISTINCT FROM 'fim_dos_retornos'
     ) x
     JOIN ml.tipos_crm t ON t.chave = (SELECT r2.tipo FROM ml.relacoes r2 WHERE r2.id = x.id) AND t.funil
     WHERE NOT EXISTS (SELECT 1 FROM ml.perguntas_crm q WHERE q.relacao_id = x.id AND q.tipo = x.tipo AND q.referencia = x.referencia)
       -- A pessoa que pediu para sair não entra (o pare apaga o resto; aqui, por garantia).
       AND NOT EXISTS (SELECT 1 FROM ml.contatos k JOIN ml.bloqueios b ON b.numero_hmac = k.numero_hmac WHERE k.pessoa_id = x.pessoa_id)
+      -- O que o Jean acabou de contar daquela relação já responde.
+      AND NOT EXISTS (SELECT 1 FROM ml.atividades a WHERE a.relacao_id = x.id AND a.tipo = 'jean_contou'
+                      AND a.quando >= (x.referencia::timestamp AT TIME ZONE 'America/Sao_Paulo'))
     ORDER BY x.ordem, x.atualizada_em
     LIMIT GREATEST(3 - v_feitas, 0)
   LOOP
@@ -201,7 +211,9 @@ BEGIN
       RETURN jsonb_build_object('ok', false, 'motivo', 'qual_pessoa', 'marca_dos_nomes', v_marca, 'candidatos', ml.candidatos_crm(v_ids[1:5]));
     END IF;
     SELECT * INTO v_pes FROM ml.pessoas WHERE id = v_ids[1];
-    RETURN jsonb_build_object('ok', true, 'marca_dos_nomes', v_marca, 'pessoa', jsonb_strip_nulls(jsonb_build_object(
+    RETURN jsonb_build_object('ok', true, 'marca_dos_nomes', v_marca,
+      -- Achada só pelo começo de uma palavra do nome: ela confere com o Jean se é essa.
+      'achada_pelo_comeco_do_nome', NOT v_certo, 'pessoa', jsonb_strip_nulls(jsonb_build_object(
       'pessoa_id', v_pes.id, 'nome', left(v_pes.nome, 80), 'tipo', v_pes.tipo,
       'empresa', (SELECT left(e.nome, 80) FROM ml.empresas e WHERE e.id = v_pes.empresa_id),
       'na_mesma_empresa', (SELECT jsonb_agg(left(o.nome, 80) ORDER BY o.id) FROM ml.pessoas o
@@ -217,7 +229,8 @@ BEGIN
                   FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id WHERE k.pessoa_id = v_pes.id),
       'perguntas_sem_resposta', (SELECT jsonb_agg(jsonb_build_object('tipo', q.tipo, 'perguntada_em', q.perguntada_em) ORDER BY q.id)
                                  FROM ml.perguntas_crm q JOIN ml.relacoes r ON r.id = q.relacao_id
-                                 WHERE r.pessoa_id = v_pes.id AND q.respondida_em IS NULL),
+                                 WHERE r.pessoa_id = v_pes.id AND q.respondida_em IS NULL AND r.atualizada_em <= q.perguntada_em
+                                   AND q.perguntada_em >= now() - interval '30 days'),
       'linha_do_tempo', (SELECT jsonb_agg(jsonb_build_object('quando', a.quando, 'quem', a.quem, 'tipo', a.tipo, 'texto', a.texto) ORDER BY a.quando DESC, a.id DESC)
                          FROM (SELECT * FROM ml.atividades a WHERE a.pessoa_id = v_pes.id ORDER BY a.quando DESC, a.id DESC LIMIT 30) a))));
   END IF;
@@ -232,58 +245,69 @@ END
 $fn$;
 
 -- O resumo de um tipo. Com funil: quantas em cada etapa; as abertas, as quentes primeiro, com o próximo passo e as
--- datas; os passos do Jean; as perguntas dela sem resposta; o "agora não" sem data que fez 90 dias (DEC-189); os ganhos e
--- as perdas dos últimos 30 dias, com os motivos. Sem funil (o fornecedor): o que cada um cotou.
+-- datas; os passos do Jean; as perguntas dela que ainda valem, sem resposta; o "agora não" sem data que fez 90 dias
+-- (DEC-189); os ganhos e as perdas dos últimos 30 dias, com os motivos. Sem funil (o fornecedor): o que cada um cotou.
+-- Toda lista tem um teto e, ao lado, quantas ficaram de fora (mais_...): o resumo fica pequeno com qualquer volume.
 CREATE OR REPLACE FUNCTION ml.resumo_do_tipo(p_tipo text)
 RETURNS jsonb
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
+  WITH t AS (SELECT * FROM ml.tipos_crm WHERE chave = p_tipo),
+  rel AS (SELECT r.*, ml.temperatura(r.etapa, r.ultima_resposta_em) AS temp FROM ml.relacoes r, t WHERE r.tipo = t.chave),
+  abertas AS (SELECT * FROM rel WHERE etapa NOT IN ('ganho', 'perdido')),
+  passos AS (SELECT * FROM abertas WHERE proximo_passo IS NOT NULL),
+  perguntas AS (SELECT q.*, rel.pessoa_id FROM ml.perguntas_crm q JOIN rel ON rel.id = q.relacao_id
+                WHERE q.respondida_em IS NULL AND q.perguntada_em >= now() - interval '30 days'
+                  AND rel.atualizada_em <= q.perguntada_em),
+  agora_nao AS (SELECT * FROM rel WHERE etapa = 'agora_nao' AND volta_em IS NULL AND atualizada_em <= now() - interval '90 days'),
+  ganhos AS (SELECT * FROM rel WHERE etapa = 'ganho' AND atualizada_em >= now() - interval '30 days'),
+  perdas AS (SELECT * FROM rel WHERE etapa = 'perdido' AND atualizada_em >= now() - interval '30 days')
   SELECT CASE WHEN t.funil THEN jsonb_build_object(
     'tipo', t.nome, 'chave', t.chave, 'funil', true,
-    'por_etapa', COALESCE((SELECT jsonb_object_agg(e.etapa, e.n) FROM (SELECT r.etapa, count(*) AS n FROM ml.relacoes r
-                           WHERE r.tipo = t.chave AND r.etapa IS NOT NULL GROUP BY r.etapa) e), '{}'),
-    'abertas', COALESCE((SELECT jsonb_agg(ml.relacao_no_resumo(x) ORDER BY
-                           CASE ml.temperatura(x.etapa, x.ultima_resposta_em) WHEN 'quente' THEN 1 WHEN 'morna' THEN 2 ELSE 3 END,
-                           ml.ordem_da_etapa(x.etapa) DESC, x.ultima_resposta_em DESC NULLS LAST)
-                         FROM (SELECT * FROM ml.relacoes r WHERE r.tipo = t.chave AND r.etapa NOT IN ('ganho', 'perdido')
-                               ORDER BY CASE ml.temperatura(r.etapa, r.ultima_resposta_em) WHEN 'quente' THEN 1 WHEN 'morna' THEN 2 ELSE 3 END,
-                                        ml.ordem_da_etapa(r.etapa) DESC, r.ultima_resposta_em DESC NULLS LAST
-                               LIMIT 40) x), '[]'),
-    'mais_abertas', GREATEST((SELECT count(*) FROM ml.relacoes r WHERE r.tipo = t.chave AND r.etapa NOT IN ('ganho', 'perdido')) - 40, 0),
-    'passos_do_jean', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', r.pessoa_id, 'nome', ml.nome_no_crm(r.pessoa_id),
-                                  'passo', r.proximo_passo, 'quando', r.proximo_passo_em) ORDER BY r.proximo_passo_em NULLS LAST, r.id)
-                                FROM ml.relacoes r WHERE r.tipo = t.chave AND r.proximo_passo IS NOT NULL
-                                  AND r.etapa NOT IN ('ganho', 'perdido')), '[]'),
-    'perguntas_sem_resposta', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', r.pessoa_id, 'nome', ml.nome_no_crm(r.pessoa_id),
-                                          'tipo', q.tipo, 'perguntada_em', q.perguntada_em) ORDER BY q.id)
-                                        FROM ml.perguntas_crm q JOIN ml.relacoes r ON r.id = q.relacao_id
-                                        WHERE r.tipo = t.chave AND q.respondida_em IS NULL), '[]'),
-    'agora_nao_90_dias', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', r.pessoa_id, 'nome', ml.nome_no_crm(r.pessoa_id),
-                                     'desde', r.atualizada_em) ORDER BY r.atualizada_em)
-                                   FROM ml.relacoes r WHERE r.tipo = t.chave AND r.etapa = 'agora_nao' AND r.volta_em IS NULL
-                                     AND r.atualizada_em <= now() - interval '90 days'), '[]'),
-    'ganhos_30_dias', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', r.pessoa_id, 'nome', ml.nome_no_crm(r.pessoa_id),
-                                  'quando', r.atualizada_em) ORDER BY r.atualizada_em DESC)
-                                FROM ml.relacoes r WHERE r.tipo = t.chave AND r.etapa = 'ganho'
-                                  AND r.atualizada_em >= now() - interval '30 days'), '[]'),
-    'perdas_30_dias', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', r.pessoa_id, 'nome', ml.nome_no_crm(r.pessoa_id),
-                                  'motivo', r.motivo_perda, 'por', r.etapa_por, 'quando', r.atualizada_em) ORDER BY r.atualizada_em DESC)
-                                FROM ml.relacoes r WHERE r.tipo = t.chave AND r.etapa = 'perdido'
-                                  AND r.atualizada_em >= now() - interval '30 days'), '[]'))
+    'por_etapa', COALESCE((SELECT jsonb_object_agg(e.etapa, e.n) FROM (SELECT etapa, count(*) AS n FROM rel
+                           WHERE etapa IS NOT NULL GROUP BY etapa) e), '{}'),
+    'abertas', COALESCE((SELECT jsonb_agg(ml.relacao_no_resumo(x.rr) ORDER BY x.o1, x.o2 DESC, (x.rr).ultima_resposta_em DESC NULLS LAST)
+                         FROM (SELECT r AS rr, CASE a.temp WHEN 'quente' THEN 1 WHEN 'morna' THEN 2 ELSE 3 END AS o1, ml.ordem_da_etapa(a.etapa) AS o2
+                               FROM abertas a JOIN ml.relacoes r ON r.id = a.id
+                               ORDER BY o1, o2 DESC, r.ultima_resposta_em DESC NULLS LAST LIMIT 25) x), '[]'),
+    'mais_abertas', GREATEST((SELECT count(*) FROM abertas) - 25, 0),
+    'passos_do_jean', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', x.pessoa_id, 'nome', ml.nome_no_crm(x.pessoa_id),
+                                  'passo', x.proximo_passo, 'quando', x.proximo_passo_em) ORDER BY x.proximo_passo_em NULLS LAST, x.id)
+                                FROM (SELECT * FROM passos ORDER BY proximo_passo_em NULLS LAST, id LIMIT 15) x), '[]'),
+    'mais_passos_do_jean', GREATEST((SELECT count(*) FROM passos) - 15, 0),
+    'perguntas_sem_resposta', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', x.pessoa_id, 'nome', ml.nome_no_crm(x.pessoa_id),
+                                          'tipo', x.tipo, 'perguntada_em', x.perguntada_em) ORDER BY x.id)
+                                        FROM (SELECT * FROM perguntas ORDER BY id DESC LIMIT 15) x), '[]'),
+    'mais_perguntas_sem_resposta', GREATEST((SELECT count(*) FROM perguntas) - 15, 0),
+    'agora_nao_90_dias', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', x.pessoa_id, 'nome', ml.nome_no_crm(x.pessoa_id),
+                                     'desde', x.atualizada_em) ORDER BY x.atualizada_em)
+                                   FROM (SELECT * FROM agora_nao ORDER BY atualizada_em LIMIT 15) x), '[]'),
+    'mais_agora_nao_90_dias', GREATEST((SELECT count(*) FROM agora_nao) - 15, 0),
+    'ganhos_30_dias', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', x.pessoa_id, 'nome', ml.nome_no_crm(x.pessoa_id),
+                                  'quando', x.atualizada_em) ORDER BY x.atualizada_em DESC)
+                                FROM (SELECT * FROM ganhos ORDER BY atualizada_em DESC LIMIT 15) x), '[]'),
+    'mais_ganhos_30_dias', GREATEST((SELECT count(*) FROM ganhos) - 15, 0),
+    'perdas_30_dias', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', x.pessoa_id, 'nome', ml.nome_no_crm(x.pessoa_id),
+                                  'motivo', x.motivo_perda, 'por', x.etapa_por, 'quando', x.atualizada_em) ORDER BY x.atualizada_em DESC)
+                                FROM (SELECT * FROM perdas ORDER BY atualizada_em DESC LIMIT 15) x), '[]'),
+    'perdas_30_dias_por_motivo', COALESCE((SELECT jsonb_object_agg(m.motivo, m.n) FROM (SELECT COALESCE(motivo_perda, 'outro') AS motivo, count(*) AS n
+                                           FROM perdas GROUP BY 1) m), '{}'),
+    'mais_perdas_30_dias', GREATEST((SELECT count(*) FROM perdas) - 15, 0))
   ELSE jsonb_build_object(
     'tipo', t.nome, 'chave', t.chave, 'funil', false,
-    'quantos', (SELECT count(*) FROM ml.relacoes r WHERE r.tipo = t.chave),
+    'quantos', (SELECT count(*) FROM rel),
     'cotacoes', COALESCE((SELECT jsonb_agg(jsonb_build_object('pessoa_id', x.pessoa_id, 'nome', ml.nome_no_crm(x.pessoa_id),
                             'ultima_conversa_em', x.ultima_conversa_em,
                             'cotou', (SELECT jsonb_agg(jsonb_build_object('quando', a.quando, 'texto', a.texto) ORDER BY a.quando DESC)
                                       FROM (SELECT * FROM ml.atividades a WHERE a.relacao_id = x.id AND a.tipo = 'cotou'
                                             ORDER BY a.quando DESC LIMIT 3) a)) ORDER BY x.ultima_conversa_em DESC NULLS LAST)
-                          FROM (SELECT * FROM ml.relacoes r WHERE r.tipo = t.chave ORDER BY r.ultima_conversa_em DESC NULLS LAST LIMIT 30) x), '[]'))
+                          FROM (SELECT * FROM rel ORDER BY ultima_conversa_em DESC NULLS LAST LIMIT 20) x), '[]'),
+    'mais_cotacoes', GREATEST((SELECT count(*) FROM rel) - 20, 0))
   END
-  FROM ml.tipos_crm t WHERE t.chave = p_tipo;
+  FROM t;
 $fn$;
-COMMENT ON FUNCTION ml.resumo_do_tipo(text) IS 'O resumo de um tipo do CRM: no funil, as etapas, as abertas (as quentes primeiro), os passos do Jean, as perguntas sem resposta, o "agora não" de 90 dias, os ganhos e as perdas de 30 dias; no fornecedor, as cotações.';
+COMMENT ON FUNCTION ml.resumo_do_tipo(text) IS 'O resumo de um tipo do CRM: no funil, as etapas, as abertas (as quentes primeiro), os passos do Jean, as perguntas que ainda valem sem resposta, o "agora não" de 90 dias, os ganhos e as perdas de 30 dias; no fornecedor, as cotações. Toda lista com teto e com quantas ficaram de fora.';
 REVOKE ALL ON FUNCTION ml.resumo_do_tipo(text) FROM PUBLIC;
 
 COMMENT ON FUNCTION ml.ler_crm(text, text) IS 'Workflows 17 e 18 ("Ler CRM"): o resumo do CRM por tipo, ou o retrato de uma pessoa; só lê (DEC-185, DEC-187). Os nomes, as notas e a linha do tempo são texto de terceiro, marcados (trava 23).';
