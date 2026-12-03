@@ -17,8 +17,9 @@ um número de outro setor) contaram como resposta; e um produto diferente do bri
   pessoa confirmou o total que ela calculou), se está a confirmar ou se foi corrigido. O "Gravar a resposta" do 21 só
   passa o preço à `ml.gravar_resposta` quando ficou claro. Quando não ficou, ela confirma numa pergunta curta ("os 330
   são das 7 de 5x5 e das 14 de 2,5x7?"). O total que ela mesma calculou só entra se a pessoa confirmar.
-- **A proposta corrigida sai:** quando a pessoa diz que a proposta está errada ou que vai refazer, o preço, o que ele
-  cobre e a nota saem do registro (`ml.registrar_proposta`, sql/047) até vir a nova. Sem preço registrado, ninguém
+- **A proposta corrigida sai:** quando a pessoa diz que a proposta está errada ou que vai refazer, o preço, o prazo, o
+  que ele cobre e a nota saem do registro (`ml.registrar_proposta`, sql/047) até vir a nova; as condições (pagamento,
+  validade) ficam. Sem preço registrado, ninguém
   fica em "proposta recebida": o contato volta a "respondeu". É a única volta de estado que o servidor faz.
 - **O que o preço cobre e o frete:** `campos_extraidos.cobre` (as peças e as quantidades) e `frete` (incluso,
   nao_incluso, gratis ou a_combinar). O "sem frete" é ambíguo: ela pergunta, e o frete fica vazio até a resposta.
@@ -28,11 +29,18 @@ um número de outro setor) contaram como resposta; e um produto diferente do bri
   do pedido.
 - **Quem não atende:** quando o contato diz que não vende o que foi pedido, ou que o número não é de vendas, ela
   agradece numa frase e encerra; o contato vira `nao_atende`, inativo, com o motivo em `campos_extraidos.nao_atende`.
-  A resposta dela ainda sai. Não conta como resposta: a `ml.comparar` o mostra à parte (`nao_atendem`), o resumo não o
-  conta entre os que responderam, e para o parecer sozinho ele já tem resposta final (a `ml.vigiar_prazos`). O "quer
-  fechar" e o "precisa do Jean" não viram "não atende": só o Jean tira.
+  A resposta dela ainda sai. Não conta como resposta: a `ml.comparar` o mostra à parte (`nao_atendem`), o resumo o
+  conta à parte ("não atendem", a `ml.missoes_para_resumo`), e para o parecer sozinho ele já tem resposta final (a
+  `ml.vigiar_prazos`). O "quer fechar" e o "precisa do Jean" não viram "não atende" (só o Jean tira), mas o motivo
+  fica anotado.
+- **O parecer (o 40):** a alternativa nunca é a recomendação principal só por ser mais barata; ele a cita como
+  alternativa, com a nota, e diz em uma linha quem não atende e por quê. Onde o frete ou o que o preço cobre estiver
+  vazio, diz que não sabe.
 - **O Projeto vê tudo:** a "Ler estado" traz o que o preço cobre, o frete, a nota e o motivo, marcados como texto de
   terceiro (DEC-148).
+- **Risco aceito:** com um preço claro anterior, o valor novo "a confirmar" não tira o anterior: até ela confirmar, o
+  registro (e um parecer nesse meio-tempo) usa o preço velho. O preço claro fora do formato ("1.500,00") não entra, e o
+  que ele cobre fica o de antes.
 - **Risco aceito:** quem decide se o preço ficou claro, se foge do pedido ou se o contato não atende é a IA, pela
   conversa; o servidor só garante o que acontece com cada resposta dela. Um "não atende" por engano tira o contato da
   missão; ele aparece no parecer e na "Ler estado" com o motivo, e a volta é uma rodada nova (o "criar missão"). Uma

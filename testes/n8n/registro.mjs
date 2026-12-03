@@ -35,7 +35,7 @@ caso('as regras: confirmar o que o preço cobre, o total calculado, o "sem frete
 caso('o "Gravar a resposta": o preço só com "claro"; o registro depois, sem tirar a linha', () => {
   const g = no('Gravar a resposta').parameters;
   assert.match(g.query, /ml\.gravar_resposta\(NULLIF\(\$1, ''\)::bigint, \$2::bigint, \$3, CASE WHEN \$21 = 'claro' THEN \$4 ELSE '' END, \$5, \$6, \$7\)/);
-  assert.match(g.query, /LEFT JOIN LATERAL \(SELECT ml\.registrar_proposta\(NULLIF\(\$1, ''\)::bigint, \$2::bigint, \$21, \$22, \$23, \$24, \$25\) AS reg\s+WHERE \(g\.g->>'ok'\)::boolean\) rg ON true/);
+  assert.match(g.query, /LEFT JOIN LATERAL \(SELECT ml\.registrar_proposta\(NULLIF\(\$1, ''\)::bigint, \$2::bigint, \$21, \$22, \$23, \$24, \$25, \$4\) AS reg\s+WHERE \(g\.g->>'ok'\)::boolean\) rg ON true/);
   assert.ok(g.query.indexOf('ml.gravar_resposta(') < g.query.indexOf('ml.registrar_proposta('));
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1' }),
@@ -45,5 +45,13 @@ caso('o "Gravar a resposta": o preço só com "claro"; o registro depois, sem ti
   // Sem os campos (prospecção, secretária, lembrete), vão vazios.
   const v2 = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '', contato_id: '1' }), { r: { resposta: 'oi', preco: '', estado: 'respondeu' } });
   assert.deepEqual(v2.slice(20), ['', '', '', '', '']);
+});
+caso('o parecer (o 40): a alternativa nunca é a recomendação só por ser mais barata; quem não atende à parte', () => {
+  const w40 = JSON.parse(fs.readFileSync('n8n/40 - Parecer - Montar parecer.json', 'utf8'));
+  const js = w40.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode;
+  assert.match(js, /fora_do_pedido é uma alternativa.*nunca é a recomendação principal só por ser mais barata/);
+  assert.match(js, /menor_preco e o menor_prazo já contam só as propostas dentro do pedido/);
+  assert.match(js, /nao_atendem não vende o que foi pedido/);
+  assert.match(js, /quem não atende o pedido, com o motivo/);
 });
 console.log(`Registro do preço: ${n} casos certos.`);
