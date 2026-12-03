@@ -1,6 +1,6 @@
 // Teste: quem decide, indicado pela empresa na prospecção (DEC-196, trava 55). No 21, a IA marca o nome, o número, o
 // papel e a primeira mensagem só na prospecção; o número é normalizado como no banco e embaralhado com a chave do
-// servidor; a "Gravar a resposta" chama a ml.registrar_indicacao com os 31 valores; o aviso vai ao 30, que diz o que o
+// servidor; a "Gravar a resposta" chama a ml.registrar_indicacao com os valores; o aviso vai ao 30, que diz o que o
 // Jean faz pelo número do lote. Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/quem_decide.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict'; import crypto from 'node:crypto';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
@@ -30,12 +30,12 @@ caso('a IA marca a indicação só na prospecção', () => {
   assert.match(js, /\.\.\.\(prospeccao \? \['indicou_nome', 'indicou_numero', 'indicou_papel', 'indicou_mensagem'/);
   assert.match(js, /Nunca invente o número/);
 });
-caso('a "Gravar a resposta" chama a ml.registrar_indicacao, com os 31 valores', () => {
+caso('a "Gravar a resposta" chama a ml.registrar_indicacao, com os valores', () => {
   const g = no(w21, 'Gravar a resposta').parameters;
   assert.match(g.query, /ml\.registrar_indicacao\(\$2::bigint, NULLIF\(\$26, ''\), NULLIF\(\$27, ''\), NULLIF\(\$28, ''\), NULLIF\(\$29, ''\), \$30, \$31\)/);
   const valores = new Function('$', '$json', 'return ' + g.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(
     () => mk({ mensagem_id: '1', contato_id: '2', reservar: '' }), { r: { indicou_nome: 'Fulana', indicou_mensagem: 'Oi' }, ind: { normalizado: '5547', hmac: 'h' } });
-  assert.equal(valores.length, 32); assert.deepEqual(valores.slice(25, 31), ['Fulana', '', '5547', 'h', '', 'Oi']);
+  assert.equal(valores.length, 33); assert.deepEqual(valores.slice(25, 31), ['Fulana', '', '5547', 'h', '', 'Oi']);
   assert.ok(w21.connections['É retorno?'].main[1].some(c => c.node === 'Embaralhar o número indicado'));
   assert.equal(w21.connections['Embaralhar o número indicado'].main[0][0].node, 'Gravar a resposta');
   assert.ok(w21.connections['Gravar a resposta'].main[0].some(c => c.node === 'Avisar a indicação?'));

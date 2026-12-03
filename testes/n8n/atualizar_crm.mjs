@@ -38,7 +38,7 @@ caso('o 17: a IA conhece o comando, e ele roda na hora, sem o "pode"', () => {
 caso('o 17: o 60 entra na fila dos "É o NN?" e no "Ver o resultado"', () => {
   assert.deepEqual(w17.connections['É o 54?'].main[1], [{ node: 'É o 60?', type: 'main', index: 0 }]);
   assert.deepEqual(w17.connections['É o 60?'].main[0], [{ node: 'Rodar o 60 (Atualizar o CRM)', type: 'main', index: 0 }]);
-  assert.deepEqual(w17.connections['É o 60?'].main[1], []);
+  assert.deepEqual(w17.connections['É o 60?'].main[1], [{ node: 'É o material?', type: 'main', index: 0 }]);
   assert.deepEqual(w17.connections['Rodar o 60 (Atualizar o CRM)'].main[0], [{ node: 'Ver o resultado', type: 'main', index: 0 }]);
   assert.equal(no(w17, 'Rodar o 60 (Atualizar o CRM)').parameters.workflowId.value, 'nome:60 - CRM - Atualizar o CRM');
   assert.match(no(w17, 'É o 60?').parameters.conditions.conditions[0].leftValue, /comando === '60'/);

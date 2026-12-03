@@ -29,7 +29,8 @@ sócios e a atividade) não entra. A indicação pela própria empresa, na conve
 - **Quando cabe:** o manual de cada negócio lista os materiais e quando cada um cabe; ela manda uma vez por pessoa,
   nunca na abertura a frio, sem o ok do Jean a cada envio, pela fila, com as travas de sempre.
 
-A construir no PR da biblioteca, com o fluxo em `docs/fluxo/mecanismos.md` (seção 3).
+Construída com o `sql/059`, o 20, o 17, o 21 e o 22, com a trava 57 e o fluxo em `docs/fluxo/mecanismos.md`
+(seção 3).
 
 ## DEC-198 — A revisão das conversas pelo Projeto
 

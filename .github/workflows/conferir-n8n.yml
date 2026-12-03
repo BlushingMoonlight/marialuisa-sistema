@@ -113,3 +113,5 @@ jobs:
         run: node testes/n8n/quem_decide.mjs
       - name: Testar a leitura da agenda e a conferência do horário (DEC-197)
         run: node testes/n8n/agenda.mjs
+      - name: Testar a biblioteca de material (DEC-199)
+        run: node testes/n8n/biblioteca.mjs

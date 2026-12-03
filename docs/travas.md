@@ -75,6 +75,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às segundas (o resumo só quando o Jean pede); nada vai à pessoa, e a leitura do CRM não grava (`ml.perguntas_do_dia`, `ml.ler_crm`, o 62, DEC-185, DEC-187) | banco, n8n | 2 |
 | 55 | A pessoa indicada pela empresa como quem decide só recebe com o ok do Jean ao lote, e só pelo número que a empresa escreveu na conversa (`ml.registrar_indicacao`, DEC-196) | banco, n8n | 2 |
 | 56 | A agenda do Jean: só o 09 lê o endereço secreto (a variável, só no código dele, num GET sem credencial) e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda nem a faixa; o horário que a pessoa pede é conferido pelo servidor e reservado até o Jean confirmar ou recusar pelo lote, no máximo 2 dias úteis; a confirmação só sai com o ok dele (`ml.conferir_horario`, `ml.reservar_horario`, DEC-197) | n8n, banco, Git | 2 |
+| 57 | A biblioteca: só o número do Jean guarda material, pela legenda, e tira só com o pode; até 30, PDF e imagem até 10 MB, vídeo até 16 MB, conferidos pelo conteúdo; ela manda cada material no máximo uma vez por pessoa (pelo número), só do negócio da conversa, só depois de a pessoa ter escrito (nunca na abertura a frio), só pela fila, como a parte seguinte da resposta; o arquivo só vai ao 22, nunca à IA nem à leitura (`ml.guardar_material`, `ml.materiais_da_conversa`, `ml.enfileirar_material`, DEC-199) | banco, n8n | 2 |
 
 ## Cada trava
 
@@ -657,6 +658,22 @@ reserva nunca vira compromisso na agenda (trava 32): a ficha de passagem só vai
 marcada" do CRM só com o ok do Jean. O nó da leitura só tem as opções de tempo, redirecionamento e formato (nada de
 proxy); o código do 09, que vê o endereço, é conferido pela revisão do PR e pelo vigia (o publicado igual ao git). Os
 testes `64_agenda.sql` e `agenda.mjs` conferem.
+
+**57. A biblioteca de material** (DEC-199; docs/fluxo/mecanismos.md, seção 3). Guardar: só o número do Jean (o 20
+descarta documento e vídeo de qualquer outro número antes de tudo, e o 17 só roda para ele), com a legenda "material
+da AVX" ou "material do RXSync" e o nome; encaminhado não entra. A `ml.guardar_material` confere o tipo pelo começo do
+arquivo (PDF, JPEG, PNG, WebP e MP4, pela marca; o HEIC e o MOV ficam de fora), o tamanho (10 MB, ou 16 MB no vídeo), o nome (2 a 80 letras, um por negócio) e o
+limite de 30, um pedido de cada vez. Tirar: "tira o material N" vira uma ordem pendente que só vale com o "pode" do
+Jean; as mensagens dele que ainda estão na fila são descartadas, e o histórico fica. Mandar: a IA das conversas vê só
+o número, o nome e o tipo dos materiais que cabem naquela conversa (`ml.materiais_da_conversa`: contato ativo, que já
+escreveu, do negócio da missão, que ainda não recebeu nem tem na fila o mesmo material pelo mesmo número), nunca o
+arquivo; o que ela marca é conferido de novo pelo banco (`ml.enfileirar_material`) e entra na fila como a parte
+seguinte da resposta, com todas as conferências de saída e a marca dela (a resposta a quem voltou depois da missão
+leva o material junto); se a resposta for retida ou trocada, o material não sai. No retorno, a IA nem vê a lista. O
+envio incerto conta como mandado. O 22 lê o arquivo só na hora de mandar (`ml.material_da_mensagem`), pelo
+`sendMedia` da instância dela; o material tirado no meio do envio é descartado ali, sem sair nem o nome. A "Ler estado"
+mostra a lista, sem o arquivo. Quando cabe é o manual do negócio que diz, em PR (DEC-006). Os testes
+`65_biblioteca.sql` e `biblioteca.mjs` conferem.
 
 ## O que roda em todo PR
 
