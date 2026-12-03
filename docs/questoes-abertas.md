@@ -14,124 +14,7 @@ Próximo número livre: **Q-091**.
 
 ## Em aberto
 
-### Q-079 — Quanto tempo o CRM guarda cada pessoa?
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 8). Hoje tudo sai 6 meses depois de a missão encerrar (DEC-025). O CRM vive
-mais que a missão, então precisa de um prazo próprio, que a LGPD pede curto e justificado (o legítimo interesse).
-
-**Sugestão** (a pesquisa, capítulos 7 e 8): o frio que nunca respondeu sai em 6 meses, como hoje; o perdido por "sem
-interesse", junto com a lista dos 6 meses; o perdido por outro motivo, 12 meses depois da perda (o tempo da volta que
-as fontes citam); o ganho, 6 meses depois do ganho (o cliente vive no sistema do
-negócio); o "agora não", na data de voltar mais 6 meses sem resposta; e qualquer pessoa sem conversa há 12 meses sai.
-A conversa que continua numa oportunidade aberta depois da missão fica pelo prazo da pessoa, não pelos 6 meses da
-missão: **isso muda a DEC-025** só nesse caso. No "pare", a pessoa sai do CRM na hora (as mensagens seguem a guarda de hoje). O bloqueio e a lista do "não" ficam
-como hoje, só com o número embaralhado.
-
-### Q-080 — A cadência de retorno e o ritmo
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 4). Vale para quem respondeu e sumiu e para o retorno da proposta. **Muda a
-DEC-134**, que deixa quantas tentativas e quando parar para o briefing de cada missão, sem ela insistir sozinha.
-
-**Sugestão** (a pesquisa, capítulo 3): até 3 retornos, 2 a 3 dias úteis, 7 dias e 30 dias depois da última mensagem
-dela, como padrão, que o briefing de cada missão pode mudar (menos, nenhum, outras datas). O terceiro é a última
-mensagem, que fecha sem pressão. Sem resposta, antes do lead, a oportunidade vira perdida ("sem resposta"); do lead
-em diante, vai ao Jean (a IA não rebaixa um lead, DEC-104). No máximo 10 retornos por dia no
-número dela, somados às mensagens a frio do dia, os mais quentes primeiro; sempre dentro da janela e do horário da
-empresa.
-
-### Q-081 — Retorno a quem nunca respondeu à abertura?
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 4). Hoje a prospecção não tem segundo toque a frio (DEC-104), por causa do
-risco de bloqueio do número. A sugestão mantém a DEC-104 como padrão e a muda só quando o Jean ligar o retorno.
-
-**Sugestão:** manter sem retorno a frio, salvo um retorno só, de 3 a 5 dias úteis depois, que o Jean ligue por missão
-ao criá-la ("com um retorno"). Desligado por padrão. A pesquisa de vendas (`relatorio.md`) fala em até 2 retornos a
-frio; com um número comum na Evolution, um só pesa menos no risco de bloqueio.
-
-### Q-082 — A oportunidade continua depois do fim da prospecção?
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seções 1 e 4). Hoje, quando a missão acaba, ela só responde uma vez, curto, a
-quem voltar, sem estado novo na missão que acabou (DEC-178, trava 47). **A sugestão muda a DEC-178 e a trava 47 na
-prospecção.**
-
-**Sugestão:** sim, para quem já está de "interessado" em diante. O fim da prospecção para só as mensagens a frio. A
-oportunidade aberta continua, com os retornos e o próximo passo, até ganho, perdido ou "agora não". A DEC-178
-continua valendo para quem não tem oportunidade aberta e para o orçamento.
-
-### Q-083 — Como o Jean conta pelo Projeto?
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 6). Pelo Projeto, ela só roda os 10 comandos da lista fechada do ADR 0009;
-pelo WhatsApp, o 17 só traduz a ordem do Jean num desses comandos (trava 29). Hoje não há como o Jean contar.
-
-**Sugestão:** um 11º comando na lista fechada, "atualizar o CRM", pelo Projeto e pelo WhatsApp: só grava a etapa, o
-próximo passo, a nota de uma pessoa e a parada dos retornos ("para de falar com a U", "pausa os retornos"), e nunca
-manda mensagem. Precisa do ok do orquestrador, porque muda a lista do ADR 0009. Mudar o que vai para a
-pessoa continua pedindo o "pode".
-
-### Q-084 — Quem manda a proposta, e o que ela faz depois?
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seções 2 e 3).
-
-**Sugestão:** o Jean manda a proposta, do jeito dele, e conta a ela ("mandei a proposta para a clínica X"). Ela marca
-"proposta enviada" e, 3 dias úteis depois, faz o retorno: pergunta se a pessoa viu e se ficou alguma dúvida, sem
-negociar. O que for preço, desconto ou condição vai ao Jean na hora. A outra opção, que a pesquisa (capítulo 3) cita,
-é o retorno da proposta ficar com o Jean, e ela só lembrar a ele na data.
-
-### Q-085 — O que vai ao Jean na hora, no aviso do dia e no resumo?
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 5).
-
-**Sugestão:**
-- **na hora**, como hoje: lead, reunião marcada, "quer fechar", resposta à proposta e negociação;
-- **num aviso por dia útil, de manhã:** os passos do Jean que vencem no dia;
-- **no resumo**, quando ele pergunta e às segundas de manhã: os passos dele parados há 3 dias úteis, as oportunidades
-  sem atividade há 30 dias, o "agora não" sem data que fez 90 dias, os perdidos da semana e as possíveis empresas
-  repetidas.
-
-### Q-086 — Quando duas pessoas são a mesma empresa?
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 1). O mesmo número é sempre a mesma pessoa. Uma empresa pode ter vários
-números.
-
-**Sugestão:** a mesma empresa só pelo mesmo CNPJ (ou a mesma raiz, para matriz e filiais), o mesmo site ou o mesmo
-endereço da busca, ou pelo Jean. Nome
-parecido não basta: ficam separadas, e ela pergunta no resumo. Duas pessoas da mesma empresa nunca recebem mensagem a
-frio na mesma rodada, e quem tem oportunidade aberta num negócio não entra numa prospecção nova dele.
-
-### Q-087 — O "agora não" sem data
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 4). Com data ("me chama em março"), ela volta na data, uma vez.
-
-**Sugestão:** sem data, ela não volta sozinha. Aos 90 dias, a pessoa sobe no resumo, e o Jean decide se ela manda uma
-mensagem. A outra opção, da pesquisa e do `relatorio.md` de vendas, é uma volta só, sozinha, depois de 30 dias.
-
-### Q-088 — A temperatura do lead
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 6). Uma operação pequena não tem dados para uma pontuação em número.
-
-**Sugestão:** três palavras (quente, morna, fria), por uma regra simples de etapa e de dias desde a última resposta:
-- **quente:** de lead a negociação, com resposta nos últimos 7 dias;
-- **morna:** interessado, proposta enviada, ou uma quente parada há mais de 7 dias;
-- **fria:** o resto, ou sem resposta há mais de 21 dias.
-
-A temperatura serve para ordenar o resumo e os retornos do dia, nunca para decidir sozinha ganho ou perda.
-
-### Q-089 — Os fornecedores do orçamento entram no CRM?
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 7). O caso da madeireira da missão da madeira é um fornecedor.
-
-**Sugestão:** sim, como pessoa (e empresa), com o histórico do que cotou: o quê, quando, o preço, o prazo, se respondeu
-e se ganhou a compra. Assim, a próxima missão de orçamento sabe quem respondeu bem. Sem funil de venda e sem retorno:
-o fornecedor só recebe mensagem dentro de uma missão de orçamento.
-
-### Q-090 — A janela e o ritmo dos retornos depois da missão
-
-Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 4). A janela e o ritmo são de cada missão (travas 2 e 30). Se a oportunidade
-continua depois do fim da prospecção (Q-082), falta dizer quais valem.
-
-**Sugestão:** a oportunidade guarda a janela da missão de origem e usa o ritmo de até 10 retornos por dia (Q-080),
-sempre com o horário da empresa. O Jean segura os retornos pelo comando novo (Q-083); o "parar tudo" segura tudo, como
-hoje.
+Nenhuma no momento.
 
 ## Respondidas
 
@@ -213,6 +96,18 @@ hoje.
 - Q-076 → DEC-170 (nenhum código de confirmação)
 - Q-077 → DEC-171 (o esquecer só com o sim forte)
 - Q-078 → DEC-179 (o n8n fora do ar em 03/12: o reinício da VPS)
+- Q-079 → DEC-181 (quanto tempo o CRM guarda)
+- Q-080 → DEC-182 (dois retornos)
+- Q-081 → DEC-183 (retorno a frio só se o Jean ligar)
+- Q-082 → DEC-184 (acompanhamento até um fim)
+- Q-083 → DEC-185 (o comando "atualizar o CRM")
+- Q-084 → DEC-186 (o retorno da proposta)
+- Q-085 → DEC-187 (os avisos do CRM)
+- Q-086 → DEC-188 (a mesma empresa)
+- Q-087 → DEC-189 (o "agora não" sem data)
+- Q-088 → DEC-190 (a temperatura)
+- Q-089 → DEC-191 (os tipos de contato)
+- Q-090 → DEC-192 (a janela depois da missão)
 
 ## Fontes
 
