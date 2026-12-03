@@ -27,14 +27,17 @@ Muda a DEC-149 no número de perguntas (de duas para uma, no máximo duas curtas
   formas de pagamento e desconto no Pix ou à vista", então pedir estava certo; o erro foi o jeito (o pedido genérico de
   regatear) e a hora.
 - **A garantia técnica (trava 45):** as regras vão no pedido à IA (o "Montar o pedido" do 21), e o nó "Conferir a
-  conversa", depois de "Tirar a pergunta repetida" (DEC-173) e antes de gravar, tira da resposta a pergunta a mais
-  (no orçamento, fica a primeira, ou as duas se forem curtas, até 70 letras cada), o pedido de desconto sem a ordem do
-  briefing ou o segundo pedido, o "obrigada pelo retorno" e o "fico no aguardo" repetidos, o "Obrigada" no começo de
-  duas seguidas e o "obrigada pelo orçamento" sem preço. Se não sobrar nada, ela não manda nada agora; os campos e o
-  estado continuam sendo gravados.
-- **Risco aceito:** a ordem de desconto é lida por palavras no objetivo e no "pode dizer" ("desconto", "abatimento",
-  "melhorar o preço"; "sem desconto" e "não peça desconto" não contam). Um briefing que fale de desconto de outro jeito
-  vira permissão, e o pedido sai uma vez só, nos termos do briefing. "Responder antes de perguntar" e "passar por todo o briefing" ficam com a IA, sem
+  conversa", depois de "Tirar a pergunta repetida" (DEC-173) e antes de gravar, confere frase por frase e só tira a
+  frase inteira (ou o começo dela antes de uma vírgula, quando o resto é uma pergunta), para nunca sobrar pedaço. No
+  orçamento, tira a pergunta a mais (por resposta, que pode ir em até três mensagens: fica a primeira, ou as duas se
+  forem curtas, até 70 letras cada), o pedido de desconto sem a ordem do briefing ou o segundo pedido e o "obrigada
+  pelo orçamento" sem preço. Em todos os papéis, tira o "obrigada pelo retorno" e o "fico no aguardo" que ela já
+  disse na conversa e o "Obrigada." sozinho no começo de duas seguidas. Se não sobrar nada, ela não manda nada agora;
+  os campos e o estado continuam sendo gravados.
+- **Risco aceito:** a ordem de desconto é lida por palavras no objetivo e no "pode dizer": vale a palavra "desconto" (ou
+  "abatimento") sem uma negação perto ("não peça um desconto", "nada de desconto", "sem desconto" não contam); na
+  dúvida, ela não pede. O "obrigada pelos valores" só passa com o contato em "proposta recebida" ou "quer fechar", ou
+  com o preço nesta resposta: depois de "precisa do Jean", ele sai mesmo com o preço já dado. "Responder antes de perguntar" e "passar por todo o briefing" ficam com a IA, sem
   trava; o teste 39 da etapa 6 confere.
 
 ## DEC-173 — Ela espera a pessoa terminar e responde no tempo de uma pessoa

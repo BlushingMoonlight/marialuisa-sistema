@@ -277,9 +277,9 @@ O que a construção decidiu nesta seção (DEC-083):
 - Como ela conversa no orçamento (DEC-174): responde a pergunta da pessoa antes de perguntar (se não souber, diz que vai
   confirmar); uma pergunta por mensagem, no máximo duas curtas; primeiro o preço do que foi pedido, depois o que falta
   do briefing, uma coisa de cada vez, e só dá o contato como completo depois de passar por tudo. O nó "Conferir a
-  conversa" do 21 tira, antes de gravar, a pergunta a mais, o desconto sem a ordem do briefing (ou o segundo pedido), o
-  "obrigada pelo retorno" e o "fico no aguardo" repetidos, o "Obrigada" no começo de duas seguidas e o "obrigada pelo
-  orçamento" sem preço (trava 45).
+  conversa" do 21 tira, antes de gravar, frase inteira, a pergunta a mais, o desconto sem a ordem do briefing (ou o
+  segundo pedido), o "obrigada pelo retorno" e o "fico no aguardo" repetidos, o "Obrigada." sozinho no começo de duas
+  seguidas e o "obrigada pelo orçamento" sem preço (trava 45).
 - A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);
   "saiu" e "sem resposta" nunca vêm dela.
 - A resposta da IA que ficou mais de 24 horas na fila é escrita de novo, com a conversa atual.

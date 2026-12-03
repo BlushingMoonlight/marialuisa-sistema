@@ -60,4 +60,38 @@ caso('as regras: responder antes de perguntar, o preço primeiro, o que falta do
   assert.match(pedido, /"obrigada pelo retorno" e "fico no aguardo" no máximo uma vez na conversa/);
   assert.deepEqual(w21.connections['Conferir a conversa'].main[0].map(x => x.node), ['Gravar a resposta']);
 });
+caso('os casos da revisão: nada de pedaço de frase, nem o número cortado, nem a pergunta do preço tirada', () => {
+  // As negações do briefing não viram ordem de desconto.
+  for (const objetivo of ['Preço e prazo. Não pode pedir desconto', 'Não peça um desconto', 'nada de desconto', 'não é para pedir desconto'])
+    assert.equal(conferir('Tem desconto no Pix?', { briefing: { objetivo } }), '', objetivo);
+  const pedido = no('Montar o pedido').parameters.jsCode;
+  const pode = objetivo => new Function('$', pedido.slice(0, pedido.indexOf('const ESQUEMA')) + 'return podeDesconto;')(
+    nome => ({ 'Ler o contexto': mk({ c: { briefing: { objetivo } } }), 'Usar a mensagem certa': { isExecuted: false }, 'Receber o pedido': mk({}) })[nome]);
+  assert.equal(pode('Não peça um desconto'), false); assert.equal(pode('formas de pagamento e desconto no Pix ou à vista'), true);
+  assert.equal(pode('sem frete, desconto no Pix'), true, 'a negação de outra coisa');
+  // O "fico no aguardo" repetido nunca leva a pergunta junto nem deixa sobra.
+  const aguardo = { conversa: [{ de: 'voce', texto: 'Fico no aguardo' }] };
+  assert.equal(conferir('Fico no aguardo do valor, mas vocês entregam em Itajaí?', aguardo), 'Fico no aguardo do valor, mas vocês entregam em Itajaí?');
+  assert.equal(conferir('Ok, fico no aguardo dos valores e do prazo. Vocês fazem a arte?', aguardo), 'Ok. Vocês fazem a arte?');
+  assert.equal(conferir('Fico aguardando a sua resposta', aguardo), '');
+  assert.equal(conferir('Combinado. Fico aguardando seu retorno', aguardo), 'Combinado.');
+  // O "Obrigada" e o "pelo retorno" saem inteiros, ou não saem.
+  const obrigada = { conversa: [{ de: 'voce', texto: 'Obrigada pelo retorno. A madeira é seca?' }] };
+  assert.equal(conferir('Obrigada pela informação. Qual o prazo de entrega?', obrigada), 'Obrigada pela informação. Qual o prazo de entrega?');
+  assert.equal(conferir('Obrigada por avisar, vou passar ao Jean', { ...obrigada, papel: 'secretaria' }), 'Obrigada por avisar, vou passar ao Jean');
+  assert.equal(conferir('Obrigado, Carlos. Qual o prazo?', obrigada), 'Qual o prazo?');
+  assert.equal(conferir('Obrigada pelo retorno, Carlos!', obrigada), '');
+  assert.equal(conferir('Obrigada pelo retorno e pelas informações. Qual o prazo?', obrigada), 'Qual o prazo?');
+  assert.equal(conferir('Obrigada pelo retorno, qual o prazo?', obrigada), 'Qual o prazo?');
+  // O ponto entre dígitos não fecha a frase.
+  assert.equal(conferir('Qual o prazo? Tem frete? O de R$ 2.500 inclui instalação?'), 'Qual o prazo? Tem frete?');
+  assert.equal(conferir('Certo, anotei os R$ 2.500. E no total de R$ 2.500 dá pra melhorar o valor?'), 'Certo, anotei os R$ 2.500.');
+  // A pergunta do preço não é desconto.
+  assert.equal(conferir('Qual o melhor preço para 50 unidades?'), 'Qual o melhor preço para 50 unidades?');
+  // E a pergunta repetida (DEC-173) também não corta o número.
+  const tirar = new Function('$', '$input', no('Tirar a pergunta repetida').parameters.jsCode);
+  const r = tirar(nome => ({ 'Ler o contexto': mk({ c: { conversa: [{ de: 'voce', texto: 'Tem frete?' }] } }) })[nome],
+    mk({ r: { resposta: 'O de R$ 2.500 inclui instalação? Tem frete?' } }))[0].json.r.resposta;
+  assert.equal(r, 'O de R$ 2.500 inclui instalação?');
+});
 console.log(`${n} casos.`);
