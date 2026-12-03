@@ -9,7 +9,8 @@ dele às questões (DEC-181 a DEC-192). A pesquisa está em [../pesquisa/vendas/
 no WhatsApp ou no Projeto. Todas as travas de hoje continuam valendo, e nenhuma fica mais fraca:
 - o "pare" bloqueia o número para sempre (trava 1);
 - o "não tenho interesse" vale 6 meses no negócio (DEC-103);
-- a janela, o horário da empresa e o ritmo valem para o retorno, que é iniciativa dela (trava 2, trava 30);
+- a janela, o horário da empresa e o ritmo valem para o retorno, que é iniciativa dela (trava 2, trava 30); o "parar
+  em" do ritmo só para as aberturas, porque o acompanhamento precisa chegar a um fim (trava 52, interpretação);
 - fechar, preço, desconto e pagamento são do Jean (DEC-002, trava 32);
 - a lista dos que ela não responde (trava 28), o teto de respostas (trava 41), o "parar tudo" (trava 13) e o
   "esquecer alguém" (DEC-142).

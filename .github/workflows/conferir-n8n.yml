@@ -101,3 +101,5 @@ jobs:
         run: node testes/n8n/registro.mjs
       - name: Testar quem volta depois da missão (DEC-178)
         run: node testes/n8n/depois_da_missao.mjs
+      - name: Testar os retornos e o acompanhamento do CRM (DEC-182 a DEC-184)
+        run: node testes/n8n/retornos.mjs

@@ -1,0 +1,378 @@
+{
+  "name": "61 - CRM - Retornos",
+  "active": true,
+  "nodes": [
+    {
+      "id": "02f239ed-5c18-423c-a44d-0b671abcf431",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -300
+      ],
+      "parameters": {
+        "content": "## Retornos (61)\n\nDe meia em meia hora (DEC-182 a DEC-184, DEC-192, trava 52).\n\n1. **O fim dos retornos:** ml.retornos_a_fazer(0) traz as oportunidades em que os retornos acabaram sem resposta, e ml.fim_dos_retornos fecha cada uma: antes do lead, perdida, sem resposta; do lead em diante, o acompanhamento fecha, a etapa fica, e o 30 avisa o Jean (\"fim_dos_retornos\"), porque a IA não rebaixa um lead.\n2. **Os retornos:** ml.retornos_a_fazer(10) traz os que podem sair agora: o acompanhamento aberto, o retorno vencido (2 dias úteis depois da última mensagem, 3 depois da proposta, o segundo 7 dias depois, ou a data do \"agora não\"), dentro da janela da missão de origem e do horário da empresa, até 10 por dia, os mais quentes primeiro. Nada sai com o \"parar tudo\", o \"pausa os retornos\", a missão pausada, o retorno parado pelo Jean, o bloqueio, a lista do não responder, o número numa outra missão aberta ou algo dela ainda na fila.\n3. Para cada um, o 21 no modo \"retorno\" escreve com a IA e grava na fila (ml.gravar_retorno), marcado como retorno: sai pelas travas de sempre, na janela, sem o ritmo da prospecção. A contagem anda quando ele sai; o que fica mais de 20 horas na fila só sai dela, e o 61 escreve outro.\n\nO tipo fornecedor não tem retorno. A execução não guarda o conteúdo.",
+        "height": 420,
+        "width": 560
+      }
+    },
+    {
+      "id": "32555810-168c-402a-bf97-f149af44b671",
+      "name": "De meia em meia hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "783e997f-b87f-4c46-be5c-17d249543b54",
+      "name": "Fechar os que acabaram",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O fim dos retornos (DEC-182): só os que acabaram; nenhum retorno novo aqui.\nSELECT f.f->>'aviso' AS aviso, f.f->>'missao_id' AS missao_id\nFROM ml.retornos_a_fazer(0) r, LATERAL (SELECT ml.fim_dos_retornos(r.relacao_id) AS f) f\nWHERE r.acao = 'fim';",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "5be0b809-fccc-4b02-a6dd-a5f848aab0d2",
+      "name": "Avisar o Jean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fc7d1dc3-3d2d-4251-82bf-302e8a39d5a7",
+              "leftValue": "={{ !!$json.aviso }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a69ccfd3-32c6-4ac0-b6fe-20d171d22802",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        160
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.aviso }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "7239a00b-62e3-4251-a15f-456934555fb1",
+      "name": "Quais retornos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        440
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Os retornos que podem sair agora (trava 52), até 10 por dia.\nSELECT relacao_id FROM ml.retornos_a_fazer(10) WHERE acao = 'retorno';",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "7d3ef477-9edf-45da-8f8c-de3715a801aa",
+      "name": "Tem retorno?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2178efaf-b9fc-4cd2-803c-fad0dc6564ef",
+              "leftValue": "={{ !!$json.relacao_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1bd587fe-0b33-4d17-a23c-e2d45d501be4",
+      "name": "Escrever o retorno (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        440
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'retorno' }}",
+            "mensagem_id": "={{ '' }}",
+            "contato_id": "={{ '' }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}",
+            "relacao_id": "={{ String($json.relacao_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "relacao_id",
+              "displayName": "relacao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "De meia em meia hora": {
+      "main": [
+        [
+          {
+            "node": "Fechar os que acabaram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Quais retornos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fechar os que acabaram": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Quais retornos": {
+      "main": [
+        [
+          {
+            "node": "Tem retorno?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem retorno?": {
+      "main": [
+        [
+          {
+            "node": "Escrever o retorno (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "availableInMCP": false
+  }
+}

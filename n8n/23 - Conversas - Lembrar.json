@@ -13,7 +13,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato.\n\n**Ligado desde a DEC-084:** a IA anda pela OpenAI (a reserva) até a chave do Claude entrar.",
+        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato. Na prospecção, só quando o Jean liga o retorno a frio na missão: um só, de 3 a 5 dias úteis depois da abertura, a quem nunca respondeu (DEC-183).\n\n**Ligado desde a DEC-084:** a IA anda pela OpenAI (a reserva) até a chave do Claude entrar.",
         "height": 260,
         "width": 520
       }
