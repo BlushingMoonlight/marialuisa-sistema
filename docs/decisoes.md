@@ -16,8 +16,10 @@ responde tira as fotos do contato na ordem em que chegaram (`ml.tirar_fotos_da_v
 3 imagens no pedido ao Claude e à OpenAI. A foto com mais de 3 minutos não vai à IA nem conta no limite das 3 (assim,
 fotos que ficaram sem resposta não tomam o lugar da que acabou de chegar), e o 01 apaga de hora em hora a que sobrou
 (`ml.apagar_fotos_velhas`). Dentro desses 3 minutos, uma foto que ficou sem resposta (a missão pausada, a execução que
-caiu) vai junto da resposta seguinte ao mesmo contato, de propósito: é a mesma conversa. A tabela é `UNLOGGED`: a foto
-não passa pelo WAL do Postgres nem entra no backup da VPS. Ela sai também com a mensagem, quando a pessoa é esquecida. A foto não vai à
+caiu) vai junto da resposta seguinte ao mesmo contato, de propósito: é a mesma conversa. Com 3 fotos paradas
+nesses 3 minutos, a foto nova fica de fora (só as 3 primeiras contam). A tabela é `UNLOGGED`: a foto não passa pelo
+WAL do Postgres e não volta numa restauração (o Postgres esvazia a tabela ao se recuperar); uma cópia da VPS feita
+enquanto a foto espera pode levar o arquivo. Ela sai também com a mensagem, quando a pessoa é esquecida. A foto não vai à
 "Ler conversa", ao `ml_leitura` nem a aviso nenhum (trava 44). Se o banco falhar, vale a foto que veio com a mensagem,
 como antes. O lembrete não leva foto. Os testes `46_fotos.sql` e `testes/n8n/fotos.mjs` conferem.
 
