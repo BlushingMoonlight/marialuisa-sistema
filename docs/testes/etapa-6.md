@@ -628,7 +628,8 @@ e o 2 esperam por ele.
 
 ### 46. Quem decide, indicado pela empresa (DEC-196)
 
-- **Antes:** o terceiro número livre (o 43 encerrado e o 33 do terceiro rodado de novo) e o segundo número livre.
+- **Antes:** o terceiro número livre (o 43 encerrado e o 33 do terceiro rodado de novo) e o 33 do segundo número
+  (o 45 o deixou no CRM do RXSync, e os 6 meses o recusariam).
 - **No Projeto:** uma prospecção de teste do RXSync para o segundo número, a janela de agora até o fim do dia.
 - **Do segundo número, depois da abertura:** "quem vê isso é o" um nome inventado ", o número é" e o número do
   terceiro, com o DDD. **Deve acontecer:** ela agradece em uma frase, sem insistir; chega a você "Indicaram quem decide",
