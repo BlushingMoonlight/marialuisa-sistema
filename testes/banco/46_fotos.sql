@@ -70,9 +70,9 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.fotos_da_vez WHERE contato_id = k) = 3, 'tirar as do outro apagou as deste';
   DELETE FROM ml.fotos_da_vez;
   -- O esquecer apaga a mensagem, e a foto vai junto.
-  PERFORM ml.guardar_foto(ids[4], 'F4', 'image/jpeg');
-  DELETE FROM ml.mensagens WHERE id = ids[4];
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.fotos_da_vez), 'a foto ficou sem a mensagem';
+  ASSERT ml.guardar_foto(ids[4], 'F4', 'image/jpeg'), 'não guardou antes do esquecer';
+  PERFORM ml.esquecer_contato(k, false, false, NULL);
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fotos_da_vez WHERE contato_id = k), 'a foto ficou depois do esquecer';
   -- Ninguém de fora lê a tabela.
   ASSERT NOT has_table_privilege('ml_leitura', 'ml.fotos_da_vez', 'SELECT'), 'o ml_leitura lê as fotos';
   ASSERT NOT has_function_privilege('ml_leitura', 'ml.guardar_foto(bigint, text, text)', 'EXECUTE')
