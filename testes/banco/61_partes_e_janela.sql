@@ -48,8 +48,13 @@ BEGIN
   UPDATE ml.mensagens SET enviada_em = now() - interval '50 seconds' WHERE id = a1;
   UPDATE ml.missoes SET janela = jsonb_build_object('dias', jsonb_build_array(extract(isodow FROM now() AT TIME ZONE 'America/Sao_Paulo')::int % 7 + 1),
                                                    'inicio', '00:00', 'fim', '23:59') WHERE id = m;
+  -- Com mais de 50 mensagens mais velhas na fila (as aberturas que esperam o ritmo), a pergunta vem na frente.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, criada_em)
+  SELECT k3, h3, (SELECT lote_id FROM ml.mensagens WHERE id = a1), 'saida', 'velha ' || g, 'texto', 'na_fila', now() - interval '1 day'
+  FROM generate_series(1, 60) g;
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.mensagem_id = a2;
   ASSERT f.acao = 'enviar', 'a pergunta não saiu depois do intervalo: ' || COALESCE(f.acao, '(nada)');
+  DELETE FROM ml.mensagens WHERE contato_id = k3 AND texto LIKE 'velha %';
   PERFORM ml.marcar_enviada(a2, NULL, NULL);
   -- A parte 2 não conta no ritmo: com 2 por dia, a segunda empresa ainda pode receber hoje (só falta o intervalo).
   UPDATE ml.missoes SET janela = '{"inicio":"00:00","fim":"23:59"}' WHERE id = m;

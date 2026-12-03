@@ -53,7 +53,7 @@ REVOKE ALL ON FUNCTION ml.continua_parte(bigint) FROM PUBLIC;
 
 -- A parte 2 ou 3 pode sair agora? NULL: pode. 'esperar': a anterior ainda não saiu, ou o intervalo de pessoa não passou.
 -- Outro texto: não sai mais, e é o motivo de a tirar da fila (a anterior não vai sair; na abertura, a pessoa já
--- respondeu à primeira, ou a primeira saiu há mais de 2 horas).
+-- respondeu à primeira, ou a primeira saiu há mais de 2 horas; o mesmo no retorno).
 CREATE OR REPLACE FUNCTION ml.parte_pode_sair(p_mensagem bigint)
 RETURNS text
 LANGUAGE plpgsql STABLE
@@ -69,7 +69,7 @@ BEGIN
   IF a.estado IN ('descartada', 'retida') THEN RETURN 'parte_sem_a_anterior'; END IF;
   IF a.estado <> 'enviada' THEN RETURN 'esperar'; END IF;
   a.enviada_em := COALESCE(a.enviada_em, a.criada_em);
-  IF m.lote_id IS NOT NULL THEN
+  IF m.lote_id IS NOT NULL OR m.retorno THEN
     IF EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada' AND e.criada_em >= a.enviada_em) THEN
       RETURN 'respondeu_a_primeira';
     END IF;
@@ -79,7 +79,7 @@ BEGIN
   RETURN NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.parte_pode_sair(bigint) IS 'Workflow 22: a parte 2 ou 3 só sai depois da anterior e de um intervalo de pessoa; na abertura em duas, não sai se a pessoa já respondeu à primeira ou se ela saiu há mais de 2 horas (DEC-195).';
+COMMENT ON FUNCTION ml.parte_pode_sair(bigint) IS 'Workflow 22: a parte 2 ou 3 só sai depois da anterior e de um intervalo de pessoa; na iniciativa dela (a abertura, o lote, o retorno), não sai se a pessoa já respondeu à primeira ou se ela saiu há mais de 2 horas (DEC-195).';
 REVOKE ALL ON FUNCTION ml.parte_pode_sair(bigint) FROM PUBLIC;
 
 -- A abertura da prospecção em duas (DEC-195): a mensagem a frio do primeiro lote ou da rodada nova, com uma quebra de
@@ -103,8 +103,8 @@ BEGIN
      OR EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada') THEN
     RETURN false;
   END IF;
-  v_um := btrim(substring(m.texto FROM '^[^\n]*'), E' \t');
-  v_dois := btrim(substring(m.texto FROM position(E'\n' IN m.texto) + 1), E' \t\n');
+  v_um := btrim(substring(m.texto FROM '^[^\n]*'), E' \t\r');
+  v_dois := btrim(substring(m.texto FROM position(E'\n' IN m.texto) + 1), E' \t\r\n');
   IF v_um = '' OR v_dois = '' THEN RETURN false; END IF;
   UPDATE ml.mensagens SET texto = v_um WHERE id = m.id;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, parte_de)
@@ -126,7 +126,10 @@ AS $fn$
     JOIN ml.lotes l ON l.id = x.lote_id
   WHERE k.missao_id = p_missao AND l.tipo IN ('primeiro', 'retomada') AND x.parte_de IS NULL AND x.direcao = 'saida'
     AND (x.estado = 'na_fila' OR (x.estado = 'descartada' AND x.motivo = 'missao_encerrada'))
-    AND NOT EXISTS (SELECT 1 FROM ml.mensagens y WHERE y.contato_id = k.id AND y.direcao = 'saida' AND y.estado = 'enviada');
+    AND NOT EXISTS (SELECT 1 FROM ml.mensagens y WHERE y.contato_id = k.id AND y.direcao = 'saida' AND y.estado = 'enviada')
+    -- Quem nunca receberia (pediu para sair, está na lista dos que ela não responde) não conta.
+    AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+    AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac);
 $fn$;
 COMMENT ON FUNCTION ml.quantos_sem_receber(bigint) IS 'Quantos da missão ficaram sem a primeira mensagem: a abertura na fila, ou tirada dela pelo encerrar (DEC-195).';
 REVOKE ALL ON FUNCTION ml.quantos_sem_receber(bigint) FROM PUBLIC;
@@ -358,7 +361,9 @@ BEGIN
                                AND y.estado = 'na_fila' AND y.enviando_em > now() - interval '5 minutes')
            -- Da mais velha para a mais nova (o 22 manda uma de cada vez, nesta ordem, DEC-097); a que nunca foi olhada vem
            -- antes da que já esperou o horário, para a ordem do Jean não ficar atrás das que esperam.
-           ORDER BY (x.tentou_em IS NULL) DESC, x.criada_em, x.id LIMIT GREATEST(p_limite, 1) * 10
+           -- A parte 2 ou 3 cuja primeira já saiu vem na frente (DEC-195): ela continua uma conversa e não pode ficar
+           -- atrás das aberturas que esperam o ritmo.
+           ORDER BY (x.parte_de IS NOT NULL AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = x.parte_de AND p.estado = 'enviada')) DESC, (x.tentou_em IS NULL) DESC, x.criada_em, x.id LIMIT GREATEST(p_limite, 1) * 10
            FOR UPDATE OF x SKIP LOCKED LOOP
     EXIT WHEN n >= p_limite;
     -- Uma mensagem a frio por prospecção em cada rodada: o intervalo do ritmo vale entre elas (trava 30).
