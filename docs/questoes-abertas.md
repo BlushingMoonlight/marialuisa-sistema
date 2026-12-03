@@ -23,7 +23,8 @@ mais que a missão, então precisa de um prazo próprio, que a LGPD pede curto e
 interesse", junto com a lista dos 6 meses; o perdido por outro motivo, 12 meses depois da perda (o tempo da volta que
 as fontes citam); o ganho, 6 meses depois do ganho (o cliente vive no sistema do
 negócio); o "agora não", na data de voltar mais 6 meses sem resposta; e qualquer pessoa sem conversa há 12 meses sai.
-No "pare", a pessoa sai do CRM na hora (as mensagens seguem a guarda de hoje). O bloqueio e a lista do "não" ficam
+A conversa que continua numa oportunidade aberta depois da missão fica pelo prazo da pessoa, não pelos 6 meses da
+missão: **isso muda a DEC-025** só nesse caso. No "pare", a pessoa sai do CRM na hora (as mensagens seguem a guarda de hoje). O bloqueio e a lista do "não" ficam
 como hoje, só com o número embaralhado.
 
 ### Q-080 — A cadência de retorno e o ritmo

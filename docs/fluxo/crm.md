@@ -17,7 +17,9 @@ código antes das respostas.
 - a DEC-178 e a trava 47 (nenhum estado novo na missão que acabou), só na prospecção: a oportunidade aberta continua
   depois do fim da missão (Q-082);
 - a trava 29 (o 17 só traduz a ordem nos comandos da lista): entra um comando novo, pelo Projeto e pelo WhatsApp
-  (Q-083).
+  (Q-083);
+- a DEC-025 (o texto sai 6 meses depois de a missão encerrar), só para a conversa que continua numa oportunidade aberta
+  depois da missão: o texto fica pelo prazo da pessoa (Q-079).
 
 **O que não muda:** o CRM não tem tela. O Jean não abre nada: ele conta o que aconteceu fora dela e pergunta quando
 quiser, por uma frase no WhatsApp ou no Projeto. Todas as travas de hoje continuam valendo, e nenhuma fica mais fraca:
