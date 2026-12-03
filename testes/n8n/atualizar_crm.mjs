@@ -23,7 +23,7 @@ const contar = (c, pedido = {}) => rodar(no(w17, 'Contar ao Jean').parameters.js
 
 caso('o 17: a IA conhece o comando, e ele roda na hora, sem o "pode"', () => {
   const js = no(w17, 'Montar o pedido').parameters.jsCode;
-  assert.match(js, /'esquecer', 'atualizar_crm'\]/); assert.match(js, /- atualizar_crm: \{"acao"/);
+  assert.match(js, /'esquecer', 'atualizar_crm'[,\]]/); assert.match(js, /- atualizar_crm: \{"acao"/);
   const r = entender({ acao: 'etapa', pessoa: 'Clínica Exemplo', etapa: 'ganho' });
   assert.equal(r.acao, 'rodar'); assert.equal(r.comando, '60');
   assert.deepEqual(JSON.parse(r.pedido), { acao: 'etapa', pessoa: 'Clínica Exemplo', etapa: 'ganho' });

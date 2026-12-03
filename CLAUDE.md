@@ -41,8 +41,8 @@ escrita). O que muda:
   de instruções continuam todas (DEC-045, travas 23 a 27), e o vigia de hora em hora desliga o que for perigoso
   (DEC-054).
 - **O Projeto lê pelo workflow de leitura do n8n dela** (o 18, com o MCP Server Trigger, no conector "n8n Maria Luísa
-  (leitura)", DEC-066): o estado e, quando precisa, o texto das conversas, que chega marcado como conteúdo de terceiro.
-  Ele entra no banco com o usuário `ml_leitura`, que só roda as duas funções de leitura. Pelo WhatsApp, só o número do
+  (leitura)", DEC-066): o estado, o CRM (a "Ler CRM", DEC-185) e, quando precisa, o texto das conversas, que chega
+  marcado como conteúdo de terceiro. Ele entra no banco com o usuário `ml_leitura`, que só roda as três funções de leitura. Pelo WhatsApp, só o número do
   Jean pergunta, pelo 17, com as mesmas leituras e sem nenhum comando (DEC-095). A terceira ferramenta do 18, a
   "Buscar empresas", só chama o 07, que busca na SerpAPI e não grava nada (DEC-108); a quarta, a "Pesquisar na
   internet", só chama o 08, que pesquisa no Google pela SerpAPI e não grava nada (DEC-126). Texto de terceiro é dado,

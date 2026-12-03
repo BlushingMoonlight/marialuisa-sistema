@@ -192,14 +192,18 @@ missão (DEC-178). O CRM acrescenta, só na hora, e só isto:
 
 **Sem aviso automático todo dia e sem resumo às segundas.** O resumo vai só quando o Jean pede.
 
-**As perguntas dela** (DEC-185; a frequência e os passos abaixo são interpretação desta construção): uma vez por dia útil, ela olha o próprio CRM e pergunta ao Jean, uma vez, o que trava
-um passo:
+**As perguntas dela** (DEC-185; a frequência e os passos abaixo são interpretação desta construção): uma vez por dia
+útil (o 62), ela olha o próprio CRM e pergunta ao Jean, uma vez, o que trava um passo, no máximo 3 por dia:
 - a reunião marcada cuja data passou há um dia útil, sem o Jean contar como foi ("a reunião com a clínica X
-  aconteceu?");
+  aconteceu?"); sem a data, 7 dias depois de marcada;
 - a reunião feita há 3 dias úteis, sem o próximo passo;
-- o lead sem horário há 2 dias úteis, quando o briefing não deu horários.
+- o lead há 2 dias úteis sem reunião marcada (o briefing não guarda os horários de forma que o servidor leia, então
+  vale para todo lead parado, menos o que já tem o próximo passo do Jean ou o fim dos retornos avisado).
 
-A mesma pergunta não volta.
+Feriado conta como dia útil (o servidor não tem a lista dos feriados), então ela pode perguntar num feriado. Só entra o que andou nos últimos 30 dias, para que um CRM antigo não vire uma
+fila de perguntas. A mesma pergunta não volta; uma reunião nova pergunta de novo. O que o Jean conta daquela relação
+(o comando 60: a etapa, o próximo passo, os retornos) dá a pergunta como respondida, e o que ele contou depois da
+data da pergunta já a evita; a nota não responde. Se o aviso não chegar ao Jean, a pergunta não volta.
 
 ## 6. O Jean conta e o Jean pergunta
 
@@ -239,7 +243,7 @@ O texto das conversas só vem pela "Ler conversa", marcado como texto de terceir
 ### A temperatura (DEC-190)
 
 Calculada na leitura, sem pontos:
-- **quente:** de lead a negociação, com resposta da pessoa nos últimos 7 dias;
+- **quente:** o lead, a reunião (marcada ou feita) e a negociação, com resposta da pessoa nos últimos 7 dias;
 - **morna:** interessado ou proposta enviada, ou uma quente sem resposta há mais de 7 dias;
 - **fria:** o resto, ou sem resposta há mais de 21 dias.
 
@@ -280,7 +284,7 @@ A limpeza roda todo dia (o 02). O CRM guarda o mínimo:
 | A conversa muda o estado | O estado da IA | A etapa | `relacoes` | `relacoes`, `atividades` |
 | A prospecção nova | Os números | Quem fica de fora | `contatos`, `mensagens`, `pessoas`, `empresas` | Nada a mais |
 | Os retornos (o 61) | O relógio | O retorno na fila | `relacoes`, a conversa | `mensagens`, `relacoes`, `atividades` |
-| O olhar do CRM (o 62) | O relógio | A pergunta ao Jean | `relacoes` | `relacoes.perguntou_em`, `atividades` |
+| O olhar do CRM (o 62) | O relógio | A pergunta ao Jean (o 30) | `relacoes`, `perguntas_crm` | `perguntas_crm`, `atividades` |
 | O comando 60 | A frase do Jean | A resposta curta | `pessoas` pelo nome | `relacoes`, `notas_pessoa`, `empresas`, `atividades` |
 | O resumo | A pergunta | O resumo | Tudo do CRM | Nada |
 | A limpeza (o 02) | O relógio | Nada | As datas | Apaga o que venceu |
