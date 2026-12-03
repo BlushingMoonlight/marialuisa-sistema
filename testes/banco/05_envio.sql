@@ -15,7 +15,7 @@ BEGIN
   PERFORM ml.marcar_numero(true);
   -- Lote não liberado (aprovar antes).
   ASSERT ml.liberar_envio(msg)->>'motivo' = 'lote_nao_liberado', 'saiu sem o lote aprovado';
-  PERFORM ml.aprovar_lote((SELECT codigo FROM ml.lotes WHERE id = l), 'aprovar');
+  PERFORM ml.aprovar_lote(l, 'aprovar');
   ASSERT (ml.liberar_envio(msg)->>'liberar')::boolean, 'não saiu com tudo certo';
   -- Parar tudo.
   PERFORM ml.parar_tudo(true);

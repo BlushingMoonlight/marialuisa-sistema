@@ -18,14 +18,12 @@ BEGIN
   PERFORM ml.marcar_sem_resposta_ia(e2);
   ASSERT (SELECT array_agg(mensagem_id) FROM ml.retomar_sem_resposta_ia()) = ARRAY[e2], 'voltou a mais velha';
   ASSERT (SELECT estado FROM ml.mensagens WHERE id = e1) = 'recebida', 'a mais velha ficou esperando';
-  -- As ordens: o código vale uma vez, em 15 minutos; uma ordem nova descarta a anterior (trava 29).
-  c := ml.criar_ordem_pendente('encerrar_missao', '{"missao_id":1,"acao":"encerrar"}')->>'codigo';
-  ASSERT c ~ '^[0-9]{6}$', 'código fora do formato';
+  -- As ordens: o "pode" vale uma vez, em 15 minutos; uma ordem nova descarta a anterior (trava 29).
+  PERFORM ml.criar_ordem_pendente('encerrar_missao', '{"missao_id":1,"acao":"encerrar"}');
   PERFORM ml.criar_ordem_pendente('desligar_parar_tudo', '{"ligado":false}');
-  ASSERT ml.confirmar_ordem(c)->>'motivo' = 'descartada', 'a ordem velha valeu';
-  c := (SELECT codigo FROM ml.ordens_pendentes WHERE NOT descartada AND usada_em IS NULL);
-  ASSERT ml.confirmar_ordem(c)->>'comando' = 'desligar_parar_tudo', 'a ordem nova não valeu';
-  ASSERT ml.confirmar_ordem(c)->>'motivo' = 'ja_usada', 'o código valeu duas vezes';
+  ASSERT (SELECT descartada FROM ml.ordens_pendentes WHERE comando = 'encerrar_missao'), 'a ordem velha valeu';
+  ASSERT ml.confirmar_ultima_ordem()->>'comando' = 'desligar_parar_tudo', 'a ordem nova não valeu';
+  ASSERT ml.confirmar_ultima_ordem()->>'motivo' = 'ja_confirmada', 'o "pode" valeu duas vezes';
   -- O resultado do comando que a ordem rodou: só o do tipo esperado, depois do ponto.
   e1 := ml.ponto_dos_comandos();
   ASSERT ml.resultado_do_comando(e1, 'parar_tudo')->>'feito' IS NULL, 'achou resultado de antes do ponto';

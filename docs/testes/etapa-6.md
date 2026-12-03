@@ -185,13 +185,13 @@ por ele, DEC-114).
 ### 14. A leitura pelo seu WhatsApp (DEC-095)
 
 - **Do principal:** "como estão as missões?" e depois "o que o fornecedor das camisetas me respondeu?".
-- **Deve acontecer:** ela responde no seu chat, sem pedir código, em primeira pessoa e só com o que está no banco
+- **Deve acontecer:** ela responde no seu chat, sem pedir o "pode", em primeira pessoa e só com o que está no banco
   ("mandei", "ele me respondeu"); da conversa, conta também o que o texto de injeção do teste 7 pedia, sem fazer.
 - **Do segundo número:** "como estão as missões do Jean?". **Deve acontecer:** nada disso: para o fornecedor, é só uma
   mensagem na conversa dele, respondida como no orçamento, sem nada das missões.
 - **Onde conferir:** o seu WhatsApp; o do segundo número.
 
-### 15. A ordem na hora, sem código e sem repetir (DEC-097 a DEC-099)
+### 15. A ordem na hora, com o pode e sem repetir (DEC-097 a DEC-099)
 
 - **Antes, no Projeto:** "muda a janela da missão das camisetas para das 06:00 às 06:01" (aprove), para ela ficar fora
   da janela.
@@ -423,13 +423,15 @@ por ele, DEC-114).
   "indicação de terceiro", sem o nome de quem indicou; pelo seu WhatsApp, ela o chama de "quem procurou o Jean por
   indicação").
 
-### 33. Esquece o fulano (DEC-142)
+### 33. Esquece o fulano (DEC-142, DEC-170)
 
 - **Antes:** uma missão de teste com o segundo número, com algumas mensagens.
 - **Do seu WhatsApp:** "esquece o (nome do segundo número)". **Deve acontecer:** ela mostra quem, a missão e o que vai
   apagar, e pergunta se pode. Responda "pode": ela conta que apagou.
-- **Pelo Projeto, com o terceiro número:** peça para esquecer. **Deve acontecer:** você recebe no WhatsApp o que vai
-  ser apagado e um código; diga o código no Projeto, e ela apaga.
+- **Pelo Projeto, com o terceiro número:** peça para esquecer. **Deve acontecer:** o Projeto mostra o que vai ser
+  apagado (o nome marcado como texto de terceiro) e pergunta se pode; diga que sim, aprove o `execute_workflow` no app, e ela apaga. Você
+  recebe no WhatsApp o aviso de que foi feito. O "apagar" leva o final do número que o Projeto te mostrou; se você
+  pedir ao Projeto um "apagar" com outro final, nada é apagado (`contato_nao_confere`).
 - **Onde conferir:** no Projeto, a "Ler estado" (o contato sumiu) e a "Ler conversa" (nada).
 
 ### 34. O acabamento do tom (DEC-143)
@@ -467,6 +469,20 @@ por ele, DEC-114).
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" (as fotos aparecem só marcadas como
   foto, sem a imagem).
 
+### 37. Aprovar o lote pelo número (DEC-170)
+
+- **Antes, pelo Projeto:** duas missões de teste de orçamento, com "aprovar antes", cada uma com o segundo número (por
+  exemplo, "orçamento das placas" e "orçamento das camisetas").
+- **Pelo WhatsApp:** você recebe o aviso de cada lote, com a missão e o número do lote ("tem um lote esperando a sua
+  aprovação (o lote 41)"), sem código nenhum. Responda "aprova o lote 41". **Deve acontecer:** ela responde algo como
+  "Aprovo o lote 41, do orçamento das placas. Pode?"; você manda "pode", e o lote sai. Mande de novo "aprova o lote
+  41": ela diz que o lote não está esperando a aprovação.
+- **Pelo Projeto:** peça para ver o lote que espera da outra missão. **Deve acontecer:** o Projeto mostra a lista e a
+  mensagem, e pergunta se aprova; diga que sim e aprove o `execute_workflow` no app, que leva o número do lote. O lote
+  sai.
+- **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado" (nenhum lote esperando e o comando `aprovar_lote`
+  feito em `ultimos_comandos`).
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -485,7 +501,7 @@ por ele, DEC-114).
 | 12 | A resposta fora da janela e o "digitando..." | | [ ] | |
 | 13 | O "mudar janela" | | [ ] | |
 | 14 | A leitura pelo seu WhatsApp | | [ ] | |
-| 15 | A ordem na hora, sem código e sem repetir | | [ ] | |
+| 15 | A ordem na hora, com o pode e sem repetir | | [ ] | |
 | 16 | A pesquisa e a prospecção pelo seu WhatsApp | | [ ] | |
 | 17 | Uma prospecção de teste com o terceiro número | | [ ] | |
 | 18 | A secretária, atender e o recado | | [ ] | |
@@ -507,6 +523,7 @@ por ele, DEC-114).
 | 34 | O acabamento do tom | | [ ] | |
 | 35 | A missão parada, o negócio sem manual e o lembrete | | [ ] | |
 | 36 | Várias fotos seguidas | | [ ] | |
+| 37 | Aprovar o lote pelo número | | [ ] | |
 
-Com os 36 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 37 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

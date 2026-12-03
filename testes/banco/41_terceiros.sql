@@ -1,8 +1,8 @@
 -- Teste: a revisão ampla, os textos de terceiro (DEC-148). As condições e o parecer vêm marcados na "Ler estado"; o
--- esquecido não aparece; três códigos errados derrubam a ordem de esquecer. Dados inventados.
+-- esquecido não aparece. Dados inventados.
 BEGIN;
 DO $t$
-DECLARE r jsonb; m bigint; k bigint; c text; e bigint; h text := encode(sha256('ter1'::bytea), 'hex');
+DECLARE r jsonb; m bigint; k bigint; e bigint; h text := encode(sha256('ter1'::bytea), 'hex');
 BEGIN
   PERFORM ml.marcar_numero(true);
   r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
@@ -19,11 +19,6 @@ BEGIN
   r := (SELECT mi FROM jsonb_array_elements(ml.ler_estado()->'missoes') mi WHERE (mi->>'id')::bigint = m);
   ASSERT jsonb_array_length(r->'contatos') = 0, 'o esquecido apareceu';
   UPDATE ml.contatos SET esquecido_em = NULL WHERE id = k;
-  -- Três códigos errados derrubam a ordem de esquecer.
-  c := ml.pedir_esquecer(jsonb_build_object('contato_id', k, 'origem', 'projeto'))->>'codigo';
-  PERFORM ml.esquecer_pelo_codigo('000001'); PERFORM ml.esquecer_pelo_codigo('000002'); PERFORM ml.esquecer_pelo_codigo('000003');
-  ASSERT ml.esquecer_pelo_codigo(c)->>'motivo' = 'codigo_bloqueado', 'o código certo valeu depois de três errados';
-  ASSERT (SELECT descartada FROM ml.ordens_pendentes WHERE codigo = c), 'a ordem não caiu';
 END
 $t$;
 ROLLBACK;

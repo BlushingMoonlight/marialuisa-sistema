@@ -112,10 +112,10 @@ BEGIN
   PERFORM ml.encerrar_missao(m, 'encerrar', false, NULL);
   ASSERT ml.mudar_janela(m, '{"inicio":"08:00","fim":"18:00"}')->>'motivo' = 'missao_encerrada', 'mudou a janela de missão encerrada';
 
-  -- 5. A ordem pelo WhatsApp espera o código (trava 29).
+  -- 5. A ordem pelo WhatsApp espera o "pode" (trava 29).
   r := ml.criar_ordem_pendente('mudar_janela', '{"missao_id": 1, "janela": {"inicio":"08:00","fim":"18:00"}}');
   ASSERT (r->>'ok')::boolean, 'a ordem "mudar janela" não foi guardada';
-  ASSERT (ml.confirmar_ordem(r->>'codigo')->>'comando') = 'mudar_janela', 'o código não devolveu a ordem';
+  ASSERT (ml.confirmar_ultima_ordem()->>'comando') = 'mudar_janela', 'o "pode" não devolveu a ordem';
 END
 $t$;
 ROLLBACK;

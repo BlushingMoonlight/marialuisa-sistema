@@ -13,7 +13,7 @@
         -200
       ],
       "parameters": {
-        "content": "## Mudar janela (comando 19)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe a missão e a janela nova: o início e o fim em HH:MM e, se quiser, os dias de 1 a 7 (1 = segunda).\n\nml.mudar_janela confere tudo no banco (a missão que existe e não está encerrada, o início antes do fim; recusa com missao_invalida, missao_encerrada ou janela_invalida), grava a janela e reavalia na hora as mensagens da missão na fila: o que couber sai pelo 22, com todas as travas (DEC-094). O resultado fica nos últimos comandos.\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada com o \"pode\" e o código (trava 29): o mesmo caminho, as mesmas travas.\n\nDepois, chama o 22 (\"Enviar agora\"): o que o Jean mandou sai na hora, com o \"digitando...\", sem esperar a rodada do minuto (DEC-097).",
+        "content": "## Mudar janela (comando 19)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe a missão e a janela nova: o início e o fim em HH:MM e, se quiser, os dias de 1 a 7 (1 = segunda).\n\nml.mudar_janela confere tudo no banco (a missão que existe e não está encerrada, o início antes do fim; recusa com missao_invalida, missao_encerrada ou janela_invalida), grava a janela e reavalia na hora as mensagens da missão na fila: o que couber sai pelo 22, com todas as travas (DEC-094). O resultado fica nos últimos comandos.\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada com o \"pode\" (trava 29): o mesmo caminho, as mesmas travas.\n\nDepois, chama o 22 (\"Enviar agora\"): o que o Jean mandou sai na hora, com o \"digitando...\", sem esperar a rodada do minuto (DEC-097).",
         "height": 320,
         "width": 480
       }

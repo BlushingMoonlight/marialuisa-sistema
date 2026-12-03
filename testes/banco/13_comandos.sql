@@ -34,10 +34,11 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE estado = 'na_fila' AND direcao = 'saida' AND lote_id = (r->>'lote_id')::bigint) = 2, 'mensagens fora da fila';
   UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
   ASSERT (ml.liberar_envio((SELECT min(id) FROM ml.mensagens)))->>'motivo' = 'lote_nao_liberado', 'saiu antes do aprovar lote';
-  -- A "Ler estado" nunca traz o código do lote nem o texto das mensagens.
-  ASSERT position((SELECT codigo FROM ml.lotes WHERE missao_id = m) IN ml.ler_estado()::text) = 0, 'o código do lote apareceu na Ler estado';
+  -- A "Ler estado" nunca traz o texto das mensagens, e traz o lote que espera a aprovação, pelo número (DEC-170).
+  ASSERT ml.ler_estado()->'missoes'->0->'lotes_esperando'->0->>'lote_id' = (SELECT id FROM ml.lotes WHERE missao_id = m)::text,
+    'o lote que espera não apareceu na Ler estado';
   ASSERT position('Bom dia, tudo bem?' IN ml.ler_estado()::text) = 0, 'o texto da mensagem apareceu na Ler estado';
-  PERFORM ml.aprovar_lote((SELECT codigo FROM ml.lotes WHERE missao_id = m), 'aprovar');
+  PERFORM ml.aprovar_lote((SELECT id FROM ml.lotes WHERE missao_id = m), 'aprovar');
   SELECT min(id) INTO k1 FROM ml.contatos WHERE missao_id = m;
   SELECT max(id) INTO k2 FROM ml.contatos WHERE missao_id = m;
   -- O recado a um contato: só ele recebe.

@@ -8,7 +8,7 @@ BEGIN
   ASSERT e::text NOT LIKE '%O preço é 25%', 'ler_estado trouxe texto de mensagem';
   ASSERT e::text NOT LIKE '%3456-0301%' AND e::text NOT LIKE '%551134560301%', 'ler_estado trouxe o telefone inteiro';
   ASSERT e->'missoes'->0->'contatos'->0->>'final_numero' = '0301', 'sem os 4 últimos dígitos';
-  ASSERT e::text NOT LIKE '%codigo%', 'ler_estado trouxe o código do lote';
+  ASSERT e::text NOT LIKE '%codigo%', 'ler_estado trouxe um código (não existe mais código de confirmação, DEC-170)';
   ASSERT e::text NOT LIKE '%' || encode(sha256(convert_to('leit_bloq','UTF8')),'hex') || '%', 'ler_estado trouxe um bloqueio';
   k := (e->'missoes'->0->'contatos'->0->>'contato_id')::bigint;
   c := ml.ler_conversa(k);

@@ -37,7 +37,7 @@ transição cabe num comando, por um campo dele:
 | Comando | Campo | O que faz |
 | --- | --- | --- |
 | criar missão | `origem` (opcional), a mensagem do lote | Cria a missão e põe a mensagem do lote na fila (DEC-080). Com `origem`, põe um **lote novo na missão de origem** (DEC-031): a retomada (de "parecer pronto" volta a "em andamento") ou um recado do Jean a um contato no meio da missão. Missão encerrada não se retoma |
-| aprovar lote | `codigo`, `decisao` (aprovar ou recusar) | Libera o lote que o Jean viu, pelo código; recusar o primeiro lote encerra a missão, recusar um lote seguinte só descarta aquele lote (DEC-031) |
+| aprovar lote | `lote_id`, `decisao` (aprovar ou recusar) | Libera o lote que o Jean viu, pelo número do lote, sem código nenhum (DEC-170); recusar o primeiro lote encerra a missão, recusar um lote seguinte só descarta aquele lote (DEC-031) |
 | pausar missão | `acao` (pausar, retomar ou encerrar), `agradecer` (sim ou não), `escolhidos`, a mensagem do agradecimento | Pausa, retoma ou encerra; ao encerrar, `agradecer` manda o agradecimento a todos os contatos com resposta, menos os `escolhidos`; sem a mensagem, recusa (DEC-080) |
 | parar tudo | `ligado` (sim ou não) | Liga ou desliga a parada geral |
 | pedir parecer | a missão | Gera o parecer na hora |
@@ -211,7 +211,7 @@ flowchart TD
   identificador interno do WhatsApp (LID), sem o telefone, não ganha o papel (de um contato, o 20 casa o LID que o 22
   guardou num envio e segue como sempre, DEC-120), e o Jean recebe o aviso "ordem sua não
   reconhecida". A ordem vai ao workflow 17, que só a traduz num dos comandos (10 a 16, 19, 50 e 54), num formato fixo; as que enviam
-  ou mudam listas (inclusive retomar e encerrar uma missão e mudar a janela) ficam pendentes no banco, uma de cada vez, até o "pode" dele (nunca uma pergunta, como "sim?", DEC-147; e o ajuste que vira outro comando descarta a ordem que esperava) (ou qualquer sim claro, como "sim", "manda", "tá vai", "isso", "ok"), sem código, em 15 minutos; o sim fraco ("ok", "beleza", "certo", "show" e o joinha) só se o "Pode?" foi a última mensagem dela, senão ela pergunta de novo (DEC-154, DEC-155); o "sim, mas..." refaz a mesma ordem com o ajuste e pergunta de novo, e o "não" recusa (DEC-124); a mesma ordem feita há pouco não roda de novo (DEC-097, DEC-099). Texto
+  ou mudam listas (inclusive retomar e encerrar uma missão e mudar a janela) ficam pendentes no banco, uma de cada vez, até o "pode" dele (nunca uma pergunta, como "sim?", DEC-147; e o ajuste que vira outro comando descarta a ordem que esperava) (ou qualquer sim claro, como "sim", "manda", "tá vai", "isso", "ok"), em 15 minutos; o sim fraco ("ok", "beleza", "certo", "show" e o joinha) só se o "Pode?" foi a última mensagem dela, senão ela pergunta de novo (DEC-154, DEC-155); o "sim, mas..." refaz a mesma ordem com o ajuste e pergunta de novo, e o "não" recusa (DEC-124); a mesma ordem feita há pouco não roda de novo (DEC-097, DEC-099). Texto
   encaminhado ou citado na mensagem dele é conteúdo de terceiro, nunca ordem. As palavras de saída não valem para ele.
   A resposta vai só para o chat dele, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
   **Ele também pergunta** como estão as missões e o que um contato respondeu ("e o Paulo?"): só leitura e sem o "pode",

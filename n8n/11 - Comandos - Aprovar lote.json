@@ -13,7 +13,7 @@
         -200
       ],
       "parameters": {
-        "content": "## Aprovar lote (comando 11)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe o código do lote (o que o Jean recebeu no aviso do 30) e a decisão: aprovar ou recusar.\n\nml.aprovar_lote: só o código certo libera; recusar o primeiro lote encerra a missão, recusar outro descarta aquele lote (trava 7). O resultado fica em ml.comandos; o Projeto confere pela \"Ler estado\".\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
+        "content": "## Aprovar lote (comando 11)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso. Recebe o número do lote (o lote_id dos lotes_esperando da \"Ler estado\", o mesmo do aviso do 30) e a decisão: aprovar ou recusar.\n\nml.aprovar_lote: só um lote que espera a aprovação libera, uma vez (lote_invalido no resto); sem código nenhum (DEC-170); recusar o primeiro lote encerra a missão, recusar outro descarta aquele lote (trava 7). O resultado fica em ml.comandos; o Projeto confere pela \"Ler estado\".\n\nTambém chamado pelo 17, com a ordem do Jean pelo WhatsApp já confirmada (DEC-085): o mesmo caminho, as mesmas travas.",
         "height": 320,
         "width": 480
       }
@@ -44,7 +44,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nreturn [{ json: { codigo: texto(b.codigo, 20).trim().toUpperCase(), decisao: texto(b.decisao, 20).trim().toLowerCase() } }];\n"
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\n// O lote vai pelo número (DEC-170): só os dígitos.\nreturn [{ json: { lote_id: texto(b.lote_id, 20).replace(/\\D/g, '').slice(0, 18), decisao: texto(b.decisao, 20).trim().toLowerCase() } }];\n"
       }
     },
     {
@@ -58,9 +58,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.aprovar_lote($1, $2) AS r;",
+        "query": "SELECT ml.aprovar_lote(NULLIF($1, '')::bigint, $2) AS r;",
         "options": {
-          "queryReplacement": "={{ [ $json.codigo, $json.decisao ] }}"
+          "queryReplacement": "={{ [ $json.lote_id, $json.decisao ] }}"
         }
       },
       "credentials": {

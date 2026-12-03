@@ -1,4 +1,4 @@
--- Teste: a ordem do Jean na hora, o "pode" sem código, a ordem repetida, os sinais e o acerto da missão 1 (DEC-097 a DEC-099). Dados inventados.
+-- Teste: a ordem do Jean na hora, o "pode", a ordem repetida, os sinais e o acerto da missão 1 (DEC-097 a DEC-099). Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -26,7 +26,7 @@ BEGIN
         jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Fulano Exemplo','numero','11 3456-7802','numero_hmac',hx,'origem','indicacao_jean','origem_detalhe','s','base_legal','b')));
   m := (r->>'missao_id')::bigint;
   SELECT id INTO k FROM ml.contatos WHERE missao_id = m;
-  PERFORM ml.aprovar_lote((SELECT codigo FROM ml.lotes WHERE missao_id = m), 'aprovar');
+  PERFORM ml.aprovar_lote((SELECT id FROM ml.lotes WHERE missao_id = m), 'aprovar');
   UPDATE ml.contatos SET estado = 'contatado' WHERE id = k;
 
   -- 2. O recado do Jean sai na hora, fora da janela, mesmo com "aprovar antes" (ele já o confirmou).
@@ -98,7 +98,7 @@ BEGIN
   SELECT id INTO c FROM ml.mensagens WHERE lote_id = (r->>'lote_agradecimento')::bigint;
   ASSERT ml.sai_na_hora(c) AND (ml.liberar_envio(c)->>'liberar')::boolean, 'o agradecimento esperou a janela';
 
-  -- 4. O "pode" sem código: confirma a última ordem, uma vez, em 15 minutos.
+  -- 4. O "pode": confirma a última ordem, uma vez, em 15 minutos.
   ASSERT ml.confirmar_ultima_ordem()->>'motivo' = 'nada_esperando', 'confirmou sem ordem';
   r := ml.criar_ordem_pendente('retomar_missao', '{"missao_id": 7}');
   r := ml.criar_ordem_pendente('retomar_missao', '{"missao_id": 8}');
@@ -124,10 +124,10 @@ BEGIN
   ASSERT ml.confirmar_ultima_ordem()->>'motivo' = 'vencida', 'a ordem vencida rodou';
 
   -- 5. O acerto da missão 1: o recado repetido na fila sai como descartado; o primeiro fica.
-  INSERT INTO ml.lotes (missao_id, codigo, tipo, liberado) VALUES (m, 'ZZZZ01', 'recado', true) RETURNING id INTO p;
+  INSERT INTO ml.lotes (missao_id, tipo, liberado) VALUES (m, 'recado', true) RETURNING id INTO p;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, estado, criada_em)
   VALUES (k, hx, p, 'saida', 'Recado de teste', 'na_fila', now() - interval '2 minutes') RETURNING id INTO a;
-  INSERT INTO ml.lotes (missao_id, codigo, tipo, liberado) VALUES (m, 'ZZZZ02', 'recado', true) RETURNING id INTO p;
+  INSERT INTO ml.lotes (missao_id, tipo, liberado) VALUES (m, 'recado', true) RETURNING id INTO p;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, estado) VALUES (k, hx, p, 'saida', 'Recado de teste', 'na_fila') RETURNING id INTO b;
   ASSERT ml.descartar_repetidas() = 1, 'não descartou só uma';
   ASSERT (SELECT estado FROM ml.mensagens WHERE id = a) = 'na_fila' AND (SELECT motivo FROM ml.mensagens WHERE id = b) = 'repetida', 'descartou a errada';
