@@ -227,7 +227,7 @@ flowchart TD
     J -->|"recusa"| FORA["A pessoa sai da missão; nada sai"]
   ```
 
-  Uma indicação por empresa. A trava da mesma empresa e a do número que só apareceu numa conversa não valem aqui,
+  Uma indicação por contato que indicou (a que veio sem número ganha nova chance quando o número vem). A trava da mesma empresa e a do número que só apareceu numa conversa não valem aqui,
   porque quem decide é o Jean, pelo lote; o resto das travas vale igual.
 - **Preço, prazo, contrato:** só o que estiver nos fatos do negócio; o resto, o Jean responde. Fechar é sempre do Jean
   (DEC-002). Quem quer fechar recebe a resposta fixa "Que bom! Vou passar para o responsável, que fala com você.", e o

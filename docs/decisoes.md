@@ -17,7 +17,7 @@ disse com quem eram as propostas comerciais e passou o número da pessoa, e ela 
   nesta conversa, nos últimos 7 dias (a IA não inventa número); a pessoa indicada entra no CRM ligada à mesma empresa,
   com uma linha "Indicou" e outra "Indicada por" na linha do tempo; entra na mesma missão, com a origem
   `indicacao_empresa` e a base legal do legítimo interesse (indicada pela própria empresa), e a primeira mensagem fica
-  num lote que espera o ok do Jean. Uma indicação por empresa.
+  num lote que espera o ok do Jean. Uma indicação por contato que indicou; a que veio sem número (ou com um número que não está na conversa) ganha nova chance quando o número vem, sem repetir o aviso.
 - **O Jean é avisado na hora** ("Indicaram quem decide", pelo 30): quem indicou, o nome, o papel, o final do número e a
   mensagem; ele aprova ou recusa pelo número do lote, pelo WhatsApp ou pelo Projeto (o comando 11, sem comando novo).
   Recusado, a pessoa indicada sai da missão. Quem não pode receber (bloqueado, na lista dos que ela não responde, noutra
