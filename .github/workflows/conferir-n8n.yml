@@ -95,3 +95,5 @@ jobs:
         run: node testes/n8n/no_ar.mjs
       - name: Testar o tempo de pessoa (DEC-173)
         run: node testes/n8n/tempo_de_pessoa.mjs
+      - name: Testar como uma pessoa conversa (DEC-174)
+        run: node testes/n8n/conversa.mjs

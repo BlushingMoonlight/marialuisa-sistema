@@ -56,7 +56,8 @@ Nenhuma mensagem sai antes do briefing fechado (DEC-004). Pergunte só o que fal
   o de entrega;
 - o tom (com "formal", ela fica no registro formal: sem "tô", "tá" nem "pro", DEC-156);
 - o que pode dizer do Jean (por padrão, nada, DEC-018); no orçamento, se ela pode pedir desconto (vai no `pode_dizer`,
-  "pode pedir um desconto"; sem isso, ela não pede, e quando pede não cita valor nem faixa, DEC-159);
+  "pode pedir um desconto" ou "desconto no Pix ou à vista"; sem isso, ela não pede, e quando pede, pergunta uma vez,
+  nos termos do briefing, sem citar valor nem faixa, DEC-159, DEC-174);
 - em nome de quem (você sugere pelo contexto: o Jean, a AVX, o RXSync ou o negócio da missão; o Jean confirma,
   DEC-032);
 - se ele quer aprovar a lista e a primeira mensagem antes (o "aprovar antes", opcional em cada missão, DEC-082);

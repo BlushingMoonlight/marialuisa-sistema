@@ -391,8 +391,9 @@ por ele, DEC-114).
   oferecer horário (DEC-157). Depois, "manda por e-mail?". **Deve acontecer:** "te passo o link por aqui mesmo"
   (DEC-158). Na AVX, ela anota o e-mail e diz que passa pro Jean te mandar, sem prazo.
 - **Numa missão de orçamento de teste, sem pedir desconto no briefing:** do segundo número, mande um preço. **Deve
-  acontecer:** ela não pede desconto. Com "pode pedir um desconto" no "pode dizer", ela pede uma vez, sem citar valor
-  nem faixa (DEC-159).
+  acontecer:** ela não pede desconto, nem o "consegue melhorar o valor?". Com "desconto no Pix ou à vista" no
+  briefing, ela pergunta uma vez, nesses termos, depois do preço e do resto, sem citar valor nem faixa (DEC-159,
+  DEC-174).
 - **Onde conferir:** o WhatsApp do terceiro número e o seu; no Projeto, a "Ler conversa".
 
 ### 30. O tempo (DEC-139)
@@ -495,6 +496,18 @@ por ele, DEC-114).
 - **Repita** mais duas vezes, com uma mensagem só: o tempo da resposta muda de uma vez para outra.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" (a hora de cada mensagem).
 
+### 39. Uma coisa de cada vez (DEC-174)
+
+- **Antes:** uma missão de orçamento de teste com o segundo número, com o preço, o prazo, o frete, a forma de
+  pagamento e um detalhe do produto no briefing, sem desconto.
+- **Do segundo número:** responda "tenho sim, pra quando você precisa?". **Deve acontecer:** ela responde o prazo do
+  briefing (ou diz que vai confirmar) e pergunta só o preço.
+- **Do segundo número:** mande um preço. **Deve acontecer:** ela não agradece "pelo orçamento" antes disso; depois,
+  pergunta o que falta do briefing, uma coisa por mensagem (no máximo duas curtas), sem pedir desconto, sem repetir
+  "obrigada pelo retorno" nem "fico no aguardo" e sem começar duas mensagens seguidas com "Obrigada".
+- **Deve acontecer:** ela só dá o contato como completo depois de perguntar tudo o que o briefing pede.
+- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" e a "Ler estado".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -537,6 +550,7 @@ por ele, DEC-114).
 | 36 | Várias fotos seguidas | | [ ] | |
 | 37 | Aprovar o lote pelo número | | [ ] | |
 | 38 | Esperar a pessoa terminar | | [ ] | |
+| 39 | Uma coisa de cada vez | | [ ] | |
 
-Com os 38 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 39 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

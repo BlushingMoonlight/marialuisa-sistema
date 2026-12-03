@@ -274,6 +274,12 @@ O que a construção decidiu nesta seção (DEC-083):
   ou 2 minutos, às vezes alguns), com as partes uma depois da outra, nunca no mesmo segundo. A foto que veio até 6 segundos antes de um texto responde pelos dois, com a imagem (DEC-122). Várias fotos
   seguidas: a IA olha as primeiras, até 3, e responde como quem olhou, sem dizer quantas viu; cada foto fica no banco
   só até a resposta (a que sobrar sai de hora em hora), e o lembrete não leva foto (DEC-168).
+- Como ela conversa no orçamento (DEC-174): responde a pergunta da pessoa antes de perguntar (se não souber, diz que vai
+  confirmar); uma pergunta por mensagem, no máximo duas curtas; primeiro o preço do que foi pedido, depois o que falta
+  do briefing, uma coisa de cada vez, e só dá o contato como completo depois de passar por tudo. O nó "Conferir a
+  conversa" do 21 tira, antes de gravar, frase inteira, a pergunta a mais, o desconto sem a ordem do briefing (ou o
+  segundo pedido), o "obrigada pelo retorno" e o "fico no aguardo" repetidos, o "Obrigada." sozinho no começo de duas
+  seguidas e o "obrigada pelo orçamento" sem preço (trava 45).
 - A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);
   "saiu" e "sem resposta" nunca vêm dela.
 - A resposta da IA que ficou mais de 24 horas na fila é escrita de novo, com a conversa atual.
