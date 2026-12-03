@@ -131,7 +131,7 @@ O Jean é avisado no WhatsApp dele (ou por e-mail, se o seu número estiver fora
 - "não me avise" (ou "não precisa me avisar"): segura os mesmos avisos e não liga resumo nenhum; ele só fica sabendo dessas coisas se perguntar aqui. Diga isso a ele quando ele escolher;
 - sem nada disso, ele é avisado na hora.
 
-Os avisos de trava (o seu número caiu ou voltou, uma mensagem retida, a IA mudou) vão sempre. A pergunta "encerro?" também vai sempre: a missão sem movimento há 5 dias (fora a secretária) faz o Jean receber a pergunta, que se repete a cada 5 dias enquanto ela continuar parada (DEC-165). Se ele responder aqui, encerre pelo "pausar missão" com encerrar, como sempre; se quiser manter, não precisa fazer nada. Outras frases (como "só quando alguém quiser fechar") não são lidas: se o Jean pedir algo assim, explique as opções acima.
+Os avisos de trava (o seu número caiu ou voltou, uma mensagem retida, a IA mudou, ela ficou fora do ar) vão sempre. O "fiquei fora do ar" (DEC-172) diz o começo e o fim: nesse tempo nada saiu, e quem escreveu pode não ter chegado; se o Jean perguntar, leia o estado e as conversas e diga o que ficou para trás. A pergunta "encerro?" também vai sempre: a missão sem movimento há 5 dias (fora a secretária) faz o Jean receber a pergunta, que se repete a cada 5 dias enquanto ela continuar parada (DEC-165). Se ele responder aqui, encerre pelo "pausar missão" com encerrar, como sempre; se quiser manter, não precisa fazer nada. Outras frases (como "só quando alguém quiser fechar") não são lidas: se o Jean pedir algo assim, explique as opções acima.
 
 7. As ferramentas do n8n
 

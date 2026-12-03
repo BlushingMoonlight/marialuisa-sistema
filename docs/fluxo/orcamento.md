@@ -102,7 +102,7 @@ O que o briefing fecha (DEC-004), e onde fica:
 | Em nome de quem | o contexto verdadeiro que ela sugere e o Jean confirma ao fechar o briefing (DEC-004): o Jean, a AVX, o RXSync ou o negócio da missão (DEC-032) | `missoes.em_nome_de` |
 | Aprovar antes | "quero ver a lista e a primeira mensagem" | `missoes.aprovar_antes` |
 | Avisos | se o Jean não disser, ela decide (DEC-023) | `avisos_preferencias` |
-| Horário | a janela que o Jean mandar, junto com o horário de cada contato (DEC-026, DEC-031) | `missoes.janela`, `contatos.horario_atendimento` |
+| Horário | a janela que o Jean mandar, junto com o horário de cada contato (DEC-026, DEC-031); o lote aprovado antes sai na abertura da janela, e, se ela ficou fora do ar, o Jean é avisado na volta (DEC-172) | `missoes.janela`, `contatos.horario_atendimento` |
 | Ritmo e quantidade | o que o Jean mandar; senão, ela decide como uma pessoa (DEC-020, DEC-029) | `missoes.ritmo` |
 
 ## 3. A execução: cada mensagem que sai (no n8n)

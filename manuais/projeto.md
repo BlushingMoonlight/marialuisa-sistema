@@ -227,7 +227,9 @@ no `aviso` do briefing ou no "mudar avisos", e o servidor lê **só estas palavr
   sabendo dessas coisas se perguntar aqui. Diga isso a ele quando ele escolher;
 - sem nada disso, ele é avisado na hora.
 
-Os avisos de trava (o seu número caiu ou voltou, uma mensagem retida, a IA mudou) vão sempre. A pergunta "encerro?"
+Os avisos de trava (o seu número caiu ou voltou, uma mensagem retida, a IA mudou, ela ficou fora do ar) vão sempre.
+O "fiquei fora do ar" (DEC-172) diz o começo e o fim: nesse tempo nada saiu, e quem escreveu pode não ter chegado;
+se o Jean perguntar, leia o estado e as conversas e diga o que ficou para trás. A pergunta "encerro?"
 também vai sempre: a missão sem movimento há 5 dias (fora a secretária) faz o Jean receber a pergunta, que se repete a
 cada 5 dias enquanto ela continuar parada (DEC-165). Se ele responder aqui, encerre pelo "pausar missão" com
 `encerrar`, como sempre; se quiser manter, não precisa fazer nada. Outras frases (como "só
