@@ -44,7 +44,7 @@
       ],
       "parameters": {
         "descriptionType": "manual",
-        "toolDescription": "O estado da Maria Luísa: as missões, os lotes que esperam aprovação (cada um com o número, para aprovar), os contatos (sem telefone inteiro), os campos, os pareceres, os últimos comandos com o resultado e as recusas, os últimos avisos, as falhas abertas, o parar tudo, o número no ar, a IA e a lista dos números que ela não responde. Nunca o texto das mensagens.",
+        "toolDescription": "O estado da Maria Luísa: as missões, os lotes que esperam aprovação (cada um com o número, para aprovar), os contatos (sem telefone inteiro), os campos, os pareceres, os últimos comandos com o resultado e as recusas, os últimos avisos, as falhas abertas, o parar tudo, o número no ar, a IA, a lista dos números que ela não responde e as conversas dos últimos 6 meses (o contato_id, a missão, a primeira e a última mensagem e as contagens, para a revisão das conversas). Nunca o texto das mensagens.",
         "operation": "executeQuery",
         "query": "SELECT ml.ler_estado() AS estado;",
         "options": {}
