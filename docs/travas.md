@@ -324,7 +324,8 @@ seguem funcionando. Nos dias de reserva, o pedido à OpenAI é o mesmo: sem ferr
 marcada como conteúdo de terceiro (travas 8 e 23). **Os alertas:** o vigia (fora do n8n) avisa toda mudança fora do
 pipeline; quando os comandos passam de 20 numa hora (`ml.comandos`, de todas as origens, feitos e recusados), o 01 avisa o
 Jean, no máximo uma vez por hora
-(DEC-163). **As falhas:** a falha aberta que continua se repetindo ganha um aviso novo a cada 6 horas, e a que não se
+(DEC-163). **A missão parada:** a missão sem movimento há 5 dias (fora a secretária) faz o Jean receber "encerro?",
+de novo a cada 5 dias enquanto continuar parada (`ml.missoes_paradas`, o 41, DEC-165); ela nunca encerra sozinha. **As falhas:** a falha aberta que continua se repetindo ganha um aviso novo a cada 6 horas, e a que não se
 repete há 6 horas é dada como resolvida, com o "voltou a funcionar" (`ml.vigiar_falhas_e_comandos`, DEC-162).
 O "parar tudo" segura os envios na hora (trava 13).
 
@@ -380,7 +381,9 @@ DEC-097). O teste `20_prospeccao.sql` confere.
 pelo manual e pelo roteiro) e traz a saída ("se não quiser receber mais, é só me dizer"). O "criar missão" de
 prospecção recusa a abertura (a A e a B) e a rodada nova sem uma frase de saída com a negação (`sem_saida`,
 `ml.tem_saida`); quem fala não é conferido pelo código, só pelo manual. A palavra de saída da pessoa segue a trava 1. Contato só de quem anuncia o
-serviço publicamente (DEC-103), com a origem e a base legal (trava 18).
+serviço publicamente (DEC-103), com a origem e a base legal (trava 18). Só um negócio com manual tem prospecção: sem o
+`manuais/negocio_<nome>.md` publicado, o "criar missão" recusa com `sem_manual` (DEC-164), e ela não fala de um
+negócio sem os fatos dele.
 
 **32. Ninguém promete nem marca pelo Jean** (DEC-091). Na prospecção e na secretária, ela não promete preço, prazo,
 presença nem retorno que não esteja no manual, e não marca nada: pelo WhatsApp, o pedido de horário vira recado, e

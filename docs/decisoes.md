@@ -4,7 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-164**.
+Próximo número livre: **DEC-167**.
+
+## DEC-166 — O lembrete por iniciativa dela sai sozinho, mesmo com "aprovar antes"
+
+03/12/2026. Resposta do Jean à Q-075. O lembrete a quem não respondeu (DEC-031, DEC-083) não passa pela aprovação do
+lote, mesmo na missão com "aprovar antes": ele não é lote (vai à fila sem `lote_id`) e sai pelas travas de sempre (a
+janela, o número no ar, a conferência de saída e o "um lembrete no máximo"). O "aprovar antes" continua valendo para
+todo lote: a primeira mensagem, a retomada e o recado (DEC-031). O código já fazia assim; esta decisão registra a regra,
+e o teste `44_missoes.sql` confere.
+
+## DEC-165 — A missão parada há 5 dias faz o Jean receber "encerro?"
+
+03/12/2026. Resposta do Jean à Q-072. A missão sem movimento há 5 dias (fora a secretária, que fica aberta de
+propósito, e a encerrada) faz o Jean receber "Encerro a missão?", com o nome da missão e os dias parada; a pergunta se
+repete a cada 5 dias enquanto ela continuar parada (`ml.missoes_paradas`, `sql/039`, chamada pelo 41 de hora em hora,
+com 5 minutos de folga). Movimento é a criação, uma mensagem que entrou ou saiu, um lote criado ou decidido, um parecer
+ou um comando feito nela (`ml.ultimo_movimento`); a mensagem que entrou na fila ou saiu conta, e a prospecção de ritmo
+lento, que ainda envia, não é parada; o próprio aviso não conta. A pausada, a que espera o "aprovar lote" e a de
+parecer pronto também recebem a pergunta, porque também estão sem movimento. Se o 30 falhar, a pergunta daquela vez se
+perde e volta 5 dias depois (o 30 já tem a reserva do e-mail). A pergunta vai sempre, sem seguir a
+preferência de avisos da missão. Ela nunca encerra sozinha: o Jean encerra pelo "pausar missão" com `encerrar`, aqui ou
+no Projeto; se quiser manter, não precisa responder. O teste `44_missoes.sql` e o `testes/n8n/missoes.mjs` conferem.
+
+## DEC-164 — A prospecção de um negócio sem manual é recusada
+
+03/12/2026. Resposta do Jean à Q-066 (a sugestão). O "criar missão" recusa a prospecção de um negócio que não tem o
+manual dele (`manuais/negocio_<nome>.md`, publicado no Merge), com o motivo `sem_manual` (`sql/039`); hoje há o da AVX
+e o do RXSync. O Projeto não monta a prospecção e diz ao Jean que falta o manual, que entra por PR; pelo WhatsApp, o 17
+diz o mesmo. O teste `44_missoes.sql` e o `testes/n8n/missoes.mjs` conferem.
 
 ## DEC-163 — O aviso dos comandos demais numa hora
 

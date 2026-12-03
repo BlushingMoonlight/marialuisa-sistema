@@ -13,7 +13,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Vigiar prazos (41)\n\nDe hora em hora (no minuto 35). ml.vigiar_prazos:\n- quem recebeu e não respondeu até o prazo de decisão fica \"sem resposta\" (DEC-029, DEC-031);\n- a missão em andamento cujo prazo venceu, ou em que todos já têm resposta final, ganha o parecer (o 40).\n\n**Sem repetir:** nunca a missão que já está com o parecer pronto, nem com lote ainda na fila, nem a que teve o parecer pedido nas últimas 6 horas; depois de uma retomada, só quando o lote novo foi respondido (ou 2 dias depois dele, com o prazo vencido); no máximo duas tentativas automáticas por lote (DEC-088).",
+        "content": "## Vigiar prazos (41)\n\nDe hora em hora (no minuto 35). ml.vigiar_prazos:\n- quem recebeu e não respondeu até o prazo de decisão fica \"sem resposta\" (DEC-029, DEC-031);\n- a missão em andamento cujo prazo venceu, ou em que todos já têm resposta final, ganha o parecer (o 40).\n\n**Sem repetir:** nunca a missão que já está com o parecer pronto, nem com lote ainda na fila, nem a que teve o parecer pedido nas últimas 6 horas; depois de uma retomada, só quando o lote novo foi respondido (ou 2 dias depois dele, com o prazo vencido); no máximo duas tentativas automáticas por lote (DEC-088).\n\n**A missão parada** (DEC-165): no mesmo gatilho, a `ml.missoes_paradas` devolve a missão sem movimento há 5 dias (fora a secretária e a encerrada), e o 30 pergunta ao Jean \"encerro?\". A pergunta se repete a cada 5 dias enquanto ela continuar parada. Movimento é uma mensagem, um lote, um parecer ou um comando feito nela.",
         "height": 300,
         "width": 520
       }
@@ -135,6 +135,90 @@
           "waitForSubWorkflow": false
         }
       }
+    },
+    {
+      "id": "c77c2d9a-a8fe-430a-93a9-fcb292a71b75",
+      "name": "Ver as missões paradas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        520
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A missão sem movimento há 5 dias (fora a secretária e a encerrada), uma vez a cada 5 dias enquanto continuar\n-- parada (DEC-165): o número da missão e os dias parada, sem texto de conversa.\nSELECT missao_id, detalhe FROM ml.missoes_paradas();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "2c8be11e-479a-4d79-9b1d-b98baf777fc9",
+      "name": "Perguntar se encerro (30)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        520
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'missao_parada' }}",
+            "missao_id": "={{ String($json.missao_id) }}",
+            "detalhe": "={{ $json.detalhe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -143,6 +227,11 @@
         [
           {
             "node": "Ver os prazos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ver as missões paradas",
             "type": "main",
             "index": 0
           }
@@ -170,6 +259,17 @@
           }
         ],
         []
+      ]
+    },
+    "Ver as missões paradas": {
+      "main": [
+        [
+          {
+            "node": "Perguntar se encerro (30)",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

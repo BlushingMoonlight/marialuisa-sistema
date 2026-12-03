@@ -9,6 +9,8 @@ DECLARE
   contatos jsonb;
 BEGIN
   PERFORM ml.marcar_numero(true);
+  -- O negócio da prospecção precisa do manual (DEC-164).
+  PERFORM ml.publicar_manual('negocio_exemplo', 'Manual de teste.', repeat('a', 40));
   contatos := (SELECT jsonb_agg(jsonb_build_object('tipo','empresa','nome','Empresa ' || n,'numero','11 3456-78' || lpad(n::text, 2, '0'),
                  'numero_hmac', x,'origem','pesquisa','origem_detalhe','busca de teste','base_legal','legítimo interesse')) FROM h WHERE n <= 4);
   b := jsonb_build_object('papel','prospeccao','negocio','Exemplo','objetivo','Prospecção de arquitetos','publico','arquitetos',

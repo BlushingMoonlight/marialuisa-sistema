@@ -185,6 +185,7 @@ registro e confira os campos. Os motivos:
 | `missao_invalida`, `acao_invalida`, `decisao_invalida` | A missão não existe ou já foi encerrada; a ação ou a decisão fora da lista |
 | `missao_encerrada` | No "mudar janela": a missão já foi encerrada, e a janela dela não muda mais |
 | `papel_invalido`, `negocio_invalido`, `ritmo_invalido` | Na prospecção: o papel não existe, o negócio tem acento ou espaço demais, o ritmo não está na forma da seção 10 |
+| `sem_manual` | Na prospecção: o negócio não tem manual (`manuais/negocio_<nome>.md`); diga ao Jean que falta o manual, que entra por PR, e que a missão abre depois do Merge (DEC-164) |
 | `codigo_bloqueado` | No "esquecer alguém": três códigos errados em 15 minutos; as ordens de esquecer caíram, e o Jean pede de novo depois (DEC-148) |
 | `codigo_invalido`, `codigo_vencido`, `agradecer_e_nao_responder`, `sem_numero`, `grupo`, `contato_invalido` | No "esquecer alguém": o código não confere, já foi usado ou venceu (peça de novo); agradecer e pôr na lista ao mesmo tempo; o contato sem número para a lista; um grupo; o contato não existe ou já foi esquecido |
 | `secretaria_desligada`, `um_numero_por_recado` | No recado a um número novo: a secretária está desligada (ligue antes), ou veio mais de um número (um de cada vez) |
@@ -221,7 +222,10 @@ no `aviso` do briefing ou no "mudar avisos", e o servidor lê **só estas palavr
   sabendo dessas coisas se perguntar aqui. Diga isso a ele quando ele escolher;
 - sem nada disso, ele é avisado na hora.
 
-Os avisos de trava (o seu número caiu ou voltou, uma mensagem retida, a IA mudou) vão sempre. Outras frases (como "só
+Os avisos de trava (o seu número caiu ou voltou, uma mensagem retida, a IA mudou) vão sempre. A pergunta "encerro?"
+também vai sempre: a missão sem movimento há 5 dias (fora a secretária) faz o Jean receber a pergunta, que se repete a
+cada 5 dias enquanto ela continuar parada (DEC-165). Se ele responder aqui, encerre pelo "pausar missão" com
+`encerrar`, como sempre; se quiser manter, não precisa fazer nada. Outras frases (como "só
 quando alguém quiser fechar") não são lidas: se o Jean pedir algo assim, explique as opções acima.
 
 ### 7. As ferramentas do n8n
@@ -258,6 +262,11 @@ Jean é avisado (conforme a preferência da missão). Para voltar a falar com al
 
 Procurar clientes para um negócio do Jean, falar com eles a frio pelo WhatsApp e entregar a ele quem tem interesse (o
 lead). O desenho está em `docs/fluxo/prospeccao.md`.
+
+**Só para um negócio com manual** (DEC-164): hoje, a AVX e o RXSync. O nome do negócio vai só com letras minúsculas
+(e `_`), como o nome do arquivo do manual. Para outro negócio, não monte a prospecção: diga
+ao Jean que falta o manual do negócio (os fatos e o preço), que entra por PR, e que a missão abre depois do Merge. Se
+o pedido chegar assim mesmo, o servidor recusa com `sem_manual`.
 
 **Antes de toda prospecção, sempre, sem o Jean pedir: a pesquisa do nicho** (DEC-105). Pesquise na web, a fundo, o
 nicho do pedido, e preencha a **ficha fixa do nicho** (DEC-129), com a fonte e a data em cada campo, ou "sem dado"
