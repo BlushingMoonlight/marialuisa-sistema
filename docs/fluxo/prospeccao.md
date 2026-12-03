@@ -200,6 +200,11 @@ flowchart TD
   (DEC-002). Quem quer fechar recebe a resposta fixa "Que bom! Vou passar para o responsável, que fala com você.", e o
   Jean é avisado.
 
+**Depois do fim da missão** (DEC-178, trava 47): quem conversou com ela na prospecção e volta a escrever depois de a
+missão acabar segue a mesma regra do orçamento ([orcamento.md](orcamento.md), seção 6): uma resposta curta no assunto
+da conversa, sem insistir; depois, a cortesia fica sem resposta; o que é novo (quer saber mais, pediu preço ou uma
+conversa) vai ao Jean. Não cai na secretária.
+
 ## 7. O relatório e a melhora a cada rodada (DEC-105)
 
 ```mermaid

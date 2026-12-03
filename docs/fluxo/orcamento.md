@@ -370,6 +370,29 @@ orquestrador, e viram um PR no manual, como na seção 8 de [prospeccao.md](pros
 
 Proposta que chega depois do parecer não muda o parecer sozinha: o Jean fica sabendo e pede um parecer novo se quiser.
 
+**Depois do fim da missão** (DEC-178, trava 47): quem conversou com ela e não está mais na missão (encerrada, ou saiu
+como "não atende") e volta a escrever não cai na secretária.
+
+```mermaid
+flowchart TD
+  V["Quem conversou com ela na missão volta a escrever, nos 6 meses de guarda"] --> S{"Pediu para sair, está na lista, passou do teto?"}
+  S -->|"sim"| TR["As travas de sempre (1, 28 e 41)"]
+  S -->|"não"| FX{"Palavras fixas: é IA, para quem, fechar?"}
+  FX -->|"sim"| RF["A resposta fixa; o fechar avisa o Jean (quer fechar)"]
+  FX -->|"não"| JA{"Ela já respondeu depois do fim?"}
+  JA -->|"não"| IA1["A IA responde uma vez, curto, no assunto da missão; se é algo novo, diz que passa ao Jean"]
+  JA -->|"sim"| CO{"É só cortesia (blz, ok, obrigado, joinha)?"}
+  CO -->|"sim"| NADA["Sem resposta e sem aviso"]
+  CO -->|"não"| IA2["A IA só diz que passa ao Jean (ou nada, se for cortesia)"]
+  IA1 --> AV{"Algo novo?"}
+  IA2 --> AV
+  AV -->|"sim"| AJ["Aviso ao Jean: um contato voltou depois da missão, na hora"]
+  AV -->|"não"| FIM["Fim"]
+```
+
+A resposta sai com a missão encerrada (a marca `mensagens.depois_da_missao`), sem preço, estado, recado nem ficha. Ao
+encerrar, o Projeto não promete atender essas pessoas pela secretária.
+
 Quando o Jean decide voltar a falar "para fechar", ela leva a mensagem que ele aprovar ("pode seguir, a gente acerta os
 detalhes") e **não fecha nada**: o valor final e o pagamento são do Jean (DEC-002). Se ele mandar citar o nome dele,
 o nome entra na `pode_dizer` daquela missão (DEC-018).

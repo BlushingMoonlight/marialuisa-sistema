@@ -4,7 +4,42 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-178**.
+Próximo número livre: **DEC-179**.
+
+## DEC-178 — Quem volta depois da missão não cai na secretária
+
+03/12/2026. Decisão do Jean. Ao encerrar o orçamento da madeira, o Projeto disse que atenderia as madeireiras "pela
+secretária, anoto o recado e te aviso". O Jean não quer isso: a madeireira ficaria perdida, falando de outro assunto
+com uma secretária. Vale para quem já conversou com ela numa missão de orçamento ou de prospecção (alguma mensagem dela
+saiu para essa pessoa) e não está mais nela (a missão acabou, ou a pessoa saiu como "não atende"), nos 6 meses de
+guarda da missão:
+
+- **Uma resposta só:** ela responde uma vez, curto e natural, dentro do assunto da missão, só para não deixar a pessoa
+  no vácuo ("obrigada pelo retorno, por enquanto a gente segurou a compra, se precisar eu volto a falar contigo"),
+  com as palavras dela, variando a frase. A IA escreve com a conversa da missão, por uma regra do 21 que vale acima do
+  manual e do briefing: não pergunta, não negocia, não pede preço nem desconto.
+- **Depois, a cortesia fica sem resposta:** "blz", "ok", "obrigado", um joinha não vão à IA (`ml.so_cortesia`) nem
+  avisam o Jean. O que a lista não reconhece vai à IA, que deixa a resposta vazia se for só cortesia. O agradecimento
+  do encerrar já conta como a resposta dela (`ml.ja_respondeu_depois`): o "obrigado" de volta fica sem resposta, sem
+  pingue-pongue. A cortesia que chega logo depois de algo novo ainda sem resposta (até 30 minutos) vai à IA, que
+  responde pelas duas: senão o novo se perderia, porque a execução dele para pela mensagem mais nova.
+- **A foto vai à IA:** uma foto ou um print pode ser um orçamento novo; a IA olha e, se for, passa ao Jean.
+- **O que é novo vai ao Jean:** um preço novo, uma proposta, um "fechou?" ou uma pergunta que só ele resolve; ela diz
+  que passa para ele, sem negociar e sem prometer prazo, e o Jean recebe "Um contato voltou depois da missão", na hora.
+  O fechar com as palavras fixas (o pix, "quero fechar") é a resposta fixa de sempre, com o aviso "quer fechar".
+- **Nada de secretária:** nem recado, nem ficha, nem preço anotado, nem estado novo na missão que acabou. A secretária
+  continua só para quem nunca foi contato de missão (ou com quem ela nunca chegou a falar, como o do lote recusado).
+  O Projeto, ao encerrar, não promete atender ninguém pela secretária.
+- **Como:** a marca `mensagens.depois_da_missao` e o caminho do 20 ao 22 (`sql/050`): a `ml.receber_mensagem` manda
+  quem voltou à `ml.receber_depois_da_missao` antes da secretária; a `ml.gravar_resposta` passa a resposta à
+  `ml.gravar_depois_da_missao`; a `ml.liberar_envio` e a `ml.reservar_envio` deixam essa resposta sair com a missão
+  encerrada; a resposta fixa do "é IA?" leva a marca (`ml.sinais_da_resposta`); se a IA falhar, o 05 retoma a mensagem
+  como as outras (`ml.retomar_sem_resposta_ia`). A saída, a lista dos que ela não responde, o teto de respostas e as
+  palavras fixas valem como sempre (trava 47).
+- **Quem saiu como "não atende" de uma missão que segue:** a regra do 21 tem uma frase própria (a conversa com ele
+  acabou, a missão seguiu com outros); com a missão pausada, a resposta espera a missão voltar, como tudo dela.
+- **A mensagem que chega entre o encerrar com agradecimento e o envio dele** ainda encontra o contato na missão e é
+  guardada sem resposta, como antes desta decisão; a janela é de minutos.
 
 ## DEC-177 — A abertura não precisa mais dizer como sair
 
@@ -764,6 +799,10 @@ guarda de uma pessoa ([fluxo/esquecer.md](fluxo/esquecer.md)).
 
 ## DEC-140 — Quem volta depois de muito tempo
 
+**Substituída em parte pela DEC-178:** quem já conversou com ela numa missão de orçamento ou de prospecção e volta não
+cai mais na secretária nem vira o aviso "voltou a escrever": recebe uma resposta curta, e o que é novo vai ao Jean. O
+histórico na secretária fica para quem ela não chegou a atender na missão.
+
 02/12/2026. Pedido do Jean. Um número que já conversou com ela numa missão (encerrada ou não), nos 6 meses de guarda,
 volta a escrever, às vezes atrás de uma informação.
 
@@ -1300,6 +1339,8 @@ Jean."
 - As marcações saem em 6 meses. A trava 40 junta as regras; o teste `23_lembretes_e_agenda.sql` confere.
 
 ## DEC-110 — A secretária, parte 1: atender quem escreve de fora e os recados
+
+**Quem já foi contato de missão não cai mais nela pela DEC-178.**
 
 02/12/2026. Pedido do Jean de 02/12/2026. Constrói a parte "atender" e "recado" da DEC-103; os lembretes e a agenda
 são a parte 2.
