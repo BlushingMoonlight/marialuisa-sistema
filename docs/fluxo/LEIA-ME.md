@@ -23,6 +23,7 @@ missão.
 | [orcamento.md](orcamento.md) | A missão de orçamento inteira: briefing, pesquisa, envio, conversa, opt-out, avisos, parecer e fechamento |
 | [prospeccao.md](prospeccao.md) | A prospecção: o pedido e a busca, a pesquisa do nicho e o roteiro com versões, a abertura a frio (A e B), o ritmo do Jean, a conversa até o lead, o relatório e a melhora a cada rodada |
 | [secretaria.md](secretaria.md) | A secretária: atender quem procura o Jean, os recados, os lembretes, a agenda e os contatos dele |
+| [crm.md](crm.md) | O CRM dela, sem tela: a pessoa e a empresa uma só em todas as missões, as etapas, o próximo passo com data, o retorno, o que o Jean conta e pergunta, o que é apagado (DEC-180; desenho, com as Q-079 a Q-090) |
 | [esquecer.md](esquecer.md) | "Esquece o fulano": o que o Jean vê antes, o que apaga e o que fica, as travas (DEC-142) |
 
 Ela tem todas as missões (DEC-090): cada uma com o seu documento aqui, o seu manual e as suas travas. No fim de cada

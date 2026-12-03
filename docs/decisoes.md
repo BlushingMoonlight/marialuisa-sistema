@@ -4,7 +4,24 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-180**.
+Próximo número livre: **DEC-181**.
+
+## DEC-180 — O CRM dela, sem tela: primeiro a pesquisa, o fluxo e as questões
+
+03/12/2026. Pedido do Jean. A Maria Luísa ganha um CRM próprio, só dela, sem tela nenhuma para o Jean. É o jeito de
+ela não se perder nos contatos: saber em que pé está cada um, quando fazer o retorno, o que fazer em seguida e o que
+aprendeu. Ela mesma gerencia. O Jean só conta o que acontece fora dela ("a clínica X fechou", "a reunião foi boa,
+manda proposta") e pergunta quando quiser ("como estão os leads do RXSync?").
+
+- **O método:** primeiro a pesquisa ([pesquisa/vendas/crm.md](pesquisa/vendas/crm.md)), depois o fluxo
+  ([fluxo/crm.md](fluxo/crm.md)), depois as questões Q-079 a Q-090, cada uma com a sugestão. O SQL, os workflows, os
+  manuais e os testes vêm só depois das respostas, em PRs pequenos.
+- **O que já está decidido pelo pedido:**
+  - a pessoa é uma só em todas as missões (o mesmo número é sempre a mesma pessoa);
+  - o caso da madeireira da missão da madeira, que virou um contato novo da secretária com o mesmo número, não pode
+    se repetir;
+  - todas as travas de hoje continuam valendo: o "pare" para sempre, os 6 meses do "não", a janela e o ritmo também no
+    retorno, e o fechar e o preço do Jean.
 
 ## DEC-179 — O n8n fora do ar em 03/12 foi o reinício da VPS
 
