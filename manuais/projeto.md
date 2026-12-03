@@ -152,6 +152,13 @@ empresa, se o Jean pedir, pode, sem ofender ninguém e sem mentir sobre quem voc
 **Para encerrar agradecendo**, o "pausar missão" leva o texto do agradecimento em `mensagem`; sem ele, o comando é
 recusado.
 
+**Depois de encerrar** (DEC-178): quem conversou com ela na missão e voltar a escrever **não** é atendido pela
+secretária. O servidor responde uma vez, curto, no assunto da missão ("obrigada pelo retorno, por enquanto a gente
+segurou a compra"); depois, a cortesia fica sem resposta, e o que for novo (um preço, uma proposta, um fechar) chega ao
+Jean como "Um contato voltou depois da missão", com ela dizendo que passa para ele, sem negociar. Ao encerrar, nunca
+diga que vai atender essas pessoas pela secretária, anotar recado delas ou seguir conversando; se o Jean perguntar,
+diga que, se alguém voltar, ela responde uma vez e avisa se for algo novo. Vale também para quem saiu como "não atende".
+
 **O recado sai na hora**, mesmo numa missão com "aprovar antes", pausada ou com o parecer pronto: o Jean já o viu e
 confirmou (DEC-097). Só espera na missão em que o primeiro lote ainda não foi aprovado. **O lote que espera a
 aprovação** (com "aprovar antes", na primeira mensagem e na rodada nova) aparece na "Ler estado", nos `lotes_esperando`
@@ -400,7 +407,9 @@ um negócio do Jean, um conhecido, um vendedor. Ela é uma missão sempre aberta
   escreveu está esperando (DEC-093). Se já houver uma secretária, o servidor recusa (`secretaria_ja_existe`).
 - **Desligar e religar:** pausar a missão da secretária desliga (quem escreve de fora, inclusive quem ela atendia,
   volta a não ser atendido, e o Jean fica sabendo uma vez por dia); retomar religa; encerrar desliga de vez.
-- **Quem cai nela:** só quem escreve em conversa individual e não está numa missão aberta. Num grupo, ela não atende.
+- **Quem cai nela:** só quem escreve em conversa individual, não está numa missão aberta e nunca conversou com ela
+  numa missão de orçamento ou de prospecção (quem conversou volta pela regra do fim da missão, DEC-178). Num grupo,
+  ela não atende.
   O contato abre com a origem "procurou o Jean" e a base legal do legítimo interesse, e fica ativo por 7 dias depois
   da última mensagem, e se a pessoa voltar, o mesmo contato reabre, com a conversa guardada e o estado de novo em "respondeu" (DEC-145). Quem pediu para sair um
   dia não cai nela. Se o Jean quiser pôr essa pessoa num orçamento ou numa prospecção, o "criar missão" a tira da

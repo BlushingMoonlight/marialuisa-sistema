@@ -1,4 +1,5 @@
--- Teste: quem volta (DEC-140). Um número que conversou numa missão encerrada volta a escrever: sem a secretária, o Jean
+-- Teste: quem volta (DEC-140). Um número que esteve numa missão encerrada, sem nenhuma mensagem dela enviada (quem
+-- conversou com ela segue a DEC-178, no 54), volta a escrever: sem a secretária, o Jean
 -- recebe "voltou a escrever" com a missão antiga; com ela, a IA recebe as conversas anteriores (o combinado e as
 -- últimas mensagens), como texto de terceiro. Quem pediu para sair continua bloqueado. Dados inventados.
 BEGIN;

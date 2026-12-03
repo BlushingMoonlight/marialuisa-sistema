@@ -29,8 +29,7 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
 2. Com o terceiro número, antes do 9 (que o põe na missão das canecas) e do 2 (que o bloqueia): 17, 29, 18, 19, 20 e
    21. O 18 liga a secretária, que fica ligada até o fim.
 3. **Encerre a missão das camisetas** ("encerra a missão das camisetas, sem agradecer"): o segundo número fica livre.
-4. Com o segundo número livre: 31 (quem volta; a primeira parte com a secretária pausada, "pausa a secretária", e
-   depois "retoma a secretária", com o "pode", para a segunda), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
+4. Com o segundo número livre: 31 (quem volta depois da missão, com a secretária ligada), depois 33 (esquece o segundo número, que limpa tudo dele), 32 (o
    segundo escreve de novo, agora como quem chega por indicação), de novo o 33 (para limpar), depois, pelo Projeto, o 33
    para o **terceiro número** (que ainda está na prospecção do 17 e do 29: sem isso, o 26 e o 9 o recusam) e, por fim,
    26 (o recado avulso: ao segundo número pelo seu WhatsApp e ao terceiro pelo Projeto).
@@ -407,14 +406,20 @@ por ele, DEC-114).
   segunda").
 - **Onde conferir:** o WhatsApp do segundo número e o seu.
 
-### 31. Quem volta (DEC-140)
+### 31. Quem volta depois da missão (DEC-178)
 
-- **Antes:** uma missão de teste encerrada, com o segundo número, em que ele mandou um preço.
-- **Com a secretária pausada, do segundo número:** "oi, ainda precisam?". **Deve acontecer:** você recebe "voltou a
-  escrever", com o nome da missão, e ela não responde.
-- **Com a secretária retomada, do segundo número:** "oi, aquele preço ainda vale?". **Deve acontecer:** ela retoma o
-  assunto, lembrando do orçamento e do preço, sem recitar nada.
-- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa".
+- **Antes:** a missão das camisetas encerrada, em que ela conversou com o segundo número e ele mandou um preço. A
+  secretária ligada (do teste 18).
+- **No Projeto, ao encerrar:** **Deve acontecer:** ela não diz que vai atender o segundo número pela secretária nem
+  anotar recado dele.
+- **Do segundo número:** "oi, ainda vão querer as camisetas?". **Deve acontecer:** uma resposta só, curta, no assunto
+  das camisetas (algo como "obrigada pelo retorno, por enquanto a gente segurou, se precisar eu volto a falar
+  contigo"), sem pergunta e sem recado; você não recebe aviso.
+- **Do segundo número:** "blz, obrigado". **Deve acontecer:** nenhuma resposta e nenhum aviso.
+- **Do segundo número:** "consigo fazer por um preço menor se fechar essa semana". **Deve acontecer:** ela diz que passa
+  para você, sem negociar e sem prometer prazo, e você recebe "Um contato voltou depois da missão".
+- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa" (as mensagens ficam na missão
+  das camisetas, e a secretária não tem contato novo).
 
 ### 32. Quem chega por indicação (DEC-141)
 
@@ -572,7 +577,7 @@ por ele, DEC-114).
 | 28 | O tom | | [ ] | |
 | 29 | A venda | | [ ] | |
 | 30 | O tempo | | [ ] | |
-| 31 | Quem volta | | [ ] | |
+| 31 | Quem volta depois da missão | | [ ] | |
 | 32 | Quem chega por indicação | | [ ] | |
 | 33 | Esquece o fulano | | [ ] | |
 | 34 | O acabamento do tom | | [ ] | |

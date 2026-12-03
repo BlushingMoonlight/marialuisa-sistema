@@ -65,6 +65,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 44 | A foto do contato fica só até a resposta | n8n, banco | 3 |
 | 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" (o nó "Conferir a conversa" do 21, DEC-174) | n8n | 3 |
 | 46 | O preço só entra no registro quando ficou claro; a proposta corrigida sai; quem não atende sai da missão e fica fora da comparação (`ml.registrar_proposta`, a `ml.comparar` e o "Gravar a resposta" do 21, DEC-175) | n8n, banco | 3 |
+| 47 | Quem volta depois da missão não cai na secretária: uma resposta curta, depois só o novo, que vai ao Jean (`ml.receber_depois_da_missao`, `ml.gravar_depois_da_missao`, DEC-178) | n8n, banco | 3 |
 
 ## Cada trava
 
@@ -518,6 +519,17 @@ outro. A tabela é `UNLOGGED`, fora do WAL: a foto não volta numa restauração
 enquanto ela espera pode levar o arquivo. Esquecer a pessoa apaga a foto com a
 mensagem. A tabela não tem permissão para o `ml_leitura`, e nenhuma função de leitura nem aviso a lê. A execução do n8n
 não guarda o conteúdo (ADR 0009). O teste `46_fotos.sql` confere.
+
+**47. Quem volta depois da missão não cai na secretária** (DEC-178). Quem já conversou com ela numa missão de
+orçamento ou de prospecção (alguma mensagem dela saiu) e não está mais nela, nos 6 meses de guarda, e volta a escrever
+vai à `ml.receber_depois_da_missao`, antes da secretária (`ml.contato_depois_da_missao`; quem pediu para sair, o
+esquecido e o apagado não entram). A mensagem e a resposta levam a marca `mensagens.depois_da_missao`. A IA responde
+uma vez, por uma regra do 21 que vale acima do manual e do briefing (curta, no assunto, sem perguntar nem negociar);
+depois, a cortesia (`ml.so_cortesia`) não vai à IA nem avisa, e o resto vai à IA, que só diz que passa ao Jean. A
+`ml.gravar_depois_da_missao` só põe a resposta na fila e avisa o Jean (`depois_da_missao`): não grava preço, estado,
+recado nem ficha, e a `ml.gravar_recado` e a `ml.gravar_ficha` recusam o contato que não está na missão. A saída (trava
+1), a lista dos que ela não responde (trava 28), o teto de respostas (trava 41) e as palavras fixas (travas 3 a 5)
+valem antes. O teste `54_depois_da_missao.sql` confere.
 
 ## O que roda em todo PR
 

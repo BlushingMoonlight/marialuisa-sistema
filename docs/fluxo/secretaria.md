@@ -45,7 +45,9 @@ flowchart TD
   RA["Recado avulso do Jean a um número novo, pelo WhatsApp ou pelo Projeto, com o sim dele (DEC-125, DEC-169)"] --> RS{"A secretária está ligada?"}
   RS -->|"não"| RN["Não sai; ela diz ao Jean para ligar a secretária"]
   RS -->|"sim"| RC[("O contato entra nela, com a origem indicação do Jean; o recado vai para a fila")]
-  M["Mensagem de quem não está em missão aberta, fora de grupo"] --> SE{"A secretária está ligada?"}
+  M["Mensagem de quem não está em missão aberta, fora de grupo"] --> DM{"Já conversou com ela numa missão de orçamento ou de prospecção (DEC-178)?"}
+  DM -->|"sim"| DMR["Não é da secretária: a regra do fim da missão (orcamento.md, seção 6)"]
+  DM -->|"não"| SE{"A secretária está ligada?"}
   SE -->|"não"| FORA["Como hoje: nenhuma resposta, nem a confirmação de saída; o Jean fica sabendo uma vez por dia (quem já esteve numa missão: voltou a escrever, com a missão antiga)"]
   SE -->|"sim"| S{"Pediu para sair?"}
   S -->|"sim"| BL[("Bloqueio para sempre, confirmação")]
@@ -75,7 +77,11 @@ flowchart TD
   e a base legal (seção 8), e fica ativo 7 dias depois da última mensagem. Quem pediu para sair um dia não cai nela;
   o "criar missão" de um orçamento ou de uma prospecção tira da secretária quem está ativo só nela.
 - **Ela não promete pelo Jean:** nem prazo de retorno, nem preço, nem presença; diz que passa o recado (trava 32).
-- **Quem volta** (DEC-140): o número que já conversou numa missão, nos 6 meses de guarda, chega com um resumo curto das
+- **Quem volta depois da missão** (DEC-178): quem já conversou com ela numa missão de orçamento ou de prospecção não cai
+  aqui; recebe uma resposta curta no assunto da missão, e o que é novo vai ao Jean (a seção 6 de
+  [orcamento.md](orcamento.md)). Nada de recado nem ficha para essa pessoa.
+- **Quem volta** (DEC-140, agora só para quem esteve numa missão sem chegar a conversar com ela, como o do lote
+  recusado): o número que esteve numa missão, nos 6 meses de guarda, chega com um resumo curto das
   conversas anteriores (a missão, o estado, o combinado, as últimas mensagens), dentro do bloco de terceiro, e ela
   retoma o assunto. Sem a secretária ligada, o Jean recebe o aviso "voltou a escrever", com o nome da missão antiga,
   sem o texto.
