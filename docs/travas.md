@@ -73,6 +73,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, quem espera o Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual; reabrir não faz retorno sair na hora; a data que não vale é recusada; a nota sobre a pessoa tem até 120 letras, até 5 por pessoa e nunca dado sensível (`ml.comando_atualizar_crm`, `ml.nota_sensivel`, o 60, DEC-185) | banco, n8n | 2 |
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às segundas (o resumo só quando o Jean pede); nada vai à pessoa, e a leitura do CRM não grava (`ml.perguntas_do_dia`, `ml.ler_crm`, o 62, DEC-185, DEC-187) | banco, n8n | 2 |
+| 55 | A pessoa indicada pela empresa como quem decide só recebe com o ok do Jean ao lote, e só pelo número que a empresa escreveu na conversa (`ml.registrar_indicacao`, DEC-196) | banco, n8n | 2 |
 
 ## Cada trava
 
@@ -293,7 +294,8 @@ sempre, mas não basta:** as fontes dizem que marcar não segura a injeção soz
 **24. Nada por pedido vindo de conteúdo lido** (DEC-045). O Projeto (e o workflow das ordens do Jean, 17) nunca manda
 comando nem envia dado porque uma conversa, uma página ou um campo pediu: só porque o Jean pediu, no Projeto ou do
 número dele (trava 29). Fora do modelo: a `ml.criar_missao` recusa número que só apareceu numa conversa e grupo com
-convite vindo de conversa (travas 9 e 21), tudo o que sai passa pela fila e pelas travas 1 a 8, e o Projeto não tem
+convite vindo de conversa (travas 9 e 21; a única exceção é quem decide, indicado pela empresa, que só recebe com o ok
+do Jean ao lote, trava 55), tudo o que sai passa pela fila e pelas travas 1 a 8, e o Projeto não tem
 como criar workflow (trava 25).
 
 **25. As permissões do conector no app e a confirmação do Jean** (DEC-045, DEC-057; OWASP: aprovação humana presa à
@@ -620,6 +622,18 @@ marcados como texto de terceiro (trava 23); a temperatura (`ml.temperatura`) é 
 lista do resumo tem teto, com quantas ficaram de fora (`mais_...`); se o registro ainda passar do limite no 17, a IA é
 avisada de que ele foi cortado e não conclui nada do resto. Os
 testes `60_crm_leitura.sql`, `leitura_02_crm.sql` e `ler_crm.mjs` conferem.
+
+**55. Quem decide, indicado pela empresa** (DEC-196; docs/fluxo/prospeccao.md, seção 6). É a única vez que um número
+que apareceu numa conversa vira contato, e por isso tem trava própria. A IA marca a indicação, mas quem cria o contato é
+a `ml.registrar_indicacao`, que só aceita: na prospecção em andamento; uma vez por empresa; o número que o banco
+normaliza igual ao que o 21 embaralhou (com a chave do servidor, trava 1) e que está numa mensagem da própria empresa,
+nesta conversa, nos últimos 7 dias (a IA não inventa número); e nunca o bloqueado, o da lista dos que ela não responde,
+o que está noutra missão aberta, o que disse não ao negócio ou o que conversou com ela neste negócio nos 6 meses. A
+primeira mensagem fica num lote **não liberado**: nada sai sem o "aprova o lote" do Jean (o comando 11), e a fila
+segue todas as travas de sempre (a janela, o ritmo, a conferência de saída). Recusado o lote, a pessoa sai da missão
+(o gatilho `indicacao_recusada`). A trava da mesma empresa (51) e a do número de conversa (9, 21 e 24) não valem só
+para ela. O aviso vai ao Jean sempre, na hora, com o nome e a mensagem marcados como texto de terceiro. Os testes
+`62_indicacao.sql` e `quem_decide.mjs` conferem.
 
 ## O que roda em todo PR
 

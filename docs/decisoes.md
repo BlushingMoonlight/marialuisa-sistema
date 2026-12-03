@@ -4,7 +4,26 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-196**.
+Próximo número livre: **DEC-197**.
+
+## DEC-196 — Quem decide, indicado pela empresa na prospecção
+
+03/12/2026. Correção do Jean depois da prospecção dos dentistas de Blumenau (a missão 5): numa clínica, a recepção
+disse com quem eram as propostas comerciais e passou o número da pessoa, e ela só agradeceu e parou.
+- **Na conversa:** ela agradece em uma frase, diz que vai falar com a pessoa indicada e não insiste com quem respondeu.
+  A IA marca o nome, o número como veio, o papel e escreve a primeira mensagem para a pessoa indicada, que cita quem
+  indicou (`manuais/prospeccao.md`).
+- **No servidor** (`ml.registrar_indicacao`, `sql/056`): o número só vale se está numa mensagem da própria empresa
+  nesta conversa, nos últimos 7 dias (a IA não inventa número); a pessoa indicada entra no CRM ligada à mesma empresa,
+  com uma linha "Indicou" e outra "Indicada por" na linha do tempo; entra na mesma missão, com a origem
+  `indicacao_empresa` e a base legal do legítimo interesse (indicada pela própria empresa), e a primeira mensagem fica
+  num lote que espera o ok do Jean. Uma indicação por empresa.
+- **O Jean é avisado na hora** ("Indicaram quem decide", pelo 30): quem indicou, o nome, o papel, o final do número e a
+  mensagem; ele aprova ou recusa pelo número do lote, pelo WhatsApp ou pelo Projeto (o comando 11, sem comando novo).
+  Recusado, a pessoa indicada sai da missão. Quem não pode receber (bloqueado, na lista dos que ela não responde, noutra
+  missão aberta, que disse não ou que conversou com ela neste negócio nos 6 meses) fica de fora, e o aviso diz por quê.
+- **As travas:** a da mesma empresa (trava 51) e a do número que só apareceu numa conversa (travas 9, 21 e 24) não valem
+  para a pessoa indicada, porque quem decide é o Jean, pelo lote; essa é a exceção, e ela tem a sua trava (a 55).
 
 ## DEC-195 — As mensagens seguidas com intervalo de pessoa, a abertura em duas e quem fica sem receber
 

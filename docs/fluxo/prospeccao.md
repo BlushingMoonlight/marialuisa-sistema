@@ -204,6 +204,31 @@ flowchart TD
   da missão (DEC-088). O texto da conversa fica na "Ler conversa", marcado como texto de terceiro (trava 23).
 - **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e encerra; o número não volta numa
   prospecção do mesmo negócio por 6 meses.
+- **Quem decide, indicado pela empresa** (DEC-196, trava 55): quando a empresa (quase sempre a recepção) diz que quem
+  decide é outra pessoa e passa o número dela, ela agradece em uma frase, diz que vai falar com ela e não insiste com
+  quem respondeu. Na mesma hora, o servidor anota a indicação no CRM (a pessoa indicada, ligada à mesma empresa, e uma
+  linha na linha do tempo das duas), põe a pessoa indicada na mesma missão com a primeira mensagem, que cita quem
+  indicou, num lote que espera o ok do Jean, e avisa o Jean com o nome, o papel, o final do número e a mensagem. Ele
+  responde "aprova o lote" ou "recusa o lote", com o número, pelo WhatsApp ou pelo Projeto (o comando 11, uma
+  mensagem); recusado, a pessoa sai da missão.
+
+  ```mermaid
+  flowchart TD
+    E["A empresa indica quem decide, com o número"] --> RE["Ela agradece em uma frase, sem insistir"]
+    E --> N{"O número está na mensagem da empresa, nesta conversa?"}
+    N -->|"não, ou sem número"| AS["Aviso ao Jean: indicaram, mas não dá para chamar, com o porquê"]
+    N -->|"sim"| PO{"Pode receber? Sem bloqueio, fora da lista, sem missão aberta, sem o não e sem conversa neste negócio nos 6 meses"}
+    PO -->|"não"| AS
+    PO -->|"sim"| CRM[("CRM: a pessoa indicada na mesma empresa e a linha do tempo das duas")]
+    CRM --> LO[("Na mesma missão, com a primeira mensagem num lote que espera o ok")]
+    LO --> AV["Aviso ao Jean, na hora: quem indicou, o nome, o papel, o final do número e a mensagem"]
+    AV --> J{"O Jean aprova o lote?"}
+    J -->|"aprova"| SAI["Sai na janela e no ritmo da missão, em duas mensagens"]
+    J -->|"recusa"| FORA["A pessoa sai da missão; nada sai"]
+  ```
+
+  Uma indicação por empresa. A trava da mesma empresa e a do número que só apareceu numa conversa não valem aqui,
+  porque quem decide é o Jean, pelo lote; o resto das travas vale igual.
 - **Preço, prazo, contrato:** só o que estiver nos fatos do negócio; o resto, o Jean responde. Fechar é sempre do Jean
   (DEC-002). Quem quer fechar recebe a resposta fixa "Que bom! Vou passar para o responsável, que fala com você.", e o
   Jean é avisado.
