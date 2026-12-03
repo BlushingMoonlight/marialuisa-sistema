@@ -433,7 +433,9 @@ nenhum comando. O resultado da pesquisa vem marcado como texto de terceiro (trav
 SerpAPI ou a credencial dela fora do 07 e do 08, o banco nos dois e outra ferramenta no 18, e o vigia desliga. A lista traz só o que a empresa publicou no Google Maps; pelo WhatsApp, ela fica
 7 dias em `ml.buscas` e sai pela limpeza diária (o 02). Quem não tem WhatsApp não entra na prospecção. A prospecção a partir da busca
 continua com o "pode" do Jean (trava 29), o ritmo dele (trava 30), a saída na abertura (trava 31) e o roteiro já
-aprovado (trava 37). O teste `21_busca.sql` confere.
+aprovado (trava 37). "As próximas" começam de onde a busca parou, que só anda com o "pode", quando a prospecção abre
+ou quando todas as empresas oferecidas foram recusadas, só para a frente e nunca além do fim da lista
+(`ml.buscas.ate_onde`, `ml.andar_busca`, DEC-167). Os testes `21_busca.sql` e `45_proximas.sql` conferem.
 
 **39. A secretária só atende quem escreveu e só passa recado (ou a ficha de quem chegou por indicação)** (DEC-103, DEC-110, DEC-125, DEC-141). Ela não procura
 ninguém: o contato dela só nasce quando a pessoa escreve (ou, a exceção abaixo, pelo recado avulso do Jean) (`ml.entrar_na_secretaria`, pelo 20), em conversa individual, fora de

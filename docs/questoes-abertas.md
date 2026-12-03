@@ -27,12 +27,6 @@ Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Quando ch
 
 **Sugestão:** mandar até 3 fotos da mesma sequência à IA, e dizer à pessoa que viu só as primeiras se vierem mais.
 
-### Q-074 — "Manda as próximas 30" da busca de empresas?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Pelo WhatsApp, "pega as 30 primeiras e manda" vira a prospecção (DEC-109). "As próximas 30" da mesma busca não tem regra: a `ml.preparar_prospeccao` já pula quem está ativo numa missão aberta, mas usa só a busca das últimas 24 horas e não sabe até onde foi.
-
-**Sugestão:** o banco lembra até onde foi cada busca, e "as próximas" começa dali.
-
 ### Q-076 — O código do "esquecer" também por e-mail, com o número fora?
 
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O código do "esquecer" pedido pelo Projeto vai ao
@@ -116,6 +110,7 @@ resposta.
 - Q-070 → DEC-153 (a restauração da VPS já testada)
 - Q-071 → DEC-161 (sai o aviso dos 80%)
 - Q-072 → DEC-165 (a missão parada há 5 dias: "encerro?")
+- Q-074 → DEC-167 ("as próximas" da busca começam de onde ela parou)
 - Q-075 → DEC-166 (o lembrete sai sozinho, mesmo com "aprovar antes")
 
 ## Fontes
