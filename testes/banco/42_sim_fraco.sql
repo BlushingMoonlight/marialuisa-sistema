@@ -1,6 +1,7 @@
 -- Teste: o sim fraco (DEC-154). O sim forte confirma nos 15 minutos; o fraco, só se o "Pode?" foi a última mensagem
 -- dela ao Jean; depois de outra resposta do 17 ou de um aviso do 30 pelo WhatsApp, ela pergunta de novo e a ordem
--- continua esperando. O aviso por e-mail não conta. Dados inventados.
+-- continua esperando. O aviso por e-mail não conta. A reação de joinha só vale na mensagem do "Pode?" (DEC-155).
+-- Dados inventados.
 BEGIN;
 DO $t$
 DECLARE r jsonb;
@@ -45,6 +46,15 @@ BEGIN
   PERFORM ml.criar_ordem_pendente('desligar_parar_tudo', '{}');
   ASSERT ml.confirmar_ultima_ordem(false)->>'motivo' = 'perguntar_de_novo', 'o Pode de antes valeu para a ordem nova';
   ASSERT ml.confirmar_ultima_ordem()->>'ok' = 'true', 'sem parâmetro não confirmou';
+
+  -- A reação de joinha (DEC-155) só vale na mensagem do "Pode?": a outra mensagem, pergunta de novo.
+  PERFORM ml.criar_ordem_pendente('desligar_parar_tudo', '{}');
+  PERFORM ml.anotar_ao_jean(true, 'ID-DO-PODE');
+  r := ml.confirmar_ultima_ordem(false, 'ID-DE-OUTRA');
+  ASSERT r->>'motivo' = 'perguntar_de_novo', 'a reação a outra mensagem confirmou: ' || r::text;
+  PERFORM ml.anotar_ao_jean(true, 'ID-DA-PERGUNTA');
+  ASSERT ml.confirmar_ultima_ordem(false, 'ID-DO-PODE')->>'motivo' = 'perguntar_de_novo', 'a reação ao Pode antigo confirmou';
+  ASSERT ml.confirmar_ultima_ordem(false, 'ID-DA-PERGUNTA')->>'ok' = 'true', 'a reação ao Pode não confirmou';
 END
 $t$;
 ROLLBACK;

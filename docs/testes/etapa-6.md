@@ -333,7 +333,7 @@ por ele, DEC-114).
 - **Do seu WhatsApp:** "ok", sem nada esperando. **Deve acontecer:** nenhuma resposta.
 - **O sim fraco:** peça outro recado e, no "Pode?", reaja com um joinha. **Deve acontecer:** sai. Peça mais um e não
   responda; do segundo número, deixe um recado para você na secretária ("fala pro Jean que é um teste") e espere o
-  aviso do recado chegar; depois mande "ok". **Deve acontecer:** ela pergunta de novo ("Esse ok foi para o que você me
+  aviso do recado chegar; depois mande "ok". **Deve acontecer:** ela pergunta de novo ("Isso foi para o que você me
   pediu antes...?"); responda "pode": sai.
 - **Em qualquer aviso** (por exemplo, o do teste 22): o aviso começa direto pelo assunto, sem "Maria Luísa." no começo.
 - **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler conversa" do contato de teste.
