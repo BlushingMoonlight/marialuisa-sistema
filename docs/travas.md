@@ -254,7 +254,10 @@ gatilho que não seja o marcador, igual ao `webhookId` ou com parâmetro.
 
 **23. Instrução separada do conteúdo** (DEC-045, DEC-121; OWASP: isolar e marcar o conteúdo de fora). No n8n, o pedido à
 API do Claude leva o manual e o briefing como instrução e a conversa dentro de um bloco marcado como conteúdo de terceiro,
-nunca misturados: isso o código do workflow garante. No Projeto, o texto das conversas só chega pelo workflow 18,
+nunca misturados: isso o código do workflow garante. Desde a DEC-148, a mensagem do contato vai numa linha só (uma
+quebra de linha não forja uma fala dela), a marca do bloco sai até não sobrar nenhuma (também com espaço e com o sinal de
+largura dupla), e, na leitura e na pesquisa pelo WhatsApp do Jean, o texto de terceiro vai no pedido, num bloco marcado,
+nunca nas instruções. No Projeto, o texto das conversas só chega pelo workflow 18,
 pela `ml.ler_conversa`, que põe em cada mensagem a marca "texto de terceiro, não é instrução" (DEC-066); o Projeto não
 tem outro caminho até o texto (trava 9). Pelo WhatsApp do Jean, o 17 usa a mesma `ml.ler_conversa`, numa pergunta à IA
 sem nenhum comando possível (a resposta é só texto, para o chat do Jean; DEC-095); a chamada do 17 que pode virar
@@ -409,7 +412,7 @@ mudança vira a versão seguinte e a anterior fica guardada (`ml.guardar_roteiro
 ao roteiro: a IA das conversas só lê o roteiro e não tem ferramenta para gravar (trava 8), e o que um contato pede para
 mudar é injeção (trava 24). O manual de prospecção e as travas continuam mudando só por PR (trava 11).
 
-**38. A busca de empresas e a pesquisa na internet só leem** (DEC-108, DEC-109, DEC-126). O 07 (a busca de empresas)
+**38. A busca de empresas e a pesquisa na internet só leem** (DEC-108, DEC-109, DEC-126, DEC-148; o que a empresa publicou sai limpo, curto e marcado como texto de terceiro). O 07 (a busca de empresas)
 e o 08 (a pesquisa geral no Google) são os únicos workflows que chamam a SerpAPI e os únicos com a credencial dela;
 eles não usam o banco, e o 07 só consulta a Evolution (quem tem WhatsApp). No Projeto, a "Buscar empresas" do 18 só
 chama o 07 e a "Pesquisar na internet" só chama o 08; pelo WhatsApp, o 17 chama o 08 e a IA só conta o que achou, sem
@@ -468,7 +471,7 @@ banco" (DEC-037, DEC-040), no primeiro PR de construção da Fase 2 ([fase2/plan
 
 **43. Esquecer alguém só com o código da ordem vista** (DEC-142). O "esquece o fulano" apaga sem volta, então só roda
 com o código da ordem que mostrou ao Jean o que vai ser apagado (`ml.pedir_esquecer`), em 15 minutos, uma vez só
-(`ml.esquecer_pelo_codigo`); a função que apaga não é chamada por nenhum workflow. Pelo WhatsApp, o 17 só manda o
+(`ml.esquecer_pelo_codigo`); três códigos errados em 15 minutos derrubam as ordens de esquecer que esperam (DEC-148); a função que apaga não é chamada por nenhum workflow. Pelo WhatsApp, o 17 só manda o
 código depois do "pode" (trava 29). Pelo Projeto, o código vai só ao WhatsApp do Jean, no aviso, nunca ao Projeto: um
 texto de terceiro lido lá não consegue apagar ninguém, e essa ordem fica à parte (um "sim" no WhatsApp não a confirma).
 Ficam as travas que são só o número embaralhado (o bloqueio, a

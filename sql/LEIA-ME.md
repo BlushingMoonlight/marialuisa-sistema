@@ -77,3 +77,4 @@ primeiro Merge.
 | [030_conversas.sql](030_conversas.sql) | As conversas sem resposta para sempre, a fixa nos 9 segundos, a resposta velha uma vez por contato, o lembrete, a reserva na hora de mandar, o agradecimento na missão pausada, a reabertura da secretária e a limpeza (DEC-145) |
 | [031_palavras.sql](031_palavras.sql) | As palavras fixas só no que é dirigido a ela, a saída com mais jeitos, as conferências de saída e de venda mais amplas, os sinais parecidos, as respostas fixas com o artigo, a fixa com a resposta vazia (DEC-146) |
 | [032_ordens.sql](032_ordens.sql) | O "não" do WhatsApp sem a ordem de esquecer do Projeto (DEC-147) |
+| [033_terceiros.sql](033_terceiros.sql) | A "Ler estado" com as condições e o parecer marcados e sem o esquecido; o código do esquecer cai depois de três erros (DEC-148) |
