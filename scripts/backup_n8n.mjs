@@ -4,7 +4,7 @@
 // Assim, o que for mudado direto na tela do n8n também fica guardado (e aparece no diff do commit [backup]).
 // Uso: node scripts/backup_n8n.mjs (com N8N_URL e N8N_API_KEY)
 import fs from 'node:fs'; import path from 'node:path';
-import { api, listarWorkflows, nomeArquivo, exigirConfig, trocarPorMarcador } from './n8n_api.mjs';
+import { api, listarWorkflows, nomeArquivo, exigirConfig, trocarPorMarcador, nomesDeVolta } from './n8n_api.mjs';
 exigirConfig();
 const PASTA = path.resolve('n8n');
 fs.mkdirSync(PASTA, { recursive: true });
@@ -19,9 +19,23 @@ for (const w of lista) {
   usados.set(arq, w.id);
   const completo = await api('GET', '/workflows/' + w.id);
   if (!Array.isArray(completo.nodes)) { console.log(`::error title=Cópia::O workflow "${w.name}" veio sem os nós. A cópia parou e não guardou nada no repositório.`); process.exit(1); }
-  const salvar = trocarPorMarcador({ id: completo.id, name: completo.name, active: !!completo.active, nodes: completo.nodes, connections: completo.connections, settings: completo.settings || {} });
+  // O "ligado" do arquivo que já existe fica como está: um workflow desligado no n8n (pelo vigia, por uma falha) não
+  // vira "desligado pelo git" (o vigia segue acusando, e a publicação o religa). Só o arquivo novo leva o do n8n.
+  const destino = path.join(PASTA, arq);
+  let ativo = !!completo.active;
+  if (fs.existsSync(destino)) { try { ativo = !!JSON.parse(fs.readFileSync(destino, 'utf8')).active; } catch (e) { /* arquivo ilegível: fica o do n8n */ } }
+  if (ativo !== !!completo.active) console.log(`::warning title=Cópia::${w.name} está ${completo.active ? 'ligado' : 'desligado'} no n8n e ${ativo ? 'ligado' : 'desligado'} no git: o arquivo fica como estava.`);
+  // Os workflows chamados e o de erro voltam a ficar pelo nome, como no git.
+  const salvar = trocarPorMarcador(nomesDeVolta({ id: completo.id, name: completo.name, active: ativo, nodes: completo.nodes, connections: completo.connections, settings: completo.settings || {} }, lista));
   fs.writeFileSync(path.join(PASTA, arq), JSON.stringify(salvar, null, 2) + '\n');
 }
-// Workflow apagado no n8n: tira o arquivo daqui também (fica no histórico do Git). O LEIA-ME.md fica.
-for (const f of fs.readdirSync(PASTA)) if (f.endsWith('.json') && !usados.has(f)) { fs.unlinkSync(path.join(PASTA, f)); console.log('removido do repositório (não existe mais no n8n):', f); }
+// Workflow que está no git e não no n8n: o arquivo FICA. Um workflow só sai do git por PR (o despublicar_n8n.mjs arquiva
+// no n8n o que saiu da pasta); se ele sumiu do n8n por fora, a cópia avisa e o vigia fica vermelho até alguém publicar
+// de novo ou tirar por PR.
+// Renomeado pela tela: o mesmo id em outro arquivo. Avisa, para o PR tirar o arquivo do nome antigo.
+const idsCopiados = new Set(usados.values());
+for (const f of fs.readdirSync(PASTA)) if (f.endsWith('.json') && !usados.has(f)) {
+  try { const id = JSON.parse(fs.readFileSync(path.join(PASTA, f), 'utf8')).id; if (id && idsCopiados.has(id)) console.log(`::warning title=Cópia::${f} tem o mesmo id de outro workflow do n8n (renomeado pela tela?). Tire o arquivo antigo por PR.`); } catch (e) { /* segue */ }
+}
+for (const f of fs.readdirSync(PASTA)) if (f.endsWith('.json') && !usados.has(f)) console.log(`::warning title=Cópia::${f} está no git e não no n8n. O arquivo ficou; publique de novo ou tire por PR.`);
 console.log(`::notice title=Cópia::${lista.length} workflows copiados.`);

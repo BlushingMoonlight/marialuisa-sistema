@@ -102,6 +102,24 @@ export function resolverNomes(w, vivos, semErro = false) {
   }
   return { ...w, nodes: troca(w.nodes || []), settings };
 }
+// O contrário da resolverNomes, para a cópia diária: o n8n guarda o workflow de erro e o sub-workflow chamado pelo id;
+// no git eles ficam pelo nome ("nome:NN - Área - Nome"), que é o que o conferir_n8n.mjs exige. Sem isto, a primeira
+// cópia que gravasse algo deixaria a main reprovada e travaria o "Publicar".
+export function nomesDeVolta(w, vivos) {
+  const porId = new Map((vivos || []).map(v => [String(v.id), v.name]));
+  const troca = o => {
+    if (Array.isArray(o)) return o.map(troca);
+    if (!o || typeof o !== 'object') return o;
+    if (o.__rl && o.mode === 'id' && porId.has(String(o.value))) {
+      const { cachedResultName, cachedResultUrl, ...resto } = o;
+      return { ...resto, value: 'nome:' + porId.get(String(o.value)) };
+    }
+    return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, troca(v)]));
+  };
+  const settings = { ...(w.settings || {}) };
+  if (settings.errorWorkflow && porId.has(String(settings.errorWorkflow))) settings.errorWorkflow = 'nome:' + porId.get(String(settings.errorWorkflow));
+  return { ...w, nodes: troca(w.nodes || []), settings };
+}
 // Ordem de publicação: quem é chamado vai antes de quem o chama; o workflow de erro também, a não ser que ele mesmo
 // chame este (o 01 chama o 30, e o 30 tem o 01 como workflow de erro): aí vale só a chamada, e o erro entra depois.
 export function ordenarPorDependencias(itens) {

@@ -43,6 +43,8 @@ export function perigos(w) {
   // Só o valor que está lá e não é o "não guardar": a ausência no vivo é conferida no git (conferir_n8n.mjs).
   if (['saveDataSuccessExecution', 'saveDataErrorExecution'].some(k => k in s && s[k] !== 'none') || ('saveManualExecutions' in s && s.saveManualExecutions !== false))
     out.push('guarda execuções (trava 14)');
+  // Guardar o progresso grava os dados de cada nó durante a execução (o texto, os códigos): também não (trava 14).
+  if (s.saveExecutionProgress === true) out.push('guarda o progresso das execuções (trava 14)');
   for (const n of w.nodes || []) {
     const txt = textoDe(n);
     // O MCP Server Trigger e a credencial da leitura só no 18 (DEC-066).

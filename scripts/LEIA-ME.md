@@ -15,13 +15,13 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | `../testes/n8n/chamados.mjs` | Testa que todo sub-workflow fica ligado no arquivo, na publicação e no vigia (DEC-113), que o 51 e o 53 saíram e ninguém os chama, que nenhum workflow cita o Google, e que o 21 anota o pedido de horário como recado (DEC-114) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/robustez.mjs` | O 30 avisa com o banco fora; o 22 marca antes de mandar e guarda o id e o LID; o 20 casa o LID do mesmo jeito (DEC-120) | Action \"Conferir n8n e SQL\" |
 | `../testes/n8n/terceiros.mjs` | O \"pode\" de missão nova com os finais dos números; o nome que veio de fora fora das instruções da IA, no 17 e no 21 (DEC-121) | Action \"Conferir n8n e SQL\" |
-| `vigiar_n8n.mjs` | Desliga o workflow vivo que cair numa regra de perigo e acusa o que difere do git (o sub-workflow, esperado sempre ligado, DEC-113) | Action "Vigiar o n8n", de hora em hora |
+| `vigiar_n8n.mjs` | Desliga o workflow vivo que cair numa regra de perigo e acusa o que difere do git (o sub-workflow, esperado sempre ligado, DEC-113); fica vermelho com a lista vazia, o workflow que sumiu do n8n e o nome repetido; com a última publicação da `main` sem ficar verde, o diferente do git só avisa (DEC-144) | Action "Vigiar o n8n", de hora em hora |
 | `despublicar_n8n.mjs` | Desliga e arquiva no n8n o workflow cujo arquivo saiu da pasta `n8n/` no push (pelo id, ou pelo nome único; nunca o 00, o 01 nem um chamado; DEC-114) | Action "Publicar no banco e no n8n", passo 5 |
 | `publicar_n8n.mjs` | Publica os workflows pela API do n8n (`--infra`, `--resto`, `--diferentes`, `--trocar`), mantendo o caminho vivo de cada gatilho | Action "Publicar no banco e no n8n" |
 | `aplicar_sql.mjs` | Manda cada arquivo de `sql/` ao workflow 00, com o resumo (SHA-256); para no primeiro erro | Action "Publicar no banco e no n8n" |
 | `publicar_manuais.mjs` | Manda os manuais ao workflow 03, com o commit de origem; na publicação, todos, sempre (`--todos`, DEC-138) | Action "Publicar no banco e no n8n", passo 4 |
 | `n8n_00.mjs` | Fala com o 00 e o 03: o `DEPLOY_TOKEN` e a prova do GitHub (OIDC) | Usado pelos dois acima |
 | `n8n_api.mjs` | A API do n8n, os nomes que viram códigos, a ordem de publicação, a comparação com o vivo e o marcador dos caminhos | Usado pelos de publicação, cópia e vigia |
-| `backup_n8n.mjs` | Copia todos os workflows do n8n para `n8n/`, com o caminho dos gatilhos trocado pelo marcador | Action "Cópia diária do n8n" |
+| `backup_n8n.mjs` | Copia todos os workflows do n8n para `n8n/`, com o caminho dos gatilhos trocado pelo marcador e os workflows chamados e o de erro de volta pelo nome; não muda o "ligado" de arquivo que já existe e não apaga arquivo (DEC-144) | Action "Cópia diária do n8n" |
 | `conferir_publicacao.mjs` | Antes da cópia: para se alguma publicação desde a última cópia não ficou verde | Action "Cópia diária do n8n" |
 | `testar_banco.sh` | Monta um Postgres de teste igual ao passo 1.1, aplica os `sql/` duas vezes e roda `testes/banco/` | Action "Testar o banco" e no computador |

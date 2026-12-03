@@ -28,6 +28,8 @@ concurrency:
 
 jobs:
   copiar:
+    # Só na main: a cópia grava na main.
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     env:
       N8N_URL: ${{ secrets.N8N_URL }}

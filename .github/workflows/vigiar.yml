@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # para ver se a última publicação da main ficou verde
 
 concurrency:
   group: vigiar
@@ -20,11 +21,13 @@ concurrency:
 
 jobs:
   vigiar:
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.VIGIA_LIGADO == 'sim' }}
+    # Só na main: num ramo velho, o vigia compararia o n8n com outros arquivos e desligaria o que difere.
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.VIGIA_LIGADO == 'sim') }}
     runs-on: ubuntu-latest
     env:
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
