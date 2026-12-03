@@ -102,6 +102,10 @@ BEGIN
 
   -- Quem disse não ao negócio não entra noutra prospecção dele por 6 meses; o roteiro igual é a mesma versão, o mudado é a seguinte.
   UPDATE ml.contatos SET ativo = false WHERE missao_id = m;
+  -- A conversa da primeira é de mais de 6 meses atrás: quem conversou nela pode entrar de novo (DEC-181).
+  UPDATE ml.mensagens SET criada_em = now() - interval '7 months', enviada_em = CASE WHEN enviada_em IS NOT NULL THEN now() - interval '7 months' END
+  WHERE contato_id IN (SELECT id FROM ml.contatos WHERE missao_id = m);
+  UPDATE ml.relacoes SET ultima_conversa_em = now() - interval '7 months';
   r := ml.comando_criar_missao(b, contatos, 'Oi, abertura A, sem dizer como sair.');
   ASSERT r->>'motivo' = 'contato_recusado' AND r->'recusas' @> '[{"posicao": 1, "motivo": "sem_interesse_recente"}]', 'quem disse não voltou: ' || r::text;
   r := ml.comando_criar_missao(b, contatos - 1, 'Oi, abertura A, sem dizer como sair.');

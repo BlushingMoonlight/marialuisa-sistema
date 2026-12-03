@@ -66,6 +66,10 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" (o nó "Conferir a conversa" do 21, DEC-174) | n8n | 3 |
 | 46 | O preço só entra no registro quando ficou claro; a proposta corrigida sai; quem não atende sai da missão e fica fora da comparação (`ml.registrar_proposta`, a `ml.comparar` e o "Gravar a resposta" do 21, DEC-175) | n8n, banco | 3 |
 | 47 | Quem volta depois da missão não cai na secretária: uma resposta curta, depois só o novo, que vai ao Jean (`ml.receber_depois_da_missao`, `ml.gravar_depois_da_missao`, DEC-178) | n8n, banco | 3 |
+| 48 | O mesmo número é sempre a mesma pessoa no CRM: nenhum caminho cria uma pessoa repetida; nunca um grupo nem um bloqueado (o gatilho `crm_ligar_pessoa`, DEC-180) | banco | 3 |
+| 49 | O CRM sai no "pare" e no "esquecer" na hora, e 6 meses depois da última conversa (o gatilho `crm_pare`, a `ml.esquecer_contato` e a `ml.limpeza_diaria`, DEC-181) | banco | 3 |
+| 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu (`ml.mover_etapa_pela_conversa`, DEC-104, DEC-190) | banco | 3 |
+| 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa (`ml.no_crm_recente`, `ml.empresa_de_fora`, DEC-181, DEC-188) | banco | 3 |
 
 ## Cada trava
 
@@ -532,6 +536,31 @@ passa ao Jean. O 05 retoma a mensagem se a IA falhar, e a missão pausada segura
 recado nem ficha, e a `ml.gravar_recado` e a `ml.gravar_ficha` recusam o contato que não está na missão. A saída (trava
 1), a lista dos que ela não responde (trava 28), o teto de respostas (trava 41) e as palavras fixas (travas 3 a 5)
 valem antes. O teste `54_depois_da_missao.sql` confere.
+
+**48. O mesmo número é sempre a mesma pessoa no CRM** (DEC-180). O gatilho `crm_ligar_pessoa` (antes de gravar todo
+contato, em qualquer caminho: a missão, a secretária, a indicação, o recado) liga o contato à pessoa do mesmo número
+embaralhado ou, sem ela, do mesmo LID (`ml.achar_pessoa`); só cria uma pessoa quando não há nenhuma, e o número é único
+na `ml.pessoas`. O grupo, o bloqueado e o esquecido ficam sem pessoa. O caso da madeireira da missão da madeira, que
+voltou e virou um contato novo da secretária, fica ligado à mesma pessoa. O teste `55_crm_base.sql` confere.
+
+**49. O CRM sai no "pare", no "esquecer" e nos 6 meses** (DEC-181). O gatilho `crm_pare` (depois de todo bloqueio) apaga
+na hora a pessoa, as relações e a linha do tempo; o bloqueio fica (trava 1), e o bloqueado não volta a ter pessoa. A
+`ml.esquecer_contato` apaga o CRM junto com o resto (DEC-142). A `ml.limpeza_diaria` (o 02) apaga a relação sem conversa
+há 6 meses, a pessoa sem relação e sem conversa há 6 meses e a empresa sem pessoa; o texto das conversas conta os 6
+meses da última conversa do contato. O teste `55_crm_base.sql` confere, e o `09_limpeza.sql` confere os 6 meses do
+texto.
+
+**50. A conversa só move a etapa para a frente** (DEC-104, DEC-190). A `ml.mover_etapa_pela_conversa` (o gatilho
+`crm_etapa`, quando o estado do contato muda) faz a relação de venda nascer no interessado e subir para o lead; o "não
+tenho interesse" e o "não atende" só perdem o interessado. Nunca rebaixa um lead, nunca marca nem mexe no ganho, e o
+que o Jean decidiu (a perda, o "agora não") só muda por frase dele. O teste `55_crm_base.sql` confere.
+
+**51. A prospecção nova deixa de fora quem conversou nos 6 meses e a mesma empresa** (DEC-181, DEC-188). A
+`ml.comando_criar_missao` deixa de fora (com a busca) ou recusa (com a lista do Jean) quem conversou com ela numa
+prospecção do mesmo negócio ou chegou por indicação a ele nos últimos 6 meses (`ml.no_crm_recente`: uma mensagem dela
+que saiu, uma da pessoa ou uma relação com conversa), mesmo quem só recebeu a abertura; e a mesma empresa, pelo site ou
+pelo lugar da busca, de outro número da mesma prospecção ou de alguém nessa situação (`ml.empresa_de_fora`). O
+fornecedor não fica de fora de um orçamento novo (DEC-191). O teste `55_crm_base.sql` confere.
 
 ## O que roda em todo PR
 
