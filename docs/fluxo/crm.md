@@ -98,6 +98,7 @@ flowchart LR
   L --> AN
   PR --> AN
   AN --> I
+  X --> I
 ```
 
 | Etapa | Entra quando | Quem move |
@@ -114,6 +115,8 @@ flowchart LR
 
 - **Os motivos da perda** (lista fechada): sem interesse, sem resposta, sem decisão, preço, já tem outro, sem orçamento
   agora, não é quem decide, não atende, pediu para sair, outro.
+- **De perdido a interessado:** o perdido que ela marcou (sem interesse, não atende) volta a interessado se a pessoa
+  mostrar interesse de novo; o perdido que o Jean contou, nunca.
 - **A IA nunca rebaixa um lead** (DEC-104) e nunca marca ganho. Quem já está mais à frente nunca volta por um estado da
   conversa.
 - **Antes do interessado** (frio, respondeu), só existe o contato da missão: a relação nasce no interessado.
@@ -256,7 +259,7 @@ Calculada na leitura, sem pontos:
 | --- | --- |
 | "Pare" | Na hora, a pessoa, as relações, a linha do tempo e as notas saem. O bloqueio fica para sempre, só com o número embaralhado (trava 1) |
 | "Esquece o fulano" | Na hora, tudo da pessoa sai, como hoje (DEC-142), e o CRM dela também |
-| 6 meses sem conversa, em qualquer tipo ou etapa | A relação sai; sem relação e sem contato, a pessoa sai |
+| 6 meses sem conversa, em qualquer tipo ou etapa | A relação sai; sem relação, a pessoa sai (o contato de uma missão ainda guardada fica sem ela) |
 | As mensagens | Saem 6 meses depois da última conversa do contato (e nunca antes de 6 meses do fim da missão) |
 
 A limpeza roda todo dia (o 02). O CRM guarda o mínimo:

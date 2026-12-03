@@ -430,7 +430,9 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
-  DELETE FROM ml.pessoas WHERE numero_hmac = NEW.numero_hmac;
+  -- Também a pessoa ligada a um contato deste número pelo LID.
+  DELETE FROM ml.pessoas WHERE numero_hmac = NEW.numero_hmac
+    OR id IN (SELECT pessoa_id FROM ml.contatos WHERE numero_hmac = NEW.numero_hmac AND pessoa_id IS NOT NULL);
   RETURN NULL;
 END
 $fn$;
@@ -562,7 +564,7 @@ COMMENT ON FUNCTION ml.ligar_empresas_da_busca(jsonb, bigint) IS 'As pessoas de 
 REVOKE ALL ON FUNCTION ml.ligar_empresas_da_busca(jsonb, bigint) FROM PUBLIC;
 
 -- O que já existe entra no CRM: os tipos dos negócios, as pessoas (fora o grupo, o bloqueado, o esquecido e o
--- apagado), os interessados e os leads da prospecção, as cotações.
+-- apagado), os interessados e os leads (da prospecção e da indicação), as cotações.
 DO $carga$
 BEGIN
   PERFORM ml.garantir_tipo(negocio) FROM (SELECT DISTINCT negocio FROM ml.missoes WHERE negocio IS NOT NULL) x;
@@ -577,20 +579,29 @@ BEGIN
     AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
   ORDER BY k.numero_hmac, k.id
   ON CONFLICT (numero_hmac) DO NOTHING;
+  -- Um LID fica com um número só: dois números com o mesmo LID (troca de aparelho) não quebram a carga.
   UPDATE ml.pessoas p SET lid_hmac = x.lid_hmac
-  FROM (SELECT DISTINCT ON (numero_hmac) numero_hmac, lid_hmac FROM ml.contatos WHERE lid_hmac IS NOT NULL ORDER BY numero_hmac, id DESC) x
+  FROM (SELECT DISTINCT ON (y.lid_hmac) y.numero_hmac, y.lid_hmac
+        FROM (SELECT DISTINCT ON (numero_hmac) numero_hmac, lid_hmac, id FROM ml.contatos WHERE lid_hmac IS NOT NULL
+              ORDER BY numero_hmac, id DESC) y
+        ORDER BY y.lid_hmac, y.id DESC) x
   WHERE x.numero_hmac = p.numero_hmac AND p.lid_hmac IS NULL
     AND NOT EXISTS (SELECT 1 FROM ml.pessoas y WHERE y.lid_hmac = x.lid_hmac);
   UPDATE ml.contatos k SET pessoa_id = p.id FROM ml.pessoas p
   WHERE p.numero_hmac = k.numero_hmac AND k.pessoa_id IS NULL AND k.tipo <> 'grupo' AND k.esquecido_em IS NULL
     AND k.apagado_em IS NULL;
   PERFORM ml.mover_etapa_pela_conversa(k.id, k.estado)
-  FROM (SELECT k.id, k.estado FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
-        WHERE mi.papel = 'prospeccao' AND k.pessoa_id IS NOT NULL AND k.estado IN ('interessado', 'lead') ORDER BY k.id) k;
+  FROM (SELECT k.id, k.estado FROM ml.contatos k
+        WHERE k.pessoa_id IS NOT NULL AND k.estado IN ('interessado', 'lead') ORDER BY k.id) k;
   PERFORM ml.anotar_cotacao(c.contato_id) FROM ml.campos_extraidos c WHERE c.preco IS NOT NULL;
   -- A última conversa das relações que entraram agora é a da pessoa, não a hora da carga.
   UPDATE ml.relacoes r SET ultima_conversa_em = p.ultima_conversa_em FROM ml.pessoas p
   WHERE p.id = r.pessoa_id AND p.ultima_conversa_em IS NOT NULL AND r.ultima_conversa_em > p.ultima_conversa_em;
+  -- A última mensagem da pessoa (a temperatura, DEC-190).
+  UPDATE ml.relacoes r SET ultima_resposta_em = x.em
+  FROM (SELECT k.pessoa_id, max(m.criada_em) AS em FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id
+        WHERE m.direcao = 'entrada' AND k.pessoa_id IS NOT NULL GROUP BY k.pessoa_id) x
+  WHERE x.pessoa_id = r.pessoa_id AND r.ultima_resposta_em IS NULL;
 END
 $carga$;
 
