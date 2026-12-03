@@ -9,7 +9,7 @@ DECLARE
   h1 text := encode(sha256('i65a'::bytea), 'hex'); h2 text := encode(sha256('i65b'::bytea), 'hex');
   pdf text := encode('\x255044462d312e340a'::bytea || convert_to(repeat('x', 200), 'UTF8'), 'base64');
   png text := encode('\x89504e470d0a1a0a'::bytea || convert_to(repeat('y', 100), 'UTF8'), 'base64');
-  mp4 text := encode('\x0000001866747970'::bytea || convert_to(repeat('z', 100), 'UTF8'), 'base64');
+  mp4 text := encode('\x0000001866747970'::bytea || convert_to('isom' || repeat('z', 100), 'UTF8'), 'base64');
 BEGIN
   PERFORM ml.marcar_numero(true);
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)),
@@ -38,10 +38,12 @@ BEGIN
   ASSERT ml.guardar_material('avx', 'quebrado', '!!!')->>'motivo' = 'sem_arquivo', 'o base64 quebrado entrou';
   ASSERT ml.guardar_material('avx', 'vazio', '')->>'motivo' = 'sem_arquivo', 'o vazio entrou';
   ASSERT ml.guardar_material('avx', 'a casa', png)->>'tipo' = 'imagem', 'a imagem não entrou';
+  -- O HEIC e o MOV também começam com ftyp, mas não são MP4.
+  ASSERT ml.guardar_material('avx', 'a foto do iPhone', encode('\x0000001866747970'::bytea || convert_to('heic' || repeat('z', 100), 'UTF8'), 'base64'))->>'motivo' = 'tipo', 'o HEIC entrou como vídeo';
   ASSERT ml.guardar_material('avx', 'o vídeo', mp4)->>'tipo' = 'video', 'o vídeo não entrou';
   -- Os tamanhos: a imagem de 11 MB não, o vídeo de 15 MB sim.
   ASSERT ml.guardar_material('avx', 'grande', encode('\x89504e470d0a1a0a'::bytea || convert_to(repeat('y', 11 * 1024 * 1024), 'UTF8'), 'base64'))->>'motivo' = 'grande', 'a imagem grande entrou';
-  ASSERT ml.guardar_material('avx', 'o vídeo longo', encode('\x0000001866747970'::bytea || convert_to(repeat('z', 15 * 1024 * 1024), 'UTF8'), 'base64'))->>'ok' = 'true', 'o vídeo de 15 MB ficou de fora';
+  ASSERT ml.guardar_material('avx', 'o vídeo longo', encode('\x0000001866747970'::bytea || convert_to('mp42' || repeat('z', 15 * 1024 * 1024), 'UTF8'), 'base64'))->>'ok' = 'true', 'o vídeo de 15 MB ficou de fora';
   -- Até 30.
   FOR n IN 5..30 LOOP PERFORM ml.guardar_material('avx', 'material ' || n, png); END LOOP;
   ASSERT (SELECT count(*) FROM ml.materiais) = 30, 'não chegou a 30';
@@ -66,7 +68,7 @@ BEGIN
   ASSERT ml.parte_pode_sair(x) = 'esperar', 'saiu antes da resposta';
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '2 minutes' WHERE id = resp;
   ASSERT ml.parte_pode_sair(x) IS NULL, 'não saiu depois da resposta';
-  ASSERT (ml.material_da_mensagem(x))->>'mime' = 'application/pdf' AND (ml.material_da_mensagem(x))->>'arquivo' = 'a-apresenta-o.pdf'
+  ASSERT (ml.material_da_mensagem(x))->>'mime' = 'application/pdf' AND (ml.material_da_mensagem(x))->>'arquivo' = 'a-apresentacao.pdf'
     AND decode((ml.material_da_mensagem(x))->>'base64', 'base64') = decode(pdf, 'base64'), 'o arquivo para o 22: ' || (ml.material_da_mensagem(x) - 'base64')::text;
   ASSERT ml.material_da_mensagem(resp) IS NULL, 'a resposta virou material';
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = x;
@@ -81,10 +83,16 @@ BEGIN
   UPDATE ml.mensagens SET estado = 'retida', motivo = 'compromisso' WHERE id = resp;
   ASSERT ml.parte_pode_sair(x) = 'parte_sem_a_anterior', 'saiu sem a resposta';
   -- A próxima resposta pode levar o material de novo: o que ficou sem a resposta sai da fila antes.
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k2, h2, 'saida', 'Te mando agora', 'na_fila') RETURNING id INTO resp;
+  -- Esta resposta é a de quem voltou depois da missão: o material herda a marca e sai com ela encerrada.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, depois_da_missao) VALUES (k2, h2, 'saida', 'Te mando agora', 'na_fila', true) RETURNING id INTO resp;
   ASSERT ml.enfileirar_material(k2, mat) IS NOT NULL, 'o material não voltou depois da retenção';
   ASSERT (SELECT estado FROM ml.mensagens WHERE id = x) = 'descartada', 'o antigo ficou na fila';
   x := (SELECT id FROM ml.mensagens WHERE contato_id = k2 AND tipo = 'material' AND estado = 'na_fila');
+  ASSERT (SELECT depois_da_missao FROM ml.mensagens WHERE id = x), 'o material não herdou a marca da resposta';
+  -- O envio incerto conta como mandado: não volta à lista.
+  UPDATE ml.mensagens SET estado = 'retida', motivo = 'envio_incerto' WHERE id = x;
+  ASSERT ml.materiais_da_conversa(k2) = '[]'::jsonb, 'voltou depois do envio incerto';
+  UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL WHERE id = x;
 
   -- Quem saiu não recebe.
   UPDATE ml.contatos SET estado = 'saiu' WHERE id = k2;
@@ -108,6 +116,10 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.materiais WHERE id = mat), 'o material ficou';
   ASSERT (SELECT estado = 'descartada' AND motivo = 'material_tirado' AND material_id IS NULL FROM ml.mensagens WHERE id = x), 'o da fila ficou';
   ASSERT ml.tirar_material(mat)->>'motivo' = 'nao_achei', 'tirou duas vezes';
+  -- O que já estava saindo quando o Jean tirou é descartado na hora de mandar, sem sair nem como texto.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviando_em) VALUES (k2, h2, 'saida', 'a apresentação', 'material', 'na_fila', now()) RETURNING id INTO x;
+  ASSERT ml.material_da_mensagem(x) = '{"descartada": true}'::jsonb, 'o material tirado foi ao 22';
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'material_tirado' FROM ml.mensagens WHERE id = x), 'o material tirado ficou na fila';
   -- O que já foi fica no histórico, sem o arquivo.
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND tipo = 'material' AND estado = 'enviada' AND material_id IS NULL), 'o histórico sumiu';
 

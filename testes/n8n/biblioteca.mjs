@@ -86,9 +86,9 @@ caso('o 17: o que ela diz ao Jean', () => {
   assert.equal(contar({ t: { ok: true, material_id: 2, nome: 'o catálogo', negocio: 'avx' } }), 'Tirei o catálogo da AVX (o material 2) da biblioteca.');
 });
 
-const montar = materiais => new Function('$', '$input', no(w21, 'Montar o pedido').parameters.jsCode)(nome => ({
+const montar = (materiais, modo = 'responder') => new Function('$', '$input', no(w21, 'Montar o pedido').parameters.jsCode)(nome => ({
   'Ler o contexto': mk({ c: { papel: 'prospeccao', briefing: {}, contato: { tipo: 'empresa' }, conversa: [], manual: 'm', contato_id: 2 }, materiais }),
-  'Receber o pedido': mk({ modo: 'responder', mensagem_id: '1' }), 'Usar a mensagem certa': undefined })[nome], mk({}))[0].json;
+  'Receber o pedido': mk({ modo, mensagem_id: '1' }), 'Usar a mensagem certa': undefined })[nome], mk({}))[0].json;
 caso('o 21: a IA vê só o número, o nome e o tipo dos materiais que cabem, e marca um', () => {
   const sem = montar([]);
   assert.ok(!('material' in JSON.parse(sem.esquema).properties)); assert.doesNotMatch(sem.regras, /biblioteca/);
@@ -96,6 +96,9 @@ caso('o 21: a IA vê só o número, o nome e o tipo dos materiais que cabem, e m
   const esq = JSON.parse(com.esquema);
   assert.deepEqual(esq.properties.material.enum, ['', '7']); assert.ok(esq.required.includes('material'));
   assert.match(com.regras, /\[7\] a apresentação \(PDF\)/); assert.doesNotMatch(com.regras, /falso/);
+  // No retorno, nada: a ml.gravar_retorno não põe material na fila, e a IA não promete o que não vai.
+  const ret = montar([{ material_id: 7, nome: 'a apresentação', tipo: 'pdf' }], 'retorno');
+  assert.ok(!('material' in JSON.parse(ret.esquema).properties)); assert.doesNotMatch(ret.regras, /biblioteca/);
   assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.materiais_da_conversa\(/);
   const g = no(w21, 'Gravar a resposta').parameters;
   assert.match(g.query, /\$33 ~ '\^\[0-9\]\{1,18\}\$' AND btrim\(\$3\) <> '' THEN ml\.enfileirar_material\(\$2::bigint, \$33::bigint\)/);
@@ -108,6 +111,10 @@ caso('o 21: a IA vê só o número, o nome e o tipo dos materiais que cabem, e m
 caso('o 22: o material sai pelo sendMedia da instância dela, o texto pelo sendText', () => {
   const C = w22.connections;
   assert.deepEqual(C['Pode mandar agora?'].main[0], [{ node: 'Ler o material', type: 'main', index: 0 }]);
+  // O material tirado no meio do envio: o banco descarta, e o 22 segue para a próxima, sem mandar o nome como texto.
+  assert.equal(C['Ler o material'].main[0][0].node, 'Material tirado?');
+  assert.equal(C['Material tirado?'].main[0][0].node, 'Uma de cada vez'); assert.equal(C['Material tirado?'].main[1][0].node, 'É material?');
+  assert.match(no(w22, 'Material tirado?').parameters.conditions.conditions[0].leftValue, /\$json\.mat\.descartada/);
   assert.equal(C['É material?'].main[0][0].node, 'Mandar o material'); assert.equal(C['É material?'].main[1][0].node, 'Mandar pelo WhatsApp');
   assert.deepEqual(C['Mandar o material'], C['Mandar pelo WhatsApp'], 'o resultado do envio');
   const m = no(w22, 'Mandar o material');
@@ -115,8 +122,8 @@ caso('o 22: o material sai pelo sendMedia da instância dela, o texto pelo sendT
   assert.deepEqual(m.credentials, no(w22, 'Mandar pelo WhatsApp').credentials); assert.equal(m.onError, 'continueErrorOutput');
   const corpo = mat => JSON.parse(new Function('$', '$json', 'return ' + m.parameters.jsonBody.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(
     () => mk({ destino: OUTRO }), { mat }));
-  assert.deepEqual(corpo({ tipo: 'pdf', mime: 'application/pdf', base64: 'JVBE', arquivo: 'a-apresenta-o.pdf' }),
-    { number: OUTRO, mediatype: 'document', mimetype: 'application/pdf', media: 'JVBE', caption: '', fileName: 'a-apresenta-o.pdf', delay: 4000 });
+  assert.deepEqual(corpo({ tipo: 'pdf', mime: 'application/pdf', base64: 'JVBE', arquivo: 'a-apresentacao.pdf' }),
+    { number: OUTRO, mediatype: 'document', mimetype: 'application/pdf', media: 'JVBE', caption: '', fileName: 'a-apresentacao.pdf', delay: 4000 });
   assert.equal(corpo({ tipo: 'video', mime: 'video/mp4', base64: 'AAAA' }).mediatype, 'video');
   assert.ok(!('fileName' in corpo({ tipo: 'imagem', mime: 'image/png', base64: 'AAAA' })));
   assert.match(no(w22, 'Ler o material').parameters.query, /ml\.material_da_mensagem\(\$1::bigint\)/);

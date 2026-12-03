@@ -662,14 +662,16 @@ testes `64_agenda.sql` e `agenda.mjs` conferem.
 **57. A biblioteca de material** (DEC-199; docs/fluxo/mecanismos.md, seção 3). Guardar: só o número do Jean (o 20
 descarta documento e vídeo de qualquer outro número antes de tudo, e o 17 só roda para ele), com a legenda "material
 da AVX" ou "material do RXSync" e o nome; encaminhado não entra. A `ml.guardar_material` confere o tipo pelo começo do
-arquivo (PDF, JPEG, PNG, WebP, MP4), o tamanho (10 MB, ou 16 MB no vídeo), o nome (2 a 80 letras, um por negócio) e o
+arquivo (PDF, JPEG, PNG, WebP e MP4, pela marca; o HEIC e o MOV ficam de fora), o tamanho (10 MB, ou 16 MB no vídeo), o nome (2 a 80 letras, um por negócio) e o
 limite de 30, um pedido de cada vez. Tirar: "tira o material N" vira uma ordem pendente que só vale com o "pode" do
 Jean; as mensagens dele que ainda estão na fila são descartadas, e o histórico fica. Mandar: a IA das conversas vê só
 o número, o nome e o tipo dos materiais que cabem naquela conversa (`ml.materiais_da_conversa`: contato ativo, que já
 escreveu, do negócio da missão, que ainda não recebeu nem tem na fila o mesmo material pelo mesmo número), nunca o
 arquivo; o que ela marca é conferido de novo pelo banco (`ml.enfileirar_material`) e entra na fila como a parte
-seguinte da resposta, com todas as conferências de saída; se a resposta for retida ou trocada, o material não sai. O
-22 lê o arquivo só na hora de mandar (`ml.material_da_mensagem`), pelo `sendMedia` da instância dela. A "Ler estado"
+seguinte da resposta, com todas as conferências de saída e a marca dela (a resposta a quem voltou depois da missão
+leva o material junto); se a resposta for retida ou trocada, o material não sai. No retorno, a IA nem vê a lista. O
+envio incerto conta como mandado. O 22 lê o arquivo só na hora de mandar (`ml.material_da_mensagem`), pelo
+`sendMedia` da instância dela; o material tirado no meio do envio é descartado ali, sem sair nem o nome. A "Ler estado"
 mostra a lista, sem o arquivo. Quando cabe é o manual do negócio que diz, em PR (DEC-006). Os testes
 `65_biblioteca.sql` e `biblioteca.mjs` conferem.
 

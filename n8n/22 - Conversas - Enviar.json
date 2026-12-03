@@ -967,6 +967,40 @@
           "name": "Evolution (instância maria-luisa)"
         }
       }
+    },
+    {
+      "id": "635b976e-c280-4c9c-acdc-c3e63d074930",
+      "name": "Material tirado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "524cdb77-423a-4623-b111-418cf6b216ff",
+              "leftValue": "={{ !!($json.mat && $json.mat.descartada) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -1228,7 +1262,7 @@
       "main": [
         [
           {
-            "node": "É material?",
+            "node": "Material tirado?",
             "type": "main",
             "index": 0
           }
@@ -1265,6 +1299,24 @@
         [
           {
             "node": "Anotar a falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Material tirado?": {
+      "main": [
+        [
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "É material?",
             "type": "main",
             "index": 0
           }

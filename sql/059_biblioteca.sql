@@ -67,7 +67,8 @@ AS $fn$
     WHEN substring(p_conteudo FROM 1 FOR 8) = '\x89504e470d0a1a0a'::bytea THEN 'image/png'
     WHEN substring(p_conteudo FROM 1 FOR 4) = '\x52494646'::bytea
          AND substring(p_conteudo FROM 9 FOR 4) = '\x57454250'::bytea THEN 'image/webp'                     -- RIFF....WEBP
-    WHEN substring(p_conteudo FROM 5 FOR 4) = '\x66747970'::bytea THEN 'video/mp4'                          -- ....ftyp
+    WHEN substring(p_conteudo FROM 5 FOR 4) = '\x66747970'::bytea
+     AND encode(substring(p_conteudo FROM 9 FOR 4), 'escape') IN ('isom', 'iso2', 'mp41', 'mp42', 'avc1', 'M4V ') THEN 'video/mp4'                          -- ....ftyp
   END;
 $fn$;
 COMMENT ON FUNCTION ml.tipo_do_arquivo(bytea) IS 'O tipo do arquivo pelos primeiros bytes (PDF, JPEG, PNG, WebP ou MP4), ou NULL (DEC-199).';
@@ -180,7 +181,7 @@ AS $fn$
   WHERE k.id = p_contato AND k.ativo AND k.estado <> 'saiu' AND k.esquecido_em IS NULL
     AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada')
     AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.material_id = ma.id AND m.numero_hmac = k.numero_hmac
-                      AND m.estado IN ('na_fila', 'enviada'));
+                      AND (m.estado IN ('na_fila', 'enviada') OR (m.estado = 'retida' AND m.motivo = 'envio_incerto')));
 $fn$;
 COMMENT ON FUNCTION ml.materiais_da_conversa(bigint) IS 'Workflow 21: os materiais que podem ir a esta conversa (o negócio dela, uma vez por pessoa, só depois de a pessoa escrever) (DEC-199).';
 REVOKE ALL ON FUNCTION ml.materiais_da_conversa(bigint) FROM PUBLIC;
@@ -213,8 +214,10 @@ BEGIN
     AND criada_em >= now() - interval '1 minute'
   ORDER BY id DESC LIMIT 1;
   IF NOT FOUND THEN RETURN NULL; END IF;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, parte_de, material_id)
-  VALUES (k.id, k.numero_hmac, 'saida', ma.nome, 'material', 'na_fila', COALESCE(v_ultima.parte_de, v_ultima.id), ma.id)
+  -- Herda a marca da resposta: a resposta a quem voltou depois da missão sai com ela encerrada, e o material também.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, parte_de, material_id, depois_da_missao)
+  VALUES (k.id, k.numero_hmac, 'saida', ma.nome, 'material', 'na_fila', COALESCE(v_ultima.parte_de, v_ultima.id), ma.id,
+          v_ultima.depois_da_missao)
   RETURNING id INTO v_id;
   RETURN v_id;
 END
@@ -222,19 +225,29 @@ $fn$;
 COMMENT ON FUNCTION ml.enfileirar_material(bigint, bigint) IS 'Workflow 21: o material que a IA marcou entra na fila logo depois da resposta, como a parte seguinte dela, se ainda couber (o negócio, uma vez por pessoa, só depois de a pessoa escrever) (DEC-199).';
 REVOKE ALL ON FUNCTION ml.enfileirar_material(bigint, bigint) FROM PUBLIC;
 
--- O 22, na hora de mandar: o arquivo da mensagem, se for um material; NULL nas outras.
+-- O 22, na hora de mandar: o arquivo da mensagem, se for um material; NULL nas outras. O material que o Jean tirou
+-- enquanto a mensagem já estava saindo é descartado aqui, e nada sai (nem o nome como texto).
 CREATE OR REPLACE FUNCTION ml.material_da_mensagem(p_mensagem bigint)
 RETURNS jsonb
-LANGUAGE sql STABLE
+LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT jsonb_build_object('tipo', ma.tipo, 'mime', ma.mime, 'nome', ma.nome,
-    'arquivo', CASE ma.tipo WHEN 'pdf' THEN regexp_replace(lower(ma.nome), '[^a-z0-9]+', '-', 'g') || '.pdf' END,
-    'base64', translate(encode(ma.conteudo, 'base64'), E'\n', ''))
-  FROM ml.mensagens m JOIN ml.materiais ma ON ma.id = m.material_id
-  WHERE m.id = p_mensagem AND m.tipo = 'material';
+DECLARE m ml.mensagens; ma ml.materiais;
+BEGIN
+  SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem;
+  IF m.id IS NULL OR m.tipo <> 'material' THEN RETURN NULL; END IF;
+  SELECT * INTO ma FROM ml.materiais WHERE id = m.material_id;
+  IF ma.id IS NULL THEN
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = 'material_tirado' WHERE id = m.id AND estado = 'na_fila';
+    RETURN jsonb_build_object('descartada', true);
+  END IF;
+  RETURN jsonb_build_object('tipo', ma.tipo, 'mime', ma.mime, 'nome', ma.nome,
+    'arquivo', CASE ma.tipo WHEN 'pdf' THEN trim(BOTH '-' FROM regexp_replace(translate(lower(ma.nome),
+      'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn'), '[^a-z0-9]+', '-', 'g')) || '.pdf' END,
+    'base64', translate(encode(ma.conteudo, 'base64'), E'\n', ''));
+END
 $fn$;
-COMMENT ON FUNCTION ml.material_da_mensagem(bigint) IS 'Workflow 22: o arquivo do material, na hora de mandar (DEC-199).';
+COMMENT ON FUNCTION ml.material_da_mensagem(bigint) IS 'Workflow 22: o arquivo do material, na hora de mandar; o material tirado no meio do envio é descartado (DEC-199).';
 REVOKE ALL ON FUNCTION ml.material_da_mensagem(bigint) FROM PUBLIC;
 
 -- A ml.ler_estado do 057, com a biblioteca (DEC-199).
