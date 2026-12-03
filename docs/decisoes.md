@@ -1455,7 +1455,8 @@ que já tem roteiro.
   não pede parecer de prospecção. **Muda a DEC-091** na parte do relatório pelo 40.
 - **Sem lembrete na prospecção:** um segundo toque a frio, 2 ou 3 dias depois, somaria mensagem a frio ao número; o 23
   lembra só no orçamento. Se o Jean quiser um segundo toque, é uma rodada nova, que ele aprova.
-- **A rodada nova** leva o texto que o Jean aprovou para todos os contatos escolhidos, com a saída, e nunca para quem
+- **A rodada nova** leva o texto que o Jean aprovou para todos os contatos escolhidos (com a saída até a DEC-177, que
+  a tirou), e nunca para quem
   disse não; a prospecção nova só nasce no Projeto (pelo WhatsApp, o Jean leva recado e rodada nova numa prospecção
   que já existe).
 - **Quem quer fechar** recebe a resposta fixa "Que bom! Vou passar para o responsável, que fala com você.", sem

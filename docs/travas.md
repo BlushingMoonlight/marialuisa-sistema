@@ -390,8 +390,8 @@ DEC-097). O teste `20_prospeccao.sql` confere.
 pelo manual e pelo roteiro); isso não é conferido pelo código, só pelo manual. A abertura não precisa mais dizer como
 sair: a conferência da frase de saída (`ml.tem_saida`, o motivo `sem_saida`) saiu no `sql/049`, e o Jean aceita o risco
 de mais denúncias de spam (DEC-177). A palavra de saída da pessoa ("pare" e parecidas) continua bloqueando o número
-para sempre, antes da IA (trava 1). Contato só de quem anuncia o
-serviço publicamente (DEC-103), com a origem e a base legal (trava 18). Só um negócio com manual tem prospecção: sem o
+para sempre, antes da IA (trava 1). Contato só de quem anuncia o serviço publicamente (DEC-103), com a origem e a base
+legal (trava 18). Só um negócio com manual tem prospecção: sem o
 `manuais/negocio_<nome>.md` publicado, o "criar missão" recusa com `sem_manual` (DEC-164), e ela não fala de um
 negócio sem os fatos dele.
 
