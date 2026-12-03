@@ -71,6 +71,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu (`ml.mover_etapa_pela_conversa`, DEC-104, DEC-190) | banco | 3 |
 | 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa (`ml.no_crm_recente`, `ml.empresa_de_fora`, DEC-181, DEC-188) | banco | 3 |
 | 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, quem espera o Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
+| 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual; reabrir não faz retorno sair na hora; a data que não vale é recusada; a nota sobre a pessoa tem até 120 letras, até 5 por pessoa e nunca dado sensível (`ml.comando_atualizar_crm`, `ml.nota_sensivel`, o 60, DEC-185) | banco, n8n | 2 |
 
 ## Cada trava
 
@@ -162,7 +163,7 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que roda os 10 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+`execute_workflow`, que roda os 11 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
 leitura, com as 4 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
@@ -213,14 +214,14 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16, o 19, o 50 e o 54 (os 10 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111; o
-54, "esquecer alguém", DEC-142; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
+workflows 10 a 16, o 19, o 50, o 54 e o 60 (os 11 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
+o 54, "esquecer alguém", DEC-142; o 60, "atualizar o CRM", DEC-185; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só quatro
 ferramentas (as duas leituras, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
 os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
-"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 10 comandos, e que o
+"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 11 comandos, e que o
 conector da leitura tem só as 4 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
@@ -363,7 +364,7 @@ O "parar tudo" segura os envios na hora (trava 13).
   conversa individual (num grupo, ele é um membro comum). Mensagem só com o LID, sem o telefone, não ganha o papel, e o
   Jean recebe o aviso "Uma mensagem sem o número", uma vez por dia (DEC-120). Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
   Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
-- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, 19, 50 e 54, num formato fixo, com os campos
+- **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, 19, 50, 54 e 60, num formato fixo, com os campos
   conferidos pelas funções do banco; nada fora disso. **O que espera o "pode" e o que roda na hora é decidido pelo código do 17, não pela
   IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código, como uma pessoa, com a
   mensagem inteira e quem recebe (DEC-085, DEC-098). A pergunta sobre o estado ou sobre o que um contato respondeu é
@@ -375,8 +376,8 @@ O "parar tudo" segura os envios na hora (trava 13).
   nova descarta a anterior. O ajuste ("sim, mas...") refaz a mesma ordem, que espera o "pode" de novo, e o "não"
   recusa (`ml.recusar_ultima_ordem`). **Risco aceito (DEC-097, DEC-170):** sem código, um "pode" solto confirma a última ordem, se ela
   ainda estiver nos 15 minutos. Rodam na hora só: pausar uma
-  missão, ligar o "parar tudo", "pedir parecer", "mudar avisos", o lembrete, a busca de empresas e a pesquisa na
-  internet (o lado seguro, ou o que não envia nada). A
+  missão, ligar o "parar tudo", "pedir parecer", "mudar avisos", o lembrete, o "atualizar o CRM" (só anota, DEC-185), a
+  busca de empresas e a pesquisa na internet (o lado seguro, ou o que não envia nada). A
   `ml.limpeza_diaria` apaga as pendentes vencidas, usadas ou descartadas depois de um dia (o campo pode ter números de
   contatos).
 - As palavras fixas de saída não valem para o número do Jean.
@@ -581,6 +582,23 @@ fecha a oportunidade: antes do lead, perdida, sem resposta; do lead em diante, o
 retorno a quem nunca respondeu só sai quando o Jean liga a missão "com um retorno" (DEC-183). O retorno parado pelo
 Jean, quem espera o Jean e o número noutra missão aberta deixam a oportunidade sem retorno: ela fecha pela conversa, pelo
 Jean ou pelos 6 meses da DEC-181. Os testes `57_crm_retornos.sql` e `58_crm_retornos_revisao.sql` conferem.
+
+**53. O que o Jean conta só anota** (DEC-185; docs/fluxo/crm.md, seções 6 e 7). O "atualizar o CRM" (o 60, pelo
+Projeto, com a aprovação a cada uso, e pelo WhatsApp do Jean, que roda na hora porque nada sai para ninguém) só grava no
+CRM, pela `ml.comando_atualizar_crm`: a etapa (com `etapa_por = 'jean'`, que a conversa não desfaz, trava 51), o próximo
+passo, a data da reunião, a nota, parar ou voltar os retornos (sem bloquear o número), pausar ou voltar todos, e a mesma
+empresa. Nunca põe mensagem na fila: mandar algo à pessoa continua sendo o recado, com o "pode" (trava 29). Acha a
+pessoa por uma palavra inteira do nome (dela ou da empresa; "Ana" não acha a "Mariana"), pelo final do número e pelo
+negócio; com nenhuma, com mais de uma ou com uma só achada por um pedaço do nome, não grava e devolve as achadas para ela
+perguntar qual; pelo WhatsApp, o número interno da pessoa nunca vem da IA; nunca cria uma pessoa. A etapa que o Jean dá
+recomeça a contagem dos retornos a partir de agora: reabrir uma relação parada nunca faz um retorno ou o fim sair na
+hora. A data que não vale (fora da forma, no passado ou, no "agora não", a mais de 5 meses) é recusada, nunca jogada
+fora calada. A nota (`ml.notas_pessoa`) tem até 120 letras, fica
+só nas 5 mais novas da pessoa e é recusada com uma palavra da lista de dado sensível ou de vida pessoal
+(`ml.nota_sensivel`: saúde, religião, política, vida sexual, família, origem, biometria; as palavras do negócio, como
+clínica de psicologia, plano de saúde e síndico, passam); o próximo passo passa pela
+mesma lista. As notas saem com a pessoa (o "pare", o "esquecer", os 6 meses). O nome e a empresa que voltam ao Projeto
+levam a marca de texto de terceiro (trava 23). O teste `59_crm_jean_conta.sql` confere.
 
 ## O que roda em todo PR
 
