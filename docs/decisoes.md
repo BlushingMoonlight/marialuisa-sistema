@@ -4,7 +4,19 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-179**.
+Próximo número livre: **DEC-180**.
+
+## DEC-179 — O n8n fora do ar em 03/12 foi o reinício da VPS
+
+03/12/2026. Resposta do Jean à Q-078: o n8n dela caiu na manhã de 03/12 porque ele reiniciou a VPS da Hostinger (o
+"Database is not ready!" das 7h53 era o banco subindo junto com ela). A causa foi o reinício da VPS. Por isso:
+
+- **Nada mais a corrigir.** O aviso de 15 minutos da DEC-172 já cobre esse caso: num reinício da VPS de 15 minutos ou
+  mais (o de 03/12 deixou cerca de 90 minutos sem rodada), o 22 para de rodar e, na volta, a `ml.ver_se_fiquei_fora`
+  vê a rodada anterior a 15 minutos ou mais e o Jean recebe o aviso `fora_do_ar`, com o começo e o fim. A Action
+  "Conferir se o n8n está no ar" continua como o aviso de fora.
+- **O backup da Hostinger fica como está.** A escolha que a DEC-172 deixava (mudar o horário dele ou guardar o aviso
+  noturno até de manhã) não se aplica.
 
 ## DEC-178 — Quem volta depois da missão não cai na secretária
 
@@ -208,7 +220,8 @@ continua de 9 segundos.
   rodou às 7h52); é um aviso a mais, não um relógio. O aviso de dentro (o do 22) chega sempre, mas só na volta.
 - **O aviso vai sempre, também de madrugada:** o 22 roda dia e noite, e um reinício ou backup noturno de 15 minutos
   ou mais também avisa. Se a Q-078 mostrar que é o backup da Hostinger, a escolha é mudar o horário dele ou guardar
-  o aviso noturno até de manhã, por decisão do Jean.
+  o aviso noturno até de manhã, por decisão do Jean. (A Q-078 foi respondida pela DEC-179: foi o reinício da VPS, e
+  este aviso já cobre o caso.)
 
 ## DEC-171 — O esquecer só com o sim forte
 
