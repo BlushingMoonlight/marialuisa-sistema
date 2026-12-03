@@ -4,7 +4,50 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-146**.
+Próximo número livre: **DEC-147**.
+
+## DEC-146 — A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências
+
+02/12/2026. Os achados dos limites fixos e do tom sobre as palavras fixas e as conferências (`sql/031`):
+
+- **As palavras fixas da entrada disparam só no que é dirigido a ela.** Antes, uma palavra solta bastava, e a
+  conversa normal recebia a resposta fixa sem a IA ler a mensagem:
+  - a clínica que falava do chatbot dela, na prospecção do RXSync, cujo produto é uma assistente virtual;
+  - o fornecedor que falava de boleto, nota fiscal ou forma de pagamento: ele recebia "vou confirmar aqui", virava
+    "quer fechar" e o preço não era lido;
+  - "pra quem eu mando o projeto?" contava como pergunta de quem é o pedido.
+
+  Agora:
+  - o "é IA?" pega a pergunta dirigida a ela ("você é um robô?", "isso é automático?", "IA?", "tem alguém aí?");
+  - o fechar pega o pedido ("pode fechar", "manda o pix", "dados bancários");
+  - o "pra quem é" pega a pergunta sobre ela e o pedido.
+
+  O resto vai à IA, que percebe o "é IA?" pelo sinal (DEC-118), e a conferência de saída segue segurando o fechar.
+- **A saída pega mais jeitos de pedir:** "não mande mais", "me descadastra" (antes só "descadastrar" inteiro),
+  "parem", "nunca mais me mande", "excluam meus dados", "não autorizei esse contato", "unsubscribe".
+- **A conferência de saída:**
+  - pega mais jeitos de negar ser IA ("aqui é uma pessoa mesmo", "não sou chatbot", "não é robô");
+  - pega mais jeitos de aceitar ou pagar ("fechou então", "aceito", "negócio feito", "pago 50% de entrada", "segue o
+    comprovante", "quero contratar");
+  - deixa de reter "agência" sem conta e "pix" e "boleto" em pergunta ("aceitam pix?", "Quanto pagamos de frete?", "Pode
+    vir amanhã às 10h?"); "Já fiz o pix", "me manda o boleto que eu pago" e "Pedido confirmado" continuam retidos. "Tem
+    sócio ou agência de marketing junto?", que o manual de vendas manda perguntar, passa.
+- **A conferência de venda:**
+  - pega o preço do RXSync sem "R$" ("fica 249", "sai por 199 pra vocês");
+  - pega o grátis fora do teste oficial ("primeiro mês grátis", "50% off", "metade do preço");
+  - pega a promessa de resultado ("reduz 40% das faltas") e o número sem fonte ("mais de 500 clínicas");
+  - pega a parceria com as marcas de referência e a certificação que não é a ISO 9001 nem a ISO 27001;
+  - na AVX, pega os claims e os valores por extenso e a garantia que não é a de 5 anos.
+- **Os sinais proibidos parecidos** (o sinal de menos, os traços de outros alfabetos, os dois-pontos de outros
+  alfabetos, ".." e "<<") saem. O traço entre palavras vira "a" ("segunda a sexta", "10h a 12h"), sem mudar o sentido.
+- **As respostas fixas** ficam com o artigo ("em nome da AVX", "pro Jean"; sem artigo, "para Jean") e sem o ponto
+  final, no tom das outras.
+- **Sem falso positivo novo:** "não mande mais que 3 fotos" e "como faço pra descadastrar um paciente?" não são
+  saída; "Fechamos às 18h" e "pode fechar a janela?" não são fechar; uma palavra solta ("Virtual", "Automático") não é
+  "é IA?". O traço entre palavras vira "a" só no meia-risca, e o hífen que não quebra vira hífen ("e-mail", "Wi-Fi").
+- **A pergunta "é IA?" com a resposta da IA vazia** recebe a resposta fixa mesmo assim.
+- O teste `39_palavras.sql` confere com as frases que os revisores usaram; o `14_conversas.sql` e o `20_prospeccao.sql`
+  esperam o texto novo das respostas fixas.
 
 ## DEC-145 — A revisão ampla de 02/12/2026, 2: as conversas
 

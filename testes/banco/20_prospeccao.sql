@@ -60,7 +60,7 @@ BEGIN
   -- A resposta fixa de "pessoa ou robô" fala do negócio.
   r := ml.receber_mensagem((SELECT x FROM h WHERE n = 1), (SELECT x FROM h WHERE n = 1), false, 'Você é um robô?', 'texto', '{}');
   ASSERT (SELECT texto FROM ml.mensagens WHERE contato_id = ks[1] AND tipo = 'fixa' ORDER BY id DESC LIMIT 1)
-         LIKE 'Sou uma assistente virtual, uma IA, e falo em nome de Empresa Exemplo.%', 'a resposta fixa não falou do negócio';
+         LIKE 'Sou uma assistente virtual, uma IA, e falo em nome da Empresa Exemplo.%', 'a resposta fixa não falou do negócio';
   -- Os estados: interessado, lead (avisa o Jean, e a IA não rebaixa), sem interesse.
   e := (SELECT max(id) FROM ml.mensagens WHERE contato_id = ks[1] AND direcao = 'entrada');
   r := ml.gravar_resposta(e, ks[1], 'Que bom! Te conto mais.', NULL, NULL, NULL, 'interessado');
