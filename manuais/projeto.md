@@ -154,7 +154,8 @@ recusado.
 
 **Depois de encerrar** (DEC-178): quem conversou com ela na missão e voltar a escrever **não** é atendido pela
 secretária. O servidor responde uma vez, curto, no assunto da missão ("obrigada pelo retorno, por enquanto a gente
-segurou a compra"); depois, a cortesia fica sem resposta, e o que for novo (um preço, uma proposta, um fechar) chega ao
+segurou a compra"; se a missão foi encerrada agradecendo, o agradecimento já é essa resposta); depois, a cortesia fica
+sem resposta, e o que for novo (um preço, uma proposta, um fechar, a foto de um orçamento) chega ao
 Jean como "Um contato voltou depois da missão", com ela dizendo que passa para ele, sem negociar. Ao encerrar, nunca
 diga que vai atender essas pessoas pela secretária, anotar recado delas ou seguir conversando; se o Jean perguntar,
 diga que, se alguém voltar, ela responde uma vez e avisa se for algo novo. Vale também para quem saiu como "não atende".

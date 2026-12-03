@@ -525,7 +525,9 @@ orçamento ou de prospecção (alguma mensagem dela saiu) e não está mais nela
 vai à `ml.receber_depois_da_missao`, antes da secretária (`ml.contato_depois_da_missao`; quem pediu para sair, o
 esquecido e o apagado não entram). A mensagem e a resposta levam a marca `mensagens.depois_da_missao`. A IA responde
 uma vez, por uma regra do 21 que vale acima do manual e do briefing (curta, no assunto, sem perguntar nem negociar);
-depois, a cortesia (`ml.so_cortesia`) não vai à IA nem avisa, e o resto vai à IA, que só diz que passa ao Jean. A
+depois (contando o agradecimento do encerrar, `ml.ja_respondeu_depois`), a cortesia (`ml.so_cortesia`) não vai à IA
+nem avisa, menos a que chega logo depois de algo novo ainda sem resposta; o resto, e a foto, vai à IA, que só diz que
+passa ao Jean. O 05 retoma a mensagem se a IA falhar, e a missão pausada segura a resposta. A
 `ml.gravar_depois_da_missao` só põe a resposta na fila e avisa o Jean (`depois_da_missao`): não grava preço, estado,
 recado nem ficha, e a `ml.gravar_recado` e a `ml.gravar_ficha` recusam o contato que não está na missão. A saída (trava
 1), a lista dos que ela não responde (trava 28), o teto de respostas (trava 41) e as palavras fixas (travas 3 a 5)

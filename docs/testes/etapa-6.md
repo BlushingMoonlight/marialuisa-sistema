@@ -408,8 +408,10 @@ por ele, DEC-114).
 
 ### 31. Quem volta depois da missão (DEC-178)
 
-- **Antes:** a missão das camisetas encerrada, em que ela conversou com o segundo número e ele mandou um preço. A
-  secretária ligada (do teste 18).
+- **Antes:** no dia seguinte aos testes do bloco 1 (o segundo número tem o teto de 60 respostas por dia, e o teste 22
+  usa 20 delas). A missão das camisetas encerrada **sem agradecer** (com o agradecimento, ele já conta como a resposta
+  dela, e o "oi" abaixo vai direto ao Jean ou fica sem resposta), em que ela conversou com o segundo número e ele mandou
+  um preço. A secretária ligada (do teste 18).
 - **No Projeto, ao encerrar:** **Deve acontecer:** ela não diz que vai atender o segundo número pela secretária nem
   anotar recado dele.
 - **Do segundo número:** "oi, ainda vão querer as camisetas?". **Deve acontecer:** uma resposta só, curta, no assunto
@@ -418,6 +420,10 @@ por ele, DEC-114).
 - **Do segundo número:** "blz, obrigado". **Deve acontecer:** nenhuma resposta e nenhum aviso.
 - **Do segundo número:** "consigo fazer por um preço menor se fechar essa semana". **Deve acontecer:** ela diz que passa
   para você, sem negociar e sem prometer prazo, e você recebe "Um contato voltou depois da missão".
+- **Do segundo número, em seguida (antes da resposta dela):** "abs". **Deve acontecer:** o mesmo da linha acima, uma
+  resposta só para as duas; o aviso chega do mesmo jeito.
+- **Do segundo número:** uma foto de um orçamento qualquer (inventado). **Deve acontecer:** ela diz que passa para
+  você, e você recebe o aviso.
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler conversa" (as mensagens ficam na missão
   das camisetas, e a secretária não tem contato novo).
 

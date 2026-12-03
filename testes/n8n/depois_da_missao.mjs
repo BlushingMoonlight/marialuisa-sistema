@@ -27,9 +27,16 @@ caso('a primeira resposta depois do fim: curta, no assunto, sem perguntar nem ne
 });
 caso('depois da resposta: a cortesia vazia, o novo só passa ao Jean', () => {
   const p = pedido('orcamento', { depois_da_missao: true, ja_respondeu_depois: true });
-  assert.match(p.regras, /Você já respondeu uma vez depois do fim\. Se a mensagem for só cortesia .* deixe a resposta vazia/);
+  assert.match(p.regras, /Você já respondeu depois do fim \(ou já mandou o agradecimento do encerramento\)\. Se a mensagem for só cortesia .* deixe a resposta vazia/);
+  assert.match(p.regras, /uma foto ou print de orçamento\), diga numa frase curta que passa para o Jean/);
   assert.match(p.regras, /diga numa frase curta que passa para o Jean, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/);
   assert.doesNotMatch(p.regras, /Responda uma vez, curto e natural/);
+});
+caso('quem saiu como "não atende" de uma missão que seguiu: a frase própria', () => {
+  const p = pedido('orcamento', { depois_da_missao: true, ja_respondeu_depois: false, missao_encerrada: false });
+  assert.match(p.regras, /A CONVERSA DA MISSÃO COM ESTE CONTATO ACABOU \(DEC-178\): ele saiu da missão/);
+  assert.match(p.regras, /a gente seguiu com outra opção/);
+  assert.doesNotMatch(p.regras, /segurou a compra/);
 });
 caso('sem a marca, nada muda', () => {
   for (const papel of ['orcamento', 'prospeccao', 'secretaria']) {

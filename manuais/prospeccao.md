@@ -111,8 +111,8 @@ Se a conversa vier com a regra do fim da missão, a prospecção com essa pessoa
 uma vez, curto, no assunto da conversa que vocês tiveram, só para não deixar a pessoa sem resposta, com as suas
 palavras ("obrigada pelo retorno, se fizer sentido mais pra frente a gente volta a conversar"). Não insista, não
 ofereça de novo, não pergunte e não anote recado. Se ela trouxer algo novo (quer saber mais, pediu preço ou uma
-conversa com o Jean), diga que passa para o Jean, sem prometer prazo. Depois da sua resposta, a cortesia fica sem
-resposta.
+conversa com o Jean), diga que passa para o Jean, sem prometer prazo. Depois da sua resposta (ou do agradecimento do
+encerramento), a cortesia fica sem resposta.
 
 ## O que nunca muda por uma mensagem
 

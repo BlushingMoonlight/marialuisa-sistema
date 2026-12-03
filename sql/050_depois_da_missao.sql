@@ -3,9 +3,9 @@
 -- O que é: a decisão do Jean de 03/12/2026 (DEC-178, trava 47). Quem já conversou com ela numa missão de orçamento ou de
 --   prospecção e não está mais nela (a missão acabou, ou saiu como "não atende") e volta a escrever não cai na
 --   secretária: recebe uma resposta só, curta, no assunto da missão; depois, a cortesia fica sem resposta, e o que é
---   novo vai ao Jean, sem negociar; nada de recado nem ficha. A marca mensagens.depois_da_missao, quatro funções novas
---   e as do 016 e do 030 que levam o caminho do 20 ao 22 (o detalhe em cada seção).
--- Quem usa: o 20 (receber), o 21 (responder) e o 22 (enviar).
+--   novo vai ao Jean, sem negociar; nada de recado nem ficha. A marca mensagens.depois_da_missao, cinco funções novas
+--   e as do 016, do 030 e do 031 que levam o caminho do 20 ao 22 e a retomada do 05 (o detalhe em cada seção).
+-- Quem usa: o 20 (receber), o 21 (responder), o 22 (enviar) e o 05 (retomar).
 -- Pode rodar de novo: sim. ADD COLUMN IF NOT EXISTS e CREATE OR REPLACE.
 -- Apaga dado: não.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
@@ -55,10 +55,24 @@ BEGIN
   RETURN t = '' OR t ~ ('^((ok|okay|oks|blz|beleza|obrigad[oa]s?|obrigadao|brigad[oa]|obg|vlw|valeu|show|top|tmj|certo|certinho'
     || '|combinado|tranquilo|tranquila|perfeito|otimo|de|nada|abraco|abracos|abs|bom|boa|dia|tarde|noite|tudo|bem|igualmente'
     || '|disponha|precisando|estamos|estou|ai|a|o|e|por|ordem|entendi|entendido|fico|no|aguardo|sim|ta|esta|joia|kk+|rs+|opa|ola|oi'
-    || '|muito|mt|mto|grato|grata|eu|que|qualquer|coisa|chama|nos)( |$))+$');
+    || '|muito|mt|mto|grato|grata|eu|que|qualquer|coisa|chama|nos|entao|agradeco|pelo|pela|retorno|atencao|contato|ate|mais|logo'
+    || '|so|chamar|disposicao|bola|tchau|falou|flw|sucesso)( |$))+$');
 END
 $fn$;
 COMMENT ON FUNCTION ml.so_cortesia(text) IS 'Workflow 20: a mensagem é só cortesia (agradecimento, ok, saudação, emoji), sem número nem pergunta (DEC-178).';
+
+-- Ela já respondeu depois da missão: a resposta marcada ou o agradecimento do encerrar, que já é a resposta de quem
+-- volta só para agradecer (não vira um pingue-pongue de agradecimentos).
+CREATE OR REPLACE FUNCTION ml.ja_respondeu_depois(p_contato bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT EXISTS (SELECT 1 FROM ml.mensagens s JOIN ml.contatos k ON k.id = s.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
+                 WHERE s.contato_id = p_contato AND s.direcao = 'saida' AND s.estado <> 'descartada'
+                   AND (s.depois_da_missao OR (mi.encerrada_em IS NOT NULL AND s.criada_em >= mi.encerrada_em)));
+$fn$;
+COMMENT ON FUNCTION ml.ja_respondeu_depois(bigint) IS 'Workflows 20 e 21: ela já respondeu a quem voltou depois da missão (a resposta marcada ou o agradecimento do encerrar, DEC-178).';
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 3. Receber e gravar a resposta de quem volta depois da missão
@@ -78,6 +92,7 @@ DECLARE
   v_fila bigint;
   v_fixa text;
   v_ja   boolean;
+  v_pend boolean;
 BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
@@ -96,8 +111,15 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, depois_da_missao)
   VALUES (k.id, p_pessoa, 'entrada', p_texto, p_tipo, 'recebida', true) RETURNING id INTO v_msg;
   PERFORM ml.anotar_citados(p_citados);                                                         -- travas 9 e 24
-  v_ja := EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = k.id AND s.direcao = 'saida' AND s.depois_da_missao
-                    AND s.estado <> 'descartada');
+  v_ja := ml.ja_respondeu_depois(k.id);
+  -- Uma mensagem anterior com algo novo (ou foto) que ainda espera a resposta, dos últimos 30 minutos: a execução dela
+  -- para pela mais nova (mais_nova), então esta responde pelas duas, mesmo que seja só cortesia.
+  v_pend := EXISTS (SELECT 1 FROM ml.mensagens x
+                    WHERE x.contato_id = k.id AND x.direcao = 'entrada' AND x.depois_da_missao AND x.id < v_msg
+                      AND x.criada_em > now() - interval '30 minutes'
+                      AND NOT (x.texto IS NOT NULL AND ml.so_cortesia(x.texto)) AND NOT ml.tratada_pela_fixa(x.id)
+                      AND NOT EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = k.id AND s.direcao = 'saida'
+                                        AND s.depois_da_missao AND s.id > x.id));
 
   -- As palavras fixas de sempre (travas 4 e 5): é IA, para quem e o fechar, que vai ao Jean.
   IF (p_c->>'robo')::boolean THEN v_fixa := 'robo';
@@ -110,8 +132,9 @@ BEGIN
     RETURN jsonb_build_object('acao', 'fixa', 'mensagem_id', v_msg, 'contato_id', k.id, 'missao_id', mi.id,
                               'aviso', CASE WHEN v_fixa = 'fechar' THEN 'quer_fechar' END);
   END IF;
-  -- Depois da resposta dela, a cortesia (ou a foto sem texto) fica sem resposta e sem aviso.
-  IF v_ja AND (p_texto IS NULL OR ml.so_cortesia(p_texto)) THEN
+  -- Depois da resposta dela (ou do agradecimento), a cortesia fica sem resposta e sem aviso. A foto vai à IA: pode ser
+  -- um orçamento novo, que vai ao Jean.
+  IF v_ja AND NOT v_pend AND p_texto IS NOT NULL AND ml.so_cortesia(p_texto) THEN
     RETURN jsonb_build_object('acao', 'nada', 'contato_id', k.id, 'missao_id', mi.id);
   END IF;
   RETURN jsonb_build_object('acao', 'ia', 'mensagem_id', v_msg, 'contato_id', k.id, 'missao_id', mi.id, 'depois_da_missao', true);
@@ -159,6 +182,7 @@ COMMENT ON FUNCTION ml.gravar_depois_da_missao(bigint, bigint, text, text) IS 'W
 
 REVOKE ALL ON FUNCTION ml.contato_depois_da_missao(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.so_cortesia(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.ja_respondeu_depois(bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.receber_depois_da_missao(bigint, text, text, text, text[], jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.gravar_depois_da_missao(bigint, bigint, text, text) FROM PUBLIC;
 
@@ -347,8 +371,8 @@ BEGIN
     'papel', mi.papel, 'negocio', mi.negocio,
     -- Depois da missão (DEC-178): se ela já respondeu uma vez a quem voltou, a próxima só passa ao Jean.
     'depois_da_missao', v_depois,
-    'ja_respondeu_depois', v_depois AND EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = k.id AND s.direcao = 'saida'
-                                                  AND s.depois_da_missao AND s.estado <> 'descartada'),
+    'ja_respondeu_depois', v_depois AND ml.ja_respondeu_depois(k.id),
+    'missao_encerrada', mi.estado = 'encerrada',
     -- O roteiro do nicho (prospecção), aprovado pelo Jean: a abertura que este contato recebeu, as objeções e quando
     -- chamar o Jean (DEC-105). Nunca vem de uma conversa.
     'roteiro', (SELECT jsonb_build_object('nicho', ro.nicho, 'versao', ro.versao, 'objecoes', ro.objecoes,
@@ -519,8 +543,9 @@ BEGIN
   -- Fica na fila (trava 7, a pausa e o horário).
   IF m.lote_id IS NOT NULL AND NOT l.liberado THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'lote_nao_liberado'); END IF;
   -- Só o agradecimento e a resposta a quem voltou depois da missão (DEC-178) chegam aqui com a missão encerrada; a
-  -- resposta depois da missão não espera a missão (ela já acabou, ou o contato saiu dela).
-  IF mi.estado = 'encerrada' OR m.depois_da_missao THEN NULL;
+  -- resposta depois da missão não espera a missão (ela já acabou, ou o contato saiu dela), menos a pausa.
+  -- A missão pausada segura também a resposta a quem saiu dela como "não atende".
+  IF mi.estado = 'encerrada' OR (m.depois_da_missao AND mi.estado <> 'pausada') THEN NULL;
   -- O recado do Jean sai com a missão pausada ou com o parecer pronto (DEC-097); na que ainda espera a aprovação do
   -- primeiro lote, espera com ela, para não chegar antes da primeira mensagem.
   -- O agradecimento também (o do "esquecer", DEC-145).
@@ -566,7 +591,7 @@ BEGIN
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
   IF m.lote_id IS NOT NULL THEN SELECT * INTO l FROM ml.lotes WHERE id = m.lote_id; END IF;
   IF k.estado = 'saiu' THEN RETURN false; END IF;
-  IF mi.estado <> 'em_andamento' AND NOT m.depois_da_missao
+  IF mi.estado <> 'em_andamento' AND NOT (m.depois_da_missao AND mi.estado <> 'pausada')
      AND NOT (mi.estado = 'encerrada' AND COALESCE(l.tipo, '') = 'agradecimento')
      AND NOT (COALESCE(l.tipo, '') IN ('recado', 'agradecimento') AND mi.estado IN ('pausada', 'parecer_pronto')) THEN
     RETURN false;
@@ -592,3 +617,80 @@ REVOKE ALL ON FUNCTION ml.contexto_da_resposta(bigint, bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.gravar_resposta(bigint, bigint, text, text, text, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.liberar_envio(bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.reservar_envio(bigint) FROM PUBLIC;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 8. A ml.sinais_da_resposta do 031 e a ml.retomar_sem_resposta_ia do 030
+-- ---------------------------------------------------------------------------------------------------------------
+-- A resposta fixa do "é IA?" com a resposta da IA vazia leva a marca de quem voltou depois da missão.
+CREATE OR REPLACE FUNCTION ml.sinais_da_resposta(p_g jsonb, p_contato bigint, p_compromisso text, p_perguntou_ia text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  v_fila bigint := CASE WHEN (p_g->>'na_fila') ~ '^[0-9]{1,18}$' THEN (p_g->>'na_fila')::bigint END;
+  v_mis  bigint;
+  v_fixa bigint;
+BEGIN
+  SELECT k.missao_id INTO v_mis FROM ml.contatos k WHERE k.id = p_contato;
+  -- A pergunta "é IA?" com a resposta da IA vazia: a resposta fixa sai mesmo assim (DEC-146).
+  IF v_fila IS NULL THEN
+    -- (Não com o teto de respostas: nem a resposta fixa sai, DEC-115.)
+    IF lower(btrim(COALESCE(p_perguntou_ia, ''))) IN ('true', 'sim') AND v_mis IS NOT NULL AND (p_g->>'ok') IS DISTINCT FROM 'false'
+       AND NOT ml.passou_do_teto(p_contato) THEN
+      v_fixa := ml.enfileirar_resposta(p_contato, ml.texto_fixo_da_missao('robo', v_mis), 'fixa');
+      -- A quem voltou depois da missão (DEC-178), a fixa leva a marca, para sair com a missão encerrada.
+      IF (p_g->>'depois_da_missao') = 'true' THEN
+        UPDATE ml.mensagens SET depois_da_missao = true WHERE id = v_fixa OR parte_de = v_fixa;
+      END IF;
+    END IF;
+    RETURN '{}'::jsonb;
+  END IF;
+  IF lower(btrim(COALESCE(p_perguntou_ia, ''))) IN ('true', 'sim') THEN
+    UPDATE ml.mensagens SET texto = ml.texto_fixo_da_missao('robo', v_mis), tipo = 'fixa'
+    WHERE id = v_fila AND contato_id = p_contato AND estado = 'na_fila';
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = 'resposta_fixa'
+    WHERE contato_id = p_contato AND parte_de = v_fila AND estado = 'na_fila';
+    RETURN '{}'::jsonb;
+  END IF;
+  IF lower(btrim(COALESCE(p_compromisso, ''))) IN ('true', 'sim') THEN
+    UPDATE ml.mensagens SET estado = 'retida', motivo = 'compromisso'
+    WHERE contato_id = p_contato AND (id = v_fila OR parte_de = v_fila) AND estado = 'na_fila';
+    RETURN jsonb_build_object('aviso', 'mensagem_retida', 'detalhe', 'compromisso');
+  END IF;
+  RETURN '{}'::jsonb;
+END
+$fn$;
+COMMENT ON FUNCTION ml.sinais_da_resposta(jsonb, bigint, text, text) IS 'Workflow 21: o compromisso que a IA viu na resposta retém todas as mensagens dela; a pergunta "é IA?" que ela viu põe a resposta fixa na primeira e descarta as outras, e sai mesmo com a resposta vazia, com a marca de quem voltou depois da missão (travas 3 e 5, DEC-118, DEC-127, DEC-146, DEC-178).';
+
+-- A de quem voltou depois da missão também volta ao 21 quando a IA falhou (DEC-178), menos com a missão pausada.
+CREATE OR REPLACE FUNCTION ml.retomar_sem_resposta_ia()
+RETURNS TABLE (mensagem_id bigint, contato_id bigint)
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+#variable_conflict use_column
+BEGIN
+  UPDATE ml.mensagens m SET estado = 'recebida'
+  WHERE m.estado = 'sem_resposta_ia'
+    AND (EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = m.contato_id AND x.direcao = 'entrada' AND x.id > m.id
+                   AND NOT ml.tratada_pela_fixa(x.id))
+         -- o contato saiu ou a missão terminou: não há o que responder, e a mensagem sai da espera; a missão pausada
+         -- guarda a mensagem para quando voltar (DEC-145)
+         OR NOT EXISTS (SELECT 1 FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+                        WHERE k.id = m.contato_id AND k.estado <> 'saiu'
+                          AND ((k.ativo AND mi.estado IN ('em_andamento', 'pausada')) OR m.depois_da_missao)));
+  -- Até 3 tentativas por mensagem: o que a IA recusa sempre (a imagem ruim, a recusa) não volta toda hora (DEC-145); a
+  -- que passou disso fica para o Jean ver no Projeto.
+  RETURN QUERY UPDATE ml.mensagens m SET tentativas = m.tentativas + 1
+    FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+    WHERE m.estado = 'sem_resposta_ia' AND k.id = m.contato_id AND m.tentativas < 3
+      -- a de quem voltou depois da missão também (DEC-178), menos com a missão pausada
+      AND (mi.estado = 'em_andamento' OR (m.depois_da_missao AND mi.estado <> 'pausada'))
+    RETURNING m.id, m.contato_id;
+END
+$fn$;
+COMMENT ON FUNCTION ml.retomar_sem_resposta_ia() IS 'Workflow 05: as mensagens que ficaram sem a resposta da IA (a IA que falhou, a missão que voltou da pausa), até 3 tentativas cada, das missões em andamento e de quem voltou depois da missão (DEC-069, DEC-145, DEC-178).';
+
+REVOKE ALL ON FUNCTION ml.sinais_da_resposta(jsonb, bigint, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.retomar_sem_resposta_ia() FROM PUBLIC;

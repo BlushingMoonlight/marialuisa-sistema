@@ -19,7 +19,11 @@ guarda da missão:
   com as palavras dela, variando a frase. A IA escreve com a conversa da missão, por uma regra do 21 que vale acima do
   manual e do briefing: não pergunta, não negocia, não pede preço nem desconto.
 - **Depois, a cortesia fica sem resposta:** "blz", "ok", "obrigado", um joinha não vão à IA (`ml.so_cortesia`) nem
-  avisam o Jean. O que a lista não reconhece vai à IA, que deixa a resposta vazia se for só cortesia.
+  avisam o Jean. O que a lista não reconhece vai à IA, que deixa a resposta vazia se for só cortesia. O agradecimento
+  do encerrar já conta como a resposta dela (`ml.ja_respondeu_depois`): o "obrigado" de volta fica sem resposta, sem
+  pingue-pongue. A cortesia que chega logo depois de algo novo ainda sem resposta (até 30 minutos) vai à IA, que
+  responde pelas duas: senão o novo se perderia, porque a execução dele para pela mensagem mais nova.
+- **A foto vai à IA:** uma foto ou um print pode ser um orçamento novo; a IA olha e, se for, passa ao Jean.
 - **O que é novo vai ao Jean:** um preço novo, uma proposta, um "fechou?" ou uma pergunta que só ele resolve; ela diz
   que passa para ele, sem negociar e sem prometer prazo, e o Jean recebe "Um contato voltou depois da missão", na hora.
   O fechar com as palavras fixas (o pix, "quero fechar") é a resposta fixa de sempre, com o aviso "quer fechar".
@@ -29,10 +33,13 @@ guarda da missão:
 - **Como:** a marca `mensagens.depois_da_missao` e o caminho do 20 ao 22 (`sql/050`): a `ml.receber_mensagem` manda
   quem voltou à `ml.receber_depois_da_missao` antes da secretária; a `ml.gravar_resposta` passa a resposta à
   `ml.gravar_depois_da_missao`; a `ml.liberar_envio` e a `ml.reservar_envio` deixam essa resposta sair com a missão
-  encerrada. A saída, a lista dos que ela não responde, o teto de respostas e as palavras fixas valem como sempre
-  (trava 47).
-- **Risco aceito:** se a IA falhar nessa resposta, a mensagem fica sem resposta (a retomada do 05 só olha as missões em
-  andamento); o Jean vê a conversa na "Ler conversa".
+  encerrada; a resposta fixa do "é IA?" leva a marca (`ml.sinais_da_resposta`); se a IA falhar, o 05 retoma a mensagem
+  como as outras (`ml.retomar_sem_resposta_ia`). A saída, a lista dos que ela não responde, o teto de respostas e as
+  palavras fixas valem como sempre (trava 47).
+- **Quem saiu como "não atende" de uma missão que segue:** a regra do 21 tem uma frase própria (a conversa com ele
+  acabou, a missão seguiu com outros); com a missão pausada, a resposta espera a missão voltar, como tudo dela.
+- **A mensagem que chega entre o encerrar com agradecimento e o envio dele** ainda encontra o contato na missão e é
+  guardada sem resposta, como antes desta decisão; a janela é de minutos.
 
 ## DEC-177 — A abertura não precisa mais dizer como sair
 
