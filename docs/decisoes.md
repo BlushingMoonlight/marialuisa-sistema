@@ -17,7 +17,10 @@ Sem a ordem, não pede. Aceitar um valor, fechar e o valor final continuam do Je
 
 03/12/2026. Resposta do Jean à Q-062 (a sugestão). Ela não manda e-mail. No RXSync, "te passo o link por aqui mesmo",
 e o link vai na conversa. Na AVX, que não tem link, ela anota o e-mail (na ficha, no próximo passo, ou no recado, na
-secretária) e diz "passo pro Jean te mandar", sem prazo. Está no `manuais/vendas.md` e nos manuais dos dois negócios.
+secretária) e diz "passo pro Jean te mandar", sem prazo. Pedir por e-mail é sinal de interesse: o contato vira lead, e
+o e-mail vai ao Jean na ficha de passagem, no próximo passo (DEC-137), pelo mesmo aviso de sempre; na secretária, com
+quem não chegou por indicação, vai no recado. Está no `manuais/vendas.md`, nos manuais dos dois negócios, nas regras
+do 21 e na trava 32.
 
 ## DEC-157 — A frase sobre o Jean uma vez, e os dois horários depois do interesse
 
@@ -36,7 +39,9 @@ secretária) e diz "passo pro Jean te mandar", sem prazo. Está no `manuais/vend
 que escreve "senhor", "senhora" ou "prezado" (em qualquer mensagem dele na conversa de agora), o acabamento do 21 não
 troca "estou" por "tô", "está" por "tá" nem "para o" por "pro", e não começa nenhuma mensagem com minúscula. O resto
 continua: o "pra", as trocas das palavras duras, a quebra da mensagem longa e o fim sem ponto final. A IA recebe a
-mesma regra. O bloco do acabamento continua o mesmo nos quatro nós (no 17, o relato ao Jean nunca é formal), e o
+mesma regra. Vale só a lista do Jean: "Sr.", "doutor" e "Vossa Senhoria" não contam; "formal" com negação no `tom`
+("nada formal", "sem formalidade", "informal") e as expressões "Nossa Senhora", "sim senhor" e "meu senhor" também
+não. O acabamento só deixa de trocar: se a IA escrever "tô" no formal, a regra dela é o que segura. O bloco do acabamento continua o mesmo nos quatro nós (no 17, o relato ao Jean nunca é formal), e o
 `testes/n8n/tom.mjs` confere.
 
 ## DEC-155 — O joinha é o sim fraco

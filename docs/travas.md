@@ -86,7 +86,7 @@ com a missão em andamento e todas as outras travas (a `ml.e_resposta`: fora de 
 contato; DEC-093), como a confirmação do opt-out, que responde na hora a um pedido da pessoa. O Jean muda a janela de
 uma missão pelo comando 19 (DEC-094). O teste `18_janela_e_digitando.sql` confere.
 
-**3. Nunca fechar, aceitar valor nem pagar** (DEC-002, DEC-019). A IA das conversas não tem ferramentas: não paga, não
+**3. Nunca fechar, aceitar valor nem pagar** (DEC-002, DEC-019). Pedir desconto, no orçamento, só por ordem do briefing, uma vez, sem citar valor nem faixa (DEC-159): essa regra vale só pelo manual e pelas regras da IA, sem conferência no código; aceitar o valor continua retido abaixo. A IA das conversas não tem ferramentas: não paga, não
 assina, não acessa nada. A conferência de saída retém mensagem com palavra de fechamento ou pagamento (valor aceito,
 "fechado então", "pode fechar", Pix, dados bancários) e avisa o Jean. Quando o contato quer fechar, as palavras fixas o pegam
 antes da IA e a resposta é fixa (vai confirmar e volta a falar); desde a DEC-146, só o pedido dirigido a ela ("pode
@@ -130,7 +130,7 @@ símbolos (⌚ ⏰ ™ © ® ‼); o 17 e o 30 tiram o emoji do que vai ao Jean.
 nas instruções do Projeto. O teste `26_emojis_e_sinais.sql` confere. **O guia de tom** (DEC-127) não afrouxa nada:
 na resposta da IA, a limpeza tira também o asterisco, a lista, o "Claro!" do começo, o "fico à disposição" do fim e o
 ponto final (`ml.limpar_tom`; o texto do Jean sai como ele aprovou), e a conferência continua retendo o emoji, também
-na resposta separada vista inteira; a parte retida segura as outras (o teste `32_tom.sql` confere).
+na resposta separada vista inteira; a parte retida segura as outras (o teste `32_tom.sql` confere). O acabamento do 21 (DEC-143) só troca palavras e quebra mensagens; no registro formal (o `tom` formal do briefing, ou o contato que escreve "senhor", "senhora" ou "prezado"), fica sem o "tô", o "tá", o "pro" e a minúscula (DEC-156; o `testes/n8n/tom.mjs` confere).
 
 **7. Nada sai antes do briefing fechado** (DEC-004, DEC-031). O "criar missão" só aceita briefing com todos os
 campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. Com "aprovar antes", cada lote nasce
@@ -379,7 +379,7 @@ serviço publicamente (DEC-103), com a origem e a base legal (trava 18).
 **32. Ninguém promete nem marca pelo Jean** (DEC-091). Na prospecção e na secretária, ela não promete preço, prazo,
 presença nem retorno que não esteja no manual, e não marca nada: pelo WhatsApp, o pedido de horário vira recado, e
 quem marca é o Jean, no Projeto (DEC-114). Na prospecção, ela só oferece os horários que o Jean deixou no "pode dizer"
-do briefing, e o lead que aceita um vai ao Jean com a ficha de passagem; quem confirma é ele (DEC-128, DEC-137). O lead e o recado vão ao Jean, que segue. A conferência de saída continua retendo fechar e pagar (trava 3).
+do briefing, só depois de um sinal de interesse e nunca a quem só pediu o link (DEC-157), e o lead que aceita um vai ao Jean com a ficha de passagem; quem confirma é ele (DEC-128, DEC-137). O lead e o recado vão ao Jean, que segue. Ela não manda e-mail: na AVX, o e-mail que a pessoa pede vai ao Jean na ficha (o contato vira lead, com o e-mail no próximo passo) ou no recado, e ela diz "passo pro Jean te mandar", sem prazo (DEC-158). A conferência de saída continua retendo fechar e pagar (trava 3).
 
 **33. A secretária não abre a vida do Jean** (DEC-091, DEC-102, DEC-114). O n8n dela não tem Google: a agenda do Jean
 só passa pelo conector dele, no Projeto, e nada dela chega ao n8n, à IA das conversas nem ao contato. Do Jean, ela diz só o que está no "pode dizer" da secretária; a conferência de saída retém os dados dele

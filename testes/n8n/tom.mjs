@@ -110,8 +110,11 @@ caso('o registro formal (DEC-156): sem "tô", "tá", "pro" nem minúscula; o res
   assert.equal(roda({ briefing: { tom: 'Bem formal, é um médico' }, conversa: [] }, 'Estou vendo.'), 'Estou vendo');
   assert.equal(roda({ briefing: { tom: 'direto' }, conversa: [{ de: 'contato', texto: 'Prezada, boa tarde' }] }, 'Estou vendo.'), 'Estou vendo');
   assert.equal(roda({ briefing: {}, conversa: [{ de: 'contato', texto: 'O senhor Jean pode ligar?' }] }, 'Está certo.'), 'Está certo');
-  // "Informal", "senhorio" e o "senhor" que ela mesma escreveu não contam.
-  assert.equal(roda({ briefing: { tom: 'informal' }, conversa: [{ de: 'voce', texto: 'O senhor prefere?' }, { de: 'contato', texto: 'falei com o senhorio' }] }, 'Estou vendo.').toLowerCase(), 'tô vendo');
+  // O que não conta: "informal", a negação, "semi-formal", "senhorio", "Nossa Senhora", "sim senhor" e o "senhor" dela.
+  const informal = (tom, conversa = []) => assert.equal(roda({ briefing: { tom }, conversa }, 'Estou vendo.').toLowerCase(), 'tô vendo', tom + JSON.stringify(conversa));
+  for (const tom of ['informal', 'nada formal', 'sem formalidade', 'não precisa ser formal', 'descontraído, não formal', 'semi-formal']) informal(tom);
+  informal('direto', [{ de: 'voce', texto: 'O senhor prefere?' }]);
+  for (const texto of ['falei com o senhorio', 'Nossa Senhora, que caro', 'sim senhor!', 'meu senhor do céu']) informal('', [{ de: 'contato', texto }]);
   assert.match(w21.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode, /fique no registro dele: sem "tô", "tá" nem "pro"/);
 });
 caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários depois do interesse, o e-mail e o desconto', () => {
@@ -122,7 +125,9 @@ caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários 
   const man = f => fs.readFileSync('manuais/' + f, 'utf8');
   assert.match(man('negocio_avx.md'), /que cuida pessoalmente de cada projeto/);
   assert.ok(!/cuida pessoalmente da implantação/.test(man('negocio_avx.md')), 'a frase do RXSync na AVX');
-  assert.match(man('negocio_avx.md'), /passo\s+pro Jean te mandar", sem prazo/);
+  assert.match(man('negocio_avx.md'), /passo\s+pro Jean te mandar"/);
+  assert.match(man('negocio_avx.md'), /o contato vira lead, e o e-mail vai\s+na ficha/);
+  assert.equal((js.match(/Na AVX, quem pede para receber por e-mail vira lead \(DEC-158\)/g) || []).length, 2, 'a regra do e-mail na prospecção e na secretária');
   assert.match(man('negocio_rxsync.md'), /te passo o link por aqui mesmo/);
   assert.match(man('orcamento.md'), /sem citar valor nem faixa/);
   assert.ok(!/cuida pessoalmente/.test(man('prospeccao.md')), 'o exemplo da prospecção repete a frase do Jean');

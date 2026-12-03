@@ -182,7 +182,7 @@ flowchart TD
 - **A condução** (DEC-104, DEC-128): ela segue o manual de vendas e o do negócio, que a IA lê junto com o de
   prospecção: descobre pouco e bem antes do preço (o gatilho, a dor em número, quem mais decide, a faixa de orçamento),
   diz o preço oficial só da tabela e termina num próximo passo com dia e hora, oferecendo dois dos horários que o Jean
-  deixou no briefing. Quem confirma a reunião é ele, com a ficha de passagem (DEC-137, trava 32). A conferência de
+  deixou no briefing, só depois de um sinal de interesse e nunca a quem só pediu o link (DEC-157). Quem confirma a reunião é ele, com a ficha de passagem (DEC-137, trava 32). Na AVX, quem pede para receber por e-mail vira lead, e o e-mail vai na ficha, no próximo passo; ela não manda e-mail (DEC-158). A conferência de
   venda retém o preço fora da tabela, o desconto e o valor da AVX (trava 42). A IA nunca rebaixa um lead.
 - **O aviso do lead** vai ao Jean pelo nome da missão (DEC-106), sem texto da conversa; segue a preferência de aviso
   da missão (DEC-088). O texto da conversa fica na "Ler conversa", marcado como texto de terceiro (trava 23).
