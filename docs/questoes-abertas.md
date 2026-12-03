@@ -17,9 +17,9 @@ Próximo número livre: **Q-103**.
 Os quatro mecanismos pedidos em 03/12/2026, com o fluxo em [mecanismos.md](fluxo/mecanismos.md). Cada um só é
 construído depois da resposta.
 
-### Q-091 — A agenda real: a exceção na trava 40 (sem Google no n8n)
+### Q-091 — A agenda real: a exceção nas travas 40 e 33 e na DEC-114, e onde fica o endereço
 
-**Sugestão:** um workflow só lê o endereço secreto da agenda no formato iCal, sem credencial do Google nem OAuth; o endereço fica numa variável nova do servidor, fora do git e do banco; o ADR 0009 do `saas-standards` ganha a exceção, pelo orquestrador, antes do código.
+**Sugestão:** um workflow só lê o endereço secreto da agenda no formato iCal, sem credencial do Google nem OAuth, e guarda só o começo e o fim dos ocupados, que nunca chegam à IA das conversas nem ao lead; o endereço fica numa credencial do n8n (pelo nome e pelo id, DEC-079), e não numa variável do servidor, que a trava 26 limita às três de hoje; o ADR 0009 do `saas-standards` ganha a exceção, pelo orquestrador, antes do código, e as travas 32, 33 e 40 mudam no mesmo PR.
 
 ### Q-092 — A agenda real: o que se guarda e de quanto em quanto tempo
 
@@ -51,7 +51,7 @@ construído depois da resposta.
 
 ### Q-099 — Quem decide: como achar o CNPJ
 
-**Sugestão:** o site da empresa, depois a pesquisa com o nome e a cidade; só vale com os dígitos verificadores certos e o nome e a cidade da Receita batendo com a busca.
+**Sugestão:** só pela SerpAPI (o 08), com o nome, a cidade e "CNPJ", lendo o trecho do resultado (abrir o site da empresa exigiria liberar qualquer endereço, o que a trava 26 não permite); só vale com os dígitos verificadores certos e o nome e a cidade da Receita batendo com a busca.
 
 ### Q-100 — Quem decide: a API
 
@@ -59,7 +59,7 @@ construído depois da resposta.
 
 ### Q-101 — Quem decide: o que guardar e o limite da LGPD
 
-**Sugestão:** só o primeiro nome e a qualificação de um sócio administrador, nunca o CPF, a idade nem a lista dos sócios; nada no MEI e no empresário individual; a origem e o legítimo interesse registrados, com o teste de balanceamento escrito antes de ligar.
+**Sugestão:** só o primeiro nome e a qualificação de um sócio administrador, nunca o CPF, a idade nem a lista dos sócios; nada no MEI, no empresário individual nem na sociedade de um sócio só (em que a empresa e a pessoa se confundem); a origem e o legítimo interesse registrados, com o teste de balanceamento escrito antes de ligar.
 
 ### Q-102 — Quem decide: como usar o nome e o CNAE
 
