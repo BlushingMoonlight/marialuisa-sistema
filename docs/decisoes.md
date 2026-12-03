@@ -18,20 +18,32 @@ confirmação, como se nunca tivesse existido: o do lote, o das ordens que esper
   do 30 (`lote_para_aprovar`) diz a missão e o número do lote ("tem um lote esperando a sua aprovação (o lote 41)").
   O 11 recebe `lote_id` e `decisao`; a `ml.aprovar_lote(bigint, text)` só libera o lote que espera, uma vez, e recusa o
   resto com `lote_invalido` (no lugar do `codigo_errado`). Pelo WhatsApp, o 17 só aceita um lote que está nos
-  `lotes_esperando`, e o "pode" diz de que missão ("Aprovo o lote do orçamento das placas. Pode?"). A trava 7 foi
-  reescrita.
+  `lotes_esperando`, e o "pode" diz o número e a missão ("Aprovo o lote 41, do orçamento das placas. Pode?"). A
+  trava 7 foi reescrita.
 - **O "esquecer" é um comando como os outros.** Pelo WhatsApp, a ordem mostra o que vai ser apagado e espera o "pode";
   confirmada, o 17 manda ao 54 o "apagar" com os campos da ordem. Pelo Projeto, o "ver" do 54 só confere e devolve ao
   Projeto o que vai ser apagado (`ml.conferir_esquecer`, sem guardar nada), e o "apagar" é outra chamada, depois de o
   Jean ver e dizer que sim, com a aprovação dele no app (`ml.esquecer`, que confere tudo de novo). O aviso "esqueci"
   continua. A trava 43 passa a ser "esquecer alguém só depois de o Jean ver o que vai ser apagado".
+- **O "apagar" leva o final do número.** Junto com o `contato_id`, o "apagar" leva o `final` (os 4 últimos dígitos) que
+  o "ver" mostrou; a `ml.esquecer` confere e recusa o que não bate (`contato_nao_confere`). Pelo WhatsApp, a ordem
+  guarda o final e o leva ao 54. O nome que o "ver" devolve vem marcado como texto de terceiro. Depois de apagar, a
+  ordem de esquecer usada fica só com `{"feito": true}`, sem o agradecimento nem o final.
+- **Risco aceito.** Pelo Projeto, o servidor não sabe se o Jean viu antes: o "ver antes" do lote e do esquecer vem do
+  manual do Projeto, e a barreira é a aprovação dele no app a cada uso do `execute_workflow` (trava 25). O final do
+  número evita apagar o contato errado por um número trocado, mas não é segredo e não prova que ele viu. As travas 7 e
+  43 dizem isso. Pelo WhatsApp, o esquecer aceita o sim fraco como os outros comandos; a Q-077 pergunta se ele deve
+  exigir o sim forte.
 - **O que saiu:** a `ml.esquecer_pelo_codigo`, a `ml.confirmar_ordem` antiga, a `ml.aprovar_lote` pelo código e a
   `ml.novo_codigo_lote`; o código nas ordens (`ml.criar_ordem_pendente` devolve só o ok) e a ordem de esquecer à parte
   pedida pelo Projeto; os "três códigos errados" (`codigo_bloqueado`, DEC-148) e os motivos `codigo_errado`,
   `codigo_invalido` e `codigo_vencido`; o aviso `esquecer_pedido` do 30; o código de 6 dígitos que o 17 tirava do fim do
   "pode"; os textos, os manuais, as travas e os testes que falavam deles (o `testes/banco/08_ordens.sql` saiu).
-- **As colunas `ml.lotes.codigo` e `ml.ordens_pendentes.codigo`** ficam vazias e sem uso: o `sql/002`, que roda de novo
-  a cada publicação, ainda as cita, e um arquivo aplicado nunca é editado (como a `creditos_usd` do `sql/037`).
+- **As colunas `ml.lotes.codigo` e `ml.ordens_pendentes.codigo`** ficam vazias e sem uso, sem NOT NULL nem UNIQUE.
+  Em produção, um arquivo aplicado não roda de novo; mas a regra é que todo arquivo pode rodar de novo (os testes
+  aplicam todos duas vezes), e o `sql/002` tem o `COMMENT ON COLUMN` das duas colunas (o do `codigo`, nas linhas 133 e
+  152), que falharia sem elas. O `sql/002` não se edita, porque um arquivo aplicado nunca é editado (como a
+  `creditos_usd` do `sql/037`).
 - **Apaga dado em produção** (`sql/043`, precisa do ok do Jean antes do Merge): o código de cada lote; o código de cada
   ordem do último dia; as ordens de esquecer pedidas pelo Projeto ainda guardadas; as linhas de `ml.comandos`
   recusadas por código; as linhas de `ml.avisos` do `esquecer_pedido` (só o evento, o canal e a hora). Nenhum dado de
@@ -2148,6 +2160,8 @@ grátis, sem cópia diária).
   projeto `ml`, ADR 0012, item 2).
 
 ## DEC-066 — O Projeto lê por um workflow de leitura do n8n dela, num conector só de leitura
+
+**Substituída em parte pela DEC-170:** a leitura dos lotes que esperam a aprovação vem pelo número, sem código nenhum.
 
 **Os números de hoje (DEC-150):** 10 comandos, nos workflows 10 a 16, 19, 50 e 54 (DEC-094, DEC-111, DEC-142), e 4 ferramentas na leitura do 18 (DEC-108, DEC-126).
 

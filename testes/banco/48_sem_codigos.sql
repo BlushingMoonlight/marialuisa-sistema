@@ -23,13 +23,21 @@ BEGIN
   ASSERT (SELECT codigo IS NULL FROM ml.lotes WHERE id = l), 'o lote nasceu com código';
   r := ml.aprovar_lote(l, 'aprovar');
   ASSERT (r->>'ok')::boolean AND (r->>'lote_id')::bigint = l, 'o lote não se aprovou pelo número: ' || r::text;
+  -- Só o lote que espera: o já decidido, o que nasceu liberado (sem "aprovar antes") e o vazio são recusados.
+  ASSERT ml.aprovar_lote(l, 'aprovar')->>'motivo' = 'lote_invalido', 'aprovou duas vezes';
+  ASSERT ml.aprovar_lote(NULL, 'aprovar')->>'motivo' = 'lote_invalido', 'aprovou o lote vazio';
+  r := ml.criar_missao('{"objetivo":"Orçamento sem aprovar","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+        jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Outra','numero','11 98765-' || '4802','numero_hmac',encode(sha256('semcod2'::bytea), 'hex'),'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
+  ASSERT ml.aprovar_lote((SELECT id FROM ml.lotes WHERE missao_id = (r->>'missao_id')::bigint), 'aprovar')->>'motivo' = 'lote_invalido', 'aprovou o lote que nasceu liberado';
   -- O esquecer: a ordem não guarda código, e o "pode" devolve os campos.
   r := ml.pedir_esquecer(jsonb_build_object('contato_id', k));
   ASSERT (r->>'ok')::boolean AND NOT r ? 'codigo', 'o pedido devolveu um código: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE codigo IS NOT NULL), 'uma ordem guardou código';
   r := ml.confirmar_ultima_ordem();
   ASSERT r->>'comando' = 'esquecer' AND (r->'campos'->>'contato_id')::bigint = k AND NOT r ? 'codigo', 'o pode: ' || r::text;
+  ASSERT r->'campos'->>'final' = '4801', 'a ordem não levou o final: ' || r::text;
   ASSERT (ml.esquecer(r->'campos')->>'ok')::boolean, 'não esqueceu pelo pode';
+  ASSERT (SELECT campos FROM ml.ordens_pendentes WHERE comando = 'esquecer' ORDER BY id DESC LIMIT 1) = '{"feito": true}'::jsonb, 'a ordem usada guardou dados';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE id = k), 'o contato ficou';
 END
 $t$;

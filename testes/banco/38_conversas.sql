@@ -81,7 +81,8 @@ BEGIN
   INSERT INTO ml.bloqueios (numero_hmac) VALUES (encode(sha256('conv3'::bytea), 'hex'));
   ASSERT ml.pedir_esquecer(jsonb_build_object('contato_id', s1, 'agradecer', true, 'mensagem', 'Obrigada'))->>'motivo' = 'agradecer_saiu', 'aceitou agradecer a quem saiu';
   PERFORM ml.encerrar_missao(m, 'pausar', false, NULL);
-  r := ml.esquecer(jsonb_build_object('contato_id', k, 'agradecer', true, 'mensagem', 'Obrigada pela atenção'));
+  r := ml.esquecer(jsonb_build_object('contato_id', k, 'final', (SELECT right(regexp_replace(numero, '\D', '', 'g'), 4) FROM ml.contatos WHERE id = k),
+                                      'agradecer', true, 'mensagem', 'Obrigada pela atenção'));
   ASSERT r->>'ok' = 'true', 'não esqueceu: ' || r::text;
   e1 := (SELECT id FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND estado = 'na_fila');
   ASSERT (ml.liberar_envio(e1)->>'liberar')::boolean, 'o agradecimento não sai com a missão pausada: ' || ml.liberar_envio(e1)::text;

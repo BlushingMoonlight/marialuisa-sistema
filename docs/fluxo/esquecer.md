@@ -13,8 +13,8 @@ missões (orçamento, prospecção e secretária), porque a pessoa pode estar em
   1. ele diz quem (o nome ou o final do número) e, se quiser, que ela não seja mais respondida ou que ela agradeça;
   2. ela mostra o que vai apagar: quem (com o final do número), em que missões, quantas mensagens, o combinado, os
      recados, a ficha, o parecer que cita a pessoa e se o número entra na lista dos que ela não responde;
-  3. ele diz "pode" (pelo WhatsApp, em 15 minutos) ou que sim (pelo Projeto, que manda o "apagar", com a aprovação
-     dele no app);
+  3. ele diz "pode" (pelo WhatsApp, em 15 minutos) ou que sim (pelo Projeto, que manda o "apagar" com o contato e o
+     final do número que viu, com a aprovação dele no app);
   4. ela apaga na hora e conta que apagou.
 - **Mensagens do Jean:** duas, pelo WhatsApp (o pedido e o "pode") ou pelo Projeto (o pedido e o sim).
 
@@ -25,12 +25,14 @@ flowchart TD
   B -->|Projeto| D["O 54, ver: ml.conferir_esquecer, sem guardar nada"]
   C --> E["ml.pedir_esquecer: confere e guarda a ordem, que espera o pode"]
   E --> F["O Jean vê no WhatsApp o que vai ser apagado"]
-  D --> F2["O Projeto mostra ao Jean o que vai ser apagado"]
+  D --> F2["O Projeto mostra ao Jean o que vai ser apagado (o nome marcado como texto de terceiro)"]
   F -->|pode, em 15 minutos| G["O 54, apagar: ml.esquecer confere de novo e apaga, uma vez só"]
-  F2 -->|o Jean diz que sim, com a aprovação no app| G
+  F2 -->|o Jean diz que sim: o contato e o final do número, com a aprovação no app| G
+  G -->|o final não bate| H2["Recusa: contato_nao_confere, nada é apagado"]
   F -->|nada, não, ou outra mensagem| H["Nada é apagado"]
   F2 -->|o Jean não diz que sim| H
   G --> I["Apaga as conversas e os dados em todas as missões com o mesmo número"]
+  I --> O["A ordem usada fica só com feito"]
   I --> J{"Agradecer?"}
   J -->|não| K["O contato sai na hora"]
   J -->|sim| L["Fica só o contato até o agradecimento sair; a limpeza apaga"]
@@ -59,7 +61,12 @@ novo, ela entra como qualquer pessoa nova, com a origem de novo.
 
 - Só depois de o Jean ver o que vai ser apagado, sem código nenhum (trava 43, DEC-170): pelo WhatsApp, com o "pode",
   em 15 minutos, uma vez só (a trava 29 aplicada a apagar); pelo Projeto, com o "apagar", que é outra chamada e pede a
-  aprovação dele no app a cada uso (trava 25). Um texto de terceiro lido no Projeto não aprova nada.
+  aprovação dele no app a cada uso (trava 25). Um texto de terceiro lido no Projeto não aprova nada: o nome que o
+  "ver" devolve vem marcado como texto de terceiro.
+- O "apagar" leva o `final` do número (os 4 últimos dígitos) junto com o contato; o banco confere e recusa o que não
+  bate (`contato_nao_confere`). Pelo WhatsApp, a ordem guarda o final e o leva ao 54.
+- **Risco aceito (DEC-170):** pelo Projeto, o servidor não sabe se o "ver" veio antes do "apagar"; o "ver antes" vem
+  do manual, e a barreira é a aprovação do Jean no app a cada uso. O final evita o contato trocado, mas não é segredo.
 - A `ml.esquecer` confere tudo de novo antes de apagar: a pessoa que já foi esquecida não é esquecida duas vezes.
 - Grupo não se esquece por aqui; agradecer e pôr na lista ao mesmo tempo não vale (quem vai para a lista não recebe
   mensagem).
@@ -71,11 +78,12 @@ novo, ela entra como qualquer pessoa nova, com a origem de novo.
 | Passo | Lê | Grava |
 | --- | --- | --- |
 | Ver (Projeto) | o contato, as missões com o mesmo número, as contagens | nada (só `comandos`, se recusar) |
-| Pedir (WhatsApp) | o contato, as missões com o mesmo número, as contagens | `ordens_pendentes` (o "esquecer", que espera o "pode") |
+| Pedir (WhatsApp) | o contato, as missões com o mesmo número, as contagens | `ordens_pendentes` (o "esquecer", com o contato e o final do número, que espera o "pode") |
 | Confirmar (WhatsApp) | a ordem que espera | `ordens_pendentes` (usada) |
-| Apagar | o contato e o número | apaga em `mensagens`, `campos_extraidos`, `recados`, `fichas_passagem`, `tetos_avisados`, `sem_numero_avisados`, `contatos`; muda `pareceres`, `missoes` (a que ficou sem ninguém); grava `nao_responder` (se ele pediu), `comandos` |
+| Apagar | o contato, o final e o número | apaga em `mensagens`, `campos_extraidos`, `recados`, `fichas_passagem`, `tetos_avisados`, `sem_numero_avisados`, `contatos`; muda `pareceres`, `missoes` (a que ficou sem ninguém); grava `nao_responder` (se ele pediu), `comandos`; a ordem de esquecer usada fica só com "feito" |
 | Agradecer | o texto que o Jean aprovou | `lotes` (agradecimento), `mensagens` (a que sai); a limpeza (o 02) apaga o resto quando sai |
 
 ## Questões abertas para o Jean
 
-Nenhuma.
+- Q-077: o esquecer, que não tem volta, deve exigir o sim forte pelo WhatsApp ("pode", "manda", "sim", "confirmo"),
+  sem o sim fraco nem o joinha? Sugestão: sim, só o sim forte.

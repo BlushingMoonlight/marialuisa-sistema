@@ -138,8 +138,11 @@ campos; o banco não cria lote nem mensagem sem missão com o briefing fechado. 
 "não liberado", inclusive a retomada (o recado do Jean nasce liberado, porque ele já o viu, DEC-097), e a função de envio não libera mensagem de lote que não passou pelo
 "aprovar lote" do Jean, pelo número do lote, sem código nenhum (DEC-170): pelo Projeto, com a aprovação dele a cada
 uso (trava 25), depois de ver a lista e a mensagem; pelo WhatsApp, com o "pode" (trava 29), que diz de que missão é o
-lote. Um lote que não espera a aprovação (não existe, ou já foi aprovado ou recusado) é recusado (`lote_invalido`); os
-testes `04_criar_missao.sql` e `48_sem_codigos.sql` conferem.
+lote e diz o número dele. Um lote que não espera a aprovação (não existe, nasceu liberado, ou já foi aprovado ou
+recusado) é recusado (`lote_invalido`); os testes `04_criar_missao.sql` e `48_sem_codigos.sql` conferem. **Risco aceito
+(DEC-170):** pelo Projeto, o servidor não sabe se o Jean viu a lista e a mensagem antes; o "ver antes" vem do manual do
+Projeto, e a barreira é a aprovação dele no app a cada uso do `execute_workflow` (trava 25). Sem o código, nada no
+servidor prova que ele leu o lote; quem aprova no app sem ler aprova às cegas.
 
 **8. Manipulação nas conversas** (ADR 0009). A IA das conversas não tem ferramentas e só lê a própria conversa (num
 grupo, a conversa é o grupo); a única exceção é a secretária, que recebe as conversas anteriores do mesmo número noutras
@@ -490,9 +493,16 @@ copiada do RXSync no PR (DEC-019); mudou o preço lá, muda aqui no mesmo dia. O
 sem volta, e é confirmado como os outros comandos, sem código nenhum. Pelo WhatsApp, a ordem mostra ao Jean o que vai
 ser apagado (`ml.pedir_esquecer`) e só roda com o "pode" dele, em 15 minutos, uma vez só (trava 29). Pelo Projeto, o
 "ver" só confere e devolve o que vai ser apagado (`ml.conferir_esquecer`, sem guardar nada); o "apagar" é outra chamada,
-com a aprovação do Jean no app a cada uso (trava 25), depois de ele ver. A `ml.esquecer` confere tudo de novo antes de
-apagar (o contato que existe e não foi esquecido, o grupo, o agradecimento) e a `ml.esquecer_contato`, que apaga, não
-é chamada por nenhum workflow. Um texto de terceiro lido no Projeto não aprova nada: a aprovação é do Jean, no app.
+com a aprovação do Jean no app a cada uso (trava 25), depois de ele ver. O "apagar" leva, junto com o `contato_id`, o
+`final` do número (os 4 últimos dígitos) que o "ver" mostrou; a `ml.esquecer` confere tudo de novo antes de apagar (o
+contato que existe e não foi esquecido, o final do número, o grupo, o agradecimento) e recusa o final que não bate
+(`contato_nao_confere`), e a `ml.esquecer_contato`, que apaga, não é chamada por nenhum workflow. Pelo WhatsApp, a
+ordem guarda o final e o leva ao 54. Depois de apagar, a ordem usada fica só com "feito", sem nenhum dado da pessoa.
+O nome que o "ver" devolve vem marcado como texto de terceiro. Um texto de terceiro lido no Projeto não aprova nada: a
+aprovação é do Jean, no app. **Risco aceito (DEC-170):** pelo Projeto, o servidor não sabe se o "ver" veio antes; o
+"ver antes" vem do manual do Projeto, e a barreira é a aprovação do Jean no app a cada uso. O final do número evita
+apagar o contato errado por um número trocado, mas não é segredo: não prova que ele viu. A Q-077 pergunta se o
+esquecer, que não tem volta, deve exigir o sim forte pelo WhatsApp.
 Ficam as travas que são só o número embaralhado (o bloqueio, a
 lista do "não", os números vistos). O teste `37_esquecer.sql` confere.
 

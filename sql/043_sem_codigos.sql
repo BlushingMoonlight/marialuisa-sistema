@@ -12,12 +12,13 @@
 --   - ml.criar_missao e ml.encerrar_missao (as do 002) e ml.esquecer_contato (a do 029): o lote nasce sem código.
 --   - ml.conferir_esquecer: as conferências do "esquecer" e o que vai ser apagado, sem guardar nada (o "ver" do 54).
 --   - ml.pedir_esquecer (a do 030): a ordem de esquecer do WhatsApp, que espera o "pode" como as outras.
---   - ml.esquecer: confere de novo e apaga (o "apagar" do 54, pelo Projeto ou pelo 17 depois do "pode").
+--   - ml.esquecer: confere de novo, com o final do número que precisa bater com o contato (contato_nao_confere), e
+--     apaga (o "apagar" do 54, pelo Projeto ou pelo 17 depois do "pode"); a ordem usada fica só com "feito".
 --   - ml.criar_ordem_pendente, ml.descartar_pendentes e ml.ordem_esperando (as do 029), ml.recusar_ultima_ordem (a do
 --     032) e ml.confirmar_ultima_ordem (a do 036): sem código e sem a ordem à parte do Projeto.
 -- Apaga dado: sim (precisa do ok do Jean antes do Merge):
---   - o código de cada lote, de todas as missões (a coluna ml.lotes.codigo fica vazia e sem uso, porque o 002 a cita);
---   - o código de cada ordem do último dia (a ml.ordens_pendentes.codigo, vazia e sem uso pelo mesmo motivo);
+--   - o código de cada lote, de todas as missões (a coluna ml.lotes.codigo fica vazia, sem NOT NULL nem UNIQUE);
+--   - o código de cada ordem do último dia (a ml.ordens_pendentes.codigo, vazia do mesmo jeito);
 --   - as ordens de esquecer pedidas pelo Projeto que ainda estão guardadas (as de origem "projeto", do último dia);
 --   - em ml.comandos, as linhas recusadas por código (codigo_errado, codigo_invalido, codigo_vencido, codigo_bloqueado);
 --   - em ml.avisos, as linhas do aviso esquecer_pedido (só o evento, o canal e a hora; o texto nunca foi guardado).
@@ -34,18 +35,20 @@ DROP FUNCTION IF EXISTS ml.esquecer_pelo_codigo(text);
 DROP FUNCTION IF EXISTS ml.confirmar_ordem(text);
 DROP FUNCTION IF EXISTS ml.aprovar_lote(text, text);
 DROP FUNCTION IF EXISTS ml.novo_codigo_lote();
--- As duas colunas de código ficam vazias e sem uso, sem sair: o 002, que pode rodar de novo, ainda as cita (como a
--- ml.ia_config.creditos_usd do 037). Nenhuma função as lê nem grava.
+-- As duas colunas de código ficam vazias e sem uso, sem sair. Em produção, arquivo aplicado não roda de novo, mas todo
+-- arquivo precisa poder rodar de novo (o teste do banco aplica tudo duas vezes), e o 002, que não se edita, tem o
+-- COMMENT ON COLUMN das duas: sem a coluna, a segunda rodada dele quebraria (como a ml.ia_config.creditos_usd do 037).
+-- Nenhuma função as lê nem grava.
 ALTER TABLE ml.lotes DROP CONSTRAINT IF EXISTS lotes_codigo_key;
 ALTER TABLE ml.lotes DROP CONSTRAINT IF EXISTS lotes_codigo_check;
 ALTER TABLE ml.lotes ALTER COLUMN codigo DROP NOT NULL;
 UPDATE ml.lotes SET codigo = NULL WHERE codigo IS NOT NULL;
-COMMENT ON COLUMN ml.lotes.codigo IS 'Sem uso desde a DEC-170 (nenhum código de confirmação); fica vazia porque o 002 ainda a cita.';
+COMMENT ON COLUMN ml.lotes.codigo IS 'Sem uso desde a DEC-170 (nenhum código de confirmação); fica vazia porque o COMMENT ON COLUMN do 002, que pode rodar de novo, ainda a cita.';
 ALTER TABLE ml.ordens_pendentes DROP CONSTRAINT IF EXISTS ordens_pendentes_codigo_key;
 ALTER TABLE ml.ordens_pendentes DROP CONSTRAINT IF EXISTS ordens_pendentes_codigo_check;
 ALTER TABLE ml.ordens_pendentes ALTER COLUMN codigo DROP NOT NULL;
 UPDATE ml.ordens_pendentes SET codigo = NULL WHERE codigo IS NOT NULL;
-COMMENT ON COLUMN ml.ordens_pendentes.codigo IS 'Sem uso desde a DEC-170 (nenhum código de confirmação); fica vazia porque o 002 ainda a cita.';
+COMMENT ON COLUMN ml.ordens_pendentes.codigo IS 'Sem uso desde a DEC-170 (nenhum código de confirmação); fica vazia porque o COMMENT ON COLUMN do 002, que pode rodar de novo, ainda a cita.';
 COMMENT ON TABLE ml.ordens_pendentes IS 'As ordens do Jean pelo WhatsApp que enviam, mudam listas ou apagam: esperam o "pode" dele, em 15 minutos, uma de cada vez (trava 29, DEC-061, DEC-097, DEC-170). Saem em um dia.';
 COMMENT ON COLUMN ml.lotes.id IS 'O número do lote: é por ele que o Jean aprova ou recusa (DEC-170).';
 -- A ml.criar_missao do 002, com o lote sem código (DEC-170).
@@ -254,7 +257,8 @@ BEGIN
                                               AND NOT (k.id = ANY (COALESCE(p_escolhidos, '{}')))));
 END
 $fn$;
--- A ml.esquecer_contato do 029, com o lote do agradecimento sem código; só pela ml.esquecer (DEC-170).
+-- A ml.esquecer_contato do 029, com o lote do agradecimento sem código e a ordem usada limpa (só "feito"); só pela
+-- ml.esquecer (DEC-170).
 CREATE OR REPLACE FUNCTION ml.esquecer_contato(p_contato bigint, p_nao_responder boolean, p_agradecer boolean, p_mensagem text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -283,6 +287,9 @@ BEGIN
   DELETE FROM ml.fichas_passagem WHERE contato_id = ANY (v_ids);
   DELETE FROM ml.tetos_avisados WHERE contato_id = ANY (v_ids);
   DELETE FROM ml.sem_numero_avisados WHERE lid_hmac = ANY (v_lids);
+  -- A ordem de esquecer usada não guarda mais nada da pessoa (o agradecimento, o final do número): só "feito".
+  UPDATE ml.ordens_pendentes SET campos = '{"feito": true}'
+  WHERE comando = 'esquecer' AND (campos->>'contato_id') ~ '^[0-9]{1,18}$' AND (campos->>'contato_id')::bigint = ANY (v_ids);
   IF p_agradecer THEN
     -- Fica só o contato (o número, sem o resto), fora das conversas, até o agradecimento sair; a limpeza o apaga.
     DELETE FROM ml.contatos WHERE id = ANY (v_ids) AND id <> k.id;
@@ -350,8 +357,9 @@ DECLARE r jsonb; o jsonb;
 BEGIN
   r := ml.conferir_esquecer(p_campos);
   IF NOT (r->>'ok')::boolean THEN RETURN r; END IF;
-  o := ml.criar_ordem_pendente('esquecer', jsonb_build_object('contato_id', r->'contato_id', 'nao_responder', r->'nao_responder',
-                                                              'agradecer', r->'agradecer', 'mensagem', r->'mensagem'));
+  o := ml.criar_ordem_pendente('esquecer', jsonb_build_object('contato_id', r->'contato_id', 'final', COALESCE(r->'previa'->>'final', ''),
+                                                              'nao_responder', r->'nao_responder', 'agradecer', r->'agradecer',
+                                                              'mensagem', r->'mensagem'));
   IF NOT (o->>'ok')::boolean THEN RETURN o; END IF;
   RETURN r - 'contato_id';
 END
@@ -369,10 +377,15 @@ DECLARE r jsonb;
 BEGIN
   r := ml.conferir_esquecer(p_campos);
   IF NOT (r->>'ok')::boolean THEN RETURN r; END IF;
+  -- O final do número vem junto com o contato e precisa bater: a aprovação mostra quem vai ser apagado, e um contato
+  -- trocado (um número interno errado, ou de um texto de terceiro) é recusado.
+  IF regexp_replace(COALESCE(p_campos->>'final', ''), '\D', '', 'g') IS DISTINCT FROM COALESCE(r->'previa'->>'final', '') THEN
+    RETURN ml.recusar_comando('esquecer', NULL, 'contato_nao_confere');
+  END IF;
   RETURN ml.esquecer_contato((r->>'contato_id')::bigint, (r->>'nao_responder')::boolean, (r->>'agradecer')::boolean, r->>'mensagem');
 END
 $fn$;
-COMMENT ON FUNCTION ml.esquecer(jsonb) IS 'Workflow 54: o "esquecer" confirmado como os outros comandos (pelo "pode" do Jean ou pela aprovação dele a cada uso); confere de novo e apaga (trava 43, DEC-142, DEC-170).';
+COMMENT ON FUNCTION ml.esquecer(jsonb) IS 'Workflow 54: o "esquecer" confirmado como os outros comandos (pelo "pode" do Jean ou pela aprovação dele a cada uso); confere de novo, com o final do número que precisa bater com o contato, e apaga (trava 43, DEC-142, DEC-170).';
 
 -- A ml.criar_ordem_pendente, a ml.descartar_pendentes e a ml.ordem_esperando do 029, sem código e sem a ordem à parte
 -- do Projeto (DEC-170).

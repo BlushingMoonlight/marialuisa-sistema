@@ -82,7 +82,7 @@ flowchart TD
   P30 --> R{"O nicho já tem roteiro aprovado?"}
   R -->|"não"| NP["Ela diz que a primeira prospecção do nicho é no Projeto, com a pesquisa do nicho"]
   R -->|"sim"| M["Monta a prospecção: as primeiras com WhatsApp, a última versão do roteiro, o ritmo dele"]
-  M --> PD["Ela mostra tudo e espera o pode, sem código"]
+  M --> PD["Ela mostra tudo e espera o pode"]
   PD --> CM["Comando criar missão (o 10)"]
 ```
 

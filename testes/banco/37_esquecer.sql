@@ -4,7 +4,7 @@
 -- agradecimento, fica só o contato até ele sair. Dados inventados.
 BEGIN;
 DO $t$
-DECLARE r jsonb; m bigint; m2 bigint; k bigint; k2 bigint; e bigint; h text := encode(sha256('esq1'::bytea), 'hex'); h2 text := encode(sha256('esq2'::bytea), 'hex');
+DECLARE r jsonb; c jsonb; m bigint; m2 bigint; k bigint; k2 bigint; e bigint; h text := encode(sha256('esq1'::bytea), 'hex'); h2 text := encode(sha256('esq2'::bytea), 'hex');
 BEGIN
   PERFORM ml.marcar_numero(true);
   r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
@@ -38,8 +38,11 @@ BEGIN
   -- O "pode": a ordem volta com os campos, e o 54 apaga com eles (a ml.esquecer confere de novo).
   r := ml.confirmar_ultima_ordem();
   ASSERT r->>'comando' = 'esquecer' AND NOT r ? 'codigo', 'a confirmação: ' || r::text;
+  ASSERT r->'campos'->>'final' = '0701', 'a ordem não levou o final: ' || r::text;
   r := ml.esquecer(r->'campos');
   ASSERT r->>'ok' = 'true' AND (r->>'nao_responder')::boolean, 'não esqueceu: ' || r::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE comando = 'esquecer' AND usada_em IS NOT NULL AND campos <> '{"feito": true}'::jsonb),
+    'a ordem guardou dados da pessoa';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE numero_hmac = h), 'o contato ficou';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE numero_hmac = h), 'as mensagens ficaram';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.recados r2 WHERE r2.assunto = 'um recado'), 'o recado ficou';
@@ -55,8 +58,14 @@ BEGIN
   -- Pelo WhatsApp: o "pode" confirma a ordem, e o 17 manda os campos dela ao 54.
   r := ml.confirmar_ultima_ordem();
   ASSERT r->>'comando' = 'esquecer' AND r->'campos'->>'mensagem' = 'Obrigada pela atenção', 'a confirmação: ' || r::text;
-  r := ml.esquecer(r->'campos');
+  c := r->'campos';
+  r := ml.esquecer(c);
   ASSERT r->>'ok' = 'true', 'não esqueceu com o agradecimento: ' || r::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE comando = 'esquecer' AND usada_em IS NOT NULL AND campos <> '{"feito": true}'::jsonb),
+    'a ordem guardou dados da pessoa';
+  -- Os mesmos campos de novo não apagam nem agradecem outra vez.
+  ASSERT ml.esquecer(c)->>'motivo' = 'contato_invalido', 'esqueceu duas vezes com o agradecimento';
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k2) = 1, 'o agradecimento entrou duas vezes';
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k2) = 1 AND (SELECT texto FROM ml.mensagens WHERE contato_id = k2) = 'Obrigada pela atenção', 'o agradecimento não ficou na fila sozinho';
   ASSERT (SELECT esquecido_em IS NOT NULL AND apagado_em IS NOT NULL AND NOT ativo FROM ml.contatos WHERE id = k2), 'o contato não ficou marcado';
   ASSERT (SELECT estado FROM ml.missoes WHERE id = m) = 'encerrada', 'a missão sem ninguém não terminou';
@@ -82,7 +91,11 @@ BEGIN
   r := ml.conferir_esquecer(jsonb_build_object('contato_id', k));
   ASSERT r->>'ok' = 'true' AND (r->'previa'->>'mensagens')::int >= 1, 'o ver do Projeto: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE comando = 'esquecer' AND usada_em IS NULL AND NOT descartada), 'o ver guardou uma ordem';
-  r := ml.esquecer(jsonb_build_object('contato_id', k));
+  -- O final do número precisa bater com o contato: sem ele, ou com outro, nada é apagado.
+  ASSERT ml.esquecer(jsonb_build_object('contato_id', k))->>'motivo' = 'contato_nao_confere', 'apagou sem o final';
+  ASSERT ml.esquecer(jsonb_build_object('contato_id', k, 'final', '9999'))->>'motivo' = 'contato_nao_confere', 'apagou com o final de outro';
+  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE texto = 'escrevi num grupo'), 'o final errado apagou';
+  r := ml.esquecer(jsonb_build_object('contato_id', k, 'final', '0703'));
   ASSERT r->>'ok' = 'true', 'o apagar do Projeto: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE texto = 'escrevi num grupo'), 'a mensagem no grupo ficou';
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE texto = 'outra pessoa no grupo'), 'apagou a mensagem de outra pessoa no grupo';
@@ -91,7 +104,7 @@ BEGIN
   r := ml.receber_e_atender(encode(sha256('esq5'::bytea), 'hex'), encode(sha256('esq5'::bytea), 'hex'), false, 'Oi', 'texto', '{}', '11 98765-' || '0705', 'Quinta');
   ASSERT r->>'acao' = 'ia', 'a secretária não atendeu: ' || r::text;
   k := (r->>'contato_id')::bigint;
-  r := ml.esquecer(jsonb_build_object('contato_id', k, 'agradecer', true, 'mensagem', 'Obrigada'));
+  r := ml.esquecer(jsonb_build_object('contato_id', k, 'final', '0705', 'agradecer', true, 'mensagem', 'Obrigada'));
   ASSERT r->>'ok' = 'true', 'não esqueceu na secretária: ' || r::text;
   r := ml.receber_e_atender(encode(sha256('esq5'::bytea), 'hex'), encode(sha256('esq5'::bytea), 'hex'), false, 'Oi de novo', 'texto', '{}', '11 98765-' || '0705', 'Quinta');
   ASSERT r->>'acao' = 'ia' AND (r->>'contato_id')::bigint <> k, 'o esquecido reabriu: ' || r::text;

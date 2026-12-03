@@ -10,11 +10,18 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-077**.
+Próximo número livre: **Q-078**.
 
 ## Em aberto
 
-Nenhuma.
+### Q-077 — O esquecer, que não tem volta, deve exigir o sim forte?
+
+Da revisão do PR da DEC-170 ([decisoes.md](decisoes.md), DEC-170; [fluxo/esquecer.md](fluxo/esquecer.md)). Pelo
+WhatsApp, o "esquece o fulano" é confirmado como os outros comandos: o sim forte ("pode", "manda", "sim", "confirmo")
+nos 15 minutos, e o sim fraco ("ok", "beleza", "certo", "show" e o joinha) só se o "Pode?" foi a última mensagem dela
+(DEC-154, DEC-155). Apagar não tem volta, e um joinha solto pode ser só um "vi".
+
+**Sugestão:** sim, só o sim forte confirma o esquecer.
 
 ## Respondidas
 
