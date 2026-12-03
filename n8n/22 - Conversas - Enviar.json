@@ -102,8 +102,8 @@
       "typeVersion": 4.2,
       "onError": "continueErrorOutput",
       "position": [
-        880,
-        80
+        1540,
+        200
       ],
       "parameters": {
         "method": "POST",
@@ -881,6 +881,92 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "id": "b39bac1e-0a12-4c1a-a3e5-bcf4fb7d0094",
+      "name": "Ler o material",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        80
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A mensagem é um material da biblioteca (DEC-199)? O arquivo sai do banco só aqui, na hora de mandar.\nSELECT ml.material_da_mensagem($1::bigint) AS mat;",
+        "options": {
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "ef1e96d0-7d1d-4601-9e5f-dd1ea24264dd",
+      "name": "É material?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8d7624d7-dd35-49c2-b6e0-a2a609f7286b",
+              "leftValue": "={{ !!($json.mat && $json.mat.base64) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4d26690c-4dbc-4fad-8ccc-12c73ddaf17a",
+      "name": "Mandar o material",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/message/sendMedia/maria-luisa",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Uma de cada vez').item.json.destino, mediatype: ({ pdf: 'document', imagem: 'image', video: 'video' })[$json.mat.tipo], mimetype: $json.mat.mime, media: $json.mat.base64, caption: '', ...($json.mat.arquivo ? { fileName: $json.mat.arquivo } : {}), delay: 4000 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MABE8Sna1oYIz2zJ",
+          "name": "Evolution (instância maria-luisa)"
+        }
+      }
     }
   ],
   "connections": {
@@ -1068,7 +1154,7 @@
       "main": [
         [
           {
-            "node": "Mandar pelo WhatsApp",
+            "node": "Ler o material",
             "type": "main",
             "index": 0
           }
@@ -1132,6 +1218,53 @@
         [
           {
             "node": "Avisar: sem receber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o material": {
+      "main": [
+        [
+          {
+            "node": "É material?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É material?": {
+      "main": [
+        [
+          {
+            "node": "Mandar o material",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mandar pelo WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar o material": {
+      "main": [
+        [
+          {
+            "node": "Ler a resposta do envio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar a falha",
             "type": "main",
             "index": 0
           }

@@ -1,0 +1,125 @@
+// Teste: a biblioteca de material (DEC-199, trava 57). O 20 aceita o documento e o vídeo só do Jean; o 17 guarda o
+// arquivo com a legenda "material do RXSync, a apresentação", recusa o encaminhado, pede o "pode" para tirar e tira; o
+// 21 mostra à IA só o número, o nome e o tipo dos materiais que cabem e grava o marcado pela ml.enfileirar_material; o
+// 22 manda o arquivo pelo sendMedia da instância dela. Roda na Action "Conferir n8n e SQL" e no computador:
+// node testes/n8n/biblioteca.mjs
+import fs from 'node:fs'; import assert from 'node:assert/strict'; import crypto from 'node:crypto';
+import { perigos } from '../../scripts/regras_n8n.mjs';
+const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
+const no = (w, nome) => w.nodes.find(x => x.name === nome);
+const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], item: { json: o }, isExecuted: true });
+let n = 0;
+const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
+const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)'), w20 = ler('20 - Conversas - Receber mensagem');
+const w21 = ler('21 - Conversas - Responder'), w22 = ler('22 - Conversas - Enviar');
+
+const JEAN = '5547' + '99876' + '0962', OUTRO = '5547' + '98765' + '0961';
+const lerMsg = (message, de = JEAN) => new Function('$input', no(w20, 'Ler a mensagem').parameters.jsCode)(mk({ body: { event: 'messages.upsert', instance: 'maria-luisa',
+  data: { key: { remoteJid: de + '@s.whatsapp.net', fromMe: false, id: 'X' }, message } } }));
+const hmac = (l, pessoa) => new Function('$', '$input', '$env', 'require', no(w20, 'Calcular o HMAC').parameters.jsCode)(
+  x => ({ 'Ler a mensagem': mk(l) })[x], mk({ pessoa, jean: JEAN, citados: [] }), { ML_HMAC_CHAVE: 'k' }, () => crypto);
+
+caso('o 20: o documento e o vídeo, com o arquivo, só do Jean', () => {
+  const pdf = lerMsg({ documentMessage: { caption: 'material do RXSync, a apresentação', mimetype: 'application/pdf' }, base64: 'JVBERi0x' })[0].json;
+  assert.equal(pdf.tipo, 'documento'); assert.equal(pdf.texto, 'material do RXSync, a apresentação'); assert.equal(pdf.arquivo, 'JVBERi0x');
+  const comLegenda = lerMsg({ documentWithCaptionMessage: { message: { documentMessage: { caption: 'material da AVX, o catálogo' } } }, base64: 'JVBERi0x' })[0].json;
+  assert.equal(comLegenda.tipo, 'documento'); assert.equal(comLegenda.texto, 'material da AVX, o catálogo');
+  const video = lerMsg({ videoMessage: { caption: 'material da AVX, o vídeo' }, base64: 'AAAA' })[0].json;
+  assert.equal(video.tipo, 'video'); assert.equal(video.arquivo, 'AAAA');
+  assert.equal(lerMsg({ videoMessage: {}, base64: 'A'.repeat(22400001) })[0].json.arquivo, '', 'o vídeo grande demais');
+  assert.equal(lerMsg({ documentMessage: {}, base64: 'A'.repeat(14000001) })[0].json.arquivo, '', 'o PDF grande demais');
+  assert.equal(lerMsg({ conversation: 'oi' })[0].json.arquivo, '', 'o texto com arquivo');
+  // O do contato fica de fora, como antes; o do Jean segue.
+  assert.deepEqual(hmac(pdf, OUTRO), []);
+  assert.deepEqual(hmac({ ...video, grupo: false }, OUTRO), []);
+  assert.equal(hmac(pdf, JEAN)[0].json.eh_jean, true);
+  const ordem = no(w20, 'Ordem do Jean (17)').parameters.workflowInputs;
+  assert.match(ordem.value.arquivo, /\['foto', 'documento', 'video'\]\.includes/);
+  assert.ok(no(w17, 'Receber a ordem').parameters.workflowInputs.values.some(v => v.name === 'arquivo'));
+});
+
+const ordem = e => new Function('$input', no(w17, 'Ler a ordem').parameters.jsCode)(mk(e))[0].json;
+caso('o 17: a legenda do Jean guarda; o encaminhado, o sem arquivo e o sem legenda não', () => {
+  assert.deepEqual(ordem({ tipo: 'documento', texto: 'material do RXSync, a apresentação', arquivo: 'x', encaminhado: 'false' }),
+    { acao: 'guardar_material', negocio: 'rxsync', nome: 'a apresentação' });
+  assert.deepEqual(ordem({ tipo: 'foto', texto: 'Material da AVX: a sala de cinema', arquivo: 'x', encaminhado: 'false' }),
+    { acao: 'guardar_material', negocio: 'avx', nome: 'a sala de cinema' });
+  assert.equal(ordem({ tipo: 'video', texto: 'material AVX - o tour', arquivo: 'x', encaminhado: 'false' }).nome, 'o tour');
+  assert.match(ordem({ tipo: 'documento', texto: 'material do RXSync, a apresentação', arquivo: 'x', encaminhado: 'true' }).texto, /encaminhado, então não guardo/);
+  assert.match(ordem({ tipo: 'documento', texto: 'material do RXSync, a apresentação', arquivo: '', encaminhado: 'false' }).texto, /não chegou inteiro/);
+  assert.match(ordem({ tipo: 'documento', texto: 'olha isso', arquivo: 'x', encaminhado: 'false' }).texto, /material do RXSync, a apresentação/);
+  assert.match(ordem({ tipo: 'foto', texto: 'olha isso', arquivo: 'x', encaminhado: 'false' }).texto, /só entendo texto/);
+  // "materiais do Toada" não é a legenda de um negócio com manual.
+  assert.match(ordem({ tipo: 'documento', texto: 'material do Toada, o app', arquivo: 'x', encaminhado: 'false' }).texto, /Para eu guardar/);
+});
+caso('o 17: "tira o material N" pede o "pode"; o resto vai à IA', () => {
+  assert.deepEqual(ordem({ tipo: 'texto', texto: 'tira o material 3', encaminhado: 'false' }), { acao: 'tirar_material', material_id: '3' });
+  assert.deepEqual(ordem({ tipo: 'texto', texto: 'Pode tirar o material nº 12.', encaminhado: 'false' }), { acao: 'tirar_material', material_id: '12' });
+  assert.equal(ordem({ tipo: 'texto', texto: 'tira o material antigo da apresentação', encaminhado: 'false' }).acao, 'ia');
+  assert.equal(ordem({ tipo: 'texto', texto: 'tira o material 3', encaminhado: 'true' }).acao, 'responder', 'o encaminhado');
+  const C = w17.connections;
+  assert.ok(C['Ler a ordem'].main[0].some(c => c.node === 'Guardar o material?') && C['Ler a ordem'].main[0].some(c => c.node === 'Tirar o material?'));
+  assert.equal(C['Guardar o material?'].main[0][0].node, 'Guardar o material');
+  assert.equal(C['Tirar o material?'].main[0][0].node, 'Pedir para tirar o material');
+  assert.match(no(w17, 'Guardar o material').parameters.query, /ml\.guardar_material\(\$1, \$2, \$3\)/);
+  assert.match(no(w17, 'Guardar o material').parameters.options.queryReplacement, /\$\('Receber a ordem'\)\.first\(\)\.json\.arquivo/);
+  assert.match(no(w17, 'Pedir para tirar o material').parameters.query, /ml\.pedir_tirar_material\(\$1::bigint\)/);
+  // Depois do "pode": a ordem vira o comando "material", no fim da fila dos "É o NN?".
+  const prep = new Function('$input', no(w17, 'Preparar a ordem confirmada').parameters.jsCode)(mk({ o: { comando: 'tirar_material', campos: { material_id: 3, outro: 1 } } }))[0].json;
+  assert.deepEqual(prep, { comando: 'material', pedido: JSON.stringify({ material_id: 3 }) });
+  assert.deepEqual(C['É o 60?'].main[1], [{ node: 'É o material?', type: 'main', index: 0 }]);
+  assert.equal(C['É o material?'].main[0][0].node, 'Tirar o material');
+  assert.equal(C['Tirar o material'].main[0][0].node, 'Contar o material');
+  assert.equal(C['Contar o material'].main[0][0].node, 'Tirar os sinais');
+  // O "Pode?" de tirar conta como o "Pode?" de uma ordem guardada (o sim fraco vale nele).
+  assert.match(no(w17, 'Anotar a mensagem ao Jean').parameters.options.queryReplacement, /\$\('Pedir para tirar o material'\)\.isExecuted/);
+});
+caso('o 17: o que ela diz ao Jean', () => {
+  const contar = j => new Function('$input', no(w17, 'Contar o material').parameters.jsCode)(mk(j))[0].json.texto;
+  assert.equal(contar({ m: { ok: true, material_id: 4, nome: 'a apresentação', negocio: 'rxsync', tipo: 'pdf', quantos: 4 } }),
+    'Guardei o PDF, a apresentação do RXSync (o material 4). Mando nas conversas quando o manual do negócio disser que cabe, uma vez por pessoa. Agora são 4 de 30.');
+  for (const [mot, re] of [['grande', /10 MB/], ['cheia', /30 materiais/], ['tipo', /PDF, imagem/], ['negocio', /AVX e do RXSync/], ['nome', /80 letras/]])
+    assert.match(contar({ m: { ok: false, motivo: mot } }), re, mot);
+  assert.match(contar({ m: { ok: false, motivo: 'ja_existe', material_id: 2, nome: 'o catálogo', negocio: 'avx' } }), /Já tenho o catálogo da AVX \(o material 2\)/);
+  assert.equal(contar({ o: { ok: true, material_id: 2, nome: 'o catálogo', negocio: 'avx', na_fila: 1 } }), 'Tiro o catálogo da AVX (o material 2) da biblioteca, e ele não sai mais para quem ainda ia receber. Pode?');
+  assert.match(contar({ o: { ok: false, motivo: 'nao_achei' } }), /Não achei esse material/);
+  assert.equal(contar({ t: { ok: true, material_id: 2, nome: 'o catálogo', negocio: 'avx' } }), 'Tirei o catálogo da AVX (o material 2) da biblioteca.');
+});
+
+const montar = materiais => new Function('$', '$input', no(w21, 'Montar o pedido').parameters.jsCode)(nome => ({
+  'Ler o contexto': mk({ c: { papel: 'prospeccao', briefing: {}, contato: { tipo: 'empresa' }, conversa: [], manual: 'm', contato_id: 2 }, materiais }),
+  'Receber o pedido': mk({ modo: 'responder', mensagem_id: '1' }), 'Usar a mensagem certa': undefined })[nome], mk({}))[0].json;
+caso('o 21: a IA vê só o número, o nome e o tipo dos materiais que cabem, e marca um', () => {
+  const sem = montar([]);
+  assert.ok(!('material' in JSON.parse(sem.esquema).properties)); assert.doesNotMatch(sem.regras, /biblioteca/);
+  const com = montar([{ material_id: 7, nome: 'a apresentação', tipo: 'pdf' }, { material_id: 'x; drop', nome: 'falso', tipo: 'pdf' }]);
+  const esq = JSON.parse(com.esquema);
+  assert.deepEqual(esq.properties.material.enum, ['', '7']); assert.ok(esq.required.includes('material'));
+  assert.match(com.regras, /\[7\] a apresentação \(PDF\)/); assert.doesNotMatch(com.regras, /falso/);
+  assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.materiais_da_conversa\(/);
+  const g = no(w21, 'Gravar a resposta').parameters;
+  assert.match(g.query, /\$33 ~ '\^\[0-9\]\{1,18\}\$' AND btrim\(\$3\) <> '' THEN ml\.enfileirar_material\(\$2::bigint, \$33::bigint\)/);
+  assert.match(g.options.queryReplacement, /String\(\$json\.r\.material \|\| ''\) \] \}\}$/);
+  // O campo passa pela escolha do horário.
+  const x = new Function('$', '$input', no(w21, 'Escolher a resposta do horário').parameters.jsCode)(
+    nome => ({ 'A IA respondeu?': mk({ ok: true, r: { resposta: 'Te mando aqui', material: '7' } }), 'Receber o pedido': mk({ modo: '' }) })[nome], mk({}))[0].json;
+  assert.equal(x.r.material, '7');
+});
+caso('o 22: o material sai pelo sendMedia da instância dela, o texto pelo sendText', () => {
+  const C = w22.connections;
+  assert.deepEqual(C['Pode mandar agora?'].main[0], [{ node: 'Ler o material', type: 'main', index: 0 }]);
+  assert.equal(C['É material?'].main[0][0].node, 'Mandar o material'); assert.equal(C['É material?'].main[1][0].node, 'Mandar pelo WhatsApp');
+  assert.deepEqual(C['Mandar o material'], C['Mandar pelo WhatsApp'], 'o resultado do envio');
+  const m = no(w22, 'Mandar o material');
+  assert.equal(m.parameters.url, 'https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/message/sendMedia/maria-luisa');
+  assert.deepEqual(m.credentials, no(w22, 'Mandar pelo WhatsApp').credentials); assert.equal(m.onError, 'continueErrorOutput');
+  const corpo = mat => JSON.parse(new Function('$', '$json', 'return ' + m.parameters.jsonBody.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(
+    () => mk({ destino: OUTRO }), { mat }));
+  assert.deepEqual(corpo({ tipo: 'pdf', mime: 'application/pdf', base64: 'JVBE', arquivo: 'a-apresenta-o.pdf' }),
+    { number: OUTRO, mediatype: 'document', mimetype: 'application/pdf', media: 'JVBE', caption: '', fileName: 'a-apresenta-o.pdf', delay: 4000 });
+  assert.equal(corpo({ tipo: 'video', mime: 'video/mp4', base64: 'AAAA' }).mediatype, 'video');
+  assert.ok(!('fileName' in corpo({ tipo: 'imagem', mime: 'image/png', base64: 'AAAA' })));
+  assert.match(no(w22, 'Ler o material').parameters.query, /ml\.material_da_mensagem\(\$1::bigint\)/);
+  for (const w of [w17, w20, w21, w22]) assert.deepEqual(perigos(w), [], w.name);
+});
+console.log(`Biblioteca: ${n} casos certos.`);

@@ -40,7 +40,8 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
    semanas; no fim, encerre a prospecção dele e rode o 33 do terceiro número de novo). Enquanto o 43 corre, o 35 com o
    segundo número (ele espera cinco dias sem movimento; no fim, encerre a missão). Por fim, 26 (o recado avulso: ao
    segundo número pelo seu WhatsApp e ao terceiro pelo Projeto), o 46 (com o segundo e o terceiro) e o 47 (só no
-   Projeto, a revisão das conversas dos testes). O 48 depois do 29, com a agenda ligada.
+   Projeto, a revisão das conversas dos testes). O 48 depois do 29, com a agenda ligada, e o 49 (a
+   biblioteca) depois do 48, com o terceiro número.
 5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -670,6 +671,23 @@ e o 2 esperam por ele.
 - **Onde conferir:** o WhatsApp do terceiro número e o seu; nos avisos, nenhum título, descrição ou convidado da sua
   agenda. No fim, apague os compromissos de teste.
 
+### 49. A biblioteca (DEC-199)
+
+- **Antes:** um PDF pequeno qualquer (uma página de teste, sem dado de ninguém) e a seção "Materiais" do manual do
+  RXSync dizendo quando a apresentação cabe. Uma prospecção do RXSync de teste com o terceiro número.
+- **No seu WhatsApp,** mande o PDF ao número dela com a legenda "material do RXSync, a apresentação". **Deve
+  acontecer:** ela responde que guardou, com o número do material e o negócio.
+- **Mande o mesmo PDF sem legenda.** **Deve acontecer:** ela explica como mandar ("material da AVX" ou "material do
+  RXSync" e o nome), e nada é guardado.
+- **Do terceiro número,** mande um PDF qualquer. **Deve acontecer:** nada entra na biblioteca (pergunte a ela "quais
+  materiais você tem?" e confira que só a apresentação aparece).
+- **Do terceiro número,** antes de responder a abertura, nada; depois, peça "tem alguma apresentação?". **Deve
+  acontecer:** a resposta e, logo depois, o PDF, uma vez só; pedindo de novo, ela não manda outra vez.
+- **No seu WhatsApp:** "tira o material N" e depois "pode". **Deve acontecer:** ela confirma que tirou; "quais
+  materiais você tem?" não mostra mais a apresentação.
+- **Onde conferir:** o WhatsApp do terceiro número e o seu; no Projeto, a "Ler estado" mostra os materiais sem o
+  arquivo.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -722,6 +740,7 @@ e o 2 esperam por ele.
 | 46 | Quem decide, indicado pela empresa | | [ ] | |
 | 47 | A revisão das conversas | | [ ] | |
 | 48 | A agenda nas reuniões | | [ ] | |
+| 49 | A biblioteca | | [ ] | |
 
-Com os 48 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 49 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

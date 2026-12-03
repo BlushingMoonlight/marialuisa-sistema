@@ -115,23 +115,30 @@ flowchart TD
   V -->|"não"| NAO["Segue como mensagem de qualquer pessoa; nada é guardado na biblioteca"]
   V -->|"sim"| T{"O tipo e o tamanho cabem, e há lugar (até 30)?"}
   T -->|"não"| REC["Ela diz o que não deu: o tipo, o tamanho ou o limite"]
-  T -->|"sim"| G[("Guarda o arquivo no banco dela, com o negócio, o nome curto e a descrição")]
+  T -->|"sim"| G[("Guarda o arquivo no banco dela, com o negócio e o nome curto")]
   G --> CF["Confirma ao Jean: guardei, com o nome e o negócio"]
-  CONV["Numa conversa, a pessoa pede ou o momento chega"] --> M{"O manual do negócio diz que cabe este material agora?"}
+  CONV["Numa conversa que a pessoa já começou a responder, a pessoa pede ou o momento chega"] --> M{"O manual do negócio diz que cabe este material agora?"}
   M -->|"não"| SEM["Responde sem o material"]
   M -->|"sim"| UM{"Já mandou este material a esta pessoa?"}
   UM -->|"sim"| SEM
   UM -->|"não"| ENV["Manda o material pela fila, com as travas de sempre, e anota que mandou"]
-  L["O Jean: quais materiais você tem? / tira a apresentação antiga"] --> LT["Ela lista, ou tira com o pode dele"]
+  L["O Jean: quais materiais você tem? / tira o material 3"] --> LT["Ela lista, ou tira com o pode dele"]
 ```
 
 - **O que entra e sai:** entra o arquivo e a legenda do Jean; sai o material na conversa, quando cabe.
-- **O que lê e grava:** grava o arquivo, o negócio, o nome curto, a descrição e quando entrou, no banco dela, fora do
-  git (DEC-199); anota a cada conversa que material foi e quando.
-- **Mensagens do Jean:** uma por material (o arquivo com a legenda); uma para listar; uma para tirar e o "pode".
+- **O que lê e grava:** grava o arquivo, o negócio, o nome curto e quando entrou, no banco dela, fora do git
+  (DEC-199); a mensagem que leva o material anota qual foi, e é por ela que ela sabe que já mandou.
+- **Mensagens do Jean:** uma por material (o arquivo com a legenda, "material do RXSync, a apresentação"); uma para
+  listar (a lista vem da leitura, com o número de cada um); uma para tirar ("tira o material 3") e o "pode".
 - **Travas:** só o número do Jean guarda material (DEC-061); arquivo de outra pessoa nunca entra na biblioteca. O
   material sai só pela fila, com a janela e a conferência de saída, nunca na abertura a frio, e no máximo uma vez por
-  pessoa. Quando cabe é o manual do negócio que diz, em PR (DEC-006).
+  pessoa. Quando cabe é o manual do negócio que diz, em PR (DEC-006). A IA vê só o número, o nome e o tipo, nunca o
+  arquivo. Tudo isso é a trava 57.
+- **Como fica no servidor:** a tabela `ml.materiais` (`sql/059`); o 20 passa o arquivo do Jean ao 17, que guarda
+  (`ml.guardar_material`) e tira (`ml.pedir_tirar_material`, com o pode); o 21 recebe a lista do que cabe
+  (`ml.materiais_da_conversa`) e põe o material marcado na fila (`ml.enfileirar_material`); o 22 manda pelo
+  `sendMedia`. O negócio da conversa é o da prospecção ou, na secretária, o do
+  interesse que a pessoa mostrou (AVX ou RXSync); no orçamento e sem negócio, nada cabe.
 
 ## 4. A ordem de construir
 
@@ -139,7 +146,7 @@ flowchart TD
 | --- | --- | --- | --- | --- | --- |
 | 1 | A revisão das conversas | a lista das conversas na "Ler estado" (`sql/057`) | a rotina no `projeto.md` | nenhuma nova | feito |
 | 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito, com a variável vazia: o endereço entra depois da Q-103 e do ajuste do ADR 0009; a faixa, pela Q-104 |
-| 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila | a lista na leitura | nova: só o Jean guarda | a construir |
+| 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila (o 21 e o 22, `sql/059`) | a lista na leitura | a nova 57 | feito |
 
 ## Fontes
 

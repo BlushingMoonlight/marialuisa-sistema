@@ -103,6 +103,9 @@ duas redações (DEC-149).
 
 **Outro negócio:** sem os fatos dele, a missão não é criada (o Projeto diz ao Jean o que falta).
 
+**Os materiais** (DEC-199): nunca na abertura; depois que a pessoa respondeu, só quando o manual do negócio diz que
+cabe, e uma vez por pessoa (o manual de vendas diz como).
+
 ## Se pedirem para parar
 
 "Pare", "não quero mais mensagens" e parecidos são a saída: o servidor bloqueia o número para sempre e confirma uma
