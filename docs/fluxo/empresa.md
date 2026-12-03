@@ -1,0 +1,254 @@
+# Fluxo: a empresa de agentes
+
+O fluxo da Maria Luísa como uma empresa de agentes (DEC-204 a DEC-220): quem faz o quê, o que cada papel lê e
+entrega, o que o n8n confere, o que vai ao Jean e em que ordem tudo é construído. Sem visual: dados, conexões e
+mensagens do Jean. Para quem constrói os PRs 2 a 10 da ordem (seção 11) e para o revisor de cada um.
+
+Nada daqui está construído ainda. Até cada parte entrar, vale o que existe hoje: o briefing por missão (DEC-004), o
+"aprova o lote" (DEC-003) e as missões de `prospeccao.md`, `secretaria.md` e `orcamento.md`.
+
+## 1. As camadas e a regra de ouro
+
+```mermaid
+flowchart TB
+  J["Conselho: o Jean<br/>verba, meta e veto"]
+  P["Projeto: a única porta do Jean"]
+  D["Direção: a Diretora (IA)<br/>o plano da semana"]
+  G["Gerência: as regras do n8n<br/>e a Supervisora (IA), nas exceções"]
+  subgraph O["Operação"]
+    PE["Pesquisadora (IA)<br/>a ficha do lead"]
+    M["Maria (IA)<br/>a única que fala com fora"]
+    R["Revisora (código e IA)<br/>o veredito de cada mensagem"]
+    A["Analista (IA)<br/>a causa e a mudança"]
+  end
+  F["Contatos no WhatsApp"]
+  J <--> P
+  P <--> M
+  D -->|plano em JSON| G
+  G -->|lote, ficha, veredito| M
+  PE -->|ficha| G
+  M -->|rascunho| R
+  R -->|veredito| G
+  G -->|só o que passou| F
+  F --> G
+  A -->|proposta| G
+```
+
+**A regra de ouro:** cada papel se define pelo que **não pode** fazer.
+
+| Papel | Entrega | Nunca |
+| --- | --- | --- |
+| Diretora | o plano da semana em JSON | manda mensagem, grava no CRM, lê conversa |
+| Supervisora | uma de 3 saídas fixas: resolver, pausar, escalar | manda mensagem, muda a cerca |
+| Pesquisadora | a ficha do lead | fala com o lead, busca fora das fontes da DEC-216 |
+| Maria | o rascunho da mensagem e a conversa com o Jean | manda sem a Revisora, sai da cerca |
+| Revisora | sim ou não por regra | escreve a mensagem final |
+| Analista | uma mudança por vez, testada | mexe no manual, na régua ou nas travas |
+| n8n | executa | executa o que a cerca não permite |
+
+Só o Jean muda a régua (o que está travado, seção 10). Os limites fixos do `CLAUDE.md` valem para todos os papéis.
+
+## 2. A cerca do "bora trabalhar" (DEC-210)
+
+O que a cerca guarda, numa linha só do banco, aprovada pelo Jean:
+
+| Campo | O que é |
+| --- | --- |
+| nichos e cidades | onde buscar (cada nicho com o seu teste de legítimo interesse, DEC-218) |
+| verba do mês e teto do dia | dentro dos R$ 150 (DEC-206) |
+| janela | o horário do contato (DEC-026) |
+| aberturas aprovadas | as primeiras mensagens que a Maria pode usar |
+| freios | os da DEC-211 |
+| o que a Analista pode mudar | a escolha entre aberturas aprovadas, pausar e retomar uma frente |
+
+Mensagens do Jean: 1 para pedir ("bora trabalhar"), 1 para aprovar a cerca que o Projeto montou. Duas mensagens.
+
+```mermaid
+flowchart TD
+  A["Jean no Projeto: bora trabalhar"] --> B["Projeto monta a cerca<br/>e mostra ao Jean"]
+  B --> C{"Jean aprova?"}
+  C -->|não| B
+  C -->|sim| D["Comando: gravar a cerca<br/>(lista fechada, ADR 0009)"]
+  D --> E["Cerca ligada"]
+  E --> F["Todo dia, na janela"]
+  F --> G["1. responder quem escreveu fora do horário"]
+  G --> H["2. os retornos vencidos"]
+  H --> I["3. o lote novo"]
+  I --> K["4. o relatório"]
+  E --> L{"Jean pausa ou para tudo?"}
+  L -->|sim| M["Cerca desligada:<br/>nada novo sai"]
+```
+
+Sem a cerca aprovada, nenhuma mensagem sai. Fora do "bora trabalhar", tudo fica como hoje (DEC-003, DEC-004).
+
+## 3. O lead: da busca à primeira mensagem
+
+```mermaid
+flowchart TD
+  A["Frente do plano: nicho e cidade"] --> B["Busca no Google Maps (07)"]
+  B --> C{"Código confere:<br/>falou nos últimos 6 meses? já no CRM?<br/>CNPJ ativo? número comercial?"}
+  C -->|não passa| X["Descartado, sem pesquisa"]
+  C -->|passa| D["Pesquisadora (Batch):<br/>até 3 buscas, cache por nicho e cidade"]
+  D --> E["Ficha: até 10 fatos,<br/>cada um com link, trecho e data"]
+  E --> F["Registro do art. 37:<br/>origem, data, base legal, versão do teste"]
+  F --> G["Maria escreve a abertura<br/>de uma abertura aprovada"]
+  G --> H["Revisora (seção 5)"]
+  H -->|passou| I["Fila, na janela do contato"]
+  H -->|não passou| Y["Contato espera,<br/>Jean avisado"]
+```
+
+- A ficha guarda só fatos públicos da empresa; os fatos vencem em 90 dias.
+- A primeira mensagem tem de 1 a 3 linhas, uma pergunta de sim ou não, sem vender, sem citar a IA nem o Jean
+  (DEC-214). Se perguntarem de onde veio o número: "do Google".
+- No máximo 2 retornos, cada um com um ângulo novo.
+
+## 4. A resposta de um contato
+
+```mermaid
+flowchart TD
+  A["Contato responde"] --> B{"Opt-out?"}
+  B -->|sim| O["Sai na hora e para sempre;<br/>ligação do apelido apagada"]
+  B -->|não| C{"Regra do n8n reconhece?<br/>(respostas comuns)"}
+  C -->|sim| D["Ação fixa"]
+  C -->|não: ambígua, hostil, LGPD,<br/>preço, fora do roteiro| E["Supervisora"]
+  E -->|resolver| D
+  E -->|pausar| P["Contato pausado"]
+  E -->|escalar| W["WhatsApp do Jean, na hora"]
+  D --> M["Maria escreve<br/>(últimas mensagens e ficha resumida)"]
+  M --> R["Revisora"]
+  R -->|passou| F["Fila"]
+  R -->|reescrever, até 2 vezes| M
+  R -->|falhou 3 vezes| P2["Nada sai; contato espera;<br/>Jean avisado"]
+```
+
+- A Maria (com o cache de 1 hora no manual) faz uma pergunta por mensagem, guarda a lista do que já perguntou e evita os vícios de IA da lista proibida
+  ("Fico à disposição" e os outros).
+- O pedido de LGPD vai sempre ao Jean, respondido em até 15 dias, por prudência (o prazo do art. 19, II).
+- O fechamento: na RXSync, o link com o preço público, sem negociar, ou a reunião com o Jean se a clínica pedir; na
+  AVX, sempre a reunião com o Jean (DEC-213). Desconto, condição e pagamento fora do site são do Jean (DEC-002).
+
+## 5. A Revisora (DEC-215)
+
+```mermaid
+flowchart TD
+  A["Rascunho da Maria"] --> B["Código: emoji, mais de uma pergunta, tamanho,<br/>frase proibida, opt-out, horário, pergunta repetida,<br/>empresa ou CNPJ fora do briefing,<br/>preço ou fechamento fora da DEC-213, negar ser IA"]
+  B -->|reprova| X["Reescrever ou reter"]
+  B -->|passa| C{"Sorteio: cerca de 40%"}
+  C -->|não sorteado| OK["Passou"]
+  C -->|sorteado| D["Juiz (IA): sim ou não por regra, em JSON"]
+  D -->|regra dura na dúvida| X
+  D -->|regra de estilo| X2["Pede reescrita"]
+  D -->|tudo sim| OK
+```
+
+- Regra dura falha na dúvida; regra de estilo pede reescrita. No máximo 2 reescritas; depois, nada sai.
+- Toda falha de verdade vira um caso novo no conjunto de testes, por PR.
+
+## 6. A escalada (DEC-212)
+
+O que vai ao WhatsApp do Jean na hora: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção que a
+Supervisora não resolveu. Enquanto o Jean não responde, o contato fica pausado e ninguém age. A resposta do Jean volta
+pela Maria, e só então o contato sai da pausa. Por qual caminho ela volta (o recado do Jean, DEC-097, ou um comando
+novo) é a Q-110: o 17 só lê (DEC-095).
+
+## 7. O freio por dano (DEC-211)
+
+```mermaid
+flowchart LR
+  A["Aviso de número bloqueado"] --> F["Frente parada na hora"]
+  B["3 pedidos para sair<br/>a cada 50 contatos da frente"] --> F
+  F --> J["Jean avisado"]
+  F --> D["Diretora roda de novo"]
+  J --> V{"Jean retoma?"}
+  V -->|sim| R["Frente volta"]
+```
+
+O freio é conta do banco, não da IA; nenhum papel desliga um freio.
+
+## 8. O plano da semana e a verba (DEC-207 a DEC-209)
+
+```mermaid
+flowchart TD
+  T["Totais por frente (SQL)"] --> D["Diretora (Batch), toda semana<br/>e quando um freio dispara"]
+  D --> P["Plano em JSON: por frente, a decisão, a verba,<br/>a hipótese, a variável, a barra e a data;<br/>a previsão e o que ela não sabe"]
+  P --> Q{"Primeiras 4 semanas?"}
+  Q -->|sim| J["Maria leva ao Jean;<br/>roda só com o pode"]
+  Q -->|não| R["Roda sozinho;<br/>o Jean pode vetar"]
+  J --> C{"Cabe na cerca?"}
+  R --> C
+  C -->|não| X["n8n recusa e avisa"]
+  C -->|sim| E["n8n executa"]
+```
+
+- A verba começa 50% em cada negócio e se ajusta toda semana: de 70% a 80% no que passou da barra e de 20% a 30% em
+  testes, no máximo 2 testes novos por semana, uma variável por teste.
+- As métricas não se somam: na RXSync, clínica cadastrada ou reunião marcada; na AVX, reunião com o Jean.
+- Uma frente só sai depois da amostra mínima (Q-105).
+- O n8n corta ao chegar no teto do dia ou do mês (DEC-206).
+
+## 9. A Analista e a troca de modelo
+
+**A Analista** (Batch, só quando o SQL da noite marca um sinal): o alarme conta com pelo menos 50 conversas de base e
+o sinal em 2 janelas seguidas. Ela acha a causa nos números, lê de 5 a 10 conversas, propõe uma mudança por vez,
+testada no conjunto de testes, sempre com uma métrica de contrapeso. Sozinha, muda só dado do banco: a escolha entre
+aberturas aprovadas, pausar ou retomar uma frente; volta atrás se o sinal não melhorar. Mudança no manual ela só
+propõe ao Jean (sem GitHub, DEC-006, DEC-019). Ela confere a previsão da Diretora.
+
+**A troca de modelo** (DEC-205):
+
+```mermaid
+flowchart TD
+  A["Jean no Projeto: troca o modelo da Revisora"] --> B["Projeto confirma papel, empresa e modelo"]
+  B --> C["Comando: trocar modelo"]
+  C --> D["n8n roda o conjunto de testes do papel<br/>com o modelo novo, pela chave da Maria"]
+  D --> E{"Passou?"}
+  E -->|sim| F["Tabela de modelos muda; Jean avisado"]
+  E -->|não| G["Fica o anterior; Jean avisado com o que falhou"]
+```
+
+Mensagens do Jean: 1 para pedir, 1 para confirmar. Duas mensagens.
+
+## 10. O diário de bordo (DEC-217) e o que fica travado
+
+Cada passo de cada papel grava uma linha só de acréscimo: a hora, o rastro, o papel e a versão do manual, a operação,
+de quem para quem, a missão, a frente, o apelido do contato, o resultado, a empresa e o modelo, os tokens, o custo, o
+acerto do cache, o tipo de erro e um resumo curto de vocabulário fixo. Nenhum texto de mensagem. Se a gravação falhar,
+o passo para e avisa. Guarda 6 meses; os totais de cada mês ficam. No "esquece" e no opt-out, a ligação do apelido
+com o contato é apagada na hora. Uma tabela de totais, refeita a cada minuto, alimenta a Analista, o relatório e o
+painel.
+
+**Travado, só por PR:** a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista
+pode mudar e os freios.
+
+## 11. A ordem de construir
+
+| PR | O que entra |
+| --- | --- |
+| 1 | as DEC-204 a DEC-220, este fluxo, as travas 58 a 70, os testes de legítimo interesse, as questões |
+| 1b | no `saas-standards`, pelo orquestrador: o ADR 0009 (os comandos novos, a cerca, a OpenAI trocável, a leitura do painel), o ADR 0004, o inventário e o BACKLOG |
+| 2 | os 6 manuais, a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` |
+| 3 | o diário de bordo (SQL, totais, o registro em cada workflow) e o teto de verba |
+| 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens |
+| 5 | a Pesquisadora |
+| 6 | a Supervisora e as escaladas |
+| 7 | a Diretora, a cerca, o "bora trabalhar", os comandos novos e o link da RXSync |
+| 8 | a Analista |
+| 9 e 10 | o painel de TV, no `marialuisa-painel` |
+
+## 12. Os riscos anotados
+
+- O número bloqueado: o WhatsApp pede o consentimento de quem recebe (opt-in), e a mensagem a frio é o que mais
+  bloqueia (os freios e o ritmo da trava 30 seguram, não eliminam).
+- A LGPD sem a origem na primeira mensagem (DEC-214), registrada nos testes de legítimo interesse.
+- Os números de referência vêm do e-mail a frio nos Estados Unidos, não do WhatsApp no Brasil: a amostra mínima e a
+  barra são do próprio uso (Q-105).
+- O conjunto de testes marcado pelo Claude (DEC-215): o Jean corrige por PR.
+- O custo do cache da Maria, a maior parte da verba.
+
+## Questões abertas para o Jean
+
+- Q-105: a amostra mínima e a barra de cada frente.
+- Q-107: a fonte do CNPJ ativo.
+- Q-108: se o gasto na OpenAI conta dentro dos R$ 150.
+- Q-109: a transparência da prospecção nas Políticas da AVX e da RXSync.
+- Q-110: como a resposta do Jean a uma escalada tira o contato da pausa.
