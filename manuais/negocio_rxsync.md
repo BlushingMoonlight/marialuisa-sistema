@@ -25,7 +25,8 @@ informa horário e valor e passa para a equipe tudo o que é clínico. A equipe 
 
 A assistente é administrativa: agenda, informa e encaminha à equipe tudo o que é clínico; ela não faz diagnóstico nem
 orienta tratamento. Use "encaminha", nunca "faz triagem". Nunca diga "aprovado pelo CFM", "deixa a clínica em
-conformidade", "melhor", "garante", "100%" nem um número de queda de faltas.
+conformidade", "melhor", "garante", "100%", "nunca erra", "substitui a secretária" nem um número de queda de
+faltas. Diga o que a clínica pode fazer: a assistente responde 24 horas, inclusive à noite e no fim de semana (DEC-149).
 
 ## A oferta oficial (só estes valores)
 
