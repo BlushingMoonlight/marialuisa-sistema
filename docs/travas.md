@@ -496,7 +496,7 @@ ser apagado (`ml.pedir_esquecer`) e só roda com o "pode" dele, em 15 minutos, u
 com a aprovação do Jean no app a cada uso (trava 25), depois de ele ver. O "apagar" leva, junto com o `contato_id`, o
 `final` do número (os 4 últimos dígitos) que o "ver" mostrou; a `ml.esquecer` confere tudo de novo antes de apagar (o
 contato que existe e não foi esquecido, o final do número, o grupo, o agradecimento) e recusa o final que não bate
-(`contato_nao_confere`), e a `ml.esquecer_contato`, que apaga, não é chamada por nenhum workflow. Pelo WhatsApp, a
+(`contato_nao_confere`; o contato sem número, só com o identificador do WhatsApp, não tem final a conferir), e a `ml.esquecer_contato`, que apaga, não é chamada por nenhum workflow. Pelo WhatsApp, a
 ordem guarda o final e o leva ao 54. Depois de apagar, a ordem usada fica só com "feito", sem nenhum dado da pessoa.
 O nome que o "ver" devolve vem marcado como texto de terceiro. Um texto de terceiro lido no Projeto não aprova nada: a
 aprovação é do Jean, no app. **Risco aceito (DEC-170):** pelo Projeto, o servidor não sabe se o "ver" veio antes; o
