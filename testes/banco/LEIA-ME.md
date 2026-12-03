@@ -60,4 +60,5 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `43_falhas_e_comandos.sql` | A falha que continua avisa a cada 6 horas e a que não se repete há 6 horas voltou a funcionar, com a folga de 5 minutos; a do 30 fecha sem aviso (DEC-162); mais de 20 comandos numa hora avisam uma vez por hora (DEC-163) |
 | `44_missoes.sql` | A prospecção sem manual recusada (DEC-164); a missão parada há 5 dias e o "encerro?" a cada 5 dias, sem a secretária nem a encerrada (DEC-165); o lembrete sai sozinho com "aprovar antes" (DEC-166) |
 | `45_proximas.sql` | "As próximas" da busca começam de onde ela parou; a busca só anda quando a prospecção abre, só para a frente, e avisa quando acabou (DEC-167) |
+| `46_fotos.sql` | Até 3 fotos da mesma sequência, na ordem; a foto fica só até a resposta: só de contato, só imagem, até 3, apagada ao ler, a velha fora, e sai com a mensagem (DEC-168) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código de lote; cada mensagem marcada (DEC-066, travas 9 e 23) |

@@ -266,7 +266,9 @@ O que a construção decidiu nesta seção (DEC-083):
   (ela não escreve a quem não está numa missão).
 - O opt-out num grupo não é confirmado no grupo: o bloqueio vale e ela para de escrever no grupo.
 - Duas mensagens seguidas do contato: ela espera 9 segundos de silêncio e a IA responde só à mais nova, lendo as
-  duas; a foto que veio até 6 segundos antes de um texto responde pelos dois, com a imagem (DEC-122).
+  duas; a foto que veio até 6 segundos antes de um texto responde pelos dois, com a imagem (DEC-122). Várias fotos
+  seguidas: a IA olha as primeiras, até 3, e responde como quem olhou, sem dizer quantas viu; cada foto fica no banco
+  só até a resposta (a que sobrar sai de hora em hora), e o lembrete não leva foto (DEC-168).
 - A IA devolve o estado do contato de uma lista fechada (respondeu, proposta recebida, quer fechar, precisa do Jean);
   "saiu" e "sem resposta" nunca vêm dela.
 - A resposta da IA que ficou mais de 24 horas na fila é escrita de novo, com a conversa atual.
@@ -367,7 +369,7 @@ Os passos no n8n (o que lê → o que grava):
 | Criar missão | `bloqueios`, `contatos`, `mensagens`, `estado_geral` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `comandos` |
 | Aprovar lote | `lotes` | `lotes`, `missoes`, `mensagens`, `comandos` |
 | Envio | `estado_geral`, `bloqueios`, `missoes`, `contatos` | `mensagens` |
-| Mensagem que chega | `estado_geral`, `nao_responder` (pela `ml.registrar_ignorado`), `contatos`, `bloqueios`, `manuais`, `missoes` | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios`, `nao_responder` (só a contagem) |
+| Mensagem que chega | `estado_geral`, `nao_responder` (pela `ml.registrar_ignorado`), `contatos`, `bloqueios`, `manuais`, `missoes`, `fotos_da_vez` (as fotos da vez, que saem ao ler) | `mensagens`, `contatos`, `campos_extraidos`, `bloqueios`, `nao_responder` (só a contagem), `fotos_da_vez` (a foto, só até a resposta, DEC-168) |
 | Ordem do Jean pelo WhatsApp (17) | `ordens_pendentes`, o mesmo do comando pedido | `ordens_pendentes`, o mesmo do comando pedido, mais `comandos` |
 | Números que ela não responde | `nao_responder` | `nao_responder`, `comandos` |
 | Aviso | `avisos_preferencias`, `estado_geral` | `avisos` |

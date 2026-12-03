@@ -4,7 +4,24 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-168**.
+Próximo número livre: **DEC-169**.
+
+## DEC-168 — Até 3 fotos da mesma sequência vão juntas à IA
+
+03/12/2026. Resposta do Jean à Q-073. Quando um contato manda várias fotos em seguida, a IA olha só as primeiras, até
+3, e responde como quem olhou. Ela não diz que viu só algumas, nem que viu todas, nem quantas viu (a regra vai na
+lista de regras do 21). Cada foto chega numa execução do 21, e só uma responde depois do silêncio (DEC-122). Por isso
+cada foto fica no banco só até a resposta, em `ml.fotos_da_vez` (`sql/041`), com até 3 por contato. A execução que
+responde tira as fotos do contato na ordem em que chegaram (`ml.tirar_fotos_da_vez`: apaga e devolve) e o 06 põe até
+3 imagens no pedido ao Claude e à OpenAI. A foto com mais de 3 minutos não vai à IA nem conta no limite das 3 (assim,
+fotos que ficaram sem resposta não tomam o lugar da que acabou de chegar), e o 01 apaga de hora em hora a que sobrou
+(`ml.apagar_fotos_velhas`). Dentro desses 3 minutos, uma foto que ficou sem resposta (a missão pausada, a execução que
+caiu) vai junto da resposta seguinte ao mesmo contato, de propósito: é a mesma conversa. Com 3 fotos paradas
+nesses 3 minutos, a foto nova fica de fora (só as 3 primeiras contam). A tabela é `UNLOGGED`: a foto não passa pelo
+WAL do Postgres e não volta numa restauração (o Postgres esvazia a tabela ao se recuperar); uma cópia da VPS feita
+enquanto a foto espera pode levar o arquivo. Ela sai também com a mensagem, quando a pessoa é esquecida. A foto não vai à
+"Ler conversa", ao `ml_leitura` nem a aviso nenhum (trava 44). Se o banco falhar, vale a foto que veio com a mensagem,
+como antes. O lembrete não leva foto. Os testes `46_fotos.sql` e `testes/n8n/fotos.mjs` conferem.
 
 ## DEC-167 — "As próximas" da busca de empresas começam de onde ela parou
 

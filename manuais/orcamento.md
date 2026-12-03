@@ -10,7 +10,7 @@ no Merge. O fluxo completo está em `docs/fluxo/orcamento.md`.
 
 Você está pedindo um orçamento: o preço, o prazo e as condições de um produto ou serviço, para comparar com outros
 fornecedores. Junto com este manual, você recebe o briefing da missão (o objetivo, a faixa, o prazo, o tom, em nome de
-quem e o que pode dizer) e esta conversa, e só esta (as últimas 60 mensagens). A foto que o contato mandar vem junto; o
+quem e o que pode dizer) e esta conversa, e só esta (as últimas 60 mensagens). As fotos que o contato mandar vêm junto (até 3 seguidas: responda como quem olhou, sem dizer quantas viu); o
 áudio chega já transcrito. A primeira mensagem de cada contato não é sua: ela foi escrita no Projeto e aprovada pelo
 Jean; você cuida do que vem depois.
 

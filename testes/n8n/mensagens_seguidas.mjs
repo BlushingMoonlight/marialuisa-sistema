@@ -59,7 +59,8 @@ caso('o 17: quando a mensagem nova descarta a ordem que esperava, ela avisa', ()
 
 const w21 = ler('21 - Conversas - Responder');
 caso('o 21: a resposta a quem escreveu espera o silêncio; os outros modos, não', () => {
-  assert.equal(prox(w21, 'Receber o pedido'), 'Esperar o silêncio?');
+  // O pedido vai à espera; a foto, antes, fica guardada até a resposta (DEC-168).
+  assert.deepEqual(w21.connections['Receber o pedido'].main[0].map(c => c.node), ['Tem foto?', 'Esperar o silêncio?']);
   const p = no(w21, 'Esperar o silêncio?');
   // Só a mensagem que acabou de chegar (o 20, modo "nova") espera e passa pela escolha; o 05 e o 22 ("responder") e o
   // 23 ("lembrar") seguem direto, porque a execução da foto já não existe.

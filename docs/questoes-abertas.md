@@ -21,12 +21,6 @@ DEC-147); pelo Projeto, ele precisa criar uma missão.
 
 **Sugestão:** deixar só pelo WhatsApp por ora (menos uma porta), e rever depois das primeiras semanas.
 
-### Q-073 — Várias fotos seguidas do mesmo contato?
-
-Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). Quando chegam várias fotos em sequência, a IA vê a que veio junto do texto (DEC-122); as outras ficam só marcadas como foto.
-
-**Sugestão:** mandar até 3 fotos da mesma sequência à IA, e dizer à pessoa que viu só as primeiras se vierem mais.
-
 ### Q-076 — O código do "esquecer" também por e-mail, com o número fora?
 
 Da revisão ampla de 02/12/2026 ([decisoes.md](decisoes.md), DEC-150). O código do "esquecer" pedido pelo Projeto vai ao
@@ -110,6 +104,7 @@ resposta.
 - Q-070 → DEC-153 (a restauração da VPS já testada)
 - Q-071 → DEC-161 (sai o aviso dos 80%)
 - Q-072 → DEC-165 (a missão parada há 5 dias: "encerro?")
+- Q-073 → DEC-168 (até 3 fotos da sequência vão à IA)
 - Q-074 → DEC-167 ("as próximas" da busca começam de onde ela parou)
 - Q-075 → DEC-166 (o lembrete sai sozinho, mesmo com "aprovar antes")
 
