@@ -354,8 +354,11 @@ por ele, DEC-114).
 - **Deve acontecer:** ela mostra o texto e o final do número e pergunta o "pode". Responda "manda": a mensagem chega ao
   segundo celular.
 - **Do segundo número:** responda "recebi, obrigado". **Deve acontecer:** ela atende como secretária.
-- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" mostra o contato com a origem
-  "indicação do Jean".
+- **No Projeto, com o terceiro número** (DEC-169): "manda pro (o número do terceiro celular) dizendo que é um teste do
+  recado pelo Projeto". **Deve acontecer:** o Projeto mostra o texto e o número, pede a aprovação do `execute_workflow`
+  e, com ela, a mensagem chega ao terceiro celular.
+- **Onde conferir:** o seu WhatsApp e o do segundo e do terceiro número; no Projeto, a "Ler estado" mostra os contatos
+  com a origem "indicação do Jean".
 
 ### 27. A pesquisa na internet (DEC-126)
 

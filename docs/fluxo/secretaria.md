@@ -42,7 +42,7 @@ Projeto, sem Google no n8n dela (DEC-114).
 
 ```mermaid
 flowchart TD
-  RA["Recado avulso do Jean a um número novo, com o sim dele (DEC-125)"] --> RS{"A secretária está ligada?"}
+  RA["Recado avulso do Jean a um número novo, pelo WhatsApp ou pelo Projeto, com o sim dele (DEC-125, DEC-169)"] --> RS{"A secretária está ligada?"}
   RS -->|"não"| RN["Não sai; ela diz ao Jean para ligar a secretária"]
   RS -->|"sim"| RC[("O contato entra nela, com a origem indicação do Jean; o recado vai para a fila")]
   M["Mensagem de quem não está em missão aberta, fora de grupo"] --> SE{"A secretária está ligada?"}
@@ -82,7 +82,8 @@ flowchart TD
 - **Quem chega por indicação** (DEC-141): ela pergunta quem indicou e o que a pessoa procura; a origem vira "indicação
   de terceiro". Se o assunto é da AVX ou do RXSync, a conversa segue o manual de vendas e o do negócio, e quem topa
   falar com o Jean vira lead, com a ficha de passagem ao Jean no lugar do recado.
-- **O recado avulso do Jean** (DEC-125): pelo WhatsApp dele, ele pede um recado a um número novo; com o sim dele, o
+- **O recado avulso do Jean** (DEC-125, DEC-169): pelo WhatsApp dele ou pelo Projeto, ele pede um recado a um número
+  novo (no Projeto, só um número que ele escreveu, nunca um de texto de terceiro); com o sim dele, o
   contato entra na secretária, com a origem "indicação do Jean", e o recado sai na hora. A resposta da pessoa é atendida
   aqui, como a de quem escreve. Sem a secretária ligada, o recado não sai.
 - **Quem procura de novo** é reconhecido pelo número (o HMAC): ela sabe que já falou com a pessoa e o que foi dito, pela
@@ -163,7 +164,7 @@ As aprovadas, o Projeto escreve num bloco pronto, que o Jean manda ao orquestrad
 | Relatório do mês | os recados, as conversas (no Projeto, como texto de terceiro) | nada |
 
 **A origem de quem procura** (trava 18): quem recebe o recado avulso do Jean vira contato com a origem `indicacao_jean`,
-o detalhe "recado avulso que o Jean pediu pelo WhatsApp dele em" a data e a base legal escrita (DEC-125). Quem escreve
+o detalhe "recado avulso que o Jean pediu pelo WhatsApp dele em" (ou "pelo Projeto em", DEC-169) a data e a base legal escrita (DEC-125). Quem escreve
 para ela vira contato com a origem `procurou_o_jean` e a base
 legal do legítimo interesse (LGPD, art. 7º, IX), para atender o pedido que a própria pessoa fez ao escrever; como a
 secretária não encerra, a conversa sai em 6 meses pela idade de cada mensagem, e quem não escreve há 6 meses sai por

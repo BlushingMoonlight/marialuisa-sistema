@@ -17,7 +17,7 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | `../testes/n8n/terceiros.mjs` | O \"pode\" de missão nova com os finais dos números; o nome que veio de fora fora das instruções da IA, no 17 e no 21 (DEC-121) | Action \"Conferir n8n e SQL\" |
 | `../testes/n8n/mensagens_seguidas.mjs` | As mensagens seguidas viram uma só, no 17 e no 21 (DEC-122) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/sim_e_ajuste.mjs` | O aviso sem "Maria Luísa." e o sim claro, o ajuste e o "não" da ordem que espera o "pode" (DEC-123, DEC-124) | Action "Conferir n8n e SQL" |
-| `../testes/n8n/recado_avulso.mjs` | O recado avulso a um número novo pelo WhatsApp do Jean (DEC-125) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/recado_avulso.mjs` | O recado avulso a um número novo pelo WhatsApp do Jean (DEC-125) e o 10 marcando por onde veio o pedido, o Projeto ou o WhatsApp (DEC-169) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/pesquisa.mjs` | A pesquisa na internet: o 08 só lê, a ferramenta do 18 e o 17 sem o "pode" (DEC-126) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/publicar.mjs` | A publicação dos manuais em toda publicação (DEC-138) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/vendas.mjs` | A ficha de passagem da venda e o aviso com o checklist (DEC-128, DEC-137) | Action "Conferir n8n e SQL" |

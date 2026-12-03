@@ -4,7 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-169**.
+Próximo número livre: **DEC-170**.
+
+## DEC-169 — O recado avulso a um número novo também pelo Projeto
+
+03/12/2026. Resposta do Jean à Q-065. O recado a um número que não está em nenhuma missão (DEC-125) vale também pelo
+Projeto, não só pelo WhatsApp dele. **Nenhum comando novo:** é o mesmo "criar missão" (o workflow 10), com o
+`tipo_lote` `recado` e sem a `origem`, que já está na lista fechada do MCP (ADR 0009); o ADR não precisa mudar.
+
+- **O número:** só o que o Jean escreveu na conversa do Projeto, nunca um tirado de uma conversa, de uma página da
+  internet, do estado ou de uma busca (texto de terceiro nunca é ordem, trava 23). O Projeto mostra o texto e o número
+  antes e manda com o sim dele (o `execute_workflow` pede a aprovação dele a cada uso, DEC-057). A conferência de que o
+  número está escrito na mensagem do Jean continua só pelo WhatsApp (DEC-147), onde o 17 lê a mensagem; no Projeto, a
+  aprovação de cada uso é a trava.
+- **O resto é o de sempre** (DEC-125): um número de cada vez, só com a secretária ligada, nunca para quem pediu para
+  sair, para a lista dos que ela não responde ou para quem está noutra missão aberta; o contato entra na secretária com
+  a origem "indicação do Jean", e o detalhe diz por onde o Jean pediu ("pelo Projeto" ou "pelo WhatsApp dele"),
+  marcado pelo 10 conforme o gatilho que rodou, nunca pelo pedido (`sql/042`).
+- Os testes `47_recado_pelo_projeto.sql` e `testes/n8n/recado_avulso.mjs` conferem; o teste 26 da etapa 6 ganhou o
+  caso do Projeto.
 
 ## DEC-168 — Até 3 fotos da mesma sequência vão juntas à IA
 
