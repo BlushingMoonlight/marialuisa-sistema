@@ -40,6 +40,7 @@ BEGIN
   ASSERT ml.mudar_agenda_reuniao('{"acao": "faixa", "faixas": [{"dia": 2, "inicio": "10:00", "fim": "09:00"}]}')->>'motivo' = 'faixa_invalida', 'o fim antes';
   ASSERT ml.mudar_agenda_reuniao('{"acao": "faixa", "faixas": [{"dia": 8, "inicio": "09:00", "fim": "10:00"}]}')->>'motivo' = 'faixa_invalida', 'o dia 8';
   ASSERT ml.mudar_agenda_reuniao('{"acao": "faixa", "faixas": []}')->>'motivo' = 'faixa_invalida', 'a faixa vazia';
+  ASSERT ml.mudar_agenda_reuniao('{"acao": "faixa"}')->>'motivo' = 'faixa_invalida', 'sem a faixa';
   ASSERT ml.mudar_agenda_reuniao('{"acao": "faixa", "faixas": [{"dia": 2, "inicio": "09:00", "fim": "12:00"}, {"dia": 2, "inicio": "11:00", "fim": "13:00"}]}')->>'motivo' = 'faixa_cruzada', 'cruzada';
   ASSERT ml.mudar_agenda_reuniao('{"acao": "faixa", "faixas": [{"dia": 2, "inicio": "09:00", "fim": "12:00"}], "duracao_min": 5}')->>'motivo' = 'numero_invalido', 'a duração';
   ASSERT ml.mudar_agenda_reuniao('{"acao": "tirar_excecao", "excecao_id": "999999"}')->>'motivo' = 'nao_achei', 'a exceção que não existe';

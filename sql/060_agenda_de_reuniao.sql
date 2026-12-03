@@ -145,7 +145,7 @@ BEGIN
   IF jsonb_typeof(p) <> 'object' OR v_acao IS NULL OR v_acao NOT IN ('faixa', 'nao_posso', 'so_neste_horario', 'tirar_excecao') THEN
     motivo := 'acao_invalida';
   ELSIF v_acao = 'faixa' THEN
-    IF jsonb_typeof(p->'faixas') <> 'array' OR jsonb_array_length(p->'faixas') NOT BETWEEN 1 AND 21 THEN
+    IF COALESCE(jsonb_typeof(p->'faixas'), '') <> 'array' OR jsonb_array_length(p->'faixas') NOT BETWEEN 1 AND 21 THEN
       motivo := 'faixa_invalida';
     ELSE
       FOR fx IN SELECT * FROM jsonb_array_elements(p->'faixas') LOOP
@@ -327,7 +327,7 @@ AS $fn$
         'vezes', f.vezes, 'ultima_em', f.ultima_em)), '[]') FROM ml.falhas f WHERE f.resolvida_em IS NULL),
     'nao_responder', (SELECT COALESCE(jsonb_agg(jsonb_build_object('final_numero', n.final_numero, 'rotulo', n.rotulo,
         'mensagens_ignoradas', n.mensagens_ignoradas)), '[]') FROM ml.nao_responder n),
-    -- A biblioteca (DEC-199): o número, o negócio, o nome, o tipo, o tamanho e a quantas pessoas já foi; nunca o arquivo.
+    -- A agenda de reunião (DEC-202): a faixa, os números e as exceções que ainda valem.
     'agenda_reuniao', (SELECT jsonb_build_object('duracao_min', cfg.duracao_min, 'antecedencia_min', cfg.antecedencia_min,
         'ate_dias', cfg.ate_dias,
         'faixas', (SELECT COALESCE(jsonb_agg(jsonb_build_object('dia', f.dia, 'inicio', to_char(f.inicio, 'HH24:MI'),
@@ -336,6 +336,7 @@ AS $fn$
             'inicio', to_char(e.inicio, 'HH24:MI'), 'fim', to_char(e.fim, 'HH24:MI')) ORDER BY e.dia, e.inicio NULLS FIRST), '[]')
           FROM ml.reuniao_excecoes e WHERE e.dia >= (now() AT TIME ZONE 'America/Sao_Paulo')::date))
       FROM ml.reuniao_config cfg WHERE cfg.id = 1),
+    -- A biblioteca (DEC-199): o número, o negócio, o nome, o tipo, o tamanho e a quantas pessoas já foi; nunca o arquivo.
     'materiais', (SELECT COALESCE(jsonb_agg(jsonb_build_object('material_id', ma.id, 'negocio', ma.negocio, 'nome', ma.nome,
         'tipo', ma.tipo, 'tamanho_kb', ceil(ma.tamanho / 1024.0)::int, 'guardado_em', ma.criado_em,
         'pessoas', (SELECT count(DISTINCT m.numero_hmac) FROM ml.mensagens m WHERE m.material_id = ma.id AND m.estado = 'enviada'))

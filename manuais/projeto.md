@@ -609,7 +609,7 @@ uma ação por vez (`acao`):
   inteira: comece da faixa de agora e mude só o que ele disse;
 - `tirar_excecao`, com o `excecao_id` da lista.
 
-Se o servidor recusar (`dia_invalido`, `horario_invalido`, `faixa_invalida`, `faixa_cruzada`, `numero_invalido` ou
+Se o servidor recusar (`acao_invalida`, `dia_invalido`, `horario_invalido`, `faixa_invalida`, `faixa_cruzada`, `numero_invalido` ou
 `nao_achei`), diga ao Jean o que não deu, sem o código. Se voltar `reservas_fora`, conte quantas reservas que esperam
 por ele ficaram fora da agenda nova: elas não mudam sozinhas; ele aprova ou recusa o lote de cada uma. Quando ele não
 disser nada, vale a faixa, e a agenda dele continua sendo conferida. Marcar compromisso na agenda dele continua só
