@@ -57,8 +57,8 @@ flowchart TD
   curta. Depois deles, a secretária atende, mas o contato dela é ligado à mesma pessoa, nunca a uma pessoa nova. A
   leitura do CRM mostra as duas conversas juntas, na pessoa.
 - **A prospecção nova** (a busca e a criação da missão) deixa de fora, além do que já deixava (DEC-181, DEC-188):
-  - quem conversou com ela numa prospecção do mesmo negócio nos últimos 6 meses (mesmo quem só recebeu a abertura e
-    nunca respondeu);
+  - quem conversou com ela numa prospecção do mesmo negócio, ou chegou por indicação a esse negócio, nos últimos 6
+    meses (mesmo quem só recebeu a abertura e nunca respondeu);
   - quem é da mesma empresa de alguém nessa situação;
   - a segunda pessoa da mesma empresa na mesma prospecção.
   O Projeto diz ao Jean quantos ficaram de fora e por quê, como hoje.
@@ -148,6 +148,7 @@ flowchart TD
   D -->|"não"| E["A IA escreve o retorno, curto, no assunto; sai pela fila, na janela da missão de origem e no horário da empresa"]
   E --> R{"A pessoa respondeu?"}
   R -->|"sim"| C["Os retornos zeram; a conversa segue"]
+  R -->|"não, depois do primeiro"| V
   R -->|"não, depois do segundo"| F{"3 dias úteis depois: antes do lead?"}
   F -->|"sim"| P["Perdido, sem resposta"]
   F -->|"não"| J["Aviso ao Jean: o fim dos retornos de um lead; o acompanhamento fecha"]
@@ -157,7 +158,7 @@ flowchart TD
   - o primeiro retorno, de 2 a 3 dias úteis depois da última mensagem dela;
   - o segundo, 7 dias depois da mesma mensagem, fecha sem pressão ("se não for a hora, sem problema");
   - 3 dias úteis depois do segundo, sem resposta, é o fim.
-  O briefing da prospecção pode mudar a cadência (menos retornos, nenhum).
+  O briefing da prospecção pode pedir menos retornos ou nenhum (DEC-182, interpretação).
 - **O retorno da proposta** (DEC-186): o primeiro sai 3 dias úteis depois de o Jean contar; o segundo, 7 dias depois.
 - **O "agora não" com data:** o primeiro retorno sai na data; daí segue a cadência. Sem data, ela não volta: aos 90 dias,
   a pessoa aparece no resumo que o Jean pedir (DEC-189).
@@ -174,14 +175,15 @@ flowchart TD
 
 ## 5. O que vai ao Jean e quando (DEC-187)
 
-Só na hora, e só isto:
+Os avisos que já vão na hora continuam: a ficha da reunião marcada (DEC-137), o "quer fechar" e quem volta depois da
+missão (DEC-178). O CRM acrescenta, só na hora, e só isto:
 - o lead e o "quer falar com o Jean" (como hoje);
 - o fim dos retornos de um lead;
 - uma pergunta dela que trava um passo (DEC-185).
 
 **Sem aviso automático todo dia e sem resumo às segundas.** O resumo vai só quando o Jean pede.
 
-**As perguntas dela** (DEC-185): uma vez por dia útil, ela olha o próprio CRM e pergunta ao Jean, uma vez, o que trava
+**As perguntas dela** (DEC-185; a frequência e os passos abaixo são interpretação desta construção): uma vez por dia útil, ela olha o próprio CRM e pergunta ao Jean, uma vez, o que trava
 um passo:
 - a reunião marcada cuja data passou há um dia útil, sem o Jean contar como foi ("a reunião com a clínica X
   aconteceu?");
@@ -274,7 +276,15 @@ A limpeza roda todo dia (o 02). O CRM guarda o mínimo:
 | O resumo | A pergunta | O resumo | Tudo do CRM | Nada |
 | A limpeza (o 02) | O relógio | Nada | As datas | Apaga o que venceu |
 
-## 10. As travas
+## 10. As travas que entram
 
-As regras novas que protegem alguém estão em [travas.md](../travas.md), da trava 48 em diante, com o PR que as
-constrói.
+As regras novas que protegem alguém entram em [travas.md](../travas.md), da trava 48 em diante, no PR que constrói cada
+uma:
+
+- o mesmo número é sempre a mesma pessoa: a secretária, a missão e o depois da missão nunca criam uma pessoa repetida;
+- o retorno só sai dentro da janela, do horário, do ritmo e do máximo de retornos, e nunca a quem saiu, está na lista,
+  disse não nos 6 meses, ganhou, perdeu ou foi parado pelo Jean;
+- a etapa ganho e o motivo da perda dado pelo Jean só mudam por frase do Jean;
+- o que o Jean contou nunca vira mensagem para a pessoa sem o "pode";
+- a nota sobre a pessoa nunca tem dado sensível e nunca vira instrução;
+- a pessoa e a linha do tempo saem nos prazos da seção 8.

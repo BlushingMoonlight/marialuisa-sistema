@@ -28,7 +28,8 @@ tipo e por negócio.
 
 - **O fornecedor não fica de fora de um orçamento novo:** a regra dos 6 meses de fora existe para a prospecção (DEC-181).
   Pedir preço de novo a quem já cotou é o uso normal do orçamento, e o histórico ajuda a escolher. Fica como uma chave
-  do tipo, que o Jean pode mudar.
+  do tipo, que o Jean pode mudar. **Interpretação** desta construção, e não resposta do Jean, como o tipo que nasce
+  sozinho com a prospecção de um negócio novo: ele pode mudar as duas.
 
 ## DEC-190 — A temperatura do lead por regra simples
 
@@ -51,11 +52,14 @@ resumo que o Jean pedir, e ele decide. Com data ("me chama em março"), ela volt
 03/12/2026. Resposta do Jean à Q-086, como sugerido. Duas pessoas são a mesma empresa só pelo mesmo CNPJ (ou a mesma
 raiz, para matriz e filiais), o mesmo site, o mesmo endereço da busca, ou pelo Jean. Nome parecido não basta. Duas
 pessoas da mesma empresa não recebem mensagem a frio na mesma prospecção, e quem tem a empresa em conversa nos 6 meses
-do mesmo tipo fica de fora de uma prospecção nova (DEC-181).
+do mesmo tipo fica de fora de uma prospecção nova (DEC-181). Esta última parte é **interpretação**: estende à empresa
+a regra dos 6 meses da DEC-181, que o Jean deu para a pessoa.
 
 ## DEC-187 — Os avisos do CRM: só na hora, e o resumo quando o Jean pedir
 
-03/12/2026. Resposta do Jean à Q-085. **Sem aviso automático todo dia e sem resumo às segundas.** Vão na hora só:
+03/12/2026. Resposta do Jean à Q-085. **Sem aviso automático todo dia e sem resumo às segundas.** Os avisos que já vão
+na hora continuam (a ficha da reunião marcada, DEC-137; o "quer fechar"; quem volta depois da missão, DEC-178). O CRM
+acrescenta na hora só:
 - o lead e o "quer falar com o Jean", como hoje;
 - o fim dos retornos de um lead (DEC-182);
 - uma pergunta dela que trava um passo (DEC-185).
@@ -74,16 +78,19 @@ dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou co
 
 - **O comando:** o 11º comando da lista fechada do ADR 0009, "atualizar o CRM", pelo Projeto e pelo WhatsApp do Jean.
   Só anota a etapa, o próximo passo, a nota, a parada dos retornos e a junção de empresas. Nunca manda mensagem à
-  pessoa. É o workflow 60, numa faixa nova, de 60 a 69, a do CRM. A trava 29 (o 17 só traduz a ordem do Jean num
-  comando da lista) e a trava 15 (o "Available in MCP") ganham o 60. **O orquestrador atualiza o ADR 0009 depois do
+  pessoa. É o workflow 60, numa faixa nova, de 60 a 69, a do CRM (dentro dos números livres da DEC-038). A trava 29 (o
+  17 só traduz a ordem do Jean num comando da lista) e a trava 15 (o "Available in MCP") ganham o 60 no PR que o
+  constrói. **O orquestrador atualiza o ADR 0009 depois do
   Merge.**
-- **As perguntas dela:** de vez em quando (uma vez por dia útil), ela olha o próprio CRM. Quando falta ao Jean dizer
-  algo que trava um passo, ela pergunta uma vez ("a reunião com a clínica X aconteceu?"). É um dos avisos que vão na
-  hora (DEC-187). Não repete a mesma pergunta.
+- **As perguntas dela:** de vez em quando, ela olha o próprio CRM. Quando falta ao Jean dizer algo que trava um passo,
+  ela pergunta uma vez ("a reunião com a clínica X aconteceu?"). É um dos avisos que vão na hora (DEC-187). Não repete
+  a mesma pergunta. **Interpretação** desta construção: o "de vez em quando" é uma vez por dia útil, e os passos que
+  travam são os da seção 5 do [fluxo](fluxo/crm.md); o Jean pode mudar os dois.
 
 ## DEC-184 — Quem se interessou continua sendo acompanhado depois da prospecção, até um fim
 
-03/12/2026. Resposta do Jean à Q-082. **Muda a DEC-178 e a trava 47 na prospecção.** Quem já se interessou continua
+03/12/2026. Resposta do Jean à Q-082. **Muda a DEC-178 e, no PR que constrói o acompanhamento, a trava 47 na
+prospecção.** Quem já se interessou continua
 sendo acompanhado depois do fim da prospecção, com a conversa e os retornos. O acompanhamento dela vai até um destes
 fins:
 - fechou;
@@ -106,10 +113,13 @@ acompanhamento aberto e para o orçamento.
 03/12/2026. Resposta do Jean à Q-080. **Muda a DEC-134** (o follow-up decidido no briefing): passa a ter um padrão.
 - **A cadência:** a quem respondeu e sumiu, dois retornos. O primeiro sai de 2 a 3 dias úteis depois da última mensagem
   dela; o segundo, 7 dias depois da mesma mensagem. O último fecha sem pressão.
-- **O fim:** sem resposta, 3 dias úteis depois do segundo, os retornos acabam. Antes do lead, a oportunidade vira
+- **O fim:** sem resposta, 3 dias úteis depois do segundo, os retornos acabam (o prazo de 3 dias úteis é
+  **interpretação** desta construção: o Jean não deu o prazo, e a oportunidade precisa de um fim, DEC-184). Antes do lead, a oportunidade vira
   perdida, com o motivo "sem resposta". Do lead em diante, vai ao Jean (a IA não rebaixa um lead, DEC-104).
 - **O teto:** no máximo 10 retornos por dia no número dela, os mais quentes primeiro, sempre dentro da janela e do
   horário da empresa (trava 2).
+- **O briefing** da prospecção pode pedir menos retornos ou nenhum (o que a DEC-134 já deixava ao briefing). Também
+  **interpretação**: o Jean não falou disso na resposta.
 
 ## DEC-181 — O CRM guarda 6 meses da última conversa; o "pare" sai na hora
 
