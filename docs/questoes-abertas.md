@@ -19,7 +19,8 @@ Próximo número livre: **Q-090**.
 Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 8). Hoje tudo sai 6 meses depois de a missão encerrar (DEC-025). O CRM vive
 mais que a missão, então precisa de um prazo próprio, que a LGPD pede curto e justificado (o legítimo interesse).
 
-**Sugestão:** o perdido sai 6 meses depois da perda; o ganho, 6 meses depois do ganho (o cliente vive no sistema do
+**Sugestão** (a pesquisa, capítulos 7 e 8): o frio que nunca respondeu sai em 6 meses, como hoje; o perdido, 12 meses
+depois da perda (o tempo da volta que as fontes citam); o ganho, 6 meses depois do ganho (o cliente vive no sistema do
 negócio); o "agora não", na data de voltar mais 6 meses sem resposta; e qualquer pessoa sem conversa há 12 meses sai.
 O "pare" e a lista do "não" ficam como hoje, só com o número embaralhado.
 
@@ -27,8 +28,8 @@ O "pare" e a lista do "não" ficam como hoje, só com o número embaralhado.
 
 Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 4). Vale para quem respondeu e sumiu e para o retorno da proposta.
 
-**Sugestão:** até 3 retornos, em 2, 5 e 10 dias úteis depois da última mensagem dela. O terceiro é a última mensagem,
-que fecha sem pressão. Sem resposta, a oportunidade vira perdida ("sem resposta"). No máximo 10 retornos por dia no
+**Sugestão** (a pesquisa, capítulo 3): até 3 retornos, 2 a 3 dias úteis, 7 dias e 30 dias depois da última mensagem
+dela. O terceiro é a última mensagem, que fecha sem pressão. Sem resposta, a oportunidade vira perdida ("sem resposta"). No máximo 10 retornos por dia no
 número dela, somados às mensagens a frio do dia, os mais quentes primeiro; sempre dentro da janela e do horário da
 empresa.
 
@@ -38,7 +39,8 @@ Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 4). Hoje a prospecção não tem s
 risco de bloqueio do número.
 
 **Sugestão:** manter sem retorno a frio, salvo um retorno só, de 3 a 5 dias úteis depois, que o Jean ligue por missão
-ao criá-la ("com um retorno"). Desligado por padrão.
+ao criá-la ("com um retorno"). Desligado por padrão. A pesquisa de vendas (`relatorio.md`) fala em até 2 retornos a
+frio; com um número comum na Evolution, um só pesa menos no risco de bloqueio.
 
 ### Q-082 — A oportunidade continua depois do fim da prospecção?
 
@@ -82,7 +84,8 @@ Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 5).
 Do CRM ([fluxo/crm.md](fluxo/crm.md), seção 1). O mesmo número é sempre a mesma pessoa. Uma empresa pode ter vários
 números.
 
-**Sugestão:** a mesma empresa só pelo mesmo CNPJ, o mesmo site ou o mesmo endereço da busca, ou pelo Jean. Nome
+**Sugestão:** a mesma empresa só pelo mesmo CNPJ (ou a mesma raiz, para matriz e filiais), o mesmo site ou o mesmo
+endereço da busca, ou pelo Jean. Nome
 parecido não basta: ficam separadas, e ela pergunta no resumo. Duas pessoas da mesma empresa nunca recebem mensagem a
 frio na mesma rodada, e quem tem oportunidade aberta num negócio não entra numa prospecção nova dele.
 

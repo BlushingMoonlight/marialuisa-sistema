@@ -29,7 +29,10 @@ contatos sem ligação. No CRM, a pessoa é uma só.
   primeira vez, e as datas da primeira e da última conversa.
 - **A empresa** junta as pessoas da mesma empresa (o escritório e o vendedor, dois números). Duas pessoas viram a mesma
   empresa só por um sinal forte: o mesmo CNPJ, o mesmo site ou o mesmo endereço da busca de empresas, ou o Jean dizer.
-  Nome parecido não basta: na dúvida, ficam separadas, e ela pergunta ao Jean no resumo (Q-086).
+  Nome parecido não basta: na dúvida, ficam separadas, marcadas como "talvez a mesma", e ela pergunta ao Jean no
+  resumo (Q-086). Juntar duas empresas não tem volta (a pesquisa, capítulo 5), então só o Jean junta na dúvida. O CNPJ
+  é guardado como texto (passou a ter letras em julho de 2026), e a raiz (os 8 primeiros caracteres) junta a matriz e
+  as filiais.
 - **O contato da missão** continua existindo (é ele que guarda a missão, o estado da conversa e a fila), agora ligado à
   pessoa. A pessoa é uma; os contatos de missão dela são vários, um por missão.
 - **O grupo** não é pessoa nem empresa do CRM: fica como hoje.
@@ -110,8 +113,9 @@ flowchart LR
 | Perdido | A pessoa diz que não, some no fim da cadência, ou o Jean conta | Ela (o "não" e o fim da cadência) ou o Jean | O motivo, de uma lista fechada; os retornos param |
 | Agora não | A pessoa diz "agora não", "me chama em março", "depois do fim do ano" | Ela, pela conversa; ou o Jean | Os retornos param até a data; na data, uma mensagem só (seção 4) |
 
-- **Os motivos da perda** (lista fechada, uma palavra cada): sem interesse, sem resposta (fim da cadência), preço, já
-  tem outro, sem orçamento agora, não é quem decide, não atende o que o negócio faz, outro. Com "sem interesse", entra
+- **Os motivos da perda** (lista fechada, uma palavra cada; a pesquisa, capítulo 1): sem interesse, sem resposta (fim
+  da cadência), sem decisão (a pessoa não decide e some, o maior grupo de perdas nas fontes), preço, já tem outro, sem
+  orçamento agora, não é quem decide, não atende o que o negócio faz, pediu para sair, outro. Com "sem interesse", entra
   também a lista dos 6 meses (DEC-103), como hoje.
 - **A IA nunca rebaixa um lead sozinha** (DEC-104) e nunca marca ganho: o ganho é sempre do Jean, como o fechar.
 - **"Pare" não é etapa:** o número é bloqueado para sempre (trava 1), a oportunidade vira perdida com o motivo "pediu
@@ -166,9 +170,10 @@ flowchart TD
   RESP -->|"não"| V
 ```
 
-- **A cadência sugerida** (Q-080), para quem respondeu e sumiu, e para o retorno da proposta: até 3 retornos, em 2, 5 e
-  10 dias úteis depois da última mensagem dela; o terceiro é a última mensagem, que fecha a porta com educação. Depois
-  dele, a oportunidade é perdida, com o motivo "sem resposta", e ela não escreve mais.
+- **A cadência sugerida** (Q-080), para quem respondeu e sumiu, e depois do retorno da proposta: até 3 retornos, 2 a 3
+  dias úteis, 7 dias e 30 dias depois da última mensagem dela (a pesquisa, capítulo 3: metade das respostas vem nos
+  dois primeiros toques, e o número comum de WhatsApp pede poucos); o terceiro é a última mensagem, que fecha a porta
+  com educação. Depois dele, a oportunidade é perdida, com o motivo "sem resposta", e ela não escreve mais.
 - **O que muda entre o primeiro e o último:**
   - o primeiro retoma o ponto em que a conversa parou;
   - o segundo traz algo novo e útil (um fato do manual do negócio, nunca um número inventado);
@@ -269,7 +274,9 @@ A temperatura ordena o resumo e o que sai primeiro quando o ritmo do dia não d�
 ## 8. O que é apagado e quando (LGPD)
 
 O CRM guarda dado de contato de empresa e de profissional, pelo legítimo interesse (o teste está na pesquisa,
-capítulo 8, e entra no registro da LGPD no PR do SQL). Guarda o mínimo: nome, número, tipo, empresa, origem, base
+capítulo 8, e entra no registro da LGPD no PR do SQL). Como uma IA decide etapas e retornos, o tratamento pode cair no
+critério de alto risco da ANPD (Resolução 2/2022), e aí o registro precisa ser o completo, com o relatório de impacto;
+o PR do SQL leva isso. Guarda o mínimo: nome, número, tipo, empresa, origem, base
 legal, etapas, próximos passos, notas curtas e a linha do tempo.
 
 | Caso | O que acontece |
@@ -277,10 +284,11 @@ legal, etapas, próximos passos, notas curtas e a linha do tempo.
 | "Pare" | Na hora: tudo da pessoa sai, menos o bloqueio, que fica para sempre, só com o número embaralhado (trava 1, DEC-025) |
 | "Esquece o fulano" (o Jean) | Na hora: tudo da pessoa sai, como hoje (DEC-142); ficam o bloqueio, a lista do "não" e os números citados, só embaralhados |
 | A pessoa pede para ver ou apagar os dados dela | O Jean é avisado e decide; apagar é o "esquecer" (DEC-142) |
-| Perdido (qualquer motivo) | A pessoa e a linha do tempo saem 6 meses depois da perda (Q-079); o "não" fica na lista dos 6 meses, só embaralhado |
+| Frio que nunca respondeu | Sai 6 meses depois de a missão encerrar, como hoje (DEC-025) |
+| Perdido (qualquer motivo) | A pessoa e a linha do tempo saem 12 meses depois da perda (Q-079), o tempo da volta de 6 a 12 meses que a pesquisa cita; o "não" fica na lista dos 6 meses, só embaralhado |
 | Ganho | A pessoa sai do CRM dela 6 meses depois do ganho: o cliente vive no sistema do negócio (Q-079) |
 | Agora não | Fica até a data de voltar, mais 6 meses sem resposta |
-| Sem nenhuma conversa há 12 meses, em qualquer etapa | Sai (Q-079) |
+| Sem nenhuma conversa há 12 meses, em qualquer etapa aberta | Sai (Q-079) |
 | O texto das conversas | Como hoje: sai 6 meses depois de a missão encerrar (DEC-025). A oportunidade aberta depois da missão guarda o texto dela pelo mesmo prazo da pessoa |
 
 - A limpeza roda todo dia (o 02), como hoje.
