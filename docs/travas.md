@@ -602,7 +602,7 @@ clínica de psicologia, plano de saúde e síndico, passam); o próximo passo pa
 mesma lista. As notas saem com a pessoa (o "pare", o "esquecer", os 6 meses). O nome e a empresa que voltam ao Projeto
 levam a marca de texto de terceiro (trava 23). O teste `59_crm_jean_conta.sql` confere.
 
-**54. As perguntas dela e o resumo do CRM** (DEC-185, DEC-187, DEC-189, DEC-190; docs/fluxo/crm.md, seções 5 e 6). O
+**54. As perguntas dela e o resumo do CRM** (DEC-185, DEC-187, DEC-189, DEC-190, DEC-193; docs/fluxo/crm.md, seções 5 e 6). O
 Jean não recebe aviso automático todo dia nem resumo às segundas: além dos avisos que vão na hora (o lead, o "quer falar
 com o Jean", o fim dos retornos de um lead), só a pergunta que trava um passo. O 62 roda uma vez por dia útil e chama a
 `ml.perguntas_do_dia`, que só em dia útil, até 3 por dia, pergunta a reunião que passou, o próximo passo depois da

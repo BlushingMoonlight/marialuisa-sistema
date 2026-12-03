@@ -192,7 +192,7 @@ missão (DEC-178). O CRM acrescenta, só na hora, e só isto:
 
 **Sem aviso automático todo dia e sem resumo às segundas.** O resumo vai só quando o Jean pede.
 
-**As perguntas dela** (DEC-185; a frequência e os passos abaixo são interpretação desta construção): uma vez por dia
+**As perguntas dela** (DEC-185; a frequência, o feriado, a falha e a reunião sem data são da DEC-193): uma vez por dia
 útil (o 62), ela olha o próprio CRM e pergunta ao Jean, uma vez, o que trava um passo, no máximo 3 por dia:
 - a reunião marcada cuja data passou há um dia útil, sem o Jean contar como foi ("a reunião com a clínica X
   aconteceu?"); sem a data, 7 dias depois de marcada;
