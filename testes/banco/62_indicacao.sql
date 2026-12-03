@@ -31,14 +31,20 @@ BEGIN
   r := ml.registrar_indicacao(k, 'Fulana', '(47) 99876-' || '0962', num, hi, 'comercial', 'Oi, Fulana, tudo bem?');
   ASSERT r->>'aviso' = 'indicacao' AND r->>'detalhe' LIKE '%o número não está na conversa%', 'o número de fora: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE numero_hmac = hi), 'o número de fora entrou';
-  -- Uma por contato: a segunda vez (já com o número na conversa) não faz nada.
+  -- Enquanto o número não vem, a nova tentativa não repete o aviso.
+  ASSERT ml.registrar_indicacao(k, 'Fulana', '(47) 99876-' || '0962', num, hi, 'comercial', 'Oi, Fulana') IS NULL, 'o aviso repetido';
   PERFORM ml.receber_mensagem(h1, h1, false, 'O número dela é 47 99876-' || '0962', 'texto', '{}');
-  ASSERT ml.registrar_indicacao(k, 'Fulana', '47 99876-' || '0962', num, hi, 'comercial', 'Oi, Fulana') IS NULL, 'a segunda indicação';
   DELETE FROM ml.indicacoes WHERE de_contato = k;
 
   -- O normalizado do 21 precisa bater com o do banco.
   ASSERT ml.registrar_indicacao(k, 'Fulana', '47 99876-' || '0962', '554799876', hi, 'comercial', 'Oi')->>'detalhe' LIKE '%não veio um número%', 'o normalizado diferente';
+  -- A mensagem que o Jean não veria inteira no aviso (mais de 600 letras) não entra.
+  ASSERT ml.registrar_indicacao(k, 'Fulana', '47 99876-' || '0962', num, hi, 'comercial', repeat('a', 601))->>'detalhe' LIKE '%Fulana%', 'a mensagem longa';
+  ASSERT (SELECT motivo FROM ml.indicacoes WHERE de_contato = k) = 'sem_mensagem', 'a mensagem longa entrou';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE numero_hmac = hi), 'a mensagem longa criou o contato';
   DELETE FROM ml.indicacoes WHERE de_contato = k;
+  -- A indicação sem número ganha nova chance quando o número vem (a de agora, logo abaixo).
+  ASSERT ml.registrar_indicacao(k, 'Fulana', '47 99876-' || '0962', '554799876', hi, 'comercial', 'Oi')->>'detalhe' LIKE '%não veio um número%', 'sem número de novo';
 
   -- A indicação certa: a pessoa entra na missão, com o lote que espera o ok, ligada à mesma empresa.
   r := ml.registrar_indicacao(k, 'Fulana', '47 99876-' || '0962', num, hi, 'comercial',
@@ -47,6 +53,9 @@ BEGIN
   ASSERT r->>'detalhe' LIKE 'Clínica Exemplo indicou Fulana (comercial) como quem decide, final 0962. A primeira mensagem%(o lote ' || (r->>'lote_id') || ')', 'o detalhe: ' || (r->>'detalhe');
   SELECT * INTO x FROM ml.contatos WHERE numero_hmac = hi;
   novo := x.id; lote := (r->>'lote_id')::bigint;
+  ASSERT (SELECT count(*) FROM ml.indicacoes WHERE de_contato = k) = 1, 'a indicação repetida na tabela';
+  -- Uma por contato: depois da que entrou, a IA marca de novo e nada acontece.
+  ASSERT ml.registrar_indicacao(k, 'Fulana', '47 99876-' || '0962', num, hi, 'comercial', 'Oi, Fulana') IS NULL, 'a segunda indicação';
   ASSERT x.missao_id = m AND x.ativo AND x.origem = 'indicacao_empresa' AND x.numero = num, 'o contato novo: ' || row_to_json(x)::text;
   ASSERT (SELECT p.empresa_id FROM ml.pessoas p WHERE p.id = x.pessoa_id) IS NOT NULL
      AND (SELECT p.empresa_id FROM ml.pessoas p WHERE p.id = x.pessoa_id) = (SELECT p.empresa_id FROM ml.pessoas p JOIN ml.contatos c ON c.pessoa_id = p.id WHERE c.id = k),

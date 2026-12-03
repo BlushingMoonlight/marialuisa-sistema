@@ -632,7 +632,7 @@ o que está noutra missão aberta, o que disse não ao negócio ou o que convers
 primeira mensagem fica num lote **não liberado**: nada sai sem o "aprova o lote" do Jean (o comando 11), e a fila
 segue todas as travas de sempre (a janela, o ritmo, a conferência de saída). Recusado o lote, a pessoa sai da missão
 (o gatilho `indicacao_recusada`). A trava da mesma empresa (51) e a do número de conversa (9, 21 e 24) não valem só
-para ela. O aviso vai ao Jean sempre, na hora, com o nome e a mensagem marcados como texto de terceiro. Os testes
+para ela. O aviso vai ao Jean sempre, na hora, com a mensagem inteira (até 600 letras; a mais longa não entra) e o número do lote posto pelo banco no fim; o nome de quem está bloqueado ou na lista não fica na linha do tempo. Os testes
 `62_indicacao.sql` e `quem_decide.mjs` conferem.
 
 ## O que roda em todo PR

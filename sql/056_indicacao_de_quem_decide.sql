@@ -93,14 +93,20 @@ DECLARE
   v_de   bigint;
   v_pes  bigint;
   v_txt  text;
+  v_ant  ml.indicacoes;
 BEGIN
   IF v_nome = '' THEN RETURN NULL; END IF;
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato;
   IF NOT FOUND OR NOT k.ativo THEN RETURN NULL; END IF;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
-  -- Só na prospecção em andamento, e uma indicação por contato: a IA marca de novo nas respostas seguintes.
+  -- Só na prospecção em andamento, e uma indicação por contato: a IA marca de novo nas respostas seguintes. A que
+  -- falhou só por não ter número (ou por um número que não estava na conversa) ganha nova chance quando o número vem.
   IF mi.papel IS DISTINCT FROM 'prospeccao' OR mi.estado <> 'em_andamento' THEN RETURN NULL; END IF;
-  IF EXISTS (SELECT 1 FROM ml.indicacoes WHERE de_contato = k.id) THEN RETURN NULL; END IF;
+  SELECT * INTO v_ant FROM ml.indicacoes WHERE de_contato = k.id;
+  IF FOUND AND (v_ant.contato_id IS NOT NULL
+                OR v_ant.motivo IS NULL OR v_ant.motivo NOT IN ('sem_numero', 'numero_fora_da_conversa')) THEN
+    RETURN NULL;
+  END IF;
   v_neg := mi.negocio;
   -- O número: o que o banco normaliza (o mesmo que o 21 embaralhou), e que apareceu na conversa (trava 55).
   IF v_norm IS NULL OR v_norm IS DISTINCT FROM p_normalizado OR COALESCE(p_hmac, '') !~ '^[0-9a-f]{64}$' THEN
@@ -115,7 +121,12 @@ BEGIN
   ELSIF EXISTS (SELECT 1 FROM ml.sem_interesse s WHERE s.numero_hmac = p_hmac AND s.negocio = v_neg AND s.ate > now()) THEN
     v_mot := 'sem_interesse_recente';
   ELSIF ml.no_crm_recente(p_hmac, v_neg) THEN v_mot := 'no_crm_recente';
-  ELSIF v_msg = '' OR length(v_msg) > 4000 THEN v_mot := 'sem_mensagem';
+  ELSIF v_msg = '' OR length(v_msg) > 600 THEN v_mot := 'sem_mensagem';
+  END IF;
+  -- A nova chance: se o número ainda não veio (ou não está na conversa), nada muda e nenhum aviso repete.
+  IF v_ant.id IS NOT NULL THEN
+    IF v_mot IN ('sem_numero', 'numero_fora_da_conversa') THEN RETURN NULL; END IF;
+    DELETE FROM ml.indicacoes WHERE id = v_ant.id;
   END IF;
 
   v_de := k.pessoa_id;
@@ -144,9 +155,12 @@ BEGIN
       VALUES (v_pes, k.missao_id, 'pessoa', 'indicacao', left('Indicada por ' || k.nome || ' como quem decide', 200));
     END IF;
   END IF;
-  IF v_de IS NOT NULL THEN
+  -- O nome de quem está bloqueado ou na lista dos que ela não responde não fica na linha do tempo (só no aviso).
+  IF v_de IS NOT NULL AND v_ant.id IS NULL THEN
     INSERT INTO ml.atividades (pessoa_id, missao_id, quem, tipo, texto)
-    VALUES (v_de, k.missao_id, 'pessoa', 'indicacao', left('Indicou ' || v_nome || ' como quem decide', 200));
+    VALUES (v_de, k.missao_id, 'pessoa', 'indicacao',
+            CASE WHEN v_mot IN ('bloqueado', 'nao_responder') THEN 'Indicou alguém como quem decide'
+                 ELSE left('Indicou ' || v_nome || ' como quem decide', 200) END);
   END IF;
   INSERT INTO ml.indicacoes (missao_id, de_contato, contato_id, lote_id, motivo)
   VALUES (k.missao_id, k.id, v_novo, v_lote, v_mot);
