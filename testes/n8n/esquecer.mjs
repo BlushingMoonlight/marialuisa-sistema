@@ -114,6 +114,6 @@ caso('nenhum código de confirmação nos workflows do lote e do esquecer, nem n
 caso('o 54: "Available in MCP" vale; fora da lista, não', () => {
   assert.equal(w54.settings.availableInMCP, true);
   assert.ok(!perigos(w54).some(x => /Available in MCP/.test(x)));
-  assert.ok(perigos({ ...w54, name: '55 - Secretária - Outro' }).some(x => /Available in MCP/.test(x)));
+  assert.ok(perigos({ ...w54, name: '56 - Secretária - Outro' }).some(x => /Available in MCP/.test(x)));
 });
 console.log(`Esquecer e lote: ${n} casos certos.`);

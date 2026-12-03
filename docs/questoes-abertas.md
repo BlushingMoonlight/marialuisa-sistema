@@ -16,26 +16,24 @@ Próximo número livre: **Q-105**.
 
 ### Q-103 — Onde fica o endereço secreto da agenda
 
-De: `docs/decisoes.md` (DEC-197), `docs/fluxo/mecanismos.md` (seção 1).
+De: `docs/decisoes.md` (DEC-197), `docs/fluxo/mecanismos.md` (seção 1), o ADR 0009 do `saas-standards`.
 
-A resposta à Q-091 foi "o endereço como credencial do n8n", e o ADR 0009 fala em credencial. Mas o segredo do
-endereço iCal do Google está no próprio caminho do link (`.../private-.../basic.ics`), e as credenciais do n8n só põem
-cabeçalho, parâmetro de busca ou corpo, nunca o caminho; uma expressão também não lê credencial. Guardar no banco
-seria pior (a cópia do banco levaria o segredo).
+A resposta de 03/12/2026 foi "credencial do n8n, como o ADR 0009 já diz; nunca variável de ambiente, nunca no git".
+Conferido de novo no código do n8n em 03/12/2026: **não há como o nó de leitura usar o endereço guardado numa
+credencial.** O segredo do endereço iCal do Google está no meio do caminho do link (`.../private-.../basic.ics`). As
+credenciais que o nó HTTP do n8n usa só acrescentam cabeçalho, parâmetro de busca ou corpo ao pedido, nunca o
+endereço (o "Custom Auth" aceita só `headers`, `qs` e `body`). Uma expressão também não lê o valor de uma credencial,
+e o nó de código não abre credencial. O Google não aceita o segredo em cabeçalho nem em parâmetro.
 
-**Sugestão:** a variável `ML_AGENDA_ICAL` do projeto `ml` no Dokploy, fora do git e do banco, que só o 09 lê (o
-`regras_n8n.mjs` confere); o 09 não guarda execuções e, na falha, anota só o tipo e o código HTTP; o orquestrador
-ajusta a palavra do ADR 0009 para "credencial ou variável do servidor".
+Os caminhos possíveis:
+1. **A variável do servidor** (`ML_AGENDA_ICAL`, o que está construído e vazio): fora do git e do banco, só o 09 lê, o
+   `regras_n8n.mjs` e o vigia conferem. Pede o ADR 0009 dizer "credencial ou variável do servidor".
+2. **Uma tabela própria no banco dela,** lida só pelo 09: fora do git, mas a cópia diária da VPS levaria o segredo.
+3. **Sem o endereço:** a conferência fica só pela faixa e pelas exceções (DEC-202), e você confirma cada reserva
+   olhando a sua agenda.
 
-### Q-104 — A faixa de reunião
-
-De: `docs/fluxo/mecanismos.md` (seção 1), `sql/058_agenda_real.sql` (`ml.reuniao_config`).
-
-O servidor só reserva dentro da faixa que você aceita reunião, que nunca vai para a conversa. Ela começou com um valor
-de partida, para o código funcionar; muda por um SQL novo.
-
-**Sugestão:** de segunda a sexta, das 9h às 18h, reunião de 30 minutos, marcada com pelo menos 2 horas de antecedência
-e até 30 dias à frente (o que o 09 lê). Diga se quer outra faixa, intervalo entre reuniões ou um dia de fora.
+**Sugestão:** o caminho 1. É o único que guarda o segredo fora do git e do banco com o código de hoje. Até a
+resposta, a variável continua vazia, e a conferência é só pela faixa e pelas exceções.
 
 ## Respondidas
 
@@ -141,6 +139,7 @@ e até 30 dias à frente (o que o 09 lê). Diga se quer outra faixa, intervalo e
 - Q-100 → DEC-200 (quem decide pela Receita sai)
 - Q-101 → DEC-200 (quem decide pela Receita sai)
 - Q-102 → DEC-200 (quem decide pela Receita sai)
+- Q-104 → DEC-202 (a faixa de reunião por dia e as exceções pelo Projeto)
 
 ## Fontes
 
