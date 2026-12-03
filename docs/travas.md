@@ -315,8 +315,9 @@ chamada na OpenAI e avisa o Jean; com a reserva ligada, toda chamada vai direto 
 em hora, tenta o Claude com uma chamada mínima e, quando ele responde, volta e avisa. O n8n soma o gasto
 do mês pelo `usage` de cada resposta (`ml.uso_ia`, sem texto); o aviso dos 80% saiu (DEC-161). **Outro erro do
 Claude** (DEC-160): depois de 2 tentativas com erro que não é de crédito, a OpenAI responde só aquela mensagem, sem
-ligar a reserva, com o mesmo pedido, e o Jean é avisado no máximo uma vez por dia (`ml.avisar_claude_falhou`); a recusa
-do Claude não vai à OpenAI. A OpenAI (o áudio e a
+ligar a reserva, com o mesmo pedido (o erro de rede conta; o pedido ou a chave recusados vão direto), e o Jean é
+avisado no máximo uma vez por dia (`ml.avisar_claude_falhou`); a recusa do Claude não vai à OpenAI, e o pedido que a
+OpenAI recusa abre a falha no 01 sem parar a IA. A OpenAI (o áudio e a
 reserva) tem limite de gasto na conta dela; se ela também parar, a mensagem que chegou fica "sem resposta da IA", nada
 sai no lugar, o Jean é avisado uma vez e o 05 a manda de novo ao 21 quando uma das duas voltar; as palavras fixas
 seguem funcionando. Nos dias de reserva, o pedido à OpenAI é o mesmo: sem ferramentas e com a conversa

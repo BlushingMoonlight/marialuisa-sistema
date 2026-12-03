@@ -44,9 +44,12 @@ O `sql/037` apaga dado: o valor dos créditos (100) e as marcas da `ciclo_ia`. N
 03/12/2026. Resposta do Jean à Q-068 (a sugestão). Ajusta a DEC-069. Quando o Claude dá um erro que não é de crédito (o
 limite, a sobrecarga, fora do ar, a chave recusada, a resposta cortada ou fora do esquema), o 06 tenta de novo em 30
 segundos; na segunda vez, a OpenAI responde só aquela mensagem, com o mesmo pedido e sem ligar a reserva, e a próxima
-volta a tentar o Claude. O Jean recebe "A OpenAI respondeu no lugar do Claude" no máximo uma vez por dia, no horário de
-Brasília (`ml.avisar_claude_falhou`, `sql/037`). A recusa do Claude não é erro: abre a falha no 01, como antes, e não
-vai à OpenAI. Se a OpenAI também falhar, vale a parada da DEC-069. Os testes `10_reserva.sql` e
+volta a tentar o Claude. O erro de rede (o tempo acabou, a conexão caiu) conta como erro (o nó segue com ele); o pedido
+ou a chave recusados (400, 401, 403, 404, 413) vão direto, sem esperar os 30 segundos. O Jean recebe "O Claude deu
+erro... passei essa mensagem para a OpenAI" no máximo uma vez por dia, no horário de Brasília
+(`ml.avisar_claude_falhou`, `sql/037`). A recusa do Claude não é erro: abre a falha no 01, como antes, e não vai à
+OpenAI. Se a OpenAI também cair, vale a parada da DEC-069; se ela recusar o próprio pedido (400, 404, 413, 422), abre a
+falha no 01 e a mensagem fica para depois, sem parar a IA, porque uma mensagem ruim não para todas. Os testes `10_reserva.sql` e
 `testes/n8n/ia_reserva.mjs` conferem.
 
 ## DEC-159 — O desconto só por ordem do briefing, sem valor nem faixa

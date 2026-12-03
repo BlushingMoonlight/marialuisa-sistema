@@ -5,8 +5,8 @@
 --     ela avisa o Jean no máximo uma vez por dia (ml.avisar_claude_falhou, a data do último aviso em
 --     ml.estado_workflows, workflow 6).
 --   - DEC-161: sai o aviso dos 80% dos créditos do Claude, com tudo o que só existia para ele: o valor dos créditos
---     (ml.ia_config.creditos_usd fica vazia e sem uso, porque o 001 a cita) e a tabela ml.ciclo_ia (se o aviso do
---     ciclo já tinha saído). A ml.somar_uso continua
+--     (ml.ia_config.creditos_usd fica vazia e sem uso, porque o 001 a cita) e a tabela ml.ciclo_ia (as marcas do
+--     aviso de cada ciclo). A ml.somar_uso continua
 --     somando o gasto em números (ml.uso_ia), sem dizer quando avisar.
 -- Quem usa: o 06.
 -- Pode rodar de novo: sim. DROP ... IF EXISTS e CREATE OR REPLACE.

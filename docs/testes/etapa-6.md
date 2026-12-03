@@ -158,8 +158,8 @@ por ele, DEC-114).
   assumiu") não é testada aqui; ela fica conferida pelos testes do banco e, se um dia os créditos acabarem, pelo aviso
   de verdade.
 - **O erro do Claude que não é de crédito** (DEC-160) também é difícil de forçar daqui: fica conferido pelo
-  `testes/n8n/ia_reserva.mjs` e pelo `10_reserva.sql`. Se acontecer de verdade, chega "A OpenAI respondeu no lugar do
-  Claude" uma vez no dia, e a resposta ao contato sai normalmente. O aviso dos 80% não existe mais (DEC-161).
+  `testes/n8n/ia_reserva.mjs` e pelo `10_reserva.sql`. Se acontecer de verdade, chega "O Claude deu erro... passei essa
+  mensagem para a OpenAI" uma vez no dia, e a resposta ao contato sai normalmente. O aviso dos 80% não existe mais (DEC-161).
 - **Onde conferir:** o seu WhatsApp (os avisos); no Projeto, a "Ler estado" (`ia_reserva`).
 
 ### 12. A resposta fora da janela e o "digitando..." (DEC-093)
