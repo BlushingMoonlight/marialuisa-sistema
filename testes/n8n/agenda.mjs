@@ -38,6 +38,13 @@ caso('o "disponível", o cancelado e o de dia inteiro não ocupam; o antigo e o 
     ['UID:b6', 'DTSTART:' + diaSP(5) + 'T150000Z', 'DURATION:PT1H30M']));
   assert.deepEqual(o, [{ inicio: iso(5, 12), fim: iso(5, 13, 30) }]);
 });
+caso('o compromisso longo (uma viagem de 9 dias) ocupa inteiro, em pedaços de até 7 dias', () => {
+  const o = ocupados(cal(['UID:v1', 'DTSTART;TZID=America/Sao_Paulo:' + diaSP(3) + 'T080000', 'DTEND;TZID=America/Sao_Paulo:' + diaSP(12) + 'T080000']));
+  assert.deepEqual(o, [{ inicio: iso(3, 8), fim: iso(10, 8) }, { inicio: iso(10, 8), fim: iso(12, 8) }]);
+  // O que começou antes da janela entra cortado no começo dela.
+  const o2 = ocupados(cal(['UID:v2', 'DTSTART:' + diaSP(-5) + 'T120000Z', 'DTEND:' + diaSP(2) + 'T120000Z']));
+  assert.equal(o2.length, 1); assert.ok(Date.parse(o2[0].inicio) >= Date.now() - 86400e3 - 5000 && o2[0].fim === new Date(Date.UTC(+diaSP(2).slice(0, 4), +diaSP(2).slice(4, 6) - 1, +diaSP(2).slice(6, 8), 12)).toISOString());
+});
 caso('o fuso de outro lugar vira UTC, e a linha dobrada volta a ser uma', () => {
   const o = ocupados(cal(['UID:c1', 'DTSTART;TZID=America/New_Yo', ' rk:' + diaSP(6) + 'T090000', 'DTEND;TZID=America/New_York:' + diaSP(6) + 'T100000']));
   assert.equal(o.length, 1);
@@ -111,13 +118,15 @@ caso('as regras: o endereço só no 09, sem credencial, e o 09 não chama a IA n
   assert.ok(perigos(post).some(p => /sem credencial/.test(p)), 'o POST');
   const fora = copia(); fora.nodes.push({ name: 'Mandar', type: 'n8n-nodes-base.httpRequest', parameters: { method: 'POST', url: 'https://api.resend.com/emails' } });
   assert.ok(perigos(fora).some(p => /outro endereço/.test(p)), 'o 09 mandou para fora');
+  const proxy = copia(); proxy.nodes.find(x => x.name === 'Ler a agenda').parameters.options.proxy = 'meu-servidor.invalido:8080';
+  assert.ok(perigos(proxy).some(p => /sem credencial/.test(p)), 'o proxy');
   const api = copia(); api.nodes.find(x => x.name === 'Ler a agenda').parameters.url = '=https://www.googleapis.com/calendar/v3/{{ $json.meio }}';
   assert.ok(perigos(api).length > 0, 'a API do Google');
 });
 const w21 = ler('21 - Conversas - Responder');
 const no21 = nome => w21.nodes.find(x => x.name === nome);
-const escolher = (r, hor) => new Function('$', '$input', no21('Escolher a resposta do horário').parameters.jsCode)(
-  nome => ({ 'A IA respondeu?': mk({ ok: true, r }) })[nome], mk({ hor }))[0].json;
+const escolher = (r, hor, modo = '') => new Function('$', '$input', no21('Escolher a resposta do horário').parameters.jsCode)(
+  nome => ({ 'A IA respondeu?': mk({ ok: true, r }), 'Receber o pedido': mk({ modo }) })[nome], mk({ hor }))[0].json;
 const R = { resposta: 'Ótimo, vou confirmar com o Jean e já te aviso', horario_pedido: '2026-12-10T10:00',
   resposta_ocupado: 'Nesse horário o Jean não consegue, [HORARIO] fica bom pra você?', resposta_sem_horario: 'Esse não dá, que outro dia fica bom?' };
 caso('o 21: a IA escreve as três respostas, e o servidor escolhe pela agenda, sem a IA ver a agenda', () => {
@@ -133,6 +142,17 @@ caso('o 21: a IA escreve as três respostas, e o servidor escolhe pela agenda, s
   x = escolher({ ...R, resposta: 'Vou ver [HORARIO]' }, { resultado: 'livre' });
   assert.doesNotMatch(x.r.resposta, /\[HORARIO\]/); assert.equal(x.reservar, '');
   assert.match(escolher({ ...R, resposta_sem_horario: '' }, { resultado: 'fora' }).r.resposta, /que outro dia e horário/);
+  // A ficha só vai com o horário livre (trava 32): o que não deu não vira ficha nem reunião.
+  const F = { ...R, ficha_dor: 'a dor', ficha_orcamento: '', ficha_quem_decide: 'a dona', ficha_objecoes: '', ficha_proximo_passo: 'quinta às 10h' };
+  assert.equal(escolher(F, { resultado: 'livre' }).r.ficha_proximo_passo, 'quinta às 10h');
+  for (const res of ['ocupado', 'reservado', 'fora', 'passado', 'invalido']) {
+    x = escolher(F, { resultado: res, sugestao_falada: 'quinta, 10/12, às 11h' });
+    assert.ok(['ficha_dor', 'ficha_quem_decide', 'ficha_proximo_passo'].every(c => x.r[c] === ''), 'a ficha seguiu no ' + res);
+  }
+  assert.equal(escolher({ ...F, resposta: 'Vou ver [HORARIO]' }, { resultado: 'livre' }).r.ficha_proximo_passo, '', 'a ficha seguiu com o [HORARIO]');
+  // No retorno, nada é conferido nem reservado, e a ficha não vai.
+  x = escolher(F, undefined, 'retorno');
+  assert.equal(x.r.horario_pedido, ''); assert.equal(x.reservar, ''); assert.equal(x.r.ficha_proximo_passo, '');
   // Sem horário pedido (o servidor não conferiu), nada muda.
   x = escolher({ resposta: 'Oi', horario_pedido: '' }, null);
   assert.equal(x.r.resposta, 'Oi'); assert.equal(x.reservar, '');
@@ -145,7 +165,7 @@ caso('o 21: a conferência só no pedido de horário, nunca no retorno, e a rese
   assert.deepEqual(params('retorno', '2026-12-10T10:00'), ['7', '']);
   assert.match(c.query, /CASE WHEN \$2 <> '' THEN ml\.conferir_horario/);
   const g = no21('Gravar a resposta').parameters.query;
-  assert.match(g, /CASE WHEN \(g\.g->>'ok'\)::boolean AND \$32 <> '' THEN ml\.reservar_horario\(\$2::bigint, \$32\)/);
+  assert.match(g, /CASE WHEN \(g\.g->>'ok'\)::boolean AND \$32 <> '' AND btrim\(\$3\) <> '' THEN ml\.reservar_horario\(\$2::bigint, \$32\)/, 'a reserva sem a resposta');
   assert.deepEqual(w21.connections['Gravar a resposta'].main[0].map(x => x.node).filter(x => x === 'Avisar a reserva?'), ['Avisar a reserva?']);
   assert.equal(no21('Avisar a reserva').parameters.workflowId.value, 'nome:30 - Avisos - Avisar o Jean');
   // A agenda e a disponibilidade nunca vão à IA: o pedido não cita as tabelas nem as funções dela.

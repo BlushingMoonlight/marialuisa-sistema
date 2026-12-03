@@ -57,8 +57,9 @@ flowchart TD
   variável, que só o 09 lê. O que é lido não fica nas execuções (trava 14), e, na falha, o 09 anota só o tipo e o
   código HTTP, nunca o endereço. A trava 32 ganha a reserva, que nunca vira compromisso sem o Jean. Tudo isso é a
   trava 56.
-- **Onde fica o endereço:** na variável `ML_AGENDA_ICAL` do servidor, se o Jean aprovar (a Q-103); o n8n não põe uma
-  credencial dentro do caminho do endereço.
+- **Onde fica o endereço:** na variável `ML_AGENDA_ICAL` do servidor, que saiu vazia: o endereço entra depois do ok do
+  Jean à Q-103 e do ajuste do ADR 0009 (o n8n não põe uma credencial dentro do caminho do endereço). Vazia, o 09 só
+  vence as reservas.
 
 **O passo a passo para o Jean copiar o endereço** (pelo navegador do iPad, na versão para computador do Google Agenda,
 porque o app não mostra essa opção):
@@ -137,7 +138,7 @@ flowchart TD
 | # | Mecanismo | Servidor | Projeto | Travas | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 1 | A revisão das conversas | a lista das conversas na "Ler estado" (`sql/057`) | a rotina no `projeto.md` | nenhuma nova | feito |
-| 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito; o endereço na variável depende da Q-103 e a faixa, da Q-104 |
+| 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito, com a variável vazia: o endereço entra depois da Q-103 e do ajuste do ADR 0009; a faixa, pela Q-104 |
 | 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila | a lista na leitura | nova: só o Jean guarda | a construir |
 
 ## Fontes
