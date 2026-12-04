@@ -138,7 +138,7 @@ e os workflows ficam na faixa 90 a 99, "API" ([`n8n/LEIA-ME.md`](../../n8n/LEIA-
 
 | Parte | Entra no PR (seção 10 do plano) | Touch point |
 | --- | --- | --- |
-| A API, as marcas, as chaves, os eventos e os touch points | 3 | marca `teste` primeiro |
+| A API, as marcas, as chaves, os eventos e os touch points | 3, concluído (DEC-256; o 94 entra no par com o negócio) | marca `teste` primeiro |
 | O conhecimento e o jeito por marca, os preços por marcador, a conferência de saída, os papéis separados | 4 | `<marca>.conhecimento` |
 | Os avisos de negócio, a pergunta ao Jean, a mensagem retida, o registro técnico | 5 | — |
 | A retomada, a pessoa única por marca, a reunião por marca | 6 | `<marca>.retomada` |
@@ -236,7 +236,7 @@ flowchart TD
 
 Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou. **Isso muda uma regra de
 hoje:** pelo código, a primeira mensagem a quem nunca escreveu para ela é iniciativa dela (a trava 2 e a
-`ml.e_resposta`). O PR 3 trata o `chat.iniciado` como pedido da pessoa, com a hora gravada.
+`ml.e_resposta`). O PR que constrói o trabalho do `chat.iniciado` o trata como pedido da pessoa, com a hora gravada.
 
 ### 3.4 A pergunta que ela não sabe e a resposta do Jean
 

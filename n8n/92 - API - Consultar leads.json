@@ -1,0 +1,194 @@
+{
+  "name": "92 - API - Consultar leads",
+  "active": true,
+  "nodes": [
+    {
+      "id": "e11e6155-ae19-5d13-b7e9-5e0e329e3b3c",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -280
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 360,
+        "content": "## Consultar leads (API dos negócios)\n\n`POST /webhook/api/v1/leads`, com o cabeçalho `x-ml-chave` (ADR 0014; seção 8.4 do plano dos negócios; DEC-256).\n\n- Pede `{\"ref_externa\": \"CLI-000\"}` ou `{\"telefone\": \"<só dígitos>\"}` e recebe onde está a pessoa, **só na marca da chave** (`ml.api_consultar`).\n- Nunca o texto da conversa. `achou: false` quando a pessoa não existe na marca ou foi esquecida. **Nunca MCP.**"
+      }
+    },
+    {
+      "id": "82f8f1b9-e720-51f9-b2ac-3a430366820c",
+      "name": "Receber a consulta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/leads",
+        "options": {},
+        "responseMode": "responseNode"
+      },
+      "webhookId": "51f50e70-f404-5119-a343-76e90e536b00"
+    },
+    {
+      "id": "27a7b3ab-e488-51b0-9d19-ad1f545a1ed6",
+      "name": "Conferir o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do negócio (ADR 0014, seção 8 do plano, DEC-256). Aqui só o que precisa do servidor: o SHA-256 da chave\n// (o cabeçalho x-ml-chave, que nunca vai ao banco) e o tamanho do corpo. Quem decide tudo (a chave, os campos, o\n// limite, o touch point) é o banco.\nconst crypto = require('crypto');\nconst j0 = $input.first().json || {};\nconst cab = j0.headers || {};\nconst chave = typeof cab['x-ml-chave'] === 'string' ? cab['x-ml-chave'].trim() : '';\nconst corpo = j0.body === undefined ? null : j0.body;\nconst texto = JSON.stringify(corpo);\nconst obj = corpo && typeof corpo === 'object' && !Array.isArray(corpo) ? corpo : {};\nconst pessoa = obj;\nconst tel = typeof pessoa.telefone === 'string' && /^[0-9]{8,15}$/.test(pessoa.telefone) ? pessoa.telefone : '';\nreturn [{ json: { chave_hash: chave ? crypto.createHash('sha256').update(chave).digest('hex') : '', corpo: texto,\n  tamanho: new TextEncoder().encode(texto).length, telefone: tel } }];\n"
+      }
+    },
+    {
+      "id": "a44fab7b-9641-5e33-bee7-b192ccc60795",
+      "name": "Normalizar o número",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;",
+        "options": {
+          "queryReplacement": "={{ [ $json.telefone ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "38a6e782-8758-5953-a515-73263712d060",
+      "name": "Calcular o HMAC",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O HMAC do telefone já normalizado pelo banco, com a chave do servidor (trava 1). O número que não normalizou fica sem\n// HMAC, e o banco responde 400.\nconst crypto = require('crypto');\nconst p = $('Conferir o pedido').first().json;\nconst numero = $input.first().json.numero || '';\nlet telefone_hmac = '';\nif (numero) {\n  const chave = $env.ML_HMAC_CHAVE;\n  if (!chave) throw new Error('sem_chave_hmac');\n  telefone_hmac = crypto.createHmac('sha256', chave).update(String(numero)).digest('hex');\n}\nreturn [{ json: { chave_hash: p.chave_hash, corpo: p.corpo, tamanho: p.tamanho, telefone_hmac } }];\n"
+      }
+    },
+    {
+      "id": "67113d58-9877-5c05-be94-411cbae6b8e8",
+      "name": "Consultar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.api_consultar($1, $2::jsonb, $3::integer, $4) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.chave_hash, $json.corpo, $json.tamanho, $json.telefone_hmac ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "40a527b4-a4dd-5c71-8fcf-4133e6babc01",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r.corpo) }}",
+        "options": {
+          "responseCode": "={{ $json.r.codigo }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber a consulta": {
+      "main": [
+        [
+          {
+            "node": "Conferir o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o pedido": {
+      "main": [
+        [
+          {
+            "node": "Normalizar o número",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar o número": {
+      "main": [
+        [
+          {
+            "node": "Calcular o HMAC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular o HMAC": {
+      "main": [
+        [
+          {
+            "node": "Consultar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

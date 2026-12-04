@@ -1,0 +1,72 @@
+// Teste: a API dos negócios nos workflows (ADR 0014, DEC-256; travas 71 e 87). O 90, o 91 e o 92 ficam nos endereços
+// fixos, fora do MCP, e só calculam o SHA-256 da chave e o HMAC do telefone: quem decide é o banco. O 93 só chama a
+// ml.api_trabalhar_eventos. O 81 é um comando da lista fechada (no MCP) e só passa a ação e o nome.
+// Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/api.mjs
+import fs from 'node:fs'; import assert from 'node:assert/strict'; import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
+const no = (w, nome) => { const x = w.nodes.find(y => y.name === nome); assert.ok(x, 'sem o nó ' + nome); return x; };
+const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }] });
+const rodar = (w, nome, entrada, nos = {}, env = {}) => new Function('$', '$input', '$env', 'require', no(w, nome).parameters.jsCode)(
+  n => nos[n] || mk({}), mk(entrada), env, require);
+let n = 0;
+const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
+const w90 = ler('90 - API - Receber eventos'), w91 = ler('91 - API - Receber conhecimento');
+const w92 = ler('92 - API - Consultar leads'), w93 = ler('93 - API - Trabalhar eventos');
+const w81 = ler('81 - Empresa - Mudar touch point');
+const sha = t => crypto.createHash('sha256').update(t).digest('hex');
+
+caso('as portas: endereço fixo, POST, resposta pelo nó, fora do MCP e sem guardar execuções', () => {
+  for (const [w, c] of [[w90, 'api/v1/eventos'], [w91, 'api/v1/conhecimento'], [w92, 'api/v1/leads']]) {
+    const g = w.nodes.find(x => x.type === 'n8n-nodes-base.webhook');
+    assert.equal(g.parameters.path, c); assert.equal(g.parameters.httpMethod, 'POST');
+    assert.equal(g.parameters.responseMode, 'responseNode');
+    assert.equal(w.settings.availableInMCP, false); assert.equal(w.settings.saveDataSuccessExecution, 'none');
+    const r = no(w, 'Responder');
+    assert.equal(r.parameters.options.responseCode, '={{ $json.r.codigo }}');
+  }
+  assert.equal(w93.settings.availableInMCP, false);
+});
+
+caso('a regra fica no banco: cada porta chama só a sua função', () => {
+  const consultas = w => w.nodes.filter(x => x.type === 'n8n-nodes-base.postgres').map(x => x.parameters.query);
+  assert.deepEqual(consultas(w90), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_receber_evento($1, $2::jsonb, $3::integer, $4) AS r;']);
+  assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento($1, $2::jsonb, $3::integer) AS r;']);
+  assert.deepEqual(consultas(w92), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_consultar($1, $2::jsonb, $3::integer, $4) AS r;']);
+  assert.deepEqual(consultas(w93), ['SELECT ml.api_trabalhar_eventos() AS r;']);
+  assert.deepEqual(w93.nodes.map(x => x.type).sort(), ['n8n-nodes-base.postgres', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.stickyNote']);
+  for (const w of [w90, w91, w92, w93]) assert.ok(!w.nodes.some(x => /httpRequest|executeWorkflow|evolution/i.test(x.type)), w.name + ' não chama nada de fora');
+});
+
+caso('o 90: o SHA-256 da chave (nunca a chave), o tamanho e o telefone só com dígitos', () => {
+  const corpo = { versao: 1, tipo: 'formulario.enviado', pessoa: { telefone: '5511934560' + '981', nome: 'Pessoa Inventada' } };
+  const r = rodar(w90, 'Conferir o pedido', { headers: { 'x-ml-chave': ' chave-inventada ' }, body: corpo })[0].json;
+  assert.equal(r.chave_hash, sha('chave-inventada'));
+  assert.ok(!JSON.stringify(r).includes('chave-inventada'));
+  assert.equal(r.tamanho, Buffer.byteLength(JSON.stringify(corpo)));
+  assert.equal(r.telefone, '5511934560' + '981');
+  const s = rodar(w90, 'Conferir o pedido', { headers: {}, body: { pessoa: { telefone: '+55 (11) 9' } } })[0].json;
+  assert.equal(s.chave_hash, ''); assert.equal(s.telefone, '');
+  assert.equal(rodar(w90, 'Conferir o pedido', { headers: {}, body: undefined })[0].json.corpo, 'null');
+});
+
+caso('o 90 e o 92: o HMAC do número normalizado, com a chave do servidor', () => {
+  for (const w of [w90, w92]) {
+    const nos = { 'Conferir o pedido': mk({ chave_hash: 'x', corpo: '{}', tamanho: 2 }) };
+    const r = rodar(w, 'Calcular o HMAC', { numero: '5511934560' + '981' }, nos, { ML_HMAC_CHAVE: 'k' })[0].json;
+    assert.equal(r.telefone_hmac, crypto.createHmac('sha256', 'k').update('5511934560' + '981').digest('hex'));
+    assert.equal(rodar(w, 'Calcular o HMAC', { numero: null }, nos, {})[0].json.telefone_hmac, '');
+    assert.throws(() => rodar(w, 'Calcular o HMAC', { numero: '5511934560' + '981' }, nos, {}), /sem_chave_hmac/);
+  }
+  const r = rodar(w92, 'Conferir o pedido', { headers: { 'x-ml-chave': 'c' }, body: { telefone: '5511934560' + '981' } })[0].json;
+  assert.equal(r.telefone, '5511934560' + '981');
+});
+
+caso('o 81: no MCP, só a ação e o nome, e a regra no banco', () => {
+  assert.equal(w81.settings.availableInMCP, true);
+  assert.equal(no(w81, 'Rodar o comando').parameters.query, 'SELECT ml.mudar_touch_point($1::jsonb) AS r;');
+  const r = rodar(w81, 'Preparar o pedido', { body: { acao: ' ligar ', nome: 'teste.eventos', marca: 'avx', ligado: true } })[0].json;
+  assert.deepEqual(JSON.parse(r.pedido), { acao: 'ligar', nome: 'teste.eventos' });
+});
+console.log(`api: ${n} casos certos.`);
