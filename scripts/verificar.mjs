@@ -24,7 +24,7 @@
 //      "jamais"), e uma seção com "pessoa ou robô" que traga a resposta fixa, dizendo que é IA (DEC-033: "IA", "assistente virtual" ou
 //      "inteligência artificial"); o texto cru das instruções (manuais/projeto.txt, DEC-096) igual ao gerado do
 //      projeto.md pelo scripts/texto_cru.mjs, sem Markdown nem emoji. Nos manuais dos papéis (manuais/papeis/,
-//      DEC-204): os 5 papéis (a Revisora saiu, DEC-235), cada um com a seção "O que você nunca faz"; a seção "pessoa ou robô" só no da Maria, a
+//      DEC-204): os 6 papéis, cada um com a seção "O que você nunca faz"; a seção "pessoa ou robô" só no da Maria, a
 //      única que fala com fora;
 //   9. os conjuntos de teste dos papéis (testes/papeis/, DEC-205, DEC-215): um por papel, no formato do LEIA-ME de lá;
 //  10. o travado (DEC-204, trava 67): o PR que muda um caminho de scripts/travados.json diz "travado" no título (na
@@ -273,8 +273,8 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
   }
 }
 
-// ---------- 9. Os manuais e os conjuntos de teste dos papéis (DEC-204, DEC-205; a Revisora saiu, DEC-235) ----------
-const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'analista'];
+// ---------- 9. Os manuais e os conjuntos de teste dos papéis (DEC-204, DEC-205, DEC-215) ----------
+const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 'analista'];
 {
   const ESPERA = new Set(['igual', 'um_de', 'tem_campos', 'cada_um_tem', 'max_itens', 'max_valor', 'max_linhas', 'nao_contem', 'contem_um_de']);
   const objeto = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -286,13 +286,13 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'analista'];
   }
   for (const a of todos.filter((x) => /^manuais\/papeis\/[^/]+\.md$/.test(x))) {
     const nome = path.basename(a, '.md');
-    if (nome !== 'LEIA-ME' && !PAPEIS.includes(nome)) erro(a, 'não é um dos 5 papéis (DEC-204, DEC-235)');
+    if (nome !== 'LEIA-ME' && !PAPEIS.includes(nome)) erro(a, 'não é um dos 6 papéis (DEC-204)');
   }
   for (const a of todos.filter((x) => /^testes\/papeis\/[^/]+\.json$/.test(x))) {
     let j;
     try { j = JSON.parse(ler(a)); } catch (e) { erro(a, 'não é um JSON válido'); continue; }
     const nome = path.basename(a, '.json');
-    if (!PAPEIS.includes(nome)) { erro(a, 'não é um dos 5 papéis (DEC-204, DEC-235)'); continue; }
+    if (!PAPEIS.includes(nome)) { erro(a, 'não é um dos 6 papéis (DEC-204)'); continue; }
     if (j.papel !== nome) erro(a, `o "papel" (${j.papel}) não é o nome do arquivo`);
     if (!Array.isArray(j.casos) || j.casos.length < 6) { erro(a, 'precisa de pelo menos 6 casos'); continue; }
     const ids = new Set();
@@ -331,9 +331,10 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'analista'];
       try { mudados = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], { cwd: RAIZ, encoding: 'utf8' }).split('\n').filter(Boolean); }
       catch (e) { erro('scripts/travados.json', `não deu para comparar com a base do PR (${String(e.message).split('\n')[0]})`); }
       // O SQL novo que mexe na tabela de modelos também é travado: a troca de modelo só vale com o conjunto de testes
-      // do papel (trava 63), e o PR traz o resultado. O que mexe no teto de verba (ml.verba, um freio, DEC-232) também.
+      // do papel (trava 63), e o PR traz o resultado. O que mexe no teto de verba (ml.verba, um freio, DEC-232) ou no ajuste e nas regras da
+      // Revisora (ml.revisora, ml.revisora_regras, DEC-233) também.
       const travados = mudados.filter((m) => caminhos.some((c) => (c.endsWith('/') ? m.startsWith(c) : m === c))
-        || (/^sql\/[0-9]{3}_[a-z0-9_]+\.sql$/.test(m) && fs.existsSync(path.join(RAIZ, m)) && /ml\.(modelos|verba)\b/.test(ler(m))));
+        || (/^sql\/[0-9]{3}_[a-z0-9_]+\.sql$/.test(m) && fs.existsSync(path.join(RAIZ, m)) && /ml\.(modelos|verba|revisora|revisora_regras)\b/.test(ler(m))));
       const titulo = process.env.PR_TITULO || '';
       if (travados.length && !(/(?<!\p{L})travado(?!\p{L})/iu.test(titulo) && !/n[aã]o\s+travado/iu.test(titulo))) {
         erro('scripts/travados.json', `o PR muda o que está travado (${travados.join(', ')}) e o título não diz "travado" (trava 67)`);

@@ -12,7 +12,7 @@
 // Bitwarden). --trocar <arquivo>: os workflows listados (um nome por linha) ganham um caminho novo (o PR que pede a troca
 // muda o n8n/trocar-caminho.txt). O caminho nunca é impresso no log.
 import fs from 'node:fs'; import path from 'node:path';
-import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverNomes, chamaASiMesmo, ordenarPorDependencias, nomesChamados, nomeDoErro, diferencaDoVivo, aplicarCaminhos, chamadosDaPasta, deveFicarLigado } from './n8n_api.mjs';
+import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverNomes, chamaASiMesmo, comProprioId, ordenarPorDependencias, nomesChamados, nomeDoErro, diferencaDoVivo, aplicarCaminhos, chamadosDaPasta, deveFicarLigado } from './n8n_api.mjs';
 
 // O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Comida - Refei\303\247\303\243o.json").
 function desfazerAspasDoGit(s) {
@@ -96,16 +96,29 @@ const ativar = async (id, nome) => {
   const v = vivos.find(x => x.id === id); if (v) v.active = true;
 };
 
+// A ordem é de baixo para cima (DEC-237): quem é chamado é gravado e ligado antes de quem o chama, porque o n8n recusa
+// ligar um workflow que chama outro desligado. O que o n8n recusar ligar volta para a fila e é tentado de novo depois que
+// os outros estão ligados; só o que continuar recusado vira erro.
 let fila;
 try { fila = ordenarPorDependencias(arquivos.map(arq => ({ arq, w: JSON.parse(fs.readFileSync(arq, 'utf8')) }))); }
 catch (e) { console.log(`::error title=Publicação::${e.message}`); process.exit(1); }
 const falhou = new Set();
 const segundaPassada = [];   // os que foram publicados sem o workflow de erro, porque ele ainda não existia
+const ligarDepois = [];      // os que o n8n recusou ligar nesta passada, na ordem de baixo para cima
+// Manda as configurações completas; se esta versão do n8n recusar alguma, manda só as básicas.
+const enviar = async (metodo, caminho, w) => {
+  try { return await api(metodo, caminho, corpoWorkflow(w)); }
+  catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; return await api(metodo, caminho, corpoWorkflow(w, SETTINGS_BASICAS)); }
+};
+const tentarLigar = async (id, nome, antigo = null) => {
+  try { await ativar(id, nome); return true; }
+  catch (e) { ligarDepois.push({ id, nome, erro: e.message, antigo }); console.log(`::notice title=n8n::${nome}: o n8n ainda não deixou ligar; tento de novo depois dos outros.`); return false; }
+};
 for (const { arq, w: lido } of fila) {
   try {
-    const proprio = chamaASiMesmo(lido, vivos);   // o 24 na primeira vez: a chamada a si mesmo entra na segunda passada
+    const proprio = chamaASiMesmo(lido, vivos);   // o 24 na primeira vez: a chamada a si mesmo ganha o id logo depois de criar
     const resolvido = resolverNomes(lido, vivos, true);
-    if ((nomeDoErro(lido) && !resolvido.settings.errorWorkflow) || proprio) segundaPassada.push(lido);
+    if (nomeDoErro(lido) && !resolvido.settings.errorWorkflow) segundaPassada.push(lido);
     let alvo = resolvido.id && vivos.find(v => v.id === resolvido.id);
     if (!alvo) {
       const mesmos = vivos.filter(v => v.name === resolvido.name);
@@ -113,13 +126,9 @@ for (const { arq, w: lido } of fila) {
       alvo = mesmos[0];
     }
     // O caminho de cada gatilho: o que já está no n8n, ou um novo (DEC-071). Nunca impresso.
-    const { w, novos } = aplicarCaminhos(resolvido, alvo ? await api('GET', '/workflows/' + alvo.id) : null, trocar.has(resolvido.name));
+    const noAr = alvo ? await api('GET', '/workflows/' + alvo.id) : null;   // a versão no ar, para voltar a ela se a nova não ligar
+    let { w, novos } = aplicarCaminhos(resolvido, noAr, trocar.has(resolvido.name));
     for (const no of novos) console.log(`::notice title=Caminho novo::${w.name} › ${no}: caminho novo gerado. Copie do n8n para o Bitwarden (o caminho não aparece aqui).`);
-    // Manda as configurações completas; se esta versão do n8n recusar alguma, manda só as básicas.
-    const enviar = async (metodo, caminho) => {
-      try { return await api(metodo, caminho, corpoWorkflow(w)); }
-      catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; return await api(metodo, caminho, corpoWorkflow(w, SETTINGS_BASICAS)); }
-    };
     let id, estavaAtivo = false;
     if (alvo) {
       id = alvo.id; estavaAtivo = !!alvo.active;
@@ -127,43 +136,58 @@ for (const { arq, w: lido } of fila) {
         try { await api('POST', `/workflows/${id}/deactivate`); }
         catch (e) { if (!chamados.has(w.name)) throw e; console.log(`::notice title=n8n::${w.name}: o n8n não deixou desligar (sub-workflow em uso); gravo por cima e publico de novo.`); }
       }
-      try { await enviar('PUT', `/workflows/${id}`); }
+      try { await enviar('PUT', `/workflows/${id}`, w); }
       catch (e) { if (estavaAtivo) await api('POST', `/workflows/${id}/activate`).catch(() => {}); throw e; }  // falhou: religa a versão que estava no ar
       alvo.active = false;
     } else {
-      const novo = await enviar('POST', '/workflows');
+      const novo = await enviar('POST', '/workflows', w);
       id = novo.id;
       vivos.push({ id, name: w.name, active: false });   // quem depende dele pelo nome já o acha
+      if (proprio) { w = { ...w, nodes: comProprioId(w.nodes, w.name, id) }; await enviar('PUT', `/workflows/${id}`, w); }
     }
     const ligar = w.active === undefined && !chamados.has(w.name) ? estavaAtivo : deveFicarLigado(w, chamados);
-    if (ligar && !proprio) await ativar(id, w.name);   // o que chama a si mesmo liga na segunda passada, já com o id
-    console.log(`::notice title=n8n::${w.name} (${alvo ? 'atualizado' : 'criado'}${ligar ? ', ativo' : ', inativo'})`);
+    const ligou = ligar ? await tentarLigar(id, w.name, estavaAtivo ? noAr : null) : false;
+    console.log(`::notice title=n8n::${w.name} (${alvo ? 'atualizado' : 'criado'}${ligar ? (ligou ? ', ativo' : ', ligar depois') : ', inativo'})`);
   } catch (e) {
     falhou.add(lido.name);
     problema(`n8n ${arq}`, e.message);
   }
 }
-// Segunda passada: liga o workflow de erro que agora existe e põe o próprio id na chamada a si mesmo (o 24).
+// Segunda passada: liga o workflow de erro que agora existe (só a configuração muda).
 for (const lido of segundaPassada) {
   if (falhou.has(lido.name)) continue;
   try {
     const vivo = vivos.find(v => v.name === lido.name);
     const atual = await api('GET', '/workflows/' + vivo.id);
-    const settings = { ...(atual.settings || {}) };
-    if (nomeDoErro(lido)) settings.errorWorkflow = resolverNomes(lido, vivos).settings.errorWorkflow;
-    const proprio = nomesChamados(lido).includes(lido.name);
-    const nodes = proprio ? (atual.nodes || []).map(n => {
-      const rl = n.parameters?.workflowId;
-      if (!/\.executeWorkflow$/.test(n.type || '') || !rl || rl.cachedResultName !== lido.name || rl.value) return n;
-      return { ...n, parameters: { ...n.parameters, workflowId: { ...rl, value: vivo.id, mode: 'id' } } };
-    }) : atual.nodes;
+    const settings = { ...(atual.settings || {}), errorWorkflow: resolverNomes(lido, vivos).settings.errorWorkflow };
     const ativo = !!atual.active;
-    const ligar = ativo || (proprio && deveFicarLigado(lido, chamados));
     if (ativo) await api('POST', `/workflows/${vivo.id}/deactivate`).catch(() => {});
-    try { await api('PUT', `/workflows/${vivo.id}`, corpoWorkflow({ ...atual, nodes, settings })); }
-    catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; await api('PUT', `/workflows/${vivo.id}`, corpoWorkflow({ ...atual, nodes, settings }, SETTINGS_BASICAS)); }
-    if (ligar) await ativar(vivo.id, lido.name);
-    console.log(`::notice title=n8n::${lido.name}: ${proprio ? 'a chamada a si mesmo e o ' : ''}workflow de erro ligados na segunda passada`);
+    await enviar('PUT', `/workflows/${vivo.id}`, { ...atual, settings });
+    const ligou = ativo ? await tentarLigar(vivo.id, lido.name, atual) : true;
+    console.log(`::notice title=n8n::${lido.name}: workflow de erro posto na segunda passada${ligou ? '' : ' (ligar depois)'}`);
   } catch (e) { problema(`n8n ${lido.name}`, 'segunda passada: ' + e.message); }
+}
+// De novo, de baixo para cima, enquanto algum ligar: o que foi recusado porque um chamado ainda estava desligado liga
+// agora. O que continuar recusado é erro (e fica desligado no n8n: a próxima publicação tenta de novo).
+const PAUSA = Number(process.env.PUBLICAR_PAUSA_MS ?? 3000);   // um n8n ocupado por um instante não vira erro
+for (let rodada = 0; ligarDepois.length && rodada < 10; rodada++) {
+  if (PAUSA > 0) await new Promise(ok => setTimeout(ok, PAUSA));
+  const fila2 = ligarDepois.splice(0);
+  let algum = false;
+  for (const x of fila2) {
+    try { await ativar(x.id, x.nome); algum = true; console.log(`::notice title=n8n::${x.nome}: ligado na nova tentativa`); }
+    catch (e) { ligarDepois.push({ ...x, erro: e.message }); }
+  }
+  if (!algum) break;
+}
+// O que estava no ar e continua recusado volta para a versão que estava no ar e é ligado de novo, para a Maria não
+// ficar sem responder até a próxima publicação; o erro fica no log do mesmo jeito.
+for (const x of ligarDepois) {
+  let voltou = false;
+  if (x.antigo) {
+    try { await enviar('PUT', `/workflows/${x.id}`, x.antigo); await ativar(x.id, x.nome); voltou = true; }
+    catch { /* fica desligado: o erro abaixo diz */ }
+  }
+  problema(`n8n ${x.nome}`, x.erro + (voltou ? ' A versão que estava no ar foi gravada de volta e ligada.' : ''));
 }
 if (falhas) { console.log(`${falhas} problema(s) na publicação. Veja as linhas vermelhas acima.`); process.exit(1); }

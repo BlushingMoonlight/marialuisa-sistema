@@ -1,6 +1,6 @@
 // Teste: a tabela de modelos no 06 (DEC-205, sql/062). O modelo da Maria vem da ml.modelo_do_papel, nunca do arquivo
 // do workflow; a OpenAI responde quando a reserva está ligada ou quando o papel é dela; o modelo da resposta é o do
-// pedido. E os 5 papéis são os mesmos na tabela, nos manuais e nos conjuntos de teste (a Revisora saiu, DEC-235).
+// pedido. E os 6 papéis são os mesmos na tabela, nos manuais e nos conjuntos de teste.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/modelos.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 const w06 = JSON.parse(fs.readFileSync('n8n/06 - Sistema - Perguntar à IA.json', 'utf8'));
@@ -12,7 +12,10 @@ const montar = linha => new Function('$', '$input', no(w06, 'Montar os pedidos')
   () => mk({ regras: 'r', manual: 'm', contexto: 'c', pedido: 'p', esquema: '{}' }), mk(linha))[0].json;
 
 caso('o 06 lê o modelo da tabela, e nenhum modelo fica escrito no código', () => {
-  assert.match(no(w06, 'Ler a reserva').parameters.query, /ml\.modelo_do_papel\('maria'\)/);
+  assert.match(no(w06, 'Ler a reserva').parameters.query, /ml\.modelo_do_papel\(\$1\)/);
+  // O papel que chamou (DEC-233): a Maria ou a Revisora; outro nome, ou nenhum, vale como a Maria.
+  const papel = p => new Function('$', 'return ' + no(w06, 'Ler a reserva').parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, ''))(() => mk({ papel: p }))[0];
+  assert.equal(papel('revisora'), 'revisora'); assert.equal(papel(''), 'maria'); assert.equal(papel('diretora; drop'), 'maria');
   for (const nome of ['Montar os pedidos', 'Ver a resposta do Claude', 'Ver a resposta da OpenAI']) {
     assert.doesNotMatch(no(w06, nome).parameters.jsCode, /'(claude|gpt)-[a-z0-9.-]+'/, nome);
   }
@@ -40,14 +43,9 @@ caso('o modelo da resposta é o do pedido montado (o gasto soma o modelo certo)'
     mk({ statusCode: 200, body: { choices: [{ message: { content: '{"a":1}' } }], usage: {} } }), 0, pedido)[0].json;
   assert.equal(o.modelo, 'gpt-6-luna');
 });
-caso('os 5 papéis são os mesmos na tabela, nos manuais e nos conjuntos de teste (a Revisora saiu, DEC-235)', () => {
+caso('os 6 papéis são os mesmos na tabela, nos manuais e nos conjuntos de teste', () => {
   const sql = fs.readFileSync('sql/062_tabela_de_modelos.sql', 'utf8');
-  // O sql/062 não se edita: a Revisora continua na conferência da coluna, mas a linha dela saiu no sql/066.
-  const sairam = ['revisora'];
-  assert.match(fs.readFileSync('sql/066_revisora_saiu.sql', 'utf8'), /DELETE FROM ml\.modelos WHERE papel = 'revisora';/);
-  const check = sql.match(/papel\s+text\s+PRIMARY KEY CHECK \(papel IN \(([^)]*)\)\)/)[1].match(/'([a-z_]+)'/g).map(s => s.slice(1, -1))
-    .filter(p => !sairam.includes(p)).sort();
-  assert.equal(check.length, 5);
+  const check = sql.match(/papel\s+text\s+PRIMARY KEY CHECK \(papel IN \(([^)]*)\)\)/)[1].match(/'([a-z_]+)'/g).map(s => s.slice(1, -1)).sort();
   const manuais = fs.readdirSync('manuais/papeis').filter(f => /^[a-z_]+\.md$/.test(f)).map(f => f.slice(0, -3)).sort();
   const testes = fs.readdirSync('testes/papeis').filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
   assert.deepEqual(manuais, check); assert.deepEqual(testes, check);
