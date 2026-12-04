@@ -15,6 +15,8 @@ on:
       - 'scripts/hosts_permitidos.json'
       - 'scripts/vigiar_n8n.mjs'
       - 'scripts/publicar_manuais.mjs'
+      - 'manuais/papeis/**'
+      - 'testes/papeis/**'
       - '.github/workflows/vigiar.yml'
       - 'scripts/conferir_no_ar.mjs'
       - '.github/workflows/no-ar.yml'
@@ -117,3 +119,5 @@ jobs:
         run: node testes/n8n/biblioteca.mjs
       - name: Testar o comando da agenda de reunião (DEC-202)
         run: node testes/n8n/agenda_reuniao.mjs
+      - name: Testar a tabela de modelos (DEC-205)
+        run: node testes/n8n/modelos.mjs

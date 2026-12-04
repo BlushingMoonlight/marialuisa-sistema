@@ -2,9 +2,11 @@ name: Verificar
 
 # Confere os documentos em todo PR: links internos, títulos e blocos, numeração das DEC e das Q, nenhum segredo nem
 # telefone, nenhum visual em docs/fluxo/, nada da prospecção do RXSync e, quando existirem, os manuais
-# (scripts/verificar.mjs, DEC-016).
+# (scripts/verificar.mjs, DEC-016). No PR, confere também o travado (trava 67): o PR que muda um caminho de
+# scripts/travados.json diz "travado" no título; por isso roda de novo quando o título muda (edited).
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node scripts/verificar.mjs
+        env:
+          # O título vai por variável, nunca dentro do comando (o título é texto de quem abriu o PR).
+          PR_TITULO: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}

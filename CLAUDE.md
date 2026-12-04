@@ -130,6 +130,9 @@ escrita). O que muda:
   negócio (`manuais/vendas.md`, `manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`, DEC-128), em Markdown.
   **O git é a fonte**; o banco tem só a cópia publicada no Merge. O `verificar.mjs` confere os dois (sem emoji, sem
   negar ser IA). Os fatos dos negócios do Jean entram aqui, copiados dos repositórios no PR do manual (DEC-019).
+  Os manuais dos 6 papéis da empresa de agentes ficam em `manuais/papeis/` (publicados como `papel_<papel>`), e o
+  conjunto de testes de cada um em `testes/papeis/` (DEC-231). O que está travado é a lista do
+  `scripts/travados.json`: o PR que muda um deles diz "travado" no título (trava 67).
 - `n8n/` e `sql/` (Fase 2): os mesmos padrões dos outros repositórios (workflow `NN - Área - Nome`, o arquivo com o
   mesmo nome, nós em português começando pelo que fazem; `sql/NNN_assunto.sql`, o próximo número livre, arquivo
   aplicado nunca é editado). As faixas de número e os workflows estão no plano da Fase 2 (DEC-038). Cada credencial

@@ -57,7 +57,7 @@ caso('o 21 manda ao 06 até 3 fotos, e a regra diz para responder como quem olho
 caso('o 06 põe até 3 imagens no pedido ao Claude e à OpenAI', () => {
   assert.ok(no(w06, 'Receber o pedido').parameters.workflowInputs.values.some(v => v.name === 'imagens'));
   const js = no(w06, 'Montar os pedidos').parameters.jsCode;
-  const montar = p => rodar(js, () => mk({ regras: 'r', manual: 'm', contexto: 'c', pedido: 'p', esquema: '{}', ...p }), mk({ ia_reserva: false }))[0].json;
+  const montar = p => rodar(js, () => mk({ regras: 'r', manual: 'm', contexto: 'c', pedido: 'p', esquema: '{}', ...p }), mk({ ia_reserva: false, m: { empresa: 'anthropic', modelo: 'claude-sonnet-5-5', reserva: 'gpt-6.2-sol', esforco: 'low' } }))[0].json;
   const r = montar({ imagens: JSON.stringify([F(1), F(2), F(3), F(4), { imagem: 'X', tipo: 'application/pdf' }]) });
   const cl = r.claude.messages[0].content, oa = r.openai.messages[1].content;
   assert.deepEqual(cl.filter(c => c.type === 'image').map(c => c.source.data), ['FOTO1', 'FOTO2', 'FOTO3']);

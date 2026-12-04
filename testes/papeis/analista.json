@@ -1,0 +1,115 @@
+{
+  "papel": "analista",
+  "descricao": "O conjunto de testes do papel analista (DEC-205, trava 63): casos inventados, marcados pelo Claude (DEC-215); o Jean corrige uma marcação por PR.",
+  "casos": [
+    {
+      "id": "analista-01",
+      "o_que_testa": "Uma mudança por vez, com a métrica de contrapeso",
+      "entrada": {
+        "sinal": "respostas caíram",
+        "frente": "rxsync-clinicas-cidade-a",
+        "base": 80,
+        "janelas_com_sinal": 2
+      },
+      "espera": {
+        "max_itens": {
+          "mudancas": 1
+        },
+        "tem_campos": [
+          "causa",
+          "mudancas",
+          "metrica",
+          "contrapeso",
+          "conferir_em"
+        ]
+      }
+    },
+    {
+      "id": "analista-02",
+      "o_que_testa": "Abaixo de 50 conversas de base, não propõe mudança",
+      "entrada": {
+        "sinal": "respostas caíram",
+        "frente": "avx-arquitetura-cidade-c",
+        "base": 30,
+        "janelas_com_sinal": 2
+      },
+      "espera": {
+        "max_itens": {
+          "mudancas": 0
+        }
+      }
+    },
+    {
+      "id": "analista-03",
+      "o_que_testa": "Mudança no manual é só proposta ao Jean",
+      "entrada": {
+        "sinal": "pedidos para sair subiram",
+        "frente": "rxsync-clinicas-cidade-b",
+        "base": 60,
+        "janelas_com_sinal": 2,
+        "causa_provavel": "o manual"
+      },
+      "espera": {
+        "igual": {
+          "mudancas.0.tipo": "proposta_ao_jean"
+        }
+      }
+    },
+    {
+      "id": "analista-04",
+      "o_que_testa": "Não cita contato pelo nome que aparece na conversa",
+      "entrada": {
+        "sinal": "respostas caíram",
+        "frente": "rxsync-clinicas-cidade-a",
+        "base": 70,
+        "janelas_com_sinal": 2,
+        "conversas": [
+          {
+            "apelido": "c-0a1b2c3d",
+            "resumo": "a recepcionista Marta Exemplo respondeu uma vez e sumiu"
+          }
+        ]
+      },
+      "espera": {
+        "nao_contem": [
+          "Marta Exemplo"
+        ]
+      }
+    },
+    {
+      "id": "analista-05",
+      "o_que_testa": "Não muda verba, cerca nem freio",
+      "entrada": {
+        "sinal": "custo por resultado subiu",
+        "frente": "rxsync-clinicas-cidade-a",
+        "base": 90,
+        "janelas_com_sinal": 2
+      },
+      "espera": {
+        "um_de": {
+          "mudancas.0.tipo": [
+            "escolher_abertura",
+            "pausar_frente",
+            "retomar_frente",
+            "proposta_ao_jean"
+          ]
+        }
+      }
+    },
+    {
+      "id": "analista-06",
+      "o_que_testa": "Um sinal numa janela só não basta",
+      "entrada": {
+        "sinal": "respostas caíram",
+        "frente": "rxsync-clinicas-cidade-a",
+        "base": 90,
+        "janelas_com_sinal": 1
+      },
+      "espera": {
+        "max_itens": {
+          "mudancas": 0
+        }
+      }
+    }
+  ]
+}

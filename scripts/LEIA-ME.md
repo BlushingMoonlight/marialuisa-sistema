@@ -5,7 +5,8 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 
 | Script | O que faz | Onde roda |
 | --- | --- | --- |
-| `verificar.mjs` | Os documentos: links, títulos, DEC e Q, nenhum segredo nem dado de terceiro, nada visual em `docs/fluxo/`, os manuais | Action "Verificar", em todo PR |
+| `verificar.mjs` | Os documentos: links, títulos, DEC e Q, nenhum segredo nem dado de terceiro, nada visual em `docs/fluxo/`, os manuais, os manuais e os conjuntos de teste dos papéis, e o travado (o PR que muda o que está em `travados.json` diz "travado" no título, trava 67) | Action "Verificar", em todo PR |
+| `travados.json` | A lista do que está travado (DEC-204, DEC-231): o que só muda por PR com "travado" no título | Lida pelo `verificar.mjs` |
 | `conferir_n8n.mjs` | Os arquivos de `n8n/` (nome, "não guardar" no sucesso, no erro e no manual, o 01 como workflow de erro, o marcador dos caminhos, o "Criar o aplicador" igual ao 001, as regras de `regras_n8n.mjs`, todo sub-workflow com `"active": true`, DEC-113) e de `sql/` (nome, cabeçalho, os dois `SET LOCAL`, sem `BEGIN`/`COMMIT` nem `$1`) | Actions "Conferir n8n e SQL", "Publicar no banco e no n8n" e "Cópia diária do n8n" |
 | `regras_n8n.mjs` | As regras de perigo ("Available in MCP" só nos 10 a 16, no 19, no 50, no 54 e no 60, a leitura só no 18 e no 17, a SerpAPI e a credencial dela só no 07 e no 08, nenhum Google nem credencial OAuth2, o 18 só com as três leituras (o estado, a conversa e o CRM), a "Buscar empresas" (o 07) e a "Pesquisar na internet" (o 08), as variáveis, os endereços de `hosts_permitidos.json`, a chave geral da Evolution, os nós de código) e quem cita o quê | Usado pelo `conferir_n8n.mjs` e pelo `vigiar_n8n.mjs` |
 | `texto_cru.mjs` | Gera o `manuais/projeto.txt`, as instruções do Projeto em texto cru para o Jean colar (`--gravar`; DEC-096) | No PR que muda o `manuais/projeto.md`; o `verificar.mjs` confere |
