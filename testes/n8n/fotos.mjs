@@ -27,14 +27,18 @@ caso('o 21 guarda a foto que chegou, antes de esperar o silêncio', () => {
   assert.equal(w21.settings.executionOrder, 'v1');
   const y = nome => no(w21, nome).position[1];
   assert.ok(y('Tem foto?') < y('Esperar o silêncio?') && y('Guardar a foto') < y('Esperar o silêncio?'), 'a foto seria guardada depois da espera');
-  // A resposta tira as fotos do banco logo antes de montar o pedido; o lembrete não tira.
-  assert.equal(w21.connections['Tem o que fazer?'].main[0][0].node, 'Ler as fotos');
+  // A resposta tira as fotos do banco logo antes de montar o pedido, depois da porta da Supervisora (DEC-241), pelos
+  // dois caminhos que seguem; o lembrete não tira. O que para na porta não tira as fotos.
+  assert.equal(w21.connections['Tem o que fazer?'].main[0][0].node, 'Ler a supervisão');
+  assert.equal(w21.connections['Seguir com a Maria?'].main[0][0].node, 'Ler as fotos');
+  assert.equal(w21.connections['Seguir depois da Supervisora?'].main[0][0].node, 'Ler as fotos');
+  assert.deepEqual(w21.connections['Seguir depois da Supervisora?'].main[1], []);
   assert.equal(w21.connections['Ler as fotos'].main[0][0].node, 'Montar o pedido');
   const l = no(w21, 'Ler as fotos');
   assert.match(l.parameters.query, /ml\.tirar_fotos_da_vez/);
   assert.equal(l.onError, 'continueRegularOutput');
   const expr = l.parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, '');
-  const args = modo => new Function('$', '$json', 'return ' + expr)(() => mk({ modo }), { c: { contato_id: 2 } });
+  const args = modo => new Function('$', '$json', 'return ' + expr)(n => (n === 'Ler o contexto' ? mk({ c: { contato_id: 2 } }) : mk({ modo })), {});
   assert.deepEqual(args('nova'), ['2']);
   assert.deepEqual(args('lembrar'), ['']);
 });

@@ -64,7 +64,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// A mensagem do Jean (só do número dele, em conversa individual; o 20 confere, DEC-061). Texto encaminhado não é ordem\n// (trava 23); áudio e foto não viram ordem; o \"pode\" é a confirmação da última ordem que espera (trava 29, DEC-097).\n// Os pedaços seguidos já chegam juntos (DEC-122): o texto de vários pedaços, um por linha, vem da \"Juntar os pedaços\".\nconst x = $input.first().json || {};\nconst e = x.j ? { texto: x.j.texto, tipo: 'texto', encaminhado: 'false' } : x;\n// A reação de joinha do Jean (a uma mensagem dela) chega do 20 como \"reacao\", com o texto \"👍\" (DEC-155).\nconst reacaoA = e.tipo === 'reacao' ? String(e.reacao_a || '') : '';\nif (e.tipo === 'reacao') { if (!reacaoA) return []; e.tipo = 'texto'; }\n// A biblioteca (DEC-199): o PDF, a imagem ou o vídeo com a legenda \"material do RXSync, a apresentação\" (ou \"material\n// da AVX, ...\") é guardado. O arquivo encaminhado não: a legenda pode não ser dele (trava 23).\nif (['documento', 'video', 'foto'].includes(e.tipo)) {\n  const leg = String(e.texto || '').trim().normalize('NFC');\n  const mat = leg.match(/^material\\s+(?:d[aoe]s?\\s+)?(avx|rxsync)(?![\\p{L}\\p{N}])[\\s,.;:-]*([\\s\\S]*)$/iu);\n  const como = 'mande o arquivo com a legenda assim, material do RXSync, a apresentação (ou material da AVX e o nome)';\n  if (mat && e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Esse arquivo chegou encaminhado, então não guardo. Para eu guardar, ' + como + ', direto daqui.' } }];\n  if (mat && !String(e.arquivo || '')) return [{ json: { acao: 'responder', texto: 'O arquivo não chegou inteiro. Eu guardo PDF e imagem até 10 MB e vídeo até 16 MB. Me manda de novo?' } }];\n  if (mat) return [{ json: { acao: 'guardar_material', negocio: mat[1].toLowerCase(), nome: mat[2].trim().slice(0, 200) } }];\n  if (e.tipo !== 'foto') return [{ json: { acao: 'responder', texto: 'Para eu guardar na biblioteca, ' + como + '.' } }];\n}\nconst texto = String(e.texto || '').trim().slice(0, 8000);\nif (e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Isso chegou encaminhado, então não tomo como ordem. Me escreve com as suas palavras o que quer que eu faça.' } }];\nif (e.tipo !== 'texto' || !texto) return [{ json: { acao: 'responder', texto: 'Por aqui eu só entendo texto. Me escreve o que quer que eu faça.' } }];\n// Tirar um material da biblioteca (DEC-199): \"tira o material 3\", pelo número da lista; espera o \"pode\" (trava 29).\nconst tira = texto.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').match(/^(?:pode\\s+)?(?:tira|tirar|apaga|apagar|remove|remover)\\s+o\\s+material\\s+(?:(?:n|numero)[o.º°]?\\s*)?([0-9]{1,9})\\s*[.!]?$/);\nif (tira) return [{ json: { acao: 'tirar_material', material_id: tira[1] } }];\n// O \"pode\" (DEC-097) e qualquer sim claro (DEC-124): \"sim\", \"manda\", \"tá\n// vai\", \"pode mandar\", \"isso\", \"ok\" e parecidos, sozinhos ou juntos, confirmam a última ordem que espera. \"Sim, mas fala\n// bom dia antes\" é um ajuste: a mesma ordem, refeita com o ajuste, espera o \"pode\" de novo.\n// \"Não\", \"deixa\" e \"cancela\" recusam a ordem que espera.\n// O joinha (com ou sem o tom de pele) é um sim fraco, sozinho ou junto de um sim (DEC-155).\nconst JOINHA = /\\u{1F44D}[\\u{1F3FB}-\\u{1F3FF}]?\\u{FE0F}?/gu;\nconst temJoinha = new RegExp(JOINHA.source, 'u').test(texto);\nconst curto = texto.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim();\n// As combinações que são sim (\"manda ver\", \"pode ir\") viram \"pode\"; \"ver\", \"ir\", \"lá\" e \"faz\" soltos não são sim\n// (DEC-147: \"pode ver isso?\", \"vai lá ver\" não confirmam).\nconst palavras = curto.replace(/\\b(manda ver|pode ir|vai la|pode fazer|faz isso|vai fundo)\\b/g, 'pode').split(' ');\n// Uma pergunta nunca confirma (\"sim?\", \"tá certo isso?\"): vai à IA como ajuste, e a ordem continua esperando (DEC-147).\nconst pergunta = texto.includes('?');\nconst SIM = ['pode', 'sim', 'manda', 'mandar', 'ta', 'vai', 'isso', 'ok', 'okay', 'beleza', 'blz', 'bora', 'claro', 'certo', 'perfeito',\n  'fechado', 'fechou', 'positivo', 'confirmo', 'confirma', 'confirmado', 'segue', 'show', 'otimo', 'combinado', 'exato', 'aham', 'uhum', 's', 'ss', 'joinha'];\nconst LIGA = ['mesmo', 'por', 'favor', 'pfv', 'pf', 'ai', 'entao', 'seguir', 'sim', 'bom', 'ser', 'crer', 'de', 'bola',\n  'obrigado', 'obrigada', 'valeu', 'vlw', 'obg'];\n// Os que só dizem \"pode\" de verdade (o sim forte, que vale nos 15 minutos); os outros (\"ok\", \"beleza\", \"certo\", \"show\")\n// são o sim fraco: confirmam só se o \"Pode?\" foi a última mensagem dela ao Jean, e sem ordem esperando não ganham\n// resposta (DEC-124, DEC-154). Com o joinha, é sempre fraco (DEC-155).\nconst FORTE = ['pode', 'sim', 'manda', 'mandar', 'vai', 'confirmo', 'confirma', 'bora', 'segue'];\nconst forte = l => !temJoinha && l.some(p => FORTE.includes(p));\nconst eSim = l => l.length > 0 && l.length <= 6 && l.some(p => SIM.includes(p)) && l.every(p => SIM.includes(p) || LIGA.includes(p));\nif (eSim(palavras) && pergunta) return [{ json: { acao: 'ajustar', texto } }];\nif (eSim(palavras)) return [{ json: { acao: 'confirmar', forte: forte(palavras), reacao_a: reacaoA } }];\n// Os pedaços juntados (DEC-122): o sim seguido só de agradecimento ou de outro sim continua sendo o sim.\nconst linha = l => l.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim().split(' ');\nconst OBRIGADO = ['valeu', 'vlw', 'obrigado', 'obrigada', 'obg', 'brigado', 'brigada', 'tks', 'thanks'];\nconst linhas = texto.split('\\n').map(l => l.trim()).filter(Boolean);\nif (!pergunta && linhas.length > 1 && eSim(linha(linhas[0])) && linhas.slice(1).every(l => eSim(linha(l)) || linha(l).every(p => OBRIGADO.includes(p))))\n  return [{ json: { acao: 'confirmar', forte: forte(linha(linhas[0])), reacao_a: reacaoA } }];\nconst NAO = ['nao', 'n', 'deixa', 'cancela', 'cancelar', 'cancelado', 'esquece', 'negativo', 'nem'];\n// Sem \"mais\" e \"nada\": \"não manda mais nada\" é pedido de parar, e vai à IA (pausar ou o \"parar tudo\").\nconst NAO_LIGA = ['pra', 'la', 'manda', 'faz', 'precisa', 'melhor', 'agora', 'obrigado', 'obrigada', 'valeu', 'isso', 'entao', 'essa', 'esse', 'mesmo'];\nif (palavras.length <= 5 && palavras.some(p => NAO.includes(p)) && palavras.every(p => NAO.includes(p) || NAO_LIGA.includes(p))) return [{ json: { acao: 'recusar' } }];\n// O ajuste: um sim seguido de \"mas\", \"só que\" ou \"porém\" e do que mudar; ou a mensagem que começa por \"mas\".\nconst m = curto.match(/^((?:[a-z]+ ){0,3}?)(mas|so que|porem|so muda|so troca|so tira|so poe|so coloca|so acrescenta)\\b(.*)$/);\nif (m && m[3].trim() && (!m[1].trim() || eSim(m[1].trim().split(' ')))) return [{ json: { acao: 'ajustar', texto } }];\nreturn [{ json: { acao: 'ia', texto } }];\n"
+        "jsCode": "// A mensagem do Jean (só do número dele, em conversa individual; o 20 confere, DEC-061). Texto encaminhado não é ordem\n// (trava 23); áudio e foto não viram ordem; o \"pode\" é a confirmação da última ordem que espera (trava 29, DEC-097).\n// Os pedaços seguidos já chegam juntos (DEC-122): o texto de vários pedaços, um por linha, vem da \"Juntar os pedaços\".\nconst x = $input.first().json || {};\nconst e = x.j ? { texto: x.j.texto, tipo: 'texto', encaminhado: 'false' } : x;\n// A reação de joinha do Jean (a uma mensagem dela) chega do 20 como \"reacao\", com o texto \"👍\" (DEC-155).\nconst reacaoA = e.tipo === 'reacao' ? String(e.reacao_a || '') : '';\nif (e.tipo === 'reacao') { if (!reacaoA) return []; e.tipo = 'texto'; }\n// A biblioteca (DEC-199): o PDF, a imagem ou o vídeo com a legenda \"material do RXSync, a apresentação\" (ou \"material\n// da AVX, ...\") é guardado. O arquivo encaminhado não: a legenda pode não ser dele (trava 23).\nif (['documento', 'video', 'foto'].includes(e.tipo)) {\n  const leg = String(e.texto || '').trim().normalize('NFC');\n  const mat = leg.match(/^material\\s+(?:d[aoe]s?\\s+)?(avx|rxsync)(?![\\p{L}\\p{N}])[\\s,.;:-]*([\\s\\S]*)$/iu);\n  const como = 'mande o arquivo com a legenda assim, material do RXSync, a apresentação (ou material da AVX e o nome)';\n  if (mat && e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Esse arquivo chegou encaminhado, então não guardo. Para eu guardar, ' + como + ', direto daqui.' } }];\n  if (mat && !String(e.arquivo || '')) return [{ json: { acao: 'responder', texto: 'O arquivo não chegou inteiro. Eu guardo PDF e imagem até 10 MB e vídeo até 16 MB. Me manda de novo?' } }];\n  if (mat) return [{ json: { acao: 'guardar_material', negocio: mat[1].toLowerCase(), nome: mat[2].trim().slice(0, 200) } }];\n  if (e.tipo !== 'foto') return [{ json: { acao: 'responder', texto: 'Para eu guardar na biblioteca, ' + como + '.' } }];\n}\nconst texto = String(e.texto || '').trim().slice(0, 8000);\nif (e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Isso chegou encaminhado, então não tomo como ordem. Me escreve com as suas palavras o que quer que eu faça.' } }];\nif (e.tipo !== 'texto' || !texto) return [{ json: { acao: 'responder', texto: 'Por aqui eu só entendo texto. Me escreve o que quer que eu faça.' } }];\n// Tirar um material da biblioteca (DEC-199): \"tira o material 3\", pelo número da lista; espera o \"pode\" (trava 29).\nconst tira = texto.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').match(/^(?:pode\\s+)?(?:tira|tirar|apaga|apagar|remove|remover)\\s+o\\s+material\\s+(?:(?:n|numero)[o.º°]?\\s*)?([0-9]{1,9})\\s*[.!]?$/);\nif (tira) return [{ json: { acao: 'tirar_material', material_id: tira[1] } }];\n// A resposta do Jean a uma escalada (DEC-227, DEC-241): \"libera a escalada 4, diga que eu ligo amanhã\", pelo número do\n// aviso, com a orientação depois da vírgula (ou nenhuma); espera o \"pode\" (trava 29).\nconst libera = texto.match(/^\\s*(?:pode\\s+)?(?:libera|liberar|libere|solta|soltar)\\s+(?:a\\s+)?escalada\\s+(?:n(?:[º°o.]|úmero|umero)?\\s*)?([0-9]{1,9})\\s*(?:[,.:;-]+\\s*([\\s\\S]*))?$/i);\nif (libera) return [{ json: { acao: 'liberar_contato', escalada_id: libera[1], orientacao: String(libera[2] || '').replace(/\\s+/g, ' ').trim().slice(0, 500) } }];\n// O \"pode\" (DEC-097) e qualquer sim claro (DEC-124): \"sim\", \"manda\", \"tá\n// vai\", \"pode mandar\", \"isso\", \"ok\" e parecidos, sozinhos ou juntos, confirmam a última ordem que espera. \"Sim, mas fala\n// bom dia antes\" é um ajuste: a mesma ordem, refeita com o ajuste, espera o \"pode\" de novo.\n// \"Não\", \"deixa\" e \"cancela\" recusam a ordem que espera.\n// O joinha (com ou sem o tom de pele) é um sim fraco, sozinho ou junto de um sim (DEC-155).\nconst JOINHA = /\\u{1F44D}[\\u{1F3FB}-\\u{1F3FF}]?\\u{FE0F}?/gu;\nconst temJoinha = new RegExp(JOINHA.source, 'u').test(texto);\nconst curto = texto.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim();\n// As combinações que são sim (\"manda ver\", \"pode ir\") viram \"pode\"; \"ver\", \"ir\", \"lá\" e \"faz\" soltos não são sim\n// (DEC-147: \"pode ver isso?\", \"vai lá ver\" não confirmam).\nconst palavras = curto.replace(/\\b(manda ver|pode ir|vai la|pode fazer|faz isso|vai fundo)\\b/g, 'pode').split(' ');\n// Uma pergunta nunca confirma (\"sim?\", \"tá certo isso?\"): vai à IA como ajuste, e a ordem continua esperando (DEC-147).\nconst pergunta = texto.includes('?');\nconst SIM = ['pode', 'sim', 'manda', 'mandar', 'ta', 'vai', 'isso', 'ok', 'okay', 'beleza', 'blz', 'bora', 'claro', 'certo', 'perfeito',\n  'fechado', 'fechou', 'positivo', 'confirmo', 'confirma', 'confirmado', 'segue', 'show', 'otimo', 'combinado', 'exato', 'aham', 'uhum', 's', 'ss', 'joinha'];\nconst LIGA = ['mesmo', 'por', 'favor', 'pfv', 'pf', 'ai', 'entao', 'seguir', 'sim', 'bom', 'ser', 'crer', 'de', 'bola',\n  'obrigado', 'obrigada', 'valeu', 'vlw', 'obg'];\n// Os que só dizem \"pode\" de verdade (o sim forte, que vale nos 15 minutos); os outros (\"ok\", \"beleza\", \"certo\", \"show\")\n// são o sim fraco: confirmam só se o \"Pode?\" foi a última mensagem dela ao Jean, e sem ordem esperando não ganham\n// resposta (DEC-124, DEC-154). Com o joinha, é sempre fraco (DEC-155).\nconst FORTE = ['pode', 'sim', 'manda', 'mandar', 'vai', 'confirmo', 'confirma', 'bora', 'segue'];\nconst forte = l => !temJoinha && l.some(p => FORTE.includes(p));\nconst eSim = l => l.length > 0 && l.length <= 6 && l.some(p => SIM.includes(p)) && l.every(p => SIM.includes(p) || LIGA.includes(p));\nif (eSim(palavras) && pergunta) return [{ json: { acao: 'ajustar', texto } }];\nif (eSim(palavras)) return [{ json: { acao: 'confirmar', forte: forte(palavras), reacao_a: reacaoA } }];\n// Os pedaços juntados (DEC-122): o sim seguido só de agradecimento ou de outro sim continua sendo o sim.\nconst linha = l => l.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim().split(' ');\nconst OBRIGADO = ['valeu', 'vlw', 'obrigado', 'obrigada', 'obg', 'brigado', 'brigada', 'tks', 'thanks'];\nconst linhas = texto.split('\\n').map(l => l.trim()).filter(Boolean);\nif (!pergunta && linhas.length > 1 && eSim(linha(linhas[0])) && linhas.slice(1).every(l => eSim(linha(l)) || linha(l).every(p => OBRIGADO.includes(p))))\n  return [{ json: { acao: 'confirmar', forte: forte(linha(linhas[0])), reacao_a: reacaoA } }];\nconst NAO = ['nao', 'n', 'deixa', 'cancela', 'cancelar', 'cancelado', 'esquece', 'negativo', 'nem'];\n// Sem \"mais\" e \"nada\": \"não manda mais nada\" é pedido de parar, e vai à IA (pausar ou o \"parar tudo\").\nconst NAO_LIGA = ['pra', 'la', 'manda', 'faz', 'precisa', 'melhor', 'agora', 'obrigado', 'obrigada', 'valeu', 'isso', 'entao', 'essa', 'esse', 'mesmo'];\nif (palavras.length <= 5 && palavras.some(p => NAO.includes(p)) && palavras.every(p => NAO.includes(p) || NAO_LIGA.includes(p))) return [{ json: { acao: 'recusar' } }];\n// O ajuste: um sim seguido de \"mas\", \"só que\" ou \"porém\" e do que mudar; ou a mensagem que começa por \"mas\".\nconst m = curto.match(/^((?:[a-z]+ ){0,3}?)(mas|so que|porem|so muda|so troca|so tira|so poe|so coloca|so acrescenta)\\b(.*)$/);\nif (m && m[3].trim() && (!m[1].trim() || eSim(m[1].trim().split(' ')))) return [{ json: { acao: 'ajustar', texto } }];\nreturn [{ json: { acao: 'ia', texto } }];\n"
       }
     },
     {
@@ -236,7 +236,7 @@
         360
       ],
       "parameters": {
-        "jsCode": "// A ordem confirmada com o \"pode\" (trava 29) vira o pedido do comando; a ação vem do tipo da ordem, não dos campos.\nconst o = $input.first().json.o || {};\nconst c = o.campos || {};\nconst MAPA = { criar_missao: ['10', c], aprovar_lote: ['11', c], nao_responder: ['16', c],\n  retomar_missao: ['12', { ...c, acao: 'retomar' }], encerrar_missao: ['12', { ...c, acao: 'encerrar' }], desligar_parar_tudo: ['13', { ligado: false }], mudar_janela: ['19', c],\n  // O \"esquecer\" apaga com os campos da ordem confirmada; o 54 confere de novo (DEC-142, DEC-170, trava 43).\n  esquecer: ['54', { ...c, acao: 'apagar' }],\n  // Tirar um material da biblioteca (DEC-199): sem workflow à parte, o 17 tira pelo banco.\n  tirar_material: ['material', { material_id: c.material_id }] };\nconst m = MAPA[o.comando];\nif (!m) throw new Error('ordem_desconhecida');\nreturn [{ json: { comando: m[0], pedido: JSON.stringify(m[1]) } }];\n"
+        "jsCode": "// A ordem confirmada com o \"pode\" (trava 29) vira o pedido do comando; a ação vem do tipo da ordem, não dos campos.\nconst o = $input.first().json.o || {};\nconst c = o.campos || {};\nconst MAPA = { criar_missao: ['10', c], aprovar_lote: ['11', c], nao_responder: ['16', c],\n  retomar_missao: ['12', { ...c, acao: 'retomar' }], encerrar_missao: ['12', { ...c, acao: 'encerrar' }], desligar_parar_tudo: ['13', { ligado: false }], mudar_janela: ['19', c],\n  // O \"esquecer\" apaga com os campos da ordem confirmada; o 54 confere de novo (DEC-142, DEC-170, trava 43).\n  esquecer: ['54', { ...c, acao: 'apagar' }],\n  // Tirar um material da biblioteca (DEC-199): sem workflow à parte, o 17 tira pelo banco.\n  tirar_material: ['material', { material_id: c.material_id }],\n  // A resposta do Jean a uma escalada (DEC-227): o 73 libera só aquele contato, com a orientação dele.\n  liberar_contato: ['73', { acao: 'liberar', escalada_id: c.escalada_id, orientacao: c.orientacao }] };\nconst m = MAPA[o.comando];\nif (!m) throw new Error('ordem_desconhecida');\nreturn [{ json: { comando: m[0], pedido: JSON.stringify(m[1]) } }];\n"
       }
     },
     {
@@ -1047,7 +1047,7 @@
         "operation": "executeQuery",
         "query": "SELECT ml.resultado_do_comando($1::bigint, $2) AS r;",
         "options": {
-          "queryReplacement": "={{ [ String($('Marcar o ponto').first().json.ponto), ({ '10': 'criar_missao', '11': 'aprovar_lote', '12': 'pausar_missao', '13': 'parar_tudo', '15': 'mudar_avisos', '16': 'nao_responder', '14': 'pedir_parecer', '19': 'mudar_janela', '50': 'lembrete', '54': 'esquecer', '60': 'atualizar_crm' })[$('Marcar o ponto').first().json.comando] ] }}"
+          "queryReplacement": "={{ [ String($('Marcar o ponto').first().json.ponto), ({ '10': 'criar_missao', '11': 'aprovar_lote', '12': 'pausar_missao', '13': 'parar_tudo', '15': 'mudar_avisos', '16': 'nao_responder', '14': 'pedir_parecer', '19': 'mudar_janela', '50': 'lembrete', '54': 'esquecer', '60': 'atualizar_crm', '73': 'liberar_contato' })[$('Marcar o ponto').first().json.comando] ] }}"
         }
       },
       "credentials": {
@@ -1067,7 +1067,7 @@
         1180
       ],
       "parameters": {
-        "jsCode": "// O resultado da ordem, do registro no banco (DEC-081), dito como uma pessoa (DEC-098): \"Mandei\" só para quem já\n// recebeu, e o que não saiu, com o porquê.\nconst r = $('Ver o resultado').first().json.r || {};\nconst e = $input.first().json.e || {};\nconst ponto = $('Marcar o ponto').first().json;\nlet pedido = {}; try { pedido = JSON.parse(ponto.pedido || '{}'); } catch (x) { pedido = {}; }\nconst juntar = l => (l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]);\nconst L = k => (Array.isArray(e[k]) ? e[k].map(String) : []);\n// O ajuste que virou outro comando descartou a ordem que esperava: ela diz (DEC-147).\nconst lado = Number(ponto.descartadas || 0) > 0 ? ' A ordem que esperava o seu ok ficou de lado; se ainda quiser, me pede de novo.' : '';\nconst dizer = texto => [{ json: { texto: texto + lado } }];\n// O \"atualizar o CRM\" (DEC-185): o que o 60 devolveu, com quem achou. O nome e a empresa vêm do CRM (da pessoa ou da\n// busca): só aparecem aqui, ao Jean, escritos pelo código.\nif (ponto.comando === '60') {\n  let c = {}; try { c = $('Rodar o 60 (Atualizar o CRM)').first().json || {}; } catch (x) { c = {}; }\n  const nome = s => String(s || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 80);\n  const x = nome(c.pessoa) ? 'a ' + nome(c.pessoa) : 'essa pessoa';\n  const cand = Array.isArray(c.candidatos) ? c.candidatos : [];\n  const quem = k => nome(k.nome) + (nome(k.empresa) && nome(k.empresa) !== nome(k.nome) ? ', da ' + nome(k.empresa) : '') + (k.final ? ', final ' + String(k.final).replace(/\\D/g, '').slice(-4) : '');\n  if (c.ok === true) {\n    const ET = { ganho: 'Anotei que ' + x + ' fechou.', reuniao_marcada: 'Anotei a reunião com ' + x + '.', reuniao_feita: 'Anotei que a reunião com ' + x + ' aconteceu.',\n      proposta_enviada: 'Anotei a proposta para ' + x + '. Se em 3 dias úteis ela não falar nada, eu pergunto se viu.', negociacao: 'Anotei que ' + x + ' está em negociação.',\n      perdido: 'Anotei que ' + x + ' não vai seguir.', agora_nao: /^\\d{4}-\\d{2}-\\d{2}$/.test(String(c.data || '')) ? 'Anotei. Volto a falar com ' + x + ' em ' + String(c.data).slice(8, 10) + '/' + String(c.data).slice(5, 7) + '.' : 'Anotei que agora não é a hora de ' + x + '.',\n      interessado: 'Anotei.', lead: 'Anotei.' };\n    const A = { etapa: ET[c.etapa] || 'Anotei.', proximo_passo: 'Anotei o próximo passo com ' + x + '.', nota: c.ja_era ? 'Essa nota já estava.' : 'Anotei.',\n      parar_retornos: 'Combinado, não mando mais retorno para ' + x + '. Se ela escrever, eu respondo.', voltar_retornos: 'Voltei os retornos para ' + x + '.',\n      pausar_todos: 'Pausei os retornos. Nenhum sai até você mandar voltar.', voltar_todos: 'Voltei os retornos.',\n      mesma_empresa: c.ja_era ? 'Já estavam como a mesma empresa.' : 'Anotei que ' + x + ' e a ' + nome(c.outra) + ' são a mesma empresa.' };\n    return dizer(A[c.acao] || 'Anotei.');\n  }\n  // Uma só, achada por um pedaço do nome: ela não grava e confere (o 60 só grava com o nome inteiro ou o final).\n  const M60 = { qual_pessoa: cand.length === 1 ? 'Só achei ' + quem(cand[0]) + '. É ela? Me diz de novo com o nome inteiro ou o final do número.' : 'Achei mais de uma. ' + cand.map(quem).join('; ') + '. Me diz de novo com o final do número?',\n    qual_outra: 'Achei mais de uma com o outro nome. ' + cand.map(quem).join('; ') + '. Me diz de novo com o final do número?',\n    pessoa_nao_achada: 'Não achei ninguém com esse nome no CRM. Me diz de outro jeito, ou o final do número?',\n    outra_nao_achada: 'Não achei a outra no CRM. Me diz de outro jeito, ou o final do número?',\n    qual_negocio: x.charAt(0).toUpperCase() + x.slice(1) + ' está em mais de um negócio. É de qual?',\n    sem_relacao: 'Não tenho ' + x + ' nesse acompanhamento do CRM.', sem_funil: 'Fornecedor não tem etapa. Se quiser, anoto uma nota.',\n    nota_sensivel: 'Isso eu não guardo, porque é coisa pessoal da pessoa. Me diz só como falar com ela?',\n    nota_longa: 'Ficou grande. Me diz numa frase curta?', passo_longo: 'Ficou grande. Me diz numa frase curta?',\n    sem_nota: 'O que eu anoto?', sem_passo: 'Qual é o próximo passo?', data_invalida: 'Essa data não deu. Me diz o dia de novo, de hoje em diante (no agora não, até 5 meses)?',\n    etapa_invalida: 'Não entendi em que pé está. Fechou, marcou reunião, mandou proposta, não quer?', negocio_invalido: 'Não achei esse negócio. É AVX, RXSync ou fornecedor?' };\n  return dizer(M60[c.motivo] || 'Não consegui anotar. Me diz de outro jeito?');\n}\nif (r.feito === true) {\n  if (r.comando === 'pedir_parecer') return dizer('Pedi o parecer. Te aviso aqui quando ficar pronto.');\n  if (r.comando === 'mudar_janela') return dizer('Mudei o horário da missão.');\n  if (r.comando === 'lembrete') return dizer('Combinado, eu te lembro.');\n  if (r.comando === 'esquecer') return dizer('Pronto, esqueci. As conversas e os dados já foram apagados' + '.');\n  const env = L('enviadas'), sai = L('saindo'), hor = L('horario'), esp = L('esperando'), ret = L('retidas'), des = L('descartadas');\n  if (env.length + sai.length + hor.length + esp.length + ret.length + des.length > 0) {\n    const ESPERA = { parar_tudo: 'o parar tudo está ligado', numero_fora: 'o meu número está fora agora', aprovacao: 'espera você aprovar o lote',\n      missao_pausada: 'a missão está pausada', missao_aguardando: 'a missão está esperando', missao_parecer_pronto: 'a missão está com o parecer pronto',\n      missao_encerrada: 'a missão foi encerrada' };\n    const partes = [];\n    if (env.length) partes.push('Mandei para ' + juntar(env));\n    if (sai.length) partes.push((partes.length ? 'para ' : 'Já estou mandando para ') + juntar(sai) + (partes.length ? ' está saindo agora' : ''));\n    if (hor.length) partes.push((partes.length ? 'para ' + juntar(hor) + ', mando' : 'Combinado. Para ' + juntar(hor) + ', mando') + ' no horário da missão');\n    if (esp.length) partes.push('para ' + juntar(esp) + ' ainda não saiu, porque ' + (ESPERA[e.espera_motivo] || 'a missão não está andando'));\n    if (ret.length) partes.push('para ' + juntar(ret) + ' não mandei, porque a conferência segurou, e você recebe o aviso com o motivo');\n    if (des.length) partes.push('para ' + juntar(des) + ' não mandei, porque não posso mais escrever para essa pessoa');\n    // Na prospecção a partir de uma busca, quem não podia receber ficou de fora (DEC-109).\n    if (Array.isArray(r.recusas) && r.recusas.length) partes.push('deixei de fora ' + (r.recusas.length === 1 ? 'uma empresa que não podia receber' : r.recusas.length + ' empresas que não podiam receber') + ' (já estavam noutra missão, pediram para sair ou o número não servia)');\n    const t = partes.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('. ');\n    return dizer(t + (partes.length === 1 && env.length ? '!' : '.'));\n  }\n  const a = String(pedido.acao || '').toLowerCase();\n  if (ponto.comando === '12') return dizer(a === 'retomar' ? 'Retomei a missão.' : a === 'encerrar' ? 'Encerrei a missão.' + (Number(r.sem_receber) > 0 ? ' ' + (Number(r.sem_receber) === 1 ? 'Uma empresa ficou' : Number(r.sem_receber) + ' empresas ficaram') + ' sem a primeira mensagem, porque a missão parou antes da vez.' : '') : 'Pausei a missão.');\n  if (ponto.comando === '13') return dizer(pedido.ligado === false || pedido.ligado === 'false' ? 'Voltei a mandar as mensagens.' : 'Parei tudo. Nada sai até você mandar voltar.');\n  if (ponto.comando === '15') return dizer('Mudei os avisos da missão.');\n  if (ponto.comando === '16') return dizer(a === 'tirar' ? 'Tirei o número da lista.' : 'Pus o número na lista dos que eu não respondo.');\n  if (ponto.comando === '11') return dizer(String(pedido.decisao).toLowerCase() === 'recusar' ? 'Recusei o lote.' : 'Aprovei o lote.');\n  if (ponto.comando === '10') return dizer(pedido.briefing && pedido.briefing.papel === 'secretaria' ? 'Liguei a secretária.' : 'Combinado, abri a missão.');\n  return dizer('Feito.');\n}\nif (r.feito === false) {\n  const M = { mensagem_repetida: 'Esse eu já mandei.', mensagem_ja_na_fila: 'Esse eu já vou mandar, não precisa pedir de novo.',\n    missao_invalida: 'Não achei essa missão, ou ela já foi encerrada.',\n    origem_invalida: 'Não achei essa missão, ou ela já foi encerrada.', missao_encerrada: 'Essa missão já foi encerrada.',\n    janela_invalida: 'Esse horário não deu. O começo tem que vir antes do fim, tipo das 8h às 18h.',\n    lote_invalido: 'Esse lote não está esperando a sua aprovação.', sem_mensagem: 'Faltou o texto da mensagem.',\n    mensagem_longa: 'A mensagem ficou grande demais.', briefing_incompleto: 'Faltou coisa para eu abrir a missão.',\n    numero_do_jean: 'O seu número não entra nessa lista.', numero_invalido: 'Esse número não parece telefone. Me manda com o DDD?', final_invalido: 'Esse número não parece telefone. Me manda com o DDD?', sem_contatos: 'Faltou para quem mandar.',\n    papel_invalido: 'Esse tipo de missão eu ainda não faço.', negocio_invalido: 'O nome do negócio tem que vir sem acento, tipo avx.',\n    sem_manual: 'Esse negócio ainda não tem manual, e sem ele eu fico sem os fatos e sem o preço. O manual entra por PR, e aí eu abro.',\n    lembrete_sem_texto: 'Te lembro do quê?', lembrete_hora_invalida: 'Esse dia e hora não deu. Me diz de novo, tipo amanhã às 9h.',\n    ritmo_invalido: 'O ritmo não deu. Me diz quantas por dia, o intervalo em minutos e até quando.',\n    secretaria_desligada: 'Recado para um número novo sai pela secretária, que atende quem responder, e ela está desligada. Se quiser, me diz liga a secretária e depois me pede o recado de novo.',\n    um_numero_por_recado: 'Recado para número novo vai um de cada vez. Me manda um número só.',\n    contato_invalido: 'Não achei essa pessoa, ou ela já foi esquecida.', grupo: 'Grupo eu não esqueço por aqui.' };\n  const MOT = { bloqueado: 'pediu para não receber mais mensagens', nao_responder: 'está na lista dos que eu não respondo',\n    ja_em_missao_ativa: 'já está em outra missão', contato_fora_da_missao: 'não é dessa missão', numero_invalido: 'tem um número que não parece telefone',\n    sem_origem_ou_base_legal: 'ficou sem a origem', numero_de_conversa: 'tem um número que só apareceu numa conversa', sem_horario: 'ficou sem horário',\n    sem_interesse_recente: 'disse que não tinha interesse há menos de 6 meses',\n    no_crm_recente: 'já conversou comigo neste negócio nos últimos 6 meses', mesma_empresa: 'é da mesma empresa de outro contato' };\n  const ORD = ['primeiro', 'segundo', 'terceiro', 'quarto', 'quinto', 'sexto', 'sétimo', 'oitavo', 'nono', 'décimo'];\n  // Muitas recusas (a prospecção de uma busca em que ninguém podia receber): um resumo pelo motivo.\n  if (r.motivo === 'contato_recusado' && Array.isArray(r.recusas) && r.recusas.length > 3) {\n    const conta = {}; for (const x of r.recusas) conta[x.motivo] = (conta[x.motivo] || 0) + 1;\n    const partes = Object.entries(conta).map(([m, n]) => n + ' ' + (MOT[m] || (m === 'numero_repetido' ? 'tem o número repetido' : 'não pôde entrar')));\n    return dizer('Não consegui. Nenhuma podia receber, ' + juntar(partes) + '.');\n  }\n  // O recado avulso (DEC-125): um número só, dito sem \"o primeiro da lista\".\n  const AVULSO = { bloqueado: 'Não mandei. Esse número pediu para não receber mais mensagens.', nao_responder: 'Não mandei. Esse número está na lista dos que eu não respondo.',\n    ja_em_missao_ativa: 'Não mandei. Esse número já está numa missão aberta; se quiser, mando por ela.', numero_invalido: 'Não mandei. Esse número não parece telefone.',\n    tipo_invalido: 'Não mandei. Para um recado, o contato tem que ser uma pessoa ou uma empresa.' };\n  if (r.motivo === 'contato_recusado' && Array.isArray(r.recusas) && r.recusas.length === 1 && pedido.briefing && pedido.briefing.tipo_lote === 'recado' && !pedido.briefing.origem)\n    return dizer(AVULSO[r.recusas[0].motivo] || 'Não mandei. Esse número não pôde receber.');\n  if (r.motivo === 'contato_recusado' && Array.isArray(r.recusas) && r.recusas.length) {\n    const partes = r.recusas.map(x => (x.posicao === -1 ? 'tem um número repetido' : 'o ' + (ORD[x.posicao] || 'contato') + ' da lista ' + (MOT[x.motivo] || 'não pôde entrar')));\n    return dizer('Não consegui. ' + juntar(partes).replace(/^./, s => s.toUpperCase()) + '.');\n  }\n  return dizer(M[r.motivo] || 'Não consegui fazer. Dá uma olhada no Projeto, que lá eu explico.');\n}\nreturn dizer('Não sei se deu certo, não achei o registro. Confere no Projeto?');\n"
+        "jsCode": "// O resultado da ordem, do registro no banco (DEC-081), dito como uma pessoa (DEC-098): \"Mandei\" só para quem já\n// recebeu, e o que não saiu, com o porquê.\nconst r = $('Ver o resultado').first().json.r || {};\nconst e = $input.first().json.e || {};\nconst ponto = $('Marcar o ponto').first().json;\nlet pedido = {}; try { pedido = JSON.parse(ponto.pedido || '{}'); } catch (x) { pedido = {}; }\nconst juntar = l => (l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]);\nconst L = k => (Array.isArray(e[k]) ? e[k].map(String) : []);\n// O ajuste que virou outro comando descartou a ordem que esperava: ela diz (DEC-147).\nconst lado = Number(ponto.descartadas || 0) > 0 ? ' A ordem que esperava o seu ok ficou de lado; se ainda quiser, me pede de novo.' : '';\nconst dizer = texto => [{ json: { texto: texto + lado } }];\n// O \"atualizar o CRM\" (DEC-185): o que o 60 devolveu, com quem achou. O nome e a empresa vêm do CRM (da pessoa ou da\n// busca): só aparecem aqui, ao Jean, escritos pelo código.\nif (ponto.comando === '60') {\n  let c = {}; try { c = $('Rodar o 60 (Atualizar o CRM)').first().json || {}; } catch (x) { c = {}; }\n  const nome = s => String(s || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 80);\n  const x = nome(c.pessoa) ? 'a ' + nome(c.pessoa) : 'essa pessoa';\n  const cand = Array.isArray(c.candidatos) ? c.candidatos : [];\n  const quem = k => nome(k.nome) + (nome(k.empresa) && nome(k.empresa) !== nome(k.nome) ? ', da ' + nome(k.empresa) : '') + (k.final ? ', final ' + String(k.final).replace(/\\D/g, '').slice(-4) : '');\n  if (c.ok === true) {\n    const ET = { ganho: 'Anotei que ' + x + ' fechou.', reuniao_marcada: 'Anotei a reunião com ' + x + '.', reuniao_feita: 'Anotei que a reunião com ' + x + ' aconteceu.',\n      proposta_enviada: 'Anotei a proposta para ' + x + '. Se em 3 dias úteis ela não falar nada, eu pergunto se viu.', negociacao: 'Anotei que ' + x + ' está em negociação.',\n      perdido: 'Anotei que ' + x + ' não vai seguir.', agora_nao: /^\\d{4}-\\d{2}-\\d{2}$/.test(String(c.data || '')) ? 'Anotei. Volto a falar com ' + x + ' em ' + String(c.data).slice(8, 10) + '/' + String(c.data).slice(5, 7) + '.' : 'Anotei que agora não é a hora de ' + x + '.',\n      interessado: 'Anotei.', lead: 'Anotei.' };\n    const A = { etapa: ET[c.etapa] || 'Anotei.', proximo_passo: 'Anotei o próximo passo com ' + x + '.', nota: c.ja_era ? 'Essa nota já estava.' : 'Anotei.',\n      parar_retornos: 'Combinado, não mando mais retorno para ' + x + '. Se ela escrever, eu respondo.', voltar_retornos: 'Voltei os retornos para ' + x + '.',\n      pausar_todos: 'Pausei os retornos. Nenhum sai até você mandar voltar.', voltar_todos: 'Voltei os retornos.',\n      mesma_empresa: c.ja_era ? 'Já estavam como a mesma empresa.' : 'Anotei que ' + x + ' e a ' + nome(c.outra) + ' são a mesma empresa.' };\n    return dizer(A[c.acao] || 'Anotei.');\n  }\n  // Uma só, achada por um pedaço do nome: ela não grava e confere (o 60 só grava com o nome inteiro ou o final).\n  const M60 = { qual_pessoa: cand.length === 1 ? 'Só achei ' + quem(cand[0]) + '. É ela? Me diz de novo com o nome inteiro ou o final do número.' : 'Achei mais de uma. ' + cand.map(quem).join('; ') + '. Me diz de novo com o final do número?',\n    qual_outra: 'Achei mais de uma com o outro nome. ' + cand.map(quem).join('; ') + '. Me diz de novo com o final do número?',\n    pessoa_nao_achada: 'Não achei ninguém com esse nome no CRM. Me diz de outro jeito, ou o final do número?',\n    outra_nao_achada: 'Não achei a outra no CRM. Me diz de outro jeito, ou o final do número?',\n    qual_negocio: x.charAt(0).toUpperCase() + x.slice(1) + ' está em mais de um negócio. É de qual?',\n    sem_relacao: 'Não tenho ' + x + ' nesse acompanhamento do CRM.', sem_funil: 'Fornecedor não tem etapa. Se quiser, anoto uma nota.',\n    nota_sensivel: 'Isso eu não guardo, porque é coisa pessoal da pessoa. Me diz só como falar com ela?',\n    nota_longa: 'Ficou grande. Me diz numa frase curta?', passo_longo: 'Ficou grande. Me diz numa frase curta?',\n    sem_nota: 'O que eu anoto?', sem_passo: 'Qual é o próximo passo?', data_invalida: 'Essa data não deu. Me diz o dia de novo, de hoje em diante (no agora não, até 5 meses)?',\n    etapa_invalida: 'Não entendi em que pé está. Fechou, marcou reunião, mandou proposta, não quer?', negocio_invalido: 'Não achei esse negócio. É AVX, RXSync ou fornecedor?' };\n  return dizer(M60[c.motivo] || 'Não consegui anotar. Me diz de outro jeito?');\n}\nif (r.feito === true) {\n  if (r.comando === 'pedir_parecer') return dizer('Pedi o parecer. Te aviso aqui quando ficar pronto.');\n  if (r.comando === 'mudar_janela') return dizer('Mudei o horário da missão.');\n  if (r.comando === 'lembrete') return dizer('Combinado, eu te lembro.');\n  if (r.comando === 'esquecer') return dizer('Pronto, esqueci. As conversas e os dados já foram apagados' + '.');\n  const env = L('enviadas'), sai = L('saindo'), hor = L('horario'), esp = L('esperando'), ret = L('retidas'), des = L('descartadas');\n  if (env.length + sai.length + hor.length + esp.length + ret.length + des.length > 0) {\n    const ESPERA = { parar_tudo: 'o parar tudo está ligado', numero_fora: 'o meu número está fora agora', aprovacao: 'espera você aprovar o lote',\n      missao_pausada: 'a missão está pausada', missao_aguardando: 'a missão está esperando', missao_parecer_pronto: 'a missão está com o parecer pronto',\n      missao_encerrada: 'a missão foi encerrada' };\n    const partes = [];\n    if (env.length) partes.push('Mandei para ' + juntar(env));\n    if (sai.length) partes.push((partes.length ? 'para ' : 'Já estou mandando para ') + juntar(sai) + (partes.length ? ' está saindo agora' : ''));\n    if (hor.length) partes.push((partes.length ? 'para ' + juntar(hor) + ', mando' : 'Combinado. Para ' + juntar(hor) + ', mando') + ' no horário da missão');\n    if (esp.length) partes.push('para ' + juntar(esp) + ' ainda não saiu, porque ' + (ESPERA[e.espera_motivo] || 'a missão não está andando'));\n    if (ret.length) partes.push('para ' + juntar(ret) + ' não mandei, porque a conferência segurou, e você recebe o aviso com o motivo');\n    if (des.length) partes.push('para ' + juntar(des) + ' não mandei, porque não posso mais escrever para essa pessoa');\n    // Na prospecção a partir de uma busca, quem não podia receber ficou de fora (DEC-109).\n    if (Array.isArray(r.recusas) && r.recusas.length) partes.push('deixei de fora ' + (r.recusas.length === 1 ? 'uma empresa que não podia receber' : r.recusas.length + ' empresas que não podiam receber') + ' (já estavam noutra missão, pediram para sair ou o número não servia)');\n    const t = partes.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('. ');\n    return dizer(t + (partes.length === 1 && env.length ? '!' : '.'));\n  }\n  const a = String(pedido.acao || '').toLowerCase();\n  if (ponto.comando === '12') return dizer(a === 'retomar' ? 'Retomei a missão.' : a === 'encerrar' ? 'Encerrei a missão.' + (Number(r.sem_receber) > 0 ? ' ' + (Number(r.sem_receber) === 1 ? 'Uma empresa ficou' : Number(r.sem_receber) + ' empresas ficaram') + ' sem a primeira mensagem, porque a missão parou antes da vez.' : '') : 'Pausei a missão.');\n  if (ponto.comando === '13') return dizer(pedido.ligado === false || pedido.ligado === 'false' ? 'Voltei a mandar as mensagens.' : 'Parei tudo. Nada sai até você mandar voltar.');\n  if (ponto.comando === '15') return dizer('Mudei os avisos da missão.');\n  if (ponto.comando === '16') return dizer(a === 'tirar' ? 'Tirei o número da lista.' : 'Pus o número na lista dos que eu não respondo.');\n  if (ponto.comando === '11') return dizer(String(pedido.decisao).toLowerCase() === 'recusar' ? 'Recusei o lote.' : 'Aprovei o lote.');\n  if (ponto.comando === '10') return dizer(pedido.briefing && pedido.briefing.papel === 'secretaria' ? 'Liguei a secretária.' : 'Combinado, abri a missão.');\n  if (ponto.comando === '73') {\n    // O 73 diz se havia mensagem a responder (respondendo); sem ela, só tirou da pausa.\n    let l = {}; try { l = $('Rodar o 73 (Liberar contato)').first().json || {}; } catch (x) { l = {}; }\n    if (l.respondendo === false) return dizer('Liberei. Não tem mensagem esperando resposta, então só tirei da pausa.');\n    return dizer(pedido.orientacao ? 'Liberei. Respondo agora com o que você disse.' : 'Liberei. Respondo agora.');\n  }\n  return dizer('Feito.');\n}\nif (r.feito === false) {\n  const M = { mensagem_repetida: 'Esse eu já mandei.', mensagem_ja_na_fila: 'Esse eu já vou mandar, não precisa pedir de novo.',\n    missao_invalida: 'Não achei essa missão, ou ela já foi encerrada.',\n    origem_invalida: 'Não achei essa missão, ou ela já foi encerrada.', missao_encerrada: 'Essa missão já foi encerrada.',\n    janela_invalida: 'Esse horário não deu. O começo tem que vir antes do fim, tipo das 8h às 18h.',\n    lote_invalido: 'Esse lote não está esperando a sua aprovação.', sem_mensagem: 'Faltou o texto da mensagem.',\n    mensagem_longa: 'A mensagem ficou grande demais.', briefing_incompleto: 'Faltou coisa para eu abrir a missão.',\n    numero_do_jean: 'O seu número não entra nessa lista.', numero_invalido: 'Esse número não parece telefone. Me manda com o DDD?', final_invalido: 'Esse número não parece telefone. Me manda com o DDD?', sem_contatos: 'Faltou para quem mandar.',\n    papel_invalido: 'Esse tipo de missão eu ainda não faço.', negocio_invalido: 'O nome do negócio tem que vir sem acento, tipo avx.',\n    sem_manual: 'Esse negócio ainda não tem manual, e sem ele eu fico sem os fatos e sem o preço. O manual entra por PR, e aí eu abro.',\n    lembrete_sem_texto: 'Te lembro do quê?', lembrete_hora_invalida: 'Esse dia e hora não deu. Me diz de novo, tipo amanhã às 9h.',\n    ritmo_invalido: 'O ritmo não deu. Me diz quantas por dia, o intervalo em minutos e até quando.',\n    secretaria_desligada: 'Recado para um número novo sai pela secretária, que atende quem responder, e ela está desligada. Se quiser, me diz liga a secretária e depois me pede o recado de novo.',\n    um_numero_por_recado: 'Recado para número novo vai um de cada vez. Me manda um número só.',\n    contato_invalido: 'Não achei essa pessoa, ou ela já foi esquecida.', grupo: 'Grupo eu não esqueço por aqui.' };\n  const MOT = { bloqueado: 'pediu para não receber mais mensagens', nao_responder: 'está na lista dos que eu não respondo',\n    ja_em_missao_ativa: 'já está em outra missão', contato_fora_da_missao: 'não é dessa missão', numero_invalido: 'tem um número que não parece telefone',\n    sem_origem_ou_base_legal: 'ficou sem a origem', numero_de_conversa: 'tem um número que só apareceu numa conversa', sem_horario: 'ficou sem horário',\n    sem_interesse_recente: 'disse que não tinha interesse há menos de 6 meses',\n    no_crm_recente: 'já conversou comigo neste negócio nos últimos 6 meses', mesma_empresa: 'é da mesma empresa de outro contato' };\n  const ORD = ['primeiro', 'segundo', 'terceiro', 'quarto', 'quinto', 'sexto', 'sétimo', 'oitavo', 'nono', 'décimo'];\n  // Muitas recusas (a prospecção de uma busca em que ninguém podia receber): um resumo pelo motivo.\n  if (r.motivo === 'contato_recusado' && Array.isArray(r.recusas) && r.recusas.length > 3) {\n    const conta = {}; for (const x of r.recusas) conta[x.motivo] = (conta[x.motivo] || 0) + 1;\n    const partes = Object.entries(conta).map(([m, n]) => n + ' ' + (MOT[m] || (m === 'numero_repetido' ? 'tem o número repetido' : 'não pôde entrar')));\n    return dizer('Não consegui. Nenhuma podia receber, ' + juntar(partes) + '.');\n  }\n  // O recado avulso (DEC-125): um número só, dito sem \"o primeiro da lista\".\n  const AVULSO = { bloqueado: 'Não mandei. Esse número pediu para não receber mais mensagens.', nao_responder: 'Não mandei. Esse número está na lista dos que eu não respondo.',\n    ja_em_missao_ativa: 'Não mandei. Esse número já está numa missão aberta; se quiser, mando por ela.', numero_invalido: 'Não mandei. Esse número não parece telefone.',\n    tipo_invalido: 'Não mandei. Para um recado, o contato tem que ser uma pessoa ou uma empresa.' };\n  if (r.motivo === 'contato_recusado' && Array.isArray(r.recusas) && r.recusas.length === 1 && pedido.briefing && pedido.briefing.tipo_lote === 'recado' && !pedido.briefing.origem)\n    return dizer(AVULSO[r.recusas[0].motivo] || 'Não mandei. Esse número não pôde receber.');\n  if (r.motivo === 'contato_recusado' && Array.isArray(r.recusas) && r.recusas.length) {\n    const partes = r.recusas.map(x => (x.posicao === -1 ? 'tem um número repetido' : 'o ' + (ORD[x.posicao] || 'contato') + ' da lista ' + (MOT[x.motivo] || 'não pôde entrar')));\n    return dizer('Não consegui. ' + juntar(partes).replace(/^./, s => s.toUpperCase()) + '.');\n  }\n  if (ponto.comando === '73') return dizer(r.motivo === 'ja_liberada' ? 'Essa escalada já tinha sido liberada.' : 'Não achei essa escalada. O número vem no aviso.');\n  return dizer(M[r.motivo] || 'Não consegui fazer. Dá uma olhada no Projeto, que lá eu explico.');\n}\nreturn dizer('Não sei se deu certo, não achei o registro. Confere no Projeto?');\n"
       }
     },
     {
@@ -2606,6 +2606,154 @@
       "parameters": {
         "jsCode": "// A biblioteca (DEC-199), dita como uma pessoa: o que guardou, o \"pode\" para tirar e o que tirou. O nome e o negócio\n// vêm do banco.\nconst j = $input.first().json || {};\nconst NEG = { avx: 'da AVX', rxsync: 'do RXSync' };\nconst nome = s => String(s || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 80);\nconst qual = x => nome(x.nome) + ' ' + (NEG[x.negocio] || '') + ' (o material ' + x.material_id + ')';\nif (j.m) {\n  const m = j.m;\n  const TIPO = { pdf: 'o PDF', imagem: 'a imagem', video: 'o vídeo' };\n  if (m.ok === true) return [{ json: { texto: 'Guardei ' + (TIPO[m.tipo] || 'o arquivo') + ', ' + qual(m) + '. Mando nas conversas quando o manual do negócio disser que cabe, uma vez por pessoa. Agora são ' + m.quantos + ' de 30.' } }];\n  const M = { negocio: 'Por enquanto eu só guardo material da AVX e do RXSync.', nome: 'Me diz o nome do material na legenda, com até 80 letras, assim, material do RXSync, a apresentação.',\n    sem_arquivo: 'O arquivo não chegou inteiro. Me manda de novo?', tipo: 'Esse tipo de arquivo eu não guardo. Só PDF, imagem (JPG, PNG ou WebP) e vídeo MP4.',\n    grande: 'Ficou grande demais. Eu guardo PDF e imagem até 10 MB e vídeo até 16 MB.', cheia: 'A biblioteca já tem 30 materiais. Me diz qual eu tiro antes, com tira o material e o número.',\n    ja_existe: 'Já tenho ' + qual(m) + '. Se for para trocar, me diz tira o material ' + m.material_id + ' e depois me manda o novo.' };\n  return [{ json: { texto: M[m.motivo] || 'Não consegui guardar agora. Me manda de novo?' } }];\n}\nif (j.o) {\n  const o = j.o;\n  if (o.ok === true) return [{ json: { texto: 'Tiro ' + qual(o) + ' da biblioteca' + (Number(o.na_fila) > 0 ? ', e ele não sai mais para quem ainda ia receber' : '') + '. Pode?' } }];\n  if (o.motivo === 'nao_achei') return [{ json: { texto: 'Não achei esse material. Se quiser, me pergunta quais materiais eu tenho.' } }];\n  return [{ json: { texto: o.motivo === 'repetida' ? 'Esse eu já vou tirar.' : 'Não consegui guardar o seu pedido agora. Me pede de novo?' } }];\n}\nconst t = j.t || {};\nif (t.ok === true) return [{ json: { texto: 'Tirei ' + qual(t) + ' da biblioteca.' } }];\nreturn [{ json: { texto: 'Esse material já não estava na biblioteca.' } }];\n"
       }
+    },
+    {
+      "id": "a6fd91a4-573d-5cb9-97b7-26e2c13f7d9c",
+      "name": "Liberar o contato?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        -600
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "90e24e88-6a5b-5a4c-a237-1ffa5f4d55c4",
+              "leftValue": "={{ $json.acao === 'liberar_contato' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "261c3ef7-b88e-5982-95f2-b641facae381",
+      "name": "Pedir para liberar o contato",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        -600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A resposta do Jean a uma escalada espera o \"pode\" (trava 29, DEC-227): libera só aquele contato.\nSELECT ml.pedir_liberar_contato($1::bigint, $2) AS o;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.escalada_id), String($json.orientacao || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "462641ff-ce22-5b42-9955-46dbb718ef57",
+      "name": "Contar a liberação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -600
+      ],
+      "parameters": {
+        "jsCode": "// O \"libera a escalada\" (DEC-227), dito como uma pessoa: o que ela vai fazer, com o \"pode\". Sem texto de conversa.\nconst o = $input.first().json.o || {};\nconst T = { lgpd: 'o pedido sobre dados pessoais', interessado_quente: 'o interessado', risco_de_bloqueio: 'o risco de bloqueio', desconto_ou_pagamento: 'o pedido de desconto ou pagamento',\n  preco: 'a pergunta de preço', hostil: 'a resposta hostil', excecao: 'a exceção' };\nconst n = String(o.escalada_id || '').replace(/\\D/g, '');\nif (o.ok === true) return [{ json: { texto: 'Libero a conversa da escalada ' + n + ' (' + (T[o.tipo] || 'a exceção') + ')' + (o.orientacao ? ' e respondo com o que você disse' : ' e respondo') + '. Pode?' } }];\nif (o.motivo === 'nao_achei') return [{ json: { texto: 'Não achei essa escalada. O número vem no aviso.' } }];\nif (o.motivo === 'ja_liberada') return [{ json: { texto: 'Essa escalada já foi liberada.' } }];\nreturn [{ json: { texto: o.motivo === 'repetida' ? 'Essa eu já vou liberar.' : 'Não consegui guardar o seu pedido agora. Me pede de novo?' } }];\n"
+      }
+    },
+    {
+      "id": "f089c880-9c81-5019-9e81-740f7b24b3f0",
+      "name": "É o 73?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        2560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "828099ee-759e-5fdb-896e-79ac9afc18b2",
+              "leftValue": "={{ $json.comando === '73' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "07943772-c536-530d-8665-a5b5a30c79a8",
+      "name": "Rodar o 73 (Liberar contato)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3520,
+        2740
+      ],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:73 - Empresa - Liberar contato",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pedido": "={{ $json.pedido }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pedido",
+              "displayName": "pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     }
   ],
   "connections": {
@@ -2923,6 +3071,11 @@
           },
           {
             "node": "Tirar o material?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Liberar o contato?",
             "type": "main",
             "index": 0
           }
@@ -3658,7 +3811,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "É o 73?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Tirar o material": {
@@ -3666,6 +3825,63 @@
         [
           {
             "node": "Contar o material",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Liberar o contato?": {
+      "main": [
+        [
+          {
+            "node": "Pedir para liberar o contato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Pedir para liberar o contato": {
+      "main": [
+        [
+          {
+            "node": "Contar a liberação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar a liberação": {
+      "main": [
+        [
+          {
+            "node": "Tirar os sinais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É o 73?": {
+      "main": [
+        [
+          {
+            "node": "Rodar o 73 (Liberar contato)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Rodar o 73 (Liberar contato)": {
+      "main": [
+        [
+          {
+            "node": "Ver o resultado",
             "type": "main",
             "index": 0
           }

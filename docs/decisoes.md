@@ -4,7 +4,44 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-241**.
+Próximo número livre: **DEC-242**.
+
+## DEC-241 — Como a Supervisora e as escaladas entraram
+
+04/12/2026. As escolhas do Claude no PR 6 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
+plano e as DEC-205, DEC-212 e DEC-227 não diziam como. O Jean corrige qualquer uma por PR (travado).
+- **Só nas missões da empresa:** a missão do "bora trabalhar" fica marcada (`ml.missoes.da_empresa`, a Diretora marca
+  no PR 7). Fora dela, tudo como hoje: a Supervisora não entra.
+- **A porta fica no 21, antes da Maria** (`ml.supervisao`, `sql/070`): o código reconhece a resposta comum, que segue
+  direto para a Maria, e manda à Supervisora (o workflow 72) só a exceção: o preço, o desconto ou o pagamento, o risco
+  de bloqueio (denúncia, Procon, "spam"), a hostilidade, o interesse ("quero conversar com o responsável"), a
+  instrução no texto do contato e a mensagem fora do roteiro (mais de 400 letras ou com link). O código lê todas as
+  mensagens do contato desde a última que saiu dela (o pedido de LGPD seguido de um "obrigado" não escapa), com as
+  palavras inteiras ("apagar" não é "pagar", "o processo de instalação" não é ameaça). O pedido para parar e o "não
+  tenho interesse" vão direto à Maria, que grava a saída na hora (trava 1), e nunca esperam o Jean. A Supervisora é a linha
+  dela na tabela de modelos (hoje um modelo grande), por isso não lê toda mensagem. O lembrete e o retorno não passam
+  por ela.
+- **O pedido de LGPD escala sem a IA** (DEC-212, trava 59): o código reconhece "meus dados", "que dados vocês têm",
+  "apaguem os dados" e parecidos.
+- **A resposta dela é conferida no banco** (`ml.decidir_supervisao`, trava 59): uma de 3 saídas num JSON fixo; fora
+  disso, escalar; o interessado quente, a LGPD, o risco de bloqueio e o desconto ou o pagamento sempre escalam, mesmo
+  que ela diga outra coisa (e o que o código achou vale acima do tipo que ela escolheu); o resolver sem orientação
+  escala; com instrução no texto do contato, ela não resolve (a orientação nasceria de texto de terceiro, trava 23), e a
+  orientação dela vai à Maria marcada como sugestão, nunca acima das regras; a IA que não respondeu (o teto, a IA
+  parada) escala.
+- **Pausar e escalar pausam o contato** (trava 69): `ml.contatos.pausado_em`; o que estava na fila para ele sai da
+  fila, nada novo entra na fila para ele e nada sai a ele (a conferência fica também na reserva de envio, a última
+  porta antes do WhatsApp), em nenhum modo, até o Jean liberar; só o recado do próprio Jean passa. Cada pausa é uma escalada
+  numerada (`ml.escaladas`), e o contato que já espera não ganha outra. O Jean é avisado pelo 30 na hora nas duas
+  ("escalada" e "contato_pausado"), com o número da escalada, o apelido e o tipo, sem o texto do contato.
+- **O "liberar contato"** (DEC-227): pelo WhatsApp, "libera a escalada 4, diga que eu ligo amanhã" espera o "pode" e
+  vai ao 73; pelo Projeto, o 73 é o 13º comando da lista fechada do ADR 0009 ("ver" as escaladas que esperam e
+  "liberar"). Tira da pausa só aquele contato; a orientação do Jean vai à Maria uma vez, como instrução dele, e a
+  mensagem liberada não volta à Supervisora. A orientação é gasta só quando a resposta entra na fila (se a IA falhar,
+  ela continua), não vai no lembrete nem no retorno, e a mensagem nova do contato depois da escalada passa pela porta de
+  novo (a LGPD sempre). O 73 chama o 21 para responder à mensagem da escalada ou à última depois dela; sem nenhuma,
+  só tira da pausa, e o Jean sabe.
+- **A ficha do lead** ainda não vai à Supervisora: o lead vira contato só com a Diretora (PR 7), que liga as duas.
 
 ## DEC-240 — Como a Pesquisadora entrou
 

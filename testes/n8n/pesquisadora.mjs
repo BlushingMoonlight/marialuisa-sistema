@@ -91,7 +91,7 @@ caso('um por um pelo 06 na OpenAI, na reserva ou com o Batch desligado; nada sem
   assert.equal(corte.caminho, 'nada'); assert.equal(corte.motivo, 'teto_do_dia');
   // O 06 aceita o papel da Pesquisadora (a linha dela e o diário no papel dela).
   for (const nome of ['Ler a reserva', 'Somar o gasto'])
-    assert.match(no(w06, nome).parameters.options.queryReplacement, /\['maria', 'revisora', 'pesquisadora'\]/);
+    assert.match(no(w06, nome).parameters.options.queryReplacement, /\['maria', 'revisora', 'pesquisadora'[\],]/);
   // Sem resposta da IA, o lead não é gravado como sem ficha.
   assert.match(no(w70, 'Gravar a ficha').parameters.options.queryReplacement, /\$json\.ok === true \?/);
 });
