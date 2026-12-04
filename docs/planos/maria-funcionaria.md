@@ -872,7 +872,7 @@ e workflow são os livres em 04/12/2026 e serão conferidos em cada PR.
 
 | # | Repositório | O que muda | Como liga |
 | --- | --- | --- | --- |
-| 0.1 | marialuisa-sistema | a cópia diária deixa de contar a publicação cancelada quando uma verde veio depois, menos a que arquivou workflow ou trocou caminho (seção 13.2) | no Merge |
+| 0.1 | marialuisa-sistema | a cópia diária deixa de contar a publicação cancelada quando uma verde veio depois, menos a que arquivou workflow ou trocou caminho (seção 13.2); concluído (DEC-250) | no Merge |
 | 0.2 | rxsync-sistema | o workflow 20 grava `data_aceite` e `ip_aceite` só no aceite; um SQL limpa os que ficaram nos leads; o cadastro novo (lead e aceite) manda e-mail ao Jean com nome, telefone, código e passo (DEC-247) | no Merge; o SQL que limpa precisa do ok do Jean (apaga dado em produção) |
 
 ### Fase 1: as regras
@@ -1179,7 +1179,7 @@ concorrência `publicar` cancela a que espera quando chega outra), e uma falhou 
 depois delas já cobria quase tudo, mas o script não olha isso. A execução das 14h35 é a das 6h, que o GitHub atrasou. A
 última cópia gravada é de 03/12, à 0h02.
 
-**O conserto (PR 0.1):** a publicação cancelada não conta quando há uma verde depois dela; a que falhou conta só se
+**O conserto (PR 0.1, concluído, DEC-250):** a publicação cancelada não conta quando há uma verde depois dela; a que falhou conta só se
 nenhuma verde veio depois. **A exceção:** a publicação faz pelo diff do próprio push o arquivamento do workflow que saiu
 e as linhas novas do `n8n/trocar-caminho.txt`; uma cancelada que mexeu nisso continua contando. Até lá, a saída é rodar
 a cópia com "Copiar mesmo assim", depois de conferir a última publicação. **Pela regra nova dos avisos, isso é técnico:**

@@ -43,6 +43,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/conferir_n8n.mjs
+      - name: Testar a cópia e as publicações que não ficaram verdes (DEC-250)
+        run: node testes/n8n/copia.mjs
       - name: Testar a comparação com o n8n
         run: node testes/n8n/comparacao.mjs
       - name: Testar os sub-workflows ligados e a chamada à agenda

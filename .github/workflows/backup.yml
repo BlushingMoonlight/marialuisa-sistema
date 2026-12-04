@@ -2,8 +2,8 @@ name: Cópia diária do n8n
 
 # Todo dia, e quando o Claude pede uma cópia nova (mudando .github/backup-agora), lê todos os workflows pela API do n8n
 # e grava um arquivo por workflow em n8n/, num commit [backup] na main (DEC-059), com o caminho de cada gatilho trocado
-# pelo marcador (DEC-071). Antes, confere se a última publicação ficou verde, para não gravar uma versão velha por cima
-# de um PR. Depois de copiar, roda o conferir_n8n.mjs: se ele reprovar, grava mesmo assim (o git reflete o que está no
+# pelo marcador (DEC-071). Antes, confere as publicações desde a última cópia, para não gravar uma versão velha por cima
+# de um PR; a cancelada ou falha que uma verde cobriu não para a cópia (DEC-250). Depois de copiar, roda o conferir_n8n.mjs: se ele reprovar, grava mesmo assim (o git reflete o que está no
 # ar) e fica vermelha; o vigia desliga o que for perigoso. Base: o backup.yml do toada-sistema.
 on:
   schedule:
