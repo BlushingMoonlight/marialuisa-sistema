@@ -4,7 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-234**.
+Próximo número livre: **DEC-235**.
+
+## DEC-234 — A abertura sai inteira, e a falha diz o nó
+
+04/12/2026. Conserto urgente depois da missão 6 (a prospecção dos consultórios), que o Jean pausou. **Substitui a
+DEC-195 na parte da abertura em duas.**
+- **O que aconteceu:** a abertura com quebra de linha saía em duas mensagens (DEC-195). Nos dois contatos que
+  responderam, quem respondeu (um robô de atendimento) respondeu à saudação uns segundos depois, antes de a pergunta
+  sair; a pergunta foi descartada (`respondeu_a_primeira`), e a abertura ficou cortada: só a saudação chegou.
+- **A abertura sai inteira, num balão só**, com a saudação e a pergunta, como o Jean aprovou no roteiro e como saiu na
+  missão 5 (`ml.separar_abertura` não separa mais, `sql/065`). A primeira mensagem à pessoa indicada também sai
+  inteira. As outras mensagens em partes seguem a DEC-195 (a parte 2 espera a anterior e o intervalo de pessoa).
+- **A pergunta que ficou de fora vai uma vez:** enquanto nenhuma mensagem dela saiu depois da abertura cortada, o 21
+  lê a pergunta descartada (`ml.pergunta_da_abertura_que_ficou`) e pede à IA que a faça na próxima resposta, como
+  continuação natural do que a pessoa escreveu, sem cumprimentar nem se apresentar de novo (se quem respondeu é um
+  robô de atendimento, pedindo para chegar a quem cuida do WhatsApp). Depois que uma mensagem dela sai, nunca mais.
+  Fora do lembrete e do retorno.
+- **As respostas que ficaram sem resposta:** o `sql/065` devolve à espera da IA (`sem_resposta_ia`) a última
+  mensagem de cada contato com a abertura cortada que chegou desde 04/12/2026 e ainda não teve resposta (nem na fila,
+  nem enviada, nem retida esperando o Jean). Quando o Jean retomar a missão, o 05 manda o 21 responder, como em toda
+  mensagem que esperou (DEC-145). As outras mensagens que ficaram sem resposta pela falha do 21 (na missão 5 e nos
+  contatos da 6 sem a abertura cortada) seguem "recebida": voltam à espera da IA no PR do conserto do 21, quando ele
+  responder de novo, para o 05 não gastar as tentativas com o 21 ainda falhando. Depois da missão, a pergunta da
+  abertura não volta.
+- **A falha do 21 diz o nó:** na mesma manhã, o 21 falhou em toda resposta (`NodeOperationError`, nas missões 5 e 6),
+  desde a publicação da Revisora (DEC-233). As execuções não são guardadas (DEC-039), e o aviso só dizia o workflow e o
+  tipo; a falha não se repetiu no laboratório (o n8n 2.40.5 de produção e o 2.50.7, o 06 de verdade com uma OpenAI de
+  teste, o juiz, a retenção com reescrita, os manuais publicados). Agora o 01 diz o nó no aviso da falha nova, a
+  repetição guarda o último nó que falhou (`ml.registrar_falha`), e os avisos da falha que continua e da que voltou o
+  dizem (`ml.vigiar_falhas_e_comandos`); a falha do 21 que está aberta é avisada de novo na primeira rodada do 01 depois
+  da publicação, já com o nó. Só o nome do nó, nunca a mensagem do erro (DEC-039). Com o nó, o conserto do 21 vem no PR
+  seguinte; até lá, a missão 6 fica pausada.
 
 ## DEC-233 — Como a Revisora entrou
 
@@ -526,7 +557,7 @@ disse com quem eram as propostas comerciais e passou o número da pessoa, e ela 
   não saiu (retida ou descartada) não sai sozinha; na iniciativa dela, se a pessoa responder à primeira, ou se a
   primeira saiu há mais de 2 horas, a segunda fica de fora. Na fila, a parte cuja primeira já saiu vem na frente,
   para não ficar atrás das aberturas que esperam o ritmo.
-- **A abertura da prospecção em duas:** quando a abertura a frio tem quebra de linha, ela sai em duas mensagens, a
+- **A abertura da prospecção em duas** (substituída pela DEC-234: a abertura sai inteira, num balão só)**:** quando a abertura a frio tem quebra de linha, ela sai em duas mensagens, a
   apresentação (a primeira linha) e o resto, com o intervalo de pessoa entre elas (`ml.separar_abertura`). A abertura
   numa linha só sai inteira. A segunda parte não conta no ritmo nem espera a janela: ela continua a primeira.
 - **O que não sai na janela:** a abertura que não coube na janela de hoje já fica na fila e sai no começo da próxima

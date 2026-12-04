@@ -413,9 +413,10 @@ no briefing de cada missão: quantas por dia, o intervalo entre duas, a data de 
 função de envio (`ml.ritmo_segura`, dentro da `ml.liberar_envio`) não libera a que passa disso, e a fila manda uma
 mensagem a frio de cada prospecção por rodada; os dias e as horas são a janela da missão (trava 2). A única pausa
 automática é a do número caído (trava 12). As respostas a quem escreveu e o recado do Jean não contam (DEC-093,
-DEC-097). O teste `20_prospeccao.sql` confere. A segunda parte da abertura (a abertura com quebra de linha sai em duas)
-não conta no ritmo nem espera a janela, porque continua a primeira; ela só sai depois da primeira e de um intervalo de
-pessoa, como toda parte 2 ou 3 (`ml.parte_pode_sair`). A missão que acaba com alguém sem a primeira mensagem avisa o
+DEC-097). O teste `20_prospeccao.sql` confere. A abertura sai inteira, num balão só, também a que tem quebra de linha
+(DEC-234, no lugar da abertura em duas da DEC-195; o teste `71_abertura_inteira.sql` confere); a parte 2 ou 3 de uma
+resposta não conta no ritmo nem espera a janela, porque continua a primeira, e só sai depois dela e de um intervalo de
+pessoa (`ml.parte_pode_sair`). A missão que acaba com alguém sem a primeira mensagem avisa o
 Jean, uma vez (DEC-195). O teste `61_partes_e_janela.sql` confere. O intervalo do ritmo vale os minutos que o Jean deu:
 a abertura que ele segura é conferida de novo a cada minuto, sem os 5 minutos de espera do horário; e a janela que
 acaba com aberturas na fila, antes do limite do dia, avisa o Jean uma vez por dia, com quantas (`abertura_adiada`,
