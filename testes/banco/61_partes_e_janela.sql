@@ -1,5 +1,5 @@
 -- Teste: duas mensagens seguidas só com um intervalo de pessoa, a abertura inteira e quem ficou sem a primeira
--- mensagem (sql/055 e sql/070; DEC-195, DEC-234). A parte 2 espera a anterior e o intervalo; a abertura com quebra de
+-- mensagem (sql/055 e sql/065; DEC-195, DEC-234). A parte 2 espera a anterior e o intervalo; a abertura com quebra de
 -- linha sai inteira, num balão só (DEC-234); o que não saiu
 -- na janela sai no começo da próxima; a missão encerrada ou parada pelo ritmo com alguém sem a primeira mensagem avisa o
 -- Jean uma vez. Dados inventados.

@@ -1,5 +1,5 @@
 -- Dados inventados. Teste: a abertura da prospecção sai inteira, num balão só, mesmo quando a pessoa responde logo
--- (sql/070; DEC-234). Na missão 6, a abertura com quebra de linha saía em duas, a pessoa respondia à saudação, e a
+-- (sql/065; DEC-234). Na missão 6, a abertura com quebra de linha saía em duas, a pessoa respondia à saudação, e a
 -- pergunta era descartada. E a pergunta da abertura que ficou de fora antes do conserto: o 21 a lê até uma mensagem
 -- dela sair, e nunca mais depois.
 BEGIN;

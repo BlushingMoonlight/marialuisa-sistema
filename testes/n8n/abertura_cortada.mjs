@@ -1,4 +1,4 @@
-// Teste: a abertura que saiu cortada antes do sql/070 (DEC-234). O 21 lê a pergunta da abertura que ficou de fora
+// Teste: a abertura que saiu cortada antes do sql/065 (DEC-234). O 21 lê a pergunta da abertura que ficou de fora
 // (ml.pergunta_da_abertura_que_ficou) e pede à IA que a faça uma vez, como continuação, sem cumprimentar de novo; no
 // lembrete e no retorno, nunca. Dados inventados.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/abertura_cortada.mjs
