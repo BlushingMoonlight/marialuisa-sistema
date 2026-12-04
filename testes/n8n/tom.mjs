@@ -1,4 +1,4 @@
-// Teste: o acabamento do tom (DEC-143). O bloco é o mesmo no 21, no 17 e no 24; os 5 exemplos de antes e depois; e o que
+// Teste: o acabamento do tom (DEC-143). O bloco é o mesmo no 21 e no 17; os 5 exemplos de antes e depois; e o que
 // nunca muda: os números, os preços, as horas, os endereços, a frase de que é IA, os limites fixos (sem ":" nem "—"
 // a mais) e no máximo três mensagens. Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/tom.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
@@ -7,12 +7,11 @@ let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const bloco = js => { const i = js.indexOf('// <acabamento>'), f = js.indexOf('// </acabamento>'); return i >= 0 && f > i ? js.slice(i, f) : null; };
 const w21 = ler('21 - Conversas - Responder'), w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)');
-const w24 = ler('24 - Conversas - Revisar a resposta');
-const nos = [[w21, 'Acabar o tom'], [w17, 'Entender a ordem'], [w17, 'Escrever a leitura'], [w17, 'Escrever a pesquisa'], [w24, 'Acabar a reescrita']];
+const nos = [[w21, 'Acabar o tom'], [w17, 'Entender a ordem'], [w17, 'Escrever a leitura'], [w17, 'Escrever a pesquisa']];
 const blocos = nos.map(([w, nome]) => bloco(w.nodes.find(x => x.name === nome).parameters.jsCode));
 const acabar = new Function(blocos[0] + '\nreturn acabar;')();
 
-caso('o mesmo bloco nos cinco nós (o 21, o 17 e a reescrita do 24)', () => {
+caso('o mesmo bloco nos quatro nós (o 21 e o 17)', () => {
   for (const b of blocos) { assert.ok(b, 'sem o bloco'); assert.equal(b, blocos[0]); }
 });
 caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
@@ -22,9 +21,7 @@ caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
   assert.deepEqual(w21.connections['Acabar o tom'].main[0], [{ node: 'Tirar a pergunta repetida', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Tirar a pergunta repetida'].main[0], [{ node: 'Conferir a conversa', type: 'main', index: 0 }]);
   // O retorno (DEC-182) passa pelo mesmo acabamento e grava pela ml.gravar_retorno.
-  // Depois, a Revisora (o 24, DEC-233), que dá o mesmo acabamento à reescrita (o bloco é o mesmo, conferido abaixo).
-  assert.deepEqual(w21.connections['Conferir a conversa'].main[0], [{ node: 'Preparar a revisão', type: 'main', index: 0 }]);
-  assert.deepEqual(w21.connections['Voltar à resposta'].main[0], [{ node: 'É retorno?', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Conferir a conversa'].main[0], [{ node: 'É retorno?', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['É retorno?'].main, [[{ node: 'Gravar o retorno', type: 'main', index: 0 }], [{ node: 'Embaralhar o número indicado', type: 'main', index: 0 }]]);
   const js = w21.nodes.find(x => x.name === 'Acabar o tom').parameters.jsCode;
   const mk = o => ({ first: () => ({ json: o }) });

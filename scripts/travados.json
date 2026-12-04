@@ -1,11 +1,10 @@
 {
-  "descricao": "O que está travado (DEC-204, trava 67): a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista pode mudar e os freios. O PR que muda um destes caminhos diz \"travado\" no título; o verificar.mjs confere. Um caminho que termina em / vale para a pasta inteira. O SQL novo que cita a ml.modelos também conta (a troca de modelo, trava 63).",
+  "descricao": "O que está travado (DEC-204, trava 67): a régua, as travas, os conjuntos de teste, o que a Analista pode mudar e os freios. O PR que muda um destes caminhos diz \"travado\" no título; o verificar.mjs confere. Um caminho que termina em / vale para a pasta inteira. O SQL novo que cita a ml.modelos também conta (a troca de modelo, trava 63).",
   "caminhos": [
     "docs/travas.md",
     "docs/fluxo/empresa.md",
     "manuais/papeis/diretora.md",
     "manuais/papeis/supervisora.md",
-    "manuais/papeis/revisora.md",
     "manuais/papeis/analista.md",
     "testes/papeis/",
     "scripts/travados.json",
