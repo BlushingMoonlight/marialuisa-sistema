@@ -880,7 +880,7 @@ e workflow são os livres em 04/12/2026 e serão conferidos em cada PR.
 | # | Repositório | O que muda |
 | --- | --- | --- |
 | 1 | saas-standards | o ADR 0014 e a mudança do ADR 0008 que vale só na fase 6 (seção 12), escritos pelo orquestrador; o ADR 0009 e o 0011 marcados "alterados pelo 0014"; o modelo `modelos/maria-conhecimento.md`, com "O jeito" |
-| 2 | marialuisa-sistema | o `CLAUDE.md` sem "só para uso do Jean", com os quatro papéis; `docs/fluxo/negocios.md` com os fluxos da seção 7; as travas 71 a 88; a faixa 90 no `n8n/LEIA-ME.md` e no `conferir_n8n.mjs` |
+| 2 | marialuisa-sistema | o `CLAUDE.md` sem "só para uso do Jean", com os quatro papéis; `docs/fluxo/negocios.md` com os fluxos da seção 7; as travas 71 a 88; a faixa 90 no `n8n/LEIA-ME.md` e no `conferir_n8n.mjs`; concluído (DEC-255, com as DEC-251 a DEC-254) |
 
 As travas novas:
 

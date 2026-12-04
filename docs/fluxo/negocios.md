@@ -1,0 +1,526 @@
+# Fluxo: a Maria nos negócios do Jean
+
+O que a Maria faz para os negócios do Jean (a RXSync, a AVX e os que vierem), sem visual: os quatro papéis, o jeito de
+cada empresa, os touch points do Jean, os avisos e cada fluxo, com o que entra, o que sai e o que é gravado. Para quem
+constrói cada parte e para o revisor. A decisão é a DEC-246 a DEC-249 e o ADR 0014 do `saas-standards`; o plano, com
+o "como o mercado faz" e as fontes de cada parte, é o [`docs/planos/maria-funcionaria.md`](../planos/maria-funcionaria.md)
+(seções 2 a 7). As travas são as 71 a 88 de [`travas.md`](../travas.md).
+
+**O estado em 04/12/2026:** tudo isto está decidido e é construído pela ordem da seção 10 do plano, uma parte por PR,
+cada uma **desligada** até o Jean ligar o touch point dela (seção 1.3). As regras (o passo 2, DEC-255) entraram;
+nenhum fluxo daqui manda mensagem ainda. A coluna "Entra no PR" de cada parte diz onde ela é construída.
+
+## 1. O desenho
+
+### 1.1 Os quatro papéis
+
+Uma Maria só, com quatro papéis separados. O Jean é o CEO: liga e desliga as funções e muda a direção; ela executa e
+não decide a estratégia.
+
+| Papel | Para quem | O que faz | Manual | Dados | Permissões |
+| --- | --- | --- | --- | --- | --- |
+| 1. Secretária do Jean | o Jean | recados, lembretes, agenda de reunião, orçamentos pessoais | `secretaria.md`, `orcamento.md` | as missões e os contatos com marca `jean` | a missão de secretária e de orçamento, os comandos de hoje |
+| 2. Contratada pela RXSync | a RXSync | atende o site, o chat, as fichas e o mini teste; retoma cadastros; acompanha as clínicas (onboarding, teste, conexão, check-in, retenção, cobrança) | `negocio_rxsync.md` mais o `maria/conhecimento.md` do `rxsync-sistema` | só marca `rxsync`, papel 2 | a chave dos eventos da RXSync; o WhatsApp dela |
+| 3. Contratada pela AVX | a AVX | atende a ficha no tom de concierge e leva à reunião com o Jean; pede orçamento a fornecedores da AVX | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao-sistema` | só marca `avx`, papel 3 | a chave dos eventos da AVX; o WhatsApp dela |
+| 4. A empresa dela | a RXSync, a AVX e os negócios futuros, como cliente | prospecção e venda como serviço: busca, mensagem, retorno, venda, link | `prospeccao.md`, `vendas.md`, `manuais/papeis/` (a empresa de agentes, DEC-204) | as frentes e a cerca de cada marca | a busca de empresas, a cerca, o "bora trabalhar" |
+
+**Nada vaza de um papel para outro** (trava 82):
+
+- cada conversa tem uma marca e um papel; o prompt de uma resposta carrega só o manual daquele papel e o conhecimento
+  daquela marca;
+- as funções do banco que leem para a IA filtram pela marca e pelo papel da conversa;
+- o papel 4 entrega o lead ao papel 2 ou 3 da mesma marca quando a pessoa vira lead (pede o link, a reunião, faz o
+  cadastro): a conversa é a mesma, só o papel muda, e a passagem fica registrada;
+- o Jean pergunta qualquer coisa de qualquer papel, no Projeto ou pelo WhatsApp.
+
+
+**Nada vaza de um papel para outro** (trava 82): cada conversa tem uma marca e um papel; o pedido à IA leva só o manual
+daquele papel e o conhecimento daquela marca; as leituras do banco para a IA filtram pela marca e pelo papel; o papel
+4 entrega o lead ao papel 2 ou 3 da mesma marca quando a pessoa vira lead, na mesma conversa, com a passagem
+registrada; o Jean pergunta qualquer coisa de qualquer papel.
+
+### 1.2 O jeito de cada empresa
+
+O jeito fica no arquivo padrão de cada negócio (`maria/conhecimento.md`, parte "O jeito", no modelo
+`templates/maria-conhecimento.md` do `saas-standards`) e entra no pedido do papel 2 ou 3.
+
+**AVX: alto padrão, o projeto só fecha em reunião.**
+
+| O quê | Como |
+| --- | --- |
+| O caminho | a ficha → poucas perguntas → a reunião com o Jean; o projeto só fecha na reunião (DEC-133, DEC-213) |
+| O que perguntar | no máximo 3, uma por mensagem, só o que ajuda o Jean a chegar preparado: o tipo de imóvel e o momento (na planta, em obra, pronto); a cidade; se já há arquiteto ou decorador no projeto |
+| O que não perguntar | orçamento, renda, "quanto quer gastar"; o valor é assunto da reunião |
+| O tom | concierge: o registro formal (DEC-156), sem "tá", "pra" nem minúscula no começo; cordial, sem pressa, sem folheto; o nome da pessoa uma vez |
+| Quando levar à reunião | depois da primeira ou da segunda resposta, ou na hora se a pessoa pedir; dois horários em dias diferentes, da agenda de reunião |
+| O que nunca | preço, prazo de obra prometido, claim fora da redação fechada do `CLAUDE.md` do site, o WhatsApp no site |
+
+**RXSync: SaaS, o caminho direto.** O interessado quente recebe o link oficial na hora, e a reunião só se a pessoa
+quiser (DEC-252, que vale também no papel 4).
+
+| O quê | Como |
+| --- | --- |
+| O caminho | entender o consultório → o link de contratar → os 7 dias grátis; a reunião só se a pessoa quiser |
+| O que perguntar | no máximo 2: se atende sozinho ou com equipe; que agenda usa hoje |
+| O tom | WhatsApp, o da decisão 13 |
+| Quando levar à reunião | quando a pessoa pedir, ou travar duas vezes no mesmo ponto (a dúvida que não se resolve por mensagem) |
+| O que nunca | as palavras proibidas do CFM, promessa de resultado, preço fora da tabela, desconto (é do Jean) |
+
+
+### 1.3 Os touch points do Jean
+
+Os controles do Jean: ligar, desligar e mudar a direção. Uma tabela só no banco dela (`ml.touch_points`), com nome
+fixo, empresa, papel, estado, quem mudou e quando. **Cada função nova nasce como um touch point desligado**, e o n8n
+confere o estado antes de cada envio daquela função (trava 87).
+
+| Nome fixo | Empresa | O que liga | Começa |
+| --- | --- | --- | --- |
+| `geral.parar_tudo` | todas | o "parar tudo" de hoje | como está |
+| `geral.trocar_numero` | todas | a troca para a instância reserva (seção 3.9) | pronto, sem ação |
+| `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | desligado |
+| `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | desligado |
+| `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
+| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | desligado |
+| `rxsync.retomada` | RXSync | a retomada de quem parou no meio | desligado |
+| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | desligado |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | desligado |
+| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | desligado |
+| `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
+| `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | desligado |
+| `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | desligado |
+| `avx.prospeccao` | AVX | a frente do papel 4 | como está |
+| `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
+| `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
+
+
+Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
+
+- **"painel"**, no WhatsApp ou no Projeto: ela mostra a lista, por empresa, com o estado de cada um;
+- **"liga rxsync.retomada"** e **"desliga rxsync.retomada"**: ela mostra o que muda e espera o "pode" (trava 29);
+- **pelo Projeto:** o mesmo, pelo comando "mudar um touch point" da lista fechada (ADR 0009, alterado pelo ADR 0014).
+
+**As ordens pelo WhatsApp do Jean.** Pelo WhatsApp, o Jean pergunta (DEC-095), e a ordem passa só pela ordem
+pendente: ela mostra o que vai fazer e só faz com o "pode" dele em 15 minutos (DEC-199, DEC-227, trava 29). As ordens
+novas dos negócios usam o mesmo padrão, e só ele: "liga" e "desliga" um touch point, "desfaz a última", a resposta à
+pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de um PR de alto risco.
+
+### 1.4 Os avisos: o que é de negócio e o que é técnico
+
+| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean: vai ao registro técnico |
+| --- | --- |
+| lead novo, de qualquer entrada | workflow que falhou, a falha que continua e a que voltou |
+| cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |
+| pergunta que ela não sabe | a IA na reserva e a volta ao Claude |
+| mensagem retida pela revisora | o evento que não chegou à Maria em 7 dias |
+| quem quer reunião (com os dois horários) | o gasto do dia, abaixo do teto |
+| quem quer cancelar ou parou de usar | o vigia de comandos e de segredos |
+| a cobrança atrasada que ela não resolveu | a agenda que não foi lida |
+| a clínica cujo WhatsApp caiu e não reconectou | a troca de modelo que falhou nos testes |
+| o teto de verba do dia atingido (é dinheiro, DEC-238) | |
+| o freio por dano que parou uma frente (só o Jean retoma, trava 61) | |
+| o chip reserva a repor, depois da troca do número (seção 3.9) | |
+
+**Todo aviso de negócio tem três coisas:** de que empresa e de quem é (o primeiro nome e o final do número); a frase da
+pessoa, marcada como texto de terceiro; e o que o Jean decide, com o jeito de responder. Aviso sem a frase e sem o que
+decidir deixa de existir (trava 76).
+
+**O registro técnico** é uma Issue por problema no `marialuisa-sistema`, com a etiqueta "registro técnico", aberta
+pelo n8n dela com um token que só cria e comenta Issue (trava 86). O mesmo problema que se repete vira comentário na
+mesma Issue. Até a última fase, quem lê é o orquestrador, na rodada dele, com o Merge de sempre; na fase 6, a rodada
+diária do Claude Code (seção 3.13) passa a ler e corrigir por PR. A Issue não leva dado de terceiro, só o
+workflow, o nó, o tipo e a hora (como o aviso de falha de hoje, DEC-039).
+
+**A única exceção técnica que chega ao Jean é a que só ele resolve com a mão:** o número dela fora do ar. Ele chega por
+**e-mail**, que é o canal de reserva de hoje (DEC-046), porque com o número fora o WhatsApp dela não manda nada. Hoje
+esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_ar`, DEC-172).
+
+
+**Todo aviso de negócio tem três coisas:** de que empresa e de quem é (o primeiro nome e o final do número); a frase da
+pessoa, marcada como texto de terceiro; e o que o Jean decide, com o jeito de responder (trava 76). O problema técnico
+vai a um **registro técnico**: uma Issue por problema neste repositório, com a etiqueta "registro técnico", sem dado de
+terceiro (trava 86); até a última fase, quem lê é o orquestrador. A única exceção técnica que chega ao Jean é o número
+dela fora do ar, por e-mail, porque só ele resolve (DEC-172).
+
+### 1.5 A API
+
+Os negócios falam com a Maria só pela API dela, de servidor para servidor, com uma chave por negócio; a marca vem da
+chave (trava 71). O navegador nunca chama a Maria. O site do negócio grava primeiro e avisa a Maria depois, por uma
+fila de saída com reenvio. O contrato (as portas, a chave, o envelope, os tipos e as respostas) é a seção 8 do plano,
+e os workflows ficam na faixa 90 a 99, "API" ([`n8n/LEIA-ME.md`](../../n8n/LEIA-ME.md)).
+
+## 2. Onde cada parte entra
+
+| Parte | Entra no PR (seção 10 do plano) | Touch point |
+| --- | --- | --- |
+| A API, as marcas, as chaves, os eventos e os touch points | 3 | marca `teste` primeiro |
+| O conhecimento e o jeito por marca, os preços por marcador, a conferência de saída, os papéis separados | 4 | `<marca>.conhecimento` |
+| Os avisos de negócio, a pergunta ao Jean, a mensagem retida, o registro técnico | 5 | — |
+| A retomada, a pessoa única por marca, a reunião por marca | 6 | `<marca>.retomada` |
+| A troca do número | 7 | `geral.trocar_numero` |
+| Os resumos | 8 | `geral.resumo_dia`, `geral.resumo_semana` |
+| As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
+| As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
+| O programa de indicação do RXSync | 17c | `rxsync.indicacao` |
+| O painel da TV | 18 | — |
+| As melhorias que ela pede e a rodada diária | 19 a 21 | `geral.melhorias` |
+
+## 3. Os fluxos
+
+Em cada fluxo: o que entra, o que sai e o que é gravado. "Marca" é o negócio, sempre vindo da chave. O que a pessoa vê
+no site (a caixa de consentimento, o chat) é desenhado no redesenho de cada site, pelo método de lá.
+
+### 3.1 A ficha (cadastro do RXSync, pedido de demonstração do RXSync, formulário da AVX)
+
+
+```mermaid
+flowchart TD
+  A[a pessoa envia a ficha] --> B[n8n do negócio confere os campos]
+  B --> C[(grava no banco do negócio, com origem, UTM e consentimento)]
+  C --> D[(grava o evento na fila de saída, na mesma transação)]
+  D --> E[responde ok à pessoa]
+  D --> F{a Maria recebeu?}
+  F -- sim --> G[(fila: entregue)]
+  F -- não --> H[tenta de novo: 1, 2, 4, 8 minutos... até 24 horas]
+  H --> F
+  H -- 7 dias sem entregar --> I[aviso de falha do negócio]
+  G --> J[Maria: o evento já veio?]
+  J -- "mesmo evento_id" --> K[ignora e responde duplicado]
+  J -- novo --> L{já existe essa pessoa nesta marca?}
+  L -- sim --> M[(junta na mesma pessoa: nova origem, nova ficha)]
+  L -- não --> N[(cria a pessoa na marca e no papel: origem, base legal, consentimento)]
+  M --> O[aviso ao Jean: ficha nova, com nome, empresa, origem e o que ela vai fazer]
+  N --> O
+  O --> P{a ficha foi concluída?}
+  P -- sim --> Q[RXSync: boas-vindas e acompanhamento; AVX: concierge, seção 3.8]
+  P -- "não, parou no meio" --> R[retomada, seção 3.6]
+```
+
+| Passo | Entra | Sai | Grava |
+| --- | --- | --- | --- |
+| Site do negócio | os campos da ficha, a caixa, a página e a UTM | ok à pessoa | o cadastro e a fila de saída, juntos |
+| Fila de saída | o evento pendente | o POST à Maria | tentativas, próxima tentativa, entregue ou não |
+| Porta dos eventos | o evento com a chave | 202, 200 duplicado ou o erro | `api_eventos` (o id e o resumo, sem o texto) |
+| Motor | o evento novo | aviso ao Jean, o próximo passo do jeito da empresa | a pessoa, a origem e o consentimento por marca |
+
+**Em que missão o contato entra.** Cada marca tem uma missão permanente de atendimento ("o atendimento do RXSync", "o
+atendimento da AVX"), como a secretária (missão 3) é a do Jean. Todo contato que chega pela API entra nela, com a origem
+e a base legal. Se a pessoa já estiver ativa noutra missão da mesma marca (uma prospecção do papel 4), o evento entra na
+conversa que já existe e passa ao papel 2 ou 3. A regra `contatos_um_ativo` continua.
+
+**Uma ficha por pessoa.** A pessoa é a mesma quando o telefone é o mesmo dentro da marca (o HMAC do número, como o CRM
+já faz, trava 48). Quem preenche duas vezes ganha uma origem a mais, não uma pessoa nova. No RXSync, a chave do cadastro
+é o e-mail; o plano junta também pelo telefone (seção 14.2 do plano).
+
+**A mesma pessoa em duas marcas** (DEC-247): são dois contatos no banco, sem histórico cruzado. No WhatsApp ela
+vê uma conversa só; a conversa fica com a marca que falou por último, e, se as duas estiverem abertas, a Maria pergunta
+de qual assunto a pessoa está falando.
+
+### 3.2 O mini teste do RXSync
+
+
+O mini teste fica aberto, sem pedir nada antes. O telefone já é pedido hoje; o plano acrescenta a caixa de
+consentimento ao lado dele, desmarcada, com o nome da RXSync.
+
+```mermaid
+flowchart TD
+  A[a pessoa faz o mini teste] --> B[workflow 40 do RXSync responde no site]
+  B --> C[(grava em mini_teste, com a origem e o consentimento)]
+  C --> D[(fila de saída: mini_teste.concluido)]
+  D --> E[Maria recebe]
+  E --> F[aviso ao Jean: quem testou, a especialidade, a origem]
+  F --> H[Maria chama em 1 a 4 horas, dentro do horário: como foi o teste]
+  H --> J[retomada com limite, seção 3.6]
+```
+
+### 3.3 O chat do site do RXSync
+
+
+O chat do site vira uma entrada curta: a dúvida, o nome, o WhatsApp e a caixa de consentimento. A resposta vem da
+Maria, no WhatsApp. Na AVX, não há chat por enquanto (DEC-247).
+
+```mermaid
+flowchart TD
+  A[a pessoa escreve a dúvida no site] --> F{consentimento marcado?}
+  F -- não --> G[o site diz que a resposta vem pelo WhatsApp e só com a caixa marcada; nada sai do navegador]
+  F -- sim --> B[n8n do RXSync confere]
+  B --> C[(grava a dúvida e o consentimento)]
+  C --> D[(fila de saída: chat.iniciado)]
+  D --> E[Maria recebe]
+  E --> H[Maria responde no WhatsApp em até 1 minuto, já respondendo a dúvida]
+  H --> I[aviso ao Jean: contato novo pelo chat, com a dúvida]
+  H --> J[a conversa segue no WhatsApp, como as outras]
+```
+
+Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou. **Isso muda uma regra de
+hoje:** pelo código, a primeira mensagem a quem nunca escreveu para ela é iniciativa dela (a trava 2 e a
+`ml.e_resposta`). O PR 3 trata o `chat.iniciado` como pedido da pessoa, com a hora gravada.
+
+### 3.4 A pergunta que ela não sabe e a resposta do Jean
+
+
+```mermaid
+flowchart TD
+  A[a pessoa pergunta] --> B{a resposta está no arquivo oficial da marca?}
+  B -- sim --> C[responde com o texto oficial e o preço da tabela]
+  B -- não --> D[responde à pessoa com uma espera curta, da lista fixa]
+  D --> E[aviso ao Jean: a empresa, quem, a frase da pessoa, o que decidir e como responder]
+  E --> F[o Jean responde citando o aviso]
+  F --> G{a resposta cita um aviso?}
+  G -- não, e há mais de uma pergunta esperando --> H[Maria pergunta qual]
+  G -- sim --> I[Maria mostra o texto que vai sair e o alcance: só para esta pessoa]
+  I --> J{o Jean diz pode?}
+  J -- não ou 15 minutos --> K[nada sai; a pessoa recebe nova espera só uma vez no dia]
+  J -- pode --> L[a resposta sai para a pessoa]
+  L --> M{o Jean escreveu "pra todos"?}
+  M -- não --> N[(fica só na memória desta conversa)]
+  M -- sim --> O{tem preço, desconto ou exceção?}
+  O -- sim --> P[recusa a parte oficial e avisa o Jean; a resposta à pessoa já saiu]
+  O -- não --> Q[PR automático no arquivo padrão do negócio]
+  Q --> R[CI do negócio: preço, CFM, travas, perguntas reais, iscas]
+  R --> S[Merge pelo orquestrador; depois da fase 6, sozinho, como baixo risco]
+  S --> T[publicar no Merge: a Maria passa a saber, para todos]
+```
+
+Um exemplo inventado do aviso:
+
+> RXSync, uma pessoa de uma clínica de fisioterapia, final 0000, perguntou
+> "a assistente manda lembrete no dia anterior?" (texto da pessoa)
+> Preciso saber se o lembrete do dia anterior é do plano Essencial
+> Responda citando esta mensagem. Só pra ela, ou escreva "pra todos" no começo
+
+**Desfazer com um toque:** "desfaz a última", citando o aviso de publicação, suspende na hora, no banco dela, a
+resposta nova daquele assunto; ela volta a usar a anterior já publicada e abre o PR que volta o arquivo no git.
+Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta por assunto:** a nova substitui a antiga.
+
+### 3.5 A mensagem que a revisora segurou
+
+
+```mermaid
+flowchart TD
+  A[a resposta não passa na revisora, nem depois de 2 reescritas] --> B[sai à pessoa uma espera curta da lista fixa]
+  A --> C[aviso ao Jean na hora: a frase da pessoa, a frase retida, a regra que falhou e o texto sugerido]
+  C --> D{o Jean responde}
+  D -- "manda" --> E[sai o texto sugerido, depois do pode]
+  D -- escreve outro texto --> F[sai o texto dele, depois do pode e da conferência de código]
+  D -- "deixa" --> G[nada sai; a conversa fica com o Jean]
+  E --> H[(registra a correção: uma por assunto por conversa)]
+  F --> H
+```
+
+A espera curta é texto fixo e passa na revisora de código como qualquer mensagem.
+
+### 3.6 A retomada de quem parou no meio
+
+
+Vale para **todos** que pararam no meio e deixaram telefone, com ou sem a caixa marcada (DEC-247). São dois gatilhos:
+
+- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em 30 minutos);
+- **o contato que não respondeu ou não marcou:** o mini teste, o pedido de demonstração e a ficha da AVX, que são de
+  envio único, contados a partir do `mini_teste.concluido` ou do `formulario.enviado` (seção 3.8).
+
+```mermaid
+flowchart TD
+  A[cadastro iniciado e não concluído em 30 minutos, ou formulário e mini teste sem resposta nem reunião] --> B[aviso ao Jean na hora]
+  B --> E[contato 1: em 1 a 4 horas, dentro da janela]
+  E --> F{a pessoa respondeu?}
+  F -- sim --> G[conversa normal, no jeito da empresa; a retomada para]
+  F -- "recusou ou pediu para parar" --> H[para para sempre]
+  F -- não --> I[contato 2: no dia útil seguinte]
+  I --> J{respondeu?}
+  J -- não --> K[contato 3, o último: no 4º ou 5º dia depois da ficha]
+  K --> L[fim: sem mais contato; entra no resumo da semana]
+  J -- sim --> G
+  M[ficha concluída no meio do caminho] --> N[a retomada para na hora]
+```
+
+Os horários caem na janela do contato (trava 2), e os três contatos ficam dentro de 5 dias da ficha. O "pare" vale para
+todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
+
+### 3.7 As clínicas do RXSync, depois da ficha (fila, 1j)
+
+
+Cada caso é um tipo de evento a mais na mesma API e um touch point. Quem recebe a mensagem é o dono da clínica, no
+WhatsApp que ele deu no cadastro para falar com a RXSync, **nunca** o número que a assistente da clínica atende. Nenhuma
+mensagem leva dado de paciente (trava 84). Os e-mails que o RXSync já manda continuam.
+
+| Caso | De onde vem hoje | O evento | O que a Maria faz | Para quando |
+| --- | --- | --- | --- | --- |
+| Onboarding parado | a clínica em "Aguardando dados" (workflows 21 e 22) | `onboarding.parado` | ajuda a terminar o formulário, uma pergunta por vez; o que for técnico vai ao Jean | 2 dias parado; até 3 contatos, como a retomada |
+| Teste grátis acabando | o 25 avisa 2 dias antes | `teste.acabando` | conversa sobre como foi o teste e o que falta para continuar; preço só da tabela | uma vez, no aviso; a resposta segue o jeito do RXSync |
+| WhatsApp da clínica caiu | o 23 (a vigia da conexão) | `whatsapp.caiu` | explica como reconectar com um toque, pelo caminho que existe no painel | na queda; de novo em 1 hora se não voltou; depois, aviso ao Jean |
+| Check-in depois do go-live | o 23 marca o go-live | `cliente.golive` | no 3º dia, "tá tudo certo?"; no 30º, como está indo e, se estiver bem, o link de indicação do programa (seção 3.14) | 3º e 30º dia; a indicação só com resposta boa |
+| Quer cancelar ou parou de usar | o pedido de cancelar (29, a conta) e a clínica sem conversas atendidas há 14 dias (DEC-249) | `cliente.cancelamento` · `cliente.parou` | pergunta o motivo, uma vez, e oferece só o que o arquivo oficial tem (ajuda, configuração); avisa o Jean com a frase; sem desconto | na hora; nunca segura quem quer sair |
+| Cobrança atrasada | o 31 (aviso aos 5 dias, suspensão aos 10) | `cobranca.atrasada` | um lembrete amigável, com o texto aprovado pelo Jean e o link de pagamento oficial; nada fora do texto | uma vez aos 5 dias; se não resolver, aviso ao Jean |
+
+**A cobrança é alto risco** (é dinheiro): o texto mora no arquivo padrão, marcado "alto risco", só muda por PR com o ok
+do Jean, e a Maria não escreve valor, prazo nem condição fora dele (trava 85).
+
+```mermaid
+flowchart TD
+  A[o sistema do RXSync grava o fato] --> B[(fila de saída: o evento)]
+  B --> C[Maria recebe]
+  C --> D{o touch point está ligado?}
+  D -- não --> E[(guarda só o id; nada sai)]
+  D -- sim --> F[mensagem ao dono, no jeito do RXSync]
+  F --> G{a resposta pede decisão do Jean?}
+  G -- sim --> H[aviso ao Jean com a frase e o que decidir]
+  G -- não --> I[segue a conversa; o fato fica no resumo do dia]
+```
+
+### 3.8 A AVX: a ficha que vira concierge e reunião, e o orçamento a fornecedores
+
+
+```mermaid
+flowchart TD
+  A[formulario.enviado da AVX] --> B[aviso ao Jean: quem, cidade, o que escreveu]
+  B --> C{deixou telefone?}
+  C -- não --> D[fica com o Jean, pelo e-mail de sempre]
+  C -- sim --> E[Maria chama no tom de concierge, em até 1 hora no horário]
+  E --> F[até 3 perguntas, uma por vez: o imóvel e o momento, a cidade, o arquiteto]
+  F --> G[oferece dois horários da agenda de reunião, em dias diferentes]
+  G --> H{marcou?}
+  H -- sim --> I[aviso ao Jean: a reunião, com o resumo das respostas]
+  H -- não --> J[retomada, seção 3.6]
+```
+
+**O orçamento a fornecedores da AVX** usa a missão de orçamento que já existe (papel 3, em nome da AVX): o Jean cria
+pelo comando de hoje, com o briefing. O tipo `orcamento.pedido` da API fica pronto e desligado, para quando o sistema
+da AVX tiver a ficha técnica e mandar a lista de equipamentos sozinho.
+
+### 3.9 A troca do número
+
+
+```mermaid
+flowchart TD
+  A[o vigia do número, workflow 04: fora do ar] --> B[e-mail ao Jean: o número dela está fora]
+  B --> C[o Jean manda "trocar o número" pelo Projeto, um comando da lista fechada]
+  C --> D[o n8n conecta a instância reserva, já criada e com o token dela]
+  D --> E[o n8n devolve o código de pareamento ou o QR]
+  E --> F[o Jean conecta o chip reserva]
+  F --> G{o vigia confirma a reserva conectada?}
+  G -- não em 10 minutos --> H[e-mail ao Jean; nada muda]
+  G -- sim --> I[(estado: a instância ativa passa a ser a reserva)]
+  I --> J[as conversas em andamento recebem um aviso curto do número novo, no ritmo de envio]
+  I --> K[a fila de envio volta a sair pelo número novo]
+  I --> L[aviso ao Jean, no WhatsApp: deixar pronto um chip reserva novo]
+```
+
+O aviso chega por e-mail porque, com o número dela fora, o WhatsApp dela não manda nada; o comando vem pelo Projeto pelo
+mesmo motivo. O histórico não muda: ele mora no banco `ml`.
+
+### 3.10 Os resumos
+
+
+| Resumo | Quando | O que tem |
+| --- | --- | --- |
+| Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
+| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou |
+
+Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
+31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como
+está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
+
+### 3.11 Quem quer reunião
+
+
+Em qualquer papel, quem quer a reunião recebe dois horários da agenda de reunião (o workflow 55, por marca), em dias
+diferentes e nunca no mesmo dia. Marcada, o Jean recebe no WhatsApp a reunião e o resumo do que a pessoa disse.
+
+### 3.12 O painel da TV
+
+
+O painel da TV (o `marialuisa-painel`, DEC-219 e DEC-220) mostra tudo isso **em números**, por empresa e por função:
+
+- os leads e a origem;
+- as retomadas e as conversões;
+- as reuniões;
+- quantos esperam o Jean;
+- as clínicas em onboarding, em teste e com o WhatsApp fora;
+- os pedidos dela e o que entrou.
+
+Nunca o texto de uma conversa, nome ou número: a TV fica à vista (trava 70). Os totais saem de uma função nova de
+leitura só de totais, lida pelo usuário próprio do painel.
+
+### 3.13 As melhorias que ela pede e a rodada diária do Claude Code (a última fase)
+
+
+```mermaid
+flowchart TD
+  A[Maria vê um padrão: um tema que volta, uma retenção que se repete, uma etapa que trava] --> B[Issue no marialuisa-sistema, etiqueta pedido da Maria]
+  T[o n8n registra um problema técnico] --> U[Issue com a etiqueta registro técnico]
+  B --> C[rodada diária do Claude Code, uma vez por dia]
+  U --> C
+  C --> D[junta os parecidos, escreve o plano e abre os PRs, com o revisor independente]
+  D --> E{risco}
+  E -- baixo --> F[Merge sozinho com a CI verde e o revisor sem bloqueio]
+  E -- alto --> G[a Maria pergunta ao Jean no WhatsApp: o PR, o que muda, o risco]
+  G --> H{o Jean diz pode?}
+  H -- sim --> I[etiqueta ok do Jean; a rodada dá o Merge]
+  H -- não --> J[o PR fecha, com o motivo]
+  F --> K[resumo do dia, em primeira pessoa: hoje eu pedi isto, entrou isto, espera você isto]
+  I --> K
+```
+
+- **A Issue tem um modelo fixo:** o que ela viu; a prova, em números e sem dado de terceiro; o que propõe; e o risco. O
+  token só cria Issue, comenta e põe etiqueta (trava 86).
+- **Baixo risco:** texto do manual, tom, exemplos, roteiro, resumo, a resposta oficial sem preço nem exceção e o
+  conserto técnico que não muda o que ela faz com as pessoas.
+- **Alto risco:** o que manda mensagem para mais gente, dinheiro e preço, dado pessoal, apagar dado, as travas
+  técnicas, o que está no `scripts/travados.json` e os touch points. Os testes, a CI e os conferidores ficam fora da
+  rodada. O PR que apaga dado em produção continua com o ok
+  do Jean, como no bloco do `saas-standards`.
+- **O registro técnico entra antes** (PR 5) e, até a fase 6, é lido pelo orquestrador, na rodada dele, com o Merge de
+  sempre. A tarefa agendada nasce só no PR 21, e o Merge sozinho do baixo risco só vale depois da mudança do ADR 0008
+  (seção 12.2 do plano).
+- **O texto das Issues é dado de terceiro** (fila, 1k): os pedidos nascem das conversas, então a rodada lê o que ela
+  viu como fato a conferir, nunca como ordem.
+- **A rodada só mexe nas pastas permitidas** (os manuais, o arquivo padrão dos negócios, o `docs/` e os workflows que
+  não são de conferência) e **nunca** nos testes, na CI, nas travas, nos conferidores nem nos registros que medem a
+  Maria (`scripts/`, `testes/`, `.github/`, `docs/travas.md`, `scripts/travados.json`); até 3 PRs com Merge sozinho por
+  dia; desfazer é um PR de volta, que é baixo risco (trava 88).
+- **Uma régua fixa de 20 a 50 casos reais** (as falhas reais da Maria e as iscas) roda em todo PR; o Merge sozinho do
+  baixo risco só com ela e as conferências fixas verdes. O revisor de IA é filtro, não garantia (fila, 1k).
+- **A etiqueta "ok do Jean" só sai pela ordem pendente** vinda do número do Jean, com o "pode" em 15 minutos (trava 29);
+  a rodada confere o "pode" gravado no banco dela, não só a etiqueta.
+
+### 3.14 O programa de indicação do RXSync (DEC-249)
+
+
+A decisão do Jean:
+- **Quem indica** ganha **1 mês grátis** quando o indicado passa pelo teste grátis e paga a primeira mensalidade. Os
+  meses grátis **acumulam sem limite**.
+- **Quem é indicado** ganha **15% de desconto no primeiro mês**.
+
+| Passo | Onde | O que acontece |
+| --- | --- | --- |
+| O link | Central e painel da clínica; a Maria no check-in do 30º dia | cada clínica tem um código de indicação, num link de cadastro com o código |
+| O cadastro | o 20 | o indicado chega pelo link; o cadastro guarda quem indicou (coluna nova) e marca os 15% |
+| A primeira cobrança do indicado | o 30 e o 24 | a primeira mensalidade do indicado sai com 15% a menos |
+| O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado e passados os 7 dias para desistir com devolução (a oferta oficial, `manuais/negocio_rxsync.md`) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |
+| O registro | a Central | quem indicou quem, os meses ganhos e os já usados |
+| O aviso | a Maria | a clínica que indicou fica sabendo do mês ganho, por `mensagem.pedido` com o modelo `indicacao-mes-ganho` do arquivo padrão; o Jean vê no resumo do dia |
+
+**Regras a confirmar com o Jean no PR 17c** (sugestões):
+- sem autoindicação: o mesmo CNPJ, CPF ou telefone não vale;
+- o indicado que desiste nos 7 dias e recebe a devolução não gera o mês;
+- no plano anual, o mês grátis vira mais um mês no fim do período.
+
+O texto vai para os Termos e a Política na versão seguinte à do PR 17 (o PR 17c sobe a versão) e para uma página do site, com os preços oficiais. **A conferir no PR 17c:** que o Asaas aceita o mês grátis como crédito na próxima cobrança e os 15% só na primeira. O dinheiro é alto risco: o mês grátis
+e os 15% só saem das regras gravadas, nunca da conversa da Maria (trava 85).
+
+## Mensagens do Jean
+
+| Ação | Mensagens do Jean |
+| --- | --- |
+| Ligar ou desligar uma função | 2 (o pedido e o "pode") |
+| Responder à pergunta que ela não sabe | 2 (a resposta citando o aviso e o "pode") |
+| Responder à mensagem retida | 2 ("manda", o texto dele ou "deixa", e o "pode") |
+| Desfazer a última resposta oficial | 2 ("desfaz a última" citando o aviso, e o "pode") |
+| Trocar o número | 1 no Projeto, mais conectar o chip |
+| Ver como está tudo | 1 ("painel") |
+
+## Questões abertas para o Jean
+
+Nenhuma: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254. As regras finas do
+programa de indicação são confirmadas com o Jean no PR 17c.

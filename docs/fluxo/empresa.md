@@ -105,8 +105,8 @@ flowchart TD
 - A ficha guarda só fatos públicos da empresa; os fatos vencem em 90 dias.
 - Como entrou (DEC-240): o workflow 70 pesquisa, o 71 lê o Batch; o código do banco decide quem vira lead
   (`ml.leads_da_busca`) e grava só o fato com o link do lead e o trecho que está no que o Maps publicou
-  (`ml.gravar_ficha_lead`). A Pesquisadora lê só o lugar no Maps (o 07, no modo "lugar"); a página do site fica de fora
-  (Q-113).
+  (`ml.gravar_ficha_lead`). A Pesquisadora lê só o lugar no Maps (o 07, no modo "lugar"); a página do site da empresa
+  entra depois (DEC-251), com o nome de pessoa e o depoimento tirados pelo código.
 - A primeira mensagem tem de 1 a 3 linhas, uma pergunta de sim ou não, sem vender, sem citar a IA nem o Jean
   (DEC-214). Se perguntarem de onde veio o número: "do Google".
 - No máximo 2 retornos, cada um com um ângulo novo.
@@ -164,7 +164,9 @@ flowchart TD
 ## 6. A escalada (DEC-212)
 
 O que vai ao WhatsApp do Jean na hora: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção que a
-Supervisora não resolveu. Enquanto o Jean não responde, o contato fica pausado e ninguém age. A resposta do Jean volta
+Supervisora não resolveu (na RXSync, o interessado quente passa a receber o link oficial na hora, sem esperar o Jean,
+com o PR 4 do plano dos negócios, DEC-252; até lá, escala). Enquanto o Jean não responde, o contato fica pausado e
+ninguém age. A resposta do Jean volta
 pela Maria, e só então o contato sai da pausa (DEC-227): pelo WhatsApp, a resposta dele à escalada vira uma ordem
 pendente com o "pode", como o "tira o material" (DEC-199), porque o 17 só lê (DEC-095); pelo Projeto, o comando
 "liberar contato". As duas tiram da pausa só aquele contato.
@@ -198,7 +200,7 @@ flowchart LR
 O freio é conta do banco, não da IA; nenhum papel desliga um freio.
 
 Como entrou (DEC-242): os pedidos para sair contam entre os últimos 50 contatos da frente que receberam mensagem, e
-só depois da última volta pelo Jean; o número fora do ar com a cerca ligada freia todas as frentes (Q-115). O 75
+só depois da última volta pelo Jean; o número fora do ar com a cerca ligada freia todas as frentes (DEC-253). O 75
 avisa o Jean no minuto seguinte; ele solta com "retoma a frente N", pelo Projeto, e nada mais solta (nem duas cercas
 seguidas). Com a frente freada, nada da missão dela sai, nem o retorno.
 
@@ -232,7 +234,7 @@ o número do plano e lê o texto no Projeto; nas 4 primeiras semanas, decide com
 (o 77). O 78, de 15 em 15 minutos, faz o trabalho do dia de cada frente do plano que vale (pesquisar pelo 70, abrir o
 lote do dia pela mesma conferência do comando 10) só com a cerca ligada, na janela e na verba da cerca, e manda o
 relatório depois da janela, só com números. A clínica cadastrada pelo link oficial da RXSync conta quando o Jean marca
-o CRM (Q-116).
+o CRM; o link marcado pela frente vem com o PR 11 do plano dos negócios (DEC-254).
 
 Mensagens do Jean: nas 4 primeiras semanas, 1 por plano ("aprova o plano N" ou "veta o plano N"); depois, nenhuma, ou
 1 para vetar.
@@ -312,7 +314,5 @@ pode mudar e os freios.
 
 ## Questões abertas para o Jean
 
-As respostas do Jean viraram as DEC-222 e DEC-224 a DEC-227. Em aberto: a Q-113 (a Pesquisadora ler a página do
-site da empresa; sugestão: não, por enquanto), a Q-114 (o interessado quente na RXSync espera o Jean ou recebe o
-link na hora; sugestão: espera o Jean, por enquanto) e a Q-115 (o número fora do ar conta como o número bloqueado do
-freio; sugestão: sim, por enquanto).
+As respostas do Jean viraram as DEC-222, as DEC-224 a DEC-227 e as DEC-251 a DEC-253 (a página do site, o
+interessado quente da RXSync com o link na hora e o número fora do ar no freio). Nenhuma em aberto.
