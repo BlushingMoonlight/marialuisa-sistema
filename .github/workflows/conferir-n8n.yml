@@ -123,3 +123,5 @@ jobs:
         run: node testes/n8n/modelos.mjs
       - name: Testar o diário de bordo e o teto de verba (DEC-217, DEC-225)
         run: node testes/n8n/diario.mjs
+      - name: Testar a Revisora (DEC-215, DEC-233)
+        run: node testes/n8n/revisora.mjs

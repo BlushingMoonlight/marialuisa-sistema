@@ -141,7 +141,13 @@ flowchart TD
   D -->|tudo sim| OK
 ```
 
-- Regra dura falha na dúvida; regra de estilo pede reescrita. No máximo 2 reescritas; depois, nada sai.
+- Regra dura falha na dúvida; regra de estilo pede reescrita. No máximo 2 reescritas; depois, nada sai e o Jean é avisado.
+- Vale para toda resposta que a IA escreve a um contato (a conversa, o retorno, o lembrete), no workflow 24, antes da
+  fila. O que a IA não escreve (a abertura aprovada pelo Jean no lote, o recado que ele ditou) passa pela conferência
+  da fila, a mesma parte dura do código (DEC-233).
+- O juiz não sabe se a mensagem é uma reescrita; se ele já foi sorteado, a reescrita volta a ele. Se o juiz falhar,
+  vale o código. No opt-out, nada sai e ninguém reescreve.
+- Cada veredito entra no diário (a operação "revisar"), sem o texto.
 - Toda falha de verdade vira um caso novo no conjunto de testes, por PR.
 
 ## 6. A escalada (DEC-212)
@@ -231,7 +237,7 @@ pode mudar e os freios.
 | 1b | no `saas-standards`, pelo orquestrador: o ADR 0009 (os comandos novos, a cerca, a OpenAI trocável, a leitura do painel), o ADR 0004, o inventário e o BACKLOG |
 | 2 | os 6 manuais, a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` (concluído, DEC-231) |
 | 3 | o diário de bordo (SQL, totais, o registro em cada workflow) e o teto de verba (concluído, DEC-232) |
-| 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens |
+| 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
 | 5 | a Pesquisadora |
 | 6 | a Supervisora e as escaladas |
 | 7 | a Diretora, a cerca, o "bora trabalhar", os comandos novos e o link da RXSync |

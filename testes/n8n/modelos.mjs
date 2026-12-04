@@ -12,7 +12,10 @@ const montar = linha => new Function('$', '$input', no(w06, 'Montar os pedidos')
   () => mk({ regras: 'r', manual: 'm', contexto: 'c', pedido: 'p', esquema: '{}' }), mk(linha))[0].json;
 
 caso('o 06 lê o modelo da tabela, e nenhum modelo fica escrito no código', () => {
-  assert.match(no(w06, 'Ler a reserva').parameters.query, /ml\.modelo_do_papel\('maria'\)/);
+  assert.match(no(w06, 'Ler a reserva').parameters.query, /ml\.modelo_do_papel\(\$1\)/);
+  // O papel que chamou (DEC-233): a Maria ou a Revisora; outro nome, ou nenhum, vale como a Maria.
+  const papel = p => new Function('$', 'return ' + no(w06, 'Ler a reserva').parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, ''))(() => mk({ papel: p }))[0];
+  assert.equal(papel('revisora'), 'revisora'); assert.equal(papel(''), 'maria'); assert.equal(papel('diretora; drop'), 'maria');
   for (const nome of ['Montar os pedidos', 'Ver a resposta do Claude', 'Ver a resposta da OpenAI']) {
     assert.doesNotMatch(no(w06, nome).parameters.jsCode, /'(claude|gpt)-[a-z0-9.-]+'/, nome);
   }
