@@ -1,4 +1,4 @@
--- 066_pesquisadora.sql — A Pesquisadora (DEC-204, DEC-205, DEC-216, DEC-224, DEC-237; travas 58 e 68): os leads que a
+-- 069_pesquisadora.sql — A Pesquisadora (DEC-204, DEC-205, DEC-216, DEC-224, DEC-240; travas 58 e 68): os leads que a
 -- busca do Google Maps achou e o código deixou passar, a ficha de cada um, o lote do Batch e o registro do art. 37.
 --
 -- Quem usa: o workflow 70 (Pesquisar leads: guarda a busca, os leads que passaram no código, o que o Maps publicou de
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS ml.buscas_frente (
   buscada_em timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (nicho, cidade, termo)
 );
-COMMENT ON TABLE  ml.buscas_frente IS 'A busca do Google Maps de um nicho numa cidade (o 07), guardada 7 dias para os outros leads dela (DEC-237): só o que a empresa publicou.';
+COMMENT ON TABLE  ml.buscas_frente IS 'A busca do Google Maps de um nicho numa cidade (o 07), guardada 7 dias para os outros leads dela (DEC-240): só o que a empresa publicou.';
 COMMENT ON COLUMN ml.buscas_frente.nicho IS 'O nicho.';
 COMMENT ON COLUMN ml.buscas_frente.cidade IS 'A cidade.';
 COMMENT ON COLUMN ml.buscas_frente.termo IS 'O termo buscado.';
@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS ml.fichas (
   feita_em  timestamptz NOT NULL DEFAULT now(),
   vence_em  timestamptz NOT NULL
 );
-COMMENT ON TABLE  ml.fichas IS 'A ficha do lead (DEC-205, DEC-237): até 10 fatos públicos da empresa, cada um com o link, o trecho e a data; vence em 90 dias.';
+COMMENT ON TABLE  ml.fichas IS 'A ficha do lead (DEC-205, DEC-240): até 10 fatos públicos da empresa, cada um com o link, o trecho e a data; vence em 90 dias.';
 COMMENT ON COLUMN ml.fichas.lead_id IS 'O lead.';
 COMMENT ON COLUMN ml.fichas.fatos IS 'Os fatos [{fato, link, trecho, data}], só os que o código aceitou.';
 COMMENT ON COLUMN ml.fichas.modelo IS 'O modelo que montou a ficha.';
@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS ml.pesquisa_lotes (
   enviado_em   timestamptz NOT NULL DEFAULT now(),
   fechado_em   timestamptz
 );
-COMMENT ON TABLE  ml.pesquisa_lotes IS 'Cada lote de pesquisas mandado ao Batch da Anthropic (DEC-205, DEC-237): o 70 abre, o 71 fecha.';
+COMMENT ON TABLE  ml.pesquisa_lotes IS 'Cada lote de pesquisas mandado ao Batch da Anthropic (DEC-205, DEC-240): o 70 abre, o 71 fecha.';
 COMMENT ON COLUMN ml.pesquisa_lotes.id IS 'O número do lote.';
 COMMENT ON COLUMN ml.pesquisa_lotes.lote_externo IS 'O identificador do lote na Anthropic.';
 COMMENT ON COLUMN ml.pesquisa_lotes.modelo IS 'O modelo do lote.';
@@ -142,7 +142,7 @@ AS $fn$
   SELECT b.itens FROM ml.buscas_frente b
   WHERE b.nicho = p_nicho AND b.cidade = p_cidade AND b.termo = p_termo AND b.buscada_em > now() - interval '7 days';
 $fn$;
-COMMENT ON FUNCTION ml.busca_da_frente(text, text, text) IS 'Workflow 70: a busca do Maps desta frente feita nos últimos 7 dias, ou nada (DEC-237).';
+COMMENT ON FUNCTION ml.busca_da_frente(text, text, text) IS 'Workflow 70: a busca do Maps desta frente feita nos últimos 7 dias, ou nada (DEC-240).';
 REVOKE ALL ON FUNCTION ml.busca_da_frente(text, text, text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.guardar_busca_frente(p_nicho text, p_cidade text, p_termo text, p_itens jsonb)
@@ -157,7 +157,7 @@ BEGIN
   RETURN jsonb_array_length(p_itens);
 END
 $fn$;
-COMMENT ON FUNCTION ml.guardar_busca_frente(text, text, text, jsonb) IS 'Workflow 70: guarda a busca do Maps da frente por 7 dias (DEC-237).';
+COMMENT ON FUNCTION ml.guardar_busca_frente(text, text, text, jsonb) IS 'Workflow 70: guarda a busca do Maps da frente por 7 dias (DEC-240).';
 REVOKE ALL ON FUNCTION ml.guardar_busca_frente(text, text, text, jsonb) FROM PUBLIC;
 
 -- ---------- O código: quem pode ser pesquisado (trava 68) ----------
@@ -232,7 +232,7 @@ BEGIN
                              AND estado = 'pronto' AND mudou_em < now() - interval '1 hour' ORDER BY id LIMIT v_limite) x), '[]'::jsonb));
 END
 $fn$;
-COMMENT ON FUNCTION ml.leads_da_busca(text, text, text, jsonb, jsonb, integer) IS 'Workflow 70: o código que decide quem vira lead (DEC-216, DEC-224, DEC-237, trava 68): número comercial do Maps, nicho com teste, fora dos 6 meses, do CRM, da lista e do opt-out.';
+COMMENT ON FUNCTION ml.leads_da_busca(text, text, text, jsonb, jsonb, integer) IS 'Workflow 70: o código que decide quem vira lead (DEC-216, DEC-224, DEC-240, trava 68): número comercial do Maps, nicho com teste, fora dos 6 meses, do CRM, da lista e do opt-out.';
 REVOKE ALL ON FUNCTION ml.leads_da_busca(text, text, text, jsonb, jsonb, integer) FROM PUBLIC;
 
 -- ---------- O que o Maps publicou do lugar ----------
@@ -274,7 +274,7 @@ AS $fn$
   SELECT array_remove(ARRAY['https://www.google.com/maps/place/?q=place_id:' || l.place_id, l.site], NULL)
   FROM ml.leads l WHERE l.id = p_lead;
 $fn$;
-COMMENT ON FUNCTION ml.links_do_lead(bigint) IS 'Os links que valem num fato da ficha: o lugar no Maps e o site publicado lá (DEC-237).';
+COMMENT ON FUNCTION ml.links_do_lead(bigint) IS 'Os links que valem num fato da ficha: o lugar no Maps e o site publicado lá (DEC-240).';
 REVOKE ALL ON FUNCTION ml.links_do_lead(bigint) FROM PUBLIC;
 -- Os leads prontos para a Pesquisadora: o que ela recebe (o nome, o nicho, a cidade, o link do lugar e os pedaços).
 CREATE OR REPLACE FUNCTION ml.leads_para_pesquisar(p_leads bigint[])
@@ -288,7 +288,7 @@ AS $fn$
 $fn$;
 REVOKE ALL ON FUNCTION ml.leads_para_pesquisar(bigint[]) FROM PUBLIC;
 
-COMMENT ON FUNCTION ml.leads_para_pesquisar(bigint[]) IS 'Workflow 70: os leads prontos, com o que a Pesquisadora recebe (DEC-237).';
+COMMENT ON FUNCTION ml.leads_para_pesquisar(bigint[]) IS 'Workflow 70: os leads prontos, com o que a Pesquisadora recebe (DEC-240).';
 
 -- ---------- A ficha ----------
 -- O código confere cada fato antes de gravar (nada inventado, trava 68): o link é um dos do lead, o trecho está no que
@@ -335,7 +335,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'fatos', jsonb_array_length(v_ok), 'recusados', v_fora);
 END
 $fn$;
-COMMENT ON FUNCTION ml.gravar_ficha_lead(bigint, jsonb, text) IS 'Workflows 70 e 71: grava a ficha do lead só com os fatos que o código aceita (o link do lead, o trecho no que o Maps publicou, sem dado pessoal), até 10 (DEC-237, trava 68).';
+COMMENT ON FUNCTION ml.gravar_ficha_lead(bigint, jsonb, text) IS 'Workflows 70 e 71: grava a ficha do lead só com os fatos que o código aceita (o link do lead, o trecho no que o Maps publicou, sem dado pessoal), até 10 (DEC-240, trava 68).';
 REVOKE ALL ON FUNCTION ml.gravar_ficha_lead(bigint, jsonb, text) FROM PUBLIC;
 
 -- A ficha que a Maria lê: os fatos que não venceram, e o registro do art. 37 do lead.
@@ -350,7 +350,7 @@ AS $fn$
                                           'teste_versao', l.teste_versao))
   FROM ml.leads l LEFT JOIN ml.fichas f ON f.lead_id = l.id WHERE l.id = p_lead;
 $fn$;
-COMMENT ON FUNCTION ml.ficha_do_lead(bigint) IS 'A ficha do lead (os fatos que não venceram) e o registro do art. 37 (DEC-218, DEC-237).';
+COMMENT ON FUNCTION ml.ficha_do_lead(bigint) IS 'A ficha do lead (os fatos que não venceram) e o registro do art. 37 (DEC-218, DEC-240).';
 REVOKE ALL ON FUNCTION ml.ficha_do_lead(bigint) FROM PUBLIC;
 
 -- ---------- O lote do Batch ----------
@@ -366,7 +366,7 @@ BEGIN
   RETURN v_id;
 END
 $fn$;
-COMMENT ON FUNCTION ml.abrir_lote_pesquisa(text, text, bigint[]) IS 'Workflow 70: anota o lote mandado ao Batch e marca os leads como em pesquisa (DEC-237).';
+COMMENT ON FUNCTION ml.abrir_lote_pesquisa(text, text, bigint[]) IS 'Workflow 70: anota o lote mandado ao Batch e marca os leads como em pesquisa (DEC-240).';
 REVOKE ALL ON FUNCTION ml.abrir_lote_pesquisa(text, text, bigint[]) FROM PUBLIC;
 
 -- O 71: os lotes abertos; o de mais de 25 horas expira, e os leads dele voltam a pronto (uma vez só: o que já voltou
@@ -388,7 +388,7 @@ BEGIN
                    FROM ml.pesquisa_lotes WHERE estado = 'enviado'), '[]'::jsonb);
 END
 $fn$;
-COMMENT ON FUNCTION ml.lotes_abertos() IS 'Workflow 71: os lotes do Batch que ainda não fecharam; o de mais de 25 horas expira, e os leads voltam a pronto uma vez (DEC-237).';
+COMMENT ON FUNCTION ml.lotes_abertos() IS 'Workflow 71: os lotes do Batch que ainda não fecharam; o de mais de 25 horas expira, e os leads voltam a pronto uma vez (DEC-240).';
 REVOKE ALL ON FUNCTION ml.lotes_abertos() FROM PUBLIC;
 
 -- O custo de uma resposta do Batch: a metade do preço (DEC-205). O ciclo dos créditos soma a metade dos tokens; o diário
@@ -416,7 +416,7 @@ BEGIN
   RETURN r || jsonb_build_object('custo_reais', round(v_custo * v_cambio, 4));
 END
 $fn$;
-COMMENT ON FUNCTION ml.registrar_ia_lote(text, text, bigint, bigint, bigint, text) IS 'Workflow 71: o custo de uma resposta do Batch, pela metade do preço, no diário (operação batch) e no ciclo dos créditos (DEC-205, DEC-237, trava 65).';
+COMMENT ON FUNCTION ml.registrar_ia_lote(text, text, bigint, bigint, bigint, text) IS 'Workflow 71: o custo de uma resposta do Batch, pela metade do preço, no diário (operação batch) e no ciclo dos créditos (DEC-205, DEC-240, trava 65).';
 REVOKE ALL ON FUNCTION ml.registrar_ia_lote(text, text, bigint, bigint, bigint, text) FROM PUBLIC;
 
 -- O 71, com o que voltou do Batch: [{lead_id, ok, fatos, entrada, saida, cache}]. Grava a ficha de cada lead do lote
@@ -453,7 +453,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'fichas', v_fichas, 'falhas', v_falhas);
 END
 $fn$;
-COMMENT ON FUNCTION ml.fechar_lote_pesquisa(bigint, jsonb) IS 'Workflow 71: grava as fichas e o custo do que voltou do Batch e fecha o lote; o lead sem resposta boa vira falhou (DEC-237).';
+COMMENT ON FUNCTION ml.fechar_lote_pesquisa(bigint, jsonb) IS 'Workflow 71: grava as fichas e o custo do que voltou do Batch e fecha o lote; o lead sem resposta boa vira falhou (DEC-240).';
 REVOKE ALL ON FUNCTION ml.fechar_lote_pesquisa(bigint, jsonb) FROM PUBLIC;
 
 -- ---------- A limpeza ----------
@@ -474,5 +474,5 @@ BEGIN
   RETURN jsonb_build_object('leads', v_leads, 'fichas', v_fichas, 'buscas', v_buscas);
 END
 $fn$;
-COMMENT ON FUNCTION ml.limpar_leads() IS 'Workflow 71: apaga o lead de mais de 90 dias, a ficha vencida, a busca de mais de 7 dias e o lote fechado há 90 dias (DEC-237).';
+COMMENT ON FUNCTION ml.limpar_leads() IS 'Workflow 71: apaga o lead de mais de 90 dias, a ficha vencida, a busca de mais de 7 dias e o lote fechado há 90 dias (DEC-240).';
 REVOKE ALL ON FUNCTION ml.limpar_leads() FROM PUBLIC;

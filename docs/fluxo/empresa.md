@@ -55,7 +55,7 @@ O que a cerca guarda, numa linha só do banco, aprovada pelo Jean:
 | Campo | O que é |
 | --- | --- |
 | nichos e cidades | onde buscar (cada nicho com o seu teste de legítimo interesse, DEC-218) |
-| verba do mês e teto do dia | dentro dos R$ 150 e dos R$ 15 por dia (DEC-206, DEC-235) |
+| verba do mês e teto do dia | dentro dos R$ 150 e dos R$ 15 por dia (DEC-206, DEC-238) |
 | janela | o horário do contato (DEC-026) |
 | aberturas aprovadas | as primeiras mensagens que a Maria pode usar |
 | freios | os da DEC-211 |
@@ -81,7 +81,7 @@ flowchart TD
 
 Sem a cerca aprovada, nenhuma mensagem sai. Fora do "bora trabalhar", tudo fica como hoje (DEC-003, DEC-004).
 
-Como entrou (DEC-239): a cerca é a `ml.cerca`, gravada só pelo comando 74 (ligar, pausar, retomar, retomar uma frente
+Como entrou (DEC-242): a cerca é a `ml.cerca`, gravada só pelo comando 74 (ligar, pausar, retomar, retomar uma frente
 e mudar a verba e a meta), com a aprovação do Jean no app. A missão da empresa só anda com a cerca ligada e a frente
 dela ativa; senão, fica pausada. O "parar tudo" pausa a cerca. A cerca, as frentes e os freios aparecem na "Ler
 estado".
@@ -103,7 +103,7 @@ flowchart TD
 ```
 
 - A ficha guarda só fatos públicos da empresa; os fatos vencem em 90 dias.
-- Como entrou (DEC-237): o workflow 70 pesquisa, o 71 lê o Batch; o código do banco decide quem vira lead
+- Como entrou (DEC-240): o workflow 70 pesquisa, o 71 lê o Batch; o código do banco decide quem vira lead
   (`ml.leads_da_busca`) e grava só o fato com o link do lead e o trecho que está no que o Maps publicou
   (`ml.gravar_ficha_lead`). A Pesquisadora lê só o lugar no Maps (o 07, no modo "lugar"); a página do site fica de fora
   (Q-113).
@@ -167,7 +167,7 @@ pela Maria, e só então o contato sai da pausa (DEC-227): pelo WhatsApp, a resp
 pendente com o "pode", como o "tira o material" (DEC-199), porque o 17 só lê (DEC-095); pelo Projeto, o comando
 "liberar contato". As duas tiram da pausa só aquele contato.
 
-Como entrou (DEC-238):
+Como entrou (DEC-241):
 
 - A porta fica antes da Maria e vale só nas missões da empresa: o código deixa a resposta comum seguir e manda à
   Supervisora só a exceção (preço, desconto ou pagamento, risco de bloqueio, hostilidade, interesse, instrução no texto
@@ -195,7 +195,7 @@ flowchart LR
 
 O freio é conta do banco, não da IA; nenhum papel desliga um freio.
 
-Como entrou (DEC-239): os pedidos para sair contam entre os últimos 50 contatos da frente que receberam mensagem, e
+Como entrou (DEC-242): os pedidos para sair contam entre os últimos 50 contatos da frente que receberam mensagem, e
 só depois da última volta pelo Jean; o número fora do ar com a cerca ligada freia todas as frentes (Q-115). O 75
 avisa o Jean no minuto seguinte; ele solta com "retoma a frente N", pelo Projeto, e nada mais solta (nem duas cercas
 seguidas). Com a frente freada, nada da missão dela sai, nem o retorno.
@@ -220,7 +220,7 @@ flowchart TD
 - As métricas não se somam: na RXSync, clínica cadastrada ou reunião marcada; na AVX, reunião com o Jean.
 - Uma frente só sai depois da amostra mínima: 50 contatos; passa com ao menos 1 resultado da métrica a cada 50 e
   menos de 3 pedidos para sair; a Diretora revê os dois números na 4ª semana (DEC-222).
-- O n8n corta ao chegar no teto do dia ou do mês (DEC-206; o do dia é R$ 15, DEC-235). O teto soma a Anthropic e a OpenAI, a transcrição do áudio incluída (DEC-236), pelo diário de
+- O n8n corta ao chegar no teto do dia ou do mês (DEC-206; o do dia é R$ 15, DEC-238). O teto soma a Anthropic e a OpenAI, a transcrição do áudio incluída (DEC-239), pelo diário de
   bordo; a conta da OpenAI guarda o limite dela como segunda trava (DEC-225).
 
 ## 9. A Analista e a troca de modelo
@@ -266,9 +266,9 @@ pode mudar e os freios.
 | 2 | os 6 manuais, a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` (concluído, DEC-231) |
 | 3 | o diário de bordo (SQL, totais, o registro em cada workflow) e o teto de verba (concluído, DEC-232) |
 | 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
-| 5 | a Pesquisadora (concluído, DEC-237) |
-| 6 | a Supervisora e as escaladas (concluído, DEC-238) |
-| 7 | em três partes: a cerca, os freios, o "bora trabalhar" e o "mudar verba e meta" (concluído, DEC-239); a Diretora, o plano, o trabalho do dia e o link da RXSync; o "trocar modelo" |
+| 5 | a Pesquisadora (concluído, DEC-240) |
+| 6 | a Supervisora e as escaladas (concluído, DEC-241) |
+| 7 | em três partes: a cerca, os freios, o "bora trabalhar" e o "mudar verba e meta" (concluído, DEC-242); a Diretora, o plano, o trabalho do dia e o link da RXSync; o "trocar modelo" |
 | 8 | a Analista |
 | 9 e 10 | o painel de TV, no `marialuisa-painel` |
 

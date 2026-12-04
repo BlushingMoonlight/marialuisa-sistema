@@ -1,4 +1,4 @@
--- Teste: a cerca do "bora trabalhar" e os freios (sql/068; DEC-210, DEC-211, DEC-239; travas 60 e 61). Sem a cerca
+-- Teste: a cerca do "bora trabalhar" e os freios (sql/071; DEC-210, DEC-211, DEC-242; travas 60 e 61). Sem a cerca
 -- ligada, a missão da empresa não anda; o comando confere tudo (o nicho com o teste, a verba dentro do teto, a janela, a
 -- abertura); pausar e retomar seguem a cerca; o 12 não mexe na missão da empresa; 3 pedidos para sair entre os últimos
 -- 50 contatos e o número fora freiam; só o "retoma a frente" solta (duas cercas seguidas, não); o "parar tudo" pausa a

@@ -1,4 +1,4 @@
--- 068_cerca.sql — A cerca do "bora trabalhar" (DEC-210, trava 60) e o freio por dano (DEC-211, trava 61): a cerca que o
+-- 071_cerca.sql — A cerca do "bora trabalhar" (DEC-210, trava 60) e o freio por dano (DEC-211, trava 61): a cerca que o
 -- Jean aprova no Projeto, as frentes dela, os comandos "bora trabalhar" e "mudar verba e meta" (o 74) e os freios, que
 -- são conta do banco e nunca da IA.
 --
@@ -54,7 +54,7 @@ COMMENT ON COLUMN ml.cerca.estado IS 'sem_cerca (nunca aprovada), ligada ou paus
 COMMENT ON COLUMN ml.cerca.pausada_por IS 'Quem pausou: o Jean (o 74) ou o "parar tudo" (o 13).';
 COMMENT ON COLUMN ml.cerca.versao IS 'Quantas vezes o Jean aprovou uma cerca.';
 COMMENT ON COLUMN ml.cerca.verba_mes_reais IS 'A verba do mês da empresa, em reais, dentro do teto do mês da ml.verba (DEC-206).';
-COMMENT ON COLUMN ml.cerca.teto_dia_reais IS 'O teto do dia da empresa, em reais, dentro do teto do dia da ml.verba (DEC-235).';
+COMMENT ON COLUMN ml.cerca.teto_dia_reais IS 'O teto do dia da empresa, em reais, dentro do teto do dia da ml.verba (DEC-238).';
 COMMENT ON COLUMN ml.cerca.janela IS 'O horário em que a empresa toma iniciativa (início, fim e dias), como a janela de uma missão (DEC-026).';
 COMMENT ON COLUMN ml.cerca.aberturas IS 'As aberturas aprovadas por negócio ({"avx": [...], "rxsync": [...]}), de 1 a 3 cada (DEC-214).';
 COMMENT ON COLUMN ml.cerca.amostra_minima IS 'A amostra mínima de uma frente antes de julgá-la (50, DEC-222); muda pelo "mudar verba e meta".';
@@ -329,7 +329,7 @@ BEGIN
       IF v_cid !~ '^[[:alpha:]][[:alpha:] .''-]{1,79}$' THEN RETURN ml.recusar_comando(v_cmd, NULL, 'cidade_invalida'); END IF;
       IF NOT v_neg = ANY (v_negs) THEN v_negs := v_negs || v_neg; END IF;
     END LOOP;
-    -- A verba e o teto do dia, dentro dos tetos da ml.verba (DEC-206, DEC-235).
+    -- A verba e o teto do dia, dentro dos tetos da ml.verba (DEC-206, DEC-238).
     v_mes := CASE WHEN (ce->>'verba_mes') ~ '^[0-9]{1,4}([.][0-9]{1,2})?$' THEN (ce->>'verba_mes')::numeric END;
     v_dia := CASE WHEN (ce->>'teto_dia') ~ '^[0-9]{1,4}([.][0-9]{1,2})?$' THEN (ce->>'teto_dia')::numeric END;
     IF v_mes IS NULL OR v_mes <= 0 OR v_mes > v.teto_mes_reais THEN RETURN ml.recusar_comando(v_cmd, NULL, 'verba_fora_do_teto'); END IF;
@@ -492,7 +492,7 @@ BEGIN
   RETURN r || jsonb_build_object('na_fila', n);
 END
 $fn$;
-COMMENT ON FUNCTION ml.comando_pausar_missao(bigint, text, boolean, bigint[], text) IS 'Workflow 12: a ml.encerrar_missao com o agradecimento na fila (DEC-080); no encerrar, quantos ficaram sem a primeira mensagem (sem_receber, DEC-195). A missão da empresa só muda pelo 74 (missao_da_empresa, DEC-239).';
+COMMENT ON FUNCTION ml.comando_pausar_missao(bigint, text, boolean, bigint[], text) IS 'Workflow 12: a ml.encerrar_missao com o agradecimento na fila (DEC-080); no encerrar, quantos ficaram sem a primeira mensagem (sem_receber, DEC-195). A missão da empresa só muda pelo 74 (missao_da_empresa, DEC-242).';
 REVOKE ALL ON FUNCTION ml.comando_pausar_missao(bigint, text, boolean, bigint[], text) FROM PUBLIC;
 
 -- ---------- A "Ler estado" ----------
@@ -587,14 +587,14 @@ AS $fn$
               AND (m.direcao = 'entrada' OR m.estado = 'enviada')
             GROUP BY k.id, k.missao_id, mi.papel, mi.negocio
             ORDER BY max(m.criada_em) DESC LIMIT 1000) c),
-    -- A empresa de agentes (DEC-239): a cerca, as frentes e os freios, e as escaladas que esperam o Jean (DEC-238), só com
+    -- A empresa de agentes (DEC-242): a cerca, as frentes e os freios, e as escaladas que esperam o Jean (DEC-241), só com
     -- o número, o apelido, o tipo e a data (a frase da Supervisora fica no "ver" do 73).
     'empresa', jsonb_build_object('cerca', ml.cerca_resumo(),
       'escaladas_esperando', (SELECT COALESCE(jsonb_agg(jsonb_build_object('escalada_id', e.id, 'apelido', ml.apelido_do_contato(e.contato_id),
           'saida', e.saida, 'tipo', e.tipo, 'desde', e.criada_em) ORDER BY e.id), '[]') FROM ml.escaladas e WHERE e.estado = 'esperando'))
   );
 $fn$;
-COMMENT ON FUNCTION ml.ler_estado() IS 'Workflows 17 e 18: o estado, com os nomes, as condições, o que o preço cobre, o frete, as notas, os recados e os pareceres de terceiros marcados (DEC-066, DEC-110, DEC-141, DEC-148, DEC-175); as conversas dos últimos 6 meses, sem texto, nome nem número, para a revisão (DEC-198); a biblioteca, sem o arquivo (DEC-199); e a agenda de reunião, com as exceções que ainda valem (DEC-202); a cerca, as frentes e as escaladas que esperam o Jean, sem texto, e a frente e o motivo da pausa de cada missão (DEC-238, DEC-239).';
+COMMENT ON FUNCTION ml.ler_estado() IS 'Workflows 17 e 18: o estado, com os nomes, as condições, o que o preço cobre, o frete, as notas, os recados e os pareceres de terceiros marcados (DEC-066, DEC-110, DEC-141, DEC-148, DEC-175); as conversas dos últimos 6 meses, sem texto, nome nem número, para a revisão (DEC-198); a biblioteca, sem o arquivo (DEC-199); e a agenda de reunião, com as exceções que ainda valem (DEC-202); a cerca, as frentes e as escaladas que esperam o Jean, sem texto, e a frente e o motivo da pausa de cada missão (DEC-241, DEC-242).';
 REVOKE ALL ON FUNCTION ml.ler_estado() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ml.ler_estado() TO ml_leitura;
 
@@ -625,13 +625,13 @@ BEGIN
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
   IF m.lote_id IS NOT NULL THEN SELECT * INTO l FROM ml.lotes WHERE id = m.lote_id; END IF;
   IF k.estado = 'saiu' THEN RETURN false; END IF;
-  -- O contato pausado (DEC-238, trava 69): nada sai, nem a mensagem que tinha começado a sair antes da pausa e vai
+  -- O contato pausado (DEC-241, trava 69): nada sai, nem a mensagem que tinha começado a sair antes da pausa e vai
   -- tentar de novo; só o recado do Jean.
   IF k.pausado_em IS NOT NULL AND COALESCE(l.tipo, '') <> 'recado' THEN
     UPDATE ml.mensagens SET estado = 'descartada', motivo = 'contato_pausado' WHERE id = m.id AND estado = 'na_fila';
     RETURN false;
   END IF;
-  -- A missão da empresa (DEC-239): só com a frente trabalhando (a cerca ligada, a frente ativa, sem o "parar tudo"),
+  -- A missão da empresa (DEC-242): só com a frente trabalhando (a cerca ligada, a frente ativa, sem o "parar tudo"),
   -- em qualquer estado da missão; o recado do Jean passa.
   IF mi.da_empresa AND NOT ml.frente_trabalha(mi.frente_id) AND COALESCE(l.tipo, '') <> 'recado' THEN RETURN false; END IF;
   IF mi.estado <> 'em_andamento' AND NOT (m.depois_da_missao AND mi.estado <> 'pausada')
@@ -653,7 +653,7 @@ BEGIN
   RETURN FOUND;
 END
 $fn$;
-COMMENT ON FUNCTION ml.reservar_envio(bigint) IS 'Workflow 22: reserva a mensagem para o envio, conferindo de novo o parar tudo, o número, o bloqueio, a lista, a missão e a parte 1 (DEC-145); a resposta depois da missão não espera a missão (DEC-178). O contato pausado não recebe nada, menos o recado do Jean (DEC-238). A missão da empresa só manda com a frente trabalhando, em qualquer estado, menos o recado do Jean (DEC-239).';
+COMMENT ON FUNCTION ml.reservar_envio(bigint) IS 'Workflow 22: reserva a mensagem para o envio, conferindo de novo o parar tudo, o número, o bloqueio, a lista, a missão e a parte 1 (DEC-145); a resposta depois da missão não espera a missão (DEC-178). O contato pausado não recebe nada, menos o recado do Jean (DEC-241). A missão da empresa só manda com a frente trabalhando, em qualquer estado, menos o recado do Jean (DEC-242).';
 REVOKE ALL ON FUNCTION ml.reservar_envio(bigint) FROM PUBLIC;
 
 -- A ml.pedir_parecer do 007, com uma mudança: a missão da empresa não tem parecer (o relatório é o do dia e o plano
@@ -679,5 +679,5 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'missao_id', p_missao);
 END
 $fn$;
-COMMENT ON FUNCTION ml.pedir_parecer(bigint) IS 'Workflow 14: confere a missão (não encerrada, com contatos, fora da empresa de agentes) e anota o pedido do parecer (DEC-087, DEC-239).';
+COMMENT ON FUNCTION ml.pedir_parecer(bigint) IS 'Workflow 14: confere a missão (não encerrada, com contatos, fora da empresa de agentes) e anota o pedido do parecer (DEC-087, DEC-242).';
 REVOKE ALL ON FUNCTION ml.pedir_parecer(bigint) FROM PUBLIC;

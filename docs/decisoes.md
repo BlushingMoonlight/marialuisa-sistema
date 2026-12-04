@@ -4,15 +4,15 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-240**.
+Próximo número livre: **DEC-243**.
 
-## DEC-239 — Como a cerca e os freios entraram
+## DEC-242 — Como a cerca e os freios entraram
 
 04/12/2026. As escolhas do Claude na primeira parte do PR 7 da ordem da empresa de agentes (`docs/fluxo/empresa.md`,
 seção 11), onde o plano e as DEC-209 a DEC-211 e DEC-222 não diziam como. O Jean corrige qualquer uma por PR (travado).
 - **O PR 7 em três partes**, para cada uma ser pequena e ter o seu revisor: a cerca e os freios (esta); a Diretora, o
   plano da semana, o "aprovar plano" e o "vetar plano", o trabalho do dia e o link da RXSync; e o "trocar modelo".
-- **A cerca é uma linha só no banco** (`ml.cerca`, `sql/068`), gravada só pelo comando, com a aprovação do Jean no app:
+- **A cerca é uma linha só no banco** (`ml.cerca`, `sql/071`), gravada só pelo comando, com a aprovação do Jean no app:
   as frentes (cada nicho com o seu teste de legítimo interesse, DEC-218, numa cidade), a verba do mês e o teto do dia
   da empresa (dentro dos R$ 150 e dos R$ 15 da `ml.verba`, que continuam cortando tudo; o corte pela verba da cerca
   entra com o trabalho do dia, na 2ª parte), a janela e de 1 a 3 aberturas por negócio. A abertura passa por uma
@@ -37,13 +37,13 @@ seção 11), onde o plano e as DEC-209 a DEC-211 e DEC-222 não diziam como. O J
 - **A "Ler estado"** mostra a cerca, as frentes, os freios, a frente e o motivo da pausa de cada missão e as escaladas
   que esperam o Jean (sem a frase, que fica no "ver" do 73), sem nova função para o usuário de leitura.
 
-## DEC-238 — Como a Supervisora e as escaladas entraram
+## DEC-241 — Como a Supervisora e as escaladas entraram
 
 04/12/2026. As escolhas do Claude no PR 6 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
 plano e as DEC-205, DEC-212 e DEC-227 não diziam como. O Jean corrige qualquer uma por PR (travado).
 - **Só nas missões da empresa:** a missão do "bora trabalhar" fica marcada (`ml.missoes.da_empresa`, a Diretora marca
   no PR 7). Fora dela, tudo como hoje: a Supervisora não entra.
-- **A porta fica no 21, antes da Maria** (`ml.supervisao`, `sql/067`): o código reconhece a resposta comum, que segue
+- **A porta fica no 21, antes da Maria** (`ml.supervisao`, `sql/070`): o código reconhece a resposta comum, que segue
   direto para a Maria, e manda à Supervisora (o workflow 72) só a exceção: o preço, o desconto ou o pagamento, o risco
   de bloqueio (denúncia, Procon, "spam"), a hostilidade, o interesse ("quero conversar com o responsável"), a
   instrução no texto do contato e a mensagem fora do roteiro (mais de 400 letras ou com link). O código lê todas as
@@ -74,7 +74,7 @@ plano e as DEC-205, DEC-212 e DEC-227 não diziam como. O Jean corrige qualquer 
   só tira da pausa, e o Jean sabe.
 - **A ficha do lead** ainda não vai à Supervisora: o lead vira contato só com a Diretora (PR 7), que liga as duas.
 
-## DEC-237 — Como a Pesquisadora entrou
+## DEC-240 — Como a Pesquisadora entrou
 
 03/12/2026. As escolhas do Claude no PR 5 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
 plano e as DEC-205, DEC-216 e DEC-224 não diziam como. O Jean corrige qualquer uma por PR (travado).
@@ -85,7 +85,7 @@ plano e as DEC-205, DEC-216 e DEC-224 não diziam como. O Jean corrige qualquer 
   de cada lead é o que a empresa publicou no lugar dela no Maps (a descrição, o tipo, o endereço comercial, o horário,
   os serviços, o site e a nota), pelo 07 num modo novo, "lugar", que também só lê (trava 38). As avaliações dos
   clientes ficam de fora (podem citar paciente). A página do site da empresa não é lida (Q-113).
-- **O código decide quem vira lead** (`ml.leads_da_busca`, `sql/066`): o número comercial publicado (com DDD, o 0800
+- **O código decide quem vira lead** (`ml.leads_da_busca`, `sql/069`): o número comercial publicado (com DDD, o 0800
   fica de fora), o WhatsApp não negado, o nicho com o teste de legítimo interesse (`ml.testes_li`, DEC-218), fora de
   quem pediu para sair, da lista dos que ela não responde, de quem conversou com ela no negócio nos 6 meses, de quem já
   está no CRM, da mesma empresa (o site ou o lugar) e de quem já foi pesquisado. O lead guarda o registro do art. 37 (a
@@ -107,23 +107,23 @@ plano e as DEC-205, DEC-216 e DEC-224 não diziam como. O Jean corrige qualquer 
 - **A primeira mensagem não muda neste PR:** a Maria escrever a abertura com a ficha entra com a Diretora (PR 7), que é
   quem põe o lead numa frente do "bora trabalhar".
 
-## DEC-236 — A transcrição do áudio entra no teto
+## DEC-239 — A transcrição do áudio entra no teto
 
 03/12/2026. Resposta do Jean à Q-112, como sugerido. **Completa a DEC-225 e a DEC-232.** Cada áudio transcrito (a
-OpenAI, no workflow 20) grava uma linha no diário (`ml.registrar_transcricao`, `sql/065`, operação "transcrever"), com
+OpenAI, no workflow 20) grava uma linha no diário (`ml.registrar_transcricao`, `sql/068`, operação "transcrever"), com
 os segundos do áudio e o custo pelo preço por minuto (US$ 0,0045, DEC-056, guardado na `ml.ia_config`); o custo em reais
 entra no teto como o resto. Os segundos são os que o WhatsApp manda com o áudio; sem eles, uma estimativa pelo tamanho
 do arquivo. A transcrição que deu erro entra sem custo; o áudio mudo, que a OpenAI transcreve vazio e cobra, conta. O
 preço fica com o provedor `openai_audio`, para a transcrição nunca virar modelo nem reserva de um papel. O áudio
 continua sendo transcrito com o teto cortado (a mensagem fica guardada, com o texto, até a verba voltar).
 
-## DEC-235 — O teto de R$ 15 por dia desde já
+## DEC-238 — O teto de R$ 15 por dia desde já
 
 03/12/2026. Resposta do Jean à Q-111, como sugerido. **Completa a DEC-206 e a DEC-232.** O teto do dia é R$ 15 (10% do
-mês) desde já (`sql/065`); ele corta como o do mês (o 06 não chama a IA, o Jean é avisado uma vez, o 05 manda de novo
+mês) desde já (`sql/068`); ele corta como o do mês (o 06 não chama a IA, o Jean é avisado uma vez, o 05 manda de novo
 quando o dia vira). Muda por PR travado quando a cerca do "bora trabalhar" vier com o teto dela.
 
-## DEC-234 — A publicação liga de baixo para cima
+## DEC-237 — A publicação liga de baixo para cima
 
 03/12/2026. Correção depois do Merge do #95: o n8n recusou ligar o 21, o 22 e o 05, porque o 24 (novo, que chama a si
 mesmo) só foi ligado numa segunda passada, depois de quem o chama; a Maria ficou cerca de 4 minutos sem responder, e o
@@ -163,7 +163,7 @@ plano e a DEC-215 não diziam como. O Jean corrige qualquer uma por PR (travado)
   **Se o juiz falhar** (a IA fora, o teto), vale o código, e o diário marca `juiz_falhou`.
 - **A reescrita**: a Maria, pelo 06, com o mesmo pedido de antes e o que falhou (as frases fixas do código ou o motivo
   do juiz); a reescrita ganha o acabamento do tom e volta ao 24 (ele chama a si mesmo; na primeira publicação, a
-  chamada entra com o próprio id numa segunda passada; na mesma passada desde a DEC-234). No máximo 2; depois, nada sai, o contato fica esperando e o
+  chamada entra com o próprio id numa segunda passada; na mesma passada desde a DEC-237). No máximo 2; depois, nada sai, o contato fica esperando e o
   Jean recebe o aviso `revisora_reteve`. A reescrita vazia, ou que não veio, também retém, com o aviso e o "reteve" no
   diário. No opt-out, nada sai e ninguém reescreve, sem aviso. De volta ao 21, a resposta passa de novo pelas
   conferências fixas (a pergunta repetida e a conversa, trava 45, o mesmo código); a reescrita que elas esvaziam, ou
@@ -198,12 +198,12 @@ plano não dizia como. O Jean corrige qualquer uma por PR.
   ficam depois de as linhas saírem.
 - **O teto de verba** (DEC-206, DEC-225) é a `ml.verba`: R$ 150 por mês do calendário, em Brasília, somando o custo
   de todas as chamadas no diário, da Anthropic e da OpenAI. O câmbio (5,59 reais por dólar) fica numa linha da mesma
-  tabela e muda por PR. O teto do dia ficou vazio até a resposta do Jean à Q-111: R$ 15 (DEC-235). Ao chegar no teto, o 06 não chama a IA, devolve o motivo, e o Jean recebe um aviso (uma vez por corte). A
+  tabela e muda por PR. O teto do dia ficou vazio até a resposta do Jean à Q-111: R$ 15 (DEC-238). Ao chegar no teto, o 06 não chama a IA, devolve o motivo, e o Jean recebe um aviso (uma vez por corte). A
   mensagem fica esperando, e o 05 só a manda de novo quando a verba volta, sem gastar as tentativas. Pelo WhatsApp, o
   Jean ouve que o teto chegou. Subir o teto é um PR travado: o SQL novo que cita a `ml.verba` conta como travado no
   `verificar.mjs`, como o que cita a `ml.modelos`.
 - **A transcrição do áudio** (a OpenAI, no workflow 20) ficou fora da soma até a resposta do Jean à Q-112: entra
-  (DEC-236).
+  (DEC-239).
 
 ## DEC-231 — Como a tabela de modelos, os manuais dos papéis, os conjuntos de teste e o travado entraram
 

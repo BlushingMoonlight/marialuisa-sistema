@@ -1,5 +1,5 @@
--- 065_teto_do_dia_e_audio.sql — As respostas do Jean às Q-111 e Q-112: o teto de R$ 15 por dia desde já (DEC-235) e a
--- transcrição do áudio dentro do teto (DEC-236, trava 62).
+-- 068_teto_do_dia_e_audio.sql — As respostas do Jean às Q-111 e Q-112: o teto de R$ 15 por dia desde já (DEC-238) e a
+-- transcrição do áudio dentro do teto (DEC-239, trava 62).
 --
 -- Quem usa: o 06 e o 05 (o teto do dia passa a cortar pela ml.verba_conta, como o do mês) e o 20 (cada áudio
 --   transcrito grava uma linha no diário com os segundos e o custo, ml.registrar_transcricao).
@@ -17,21 +17,21 @@
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
--- ---------- O teto do dia (DEC-235) ----------
+-- ---------- O teto do dia (DEC-238) ----------
 -- R$ 15 por dia (10% do mês), até a cerca do "bora trabalhar" trazer o dela, por PR.
 UPDATE ml.verba SET teto_dia_reais = 15, mudou_em = now() WHERE id AND teto_dia_reais IS NULL;
-COMMENT ON COLUMN ml.verba.teto_dia_reais IS 'O teto do dia, em reais: R$ 15 desde a DEC-235 (10% do mês); muda por PR travado quando a cerca vier (DEC-210).';
+COMMENT ON COLUMN ml.verba.teto_dia_reais IS 'O teto do dia, em reais: R$ 15 desde a DEC-238 (10% do mês); muda por PR travado quando a cerca vier (DEC-210).';
 
--- ---------- O áudio no teto (DEC-236) ----------
+-- ---------- O áudio no teto (DEC-239) ----------
 -- O preço da transcrição, por minuto de áudio (US$ 0,0045, DEC-056), ao lado dos preços por token. O provedor é
 -- "openai_audio", e não "openai": a conferência da ml.modelos (sql/062) só aceita como modelo ou reserva de um papel o
 -- preço com o provedor da empresa, e a transcrição não é um modelo de conversa (não tem preço por token).
 UPDATE ml.ia_config SET precos = precos || '{"gpt-transcribe": {"provedor": "openai_audio", "minuto": 0.0045}}'::jsonb
 WHERE id AND NOT precos ? 'gpt-transcribe';
-COMMENT ON COLUMN ml.ia_config.precos IS 'Os preços em dólar por modelo: por milhão de tokens (entrada, saida, cache_leitura) nos modelos de conversa; por minuto de áudio (minuto) na transcrição, com o provedor openai_audio (DEC-236).';
+COMMENT ON COLUMN ml.ia_config.precos IS 'Os preços em dólar por modelo: por milhão de tokens (entrada, saida, cache_leitura) nos modelos de conversa; por minuto de áudio (minuto) na transcrição, com o provedor openai_audio (DEC-239).';
 
 ALTER TABLE ml.diario ADD COLUMN IF NOT EXISTS audio_segundos integer CHECK (audio_segundos BETWEEN 0 AND 36000);
-COMMENT ON COLUMN ml.diario.audio_segundos IS 'Na transcrição: os segundos do áudio (o custo é o preço por minuto da ml.ia_config vezes os minutos, DEC-236).';
+COMMENT ON COLUMN ml.diario.audio_segundos IS 'Na transcrição: os segundos do áudio (o custo é o preço por minuto da ml.ia_config vezes os minutos, DEC-239).';
 
 DO $do$
 BEGIN
@@ -43,7 +43,7 @@ BEGIN
   END IF;
 END
 $do$;
-COMMENT ON COLUMN ml.diario.operacao IS 'O que foi feito (gen_ai.operation.name): chat, batch, busca, receber, enviar, descartar, reter, teto, revisar (o veredito da Revisora, DEC-233) ou transcrever (o áudio, DEC-236).';
+COMMENT ON COLUMN ml.diario.operacao IS 'O que foi feito (gen_ai.operation.name): chat, batch, busca, receber, enviar, descartar, reter, teto, revisar (o veredito da Revisora, DEC-233) ou transcrever (o áudio, DEC-239).';
 
 -- O 20, depois de cada transcrição: uma linha no diário com os segundos e o custo em reais, que entra no teto como o
 -- resto. A transcrição que falhou entra sem custo. Na mesma transação: se a gravação falhar, o passo para (trava 65).
@@ -65,5 +65,5 @@ BEGIN
   RETURN jsonb_build_object('segundos', v_seg, 'custo_reais', round(v_custo * v_cambio, 4));
 END
 $fn$;
-COMMENT ON FUNCTION ml.registrar_transcricao(integer, bigint, text) IS 'Workflow 20: grava no diário a transcrição de um áudio, com os segundos e o custo pelo preço por minuto; o custo entra no teto (DEC-236, trava 62).';
+COMMENT ON FUNCTION ml.registrar_transcricao(integer, bigint, text) IS 'Workflow 20: grava no diário a transcrição de um áudio, com os segundos e o custo pelo preço por minuto; o custo entra no teto (DEC-239, trava 62).';
 REVOKE ALL ON FUNCTION ml.registrar_transcricao(integer, bigint, text) FROM PUBLIC;

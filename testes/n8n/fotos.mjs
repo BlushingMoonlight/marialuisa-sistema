@@ -27,7 +27,7 @@ caso('o 21 guarda a foto que chegou, antes de esperar o silêncio', () => {
   assert.equal(w21.settings.executionOrder, 'v1');
   const y = nome => no(w21, nome).position[1];
   assert.ok(y('Tem foto?') < y('Esperar o silêncio?') && y('Guardar a foto') < y('Esperar o silêncio?'), 'a foto seria guardada depois da espera');
-  // A resposta tira as fotos do banco logo antes de montar o pedido, depois da porta da Supervisora (DEC-238), pelos
+  // A resposta tira as fotos do banco logo antes de montar o pedido, depois da porta da Supervisora (DEC-241), pelos
   // dois caminhos que seguem; o lembrete não tira. O que para na porta não tira as fotos.
   assert.equal(w21.connections['Tem o que fazer?'].main[0][0].node, 'Ler a supervisão');
   assert.equal(w21.connections['Seguir com a Maria?'].main[0][0].node, 'Ler as fotos');
