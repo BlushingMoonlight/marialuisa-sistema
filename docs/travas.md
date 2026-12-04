@@ -82,8 +82,8 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma (DEC-211) | banco, n8n | a construir (PR 7) |
 | 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês (R$ 150 por mês e R$ 15 por dia, somando a Anthropic e a OpenAI, a transcrição do áudio incluída, DEC-206, DEC-225, DEC-232, DEC-238, DEC-239) | banco, n8n | construída (2) |
 | 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado (DEC-205). O modelo de cada papel fica na tabela de modelos, nunca no workflow, e o modelo sem preço não entra (`ml.modelos`, `ml.modelo_do_papel`, `testes/papeis/`, DEC-231) | n8n, banco | em parte: a tabela e os conjuntos de teste (PR 2); a troca pelo comando, com o ADR 0009 (PR 7) |
-| 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é avisado (`ml.revisar_codigo`, `ml.revisora_regras`, o workflow 24, DEC-215, DEC-233) | n8n, banco, Git | construída (2) |
-| 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada na hora (DEC-217, DEC-232) | banco, n8n | construída (2) |
+| 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é avisado (`ml.revisar_codigo`, `ml.revisora_regras`, o workflow 24, DEC-215, DEC-233; saiu na DEC-235 e voltou na DEC-236, `sql/067`) | n8n, banco, Git | construída (2) |
+| 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada na hora (DEC-217, DEC-232). Uma vez só, com o ok do Jean, saíram os vereditos da Revisora com menos de 6 meses (`sql/066`, DEC-235) | banco, n8n | construída (2) |
 | 66 | A Analista muda sozinha só dado do banco (a escolha entre aberturas aprovadas, pausar e retomar uma frente) e volta atrás se o sinal não melhorar; manual, régua e travas ela só propõe (DEC-204) | banco, n8n | a construir (PR 8) |
 | 67 | O que está travado (a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista pode mudar, os freios) só muda por PR, e o PR diz isso no título; o `verificar.mjs` confere, pela lista do `scripts/travados.json` (DEC-204, DEC-231) | Git | 2 |
 | 68 | Os leads vêm só do Google Maps, com o número comercial publicado, sem conferência de CNPJ (DEC-224); nunca telefone pessoal de sócio, Instagram ou outra rede social, vida pessoal, dado de paciente nem pergunta sobre a casa de um cliente do arquiteto; quem falou nos últimos 6 meses ou já está no CRM não é pesquisado (DEC-216) | n8n, banco | a construir (PR 5) |
@@ -413,9 +413,10 @@ no briefing de cada missão: quantas por dia, o intervalo entre duas, a data de 
 função de envio (`ml.ritmo_segura`, dentro da `ml.liberar_envio`) não libera a que passa disso, e a fila manda uma
 mensagem a frio de cada prospecção por rodada; os dias e as horas são a janela da missão (trava 2). A única pausa
 automática é a do número caído (trava 12). As respostas a quem escreveu e o recado do Jean não contam (DEC-093,
-DEC-097). O teste `20_prospeccao.sql` confere. A segunda parte da abertura (a abertura com quebra de linha sai em duas)
-não conta no ritmo nem espera a janela, porque continua a primeira; ela só sai depois da primeira e de um intervalo de
-pessoa, como toda parte 2 ou 3 (`ml.parte_pode_sair`). A missão que acaba com alguém sem a primeira mensagem avisa o
+DEC-097). O teste `20_prospeccao.sql` confere. A abertura sai inteira, num balão só, também a que tem quebra de linha
+(DEC-234, no lugar da abertura em duas da DEC-195; o teste `71_abertura_inteira.sql` confere); a parte 2 ou 3 de uma
+resposta não conta no ritmo nem espera a janela, porque continua a primeira, e só sai depois dela e de um intervalo de
+pessoa (`ml.parte_pode_sair`). A missão que acaba com alguém sem a primeira mensagem avisa o
 Jean, uma vez (DEC-195). O teste `61_partes_e_janela.sql` confere. O intervalo do ritmo vale os minutos que o Jean deu:
 a abertura que ele segura é conferida de novo a cada minuto, sem os 5 minutos de espera do horário; e a janela que
 acaba com aberturas na fila, antes do limite do dia, avisa o Jean uma vez por dia, com quantas (`abertura_adiada`,

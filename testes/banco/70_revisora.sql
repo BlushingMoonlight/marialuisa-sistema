@@ -1,11 +1,13 @@
--- Teste: o código da Revisora (sql/064; DEC-215, DEC-233, trava 64). A resposta boa passa; a dura (se dizer humana,
+-- Teste: o código da Revisora (sql/064, de volta no sql/067; DEC-215, DEC-233, DEC-236, trava 64). A resposta boa passa; a dura (se dizer humana,
 -- fechar, o desconto) e o opt-out reprovam; o estilo (mais de uma pergunta, longa, final de IA, pergunta repetida)
 -- reprova; o orçamento aceita duas perguntas curtas; o sorteio do juiz segue a fração e o p_juiz; as regras do juiz e
--- o esquema; o veredito entra no diário sem o texto. Dados inventados.
+-- o esquema; o veredito entra no diário sem o texto; a resposta com vírgula, aspas e quebra de linha passa e é gravada
+-- inteira. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; m bigint; k bigint; d ml.diario; ok boolean;
+  r jsonb; m bigint; k bigint; d ml.diario; ok boolean; k2 bigint; e bigint; g jsonb;
+  t text := E'Entendi, obrigada. Quem cuida da agenda, a recepção ou você mesma? Pergunto porque o "fim do dia" costuma ser\ncorrido, e a gente pensou nisso: a assistente responde enquanto você atende.';
   h1 text := encode(sha256('c70a'::bytea), 'hex'); h2 text := encode(sha256('c70b'::bytea), 'hex');
 BEGIN
   PERFORM ml.marcar_numero(true);
@@ -67,6 +69,17 @@ BEGIN
   ASSERT NOT (ml.revisar_codigo('Pode mandar o pix', k)->>'juiz')::boolean, 'a reprovada no código foi ao juiz';
   UPDATE ml.revisora SET fracao_juiz = 0;
   ASSERT (ml.revisar_codigo('Hoje vocês respondem à noite?', k, '{}', true)->>'juiz')::boolean, 'o juiz forçado não veio';
+
+  -- A resposta com vírgula, aspas e quebra de linha passa no código e é gravada inteira (o "Gravar a resposta" do 21,
+  -- DEC-235, DEC-236).
+  r := ml.revisar_codigo(t, k);
+  ASSERT (r->>'ok')::boolean, 'a resposta com vírgula e aspas reprovou: ' || r::text;
+  k2 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h2);
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k2 AND direcao = 'saida';
+  e := (ml.receber_mensagem(h2, h2, false, 'Olá, em que posso ajudar?', 'texto', '{}')->>'mensagem_id')::bigint;
+  g := ml.gravar_resposta(e, k2, t, '', NULL, NULL, 'respondeu');
+  ASSERT (g->>'ok')::boolean AND g->>'na_fila' IS NOT NULL, 'a resposta não foi gravada: ' || g::text;
+  ASSERT (SELECT texto FROM ml.mensagens WHERE id = (g->>'na_fila')::bigint) = t, 'a resposta mudou ao gravar';
 
   -- O opt-out.
   INSERT INTO ml.bloqueios (numero_hmac) VALUES (h1);
