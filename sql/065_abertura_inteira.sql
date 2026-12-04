@@ -59,8 +59,11 @@ UPDATE ml.mensagens m SET estado = 'sem_resposta_ia', tentativas = 0
 WHERE m.direcao = 'entrada' AND m.estado = 'recebida'
   AND ml.pergunta_da_abertura_que_ficou(m.contato_id) IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = m.contato_id AND x.direcao = 'entrada' AND x.id > m.id)
+  -- Só o que chegou desde a publicação da Revisora (o 21 falhando, DEC-234), e nunca a que tem resposta na fila, que
+  -- saiu ou que está retida esperando o Jean.
+  AND m.criada_em >= timestamptz '2026-12-04 00:00:00-03'
   AND NOT EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = m.contato_id AND s.direcao = 'saida' AND s.id > m.id
-                    AND s.estado IN ('na_fila', 'enviada'));
+                    AND s.estado IN ('na_fila', 'enviada', 'retida'));
 
 -- ---------- A falha diz o nó (DEC-234) ----------
 -- Na missão 6, o 21 falhou ("NodeOperationError") e o aviso não dizia em que nó: as execuções não são guardadas

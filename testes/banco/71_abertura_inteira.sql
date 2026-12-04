@@ -1,7 +1,7 @@
 -- Dados inventados. Teste: a abertura da prospecção sai inteira, num balão só, mesmo quando a pessoa responde logo
 -- (sql/065; DEC-234). Na missão 6, a abertura com quebra de linha saía em duas, a pessoa respondia à saudação, e a
 -- pergunta era descartada. E a pergunta da abertura que ficou de fora antes do conserto: o 21 a lê até uma mensagem
--- dela sair, e nunca mais depois.
+-- dela sair, e nunca mais depois. A parte 2 de uma resposta continua vindo na frente da fila (DEC-195).
 BEGIN;
 DO $t$
 DECLARE
@@ -37,7 +37,6 @@ BEGIN
   ASSERT ml.pergunta_da_abertura_que_ficou(k) IS NULL, 'a abertura inteira deixou pergunta para trás';
 
   -- Como ficou antes do conserto (a abertura em duas, a pergunta descartada): o 21 lê a pergunta até uma mensagem dela sair.
-  p := (SELECT id FROM ml.mensagens WHERE id = a1);
   UPDATE ml.mensagens SET texto = 'Bom dia! Sou a Maria Luísa, do Exemplo' WHERE id = a1;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, motivo, parte_de)
   SELECT contato_id, numero_hmac, lote_id, 'saida', 'Quem responde o WhatsApp do consultório quando você está atendendo?', 'texto',
@@ -54,6 +53,18 @@ BEGIN
   -- Saiu a resposta com a pergunta: nunca mais (a pergunta vai uma vez).
   PERFORM ml.marcar_enviada(s, NULL, NULL);
   ASSERT ml.pergunta_da_abertura_que_ficou(k) IS NULL, 'a pergunta voltaria numa segunda resposta';
+
+  -- As outras mensagens em partes seguem a DEC-195: a parte 2 de uma resposta cuja primeira saiu vem na frente, mesmo
+  -- com mais de 50 mensagens mais velhas na fila (as aberturas que esperam o ritmo).
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, parte_de)
+  SELECT contato_id, numero_hmac, 'saida', 'E quem cuida da agenda?', 'texto', 'na_fila', id FROM ml.mensagens WHERE id = s
+  RETURNING id INTO p;
+  UPDATE ml.mensagens SET enviada_em = now() - interval '50 seconds' WHERE id = s;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, criada_em)
+  SELECT k2.id, k2.numero_hmac, (SELECT lote_id FROM ml.mensagens WHERE id = a1), 'saida', 'velha ' || g, 'texto', 'na_fila', now() - interval '1 day'
+  FROM ml.contatos k2, generate_series(1, 60) g WHERE k2.missao_id = m AND k2.numero_hmac = h2;
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.mensagem_id = p;
+  ASSERT f.acao = 'enviar', 'a parte 2 da resposta não veio na frente: ' || COALESCE(f.acao, '(nada)');
 END
 $t$;
 ROLLBACK;

@@ -22,8 +22,12 @@ DEC-195 na parte da abertura em duas.**
   robô de atendimento, pedindo para chegar a quem cuida do WhatsApp). Depois que uma mensagem dela sai, nunca mais.
   Fora do lembrete e do retorno.
 - **As respostas que ficaram sem resposta:** o `sql/065` devolve à espera da IA (`sem_resposta_ia`) a última
-  mensagem de cada contato com a abertura cortada que ainda não teve resposta. Quando o Jean retomar a missão, o 05
-  manda o 21 responder, como em toda mensagem que esperou (DEC-145).
+  mensagem de cada contato com a abertura cortada que chegou desde 04/12/2026 e ainda não teve resposta (nem na fila,
+  nem enviada, nem retida esperando o Jean). Quando o Jean retomar a missão, o 05 manda o 21 responder, como em toda
+  mensagem que esperou (DEC-145). As outras mensagens que ficaram sem resposta pela falha do 21 (na missão 5 e nos
+  contatos da 6 sem a abertura cortada) seguem "recebida": voltam à espera da IA no PR do conserto do 21, quando ele
+  responder de novo, para o 05 não gastar as tentativas com o 21 ainda falhando. Depois da missão, a pergunta da
+  abertura não volta.
 - **A falha do 21 diz o nó:** na mesma manhã, o 21 falhou em toda resposta (`NodeOperationError`, nas missões 5 e 6),
   desde a publicação da Revisora (DEC-233). As execuções não são guardadas (DEC-039), e o aviso só dizia o workflow e o
   tipo; a falha não se repetiu no laboratório (o n8n 2.40.5 de produção e o 2.50.7, o 06 de verdade com uma OpenAI de

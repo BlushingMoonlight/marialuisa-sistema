@@ -10,8 +10,8 @@ const mk = o => ({ first: () => ({ json: o }), isExecuted: true });
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const PERGUNTA = 'Quem responde o WhatsApp do consultório quando você está atendendo?';
-const pedido = (modo, ficou) => new Function('$', no(w21, 'Montar o pedido').parameters.jsCode)(nome => ({
-  'Ler o contexto': mk({ c: { papel: 'prospeccao', negocio: 'exemplo', briefing: { objetivo: 'prospecção' }, conversa: [], contato: { estado: 'respondeu' }, contato_id: 7 }, abertura_que_ficou: ficou }),
+const pedido = (modo, ficou, extra = {}) => new Function('$', no(w21, 'Montar o pedido').parameters.jsCode)(nome => ({
+  'Ler o contexto': mk({ c: { papel: 'prospeccao', negocio: 'exemplo', briefing: { objetivo: 'prospecção' }, conversa: [], contato: { estado: 'respondeu' }, contato_id: 7, ...extra }, abertura_que_ficou: ficou }),
   'Usar a mensagem certa': { isExecuted: false }, 'Receber o pedido': mk({ modo, mensagem_id: modo === 'retorno' ? '' : 9, imagem: '', imagem_tipo: '' }),
   'Ler as fotos': { isExecuted: false } })[nome])[0].json;
 
@@ -31,10 +31,12 @@ caso('a pergunta que ficou entra limpa e curta (texto do banco, sem quebra nem c
   assert.ok(t.includes('A pergunta da abertura: Pergunta com quebra e '), 'a pergunta não foi limpa');
   assert.ok(!t.includes('x'.repeat(301)), 'a pergunta passou de 300 letras');
 });
-caso('sem pergunta que ficou, no lembrete ou no retorno, o pedido não fala da abertura', () => {
+caso('sem pergunta que ficou, no lembrete, no retorno ou depois da missão, o pedido não fala da abertura', () => {
   assert.ok(!JSON.stringify(pedido('nova', null)).includes('ABERTURA SAIU CORTADA'));
   assert.ok(!JSON.stringify(pedido('nova', '')).includes('ABERTURA SAIU CORTADA'));
   assert.ok(!JSON.stringify(pedido('lembrar', PERGUNTA)).includes('ABERTURA SAIU CORTADA'));
+  // Depois da missão, a pergunta da prospecção não volta (o pedido já diz para não perguntar nada).
+  assert.ok(!JSON.stringify(pedido('nova', PERGUNTA, { depois_da_missao: true })).includes('ABERTURA SAIU CORTADA'));
 });
 caso('a nota do 22 diz que a abertura sai inteira', () => {
   const t = JSON.stringify(w22.nodes.filter(x => x.type.endsWith('stickyNote')).map(x => x.parameters.content));
