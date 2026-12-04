@@ -55,7 +55,7 @@ O que a cerca guarda, numa linha só do banco, aprovada pelo Jean:
 | Campo | O que é |
 | --- | --- |
 | nichos e cidades | onde buscar (cada nicho com o seu teste de legítimo interesse, DEC-218) |
-| verba do mês e teto do dia | dentro dos R$ 150 e dos R$ 15 por dia (DEC-206, DEC-235) |
+| verba do mês e teto do dia | dentro dos R$ 150 e dos R$ 15 por dia (DEC-206, DEC-238) |
 | janela | o horário do contato (DEC-026) |
 | aberturas aprovadas | as primeiras mensagens que a Maria pode usar |
 | freios | os da DEC-211 |
@@ -98,7 +98,7 @@ flowchart TD
 ```
 
 - A ficha guarda só fatos públicos da empresa; os fatos vencem em 90 dias.
-- Como entrou (DEC-237): o workflow 70 pesquisa, o 71 lê o Batch; o código do banco decide quem vira lead
+- Como entrou (DEC-240): o workflow 70 pesquisa, o 71 lê o Batch; o código do banco decide quem vira lead
   (`ml.leads_da_busca`) e grava só o fato com o link do lead e o trecho que está no que o Maps publicou
   (`ml.gravar_ficha_lead`). A Pesquisadora lê só o lugar no Maps (o 07, no modo "lugar"); a página do site fica de fora
   (Q-113).
@@ -196,7 +196,7 @@ flowchart TD
 - As métricas não se somam: na RXSync, clínica cadastrada ou reunião marcada; na AVX, reunião com o Jean.
 - Uma frente só sai depois da amostra mínima: 50 contatos; passa com ao menos 1 resultado da métrica a cada 50 e
   menos de 3 pedidos para sair; a Diretora revê os dois números na 4ª semana (DEC-222).
-- O n8n corta ao chegar no teto do dia ou do mês (DEC-206; o do dia é R$ 15, DEC-235). O teto soma a Anthropic e a OpenAI, a transcrição do áudio incluída (DEC-236), pelo diário de
+- O n8n corta ao chegar no teto do dia ou do mês (DEC-206; o do dia é R$ 15, DEC-238). O teto soma a Anthropic e a OpenAI, a transcrição do áudio incluída (DEC-239), pelo diário de
   bordo; a conta da OpenAI guarda o limite dela como segunda trava (DEC-225).
 
 ## 9. A Analista e a troca de modelo
@@ -242,7 +242,7 @@ pode mudar e os freios.
 | 2 | os 6 manuais, a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` (concluído, DEC-231) |
 | 3 | o diário de bordo (SQL, totais, o registro em cada workflow) e o teto de verba (concluído, DEC-232) |
 | 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
-| 5 | a Pesquisadora (concluído, DEC-237) |
+| 5 | a Pesquisadora (concluído, DEC-240) |
 | 6 | a Supervisora e as escaladas |
 | 7 | a Diretora, a cerca, o "bora trabalhar", os comandos novos e o link da RXSync |
 | 8 | a Analista |

@@ -1,4 +1,4 @@
-// Teste: a Pesquisadora nos workflows (DEC-205, DEC-224, DEC-237; travas 58 e 68). O 70 busca só no Google Maps (pelo
+// Teste: a Pesquisadora nos workflows (DEC-205, DEC-224, DEC-240; travas 58 e 68). O 70 busca só no Google Maps (pelo
 // 07), deixa o banco decidir quem vira lead, lê o que o lugar publicou (sem avaliações) e pede a ficha pelo Batch ou
 // um por um pelo 06; o 71 lê o Batch e o banco grava só os fatos conferidos. Nenhum dos dois fala com o lead.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/pesquisadora.mjs

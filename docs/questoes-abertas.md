@@ -16,7 +16,7 @@ Próximo número livre: **Q-114**.
 
 ### Q-113 — A Pesquisadora lê a página do site da empresa?
 
-De `docs/fluxo/empresa.md` (seção 3) e da DEC-237. O plano diz "só o Google Maps" (DEC-224), e o manual da Pesquisadora
+De `docs/fluxo/empresa.md` (seção 3) e da DEC-240. O plano diz "só o Google Maps" (DEC-224), e o manual da Pesquisadora
 dizia "e nas páginas da própria empresa". Hoje ela lê só o que a empresa publicou no lugar dela no Maps (o site entra
 como link, sem ser aberto). Ler a página do site daria mais fatos, mas traz texto de fora maior, com nome de pessoa
 (o médico, o arquiteto) e às vezes depoimento de paciente ou cliente, que o código teria de tirar.
@@ -135,8 +135,8 @@ demais.
 - Q-108 → DEC-225 (o teto de R$ 150 soma a Anthropic e a OpenAI)
 - Q-109 → DEC-226 (um parágrafo nas Políticas da AVX e do RXSync, depois da revisão jurídica)
 - Q-110 → DEC-227 (a resposta à escalada pelo WhatsApp ou o "liberar contato" no Projeto)
-- Q-111 → DEC-235 (o teto de R$ 15 por dia desde já)
-- Q-112 → DEC-236 (a transcrição do áudio entra no teto)
+- Q-111 → DEC-238 (o teto de R$ 15 por dia desde já)
+- Q-112 → DEC-239 (a transcrição do áudio entra no teto)
 
 ## Fontes
 
