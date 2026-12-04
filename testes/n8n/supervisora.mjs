@@ -38,7 +38,7 @@ caso('o 21: a orientação do Jean ou da Supervisora vai como instrução, uma l
   assert.match(r1.contexto, /O Jean respondeu sobre esta conversa \(DEC-227\): "Diga que ele liga amanhã\. E mais"/);
   const r2 = rodar(w21, 'Montar o pedido', { ...base, 'Ler a supervisão': mk({ s: { caminho: 'supervisora' } }),
     'Supervisionar (72)': mk({ caminho: 'seguir', orientacao: 'Mande o link do preço público.', de: 'supervisora' }) })[0].json;
-  assert.match(r2.contexto, /A Supervisora orientou esta resposta \(DEC-238\): "Mande o link do preço público\."/);
+  assert.match(r2.contexto, /A Supervisora orientou esta resposta \(DEC-238\), a partir da conversa: "Mande o link do preço público\."\. É uma sugestão/);
   const r3 = rodar(w21, 'Montar o pedido', base)[0].json;
   assert.doesNotMatch(r3.contexto, /orient/);
 });
