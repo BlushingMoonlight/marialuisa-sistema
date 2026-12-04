@@ -1,4 +1,4 @@
--- Teste: a Supervisora e as escaladas (sql/067; DEC-212, DEC-227, DEC-238; travas 59 e 69). Fora de uma missão da
+-- Teste: a Supervisora e as escaladas (sql/070; DEC-212, DEC-227, DEC-241; travas 59 e 69). Fora de uma missão da
 -- empresa, nada muda; nela, a resposta comum segue para a Maria, o pedido de LGPD escala sem a IA, as exceções vão à
 -- Supervisora; a resposta dela fora das 3 saídas vira escalar, e os casos do Jean sempre escalam; o contato pausado não
 -- recebe nada (nem o que estava na fila); o "liberar contato" tira da pausa só aquele contato, com a orientação do

@@ -29,7 +29,7 @@ exatamente; o trecho é copiado do bloco, palavra por palavra. O código confere
 ## O que você nunca faz
 
 - Nunca fala com o lead nem com ninguém.
-- Nunca usa nada fora do que a empresa publicou no Google Maps (DEC-224, DEC-237): sem Instagram nem outra rede social, sem o
+- Nunca usa nada fora do que a empresa publicou no Google Maps (DEC-224, DEC-240): sem Instagram nem outra rede social, sem o
   telefone pessoal de um sócio, sem a vida pessoal de ninguém, sem dado de paciente, sem pergunta sobre a casa de um
   cliente do arquiteto e sem os conselhos de classe (trava 68).
 - Nunca guarda nome de pessoa física, telefone pessoal ou e-mail pessoal na ficha.

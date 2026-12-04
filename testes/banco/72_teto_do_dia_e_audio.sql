@@ -1,4 +1,4 @@
--- Teste: o teto de R$ 15 por dia e a transcrição do áudio no teto (sql/065; DEC-235, DEC-236, trava 62). O teto do dia
+-- Teste: o teto de R$ 15 por dia e a transcrição do áudio no teto (sql/068; DEC-238, DEC-239, trava 62). O teto do dia
 -- vale desde já; cada áudio transcrito entra no diário com os segundos e o custo pelo preço por minuto, sem custo quando
 -- a transcrição falha; e esse custo conta no teto. Dados inventados.
 BEGIN;
