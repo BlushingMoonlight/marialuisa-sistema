@@ -94,9 +94,10 @@ quando o dia vira). Muda por PR travado quando a cerca do "bora trabalhar" vier 
 
 ## DEC-237 — A publicação liga de baixo para cima
 
-03/12/2026. Correção depois do Merge do #95: o n8n recusou ligar o 21, o 22 e o 05, porque o 24 (novo, que chama a si
-mesmo) só foi ligado numa segunda passada, depois de quem o chama; a Maria ficou cerca de 4 minutos sem responder, e o
-Jean rodou a "Publicar" de novo. **Completa a DEC-037 e a DEC-233.**
+04/12/2026. Correção depois do Merge do #95, trazida do #96 para o PR que traz a Revisora de volta (DEC-236), para o 24
+nunca chegar ao n8n sem ela: o n8n recusou ligar o 21, o 22 e o 05, porque o 24 (novo, que chama a si mesmo) só foi
+ligado numa segunda passada, depois de quem o chama; a Maria ficou cerca de 4 minutos sem responder, e o Jean rodou a
+"Publicar" de novo. **Completa a DEC-037 e a DEC-233.**
 - A ordem é a das chamadas entre workflows: quem é chamado é gravado e ligado antes de quem o chama
   (`ordenarPorDependencias`).
 - O workflow que chama a si mesmo e ainda não existe é criado, ganha o próprio id na hora e só então é ligado, na mesma
@@ -110,9 +111,91 @@ Jean rodou a "Publicar" de novo. **Completa a DEC-037 e a DEC-233.**
 - O `testes/n8n/publicacao.mjs` roda a publicação de verdade contra um n8n de mentira, que recusa ligar quem chama um
   workflow desligado, com a cadeia do #95 (o 24 chamado pelo 21, que é chamado pelo 05 e pelo 22).
 
+## DEC-236 — A Revisora volta
+
+04/12/2026, 13h23. Decisão do Jean. **Substitui a DEC-235 na saída da Revisora**; o conserto do `$33` no "Gravar a
+resposta" e as respostas devolvidas à espera da IA ficam. A DEC-233 e a DEC-215 voltam a valer.
+- **Por quê:** a falha do 21 desde 03/12 não era dela, era o `$33::bigint` do material vazio (DEC-235), e os PRs da
+  empresa de agentes (#96 a #101) dependem dela.
+- **O que volta:** o workflow 24, o caminho dela no 21 (depois do "Conferir a conversa"), o papel no 06 e o aviso
+  `revisora_reteve` no 30, o manual `papel_revisora`, o conjunto `testes/papeis/revisora.json`, as travas 58, 64 e 67 e
+  a seção 5 do `docs/fluxo/empresa.md`. No banco, o `sql/067` recria o que o `sql/066` tirou, igual ao `sql/064` (os
+  dois não se editam), e a linha dela na tabela de modelos. Os vereditos e as retenções que o `sql/066` apagou não
+  voltam.
+- **O que fica do #102 e do #103:** o `substring` do material no "Gravar a resposta", a abertura num balão só, o nó no
+  aviso de falha e a cortesia depois da missão sem resposta.
+- **A publicação** entra no mesmo PR, de baixo para cima (DEC-237): sem ela, a cadeia 24 → 21 → 05 e 22 cairia de novo
+  na hora do Merge.
+- **O laboratório** não tem mais o remendo que escondia o erro do cast: o 21 com a Revisora, no n8n 2.40.5 de
+  laboratório, gravou a resposta com vírgula, aspas e quebra de linha, com e sem material (o material entra na fila logo
+  depois da resposta), e o juiz passou.
+
+## DEC-235 — A Revisora saiu, e o 21 responde de novo
+
+**A saída da Revisora foi substituída pela DEC-236** (ela voltou); o conserto do `$33` e as respostas devolvidas
+ficam.
+
+04/12/2026, 12h25. Decisão do Jean. **Substitui a DEC-233** (a Revisora sai por inteiro) **e a DEC-215 no que ela
+construía** (o conjunto de testes da Revisora saiu com ela).
+- **A Revisora saiu**, como se nunca tivesse existido no caminho da resposta: o caminho da resposta (o 21) voltou ao de antes
+  dela (o 22 e o 05 não tinham mudado), sem a chamada ao 24, sem retenção nem reescrita; o 06 voltou a servir só a Maria. Fica o que a DEC-234 trouxe:
+  a abertura inteira num balão só, a pergunta da abertura para os dois contatos da missão 6 e o nó no aviso de falha.
+  O workflow 24 saiu da pasta `n8n/`, e a publicação o arquiva no n8n. O manual `papel_revisora` e o conjunto
+  `testes/papeis/revisora.json` saíram. A resposta que a IA escreve passa pelas conferências de sempre do 21 e pela
+  conferência da fila no 22 (travas 3 a 6). **Ela volta só por decisão nova do Jean**, com o fluxo desenhado de novo
+  em `docs/fluxo/empresa.md` antes de construir.
+- **O banco (`sql/066`):** saem as tabelas e as funções que o `sql/064` criou só para ela; os dados dela saem, com o
+  ok do Jean: os vereditos (a operação "revisar" do diário, a única vez que o diário perde linha com menos de 6 meses,
+  trava 65) e as retenções (os avisos `revisora_reteve`); sai a linha dela na tabela de modelos. As linhas de custo do
+  juiz ficam: o teto (DEC-225) soma o que foi gasto. O diário de bordo e o teto ficam como estão.
+- **A causa da falha do 21 não era a Revisora.** Com o nó no aviso (DEC-234), a falha estava no "Gravar a resposta".
+  O 21 de antes da Revisora falha do mesmo jeito no n8n 2.40.5 de produção: o n8n escreve cada valor no texto da
+  consulta, e, sem material da biblioteca (DEC-199, publicada na mesma noite que a Revisora), o `$33::bigint` virava
+  `''::bigint`, que o Postgres recusa antes de o `CASE` escolher ("invalid input syntax for type bigint"). Isso
+  acontecia em toda resposta sem material. O laboratório da DEC-234 tinha um remendo nesse mesmo ponto, e por isso a
+  falha não se repetiu lá. Agora o número do material é lido pelo `substring` (o que não é número vira `NULL`), e o
+  21 de verdade, no n8n 2.40.5 e sem remendo, grava uma resposta com vírgula, aspas e quebra de linha inteira.
+- **As respostas que ficaram sem resposta:** o `sql/066` devolve à espera da IA (`sem_resposta_ia`) a última mensagem
+  recebida de cada contato desde 03/12 às 22h45, sem nenhuma resposta dela depois (nem na fila, nem enviada, nem
+  retida); a cortesia depois da missão continua sem resposta. O 05 as responde (DEC-145): na missão em andamento, logo depois da publicação; na missão pausada, quando o
+  Jean a retomar.
+
+## DEC-234 — A abertura sai inteira, e a falha diz o nó
+
+04/12/2026. Conserto urgente depois da missão 6 (a prospecção dos consultórios), que o Jean pausou. **Substitui a
+DEC-195 na parte da abertura em duas.**
+- **O que aconteceu:** a abertura com quebra de linha saía em duas mensagens (DEC-195). Nos dois contatos que
+  responderam, quem respondeu (um robô de atendimento) respondeu à saudação uns segundos depois, antes de a pergunta
+  sair; a pergunta foi descartada (`respondeu_a_primeira`), e a abertura ficou cortada: só a saudação chegou.
+- **A abertura sai inteira, num balão só**, com a saudação e a pergunta, como o Jean aprovou no roteiro e como saiu na
+  missão 5 (`ml.separar_abertura` não separa mais, `sql/065`). A primeira mensagem à pessoa indicada também sai
+  inteira. As outras mensagens em partes seguem a DEC-195 (a parte 2 espera a anterior e o intervalo de pessoa).
+- **A pergunta que ficou de fora vai uma vez:** enquanto nenhuma mensagem dela saiu depois da abertura cortada, o 21
+  lê a pergunta descartada (`ml.pergunta_da_abertura_que_ficou`) e pede à IA que a faça na próxima resposta, como
+  continuação natural do que a pessoa escreveu, sem cumprimentar nem se apresentar de novo (se quem respondeu é um
+  robô de atendimento, pedindo para chegar a quem cuida do WhatsApp). Depois que uma mensagem dela sai, nunca mais.
+  Fora do lembrete e do retorno.
+- **As respostas que ficaram sem resposta:** o `sql/065` devolve à espera da IA (`sem_resposta_ia`) a última
+  mensagem de cada contato com a abertura cortada que chegou desde 04/12/2026 e ainda não teve resposta (nem na fila,
+  nem enviada, nem retida esperando o Jean). Quando o Jean retomar a missão, o 05 manda o 21 responder, como em toda
+  mensagem que esperou (DEC-145). As outras mensagens que ficaram sem resposta pela falha do 21 (na missão 5 e nos
+  contatos da 6 sem a abertura cortada) seguem "recebida": voltam à espera da IA no PR do conserto do 21, quando ele
+  responder de novo, para o 05 não gastar as tentativas com o 21 ainda falhando. Depois da missão, a pergunta da
+  abertura não volta.
+- **A falha do 21 diz o nó:** na mesma manhã, o 21 falhou em toda resposta (`NodeOperationError`, nas missões 5 e 6),
+  desde a publicação da Revisora (DEC-233). As execuções não são guardadas (DEC-039), e o aviso só dizia o workflow e o
+  tipo; a falha não se repetiu no laboratório (o n8n 2.40.5 de produção e o 2.50.7, o 06 de verdade com uma OpenAI de
+  teste, o juiz, a retenção com reescrita, os manuais publicados). Agora o 01 diz o nó no aviso da falha nova, a
+  repetição guarda o último nó que falhou (`ml.registrar_falha`), e os avisos da falha que continua e da que voltou o
+  dizem (`ml.vigiar_falhas_e_comandos`); a falha do 21 que está aberta é avisada de novo na primeira rodada do 01 depois
+  da publicação, já com o nó. Só o nome do nó, nunca a mensagem do erro (DEC-039). Com o nó, o conserto do 21 vem no PR
+  seguinte; até lá, a missão 6 fica pausada.
+
 ## DEC-233 — Como a Revisora entrou
 
-03/12/2026. As escolhas do Claude no PR 4 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
+**Substituída pela DEC-235 e de volta pela DEC-236:** a Revisora saiu e voltou no mesmo dia.
+
+04/12/2026. As escolhas do Claude no PR 4 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
 plano e a DEC-215 não diziam como. O Jean corrige qualquer uma por PR (travado).
 - **Onde ela fica:** o workflow 24, chamado pelo 21 para **toda resposta que a IA escreve a um contato** (a conversa,
   o retorno e o lembrete), depois do acabamento e das conferências de sempre e antes da fila. O que a IA não escreve
@@ -374,6 +457,8 @@ interesse (LGPD, art. 7º, IX, e art. 10).
 
 ## DEC-215 — O conjunto de testes da Revisora
 
+**Substituída pela DEC-235 e de volta pela DEC-236:** a Revisora e o conjunto de testes dela saíram e voltaram.
+
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 11). Cerca de 30 casos, preparados e marcados pelo
 Claude, **reescritos** a partir dos erros vistos na madeireira e em Blumenau (a pergunta repetida, as duas perguntas
 na mesma mensagem, o final de IA), **nunca uma conversa copiada**, com empresas e pessoas inventadas; o
@@ -629,7 +714,7 @@ disse com quem eram as propostas comerciais e passou o número da pessoa, e ela 
   não saiu (retida ou descartada) não sai sozinha; na iniciativa dela, se a pessoa responder à primeira, ou se a
   primeira saiu há mais de 2 horas, a segunda fica de fora. Na fila, a parte cuja primeira já saiu vem na frente,
   para não ficar atrás das aberturas que esperam o ritmo.
-- **A abertura da prospecção em duas:** quando a abertura a frio tem quebra de linha, ela sai em duas mensagens, a
+- **A abertura da prospecção em duas** (substituída pela DEC-234: a abertura sai inteira, num balão só)**:** quando a abertura a frio tem quebra de linha, ela sai em duas mensagens, a
   apresentação (a primeira linha) e o resto, com o intervalo de pessoa entre elas (`ml.separar_abertura`). A abertura
   numa linha só sai inteira. A segunda parte não conta no ritmo nem espera a janela: ela continua a primeira.
 - **O que não sai na janela:** a abertura que não coube na janela de hoje já fica na fila e sai no começo da próxima

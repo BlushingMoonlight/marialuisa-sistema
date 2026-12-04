@@ -157,10 +157,10 @@ flowchart TD
   segura é conferida de novo a cada minuto (DEC-229).
 - Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, que nunca vai a quem
   disse não (DEC-104).
-- **A abertura em duas** (DEC-195): a abertura com quebra de linha sai em duas mensagens, a apresentação e o resto,
-  com um intervalo de pessoa entre elas. Só a primeira conta no ritmo e espera a janela; a segunda continua a primeira.
-  Se a empresa responder à apresentação antes da segunda sair, a segunda fica de fora, e a resposta vai à IA, como
-  sempre.
+- **A abertura inteira** (DEC-234, no lugar da abertura em duas da DEC-195): a abertura sai como o Jean aprovou, num
+  balão só, com a saudação e a pergunta, também quando tem quebra de linha. Separada, a empresa respondia à saudação
+  antes de a pergunta sair, e a pergunta ficava de fora (a missão 6, em 04/12/2026). Quem ficou com a abertura cortada
+  antes do conserto recebe a pergunta na primeira resposta dela, uma vez, sem a saudação de novo.
 - **O que não sai na janela** fica na fila e sai no começo da próxima janela. Se a missão acaba com alguém sem a
   primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica sabendo: no encerrar, na
   resposta; no ritmo que parou, pelo aviso "Alguém ficou sem a primeira mensagem", uma vez por missão (DEC-195). Ela
@@ -232,7 +232,7 @@ flowchart TD
     CRM --> LO[("Na mesma missão, com a primeira mensagem num lote que espera o ok")]
     LO --> AV["Aviso ao Jean, na hora: quem indicou, o nome, o papel, o final do número e a mensagem"]
     AV --> J{"O Jean aprova o lote?"}
-    J -->|"aprova"| SAI["Sai na janela e no ritmo da missão, em duas mensagens"]
+    J -->|"aprova"| SAI["Sai na janela e no ritmo da missão, numa mensagem só"]
     J -->|"recusa"| FORA["A pessoa sai da missão; nada sai"]
   ```
 
