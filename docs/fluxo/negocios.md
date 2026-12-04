@@ -33,12 +33,6 @@ não decide a estratégia.
   cadastro): a conversa é a mesma, só o papel muda, e a passagem fica registrada;
 - o Jean pergunta qualquer coisa de qualquer papel, no Projeto ou pelo WhatsApp.
 
-
-**Nada vaza de um papel para outro** (trava 82): cada conversa tem uma marca e um papel; o pedido à IA leva só o manual
-daquele papel e o conhecimento daquela marca; as leituras do banco para a IA filtram pela marca e pelo papel; o papel
-4 entrega o lead ao papel 2 ou 3 da mesma marca quando a pessoa vira lead, na mesma conversa, com a passagem
-registrada; o Jean pergunta qualquer coisa de qualquer papel.
-
 ### 1.2 O jeito de cada empresa
 
 O jeito fica no arquivo padrão de cada negócio (`maria/conhecimento.md`, parte "O jeito", no modelo
@@ -62,10 +56,9 @@ quiser (DEC-252, que vale também no papel 4).
 | --- | --- |
 | O caminho | entender o consultório → o link de contratar → os 7 dias grátis; a reunião só se a pessoa quiser |
 | O que perguntar | no máximo 2: se atende sozinho ou com equipe; que agenda usa hoje |
-| O tom | WhatsApp, o da decisão 13 |
+| O tom | WhatsApp, o da decisão 13 do plano (DEC-246) |
 | Quando levar à reunião | quando a pessoa pedir, ou travar duas vezes no mesmo ponto (a dúvida que não se resolve por mensagem) |
 | O que nunca | as palavras proibidas do CFM, promessa de resultado, preço fora da tabela, desconto (é do Jean) |
-
 
 ### 1.3 Os touch points do Jean
 
@@ -92,7 +85,6 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
 | `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
-
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
 
@@ -135,13 +127,6 @@ workflow, o nó, o tipo e a hora (como o aviso de falha de hoje, DEC-039).
 **e-mail**, que é o canal de reserva de hoje (DEC-046), porque com o número fora o WhatsApp dela não manda nada. Hoje
 esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_ar`, DEC-172).
 
-
-**Todo aviso de negócio tem três coisas:** de que empresa e de quem é (o primeiro nome e o final do número); a frase da
-pessoa, marcada como texto de terceiro; e o que o Jean decide, com o jeito de responder (trava 76). O problema técnico
-vai a um **registro técnico**: uma Issue por problema neste repositório, com a etiqueta "registro técnico", sem dado de
-terceiro (trava 86); até a última fase, quem lê é o orquestrador. A única exceção técnica que chega ao Jean é o número
-dela fora do ar, por e-mail, porque só ele resolve (DEC-172).
-
 ### 1.5 A API
 
 Os negócios falam com a Maria só pela API dela, de servidor para servidor, com uma chave por negócio; a marca vem da
@@ -171,7 +156,6 @@ Em cada fluxo: o que entra, o que sai e o que é gravado. "Marca" é o negócio,
 no site (a caixa de consentimento, o chat) é desenhado no redesenho de cada site, pelo método de lá.
 
 ### 3.1 A ficha (cadastro do RXSync, pedido de demonstração do RXSync, formulário da AVX)
-
 
 ```mermaid
 flowchart TD
@@ -218,7 +202,6 @@ de qual assunto a pessoa está falando.
 
 ### 3.2 O mini teste do RXSync
 
-
 O mini teste fica aberto, sem pedir nada antes. O telefone já é pedido hoje; o plano acrescenta a caixa de
 consentimento ao lado dele, desmarcada, com o nome da RXSync.
 
@@ -234,7 +217,6 @@ flowchart TD
 ```
 
 ### 3.3 O chat do site do RXSync
-
 
 O chat do site vira uma entrada curta: a dúvida, o nome, o WhatsApp e a caixa de consentimento. A resposta vem da
 Maria, no WhatsApp. Na AVX, não há chat por enquanto (DEC-247).
@@ -257,7 +239,6 @@ hoje:** pelo código, a primeira mensagem a quem nunca escreveu para ela é inic
 `ml.e_resposta`). O PR 3 trata o `chat.iniciado` como pedido da pessoa, com a hora gravada.
 
 ### 3.4 A pergunta que ela não sabe e a resposta do Jean
-
 
 ```mermaid
 flowchart TD
@@ -295,7 +276,6 @@ Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta p
 
 ### 3.5 A mensagem que a revisora segurou
 
-
 ```mermaid
 flowchart TD
   A[a resposta não passa na revisora, nem depois de 2 reescritas] --> B[sai à pessoa uma espera curta da lista fixa]
@@ -311,7 +291,6 @@ flowchart TD
 A espera curta é texto fixo e passa na revisora de código como qualquer mensagem.
 
 ### 3.6 A retomada de quem parou no meio
-
 
 Vale para **todos** que pararam no meio e deixaram telefone, com ou sem a caixa marcada (DEC-247). São dois gatilhos:
 
@@ -338,7 +317,6 @@ Os horários caem na janela do contato (trava 2), e os três contatos ficam dent
 todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
 
 ### 3.7 As clínicas do RXSync, depois da ficha (fila, 1j)
-
 
 Cada caso é um tipo de evento a mais na mesma API e um touch point. Quem recebe a mensagem é o dono da clínica, no
 WhatsApp que ele deu no cadastro para falar com a RXSync, **nunca** o número que a assistente da clínica atende. Nenhuma
@@ -370,7 +348,6 @@ flowchart TD
 
 ### 3.8 A AVX: a ficha que vira concierge e reunião, e o orçamento a fornecedores
 
-
 ```mermaid
 flowchart TD
   A[formulario.enviado da AVX] --> B[aviso ao Jean: quem, cidade, o que escreveu]
@@ -389,7 +366,6 @@ pelo comando de hoje, com o briefing. O tipo `orcamento.pedido` da API fica pron
 da AVX tiver a ficha técnica e mandar a lista de equipamentos sozinho.
 
 ### 3.9 A troca do número
-
 
 ```mermaid
 flowchart TD
@@ -411,7 +387,6 @@ mesmo motivo. O histórico não muda: ele mora no banco `ml`.
 
 ### 3.10 Os resumos
 
-
 | Resumo | Quando | O que tem |
 | --- | --- | --- |
 | Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
@@ -423,12 +398,10 @@ está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
 
 ### 3.11 Quem quer reunião
 
-
 Em qualquer papel, quem quer a reunião recebe dois horários da agenda de reunião (o workflow 55, por marca), em dias
 diferentes e nunca no mesmo dia. Marcada, o Jean recebe no WhatsApp a reunião e o resumo do que a pessoa disse.
 
 ### 3.12 O painel da TV
-
 
 O painel da TV (o `marialuisa-painel`, DEC-219 e DEC-220) mostra tudo isso **em números**, por empresa e por função:
 
@@ -443,7 +416,6 @@ Nunca o texto de uma conversa, nome ou número: a TV fica à vista (trava 70). O
 leitura só de totais, lida pelo usuário próprio do painel.
 
 ### 3.13 As melhorias que ela pede e a rodada diária do Claude Code (a última fase)
-
 
 ```mermaid
 flowchart TD
@@ -485,7 +457,6 @@ flowchart TD
   a rodada confere o "pode" gravado no banco dela, não só a etiqueta.
 
 ### 3.14 O programa de indicação do RXSync (DEC-249)
-
 
 A decisão do Jean:
 - **Quem indica** ganha **1 mês grátis** quando o indicado passa pelo teste grátis e paga a primeira mensalidade. Os

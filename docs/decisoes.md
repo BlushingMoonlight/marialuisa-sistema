@@ -47,16 +47,18 @@ em até 10 minutos, por PR travado (os freios estão em `scripts/travados.json`)
 da Maria o link oficial na hora, com o preço público (DEC-131), sem esperar o Jean; a reunião com o Jean só se a pessoa
 quiser. O Jean fica sabendo pelo aviso de lead, sem pausar o contato. Na AVX, nada muda: o interessado vai à reunião
 com o Jean (DEC-213). O desconto, a exceção e o valor final continuam do Jean (DEC-002). O pedido de LGPD, o risco de
-bloqueio e a exceção sem saída continuam escalando e pausando (DEC-212, trava 69). Entra no PR 4 do plano, com o jeito
-de cada empresa no pedido da Maria e a conferência da Supervisora; até lá, vale a DEC-212 como está.
+bloqueio e a exceção sem saída continuam escalando e pausando (DEC-212, trava 69). O plano não diz em que PR: a
+escolha é pôr no PR 4, com o jeito de cada empresa no pedido da Maria. Muda o que é travado: a `ml.supervisao`, a
+trava 69 e o manual da Supervisora ("Escale sempre: o interessado quente"), num PR com "Travado" no título; até lá,
+vale a DEC-212 como está.
 
 ## DEC-251 — A Pesquisadora lê a página do site da empresa
 
 04/12/2026. Resposta do Jean à Q-113, que substitui em parte a DEC-240 (só o Maps). Antes da abordagem, a Pesquisadora
-lê também a página do site que a empresa publicou no lugar dela no Maps, só a primeira página e só os fatos da empresa
-(o que faz, para quem, onde atende). O código tira antes o nome de pessoa, o depoimento de paciente ou cliente e o que
-não for da empresa, e o texto vai à IA marcado como texto de terceiro (travas 23 e 68); a ficha continua guardando só o
-fato com o link de onde veio. Entra num PR próprio, depois da onda 1 (a ordem fica com o orquestrador); até lá, a
+lê também o site que a empresa publicou no lugar dela no Maps. O código tira antes o nome de pessoa e o depoimento de
+paciente ou cliente (o que a Q-113 já dizia), e o texto vai à IA marcado como texto de terceiro (travas 23 e 68); a
+ficha continua guardando só o fato com o link de onde veio. Até onde ela lê (quantas páginas, que fatos) é a Q-130. O
+PR que a constrói não está na seção 10 do plano: a ordem fica com o orquestrador, e a trava 68 muda nele; até lá, a
 Pesquisadora lê só o Maps.
 
 ## DEC-250 — A cópia diária não para pela publicação que uma verde cobriu

@@ -10,11 +10,16 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-130**.
+Próximo número livre: **Q-131**.
 
 ## Em aberto
 
-Nenhuma.
+### Q-130 — Até onde a Pesquisadora lê o site da empresa
+
+**De onde veio:** [`decisoes.md`](decisoes.md) (DEC-251). O Jean disse que ela lê o site antes da abordagem; não disse quanto.
+
+**Sugestão:** só a primeira página e só os fatos da empresa (o que faz, para quem, onde atende), com o nome de pessoa e o
+depoimento tirados pelo código. Menos texto de terceiro na IA e menos chance de injeção.
 
 ## Respondidas
 

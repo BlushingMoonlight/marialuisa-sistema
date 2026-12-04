@@ -31,8 +31,8 @@ escrita). O que muda:
 - **Não há clientes nem planos dela.** Quem manda é só o Jean; os negócios dele são os "contratantes". Quem ela
   contata (fornecedores, leads, as clínicas clientes do RXSync, quem preenche a ficha de um site) são terceiros: os
   dados deles nunca entram no repositório.
-- **Os quatro papéis não se misturam** (trava 82): cada conversa tem uma marca e um papel; o pedido à IA leva só o
-  manual daquele papel e o conhecimento daquela marca. O fluxo dos negócios está em
+- **Os quatro papéis não se misturam** (trava 82, a construir nos PRs 3 e 4 do plano): cada conversa passa a ter uma
+  marca e um papel, e o pedido à IA leva só o manual daquele papel e o conhecimento daquela marca. O fluxo dos negócios está em
   [`docs/fluxo/negocios.md`](docs/fluxo/negocios.md), e o plano, com a ordem dos PRs, em
   [`docs/planos/maria-funcionaria.md`](docs/planos/maria-funcionaria.md) (seção 10). Cada parte entra **desligada** e
   só liga pelo touch point dela (trava 87).
@@ -40,8 +40,9 @@ escrita). O que muda:
   servidor para servidor, com uma chave por negócio, e a marca vem da chave (trava 71). O código dela nunca vai para os
   repositórios dos negócios; lá fica só o arquivo padrão `maria/conhecimento.md` (o modelo é o
   `templates/maria-conhecimento.md` do `saas-standards`). A API fica na faixa 90 a 99 do n8n e **não é MCP**.
-- **Avisos:** o que é de negócio vai ao WhatsApp do Jean, com a frase da pessoa e o que decidir (trava 76); o que é
-  técnico nunca: vai ao registro técnico, uma Issue com a etiqueta "registro técnico" (trava 83).
+- **Avisos:** a partir do PR 5 do plano, o que é de negócio vai ao WhatsApp do Jean, com a frase da pessoa e o que
+  decidir (trava 76), e o que é técnico vai ao registro técnico, uma Issue com a etiqueta "registro técnico" (trava
+  83); até lá, vale a DEC-039 (a falha também vai ao WhatsApp do Jean).
 - **Não há tela própria.** A "interface" é a conversa no Projeto e as mensagens no WhatsApp; o fluxograma conta as
   mensagens do Jean no Projeto no lugar dos toques. A exceção é o painel de TV (DEC-219): só para olhar, sem nada para
   tocar, lendo só os totais (trava 70); o ADR 0004 muda pelo orquestrador antes do PR dele.
@@ -49,7 +50,8 @@ escrita). O que muda:
   comandos (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos, "Números que ela não
   responde", mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião, atualizar o CRM, liberar contato, pausar e retomar o "bora trabalhar", mudar verba e meta, aprovar e vetar o plano e trocar modelo; DEC-028, DEC-060, DEC-094,
   DEC-111, DEC-114, DEC-142, DEC-185, DEC-202, DEC-227, DEC-242, DEC-243, DEC-244), nos workflows 10 a 16, 19, 50, 54, 55, 60, 73, 74, 77 e 79, os
-  únicos com "Available in MCP". O conector "n8n Maria Luísa" não mostra cada comando pelo nome: tem as ferramentas
+  únicos com "Available in MCP". O ADR 0014 acrescenta 4 (mudar um touch point, trocar o número, responder a uma
+  pergunta e desfazer a última), que entram nos PRs 3, 5 e 7 do plano. O conector "n8n Maria Luísa" não mostra cada comando pelo nome: tem as ferramentas
   gerais do n8n, e os comandos passam pelo `execute_workflow`. E a leitura do Projeto, o
   workflow 18, num conector só de leitura (DEC-066). A lista só muda por PR. **As ferramentas de escrita do conector ficam desligadas** nas permissões do app do Claude (criar, editar,
   publicar, despublicar, arquivar, restaurar versão, testar, pin data e as tabelas de dados); ficam a leitura e o
