@@ -41,14 +41,16 @@ caso('a regra fica no banco: cada porta chama só a sua função', () => {
 
 caso('o 90: o SHA-256 da chave (nunca a chave), o tamanho e o telefone só com dígitos', () => {
   const corpo = { versao: 1, tipo: 'formulario.enviado', pessoa: { telefone: '5511934560' + '981', nome: 'Pessoa Inventada' } };
-  const r = rodar(w90, 'Conferir o pedido', { headers: { 'x-ml-chave': ' chave-inventada ' }, body: corpo })[0].json;
-  assert.equal(r.chave_hash, sha('chave-inventada'));
-  assert.ok(!JSON.stringify(r).includes('chave-inventada'));
+  const r = rodar(w90, 'Conferir o pedido', { headers: { 'x-ml-chave': ' chave-inventada-com-mais-de-32-letras ' }, body: corpo })[0].json;
+  assert.equal(r.chave_hash, sha('chave-inventada-com-mais-de-32-letras'));
+  assert.ok(!JSON.stringify(r).includes('chave-inventada-com'));
   assert.equal(r.tamanho, Buffer.byteLength(JSON.stringify(corpo)));
   assert.equal(r.telefone, '5511934560' + '981');
   const s = rodar(w90, 'Conferir o pedido', { headers: {}, body: { pessoa: { telefone: '+55 (11) 9' } } })[0].json;
   assert.equal(s.chave_hash, ''); assert.equal(s.telefone, '');
   assert.equal(rodar(w90, 'Conferir o pedido', { headers: {}, body: undefined })[0].json.corpo, 'null');
+  assert.equal(rodar(w90, 'Conferir o pedido', { headers: { 'x-ml-chave': 'curta' }, body: {} })[0].json.chave_hash, '', 'a chave curta');
+  assert.ok(!rodar(w90, 'Conferir o pedido', { headers: {}, body: { dados: { m: 'a\u0000b' } } })[0].json.corpo.includes('\\u0000'), 'o caractere nulo');
 });
 
 caso('o 90 e o 92: o HMAC do número normalizado, com a chave do servidor', () => {

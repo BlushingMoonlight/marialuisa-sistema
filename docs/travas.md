@@ -20,7 +20,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | # | Regra | Onde vive | Fase |
 | --- | --- | --- | --- |
 | 1 | Opt-out na hora e para sempre (com os negócios, para todas as marcas, trava 73) | n8n, banco | 2 |
-| 2 | O horário do Jean e o do contato (o `chat.iniciado` do site vale como pedido da pessoa, no PR 3 do plano dos negócios) | n8n, banco | 2 |
+| 2 | O horário do Jean e o do contato (o `chat.iniciado` do site vale como pedido da pessoa, no PR que constrói o trabalho dele, do plano dos negócios) | n8n, banco | 2 |
 | 3 | Nunca fechar, aceitar valor nem pagar | n8n | 2 |
 | 4 | Nada do Jean até alguém perguntar; nunca inventar | n8n, banco, Git | 2 |
 | 5 | Não negar ser IA a quem pergunta | n8n, Git | 2 |
@@ -199,7 +199,7 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que roda os 17 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+`execute_workflow`, que roda os 18 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
 leitura, com as 5 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
@@ -251,14 +251,14 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16, o 19, o 50, o 54, o 55, o 60, o 73, o 74, o 77 e o 79 (os 17 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
-o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-241; o 74, "pausar e retomar o bora trabalhar" e "mudar verba e meta", DEC-242; o 77, "aprovar e vetar o plano", DEC-243; o 79, "trocar modelo", DEC-244; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
+workflows 10 a 16, o 19, o 50, o 54, o 55, o 60, o 73, o 74, o 77, o 79 e o 81 (os 18 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
+o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-241; o 74, "pausar e retomar o bora trabalhar" e "mudar verba e meta", DEC-242; o 77, "aprovar e vetar o plano", DEC-243; o 79, "trocar modelo", DEC-244; o 81, "mudar um touch point", ADR 0014, DEC-256; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só cinco
 ferramentas (as três leituras, a do CRM com a DEC-185, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
 os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
-"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 17 comandos, e que o
+"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 18 comandos, e que o
 conector da leitura tem só as 5 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 

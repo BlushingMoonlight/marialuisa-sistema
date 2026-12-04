@@ -691,12 +691,13 @@ do ADR 0009.
 
 - Uma chave por negócio para eventos e consulta, e outra só para o conhecimento (a do conhecimento fica nos segredos do
   GitHub do negócio; a dos eventos, no n8n do negócio). Cabeçalho `x-ml-chave`.
-- O banco guarda só o HMAC da chave, com a marca, o papel e o que ela pode (`eventos`, `conhecimento`, `consulta`).
+- O banco guarda só o SHA-256 da chave (com pelo menos 32 caracteres), com a marca e o que ela pode (`eventos`,
+  `conhecimento`, `consulta`); o papel vem da conversa, não da chave (DEC-256, que trocou o HMAC pelo SHA-256).
 - **A marca vem da chave.** Um campo `marca` no corpo é recusado (400). Uma chave nunca lê nem escreve outra marca.
 - Uma marca de teste (`teste`) existe desde o primeiro PR, para ligar tudo antes de valer.
 - Limite por chave: 60 eventos por minuto; corpo até 16 KB (o conhecimento, até 512 KB).
-- **Troca de chave:** a nova convive com a antiga por até 7 dias; a troca é um SQL por PR (só o HMAC entra no
-  repositório), e o valor vai do Jean ao n8n do negócio e aos segredos do GitHub, nunca pelo chat.
+- **Troca de chave:** a nova convive com a antiga por até 7 dias; a troca é um SQL por PR (só o SHA-256 entra no
+  repositório, DEC-256), e o valor vai do Jean ao n8n do negócio e aos segredos do GitHub, nunca pelo chat.
 
 ### 8.3 O envelope do evento
 

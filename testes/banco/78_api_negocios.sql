@@ -59,7 +59,7 @@ BEGIN
   ASSERT ml.mudar_touch_point('{"acao": "trocar", "nome": "teste.eventos"}')->>'motivo' = 'acao_invalida', 'a ação';
   ASSERT ml.mudar_touch_point('{"acao": "desligar", "nome": "teste.eventos"}')->>'motivo' = 'nada_muda', 'nada muda';
   r := ml.mudar_touch_point('{"acao": "ver"}');
-  ASSERT jsonb_array_length(r->'painel') >= 30 AND r->'painel'->0->>'nome' = 'geral.parar_tudo', 'o painel: ' || left(r::text, 200);
+  ASSERT jsonb_array_length(r->'touch_points') >= 30 AND r->'touch_points'->0->>'nome' = 'geral.parar_tudo', 'o painel: ' || left(r::text, 200);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.touch_points WHERE construido AND ligado AND nome NOT LIKE '%.tudo'), 'só o "tudo" nasce ligado';
 
   -- Ligado: guarda inteiro e o 93 registra; o "tudo" e o "parar tudo" param.
@@ -121,12 +121,23 @@ BEGIN
   VALUES (mj, 'empresa', 'Fornecedor Inventado', tel, h, 'pesquisa', 'teste', 'teste', false) RETURNING id INTO kj;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k, h, 'entrada', 'da marca de teste', 'texto', 'recebida'),
     (kj, h, 'entrada', 'do Jean', 'texto', 'recebida');
+  -- O CRM da marca (a relação de venda dela e a linha do tempo) sai; o do Jean fica.
+  INSERT INTO ml.tipos_crm (chave, nome, negocio, funil, retornos, fica_de_fora) VALUES ('venda_teste', 'Venda de teste', 'teste', true, false, false)
+  ON CONFLICT ON CONSTRAINT tipos_crm_pkey DO NOTHING;
+  INSERT INTO ml.relacoes (pessoa_id, tipo, contato_id) SELECT pessoa_id, 'venda_teste', k FROM ml.contatos WHERE id = k;
+  INSERT INTO ml.atividades (pessoa_id, missao_id, quem, tipo, texto) SELECT pessoa_id, m, 'ela', 'etapa', 'inventado' FROM ml.contatos WHERE id = k;
+  INSERT INTO ml.atividades (pessoa_id, missao_id, quem, tipo, texto) SELECT pessoa_id, mj, 'ela', 'cotou', 'do Jean' FROM ml.contatos WHERE id = kj;
   PERFORM ml.api_receber_evento(chave, jsonb_build_object('versao', 1, 'evento_id', '0b7e1c2a-9d1f-4c55-8c1e-0000000000bb', 'tipo', 'pessoa.esquecer',
                                                   'ocorrido_em', '2026-12-04T15:00:00Z', 'pessoa', jsonb_build_object('telefone', tel)), 200, h);
   PERFORM ml.api_trabalhar_eventos();
   ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '0b7e1c2a-9d1f-4c55-8c1e-0000000000bb') = 'esquecido_na_marca', 'só na marca';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE id = k), 'o contato da marca saiu';
   ASSERT EXISTS (SELECT 1 FROM ml.contatos WHERE id = kj) AND EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = kj), 'o do Jean ficou';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.relacoes WHERE tipo = 'venda_teste') AND NOT EXISTS (SELECT 1 FROM ml.atividades WHERE missao_id = m), 'o CRM da marca saiu';
+  ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE missao_id = mj), 'o CRM do Jean ficou';
+
+  -- O painel na leitura do Projeto.
+  ASSERT jsonb_array_length(ml.ler_estado()->'empresa'->'painel'->'touch_points') >= 30, 'o painel na Ler estado';
 
   -- O conhecimento: os marcadores, nada de R$, um assunto por resposta; a versão de antes fica.
   ASSERT ml.api_publicar_conhecimento(chave, '{}', 10)->'codigo' = '401', 'a chave dos eventos não publica';
@@ -137,7 +148,12 @@ BEGIN
   ASSERT ml.api_publicar_conhecimento(chave_con, jsonb_build_object('versao_modelo', 1, 'commit', 'abc1235', 'arquivo', replace(arq, 'Como funciona', 'Quanto custa'), 'precos', '{"essencial.mensal": 0}'::jsonb), 400)->'corpo'->>'motivo' = 'assunto_repetido', 'o assunto repetido';
   ASSERT ml.api_publicar_conhecimento(chave_con, jsonb_build_object('versao_modelo', 1, 'commit', 'abc1236', 'arquivo', arq, 'precos', '{"essencial.mensal": 0}'::jsonb, 'marca', 'avx'), 400)->'corpo'->>'campo' = 'marca', 'a marca no corpo';
   PERFORM ml.api_publicar_conhecimento(chave_con, jsonb_build_object('versao_modelo', 1, 'commit', 'abc1237', 'arquivo', arq, 'precos', '{"essencial.mensal": 0}'::jsonb), 400);
-  ASSERT (SELECT count(*) FROM ml.conhecimento WHERE marca = 'teste') = 2 AND (SELECT commit_git FROM ml.conhecimento WHERE marca = 'teste' AND atual) = 'abc1237', 'a de antes fica';
+  -- O modelo inteiro da seção 9 do plano: as seções depois de "As respostas" não contam, e "desconto" pode estar em
+  -- "O que ela nunca diz".
+  r := ml.api_publicar_conhecimento(chave_con, jsonb_build_object('versao_modelo', 1, 'commit', 'abc1238', 'precos', '{"essencial.mensal": 0}'::jsonb,
+    'arquivo', arq || E'## Os modelos de mensagem\n### cobranca-atrasada\n- risco: alto\n- texto: inventado\n## O que ela nunca diz\n- desconto\n'), 400);
+  ASSERT r->'codigo' = '200' AND (r->'corpo'->>'respostas')::int = 2, 'o modelo inteiro: ' || r::text;
+  ASSERT (SELECT count(*) FROM ml.conhecimento WHERE marca = 'teste') = 3 AND (SELECT commit_git FROM ml.conhecimento WHERE marca = 'teste' AND atual) = 'abc1238', 'a de antes fica';
 END
 $t$;
 ROLLBACK;
