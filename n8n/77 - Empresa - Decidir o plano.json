@@ -14,7 +14,7 @@
       "parameters": {
         "width": 520,
         "height": 340,
-        "content": "## Decidir o plano (comando 77)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (os comandos \"aprovar plano\" e \"vetar plano\" da lista fechada do ADR 0009; DEC-209, DEC-240):\n\n- **aprovar:** só a proposta das 4 primeiras semanas; ela passa a valer, com a meta que a Diretora propôs;\n- **vetar:** a proposta ou o plano que vale; nenhum lote novo sai até o próximo plano, que a Diretora escreve depois de 6 horas.\n\nA ml.decidir_plano confere no banco e recusa com um motivo fixo; nunca manda mensagem."
+        "content": "## Decidir o plano (comando 77)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (os comandos \"aprovar plano\" e \"vetar plano\" da lista fechada do ADR 0009; DEC-209, DEC-243):\n\n- **aprovar:** só a proposta das 4 primeiras semanas; ela passa a valer, com a meta que a Diretora propôs;\n- **vetar:** a proposta ou o plano que vale; nenhum lote novo sai até o próximo plano, que a Diretora escreve depois de 6 horas.\n\nA ml.decidir_plano confere no banco e recusa com um motivo fixo; nunca manda mensagem."
       }
     },
     {
@@ -43,7 +43,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// O pedido do Projeto: só a ação e o número do plano; o resto sai. A regra fica no banco (DEC-209, DEC-240).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : (typeof v === 'number' ? String(v).slice(0, n) : ''));\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nreturn [{ json: { pedido: JSON.stringify({ acao: texto(b.acao, 10), plano: texto(b.plano, 18) }) } }];\n"
+        "jsCode": "// O pedido do Projeto: só a ação e o número do plano; o resto sai. A regra fica no banco (DEC-209, DEC-243).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : (typeof v === 'number' ? String(v).slice(0, n) : ''));\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nreturn [{ json: { pedido: JSON.stringify({ acao: texto(b.acao, 10), plano: texto(b.plano, 18) }) } }];\n"
       }
     },
     {

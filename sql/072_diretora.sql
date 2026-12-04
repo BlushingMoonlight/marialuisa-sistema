@@ -1,4 +1,4 @@
--- 069_diretora.sql — A Diretora e o trabalho do dia (DEC-207 a DEC-210, DEC-222, DEC-240; trava 60): o plano da semana,
+-- 072_diretora.sql — A Diretora e o trabalho do dia (DEC-207 a DEC-210, DEC-222, DEC-243; trava 60): o plano da semana,
 -- conferido com a cerca pelo banco; o "aprovar plano" e o "vetar plano" (o 77); o lote do dia de cada frente, dentro
 -- da cerca ligada; e o relatório do dia ao Jean.
 --
@@ -30,14 +30,14 @@ SET LOCAL statement_timeout = '60s';
 
 -- ---------- O termo da busca de cada nicho ----------
 ALTER TABLE ml.testes_li ADD COLUMN IF NOT EXISTS termo text CHECK (termo ~ '^[^[:cntrl:]<>]{2,60}$');
-COMMENT ON COLUMN ml.testes_li.termo IS 'O que a busca do Google Maps procura no nicho (DEC-240).';
+COMMENT ON COLUMN ml.testes_li.termo IS 'O que a busca do Google Maps procura no nicho (DEC-243).';
 UPDATE ml.testes_li SET termo = 'clínica' WHERE nicho = 'clinicas' AND termo IS NULL;
 UPDATE ml.testes_li SET termo = 'escritório de arquitetura' WHERE nicho = 'arquitetura' AND termo IS NULL;
 
 -- ---------- O lead usado ----------
 ALTER TABLE ml.leads ADD COLUMN IF NOT EXISTS missao_id bigint REFERENCES ml.missoes ON DELETE SET NULL;
 ALTER TABLE ml.leads ADD COLUMN IF NOT EXISTS usado_em timestamptz;
-COMMENT ON COLUMN ml.leads.missao_id IS 'A missão da empresa em que o lead entrou (DEC-240).';
+COMMENT ON COLUMN ml.leads.missao_id IS 'A missão da empresa em que o lead entrou (DEC-243).';
 COMMENT ON COLUMN ml.leads.usado_em IS 'Quando o lead foi para um lote (entrando ou ficando de fora pelas conferências): não vai de novo.';
 CREATE INDEX IF NOT EXISTS leads_livres ON ml.leads (negocio, nicho, cidade) WHERE usado_em IS NULL;
 
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS ml.planos (
 CREATE UNIQUE INDEX IF NOT EXISTS planos_um_pedido ON ml.planos ((true)) WHERE estado = 'pedido';
 CREATE UNIQUE INDEX IF NOT EXISTS planos_uma_proposta ON ml.planos ((true)) WHERE estado = 'proposta';
 CREATE UNIQUE INDEX IF NOT EXISTS planos_um_valendo ON ml.planos ((true)) WHERE estado = 'valendo';
-COMMENT ON TABLE  ml.planos IS 'Cada plano da semana da Diretora (DEC-207 a DEC-209, DEC-240): um pedido aberto, uma proposta e um que vale, no máximo.';
+COMMENT ON TABLE  ml.planos IS 'Cada plano da semana da Diretora (DEC-207 a DEC-209, DEC-243): um pedido aberto, uma proposta e um que vale, no máximo.';
 COMMENT ON COLUMN ml.planos.id IS 'O número do plano (o Jean aprova e veta por ele).';
 COMMENT ON COLUMN ml.planos.semana IS 'A semana do "bora trabalhar" (a 1ª começa quando a cerca foi ligada a primeira vez).';
 COMMENT ON COLUMN ml.planos.motivo IS 'Por que foi pedido: a semana nova, um freio que disparou ou o plano anterior vetado ou recusado.';
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS ml.trabalho_dia (
   resultado    text        CHECK (resultado ~ '^[a-z_]{1,40}$'),
   PRIMARY KEY (dia, frente_id)
 );
-COMMENT ON TABLE  ml.trabalho_dia IS 'O que cada frente fez no dia (DEC-210, DEC-240): a pesquisa pedida à Pesquisadora e o lote (um por dia).';
+COMMENT ON TABLE  ml.trabalho_dia IS 'O que cada frente fez no dia (DEC-210, DEC-243): a pesquisa pedida à Pesquisadora e o lote (um por dia).';
 COMMENT ON COLUMN ml.trabalho_dia.dia IS 'O dia, no horário de Brasília.';
 COMMENT ON COLUMN ml.trabalho_dia.frente_id IS 'A frente.';
 COMMENT ON COLUMN ml.trabalho_dia.pesquisa_em IS 'Quando o 78 pediu leads ao 70.';
@@ -142,12 +142,12 @@ AS $fn$
     'mes', round(COALESCE(sum(d.custo_reais), 0), 2))
   FROM d;
 $fn$;
-COMMENT ON FUNCTION ml.gasto_da_empresa() IS 'O gasto de hoje e do mês da empresa de agentes, pelo diário (DEC-206, DEC-240): o que corta o trabalho do dia na verba da cerca.';
+COMMENT ON FUNCTION ml.gasto_da_empresa() IS 'O gasto de hoje e do mês da empresa de agentes, pelo diário (DEC-206, DEC-243): o que corta o trabalho do dia na verba da cerca.';
 REVOKE ALL ON FUNCTION ml.gasto_da_empresa() FROM PUBLIC;
 
 -- O que a Diretora recebe: os totais de cada frente da cerca, só números (DEC-217). As métricas ficam por negócio
 -- (DEC-207): o resultado é a reunião marcada ou mais no CRM (na RXSync, também o ganho, a clínica cadastrada que o Jean
--- marca, DEC-240).
+-- marca, DEC-243).
 CREATE OR REPLACE FUNCTION ml.totais_das_frentes()
 RETURNS jsonb
 LANGUAGE sql STABLE
@@ -176,7 +176,7 @@ AS $fn$
     ) ORDER BY f.id), '[]')
   FROM ml.frentes f WHERE f.estado <> 'fora';
 $fn$;
-COMMENT ON FUNCTION ml.totais_das_frentes() IS 'Workflow 76: os totais de cada frente para a Diretora (DEC-207, DEC-217, DEC-240): contatos, respostas, resultados, pedidos para sair, gasto e leads prontos; nenhuma conversa, nome nem número.';
+COMMENT ON FUNCTION ml.totais_das_frentes() IS 'Workflow 76: os totais de cada frente para a Diretora (DEC-207, DEC-217, DEC-243): contatos, respostas, resultados, pedidos para sair, gasto e leads prontos; nenhuma conversa, nome nem número.';
 REVOKE ALL ON FUNCTION ml.totais_das_frentes() FROM PUBLIC;
 
 -- ---------- O pedido do plano ----------
@@ -224,7 +224,7 @@ BEGIN
   RETURN jsonb_build_object('precisa', false, 'motivo', 'plano_em_dia');
 END
 $fn$;
-COMMENT ON FUNCTION ml.diretora_precisa() IS 'Workflow 76: se a Diretora escreve um plano agora (a semana nova, um freio, o plano vetado ou recusado), com os limites de 6 horas e 4 pedidos por semana (DEC-208, DEC-211, DEC-240).';
+COMMENT ON FUNCTION ml.diretora_precisa() IS 'Workflow 76: se a Diretora escreve um plano agora (a semana nova, um freio, o plano vetado ou recusado), com os limites de 6 horas e 4 pedidos por semana (DEC-208, DEC-211, DEC-243).';
 REVOKE ALL ON FUNCTION ml.diretora_precisa() FROM PUBLIC;
 
 -- Anota o pedido (o lote do Batch, ou o pedido um por um antes do 06). Confere de novo se precisa: duas rodadas ao
@@ -245,7 +245,7 @@ BEGIN
   RETURN v_id;
 END
 $fn$;
-COMMENT ON FUNCTION ml.pedir_plano(text, text, text) IS 'Workflow 76: anota o pedido do plano à Diretora, se ainda precisa (DEC-240).';
+COMMENT ON FUNCTION ml.pedir_plano(text, text, text) IS 'Workflow 76: anota o pedido do plano à Diretora, se ainda precisa (DEC-243).';
 REVOKE ALL ON FUNCTION ml.pedir_plano(text, text, text) FROM PUBLIC;
 
 -- O lote que a Anthropic aceitou para o pedido; sem o id do lote (o Batch recusou), o pedido falha na hora e a
@@ -265,7 +265,7 @@ BEGIN
   RETURN false;
 END
 $fn$;
-COMMENT ON FUNCTION ml.anotar_lote_plano(bigint, text) IS 'Workflow 76: o lote do Batch do pedido do plano; sem ele, o pedido falha (DEC-240).';
+COMMENT ON FUNCTION ml.anotar_lote_plano(bigint, text) IS 'Workflow 76: o lote do Batch do pedido do plano; sem ele, o pedido falha (DEC-243).';
 REVOKE ALL ON FUNCTION ml.anotar_lote_plano(bigint, text) FROM PUBLIC;
 
 -- Os pedidos que estão no Batch; o de mais de 25 horas falha (a Diretora roda de novo depois de 6 horas).
@@ -281,7 +281,7 @@ BEGIN
           FROM ml.planos p WHERE p.estado = 'pedido' AND p.caminho = 'batch' AND p.lote_externo IS NOT NULL);
 END
 $fn$;
-COMMENT ON FUNCTION ml.planos_abertos() IS 'Workflow 76: o plano que está no Batch; o de mais de 25 horas falha (DEC-240).';
+COMMENT ON FUNCTION ml.planos_abertos() IS 'Workflow 76: o plano que está no Batch; o de mais de 25 horas falha (DEC-243).';
 REVOKE ALL ON FUNCTION ml.planos_abertos() FROM PUBLIC;
 
 -- ---------- A conferência do plano com a cerca (DEC-210) ----------
@@ -399,7 +399,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'plano', p_plano, 'estado', v_est);
 END
 $fn$;
-COMMENT ON FUNCTION ml.gravar_plano(bigint, jsonb, boolean) IS 'Workflow 76: confere o plano da Diretora com a cerca (as frentes, as decisões, até 40 contatos por dia, até 2 testes com a variável, a verba da semana dentro da do mês, a data de rever) e grava; nas 4 primeiras semanas como proposta (DEC-208 a DEC-210, DEC-240, trava 60).';
+COMMENT ON FUNCTION ml.gravar_plano(bigint, jsonb, boolean) IS 'Workflow 76: confere o plano da Diretora com a cerca (as frentes, as decisões, até 40 contatos por dia, até 2 testes com a variável, a verba da semana dentro da do mês, a data de rever) e grava; nas 4 primeiras semanas como proposta (DEC-208 a DEC-210, DEC-243, trava 60).';
 REVOKE ALL ON FUNCTION ml.gravar_plano(bigint, jsonb, boolean) FROM PUBLIC;
 
 -- O resultado do Batch: o custo (pela metade, no diário) e o plano conferido.
@@ -420,7 +420,7 @@ BEGIN
   RETURN ml.gravar_plano(p_plano, p_resultado->'plano', COALESCE((p_resultado->>'ok')::boolean, false));
 END
 $fn$;
-COMMENT ON FUNCTION ml.fechar_plano_lote(bigint, jsonb) IS 'Workflow 76: o plano que voltou do Batch, com o custo no diário pela metade do preço (DEC-205, DEC-240, trava 65).';
+COMMENT ON FUNCTION ml.fechar_plano_lote(bigint, jsonb) IS 'Workflow 76: o plano que voltou do Batch, com o custo no diário pela metade do preço (DEC-205, DEC-243, trava 65).';
 REVOKE ALL ON FUNCTION ml.fechar_plano_lote(bigint, jsonb) FROM PUBLIC;
 
 -- Os planos que o Jean ainda não sabe: a proposta (ele aprova ou veta), o que passou a valer (ele pode vetar), o
@@ -434,7 +434,7 @@ AS $fn$
   WHERE p.avisado_em IS NULL AND p.estado IN ('proposta', 'valendo', 'recusado', 'falhou')
   RETURNING p.id, 'plano ' || p.id || ' semana ' || p.semana || ' ' || p.estado || COALESCE(' (' || p.recusa || ')', '');
 $fn$;
-COMMENT ON FUNCTION ml.planos_a_avisar() IS 'Workflow 76: os planos que o Jean ainda não sabe (a proposta, o que vale, o recusado e o que falhou), sem o texto da Diretora (DEC-209, DEC-240).';
+COMMENT ON FUNCTION ml.planos_a_avisar() IS 'Workflow 76: os planos que o Jean ainda não sabe (a proposta, o que vale, o recusado e o que falhou), sem o texto da Diretora (DEC-209, DEC-243).';
 REVOKE ALL ON FUNCTION ml.planos_a_avisar() FROM PUBLIC;
 
 -- ---------- O "aprovar plano" e o "vetar plano" (o 77, DEC-209) ----------
@@ -471,7 +471,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'plano', v_id);
 END
 $fn$;
-COMMENT ON FUNCTION ml.decidir_plano(jsonb) IS 'Workflow 77: o "aprovar plano" (só a proposta, nas 4 primeiras semanas) e o "vetar plano" (a proposta ou o que vale); sem plano valendo, nenhum lote novo sai (DEC-209, DEC-240). Nunca manda mensagem.';
+COMMENT ON FUNCTION ml.decidir_plano(jsonb) IS 'Workflow 77: o "aprovar plano" (só a proposta, nas 4 primeiras semanas) e o "vetar plano" (a proposta ou o que vale); sem plano valendo, nenhum lote novo sai (DEC-209, DEC-243). Nunca manda mensagem.';
 REVOKE ALL ON FUNCTION ml.decidir_plano(jsonb) FROM PUBLIC;
 
 -- ---------- O trabalho do dia (DEC-210) ----------
@@ -484,7 +484,7 @@ AS $fn$
   SELECT x FROM ml.planos p, jsonb_array_elements(p.frentes) x
   WHERE p.estado = 'valendo' AND (x->>'frente')::bigint = p_frente LIMIT 1;
 $fn$;
-COMMENT ON FUNCTION ml.plano_da_frente(bigint) IS 'A linha da frente no plano que vale (DEC-240).';
+COMMENT ON FUNCTION ml.plano_da_frente(bigint) IS 'A linha da frente no plano que vale (DEC-243).';
 REVOKE ALL ON FUNCTION ml.plano_da_frente(bigint) FROM PUBLIC;
 
 -- O que o 78 faz agora em cada frente: pesquisar (pedir leads ao 70, uma vez por dia, e de novo depois de 3 horas se
@@ -536,7 +536,7 @@ BEGIN
   RETURN jsonb_build_object('motivo', NULL, 'frentes', v_out);
 END
 $fn$;
-COMMENT ON FUNCTION ml.frentes_do_dia() IS 'Workflow 78: o que cada frente faz agora (pesquisar, o lote), só com a cerca ligada, a frente ativa no plano que vale, na janela e na verba da cerca (DEC-210, DEC-240, trava 60).';
+COMMENT ON FUNCTION ml.frentes_do_dia() IS 'Workflow 78: o que cada frente faz agora (pesquisar, o lote), só com a cerca ligada, a frente ativa no plano que vale, na janela e na verba da cerca (DEC-210, DEC-243, trava 60).';
 REVOKE ALL ON FUNCTION ml.frentes_do_dia() FROM PUBLIC;
 
 -- O lote do dia de uma frente: uma missão de prospecção nova, pela mesma ml.comando_criar_missao do 10 (as mesmas
@@ -633,7 +633,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'frente', p_frente, 'missao_id', v_mis, 'na_fila', COALESCE((r->>'na_fila')::integer, 0));
 END
 $fn$;
-COMMENT ON FUNCTION ml.lote_do_dia(bigint) IS 'Workflow 78: o lote do dia de uma frente, conferido de novo com a cerca, pela ml.comando_criar_missao (as mesmas conferências do 10), com a abertura aprovada da vez e a missão marcada da empresa (DEC-210, DEC-240, trava 60).';
+COMMENT ON FUNCTION ml.lote_do_dia(bigint) IS 'Workflow 78: o lote do dia de uma frente, conferido de novo com a cerca, pela ml.comando_criar_missao (as mesmas conferências do 10), com a abertura aprovada da vez e a missão marcada da empresa (DEC-210, DEC-243, trava 60).';
 REVOKE ALL ON FUNCTION ml.lote_do_dia(bigint) FROM PUBLIC;
 
 -- O relatório do dia (o 4º passo do dia, DEC-210): depois do fim da janela, uma vez por dia em que alguma frente
@@ -673,7 +673,7 @@ BEGIN
   RETURN v_det;
 END
 $fn$;
-COMMENT ON FUNCTION ml.relatorio_do_dia() IS 'Workflow 78: o relatório do dia, uma vez, depois do fim da janela: por negócio, os contatos novos, as respostas e os resultados de hoje, e o gasto da empresa; só números (DEC-207, DEC-210, DEC-240).';
+COMMENT ON FUNCTION ml.relatorio_do_dia() IS 'Workflow 78: o relatório do dia, uma vez, depois do fim da janela: por negócio, os contatos novos, as respostas e os resultados de hoje, e o gasto da empresa; só números (DEC-207, DEC-210, DEC-243).';
 REVOKE ALL ON FUNCTION ml.relatorio_do_dia() FROM PUBLIC;
 
 -- ---------- A "Ler estado" ----------
@@ -699,5 +699,5 @@ AS $fn$
                      FROM ml.planos p ORDER BY p.id DESC LIMIT 1))
   FROM ml.cerca c WHERE c.id;
 $fn$;
-COMMENT ON FUNCTION ml.cerca_resumo() IS 'A cerca, as frentes, os planos (o que vale e a proposta, com as frases da Diretora marcadas), a semana e o gasto da empresa, para a "Ler estado" (DEC-210, DEC-240): sem texto de conversa nem número.';
+COMMENT ON FUNCTION ml.cerca_resumo() IS 'A cerca, as frentes, os planos (o que vale e a proposta, com as frases da Diretora marcadas), a semana e o gasto da empresa, para a "Ler estado" (DEC-210, DEC-243): sem texto de conversa nem número.';
 REVOKE ALL ON FUNCTION ml.cerca_resumo() FROM PUBLIC;

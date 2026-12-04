@@ -1,4 +1,4 @@
--- 067_supervisora.sql — A Supervisora e as escaladas (DEC-204, DEC-205, DEC-212, DEC-227, DEC-238; travas 59 e 69): a
+-- 070_supervisora.sql — A Supervisora e as escaladas (DEC-204, DEC-205, DEC-212, DEC-227, DEC-241; travas 59 e 69): a
 -- porta antes da Maria, nas conversas da empresa de agentes; a escalada que pausa o contato; e o "liberar contato".
 --
 -- Quem usa: o 21 (antes de chamar a Maria: ml.supervisao; depois da Supervisora: ml.decidir_supervisao), o 72 (a
@@ -25,11 +25,11 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 ALTER TABLE ml.missoes ADD COLUMN IF NOT EXISTS da_empresa boolean NOT NULL DEFAULT false;
-COMMENT ON COLUMN ml.missoes.da_empresa IS 'A missão do "bora trabalhar" (DEC-210, DEC-238): só nela a Supervisora decide as exceções antes da Maria. A Diretora marca (PR 7).';
+COMMENT ON COLUMN ml.missoes.da_empresa IS 'A missão do "bora trabalhar" (DEC-210, DEC-241): só nela a Supervisora decide as exceções antes da Maria. A Diretora marca (PR 7).';
 
 ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS pausado_em timestamptz;
 ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS pausa text CHECK (pausa IN ('supervisora', 'escalada'));
-COMMENT ON COLUMN ml.contatos.pausado_em IS 'Quando o contato foi pausado (DEC-212, DEC-238): nada sai a ele até o Jean liberar.';
+COMMENT ON COLUMN ml.contatos.pausado_em IS 'Quando o contato foi pausado (DEC-212, DEC-241): nada sai a ele até o Jean liberar.';
 COMMENT ON COLUMN ml.contatos.pausa IS 'Quem pausou: a Supervisora (pausar) ou uma escalada (escalar). Vazio: não está pausado.';
 
 CREATE TABLE IF NOT EXISTS ml.escaladas (
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS ml.escaladas (
   usada_em     timestamptz
 );
 CREATE INDEX IF NOT EXISTS escaladas_contato ON ml.escaladas (contato_id, estado);
-COMMENT ON TABLE  ml.escaladas IS 'Cada pausa e cada escalada de um contato (DEC-212, DEC-227, DEC-238, trava 69): o contato espera até o Jean liberar; a orientação dele volta pela Maria uma vez.';
+COMMENT ON TABLE  ml.escaladas IS 'Cada pausa e cada escalada de um contato (DEC-212, DEC-227, DEC-241, trava 69): o contato espera até o Jean liberar; a orientação dele volta pela Maria uma vez.';
 COMMENT ON COLUMN ml.escaladas.id IS 'O número da escalada: o Jean libera por ele ("libera a escalada 4").';
 COMMENT ON COLUMN ml.escaladas.contato_id IS 'O contato pausado.';
 COMMENT ON COLUMN ml.escaladas.mensagem_id IS 'A mensagem do contato que levou à escalada; a Maria responde a ela depois da liberação.';
@@ -80,7 +80,7 @@ AS $fn$
   SELECT NULLIF(left(btrim(regexp_replace(regexp_replace(regexp_replace(COALESCE(p_texto, ''), '[[:cntrl:]]+', ' ', 'g'),
            '[^[:space:]]+@[^[:space:]]+', '[e-mail]', 'g'), '\+?[0-9][0-9 ().-]{7,}[0-9]', '[número]', 'g')), p_max), '');
 $fn$;
-COMMENT ON FUNCTION ml.frase_limpa(text, integer) IS 'Uma frase numa linha, sem e-mail nem número longo, cortada no tamanho (DEC-238).';
+COMMENT ON FUNCTION ml.frase_limpa(text, integer) IS 'Uma frase numa linha, sem e-mail nem número longo, cortada no tamanho (DEC-241).';
 REVOKE ALL ON FUNCTION ml.frase_limpa(text, integer) FROM PUBLIC;
 
 -- Pausa o contato: nada do que está na fila para ele sai (a não ser o que já está saindo agora).
@@ -99,7 +99,7 @@ BEGIN
   RETURN n;
 END
 $fn$;
-COMMENT ON FUNCTION ml.pausar_contato(bigint, text) IS 'Pausa o contato e tira da fila o que ia a ele (DEC-212, DEC-238, trava 69).';
+COMMENT ON FUNCTION ml.pausar_contato(bigint, text) IS 'Pausa o contato e tira da fila o que ia a ele (DEC-212, DEC-241, trava 69).';
 REVOKE ALL ON FUNCTION ml.pausar_contato(bigint, text) FROM PUBLIC;
 
 -- Cria a escalada (ou a pausa) e pausa o contato. O aviso ao Jean sai pelo 30, com o número da escalada.
@@ -132,10 +132,10 @@ BEGIN
     'detalhe', 'escalada ' || v_id || ' ' || regexp_replace(v_apelido, '[^[:alnum:] ._-]', '', 'g') || ' (' || p_tipo || ')');
 END
 $fn$;
-COMMENT ON FUNCTION ml.escalar_contato(bigint, bigint, text, text, text) IS 'Cria a escalada ou a pausa, pausa o contato e anota no diário (DEC-212, DEC-238, trava 69).';
+COMMENT ON FUNCTION ml.escalar_contato(bigint, bigint, text, text, text) IS 'Cria a escalada ou a pausa, pausa o contato e anota no diário (DEC-212, DEC-241, trava 69).';
 REVOKE ALL ON FUNCTION ml.escalar_contato(bigint, bigint, text, text, text) FROM PUBLIC;
 
--- A porta antes da Maria, no 21 (DEC-238). Em qualquer modo: o contato pausado não recebe nada. Na resposta a uma
+-- A porta antes da Maria, no 21 (DEC-241). Em qualquer modo: o contato pausado não recebe nada. Na resposta a uma
 -- mensagem de um contato de uma missão da empresa: o pedido de LGPD vai ao Jean sem passar pela IA (trava 59); o preço,
 -- o desconto, o pagamento, a hostilidade, o risco de bloqueio, o interesse, a instrução no texto do contato e a mensagem
 -- fora do roteiro (longa ou com link) vão à Supervisora; o resto (as respostas comuns) segue para a Maria. A orientação
@@ -218,7 +218,7 @@ BEGIN
     'manual', ml.ler_manual('papel_supervisora'));
 END
 $fn$;
-COMMENT ON FUNCTION ml.supervisao(bigint, bigint, text) IS 'Workflow 21, antes da Maria (DEC-238, travas 59 e 69): o contato pausado não recebe nada; nas missões da empresa, lendo todas as mensagens desde a última dela, a LGPD vai ao Jean sem a IA, o pedido para parar vai à Maria e as exceções vão à Supervisora; a orientação do Jean vai à resposta da mensagem da escalada.';
+COMMENT ON FUNCTION ml.supervisao(bigint, bigint, text) IS 'Workflow 21, antes da Maria (DEC-241, travas 59 e 69): o contato pausado não recebe nada; nas missões da empresa, lendo todas as mensagens desde a última dela, a LGPD vai ao Jean sem a IA, o pedido para parar vai à Maria e as exceções vão à Supervisora; a orientação do Jean vai à resposta da mensagem da escalada.';
 REVOKE ALL ON FUNCTION ml.supervisao(bigint, bigint, text) FROM PUBLIC;
 
 -- A resposta da Supervisora, conferida (trava 59): a saída de uma lista de 3; o que vier fora disso vira escalar; o
@@ -258,7 +258,7 @@ BEGIN
   RETURN ml.escalar_contato(p_contato, p_mensagem, v_saida, v_tipo, p_resposta->>'motivo');
 END
 $fn$;
-COMMENT ON FUNCTION ml.decidir_supervisao(bigint, bigint, jsonb, text[]) IS 'Workflow 21: confere a resposta da Supervisora (3 saídas; fora disso, escalar; os casos do Jean sempre escalam) e pausa ou escala (DEC-212, DEC-238, travas 59 e 69).';
+COMMENT ON FUNCTION ml.decidir_supervisao(bigint, bigint, jsonb, text[]) IS 'Workflow 21: confere a resposta da Supervisora (3 saídas; fora disso, escalar; os casos do Jean sempre escalam) e pausa ou escala (DEC-212, DEC-241, travas 59 e 69).';
 REVOKE ALL ON FUNCTION ml.decidir_supervisao(bigint, bigint, jsonb, text[]) FROM PUBLIC;
 
 -- A resposta do Jean pelo WhatsApp (o 17): vira a ordem que espera o "pode" (DEC-227, trava 29).
@@ -309,7 +309,7 @@ BEGIN
                             'com_orientacao', v_orient IS NOT NULL, 'apelido', ml.apelido_do_contato(e.contato_id));
 END
 $fn$;
-COMMENT ON FUNCTION ml.liberar_contato(bigint, text) IS 'O 13º comando, "liberar contato" (o 73; DEC-227, DEC-238): tira da pausa só aquele contato e guarda a orientação do Jean para a Maria, uma vez.';
+COMMENT ON FUNCTION ml.liberar_contato(bigint, text) IS 'O 13º comando, "liberar contato" (o 73; DEC-227, DEC-241): tira da pausa só aquele contato e guarda a orientação do Jean para a Maria, uma vez.';
 REVOKE ALL ON FUNCTION ml.liberar_contato(bigint, text) FROM PUBLIC;
 
 -- A orientação liberada é gasta quando a resposta da Maria entra na fila (não antes: se a IA falhar, ela continua).
@@ -326,7 +326,7 @@ BEGIN
   RETURN NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.usar_orientacao() IS 'Gatilho: a resposta que entra na fila gasta a orientação liberada do contato (DEC-238).';
+COMMENT ON FUNCTION ml.usar_orientacao() IS 'Gatilho: a resposta que entra na fila gasta a orientação liberada do contato (DEC-241).';
 DROP TRIGGER IF EXISTS usar_orientacao ON ml.mensagens;
 CREATE TRIGGER usar_orientacao AFTER INSERT ON ml.mensagens FOR EACH ROW EXECUTE FUNCTION ml.usar_orientacao();
 
@@ -347,7 +347,7 @@ BEGIN
   RETURN NEW;
 END
 $fn$;
-COMMENT ON FUNCTION ml.fila_do_pausado() IS 'Gatilho: o que entra na fila para o contato pausado fica descartado, menos o recado do Jean (DEC-238, trava 69).';
+COMMENT ON FUNCTION ml.fila_do_pausado() IS 'Gatilho: o que entra na fila para o contato pausado fica descartado, menos o recado do Jean (DEC-241, trava 69).';
 DROP TRIGGER IF EXISTS fila_do_pausado ON ml.mensagens;
 CREATE TRIGGER fila_do_pausado BEFORE INSERT OR UPDATE OF estado ON ml.mensagens FOR EACH ROW EXECUTE FUNCTION ml.fila_do_pausado();
 
@@ -375,7 +375,7 @@ BEGIN
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
   IF m.lote_id IS NOT NULL THEN SELECT * INTO l FROM ml.lotes WHERE id = m.lote_id; END IF;
   IF k.estado = 'saiu' THEN RETURN false; END IF;
-  -- O contato pausado (DEC-238, trava 69): nada sai, nem a mensagem que tinha começado a sair antes da pausa e vai
+  -- O contato pausado (DEC-241, trava 69): nada sai, nem a mensagem que tinha começado a sair antes da pausa e vai
   -- tentar de novo; só o recado do Jean.
   IF k.pausado_em IS NOT NULL AND COALESCE(l.tipo, '') <> 'recado' THEN
     UPDATE ml.mensagens SET estado = 'descartada', motivo = 'contato_pausado' WHERE id = m.id AND estado = 'na_fila';
@@ -400,7 +400,7 @@ BEGIN
   RETURN FOUND;
 END
 $fn$;
-COMMENT ON FUNCTION ml.reservar_envio(bigint) IS 'Workflow 22: reserva a mensagem para o envio, conferindo de novo o parar tudo, o número, o bloqueio, a lista, a missão e a parte 1 (DEC-145); a resposta depois da missão não espera a missão (DEC-178). O contato pausado não recebe nada, menos o recado do Jean (DEC-238).';
+COMMENT ON FUNCTION ml.reservar_envio(bigint) IS 'Workflow 22: reserva a mensagem para o envio, conferindo de novo o parar tudo, o número, o bloqueio, a lista, a missão e a parte 1 (DEC-145); a resposta depois da missão não espera a missão (DEC-178). O contato pausado não recebe nada, menos o recado do Jean (DEC-241).';
 REVOKE ALL ON FUNCTION ml.reservar_envio(bigint) FROM PUBLIC;
 
 -- As escaladas que esperam o Jean, para o Projeto (o 73, no "ver"): o número, o apelido, o tipo, a frase e quando.
@@ -413,5 +413,5 @@ AS $fn$
            'saida', e.saida, 'tipo', e.tipo, 'frase', e.frase, 'desde', e.criada_em) ORDER BY e.id), '[]'::jsonb)
   FROM ml.escaladas e WHERE e.estado = 'esperando';
 $fn$;
-COMMENT ON FUNCTION ml.escaladas_esperando() IS 'Workflow 73 ("ver"): as escaladas que esperam o Jean, sem texto de terceiro (DEC-238).';
+COMMENT ON FUNCTION ml.escaladas_esperando() IS 'Workflow 73 ("ver"): as escaladas que esperam o Jean, sem texto de terceiro (DEC-241).';
 REVOKE ALL ON FUNCTION ml.escaladas_esperando() FROM PUBLIC;

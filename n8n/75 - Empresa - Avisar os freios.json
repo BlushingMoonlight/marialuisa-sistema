@@ -12,7 +12,7 @@
         -240
       ],
       "parameters": {
-        "content": "## Avisar os freios (75)\n\nO freio por dano é conta do banco, não da IA (DEC-211, trava 61): 3 pedidos para sair entre os últimos 50 contatos de uma frente, ou o número fora do ar com a cerca ligada, param a frente na hora, pelos gatilhos da ml.bloqueios e da ml.estado_geral (sql/068). Este workflow só avisa: a cada minuto, a ml.freios_a_avisar devolve as frentes freadas que o Jean ainda não sabe, e o 30 manda o aviso \"freio\" na hora, sempre (como o número caiu). A frente só volta pelo 74, com o \"retomar_frente\".",
+        "content": "## Avisar os freios (75)\n\nO freio por dano é conta do banco, não da IA (DEC-211, trava 61): 3 pedidos para sair entre os últimos 50 contatos de uma frente, ou o número fora do ar com a cerca ligada, param a frente na hora, pelos gatilhos da ml.bloqueios e da ml.estado_geral (sql/071). Este workflow só avisa: a cada minuto, a ml.freios_a_avisar devolve as frentes freadas que o Jean ainda não sabe, e o 30 manda o aviso \"freio\" na hora, sempre (como o número caiu). A frente só volta pelo 74, com o \"retomar_frente\".",
         "height": 320,
         "width": 520
       }

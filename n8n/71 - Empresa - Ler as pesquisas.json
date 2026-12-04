@@ -14,7 +14,7 @@
       "parameters": {
         "width": 700,
         "height": 420,
-        "content": "## 71 - Empresa - Ler as pesquisas\n\nDe 15 em 15 minutos (DEC-237): limpa o que venceu (o lead de 90 dias, a ficha vencida, a busca de 7 dias), lê os lotes do Batch que terminaram, grava as fichas (só os fatos que o código aceita, trava 68) e o custo pela metade do preço no diário (trava 65). O lote de mais de 25 horas expira, e os leads voltam a pronto uma vez.\n"
+        "content": "## 71 - Empresa - Ler as pesquisas\n\nDe 15 em 15 minutos (DEC-240): limpa o que venceu (o lead de 90 dias, a ficha vencida, a busca de 7 dias), lê os lotes do Batch que terminaram, grava as fichas (só os fatos que o código aceita, trava 68) e o custo pela metade do preço no diário (trava 65). O lote de mais de 25 horas expira, e os leads voltam a pronto uma vez.\n"
       }
     },
     {
@@ -48,7 +48,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O lead de mais de 90 dias, a ficha vencida, a busca de mais de 7 dias e o lote fechado há 90 dias (DEC-237).\nSELECT ml.limpar_leads() AS limpos;",
+        "query": "-- O lead de mais de 90 dias, a ficha vencida, a busca de mais de 7 dias e o lote fechado há 90 dias (DEC-240).\nSELECT ml.limpar_leads() AS limpos;",
         "options": {}
       },
       "credentials": {

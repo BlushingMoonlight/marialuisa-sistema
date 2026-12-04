@@ -14,7 +14,7 @@
       "parameters": {
         "width": 620,
         "height": 420,
-        "content": "## Liberar contato (comando 73)\n\nO 13º comando da lista fechada (DEC-227, DEC-238). Pelo Projeto, com a aprovação do Jean a cada uso, ou pelo 17, depois do \"pode\" (trava 29):\n\n- **ver:** as escaladas que esperam o Jean (o número, o apelido, o tipo e a frase da Supervisora, com a marca de texto de terceiro);\n- **liberar:** pelo número da escalada, com a orientação do Jean numa frase (ou nenhuma). Tira da pausa **só aquele contato**; a próxima resposta da Maria leva a orientação, uma vez, e não volta à Supervisora.\n\nDepois de liberar, chama o 21 para responder à última mensagem do contato que ficou sem resposta. A ml.liberar_contato confere tudo no banco e recusa com um motivo fixo; o resultado fica nos últimos comandos.\n"
+        "content": "## Liberar contato (comando 73)\n\nO 13º comando da lista fechada (DEC-227, DEC-241). Pelo Projeto, com a aprovação do Jean a cada uso, ou pelo 17, depois do \"pode\" (trava 29):\n\n- **ver:** as escaladas que esperam o Jean (o número, o apelido, o tipo e a frase da Supervisora, com a marca de texto de terceiro);\n- **liberar:** pelo número da escalada, com a orientação do Jean numa frase (ou nenhuma). Tira da pausa **só aquele contato**; a próxima resposta da Maria leva a orientação, uma vez, e não volta à Supervisora.\n\nDepois de liberar, chama o 21 para responder à última mensagem do contato que ficou sem resposta. A ml.liberar_contato confere tudo no banco e recusa com um motivo fixo; o resultado fica nos últimos comandos.\n"
       }
     },
     {
@@ -63,7 +63,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook) ou do 17 (o pedido em JSON, depois do \"pode\").\n// Fica só o que o comando usa, cada campo com tamanho máximo. A regra fica no banco (DEC-037, DEC-227, DEC-238).\n//   ver: as escaladas que esperam o Jean; liberar: tira da pausa só aquele contato, com a orientação dele.\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).trim().slice(0, max);\nconst j0 = $input.first().json || {};\nlet b = {};\ntry { b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}); } catch (e) { b = {}; }\nconst acao = ['ver', 'liberar'].includes(b.acao) ? b.acao : '';\nconst id = /^[0-9]{1,18}$/.test(texto(b.escalada_id, 18)) ? texto(b.escalada_id, 18) : '';\nreturn [{ json: { origem: j0.body ? 'projeto' : 'whatsapp', acao, escalada_id: id,\n  orientacao: texto(b.orientacao, 500).replace(/[\\r\\n\\u2028\\u2029]+/g, ' ') } }];\n"
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook) ou do 17 (o pedido em JSON, depois do \"pode\").\n// Fica só o que o comando usa, cada campo com tamanho máximo. A regra fica no banco (DEC-037, DEC-227, DEC-241).\n//   ver: as escaladas que esperam o Jean; liberar: tira da pausa só aquele contato, com a orientação dele.\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).trim().slice(0, max);\nconst j0 = $input.first().json || {};\nlet b = {};\ntry { b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}); } catch (e) { b = {}; }\nconst acao = ['ver', 'liberar'].includes(b.acao) ? b.acao : '';\nconst id = /^[0-9]{1,18}$/.test(texto(b.escalada_id, 18)) ? texto(b.escalada_id, 18) : '';\nreturn [{ json: { origem: j0.body ? 'projeto' : 'whatsapp', acao, escalada_id: id,\n  orientacao: texto(b.orientacao, 500).replace(/[\\r\\n\\u2028\\u2029]+/g, ' ') } }];\n"
       }
     },
     {
@@ -77,7 +77,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Ver (as escaladas que esperam o Jean) ou liberar (só aquele contato, com a orientação dele; DEC-227, DEC-238).\nSELECT CASE WHEN $1 = 'ver' THEN jsonb_build_object('ok', true, 'escaladas', ml.escaladas_esperando())\n            WHEN $1 = 'liberar' THEN ml.liberar_contato(NULLIF($2, '')::bigint, NULLIF($3, ''))\n            ELSE ml.recusar_comando('liberar_contato', NULL, 'acao_invalida') END AS r;",
+        "query": "-- Ver (as escaladas que esperam o Jean) ou liberar (só aquele contato, com a orientação dele; DEC-227, DEC-241).\nSELECT CASE WHEN $1 = 'ver' THEN jsonb_build_object('ok', true, 'escaladas', ml.escaladas_esperando())\n            WHEN $1 = 'liberar' THEN ml.liberar_contato(NULLIF($2, '')::bigint, NULLIF($3, ''))\n            ELSE ml.recusar_comando('liberar_contato', NULL, 'acao_invalida') END AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.escalada_id, $json.orientacao ] }}"
         }

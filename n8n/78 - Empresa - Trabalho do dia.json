@@ -14,7 +14,7 @@
       "parameters": {
         "width": 640,
         "height": 440,
-        "content": "## O trabalho do dia (78)\n\nDe 15 em 15 minutos (DEC-210, DEC-240; trava 60). A ml.frentes_do_dia só devolve trabalho com a cerca ligada, dentro da janela e da verba da cerca, e só para a frente ativa que tem linha no plano que vale:\n\n- **pesquisar:** o 70 busca no Google Maps e escolhe os leads da frente (a Pesquisadora monta as fichas pelo 71);\n- **o lote:** a ml.lote_do_dia confere a cerca de novo e abre a missão de prospecção do dia pela mesma ml.comando_criar_missao do 10, com a abertura aprovada da vez e a cota de contatos do plano; daí em diante, a Maria segue como em toda missão, com todas as travas.\n\nDepois do fim da janela, o relatório do dia vai ao Jean pelo 30, uma vez, só com números."
+        "content": "## O trabalho do dia (78)\n\nDe 15 em 15 minutos (DEC-210, DEC-243; trava 60). A ml.frentes_do_dia só devolve trabalho com a cerca ligada, dentro da janela e da verba da cerca, e só para a frente ativa que tem linha no plano que vale:\n\n- **pesquisar:** o 70 busca no Google Maps e escolhe os leads da frente (a Pesquisadora monta as fichas pelo 71);\n- **o lote:** a ml.lote_do_dia confere a cerca de novo e abre a missão de prospecção do dia pela mesma ml.comando_criar_missao do 10, com a abertura aprovada da vez e a cota de contatos do plano; daí em diante, a Maria segue como em toda missão, com todas as travas.\n\nDepois do fim da janela, o relatório do dia vai ao Jean pelo 30, uma vez, só com números."
       }
     },
     {
@@ -256,7 +256,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Depois do fim da janela, uma vez por dia, só números (DEC-207, DEC-240).\nSELECT ml.relatorio_do_dia() AS detalhe;",
+        "query": "-- Depois do fim da janela, uma vez por dia, só números (DEC-207, DEC-243).\nSELECT ml.relatorio_do_dia() AS detalhe;",
         "options": {}
       },
       "credentials": {
