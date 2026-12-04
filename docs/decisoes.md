@@ -4,7 +4,19 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-245**.
+Próximo número livre: **DEC-246**.
+
+## DEC-245 — O que a Maria diz na retomada de cadastros do RXSync
+
+04/12/2026. Decisão do Jean na retomada dos cadastros que pararam no meio no site do RXSync, aplicada no manual do
+RXSync (`manuais/negocio_rxsync.md`, DEC-092):
+- **O número do WhatsApp nunca entra na conversa:** nada de bloqueio, Meta, banimento ou risco, nem para tranquilizar.
+  Se perguntarem, a assistente responde quem escreve para a clínica, como uma secretária faria, e o Jean acompanha tudo.
+- **A Implantação completa** (999, opcional) é cobrada junto com a primeira mensalidade e é oferecida a quem tem pouco
+  tempo ou prefere receber tudo pronto; a clínica só faz o cadastro inicial.
+- **Quem parou o cadastro no meio** não perde nada: o cadastro é reaproveitado e o link é o mesmo; a cobrança começa
+  depois dos 7 dias grátis, contados de quando a assistente entra no ar.
+- **O medo de a recepção não conseguir usar ou de sair consulta duplicada** tem resposta pronta no manual.
 
 ## DEC-244 — Como a troca de modelo entrou
 
