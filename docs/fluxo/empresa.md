@@ -197,7 +197,8 @@ O freio é conta do banco, não da IA; nenhum papel desliga um freio.
 
 Como entrou (DEC-239): os pedidos para sair contam entre os últimos 50 contatos da frente que receberam mensagem, e
 só depois da última volta pelo Jean; o número fora do ar com a cerca ligada freia todas as frentes (Q-115). O 75
-avisa o Jean no minuto seguinte; ele solta com "retoma a frente N", pelo Projeto.
+avisa o Jean no minuto seguinte; ele solta com "retoma a frente N", pelo Projeto, e nada mais solta (nem duas cercas
+seguidas). Com a frente freada, nada da missão dela sai, nem o retorno.
 
 ## 8. O plano da semana e a verba (DEC-207 a DEC-209)
 

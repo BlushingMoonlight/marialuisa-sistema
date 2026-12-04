@@ -1,7 +1,8 @@
 -- Teste: a cerca do "bora trabalhar" e os freios (sql/068; DEC-210, DEC-211, DEC-239; travas 60 e 61). Sem a cerca
 -- ligada, a missão da empresa não anda; o comando confere tudo (o nicho com o teste, a verba dentro do teto, a janela, a
 -- abertura); pausar e retomar seguem a cerca; o 12 não mexe na missão da empresa; 3 pedidos para sair entre os últimos
--- 50 contatos e o número fora freiam; só o "retoma a frente" solta; o "parar tudo" pausa a cerca. Dados inventados.
+-- 50 contatos e o número fora freiam; só o "retoma a frente" solta (duas cercas seguidas, não); o "parar tudo" pausa a
+-- cerca; a porta de saída segura a missão da empresa em qualquer estado sem a frente trabalhando. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -127,6 +128,41 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM ml.comandos WHERE comando = 'bora_trabalhar' AND feito)
      AND EXISTS (SELECT 1 FROM ml.comandos WHERE comando = 'mudar_verba_meta' AND NOT feito), 'os comandos anotados';
   ASSERT ml.ler_estado()::text NOT LIKE '%Quem cuida das mensagens%', 'a abertura foi à Ler estado';
+
+  -- A abertura: o símbolo que o WhatsApp mostra como emoji não passa; "eu ia" não é a IA.
+  ASSERT ml.abertura_vale('Boa tarde ' || chr(11088) || ' tudo certo por aí?') = 'abertura_emoji', 'a estrela passou';
+  ASSERT ml.abertura_vale('Boa tarde! Eu ia perguntar quem cuida das mensagens, pode ser?') IS NULL, 'o verbo ir virou a IA';
+  ASSERT ml.abertura_vale('Boa tarde! A IA de vocês responde à noite?') = 'abertura_cita_ia', 'a IA em maiúsculas passou';
+  -- O valor vazio não passa como "nada mudou".
+  ASSERT ml.bora_trabalhar('{"acao": "mudar_verba_meta", "verba_mes": null}')->>'motivo' = 'verba_fora_do_teto', 'a verba nula';
+  ASSERT ml.bora_trabalhar('{"acao": "mudar_verba_meta", "amostra_minima": null}')->>'motivo' = 'meta_invalida', 'a amostra nula';
+
+  -- Duas cercas seguidas não soltam freio (trava 61): a freada que sai guarda o freio e volta freada.
+  PERFORM ml.marcar_numero(false);
+  ASSERT (SELECT estado = 'freada' AND freio = 'numero_fora' FROM ml.frentes WHERE id = f2), 'o número fora não freou a frente 2';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'retomar_frente', 'frente', f2))->>'motivo' = 'numero_fora', 'retomou com o número fora';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca))->>'motivo' = 'numero_fora', 'ligou com o número fora';
+  PERFORM ml.marcar_numero(true);
+  r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes}', (cerca->'frentes') - 1)));
+  ASSERT (r->>'ok')::boolean AND (SELECT estado = 'fora' AND freio = 'numero_fora' FROM ml.frentes WHERE id = f2), 'a freada que saiu perdeu o freio: ' || r::text;
+  ASSERT (SELECT estado FROM ml.frentes WHERE id = f1) = 'ativa', 'a frente que voltou sem freio não ficou ativa';
+  r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"frentes": [{"negocio": "rxsync", "nicho": "clinicas", "cidade": "cidade exemplo"}, {"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}]}'));
+  ASSERT (r->>'ok')::boolean AND (SELECT estado = 'freada' AND freio = 'numero_fora' FROM ml.frentes WHERE id = f2), 'duas cercas soltaram o freio: ' || r::text;
+  ASSERT (SELECT count(*) FROM ml.frentes) = 2, 'a mesma cidade com outra maiúscula virou outra frente';
+
+  -- A porta de saída: a missão da empresa com o parecer pronto (ou encerrada) não manda o retorno com a frente freada.
+  ASSERT ml.pedir_parecer(m)->>'motivo' = 'missao_da_empresa', 'o parecer na missão da empresa';
+  UPDATE ml.missoes SET estado = 'parecer_pronto' WHERE id = m;
+  k := (SELECT id FROM ml.contatos WHERE missao_id = m AND estado <> 'saiu' ORDER BY id DESC LIMIT 1);
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, depois_da_missao)
+  SELECT k, numero_hmac, 'saida', 'Retorno de teste.', 'na_fila', true FROM ml.contatos WHERE id = k RETURNING id INTO i;
+  ASSERT ml.reservar_envio(i), 'o retorno não saiu com a frente ativa (o controle)';
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, depois_da_missao)
+  SELECT k, numero_hmac, 'saida', 'Outro retorno de teste.', 'na_fila', true FROM ml.contatos WHERE id = k RETURNING id INTO n;
+  PERFORM ml.frear_frente(f1, 'pedidos_para_sair');
+  ASSERT NOT ml.reservar_envio(n) AND (SELECT estado FROM ml.mensagens WHERE id = n) = 'na_fila', 'o retorno saiu com a frente freada';
+  UPDATE ml.missoes SET estado = 'encerrada', encerrada_em = now() WHERE id = m;
+  ASSERT NOT ml.reservar_envio(n), 'o retorno saiu da missão encerrada com a frente freada';
 END
 $t$;
 ROLLBACK;

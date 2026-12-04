@@ -61,8 +61,9 @@ escrita). O que muda:
   a Revisora e a Analista só entregam dados, planos e vereditos, e **só a Maria fala com fora**. Cada papel se define
   pelo que não pode fazer; o n8n executa depois de conferir com a cerca; o que está travado (a régua, as travas, a
   Revisora, os conjuntos de teste, o que a Analista muda, os freios) só muda por PR, e o PR diz isso no título. Os
-  comandos novos (trocar modelo, aprovar e vetar o plano, mudar a verba e a meta, pausar e retomar o "bora trabalhar")
-  só entram na lista fechada depois de o orquestrador mudar o ADR 0009.
+  comandos novos já estão no ADR 0009: o "bora trabalhar" (ligar, pausar, retomar, retomar uma frente) e o "mudar
+  verba e meta" entraram no 74 (DEC-239); o "aprovar plano", o "vetar plano" e o "trocar modelo" entram com a
+  Diretora e a troca de modelo (o resto do PR 7).
 - **Sem o conector do GitHub no Projeto dela** (DEC-019): os fatos dos negócios do Jean entram no manual por PR,
   copiados dos repositórios.
 

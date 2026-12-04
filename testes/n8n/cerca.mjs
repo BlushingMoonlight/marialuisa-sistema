@@ -46,7 +46,7 @@ caso('o 30: o freio diz a frente, o motivo e como retomar, sem dois-pontos', () 
   const js = no(w30, 'Montar o aviso').parameters.jsCode;
   const aviso = e => new Function('$', '$input', js)(nome => (nome === 'Receber o aviso' ? mk(e) : mk({ nome: '' })), mk({ nome: '' }))[0].json;
   const r = aviso({ evento: 'freio', missao_id: '', detalhe: 'frente 3 rxsync clinicas (pedidos_para_sair)' });
-  assert.match(r.texto, /A frente 3 \(clinicas, RXSync\) parou por 3 pedidos para sair/);
+  assert.match(r.texto, /A frente 3 \(clínicas, RXSync\) parou por 3 pedidos para sair/);
   assert.match(r.texto, /retomar a frente 3/);
   assert.doesNotMatch(r.texto, /:/);
   const q = aviso({ evento: 'freio', missao_id: '', detalhe: 'frente 4 avx arquitetura (numero_fora)' });

@@ -14,12 +14,16 @@
 --   - ml.frentes: cada nicho numa cidade, com o teste de legítimo interesse (ml.testes_li), ativa, pausada, freada ou
 --     fora da cerca; ml.missoes.frente_id e ml.missoes.pausada_pela.
 --   - O gatilho ml.missoes_da_cerca: a missão da empresa só fica em andamento com a cerca ligada e a frente ativa;
---     senão, fica pausada (nenhuma mensagem sai antes da cerca aprovada, trava 60).
+--     senão, fica pausada (nenhuma mensagem sai antes da cerca aprovada, trava 60). A freada que sai da cerca guarda
+--     o freio e volta freada.
 --   - Os freios (trava 61): 3 pedidos para sair entre os últimos 50 contatos de uma frente param a frente
 --     (gatilho na ml.bloqueios); o número fora do ar com a cerca ligada para todas as frentes (gatilho na
 --     ml.estado_geral). Só o Jean retoma, pelo 74. O "parar tudo" pausa a cerca.
 --   - ml.bora_trabalhar: ligar (gravar a cerca aprovada), pausar, retomar, retomar uma frente e mudar a verba e a meta.
 --   - ml.comando_pausar_missao: a do 055, que agora recusa a missão da empresa (ela muda só pelo 74).
+--   - ml.reservar_envio: a do 067, que agora segura a mensagem da missão da empresa sem a frente trabalhando, em
+--     qualquer estado da missão (a resposta depois da missão e o retorno também); ml.pedir_parecer: a do 007, que
+--     recusa a missão da empresa.
 -- Travado (trava 67): os freios (3 a cada 50, o número fora) e o que a cerca aceita só mudam por PR, com "Travado" no
 --   título.
 -- Apaga dado: não.
@@ -176,12 +180,13 @@ RETURNS integer
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
+  -- Os últimos 50 números (a mesma pessoa em duas missões da frente conta uma vez).
   WITH ultimos AS (
-    SELECT k.numero_hmac FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+    SELECT k.numero_hmac, max(k.id) AS ultimo FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
     WHERE mi.frente_id = p_frente
       AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.direcao = 'saida' AND m.estado = 'enviada')
-    ORDER BY k.id DESC LIMIT 50)
-  SELECT count(*)::integer FROM ultimos u JOIN ml.bloqueios b ON b.numero_hmac = u.numero_hmac
+    GROUP BY k.numero_hmac ORDER BY max(k.id) DESC LIMIT 50)
+  SELECT count(DISTINCT u.numero_hmac)::integer FROM ultimos u JOIN ml.bloqueios b ON b.numero_hmac = u.numero_hmac
   WHERE b.quando > COALESCE((SELECT f.retomada_em FROM ml.frentes f WHERE f.id = p_frente), '-infinity'::timestamptz);
 $fn$;
 COMMENT ON FUNCTION ml.pedidos_para_sair_da_frente(bigint) IS 'Os pedidos para sair entre os últimos 50 contatos da frente que receberam mensagem, depois da última volta (DEC-211).';
@@ -233,7 +238,10 @@ $fn$;
 COMMENT ON FUNCTION ml.freio_do_estado_geral() IS 'Gatilho: o número fora com a cerca ligada freia todas as frentes; o "parar tudo" pausa a cerca (DEC-210, DEC-211).';
 DROP TRIGGER IF EXISTS freio_do_estado_geral ON ml.estado_geral;
 CREATE TRIGGER freio_do_estado_geral AFTER UPDATE OF numero_no_ar, parado ON ml.estado_geral
-  FOR EACH ROW EXECUTE FUNCTION ml.freio_do_estado_geral();
+  FOR EACH ROW
+  -- Só quando muda de verdade: o 04 marca o número a cada 5 minutos.
+  WHEN (OLD.numero_no_ar IS DISTINCT FROM NEW.numero_no_ar OR OLD.parado IS DISTINCT FROM NEW.parado)
+  EXECUTE FUNCTION ml.freio_do_estado_geral();
 
 -- O 75, a cada minuto: as frentes freadas que o Jean ainda não sabe. Marca como avisadas (o aviso falhado volta pela
 -- falha do 30, que o 01 já trata).
@@ -261,9 +269,13 @@ BEGIN
   IF t = '' OR length(t) > 300 THEN RETURN 'abertura_tamanho'; END IF;
   IF array_length(regexp_split_to_array(t, E'\n'), 1) > 3 THEN RETURN 'abertura_linhas'; END IF;
   IF length(t) - length(replace(t, '?', '')) <> 1 THEN RETURN 'abertura_pergunta'; END IF;
-  IF t ~ '[\U0001F000-\U0001FAFF☀-➿️]' THEN RETURN 'abertura_emoji'; END IF;
+  -- Os emojis da trava 6 e os símbolos que o WhatsApp mostra como emoji (setas, relógio, estrela, marca registrada).
+  IF t ~ '[\U0001F000-\U0001FAFF\u2190-\u21FF\u2300-\u23FF\u2460-\u27BF\u2900-\u297F\u2B00-\u2BFF\u3030\u303D\u3297\u3299\uFE0F\u200D\u00A9\u00AE\u2122]' THEN
+    RETURN 'abertura_emoji';
+  END IF;
   IF t ~* '(https?://|www\.)' THEN RETURN 'abertura_link'; END IF;
-  IF t ~* '(\mia\M|intelig[eê]ncia artificial|\mrob[oô]|assistente virtual|\mjean\M)' THEN RETURN 'abertura_cita_ia'; END IF;
+  -- "IA" só em maiúsculas (ou "I.A."): "eu ia perguntar" não é a IA.
+  IF t ~ '(\mIA\M|\mI\.A\.?)' OR t ~* '(intelig[eê]ncia artificial|\mrob[oô]|assistente virtual|\mjean\M)' THEN RETURN 'abertura_cita_ia'; END IF;
   RETURN NULL;
 END
 $fn$;
@@ -306,6 +318,7 @@ BEGIN
       RETURN ml.recusar_comando(v_cmd, NULL, 'cerca_incompleta');
     END IF;
     IF (SELECT parado FROM ml.estado_geral WHERE id) THEN RETURN ml.recusar_comando(v_cmd, NULL, 'parar_tudo_ligado'); END IF;
+    IF NOT (SELECT numero_no_ar FROM ml.estado_geral WHERE id) THEN RETURN ml.recusar_comando(v_cmd, NULL, 'numero_fora'); END IF;
     -- As frentes: o nicho com o teste de legítimo interesse do mesmo negócio (DEC-218) e a cidade.
     FOR f IN SELECT * FROM jsonb_array_elements(ce->'frentes') LOOP
       v_nic := lower(btrim(COALESCE(f->>'nicho', '')));
@@ -340,13 +353,17 @@ BEGIN
       IF ml.ler_manual('negocio_' || v_neg) IS NULL THEN RETURN ml.recusar_comando(v_cmd, NULL, 'sem_manual'); END IF;
       v_ab := v_ab || jsonb_build_object(v_neg, (SELECT jsonb_agg(btrim(x #>> '{}')) FROM jsonb_array_elements(a) x));
     END LOOP;
-    -- Grava: as frentes da cerca nova (a freada continua freada: só o "retoma a frente" a solta), as de fora saem.
+    -- Grava: as frentes da cerca nova (a freada continua freada: só o "retoma a frente" a solta), as de fora saem. A
+    -- freada que sai guarda o freio e volta freada: duas cercas seguidas não soltam freio nenhum (trava 61).
     FOR f IN SELECT * FROM jsonb_array_elements(ce->'frentes') LOOP
       v_nic := lower(btrim(f->>'nicho'));
       v_cid := btrim(f->>'cidade');
+      -- A mesma cidade escrita com outra maiúscula é a mesma frente.
+      v_cid := COALESCE((SELECT x.cidade FROM ml.frentes x WHERE x.nicho = v_nic AND lower(x.cidade) = lower(v_cid) LIMIT 1), v_cid);
       INSERT INTO ml.frentes (negocio, nicho, cidade)
       VALUES ((SELECT t.negocio FROM ml.testes_li t WHERE t.nicho = v_nic), v_nic, v_cid)
-      ON CONFLICT (nicho, cidade) DO UPDATE SET estado = CASE WHEN ml.frentes.estado = 'fora' THEN 'ativa' ELSE ml.frentes.estado END
+      ON CONFLICT (nicho, cidade) DO UPDATE SET estado = CASE WHEN ml.frentes.estado <> 'fora' THEN ml.frentes.estado
+                                                              WHEN ml.frentes.freio IS NULL THEN 'ativa' ELSE 'freada' END
       RETURNING id INTO v_id;
       v_ids := v_ids || v_id;
     END LOOP;
@@ -383,6 +400,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM ml.frentes WHERE id = v_id AND estado = 'freada') THEN
       RETURN ml.recusar_comando(v_cmd, NULL, 'frente_nao_freada');
     END IF;
+    IF NOT (SELECT numero_no_ar FROM ml.estado_geral WHERE id) THEN RETURN ml.recusar_comando(v_cmd, NULL, 'numero_fora'); END IF;
     UPDATE ml.frentes SET estado = 'ativa', freio = NULL, retomada_em = now() WHERE id = v_id;
     PERFORM ml.ajustar_missoes_da_empresa();
     PERFORM ml.anotar_comando(v_cmd, NULL, true, NULL);
@@ -393,16 +411,16 @@ BEGIN
     IF c.estado = 'sem_cerca' THEN RETURN ml.recusar_comando(v_cmd, NULL, 'sem_cerca'); END IF;
     v_mes := COALESCE(CASE WHEN (p->>'verba_mes') ~ '^[0-9]{1,4}([.][0-9]{1,2})?$' THEN (p->>'verba_mes')::numeric END, c.verba_mes_reais);
     v_dia := COALESCE(CASE WHEN (p->>'teto_dia') ~ '^[0-9]{1,4}([.][0-9]{1,2})?$' THEN (p->>'teto_dia')::numeric END, c.teto_dia_reais);
-    IF (p ? 'verba_mes' AND (p->>'verba_mes') !~ '^[0-9]{1,4}([.][0-9]{1,2})?$')
+    IF (p ? 'verba_mes' AND COALESCE(p->>'verba_mes', '') !~ '^[0-9]{1,4}([.][0-9]{1,2})?$')
        OR v_mes <= 0 OR v_mes > v.teto_mes_reais THEN
       RETURN ml.recusar_comando(v_cmd, NULL, 'verba_fora_do_teto');
     END IF;
-    IF (p ? 'teto_dia' AND (p->>'teto_dia') !~ '^[0-9]{1,4}([.][0-9]{1,2})?$')
+    IF (p ? 'teto_dia' AND COALESCE(p->>'teto_dia', '') !~ '^[0-9]{1,4}([.][0-9]{1,2})?$')
        OR v_dia <= 0 OR v_dia > COALESCE(v.teto_dia_reais, v_mes) OR v_dia > v_mes THEN
       RETURN ml.recusar_comando(v_cmd, NULL, 'teto_dia_fora');
     END IF;
-    IF (p ? 'amostra_minima' AND NOT ((p->>'amostra_minima') ~ '^[0-9]{2,3}$' AND (p->>'amostra_minima')::int BETWEEN 20 AND 200))
-       OR (p ? 'resultados_meta' AND NOT ((p->>'resultados_meta') ~ '^[0-9]{1,2}$' AND (p->>'resultados_meta')::int BETWEEN 1 AND 20)) THEN
+    IF (p ? 'amostra_minima' AND NOT (COALESCE(p->>'amostra_minima', '') ~ '^[0-9]{2,3}$' AND (p->>'amostra_minima')::int BETWEEN 20 AND 200))
+       OR (p ? 'resultados_meta' AND NOT (COALESCE(p->>'resultados_meta', '') ~ '^[0-9]{1,2}$' AND (p->>'resultados_meta')::int BETWEEN 1 AND 20)) THEN
       RETURN ml.recusar_comando(v_cmd, NULL, 'meta_invalida');
     END IF;
     IF NOT (p ? 'verba_mes' OR p ? 'teto_dia' OR p ? 'amostra_minima' OR p ? 'resultados_meta') THEN
@@ -498,7 +516,7 @@ AS $fn$
         'ritmo_parou', CASE WHEN mi.papel = 'prospeccao' THEN ml.ritmo_parou(mi.id) END,
         'estado', mi.estado, 'objetivo', mi.objetivo, 'publico', mi.publico, 'faixa', mi.faixa,
         'prazo_decisao', mi.prazo_decisao, 'em_nome_de', mi.em_nome_de, 'aprovar_antes', mi.aprovar_antes,
-        'pode_dizer', mi.pode_dizer, 'janela', mi.janela, 'criada_em', mi.criada_em, 'encerrada_em', mi.encerrada_em,
+        'pode_dizer', mi.pode_dizer, 'janela', mi.janela, 'frente', mi.frente_id, 'pausada_pela', mi.pausada_pela, 'criada_em', mi.criada_em, 'encerrada_em', mi.encerrada_em,
         'aviso', (SELECT p.preferencia FROM ml.avisos_preferencias p WHERE p.missao_id = mi.id),
         'lotes_esperando', (SELECT COALESCE(jsonb_agg(jsonb_build_object('lote_id', l.id, 'tipo', l.tipo, 'criado_em', l.criado_em)), '[]')
                             FROM ml.lotes l WHERE l.missao_id = mi.id AND NOT l.liberado AND NOT l.recusado),
@@ -576,6 +594,90 @@ AS $fn$
           'saida', e.saida, 'tipo', e.tipo, 'desde', e.criada_em) ORDER BY e.id), '[]') FROM ml.escaladas e WHERE e.estado = 'esperando'))
   );
 $fn$;
-COMMENT ON FUNCTION ml.ler_estado() IS 'Workflows 17 e 18: o estado, com os nomes, as condições, o que o preço cobre, o frete, as notas, os recados e os pareceres de terceiros marcados (DEC-066, DEC-110, DEC-141, DEC-148, DEC-175); as conversas dos últimos 6 meses, sem texto, nome nem número, para a revisão (DEC-198); a biblioteca, sem o arquivo (DEC-199); e a agenda de reunião, com as exceções que ainda valem (DEC-202).; a cerca, as frentes e as escaladas que esperam o Jean, sem texto (DEC-238, DEC-239)';
+COMMENT ON FUNCTION ml.ler_estado() IS 'Workflows 17 e 18: o estado, com os nomes, as condições, o que o preço cobre, o frete, as notas, os recados e os pareceres de terceiros marcados (DEC-066, DEC-110, DEC-141, DEC-148, DEC-175); as conversas dos últimos 6 meses, sem texto, nome nem número, para a revisão (DEC-198); a biblioteca, sem o arquivo (DEC-199); e a agenda de reunião, com as exceções que ainda valem (DEC-202); a cerca, as frentes e as escaladas que esperam o Jean, sem texto, e a frente e o motivo da pausa de cada missão (DEC-238, DEC-239).';
 REVOKE ALL ON FUNCTION ml.ler_estado() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION ml.ler_estado() TO ml_leitura;
+
+-- ---------- A porta de saída também segue a cerca (trava 60 e 61) ----------
+-- A ml.reservar_envio do 067, com uma mudança: a mensagem de uma missão da empresa só sai com a frente trabalhando,
+-- mesmo a resposta depois da missão e o retorno do CRM (a missão encerrada ou com o parecer pronto não escapa do
+-- freio nem da pausa da cerca). Ela fica na fila e sai quando a frente voltar; só o recado do Jean passa.
+CREATE OR REPLACE FUNCTION ml.reservar_envio(p_mensagem bigint)
+RETURNS boolean
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE m ml.mensagens; g ml.estado_geral; k ml.contatos; mi ml.missoes; l ml.lotes; p ml.mensagens;
+BEGIN
+  IF NOT ml.antes_de_mandar(p_mensagem) THEN RETURN false; END IF;
+  -- Na hora de mandar, confere de novo o que pode ter mudado desde a fila (DEC-145), sem refazer a janela nem o ritmo
+  -- (a fila já fez, e a própria mensagem contaria no ritmo): o "parar tudo", o número, o bloqueio, a lista dos que ela
+  -- não responde, quem saiu e a missão.
+  SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem;
+  SELECT * INTO g FROM ml.estado_geral WHERE id;
+  IF g.parado OR NOT g.numero_no_ar THEN RETURN false; END IF;
+  IF EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = m.numero_hmac)
+     OR EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = m.numero_hmac) THEN
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = 'bloqueado' WHERE id = m.id AND estado = 'na_fila';
+    RETURN false;
+  END IF;
+  SELECT * INTO k FROM ml.contatos WHERE id = m.contato_id;
+  SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
+  IF m.lote_id IS NOT NULL THEN SELECT * INTO l FROM ml.lotes WHERE id = m.lote_id; END IF;
+  IF k.estado = 'saiu' THEN RETURN false; END IF;
+  -- O contato pausado (DEC-238, trava 69): nada sai, nem a mensagem que tinha começado a sair antes da pausa e vai
+  -- tentar de novo; só o recado do Jean.
+  IF k.pausado_em IS NOT NULL AND COALESCE(l.tipo, '') <> 'recado' THEN
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = 'contato_pausado' WHERE id = m.id AND estado = 'na_fila';
+    RETURN false;
+  END IF;
+  -- A missão da empresa (DEC-239): só com a frente trabalhando (a cerca ligada, a frente ativa, sem o "parar tudo"),
+  -- em qualquer estado da missão; o recado do Jean passa.
+  IF mi.da_empresa AND NOT ml.frente_trabalha(mi.frente_id) AND COALESCE(l.tipo, '') <> 'recado' THEN RETURN false; END IF;
+  IF mi.estado <> 'em_andamento' AND NOT (m.depois_da_missao AND mi.estado <> 'pausada')
+     AND NOT (mi.estado = 'encerrada' AND COALESCE(l.tipo, '') = 'agradecimento')
+     AND NOT (COALESCE(l.tipo, '') IN ('recado', 'agradecimento') AND mi.estado IN ('pausada', 'parecer_pronto')) THEN
+    RETURN false;
+  END IF;
+  -- A parte 2 ou 3 só sai depois da 1; se a 1 não vai sair (retida, descartada), a irmã fica retida junto.
+  IF m.parte_de IS NOT NULL THEN
+    SELECT * INTO p FROM ml.mensagens WHERE id = m.parte_de;
+    IF p.estado IN ('retida', 'descartada') THEN
+      UPDATE ml.mensagens SET estado = 'retida', motivo = 'parte_retida' WHERE id = m.id AND estado = 'na_fila';
+      RETURN false;
+    END IF;
+    IF p.estado <> 'enviada' THEN RETURN false; END IF;
+  END IF;
+  UPDATE ml.mensagens SET tentou_em = 'infinity', enviando_em = now()
+  WHERE id = p_mensagem AND estado = 'na_fila' AND tentou_em IS DISTINCT FROM 'infinity'::timestamptz;
+  RETURN FOUND;
+END
+$fn$;
+COMMENT ON FUNCTION ml.reservar_envio(bigint) IS 'Workflow 22: reserva a mensagem para o envio, conferindo de novo o parar tudo, o número, o bloqueio, a lista, a missão e a parte 1 (DEC-145); a resposta depois da missão não espera a missão (DEC-178). O contato pausado não recebe nada, menos o recado do Jean (DEC-238). A missão da empresa só manda com a frente trabalhando, em qualquer estado, menos o recado do Jean (DEC-239).';
+REVOKE ALL ON FUNCTION ml.reservar_envio(bigint) FROM PUBLIC;
+
+-- A ml.pedir_parecer do 007, com uma mudança: a missão da empresa não tem parecer (o relatório é o do dia e o plano
+-- da Diretora), e o parecer pronto não a tira da cerca.
+CREATE OR REPLACE FUNCTION ml.pedir_parecer(p_missao bigint)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_m ml.missoes;
+BEGIN
+  SELECT * INTO v_m FROM ml.missoes WHERE id = p_missao;
+  IF NOT FOUND OR v_m.estado = 'encerrada' THEN
+    RETURN ml.recusar_comando('pedir_parecer', p_missao, 'missao_invalida');
+  END IF;
+  IF v_m.da_empresa THEN
+    RETURN ml.recusar_comando('pedir_parecer', p_missao, 'missao_da_empresa');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM ml.contatos WHERE missao_id = p_missao) THEN
+    RETURN ml.recusar_comando('pedir_parecer', p_missao, 'sem_contatos');
+  END IF;
+  PERFORM ml.anotar_comando('pedir_parecer', p_missao, true, NULL);
+  RETURN jsonb_build_object('ok', true, 'missao_id', p_missao);
+END
+$fn$;
+COMMENT ON FUNCTION ml.pedir_parecer(bigint) IS 'Workflow 14: confere a missão (não encerrada, com contatos, fora da empresa de agentes) e anota o pedido do parecer (DEC-087, DEC-239).';
+REVOKE ALL ON FUNCTION ml.pedir_parecer(bigint) FROM PUBLIC;
