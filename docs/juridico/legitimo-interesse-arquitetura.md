@@ -10,9 +10,9 @@ ainda não revista.**
 | --- | --- |
 | Operação/tratamento | Prospecção comercial de escritórios de arquitetura pelo WhatsApp, feita pela Maria Luísa para a AVX |
 | Data do teste | 03/12/2026 |
-| Atualizações | versão `2026-12-v1` (a primeira) |
+| Atualizações | versão `2026-12-v2` (04/12/2026: sem o CNPJ, DEC-224; o parágrafo na Política, DEC-226); a `2026-12-v1` foi a primeira |
 | Preenchido por | o Claude, como proposta; revisão jurídica do Jean |
-| Dados pessoais tratados | o nome do escritório, o número comercial publicado no Google Maps, a cidade, a atividade, a situação do CNPJ (ativo ou não) e até 10 fatos públicos do escritório (o site, os projetos que ele mesmo publica); o escritório pode ser de um arquiteto só, por isso o número é tratado como dado pessoal |
+| Dados pessoais tratados | o nome do escritório, o número comercial publicado no Google Maps, a cidade, a atividade e até 10 fatos públicos do escritório (o site, os projetos que ele mesmo publica); o escritório pode ser de um arquiteto só, por isso o número é tratado como dado pessoal |
 | Finalidade do tratamento | oferecer ao escritório a automação residencial da AVX para os projetos dos clientes dele |
 | Hipótese legal utilizada | Legítimo interesse (LGPD, art. 7º, IX, e art. 10), da AVX |
 
@@ -46,10 +46,10 @@ Jean aprova (DEC-210), com a verba e os limites dela.
   "não".
 
 **Minimização.**
-- Só o necessário: o nome da empresa, o número comercial publicado, a cidade, a atividade, a situação do CNPJ (só
-  ativa ou não) e até 10 fatos públicos da empresa, cada um com o link, o trecho e a data, que vencem em 90 dias.
-- O que fica de fora: o telefone pessoal de sócio, as redes sociais, a vida pessoal, os sócios do CNPJ e os
-  conselhos profissionais (DEC-216). Quem falou nos últimos 6 meses ou já está no CRM nem é pesquisado.
+- Só o necessário: o nome da empresa, o número comercial publicado, a cidade, a atividade e até 10 fatos públicos da
+  empresa, cada um com o link, o trecho e a data, que vencem em 90 dias.
+- O que fica de fora: o telefone pessoal de sócio, as redes sociais, a vida pessoal, os dados do CNPJ (a conferência
+  saiu, DEC-224) e os conselhos profissionais (DEC-216). Quem falou nos últimos 6 meses ou já está no CRM nem é pesquisado.
 
 ## Parte 3: balanceamento e salvaguardas
 
@@ -72,7 +72,7 @@ esbarra no dever de transparência do legítimo interesse (art. 10, §2º) e no 
 que pesa ao usar um dado tornado público para uma finalidade nova (art. 7º, §§3º, 4º e 7º). A pesquisa de LGPD recomendou dizer
 as duas já na primeira mensagem; o Jean escolheu não dizer, para a conversa começar natural. A escolha fica
 registrada aqui. O que a compensa é a lista de salvaguardas abaixo; se a ANPD ou a prática mostrarem que não basta, a
-mudança é na abertura (Q-109).
+mudança é na abertura.
 
 Conclusão desta parte: com as salvaguardas, os direitos das pessoas **não** prevalecem sobre o interesse da
 AVX neste tratamento.
@@ -87,19 +87,18 @@ AVX neste tratamento.
 - **A guarda:** o diário de bordo guarda 6 meses, sem texto de mensagem; o registro de cada contato (art. 37) guarda a
   origem, a base legal e esta versão do teste (`LEIA-ME.md`).
 - **A Revisora** confere toda mensagem antes de sair, inclusive o tamanho, a pergunta única e o respeito ao pedido para sair (DEC-215).
-- **A transparência:** hoje, só a resposta quando a pessoa pergunta. A Q-109 propõe um parágrafo na Política da
-  AVX.
+- **A transparência:** hoje, só a resposta quando a pessoa pergunta. Depois da revisão jurídica deste teste, um parágrafo
+  curto na Política da AVX (DEC-226): a origem (o número comercial no Google Maps), a finalidade, o prazo e como sair.
 
 ## Conclusão
 
 | Pergunta | Resposta |
 | --- | --- |
 | É possível utilizar o legítimo interesse nesse tratamento de dados? | **Sim (proposta)**, com as salvaguardas da Parte 3 |
-| Comentários adicionais | O ponto fraco é a primeira mensagem sem a origem e sem a saída (DEC-214); a revisão deve pesar a Q-109. Nenhum dado sensível entra. |
+| Comentários adicionais | O ponto fraco é a primeira mensagem sem a origem e sem a saída (DEC-214); a revisão deve pesar o parágrafo da Política (DEC-226). Nenhum dado sensível entra. |
 | Data | 03/12/2026 (proposta) |
 | Local | a preencher pelo Jean na revisão |
 
 ## Questões abertas para o Jean
 
 - A revisão jurídica deste teste (DEC-218).
-- Q-109: a transparência na Política da AVX.

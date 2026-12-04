@@ -70,7 +70,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 49 | O CRM sai no "pare" e no "esquecer" na hora, e 6 meses depois da última conversa (o gatilho `crm_pare`, a `ml.esquecer_contato` e a `ml.limpeza_diaria`, DEC-181) | banco | 3 |
 | 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu (`ml.mover_etapa_pela_conversa`, DEC-104, DEC-190) | banco | 3 |
 | 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa (`ml.no_crm_recente`, `ml.empresa_de_fora`, DEC-181, DEC-188) | banco | 3 |
-| 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, quem espera o Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
+| 52 | O retorno só sai no acompanhamento aberto (na prospecção, desde o primeiro contato; nenhum ao contatado, DEC-228), na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, quem espera o Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual; reabrir não faz retorno sair na hora; a data que não vale é recusada; a nota sobre a pessoa tem até 120 letras, até 5 por pessoa e nunca dado sensível (`ml.comando_atualizar_crm`, `ml.nota_sensivel`, o 60, DEC-185) | banco, n8n | 2 |
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às segundas (o resumo só quando o Jean pede); nada vai à pessoa, e a leitura do CRM não grava (`ml.perguntas_do_dia`, `ml.ler_crm`, o 62, DEC-185, DEC-187) | banco, n8n | 2 |
 | 55 | A pessoa indicada pela empresa como quem decide só recebe com o ok do Jean ao lote, e só pelo número que a empresa escreveu na conversa (`ml.registrar_indicacao`, DEC-196) | banco, n8n | 2 |
@@ -80,13 +80,13 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas (resolver, pausar, escalar); o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar (DEC-212) | n8n, banco | a construir (PR 6) |
 | 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela (nicho, cidade, verba, janela, abertura); fora do "bora trabalhar", o briefing e o lote de hoje (DEC-210) | banco, n8n | a construir (PR 7) |
 | 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma (DEC-211) | banco, n8n | a construir (PR 7) |
-| 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês (R$ 150 por mês, DEC-206) | banco, n8n | a construir (PR 3) |
+| 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês (R$ 150 por mês, somando a Anthropic e a OpenAI, DEC-206, DEC-225) | banco, n8n | a construir (PR 3) |
 | 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado (DEC-205) | n8n, banco | a construir (PR 2) |
 | 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é avisado (DEC-215) | n8n, banco, Git | a construir (PR 4) |
 | 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada na hora (DEC-217) | banco, n8n | a construir (PR 3) |
 | 66 | A Analista muda sozinha só dado do banco (a escolha entre aberturas aprovadas, pausar e retomar uma frente) e volta atrás se o sinal não melhorar; manual, régua e travas ela só propõe (DEC-204) | banco, n8n | a construir (PR 8) |
 | 67 | O que está travado (a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista pode mudar, os freios) só muda por PR, e o PR diz isso no título; o `verificar.mjs` confere (DEC-204) | Git | a construir (PR 2) |
-| 68 | Os leads vêm só do Google Maps, com o CNPJ ativo e o número comercial publicado; nunca telefone pessoal de sócio, Instagram ou outra rede social, vida pessoal, dado de paciente nem pergunta sobre a casa de um cliente do arquiteto; quem falou nos últimos 6 meses ou já está no CRM não é pesquisado (DEC-216) | n8n, banco | a construir (PR 5) |
+| 68 | Os leads vêm só do Google Maps, com o número comercial publicado, sem conferência de CNPJ (DEC-224); nunca telefone pessoal de sócio, Instagram ou outra rede social, vida pessoal, dado de paciente nem pergunta sobre a casa de um cliente do arquiteto; quem falou nos últimos 6 meses ou já está no CRM não é pesquisado (DEC-216) | n8n, banco | a construir (PR 5) |
 | 69 | A escalada pausa o contato: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção sem saída vão ao WhatsApp do Jean na hora, e o contato espera a resposta dele (DEC-212) | n8n, banco | a construir (PR 6) |
 | 70 | O painel de TV só lê os totais, por uma leitura própria só de leitura, sem texto de conversa, número nem nome; o repositório público não guarda dado nenhum (DEC-219, DEC-220) | n8n, banco, Git | a construir (PRs 9 e 10) |
 
@@ -416,7 +416,10 @@ automática é a do número caído (trava 12). As respostas a quem escreveu e o 
 DEC-097). O teste `20_prospeccao.sql` confere. A segunda parte da abertura (a abertura com quebra de linha sai em duas)
 não conta no ritmo nem espera a janela, porque continua a primeira; ela só sai depois da primeira e de um intervalo de
 pessoa, como toda parte 2 ou 3 (`ml.parte_pode_sair`). A missão que acaba com alguém sem a primeira mensagem avisa o
-Jean, uma vez (DEC-195). O teste `61_partes_e_janela.sql` confere.
+Jean, uma vez (DEC-195). O teste `61_partes_e_janela.sql` confere. O intervalo do ritmo vale os minutos que o Jean deu:
+a abertura que ele segura é conferida de novo a cada minuto, sem os 5 minutos de espera do horário; e a janela que
+acaba com aberturas na fila, antes do limite do dia, avisa o Jean uma vez por dia, com quantas (`abertura_adiada`,
+`ml.avisar_abertura_adiada`, DEC-229). O teste `67_crm_desde_o_contato.sql` confere.
 
 **31. Quem fala na mensagem a frio** (DEC-091, DEC-103, DEC-177). A abertura diz quem fala (o nome dela e o negócio,
 pelo manual e pelo roteiro); isso não é conferido pelo código, só pelo manual. A abertura não precisa mais dizer como
@@ -608,11 +611,15 @@ retornos", a missão pausada, o retorno parado pelo Jean, o bloqueio (trava 1), 
 gravar. O retorno vai à fila marcado (`mensagens.retorno`): não é resposta, então espera a janela, o horário e o ritmo
 na saída (travas 2 e 30; o "parar em" do ritmo só para as aberturas), e o que fica mais de 20 horas na fila só sai dela
 (a parte que já saiu fica). A contagem anda uma vez por retorno, mesmo em partes, quando ele sai, e volta a zero quando
-a pessoa escreve; quem a cadência deu como perdido e volta a escrever volta a ser interessado. Acabados os retornos, a `ml.fim_dos_retornos`
+a pessoa escreve; quem a cadência deu como perdido e volta a escrever volta à etapa de antes (interessado, se já
+tinha sido; senão, conversando). Acabados os retornos, a `ml.fim_dos_retornos`
 fecha a oportunidade: antes do lead, perdida, sem resposta; do lead em diante, o Jean é avisado e a etapa fica. O
 retorno a quem nunca respondeu só sai quando o Jean liga a missão "com um retorno" (DEC-183). O retorno parado pelo
 Jean, quem espera o Jean e o número noutra missão aberta deixam a oportunidade sem retorno: ela fecha pela conversa, pelo
-Jean ou pelos 6 meses da DEC-181. Os testes `57_crm_retornos.sql` e `58_crm_retornos_revisao.sql` conferem.
+Jean ou pelos 6 meses da DEC-181. Na prospecção, a relação nasce no primeiro contato (DEC-228): o "contatado" (a
+abertura saiu, nenhuma resposta) não recebe retorno dela (`ml.retornos_maximos` é zero) e acaba 5 dias úteis depois da
+última mensagem dela, perdido sem resposta à abertura; o "conversando" recebe os retornos de sempre. Os testes
+`57_crm_retornos.sql`, `58_crm_retornos_revisao.sql` e `67_crm_desde_o_contato.sql` conferem.
 
 **53. O que o Jean conta só anota** (DEC-185; docs/fluxo/crm.md, seções 6 e 7). O "atualizar o CRM" (o 60, pelo
 Projeto, com a aprovação a cada uso, e pelo WhatsApp do Jean, que roda na hora porque nada sai para ninguém) só grava no

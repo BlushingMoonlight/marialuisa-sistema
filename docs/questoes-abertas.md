@@ -14,96 +14,7 @@ Próximo número livre: **Q-111**.
 
 ## Em aberto
 
-### Q-103 — Onde fica o endereço secreto da agenda
-
-De: `docs/decisoes.md` (DEC-197), `docs/fluxo/mecanismos.md` (seção 1), o ADR 0009 do `saas-standards`.
-
-A resposta de 03/12/2026 foi "credencial do n8n, como o ADR 0009 já diz; nunca variável de ambiente, nunca no git".
-Conferido de novo no código do n8n em 03/12/2026: **não há como o nó de leitura usar o endereço guardado numa
-credencial.** O segredo do endereço iCal do Google está no meio do caminho do link (`.../private-.../basic.ics`). As
-credenciais que o nó HTTP do n8n usa só acrescentam cabeçalho, parâmetro de busca ou corpo ao pedido, nunca o
-endereço (o "Custom Auth" aceita só `headers`, `qs` e `body`). Uma expressão também não lê o valor de uma credencial,
-e o nó de código não abre credencial. O Google não aceita o segredo em cabeçalho nem em parâmetro.
-
-Os caminhos possíveis:
-1. **A variável do servidor** (`ML_AGENDA_ICAL`, o que está construído e vazio): fora do git e do banco, só o 09 lê, o
-   `regras_n8n.mjs` e o vigia conferem. Pede o ADR 0009 dizer "credencial ou variável do servidor".
-2. **Uma tabela própria no banco dela,** lida só pelo 09: fora do git, mas a cópia diária da VPS levaria o segredo.
-3. **Sem o endereço:** a conferência fica só pela faixa e pelas exceções (DEC-202), e você confirma cada reserva
-   olhando a sua agenda.
-
-**Sugestão:** o caminho 1. É o único que guarda o segredo fora do git e do banco com o código de hoje. Até a
-resposta, a variável continua vazia, e a conferência é só pela faixa e pelas exceções.
-
-### Q-105 — A amostra mínima e a barra de cada frente
-
-De: `docs/decisoes.md` (DEC-208, DEC-209), `docs/fluxo/empresa.md` (seções 8 e 12).
-
-O plano diz que a Diretora propõe, nas 4 primeiras semanas, quantos contatos uma frente precisa antes de ser julgada
-(a amostra mínima) e o que conta como passar (a barra), e que você aprova. Os números de referência que existem vêm
-do e-mail a frio nos Estados Unidos, não do WhatsApp no Brasil.
-
-**Sugestão:** partir de 50 contatos por frente (o mesmo número do freio e do alarme da Analista) e, como barra, ao
-menos 1 resultado da métrica da frente (DEC-207) a cada 50 contatos, com menos de 3 pedidos para sair. A Diretora
-revê os dois números no fim da 4ª semana, com os dados de verdade, e você aprova ou troca.
-
-### Q-106 — A TV do painel é OLED ou LCD?
-
-De: `docs/decisoes.md` (DEC-219), o plano (seção 9).
-
-O painel fica sempre ligado e sempre em movimento. Numa TV OLED, uma imagem parada por horas pode marcar a tela, e o
-desenho precisa mover tudo, inclusive os números fixos; numa LCD, isso não preocupa.
-
-**Sugestão:** se não souber, olhe o nome do modelo na etiqueta de trás ou no menu da TV; na dúvida, o painel é
-desenhado como se fosse OLED (nada parado na mesma posição por muito tempo), que serve para as duas.
-
-### Q-107 — De onde vem o CNPJ ativo
-
-De: `docs/decisoes.md` (DEC-216, DEC-200), `docs/fluxo/empresa.md` (seção 3).
-
-O plano pede conferir o CNPJ ativo na Receita antes de pesquisar um lead e cita as Q-099 a Q-102 como abertas, mas
-elas foram respondidas na DEC-200 (a busca de quem decide pela Receita saiu). A conferência nova é outra: só a
-situação cadastral (ativa ou não), nunca os sócios. Falta escolher a fonte: a consulta do site da Receita tem
-verificação contra robôs; os dados abertos do CNPJ, que a Receita publica por mês, são um arquivo grande; e há
-serviços de terceiros que leem esses dados.
-
-**Sugestão:** os dados abertos da Receita, baixados uma vez por mês para uma tabela só com o CNPJ e a situação, sem os
-sócios, e lidos só pela Pesquisadora. O endereço de download entra na trava 26 no PR da Pesquisadora. Nenhum serviço
-de terceiro.
-
-### Q-108 — O gasto na OpenAI conta dentro dos R$ 150?
-
-De: `docs/decisoes.md` (DEC-205, DEC-206), trava 62.
-
-Os créditos do Max só pagam a API da Anthropic. O papel que você puser na OpenAI (e a reserva da DEC-069) é cobrado
-na conta da OpenAI, que tem o limite de gasto próprio.
-
-**Sugestão:** o teto de R$ 150 soma as duas empresas, pelo diário de bordo; a conta da OpenAI continua com o limite
-dela como segunda trava.
-
-### Q-109 — A transparência da prospecção nas Políticas da AVX e da RXSync
-
-De: `docs/juridico/` (os dois testes de legítimo interesse), `docs/decisoes.md` (DEC-214, DEC-218).
-
-O guia da ANPD pergunta, no balanceamento (LGPD, art. 10, §2º, e art. 9º), que informação clara e fácil de achar a pessoa tem sobre o tratamento.
-Como a primeira mensagem não diz a origem nem a saída (DEC-214), a informação pública que sobra é a Política de cada
-negócio. Mexer nelas é um PR em cada repositório público (o `avxautomacao` e o `rxsync`), por isso é recurso
-compartilhado.
-
-**Sugestão:** um parágrafo curto na Política de cada um: que a empresa contata outras empresas a partir do número
-comercial publicado no Google Maps, com que finalidade, por quanto tempo guarda e como pedir para sair. Os PRs vão
-pelo orquestrador, depois da sua revisão jurídica dos testes.
-
-### Q-110 — Como a resposta do Jean a uma escalada tira o contato da pausa
-
-De: `docs/decisoes.md` (DEC-212), `docs/fluxo/empresa.md` (seção 6), trava 69.
-
-Na escalada, o contato fica pausado até o Jean responder. Pelo WhatsApp, o 17 só lê e não tem comando (DEC-095); o
-recado do Jean (DEC-097) manda uma mensagem, mas não diz "pode seguir" ao contato pausado.
-
-**Sugestão:** a resposta do Jean pelo WhatsApp vira uma ordem pendente com o "pode", como o "tira o material" (DEC-199),
-e pelo Projeto, uma ação do comando novo de pausar e retomar (ADR 0009, PR 1b). As duas tiram a pausa só daquele
-contato. Fica decidido no PR 6, o das escaladas.
+Nenhuma em 04/12/2026.
 
 ## Respondidas
 
@@ -210,6 +121,13 @@ contato. Fica decidido no PR 6, o das escaladas.
 - Q-101 → DEC-200 (quem decide pela Receita sai)
 - Q-102 → DEC-200 (quem decide pela Receita sai)
 - Q-104 → DEC-202 (a faixa de reunião por dia e as exceções pelo Projeto)
+- Q-103 → DEC-221 (o endereço da agenda na variável `ML_AGENDA_ICAL` do servidor)
+- Q-105 → DEC-222 (50 contatos por frente; a barra de 1 resultado a cada 50 e menos de 3 pedidos para sair)
+- Q-106 → DEC-223 (a TV do painel é LCD)
+- Q-107 → DEC-224 (sem a conferência do CNPJ: só o Google Maps)
+- Q-108 → DEC-225 (o teto de R$ 150 soma a Anthropic e a OpenAI)
+- Q-109 → DEC-226 (um parágrafo nas Políticas da AVX e do RXSync, depois da revisão jurídica)
+- Q-110 → DEC-227 (a resposta à escalada pelo WhatsApp ou o "liberar contato" no Projeto)
 
 ## Fontes
 

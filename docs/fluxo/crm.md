@@ -84,6 +84,12 @@ a oportunidade, com a etapa:
 
 ```mermaid
 flowchart LR
+  CT["Contatado"] --> CV["Conversando"]
+  CV --> I["Interessado"]
+  CT --> X
+  CV --> X
+  CT --> AN
+  CV --> AN
   I["Interessado"] --> L["Lead"]
   L --> RM["Reunião marcada"]
   RM --> RF["Reunião feita"]
@@ -104,14 +110,16 @@ flowchart LR
 
 | Etapa | Entra quando | Quem move |
 | --- | --- | --- |
-| Interessado | A conversa marca o contato como interessado (a relação nasce aqui) | Ela |
+| Contatado | Na prospecção, a abertura saiu (a relação nasce aqui, DEC-228) | Ela |
+| Conversando | A pessoa respondeu (ou a relação nasce aqui, quando a primeira mensagem é da pessoa) | Ela |
+| Interessado | A conversa marca o contato como interessado (fora da prospecção, a relação nasce aqui) | Ela |
 | Lead | A conversa marca lead | Ela |
 | Reunião marcada | O Jean confirma o horário reservado (o "aprova o lote", DEC-197), a ficha da secretária é escrita (DEC-137), ou o Jean conta | Ela ou o Jean |
 | Reunião feita | O Jean conta | O Jean |
 | Proposta enviada | O Jean conta que mandou (DEC-186) | O Jean |
 | Negociação | O Jean conta, ou a pessoa discute a proposta (ela só passa ao Jean) | Ela ou o Jean |
 | Ganho | O Jean conta | Só o Jean |
-| Perdido | A pessoa diz que não tem interesse; ou acabam os retornos antes do lead; ou o Jean conta | Ela ou o Jean |
+| Perdido | A pessoa diz que não tem interesse; ou acabam os retornos antes do lead; ou o contatado chega ao fim sem responder; ou o Jean conta | Ela ou o Jean |
 | Agora não | A pessoa diz "agora não", com ou sem data | Ela ou o Jean |
 
 - **Os motivos da perda** (lista fechada): sem interesse, sem resposta, sem decisão, preço, já tem outro, sem orçamento
@@ -120,13 +128,18 @@ flowchart LR
   mostrar interesse de novo; o perdido que o Jean contou, nunca.
 - **A IA nunca rebaixa um lead** (DEC-104) e nunca marca ganho. Quem já está mais à frente nunca volta por um estado da
   conversa.
-- **Antes do interessado** (frio, respondeu), só existe o contato da missão: a relação nasce no interessado.
+- **Na prospecção, desde o primeiro contato** (DEC-228): a empresa entra no CRM como contatado quando a abertura sai e
+  vira conversando quando responde. Assim os 6 meses, o "fica de fora de uma prospecção nova", os retornos e o fim
+  valem para todo contato da missão. Os contatos das prospecções de antes entraram de uma vez, pela etapa do estado
+  deles.
+- **Quem a cadência deu como perdido e volta a escrever** volta à etapa de antes: interessado, se já tinha sido;
+  senão, conversando.
 - **O cadastro do cliente no sistema do negócio** (o RXSync, a AVX) é do Jean, à mão: ela não toca em outro sistema.
 
 ## 3. O acompanhamento dela e o fim
 
 O acompanhamento é o tempo em que ela cuida sozinha da oportunidade: conversa, faz os retornos e marca os passos. Ele
-abre no interessado e fecha num destes fins (DEC-184):
+abre no primeiro contato da prospecção (DEC-228), ou no interessado fora dela, e fecha num destes fins (DEC-184):
 
 - **fechou** (ganho, pelo Jean);
 - **reunião marcada**: daí em diante o passo é do Jean;
@@ -168,8 +181,24 @@ flowchart TD
 - **O "agora não" com data** (até 5 meses, para caber nos 6 meses da DEC-181): o primeiro retorno sai na data; daí
   segue a cadência. Sem data, ela não volta: aos 90 dias,
   a pessoa aparece no resumo que o Jean pedir (DEC-189).
-- **Quem nunca respondeu à abertura** não recebe retorno (DEC-104), salvo um só, de 3 a 5 dias úteis depois, quando o
-  Jean liga a missão "com um retorno" (DEC-183). É o lembrete de hoje (o 23), agora também na prospecção.
+- **Quem nunca respondeu à abertura** (contatado) não recebe retorno (DEC-104), salvo um só, de 3 a 5 dias úteis
+  depois, quando o Jean liga a missão "com um retorno" (DEC-183). É o lembrete de hoje (o 23), agora também na
+  prospecção. 5 dias úteis depois da última mensagem dela, sem resposta, a relação acaba: perdida, sem resposta à
+  abertura (DEC-228).
+- **Quando sai cada retorno, caso a caso** (DEC-228; o que a missão 5 não mostrou, porque a relação não existia):
+
+  | Caso | Etapa | Retornos | O fim |
+  | --- | --- | --- | --- |
+  | Não respondeu à abertura | contatado | nenhum (o lembrete do 23, só se o Jean ligar) | 5 dias úteis depois da última mensagem dela: perdido, sem resposta |
+  | Só cumprimentou, ou respondeu e sumiu | conversando | 2: o primeiro 2 dias úteis depois da última mensagem dela, o segundo 7 dias depois | 3 dias úteis depois do segundo: perdido, sem resposta |
+  | "Não é comigo", sem o número de quem decide | conversando | os mesmos 2 | o mesmo |
+  | "Não é comigo", com o número de quem decide | conversando | os mesmos 2, a quem respondeu; a pessoa indicada vai pelo lote da DEC-196 | o mesmo |
+  | Caiu num robô que não passou a uma pessoa | conversando | os mesmos 2 | o mesmo |
+  | Interessado ou lead | interessado em diante | os mesmos 2 | antes do lead, perdido; do lead em diante, aviso ao Jean |
+  | Disse não, ou não atende | perdido | nenhum | na hora |
+  | "Agora não" | agora não | na data, se veio uma (DEC-189) | o da cadência |
+
+  Nenhum sai no dia seguinte: o primeiro vence 2 dias úteis depois da última mensagem dela.
 - **O que o retorno diz:** a IA escreve com a conversa inteira, no tom do guia (DEC-127), sem repetir uma mensagem
   anterior, sem cobrar, sem prometer pelo Jean.
 - **As travas:** sai pela mesma fila e pelo mesmo envio de sempre (o 22), com as mesmas conferências. Por isso valem:
@@ -177,8 +206,8 @@ flowchart TD
   - a janela da missão de origem e o horário da empresa (DEC-192);
   - o máximo de 10 retornos por dia (DEC-182);
   - quem espera o Jean (precisa do Jean, quer fechar) não recebe retorno: o silêncio é dele (interpretação).
-- **Quem a cadência deu como perdido e volta a escrever** volta a ser interessado, e a conversa segue (o perdido que o
-  Jean deu fica).
+- **Quem a cadência deu como perdido e volta a escrever** volta à etapa de antes (interessado, se já tinha sido;
+  senão, conversando), e a conversa segue (o perdido que o Jean deu fica).
 - **Como o Jean segura:** "para de falar com a U" (uma pessoa) e "pausa os retornos" (todos), pelo "atualizar o CRM"
   (DEC-185).
 
@@ -281,6 +310,7 @@ A limpeza roda todo dia (o 02). O CRM guarda o mínimo:
 | Passo | Entra | Sai | Lê | Grava |
 | --- | --- | --- | --- | --- |
 | Contato entra numa missão ou na secretária | O contato | A ligação com a pessoa | `pessoas` | `pessoas`, `contatos.pessoa_id` |
+| A abertura sai, ou a pessoa responde (prospecção) | A mensagem | A relação: contatado ou conversando (DEC-228) | `relacoes`, `missoes` | `relacoes`, `atividades` |
 | A conversa muda o estado | O estado da IA | A etapa | `relacoes` | `relacoes`, `atividades` |
 | A prospecção nova | Os números | Quem fica de fora | `contatos`, `mensagens`, `pessoas`, `empresas` | Nada a mais |
 | Os retornos (o 61) | O relógio | O retorno na fila | `relacoes`, a conversa | `mensagens`, `relacoes`, `atividades` |

@@ -1,6 +1,6 @@
 # Roteiro da etapa 6: os testes das três missões
 
-O roteiro para o Jean rodar no iPad os 50 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
+O roteiro para o Jean rodar no iPad os 51 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
 missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
 prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
 DEC-118), os testes 24 a 41, dos pedidos do Jean de 02/12/2026 (DEC-122 a DEC-179), os testes 42 a 44, do CRM (DEC-180 a
@@ -702,6 +702,22 @@ e o 2 esperam por ele.
 - **No Projeto:** "tira a exceção da quinta". **Deve acontecer:** a quinta volta à faixa.
 - **Onde conferir:** no Projeto, a "Ler estado" mostra a faixa e as exceções; nada disso aparece nas conversas.
 
+### 51. O CRM desde o primeiro contato, o ritmo exato e a conversa da prospecção (DEC-228 a DEC-230)
+
+- **No Projeto:** uma prospecção de teste para os seus números de teste, com a janela de uns 15 minutos, 3 por dia e
+  10 minutos de intervalo. **Deve acontecer:** as duas primeiras aberturas saem com 10 minutos entre elas (não 12); como a janela
+  acaba com a terceira na fila, você recebe "Aberturas para a próxima janela", uma vez no dia, e ela sai na próxima.
+- **No Projeto:** "como está o CRM da prospecção de teste?". **Deve acontecer:** quem recebeu a abertura aparece como
+  contatado, já no primeiro dia.
+- **Pelo segundo número:** responda só "oi". **Deve acontecer:** ela cumprimenta e refaz a pergunta da abertura com
+  outras palavras, sem explicar o produto; no CRM, o número vira conversando.
+- **Pelo terceiro número:** "isso não é comigo". **Deve acontecer:** ela pergunta, numa pergunta só, o nome de quem
+  cuida disso e o melhor horário.
+- **Pelo segundo número:** "a gente já usa outra plataforma". **Deve acontecer:** ela pergunta uma vez qual é e o que
+  gostaria que fosse diferente, sem falar mal da outra; com um "prefiro não dizer", agradece e encerra.
+- **Onde conferir:** a "Ler CRM" mostra as etapas e a linha do tempo; os retornos do conversando vencem 2 dias úteis
+  depois da última mensagem dela, e o contatado acaba perdido, sem resposta, 5 dias úteis depois.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -756,6 +772,7 @@ e o 2 esperam por ele.
 | 48 | A agenda nas reuniões | | [ ] | |
 | 49 | A biblioteca | | [ ] | |
 | 50 | A agenda de reunião pelo Projeto | | [ ] | |
+| 51 | O CRM desde o primeiro contato, o ritmo exato e a conversa da prospecção | | [ ] | |
 
-Com os 50 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os 51 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.

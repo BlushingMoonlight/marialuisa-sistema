@@ -4,7 +4,108 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-221**.
+Próximo número livre: **DEC-231**.
+
+## DEC-230 — Na prospecção: o cumprimento, o "não é comigo" e a concorrente
+
+04/12/2026. Correções do Jean depois da análise da prospecção dos dentistas de Blumenau (a missão 5), feita pelo
+orquestrador com as conversas lidas pelo Projeto. Entram no `manuais/prospeccao.md` e valem para toda prospecção.
+- **A pessoa só cumprimentou** ("oi", "boa tarde", "pois não?"): ela cumprimenta de volta e refaz a pergunta da
+  abertura com outras palavras, sem explicar o produto ainda. Vender cedo corta a resposta (até 57% menos, na
+  referência do e-mail a frio, que é dos Estados Unidos; o número é indicação, não regra).
+- **"Não é comigo":** ela pede, numa pergunta só, o nome de quem cuida disso e o melhor horário para falar com a
+  pessoa. Se a resposta trouxer o número de quem decide, segue a indicação da DEC-196 (o lote que o Jean aprova). Se
+  trouxer só o nome e o horário, ela agradece e a conversa fica no CRM como "conversando", com os retornos da DEC-182.
+- **Já usa uma concorrente:** antes de encerrar, ela pergunta uma vez qual plataforma é e o que gostaria que fosse
+  diferente. Se a pessoa não quiser falar, ela agradece e encerra, sem insistir; nada de falar mal da outra.
+- **Duas mensagens no mesmo segundo** (o outro ponto da análise): na missão 5 isso aconteceu antes da DEC-195 entrar;
+  desde ela, a segunda parte só sai depois da primeira e de um intervalo de pessoa (`ml.parte_pode_sair`), o que vale
+  até a Revisora (DEC-204, DEC-215) existir. Nada muda aqui.
+
+## DEC-229 — O ritmo que vale os minutos do Jean e o aviso da abertura que fica para a próxima janela
+
+04/12/2026. Correção do Jean depois da análise da missão 5: a 10ª empresa do dia não recebeu a abertura, e ninguém
+avisou ("o 10º contato do dia não pode ficar para trás calado").
+- **A causa:** a abertura que o intervalo do ritmo segurava era olhada de novo só 5 minutos depois (a marca de "já
+  tentei" do horário, DEC-083). Com o intervalo de 10 minutos, as aberturas saíam de 12 em 12; em 100 minutos de
+  janela, couberam 9 das 10.
+- **O ritmo exato:** o intervalo do ritmo passa a ser conferido a cada minuto, sem a marca dos 5 minutos; a espera
+  pelo horário (a janela, o horário da empresa) continua com ela.
+- **O aviso:** quando a janela da missão acaba com aberturas na fila, antes do limite do dia, o Jean recebe "Aberturas
+  para a próxima janela", com quantas ficaram, uma vez por dia e por missão (o 22 manda o `abertura_adiada` ao 30). As
+  aberturas não se perdem: saem no começo da próxima janela (DEC-195). Se ele quiser mais por dia, aumenta a janela ou
+  o ritmo.
+- Aplicada no `sql/061` (`ml.fila_para_enviar`, `ml.avisar_abertura_adiada`), no 22 e no 30. Trava 30.
+
+## DEC-228 — O CRM desde o primeiro contato da prospecção, e quando sai cada retorno
+
+04/12/2026. Correção do Jean depois da análise da missão 5: o CRM da missão estava vazio. **Muda o desenho do
+CRM** (`docs/fluxo/crm.md`, DEC-180), em que a relação nascia no "interessado", **e a DEC-184** na prospecção: o
+acompanhamento dela abre já no primeiro contato.
+- **A relação nasce no primeiro contato:** na prospecção, quando a abertura sai, a empresa entra no CRM como
+  **contatado**; quando responde, vira **conversando**; daí segue o funil (interessado, lead...). O "não tenho
+  interesse", o "não atende" e o "agora não" valem também nessas duas etapas. Os 6 meses (DEC-181) e o "fica de fora
+  de uma prospecção nova" valem para todos.
+- **Quando sai cada retorno** (o que a missão 5 não mostrou, porque a relação não existia):
+  - **quem nunca respondeu** (contatado) não recebe retorno dela (DEC-183; o retorno a frio é o lembrete do 23, quando
+    o Jean liga); 5 dias úteis depois da última mensagem dela, a relação acaba como perdida, sem resposta à abertura;
+  - **quem respondeu e sumiu** (conversando em diante, o "não é comigo" e o robô que não passou a uma pessoa incluídos)
+    recebe os 2 retornos da DEC-182: o primeiro 2 dias úteis depois da última mensagem dela, o segundo 7 dias depois,
+    e o fim 3 dias úteis depois do segundo;
+  - **quem disse não** ou **não atende** fica perdido, sem retorno; **quem disse "agora não"** segue a DEC-189.
+  Na missão 5, nenhum retorno sairia no dia seguinte: o primeiro vence 2 dias úteis depois.
+- **A carga de uma vez só:** os contatos das prospecções que já existem e receberam a abertura entram no CRM com a
+  etapa do estado deles, no próprio `sql/061`; quem saiu, foi bloqueado ou esquecido fica de fora.
+- Aplicada no `sql/061` (`ml.crm_conversa`, `ml.mover_etapa_pela_conversa`, `ml.agendar_retorno`,
+  `ml.retornos_maximos`, `ml.fim_dos_retornos`). Travas 49 e 52.
+
+## DEC-227 — A resposta do Jean a uma escalada tira o contato da pausa
+
+04/12/2026. Resposta do Jean à Q-110, como sugerido. **Completa a DEC-212.** Pelo WhatsApp, a resposta dele à escalada
+vira uma ordem pendente com o "pode", como o "tira o material" (DEC-199); pelo Projeto, é o comando "liberar contato".
+As duas tiram da pausa **só aquele contato**. Construída no PR 6 da ordem (as escaladas), com o comando novo na lista
+fechada do ADR 0009.
+
+## DEC-226 — A transparência da prospecção nas Políticas da AVX e do RXSync
+
+04/12/2026. Resposta do Jean à Q-109, como sugerido. Um parágrafo curto na Política da AVX e na Política do RXSync:
+que a empresa contata outras empresas a partir do número comercial publicado no Google Maps, com que finalidade, por
+quanto tempo guarda e como pedir para sair. Vem **depois da revisão jurídica do Jean** dos testes de legítimo
+interesse (`docs/juridico/`, DEC-218). Os PRs nos sites (`avxautomacao` e `rxsync`) vão pelo orquestrador, porque são
+repositórios públicos e de outro projeto (recurso compartilhado).
+
+## DEC-225 — O teto de R$ 150 soma a Anthropic e a OpenAI
+
+04/12/2026. Resposta do Jean à Q-108, como sugerido. **Completa a DEC-206.** O teto de R$ 150 por mês soma o gasto nas
+duas empresas, contado pelo diário de bordo (DEC-217). A conta da OpenAI continua com o limite de gasto dela como
+segunda trava. Construída no PR 3 da ordem (trava 62).
+
+## DEC-224 — Sem a conferência do CNPJ: o lead vem só do Google Maps
+
+04/12/2026. Resposta do Jean à Q-107. **Muda a DEC-216:** a conferência do CNPJ ativo sai. O lead vem só do Google
+Maps, com o número comercial publicado; o código confere os 6 meses (DEC-181) e se a empresa já está no CRM. Nenhuma
+consulta à Receita, nem da situação cadastral; nenhum dado do CNPJ é guardado. A trava 68, os dois testes de legítimo
+interesse e o fluxo da empresa de agentes (`docs/fluxo/empresa.md`, seção 3) deixam de citar o CNPJ.
+
+## DEC-223 — A TV do painel é LCD
+
+04/12/2026. Resposta do Jean à Q-106: a TV é LCD (LED comum). Nenhum cuidado de OLED é preciso; o movimento continua
+pelo desenho (o painel mostra a empresa trabalhando, DEC-219), não para proteger a tela.
+
+## DEC-222 — A amostra mínima e a barra de cada frente
+
+04/12/2026. Resposta do Jean à Q-105, como sugerido. **Completa a DEC-208 e a DEC-209.**
+- **A amostra mínima:** 50 contatos por frente antes de julgá-la.
+- **A barra:** a frente passa com ao menos 1 resultado da métrica dela (DEC-207) a cada 50 contatos e menos de 3
+  pedidos para sair.
+- A Diretora revê os dois números no fim da 4ª semana, com os dados de verdade, e o Jean aprova ou troca.
+
+## DEC-221 — O endereço da agenda na variável do servidor
+
+04/12/2026. Resposta do Jean à Q-103. **Completa a DEC-197.** O endereço secreto da agenda fica na variável
+`ML_AGENDA_ICAL` do servidor, fora do git e do banco, lida só pelo 09; o `regras_n8n.mjs` e o vigia conferem (trava
+56). O n8n não põe uma credencial dentro do caminho do endereço, e o ADR 0009 do `saas-standards` passou a aceitar a
+variável (PR 1b). Até o Jean pôr o endereço, a conferência é só pela faixa e pelas exceções (DEC-202).
 
 ## DEC-220 — O repositório público `marialuisa-painel`, só para o painel de TV
 
@@ -51,7 +152,7 @@ interesse (LGPD, art. 7º, IX, e art. 10).
 - Uma tabela de totais, refeita a cada minuto, alimenta a Analista, o relatório e o painel (DEC-219).
 - Nasce junto com o primeiro agente (o PR 3 da ordem). Trava 65.
 
-## DEC-216 — De onde vêm os leads: o Google Maps e o CNPJ ativo
+## DEC-216 — De onde vêm os leads: o Google Maps e o CNPJ ativo (o CNPJ saiu na DEC-224)
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 12).
 - **Só o Google Maps** (a busca do 07, DEC-108) **e o CNPJ ativo na Receita**. Só o número comercial publicado, nunca
@@ -438,7 +539,7 @@ dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou co
   a mesma pergunta. **Interpretação** desta construção: o "de vez em quando" é uma vez por dia útil, e os passos que
   travam são os da seção 5 do [fluxo](fluxo/crm.md); o Jean pode mudar os dois.
 
-## DEC-184 — Quem se interessou continua sendo acompanhado depois da prospecção, até um fim
+## DEC-184 — Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228)
 
 03/12/2026. Resposta do Jean à Q-082. **Muda a DEC-178 e, no PR que constrói o acompanhamento, a trava 47 na
 prospecção.** Quem já se interessou continua

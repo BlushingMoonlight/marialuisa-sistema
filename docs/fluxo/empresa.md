@@ -86,7 +86,7 @@ Sem a cerca aprovada, nenhuma mensagem sai. Fora do "bora trabalhar", tudo fica 
 ```mermaid
 flowchart TD
   A["Frente do plano: nicho e cidade"] --> B["Busca no Google Maps (07)"]
-  B --> C{"Código confere:<br/>falou nos últimos 6 meses? já no CRM?<br/>CNPJ ativo? número comercial?"}
+  B --> C{"Código confere:<br/>falou nos últimos 6 meses? já no CRM?<br/>número comercial?"}
   C -->|não passa| X["Descartado, sem pesquisa"]
   C -->|passa| D["Pesquisadora (Batch):<br/>até 3 buscas, cache por nicho e cidade"]
   D --> E["Ficha: até 10 fatos,<br/>cada um com link, trecho e data"]
@@ -148,8 +148,9 @@ flowchart TD
 
 O que vai ao WhatsApp do Jean na hora: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção que a
 Supervisora não resolveu. Enquanto o Jean não responde, o contato fica pausado e ninguém age. A resposta do Jean volta
-pela Maria, e só então o contato sai da pausa. Por qual caminho ela volta (o recado do Jean, DEC-097, ou um comando
-novo) é a Q-110: o 17 só lê (DEC-095).
+pela Maria, e só então o contato sai da pausa (DEC-227): pelo WhatsApp, a resposta dele à escalada vira uma ordem
+pendente com o "pode", como o "tira o material" (DEC-199), porque o 17 só lê (DEC-095); pelo Projeto, o comando
+"liberar contato". As duas tiram da pausa só aquele contato.
 
 ## 7. O freio por dano (DEC-211)
 
@@ -183,8 +184,10 @@ flowchart TD
 - A verba começa 50% em cada negócio e se ajusta toda semana: de 70% a 80% no que passou da barra e de 20% a 30% em
   testes, no máximo 2 testes novos por semana, uma variável por teste.
 - As métricas não se somam: na RXSync, clínica cadastrada ou reunião marcada; na AVX, reunião com o Jean.
-- Uma frente só sai depois da amostra mínima (Q-105).
-- O n8n corta ao chegar no teto do dia ou do mês (DEC-206).
+- Uma frente só sai depois da amostra mínima: 50 contatos; passa com ao menos 1 resultado da métrica a cada 50 e
+  menos de 3 pedidos para sair; a Diretora revê os dois números na 4ª semana (DEC-222).
+- O n8n corta ao chegar no teto do dia ou do mês (DEC-206). O teto soma a Anthropic e a OpenAI, pelo diário de
+  bordo; a conta da OpenAI guarda o limite dela como segunda trava (DEC-225).
 
 ## 9. A Analista e a troca de modelo
 
@@ -241,14 +244,10 @@ pode mudar e os freios.
   bloqueia (os freios e o ritmo da trava 30 seguram, não eliminam).
 - A LGPD sem a origem na primeira mensagem (DEC-214), registrada nos testes de legítimo interesse.
 - Os números de referência vêm do e-mail a frio nos Estados Unidos, não do WhatsApp no Brasil: a amostra mínima e a
-  barra são do próprio uso (Q-105).
+  barra são do próprio uso (DEC-222, revista na 4ª semana).
 - O conjunto de testes marcado pelo Claude (DEC-215): o Jean corrige por PR.
 - O custo do cache da Maria, a maior parte da verba.
 
 ## Questões abertas para o Jean
 
-- Q-105: a amostra mínima e a barra de cada frente.
-- Q-107: a fonte do CNPJ ativo.
-- Q-108: se o gasto na OpenAI conta dentro dos R$ 150.
-- Q-109: a transparência da prospecção nas Políticas da AVX e da RXSync.
-- Q-110: como a resposta do Jean a uma escalada tira o contato da pausa.
+Nenhuma: as respostas do Jean viraram as DEC-222 e DEC-224 a DEC-227.
