@@ -63,11 +63,12 @@ BEGIN
   -- O que o Maps publicou: sem e-mail, telefone nem campo fora da lista; até 3 buscas.
   r := ml.guardar_dados_lead(l1, jsonb_build_array(
     jsonb_build_object('campo', 'descricao', 'texto', 'Clínica de dermatologia com agendamento online desde 2019.'),
-    jsonb_build_object('campo', 'horario', 'texto', 'Segunda a sexta, das 8h às 18h.'),
+    jsonb_build_object('campo', 'horario', 'texto', 'Segunda a sexta, das 8h às 18h. segunda: 08:00–18:00; terça: 08:00–18:00; quarta: 08:00–18:00'),
+    jsonb_build_object('campo', 'endereco', 'texto', 'Rua Exemplo, 100 - Centro, Cidade Exemplo - SC, 88015-200'),
     jsonb_build_object('campo', 'descricao', 'texto', 'Fale com contato' || '@' || 'exemplo-um.com.br'),
     jsonb_build_object('campo', 'descricao', 'texto', 'Ligue 11 3456-' || '0721'),
     jsonb_build_object('campo', 'avaliacao', 'texto', 'Um paciente gostou muito.')));
-  ASSERT (r->>'pedacos')::int = 2, 'os pedaços: ' || r::text;
+  ASSERT (r->>'pedacos')::int = 3, 'os pedaços (o horário e o CEP ficam): ' || r::text;
   ASSERT (SELECT estado FROM ml.leads WHERE id = l1) = 'pronto', 'pronto';
   PERFORM ml.guardar_dados_lead(l2, '[]'::jsonb);
   ASSERT (SELECT estado FROM ml.leads WHERE id = l2) = 'sem_ficha', 'sem nada publicado';
@@ -86,10 +87,14 @@ BEGIN
       jsonb_build_object('fato', 'Abre de segunda a sexta', 'link', 'https://www.google.com/maps/place/?q=place_id:lugarA1', 'trecho', 'segunda a sexta, das 8h'),
       -- inventado: o trecho não está no que o Maps publicou
       jsonb_build_object('fato', 'Tem três médicos', 'link', 'https://exemplo-um.com.br', 'trecho', 'três médicos'),
+      -- inventado: o trecho é verdadeiro, o fato não
+      jsonb_build_object('fato', 'Tem cinco médicos sócios', 'link', 'https://exemplo-um.com.br', 'trecho', 'agendamento online desde 2019'),
       -- link de fora
       jsonb_build_object('fato', 'Tem agendamento online', 'link', 'https://outro.com.br', 'trecho', 'agendamento online'),
       -- rede social
       jsonb_build_object('fato', 'Está no instagram', 'link', 'https://exemplo-um.com.br', 'trecho', 'Clínica de dermatologia'))),
+    -- a mesma resposta repetida não cobra de novo
+    jsonb_build_object('lead_id', l1, 'ok', true, 'entrada', 2000, 'saida', 'x', 'fatos', '[]'::jsonb),
     -- um lead que não é do lote é ignorado
     jsonb_build_object('lead_id', l2, 'ok', true, 'fatos', '[]'::jsonb)));
   ASSERT (r->>'fichas')::int = 1 AND (r->>'falhas')::int = 0, 'o fechamento: ' || r::text;
@@ -97,6 +102,7 @@ BEGIN
   ASSERT jsonb_array_length(f->'fatos') = 2, 'só os 2 fatos certos: ' || f::text;
   ASSERT f->'fatos'->0->>'data' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND f->'registro'->>'teste_versao' = '2026-12-v2', 'a data e o registro';
   ASSERT (SELECT estado FROM ml.leads WHERE id = l1) = 'com_ficha', 'com ficha';
+  ASSERT (SELECT count(*) FROM ml.diario WHERE operacao = 'batch' AND papel = 'pesquisadora') = 1, 'cobrou duas vezes';
   SELECT * INTO d FROM ml.diario WHERE operacao = 'batch' AND papel = 'pesquisadora' ORDER BY id DESC LIMIT 1;
   ASSERT d.tokens_entrada = 2000 AND d.custo_usd = (2000 * (SELECT (precos->'claude-haiku-5-5'->>'entrada')::numeric FROM ml.ia_config WHERE id)
          + 400 * (SELECT (precos->'claude-haiku-5-5'->>'saida')::numeric FROM ml.ia_config WHERE id)) / 1000000 / 2,
@@ -105,10 +111,23 @@ BEGIN
 
   -- Mais de 10 fatos: fica com 10.
   PERFORM ml.gravar_ficha_lead(l1, (SELECT jsonb_agg(jsonb_build_object('fato', 'Fato ' || i, 'link', 'https://exemplo-um.com.br',
-                                     'trecho', 'agendamento online')) FROM generate_series(1, 14) i), 'claude-haiku-5-5');
+                                     'trecho', 'agendamento online desde')) FROM generate_series(1, 14) i), 'claude-haiku-5-5');
   ASSERT jsonb_array_length(ml.ficha_do_lead(l1)->'fatos') = 10, 'até 10 fatos';
 
-  -- O lote que passou de 25 horas expira, e o lead volta a pronto.
+  -- O lote que passou de 25 horas expira, e o lead volta a pronto; a próxima rodada da frente o retoma.
+  INSERT INTO ml.leads (negocio, nicho, cidade, nome, numero, numero_hmac, place_id, buscado_em, teste_versao, dados, estado)
+  VALUES ('rxsync', 'clinicas', 'Cidade Exemplo', 'Clínica Retomada', ml.normalizar_numero('11 3456-' || '0727'),
+          encode(sha256('p72h'::bytea), 'hex'), 'lugarA9', now(), '2026-12-v2', '[{"campo":"descricao","texto":"x"}]', 'pronto')
+  RETURNING id INTO lt;
+  PERFORM ml.abrir_lote_pesquisa('msgbatch_teste72c', 'claude-haiku-5-5', ARRAY[lt]);
+  UPDATE ml.pesquisa_lotes SET enviado_em = now() - interval '26 hours' WHERE lote_externo = 'msgbatch_teste72c';
+  PERFORM ml.lotes_abertos();
+  ASSERT (SELECT estado FROM ml.leads WHERE id = lt) = 'pronto', 'o expirado uma vez volta a pronto';
+  UPDATE ml.leads SET mudou_em = now() - interval '2 hours' WHERE id = lt;
+  -- e um lead novo cuja leitura do lugar falhou é lido de novo
+  UPDATE ml.leads SET estado = 'novo', buscas = 1, mudou_em = now() - interval '2 hours' WHERE id = l2;
+  r := ml.leads_da_busca('rxsync', 'clinicas', 'Cidade Exemplo', '[]'::jsonb, '{}'::jsonb);
+  ASSERT r->'prontos' @> to_jsonb(ARRAY[lt]) AND r->'lugares' @> jsonb_build_array(jsonb_build_object('lead_id', l2)), 'a retomada: ' || r::text;
   UPDATE ml.leads SET estado = 'pronto' WHERE id = l1;
   lt := ml.abrir_lote_pesquisa('msgbatch_teste72b', 'claude-haiku-5-5', ARRAY[l1]);
   UPDATE ml.pesquisa_lotes SET enviado_em = now() - interval '26 hours' WHERE id = lt;

@@ -30,6 +30,11 @@ plano e as DEC-205, DEC-216 e DEC-224 não diziam como. O Jean corrige qualquer 
   na operação "batch") quando a linha dela na tabela de modelos está na Anthropic, com o Batch ligado e a reserva
   desligada; senão, um por um pelo 06, no papel dela. Sem verba, nada é pedido. O lote que passa de 25 horas expira, e
   os leads voltam a pronto uma vez.
+- **O lead que parou no meio** (a leitura do lugar falhou, o teto cortou, a IA parou, o lote expirou) é retomado na
+  próxima rodada da mesma frente, depois de 1 hora: o lugar é lido de novo (até 3 buscas) e o pronto vai de novo à
+  Pesquisadora. O que expirou duas vezes vira "falhou" e só sai na limpeza de 90 dias.
+- **O fato não inventa:** o trecho tem pelo menos 15 letras e está no que o Maps publicou, e cada palavra do fato com 5
+  letras ou mais também está lá. O telefone é reconhecido pelo formato (com o DDD), para o horário e o CEP ficarem.
 - **No máximo 3 buscas por lead** (DEC-205): cada leitura do lugar conta uma.
 - **A primeira mensagem não muda neste PR:** a Maria escrever a abertura com a ficha entra com a Diretora (PR 7), que é
   quem põe o lead numa frente do "bora trabalhar".

@@ -16,8 +16,8 @@
 --   - ml.fichas: a ficha do lead, até 10 fatos com o link, o trecho e a data; o código só aceita o fato cujo link é do
 --     lead e cujo trecho está no que o Maps publicou (nada inventado). Vence em 90 dias.
 --   - ml.pesquisa_lotes: cada lote mandado ao Batch da Anthropic e o que voltou.
--- Apaga dado: o que venceu (ml.limpar_leads, chamado pelo 71): o lead de mais de 90 dias, a ficha vencida e a busca de
---   mais de 7 dias. Nada de agora.
+-- Apaga dado: o que venceu (ml.limpar_leads, chamado pelo 71): o lead de mais de 90 dias, a ficha vencida, a busca de
+--   mais de 7 dias e o lote fechado há 90 dias. Nada de agora.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
@@ -219,7 +219,17 @@ BEGIN
     v_lugares := v_lugares || jsonb_build_array(jsonb_build_object('lead_id', v_id, 'place_id', left(e->>'place_id', 200)));
     v_id := NULL;
   END LOOP;
-  RETURN jsonb_build_object('ok', true, 'novos', to_jsonb(v_novos), 'lugares', v_lugares, 'fora', v_fora);
+  -- Os leads desta frente que pararam no meio (há mais de 1 hora): o lugar que não foi lido (a SerpAPI falhou, o 70
+  -- parou) é lido de novo, até 3 buscas; o que ficou pronto sem ficha (o teto, a IA parada, o lote que expirou uma vez)
+  -- vai de novo à Pesquisadora.
+  SELECT v_lugares || COALESCE(jsonb_agg(jsonb_build_object('lead_id', l.id, 'place_id', l.place_id)), '[]'::jsonb) INTO v_lugares
+  FROM (SELECT id, place_id FROM ml.leads WHERE negocio = p_negocio AND nicho = p_nicho AND cidade = left(btrim(p_cidade), 80)
+          AND estado = 'novo' AND buscas < 3 AND mudou_em < now() - interval '1 hour' AND NOT (id = ANY (v_novos))
+        ORDER BY id LIMIT v_limite) l;
+  RETURN jsonb_build_object('ok', true, 'novos', to_jsonb(v_novos), 'lugares', v_lugares, 'fora', v_fora,
+    'prontos', COALESCE((SELECT jsonb_agg(id ORDER BY id) FROM (SELECT id FROM ml.leads
+                           WHERE negocio = p_negocio AND nicho = p_nicho AND cidade = left(btrim(p_cidade), 80)
+                             AND estado = 'pronto' AND mudou_em < now() - interval '1 hour' ORDER BY id LIMIT v_limite) x), '[]'::jsonb));
 END
 $fn$;
 COMMENT ON FUNCTION ml.leads_da_busca(text, text, text, jsonb, jsonb, integer) IS 'Workflow 70: o código que decide quem vira lead (DEC-216, DEC-224, DEC-237, trava 68): número comercial do Maps, nicho com teste, fora dos 6 meses, do CRM, da lista e do opt-out.';
@@ -244,7 +254,7 @@ BEGIN
         WHERE d->>'campo' IN ('nome', 'tipo', 'descricao', 'endereco', 'horario', 'servicos', 'site', 'nota')
           AND btrim(COALESCE(d->>'texto', '')) <> ''
           AND d->>'texto' !~* '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}'
-          AND regexp_replace(d->>'texto', '[^0-9]', '', 'g') !~ '[0-9]{8,}'
+          AND d->>'texto' !~ '[0-9]{8,}' AND d->>'texto' !~ '\(?[0-9]{2}\)?[ .-]?9?[0-9]{4}[ .-][0-9]{4}'
         LIMIT 20) s;
   UPDATE ml.leads SET dados = v_dados, buscas = buscas + 1,
          estado = CASE WHEN jsonb_array_length(v_dados) > 0 THEN 'pronto' ELSE 'sem_ficha' END, mudou_em = now()
@@ -302,11 +312,13 @@ BEGIN
     v_trecho := btrim(regexp_replace(COALESCE(f->>'trecho', ''), '\s+', ' ', 'g'));
     v_link := btrim(COALESCE(f->>'link', ''));
     IF jsonb_array_length(v_ok) >= 10
-       OR v_fato = '' OR length(v_fato) > 200 OR length(v_trecho) < 3 OR length(v_trecho) > 300
+       OR v_fato = '' OR length(v_fato) > 200 OR length(v_trecho) < 15 OR length(v_trecho) > 300
        OR NOT (v_link = ANY (v_links))
        OR v_fonte IS NULL OR strpos(v_fonte, lower(v_trecho)) = 0
        OR (v_fato || ' ' || v_trecho) ~* '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}'
-       OR regexp_replace(v_fato || ' ' || v_trecho, '[^0-9]', '', 'g') ~ '[0-9]{8,}'
+       OR (v_fato || ' ' || v_trecho) ~ '[0-9]{8,}' OR (v_fato || ' ' || v_trecho) ~ '\(?[0-9]{2}\)?[ .-]?9?[0-9]{4}[ .-][0-9]{4}'
+       -- O fato não inventa: cada palavra dele de 5 letras ou mais está no que o Maps publicou.
+       OR EXISTS (SELECT 1 FROM regexp_split_to_table(lower(v_fato), '[^[:alpha:]]+') p WHERE length(p) >= 5 AND strpos(v_fonte, p) = 0)
        OR (v_fato || ' ' || v_trecho || ' ' || v_link) ~* '(instagram|facebook|tiktok|linkedin|twitter|x\.com|youtube)'
        OR (v_fato || ' ' || v_trecho) ~* 'pacient'
     THEN
@@ -394,6 +406,7 @@ BEGIN
   v_preco := (SELECT precos -> p_modelo FROM ml.ia_config WHERE id);
   v_custo := (COALESCE(p_entrada, 0) * (v_preco->>'entrada')::numeric + COALESCE(p_saida, 0) * (v_preco->>'saida')::numeric
             + COALESCE(p_cache, 0) * (v_preco->>'cache_leitura')::numeric) / 1000000 / 2;
+  v_custo := COALESCE(v_custo, 0);   -- o modelo sem preço não trava o lote; o gatilho da tabela de modelos já exige o preço
   v_cambio := (SELECT cambio FROM ml.verba WHERE id);
   INSERT INTO ml.diario (papel, manual_versao, operacao, de_quem, para_quem, resultado, empresa, modelo,
                          tokens_entrada, tokens_saida, tokens_cache, custo_usd, custo_reais, cache_acertou)
@@ -413,18 +426,23 @@ RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE lt ml.pesquisa_lotes; x jsonb; v_lead bigint; v_fichas integer := 0; v_falhas integer := 0;
+DECLARE lt ml.pesquisa_lotes; x jsonb; v_lead bigint; v_fichas integer := 0; v_falhas integer := 0; v_vistos bigint[] := '{}';
+        num CONSTANT text := '^[0-9]{1,12}$';
 BEGIN
   SELECT * INTO lt FROM ml.pesquisa_lotes WHERE id = p_lote FOR UPDATE;
   IF NOT FOUND OR lt.estado <> 'enviado' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'lote_fechado'); END IF;
   FOR x IN SELECT y FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_resultados) = 'array' THEN p_resultados ELSE '[]'::jsonb END) y LOOP
     v_lead := CASE WHEN x->>'lead_id' ~ '^[0-9]{1,18}$' THEN (x->>'lead_id')::bigint END;
-    IF v_lead IS NULL OR NOT (v_lead = ANY (lt.leads)) THEN CONTINUE; END IF;
-    IF (x->>'entrada') ~ '^[0-9]{1,12}$' THEN
-      PERFORM ml.registrar_ia_lote('pesquisadora', lt.modelo, (x->>'entrada')::bigint, COALESCE((x->>'saida')::bigint, 0),
-                                   COALESCE((x->>'cache')::bigint, 0), CASE WHEN (x->>'ok')::boolean THEN 'ok' ELSE 'falhou' END);
+    -- Só os leads do lote, cada um uma vez (uma resposta repetida não cobra duas vezes).
+    IF v_lead IS NULL OR NOT (v_lead = ANY (lt.leads)) OR v_lead = ANY (v_vistos) THEN CONTINUE; END IF;
+    v_vistos := v_vistos || v_lead;
+    IF (x->>'entrada') ~ num THEN
+      PERFORM ml.registrar_ia_lote('pesquisadora', lt.modelo, (x->>'entrada')::bigint,
+                                   CASE WHEN (x->>'saida') ~ num THEN (x->>'saida')::bigint ELSE 0 END,
+                                   CASE WHEN (x->>'cache') ~ num THEN (x->>'cache')::bigint ELSE 0 END,
+                                   CASE WHEN (x->>'ok') = 'true' THEN 'ok' ELSE 'falhou' END);
     END IF;
-    IF (x->>'ok')::boolean IS TRUE AND EXISTS (SELECT 1 FROM ml.leads WHERE id = v_lead AND estado = 'pesquisando') THEN
+    IF (x->>'ok') = 'true' AND EXISTS (SELECT 1 FROM ml.leads WHERE id = v_lead AND estado = 'pesquisando') THEN
       PERFORM ml.gravar_ficha_lead(v_lead, x->'fatos', lt.modelo);
       v_fichas := v_fichas + 1;
     END IF;
