@@ -13,11 +13,13 @@ seções 7.7, 7.14 e 10):
 - **Q-129:** a clínica "parou de usar" depois de 14 dias seguidos sem nenhuma conversa atendida pela assistente, fora
   os feriados e as férias que a clínica marcou. O valor fica num ajuste do touch point `rxsync.retencao`.
 - **O programa de indicação do RXSync:**
-  - **Quem indica** ganha 1 mês grátis quando o indicado passa pelo teste grátis e paga a primeira mensalidade. Os meses
-    grátis acumulam sem limite.
+  - **Quem indica** ganha 1 mês grátis quando o indicado passa pelo teste grátis, paga a primeira mensalidade e passam
+    os 7 dias para desistir. Os meses grátis acumulam sem limite.
   - **Quem é indicado** ganha 15% de desconto no primeiro mês.
   - A Maria oferece o link de indicação no check-in do 30º dia.
   - Entra no PR 17c, um PR em cada repositório.
+  - **Ficam em aberto até o PR 17c,** com as sugestões do plano: a autoindicação, a desistência do indicado e o plano
+    anual.
 
 ## DEC-248 — O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV
 
