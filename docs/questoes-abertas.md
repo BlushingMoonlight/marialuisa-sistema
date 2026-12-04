@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-114**.
+Próximo número livre: **Q-115**.
 
 ## Em aberto
 
@@ -22,6 +22,15 @@ como link, sem ser aberto). Ler a página do site daria mais fatos, mas traz tex
 (o médico, o arquiteto) e às vezes depoimento de paciente ou cliente, que o código teria de tirar.
 **Sugestão:** não, por enquanto; rever depois das 4 primeiras semanas do "bora trabalhar", se as fichas saírem vazias
 demais.
+
+### Q-114 — Na RXSync, o interessado quente espera o Jean ou recebe o link na hora?
+
+De `docs/fluxo/empresa.md` (seções 4 e 6) e da DEC-238. A DEC-212 manda o interessado quente ao Jean na hora, com o
+contato pausado até ele responder; a DEC-131 deixa a Maria mandar o link oficial da RXSync com o preço público. Hoje
+vale a DEC-212: quem diz "quero contratar" numa missão da empresa espera o Jean liberar ("libera a escalada 4, manda o
+link"). Mandar o link na hora fecharia mais rápido, mas tira o Jean do primeiro contato com quem quer comprar.
+**Sugestão:** esperar o Jean, por enquanto; rever depois das 4 primeiras semanas do "bora trabalhar", pelo tempo que
+os contatos ficaram pausados.
 
 ## Respondidas
 

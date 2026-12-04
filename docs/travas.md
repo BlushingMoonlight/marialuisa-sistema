@@ -77,7 +77,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 56 | A agenda do Jean: só o 09 lê o endereço secreto (a variável, só no código dele, num GET sem credencial) e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda, a faixa nem as exceções, que só o comando 55 grava (DEC-202); o horário que a pessoa pede é conferido pelo servidor e reservado até o Jean confirmar ou recusar pelo lote, no máximo 2 dias úteis; a confirmação só sai com o ok dele (`ml.conferir_horario`, `ml.reservar_horario`, DEC-197) | n8n, banco, Git | 2 |
 | 57 | A biblioteca: só o número do Jean guarda material, pela legenda, e tira só com o pode; até 30, PDF e imagem até 10 MB, vídeo até 16 MB, conferidos pelo conteúdo; ela manda cada material no máximo uma vez por pessoa (pelo número), só do negócio da conversa, só depois de a pessoa ter escrito (nunca na abertura a frio), só pela fila, como a parte seguinte da resposta; o arquivo só vai ao 22, nunca à IA nem à leitura (`ml.guardar_material`, `ml.materiais_da_conversa`, `ml.enfileirar_material`, DEC-199) | banco, n8n | 2 |
 | 58 | Só a Maria fala com fora: a Diretora, a Supervisora, a Pesquisadora, a Revisora e a Analista não têm a Evolution nem a fila entre as ferramentas; só entregam dados, planos e vereditos (DEC-204) | n8n, Git | em parte: a Pesquisadora no ar (o 70 e o 71 sem a Evolution nem a fila; a Evolution só no 07, para conferir quais números têm WhatsApp, sem mandar nada, teste `pesquisadora.mjs`, DEC-237); os outros papéis nos PRs 6 a 8 |
-| 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas (resolver, pausar, escalar); o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar (DEC-212) | n8n, banco | a construir (PR 6) |
+| 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas (resolver, pausar, escalar); o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar (DEC-212) | n8n, banco | no ar (DEC-238): `ml.supervisao` escala a LGPD sem a IA e só manda a exceção ao 72; `ml.decidir_supervisao` confere a resposta (fora das 3 saídas, escalar; os casos do Jean sempre escalam); testes `73_supervisora` e `supervisora.mjs` |
 | 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela (nicho, cidade, verba, janela, abertura); fora do "bora trabalhar", o briefing e o lote de hoje (DEC-210) | banco, n8n | a construir (PR 7) |
 | 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma (DEC-211) | banco, n8n | a construir (PR 7) |
 | 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês (R$ 150 por mês e R$ 15 por dia, somando a Anthropic e a OpenAI, a transcrição do áudio incluída, DEC-206, DEC-225, DEC-232, DEC-235, DEC-236) | banco, n8n | construída (2) |
@@ -87,7 +87,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 66 | A Analista muda sozinha só dado do banco (a escolha entre aberturas aprovadas, pausar e retomar uma frente) e volta atrás se o sinal não melhorar; manual, régua e travas ela só propõe (DEC-204) | banco, n8n | a construir (PR 8) |
 | 67 | O que está travado (a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista pode mudar, os freios) só muda por PR, e o PR diz isso no título; o `verificar.mjs` confere, pela lista do `scripts/travados.json` (DEC-204, DEC-231) | Git | 2 |
 | 68 | Os leads vêm só do Google Maps, com o número comercial publicado, sem conferência de CNPJ (DEC-224); nunca telefone pessoal de sócio, Instagram ou outra rede social, vida pessoal, dado de paciente nem pergunta sobre a casa de um cliente do arquiteto; quem falou nos últimos 6 meses ou já está no CRM não é pesquisado (DEC-216) | n8n, banco | no ar (DEC-237): `ml.leads_da_busca` decide quem vira lead, a `ml.gravar_ficha_lead` só grava o fato com o link do lead e o trecho do que o Maps publicou; o 70 e o 71; testes `72_pesquisadora` e `pesquisadora.mjs` |
-| 69 | A escalada pausa o contato: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção sem saída vão ao WhatsApp do Jean na hora, e o contato espera a resposta dele (DEC-212) | n8n, banco | a construir (PR 6) |
+| 69 | A escalada pausa o contato: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção sem saída vão ao WhatsApp do Jean na hora, e o contato espera a resposta dele (DEC-212) | n8n, banco | no ar (DEC-238): `ml.escalar_contato` pausa o contato e tira da fila o que ia a ele, e o 30 avisa na hora com o número da escalada; `ml.supervisao` não deixa nada sair ao pausado; o "liberar contato" (o 73, ou o 17 com o "pode") tira da pausa só aquele contato (DEC-227); testes `73_supervisora` e `supervisora.mjs` |
 | 70 | O painel de TV só lê os totais, por uma leitura própria só de leitura, sem texto de conversa, número nem nome; o repositório público não guarda dado nenhum (DEC-219, DEC-220) | n8n, banco, Git | a construir (PRs 9 e 10) |
 
 ## Cada trava
@@ -181,7 +181,7 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que roda os 12 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+`execute_workflow`, que roda os 13 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
 leitura, com as 5 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
@@ -233,14 +233,14 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16, o 19, o 50, o 54, o 55 e o 60 (os 12 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
-o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
+workflows 10 a 16, o 19, o 50, o 54, o 55, o 60 e o 73 (os 13 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
+o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-238; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só cinco
 ferramentas (as três leituras, a do CRM com a DEC-185, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
 os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
-"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 12 comandos, e que o
+"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 13 comandos, e que o
 conector da leitura tem só as 5 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 

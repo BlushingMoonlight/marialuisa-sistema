@@ -162,6 +162,20 @@ pela Maria, e só então o contato sai da pausa (DEC-227): pelo WhatsApp, a resp
 pendente com o "pode", como o "tira o material" (DEC-199), porque o 17 só lê (DEC-095); pelo Projeto, o comando
 "liberar contato". As duas tiram da pausa só aquele contato.
 
+Como entrou (DEC-238):
+
+- A porta fica antes da Maria e vale só nas missões da empresa: o código deixa a resposta comum seguir e manda à
+  Supervisora só a exceção (preço, desconto ou pagamento, risco de bloqueio, hostilidade, interesse, instrução no texto
+  do contato, mensagem longa ou com link). O pedido de LGPD vai ao Jean sem passar pela IA.
+- A resposta dela é conferida pelo código: fora das 3 saídas, escalar; o interessado quente, a LGPD, o risco de
+  bloqueio e o desconto ou o pagamento sempre escalam.
+- Pausar e escalar pausam o contato, tiram da fila o que ia a ele e avisam o Jean na hora, com o número da escalada
+  ("libera a escalada 4, diga que eu ligo amanhã"). A orientação dele vai à Maria uma vez, e a mensagem liberada não
+  volta à Supervisora.
+- O que entra e sai: a porta lê a mensagem, o contato e a missão e grava a escalada e a pausa; a Supervisora recebe
+  as últimas 10 mensagens num bloco de texto de terceiro e o manual dela, e devolve só a saída, o tipo, o motivo e a
+  orientação; o aviso ao Jean leva o número, o apelido e o tipo, nunca o texto do contato.
+
 ## 7. O freio por dano (DEC-211)
 
 ```mermaid
@@ -243,7 +257,7 @@ pode mudar e os freios.
 | 3 | o diário de bordo (SQL, totais, o registro em cada workflow) e o teto de verba (concluído, DEC-232) |
 | 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
 | 5 | a Pesquisadora (concluído, DEC-237) |
-| 6 | a Supervisora e as escaladas |
+| 6 | a Supervisora e as escaladas (concluído, DEC-238) |
 | 7 | a Diretora, a cerca, o "bora trabalhar", os comandos novos e o link da RXSync |
 | 8 | a Analista |
 | 9 e 10 | o painel de TV, no `marialuisa-painel` |
@@ -261,4 +275,5 @@ pode mudar e os freios.
 ## Questões abertas para o Jean
 
 As respostas do Jean viraram as DEC-222 e DEC-224 a DEC-227. Em aberto: a Q-113 (a Pesquisadora ler a página do
-site da empresa; sugestão: não, por enquanto).
+site da empresa; sugestão: não, por enquanto) e a Q-114 (o interessado quente na RXSync espera o Jean ou recebe o
+link na hora; sugestão: espera o Jean, por enquanto).

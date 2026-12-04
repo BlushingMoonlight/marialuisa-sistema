@@ -129,3 +129,5 @@ jobs:
         run: node testes/n8n/revisora.mjs
       - name: Testar a Pesquisadora (DEC-237)
         run: node testes/n8n/pesquisadora.mjs
+      - name: Testar a Supervisora e as escaladas (DEC-238)
+        run: node testes/n8n/supervisora.mjs
