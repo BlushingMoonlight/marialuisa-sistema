@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-116**.
+Próximo número livre: **Q-117**.
 
 ## Em aberto
 
@@ -39,6 +39,15 @@ Evolution diz se o número está conectado, não se o WhatsApp o bloqueou; uma q
 reinício) parece igual. Hoje o número fora do ar com a cerca ligada freia todas as frentes, e o Jean solta cada uma.
 **Sugestão:** manter assim, que erra para o lado seguro; se as quedas sem bloqueio forem frequentes, soltar sozinho
 quando o número voltar em até 10 minutos.
+
+### Q-116 — O link da RXSync diz de que frente veio a clínica?
+
+De `docs/fluxo/empresa.md` (seção 8) e da DEC-240. Hoje a Maria manda o link oficial de contratar, igual para todos, e
+a clínica cadastrada conta para a frente quando o Jean marca a etapa no CRM. Um link marcado por frente contaria
+sozinho, mas mexe no site e no sistema da RXSync, que são de outro projeto (um PR em cada repositório, com a ordem do
+Merge).
+**Sugestão:** não, por enquanto; rever depois das 4 primeiras semanas do "bora trabalhar", se o Jean esquecer de
+marcar o CRM.
 
 ## Respondidas
 

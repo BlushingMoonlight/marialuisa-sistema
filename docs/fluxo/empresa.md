@@ -223,6 +223,18 @@ flowchart TD
 - O n8n corta ao chegar no teto do dia ou do mês (DEC-206; o do dia é R$ 15, DEC-235). O teto soma a Anthropic e a OpenAI, a transcrição do áudio incluída (DEC-236), pelo diário de
   bordo; a conta da OpenAI guarda o limite dela como segunda trava (DEC-225).
 
+Como entrou (DEC-240): o 76 pede o plano de hora em hora, quando é preciso (a semana nova, um freio, o plano vetado,
+recusado ou que falhou), com 6 horas entre pedidos e até 4 por semana. A Diretora recebe só os totais por frente, a
+cerca e o plano que vale. O banco confere o plano com a cerca e recusa o que estiver fora, com o motivo. O Jean recebe
+o número do plano e lê o texto no Projeto; nas 4 primeiras semanas, decide com "aprova o plano N" ou "veta o plano N"
+(o 77). O 78, de 15 em 15 minutos, faz o trabalho do dia de cada frente do plano que vale (pesquisar pelo 70, abrir o
+lote do dia pela mesma conferência do comando 10) só com a cerca ligada, na janela e na verba da cerca, e manda o
+relatório depois da janela, só com números. A clínica cadastrada pelo link oficial da RXSync conta quando o Jean marca
+o CRM (Q-116).
+
+Mensagens do Jean: nas 4 primeiras semanas, 1 por plano ("aprova o plano N" ou "veta o plano N"); depois, nenhuma, ou
+1 para vetar.
+
 ## 9. A Analista e a troca de modelo
 
 **A Analista** (Batch, só quando o SQL da noite marca um sinal): o alarme conta com pelo menos 50 conversas de base e
@@ -268,7 +280,7 @@ pode mudar e os freios.
 | 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
 | 5 | a Pesquisadora (concluído, DEC-237) |
 | 6 | a Supervisora e as escaladas (concluído, DEC-238) |
-| 7 | em três partes: a cerca, os freios, o "bora trabalhar" e o "mudar verba e meta" (concluído, DEC-239); a Diretora, o plano, o trabalho do dia e o link da RXSync; o "trocar modelo" |
+| 7 | em três partes: a cerca, os freios, o "bora trabalhar" e o "mudar verba e meta" (concluído, DEC-239); a Diretora, o plano, o trabalho do dia e o link da RXSync (concluído, DEC-240); o "trocar modelo" |
 | 8 | a Analista |
 | 9 e 10 | o painel de TV, no `marialuisa-painel` |
 

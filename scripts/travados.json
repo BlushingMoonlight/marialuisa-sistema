@@ -12,6 +12,7 @@
     "scripts/verificar.mjs",
     ".github/workflows/verificar.yml",
     "n8n/74 - Empresa - Bora trabalhar.json",
-    "n8n/75 - Empresa - Avisar os freios.json"
+    "n8n/75 - Empresa - Avisar os freios.json",
+    "n8n/78 - Empresa - Trabalho do dia.json"
   ]
 }
