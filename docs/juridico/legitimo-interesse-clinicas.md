@@ -10,7 +10,7 @@ ainda não revista.**
 | --- | --- |
 | Operação/tratamento | Prospecção comercial de clínicas pelo WhatsApp, feita pela Maria Luísa para a RXSync |
 | Data do teste | 03/12/2026 |
-| Atualizações | versão `2026-12-v2` (03/12/2026: sem o CNPJ, DEC-224; o parágrafo na Política, DEC-226); a `2026-12-v1` foi a primeira |
+| Atualizações | versão `2026-12-v2` (04/12/2026: sem o CNPJ, DEC-224; o parágrafo na Política, DEC-226); a `2026-12-v1` foi a primeira |
 | Preenchido por | o Claude, como proposta; revisão jurídica do Jean |
 | Dados pessoais tratados | o nome da clínica, o número comercial publicado no Google Maps, a cidade, a especialidade e até 10 fatos públicos da clínica (o site, os horários, o sistema de agenda que ela mostra); o número pode ser de um profissional que atende sozinho, por isso é tratado como dado pessoal |
 | Finalidade do tratamento | oferecer à clínica o sistema de atendimento e agenda da RXSync |
