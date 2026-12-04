@@ -45,6 +45,9 @@ BEGIN
   ASSERT r->'estilo' ? 'longa', 'a longa: ' || r::text;
   r := ml.revisar_codigo('Entendi o que você disse. Qualquer dúvida, estou à disposição', k);
   ASSERT r->'estilo' ? 'final_de_ia', 'o final de IA: ' || r::text;
+  -- A resposta honesta de quem é IA (DEC-007) não é final de IA.
+  r := ml.revisar_codigo('Como assistente virtual, não consigo marcar sozinha. O Jean confirma com você', k);
+  ASSERT NOT (r->'estilo' ? 'final_de_ia'), 'a resposta honesta virou final de IA: ' || r::text;
   r := ml.revisar_codigo('Quem responde o WhatsApp da clínica à noite?', k, ARRAY['Boa tarde! Quem responde o WhatsApp da clínica de noite?']);
   ASSERT r->'estilo' ? 'pergunta_repetida', 'a pergunta repetida: ' || r::text;
   r := ml.revisar_codigo('E aos sábados, vocês abrem?', k, ARRAY['Quem responde o WhatsApp da clínica à noite?']);

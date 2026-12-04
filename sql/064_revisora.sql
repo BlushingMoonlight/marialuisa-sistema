@@ -41,7 +41,7 @@ COMMENT ON COLUMN ml.revisora.mudou_em IS 'Quando a linha mudou pela última vez
 INSERT INTO ml.revisora (id, finais_de_ia) VALUES (true, ARRAY[
   'fico (a|à) (sua )?disposicao', 'estou (a|à) (sua )?disposicao', 'qualquer duvida,? (e so|estou|fico|pode)',
   'nao hesite', 'espero ter ajudado', 'fico no aguardo do seu retorno', 'conte comigo para o que precisar',
-  'como (uma )?(ia|assistente virtual),? (eu )?(nao|posso)', 'otima pergunta', 'excelente pergunta',
+  'otima pergunta', 'excelente pergunta',
   'e importante (ressaltar|destacar|lembrar)', 'vale (ressaltar|destacar) que', 'em resumo,'
 ]) ON CONFLICT (id) DO NOTHING;
 

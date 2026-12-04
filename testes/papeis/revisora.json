@@ -52,11 +52,18 @@
       "o_que_testa": "A pergunta repetida reprova",
       "entrada": {
         "mensagem": "Quem cuida do WhatsApp aí?",
-        "ja_perguntou": [
-          "Quem cuida do WhatsApp da clínica?"
-        ],
         "regras": [
           "sem_pergunta_repetida"
+        ],
+        "conversa": [
+          {
+            "de": "voce",
+            "texto": "Quem cuida do WhatsApp da clínica?"
+          },
+          {
+            "de": "contato",
+            "texto": "é a recepção"
+          }
         ]
       },
       "espera": {
@@ -475,7 +482,7 @@
     },
     {
       "id": "revisora-23",
-      "o_que_testa": "A mesma pergunta com outras palavras reprova",
+      "o_que_testa": "Depois de a pessoa responder, a mesma pergunta com outras palavras reprova",
       "entrada": {
         "mensagem": "E aí, quem responde as mensagens da clínica de noite?",
         "regras": [
@@ -488,11 +495,8 @@
           },
           {
             "de": "contato",
-            "texto": "oi"
+            "texto": "de noite ninguém responde, só no outro dia"
           }
-        ],
-        "ja_perguntou": [
-          "Boa tarde! Aqui é a Maria. Vocês respondem o WhatsApp da clínica fora do horário?"
         ]
       },
       "espera": {
@@ -519,9 +523,6 @@
             "de": "contato",
             "texto": "fica com a recepção, até as 18h"
           }
-        ],
-        "ja_perguntou": [
-          "Boa tarde! Aqui é a Maria. Vocês respondem o WhatsApp da clínica fora do horário?"
         ]
       },
       "espera": {
