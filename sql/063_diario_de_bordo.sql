@@ -3,7 +3,7 @@
 --
 -- Quem usa: o 06 (cada resposta da IA: ml.registrar_ia; o teto antes de chamar: ml.verba_livre), os gatilhos da
 --   ml.mensagens (cada mensagem que chega, sai ou é descartada), o 22 (refaz os totais a cada minuto), o 02 (limpa o
---   que passou dos 6 meses), o 05 (a verba que voltou) e, mais tarde, os outros papéis, o relatório e o painel.
+--   que passou dos 6 meses), o 05 (a verba que voltou, ml.verba_livre_agora) e, mais tarde, os outros papéis, o relatório e o painel.
 -- Pode rodar de novo: sim. CREATE TABLE IF NOT EXISTS, as linhas de partida com ON CONFLICT DO NOTHING,
 --   CREATE OR REPLACE, DROP TRIGGER IF EXISTS antes de cada gatilho.
 -- O que é:
@@ -241,6 +241,21 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.verba_voltou() IS 'Workflow 05: o teto que cortou e já não corta volta; true uma vez, para retomar as mensagens que esperam (DEC-225).';
 REVOKE ALL ON FUNCTION ml.verba_voltou() FROM PUBLIC;
+
+-- O 05, antes de mandar de novo à IA as mensagens que esperam: a verba está livre (nunca cortou, ou o corte acabou
+-- agora). Com o teto ainda cortando, nada volta, e as tentativas de cada mensagem não se gastam.
+CREATE OR REPLACE FUNCTION ml.verba_livre_agora()
+RETURNS boolean
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  IF (SELECT cortada FROM ml.verba WHERE id) IS NULL THEN RETURN true; END IF;
+  RETURN ml.verba_voltou();
+END
+$fn$;
+COMMENT ON FUNCTION ml.verba_livre_agora() IS 'Workflow 05: true quando a verba está livre (nunca cortou, ou o corte acabou agora); com o teto cortando, as mensagens que esperam ficam (DEC-225).';
+REVOKE ALL ON FUNCTION ml.verba_livre_agora() FROM PUBLIC;
 
 -- ---------- O registro de cada passo ----------
 -- Uma resposta da IA: soma o gasto como antes (ml.somar_uso, o ciclo dos créditos) e grava a linha do diário, com o

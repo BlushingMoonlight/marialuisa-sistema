@@ -29,7 +29,8 @@ Regras para escrever um teste novo:
 
 ## O registro de cada contato (art. 37)
 
-O que o banco guarda de cada contato da prospecção, construído com o diário de bordo (o PR 3 da ordem, DEC-217):
+O que o banco guarda de cada contato da prospecção. O diário de bordo (DEC-217, DEC-232) já guarda as mensagens de
+cada lado, sem o texto, e o apelido; a versão do teste do nicho entra com a Pesquisadora (o PR 5 da ordem):
 
 | Campo | O que é |
 | --- | --- |

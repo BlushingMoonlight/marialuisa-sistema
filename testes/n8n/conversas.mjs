@@ -13,14 +13,15 @@ caso('o 21: a IA que falha vai para "Guardar para depois"', () => {
   assert.deepEqual(w.connections['A IA respondeu?'].main[1], [{ node: 'Guardar para depois', type: 'main', index: 0 }]);
   assert.match(JSON.stringify(no(w, 'A IA respondeu?').parameters), /\$json\.ok === true/);
 });
-caso('o 05: com a IA no ar, retoma as que ficaram sem resposta', () => {
+caso('o 05: com a IA no ar, retoma as que ficaram sem resposta (depois de ver a verba)', () => {
   const w = ler('05 - Sistema - Voltar à IA');
-  assert.deepEqual(w.connections['Reserva ou parada?'].main[1], [{ node: 'Ler as que ficaram sem resposta', type: 'main', index: 0 }]);
+  assert.deepEqual(w.connections['Reserva ou parada?'].main[1], [{ node: 'Ver a verba', type: 'main', index: 0 }]);
+  assert.deepEqual(w.connections['A verba está livre?'].main[0], [{ node: 'Ler as que ficaram sem resposta', type: 'main', index: 0 }]);
 });
 caso('o 06: os avisos não derrubam a resposta', () => {
   const w = ler('06 - Sistema - Perguntar à IA');
   const av = w.nodes.filter(x => x.name.startsWith('Avisar:'));
-  assert.equal(av.length, 3);
+  assert.equal(av.length, 4); // a OpenAI assumiu, a IA parou, o Claude falhou e o teto de verba (DEC-225)
   for (const a of av) assert.equal(a.onError, 'continueRegularOutput', a.name);
 });
 caso('o 20: o áudio que não deu para ouvir vira um aviso à IA, sem cair', () => {

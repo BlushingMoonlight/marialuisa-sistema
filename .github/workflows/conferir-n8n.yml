@@ -121,3 +121,5 @@ jobs:
         run: node testes/n8n/agenda_reuniao.mjs
       - name: Testar a tabela de modelos (DEC-205)
         run: node testes/n8n/modelos.mjs
+      - name: Testar o diário de bordo e o teto de verba (DEC-217, DEC-225)
+        run: node testes/n8n/diario.mjs
