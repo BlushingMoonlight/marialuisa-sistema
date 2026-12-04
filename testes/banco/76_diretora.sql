@@ -1,4 +1,4 @@
--- Teste: a Diretora e o trabalho do dia (sql/069; DEC-207 a DEC-210, DEC-222, DEC-240; trava 60). Sem a cerca, nada
+-- Teste: a Diretora e o trabalho do dia (sql/072; DEC-207 a DEC-210, DEC-222, DEC-243; trava 60). Sem a cerca, nada
 -- de plano; o banco confere o plano com a cerca e recusa o que está fora; nas 4 primeiras semanas o plano é proposta e
 -- só vale com o "aprova o plano"; depois vale na hora, e o Jean veta; o lote do dia sai só dentro da cerca, no plano,
 -- na janela e na verba, pela mesma porta do 10; o freio e o veto param o lote; o relatório só tem números. Dados

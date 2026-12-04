@@ -10,7 +10,7 @@ passar no seu conjunto (DEC-205, trava 63); a Analista roda o conjunto antes de 
   espera, e o Jean corrige uma marcação por PR. A Revisora tem 30 casos (DEC-233): a `entrada` traz a `mensagem`, as `regras` (os nomes da `ml.revisora_regras`)
   e, quando importa, a `conversa` (as últimas mensagens, `de` voce ou contato, o mesmo que o juiz recebe); a `espera` diz o
   sim (true) ou não (false) de cada regra. O `testes/n8n/revisora.mjs` confere que toda regra existe.
-- **Quem roda:** o n8n, com o modelo novo, na troca de modelo (DEC-241): o comando 79 ("trocar modelo") anota o
+- **Quem roda:** o n8n, com o modelo novo, na troca de modelo (DEC-244): o comando 79 ("trocar modelo") anota o
   pedido, e o 80 manda cada caso ao 06 com o modelo em teste e confere as respostas por código; a tabela de modelos só
   muda com todos os casos certos. E antes de uma mudança da Analista. A publicação (o 03, no Merge) grava cada arquivo
   no banco como `testes_<papel>`. Nada aqui chama a IA na CI, que só confere o formato (`scripts/verificar.mjs`) e o

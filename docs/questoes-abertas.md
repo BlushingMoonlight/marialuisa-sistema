@@ -16,7 +16,7 @@ Próximo número livre: **Q-117**.
 
 ### Q-113 — A Pesquisadora lê a página do site da empresa?
 
-De `docs/fluxo/empresa.md` (seção 3) e da DEC-237. O plano diz "só o Google Maps" (DEC-224), e o manual da Pesquisadora
+De `docs/fluxo/empresa.md` (seção 3) e da DEC-240. O plano diz "só o Google Maps" (DEC-224), e o manual da Pesquisadora
 dizia "e nas páginas da própria empresa". Hoje ela lê só o que a empresa publicou no lugar dela no Maps (o site entra
 como link, sem ser aberto). Ler a página do site daria mais fatos, mas traz texto de fora maior, com nome de pessoa
 (o médico, o arquiteto) e às vezes depoimento de paciente ou cliente, que o código teria de tirar.
@@ -25,7 +25,7 @@ demais.
 
 ### Q-114 — Na RXSync, o interessado quente espera o Jean ou recebe o link na hora?
 
-De `docs/fluxo/empresa.md` (seções 4 e 6) e da DEC-238. A DEC-212 manda o interessado quente ao Jean na hora, com o
+De `docs/fluxo/empresa.md` (seções 4 e 6) e da DEC-241. A DEC-212 manda o interessado quente ao Jean na hora, com o
 contato pausado até ele responder; a DEC-131 deixa a Maria mandar o link oficial da RXSync com o preço público. Hoje
 vale a DEC-212: quem diz "quero contratar" numa missão da empresa espera o Jean liberar ("libera a escalada 4, manda o
 link"). Mandar o link na hora fecharia mais rápido, mas tira o Jean do primeiro contato com quem quer comprar.
@@ -34,7 +34,7 @@ os contatos ficaram pausados.
 
 ### Q-115 — O número fora do ar conta como o "número bloqueado" do freio?
 
-De `docs/fluxo/empresa.md` (seção 7) e da DEC-239. A DEC-211 para a frente com "qualquer aviso de número bloqueado". A
+De `docs/fluxo/empresa.md` (seção 7) e da DEC-242. A DEC-211 para a frente com "qualquer aviso de número bloqueado". A
 Evolution diz se o número está conectado, não se o WhatsApp o bloqueou; uma queda de conexão (o celular sem bateria, um
 reinício) parece igual. Hoje o número fora do ar com a cerca ligada freia todas as frentes, e o Jean solta cada uma.
 **Sugestão:** manter assim, que erra para o lado seguro; se as quedas sem bloqueio forem frequentes, soltar sozinho
@@ -42,7 +42,7 @@ quando o número voltar em até 10 minutos.
 
 ### Q-116 — O link da RXSync diz de que frente veio a clínica?
 
-De `docs/fluxo/empresa.md` (seção 8) e da DEC-240. Hoje a Maria manda o link oficial de contratar, igual para todos, e
+De `docs/fluxo/empresa.md` (seção 8) e da DEC-243. Hoje a Maria manda o link oficial de contratar, igual para todos, e
 a clínica cadastrada conta para a frente quando o Jean marca a etapa no CRM. Um link marcado por frente contaria
 sozinho, mas mexe no site e no sistema da RXSync, que são de outro projeto (um PR em cada repositório, com a ordem do
 Merge).
@@ -161,8 +161,8 @@ marcar o CRM.
 - Q-108 → DEC-225 (o teto de R$ 150 soma a Anthropic e a OpenAI)
 - Q-109 → DEC-226 (um parágrafo nas Políticas da AVX e do RXSync, depois da revisão jurídica)
 - Q-110 → DEC-227 (a resposta à escalada pelo WhatsApp ou o "liberar contato" no Projeto)
-- Q-111 → DEC-235 (o teto de R$ 15 por dia desde já)
-- Q-112 → DEC-236 (a transcrição do áudio entra no teto)
+- Q-111 → DEC-238 (o teto de R$ 15 por dia desde já)
+- Q-112 → DEC-239 (a transcrição do áudio entra no teto)
 
 ## Fontes
 

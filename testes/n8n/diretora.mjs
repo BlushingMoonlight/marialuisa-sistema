@@ -1,4 +1,4 @@
-// Teste: a Diretora, o plano e o trabalho do dia nos workflows (DEC-205, DEC-207 a DEC-211, DEC-240; trava 60). O 76
+// Teste: a Diretora, o plano e o trabalho do dia nos workflows (DEC-205, DEC-207 a DEC-211, DEC-243; trava 60). O 76
 // pede o plano só com os totais (sem conversa, nome nem número), pelo Batch ou pelo 06, e avisa pelo 30; o 77 é um
 // comando da lista fechada (no MCP) e passa só a ação e o número; o 78 só trabalha pelo que o banco devolve.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/diretora.mjs

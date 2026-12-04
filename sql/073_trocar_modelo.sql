@@ -1,4 +1,4 @@
--- 070_trocar_modelo.sql — O "trocar modelo" (DEC-205, DEC-241; trava 63): o Jean pede, pelo Projeto, o modelo novo de
+-- 073_trocar_modelo.sql — O "trocar modelo" (DEC-205, DEC-244; trava 63): o Jean pede, pelo Projeto, o modelo novo de
 -- um papel; o n8n roda o conjunto de testes do papel com o modelo novo, e a tabela de modelos só muda se todos os casos
 -- passarem. Se um falhar, fica o anterior, e o Jean é avisado com quantos passaram.
 --
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS ml.trocas_modelo (
   CHECK ((empresa = 'anthropic') = (reserva IS NOT NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS trocas_modelo_uma_aberta ON ml.trocas_modelo ((true)) WHERE estado IN ('pedida', 'testando');
-COMMENT ON TABLE  ml.trocas_modelo IS 'Cada pedido de troca de modelo de um papel (DEC-205, DEC-241, trava 63): a tabela de modelos só muda se o papel passar em todos os casos do seu conjunto de testes.';
+COMMENT ON TABLE  ml.trocas_modelo IS 'Cada pedido de troca de modelo de um papel (DEC-205, DEC-244, trava 63): a tabela de modelos só muda se o papel passar em todos os casos do seu conjunto de testes.';
 COMMENT ON COLUMN ml.trocas_modelo.id IS 'O número da troca.';
 COMMENT ON COLUMN ml.trocas_modelo.papel IS 'O papel que troca de modelo.';
 COMMENT ON COLUMN ml.trocas_modelo.empresa IS 'A empresa do modelo novo: anthropic ou openai.';
@@ -114,7 +114,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'troca', v_id, 'papel', v_papel, 'modelo', v_mod);
 END
 $fn$;
-COMMENT ON FUNCTION ml.trocar_modelo(jsonb) IS 'Workflow 79: o "trocar modelo" (DEC-205, DEC-241): anota o pedido conferido; quem muda a tabela é a ml.fechar_troca, depois de o papel passar no conjunto de testes (trava 63). Nunca manda mensagem.';
+COMMENT ON FUNCTION ml.trocar_modelo(jsonb) IS 'Workflow 79: o "trocar modelo" (DEC-205, DEC-244): anota o pedido conferido; quem muda a tabela é a ml.fechar_troca, depois de o papel passar no conjunto de testes (trava 63). Nunca manda mensagem.';
 REVOKE ALL ON FUNCTION ml.trocar_modelo(jsonb) FROM PUBLIC;
 
 -- ---------- O teste (o 80) ----------
@@ -157,7 +157,7 @@ BEGIN
     'hoje', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'));
 END
 $fn$;
-COMMENT ON FUNCTION ml.troca_para_testar() IS 'Workflow 80: a troca pedida, com o conjunto de testes publicado, o manual do papel e, na Revisora, as regras do juiz (DEC-241, trava 63).';
+COMMENT ON FUNCTION ml.troca_para_testar() IS 'Workflow 80: a troca pedida, com o conjunto de testes publicado, o manual do papel e, na Revisora, as regras do juiz (DEC-244, trava 63).';
 REVOKE ALL ON FUNCTION ml.troca_para_testar() FROM PUBLIC;
 
 -- O modelo que o 06 usa num caso do teste: o da troca, só se ela está testando e é daquele papel.
@@ -170,7 +170,7 @@ AS $fn$
                             'esforco', t.esforco, 'batch', false, 'troca', t.id)
   FROM ml.trocas_modelo t WHERE t.id = p_troca AND t.papel = p_papel AND t.estado = 'testando';
 $fn$;
-COMMENT ON FUNCTION ml.modelo_da_troca(bigint, text) IS 'Workflow 06: o modelo em teste de uma troca (DEC-241); fora do teste, NULL, e vale a tabela de modelos.';
+COMMENT ON FUNCTION ml.modelo_da_troca(bigint, text) IS 'Workflow 06: o modelo em teste de uma troca (DEC-244); fora do teste, NULL, e vale a tabela de modelos.';
 REVOKE ALL ON FUNCTION ml.modelo_da_troca(bigint, text) FROM PUBLIC;
 
 -- O resultado: um item por caso, com o id e se passou. A tabela de modelos só muda com todos os casos do conjunto
@@ -212,7 +212,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'estado', 'passou', 'passaram', array_length(v_ids, 1), 'casos', array_length(v_ids, 1));
 END
 $fn$;
-COMMENT ON FUNCTION ml.fechar_troca(bigint, jsonb, text) IS 'Workflow 80: a tabela de modelos muda só com todos os casos do conjunto lido no começo do teste presentes e certos; senão, fica o anterior, com o motivo quando a IA não respondeu ou a reserva respondeu (DEC-205, DEC-241, trava 63).';
+COMMENT ON FUNCTION ml.fechar_troca(bigint, jsonb, text) IS 'Workflow 80: a tabela de modelos muda só com todos os casos do conjunto lido no começo do teste presentes e certos; senão, fica o anterior, com o motivo quando a IA não respondeu ou a reserva respondeu (DEC-205, DEC-244, trava 63).';
 REVOKE ALL ON FUNCTION ml.fechar_troca(bigint, jsonb, text) FROM PUBLIC;
 
 -- O que o Jean ainda não sabe: o papel, o estado, quantos passaram e o motivo; sem a resposta da IA.
@@ -226,7 +226,7 @@ AS $fn$
   RETURNING t.id, 'troca ' || t.id || ' ' || t.papel || ' ' || t.estado || ' ' || COALESCE(t.passaram, 0) || ' de ' || COALESCE(t.casos, 0)
                   || COALESCE(' (' || t.motivo || ')', '');
 $fn$;
-COMMENT ON FUNCTION ml.trocas_a_avisar() IS 'Workflow 80: o resultado das trocas que o Jean ainda não sabe, só com o papel, o estado e os números (DEC-241).';
+COMMENT ON FUNCTION ml.trocas_a_avisar() IS 'Workflow 80: o resultado das trocas que o Jean ainda não sabe, só com o papel, o estado e os números (DEC-244).';
 REVOKE ALL ON FUNCTION ml.trocas_a_avisar() FROM PUBLIC;
 
 -- ---------- A "Ler estado" ----------
@@ -258,5 +258,5 @@ AS $fn$
                      FROM ml.trocas_modelo t ORDER BY t.id DESC LIMIT 1))
   FROM ml.cerca c WHERE c.id;
 $fn$;
-COMMENT ON FUNCTION ml.cerca_resumo() IS 'A cerca, as frentes, os planos (com as frases da Diretora marcadas), a semana, o gasto da empresa, a tabela de modelos e a última troca, para a "Ler estado" (DEC-210, DEC-240, DEC-241): sem texto de conversa nem número.';
+COMMENT ON FUNCTION ml.cerca_resumo() IS 'A cerca, as frentes, os planos (com as frases da Diretora marcadas), a semana, o gasto da empresa, a tabela de modelos e a última troca, para a "Ler estado" (DEC-210, DEC-243, DEC-244): sem texto de conversa nem número.';
 REVOKE ALL ON FUNCTION ml.cerca_resumo() FROM PUBLIC;

@@ -1,4 +1,4 @@
-// Teste: a Supervisora e as escaladas nos workflows (DEC-212, DEC-227, DEC-238; travas 59 e 69). O 21 passa pela porta
+// Teste: a Supervisora e as escaladas nos workflows (DEC-212, DEC-227, DEC-241; travas 59 e 69). O 21 passa pela porta
 // (ml.supervisao) antes da Maria; o 72 pergunta à Supervisora pelo 06, sem ferramenta, com a conversa num bloco de
 // terceiro, e o banco confere a resposta; pausar e escalar avisam o Jean pelo 30, com o número da escalada; o 17 entende
 // "libera a escalada N, o que fazer" e espera o "pode"; o 73 (o 13º comando) libera só aquele contato e chama o 21.
@@ -38,7 +38,7 @@ caso('o 21: a orientação do Jean ou da Supervisora vai como instrução, uma l
   assert.match(r1.contexto, /O Jean respondeu sobre esta conversa \(DEC-227\): "Diga que ele liga amanhã\. E mais"/);
   const r2 = rodar(w21, 'Montar o pedido', { ...base, 'Ler a supervisão': mk({ s: { caminho: 'supervisora' } }),
     'Supervisionar (72)': mk({ caminho: 'seguir', orientacao: 'Mande o link do preço público.', de: 'supervisora' }) })[0].json;
-  assert.match(r2.contexto, /A Supervisora orientou esta resposta \(DEC-238\), a partir da conversa: "Mande o link do preço público\."\. É uma sugestão/);
+  assert.match(r2.contexto, /A Supervisora orientou esta resposta \(DEC-241\), a partir da conversa: "Mande o link do preço público\."\. É uma sugestão/);
   const r3 = rodar(w21, 'Montar o pedido', base)[0].json;
   assert.doesNotMatch(r3.contexto, /orient/);
 });

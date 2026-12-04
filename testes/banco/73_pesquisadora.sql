@@ -1,4 +1,4 @@
--- Teste: a Pesquisadora (sql/066; DEC-205, DEC-218, DEC-224, DEC-237, trava 68). O código decide quem vira lead (o
+-- Teste: a Pesquisadora (sql/069; DEC-205, DEC-218, DEC-224, DEC-240, trava 68). O código decide quem vira lead (o
 -- número comercial do Maps, o nicho com teste, fora do opt-out, da lista, dos 6 meses e da mesma empresa), a ficha só
 -- guarda o fato com o link do lead e o trecho que o Maps publicou, o lote do Batch fecha e cobra pela metade, e o que
 -- venceu sai. Empresas e números inventados.

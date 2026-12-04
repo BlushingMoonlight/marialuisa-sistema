@@ -1,4 +1,4 @@
-// Teste: a cerca e os freios nos workflows (DEC-210, DEC-211, DEC-239; travas 60 e 61). O 74 é um comando da lista
+// Teste: a cerca e os freios nos workflows (DEC-210, DEC-211, DEC-242; travas 60 e 61). O 74 é um comando da lista
 // fechada (no MCP), passa só os campos que o banco confere e roda a ml.bora_trabalhar; o 75 só lê os freios e avisa
 // pelo 30, que diz a frente, o motivo e como retomar, sem dois-pontos.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/cerca.mjs

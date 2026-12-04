@@ -1,4 +1,4 @@
--- Teste: o "trocar modelo" (sql/070; DEC-205, DEC-241; trava 63). O comando confere o papel, a empresa, o modelo com
+-- Teste: o "trocar modelo" (sql/073; DEC-205, DEC-244; trava 63). O comando confere o papel, a empresa, o modelo com
 -- preço, a reserva, o esforço, o conjunto de testes publicado e uma troca por vez, e nunca muda a tabela; o 80 pega a
 -- troca com o conjunto, o manual e, na Revisora, as regras do juiz; o 06 só usa o modelo em teste naquela troca; a
 -- tabela muda só com todos os casos certos; senão, fica o anterior; o Jean sabe só os números. Dados inventados.

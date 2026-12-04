@@ -1,4 +1,4 @@
-// Teste: a publicação liga de baixo para cima (DEC-234). Roda o scripts/publicar_n8n.mjs de verdade contra um n8n de
+// Teste: a publicação liga de baixo para cima (DEC-237). Roda o scripts/publicar_n8n.mjs de verdade contra um n8n de
 // mentira, que faz o que o n8n faz: recusa ligar um workflow que chama outro desligado ("Cannot publish workflow: Node
 // ... references workflow ... which is not published"). A cadeia é a do Merge do #95: o 24 (que chama a si mesmo) é
 // chamado pelo 21, que é chamado pelo 05 e pelo 22. Workflows inventados, numa pasta temporária.

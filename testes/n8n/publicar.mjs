@@ -45,7 +45,7 @@ caso('no push com o commit de antes fora do clone, ou só de zeros, os manuais v
 caso('com "todos" marcado, todos', () => {
   assert.match(rodar('a'.repeat(40), true), /publicar_manuais\.mjs --todos/);
 });
-caso('os conjuntos de teste dos papéis vão junto, como testes_<papel> (DEC-241)', () => {
+caso('os conjuntos de teste dos papéis vão junto, como testes_<papel> (DEC-244)', () => {
   assert.match(yml, /paths: \[[^\]]*'testes\/papeis\/\*\*'/);
   const js = fs.readFileSync('scripts/publicar_manuais.mjs', 'utf8');
   assert.match(js, /readdirSync\('testes\/papeis'\)/);

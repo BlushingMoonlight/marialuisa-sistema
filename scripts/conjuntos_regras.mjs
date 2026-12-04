@@ -1,4 +1,4 @@
-// As regras e o esquema de cada conjunto de testes (testes/papeis/, DEC-241, trava 63) são os mesmos que o workflow do
+// As regras e o esquema de cada conjunto de testes (testes/papeis/, DEC-244, trava 63) são os mesmos que o workflow do
 // papel manda à IA: este script roda o nó que monta o pedido no workflow de verdade, com dados inventados, e copia as
 // regras e o esquema para o conjunto. Assim o 80 testa o modelo novo no pedido de produção, e nada fica para trás.
 // - a Maria: o 21 numa conversa de prospecção (sem material, sem retorno, sem o fim da missão);

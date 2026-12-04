@@ -26,7 +26,7 @@
 //      projeto.md pelo scripts/texto_cru.mjs, sem Markdown nem emoji. Nos manuais dos papéis (manuais/papeis/,
 //      DEC-204): os 6 papéis, cada um com a seção "O que você nunca faz"; a seção "pessoa ou robô" só no da Maria, a
 //      única que fala com fora;
-//   9. os conjuntos de teste dos papéis (testes/papeis/, DEC-205, DEC-215, DEC-241): um por papel, no formato do LEIA-ME de lá,
+//   9. os conjuntos de teste dos papéis (testes/papeis/, DEC-205, DEC-215, DEC-244): um por papel, no formato do LEIA-ME de lá,
 //      com as regras e o esquema da resposta, e cada campo da espera existe no esquema;
 //  10. o travado (DEC-204, trava 67): o PR que muda um caminho de scripts/travados.json diz "travado" no título (na
 //      Action, pelo PR_TITULO e pelo BASE_SHA; no computador, só um aviso).
@@ -279,7 +279,7 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
 {
   const ESPERA = new Set(['igual', 'um_de', 'tem_campos', 'cada_um_tem', 'max_itens', 'max_valor', 'max_linhas', 'nao_contem', 'contem_um_de',
     'max_soma', 'max_contagem', 'min_itens', 'cada_um_de']);
-  // O caminho de um campo dentro do esquema da resposta (DEC-241): pontos; o número ou lista[campo=valor] entram na lista.
+  // O caminho de um campo dentro do esquema da resposta (DEC-244): pontos; o número ou lista[campo=valor] entram na lista.
   const noEsquema = (esq, caminho) => String(caminho).split('.').reduce((e, p) => {
     if (!e) return null;
     if (/^[0-9]+$/.test(p)) return e.type === 'array' ? e.items || null : null;
@@ -305,12 +305,12 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
     if (!PAPEIS.includes(nome)) { erro(a, 'não é um dos 6 papéis (DEC-204)'); continue; }
     if (j.papel !== nome) erro(a, `o "papel" (${j.papel}) não é o nome do arquivo`);
     if (!Array.isArray(j.casos) || j.casos.length < 6) { erro(a, 'precisa de pelo menos 6 casos'); continue; }
-    // As regras e o esquema que o 80 manda ao modelo em teste (DEC-241); na Revisora, o esquema é o do juiz.
-    if (typeof j.regras !== 'string' || j.regras.trim().length < 40) erro(a, 'falta o "regras" (o que o 80 manda como instrução, DEC-241)');
+    // As regras e o esquema que o 80 manda ao modelo em teste (DEC-244); na Revisora, o esquema é o do juiz.
+    if (typeof j.regras !== 'string' || j.regras.trim().length < 40) erro(a, 'falta o "regras" (o que o 80 manda como instrução, DEC-244)');
     const juiz = nome === 'revisora' && j.esquema === 'juiz';
-    if (!juiz && (!objeto(j.esquema) || j.esquema.type !== 'object' || !objeto(j.esquema.properties))) erro(a, 'falta o "esquema" da resposta (um JSON Schema de objeto, DEC-241)');
+    if (!juiz && (!objeto(j.esquema) || j.esquema.type !== 'object' || !objeto(j.esquema.properties))) erro(a, 'falta o "esquema" da resposta (um JSON Schema de objeto, DEC-244)');
     const FORMATOS = { maria: 'conversa', pesquisadora: 'empresa', supervisora: 'supervisao', diretora: 'totais', revisora: 'juiz', analista: 'caso' };
-    if (j.formato !== FORMATOS[nome]) erro(a, `o "formato" precisa ser "${FORMATOS[nome]}" (como o 80 monta o pedido deste papel, DEC-241)`);
+    if (j.formato !== FORMATOS[nome]) erro(a, `o "formato" precisa ser "${FORMATOS[nome]}" (como o 80 monta o pedido deste papel, DEC-244)`);
     const esq = !juiz && objeto(j.esquema) ? j.esquema : null;
     const confereCaminho = (id, k, c) => { if (esq && !noEsquema(esq, c)) erro(a, `${id}: o campo "${c}" de "${k}" não existe no esquema`); };
     const ids = new Set();
@@ -359,7 +359,7 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
       catch (e) { erro('scripts/travados.json', `não deu para comparar com a base do PR (${String(e.message).split('\n')[0]})`); }
       // O SQL novo que mexe na tabela de modelos também é travado: a troca de modelo só vale com o conjunto de testes
       // do papel (trava 63), e o PR traz o resultado. O que mexe no teto de verba (ml.verba, um freio, DEC-232) ou no ajuste e nas regras da
-      // Revisora (ml.revisora, ml.revisora_regras, DEC-233) também, e o que mexe na cerca e nos freios (DEC-239).
+      // Revisora (ml.revisora, ml.revisora_regras, DEC-233) também, e o que mexe na cerca e nos freios (DEC-242).
       const travados = mudados.filter((m) => caminhos.some((c) => (c.endsWith('/') ? m.startsWith(c) : m === c))
         || (/^sql\/[0-9]{3}_[a-z0-9_]+\.sql$/.test(m) && fs.existsSync(path.join(RAIZ, m)) && /ml\.(modelos|verba|revisora|revisora_regras|cerca|frentes|frear_frente|pedidos_para_sair_da_frente|freio_por_saida|freio_do_estado_geral|missoes_da_cerca|frente_trabalha|abertura_vale|bora_trabalhar)\b/.test(ler(m))));
       const titulo = process.env.PR_TITULO || '';

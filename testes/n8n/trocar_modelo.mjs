@@ -1,4 +1,4 @@
-// Teste: a troca de modelo nos workflows (DEC-205, DEC-241; trava 63). O 79 é um comando da lista fechada (no MCP) e só
+// Teste: a troca de modelo nos workflows (DEC-205, DEC-244; trava 63). O 79 é um comando da lista fechada (no MCP) e só
 // anota o pedido no banco; o 80 monta um pedido ao 06 por caso do conjunto, com a troca, confere as respostas só por
 // código (todas as conferências do testes/papeis/LEIA-ME.md) e não conta a resposta da reserva; o 06 usa o modelo em
 // teste só com a troca; o 30 diz o papel e os números, sem dois-pontos.
