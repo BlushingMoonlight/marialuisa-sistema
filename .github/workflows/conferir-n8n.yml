@@ -131,3 +131,5 @@ jobs:
         run: node testes/n8n/abertura_cortada.mjs
       - name: Testar o "Gravar a resposta" e a saída da Revisora (DEC-235)
         run: node testes/n8n/gravar_resposta.mjs
+      - name: Testar a Pesquisadora (DEC-240)
+        run: node testes/n8n/pesquisadora.mjs

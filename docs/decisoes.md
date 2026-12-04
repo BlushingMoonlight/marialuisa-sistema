@@ -4,7 +4,40 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-240**.
+Próximo número livre: **DEC-241**.
+
+## DEC-240 — Como a Pesquisadora entrou
+
+03/12/2026. As escolhas do Claude no PR 5 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
+plano e as DEC-205, DEC-216 e DEC-224 não diziam como. O Jean corrige qualquer uma por PR (travado).
+- **Onde ela fica:** o workflow 70 ("Empresa - Pesquisar leads"), chamado pela Diretora no "bora trabalhar" (PR 7), com
+  a frente (o negócio, o nicho, a cidade e o termo); e o 71 ("Empresa - Ler as pesquisas"), de 15 em 15 minutos, que lê
+  o Batch. A faixa 70 a 79 é a da empresa de agentes ("Empresa").
+- **Só o Google Maps** (DEC-224): a busca é a do 07, guardada 7 dias por nicho, cidade e termo; o que a Pesquisadora lê
+  de cada lead é o que a empresa publicou no lugar dela no Maps (a descrição, o tipo, o endereço comercial, o horário,
+  os serviços, o site e a nota), pelo 07 num modo novo, "lugar", que também só lê (trava 38). As avaliações dos
+  clientes ficam de fora (podem citar paciente). A página do site da empresa não é lida (Q-113).
+- **O código decide quem vira lead** (`ml.leads_da_busca`, `sql/069`): o número comercial publicado (com DDD, o 0800
+  fica de fora), o WhatsApp não negado, o nicho com o teste de legítimo interesse (`ml.testes_li`, DEC-218), fora de
+  quem pediu para sair, da lista dos que ela não responde, de quem conversou com ela no negócio nos 6 meses, de quem já
+  está no CRM, da mesma empresa (o site ou o lugar) e de quem já foi pesquisado. O lead guarda o registro do art. 37 (a
+  origem, a data da busca, a base legal e a versão do teste) e sai em 90 dias.
+- **A ficha:** a Pesquisadora recebe o nome, o nicho, a cidade, os links e o que o Maps publicou, num bloco de texto de
+  terceiro, sem ferramenta nenhuma; devolve até 10 fatos, cada um com o link e o trecho. O banco grava só o fato cujo
+  link é um dos do lead e cujo trecho está, palavra por palavra, no que o Maps publicou, sem e-mail, telefone, rede
+  social nem paciente; a data é a da busca, posta pelo código. A ficha vence em 90 dias.
+- **O caminho:** pelo Batch da Anthropic (metade do preço; o diário guarda os tokens de verdade e o custo pela metade,
+  na operação "batch") quando a linha dela na tabela de modelos está na Anthropic, com o Batch ligado e a reserva
+  desligada; senão, um por um pelo 06, no papel dela. Sem verba, nada é pedido. O lote que passa de 25 horas expira, e
+  os leads voltam a pronto uma vez.
+- **O lead que parou no meio** (a leitura do lugar falhou, o teto cortou, a IA parou, o lote expirou) é retomado na
+  próxima rodada da mesma frente, depois de 1 hora: o lugar é lido de novo (até 3 buscas) e o pronto vai de novo à
+  Pesquisadora. O que expirou duas vezes vira "falhou" e só sai na limpeza de 90 dias.
+- **O fato não inventa:** o trecho tem pelo menos 15 letras e está no que o Maps publicou, e cada palavra do fato com 5
+  letras ou mais também está lá. O telefone é reconhecido pelo formato (com o DDD), para o horário e o CEP ficarem.
+- **No máximo 3 buscas por lead** (DEC-205): cada leitura do lugar conta uma.
+- **A primeira mensagem não muda neste PR:** a Maria escrever a abertura com a ficha entra com a Diretora (PR 7), que é
+  quem põe o lead numa frente do "bora trabalhar".
 
 ## DEC-239 — A transcrição do áudio entra no teto
 
