@@ -63,7 +63,7 @@ async function publicar(estado) {
   await new Promise(ok => estado.srv.listen(0, '127.0.0.1', ok));
   const url = 'http://127.0.0.1:' + estado.srv.address().port;
   const saida = await new Promise(ok => {
-    const p = spawn(process.execPath, [SCRIPT, '--todos'], { cwd: pasta, env: { ...process.env, N8N_URL: url, N8N_API_KEY: 'teste' } });
+    const p = spawn(process.execPath, [SCRIPT, '--todos'], { cwd: pasta, env: { ...process.env, N8N_URL: url, N8N_API_KEY: 'teste', PUBLICAR_PAUSA_MS: '0' } });
     let t = ''; p.stdout.on('data', d => { t += d; }); p.stderr.on('data', d => { t += d; });
     p.on('close', code => ok({ code, t }));
   });
@@ -121,5 +121,28 @@ await caso('o que continua recusado vira erro, e a publicação sai com falha', 
   assert.equal(s.code, 1);
   assert.match(s.t, /::error title=n8n 24 - Teste - Revisar::/);
   assert.match(s.t, /::error title=n8n 21 - Teste - Responder::/);
+});
+await caso('o que estava no ar e continua recusado volta para a versão do ar e fica ligado (a Maria não para)', async () => {
+  const antes = [
+    { ...wf(N21, []), id: 'a21', active: true }, { ...wf(N05, []), id: 'a05', active: true }, { ...wf(N22, []), id: 'a22', active: true }];
+  antes[1].nodes.push({ ...chamar(N05, N21), parameters: { workflowId: { __rl: true, value: 'a21', mode: 'id' } } });
+  const est = n8nFalso({ existentes: antes });
+  const orig = est.srv.listeners('request')[0];
+  est.srv.removeAllListeners('request');
+  est.srv.on('request', (req, res) => {
+    const id = req.url.split('/').slice(-2)[0];
+    if (req.method === 'POST' && /\/activate$/.test(req.url) && [...est.ws.values()].find(w => w.id === id)?.name === N24) {
+      req.resume(); res.writeHead(400, { 'content-type': 'application/json' }); return res.end('{"message":"recusado"}');
+    }
+    orig(req, res);
+  });
+  const s = await publicar(est);
+  assert.equal(s.code, 1);
+  const w = porNome(est.ws);
+  for (const nome of [N21, N05, N22]) assert.equal(w[nome].active, true, nome + ' ficou desligado\n' + s.t);
+  // O 21 voltou para a versão do ar, que não chama o 24.
+  assert.equal(w[N21].nodes.some(x => /executeWorkflow$/.test(x.type)), false);
+  assert.match(s.t, /21 - Teste - Responder::.*foi gravada de volta e ligada/);
+  assert.equal(w[N24].active, false);
 });
 console.log(`A publicação de baixo para cima: ${n} casos certos.`);

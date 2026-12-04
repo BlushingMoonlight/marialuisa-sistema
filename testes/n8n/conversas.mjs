@@ -40,6 +40,10 @@ caso('o 20: a transcrição soma os segundos e o custo no teto (DEC-236), antes 
   const s = no(w, 'Somar o áudio no teto');
   assert.match(s.parameters.query, /ml\.registrar_transcricao\(/);
   assert.ok(!s.onError, 'a gravação no diário não pode seguir com o erro (trava 65)');
+  // Só o erro da transcrição entra sem custo; o áudio mudo, que a OpenAI transcreveu vazio e cobrou, conta.
+  const q = s.parameters.options.queryReplacement;
+  assert.match(q, /\.error \? 'falhou' : 'ok'/);
+  assert.doesNotMatch(q, /\.text/);
   // Os segundos: os do WhatsApp; sem eles, pelo tamanho do arquivo; fora do áudio, zero.
   const ler1 = msg => new Function('$input', no(w, 'Ler a mensagem').parameters.jsCode)({ first: () => ({ json: { body: {
     event: 'messages.upsert', instance: 'maria-luisa', data: { key: { remoteJid: ['55', '0000', '0000', '@s.what', 'sapp.net'].join('') }, message: msg } } } }) })[0].json;

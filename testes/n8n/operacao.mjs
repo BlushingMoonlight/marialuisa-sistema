@@ -23,7 +23,7 @@ caso('publicar, copiar e conferir: a cópia volta tudo para o nome, e o conferir
   }
   execFileSync('node', ['scripts/conferir_n8n.mjs', '--pasta', pasta], { stdio: 'pipe' });
 });
-caso('o workflow que chama a si mesmo (o 24) é criado na primeira vez, e a segunda passada põe o próprio id', () => {
+caso('o workflow que chama a si mesmo (o 24) é criado na primeira vez e ganha o próprio id logo depois, na mesma passada (DEC-234)', () => {
   const w24 = todos.find(x => x.name.startsWith('24 '));
   const semEle = vivos.filter(v => v.name !== w24.name);
   assert.ok(chamaASiMesmo(w24, semEle)); assert.ok(!chamaASiMesmo(w24, vivos));

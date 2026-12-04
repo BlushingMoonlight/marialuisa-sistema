@@ -92,7 +92,7 @@ export function chamaASiMesmo(w, vivos) {
 export function comProprioId(nodes, nome, id) {
   return (nodes || []).map(n => {
     const rl = n.parameters?.workflowId;
-    if (!/\.executeWorkflow$/.test(n.type || '') || !rl || rl.cachedResultName !== nome || rl.value) return n;
+    if (!/\.(executeWorkflow|toolWorkflow)$/.test(n.type || '') || !rl || rl.cachedResultName !== nome || rl.value) return n;
     return { ...n, parameters: { ...n.parameters, workflowId: { ...rl, value: id, mode: 'id' } } };
   });
 }

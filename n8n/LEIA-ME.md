@@ -36,7 +36,10 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
   (DEC-073); a credencial existe desde já, com o valor provisório `trocar-depois`, e o arquivo a cita pelo nome e pelo
   id (DEC-078, DEC-079).
 - **A ordem da publicação** segue quem chama quem (o 01 chama o 30, então o 30 sobe antes, junto com o 00 e o 01); um
-  workflow de erro que ainda não existe é ligado numa segunda passada (DEC-078).
+  workflow de erro que ainda não existe é ligado numa segunda passada (DEC-078). Desde a DEC-234, de baixo para cima:
+  quem é chamado liga antes de quem chama; o workflow que chama a si mesmo ganha o próprio id logo depois de criado,
+  na mesma passada; o que o n8n recusar ligar é tentado de novo (com uma pausa curta) depois dos outros, e o que estava
+  no ar e continua recusado volta para a versão do ar e é ligado, com o erro no log.
 
 ## O caminho dos gatilhos é segredo (DEC-071)
 

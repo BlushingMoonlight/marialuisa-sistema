@@ -1005,9 +1005,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A transcrição no teto (DEC-236): os segundos do áudio e o custo pelo preço por minuto, no diário. A que falhou entra\n-- sem custo. Se a gravação falhar, o passo para (trava 65).\nSELECT ml.registrar_transcricao($1::integer, NULLIF($2, '')::bigint, $3) AS uso;",
+        "query": "-- A transcrição no teto (DEC-236): os segundos do áudio e o custo pelo preço por minuto, no diário. A que deu erro entra\n-- sem custo; o áudio mudo que a OpenAI transcreveu vazio conta, porque ela cobra. Se a gravação falhar, o passo para (trava 65).\nSELECT ml.registrar_transcricao($1::integer, NULLIF($2, '')::bigint, $3) AS uso;",
         "options": {
-          "queryReplacement": "={{ [ String(Math.max(0, parseInt($('Ler a mensagem').first().json.segundos, 10) || 0)), /^[0-9]{1,18}$/.test(String(($('Decidir').first().json.r || {}).contato_id || '')) ? String($('Decidir').first().json.r.contato_id) : '', String(($('Transcrever o áudio').first().json || {}).text || '').trim() ? 'ok' : 'falhou' ] }}"
+          "queryReplacement": "={{ [ String(Math.max(0, parseInt($('Ler a mensagem').first().json.segundos, 10) || 0)), /^[0-9]{1,18}$/.test(String(($('Decidir').first().json.r || {}).contato_id || '')) ? String($('Decidir').first().json.r.contato_id) : '', ($('Transcrever o áudio').first().json || {}).error ? 'falhou' : 'ok' ] }}"
         }
       },
       "credentials": {

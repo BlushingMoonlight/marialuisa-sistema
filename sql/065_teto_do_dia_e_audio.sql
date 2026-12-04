@@ -23,9 +23,12 @@ UPDATE ml.verba SET teto_dia_reais = 15, mudou_em = now() WHERE id AND teto_dia_
 COMMENT ON COLUMN ml.verba.teto_dia_reais IS 'O teto do dia, em reais: R$ 15 desde a DEC-235 (10% do mês); muda por PR travado quando a cerca vier (DEC-210).';
 
 -- ---------- O áudio no teto (DEC-236) ----------
--- O preço da transcrição, por minuto de áudio (US$ 0,0045, DEC-056), ao lado dos preços por token.
-UPDATE ml.ia_config SET precos = precos || '{"gpt-transcribe": {"provedor": "openai", "minuto": 0.0045}}'::jsonb
+-- O preço da transcrição, por minuto de áudio (US$ 0,0045, DEC-056), ao lado dos preços por token. O provedor é
+-- "openai_audio", e não "openai": a conferência da ml.modelos (sql/062) só aceita como modelo ou reserva de um papel o
+-- preço com o provedor da empresa, e a transcrição não é um modelo de conversa (não tem preço por token).
+UPDATE ml.ia_config SET precos = precos || '{"gpt-transcribe": {"provedor": "openai_audio", "minuto": 0.0045}}'::jsonb
 WHERE id AND NOT precos ? 'gpt-transcribe';
+COMMENT ON COLUMN ml.ia_config.precos IS 'Os preços em dólar por modelo: por milhão de tokens (entrada, saida, cache_leitura) nos modelos de conversa; por minuto de áudio (minuto) na transcrição, com o provedor openai_audio (DEC-236).';
 
 ALTER TABLE ml.diario ADD COLUMN IF NOT EXISTS audio_segundos integer CHECK (audio_segundos BETWEEN 0 AND 36000);
 COMMENT ON COLUMN ml.diario.audio_segundos IS 'Na transcrição: os segundos do áudio (o custo é o preço por minuto da ml.ia_config vezes os minutos, DEC-236).';

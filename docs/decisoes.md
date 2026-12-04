@@ -8,12 +8,13 @@ Próximo número livre: **DEC-237**.
 
 ## DEC-236 — A transcrição do áudio entra no teto
 
-03/12/2026. Resposta do Jean à Q-112, como sugerido. **Completa a DEC-225 e a DEC-232.** Cada áudio transcrito (a OpenAI,
-no workflow 20) grava uma linha no diário (`ml.registrar_transcricao`, `sql/065`, operação "transcrever"), com os
-segundos do áudio e o custo pelo preço por minuto (US$ 0,0045, DEC-056, guardado na `ml.ia_config`); o custo em reais
+03/12/2026. Resposta do Jean à Q-112, como sugerido. **Completa a DEC-225 e a DEC-232.** Cada áudio transcrito (a
+OpenAI, no workflow 20) grava uma linha no diário (`ml.registrar_transcricao`, `sql/065`, operação "transcrever"), com
+os segundos do áudio e o custo pelo preço por minuto (US$ 0,0045, DEC-056, guardado na `ml.ia_config`); o custo em reais
 entra no teto como o resto. Os segundos são os que o WhatsApp manda com o áudio; sem eles, uma estimativa pelo tamanho
-do arquivo. A transcrição que falhou entra sem custo. O áudio continua sendo transcrito com o teto cortado (a mensagem
-fica guardada, com o texto, até a verba voltar).
+do arquivo. A transcrição que deu erro entra sem custo; o áudio mudo, que a OpenAI transcreve vazio e cobra, conta. O
+preço fica com o provedor `openai_audio`, para a transcrição nunca virar modelo nem reserva de um papel. O áudio
+continua sendo transcrito com o teto cortado (a mensagem fica guardada, com o texto, até a verba voltar).
 
 ## DEC-235 — O teto de R$ 15 por dia desde já
 
@@ -31,7 +32,11 @@ Jean rodou a "Publicar" de novo. **Completa a DEC-037 e a DEC-233.**
 - O workflow que chama a si mesmo e ainda não existe é criado, ganha o próprio id na hora e só então é ligado, na mesma
   passada.
 - O que o n8n recusar ligar volta para a fila e é tentado de novo, de baixo para cima, depois de os outros estarem
-  ligados; só o que continuar recusado vira erro da publicação.
+  ligados, com uma pausa curta antes de cada rodada (um n8n ocupado por um instante não vira erro); só o que continuar
+  recusado vira erro da publicação.
+- O que estava no ar e continua recusado volta para a versão que estava no ar e é ligado de novo, com o erro no log: a
+  Maria não fica sem responder até a próxima publicação.
+- O mesmo vale para o nó de IA que chama um workflow como ferramenta (`toolWorkflow`): o próprio id entra na hora.
 - O `testes/n8n/publicacao.mjs` roda a publicação de verdade contra um n8n de mentira, que recusa ligar quem chama um
   workflow desligado, com a cadeia do #95 (o 24 chamado pelo 21, que é chamado pelo 05 e pelo 22).
 
@@ -57,7 +62,7 @@ plano e a DEC-215 não diziam como. O Jean corrige qualquer uma por PR (travado)
   **Se o juiz falhar** (a IA fora, o teto), vale o código, e o diário marca `juiz_falhou`.
 - **A reescrita**: a Maria, pelo 06, com o mesmo pedido de antes e o que falhou (as frases fixas do código ou o motivo
   do juiz); a reescrita ganha o acabamento do tom e volta ao 24 (ele chama a si mesmo; na primeira publicação, a
-  chamada entra com o próprio id numa segunda passada). No máximo 2; depois, nada sai, o contato fica esperando e o
+  chamada entra com o próprio id numa segunda passada; na mesma passada desde a DEC-234). No máximo 2; depois, nada sai, o contato fica esperando e o
   Jean recebe o aviso `revisora_reteve`. A reescrita vazia, ou que não veio, também retém, com o aviso e o "reteve" no
   diário. No opt-out, nada sai e ninguém reescreve, sem aviso. De volta ao 21, a resposta passa de novo pelas
   conferências fixas (a pergunta repetida e a conversa, trava 45, o mesmo código); a reescrita que elas esvaziam, ou

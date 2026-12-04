@@ -47,6 +47,14 @@ BEGIN
   PERFORM ml.registrar_transcricao(3600, k);
   c := ml.verba_conta();
   ASSERT c->>'corta' = 'dia', 'o áudio não contou no teto do dia: ' || c::text;
+
+  -- A transcrição não vira modelo nem reserva de um papel (o provedor é openai_audio).
+  BEGIN
+    UPDATE ml.modelos SET reserva = 'gpt-transcribe' WHERE papel = 'maria';
+    RAISE EXCEPTION 'aceitou a transcrição como reserva';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'aceitou a transcrição como reserva' THEN RAISE; END IF;
+  END;
 END
 $t$;
 ROLLBACK;

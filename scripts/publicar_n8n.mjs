@@ -110,9 +110,9 @@ const enviar = async (metodo, caminho, w) => {
   try { return await api(metodo, caminho, corpoWorkflow(w)); }
   catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; return await api(metodo, caminho, corpoWorkflow(w, SETTINGS_BASICAS)); }
 };
-const tentarLigar = async (id, nome) => {
+const tentarLigar = async (id, nome, antigo = null) => {
   try { await ativar(id, nome); return true; }
-  catch (e) { ligarDepois.push({ id, nome, erro: e.message }); console.log(`::notice title=n8n::${nome}: o n8n ainda não deixou ligar; tento de novo depois dos outros.`); return false; }
+  catch (e) { ligarDepois.push({ id, nome, erro: e.message, antigo }); console.log(`::notice title=n8n::${nome}: o n8n ainda não deixou ligar; tento de novo depois dos outros.`); return false; }
 };
 for (const { arq, w: lido } of fila) {
   try {
@@ -126,7 +126,8 @@ for (const { arq, w: lido } of fila) {
       alvo = mesmos[0];
     }
     // O caminho de cada gatilho: o que já está no n8n, ou um novo (DEC-071). Nunca impresso.
-    let { w, novos } = aplicarCaminhos(resolvido, alvo ? await api('GET', '/workflows/' + alvo.id) : null, trocar.has(resolvido.name));
+    const noAr = alvo ? await api('GET', '/workflows/' + alvo.id) : null;   // a versão no ar, para voltar a ela se a nova não ligar
+    let { w, novos } = aplicarCaminhos(resolvido, noAr, trocar.has(resolvido.name));
     for (const no of novos) console.log(`::notice title=Caminho novo::${w.name} › ${no}: caminho novo gerado. Copie do n8n para o Bitwarden (o caminho não aparece aqui).`);
     let id, estavaAtivo = false;
     if (alvo) {
@@ -145,7 +146,7 @@ for (const { arq, w: lido } of fila) {
       if (proprio) { w = { ...w, nodes: comProprioId(w.nodes, w.name, id) }; await enviar('PUT', `/workflows/${id}`, w); }
     }
     const ligar = w.active === undefined && !chamados.has(w.name) ? estavaAtivo : deveFicarLigado(w, chamados);
-    const ligou = ligar ? await tentarLigar(id, w.name) : false;
+    const ligou = ligar ? await tentarLigar(id, w.name, estavaAtivo ? noAr : null) : false;
     console.log(`::notice title=n8n::${w.name} (${alvo ? 'atualizado' : 'criado'}${ligar ? (ligou ? ', ativo' : ', ligar depois') : ', inativo'})`);
   } catch (e) {
     falhou.add(lido.name);
@@ -162,13 +163,15 @@ for (const lido of segundaPassada) {
     const ativo = !!atual.active;
     if (ativo) await api('POST', `/workflows/${vivo.id}/deactivate`).catch(() => {});
     await enviar('PUT', `/workflows/${vivo.id}`, { ...atual, settings });
-    if (ativo) await tentarLigar(vivo.id, lido.name);
-    console.log(`::notice title=n8n::${lido.name}: workflow de erro ligado na segunda passada`);
+    const ligou = ativo ? await tentarLigar(vivo.id, lido.name, atual) : true;
+    console.log(`::notice title=n8n::${lido.name}: workflow de erro posto na segunda passada${ligou ? '' : ' (ligar depois)'}`);
   } catch (e) { problema(`n8n ${lido.name}`, 'segunda passada: ' + e.message); }
 }
 // De novo, de baixo para cima, enquanto algum ligar: o que foi recusado porque um chamado ainda estava desligado liga
 // agora. O que continuar recusado é erro (e fica desligado no n8n: a próxima publicação tenta de novo).
+const PAUSA = Number(process.env.PUBLICAR_PAUSA_MS ?? 3000);   // um n8n ocupado por um instante não vira erro
 for (let rodada = 0; ligarDepois.length && rodada < 10; rodada++) {
+  if (PAUSA > 0) await new Promise(ok => setTimeout(ok, PAUSA));
   const fila2 = ligarDepois.splice(0);
   let algum = false;
   for (const x of fila2) {
@@ -177,5 +180,14 @@ for (let rodada = 0; ligarDepois.length && rodada < 10; rodada++) {
   }
   if (!algum) break;
 }
-for (const x of ligarDepois) problema(`n8n ${x.nome}`, x.erro);
+// O que estava no ar e continua recusado volta para a versão que estava no ar e é ligado de novo, para a Maria não
+// ficar sem responder até a próxima publicação; o erro fica no log do mesmo jeito.
+for (const x of ligarDepois) {
+  let voltou = false;
+  if (x.antigo) {
+    try { await enviar('PUT', `/workflows/${x.id}`, x.antigo); await ativar(x.id, x.nome); voltou = true; }
+    catch { /* fica desligado: o erro abaixo diz */ }
+  }
+  problema(`n8n ${x.nome}`, x.erro + (voltou ? ' A versão que estava no ar foi gravada de volta e ligada.' : ''));
+}
 if (falhas) { console.log(`${falhas} problema(s) na publicação. Veja as linhas vermelhas acima.`); process.exit(1); }
