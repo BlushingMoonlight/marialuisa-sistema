@@ -13,7 +13,7 @@
         -160
       ],
       "parameters": {
-        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta. **Ligado desde a DEC-084:** a reserva começa ligada até a chave do Claude; com o `trocar-depois`, o Claude responde que a chave não vale, e nada muda. Quando a chave entrar, em até uma hora ele desliga a reserva e avisa o Jean.\n\nCom a IA no ar (sem reserva nem parada), de hora em hora ele responde as mensagens que ficaram sem resposta: a da IA que falhou e a da missão que voltou da pausa (DEC-145).",
+        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta. **Ligado desde a DEC-084:** a reserva começa ligada até a chave do Claude; com o `trocar-depois`, o Claude responde que a chave não vale, e nada muda. Quando a chave entrar, em até uma hora ele desliga a reserva e avisa o Jean.\n\nCom a IA no ar (sem reserva nem parada), de hora em hora ele responde as mensagens que ficaram sem resposta: a da IA que falhou e a da missão que voltou da pausa (DEC-145).\n- **O teto de verba** (DEC-225): antes de mandar de novo as mensagens que esperam, confere a verba (ml.verba_livre_agora); com o teto do dia ou do mês cortando, elas ficam, sem gastar as tentativas, e voltam na primeira hora em que a verba estiver livre. Com a reserva ligada e o Claude ainda fora, a OpenAI responde: as que esperam pelo teto também voltam por esse caminho.",
         "height": 340,
         "width": 460
       }
@@ -578,6 +578,61 @@
           "waitForSubWorkflow": false
         }
       }
+    },
+    {
+      "id": "79f3a0b6-e6c3-4ca2-b0fa-aee79732b851",
+      "name": "Ver a verba",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        620
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.verba_livre_agora() AS livre;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "ee91411e-f37d-445c-bfe5-aec5d26ffd87",
+      "name": "A verba está livre?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        620
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0280cdd1-c879-4bd6-9c25-f6cda538461c",
+              "leftValue": "={{ $json.livre === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -614,7 +669,7 @@
         ],
         [
           {
-            "node": "Ler as que ficaram sem resposta",
+            "node": "Ver a verba",
             "type": "main",
             "index": 0
           }
@@ -648,7 +703,7 @@
             "index": 0
           },
           {
-            "node": "Ler as que ficaram sem resposta",
+            "node": "Ver a verba",
             "type": "main",
             "index": 0
           }
@@ -675,7 +730,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Ver a verba",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Tentar a OpenAI": {
@@ -710,7 +771,7 @@
             "index": 0
           },
           {
-            "node": "Ler as que ficaram sem resposta",
+            "node": "Ver a verba",
             "type": "main",
             "index": 0
           }
@@ -745,6 +806,29 @@
         [
           {
             "node": "Responder de novo (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ver a verba": {
+      "main": [
+        [
+          {
+            "node": "A verba está livre?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A verba está livre?": {
+      "main": [
+        [
+          {
+            "node": "Ler as que ficaram sem resposta",
             "type": "main",
             "index": 0
           }

@@ -13,7 +13,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Perguntar à IA (06)\n\nO único lugar que chama a IA do texto (DEC-085): o 21 (as conversas) e o 17 (as ordens do Jean) mandam as regras, o manual, o contexto, o pedido e o esquema da resposta, e recebem { ok, r } ou { ok: false, motivo }.\n\n- **O modelo vem da tabela de modelos** (a linha da Maria, ml.modelo_do_papel, DEC-205): hoje o Claude Sonnet 5.5, esforço baixo, a resposta num JSON fixo; com a reserva ligada, direto **a OpenAI**, no modelo de reserva da linha (gpt-6.2-sol), com o mesmo pedido (DEC-069). Se a linha disser OpenAI, a OpenAI responde sempre. Sem ferramentas (trava 8).\n- Só o erro de cobrança do Claude liga a reserva e avisa. Outro erro (limite, sobrecarga, fora do ar, erro de rede, resposta cortada ou fora do esquema) tenta de novo em 30 segundos, uma vez (o pedido ou a chave recusados, 400, 401, 403, 404 e 413, vão direto); depois, a OpenAI responde só esta mensagem, sem ligar a reserva, e o Jean é avisado no máximo uma vez por dia (DEC-160). A recusa do Claude abre a falha no 01.\n- A OpenAI fora depois de uma nova tentativa (ou sem limite de gasto, trava 27): a IA fica parada (aviso uma vez), e quem chamou guarda a mensagem para depois. O pedido que a OpenAI recusa (400, 404, 413, 422), com ou sem a reserva, abre a falha no 01 sem parar a IA.\n- Cada resposta soma o gasto em números (ml.somar_uso); o aviso dos 80% saiu (DEC-161).",
+        "content": "## Perguntar à IA (06)\n\nO único lugar que chama a IA do texto (DEC-085): o 21 (as conversas) e o 17 (as ordens do Jean) mandam as regras, o manual, o contexto, o pedido e o esquema da resposta, e recebem { ok, r } ou { ok: false, motivo }.\n\n- **O modelo vem da tabela de modelos** (a linha da Maria, ml.modelo_do_papel, DEC-205): hoje o Claude Sonnet 5.5, esforço baixo, a resposta num JSON fixo; com a reserva ligada, direto **a OpenAI**, no modelo de reserva da linha (gpt-6.2-sol), com o mesmo pedido (DEC-069). Se a linha disser OpenAI, a OpenAI responde sempre. Sem ferramentas (trava 8).\n- Só o erro de cobrança do Claude liga a reserva e avisa. Outro erro (limite, sobrecarga, fora do ar, erro de rede, resposta cortada ou fora do esquema) tenta de novo em 30 segundos, uma vez (o pedido ou a chave recusados, 400, 401, 403, 404 e 413, vão direto); depois, a OpenAI responde só esta mensagem, sem ligar a reserva, e o Jean é avisado no máximo uma vez por dia (DEC-160). A recusa do Claude abre a falha no 01.\n- A OpenAI fora depois de uma nova tentativa (ou sem limite de gasto, trava 27): a IA fica parada (aviso uma vez), e quem chamou guarda a mensagem para depois. O pedido que a OpenAI recusa (400, 404, 413, 422), com ou sem a reserva, abre a falha no 01 sem parar a IA.\n- **O teto de verba** (DEC-206, DEC-225, trava 62): antes de chamar, a ml.verba_livre soma o gasto do dia e do mês em reais, das duas empresas, pelo diário de bordo. Se um teto cortou, nada vai à IA: o Jean é avisado uma vez, quem chamou guarda a mensagem, e o 05 a manda de novo quando a verba voltar.\n- Cada resposta soma o gasto em números e grava a linha do diário de bordo, com o custo em reais (ml.registrar_ia, DEC-217); se a gravação falhar, o passo para. O aviso dos 80% saiu (DEC-161).",
         "height": 380,
         "width": 520
       }
@@ -61,6 +61,10 @@
             {
               "name": "imagens",
               "type": "string"
+            },
+            {
+              "name": "contato_id",
+              "type": "string"
             }
           ]
         }
@@ -77,7 +81,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT g.ia_reserva, ml.modelo_do_papel('maria') AS m FROM ml.estado_geral g WHERE g.id;",
+        "query": "SELECT g.ia_reserva, ml.modelo_do_papel('maria') AS m, ml.verba_livre() AS verba FROM ml.estado_geral g WHERE g.id;",
         "options": {}
       },
       "credentials": {
@@ -667,9 +671,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.somar_uso($1, $2::bigint, $3::bigint, $4::bigint) AS uso, $5::jsonb AS r;",
+        "query": "-- O gasto e a linha do diário (DEC-217, DEC-225), com a missão e o apelido do contato quando quem chamou os passou.\nSELECT ml.registrar_ia('maria', 'chat', $1, $2::bigint, $3::bigint, $4::bigint, 'ok', NULL, NULLIF($6, '')::bigint) AS uso, $5::jsonb AS r;",
         "options": {
-          "queryReplacement": "={{ [ $json.modelo, $json.entrada, $json.saida, $json.cache, JSON.stringify($json.r) ] }}"
+          "queryReplacement": "={{ [ $json.modelo, $json.entrada, $json.saida, $json.cache, JSON.stringify($json.r), /^[0-9]{1,18}$/.test(String($('Receber o pedido').first().json.contato_id || '')) ? String($('Receber o pedido').first().json.contato_id) : '' ] }}"
         }
       },
       "credentials": {
@@ -846,6 +850,151 @@
         },
         "options": {}
       }
+    },
+    {
+      "id": "f0c350fe-f134-4ea6-a284-f8ba645d89fd",
+      "name": "Dentro da verba?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        330,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dce7eb60-02d5-4b0c-9959-c8ecaac4d892",
+              "leftValue": "={{ $json.verba && $json.verba.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ff665473-123f-419b-8a39-496878d1962c",
+      "name": "Avisar o teto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "afb99c0f-672d-4a71-a12a-e5a02cc4be6d",
+              "leftValue": "={{ $json.verba && $json.verba.avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b6f4b151-d1cd-4690-8454-865686b93c34",
+      "name": "Avisar: o teto de verba",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        480
+      ],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $('Ler a reserva').first().json.verba.motivo }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "d5aa322e-880a-4a3e-8411-220907bfc442",
+      "name": "Devolver: o teto de verba",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// O teto de verba do dia ou do mês cortou (DEC-206, DEC-225, trava 62): nada vai à IA, e quem chamou guarda a mensagem\n// para depois; o 05 a manda de novo quando a verba voltar (ml.verba_livre_agora).\nreturn [{ json: { ok: false, motivo: 'teto_de_verba' } }];"
+      }
     }
   ],
   "connections": {
@@ -864,7 +1013,7 @@
       "main": [
         [
           {
-            "node": "Montar os pedidos",
+            "node": "Dentro da verba?",
             "type": "main",
             "index": 0
           }
@@ -1181,6 +1330,53 @@
         [
           {
             "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dentro da verba?": {
+      "main": [
+        [
+          {
+            "node": "Montar os pedidos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar o teto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o teto?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: o teto de verba",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver: o teto de verba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: o teto de verba": {
+      "main": [
+        [
+          {
+            "node": "Devolver: o teto de verba",
             "type": "main",
             "index": 0
           }
