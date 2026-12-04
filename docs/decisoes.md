@@ -195,7 +195,7 @@ plano e a DEC-215 não diziam como. O Jean corrige qualquer uma por PR (travado)
 
 ## DEC-232 — Como o diário de bordo e o teto de verba entraram
 
-03/12/2026. As escolhas do Claude no PR 3 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
+04/12/2026. As escolhas do Claude no PR 3 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
 plano não dizia como. O Jean corrige qualquer uma por PR.
 - **O diário** (DEC-217) é a `ml.diario` (`sql/063`), só de acréscimo: o banco recusa a mudança de uma linha e só
   apaga a de mais de 6 meses (o workflow 02 chama a `ml.limpar_diario()` todo dia). O resumo só aceita palavras de
@@ -222,7 +222,7 @@ plano não dizia como. O Jean corrige qualquer uma por PR.
 
 ## DEC-231 — Como a tabela de modelos, os manuais dos papéis, os conjuntos de teste e o travado entraram
 
-03/12/2026. As escolhas do Claude no PR 2 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
+04/12/2026. As escolhas do Claude no PR 2 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
 plano não dizia como. O Jean corrige qualquer uma por PR.
 - **A tabela de modelos** (DEC-205) é a `ml.modelos` (`sql/062`): uma linha por papel, com a empresa, o modelo, a
   reserva da OpenAI (obrigatória no papel da Anthropic, vazia no da OpenAI), o esforço e o Batch. O modelo que não
@@ -253,7 +253,7 @@ plano não dizia como. O Jean corrige qualquer uma por PR.
 
 ## DEC-230 — Na prospecção: o cumprimento, o "não é comigo" e a concorrente
 
-03/12/2026. Correções do Jean depois da análise da prospecção dos dentistas de Blumenau (a missão 5), feita pelo
+04/12/2026. Correções do Jean depois da análise da prospecção dos dentistas de Blumenau (a missão 5), feita pelo
 orquestrador com as conversas lidas pelo Projeto. Entram no `manuais/prospeccao.md` e valem para toda prospecção.
 - **A pessoa só cumprimentou** ("oi", "boa tarde", "pois não?"): ela cumprimenta de volta e refaz a pergunta da
   abertura com outras palavras, sem explicar o produto ainda. Vender cedo corta a resposta (até 57% menos, na
@@ -269,7 +269,7 @@ orquestrador com as conversas lidas pelo Projeto. Entram no `manuais/prospeccao.
 
 ## DEC-229 — O ritmo que vale os minutos do Jean e o aviso da abertura que fica para a próxima janela
 
-03/12/2026. Correção do Jean depois da análise da missão 5: a 10ª empresa do dia não recebeu a abertura, e ninguém
+04/12/2026. Correção do Jean depois da análise da missão 5: a 10ª empresa do dia não recebeu a abertura, e ninguém
 avisou ("o 10º contato do dia não pode ficar para trás calado").
 - **A causa:** a abertura que o intervalo do ritmo segurava era olhada de novo só 5 minutos depois (a marca de "já
   tentei" do horário, DEC-083). Com o intervalo de 10 minutos, as aberturas saíam de 12 em 12; em 100 minutos de
@@ -286,7 +286,7 @@ avisou ("o 10º contato do dia não pode ficar para trás calado").
 
 ## DEC-228 — O CRM desde o primeiro contato da prospecção, e quando sai cada retorno
 
-03/12/2026. Correção do Jean depois da análise da missão 5: o CRM da missão estava vazio. **Muda o desenho do
+04/12/2026. Correção do Jean depois da análise da missão 5: o CRM da missão estava vazio. **Muda o desenho do
 CRM** (`docs/fluxo/crm.md`, DEC-180), em que a relação nascia no "interessado", **e a DEC-184** na prospecção: o
 acompanhamento dela abre já no primeiro contato.
 - **A relação nasce no primeiro contato:** na prospecção, quando a abertura sai, a empresa entra no CRM como
@@ -314,14 +314,14 @@ acompanhamento dela abre já no primeiro contato.
 
 ## DEC-227 — A resposta do Jean a uma escalada tira o contato da pausa
 
-03/12/2026. Resposta do Jean à Q-110, como sugerido. **Completa a DEC-212.** Pelo WhatsApp, a resposta dele à escalada
+04/12/2026. Resposta do Jean à Q-110, como sugerido. **Completa a DEC-212.** Pelo WhatsApp, a resposta dele à escalada
 vira uma ordem pendente com o "pode", como o "tira o material" (DEC-199); pelo Projeto, é o comando "liberar contato".
 As duas tiram da pausa **só aquele contato**. Construída no PR 6 da ordem (as escaladas), com o comando novo na lista
 fechada do ADR 0009.
 
 ## DEC-226 — A transparência da prospecção nas Políticas da AVX e do RXSync
 
-03/12/2026. Resposta do Jean à Q-109, como sugerido. Um parágrafo curto na Política da AVX e na Política do RXSync:
+04/12/2026. Resposta do Jean à Q-109, como sugerido. Um parágrafo curto na Política da AVX e na Política do RXSync:
 que a empresa contata outras empresas a partir do número comercial publicado no Google Maps, com que finalidade, por
 quanto tempo guarda e como pedir para sair. Vem **depois da revisão jurídica do Jean** dos testes de legítimo
 interesse (`docs/juridico/`, DEC-218). Os PRs nos sites (`avxautomacao` e `rxsync`) vão pelo orquestrador, porque são
@@ -329,25 +329,25 @@ repositórios públicos e de outro projeto (recurso compartilhado).
 
 ## DEC-225 — O teto de R$ 150 soma a Anthropic e a OpenAI
 
-03/12/2026. Resposta do Jean à Q-108, como sugerido. **Completa a DEC-206.** O teto de R$ 150 por mês soma o gasto nas
+04/12/2026. Resposta do Jean à Q-108, como sugerido. **Completa a DEC-206.** O teto de R$ 150 por mês soma o gasto nas
 duas empresas, contado pelo diário de bordo (DEC-217). A conta da OpenAI continua com o limite de gasto dela como
 segunda trava. Construída no PR 3 da ordem (trava 62).
 
 ## DEC-224 — Sem a conferência do CNPJ: o lead vem só do Google Maps
 
-03/12/2026. Resposta do Jean à Q-107. **Muda a DEC-216:** a conferência do CNPJ ativo sai. O lead vem só do Google
+04/12/2026. Resposta do Jean à Q-107. **Muda a DEC-216:** a conferência do CNPJ ativo sai. O lead vem só do Google
 Maps, com o número comercial publicado; o código confere os 6 meses (DEC-181) e se a empresa já está no CRM. Nenhuma
 consulta à Receita, nem da situação cadastral; nenhum dado do CNPJ é guardado. A trava 68, os dois testes de legítimo
 interesse e o fluxo da empresa de agentes (`docs/fluxo/empresa.md`, seção 3) deixam de citar o CNPJ.
 
 ## DEC-223 — A TV do painel é LCD
 
-03/12/2026. Resposta do Jean à Q-106: a TV é LCD (LED comum). Nenhum cuidado de OLED é preciso; o movimento continua
+04/12/2026. Resposta do Jean à Q-106: a TV é LCD (LED comum). Nenhum cuidado de OLED é preciso; o movimento continua
 pelo desenho (o painel mostra a empresa trabalhando, DEC-219), não para proteger a tela.
 
 ## DEC-222 — A amostra mínima e a barra de cada frente
 
-03/12/2026. Resposta do Jean à Q-105, como sugerido. **Completa a DEC-208 e a DEC-209.**
+04/12/2026. Resposta do Jean à Q-105, como sugerido. **Completa a DEC-208 e a DEC-209.**
 - **A amostra mínima:** 50 contatos por frente antes de julgá-la.
 - **A barra:** a frente passa com ao menos 1 resultado da métrica dela (DEC-207) a cada 50 contatos e menos de 3
   pedidos para sair.
@@ -355,7 +355,7 @@ pelo desenho (o painel mostra a empresa trabalhando, DEC-219), não para protege
 
 ## DEC-221 — O endereço da agenda na variável do servidor
 
-03/12/2026. Resposta do Jean à Q-103. **Completa a DEC-197.** O endereço secreto da agenda fica na variável
+04/12/2026. Resposta do Jean à Q-103. **Completa a DEC-197.** O endereço secreto da agenda fica na variável
 `ML_AGENDA_ICAL` do servidor, fora do git e do banco, lida só pelo 09; o `regras_n8n.mjs` e o vigia conferem (trava
 56). O n8n não põe uma credencial dentro do caminho do endereço, e o ADR 0009 do `saas-standards` passou a aceitar a
 variável (PR 1b). Até o Jean pôr o endereço, a conferência é só pela faixa e pelas exceções (DEC-202).
