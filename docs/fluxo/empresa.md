@@ -133,6 +133,8 @@ flowchart TD
 
 ## 5. A Revisora (DEC-215)
 
+Ela saiu em 04/12/2026 (DEC-235) e voltou no mesmo dia, por decisão do Jean (DEC-236): a falha do 21 não era dela.
+
 ```mermaid
 flowchart TD
   A["Rascunho da Maria"] --> B["Código: emoji, mais de uma pergunta, tamanho,<br/>frase proibida, opt-out, horário, pergunta repetida,<br/>empresa ou CNPJ fora do briefing,<br/>preço ou fechamento fora da DEC-213, negar ser IA"]
@@ -241,7 +243,7 @@ pode mudar e os freios.
 | 1b | no `saas-standards`, pelo orquestrador: o ADR 0009 (os comandos novos, a cerca, a OpenAI trocável, a leitura do painel), o ADR 0004, o inventário e o BACKLOG |
 | 2 | os 6 manuais, a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` (concluído, DEC-231) |
 | 3 | o diário de bordo (SQL, totais, o registro em cada workflow) e o teto de verba (concluído, DEC-232) |
-| 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
+| 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233; saiu e voltou em 04/12/2026, DEC-235 e DEC-236) |
 | 5 | a Pesquisadora (concluído, DEC-240) |
 | 6 | a Supervisora e as escaladas |
 | 7 | a Diretora, a cerca, o "bora trabalhar", os comandos novos e o link da RXSync |
