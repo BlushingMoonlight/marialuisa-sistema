@@ -3,14 +3,16 @@
 // workflow ou trocou um caminho no próprio push; a que não terminou para sempre. Execuções inventadas, sem rede.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/copia.mjs
 import assert from 'node:assert/strict';
-import { aConferir, mexeuNoQueSoElaFaz, travas, cobertasPorVerde } from '../../scripts/conferir_publicacao.mjs';
+import { aConferir, mexeuNoQueSoElaFaz, tirouChave, travas, cobertasPorVerde } from '../../scripts/conferir_publicacao.mjs';
 
 let n = 0;
 const caso = async (nome, f) => { await f(); n++; console.log('✅ ' + nome); };
 const ex = (id, min, conclusion, extra = {}) => ({ id, created_at: new Date(Date.UTC(2026, 11, 4, 12, min)).toISOString(),
   status: 'completed', conclusion, event: 'push', head_sha: 'c' + id, display_title: 'Merge ' + id, html_url: 'u' + id, ...extra });
 const DESDE = new Date(Date.UTC(2026, 11, 4, 11, 0)).toISOString();
-const semNada = async () => [{ filename: 'sql/070_x.sql', status: 'added', additions: 10 }];
+const semNada = async () => [{ filename: 'sql/070_x.sql', status: 'added', additions: 10 },
+  { filename: 'n8n/21 - Teste - Responder.json', status: 'modified', additions: 1, deletions: 1,
+    patch: '@@ -10 +10 @@\n-        "query": "SELECT 1",\n+        "query": "SELECT 2",' }];
 const ids = l => l.map(r => r.id).sort();
 // A última publicação antes da cópia: a base do diff da primeira depois dela.
 const ANTES = { ...ex(0, 0, 'success'), created_at: new Date(Date.UTC(2026, 11, 4, 10, 30)).toISOString() };
@@ -55,6 +57,29 @@ await caso('na dúvida conta: sem o commit de antes, o compare que falha e a lis
   assert.deepEqual(ids(travas(l2, DESDE, await cobertasPorVerde(l2, DESDE, async () => { throw new Error('HTTP 500'); }))), [2]);
   const muitos = Array.from({ length: 300 }, (_, i) => ({ filename: 'docs/a' + i + '.md', status: 'modified', additions: 1 }));
   assert.deepEqual(ids(travas(l2, DESDE, await cobertasPorVerde(l2, DESDE, async () => muitos))), [2]);
+});
+await caso('a cancelada que tirou uma chave de um workflow continua parando (a verde compara "cabe no n8n")', async () => {
+  const tirou = { filename: 'n8n/21 - Teste - Responder.json', status: 'modified', additions: 1, deletions: 2,
+    patch: '@@ -5,3 +5,2 @@\n         "parameters": {\n-          "options": {},\n-          "query": "SELECT 1"\n+          "query": "SELECT 1"' };
+  assert.equal(tirouChave(tirou), true);
+  assert.equal(mexeuNoQueSoElaFaz([tirou]), true);
+  const config = { filename: 'n8n/21 - Teste - Responder.json', status: 'modified', additions: 0, deletions: 1,
+    patch: '@@ -40 +39,0 @@\n-    "callerPolicy": "workflowsFromSameOwner",' };
+  assert.equal(mexeuNoQueSoElaFaz([config]), true, 'a configuração tirada também');
+  const mudou = { filename: 'n8n/21 - Teste - Responder.json', status: 'modified', additions: 1, deletions: 1,
+    patch: '@@ -5 +5 @@\n-          "query": "SELECT 1"\n+          "query": "SELECT 2"' };
+  assert.equal(mexeuNoQueSoElaFaz([mudou]), false, 'o valor mudado a verde vê');
+  assert.equal(mexeuNoQueSoElaFaz([{ ...mudou, patch: undefined }]), true, 'sem o patch, conta');
+  const l = [ANTES, ex(1, 1, 'cancelled'), ex(2, 2, 'success')];
+  assert.deepEqual(ids(travas(l, DESDE, await cobertasPorVerde(l, DESDE, async () => [tirou]))), [1]);
+});
+await caso('o workflow renomeado também conta (a publicação arquiva o nome velho)', () => {
+  assert.equal(mexeuNoQueSoElaFaz([{ filename: 'n8n/21 - Teste - Novo.json', previous_filename: 'n8n/21 - Teste - Velho.json', status: 'renamed', additions: 0 }]), true);
+});
+await caso('só a publicação que publicou cobre: a pulada (o commit [backup]) não', async () => {
+  const l = [ANTES, ex(1, 1, 'cancelled'), ex(2, 2, 'skipped')];
+  assert.deepEqual(aConferir(l, DESDE), []);
+  assert.deepEqual(ids(travas(l, DESDE, await cobertasPorVerde(l, DESDE, semNada))), [1]);
 });
 await caso('o "Run workflow" cancelado é coberto sem conferir diff (não arquiva nem troca caminho)', async () => {
   const l = [ex(1, 1, 'success'), ex(2, 2, 'cancelled', { event: 'workflow_dispatch' }), ex(3, 3, 'success')];

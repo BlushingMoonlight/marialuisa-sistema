@@ -1179,10 +1179,12 @@ concorrência `publicar` cancela a que espera quando chega outra), e uma falhou 
 depois delas já cobria quase tudo, mas o script não olha isso. A execução das 14h35 é a das 6h, que o GitHub atrasou. A
 última cópia gravada é de 03/12, à 0h02.
 
-**O conserto (PR 0.1, concluído, DEC-250):** a publicação cancelada não conta quando há uma verde depois dela; a que falhou conta só se
+**O conserto (PR 0.1, concluído, DEC-250):** a publicação cancelada não conta quando há uma verde depois dela (a verde
+que publicou, não a pulada); a que falhou conta só se
 nenhuma verde veio depois. **A exceção:** a publicação faz pelo diff do próprio push o arquivamento do workflow que saiu
-e as linhas novas do `n8n/trocar-caminho.txt`; uma cancelada que mexeu nisso continua contando. Até lá, a saída é rodar
-a cópia com "Copiar mesmo assim", depois de conferir a última publicação. **Pela regra nova dos avisos, isso é técnico:**
+e as linhas novas do `n8n/trocar-caminho.txt`, e só o push publica a chave tirada de um workflow; uma cancelada que mexeu
+nisso continua contando, e aí a saída é rodar a cópia com "Copiar mesmo assim", depois de conferir a última
+publicação. **Pela regra nova dos avisos, isso é técnico:**
 vai ao registro técnico, não ao Jean.
 
 ### 13.3 A "Ler estado" mostra `ia_reserva` verdadeira
