@@ -53,6 +53,16 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.trocas_a_avisar()), 'o aviso duas vezes';
   ASSERT ml.fechar_troca(t, '[]')->>'motivo' = 'troca_nao_testando', 'fechou duas vezes';
 
+  -- A reserva respondeu: falha com o motivo, e o Jean sabe que não foi o modelo.
+  t := (ml.trocar_modelo('{"papel": "supervisora", "empresa": "anthropic", "modelo": "claude-haiku-5-5"}')->>'troca')::bigint;
+  PERFORM ml.troca_para_testar();
+  -- O conjunto publicado no meio do teste não muda o que vale: fecha contra os casos lidos no começo.
+  PERFORM ml.publicar_manual('testes_supervisora', '{"papel": "supervisora", "casos": [{"id": "supervisora-01"}]}', repeat('a', 40));
+  r := ml.fechar_troca(t, '[{"id": "supervisora-01", "ok": true}]', 'respondeu_a_reserva');
+  ASSERT r->>'estado' = 'falhou' AND (r->>'casos')::int = 2, 'o conjunto trocado no meio: ' || r::text;
+  ASSERT (SELECT detalhe FROM ml.trocas_a_avisar()) = 'troca ' || t || ' supervisora falhou 1 de 2 (respondeu_a_reserva)', 'o motivo da reserva';
+  PERFORM ml.publicar_manual('testes_supervisora', conjunto, repeat('a', 40));
+
   -- Todos os casos certos: a tabela muda, pelo Jean.
   t := (ml.trocar_modelo('{"papel": "supervisora", "empresa": "anthropic", "modelo": "claude-haiku-5-5"}')->>'troca')::bigint;
   PERFORM ml.troca_para_testar();
@@ -83,6 +93,14 @@ BEGIN
   t := (ml.trocar_modelo('{"papel": "supervisora", "empresa": "anthropic", "modelo": "claude-haiku-5-5", "reserva": "gpt-6-luna"}')->>'troca')::bigint;
   ASSERT ml.troca_para_testar() IS NULL, 'testou o conjunto inválido';
   ASSERT (SELECT estado = 'falhou' AND motivo = 'conjunto_invalido' FROM ml.trocas_modelo WHERE id = t), 'o conjunto inválido';
+
+  -- A troca que espera a reserva desligar por 3 dias falha e solta a vez.
+  t := (ml.trocar_modelo('{"papel": "supervisora", "empresa": "anthropic", "modelo": "claude-haiku-5-5", "reserva": "gpt-6-luna"}')->>'troca')::bigint;
+  UPDATE ml.trocas_modelo SET pedida_em = now() - interval '4 days' WHERE id = t;
+  UPDATE ml.estado_geral SET ia_reserva = true;
+  ASSERT ml.troca_para_testar() IS NULL, 'testou com a reserva ligada';
+  ASSERT (SELECT estado = 'falhou' AND motivo = 'reserva_ligada' FROM ml.trocas_modelo WHERE id = t), 'a troca parada pela reserva';
+  UPDATE ml.estado_geral SET ia_reserva = false;
 
   -- A Revisora leva as regras do juiz.
   t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "openai", "modelo": "gpt-6-luna"}')->>'troca')::bigint;

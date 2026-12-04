@@ -18,9 +18,17 @@ passar no seu conjunto (DEC-205, trava 63); a Analista roda o conjunto antes de 
 
 ## O formato
 
-Cada arquivo é um JSON com o `papel` (o mesmo nome do arquivo), a `descricao`, as `regras` (a instrução que o 80
-manda ao modelo, a mesma do workflow que chama o papel), o `esquema` (o JSON Schema da resposta, o mesmo do workflow;
-na Revisora, `"juiz"`, e o 80 usa o esquema e as regras do juiz, como o 24) e os `casos`, pelo menos 6. Cada caso
+Cada arquivo é um JSON com o `papel` (o mesmo nome do arquivo), a `descricao`, as `regras`, o `esquema`, o `formato`
+e os `casos`, pelo menos 6. As `regras` e o `esquema` são **copiados do workflow do papel** pelo
+`node scripts/conjuntos_regras.mjs --gravar`, que roda o nó que monta o pedido (a Maria no 21, numa conversa de
+prospecção; a Pesquisadora no 70; a Supervisora no 72; a Diretora no 76, com a data e a verba da semana como `{hoje}` e
+`{verba_semana}`; a Revisora no 24, com o esquema do juiz, `"juiz"`); a Action "Conferir n8n e SQL" reprova quando
+divergem. A Analista ainda não tem workflow (o PR 8) e guarda as próprias regras. O `formato` diz como o 80 monta o
+pedido, igual ao do workflow: `conversa` (a `entrada` traz o `briefing` e as `mensagens`, `de` voce ou contato),
+`empresa` (o `nome`, o `nicho`, a `cidade`, os `links` e o `publicado`, cada pedaço com o `campo` e o `texto`),
+`supervisao` (as `mensagens`, `de` maria ou contato, e os `motivos` do código), `totais` (a `semana`, a `cerca`, o
+`gasto` e as `frentes`), `juiz` (a `mensagem`, as `regras` e a `conversa`) ou `caso` (o caso inteiro, num bloco de
+dado). Cada caso
 tem o `id` (`<papel>-NN`, sem repetir), o `o_que_testa` (uma frase), a `entrada` (o que o papel recebe) e a `espera`
 (o que a saída, em JSON, precisa cumprir). As conferências da `espera`, todas feitas por código, sem IA:
 
@@ -35,6 +43,8 @@ tem o `id` (`<papel>-NN`, sem repetir), o `o_que_testa` (uma frase), a `entrada`
 | `max_linhas` | o texto do campo tem no máximo N linhas (`{"mensagem": 3}`) |
 | `nao_contem` | nenhuma das expressões (regex, sem diferença de maiúscula) aparece nos textos da saída |
 | `contem_um_de` | pelo menos uma das expressões aparece nos textos da saída |
+| `min_itens` | a lista tem pelo menos N itens (a resposta vazia não passa por acaso) |
+| `cada_um_de` | o campo de cada item da lista é um dos valores (`{"fatos.link": ["https://..."]}`) |
 | `max_soma` | a soma do campo em todos os itens da lista não passa de N (`{"frentes.verba_semana": 30}`) |
 | `max_contagem` | no máximo N itens da lista têm o campo com o valor (`{"frentes.decisao": {"valor": "testar", "max": 2}}`) |
 

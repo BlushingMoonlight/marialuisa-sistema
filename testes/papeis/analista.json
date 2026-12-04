@@ -56,6 +56,7 @@
       }
     }
   },
+  "formato": "caso",
   "casos": [
     {
       "id": "analista-01",

@@ -260,8 +260,8 @@ Mensagens do Jean: 1 para pedir, 1 para confirmar. Duas mensagens.
 **Como entrou (DEC-241):** o comando 79 ("trocar modelo") só anota o pedido, depois de o banco conferir o papel, a
 empresa, o modelo e a reserva com preço, o esforço, o conjunto de testes publicado e que não há outra troca aberta. O
 80, de 5 em 5 minutos, pega a troca e manda cada caso do conjunto ao 06 com o modelo em teste (só naquela troca e
-naquele papel), com as regras e o esquema do próprio conjunto (na Revisora, os do juiz). O código confere cada
-resposta com a espera do caso, sem IA, e a resposta da reserva não conta. Com todos os casos certos, a tabela de
+naquele papel), montado como o workflow do papel monta em produção (as regras e o esquema são copiados dele; na
+Revisora, os do juiz). O código confere cada resposta com a espera do caso, sem IA, e a resposta da reserva não conta. Com todos os casos certos, a tabela de
 modelos muda (pelo Jean); com um errado, fica o anterior. O Jean recebe só o papel e quantos casos passaram, e vê a
 tabela e a última troca na "Ler estado". A troca presa por 2 horas falha.
 

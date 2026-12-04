@@ -278,7 +278,7 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
 const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 'analista'];
 {
   const ESPERA = new Set(['igual', 'um_de', 'tem_campos', 'cada_um_tem', 'max_itens', 'max_valor', 'max_linhas', 'nao_contem', 'contem_um_de',
-    'max_soma', 'max_contagem']);
+    'max_soma', 'max_contagem', 'min_itens', 'cada_um_de']);
   // O caminho de um campo dentro do esquema da resposta (DEC-241): pontos; o número ou lista[campo=valor] entram na lista.
   const noEsquema = (esq, caminho) => String(caminho).split('.').reduce((e, p) => {
     if (!e) return null;
@@ -309,6 +309,8 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
     if (typeof j.regras !== 'string' || j.regras.trim().length < 40) erro(a, 'falta o "regras" (o que o 80 manda como instrução, DEC-241)');
     const juiz = nome === 'revisora' && j.esquema === 'juiz';
     if (!juiz && (!objeto(j.esquema) || j.esquema.type !== 'object' || !objeto(j.esquema.properties))) erro(a, 'falta o "esquema" da resposta (um JSON Schema de objeto, DEC-241)');
+    const FORMATOS = { maria: 'conversa', pesquisadora: 'empresa', supervisora: 'supervisao', diretora: 'totais', revisora: 'juiz', analista: 'caso' };
+    if (j.formato !== FORMATOS[nome]) erro(a, `o "formato" precisa ser "${FORMATOS[nome]}" (como o 80 monta o pedido deste papel, DEC-241)`);
     const esq = !juiz && objeto(j.esquema) ? j.esquema : null;
     const confereCaminho = (id, k, c) => { if (esq && !noEsquema(esq, c)) erro(a, `${id}: o campo "${c}" de "${k}" não existe no esquema`); };
     const ids = new Set();
@@ -327,13 +329,15 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
           else for (const re of v) { try { new RegExp(re, 'iu'); } catch (e) { erro(a, `${id}: expressão inválida em "${k}": ${re}`); } }
         } else if (k === 'max_linhas') { if (!objeto(v) || !Object.values(v).length || !Object.values(v).every((x) => Number.isInteger(x) && x >= 1)) erro(a, `${id}: "max_linhas" precisa do campo e de um número inteiro`); }
         else if (k === 'tem_campos') { if (!Array.isArray(v) || !v.length) erro(a, `${id}: "tem_campos" precisa de uma lista`); }
+        else if (k === 'min_itens') { if (!objeto(v) || !Object.keys(v).length || !Object.values(v).every((x) => Number.isInteger(x) && x >= 1)) erro(a, `${id}: "min_itens" precisa do campo e de um número inteiro a partir de 1`); }
+        else if (k === 'cada_um_de') { if (!objeto(v) || !Object.keys(v).length || !Object.values(v).every((x) => Array.isArray(x) && x.length)) erro(a, `${id}: "cada_um_de" precisa de "lista.campo" e da lista dos valores aceitos`); }
         else if (k === 'max_soma') { if (!objeto(v) || !Object.keys(v).length || !Object.values(v).every((x) => typeof x === 'number')) erro(a, `${id}: "max_soma" precisa de "lista.campo" e de um número`); }
         else if (k === 'max_contagem') { if (!objeto(v) || !Object.keys(v).length || !Object.values(v).every((x) => objeto(x) && 'valor' in x && Number.isInteger(x.max) && x.max >= 0)) erro(a, `${id}: "max_contagem" precisa de "lista.campo" e de { valor, max }`); }
         else if (!objeto(v) || !Object.keys(v).length) erro(a, `${id}: "${k}" precisa de um objeto com o campo e o valor`);
         // Cada campo citado existe no esquema da resposta (a lista, nas conferências de lista).
         if (k === 'tem_campos' && Array.isArray(v)) v.forEach((c) => confereCaminho(id, k, c));
         else if (k === 'cada_um_tem' && objeto(v)) for (const [c, cs] of Object.entries(v)) { confereCaminho(id, k, c); if (Array.isArray(cs)) cs.forEach((x) => confereCaminho(id, k, c + '.0.' + x)); }
-        else if (['max_soma', 'max_contagem'].includes(k) && objeto(v)) Object.keys(v).forEach((c) => confereCaminho(id, k, c.replace(/\.([^.]+)$/, '.0.$1')));
+        else if (['max_soma', 'max_contagem', 'cada_um_de'].includes(k) && objeto(v)) Object.keys(v).forEach((c) => confereCaminho(id, k, c.replace(/\.([^.]+)$/, '.0.$1')));
         else if (!['nao_contem', 'contem_um_de'].includes(k) && objeto(v)) Object.keys(v).forEach((c) => confereCaminho(id, k, c));
       }
     }

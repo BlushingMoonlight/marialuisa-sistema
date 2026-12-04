@@ -137,3 +137,5 @@ jobs:
         run: node testes/n8n/diretora.mjs
       - name: Testar a troca de modelo (79, 80, 06 e 30)
         run: node testes/n8n/trocar_modelo.mjs
+      - name: Conferir as regras e o esquema dos conjuntos de teste (os mesmos dos workflows)
+        run: node scripts/conjuntos_regras.mjs --conferir

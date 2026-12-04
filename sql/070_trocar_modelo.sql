@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS ml.trocas_modelo (
   casos       integer     CHECK (casos >= 0),
   passaram    integer     CHECK (passaram >= 0),
   falharam    jsonb       CHECK (jsonb_typeof(falharam) = 'array'),
+  ids         jsonb       CHECK (jsonb_typeof(ids) = 'array'),
   pedida_em   timestamptz NOT NULL DEFAULT now(),
   testada_em  timestamptz,
   feita_em    timestamptz,
@@ -54,6 +55,7 @@ COMMENT ON COLUMN ml.trocas_modelo.motivo IS 'Por que falhou, quando não foi um
 COMMENT ON COLUMN ml.trocas_modelo.casos IS 'Quantos casos o conjunto tem.';
 COMMENT ON COLUMN ml.trocas_modelo.passaram IS 'Quantos casos passaram.';
 COMMENT ON COLUMN ml.trocas_modelo.falharam IS 'Os números dos casos que falharam (o id, como diretora-03), sem a resposta da IA.';
+COMMENT ON COLUMN ml.trocas_modelo.ids IS 'Os ids dos casos do conjunto lido quando o teste começou: a troca fecha contra eles, mesmo se outro conjunto for publicado no meio.';
 COMMENT ON COLUMN ml.trocas_modelo.pedida_em IS 'Quando o Jean pediu.';
 COMMENT ON COLUMN ml.trocas_modelo.testada_em IS 'Quando o 80 começou a rodar os casos.';
 COMMENT ON COLUMN ml.trocas_modelo.feita_em IS 'Quando a troca terminou (passou ou falhou).';
@@ -130,6 +132,9 @@ DECLARE
 BEGIN
   UPDATE ml.trocas_modelo SET estado = 'falhou', motivo = 'sem_resposta', feita_em = now()
   WHERE estado = 'testando' AND testada_em < now() - interval '2 hours';
+  -- A troca da Anthropic que esperou a reserva desligar por 3 dias falha, para não segurar as outras trocas.
+  UPDATE ml.trocas_modelo SET estado = 'falhou', motivo = 'reserva_ligada', feita_em = now()
+  WHERE estado = 'pedida' AND pedida_em < now() - interval '3 days';
   SELECT * INTO t FROM ml.trocas_modelo WHERE estado = 'pedida' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED;
   IF NOT FOUND THEN RETURN NULL; END IF;
   IF t.empresa = 'anthropic' AND COALESCE((SELECT ia_reserva FROM ml.estado_geral WHERE id), false) THEN RETURN NULL; END IF;
@@ -144,7 +149,8 @@ BEGIN
     UPDATE ml.trocas_modelo SET estado = 'falhou', motivo = 'conjunto_invalido', feita_em = now() WHERE id = t.id;
     RETURN NULL;
   END IF;
-  UPDATE ml.trocas_modelo SET estado = 'testando', testada_em = now(), casos = jsonb_array_length(v_set -> 'casos') WHERE id = t.id;
+  UPDATE ml.trocas_modelo SET estado = 'testando', testada_em = now(), casos = jsonb_array_length(v_set -> 'casos'),
+    ids = (SELECT jsonb_agg(c->>'id') FROM jsonb_array_elements(v_set -> 'casos') c) WHERE id = t.id;
   RETURN jsonb_build_object('troca', t.id, 'papel', t.papel, 'modelo', t.modelo, 'conjunto', v_set,
     'manual', ml.ler_manual('papel_' || t.papel),
     'juiz', CASE WHEN t.papel = 'revisora' THEN ml.regras_do_juiz() END,
@@ -169,7 +175,7 @@ REVOKE ALL ON FUNCTION ml.modelo_da_troca(bigint, text) FROM PUBLIC;
 
 -- O resultado: um item por caso, com o id e se passou. A tabela de modelos só muda com todos os casos do conjunto
 -- presentes e certos (trava 63).
-CREATE OR REPLACE FUNCTION ml.fechar_troca(p_troca bigint, p_resultados jsonb)
+CREATE OR REPLACE FUNCTION ml.fechar_troca(p_troca bigint, p_resultados jsonb, p_motivo text DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
@@ -179,16 +185,11 @@ DECLARE
   v_ids  text[];
   v_ok   text[];
   v_fal  jsonb;
-  v_set  jsonb;
 BEGIN
   SELECT * INTO t FROM ml.trocas_modelo WHERE id = p_troca AND estado = 'testando' FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'troca_nao_testando'); END IF;
-  BEGIN
-    v_set := ml.ler_manual('testes_' || t.papel)::jsonb;
-  EXCEPTION WHEN others THEN
-    v_set := NULL;
-  END;
-  SELECT array_agg(c->>'id') INTO v_ids FROM jsonb_array_elements(COALESCE(v_set -> 'casos', '[]')) c;
+  -- Os casos do conjunto lido quando o teste começou, nunca o publicado depois.
+  SELECT array_agg(c) INTO v_ids FROM jsonb_array_elements_text(COALESCE(t.ids, '[]')) c WHERE c IS NOT NULL;
   SELECT array_agg(DISTINCT r->>'id') INTO v_ok
   FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_resultados) = 'array' THEN p_resultados ELSE '[]' END) r
   WHERE (r->>'ok')::text = 'true' AND r->>'id' = ANY (v_ids);
@@ -196,7 +197,8 @@ BEGIN
   IF v_ids IS NULL OR jsonb_array_length(v_fal) > 0 THEN
     UPDATE ml.trocas_modelo SET estado = 'falhou', casos = COALESCE(array_length(v_ids, 1), 0),
       passaram = COALESCE(array_length(v_ok, 1), 0), falharam = v_fal, feita_em = now(),
-      motivo = CASE WHEN v_ids IS NULL THEN 'conjunto_invalido' END
+      motivo = CASE WHEN v_ids IS NULL THEN 'conjunto_invalido'
+                    WHEN p_motivo IN ('ia_sem_resposta', 'respondeu_a_reserva') THEN p_motivo END
     WHERE id = p_troca;
     RETURN jsonb_build_object('ok', true, 'estado', 'falhou', 'passaram', COALESCE(array_length(v_ok, 1), 0),
                               'casos', COALESCE(array_length(v_ids, 1), 0));
@@ -210,8 +212,8 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'estado', 'passou', 'passaram', array_length(v_ids, 1), 'casos', array_length(v_ids, 1));
 END
 $fn$;
-COMMENT ON FUNCTION ml.fechar_troca(bigint, jsonb) IS 'Workflow 80: a tabela de modelos muda só com todos os casos do conjunto presentes e certos; senão, fica o anterior (DEC-205, DEC-241, trava 63).';
-REVOKE ALL ON FUNCTION ml.fechar_troca(bigint, jsonb) FROM PUBLIC;
+COMMENT ON FUNCTION ml.fechar_troca(bigint, jsonb, text) IS 'Workflow 80: a tabela de modelos muda só com todos os casos do conjunto lido no começo do teste presentes e certos; senão, fica o anterior, com o motivo quando a IA não respondeu ou a reserva respondeu (DEC-205, DEC-241, trava 63).';
+REVOKE ALL ON FUNCTION ml.fechar_troca(bigint, jsonb, text) FROM PUBLIC;
 
 -- O que o Jean ainda não sabe: o papel, o estado, quantos passaram e o motivo; sem a resposta da IA.
 CREATE OR REPLACE FUNCTION ml.trocas_a_avisar()

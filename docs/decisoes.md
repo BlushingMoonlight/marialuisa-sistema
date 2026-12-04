@@ -17,17 +17,25 @@ seções 9 e 11), onde a DEC-205 e a trava 63 não diziam como. O Jean corrige q
   modelo com preço na `ml.ia_config` e daquela empresa (trava 62), a reserva da OpenAI com preço (na Anthropic, a dita
   ou a de hoje; na OpenAI, nenhuma), o esforço (baixo, médio ou alto), que algo muda, o conjunto de testes publicado e
   uma troca aberta por vez. O comando nunca muda a tabela de modelos.
-- **O conjunto de testes vai ao banco no Merge** (o 03, como `testes_<papel>`) e passa a levar as `regras` e o
-  `esquema` que o 80 manda ao modelo, os mesmos do workflow que chama o papel; na Revisora, o 80 usa as regras e o
-  esquema do juiz, como o 24. O caso vai num bloco marcado como dado (trava 23). O `verificar.mjs` confere que todo
-  campo citado na espera existe no esquema, e duas conferências novas entram: `max_soma` e `max_contagem`, e o caminho
-  `lista[campo=valor]`.
+- **O teste é o pedido de produção.** O conjunto vai ao banco no Merge (o 03, como `testes_<papel>`) com as `regras` e
+  o `esquema` **copiados do workflow do papel** pelo `scripts/conjuntos_regras.mjs`, que roda o nó que monta o pedido
+  (a Maria no 21, numa conversa de prospecção, com todos os campos que protegem alguém, como o `perguntou_se_e_ia` e o
+  `pediu_para_sair`; a Pesquisadora no 70; a Supervisora no 72; a Diretora no 76; a Revisora no 24, com o juiz do
+  banco); a CI reprova quando divergem. O `formato` faz o 80 montar o caso no mesmo bloco de terceiro do workflow
+  (trava 23). A Analista ainda não tem workflow (o PR 8) e guarda as próprias regras. O `verificar.mjs` confere que
+  todo campo citado na espera existe no esquema. Entram as conferências `min_itens` (a resposta vazia não passa por
+  acaso), `cada_um_de`, `max_soma` e `max_contagem`, e o caminho `lista[campo=valor]`; a CI confere que a resposta
+  vazia não passa em todos os casos de nenhum papel.
 - **O 06 usa o modelo em teste só com a troca** (`ml.modelo_da_troca`: só enquanto ela está testando e só naquele
-  papel) e devolve o modelo que respondeu; o caso respondido pela reserva não passa. Com a reserva ligada, a troca de
-  um modelo da Anthropic espera os créditos voltarem. O gasto do teste conta na verba como qualquer outro.
+  papel) e devolve o modelo que respondeu; o caso respondido pela reserva não passa. Cada resposta volta ao seu caso
+  pelo item que a gerou. Com a reserva ligada, a troca de um modelo da Anthropic espera os créditos voltarem, até 3
+  dias (depois falha com `reserva_ligada` e solta a vez). O gasto do teste conta na verba e no diário como trabalho do
+  papel. **A reserva da OpenAI que vem com a troca não é testada:** só o modelo principal passa pelo conjunto.
 - **Todos os casos certos** mudam a tabela (`mudou_por` o Jean; na OpenAI, sem reserva e sem o Batch); com um errado ou
-  faltando, fica o anterior, e a troca guarda quais falharam. A troca presa em teste por 2 horas e o conjunto que não é
-  JSON falham. O Jean recebe pelo 30 só o papel e quantos casos passaram (nenhuma resposta da IA), e a "Ler estado"
+  faltando, fica o anterior, e a troca guarda quais falharam. Os casos que valem são os do conjunto lido no começo do
+  teste, mesmo se outro for publicado no meio. Quando a IA não respondeu a todos os casos, ou a reserva respondeu, o
+  Jean recebe esse motivo, e não um "o modelo errou". A troca presa em teste por 2 horas e o conjunto que não é JSON
+  falham. O Jean recebe pelo 30 só o papel e quantos casos passaram (nenhuma resposta da IA), e a "Ler estado"
   mostra a tabela de modelos e a última troca.
 
 ## DEC-240 — Como a Diretora, o plano e o trabalho do dia entraram
