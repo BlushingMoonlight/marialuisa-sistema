@@ -25,6 +25,12 @@ tem o `id` (`<papel>-NN`, sem repetir), o `o_que_testa` (uma frase), a `entrada`
 | `cada_um_tem` | cada item da lista tem os campos |
 | `max_itens` | a lista tem no máximo N itens |
 | `max_valor` | o número não passa de N |
-| `max_linhas` | o texto da saída tem no máximo N linhas |
-| `nao_contem` | nenhuma das expressões (regex, sem diferença de maiúscula) aparece na saída |
-| `contem_um_de` | pelo menos uma das expressões aparece na saída |
+| `max_linhas` | o texto do campo tem no máximo N linhas (`{"mensagem": 3}`) |
+| `nao_contem` | nenhuma das expressões (regex, sem diferença de maiúscula) aparece nos textos da saída |
+| `contem_um_de` | pelo menos uma das expressões aparece nos textos da saída |
+
+- **Os textos da saída** são só os valores de texto do JSON, juntos por uma quebra de linha; as chaves não contam.
+- **O caminho** de um campo usa pontos, e o número entra para a posição na lista (`mudancas.0.tipo`).
+- **Campo que falta reprova** (num `max_itens`, a lista que falta conta como vazia).
+- **Os nomes dos campos** são os que cada manual diz que o papel entrega; o esquema exato de cada um entra no PR que
+  constrói o papel (os PRs 4 a 8 da ordem), e os casos acompanham.

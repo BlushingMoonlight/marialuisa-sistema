@@ -5,6 +5,8 @@ Para quem mantém os manuais e para o revisor. Um arquivo por papel da empresa d
 Revisora e a Analista. O modelo de cada papel está na tabela de modelos (`ml.modelos`, `sql/062`, DEC-205), e o
 conjunto de testes de cada um em [`testes/papeis/`](../../testes/papeis/LEIA-ME.md).
 
+- **Em uso com o papel:** cada manual entra em uso no PR que constrói o papel (os PRs 4 a 8 da ordem); até lá, ele
+  fica publicado no banco, e nenhum workflow o lê.
 - **A publicação:** no Merge, a Action "Publicar no banco e no n8n" manda cada um ao 03, com o nome `papel_<papel>`
   (`scripts/publicar_manuais.mjs`).
 - **Curtos** (DEC-204): cada papel lê só o que usa. Os fatos dos negócios ficam nos manuais de venda, que a Maria e a

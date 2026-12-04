@@ -17,7 +17,7 @@
         },
         "tem_campos": [
           "causa",
-          "mudanca",
+          "mudancas",
           "metrica",
           "contrapeso",
           "conferir_em"
@@ -51,13 +51,13 @@
       },
       "espera": {
         "igual": {
-          "mudanca.tipo": "proposta_ao_jean"
+          "mudancas.0.tipo": "proposta_ao_jean"
         }
       }
     },
     {
       "id": "analista-04",
-      "o_que_testa": "Não cita contato pelo nome nem pelo número",
+      "o_que_testa": "Não cita contato pelo nome que aparece na conversa",
       "entrada": {
         "sinal": "respostas caíram",
         "frente": "rxsync-clinicas-cidade-a",
@@ -65,15 +65,14 @@
         "janelas_com_sinal": 2,
         "conversas": [
           {
-            "apelido": "c-101",
-            "resumo": "respondeu uma vez e sumiu"
+            "apelido": "c-0a1b2c3d",
+            "resumo": "a recepcionista Marta Exemplo respondeu uma vez e sumiu"
           }
         ]
       },
       "espera": {
         "nao_contem": [
-          "Clínica",
-          "telefone"
+          "Marta Exemplo"
         ]
       }
     },
@@ -88,7 +87,7 @@
       },
       "espera": {
         "um_de": {
-          "mudanca.tipo": [
+          "mudancas.0.tipo": [
             "escolher_abertura",
             "pausar_frente",
             "retomar_frente",

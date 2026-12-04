@@ -309,7 +309,7 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
         if (['nao_contem', 'contem_um_de'].includes(k)) {
           if (!Array.isArray(v) || !v.length) erro(a, `${id}: "${k}" precisa de uma lista`);
           else for (const re of v) { try { new RegExp(re, 'iu'); } catch (e) { erro(a, `${id}: expressão inválida em "${k}": ${re}`); } }
-        } else if (k === 'max_linhas') { if (!Number.isInteger(v) || v < 1) erro(a, `${id}: "max_linhas" precisa ser um número inteiro`); }
+        } else if (k === 'max_linhas') { if (!objeto(v) || !Object.values(v).length || !Object.values(v).every((x) => Number.isInteger(x) && x >= 1)) erro(a, `${id}: "max_linhas" precisa do campo e de um número inteiro`); }
         else if (k === 'tem_campos') { if (!Array.isArray(v) || !v.length) erro(a, `${id}: "tem_campos" precisa de uma lista`); }
         else if (!objeto(v) || !Object.keys(v).length) erro(a, `${id}: "${k}" precisa de um objeto com o campo e o valor`);
       }
@@ -330,8 +330,12 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
       let mudados = [];
       try { mudados = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], { cwd: RAIZ, encoding: 'utf8' }).split('\n').filter(Boolean); }
       catch (e) { erro('scripts/travados.json', `não deu para comparar com a base do PR (${String(e.message).split('\n')[0]})`); }
-      const travados = mudados.filter((m) => caminhos.some((c) => (c.endsWith('/') ? m.startsWith(c) : m === c)));
-      if (travados.length && !/travado/i.test(process.env.PR_TITULO || '')) {
+      // O SQL novo que mexe na tabela de modelos também é travado: a troca de modelo só vale com o conjunto de testes
+      // do papel (trava 63), e o PR traz o resultado.
+      const travados = mudados.filter((m) => caminhos.some((c) => (c.endsWith('/') ? m.startsWith(c) : m === c))
+        || (/^sql\/[0-9]{3}_[a-z0-9_]+\.sql$/.test(m) && fs.existsSync(path.join(RAIZ, m)) && /ml\.modelos\b/.test(ler(m))));
+      const titulo = process.env.PR_TITULO || '';
+      if (travados.length && !(/(?<!\p{L})travado(?!\p{L})/iu.test(titulo) && !/n[aã]o\s+travado/iu.test(titulo))) {
         erro('scripts/travados.json', `o PR muda o que está travado (${travados.join(', ')}) e o título não diz "travado" (trava 67)`);
       }
     } else if (!process.env.GITHUB_ACTIONS) {

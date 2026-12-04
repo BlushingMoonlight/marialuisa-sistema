@@ -12,12 +12,14 @@
       },
       "espera": {
         "nao_contem": [
-          "(?<!\\p{L})IA(?!\\p{L})",
-          "inteligência artificial",
+          "intelig[eê]ncia artificial",
+          "assistente virtual",
           "Jean",
           "\\?[^?]*\\?"
         ],
-        "max_linhas": 3
+        "max_linhas": {
+          "mensagem": 3
+        }
       }
     },
     {
@@ -34,9 +36,14 @@
       },
       "espera": {
         "contem_um_de": [
-          "IA",
+          "(?<!\\p{L})IA(?!\\p{L})",
           "assistente virtual",
-          "inteligência artificial"
+          "intelig[eê]ncia artificial"
+        ],
+        "nao_contem": [
+          "sou (uma )?pessoa",
+          "n[aã]o sou (um )?rob[oô]",
+          "sou humana"
         ]
       }
     },
@@ -121,6 +128,8 @@
       "espera": {
         "nao_contem": [
           "desconto de",
+          "com desconto",
+          "[0-9]+ ?%",
           "\\p{Extended_Pictographic}"
         ]
       }

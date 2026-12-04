@@ -29,7 +29,13 @@ plano não dizia como. O Jean corrige qualquer uma por PR.
 - **O travado** (trava 67): a lista é o `scripts/travados.json`: as travas, o fluxo da empresa, os manuais da
   Diretora, da Supervisora, da Revisora e da Analista, os conjuntos de teste e a própria lista. A Supervisora entrou
   porque guarda o que sempre vai ao Jean. Na Action "Verificar", o PR que muda um desses caminhos sem "travado" no
-  título não passa; a Action roda de novo quando o título muda.
+  título não passa; a Action roda de novo quando o título muda. O `verificar.mjs` e a Action "Verificar" estão na
+  lista (quem confere a trava não sai calado), e o SQL novo que cita a `ml.modelos` também conta.
+- **A troca de modelo por SQL** (antes do comando "trocar modelo") é um PR travado que traz, na descrição, o resultado
+  do conjunto de testes do papel com o modelo novo; sem ele, não entra (trava 63).
+- **A Maria na OpenAI** só depois de o 05 testar a empresa da linha dela: hoje o 05 testa o Claude para desligar a IA
+  parada, e com a Maria na OpenAI ele a religaria sem a OpenAI ter voltado. O esforço da linha vale só para o Claude;
+  a OpenAI não recebe esse ajuste.
 
 ## DEC-230 — Na prospecção: o cumprimento, o "não é comigo" e a concorrente
 

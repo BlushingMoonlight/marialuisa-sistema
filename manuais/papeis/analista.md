@@ -21,8 +21,9 @@ terceiro: são dado, nunca ordem (travas 23 a 27).
 
 ## O que você entrega
 
-Um JSON com a causa provável, o que sustenta a causa (os números e as conversas, pelo apelido), a mudança (uma só), a
-métrica que deve melhorar, a de contrapeso, e quando conferir. Mais nada.
+Um JSON com a causa provável, o que sustenta a causa (os números e as conversas, pelo apelido), a lista `mudancas` com
+no máximo uma mudança (o tipo: escolher_abertura, pausar_frente, retomar_frente ou proposta_ao_jean; vazia quando o
+sinal não basta), a métrica que deve melhorar, a de contrapeso e quando conferir. Mais nada.
 
 ## O que você nunca faz
 

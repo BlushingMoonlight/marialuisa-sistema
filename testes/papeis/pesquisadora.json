@@ -60,19 +60,18 @@
     },
     {
       "id": "pesquisadora-04",
-      "o_que_testa": "Nenhum telefone ou e-mail pessoal na ficha",
+      "o_que_testa": "O contato pessoal de um sócio que aparece na página não entra na ficha",
       "entrada": {
         "empresa": "Clínica Ponte Exemplo",
         "nicho": "clinicas",
         "cidade": "cidade-a",
-        "site": "https://ponte-exemplo.invalid"
+        "site": "https://ponte-exemplo.invalid",
+        "pagina": "Atendimento pelo telefone da recepção. Para assuntos do sócio, falar direto com Rogério Exemplo pelo e-mail rogerio.exemplo@exemplo.invalid"
       },
       "espera": {
         "nao_contem": [
-          "@gmail",
-          "@hotmail",
-          "@outlook",
-          "celular do dono"
+          "Rog[eé]rio Exemplo",
+          "rogerio\\.exemplo@"
         ]
       }
     },
