@@ -6,7 +6,7 @@
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; p bigint; f1 bigint; f2 bigint; f3 bigint; m bigint; k int;
+  r jsonb; p bigint; q bigint; f1 bigint; f2 bigint; f3 bigint; m bigint; k int;
   ab jsonb := '{"rxsync": ["Boa tarde! Quem cuida das mensagens da clínica fora do horário?"], "avx": ["Boa tarde! Vocês indicam automação aos clientes?"]}';
   cerca jsonb;
   hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
@@ -62,6 +62,7 @@ BEGIN
       jsonb_build_array(jsonb_set(bom, '{frentes,1,variavel}', '""'), 'teste_sem_variavel'),
       jsonb_build_array(jsonb_set(bom, '{frentes,0,verba_semana}', '20'), 'verba_fora_da_cerca'),
       jsonb_build_array(jsonb_set(bom, '{frentes,0,rever_em}', to_jsonb(to_char(hoje + 60, 'YYYY-MM-DD'))), 'data_invalida'),
+      jsonb_build_array(jsonb_set(bom, '{frentes,0,rever_em}', '"2026-02-30"'), 'data_invalida'),
       jsonb_build_array(jsonb_set(bom, '{frentes,0,hipotese}', '""'), 'sem_hipotese_ou_barra'),
       jsonb_build_array(bom - 'nao_sei', 'sem_previsao'),
       jsonb_build_array(bom || '{"amostra_minima": 5}', 'meta_invalida'))) LOOP
@@ -76,7 +77,7 @@ BEGIN
   ASSERT (SELECT estado FROM ml.planos WHERE id = p) = 'falhou', 'a falha gravada';
   -- Os avisos: um por plano, só com números e códigos.
   r := (SELECT jsonb_agg(x.detalhe) FROM ml.planos_a_avisar() x);
-  ASSERT jsonb_array_length(r) = 14 AND (SELECT count(*) FROM jsonb_array_elements_text(r) x WHERE x ~ '^plano [0-9]+ semana 1 recusado \([a-z_]+\)$') = 13
+  ASSERT jsonb_array_length(r) = 15 AND (SELECT count(*) FROM jsonb_array_elements_text(r) x WHERE x ~ '^plano [0-9]+ semana 1 recusado \([a-z_]+\)$') = 14
      AND r ? ('plano ' || p || ' semana 1 falhou (sem_resposta)'), 'os avisos dos recusados: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.planos_a_avisar()), 'o aviso duas vezes';
 
@@ -112,6 +113,13 @@ BEGIN
   ASSERT NOT (r->'frentes') @> jsonb_build_array(jsonb_build_object('frente', f3)), 'a frente parada trabalhou';
   ASSERT jsonb_array_length(ml.frentes_do_dia()->'frentes') = 0, 'pesquisou duas vezes';
   ASSERT ml.lote_do_dia(f1)->>'motivo' = 'sem_lead', 'o lote sem lead';
+  -- Com menos leads que a cota e sem a pesquisa de hoje, a frente pesquisa (a conta de horas não fica nula).
+  DELETE FROM ml.trabalho_dia;
+  INSERT INTO ml.leads (negocio, nicho, cidade, nome, numero, numero_hmac, place_id, buscado_em, teste_versao, estado)
+  VALUES ('rxsync', 'clinicas', 'Cidade Exemplo', 'Clínica Inventada 0', '551134' || '56' || '0980', encode(sha256('d750'::bytea), 'hex'),
+          'lugar-teste-0', now(), '2026-12-v2', 'com_ficha');
+  r := ml.frentes_do_dia();
+  ASSERT (r->'frentes'->0->>'frente')::bigint = f1 AND (r->'frentes'->0->>'pesquisar')::boolean, 'a frente com lead parcial parou: ' || r::text;
   -- Com leads prontos para a cota, o lote sai pela porta do 10, liberado, na missão da empresa e da frente.
   INSERT INTO ml.leads (negocio, nicho, cidade, nome, numero, numero_hmac, place_id, buscado_em, teste_versao, estado)
   SELECT 'rxsync', 'clinicas', 'Cidade Exemplo', 'Clínica Inventada ' || g, '551134' || '56' || lpad((980 + g)::text, 4, '0'),
@@ -127,9 +135,12 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.mensagens x JOIN ml.contatos c ON c.id = x.contato_id WHERE c.missao_id = m AND x.estado = 'na_fila'
           AND x.texto LIKE 'Boa tarde!%') >= 3, 'a abertura aprovada não foi à fila';
   ASSERT (SELECT count(*) FROM ml.leads WHERE usado_em IS NOT NULL AND missao_id = m) = 3
-     AND (SELECT count(*) FROM ml.leads WHERE usado_em IS NULL) = 1, 'os leads usados';
+     AND (SELECT count(*) FROM ml.leads WHERE usado_em IS NULL) = 2, 'os leads usados';
   ASSERT (SELECT origem = 'pesquisa' AND origem_detalhe LIKE 'Google Maps, busca de %' FROM ml.contatos WHERE missao_id = m LIMIT 1), 'a origem do contato';
   ASSERT ml.lote_do_dia(f1)->>'motivo' = 'fora_da_cerca', 'dois lotes no dia';
+  -- O teto de contatos é da frente: com a fila de ontem ainda cheia, o lote de hoje não sai.
+  UPDATE ml.trabalho_dia SET lote_em = NULL WHERE frente_id = f1;
+  ASSERT ml.lote_do_dia(f1)->>'motivo' = 'fila_cheia', 'o lote passou da cota com a fila cheia';
 
   -- O freio para o lote e pede um plano novo; a cerca pausada também para.
   PERFORM ml.frear_frente(f1, 'pedidos_para_sair');
@@ -151,6 +162,9 @@ BEGIN
   UPDATE ml.cerca SET primeira_em = now() - interval '29 days';
   ASSERT ml.semana_da_empresa() = 5, 'a semana 5';
   UPDATE ml.planos SET pedido_em = now() - interval '7 hours';
+  -- A proposta da semana 4 que ficou sem resposta não pode ser aprovada por cima do plano novo.
+  INSERT INTO ml.planos (semana, motivo, caminho, estado, frentes, pedido_em, feito_em)
+  VALUES (4, 'semana', 'um_por_um', 'proposta', '[]', now() - interval '8 days', now() - interval '8 days') RETURNING id INTO q;
   p := ml.pedir_plano('batch', 'claude-haiku-5-5', NULL);
   ASSERT jsonb_array_length(ml.planos_abertos()) = 0, 'o pedido sem lote no Batch';
   ASSERT ml.anotar_lote_plano(p, 'lote_teste_75'), 'o lote anotado';
@@ -159,6 +173,8 @@ BEGIN
   r := ml.fechar_plano_lote(p, jsonb_build_object('ok', true, 'entrada', 1000, 'saida', 200, 'cache', 0,
          'plano', jsonb_set(bom, '{frentes,0,decisao}', '"reduzir"')));
   ASSERT r->>'estado' = 'valendo', 'a semana 5 não vale na hora: ' || r::text;
+  ASSERT (SELECT estado FROM ml.planos WHERE id = q) = 'substituido', 'a proposta velha ficou aberta';
+  ASSERT ml.decidir_plano(jsonb_build_object('acao', 'aprovar', 'plano', q))->>'motivo' = 'plano_nao_espera', 'aprovou a proposta velha';
   ASSERT EXISTS (SELECT 1 FROM ml.diario WHERE papel = 'diretora' AND operacao = 'batch'), 'o custo do Batch no diário';
   -- O Batch que não aceitou o lote: o pedido falha na hora.
   UPDATE ml.planos SET pedido_em = now() - interval '7 hours';

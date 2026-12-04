@@ -21,19 +21,25 @@ seção 11), onde o plano e as DEC-207 a DEC-211 e DEC-222 não diziam como. O J
   a decisão da lista (manter, aumentar, reduzir, parar, testar), de 0 a 40 contatos por dia, parar com zero, até 2
   testes com a variável, a data de rever em até 35 dias, a hipótese e a barra, a verba da semana dentro de 7/30 da do
   mês, a previsão e o que ela não sabe, e a meta nova dentro dos limites da DEC-222. Fora disso, o plano é recusado com
-  o motivo, e ela tenta de novo depois de 6 horas; vale o plano de antes.
+  o motivo, e ela tenta de novo na rodada seguinte que estiver a 6 horas do último pedido; vale o plano de antes. A
+  verba da semana de cada frente é a previsão dela; o que corta é a verba da cerca (o teto do dia e o do mês).
 - **As 4 primeiras semanas** (DEC-209): o plano é proposta, e o Jean é avisado pelo 30 só com o número e o motivo (o
   texto fica na "Ler estado", marcado como da Diretora). Só o "aprova o plano N" (o comando 77, com a aprovação no
   app) o faz valer, com a meta que ela propôs na 4ª semana. Da 5ª semana em diante, o plano vale na hora e o Jean pode
-  vetar. O veto para os lotes novos até o próximo plano; as conversas abertas seguem.
+  vetar, e o plano que passa a valer tira a proposta que ficou sem resposta (nenhum plano velho volta por cima). O veto
+  para os lotes novos até o próximo plano; as conversas abertas seguem.
 - **O trabalho do dia** (o workflow 78, de 15 em 15 minutos): só com a cerca ligada, dentro da janela e da verba da
   cerca (o gasto de hoje e do mês dos papéis e das missões da empresa, pelo diário), e só a frente ativa com linha no
-  plano que vale e contatos acima de zero. A frente sem leads prontos pesquisa (o 70, de 3 em 3 horas); com a cota ou
-  depois de 3 horas, abre o lote do dia: uma missão de prospecção pela mesma conferência do comando 10 (o opt-out, a
-  lista, os 6 meses, a mesma empresa, o manual do negócio), sem o "aprova o lote", com a abertura aprovada da vez (uma
-  por dia, alternando) e a cota de contatos do plano. O lead que foi ao lote não vai de novo.
+  plano que vale e contatos acima de zero. A frente sem leads prontos para a cota pesquisa (o 70, até 20 leads novos
+  por busca, de 3 em 3 horas); com a cota ou depois de 3 horas, abre o lote do dia com o que tiver: uma missão de
+  prospecção pela mesma conferência do comando 10 (o opt-out, a lista, os 6 meses, a mesma empresa, o manual do
+  negócio), sem o "aprova o lote", com a abertura aprovada da vez (uma por dia, alternando). A cota de contatos do
+  plano é da frente: o que ainda espera na fila das missões dela sai da cota de hoje. A verba da cerca é conferida de
+  novo na hora do lote. O lead que foi ao lote não vai de novo; numa recusa do sistema (sem manual, briefing), ele fica
+  para o lote seguinte.
 - **O relatório do dia** sai depois do fim da janela, uma vez, só com números por negócio (os contatos novos, as
-  respostas e os resultados) e o gasto da empresa; a RXSync e a AVX nunca se somam.
+  respostas e as relações da frente que mudaram hoje e estão na reunião marcada ou além) e o gasto da empresa; a RXSync
+  e a AVX nunca se somam. A janela que acaba depois das 23h30 manda o relatório às 23h30.
 - **O link da RXSync** (DEC-131, DEC-213): nenhuma ligação nova. A Maria manda o link oficial de contratar, do manual
   da RXSync, e o resultado conta quando a relação chega à reunião marcada ou além no CRM (o Jean marca o ganho). Marcar
   no link de que frente veio a clínica mexeria no site e no sistema da RXSync (Q-116).

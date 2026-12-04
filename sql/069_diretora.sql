@@ -346,7 +346,12 @@ BEGIN
         v_test := v_test + 1;
         IF v_var IS NULL THEN v_mot := 'teste_sem_variavel'; EXIT conferir; END IF;
       END IF;
-      v_rev := CASE WHEN (f->>'rever_em') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN (f->>'rever_em')::date END;
+      -- A data que passa no padrão e não existe (30 de fevereiro) é recusada, sem erro (o plano não fica preso).
+      BEGIN
+        v_rev := CASE WHEN (f->>'rever_em') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN (f->>'rever_em')::date END;
+      EXCEPTION WHEN others THEN
+        v_rev := NULL;
+      END;
       IF v_rev IS NULL OR v_rev < v_hoje OR v_rev > v_hoje + 35 THEN v_mot := 'data_invalida'; EXIT conferir; END IF;
       IF ml.frase_limpa(f->>'hipotese', 300) IS NULL OR ml.frase_limpa(f->>'barra', 200) IS NULL THEN
         v_mot := 'sem_hipotese_ou_barra'; EXIT conferir;
@@ -383,7 +388,10 @@ BEGIN
   END IF;
   -- Nas 4 primeiras semanas, só proposta: roda com o "pode" do Jean (DEC-209). Depois, vale na hora, e o Jean veta.
   v_est := CASE WHEN pl.semana <= 4 THEN 'proposta' ELSE 'valendo' END;
-  UPDATE ml.planos SET estado = 'substituido' WHERE estado = v_est;
+  -- O plano novo substitui o do mesmo estado; o que passa a valer substitui também a proposta que ficou sem resposta
+  -- (o Jean não aprova por cima dele um plano mais velho, conferido com outra cerca).
+  UPDATE ml.planos SET estado = 'substituido'
+  WHERE estado = v_est OR (v_est = 'valendo' AND estado = 'proposta');
   UPDATE ml.planos SET estado = v_est, frentes = v_out, previsao = ml.frase_limpa(p_resposta->>'previsao', 600),
     nao_sei = ml.frase_limpa(p_resposta->>'nao_sei', 600), meta = v_meta, feito_em = now(),
     decidido_em = CASE WHEN v_est = 'valendo' THEN now() END
@@ -402,7 +410,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE pl ml.planos;
 BEGIN
-  SELECT * INTO pl FROM ml.planos WHERE id = p_plano AND estado = 'pedido' AND caminho = 'batch';
+  SELECT * INTO pl FROM ml.planos WHERE id = p_plano AND estado = 'pedido' AND caminho = 'batch' FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'plano_nao_pedido'); END IF;
   IF COALESCE((p_resultado->>'entrada')::bigint, 0) + COALESCE((p_resultado->>'saida')::bigint, 0) > 0 THEN
     PERFORM ml.registrar_ia_lote('diretora', pl.modelo, (p_resultado->>'entrada')::bigint, (p_resultado->>'saida')::bigint,
@@ -455,7 +463,8 @@ BEGIN
     END IF;
   ELSE
     IF pl.estado IS NULL OR pl.estado NOT IN ('proposta', 'valendo') THEN RETURN ml.recusar_comando(v_cmd, NULL, 'plano_nao_vale'); END IF;
-    -- Vetado, nenhum lote novo sai até outro plano (a Diretora escreve de novo depois de 6 horas).
+    -- Vetado, nenhum lote novo sai até outro plano (a Diretora escreve de novo na rodada seguinte do 76, se o último
+    -- pedido tem 6 horas).
     UPDATE ml.planos SET estado = 'vetado', decidido_em = now() WHERE id = v_id;
   END IF;
   PERFORM ml.anotar_comando(v_cmd, NULL, true, NULL);
@@ -514,12 +523,13 @@ BEGIN
     SELECT * INTO t FROM ml.trabalho_dia WHERE dia = v_hoje AND frente_id = f.id FOR UPDATE;
     v_pr := (SELECT count(*) FROM ml.leads l WHERE l.negocio = f.negocio AND l.nicho = f.nicho AND l.cidade = f.cidade
                AND l.estado IN ('com_ficha', 'sem_ficha') AND l.usado_em IS NULL);
-    v_lote := t.lote_em IS NULL AND v_pr > 0 AND (v_pr >= v_cota OR t.pesquisa_em < now() - interval '3 hours');
+    -- Sem a pesquisa de hoje, a conta de horas é falsa, nunca nula (a frente pesquisa primeiro).
+    v_lote := t.lote_em IS NULL AND v_pr > 0 AND (v_pr >= v_cota OR COALESCE(t.pesquisa_em < now() - interval '3 hours', false));
     v_pes := t.lote_em IS NULL AND v_pr < v_cota AND (t.pesquisa_em IS NULL OR t.pesquisa_em < now() - interval '3 hours') AND NOT v_lote;
     IF v_pes THEN UPDATE ml.trabalho_dia SET pesquisa_em = now() WHERE dia = v_hoje AND frente_id = f.id; END IF;
     IF v_pes OR v_lote THEN
       v_out := v_out || jsonb_build_object('frente', f.id, 'negocio', f.negocio, 'nicho', f.nicho, 'cidade', f.cidade,
-        'termo', (SELECT termo FROM ml.testes_li WHERE nicho = f.nicho), 'quantos', LEAST(60, v_cota * 2),
+        'termo', (SELECT termo FROM ml.testes_li WHERE nicho = f.nicho), 'quantos', LEAST(20, v_cota * 2),
         'pesquisar', v_pes, 'lote', v_lote);
     END IF;
   END LOOP;
@@ -562,6 +572,17 @@ BEGIN
      OR NOT ml.dentro_da_janela(c.janela, now()) THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'fora_da_cerca');
   END IF;
+  -- A verba da cerca de novo: entre a lista do dia e o lote, a pesquisa (o 70) gastou.
+  IF (ml.gasto_da_empresa()->>'hoje')::numeric >= c.teto_dia_reais OR (ml.gasto_da_empresa()->>'mes')::numeric >= c.verba_mes_reais THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'verba_da_cerca');
+  END IF;
+  -- O teto de contatos por dia é da frente: o que ainda espera na fila das missões dela sai da cota de hoje.
+  v_cota := v_cota - (SELECT count(*) FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+                      WHERE mi.frente_id = p_frente AND mi.estado <> 'encerrada' AND k.estado = 'a_contatar');
+  IF v_cota <= 0 THEN
+    UPDATE ml.trabalho_dia SET lote_em = now(), resultado = 'fila_cheia' WHERE dia = v_hoje AND frente_id = p_frente;
+    RETURN jsonb_build_object('ok', false, 'motivo', 'fila_cheia');
+  END IF;
   v_ab := c.aberturas -> f.negocio;
   IF jsonb_typeof(v_ab) IS DISTINCT FROM 'array' OR jsonb_array_length(v_ab) = 0 THEN
     UPDATE ml.trabalho_dia SET lote_em = now(), resultado = 'sem_abertura' WHERE dia = v_hoje AND frente_id = p_frente;
@@ -590,8 +611,11 @@ BEGIN
     'janela', c.janela, 'ritmo_prospeccao', jsonb_build_object('por_dia', v_cota), 'retornos', 2,
     'pular_recusados', true, 'apelido', 'Empresa, frente ' || f.id || ', ' || to_char(v_hoje, 'DD/MM'));
   r := ml.comando_criar_missao(v_brf, v_cont, v_txt);
-  -- O lead que foi para o lote não vai de novo, entrando ou ficando de fora pelas conferências.
-  UPDATE ml.leads SET usado_em = now() WHERE id = ANY (v_ids);
+  -- O lead que foi para o lote não vai de novo, entrando ou ficando de fora pelas conferências dos contatos; numa recusa
+  -- do sistema (sem manual, briefing), ele fica livre para o lote de amanhã.
+  IF COALESCE((r->>'ok')::boolean, false) OR r->>'motivo' IN ('contato_recusado', 'sem_contatos') THEN
+    UPDATE ml.leads SET usado_em = now() WHERE id = ANY (v_ids);
+  END IF;
   IF NOT COALESCE((r->>'ok')::boolean, false) THEN
     UPDATE ml.trabalho_dia SET lote_em = now(), resultado = left(COALESCE(r->>'motivo', 'recusado'), 40)
     WHERE dia = v_hoje AND frente_id = p_frente;
@@ -627,7 +651,7 @@ BEGIN
     RETURN NULL;
   END IF;
   -- Depois do fim da janela da cerca (sem fim, às 20h).
-  IF (now() AT TIME ZONE 'America/Sao_Paulo')::time < COALESCE(NULLIF(c.janela->>'fim', '')::time, time '20:00') THEN RETURN NULL; END IF;
+  IF (now() AT TIME ZONE 'America/Sao_Paulo')::time < LEAST(COALESCE(NULLIF(c.janela->>'fim', '')::time, time '20:00'), time '23:30') THEN RETURN NULL; END IF;
   FOREACH n IN ARRAY ARRAY['rxsync', 'avx'] LOOP
     CONTINUE WHEN NOT EXISTS (SELECT 1 FROM ml.trabalho_dia t JOIN ml.frentes f ON f.id = t.frente_id WHERE t.dia = v_hoje AND f.negocio = n);
     v_det := v_det || n || ' '

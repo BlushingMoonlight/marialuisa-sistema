@@ -14,7 +14,7 @@
       "parameters": {
         "width": 720,
         "height": 560,
-        "content": "## A Diretora (76)\n\nDe hora em hora, três partes (DEC-205, DEC-207 a DEC-211, DEC-240; trava 60):\n\n1. **Os planos no Batch.** O pedido que a Anthropic terminou: o plano, o custo pela metade no diário e a conferência da ml.gravar_plano. O pedido de mais de 25 horas falha.\n2. **O pedido do plano.** A ml.diretora_precisa diz se é hora (a semana nova, um freio depois do último plano, o plano vetado, recusado ou que falhou), com 6 horas entre pedidos e no máximo 4 por semana. A Diretora recebe só os totais por frente, a cerca e o plano que vale, nunca uma conversa, um nome ou um número (DEC-217). Pelo Batch quando a linha dela permite; senão, pelo 06.\n3. **O aviso.** A proposta (nas 4 primeiras semanas, só roda com o \"aprova o plano\" do Jean, pelo 77), o plano que passou a valer (o Jean pode vetar), o recusado e o que falhou vão ao Jean pelo 30, só com o número do plano e o motivo; o texto do plano fica na \"Ler estado\".\n\nA Diretora nunca manda mensagem, nunca grava no CRM e nunca muda a cerca: o banco recusa o plano fora dela."
+        "content": "## A Diretora (76)\n\nDe hora em hora, três partes (DEC-205, DEC-207 a DEC-211, DEC-240; trava 60):\n\n1. **Os planos no Batch.** O pedido que a Anthropic terminou: o plano, o custo pela metade no diário e a conferência da ml.gravar_plano. O pedido de mais de 25 horas falha.\n2. **O pedido do plano.** A ml.diretora_precisa diz se é hora (a semana nova, um freio depois do último plano, o plano vetado, recusado ou que falhou), com 6 horas entre pedidos e no máximo 4 por semana. A Diretora recebe só os totais por frente, a cerca e o plano que vale, nunca uma conversa, um nome ou um número (DEC-217). Pelo Batch quando a linha dela permite; senão, pelo 06.\nA falha da parte 1 (o Batch fora, a resposta que o banco não aceita) não corta a 2 nem a 3: os nós do Batch seguem com o erro.\n\n3. **O aviso.** A proposta (nas 4 primeiras semanas, só roda com o \"aprova o plano\" do Jean, pelo 77), o plano que passou a valer (o Jean pode vetar), o recusado e o que falhou vão ao Jean pelo 30, só com o número do plano e o motivo; o texto do plano fica na \"Ler estado\".\n\nA Diretora nunca manda mensagem, nunca grava no CRM e nunca muda a cerca: o banco recusa o plano fora dela."
       }
     },
     {
@@ -157,7 +157,8 @@
           "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "585aa09a-8239-559a-a37d-d328d50b1d9a",
@@ -193,7 +194,8 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "f4747ee5-be1a-5b92-bf87-c27bdd10cb1f",
