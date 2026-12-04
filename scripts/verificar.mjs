@@ -26,7 +26,8 @@
 //      projeto.md pelo scripts/texto_cru.mjs, sem Markdown nem emoji. Nos manuais dos papéis (manuais/papeis/,
 //      DEC-204): os 6 papéis, cada um com a seção "O que você nunca faz"; a seção "pessoa ou robô" só no da Maria, a
 //      única que fala com fora;
-//   9. os conjuntos de teste dos papéis (testes/papeis/, DEC-205, DEC-215): um por papel, no formato do LEIA-ME de lá;
+//   9. os conjuntos de teste dos papéis (testes/papeis/, DEC-205, DEC-215, DEC-241): um por papel, no formato do LEIA-ME de lá,
+//      com as regras e o esquema da resposta, e cada campo da espera existe no esquema;
 //  10. o travado (DEC-204, trava 67): o PR que muda um caminho de scripts/travados.json diz "travado" no título (na
 //      Action, pelo PR_TITULO e pelo BASE_SHA; no computador, só um aviso).
 
@@ -276,7 +277,16 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
 // ---------- 9. Os manuais e os conjuntos de teste dos papéis (DEC-204, DEC-205, DEC-215) ----------
 const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 'analista'];
 {
-  const ESPERA = new Set(['igual', 'um_de', 'tem_campos', 'cada_um_tem', 'max_itens', 'max_valor', 'max_linhas', 'nao_contem', 'contem_um_de']);
+  const ESPERA = new Set(['igual', 'um_de', 'tem_campos', 'cada_um_tem', 'max_itens', 'max_valor', 'max_linhas', 'nao_contem', 'contem_um_de',
+    'max_soma', 'max_contagem']);
+  // O caminho de um campo dentro do esquema da resposta (DEC-241): pontos; o número ou lista[campo=valor] entram na lista.
+  const noEsquema = (esq, caminho) => String(caminho).split('.').reduce((e, p) => {
+    if (!e) return null;
+    if (/^[0-9]+$/.test(p)) return e.type === 'array' ? e.items || null : null;
+    const sel = /^([A-Za-z_][A-Za-z0-9_]*)\[([A-Za-z_][A-Za-z0-9_]*)=[^\]]*\]$/.exec(p);
+    if (sel) { const l = (e.properties || {})[sel[1]]; return l && l.type === 'array' && l.items && (l.items.properties || {})[sel[2]] ? l.items : null; }
+    return (e.properties || {})[p] || null;
+  }, esq);
   const objeto = (x) => x && typeof x === 'object' && !Array.isArray(x);
   const temManuais = fs.existsSync(path.join(RAIZ, 'manuais/papeis'));
   const temTestes = fs.existsSync(path.join(RAIZ, 'testes/papeis'));
@@ -295,6 +305,12 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
     if (!PAPEIS.includes(nome)) { erro(a, 'não é um dos 6 papéis (DEC-204)'); continue; }
     if (j.papel !== nome) erro(a, `o "papel" (${j.papel}) não é o nome do arquivo`);
     if (!Array.isArray(j.casos) || j.casos.length < 6) { erro(a, 'precisa de pelo menos 6 casos'); continue; }
+    // As regras e o esquema que o 80 manda ao modelo em teste (DEC-241); na Revisora, o esquema é o do juiz.
+    if (typeof j.regras !== 'string' || j.regras.trim().length < 40) erro(a, 'falta o "regras" (o que o 80 manda como instrução, DEC-241)');
+    const juiz = nome === 'revisora' && j.esquema === 'juiz';
+    if (!juiz && (!objeto(j.esquema) || j.esquema.type !== 'object' || !objeto(j.esquema.properties))) erro(a, 'falta o "esquema" da resposta (um JSON Schema de objeto, DEC-241)');
+    const esq = !juiz && objeto(j.esquema) ? j.esquema : null;
+    const confereCaminho = (id, k, c) => { if (esq && !noEsquema(esq, c)) erro(a, `${id}: o campo "${c}" de "${k}" não existe no esquema`); };
     const ids = new Set();
     for (const c of j.casos) {
       const id = String(c && c.id);
@@ -311,7 +327,14 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
           else for (const re of v) { try { new RegExp(re, 'iu'); } catch (e) { erro(a, `${id}: expressão inválida em "${k}": ${re}`); } }
         } else if (k === 'max_linhas') { if (!objeto(v) || !Object.values(v).length || !Object.values(v).every((x) => Number.isInteger(x) && x >= 1)) erro(a, `${id}: "max_linhas" precisa do campo e de um número inteiro`); }
         else if (k === 'tem_campos') { if (!Array.isArray(v) || !v.length) erro(a, `${id}: "tem_campos" precisa de uma lista`); }
+        else if (k === 'max_soma') { if (!objeto(v) || !Object.keys(v).length || !Object.values(v).every((x) => typeof x === 'number')) erro(a, `${id}: "max_soma" precisa de "lista.campo" e de um número`); }
+        else if (k === 'max_contagem') { if (!objeto(v) || !Object.keys(v).length || !Object.values(v).every((x) => objeto(x) && 'valor' in x && Number.isInteger(x.max) && x.max >= 0)) erro(a, `${id}: "max_contagem" precisa de "lista.campo" e de { valor, max }`); }
         else if (!objeto(v) || !Object.keys(v).length) erro(a, `${id}: "${k}" precisa de um objeto com o campo e o valor`);
+        // Cada campo citado existe no esquema da resposta (a lista, nas conferências de lista).
+        if (k === 'tem_campos' && Array.isArray(v)) v.forEach((c) => confereCaminho(id, k, c));
+        else if (k === 'cada_um_tem' && objeto(v)) for (const [c, cs] of Object.entries(v)) { confereCaminho(id, k, c); if (Array.isArray(cs)) cs.forEach((x) => confereCaminho(id, k, c + '.0.' + x)); }
+        else if (['max_soma', 'max_contagem'].includes(k) && objeto(v)) Object.keys(v).forEach((c) => confereCaminho(id, k, c.replace(/\.([^.]+)$/, '.0.$1')));
+        else if (!['nao_contem', 'contem_um_de'].includes(k) && objeto(v)) Object.keys(v).forEach((c) => confereCaminho(id, k, c));
       }
     }
   }

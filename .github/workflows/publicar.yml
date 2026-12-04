@@ -1,13 +1,13 @@
 name: Publicar no banco e no n8n
 
-# No Merge que muda n8n/, sql/ ou manuais/ (DEC-037): confere os arquivos, publica o 00 e o 01 (o que falta ou está
+# No Merge que muda n8n/, sql/, manuais/ ou testes/papeis/ (DEC-037, DEC-241): confere os arquivos, publica o 00 e o 01 (o que falta ou está
 # diferente no n8n), manda os sql/ novos ao 00, que os aplica no banco, publica os outros workflows que faltam ou estão
 # diferentes e manda os manuais mudados ao 03. O caminho de cada gatilho é o que já está no n8n (DEC-071).
 # Base: o publicar.yml do toada-sistema.
 on:
   push:
     branches: [main]
-    paths: ['n8n/**', 'sql/**', 'manuais/**']
+    paths: ['n8n/**', 'sql/**', 'manuais/**', 'testes/papeis/**']
   workflow_dispatch:
     inputs:
       todos:
@@ -54,7 +54,7 @@ jobs:
           ANTES="${{ github.event.before }}"
           if [ -n "$ANTES" ] && ! echo "$ANTES" | grep -qE '^0+$' && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
             git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt
-            git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- manuais/ > /tmp/manuais.txt
+            git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- manuais/ testes/papeis/ > /tmp/manuais.txt
             # O PR que pede caminho novo para um gatilho acrescenta o nome dele ao n8n/trocar-caminho.txt (DEC-071): valem
             # só as linhas acrescentadas neste push, nunca as antigas.
             git diff -U0 "$ANTES" "${{ github.sha }}" -- n8n/trocar-caminho.txt | grep '^+[^+]' | sed 's/^+//' > /tmp/trocar.txt || true

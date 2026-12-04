@@ -1,6 +1,7 @@
 // Manda cada manual de manuais/ ao workflow 03, que grava a cópia no banco (ml.publicar_manual), com o commit de origem
 // (Action "Publicar no banco e no n8n", DEC-037, trava 11). O git é a fonte; o banco tem só a cópia do Merge.
-// Os manuais dos papéis (manuais/papeis/, DEC-204) vão com o nome papel_<papel>.
+// Os manuais dos papéis (manuais/papeis/, DEC-204) vão com o nome papel_<papel>, e os conjuntos de teste deles
+// (testes/papeis/<papel>.json) com o nome testes_<papel>: o 80 testa a troca de modelo com eles (DEC-241, trava 63).
 // Uso: node scripts/publicar_manuais.mjs --todos | --lista arquivo.txt   (a lista: os arquivos mudados no push)
 import fs from 'node:fs'; import path from 'node:path';
 import { BASE, TOKEN, pedirWebhook } from './n8n_00.mjs';
@@ -9,7 +10,10 @@ const args = process.argv.slice(2);
 let arquivos = fs.existsSync('manuais') ? fs.readdirSync('manuais').filter(f => /^[a-z_]+\.md$/.test(f)).map(f => path.join('manuais', f)) : [];
 // Os manuais dos papéis da empresa de agentes (DEC-204): manuais/papeis/<papel>.md, publicados como papel_<papel>.
 if (fs.existsSync('manuais/papeis')) arquivos.push(...fs.readdirSync('manuais/papeis').filter(f => /^[a-z_]+\.md$/.test(f)).map(f => path.join('manuais', 'papeis', f)));
-const nomeDoPapel = f => (path.dirname(f) === path.join('manuais', 'papeis') ? 'papel_' : '') + path.basename(f, '.md');
+// Os conjuntos de teste dos papéis (DEC-241): testes/papeis/<papel>.json, publicados como testes_<papel>.
+if (fs.existsSync('testes/papeis')) arquivos.push(...fs.readdirSync('testes/papeis').filter(f => /^[a-z_]+\.json$/.test(f)).map(f => path.join('testes', 'papeis', f)));
+const nomeDoPapel = f => path.dirname(f) === path.join('testes', 'papeis') ? 'testes_' + path.basename(f, '.json')
+  : (path.dirname(f) === path.join('manuais', 'papeis') ? 'papel_' : '') + path.basename(f, '.md');
 if (args[0] === '--lista') {
   const mudados = new Set(fs.readFileSync(args[1], 'utf8').split('\n').map(s => s.trim()).filter(Boolean));
   arquivos = arquivos.filter(f => mudados.has(f));

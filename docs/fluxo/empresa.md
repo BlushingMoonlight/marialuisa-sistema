@@ -257,6 +257,20 @@ flowchart TD
 
 Mensagens do Jean: 1 para pedir, 1 para confirmar. Duas mensagens.
 
+**Como entrou (DEC-241):** o comando 79 ("trocar modelo") só anota o pedido, depois de o banco conferir o papel, a
+empresa, o modelo e a reserva com preço, o esforço, o conjunto de testes publicado e que não há outra troca aberta. O
+80, de 5 em 5 minutos, pega a troca e manda cada caso do conjunto ao 06 com o modelo em teste (só naquela troca e
+naquele papel), com as regras e o esquema do próprio conjunto (na Revisora, os do juiz). O código confere cada
+resposta com a espera do caso, sem IA, e a resposta da reserva não conta. Com todos os casos certos, a tabela de
+modelos muda (pelo Jean); com um errado, fica o anterior. O Jean recebe só o papel e quantos casos passaram, e vê a
+tabela e a última troca na "Ler estado". A troca presa por 2 horas falha.
+
+| Entra | Sai | Lê | Grava |
+| --- | --- | --- | --- |
+| o papel, a empresa, o modelo, a reserva e o esforço (79) | o pedido anotado ou o motivo | `ml.modelos`, o preço, `ml.manuais` | `ml.trocas_modelo`, `ml.comandos` |
+| a troca pedida (80) | um pedido ao 06 por caso | `testes_<papel>`, `papel_<papel>`, o juiz | `ml.trocas_modelo` (testando) |
+| as respostas (80) | os casos certos e errados | a espera de cada caso | `ml.modelos` (só com todos certos), `ml.trocas_modelo` |
+
 ## 10. O diário de bordo (DEC-217) e o que fica travado
 
 Cada passo de cada papel grava uma linha só de acréscimo: a hora, o rastro, o papel e a versão do manual, a operação,
@@ -280,7 +294,7 @@ pode mudar e os freios.
 | 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
 | 5 | a Pesquisadora (concluído, DEC-237) |
 | 6 | a Supervisora e as escaladas (concluído, DEC-238) |
-| 7 | em três partes: a cerca, os freios, o "bora trabalhar" e o "mudar verba e meta" (concluído, DEC-239); a Diretora, o plano, o trabalho do dia e o link da RXSync (concluído, DEC-240); o "trocar modelo" |
+| 7 | em três partes: a cerca, os freios, o "bora trabalhar" e o "mudar verba e meta" (concluído, DEC-239); a Diretora, o plano, o trabalho do dia e o link da RXSync (concluído, DEC-240); o "trocar modelo" (concluído, DEC-241) |
 | 8 | a Analista |
 | 9 e 10 | o painel de TV, no `marialuisa-painel` |
 
