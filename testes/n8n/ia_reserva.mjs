@@ -8,11 +8,14 @@ const mk = o => ({ first: () => ({ json: o }) });
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const w06 = ler('06 - Sistema - Perguntar à IA');
-const ver = (r, run) => new Function('$input', '$runIndex', no(w06, 'Ver a resposta do Claude').parameters.jsCode)(mk(r), run)[0].json;
+// O modelo da resposta é o do pedido montado (a tabela de modelos, DEC-205).
+const montados = () => mk({ claude: { model: 'claude-sonnet-5-5' }, openai: { model: 'gpt-6.2-sol' } });
+const ver = (r, run) => new Function('$input', '$runIndex', '$', no(w06, 'Ver a resposta do Claude').parameters.jsCode)(mk(r), run, montados)[0].json;
 const ok = { statusCode: 200, body: { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"resposta":"oi"}' }], usage: {} } };
 
 caso('o Claude ok responde; o erro de cobrança liga a reserva', () => {
   assert.equal(ver(ok, 0).resultado, 'ok');
+  assert.equal(ver(ok, 0).modelo, 'claude-sonnet-5-5');
   assert.equal(ver({ statusCode: 400, body: { error: { type: 'billing_error' } } }, 0).resultado, 'cobranca');
   assert.equal(ver({ statusCode: 402, body: {} }, 1).resultado, 'cobranca');
 });
@@ -28,7 +31,7 @@ caso('outro erro tenta de novo uma vez e depois vai à OpenAI só nesta mensagem
   for (const st of [400, 401, 403, 404, 413]) assert.equal(ver({ statusCode: st, body: { error: { type: 'x' } } }, 0).resultado, 'outra_ia', String(st));
 });
 caso('na OpenAI, o pedido recusado abre a falha sem parar a IA; o erro de rede tenta de novo e depois para', () => {
-  const verO = (r, run) => new Function('$input', '$runIndex', no(w06, 'Ver a resposta da OpenAI').parameters.jsCode)(mk(r), run)[0].json;
+  const verO = (r, run) => new Function('$input', '$runIndex', '$', no(w06, 'Ver a resposta da OpenAI').parameters.jsCode)(mk(r), run, montados)[0].json;
   assert.throws(() => verO({ statusCode: 400, body: { error: {} } }, 0), /openai_pedido_recusado_400/);
   assert.equal(verO({ error: { message: 'ECONNRESET' } }, 0).resultado, 'de_novo');
   assert.equal(verO({ error: { message: 'ECONNRESET' } }, 1).resultado, 'parou');
