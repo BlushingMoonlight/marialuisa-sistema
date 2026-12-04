@@ -61,6 +61,10 @@
             {
               "name": "imagens",
               "type": "string"
+            },
+            {
+              "name": "contato_id",
+              "type": "string"
             }
           ]
         }
@@ -667,9 +671,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.registrar_ia('maria', 'chat', $1, $2::bigint, $3::bigint, $4::bigint) AS uso, $5::jsonb AS r;",
+        "query": "-- O gasto e a linha do diário (DEC-217, DEC-225), com a missão e o apelido do contato quando quem chamou os passou.\nSELECT ml.registrar_ia('maria', 'chat', $1, $2::bigint, $3::bigint, $4::bigint, 'ok', NULL, NULLIF($6, '')::bigint) AS uso, $5::jsonb AS r;",
         "options": {
-          "queryReplacement": "={{ [ $json.modelo, $json.entrada, $json.saida, $json.cache, JSON.stringify($json.r) ] }}"
+          "queryReplacement": "={{ [ $json.modelo, $json.entrada, $json.saida, $json.cache, JSON.stringify($json.r), /^[0-9]{1,18}$/.test(String($('Receber o pedido').first().json.contato_id || '')) ? String($('Receber o pedido').first().json.contato_id) : '' ] }}"
         }
       },
       "credentials": {
@@ -989,7 +993,7 @@
         560
       ],
       "parameters": {
-        "jsCode": "// O teto de verba do dia ou do mês cortou (DEC-206, DEC-225, trava 62): nada vai à IA, e quem chamou guarda a mensagem\n// para depois; o 05 a manda de novo quando a verba voltar (ml.verba_voltou).\nreturn [{ json: { ok: false, motivo: 'teto_de_verba' } }];"
+        "jsCode": "// O teto de verba do dia ou do mês cortou (DEC-206, DEC-225, trava 62): nada vai à IA, e quem chamou guarda a mensagem\n// para depois; o 05 a manda de novo quando a verba voltar (ml.verba_livre_agora).\nreturn [{ json: { ok: false, motivo: 'teto_de_verba' } }];"
       }
     }
   ],

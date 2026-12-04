@@ -32,12 +32,18 @@ caso('cada resposta da IA entra no diário, e a falha da gravação para o passo
   const s = no(w06, 'Somar o gasto');
   assert.match(s.parameters.query, /ml\.registrar_ia\('maria', 'chat', \$1/);
   assert.ok(!s.onError || s.onError === 'stopWorkflow', 'a gravação do diário não pode seguir com o erro');
+  assert.match(s.parameters.query, /NULLIF\(\$6, ''\)::bigint/);
+  assert.match(s.parameters.options.queryReplacement, /contato_id/);
+  const p21 = no(ler('21 - Conversas - Responder'), 'Perguntar à IA (06)');
+  assert.match(p21.parameters.workflowInputs.value.contato_id, /contato_id/, 'o 21 passa o contato ao 06');
 });
 caso('o 05 manda de novo as mensagens que esperam só com a verba livre', () => {
   const w = ler('05 - Sistema - Voltar à IA');
   assert.match(no(w, 'Ver a verba').parameters.query, /ml\.verba_livre_agora\(\)/);
   assert.deepEqual(liga(w, 'A verba está livre?', 0), ['Ler as que ficaram sem resposta']);
   assert.deepEqual(liga(w, 'A verba está livre?', 1), []);
+  // Com a reserva ligada e o Claude fora, a OpenAI responde: as que esperam pelo teto também voltam (a revisão do PR 3).
+  assert.deepEqual(liga(w, 'A IA está parada?', 1), ['Ver a verba']);
   for (const [de, saida] of Object.entries(w.connections)) {
     if (de === 'A verba está livre?') continue;
     for (const o of saida.main) for (const c of o) assert.notEqual(c.node, 'Ler as que ficaram sem resposta', de + ' pula a verba');

@@ -157,7 +157,8 @@
             "esquema": "={{ $json.esquema }}",
             "imagem": "={{ $json.imagem }}",
             "imagem_tipo": "={{ $json.imagem_tipo }}",
-            "imagens": "={{ $json.imagens }}"
+            "imagens": "={{ $json.imagens }}",
+            "contato_id": "={{ String(($('Ler o contexto').first().json.c || {}).contato_id || '') }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -227,6 +228,15 @@
             {
               "id": "imagens",
               "displayName": "imagens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
               "required": false,
               "defaultMatch": false,
               "display": true,
