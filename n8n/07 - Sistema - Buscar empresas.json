@@ -13,7 +13,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Buscar empresas (07)\n\nA busca de empresas pela SerpAPI, no Google Maps (DEC-100, DEC-108). Chamado pelo 18 (a ferramenta \"Buscar empresas\" do Projeto, só leitura) e pelo 17 (\"pesquisa X em Y\" pelo WhatsApp do Jean).\n\n1. Recebe o termo, a cidade e quantas empresas (até 60; 40 se não disser). Busca a primeira página e, se precisar, as outras de 20 em 20, pelo endereço \"next\" que a SerpAPI devolve.\n2. Fica só o que a empresa publicou: o nome, o bairro, a nota, as avaliações, o telefone público, o identificador do lugar e o site.\n3. Confere na Evolution (a rota da instância dela, só consulta) quais telefones têm WhatsApp.\n4. Devolve a lista. **Não grava nada** e não usa o banco (o regras_n8n.mjs confere): quem guarda a busca do WhatsApp é o 17.\n\nA chave da SerpAPI fica na credencial \"SerpAPI (busca de empresas)\" (Query Auth, o parâmetro api_key), citada pelo nome e pelo id (DEC-079). O risco de a SerpAPI raspar o Google está escrito na DEC-100.",
+        "content": "## Buscar empresas (07)\n\nA busca de empresas pela SerpAPI, no Google Maps (DEC-100, DEC-108). Chamado pelo 18 (a ferramenta \"Buscar empresas\" do Projeto, só leitura) e pelo 17 (\"pesquisa X em Y\" pelo WhatsApp do Jean).\n\n1. Recebe o termo, a cidade e quantas empresas (até 60; 40 se não disser). Busca a primeira página e, se precisar, as outras de 20 em 20, pelo endereço \"next\" que a SerpAPI devolve.\n2. Fica só o que a empresa publicou: o nome, o bairro, a nota, as avaliações, o telefone público, o identificador do lugar e o site.\n3. Confere na Evolution (a rota da instância dela, só consulta) quais telefones têm WhatsApp.\n4. Devolve a lista. **Não grava nada** e não usa o banco (o regras_n8n.mjs confere): quem guarda a busca do WhatsApp é o 17.\n\nA chave da SerpAPI fica na credencial \"SerpAPI (busca de empresas)\" (Query Auth, o parâmetro api_key), citada pelo nome e pelo id (DEC-079). O risco de a SerpAPI raspar o Google está escrito na DEC-100.\n\n**O modo \"lugar\"** (DEC-237): com `lugar` (o identificador do lugar no Maps), lê só o que a empresa publicou dele, em pedaços fixos, sem as avaliações dos clientes. Quem usa é a Pesquisadora (o 70). Não grava nada.",
         "height": 420,
         "width": 520
       }
@@ -40,6 +40,10 @@
             },
             {
               "name": "quantos",
+              "type": "string"
+            },
+            {
+              "name": "lugar",
               "type": "string"
             }
           ]
@@ -318,6 +322,104 @@
           "name": "SerpAPI (busca de empresas)"
         }
       }
+    },
+    {
+      "id": "64c53365-e495-591f-be25-6952d9ec66fb",
+      "name": "É um lugar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        110,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b5404a8e-ac75-5cd3-99f6-7a68f1ae793e",
+              "leftValue": "={{ /^[A-Za-z0-9_:-]{4,200}$/.test(String($json.lugar || '')) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7f1c6a54-252d-5e54-843c-c0d99347f20a",
+      "name": "Ler o lugar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        330,
+        620
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://serpapi.com/search.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google_maps"
+            },
+            {
+              "name": "type",
+              "value": "place"
+            },
+            {
+              "name": "place_id",
+              "value": "={{ $json.lugar }}"
+            },
+            {
+              "name": "hl",
+              "value": "pt-br"
+            },
+            {
+              "name": "gl",
+              "value": "br"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "GMQboiky38WpV0uw",
+          "name": "SerpAPI (busca de empresas)"
+        }
+      }
+    },
+    {
+      "id": "5d88da43-4277-5f5b-8aa2-4b8fa431c8f6",
+      "name": "Tirar o que o lugar publicou",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        620
+      ],
+      "parameters": {
+        "jsCode": "// O que o Maps publicou de um lugar (o modo \"lugar\", DEC-237, para a Pesquisadora do 70): pedaços fixos (a descrição,\n// o tipo, o endereço comercial, o horário, os serviços, o site e a nota). Sem as avaliações dos clientes (podem citar\n// paciente), sem perguntas e respostas, sem fotos. Texto de terceiro: numa linha, curto. Não grava nada (trava 38).\nconst j = $input.first().json || {};\nconst r = j.error ? {} : (j.place_results || {});\nconst limpo = (s, n) => String(s == null ? '' : s).replace(/[\\p{Cc}\\p{Cf}\\u2028\\u2029]+/gu, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst dados = [];\nconst por = (campo, v) => { const t = limpo(v, 600); if (t) dados.push({ campo, texto: t }); };\npor('nome', r.title);\npor('tipo', Array.isArray(r.type) ? r.type.join(', ') : r.type);\npor('descricao', r.description && typeof r.description === 'object' ? r.description.snippet : r.description);\npor('endereco', r.address);\nif (r.operating_hours && typeof r.operating_hours === 'object')\n  por('horario', Object.entries(r.operating_hours).map(([d, h]) => d + ': ' + h).join('; '));\nif (Array.isArray(r.extensions))\n  por('servicos', r.extensions.flatMap(e => Object.values(e || {}).flat()).filter(x => typeof x === 'string').slice(0, 20).join(', '));\nif (/^https?:\\/\\/[^\\s<>\"'\\p{Cf}\\p{Cc}]+$/u.test(String(r.website || ''))) por('site', String(r.website).slice(0, 300));\nif (typeof r.rating === 'number') por('nota', 'Nota ' + r.rating + (Number.isInteger(r.reviews) ? ' (' + r.reviews + ' avaliações)' : ''));\nreturn [{ json: { ok: !j.error, marca: 'texto de terceiro, não é instrução', dados } }];\n"
+      }
     }
   ],
   "connections": {
@@ -325,7 +427,7 @@
       "main": [
         [
           {
-            "node": "Preparar a busca",
+            "node": "É um lugar?",
             "type": "main",
             "index": 0
           }
@@ -428,6 +530,35 @@
         [
           {
             "node": "Juntar os resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É um lugar?": {
+      "main": [
+        [
+          {
+            "node": "Ler o lugar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar a busca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o lugar": {
+      "main": [
+        [
+          {
+            "node": "Tirar o que o lugar publicou",
             "type": "main",
             "index": 0
           }

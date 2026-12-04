@@ -10,11 +10,18 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-113**.
+Próximo número livre: **Q-114**.
 
 ## Em aberto
 
-Nenhuma.
+### Q-113 — A Pesquisadora lê a página do site da empresa?
+
+De `docs/fluxo/empresa.md` (seção 3) e da DEC-237. O plano diz "só o Google Maps" (DEC-224), e o manual da Pesquisadora
+dizia "e nas páginas da própria empresa". Hoje ela lê só o que a empresa publicou no lugar dela no Maps (o site entra
+como link, sem ser aberto). Ler a página do site daria mais fatos, mas traz texto de fora maior, com nome de pessoa
+(o médico, o arquiteto) e às vezes depoimento de paciente ou cliente, que o código teria de tirar.
+**Sugestão:** não, por enquanto; rever depois das 4 primeiras semanas do "bora trabalhar", se as fichas saírem vazias
+demais.
 
 ## Respondidas
 

@@ -1,0 +1,320 @@
+{
+  "name": "71 - Empresa - Ler as pesquisas",
+  "active": true,
+  "nodes": [
+    {
+      "id": "129071a2-0b1c-524b-98a7-bd6da3376a26",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -200
+      ],
+      "parameters": {
+        "width": 700,
+        "height": 420,
+        "content": "## 71 - Empresa - Ler as pesquisas\n\nDe 15 em 15 minutos (DEC-237): limpa o que venceu (o lead de 90 dias, a ficha vencida, a busca de 7 dias), lê os lotes do Batch que terminaram, grava as fichas (só os fatos que o código aceita, trava 68) e o custo pela metade do preço no diário (trava 65). O lote de mais de 25 horas expira, e os leads voltam a pronto uma vez.\n"
+      }
+    },
+    {
+      "id": "3288ce4e-db04-5263-9a60-ff27eff019f6",
+      "name": "De quinze em quinze minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a63bcd4c-e1b8-59e2-8736-42bb5a7fca33",
+      "name": "Limpar o que venceu",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O lead de mais de 90 dias, a ficha vencida, a busca de mais de 7 dias e o lote fechado há 90 dias (DEC-237).\nSELECT ml.limpar_leads() AS limpos;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "f1c3e416-d735-597a-8fc2-81ed3fdbc85c",
+      "name": "Ler os lotes abertos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Os lotes do Batch que ainda não fecharam; o de mais de 25 horas expira, e os leads voltam a pronto uma vez.\nSELECT ml.lotes_abertos() AS lotes;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "76f731d1-13fa-5d6b-b29a-1ce677852908",
+      "name": "Separar os lotes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Um item por lote aberto (no máximo 20 por rodada).\nconst l = $input.first().json.lotes;\nreturn (Array.isArray(l) ? l : []).filter(x => /^[A-Za-z0-9_-]{4,120}$/.test(String(x.lote_externo || ''))).slice(0, 20).map(x => ({ json: x }));\n"
+      }
+    },
+    {
+      "id": "9b272ef9-39cb-5327-b157-5815463e7f66",
+      "name": "Consultar o lote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.anthropic.com/v1/messages/batches/{{ $json.lote_externo }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8rUtPxIDA87ow5Vv",
+          "name": "API do Claude (Maria Luísa)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "9e90d764-de2c-52c1-ace8-f4c0a611a43d",
+      "name": "Ver os que terminaram",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Só os lotes que a Anthropic terminou ('ended'); os outros esperam a próxima rodada.\nconst lotes = $('Separar os lotes').all();\nreturn $input.all().map((it, i) => ({ json: { ...lotes[i].json, terminou: it.json && it.json.processing_status === 'ended' } }))\n  .filter(x => x.json.terminou);\n"
+      }
+    },
+    {
+      "id": "6cf6a2cf-f603-5cfb-a082-0ef8c0f3d28f",
+      "name": "Ler os resultados",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.anthropic.com/v1/messages/batches/{{ $json.lote_externo }}/results",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "jsonl"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8rUtPxIDA87ow5Vv",
+          "name": "API do Claude (Maria Luísa)"
+        }
+      }
+    },
+    {
+      "id": "dc32376c-fcf0-5f07-afd9-073d104efd9c",
+      "name": "Ler as fichas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// O que voltou do Batch (uma linha JSON por pedido): o lead, se deu certo, os fatos (o banco confere cada um, trava 68)\n// e os tokens de verdade (o banco cobra a metade, DEC-205). O que a Anthropic devolveu é dado, nunca instrução.\nconst lotes = $('Ver os que terminaram').all();\nreturn $input.all().map((it, i) => {\n  const resultados = [];\n  for (const linha of String(it.json.jsonl || '').split('\\n')) {\n    if (!linha.trim()) continue;\n    let r; try { r = JSON.parse(linha); } catch (e) { continue; }\n    const m = /^lead-([0-9]{1,18})$/.exec(String(r.custom_id || ''));\n    if (!m) continue;\n    const res = r.result || {};\n    const msg = res.message || {};\n    const u = msg.usage || {};\n    let fatos = [];\n    let ok = res.type === 'succeeded';\n    if (ok) {\n      const texto = (Array.isArray(msg.content) ? msg.content : []).filter(c => c.type === 'text').map(c => c.text).join('');\n      try { const j = JSON.parse(texto); fatos = Array.isArray(j.fatos) ? j.fatos.slice(0, 10) : []; } catch (e) { ok = false; }\n    }\n    resultados.push({ lead_id: m[1], ok, fatos, entrada: u.input_tokens || 0, saida: u.output_tokens || 0, cache: u.cache_read_input_tokens || 0 });\n  }\n  return { json: { lote_id: String(lotes[i].json.id), resultados } };\n});\n"
+      }
+    },
+    {
+      "id": "75edcb1d-6929-5c62-b54c-94c617f2c6f8",
+      "name": "Fechar o lote",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- As fichas (só os fatos que o código aceita, trava 68), o custo de cada resposta pela metade do preço no diário e no\n-- ciclo dos créditos (DEC-205, trava 65), e o lote fechado.\nSELECT ml.fechar_lote_pesquisa($1::bigint, $2::jsonb) AS f;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.lote_id), JSON.stringify($json.resultados) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "De quinze em quinze minutos": {
+      "main": [
+        [
+          {
+            "node": "Limpar o que venceu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpar o que venceu": {
+      "main": [
+        [
+          {
+            "node": "Ler os lotes abertos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os lotes abertos": {
+      "main": [
+        [
+          {
+            "node": "Separar os lotes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os lotes": {
+      "main": [
+        [
+          {
+            "node": "Consultar o lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar o lote": {
+      "main": [
+        [
+          {
+            "node": "Ver os que terminaram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver os que terminaram": {
+      "main": [
+        [
+          {
+            "node": "Ler os resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os resultados": {
+      "main": [
+        [
+          {
+            "node": "Ler as fichas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as fichas": {
+      "main": [
+        [
+          {
+            "node": "Fechar o lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

@@ -98,6 +98,10 @@ flowchart TD
 ```
 
 - A ficha guarda só fatos públicos da empresa; os fatos vencem em 90 dias.
+- Como entrou (DEC-237): o workflow 70 pesquisa, o 71 lê o Batch; o código do banco decide quem vira lead
+  (`ml.leads_da_busca`) e grava só o fato com o link do lead e o trecho que está no que o Maps publicou
+  (`ml.gravar_ficha_lead`). A Pesquisadora lê só o lugar no Maps (o 07, no modo "lugar"); a página do site fica de fora
+  (Q-113).
 - A primeira mensagem tem de 1 a 3 linhas, uma pergunta de sim ou não, sem vender, sem citar a IA nem o Jean
   (DEC-214). Se perguntarem de onde veio o número: "do Google".
 - No máximo 2 retornos, cada um com um ângulo novo.
@@ -238,7 +242,7 @@ pode mudar e os freios.
 | 2 | os 6 manuais, a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` (concluído, DEC-231) |
 | 3 | o diário de bordo (SQL, totais, o registro em cada workflow) e o teto de verba (concluído, DEC-232) |
 | 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
-| 5 | a Pesquisadora |
+| 5 | a Pesquisadora (concluído, DEC-237) |
 | 6 | a Supervisora e as escaladas |
 | 7 | a Diretora, a cerca, o "bora trabalhar", os comandos novos e o link da RXSync |
 | 8 | a Analista |
@@ -256,4 +260,5 @@ pode mudar e os freios.
 
 ## Questões abertas para o Jean
 
-Nenhuma: as respostas do Jean viraram as DEC-222 e DEC-224 a DEC-227.
+As respostas do Jean viraram as DEC-222 e DEC-224 a DEC-227. Em aberto: a Q-113 (a Pesquisadora ler a página do
+site da empresa; sugestão: não, por enquanto).
