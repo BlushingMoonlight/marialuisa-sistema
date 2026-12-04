@@ -84,7 +84,7 @@ export async function cobertasPorVerde(execucoes, desde, comparar, ler) {
       const arquivos = await comparar(c.base, c.head);
       if (arquivos.length >= 300 || mexeuNoQueSoElaFaz(arquivos)) continue;
       let tirou = false;
-      for (const f of arquivos.filter(x => x.status === 'modified' && ehWorkflow(x.filename))) {
+      for (const f of arquivos.filter(x => !['added', 'removed', 'renamed'].includes(x.status) && ehWorkflow(x.filename))) {
         const antes = await ler(f.filename, c.base), depois = await ler(f.filename, c.head);
         if (!antes || !depois || tirouDoWorkflow(antes, depois).length) { tirou = true; break; }
       }
