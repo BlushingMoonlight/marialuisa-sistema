@@ -4,7 +4,20 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-249**.
+Próximo número livre: **DEC-250**.
+
+## DEC-249 — O "parou de usar" e o programa de indicação do RXSync entram no plano
+
+04/12/2026. Decisões do Jean, aplicadas no plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md),
+seções 7.7, 7.14 e 10):
+- **Q-129:** a clínica "parou de usar" depois de 14 dias seguidos sem nenhuma conversa atendida pela assistente, fora
+  os feriados e as férias que a clínica marcou. O valor fica num ajuste do touch point `rxsync.retencao`.
+- **O programa de indicação do RXSync:**
+  - **Quem indica** ganha 1 mês grátis quando o indicado passa pelo teste grátis e paga a primeira mensalidade. Os meses
+    grátis acumulam sem limite.
+  - **Quem é indicado** ganha 15% de desconto no primeiro mês.
+  - A Maria oferece o link de indicação no check-in do 30º dia.
+  - Entra no PR 17c, um PR em cada repositório.
 
 ## DEC-248 — O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV
 

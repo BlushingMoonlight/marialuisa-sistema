@@ -49,13 +49,6 @@ Merge).
 **Sugestão:** não, por enquanto; rever depois das 4 primeiras semanas do "bora trabalhar", se o Jean esquecer de
 marcar o CRM.
 
-### Q-129 — Quando a clínica "parou de usar"?
-
-De `docs/planos/maria-funcionaria.md` (seções 7.7 e 16) e da DEC-248. O RXSync não tem hoje uma regra para dizer que a
-clínica parou de usar, e a Maria só pergunta se está tudo bem quando a regra disser.
-**Sugestão:** 14 dias seguidos sem nenhuma conversa atendida pela assistente, fora feriados e o período de férias que a
-clínica marcou; o valor fica num ajuste do touch point `rxsync.retencao`, para mudar sem PR de código.
-
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -182,6 +175,7 @@ clínica marcou; o valor fica num ajuste do touch point `rxsync.retencao`, para 
 - Q-126 → DEC-247 (o suporte de uso das clínicas pela Maria)
 - Q-127 → DEC-247 (o "pare" vale para todas as marcas)
 - Q-128 → DEC-247 (o Jean como operador)
+- Q-129 → DEC-249 (a clínica "parou de usar" depois de 14 dias sem conversa)
 
 ## Fontes
 

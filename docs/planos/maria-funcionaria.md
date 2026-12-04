@@ -485,8 +485,8 @@ mensagem leva dado de paciente (trava 84). Os e-mails que o RXSync já manda con
 | Onboarding parado | a clínica em "Aguardando dados" (workflows 21 e 22) | `onboarding.parado` | ajuda a terminar o formulário, uma pergunta por vez; o que for técnico vai ao Jean | 2 dias parado; até 3 contatos, como a retomada |
 | Teste grátis acabando | o 25 avisa 2 dias antes | `teste.acabando` | conversa sobre como foi o teste e o que falta para continuar; preço só da tabela | uma vez, no aviso; a resposta segue o jeito do RXSync |
 | WhatsApp da clínica caiu | o 23 (a vigia da conexão) | `whatsapp.caiu` | explica como reconectar com um toque, pelo caminho que existe no painel | na queda; de novo em 1 hora se não voltou; depois, aviso ao Jean |
-| Check-in depois do go-live | o 23 marca o go-live | `cliente.golive` | no 3º dia, "tá tudo certo?"; no 30º, como está indo e, se estiver bem, o pedido de indicação | 3º e 30º dia; a indicação só com resposta boa |
-| Quer cancelar ou parou de usar | o pedido de cancelar (29, a conta) e a clínica sem conversas atendidas (Q-129) | `cliente.cancelamento` · `cliente.parou` | pergunta o motivo, uma vez, e oferece só o que o arquivo oficial tem (ajuda, configuração); avisa o Jean com a frase; sem desconto | na hora; nunca segura quem quer sair |
+| Check-in depois do go-live | o 23 marca o go-live | `cliente.golive` | no 3º dia, "tá tudo certo?"; no 30º, como está indo e, se estiver bem, o link de indicação do programa (seção 7.14) | 3º e 30º dia; a indicação só com resposta boa |
+| Quer cancelar ou parou de usar | o pedido de cancelar (29, a conta) e a clínica sem conversas atendidas há 14 dias (DEC-249) | `cliente.cancelamento` · `cliente.parou` | pergunta o motivo, uma vez, e oferece só o que o arquivo oficial tem (ajuda, configuração); avisa o Jean com a frase; sem desconto | na hora; nunca segura quem quer sair |
 | Cobrança atrasada | o 31 (aviso aos 5 dias, suspensão aos 10) | `cobranca.atrasada` | um lembrete amigável, com o texto aprovado pelo Jean e o link de pagamento oficial; nada fora do texto | uma vez aos 5 dias; se não resolver, aviso ao Jean |
 
 **A cobrança é alto risco** (é dinheiro): o texto mora no arquivo padrão, marcado "alto risco", só muda por PR com o ok
@@ -642,6 +642,34 @@ flowchart TD
 **Como o mercado faz.** A supervisão em níveis: o agente age no baixo risco e avisa; no alto risco, espera o ok; e há
 sempre um caminho para parar e voltar atrás (IDC, "Human on the loop"; Red Hat, sobre a classificação da interação entre
 pessoa e agente).
+
+### 7.14 O programa de indicação do RXSync (DEC-249)
+
+A decisão do Jean:
+- **Quem indica** ganha **1 mês grátis** quando o indicado passa pelo teste grátis e paga a primeira mensalidade. Os
+  meses grátis **acumulam sem limite**.
+- **Quem é indicado** ganha **15% de desconto no primeiro mês**.
+
+| Passo | Onde | O que acontece |
+| --- | --- | --- |
+| O link | Central e painel da clínica; a Maria no check-in do 30º dia | cada clínica tem um código de indicação, num link de cadastro com o código |
+| O cadastro | o 20 | o indicado chega pelo link; o cadastro guarda quem indicou (coluna nova) e marca os 15% |
+| A primeira cobrança do indicado | o 30 e o 24 | a primeira mensalidade do indicado sai com 15% a menos |
+| O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado (e passados os 7 dias para desistir) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |
+| O registro | a Central | quem indicou quem, os meses ganhos e os já usados |
+| O aviso | a Maria | a clínica que indicou fica sabendo do mês ganho; o Jean vê no resumo do dia |
+
+**Regras a confirmar com o Jean no PR 17c** (sugestões):
+- sem autoindicação: o mesmo CNPJ, CPF ou telefone não vale;
+- o indicado que desiste nos 7 dias e recebe a devolução não gera o mês;
+- no plano anual, o mês grátis vira mais um mês no fim do período.
+
+O texto vai para os Termos v11 e para uma página do site, com os preços oficiais. O dinheiro é alto risco: o mês grátis
+e os 15% só saem das regras gravadas, nunca da conversa da Maria (trava 85).
+
+**Como o mercado faz.** Recompensa dupla (quem indica e quem é indicado), paga só depois de o indicado virar cliente
+pagante, com um link ou código por cliente e proteção contra autoindicação (Dropbox e os programas de indicação de SaaS
+descritos pela Stripe e pela Chargebee).
 
 ## 8. O contrato da API
 
@@ -917,6 +945,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | # | Repositório | O que muda | Como liga |
 | --- | --- | --- | --- |
 | 17 | rxsync-sistema + marialuisa-sistema | os workflows 21, 22, 23, 25, 29 e 31 gravam os eventos da seção 7.7 na `maria_saida`; a rotina nova de "parou de usar"; o WhatsApp do dono no evento; do lado da Maria, o manual do papel 2 para clientes (onboarding, check-in, indicação, retenção, cobrança); a Política v30 e os Termos v12 dizem isso | um touch point por vez, nesta ordem: `rxsync.whatsapp_caiu`, `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.checkin`, `rxsync.retencao`, `rxsync.indicacao` e por último `rxsync.cobranca`, com o texto aprovado |
+| 17c | rxsync + rxsync-sistema | o programa de indicação (seção 7.14): o código e o link por clínica, a coluna de quem indicou no cadastro, os 15% na primeira cobrança, o mês grátis no Asaas depois do pagamento confirmado, a Central e o painel com as indicações, os Termos e a página do site | `rxsync.indicacao`; o dinheiro só com o ok do Jean no PR |
 | 17b | marialuisa-sistema | a AVX: o fluxo de concierge da seção 7.8 no papel 3 e o tipo `orcamento.pedido` pronto | `avx.ficha` já ligado; `avx.orcamento_fornecedores` quando houver a ficha técnica |
 
 ### Fase 5: o painel da TV
@@ -1304,11 +1333,8 @@ Exemplos do que as conversas de 03 e 04/12 mostraram, reescritos com pessoas inv
 
 ## 16. Questões abertas para o Jean
 
-As da primeira versão foram respondidas (DEC-247). Sobrou uma, nova, do caso "parou de usar" (seção 7.7):
-
-- **Q-129 — Quando a clínica "parou de usar"?** O RXSync não tem hoje uma regra para isso. **Sugestão:** 14 dias
-  seguidos sem nenhuma conversa atendida pela assistente, fora feriados e o período de férias que a clínica marcou; o
-  valor fica num ajuste do touch point `rxsync.retencao`, para mudar sem PR de código.
+Todas respondidas: as da primeira versão na DEC-247 e a do "parou de usar" na DEC-249. As regras finas do programa de indicação
+(seção 7.14) são confirmadas com o Jean no PR 17c.
 
 ## Fontes
 
