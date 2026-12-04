@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-117**.
+Próximo número livre: **Q-131**.
 
 ## Em aberto
 
@@ -48,6 +48,76 @@ sozinho, mas mexe no site e no sistema da RXSync, que são de outro projeto (um 
 Merge).
 **Sugestão:** não, por enquanto; rever depois das 4 primeiras semanas do "bora trabalhar", se o Jean esquecer de
 marcar o CRM.
+
+### Q-117 — A AVX também ganha o chat da Maria no site?
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A favor: quem visita fora do horário recebe resposta na hora, e o formulário vira conversa. Contra: o público de alto padrão gosta menos de robô (estudo da NHH, dezembro de 2025), a AVX vende consultoria e a marca não usa WhatsApp no site.
+**Sugestão:** não agora; o formulário com a caixa de consentimento avisa a Maria e ela chama; rever em 3 meses pelo número de formulários fora do horário.
+
+### Q-118 — A prospecção a frio sai do mesmo número do atendimento?
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Um número só para tudo (DEC-246): a prospecção a frio é o que mais arrisca o bloqueio, e o bloqueio derruba o atendimento de todas as marcas.
+**Sugestão:** sim, como decidido, com o freio por dano (trava 61) parando a prospecção antes de chegar perto do limite, e o atendimento continuando.
+
+### Q-119 — A mesma pessoa em duas marcas
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. No WhatsApp ela vê uma conversa só com a Maria; no banco dela são dois contatos, sem histórico cruzado.
+**Sugestão:** a conversa fica com a marca que falou por último; se as duas estiverem abertas, ela pergunta de qual assunto a pessoa está falando.
+
+### Q-120 — Quem dá o Merge na resposta oficial?
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A resposta "para todos" do Jean vira um PR automático no arquivo padrão do negócio.
+**Sugestão:** o orquestrador, como em todo PR, com a CI verde; o Jean não faz nada além de responder no WhatsApp.
+
+### Q-121 — A retomada precisa da caixa de consentimento marcada?
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A retomada chama até 3 vezes quem parou o cadastro no meio.
+**Sugestão:** sim; sem a caixa, só o aviso ao Jean.
+
+### Q-122 — Por quanto tempo guardar o cadastro parado no RXSync?
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Hoje o cadastro "Lead sem aceite" nunca é apagado, e a Política de lá não diz prazo.
+**Sugestão:** 12 meses depois do último contato; na Maria, os 6 meses de sempre.
+
+### Q-123 — A AVX pode escrever a palavra WhatsApp na caixa de consentimento e na Política?
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. O `verificar_site.mjs` da AVX barra a palavra em todo o HTML ("WhatsApp nunca no site").
+**Sugestão:** sim, só nesses dois lugares; nunca link nem número.
+
+### Q-124 — O texto sobre a agenda duplicada
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A linguagem do CFM proíbe absolutos; a revisão da fila do orquestrador suavizou o texto.
+**Sugestão:** "com a agenda conectada, a assistente só oferece horário livre, e a recepção acompanha e continua marcando", sem "nunca" nem "garante".
+
+### Q-125 — O que é o "Scambal"?
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Não aparece em nenhum repositório, branch ou commit.
+**Sugestão:** se for o Chatwoot, ele já está no plano; se for outro serviço, entra no PR que tirar o chat.
+
+### Q-126 — O acento faltando: onde e quanto
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A escrita mais humana pede às vezes um acento faltando; a DEC-127 pedia português certo.
+**Sugestão:** só em "nao", "voce", "ta" e "ja", em até 1 de cada 5 mensagens, nunca no registro formal nem perto de nome, preço, link, data ou hora.
+
+### Q-127 — A hora dos resumos e os resumos de hoje
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. O resumo do dia e o da semana são novos; hoje há o resumo por missão (workflow 31) e o relatório do dia da empresa (78).
+**Sugestão:** o do dia às 17h50 em dia útil, o da semana na sexta às 17h40; o resumo por missão para quando o do dia ligar.
+
+### Q-128 — O e-mail do cadastro novo do RXSync leva o nome?
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Os e-mails internos do RXSync não levam dado pessoal.
+**Sugestão:** não; só o código, o passo e o plano; o nome vem pelo WhatsApp da Maria.
+
+### Q-129 — O suporte das clínicas que já pagam passa pela Maria?
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Os Termos do RXSync prometem suporte pelo WhatsApp, e a instância CLI-000 sai.
+**Sugestão:** sim, só dúvidas de uso e sem dado de paciente; o que for de conta, cobrança ou paciente vai ao Jean.
+
+### Q-130 — A missão 6, quando o Jean retomar
+
+De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Duas mensagens esperam desde 04/12 de manhã (seção 9.1 do plano).
+**Sugestão:** recomeçar com uma abertura nova numa mensagem só, sem responder ao "Posso ajudar?" do dia 04.
 
 ## Respondidas
 

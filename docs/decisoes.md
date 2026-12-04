@@ -4,7 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-246**.
+Próximo número livre: **DEC-247**.
+
+## DEC-246 — A Maria como funcionária de todos os negócios: as decisões do Jean e o plano
+
+04/12/2026. Decisões do Jean, que não se reabrem, e o plano que as junta
+([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)). Este PR é só o plano: nada liga nem muda código.
+- **Tudo de uma vez**, em vários PRs, cada peça desligada até a anterior funcionar; o site grava primeiro e avisa a
+  Maria depois, por uma fila com reenvio.
+- **Um número para todos os negócios**, com instância e chip reserva e a troca por um comando do Jean; o histórico mora
+  no banco dela.
+- **O chat do site da RXSync sai** (o widget do Chatwoot, a instância CLI-000 e a configuração dela) e a Maria entra,
+  no WhatsApp dela; as fichas dos sites e o mini teste avisam a Maria, que registra, avisa o Jean e retoma.
+- **Só uma API dela**, com uma chave por negócio e a marca vinda da chave, completa desde o primeiro PR; o código dela
+  nunca vai para os outros repositórios.
+- **Um arquivo padrão por negócio** (`maria/conhecimento.md`), privado, que alimenta a Maria e o FAQ do site; preço
+  só da tabela oficial.
+- **A pergunta que ela não sabe** e **a mensagem que a revisora segurou** vão ao WhatsApp do Jean com a frase da
+  pessoa, o motivo e o que decidir; a resposta "para todos" vira oficial por PR automático; desconto e exceção nunca.
+- **A base oficial** com data de revisão, uma resposta por assunto, desfazer a última, perguntas reais e iscas na CI.
+- **A retomada automática** com limite (1 a 4 horas, o dia seguinte, 3 a 5 dias; para na primeira recusa).
+- **Em cada lead:** a origem, uma ficha por pessoa, a caixa de consentimento com o nome da marca e a reunião na
+  conversa; **resumo do dia e da semana** no WhatsApp do Jean; **escrita mais humana** (o PR 8 do plano substitui em
+  parte a DEC-127 e a DEC-143).
+- **No RXSync, junto:** o cadastro novo manda e-mail ao Jean; o "Aceite dos Termos ✓" falso dos leads é corrigido.
+- **As regras mudam:** um ADR novo no `saas-standards` (texto proposto no plano) e o `CLAUDE.md` daqui deixa de dizer
+  "só para uso do Jean", no PR 2 do plano; as Políticas e os Termos dizem o que acontece de verdade.
+- As questões que o plano deixa ao Jean são a Q-117 a Q-130.
 
 ## DEC-245 — O que a Maria diz na retomada de cadastros do RXSync
 
