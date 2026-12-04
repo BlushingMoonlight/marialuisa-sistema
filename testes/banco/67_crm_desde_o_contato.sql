@@ -104,6 +104,48 @@ BEGIN
   UPDATE ml.mensagens SET enviada_em = enviada_em - interval '2 days' WHERE contato_id IN (k, k2) AND direcao = 'saida';
   UPDATE ml.mensagens SET tentou_em = NULL WHERE estado = 'na_fila';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) y WHERE y.acao = 'abertura_adiada'), 'avisou antes de a janela abrir';
+
+  -- Quem foi interessado pelo Jean e a cadência deu como perdido volta como interessado.
+  UPDATE ml.relacoes SET etapa = 'perdido', motivo_perda = 'sem_resposta', etapa_por = 'ela', fim = 'sem_resposta', aberta = false
+  WHERE id = rel2;
+  INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto)
+  SELECT pessoa_id, id, 'jean', 'jean_contou', 'O Jean contou: interessado' FROM ml.relacoes WHERE id = rel2;
+  PERFORM ml.receber_mensagem(h2, h2, false, 'Oi, voltei', 'texto', '{}');
+  ASSERT (SELECT etapa FROM ml.relacoes WHERE id = rel2) = 'interessado', 'o interessado do Jean voltou como conversando';
+END
+$t$;
+ROLLBACK;
+
+-- Com 50 aberturas ou mais esperando o intervalo, a resposta a quem escreveu ainda sai (DEC-229): a abertura segurada
+-- pelo intervalo não ganha o tentou_em, e o que sai na hora vem antes na fila.
+BEGIN;
+DO $t$
+DECLARE r jsonb; m bigint; k bigint; f record; arr jsonb := '[]'; i int; resp bigint; h text;
+BEGIN
+  PERFORM ml.marcar_numero(true);
+  INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)),
+    ('vendas', 'manual de vendas', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
+  PERFORM ml.publicar_manual('negocio_exemplo', 'Manual de teste.', repeat('a', 40));
+  FOR i IN 1..60 LOOP
+    arr := arr || jsonb_build_array(jsonb_build_object('tipo', 'empresa', 'nome', 'Clínica Vale ' || i,
+      'numero', '11 3456-' || lpad((1000 + i)::text, 4, '0'), 'numero_hmac', encode(sha256(('c67v' || i)::bytea), 'hex'),
+      'origem', 'pesquisa', 'origem_detalhe', 'teste', 'base_legal', 'teste'));
+  END LOOP;
+  r := ml.comando_criar_missao(jsonb_build_object('papel', 'prospeccao', 'negocio', 'exemplo', 'objetivo', 'Prospecção de teste',
+         'publico', 'clínicas', 'em_nome_de', 'a Empresa Exemplo', 'aprovar_antes', false,
+         'janela', '{"inicio":"00:00","fim":"23:59"}'::jsonb, 'roteiro', '{"nicho": "clínicas"}'::jsonb,
+         'ritmo_prospeccao', '{"por_dia": 30, "intervalo_min": 10}'::jsonb), arr, 'Boa tarde! Quem responde o WhatsApp da clínica?');
+  ASSERT (r->>'ok')::boolean, 'a prospecção não abriu: ' || r::text;
+  m := (r->>'missao_id')::bigint;
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) y WHERE y.acao = 'enviar';
+  PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
+  k := f.contato_id;
+  h := (SELECT numero_hmac FROM ml.contatos WHERE id = k);
+  PERFORM ml.receber_mensagem(h, h, false, 'Oi, quem fala?', 'texto', '{}');
+  resp := ml.enfileirar_resposta(k, 'Aqui é a assistente da Empresa Exemplo, tudo bem?', 'texto');
+  UPDATE ml.mensagens SET sai_depois_de = NULL WHERE id = resp OR parte_de = resp;
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) y WHERE y.acao = 'enviar';
+  ASSERT f.mensagem_id = resp, 'a resposta ficou presa atrás das aberturas: ' || COALESCE(f.mensagem_id::text, '(nada)');
 END
 $t$;
 ROLLBACK;

@@ -56,7 +56,7 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
-  m ml.mensagens; mi ml.missoes; v_feitas integer;
+  m ml.mensagens; mi ml.missoes; v_feitas integer; v_fila integer;
   v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
 BEGIN
   SELECT x.* INTO m FROM ml.mensagens x JOIN ml.lotes l ON l.id = x.lote_id
@@ -71,20 +71,34 @@ BEGIN
   IF mi.adiada_avisada_em IS NOT NULL AND (mi.adiada_avisada_em AT TIME ZONE 'America/Sao_Paulo')::date = v_hoje THEN
     RETURN 0;
   END IF;
-  SELECT count(*) INTO v_feitas FROM ml.mensagens x JOIN ml.contatos k ON k.id = x.contato_id JOIN ml.lotes l ON l.id = x.lote_id
-  WHERE k.missao_id = mi.id AND x.direcao = 'saida' AND x.estado = 'enviada' AND x.parte_de IS NULL AND NOT x.retorno
-    AND l.tipo IN ('primeiro', 'retomada') AND (x.enviada_em AT TIME ZONE 'America/Sao_Paulo')::date = v_hoje;
+  -- A mesma conta do limite do dia do ritmo (ml.ritmo_segura): tudo o que saiu hoje por iniciativa dela, os retornos
+  -- também.
+  SELECT count(*) INTO v_feitas FROM ml.mensagens x JOIN ml.contatos k ON k.id = x.contato_id
+  WHERE k.missao_id = mi.id AND x.direcao = 'saida' AND x.estado = 'enviada' AND x.parte_de IS NULL
+    AND NOT ml.sai_na_hora(x.id) AND (x.enviada_em AT TIME ZONE 'America/Sao_Paulo')::date = v_hoje;
   -- Nenhuma saiu hoje (a janela ainda não abriu, ou o dia não tem janela) ou o limite do dia já foi: não é adiamento.
   IF v_feitas = 0 THEN RETURN 0; END IF;
   IF jsonb_typeof(mi.ritmo_prospeccao) = 'object' AND mi.ritmo_prospeccao ? 'por_dia'
      AND v_feitas >= (mi.ritmo_prospeccao->>'por_dia')::int THEN
     RETURN 0;
   END IF;
+  -- O número do aviso é o que ficou para a próxima janela: as aberturas liberadas na fila, até o limite do dia (o resto
+  -- sai nos dias seguintes, no mesmo ritmo).
+  SELECT count(DISTINCT x.contato_id) INTO v_fila FROM ml.mensagens x JOIN ml.contatos k ON k.id = x.contato_id
+    JOIN ml.lotes l ON l.id = x.lote_id
+  WHERE k.missao_id = mi.id AND x.estado = 'na_fila' AND x.direcao = 'saida' AND x.parte_de IS NULL AND NOT x.retorno
+    AND l.tipo IN ('primeiro', 'retomada') AND l.liberado
+    AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+    AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac);
+  IF jsonb_typeof(mi.ritmo_prospeccao) = 'object' AND mi.ritmo_prospeccao ? 'por_dia' THEN
+    v_fila := LEAST(v_fila, (mi.ritmo_prospeccao->>'por_dia')::int);
+  END IF;
+  IF v_fila = 0 THEN RETURN 0; END IF;
   UPDATE ml.missoes SET adiada_avisada_em = now() WHERE id = mi.id;
-  RETURN ml.quantos_sem_receber(mi.id);
+  RETURN v_fila;
 END
 $fn$;
-COMMENT ON FUNCTION ml.avisar_abertura_adiada(bigint) IS 'Workflow 22: a janela de hoje acabou com aberturas na fila, antes do limite do dia; devolve quantas, uma vez por dia e por missão, para o aviso "abertura_adiada" (DEC-229).';
+COMMENT ON FUNCTION ml.avisar_abertura_adiada(bigint) IS 'Workflow 22: a janela de hoje acabou com aberturas na fila, antes do limite do dia; devolve quantas saem na próxima janela (até o limite do dia), uma vez por dia e por missão, para o aviso "abertura_adiada" (DEC-229).';
 REVOKE ALL ON FUNCTION ml.avisar_abertura_adiada(bigint) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.ordem_da_etapa(p_etapa text)
@@ -158,7 +172,9 @@ BEGIN
       -- Volta à etapa de antes do fim: interessado, se já tinha sido; senão, conversando (DEC-228).
       etapa = CASE WHEN NEW.direcao = 'entrada' AND etapa = 'perdido' AND fim = 'sem_resposta' AND etapa_por = 'ela' THEN
                 CASE WHEN EXISTS (SELECT 1 FROM ml.atividades a WHERE a.relacao_id = ml.relacoes.id AND a.tipo = 'etapa'
-                                    AND a.texto LIKE 'Etapa: interessado%') THEN 'interessado' ELSE 'conversando' END
+                                    AND a.texto LIKE 'Etapa: interessado%'
+                                  UNION ALL SELECT 1 FROM ml.atividades a WHERE a.relacao_id = ml.relacoes.id
+                                    AND a.tipo = 'jean_contou' AND a.texto LIKE 'O Jean contou: interessado%') THEN 'interessado' ELSE 'conversando' END
               ELSE etapa END,
       motivo_perda = CASE WHEN NEW.direcao = 'entrada' AND etapa = 'perdido' AND fim = 'sem_resposta' AND etapa_por = 'ela' THEN NULL ELSE motivo_perda END,
       fim = CASE WHEN NEW.direcao = 'entrada' AND (fim = 'fim_dos_retornos' OR (etapa = 'perdido' AND fim = 'sem_resposta' AND etapa_por = 'ela')) THEN NULL ELSE fim END
@@ -419,7 +435,10 @@ BEGIN
            -- antes da que já esperou o horário, para a ordem do Jean não ficar atrás das que esperam.
            -- A parte 2 ou 3 cuja primeira já saiu vem na frente (DEC-195): ela continua uma conversa e não pode ficar
            -- atrás das aberturas que esperam o ritmo.
-           ORDER BY (x.parte_de IS NOT NULL AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = x.parte_de AND p.estado = 'enviada')) DESC, (x.tentou_em IS NULL) DESC, x.criada_em, x.id LIMIT GREATEST(p_limite, 1) * 10
+           -- A resposta a quem escreveu e a ordem do Jean (o que sai na hora) vêm antes da iniciativa dela (DEC-229): a
+           -- abertura que espera o intervalo não ganha mais o tentou_em e, com 50 ou mais na fila, ocuparia toda a
+           -- leitura da rodada.
+           ORDER BY (x.parte_de IS NOT NULL AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = x.parte_de AND p.estado = 'enviada')) DESC, ml.sai_na_hora(x.id) DESC, (x.tentou_em IS NULL) DESC, x.criada_em, x.id LIMIT GREATEST(p_limite, 1) * 10
            FOR UPDATE OF x SKIP LOCKED LOOP
     EXIT WHEN n >= p_limite;
     -- Uma mensagem a frio por prospecção em cada rodada: o intervalo do ritmo vale entre elas (trava 30).
@@ -594,7 +613,8 @@ REVOKE ALL ON FUNCTION ml.fim_dos_retornos(bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.fila_para_enviar(integer, text[]) FROM PUBLIC;
 
 -- A carga de uma vez só (DEC-228): os contatos das prospecções que já existem, que receberam a abertura e ainda não
--- têm a relação, entram no CRM com a etapa do estado deles; quem saiu, está bloqueado ou foi esquecido fica de fora.
+-- têm a relação, entram no CRM com a etapa do estado deles; quem saiu, está bloqueado, está na lista dos que ela não
+-- responde ou foi esquecido fica de fora. A cadência dos retornos conta a partir da carga, não da última mensagem.
 DO $carga$
 DECLARE c record; v_rel bigint;
 BEGIN
@@ -608,6 +628,7 @@ BEGIN
     WHERE mi.papel = 'prospeccao' AND k.pessoa_id IS NOT NULL AND k.tipo <> 'grupo' AND k.estado <> 'saiu'
       AND k.esquecido_em IS NULL AND k.apagado_em IS NULL
       AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+      AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac)
       AND EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = k.id AND x.direcao = 'saida' AND x.estado = 'enviada')
     ORDER BY k.pessoa_id, ml.tipo_do_contato(k.id), k.id DESC
   LOOP
@@ -620,7 +641,8 @@ BEGIN
                           WHEN 'sem_interesse' THEN 'perdido' WHEN 'nao_atende' THEN 'perdido'
                           ELSE CASE WHEN c.ultima_resposta IS NOT NULL THEN 'conversando' ELSE 'contatado' END END,
             CASE c.estado WHEN 'sem_interesse' THEN 'sem_interesse' WHEN 'nao_atende' THEN 'nao_atende' END,
-            c.kid, c.missao_id, GREATEST(c.ultima_dela, c.ultima_resposta), c.ultima_resposta, c.ultima_dela)
+            -- A cadência começa agora (DEC-228): a conversa antiga não ganha retorno logo depois do Merge.
+            c.kid, c.missao_id, GREATEST(c.ultima_dela, c.ultima_resposta), c.ultima_resposta, now())
     RETURNING id INTO v_rel;
     INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
     SELECT c.pessoa_id, v_rel, c.missao_id, 'ela', 'etapa', 'Etapa: ' || replace(r.etapa, '_', ' ') || ', na entrada da missão no CRM'
