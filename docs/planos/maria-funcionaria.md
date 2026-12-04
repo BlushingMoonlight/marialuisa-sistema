@@ -10,7 +10,7 @@ do `saas-standards`).
 O jeito de ler: primeiro o fluxo de cada caminho (seção 3), sem visual; depois o contrato da API (seção 4), o arquivo
 padrão de cada negócio (seção 5), a ordem dos PRs (seção 6), o texto da Política e dos Termos (seção 7), o texto do ADR
 novo (seção 8), os defeitos de hoje (seção 9), o que o código mostrou e a fila não previa (seção 10), os riscos (seção
-11) e as questões (seção 12). Cada parte tem um "Como o mercado faz", com a fonte.
+11), as questões (seção 12) e as outras ideias do Jean que encaixam (seção 13). Cada parte tem um "Como o mercado faz", com a fonte.
 
 ## 1. O que muda, em uma frase por decisão
 
@@ -23,7 +23,8 @@ As decisões do Jean, de 04/12/2026, valem como estão (DEC-246) e não são rea
    recebem um aviso curto do número novo; um chip reserva fica pronto.
 3. **O chat do suporte do site da RXSync sai e a Maria entra.** A AVX também ganharia o chat dela (questão Q-117). O
    mini teste da RXSync fica, e o visual dele vai no redesenho do site. As fichas dos dois sites e o mini teste avisam
-   a Maria, que registra, avisa o Jean e retoma o contato.
+   a Maria, que registra, avisa o Jean e retoma o contato. Ela só procura quem deixou telefone, e na AVX o "WhatsApp
+   nunca no site" continua valendo: o contato é feito por ela depois e não aparece no site (fila do orquestrador, 1d).
 4. **O chat do site continua no WhatsApp dela.** Quem escreve no chat cai na conversa dela; o Jean vê tudo e pode
    perguntar; ela avisa o Jean a cada contato novo. O chat atual sai inteiro, como se não tivesse existido: o widget do
    Chatwoot no site, a instância própria da RXSync (CLI-000) e a configuração dela.
@@ -46,8 +47,10 @@ As decisões do Jean, de 04/12/2026, valem como estão (DEC-246) e não são rea
 12. **Menos trabalho de acompanhamento:** o WhatsApp do Jean basta. Avisos úteis (itens 7 e 8), um resumo curto do dia
     e um da semana.
 13. **Escrita mais humana** (a forma, não as ideias): o nome da pessoa uma vez; reagir antes de responder; "a gente";
-    sem parágrafo de folheto; corrigir uma vez só; sem pedir reunião na primeira pergunta; o jeito de WhatsApp; e
-    preço, nome, link, data e hora sempre certos.
+    sem parágrafo de folheto nem a mesma frase para clientes diferentes; corrigir uma vez só, curto; sem pedir reunião
+    na primeira pergunta; o jeito de WhatsApp (sem ponto final, poucas vírgulas, às vezes começo em minúscula, às vezes
+    um acento a menos em "ta", "nao" e "voce", de vez em quando e nunca em tudo, "pra", "tá" e "né"), variando sem
+    padrão fixo; e preço, nome, link, data e hora sempre certos.
 14. **No RXSync, junto:** o cadastro novo também manda e-mail ao Jean; e a contradição "Lead sem aceite" com "Aceite
     dos Termos ✓" (CLI-913 e CLI-914) é corrigida (seção 9.4).
 15. **As regras mudam para permitir isso:** um ADR novo no `saas-standards` (texto proposto na seção 8) e o `CLAUDE.md`
@@ -135,6 +138,11 @@ flowchart TD
 | Porta dos eventos | o evento com a chave | 202 recebido, 200 duplicado ou o erro | `api_eventos` (o id e o resumo, sem o texto) |
 | Motor | o evento novo | aviso ao Jean, retomada agendada | a pessoa, a origem e o consentimento por marca |
 
+**Em que missão o contato entra.** Cada marca tem uma missão permanente de atendimento ("o atendimento do RXSync", "o
+atendimento da AVX"), como a secretária (missão 3) é a do Jean: todo contato que chega pela API entra nela, com a
+origem e a base legal. Se a pessoa já estiver ativa noutra missão da mesma marca (uma prospecção), o evento entra na
+conversa que já existe, sem criar outra (a regra `contatos_um_ativo` continua). Outra marca segue a Q-118.
+
 **Uma ficha por pessoa.** A pessoa é a mesma quando o telefone é o mesmo dentro da marca (o HMAC do número, como o CRM
 já faz, trava 48). Quem preenche duas vezes ganha uma origem a mais na mesma pessoa, não uma pessoa nova. No RXSync, a
 chave do cadastro é o e-mail; o plano junta também pelo telefone (seção 10).
@@ -172,19 +180,21 @@ caixa de consentimento. A resposta vem da Maria, no WhatsApp, na mesma conversa 
 
 ```mermaid
 flowchart TD
-  A[a pessoa escreve a dúvida no site] --> B[n8n do negócio confere]
+  A[a pessoa escreve a dúvida no site] --> F{consentimento marcado?}
+  F -- não --> G[o site diz que a resposta vem pelo WhatsApp e só com a caixa marcada; nada sai do navegador]
+  F -- sim --> B[n8n do negócio confere]
   B --> C[(grava a dúvida e o consentimento)]
   C --> D[(fila de saída: chat.iniciado)]
   D --> E[Maria recebe]
-  E --> F{consentimento marcado?}
-  F -- não --> G[o site diz que só responde pelo WhatsApp com a caixa marcada; nada é enviado]
-  F -- sim --> H[Maria responde no WhatsApp em até 1 minuto, citando a dúvida]
+  E --> H[Maria responde no WhatsApp em até 1 minuto, citando a dúvida]
   H --> I[aviso ao Jean: contato novo pelo chat do site, com a dúvida]
   H --> J[a conversa segue no WhatsApp, como as outras]
 ```
 
-Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou (a janela de horário da trava 2
-vale para quem a Maria procura, não para quem a procura).
+Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou. **Isso muda uma regra de
+hoje:** pelo código, a primeira mensagem ao WhatsApp de quem nunca escreveu para ela é iniciativa dela (a trava 2 e a
+`ml.e_resposta`, que só chama de resposta o que vem depois de uma mensagem do contato no WhatsApp). O PR 3 acrescenta o
+evento `chat.iniciado` como pedido da pessoa, com a hora gravada, e só para ele a primeira mensagem sai na hora.
 
 **Como o mercado faz.** O WhatsApp só pode ser usado depois do consentimento claro, com o nome da empresa e um jeito
 de parar (Meta, "Getting opt-in"). No público de alto padrão, o atendimento por robô reduz a satisfação (NHH, "Human Is
@@ -222,8 +232,10 @@ O aviso ao Jean tem sempre a frase da pessoa e o que decidir. Um exemplo inventa
 > Preciso saber se o lembrete do dia anterior é do plano Essencial
 > Responda citando esta mensagem. Só pra ela, ou escreva "pra todos" no começo
 
-**Desfazer com um toque:** "desfaz a última" (citando o aviso de publicação) abre o PR que volta a resposta anterior
-daquele assunto. **Uma resposta por assunto:** a nova substitui a antiga no mesmo PR, e o histórico fica no git.
+**Desfazer com um toque:** "desfaz a última" (citando o aviso de publicação) suspende na hora, no banco dela, a resposta
+nova daquele assunto, e ela volta a usar a anterior já publicada; ao mesmo tempo, abre o PR que volta o arquivo no git.
+Suspender só tira um texto de uso, não escreve texto novo; o que vale no fim é o git, que a publicação do Merge copia
+de novo. **Uma resposta por assunto:** a nova substitui a antiga no mesmo PR, e o histórico fica no git.
 
 **Como o mercado faz.** A agente pede ajuda a uma pessoa sem abandonar o cliente e a resposta da pessoa vira sugestão
 para a base, que só entra com aprovação (Intercom, "Human in the Loop" e "AI-powered suggestions"; HubSpot, "AI
@@ -256,20 +268,21 @@ flowchart TD
   A[ficha iniciada e não concluída em 30 minutos] --> B[aviso ao Jean na hora]
   B --> C{consentimento marcado?}
   C -- não --> D[fim: só o aviso]
-  C -- sim --> E[contato 1: em 1 a 4 horas, dentro da janela]
+  C -- "sim (se o Jean aceitar a Q-120)" --> E[contato 1: em 1 a 4 horas, dentro da janela]
   E --> F{a pessoa respondeu?}
   F -- sim --> G[conversa normal; a retomada para]
   F -- "recusou ou pediu para parar" --> H[para para sempre na marca]
   F -- não --> I[contato 2: no dia útil seguinte]
   I --> J{respondeu?}
-  J -- não --> K[contato 3, o último: em 3 a 5 dias]
+  J -- não --> K[contato 3, o último: no 4º ou 5º dia depois da ficha]
   K --> L[fim: sem mais contato; entra no resumo da semana]
   J -- sim --> G
   M[ficha concluída no meio do caminho] --> N[a retomada para na hora]
 ```
 
-Os horários caem na janela do contato (trava 2). Ficha concluída cancela o que estava agendado. O limite fica numa
-trava nova (seção 6, trava 75).
+Os horários caem na janela do contato (trava 2), e os três contatos ficam dentro de 5 dias contados da ficha. Ficha
+concluída cancela o que estava agendado. O "pare" segue a trava 1 de hoje, para sempre e em todas as marcas, até a
+resposta da Q-127. O limite fica numa trava nova (seção 6, trava 75).
 
 **Como o mercado faz.** A sequência de abandono que funciona tem 3 a 4 mensagens, a primeira em poucas horas, e para
 na primeira compra ou recusa (Klaviyo, "Abandoned cart benchmarks"). 59% dos brasileiros não gostam de resposta
@@ -280,7 +293,7 @@ automática que insiste (Agendor e Opinion Box).
 ```mermaid
 flowchart TD
   A[o vigia do número, workflow 04: fora do ar] --> B[aviso ao Jean por e-mail: o número dela está fora]
-  B --> C[o Jean manda "trocar o número" pelo Projeto]
+  B --> C[o Jean manda "trocar o número" pelo Projeto, um comando da lista fechada]
   C --> D[o n8n conecta a instância reserva, já criada e com o token dela]
   D --> E[o n8n devolve o código de pareamento ou o QR]
   E --> F[o Jean conecta o chip reserva]
@@ -303,12 +316,12 @@ conversa guardada fora do aparelho.
 
 | Resumo | Quando | O que tem | De onde vem |
 | --- | --- | --- | --- |
-| Do dia | dia útil, no fim da tarde (Q-127) | por marca: contatos novos e a origem, retomadas, reuniões marcadas, perguntas ao Jean ainda sem resposta, mensagens seguradas | `api_eventos`, mensagens, escaladas |
-| Da semana | sexta, no fim da tarde (Q-127) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta | as perguntas ao Jean, o arquivo oficial, os temas |
+| Do dia | dia útil, no fim da tarde (Q-124) | por marca: contatos novos e a origem, retomadas, reuniões marcadas, perguntas ao Jean ainda sem resposta, mensagens seguradas | `api_eventos`, mensagens, escaladas |
+| Da semana | sexta, no fim da tarde (Q-124) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta | as perguntas ao Jean, o arquivo oficial, os temas |
 
 Os dois têm até 8 linhas e nenhuma conversa. Os temas que voltam são agrupados pela IA, só com o assunto, sem a frase
 da pessoa. Os resumos por missão de hoje (workflow 31) e o relatório do dia da empresa (78) continuam até o resumo
-novo estar ligado; depois, o Jean escolhe se ficam (Q-127).
+novo estar ligado; depois, o Jean escolhe se ficam (Q-124).
 
 **Como o mercado faz.** O conteúdo tem um dono e uma data de revisão, e o dono é lembrado quando ela vence (Guru,
 "Verification").
@@ -325,7 +338,10 @@ Dokploy, em HTTPS.
 | `/webhook/api/v1/eventos` | POST | o n8n de cada negócio | os eventos de pessoa: ficha, mini teste, chat, formulário, esquecer |
 | `/webhook/api/v1/conhecimento` | POST | a Action "Publicar na Maria" de cada repositório de negócio | o arquivo padrão e a tabela de preços, a cada Merge |
 | `/webhook/api/v1/leads` | POST (consulta) | o n8n de cada negócio | onde está um lead: etapa, último contato, próxima retomada |
-| `/webhook/api/v1/admin` | POST | só o Projeto do Jean, pelo comando | trocar o número, ligar e desligar um tipo de evento |
+
+Trocar o número e ligar ou desligar um tipo de evento **não são portas da API**: são comandos do Jean, pelo Projeto,
+na lista fechada do ADR 0009 (o `execute_workflow`, com aprovação a cada uso). No começo, ligar um tipo é um SQL de
+ligar, por PR; o comando vem no PR 7.
 
 ### 4.2 A chave
 
@@ -335,6 +351,9 @@ Dokploy, em HTTPS.
 - **A marca vem da chave.** Um campo `marca` no corpo é recusado (400). Uma chave nunca lê nem escreve outra marca.
 - Uma marca de teste (`teste`) existe desde o primeiro PR, para ligar tudo antes de valer.
 - Limite por chave: 60 eventos por minuto; corpo até 16 KB (o conhecimento, até 512 KB).
+- **Troca de chave:** uma chave nova convive com a antiga por até 7 dias; depois a antiga para de valer. A troca é um
+  SQL por PR (só o HMAC entra no repositório), e o valor da chave vai do Jean ao n8n do negócio e aos segredos do
+  GitHub, nunca pelo chat.
 
 ### 4.3 O envelope do evento
 
@@ -371,7 +390,32 @@ Dokploy, em HTTPS.
 | `mensagem.pedido` | o negócio pede uma mensagem a quem já conversa com ela | `modelo` (um nome do arquivo padrão) | manda o texto do arquivo, só a quem já tem conversa aberta | desligado |
 
 E a Maria devolve ao negócio, numa saída também desligada no começo, só um evento: **`pessoa.saiu`** (a pessoa disse
-"pare"), para o negócio marcar lá também.
+"pare"), para o negócio marcar lá também. Ele vai a um webhook do n8n do negócio (`/webhook/maria/saida`), com uma
+chave da Maria para aquele negócio (o mesmo cabeçalho, no sentido contrário), no mesmo envelope, com `tipo`,
+`evento_id`, `ref_externa` e o telefone só em HMAC; a Maria guarda numa fila de saída dela, com o mesmo reenvio da
+seção 4.6.
+
+**A consulta (`/leads`).** Pede `{"ref_externa":"CLI-000"}` ou `{"telefone":"55DDDNUMERO"}` e recebe, só da marca da
+chave:
+
+```json
+{ "achou": true, "etapa": "em_conversa", "origem": "ficha", "consentimento": true,
+  "ultimo_contato_em": "2026-12-04T17:50:00-03:00", "proxima_retomada_em": null,
+  "reuniao_em": null, "parou": false }
+```
+
+Nunca o texto da conversa. `achou: false` quando a pessoa não existe na marca ou foi esquecida.
+
+**O conhecimento (`/conhecimento`).** Recebe o arquivo inteiro da marca, já conferido pela CI, e a tabela de preços:
+
+```json
+{ "versao_modelo": 1, "commit": "abc1234", "arquivo": "<o maria/conhecimento.md inteiro>",
+  "precos": { "essencial.mensal": 0, "gestao.mensal": 0, "implantacao": 0 } }
+```
+
+A Maria confere de novo (marcadores que existem, nada de R$ no texto, assunto sem repetir), troca a versão da marca
+inteira de uma vez e responde `{"publicado":true,"respostas":N}` ou 400 com o motivo. A versão anterior fica guardada
+para o "desfaz".
 
 ### 4.5 As respostas
 
@@ -469,8 +513,7 @@ DEC, Q, trava, SQL e workflow são os livres em 04/12/2026 e serão conferidos e
 
 | # | Repositório | O que muda | Desligado | Como liga |
 | --- | --- | --- | --- | --- |
-| 0.1 | marialuisa-sistema | a cópia diária deixa de contar como problema a publicação cancelada quando uma publicação verde veio depois (seção 9.2) | nada | no Merge |
-| 0.2 | marialuisa-sistema | a abertura sai numa mensagem só; a resposta automática de empresa não descarta a pergunta; a missão pausada com mensagem de mais de 24 horas recomeça com abertura nova (seção 9.1) | nada | no Merge |
+| 0.1 | marialuisa-sistema | a cópia diária deixa de contar como problema a publicação cancelada quando uma publicação verde veio depois, menos a que arquivou workflow ou trocou caminho; a mensagem do script passa a dizer isso (seção 9.2) | nada | no Merge |
 | 0.3 | rxsync-sistema | o workflow 20 grava `data_aceite` e `ip_aceite` só no aceite; um SQL limpa os que ficaram nos leads (CLI-913 e CLI-914 e outros); o cadastro novo (lead e aceite) manda e-mail ao Jean | nada | no Merge; o SQL que limpa precisa do ok do Jean (apaga dado em produção) |
 
 ### Fase 1: as regras
@@ -478,7 +521,7 @@ DEC, Q, trava, SQL e workflow são os livres em 04/12/2026 e serão conferidos e
 | # | Repositório | O que muda |
 | --- | --- | --- |
 | 1 | saas-standards | o ADR 0014 (seção 8), escrito pelo orquestrador; o ADR 0009 e o 0011 marcados "alterados pelo 0014"; o modelo `modelos/maria-conhecimento.md` |
-| 2 | marialuisa-sistema | o `CLAUDE.md` sem "só para uso do Jean"; `docs/fluxo/negocios.md` com os fluxos da seção 3; as travas 71 a 80 (abaixo); as DECs; o `verificar.mjs` passa a conferir a faixa 90 |
+| 2 | marialuisa-sistema | o `CLAUDE.md` sem "só para uso do Jean"; `docs/fluxo/negocios.md` com os fluxos da seção 3; as travas 71 a 81 (abaixo); as DECs; a faixa 90 no `n8n/LEIA-ME.md` e no `conferir_n8n.mjs` |
 
 As travas novas, que entram no PR 2 e ganham a parte técnica nos PRs seguintes:
 
@@ -486,14 +529,24 @@ As travas novas, que entram no PR 2 e ganham a parte técnica nos PRs seguintes:
 | --- | --- | --- |
 | 71 | A marca vem só da chave; corpo com `marca` é recusado; uma chave não lê outra marca | n8n, banco |
 | 72 | Evento repetido não faz nada duas vezes (`evento_id` único por marca) | banco |
-| 73 | A mesma pessoa em duas marcas são dois contatos; nenhum histórico passa de uma marca a outra | banco |
+| 73 | A mesma pessoa em duas marcas são dois contatos; nenhum histórico passa de uma marca a outra (o "pare" segue a trava 1 até a Q-127) | banco |
 | 74 | Resposta oficial só pelo Merge; texto de contato nunca vira resposta; preço, desconto e exceção nunca viram oficial | n8n, Git, CI |
-| 75 | Retomada: até 3 contatos em até 5 dias, só com consentimento, para na primeira recusa | banco |
+| 75 | Retomada: até 3 contatos em até 5 dias da ficha, para na primeira recusa (e só com a caixa marcada, se o Jean aceitar a Q-120) | banco |
 | 76 | Pergunta ao Jean e retenção sempre com a frase da pessoa e o que decidir; a pessoa recebe uma espera, nunca silêncio | n8n, banco |
 | 77 | Corrigir uma vez só por assunto por conversa; a correção do Jean cancela a dela que estiver na fila | banco |
 | 78 | A troca de número só conecta a instância reserva, com o token dela; nunca a chave geral (a trava 17 continua) | n8n, Evolution |
 | 79 | O PR automático só toca no arquivo padrão, por um token que só abre PR nos 2 repositórios | GitHub |
 | 80 | Nome, preço, link, data e hora saem do dado, nunca da IA: a conferência de saída compara com o arquivo e a tabela | n8n |
+| 81 | À IA vão só o primeiro nome, a empresa, a marca e a conversa; e-mail, telefone e o resto do envelope ficam no banco | n8n |
+
+As travas de hoje que mudam junto, cada uma no PR que a toca:
+
+- **trava 64** (depois de 2 reescritas, nada sai): passa a sair a espera curta da lista fixa (seção 3.5), e a
+  resposta continua com o Jean (PR 5);
+- **trava 2** e a `ml.e_resposta`: o `chat.iniciado` vale como pedido da pessoa (seção 3.3, PR 3);
+- **trava 12** (o número cair): passa a ter a troca pela reserva; a trava 78 só diz como a troca é feita (PR 7);
+- **trava 17** (só o token da instância): continua; a reserva tem o token dela (PR 7);
+- **trava 1** (opt-out): continua global, até a Q-127.
 
 ### Fase 2: o motor dela (tudo desligado)
 
@@ -504,7 +557,7 @@ As travas novas, que entram no PR 2 e ganham a parte técnica nos PRs seguintes:
 | 5 | marialuisa-sistema | a pergunta ao Jean com a frase (seção 3.4); a citação da mensagem (hoje o workflow 20 descarta o texto citado); o "só pra ela" e o "pra todos"; o PR automático; a retenção com frase, motivo e sugestão (seção 3.5); a espera curta; os avisos reescritos | o PR automático, por variável | depois que o PR 9 estiver no `rxsync-sistema` |
 | 6 | marialuisa-sistema | a retomada automática (seção 3.6), a pessoa única por marca, a reunião marcada na conversa (a agenda de reunião do workflow 55, por marca) | o agendamento da retomada | junto com o tipo `ficha.iniciada` |
 | 7 | marialuisa-sistema | a troca de número (seção 3.7): o nome da instância sai dos 6 workflows que o escrevem fixo e passa a vir do banco; a credencial da reserva; o comando novo na lista fechada | a instância reserva fica conectada a nada até o Jean criar | o Jean cria a instância reserva na Evolution do `ml` e manda o chip; um ensaio com o número de teste dele |
-| 8 | marialuisa-sistema | os resumos do dia e da semana (seção 3.8); o tom novo (seção 10.4) nos manuais e no nó "Acabar o tom" | os resumos, por variável | um dia de resumo só para o Jean conferir |
+| 8 | marialuisa-sistema | os resumos do dia e da semana (seção 3.8), com a missão pausada que tem mensagem esperando; o tom novo (seção 10.4) nos manuais e no nó "Acabar o tom" | os resumos, por variável | um dia de resumo só para o Jean conferir |
 
 ### Fase 3: os negócios
 
@@ -515,21 +568,24 @@ As travas novas, que entram no PR 2 e ganham a parte técnica nos PRs seguintes:
 | 11 | rxsync + rxsync-sistema | a Política v28 e os Termos v11 (seção 7); a caixa de consentimento no cadastro, no mini teste e no pedido de demonstração; a UTM no cadastro (coluna nova; a antiga saiu pela decisão 224 do `rxsync-sistema`); os desenhos pelo método do RXSync | a caixa grava, mas nada vai à Maria | no Merge; o texto vale antes de qualquer envio |
 | 12 | rxsync-sistema | a `maria_saida` (SQL novo), o workflow 44 "Site - Avisar a Maria" (envio e reenvio), o 20, o 40 e o 41 gravando na saída | o 44 não envia (chave em `central_config` vazia) | o Jean grava a chave dos eventos; liga `ficha.*`; dois dias; depois `mini_teste` e `formulario` |
 | 13 | avxautomacao-sistema | `maria/conhecimento.md` e `maria/perguntas.json`, a partir do `manuais/negocio_avx.md` daqui; a Action "Publicar na Maria"; o `sql/003` (a saída, a origem, a UTM e o consentimento no cadastro); o workflow 10 grava **antes** do e-mail; o workflow 11 "Site - Avisar a Maria" | o 11 sem a chave | igual ao 12 |
-| 14 | avxautomacao | a Política v6 com a Maria, a IA e o parágrafo da prospecção que a DEC-226 pediu; a caixa de consentimento; a regra do `verificar_site.mjs` sobre a palavra WhatsApp (Q-123) | a caixa grava, nada vai à Maria | no Merge |
+| 14 | avxautomacao | a Política v6 com a Maria, a IA, a origem e o parágrafo da prospecção que a DEC-226 pediu; a caixa de consentimento, sem a palavra WhatsApp (o `verificar_site.mjs` não muda) | a caixa grava, nada vai à Maria | no Merge |
 | 15 | rxsync + rxsync-sistema | o chat da Maria no site (a entrada curta da seção 3.3), **junto** com o Chatwoot | o tipo `chat.iniciado` | ligado; as duas entradas convivem 2 semanas |
 | 16 | rxsync + rxsync-sistema | o Chatwoot sai do site inteiro (seção 10.2): o script, o CSS, a CSP, os testes, o nó "Apagar chat do site" do workflow 03, a Política v29; a CLI-000 e a caixa "RXSync" do Chatwoot saem pelos passos do Jean | — | precisa do ok do Jean (apaga as conversas do chat do site e a instância) |
 | 17 | marialuisa-sistema | o fechamento: este plano no estado de concluído, o índice da Issue #8, as questões respondidas | — | — |
 
 O chat da AVX só entra se o Jean responder "sim" à Q-117, como um PR 15b igual ao 15.
 
+Todo PR no `rxsync-sistema` atualiza no mesmo PR o `docs/mapa/` e o `docs/mapa/funcionalidades.md` de lá (as decisões
+8 e 130 do `rxsync-sistema`); todo PR no `rxsync` atualiza o mapa num PR no `rxsync-sistema`, com a ordem do Merge.
+
 **A ordem de ligar**, depois de tudo no ar: a marca `teste` de ponta a ponta → o conhecimento do RXSync → o cadastro do
 RXSync (ficha) → 2 dias → o mini teste e o pedido de demonstração → o formulário da AVX → o chat do RXSync junto com o
 Chatwoot → 2 semanas → o Chatwoot sai. Em qualquer passo, desligar é mudar o interruptor do tipo: o site continua
 gravando e a fila guarda até 7 dias.
 
-**Como o mercado faz.** Liberação por interruptor, um tipo de cada vez, com o antigo convivendo com o novo e o
-caminho de volta simples. O antigo só sai depois de um período com os dois (a pesquisa do orquestrador sugere de 2 a 4
-semanas).
+**Como o mercado faz.** Liberação por interruptor, um tipo de cada vez, com o caminho de volta simples (Martin Fowler,
+"Feature Toggles"). O novo cresce ao lado do antigo e o antigo só sai depois de um período com os dois (Martin Fowler,
+"Strangler Fig"; a pesquisa do orquestrador sugere de 2 a 4 semanas).
 
 ## 7. A Política e os Termos, com o texto de verdade
 
@@ -540,30 +596,38 @@ Merge.
 
 Na tabela de finalidades, uma linha nova:
 
-> **Atendimento pela assistente virtual da RXSync** | Nome, WhatsApp, e-mail, o que você escreveu no site e as
-> mensagens que trocar com ela | Responder às suas dúvidas, ajudar a terminar o cadastro que você começou e marcar uma
-> conversa com o Jean | Procedimentos preliminares a pedido do titular (art. 7º, V); o contato pelo WhatsApp só com a
-> sua autorização, na caixa do formulário
+> **Atendimento pela assistente virtual da RXSync** | Nome, WhatsApp, e-mail, a página de onde você veio e a campanha
+> que trouxe você (quando houver), o que você escreveu no site e as mensagens e os áudios que trocar com ela | Responder
+> às suas dúvidas, ajudar a terminar o cadastro que você começou, falar com você depois do teste ao vivo ou do pedido
+> de demonstração e marcar uma conversa com o Jean | Procedimentos preliminares a pedido do titular (art. 7º, V). O
+> contato pelo WhatsApp sobre o que você enviou no site depende da sua autorização na caixa do formulário
+> (consentimento, art. 7º, I), que você retira a qualquer momento respondendo "pare"
 
 No texto da seção do atendimento:
 
 > O atendimento da RXSync pode ser feito por uma assistente virtual, a Maria Luísa. Ela é uma inteligência artificial
-> e diz que é IA quando alguém pergunta. Ela só chama você pelo WhatsApp se você marcar a caixa de autorização. Se você
-> começar o cadastro e não terminar, ela pode chamar você até 3 vezes, em até 5 dias, para ajudar. Basta responder
-> "pare" para ela não escrever mais, nunca. O Jean acompanha as conversas e decide tudo o que envolve preço diferente,
-> contrato e pagamento.
+> e diz que é IA quando alguém pergunta. Sobre o que você enviou no site (o cadastro, o teste ao vivo, o pedido de
+> demonstração ou a dúvida), ela só chama você pelo WhatsApp se você marcar a caixa de autorização. Se você começar o
+> cadastro e não terminar, ela pode chamar você até 3 vezes, em até 5 dias, para ajudar. Basta responder "pare" para
+> ela não escrever mais, nunca. O Jean acompanha as conversas e decide tudo o que envolve preço diferente, contrato e
+> pagamento.
 
 Nos destinatários:
 
-> **Anthropic** (Estados Unidos) e **OpenAI** (Estados Unidos): geram as respostas da assistente virtual. Recebem o
-> texto da conversa e o seu primeiro nome, sem CPF, CNPJ nem endereço. **WhatsApp (Meta)**: entrega as mensagens.
-> A assistente fica num servidor próprio na Hostinger, no Brasil, separado dos sistemas das clínicas.
+> **Anthropic** (Estados Unidos) e **OpenAI** (Estados Unidos): geram as respostas da assistente virtual, e a OpenAI
+> também transforma em texto os áudios que você mandar. Recebem o texto da conversa, o seu primeiro nome e o nome da
+> sua clínica; nunca o seu e-mail, o seu telefone, CPF, CNPJ nem endereço. **WhatsApp (Meta)**: entrega as mensagens.
+> A assistente fica num servidor próprio na Hostinger, no Brasil, separado dos sistemas das clínicas, e é operada
+> pelo Jean em nome da RXSync (Q-128).
+
+A promessa do "nunca o e-mail, o telefone" é a trava 81, que entra antes (PR 4).
 
 Nos prazos:
 
 > Conversas com a assistente virtual: até 6 meses depois da última mensagem. O pedido para parar fica guardado para
 > sempre, só como um código que não permite ler o número, para ela nunca mais escrever.
-> Cadastro iniciado e não concluído: até 12 meses depois do último contato (Q-122).
+> Cadastro iniciado e não concluído: o prazo que o Jean escolher na Q-121 (a sugestão é 12 meses depois do último
+> contato).
 
 Saem a linha "Conversa no chat do site", o prazo "Conversas do chat do site" e a seção "Chat de atendimento
 (Chatwoot)" (no PR 16, Política v29, quando o Chatwoot sair).
@@ -572,18 +636,23 @@ Saem a linha "Conversa no chat do site", o prazo "Conversas do chat do site" e a
 
 - Onde os Termos prometem suporte "pelo WhatsApp" e "canal direto de mensagens": "pelo WhatsApp de atendimento da
   RXSync, que pode ser respondido primeiro pela assistente virtual; o que ela não souber vai ao profissional
-  responsável pela conta" (só se o Jean disser que o suporte das clínicas passa pela Maria, Q-129).
+  responsável pela conta" (só se o Jean disser que o suporte das clínicas passa pela Maria, Q-126).
 - Sai "o do chat do site" da lista dos endereços sslip.io (no PR 16).
 
 ### 7.3 AVX, Política v6 (PR 14)
 
-> O atendimento da AVX pode ser feito por uma assistente virtual, a Maria Luísa, que é uma inteligência artificial e
-> diz que é IA quando alguém pergunta. Ela só chama você por mensagem no celular se você marcar a caixa de autorização.
-> A Anthropic e a OpenAI (Estados Unidos) geram as respostas dela, e a Meta entrega as mensagens. As conversas ficam
-> até 6 meses depois da última mensagem. Para não receber mais, basta responder "pare".
+Sem a palavra WhatsApp, que continua fora do site da AVX (fila do orquestrador, 1d):
 
-Mais o parágrafo da prospecção pelo número publicado no Google Maps, que a DEC-226 pediu e ainda não entrou. Se a
-Q-123 liberar a palavra só ali, "por mensagem no celular" vira "pelo WhatsApp".
+> O atendimento da AVX pode ser feito por uma assistente virtual, a Maria Luísa, que é uma inteligência artificial e
+> diz que é IA quando alguém pergunta. Sobre o contato que você enviou no site, ela só chama você por mensagem no
+> celular se você deixar o telefone e marcar a caixa de autorização. A Anthropic e a OpenAI (Estados Unidos) geram as
+> respostas dela (a OpenAI também transforma áudio em texto) e recebem só a conversa, o seu primeiro nome e o
+> assunto; a Meta entrega as mensagens. Guardamos de onde você veio (a página e a campanha, quando houver). As
+> conversas ficam até 6 meses depois da última mensagem. Para não receber mais, basta responder "pare".
+
+Mais o parágrafo da prospecção pelo número publicado no Google Maps, que a DEC-226 pediu e ainda não entrou, e a ordem
+nova do formulário (grava primeiro, depois o e-mail), que muda o trecho de hoje "se o e-mail não sair, o seu contato
+não é guardado".
 
 ### 7.4 A caixa de consentimento (as duas marcas)
 
@@ -599,6 +668,10 @@ Desmarcada, nunca obrigatória para enviar, com a versão do texto gravada junto
 ## 8. O ADR novo, texto proposto
 
 O orquestrador escreve; este é o texto que a sessão traz.
+
+**Como o mercado faz.** Uma decisão de arquitetura por registro curto, com contexto, decisão e consequências, e o
+registro antigo marcado como alterado em vez de apagado (Michael Nygard, "Documenting Architecture Decisions"; o
+modelo do `saas-standards` é esse).
 
 ```markdown
 # ADR 0014 — A Maria Luísa atende os negócios do Jean
@@ -642,6 +715,9 @@ Jean saber; o chat do site do RXSync é respondido à mão no Chatwoot.
 
 ## 9. Os defeitos que entram no plano
 
+**Como o mercado faz.** Cada falha vira um relato sem culpado: o que aconteceu, a causa, o que já foi feito e o que
+falta, com a ação dona de um PR (Google, "Site Reliability Engineering", capítulo "Postmortem Culture").
+
 ### 9.1 A missão 6, contato 26: a 2ª mensagem "descartada" e o "Posso ajudar?" parado
 
 **A causa, no código e nos dados (lidos pela "Ler conversa" em 04/12):**
@@ -657,12 +733,16 @@ Jean saber; o chat do site do RXSync é respondido à mão no Chatwoot.
 5. O `sql/065` (PR #102) e o `sql/066` (PR #103) passaram essas mensagens para `sem_resposta_ia`, para serem
    respondidas.
 6. Ela continua assim porque a `ml.retomar_sem_resposta_ia` (`sql/050`) só pega missão `em_andamento`, e a missão 6
-   está `pausada`. A Issue #8 já diz que os contatos 25 e 26 recebem a resposta quando o Jean retomar a missão.
+   está `pausada`.
 
-**O conserto (PR 0.2):** a abertura sai sempre numa mensagem só; uma resposta automática de empresa (a mensagem que
-chega em segundos com "agradece seu contato", "como podemos ajudar") não descarta a parte que falta; e a missão
-retomada com mensagem esperando há mais de 24 horas recomeça com abertura nova, em vez de responder ao dia anterior
-(Q-130). A missão pausada com mensagem esperando entra no resumo do dia.
+**O que já foi consertado (DEC-234, `sql/065`, no ar desde 04/12):** a abertura sai inteira, num balão só (a
+`ml.separar_abertura` não separa mais), então o descarte da pergunta não se repete numa abertura. E a pergunta que
+ficou de fora vai uma vez: quando o Jean retomar a missão 6, o workflow 05 manda o 21 responder ao "Posso ajudar?", e a
+`ml.pergunta_da_abertura_que_ficou` faz a IA fazer a pergunta perdida como continuação natural, pedindo para chegar a
+quem cuida do WhatsApp (porque quem respondeu foi um robô de atendimento).
+
+**O que falta, sem PR próprio:** a missão pausada com mensagem esperando não aparece em lugar nenhum além da "Ler
+estado"; ela entra no resumo do dia (PR 8). Retomar ou não a missão 6 é do Jean, como a DEC-234 já desenhou.
 
 ### 9.2 A cópia diária do n8n falhou em 04/12 às 14h35
 
@@ -674,7 +754,10 @@ tudo, mas o script não olha isso. A execução das 14h35 é a das 6h, que o Git
 03/12, à 0h02.
 
 **O conserto (PR 0.1):** a publicação cancelada não conta quando há uma publicação verde depois dela; a que falhou
-conta só se nenhuma verde veio depois. Até lá, a saída que o próprio script oferece é rodar a cópia com "Copiar mesmo
+conta só se nenhuma verde veio depois. **A exceção:** a publicação faz pelo diff do próprio push o arquivamento do
+workflow que saiu da pasta e as linhas novas do `n8n/trocar-caminho.txt`; uma publicação cancelada que mexeu nisso não
+é coberta por uma verde depois e continua contando, até alguém rodar de novo aquele passo. A mensagem do script que diz
+"se a publicação mais nova ficar verde, a próxima cópia volta a funcionar" passa a ser verdade só com essa regra. Até lá, a saída que o próprio script oferece é rodar a cópia com "Copiar mesmo
 assim", depois de conferir que a última publicação está verde.
 
 ### 9.3 A "Ler estado" mostra `ia_reserva` verdadeira
@@ -698,7 +781,7 @@ cobrança. O conserto está no PR 0.3.
 
 O workflow 20 só avisa no aceite, e o aviso vai à Central e ao push; o lead do passo 2 não avisa ninguém, e o 02 só
 manda e-mail para alertas e falhas. O PR 0.3 acrescenta um e-mail ao Jean nos dois casos, sem dado pessoal, só o código
-e o passo (Q-128); depois do PR 12, a Maria também avisa no WhatsApp, com o nome.
+e o passo (Q-125); depois do PR 12, a Maria também avisa no WhatsApp, com o nome.
 
 ## 10. O que o código mostrou e a fila do orquestrador não previa
 
@@ -715,7 +798,7 @@ e o passo (Q-128); depois do PR 12, a Maria também avisa no WhatsApp, com o nom
 5. **Citar uma mensagem não funciona hoje:** o workflow 20 descarta o texto citado e guarda só se a mensagem foi
    encaminhada. A resposta do Jean "citando o aviso" precisa ler o id da mensagem citada (PR 5).
 6. **Um número só em uma missão ativa** (`contatos_um_ativo`) e **a mesma pessoa no CRM pelo número** (trava 48): a
-   mesma pessoa em duas marcas precisa de uma regra nova (Q-119), porque no WhatsApp ela vê uma conversa só.
+   mesma pessoa em duas marcas precisa de uma regra nova (Q-118), porque no WhatsApp ela vê uma conversa só.
 7. **A faixa de workflows 90 a 99 não existe** e precisa entrar no `n8n/LEIA-ME.md` e no `conferir_n8n.mjs`.
 8. **O aviso de retenção vai com o detalhe vazio** e os avisos "quer seguir com você" e "precisa do Jean" mandam abrir
    o Projeto; o WhatsApp recebe só o texto, sem o assunto. A reescrita do PR 5 segue a trava 76.
@@ -727,9 +810,9 @@ e o passo (Q-128); depois do PR 12, a Maria também avisa no WhatsApp, com o nom
 
 1. **O chat do site não tem IA nem CLI-000:** a caixa "RXSync" do Chatwoot (canal Website) não tem webhook; quem
    responde é uma pessoa, dentro do Chatwoot. A "CLI-000" não existe em nenhum SQL do repositório (a clínica interna
-   é a `RX-TESTE-INTERNA`); foi criada à mão no banco. A saída dela segue os passos do Jean, com o ok dele (PR 16).
+   é a `RX-TESTE-INTERNA`); provavelmente foi criada à mão no banco. A saída dela segue os passos do Jean, com o ok dele (PR 16).
 2. **Antes de apagar a CLI-000,** conferir se algum workflow manda mensagem às clínicas por ela (suporte, avisos). Se
-   mandar, isso passa pelo tipo `mensagem.pedido` da API (Q-129).
+   mandar, isso passa pelo tipo `mensagem.pedido` da API (Q-126).
 3. **O que sai do site com o Chatwoot:** o trecho do chat no `assets/consentimento.js` (o arquivo fica, porque cuida
    dos cookies e do Google Analytics), o CSS do chat, o domínio do Chatwoot na CSP (`scripts/csp.mjs`), os testes de
    CSP que simulam o chat, o "Pergunte no chat" do FAQ, o `?suporte=1` e as 5 páginas que o abrem, a Política e o
@@ -749,8 +832,8 @@ e o passo (Q-128); depois do PR 12, a Maria também avisa no WhatsApp, com o nom
 ### 10.3 Na AVX
 
 1. **O `verificar_site.mjs` barra a palavra "WhatsApp" em qualquer lugar do HTML,** comentários incluídos, e todo
-   número de telefone. A caixa de consentimento "fale comigo pelo WhatsApp" e a Política que diz isso são barradas
-   (Q-123).
+   número de telefone. Como o "WhatsApp nunca no site" continua (1d), a caixa e a Política da AVX dizem "por mensagem
+   no celular", e a regra não muda.
 2. **O formulário manda o e-mail antes de gravar:** se o e-mail falhar, o contato não é guardado. A decisão 1 pede o
    contrário (grava primeiro); a Política de hoje descreve a ordem atual e muda junto (PR 13 e PR 14).
 3. **O telefone é opcional** e a venda diz que a AVX responde pelo e-mail (a decisão 161 do `avxautomacao-sistema`). Sem telefone e sem caixa, a
@@ -764,7 +847,9 @@ e o passo (Q-128); depois do PR 12, a Maria também avisa no WhatsApp, com o nom
 
 A DEC-127 diz "Português certo, sem erro de digitação de propósito" e a DEC-143 põe no código a minúscula em 1 de cada
 3 mensagens curtas, o fim sem ponto e o "tá", "tô", "pra". A decisão 13 pede às vezes um acento faltando e mais
-variação. O PR 8 marca a DEC-127 como substituída em parte, muda os manuais `prospeccao`, `orcamento` e `secretaria`,
+variação: sem ponto final, poucas vírgulas, às vezes um acento a menos só em "ta", "nao" e "voce", de vez em quando e
+nunca em tudo, a imperfeição variando de mensagem para mensagem, sem padrão fixo (a regra de hoje, de 1 em 3 com até 60
+letras, é um padrão fixo e sai). O PR 8 marca a DEC-127 como substituída em parte, muda os manuais `prospeccao`, `orcamento` e `secretaria`,
 o nó "Acabar o tom" nos 5 lugares (o teste `testes/n8n/tom.mjs` confere que são iguais) e acrescenta o "né", que o
 manual tem e o código não põe. O registro formal (DEC-156) continua sem nada disso.
 
@@ -785,15 +870,18 @@ mensagem curta, uma ideia por vez, sem texto de folheto (Agendor).
 
 ## 11. Os riscos
 
+**Como o mercado faz.** O risco é escolhido, medido e tem um freio automático, em vez de ser evitado a qualquer custo
+(Google, "Site Reliability Engineering", capítulo "Embracing Risk").
+
 | Risco | O que pode acontecer | O que o plano faz |
 | --- | --- | --- |
-| Um número para tudo | um bloqueio derruba o atendimento de todas as marcas, e a prospecção a frio é o que mais bloqueia | instância e chip reserva; troca em minutos; o freio por dano (trava 61) continua; Q-118 |
-| A mesma pessoa em duas marcas | ela vê uma conversa só no WhatsApp e mistura os assuntos | dois contatos no banco; a Maria diz de qual marca está falando; Q-119 |
+| Um número para tudo (decisão 2) | um bloqueio derruba o atendimento de todas as marcas, e a prospecção a frio pelo mesmo número é o que mais arrisca | instância e chip reserva; troca em minutos; o freio por dano (trava 61) para a prospecção antes do atendimento |
+| A mesma pessoa em duas marcas | ela vê uma conversa só no WhatsApp e mistura os assuntos | dois contatos no banco; a Maria diz de qual marca está falando; Q-118 |
 | Envenenamento da base | um contato convence a Maria a guardar algo como oficial | oficial só por Merge (trava 74); o texto do contato nunca vira resposta |
 | A API exposta | alguém manda eventos falsos | chave por negócio; só servidor; limite por chave; a marca da chave |
 | Promessa no documento | a Política diz algo que o sistema não faz | o texto da seção 7 entra no mesmo PR que liga a parte |
 | Preço errado | a IA escreve um valor | preço só por marcador; a conferência de saída (trava 80) |
-| CFM | uma frase absoluta sobre a agenda | as palavras proibidas na CI; o texto do Jean (Q-124) |
+| CFM | uma frase absoluta sobre a agenda | as palavras proibidas na CI; o texto do Jean (Q-122) |
 | A fila do negócio cresce | a Maria fora por muito tempo | 7 dias e o e-mail ao Jean; o site continua gravando |
 | O Jean recebe avisos demais | o WhatsApp dele vira ruído | só os avisos úteis; o resto vai ao resumo do dia |
 | A troca de número falha | o código de pareamento não vem | o QR pelo painel da Evolution |
@@ -802,35 +890,35 @@ mensagem curta, uma ideia por vez, sem texto de folheto (Agendor).
 
 As mesmas de [`docs/questoes-abertas.md`](../questoes-abertas.md), cada uma com uma sugestão.
 
-- **Q-117 — A AVX também ganha o chat da Maria no site?** A favor: quem visita fora do horário recebe resposta na hora,
-  e o formulário vira conversa. Contra: o público de alto padrão gosta menos de robô (NHH), a AVX vende consultoria e
-  a marca não usa WhatsApp no site. **Sugestão:** não agora; o formulário com a caixa avisa a Maria e ela chama; rever
-  em 3 meses pelo número de formulários fora do horário.
-- **Q-118 — A prospecção a frio sai do mesmo número do atendimento?** **Sugestão:** sim, como decidido, mas com o freio
-  por dano (trava 61) parando a prospecção antes de chegar perto do limite, e o atendimento continuando.
-- **Q-119 — A mesma pessoa em duas marcas.** **Sugestão:** a conversa fica com a marca que falou por último; se as duas
-  estiverem abertas, ela pergunta de qual assunto a pessoa está falando.
-- **Q-120 — Quem dá o Merge na resposta oficial?** **Sugestão:** o orquestrador, como em todo PR, com a CI verde; o
-  Jean não precisa fazer nada além de responder no WhatsApp.
-- **Q-121 — A retomada precisa da caixa marcada?** **Sugestão:** sim; sem a caixa, só o aviso ao Jean.
-- **Q-122 — Por quanto tempo guardar o cadastro parado no RXSync?** Hoje nunca é apagado. **Sugestão:** 12 meses
-  depois do último contato; na Maria, os 6 meses de sempre.
-- **Q-123 — A AVX pode escrever a palavra WhatsApp no texto da caixa e na Política?** **Sugestão:** sim, só nesses dois
-  lugares, e nunca link nem número.
-- **Q-124 — O texto sobre a agenda duplicada.** **Sugestão:** "com a agenda conectada, a assistente só oferece horário
-  livre, e a recepção acompanha e continua marcando", sem "nunca" nem "garante".
-- **Q-125 — O que é o "Scambal"?** Não aparece em nenhum repositório. **Sugestão:** se for o Chatwoot, ele já está no
-  plano; se for outro serviço, entra no PR que tirar o chat.
-- **Q-126 — O acento faltando: onde e quanto.** **Sugestão:** só em "nao", "voce", "ta" e "ja", em até 1 de cada 5
-  mensagens, nunca no registro formal nem perto de nome, preço, link, data ou hora.
-- **Q-127 — A hora dos resumos e os resumos de hoje.** **Sugestão:** o do dia às 17h50 em dia útil, o da semana na
-  sexta às 17h40; os resumos por missão (31) param quando o resumo do dia ligar.
-- **Q-128 — O e-mail do cadastro novo leva o nome?** **Sugestão:** não; só o código, o passo e o plano, e o nome vem
-  pelo WhatsApp da Maria.
-- **Q-129 — O suporte das clínicas que já pagam passa pela Maria?** **Sugestão:** sim, só dúvidas de uso e sem dado de
-  paciente; o que for de conta, cobrança ou paciente vai ao Jean.
-- **Q-130 — A missão 6, quando você retomar.** **Sugestão:** recomeçar com uma abertura nova numa mensagem só, e não
-  responder ao "Posso ajudar?" do dia 04.
+- **Q-117 — A AVX também ganha o chat da Maria no site?** A favor: quem visita fora do horário recebe resposta na hora, e o formulário vira conversa. Contra: o público de alto padrão gosta menos de robô (NHH), a AVX vende consultoria e o chat levaria a conversa ao WhatsApp, que a marca não mostra no site. **Sugestão:** não agora; o formulário com a caixa avisa a Maria e ela chama; rever em 3 meses pelo número de formulários fora do horário.
+- **Q-118 — A mesma pessoa em duas marcas** No WhatsApp ela vê uma conversa só com a Maria; no banco são dois contatos, sem histórico cruzado. **Sugestão:** a conversa fica com a marca que falou por último; se as duas estiverem abertas, ela pergunta de qual assunto a pessoa está falando.
+- **Q-119 — A resposta oficial entra sozinha?** O Merge é do orquestrador hoje (ADR 0008). A fila (1h) propõe que o baixo risco entre sozinho com a CI verde, e a resposta oficial sem preço nem exceção é baixo risco. **Sugestão:** por enquanto, o orquestrador dá o Merge; quando o ADR 0008 mudar para o baixo risco, a resposta oficial entra sozinha. O Jean não faz nada além de responder no WhatsApp.
+- **Q-120 — A retomada precisa da caixa de consentimento marcada?** A retomada chama até 3 vezes quem parou o cadastro no meio; a decisão 1d da fila pede só que a pessoa tenha deixado o telefone. **Sugestão:** sim; sem a caixa, só o aviso ao Jean.
+- **Q-121 — Por quanto tempo guardar o cadastro parado no RXSync?** Hoje o cadastro "Lead sem aceite" nunca é apagado, e a Política de lá não diz prazo. **Sugestão:** 12 meses depois do último contato; na Maria, os 6 meses de sempre.
+- **Q-122 — O texto sobre a agenda duplicada** A linguagem do CFM proíbe absolutos; a revisão da fila suavizou o texto. **Sugestão:** "com a agenda conectada, a assistente só oferece horário livre, e a recepção acompanha e continua marcando", sem "nunca" nem "garante".
+- **Q-123 — O que é o "Scambal"?** Não aparece em nenhum repositório, branch ou commit. **Sugestão:** se for o Chatwoot, ele já está no plano; se for outro serviço, entra no PR que tirar o chat.
+- **Q-124 — A hora dos resumos e os resumos de hoje** O resumo do dia e o da semana são novos; hoje há o resumo por missão (workflow 31) e o relatório do dia da empresa (78). **Sugestão:** o do dia às 17h50 em dia útil, o da semana na sexta às 17h40; o resumo por missão para quando o do dia ligar.
+- **Q-125 — O e-mail do cadastro novo do RXSync leva o nome?** Os e-mails internos do RXSync não levam dado pessoal. **Sugestão:** não; só o código, o passo e o plano; o nome vem pelo WhatsApp da Maria.
+- **Q-126 — O suporte das clínicas que já pagam passa pela Maria?** Os Termos do RXSync prometem suporte pelo WhatsApp, e a instância CLI-000 sai; a fila (1g) põe o suporte de primeiro nível entre os lugares a estudar. **Sugestão:** sim, só dúvidas de uso e sem dado de paciente; o que for de conta, cobrança ou paciente vai ao Jean.
+- **Q-127 — O "pare" vale para uma marca ou para todas?** Hoje o "pare" é global (trava 1). Com várias marcas, quem disser "pare" à prospecção da AVX também deixaria de receber a resposta do cadastro que fez no RXSync. **Sugestão:** global, como hoje: é o que a pessoa espera de "pare" e o que a Política promete; para voltar, ela escreve de novo.
+- **Q-128 — Quem opera a Maria no papel?** A pesquisa do orquestrador deixou ao Jean quem é a operadora (Guia da ANPD). A Política proposta diz "operada pelo Jean em nome da RXSync" (e da AVX). **Sugestão:** assim, com o Jean como operador pessoa física de cada negócio; se a empresa da Maria (o papel 4 da fila, 1g) virar empresa de verdade, ela passa a operadora com contrato.
+
+## 13. Outras ideias do Jean que encaixam
+
+Da fila do orquestrador (`maria-e-rxsync-futuro.md`), escritas depois da pesquisa, em 04/12/2026:
+
+- **Os quatro papéis da Maria (1g, 18h45):** secretária pessoal do Jean; contratada pela RXSync; contratada pela AVX,
+  no tom de concierge; e a empresa dela, que presta prospecção e venda como serviço aos negócios. Cada papel com o seu
+  manual, os seus dados, as suas permissões e as suas travas, sem vazar de um para outro. Este plano é o desenho dos
+  papéis 2 e 3: a missão permanente de atendimento por marca (seção 3.1), o arquivo padrão por negócio (seção 5) e a
+  marca vinda da chave (trava 71). A lista de outros lugares onde ela pode entrar (onboarding, cobrança amigável,
+  retenção, pós-venda) fica para a pesquisa que o Jean mandar.
+- **A Maria pede as próprias melhorias (1e e 1h, 18h49):** ela registra o pedido como Issue com a etiqueta "pedido da
+  Maria", e uma tarefa do Claude Code lê uma vez por dia, monta o plano e abre os PRs; o baixo risco entra sozinho e o
+  alto risco espera um toque do Jean. Encaixa aqui em dois pontos: os temas que voltam no resumo da semana (seção 3.8)
+  viram esses pedidos, e a resposta oficial é o primeiro caso de baixo risco (Q-119). Fica para um plano próprio, depois
+  deste, porque muda o ADR 0008.
+- **O resumo em primeira pessoa (1e):** "hoje eu pedi isto e isto". Os resumos da seção 3.8 já saem assim.
 
 ## Fontes
 
@@ -858,4 +946,9 @@ Consultadas em 04/12/2026. Fato é o que a fonte mede ou descreve; opinião é a
 - SocialHub, risco das bibliotecas não oficiais (opinião de fornecedor): https://www.socialhub.pro/blog/baileys-wwebjs-venom-bibliotecas-whatsapp-nao-oficial-risco/
 - Search Engine Journal, o fim do FAQ em destaque: https://www.searchenginejournal.com/google-drops-faq-rich-results-from-search/574429/
 - CFM, publicidade médica: https://portal.cfm.org.br/noticias/cfm-atualiza-resolucao-da-publicidade-medica
+- Martin Fowler, Feature Toggles: https://martinfowler.com/articles/feature-toggles.html
+- Martin Fowler, Strangler Fig: https://martinfowler.com/bliki/StranglerFigApplication.html
+- Michael Nygard, Documenting Architecture Decisions: https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+- Google, SRE, Postmortem Culture: https://sre.google/sre-book/postmortem-culture/
+- Google, SRE, Embracing Risk: https://sre.google/sre-book/embracing-risk/
 - ANPD, Guia de Agentes de Tratamento, 2ª versão: https://www.gov.br/anpd/pt-br/documentos-e-publicacoes/Segunda_Versao_do_Guia_de_Agentes_de_Tratamento_retificada.pdf/@@display-file/file

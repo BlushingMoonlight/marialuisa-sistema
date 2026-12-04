@@ -15,7 +15,8 @@ Próximo número livre: **DEC-247**.
 - **Um número para todos os negócios**, com instância e chip reserva e a troca por um comando do Jean; o histórico mora
   no banco dela.
 - **O chat do site da RXSync sai** (o widget do Chatwoot, a instância CLI-000 e a configuração dela) e a Maria entra,
-  no WhatsApp dela; as fichas dos sites e o mini teste avisam a Maria, que registra, avisa o Jean e retoma.
+  no WhatsApp dela; as fichas dos sites e o mini teste avisam a Maria, que registra, avisa o Jean e retoma. Ela só
+  procura quem deixou telefone, e na AVX o "WhatsApp nunca no site" continua valendo.
 - **Só uma API dela**, com uma chave por negócio e a marca vinda da chave, completa desde o primeiro PR; o código dela
   nunca vai para os outros repositórios.
 - **Um arquivo padrão por negócio** (`maria/conhecimento.md`), privado, que alimenta a Maria e o FAQ do site; preço
@@ -30,7 +31,7 @@ Próximo número livre: **DEC-247**.
 - **No RXSync, junto:** o cadastro novo manda e-mail ao Jean; o "Aceite dos Termos ✓" falso dos leads é corrigido.
 - **As regras mudam:** um ADR novo no `saas-standards` (texto proposto no plano) e o `CLAUDE.md` daqui deixa de dizer
   "só para uso do Jean", no PR 2 do plano; as Políticas e os Termos dizem o que acontece de verdade.
-- As questões que o plano deixa ao Jean são a Q-117 a Q-130.
+- As questões que o plano deixa ao Jean são a Q-117 a Q-128.
 
 ## DEC-245 — O que a Maria diz na retomada de cadastros do RXSync
 
