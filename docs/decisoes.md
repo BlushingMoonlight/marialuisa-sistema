@@ -4,7 +4,94 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-246**.
+Próximo número livre: **DEC-250**.
+
+## DEC-249 — O "parou de usar" e o programa de indicação do RXSync entram no plano
+
+04/12/2026. Decisões do Jean, aplicadas no plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md),
+seções 7.7, 7.14 e 10):
+- **Q-129:** a clínica "parou de usar" depois de 14 dias seguidos sem nenhuma conversa atendida pela assistente, fora
+  os feriados e as férias que a clínica marcou. O valor fica num ajuste do touch point `rxsync.retencao`.
+- **O programa de indicação do RXSync:**
+  - **Quem indica** ganha 1 mês grátis quando o indicado passa pelo teste grátis, paga a primeira mensalidade e passam
+    os 7 dias para desistir. Os meses grátis acumulam sem limite.
+  - **Quem é indicado** ganha 15% de desconto no primeiro mês.
+  - A Maria oferece o link de indicação no check-in do 30º dia.
+  - Entra no PR 17c, um PR em cada repositório.
+  - **Ficam em aberto até o PR 17c,** com as sugestões do plano: a autoindicação, a desistência do indicado e o plano
+    anual.
+
+## DEC-248 — O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV
+
+04/12/2026. Decisão do Jean: o que estava na fila do orquestrador (`maria-e-rxsync-futuro.md`, itens 1g a 1j) entra no
+plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)) com o mesmo peso, sem plano separado:
+- **Os quatro papéis** (1g): secretária do Jean, contratada pela RXSync, contratada pela AVX e a empresa dela de
+  prospecção e venda, cada um com o seu manual, os seus dados, as suas permissões e as suas travas, sem nada vazar de
+  um para outro (seção 2 do plano, trava 82).
+- **As melhorias que ela pede** (1h), como a última fase do plano: Issue "pedido da Maria", uma tarefa agendada do
+  Claude Code uma vez por dia, a mudança proposta do ADR 0008 (o baixo risco entra sozinho com a CI verde e o revisor;
+  o alto risco espera um toque do Jean), com as cercas da pesquisa da fila (1k: o texto das Issues é dado de terceiro,
+  só as pastas permitidas, até 3 Merges por dia, a régua de casos reais; trava 88), e o resumo do dia em primeira
+  pessoa (seções 7.13 e 12.2). Até essa fase, o registro técnico é lido pelo orquestrador.
+- **Os touch points** (1i): um painel de comando só, com nomes fixos; cada função nova nasce como um touch point
+  desligado (seção 5, trava 87).
+- **Os lugares onde ela entra já** (1j), como tipos de evento na mesma API: o onboarding parado, o teste grátis
+  acabando, o WhatsApp da clínica que caiu, o check-in do 3º e do 30º dia com o pedido de indicação, quem pediu para
+  cancelar ou parou de usar, a cobrança atrasada (com o texto aprovado pelo Jean) e, na AVX, a ficha que vira concierge
+  e reunião e o orçamento a fornecedores (seções 7.7, 7.8 e 8.4).
+- **O painel da TV** mostra tudo isso em números por empresa e por função, sem texto de conversa (seção 7.12, trava
+  70).
+- A questão que sobra é a Q-129 (quando a clínica "parou de usar").
+
+## DEC-247 — As respostas do Jean ao plano da Maria e a regra dos avisos
+
+04/12/2026. Respostas do Jean às questões da primeira versão do plano
+([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)):
+- **Q-117:** o chat da Maria entra agora no site do RXSync; no da AVX, por enquanto não (lá é a ficha e o contato de
+  concierge). Cada empresa tem o seu jeito de a Maria trabalhar: a AVX, alto padrão, com poucas perguntas e logo a
+  reunião com o Jean; o RXSync, SaaS, pelo caminho direto do link e do teste grátis, com reunião só se a pessoa quiser;
+  e um modelo para cada negócio novo (seção 3 do plano).
+- **Q-120:** a retomada vale para todos que pararam no meio, com ou sem a caixa marcada.
+- **Q-123:** retirada; o Jean não lembra o contexto.
+- **Q-125:** o e-mail do cadastro novo do RXSync leva o nome e o telefone.
+- **Q-118, Q-119, Q-121, Q-122, Q-124, Q-126, Q-127 e Q-128:** vale a sugestão do plano (a mesma pessoa em duas marcas
+  fica com a marca que falou por último; a resposta oficial pelo Merge do orquestrador até o ADR 0008 mudar; 12 meses
+  para o cadastro parado; o texto da agenda duplicada sem "nunca" nem "garante", no arquivo padrão do RXSync; o resumo
+  do dia às 17h50 e o da semana na sexta às 17h40; o suporte de uso das clínicas pela Maria; o "pare" para todas as
+  marcas; o Jean como operador).
+- **Os avisos, para o plano todo:** tudo o que é de negócio chega ao Jean pelo WhatsApp, pela Maria, sempre com a frase
+  da pessoa e o que decidir (lead novo, cadastro, pergunta que ela não sabe, mensagem retida, quem quer reunião, quem
+  quer cancelar; também o teto de verba e o freio por dano, que são dinheiro e bloqueio). Problema técnico (workflow
+  que falhou, conferência, cópia, publicação) nunca vai ao WhatsApp do Jean: vai ao registro técnico, que a rodada
+  diária do Claude Code lê e corrige (até ela nascer, o orquestrador). O Jean só fica sabendo do que um CEO
+  precisa saber (seção 6, trava 83).
+
+## DEC-246 — A Maria como funcionária de todos os negócios: as decisões do Jean e o plano
+
+04/12/2026. Decisões do Jean, que não se reabrem, e o plano que as junta
+([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)). Este PR é só o plano: nada liga nem muda código.
+- **Tudo de uma vez**, em vários PRs, cada peça desligada até a anterior funcionar; o site grava primeiro e avisa a
+  Maria depois, por uma fila com reenvio.
+- **Um número para todos os negócios**, com instância e chip reserva e a troca por um comando do Jean; o histórico mora
+  no banco dela.
+- **O chat do site da RXSync sai** (o widget do Chatwoot, a instância CLI-000 e a configuração dela) e a Maria entra,
+  no WhatsApp dela; as fichas dos sites e o mini teste avisam a Maria, que registra, avisa o Jean e retoma. Ela só
+  procura quem deixou telefone, e na AVX o "WhatsApp nunca no site" continua valendo.
+- **Só uma API dela**, com uma chave por negócio e a marca vinda da chave, completa desde o primeiro PR; o código dela
+  nunca vai para os outros repositórios.
+- **Um arquivo padrão por negócio** (`maria/conhecimento.md`), privado, que alimenta a Maria e o FAQ do site; preço
+  só da tabela oficial.
+- **A pergunta que ela não sabe** e **a mensagem que a revisora segurou** vão ao WhatsApp do Jean com a frase da
+  pessoa, o motivo e o que decidir; a resposta "para todos" vira oficial por PR automático; desconto e exceção nunca.
+- **A base oficial** com data de revisão, uma resposta por assunto, desfazer a última, perguntas reais e iscas na CI.
+- **A retomada automática** com limite (1 a 4 horas, o dia seguinte, 3 a 5 dias; para na primeira recusa).
+- **Em cada lead:** a origem, uma ficha por pessoa, a caixa de consentimento com o nome da marca e a reunião na
+  conversa; **resumo do dia e da semana** no WhatsApp do Jean; **escrita mais humana** (o PR 8 do plano substitui em
+  parte a DEC-127 e a DEC-143).
+- **No RXSync, junto:** o cadastro novo manda e-mail ao Jean; o "Aceite dos Termos ✓" falso dos leads é corrigido.
+- **As regras mudam:** um ADR novo no `saas-standards` (texto proposto no plano) e o `CLAUDE.md` daqui deixa de dizer
+  "só para uso do Jean", no PR 2 do plano; as Políticas e os Termos dizem o que acontece de verdade.
+- As questões que o plano deixou ao Jean, a Q-117 a Q-128, foram respondidas pela DEC-247.
 
 ## DEC-245 — O que a Maria diz na retomada de cadastros do RXSync
 

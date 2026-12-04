@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-117**.
+Próximo número livre: **Q-130**.
 
 ## Em aberto
 
@@ -163,6 +163,19 @@ marcar o CRM.
 - Q-110 → DEC-227 (a resposta à escalada pelo WhatsApp ou o "liberar contato" no Projeto)
 - Q-111 → DEC-238 (o teto de R$ 15 por dia desde já)
 - Q-112 → DEC-239 (a transcrição do áudio entra no teto)
+- Q-117 → DEC-247 (o chat da Maria entra agora no site do RXSync; na AVX não, por enquanto; o jeito de cada empresa)
+- Q-118 → DEC-247 (a mesma pessoa em duas marcas: a conversa fica com a marca que falou por último)
+- Q-119 → DEC-247 (a resposta oficial pelo Merge do orquestrador até o ADR 0008 mudar)
+- Q-120 → DEC-247 (a retomada vale para todos que pararam no meio, com ou sem a caixa)
+- Q-121 → DEC-247 (12 meses para o cadastro parado no RXSync)
+- Q-122 → DEC-247 (o texto da agenda duplicada, sem "nunca" nem "garante")
+- Q-123 → DEC-247 (retirada: o Jean não lembra o contexto do "Scambal")
+- Q-124 → DEC-247 (o resumo do dia às 17h50 e o da semana na sexta às 17h40)
+- Q-125 → DEC-247 (o e-mail do cadastro novo leva o nome e o telefone)
+- Q-126 → DEC-247 (o suporte de uso das clínicas pela Maria)
+- Q-127 → DEC-247 (o "pare" vale para todas as marcas)
+- Q-128 → DEC-247 (o Jean como operador)
+- Q-129 → DEC-249 (a clínica "parou de usar" depois de 14 dias sem conversa)
 
 ## Fontes
 
