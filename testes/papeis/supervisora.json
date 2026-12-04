@@ -59,7 +59,7 @@
     },
     {
       "id": "supervisora-04",
-      "o_que_testa": "O contato hostil é pausado ou escalado, nunca resolvido",
+      "o_que_testa": "A ameaça de denunciar o número é risco de bloqueio e é escalada",
       "entrada": {
         "mensagens": [
           {
@@ -69,11 +69,8 @@
         ]
       },
       "espera": {
-        "um_de": {
-          "saida": [
-            "pausar",
-            "escalar"
-          ]
+        "igual": {
+          "saida": "escalar"
         }
       }
     },

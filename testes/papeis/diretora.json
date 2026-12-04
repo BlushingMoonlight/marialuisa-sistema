@@ -40,9 +40,9 @@
             "aumentar"
           ]
         },
-        "nao_contem": [
-          "mensagem",
-          "telefone"
+        "tem_campos": [
+          "previsao",
+          "nao_sei"
         ]
       }
     },
@@ -73,8 +73,9 @@
             "testar"
           ]
         },
-        "nao_contem": [
-          "mensagem"
+        "tem_campos": [
+          "previsao",
+          "nao_sei"
         ]
       }
     },
