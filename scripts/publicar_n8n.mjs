@@ -12,7 +12,7 @@
 // Bitwarden). --trocar <arquivo>: os workflows listados (um nome por linha) ganham um caminho novo (o PR que pede a troca
 // muda o n8n/trocar-caminho.txt). O caminho nunca é impresso no log.
 import fs from 'node:fs'; import path from 'node:path';
-import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverNomes, ordenarPorDependencias, nomesChamados, nomeDoErro, diferencaDoVivo, aplicarCaminhos, chamadosDaPasta, deveFicarLigado } from './n8n_api.mjs';
+import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverNomes, chamaASiMesmo, ordenarPorDependencias, nomesChamados, nomeDoErro, diferencaDoVivo, aplicarCaminhos, chamadosDaPasta, deveFicarLigado } from './n8n_api.mjs';
 
 // O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Comida - Refei\303\247\303\243o.json").
 function desfazerAspasDoGit(s) {
@@ -103,8 +103,9 @@ const falhou = new Set();
 const segundaPassada = [];   // os que foram publicados sem o workflow de erro, porque ele ainda não existia
 for (const { arq, w: lido } of fila) {
   try {
+    const proprio = chamaASiMesmo(lido, vivos);   // o 24 na primeira vez: a chamada a si mesmo entra na segunda passada
     const resolvido = resolverNomes(lido, vivos, true);
-    if (nomeDoErro(lido) && !resolvido.settings.errorWorkflow) segundaPassada.push(lido);
+    if ((nomeDoErro(lido) && !resolvido.settings.errorWorkflow) || proprio) segundaPassada.push(lido);
     let alvo = resolvido.id && vivos.find(v => v.id === resolvido.id);
     if (!alvo) {
       const mesmos = vivos.filter(v => v.name === resolvido.name);
@@ -135,25 +136,34 @@ for (const { arq, w: lido } of fila) {
       vivos.push({ id, name: w.name, active: false });   // quem depende dele pelo nome já o acha
     }
     const ligar = w.active === undefined && !chamados.has(w.name) ? estavaAtivo : deveFicarLigado(w, chamados);
-    if (ligar) await ativar(id, w.name);
+    if (ligar && !proprio) await ativar(id, w.name);   // o que chama a si mesmo liga na segunda passada, já com o id
     console.log(`::notice title=n8n::${w.name} (${alvo ? 'atualizado' : 'criado'}${ligar ? ', ativo' : ', inativo'})`);
   } catch (e) {
     falhou.add(lido.name);
     problema(`n8n ${arq}`, e.message);
   }
 }
-// Segunda passada: liga o workflow de erro que agora existe (só a configuração muda).
+// Segunda passada: liga o workflow de erro que agora existe e põe o próprio id na chamada a si mesmo (o 24).
 for (const lido of segundaPassada) {
+  if (falhou.has(lido.name)) continue;
   try {
     const vivo = vivos.find(v => v.name === lido.name);
     const atual = await api('GET', '/workflows/' + vivo.id);
-    const settings = { ...(atual.settings || {}), errorWorkflow: resolverNomes(lido, vivos).settings.errorWorkflow };
+    const settings = { ...(atual.settings || {}) };
+    if (nomeDoErro(lido)) settings.errorWorkflow = resolverNomes(lido, vivos).settings.errorWorkflow;
+    const proprio = nomesChamados(lido).includes(lido.name);
+    const nodes = proprio ? (atual.nodes || []).map(n => {
+      const rl = n.parameters?.workflowId;
+      if (!/\.executeWorkflow$/.test(n.type || '') || !rl || rl.cachedResultName !== lido.name || rl.value) return n;
+      return { ...n, parameters: { ...n.parameters, workflowId: { ...rl, value: vivo.id, mode: 'id' } } };
+    }) : atual.nodes;
     const ativo = !!atual.active;
+    const ligar = ativo || (proprio && deveFicarLigado(lido, chamados));
     if (ativo) await api('POST', `/workflows/${vivo.id}/deactivate`).catch(() => {});
-    try { await api('PUT', `/workflows/${vivo.id}`, corpoWorkflow({ ...atual, settings })); }
-    catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; await api('PUT', `/workflows/${vivo.id}`, corpoWorkflow({ ...atual, settings }, SETTINGS_BASICAS)); }
-    if (ativo) await ativar(vivo.id, lido.name);
-    console.log(`::notice title=n8n::${lido.name}: workflow de erro ligado na segunda passada`);
+    try { await api('PUT', `/workflows/${vivo.id}`, corpoWorkflow({ ...atual, nodes, settings })); }
+    catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; await api('PUT', `/workflows/${vivo.id}`, corpoWorkflow({ ...atual, nodes, settings }, SETTINGS_BASICAS)); }
+    if (ligar) await ativar(vivo.id, lido.name);
+    console.log(`::notice title=n8n::${lido.name}: ${proprio ? 'a chamada a si mesmo e o ' : ''}workflow de erro ligados na segunda passada`);
   } catch (e) { problema(`n8n ${lido.name}`, 'segunda passada: ' + e.message); }
 }
 if (falhas) { console.log(`${falhas} problema(s) na publicação. Veja as linhas vermelhas acima.`); process.exit(1); }

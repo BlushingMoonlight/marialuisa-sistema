@@ -4,7 +4,44 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-233**.
+Próximo número livre: **DEC-234**.
+
+## DEC-233 — Como a Revisora entrou
+
+04/12/2026. As escolhas do Claude no PR 4 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
+plano e a DEC-215 não diziam como. O Jean corrige qualquer uma por PR (travado).
+- **Onde ela fica:** o workflow 24, chamado pelo 21 para **toda resposta que a IA escreve a um contato** (a conversa,
+  o retorno e o lembrete), depois do acabamento e das conferências de sempre e antes da fila. O que a IA não escreve
+  (a abertura que o Jean aprovou no lote, o recado que ele ditou) segue pela conferência da fila no 22, que é a mesma
+  parte dura do código; o "vale para todas as mensagens" do plano fica assim. A primeira mensagem à pessoa indicada,
+  que a IA escreve, também fica de fora do 24: ela vai a um lote, e o Jean a lê e aprova antes de sair.
+- **O código, sempre** (`ml.revisar_codigo`, `sql/064`), sobre a resposta inteira: as duras da fila (emoji, se dizer
+  humana, fechar ou pagar, CNPJ e CPF, nome fora do briefing, preço e desconto fora da tabela, o valor da AVX, a
+  promessa de resultado, o número sem fonte) e o opt-out; as de estilo (mais de uma pergunta, mais de 600 letras, os
+  finais de IA da lista, a pergunta repetida). No orçamento, duas perguntas curtas ainda valem como uma (trava 45). O
+  horário e o dado do Jean ficam com a fila, que já segura. A resposta honesta de quem é IA ("como assistente virtual,
+  não consigo...", DEC-007) não é final de IA.
+- **O juiz, por sorteio**: 40% das respostas que passaram no código (`ml.revisora.fracao_juiz`). É o 06 com o papel
+  revisora (a linha dela na tabela de modelos e o manual `papel_revisora`), que responde true ou false a cada uma das
+  11 regras da `ml.revisora_regras` (5 duras, 6 de estilo), num JSON fixo, com o motivo de cada não. A conversa e a
+  mensagem vão como texto de terceiro. Ele não sabe se é uma reescrita; se já foi sorteado, a reescrita volta a ele.
+  **Se o juiz falhar** (a IA fora, o teto), vale o código, e o diário marca `juiz_falhou`.
+- **A reescrita**: a Maria, pelo 06, com o mesmo pedido de antes e o que falhou (as frases fixas do código ou o motivo
+  do juiz); a reescrita ganha o acabamento do tom e volta ao 24 (ele chama a si mesmo; na primeira publicação, a
+  chamada entra com o próprio id numa segunda passada). No máximo 2; depois, nada sai, o contato fica esperando e o
+  Jean recebe o aviso `revisora_reteve`. A reescrita vazia, ou que não veio, também retém, com o aviso e o "reteve" no
+  diário. No opt-out, nada sai e ninguém reescreve, sem aviso. De volta ao 21, a resposta passa de novo pelas
+  conferências fixas (a pergunta repetida e a conversa, trava 45, o mesmo código); a reescrita que elas esvaziam, ou
+  que perdeu o "o Jean confirma" com um horário a reservar, não sai, e o Jean é avisado. Se o 24 der erro, o 21 grava
+  os campos e o estado, não manda nada e avisa.
+- **O diário** ganha a operação "revisar": cada veredito (passou, reescrever, reteve, juiz_falhou), com as regras que
+  falharam, a tentativa e se o juiz rodou, sem o texto. O 06 passa a aceitar o papel de quem chama, e a chamada do juiz entra no
+  diário como da Revisora.
+- **Travado**: o ajuste (`ml.revisora`) e as regras (`ml.revisora_regras`) só mudam por PR; o SQL novo que cita
+  qualquer um deles conta como travado no `verificar.mjs`, como a `ml.modelos` e a `ml.verba`.
+- **Os 30 casos** do `testes/papeis/revisora.json`: os 6 do PR 2 e 24 novos, reescritos a partir do que se viu na
+  madeireira e em Blumenau (vender depois de um cumprimento, o "não é comigo", a concorrente, o robô de atendimento,
+  a pergunta repetida, as duas perguntas, o final de IA), com empresas e pessoas inventadas.
 
 ## DEC-232 — Como o diário de bordo e o teto de verba entraram
 

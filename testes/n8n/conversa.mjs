@@ -58,7 +58,9 @@ caso('as regras: responder antes de perguntar, o preço primeiro, o que falta do
   assert.match(pedido, /Uma pergunta por mensagem, no máximo duas curtas \(DEC-174\)\. A ordem: primeiro o preço do que foi pedido/);
   assert.match(pedido, /Antes de dar o contato como completo, passe por tudo o que o briefing pede/);
   assert.match(pedido, /"obrigada pelo retorno" e "fico no aguardo" no máximo uma vez na conversa/);
-  assert.deepEqual(w21.connections['Conferir a conversa'].main[0].map(x => x.node), ['É retorno?']);
+  // Depois da conferência, a Revisora (o 24, DEC-233); a resposta revisada segue para ser gravada.
+  assert.deepEqual(w21.connections['Conferir a conversa'].main[0].map(x => x.node), ['Preparar a revisão']);
+  assert.deepEqual(w21.connections['Avisar a retenção?'].main.map(s => s.map(x => x.node)), [['Avisar a retenção'], ['É retorno?']]);
   assert.deepEqual(w21.connections['É retorno?'].main.map(s => s.map(x => x.node)), [['Gravar o retorno'], ['Embaralhar o número indicado']]);
   assert.deepEqual(w21.connections['Embaralhar o número indicado'].main[0].map(x => x.node), ['Gravar a resposta']);
 });

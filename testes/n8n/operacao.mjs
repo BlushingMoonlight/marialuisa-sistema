@@ -3,7 +3,7 @@
 // execuções é perigo. Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/operacao.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { resolverNomes, nomesDeVolta, trocarPorMarcador } from '../../scripts/n8n_api.mjs';
+import { resolverNomes, nomesDeVolta, trocarPorMarcador, chamaASiMesmo } from '../../scripts/n8n_api.mjs';
 import { perigos } from '../../scripts/regras_n8n.mjs';
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
@@ -22,6 +22,17 @@ caso('publicar, copiar e conferir: a cópia volta tudo para o nome, e o conferir
     fs.writeFileSync(path.join(pasta, arquivos[i]), JSON.stringify(volta, null, 2) + '\n');
   }
   execFileSync('node', ['scripts/conferir_n8n.mjs', '--pasta', pasta], { stdio: 'pipe' });
+});
+caso('o workflow que chama a si mesmo (o 24) é criado na primeira vez, e a segunda passada põe o próprio id', () => {
+  const w24 = todos.find(x => x.name.startsWith('24 '));
+  const semEle = vivos.filter(v => v.name !== w24.name);
+  assert.ok(chamaASiMesmo(w24, semEle)); assert.ok(!chamaASiMesmo(w24, vivos));
+  assert.throws(() => resolverNomes(w24, semEle), /não existe/);
+  const primeira = resolverNomes(w24, semEle, true);
+  const proprio = primeira.nodes.filter(n => n.parameters?.workflowId?.cachedResultName === w24.name);
+  assert.ok(proprio.length >= 1 && proprio.every(n => n.parameters.workflowId.value === ''));
+  assert.ok(!JSON.stringify(primeira).includes('"nome:'));
+  assert.match(fs.readFileSync('scripts/publicar_n8n.mjs', 'utf8'), /chamaASiMesmo\(lido, vivos\)/);
 });
 caso('guardar o progresso das execuções é perigo', () => {
   const w = todos.find(x => x.name.startsWith('21 '));
