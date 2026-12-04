@@ -30,4 +30,19 @@ caso('o 30 tem os textos da falha que continua, da que voltou e dos comandos dem
   assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /^Sem a falha há 6 horas, dou como resolvida .*ainda não rodou de novo/);
   assert.match(aviso('comandos_demais', '23').texto, /Passaram de 20 comandos na última hora \(23\)/);
 });
+caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
+  const v = no(w01, 'Avisar o Jean').parameters.workflowInputs.value;
+  const det = (f, banco_fora) => new Function('$', 'return ' + v.detalhe.slice(3, -2))(nome => ({
+    'Montar a falha': mk(f), 'Decidir o aviso': mk({ banco_fora }) })[nome]);
+  assert.equal(det({ workflow_nome: '21 - Conversas - Responder', tipo: 'NodeOperationError', no: 'Gravar a resposta' }, false),
+    '21 - Conversas - Responder (NodeOperationError) no nó Gravar a resposta');
+  assert.equal(det({ workflow_nome: '21 - Conversas - Responder', tipo: 'NodeOperationError', no: '' }, true),
+    '21 - Conversas - Responder (NodeOperationError e o banco não respondeu)');
+  const js = no(w30, 'Montar o aviso').parameters.jsCode;
+  const aviso = (evento, detalhe) => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) })[nome], mk({ nome: null }))[0].json;
+  assert.match(aviso('falha', '21 - Conversas - Responder (NodeOperationError) no nó Perguntar à IA (06)').texto,
+    /^Deu uma falha nova num workflow \(21 - Conversas - Responder \(NodeOperationError\) no nó Perguntar à IA \(06\)\)\./);
+  assert.match(aviso('falha_continua', '21 - Conversas - Responder (NodeOperationError) 3 vezes, no nó Usar a revisada').texto,
+    /^A falha continua \(21 - Conversas - Responder \(NodeOperationError\) 3 vezes no nó Usar a revisada\)\./);
+});
 console.log(`As falhas e os comandos: ${n} casos certos.`);
