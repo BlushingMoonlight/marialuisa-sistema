@@ -1,5 +1,6 @@
 -- Teste: a falha que continua avisa a cada 6 horas, a que não se repete há 6 horas voltou a funcionar (DEC-162), a do
--- 30 nunca avisa, e mais de 20 comandos numa hora avisam uma vez por hora (DEC-163). Dados inventados.
+-- 30 nunca avisa, e mais de 20 comandos numa hora avisam uma vez por hora (DEC-163). O aviso diz o último nó que falhou
+-- (DEC-234). Dados inventados.
 BEGIN;
 DO $t$
 DECLARE n integer;
@@ -9,8 +10,13 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos()), 'avisou a falha que acabou de abrir';
   -- Aberta há 7 horas e repetida agora: continua, com as vezes.
   UPDATE ml.falhas SET primeira_em = now() - interval '7 hours' WHERE workflow_nome LIKE '12 - %';
-  PERFORM ml.registrar_falha('12 - Comandos - Pausar missão', 'Ler', 'Erro:500');
-  ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_continua' AND v.detalhe = '12 - Comandos - Pausar missão (Erro:500) 2 vezes') = 1, 'não avisou a que continua';
+  -- A repetição guarda o último nó que falhou, e o aviso o diz (DEC-234).
+  PERFORM ml.registrar_falha('12 - Comandos - Pausar missão', 'Gravar', 'Erro:500');
+  ASSERT (SELECT no FROM ml.falhas WHERE workflow_nome LIKE '12 - %' AND resolvida_em IS NULL) = 'Gravar', 'não guardou o último nó';
+  ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_continua' AND v.detalhe = '12 - Comandos - Pausar missão (Erro:500) 2 vezes, no nó Gravar') = 1, 'não avisou a que continua, com o nó';
+  -- A repetição sem o nó não apaga o nó que já estava.
+  PERFORM ml.registrar_falha('12 - Comandos - Pausar missão', '', 'Erro:500');
+  ASSERT (SELECT no FROM ml.falhas WHERE workflow_nome LIKE '12 - %' AND resolvida_em IS NULL) = 'Gravar', 'a repetição sem nó apagou o nó';
   -- A rodada seguinte que começa um pouco antes das 6 horas cheias não pula o aviso (a folga).
   UPDATE ml.falhas SET avisada_em = now() - interval '5 hours 59 minutes 59 seconds' WHERE workflow_nome LIKE '12 - %';
   PERFORM ml.registrar_falha('12 - Comandos - Pausar missão', 'Ler', 'Erro:500');
@@ -20,7 +26,7 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos()), 'avisou de novo antes das 6 horas';
   -- Sem se repetir há 6 horas: voltou a funcionar, e sai das abertas.
   UPDATE ml.falhas SET ultima_em = now() - interval '6 hours 1 minute', avisada_em = now() - interval '6 hours 2 minutes' WHERE workflow_nome LIKE '12 - %';
-  ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou') = 1, 'não avisou que voltou';
+  ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND v.detalhe = '12 - Comandos - Pausar missão (Erro:500) no nó Ler') = 1, 'não avisou que voltou, com o nó';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '12 - %' AND resolvida_em IS NULL), 'continuou aberta';
   -- A mesma falha de novo abre uma nova (o 01 avisa como falha nova).
   ASSERT (ml.registrar_falha('12 - Comandos - Pausar missão', 'Ler', 'Erro:500')->>'nova')::boolean, 'não abriu de novo';

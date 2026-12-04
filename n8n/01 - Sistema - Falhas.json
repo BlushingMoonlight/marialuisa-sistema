@@ -123,7 +123,7 @@
           "value": {
             "evento": "={{ 'falha' }}",
             "missao_id": "={{ '' }}",
-            "detalhe": "={{ $('Montar a falha').first().json.workflow_nome + ' (' + $('Montar a falha').first().json.tipo + ($('Decidir o aviso').first().json.banco_fora ? ' e o banco não respondeu' : '') + ')' }}"
+            "detalhe": "={{ $('Montar a falha').first().json.workflow_nome + ' (' + $('Montar a falha').first().json.tipo + ($('Decidir o aviso').first().json.banco_fora ? ' e o banco não respondeu' : '') + ')' + ($('Montar a falha').first().json.no ? ' no nó ' + $('Montar a falha').first().json.no : '') }}"
           },
           "matchingColumns": [],
           "schema": [
