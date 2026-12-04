@@ -8,8 +8,6 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
   Jean no 17, a leitura do Projeto no 18); 20 a 29 Conversas; 30 a 39 Avisos; 40 a 49 Parecer; 50 a 59 Secretária (o
   lembrete no 50, o 9º comando do ADR 0009, os lembretes no 52, o "esquecer alguém" no 54, o 10º, e o "mudar a agenda de reunião" no 55, o 12º, DEC-202; DEC-038, DEC-066,
   DEC-111, DEC-142; o 51 e o 53 não voltam, porque já foram de outros workflows); 60 a 69 CRM (o "atualizar o CRM" no 60, o 11º comando, DEC-185; os
-  retornos no 61, DEC-182); 70 a 79 Empresa (a empresa de agentes: a Pesquisadora no 70 e no 71, DEC-240). Sem Google: a agenda do
-  retornos no 61, DEC-182); 70 a 79 Empresa (a empresa de agentes: a Pesquisadora no 70 e no 71, DEC-240; a Supervisora no 72 e o "liberar contato" no 73, o 13º comando, DEC-241). Sem Google: a agenda do
   retornos no 61, DEC-182); 70 a 79 Empresa (a empresa de agentes: a Pesquisadora no 70 e no 71, DEC-240; a Supervisora no 72 e o "liberar contato" no 73, o 13º comando, DEC-241; o "bora trabalhar" e o "mudar verba e meta" no 74, o 14º e o 15º, e o aviso dos freios no 75, DEC-242). Sem Google: a agenda do
   Jean só passa pelo Projeto (DEC-114).
 - **Em todo workflow** (o `scripts/conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual

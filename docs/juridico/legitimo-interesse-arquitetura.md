@@ -10,7 +10,7 @@ ainda não revista.**
 | --- | --- |
 | Operação/tratamento | Prospecção comercial de escritórios de arquitetura pelo WhatsApp, feita pela Maria Luísa para a AVX |
 | Data do teste | 03/12/2026 |
-| Atualizações | versão `2026-12-v2` (03/12/2026: sem o CNPJ, DEC-224; o parágrafo na Política, DEC-226); a `2026-12-v1` foi a primeira |
+| Atualizações | versão `2026-12-v2` (04/12/2026: sem o CNPJ, DEC-224; o parágrafo na Política, DEC-226); a `2026-12-v1` foi a primeira |
 | Preenchido por | o Claude, como proposta; revisão jurídica do Jean |
 | Dados pessoais tratados | o nome do escritório, o número comercial publicado no Google Maps, a cidade, a atividade e até 10 fatos públicos do escritório (o site, os projetos que ele mesmo publica); o escritório pode ser de um arquiteto só, por isso o número é tratado como dado pessoal |
 | Finalidade do tratamento | oferecer ao escritório a automação residencial da AVX para os projetos dos clientes dele |

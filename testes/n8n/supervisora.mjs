@@ -99,6 +99,11 @@ caso('o 17: "libera a escalada N, o que fazer" espera o "pode" e vira o 73', () 
   assert.deepEqual(liga(w17, 'Rodar o 73 (Liberar contato)'), ['Ver o resultado']);
   assert.match(no(w17, 'Ver o resultado').parameters.options.queryReplacement, /'73': 'liberar_contato'/);
 });
+caso('o 17: todo $(...) do código cita um nó que existe (o "Contar ao Jean" lê o "Rodar o 73 (Liberar contato)")', () => {
+  const nomes = new Set(w17.nodes.map(n => n.name));
+  for (const n of w17.nodes) for (const m of JSON.stringify(n.parameters || {}).matchAll(/\$\('([^']+)'\)/g)) assert.ok(nomes.has(m[1]), n.name + ' cita ' + m[1]);
+});
+
 caso('o 73: o 13º comando, no MCP, libera só pelo banco e chama o 21 para responder', () => {
   assert.equal(w73.settings.availableInMCP, true);
   assert.equal(no(w73, 'Receber o comando').parameters.path, 'caminho-guardado-no-bitwarden');

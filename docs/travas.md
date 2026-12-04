@@ -233,8 +233,6 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16, o 19, o 50, o 54, o 55, o 60 e o 73 (os 13 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
-o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-241; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 workflows 10 a 16, o 19, o 50, o 54, o 55, o 60, o 73 e o 74 (os 15 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
 o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-241; o 74, "pausar e retomar o bora trabalhar" e "mudar verba e meta", DEC-242; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
