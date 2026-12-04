@@ -526,7 +526,7 @@ disse com quem eram as propostas comerciais e passou o número da pessoa, e ela 
   não saiu (retida ou descartada) não sai sozinha; na iniciativa dela, se a pessoa responder à primeira, ou se a
   primeira saiu há mais de 2 horas, a segunda fica de fora. Na fila, a parte cuja primeira já saiu vem na frente,
   para não ficar atrás das aberturas que esperam o ritmo.
-- **A abertura da prospecção em duas:** quando a abertura a frio tem quebra de linha, ela sai em duas mensagens, a
+- **A abertura da prospecção em duas** (substituída pela DEC-234: a abertura sai inteira, num balão só)**:** quando a abertura a frio tem quebra de linha, ela sai em duas mensagens, a
   apresentação (a primeira linha) e o resto, com o intervalo de pessoa entre elas (`ml.separar_abertura`). A abertura
   numa linha só sai inteira. A segunda parte não conta no ritmo nem espera a janela: ela continua a primeira.
 - **O que não sai na janela:** a abertura que não coube na janela de hoje já fica na fila e sai no começo da próxima
