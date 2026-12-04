@@ -1,0 +1,55 @@
+// Teste: a cerca e os freios nos workflows (DEC-210, DEC-211, DEC-242; travas 60 e 61). O 74 é um comando da lista
+// fechada (no MCP), passa só os campos que o banco confere e roda a ml.bora_trabalhar; o 75 só lê os freios e avisa
+// pelo 30, que diz a frente, o motivo e como retomar, sem dois-pontos.
+// Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/cerca.mjs
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
+const no = (w, nome) => { const x = w.nodes.find(y => y.name === nome); assert.ok(x, 'sem o nó ' + nome); return x; };
+const liga = (w, de, saida = 0) => ((w.connections[de] || {}).main || [])[saida]?.map(c => c.node) || [];
+const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], isExecuted: true });
+const rodar = (w, nome, nos, entrada) => new Function('$', '$input', no(w, nome).parameters.jsCode)(
+  n => nos[n] || { isExecuted: false, first: () => ({ json: {} }), all: () => [] }, entrada || mk({}));
+let n = 0;
+const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
+const w74 = ler('74 - Empresa - Bora trabalhar'), w75 = ler('75 - Empresa - Avisar os freios'), w30 = ler('30 - Avisos - Avisar o Jean');
+
+caso('o 74: no MCP, o pedido só com o que o banco confere, e a regra no banco', () => {
+  assert.equal(w74.settings.availableInMCP, true);
+  assert.deepEqual(liga(w74, 'Receber o comando'), ['Preparar o pedido']);
+  assert.deepEqual(liga(w74, 'Preparar o pedido'), ['Rodar o comando']);
+  assert.match(no(w74, 'Rodar o comando').parameters.query, /^SELECT ml\.bora_trabalhar\(\$1::jsonb\) AS r;$/);
+  const pedir = b => JSON.parse(rodar(w74, 'Preparar o pedido', {}, mk({ body: b }))[0].json.pedido);
+  const p = pedir({ acao: 'ligar', extra: 'sai', cerca: { frentes: [{ negocio: 'rxsync', nicho: 'clinicas', cidade: 'Cidade Exemplo', x: 1 }],
+    verba_mes: 100, teto_dia: 10, janela: { inicio: '09:00', fim: '18:00', dias: [1, 2, 'x'] },
+    aberturas: { rxsync: ['Boa tarde! Quem cuida das mensagens?'], outro: ['sai'] }, ferramenta: 'sai' } });
+  assert.deepEqual(Object.keys(p), ['acao', 'cerca']);
+  assert.deepEqual(p.cerca.frentes, [{ negocio: 'rxsync', nicho: 'clinicas', cidade: 'Cidade Exemplo' }]);
+  assert.deepEqual(p.cerca.janela, { inicio: '09:00', fim: '18:00', dias: [1, 2] });
+  assert.deepEqual(Object.keys(p.cerca.aberturas), ['rxsync']);
+  assert.equal(p.cerca.verba_mes, '100');
+  assert.deepEqual(pedir({ acao: 'retomar_frente', frente: 3 }), { acao: 'retomar_frente', frente: '3' });
+  assert.deepEqual(pedir({ acao: 'mudar_verba_meta', verba_mes: 80, amostra_minima: '' }), { acao: 'mudar_verba_meta', verba_mes: '80' });
+  assert.deepEqual(pedir({ acao: 'pausar', cerca: {} }), { acao: 'pausar' });
+  assert.doesNotMatch(JSON.stringify(w74), /22 - Conversas|evolution|Evolution/);
+});
+caso('o 75: a cada minuto, só lê os freios e avisa pelo 30, fora do MCP', () => {
+  assert.equal(w75.settings.availableInMCP, false);
+  assert.deepEqual(liga(w75, 'A cada minuto'), ['Ler os freios']);
+  assert.match(no(w75, 'Ler os freios').parameters.query, /ml\.freios_a_avisar\(\)/);
+  assert.deepEqual(liga(w75, 'Algum freio?'), ['Avisar o Jean (30)']);
+  assert.deepEqual(liga(w75, 'Algum freio?', 1), []);
+  const av = no(w75, 'Avisar o Jean (30)').parameters;
+  assert.equal(av.workflowId.value, 'nome:30 - Avisos - Avisar o Jean');
+  assert.equal(av.workflowInputs.value.evento, "={{ 'freio' }}");
+});
+caso('o 30: o freio diz a frente, o motivo e como retomar, sem dois-pontos', () => {
+  const js = no(w30, 'Montar o aviso').parameters.jsCode;
+  const aviso = e => new Function('$', '$input', js)(nome => (nome === 'Receber o aviso' ? mk(e) : mk({ nome: '' })), mk({ nome: '' }))[0].json;
+  const r = aviso({ evento: 'freio', missao_id: '', detalhe: 'frente 3 rxsync clinicas (pedidos_para_sair)' });
+  assert.match(r.texto, /A frente 3 \(clínicas, RXSync\) parou por 3 pedidos para sair/);
+  assert.match(r.texto, /retomar a frente 3/);
+  assert.doesNotMatch(r.texto, /:/);
+  const q = aviso({ evento: 'freio', missao_id: '', detalhe: 'frente 4 avx arquitetura (numero_fora)' });
+  assert.match(q.texto, /o meu número caiu/);
+});
+console.log(`A cerca e os freios: ${n} casos certos.`);

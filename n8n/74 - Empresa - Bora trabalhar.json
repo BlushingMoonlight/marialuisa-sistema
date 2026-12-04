@@ -1,0 +1,107 @@
+{
+  "name": "74 - Empresa - Bora trabalhar",
+  "active": true,
+  "nodes": [
+    {
+      "id": "839d7e1c-e8d1-5341-927d-1526f4404553",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -260
+      ],
+      "parameters": {
+        "content": "## Bora trabalhar (comando 74)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (os comandos \"pausar e retomar o bora trabalhar\" e \"mudar verba e meta\" da lista fechada do ADR 0009; DEC-210, DEC-211, DEC-242). Uma ação por vez:\n\n- **ligar:** a cerca que o Projeto montou e o Jean aprovou: as frentes (o negócio, o nicho com o teste de legítimo interesse e a cidade), a verba do mês e o teto do dia (dentro dos R$ 150 e dos R$ 15), a janela e as aberturas aprovadas de cada negócio (de 1 a 3, cada uma com 1 a 3 linhas e uma pergunta, sem citar a IA nem o Jean);\n- **pausar** e **retomar:** a empresa inteira (o \"parar tudo\" também pausa);\n- **retomar_frente:** a frente que um freio parou (trava 61: só o Jean solta);\n- **mudar_verba_meta:** a verba do mês, o teto do dia, a amostra mínima e a meta de cada frente (DEC-222).\n\nA ml.bora_trabalhar confere tudo no banco e recusa com um motivo fixo; nunca manda mensagem. O resultado fica nos últimos comandos, e a cerca, as frentes e os freios aparecem na \"Ler estado\".",
+        "height": 520,
+        "width": 560
+      }
+    },
+    {
+      "id": "666446e2-e1c4-5714-a598-3ffd794f02b1",
+      "name": "Receber o comando",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      },
+      "webhookId": "4b01788b-72ef-5ab2-b4a7-7dfe58cfc4a7"
+    },
+    {
+      "id": "1838d307-e3fb-5b49-bb4e-f3f244d5e980",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco: é a ml.bora_trabalhar que diz se vale (DEC-210, DEC-242).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : (typeof v === 'number' ? String(v).slice(0, n) : ''));\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst p = { acao: texto(b.acao, 20) };\nif (p.acao === 'ligar') {\n  const c = (b.cerca && typeof b.cerca === 'object' && !Array.isArray(b.cerca)) ? b.cerca : {};\n  const ab = (c.aberturas && typeof c.aberturas === 'object' && !Array.isArray(c.aberturas)) ? c.aberturas : {};\n  const janela = (c.janela && typeof c.janela === 'object' && !Array.isArray(c.janela)) ? c.janela : {};\n  p.cerca = {\n    frentes: (Array.isArray(c.frentes) ? c.frentes : []).slice(0, 11)\n      .map(f => (f && typeof f === 'object' ? { negocio: texto(f.negocio, 10), nicho: texto(f.nicho, 40), cidade: texto(f.cidade, 80) } : {})),\n    verba_mes: texto(c.verba_mes, 8), teto_dia: texto(c.teto_dia, 8),\n    janela: { inicio: texto(janela.inicio, 5), fim: texto(janela.fim, 5),\n      ...(Array.isArray(janela.dias) ? { dias: janela.dias.slice(0, 7).map(d => Number(d)).filter(Number.isInteger) } : {}) },\n    aberturas: {},\n  };\n  for (const neg of ['avx', 'rxsync']) {\n    if (Array.isArray(ab[neg])) p.cerca.aberturas[neg] = ab[neg].slice(0, 4).map(t => (typeof t === 'string' ? t.slice(0, 400) : ''));\n  }\n} else if (p.acao === 'retomar_frente') {\n  p.frente = texto(b.frente, 18);\n} else if (p.acao === 'mudar_verba_meta') {\n  for (const k of ['verba_mes', 'teto_dia', 'amostra_minima', 'resultados_meta']) if (b[k] !== undefined && b[k] !== '') p[k] = texto(b[k], 8);\n}\nreturn [{ json: { pedido: JSON.stringify(p) } }];\n"
+      }
+    },
+    {
+      "id": "3fdb0799-80ab-57e4-a465-e987d3fd7cd4",
+      "name": "Rodar o comando",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.bora_trabalhar($1::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "Rodar o comando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  }
+}

@@ -4,7 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-242**.
+Próximo número livre: **DEC-243**.
+
+## DEC-242 — Como a cerca e os freios entraram
+
+04/12/2026. As escolhas do Claude na primeira parte do PR 7 da ordem da empresa de agentes (`docs/fluxo/empresa.md`,
+seção 11), onde o plano e as DEC-209 a DEC-211 e DEC-222 não diziam como. O Jean corrige qualquer uma por PR (travado).
+- **O PR 7 em três partes**, para cada uma ser pequena e ter o seu revisor: a cerca e os freios (esta); a Diretora, o
+  plano da semana, o "aprovar plano" e o "vetar plano", o trabalho do dia e o link da RXSync; e o "trocar modelo".
+- **A cerca é uma linha só no banco** (`ml.cerca`, `sql/071`), gravada só pelo comando, com a aprovação do Jean no app:
+  as frentes (cada nicho com o seu teste de legítimo interesse, DEC-218, numa cidade), a verba do mês e o teto do dia
+  da empresa (dentro dos R$ 150 e dos R$ 15 da `ml.verba`, que continuam cortando tudo; o corte pela verba da cerca
+  entra com o trabalho do dia, na 2ª parte), a janela e de 1 a 3 aberturas por negócio. A abertura passa por uma
+  conferência fixa (1 a 3 linhas, uma pergunta, sem emoji nem os símbolos que o WhatsApp mostra como emoji, sem link,
+  sem a IA nem o Jean, DEC-214); a Revisora confere de novo na saída. A cerca nova substitui a anterior; a frente que
+  saiu fica "fora" (a mesma cidade com outra maiúscula é a mesma frente). Com o número fora, a cerca não liga.
+- **Nenhuma missão da empresa anda sem a cerca** (trava 60): um gatilho deixa a missão da empresa pausada enquanto a
+  cerca não está ligada, a frente dela não está ativa ou o "parar tudo" está ligado; e a porta de saída (a
+  `ml.reservar_envio`) segura a mensagem da missão da empresa sem a frente trabalhando, em qualquer estado da missão
+  (o retorno e a resposta depois da missão também), menos o recado do Jean. O 12 não pausa, retoma nem encerra a
+  missão da empresa, e ela não tem parecer (o 14 recusa): segue só a cerca e as frentes.
+- **O "bora trabalhar"** (o workflow 74): ligar (gravar a cerca), pausar, retomar e retomar uma frente; o "parar
+  tudo" pausa a cerca, e desligá-lo não a religa (o Jean manda retomar). **O "mudar verba e meta"** é a mesma porta:
+  a verba do mês, o teto do dia e a meta, que é a barra da DEC-222 (a amostra mínima, de 20 a 200 contatos, e os
+  resultados a cada amostra, de 1 a 20). Os 3 pedidos para sair ficam fixos: são o freio.
+- **Os freios são conta do banco** (trava 61): o 3º pedido para sair entre os últimos 50 contatos da frente que
+  receberam mensagem para a frente na hora (gatilho na `ml.bloqueios`); o número fora do ar com a cerca ligada para
+  todas (gatilho na `ml.estado_geral`; Q-115). As missões da frente pausam, o 75 avisa o Jean no minuto seguinte, e só
+  o "retoma a frente N" do 74 solta, com o número no ar; os pedidos de antes da volta não contam de novo, e a mesma
+  pessoa conta uma vez. Retomar a cerca não solta freio, nem duas cercas seguidas: a freada que sai da cerca guarda o
+  freio e volta freada. A cerca e os freios ficam na conferência do travado (o `verificar.mjs` e o `travados.json`).
+- **A "Ler estado"** mostra a cerca, as frentes, os freios, a frente e o motivo da pausa de cada missão e as escaladas
+  que esperam o Jean (sem a frase, que fica no "ver" do 73), sem nova função para o usuário de leitura.
 
 ## DEC-241 — Como a Supervisora e as escaladas entraram
 

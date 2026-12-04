@@ -30,10 +30,10 @@ escrita). O que muda:
 - **Não há tela própria.** A "interface" é a conversa no Projeto e as mensagens no WhatsApp; o fluxograma conta as
   mensagens do Jean no Projeto no lugar dos toques. A exceção é o painel de TV (DEC-219): só para olhar, sem nada para
   tocar, lendo só os totais (trava 70); o ADR 0004 muda pelo orquestrador antes do PR dele.
-- **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada: os 13
+- **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada: os 15
   comandos (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos, "Números que ela não
-  responde", mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião, atualizar o CRM e liberar contato; DEC-028, DEC-060, DEC-094,
-  DEC-111, DEC-114, DEC-142, DEC-185, DEC-202, DEC-227), nos workflows 10 a 16, 19, 50, 54, 55, 60 e 73, os
+  responde", mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião, atualizar o CRM, liberar contato, pausar e retomar o "bora trabalhar" e mudar verba e meta; DEC-028, DEC-060, DEC-094,
+  DEC-111, DEC-114, DEC-142, DEC-185, DEC-202, DEC-227, DEC-242), nos workflows 10 a 16, 19, 50, 54, 55, 60, 73 e 74, os
   únicos com "Available in MCP". O conector "n8n Maria Luísa" não mostra cada comando pelo nome: tem as ferramentas
   gerais do n8n, e os comandos passam pelo `execute_workflow`. E a leitura do Projeto, o
   workflow 18, num conector só de leitura (DEC-066). A lista só muda por PR. **As ferramentas de escrita do conector ficam desligadas** nas permissões do app do Claude (criar, editar,
@@ -61,8 +61,9 @@ escrita). O que muda:
   a Revisora e a Analista só entregam dados, planos e vereditos, e **só a Maria fala com fora**. Cada papel se define
   pelo que não pode fazer; o n8n executa depois de conferir com a cerca; o que está travado (a régua, as travas, a
   Revisora, os conjuntos de teste, o que a Analista muda, os freios) só muda por PR, e o PR diz isso no título. Os
-  comandos novos (trocar modelo, aprovar e vetar o plano, mudar a verba e a meta, pausar e retomar o "bora trabalhar")
-  só entram na lista fechada depois de o orquestrador mudar o ADR 0009.
+  comandos novos já estão no ADR 0009: o "bora trabalhar" (ligar, pausar, retomar, retomar uma frente) e o "mudar
+  verba e meta" entraram no 74 (DEC-242); o "aprovar plano", o "vetar plano" e o "trocar modelo" entram com a
+  Diretora e a troca de modelo (o resto do PR 7).
 - **Sem o conector do GitHub no Projeto dela** (DEC-019): os fatos dos negócios do Jean entram no manual por PR,
   copiados dos repositórios.
 

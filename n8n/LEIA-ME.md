@@ -4,11 +4,11 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
 `settings`). Para quem muda um workflow e para o revisor.
 
 - Nome do workflow: `NN - Área - Nome`, e o arquivo com o mesmo nome. Nós em português, começando pelo que fazem.
-- As faixas: 00 a 09 Sistema; 10 a 19 Comandos (8 dos 13 comandos do ADR 0009 nos 10 a 16 e no 19, as ordens do
+- As faixas: 00 a 09 Sistema; 10 a 19 Comandos (8 dos 15 comandos do ADR 0009 nos 10 a 16 e no 19, as ordens do
   Jean no 17, a leitura do Projeto no 18); 20 a 29 Conversas; 30 a 39 Avisos; 40 a 49 Parecer; 50 a 59 Secretária (o
   lembrete no 50, o 9º comando do ADR 0009, os lembretes no 52, o "esquecer alguém" no 54, o 10º, e o "mudar a agenda de reunião" no 55, o 12º, DEC-202; DEC-038, DEC-066,
   DEC-111, DEC-142; o 51 e o 53 não voltam, porque já foram de outros workflows); 60 a 69 CRM (o "atualizar o CRM" no 60, o 11º comando, DEC-185; os
-  retornos no 61, DEC-182); 70 a 79 Empresa (a empresa de agentes: a Pesquisadora no 70 e no 71, DEC-240; a Supervisora no 72 e o "liberar contato" no 73, o 13º comando, DEC-241). Sem Google: a agenda do
+  retornos no 61, DEC-182); 70 a 79 Empresa (a empresa de agentes: a Pesquisadora no 70 e no 71, DEC-240; a Supervisora no 72 e o "liberar contato" no 73, o 13º comando, DEC-241; o "bora trabalhar" e o "mudar verba e meta" no 74, o 14º e o 15º, e o aviso dos freios no 75, DEC-242). Sem Google: a agenda do
   Jean só passa pelo Projeto (DEC-114).
 - **Em todo workflow** (o `scripts/conferir_n8n.mjs` cobra): "não guardar execuções" no sucesso, no erro e no manual
   (trava 14), o fuso de Brasília, o 01 como workflow de erro (menos no próprio 01), "Available in MCP" só nos 10 a 16,
@@ -128,3 +128,5 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 | 71 - Empresa - Ler as pesquisas | De 15 em 15 minutos | `ml.limpar_leads` (o lead de 90 dias, a ficha vencida, a busca de 7 dias); lê os lotes do Batch que terminaram; `ml.fechar_lote_pesquisa` grava as fichas e o custo pela metade do preço no diário (DEC-205, DEC-240, trava 65); o lote de mais de 25 horas expira |
 | 72 - Empresa - Supervisionar | Chamado pelo 21, numa missão da empresa, quando a `ml.supervisao` não deixa seguir | A Supervisora (DEC-205, DEC-241, travas 59 e 69): na exceção, o 06 no papel dela, sem ferramenta, com a conversa num bloco de terceiro; `ml.decidir_supervisao` confere a resposta (fora das 3 saídas, escalar; os casos do Jean sempre escalam); pausar e escalar pausam o contato e chamam o 30 ("escalada" ou "contato_pausado", com o número). Devolve ao 21 só o caminho e a orientação |
 | 73 - Empresa - Liberar contato | Webhook (caminho guardado; o caminho novo sai no primeiro Merge), pelo `execute_workflow` do Projeto, e o 17, com a ordem confirmada | O 13º comando (DEC-227, DEC-241): "ver" (`ml.escaladas_esperando`, a frase com a marca de texto de terceiro) e "liberar" (`ml.liberar_contato`: só aquele contato, a orientação do Jean uma vez); depois de liberar, chama o 21 para responder |
+| 74 - Empresa - Bora trabalhar | Webhook (caminho guardado; o caminho novo sai no primeiro Merge), pelo `execute_workflow` do Projeto | O 14º e o 15º comando (DEC-210, DEC-211, DEC-242, travas 60 e 61): `ml.bora_trabalhar` liga a cerca que o Jean aprovou (as frentes com o teste de legítimo interesse, a verba e o teto do dia dentro dos tetos, a janela e as aberturas), pausa, retoma, retoma uma frente freada e muda a verba e a meta; nunca manda mensagem |
+| 75 - Empresa - Avisar os freios | A cada minuto | `ml.freios_a_avisar`: as frentes que um freio parou (3 pedidos para sair entre os últimos 50 contatos, ou o número fora com a cerca ligada; os gatilhos do `sql/071`) e que o Jean ainda não sabe; o 30 avisa na hora ("freio") |

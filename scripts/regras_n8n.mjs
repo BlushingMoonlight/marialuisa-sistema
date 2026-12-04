@@ -42,10 +42,10 @@ export function perigos(w) {
   const out = [];
   const num = numero(w);
   const s = w.settings || {};
-  // Só os 13 comandos ficam "Available in MCP": os 10 a 16, o 19 ("mudar janela"), o 50 ("lembrete"), o 54 ("esquecer
-  // alguém"), o 55 ("mudar a agenda de reunião"), o 60 ("atualizar o CRM") e o 73 ("liberar contato", DEC-227), os da lista fechada do ADR 0009 (trava 15,
+  // Só os 15 comandos ficam "Available in MCP": os 10 a 16, o 19 ("mudar janela"), o 50 ("lembrete"), o 54 ("esquecer
+  // alguém"), o 55 ("mudar a agenda de reunião"), o 60 ("atualizar o CRM"), o 73 ("liberar contato", DEC-227) e o 74 ("bora trabalhar" e "mudar verba e meta", DEC-242), os da lista fechada do ADR 0009 (trava 15,
   // DEC-094, DEC-111, DEC-142, DEC-185, DEC-202; o 51, "confirmar marcação", saiu com a DEC-114).
-  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19 || num === 50 || num === 54 || num === 55 || num === 60 || num === 73)) out.push('"Available in MCP" fora dos 10 a 16, do 19, do 50, do 54, do 55, do 60 e do 73 (trava 15)');
+  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19 || num === 50 || num === 54 || num === 55 || num === 60 || num === 73 || num === 74)) out.push('"Available in MCP" fora dos 10 a 16, do 19, do 50, do 54, do 55, do 60, do 73 e do 74 (trava 15)');
   // Guardar execuções põe no n8n o que passou por elas (o texto das conversas, os números): o vigia desliga
   // (trava 14, DEC-080).
   // Só o valor que está lá e não é o "não guardar": a ausência no vivo é conferida no git (conferir_n8n.mjs).

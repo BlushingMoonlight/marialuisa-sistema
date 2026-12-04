@@ -332,9 +332,9 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
       catch (e) { erro('scripts/travados.json', `não deu para comparar com a base do PR (${String(e.message).split('\n')[0]})`); }
       // O SQL novo que mexe na tabela de modelos também é travado: a troca de modelo só vale com o conjunto de testes
       // do papel (trava 63), e o PR traz o resultado. O que mexe no teto de verba (ml.verba, um freio, DEC-232) ou no ajuste e nas regras da
-      // Revisora (ml.revisora, ml.revisora_regras, DEC-233) também.
+      // Revisora (ml.revisora, ml.revisora_regras, DEC-233) também, e o que mexe na cerca e nos freios (DEC-242).
       const travados = mudados.filter((m) => caminhos.some((c) => (c.endsWith('/') ? m.startsWith(c) : m === c))
-        || (/^sql\/[0-9]{3}_[a-z0-9_]+\.sql$/.test(m) && fs.existsSync(path.join(RAIZ, m)) && /ml\.(modelos|verba|revisora|revisora_regras)\b/.test(ler(m))));
+        || (/^sql\/[0-9]{3}_[a-z0-9_]+\.sql$/.test(m) && fs.existsSync(path.join(RAIZ, m)) && /ml\.(modelos|verba|revisora|revisora_regras|cerca|frentes|frear_frente|pedidos_para_sair_da_frente|freio_por_saida|freio_do_estado_geral|missoes_da_cerca|frente_trabalha|abertura_vale|bora_trabalhar)\b/.test(ler(m))));
       const titulo = process.env.PR_TITULO || '';
       if (travados.length && !(/(?<!\p{L})travado(?!\p{L})/iu.test(titulo) && !/n[aã]o\s+travado/iu.test(titulo))) {
         erro('scripts/travados.json', `o PR muda o que está travado (${travados.join(', ')}) e o título não diz "travado" (trava 67)`);
