@@ -4,7 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-231**.
+Próximo número livre: **DEC-232**.
+
+## DEC-231 — Como a tabela de modelos, os manuais dos papéis, os conjuntos de teste e o travado entraram
+
+04/12/2026. As escolhas do Claude no PR 2 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
+plano não dizia como. O Jean corrige qualquer uma por PR.
+- **A tabela de modelos** (DEC-205) é a `ml.modelos` (`sql/062`): uma linha por papel, com a empresa, o modelo, a
+  reserva da OpenAI (obrigatória no papel da Anthropic, vazia no da OpenAI), o esforço e o Batch. O modelo que não
+  tem preço na `ml.ia_config`, ou que é da empresa errada, não entra (sem o preço, o gasto não seria somado e o teto
+  não cortaria, trava 62). O preço do Opus 5.5 entrou no mesmo SQL. Os modelos de partida são os da DEC-205; a
+  reserva é a OpenAI do mesmo porte, como a DEC-069 já fazia (o Opus e o Sonnet com o `gpt-6.2-sol`, o Haiku com o
+  `gpt-6-luna`).
+- **O 06 lê a linha da Maria** (`ml.modelo_do_papel('maria')`): o modelo sai do arquivo do workflow. Se a linha disser
+  OpenAI, a OpenAI responde sempre; sem a linha, o 06 para e abre a falha. Os outros papéis leem a mesma tabela quando
+  forem construídos.
+- **Os manuais dos papéis** ficam em `manuais/papeis/`, um por papel, publicados no Merge como `papel_<papel>`, ao lado
+  dos manuais das missões, que continuam (o da Maria fica por cima deles). Cada um tem a seção "O que você nunca faz"
+  (a regra de ouro); só o da Maria, a única que fala com fora, tem a "pessoa ou robô". O `verificar.mjs` confere.
+- **Os conjuntos de teste** ficam em `testes/papeis/`, um por papel, com 6 casos inventados cada, em JSON, e o que a
+  saída precisa cumprir conferido por código, sem IA (a lista das conferências em `testes/papeis/LEIA-ME.md`). Quem
+  roda é o n8n, na troca de modelo e antes de uma mudança da Analista; a CI só confere o formato. A Revisora ganha os
+  cerca de 30 casos no PR 4.
+- **O travado** (trava 67): a lista é o `scripts/travados.json`: as travas, o fluxo da empresa, os manuais da
+  Diretora, da Supervisora, da Revisora e da Analista, os conjuntos de teste e a própria lista. A Supervisora entrou
+  porque guarda o que sempre vai ao Jean. Na Action "Verificar", o PR que muda um desses caminhos sem "travado" no
+  título não passa; a Action roda de novo quando o título muda.
 
 ## DEC-230 — Na prospecção: o cumprimento, o "não é comigo" e a concorrente
 

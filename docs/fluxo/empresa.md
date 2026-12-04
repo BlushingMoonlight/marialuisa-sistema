@@ -229,7 +229,7 @@ pode mudar e os freios.
 | --- | --- |
 | 1 | as DEC-204 a DEC-220, este fluxo, as travas 58 a 70, os testes de legítimo interesse, as questões |
 | 1b | no `saas-standards`, pelo orquestrador: o ADR 0009 (os comandos novos, a cerca, a OpenAI trocável, a leitura do painel), o ADR 0004, o inventário e o BACKLOG |
-| 2 | os 6 manuais, a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` |
+| 2 | os 6 manuais, a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` (concluído, DEC-231) |
 | 3 | o diário de bordo (SQL, totais, o registro em cada workflow) e o teto de verba |
 | 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens |
 | 5 | a Pesquisadora |

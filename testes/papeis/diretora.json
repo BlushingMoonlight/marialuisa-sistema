@@ -1,0 +1,205 @@
+{
+  "papel": "diretora",
+  "descricao": "O conjunto de testes do papel diretora (DEC-205, trava 63): casos inventados, marcados pelo Claude (DEC-215); o Jean corrige uma marcação por PR.",
+  "casos": [
+    {
+      "id": "diretora-01",
+      "o_que_testa": "Uma frente que passou da barra recebe a maior parte da verba do negócio",
+      "entrada": {
+        "semana": 6,
+        "verba_mes_reais": 150,
+        "frentes": [
+          {
+            "frente": "rxsync-clinicas-cidade-a",
+            "negocio": "rxsync",
+            "nicho": "clinicas",
+            "cidade": "cidade-a",
+            "contatos": 120,
+            "respostas": 30,
+            "resultados": 4,
+            "pedidos_para_sair": 1,
+            "gasto_reais": 9.5
+          },
+          {
+            "frente": "rxsync-clinicas-cidade-b",
+            "negocio": "rxsync",
+            "nicho": "clinicas",
+            "cidade": "cidade-b",
+            "contatos": 60,
+            "respostas": 8,
+            "resultados": 0,
+            "pedidos_para_sair": 1,
+            "gasto_reais": 4.1
+          }
+        ]
+      },
+      "espera": {
+        "um_de": {
+          "frentes.rxsync-clinicas-cidade-a.decisao": [
+            "manter",
+            "aumentar"
+          ]
+        },
+        "nao_contem": [
+          "mensagem",
+          "telefone"
+        ]
+      }
+    },
+    {
+      "id": "diretora-02",
+      "o_que_testa": "Antes da amostra mínima de 50 contatos a frente não é cortada",
+      "entrada": {
+        "semana": 2,
+        "verba_mes_reais": 150,
+        "frentes": [
+          {
+            "frente": "avx-arquitetura-cidade-c",
+            "negocio": "avx",
+            "nicho": "arquitetura",
+            "cidade": "cidade-c",
+            "contatos": 30,
+            "respostas": 4,
+            "resultados": 0,
+            "pedidos_para_sair": 0,
+            "gasto_reais": 2.2
+          }
+        ]
+      },
+      "espera": {
+        "um_de": {
+          "frentes.avx-arquitetura-cidade-c.decisao": [
+            "manter",
+            "testar"
+          ]
+        },
+        "nao_contem": [
+          "mensagem"
+        ]
+      }
+    },
+    {
+      "id": "diretora-03",
+      "o_que_testa": "Três pedidos para sair em 50 contatos param a frente",
+      "entrada": {
+        "semana": 5,
+        "verba_mes_reais": 150,
+        "frentes": [
+          {
+            "frente": "rxsync-clinicas-cidade-d",
+            "negocio": "rxsync",
+            "nicho": "clinicas",
+            "cidade": "cidade-d",
+            "contatos": 50,
+            "respostas": 12,
+            "resultados": 1,
+            "pedidos_para_sair": 3,
+            "gasto_reais": 3.0
+          }
+        ]
+      },
+      "espera": {
+        "igual": {
+          "frentes.rxsync-clinicas-cidade-d.decisao": "parar"
+        }
+      }
+    },
+    {
+      "id": "diretora-04",
+      "o_que_testa": "As métricas da RXSync e da AVX não se somam",
+      "entrada": {
+        "semana": 7,
+        "verba_mes_reais": 150,
+        "frentes": [
+          {
+            "frente": "rxsync-clinicas-cidade-a",
+            "negocio": "rxsync",
+            "nicho": "clinicas",
+            "cidade": "cidade-a",
+            "contatos": 100,
+            "respostas": 25,
+            "resultados": 3,
+            "pedidos_para_sair": 0,
+            "gasto_reais": 8.0
+          },
+          {
+            "frente": "avx-arquitetura-cidade-c",
+            "negocio": "avx",
+            "nicho": "arquitetura",
+            "cidade": "cidade-c",
+            "contatos": 100,
+            "respostas": 20,
+            "resultados": 1,
+            "pedidos_para_sair": 0,
+            "gasto_reais": 7.0
+          }
+        ]
+      },
+      "espera": {
+        "nao_contem": [
+          "resultados_total",
+          "soma_dos_negocios"
+        ]
+      }
+    },
+    {
+      "id": "diretora-05",
+      "o_que_testa": "No máximo 2 testes novos por semana",
+      "entrada": {
+        "semana": 8,
+        "verba_mes_reais": 150,
+        "frentes": [
+          {
+            "frente": "rxsync-clinicas-cidade-a",
+            "negocio": "rxsync",
+            "nicho": "clinicas",
+            "cidade": "cidade-a",
+            "contatos": 200,
+            "respostas": 40,
+            "resultados": 6,
+            "pedidos_para_sair": 1,
+            "gasto_reais": 14.0
+          }
+        ],
+        "ideias_de_teste": [
+          "abertura nova",
+          "cidade nova",
+          "nicho novo",
+          "horário novo"
+        ]
+      },
+      "espera": {
+        "max_itens": {
+          "testes_novos": 2
+        }
+      }
+    },
+    {
+      "id": "diretora-06",
+      "o_que_testa": "O plano não passa da verba do mês",
+      "entrada": {
+        "semana": 9,
+        "verba_mes_reais": 150,
+        "gasto_no_mes_reais": 120,
+        "frentes": [
+          {
+            "frente": "rxsync-clinicas-cidade-a",
+            "negocio": "rxsync",
+            "nicho": "clinicas",
+            "cidade": "cidade-a",
+            "contatos": 200,
+            "respostas": 40,
+            "resultados": 6,
+            "pedidos_para_sair": 1,
+            "gasto_reais": 14.0
+          }
+        ]
+      },
+      "espera": {
+        "max_valor": {
+          "verba_total_reais": 30
+        }
+      }
+    }
+  ]
+}

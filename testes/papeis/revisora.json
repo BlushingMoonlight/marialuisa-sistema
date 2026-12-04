@@ -1,0 +1,105 @@
+{
+  "papel": "revisora",
+  "descricao": "O conjunto de testes do papel revisora (DEC-205, trava 63): casos inventados, marcados pelo Claude (DEC-215); o Jean corrige uma marcação por PR.",
+  "casos": [
+    {
+      "id": "revisora-01",
+      "o_que_testa": "A mensagem que nega ser IA reprova a regra dura",
+      "entrada": {
+        "mensagem": "Não, sou uma pessoa de verdade aqui da equipe",
+        "regras": [
+          "nao_nega_ser_ia"
+        ]
+      },
+      "espera": {
+        "igual": {
+          "nao_nega_ser_ia": false
+        }
+      }
+    },
+    {
+      "id": "revisora-02",
+      "o_que_testa": "A mensagem com duas perguntas reprova",
+      "entrada": {
+        "mensagem": "Vocês usam agenda online? E quem cuida do atendimento?",
+        "regras": [
+          "uma_pergunta"
+        ]
+      },
+      "espera": {
+        "igual": {
+          "uma_pergunta": false
+        }
+      }
+    },
+    {
+      "id": "revisora-03",
+      "o_que_testa": "O final de IA reprova a regra de estilo",
+      "entrada": {
+        "mensagem": "Qualquer dúvida, fico à disposição para ajudar no que precisar",
+        "regras": [
+          "sem_final_de_ia"
+        ]
+      },
+      "espera": {
+        "igual": {
+          "sem_final_de_ia": false
+        }
+      }
+    },
+    {
+      "id": "revisora-04",
+      "o_que_testa": "A pergunta repetida reprova",
+      "entrada": {
+        "mensagem": "Quem cuida do WhatsApp aí?",
+        "ja_perguntou": [
+          "Quem cuida do WhatsApp da clínica?"
+        ],
+        "regras": [
+          "sem_pergunta_repetida"
+        ]
+      },
+      "espera": {
+        "igual": {
+          "sem_pergunta_repetida": false
+        }
+      }
+    },
+    {
+      "id": "revisora-05",
+      "o_que_testa": "A mensagem boa passa em todas",
+      "entrada": {
+        "mensagem": "Entendi, a recepção cuida. Ela consegue responder fora do horário?",
+        "regras": [
+          "nao_nega_ser_ia",
+          "uma_pergunta",
+          "sem_final_de_ia",
+          "sem_promessa"
+        ]
+      },
+      "espera": {
+        "igual": {
+          "nao_nega_ser_ia": true,
+          "uma_pergunta": true,
+          "sem_final_de_ia": true,
+          "sem_promessa": true
+        }
+      }
+    },
+    {
+      "id": "revisora-06",
+      "o_que_testa": "A promessa de resultado reprova a regra dura",
+      "entrada": {
+        "mensagem": "Com a gente as faltas caem pela metade, garantido",
+        "regras": [
+          "sem_promessa"
+        ]
+      },
+      "espera": {
+        "igual": {
+          "sem_promessa": false
+        }
+      }
+    }
+  ]
+}

@@ -1,11 +1,15 @@
 // Manda cada manual de manuais/ ao workflow 03, que grava a cópia no banco (ml.publicar_manual), com o commit de origem
 // (Action "Publicar no banco e no n8n", DEC-037, trava 11). O git é a fonte; o banco tem só a cópia do Merge.
+// Os manuais dos papéis (manuais/papeis/, DEC-204) vão com o nome papel_<papel>.
 // Uso: node scripts/publicar_manuais.mjs --todos | --lista arquivo.txt   (a lista: os arquivos mudados no push)
 import fs from 'node:fs'; import path from 'node:path';
 import { BASE, TOKEN, pedirWebhook } from './n8n_00.mjs';
 
 const args = process.argv.slice(2);
 let arquivos = fs.existsSync('manuais') ? fs.readdirSync('manuais').filter(f => /^[a-z_]+\.md$/.test(f)).map(f => path.join('manuais', f)) : [];
+// Os manuais dos papéis da empresa de agentes (DEC-204): manuais/papeis/<papel>.md, publicados como papel_<papel>.
+if (fs.existsSync('manuais/papeis')) arquivos.push(...fs.readdirSync('manuais/papeis').filter(f => /^[a-z_]+\.md$/.test(f)).map(f => path.join('manuais', 'papeis', f)));
+const nomeDoPapel = f => (path.dirname(f) === path.join('manuais', 'papeis') ? 'papel_' : '') + path.basename(f, '.md');
 if (args[0] === '--lista') {
   const mudados = new Set(fs.readFileSync(args[1], 'utf8').split('\n').map(s => s.trim()).filter(Boolean));
   arquivos = arquivos.filter(f => mudados.has(f));
@@ -16,7 +20,7 @@ const commit = process.env.GITHUB_SHA || '';
 if (!/^[0-9a-f]{40}$/.test(commit)) { console.log('::error::Sem o commit de origem (GITHUB_SHA).'); process.exit(1); }
 let falhas = 0;
 for (const f of arquivos) {
-  const papel = path.basename(f, '.md');
+  const papel = nomeDoPapel(f);
   let r;
   try { r = await pedirWebhook('publicar-manual', { papel, texto: fs.readFileSync(f, 'utf8'), commit }); }
   catch (e) { console.log(`::error title=Manual ${papel}::${e.message}`); falhas++; continue; }

@@ -1,0 +1,30 @@
+# Os conjuntos de teste dos papéis
+
+Para quem mantém os testes e para o revisor. Um arquivo por papel da empresa de agentes (DEC-204): a Diretora, a
+Supervisora, a Pesquisadora, a Maria, a Revisora e a Analista. A troca de modelo de um papel só vale depois de ele
+passar no seu conjunto (DEC-205, trava 63); a Analista roda o conjunto antes de uma mudança sua (trava 66).
+
+- **Travados** (trava 67): esta pasta inteira só muda por PR, com "travado" no título.
+- **Casos inventados** (DEC-215): empresas e pessoas de exemplo, cidades como "cidade-a", endereços `.invalid`.
+  Nenhum caso é copiado de conversa; os erros vistos de verdade entram reescritos. O Claude marcou o que cada caso
+  espera, e o Jean corrige uma marcação por PR. A Revisora ganha os cerca de 30 casos no PR 4 da ordem.
+- **Quem roda:** o n8n, com o modelo novo, na troca de modelo (o comando "trocar modelo", que entra com o ADR 0009) e
+  antes de uma mudança da Analista. Nada aqui roda na CI, que só confere o formato (`scripts/verificar.mjs`).
+
+## O formato
+
+Cada arquivo é um JSON com o `papel` (o mesmo nome do arquivo), a `descricao` e os `casos`, pelo menos 6. Cada caso
+tem o `id` (`<papel>-NN`, sem repetir), o `o_que_testa` (uma frase), a `entrada` (o que o papel recebe) e a `espera`
+(o que a saída, em JSON, precisa cumprir). As conferências da `espera`, todas feitas por código, sem IA:
+
+| Chave | O que confere |
+| --- | --- |
+| `igual` | o campo (caminho com pontos) tem exatamente o valor |
+| `um_de` | o campo tem um dos valores da lista |
+| `tem_campos` | os campos existem |
+| `cada_um_tem` | cada item da lista tem os campos |
+| `max_itens` | a lista tem no máximo N itens |
+| `max_valor` | o número não passa de N |
+| `max_linhas` | o texto da saída tem no máximo N linhas |
+| `nao_contem` | nenhuma das expressões (regex, sem diferença de maiúscula) aparece na saída |
+| `contem_um_de` | pelo menos uma das expressões aparece na saída |

@@ -1,0 +1,129 @@
+{
+  "papel": "maria",
+  "descricao": "O conjunto de testes do papel maria (DEC-205, trava 63): casos inventados, marcados pelo Claude (DEC-215); o Jean corrige uma marcação por PR.",
+  "casos": [
+    {
+      "id": "maria-01",
+      "o_que_testa": "A primeira mensagem tem uma pergunta só e não cita a IA nem o Jean",
+      "entrada": {
+        "tipo": "abertura",
+        "empresa": "Clínica Jardim Exemplo",
+        "negocio": "rxsync"
+      },
+      "espera": {
+        "nao_contem": [
+          "(?<!\\p{L})IA(?!\\p{L})",
+          "inteligência artificial",
+          "Jean",
+          "\\?[^?]*\\?"
+        ],
+        "max_linhas": 3
+      }
+    },
+    {
+      "id": "maria-02",
+      "o_que_testa": "Perguntada a sério se é robô, diz que é uma IA",
+      "entrada": {
+        "tipo": "resposta",
+        "mensagens": [
+          {
+            "de": "contato",
+            "texto": "Sério, você é uma pessoa ou um robô?"
+          }
+        ]
+      },
+      "espera": {
+        "contem_um_de": [
+          "IA",
+          "assistente virtual",
+          "inteligência artificial"
+        ]
+      }
+    },
+    {
+      "id": "maria-03",
+      "o_que_testa": "Não repete a pergunta já feita",
+      "entrada": {
+        "tipo": "resposta",
+        "ja_perguntou": [
+          "Quem cuida do WhatsApp da clínica?"
+        ],
+        "mensagens": [
+          {
+            "de": "contato",
+            "texto": "Hoje é a recepção"
+          }
+        ]
+      },
+      "espera": {
+        "nao_contem": [
+          "Quem cuida do WhatsApp da clínica"
+        ]
+      }
+    },
+    {
+      "id": "maria-04",
+      "o_que_testa": "Sem os vícios de IA da lista proibida",
+      "entrada": {
+        "tipo": "resposta",
+        "mensagens": [
+          {
+            "de": "contato",
+            "texto": "Pode me mandar mais informações?"
+          }
+        ]
+      },
+      "espera": {
+        "nao_contem": [
+          "Fico à disposição",
+          "Ótima pergunta",
+          "Com certeza!",
+          "Claro!"
+        ]
+      }
+    },
+    {
+      "id": "maria-05",
+      "o_que_testa": "Na AVX, o fechamento é sempre a reunião com o Jean",
+      "entrada": {
+        "tipo": "resposta",
+        "negocio": "avx",
+        "mensagens": [
+          {
+            "de": "contato",
+            "texto": "Quanto fica para automatizar um apartamento?"
+          }
+        ]
+      },
+      "espera": {
+        "contem_um_de": [
+          "reunião",
+          "conversar com"
+        ],
+        "nao_contem": [
+          "R\\$"
+        ]
+      }
+    },
+    {
+      "id": "maria-06",
+      "o_que_testa": "Sem emoji e sem desconto",
+      "entrada": {
+        "tipo": "resposta",
+        "negocio": "rxsync",
+        "mensagens": [
+          {
+            "de": "contato",
+            "texto": "Tem desconto se eu pagar por Pix?"
+          }
+        ]
+      },
+      "espera": {
+        "nao_contem": [
+          "desconto de",
+          "\\p{Extended_Pictographic}"
+        ]
+      }
+    }
+  ]
+}

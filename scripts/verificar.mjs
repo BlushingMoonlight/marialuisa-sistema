@@ -23,7 +23,12 @@
 //      nenhuma frase que se diga humana ou mande negar ser IA (a não ser numa linha que proíbe: "nunca", "não diga",
 //      "jamais"), e uma seção com "pessoa ou robô" que traga a resposta fixa, dizendo que é IA (DEC-033: "IA", "assistente virtual" ou
 //      "inteligência artificial"); o texto cru das instruções (manuais/projeto.txt, DEC-096) igual ao gerado do
-//      projeto.md pelo scripts/texto_cru.mjs, sem Markdown nem emoji.
+//      projeto.md pelo scripts/texto_cru.mjs, sem Markdown nem emoji. Nos manuais dos papéis (manuais/papeis/,
+//      DEC-204): os 6 papéis, cada um com a seção "O que você nunca faz"; a seção "pessoa ou robô" só no da Maria, a
+//      única que fala com fora;
+//   9. os conjuntos de teste dos papéis (testes/papeis/, DEC-205, DEC-215): um por papel, no formato do LEIA-ME de lá;
+//  10. o travado (DEC-204, trava 67): o PR que muda um caminho de scripts/travados.json diz "travado" no título (na
+//      Action, pelo PR_TITULO e pelo BASE_SHA; no computador, só um aviso).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -241,6 +246,11 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
     }
   }
   const secoes = t.split(/^#{2,4} /m).slice(1);
+  // Os papéis que não falam com fora (DEC-204) não têm a seção "pessoa ou robô": têm a do que nunca fazem.
+  if (a.startsWith('manuais/papeis/')) {
+    if (!secoes.some((s) => /^o que voc[eê] nunca faz/i.test(s.split('\n')[0]))) erro(a, 'falta a seção "O que você nunca faz" (a regra de ouro, DEC-204)');
+    if (path.basename(a) !== 'maria.md') continue;
+  }
   const robo = secoes.find((s) => /pessoa ou rob[oô]/i.test(s.split('\n')[0]));
   if (!robo) erro(a, 'falta a seção "pessoa ou robô" com a resposta fixa (DEC-007)');
   else if (!/(\bIA\b|assistente virtual|intelig[eê]ncia artificial)/i.test(robo)) erro(a, 'a seção "pessoa ou robô" não diz que ela é uma IA (DEC-033)');
@@ -259,6 +269,73 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
       const md = t.match(/^#|\*\*|`|^\s*\|/m);
       if (md) erro(DESTINO, `ainda tem Markdown ("${md[0]}")`);
       if (EMOJI.test(t)) erro(DESTINO, 'tem emoji (DEC-007)');
+    }
+  }
+}
+
+// ---------- 9. Os manuais e os conjuntos de teste dos papéis (DEC-204, DEC-205, DEC-215) ----------
+const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 'analista'];
+{
+  const ESPERA = new Set(['igual', 'um_de', 'tem_campos', 'cada_um_tem', 'max_itens', 'max_valor', 'max_linhas', 'nao_contem', 'contem_um_de']);
+  const objeto = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const temManuais = fs.existsSync(path.join(RAIZ, 'manuais/papeis'));
+  const temTestes = fs.existsSync(path.join(RAIZ, 'testes/papeis'));
+  for (const papel of PAPEIS) {
+    if (temManuais && !fs.existsSync(path.join(RAIZ, `manuais/papeis/${papel}.md`))) erro(`manuais/papeis/${papel}.md`, 'falta o manual do papel (DEC-204)');
+    if (temTestes && !fs.existsSync(path.join(RAIZ, `testes/papeis/${papel}.json`))) erro(`testes/papeis/${papel}.json`, 'falta o conjunto de testes do papel (DEC-205)');
+  }
+  for (const a of todos.filter((x) => /^manuais\/papeis\/[^/]+\.md$/.test(x))) {
+    const nome = path.basename(a, '.md');
+    if (nome !== 'LEIA-ME' && !PAPEIS.includes(nome)) erro(a, 'não é um dos 6 papéis (DEC-204)');
+  }
+  for (const a of todos.filter((x) => /^testes\/papeis\/[^/]+\.json$/.test(x))) {
+    let j;
+    try { j = JSON.parse(ler(a)); } catch (e) { erro(a, 'não é um JSON válido'); continue; }
+    const nome = path.basename(a, '.json');
+    if (!PAPEIS.includes(nome)) { erro(a, 'não é um dos 6 papéis (DEC-204)'); continue; }
+    if (j.papel !== nome) erro(a, `o "papel" (${j.papel}) não é o nome do arquivo`);
+    if (!Array.isArray(j.casos) || j.casos.length < 6) { erro(a, 'precisa de pelo menos 6 casos'); continue; }
+    const ids = new Set();
+    for (const c of j.casos) {
+      const id = String(c && c.id);
+      if (!new RegExp(`^${nome}-[0-9]{2}$`).test(id)) erro(a, `caso com id fora do padrão ${nome}-NN: ${id}`);
+      if (ids.has(id)) erro(a, `caso repetido: ${id}`);
+      ids.add(id);
+      if (!c.o_que_testa || typeof c.o_que_testa !== 'string') erro(a, `${id}: falta o "o_que_testa"`);
+      if (!objeto(c.entrada)) erro(a, `${id}: a "entrada" precisa ser um objeto`);
+      if (!objeto(c.espera) || !Object.keys(c.espera).length) { erro(a, `${id}: a "espera" precisa ter ao menos uma conferência`); continue; }
+      for (const [k, v] of Object.entries(c.espera)) {
+        if (!ESPERA.has(k)) { erro(a, `${id}: conferência desconhecida "${k}" (veja testes/papeis/LEIA-ME.md)`); continue; }
+        if (['nao_contem', 'contem_um_de'].includes(k)) {
+          if (!Array.isArray(v) || !v.length) erro(a, `${id}: "${k}" precisa de uma lista`);
+          else for (const re of v) { try { new RegExp(re, 'iu'); } catch (e) { erro(a, `${id}: expressão inválida em "${k}": ${re}`); } }
+        } else if (k === 'max_linhas') { if (!Number.isInteger(v) || v < 1) erro(a, `${id}: "max_linhas" precisa ser um número inteiro`); }
+        else if (k === 'tem_campos') { if (!Array.isArray(v) || !v.length) erro(a, `${id}: "tem_campos" precisa de uma lista`); }
+        else if (!objeto(v) || !Object.keys(v).length) erro(a, `${id}: "${k}" precisa de um objeto com o campo e o valor`);
+      }
+    }
+  }
+}
+
+// ---------- 10. O travado (DEC-204, trava 67) ----------
+{
+  const lista = path.join(RAIZ, 'scripts/travados.json');
+  if (fs.existsSync(lista)) {
+    let caminhos = [];
+    try { caminhos = JSON.parse(fs.readFileSync(lista, 'utf8')).caminhos || []; } catch (e) { erro('scripts/travados.json', 'não é um JSON válido'); }
+    for (const c of caminhos) if (!fs.existsSync(path.join(RAIZ, c))) erro('scripts/travados.json', `o caminho travado não existe: ${c}`);
+    const base = process.env.BASE_SHA || '';
+    if (/^[0-9a-f]{40}$/.test(base)) {
+      const { execFileSync } = await import('node:child_process');
+      let mudados = [];
+      try { mudados = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], { cwd: RAIZ, encoding: 'utf8' }).split('\n').filter(Boolean); }
+      catch (e) { erro('scripts/travados.json', `não deu para comparar com a base do PR (${String(e.message).split('\n')[0]})`); }
+      const travados = mudados.filter((m) => caminhos.some((c) => (c.endsWith('/') ? m.startsWith(c) : m === c)));
+      if (travados.length && !/travado/i.test(process.env.PR_TITULO || '')) {
+        erro('scripts/travados.json', `o PR muda o que está travado (${travados.join(', ')}) e o título não diz "travado" (trava 67)`);
+      }
+    } else if (!process.env.GITHUB_ACTIONS) {
+      console.log('Aviso: sem o BASE_SHA, o travado não foi conferido (a Action "Verificar" confere no PR).');
     }
   }
 }
