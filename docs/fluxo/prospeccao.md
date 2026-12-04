@@ -153,7 +153,8 @@ flowchart TD
   leads de parar. Só as mensagens a frio contam; as respostas a quem escreveu e o recado do Jean saem na hora
   (DEC-093, DEC-097).
 - Sai uma mensagem a frio de cada prospecção por rodada do envio (a cada minuto). Sem o intervalo, sai até uma por minuto:
-  o Projeto sempre pergunta o intervalo ao Jean.
+  o Projeto sempre pergunta o intervalo ao Jean. O intervalo vale os minutos que o Jean deu: a mensagem que ele
+  segura é conferida de novo a cada minuto (DEC-229).
 - Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, que nunca vai a quem
   disse não (DEC-104).
 - **A abertura em duas** (DEC-195): a abertura com quebra de linha sai em duas mensagens, a apresentação e o resto,
@@ -163,7 +164,9 @@ flowchart TD
 - **O que não sai na janela** fica na fila e sai no começo da próxima janela. Se a missão acaba com alguém sem a
   primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica sabendo: no encerrar, na
   resposta; no ritmo que parou, pelo aviso "Alguém ficou sem a primeira mensagem", uma vez por missão (DEC-195). Ela
-  não manda nada a essas empresas sozinha.
+  não manda nada a essas empresas sozinha. Se a janela do dia acaba com aberturas na fila antes do limite do dia, o
+  Jean recebe "Aberturas para a próxima janela", com quantas saem no começo da próxima (até o limite do dia), uma vez
+  por dia (DEC-229), sem ele fazer nada; o resto segue nos dias seguintes, no mesmo ritmo.
 - **A única pausa automática é a do número caído** (o aviso de bloqueio chega como o número fora do ar, trava 12).
 - **O risco, com clareza:** as regras do WhatsApp proíbem mensagem em massa e automática, e a Evolution não é um
   cliente oficial; um bloqueio, que pode ser definitivo, leva junto o orçamento e a secretária.
@@ -202,6 +205,12 @@ flowchart TD
   venda retém o preço fora da tabela, o desconto e o valor da AVX (trava 42). A IA nunca rebaixa um lead.
 - **O aviso do lead** vai ao Jean pelo nome da missão (DEC-106), sem texto da conversa; segue a preferência de aviso
   da missão (DEC-088). O texto da conversa fica na "Ler conversa", marcado como texto de terceiro (trava 23).
+- **O CRM desde o primeiro contato** (DEC-228): quando a abertura sai, a empresa entra no CRM como contatado; quando
+  responde, vira conversando, e daí segue o funil. Os retornos de cada caso estão no [crm.md](crm.md), seção 4.
+- **Os primeiros passos da conversa** (DEC-230, `manuais/prospeccao.md`): a quem só cumprimentou, ela cumprimenta e
+  refaz a pergunta da abertura com outras palavras, sem explicar o produto ainda; a quem diz que não é com ela, pede
+  numa pergunta só o nome de quem cuida disso e o melhor horário (com o número, segue a indicação abaixo); a quem já
+  usa uma concorrente, pergunta uma vez qual é e o que gostaria que fosse diferente, antes de encerrar.
 - **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e encerra; o número não volta numa
   prospecção do mesmo negócio por 6 meses.
 - **Quem decide, indicado pela empresa** (DEC-196, trava 55): quando a empresa (quase sempre a recepção) diz que quem
@@ -284,8 +293,8 @@ flowchart TD
 | A ficha de passagem (21) | a resposta da IA (os campos da ficha) | `fichas_passagem` (6 meses) e o aviso ao Jean (30) |
 | Pesquisa na internet (Projeto e WhatsApp) | a SerpAPI (o 08); o termo da pesquisa sai para a SerpAPI e o Google | nada (DEC-126) |
 | Criar missão | `bloqueios`, `nao_responder`, `contatos` (missão ativa), `sem_interesse`, `numeros_citados`, `roteiros` | `missoes` (o papel, o negócio, o apelido, o ritmo, o roteiro), `roteiros` (a versão nova), `contatos` (a versão da abertura), `lotes`, `mensagens` |
-| Envio a frio | a janela, o ritmo, as travas de sempre | `mensagens` |
-| Resposta | o manual de prospecção, o roteiro do contato, a missão, só esta conversa | `mensagens`, `contatos` (o estado), `sem_interesse` |
+| Envio a frio | a janela, o ritmo, as travas de sempre | `mensagens`, `relacoes` e `atividades` (o contatado, DEC-228), o aviso da abertura adiada (`missoes.adiada_avisada_em`, o 30, DEC-229) |
+| Resposta | o manual de prospecção, o roteiro do contato, a missão, só esta conversa | `mensagens`, `contatos` (o estado), `sem_interesse`, `relacoes` (o conversando e a etapa, DEC-228) |
 | Lead | o roteiro (quando chamar o Jean) | o aviso ao Jean |
 | Relatório e melhora (Projeto) | a "Ler estado" (os números por versão), a "Ler conversa" | nada; a versão nova entra no próximo "criar missão" |
 

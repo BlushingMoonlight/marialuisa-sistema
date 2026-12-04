@@ -57,9 +57,9 @@ flowchart TD
   variável, que só o 09 lê. O que é lido não fica nas execuções (trava 14), e, na falha, o 09 anota só o tipo e o
   código HTTP, nunca o endereço. A trava 32 ganha a reserva, que nunca vira compromisso sem o Jean. Tudo isso é a
   trava 56.
-- **Onde fica o endereço:** na variável `ML_AGENDA_ICAL` do servidor, que saiu vazia. A resposta à Q-103 foi
-  "credencial do n8n", mas o n8n não põe uma credencial dentro do caminho do endereço; a Q-103 continua aberta com os
-  caminhos possíveis. Vazia, o 09 só vence as reservas e as exceções, e a conferência é só pela faixa.
+- **Onde fica o endereço:** na variável `ML_AGENDA_ICAL` do servidor (DEC-221), porque o n8n não põe uma credencial
+  dentro do caminho do endereço; o ADR 0009 aceita a variável. Enquanto o Jean não põe o endereço nela, o 09 só vence
+  as reservas e as exceções, e a conferência é só pela faixa.
 
 ### A faixa de reunião e as exceções (DEC-202)
 
@@ -186,7 +186,7 @@ flowchart TD
 | # | Mecanismo | Servidor | Projeto | Travas | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 1 | A revisão das conversas | a lista das conversas na "Ler estado" (`sql/057`) | a rotina no `projeto.md` | nenhuma nova | feito |
-| 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito, com a variável vazia: o endereço entra depois da Q-103; a faixa e as exceções pelo Projeto (o comando 55, DEC-202) |
+| 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito, com a variável vazia: o endereço entra quando o Jean puser na `ML_AGENDA_ICAL` (DEC-221); a faixa e as exceções pelo Projeto (o comando 55, DEC-202) |
 | 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila (o 21 e o 22, `sql/059`) | a lista na leitura | a nova 57 | feito |
 
 ## Fontes
