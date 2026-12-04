@@ -1,6 +1,6 @@
 // Teste: o nó "Gravar a resposta" do 21 (DEC-235). Com o material vazio, o "$33::bigint" falhava em toda resposta: o n8n
 // escreve os valores no texto da consulta, e o Postgres recusa o "''::bigint" antes de o CASE escolher. E a resposta com
-// vírgula, aspas e quebra de linha chega inteira no $3. E a Revisora saiu: o 21 não chama o 24. Dados inventados.
+// vírgula, aspas e quebra de linha chega inteira no $3. E a Revisora voltou (DEC-236): o 21 chama o 24. Dados inventados.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/gravar_resposta.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 const w21 = JSON.parse(fs.readFileSync('n8n/21 - Conversas - Responder.json', 'utf8'));
@@ -34,11 +34,9 @@ caso('o material vazio não quebra a consulta: nada de "$33::bigint" (o n8n põe
   assert.ok(!/\$33::/.test(g.parameters.query), 'o material vai direto para bigint');
   assert.match(g.parameters.query, /substring\(\$33 from '\^\[0-9\]\{1,18\}\$'\)::bigint/);
 });
-caso('a Revisora saiu: o 21 não chama o 24, e o 24 não está na pasta', () => {
+caso('a Revisora voltou (DEC-236): o 21 chama o 24 depois de conferir a conversa', () => {
   const t = JSON.stringify(w21);
-  assert.ok(!/24 - Conversas - Revisar a resposta|revisora|Revisora/.test(t), 'o 21 ainda fala da Revisora');
-  assert.ok(!fs.readdirSync('n8n').some(f => f.startsWith('24 - ')), 'o 24 continua na pasta');
-  const w06 = fs.readFileSync('n8n/06 - Sistema - Perguntar à IA.json', 'utf8');
-  assert.ok(!/revisora/i.test(w06), 'o 06 ainda fala da Revisora');
+  assert.ok(t.includes('nome:24 - Conversas - Revisar a resposta'), 'o 21 não chama o 24');
+  assert.ok(fs.existsSync('n8n/24 - Conversas - Revisar a resposta.json'), 'o 24 não está na pasta');
 });
 console.log(`\n${n} casos do "Gravar a resposta" passaram.`);

@@ -86,7 +86,7 @@ AVX neste tratamento.
 - **O "esquece":** o Jean apaga a pessoa a pedido (DEC-142); a ligação do apelido no diário some na hora (DEC-217).
 - **A guarda:** o diário de bordo guarda 6 meses, sem texto de mensagem; o registro de cada contato (art. 37) guarda a
   origem, a base legal e esta versão do teste (`LEIA-ME.md`).
-- **A conferência da fila** confere toda mensagem antes de sair (as travas 3 a 6), e o pedido para sair é respeitado na hora e para sempre (DEC-010). A Revisora, que conferia também o tamanho e a pergunta única, saiu (DEC-235).
+- **A Revisora** confere toda mensagem antes de sair, inclusive o tamanho, a pergunta única e o respeito ao pedido para sair (DEC-215).
 - **A transparência:** hoje, só a resposta quando a pessoa pergunta. Depois da revisão jurídica deste teste, um parágrafo
   curto na Política da AVX (DEC-226): a origem (o número comercial no Google Maps), a finalidade, o prazo e como sair.
 

@@ -4,9 +4,50 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-236**.
+Próximo número livre: **DEC-238**.
+
+## DEC-237 — A publicação liga de baixo para cima
+
+04/12/2026. Correção depois do Merge do #95, trazida do #96 para o PR que traz a Revisora de volta (DEC-236), para o 24
+nunca chegar ao n8n sem ela: o n8n recusou ligar o 21, o 22 e o 05, porque o 24 (novo, que chama a si mesmo) só foi
+ligado numa segunda passada, depois de quem o chama; a Maria ficou cerca de 4 minutos sem responder, e o Jean rodou a
+"Publicar" de novo. **Completa a DEC-037 e a DEC-233.**
+- A ordem é a das chamadas entre workflows: quem é chamado é gravado e ligado antes de quem o chama
+  (`ordenarPorDependencias`).
+- O workflow que chama a si mesmo e ainda não existe é criado, ganha o próprio id na hora e só então é ligado, na mesma
+  passada.
+- O que o n8n recusar ligar volta para a fila e é tentado de novo, de baixo para cima, depois de os outros estarem
+  ligados, com uma pausa curta antes de cada rodada (um n8n ocupado por um instante não vira erro); só o que continuar
+  recusado vira erro da publicação.
+- O que estava no ar e continua recusado volta para a versão que estava no ar e é ligado de novo, com o erro no log: a
+  Maria não fica sem responder até a próxima publicação.
+- O mesmo vale para o nó de IA que chama um workflow como ferramenta (`toolWorkflow`): o próprio id entra na hora.
+- O `testes/n8n/publicacao.mjs` roda a publicação de verdade contra um n8n de mentira, que recusa ligar quem chama um
+  workflow desligado, com a cadeia do #95 (o 24 chamado pelo 21, que é chamado pelo 05 e pelo 22).
+
+## DEC-236 — A Revisora volta
+
+04/12/2026, 13h23. Decisão do Jean. **Substitui a DEC-235 na saída da Revisora**; o conserto do `$33` no "Gravar a
+resposta" e as respostas devolvidas à espera da IA ficam. A DEC-233 e a DEC-215 voltam a valer.
+- **Por quê:** a falha do 21 desde 03/12 não era dela, era o `$33::bigint` do material vazio (DEC-235), e os PRs da
+  empresa de agentes (#96 a #101) dependem dela.
+- **O que volta:** o workflow 24, o caminho dela no 21 (depois do "Conferir a conversa"), o papel no 06 e o aviso
+  `revisora_reteve` no 30, o manual `papel_revisora`, o conjunto `testes/papeis/revisora.json`, as travas 58, 64 e 67 e
+  a seção 5 do `docs/fluxo/empresa.md`. No banco, o `sql/067` recria o que o `sql/066` tirou, igual ao `sql/064` (os
+  dois não se editam), e a linha dela na tabela de modelos. Os vereditos e as retenções que o `sql/066` apagou não
+  voltam.
+- **O que fica do #102 e do #103:** o `substring` do material no "Gravar a resposta", a abertura num balão só, o nó no
+  aviso de falha e a cortesia depois da missão sem resposta.
+- **A publicação** entra no mesmo PR, de baixo para cima (DEC-237): sem ela, a cadeia 24 → 21 → 05 e 22 cairia de novo
+  na hora do Merge.
+- **O laboratório** não tem mais o remendo que escondia o erro do cast: o 21 com a Revisora, no n8n 2.40.5 de
+  laboratório, gravou a resposta com vírgula, aspas e quebra de linha, com e sem material (o material entra na fila logo
+  depois da resposta), e o juiz passou.
 
 ## DEC-235 — A Revisora saiu, e o 21 responde de novo
+
+**A saída da Revisora foi substituída pela DEC-236** (ela voltou); o conserto do `$33` e as respostas devolvidas
+ficam.
 
 04/12/2026, 12h25. Decisão do Jean. **Substitui a DEC-233** (a Revisora sai por inteiro) **e a DEC-215 no que ela
 construía** (o conjunto de testes da Revisora saiu com ela).
@@ -66,7 +107,7 @@ DEC-195 na parte da abertura em duas.**
 
 ## DEC-233 — Como a Revisora entrou
 
-**Substituída pela DEC-235:** a Revisora saiu por inteiro.
+**Substituída pela DEC-235 e de volta pela DEC-236:** a Revisora saiu e voltou no mesmo dia.
 
 04/12/2026. As escolhas do Claude no PR 4 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
 plano e a DEC-215 não diziam como. O Jean corrige qualquer uma por PR (travado).
@@ -88,7 +129,7 @@ plano e a DEC-215 não diziam como. O Jean corrige qualquer uma por PR (travado)
   **Se o juiz falhar** (a IA fora, o teto), vale o código, e o diário marca `juiz_falhou`.
 - **A reescrita**: a Maria, pelo 06, com o mesmo pedido de antes e o que falhou (as frases fixas do código ou o motivo
   do juiz); a reescrita ganha o acabamento do tom e volta ao 24 (ele chama a si mesmo; na primeira publicação, a
-  chamada entra com o próprio id numa segunda passada). No máximo 2; depois, nada sai, o contato fica esperando e o
+  chamada entra com o próprio id numa segunda passada; na mesma passada desde a DEC-237). No máximo 2; depois, nada sai, o contato fica esperando e o
   Jean recebe o aviso `revisora_reteve`. A reescrita vazia, ou que não veio, também retém, com o aviso e o "reteve" no
   diário. No opt-out, nada sai e ninguém reescreve, sem aviso. De volta ao 21, a resposta passa de novo pelas
   conferências fixas (a pergunta repetida e a conversa, trava 45, o mesmo código); a reescrita que elas esvaziam, ou
@@ -331,7 +372,7 @@ interesse (LGPD, art. 7º, IX, e art. 10).
 
 ## DEC-215 — O conjunto de testes da Revisora
 
-**Substituída pela DEC-235:** a Revisora e o conjunto de testes dela saíram.
+**Substituída pela DEC-235 e de volta pela DEC-236:** a Revisora e o conjunto de testes dela saíram e voltaram.
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 11). Cerca de 30 casos, preparados e marcados pelo
 Claude, **reescritos** a partir dos erros vistos na madeireira e em Blumenau (a pergunta repetida, as duas perguntas
