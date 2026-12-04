@@ -16,7 +16,8 @@
 --   - O ritmo (trava 30): a abertura segurada pelo intervalo era olhada de novo só 5 minutos depois, e as aberturas
 --     saíam de 12 em 12 minutos no lugar de 10 em 10; a 10ª da missão 5 passou do fim da janela. Agora o intervalo é
 --     conferido a cada minuto, e a janela que acaba com aberturas na fila, antes do limite do dia, avisa o Jean uma
---     vez por dia (ml.avisar_abertura_adiada; o 22 manda o "abertura_adiada" ao 30).
+--     vez por dia (ml.avisar_abertura_adiada; o 22 manda o "abertura_adiada" ao 30). A resposta a quem escreveu e a
+--     ordem do Jean vêm antes das aberturas na fila, para as que esperam o intervalo não ocuparem a leitura da rodada.
 --   - Cópias com o novo: a ml.ordem_da_etapa do 051; a ml.crm_conversa, a ml.mover_etapa_pela_conversa, a
 --     ml.ajustar_acompanhamento, a ml.agendar_retorno, a ml.retornos_a_fazer, a ml.retorno_vale e a
 --     ml.fim_dos_retornos do 052; a ml.fila_para_enviar do 055.
