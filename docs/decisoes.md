@@ -34,7 +34,7 @@ seção 11), onde o plano e as DEC-207 a DEC-211 e DEC-222 não diziam como. O J
   por busca, de 3 em 3 horas); com a cota ou depois de 3 horas, abre o lote do dia com o que tiver: uma missão de
   prospecção pela mesma conferência do comando 10 (o opt-out, a lista, os 6 meses, a mesma empresa, o manual do
   negócio), sem o "aprova o lote", com a abertura aprovada da vez (uma por dia, alternando). A cota de contatos do
-  plano é da frente: o que ainda espera na fila das missões dela sai da cota de hoje. A verba da cerca é conferida de
+  plano é da frente: a primeira mensagem que ainda espera na fila das missões dela sai da cota de hoje (a retida ou descartada não conta). A verba da cerca é conferida de
   novo na hora do lote. O lead que foi ao lote não vai de novo; numa recusa do sistema (sem manual, briefing), ele fica
   para o lote seguinte.
 - **O relatório do dia** sai depois do fim da janela, uma vez, só com números por negócio (os contatos novos, as

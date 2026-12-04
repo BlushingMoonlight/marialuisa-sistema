@@ -576,9 +576,12 @@ BEGIN
   IF (ml.gasto_da_empresa()->>'hoje')::numeric >= c.teto_dia_reais OR (ml.gasto_da_empresa()->>'mes')::numeric >= c.verba_mes_reais THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'verba_da_cerca');
   END IF;
-  -- O teto de contatos por dia é da frente: o que ainda espera na fila das missões dela sai da cota de hoje.
-  v_cota := v_cota - (SELECT count(*) FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
-                      WHERE mi.frente_id = p_frente AND mi.estado <> 'encerrada' AND k.estado = 'a_contatar');
+  -- O teto de contatos por dia é da frente: a primeira mensagem que ainda espera na fila das missões dela sai da cota
+  -- de hoje. Conta a mensagem na fila, não o estado do contato: a retida pela Revisora ou descartada não enche a fila.
+  v_cota := v_cota - (SELECT count(DISTINCT x.contato_id) FROM ml.mensagens x JOIN ml.contatos k ON k.id = x.contato_id
+                      JOIN ml.missoes mi ON mi.id = k.missao_id
+                      WHERE mi.frente_id = p_frente AND mi.estado <> 'encerrada' AND x.direcao = 'saida'
+                        AND x.estado = 'na_fila' AND k.estado = 'a_contatar');
   IF v_cota <= 0 THEN
     UPDATE ml.trabalho_dia SET lote_em = now(), resultado = 'fila_cheia' WHERE dia = v_hoje AND frente_id = p_frente;
     RETURN jsonb_build_object('ok', false, 'motivo', 'fila_cheia');

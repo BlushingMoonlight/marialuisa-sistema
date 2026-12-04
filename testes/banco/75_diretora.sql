@@ -141,6 +141,10 @@ BEGIN
   -- O teto de contatos é da frente: com a fila de ontem ainda cheia, o lote de hoje não sai.
   UPDATE ml.trabalho_dia SET lote_em = NULL WHERE frente_id = f1;
   ASSERT ml.lote_do_dia(f1)->>'motivo' = 'fila_cheia', 'o lote passou da cota com a fila cheia';
+  -- A mensagem retida ou descartada não fica contando na fila para sempre.
+  UPDATE ml.trabalho_dia SET lote_em = NULL WHERE frente_id = f1;
+  UPDATE ml.mensagens x SET estado = 'retida' FROM ml.contatos c WHERE c.id = x.contato_id AND c.missao_id = m AND x.estado = 'na_fila';
+  ASSERT ml.lote_do_dia(f1)->>'motivo' IS DISTINCT FROM 'fila_cheia', 'a mensagem retida encheu a fila';
 
   -- O freio para o lote e pede um plano novo; a cerca pausada também para.
   PERFORM ml.frear_frente(f1, 'pedidos_para_sair');
