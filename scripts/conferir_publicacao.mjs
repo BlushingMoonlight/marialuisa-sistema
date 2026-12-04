@@ -4,8 +4,8 @@
 // terminou para a cópia sempre. A que foi cancelada ou falhou para a cópia só se nenhuma verde veio depois dela
 // (DEC-250): a verde publica tudo o que falta ou está diferente no n8n e cobre a anterior. A exceção é o que a
 // publicação faz só pelo diff do próprio push: o arquivamento do workflow cujo arquivo saiu de n8n/ (ou foi renomeado),
-// as linhas novas do n8n/trocar-caminho.txt e a chave TIRADA de um workflow (a comparação da verde é "o arquivo cabe no
-// n8n", então ela não vê o que saiu; só o --alterados do push publica isso). A cancelada ou falha cujo push mexeu nisso
+// as linhas novas do n8n/trocar-caminho.txt e o parâmetro ou a configuração TIRADOS de um workflow (a comparação da verde é
+// "o arquivo cabe no n8n", então ela não vê o que saiu; só o --alterados do push publica isso). A cancelada ou falha cujo push mexeu nisso
 // continua parando a cópia, mesmo com uma verde depois. Só a execução que publicou (success) cobre; a pulada não. Se parar, a cópia NÃO roda: ela gravaria na main as versões antigas do n8n por cima do PR que não chegou lá.
 // "Copiar mesmo assim" (Run workflow, à mão) pula esta conferência.
 import { pathToFileURL } from 'node:url';
@@ -32,44 +32,63 @@ export function aConferir(execucoes, desde) {
     });
 }
 
-// As chaves de JSON ("nome": ...) nas linhas tiradas e nas acrescentadas de um patch do compare.
-function chavesDoPatch(patch, sinal) {
-  const conta = new Map();
-  for (const l of patch.split('\n')) {
-    if (!l.startsWith(sinal) || l.startsWith(sinal.repeat(3))) continue;
-    for (const m of l.slice(1).matchAll(/"((?:[^"\\]|\\.)*)"\s*:/g)) conta.set(m[1], (conta.get(m[1]) || 0) + 1);
+// Os caminhos de chave de um valor (objeto por chave; lista por posição). A lista que muda de tamanho a verde vê (a
+// comparação "cabe no n8n" exige o mesmo tamanho), então só se desce nela quando o tamanho é o mesmo dos dois lados.
+function caminhosSumidos(antes, depois, pre, out) {
+  if (Array.isArray(antes)) {
+    if (Array.isArray(depois) && depois.length === antes.length) antes.forEach((x, i) => caminhosSumidos(x, depois[i], pre + '[' + i + ']', out));
+    return out;
   }
-  return conta;
+  if (!antes || typeof antes !== 'object') return out;
+  if (!depois || typeof depois !== 'object' || Array.isArray(depois)) return out;   // virou outro tipo: a verde vê
+  for (const k of Object.keys(antes)) {
+    if (!(k in depois)) out.push(pre + '.' + k);
+    else caminhosSumidos(antes[k], depois[k], pre + '.' + k, out);
+  }
+  return out;
 }
-// Um n8n/*.json mudado de que saiu uma chave: alguma chave aparece mais vezes nas linhas tiradas que nas acrescentadas.
-// Sem o patch (o GitHub não manda o de arquivo grande), conta.
-export function tirouChave(f) {
-  if (typeof f.patch !== 'string') return true;
-  const tiradas = chavesDoPatch(f.patch, '-'), postas = chavesDoPatch(f.patch, '+');
-  return [...tiradas].some(([k, n]) => n > (postas.get(k) || 0));
+// O que saiu de um workflow entre dois commits e que a verde de depois não vê: um caminho tirado dos parâmetros de um
+// nó que existe nos dois (pelo nome) ou uma chave tirada das configurações. O nó, a ligação, a credencial e os campos do
+// nó que saíram a verde vê (o número de nós, as ligações nos dois sentidos, as credenciais e os campos exatos), e não
+// contam. Devolve a lista do que saiu.
+export function tirouDoWorkflow(antes, depois) {
+  const out = [];
+  const nos = new Map(((depois && depois.nodes) || []).map(n => [n.name, n]));
+  for (const n of (antes && antes.nodes) || []) {
+    const d = nos.get(n.name);
+    if (d) caminhosSumidos(n.parameters || {}, d.parameters || {}, `"${n.name}"`, out);
+  }
+  for (const k of Object.keys((antes && antes.settings) || {})) if (!(k in ((depois && depois.settings) || {}))) out.push('settings.' + k);
+  return out;
 }
 
-// O que o diff de um push mexeu que só aquela publicação faz: um n8n/*.json apagado ou renomeado, linha nova no
-// trocar-caminho ou uma chave tirada de um workflow.
+// O que o diff de um push mexeu que só aquela publicação faz: um n8n/*.json apagado ou renomeado ou linha nova no
+// trocar-caminho. A chave tirada de um workflow mudado é conferida à parte, lendo o arquivo nos dois commits.
+const ehWorkflow = n => /^n8n\/.+\.json$/.test(n || '');
 export function mexeuNoQueSoElaFaz(arquivos) {
-  const wf = n => /^n8n\/.+\.json$/.test(n || '');
-  return (arquivos || []).some(f => (f.status === 'removed' && wf(f.filename))
-    || (f.status === 'renamed' && (wf(f.previous_filename) || wf(f.filename)))
-    || (f.filename === 'n8n/trocar-caminho.txt' && (f.additions || 0) > 0)
-    || (f.status === 'modified' && wf(f.filename) && (f.deletions || 0) > 0 && tirouChave(f)));
+  return (arquivos || []).some(f => (f.status === 'removed' && ehWorkflow(f.filename))
+    || (f.status === 'renamed' && (ehWorkflow(f.previous_filename) || ehWorkflow(f.filename)))
+    || (f.filename === 'n8n/trocar-caminho.txt' && (f.additions || 0) > 0));
 }
 
-// As ruins com uma verde depois que ela cobre: o push de cada uma (o compare do GitHub, pela função comparar) diz se
-// ela fazia algo que a verde não refaz. Sem resposta, lista cortada em 300 ou sem o commit de antes: conta como ruim.
-export async function cobertasPorVerde(execucoes, desde, comparar) {
+// As ruins com uma verde depois que ela cobre: o push de cada uma (o compare do GitHub, pela função comparar, e o
+// arquivo de cada workflow mudado nos dois commits, pela função ler, que devolve o JSON ou null) diz se ela fazia algo
+// que a verde não refaz. Sem resposta, lista cortada em 300, arquivo que não deu para ler ou sem o commit de antes:
+// conta como ruim.
+export async function cobertasPorVerde(execucoes, desde, comparar, ler) {
   const cobertas = new Set();
   for (const c of aConferir(execucoes, desde)) {
     if (!c.push) { cobertas.add(c.id); continue; }   // o "Run workflow" não tem diff: não arquiva nem troca caminho
     if (!c.base) continue;
     try {
       const arquivos = await comparar(c.base, c.head);
-      if (arquivos.length >= 300) continue;
-      if (!mexeuNoQueSoElaFaz(arquivos)) cobertas.add(c.id);
+      if (arquivos.length >= 300 || mexeuNoQueSoElaFaz(arquivos)) continue;
+      let tirou = false;
+      for (const f of arquivos.filter(x => x.status === 'modified' && ehWorkflow(x.filename))) {
+        const antes = await ler(f.filename, c.base), depois = await ler(f.filename, c.head);
+        if (!antes || !depois || tirouDoWorkflow(antes, depois).length) { tirou = true; break; }
+      }
+      if (!tirou) cobertas.add(c.id);
     } catch (e) { /* conta como ruim */ }
   }
   return cobertas;
@@ -118,13 +137,23 @@ async function principal() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return (await r.json()).files || [];
   };
-  const cobertas = await cobertasPorVerde(execucoes, desde, comparar);
+  // O arquivo num commit, pela API (até 1 MB vem o conteúdo; maior, null, e conta).
+  const ler = async (caminho, ref) => {
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/${caminho.split('/').map(encodeURIComponent).join('/')}?ref=${ref}`, {
+      headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (j.encoding !== 'base64' || !j.content) return null;
+    try { return JSON.parse(Buffer.from(j.content, 'base64').toString('utf8')); } catch (e) { return null; }
+  };
+  const cobertas = await cobertasPorVerde(execucoes, desde, comparar, ler);
   const ruins = travas(execucoes, desde, cobertas);
   console.log(`Publicações desde a última cópia (${desde || 'nenhuma cópia achada'}): ${depois(execucoes, desde).length}; cobertas por uma verde depois: ${cobertas.size}; com problema: ${ruins.length}.`);
   if (!ruins.length) return;
   const conferidas = new Set(aConferir(execucoes, desde).map(c => c.id));
-  for (const r of ruins) console.log(`::error title=Cópia parada::"${String(r.display_title || '').slice(0, 90)}" ${r.status !== 'completed' ? 'ainda não terminou' : r.conclusion === 'cancelled' ? 'foi cancelada' : 'falhou'}${r.status === 'completed' && conferidas.has(r.id) ? ' e o push dela arquivou ou renomeou um workflow, trocou um caminho ou tirou uma chave de um workflow (ou não deu para conferir), o que a verde de depois não refaz' : ''}: ${r.html_url}`);
-  console.log('A cópia não gravou nada na main, para não desfazer o que não chegou ao n8n. Se a publicação mais nova ficar verde (Re-run jobs), a próxima cópia volta a funcionar, menos quando a parada arquivou ou renomeou um workflow, trocou um caminho ou tirou uma chave de um workflow. Numa publicação antiga, NÃO use Re-run: peça ao Claude para conferir e depois rode a cópia com "Copiar mesmo assim".');
+  for (const r of ruins) console.log(`::error title=Cópia parada::"${String(r.display_title || '').slice(0, 90)}" ${r.status !== 'completed' ? 'ainda não terminou' : r.conclusion === 'cancelled' ? 'foi cancelada' : 'falhou'}${r.status === 'completed' && conferidas.has(r.id) ? ' e o push dela arquivou ou renomeou um workflow, trocou um caminho ou tirou um parâmetro ou uma configuração de um workflow (ou não deu para conferir), o que a verde de depois não refaz' : ''}: ${r.html_url}`);
+  console.log('A cópia não gravou nada na main, para não desfazer o que não chegou ao n8n. Se a publicação mais nova ficar verde (Re-run jobs), a próxima cópia volta a funcionar, menos quando a parada arquivou ou renomeou um workflow, trocou um caminho ou tirou um parâmetro ou uma configuração de um workflow. Numa publicação antiga, NÃO use Re-run: peça ao Claude para conferir e depois rode a cópia com "Copiar mesmo assim".');
   process.exit(1);
 }
 
