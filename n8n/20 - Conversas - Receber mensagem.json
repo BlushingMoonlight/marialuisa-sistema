@@ -44,7 +44,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// O que a Evolution mandou: só o evento de mensagem nova da instância maria-luisa (DEC-047). Fica só o que o fluxo\n// usa; o resto sai. O caminho deste Webhook é o segredo (DEC-071); o nome da instância também é conferido.\nconst b = (($input.first().json || {}).body) || {};\nif (b.event !== 'messages.upsert' || b.instance !== 'maria-luisa') return [];\nconst d = b.data || {};\nconst key = d.key || {};\nif (key.fromMe === true || typeof key.remoteJid !== 'string') return [];\nconst jid = key.remoteJid;\nif (!/@(s\\.whatsapp\\.net|g\\.us|lid)$/.test(jid)) return [];          // status, canal e lista de transmissão: fora\nconst grupo = jid.endsWith('@g.us');\nconst tel = j => (typeof j === 'string' && /@s\\.whatsapp\\.net$/.test(j) ? j.split('@')[0].split(':')[0] : '');\n// O telefone de quem escreveu. Com o identificador interno (LID), vale só o telefone que a Evolution mandar junto;\n// sem ele, a mensagem não vai à IA (DEC-061).\nconst quem = grupo ? [key.participant, key.participantPn, key.participantAlt, key.senderPn] : [jid, key.senderPn, key.remoteJidAlt];\nconst pessoa = quem.map(tel).find(Boolean) || '';\nconst msg = d.message || {};\nlet tipo = 'texto', texto = '', reacao_a = '';\nconst doc = msg.documentMessage || ((msg.documentWithCaptionMessage || {}).message || {}).documentMessage || null;\nif (typeof msg.conversation === 'string') texto = msg.conversation;\nelse if (msg.extendedTextMessage && typeof msg.extendedTextMessage.text === 'string') texto = msg.extendedTextMessage.text;\nelse if (msg.imageMessage) { tipo = 'foto'; texto = String(msg.imageMessage.caption || ''); }\nelse if (msg.audioMessage) tipo = 'audio';\n// O documento e o vídeo (DEC-199): só servem ao Jean, para a biblioteca de material; o \"Calcular o HMAC\" tira os dos\n// contatos, que ficam de fora como antes.\nelse if (doc) { tipo = 'documento'; texto = String(doc.caption || ''); }\nelse if (msg.videoMessage) { tipo = 'video'; texto = String(msg.videoMessage.caption || ''); }\n// A reação de joinha: só vale do Jean, como o sim fraco (o \"Calcular o HMAC\" tira a dos contatos, DEC-155).\n// A reação de joinha só a uma mensagem dela (fromMe), com o id da mensagem: só vale no próprio \"Pode?\" (DEC-155).\n  else if (msg.reactionMessage && /^\\u{1F44D}/u.test(String(msg.reactionMessage.text || '')) && (msg.reactionMessage.key || {}).fromMe === true && (msg.reactionMessage.key || {}).id) { tipo = 'reacao'; texto = '\\u{1F44D}'; reacao_a = String(msg.reactionMessage.key.id).slice(0, 100); }\nelse return [];                                                          // figurinha, outra reação: fora\ntexto = texto.slice(0, 20000);\n// A foto e o áudio vêm em base64 (o webhook da instância com \"Base64\" ligado). A foto vai à IA até uns 5 MB (o limite\n// da API); o áudio, até uns 10 MB.\nconst limite = tipo === 'foto' ? 6800000 : 14000000;\nconst base64 = typeof msg.base64 === 'string' && msg.base64.length <= limite ? msg.base64 : '';\nconst mime = String((msg.imageMessage || msg.audioMessage || doc || msg.videoMessage || {}).mimetype || '').split(';')[0].trim();\n// O arquivo para a biblioteca (DEC-199): a foto, o PDF e o vídeo do Jean, até 10 MB (16 MB no vídeo). O banco confere o\n// tipo pelos bytes e o tamanho de novo.\nconst arquivo = ['foto', 'documento', 'video'].includes(tipo) && typeof msg.base64 === 'string'\n  && msg.base64.length <= (tipo === 'video' ? 22400000 : 14000000) ? msg.base64 : '';\n// E os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\n// Encaminhada: para o Jean, não é ordem (trava 23). O texto citado numa resposta não entra: fica só o texto dele.\nconst ctx = (msg.extendedTextMessage || msg.imageMessage || msg.audioMessage || doc || msg.videoMessage || {}).contextInfo || d.contextInfo || {};\nconst encaminhado = ctx.isForwarded === true;\n// O nome que a pessoa pôs no WhatsApp, só para o contato da secretária (DEC-110).\nconst nome = String(d.pushName || '').replace(/[\\u0000-\\u001f]/g, ' ').trim().slice(0, 80);\n// O LID (o identificador interno do WhatsApp), quando a conversa vem só com ele, sem o telefone: o 20 casa o contato\n// pelo LID que o 22 guardou num envio (DEC-120).\nconst lid = !grupo && jid.endsWith('@lid') ? jid.split('@')[0].split(':')[0] : '';\nreturn [{ json: { encaminhado, citados: doTexto(texto), grupo, conversa: grupo ? jid : pessoa, pessoa, nome, tipo, texto, reacao_a, base64, mime, arquivo, lid, jid } }];\n"
+        "jsCode": "// O que a Evolution mandou: só o evento de mensagem nova da instância maria-luisa (DEC-047). Fica só o que o fluxo\n// usa; o resto sai. O caminho deste Webhook é o segredo (DEC-071); o nome da instância também é conferido.\nconst b = (($input.first().json || {}).body) || {};\nif (b.event !== 'messages.upsert' || b.instance !== 'maria-luisa') return [];\nconst d = b.data || {};\nconst key = d.key || {};\nif (key.fromMe === true || typeof key.remoteJid !== 'string') return [];\nconst jid = key.remoteJid;\nif (!/@(s\\.whatsapp\\.net|g\\.us|lid)$/.test(jid)) return [];          // status, canal e lista de transmissão: fora\nconst grupo = jid.endsWith('@g.us');\nconst tel = j => (typeof j === 'string' && /@s\\.whatsapp\\.net$/.test(j) ? j.split('@')[0].split(':')[0] : '');\n// O telefone de quem escreveu. Com o identificador interno (LID), vale só o telefone que a Evolution mandar junto;\n// sem ele, a mensagem não vai à IA (DEC-061).\nconst quem = grupo ? [key.participant, key.participantPn, key.participantAlt, key.senderPn] : [jid, key.senderPn, key.remoteJidAlt];\nconst pessoa = quem.map(tel).find(Boolean) || '';\nconst msg = d.message || {};\nlet tipo = 'texto', texto = '', reacao_a = '';\nconst doc = msg.documentMessage || ((msg.documentWithCaptionMessage || {}).message || {}).documentMessage || null;\nif (typeof msg.conversation === 'string') texto = msg.conversation;\nelse if (msg.extendedTextMessage && typeof msg.extendedTextMessage.text === 'string') texto = msg.extendedTextMessage.text;\nelse if (msg.imageMessage) { tipo = 'foto'; texto = String(msg.imageMessage.caption || ''); }\nelse if (msg.audioMessage) tipo = 'audio';\n// O documento e o vídeo (DEC-199): só servem ao Jean, para a biblioteca de material; o \"Calcular o HMAC\" tira os dos\n// contatos, que ficam de fora como antes.\nelse if (doc) { tipo = 'documento'; texto = String(doc.caption || ''); }\nelse if (msg.videoMessage) { tipo = 'video'; texto = String(msg.videoMessage.caption || ''); }\n// A reação de joinha: só vale do Jean, como o sim fraco (o \"Calcular o HMAC\" tira a dos contatos, DEC-155).\n// A reação de joinha só a uma mensagem dela (fromMe), com o id da mensagem: só vale no próprio \"Pode?\" (DEC-155).\n  else if (msg.reactionMessage && /^\\u{1F44D}/u.test(String(msg.reactionMessage.text || '')) && (msg.reactionMessage.key || {}).fromMe === true && (msg.reactionMessage.key || {}).id) { tipo = 'reacao'; texto = '\\u{1F44D}'; reacao_a = String(msg.reactionMessage.key.id).slice(0, 100); }\nelse return [];                                                          // figurinha, outra reação: fora\ntexto = texto.slice(0, 20000);\n// A foto e o áudio vêm em base64 (o webhook da instância com \"Base64\" ligado). A foto vai à IA até uns 5 MB (o limite\n// da API); o áudio, até uns 10 MB.\nconst limite = tipo === 'foto' ? 6800000 : 14000000;\nconst base64 = typeof msg.base64 === 'string' && msg.base64.length <= limite ? msg.base64 : '';\nconst mime = String((msg.imageMessage || msg.audioMessage || doc || msg.videoMessage || {}).mimetype || '').split(';')[0].trim();\n// O arquivo para a biblioteca (DEC-199): a foto, o PDF e o vídeo do Jean, até 10 MB (16 MB no vídeo). O banco confere o\n// tipo pelos bytes e o tamanho de novo.\nconst arquivo = ['foto', 'documento', 'video'].includes(tipo) && typeof msg.base64 === 'string'\n  && msg.base64.length <= (tipo === 'video' ? 22400000 : 14000000) ? msg.base64 : '';\n// E os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\n// Encaminhada: para o Jean, não é ordem (trava 23). O texto citado numa resposta não entra: fica só o texto dele.\nconst ctx = (msg.extendedTextMessage || msg.imageMessage || msg.audioMessage || doc || msg.videoMessage || {}).contextInfo || d.contextInfo || {};\nconst encaminhado = ctx.isForwarded === true;\n// O nome que a pessoa pôs no WhatsApp, só para o contato da secretária (DEC-110).\nconst nome = String(d.pushName || '').replace(/[\\u0000-\\u001f]/g, ' ').trim().slice(0, 80);\n// O LID (o identificador interno do WhatsApp), quando a conversa vem só com ele, sem o telefone: o 20 casa o contato\n// pelo LID que o 22 guardou num envio (DEC-120).\nconst lid = !grupo && jid.endsWith('@lid') ? jid.split('@')[0].split(':')[0] : '';\n// Os segundos do áudio, para a conta da transcrição no teto (DEC-239): o que o WhatsApp diz; sem isso, uma estimativa\n// pelo tamanho do arquivo (cerca de 2 KB por segundo), para não ficar de fora da conta.\nconst seg = parseInt(String((msg.audioMessage || {}).seconds || ''), 10);\nconst segundos = tipo !== 'audio' ? 0 : Math.min(36000, Number.isFinite(seg) && seg > 0 ? seg : Math.ceil(base64.length * 3 / 4 / 2000));\nreturn [{ json: { encaminhado, citados: doTexto(texto), grupo, conversa: grupo ? jid : pessoa, pessoa, nome, tipo, texto, reacao_a, base64, mime, arquivo, lid, jid, segundos } }];\n"
       }
     },
     {
@@ -437,7 +437,7 @@
         -100
       ],
       "parameters": {
-        "jsCode": "// O texto do áudio entra no lugar do texto; os números citados nele também contam (trava 9).\n// Os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nconst t = String(($input.first().json || {}).text || '').trim().slice(0, 20000);\n// O áudio que não deu para transcrever (a OpenAI fora, o áudio mudo) não se perde: entra com uma marca fixa, e a regra do\n// 21 diz o que fazer com ela (DEC-145).\nif (!t) return [{ json: { texto: '[áudio que não deu para ouvir]', numeros: '[]' } }];\nreturn [{ json: { texto: t, numeros: JSON.stringify(doTexto(t)) } }];\n"
+        "jsCode": "// O texto do áudio entra no lugar do texto; os números citados nele também contam (trava 9).\n// Os números citados no texto (8 a 15 dígitos, com ou sem separadores), para a trava 9: o \"criar missão\" os recusa.\nconst doTexto = t => [...new Set((String(t || '').match(/\\+?\\d[\\d\\s().-]{6,22}\\d/g) || []).map(x => x.replace(/\\D/g, '')).filter(x => x.length >= 8 && x.length <= 15))].slice(0, 20);\nconst t = String(($('Transcrever o áudio').first().json || {}).text || '').trim().slice(0, 20000);\n// O áudio que não deu para transcrever (a OpenAI fora, o áudio mudo) não se perde: entra com uma marca fixa, e a regra do\n// 21 diz o que fazer com ela (DEC-145).\nif (!t) return [{ json: { texto: '[áudio que não deu para ouvir]', numeros: '[]' } }];\nreturn [{ json: { texto: t, numeros: JSON.stringify(doTexto(t)) } }];\n"
       }
     },
     {
@@ -993,6 +993,29 @@
         },
         "options": {}
       }
+    },
+    {
+      "id": "3be89abe-2dc6-5f7a-8a2b-40157a6d9983",
+      "name": "Somar o áudio no teto",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1870,
+        40
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A transcrição no teto (DEC-239): os segundos do áudio e o custo pelo preço por minuto, no diário. A que deu erro entra\n-- sem custo; o áudio mudo que a OpenAI transcreveu vazio conta, porque ela cobra. Se a gravação falhar, o passo para (trava 65).\nSELECT ml.registrar_transcricao($1::integer, NULLIF($2, '')::bigint, $3) AS uso;",
+        "options": {
+          "queryReplacement": "={{ [ String(Math.max(0, parseInt($('Ler a mensagem').first().json.segundos, 10) || 0)), /^[0-9]{1,18}$/.test(String(($('Decidir').first().json.r || {}).contato_id || '')) ? String($('Decidir').first().json.r.contato_id) : '', ($('Transcrever o áudio').first().json || {}).error ? 'falhou' : 'ok' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
     }
   ],
   "connections": {
@@ -1067,7 +1090,7 @@
       "main": [
         [
           {
-            "node": "Juntar o texto",
+            "node": "Somar o áudio no teto",
             "type": "main",
             "index": 0
           }
@@ -1290,6 +1313,17 @@
         [
           {
             "node": "Avisar hoje?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Somar o áudio no teto": {
+      "main": [
+        [
+          {
+            "node": "Juntar o texto",
             "type": "main",
             "index": 0
           }
