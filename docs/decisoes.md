@@ -34,7 +34,7 @@ no `sql/074` e nos workflows 90 a 93 e 81. Nada manda mensagem e nada age sem o 
   dele. O corpo sai quando o trabalho termina, e o evento, em 30 dias.
 - **A consulta** diz que a pessoa parou também quando ela pediu para sair em outra marca: o "pare" vale para todas
   (trava 1).
-- **O conhecimento:** o R$ e o desconto são recusados no arquivo todo, fora da seção "O que ela nunca diz".
+- **O conhecimento:** o R$ e o desconto são recusados no arquivo todo, fora da seção "O que ela nunca diz", e o arquivo com um título de seção repetido também.
 - **A marca e o papel** (1 a 4) entram na missão e no contato, e o código do negócio (`ref_externa`) no contato: a
   prospecção é do negócio (papel 4; o Jean quando o negócio não é uma marca), e o resto é do Jean (papel 1).
 - **Fica para depois:**

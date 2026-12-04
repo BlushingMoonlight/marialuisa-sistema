@@ -153,6 +153,8 @@ BEGIN
   r := ml.api_publicar_conhecimento(chave_con, jsonb_build_object('versao_modelo', 1, 'commit', 'abc1238', 'precos', '{"essencial.mensal": 0}'::jsonb,
     'arquivo', arq || E'## Os modelos de mensagem\n### cobranca-atrasada\n- risco: alto\n- texto: inventado\n## O que ela nunca diz\n- desconto\n'), 400);
   ASSERT r->'codigo' = '200' AND (r->'corpo'->>'respostas')::int = 2, 'o modelo inteiro: ' || r::text;
+  ASSERT ml.api_publicar_conhecimento(chave_con, jsonb_build_object('versao_modelo', 1, 'commit', 'abc1239', 'precos', '{"essencial.mensal": 0}'::jsonb,
+    'arquivo', arq || E'## O que ela nunca diz\n- nada\nR$ 10\n'), 400)->'corpo'->>'motivo' = 'secao_repetida', 'a seção repetida';
   ASSERT (SELECT count(*) FROM ml.conhecimento WHERE marca = 'teste') = 3 AND (SELECT commit_git FROM ml.conhecimento WHERE marca = 'teste' AND atual) = 'abc1238', 'a de antes fica';
 END
 $t$;

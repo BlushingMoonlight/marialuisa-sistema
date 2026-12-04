@@ -564,6 +564,10 @@ BEGIN
      OR EXISTS (SELECT 1 FROM jsonb_each(p_corpo->'precos') x WHERE x.key !~ '^[a-z_]{1,30}(\.[a-z_]{1,30})?$' OR jsonb_typeof(x.value) <> 'number') THEN
     RETURN ml.api_resposta(400, '{"erro": "campo", "campo": "precos"}');
   END IF;
+  -- Cada título de seção ("## ") uma vez só: um título repetido esconderia o texto depois dele das conferências.
+  IF EXISTS (SELECT 1 FROM regexp_matches(E'\n' || v_arq, '\n(## [^\n]+)', 'g') m GROUP BY btrim(lower(m[1])) HAVING count(*) > 1) THEN
+    RETURN ml.api_resposta(400, '{"erro": "arquivo", "motivo": "secao_repetida"}');
+  END IF;
   -- Preço só por marcador (seção 9 do plano): nenhum R$, nenhum desconto nem "condição especial" no texto, fora a
   -- seção "O que ela nunca diz", que lista justamente o que ela não diz.
   IF (split_part(E'\n' || v_arq, E'\n## O que ela nunca diz', 1)
