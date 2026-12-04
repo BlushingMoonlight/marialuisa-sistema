@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-115**.
+Próximo número livre: **Q-116**.
 
 ## Em aberto
 
@@ -31,6 +31,14 @@ vale a DEC-212: quem diz "quero contratar" numa missão da empresa espera o Jean
 link"). Mandar o link na hora fecharia mais rápido, mas tira o Jean do primeiro contato com quem quer comprar.
 **Sugestão:** esperar o Jean, por enquanto; rever depois das 4 primeiras semanas do "bora trabalhar", pelo tempo que
 os contatos ficaram pausados.
+
+### Q-115 — O número fora do ar conta como o "número bloqueado" do freio?
+
+De `docs/fluxo/empresa.md` (seção 7) e da DEC-239. A DEC-211 para a frente com "qualquer aviso de número bloqueado". A
+Evolution diz se o número está conectado, não se o WhatsApp o bloqueou; uma queda de conexão (o celular sem bateria, um
+reinício) parece igual. Hoje o número fora do ar com a cerca ligada freia todas as frentes, e o Jean solta cada uma.
+**Sugestão:** manter assim, que erra para o lado seguro; se as quedas sem bloqueio forem frequentes, soltar sozinho
+quando o número voltar em até 10 minutos.
 
 ## Respondidas
 

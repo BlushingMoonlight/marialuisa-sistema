@@ -131,3 +131,5 @@ jobs:
         run: node testes/n8n/pesquisadora.mjs
       - name: Testar a Supervisora e as escaladas (DEC-238)
         run: node testes/n8n/supervisora.mjs
+      - name: A cerca e os freios (74, 75 e 30)
+        run: node testes/n8n/cerca.mjs

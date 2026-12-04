@@ -81,6 +81,11 @@ flowchart TD
 
 Sem a cerca aprovada, nenhuma mensagem sai. Fora do "bora trabalhar", tudo fica como hoje (DEC-003, DEC-004).
 
+Como entrou (DEC-239): a cerca é a `ml.cerca`, gravada só pelo comando 74 (ligar, pausar, retomar, retomar uma frente
+e mudar a verba e a meta), com a aprovação do Jean no app. A missão da empresa só anda com a cerca ligada e a frente
+dela ativa; senão, fica pausada. O "parar tudo" pausa a cerca. A cerca, as frentes e os freios aparecem na "Ler
+estado".
+
 ## 3. O lead: da busca à primeira mensagem
 
 ```mermaid
@@ -190,6 +195,10 @@ flowchart LR
 
 O freio é conta do banco, não da IA; nenhum papel desliga um freio.
 
+Como entrou (DEC-239): os pedidos para sair contam entre os últimos 50 contatos da frente que receberam mensagem, e
+só depois da última volta pelo Jean; o número fora do ar com a cerca ligada freia todas as frentes (Q-115). O 75
+avisa o Jean no minuto seguinte; ele solta com "retoma a frente N", pelo Projeto.
+
 ## 8. O plano da semana e a verba (DEC-207 a DEC-209)
 
 ```mermaid
@@ -258,7 +267,7 @@ pode mudar e os freios.
 | 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
 | 5 | a Pesquisadora (concluído, DEC-237) |
 | 6 | a Supervisora e as escaladas (concluído, DEC-238) |
-| 7 | a Diretora, a cerca, o "bora trabalhar", os comandos novos e o link da RXSync |
+| 7 | em três partes: a cerca, os freios, o "bora trabalhar" e o "mudar verba e meta" (concluído, DEC-239); a Diretora, o plano, o trabalho do dia e o link da RXSync; o "trocar modelo" |
 | 8 | a Analista |
 | 9 e 10 | o painel de TV, no `marialuisa-painel` |
 
@@ -275,5 +284,6 @@ pode mudar e os freios.
 ## Questões abertas para o Jean
 
 As respostas do Jean viraram as DEC-222 e DEC-224 a DEC-227. Em aberto: a Q-113 (a Pesquisadora ler a página do
-site da empresa; sugestão: não, por enquanto) e a Q-114 (o interessado quente na RXSync espera o Jean ou recebe o
-link na hora; sugestão: espera o Jean, por enquanto).
+site da empresa; sugestão: não, por enquanto), a Q-114 (o interessado quente na RXSync espera o Jean ou recebe o
+link na hora; sugestão: espera o Jean, por enquanto) e a Q-115 (o número fora do ar conta como o número bloqueado do
+freio; sugestão: sim, por enquanto).
