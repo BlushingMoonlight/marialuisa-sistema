@@ -1,0 +1,466 @@
+{
+  "name": "78 - Empresa - Trabalho do dia",
+  "active": true,
+  "nodes": [
+    {
+      "id": "acff78ab-7c42-50e3-8429-2b1f78f1cf5f",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -360
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 440,
+        "content": "## O trabalho do dia (78)\n\nDe 15 em 15 minutos (DEC-210, DEC-243; trava 60). A ml.frentes_do_dia só devolve trabalho com a cerca ligada, dentro da janela e da verba da cerca, e só para a frente ativa que tem linha no plano que vale:\n\n- **pesquisar:** o 70 busca no Google Maps e escolhe os leads da frente (a Pesquisadora monta as fichas pelo 71);\n- **o lote:** a ml.lote_do_dia confere a cerca de novo e abre a missão de prospecção do dia pela mesma ml.comando_criar_missao do 10, com a abertura aprovada da vez e a cota de contatos do plano; daí em diante, a Maria segue como em toda missão, com todas as travas.\n\nDepois do fim da janela, o relatório do dia vai ao Jean pelo 30, uma vez, só com números."
+      }
+    },
+    {
+      "id": "6060d9ea-4cc5-582c-8774-bb40fa4cc796",
+      "name": "De quinze em quinze minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4dd01f8c-c6f1-5c22-93d3-36cc174c9e4e",
+      "name": "Ler as frentes do dia",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O que cada frente faz agora, só dentro da cerca (trava 60).\nSELECT ml.frentes_do_dia() AS r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "d85d207c-6828-54ed-a5af-8508e19b4bde",
+      "name": "Separar as frentes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Um item por frente com trabalho (no máximo 11, o limite da cerca).\nconst r = $input.first().json.r || {};\nreturn (Array.isArray(r.frentes) ? r.frentes : []).filter(f => /^[0-9]{1,18}$/.test(String(f.frente))).slice(0, 11).map(f => ({ json: f }));\n"
+      }
+    },
+    {
+      "id": "4a598156-908e-51d0-9bcd-901d8d9914aa",
+      "name": "Pesquisar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        -80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7be92eba-9718-5f78-8cd9-81119d213b72",
+              "leftValue": "={{ $json.pesquisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3faebb38-4ad5-5b94-ab25-b721746120fe",
+      "name": "Pesquisar leads (70)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -120
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:70 - Empresa - Pesquisar leads",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "negocio": "={{ $json.negocio }}",
+            "nicho": "={{ $json.nicho }}",
+            "cidade": "={{ $json.cidade }}",
+            "termo": "={{ $json.termo }}",
+            "quantos": "={{ String($json.quantos) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "negocio",
+              "displayName": "negocio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "nicho",
+              "displayName": "nicho",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cidade",
+              "displayName": "cidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "termo",
+              "displayName": "termo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quantos",
+              "displayName": "quantos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b8f1165c-9e89-5b81-b230-f768084cf143",
+      "name": "O lote?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2f7dca23-04f0-57bd-94bd-2efeb1341334",
+              "leftValue": "={{ $json.lote === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cbcdab15-2285-57ab-99fb-241207effc31",
+      "name": "Abrir o lote do dia",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        120
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A missão do dia da frente, conferida de novo com a cerca, pela ml.comando_criar_missao (DEC-210, trava 60).\nSELECT ml.lote_do_dia($1::bigint) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.frente) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "7cb2ed11-a40b-5bc6-afa1-28c814c6843f",
+      "name": "Ler o relatório",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        320
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Depois do fim da janela, uma vez por dia, só números (DEC-207, DEC-243).\nSELECT ml.relatorio_do_dia() AS detalhe;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "fcfb0e08-7a4f-559c-a5c2-f513deb38c9a",
+      "name": "Tem relatório?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6a04033d-0ee0-5f61-a4c4-fe9349eca312",
+              "leftValue": "={{ !!$json.detalhe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bc36f5d9-9435-5f5c-809b-a66ba2c8961e",
+      "name": "Avisar o Jean (30)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'relatorio_empresa' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ $json.detalhe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "De quinze em quinze minutos": {
+      "main": [
+        [
+          {
+            "node": "Ler as frentes do dia",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler o relatório",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as frentes do dia": {
+      "main": [
+        [
+          {
+            "node": "Separar as frentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar as frentes": {
+      "main": [
+        [
+          {
+            "node": "Pesquisar?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "O lote?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pesquisar?": {
+      "main": [
+        [
+          {
+            "node": "Pesquisar leads (70)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O lote?": {
+      "main": [
+        [
+          {
+            "node": "Abrir o lote do dia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o relatório": {
+      "main": [
+        [
+          {
+            "node": "Tem relatório?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem relatório?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean (30)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

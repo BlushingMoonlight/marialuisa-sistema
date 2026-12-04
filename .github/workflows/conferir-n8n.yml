@@ -137,3 +137,5 @@ jobs:
         run: node testes/n8n/supervisora.mjs
       - name: A cerca e os freios (74, 75 e 30)
         run: node testes/n8n/cerca.mjs
+      - name: Testar a Diretora e o trabalho do dia (76 a 78)
+        run: node testes/n8n/diretora.mjs

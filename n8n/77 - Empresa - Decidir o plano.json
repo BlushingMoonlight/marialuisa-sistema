@@ -1,0 +1,107 @@
+{
+  "name": "77 - Empresa - Decidir o plano",
+  "active": true,
+  "nodes": [
+    {
+      "id": "d422d1c4-2c98-51ea-b9d7-e941f43c8f53",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -260
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 340,
+        "content": "## Decidir o plano (comando 77)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (os comandos \"aprovar plano\" e \"vetar plano\" da lista fechada do ADR 0009; DEC-209, DEC-243):\n\n- **aprovar:** só a proposta das 4 primeiras semanas; ela passa a valer, com a meta que a Diretora propôs;\n- **vetar:** a proposta ou o plano que vale; nenhum lote novo sai até o próximo plano, que a Diretora escreve depois de 6 horas.\n\nA ml.decidir_plano confere no banco e recusa com um motivo fixo; nunca manda mensagem."
+      }
+    },
+    {
+      "id": "956a98e4-0b76-5319-896a-447fd083952b",
+      "name": "Receber o comando",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      },
+      "webhookId": "46bf2ca6-4f0c-5bff-ad26-2da922c0fe77"
+    },
+    {
+      "id": "629f3c0a-4ac6-519a-a2ab-a83000946520",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto: só a ação e o número do plano; o resto sai. A regra fica no banco (DEC-209, DEC-243).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : (typeof v === 'number' ? String(v).slice(0, n) : ''));\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nreturn [{ json: { pedido: JSON.stringify({ acao: texto(b.acao, 10), plano: texto(b.plano, 18) }) } }];\n"
+      }
+    },
+    {
+      "id": "e2cc92bf-2562-5a63-b93c-4cc7653625fb",
+      "name": "Rodar o comando",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.decidir_plano($1::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "Rodar o comando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  }
+}
