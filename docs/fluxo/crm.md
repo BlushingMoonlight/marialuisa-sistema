@@ -19,7 +19,8 @@ no WhatsApp ou no Projeto. Todas as travas de hoje continuam valendo, e nenhuma 
 - a DEC-025, para o CRM: 6 meses da última conversa (DEC-181);
 - a DEC-134 (a cadência é um padrão, DEC-182);
 - a DEC-104 (um retorno a frio, se o Jean ligar, DEC-183);
-- a DEC-178 e a trava 47, na prospecção: quem se interessou continua sendo acompanhado (DEC-184);
+- a DEC-178 e a trava 47, na prospecção: quem se interessou continua sendo acompanhado (DEC-184); desde a DEC-228,
+  quem foi contatado ou conversou também, porque a relação nasce no primeiro contato;
 - a trava 29 e a trava 15: o comando novo, o 60 (DEC-185).
 
 ## 1. Quem é a pessoa: uma só em todas as missões
@@ -47,7 +48,7 @@ flowchart TD
   S -->|"não"| A{"Está num contato de missão aberta?"}
   A -->|"sim"| MIS["A conversa da missão, como hoje; a pessoa e a relação se atualizam"]
   A -->|"não"| O{"Tem acompanhamento aberto (DEC-184)?"}
-  O -->|"sim"| OP["A conversa continua no contato da missão, com o manual dela: conduz como na missão"]
+  O -->|"sim"| OP["A conversa continua no contato da missão, com o manual dela: conduz como na missão (na prospecção, desde o primeiro contato, DEC-228)"]
   O -->|"não"| D{"Conversou com ela numa missão nos últimos 6 meses?"}
   D -->|"sim"| DEP["Depois da missão (DEC-178): uma resposta curta; o novo vai ao Jean"]
   D -->|"não"| SEC["A secretária: o contato dela é ligado à MESMA pessoa"]

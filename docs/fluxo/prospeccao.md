@@ -165,8 +165,8 @@ flowchart TD
   primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica sabendo: no encerrar, na
   resposta; no ritmo que parou, pelo aviso "Alguém ficou sem a primeira mensagem", uma vez por missão (DEC-195). Ela
   não manda nada a essas empresas sozinha. Se a janela do dia acaba com aberturas na fila antes do limite do dia, o
-  Jean recebe "Aberturas para a próxima janela", com quantas, uma vez por dia (DEC-229); elas saem no começo da
-  próxima, sem ele fazer nada.
+  Jean recebe "Aberturas para a próxima janela", com quantas saem no começo da próxima (até o limite do dia), uma vez
+  por dia (DEC-229), sem ele fazer nada; o resto segue nos dias seguintes, no mesmo ritmo.
 - **A única pausa automática é a do número caído** (o aviso de bloqueio chega como o número fora do ar, trava 12).
 - **O risco, com clareza:** as regras do WhatsApp proíbem mensagem em massa e automática, e a Evolution não é um
   cliente oficial; um bloqueio, que pode ser definitivo, leva junto o orçamento e a secretária.

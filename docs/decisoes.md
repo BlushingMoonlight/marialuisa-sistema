@@ -30,11 +30,13 @@ avisou ("o 10º contato do dia não pode ficar para trás calado").
   tentei" do horário, DEC-083). Com o intervalo de 10 minutos, as aberturas saíam de 12 em 12; em 100 minutos de
   janela, couberam 9 das 10.
 - **O ritmo exato:** o intervalo do ritmo passa a ser conferido a cada minuto, sem a marca dos 5 minutos; a espera
-  pelo horário (a janela, o horário da empresa) continua com ela.
-- **O aviso:** quando a janela da missão acaba com aberturas na fila, antes do limite do dia, o Jean recebe "Aberturas
-  para a próxima janela", com quantas ficaram, uma vez por dia e por missão (o 22 manda o `abertura_adiada` ao 30). As
-  aberturas não se perdem: saem no começo da próxima janela (DEC-195). Se ele quiser mais por dia, aumenta a janela ou
-  o ritmo.
+  pelo horário (a janela, o horário da empresa) continua com ela. Para as aberturas que esperam o intervalo não
+  ocuparem a fila inteira, a resposta a quem escreveu e o que o Jean manda vêm antes delas na ordem da fila.
+- **O aviso:** quando a janela da missão acaba com aberturas na fila, antes do limite do dia (a mesma conta do ritmo,
+  com os retornos), o Jean recebe "Aberturas para a próxima janela", com quantas saem no começo da próxima (as
+  liberadas na fila, até o limite do dia; o resto segue nos dias seguintes, no mesmo ritmo), uma vez por dia e por
+  missão (o 22 manda o `abertura_adiada` ao 30). As aberturas não se perdem (DEC-195). Se ele quiser mais por dia,
+  aumenta a janela ou o ritmo.
 - Aplicada no `sql/061` (`ml.fila_para_enviar`, `ml.avisar_abertura_adiada`), no 22 e no 30. Trava 30.
 
 ## DEC-228 — O CRM desde o primeiro contato da prospecção, e quando sai cada retorno
@@ -55,7 +57,13 @@ acompanhamento dela abre já no primeiro contato.
   - **quem disse não** ou **não atende** fica perdido, sem retorno; **quem disse "agora não"** segue a DEC-189.
   Na missão 5, nenhum retorno sairia no dia seguinte: o primeiro vence 2 dias úteis depois.
 - **A carga de uma vez só:** os contatos das prospecções que já existem e receberam a abertura entram no CRM com a
-  etapa do estado deles, no próprio `sql/061`; quem saiu, foi bloqueado ou esquecido fica de fora.
+  etapa do estado deles, no próprio `sql/061`; quem saiu, foi bloqueado, está na lista dos que ela não responde ou foi
+  esquecido fica de fora. A cadência conta a partir da carga, não da última mensagem: nenhuma conversa antiga ganha
+  retorno logo depois do Merge.
+- **Quem responde depois da missão:** como a relação está aberta desde o primeiro contato, quem foi contatado ou
+  conversou e escreve depois do fim da missão segue a conversa de venda do acompanhamento (DEC-184), no lugar da
+  resposta curta da DEC-178. O contatado que a cadência deu como perdido e escreve volta como conversando (ou como
+  interessado, se já foi, pela conversa ou pelo Jean).
 - Aplicada no `sql/061` (`ml.crm_conversa`, `ml.mover_etapa_pela_conversa`, `ml.agendar_retorno`,
   `ml.retornos_maximos`, `ml.fim_dos_retornos`). Travas 49 e 52.
 
@@ -582,7 +590,7 @@ acompanhamento aberto e para o orçamento.
 - **O motivo principal do Jean:** nesses 6 meses, a pessoa não recebe mensagem de novo numa prospecção nova (por
   exemplo, na mesma cidade). A busca e a criação da missão já a deixam de fora, por tipo e por negócio (DEC-191).
 
-## DEC-180 — O CRM dela, sem tela: primeiro a pesquisa, o fluxo e as questões
+## DEC-180 — O CRM dela, sem tela: primeiro a pesquisa, o fluxo e as questões (a relação da prospecção nasce no primeiro contato: DEC-228)
 
 03/12/2026. Pedido do Jean. A Maria Luísa ganha um CRM próprio, só dela, sem tela nenhuma para o Jean. É o jeito de
 ela não se perder nos contatos: saber em que pé está cada um, quando fazer o retorno, o que fazer em seguida e o que
@@ -611,7 +619,7 @@ manda proposta") e pergunta quando quiser ("como estão os leads do RXSync?").
 - **O backup da Hostinger fica como está.** A escolha que a DEC-172 deixava (mudar o horário dele ou guardar o aviso
   noturno até de manhã) não se aplica.
 
-## DEC-178 — Quem volta depois da missão não cai na secretária
+## DEC-178 — Quem volta depois da missão não cai na secretária (na prospecção, quem tem a relação aberta segue a conversa: DEC-228)
 
 **Mudada pela DEC-184** na prospecção: quem se interessou continua sendo acompanhado depois do fim.
 
