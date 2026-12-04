@@ -4,7 +4,39 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-244**.
+Próximo número livre: **DEC-245**.
+
+## DEC-244 — Como a troca de modelo entrou
+
+04/12/2026. As escolhas do Claude na terceira parte do PR 7 da ordem da empresa de agentes (`docs/fluxo/empresa.md`,
+seções 9 e 11), onde a DEC-205 e a trava 63 não diziam como. O Jean corrige qualquer uma por PR (travado).
+- **Dois workflows:** o comando 79 ("trocar modelo", da lista fechada do ADR 0009, o 17º) só anota o pedido; o 80, de
+  5 em 5 minutos, roda o teste. Rodar dezenas de casos dentro do comando passaria do tempo do conector. O 80 abre a
+  faixa 80 a 89 (Empresa, continuação), porque a 70 a 79 acabou.
+- **O que o banco confere** (`ml.trocar_modelo`, `sql/073`): um dos 6 papéis, a empresa (Anthropic ou OpenAI), o
+  modelo com preço na `ml.ia_config` e daquela empresa (trava 62), a reserva da OpenAI com preço (na Anthropic, a dita
+  ou a de hoje; na OpenAI, nenhuma), o esforço (baixo, médio ou alto), que algo muda, o conjunto de testes publicado e
+  uma troca aberta por vez. O comando nunca muda a tabela de modelos.
+- **O teste é o pedido de produção.** O conjunto vai ao banco no Merge (o 03, como `testes_<papel>`) com as `regras` e
+  o `esquema` **copiados do workflow do papel** pelo `scripts/conjuntos_regras.mjs`, que roda o nó que monta o pedido
+  (a Maria no 21, numa conversa de prospecção, com todos os campos que protegem alguém, como o `perguntou_se_e_ia` e o
+  `pediu_para_sair`; a Pesquisadora no 70; a Supervisora no 72; a Diretora no 76; a Revisora no 24, com o juiz do
+  banco); a CI reprova quando divergem. O `formato` faz o 80 montar o caso no mesmo bloco de terceiro do workflow
+  (trava 23). A Analista ainda não tem workflow (o PR 8) e guarda as próprias regras. O `verificar.mjs` confere que
+  todo campo citado na espera existe no esquema. Entram as conferências `min_itens` (a resposta vazia não passa por
+  acaso), `cada_um_de`, `max_soma` e `max_contagem`, e o caminho `lista[campo=valor]`; a CI confere que a resposta
+  vazia não passa em todos os casos de nenhum papel.
+- **O 06 usa o modelo em teste só com a troca** (`ml.modelo_da_troca`: só enquanto ela está testando e só naquele
+  papel) e devolve o modelo que respondeu; o caso respondido pela reserva não passa. Cada resposta volta ao seu caso
+  pelo item que a gerou. Com a reserva ligada, a troca de um modelo da Anthropic espera os créditos voltarem, até 3
+  dias (depois falha com `reserva_ligada` e solta a vez). O gasto do teste conta na verba e no diário como trabalho do
+  papel. **A reserva da OpenAI que vem com a troca não é testada:** só o modelo principal passa pelo conjunto.
+- **Todos os casos certos** mudam a tabela (`mudou_por` o Jean; na OpenAI, sem reserva e sem o Batch); com um errado ou
+  faltando, fica o anterior, e a troca guarda quais falharam. Os casos que valem são os do conjunto lido no começo do
+  teste, mesmo se outro for publicado no meio. Quando a IA não respondeu a todos os casos, ou a reserva respondeu, o
+  Jean recebe esse motivo, e não um "o modelo errou". A troca presa em teste por 2 horas e o conjunto que não é JSON
+  falham. O Jean recebe pelo 30 só o papel e quantos casos passaram (nenhuma resposta da IA), e a "Ler estado"
+  mostra a tabela de modelos e a última troca.
 
 ## DEC-243 — Como a Diretora, o plano e o trabalho do dia entraram
 

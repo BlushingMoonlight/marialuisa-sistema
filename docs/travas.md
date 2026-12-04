@@ -81,7 +81,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela (nicho, cidade, verba, janela, abertura); fora do "bora trabalhar", o briefing e o lote de hoje (DEC-210) | banco, n8n | sim (DEC-242, DEC-243): a `ml.cerca` gravada só pelo 74 confere o nicho com o teste, a verba e o teto do dia, a janela e as aberturas; o gatilho `ml.missoes_da_cerca` deixa pausada a missão da empresa sem a cerca ligada e a frente ativa, e a `ml.reservar_envio` não manda nada dela sem a frente trabalhando, em qualquer estado; a `ml.gravar_plano` recusa o plano da Diretora fora da cerca; a `ml.frentes_do_dia` e a `ml.lote_do_dia` só abrem o lote com a cerca ligada, na janela, na verba da cerca e com a abertura aprovada; testes `75_cerca` e `76_diretora` |
 | 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma (DEC-211) | banco, n8n | no ar (DEC-242): os gatilhos da `ml.bloqueios` (3 entre os últimos 50 contatos) e da `ml.estado_geral` (o número fora, Q-115) freiam pela `ml.frear_frente`; o 75 avisa; só o "retoma a frente" do 74 solta (a freada que sai da cerca volta freada), e o 12 não mexe na missão da empresa; a cerca e os freios estão na conferência do travado; testes `75_cerca` e `cerca.mjs` |
 | 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês (R$ 150 por mês e R$ 15 por dia, somando a Anthropic e a OpenAI, a transcrição do áudio incluída, DEC-206, DEC-225, DEC-232, DEC-238, DEC-239) | banco, n8n | construída (2) |
-| 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado (DEC-205). O modelo de cada papel fica na tabela de modelos, nunca no workflow, e o modelo sem preço não entra (`ml.modelos`, `ml.modelo_do_papel`, `testes/papeis/`, DEC-231) | n8n, banco | em parte: a tabela e os conjuntos de teste (PR 2); a troca pelo comando, com o ADR 0009 (PR 7) |
+| 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado (DEC-205). O modelo de cada papel fica na tabela de modelos, nunca no workflow, e o modelo sem preço não entra (`ml.modelos`, `ml.modelo_do_papel`, `testes/papeis/`, DEC-231) | n8n, banco | sim (DEC-231, DEC-244): a tabela e os conjuntos de teste (PR 2); o comando 79 (`ml.trocar_modelo`) só anota o pedido, com o modelo e a reserva com preço e o conjunto publicado, uma troca por vez; o 80 roda cada caso pelo 06 no modelo em teste (`ml.modelo_da_troca`, só naquela troca e naquele papel), confere por código e não conta a resposta da reserva; a `ml.fechar_troca` muda a tabela só com todos os casos certos; teste `77_trocar_modelo` e `testes/n8n/trocar_modelo.mjs` |
 | 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é avisado (`ml.revisar_codigo`, `ml.revisora_regras`, o workflow 24, DEC-215, DEC-233; saiu na DEC-235 e voltou na DEC-236, `sql/067`) | n8n, banco, Git | construída (2) |
 | 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada na hora (DEC-217, DEC-232). Uma vez só, com o ok do Jean, saíram os vereditos da Revisora com menos de 6 meses (`sql/066`, DEC-235) | banco, n8n | construída (2) |
 | 66 | A Analista muda sozinha só dado do banco (a escolha entre aberturas aprovadas, pausar e retomar uma frente) e volta atrás se o sinal não melhorar; manual, régua e travas ela só propõe (DEC-204) | banco, n8n | a construir (PR 8) |
@@ -181,7 +181,7 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que roda os 16 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+`execute_workflow`, que roda os 17 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
 leitura, com as 5 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
@@ -233,14 +233,14 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16, o 19, o 50, o 54, o 55, o 60, o 73, o 74 e o 77 (os 16 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
-o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-241; o 74, "pausar e retomar o bora trabalhar" e "mudar verba e meta", DEC-242; o 77, "aprovar e vetar o plano", DEC-243; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
+workflows 10 a 16, o 19, o 50, o 54, o 55, o 60, o 73, o 74, o 77 e o 79 (os 17 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
+o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-241; o 74, "pausar e retomar o bora trabalhar" e "mudar verba e meta", DEC-242; o 77, "aprovar e vetar o plano", DEC-243; o 79, "trocar modelo", DEC-244; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só cinco
 ferramentas (as três leituras, a do CRM com a DEC-185, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
 os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
-"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 16 comandos, e que o
+"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 17 comandos, e que o
 conector da leitura tem só as 5 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 

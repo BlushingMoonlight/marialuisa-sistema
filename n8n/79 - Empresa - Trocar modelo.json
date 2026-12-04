@@ -1,0 +1,107 @@
+{
+  "name": "79 - Empresa - Trocar modelo",
+  "active": true,
+  "nodes": [
+    {
+      "id": "e43dedc7-ad60-571b-a2d6-0c156b671514",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -260
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 360,
+        "content": "## Trocar modelo (comando 79)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (o comando \"trocar modelo\" da lista fechada do ADR 0009; DEC-205, DEC-244):\n\n- recebe o papel, a empresa (anthropic ou openai), o modelo e, se quiser, a reserva e o esforço;\n- a ml.trocar_modelo confere no banco (o papel, o modelo com preço, o conjunto de testes publicado, uma troca por vez) e só **anota o pedido**; recusa com um motivo fixo;\n- **a tabela de modelos não muda aqui**: o 80 roda o conjunto de testes do papel com o modelo novo, e só com todos os casos certos a troca vale (trava 63). O Jean é avisado do resultado pelo 30.\n\nNunca manda mensagem."
+      }
+    },
+    {
+      "id": "79e6fca0-2f23-5c8f-b40c-a0efd32805a6",
+      "name": "Receber o comando",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      },
+      "webhookId": "dd38e266-fa7b-5c2c-87ca-4201953802e1"
+    },
+    {
+      "id": "05949edf-2359-551d-8c65-8725eccfd8cc",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto: só o papel, a empresa, o modelo, a reserva e o esforço; o resto sai. A regra fica no banco\n// (DEC-205, DEC-244).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst p = { papel: texto(b.papel, 20), empresa: texto(b.empresa, 10), modelo: texto(b.modelo, 60) };\nif (texto(b.reserva, 60)) p.reserva = texto(b.reserva, 60);\nif (texto(b.esforco, 10)) p.esforco = texto(b.esforco, 10);\nreturn [{ json: { pedido: JSON.stringify(p) } }];\n"
+      }
+    },
+    {
+      "id": "1f8799a7-282b-52ed-93dc-6d71233ea69e",
+      "name": "Rodar o comando",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.trocar_modelo($1::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "Rodar o comando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  }
+}
