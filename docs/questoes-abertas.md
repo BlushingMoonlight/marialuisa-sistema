@@ -128,8 +128,8 @@ Nenhuma.
 - Q-108 → DEC-225 (o teto de R$ 150 soma a Anthropic e a OpenAI)
 - Q-109 → DEC-226 (um parágrafo nas Políticas da AVX e do RXSync, depois da revisão jurídica)
 - Q-110 → DEC-227 (a resposta à escalada pelo WhatsApp ou o "liberar contato" no Projeto)
-- Q-111 → DEC-235 (o teto de R$ 15 por dia desde já)
-- Q-112 → DEC-236 (a transcrição do áudio entra no teto)
+- Q-111 → DEC-238 (o teto de R$ 15 por dia desde já)
+- Q-112 → DEC-239 (a transcrição do áudio entra no teto)
 
 ## Fontes
 

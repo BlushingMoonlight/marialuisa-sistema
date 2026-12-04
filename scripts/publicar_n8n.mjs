@@ -96,7 +96,7 @@ const ativar = async (id, nome) => {
   const v = vivos.find(x => x.id === id); if (v) v.active = true;
 };
 
-// A ordem é de baixo para cima (DEC-234): quem é chamado é gravado e ligado antes de quem o chama, porque o n8n recusa
+// A ordem é de baixo para cima (DEC-237): quem é chamado é gravado e ligado antes de quem o chama, porque o n8n recusa
 // ligar um workflow que chama outro desligado. O que o n8n recusar ligar volta para a fila e é tentado de novo depois que
 // os outros estão ligados; só o que continuar recusado vira erro.
 let fila;

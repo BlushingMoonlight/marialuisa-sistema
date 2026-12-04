@@ -4,25 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-237**.
+Próximo número livre: **DEC-240**.
 
-## DEC-236 — A transcrição do áudio entra no teto
+## DEC-239 — A transcrição do áudio entra no teto
 
 03/12/2026. Resposta do Jean à Q-112, como sugerido. **Completa a DEC-225 e a DEC-232.** Cada áudio transcrito (a
-OpenAI, no workflow 20) grava uma linha no diário (`ml.registrar_transcricao`, `sql/065`, operação "transcrever"), com
+OpenAI, no workflow 20) grava uma linha no diário (`ml.registrar_transcricao`, `sql/068`, operação "transcrever"), com
 os segundos do áudio e o custo pelo preço por minuto (US$ 0,0045, DEC-056, guardado na `ml.ia_config`); o custo em reais
 entra no teto como o resto. Os segundos são os que o WhatsApp manda com o áudio; sem eles, uma estimativa pelo tamanho
 do arquivo. A transcrição que deu erro entra sem custo; o áudio mudo, que a OpenAI transcreve vazio e cobra, conta. O
 preço fica com o provedor `openai_audio`, para a transcrição nunca virar modelo nem reserva de um papel. O áudio
 continua sendo transcrito com o teto cortado (a mensagem fica guardada, com o texto, até a verba voltar).
 
-## DEC-235 — O teto de R$ 15 por dia desde já
+## DEC-238 — O teto de R$ 15 por dia desde já
 
 03/12/2026. Resposta do Jean à Q-111, como sugerido. **Completa a DEC-206 e a DEC-232.** O teto do dia é R$ 15 (10% do
-mês) desde já (`sql/065`); ele corta como o do mês (o 06 não chama a IA, o Jean é avisado uma vez, o 05 manda de novo
+mês) desde já (`sql/068`); ele corta como o do mês (o 06 não chama a IA, o Jean é avisado uma vez, o 05 manda de novo
 quando o dia vira). Muda por PR travado quando a cerca do "bora trabalhar" vier com o teto dela.
 
-## DEC-234 — A publicação liga de baixo para cima
+## DEC-237 — A publicação liga de baixo para cima
 
 03/12/2026. Correção depois do Merge do #95: o n8n recusou ligar o 21, o 22 e o 05, porque o 24 (novo, que chama a si
 mesmo) só foi ligado numa segunda passada, depois de quem o chama; a Maria ficou cerca de 4 minutos sem responder, e o
@@ -62,7 +62,7 @@ plano e a DEC-215 não diziam como. O Jean corrige qualquer uma por PR (travado)
   **Se o juiz falhar** (a IA fora, o teto), vale o código, e o diário marca `juiz_falhou`.
 - **A reescrita**: a Maria, pelo 06, com o mesmo pedido de antes e o que falhou (as frases fixas do código ou o motivo
   do juiz); a reescrita ganha o acabamento do tom e volta ao 24 (ele chama a si mesmo; na primeira publicação, a
-  chamada entra com o próprio id numa segunda passada; na mesma passada desde a DEC-234). No máximo 2; depois, nada sai, o contato fica esperando e o
+  chamada entra com o próprio id numa segunda passada; na mesma passada desde a DEC-237). No máximo 2; depois, nada sai, o contato fica esperando e o
   Jean recebe o aviso `revisora_reteve`. A reescrita vazia, ou que não veio, também retém, com o aviso e o "reteve" no
   diário. No opt-out, nada sai e ninguém reescreve, sem aviso. De volta ao 21, a resposta passa de novo pelas
   conferências fixas (a pergunta repetida e a conversa, trava 45, o mesmo código); a reescrita que elas esvaziam, ou
@@ -97,12 +97,12 @@ plano não dizia como. O Jean corrige qualquer uma por PR.
   ficam depois de as linhas saírem.
 - **O teto de verba** (DEC-206, DEC-225) é a `ml.verba`: R$ 150 por mês do calendário, em Brasília, somando o custo
   de todas as chamadas no diário, da Anthropic e da OpenAI. O câmbio (5,59 reais por dólar) fica numa linha da mesma
-  tabela e muda por PR. O teto do dia ficou vazio até a resposta do Jean à Q-111: R$ 15 (DEC-235). Ao chegar no teto, o 06 não chama a IA, devolve o motivo, e o Jean recebe um aviso (uma vez por corte). A
+  tabela e muda por PR. O teto do dia ficou vazio até a resposta do Jean à Q-111: R$ 15 (DEC-238). Ao chegar no teto, o 06 não chama a IA, devolve o motivo, e o Jean recebe um aviso (uma vez por corte). A
   mensagem fica esperando, e o 05 só a manda de novo quando a verba volta, sem gastar as tentativas. Pelo WhatsApp, o
   Jean ouve que o teto chegou. Subir o teto é um PR travado: o SQL novo que cita a `ml.verba` conta como travado no
   `verificar.mjs`, como o que cita a `ml.modelos`.
 - **A transcrição do áudio** (a OpenAI, no workflow 20) ficou fora da soma até a resposta do Jean à Q-112: entra
-  (DEC-236).
+  (DEC-239).
 
 ## DEC-231 — Como a tabela de modelos, os manuais dos papéis, os conjuntos de teste e o travado entraram
 

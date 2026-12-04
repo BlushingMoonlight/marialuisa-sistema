@@ -32,7 +32,7 @@ caso('o 20: o áudio que não deu para ouvir vira um aviso à IA, sem cair', () 
   assert.equal(r.texto, '[áudio que não deu para ouvir]'); assert.equal(r.numeros, '[]');
   assert.match(no(ler('21 - Conversas - Responder'), 'Montar o pedido').parameters.jsCode, /\[áudio que não deu para ouvir\]/);
 });
-caso('o 20: a transcrição soma os segundos e o custo no teto (DEC-236), antes de juntar o texto', () => {
+caso('o 20: a transcrição soma os segundos e o custo no teto (DEC-239), antes de juntar o texto', () => {
   const w = ler('20 - Conversas - Receber mensagem');
   const liga = de => w.connections[de].main[0].map(c => c.node);
   assert.deepEqual(liga('Transcrever o áudio'), ['Somar o áudio no teto']);
