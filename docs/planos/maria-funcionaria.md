@@ -6,7 +6,7 @@ junta as 17 decisões do Jean (DEC-246), as respostas dele às questões da prim
 (DEC-247), os quatro papéis, as melhorias pedidas pela própria Maria, os touch points, os lugares onde ela entra já e o
 painel da TV (DEC-248). Junta também o que a leitura do código mostrou nos 5 repositórios (o `marialuisa-sistema`, o
 `rxsync-sistema`, o `rxsync`, o `avxautomacao-sistema` e o `avxautomacao`, todos na `main` de 04/12/2026) e a fila do
-orquestrador (`orquestrador/fila/maria-e-rxsync-futuro.md`, itens 1 a 1j, e `orquestrador/fila/maria-funcionaria-pesquisa.md`,
+orquestrador (`orquestrador/fila/maria-e-rxsync-futuro.md`, itens 1 a 1k, e `orquestrador/fila/maria-funcionaria-pesquisa.md`,
 no `saas-standards`).
 
 O jeito de ler: o que o Jean decidiu (seção 1); quem a Maria é em cada papel (seção 2) e como ela trabalha em cada
@@ -64,7 +64,7 @@ As respostas do Jean às questões da primeira versão do plano e a regra dos av
 - **O e-mail do cadastro novo do RXSync leva o nome e o telefone**.
 - **Avisos:** tudo o que é de negócio chega ao Jean também pelo WhatsApp, pela Maria, sempre com a frase da pessoa e o
   que decidir. Problema técnico **nunca** vai ao WhatsApp do Jean: vai para o registro técnico, que a rodada diária do
-  Claude Code lê e corrige. O Jean só fica sabendo do que um CEO precisa saber (seção 6).
+  Claude Code lê e corrige (até ela nascer, na última fase, o orquestrador lê). O Jean só fica sabendo do que um CEO precisa saber (seção 6).
 - Valem as sugestões da primeira versão: a mesma pessoa em duas marcas, a resposta oficial pelo Merge do
   orquestrador até o ADR 0008 mudar, 12 meses para o cadastro parado no RXSync, o texto da agenda
   duplicada, a hora dos resumos, o suporte das clínicas pela Maria, o "pare" para todas as
@@ -88,7 +88,7 @@ as funções e muda a direção; ela executa e não decide a estratégia (fila, 
 | --- | --- | --- | --- | --- | --- |
 | 1. Secretária do Jean | o Jean | recados, lembretes, agenda de reunião, orçamentos pessoais | `secretaria.md`, `orcamento.md` | as missões e os contatos com marca `jean` | a missão de secretária e de orçamento, os comandos de hoje |
 | 2. Contratada pela RXSync | a RXSync | atende o site, o chat, as fichas e o mini teste; retoma cadastros; acompanha as clínicas (onboarding, teste, conexão, check-in, retenção, cobrança) | `negocio_rxsync.md` mais o `maria/conhecimento.md` do `rxsync-sistema` | só marca `rxsync`, papel 2 | a chave dos eventos da RXSync; o WhatsApp dela |
-| 3. Contratada pela AVX | a AVX | atende a ficha no tom de concierge e leva à reunião com o Jean; pede orçamento a fornecedores da AVX | `negocio_avx.md` mais o `maria/conhecimento.md` do `avxautomacao-sistema` | só marca `avx`, papel 3 | a chave dos eventos da AVX; o WhatsApp dela |
+| 3. Contratada pela AVX | a AVX | atende a ficha no tom de concierge e leva à reunião com o Jean; pede orçamento a fornecedores da AVX | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao-sistema` | só marca `avx`, papel 3 | a chave dos eventos da AVX; o WhatsApp dela |
 | 4. A empresa dela | a RXSync, a AVX e os negócios futuros, como cliente | prospecção e venda como serviço: busca, mensagem, retorno, venda, link | `prospeccao.md`, `vendas.md`, `manuais/papeis/` (a empresa de agentes, DEC-204) | as frentes e a cerca de cada marca | a busca de empresas, a cerca, o "bora trabalhar" |
 
 **Nada vaza de um papel para outro** (trava 82):
@@ -217,6 +217,12 @@ Como o Jean usa:
 - **"liga rxsync.retomada"** e **"desliga rxsync.retomada"**: ela mostra o que muda e espera o "pode" (trava 29);
 - **pelo Projeto:** o mesmo, por um comando novo da lista fechada ("mudar um touch point").
 
+**As ordens pelo WhatsApp do Jean.** Hoje, pelo WhatsApp, o Jean só pergunta (DEC-095), e a exceção é a ordem
+pendente: ela mostra o que vai fazer e só faz com o "pode" dele em 15 minutos (DEC-199, DEC-227, trava 29). O plano
+usa o mesmo padrão, e só ele, para as ordens novas pelo WhatsApp: "liga" e "desliga" um touch point, "desfaz a última",
+a resposta à pergunta (só pra ela ou "pra todos"), o texto da mensagem retida e o "pode" de um PR de alto risco. O
+`CLAUDE.md` daqui muda para dizer isso no PR 2.
+
 **Cada função nova da Maria nasce como um touch point**, desligado, e o n8n confere o estado antes de cada envio
 daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer no painel com o nome fixo.
 
@@ -237,6 +243,8 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 7.8) | desligado |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
+| `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
 
 **Como o mercado faz.** Liberação por interruptor, com um nome estável por função e o caminho de volta simples (Martin
 Fowler, "Feature Toggles"). O supervisor é avisado e pode parar ou voltar atrás sem aprovar cada passo (IDC, "Human on
@@ -252,10 +260,13 @@ A regra do Jean (DEC-247), que vale para o plano todo:
 | cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |
 | pergunta que ela não sabe | a IA na reserva e a volta ao Claude |
 | mensagem retida pela revisora | o evento que não chegou à Maria em 7 dias |
-| quem quer reunião (com os dois horários) | o teto de verba e o gasto |
+| quem quer reunião (com os dois horários) | o gasto do dia, abaixo do teto |
 | quem quer cancelar ou parou de usar | o vigia de comandos e de segredos |
 | a cobrança atrasada que ela não resolveu | a agenda que não foi lida |
 | a clínica cujo WhatsApp caiu e não reconectou | a troca de modelo que falhou nos testes |
+| o teto de verba do dia atingido (é dinheiro, DEC-238) | |
+| o freio por dano que parou uma frente (só o Jean retoma, trava 61) | |
+| o chip reserva a repor, depois da troca do número (seção 7.9) | |
 
 **Todo aviso de negócio tem três coisas:** de que empresa e de quem é (o primeiro nome e o final do número); a frase da
 pessoa, marcada como texto de terceiro; e o que o Jean decide, com o jeito de responder. Aviso sem a frase e sem o que
@@ -263,7 +274,8 @@ decidir deixa de existir (trava 76).
 
 **O registro técnico** é uma Issue por problema no `marialuisa-sistema`, com a etiqueta "registro técnico", aberta
 pelo n8n dela com um token que só cria e comenta Issue (trava 86). O mesmo problema que se repete vira comentário na
-mesma Issue. A rodada diária do Claude Code (seção 7.13) lê e corrige por PR. A Issue não leva dado de terceiro, só o
+mesma Issue. Até a última fase, quem lê é o orquestrador, na rodada dele, com o Merge de sempre; na fase 6, a rodada
+diária do Claude Code (seção 7.13) passa a ler e corrigir por PR. A Issue não leva dado de terceiro, só o
 workflow, o nó, o tipo e a hora (como o aviso de falha de hoje, DEC-039).
 
 **A única exceção técnica que chega ao Jean é a que só ele resolve com a mão:** o número dela fora do ar. Ele chega por
@@ -291,7 +303,7 @@ flowchart TD
   F -- sim --> G[(fila: entregue)]
   F -- não --> H[tenta de novo: 1, 2, 4, 8 minutos... até 24 horas]
   H --> F
-  H -- 7 dias sem entregar --> I[registro técnico do negócio]
+  H -- 7 dias sem entregar --> I[aviso de falha do negócio]
   G --> J[Maria: o evento já veio?]
   J -- "mesmo evento_id" --> K[ignora e responde duplicado]
   J -- novo --> L{já existe essa pessoa nesta marca?}
@@ -434,12 +446,15 @@ guidance and rules").
 
 ### 7.6 A retomada de quem parou no meio
 
-Vale para **todos** que pararam no meio e deixaram telefone, com ou sem a caixa marcada (DEC-247): o cadastro do
-RXSync, o mini teste, o pedido de demonstração e a ficha da AVX.
+Vale para **todos** que pararam no meio e deixaram telefone, com ou sem a caixa marcada (DEC-247). São dois gatilhos:
+
+- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em 30 minutos);
+- **o contato que não respondeu ou não marcou:** o mini teste, o pedido de demonstração e a ficha da AVX, que são de
+  envio único, contados a partir do `mini_teste.concluido` ou do `formulario.enviado` (seção 7.8).
 
 ```mermaid
 flowchart TD
-  A[ficha iniciada e não concluída em 30 minutos, ou mini teste sem conversa] --> B[aviso ao Jean na hora]
+  A[cadastro iniciado e não concluído em 30 minutos, ou formulário e mini teste sem resposta nem reunião] --> B[aviso ao Jean na hora]
   B --> E[contato 1: em 1 a 4 horas, dentro da janela]
   E --> F{a pessoa respondeu?}
   F -- sim --> G[conversa normal, no jeito da empresa; a retomada para]
@@ -519,6 +534,9 @@ flowchart TD
 pelo comando de hoje, com o briefing. O tipo `orcamento.pedido` da API fica pronto e desligado, para quando o sistema
 da AVX tiver a ficha técnica e mandar a lista de equipamentos sozinho.
 
+**Como o mercado faz.** No alto padrão, a qualificação é curta e leva logo ao contato pessoal (Luxury Presence; Inman),
+como na seção 3.1.
+
 ### 7.9 A troca do número
 
 ```mermaid
@@ -550,7 +568,8 @@ mesmo motivo. O histórico não muda: ele mora no banco `ml`.
 | Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou |
 
 Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
-31) para quando o resumo do dia ligar (DEC-247).
+31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como
+está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
 
 **Como o mercado faz.** O conteúdo tem dono e data de revisão, e o dono é lembrado quando vence (Guru).
 
@@ -558,6 +577,9 @@ Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assu
 
 Em qualquer papel, quem quer a reunião recebe dois horários da agenda de reunião (o workflow 55, por marca), em dias
 diferentes e nunca no mesmo dia. Marcada, o Jean recebe no WhatsApp a reunião e o resumo do que a pessoa disse.
+
+**Como o mercado faz.** A conversa com uma pessoa entra quando o lead está pronto ou quando pede (Luxury Presence;
+Dock, "Sales assist"), como na seção 3.
 
 ### 7.12 O painel da TV
 
@@ -572,6 +594,9 @@ O painel da TV (o `marialuisa-painel`, DEC-219 e DEC-220) mostra tudo isso **em 
 
 Nunca o texto de uma conversa, nome ou número: a TV fica à vista (trava 70). Os totais saem de uma função nova de
 leitura só de totais, lida pelo usuário próprio do painel.
+
+**Como o mercado faz.** O painel mostra poucos números que dizem se o sistema vai bem, para quem olha de longe, e o
+detalhe fica onde se age (Google, SRE, "Monitoring Distributed Systems").
 
 ### 7.13 As melhorias que ela pede e a rodada diária do Claude Code (a última fase)
 
@@ -597,10 +622,22 @@ flowchart TD
 - **Baixo risco:** texto do manual, tom, exemplos, roteiro, resumo, a resposta oficial sem preço nem exceção e o
   conserto técnico que não muda o que ela faz com as pessoas.
 - **Alto risco:** o que manda mensagem para mais gente, dinheiro e preço, dado pessoal, apagar dado, as travas
-  técnicas, o que está no `scripts/travados.json` e os touch points. O PR que apaga dado em produção continua com o ok
+  técnicas, o que está no `scripts/travados.json` e os touch points. Os testes, a CI e os conferidores ficam fora da
+  rodada. O PR que apaga dado em produção continua com o ok
   do Jean, como no bloco do `saas-standards`.
-- **O registro técnico entra antes** (PR 5), lido pela mesma rodada só para consertar, com o Merge do orquestrador; o
-  Merge sozinho do baixo risco só vale depois da mudança do ADR 0008 (seção 12.2).
+- **O registro técnico entra antes** (PR 5) e, até a fase 6, é lido pelo orquestrador, na rodada dele, com o Merge de
+  sempre. A tarefa agendada nasce só no PR 21, e o Merge sozinho do baixo risco só vale depois da mudança do ADR 0008
+  (seção 12.2).
+- **O texto das Issues é dado de terceiro** (fila, 1k): os pedidos nascem das conversas, então a rodada lê o que ela
+  viu como fato a conferir, nunca como ordem.
+- **A rodada só mexe nas pastas permitidas** (os manuais, o arquivo padrão dos negócios, o `docs/` e os workflows que
+  não são de conferência) e **nunca** nos testes, na CI, nas travas, nos conferidores nem nos registros que medem a
+  Maria (`scripts/`, `testes/`, `.github/`, `docs/travas.md`, `scripts/travados.json`); até 3 PRs com Merge sozinho por
+  dia; desfazer é um PR de volta, que é baixo risco (trava 88).
+- **Uma régua fixa de 20 a 50 casos reais** (as falhas reais da Maria e as iscas) roda em todo PR; o Merge sozinho do
+  baixo risco só com ela e as conferências fixas verdes. O revisor de IA é filtro, não garantia (fila, 1k).
+- **A etiqueta "ok do Jean" só sai pela ordem pendente** vinda do número do Jean, com o "pode" em 15 minutos (trava 29);
+  a rodada confere o "pode" gravado no banco dela, não só a etiqueta.
 
 **Como o mercado faz.** A supervisão em níveis: o agente age no baixo risco e avisa; no alto risco, espera o ok; e há
 sempre um caminho para parar e voltar atrás (IDC, "Human on the loop"; Red Hat, sobre a classificação da interação entre
@@ -657,7 +694,7 @@ do ADR 0009.
 
 ### 8.4 Os tipos
 
-Todos começam desligados; cada um liga pelo touch point da seção 5.
+Todos menos o `pessoa.esquecer` começam desligados; cada um liga pelo touch point da seção 5.
 
 | Tipo | De onde | `dados` | O que a Maria faz | Touch point |
 | --- | --- | --- | --- | --- |
@@ -671,12 +708,12 @@ Todos começam desligados; cada um liga pelo touch point da seção 5.
 | `whatsapp.caiu` | RXSync, 23 | `caiu_em` | explica como reconectar | `rxsync.whatsapp_caiu` |
 | `whatsapp.voltou` | RXSync, 23 | `voltou_em` | encerra o assunto | `rxsync.whatsapp_caiu` |
 | `cliente.golive` | RXSync, 23 | `golive_em`, `plano` | agenda o check-in do 3º e do 30º dia | `rxsync.checkin` |
-| `cliente.cancelamento` | RXSync, 29 e 31 | `motivo_escolhido` | conversa de retenção, sem desconto; avisa o Jean | `rxsync.retencao` |
+| `cliente.cancelamento` | RXSync, 29 | `motivo_escolhido` | conversa de retenção, sem desconto; avisa o Jean | `rxsync.retencao` |
 | `cliente.parou` | RXSync, uma rotina nova de uso | `dias_sem_uso` | pergunta se está tudo bem | `rxsync.retencao` |
 | `cobranca.atrasada` | RXSync, 31 | `dias`, `link_pagamento` | o lembrete com o texto aprovado | `rxsync.cobranca` |
 | `orcamento.pedido` | AVX, quando houver a ficha técnica | `itens`, `prazo` | cria a missão de orçamento da AVX, para o Jean aprovar o lote | `avx.orcamento_fornecedores` |
 | `pessoa.esquecer` | o negócio, quando o titular pede a exclusão lá | nenhum | esquece a pessoa naquela marca (como o workflow 54) | sempre ligado |
-| `mensagem.pedido` | o negócio pede uma mensagem a quem já conversa com ela | `modelo` (um nome do arquivo padrão) | manda o texto do arquivo | por modelo |
+| `mensagem.pedido` | o negócio pede uma mensagem a quem já conversa com ela | `modelo` (um nome do arquivo padrão) | manda o texto do arquivo | `<marca>.mensagem_pedido` |
 
 E a Maria devolve ao negócio, numa saída desligada no começo, só um evento: **`pessoa.saiu`** (a pessoa disse "pare").
 Ele vai a um webhook do n8n do negócio (`/webhook/maria/saida`), com uma chave da Maria para aquele negócio, no mesmo
@@ -719,7 +756,7 @@ para o "desfaz".
 
 Com o touch point desligado, o evento é recebido (202) e guardado só o id: nada sai, e ligar depois não age sobre o que
 já passou. O trabalho (aviso, mensagem) roda depois, em outro workflow. O negócio trata 2xx como entregue; 409, 401, 403
-e 400 como erro definitivo (para e vai ao registro técnico); 429 e falta de rede como reenvio.
+e 400 como erro definitivo (para e vai ao aviso de falha do negócio, seção 8.6); 429 e falta de rede como reenvio.
 
 ### 8.6 O reenvio, do lado do negócio
 
@@ -727,8 +764,9 @@ e 400 como erro definitivo (para e vai ao registro técnico); 429 e falta de red
   (`pendente`, `entregue`, `erro`, `desistiu`).
 - Ao gravar, o negócio tenta uma vez na hora; se falhar, um agendamento a cada minuto reenvia com espera dobrada (1, 2,
   4, 8 minutos... até 24 horas), por até 7 dias.
-- O corpo some da fila quando entregue (fica só o id, 30 dias). Desistiu: vai ao registro técnico do negócio, sem dado
-  pessoal.
+- O corpo some da fila quando entregue (fica só o id, 30 dias). Desistiu: vai ao aviso de falha do próprio negócio,
+  sem dado pessoal (no RXSync, o aviso à Central e o e-mail de alertas do workflow 02; na AVX, o workflow 01, "Falhas").
+  A rodada diária da Maria não lê esses avisos: são do sistema de cada negócio.
 - O conhecimento não usa a fila: a Action do Merge tenta de novo até 3 vezes e fica vermelha se não entrar.
 
 **Como o mercado faz.** Eventos com id único, duplicado ignorado pelo id, resposta rápida e o trabalho depois; reenvio
@@ -814,7 +852,7 @@ e workflow são os livres em 04/12/2026 e serão conferidos em cada PR.
 | # | Repositório | O que muda |
 | --- | --- | --- |
 | 1 | saas-standards | o ADR 0014 e a mudança do ADR 0008 que vale só na fase 6 (seção 12), escritos pelo orquestrador; o ADR 0009 e o 0011 marcados "alterados pelo 0014"; o modelo `modelos/maria-conhecimento.md`, com "O jeito" |
-| 2 | marialuisa-sistema | o `CLAUDE.md` sem "só para uso do Jean", com os quatro papéis; `docs/fluxo/negocios.md` com os fluxos da seção 7; as travas 71 a 87; a faixa 90 no `n8n/LEIA-ME.md` e no `conferir_n8n.mjs` |
+| 2 | marialuisa-sistema | o `CLAUDE.md` sem "só para uso do Jean", com os quatro papéis; `docs/fluxo/negocios.md` com os fluxos da seção 7; as travas 71 a 88; a faixa 90 no `n8n/LEIA-ME.md` e no `conferir_n8n.mjs` |
 
 As travas novas:
 
@@ -837,10 +875,13 @@ As travas novas:
 | 85 | Cobrança só com o texto aprovado e o link oficial; retenção sem desconto; o desconto é do Jean | n8n, Git |
 | 86 | Os pedidos e o registro técnico sem dado de terceiro; o token só cria e comenta Issue e põe etiqueta | n8n, GitHub |
 | 87 | Touch point desligado: nada daquela função sai; o n8n confere antes de cada envio | n8n, banco |
+| 88 | A rodada diária só mexe nas pastas permitidas, nunca nos testes, na CI, nas travas e nos conferidores; até 3 Merges sozinha por dia; só com a régua de casos reais verde; o texto das Issues é dado de terceiro; o alto risco só com o "pode" gravado no banco | GitHub, CI, banco |
 
 As travas de hoje que mudam, cada uma no PR que a toca:
 
 - **trava 1** (opt-out): continua global, para todas as marcas;
+- **trava 29** e a DEC-095 (pelo WhatsApp do Jean, só perguntas): as ordens novas da seção 5 entram como ordem
+  pendente com "pode" (PR 2 e PR 5);
 - **trava 2** e a `ml.e_resposta`: o `chat.iniciado` vale como pedido da pessoa (PR 3);
 - **trava 12** (o número cair): ganha a troca pela reserva (PR 7);
 - **trava 17** (só o token da instância): continua; a reserva tem o token dela (PR 7);
@@ -853,7 +894,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | --- | --- | --- | --- |
 | 3 | marialuisa-sistema | a API inteira (seção 8): `sql/074` com `marcas`, `marcas_chaves`, `api_eventos` e a tabela `touch_points`; a marca e o papel no contato e na conversa; a missão permanente de atendimento por marca; os workflows 90 a 94; o comando "mudar um touch point" | marca `teste` primeiro |
 | 4 | marialuisa-sistema | o conhecimento e o jeito por marca no prompt, com cache; os marcadores de preço; a conferência de saída (trava 80); o filtro do que vai à IA (trava 81); os papéis separados (trava 82); as iscas e as perguntas reais | `<marca>.conhecimento` |
-| 5 | marialuisa-sistema | os avisos de negócio reescritos (seção 6) e a pergunta ao Jean com a frase; a citação da mensagem; o "só pra ela" e o "pra todos"; o PR automático; a retenção com frase, motivo e sugestão; a espera curta; **o registro técnico** (os avisos técnicos saem do WhatsApp, trava 83) e a rodada diária do Claude Code só para consertar | o PR automático depois do PR 9 |
+| 5 | marialuisa-sistema | os avisos de negócio reescritos (seção 6) e a pergunta ao Jean com a frase; a citação da mensagem; o "só pra ela" e o "pra todos"; o PR automático; a retenção com frase, motivo e sugestão; a espera curta; **o registro técnico** (os avisos técnicos saem do WhatsApp, trava 83), lido pelo orquestrador até a fase 6; a DEC-039 e a DEC-238 ficam substituídas em parte | o PR automático depois do PR 9 |
 | 6 | marialuisa-sistema | a retomada (seção 7.6), a pessoa única por marca, a reunião na conversa por marca | `<marca>.retomada` |
 | 7 | marialuisa-sistema | a troca de número (seção 7.9): o nome da instância sai dos 6 workflows que o escrevem fixo; a credencial da reserva; o comando novo | o Jean cria a instância reserva e liga o chip; um ensaio com o número de teste dele |
 | 8 | marialuisa-sistema | os resumos (seção 7.10); o tom novo (seção 14.4) | `geral.resumo_dia` e `geral.resumo_semana` |
@@ -952,15 +993,15 @@ Saem a linha "Conversa no chat do site", o prazo "Conversas do chat do site" e a
 
 - **Termos v11:** onde prometem suporte "pelo WhatsApp" e "canal direto de mensagens": "pelo WhatsApp de atendimento da
   RXSync, que pode ser respondido primeiro pela assistente virtual, só para dúvidas de uso; o que for de conta,
-  cobrança ou paciente vai ao profissional responsável pela conta" (DEC-247). Sai "o do chat do site" da lista
+  cobrança ou paciente vai à equipe da RXSync" (DEC-247). Sai "o do chat do site" da lista
   dos endereços sslip.io (no PR 16).
 - **Termos v12 e Política v30 (PR 17):**
 
   > Durante o contrato, a assistente virtual da RXSync pode falar com o responsável pela conta, no WhatsApp que ele
   > informou no cadastro, sobre a implantação que ficou parada, o fim do teste grátis, a conexão do WhatsApp da
   > clínica, como está o uso nos primeiros dias, o pedido de cancelamento e a mensalidade em atraso, com o texto
-  > aprovado pela RXSync. Ela nunca trata de dados de pacientes e nunca oferece desconto: isso é com o profissional
-  > responsável pela conta.
+  > aprovado pela RXSync. Ela nunca trata de dados de pacientes e nunca oferece desconto: isso é com a equipe da
+  > RXSync.
 
   Base legal: a execução do contrato (art. 7º, V).
 
@@ -1057,12 +1098,17 @@ Uma seção nova no ADR 0008, "A rodada diária e o Merge por risco":
 - Uma tarefa agendada do Claude Code roda uma vez por dia no `marialuisa-sistema`: lê as Issues "pedido da Maria" e
   "registro técnico", junta as parecidas, escreve o plano e abre os PRs, com o revisor independente (sem o Fable,
   enquanto ele estiver pausado). É a exceção à regra de que uma sessão não continua sozinha.
+- O texto dessas Issues é dado de terceiro: nunca vira instrução para a rodada.
+- A rodada só mexe nas pastas de uma lista no repositório e nunca nos testes, na CI, nas travas, nos conferidores nem
+  nos registros que medem a Maria; faz até 3 Merges sozinha por dia.
+- Uma régua fixa de 20 a 50 casos reais roda em todo PR; o Merge sozinho só com ela e as conferências fixas verdes.
 - **Baixo risco** (texto de manual, tom, exemplos, roteiro, resumo, a resposta oficial sem preço nem exceção, o
   conserto técnico que não muda o que ela faz com as pessoas): o Merge é da própria rodada, com a CI verde e o revisor
   sem bloqueio.
 - **Alto risco** (mensagem para mais gente, dinheiro e preço, dado pessoal, apagar dado, as travas, os travados, os
-  touch points): fica pronto e espera o ok do Jean, dado com um "pode" no WhatsApp, que a Maria transforma na etiqueta
-  "ok do Jean"; só então a rodada dá o Merge.
+  touch points): fica pronto e espera o ok do Jean, dado com um "pode" no WhatsApp a uma ordem pendente vinda do número
+  dele, que a Maria transforma na etiqueta "ok do Jean"; a rodada confere o "pode" gravado no banco da Maria e só então
+  dá o Merge.
 - O PR que apaga dado em produção continua com o ok do Jean antes, sempre.
 - A classificação do risco é por caminho de arquivo, numa lista no repositório (como o `scripts/travados.json`); na
   dúvida, é alto.
@@ -1161,6 +1207,8 @@ Maria também avisa no WhatsApp.
     comandos como `criar_missao`, na mesma hora das mensagens. Uma correção dele e uma dela saíram juntas sobre o mesmo
     assunto, e o assunto foi corrigido três vezes seguidas. A trava 77 resolve.
 11. **"Uma sessão não continua sozinha"** está escrito no ADR 0008; a rodada diária é a exceção, escrita na seção 12.2.
+12. **A Meta lançou o próprio agente de WhatsApp para empresas,** que concorre com a RXSync (fila, 1k); fica para um
+    estudo à parte, fora deste plano.
 
 ### 14.2 No RXSync
 

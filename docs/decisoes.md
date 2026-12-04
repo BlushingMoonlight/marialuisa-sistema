@@ -15,7 +15,9 @@ plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)) com o 
   um para outro (seção 2 do plano, trava 82).
 - **As melhorias que ela pede** (1h), como a última fase do plano: Issue "pedido da Maria", uma tarefa agendada do
   Claude Code uma vez por dia, a mudança proposta do ADR 0008 (o baixo risco entra sozinho com a CI verde e o revisor;
-  o alto risco espera um toque do Jean) e o resumo do dia em primeira pessoa (seções 7.13 e 12.2).
+  o alto risco espera um toque do Jean), com as cercas da pesquisa da fila (1k: o texto das Issues é dado de terceiro,
+  só as pastas permitidas, até 3 Merges por dia, a régua de casos reais; trava 88), e o resumo do dia em primeira
+  pessoa (seções 7.13 e 12.2). Até essa fase, o registro técnico é lido pelo orquestrador.
 - **Os touch points** (1i): um painel de comando só, com nomes fixos; cada função nova nasce como um touch point
   desligado (seção 5, trava 87).
 - **Os lugares onde ela entra já** (1j), como tipos de evento na mesma API: o onboarding parado, o teste grátis
@@ -44,8 +46,9 @@ plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)) com o 
   marcas; o Jean como operador).
 - **Os avisos, para o plano todo:** tudo o que é de negócio chega ao Jean pelo WhatsApp, pela Maria, sempre com a frase
   da pessoa e o que decidir (lead novo, cadastro, pergunta que ela não sabe, mensagem retida, quem quer reunião, quem
-  quer cancelar). Problema técnico (workflow que falhou, conferência, cópia, publicação) nunca vai ao WhatsApp do Jean:
-  vai ao registro técnico, que a rodada diária do Claude Code lê e corrige. O Jean só fica sabendo do que um CEO
+  quer cancelar; também o teto de verba e o freio por dano, que são dinheiro e bloqueio). Problema técnico (workflow
+  que falhou, conferência, cópia, publicação) nunca vai ao WhatsApp do Jean: vai ao registro técnico, que a rodada
+  diária do Claude Code lê e corrige (até ela nascer, o orquestrador). O Jean só fica sabendo do que um CEO
   precisa saber (seção 6, trava 83).
 
 ## DEC-246 — A Maria como funcionária de todos os negócios: as decisões do Jean e o plano
