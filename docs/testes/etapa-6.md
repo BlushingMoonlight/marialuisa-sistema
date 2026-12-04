@@ -613,7 +613,7 @@ e o 2 esperam por ele.
 - **No Projeto:** "pausa os retornos" e "volta os retornos". **Deve acontecer:** o app pede a sua aprovação a cada uso.
 - **Onde conferir:** o seu WhatsApp e o do terceiro número; no Projeto, a "Ler CRM".
 
-### 45. As mensagens seguidas com intervalo e a abertura em duas (DEC-195)
+### 45. Quem ficou sem a primeira mensagem e a abertura inteira (DEC-195, DEC-234)
 
 - **Antes:** o segundo número livre (o 41 encerrado).
 - **No Projeto, primeiro:** uma prospecção de teste do RXSync para o segundo número, com a janela de amanhã cedo e a
@@ -622,8 +622,8 @@ e o 2 esperam por ele.
   mesmo e pergunta se você quer um recado ou uma missão nova), e nada chega ao segundo número. Como nada saiu, o
   segundo número continua livre para a próxima (os 6 meses só contam o que saiu).
 - **No Projeto, depois:** outra prospecção igual, com a janela de agora até o fim do dia. **Deve acontecer:** chega a
-  apresentação e, de uns 20 segundos a pouco mais de um minuto depois, com o "digitando...", a pergunta, nunca no
-  mesmo segundo.
+  abertura inteira, as duas linhas num balão só (DEC-234); responda logo, e a resposta dela segue a conversa, sem
+  repetir a saudação.
 - **Do segundo número:** uma pergunta que peça uma resposta longa ("como funciona com a minha agenda?"). **Deve
   acontecer:** se a resposta vier em duas ou três mensagens, cada uma sai com um intervalo de pessoa depois da anterior.
 - **No fim:** encerre a prospecção, sem agradecer.
@@ -766,7 +766,7 @@ e o 2 esperam por ele.
 | 42 | O CRM: a mesma pessoa e os 6 meses | | [ ] | |
 | 43 | Os retornos | | [ ] | |
 | 44 | O Jean conta e o Jean pergunta | | [ ] | |
-| 45 | As mensagens seguidas com intervalo e a abertura em duas | | [ ] | |
+| 45 | Quem ficou sem a primeira mensagem e a abertura inteira | | [ ] | |
 | 46 | Quem decide, indicado pela empresa | | [ ] | |
 | 47 | A revisão das conversas | | [ ] | |
 | 48 | A agenda nas reuniões | | [ ] | |
