@@ -15,20 +15,22 @@ plano não dizia como. O Jean corrige qualquer uma por PR.
   vocabulário fixo (letras minúsculas, números e sublinhado), para nenhum texto de mensagem entrar.
 - **As mensagens entram por gatilho do banco**: cada mensagem que chega, sai, fica retida ou é descartada grava a
   linha na mesma transação, sem mexer em cada workflow. Se a gravação falha, o passo inteiro falha. Cada chamada da
-  IA da Maria (o 06) grava a linha pela `ml.registrar_ia`, com os tokens e o custo em reais. Os papéis novos gravam
+  IA da Maria (o 06) grava a linha pela `ml.registrar_ia`, com os tokens, o custo em reais e, quando o 21
+  chama, a missão e o apelido do contato. Os papéis novos gravam
   pela mesma função quando forem construídos. Hoje o diário só tem o que existe: as mensagens e as chamadas do 06.
 - **O apelido** do contato (`c-` e 8 letras) fica numa tabela à parte, `ml.apelidos`. No "esquece" (DEC-142), no
   opt-out, no bloqueio e na exclusão, a linha do apelido é apagada na hora: o diário fica, mas ninguém liga mais o
   apelido à pessoa.
-- **Os totais** são a `ml.diario_dias` e a `ml.diario_meses`, refeitas a cada minuto pelo workflow 22 (ontem, hoje e
-  os 2 últimos meses). Se a conta falhar, o envio segue (os totais voltam no minuto seguinte). Os totais de cada mês
+- **Os totais** são a `ml.diario_dias` e a `ml.diario_meses`, refeitas a cada minuto pelo workflow 22 (ontem e hoje,
+  ou desde o último dia guardado, se o 22 ficou parado). Se a conta falhar, o envio segue (os totais voltam no minuto seguinte). Os totais de cada mês
   ficam depois de as linhas saírem.
 - **O teto de verba** (DEC-206, DEC-225) é a `ml.verba`: R$ 150 por mês do calendário, em Brasília, somando o custo
   de todas as chamadas no diário, da Anthropic e da OpenAI. O câmbio (5,59 reais por dólar) fica numa linha da mesma
   tabela e muda por PR. O teto do dia fica vazio até a cerca do "bora trabalhar" (PR 7), e a questão Q-111 pede o
   valor. Ao chegar no teto, o 06 não chama a IA, devolve o motivo, e o Jean recebe um aviso (uma vez por corte). A
   mensagem fica esperando, e o 05 só a manda de novo quando a verba volta, sem gastar as tentativas. Pelo WhatsApp, o
-  Jean ouve que o teto chegou. Subir o teto é um PR travado.
+  Jean ouve que o teto chegou. Subir o teto é um PR travado: o SQL novo que cita a `ml.verba` conta como travado no
+  `verificar.mjs`, como o que cita a `ml.modelos`.
 - **A transcrição do áudio** (a OpenAI, no workflow 20) fica fora da soma por enquanto: o preço é por minuto, não por
   token, e a questão Q-112 pergunta se entra.
 

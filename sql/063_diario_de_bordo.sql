@@ -165,6 +165,21 @@ REVOKE ALL ON FUNCTION ml.diario_so_acrescimo() FROM PUBLIC;
 DROP TRIGGER IF EXISTS so_acrescimo ON ml.diario;
 CREATE TRIGGER so_acrescimo BEFORE UPDATE OR DELETE ON ml.diario FOR EACH ROW EXECUTE FUNCTION ml.diario_so_acrescimo();
 
+-- O TRUNCATE não passa pelo gatilho de cada linha: um gatilho próprio o recusa sempre.
+CREATE OR REPLACE FUNCTION ml.diario_sem_truncate()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  RAISE EXCEPTION 'diario_so_acrescimo';
+END
+$fn$;
+COMMENT ON FUNCTION ml.diario_sem_truncate() IS 'Gatilho da ml.diario: recusa o TRUNCATE (trava 65).';
+REVOKE ALL ON FUNCTION ml.diario_sem_truncate() FROM PUBLIC;
+DROP TRIGGER IF EXISTS sem_truncate ON ml.diario;
+CREATE TRIGGER sem_truncate BEFORE TRUNCATE ON ml.diario FOR EACH STATEMENT EXECUTE FUNCTION ml.diario_sem_truncate();
+
 -- ---------- A verba (DEC-206, DEC-225) ----------
 CREATE TABLE IF NOT EXISTS ml.verba (
   id             boolean     PRIMARY KEY DEFAULT true CHECK (id),
@@ -186,76 +201,76 @@ COMMENT ON COLUMN ml.verba.mudou_em IS 'Quando o teto ou o câmbio mudou.';
 -- R$ 150 por mês (DEC-206); o câmbio da estimativa de 03/12/2026 (R$ 5,59), corrigido por um SQL novo.
 INSERT INTO ml.verba (id, teto_mes_reais, teto_dia_reais, cambio) VALUES (true, 150, NULL, 5.59) ON CONFLICT (id) DO NOTHING;
 
--- O gasto de hoje e do mês, em reais, pelo diário, e se a IA ainda pode ser chamada. Quando um teto corta, marca uma vez
--- (avisar: true só na primeira, para o aviso ao Jean sair uma vez).
-CREATE OR REPLACE FUNCTION ml.verba_livre()
+-- A conta, só de leitura: o gasto de hoje e do mês, em reais, pelo diário (as duas empresas), e o teto que corta agora.
+CREATE OR REPLACE FUNCTION ml.verba_conta()
 RETURNS jsonb
-LANGUAGE plpgsql
+LANGUAGE plpgsql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
   v ml.verba;
   v_hoje  timestamptz := date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo';
   v_mes   timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo';
-  v_dia_g numeric; v_mes_g numeric; v_corta text; v_avisar boolean := false;
+  v_dia_g numeric; v_mes_g numeric;
 BEGIN
-  SELECT * INTO v FROM ml.verba WHERE id FOR UPDATE;
+  SELECT * INTO v FROM ml.verba WHERE id;
   SELECT COALESCE(sum(custo_reais) FILTER (WHERE em >= v_hoje), 0), COALESCE(sum(custo_reais), 0)
     INTO v_dia_g, v_mes_g FROM ml.diario WHERE em >= v_mes;
-  v_corta := CASE WHEN v_mes_g >= v.teto_mes_reais THEN 'mes'
-                  WHEN v.teto_dia_reais IS NOT NULL AND v_dia_g >= v.teto_dia_reais THEN 'dia' END;
+  RETURN jsonb_build_object('corta', CASE WHEN v_mes_g >= v.teto_mes_reais THEN 'mes'
+                                          WHEN v.teto_dia_reais IS NOT NULL AND v_dia_g >= v.teto_dia_reais THEN 'dia' END,
+    'gasto_dia', round(v_dia_g, 2), 'gasto_mes', round(v_mes_g, 2), 'teto_dia', v.teto_dia_reais, 'teto_mes', v.teto_mes_reais);
+END
+$fn$;
+COMMENT ON FUNCTION ml.verba_conta() IS 'A conta do teto, só de leitura: o gasto do dia e do mês em reais, pelo diário, e o teto que corta agora (DEC-225).';
+REVOKE ALL ON FUNCTION ml.verba_conta() FROM PUBLIC;
+
+-- O 06, antes de chamar a IA: se a IA ainda pode ser chamada. Quando um teto corta, marca uma vez (avisar: true só na
+-- primeira, para o aviso ao Jean sair uma vez e o diário ganhar uma linha só por corte).
+CREATE OR REPLACE FUNCTION ml.verba_livre()
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v ml.verba; c jsonb; v_corta text; v_avisar boolean := false;
+BEGIN
+  -- A linha travada: duas chamadas ao mesmo tempo não marcam nem avisam duas vezes.
+  SELECT * INTO v FROM ml.verba WHERE id FOR UPDATE;
+  c := ml.verba_conta();
+  v_corta := c->>'corta';
   IF v_corta IS NOT NULL AND v.cortada IS DISTINCT FROM v_corta THEN
     UPDATE ml.verba SET cortada = v_corta, cortada_em = now() WHERE id;
     INSERT INTO ml.diario (papel, operacao, resultado, resumo) VALUES ('n8n', 'teto', 'cortou', 'teto_do_' || v_corta);
     v_avisar := true;
   END IF;
-  RETURN jsonb_build_object('ok', v_corta IS NULL, 'motivo', CASE WHEN v_corta IS NOT NULL THEN 'teto_do_' || v_corta END,
-    'avisar', v_avisar, 'gasto_dia', round(v_dia_g, 2), 'gasto_mes', round(v_mes_g, 2),
-    'teto_dia', v.teto_dia_reais, 'teto_mes', v.teto_mes_reais);
+  RETURN (c - 'corta') || jsonb_build_object('ok', v_corta IS NULL, 'motivo', CASE WHEN v_corta IS NOT NULL THEN 'teto_do_' || v_corta END,
+    'avisar', v_avisar);
 END
 $fn$;
 COMMENT ON FUNCTION ml.verba_livre() IS 'Workflow 06, antes de chamar a IA: o gasto do dia e do mês em reais, pelo diário, somando as duas empresas, e se um teto cortou (avisar só na primeira vez, DEC-225, trava 62).';
 REVOKE ALL ON FUNCTION ml.verba_livre() FROM PUBLIC;
 
--- O 05, de hora em hora: o teto que cortou e já não corta (o dia ou o mês virou, ou o Jean subiu o teto) volta; devolve
--- true uma vez, para as mensagens que ficaram sem resposta voltarem à IA.
-CREATE OR REPLACE FUNCTION ml.verba_voltou()
-RETURNS boolean
-LANGUAGE plpgsql
-SET search_path = ml, pg_catalog, pg_temp
-AS $fn$
-DECLARE v ml.verba; r jsonb;
-BEGIN
-  SELECT * INTO v FROM ml.verba WHERE id;
-  IF v.cortada IS NULL THEN RETURN false; END IF;
-  UPDATE ml.verba SET cortada = NULL, cortada_em = NULL WHERE id;
-  r := ml.verba_livre();
-  IF NOT (r->>'ok')::boolean THEN
-    -- Ainda corta: volta a marca de antes, sem um novo aviso nem uma linha nova no diário.
-    UPDATE ml.verba SET cortada = v.cortada, cortada_em = v.cortada_em WHERE id;
-    RETURN false;
-  END IF;
-  INSERT INTO ml.diario (papel, operacao, resultado, resumo) VALUES ('n8n', 'teto', 'voltou', 'teto_do_' || v.cortada);
-  RETURN true;
-END
-$fn$;
-COMMENT ON FUNCTION ml.verba_voltou() IS 'Workflow 05: o teto que cortou e já não corta volta; true uma vez, para retomar as mensagens que esperam (DEC-225).';
-REVOKE ALL ON FUNCTION ml.verba_voltou() FROM PUBLIC;
-
--- O 05, antes de mandar de novo à IA as mensagens que esperam: a verba está livre (nunca cortou, ou o corte acabou
--- agora). Com o teto ainda cortando, nada volta, e as tentativas de cada mensagem não se gastam.
+-- O 05, de hora em hora, antes de mandar de novo à IA as mensagens que esperam: true se a verba está livre pela conta
+-- de agora (não só pela marca). O corte que acabou (o dia ou o mês virou, ou o teto subiu) sai da marca e ganha a linha
+-- "voltou" no diário; com o teto ainda cortando, nada volta, nada se grava e as tentativas de cada mensagem não se gastam.
 CREATE OR REPLACE FUNCTION ml.verba_livre_agora()
 RETURNS boolean
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
+DECLARE v ml.verba;
 BEGIN
-  IF (SELECT cortada FROM ml.verba WHERE id) IS NULL THEN RETURN true; END IF;
-  RETURN ml.verba_voltou();
+  SELECT * INTO v FROM ml.verba WHERE id FOR UPDATE;
+  IF ml.verba_conta()->>'corta' IS NOT NULL THEN RETURN false; END IF;
+  IF v.cortada IS NOT NULL THEN
+    UPDATE ml.verba SET cortada = NULL, cortada_em = NULL WHERE id;
+    INSERT INTO ml.diario (papel, operacao, resultado, resumo) VALUES ('n8n', 'teto', 'voltou', 'teto_do_' || v.cortada);
+  END IF;
+  RETURN true;
 END
 $fn$;
-COMMENT ON FUNCTION ml.verba_livre_agora() IS 'Workflow 05: true quando a verba está livre (nunca cortou, ou o corte acabou agora); com o teto cortando, as mensagens que esperam ficam (DEC-225).';
+COMMENT ON FUNCTION ml.verba_livre_agora() IS 'Workflow 05: true quando a verba está livre pela conta de agora; o corte que acabou sai da marca, com a linha "voltou" no diário; com o teto cortando, nada se grava (DEC-225).';
 REVOKE ALL ON FUNCTION ml.verba_livre_agora() FROM PUBLIC;
+DROP FUNCTION IF EXISTS ml.verba_voltou();
 
 -- ---------- O registro de cada passo ----------
 -- Uma resposta da IA: soma o gasto como antes (ml.somar_uso, o ciclo dos créditos) e grava a linha do diário, com o
@@ -275,6 +290,8 @@ BEGIN
             + COALESCE(p_cache, 0) * (v_preco->>'cache_leitura')::numeric) / 1000000;
   v_cambio := (SELECT cambio FROM ml.verba WHERE id);
   v_manual := (SELECT commit_origem FROM ml.manuais WHERE papel = 'papel_' || p_papel);
+  -- A missão vem do contato, quando quem chamou passou só o contato (o 21).
+  p_missao := COALESCE(p_missao, (SELECT missao_id FROM ml.contatos WHERE id = p_contato));
   INSERT INTO ml.diario (papel, manual_versao, operacao, de_quem, para_quem, missao_id, frente, apelido, resultado, empresa,
                          modelo, tokens_entrada, tokens_saida, tokens_cache, custo_usd, custo_reais, cache_acertou)
   VALUES (p_papel, v_manual, p_operacao, p_papel, CASE WHEN v_preco->>'provedor' = 'claude' THEN 'anthropic' ELSE 'openai' END,
@@ -394,18 +411,23 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
   v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
-  v_mes  date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1)::date;
+  v_de   date;
+  v_mes  date;
   n integer;
 BEGIN
   -- Uma rodada de cada vez (o minuto e o "Enviar agora" juntos não brigam).
   IF NOT pg_try_advisory_xact_lock(hashtext('ml.refazer_totais')) THEN RETURN 0; END IF;
-  DELETE FROM ml.diario_dias WHERE dia >= v_hoje - 1;
+  -- Desde ontem, ou desde o último dia guardado, se o 22 ficou parado mais tempo (nenhum dia fica de fora); no máximo
+  -- os 6 meses que o diário guarda.
+  v_de := GREATEST(LEAST(v_hoje - 1, COALESCE((SELECT max(dia) FROM ml.diario_dias), v_hoje - 1)), v_hoje - 186);
+  v_mes := date_trunc('month', v_de)::date;
+  DELETE FROM ml.diario_dias WHERE dia >= v_de;
   INSERT INTO ml.diario_dias
   SELECT (d.em AT TIME ZONE 'America/Sao_Paulo')::date, d.papel, d.operacao, d.resultado, COALESCE(d.empresa, ''),
          COALESCE(d.modelo, ''), COALESCE(d.frente, ''), COALESCE(d.missao_id, 0), count(*), count(DISTINCT d.apelido),
          sum(d.tokens_entrada), sum(d.tokens_saida), sum(d.tokens_cache), sum(d.custo_usd), sum(d.custo_reais)
   FROM ml.diario d
-  WHERE d.em >= (v_hoje - 1)::timestamp AT TIME ZONE 'America/Sao_Paulo'
+  WHERE d.em >= v_de::timestamp AT TIME ZONE 'America/Sao_Paulo'
   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8;
   GET DIAGNOSTICS n = ROW_COUNT;
   DELETE FROM ml.diario_meses WHERE mes >= v_mes;
@@ -417,7 +439,7 @@ BEGIN
   RETURN n;
 END
 $fn$;
-COMMENT ON FUNCTION ml.refazer_totais() IS 'Workflow 22, a cada minuto: refaz os totais do diário de ontem e de hoje e os dos dois últimos meses (DEC-217).';
+COMMENT ON FUNCTION ml.refazer_totais() IS 'Workflow 22, a cada minuto: refaz os totais do diário desde ontem (ou desde o último dia guardado, se ficou parado) e os dos meses desses dias (DEC-217).';
 REVOKE ALL ON FUNCTION ml.refazer_totais() FROM PUBLIC;
 
 -- O 02, todo dia: o que passou dos 6 meses sai do diário e dos totais por dia; os totais por mês ficam.
