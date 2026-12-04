@@ -10,7 +10,7 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-129**.
+Próximo número livre: **Q-130**.
 
 ## Em aberto
 
@@ -49,65 +49,12 @@ Merge).
 **Sugestão:** não, por enquanto; rever depois das 4 primeiras semanas do "bora trabalhar", se o Jean esquecer de
 marcar o CRM.
 
-### Q-117 — A AVX também ganha o chat da Maria no site?
+### Q-129 — Quando a clínica "parou de usar"?
 
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A favor: quem visita fora do horário recebe resposta na hora, e o formulário vira conversa. Contra: o público de alto padrão gosta menos de robô (NHH), a AVX vende consultoria e o chat levaria a conversa ao WhatsApp, que a marca não mostra no site.
-**Sugestão:** não agora; o formulário com a caixa avisa a Maria e ela chama; rever em 3 meses pelo número de formulários fora do horário.
-
-### Q-118 — A mesma pessoa em duas marcas
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. No WhatsApp ela vê uma conversa só com a Maria; no banco são dois contatos, sem histórico cruzado.
-**Sugestão:** a conversa fica com a marca que falou por último; se as duas estiverem abertas, ela pergunta de qual assunto a pessoa está falando.
-
-### Q-119 — A resposta oficial entra sozinha?
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. O Merge é do orquestrador hoje (ADR 0008). A fila (1h) propõe que o baixo risco entre sozinho com a CI verde, e a resposta oficial sem preço nem exceção é baixo risco.
-**Sugestão:** por enquanto, o orquestrador dá o Merge; quando o ADR 0008 mudar para o baixo risco, a resposta oficial entra sozinha. O Jean não faz nada além de responder no WhatsApp.
-
-### Q-120 — A retomada precisa da caixa de consentimento marcada?
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A retomada chama até 3 vezes quem parou o cadastro no meio; a decisão 1d da fila pede só que a pessoa tenha deixado o telefone.
-**Sugestão:** sim; sem a caixa, só o aviso ao Jean.
-
-### Q-121 — Por quanto tempo guardar o cadastro parado no RXSync?
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Hoje o cadastro "Lead sem aceite" nunca é apagado, e a Política de lá não diz prazo.
-**Sugestão:** 12 meses depois do último contato; na Maria, os 6 meses de sempre.
-
-### Q-122 — O texto sobre a agenda duplicada
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A linguagem do CFM proíbe absolutos; a revisão da fila suavizou o texto.
-**Sugestão:** "com a agenda conectada, a assistente só oferece horário livre, e a recepção acompanha e continua marcando", sem "nunca" nem "garante".
-
-### Q-123 — O que é o "Scambal"?
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Não aparece em nenhum repositório, branch ou commit.
-**Sugestão:** se for o Chatwoot, ele já está no plano; se for outro serviço, entra no PR que tirar o chat.
-
-### Q-124 — A hora dos resumos e os resumos de hoje
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. O resumo do dia e o da semana são novos; hoje há o resumo por missão (workflow 31) e o relatório do dia da empresa (78).
-**Sugestão:** o do dia às 17h50 em dia útil, o da semana na sexta às 17h40; o resumo por missão para quando o do dia ligar.
-
-### Q-125 — O e-mail do cadastro novo do RXSync leva o nome?
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Os e-mails internos do RXSync não levam dado pessoal.
-**Sugestão:** não; só o código, o passo e o plano; o nome vem pelo WhatsApp da Maria.
-
-### Q-126 — O suporte das clínicas que já pagam passa pela Maria?
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Os Termos do RXSync prometem suporte pelo WhatsApp, e a instância CLI-000 sai; a fila (1g) põe o suporte de primeiro nível entre os lugares a estudar.
-**Sugestão:** sim, só dúvidas de uso e sem dado de paciente; o que for de conta, cobrança ou paciente vai ao Jean.
-
-### Q-127 — O "pare" vale para uma marca ou para todas?
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. Hoje o "pare" é global (trava 1). Com várias marcas, quem disser "pare" à prospecção da AVX também deixaria de receber a resposta do cadastro que fez no RXSync.
-**Sugestão:** global, como hoje: é o que a pessoa espera de "pare" e o que a Política promete; para voltar, ela escreve de novo.
-
-### Q-128 — Quem opera a Maria no papel?
-
-De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A pesquisa do orquestrador deixou ao Jean quem é a operadora (Guia da ANPD). A Política proposta diz "operada pelo Jean em nome da RXSync" (e da AVX).
-**Sugestão:** assim, com o Jean como operador pessoa física de cada negócio; se a empresa da Maria (o papel 4 da fila, 1g) virar empresa de verdade, ela passa a operadora com contrato.
+De `docs/planos/maria-funcionaria.md` (seções 7.7 e 16) e da DEC-248. O RXSync não tem hoje uma regra para dizer que a
+clínica parou de usar, e a Maria só pergunta se está tudo bem quando a regra disser.
+**Sugestão:** 14 dias seguidos sem nenhuma conversa atendida pela assistente, fora feriados e o período de férias que a
+clínica marcou; o valor fica num ajuste do touch point `rxsync.retencao`, para mudar sem PR de código.
 
 ## Respondidas
 
@@ -223,6 +170,18 @@ De `docs/planos/maria-funcionaria.md` (seção 12) e da DEC-246. A pesquisa do o
 - Q-110 → DEC-227 (a resposta à escalada pelo WhatsApp ou o "liberar contato" no Projeto)
 - Q-111 → DEC-238 (o teto de R$ 15 por dia desde já)
 - Q-112 → DEC-239 (a transcrição do áudio entra no teto)
+- Q-117 → DEC-247 (o chat da Maria entra agora no site do RXSync; na AVX não, por enquanto; o jeito de cada empresa)
+- Q-118 → DEC-247 (a mesma pessoa em duas marcas: a conversa fica com a marca que falou por último)
+- Q-119 → DEC-247 (a resposta oficial pelo Merge do orquestrador até o ADR 0008 mudar)
+- Q-120 → DEC-247 (a retomada vale para todos que pararam no meio, com ou sem a caixa)
+- Q-121 → DEC-247 (12 meses para o cadastro parado no RXSync)
+- Q-122 → DEC-247 (o texto da agenda duplicada, sem "nunca" nem "garante")
+- Q-123 → DEC-247 (retirada: o Jean não lembra o contexto do "Scambal")
+- Q-124 → DEC-247 (o resumo do dia às 17h50 e o da semana na sexta às 17h40)
+- Q-125 → DEC-247 (o e-mail do cadastro novo leva o nome e o telefone)
+- Q-126 → DEC-247 (o suporte de uso das clínicas pela Maria)
+- Q-127 → DEC-247 (o "pare" vale para todas as marcas)
+- Q-128 → DEC-247 (o Jean como operador)
 
 ## Fontes
 
