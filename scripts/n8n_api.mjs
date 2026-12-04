@@ -85,9 +85,16 @@ function acharUm(vivos, nome) {
 // semErro: o workflow de erro que ainda não existe no n8n fica de fora (a publicação liga numa segunda passada); serve
 // para o ciclo do 01 (que chama o 30) com o 30 (que tem o 01 como workflow de erro) na primeira instalação. Do mesmo
 // jeito, o workflow que chama a si mesmo (o 24, DEC-233) e ainda não existe vai criado com a chamada vazia, e a
-// segunda passada põe o próprio id (chamaASiMesmo diz quando).
+// publicação põe o próprio id logo depois de criar, antes de ligar (chamaASiMesmo diz quando; comProprioId põe o id).
 export function chamaASiMesmo(w, vivos) {
   return nomesChamados(w).includes(w.name) && !(vivos || []).some(v => v.name === w.name);
+}
+export function comProprioId(nodes, nome, id) {
+  return (nodes || []).map(n => {
+    const rl = n.parameters?.workflowId;
+    if (!/\.executeWorkflow$/.test(n.type || '') || !rl || rl.cachedResultName !== nome || rl.value) return n;
+    return { ...n, parameters: { ...n.parameters, workflowId: { ...rl, value: id, mode: 'id' } } };
+  });
 }
 export function resolverNomes(w, vivos, semErro = false) {
   const troca = o => {

@@ -75,6 +75,8 @@ jobs:
         run: node testes/n8n/tom.mjs
       - name: Testar a operação (DEC-144)
         run: node testes/n8n/operacao.mjs
+      - name: A publicação de baixo para cima (DEC-234)
+        run: node testes/n8n/publicacao.mjs
       - name: Testar as conversas (DEC-145)
         run: node testes/n8n/conversas.mjs
       - name: Testar as ordens do Jean (DEC-147)

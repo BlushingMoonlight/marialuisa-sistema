@@ -16,7 +16,7 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 -- O preço do Opus 5.5 (a Diretora, a Supervisora e a Analista), por milhão de tokens, em dólares (a tabela de preços
--- da Anthropic, conferida em 04/12/2026). O Batch custa a metade; a soma do gasto entra com o diário de bordo (PR 3).
+-- da Anthropic, conferida em 03/12/2026). O Batch custa a metade; a soma do gasto entra com o diário de bordo (PR 3).
 UPDATE ml.ia_config
 SET precos = precos || '{"claude-opus-5-5": {"provedor": "claude", "entrada": 4, "saida": 20, "cache_leitura": 0.2}}'::jsonb
 WHERE id AND NOT precos ? 'claude-opus-5-5';

@@ -14,17 +14,7 @@ Próximo número livre: **Q-113**.
 
 ## Em aberto
 
-### Q-111 — O teto do dia antes da cerca
-
-De: DEC-206, DEC-232, `docs/fluxo/empresa.md` (seção 8). Hoje só o teto do mês (R$ 150) corta; o teto do dia fica
-vazio até a cerca do "bora trabalhar". Sem ele, um dia ruim pode gastar o mês inteiro.
-**Sugestão:** R$ 15 por dia desde já (10% do mês), mudado por PR quando a cerca vier.
-
-### Q-112 — A transcrição do áudio entra no teto?
-
-De: DEC-225, DEC-232. A transcrição (a OpenAI, no workflow 20) é cobrada por minuto de áudio e hoje fica fora da soma.
-**Sugestão:** entrar, gravando no diário os segundos de cada áudio com o preço por minuto; é pouco, mas o teto passa a
-ser a conta inteira.
+Nenhuma.
 
 ## Respondidas
 
@@ -138,6 +128,8 @@ ser a conta inteira.
 - Q-108 → DEC-225 (o teto de R$ 150 soma a Anthropic e a OpenAI)
 - Q-109 → DEC-226 (um parágrafo nas Políticas da AVX e do RXSync, depois da revisão jurídica)
 - Q-110 → DEC-227 (a resposta à escalada pelo WhatsApp ou o "liberar contato" no Projeto)
+- Q-111 → DEC-235 (o teto de R$ 15 por dia desde já)
+- Q-112 → DEC-236 (a transcrição do áudio entra no teto)
 
 ## Fontes
 

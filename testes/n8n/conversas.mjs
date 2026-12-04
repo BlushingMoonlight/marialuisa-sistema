@@ -28,8 +28,23 @@ caso('o 20: o áudio que não deu para ouvir vira um aviso à IA, sem cair', () 
   const w = ler('20 - Conversas - Receber mensagem');
   assert.equal(no(w, 'Transcrever o áudio').onError, 'continueRegularOutput');
   const js = no(w, 'Juntar o texto').parameters.jsCode;
-  const r = new Function('$input', js)({ first: () => ({ json: { error: { message: 'fora' } } }) })[0].json;
+  const r = new Function('$', '$input', js)(() => ({ first: () => ({ json: { error: { message: 'fora' } } }) }), { first: () => ({ json: { uso: {} } }) })[0].json;
   assert.equal(r.texto, '[áudio que não deu para ouvir]'); assert.equal(r.numeros, '[]');
   assert.match(no(ler('21 - Conversas - Responder'), 'Montar o pedido').parameters.jsCode, /\[áudio que não deu para ouvir\]/);
+});
+caso('o 20: a transcrição soma os segundos e o custo no teto (DEC-236), antes de juntar o texto', () => {
+  const w = ler('20 - Conversas - Receber mensagem');
+  const liga = de => w.connections[de].main[0].map(c => c.node);
+  assert.deepEqual(liga('Transcrever o áudio'), ['Somar o áudio no teto']);
+  assert.deepEqual(liga('Somar o áudio no teto'), ['Juntar o texto']);
+  const s = no(w, 'Somar o áudio no teto');
+  assert.match(s.parameters.query, /ml\.registrar_transcricao\(/);
+  assert.ok(!s.onError, 'a gravação no diário não pode seguir com o erro (trava 65)');
+  // Os segundos: os do WhatsApp; sem eles, pelo tamanho do arquivo; fora do áudio, zero.
+  const ler1 = msg => new Function('$input', no(w, 'Ler a mensagem').parameters.jsCode)({ first: () => ({ json: { body: {
+    event: 'messages.upsert', instance: 'maria-luisa', data: { key: { remoteJid: ['55', '0000', '0000', '@s.what', 'sapp.net'].join('') }, message: msg } } } }) })[0].json;
+  assert.equal(ler1({ audioMessage: { seconds: 42, mimetype: 'audio/ogg' }, base64: 'AAAA' }).segundos, 42);
+  assert.equal(ler1({ audioMessage: { mimetype: 'audio/ogg' }, base64: 'A'.repeat(80000) }).segundos, 30);
+  assert.equal(ler1({ conversation: 'oi' }).segundos, 0);
 });
 console.log(`Conversas: ${n} casos certos.`);
