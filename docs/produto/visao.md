@@ -112,7 +112,7 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | 2. Servidor | O manual de orçamento, as instruções do Projeto e o servidor mínimo: um número, um n8n, poucas tabelas, os comandos (7 no começo, 10 hoje), os avisos e o parecer. As primeiras missões são acompanhadas. O gatilho, o pipeline do Toada funcionando no banco do Dokploy, foi cumprido em 01/12/2026 (DEC-065) |
 | 3 e 4. As outras missões | A prospecção e a secretária, juntas com o orçamento (DEC-090), com o fluxo aprovado pelo Jean (DEC-091); construídas em 02/12/2026 (DEC-104 a DEC-112) |
 | O CRM | A mesma pessoa em todas as missões, as etapas, os 6 meses, os retornos, o "atualizar o CRM", a leitura do CRM e as perguntas dela ao Jean, sem tela (DEC-180 a DEC-192); construído em 03/12/2026 (os `sql/051` a `054` e os workflows 60 a 62) |
-| A empresa de agentes | O Jean como conselho e a Maria como a única porta; a Diretora, a Supervisora, a Pesquisadora, a Revisora e a Analista; a cerca do "bora trabalhar", o teto de R$ 150, o diário de bordo e o painel de TV (DEC-204 a DEC-220); decidida em 03/12/2026 e construída pela ordem de `docs/fluxo/empresa.md` (seção 11) |
+| A empresa de agentes | O Jean como conselho e a Maria como a única porta; a Diretora, a Supervisora, a Pesquisadora e a Analista (a Revisora saiu, DEC-235); a cerca do "bora trabalhar", o teto de R$ 150, o diário de bordo e o painel de TV (DEC-204 a DEC-220); decidida em 03/12/2026 e construída pela ordem de `docs/fluxo/empresa.md` (seção 11) |
 
 Não há fase em que o Jean envia as mensagens à mão (DEC-030).
 

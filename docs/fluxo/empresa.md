@@ -18,7 +18,6 @@ flowchart TB
   subgraph O["Operação"]
     PE["Pesquisadora (IA)<br/>a ficha do lead"]
     M["Maria (IA)<br/>a única que fala com fora"]
-    R["Revisora (código e IA)<br/>o veredito de cada mensagem"]
     A["Analista (IA)<br/>a causa e a mudança"]
   end
   F["Contatos no WhatsApp"]
@@ -27,8 +26,7 @@ flowchart TB
   D -->|plano em JSON| G
   G -->|lote, ficha, veredito| M
   PE -->|ficha| G
-  M -->|rascunho| R
-  R -->|veredito| G
+  M -->|resposta| G
   G -->|só o que passou| F
   F --> G
   A -->|proposta| G
@@ -41,8 +39,7 @@ flowchart TB
 | Diretora | o plano da semana em JSON | manda mensagem, grava no CRM, lê conversa |
 | Supervisora | uma de 3 saídas fixas: resolver, pausar, escalar | manda mensagem, muda a cerca |
 | Pesquisadora | a ficha do lead | fala com o lead, busca fora das fontes da DEC-216 |
-| Maria | o rascunho da mensagem e a conversa com o Jean | manda sem a Revisora, sai da cerca |
-| Revisora | sim ou não por regra | escreve a mensagem final |
+| Maria | a mensagem e a conversa com o Jean | manda sem a conferência da fila, sai da cerca |
 | Analista | uma mudança por vez, testada | mexe no manual, na régua ou nas travas |
 | n8n | executa | executa o que a cerca não permite |
 
@@ -92,9 +89,9 @@ flowchart TD
   D --> E["Ficha: até 10 fatos,<br/>cada um com link, trecho e data"]
   E --> F["Registro do art. 37:<br/>origem, data, base legal, versão do teste"]
   F --> G["Maria escreve a abertura<br/>de uma abertura aprovada"]
-  G --> H["Revisora (seção 5)"]
+  G --> H["Conferência da fila (o código)"]
   H -->|passou| I["Fila, na janela do contato"]
-  H -->|não passou| Y["Contato espera,<br/>Jean avisado"]
+  H -->|não passou| Y["Retida,<br/>Jean avisado"]
 ```
 
 - A ficha guarda só fatos públicos da empresa; os fatos vencem em 90 dias.
@@ -115,10 +112,9 @@ flowchart TD
   E -->|pausar| P["Contato pausado"]
   E -->|escalar| W["WhatsApp do Jean, na hora"]
   D --> M["Maria escreve<br/>(últimas mensagens e ficha resumida)"]
-  M --> R["Revisora"]
+  M --> R["Conferência da fila (o código)"]
   R -->|passou| F["Fila"]
-  R -->|reescrever, até 2 vezes| M
-  R -->|falhou 3 vezes| P2["Nada sai; contato espera;<br/>Jean avisado"]
+  R -->|não passou| P2["Retida;<br/>Jean avisado"]
 ```
 
 - A Maria (com o cache de 1 hora no manual) faz uma pergunta por mensagem, guarda a lista do que já perguntou e evita os vícios de IA da lista proibida
@@ -127,28 +123,13 @@ flowchart TD
 - O fechamento: na RXSync, o link com o preço público, sem negociar, ou a reunião com o Jean se a clínica pedir; na
   AVX, sempre a reunião com o Jean (DEC-213). Desconto, condição e pagamento fora do site são do Jean (DEC-002).
 
-## 5. A Revisora (DEC-215)
+## 5. A Revisora saiu (DEC-235)
 
-```mermaid
-flowchart TD
-  A["Rascunho da Maria"] --> B["Código: emoji, mais de uma pergunta, tamanho,<br/>frase proibida, opt-out, horário, pergunta repetida,<br/>empresa ou CNPJ fora do briefing,<br/>preço ou fechamento fora da DEC-213, negar ser IA"]
-  B -->|reprova| X["Reescrever ou reter"]
-  B -->|passa| C{"Sorteio: cerca de 40%"}
-  C -->|não sorteado| OK["Passou"]
-  C -->|sorteado| D["Juiz (IA): sim ou não por regra, em JSON"]
-  D -->|regra dura na dúvida| X
-  D -->|regra de estilo| X2["Pede reescrita"]
-  D -->|tudo sim| OK
-```
-
-- Regra dura falha na dúvida; regra de estilo pede reescrita. No máximo 2 reescritas; depois, nada sai e o Jean é avisado.
-- Vale para toda resposta que a IA escreve a um contato (a conversa, o retorno, o lembrete), no workflow 24, antes da
-  fila. O que a IA não escreve (a abertura aprovada pelo Jean no lote, o recado que ele ditou) passa pela conferência
-  da fila, a mesma parte dura do código (DEC-233).
-- O juiz não sabe se a mensagem é uma reescrita; se ele já foi sorteado, a reescrita volta a ele. Se o juiz falhar,
-  vale o código. No opt-out, nada sai e ninguém reescreve.
-- Cada veredito entra no diário (a operação "revisar"), sem o texto.
-- Toda falha de verdade vira um caso novo no conjunto de testes, por PR.
+A Revisora (o código e o juiz antes de toda resposta, DEC-215 e DEC-233) saiu por inteiro em 04/12/2026, por decisão
+do Jean: o caminho da resposta voltou ao de antes dela. A resposta que a IA escreve passa pelas conferências de sempre
+do 21 e pela conferência da fila no 22 (a parte dura do código, travas 3 a 6), como a abertura aprovada e o recado do
+Jean. Saíram o workflow 24, as tabelas, as funções, os vereditos e as retenções dela (o `sql/066`), o manual e o
+conjunto de testes. **Ela volta só por decisão nova do Jean**, com o fluxo desenhado de novo aqui antes de construir.
 
 ## 6. A escalada (DEC-212)
 
@@ -207,7 +188,7 @@ propõe ao Jean (sem GitHub, DEC-006, DEC-019). Ela confere a previsão da Diret
 
 ```mermaid
 flowchart TD
-  A["Jean no Projeto: troca o modelo da Revisora"] --> B["Projeto confirma papel, empresa e modelo"]
+  A["Jean no Projeto: troca o modelo da Pesquisadora"] --> B["Projeto confirma papel, empresa e modelo"]
   B --> C["Comando: trocar modelo"]
   C --> D["n8n roda o conjunto de testes do papel<br/>com o modelo novo, pela chave da Maria"]
   D --> E{"Passou?"}
@@ -226,8 +207,7 @@ o passo para e avisa. Guarda 6 meses; os totais de cada mês ficam. No "esquece"
 com o contato é apagada na hora. Uma tabela de totais, refeita a cada minuto, alimenta a Analista, o relatório e o
 painel.
 
-**Travado, só por PR:** a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista
-pode mudar e os freios.
+**Travado, só por PR:** a régua, as travas, os conjuntos de teste, o que a Analista pode mudar e os freios.
 
 ## 11. A ordem de construir
 
@@ -235,9 +215,9 @@ pode mudar e os freios.
 | --- | --- |
 | 1 | as DEC-204 a DEC-220, este fluxo, as travas 58 a 70, os testes de legítimo interesse, as questões |
 | 1b | no `saas-standards`, pelo orquestrador: o ADR 0009 (os comandos novos, a cerca, a OpenAI trocável, a leitura do painel), o ADR 0004, o inventário e o BACKLOG |
-| 2 | os 6 manuais, a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` (concluído, DEC-231) |
+| 2 | os 6 manuais (5 desde que a Revisora saiu, DEC-235), a tabela de modelos, o conjunto de testes de cada papel e a marca do travado no `verificar.mjs` (concluído, DEC-231) |
 | 3 | o diário de bordo (SQL, totais, o registro em cada workflow) e o teto de verba (concluído, DEC-232) |
-| 4 | a Revisora (código e juiz) e os cerca de 30 casos; vale para todas as mensagens (concluído, DEC-233) |
+| 4 | a Revisora (código e juiz) e os cerca de 30 casos (concluído, DEC-233; saiu por inteiro, DEC-235: volta só por decisão nova do Jean) |
 | 5 | a Pesquisadora |
 | 6 | a Supervisora e as escaladas |
 | 7 | a Diretora, a cerca, o "bora trabalhar", os comandos novos e o link da RXSync |

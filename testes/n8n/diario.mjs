@@ -30,10 +30,7 @@ caso('com o teto cortando: o aviso uma vez, e nada vai à IA', () => {
 });
 caso('cada resposta da IA entra no diário, e a falha da gravação para o passo', () => {
   const s = no(w06, 'Somar o gasto');
-  assert.match(s.parameters.query, /ml\.registrar_ia\(\$7, 'chat', \$1/);
-  const vals = new Function('$', '$json', 'return ' + s.parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, ''))(
-    () => mk({ papel: 'revisora', contato_id: '42' }), { modelo: 'm', entrada: 1, saida: 1, cache: 0, r: {} });
-  assert.equal(vals[5], '42'); assert.equal(vals[6], 'revisora', 'o papel que chamou vai ao diário');
+  assert.match(s.parameters.query, /ml\.registrar_ia\('maria', 'chat', \$1/);
   assert.ok(!s.onError || s.onError === 'stopWorkflow', 'a gravação do diário não pode seguir com o erro');
   assert.match(s.parameters.query, /NULLIF\(\$6, ''\)::bigint/);
   assert.match(s.parameters.options.queryReplacement, /contato_id/);

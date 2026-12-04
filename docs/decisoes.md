@@ -4,7 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-235**.
+Próximo número livre: **DEC-236**.
+
+## DEC-235 — A Revisora saiu, e o 21 responde de novo
+
+04/12/2026, 12h25. Decisão do Jean. **Substitui a DEC-233** (a Revisora sai por inteiro) **e a DEC-215 no que ela
+construía** (o conjunto de testes da Revisora saiu com ela).
+- **A Revisora saiu**, como se nunca tivesse existido no caminho da resposta: o caminho da resposta (o 21) voltou ao de antes
+  dela (o 22 e o 05 não tinham mudado), sem a chamada ao 24, sem retenção nem reescrita; o 06 voltou a servir só a Maria. Fica o que a DEC-234 trouxe:
+  a abertura inteira num balão só, a pergunta da abertura para os dois contatos da missão 6 e o nó no aviso de falha.
+  O workflow 24 saiu da pasta `n8n/`, e a publicação o arquiva no n8n. O manual `papel_revisora` e o conjunto
+  `testes/papeis/revisora.json` saíram. A resposta que a IA escreve passa pelas conferências de sempre do 21 e pela
+  conferência da fila no 22 (travas 3 a 6). **Ela volta só por decisão nova do Jean**, com o fluxo desenhado de novo
+  em `docs/fluxo/empresa.md` antes de construir.
+- **O banco (`sql/066`):** saem as tabelas e as funções que o `sql/064` criou só para ela; os dados dela saem, com o
+  ok do Jean: os vereditos (a operação "revisar" do diário, a única vez que o diário perde linha com menos de 6 meses,
+  trava 65) e as retenções (os avisos `revisora_reteve`); sai a linha dela na tabela de modelos. As linhas de custo do
+  juiz ficam: o teto (DEC-225) soma o que foi gasto. O diário de bordo e o teto ficam como estão.
+- **A causa da falha do 21 não era a Revisora.** Com o nó no aviso (DEC-234), a falha estava no "Gravar a resposta".
+  O 21 de antes da Revisora falha do mesmo jeito no n8n 2.40.5 de produção: o n8n escreve cada valor no texto da
+  consulta, e, sem material da biblioteca (DEC-199, publicada na mesma noite que a Revisora), o `$33::bigint` virava
+  `''::bigint`, que o Postgres recusa antes de o `CASE` escolher ("invalid input syntax for type bigint"). Isso
+  acontecia em toda resposta sem material. O laboratório da DEC-234 tinha um remendo nesse mesmo ponto, e por isso a
+  falha não se repetiu lá. Agora o número do material é lido pelo `substring` (o que não é número vira `NULL`), e o
+  21 de verdade, no n8n 2.40.5 e sem remendo, grava uma resposta com vírgula, aspas e quebra de linha inteira.
+- **As respostas que ficaram sem resposta:** o `sql/066` devolve à espera da IA (`sem_resposta_ia`) a última mensagem
+  recebida de cada contato desde 03/12 às 22h45, sem nenhuma resposta dela depois (nem na fila, nem enviada, nem
+  retida); a cortesia depois da missão continua sem resposta. O 05 as responde (DEC-145): na missão em andamento, logo depois da publicação; na missão pausada, quando o
+  Jean a retomar.
 
 ## DEC-234 — A abertura sai inteira, e a falha diz o nó
 
@@ -38,6 +65,8 @@ DEC-195 na parte da abertura em duas.**
   seguinte; até lá, a missão 6 fica pausada.
 
 ## DEC-233 — Como a Revisora entrou
+
+**Substituída pela DEC-235:** a Revisora saiu por inteiro.
 
 04/12/2026. As escolhas do Claude no PR 4 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
 plano e a DEC-215 não diziam como. O Jean corrige qualquer uma por PR (travado).
@@ -301,6 +330,8 @@ interesse (LGPD, art. 7º, IX, e art. 10).
 - Trava 68.
 
 ## DEC-215 — O conjunto de testes da Revisora
+
+**Substituída pela DEC-235:** a Revisora e o conjunto de testes dela saíram.
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 11). Cerca de 30 casos, preparados e marcados pelo
 Claude, **reescritos** a partir dos erros vistos na madeireira e em Blumenau (a pergunta repetida, as duas perguntas

@@ -101,7 +101,7 @@ caso('o 21: a IA vê só o número, o nome e o tipo dos materiais que cabem, e m
   assert.ok(!('material' in JSON.parse(ret.esquema).properties)); assert.doesNotMatch(ret.regras, /biblioteca/);
   assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.materiais_da_conversa\(/);
   const g = no(w21, 'Gravar a resposta').parameters;
-  assert.match(g.query, /\$33 ~ '\^\[0-9\]\{1,18\}\$' AND btrim\(\$3\) <> '' THEN ml\.enfileirar_material\(\$2::bigint, \$33::bigint\)/);
+  assert.match(g.query, /\$33 ~ '\^\[0-9\]\{1,18\}\$' AND btrim\(\$3\) <> '' THEN ml\.enfileirar_material\(\$2::bigint, substring\(\$33 from '\^\[0-9\]\{1,18\}\$'\)::bigint\)/);
   assert.match(g.options.queryReplacement, /String\(\$json\.r\.material \|\| ''\) \] \}\}$/);
   // O campo passa pela escolha do horário.
   const x = new Function('$', '$input', no(w21, 'Escolher a resposta do horário').parameters.jsCode)(
