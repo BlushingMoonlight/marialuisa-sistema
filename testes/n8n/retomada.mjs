@@ -71,8 +71,8 @@ caso('a retomada grava pela ml.gravar_retomada, sem o horário pedido', () => {
 caso('o 30: o aviso da retomada, com o primeiro nome e o final do número, na hora', () => {
   const aviso = detalhe => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
     { 'Receber o aviso': mk({ evento: 'retomada', missao_id: '5', detalhe }) }, { nome: 'o atendimento da RXSync' });
-  const a = aviso(JSON.stringify({ marca: 'RXSync', gatilho: 'ficha.iniciada', nome: 'Ana', final: '0981', espera: false }));
-  assert.match(a.texto, /RXSync, Ana, final 0981, começou a ficha e não terminou\. Vou falar com a pessoa na janela, até 3 vezes em 5 dias/);
+  const a = aviso(JSON.stringify({ marca: 'RXSync', gatilho: 'ficha.iniciada', nome: 'Ana', final: '0981', espera: false, vezes: 3 }));
+  assert.match(a.texto, /RXSync, Ana, final 0981, começou o cadastro e não terminou em 30 minutos\. Chamo em cerca de 1 hora, na janela, para ajudar com o que faltou, e retomo até 3 vezes em 5 dias/);
   const b = aviso(JSON.stringify({ marca: 'AVX', gatilho: 'formulario.enviado', nome: 'Ana"; x', final: '12', espera: true }));
   assert.match(b.texto, /AVX, Ana x, mandou a ficha do site\. O número já conversa comigo noutro assunto/);
   assert.doesNotMatch(b.texto, /final 12/);

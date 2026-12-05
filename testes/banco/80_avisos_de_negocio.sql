@@ -114,7 +114,7 @@ BEGIN
   ASSERT (SELECT NOT ligado FROM ml.touch_points WHERE nome = 'rxsync.conhecimento'), 'nada muda antes do pode';
   ASSERT ml.ordem_esperando()->>'comando' = 'mudar_touch_point', 'a ordem espera o pode';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.touch_points_registro WHERE nome = 'rxsync.conhecimento'), 'o ensaio não deixou rastro';
-  ASSERT ml.pedir_mudar_touch_point('liga', 'rxsync.ficha')->>'motivo' = 'ainda_nao_construido', 'o que não foi construído';
+  ASSERT ml.pedir_mudar_touch_point('liga', 'rxsync.chat')->>'motivo' = 'ainda_nao_construido', 'o que não foi construído';
   ASSERT ml.pedir_mudar_touch_point('liga', 'geral.parar_tudo')->>'motivo' = 'tem_comando_proprio', 'o que tem comando próprio';
   ASSERT ml.pedir_mudar_touch_point('desliga', 'rxsync.conhecimento')->>'motivo' = 'nada_muda', 'já desligado';
   ASSERT ml.pedir_mudar_touch_point('liga', 'nao.existe')->>'motivo' = 'nome_invalido', 'o nome que não existe';

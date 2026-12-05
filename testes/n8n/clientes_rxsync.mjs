@@ -52,7 +52,7 @@ caso('o 30: os avisos dos casos, sem o número inteiro', () => {
   assert.match(aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: true, dias: 5 }), /em aberto há 5 dias\. Pus na fila o texto aprovado com o link oficial de pagamento, uma vez só; ele sai na janela/);
   assert.match(aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: false }), /Não mandei o lembrete, falta o texto aprovado/);
   assert.match(aviso({ gatilho: 'whatsapp.caiu' }), /caiu e não voltou em 1 hora/);
-  assert.match(aviso({ gatilho: 'ficha.iniciada', espera: false }), /começou a ficha e não terminou/);
+  assert.match(aviso({ gatilho: 'ficha.iniciada', espera: false }), /começou o cadastro e não terminou/);
   assert.doesNotMatch(aviso({ gatilho: 'cliente.cancelamento', motivo_escolhido: 'Fulano ' + '1199999' + '0000' }), /0000|Fulano/);
 });
 console.log(`Os casos das clínicas: ${n} casos certos.`);
