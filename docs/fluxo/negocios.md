@@ -671,7 +671,8 @@ flowchart TD
 ```
 
 - O pedido nunca leva texto de conversa, nome nem número: a marca, o código do assunto (o motivo da retida, o tipo da
-  escalada ou a chave do registro técnico) e a contagem. A marca de teste não conta.
+  escalada ou a chave do registro técnico) e a contagem. A marca de teste e o opt-out não contam.
+- O risco alto: a retida por preço, marcador, link, pagamento ou por se dizer humana, e toda escalada; o resto é baixo.
 - O "pode" do ok do Jean passa pela mesma ordem pendente das outras ordens dele, e o pedido nunca descarta uma ordem
   que o Jean deixou esperando.
 - O 85, com a credencial do token, entra no PR seguinte; até lá o `geral.melhorias` continua a construir.

@@ -60,7 +60,7 @@ COMMENT ON COLUMN ml.melhorias.atualizada_em IS 'A última vez que o sinal apare
 COMMENT ON COLUMN ml.melhorias.issue_em IS 'Quando a Issue foi criada.';
 REVOKE ALL ON ml.melhorias FROM PUBLIC;
 
--- O risco de cada assunto, pela lista fixa: dinheiro, preço, dado pessoal, bloqueio e o que mexe nos papéis travados
+-- O risco de cada assunto, pela lista fixa: dinheiro, preço, o limite de não negar ser IA e o que mexe nos papéis travados
 -- são alto; o resto (tom, texto, data, nome, o conserto técnico) é baixo.
 CREATE OR REPLACE FUNCTION ml.risco_da_melhoria(p_sinal text, p_assunto text)
 RETURNS text
@@ -68,11 +68,11 @@ LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE
-    WHEN p_sinal = 'retida' AND p_assunto IN ('preco_fora_da_tabela', 'marcador', 'link_fora_do_arquivo', 'fechar_ou_pagar') THEN 'alto'
+    WHEN p_sinal = 'retida' AND p_assunto IN ('preco_fora_da_tabela', 'marcador', 'link_fora_do_arquivo', 'fechar_ou_pagar', 'se_diz_humana') THEN 'alto'
     WHEN p_sinal = 'escalada' THEN 'alto'
     ELSE 'baixo' END;
 $fn$;
-COMMENT ON FUNCTION ml.risco_da_melhoria(text, text) IS 'O risco do pedido pela lista fixa (seção 3.13, DEC-291): o preço, o link, o pagamento e toda escalada (os manuais dos papéis são travados) são alto; o resto é baixo.';
+COMMENT ON FUNCTION ml.risco_da_melhoria(text, text) IS 'O risco do pedido pela lista fixa (seção 3.13, DEC-291): o preço, o link, o pagamento, o dizer-se humana e toda escalada (os manuais dos papéis são travados) são alto; o resto é baixo.';
 REVOKE ALL ON FUNCTION ml.risco_da_melhoria(text, text) FROM PUBLIC;
 
 -- Uma vez por dia, pelo 85: o que se repetiu. Só age com o geral.melhorias ligado.
@@ -87,12 +87,12 @@ BEGIN
   DELETE FROM ml.melhorias WHERE estado = 'fechada' AND atualizada_em < p_agora - interval '90 days';
   FOR x IN
     -- A resposta que a conferência segurou, pelo mesmo motivo, 3 vezes em 7 dias na mesma marca (sem a parte que
-    -- seguiu a primeira e sem a falha de envio).
+    -- seguiu a primeira, sem a falha de envio e sem o opt-out, que é a pessoa pedindo para sair, não um defeito).
     SELECT 'retida'::text AS sinal, ml.marca_do_contato(m.contato_id) AS marca, mo AS assunto, count(*)::int AS vezes, NULL::bigint AS registro_id
     FROM ml.mensagens m, regexp_split_to_table(COALESCE(m.motivo, ''), '\s+') mo
     WHERE m.direcao = 'saida' AND m.estado = 'retida' AND m.contato_id IS NOT NULL
       AND m.criada_em > p_agora - interval '7 days' AND mo ~ '^[a-z_]{1,40}$'
-      AND mo NOT IN ('parte_retida', 'falha_no_envio', 'envio_incerto')
+      AND mo NOT IN ('parte_retida', 'falha_no_envio', 'envio_incerto', 'opt_out')
     GROUP BY 2, 3 HAVING count(*) >= 3
     UNION ALL
     -- A Supervisora parou pelo mesmo tipo 3 vezes em 7 dias na mesma marca (o interessado quente é bom sinal: fica de fora).
@@ -107,7 +107,7 @@ BEGIN
     WHERE r.resolvido_em IS NULL AND (r.vezes >= 3 OR r.primeira_em < p_agora - interval '1 day')
   LOOP
     IF x.marca = 'teste' THEN CONTINUE; END IF;
-    UPDATE ml.melhorias SET vezes = x.vezes, atualizada_em = p_agora,
+    UPDATE ml.melhorias SET vezes = x.vezes, atualizada_em = p_agora, registro_id = COALESCE(x.registro_id, registro_id),
                             comentar = comentar OR (estado = 'criada' AND x.vezes > vezes)
     WHERE sinal = x.sinal AND COALESCE(marca, '') = COALESCE(x.marca, '') AND assunto = x.assunto AND estado <> 'fechada'
     RETURNING id INTO v_id;
@@ -142,8 +142,8 @@ BEGIN
   v_viu := CASE m.sinal
     WHEN 'retida' THEN 'A conferência de saída segurou ' || m.vezes || ' respostas minhas na ' || COALESCE(v_marca, 'marca')
                        || ' pelo mesmo motivo (`' || m.assunto || '`), nos últimos 7 dias.'
-    WHEN 'escalada' THEN 'A Supervisora parou ' || m.vezes || ' conversas da ' || COALESCE(v_marca, 'marca')
-                       || ' pelo mesmo tipo (`' || m.assunto || '`), nos últimos 7 dias.'
+    WHEN 'escalada' THEN 'A Supervisora parou conversas da ' || COALESCE(v_marca, 'marca') || ' ' || m.vezes
+                       || ' vezes pelo mesmo tipo (`' || m.assunto || '`), nos últimos 7 dias.'
     ELSE 'O mesmo problema técnico (`' || m.assunto || '`) apareceu ' || m.vezes || ' vezes e continua aberto.' END;
   v_prop := CASE
     WHEN m.sinal = 'retida' AND m.assunto IN ('preco_fora_da_tabela', 'marcador') THEN 'Conferir se o arquivo oficial da marca tem a resposta de preço que as pessoas pedem, com o marcador da tabela.'

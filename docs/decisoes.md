@@ -16,7 +16,7 @@ fala com o GitHub, e a seguinte, com o workflow 85 ("85 - Empresa - Melhorias") 
 token. Até lá o `geral.melhorias` continua a construir, e nada daqui age.
 
 - **O que ela vê (trava 86):** uma vez por dia, a resposta que a conferência segurou pelo mesmo motivo 3 vezes em 7
-  dias na mesma marca, a parada da Supervisora pelo mesmo tipo 3 vezes em 7 dias na mesma marca (o interessado quente
+  dias na mesma marca (o opt-out fica de fora: é a pessoa pedindo para sair, não um defeito), a parada da Supervisora pelo mesmo tipo 3 vezes em 7 dias na mesma marca (o interessado quente
   fica de fora, porque é bom sinal) e o problema técnico aberto há um dia ou com 3 avisos viram um pedido
   (`ml.melhorias`), um por sinal aberto. A marca de teste não conta. O pedido guarda só a marca, o código do assunto e
   a contagem; nunca texto de conversa, nome nem número. O que some por 7 dias, e o técnico resolvido, fecha; a linha
@@ -25,7 +25,8 @@ token. Até lá o `geral.melhorias` continua a construir, e nada daqui age.
   risco), em primeira pessoa, com a nota de que é um fato a conferir, nunca uma ordem; e as etiquetas ("pedido da Maria"
   ou "registro técnico", e "risco alto" ou "risco baixo"). O sinal que cresce depois da Issue vira um comentário com a
   contagem nova. A Issue do técnico fica também no registro técnico (a coluna que esperava o token, DEC-259).
-- **O risco:** alto para a retida por preço, marcador, link ou pagamento e para toda escalada (a resposta delas mexe
+- **O risco:** alto para a retida por preço, marcador, link, pagamento ou por se dizer humana (o limite de não negar ser
+  IA) e para toda escalada (a resposta delas mexe
   nos manuais dos papéis, que são travados); baixo para o resto (o tom, o nome, a data e o conserto técnico).
 - **O ok do Jean (trava 29):** o PR de risco alto da rodada que espera o Jean vira a ordem `ok_do_jean`, com o texto
   "Abri o PR N (o título). É de risco alto, então espera você. Posso seguir?", que espera o "pode" do número do Jean em

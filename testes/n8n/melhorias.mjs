@@ -38,6 +38,8 @@ caso('o 30: o resumo do dia leva as melhorias numa linha, em primeira pessoa', (
   // Sem nada, e sem a chave (o touch point desligado), a linha não aparece.
   assert.equal(aviso(JSON.stringify({ marcas: [], melhorias: { pedi: [], tecnicos: 0, esperam: [], liberados: [] } })), 'Hoje não teve nada novo.\nO resto está no Projeto.');
   assert.equal(aviso(JSON.stringify({ marcas: [] })), 'Hoje não teve nada novo.\nO resto está no Projeto.');
+  // Mais de 5 Issues: a conta é de todas, e a lista mostra as 5 primeiras.
+  assert.match(aviso(JSON.stringify({ marcas: [], melhorias: { pedi: [1, 2, 3, 4, 5, 6, 7] } })), /^Nas minhas melhorias, pedi 7 melhorias \(as Issues 1, 2, 3, 4 e 5\)\./);
   // Só números: o que não é número sai.
   assert.doesNotMatch(aviso(JSON.stringify({ marcas: [], melhorias: { pedi: ['<b>x</b>', 7] } })), /<b>/);
 });
