@@ -10,11 +10,19 @@ Como funciona:
   "Respondidas", no mesmo PR;
 - o índice das fases é a Issue "Fase 1 — índice".
 
-Próximo número livre: **Q-131**.
+Próximo número livre: **Q-132**.
 
 ## Em aberto
 
-Nenhuma.
+### Q-131 — A janela que acaba às 23h59 inclui o último minuto?
+
+De onde veio: o conserto dos testes 57 e 67 (`testes/banco/LEIA-ME.md`). Hoje o fim da janela não entra: "das 8h às
+19h" para às 19h00, como o Jean disse. Uma janela "das 0h às 23h59" fica fechada das 23h59 à meia-noite, e nada que
+ela faz por iniciativa própria sai nesse minuto (a resposta a quem escreve sai a qualquer hora, DEC-097). Ninguém usa
+uma janela assim hoje; só os testes, que falham se rodarem nesse minuto.
+
+Sugestão: deixar como está (o fim não entra) e trocar, nos testes, a janela "o dia todo" por uma que não dependa da
+hora, num PR só de testes. A outra saída é o 23h59 valer como "até o fim do dia".
 
 ## Respondidas
 
