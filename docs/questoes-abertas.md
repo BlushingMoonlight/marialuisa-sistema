@@ -11,9 +11,17 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-133**.
+Próximo número livre: **Q-134**.
 
 ## Em aberto
+
+### Q-133 — O protótipo do painel de TV está aprovado?
+
+**De onde veio:** a DEC-281. O ADR 0004 pede a aprovação do protótipo antes do código da página. O protótipo e as
+fotos estão em [`docs/design/painel/`](design/painel/LEIA-ME.md), com dados inventados.
+
+**Sugestão:** aprovar como está, ou dizer o que mudar (a ordem, os números de cada negócio, o movimento); a página no
+`marialuisa-painel` é construída depois, com o mesmo desenho.
 
 ### Q-132 — Ligar o aviso de IA na primeira mensagem?
 
