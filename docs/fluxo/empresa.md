@@ -107,8 +107,8 @@ flowchart TD
   (`ml.leads_da_busca`) e grava só o fato com o link do lead e o trecho que está no que o Maps publicou
   (`ml.gravar_ficha_lead`). A Pesquisadora lê só o lugar no Maps (o 07, no modo "lugar"); a página do site da empresa
   entra depois (DEC-251), com o nome de pessoa e o depoimento tirados pelo código.
-- A primeira mensagem tem de 1 a 3 linhas, uma pergunta de sim ou não, sem vender, sem citar a IA nem o Jean
-  (DEC-214). Se perguntarem de onde veio o número: "do Google".
+- A primeira mensagem tem de 1 a 3 linhas, corrida, sem vender, sem link, teste nem reunião, sem citar a IA nem o
+  Jean, e termina numa pergunta aberta (DEC-214, DEC-270). Se perguntarem de onde veio o número: "do Google".
 - No máximo 2 retornos, cada um com um ângulo novo.
 
 ## 4. A resposta de um contato

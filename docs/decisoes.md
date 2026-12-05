@@ -4,7 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-270**.
+Próximo número livre: **DEC-271**.
+
+## DEC-270 — O caderno de vendas e a conversa que ouve
+
+05/12/2026. Pedidos do Jean de 04 e 05/12/2026, a partir das pesquisas "Conversa humana" e "Quando a IA passa por
+gente" (no `saas-standards`) e de `docs/pesquisa/vendas/`. São ajustes finos: o que já funcionava (sem ponto final,
+abertura curta, link e Jean só com interesse, nunca negar ser IA) fica.
+
+- **O caderno de vendas** (`docs/vendas/aprendizados.md`): só se acrescenta, uma lição por item (L-NNN), com a data, de
+  onde veio, a situação, o que estava errado, a regra nova, um exemplo inventado de antes e depois e onde a regra foi
+  parar. Toda lição vira, no mesmo PR, a regra no manual de vendas (ou no da marca), um caso no conjunto de testes do
+  papel Maria e, quando der, uma medida para a Analista (escrita no caderno como "a contar" até o SQL da noite contá-la).
+  A Maria propõe lições pelas Issues deste repositório; só o Jean aprova. O `testes/n8n/caderno_vendas.mjs` confere.
+- **As 15 primeiras lições:** nada de mensagem que despeja tudo; a abertura sem link, teste, reunião nem o Jean, corrida,
+  com desculpa pela demora quando houve e uma pergunta aberta; a pergunta que nasce do que a pessoa disse; as palavras
+  dela sem as negativas; no máximo 2 ou 3 perguntas e depois propor; o teste ou o Jean só com interesse e o link e o
+  preço só se perguntarem (na RXSync, o objetivo é o teste); a dificuldade com o fato e a ação; a dificuldade pessoal
+  sem venda; o calor no ritmo dela; no retorno, um detalhe de negócio; na objeção, perguntar antes; quem diz que não
+  precisa mais (agradecer, a porta aberta e uma pergunta leve sobre o que usam); os limites (sem vida inventada, sem
+  bajulação, sem usar a dificuldade, saúde fora do CRM); a área que talvez a marca não atenda vai ao Jean; e escrever
+  como gente, com o que importa exato e sem falar de bloqueio ou Meta.
+- **Onde ficou:** `manuais/vendas.md`, `manuais/negocio_rxsync.md`, `manuais/papeis/maria.md`, o roteiro do nicho em
+  `manuais/projeto.md`, as regras do "Montar o pedido" do workflow 21 e os casos `maria-08` a `maria-22`.
+- **Substitui em parte:** a descoberta de 4 a 6 perguntas, com a faixa de orçamento e o prazo, da DEC-128 (agora 2 ou 3,
+  e o orçamento e o prazo entram na ficha só se a pessoa disser); a "pergunta de sim ou não" da primeira mensagem da
+  DEC-214 (agora uma pergunta aberta); e, na RXSync, o link oferecido a quem respondeu, da DEC-131 (agora o link vai
+  quando a pessoa pergunta ou topa o teste).
 
 ## DEC-269 — O GitHub Actions econômico (ADR 0016)
 
@@ -1203,7 +1229,8 @@ PR 4 da ordem.
 ## DEC-214 — A primeira mensagem não fala de IA nem do Jean
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 10). **Confirma a DEC-018.**
-- A primeira mensagem não cita a IA nem o Jean: de 1 a 3 linhas, uma pergunta de sim ou não, sem vender.
+- A primeira mensagem não cita a IA nem o Jean: de 1 a 3 linhas, uma pergunta de sim ou não, sem vender (a pergunta de
+  sim ou não: substituída pela DEC-270, que pede uma pergunta aberta).
 - Se perguntarem de onde veio o número: "do Google" (o Google Maps), que é a verdade.
 - **Os limites continuam:** ela nunca nega ser IA (DEC-007, DEC-033) e o opt-out é na hora e para sempre (DEC-010).
 - **O risco fica registrado:** a pesquisa de LGPD recomendou dizer a origem e a saída já na primeira mensagem; o Jean
@@ -2564,7 +2591,8 @@ número dele e pelo roteiro.
 
 02/12/2026. Decisão do Jean (relatório, capítulo 5 e decisão 7). Na prospecção da RXSync, ela oferece o link oficial
 de contratação, com o teste grátis e os preços públicos (só os da tabela `precos`, copiados no manual, DEC-019), e
-oferece também uma reunião por vídeo ou ligação com o Jean para tirar as dúvidas. Valor final, desconto e exceção
+oferece também uma reunião por vídeo ou ligação com o Jean para tirar as dúvidas (quando o link vai: substituído pela
+DEC-270, que o manda quando a pessoa pergunta ou topa o teste). Valor final, desconto e exceção
 continuam do Jean (dizer que o desconto é com o Jean pode; escrever um desconto com número, não). **Isso ajusta a DEC-002 só para a RXSync:** mandar o link público com o preço público não é fechar
 nem negociar; o fechamento é a clínica no site. A linguagem do CFM vale sempre. O servidor retém o preço fora da
 tabela e o desconto (trava 42).
@@ -2593,7 +2621,7 @@ data, ou "sem dado" quando não há evidência; nunca é inventado. Está nas in
 publicados como os outros: `manuais/vendas.md` (a base de toda prospecção), `manuais/negocio_avx.md` e
 `manuais/negocio_rxsync.md`. Na prospecção, a IA das conversas lê o manual de prospecção, o de vendas e o do negócio
 da missão (`ml.contexto_da_resposta`). A regra: a descoberta antes do preço (o que fez buscar agora, a dor em número,
-quem mais decide, a faixa de orçamento), o preço oficial sempre e o próximo passo com dia e hora em toda conversa,
+quem mais decide, a faixa de orçamento; o número de perguntas e o orçamento: substituídos pela DEC-270), o preço oficial sempre e o próximo passo com dia e hora em toda conversa,
 oferecendo dois horários, que o Jean deixa no "pode dizer" do briefing (nunca um que já passou). Na prospecção nova,
 o banco põe no "pode dizer" a frase com que ela apresenta o Jean (DEC-130), para a conferência de saída não reter as
 mensagens que o citam.

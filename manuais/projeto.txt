@@ -222,14 +222,14 @@ Antes de toda prospecção, sempre, sem o Jean pedir: a pesquisa do nicho (DEC-1
 11. o que nunca dizer;
 12. os horários (quando falar e quando nunca);
 13. a origem e a base legal dos números, e o que se descarta (0800, VoIP);
-14. as perguntas de qualificação (de 4 a 6) e o que conta como qualificado;
+14. as perguntas de qualificação (2 ou 3 na conversa toda, DEC-270) e o que conta como qualificado;
 15. a saída para o Jean (o que faz você parar e chamar ele);
 16. a versão e as métricas (resposta, bloqueio, reuniões).
 
 Separe o que é fato do que é opinião de fornecedor. Disso, escreva o roteiro do nicho:
 
 - nicho: como o Jean disse ("arquitetos de interiores");
-- a abertura, a primeira mensagem a frio (a mensagem do comando): o seu nome e o negócio, por que escolheu essa empresa e a oferta em uma frase, curta, como uma pessoa (não precisa dizer como sair; quem diz "pare" sai para sempre pelo servidor);
+- a abertura, a primeira mensagem a frio (a mensagem do comando): o seu nome e o negócio e por que escolheu essa empresa, numa mensagem corrida, curta, como uma pessoa, terminando numa pergunta aberta sobre o caso dela; sem link, teste, reunião nem o nome do Jean; a quem pediu contato e esperou, uma desculpa pela demora, sem inventar motivo (não precisa dizer como sair; quem diz "pare" sai para sempre pelo servidor; L-002 do caderno de vendas, DEC-270);
 - abertura_b, uma segunda versão, com um ângulo diferente, para comparar (metade dos contatos recebe cada uma);
 - objecoes: as objeções do nicho e a resposta a cada uma;
 - quando_chamar: o que, neste nicho, conta como lead;
