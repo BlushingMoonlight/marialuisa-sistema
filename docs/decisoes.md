@@ -13,10 +13,11 @@ uma meta só, que vale para todas as frentes quando o Jean aprova, e o Jean muda
 meta".
 
 - **O que muda:** a Diretora passa a propor a meta de cada frente no plano, montada da melhor maneira com os números
-  daquela frente (o que ela já fez, a métrica da marca e a barra), e a meta que o Jean aprova fica gravada como posta
-  pela Diretora (`meta_por`).
+  daquela frente (o que ela já fez, a métrica do negócio dela, DEC-207, e a barra); a meta que o Jean aprova continua
+  gravada como posta pela Diretora (`meta_por`), agora uma por frente.
 - **Quando:** só depois de 4 semanas de dados de verdade, na mesma revisão da DEC-222 (a amostra mínima e a barra).
-  Antes disso, a meta continua a da cerca, e o Jean muda a de cada frente como hoje.
+  Antes disso, o plano traz uma meta só, que o "aprovar plano" põe em todas as frentes, e o Jean muda a de cada frente
+  como hoje.
 - **Como entra:** num PR travado próprio, porque muda o esquema do plano e o manual da Diretora (`manuais/papeis/`),
   com o conjunto de testes dela atualizado. Até esse PR, nada muda no que a Diretora faz.
 
