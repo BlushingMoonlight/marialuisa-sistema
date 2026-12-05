@@ -1,6 +1,6 @@
--- Dados inventados. Teste: a abertura da prospecção sai inteira, num balão só, mesmo quando a pessoa responde logo
--- (sql/065; DEC-234). Na missão 6, a abertura com quebra de linha saía em duas, a pessoa respondia à saudação, e a
--- pergunta era descartada. E a pergunta da abertura que ficou de fora antes do conserto: o 21 a lê até uma mensagem
+-- Dados inventados. Teste: a abertura da prospecção sai em balões, e nenhum é descartado quando a pessoa responde logo
+-- (sql/085; DEC-271, no lugar da abertura inteira da DEC-234). Na missão 6, a abertura com quebra de linha saía em
+-- duas, a pessoa respondia à saudação, e a pergunta era descartada. E a pergunta da abertura que ficou de fora antes do conserto: o 21 a lê até uma mensagem
 -- dela sair, e nunca mais depois. A parte 2 de uma resposta continua vindo na frente da fila (DEC-195).
 BEGIN;
 DO $t$
@@ -23,18 +23,29 @@ BEGIN
   m := (r->>'missao_id')::bigint;
   k := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h1);
 
-  -- A abertura sai inteira, com a quebra de linha, numa mensagem só.
+  -- A abertura sai em balões (DEC-271): a saudação agora, a pergunta na fila.
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar';
-  ASSERT f.contato_id = k AND f.texto = E'Bom dia! Sou a Maria Luísa, do Exemplo\nQuem responde o WhatsApp do consultório quando você está atendendo?',
-    'a abertura não saiu inteira: ' || COALESCE(f.texto, '(nada)');
+  ASSERT f.contato_id = k AND f.texto = 'Bom dia! Sou a Maria Luísa, do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   a1 := f.mensagem_id;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE parte_de = a1), 'a abertura foi separada em duas';
   PERFORM ml.marcar_enviada(a1, NULL, NULL);
-  -- A pessoa (ou o robô dela) responde 10 segundos depois: nada da abertura é descartado.
+  -- A pessoa (ou o robô dela) responde 10 segundos depois: nada da abertura é descartado, e a IA não responde no meio.
   e := (ml.receber_mensagem(h1, h1, false, 'Olá, como podemos ajudar?', 'texto', '{}')->>'mensagem_id')::bigint;
   PERFORM * FROM ml.fila_para_enviar(5, ARRAY['', '']);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'descartada'), 'algo da abertura foi descartado';
-  ASSERT ml.pergunta_da_abertura_que_ficou(k) IS NULL, 'a abertura inteira deixou pergunta para trás';
+  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'a IA respondeu no meio dos balões: ' || ml.quem_responde(e)::text;
+  -- Depois do intervalo de pessoa, a pergunta sai; e a fila manda o 21 responder ao que a pessoa escreveu, uma vez.
+  UPDATE ml.mensagens SET enviada_em = now() - interval '1 minute' WHERE id = a1;
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k;
+  ASSERT f.texto = 'Quem responde o WhatsApp do consultório quando você está atendendo?', 'a pergunta não saiu: ' || COALESCE(f.texto, '(nada)');
+  PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
+  -- Entre o último balão e a fila, o 21 ainda espera: quem chama o 21 é a fila, uma vez (nunca duas respostas).
+  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'o 21 e a fila responderiam juntos: ' || ml.quem_responde(e)::text;
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k;
+  ASSERT f.motivo = 'depois_dos_baloes' AND f.entrada_id = e AND f.mensagem_id = a1, 'a fila não chamou o 21 depois dos balões';
+  ASSERT (ml.quem_responde(e)->>'responder')::boolean, 'a IA continuou parada depois da fila conferir';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k),
+    'a fila chamou o 21 duas vezes';
+  ASSERT ml.pergunta_da_abertura_que_ficou(k) IS NULL, 'os balões deixaram pergunta para trás';
 
   -- Como ficou antes do conserto (a abertura em duas, a pergunta descartada): o 21 lê a pergunta até uma mensagem dela sair.
   UPDATE ml.mensagens SET texto = 'Bom dia! Sou a Maria Luísa, do Exemplo' WHERE id = a1;

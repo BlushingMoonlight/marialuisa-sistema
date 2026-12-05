@@ -157,10 +157,13 @@ flowchart TD
   segura é conferida de novo a cada minuto (DEC-229).
 - Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, que nunca vai a quem
   disse não (DEC-104).
-- **A abertura inteira** (DEC-234, no lugar da abertura em duas da DEC-195): a abertura sai como o Jean aprovou, num
-  balão só, com a saudação e a pergunta, também quando tem quebra de linha. Separada, a empresa respondia à saudação
-  antes de a pergunta sair, e a pergunta ficava de fora (a missão 6, em 04/12/2026). Quem ficou com a abertura cortada
-  antes do conserto recebe a pergunta na primeira resposta dela, uma vez, sem a saudação de novo.
+- **A abertura em balões** (DEC-271, no lugar da abertura inteira da DEC-234): cada linha não vazia da primeira
+  mensagem, do recado e da rodada nova sai numa mensagem, na ordem, com o "digitando..." e um intervalo de pessoa
+  entre elas; a linha de lista fica junto da linha de cima. Se a pessoa (ou o robô dela) responde no meio, os balões
+  que faltam saem mesmo assim (na DEC-234, a pergunta ficava de fora), a IA não responde no meio e, depois do último,
+  a fila chama a IA uma vez, que lê a conversa inteira (também o que a pessoa escreveu pouco antes do primeiro balão;
+  só a fila responde, nunca duas respostas). Os balões saem a cerca de 1 por minuto. O opt-out no meio para os que faltam; o lote recusado nunca se
+  separa. Quem ficou com a abertura cortada antes da DEC-234 recebe a pergunta na primeira resposta dela, uma vez.
 - **O que não sai na janela** fica na fila e sai no começo da próxima janela. Se a missão acaba com alguém sem a
   primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica sabendo: no encerrar, na
   resposta; no ritmo que parou, pelo aviso "Alguém ficou sem a primeira mensagem", uma vez por missão (DEC-195). Ela
@@ -232,7 +235,7 @@ flowchart TD
     CRM --> LO[("Na mesma missão, com a primeira mensagem num lote que espera o ok")]
     LO --> AV["Aviso ao Jean, na hora: quem indicou, o nome, o papel, o final do número e a mensagem"]
     AV --> J{"O Jean aprova o lote?"}
-    J -->|"aprova"| SAI["Sai na janela e no ritmo da missão, numa mensagem só"]
+    J -->|"aprova"| SAI["Sai na janela e no ritmo da missão, um balão por linha"]
     J -->|"recusa"| FORA["A pessoa sai da missão; nada sai"]
   ```
 

@@ -67,11 +67,13 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = novo AND lote_id = lote AND estado = 'na_fila'), 'a mensagem não ficou na fila';
   UPDATE ml.mensagens SET tentou_em = NULL WHERE estado = 'na_fila';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, ARRAY['', '']) f WHERE f.contato_id = novo AND f.acao = 'enviar'), 'saiu sem o ok do Jean';
-  -- O ok do Jean (o comando 11): sai inteira, num balão só (DEC-234).
+  -- O ok do Jean (o comando 11): sai em balões, um por linha (DEC-271).
   r := ml.aprovar_lote(lote, 'aprovar');
   UPDATE ml.mensagens SET tentou_em = NULL WHERE estado = 'na_fila';
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, ARRAY['', '']) f WHERE f.contato_id = novo AND f.acao = 'enviar'
-                   AND f.texto LIKE 'Oi, Fulana%' AND f.texto LIKE '%Posso%'), 'não saiu inteira depois do ok';
+                   AND f.texto LIKE 'Oi, Fulana%'), 'o primeiro balão não saiu depois do ok';
+  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = novo AND lote_id = lote AND parte_de IS NOT NULL AND estado = 'na_fila'
+                   AND texto LIKE '%Posso%'), 'o segundo balão não ficou na fila';
 
   -- Quem está bloqueado fica de fora, e o aviso diz por quê.
   INSERT INTO ml.bloqueios (numero_hmac) VALUES (hb) ON CONFLICT DO NOTHING;

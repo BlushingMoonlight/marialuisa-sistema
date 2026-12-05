@@ -614,7 +614,7 @@ e o 2 esperam por ele.
 - **No Projeto:** "pausa os retornos" e "volta os retornos". **Deve acontecer:** o app pede a sua aprovação a cada uso.
 - **Onde conferir:** o seu WhatsApp e o do terceiro número; no Projeto, a "Ler CRM".
 
-### 45. Quem ficou sem a primeira mensagem e a abertura inteira (DEC-195, DEC-234)
+### 45. Quem ficou sem a primeira mensagem e a abertura em balões (DEC-195, DEC-271)
 
 - **Antes:** o segundo número livre (o 41 encerrado).
 - **No Projeto, primeiro:** uma prospecção de teste do RXSync para o segundo número, com a janela de amanhã cedo e a
@@ -623,8 +623,8 @@ e o 2 esperam por ele.
   mesmo e pergunta se você quer um recado ou uma missão nova), e nada chega ao segundo número. Como nada saiu, o
   segundo número continua livre para a próxima (os 6 meses só contam o que saiu).
 - **No Projeto, depois:** outra prospecção igual, com a janela de agora até o fim do dia. **Deve acontecer:** chega a
-  abertura inteira, as duas linhas num balão só (DEC-234); responda logo, e a resposta dela segue a conversa, sem
-  repetir a saudação.
+  abertura em dois balões, um por linha, com o "digitando..." entre eles (DEC-271). Responda logo depois do primeiro:
+  o segundo chega mesmo assim, e só depois dele vem a resposta dela ao que você escreveu, sem repetir a saudação.
 - **Do segundo número:** uma pergunta que peça uma resposta longa ("como funciona com a minha agenda?"). **Deve
   acontecer:** se a resposta vier em duas ou três mensagens, cada uma sai com um intervalo de pessoa depois da anterior.
 - **No fim:** encerre a prospecção, sem agradecer.

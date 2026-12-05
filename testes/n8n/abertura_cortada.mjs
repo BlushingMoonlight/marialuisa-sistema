@@ -38,8 +38,8 @@ caso('sem pergunta que ficou, no lembrete, no retorno ou depois da missão, o pe
   // Depois da missão, a pergunta da prospecção não volta (o pedido já diz para não perguntar nada).
   assert.ok(!JSON.stringify(pedido('nova', PERGUNTA, { depois_da_missao: true })).includes('ABERTURA SAIU CORTADA'));
 });
-caso('a nota do 22 diz que a abertura sai inteira', () => {
+caso('a nota do 22 diz que a abertura sai em balões, sem descartar no meio (DEC-271)', () => {
   const t = JSON.stringify(w22.nodes.filter(x => x.type.endsWith('stickyNote')).map(x => x.parameters.content));
-  assert.match(t, /a abertura da prospecção sai inteira, num balão só/); assert.ok(!/abertura da prospecção sai em duas/.test(t));
+  assert.match(t, /saem um balão por linha, sem descartar balão porque a pessoa respondeu no meio/); assert.ok(!/abertura da prospecção sai em duas/.test(t));
 });
 console.log(`\n${n} casos da abertura cortada passaram.`);
