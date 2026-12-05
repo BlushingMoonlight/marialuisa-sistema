@@ -21,15 +21,18 @@ caso('o 21: toda resposta da IA passa pelo 24 antes de ser gravada', () => {
   assert.deepEqual(liga(w21, 'Usar a revisada'), ['Tirar a pergunta repetida de novo']);
   assert.deepEqual(liga(w21, 'Tirar a pergunta repetida de novo'), ['Conferir a conversa de novo']);
   assert.deepEqual(liga(w21, 'Conferir a conversa de novo'), ['Fechar a revisão']);
-  assert.deepEqual(liga(w21, 'Fechar a revisão'), ['Avisar a retenção?']);
+  assert.deepEqual(liga(w21, 'Fechar a revisão'), ['Conferir a saída']);
+  // A conferência de saída (trava 80, DEC-258) fica entre a revisão e o aviso.
+  assert.deepEqual(liga(w21, 'Conferir a saída'), ['Segurar a saída']);
+  assert.deepEqual(liga(w21, 'Segurar a saída'), ['Avisar a retenção?']);
   for (const nome of ['Tirar a pergunta repetida', 'Conferir a conversa']) assert.equal(no(w21, nome + ' de novo').parameters.jsCode, no(w21, nome).parameters.jsCode, nome);
-  assert.match(no(w21, 'Voltar à resposta').parameters.jsCode, /\$\('Fechar a revisão'\)/);
+  assert.match(no(w21, 'Voltar à resposta').parameters.jsCode, /\$\('Segurar a saída'\)/);
   // Se o 24 der erro, o 21 segue (os campos e o estado são gravados), sem mandar nada.
   assert.equal(no(w21, 'Revisar a resposta (24)').onError, 'continueRegularOutput');
   assert.deepEqual(liga(w21, 'Avisar a retenção?', 0), ['Avisar a retenção']);
   assert.deepEqual(liga(w21, 'Avisar a retenção?', 1), ['É retorno?']);
   assert.deepEqual(liga(w21, 'Voltar à resposta'), ['É retorno?']);
-  assert.equal(no(w21, 'Avisar a retenção').parameters.workflowInputs.value.evento, 'revisora_reteve');
+  assert.match(no(w21, 'Avisar a retenção').parameters.workflowInputs.value.evento, /'saida_retida' : 'revisora_reteve'/);
   assert.equal(no(w21, 'Avisar a retenção').onError, 'continueRegularOutput');
 });
 caso('o 21 prepara: as perguntas que ela já fez, as últimas 8 mensagens e o pedido de antes', () => {
@@ -39,7 +42,7 @@ caso('o 21 prepara: as perguntas que ela já fez, as últimas 8 mensagens e o pe
   assert.equal(r.resposta, 'Oi'); assert.equal(r.contato_id, '7'); assert.equal(r.formal, 'true'); assert.equal(r.tentativa, '0');
   assert.equal(JSON.parse(r.conversa).length, 8);
   assert.ok(JSON.parse(r.ja_perguntou).includes('Pergunta 10?'));
-  assert.deepEqual(JSON.parse(r.pedido_maria), { regras: 'R', manual: 'M', contexto: 'C', pedido: 'P' });
+  assert.deepEqual(JSON.parse(r.pedido_maria), { regras: 'R', manual: 'M', conhecimento: '', contexto: 'C', pedido: 'P' });
 });
 caso('o 21 usa a revisada: o texto novo, ou nada (com o aviso), e os campos ficam', () => {
   const x = { r: { resposta: 'antes', estado: 'respondeu' } };

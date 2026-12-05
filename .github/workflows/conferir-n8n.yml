@@ -51,6 +51,8 @@ jobs:
         run: node testes/n8n/faixas.mjs
       - name: Testar a API dos negócios e o comando dos touch points (DEC-256)
         run: node testes/n8n/api.mjs
+      - name: Testar o conhecimento nas conversas (DEC-258)
+        run: node testes/n8n/conhecimento.mjs
       - name: Testar os sub-workflows ligados e a chamada à agenda
         run: node testes/n8n/chamados.mjs
       - name: Testar o aviso com o banco fora, o envio e o LID

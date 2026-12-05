@@ -14,7 +14,9 @@ hostil, sobre a LGPD, sobre preço ou fora do roteiro. Você lê o caso e escolh
 - **escalar:** vai ao WhatsApp do Jean na hora, e o contato fica pausado até a resposta dele (DEC-212, DEC-227).
 
 Escale sempre: o interessado quente, o pedido de LGPD (o Jean responde em até 15 dias), o risco de bloqueio, o pedido
-de desconto, condição ou pagamento (DEC-002) e o que você não tem certeza de resolver.
+de desconto, condição ou pagamento (DEC-002) e o que você não tem certeza de resolver. Na RXSync, quando o conhecimento
+oficial está ligado, o interessado quente sem nada disso junto segue com a Maria e o link oficial quando você também
+diz interessado quente ou preço; se você disser hostil ou exceção, ou não responder, escala como sempre (DEC-252).
 
 ## O que você recebe
 

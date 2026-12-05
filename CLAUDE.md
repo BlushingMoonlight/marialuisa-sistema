@@ -32,8 +32,8 @@ escrita). O que muda:
 - **Não há clientes nem planos dela.** Quem manda é só o Jean; os negócios dele são os "contratantes". Quem ela
   contata (fornecedores, leads, as clínicas clientes do RXSync, quem preenche a ficha de um site) são terceiros: os
   dados deles nunca entram no repositório.
-- **Os quatro papéis não se misturam** (trava 82, a construir nos PRs 3 e 4 do plano): cada conversa passa a ter uma
-  marca e um papel, e o pedido à IA leva só o manual daquele papel e o conhecimento daquela marca. O fluxo dos negócios está em
+- **Os quatro papéis não se misturam** (trava 82, DEC-256 e DEC-258): cada conversa tem uma marca e um papel, e o
+  pedido à IA leva só o manual daquele papel e o conhecimento daquela marca (com o `<marca>.conhecimento` ligado). O fluxo dos negócios está em
   [`docs/fluxo/negocios.md`](docs/fluxo/negocios.md), e o plano, com a ordem dos PRs, em
   [`docs/planos/maria-funcionaria.md`](docs/planos/maria-funcionaria.md) (seção 10). Cada parte entra **desligada** e
   só liga pelo touch point dela (trava 87).
