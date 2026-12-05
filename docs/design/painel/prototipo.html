@@ -215,7 +215,6 @@ const NOS = [
 ];
 const porId = Object.fromEntries(NOS.map(n => [n.id, n]));
 NOS.forEach(n => { n.cor = n.fora ? '#c9d2e0' : css('--' + n.id); n.faz = n.fora ? '' : 'esperando'; n.ate = 0; n.hora = 0; });
-porId.n8n.faz = 'as regras';
 porId.diretora.faz = 'escrevendo o plano'; porId.maria.faz = 'lendo uma resposta';
 porId.revisora.faz = 'conferindo uma mensagem'; porId.pesquisadora.faz = 'buscando na internet';
 // A lista fixa (docs/fluxo/painel.md, seção 3.1): o que o papel passa a fazer quando a passagem sai dele ou chega a ele.
@@ -363,7 +362,7 @@ else {
   const mundo = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 200), grupo = new THREE.Group();
   mundo.add(grupo); cam.position.set(0, 33, 19);
   // a luz: uma ambiente e uma do alto à esquerda, para as esferas terem volume sem mudar a cor de cada papel
-  mundo.add(new THREE.AmbientLight(0xffffff, .55)); const sol = new THREE.DirectionalLight(0xffffff, .75); sol.position.set(-10, 20, 12); mundo.add(sol); cam.lookAt(0, -2, -1);
+  mundo.add(new THREE.AmbientLight(0xffffff, .42)); const sol = new THREE.DirectionalLight(0xffffff, .5); sol.position.set(-10, 20, 12); mundo.add(sol); cam.lookAt(0, -2, -1);
   const brilho = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const sprite = (cor, tam, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: brilho, color: cor, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.set(tam, tam, 1); return s; };
@@ -372,7 +371,7 @@ else {
   NOS.forEach(n => {
     const v = new THREE.Vector3(...n.p).multiplyScalar(1.1); n.v = v; const raio = n.fora ? .75 : .7 + Math.sqrt(n.hoje) * .11;
     const g = new THREE.Group(); g.position.copy(v); grupo.add(g); n.g = g; n.raio = raio;
-    const esfera = new THREE.Mesh(new THREE.SphereGeometry(raio, 32, 20), new THREE.MeshLambertMaterial({color: n.cor, emissive: new THREE.Color(n.cor).multiplyScalar(n.fora ? .25 : .35), transparent: true, opacity: n.fora ? .5 : 1}));
+    const esfera = new THREE.Mesh(new THREE.SphereGeometry(raio, 32, 20), new THREE.MeshLambertMaterial({color: n.cor, emissive: new THREE.Color(n.cor).multiplyScalar(n.fora ? .15 : .15), transparent: true, opacity: n.fora ? .5 : 1}));
     g.add(esfera); n.halo = sprite(n.cor, raio * 3.4, n.fora ? .2 : .35); g.add(n.halo);
     const anel = new THREE.Mesh(new THREE.RingGeometry(raio * 1.5, raio * 1.62, 48), new THREE.MeshBasicMaterial({color: n.cor, transparent: true, opacity: .35, side: THREE.DoubleSide}));
     anel.rotation.x = -Math.PI / 2; anel.position.y = -1.55 + 0.01; anel.position.x = 0; g.add(anel); n.anel = anel;
@@ -421,7 +420,7 @@ else {
       if (!vivo && !n.fora && agora - n.ate > 120000 && n.faz !== 'esperando' && estado !== 'semrede') n.faz = 'esperando'; });
     render.render(mundo, cam);
     const W = tela.clientWidth, H = tela.clientHeight;
-    if (agora - rotuloTick > 400) { rotuloTick = agora; NOS.forEach(n => n.el.innerHTML = textoRot(n)); }
+    if (agora - rotuloTick > 400) { rotuloTick = agora; NOS.forEach(n => n.el.innerHTML = textoRot(n)); spark(); } // o "passos, 1 hora" acompanha os passos novos
     const caixas = [], q = new THREE.Vector3();
     NOS.map(n => { n.g.getWorldPosition(p); q.copy(p); q.y += n.raio; p.project(cam); q.project(cam);
         const cx = (p.x + 1) / 2 * W, cy = (1 - p.y) / 2 * H; return {n, cx, cy, r: Math.max(8, cy - (1 - q.y) / 2 * H), z: p.z}; })
@@ -432,7 +431,7 @@ else {
         [r.cx + g * .7, r.cy + g * .7], [r.cx - g * .7 - w, r.cy + g * .7], [r.cx + g * .7, r.cy - g * .7 - h], [r.cx - g * .7 - w, r.cy - g * .7 - h]];
       // o lugar que menos cobre as esferas e os rótulos já postos; o de antes ganha nos empates, para o rótulo não pular
       const cobre = ([x, y]) => { let s = (x < 0 || x + w > W - 8 || y < 0 || y + h > H) ? 1e9 : 0;
-        caixas.forEach(c => { if (c.bola && c.r === r) return; const dx = Math.min(x + w, c.x + c.w) - Math.max(x, c.x), dy = Math.min(y + h, c.y + c.h) - Math.max(y, c.y); if (dx > 0 && dy > 0) s += dx * dy; }); return s; };
+        caixas.forEach(c => { if (c.bola && c.r === r) return; const dx = Math.min(x + w, c.x + c.w) - Math.max(x, c.x), dy = Math.min(y + h, c.y + c.h) - Math.max(y, c.y); if (dx > 0 && dy > 0) s += dx * dy * (c.bola ? 4 : 1); }); return s; };
       let k = 0, melhor = Infinity; lugares.forEach((l, i) => { const s = cobre(l) - (i === r.n.lugar ? 1 : 0) + i * .01; if (s < melhor) { melhor = s; k = i; } }); r.n.lugar = k;
       const [x, y] = lugares[k]; caixas.push({x, y, w, h, r: null});
       r.n.el.style.left = (Math.max(0, Math.min(W - w - 8, x)) + w / 2) + 'px'; r.n.el.style.top = Math.max(0, Math.min(H - h, y)) + 'px'; });

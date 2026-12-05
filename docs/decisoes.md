@@ -16,7 +16,9 @@ em [`docs/design/painel/`](design/painel/LEIA-ME.md); o fluxo, em [`docs/fluxo/p
   passagens correndo nas ligações, fica como está no conceito.
 - **O protótipo 3 só afina o desenho, sem mudança grande:**
   - uma grade de 24 colunas e uma régua de 8 px (numa TV de 1080 linhas): 32 px de margem, 24 px entre todos os blocos,
-    nas duas direções, e 24 px dentro de cada bloco; as bordas dos blocos de cima, do meio e de baixo caem nas mesmas
+    nas duas direções, 24 px dentro dos blocos do meio e de baixo e 16 px dentro dos indicadores do alto; as margens,
+    os espaços entre os blocos e as alturas das fileiras são múltiplos de 8, e dentro dos blocos vale o meio passo
+    (4 px); as bordas dos blocos de cima, do meio e de baixo caem nas mesmas
     colunas, e os dois negócios têm a mesma largura e o mesmo desenho;
   - 5 tamanhos de letra fixos (72, 48, 36, 28 e 22 px), o mesmo título em todos os blocos e o mesmo tamanho para os
     números do mesmo nível;
@@ -24,8 +26,8 @@ em [`docs/design/painel/`](design/painel/LEIA-ME.md); o fluxo, em [`docs/fluxo/p
     sem a linha e o número do topo nos gráficos de colunas; a legenda dos passos por hora vai ao lado, na ordem da
     pilha; a projeção da verba sai de cima da linha; o Jean, a internet, os contatos e o n8n levam só o nome na cena
     (os números deles já estão no alto);
-  - na cena, a luz dá volume às esferas sem mudar a cor de cada papel, e os rótulos ficam numa placa escura
-    translúcida, no lugar que menos cobre as esferas e os outros rótulos.
+  - na cena, uma luz fraca dá volume às esferas, mantendo a cor de cada papel, e os rótulos ficam numa placa escura
+    translúcida, e procuram o lugar que menos cobre as esferas e os outros rótulos.
 - **Uma meta por frente, com quem a pôs e quando (Q-135):** cada frente tem a amostra mínima e os resultados dela; a
   frente nova começa com a da cerca (50 contatos e 1 resultado, DEC-222); o Jean muda a de uma frente ou a de todas pelo
   "mudar verba e meta", e a Diretora, no plano aprovado. A coluna entra no PR da leitura do painel, que muda também o
@@ -1686,7 +1688,7 @@ pelo desenho (o painel mostra a empresa trabalhando, DEC-219), não para protege
 
 ## DEC-222 — A amostra mínima e a barra de cada frente
 
-**Em parte substituída pela DEC-288:** os dois números passam a ser o começo de cada frente, que tem a sua meta.
+**Substituída em parte pela DEC-288:** os dois números passam a ser o começo de cada frente, que tem a sua meta.
 
 04/12/2026. Resposta do Jean à Q-105, como sugerido. **Completa a DEC-208 e a DEC-209.**
 - **A amostra mínima:** 50 contatos por frente antes de julgá-la.

@@ -126,8 +126,9 @@ painel. Pesquisa feita em 05/12/2026.
   espaço e tamanho em múltiplos de 8 px; o argumento é a consistência e menos decisões soltas. O Spec.fm e o artigo da
   Manifold (que usou a régua no painel dela) dizem o mesmo e lembram que o que importa manter são as margens e os
   espaços, e o conteúdo se ajusta ao que sobra. **No protótipo:** numa TV de 1080 linhas, 32 px de margem, 24 px entre
-  os blocos (nas duas direções; antes eram 14 px na vertical e 21 px na horizontal), 24 px dentro de cada bloco e as
-  três fileiras com 128, 552 e 288 px; tudo em múltiplo de 8, medido pela altura da TV.
+  os blocos (nas duas direções; antes eram 14 px na vertical e 21 px na horizontal), 24 px dentro dos blocos do meio e de
+  baixo, 16 px dentro dos indicadores do alto e as três fileiras com 128, 552 e 288 px, medidos pela altura da TV; dentro
+  dos blocos vale o meio passo (4 px), e a largura das colunas é o que sobra da TV.
 - **Proximidade e alinhamento (Gestalt).** A Nielsen Norman Group: o que está perto é lido como do mesmo grupo, e o que
   está longe, como de outro. A Playfair Data e o guia do Cognos (IBM) aplicam isso ao painel: espaço igual entre os
   blocos e mais espaço dentro do grupo do que entre grupos não deixa o olho juntar o que não é junto. **No
@@ -151,7 +152,8 @@ painel. Pesquisa feita em 05/12/2026.
   (o Jean já aprovou), só o espaço e a hierarquia mudam; o vermelho continua só no "esperam você".
 - **A cena: legível sem mudar o conceito.** Os rótulos ficam numa placa escura e translúcida (antes, só a sombra do
   texto, que se perdia sobre as linhas) e procuram, entre 8 lugares em volta da esfera, o que menos cobre as esferas e os
-  outros rótulos; uma luz ambiente e uma do alto dão volume às esferas, sem mudar a cor de cada papel.
+  outros rótulos (cobrir uma esfera pesa mais que cobrir um rótulo); uma luz ambiente e uma do alto, fracas, dão volume
+  às esferas, mantendo a cor de cada papel.
 
 O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/antes-depois/).
 
