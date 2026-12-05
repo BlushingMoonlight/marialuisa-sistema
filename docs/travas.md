@@ -265,7 +265,8 @@ ferramentas (as três leituras, a do CRM com a DEC-185, a "Buscar empresas", que
 os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
 "n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 19 comandos, e que o
-conector da leitura tem só as 5 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
+conector da leitura tem só as 5 ferramentas, e o vigia desliga, em até 2 horas de dia e até 10 horas de noite (das 21h
+às 7h, DEC-269), o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
 **16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). O resumo com horário é o relógio do n8n (o workflow 31), que lê
@@ -350,7 +351,7 @@ confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, 
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
 
-**26. O vigia do n8n, fora do n8n** (DEC-054, DEC-059; ADR 0009, item 2). A Action "Vigiar o n8n", de hora em hora,
+**26. O vigia do n8n, fora do n8n** (DEC-054, DEC-059; ADR 0009, item 2). A Action "Vigiar o n8n", de 2 em 2 horas, das 7h às 21h (DEC-269),
 lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n8n.mjs`:
 
 - a lista vazia, o workflow do git que sumiu do n8n e dois workflows de mesmo nome deixam a Action vermelha; com a

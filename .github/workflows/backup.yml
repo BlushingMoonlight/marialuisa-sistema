@@ -5,6 +5,8 @@ name: Cópia diária do n8n
 # pelo marcador (DEC-071). Antes, confere as publicações desde a última cópia, para não gravar uma versão velha por cima
 # de um PR; a cancelada ou falha que uma verde cobriu não para a cópia (DEC-250). Depois de copiar, roda o conferir_n8n.mjs: se ele reprovar, grava mesmo assim (o git reflete o que está no
 # ar) e fica vermelha; o vigia desliga o que for perigoso. Base: o backup.yml do toada-sistema.
+# Por que essa frequência: uma vez por dia basta para o git ter o que está no ar, e o pedido de cópia nova cobre o resto;
+# fica como estava (ADR 0016, DEC-269).
 on:
   schedule:
     - cron: '0 9 * * *'   # 6h da manhã (Brasília)
@@ -31,6 +33,7 @@ jobs:
     # Só na main: a cópia grava na main.
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}

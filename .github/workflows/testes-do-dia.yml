@@ -1,0 +1,113 @@
+name: Testes completos do dia
+
+# Uma vez por dia, às 6h20 de Brasília, normalmente depois da cópia diária das 6h, na main, só quando houve Merge desde
+# a última rodada verde (ADR 0016, DEC-269): roda tudo o que os PRs rodam, sem os filtros de caminho (o verificar.mjs, o conferir_n8n.mjs,
+# as regras dos conjuntos de teste, todos os testes de testes/n8n/ e os testes do banco). Pega o teste que um PR deixou
+# de rodar porque mexeu fora do paths. Se algo falhar, abre uma Issue neste repositório (ou comenta na que já está
+# aberta), que o orquestrador lê, e fica vermelha. Sem Merge no dia, para logo no começo. Nunca toca no n8n nem no banco
+# de verdade; o "Run workflow" roda sempre.
+# Por que essa frequência: uma vez por dia junta todos os Merges do dia numa rodada só, e um dia sem Merge custa uma
+# rodada curta, que para no primeiro passo.
+on:
+  schedule:
+    - cron: '20 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write   # só para abrir ou comentar a Issue da falha
+
+concurrency:
+  group: testes-do-dia
+  cancel-in-progress: false
+
+jobs:
+  testar:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: teste_local_sem_valor
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: teste_local_sem_valor
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Ver se houve Merge desde a última rodada verde (sem contar a cópia)
+        id: houve
+        env:
+          EVENTO: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENTO" = "workflow_dispatch" ]; then echo "rodar=sim" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Desde o commit da última rodada verde: o agendamento do GitHub atrasa e pula, e uma janela fixa de 24 horas
+          # deixaria Merge sem teste. Sem rodada verde (ou com o commit que sumiu), as últimas 30 horas.
+          ultimo=$(gh api "repos/$REPO/actions/workflows/testes-do-dia.yml/runs?status=success&branch=main&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+          if [ -n "$ultimo" ] && git cat-file -e "$ultimo^{commit}" 2>/dev/null; then desde="$ultimo..HEAD"; else desde="--since=30.hours.ago HEAD"; fi
+          # O toque em .github/backup-agora (o pedido de cópia nova) também não conta.
+          n=$(git log --first-parent --format='%an|%s' $desde -- . ':!.github/backup-agora' | grep -cv '^ml-backup|\[backup\]' || true)
+          echo "Commits na main desde a última rodada verde ($desde), sem a cópia: $n"
+          if [ "$n" -gt 0 ]; then echo "rodar=sim" >> "$GITHUB_OUTPUT"; else echo "rodar=nao" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v5
+        if: ${{ steps.houve.outputs.rodar == 'sim' }}
+        with:
+          node-version: 22
+      - name: Verificar
+        id: verificar
+        if: ${{ steps.houve.outputs.rodar == 'sim' }}
+        continue-on-error: true
+        run: node scripts/verificar.mjs
+      - name: Conferir n8n e SQL
+        id: conferir
+        if: ${{ steps.houve.outputs.rodar == 'sim' }}
+        continue-on-error: true
+        run: node scripts/conferir_n8n.mjs && node scripts/conjuntos_regras.mjs --conferir
+      - name: Testes do n8n
+        id: n8n
+        if: ${{ steps.houve.outputs.rodar == 'sim' }}
+        continue-on-error: true
+        run: |
+          falhou=0
+          for t in testes/n8n/*.mjs; do node "$t" > /dev/null || { echo "Falhou: $t"; falhou=1; }; done
+          exit $falhou
+      - name: Testes do banco
+        id: banco
+        if: ${{ steps.houve.outputs.rodar == 'sim' }}
+        continue-on-error: true
+        run: bash scripts/testar_banco.sh
+      - name: Abrir a Issue da falha
+        if: ${{ steps.houve.outputs.rodar == 'sim' && (steps.verificar.outcome == 'failure' || steps.conferir.outcome == 'failure' || steps.n8n.outcome == 'failure' || steps.banco.outcome == 'failure') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          V: ${{ steps.verificar.outcome }}
+          C: ${{ steps.conferir.outcome }}
+          N: ${{ steps.n8n.outcome }}
+          B: ${{ steps.banco.outcome }}
+        run: |
+          quais=""
+          [ "$V" = failure ] && quais="$quais- o Verificar"$'\n'
+          [ "$C" = failure ] && quais="$quais- o Conferir n8n e SQL"$'\n'
+          [ "$N" = failure ] && quais="$quais- os testes do n8n"$'\n'
+          [ "$B" = failure ] && quais="$quais- os testes do banco"$'\n'
+          dia=$(TZ=America/Sao_Paulo date +%d/%m/%Y)
+          corpo="Os testes completos do dia ($dia) falharam na main:"$'\n\n'"$quais"$'\n'"A execução: $EXECUCAO"$'\n\n'"Aberta pela Action \"Testes completos do dia\" (ADR 0016). Quem lê é o orquestrador."
+          aberta=$(gh api "repos/$REPO/issues?state=open&per_page=100" --jq '[.[] | select(.pull_request == null) | select(.title | startswith("Testes completos do dia falharam"))][0].number // empty')
+          if [ -n "$aberta" ]; then
+            gh api "repos/$REPO/issues/$aberta/comments" -f body="$corpo" --jq .html_url
+          else
+            gh api "repos/$REPO/issues" -f title="Testes completos do dia falharam ($dia)" -f body="$corpo" --jq .html_url
+          fi
+          exit 1

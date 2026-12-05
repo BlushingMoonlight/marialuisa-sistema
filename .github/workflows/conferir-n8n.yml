@@ -2,11 +2,13 @@ name: Conferir n8n e SQL
 
 # Em todo PR que mexe em n8n/, sql/ ou nos scripts de publicação: o padrão dos workflows e dos arquivos SQL e as regras
 # de perigo (scripts/conferir_n8n.mjs, scripts/regras_n8n.mjs). A "Publicar no banco e no n8n" roda o mesmo antes de
-# publicar, e a "Cópia diária do n8n", depois de copiar.
+# publicar, e a "Cópia diária do n8n", depois de copiar. Só com n8n/, sql/ ou os arquivos que ela mesma confere (os
+# scripts, os testes e as Actions da publicação): mudar a regra de perigo também passa por ela (ADR 0016).
 on:
   pull_request:
     paths:
       - 'n8n/**'
+      - '.github/workflows/**'
       - 'sql/**'
       - 'scripts/conferir_n8n.mjs'
       - 'scripts/regras_n8n.mjs'
@@ -17,9 +19,7 @@ on:
       - 'scripts/publicar_manuais.mjs'
       - 'manuais/papeis/**'
       - 'testes/papeis/**'
-      - '.github/workflows/vigiar.yml'
       - 'scripts/conferir_no_ar.mjs'
-      - '.github/workflows/no-ar.yml'
       - 'scripts/publicar_n8n.mjs'
       - 'scripts/despublicar_n8n.mjs'
       - 'scripts/aplicar_sql.mjs'
@@ -27,16 +27,20 @@ on:
       - 'scripts/n8n_00.mjs'
       - 'scripts/backup_n8n.mjs'
       - 'scripts/conferir_publicacao.mjs'
-      - '.github/workflows/publicar.yml'
-      - '.github/workflows/backup.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  # ADR 0016: um push novo no mesmo PR cancela a rodada velha, que já não vale.
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   conferir:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -165,3 +169,5 @@ jobs:
         run: node testes/n8n/trocar_modelo.mjs
       - name: Conferir as regras e o esquema dos conjuntos de teste (os mesmos dos workflows)
         run: node scripts/conjuntos_regras.mjs --conferir
+      - name: As regras do GitHub Actions econômico (ADR 0016, DEC-269)
+        run: node testes/n8n/actions.mjs

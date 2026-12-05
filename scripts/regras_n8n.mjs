@@ -1,6 +1,6 @@
 // As regras de perigo dos workflows da Maria Luísa (DEC-054, DEC-066, DEC-071; travas 11, 15, 17, 26 e 28). Valem para o
 // arquivo do git (scripts/conferir_n8n.mjs, em todo PR, na publicação e na cópia) e para o workflow vivo no n8n
-// (scripts/vigiar_n8n.mjs, de hora em hora: o vigia desliga o workflow que cair numa delas).
+// (scripts/vigiar_n8n.mjs, de 2 em 2 horas, das 7h às 21h: o vigia desliga o workflow que cair numa delas).
 // perigos(w) devolve a lista dos problemas (vazia: nenhum).
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 
