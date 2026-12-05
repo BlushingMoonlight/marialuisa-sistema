@@ -58,7 +58,7 @@ escrita). O que muda:
   workflow 18, num conector só de leitura (DEC-066). A lista só muda por PR. **As ferramentas de escrita do conector ficam desligadas** nas permissões do app do Claude (criar, editar,
   publicar, despublicar, arquivar, restaurar versão, testar, pin data e as tabelas de dados); ficam a leitura e o
   `execute_workflow`, este em "pedir aprovação a cada uso" (DEC-057, DEC-066). O Jean religa se um dia precisar, com aprovação a cada uso. As proteções contra injeção
-  de instruções continuam todas (DEC-045, travas 23 a 27), e o vigia (de 2 em 2 horas, das 7h às 21h, DEC-269) desliga o que for
+  de instruções continuam todas (DEC-045, travas 23 a 27), e o vigia (de hora em hora, DEC-275) desliga o que for
   perigoso (DEC-054).
 - **O Projeto lê pelo workflow de leitura do n8n dela** (o 18, com o MCP Server Trigger, no conector "n8n Maria Luísa
   (leitura)", DEC-066): o estado, o CRM (a "Ler CRM", DEC-185) e, quando precisa, o texto das conversas, que chega

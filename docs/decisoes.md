@@ -4,7 +4,22 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-275**.
+Próximo número livre: **DEC-276**.
+
+## DEC-275 — O vigia de hora em hora e o "no ar" de meia em meia hora
+
+05/12/2026. Decisão do orquestrador no #124, depois da DEC-269: a frequência das duas rotinas que protegem a Maria
+volta à de antes.
+
+- **O vigia** (trava 26) roda de hora em hora, dia e noite. É a única trava que desliga sozinha o workflow perigoso
+  (DEC-054): uma mudança perigosa fica no ar até 1 hora, e não até 10 horas à noite. Custa uns 720 minutos por mês.
+- **O "no ar"** roda de meia em meia hora, das 7h às 21h, todos os dias. Com as marcas ligando a Maria aos sites (o
+  lead novo, DEC-272, e as entradas dos negócios), uma queda do n8n perde atendimento. Custa uns 840 minutos por mês.
+  É a exceção ao "no máximo de hora em hora" do ADR 0016 (item 6), e o teste `testes/n8n/actions.mjs` só a aceita
+  nesta Action.
+- O motivo e o risco estão no topo de cada Action. O resto da DEC-269 continua.
+
+Substitui em parte a DEC-269 (a frequência do vigia e do "no ar"), que fica marcada.
 
 ## DEC-274 — A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela
 
@@ -146,6 +161,8 @@ abertura curta, link e Jean só com interesse, nunca negar ser IA) fica.
   quando a pessoa pergunta ou topa o teste).
 
 ## DEC-269 — O GitHub Actions econômico (ADR 0016)
+
+**Substituída em parte pela DEC-275:** a frequência do vigia e do "no ar".
 
 05/12/2026. Aplica o ADR 0016 do `saas-standards` neste repositório, com a frequência do vigia e do "no ar" decidida
 pelo Jean no PR. Cada rodada é cobrada em minutos inteiros: a de 10 segundos custa 1 minuto. As contas por mês usam as
