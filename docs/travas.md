@@ -110,6 +110,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 89 | O resumo da semana: as frases das pessoas vão à IA só para agrupar os temas, num bloco marcado como dado de terceiro, sem os sinais que fecham o bloco; do que a IA devolve, só o assunto (até 40 letras, só letras, espaço e hífen, sem número nem link) e a contagem chegam ao Jean, limpos no 31 e no 30; sem a IA, o resumo sai sem os temas; o resumo vai só ao Jean, nunca a fora (DEC-262) | n8n (31, 30) | ligada no Merge, com o `geral.resumo_semana` |
 | 90 | Saúde e vida pessoal fora da ficha e do recado: a dor e as objeções da ficha de passagem com uma palavra da lista da trava 53 não são gravadas nem vão no aviso; o assunto do recado com uma delas vira "um assunto pessoal, que fica só na conversa" (DEC-270, L-013) | banco (`ml.gravar_ficha`, `ml.gravar_recado`, `ml.nota_sensivel`) | ligada no Merge (sql/084) |
 | 91 | O lead novo sempre avisa o Jean: o `geral.lead_novo` não se desliga (o 81 recusa), e o "parar tudo" e o "tudo" da empresa não o param; o evento de lead entra na fila do aviso com a entrada desligada; os dados da pessoa saem da fila só depois de o 30 avisar (o lead que não foi avisado volta em 10 minutos) (DEC-272) | banco (`ml.mudar_touch_point`, `ml.anotar_lead_novo`, `ml.leads_para_avisar`, `ml.leads_avisados`, `ml.marcar_indicacao`) e o 93 (o ramo dos leads, depois dos eventos, com a confirmação) | ligada no Merge (sql/086) |
+| 92 | A mensagem que o negócio pede é só o texto de um modelo do arquivo oficial da marca, sem marcador e nunca o de alto risco, só a quem já conversa com ela na marca, sem o "pare", fora da lista do Jean, uma vez por modelo em 7 dias, na janela (DEC-274) | banco (`ml.texto_do_modelo`, `ml.api_mensagem_pedida`, `ml.mensagens_pedidas_a_enfileirar`) | ligada no Merge (sql/087) |
 
 ## Cada trava
 
@@ -769,6 +770,15 @@ nele não segura o `pessoa.esquecer`), e só apaga os dados da pessoa depois de 
 se o 30 falhar, o lead volta em 10 minutos, até 5 vezes. Quem escreve para o número dela sobre a AVX ou o RXSync sem
 indicação entra pela `ml.marcar_indicacao`, quando o 21 diz o negócio. Se a anotação falhar, o evento continua
 recebido. O teste é o `testes/banco/91_lead_novo.sql`, e o `testes/n8n/lead_novo.mjs` confere o 93 e o 30.
+
+**92. A mensagem que o negócio pede é só o texto do arquivo, a quem já conversa com ela** (DEC-274). O negócio é outro
+sistema, e um pedido pela API não pode virar uma mensagem escrita por ele, nem chegar a quem nunca falou com ela. Por
+isso o `mensagem.pedido` leva só o nome de um modelo: o texto é a linha "- texto:" desse modelo no arquivo oficial da
+marca (`ml.texto_do_modelo`), que muda por PR; o modelo com marcador não sai, e o de alto risco (a cobrança) também não,
+porque tem o caminho dele (trava 85). A pessoa precisa ser um contato da marca numa missão em andamento que já escreveu
+a ela (`ml.api_mensagem_pedida`, que nunca cria contato), sem o "pare" e fora da lista do Jean, e o mesmo modelo não
+vai duas vezes em 7 dias. Na vez de sair (`ml.mensagens_pedidas_a_enfileirar`), tudo é conferido de novo, na janela,
+e o 22 manda com as conferências de sempre. O teste é o `testes/banco/92_mensagem_pedida.sql`.
 
 ## O que roda em todo PR
 
