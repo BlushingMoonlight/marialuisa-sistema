@@ -190,7 +190,7 @@ flowchart TD
 | Os avisos de negócio, a pergunta ao Jean, a mensagem retida, o registro técnico | 5, concluído (DEC-259) | `geral.avisos_de_negocio` |
 | A retomada, a pessoa única por marca, a reunião por marca | 6, concluído (DEC-260; os sites mandam os eventos nos PRs 12 e 13) | `<marca>.retomada` |
 | A troca do número | 7, concluído (DEC-261; a reserva e a credencial dela esperam o Jean) | `geral.trocar_numero` |
-| Os resumos | 8 | `geral.resumo_dia`, `geral.resumo_semana` |
+| Os resumos | 8, concluído (DEC-262) | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
 | O programa de indicação do RXSync | 17c | `rxsync.indicacao` |
@@ -480,6 +480,10 @@ reserva e a credencial dela não existirem, o `geral.trocar_numero` fica a const
 Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
 31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como
 está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
+
+**Como ficou no passo 8 (DEC-262):** cada resumo sai uma vez por dia, até as 23h, só com números por empresa. Os temas
+da semana são agrupados pela IA, e só o assunto curto chega ao Jean. As clínicas acompanhadas, o "hoje eu pedi isto e
+entrou isto" e os pedidos de melhoria entram quando existirem.
 
 ### 3.11 Quem quer reunião
 

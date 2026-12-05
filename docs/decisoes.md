@@ -4,7 +4,79 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-262**.
+Próximo número livre: **DEC-263**.
+
+## DEC-262 — Os resumos do dia e da semana e o tom novo (o passo 8 do plano)
+
+05/12/2026. O passo 8 da seção 10 do [plano](planos/maria-funcionaria.md) (seções 7.10 e 14.4), no `sql/079` e nos
+workflows 17, 21, 24, 30 e 31, e nos manuais `prospeccao`, `orcamento` e `secretaria`. Substitui em parte a DEC-127,
+a DEC-143 e a DEC-149 (no tom) e a DEC-088 (no resumo por missão).
+
+**Os resumos** (seção 7.10), pelos touch points `geral.resumo_dia` e `geral.resumo_semana`, construídos e
+**desligados**:
+- **O do dia**, nos dias úteis, a partir das 17h50; **o da semana**, na sexta, a partir das 17h40 (DEC-247). O 31
+  pergunta ao banco de 10 em 10 minutos (`ml.resumos_a_mandar`), e cada um sai uma vez por dia, até as 23h. Se o
+  aviso não sair, ele não volta.
+- **O do dia**, em primeira pessoa e por empresa (RXSync, AVX e as missões do próprio Jean), só com números:
+  - quem deixou o telefone no site e onde;
+  - as empresas abordadas pela primeira vez;
+  - as retomadas que começaram;
+  - as reuniões marcadas;
+  - as perguntas que esperam o Jean;
+  - as mensagens seguradas;
+  - as missões pausadas com mensagem esperando;
+  - quantas frentes da empresa andaram (o relatório do 78 continua).
+  Até 8 linhas, sem texto de conversa. Sem nada, diz que o dia não teve nada novo.
+- **O da semana:**
+  - quantas vezes ela chamou o Jean (a pergunta que não sabia e a resposta que segurou);
+  - quantas respostas viraram resposta para todos;
+  - quantas ficaram sem resposta;
+  - as respostas do arquivo oficial que passaram da data de revisão, com o id e o assunto que o Jean escreveu;
+  - os temas que voltaram.
+
+  Para os temas, a IA (pelo 06, no papel da Maria) agrupa só pelo assunto as frases das pessoas nas perguntas da
+  semana. As frases vão marcadas como dado de terceiro, e só o assunto curto (até 40 letras, sem número, link nem
+  sinal) e a contagem chegam ao Jean. Sem a IA, o resumo sai sem os temas.
+- **Com o resumo do dia ligado, o resumo por missão (o 31, DEC-088) para**, e o "só no resumo" de uma missão não
+  segura mais o aviso de quem quer fechar ou precisa do Jean: só o "não me avise" segura (`ml.aviso_vai_agora`). Sem
+  isso, esses avisos não chegariam por lugar nenhum. O "parar tudo" não religa o resumo por missão.
+- A linha de cada resumo fica em `ml.resumos` (só os números) e sai sozinha em 90 dias.
+
+**O tom novo** (seção 14.4, a decisão 13 do Jean), no acabamento dos 5 lugares (o 21, os três nós do 17 e a reescrita
+do 24, ainda iguais):
+- **A imperfeição varia de resposta para resposta, sem padrão fixo.** A regra da minúscula em 1 de cada 3 mensagens
+  curtas, com até 60 letras (DEC-143, DEC-149), saiu. Cada resposta tem o seu jeito, escolhido pelo próprio texto: a
+  mesma resposta sai sempre igual, e respostas diferentes saem de jeitos diferentes. A minúscula no começo vai de
+  nenhuma a quase sempre, menos na mensagem longa, e continua só nas palavras comuns da lista.
+- **Poucas vírgulas:** a vírgula antes do "e" sai (menos depois de um número, como no endereço), e a da primeira
+  palavra comum ("Então, ...") sai às vezes.
+- **O "né"** no lugar do ", não é?" e do ", não é mesmo?" no fim da pergunta, só depois da vírgula (o "ou não é?"
+  fica).
+- **Um acento a menos** só em "tá", "não" e "você", numa resposta a cada quatro, uma vez só na resposta. Nunca entre
+  aspas, num endereço ou num e-mail. Isso substitui em parte o "sem erro de digitação de propósito" da DEC-127: o
+  resto continua em português certo.
+- **No registro formal (DEC-156), nada disso.** Nas respostas da IA ao Jean pelo 17, que vão numa mensagem só, vale só
+  a troca: o "né" e a vírgula antes do "e".
+- **Os manuais** dos três papéis ganham também os exemplos da seção 14.4:
+  - o nome da pessoa uma vez;
+  - a abertura que varia;
+  - reagir antes de responder;
+  - o que a pessoa disse muda a oferta;
+  - "a gente", no lugar de "a equipe";
+  - a correção de um número uma vez, curta.
+
+  A IA escreve sempre com acento: quem varia a imperfeição é o servidor.
+- **A trava 89:** as frases das pessoas vão à IA só para agrupar os temas, marcadas como dado de terceiro, e do que
+  volta só o assunto curto e a contagem chegam ao Jean.
+
+**O que ficou diferente do plano:**
+- Três linhas da seção 7.10 ainda não entram nos resumos, porque o que elas contam ainda não existe:
+  - "as clínicas acompanhadas", até o suporte das clínicas pela Maria;
+  - "hoje eu pedi isto e entrou isto", na fase 6;
+  - "os pedidos de melhoria e o que entrou", até o `geral.melhorias` (seção 7.13).
+
+  Cada uma entra no PR que construir o que ela conta.
+- "Dia útil" é de segunda a sexta. Os feriados ainda não contam.
 
 ## DEC-261 — A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano)
 
@@ -1934,6 +2006,8 @@ vazar, ele muda por PR e o Jean o troca no Bitwarden e na Evolution (trava 22).
 
 ## DEC-149 — A revisão ampla de 02/12/2026, 6: o tom
 
+**A minúscula só em mensagem curta foi substituída pela DEC-262.**
+
 02/12/2026. O número de perguntas por mensagem no orçamento foi mudado pela DEC-174. Os achados do revisor do tom, que simulou 20 respostas típicas e as passou pelo que roda de verdade:
 
 - **O acabamento (DEC-143):**
@@ -2114,6 +2188,8 @@ aspecto. Os achados viraram PRs encadeados, uma DEC cada, e as decisões do Jean
 - O teste `testes/n8n/operacao.mjs` confere: publicar, copiar e conferir dá OK.
 
 ## DEC-143 — O acabamento automático do tom
+
+**A minúscula em 1 de cada 3 foi substituída pela DEC-262:** a imperfeição varia de resposta para resposta.
 
 **No registro formal, sem o "tô", o "tá", o "pro" e a minúscula (DEC-156).**
 
@@ -2362,6 +2438,9 @@ o banco põe no "pode dizer" a frase com que ela apresenta o Jean (DEC-130), par
 mensagens que o citam.
 
 ## DEC-127 — O guia de tom: ninguém percebe pela escrita que é uma IA
+
+**Substituída em parte pela DEC-262:** um acento a menos em "tá", "não" e "você", de vez em quando, o "né" no fim da
+pergunta e poucas vírgulas.
 
 02/12/2026. Pedido do Jean, a partir de `docs/pesquisa/vendas/tom_whatsapp.md` e do capítulo 3 do relatório de vendas.
 
@@ -3210,6 +3289,8 @@ por PR, nas primeiras missões (DEC-006).
   mantém o arquivo. (**Mudado pela DEC-096:** ele copia o `manuais/projeto.txt`, o texto cru.)
 
 ## DEC-088 — Os prazos (o 41), o resumo (o 31) e a preferência de aviso de cada missão
+
+**Substituída em parte pela DEC-262:** com o resumo do dia ligado, o resumo por missão para.
 
 02/12/2026. Escolhas do Claude ao construir o PR 2 da entrega 4 (DEC-087), que fecha a entrega; o Jean pode mudar
 qualquer uma por DEC nova.

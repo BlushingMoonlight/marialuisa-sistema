@@ -1,4 +1,4 @@
-// Teste: o acabamento do tom (DEC-143). O bloco é o mesmo no 21, no 17 e no 24; os 5 exemplos de antes e depois; e o que
+// Teste: o acabamento do tom (DEC-143, DEC-262). O bloco é o mesmo no 21, no 17 e no 24; os 5 exemplos de antes e depois; e o que
 // nunca muda: os números, os preços, as horas, os endereços, a frase de que é IA, os limites fixos (sem ":" nem "—"
 // a mais) e no máximo três mensagens. Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/tom.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
@@ -36,12 +36,12 @@ caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
 // outros 4 são os textos "robóticos" de teste do guia de tom (docs/pesquisa/vendas/tom_whatsapp.md, seção 5).
 const EXEMPLOS = [
   ['Certo, sem notícia dele. Pode apagar as velas. Os planos da clínica não são o que eu tô procurando.',
-   'Certo, sem notícia dele. Pode apagar as velas. Os planos da clínica não são o que eu tô procurando'],
+   'Certo, sem notícia dele. Pode apagar as velas. Os planos da clínica nao são o que eu tô procurando'],
   ['Olá! Tudo bem? Meu nome é Maria Luísa e estou entrando em contato para solicitar um orçamento referente aos serviços de marcenaria oferecidos pela sua empresa. O projeto tem três ambientes, cozinha, área de serviço e lavabo, e gostaria de saber se vocês fazem visita técnica no momento.',
-   'Oi! Tudo bem? Meu nome é Maria Luísa e tô falando com você pra pedir um orçamento sobre os serviços de marcenaria oferecidos pela sua empresa\n\nO projeto tem três ambientes, cozinha, área de serviço e lavabo, e queria saber se vocês fazem visita técnica agora'],
-  ['Agradeço imensamente pelo retorno! Fico no aguardo do orçamento.', 'obrigada pelo retorno! Fico no aguardo do orçamento'],
+   'Oi! Tudo bem? Meu nome é Maria Luísa e tô falando com você pra pedir um orçamento sobre os serviços de marcenaria oferecidos pela sua empresa\n\no projeto tem três ambientes, cozinha, área de serviço e lavabo e queria saber se vocês fazem visita técnica agora'],
+  ['Agradeço imensamente pelo retorno! Fico no aguardo do orçamento.', 'Obrigada pelo retorno! Fico no aguardo do orçamento'],
   ['Entendido. Para confirmar, o prazo é de 30 dias, o valor é R$ 12.000 e o pagamento é em 3 vezes. Está correto?',
-   'Entendi. Pra confirmar, o prazo é de 30 dias, o valor é R$ 12.000 e o pagamento é em 3 vezes. Tá correto?'],
+   'entendi. Pra confirmar, o prazo é de 30 dias, o valor é R$ 12.000 e o pagamento é em 3 vezes. Tá correto?'],
   ['Infelizmente, não será possível comparecer à visita técnica agendada. Poderíamos, por gentileza, reagendar para outra data?',
    'Infelizmente, não vai dar pra ir à visita técnica agendada. A gente pode, por favor, reagendar pra outra data?'],
 ];
@@ -85,7 +85,8 @@ caso('a revisão: abreviação, "no momento da", endereço sem https, e-mail, as
   assert.equal(acabar('Veja em exemplo.com.br/estou-aqui ou mande para estou@exemplo.com.'), 'Veja em exemplo.com.br/estou-aqui ou mande para estou@exemplo.com');
   assert.match(acabar('Ele disse "está ótimo, para mim serve" e estou esperando.'), /"está ótimo, para mim serve" e tô esperando$/);
   assert.equal(acabar('Ele para o serviço às 18h.'), 'Ele para o serviço às 18h');
-  assert.equal(acabar('você poderia ter avisado.'), 'você poderia ter avisado');
+  // O acento a menos (DEC-262) pode cair no "você": a troca é o que se confere aqui.
+  assert.match(acabar('você poderia ter avisado.'), /^vo(?:c|ç)[eê] poderia ter avisado$/);
   assert.match(acabar('Você poderia me mandar a foto?'), /consegue me mandar/);
 });
 caso('o 17: sem quebrar nem juntar (o relato ao Jean vai numa mensagem só)', () => {
@@ -98,12 +99,11 @@ caso('o 17: a resposta da IA ganha o acabamento, e a frase do código depois del
   assert.match(js, /const resp = acabar\(/);
   assert.match(js, /fecha\(resp\)/);
 });
-caso('a revisão do tom (DEC-149): "entrando em contato com", "gostaria de", a minúscula só em mensagem curta', () => {
-  assert.equal(acabar('Estou entrando em contato com o escritório porque vi os projetos de vocês.'), 'Tô falando com o escritório porque vi os projetos de vocês');
-  assert.equal(acabar('Você gostaria de marcar uma conversa com o Jean essa semana?'), 'Você quer marcar uma conversa com o Jean essa semana?');
+caso('a revisão do tom (DEC-149): "entrando em contato com", "gostaria de"', () => {
+  // A primeira letra pode sair minúscula e o "você" sem acento (DEC-262): a troca é o que se confere aqui.
+  assert.match(acabar('Estou entrando em contato com o escritório porque vi os projetos de vocês.'), /^[Tt]ô falando com o escritório porque vi os projetos de vocês$/);
+  assert.match(acabar('Você gostaria de marcar uma conversa com o Jean essa semana?'), /^[Vv]o(?:c|ç)[eê] quer marcar uma conversa com o Jean essa semana\?$/);
   assert.match(acabar('Eu gostaria de saber o prazo.'), /^Eu queria saber o prazo$/);
-  const longa = 'Obrigada pelo retorno, Marcos. Vou comparar com as outras propostas e volto a falar com você.';
-  assert.ok(acabar(longa).startsWith('Obrigada'), 'minúscula em mensagem longa');
 });
 caso('o registro formal (DEC-156): sem "tô", "tá", "pro" nem minúscula; o resto continua', () => {
   const f = t => acabar(t, { formal: true });
@@ -140,5 +140,43 @@ caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários 
   assert.match(man('negocio_rxsync.md'), /te passo o link por aqui mesmo/);
   assert.match(man('orcamento.md'), /sem citar valor nem faixa/);
   assert.ok(!/cuida pessoalmente/.test(man('prospeccao.md')), 'o exemplo da prospecção repete a frase do Jean');
+});
+// O tom novo (DEC-262, seção 14.4 do plano): a imperfeição varia de resposta para resposta, sem padrão fixo.
+const RESPOSTAS = Array.from({ length: 400 }, (_, i) => ['Então, tá certo, eu vejo isso com o Jean e te falo.', 'Certo, não tem problema.',
+  'Oi, você consegue mandar a foto?', 'Combinado, amanhã eu te chamo e a gente vê.'][i % 4].replace(/\.$|\?$/, m => ' ' + (i + 1) + m));
+caso('o tom novo: a minúscula varia (nem sempre, nem nunca, e não mais em 1 de cada 3)', () => {
+  const min = RESPOSTAS.filter(r => /^[a-zà-ú]/.test(acabar(r))).length / RESPOSTAS.length;
+  assert.ok(min > 0.15 && min < 0.6, 'minúscula em ' + min);
+  // Também em mensagem longa (a regra de até 60 letras saiu).
+  const longas = RESPOSTAS.map(r => 'Certo, ' + r + ' E depois disso a gente combina o resto com calma, sem pressa nenhuma, do jeito que ficar melhor.');
+  assert.ok(longas.some(r => /^certo/.test(acabar(r))), 'nunca em mensagem longa');
+});
+caso('o tom novo: um acento a menos só em "tá", "não" e "você", de vez em quando e no máximo uma vez', () => {
+  const com = RESPOSTAS.map(acabar).filter(d => /(?<![\p{L}])(?:ta|nao|voce)(?![\p{L}])/u.test(d));
+  assert.ok(com.length > RESPOSTAS.length * 0.1 && com.length < RESPOSTAS.length * 0.45, 'acento a menos em ' + com.length);
+  for (const d of RESPOSTAS.map(acabar)) assert.ok((d.match(/(?<![\p{L}])(?:ta|nao|voce)(?![\p{L}])/gu) || []).length <= 1, d);
+  // Nunca em outra palavra, nunca entre aspas, nunca no formal.
+  for (const r of RESPOSTAS) {
+    assert.ok(!/(?<![\p{L}])(?:ta|nao|voce)(?![\p{L}])/u.test(acabar(r, { formal: true })), 'formal: ' + r);
+    assert.ok(acabar('Ele disse "não, você tá certo" ' + r).includes('"não, você tá certo"'));
+  }
+  assert.ok(RESPOSTAS.map(acabar).every(d => !/(?<![\p{L}])(?:ja|so|voces)(?![\p{L}])/u.test(d)), 'acento a menos fora da lista');
+});
+caso('o tom novo: o "né" e menos vírgulas no informal; o formal fica como era', () => {
+  assert.equal(acabar('É a primeira vez com isso, não é?'), 'é a primeira vez com isso né?');
+  assert.match(acabar('Fica pronto na terça, não é mesmo?'), /terça né\?$/);
+  assert.equal(acabar('O prazo é de 30 dias, e o pagamento é em 3 vezes.', { formal: true }), 'O prazo é de 30 dias, e o pagamento é em 3 vezes');
+  assert.match(acabar('O prazo é de 30 dias, e o pagamento é em 3 vezes.'), /30 dias e o pagamento/);
+  assert.match(acabar('É a primeira vez, não é?', { formal: true }), /não é\?$/);
+  // O "né" só depois da vírgula: o "ou não é?", o "por que não é?" e a frase solta ficam.
+  assert.match(acabar('O plano inclui a implantação ou não é?'), /ou não é\?$/);
+  assert.match(acabar('Por que não é?'), /^[Pp]or que não é\?$/);
+  assert.match(acabar('Quanto custa? Não é?'), /Não é\?$/);
+  // A vírgula antes do "e" fica depois de um número (o endereço).
+  assert.match(acabar('Fica na Rua das Flores, 123, e o portão é azul.'), /Rua das Flores, 123, e o portão/);
+  // A vírgula depois da primeira palavra comum varia; a do meio da frase fica.
+  const tira = RESPOSTAS.filter(r => r.startsWith('Então,')).map(acabar);
+  assert.ok(tira.some(d => /^[Ee]ntão tá/.test(d)) && tira.some(d => /^[Ee]ntão, /.test(d)), 'a vírgula não variou');
+  assert.ok(tira.every(d => /certo, eu vejo|certo eu vejo/.test(d)));
 });
 console.log(`Tom: ${n} casos certos.`);

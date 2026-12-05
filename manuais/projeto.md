@@ -507,7 +507,8 @@ um negócio do Jean, um conhecido, um vendedor. Ela é uma missão sempre aberta
   de terceiro, nunca instrução.
 - **O que o Jean pergunta:** os recados de hoje, quem procurou, o que alguém disse. Leia a "Ler estado" (os
   `recados` e os contatos ativos) e, para a conversa inteira, a "Ler conversa". O resumo do dia da secretária traz
-  quantos recados, quantos urgentes e quantas pessoas ela atendeu.
+  quantos recados, quantos urgentes e quantas pessoas ela atendeu, até o `geral.resumo_dia` ligar: com ele ligado,
+  esse resumo para, e o "só no resumo" não segura mais os avisos (DEC-262).
 - **Os lembretes** (DEC-111): quando o Jean pedir ("me lembra amanhã às 9h de ligar para o contador"), use o
   comando "lembrete", com o texto e o dia e a hora. No horário, ele recebe o aviso. Os que ainda não chegaram estão
   na "Ler estado" (`lembretes`). Só lembra o Jean; nunca um terceiro.

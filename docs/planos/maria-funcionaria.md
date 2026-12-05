@@ -580,6 +580,11 @@ Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assu
 31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como
 está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
 
+**Como ficou no passo 8 (DEC-262):** o 31 pergunta ao banco de 10 em 10 minutos, e cada resumo sai uma vez por dia,
+até as 23h. Os temas da semana são agrupados pela IA (pelo 06), e só o assunto curto chega ao Jean. Três linhas
+esperam o que elas contam: as clínicas acompanhadas, o "hoje eu pedi isto e entrou isto" (fase 6) e os pedidos de
+melhoria (seção 7.13).
+
 **Como o mercado faz.** O conteúdo tem dono e data de revisão, e o dono é lembrado quando vence (Guru).
 
 ### 7.11 Quem quer reunião
@@ -938,7 +943,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | 5 | marialuisa-sistema | concluído (DEC-259), menos o que espera o token (o PR automático, o "desfaz a última" e a Issue): os avisos de negócio reescritos (seção 6) e a pergunta ao Jean com a frase; a citação da mensagem; o "só pra ela" e o "pra todos"; o PR automático; a retenção com frase, motivo e sugestão; a espera curta; **o registro técnico** (os avisos técnicos saem do WhatsApp, trava 83), lido pelo orquestrador até a fase 6; a DEC-039 e a DEC-238 ficam substituídas em parte | o PR automático depois do PR 9 |
 | 6 | marialuisa-sistema | concluído (DEC-260): a retomada (seção 7.6), a pessoa única por marca, a reunião na conversa por marca, a missão permanente de atendimento por marca e o histórico da secretária filtrado por marca; os sites ainda mandam os eventos (PRs 12 e 13) | `<marca>.retomada` |
 | 7 | marialuisa-sistema | concluído (DEC-261): a troca de número (seção 7.9): o nome da instância saiu dos 6 workflows para o 25; o comando 82; a troca conferida pelo 04; a credencial da reserva espera a instância reserva | o Jean cria a instância reserva e liga o chip; um ensaio com o número de teste dele |
-| 8 | marialuisa-sistema | os resumos (seção 7.10); o tom novo (seção 14.4) | `geral.resumo_dia` e `geral.resumo_semana` |
+| 8 | marialuisa-sistema | concluído (DEC-262): os resumos (seção 7.10), desligados, sem as 3 linhas do que ainda não existe; o tom novo (seção 14.4) | `geral.resumo_dia` e `geral.resumo_semana` |
 
 ### Fase 3: os sites e as fichas
 
@@ -1310,6 +1315,10 @@ O PR 8 faz a mudança:
 - acrescenta o "né".
 
 O registro formal (DEC-156), que é o da AVX de concierge, continua sem nada disso.
+
+**Como ficou no passo 8 (DEC-262):** a imperfeição varia por resposta, escolhida pelo próprio texto. O acento a menos
+vai numa resposta a cada quatro, uma vez só. A vírgula antes do "e" sai, e a do começo sai às vezes. Os exemplos da
+tabela abaixo entraram nos três manuais.
 
 Exemplos do que as conversas de 03 e 04/12 mostraram, reescritos com pessoas inventadas:
 
