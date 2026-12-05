@@ -4,7 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-288**.
+Próximo número livre: **DEC-289**.
+
+## DEC-288 — O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente
+
+05/12/2026. Respostas do Jean à Q-134 e à Q-135, trazidas pelo orquestrador. **Completa a DEC-286; substitui em parte a
+DEC-222** (a meta deixa de ser uma só para a empresa). A pesquisa, o protótipo 3 e as fotos do antes e do depois estão
+em [`docs/design/painel/`](design/painel/LEIA-ME.md); o fluxo, em [`docs/fluxo/painel.md`](fluxo/painel.md).
+
+- **A direção do protótipo 2 está aprovada (Q-134):** a cena 3D girando, com os papéis como esferas, o n8n no meio e as
+  passagens correndo nas ligações, fica como está no conceito.
+- **O protótipo 3 só afina o desenho, sem mudança grande:**
+  - uma grade de 24 colunas e uma régua de 8 px (numa TV de 1080 linhas): 32 px de margem, 24 px entre todos os blocos,
+    nas duas direções, e 24 px dentro de cada bloco; as bordas dos blocos de cima, do meio e de baixo caem nas mesmas
+    colunas, e os dois negócios têm a mesma largura e o mesmo desenho;
+  - 5 tamanhos de letra fixos (72, 48, 36, 28 e 22 px), o mesmo título em todos os blocos e o mesmo tamanho para os
+    números do mesmo nível;
+  - menos coisa disputando o olho: o medidor do teto vira uma barra fina; a diferença para ontem vai ao lado do número;
+    sem a linha e o número do topo nos gráficos de colunas; a legenda dos passos por hora vai ao lado, na ordem da
+    pilha; a projeção da verba sai de cima da linha; o Jean, a internet, os contatos e o n8n levam só o nome na cena
+    (os números deles já estão no alto);
+  - na cena, a luz dá volume às esferas sem mudar a cor de cada papel, e os rótulos ficam numa placa escura
+    translúcida, no lugar que menos cobre as esferas e os outros rótulos.
+- **Uma meta por frente, com quem a pôs e quando (Q-135):** cada frente tem a amostra mínima e os resultados dela; a
+  frente nova começa com a da cerca (50 contatos e 1 resultado, DEC-222); o Jean muda a de uma frente ou a de todas pelo
+  "mudar verba e meta", e a Diretora, no plano aprovado. A coluna entra no PR da leitura do painel, que muda também o
+  `docs/fluxo/empresa.md` (travado).
+- **A ordem:** a leitura nova (as passagens, a meta por frente e a porta) vem pronta e desligada; a página no
+  `marialuisa-painel` só depois de o Jean aprovar o protótipo 3 (Q-136).
 
 ## DEC-287 — O chat do site do RXSync: a vez que falhou volta, e a dúvida que ela não sabia fica
 
@@ -1658,6 +1685,8 @@ interesse e o fluxo da empresa de agentes (`docs/fluxo/empresa.md`, seção 3) d
 pelo desenho (o painel mostra a empresa trabalhando, DEC-219), não para proteger a tela.
 
 ## DEC-222 — A amostra mínima e a barra de cada frente
+
+**Em parte substituída pela DEC-288:** os dois números passam a ser o começo de cada frente, que tem a sua meta.
 
 04/12/2026. Resposta do Jean à Q-105, como sugerido. **Completa a DEC-208 e a DEC-209.**
 - **A amostra mínima:** 50 contatos por frente antes de julgá-la.

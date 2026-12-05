@@ -230,7 +230,7 @@ flowchart TD
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
 | O programa de indicação do RXSync | 17c | `rxsync.indicacao` |
-| O painel da TV | 18 (o fluxo e o protótipo, DEC-281 e DEC-286) | `geral.painel` |
+| O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
 | As melhorias que ela pede e a rodada diária | 19 a 21 | `geral.melhorias` |
 
 ## 3. Os fluxos
