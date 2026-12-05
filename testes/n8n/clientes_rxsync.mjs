@@ -14,7 +14,7 @@ const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const w21 = ler('21 - Conversas - Responder'), w30 = ler('30 - Avisos - Avisar o Jean');
 
 const montar = rm => JSON.stringify(rodar(no(w21, 'Montar o pedido').parameters.jsCode, {
-  'Ler o contexto': mk({ c: { papel: 'cliente', negocio: 'rxsync', briefing: {}, contato: { tipo: 'pessoa', nome: 'Dona Inventada', estado: 'a_contatar' },
+  'Ler o contexto': mk({ c: { papel: 'prospeccao', negocio: 'rxsync', briefing: {}, contato: { tipo: 'pessoa', nome: 'Dona Inventada', estado: 'a_contatar' },
     conversa: [], manual: 'M', contato_id: 9, retomada: { numero: 1, ultimo: false, marca: 'RXSync', quando: 'hoje às 10h', cliente: true, ...rm } },
     materiais: [], conhecimento: null }),
   'Receber o pedido': mk({ modo: 'retomada', mensagem_id: '', relacao_id: '3', imagem: '', imagem_tipo: '' }) }, {}));
@@ -45,9 +45,11 @@ const aviso = d => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
   { 'Receber o aviso': mk({ evento: 'retomada', missao_id: '5', detalhe: JSON.stringify({ marca: 'RXSync', nome: 'Dona', final: '1981', ...d }) }) },
   { nome: 'o atendimento da RXSync' }).texto;
 caso('o 30: os avisos dos casos, sem o número inteiro', () => {
-  assert.match(aviso({ gatilho: 'cliente.cancelamento', motivo_escolhido: 'preco_alto' }), /RXSync, Dona, final 1981 pediu para cancelar \(o motivo que escolheu, preco alto\)\. Vou perguntar o motivo, uma vez, sem desconto/);
+  assert.match(aviso({ gatilho: 'cliente.cancelamento', motivo_escolhido: 'preco_alto' }), /RXSync, Dona, final 1981 pediu para cancelar \(o motivo que escolheu, preco alto\)\. Vou perguntar o motivo, uma vez, sem desconto nem insistência; quando ela responder, eu te aviso/);
+  assert.match(aviso({ gatilho: 'cliente.cancelamento', respondeu: true }), /Dona, final 1981 respondeu sobre o cancelamento\. A conversa está na "Ler conversa"/);
+  assert.match(aviso({ gatilho: 'cliente.parou', respondeu: true }), /respondeu\. A conversa está na "Ler conversa"/);
   assert.match(aviso({ gatilho: 'cliente.parou', dias_sem_uso: 14 }), /há 14 dias sem conversas atendidas/);
-  assert.match(aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: true, dias: 5 }), /em aberto há 5 dias\. Mandei o texto aprovado com o link oficial/);
+  assert.match(aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: true, dias: 5 }), /em aberto há 5 dias\. Pus na fila o texto aprovado com o link oficial de pagamento, uma vez só; ele sai na janela/);
   assert.match(aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: false }), /Não mandei o lembrete, falta o texto aprovado/);
   assert.match(aviso({ gatilho: 'whatsapp.caiu' }), /caiu e não voltou em 1 hora/);
   assert.match(aviso({ gatilho: 'ficha.iniciada', espera: false }), /começou a ficha e não terminou/);

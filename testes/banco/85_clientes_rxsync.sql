@@ -17,7 +17,7 @@ DECLARE
   arq text := E'# Conhecimento da Maria: RXSync\n\n## A marca\n- link oficial: https://rxsync.exemplo.com.br/contratar\n'
     || E'- pagamento: https://pagamento.exemplo.com.br\n\n'
     || E'## As respostas\n### Quanto custa\n- id: R-001\n- resposta: {{preco:essencial.mensal}} por mês\n\n'
-    || E'## Os modelos de mensagem\n### cobranca-atrasada\n- risco: alto\n'
+    || E'## Os modelos de mensagem\n### cobranca-atrasada\n- risco: alto\n- link: https://pagamento.exemplo.com.br\n'
     || E'- texto: Oi! A mensalidade da RXSync está em aberto há {{dias}} dias. O link para pagar é {{link}}\n';
   ev jsonb;
   fun text;
@@ -72,7 +72,7 @@ BEGIN
   SELECT array_agg(f.acao ORDER BY f.acao) AS acoes INTO x FROM ml.retomadas_a_fazer(5) f;
   ASSERT x.acoes = ARRAY['contato'], 'a 1ª vez: ' || COALESCE(x.acoes::text, 'nada');
   r := ml.contexto_da_retomada(c_wa);
-  ASSERT (r->>'ok')::boolean AND r->>'papel' = 'cliente' AND (r->'retomada'->>'cliente')::boolean
+  ASSERT (r->>'ok')::boolean AND r->>'papel' = 'prospeccao' AND (r->'retomada'->>'cliente')::boolean
          AND r->'retomada'->>'gatilho' = 'whatsapp.caiu' AND NOT (r->'retomada'->>'indicacao')::boolean, 'o contexto: ' || r::text;
   ASSERT strpos(r->>'manual', 'MANUAL DE CLIENTES') > 0 AND strpos(r->>'manual', 'MANUAL DE VENDAS') = 0, 'o manual de clientes';
   ASSERT strpos(r::text, 'Paciente') = 0, 'dado de paciente no contexto';
@@ -119,6 +119,7 @@ BEGIN
   ASSERT ml.texto_da_cobranca('rxsync', '{"dias": 5, "link_pagamento": "https://pagamento.exemplo.com.br/i/abc123"}')
          = 'Oi! A mensalidade da RXSync está em aberto há 5 dias. O link para pagar é https://pagamento.exemplo.com.br/i/abc123', 'o texto';
   ASSERT ml.texto_da_cobranca('rxsync', '{"dias": 5, "link_pagamento": "https://golpe.exemplo.net/pagar"}') IS NULL, 'o link de fora';
+  ASSERT ml.texto_da_cobranca('rxsync', '{"dias": 5, "link_pagamento": "https://rxsync.exemplo.com.br/outra"}') IS NULL, 'o link de outro lugar do arquivo';
   ASSERT NOT ml.retomada_vale(c_co), 'a cobrança vale para a IA';
   SELECT array_agg(f.acao) AS acoes, max(f.detalhe) AS det INTO x FROM ml.retomadas_a_fazer(5) f;
   ASSERT x.acoes = ARRAY['aviso'] AND (x.det::jsonb)->>'gatilho' = 'cobranca.atrasada' AND ((x.det::jsonb)->>'cobranca_saiu')::boolean,
@@ -138,11 +139,24 @@ BEGIN
   r := ml.conhecimento_da_conversa(k);
   ASSERT strpos(r->>'manual', 'MANUAL DE CLIENTES') > 0 AND strpos(r->>'manual', 'MANUAL DE VENDAS') = 0, 'o manual da conversa: ' || COALESCE(r->>'manual', 'nada');
 
+  -- 9b. A ficha concluída não para os casos da clínica; o cancelamento avisa no começo e, quando ela responde, de novo.
+  ASSERT ml.parar_retomada(k, 'concluiu') = 0, 'a ficha concluída parou um caso';
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retencao';
+  r := ml.api_receber_evento(chave_rx, ev || jsonb_build_object('evento_id', '1b7e1c2a-9d1f-4c55-8c1e-000000000210', 'tipo', 'cliente.cancelamento',
+         'dados', jsonb_build_object('contato', 'dono', 'motivo_escolhido', 'preco_alto')), 400, h);
+  PERFORM ml.api_trabalhar_eventos();
+  SELECT array_agg(f.acao) AS acoes INTO x FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso';
+  ASSERT x.acoes = ARRAY['aviso'], 'o aviso do cancelamento: ' || COALESCE(x.acoes::text, 'nada');
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado, criada_em)
+  VALUES (k, h, 'entrada', 'texto', 'quero cancelar mesmo', 'recebida', now() + interval '1 second');
+  SELECT array_agg(f.detalhe) AS d INTO x FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND (f.detalhe::jsonb)->>'respondeu' = 'true';
+  ASSERT array_length(x.d, 1) = 1 AND (x.d[1]::jsonb)->>'gatilho' = 'cliente.cancelamento' AND strpos(x.d[1], 'cancelar mesmo') = 0,
+         'o aviso da resposta: ' || COALESCE(x.d::text, 'nada');
+
   -- 10. O "pare" para os casos abertos; o evento velho não abre nada.
   INSERT INTO ml.bloqueios VALUES (h) ON CONFLICT DO NOTHING;
   PERFORM ml.retomadas_a_fazer(5);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k AND estado IN ('esperando', 'ativa')), 'o pare';
-  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retencao';
   r := ml.api_receber_evento(chave_rx, ev || jsonb_build_object('evento_id', '1b7e1c2a-9d1f-4c55-8c1e-000000000209', 'tipo', 'cliente.parou',
          'ocorrido_em', to_char((now() - interval '5 days') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
          'pessoa', jsonb_build_object('nome', 'Dono Dois', 'telefone', tel2), 'dados', jsonb_build_object('contato', 'dono', 'dias_sem_uso', 14)), 400, h2);

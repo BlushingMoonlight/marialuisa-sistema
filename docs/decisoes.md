@@ -19,11 +19,16 @@ continua o mesmo: o aviso vai ao 30, o contato ao 21, que segue a regra do caso 
 - **Só o dono** (trava 84): o evento tem de dizer `contato: "dono"`; sem isso, nada sai ("sem_dono"). Bloqueio e
   "Números que ela não responde" continuam valendo. A mensagem não leva dado de paciente, e o detalhe só guarda a lista
   fechada.
-- **A cobrança não passa pela IA** (trava 85): o servidor manda o texto da seção `### cobranca-atrasada` do arquivo
-  oficial, marcada `- risco: alto`, com o `{{link}}` de um endereço que o arquivo já tem; sem isso, nada sai e o Jean é
-  avisado ("A cobrança não saiu"). Uma vez só.
+- **A cobrança não passa pela IA** (trava 85): o servidor põe na fila o texto da seção `### cobranca-atrasada` do
+  arquivo oficial, marcada `- risco: alto`, com o `{{link}}` do mesmo endereço da linha `- link:` daquela seção; sem
+  isso, nada sai e o Jean é avisado ("A cobrança não saiu"). Uma vez só. O texto passa pela conferência de saída como
+  qualquer mensagem: se ela reter, o Jean recebe o aviso da retida.
 - **Quem quer sair, sai:** o cancelamento e o "parou de usar" avisam o Jean na hora e perguntam o motivo uma vez, sem
-  desconto nem insistência.
+  desconto nem insistência; quando a clínica responde, o Jean é avisado de novo, sem o texto (a conversa fica na
+  "Ler conversa").
+- **O que não se perde:** a ficha concluída para só a retomada do site, nunca um caso da clínica; o lead que vira
+  cliente guarda a origem e a base legal de antes nas origens do contato (DEC-010); a retomada do site continua uma só
+  aberta por contato, no banco; numa rodada, sai no máximo uma vez por contato.
 - **O ritmo:** implantação, até 3 contatos; WhatsApp, a queda e mais um em 1 hora (o `whatsapp.voltou` para o caso);
   check-in, 3 e 30 dias depois do go-live (a indicação só com o `rxsync.indicacao` ligado, PR 17c); os outros, uma
   vez. Evento velho não abre caso (2 dias; 25 no go-live).

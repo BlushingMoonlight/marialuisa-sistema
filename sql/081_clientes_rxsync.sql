@@ -49,6 +49,9 @@ ALTER TABLE ml.retomadas ADD COLUMN IF NOT EXISTS ultima_vez_em timestamptz;
 DROP INDEX IF EXISTS ml.retomadas_uma_aberta;
 CREATE UNIQUE INDEX IF NOT EXISTS retomadas_uma_aberta_por_gatilho ON ml.retomadas (contato_id, gatilho)
   WHERE estado IN ('esperando', 'ativa');
+-- A retomada do site continua uma só aberta por contato, no banco (trava 75).
+CREATE UNIQUE INDEX IF NOT EXISTS retomadas_site_uma_aberta ON ml.retomadas (contato_id)
+  WHERE estado IN ('esperando', 'ativa') AND gatilho IN ('ficha.iniciada', 'formulario.enviado', 'mini_teste.concluido');
 COMMENT ON TABLE  ml.retomadas IS 'A retomada de quem parou no meio (seção 7.6 do plano, trava 75, DEC-260) e os casos das clínicas clientes do RXSync (seção 7.7, travas 84 e 85, DEC-266): cada um com o seu ritmo e o seu prazo; para na resposta (menos o check-in), no "pare", no prazo e com o touch point desligado.';
 COMMENT ON COLUMN ml.retomadas.gatilho IS 'O evento que abriu: a ficha iniciada, o formulário ou o mini teste (a retomada); o onboarding parado, o teste acabando, o WhatsApp que caiu, o go-live (o check-in), o cancelamento, o "parou de usar" ou a cobrança atrasada (os casos das clínicas, DEC-266).';
 COMMENT ON COLUMN ml.retomadas.motivo IS 'Por que acabou: concluiu, respondeu, saiu, reuniao, prazo, tres_contatos (as vezes do caso acabaram), desligada, resolvido (o WhatsApp voltou) ou sem_texto (a cobrança sem o texto aprovado).';
@@ -107,7 +110,7 @@ REVOKE ALL ON FUNCTION ml.retomada_ligada(text, text) FROM PUBLIC;
 -- Só os campos fixos de cada evento, conferidos: nenhum texto livre da clínica, nenhum dado de paciente (trava 84).
 CREATE OR REPLACE FUNCTION ml.detalhe_do_caso(p_tipo text, p_dados jsonb)
 RETURNS jsonb
-LANGUAGE plpgsql IMMUTABLE
+LANGUAGE plpgsql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE d jsonb := CASE WHEN jsonb_typeof(p_dados) = 'object' THEN p_dados ELSE '{}'::jsonb END; v jsonb := '{}'::jsonb;
@@ -146,6 +149,19 @@ REVOKE ALL ON FUNCTION ml.detalhe_do_caso(text, jsonb) FROM PUBLIC;
 -- ---------------------------------------------------------------------------------------------------------------
 
 -- A do 077: na retomada, uma aberta por contato (a que já está aberta vale); o índice novo é por gatilho.
+-- A ficha concluída para só a retomada do site, nunca um caso da clínica (o onboarding, a cobrança, o check-in).
+CREATE OR REPLACE FUNCTION ml.parar_retomada(p_contato bigint, p_motivo text)
+RETURNS integer
+LANGUAGE sql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  WITH x AS (UPDATE ml.retomadas SET estado = 'parada', motivo = p_motivo, acabou_em = now()
+             WHERE contato_id = p_contato AND estado IN ('esperando', 'ativa') AND NOT ml.caso_de_cliente(gatilho) RETURNING 1)
+  SELECT count(*)::integer FROM x;
+$fn$;
+COMMENT ON FUNCTION ml.parar_retomada(bigint, text) IS 'Para a retomada do site aberta do contato (a ficha concluída, DEC-260); os casos das clínicas continuam (DEC-266).';
+REVOKE ALL ON FUNCTION ml.parar_retomada(bigint, text) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.abrir_retomada(p_contato bigint, p_gatilho text, p_evento_em timestamptz)
 RETURNS bigint
 LANGUAGE plpgsql
@@ -229,6 +245,11 @@ BEGIN
       ref_externa = COALESCE(ref_externa, e.ref_externa)
     WHERE id = k.id;
     IF k.papel_negocio = 4 THEN INSERT INTO ml.passagens_de_papel (contato_id, marca, de, para) VALUES (k.id, e.marca, 4, 2); END IF;
+    -- A origem de antes não se perde (DEC-010): fica nas origens do contato, com a base legal de antes.
+    IF k.origem IS DISTINCT FROM 'cliente' THEN
+      INSERT INTO ml.origens_do_contato (contato_id, marca, evento, canal, consentimento, base_legal)
+      VALUES (k.id, e.marca, e.tipo, 'cliente', false, left('antes de virar cliente: ' || COALESCE(k.origem, '') || '; ' || COALESCE(k.base_legal, ''), 300));
+    END IF;
   ELSE
     v_missao := ml.missao_permanente(e.marca);
     v_nome := COALESCE(NULLIF(ml.frase_limpa(e.corpo->'pessoa'->>'nome', 200), ''), 'O dono de uma clínica cliente da RXSync');
@@ -309,9 +330,9 @@ BEGIN
   IF v_secao !~ '\n- risco: alto\s*(\n|$)' THEN RETURN NULL; END IF;
   v_txt := btrim(substring(v_secao from '\n- texto: ([^\n]+)'));
   IF v_txt IS NULL OR v_txt = '' OR strpos(v_txt, '{{link}}') = 0 THEN RETURN NULL; END IF;
-  v_host := lower(substring(v_link from '^https://(?:www\.)?([^/]+)'));
-  IF v_host IS NULL OR NOT EXISTS (
-       SELECT 1 FROM unnest(ml.links_do_texto(c.arquivo)) l WHERE split_part(l, '/', 1) = v_host) THEN
+  -- O endereço do link é o da linha "- link:" da própria seção (o pagamento oficial), e não qualquer link do arquivo.
+  v_host := lower(substring(v_link from '^https://(?:www\.)?([^/?#]+)'));
+  IF v_host IS NULL OR v_host IS DISTINCT FROM lower(substring(v_secao from '\n- link: https://(?:www\.)?([^/?#\s]+)')) THEN
     RETURN NULL;
   END IF;
   v_txt := replace(v_txt, '{{link}}', v_link);
@@ -324,7 +345,7 @@ BEGIN
   RETURN left(v_txt, 1000);
 END
 $fn$;
-COMMENT ON FUNCTION ml.texto_da_cobranca(text, jsonb) IS 'A cobrança atrasada: só o texto do modelo de alto risco do conhecimento da marca, com o link e os dias do evento; o link só com o endereço de um link do arquivo; senão, nulo e nada sai (trava 85, DEC-266).';
+COMMENT ON FUNCTION ml.texto_da_cobranca(text, jsonb) IS 'A cobrança atrasada: só o texto do modelo de alto risco do conhecimento da marca, com o link e os dias do evento; o link só com o endereço da linha "- link:" da seção; senão, nulo e nada sai (trava 85, DEC-266).';
 REVOKE ALL ON FUNCTION ml.texto_da_cobranca(text, jsonb) FROM PUBLIC;
 
 -- ---------------------------------------------------------------------------------------------------------------
@@ -370,7 +391,10 @@ DECLARE g ml.estado_geral; x record; v_txt text; v_fila bigint;
 BEGIN
   -- O que para: quem saiu (o "pare" vale para todas as marcas, trava 1), foi esquecido, respondeu depois do evento (menos
   -- o check-in, que continua até o 30º dia), tem reunião (a retomada), passou do prazo, ou o touch point desligou.
-  UPDATE ml.retomadas r SET estado = CASE WHEN x.motivo = 'prazo' THEN 'fim' ELSE 'parada' END, motivo = x.motivo, acabou_em = now()
+  -- A clínica que quer cancelar ou parou de usar e respondeu: o Jean é avisado (a conversa fica na "Ler conversa").
+  FOR x IN
+    WITH u AS (
+  UPDATE ml.retomadas r SET estado = CASE WHEN s.motivo = 'prazo' THEN 'fim' ELSE 'parada' END, motivo = s.motivo, acabou_em = now()
   FROM (SELECT r2.id, CASE
           WHEN k.id IS NULL OR k.estado = 'saiu' OR k.esquecido_em IS NOT NULL OR k.apagado_em IS NOT NULL
             OR EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
@@ -383,8 +407,17 @@ BEGIN
           WHEN NOT ml.retomada_ligada(r2.marca, r2.gatilho) THEN 'desligada'
         END AS motivo
         FROM ml.retomadas r2 LEFT JOIN ml.contatos k ON k.id = r2.contato_id
-        WHERE r2.estado IN ('esperando', 'ativa')) x
-  WHERE r.id = x.id AND x.motivo IS NOT NULL;
+        WHERE r2.estado IN ('esperando', 'ativa')) s
+  WHERE r.id = s.id AND s.motivo IS NOT NULL
+      RETURNING r.id, r.contato_id, r.marca, r.gatilho, r.detalhe, r.motivo
+    )
+    SELECT u.*, k.missao_id AS k_missao, k.nome AS k_nome, k.numero AS k_numero FROM u JOIN ml.contatos k ON k.id = u.contato_id
+    WHERE u.motivo = 'respondeu' AND u.gatilho IN ('cliente.cancelamento', 'cliente.parou') ORDER BY u.id
+  LOOP
+    retomada_id := x.id; acao := 'aviso'; contato_id := x.contato_id; missao_id := x.k_missao;
+    detalhe := (ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, NULL, NULL) || '{"respondeu": true}')::text;
+    RETURN NEXT;
+  END LOOP;
   DELETE FROM ml.retomadas WHERE acabou_em < now() - interval '6 months';
   SELECT * INTO g FROM ml.estado_geral WHERE id;
   IF g.parado OR NOT g.numero_no_ar THEN RETURN; END IF;
@@ -425,6 +458,10 @@ BEGIN
         AND k.ativo AND k.pausado_em IS NULL AND mi.estado = 'em_andamento'
         AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
         AND NOT EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = k.id AND f.estado = 'na_fila')
+        -- Uma vez por contato na rodada: a outra fica para a próxima (a primeira põe algo na fila).
+        AND NOT EXISTS (SELECT 1 FROM ml.retomadas r3 WHERE r3.contato_id = r.contato_id AND r3.id <> r.id AND r3.estado = 'ativa'
+                          AND r3.proximo_em <= now() AND (r3.proximo_em, r3.id) < (r.proximo_em, r.id)
+                          AND r3.passo < ml.vezes_do_caso(r3.gatilho) AND ml.retomada_ligada(r3.marca, r3.gatilho))
       ORDER BY r.proximo_em, r.id LIMIT GREATEST(COALESCE(p_limite, 5), 0) FOR UPDATE OF r SKIP LOCKED
     ), u AS (
       UPDATE ml.retomadas r SET passo = r.passo + 1, ultima_vez_em = now(),
@@ -533,10 +570,9 @@ BEGIN
   END IF;
   IF btrim(v_manual) = '' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_manual'); END IF;
   RETURN jsonb_build_object('ok', true, 'retomada_id', r.id, 'contato_id', k.id, 'missao_id', mi.id,
-    'reserva', g.ia_reserva, 'parada', g.ia_parada,
-    'papel', CASE WHEN ml.caso_de_cliente(r.gatilho) THEN 'cliente' ELSE 'prospeccao' END, 'negocio', r.marca,
+    'reserva', g.ia_reserva, 'parada', g.ia_parada, 'papel', 'prospeccao', 'negocio', r.marca,
     'depois_da_missao', false, 'ja_respondeu_depois', false, 'missao_encerrada', false,
-    'retomada', jsonb_build_object('numero', r.passo, 'ultimo', r.passo >= 3, 'gatilho', r.gatilho,
+    'retomada', jsonb_build_object('numero', r.passo, 'ultimo', r.passo >= ml.vezes_do_caso(r.gatilho), 'gatilho', r.gatilho,
       'marca', (SELECT m.nome FROM ml.marcas m WHERE m.marca = r.marca), 'quando', ml.horario_falado(r.evento_em),
       'cliente', ml.caso_de_cliente(r.gatilho), 'detalhe', r.detalhe,
       -- A indicação no check-in do 30º dia só com o programa no ar (o rxsync.indicacao, seção 7.14).
