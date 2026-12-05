@@ -198,7 +198,10 @@ BEGIN
   ASSERT ml.frentes_do_dia()->>'motivo' = 'verba_da_cerca', 'trabalhou acima do teto do dia da cerca';
 
   -- O relatório: depois do fim da janela, uma vez, só com números.
-  ASSERT ml.relatorio_do_dia() IS NULL, 'o relatório antes do fim da janela';
+  -- Das 23h30 em diante, o relatório já pode sair (o fim mais tarde que ele espera); o teste roda a qualquer hora.
+  IF (now() AT TIME ZONE 'America/Sao_Paulo')::time < time '23:30' THEN
+    ASSERT ml.relatorio_do_dia() IS NULL, 'o relatório antes do fim da janela';
+  END IF;
   UPDATE ml.cerca SET janela = '{"inicio": "00:00", "fim": "00:01"}';
   IF (now() AT TIME ZONE 'America/Sao_Paulo')::time >= time '00:01' THEN
     r := to_jsonb(ml.relatorio_do_dia());

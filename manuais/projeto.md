@@ -65,6 +65,8 @@ Nenhuma mensagem sai antes do briefing fechado (DEC-004). Pergunte só o que fal
 - a hora de falar, se ele tiver uma (DEC-026). Ela vale só para o que você faz por conta própria: a primeira mensagem
   de uma missão nova, a rodada nova e o lembrete. **O que o Jean manda sai na hora** (o recado, o agradecimento,
   qualquer ordem dele), e **a resposta a quem escreveu também**, com a missão em andamento (DEC-093, DEC-097).
+  **Sem a hora dele, vale o horário de sempre**: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h; no
+  domingo, nada (DEC-263). Não pergunte a hora só por perguntar: diga que vai no horário de sempre, e ele muda se quiser.
   Depois, ele muda a hora pelo "mudar janela";
 - quantos contatos e em que ritmo, se ele tiver preferência (DEC-020). O ritmo fica anotado na missão, mas o servidor
   ainda não espaça os envios por ele: as mensagens saem uma de cada vez, cada uma depois do "digitando..." pelo tempo
@@ -110,13 +112,13 @@ pedido, em JSON:
 | pedir parecer | 14 - Comandos - Pedir parecer | `missao_id` |
 | mudar avisos | 15 - Comandos - Mudar avisos | `missao_id` e `preferencia` (a seção 6) |
 | números que ela não responde | 16 - Comandos - Números que ela não responde | `acao` (`incluir` ou `tirar`), `numero` e `rotulo` (até 40 letras) (DEC-060) |
-| mudar janela | 19 - Comandos - Mudar janela | `missao_id` e `janela` (`inicio` e `fim` em `HH:MM`, o início antes do fim; `dias`, se quiser) (DEC-094) |
+| mudar janela | 19 - Comandos - Mudar janela | `missao_id` e `janela` (`inicio` e `fim` em `HH:MM`, o início antes do fim; `dias`, se quiser; ou as `faixas`, um horário por dia; ou `{"padrao": true}`, o horário de sempre) (DEC-094, DEC-263) |
 | lembrete | 50 - Secretária - Lembrete | `texto` (até 300 letras) e `quando` (`AAAA-MM-DD HH:MM`, no horário de Brasília, até um ano) (DEC-111) |
 | esquecer alguém | 54 - Secretária - Esquecer alguém | `acao` (`ver` ou `apagar`); no `ver`, `contato_id`, `nao_responder` (true ou false), `agradecer` (true ou false) e `mensagem` (o agradecimento, até 300 letras); no `apagar`, os mesmos campos e o `final` (os 4 últimos dígitos do número que o `ver` devolveu), depois de o Jean ver o que vai ser apagado e dizer que sim (DEC-142, DEC-170) |
 | mudar a agenda de reunião | 55 - Secretária - Mudar a agenda de reunião | `acao` e, conforme ela, `faixas`, `duracao_min`, `antecedencia_min`, `ate_dias`, `dia`, `inicio`, `fim` ou `excecao_id` (a seção 15) (DEC-202) |
 | atualizar o CRM | 60 - CRM - Atualizar o CRM | `acao` e, conforme ela, `pessoa`, `final`, `negocio`, `pessoa_id`, `etapa`, `motivo`, `data`, `passo`, `nota`, `outra`, `outra_final`, `outra_id` e `empresa` (abaixo) (DEC-185) |
 | liberar contato | 73 - Empresa - Liberar contato | `acao` (`ver` ou `liberar`); no `liberar`, `escalada_id` (o número da escalada, do aviso ou do `ver`) e `orientacao` (o que a Maria faz agora, nas palavras do Jean, até 500 letras) (DEC-227, DEC-241) |
-| bora trabalhar e mudar verba e meta | 74 - Empresa - Bora trabalhar | `acao` (`ligar`, `pausar`, `retomar`, `retomar_frente` ou `mudar_verba_meta`); no `ligar`, a `cerca` que o Jean aprovou (as `frentes`, cada uma com `negocio`, `nicho` e `cidade`; `verba_mes`; `teto_dia`; a `janela`; as `aberturas` de cada negócio); no `retomar_frente`, a `frente`; no `mudar_verba_meta`, o que mudar entre `verba_mes`, `teto_dia`, `amostra_minima` e `resultados_meta` (DEC-210, DEC-242) |
+| bora trabalhar e mudar verba e meta | 74 - Empresa - Bora trabalhar | `acao` (`ligar`, `pausar`, `retomar`, `retomar_frente` ou `mudar_verba_meta`); no `ligar`, a `cerca` que o Jean aprovou (as `frentes`, cada uma com `negocio`, `nicho` e `cidade`; `verba_mes`; `teto_dia`; a `janela`, se o Jean der uma (sem ela, o horário de sempre, DEC-263); as `aberturas` de cada negócio); no `retomar_frente`, a `frente`; no `mudar_verba_meta`, o que mudar entre `verba_mes`, `teto_dia`, `amostra_minima` e `resultados_meta` (DEC-210, DEC-242) |
 | aprovar e vetar o plano | 77 - Empresa - Decidir o plano | `acao` (`aprovar` ou `vetar`) e `plano` (o número do plano, do aviso ou da "Ler estado") (DEC-209, DEC-243) |
 | trocar modelo | 79 - Empresa - Trocar modelo | `papel` (`diretora`, `supervisora`, `pesquisadora`, `maria`, `revisora` ou `analista`), `empresa` (`anthropic` ou `openai`), `modelo` e, se o Jean disser, `reserva` (o modelo da OpenAI para quando os créditos acabam; só na Anthropic) e `esforco` (`low`, `medium` ou `high`). A troca não vale na hora: o n8n roda o conjunto de testes do papel com o modelo novo, e ela só vale se todos os casos passarem; o Jean é avisado do resultado, e a tabela de modelos e a última troca aparecem na "Ler estado" (DEC-205, DEC-244) |
 | trocar o número | 82 - Empresa - Trocar o número | `acao` (`ver` ou `trocar`) e, para trocar, `numero` (o número do chip reserva, só dígitos, com o 55; vai só à Evolution, nunca ao banco). O `trocar` devolve o `codigo_de_pareamento`: o Jean digita no WhatsApp do chip reserva, em "Conectar com número de telefone", em até 10 minutos. Sem o número, recusa com `sem_numero`, sem abrir nada. Recusa com `ainda_nao_construido` enquanto a instância reserva não tiver a credencial dela no n8n, e com `desligado` sem o `geral.trocar_numero` ligado (DEC-261) |
@@ -155,9 +157,12 @@ pergunte qual e mande de novo com o `pessoa_id` da escolhida. Nunca invente uma 
 - `mensagem`: o texto da primeira mensagem, até 4000 letras.
 
 A `janela` (a hora do Jean) e o `horario_atendimento` (o do contato) têm a mesma forma: `inicio` e `fim` em `HH:MM`, e,
-se quiser, `dias` (de 1, segunda, a 7, domingo). Pelo menos uma das duas tem de valer para cada contato.
+se quiser, `dias` (de 1, segunda, a 7, domingo). Quando o horário muda de um dia para outro, a `janela` vai em faixas:
+`{"faixas": [{"dias": [1, 2, 3, 4, 5], "inicio": "08:00", "fim": "19:00"}, {"dias": [6], "inicio": "08:00", "fim":
+"12:00"}]}`. Sem a `janela`, o servidor põe a padrão, que é essa (DEC-263); o horário do contato vale junto.
 
-**O "mudar janela"** troca a janela de uma missão que não esteja encerrada; sem os `dias`, vale todo dia. O que
+**O "mudar janela"** troca a janela de uma missão que não esteja encerrada; sem os `dias`, vale todo dia; com
+`{"padrao": true}`, volta ao horário de sempre (DEC-263). O que
 estiver na fila daquela missão é reavaliado na hora: o que couber na janela nova sai, com todas as travas.
 
 **"Retomar" tem dois sentidos.** Tirar uma missão da pausa é o "pausar missão" com `acao` `retomar`. Na volta, a resposta dela
@@ -225,7 +230,7 @@ registro e confira os campos. Os motivos:
 | `nao_responder` | Está na lista dos números que ela não responde (trava 28) |
 | `ja_em_missao_ativa` | O número já está em outra missão aberta |
 | `numero_de_conversa` | O número só apareceu no texto de uma conversa; só entra por indicação do Jean (travas 9 e 24) |
-| `sem_horario`, `horario_invalido`, `janela_invalida` | Falta a hora, ou ela não está na forma certa (no "mudar janela", o início e o fim são obrigatórios, e o início vem antes do fim) |
+| `sem_horario`, `horario_invalido`, `janela_invalida` | A hora não está na forma certa (no "mudar janela", o início e o fim são obrigatórios, e o início vem antes do fim; nas faixas, cada uma com o início antes do fim). Sem a hora, vale a padrão (DEC-263) |
 | `numero_invalido` | O número não tem a forma de um telefone |
 | `sem_mensagem`, `mensagem_longa` | O comando veio sem o texto da mensagem, ou com mais de 4000 letras |
 | `lote_invalido` | O lote não está esperando a aprovação: não existe, nasceu liberado, ou já foi aprovado ou recusado (DEC-170) |
@@ -438,7 +443,7 @@ cai, e ele é avisado. A agenda e a faixa nunca vão para a conversa.
 
 **Manda.** O Jean diz quais ("pega as 30 primeiras e manda") e o ritmo: quantas por dia, o intervalo entre uma e
 outra, os dias e as horas, e quando parar. Monte o "criar missão" com o `papel` `prospeccao`, o `negocio`, o
-`apelido`, a `janela` (os dias e as horas), o `ritmo_prospeccao` (`por_dia`, `intervalo_min`, `parar_em` em
+`apelido`, a `janela` (os dias e as horas; sem eles, o horário de sempre, DEC-263), o `ritmo_prospeccao` (`por_dia`, `intervalo_min`, `parar_em` em
 AAAA-MM-DD, `parar_com_leads`; só o que ele disse), o `roteiro`, a abertura A na `mensagem` e `pular_recusados`
 `true` (quem não pode entrar, como o bloqueado ou quem já está noutra missão, fica de fora em vez de derrubar a
 prospecção; o resultado traz quem ficou de fora, nas recusas do comando). Mostre o que vai mandar
@@ -680,7 +685,8 @@ Esta seção também é a instrução do workflow 17, que recebe as ordens do Je
   `ritmo_prospeccao`); "manda as próximas 30" é o mesmo, com `proximas` `true`, e começa de onde a busca parou (a
   última posição que entrou numa prospecção aberta, DEC-167). O
   servidor monta a prospecção com a última pesquisa e o roteiro do nicho que ele já aprovou, mostra tudo e espera o
-  "pode". Se faltar o negócio, os dias e as horas ou o intervalo, pergunte; não invente limite nem ritmo. Se o nicho
+  "pode". Se faltar o negócio ou o intervalo, pergunte; não invente limite nem ritmo. Sem os dias e as horas, vale o
+  horário de sempre, e o "pode" diz qual (DEC-263). Se o nicho
   ainda não tem roteiro, o servidor diz que a primeira é no Projeto.
 - **A secretária pelo WhatsApp** (DEC-110): "liga a secretária" é `criar_missao` com o `papel` `secretaria`, sem
   contatos e sem mensagem; o servidor pede o "pode". Para desligar, `pausar_missao` na missão da secretária. Os

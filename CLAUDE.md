@@ -131,7 +131,7 @@ escrita). O que muda:
   público, e o valor final, o desconto e a exceção continuam do Jean (DEC-131); na AVX, sempre uma reunião com o Jean
   (DEC-213).
 - **Opt-out na hora e para sempre**; origem de cada contato registrada (DEC-010); no que ela faz por iniciativa
-  própria, a hora que o Jean mandar ou, senão, o horário de atendimento do contato (DEC-026); a resposta, o recado e
+  própria, a hora que o Jean mandar ou, senão, a janela padrão (DEC-263), com o horário de atendimento do contato junto (DEC-026); a resposta, o recado e
   o que o Jean manda saem na hora (DEC-097).
 - **Nenhuma mensagem sai antes do briefing fechado** (DEC-004) ou, no "bora trabalhar", **antes da cerca aprovada pelo
   Jean** (DEC-210); dentro da cerca, a trava do lote não vale.

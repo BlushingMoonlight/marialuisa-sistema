@@ -56,7 +56,7 @@ O que a cerca guarda, numa linha só do banco, aprovada pelo Jean:
 | --- | --- |
 | nichos e cidades | onde buscar (cada nicho com o seu teste de legítimo interesse, DEC-218) |
 | verba do mês e teto do dia | dentro dos R$ 150 e dos R$ 15 por dia (DEC-206, DEC-238) |
-| janela | o horário do contato (DEC-026) |
+| janela | a hora de falar, junto com o horário do contato (DEC-026); sem a do Jean, a padrão (DEC-263) |
 | aberturas aprovadas | as primeiras mensagens que a Maria pode usar |
 | freios | os da DEC-211 |
 | o que a Analista pode mudar | a escolha entre aberturas aprovadas, pausar e retomar uma frente |

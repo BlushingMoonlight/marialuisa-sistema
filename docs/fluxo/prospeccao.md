@@ -56,7 +56,7 @@ flowchart TD
 | A oferta e o público | "automação para casas de alto padrão", "arquitetos de interiores" | `missoes.objetivo`, `missoes.publico` |
 | O roteiro do nicho | as duas aberturas, as objeções, quando chamar o Jean, a pesquisa | `roteiros` (com versões, DEC-105) |
 | O ritmo | "15 por dia, 10 minutos entre uma e outra, até dia 20" | `missoes.ritmo_prospeccao` (DEC-101) |
-| Os dias e as horas | "dias úteis, das 9h às 17h" | `missoes.janela` |
+| Os dias e as horas | "dias úteis, das 9h às 17h"; sem eles, a janela padrão: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h (DEC-263) | `missoes.janela` |
 | Avisos | o de lead, na hora, por padrão | `avisos_preferencias` |
 
 - **Em nome de quem:** ela sempre diz para quem fala, na abertura: é o negócio do briefing (DEC-032). Ela não fala do
