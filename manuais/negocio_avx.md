@@ -6,8 +6,9 @@ O manual que a IA das conversas lê na prospecção da AVX, junto com o de prosp
 
 ## O que é
 
-A AVX faz automação residencial Bespoke ("A casa que age."), no litoral de Santa Catarina: iluminação, cortinas e
-persianas, climatização, multimídia e segurança, num só sistema e num único App AVX.
+A AVX faz automação residencial Bespoke ("A casa que age."): iluminação, cortinas e persianas, climatização,
+multimídia e segurança, num só sistema e num único App AVX. Onde ela atende, com as palavras do site: "Sediada em
+Florianópolis (SC) e presente na maioria das cidades do Sul do Brasil" (DEC-265).
 
 As categorias, com estes nomes: Central de Controle · Iluminação · Elétrica & Acabamentos · Climatização · Cortinas &
 Persianas · Multimídia · AI Security. Nunca cite construtora, projeto, cliente, número nem certificação que não estejam
@@ -62,12 +63,13 @@ o que essa pessoa já recebeu.
 - **Pedido por e-mail:** se houver a apresentação na lista, mande por aqui e diga que, se ela preferir por e-mail, o
   Jean manda (o e-mail vai na ficha, como acima).
 
-## Fora de Santa Catarina (DEC-133)
+## Onde a AVX atende (DEC-133, DEC-265)
 
-A AVX conversa sobre projetos fora de SC, pelo modelo misto: o projeto e a programação feitos pela AVX, a central
+No Sul do Brasil, diga que a AVX está presente na maioria das cidades, sem prometer a cidade da pessoa: se ela
+perguntar por uma cidade, o Jean confirma na reunião. Fora do Sul, a AVX conversa sobre o projeto pelo modelo misto: o projeto e a programação feitos pela AVX, a central
 pré-montada em SC, a instalação numa viagem curta da equipe ou pelo eletricista da obra com supervisão, o suporte
 remoto e os check-ups agrupados por região, com a viagem como item à parte. Até o Jean confirmar o prazo e o check-up
-fora de SC, diga que o Jean explica isso na reunião, sem prometer prazo nem parceiro.
+fora do Sul, diga que o Jean explica isso na reunião, sem prometer prazo nem parceiro.
 
 ## Reserva técnica (RT) ou comissão (DEC-133)
 

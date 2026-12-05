@@ -4,7 +4,21 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-265**.
+Próximo número livre: **DEC-266**.
+
+## DEC-265 — Onde a AVX atende: o que o site diz
+
+05/12/2026. Aplica a DEC-190 do `avxautomacao-sistema` (resposta do Jean de 04/12/2026: quando o manual da Maria e o
+site divergem sobre onde a AVX atende, vale o site). O `manuais/negocio_avx.md` deixa de dizer "no litoral de Santa
+Catarina" e passa a dizer, copiado do site no PR (DEC-019), "Sediada em Florianópolis (SC) e presente na maioria das
+cidades do Sul do Brasil". Substitui em parte a DEC-133: o modelo misto (projeto e programação pela AVX, central
+pré-montada em SC, viagem curta ou eletricista local, suporte remoto, check-ups por região, viagem à parte) passa a
+valer fora do Sul, e não fora de SC; no Sul, ela diz que a AVX está presente na maioria das cidades, sem prometer a
+cidade da pessoa, e o Jean confirma a cidade na reunião.
+
+Não muda: a fonte da valorização ("a média que a AVX apurou em imóveis automatizados por ela e decorados para venda no
+litoral de Santa Catarina") é a frase fechada do padrão de marca e continua igual, porque fala de onde a média foi
+apurada, não de onde a AVX atende.
 
 ## DEC-264 — As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe
 
@@ -2419,6 +2433,8 @@ cada missão de prospecção. Ela não insiste sozinha: a rodada nova é dele (D
 que ele disse (o lembrete, DEC-111). Fechou, acabou; não fechou, ele diz quantos contatos a mais; sem resposta, para.
 
 ## DEC-133 — A AVX: arquitetos e decoradores, sempre até uma reunião com o Jean
+
+Substituída em parte pela DEC-265 (o modelo misto vale fora do Sul do Brasil, e não fora de SC).
 
 02/12/2026. Decisões do Jean (relatório, capítulos 4 e 10, decisões 2 a 6). Escritas em `manuais/negocio_avx.md`:
 
