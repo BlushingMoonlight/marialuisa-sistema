@@ -18,7 +18,7 @@ negócio publicar o `maria/conhecimento.md` pelo 91 (o PR 9 do plano, do lado de
   Claude, e a reescrita da Revisora leva o mesmo arquivo. As regras do pedido dizem: o arquivo é a única fonte dos
   fatos, dos preços e dos links; o que não estiver lá é "vou confirmar e volto" com o estado `precisa_do_jean`; "O
   jeito" de lá vale; e a conversa é só daquela marca.
-- **A conferência de saída** (trava 80): depois da Revisora e antes da fila, a `ml.conferir_saida` segura a resposta
+- **A conferência de saída** (trava 80): depois da Revisora e antes da fila, a `ml.conferir_conhecimento_na_saida` segura a resposta
   com um valor em reais que não é da tabela, um link que não está no arquivo, um marcador sobrando ou o nome de outra
   marca do Jean (as iscas). O que ela segura não sai, e o Jean recebe o aviso `saida_retida` com o motivo, nunca o
   texto. Nome, data e hora já saíam do dado: o nome vem do banco (trava 81) e o horário da reunião, do servidor
@@ -29,9 +29,10 @@ negócio publicar o `maria/conhecimento.md` pelo 91 (o PR 9 do plano, do lado de
   na mesma conversa, com a passagem anotada em `ml.passagens_de_papel`; nos papéis 2 e 3, o pedido leva o manual do
   negócio e o de vendas no lugar do da prospecção.
 - **O interessado quente da RXSync** (DEC-252): com o `rxsync.conhecimento` ligado, quem só mostrou interesse (e
-  talvez perguntou o preço) segue com a Maria, que manda o link oficial do arquivo com o preço público e marca o lead;
-  nada pausa, e o Jean fica sabendo pelo aviso de lead. Com desconto, pagamento, risco de bloqueio, LGPD, instrução no
-  texto ou hostilidade junto, continua escalando. Na AVX, nada muda (DEC-213). Muda a `ml.decidir_supervisao`, a trava
+  talvez perguntou o preço, e a Supervisora também disse interessado quente ou preço) segue com a Maria, que manda o
+  link oficial do arquivo com o preço público; nada pausa, o próprio banco marca o lead e o 72 manda o aviso de lead
+  (não depende da IA). Com desconto, pagamento, risco de bloqueio, LGPD, instrução no texto ou hostilidade junto, com
+  a Supervisora dizendo hostil ou exceção, ou sem a resposta dela, continua escalando. Na AVX, nada muda (DEC-213). Muda a `ml.decidir_supervisao`, a trava
   69 e o manual da Supervisora (travados).
 - **As iscas e as perguntas reais:** as iscas da Maria rodam no banco a cada PR (`testes/banco/79`); as perguntas reais
   anonimizadas e as iscas de cada marca rodam na CI do negócio, com o `maria/perguntas.json` do PR 9.

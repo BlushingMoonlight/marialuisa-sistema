@@ -292,7 +292,7 @@
           "conditions": [
             {
               "id": "283cfc87-5569-54f3-8b2a-fc5736176d4d",
-              "leftValue": "={{ !!($json.d && $json.d.avisar === true && ['escalada', 'contato_pausado'].includes($json.d.evento)) }}",
+              "leftValue": "={{ !!($json.d && $json.d.avisar === true && ['escalada', 'contato_pausado', 'lead'].includes($json.d.evento)) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",

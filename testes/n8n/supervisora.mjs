@@ -66,7 +66,7 @@ caso('o 72: a Supervisora sem ferramenta, a conversa num bloco de terceiro, a re
   assert.deepEqual(liga(w72, 'A Supervisora decide?', 1), ['Usar o caso']);
   assert.equal(rodar(w72, 'Ler o caso', {}, mk({ caso: '{"caminho":"outro"}' }))[0].json.s.caminho, 'parar');
   assert.equal(rodar(w72, 'Ler o caso', {}, mk({ caso: 'nao é json' }))[0].json.s.caminho, 'parar');
-  assert.match(no(w72, 'Avisar o Jean?').parameters.conditions.conditions[0].leftValue, /\['escalada', 'contato_pausado'\]/);
+  assert.match(no(w72, 'Avisar o Jean?').parameters.conditions.conditions[0].leftValue, /\['escalada', 'contato_pausado', 'lead'\]/);
   // Ao 21 volta só o caminho e a orientação.
   const v = rodar(w72, 'Devolver ao 21', { Decidir: mk({ d: { caminho: 'seguir', orientacao: 'Mande o link.' } }) })[0].json;
   assert.deepEqual(v, { caminho: 'seguir', orientacao: 'Mande o link.', de: 'supervisora', evento: '' });

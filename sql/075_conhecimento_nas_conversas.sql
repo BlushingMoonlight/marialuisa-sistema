@@ -34,9 +34,11 @@ RETURNS text
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
+  -- Sem depender da língua do servidor: o milhar com ponto e os centavos com vírgula, montados à mão.
   SELECT CASE WHEN p_valor IS NULL THEN NULL
-              WHEN p_valor = trunc(p_valor) THEN 'R$ ' || replace(to_char(p_valor, 'FM999G999G990'), ',', '.')
-              ELSE 'R$ ' || translate(to_char(p_valor, 'FM999G999G990D00'), ',.', '.,') END;
+              ELSE 'R$ ' || regexp_replace(trunc(round(p_valor, 2))::text, '(\d)(?=(\d{3})+$)', '\1.', 'g')
+                   || CASE WHEN round(p_valor, 2) = trunc(round(p_valor, 2)) THEN ''
+                           ELSE ',' || lpad(((round(p_valor, 2) - trunc(round(p_valor, 2))) * 100)::integer::text, 2, '0') END END;
 $fn$;
 COMMENT ON FUNCTION ml.preco_em_reais(numeric) IS 'O preço da tabela oficial escrito em reais, como a pessoa lê: R$ 197 ou R$ 1.297,90 (DEC-258).';
 REVOKE ALL ON FUNCTION ml.preco_em_reais(numeric) FROM PUBLIC;
@@ -90,10 +92,31 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE(array_agg(DISTINCT regexp_replace(regexp_replace(lower(m[1]), '^(https?://)?(www\.)?', ''), '[.,;:!?)]+$', '')), '{}')
   FROM regexp_matches(COALESCE(p_texto, ''),
-    '((?:https?://|www\.)[^\s<>"]+|(?<![@\w.-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com\.br|com|net\.br|net|org\.br|org|io|app|br)(?:/[^\s<>"]*)?)', 'gi') m;
+    '((?:https?://|www\.)[^\s<>"]+|(?<![@\w.-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/[^\s<>"]*|(?<![@\w.-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com\.br|com|net\.br|net|org\.br|org|io|app|br|me|ly|co|gl|xyz|link|site|info|online|store|shop)(?![\w-]))', 'gi') m;
 $fn$;
 COMMENT ON FUNCTION ml.links_do_texto(text) IS 'Os links e os endereços de site de um texto, normalizados para comparar (trava 80, DEC-258).';
 REVOKE ALL ON FUNCTION ml.links_do_texto(text) FROM PUBLIC;
+
+-- Um valor escrito em reais, como número: "1.297,90", "197", "197.50" (o ponto com 1 ou 2 casas é decimal), "2 mil".
+-- O que não se lê com segurança ("197,005") vira nulo, e nulo nunca é um preço da tabela.
+CREATE OR REPLACE FUNCTION ml.valor_em_reais(p_txt text, p_mil boolean DEFAULT false)
+RETURNS numeric
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE t text := regexp_replace(COALESCE(p_txt, ''), '[.,]+$', ''); v numeric;
+BEGIN
+  IF t ~ '^[0-9]{1,3}(\.[0-9]{3})+(,[0-9]{1,2})?$' OR t ~ '^[0-9]+(,[0-9]{1,2})?$' THEN
+    v := replace(replace(t, '.', ''), ',', '.')::numeric;
+  ELSIF t ~ '^[0-9]+\.[0-9]{1,2}$' THEN v := t::numeric;
+  ELSIF t ~ '^[0-9]{1,3}(,[0-9]{3})+(\.[0-9]{1,2})?$' THEN v := replace(t, ',', '')::numeric;
+  ELSE RETURN NULL;
+  END IF;
+  RETURN CASE WHEN p_mil THEN v * 1000 ELSE v END;
+END
+$fn$;
+COMMENT ON FUNCTION ml.valor_em_reais(text, boolean) IS 'Um valor em reais escrito pela IA, como número, para comparar com a tabela (trava 80, DEC-258); nulo quando é ambíguo.';
+REVOKE ALL ON FUNCTION ml.valor_em_reais(text, boolean) FROM PUBLIC;
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 3. A conferência de saída (trava 80)
@@ -101,7 +124,7 @@ REVOKE ALL ON FUNCTION ml.links_do_texto(text) FROM PUBLIC;
 
 -- O que a IA escreveu, antes da fila: com o conhecimento da marca ligado, o valor em reais só da tabela, o link só do
 -- arquivo, nenhum marcador sobrando e nenhuma outra marca do Jean (as iscas). Com ele desligado, nada muda: ok.
-CREATE OR REPLACE FUNCTION ml.conferir_saida(p_contato bigint, p_texto text)
+CREATE OR REPLACE FUNCTION ml.conferir_conhecimento_na_saida(p_contato bigint, p_texto text)
 RETURNS jsonb
 LANGUAGE plpgsql STABLE
 SET search_path = ml, pg_catalog, pg_temp
@@ -120,8 +143,8 @@ BEGIN
   -- O valor em reais (R$ 197, R$ 1.297,90, 197 reais): só os da tabela.
   SELECT array_agg((x.value #>> '{}')::numeric) INTO v_valores FROM jsonb_each(c.precos) x;
   IF EXISTS (
-    SELECT 1 FROM regexp_matches(p_texto, '(?:R\$\s*([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?|[0-9]+(?:,[0-9]{1,2})?))|(?:\m([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?|[0-9]+(?:,[0-9]{1,2})?)\s*(?:reais|real)\M)', 'gi') m
-    WHERE NOT (replace(replace(COALESCE(m[1], m[2]), '.', ''), ',', '.')::numeric = ANY (COALESCE(v_valores, '{}')))) THEN
+    SELECT 1 FROM regexp_matches(p_texto, '(?:R\$|\mRS)\s*([0-9][0-9.,]*)(\s*mil\M)?|\m([0-9][0-9.,]*)(\s*mil)?\s*(?:reais|real|R\$)', 'gi') m
+    WHERE NOT COALESCE(ml.valor_em_reais(COALESCE(m[1], m[3]), COALESCE(m[2], m[4]) IS NOT NULL) = ANY (COALESCE(v_valores, '{}')), false)) THEN
     v_prob := v_prob || 'preco_fora_da_tabela'::text;
   END IF;
   -- O link: só o que está no arquivo (o mesmo endereço, ou um caminho dentro dele).
@@ -139,8 +162,8 @@ BEGIN
   RETURN jsonb_build_object('ok', false, 'problemas', to_jsonb(v_prob));
 END
 $fn$;
-COMMENT ON FUNCTION ml.conferir_saida(bigint, text) IS 'Workflow 21, depois da Revisora e antes da fila: com o <marca>.conhecimento ligado, o valor em reais só da tabela, o link só do arquivo, nenhum marcador sobrando e nenhuma outra marca do Jean; o que falha não sai e vai ao Jean (trava 80, DEC-258).';
-REVOKE ALL ON FUNCTION ml.conferir_saida(bigint, text) FROM PUBLIC;
+COMMENT ON FUNCTION ml.conferir_conhecimento_na_saida(bigint, text) IS 'Workflow 21, depois da Revisora e antes da fila: com o <marca>.conhecimento ligado, o valor em reais só da tabela, o link só do arquivo, nenhum marcador sobrando e nenhuma outra marca do Jean; o que falha não sai e vai ao Jean (trava 80, DEC-258).';
+REVOKE ALL ON FUNCTION ml.conferir_conhecimento_na_saida(bigint, text) FROM PUBLIC;
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 4. A passagem do papel 4 ao 2 ou ao 3 (seção 2 do plano)
@@ -191,15 +214,17 @@ CREATE TRIGGER contatos_passar_papel BEFORE UPDATE OF estado ON ml.contatos
 -- ---------------------------------------------------------------------------------------------------------------
 
 -- A do 070, com uma mudança: na RXSync, com o rxsync.conhecimento ligado, quem só mostrou interesse (o código achou só o
--- interessado quente, ou ele e o preço) segue com a Maria, que manda o link oficial do arquivo; nada pausa, e o Jean
--- fica sabendo pelo aviso de lead. A LGPD, o risco de bloqueio, o desconto ou o pagamento, a instrução no texto e o
--- hostil continuam escalando. Na AVX, nada muda (DEC-213).
+-- interessado quente, ou ele e o preço, e a Supervisora respondeu, ela mesma, interessado quente ou preço) segue com a
+-- Maria, que manda o link oficial do arquivo; nada pausa, o próprio banco marca o lead, e o Jean recebe o aviso de lead
+-- pelo 72 (não depende da IA). A LGPD, o risco de bloqueio, o desconto ou o pagamento, a instrução no texto, o hostil e
+-- a exceção (achados pelo código ou pela Supervisora) e a Supervisora sem resposta continuam escalando. Na AVX, nada
+-- muda (DEC-213).
 CREATE OR REPLACE FUNCTION ml.decidir_supervisao(p_contato bigint, p_mensagem bigint, p_resposta jsonb, p_motivos text[])
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE v_saida text := p_resposta->>'saida'; v_tipo text := p_resposta->>'tipo'; k ml.contatos;
+DECLARE v_saida text := p_resposta->>'saida'; v_tipo text := p_resposta->>'tipo'; k ml.contatos; v_virou boolean := false;
 BEGIN
   IF v_tipo IS NULL OR v_tipo NOT IN ('lgpd', 'interessado_quente', 'risco_de_bloqueio', 'desconto_ou_pagamento', 'preco', 'hostil', 'excecao') THEN
     v_tipo := COALESCE(NULLIF(p_motivos[1], 'instrucao'), 'excecao');
@@ -215,13 +240,19 @@ BEGIN
   END IF;
   -- O interessado quente da RXSync (DEC-252): só ele (e o preço), com o conhecimento ligado, segue com a Maria e o link.
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato;
-  IF v_tipo IN ('interessado_quente', 'preco') AND 'interessado_quente' = ANY (p_motivos)
+  -- O julgamento dela vale: o tipo que ela mesma escolheu (antes da troca acima) e uma resposta de verdade.
+  IF jsonb_typeof(p_resposta) = 'object' AND p_resposta->>'saida' IN ('resolver', 'pausar', 'escalar')
+     AND p_resposta->>'tipo' IN ('interessado_quente', 'preco') AND 'interessado_quente' = ANY (p_motivos)
      AND p_motivos <@ ARRAY['interessado_quente', 'preco'] AND k.marca = 'rxsync'
      AND ml.touch_point_ligado('rxsync.conhecimento') THEN
+    -- O lead marcado pelo banco (o gatilho passa ao papel 2); o aviso sai só quando o estado mudou.
+    UPDATE ml.contatos SET estado = 'lead' WHERE id = k.id AND estado NOT IN ('lead', 'quer_fechar', 'precisa_do_jean');
+    v_virou := FOUND;
     INSERT INTO ml.diario (papel, operacao, de_quem, para_quem, missao_id, apelido, resultado, resumo)
     VALUES ('supervisora', 'reter', 'supervisora', 'maria', k.missao_id, ml.apelido_do_contato(k.id), 'resolver', 'interessado_quente_link');
-    RETURN jsonb_build_object('caminho', 'seguir', 'avisar', false, 'orientacao',
-      'A pessoa quer contratar: mande o link oficial de contratar que está no conhecimento da RXSync, com o preço público da tabela, e marque o estado lead; a reunião com o Jean só se ela pedir; desconto, exceção e valor final são do Jean (DEC-252).');
+    RETURN jsonb_build_object('caminho', 'seguir', 'avisar', v_virou, 'evento', CASE WHEN v_virou THEN 'lead' ELSE '' END,
+      'missao_id', k.missao_id, 'orientacao',
+      'A pessoa quer contratar: mande o link oficial de contratar que está no conhecimento da RXSync, com o preço público da tabela; a reunião com o Jean só se ela pedir; desconto, exceção e valor final são do Jean (DEC-252).');
   END IF;
   IF v_tipo IN ('lgpd', 'interessado_quente', 'risco_de_bloqueio', 'desconto_ou_pagamento') THEN
     v_saida := 'escalar';

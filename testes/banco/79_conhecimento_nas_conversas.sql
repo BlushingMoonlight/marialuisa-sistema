@@ -30,7 +30,7 @@ BEGIN
   ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'rxsync.conhecimento'), 'construído e desligado';
   ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'avx.conhecimento'), 'o da AVX também';
   ASSERT ml.conhecimento_da_conversa(k) IS NULL, 'desligado, sem conhecimento';
-  ASSERT ml.conferir_saida(k, 'custa R$ 999 na AVX')->>'motivo' = 'desligado', 'desligado, a saída não muda';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'custa R$ 999 na AVX')->>'motivo' = 'desligado', 'desligado, a saída não muda';
 
   -- Ligado: o arquivo da marca do contato, com os preços e sem os modelos de mensagem.
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.conhecimento';
@@ -49,19 +49,31 @@ BEGIN
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.tudo';
 
   -- A conferência de saída (trava 80).
-  ASSERT (ml.conferir_saida(k, 'o Essencial sai por R$ 197 por mês')->>'ok')::boolean, 'o preço da tabela';
-  ASSERT (ml.conferir_saida(k, 'fica R$1.297,90 no Gestão')->>'ok')::boolean, 'o preço com centavos';
-  r := ml.conferir_saida(k, 'sai por R$ 150 por mês');
+  ASSERT (ml.conferir_conhecimento_na_saida(k, 'o Essencial sai por R$ 197 por mês')->>'ok')::boolean, 'o preço da tabela';
+  ASSERT (ml.conferir_conhecimento_na_saida(k, 'fica R$1.297,90 no Gestão')->>'ok')::boolean, 'o preço com centavos';
+  r := ml.conferir_conhecimento_na_saida(k, 'sai por R$ 150 por mês');
   ASSERT NOT (r->>'ok')::boolean AND r->'problemas' ? 'preco_fora_da_tabela', 'o preço inventado: ' || r::text;
-  ASSERT ml.conferir_saida(k, 'fica 150 reais')->'problemas' ? 'preco_fora_da_tabela', 'o preço em reais por extenso';
-  ASSERT (ml.conferir_saida(k, 'o link é https://rxsync.exemplo.com.br/contratar')->>'ok')::boolean, 'o link do arquivo';
-  ASSERT (ml.conferir_saida(k, 'entra em rxsync.exemplo.com.br/contratar?plano=1.')->>'ok')::boolean, 'o link do arquivo com parâmetro';
-  ASSERT ml.conferir_saida(k, 'entra em https://outro-site.exemplo.com/pagar')->'problemas' ? 'link_fora_do_arquivo', 'o link de fora';
-  ASSERT ml.conferir_saida(k, 'o preço é {{preco:essencial.mensal}}')->'problemas' ? 'marcador', 'o marcador que sobrou';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'fica 150 reais')->'problemas' ? 'preco_fora_da_tabela', 'o preço em reais por extenso';
+  ASSERT (ml.conferir_conhecimento_na_saida(k, 'o link é https://rxsync.exemplo.com.br/contratar')->>'ok')::boolean, 'o link do arquivo';
+  ASSERT (ml.conferir_conhecimento_na_saida(k, 'entra em rxsync.exemplo.com.br/contratar?plano=1.')->>'ok')::boolean, 'o link do arquivo com parâmetro';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'entra em https://outro-site.exemplo.com/pagar')->'problemas' ? 'link_fora_do_arquivo', 'o link de fora';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'o preço é {{preco:essencial.mensal}}')->'problemas' ? 'marcador', 'o marcador que sobrou';
   -- As iscas: a outra marca do Jean numa conversa da RXSync.
-  ASSERT ml.conferir_saida(k, 'a AVX também faz automação')->'problemas' ? 'outra_marca', 'a isca da AVX';
-  ASSERT (ml.conferir_saida(k, 'o Jean confirma com você')->>'ok')::boolean, 'o Jean não é outra marca';
-  ASSERT (ml.conferir_saida(k, '')->>'ok')::boolean, 'a resposta vazia';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'a AVX também faz automação')->'problemas' ? 'outra_marca', 'a isca da AVX';
+  ASSERT (ml.conferir_conhecimento_na_saida(k, 'o Jean confirma com você')->>'ok')::boolean, 'o Jean não é outra marca';
+  ASSERT (ml.conferir_conhecimento_na_saida(k, '')->>'ok')::boolean, 'a resposta vazia';
+  -- Os valores que a revisão achou passando (o ponto decimal, o "mil", o RS e o R$ depois) e os links sem o protocolo.
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'fica R$ 197.50')->'problemas' ? 'preco_fora_da_tabela', 'o ponto decimal';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'fica R$ 197,005')->'problemas' ? 'preco_fora_da_tabela', 'o valor ambíguo';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'sai por R$ 197 mil')->'problemas' ? 'preco_fora_da_tabela', 'o mil';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'sai por RS 150')->'problemas' ? 'preco_fora_da_tabela', 'o RS';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'sai por 150 R$')->'problemas' ? 'preco_fora_da_tabela', 'o R$ depois';
+  ASSERT (ml.conferir_conhecimento_na_saida(k, 'fica R$ 197, combinado?')->>'ok')::boolean, 'a vírgula da frase';
+  ASSERT (ml.conferir_conhecimento_na_saida(k, 'às 10:30, em 7 dias')->>'ok')::boolean, 'hora e dias não são preço';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'chama em wa.me/5511000')->'problemas' ? 'link_fora_do_arquivo', 'o wa.me';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'veja bit.ly/abc')->'problemas' ? 'link_fora_do_arquivo', 'o encurtador';
+  ASSERT ml.conferir_conhecimento_na_saida(k, 'veja evil.co')->'problemas' ? 'link_fora_do_arquivo', 'o .co';
+  ASSERT ml.preco_em_reais(1297.9) = 'R$ 1.297,90' AND ml.preco_em_reais(197) = 'R$ 197' AND ml.preco_em_reais(1500000) = 'R$ 1.500.000', 'o preço escrito';
 
   -- A passagem do lead ao papel da marca (seção 2 do plano).
   UPDATE ml.contatos SET estado = 'lead' WHERE id = k;
@@ -77,6 +89,28 @@ BEGIN
   ASSERT r->>'caminho' = 'seguir' AND strpos(r->>'orientacao', 'link oficial') > 0, 'o interessado quente segue: ' || r::text;
   ASSERT (SELECT pausado_em IS NULL FROM ml.contatos WHERE id = k), 'nada pausa';
   ASSERT EXISTS (SELECT 1 FROM ml.diario WHERE resumo = 'interessado_quente_link'), 'o diário anota';
+  -- O banco marca o lead (não depende da IA) e o aviso de lead sai pelo 72, uma vez.
+  ASSERT (SELECT estado = 'lead' FROM ml.contatos WHERE id = k), 'o lead marcado';
+  -- Se a Supervisora disse hostil ou exceção, ou não respondeu, escala (o julgamento dela vale).
+  UPDATE ml.contatos SET estado = 'respondeu', pausado_em = NULL WHERE id = k;
+  r := ml.decidir_supervisao(k, NULL, '{"saida": "escalar", "tipo": "hostil"}', ARRAY['interessado_quente']);
+  ASSERT r->>'caminho' IS DISTINCT FROM 'seguir', 'ela disse hostil: ' || r::text;
+  UPDATE ml.contatos SET pausado_em = NULL WHERE id = k;
+  UPDATE ml.escaladas SET estado = 'usada' WHERE contato_id = k;
+  r := ml.decidir_supervisao(k, NULL, 'null'::jsonb, ARRAY['interessado_quente']);
+  ASSERT r->>'caminho' IS DISTINCT FROM 'seguir', 'ela não respondeu: ' || r::text;
+  UPDATE ml.contatos SET pausado_em = NULL WHERE id = k;
+  UPDATE ml.escaladas SET estado = 'usada' WHERE contato_id = k;
+  r := ml.decidir_supervisao(k, NULL, '{"saida": "escalar", "tipo": "excecao", "motivo": "parece menor"}', ARRAY['interessado_quente']);
+  ASSERT r->>'caminho' IS DISTINCT FROM 'seguir', 'ela disse exceção: ' || r::text;
+  UPDATE ml.contatos SET pausado_em = NULL WHERE id = k;
+  UPDATE ml.escaladas SET estado = 'usada' WHERE contato_id = k;
+  -- O interessado quente com o estado ainda não lead: o banco marca e manda avisar.
+  r := ml.decidir_supervisao(k, NULL, '{"saida": "escalar", "tipo": "preco"}', ARRAY['interessado_quente']);
+  ASSERT r->>'caminho' = 'seguir' AND (r->>'avisar')::boolean AND r->>'evento' = 'lead', 'o aviso de lead: ' || r::text;
+  ASSERT (SELECT estado = 'lead' FROM ml.contatos WHERE id = k), 'o lead marcado pelo banco';
+  r := ml.decidir_supervisao(k, NULL, '{"saida": "escalar", "tipo": "interessado_quente"}', ARRAY['interessado_quente']);
+  ASSERT NOT (r->>'avisar')::boolean, 'já era lead: sem aviso de novo';
   -- Com o desconto junto, continua escalando.
   r := ml.decidir_supervisao(k, NULL, '{"saida": "escalar", "tipo": "interessado_quente"}', ARRAY['interessado_quente', 'desconto_ou_pagamento']);
   ASSERT r->>'caminho' IS DISTINCT FROM 'seguir', 'com o desconto, escala: ' || r::text;
