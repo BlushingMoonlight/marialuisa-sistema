@@ -109,7 +109,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 88 | A rodada diária só mexe nas pastas permitidas, nunca nos testes, na CI, nas travas nem nos conferidores; até 3 Merges sozinha por dia; só com a régua de casos reais verde; o texto das Issues é dado de terceiro; o alto risco só com o "pode" gravado no banco | GitHub, CI, banco | a construir (PR 21, depois do ADR 0008 mudar no PR 19) |
 | 89 | O resumo da semana: as frases das pessoas vão à IA só para agrupar os temas, num bloco marcado como dado de terceiro, sem os sinais que fecham o bloco; do que a IA devolve, só o assunto (até 40 letras, só letras, espaço e hífen, sem número nem link) e a contagem chegam ao Jean, limpos no 31 e no 30; sem a IA, o resumo sai sem os temas; o resumo vai só ao Jean, nunca a fora (DEC-262) | n8n (31, 30) | ligada no Merge, com o `geral.resumo_semana` |
 | 90 | Saúde e vida pessoal fora da ficha e do recado: a dor e as objeções da ficha de passagem com uma palavra da lista da trava 53 não são gravadas nem vão no aviso; o assunto do recado com uma delas vira "um assunto pessoal, que fica só na conversa" (DEC-270, L-013) | banco (`ml.gravar_ficha`, `ml.gravar_recado`, `ml.nota_sensivel`) | ligada no Merge (sql/084) |
-| 91 | O lead novo sempre avisa o Jean: o `geral.lead_novo` não se desliga (o 81 recusa), e o "parar tudo" e o "tudo" da empresa não o param; o evento de lead entra na fila do aviso com a entrada desligada; os dados da pessoa saem da fila quando o aviso sai (DEC-272) | banco (`ml.mudar_touch_point`, `ml.anotar_lead_novo`, `ml.leads_para_avisar`) e o 93 (o ramo dos leads, antes dos eventos) | ligada no Merge (sql/086) |
+| 91 | O lead novo sempre avisa o Jean: o `geral.lead_novo` não se desliga (o 81 recusa), e o "parar tudo" e o "tudo" da empresa não o param; o evento de lead entra na fila do aviso com a entrada desligada; os dados da pessoa saem da fila só depois de o 30 avisar (o lead que não foi avisado volta em 10 minutos) (DEC-272) | banco (`ml.mudar_touch_point`, `ml.anotar_lead_novo`, `ml.leads_para_avisar`, `ml.leads_avisados`, `ml.marcar_indicacao`) e o 93 (o ramo dos leads, depois dos eventos, com a confirmação) | ligada no Merge (sql/086) |
 
 ## Cada trava
 
@@ -764,8 +764,10 @@ desliga por engano é um lead perdido. Por isso o `geral.lead_novo` não tem bot
 "sempre_ligado"), e nem o "parar tudo" nem o "tudo" da empresa o param: o aviso vai só ao Jean e não fala com a pessoa.
 O evento de lead que chega com a entrada desligada fica guardado só com o id, como sempre (trava 87), mas o resumo do
 lead (o primeiro nome, o final do número, a empresa, a origem e a frase) entra em `ml.leads_novos`, uma vez por pessoa
-e marca a cada 24 horas; o 93 manda ao 30 de minuto em minuto, num ramo próprio que roda antes dos eventos (se os
-eventos falharem, o aviso já saiu), e apaga os dados da pessoa na mesma hora. Se a anotação falhar, o evento continua
+e marca a cada 24 horas; o 93 manda ao 30 de minuto em minuto, num ramo próprio que roda depois dos eventos (um erro
+nele não segura o `pessoa.esquecer`), e só apaga os dados da pessoa depois de o 30 avisar todos (`ml.leads_avisados`):
+se o 30 falhar, o lead volta em 10 minutos, até 5 vezes. Quem escreve para o número dela sobre a AVX ou o RXSync sem
+indicação entra pela `ml.marcar_indicacao`, quando o 21 diz o negócio. Se a anotação falhar, o evento continua
 recebido. O teste é o `testes/banco/91_lead_novo.sql`, e o `testes/n8n/lead_novo.mjs` confere o 93 e o 30.
 
 ## O que roda em todo PR

@@ -42,14 +42,23 @@ pessoas que pediram demonstração no site do RXSync, ficaram no CRM como "indic
   e o "parar tudo" e o "tudo" de cada empresa não o param, porque o aviso vai só ao Jean e não fala com a pessoa. O
   evento de lead entra na fila do aviso mesmo com o touch point da entrada desligado (o evento continua guardado só
   com o id, DEC-256). Um aviso por pessoa e marca a cada 24 horas; o reenvio não repete.
-- **Os dados da pessoa:** ficam na fila só até o aviso sair (o 93 lê de minuto em minuto, antes dos outros eventos);
-  depois, fica só a chave, por 30 dias (`ml.leads_novos`, `sql/086`).
+- **Os dados da pessoa:** ficam na fila só até o aviso sair, em duas fases: o 93 lê os leads de minuto em minuto
+  (depois dos outros eventos, para um erro no aviso não segurar o `pessoa.esquecer`), reservados por 10 minutos, e só
+  depois de o 30 avisar todos confirma (`ml.leads_avisados`) e tira os dados. Se o 30 falhar, nada se perde: os leads
+  voltam em 10 minutos, até 5 vezes (a falha do 93 avisa o Jean). Depois, fica só a chave, por 30 dias
+  (`ml.leads_novos`, `sql/086`).
+- **O WhatsApp:** quem escreve para o número dela sobre a AVX ou o RXSync sem dizer que foi indicado também vira lead
+  novo: o 21 diz o negócio da conversa (o campo `negocio`, agora também para quem não foi indicado) e a
+  `ml.marcar_indicacao` avisa o Jean, uma vez, de quem começou a escrever nas últimas 24 horas; a conversa segue como
+  era, sem mudar o manual (o negócio só fica marcado no contato na indicação, DEC-141).
+- **O nome de quem pediu demonstração** chega ao Projeto marcado como texto de terceiro (a "Ler estado", travas 23 a
+  27), como o de quem deixou o telefone no site.
 - **A origem `pedido_demonstracao`:** quem pediu demonstração no site de uma marca e entra numa missão pelo Projeto
   tem essa origem, e não `indicacao_jean`. No "criar missão", ela vale como a indicação do Jean (o número veio do
   site, pelo Jean). As missões 16 e 17 foram acertadas no `sql/086`, no contato e na pessoa do CRM.
 - **O Projeto:** a instrução do "criar missão" lista as origens com a nova (`manuais/projeto.md`), e o 17 também.
-- **Ficou de fora:** quem escreve para o número dela sobre um negócio sem dizer que foi indicado só vira lead novo
-  quando a conversa fica marcada com o negócio (DEC-141).
+- **Ficou de fora:** um teto de avisos por hora (um robô no formulário do site geraria um aviso por envio) e o
+  "esquecer" que também limpa a fila do aviso; os dois ficam para quando houver volume.
 
 ## DEC-271 — A primeira mensagem em balões, e nenhum balão descartado no meio
 

@@ -124,17 +124,19 @@ cadastro, o pedido de demonstração, o mini teste, o chat do site, o formulári
 sobre a AVX ou o RXSync e a indicação), o aviso chega ao Jean na hora, uma vez por pessoa e marca a cada 24 horas, com
 a marca, o primeiro nome e o final do número, a empresa e a frase da pessoa (texto de terceiro), a entrada e a origem,
 e o que ela faz (se a entrada está ligada, ela já fala com a pessoa; se não, o Jean liga a entrada ou fala ele). O
-"parar tudo" não o para, porque ele não fala com a pessoa. Os dados da pessoa saem da fila quando o aviso sai.
+"parar tudo" não o para, porque ele não fala com a pessoa. Os dados da pessoa saem da fila só depois de o aviso sair;
+se o envio falhar, o lead volta em 10 minutos.
 
 ```mermaid
 flowchart TD
   A[o evento de lead chega ao 90] --> B[(ml.leads_novos, com a entrada ligada ou não)]
-  W[a conversa no número dela fica marcada com a AVX ou o RXSync] --> B
+  W[quem escreve ao número dela fala da AVX ou do RXSync, com ou sem indicação, e começou nas últimas 24 horas] --> B
   B --> C{já houve aviso dessa pessoa nessa marca em 24 horas?}
   C -- sim --> D[nada]
-  C -- não --> E[o 93, de minuto em minuto, antes dos outros eventos]
+  C -- não --> E[o 93, de minuto em minuto, depois dos outros eventos, reserva por 10 minutos]
   E --> F[o 30 manda ao WhatsApp do Jean]
-  E --> G[(os dados da pessoa saem da fila)]
+  F -- avisou --> G[(os dados da pessoa saem da fila)]
+  F -- falhou --> E
 ```
 
 **O registro técnico** é uma Issue por problema no `marialuisa-sistema`, com a etiqueta "registro técnico", aberta
