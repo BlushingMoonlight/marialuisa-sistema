@@ -134,12 +134,41 @@ chave (trava 71). O navegador nunca chama a Maria. O site do negócio grava prim
 fila de saída com reenvio. O contrato (as portas, a chave, o envelope, os tipos e as respostas) é a seção 8 do plano,
 e os workflows ficam na faixa 90 a 99, "API" ([`n8n/LEIA-ME.md`](../../n8n/LEIA-ME.md)).
 
+### 1.6 O conhecimento numa resposta (DEC-258)
+
+Com o `<marca>.conhecimento` ligado, cada resposta a uma conversa da marca segue estes passos. Desligado, a resposta
+segue como antes, sem nenhum deles.
+
+```mermaid
+flowchart TD
+  A[a mensagem da pessoa] --> B[(lê a marca e o papel do contato)]
+  B --> C{o conhecimento da marca está ligado e publicado?}
+  C -- não --> D[o pedido de antes]
+  C -- sim --> E[(lê o arquivo da marca: os preços da tabela no lugar dos marcadores, sem os modelos de mensagem)]
+  E --> F[o pedido: o manual do papel, o arquivo da marca, a conversa como texto de terceiro]
+  D --> G[a IA escreve]
+  F --> G
+  G --> H[a Revisora]
+  H --> I{a conferência de saída: preço, link, marcador, outra marca}
+  I -- passou --> J[(a fila)]
+  I -- segurou --> K[nada sai; o aviso ao Jean com o motivo]
+```
+
+- **O que vai à IA:** o manual do papel (nos papéis 2 e 3, o do negócio e o de vendas), o arquivo da marca, a
+  conversa e, da pessoa, só o primeiro nome, o tipo e o estado (trava 81). Nunca o arquivo de outra marca (trava 82).
+- **O que é gravado:** a resposta, como antes; quando o lead do papel 4 aceita, a passagem ao papel 2 ou 3
+  (`ml.passagens_de_papel`); o que a conferência segurou vai ao Jean pelo aviso, sem o texto.
+- **Na RXSync, o interessado quente** recebe o link oficial na hora e não pausa (DEC-252); com desconto, pagamento,
+  risco de bloqueio ou LGPD junto, continua indo ao Jean.
+- **Mensagens do Jean:** nenhuma; ele só liga o touch point ("liga rxsync.conhecimento") depois que o negócio publicar
+  o arquivo.
+
 ## 2. Onde cada parte entra
 
 | Parte | Entra no PR (seção 10 do plano) | Touch point |
 | --- | --- | --- |
 | A API, as marcas, as chaves, os eventos e os touch points | 3, concluído (DEC-256; o 94 entra no par com o negócio) | marca `teste` primeiro |
-| O conhecimento e o jeito por marca, os preços por marcador, a conferência de saída, os papéis separados | 4 | `<marca>.conhecimento` |
+| O conhecimento e o jeito por marca, os preços por marcador, a conferência de saída, os papéis separados | 4, concluído (DEC-258; a missão permanente por marca vai no 6) | `<marca>.conhecimento` |
 | Os avisos de negócio, a pergunta ao Jean, a mensagem retida, o registro técnico | 5 | — |
 | A retomada, a pessoa única por marca, a reunião por marca | 6 | `<marca>.retomada` |
 | A troca do número | 7 | `geral.trocar_numero` |
@@ -493,5 +522,5 @@ e os 15% só saem das regras gravadas, nunca da conversa da Maria (trava 85).
 
 ## Questões abertas para o Jean
 
-Nenhuma: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254. As regras finas do
+Nenhuma: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
 programa de indicação são confirmadas com o Jean no PR 17c.

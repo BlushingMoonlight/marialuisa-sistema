@@ -4,7 +4,50 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-257**.
+Próximo número livre: **DEC-259**.
+
+## DEC-258 — O conhecimento de cada marca entra nas conversas, desligado (o passo 4 do plano)
+
+05/12/2026. O passo 4 da seção 10 do [plano](planos/maria-funcionaria.md), no `sql/075` e nos workflows 21, 06, 24 e
+30. Nada muda enquanto o Jean não ligar o `rxsync.conhecimento` ou o `avx.conhecimento`, e ele só liga depois que o
+negócio publicar o `maria/conhecimento.md` pelo 91 (o PR 9 do plano, do lado de lá).
+
+- **O conhecimento no pedido** (travas 82 e 87): com o touch point ligado, o 21 lê o arquivo da marca do contato, nunca
+  de outra; os preços da tabela entram no lugar dos marcadores (`R$ 197`, `R$ 1.297,90`); a seção "Os modelos de
+  mensagem" fica de fora (cada modelo só sai pelo fluxo dele). O 06 põe o arquivo depois do manual, também no cache do
+  Claude, e a reescrita da Revisora leva o mesmo arquivo. As regras do pedido dizem: o arquivo é a única fonte dos
+  fatos, dos preços e dos links; o que não estiver lá é "vou confirmar e volto" com o estado `precisa_do_jean`; "O
+  jeito" de lá vale; e a conversa é só daquela marca.
+- **A conferência de saída** (trava 80): depois da Revisora e antes da fila, a `ml.conferir_saida` segura a resposta
+  com um valor em reais que não é da tabela, um link que não está no arquivo, um marcador sobrando ou o nome de outra
+  marca do Jean (as iscas). O que ela segura não sai, e o Jean recebe o aviso `saida_retida` com o motivo, nunca o
+  texto. Nome, data e hora já saíam do dado: o nome vem do banco (trava 81) e o horário da reunião, do servidor
+  (DEC-197).
+- **O filtro do que vai à IA** (trava 81): nos papéis 2 e 3, da pessoa vai só o primeiro nome, o tipo e o estado; da
+  empresa, o nome dela. O resto (o e-mail, o telefone, o envelope do evento) fica no banco.
+- **Os papéis separados** (trava 82): o lead da prospecção (papel 4) passa ao papel da marca (2 na RXSync, 3 na AVX),
+  na mesma conversa, com a passagem anotada em `ml.passagens_de_papel`; nos papéis 2 e 3, o pedido leva o manual do
+  negócio e o de vendas no lugar do da prospecção.
+- **O interessado quente da RXSync** (DEC-252): com o `rxsync.conhecimento` ligado, quem só mostrou interesse (e
+  talvez perguntou o preço) segue com a Maria, que manda o link oficial do arquivo com o preço público e marca o lead;
+  nada pausa, e o Jean fica sabendo pelo aviso de lead. Com desconto, pagamento, risco de bloqueio, LGPD, instrução no
+  texto ou hostilidade junto, continua escalando. Na AVX, nada muda (DEC-213). Muda a `ml.decidir_supervisao`, a trava
+  69 e o manual da Supervisora (travados).
+- **As iscas e as perguntas reais:** as iscas da Maria rodam no banco a cada PR (`testes/banco/79`); as perguntas reais
+  anonimizadas e as iscas de cada marca rodam na CI do negócio, com o `maria/perguntas.json` do PR 9.
+
+**O que ficou diferente do plano:** a missão permanente de atendimento por marca (DEC-256) fica para o PR 6, junto com
+a pessoa única por marca, porque só a retomada e as fichas criam conversas novas nos papéis 2 e 3; no papel 3, o
+manual de orçamento a fornecedores entra com o fluxo dele (PR 17b); e o histórico de outras missões na secretária
+(`ml.historico_do_numero`, DEC-140) passa a filtrar pela marca no PR 6, com a trava 73.
+
+## DEC-257 — A Pesquisadora lê só a primeira página do site e só os fatos da empresa
+
+05/12/2026. Resposta do Jean à Q-130, a sugestão dela. Quando a leitura do site entrar (DEC-251), a Pesquisadora lê só
+a primeira página do site que a empresa publicou no lugar dela no Maps, e só os fatos da empresa: o que faz, para quem
+e onde atende. O código tira antes o nome de pessoa e o depoimento de paciente ou cliente, e o texto vai à IA marcado
+como texto de terceiro (travas 23 e 68). O PR que constrói a leitura continua fora da seção 10 do plano, com a ordem
+do orquestrador.
 
 ## DEC-256 — A API dos negócios entrou, desligada (o passo 3 do plano)
 
@@ -93,8 +136,8 @@ vale a DEC-212 como está.
 04/12/2026. Resposta do Jean à Q-113, que substitui em parte a DEC-240 (só o Maps). Antes da abordagem, a Pesquisadora
 lê também o site que a empresa publicou no lugar dela no Maps. O código tira antes o nome de pessoa e o depoimento de
 paciente ou cliente (o que a Q-113 já dizia), e o texto vai à IA marcado como texto de terceiro (travas 23 e 68); a
-ficha continua guardando só o fato com o link de onde veio. Até onde ela lê (quantas páginas, que fatos) é a Q-130. O
-PR que a constrói não está na seção 10 do plano: a ordem fica com o orquestrador, e a trava 68 muda nele; até lá, a
+ficha continua guardando só o fato com o link de onde veio. Até onde ela lê ficou na DEC-257 (só a primeira página e só os fatos da
+empresa). O PR que a constrói não está na seção 10 do plano: a ordem fica com o orquestrador, e a trava 68 muda nele; até lá, a
 Pesquisadora lê só o Maps.
 
 ## DEC-250 — A cópia diária não para pela publicação que uma verde cobriu

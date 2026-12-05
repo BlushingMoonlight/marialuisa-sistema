@@ -14,12 +14,7 @@ Próximo número livre: **Q-131**.
 
 ## Em aberto
 
-### Q-130 — Até onde a Pesquisadora lê o site da empresa
-
-**De onde veio:** [`decisoes.md`](decisoes.md) (DEC-251). O Jean disse que ela lê o site antes da abordagem; não disse quanto.
-
-**Sugestão:** só a primeira página e só os fatos da empresa (o que faz, para quem, onde atende), com o nome de pessoa e o
-depoimento tirados pelo código. Menos texto de terceiro na IA e menos chance de injeção.
+Nenhuma.
 
 ## Respondidas
 
@@ -152,6 +147,7 @@ depoimento tirados pelo código. Menos texto de terceiro na IA e menos chance de
 - Q-127 → DEC-247 (o "pare" vale para todas as marcas)
 - Q-128 → DEC-247 (o Jean como operador)
 - Q-129 → DEC-249 (a clínica "parou de usar" depois de 14 dias sem conversa)
+- Q-130 → DEC-257 (a Pesquisadora lê só a primeira página do site e só os fatos da empresa)
 
 ## Fontes
 

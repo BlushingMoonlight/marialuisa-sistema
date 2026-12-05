@@ -456,7 +456,7 @@
         260
       ],
       "parameters": {
-        "jsCode": "// A reescrita (DEC-215): a Maria, com o mesmo pedido de antes, mais o que a Revisora apontou. Só o texto da resposta\n// muda; os campos e o estado da resposta de antes ficam.\nconst e = $('Receber a resposta').first().json;\nconst d = $('Decidir').first().json;\nlet p = {};\ntry { p = JSON.parse(e.pedido_maria || '{}'); } catch (x) { p = {}; }\nconst pedido = String(p.pedido || '') + '\\n\\nA RESPOSTA QUE VOCÊ ESCREVEU NÃO PODE SAIR ASSIM. Reescreva só o texto dela, corrigindo:\\n- ' +\n  (d.motivos || []).join('\\n- ') + '\\n\\nA resposta que não passou:\\n<<' + String(e.resposta || '') + '>>\\n' +\n  'Devolva só o JSON do esquema, com a resposta nova no campo resposta. Se não houver o que dizer sem quebrar as regras, devolva a resposta vazia: nada sai, e o Jean é avisado.';\nconst esquema = { type: 'object', additionalProperties: false, required: ['resposta'], properties: { resposta: { type: 'string' } } };\nreturn [{ json: { regras: String(p.regras || ''), manual: String(p.manual || ''), contexto: String(p.contexto || ''), pedido,\n  esquema: JSON.stringify(esquema), contato_id: String(e.contato_id || '') } }];"
+        "jsCode": "// A reescrita (DEC-215): a Maria, com o mesmo pedido de antes, mais o que a Revisora apontou. Só o texto da resposta\n// muda; os campos e o estado da resposta de antes ficam.\nconst e = $('Receber a resposta').first().json;\nconst d = $('Decidir').first().json;\nlet p = {};\ntry { p = JSON.parse(e.pedido_maria || '{}'); } catch (x) { p = {}; }\nconst pedido = String(p.pedido || '') + '\\n\\nA RESPOSTA QUE VOCÊ ESCREVEU NÃO PODE SAIR ASSIM. Reescreva só o texto dela, corrigindo:\\n- ' +\n  (d.motivos || []).join('\\n- ') + '\\n\\nA resposta que não passou:\\n<<' + String(e.resposta || '') + '>>\\n' +\n  'Devolva só o JSON do esquema, com a resposta nova no campo resposta. Se não houver o que dizer sem quebrar as regras, devolva a resposta vazia: nada sai, e o Jean é avisado.';\nconst esquema = { type: 'object', additionalProperties: false, required: ['resposta'], properties: { resposta: { type: 'string' } } };\nreturn [{ json: { regras: String(p.regras || ''), manual: String(p.manual || ''), conhecimento: String(p.conhecimento || ''), contexto: String(p.contexto || ''), pedido,\n  esquema: JSON.stringify(esquema), contato_id: String(e.contato_id || '') } }];"
       }
     },
     {
@@ -488,7 +488,8 @@
             "imagem_tipo": "",
             "imagens": "",
             "contato_id": "={{ $json.contato_id }}",
-            "papel": "maria"
+            "papel": "maria",
+            "conhecimento": "={{ $json.conhecimento }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -504,6 +505,15 @@
             {
               "id": "manual",
               "displayName": "manual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "conhecimento",
+              "displayName": "conhecimento",
               "required": false,
               "defaultMatch": false,
               "display": true,

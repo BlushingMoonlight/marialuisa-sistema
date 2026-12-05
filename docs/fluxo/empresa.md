@@ -164,8 +164,8 @@ flowchart TD
 ## 6. A escalada (DEC-212)
 
 O que vai ao WhatsApp do Jean na hora: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção que a
-Supervisora não resolveu (na RXSync, o interessado quente passa a receber o link oficial na hora, sem esperar o Jean,
-com o PR 4 do plano dos negócios, DEC-252; até lá, escala). Enquanto o Jean não responde, o contato fica pausado e
+Supervisora não resolveu (na RXSync, com o `rxsync.conhecimento` ligado, o interessado quente recebe o link oficial na hora, sem esperar o
+Jean e sem pausar, DEC-252 e DEC-258; desligado, escala). Enquanto o Jean não responde, o contato fica pausado e
 ninguém age. A resposta do Jean volta
 pela Maria, e só então o contato sai da pausa (DEC-227): pelo WhatsApp, a resposta dele à escalada vira uma ordem
 pendente com o "pode", como o "tira o material" (DEC-199), porque o 17 só lê (DEC-095); pelo Projeto, o comando
@@ -177,7 +177,8 @@ Como entrou (DEC-241):
   Supervisora só a exceção (preço, desconto ou pagamento, risco de bloqueio, hostilidade, interesse, instrução no texto
   do contato, mensagem longa ou com link). O pedido de LGPD vai ao Jean sem passar pela IA.
 - A resposta dela é conferida pelo código: fora das 3 saídas, escalar; o interessado quente, a LGPD, o risco de
-  bloqueio e o desconto ou o pagamento sempre escalam.
+  bloqueio e o desconto ou o pagamento sempre escalam (na RXSync com o conhecimento ligado, o interessado quente sem
+  nada disso junto segue com o link, DEC-252).
 - Pausar e escalar pausam o contato, tiram da fila o que ia a ele e avisam o Jean na hora, com o número da escalada
   ("libera a escalada 4, diga que eu ligo amanhã"). A orientação dele vai à Maria uma vez, e a mensagem liberada não
   volta à Supervisora.
