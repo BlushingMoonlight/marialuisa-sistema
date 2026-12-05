@@ -357,9 +357,16 @@ Maria (`sql/094`, construído e desligado até o Jean ligar o `rxsync.chat`):
 - se ela não sabe, sai uma apresentação fixa ("Oi, aqui é a Maria, da RXSync, sobre a sua dúvida no chat do site.") com
   a espera curta da lista fixa (ou uma espera fixa, se já saiu uma no dia), nunca nada; a resposta à dúvida depende do
   Jean, que já tem a frase pelo aviso do lead novo;
-- a dúvida sai da vez quando ela acaba; depois, fica só o que a Maria respondeu na conversa;
+- quando ela respondeu, a dúvida sai da vez, e fica só o que a Maria respondeu na conversa. Quando ela não sabia, a
+  dúvida fica até 7 dias (`sql/096`, DEC-287). Se a pessoa responde no WhatsApp, o 21 recebe a dúvida no modo de
+  sempre, para entender do que ela fala: se a conversa ainda não trouxe a resposta, responde pelo conhecimento ou segue
+  a pergunta que ela não sabe. A dúvida sai antes dos 7 dias com a apresentação descartada, sem nada saído no prazo,
+  com a vez parada ou quando a pessoa sai, é esquecida ou apagada;
 - o "parar tudo", o número fora, o bloqueio, a lista do não, as pausas, a resposta da pessoa no WhatsApp, algo dela na
-  fila e o touch point desligado seguram tudo; se o 21 falhar, a falha do 93 avisa o Jean (a vez é uma só).
+  fila e o touch point desligado seguram tudo;
+- se o 21 falhar, a falha do 93 avisa o Jean, e a vez volta 10 minutos depois, até 2 vezes, no mesmo 1 dia, pedindo
+  desculpa pela demora (DEC-287). Ela não volta com a resposta da pessoa, com outra vez do site aberta, com algo já
+  saído ou com o touch point desligado.
 
 ### 3.4 A pergunta que ela não sabe e a resposta do Jean
 

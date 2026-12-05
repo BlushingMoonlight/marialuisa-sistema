@@ -4,7 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-287**.
+Próximo número livre: **DEC-288**.
+
+## DEC-287 — O chat do site do RXSync: a vez que falhou volta, e a dúvida que ela não sabia fica
+
+05/12/2026. Pedido do orquestrador: a fila que falta para a Maria ficar completa, no "ficou para depois" da DEC-284.
+No fluxo da seção 3.3 de [`docs/fluxo/negocios.md`](fluxo/negocios.md), com o `sql/096`. Só do lado da Maria: o
+RXSync não muda, e o `rxsync.chat` continua desligado até o Jean ligar.
+
+- **A vez que falhou volta:** se o 21 falha (a IA fora, o tempo acabou, a resposta longa demais), nada entra na fila e
+  a dúvida fica na vez. Dez minutos depois, a `ml.chats_a_fazer` reabre a vez e o 93 chama o 21 de novo. São até 2
+  voltas, dentro do mesmo 1 dia da pergunta, e a resposta pede desculpa pela demora.
+- **A vez não volta** com a resposta da pessoa no WhatsApp, com outra vez do site dela aberta, com o `rxsync.chat`
+  desligado, com algo já saído com a hora do pedido ou com o "parar tudo".
+- **Cada falha continua avisando o Jean** (a falha do 93, que vai ao 01); a volta não manda outro aviso.
+- **A dúvida que ela não sabia fica:** quando ela marca o `precisa_do_jean`, sai a apresentação fixa, e a dúvida fica
+  na vez por até 7 dias. Quando a pessoa responde no WhatsApp, o 21, no modo de sempre, recebe a dúvida
+  (`ml.duvida_do_chat`) no mesmo bloco de texto de terceiro (trava 23) e a regra de usá-la só para entender o assunto:
+  - se a conversa já trouxe a resposta, segue a conversa;
+  - se não trouxe e a resposta está no conhecimento ou no manual, responde;
+  - se não está, segue a pergunta que ela não sabe, sem inventar e sem se apresentar de novo.
+- **Sem isso,** a apresentação fixa não diz qual era a dúvida, e a Maria não saberia do que a pessoa fala.
+- **A dúvida guardada o mínimo:** quando ela respondeu, a dúvida sai na hora, como antes (a resposta já está na
+  conversa). Quando ela não sabia, a dúvida sai em 7 dias, ou antes:
+  - quando a apresentação foi descartada;
+  - quando nada saiu no prazo de 1 dia;
+  - quando a vez para;
+  - quando a pessoa sai, é esquecida ou apagada.
+
+Completa a DEC-284 (a dúvida "sai quando a vez acaba" passa a ter essa exceção).
 
 ## DEC-286 — O painel de TV: o protótipo 2, em 3D, com o fluxo ao vivo e os gráficos
 
