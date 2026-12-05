@@ -73,11 +73,11 @@ de fundo parado; os rótulos da cena, numa amostra a cada 3 s, por 60 s.
 | Blocos fora das 24 colunas | nenhum | nenhum |
 | Texto ou desenho passando da área de dentro do bloco | 9 (as frentes, 12 px na margem de baixo; os rótulos das horas, 3 px) | nenhum |
 | Texto cortado | nenhum | nenhum |
-| Topo dos números do alto | 3 alturas (49, 54 e 55 px) | uma só (55 px) |
+| Topo dos números do alto | 3 alturas (49, 54 e 55 px) | uma só (55 px); o "esperam você", com o número maior (72 px) numa fileira própria, fica em 60 px |
 | Topo dos rótulos do alto | 3 alturas (105, 111 e 112 px) | uma só (111 px) |
 | Topo dos títulos na mesma fileira | igual | igual |
 | Tamanhos de letra | 72, 48, 36, 28 e 22 px | 72, 48, 36, 28 e 22 px |
-| Rótulos da cena encostando um no outro | em 10 de 20 amostras | em 1 de 20 (3 px, um rótulo passando) |
+| Rótulos da cena encostando um no outro | em 10 de 20 amostras | em 1 de 20, por poucos px (um rótulo passando; varia com o tempo) |
 | Rótulos da cena fora da área do desenho (ou a menos de 8 px da borda) | em 11 de 20 amostras | nenhum |
 
 ## Questões abertas para o Jean
