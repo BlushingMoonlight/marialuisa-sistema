@@ -1,6 +1,6 @@
 # Fluxo: o painel de TV
 
-O fluxo do painel de TV da Maria Luísa (DEC-219, DEC-220, DEC-268, DEC-281; travas 70 e 94): quem olha, o que precisa
+O fluxo do painel de TV da Maria Luísa (DEC-219, DEC-220, DEC-268, DEC-281, DEC-286; travas 70 e 94): quem olha, o que precisa
 saber, em que ordem, de onde vem cada número e como a TV entra. É o passo 1 do método do ADR 0004 do `saas-standards`
 (o fluxo antes da pesquisa, do protótipo e do código). Sem visual: o desenho está na pesquisa
 ([`docs/design/painel/pesquisa.md`](../design/painel/pesquisa.md)) e no protótipo
@@ -13,34 +13,47 @@ saber, em que ordem, de onde vem cada número e como a TV entra. É o passo 1 do
   sala também vê: por isso, nada de texto de conversa, nome nem número de telefone (trava 70).
 - **O que precisa, nesta ordem:**
   1. **Se alguma coisa espera por ele.** É a única coisa que pede ação; o resto é para saber.
-  2. **Se a empresa está trabalhando agora**, e quem: os 6 papéis (a Diretora, a Supervisora, a Pesquisadora, a
-     Maria, a Revisora e a Analista) e o que cada um fez hoje.
-  3. **Como vai cada negócio** (a RXSync, a AVX): o dia de hoje e os últimos 30 dias.
-  4. **Se a verba está no prumo:** o gasto do mês contra a verba da cerca.
+  2. **Se a empresa está trabalhando agora**, e como: os 6 papéis (a Diretora, a Supervisora, a Pesquisadora, a
+     Maria, a Revisora e a Analista), o que cada um está fazendo agora e as passagens de um para o outro enquanto
+     acontecem (de onde sai, para onde vai, a cadeia inteira), sem o conteúdo (DEC-286).
+  3. **Como vai cada negócio** (a RXSync, a AVX): o dia de hoje, os 30 dias e o caminho de abordado a resultado.
+  4. **Como vai cada frente contra a meta:** a meta, quem a pôs e onde está.
+  5. **Se a verba está no prumo:** o gasto do mês contra a verba da cerca e o teto do dia.
 - **Onde é o lugar natural:** a TV só mostra. Agir é no Projeto ou no WhatsApp, como sempre (o painel nunca manda
   comando, não muda nada da Maria e não lê conversa, DEC-219).
 
 ## 2. Toques
 
-**Nenhum** no uso do dia a dia: a TV fica ligada e o número muda sozinho. A única vez em que o Jean faz algo é para
+**Nenhum** no uso do dia a dia: a TV fica ligada, e o número e a cena mudam sozinhos. A única vez em que o Jean faz algo é para
 **a TV entrar**, uma vez por aparelho (seção 4): 1 pedido do código e 1 código digitado no notebook. Depois, o aparelho
 fica lembrado por até 90 dias, e a TV renova a entrada sozinha.
 
 ## 3. O que a TV mostra, e de onde vem
 
-Tudo sai de uma leitura só, de minuto em minuto, pela porta do painel no banco (a `ml.painel_pedido`, pelo 84,
-DEC-282), que junta só números.
+Tudo sai de uma leitura só, a cada 15 segundos, pela porta do painel no banco (a `ml.painel_pedido`, pelo 84,
+DEC-282), que junta só números e tipos de uma lista fixa (trava 70). A cena mostra as passagens desses 15 segundos na
+ordem e no ritmo em que aconteceram, com até 15 segundos de atraso (DEC-286).
 
 | Ordem | O que | De onde | Detalhe |
 | --- | --- | --- | --- |
 | 1 | Esperam você | a soma de: as conversas escaladas que esperam o Jean (`esperam_o_jean` da `ml.totais_do_painel()`), os lotes a aprovar, o plano da Diretora a decidir e as frentes freadas, que só ele retoma | um número só, com a conta por tipo embaixo; zero também aparece, para dizer que nada espera por ele |
-| 2 | A empresa agora | a cerca (sem cerca, ligada ou pausada), as frentes ativas e as freadas e, por papel, os passos e os contatos de hoje (`funcoes.<papel>`) e os passos da última hora, contados no diário de bordo | cada papel em um de 3 estados: trabalhando (passo na última hora), trabalhou hoje, parado hoje |
-| 3 | Cada negócio | 4 números: os abordados hoje (`hoje.abordados`), os leads dos últimos 30 dias (`leads_30_dias`, somados), as reuniões dos próximos 7 dias (`reunioes_proximos_7_dias`) e, na RXSync, as clínicas em acompanhamento (`clinicas`, somadas), na AVX, os pedidos de orçamento dos 30 dias | só a RXSync e a AVX; a marca de teste e a do Jean ficam de fora |
-| 4 | A verba | o gasto do mês da empresa (`ml.gasto_da_empresa()`) contra a verba do mês da cerca | em reais, sem centavos |
-| 5 | A hora | a hora da leitura | se a leitura falhar, fica o último número e a hora dele, e um aviso de que está sem dado novo |
+| 2 | Os indicadores do alto | os passos da última hora e de cada um dos 60 minutos (o diário de bordo), os abordados de hoje e os de ontem, os leads dos 30 dias e os dos 30 anteriores, as reuniões dos próximos 7 dias, o gasto de hoje contra o teto do dia da cerca | cada um com a comparação, quando há |
+| 3 | A empresa agora | a cerca (sem cerca, ligada ou pausada) e as frentes ativas; por papel, os passos de hoje e o que está fazendo agora; as passagens dos últimos 15 segundos e o total de hoje de cada ligação | o que está fazendo é o tipo do último passo do papel nos últimos 2 minutos, numa lista fixa ("buscando empresas", "conferindo uma mensagem", "lendo uma resposta", "esperando"); a passagem é só "de quem", "para quem", o tipo e há quantos segundos |
+| 4 | Cada negócio | 4 números: os abordados hoje (`hoje.abordados`), os leads dos últimos 30 dias (`leads_30_dias`, somados), as reuniões dos próximos 7 dias (`reunioes_proximos_7_dias`) e, na RXSync, as clínicas em acompanhamento (`clinicas`, somadas), na AVX, os pedidos de orçamento dos 30 dias; os abordados de cada um dos 30 dias; o funil dos 30 dias (abordados, responderam, leads e o resultado do negócio, DEC-207) | só a RXSync e a AVX; a marca de teste e a do Jean ficam de fora |
+| 5 | As frentes | por frente: o número, o negócio, o estado (ativa ou freada), os contatos da amostra de agora contra a amostra mínima (`ml.cerca.amostra_minima`), os resultados dessa amostra contra a meta (`ml.cerca.resultados_meta`), quem pôs a meta (o Jean, na cerca, ou a Diretora, no plano aprovado) e a data | sem o nicho e sem a cidade |
+| 6 | Os passos por hora | os passos de cada papel em cada hora de hoje (o diário de bordo) | só a contagem |
+| 7 | A verba | o gasto de cada dia do mês (`ml.gasto_da_empresa()`) contra a verba do mês da cerca | em reais, sem centavos; a projeção é a conta da página, no ritmo do mês até hoje |
+| 8 | A hora | a hora da leitura | se a leitura falhar, fica o último número e a hora dele, e um aviso de que está sem dado novo; as passagens param |
+
+**As passagens na cena.** Os nós são os 6 papéis e 3 de fora: o Jean, a internet (a busca da Pesquisadora) e "os
+contatos", todos juntos, sem distinguir um contato do outro. Cada linha do diário de bordo dos últimos 15 segundos vira
+uma passagem: o `de_quem` e o `para_quem` (o contato vira "os contatos"; a busca vira "a internet"), a `operacao` como
+tipo e há quantos segundos foi. Uma passagem que o diário não registra não aparece: a cena mostra o que aconteceu, não
+o que deveria acontecer.
 
 Fora do painel, sempre: texto de mensagem, nome de pessoa ou de empresa, telefone, o apelido do contato, o nicho e a
-cidade da frente, a causa da Analista, a frase da Diretora e qualquer coisa que não seja número (trava 70). As
+cidade da frente, a causa da Analista, a frase da Diretora e qualquer coisa que não seja número ou um tipo da lista fixa
+(trava 70). As
 propostas da Analista ao Jean não entram no "esperam você": viram PR, não pedem resposta na hora. As mensagens retidas
 e as perguntas que ela não sabia chegam ao WhatsApp do Jean na hora, como hoje.
 
@@ -52,7 +65,7 @@ pelo WhatsApp dele:
 ```mermaid
 flowchart TD
   A["TV abre a página"] --> B{"Tem sessão ou aparelho lembrado?"}
-  B -->|sessão valendo| L["Leitura de minuto em minuto"]
+  B -->|sessão valendo| L["Leitura a cada 15 segundos"]
   B -->|aparelho lembrado| R["Renova a sessão; a lembrança muda a cada uso"]
   R --> L
   B -->|nenhum| P["Jean pede o código no notebook"]
@@ -94,18 +107,19 @@ flowchart TD
 | pedir o código | o pedido da página | o código no WhatsApp do Jean (pelo 25); a página recebe só "ok" | o touch point, os limites | `ml.painel_codigos` (só o SHA-256) |
 | entrar | o código | a sessão e a lembrança (só na resposta) | `ml.painel_codigos` | `ml.painel_sessoes`, `ml.painel_aparelhos` (só o SHA-256) |
 | renovar | a lembrança | a sessão nova e a lembrança nova | `ml.painel_aparelhos` | `ml.painel_sessoes`, `ml.painel_aparelhos` |
-| ler | a sessão | os números da seção 3 | `ml.totais_do_painel()`, a cerca, as frentes, os lotes, os planos, o diário, o gasto | nada (a limpeza do que venceu fica nos outros passos) |
+| ler (a cada 15 segundos) | a sessão | os números, os tipos e as passagens da seção 3 | `ml.totais_do_painel()`, a cerca, as frentes, os lotes, os planos, o diário, o gasto | nada (a limpeza do que venceu fica nos outros passos) |
 
 O usuário do banco do painel é o `ml_painel`, que só executa a porta do painel e a função dos totais (trava 70); ele não
 lê tabela nenhuma, e a entrada grava só nas 3 tabelas do painel (trava 94).
 
 ## 6. As travas
 
-- **Trava 70:** só números, por uma porta própria; o repositório público não guarda dado nenhum.
+- **Trava 70:** só números e tipos de uma lista fixa, por uma porta própria; o repositório público não guarda dado
+  nenhum.
 - **Trava 94:** a entrada da TV (o código só ao Jean, os limites, só o SHA-256, um aparelho por vez).
 - **DEC-061:** o código só vai ao número do Jean.
 
 ## Questões abertas para o Jean
 
-- Q-133: o Jean aprova o protótipo do painel (`docs/design/painel/`)? Até a aprovação, a página não é construída
+- Q-134: o Jean aprova o protótipo 2 do painel (`docs/design/painel/`)? Até a aprovação, a página não é construída
   (ADR 0004).

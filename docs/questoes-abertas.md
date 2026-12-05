@@ -11,17 +11,20 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-134**.
+Próximo número livre: **Q-135**.
 
 ## Em aberto
 
-### Q-133 — O protótipo do painel de TV está aprovado?
+### Q-134 — O protótipo 2 do painel de TV está aprovado?
 
-**De onde veio:** a DEC-281. O ADR 0004 pede a aprovação do protótipo antes do código da página. O protótipo e as
-fotos estão em [`docs/design/painel/`](design/painel/LEIA-ME.md), com dados inventados.
+**De onde veio:** a DEC-286. O Jean não aprovou o primeiro protótipo (Q-133) e pediu uma cena 3D, o fluxo entre os
+agentes ao vivo, o que cada um faz agora, gráficos e as metas de cada frente. O protótipo 2 e as fotos estão em
+[`docs/design/painel/`](design/painel/LEIA-ME.md), com dados inventados; o link da prancheta, que mostra o movimento,
+vai na descrição do PR.
 
-**Sugestão:** aprovar como está, ou dizer o que mudar (a ordem, os números de cada negócio, o movimento); a página no
-`marialuisa-painel` é construída depois, com o mesmo desenho.
+**Sugestão:** aprovar, ou dizer o que mudar (o que sai, o que entra, o tamanho da cena, a velocidade do giro). Depois da
+aprovação vêm a leitura nova no banco e no n8n (os tipos, as passagens, as séries e as frentes) e a página no
+`marialuisa-painel`, com o mesmo desenho.
 
 ### Q-132 — Ligar o aviso de IA na primeira mensagem?
 
@@ -175,6 +178,7 @@ hora, num PR só de testes. A outra saída é o 23h59 valer como "até o fim do 
 - Q-128 → DEC-247 (o Jean como operador)
 - Q-129 → DEC-249 (a clínica "parou de usar" depois de 14 dias sem conversa)
 - Q-130 → DEC-257 (a Pesquisadora lê só a primeira página do site e só os fatos da empresa)
+- Q-133 → DEC-286 (o primeiro protótipo do painel não foi aprovado; veio o protótipo 2)
 
 ## Fontes
 

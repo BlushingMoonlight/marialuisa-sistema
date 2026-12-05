@@ -4,7 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-286**.
+Próximo número livre: **DEC-287**.
+
+## DEC-286 — O painel de TV: o protótipo 2, em 3D, com o fluxo ao vivo e os gráficos
+
+05/12/2026. Resposta do Jean à Q-133, trazida pelo orquestrador: o primeiro protótipo não foi aprovado ("muito simples,
+feinho"). Substitui em parte a DEC-281 (o desenho do primeiro protótipo: o andar em 3D só de CSS, sem gráficos, a
+leitura de minuto em minuto). O fluxo, a pesquisa e o protótipo 2 estão em [`docs/fluxo/painel.md`](fluxo/painel.md) e
+[`docs/design/painel/`](design/painel/LEIA-ME.md), com dados inventados.
+
+- **Uma cena 3D, girando sozinha e se mexendo o tempo todo:** os 6 papéis e o que fica fora (o Jean, a internet e os
+  contatos, juntos), em Three.js. Cada passagem do diário de bordo vira um ponto de luz que anda de quem mandou até quem
+  recebeu, a cadeia inteira, sem o conteúdo.
+- **O que cada papel faz agora:** o tipo do último passo, numa lista fixa ("buscando empresas", "conferindo uma
+  mensagem", "esperando"), sem nome de contato nem dado de terceiro.
+- **Gráficos, além dos números:** colunas, linha, área, funil, barras de meta e um medidor, nunca pizza. As metas de
+  cada frente aparecem com a meta, quem a pôs e onde está.
+- **A leitura a cada 15 segundos,** com as passagens desse intervalo no ritmo em que aconteceram.
+- **A trava 70 cresce:** além dos totais, a leitura devolve tipos de uma lista fixa e as passagens (de quem, para quem,
+  o tipo, há quantos segundos), com os contatos juntos, sem distinguir um do outro. Sem nicho, cidade, apelido ou texto.
+- **A ordem:** a leitura nova (no banco e no n8n) e a página no `marialuisa-painel` vêm depois de o Jean aprovar o
+  protótipo 2 (Q-134). Na página, o Three.js vai copiado para dentro do repositório, numa versão fixa.
 
 ## DEC-285 — Os ajustes antes de a primeira marca ligar
 
@@ -149,6 +169,8 @@ fluxo da DEC-281 (`docs/fluxo/painel.md`), nas travas 70 e 94.
 
 
 ## DEC-281 — O painel de TV: o fluxo, a pesquisa e o protótipo antes da página
+
+Substituída em parte pela DEC-286 (o desenho do protótipo e a leitura de minuto em minuto).
 
 05/12/2026. O PR 9 da seção 11 do `docs/fluxo/empresa.md`, pedido do orquestrador. Aplica a DEC-219, a DEC-220, a
 DEC-223 e a DEC-268 pelo método do ADR 0004 do `saas-standards` (o fluxo, a pesquisa e o protótipo, e só então o

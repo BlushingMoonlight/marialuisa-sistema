@@ -4,84 +4,122 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel de TV, protótipo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Painel de TV 3D</title>
 <style>
-/* VOICE trabalho: um quadro de parede, calmo, lido de longe
-   IDEA a planta de um escritório visto de cima, com as 6 salas dos papéis acesas quando alguém trabalha
-   PICTURE o andar em 3D (só CSS) no meio da TV, girando devagar
-   COLOUR fundo verde-noite, texto claro, verde de trabalho, coral só no "esperam você"
-   TYPE a fonte do sistema, 5 tamanhos em altura da TV
-   LAYOUT TV 16:9: à esquerda o que espera e o andar; à direita os negócios; embaixo a verba e a hora */
+/* VOICE trabalho: uma sala de controle, lida de longe, viva o tempo todo
+   IDEA o mapa de serviços de um sistema de agentes (cada passagem vira uma partícula na hora) com o quadro de indicadores em volta
+   PICTURE a cena 3D da empresa no meio da TV: os 6 papéis e o que fica fora (o Jean, a internet, os contatos), girando, com as partículas andando nas ligações
+   COLOUR fundo noite azulado; uma cor por papel (sempre com o nome escrito); números claros; vermelho só no "esperam você"
+   TYPE a fonte do sistema, 5 tamanhos pela altura da TV, números tabulares
+   LAYOUT TV 16:9: os indicadores no alto; a cena à esquerda e os dois negócios à direita; as frentes, os passos por hora e a verba embaixo */
 :root{
-  --fundo:#0e1714;--fundo-2:#15211d;--piso:#1c2b26;--parede:#24372f;
-  --texto:#e8eee9;--texto-2:#9fb0a8;--linha:rgba(232,238,233,.12);
-  --trabalho:#5fd0a0;--parado:#3a4d46;--alerta:#ff6f4f;
-  --prancheta:#e9ece8;--prancheta-texto:#18201d;
-  --t1:11cqh;--t2:6cqh;--t3:3.6cqh;--t4:2.8cqh;--t5:2.2cqh;
-  --lento:cubic-bezier(.4,0,.2,1);
+  --fundo:#0b0f17;--painel:#111826;--linha:rgba(232,237,245,.09);--texto:#e8edf5;--texto-2:#9aa6b8;--neutro:#3b4a63;--neutro-2:#5d6f8d;
+  --diretora:#338ced;--supervisora:#e76624;--pesquisadora:#00a888;--maria:#d28e05;--revisora:#e24d8b;--analista:#0aac23;
+  --alerta:#dc3c3d;--bom:#0aac23;--atencao:#f18a59;--verba:#6aabf1;
+  --t1:7.4cqh;--t2:4.4cqh;--t3:2.9cqh;--t4:2.4cqh;--t5:2.05cqh;
+  --prancheta:#e9ecf1;--prancheta-texto:#141a24;
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--prancheta);color:var(--prancheta-texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px max(5vw,16px)}
-h1{font-size:28px;margin:0 0 4px}
-.nota{margin:0 0 16px;color:#4a5651}
+body{background:var(--prancheta);color:var(--prancheta-texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));overflow-x:clip}
+h1{font-size:28px;margin:0 0 4px;line-height:1.1}
+.nota{margin:0 0 16px;color:#4a5566;max-width:75ch}
 .estados{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.estados a{padding:10px 14px;border:1px solid #9aa59f;border-radius:8px;color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.estados a{padding:10px 14px;border:1px solid #9aa3b2;border-radius:8px;color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .estados a[aria-current=true]{background:var(--prancheta-texto);color:var(--prancheta)}
-.tv{container-type:size;aspect-ratio:16/9;width:100%;max-width:1600px;background:var(--fundo);color:var(--texto);border-radius:10px;overflow:hidden;position:relative;border:10px solid #050807}
-.cena-tv{position:absolute;inset:0;display:grid;grid-template-columns:62fr 38fr;grid-template-rows:1fr auto;gap:0 3cqw;padding:5cqh 4cqw;animation:desliza 600s steps(10) infinite}
-@keyframes desliza{0%{transform:translate(0,0)}25%{transform:translate(.4cqw,.3cqh)}50%{transform:translate(0,.6cqh)}75%{transform:translate(-.4cqw,.3cqh)}100%{transform:translate(0,0)}}
-.esquerda{display:grid;grid-template-rows:auto 1fr}
-.espera{display:flex;align-items:baseline;gap:2cqw}
-.espera b{font-size:var(--t1);line-height:1;font-weight:700;color:var(--alerta);font-variant-numeric:tabular-nums}
-.espera span{font-size:var(--t3);color:var(--texto)}
-.espera small{display:block;font-size:var(--t5);color:var(--texto-2)}
-.nada .espera b{color:var(--texto-2)}
-.andar{position:relative;perspective:140cqh;display:grid;place-items:center}
-.piso{display:grid;grid-template-columns:repeat(3,22cqh);grid-template-rows:repeat(2,22cqh);gap:2.4cqh;padding:2.4cqh;background:var(--piso);border-radius:1cqh;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-38deg);animation:gira 90s var(--lento) infinite alternate;box-shadow:0 0 0 .4cqh var(--parede)}
-@keyframes gira{from{transform:rotateX(56deg) rotateZ(-44deg)}to{transform:rotateX(56deg) rotateZ(-32deg)}}
-.sala{position:relative;background:var(--parado);border-radius:.6cqh;transform-style:preserve-3d;transform:translateZ(1.5cqh);box-shadow:.5cqh .5cqh 0 #1a2621,1cqh 1cqh 0 #172420,1.5cqh 1.5cqh 0 #14201c}
-.sala.ativa{background:var(--trabalho);animation:pulsa 4s ease-in-out infinite}
-.sala.hoje{background:#2f6b55}
-@keyframes pulsa{50%{filter:brightness(1.25)}}
-.rotulo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotateZ(38deg) rotateX(-56deg) translateY(-6cqh);text-align:center;white-space:nowrap;color:var(--texto);font-size:var(--t5);line-height:1.2;text-shadow:0 0 .6cqh var(--fundo),0 0 .6cqh var(--fundo)}
-.rotulo b{display:block;font-size:var(--t4)}
-.direita{display:grid;align-content:start;gap:4cqh;border-left:1px solid var(--linha);padding-left:3cqw}
-.empresa{font-size:var(--t4);color:var(--texto-2)}
-.empresa b{color:var(--trabalho);font-weight:600}
-.negocio h2{font-size:var(--t3);margin:0 0 1.5cqh;font-weight:600}
-.numeros{display:grid;grid-template-columns:1fr 1fr;gap:1.5cqh 2cqw}
-.numeros div{font-size:var(--t5);color:var(--texto-2)}
-.numeros b{display:block;font-size:var(--t2);line-height:1.05;color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
-.rodape{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:end;gap:3cqw;padding-top:3cqh;border-top:1px solid var(--linha);margin-top:3cqh}
-.verba{font-size:var(--t5);color:var(--texto-2)}
-.verba strong{font-size:var(--t4);color:var(--texto);font-weight:600}
-.barra{height:1.2cqh;background:var(--parado);border-radius:1cqh;margin-top:1cqh;overflow:hidden}
-.barra i{display:block;height:100%;width:58%;background:var(--trabalho)}
-.hora{font-size:var(--t3);text-align:right;font-variant-numeric:tabular-nums}
-.hora small{display:block;font-size:var(--t5);color:var(--texto-2)}
-.semrede .cena-tv{opacity:.55}
-.semrede .hora small{color:var(--alerta);opacity:1}
-.entrada{position:absolute;inset:0;display:none;place-items:center;background:var(--fundo)}
+.legenda{margin-top:16px;color:#4a5566;max-width:75ch}
+.tv{container-type:size;aspect-ratio:16/9;width:100%;max-width:1920px;background:var(--fundo);color:var(--texto);border-radius:10px;overflow:hidden;position:relative;border:10px solid #04060a;font-variant-numeric:tabular-nums}
+.quadro{position:absolute;inset:0;display:grid;grid-template-columns:52fr 46fr;grid-template-rows:11cqh 1fr 27.5cqh;gap:1.3cqh 1.1cqw;padding:2cqh 1.6cqw;animation:desliza 600s steps(12) infinite}
+@keyframes desliza{0%,100%{transform:translate(0,0)}25%{transform:translate(.25cqw,.3cqh)}50%{transform:translate(0,.5cqh)}75%{transform:translate(-.25cqw,.3cqh)}}
+.caixa{background:var(--painel);border:1px solid var(--linha);border-radius:1cqh;padding:1.2cqh 1cqw;display:flex;flex-direction:column;overflow:hidden}
+.caixa h2{font-size:var(--t4);font-weight:600;margin:0 0 .8cqh;line-height:1.15;display:flex;justify-content:space-between;gap:1cqw}
+.caixa h2 small{font-size:var(--t5);font-weight:400;color:var(--texto-2)}
+.topo{grid-column:1/-1;display:grid;grid-template-columns:22fr 14fr 12fr 12fr 11fr 15fr 13fr;gap:1cqw}
+.kpi{background:var(--painel);border:1px solid var(--linha);border-radius:1cqh;padding:.8cqh 1cqw;display:flex;flex-direction:column;justify-content:center;gap:.4cqh;position:relative;white-space:nowrap}
+.kpi b{font-size:5.6cqh;line-height:1;font-weight:700}
+.kpi .linha{display:flex;align-items:center;gap:.8cqw}
+.kpi span{font-size:var(--t5);color:var(--texto-2);line-height:1.15}
+.kpi.espera{flex-direction:row;align-items:center;gap:1.2cqw;border-color:color-mix(in srgb,var(--alerta) 55%,transparent);background:color-mix(in srgb,var(--alerta) 12%,var(--painel))}
+.kpi.espera b{font-size:var(--t1);color:#ff6b6b}
+.kpi.espera strong{display:block;font-size:var(--t3);font-weight:600;color:var(--texto)}
+.nada .kpi.espera{border-color:var(--linha);background:var(--painel)}
+.nada .kpi.espera b{color:var(--texto-2)}
+.kpi .spark{height:4cqh;flex:1 1 auto}
+.kpi.medidor{flex-direction:row;align-items:center;gap:.6cqw}
+.kpi.medidor svg{height:7.4cqh;width:auto;flex:none}
+.kpi.hora{align-items:flex-end;text-align:right;background:transparent;border-color:transparent}
+.kpi.hora b{font-size:var(--t2)}
+.semrede .kpi.hora span{color:var(--atencao)}
+.cena{position:relative;padding:0;background:radial-gradient(120% 90% at 50% 60%,#14203a 0%,#0d1422 55%,#0b0f17 100%)}
+.cena canvas{position:absolute;left:0;right:0;bottom:0;top:5cqh;width:100%;height:calc(100% - 5cqh);display:block}
+.cena .cab{position:absolute;left:1cqw;top:1.2cqh;right:1cqw;display:flex;justify-content:space-between;gap:1cqw;z-index:2;font-size:var(--t4);font-weight:600}
+.cena .cab small{font-size:var(--t5);font-weight:400;color:var(--texto-2)}
+.cerca{white-space:nowrap;align-self:flex-start;display:inline-flex;align-items:center;gap:.5cqw;font-size:var(--t5);font-weight:600;padding:.4cqh .7cqw;border-radius:2cqh;background:rgba(10,172,35,.15);color:#6fe08a;border:1px solid rgba(10,172,35,.45)}
+.cerca::before{content:"";width:1.1cqh;height:1.1cqh;border-radius:50%;background:currentColor}
+.rotulos{position:absolute;left:0;right:0;bottom:0;top:5cqh;pointer-events:none;z-index:1}
+.rot{position:absolute;transform:translate(-50%,0);text-align:center;white-space:nowrap;line-height:1.15;text-shadow:0 0 .8cqh #0b0f17,0 0 .8cqh #0b0f17,0 0 .4cqh #0b0f17}
+.rot b{display:block;font-size:var(--t4);font-weight:600}
+.rot b i{display:inline-block;width:1.2cqh;height:1.2cqh;border-radius:50%;margin-right:.4cqw;vertical-align:.1cqh}
+.rot span{display:block;font-size:var(--t5);color:var(--texto)}
+.rot.fora span{color:var(--texto-2)}
+.rot em{display:block;font-style:normal;font-size:var(--t5);color:var(--texto-2)}
+.rot.fora b{color:var(--texto-2)}
+.semdesenho{position:absolute;inset:0;display:none;place-items:center;font-size:var(--t3);color:var(--texto-2)}
+.negocios{display:grid;grid-template-columns:1fr 1fr;gap:1cqw}
+.nums{display:grid;gap:.3cqh;margin-bottom:.9cqh}
+.nums div{display:grid;grid-template-columns:5.2cqw 1fr auto;align-items:baseline;font-size:var(--t5);color:var(--texto-2);line-height:1.1;white-space:nowrap}
+.nums b{font-size:3.5cqh;line-height:1.05;color:var(--texto);font-weight:600}
+.nums small{font-size:var(--t5);font-weight:600}
+.sobe{color:#6fe08a}.desce{color:var(--atencao)}
+.sub{font-size:var(--t5);color:var(--texto-2);margin:0 0 .3cqh;line-height:1.15}
+.fig{position:relative;flex:1 1 auto;min-height:8cqh}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.funil{display:grid;gap:.35cqh;margin-top:.6cqh}
+.funil div{white-space:nowrap;display:grid;grid-template-columns:11.6cqw 1fr 2.8cqw;align-items:center;gap:.5cqw;font-size:var(--t5);line-height:1.1}
+.funil i{display:block;height:1.5cqh;border-radius:0 .4cqh .4cqh 0;background:var(--neutro-2)}
+.funil div:last-child i{background:var(--texto)}
+.funil b{text-align:right;font-weight:600}
+.baixo{grid-column:1/-1;display:grid;grid-template-columns:46fr 25fr 27fr;gap:1.1cqw}
+.frentes{display:grid;gap:.6cqh}
+.fr{display:grid;grid-template-columns:16cqw 1fr 11cqw;grid-template-rows:auto auto;gap:.3cqh 1cqw;align-items:center;padding-top:.6cqh;border-top:1px solid var(--linha);white-space:nowrap}
+.fr .nome{font-size:var(--t4);font-weight:600;line-height:1.1}
+.fr .nome small{display:block;font-size:var(--t5);font-weight:400;color:var(--texto-2)}
+.fr .meta{font-size:var(--t5);line-height:1.15;grid-row:1/3;grid-column:1}
+.fr .meta b{display:block;font-size:var(--t4);font-weight:600}
+.fr .meta span{color:var(--texto-2)}
+.trilho{position:relative;height:1.7cqh;border-radius:1cqh;background:var(--neutro);overflow:hidden}
+.trilho i{position:absolute;inset:0 auto 0 0;background:var(--texto);border-radius:1cqh}
+.fr .conta{font-size:var(--t5);color:var(--texto-2);line-height:1.1}
+.fr .res{grid-row:1/3;grid-column:3;text-align:right;font-size:var(--t5);line-height:1.15}
+.fr .res b{display:block;font-size:var(--t3);font-weight:700}
+.fr.batida .res b{color:#6fe08a}
+.fr.freada .trilho i{background:var(--atencao)}
+.fr.freada .res b{color:var(--atencao)}
+.marca{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:.2cqh 1cqw;font-size:var(--t5);color:var(--texto-2);margin-top:.6cqh}
+.marca span{display:inline-flex;align-items:center;gap:.35cqw}
+.marca i{flex:none;width:1.2cqh;height:1.2cqh;border-radius:.25cqh;display:inline-block}
+.semrede .quadro{filter:saturate(.35) brightness(.7)}
+.entrada{position:absolute;inset:0;display:none;place-items:center;background:var(--fundo);z-index:5}
 .entrada div{text-align:center;max-width:70cqw}
 .entrada h2{font-size:var(--t2);margin:0 0 2cqh;font-weight:600}
-.entrada p{font-size:var(--t4);color:var(--texto-2);margin:0 0 4cqh}
-.entrada .acao{display:inline-block;font:inherit;font-size:var(--t4);padding:2cqh 4cqw;border-radius:1cqh;border:0;background:var(--trabalho);color:var(--fundo);font-weight:600}
+.entrada p{font-size:var(--t3);color:var(--texto-2);margin:0 0 4cqh}
+.entrada .acao{display:inline-block;font-size:var(--t3);padding:2cqh 4cqw;border-radius:1cqh;background:var(--texto);color:var(--fundo);font-weight:600}
 .digitos{display:flex;gap:1.5cqw;justify-content:center;margin-bottom:4cqh}
-.digitos span{width:7cqh;height:9cqh;display:grid;place-items:center;border:2px solid var(--texto-2);border-radius:1cqh;font-size:var(--t2);font-variant-numeric:tabular-nums}
+.digitos span{width:7cqh;height:9cqh;display:grid;place-items:center;border:2px solid var(--texto-2);border-radius:1cqh;font-size:var(--t2)}
 .pedir .entrada,.codigo .entrada{display:grid}
 .pedir .passo2,.codigo .passo1{display:none}
-.reduzido .piso,.reduzido .sala.ativa{animation:none}
-@media (prefers-reduced-motion:reduce){.piso,.sala.ativa{animation:none}}
+.reduzido .quadro{animation:none}
+@media (prefers-reduced-motion:reduce){.quadro{animation:none}}
 .captura{padding:0;background:#000}
-.captura h1,.captura .nota,.captura .estados,.captura .legenda{display:none}
+.captura>h1,.captura>.nota,.captura>.estados,.captura>.legenda{display:none}
 .captura .tv{max-width:none;width:100vw;border:0;border-radius:0}
-.legenda{margin-top:16px;color:#4a5651;max-width:70ch}
+@media(max-width:600px){h1{font-size:22px}}
 </style>
 </head>
 <body>
-<h1>Painel de TV, protótipo</h1>
-<p class="nota">Dados inventados. A TV é o retângulo escuro; os estados de cima trocam o que ela mostra. Nada aqui lê o banco.</p>
+<h1>Painel de TV, protótipo 2</h1>
+<p class="nota">Dados inventados, que se mexem sozinhos como se fossem de verdade. A TV é o retângulo escuro, e os estados de cima trocam o que ela mostra. Nada aqui lê o banco nem mostra texto, nome ou número de contato.</p>
 <nav class="estados" aria-label="Estados">
   <a href="#normal">Normal</a>
   <a href="#nada">Nada espera</a>
@@ -91,83 +129,277 @@ h1{font-size:28px;margin:0 0 4px}
   <a href="#reduzido">Movimento reduzido</a>
 </nav>
 
-<div class="tv" id="tv" role="img" aria-label="TV do painel">
-  <div class="cena-tv">
-    <section class="esquerda">
-      <div class="espera">
-        <b id="espera">3</b>
-        <span id="espera-texto">esperam você<small>2 lotes a aprovar e 1 conversa</small></span>
-      </div>
-      <div class="andar">
-        <div class="piso">
-          <div class="sala ativa"><span class="rotulo"><b>Diretora</b>4 passos</span></div>
-          <div class="sala ativa"><span class="rotulo"><b>Supervisora</b>11 passos</span></div>
-          <div class="sala ativa"><span class="rotulo"><b>Pesquisadora</b>23 passos</span></div>
-          <div class="sala ativa"><span class="rotulo"><b>Maria</b>18 contatos</span></div>
-          <div class="sala hoje"><span class="rotulo"><b>Revisora</b>9 passos</span></div>
-          <div class="sala"><span class="rotulo"><b>Analista</b>parada hoje</span></div>
-        </div>
-      </div>
-    </section>
-    <section class="direita">
-      <p class="empresa">A empresa: <b>ligada</b>, 2 frentes ativas, nenhuma freada</p>
-      <div class="negocio">
-        <h2>RXSync</h2>
-        <div class="numeros">
-          <div><b>12</b>abordadas hoje</div>
-          <div><b>46</b>leads em 30 dias</div>
-          <div><b>3</b>reuniões em 7 dias</div>
-          <div><b>5</b>clínicas em acompanhamento</div>
-        </div>
-      </div>
-      <div class="negocio">
-        <h2>AVX</h2>
-        <div class="numeros">
-          <div><b>6</b>abordados hoje</div>
-          <div><b>19</b>leads em 30 dias</div>
-          <div><b>2</b>reuniões em 7 dias</div>
-          <div><b>4</b>pedidos de orçamento em 30 dias</div>
-        </div>
-      </div>
-    </section>
-    <footer class="rodape">
-      <div class="verba"><strong>R$ 87</strong> gastos de R$ 150 da verba de dezembro<div class="barra"><i></i></div></div>
-      <div class="hora"><span id="hora">14:32</span><small id="hora-texto">atualizado agora</small></div>
-    </footer>
-  </div>
-  <div class="entrada">
-    <div class="passo1">
-      <h2>Esta TV ainda não entrou</h2>
-      <p>O código vai para o seu WhatsApp. Ele vale 10 minutos.</p>
-      <span class="acao">Pedir o código</span>
-    </div>
-    <div class="passo2">
-      <h2>Digite o código do WhatsApp</h2>
-      <div class="digitos"><span>4</span><span>7</span><span>1</span><span></span><span></span><span></span></div>
-      <p>Depois, esta TV fica lembrada e entra sozinha.</p>
-    </div>
-  </div>
-</div>
-<p class="legenda">Sala acesa e pulsando: o papel fez algo na última hora. Verde escuro: fez algo hoje. Cinza: parado hoje. O coral aparece só no número de cima, e só quando algo espera o Jean. A cena inteira se desloca poucos pixels a cada minuto (TV LCD, DEC-223).</p>
+<div class="tv" id="tv" role="img" aria-label="TV do painel da empresa de agentes">
+ <div class="quadro">
+  <header class="topo">
+    <div class="kpi espera"><b id="espera">4</b><div><strong id="espera-t">esperam você</strong><span id="espera-s">2 lotes, 1 conversa e 1 frente</span></div></div>
+    <div class="kpi"><div class="linha"><b id="k-hora">0</b><svg class="spark" id="spark" preserveAspectRatio="none"></svg></div><span>passos na última hora</span></div>
+    <div class="kpi"><b>18</b><span>abordados hoje <span class="sobe">+4</span></span></div>
+    <div class="kpi"><b>65</b><span>leads, 30 dias <span class="sobe">+9</span></span></div>
+    <div class="kpi"><b>5</b><span>reuniões, 7 dias</span></div>
+    <div class="kpi medidor"><svg id="medidor" viewBox="0 0 120 70"></svg><span><b style="font-size:var(--t3)">R$ 2,40</b><br>de R$ 7 hoje</span></div>
+    <div class="kpi hora"><b id="hora">15:20</b><span id="hora-s">há 4 s</span></div>
+  </header>
 
+  <section class="caixa cena" id="cena">
+    <div class="cab"><span>A empresa agora <small>cada ponto é uma passagem</small></span><span class="cerca" id="cerca">ligada · 3 frentes</span></div>
+    <canvas id="tela"></canvas>
+    <div class="rotulos" id="rotulos"></div>
+    <div class="semdesenho" id="semdesenho">Este navegador não desenha a cena 3D; os números seguem valendo.</div>
+  </section>
+
+  <section class="negocios" id="negocios"></section>
+
+  <section class="baixo">
+    <div class="caixa"><h2>As frentes e as metas <small>a meta: 1 resultado a cada 50 contatos</small></h2><div class="frentes" id="frentes"></div></div>
+    <div class="caixa"><h2>Passos por hora, hoje <small>por papel</small></h2><div class="fig" id="g-horas"></div><div class="marca" id="marca"></div></div>
+    <div class="caixa"><h2>Verba de dezembro <small id="verba-s"></small></h2><div class="fig" id="g-verba"></div></div>
+  </section>
+ </div>
+ <div class="entrada">
+  <div class="passo1"><h2>Esta TV ainda não entrou</h2><p>O código vai para o seu WhatsApp. Ele vale 10 minutos.</p><span class="acao">Pedir o código</span></div>
+  <div class="passo2"><h2>Digite o código do WhatsApp</h2><div class="digitos"><span>4</span><span>7</span><span>1</span><span></span><span></span><span></span></div><p>Depois, esta TV fica lembrada e entra sozinha.</p></div>
+ </div>
+</div>
+<p class="legenda">Na cena, cada papel é uma esfera com o nome e o que está fazendo agora; o tamanho é o total de passos de hoje. Cada ponto que anda é uma passagem de um papel a outro (ou à internet, aos contatos, ao Jean), na cor de quem mandou; quanto mais passagens, mais pontos na ligação. A cena gira sozinha (uma volta a cada 2 minutos e meio), e o quadro inteiro se desloca poucos pixels a cada minuto. O vermelho só aparece no número de cima, e só quando algo espera o Jean.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-  const corpo = document.body;
-  const estados = ['normal','nada','semrede','pedir','codigo','reduzido'];
-  if (new URLSearchParams(location.search).has('captura')) corpo.classList.add('captura');
-  const aplicar = () => {
-    const e = estados.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'normal';
-    estados.forEach(x => corpo.classList.toggle(x, x === e));
-    document.querySelectorAll('.estados a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + e));
-    const nada = e === 'nada';
-    document.getElementById('espera').textContent = nada ? '0' : '3';
-    document.getElementById('espera-texto').innerHTML = nada
-      ? 'nada espera você<small>nenhum lote, conversa, plano ou frente freada</small>'
-      : 'esperam você<small>2 lotes a aprovar e 1 conversa</small>';
-    document.getElementById('hora-texto').textContent = e === 'semrede' ? 'sem dado novo desde esta hora' : 'atualizado agora';
+const corpo = document.body, tv = document.getElementById('tv');
+if (new URLSearchParams(location.search).has('captura')) corpo.classList.add('captura');
+let semente = 20261205;
+const rnd = () => (semente = semente * 16807 % 2147483647) / 2147483647;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---------- os papéis, o que fica fora e as ligações (só tipos, nunca conteúdo: trava 70) ----------
+const NOS = [
+  {id:'diretora', nome:'Diretora', p:[-8.5,0,-3], hoje:6},
+  {id:'supervisora', nome:'Supervisora', p:[-3,0,-8], hoje:31},
+  {id:'pesquisadora', nome:'Pesquisadora', p:[4,0,-8], hoje:44},
+  {id:'maria', nome:'Maria', p:[8.5,0,0], hoje:73},
+  {id:'revisora', nome:'Revisora', p:[3.5,0,7.5], hoje:58},
+  {id:'analista', nome:'Analista', p:[-5,0,6.5], hoje:12},
+  {id:'jean', nome:'Jean', p:[-16,0,1], fora:true},
+  {id:'internet', nome:'Internet', p:[6,0,-15.5], fora:true},
+  {id:'contatos', nome:'Contatos', p:[16.5,0,4], fora:true}
+];
+const porId = Object.fromEntries(NOS.map(n => [n.id, n]));
+NOS.forEach(n => { n.cor = n.fora ? '#c9d2e0' : css('--' + n.id); n.faz = n.fora ? '' : 'esperando'; n.ate = 0; n.hora = 0; });
+porId.diretora.faz = 'revendo as frentes'; porId.maria.faz = 'lendo uma resposta';
+porId.revisora.faz = 'conferindo uma mensagem'; porId.pesquisadora.faz = 'buscando empresas';
+const CHEGA = { // o que o papel passa a fazer quando a passagem chega (lista fixa de tipos)
+  'jean>diretora':'ajustando o plano', 'diretora>supervisora':'lendo o plano da semana', 'supervisora>pesquisadora':'buscando empresas',
+  'internet>pesquisadora':'conferindo a lista', 'pesquisadora>supervisora':'montando um lote', 'supervisora>maria':'preparando as aberturas',
+  'maria>revisora':'conferindo uma mensagem', 'revisora>maria':'enviando a mensagem', 'contatos>maria':'lendo uma resposta',
+  'maria>analista':'contando os resultados', 'supervisora>analista':'contando os resultados', 'analista>diretora':'revendo as frentes'
+};
+const LIG = [['jean','diretora'],['diretora','supervisora'],['supervisora','pesquisadora'],['pesquisadora','internet'],['internet','pesquisadora'],
+  ['pesquisadora','supervisora'],['supervisora','maria'],['maria','revisora'],['revisora','maria'],['maria','contatos'],['contatos','maria'],
+  ['maria','jean'],['maria','analista'],['supervisora','analista'],['analista','diretora'],['diretora','jean']];
+const CADEIAS = [ // a cadeia inteira, de onde sai e para onde vai
+  ['supervisora>pesquisadora','pesquisadora>internet','internet>pesquisadora','pesquisadora>supervisora','supervisora>maria','maria>revisora','revisora>maria','maria>contatos'],
+  ['contatos>maria','maria>revisora','revisora>maria','maria>contatos','maria>analista'],
+  ['contatos>maria','maria>revisora','revisora>maria','maria>contatos'],
+  ['contatos>maria','maria>jean'],
+  ['maria>analista','supervisora>analista','analista>diretora','diretora>supervisora'],
+  ['diretora>jean','jean>diretora','diretora>supervisora']
+];
+const PESO_CADEIA = [3,5,6,1,2,1];
+const fluxo = Object.fromEntries(LIG.map(([a,b]) => [a + '>' + b, 0]));
+
+// ---------- os números inventados ----------
+const dia30 = (base, amp) => Array.from({length:30}, (_, i) => Math.max(0, Math.round(base + amp * Math.sin(i / 2.3) + (rnd() - .5) * amp * 1.4 - ((i % 7) > 4 ? base * .7 : 0))));
+const NEG = [
+  {nome:'RXSync', res:'reunião ou clínica', nums:[['12','abordadas hoje','+3','sobe'],['46','leads, 30 dias','+6','sobe'],['3','reuniões, 7 dias'],['5','clínicas acompanhadas']],
+   dias:dia30(11, 4), funil:[['abordadas',312],['responderam',74],['leads',46],['reuniões ou clínicas',9]]},
+  {nome:'AVX', res:'reunião com o Jean', nums:[['6','abordados hoje','+1','sobe'],['19','leads, 30 dias','+3','sobe'],['2','reuniões, 7 dias'],['4','pedidos de orçamento']],
+   dias:dia30(5, 2), funil:[['abordados',140],['responderam',31],['leads',19],['reuniões com o Jean',5]]}
+];
+const FRENTES = [
+  {n:'Frente 1', neg:'RXSync', res:'reunião ou clínica', quem:'meta do Jean, 03/12', c:50, r:2, m:1},
+  {n:'Frente 2', neg:'RXSync', res:'reunião ou clínica', quem:'meta da Diretora, 04/12', c:34, r:0, m:1},
+  {n:'Frente 3', neg:'AVX', res:'reunião com o Jean', quem:'meta do Jean, 03/12', c:21, r:0, m:1, freada:'3 pediram para sair'}
+];
+const HORAS = [8,9,10,11,12,13,14,15];
+const passosHora = HORAS.map((h, i) => NOS.filter(n => !n.fora).map(n => Math.round((n.hoje / 8) * (.4 + rnd() * 1.1) * (h === 12 ? .4 : 1) * (i === 7 ? .45 : 1))));
+const GASTO = [3.9, 8.1, 12.6, 16.4, 20.3], VERBA = 150, DIAS_MES = 31;
+let ultimaHora = Array.from({length:12}, () => 6 + Math.round(rnd() * 8));
+
+// ---------- o quadro (HTML e SVG desenhados no tamanho real) ----------
+const tvH = () => tv.clientHeight || 1080;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('negocios').innerHTML = NEG.map((g, k) => `
+  <div class="caixa"><h2>${esc(g.nome)} <small>hoje e 30 dias</small></h2>
+   <div class="nums">${g.nums.map(([v, t, d, c]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span>${d ? `<small class="${c}">${esc(d)}</small>` : '<span></span>'}</div>`).join('')}</div>
+   <p class="sub">abordados por dia, últimos 30 dias</p><div class="fig" id="g-dias-${k}"></div>
+   <div class="funil">${g.funil.map(([t, v]) => `<div><span>${esc(t)}</span><i style="width:${Math.max(3, v / g.funil[0][1] * 100)}%"></i><b>${v}</b></div>`).join('')}</div>
+  </div>`).join('');
+document.getElementById('frentes').innerHTML = FRENTES.map(f => `
+  <div class="fr ${f.freada ? 'freada' : f.r >= f.m ? 'batida' : ''}">
+   <div class="meta"><b>${esc(f.n)} · ${esc(f.neg)}</b><span>${esc(f.quem)}</span></div>
+   <div class="trilho" style="grid-column:2"><i style="width:${f.c / 50 * 100}%"></i></div>
+   <div class="conta" style="grid-column:2">${f.c} de 50 contatos</div>
+   <div class="res"><b>${f.freada ? '■ freada' : (f.r >= f.m ? '✓ ' : '') + f.r + ' de ' + f.m}</b>${f.freada ? esc(f.freada) : esc(f.res)}</div>
+  </div>`).join('');
+document.getElementById('marca').innerHTML = NOS.filter(n => !n.fora).map(n => `<span><i style="background:${n.cor}"></i>${esc(n.nome)}</span>`).join('');
+const gasto = GASTO[GASTO.length - 1], proj = gasto / GASTO.length * DIAS_MES;
+document.getElementById('verba-s').textContent = `R$ ${Math.round(gasto)} de R$ ${VERBA}`;
+
+const desenhos = [];
+const fig = (id, f) => { const el = document.getElementById(id); const d = () => { const W = el.clientWidth, H = el.clientHeight; if (W && H) el.innerHTML = f(W, H, tvH() * .0205); }; desenhos.push(d); };
+NEG.forEach((g, k) => fig('g-dias-' + k, (W, H, fs) => {
+  const topo = Math.ceil(Math.max(...g.dias) / 5) * 5, b = fs * 1.3, w = W / 30, m = fs * 1.2;
+  const y = v => m + (H - b - m) * (1 - v / topo);
+  return `<svg viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${y(topo)}" y2="${y(topo)}" stroke="${css('--linha')}"/>
+   <text x="0" y="${y(topo) - fs * .3}" fill="${css('--texto-2')}" font-size="${fs}">${topo}</text>
+   ${g.dias.map((v, i) => `<rect x="${i * w + 1}" y="${y(v)}" width="${w - 2}" height="${Math.max(1, H - b - y(v))}" rx="2" fill="${i === 29 ? css('--texto') : css('--neutro-2')}"/>`).join('')}
+   <text x="${W - w / 2}" y="${y(g.dias[29]) - fs * .3}" text-anchor="end" fill="${css('--texto')}" font-size="${fs}" font-weight="600">hoje ${g.dias[29]}</text>
+   <text x="0" y="${H - 1}" fill="${css('--texto-2')}" font-size="${fs}">06/11</text><text x="${W}" y="${H - 1}" text-anchor="end" fill="${css('--texto-2')}" font-size="${fs}">05/12</text>
+   <line x1="0" x2="${W}" y1="${H - b}" y2="${H - b}" stroke="${css('--neutro')}"/></svg>`;
+}));
+fig('g-horas', (W, H, fs) => {
+  const tot = passosHora.map(l => l.reduce((a, b) => a + b, 0)), topo = Math.ceil(Math.max(...tot) / 10) * 10, b = fs * 1.4, w = W / HORAS.length, m = fs * 1.3;
+  const y = v => m + (H - b - m) * (1 - v / topo); const papeis = NOS.filter(n => !n.fora);
+  let s = `<svg viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${y(topo)}" y2="${y(topo)}" stroke="${css('--linha')}"/><text x="0" y="${y(topo) - fs * .3}" fill="${css('--texto-2')}" font-size="${fs}">${topo}</text>`;
+  passosHora.forEach((l, i) => { let acum = 0; l.forEach((v, k) => { if (!v) return; const y0 = y(acum + v), h = y(acum) - y0 - 2; acum += v; s += `<rect x="${i * w + w * .18}" y="${y0}" width="${w * .64}" height="${Math.max(1, h)}" rx="2" fill="${papeis[k].cor}"/>`; });
+    s += `<text x="${i * w + w / 2}" y="${H - 1}" text-anchor="middle" fill="${css('--texto-2')}" font-size="${fs}">${HORAS[i]}h</text>`; });
+  return s + `<text x="${7 * w + w / 2}" y="${y(tot[7]) - fs * .3}" text-anchor="middle" fill="${css('--texto')}" font-size="${fs}" font-weight="600">${tot[7]}</text></svg>`;
+});
+fig('g-verba', (W, H, fs) => {
+  const l = fs * 2.2, b = fs * 1.4, x = d => l + (W - l - fs * .5) * (d / DIAS_MES), y = v => (H - b) * (1 - v / (VERBA * 1.08)) + fs * .2;
+  const pts = GASTO.map((v, i) => `${x(i + 1)},${y(v)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}">
+   <line x1="${l}" x2="${W}" y1="${y(VERBA)}" y2="${y(VERBA)}" stroke="${css('--texto')}" stroke-dasharray="6 5"/>
+   <text x="${l}" y="${y(VERBA) - fs * .35}" fill="${css('--texto')}" font-size="${fs}">verba R$ ${VERBA}</text>
+   <polygon points="${x(0)},${y(0)} ${x(0)},${y(0)} ${pts} ${x(GASTO.length)},${y(0)}" fill="${css('--verba')}" opacity=".35"/>
+   <polyline points="${x(0)},${y(0)} ${pts}" fill="none" stroke="${css('--verba')}" stroke-width="2.5"/>
+   <line x1="${x(GASTO.length)}" y1="${y(gasto)}" x2="${x(DIAS_MES)}" y2="${y(proj)}" stroke="${css('--verba')}" stroke-width="2" stroke-dasharray="3 5"/>
+   <text x="${l}" y="${y(VERBA) + fs * 1.4}" fill="${css('--texto-2')}" font-size="${fs}">no ritmo de hoje, R$ ${Math.round(proj)} no dia 31</text>
+   <text x="${x(GASTO.length) + fs * .4}" y="${y(gasto) + fs * .35}" fill="${css('--texto')}" font-size="${fs}" font-weight="600">R$ ${Math.round(gasto)}</text>
+   <line x1="${l}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="${css('--neutro')}"/>
+   <text x="${l}" y="${H - 1}" fill="${css('--texto-2')}" font-size="${fs}">1º</text><text x="${W}" y="${H - 1}" text-anchor="end" fill="${css('--texto-2')}" font-size="${fs}">31</text>
+   <text x="0" y="${y(0)}" fill="${css('--texto-2')}" font-size="${fs}">R$ 0</text></svg>`;
+});
+{ // o medidor do teto de hoje: um arco, nunca pizza
+  const f = 2.4 / 7, a = Math.PI * (1 - f), r = 50, cx = 60, cy = 62;
+  document.getElementById('medidor').innerHTML = `<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="${css('--neutro')}" stroke-width="12" stroke-linecap="round"/>
+   <path d="M10 62 A50 50 0 0 1 ${cx + r * Math.cos(a)} ${cy - r * Math.sin(a)}" fill="none" stroke="${css('--verba')}" stroke-width="12" stroke-linecap="round"/>
+   <text x="60" y="60" text-anchor="middle" fill="${css('--texto')}" font-size="22" font-weight="700">${Math.round(f * 100)}%</text>`;
+}
+const spark = () => { const el = document.getElementById('spark'), W = el.clientWidth || 100, H = el.clientHeight || 20, t = Math.max(...ultimaHora) * 1.1;
+  el.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  el.innerHTML = `<polyline fill="none" stroke="${css('--texto-2')}" stroke-width="2" points="${ultimaHora.map((v, i) => `${i / 11 * W},${H - v / t * H}`).join(' ')}"/>`;
+  document.getElementById('k-hora').textContent = ultimaHora.reduce((a, b) => a + b, 0); };
+const redesenha = () => { desenhos.forEach(d => d()); spark(); };
+const ro = new ResizeObserver(redesenha); ro.observe(tv);
+
+// ---------- os estados ----------
+const ESTADOS = ['normal','nada','semrede','pedir','codigo','reduzido'];
+let estado = 'normal', semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches, segundos = 4;
+const aplicar = () => {
+  estado = ESTADOS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'normal';
+  ESTADOS.forEach(x => corpo.classList.toggle(x, x === estado));
+  document.querySelectorAll('.estados a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + estado));
+  const nada = estado === 'nada';
+  document.getElementById('espera').textContent = nada ? '0' : '4';
+  document.getElementById('espera-t').textContent = nada ? 'nada espera você' : 'esperam você';
+  document.getElementById('espera-s').textContent = nada ? 'nenhum lote nem conversa' : '2 lotes, 1 conversa e 1 frente';
+  semMovimento = estado === 'reduzido' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  segundos = 4;
+};
+addEventListener('hashchange', aplicar); aplicar();
+setInterval(() => { // a leitura de 15 em 15 segundos (menos de 30 s)
+  segundos = estado === 'semrede' ? segundos + 1 : (segundos + 1) % 15;
+  document.getElementById('hora-s').textContent = estado === 'semrede' ? 'sem dado novo' : `há ${segundos} s`;
+}, 1000);
+
+// ---------- a cena 3D ----------
+const cena = document.getElementById('cena'), tela = document.getElementById('tela'), rotulos = document.getElementById('rotulos');
+if (!window.THREE) { document.getElementById('semdesenho').style.display = 'grid'; }
+else {
+  let render;
+  try { render = new THREE.WebGLRenderer({canvas: tela, antialias: true, alpha: true}); } catch (e) { render = null; }
+  if (!render) document.getElementById('semdesenho').style.display = 'grid';
+  else {
+  render.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const mundo = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 200), grupo = new THREE.Group();
+  mundo.add(grupo); cam.position.set(0, 33, 19); cam.lookAt(0, -2, -1);
+  const brilho = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const sprite = (cor, tam, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: brilho, color: cor, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.set(tam, tam, 1); return s; };
+  // o piso: anéis e raios apagados
+  const piso = new THREE.PolarGridHelper(20, 12, 6, 64, 0x1f2c45, 0x16213a); piso.position.y = -1.6; grupo.add(piso);
+  NOS.forEach(n => {
+    const v = new THREE.Vector3(...n.p).multiplyScalar(1.1); n.v = v; const raio = n.fora ? .75 : .7 + Math.sqrt(n.hoje) * .11;
+    const g = new THREE.Group(); g.position.copy(v); grupo.add(g); n.g = g; n.raio = raio;
+    const esfera = new THREE.Mesh(new THREE.SphereGeometry(raio, 32, 20), new THREE.MeshBasicMaterial({color: n.cor, transparent: true, opacity: n.fora ? .55 : .95}));
+    g.add(esfera); n.halo = sprite(n.cor, raio * 3.4, n.fora ? .2 : .35); g.add(n.halo);
+    const anel = new THREE.Mesh(new THREE.RingGeometry(raio * 1.5, raio * 1.62, 48), new THREE.MeshBasicMaterial({color: n.cor, transparent: true, opacity: .35, side: THREE.DoubleSide}));
+    anel.rotation.x = -Math.PI / 2; anel.position.y = -1.55 + 0.01; anel.position.x = 0; g.add(anel); n.anel = anel;
+    const haste = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.6, 6), new THREE.MeshBasicMaterial({color: n.cor, transparent: true, opacity: .3})); haste.position.y = -.8; g.add(haste);
+    const d = document.createElement('div'); d.className = 'rot' + (n.fora ? ' fora' : ''); rotulos.appendChild(d); n.el = d;
+  });
+  const curvas = {};
+  LIG.forEach(([a, b]) => { const A = porId[a].v, B = porId[b].v, meio = A.clone().add(B).multiplyScalar(.5), lado = new THREE.Vector3(B.z - A.z, 0, A.x - B.x).normalize().multiplyScalar(1.4);
+    meio.add(lado); meio.y += 2.2 + A.distanceTo(B) * .08; const c = new THREE.QuadraticBezierCurve3(A, meio, B);
+    const linha = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(48)), new THREE.LineBasicMaterial({color: porId[a].cor, transparent: true, opacity: .16}));
+    grupo.add(linha); curvas[a + '>' + b] = {c, linha}; });
+  const voando = [];
+  const passar = chave => { const [a, b] = chave.split('>'), cv = curvas[chave]; if (!cv) return; fluxo[chave] += 1; porId[a].ate = performance.now() + 2600;
+    if (semMovimento) { cv.linha.material.opacity = .9; voando.push({chave, t: 0, dur: 1.2, parada: true}); return; }
+    const cor = porId[a].cor, cab = sprite(cor, 1.5, 1), rastro = [0, 1, 2, 3].map(k => sprite(cor, 1.05 - k * .2, .55 - k * .12));
+    [cab, ...rastro].forEach(s => grupo.add(s)); voando.push({chave, t: 0, dur: 1.3 + cv.c.getLength() * .045, cab, rastro}); };
+  const chegou = chave => { const [a, b] = chave.split('>'), n = porId[b]; if (CHEGA[chave]) n.faz = CHEGA[chave]; n.ate = performance.now() + 2600; n.hora += 1;
+    if (!n.fora) { n.hoje += 1; ultimaHora[11] += 1; } };
+  const fila = []; let proxima = 0;
+  const novaCadeia = agora => { let t = rnd() * PESO_CADEIA.reduce((x, y) => x + y, 0), k = 0; while ((t -= PESO_CADEIA[k]) > 0) k++;
+    if (estado === 'nada' && /jean/.test(CADEIAS[k].join())) k = 1;
+    let quando = agora; CADEIAS[k].forEach(c => { fila.push({quando, c}); quando += 900 + rnd() * 1500; }); };
+  const textoRot = n => n.fora
+    ? `<b>${esc(n.nome)}</b><span>${n.id === 'jean' ? (estado === 'nada' ? 'nada espera' : '4 esperam') : n.id === 'internet' ? 'só a contagem' : '18 abordados hoje'}</span>`
+    : `<b><i style="background:${n.cor}"></i>${esc(n.nome)} <em style="display:inline">${n.hoje}</em></b><span>${esc(n.faz)}</span>`;
+  const tam = () => { const W = tela.clientWidth, H = tela.clientHeight; render.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
+  new ResizeObserver(tam).observe(tela); tam();
+  let antes = performance.now(), giro = -0.25, rotuloTick = 0;
+  const p = new THREE.Vector3();
+  const quadro = agora => {
+    const dt = Math.min(.1, (agora - antes) / 1000); antes = agora;
+    const rede = estado !== 'semrede' && estado !== 'pedir' && estado !== 'codigo';
+    if (rede) { if (agora > proxima) { novaCadeia(agora); proxima = agora + 1800 + rnd() * 2600; }
+      while (fila.length && fila[0].quando <= agora) passar(fila.shift().c); fila.sort((x, y) => x.quando - y.quando); }
+    if (!semMovimento) giro += dt * Math.PI * 2 / 150;
+    grupo.rotation.y = giro; cam.position.y = 33 + (semMovimento ? 0 : Math.sin(agora / 9000) * 1.2); cam.lookAt(0, -2, -1);
+    for (let i = voando.length - 1; i >= 0; i--) { const v = voando[i]; v.t += dt / v.dur; const cv = curvas[v.chave];
+      if (v.parada) { cv.linha.material.opacity = Math.max(.16, .9 - v.t * .74); }
+      else { cv.c.getPoint(Math.min(1, v.t), v.cab.position); v.rastro.forEach((s, k) => cv.c.getPoint(Math.max(0, Math.min(1, v.t - (k + 1) * .035)), s.position)); }
+      if (v.t >= 1) { chegou(v.chave); if (!v.parada) [v.cab, ...v.rastro].forEach(s => grupo.remove(s)); voando.splice(i, 1); } }
+    LIG.forEach(([a, b]) => { const k = a + '>' + b; if (!voando.some(v => v.parada && v.chave === k)) curvas[k].linha.material.opacity = .1 + Math.min(.35, fluxo[k] * .02); });
+    NOS.forEach(n => { const vivo = n.ate > agora; const pulso = vivo && !semMovimento ? 1 + .18 * Math.sin(agora / 130) : 1;
+      n.halo.scale.setScalar(n.raio * 3.4 * pulso * (vivo ? 1.2 : 1)); n.halo.material.opacity = (n.fora ? .15 : .25) + (vivo ? .3 : 0);
+      n.anel.scale.setScalar(vivo && !semMovimento ? 1 + ((agora / 1400) % 1) * .35 : 1); n.anel.material.opacity = vivo ? .4 * (1 - (agora / 1400) % 1) : .18;
+      if (!vivo && !n.fora && agora - n.ate > 20000 && n.faz !== 'esperando') n.faz = 'esperando'; });
+    render.render(mundo, cam);
+    const W = tela.clientWidth, H = tela.clientHeight;
+    if (agora - rotuloTick > 400) { rotuloTick = agora; NOS.forEach(n => n.el.innerHTML = textoRot(n)); }
+    const caixas = [], q = new THREE.Vector3();
+    NOS.map(n => { n.g.getWorldPosition(p); q.copy(p); q.y += n.raio; p.project(cam); q.project(cam);
+        const cx = (p.x + 1) / 2 * W, cy = (1 - p.y) / 2 * H; return {n, cx, cy, r: Math.max(8, cy - (1 - q.y) / 2 * H), z: p.z}; })
+      .forEach(r => caixas.push({x: r.cx - r.r, y: r.cy - r.r, w: r.r * 2, h: r.r * 2, bola: true, r}));
+    const bolas = caixas.slice();
+    bolas.map(c => c.r).sort((a, b) => a.z - b.z).forEach(r => { const w = r.n.el.offsetWidth, h = r.n.el.offsetHeight;
+      const lugares = [[r.cx - w / 2, r.cy + r.r + 3], [r.cx - w / 2, r.cy - r.r - h - 3], [r.cx + r.r + 6, r.cy - h / 2], [r.cx - r.r - 6 - w, r.cy - h / 2]];
+      const livre = ([x, y]) => x >= 0 && x + w <= W && y >= 0 && y + h <= H && !caixas.some(c => !(c.bola && c.r === r) && x < c.x + c.w && x + w > c.x && y < c.y + c.h && y + h > c.y);
+      const ordem = r.n.lugar != null ? [r.n.lugar, 0, 1, 2, 3] : [0, 1, 2, 3];
+      let k = ordem.find(i => livre(lugares[i])); if (k == null) k = r.n.lugar ?? 0; r.n.lugar = k;
+      const [x, y] = lugares[k]; caixas.push({x, y, w, h, r: null});
+      r.n.el.style.left = (x + w / 2) + 'px'; r.n.el.style.top = Math.max(0, Math.min(H - h, y)) + 'px'; });
+    requestAnimationFrame(quadro);
   };
-  addEventListener('hashchange', aplicar);
-  aplicar();
+  requestAnimationFrame(quadro);
+  }
+}
+redesenha();
 }
 </script>
 </body>
