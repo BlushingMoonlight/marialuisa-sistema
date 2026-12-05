@@ -4,7 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-293**.
+Próximo número livre: **DEC-295**.
+
+## DEC-294 — O 85 leva as melhorias ao GitHub, e o "não" do Jean fica gravado
+
+05/12/2026. Pedido do orquestrador: a segunda parte do PR 20 da fase 6 do plano, depois que o Jean criou o token
+(fine-grained, só o `marialuisa-sistema`, Issues e Pull requests "Read and write", Contents sem acesso) e a credencial
+"Token das melhorias (GitHub)" no n8n dela. **Completa a DEC-291.** O código está no `sql/100`, no workflow 85, no 17, no
+30 e nos testes 105 e `testes/n8n/melhorias.mjs`; o fluxo, na seção 3.13 de [`docs/fluxo/negocios.md`](fluxo/negocios.md).
+
+- **O 85 ("85 - Empresa - Melhorias"):** todo dia às 7h, cria as Issues e comenta as contagens novas, com o texto que
+  o banco escreveu; de hora em hora, lê os PRs abertos com a etiqueta "espera o Jean", pede o ok de um por vez (das 8h
+  às 20h, pelo 30) e põe as etiquetas "ok do Jean" e "não do Jean". A credencial entra pelo nome e pelo id
+  (`scripts/credenciais.json`), e `api.github.com` entra na lista dos endereços; o `regras_n8n.mjs` reprova o GitHub e o
+  token fora do 85 e qualquer endereço do GitHub que não seja o das Issues deste repositório (trava 86).
+- **O "não" do Jean fica gravado:** o "não" à ordem do ok de um PR grava a recusa (também depois dos 15 minutos, até 24
+  horas, se nada do Jean veio no meio); ela não pergunta mais desse PR, o 85 põe a etiqueta "não do Jean", e a rodada
+  (PR 21) fecha o PR com o motivo. O token não fecha PR.
+- **O PR que saiu da lista sai da espera:** o PR fechado, com Merge ou sem a etiqueta "espera o Jean" deixa de esperar
+  e não entra no resumo; se voltar à lista, volta. Se a leitura do GitHub falhar, nada sai da lista.
+- **O ok que venceu tem texto próprio:** "Passou o tempo do ok ao PR, então não liberei. Pergunto de novo amanhã."
+- **O `geral.melhorias`** passa a construído e continua desligado até o Jean mandar "liga geral.melhorias" no WhatsApp
+  (com o "pode") ou pedir no Projeto.
 
 ## DEC-292 — A Diretora propõe a meta de cada frente, depois de 4 semanas de dados de verdade
 

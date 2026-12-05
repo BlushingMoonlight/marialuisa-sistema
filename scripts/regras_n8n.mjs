@@ -23,6 +23,8 @@ export const BUSCA = '07 - Sistema - Buscar empresas';
 // 18 só chama o 08 pela "Pesquisar na internet". Os dois são só leitura e não usam o banco.
 export const PESQUISA = '08 - Sistema - Pesquisar na internet';
 export const CREDENCIAL_BUSCA = 'SerpAPI (busca de empresas)';
+// O token das melhorias (DEC-294): só Issues e PRs deste repositório, só no 85.
+export const CREDENCIAL_MELHORIAS = 'Token das melhorias (GitHub)';
 // Sem Google no n8n dela (DEC-114): marcar e mudar compromisso só passa pelo conector do Jean, no Projeto. Nenhuma API
 // do Google, nenhuma credencial do Google entra em scripts/credenciais.json (trava 40). A exceção do ADR 0009 é a
 // leitura do endereço secreto iCal (calendar.google.com), só no 09, sem credencial (DEC-197, trava 56).
@@ -74,6 +76,15 @@ export function perigos(w) {
     if (num !== 7 && num !== 8 && /serpapi\.com/i.test(txt)) out.push(`o nó "${n.name}" chama a SerpAPI fora do 07 e do 08`);
     for (const c of Object.values(n.credentials || {})) if (c && c.name === CREDENCIAL_BUSCA && num !== 7 && num !== 8) out.push(`o nó "${n.name}" usa a credencial da busca fora do 07 e do 08`);
     if (num === 18) for (const c of Object.values(n.credentials || {})) if (c && c.name !== CREDENCIAL_LEITURA) out.push(`o 18 usa outra credencial: "${c.name}"`);
+    // O GitHub só no 85 (DEC-294, trava 86): as Issues e os PRs deste repositório, pelo endereço fixo, com o token das
+    // melhorias; nada de Contents, Merge nem outro repositório. E o token só no 85.
+    if (/api\.github\.com/i.test(txt) && n.type !== 'n8n-nodes-base.stickyNote') {
+      if (num !== 85) out.push(`o nó "${n.name}" chama o GitHub fora do 85 (trava 86)`);
+      else if (n.type !== 'n8n-nodes-base.httpRequest' || !/^=?https:\/\/api\.github\.com\/repos\/BlushingMoonlight\/marialuisa-sistema\/issues(\/\{\{ \$json\.(issue|pr) \}\}\/(comments|labels))?$/.test(String((n.parameters || {}).url || ''))
+               || !['GET', 'POST'].includes(String((n.parameters || {}).method || 'GET')))
+        out.push(`o nó "${n.name}" do 85 chama o GitHub fora das Issues deste repositório (trava 86)`);
+    }
+    for (const c of Object.values(n.credentials || {})) if (c && c.name === CREDENCIAL_MELHORIAS && num !== 85) out.push(`o nó "${n.name}" usa o token das melhorias fora do 85 (trava 86)`);
     // Nenhum Google no n8n dela (DEC-114, trava 40): nem o endereço, nem uma credencial do Google.
     if (/googleapis\.com|accounts\.google\.com|oauth2\.googleapis/i.test(txt)) out.push(`o nó "${n.name}" chama o Google: a agenda do Jean só passa pelo Projeto (trava 40)`);
     for (const [t, c] of Object.entries(n.credentials || {})) if (/google|oAuth2Api/i.test(t) || /google/i.test((c && c.name) || '')) out.push(`o nó "${n.name}" usa uma credencial do Google ou OAuth2: a agenda do Jean só passa pelo Projeto (trava 40)`);

@@ -33,8 +33,9 @@ BEGIN
   INSERT INTO ml.registro_tecnico (chave, evento, detalhe, vezes, primeira_em, ultima_em)
   VALUES ('falha:22 - Conversas - Enviar (rede)', 'falha', '22 - Conversas - Enviar (rede)', 1, agora - interval '2 days', agora) RETURNING id INTO reg;
 
-  -- 2. Desligado (e ainda a construir): nada abre, nada sai e o resumo do dia não leva as melhorias.
-  ASSERT (SELECT NOT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'geral.melhorias'), 'o touch point';
+  -- 2. Desligado: nada abre, nada sai e o resumo do dia não leva as melhorias.
+  -- Construído no sql/100 (DEC-294), desligado até o Jean ligar.
+  ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'geral.melhorias'), 'o touch point';
   ASSERT ml.ver_melhorias(agora) = 0 AND NOT EXISTS (SELECT 1 FROM ml.melhorias), 'desligado abriu';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.melhorias_a_criar()), 'desligado criou';
   ASSERT ml.pedir_ok_do_jean(500, 'Um PR inventado', agora)->>'motivo' = 'desligado', 'desligado pediu o ok';

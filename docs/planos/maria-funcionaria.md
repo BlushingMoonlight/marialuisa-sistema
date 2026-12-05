@@ -986,7 +986,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | # | Repositório | O que muda | Como liga |
 | --- | --- | --- | --- |
 | 19 | saas-standards | a mudança do ADR 0008 (seção 12.2) passa a valer | no Merge |
-| 20 | marialuisa-sistema | os pedidos de melhoria como Issue, com o modelo fixo e a etiqueta; o token que só cria Issue e etiqueta; o "pode" do Jean no WhatsApp que põe a etiqueta "ok do Jean"; o resumo do dia em primeira pessoa com os pedidos | `geral.melhorias` |
+| 20 | marialuisa-sistema | os pedidos de melhoria como Issue, com o modelo fixo e a etiqueta; o token só de Issues e PRs, sem Contents, que cria a Issue, lê os PRs que esperam o Jean e põe a etiqueta; o "pode" do Jean no WhatsApp que põe a etiqueta "ok do Jean", e o "não" que põe a "não do Jean"; o resumo do dia em primeira pessoa com os pedidos (concluído em duas partes, DEC-291 e DEC-294) | `geral.melhorias` |
 | 21 | saas-standards | a tarefa agendada do Claude Code, uma vez por dia, que lê os pedidos e o registro técnico, junta, planeja, abre os PRs com o revisor e dá o Merge do baixo risco | ligada pelo orquestrador |
 | 22 | marialuisa-sistema | o fechamento: este plano no estado de concluído, a Issue #8 (o índice) atualizada | — |
 
