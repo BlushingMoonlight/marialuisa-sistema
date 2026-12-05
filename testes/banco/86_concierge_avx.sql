@@ -27,7 +27,7 @@ BEGIN
   r := ml.api_receber_evento(chave_avx, ev, 400, h);
   PERFORM ml.api_trabalhar_eventos();
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas) AND NOT EXISTS (SELECT 1 FROM ml.contatos WHERE origem = 'site'), 'desligado abriu';
-  ASSERT ml.touch_point_da_retomada('avx', 'formulario.enviado') = 'avx.ficha' AND ml.touch_point_da_retomada('rxsync', 'formulario.enviado') = 'rxsync.retomada', 'o touch point';
+  ASSERT ml.touch_point_da_retomada('avx', 'formulario.enviado') = 'avx.ficha' AND ml.touch_point_da_retomada('rxsync', 'formulario.enviado') = 'rxsync.demonstracao', 'o touch point';
   ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'avx.ficha'), 'o avx.ficha construído e desligado';
 
   -- 2. O avx.ficha ligado, sem o avx.retomada: a vez abre, com a cidade limpa no detalhe.
@@ -37,7 +37,7 @@ BEGIN
   ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '2b7e1c2a-9d1f-4c55-8c1e-000000000302') = 'retomada_aberta', 'a vez abriu';
   SELECT id, contato_id INTO ret, k FROM ml.retomadas WHERE gatilho = 'formulario.enviado' AND marca = 'avx';
   ASSERT (SELECT detalhe->>'cidade' = 'Cidade Exemplo (SC)' FROM ml.retomadas WHERE id = ret), 'a cidade: ' || (SELECT detalhe::text FROM ml.retomadas WHERE id = ret);
-  ASSERT ml.vezes_do_caso('avx', 'formulario.enviado') = 1 AND ml.vezes_do_caso('rxsync', 'formulario.enviado') = 3, 'as vezes sem a retomada';
+  ASSERT ml.vezes_do_caso('avx', 'formulario.enviado') = 1 AND ml.vezes_do_caso('rxsync', 'formulario.enviado') = 1, 'as vezes sem a retomada';
 
   -- 3. O aviso do começo, com a cidade e o final do número; o contato 1 hora depois, um só.
   UPDATE ml.missoes SET janela = NULL WHERE permanente AND marca = 'avx';

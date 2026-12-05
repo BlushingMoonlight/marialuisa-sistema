@@ -34,9 +34,9 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas), 'desligada abriu retomada';
   ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'desligada fez algo';
 
-  -- 2. Ligada (o tudo da marca e a retomada): o evento é guardado inteiro, mesmo com o rxsync.ficha desligado.
-  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.tudo', 'rxsync.retomada');
-  ASSERT ml.touch_point_ligado('rxsync.retomada') AND NOT ml.touch_point_ligado('rxsync.ficha'), 'a retomada liga sozinha';
+  -- 2. Ligada (o tudo da marca, as entradas e a retomada, DEC-276): o evento é guardado inteiro.
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.tudo', 'rxsync.retomada', 'rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste');
+  ASSERT ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 3, 'a entrada e a retomada: 3 vezes';
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000000102"}', 400, h);
   ASSERT (SELECT estado = 'a_trabalhar' AND corpo IS NOT NULL FROM ml.api_eventos WHERE evento_id = '0b7e1c2a-9d1f-4c55-8c1e-000000000102'), 'ligada guarda inteiro';
   r := ml.api_trabalhar_eventos();
@@ -76,7 +76,8 @@ BEGIN
   ASSERT (x.det::jsonb)->>'nome' = 'Pessoa' AND (x.det::jsonb)->>'final' = '0981' AND (x.det::jsonb)->>'marca' = 'RXSync', 'o aviso: ' || x.det;
   ASSERT position(tel in x.det) = 0, 'o número inteiro no aviso';
   ASSERT (SELECT estado = 'ativa' AND passo = 1 AND avisada_em IS NOT NULL AND proximo_em > now() FROM ml.retomadas WHERE id = ret), 'o 1º contato contou';
-  INSERT INTO ml.manuais (papel, texto, commit_origem) SELECT 'prospeccao', 'MANUAL INVENTADO', repeat('a', 40) WHERE NOT EXISTS (SELECT 1 FROM ml.manuais WHERE papel = 'prospeccao');
+  -- As entradas do RXSync usam o manual de vendas, sem o de prospecção (a pessoa pediu o contato, DEC-276).
+  INSERT INTO ml.manuais (papel, texto, commit_origem) SELECT 'vendas', 'MANUAL INVENTADO', repeat('a', 40) WHERE NOT EXISTS (SELECT 1 FROM ml.manuais WHERE papel = 'vendas');
   r := ml.contexto_da_retomada(ret);
   ASSERT (r->>'ok')::boolean AND r->>'papel' = 'prospeccao' AND r->>'negocio' = 'rxsync' AND (r->>'contato_id')::bigint = k, 'o contexto: ' || r::text;
   ASSERT (r->'retomada'->>'numero')::int = 1 AND NOT (r->'retomada'->>'ultimo')::boolean AND r->'retomada'->>'gatilho' = 'ficha.iniciada'
@@ -118,20 +119,24 @@ BEGIN
   ASSERT (SELECT estado = 'parada' AND motivo = 'respondeu' FROM ml.retomadas WHERE id = ret), 'a resposta para';
   DELETE FROM ml.mensagens WHERE contato_id = k;
   ret := ml.abrir_retomada(k, 'formulario.enviado', now());
+  -- Só com a retomada (a ficha desligada), a ficha concluída para e não abre as boas-vindas (DEC-276).
+  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.ficha';
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000000104", "tipo": "ficha.concluida"}', 400, h);
   PERFORM ml.api_trabalhar_eventos();
   ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '0b7e1c2a-9d1f-4c55-8c1e-000000000104') = 'retomada_parada', 'a ficha concluída';
   ASSERT (SELECT estado = 'parada' AND motivo = 'concluiu' FROM ml.retomadas WHERE id = ret), 'a ficha concluída para';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas WHERE gatilho = 'ficha.concluida'), 'boas-vindas com a ficha desligada';
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.ficha';
   ret := ml.abrir_retomada(k, 'formulario.enviado', now());
   UPDATE ml.retomadas SET evento_em = now() - interval '6 days' WHERE id = ret;
   PERFORM ml.retomadas_a_fazer(5);
   ASSERT (SELECT estado = 'fim' AND motivo = 'prazo' FROM ml.retomadas WHERE id = ret), 'o prazo';
   ASSERT ml.abrir_retomada(k, 'formulario.enviado', now() - interval '6 days') IS NULL, 'o evento velho abriu';
   ret := ml.abrir_retomada(k, 'formulario.enviado', now());
-  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.retomada';
+  UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.retomada', 'rxsync.demonstracao');
   PERFORM ml.retomadas_a_fazer(5);
   ASSERT (SELECT estado = 'parada' AND motivo = 'desligada' FROM ml.retomadas WHERE id = ret), 'desligar para';
-  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retomada';
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.retomada', 'rxsync.demonstracao');
   ret := ml.abrir_retomada(k, 'formulario.enviado', now());
   UPDATE ml.contatos SET estado = 'saiu' WHERE id = k;
   PERFORM ml.retomadas_a_fazer(5);
@@ -249,7 +254,7 @@ DECLARE
 BEGIN
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', chave_rx, '{eventos}', 'rxsync eventos');
   UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
-  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.tudo', 'rxsync.retomada');
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.tudo', 'rxsync.retomada', 'rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste');
   ev := jsonb_build_object('versao', 1, 'evento_id', '0b7e1c2a-9d1f-4c55-8c1e-000000000201', 'tipo', 'formulario.enviado',
           'ocorrido_em', '2026-02-30T10:00:00Z', 'pessoa', jsonb_build_object('nome', 'Pessoa Inventada', 'telefone', tel));
   -- 1. A data que não existe é recusada no receptor, e a fila nunca trava.
@@ -261,13 +266,13 @@ BEGIN
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo)
   VALUES (m, 'empresa', 'Clínica Inventada', tel, h, 'pesquisa', 'teste', 'teste', false) RETURNING id INTO ka;
   -- Com a retomada desligada, nada muda no contato antigo (nem a passagem de papel).
-  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.retomada';
+  UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.retomada', 'rxsync.demonstracao');
   INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, telefone_hmac, corpo, estado)
   VALUES ('rxsync', '0b7e1c2a-9d1f-4c55-8c1e-000000000202', 'formulario.enviado', repeat('1', 64), h,
           ev || jsonb_build_object('ocorrido_em', agora), 'a_trabalhar');
   PERFORM ml.api_trabalhar_eventos();
   ASSERT (SELECT papel_negocio FROM ml.contatos WHERE id = ka) = 4 AND NOT EXISTS (SELECT 1 FROM ml.origens_do_contato), 'desligada mexeu no contato';
-  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retomada';
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.retomada', 'rxsync.demonstracao');
   -- Um evento guardado com uma data que não existe (de antes da conferência) não trava a fila.
   INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, telefone_hmac, corpo, estado)
   VALUES ('rxsync', '0b7e1c2a-9d1f-4c55-8c1e-000000000203', 'formulario.enviado', repeat('2', 64), h, ev, 'a_trabalhar');

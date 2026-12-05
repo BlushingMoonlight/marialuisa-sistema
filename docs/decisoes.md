@@ -4,7 +4,31 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-276**.
+Próximo número livre: **DEC-277**.
+
+## DEC-276 — As entradas do site do RXSync, prontas e desligadas
+
+05/12/2026. O passo do plano `docs/planos/maria-funcionaria.md` (seção 8.4) que o PR 12 do `rxsync-sistema` liga: a
+ficha (`ficha.iniciada` e `ficha.concluida`), o pedido de demonstração (`formulario.enviado`) e o mini teste
+(`mini_teste.concluido`). Os touch points `rxsync.ficha`, `rxsync.demonstracao` e `rxsync.mini_teste` ficam
+construídos e desligados (`sql/088`); o `rxsync.chat` continua a construir.
+
+- **Cada entrada liga a vez dela, como a ficha da AVX** (DEC-267): a 1ª vez pela entrada; a 2ª e a 3ª, a retomada da
+  seção 3.6 de `docs/fluxo/negocios.md`, só com o `rxsync.retomada` também ligado. Antes, as três dependiam só do
+  `rxsync.retomada`.
+- **Quando:** a ficha iniciada espera 30 minutos pela concluída; a demonstração e o mini teste começam na hora. O
+  aviso ao Jean sai no começo e diz quantas vezes ela vai escrever; o primeiro contato sai 1 hora depois, na janela.
+- **O que ela escreve:** o 21 segue a regra de cada entrada (o cadastro que parou, a demonstração que o site promete
+  "Nossa equipe chama você no WhatsApp", o mini teste feito), com o manual de vendas e o do negócio, sem o de
+  prospecção, porque a pessoa pediu o contato.
+- **A ficha concluída** para a retomada, também com só o `rxsync.retomada` ligado. Com o `rxsync.ficha` ligado, abre as
+  boas-vindas, um gatilho novo na tabela da retomada:
+  - uma mensagem só, 10 minutos depois, na janela;
+  - sem aviso ao Jean, porque o lead novo já avisou (DEC-272);
+  - pelo manual de clientes e o do negócio, sem venda nem preço;
+  - param se a pessoa escrever antes e acabam em 2 dias.
+- O "pare", a lista do Jean, a janela, o contato ativo e as conferências de saída valem como na retomada (travas 1, 2,
+  75 e 87).
 
 ## DEC-275 — O vigia de hora em hora e o "no ar" de meia em meia hora
 

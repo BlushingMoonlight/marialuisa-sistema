@@ -74,7 +74,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | desligado |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
-| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | desligado |
+| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração construídos e desligados (DEC-276); o chat, a construir |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio | desligado |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | construído e desligado (DEC-266) |
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
@@ -271,6 +271,21 @@ marca; quem é novo entra nela com a origem `site` e a base legal (a caixa marca
 que a pessoa deixa o telefone fica em `ml.origens_do_contato`; o mesmo número numa conversa ativa de outra marca ganha
 o contato desta marca, que espera a outra acabar.
 
+**Como ficou nas entradas do RXSync (DEC-276), com o touch point de cada uma ligado:** cada entrada abre a vez dela,
+como a ficha da AVX (seção 3.8). A ficha iniciada liga pelo `rxsync.ficha` e espera 30 minutos pela concluída; o pedido
+de demonstração liga pelo `rxsync.demonstracao` e começa na hora, porque o site promete "Nossa equipe chama você no
+WhatsApp". O aviso ao Jean sai no começo e diz quantas vezes ela vai escrever. O primeiro contato sai 1 hora depois, na
+janela, escrito pelo 21 pelo que a pessoa fez, com o manual de vendas e o do negócio, sem o de prospecção. A 2ª e a 3ª
+vez são a retomada da seção 3.6, só com o `rxsync.retomada` também ligado.
+
+A ficha concluída para a retomada, também com só o `rxsync.retomada` ligado. Com o `rxsync.ficha` ligado, ela abre as
+boas-vindas:
+
+- uma mensagem só, 10 minutos depois, na janela;
+- sem aviso ao Jean (o lead novo já avisou, DEC-272);
+- pelo manual de clientes e o do negócio, sem venda nem preço;
+- param se a pessoa escrever antes, e acabam em 2 dias.
+
 **A mesma pessoa em duas marcas** (DEC-247): são dois contatos no banco, sem histórico cruzado. No WhatsApp ela
 vê uma conversa só; a conversa fica com a marca que falou por último, e, se as duas estiverem abertas, a Maria pergunta
 de qual assunto a pessoa está falando.
@@ -290,6 +305,10 @@ flowchart TD
   F --> H[Maria chama em 1 a 4 horas, dentro do horário: como foi o teste]
   H --> J[retomada com limite, seção 3.6]
 ```
+
+**Como ficou (DEC-276):** o mini teste liga pelo `rxsync.mini_teste`. O aviso ao Jean sai na hora; o contato, cerca de 1
+hora depois, dentro da janela, pergunta como foi o teste. A 2ª e a 3ª vez são a retomada, só com o `rxsync.retomada`
+ligado.
 
 ### 3.3 O chat do site do RXSync
 
