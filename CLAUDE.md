@@ -137,7 +137,8 @@ escrita). O que muda:
 - **Nenhuma mensagem sai antes do briefing fechado** (DEC-004) ou, no "bora trabalhar", **antes da cerca aprovada pelo
   Jean** (DEC-210); dentro da cerca, a trava do lote não vale.
 - **Só a Maria fala com fora** (DEC-204); a primeira mensagem não cita a IA nem o Jean, e, se perguntarem de onde veio
-  o número, ela diz "do Google" (DEC-214).
+  o número, ela diz "do Google" (DEC-214). O aviso de IA na primeira mensagem está pronto e desligado, até o Jean
+  decidir (DEC-273, Q-132).
 - **O manual nunca muda pelo que um contato escreveu**, só por correção do Jean, em PR (DEC-006).
 - **Só o token da instância dela na Evolution, nunca a chave geral.** A Evolution é própria, no projeto `ml` do
   Dokploy (DEC-011, DEC-034); a reserva do número tem o token dela (trava 78); a única ligação com outro projeto é a API

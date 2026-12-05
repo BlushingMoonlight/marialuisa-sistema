@@ -13,8 +13,8 @@
       ],
       "parameters": {
         "width": 560,
-        "height": 360,
-        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato; só o aviso ao Jean pelo 30.\n\nO pedido de orçamento da AVX (`orcamento.pedido`, DEC-267), com o `avx.orcamento_fornecedores` ligado: guardado com os itens limpos em `ml.pedidos_de_orcamento` (30 dias) e avisado ao Jean pelo 30 (\"Separar os avisos\" e \"Avisar o Jean\"); a lista fica na \"Ler estado\"."
+        "height": 600,
+        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato; só o aviso ao Jean pelo 30.\n\nO pedido de orçamento da AVX (`orcamento.pedido`, DEC-267), com o `avx.orcamento_fornecedores` ligado: guardado com os itens limpos em `ml.pedidos_de_orcamento` (30 dias) e avisado ao Jean pelo 30 (\"Separar os avisos\" e \"Avisar o Jean\"); a lista fica na \"Ler estado\".\n\nO lead novo (DEC-272, trava 91), sempre ligado: no ramo de baixo, que roda depois dos eventos (um erro nele não segura o `pessoa.esquecer`), a `ml.leads_para_avisar` devolve os leads de qualquer entrada (o cadastro, o pedido de demonstração, o mini teste, o chat, o formulário da AVX, o WhatsApp e a indicação), reservados por 10 minutos, e cada um vai ao Jean pelo 30 na hora (\"Separar os leads\" e \"Avisar o Jean do lead\"). Só depois de o 30 avisar todos, \"Confirmar os leads avisados\" tira os dados da pessoa da fila (`ml.leads_avisados`); se o 30 falhar, nada se perde: os leads voltam em 10 minutos (até 5 vezes, e a falha do 93 avisa o Jean). Se o ramo de cima falhar, os leads esperam o minuto seguinte, sem perder nada."
       }
     },
     {
@@ -132,6 +132,126 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "id": "550b23a7-8b0c-42fc-bb10-69a289e876f2",
+      "name": "Ler os leads novos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.leads_para_avisar() AS l;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "b23b16d5-1cf8-46fd-8247-c2d82c0b43fe",
+      "name": "Separar os leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        240
+      ],
+      "parameters": {
+        "jsCode": "// Os leads novos que a ml.leads_para_avisar devolveu (DEC-272): um item por lead, com o evento fixo, o número do lead\n// (para a confirmação) e o detalhe em JSON que veio do banco, inteiro (os campos já vêm limitados de lá; cortar o texto\n// quebraria o JSON); nada, se não houver.\nconst l = $input.first().json.l;\nconst lista = Array.isArray(l) ? l : [];\nreturn lista.filter(a => a && a.evento === 'lead_novo' && /^[0-9]{1,18}$/.test(String(a.lead_id)))\n  .map(a => ({ json: { evento: 'lead_novo', lead_id: String(a.lead_id), detalhe: String(a.detalhe || '').slice(0, 4000) } }));\n"
+      }
+    },
+    {
+      "id": "9790a0f4-02c9-49e7-871e-e345be93d63e",
+      "name": "Avisar o Jean do lead",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        240
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "3181a363-550c-498c-aabb-71b666a2a85d",
+      "name": "Confirmar os leads avisados",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        900,
+        240
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Depois de o 30 avisar todos (DEC-272, trava 91): os leads saem da fila com os dados da pessoa. Se o 30 falhou, este nó\n-- não roda, e os leads voltam a ser lidos em 10 minutos.\nSELECT ml.leads_avisados($1::jsonb) AS avisados;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Separar os leads').all().map(i => String(i.json.lead_id))) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
     }
   ],
   "connections": {
@@ -140,6 +260,11 @@
         [
           {
             "node": "Trabalhar os eventos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler os leads novos",
             "type": "main",
             "index": 0
           }
@@ -162,6 +287,39 @@
         [
           {
             "node": "Avisar o Jean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os leads novos": {
+      "main": [
+        [
+          {
+            "node": "Separar os leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os leads": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean do lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean do lead": {
+      "main": [
+        [
+          {
+            "node": "Confirmar os leads avisados",
             "type": "main",
             "index": 0
           }
