@@ -73,7 +73,9 @@ caso('a reescrita da Revisora leva o mesmo conhecimento', () => {
 });
 caso('a conferência de saída (trava 80): depois da revisão, antes do aviso; o que ela segura não sai', () => {
   assert.deepEqual(liga(w21, 'Fechar a revisão'), ['Conferir a saída']);
-  assert.match(no(w21, 'Conferir a saída').parameters.query, /SELECT ml\.conferir_conhecimento_na_saida\(NULLIF\(\$1, ''\)::bigint, \$2\) AS s;/);
+  assert.match(no(w21, 'Conferir a saída').parameters.query, /SELECT ml\.conferir_conhecimento_na_saida\(NULLIF\(\$1, ''\)::bigint, \$2, \$3\) AS s;/);
+  // O horário que a pessoa pediu vai junto, para o servidor conferir de novo na agenda (DEC-290).
+  assert.match(no(w21, 'Conferir a saída').parameters.options.queryReplacement, /\$json\.r\.horario_pedido/);
   const x = { r: { resposta: 'custa R$ 150', estado: 'respondeu' }, revisora: { ok: true, avisar: false } };
   const segurar = s => rodar(no(w21, 'Segurar a saída').parameters.jsCode, { 'Fechar a revisão': mk(x) }, { s });
   assert.deepEqual(segurar({ ok: true }), x);
@@ -89,5 +91,7 @@ caso('o 30: o aviso da resposta que não saiu diz o motivo, nunca o texto', () =
   const a = montarAviso('saida_retida', 'preco_fora_da_tabela outra_marca');
   assert.match(a.texto, /escrevi uma resposta com um preço fora da tabela e o nome de outra marca, e não mandei/);
   assert.match(montarAviso('saida_retida', '').texto, /algo fora do arquivo oficial/);
+  // O nome e a data (DEC-290): o motivo certo, nunca "algo fora do arquivo".
+  assert.match(montarAviso('saida_retida', 'nome_fora_do_dado data_fora_do_dado').texto, /um nome que não é o da pessoa e uma data ou hora que não veio da agenda nem da conversa, e não mandei/);
 });
 console.log(`O conhecimento nas conversas: ${n} casos certos.`);

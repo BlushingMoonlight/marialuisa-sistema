@@ -1626,9 +1626,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A conferência de saída (trava 80, DEC-258): com o conhecimento da marca ligado, o valor em reais só da tabela, o\n-- link só do arquivo, nenhum marcador sobrando e nenhuma outra marca do Jean. Desligado, ok.\nSELECT ml.conferir_conhecimento_na_saida(NULLIF($1, '')::bigint, $2) AS s;",
+        "query": "-- A conferência de saída (trava 80, DEC-258): com o conhecimento da marca ligado, o valor em reais só da tabela, o\n-- link só do arquivo, nenhum marcador sobrando e nenhuma outra marca do Jean; o nome com que chama a pessoa e a data e\n-- a hora só do dado, com o horário pedido conferido de novo na agenda (DEC-290). Desligado, ok.\nSELECT ml.conferir_conhecimento_na_saida(NULLIF($1, '')::bigint, $2, $3) AS s;",
         "options": {
-          "queryReplacement": "={{ [ String((($('Ler o contexto').first().json || {}).c || {}).contato_id || ''), String(($json.r && $json.r.resposta) || '') ] }}"
+          "queryReplacement": "={{ [ String((($('Ler o contexto').first().json || {}).c || {}).contato_id || ''), String(($json.r && $json.r.resposta) || ''), String(($json.r && $json.r.horario_pedido) || '') ] }}"
         }
       },
       "credentials": {

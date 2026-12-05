@@ -205,3 +205,5 @@ jobs:
         run: node testes/n8n/actions.mjs
       - name: O caderno de vendas, as regras e os casos (DEC-270)
         run: node testes/n8n/caderno_vendas.mjs
+      - name: As melhorias viram Issues, o pode do Jean e o resumo (DEC-291)
+        run: node testes/n8n/melhorias.mjs

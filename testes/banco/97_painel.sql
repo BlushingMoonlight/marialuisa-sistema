@@ -86,10 +86,18 @@ BEGIN
   ASSERT (SELECT (x->>'leads_30_dias')::int >= 1 FROM jsonb_array_elements(v->'marcas') x WHERE x->>'marca' = 'rxsync'), 'o lead';
   ASSERT jsonb_typeof(v->'esperam'->'lotes') = 'number' AND jsonb_typeof(v->'verba'->'gasto_mes') = 'number', 'o que espera e a verba';
   ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v->'marcas') x WHERE x->>'marca' IN ('teste', 'jean')), 'a marca de teste ou a do Jean';
-  -- Todo valor é número, menos a hora, o estado da cerca e o nome curto de cada marca.
+  -- Todo valor é número, menos a hora, o estado da cerca, o nome curto de cada marca e os tipos das listas fixas (o que
+  -- cada papel faz agora, os nós e as operações das passagens, o estado da frente, quem pôs a meta e a data; DEC-289).
   ASSERT NOT EXISTS (SELECT 1 FROM jsonb_path_query(v, 'strict $.**') x
                      WHERE jsonb_typeof(x) = 'string' AND x NOT IN (v->'em', v->'empresa'->'cerca')
-                       AND x #>> '{}' NOT IN ('rxsync', 'avx')), 'um texto na TV: ' || v::text;
+                       AND x #>> '{}' NOT IN ('rxsync', 'avx')
+                       AND x #>> '{}' NOT IN ('escrevendo_o_plano', 'decidindo_uma_excecao', 'buscando_na_internet', 'montando_uma_ficha',
+                             'descartando_um_contato', 'lendo_uma_resposta', 'escrevendo_uma_mensagem', 'conferindo_uma_mensagem',
+                             'segurando_uma_mensagem', 'medindo_as_frentes', 'parado_no_teto', 'esperando',
+                             'diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 'analista', 'n8n', 'jean', 'internet', 'contatos',
+                             'chat', 'batch', 'busca', 'receber', 'enviar', 'descartar', 'reter', 'teto', 'revisar', 'transcrever',
+                             'pedir', 'entregar', 'avisar', 'decidir', 'ativa', 'freada', 'partida')
+                       AND x #>> '{}' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'), 'um texto na TV: ' || v::text;
   ASSERT position('Inventado' IN v::text) = 0 AND position('secreto' IN v::text) = 0 AND position(tel IN v::text) = 0
      AND position('c-0000b001' IN v::text) = 0, 'nome, texto, número ou apelido na TV';
 

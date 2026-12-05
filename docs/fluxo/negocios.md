@@ -203,13 +203,20 @@ flowchart TD
   D --> G[a IA escreve]
   F --> G
   G --> H[a Revisora]
-  H --> I{a conferência de saída: preço, link, marcador, outra marca}
+  H --> I{a conferência de saída: preço, link, marcador, outra marca, nome e data}
   I -- passou --> J[(a fila)]
   I -- segurou --> K[nada sai; o aviso ao Jean com o motivo]
 ```
 
 - **O que vai à IA:** o manual do papel (nos papéis 2 e 3, o do negócio e o de vendas), o arquivo da marca, a
   conversa e, da pessoa, só o primeiro nome, o tipo e o estado (trava 81). Nunca o arquivo de outra marca (trava 82).
+- **O nome e a data (DEC-290):** o nome com que ela chama a pessoa ("Oi, Ana!") tem de ser o do contato no banco, o de
+  quem ele é no CRM ou uma palavra da conversa (o do Jean, o da Maria e o da marca também passam). A data, o dia e o dia
+  da semana têm de estar na conversa (o que a pessoa escreveu e o que já saiu a ela), nos dois horários que o servidor
+  oferece, na conferência do horário que a pessoa pediu (o livre ou o mais perto, DEC-197) ou na reserva que ainda
+  vale; a hora, também no arquivo da marca ou nos manuais do negócio e de vendas. A quantidade e a duração ("até 3",
+  "leva 1h"), "hoje" e "amanhã" não são conferidos. O que não bate segura a resposta, como o preço fora da tabela, e o
+  aviso ao Jean diz o motivo.
 - **O que é gravado:** a resposta, como antes; quando o lead do papel 4 aceita, a passagem ao papel 2 ou 3
   (`ml.passagens_de_papel`); o que a conferência segurou vai ao Jean pelo aviso, sem o texto.
 - **Na RXSync, o interessado quente** recebe o link oficial na hora e não pausa (DEC-252); com desconto, pagamento,
@@ -230,7 +237,7 @@ flowchart TD
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
 | O programa de indicação do RXSync | 17c | `rxsync.indicacao` |
-| O painel da TV | 18 (o fluxo e o protótipo, DEC-281 e DEC-286) | `geral.painel` |
+| O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
 | As melhorias que ela pede e a rodada diária | 19 a 21 | `geral.melhorias` |
 
 ## 3. Os fluxos
@@ -642,6 +649,33 @@ flowchart TD
   baixo risco só com ela e as conferências fixas verdes. O revisor de IA é filtro, não garantia (fila, 1k).
 - **A etiqueta "ok do Jean" só sai pela ordem pendente** vinda do número do Jean, com o "pode" em 15 minutos (trava 29);
   a rodada confere o "pode" gravado no banco dela, não só a etiqueta.
+
+**Como ficou no PR 20 (DEC-291).** O banco faz o pedido e o texto, e o 85 só leva ao GitHub:
+
+```mermaid
+flowchart TD
+  A[uma vez por dia: ml.ver_melhorias] --> B{o sinal se repetiu?}
+  B -- "retida pelo mesmo motivo 3 vezes em 7 dias na marca" --> P[pedido em ml.melhorias: marca, código, contagem]
+  B -- "escalada pelo mesmo tipo 3 vezes em 7 dias na marca, sem o interessado quente" --> P
+  B -- "técnico aberto há um dia ou com 3 avisos" --> P
+  P --> T[ml.texto_da_melhoria: o modelo fixo e as etiquetas]
+  T --> W[o 85 cria a Issue ou comenta a contagem nova, com o token]
+  W --> V[ml.melhoria_criada: o número da Issue, também no registro técnico]
+  R[o 85 vê um PR de risco alto que espera o Jean] --> O[ml.pedir_ok_do_jean: a ordem ok_do_jean, uma vez por dia]
+  O --> J{o Jean diz pode em 15 minutos?}
+  J -- sim --> K[o 17: ml.dar_ok_do_jean grava o ok]
+  K --> E[o 85 põe a etiqueta ok do Jean]
+  J -- não --> X[o PR espera; ela pergunta de novo amanhã]
+  V --> S[o resumo do dia: pedi, anotei, você liberou, espera o seu ok]
+  K --> S
+```
+
+- O pedido nunca leva texto de conversa, nome nem número: a marca, o código do assunto (o motivo da retida, o tipo da
+  escalada ou a chave do registro técnico) e a contagem. A marca de teste e o opt-out não contam.
+- O risco alto: a retida por preço, marcador, link, pagamento ou por se dizer humana, e toda escalada; o resto é baixo.
+- O "pode" do ok do Jean passa pela mesma ordem pendente das outras ordens dele, e o pedido nunca descarta uma ordem
+  que o Jean deixou esperando.
+- O 85, com a credencial do token, entra no PR seguinte; até lá o `geral.melhorias` continua a construir.
 
 ### 3.14 O programa de indicação do RXSync (DEC-249)
 

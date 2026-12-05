@@ -69,7 +69,8 @@ BEGIN
   ASSERT ml.conferir_conhecimento_na_saida(k, 'sai por RS 150')->'problemas' ? 'preco_fora_da_tabela', 'o RS';
   ASSERT ml.conferir_conhecimento_na_saida(k, 'sai por 150 R$')->'problemas' ? 'preco_fora_da_tabela', 'o R$ depois';
   ASSERT (ml.conferir_conhecimento_na_saida(k, 'fica R$ 197, combinado?')->>'ok')::boolean, 'a vírgula da frase';
-  ASSERT (ml.conferir_conhecimento_na_saida(k, 'às 10:30, em 7 dias')->>'ok')::boolean, 'hora e dias não são preço';
+  -- A hora inventada é segurada pelo nome e data (sql/098, DEC-290), nunca como preço.
+  ASSERT NOT COALESCE(ml.conferir_conhecimento_na_saida(k, 'às 10:30, em 7 dias')->'problemas' ? 'preco_fora_da_tabela', false), 'hora e dias não são preço';
   ASSERT ml.conferir_conhecimento_na_saida(k, 'chama em wa.me/5511000')->'problemas' ? 'link_fora_do_arquivo', 'o wa.me';
   ASSERT ml.conferir_conhecimento_na_saida(k, 'veja bit.ly/abc')->'problemas' ? 'link_fora_do_arquivo', 'o encurtador';
   ASSERT ml.conferir_conhecimento_na_saida(k, 'veja evil.co')->'problemas' ? 'link_fora_do_arquivo', 'o .co';

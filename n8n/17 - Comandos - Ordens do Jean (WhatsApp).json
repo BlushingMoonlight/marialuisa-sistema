@@ -236,7 +236,7 @@
         360
       ],
       "parameters": {
-        "jsCode": "// A ordem confirmada com o \"pode\" (trava 29) vira o pedido do comando; a ação vem do tipo da ordem, não dos campos.\nconst o = $input.first().json.o || {};\nconst c = o.campos || {};\nconst MAPA = { criar_missao: ['10', c], aprovar_lote: ['11', c], nao_responder: ['16', c],\n  retomar_missao: ['12', { ...c, acao: 'retomar' }], encerrar_missao: ['12', { ...c, acao: 'encerrar' }], desligar_parar_tudo: ['13', { ligado: false }], mudar_janela: ['19', c],\n  // O \"esquecer\" apaga com os campos da ordem confirmada; o 54 confere de novo (DEC-142, DEC-170, trava 43).\n  esquecer: ['54', { ...c, acao: 'apagar' }],\n  // Tirar um material da biblioteca (DEC-199): sem workflow à parte, o 17 tira pelo banco.\n  tirar_material: ['material', { material_id: c.material_id }],\n  // A resposta do Jean a uma escalada (DEC-227): o 73 libera só aquele contato, com a orientação dele.\n  liberar_contato: ['73', { acao: 'liberar', escalada_id: c.escalada_id, orientacao: c.orientacao }],\n  // Ligar ou desligar um touch point (DEC-259): sem workflow à parte, o 17 muda pelo banco, pela função do 81.\n  mudar_touch_point: ['touch_point', { acao: c.acao, nome: c.nome }] };\nconst m = MAPA[o.comando];\nif (!m) throw new Error('ordem_desconhecida');\nreturn [{ json: { comando: m[0], pedido: JSON.stringify(m[1]) } }];\n"
+        "jsCode": "// A ordem confirmada com o \"pode\" (trava 29) vira o pedido do comando; a ação vem do tipo da ordem, não dos campos.\nconst o = $input.first().json.o || {};\nconst c = o.campos || {};\nconst MAPA = { criar_missao: ['10', c], aprovar_lote: ['11', c], nao_responder: ['16', c],\n  retomar_missao: ['12', { ...c, acao: 'retomar' }], encerrar_missao: ['12', { ...c, acao: 'encerrar' }], desligar_parar_tudo: ['13', { ligado: false }], mudar_janela: ['19', c],\n  // O \"esquecer\" apaga com os campos da ordem confirmada; o 54 confere de novo (DEC-142, DEC-170, trava 43).\n  esquecer: ['54', { ...c, acao: 'apagar' }],\n  // Tirar um material da biblioteca (DEC-199): sem workflow à parte, o 17 tira pelo banco.\n  tirar_material: ['material', { material_id: c.material_id }],\n  // A resposta do Jean a uma escalada (DEC-227): o 73 libera só aquele contato, com a orientação dele.\n  liberar_contato: ['73', { acao: 'liberar', escalada_id: c.escalada_id, orientacao: c.orientacao }],\n  // Ligar ou desligar um touch point (DEC-259): sem workflow à parte, o 17 muda pelo banco, pela função do 81.\n  mudar_touch_point: ['touch_point', { acao: c.acao, nome: c.nome }],\n  // O ok do Jean a um PR de risco alto da rodada diária (DEC-291): o 17 grava pelo banco; a etiqueta é do 85.\n  ok_do_jean: ['ok_do_jean', { pr: c.pr }] };\nconst m = MAPA[o.comando];\nif (!m) throw new Error('ordem_desconhecida');\nreturn [{ json: { comando: m[0], pedido: JSON.stringify(m[1]) } }];\n"
       }
     },
     {
@@ -2975,6 +2975,76 @@
       "parameters": {
         "errorMessage": "A Evolution não aceitou a mensagem ao Jean"
       }
+    },
+    {
+      "id": "f51f8bea-5c0f-471e-abc4-c3032ee598a7",
+      "name": "É o ok do Jean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3520,
+        3180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b468ea23-2dcb-484b-882b-47a41a2d3437",
+              "leftValue": "={{ $json.comando === 'ok_do_jean' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b6eb7f8b-64b6-4dce-95bb-72e13d6c7bd6",
+      "name": "Dar o ok do Jean",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3740,
+        3180
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Depois do \"pode\" (trava 29): o ok do Jean ao PR de risco alto fica gravado no banco, que a rodada diária confere\n-- (DEC-291). A etiqueta \"ok do Jean\" no PR é do 85.\nSELECT ml.dar_ok_do_jean($1::jsonb) AS k;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "0dff1c30-eb12-4b95-be10-92b6b1d1f030",
+      "name": "Contar o ok do Jean",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3960,
+        3180
+      ],
+      "parameters": {
+        "jsCode": "// O ok do Jean (DEC-291), do banco: o número do PR e se ficou gravado.\nconst k = $input.first().json.k || {};\nconst pr = /^[0-9]{1,9}$/.test(String(k.pr || '')) ? String(k.pr) : '';\nif (k.ok === true) return [{ json: { texto: 'Anotei o seu ok ao PR ' + pr + '. A rodada segue com ele.' } }];\nreturn [{ json: { texto: k.motivo === 'ja_tem_ok' ? 'O PR ' + pr + ' já tinha o seu ok.' : 'Não achei esse PR esperando o seu ok.' } }];\n"
+      }
     }
   ],
   "connections": {
@@ -4152,7 +4222,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "É o ok do Jean?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Mudar o touch point": {
@@ -4200,6 +4276,40 @@
         [
           {
             "node": "Saiu ao Jean?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É o ok do Jean?": {
+      "main": [
+        [
+          {
+            "node": "Dar o ok do Jean",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Dar o ok do Jean": {
+      "main": [
+        [
+          {
+            "node": "Contar o ok do Jean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar o ok do Jean": {
+      "main": [
+        [
+          {
+            "node": "Tirar os sinais",
             "type": "main",
             "index": 0
           }

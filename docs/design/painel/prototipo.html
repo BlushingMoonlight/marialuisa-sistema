@@ -11,14 +11,23 @@
    IDEA o mapa de serviços de um sistema de agentes (cada passagem vira uma partícula na hora) com o quadro de indicadores em volta
    PICTURE a cena 3D da empresa no meio da TV: os 6 papéis e o que fica fora (o Jean, a internet, os contatos), girando, com as partículas andando nas ligações
    COLOUR fundo noite azulado; uma cor por papel (sempre com o nome escrito); números claros; vermelho só no "esperam você"
-   TYPE a fonte do sistema, 5 tamanhos pela altura da TV, números tabulares
-   LAYOUT TV 16:9: os indicadores no alto; a cena à esquerda e os dois negócios à direita; as frentes, os passos por hora e a verba embaixo */
+   TYPE a fonte do sistema, 5 tamanhos fixos (72, 48, 36, 28 e 22 px numa TV de 1080 linhas), números tabulares
+   LAYOUT protótipo 3: uma grade de 24 colunas e uma régua de 8 px (numa TV de 1080 linhas); margem de 32 px, 24 px entre
+     todos os blocos, nas duas direções, e 24 px dentro de cada bloco; as bordas de cada fileira caem nas mesmas colunas */
 :root{
   --fundo:#0b0f17;--painel:#111826;--linha:rgba(232,237,245,.09);--texto:#e8edf5;--texto-2:#9aa6b8;--neutro:#3b4a63;--neutro-2:#5d6f8d;
   --diretora:#338ced;--supervisora:#e76624;--pesquisadora:#00a888;--maria:#d28e05;--revisora:#e24d8b;--analista:#0aac23;
   --alerta:#dc3c3d;--bom:#0aac23;--atencao:#f18a59;--verba:#6aabf1;
-  --t1:7.4cqh;--t2:4.4cqh;--t3:2.9cqh;--t4:2.4cqh;--t5:2.05cqh;
   --prancheta:#e9ecf1;--prancheta-texto:#141a24;
+}
+.tv{
+  --px:calc(100cqh / 1080);          /* 1 px de uma TV de 1080 linhas */
+  --u:calc(8 * var(--px));           /* a régua: 8 px */
+  --t1:calc(72 * var(--px));         /* o número do "esperam você" */
+  --t2:calc(48 * var(--px));         /* os números do alto */
+  --t3:calc(36 * var(--px));         /* os números dentro dos blocos */
+  --t4:calc(28 * var(--px));         /* os títulos e os nomes dos papéis */
+  --t5:calc(22 * var(--px));         /* o texto (o menor da TV) */
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -30,87 +39,103 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 .estados a[aria-current=true]{background:var(--prancheta-texto);color:var(--prancheta)}
 .legenda{margin-top:16px;color:#4a5566;max-width:75ch}
 .tv{container-type:size;aspect-ratio:16/9;width:100%;max-width:1920px;background:var(--fundo);color:var(--texto);border-radius:10px;overflow:hidden;position:relative;border:10px solid #04060a;font-variant-numeric:tabular-nums}
-.quadro{position:absolute;inset:0;display:grid;grid-template-columns:52fr 46fr;grid-template-rows:11cqh 1fr 27.5cqh;gap:1.3cqh 1.1cqw;padding:2cqh 1.6cqw;animation:desliza 600s steps(12) infinite}
+/* a grade: 24 colunas; fileiras de 128, 552 e 288 px; margem de 32 px e 24 px entre os blocos (tudo múltiplo de 8) */
+.quadro{position:absolute;inset:0;display:grid;grid-template-columns:repeat(24,1fr);grid-template-rows:calc(16 * var(--u)) 1fr calc(36 * var(--u));gap:calc(3 * var(--u));padding:calc(4 * var(--u));animation:desliza 600s steps(12) infinite}
 @keyframes desliza{0%,100%{transform:translate(0,0)}25%{transform:translate(.25cqw,.3cqh)}50%{transform:translate(0,.5cqh)}75%{transform:translate(-.25cqw,.3cqh)}}
-.caixa{background:var(--painel);border:1px solid var(--linha);border-radius:1cqh;padding:1.2cqh 1cqw;display:flex;flex-direction:column;overflow:hidden}
-.caixa h2{font-size:var(--t4);font-weight:600;margin:0 0 .8cqh;line-height:1.15;display:flex;justify-content:space-between;gap:1cqw}
-.caixa h2 small{font-size:var(--t5);font-weight:400;color:var(--texto-2)}
-.topo{grid-column:1/-1;display:grid;grid-template-columns:23fr 14fr 11fr 12fr 11fr 16fr 12fr;gap:1cqw}
-.kpi{background:var(--painel);border:1px solid var(--linha);border-radius:1cqh;padding:.8cqh 1cqw;display:flex;flex-direction:column;justify-content:center;gap:.4cqh;position:relative;white-space:nowrap}
-.kpi b{font-size:5.6cqh;line-height:1;font-weight:700}
-.kpi .linha{display:flex;align-items:center;gap:.8cqw}
-.kpi span{font-size:var(--t5);color:var(--texto-2);line-height:1.15}
-.kpi.espera{flex-direction:row;align-items:center;gap:1.2cqw;border-color:color-mix(in srgb,var(--alerta) 55%,transparent);background:color-mix(in srgb,var(--alerta) 12%,var(--painel))}
+.topo,.negocios,.baixo{display:contents}
+.c3{grid-column:span 3}.c6{grid-column:span 6}.c12{grid-column:span 12}
+.caixa{background:var(--painel);border:1px solid var(--linha);border-radius:var(--u);padding:calc(3 * var(--u));display:flex;flex-direction:column;overflow:hidden}
+/* o mesmo título em todos os blocos: o nome à esquerda e uma nota curta à direita */
+.caixa h2,.cena .cab{font-size:var(--t4);font-weight:600;margin:0 0 calc(2 * var(--u));line-height:calc(32 * var(--px));display:flex;justify-content:space-between;align-items:baseline;gap:calc(2 * var(--u));white-space:nowrap}
+.caixa h2 small,.cena .cab small{font-size:var(--t5);font-weight:400;color:var(--texto-2)}
+/* os indicadores do alto: o mesmo bloco, o número em 48 px e o rótulo em 22 px embaixo */
+.kpi{background:var(--painel);border:1px solid var(--linha);border-radius:var(--u);padding:calc(2 * var(--u));display:flex;flex-direction:column;justify-content:center;gap:var(--u);position:relative;white-space:nowrap;overflow:hidden}
+.kpi .linha{display:flex;align-items:baseline;gap:var(--u)}
+.kpi b{font-size:var(--t2);line-height:1;font-weight:700}
+.kpi b small{font-size:var(--t4);font-weight:600;margin-right:var(--u)}
+.kpi .d{font-size:var(--t5);font-weight:600}
+.kpi>span{font-size:var(--t5);color:var(--texto-2);line-height:1.15}
+.kpi.espera{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(3 * var(--u));padding:calc(2 * var(--u)) calc(3 * var(--u));border-color:color-mix(in srgb,var(--alerta) 55%,transparent);background:color-mix(in srgb,var(--alerta) 12%,var(--painel))}
 .kpi.espera b{font-size:var(--t1);color:#ff6b6b}
-.kpi.espera strong{display:block;font-size:var(--t3);font-weight:600;color:var(--texto)}
+.kpi.espera strong{display:block;font-size:var(--t4);font-weight:600;color:var(--texto);line-height:1.2}
+.kpi.espera span{display:block;font-size:var(--t5);color:var(--texto-2);line-height:1.2}
 .nada .kpi.espera{border-color:var(--linha);background:var(--painel)}
 .nada .kpi.espera b{color:var(--texto-2)}
-.kpi .spark{height:4cqh;flex:1 1 auto}
-.kpi.medidor{flex-direction:row;align-items:center;gap:.6cqw}
-.kpi.medidor svg{height:7.4cqh;width:auto;flex:none}
+.kpi .spark{height:calc(4 * var(--u));flex:1 1 auto;align-self:center}
+.kpi .barra{position:absolute;left:calc(2 * var(--u));right:calc(2 * var(--u));bottom:calc(1.5 * var(--u));height:calc(.5 * var(--u));border-radius:var(--u);background:var(--neutro);overflow:hidden}
+.kpi .barra i{position:absolute;inset:0 auto 0 0;background:var(--verba)}
+.kpi.teto{justify-content:flex-start;padding-top:calc(2 * var(--u))}
 .kpi.hora{align-items:flex-end;text-align:right;background:transparent;border-color:transparent}
-.kpi.hora b{font-size:var(--t2)}
-.semrede .kpi.hora span{color:var(--atencao)}
-.cena{position:relative;padding:0;background:radial-gradient(120% 90% at 50% 60%,#14203a 0%,#0d1422 55%,#0b0f17 100%)}
-.cena canvas{position:absolute;left:0;right:0;bottom:0;top:5cqh;width:100%;height:calc(100% - 5cqh);display:block}
-.cena .cab{position:absolute;left:1cqw;top:1.2cqh;right:1cqw;display:flex;justify-content:space-between;gap:1cqw;z-index:2;font-size:var(--t4);font-weight:600}
-.cena .cab small{font-size:var(--t5);font-weight:400;color:var(--texto-2)}
-.cerca{white-space:nowrap;align-self:flex-start;display:inline-flex;align-items:center;gap:.5cqw;font-size:var(--t5);font-weight:600;padding:.4cqh .7cqw;border-radius:2cqh;background:rgba(10,172,35,.15);color:#6fe08a;border:1px solid rgba(10,172,35,.45)}
-.cerca::before{content:"";width:1.1cqh;height:1.1cqh;border-radius:50%;background:currentColor}
-.rotulos{position:absolute;left:0;right:0;bottom:0;top:5cqh;pointer-events:none;z-index:1}
-.rot{position:absolute;transform:translate(-50%,0);text-align:center;white-space:nowrap;line-height:1.15;text-shadow:0 0 .8cqh #0b0f17,0 0 .8cqh #0b0f17,0 0 .4cqh #0b0f17}
-.rot b{display:block;font-size:var(--t4);font-weight:600}
-.rot b i{display:inline-block;width:1.2cqh;height:1.2cqh;border-radius:50%;margin-right:.4cqw;vertical-align:.1cqh}
-.rot span{display:block;font-size:var(--t5);color:var(--texto)}
-.rot.fora span{color:var(--texto-2)}
-.rot em{display:block;font-style:normal;font-size:var(--t5);color:var(--texto-2)}
-.rot.fora b{color:var(--texto-2)}
-.semdesenho{position:absolute;inset:0;display:none;place-items:center;font-size:var(--t3);color:var(--texto-2)}
-.negocios{display:grid;grid-template-columns:1fr 1fr;gap:1cqw}
-.nums{display:grid;gap:.3cqh;margin-bottom:.9cqh}
-.nums div{display:grid;grid-template-columns:5.2cqw 1fr auto;align-items:baseline;font-size:var(--t5);color:var(--texto-2);line-height:1.1;white-space:nowrap}
-.nums b{font-size:3.5cqh;line-height:1.05;color:var(--texto);font-weight:600}
-.nums small{font-size:var(--t5);font-weight:600}
+.semrede .kpi.hora>span{color:var(--atencao)}
 .sobe{color:#6fe08a}.desce{color:var(--atencao)}
-.sub{font-size:var(--t5);color:var(--texto-2);margin:0 0 .3cqh;line-height:1.15}
-.fig{position:relative;flex:1 1 auto;min-height:8cqh}
+/* a cena */
+.cena{position:relative;padding:0;background:radial-gradient(120% 90% at 50% 60%,#14203a 0%,#0d1422 55%,#0b0f17 100%)}
+.cena canvas{position:absolute;left:0;right:0;bottom:0;top:calc(10 * var(--u));width:100%;height:calc(100% - 10 * var(--u));display:block}
+.cena .cab{position:absolute;left:calc(3 * var(--u));top:calc(3 * var(--u));right:calc(3 * var(--u));z-index:2;margin:0}
+.cerca{white-space:nowrap;display:inline-flex;align-items:center;gap:var(--u);font-size:var(--t5);font-weight:600;line-height:1;padding:var(--u) calc(1.5 * var(--u));border-radius:calc(2 * var(--u));background:rgba(10,172,35,.15);color:#6fe08a;border:1px solid rgba(10,172,35,.45)}
+.cerca::before{content:"";width:var(--u);height:var(--u);border-radius:50%;background:currentColor}
+.rotulos{position:absolute;left:0;right:0;bottom:0;top:calc(10 * var(--u));pointer-events:none;z-index:1}
+/* rótulo numa placa escura e translúcida, em vez da sombra do texto: lê sobre as linhas e os pontos */
+.rot{position:absolute;transform:translate(-50%,0);text-align:center;white-space:nowrap;line-height:1.15;padding:calc(.5 * var(--u)) var(--u);border-radius:calc(.75 * var(--u));background:rgba(11,15,23,.72)}
+.rot b{display:block;font-size:var(--t4);font-weight:600}
+.rot b i{display:inline-block;width:var(--u);height:var(--u);border-radius:50%;margin-right:var(--u);vertical-align:calc(4 * var(--px))}
+.rot b em{font-style:normal;font-weight:400;color:var(--texto-2);margin-left:calc(.5 * var(--u))}
+.rot span{display:block;font-size:var(--t5);color:var(--texto)}
+.rot.fora{background:transparent}
+.rot.fora b,.rot.fora span{color:var(--texto-2)}
+.rot.fora b{font-size:var(--t5);font-weight:600}
+.semdesenho{position:absolute;inset:0;display:none;place-items:center;font-size:var(--t4);color:var(--texto-2)}
+/* os dois negócios: o mesmo desenho, as mesmas medidas */
+.nums{display:grid;grid-auto-rows:calc(5 * var(--u));align-items:center;margin-bottom:calc(2 * var(--u))}
+.nums div{display:grid;grid-template-columns:calc(9 * var(--u)) 1fr auto;align-items:baseline;font-size:var(--t5);color:var(--texto-2);white-space:nowrap}
+.nums b{font-size:var(--t3);line-height:1;color:var(--texto);font-weight:600}
+.nums small{font-size:var(--t5);font-weight:600}
+.sub{font-size:var(--t5);color:var(--texto-2);margin:0 0 var(--u);line-height:1.15}
+.sub.pe{margin:calc(2 * var(--u)) 0 0;color:var(--texto)}
+.fig{position:relative;flex:1 1 auto;min-height:calc(8 * var(--u))}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.funil{display:grid;gap:.35cqh;margin-top:.6cqh}
-.funil div{white-space:nowrap;display:grid;grid-template-columns:11.6cqw 1fr 2.8cqw;align-items:center;gap:.5cqw;font-size:var(--t5);line-height:1.1}
-.funil i{display:block;height:1.5cqh;border-radius:0 .4cqh .4cqh 0;background:var(--neutro-2)}
+.funil{display:grid;grid-auto-rows:calc(3.5 * var(--u));align-items:center;margin-top:calc(2 * var(--u))}
+.funil div{white-space:nowrap;display:grid;grid-template-columns:calc(28 * var(--u)) 1fr calc(6 * var(--u));align-items:center;gap:var(--u);font-size:var(--t5);line-height:1;color:var(--texto-2)}
+.funil i{display:block;height:var(--u);border-radius:0 calc(.5 * var(--u)) calc(.5 * var(--u)) 0;background:var(--neutro-2)}
+.funil div:last-child{color:var(--texto)}
 .funil div:last-child i{background:var(--texto)}
-.funil b{text-align:right;font-weight:600}
-.baixo{grid-column:1/-1;display:grid;grid-template-columns:44fr 27fr 27fr;gap:1.1cqw}
-.frentes{display:grid;gap:.6cqh}
-.fr{display:grid;grid-template-columns:16cqw 1fr 11cqw;grid-template-rows:auto auto;gap:.3cqh 1cqw;align-items:center;padding-top:.6cqh;border-top:1px solid var(--linha);white-space:nowrap}
-.fr .nome{font-size:var(--t4);font-weight:600;line-height:1.1}
-.fr .nome small{display:block;font-size:var(--t5);font-weight:400;color:var(--texto-2)}
-.fr .meta{font-size:var(--t5);line-height:1.15;grid-row:1/3;grid-column:1}
+.funil b{text-align:right;font-weight:600;color:var(--texto)}
+/* as frentes: três colunas fixas, a mesma em cada linha */
+.frentes{display:grid;grid-auto-rows:1fr;flex:1 1 auto}
+.fr{display:grid;grid-template-columns:calc(32 * var(--u)) 1fr calc(28 * var(--u));gap:0 calc(3 * var(--u));align-items:center;border-top:1px solid var(--linha);white-space:nowrap}
+.fr .meta{font-size:var(--t5);line-height:1.2}
 .fr .meta b{display:block;font-size:var(--t4);font-weight:600}
 .fr .meta span{color:var(--texto-2)}
-.trilho{position:relative;height:1.7cqh;border-radius:1cqh;background:var(--neutro);overflow:hidden}
-.trilho i{position:absolute;inset:0 auto 0 0;background:var(--texto);border-radius:1cqh}
-.fr .conta{font-size:var(--t5);color:var(--texto-2);line-height:1.1}
-.fr .res{grid-row:1/3;grid-column:3;text-align:right;font-size:var(--t5);line-height:1.15}
-.fr .res b{display:block;font-size:var(--t3);font-weight:700}
+.fr .meio{display:grid;gap:var(--u)}
+.trilho{position:relative;height:var(--u);border-radius:var(--u);background:var(--neutro);overflow:hidden}
+.trilho i{position:absolute;inset:0 auto 0 0;background:var(--texto);border-radius:var(--u)}
+.fr .conta{font-size:var(--t5);color:var(--texto-2);line-height:1}
+.fr .res{text-align:right;font-size:var(--t5);line-height:1.2;color:var(--texto-2)}
+.fr .res b{display:block;font-size:var(--t3);font-weight:700;line-height:1.1;color:var(--texto)}
 .fr.batida .res b{color:#6fe08a}
 .fr.freada .trilho i{background:var(--atencao)}
 .fr.freada .res b{color:var(--atencao)}
-.marca{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:.2cqh 1cqw;font-size:var(--t5);color:var(--texto-2);margin-top:.6cqh}
-.marca span{display:inline-flex;align-items:center;gap:.35cqw}
-.marca i{flex:none;width:1.2cqh;height:1.2cqh;border-radius:.25cqh;display:inline-block}
+.lado{flex:1 1 auto;display:grid;grid-template-columns:1fr auto;gap:calc(3 * var(--u))}
+.marca{display:grid;grid-auto-rows:calc(3.5 * var(--u));align-content:start;align-items:center;font-size:var(--t5);line-height:1;color:var(--texto-2)}
+.marca span{display:inline-flex;align-items:center;gap:var(--u)}
+.marca i{flex:none;width:var(--u);height:var(--u);border-radius:calc(.25 * var(--u));display:inline-block}
 .semrede .quadro{filter:saturate(.35) brightness(.7)}
 .entrada{position:absolute;inset:0;display:none;place-items:center;background:var(--fundo);z-index:5}
 .entrada div{text-align:center;max-width:70cqw}
-.entrada h2{font-size:var(--t2);margin:0 0 2cqh;font-weight:600}
-.entrada p{font-size:var(--t3);color:var(--texto-2);margin:0 0 4cqh}
-.entrada .acao{display:inline-block;font-size:var(--t3);padding:2cqh 4cqw;border-radius:1cqh;background:var(--texto);color:var(--fundo);font-weight:600}
-.digitos{display:flex;gap:1.5cqw;justify-content:center;margin-bottom:4cqh}
-.digitos span{width:7cqh;height:9cqh;display:grid;place-items:center;border:2px solid var(--texto-2);border-radius:1cqh;font-size:var(--t2)}
+.entrada h2{font-size:var(--t2);margin:0 0 calc(3 * var(--u));font-weight:600}
+.entrada p{font-size:var(--t4);color:var(--texto-2);margin:0 0 calc(5 * var(--u))}
+.entrada .acao{display:inline-block;font-size:var(--t4);padding:calc(3 * var(--u)) calc(6 * var(--u));border-radius:var(--u);background:var(--texto);color:var(--fundo);font-weight:600}
+.digitos{display:flex;gap:calc(3 * var(--u));justify-content:center;margin-bottom:calc(5 * var(--u))}
+.digitos span{width:calc(9 * var(--u));height:calc(12 * var(--u));display:grid;place-items:center;border:2px solid var(--texto-2);border-radius:var(--u);font-size:var(--t2)}
 .pedir .entrada,.codigo .entrada{display:grid}
 .pedir .passo2,.codigo .passo1{display:none}
 .reduzido .quadro{animation:none}
 @media (prefers-reduced-motion:reduce){.quadro{animation:none}}
+/* ?grade: as 24 colunas e a régua de 8 px por cima, para conferir o alinhamento */
+.grade{position:absolute;inset:0;display:none;pointer-events:none;z-index:9;padding:calc(4 * var(--u));grid-template-columns:repeat(24,1fr);gap:calc(3 * var(--u));background:repeating-linear-gradient(0deg,rgba(255,80,80,.10) 0 1px,transparent 1px var(--u))}
+.grade i{background:rgba(90,160,255,.10);outline:1px solid rgba(90,160,255,.25)}
+.com-grade .grade{display:grid}
+.com-grade .quadro{animation:none}
 .captura{padding:0;background:#000}
 .captura>h1,.captura>.nota,.captura>.estados,.captura>.legenda{display:none}
 .captura .tv{max-width:none;width:100vw;border:0;border-radius:0}
@@ -118,8 +143,8 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 </style>
 </head>
 <body>
-<h1>Painel de TV, protótipo 2</h1>
-<p class="nota">Dados inventados, que se mexem sozinhos como se fossem de verdade. A TV é o retângulo escuro, e os estados de cima trocam o que ela mostra. Nada aqui lê o banco nem mostra texto, nome ou número de contato.</p>
+<h1>Painel de TV, protótipo 3</h1>
+<p class="nota">O protótipo 2 afinado: mais espaço entre os blocos, numa grade só, e menos coisa disputando o olho; a cena 3D é a mesma. Dados inventados, que se mexem sozinhos como se fossem de verdade. A TV é o retângulo escuro, e os estados de cima trocam o que ela mostra. Nada aqui lê o banco nem mostra texto, nome ou número de contato.</p>
 <nav class="estados" aria-label="Estados">
   <a href="#normal">Normal</a>
   <a href="#nada">Nada espera</a>
@@ -132,16 +157,16 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 <div class="tv" id="tv" role="img" aria-label="TV do painel da empresa de agentes">
  <div class="quadro">
   <header class="topo">
-    <div class="kpi espera"><b id="espera">4</b><div><strong id="espera-t">esperam você</strong><span id="espera-s">2 lotes, 1 conversa, 1 frente</span></div></div>
-    <div class="kpi"><div class="linha"><b id="k-hora">0</b><svg class="spark" id="spark" preserveAspectRatio="none"></svg></div><span>passos na última hora</span></div>
-    <div class="kpi"><b>18</b><span>abordados hoje <span class="sobe">+4</span></span></div>
-    <div class="kpi"><b>65</b><span>leads, 30 dias <span class="sobe">+9</span></span></div>
-    <div class="kpi"><b>5</b><span>reuniões, 7 dias</span></div>
-    <div class="kpi medidor"><svg id="medidor" viewBox="0 0 120 70"></svg><span><b style="font-size:var(--t3)" id="k-teto"></b><br><span id="k-teto-s"></span></span></div>
-    <div class="kpi hora"><b id="hora">15:20</b><span id="hora-s">há 4 s</span></div>
+    <div class="kpi espera c6"><b id="espera">4</b><div><strong id="espera-t">esperam você</strong><span id="espera-s">2 lotes, 1 conversa, 1 frente</span></div></div>
+    <div class="kpi c3"><div class="linha"><b id="k-hora">0</b><svg class="spark" id="spark" preserveAspectRatio="none"></svg></div><span>passos, 1 hora</span></div>
+    <div class="kpi c3"><div class="linha"><b>18</b><span class="d sobe">+4</span></div><span>abordados hoje</span></div>
+    <div class="kpi c3"><div class="linha"><b>65</b><span class="d sobe">+9</span></div><span>leads, 30 dias</span></div>
+    <div class="kpi c3"><div class="linha"><b>5</b></div><span>reuniões, 7 dias</span></div>
+    <div class="kpi teto c3"><b id="k-teto"></b><span id="k-teto-s"></span><div class="barra"><i id="k-teto-b"></i></div></div>
+    <div class="kpi hora c3"><b id="hora">15:20</b><span id="hora-s">há 4 s</span></div>
   </header>
 
-  <section class="caixa cena" id="cena">
+  <section class="caixa cena c12" id="cena">
     <div class="cab"><span>A empresa agora <small>cada ponto é uma passagem</small></span><span class="cerca" id="cerca"></span></div>
     <canvas id="tela"></canvas>
     <div class="rotulos" id="rotulos"></div>
@@ -151,23 +176,26 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
   <section class="negocios" id="negocios"></section>
 
   <section class="baixo">
-    <div class="caixa"><h2>As frentes <small>a meta: 1 resultado a cada 50 contatos · do Jean, 03/12</small></h2><div class="frentes" id="frentes"></div></div>
-    <div class="caixa"><h2>Passos por hora, hoje <small>por papel</small></h2><div class="fig" id="g-horas"></div><div class="marca" id="marca"></div></div>
-    <div class="caixa"><h2>Verba de dezembro <small id="verba-s"></small></h2><div class="fig" id="g-verba"></div></div>
+    <div class="caixa c12"><h2>As frentes <small>cada uma contra a meta dela</small></h2><div class="frentes" id="frentes"></div></div>
+    <div class="caixa c6"><h2>Passos por hora <small>hoje</small></h2><div class="lado"><div class="fig" id="g-horas"></div><div class="marca" id="marca"></div></div></div>
+    <div class="caixa c6"><h2>Verba do mês <small id="verba-s"></small></h2><div class="fig" id="g-verba"></div><p class="sub pe" id="verba-p"></p></div>
   </section>
  </div>
+ <div class="grade" aria-hidden="true"></div>
  <div class="entrada">
   <div class="passo1"><h2>Esta TV ainda não entrou</h2><p>O código vai para o seu WhatsApp. Ele vale 10 minutos.</p><span class="acao">Pedir o código</span></div>
   <div class="passo2"><h2>Digite o código do WhatsApp</h2><div class="digitos"><span>4</span><span>7</span><span>1</span><span></span><span></span><span></span></div><p>Depois, esta TV fica lembrada e entra sozinha.</p></div>
  </div>
 </div>
-<p class="legenda">Na cena, cada papel é uma esfera com o nome e o que está fazendo agora; o número ao lado do nome é o total de passos de hoje. Cada ponto que anda é uma passagem de um papel a outro, sempre pelo n8n no meio (as regras que conferem e executam), ou à internet, aos contatos e ao Jean, na cor de quem mandou; quanto mais passagens, mais pontos na ligação. A cena gira sozinha (uma volta a cada 2 minutos e meio), e o quadro inteiro se desloca poucos pixels a cada minuto. O vermelho só aparece no número de cima, e só quando algo espera o Jean.</p>
+<p class="legenda">Na cena, cada papel é uma esfera com o nome, os passos de hoje e o que está fazendo agora. Cada ponto que anda é uma passagem de um papel a outro, sempre pelo n8n no meio (as regras que conferem e executam), ou à internet, aos contatos e ao Jean, na cor de quem mandou; quanto mais passagens, mais pontos na ligação. A cena gira sozinha (uma volta a cada 2 minutos e meio), e o quadro inteiro se desloca poucos pixels a cada minuto. O vermelho só aparece no número de cima, e só quando algo espera o Jean. Com <code>?grade</code> no fim do endereço, a grade de 24 colunas e a régua de 8 px aparecem por cima.</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const corpo = document.body, tv = document.getElementById('tv');
-if (new URLSearchParams(location.search).has('captura')) corpo.classList.add('captura');
+const busca = new URLSearchParams(location.search);
+if (busca.has('captura')) corpo.classList.add('captura');
+if (busca.has('grade')) { corpo.classList.add('com-grade'); document.querySelector('.grade').innerHTML = '<i></i>'.repeat(24); }
 let semente = 20261205;
 const rnd = () => (semente = semente * 16807 % 2147483647) / 2147483647;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -187,7 +215,6 @@ const NOS = [
 ];
 const porId = Object.fromEntries(NOS.map(n => [n.id, n]));
 NOS.forEach(n => { n.cor = n.fora ? '#c9d2e0' : css('--' + n.id); n.faz = n.fora ? '' : 'esperando'; n.ate = 0; n.hora = 0; });
-porId.n8n.faz = 'as regras';
 porId.diretora.faz = 'escrevendo o plano'; porId.maria.faz = 'lendo uma resposta';
 porId.revisora.faz = 'conferindo uma mensagem'; porId.pesquisadora.faz = 'buscando na internet';
 // A lista fixa (docs/fluxo/painel.md, seção 3.1): o que o papel passa a fazer quando a passagem sai dele ou chega a ele.
@@ -224,17 +251,17 @@ const NEG = [
   {nome:'AVX', res:'reunião com o Jean', nums:[['6','abordados hoje','+1','sobe'],['19','leads, 30 dias','+3','sobe'],['2','reuniões, 7 dias'],['4','pedidos de orçamento']],
    dias:dia30(5, 2, 6, 5), funil:[['abordados',140],['responderam',31],['leads',19],['reuniões com o Jean',5]]}
 ];
-// A meta é uma só, a da cerca (amostra mínima e resultados), com quem a pôs e a data; cada frente mostra onde está.
+// Cada frente tem a sua meta (a amostra mínima e os resultados, DEC-288), com quem a pôs e a data.
 const FRENTES = [
-  {n:'Frente 1', neg:'RXSync', res:'reunião ou clínica', c:50, r:2, m:1},
-  {n:'Frente 2', neg:'RXSync', res:'reunião ou clínica', c:34, r:0, m:1},
-  {n:'Frente 3', neg:'AVX', res:'reunião com o Jean', c:21, r:0, m:1, freada:'3 pediram para sair'}
+  {n:'Frente 1', neg:'RXSync', res:'reunião ou clínica', c:50, a:50, r:2, m:1, quem:'do Jean', em:'03/12'},
+  {n:'Frente 2', neg:'RXSync', res:'reunião ou clínica', c:34, a:50, r:0, m:1, quem:'do Jean', em:'03/12'},
+  {n:'Frente 3', neg:'AVX', res:'reunião com o Jean', c:21, a:40, r:0, m:1, quem:'da Diretora', em:'04/12', freada:'3 pediram para sair'}
 ];
 // Os passos de cada papel por hora somam os passos de hoje do papel; às 15h20, a hora das 15 tem só 20 minutos.
 const HORAS = [8,9,10,11,12,13,14,15], PESO_HORA = [.8, 1.1, 1.2, 1.1, .45, 1, 1.15, .4];
 const passosHora = HORAS.map((h, i) => NOS.filter(n => !n.fora).map(n => Math.round((n.hoje / 7.2) * PESO_HORA[i] * (.75 + rnd() * .5))));
 NOS.filter(n => !n.fora).forEach((n, k) => { n.hoje = passosHora.reduce((a, l) => a + l[k], 0); });
-// Gasto acumulado de cada dia do mês; hoje (dia 5, às 15h20) entrou R$ 2,40, o mesmo do medidor do teto.
+// Gasto acumulado de cada dia do mês; hoje (dia 5, às 15h20) entrou R$ 2,40, o mesmo da barra do teto.
 const GASTO = [3.9, 8.1, 12.6, 16.4, 18.8], VERBA = 150, DIAS_MES = 31, HOJE_GASTO = 2.4, TETO_DIA = 7;
 // A última hora, de 5 em 5 minutos: dois terços da hora das 14 e a das 15.
 const totHora = passosHora.map(l => l.reduce((a, b) => a + b, 0)), alvoHora = Math.round(totHora[6] * 2 / 3 + totHora[7]);
@@ -244,32 +271,32 @@ let ultimaHora = Array.from({length:12}, () => .7 + rnd() * .6); { const f = alv
 const tvH = () => tv.clientHeight || 1080;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('negocios').innerHTML = NEG.map((g, k) => `
-  <div class="caixa"><h2>${esc(g.nome)} <small>hoje e 30 dias</small></h2>
+  <div class="caixa c6"><h2>${esc(g.nome)} <small>hoje, 7 e 30 dias</small></h2>
    <div class="nums">${g.nums.map(([v, t, d, c]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span>${d ? `<small class="${c}">${esc(d)}</small>` : '<span></span>'}</div>`).join('')}</div>
-   <p class="sub">abordados por dia, últimos 30 dias</p><div class="fig" id="g-dias-${k}"></div>
+   <p class="sub">abordados por dia, 30 dias</p><div class="fig" id="g-dias-${k}"></div>
    <div class="funil">${g.funil.map(([t, v]) => `<div><span>${esc(t)}</span><i style="width:${Math.max(3, v / g.funil[0][1] * 100)}%"></i><b>${v}</b></div>`).join('')}</div>
   </div>`).join('');
 const frentes = nada => { document.getElementById('frentes').innerHTML = FRENTES.map(f => { const freada = f.freada && !nada, batida = !freada && f.r >= f.m; return `
   <div class="fr ${freada ? 'freada' : batida ? 'batida' : ''}">
-   <div class="meta"><b>${esc(f.n)} · ${esc(f.neg)}</b><span>${freada ? 'freada' : 'ativa'}</span></div>
-   <div class="trilho" style="grid-column:2"><i style="width:${f.c / 50 * 100}%"></i></div>
-   <div class="conta" style="grid-column:2">${f.c} de 50 contatos</div>
+   <div class="meta"><b>${esc(f.n)} · ${esc(f.neg)}</b><span>meta ${esc(f.quem)}, ${esc(f.em)}</span></div>
+   <div class="meio"><div class="trilho"><i style="width:${Math.min(100, f.c / f.a * 100)}%"></i></div><div class="conta">${freada ? 'freada' : 'ativa'} · ${f.c} de ${f.a} contatos</div></div>
    <div class="res"><b>${freada ? '■ freada' : (batida ? '✓ ' : '') + f.r + ' de ' + f.m}</b>${freada ? esc(f.freada) : batida ? 'meta batida' : esc(f.res)}</div>
   </div>`; }).join('');
   document.getElementById('cerca').textContent = nada ? 'ligada · 3 frentes ativas' : 'ligada · 2 ativas, 1 freada'; };
-document.getElementById('marca').innerHTML = NOS.filter(n => !n.fora).map(n => `<span><i style="background:${n.cor}"></i>${esc(n.nome)}</span>`).join('');
+document.getElementById('marca').innerHTML = NOS.filter(n => !n.fora).reverse().map(n => `<span><i style="background:${n.cor}"></i>${esc(n.nome)}</span>`).join('');
 const gasto = GASTO[GASTO.length - 1], proj = gasto / GASTO.length * DIAS_MES;
-document.getElementById('k-teto').textContent = 'R$ ' + HOJE_GASTO.toFixed(2).replace('.', ',');
+document.getElementById('k-teto').innerHTML = '<small>R$</small>' + HOJE_GASTO.toFixed(2).replace('.', ',');
+document.getElementById('k-teto-b').style.width = (HOJE_GASTO / TETO_DIA * 100) + '%'; // a barra do teto do dia (nunca pizza)
 document.getElementById('k-teto-s').textContent = 'de R$ ' + TETO_DIA + ' hoje';
 document.getElementById('verba-s').textContent = `R$ ${Math.round(gasto)} de R$ ${VERBA}`;
+document.getElementById('verba-p').textContent = `no ritmo do mês, R$ ${Math.round(proj)} no dia 31`;
 
 const desenhos = [];
-const fig = (id, f) => { const el = document.getElementById(id); const d = () => { const W = el.clientWidth, H = el.clientHeight; if (W && H) el.innerHTML = f(W, H, tvH() * .0205); }; desenhos.push(d); };
+const fig = (id, f) => { const el = document.getElementById(id); const d = () => { const W = el.clientWidth, H = el.clientHeight; if (W && H) el.innerHTML = f(W, H, tvH() * 22 / 1080); }; desenhos.push(d); };
 NEG.forEach((g, k) => fig('g-dias-' + k, (W, H, fs) => {
   const topo = Math.ceil(Math.max(...g.dias) / 5) * 5, b = fs * 1.3, w = W / 30, m = fs * 1.2;
   const y = v => m + (H - b - m) * (1 - v / topo);
-  return `<svg viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${y(topo)}" y2="${y(topo)}" stroke="${css('--linha')}"/>
-   <text x="0" y="${y(topo) - fs * .3}" fill="${css('--texto-2')}" font-size="${fs}">${topo}</text>
+  return `<svg viewBox="0 0 ${W} ${H}">
    ${g.dias.map((v, i) => `<rect x="${i * w + 1}" y="${y(v)}" width="${w - 2}" height="${Math.max(1, H - b - y(v))}" rx="2" fill="${i === 29 ? css('--texto') : css('--neutro-2')}"/>`).join('')}
    <text x="${W - w / 2}" y="${y(g.dias[29]) - fs * .3}" text-anchor="end" fill="${css('--texto')}" font-size="${fs}" font-weight="600">hoje ${g.dias[29]}</text>
    <text x="0" y="${H - 1}" fill="${css('--texto-2')}" font-size="${fs}">06/11</text><text x="${W}" y="${H - 1}" text-anchor="end" fill="${css('--texto-2')}" font-size="${fs}">05/12</text>
@@ -278,32 +305,23 @@ NEG.forEach((g, k) => fig('g-dias-' + k, (W, H, fs) => {
 fig('g-horas', (W, H, fs) => {
   const tot = passosHora.map(l => l.reduce((a, b) => a + b, 0)), topo = Math.ceil(Math.max(...tot) / 10) * 10, b = fs * 1.4, w = W / HORAS.length, m = fs * 1.3;
   const y = v => m + (H - b - m) * (1 - v / topo); const papeis = NOS.filter(n => !n.fora);
-  let s = `<svg viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${y(topo)}" y2="${y(topo)}" stroke="${css('--linha')}"/><text x="0" y="${y(topo) - fs * .3}" fill="${css('--texto-2')}" font-size="${fs}">${topo}</text>`;
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
   passosHora.forEach((l, i) => { let acum = 0; l.forEach((v, k) => { if (!v) return; const y0 = y(acum + v), h = y(acum) - y0 - 2; acum += v; s += `<rect x="${i * w + w * .18}" y="${y0}" width="${w * .64}" height="${Math.max(1, h)}" rx="2" fill="${papeis[k].cor}"/>`; });
-    s += `<text x="${i * w + w / 2}" y="${H - 1}" text-anchor="middle" fill="${css('--texto-2')}" font-size="${fs}">${HORAS[i]}h</text>`; });
+    if (i % 2 === 0) s += `<text x="${i * w + w / 2}" y="${H - 1}" text-anchor="middle" fill="${css('--texto-2')}" font-size="${fs}">${HORAS[i]}h</text>`; });
   return s + `<text x="${7 * w + w / 2}" y="${y(tot[7]) - fs * .3}" text-anchor="middle" fill="${css('--texto')}" font-size="${fs}" font-weight="600">${tot[7]}</text></svg>`;
 });
 fig('g-verba', (W, H, fs) => {
-  const l = fs * 2.2, b = fs * 1.4, x = d => l + (W - l - fs * .5) * (d / DIAS_MES), y = v => (H - b) * (1 - v / (VERBA * 1.08)) + fs * .2;
+  const b = fs * 1.4, x = d => W * (d / DIAS_MES), y = v => fs * 1.6 + (H - b - fs * 1.6) * (1 - v / VERBA);
   const pts = GASTO.map((v, i) => `${x(i + 1)},${y(v)}`).join(' ');
   return `<svg viewBox="0 0 ${W} ${H}">
-   <line x1="${l}" x2="${W}" y1="${y(VERBA)}" y2="${y(VERBA)}" stroke="${css('--texto')}" stroke-dasharray="6 5"/>
-   <text x="${l}" y="${y(VERBA) - fs * .35}" fill="${css('--texto')}" font-size="${fs}">verba R$ ${VERBA}</text>
-   <polygon points="${x(0)},${y(0)} ${x(0)},${y(0)} ${pts} ${x(GASTO.length)},${y(0)}" fill="${css('--verba')}" opacity=".35"/>
+   <line x1="0" x2="${W}" y1="${y(VERBA)}" y2="${y(VERBA)}" stroke="${css('--texto-2')}" stroke-dasharray="6 6"/>
+   <text x="0" y="${y(VERBA) - fs * .4}" fill="${css('--texto-2')}" font-size="${fs}">a verba, R$ ${VERBA}</text>
+   <line x1="${x(GASTO.length)}" y1="${y(gasto)}" x2="${x(DIAS_MES)}" y2="${y(proj)}" stroke="${css('--verba')}" stroke-width="2" stroke-dasharray="4 6"/>
+   <polygon points="${x(0)},${y(0)} ${pts} ${x(GASTO.length)},${y(0)}" fill="${css('--verba')}" opacity=".35"/>
    <polyline points="${x(0)},${y(0)} ${pts}" fill="none" stroke="${css('--verba')}" stroke-width="2.5"/>
-   <line x1="${x(GASTO.length)}" y1="${y(gasto)}" x2="${x(DIAS_MES)}" y2="${y(proj)}" stroke="${css('--verba')}" stroke-width="2" stroke-dasharray="3 5"/>
-   <text x="${l}" y="${y(VERBA) + fs * 1.4}" fill="${css('--texto-2')}" font-size="${fs}">no ritmo do mês, R$ ${Math.round(proj)} no dia 31</text>
-   <text x="${x(GASTO.length) + fs * .4}" y="${y(gasto) + fs * .35}" fill="${css('--texto')}" font-size="${fs}" font-weight="600">R$ ${Math.round(gasto)}</text>
-   <line x1="${l}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="${css('--neutro')}"/>
-   <text x="${l}" y="${H - 1}" fill="${css('--texto-2')}" font-size="${fs}">1º</text><text x="${W}" y="${H - 1}" text-anchor="end" fill="${css('--texto-2')}" font-size="${fs}">31</text>
-   <text x="0" y="${y(0)}" fill="${css('--texto-2')}" font-size="${fs}">R$ 0</text></svg>`;
+   <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="${css('--neutro')}"/>
+   <text x="0" y="${H - 1}" fill="${css('--texto-2')}" font-size="${fs}">1º</text><text x="${W}" y="${H - 1}" text-anchor="end" fill="${css('--texto-2')}" font-size="${fs}">31</text></svg>`;
 });
-{ // o medidor do teto de hoje: um arco, nunca pizza
-  const f = HOJE_GASTO / TETO_DIA, a = Math.PI * (1 - f), r = 50, cx = 60, cy = 62;
-  document.getElementById('medidor').innerHTML = `<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="${css('--neutro')}" stroke-width="12" stroke-linecap="round"/>
-   <path d="M10 62 A50 50 0 0 1 ${cx + r * Math.cos(a)} ${cy - r * Math.sin(a)}" fill="none" stroke="${css('--verba')}" stroke-width="12" stroke-linecap="round"/>
-   <text x="60" y="60" text-anchor="middle" fill="${css('--texto')}" font-size="22" font-weight="700">${Math.round(f * 100)}%</text>`;
-}
 const spark = () => { const el = document.getElementById('spark'), W = el.clientWidth || 100, H = el.clientHeight || 20, t = Math.max(...ultimaHora) * 1.1;
   el.setAttribute('viewBox', `0 0 ${W} ${H}`);
   el.innerHTML = `<polyline fill="none" stroke="${css('--texto-2')}" stroke-width="2" points="${ultimaHora.map((v, i) => `${i / 11 * W},${H - v / t * H}`).join(' ')}"/>`;
@@ -342,16 +360,18 @@ else {
   else {
   render.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   const mundo = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 200), grupo = new THREE.Group();
-  mundo.add(grupo); cam.position.set(0, 33, 19); cam.lookAt(0, -2, -1);
+  mundo.add(grupo); cam.position.set(0, 33, 19);
+  // a luz: uma ambiente e uma do alto à esquerda, para as esferas terem volume sem mudar a cor de cada papel
+  mundo.add(new THREE.AmbientLight(0xffffff, .42)); const sol = new THREE.DirectionalLight(0xffffff, .5); sol.position.set(-10, 20, 12); mundo.add(sol); cam.lookAt(0, -2, -1);
   const brilho = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const sprite = (cor, tam, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: brilho, color: cor, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.set(tam, tam, 1); return s; };
   // o piso: anéis e raios apagados
-  const piso = new THREE.PolarGridHelper(20, 12, 6, 64, 0x1f2c45, 0x16213a); piso.position.y = -1.6; grupo.add(piso);
+  const piso = new THREE.PolarGridHelper(20, 12, 6, 64, 0x1a2540, 0x131c31); piso.position.y = -1.6; grupo.add(piso);
   NOS.forEach(n => {
     const v = new THREE.Vector3(...n.p).multiplyScalar(1.1); n.v = v; const raio = n.fora ? .75 : .7 + Math.sqrt(n.hoje) * .11;
     const g = new THREE.Group(); g.position.copy(v); grupo.add(g); n.g = g; n.raio = raio;
-    const esfera = new THREE.Mesh(new THREE.SphereGeometry(raio, 32, 20), new THREE.MeshBasicMaterial({color: n.cor, transparent: true, opacity: n.fora ? .55 : .95}));
+    const esfera = new THREE.Mesh(new THREE.SphereGeometry(raio, 32, 20), new THREE.MeshLambertMaterial({color: n.cor, emissive: new THREE.Color(n.cor).multiplyScalar(n.fora ? .15 : .15), transparent: true, opacity: n.fora ? .5 : 1}));
     g.add(esfera); n.halo = sprite(n.cor, raio * 3.4, n.fora ? .2 : .35); g.add(n.halo);
     const anel = new THREE.Mesh(new THREE.RingGeometry(raio * 1.5, raio * 1.62, 48), new THREE.MeshBasicMaterial({color: n.cor, transparent: true, opacity: .35, side: THREE.DoubleSide}));
     anel.rotation.x = -Math.PI / 2; anel.position.y = -1.55 + 0.01; anel.position.x = 0; g.add(anel); n.anel = anel;
@@ -376,8 +396,8 @@ else {
     if (estado === 'nada' && /jean/.test(CADEIAS[k].join())) k = 1;
     let quando = agora; CADEIAS[k].forEach(c => { fila.push({quando, c}); quando += 900 + rnd() * 1500; }); };
   const textoRot = n => n.fora
-    ? `<b>${esc(n.nome)}</b><span>${n.id === 'jean' ? (estado === 'nada' ? 'nada espera' : '4 esperam') : n.id === 'internet' ? 'só a contagem' : n.id === 'n8n' ? 'as regras, no meio' : '18 abordados hoje'}</span>`
-    : `<b><i style="background:${n.cor}"></i>${esc(n.nome)} <em style="display:inline">${n.hoje}</em></b><span>${esc(n.faz)}</span>`;
+    ? `<b>${esc(n.nome)}</b>` // o que fica fora leva só o nome: os números dele já estão no alto (protótipo 3)
+    : `<b><i style="background:${n.cor}"></i>${esc(n.nome)}<em>${n.hoje}</em></b><span>${esc(n.faz)}</span>`;
   const tam = () => { const W = tela.clientWidth, H = tela.clientHeight; render.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
   new ResizeObserver(tam).observe(tela); tam();
   let antes = performance.now(), giro = -0.25, rotuloTick = 0;
@@ -400,17 +420,19 @@ else {
       if (!vivo && !n.fora && agora - n.ate > 120000 && n.faz !== 'esperando' && estado !== 'semrede') n.faz = 'esperando'; });
     render.render(mundo, cam);
     const W = tela.clientWidth, H = tela.clientHeight;
-    if (agora - rotuloTick > 400) { rotuloTick = agora; NOS.forEach(n => n.el.innerHTML = textoRot(n)); }
+    if (agora - rotuloTick > 400) { rotuloTick = agora; NOS.forEach(n => n.el.innerHTML = textoRot(n)); spark(); } // o "passos, 1 hora" acompanha os passos novos
     const caixas = [], q = new THREE.Vector3();
     NOS.map(n => { n.g.getWorldPosition(p); q.copy(p); q.y += n.raio; p.project(cam); q.project(cam);
         const cx = (p.x + 1) / 2 * W, cy = (1 - p.y) / 2 * H; return {n, cx, cy, r: Math.max(8, cy - (1 - q.y) / 2 * H), z: p.z}; })
       .forEach(r => caixas.push({x: r.cx - r.r, y: r.cy - r.r, w: r.r * 2, h: r.r * 2, bola: true, r}));
     const bolas = caixas.slice();
     bolas.map(c => c.r).sort((a, b) => a.z - b.z).forEach(r => { const w = r.n.el.offsetWidth, h = r.n.el.offsetHeight;
-      const lugares = [[r.cx - w / 2, r.cy + r.r + 3], [r.cx - w / 2, r.cy - r.r - h - 3], [r.cx + r.r + 6, r.cy - h / 2], [r.cx - r.r - 6 - w, r.cy - h / 2]];
-      const livre = ([x, y]) => x >= 0 && x + w <= W - 8 && y >= 0 && y + h <= H && !caixas.some(c => !(c.bola && c.r === r) && x < c.x + c.w && x + w > c.x && y < c.y + c.h && y + h > c.y);
-      const ordem = r.n.lugar != null ? [r.n.lugar, 0, 1, 2, 3] : [0, 1, 2, 3];
-      let k = ordem.find(i => livre(lugares[i])); if (k == null) k = r.n.lugar ?? 0; r.n.lugar = k;
+      const g = r.r + 4, lugares = [[r.cx - w / 2, r.cy + g], [r.cx - w / 2, r.cy - g - h], [r.cx + g, r.cy - h / 2], [r.cx - g - w, r.cy - h / 2],
+        [r.cx + g * .7, r.cy + g * .7], [r.cx - g * .7 - w, r.cy + g * .7], [r.cx + g * .7, r.cy - g * .7 - h], [r.cx - g * .7 - w, r.cy - g * .7 - h]];
+      // o lugar que menos cobre as esferas e os rótulos já postos; o de antes ganha nos empates, para o rótulo não pular
+      const cobre = ([x, y]) => { let s = (x < 0 || x + w > W - 8 || y < 0 || y + h > H) ? 1e9 : 0;
+        caixas.forEach(c => { if (c.bola && c.r === r) return; const dx = Math.min(x + w, c.x + c.w) - Math.max(x, c.x), dy = Math.min(y + h, c.y + c.h) - Math.max(y, c.y); if (dx > 0 && dy > 0) s += dx * dy * (c.bola ? 4 : 1); }); return s; };
+      let k = 0, melhor = Infinity; lugares.forEach((l, i) => { const s = cobre(l) - (i === r.n.lugar ? 1 : 0) + i * .01; if (s < melhor) { melhor = s; k = i; } }); r.n.lugar = k;
       const [x, y] = lugares[k]; caixas.push({x, y, w, h, r: null});
       r.n.el.style.left = (Math.max(0, Math.min(W - w - 8, x)) + w / 2) + 'px'; r.n.el.style.top = Math.max(0, Math.min(H - h, y)) + 'px'; });
     requestAnimationFrame(quadro);

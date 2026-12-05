@@ -4,7 +4,134 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-288**.
+Próximo número livre: **DEC-292**.
+
+## DEC-291 — As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20)
+
+05/12/2026. Pedido do orquestrador, na ordem da DEC-288 (o item c): o PR 20 da fase 6 do plano
+([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)). O fluxo é o da seção 3.13 de
+[`docs/fluxo/negocios.md`](fluxo/negocios.md); o código, no `sql/099`, no 17, no 30 e no teste 104. O token do GitHub
+ainda não existe, então o PR sai em duas partes, como a reserva da troca de número (DEC-261): esta, com tudo o que não
+fala com o GitHub, e a seguinte, com o workflow 85 ("85 - Empresa - Melhorias") e a credencial, quando o Jean criar o
+token. Até lá o `geral.melhorias` continua a construir, e nada daqui age.
+
+- **O que ela vê (trava 86):** uma vez por dia, a resposta que a conferência segurou pelo mesmo motivo 3 vezes em 7
+  dias na mesma marca (o opt-out fica de fora: é a pessoa pedindo para sair, não um defeito), a parada da Supervisora pelo mesmo tipo 3 vezes em 7 dias na mesma marca (o interessado quente
+  fica de fora, porque é bom sinal) e o problema técnico aberto há um dia ou com 3 avisos viram um pedido
+  (`ml.melhorias`), um por sinal aberto. A marca de teste não conta. O pedido guarda só a marca, o código do assunto e
+  a contagem; nunca texto de conversa, nome nem número. O que some por 7 dias, e o técnico resolvido, fecha; a linha
+  fechada sai depois de 90 dias.
+- **O texto da Issue:** o banco escreve o título e o corpo no modelo fixo (o que eu vi, a prova, o que proponho, o
+  risco), em primeira pessoa, com a nota de que é um fato a conferir, nunca uma ordem; e as etiquetas ("pedido da Maria"
+  ou "registro técnico", e "risco alto" ou "risco baixo"). O sinal que cresce depois da Issue vira um comentário com a
+  contagem nova. A Issue do técnico fica também no registro técnico (a coluna que esperava o token, DEC-259).
+- **O risco:** alto para a retida por preço, marcador, link, pagamento ou por se dizer humana (o limite de não negar ser
+  IA) e para toda escalada (a resposta delas mexe
+  nos manuais dos papéis, que são travados); baixo para o resto (o tom, o nome, a data e o conserto técnico).
+- **O ok do Jean (trava 29):** o PR de risco alto da rodada que espera o Jean vira a ordem `ok_do_jean`, com o texto
+  "Abri o PR N (o título). É de risco alto, então espera você. Posso seguir?", que espera o "pode" do número do Jean em
+  15 minutos, uma vez por dia por PR, e nunca por cima de uma ordem do Jean que já espera. O "pode" grava o ok no banco
+  (`ml.melhorias_prs`), e a rodada do PR 21 confere ali, não só na etiqueta "ok do Jean", que o 85 põe depois.
+- **O resumo do dia:** com o `geral.melhorias` ligado, o resumo leva uma linha em primeira pessoa: "Nas minhas
+  melhorias, pedi …, anotei …, você liberou …, o PR N espera o seu ok", só com números.
+
+## DEC-290 — O nome e a data conferidos na saída (trava 80)
+
+05/12/2026. Pedido do orquestrador, na ordem da DEC-288 (o item b). **Completa a DEC-258 e a trava 80**, que conferia
+na saída o preço, o link, o marcador e outra marca, mas ainda não o nome nem a data. O fluxo está na seção 1.6 de
+[`docs/fluxo/negocios.md`](fluxo/negocios.md); o código, no `sql/098`, no nó "Conferir a saída" do 21 e no teste 103.
+Vale só com o `<marca>.conhecimento` ligado, como o resto da conferência.
+
+- **O nome:** o nome com que ela chama a pessoa (depois de "oi", "olá", "bom dia", "boa tarde", "boa noite",
+  "obrigada", "valeu" ou "prazer", fechado por pontuação, ou no começo da frase, antes de ", tudo bem" e da saudação)
+  tem de ser uma parte do nome do contato no banco, o nome de quem ele é no CRM, uma palavra da conversa (o que a pessoa
+  escreveu e o que já saiu a ela), o do Jean, o da Maria ou o da marca. Senão, `nome_fora_do_dado`. As palavras comuns
+  com maiúscula ("Entendi", "Opa", "Ok") e o nome no meio da frase não contam.
+- **A data e a hora:** a hora de relógio ("às 10h", "às 10", "das 9 às 18", "às 10 e meia", "às 3 da tarde", "10h30",
+  "10:30"), a data ("4/12", "4 de dezembro"), o dia ("dia 4") e o dia da semana que marca um dia ("na quinta") têm de
+  estar na conversa dos últimos 30 dias, nos dois horários que o servidor oferece, na conferência de novo do horário
+  que a pessoa pediu (o livre ou o mais perto, DEC-197) ou na reserva que espera o Jean ou já confirmada. A hora vale
+  também se estiver no arquivo da marca ou nos manuais do negócio e de vendas (o horário de atendimento); a data e o
+  dia da semana de lá, não. Senão, `data_fora_do_dado`. A quantidade e a duração ("até 3 profissionais", "em até 12x",
+  "leva 1h"), a fração ("1/2 hora", "24/7"), "hoje", "amanhã" e "semana que vem" não são conferidos.
+- **O que acontece:** como no preço, a resposta não sai, e o 30 avisa o Jean com o motivo, sem o texto
+  (`saida_retida`). A resposta que ficou retida não vira fonte.
+- **A função:** a `ml.conferir_conhecimento_na_saida` passa a ter o horário pedido como terceiro argumento (vazio por
+  padrão); a de 2 argumentos sai, para a chamada não ficar ambígua.
+
+## DEC-289 — A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada
+
+05/12/2026. Pedido do orquestrador, na ordem da DEC-288. **Completa a DEC-282, a DEC-286 e a DEC-288; aplica a DEC-288
+no banco.** No fluxo das seções 3.1 a 3.3 de [`docs/fluxo/painel.md`](fluxo/painel.md), com o `sql/097` e o teste 102.
+A porta continua desligada: o `geral.painel` só liga pelo 81 depois da página, que espera a Q-136.
+
+- **As passagens que faltavam entram no diário**, por gatilhos, na mesma transação do passo, só com de quem, para quem,
+  o tipo e uma palavra de resultado (trava 65):
+  - a Diretora: o pedido do plano (n8n → Diretora), o plano entregue (a proposta; da 5ª semana em diante, o que já vale
+    sem o Jean) ou recusado pelo código (Diretora → n8n), o aviso ao Jean (n8n → Jean) e a decisão dele (Jean → n8n): o
+    "pode" na proposta e o veto na proposta ou no que vale. O plano que falhou não é entrega, e o que vale sem o Jean
+    não é decisão dele;
+  - a Pesquisadora: o lote mandado ao Batch e, um por um, a chamada dela (n8n → Pesquisadora), e cada ficha gravada
+    (Pesquisadora → n8n);
+  - a busca: o 70 chama o 07 (a busca da frente e a leitura do lugar de cada lead), e cada uma vira a ida e a volta
+    à internet. O 08 (a pesquisa na internet) é só do Projeto e não entra;
+  - a Analista: o sinal pedido (n8n → Analista) e a análise entregue (Analista → n8n); a que falhou não é entrega;
+  - o lote do dia aberto (n8n → Maria);
+  - o veredito da Revisora (Revisora → n8n), depois do rascunho, e o pedido à Supervisora (n8n → Supervisora), quando
+    o 06 grava a chamada dela; esse gatilho só grava operações que não o disparam de novo. O pedido à Supervisora e o da
+    ficha um por um aparecem junto da resposta (o 06 grava depois dela). O teste de uma troca de modelo (o 80) entra no
+    diário como `teste_de_troca` e não é passagem.
+- **4 operações novas** no diário, só das passagens: `pedir`, `entregar`, `avisar` e `decidir`.
+- **A meta de cada frente** (DEC-288): a amostra mínima, os resultados, quem pôs e quando. A frente nova começa com a da
+  cerca (a meta de partida). O "mudar verba e meta" ganha a `frente`, opcional: com ela, muda só a meta daquela frente;
+  sem ela, a de partida e a de todas as frentes da cerca; a verba e o teto continuam da cerca. O "aprovar plano" põe a
+  meta da Diretora na cerca e em cada frente, por cima da meta que o Jean tenha posto à mão numa frente. A frente que
+  volta de fora da cerca começa de novo com a meta de partida. A Analista julga cada frente pela meta dela, e a
+  Diretora e a "Ler estado" veem a meta de cada frente. A lista fechada do ADR 0009 não muda: é o mesmo comando, com um
+  campo a mais.
+- **A porta devolve todos os números da seção 3 do fluxo**, só com números e tipos das listas fixas (trava 70):
+  - no alto: os passos da última hora e de cada 5 minutos dela, os abordados de hoje e de ontem, os leads dos 30 dias e
+    dos 30 anteriores, as reuniões dos próximos 7 dias e o gasto de hoje contra o teto do dia;
+  - a empresa: o que cada papel faz agora (o último passo dele nos últimos 2 minutos que está na lista da seção 3.1;
+    com o teto cortado na `ml.verba` e a conta ainda cortando, todos parados até voltar), os passos de cada hora de hoje, as passagens dos
+    últimos 15 segundos (as iguais no mesmo segundo juntas, com a conta; a chamada à IA não é passagem) e o total de
+    hoje de cada ligação;
+  - cada negócio: os abordados de cada um dos 30 dias e o funil dos 30 dias (os abordados, os que responderam, os leads
+    e os resultados do negócio deles);
+  - cada frente com a meta, quem pôs, a data, os contatos medidos desde a meta e os resultados do negócio deles;
+  - o gasto de cada dia do mês.
+
+  Os passos não contam as 4 operações só das passagens (`pedir`, `entregar`, `avisar` e `decidir`), e a busca conta uma vez (também nos totais da `ml.totais_do_painel`). Nunca o
+  apelido, o nicho, a cidade, o resumo nem o resultado do diário. O 84 não muda: ele passa a resposta como vem.
+
+## DEC-288 — O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente
+
+05/12/2026. Respostas do Jean à Q-134 e à Q-135, trazidas pelo orquestrador. **Completa a DEC-286; substitui em parte a
+DEC-222** (a meta deixa de ser uma só para a empresa). A pesquisa, o protótipo 3 e as fotos do antes e do depois estão
+em [`docs/design/painel/`](design/painel/LEIA-ME.md); o fluxo, em [`docs/fluxo/painel.md`](fluxo/painel.md).
+
+- **A direção do protótipo 2 está aprovada (Q-134):** a cena 3D girando, com os papéis como esferas, o n8n no meio e as
+  passagens correndo nas ligações, fica como está no conceito.
+- **O protótipo 3 só afina o desenho, sem mudança grande:**
+  - uma grade de 24 colunas e uma régua de 8 px (numa TV de 1080 linhas): 32 px de margem, 24 px entre todos os blocos,
+    nas duas direções, 24 px dentro dos blocos do meio e de baixo e 16 px dentro dos indicadores do alto; as margens,
+    os espaços entre os blocos e as alturas das fileiras são múltiplos de 8, e dentro dos blocos vale o meio passo
+    (4 px); as bordas dos blocos de cima, do meio e de baixo caem nas mesmas
+    colunas, e os dois negócios têm a mesma largura e o mesmo desenho;
+  - 5 tamanhos de letra fixos (72, 48, 36, 28 e 22 px), o mesmo título em todos os blocos e o mesmo tamanho para os
+    números do mesmo nível;
+  - menos coisa disputando o olho: o medidor do teto vira uma barra fina; a diferença para ontem vai ao lado do número;
+    sem a linha e o número do topo nos gráficos de colunas; a legenda dos passos por hora vai ao lado, na ordem da
+    pilha; a projeção da verba sai de cima da linha; o Jean, a internet, os contatos e o n8n levam só o nome na cena
+    (os números deles já estão no alto);
+  - na cena, uma luz fraca dá volume às esferas, mantendo a cor de cada papel, e os rótulos ficam numa placa escura
+    translúcida, e procuram o lugar que menos cobre as esferas e os outros rótulos.
+- **Uma meta por frente, com quem a pôs e quando (Q-135):** cada frente tem a amostra mínima e os resultados dela; a
+  frente nova começa com a da cerca (50 contatos e 1 resultado, DEC-222); o Jean muda a de uma frente ou a de todas pelo
+  "mudar verba e meta", e a Diretora, no plano aprovado. A coluna entra no PR da leitura do painel, que muda também o
+  `docs/fluxo/empresa.md` (travado).
+- **A ordem:** a leitura nova (as passagens, a meta por frente e a porta) vem pronta e desligada; a página no
+  `marialuisa-painel` só depois de o Jean aprovar o protótipo 3 (Q-136).
 
 ## DEC-287 — O chat do site do RXSync: a vez que falhou volta, e a dúvida que ela não sabia fica
 
@@ -1658,6 +1785,8 @@ interesse e o fluxo da empresa de agentes (`docs/fluxo/empresa.md`, seção 3) d
 pelo desenho (o painel mostra a empresa trabalhando, DEC-219), não para proteger a tela.
 
 ## DEC-222 — A amostra mínima e a barra de cada frente
+
+**Substituída em parte pela DEC-288:** os dois números passam a ser o começo de cada frente, que tem a sua meta.
 
 04/12/2026. Resposta do Jean à Q-105, como sugerido. **Completa a DEC-208 e a DEC-209.**
 - **A amostra mínima:** 50 contatos por frente antes de julgá-la.

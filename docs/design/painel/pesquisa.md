@@ -3,7 +3,9 @@
 A pesquisa de design do painel de TV da Maria Luísa, o passo 2 do ADR 0004 do `saas-standards`. Foi feita em 05/12/2026,
 depois do fluxo ([`docs/fluxo/painel.md`](../../fluxo/painel.md)) e antes do protótipo ([`LEIA-ME.md`](LEIA-ME.md)). A
 segunda rodada é a DEC-286: o Jean não aprovou o primeiro protótipo ("muito simples, feinho") e pediu uma cena 3D, o
-fluxo entre os agentes ao vivo, o que cada um faz agora, gráficos e as metas de cada frente, "parecendo um Power BI".
+fluxo entre os agentes ao vivo, o que cada um faz agora, gráficos e as metas de cada frente, "parecendo um Power BI". A
+terceira rodada é a DEC-288 (seção 6): a direção do protótipo 2 foi aprovada, e o protótipo 3 só afina a grade, o
+espaço e a hierarquia.
 Este documento é para quem desenha e constrói a página no `marialuisa-painel` e para o revisor. Cada achado diz a fonte
 e o que muda no protótipo.
 
@@ -103,7 +105,7 @@ da leitura nova ([`docs/fluxo/painel.md`](../../fluxo/painel.md), seção 3.2).
 - **Movimento reduzido:** com o `prefers-reduced-motion` do aparelho (MDN; web.dev, "Animation and motion"), a cena para
   de girar, os pontos não andam e a ligação só se acende quando há passagem.
 
-## 5. O que muda em relação ao primeiro protótipo
+## 5. O que mudou do primeiro para o segundo protótipo
 
 | Antes (DEC-281) | Agora (DEC-286) |
 | --- | --- |
@@ -113,6 +115,47 @@ da leitura nova ([`docs/fluxo/painel.md`](../../fluxo/painel.md), seção 3.2).
 | 4 números por negócio | 4 números, os 30 dias e o funil por negócio |
 | Leitura de minuto em minuto | Leitura a cada 15 segundos, com as passagens desse intervalo |
 | Sem as frentes | As frentes contra a meta, com quem a pôs e quando |
+
+## 6. O protótipo 3: a grade, o espaço e a hierarquia (DEC-288)
+
+O Jean aprovou a direção do protótipo 2 e pediu só afinar: mais espaço entre os blocos (as caixas dos negócios
+encostavam nas de cima), menos coisa disputando o olho e as informações numa grade, com a mesma hierarquia em todo o
+painel. Pesquisa feita em 05/12/2026.
+
+- **Uma régua de 8 px.** Os sistemas de design da Atlassian, do CMS.gov (governo dos EUA) e do GitLab medem margem,
+  espaço e tamanho em múltiplos de 8 px; o argumento é a consistência e menos decisões soltas. O Spec.fm e o artigo da
+  Manifold (que usou a régua no painel dela) dizem o mesmo e lembram que o que importa manter são as margens e os
+  espaços, e o conteúdo se ajusta ao que sobra. **No protótipo:** numa TV de 1080 linhas, 32 px de margem, 24 px entre
+  os blocos (nas duas direções; antes eram 14 px na vertical e 21 px na horizontal), 24 px dentro dos blocos do meio e de
+  baixo, 16 px dentro dos indicadores do alto e as três fileiras com 128, 552 e 288 px, medidos pela altura da TV; dentro
+  dos blocos vale o meio passo (4 px), e a largura das colunas é o que sobra da TV.
+- **Proximidade e alinhamento (Gestalt).** A Nielsen Norman Group: o que está perto é lido como do mesmo grupo, e o que
+  está longe, como de outro. A Playfair Data e o guia do Cognos (IBM) aplicam isso ao painel: espaço igual entre os
+  blocos e mais espaço dentro do grupo do que entre grupos não deixa o olho juntar o que não é junto. **No
+  protótipo:** o espaço entre os blocos é sempre o mesmo e maior que o espaço entre as linhas de dentro; uma grade de
+  24 colunas, com as bordas do alto, do meio e de baixo nas mesmas colunas; os dois negócios com a mesma largura e o
+  mesmo desenho.
+- **Hierarquia: o mais importante maior e no lugar de mais destaque.** Stephen Few (Information Dashboard Design;
+  resenha da UXmatters) define o painel como o que se acompanha "de relance" e pede o mais importante maior e no alto;
+  as diretrizes de autoria de painéis da Esri repetem. **No protótipo:** 5 tamanhos fixos (72, 48, 36, 28 e 22 px),
+  sempre no mesmo papel: o "esperam você" é o maior e o primeiro; os números do alto em 48; os números dentro dos blocos
+  em 36; todo título em 28, com a nota em 22.
+- **Menos tinta que não é dado.** Few, a partir de Tufte: cada pixel ou mostra dado ou não, e o que não mostra sai ou
+  fica apagado (bordas, linhas de grade, enfeites). **No protótipo:** o medidor em arco do teto vira uma barra fina; sai
+  a linha com o número do topo dos gráficos de colunas; a diferença para ontem vai ao lado do número, e não no rótulo;
+  na cena, o que fica fora (o Jean, a internet, os contatos, o n8n) leva só o nome, porque os números dele já estão no
+  alto; a projeção da verba sai de cima da linha e vai escrita embaixo do gráfico.
+- **Centro de comando: lido do fundo da sala, poucas prioridades por tela.** O artigo da EuroVis 2026 sobre
+  visualização em salas de controle (King's College London) junta 15 diretrizes e lembra que mudança de tela pede
+  cuidado com o mapa mental de quem já usa; a Activu (fornecedor) pede alto contraste, poucas prioridades disputando a
+  mesma tela e cor e símbolo padronizados. **No protótipo:** a cena 3D e a ordem dos blocos ficam como no protótipo 2
+  (o Jean já aprovou), só o espaço e a hierarquia mudam; o vermelho continua só no "esperam você".
+- **A cena: legível sem mudar o conceito.** Os rótulos ficam numa placa escura e translúcida (antes, só a sombra do
+  texto, que se perdia sobre as linhas) e procuram, entre 8 lugares em volta da esfera, o que menos cobre as esferas e os
+  outros rótulos (cobrir uma esfera pesa mais que cobrir um rótulo); uma luz ambiente e uma do alto, fracas, dão volume
+  às esferas, mantendo a cor de cada papel.
+
+O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/antes-depois/).
 
 ## Fontes (consultadas em 05/12/2026)
 
@@ -137,3 +180,16 @@ da leitura nova ([`docs/fluxo/painel.md`](../../fluxo/painel.md), seção 3.2).
   [Berkeley EECS, relatório técnico 2006-113](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2006/EECS-2006-113.pdf)
 - [MDN, prefers-reduced-motion](https://developer.mozilla.org/docs/Web/CSS/@media/prefers-reduced-motion) e
   [web.dev, Animation and motion](https://web.dev/learn/accessibility/motion)
+- Protótipo 3 (DEC-288):
+  [Atlassian, Spacing](https://atlassian.design/foundations/spacing),
+  [CMS Design System, Spacing](https://design.cms.gov/foundation/spacing),
+  [GitLab, Spacing](https://design.gitlab.com/product-foundations/spacing),
+  [Spec.fm, 8-Point Grid](https://spec.fm/specifics/8-pt-grid),
+  [Manifold, "Why Manifold uses an 8pt grid"](https://medium.com/manifoldco/why-manifold-uses-an-8pt-grid-b068e9287ba9),
+  [Nielsen Norman Group, "Proximity Principle in Visual Design"](https://www.nngroup.com/articles/gestalt-proximity/),
+  [Playfair Data, "Applying Gestalt Principles to Dashboard Design"](https://playfairdata.com/applying-gestalt-principles-to-dashboard-design/),
+  [IBM Cognos, "How can I use proximity"](https://public.dhe.ibm.com/software/data/sw-library/cognos/mobile/C11/book/How_can_I_use_proximity.pdf),
+  [UXmatters, resenha de "Information Dashboard Design" (Stephen Few)](https://uxmatters.com/mt/archives/2007/04/book-review-information-dashboard-design.php),
+  [Esri, "Author effective dashboards"](https://doc.arcgis.com/en/dashboards/latest/reference/author-effective-dashboards.htm),
+  [EuroVis 2026, visualização em salas de controle (King's College London)](https://kclpure.kcl.ac.uk/ws/files/367867010/egPublStyle_EuroVis2026_ControlRoomVisualization_ACCEPTED.pdf) e
+  [Activu, painéis de centro de operações](https://www.activu.com/security-operations-center-dashboard-best-practices-a-checklist-for-critical-situational-awareness/) (fornecedor)
