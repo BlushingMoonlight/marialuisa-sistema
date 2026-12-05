@@ -458,7 +458,8 @@ mensagem leva dado de paciente (trava 84). Os e-mails que o RXSync já manda con
 | Cobrança atrasada | o 31 (aviso aos 5 dias, suspensão aos 10) | `cobranca.atrasada` | um lembrete amigável, com o texto aprovado pelo Jean e o link de pagamento oficial; nada fora do texto | uma vez aos 5 dias; se não resolver, aviso ao Jean |
 
 **A cobrança é alto risco** (é dinheiro): o texto mora no arquivo padrão, marcado "alto risco", só muda por PR com o ok
-do Jean, e a Maria não escreve valor, prazo nem condição fora dele (trava 85).
+do Jean, e a Maria não escreve valor, prazo nem condição fora dele (trava 85). A cobrança de mais de 24 horas na fila
+sai sem ser enviada nem reescrita, e o Jean é avisado (DEC-277).
 
 Do lado da Maria (DEC-266): cada caso entra pela API com `contato: "dono"` e vira um caso na tabela da retomada; o 61
 manda o aviso ao 30 e o contato ao 21, que lê o `manuais/clientes_rxsync.md`; a cobrança sai do texto do arquivo
@@ -657,6 +658,11 @@ flowchart TD
 
 Mensagens do Jean: nenhuma. Ele liga o touch point da marca pelo painel, quando o negócio estiver pronto para pedir, e
 o modelo entra no arquivo da marca por PR.
+
+**A mensagem pedida que ficou velha na fila** (DEC-277): se ela passar de 24 horas na fila (a missão pausada ou o
+número fora), sai da fila e o pedido para pelo prazo. Ela nunca volta ao 21, que responderia de novo à última mensagem
+da pessoa. O mesmo vale para a cobrança e para a vez da retomada. A marcada também espera a janela na hora de sair,
+mesmo a quem já escreveu, e a pedida e a cobrança não saem da fila quando o 21 responde de novo.
 
 ## Mensagens do Jean
 

@@ -4,7 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-277**.
+Próximo número livre: **DEC-278**.
+
+## DEC-277 — A mensagem por iniciativa dela que ficou velha na fila sai sem responder de novo
+
+05/12/2026. Pedido do orquestrador, antes de a primeira marca ligar a mensagem pedida (DEC-274) ou a cobrança
+(DEC-266). Até aqui, a mensagem de mais de 24 horas na fila (a missão pausada ou o número fora) voltava ao 21 como
+resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa, que podia ser de dias antes.
+
+- **A marca:** a mensagem pedida, a cobrança e a vez da retomada entram na fila com a `iniciativa` (`pedida`,
+  `cobranca` ou `retomada`), também nas partes (`sql/089`).
+- **Velha, só sai da fila:** a marcada de mais de 24 horas é descartada com as partes, como `iniciativa_velha`, e nunca
+  volta ao 21. A mensagem pedida fica parada pelo prazo; a vez da retomada já contou e não se repete (a próxima vez,
+  se houver, segue o calendário).
+- **A mais nova sai normalmente**, também depois de uma pausa, porque não responde a nada.
+- **O Jean sabe quando importa:** a cobrança velha e a parte cuja primeira já saiu (meia mensagem) avisam como
+  "retida"; a pedida e a vez da retomada só saem da fila.
+- **A janela vale até o fim:** a marcada espera a janela e o horário do contato na hora de sair, também a quem já
+  escreveu. Antes, ela era tratada como resposta e, depois de uma pausa ou do número fora, podia sair à noite (trava 2,
+  DEC-026).
+- **A pedida e a cobrança não são resposta:** não saem da fila quando o 21 responde de novo ao contato nem quando a
+  resposta escrita antes de uma pausa é substituída. A vez da retomada sai, porque quem escreveu já foi respondido.
+- **A resposta comum não muda:** a velha continua voltando ao 21 uma vez (DEC-145), e o lembrete velho segue o
+  caminho dele.
 
 ## DEC-276 — As entradas do site do RXSync, prontas e desligadas
 
