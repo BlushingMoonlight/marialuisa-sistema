@@ -129,6 +129,14 @@ e o que ela faz (se a entrada está ligada, ela já fala com a pessoa; se não, 
 "parar tudo" não o para, porque ele não fala com a pessoa. Os dados da pessoa saem da fila só depois de o aviso sair;
 se o envio falhar, o lead volta em 10 minutos.
 
+**O teto e um aviso por pessoa (DEC-285).** Até 10 leads de uma marca numa hora (contada da chegada) avisam um por um;
+do 11º em diante, eles vão num resumo só da marca ("mais N leads da RXSync nesta hora", por entrada, e quantos ela
+chama), no máximo um por hora, para um robô no formulário não encher o WhatsApp do Jean. Todo lead fica registrado e
+entra num aviso, sozinho ou no resumo. Quando a vez da entrada já está aberta para a mesma pessoa e marca (a ficha, o
+pedido de demonstração, o mini teste, a ficha da AVX), o aviso do lead diz também quando e quantas vezes ela vai
+escrever, e o aviso do começo da vez não sai: o Jean recebe um aviso por pessoa. A vez que abre depois do aviso do lead
+avisa como antes. O "esquecer" tira a pessoa da fila do aviso.
+
 ```mermaid
 flowchart TD
   A[o evento de lead chega ao 90] --> B[(ml.leads_novos, com a entrada ligada ou não)]
@@ -136,7 +144,11 @@ flowchart TD
   B --> C{já houve aviso dessa pessoa nessa marca em 24 horas?}
   C -- sim --> D[nada]
   C -- não --> E[o 93, de minuto em minuto, depois dos outros eventos, reserva por 10 minutos]
-  E --> F[o 30 manda ao WhatsApp do Jean]
+  E --> T{já são 10 leads da marca na hora?}
+  T -- não --> V[o aviso dela, com a vez da entrada já aberta para a mesma pessoa, se houver]
+  T -- sim --> R[o resumo da marca, um por hora]
+  V --> F[o 30 manda ao WhatsApp do Jean]
+  R --> F
   F -- avisou --> G[(os dados da pessoa saem da fila)]
   F -- falhou --> E
 ```
@@ -454,6 +466,11 @@ depois da ficha iniciada; na hora, no formulário e no mini teste, porque a prim
 existe); o 1º contato sai 1 hora depois, o 2º no dia útil seguinte e o 3º no 4º dia, na janela, escritos pelo 21 no
 modo "retomada"; a vez conta mesmo quando a IA acha melhor não escrever.
 
+**Um aviso por pessoa (DEC-285):** quando o lead novo da mesma pessoa e marca já levou a vez (o 93 abre a vez antes de
+ler os leads, no mesmo minuto), o aviso do começo não sai; quando e quantas vezes ela escreve foram no aviso do lead. A
+mesma pessoa em dois contatos da marca é uma só: a vez aberta num vale para o outro, as boas-vindas são uma vez por
+pessoa, e nada sai a ela enquanto houver mensagem dela na fila em qualquer contato da marca.
+
 **Depois da DEC-276:** no RXSync, a 1ª vez é da entrada (o `rxsync.ficha`, o `rxsync.demonstracao` ou o
 `rxsync.mini_teste`), e o `rxsync.retomada` faz só a 2ª e a 3ª, como a ficha da AVX (DEC-267). Sozinho, ele não abre
 nada; só para a retomada quando chega a ficha concluída. Desligado depois da 1ª vez, a vez acaba ali.
@@ -653,8 +670,9 @@ alto risco (a cobrança) tem o caminho dele (trava 85). Só anda com o `<marca>.
 | Passo | O que acontece | O que lê e grava |
 | --- | --- | --- |
 | O pedido chega | o 90 guarda o evento; com o `<marca>.mensagem_pedido` desligado, fica só o id | `ml.api_eventos` |
-| O 93 trabalha | confere o modelo, a pessoa (um contato da marca, numa missão em andamento, que já escreveu a ela), o "pare", a lista do Jean e o mesmo modelo em 7 dias; nunca cria contato | `ml.contatos`, `ml.mensagens`, grava `ml.mensagens_pedidas` (o nome do modelo, nunca o texto do negócio) |
-| A vez | a cada minuto, na janela da missão e do contato, com o contato ativo e sem nada dele na fila, vai à fila | `ml.mensagens` |
+| O 93 trabalha | confere o modelo, a pessoa (um contato da marca, numa missão em andamento, que já escreveu a ela), o "pare", a lista do Jean e o mesmo modelo à mesma pessoa (o número na marca) em 7 dias; nunca cria contato | `ml.contatos`, `ml.mensagens`, grava `ml.mensagens_pedidas` (o nome do modelo, nunca o texto do negócio) |
+| A vez | a cada minuto, na janela da missão e do contato, com o contato ativo e sem nada da pessoa na fila em nenhum contato da marca, vai à fila | `ml.mensagens` |
+| O que aconteceu | a cada minuto, o pedido cuja mensagem saiu da fila passa a enviada, descartada (com o motivo) ou retida (DEC-285) | `ml.mensagens_pedidas` |
 | O envio | o 22 manda, com a conferência de saída, a de venda e a trava 35 | `ml.mensagens` |
 | O que para | o pedido de mais de 2 dias, o touch point desligado (o dela, o do conhecimento, o "parar tudo"), o modelo que saiu do arquivo e quem disse "pare" | `ml.mensagens_pedidas` (apagada com 30 dias) |
 

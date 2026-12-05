@@ -4,7 +4,47 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-285**.
+Próximo número livre: **DEC-286**.
+
+## DEC-285 — Os ajustes antes de a primeira marca ligar
+
+05/12/2026. Pedido do orquestrador: as pendências dos PRs #127, #128, #130 e #131, antes de a primeira marca ligar
+(`sql/095_antes_de_ligar.sql`, teste do banco 100, `testes/n8n/antes_de_ligar.mjs`).
+
+- **O teto do lead novo (#127, trava 91):** os 10 primeiros leads de uma marca numa hora (contada da chegada de cada
+  um, para a conta não depender de quando o 93 roda) avisam o Jean um por um, como antes. Do 11º em diante, eles vão
+  num resumo só da marca ("Muitos leads da RXSync nesta hora": quantos, por qual entrada e quantos ela chama), no
+  máximo um resumo por marca a cada hora; um robô no formulário vira, no pior caso, 11 avisos por hora. Nenhum lead se
+  perde: todos ficam em `ml.leads_novos`, e quem deixou o telefone segue o caminho dele (o contato, a vez da entrada).
+  O resumo vai ao 30 como um `lead_novo` com o número do primeiro lead do grupo, e a confirmação do 93 confirma o grupo
+  inteiro, com a mesma reserva de 10 minutos e as mesmas 5 tentativas: o 93 não muda. O "lead novo sempre avisa"
+  continua: todo lead entra num aviso, sozinho ou no resumo.
+- **Um aviso por pessoa (#130, trava 75):** o lead novo leva a vez da entrada que já está aberta para a mesma pessoa e
+  marca (quando ela chama, quantas vezes, se o número espera outra conversa e a cidade da ficha da AVX), e o aviso do
+  começo dessa vez não sai. É o desenho mais simples que não perde nada: o 93 já trabalha os eventos (abrindo a vez)
+  antes de ler os leads, no mesmo minuto, então a vez costuma estar aberta quando o lead é lido; o lead guarda o número
+  da vez que levou (`retomada_id`), e o 61 pula o começo dela quando esse lead já avisou ou ainda está na fila. A vez
+  que abre depois do aviso do lead (o lead de 24 horas atrás, de outra entrada) avisa como antes, porque o aviso do
+  lead não a contou; o lead que a fila desistiu de avisar também não segura o começo. A ficha da AVX (o concierge)
+  segue o mesmo caminho. O que se descartou: segurar o aviso do lead até a vez abrir (atrasa o aviso que é "na hora")
+  e mandar só o aviso da vez (o lead de entrada desligada ficaria sem aviso).
+- **O "esquecer" limpa a fila do lead:** a `ml.esquecer` (o 54) tira a pessoa da fila do aviso nas duas marcas, e a
+  `ml.api_esquecer_pessoa` (o `pessoa.esquecer` do negócio), naquela marca, também quando não há contato (o lead entra
+  com a entrada desligada).
+- **A mesma pessoa em dois contatos da marca (#128, travas 75 e 92):** o "nada na fila", a "uma vez por pessoa na
+  rodada" do 61, a vez já aberta, as boas-vindas uma vez só, o chat que para a outra vez e o mesmo modelo da mensagem
+  pedida em 7 dias olham o número (`numero_hmac`) dentro da marca, não só o contato (`ml.numero_tem_fila`). Um índice
+  único parcial fecha "uma vez do site aberta por contato" também nas boas-vindas e no chat, que tinham ficado de fora
+  do índice do 081; os casos das clínicas continuam podendo ter vários abertos (um por gatilho). Antes de criar o
+  índice, o arquivo confere se há duas vezes abertas no mesmo contato e, se houver, para sem mudar nada (nenhuma linha
+  é apagada nem fechada pelo arquivo). A "resposta da pessoa" que para a vez continua olhando o contato.
+- **O estado da mensagem pedida (#131, trava 92):** a cada minuto, antes de pôr pedidos na fila, o pedido "na_fila"
+  cuja mensagem saiu da fila passa a contar o que aconteceu: `enviada`, `descartada` (com o motivo da mensagem: o
+  "pare", a missão encerrada, a iniciativa velha...), `retida` ou `descartada` com `apagada`, se a mensagem sumiu. Na
+  conta dos 7 dias do mesmo modelo, só vale o pedido que saiu ou ainda pode sair (esperando, na fila, enviada). Foi o
+  jeito mais simples e seguro: uma leitura a cada minuto, sem gatilho em `ml.mensagens`, que é a tabela mais mexida.
+
+Muda as travas 75, 91 e 92 (o título do PR diz "travado", porque muda o `docs/travas.md`).
 
 ## DEC-284 — O chat do site do RXSync, do lado da Maria: construído e desligado
 
