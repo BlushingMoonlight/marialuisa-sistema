@@ -133,13 +133,21 @@ export function nomesDeVolta(w, vivos) {
   if (settings.errorWorkflow && porId.has(String(settings.errorWorkflow))) settings.errorWorkflow = 'nome:' + porId.get(String(settings.errorWorkflow));
   return { ...w, nodes: troca(w.nodes || []), settings };
 }
-// Ordem de publicação: quem é chamado vai antes de quem o chama; o workflow de erro também, a não ser que ele mesmo
-// chame este (o 01 chama o 30, e o 30 tem o 01 como workflow de erro): aí vale só a chamada, e o erro entra depois.
+// Ordem de publicação: quem é chamado vai antes de quem o chama; o workflow de erro também, a não ser que ele chame
+// este, direto ou por uma corrente de chamadas (o 01 chama o 30, o 30 chama o 25, e o 30 e o 25 têm o 01 como workflow
+// de erro): aí vale só a chamada, e o erro entra depois. O workflow de erro já existe no n8n (ou é tirado das
+// configurações até existir, a resolverNomes), então publicar antes dele não quebra nada.
 export function ordenarPorDependencias(itens) {
   const nomes = new Set(itens.map(i => i.w.name));
   const porNome = new Map(itens.map(i => [i.w.name, i.w]));
+  // Chega de "de" a "ate" só por chamadas, entre os workflows desta publicação.
+  const chega = (de, ate, vistos = new Set()) => {
+    if (vistos.has(de) || !porNome.has(de)) return false;
+    vistos.add(de);
+    return nomesChamados(porNome.get(de)).some(n => n === ate || chega(n, ate, vistos));
+  };
   const precisa = i => dependencias(i.w).filter(n => nomes.has(n) && n !== i.w.name
-    && !(n === nomeDoErro(i.w) && nomesChamados(porNome.get(n)).includes(i.w.name)));
+    && !(n === nomeDoErro(i.w) && chega(n, i.w.name)));
   const feito = new Set(), out = [];
   const visita = (i, pilha = new Set()) => {
     if (feito.has(i.w.name)) return;
