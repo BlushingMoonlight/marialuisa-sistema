@@ -170,7 +170,8 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.contatos WHERE numero_hmac = h2) = 2, 'a outra marca';
   ASSERT (SELECT NOT ativo AND papel_negocio = 3 AND origem = 'site' FROM ml.contatos WHERE numero_hmac = h2 AND marca = 'avx'), 'a da AVX espera';
   UPDATE ml.retomadas SET comeca_em = now() - interval '1 minute', proximo_em = now() - interval '1 minute';
-  UPDATE ml.missoes SET janela = NULL WHERE permanente;
+  -- O teste roda a qualquer hora: as missões sem a janela do dia (DEC-263).
+  UPDATE ml.missoes SET janela = NULL;
   SELECT count(*) FILTER (WHERE f.acao = 'contato') AS c, count(*) FILTER (WHERE f.acao = 'aviso' AND (f.detalhe::jsonb)->>'espera' = 'true') AS a
   INTO x FROM ml.retomadas_a_fazer(5) f;
   ASSERT x.c = 1 AND x.a = 1, 'a da AVX não espera: ' || x.c || ' ' || x.a;

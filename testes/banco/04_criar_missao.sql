@@ -20,14 +20,8 @@ BEGIN
   r := ml.criar_missao(b, jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7890',
         'numero_hmac',(SELECT x FROM h WHERE n=1),'origem','conversa','origem_detalhe','x','base_legal','y','horario_atendimento','{}')));
   ASSERT r->'recusas'->0->>'motivo' = 'sem_origem_ou_base_legal', 'origem "conversa" passou';
-  -- Sem horário e sem janela.
-  r := ml.criar_missao(b, jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7890',
-        'numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')));
-  ASSERT r->'recusas'->0->>'motivo' = 'sem_horario', 'sem horário passou: ' || r::text;
-  -- Janela que não vale (null em JSON, {}) conta como sem janela (trava 2).
-  r := ml.criar_missao(b || '{"janela":null}', jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7890',
-        'numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público','horario_atendimento',null)));
-  ASSERT r->'recusas'->0->>'motivo' = 'sem_horario', 'janela null passou: ' || r::text;
+  -- Sem horário e sem janela, a missão fica com a janela padrão (DEC-263): o teste 84 confere. A janela que não vale
+  -- ({}) é recusada (trava 2).
   r := ml.criar_missao(b || '{"janela":{}}', jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7890',
         'numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')));
   ASSERT r->>'motivo' = 'janela_invalida', 'janela vazia passou: ' || r::text;

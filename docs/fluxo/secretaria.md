@@ -33,7 +33,7 @@ Projeto, sem Google no n8n dela (DEC-114).
 | --- | --- | --- |
 | Como ela se apresenta | "Maria Luísa, assistente do Jean" | `missoes.em_nome_de` |
 | O que ela pode dizer do Jean | "que ele trabalha com automação residencial e software" | `missoes.pode_dizer` |
-| A janela | opcional; vale só para a iniciativa dela: a resposta a quem escreveu sai a qualquer hora (DEC-093, DEC-110) | `missoes.janela` |
+| A janela | opcional (sem ela, a padrão, DEC-263); vale só para a iniciativa dela: a resposta a quem escreveu sai a qualquer hora (DEC-093, DEC-110) | `missoes.janela` |
 | O que ela faz com cada assunto | "orçamento de cliente da AVX: passa como recado de cliente; vendedor: agradece e não passa" | o manual da secretária |
 | A agenda | a Google Agenda do Jean, só no Projeto, pelo conector dele; pelo WhatsApp, o pedido de horário é recado (DEC-114) | o manual |
 | Como passar os recados | na hora, ou num resumo (DEC-088) | `avisos_preferencias` |

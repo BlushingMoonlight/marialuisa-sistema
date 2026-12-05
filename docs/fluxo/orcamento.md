@@ -73,11 +73,8 @@ flowchart TD
   A -->|"disse"| B["Briefing fechado"]
   B --> PE["Pesquisa: mercado, fornecedores, concorrentes, abordagem"]
   PE --> LI["Lista de fornecedores com a origem e o horário de atendimento de cada um"]
-  LI --> HO{"Algum contato sem horário, e o Jean não deu janela?"}
-  HO -->|"sim"| QH["Ela pergunta ao Jean a hora de falar com esses, antes do criar missão"]
-  QH --> RH["Jean responde"]
-  RH --> M
-  HO -->|"não"| M["Primeira mensagem, pelo manual, sem falar do Jean"]
+  LI --> HO["Sem a janela do Jean, vale a padrão (DEC-263); o horário de cada contato vale junto"]
+  HO --> M["Primeira mensagem, pelo manual, sem falar do Jean"]
   M --> C["Comando criar missão"]
   C --> X{"O n8n confere: briefing completo, número bloqueado, número já em missão ativa, número vindo de uma conversa, horário"}
   X -->|"algum problema"| VOLTA["Recusa o contato e diz por quê (a posição e o motivo); o Projeto lê e mostra ao Jean"]
@@ -103,7 +100,7 @@ O que o briefing fecha (DEC-004), e onde fica:
 | Em nome de quem | o contexto verdadeiro que ela sugere e o Jean confirma ao fechar o briefing (DEC-004): o Jean, a AVX, o RXSync ou o negócio da missão (DEC-032) | `missoes.em_nome_de` |
 | Aprovar antes | "quero ver a lista e a primeira mensagem" | `missoes.aprovar_antes` |
 | Avisos | se o Jean não disser, ela decide (DEC-023) | `avisos_preferencias` |
-| Horário | a janela que o Jean mandar, junto com o horário de cada contato (DEC-026, DEC-031); o lote aprovado antes sai na abertura da janela, e, se ela ficou fora do ar, o Jean é avisado na volta (DEC-172) | `missoes.janela`, `contatos.horario_atendimento` |
+| Horário | a janela que o Jean mandar ou, sem ela, a padrão: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h (DEC-263), junto com o horário de cada contato (DEC-026, DEC-031); o lote aprovado antes sai na abertura da janela, e, se ela ficou fora do ar, o Jean é avisado na volta (DEC-172) | `missoes.janela`, `contatos.horario_atendimento` |
 | Ritmo e quantidade | o que o Jean mandar; senão, ela decide como uma pessoa (DEC-020, DEC-029) | `missoes.ritmo` |
 
 ## 3. A execução: cada mensagem que sai (no n8n)

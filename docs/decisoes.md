@@ -4,7 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-263**.
+Próximo número livre: **DEC-264**.
+
+## DEC-263 — A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h
+
+05/12/2026. Decisão do Jean (04/12, 23h29), no `sql/080` e nos workflows 17, 19 e 74. Substitui em parte a DEC-026 e a
+DEC-031 (o contato sem horário, sem a janela do Jean, não é mais recusado) e a DEC-260 (a missão permanente nasce com
+a padrão, não mais com o dia útil das 9h às 19h).
+
+- **A janela padrão** (`ml.janela_padrao`): de segunda a sexta, a partir das 8h (antes, 9h), até as 19h, o fim que já
+  valia; no sábado, das 8h às 12h (antes, ela não trabalhava); no domingo, nada.
+- **Vale para tudo o que ela faz por iniciativa própria:** a prospecção, as retomadas, os retornos e o acompanhamento
+  do CRM, o "bora trabalhar" e os lembretes que esperam a janela (DEC-145). A missão que nasce sem janela fica com a
+  padrão (o "criar missão", a secretária, a missão permanente e um gatilho em `ml.missoes`, para qualquer outro
+  caminho), e as abertas sem janela (hoje, a da secretária) passam a ela. Com a padrão, o "criar missão" não recusa
+  mais o contato sem horário (`sem_horario`); o horário do contato, quando existe, continua valendo junto.
+- **A janela que o Jean dá ou muda continua valendo por cima da padrão.** As missões que já têm janela não mudam: a
+  mensagem que espera a segunda, 07/12, às 9h, sai às 9h.
+- **O "mudar janela" (o 19):** "volta pro horário de sempre" é o `{"padrao": true}`; a janela também pode vir em faixas,
+  um horário por dia (`{"faixas": [...]}`), a forma nova que a padrão usa e que a `ml.janela_valida` e a
+  `ml.dentro_da_janela` passam a aceitar. A faixa só continua como era.
+- **O "bora trabalhar" (o 74):** a cerca sem janela fica com a padrão, e o relatório do dia da Diretora espera o fim da
+  faixa do dia (no sábado, o meio-dia).
+- **Pelo WhatsApp do Jean (o 17):** a prospecção sem os dias e as horas não pergunta mais; vai no horário de sempre, e
+  o "pode" diz qual. A hora pela metade (só o começo) ela pergunta.
+- **O que não muda:** a resposta a quem escreve sai a qualquer hora (DEC-093, DEC-097), como o recado e a ordem do Jean;
+  o lembrete do próprio Jean sai na hora que ele pediu; os avisos ao Jean, os resumos (DEC-262) e as perguntas do CRM
+  às 9h40 (o 62) seguem os horários deles.
+- O "até o fim que já vale hoje" é o fim da única janela padrão que o sistema tinha, a da missão permanente (DEC-260,
+  19h). As missões que o Jean abriu com outro fim (como 18h) ficam com o fim delas.
 
 ## DEC-262 — Os resumos do dia e da semana e o tom novo (o passo 8 do plano)
 
@@ -114,7 +142,7 @@ do 24, ainda iguais):
 desligados, os eventos da ficha, do formulário e do mini teste seguem guardados só pelo id, nenhum contato nem missão
 nasce, nenhum contato muda de papel, os dois horários de reunião não vão à IA e nada sai. A
 única coisa que vale já é o histórico da secretária filtrado pela marca e a "Ler estado" com a marca da faixa de
-reunião.
+reunião. **Substituída em parte pela DEC-263:** a missão permanente nasce com a janela padrão.
 
 - **A missão permanente de atendimento** ("o atendimento da RXSync", "o atendimento da AVX"): uma por marca, na
   prospecção, no papel 2 (RXSync) ou 3 (AVX), sem lote, com a janela de segunda a sexta das 9h às 19h e o ritmo de até
@@ -4428,6 +4456,9 @@ quem pergunta a sério se fala com uma pessoa ou com um robô: leva a pessoa a c
 
 ## DEC-031 — Como as respostas do Jean viram fluxo e trava
 
+**Substituída em parte pela DEC-263:** o contato sem horário, sem a janela do Jean, não é mais recusado; vale a janela
+padrão.
+
 **O recado do Jean não passa mais pela aprovação do lote:** nasce liberado, pela DEC-097.
 
 01/12/2026. Escolhas do Claude ao aplicar as DEC-017 a DEC-030, conferidas pelo revisor independente; o Jean pode
@@ -4496,7 +4527,8 @@ ninguém). O ADR 0009 do `saas-standards` já foi atualizado. Muda a lista da DE
 ## DEC-026 — O horário: o que o Jean mandar e o do contato
 
 01/12/2026. Resposta do Jean à Q-010. **Substitui a parte do horário comercial da DEC-010.** **Mudada pela DEC-093:** a
-hora vale só para a iniciativa dela; a resposta a quem escreveu sai a qualquer hora.
+hora vale só para a iniciativa dela; a resposta a quem escreveu sai a qualquer hora. **Substituída em parte pela DEC-263:**
+sem a hora do Jean, vale a janela padrão.
 
 - Ela fala na hora que o Jean mandar.
 - Antes de falar com alguém, ela confere o horário de atendimento do contato (no Google Maps, no site) e respeita.

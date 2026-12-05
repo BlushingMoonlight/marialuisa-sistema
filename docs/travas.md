@@ -20,7 +20,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | # | Regra | Onde vive | Fase |
 | --- | --- | --- | --- |
 | 1 | Opt-out na hora e para sempre (com os negócios, para todas as marcas, trava 73) | n8n, banco | 2 |
-| 2 | O horário do Jean e o do contato (o `chat.iniciado` do site vale como pedido da pessoa, no PR que constrói o trabalho dele, do plano dos negócios) | n8n, banco | 2 |
+| 2 | O horário do Jean (ou a janela padrão, DEC-263) e o do contato (o `chat.iniciado` do site vale como pedido da pessoa, no PR que constrói o trabalho dele, do plano dos negócios) | n8n, banco | 2 |
 | 3 | Nunca fechar, aceitar valor nem pagar | n8n | 2 |
 | 4 | Nada do Jean até alguém perguntar; nunca inventar | n8n, banco, Git | 2 |
 | 5 | Não negar ser IA a quem pergunta | n8n, Git | 2 |
@@ -126,11 +126,14 @@ mesmo sem a consulta ao "Não me Ligue" (DEC-024).
 mandou; cada contato tem o horário de atendimento que ela achou na pesquisa (Google Maps, site), se achou. **A hora vale
 para a iniciativa dela** (a primeira mensagem, a rodada nova, o lembrete; o recado e o agradecimento, que o Jean manda,
 saem na hora, DEC-097): a função de envio
-confere a hora de Brasília contra **as duas** (as que existirem); fora delas, a mensagem fica na fila. O "criar missão"
-não aceita contato sem nenhuma das duas: ela pergunta ao Jean antes. **A resposta a quem escreveu sai a qualquer hora**,
+confere a hora de Brasília contra **as duas** (as que existirem); fora delas, a mensagem fica na fila. **A resposta a quem escreveu sai a qualquer hora**,
 com a missão em andamento e todas as outras travas (a `ml.e_resposta`: fora de lote e depois de uma mensagem do
 contato; DEC-093), como a confirmação do opt-out, que responde na hora a um pedido da pessoa. O Jean muda a janela de
-uma missão pelo comando 19 (DEC-094). O teste `18_janela_e_digitando.sql` confere.
+uma missão pelo comando 19 (DEC-094). **Sem a janela do Jean, vale a padrão** (DEC-263): de segunda a sexta, das 8h às
+19h; no sábado, das 8h às 12h; no domingo, nada (`ml.janela_padrao`). A missão que nasce sem janela fica com ela (o
+"criar missão", a secretária, a missão permanente e um gatilho em `ml.missoes`), a cerca do "bora trabalhar" sem
+janela também, e o "mudar janela" volta a ela com o `{"padrao": true}`. Com a padrão, nenhum contato fica sem horário.
+Os testes `18_janela_e_digitando.sql` e `84_janela_padrao.sql` conferem.
 
 **3. Nunca fechar, aceitar valor nem pagar** (DEC-002, DEC-019). Pedir desconto, no orçamento, só por ordem do briefing, uma vez, sem citar valor nem faixa (DEC-159): essa regra vale só pelo manual e pelas regras da IA, sem conferência no código; aceitar o valor continua retido abaixo. A IA das conversas não tem ferramentas: não paga, não
 assina, não acessa nada. A conferência de saída retém mensagem com palavra de fechamento ou pagamento (valor aceito,
