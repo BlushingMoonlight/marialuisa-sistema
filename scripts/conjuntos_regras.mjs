@@ -4,7 +4,7 @@
 // - a Maria: o 21 numa conversa de prospecção (sem material, sem retorno, sem o fim da missão);
 // - a Pesquisadora: o 70; a Supervisora: o 72; a Diretora: o 76 (a data e a verba da semana ficam como {hoje} e
 //   {verba_semana}, e o 80 põe as do caso); a Revisora: as regras do juiz do 24, e o esquema do banco ("juiz"); a
-//   Analista ainda não tem workflow (o PR 8), e o conjunto guarda as próprias regras.
+//   Analista: o 83 (o caso num bloco marcado como dado, DEC-280).
 // Uso: node scripts/conjuntos_regras.mjs --gravar | --conferir   (a Action "Conferir n8n e SQL" roda o --conferir)
 import fs from 'node:fs';
 const wf = nome => JSON.parse(fs.readFileSync(fs.readdirSync('n8n').filter(f => f.startsWith(nome + ' - '))
@@ -34,6 +34,11 @@ export function doWorkflow(papel) {
     if (r.regras.split('35.00').length !== 2) throw new Error('a verba da semana da Diretora mudou de forma no 76');
     return { regras: r.regras.replace('35.00', '{verba_semana}'), esquema: JSON.parse(r.esquema), formato: 'totais' };
   }
+  if (papel === 'analista') {
+    const r = rodar(wf('83'), 'Montar o pedido', {}, { r: { analise: 1, caso: {} }, m: { modelo: 'm', empresa: 'openai' },
+      manual: 'M', verba: { ok: true }, hoje: '{hoje}' });
+    return { regras: r.regras, esquema: JSON.parse(r.esquema), formato: 'caso' };
+  }
   if (papel === 'revisora') {
     const r = rodar(wf('24'), 'Montar o pedido do juiz', { 'Receber a resposta': { conversa: '[]', resposta: '', contato_id: '' } },
       { j: { regras: [], esquema: {} }, manual: 'M' });
@@ -44,7 +49,7 @@ export function doWorkflow(papel) {
 if (process.argv[1] && process.argv[1].endsWith('conjuntos_regras.mjs')) {
   const gravar = process.argv[2] === '--gravar';
   let erros = 0;
-  for (const papel of ['maria', 'pesquisadora', 'supervisora', 'diretora', 'revisora']) {
+  for (const papel of ['maria', 'pesquisadora', 'supervisora', 'diretora', 'revisora', 'analista']) {
     const a = `testes/papeis/${papel}.json`, j = JSON.parse(fs.readFileSync(a, 'utf8')), w = doWorkflow(papel);
     const igual = JSON.stringify([j.regras, j.esquema, j.formato]) === JSON.stringify([w.regras, w.esquema, w.formato]);
     if (igual) continue;

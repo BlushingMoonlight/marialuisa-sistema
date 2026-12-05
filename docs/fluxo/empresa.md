@@ -59,7 +59,7 @@ O que a cerca guarda, numa linha só do banco, aprovada pelo Jean:
 | janela | a hora de falar, junto com o horário do contato (DEC-026); sem a do Jean, a padrão (DEC-263) |
 | aberturas aprovadas | as primeiras mensagens que a Maria pode usar |
 | freios | os da DEC-211 |
-| o que a Analista pode mudar | a escolha entre aberturas aprovadas, pausar e retomar uma frente |
+| o que a Analista pode mudar | a escolha entre aberturas aprovadas e a pausa do trabalho novo de uma frente (até 14 dias, DEC-280) |
 
 Mensagens do Jean: 1 para pedir ("bora trabalhar"), 1 para aprovar a cerca que o Projeto montou. Duas mensagens.
 
@@ -245,8 +245,41 @@ Mensagens do Jean: nas 4 primeiras semanas, 1 por plano ("aprova o plano N" ou "
 **A Analista** (Batch, só quando o SQL da noite marca um sinal): o alarme conta com pelo menos 50 conversas de base e
 o sinal em 2 janelas seguidas. Ela acha a causa nos números, lê de 5 a 10 conversas, propõe uma mudança por vez,
 testada no conjunto de testes, sempre com uma métrica de contrapeso. Sozinha, muda só dado do banco: a escolha entre
-aberturas aprovadas, pausar ou retomar uma frente; volta atrás se o sinal não melhorar. Mudança no manual ela só
+aberturas aprovadas ou a pausa do trabalho novo de uma frente; volta atrás se o sinal não melhorar. Mudança no manual ela só
 propõe ao Jean (sem GitHub, DEC-006, DEC-019). Ela confere a previsão da Diretora.
+
+**Como entrou (DEC-280):** a conta da noite (uma vez por dia, entre 2h e 6h) mede cada frente ativa: os contatos que
+receberam a primeira mensagem há mais de 3 dias, em 2 janelas de 25 (os mais novos e os de antes) contra a base (os
+mais velhos, pelo menos 50). O sinal conta nas 2 janelas seguidas: as respostas abaixo de 70% da base, ou os pedidos
+para sair (2 ou mais por janela) acima do dobro da base; quem escreveu e pediu para sair conta só como saída. O sinal
+que espera mais de 7 dias sai, e a conta mede de novo. O 83, de hora em hora, pede a análise do sinal, uma por vez,
+só com a cerca ligada, o conjunto de testes dela publicado e verba, pelo Batch ou pelo 06. O banco confere o que volta
+e aplica a mudança de dado: a escolha de uma abertura aprovada da mesma cerca (que o 78 passa a usar) ou a pausa do
+trabalho novo da frente (sem pesquisa nem lote até a data, no máximo 14 dias; as respostas a quem escreveu e a fila
+seguem). Na data de conferir (de 7 a 30 dias), a abertura fica só com 25 contatos depois, o sinal pelo menos 10%
+melhor e o contrapeso sem piorar; senão, volta. A pausa acaba na data, mesmo que a conta não rode. O Jean é avisado pelo 30 só com o número, a frente e o estado; o texto fica na
+"Ler estado".
+
+```mermaid
+flowchart TD
+  A["Conta da noite: o sinal nas 2 janelas"] --> B{"Cerca ligada, conjunto publicado e verba?"}
+  B -->|não| Z["Espera"]
+  B -->|sim| C["83 pede a análise (Batch ou 06)"]
+  C --> D{"O banco confere"}
+  D -->|fora do que ela pode| R["Recusada; nada muda; Jean avisado"]
+  D -->|dado da frente| E["Aplica; Jean avisado"]
+  D -->|manual, régua ou travas| P["Proposta no Projeto; Jean avisado"]
+  E --> F{"Na data: 25 contatos, sinal melhor, contrapeso igual?"}
+  F -->|sim| G["Fica"]
+  F -->|não| H["Volta ao que era"]
+```
+
+| Entra | Sai | Lê | Grava |
+| --- | --- | --- | --- |
+| a conta da noite (83) | os sinais | `ml.contatos`, `ml.mensagens`, `ml.bloqueios`, a cerca | `ml.analises` (sinal), `ml.analista_noites` |
+| o sinal (83) | o pedido à IA | a conta, as aberturas, o plano, as conversas pelo apelido, `papel_analista`, a verba | `ml.analises` (pedido), o diário |
+| a análise (83) | a mudança ou a recusa, o aviso ao 30 | `ml.frentes`, a cerca | `ml.frentes`, `ml.analises` |
+| a data de conferir (83) | fica ou volta | a conta depois da mudança | `ml.frentes`, `ml.analises` |
 
 **A troca de modelo** (DEC-205):
 
@@ -300,7 +333,7 @@ pode mudar e os freios.
 | 5 | a Pesquisadora (concluído, DEC-240) |
 | 6 | a Supervisora e as escaladas (concluído, DEC-241) |
 | 7 | em três partes: a cerca, os freios, o "bora trabalhar" e o "mudar verba e meta" (concluído, DEC-242); a Diretora, o plano, o trabalho do dia e o link da RXSync (concluído, DEC-243); o "trocar modelo" (concluído, DEC-244) |
-| 8 | a Analista |
+| 8 | a Analista (concluído, DEC-280) |
 | 9 e 10 | o painel de TV, no `marialuisa-painel` |
 
 ## 12. Os riscos anotados
