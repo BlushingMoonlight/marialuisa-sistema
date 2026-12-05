@@ -4,7 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-267**.
+Próximo número livre: **DEC-268**.
+
+## DEC-267 — A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto
+
+05/12/2026. Aplica o PR 17b do plano (`docs/planos/maria-funcionaria.md`, seção 7.8; `docs/fluxo/negocios.md`, seção
+3.8), do lado da Maria, construído e desligado (`sql/082`).
+
+- **A ficha da AVX** (`formulario.enviado`) liga pelo `avx.ficha`, e não só pelo `avx.retomada`: o Jean é avisado na
+  hora, com o primeiro nome, o final do número e a cidade que a pessoa escreveu (limpa, até 60 letras); o primeiro
+  contato sai 1 hora depois, na janela, no tom de concierge (o workflow 21), com o manual de vendas e o do negócio, sem
+  o de prospecção. Até 3 perguntas, uma por vez (o imóvel e o momento, a cidade, se a ficha não disse, e o arquiteto),
+  e depois os dois horários da reunião com o Jean (DEC-260). Se a pessoa não responder, a 2ª e a 3ª vez são a retomada
+  da seção 7.6, só com o `avx.retomada` também ligado. A reunião marcada segue o aviso de sempre.
+- **O pedido de orçamento** (`orcamento.pedido`), com o `avx.orcamento_fornecedores` ligado: os itens numa lista
+  fechada (a descrição, a quantidade e a unidade; até 60), guardados 30 dias em `ml.pedidos_de_orcamento`; o 93 avisa
+  o Jean pelo 30 ("Chegou um pedido de orçamento", com o número e quantos itens), e a lista aparece na "Ler estado". A
+  missão de orçamento continua criada pelo Jean, pelo Projeto, com o briefing: nada sai antes (DEC-004).
+  Na "Ler estado", os itens vêm marcados como texto de terceiro; com o touch point desligado, o evento fica com o
+  motivo `desligado` (e `sem_itens` quando nenhum item presta).
+
+Diferente do plano: o texto que a pessoa escreveu na ficha não vem à Maria nem ao aviso (ele continua no e-mail que o
+site já manda ao Jean); só a cidade vem, limpa. E o pedido de orçamento não cria a missão sozinho.
 
 ## DEC-266 — As clínicas clientes do RXSync, do lado da Maria
 

@@ -79,8 +79,8 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
-| `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | desligado |
-| `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | desligado |
+| `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | construído e desligado (DEC-267) |
+| `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
 | `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado |
@@ -447,6 +447,10 @@ flowchart TD
 **O orçamento a fornecedores da AVX** usa a missão de orçamento que já existe (papel 3, em nome da AVX): o Jean cria
 pelo comando de hoje, com o briefing. O tipo `orcamento.pedido` da API fica pronto e desligado, para quando o sistema
 da AVX tiver a ficha técnica e mandar a lista de equipamentos sozinho.
+
+Do lado da Maria (DEC-267): a ficha liga pelo `avx.ficha`; o aviso ao Jean leva a cidade, e o primeiro contato é o
+concierge do 21; a 2ª e a 3ª vez são a retomada, só com o `avx.retomada` ligado. O `orcamento.pedido` guarda os itens
+numa lista fechada, avisa o Jean e mostra a lista na "Ler estado"; a missão continua com o Jean, pelo Projeto.
 
 ### 3.9 A troca do número
 

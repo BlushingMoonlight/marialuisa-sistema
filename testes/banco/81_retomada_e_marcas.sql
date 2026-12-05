@@ -163,7 +163,7 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k2 AND gatilho = 'formulario.enviado' AND estado = 'esperando'), 'a retomada do lead';
 
   -- 7. O mesmo número noutra marca (a AVX): um contato separado, que espera (um número, uma conversa ativa).
-  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('avx.tudo', 'avx.retomada');
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('avx.tudo', 'avx.retomada', 'avx.ficha');  -- o formulário da AVX liga pelo avx.ficha (DEC-267)
   r := ml.api_receber_evento(chave_avx, ev || jsonb_build_object('evento_id', '0b7e1c2a-9d1f-4c55-8c1e-000000000107', 'tipo', 'formulario.enviado',
           'ref_externa', NULL, 'pessoa', jsonb_build_object('nome', 'Outra Inventada', 'telefone', tel2)), 400, h2);
   PERFORM ml.api_trabalhar_eventos();
