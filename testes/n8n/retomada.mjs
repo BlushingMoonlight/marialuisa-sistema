@@ -64,7 +64,8 @@ caso('a retomada grava pela ml.gravar_retomada, sem o horário pedido', () => {
   assert.match(no(w21, 'É retorno?').parameters.conditions.conditions[0].leftValue, /\['retorno', 'retomada'\]\.includes/);
   const g = no(w21, 'Gravar o retorno').parameters;
   assert.match(g.query, /CASE WHEN \$4 = 'retomada' THEN ml\.gravar_retomada\(NULLIF\(\$1, ''\)::bigint/);
-  assert.match(g.options.queryReplacement, /json\.modo \|\| ''\) \] \}\}$/);
+  // O estado da IA vai junto, no fim (o chat do site, DEC-284).
+  assert.match(g.options.queryReplacement, /json\.modo \|\| ''\), String\(\(\$json\.r \|\| \{\}\)\.estado \|\| ''\) \] \}\}$/);
   assert.match(no(w21, 'Conferir o horário').parameters.options.queryReplacement, /\['retorno', 'retomada'\]\.includes/);
   assert.match(no(w21, 'Escolher a resposta do horário').parameters.jsCode, /\['retorno', 'retomada'\]\.includes/);
 });

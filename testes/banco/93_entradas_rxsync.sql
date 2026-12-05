@@ -29,7 +29,7 @@ BEGIN
   -- 1. Construídos; desde o sql/093 (DEC-283) eles nascem ligados, e o teste começa com os quatro desligados.
   UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.ficha', 'rxsync.mini_teste', 'rxsync.demonstracao', 'rxsync.retomada');
   ASSERT (SELECT bool_and(construido AND NOT ligado) FROM ml.touch_points WHERE nome IN ('rxsync.ficha', 'rxsync.mini_teste', 'rxsync.demonstracao')), 'construídos e desligados';
-  ASSERT (SELECT NOT construido FROM ml.touch_points WHERE nome = 'rxsync.chat'), 'o chat continua a construir';
+  ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'rxsync.chat'), 'o chat construído e desligado (DEC-284)';
   ASSERT ml.touch_point_da_retomada('rxsync', 'ficha.iniciada') = 'rxsync.ficha' AND ml.touch_point_da_retomada('rxsync', 'ficha.concluida') = 'rxsync.ficha'
          AND ml.touch_point_da_retomada('rxsync', 'formulario.enviado') = 'rxsync.demonstracao'
          AND ml.touch_point_da_retomada('rxsync', 'mini_teste.concluido') = 'rxsync.mini_teste'

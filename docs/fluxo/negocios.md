@@ -75,7 +75,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | desligado |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
-| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat, a construir |
+| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat construído e desligado (`sql/094`, DEC-284) |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | construído e desligado (DEC-266) |
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
@@ -330,9 +330,18 @@ flowchart TD
   H --> J[a conversa segue no WhatsApp, como as outras]
 ```
 
-Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou. **Isso muda uma regra de
-hoje:** pelo código, a primeira mensagem a quem nunca escreveu para ela é iniciativa dela (a trava 2 e a
-`ml.e_resposta`). O PR que constrói o trabalho do `chat.iniciado` o trata como pedido da pessoa, com a hora gravada.
+Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou: o `chat.iniciado` vale como
+pedido da pessoa, com a hora gravada (a `chamada_em` da resposta), e a trava 2 tem essa exceção (DEC-284). Do lado da
+Maria (`sql/094`, construído e desligado até o Jean ligar o `rxsync.chat`):
+
+- o 93 abre a vez do chat já ativa, uma vez só, até 1 dia depois da pergunta, com a dúvida guardada só nela; a outra
+  vez aberta do site da mesma pessoa para;
+- a vez sai pela `ml.chats_a_fazer`, que o 93 chama a cada minuto, a qualquer hora; o 21 responde já à dúvida, pelo
+  conhecimento e pelo manual, e pede desculpa pela demora quando a resposta sai mais de 10 minutos depois;
+- se ela não sabe, sai a espera curta da lista fixa; o Jean já tem a dúvida pelo aviso do lead novo (a vez do chat não
+  manda outro aviso);
+- a dúvida sai da vez quando ela acaba; depois, fica só o que a Maria respondeu na conversa;
+- o "parar tudo", o bloqueio, a lista do não e o touch point desligado seguram tudo.
 
 ### 3.4 A pergunta que ela não sabe e a resposta do Jean
 

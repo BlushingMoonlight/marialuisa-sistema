@@ -121,7 +121,7 @@ BEGIN
 
   -- 10. Quem marca: a cobrança no 61 e a vez da retomada no 21.
   ASSERT pg_get_functiondef('ml.retomadas_a_fazer(integer)'::regprocedure) LIKE '%marcar_iniciativa(v_fila, ''cobranca'')%', 'a cobrança não marca';
-  ASSERT pg_get_functiondef('ml.gravar_retomada(bigint, text)'::regprocedure) LIKE '%marcar_iniciativa(v_fila, ''retomada'')%', 'a retomada não marca';
+  ASSERT pg_get_functiondef('ml.gravar_retomada(bigint, text, text)'::regprocedure) LIKE '%marcar_iniciativa(v_fila, ''retomada'')%', 'a retomada não marca';
 END
 $t$;
 ROLLBACK;

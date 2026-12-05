@@ -10,7 +10,7 @@ BEGIN
            WHERE nome IN ('rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste', 'rxsync.retomada')), 'faltou um touch point';
   ASSERT (SELECT count(DISTINCT nome) = 4 FROM ml.touch_points_registro
            WHERE nome IN ('rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste', 'rxsync.retomada') AND NOT de AND para), 'sem o registro';
-  ASSERT (SELECT NOT ligado FROM ml.touch_points WHERE nome = 'rxsync.chat'), 'o chat ligou sem estar construído';
+  ASSERT (SELECT NOT ligado FROM ml.touch_points WHERE nome = 'rxsync.chat'), 'o chat ligou (ele liga só pelo comando 81, DEC-284)';
   ASSERT (SELECT bool_and(NOT ligado) FROM ml.touch_points
            WHERE nome IN ('rxsync.onboarding', 'rxsync.teste_acabando', 'rxsync.whatsapp_caiu', 'rxsync.checkin', 'rxsync.retencao', 'rxsync.cobranca')), 'um caso de clínica ligou';
 
