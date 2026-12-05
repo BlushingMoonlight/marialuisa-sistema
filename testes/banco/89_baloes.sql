@@ -7,7 +7,8 @@ DO $t$
 DECLARE
   r jsonb; m bigint; k bigint; k2 bigint; e bigint; f record; b jsonb; a1 bigint; a2 bigint; p int; lote bigint;
   h1 text := encode(sha256('b89a'::bytea), 'hex'); h2 text := encode(sha256('b89b'::bytea), 'hex');
-  h3 text := encode(sha256('b89c'::bytea), 'hex');
+  h3 text := encode(sha256('b89c'::bytea), 'hex'); h4 text := encode(sha256('b89d'::bytea), 'hex');
+  h5 text := encode(sha256('b89e'::bytea), 'hex'); k4 bigint; k5 bigint; e1 bigint; e2 bigint;
   txt text := E'Bom dia, aqui é a Maria do Exemplo\n\ndesculpa a demora pra voltar\nvi que vcs pediram três coisas:\n- agenda\n- lembretes\ncomo vcs fazem isso hoje?';
 BEGIN
   PERFORM ml.marcar_numero(true);
@@ -56,6 +57,8 @@ BEGIN
     PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
   END LOOP;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'descartada'), 'um balão foi descartado';
+  -- Entre o último balão e a fila, o 21 ainda espera (só a fila chama o 21: nunca duas respostas).
+  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'o 21 responderia junto com a fila';
   ASSERT f.texto = 'como vcs fazem isso hoje?', 'o último balão: ' || f.texto;
   -- Depois do último, a fila chama o 21 uma vez, para a mensagem que chegou no meio.
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k;
@@ -77,6 +80,49 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE parte_de = a2 AND estado = 'enviada'), 'um balão foi enviado depois do opt-out';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k2),
     'chamou o 21 para quem saiu';
+
+  -- A mensagem que chegou pouco antes do primeiro balão e a que a resposta fixa respondeu no meio: a fila chama o 21
+  -- para a primeira, que ninguém respondeu.
+  UPDATE ml.missoes SET estado = 'encerrada' WHERE id = m;
+  r := ml.comando_criar_missao(b || jsonb_build_object('objetivo', 'Prospecção de teste 4'), jsonb_build_array(
+         jsonb_build_object('tipo','empresa','nome','Clínica Balão Quatro','numero','11 3456-' || '0894','numero_hmac',h4,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
+       E'Oi, aqui é a Maria do Exemplo\nvocês atendem convênio?');
+  ASSERT (r->>'ok')::boolean, 'a quarta prospecção não abriu: ' || r::text;
+  m := (r->>'missao_id')::bigint;
+  k4 := (SELECT id FROM ml.contatos WHERE missao_id = m);
+  UPDATE ml.mensagens SET enviada_em = now() - interval '2 hours' WHERE estado = 'enviada';
+  UPDATE ml.mensagens SET tentou_em = NULL, enviando_em = NULL WHERE estado = 'na_fila';
+  e1 := (ml.receber_mensagem(h4, h4, false, 'oi, quem fala?', 'texto', '{}')->>'mensagem_id')::bigint;
+  UPDATE ml.mensagens SET criada_em = now() - interval '1 minute' WHERE id = e1;
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k4;
+  ASSERT f.mensagem_id IS NOT NULL, 'o primeiro balão da quarta não saiu';
+  a1 := f.mensagem_id;
+  PERFORM ml.marcar_enviada(a1, NULL, NULL);
+  ASSERT ml.quem_responde(e1)->>'motivo' = 'baloes_saindo', 'o 21 respondeu no meio dos balões';
+  e2 := (ml.receber_mensagem(h4, h4, false, 'é robô?', 'texto', '{}')->>'mensagem_id')::bigint;
+  PERFORM ml.enfileirar_resposta(k4, ml.texto_fixo('robo', 'a Empresa Exemplo'), 'fixa');
+  ASSERT ml.tratada_pela_fixa(e2), 'a fixa não respondeu ao robô';
+  UPDATE ml.mensagens SET enviada_em = now() - interval '1 minute' WHERE id = a1;
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k4 AND x.mensagem_id IN (SELECT id FROM ml.mensagens WHERE parte_de = a1);
+  ASSERT f.texto = 'vocês atendem convênio?', 'o segundo balão da quarta: ' || COALESCE(f.texto, '(nada)');
+  PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k4 AND tipo = 'fixa' AND estado = 'na_fila';
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k4;
+  ASSERT f.motivo = 'depois_dos_baloes' AND f.entrada_id = e1, 'a fila não chamou o 21 para a mensagem de antes do primeiro balão: ' || COALESCE(f.entrada_id::text, '(nada)');
+
+  -- A conferência de venda (trava 42) vale para o envio inteiro: o desconto no último balão retém o primeiro, e nada sai.
+  UPDATE ml.missoes SET estado = 'encerrada' WHERE id = m;
+  r := ml.comando_criar_missao(b || jsonb_build_object('objetivo', 'Prospecção de teste 5'), jsonb_build_array(
+         jsonb_build_object('tipo','empresa','nome','Clínica Balão Cinco','numero','11 3456-' || '0895','numero_hmac',h5,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
+       E'Oi, aqui é a Maria do Exemplo\ntudo bem?\nfaço com 10% de desconto pra vocês');
+  ASSERT (r->>'ok')::boolean, 'a quinta prospecção não abriu: ' || r::text;
+  m := (r->>'missao_id')::bigint;
+  k5 := (SELECT id FROM ml.contatos WHERE missao_id = m);
+  UPDATE ml.mensagens SET enviada_em = now() - interval '2 hours' WHERE estado = 'enviada';
+  UPDATE ml.mensagens SET tentou_em = NULL, enviando_em = NULL WHERE estado = 'na_fila';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k5), 'saiu um balão com o desconto no envio';
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k5 AND direcao = 'saida' AND estado = 'retida') = 3,
+    'os balões não ficaram retidos juntos: ' || (SELECT string_agg(estado, ',' ORDER BY id) FROM ml.mensagens WHERE contato_id = k5 AND direcao = 'saida');
 
   -- O lote recusado nunca se separa: a mensagem nunca passa pela fila.
   b := b || jsonb_build_object('aprovar_antes', true, 'objetivo', 'Prospecção de teste 2');

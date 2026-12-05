@@ -16,12 +16,18 @@ da empresa chegou no meio, e o resto ficou para trás.
   cima, e o que passar de 6 balões fica no sexto. Separa só na hora de sair, e só uma vez: o lote recusado nunca se
   separa (`ml.separar_abertura`, `ml.baloes_do_texto`, `sql/085`).
 - **Nada descartado no meio:** a mensagem que chega no meio não tira balão da fila; só o de mais de 2 horas sai (o n8n
-  ficou fora). A IA não responde enquanto os balões saem (`ml.quem_responde`, "baloes_saindo"); depois do último, se a
-  pessoa escreveu no meio, a fila chama o 21 uma vez, que lê a conversa inteira. A DEC-173 (a resposta da IA que sai da
-  fila quando a pessoa escreve de novo) continua só para a resposta da IA.
+  ficou fora). A IA não responde enquanto os balões saem, nem entre o último e a conferência da fila
+  (`ml.quem_responde`, "baloes_saindo"): depois do último, se a pessoa escreveu no meio ou pouco antes do primeiro
+  balão, a fila chama o 21 uma vez, que lê a conversa inteira; o que a resposta fixa já respondeu não conta. Só a fila
+  responde, e nunca saem duas respostas. A DEC-173 (a resposta da IA que sai da fila quando a pessoa escreve de novo)
+  continua só para a resposta da IA.
+- **O ritmo:** a fila roda de minuto em minuto, e sai um balão por contato por rodada; com o intervalo de pessoa (10 a
+  44 segundos) e o "digitando...", cada balão sai a cerca de 1 por minuto, e uma abertura de 6 balões leva uns 6
+  minutos, com a resposta esperando o último. Os balões não contam no ritmo do dia nem no teto de respostas.
 - **As travas valem para o envio inteiro:** o opt-out e o "Números que ela não responde" param os balões que faltam
-  (`ml.liberar_envio`); a conferência de saída confere os balões juntos, e o balão retido retém os outros (DEC-127); a
-  trava 35 compara a mensagem inteira, com os balões juntos (`ml.mensagem_repetida`).
+  (`ml.liberar_envio`); a conferência de saída e a de venda (trava 42) conferem os balões juntos, já no primeiro, e o
+  balão retido retém os outros (DEC-127); a trava 35 compara a mensagem inteira, com os balões juntos
+  (`ml.mensagem_repetida`).
 - **Substitui:** a abertura inteira, num balão só, da DEC-234, e a abertura em duas da DEC-195, com a segunda parte
   descartada quando a pessoa respondia à primeira. O retorno (DEC-182) continua como era.
 

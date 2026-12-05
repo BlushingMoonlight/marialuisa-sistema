@@ -38,9 +38,11 @@ BEGIN
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k;
   ASSERT f.texto = 'Quem responde o WhatsApp do consultório quando você está atendendo?', 'a pergunta não saiu: ' || COALESCE(f.texto, '(nada)');
   PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
-  ASSERT (ml.quem_responde(e)->>'responder')::boolean, 'a IA continuou parada depois do último balão';
+  -- Entre o último balão e a fila, o 21 ainda espera: quem chama o 21 é a fila, uma vez (nunca duas respostas).
+  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'o 21 e a fila responderiam juntos: ' || ml.quem_responde(e)::text;
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k;
   ASSERT f.motivo = 'depois_dos_baloes' AND f.entrada_id = e AND f.mensagem_id = a1, 'a fila não chamou o 21 depois dos balões';
+  ASSERT (ml.quem_responde(e)->>'responder')::boolean, 'a IA continuou parada depois da fila conferir';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k),
     'a fila chamou o 21 duas vezes';
   ASSERT ml.pergunta_da_abertura_que_ficou(k) IS NULL, 'os balões deixaram pergunta para trás';

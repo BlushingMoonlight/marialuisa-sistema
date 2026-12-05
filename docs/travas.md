@@ -444,8 +444,8 @@ automática é a do número caído (trava 12). As respostas a quem escreveu e o 
 DEC-097). O teste `20_prospeccao.sql` confere. A primeira mensagem, o recado e a rodada nova saem em balões, um
 por linha não vazia, e nenhum balão sai da fila porque a pessoa respondeu no meio; a IA espera o último balão, e a fila
 chama o 21 uma vez depois dele (DEC-271, no lugar da abertura inteira da DEC-234; os testes `71_abertura_inteira.sql`
-e `89_baloes.sql` conferem). A trava 35 compara a mensagem inteira, com os balões juntos, e a conferência de saída
-confere o envio inteiro; a parte 2 ou 3 de uma
+e `89_baloes.sql` conferem). A trava 35 compara a mensagem inteira, com os balões juntos, e a conferência de saída e a
+de venda (trava 42) conferem o envio inteiro, já no primeiro balão; a parte 2 ou 3 de uma
 resposta não conta no ritmo nem espera a janela, porque continua a primeira, e só sai depois dela e de um intervalo de
 pessoa (`ml.parte_pode_sair`). A missão que acaba com alguém sem a primeira mensagem avisa o
 Jean, uma vez (DEC-195). O teste `61_partes_e_janela.sql` confere. O intervalo do ritmo vale os minutos que o Jean deu:

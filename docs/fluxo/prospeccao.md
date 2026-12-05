@@ -161,7 +161,8 @@ flowchart TD
   mensagem, do recado e da rodada nova sai numa mensagem, na ordem, com o "digitando..." e um intervalo de pessoa
   entre elas; a linha de lista fica junto da linha de cima. Se a pessoa (ou o robô dela) responde no meio, os balões
   que faltam saem mesmo assim (na DEC-234, a pergunta ficava de fora), a IA não responde no meio e, depois do último,
-  a fila chama a IA uma vez, que lê a conversa inteira. O opt-out no meio para os que faltam; o lote recusado nunca se
+  a fila chama a IA uma vez, que lê a conversa inteira (também o que a pessoa escreveu pouco antes do primeiro balão;
+  só a fila responde, nunca duas respostas). Os balões saem a cerca de 1 por minuto. O opt-out no meio para os que faltam; o lote recusado nunca se
   separa. Quem ficou com a abertura cortada antes da DEC-234 recebe a pergunta na primeira resposta dela, uma vez.
 - **O que não sai na janela** fica na fila e sai no começo da próxima janela. Se a missão acaba com alguém sem a
   primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica sabendo: no encerrar, na

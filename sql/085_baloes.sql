@@ -14,11 +14,13 @@
 --   - ml.parte_pode_sair: o balão de um envio de lote não é descartado porque a pessoa respondeu no meio (os que faltam
 --     saem, cada um depois do intervalo de pessoa, com o "digitando..."); só o de mais de 2 horas sai da fila (o n8n
 --     ficou fora). O retorno continua como era. A DEC-173 (a resposta da IA que sai da fila) não mudou.
---   - ml.baloes_saindo(contato) e ml.quem_responde: enquanto os balões de um envio saem, o 21 não responde; quando o
---     último sai, a ml.fila_para_enviar devolve "reescrever" uma vez, e o 22 chama o 21 para responder ao que a pessoa
---     escreveu, lendo os balões todos (mensagens.baloes_conferidos_em).
+--   - ml.baloes_saindo(contato) e ml.quem_responde: enquanto os balões de um envio saem, e até a fila conferir depois
+--     do último, o 21 não responde; a ml.fila_para_enviar devolve "reescrever" uma vez, e o 22 chama o 21 para responder
+--     ao que a pessoa escreveu (no meio ou pouco antes do primeiro balão, menos o que a resposta fixa já respondeu),
+--     lendo os balões todos (mensagens.baloes_conferidos_em). Só a fila responde: nunca duas respostas.
 --   - ml.mensagem_repetida (trava 35): compara a mensagem inteira, com os balões juntos, e não só o primeiro.
---   - A conferência de saída já confere o envio inteiro (as partes juntas, DEC-127), e o balão retido retém os outros.
+--   - A conferência de saída e a de venda (trava 42) conferem o envio inteiro, com os balões juntos, já no primeiro; o
+--     balão retido retém os outros.
 -- Apaga dado: não.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
@@ -71,8 +73,8 @@ BEGIN
   IF cardinality(v_b) < 2 THEN RETURN false; END IF;
   UPDATE ml.mensagens SET texto = v_b[1] WHERE id = m.id;
   FOR i IN 2 .. cardinality(v_b) LOOP
-    INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, parte_de)
-    VALUES (m.contato_id, m.numero_hmac, m.lote_id, 'saida', v_b[i], m.tipo, 'na_fila', m.id);
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, parte_de, depois_da_missao)
+    VALUES (m.contato_id, m.numero_hmac, m.lote_id, 'saida', v_b[i], m.tipo, 'na_fila', m.id, m.depois_da_missao);
   END LOOP;
   RETURN true;
 END
@@ -118,9 +120,15 @@ AS $fn$
   SELECT EXISTS (SELECT 1 FROM ml.mensagens p JOIN ml.mensagens h ON h.id = p.parte_de
                  WHERE p.contato_id = p_contato AND p.direcao = 'saida' AND p.estado = 'na_fila' AND p.lote_id IS NOT NULL
                    AND NOT p.retorno AND p.criada_em > now() - interval '2 hours'
-                   AND (h.estado = 'enviada' OR h.enviando_em > now() - interval '5 minutes'));
+                   AND (h.estado = 'enviada' OR h.enviando_em > now() - interval '5 minutes'))
+      -- O último já saiu, e a fila ainda não conferiu: quem responde é a fila, uma vez (não o 21 e a fila juntos).
+      OR EXISTS (SELECT 1 FROM ml.mensagens h
+                 WHERE h.contato_id = p_contato AND h.direcao = 'saida' AND h.lote_id IS NOT NULL AND h.parte_de IS NULL
+                   AND NOT h.retorno AND h.estado = 'enviada' AND h.baloes_conferidos_em IS NULL
+                   AND h.enviada_em > now() - interval '1 day'
+                   AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = h.id));
 $fn$;
-COMMENT ON FUNCTION ml.baloes_saindo(bigint) IS 'Workflow 21: os balões de um envio de lote deste contato ainda estão saindo; a resposta espera o último (DEC-271).';
+COMMENT ON FUNCTION ml.baloes_saindo(bigint) IS 'Workflow 21: os balões de um envio de lote deste contato ainda estão saindo, ou o último saiu e a fila ainda não conferiu; a resposta espera, e quem chama o 21 é a fila (DEC-271).';
 REVOKE ALL ON FUNCTION ml.baloes_saindo(bigint) FROM PUBLIC;
 
 -- A ml.quem_responde do 030, que espera os balões de um envio saírem (DEC-271).
@@ -223,11 +231,13 @@ BEGIN
            ORDER BY x.id
            FOR UPDATE OF x SKIP LOCKED LOOP
     UPDATE ml.mensagens SET baloes_conferidos_em = now() WHERE id = h.id;
+    -- A mais nova que a fixa não respondeu, também a que chegou pouco antes do primeiro balão (o 21 esperava o silêncio
+    -- e parou quando os balões começaram); só se nenhuma resposta da IA veio depois dela.
     v_entrada := (SELECT max(e.id) FROM ml.mensagens e WHERE e.contato_id = h.contato_id AND e.direcao = 'entrada'
-                    AND e.criada_em >= h.enviada_em);
+                    AND e.criada_em >= h.enviada_em - interval '10 minutes' AND NOT ml.tratada_pela_fixa(e.id));
     IF v_entrada IS NOT NULL
        AND NOT EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = h.contato_id AND s.direcao = 'saida'
-                         AND s.lote_id IS NULL AND s.id > v_entrada AND s.estado IN ('na_fila', 'enviada')) THEN
+                         AND s.lote_id IS NULL AND s.tipo <> 'fixa' AND s.id > v_entrada AND s.estado IN ('na_fila', 'enviada')) THEN
       RETURN QUERY SELECT h.id, 'reescrever'::text, NULL::text, NULL::text, 'depois_dos_baloes'::text,
         (SELECT kk.missao_id FROM ml.contatos kk WHERE kk.id = h.contato_id), h.contato_id, v_entrada;
     END IF;
@@ -394,7 +404,12 @@ BEGIN
     END IF;
     -- A conferência de venda (DEC-131, DEC-133, trava 42): na prospecção, o preço fora da tabela da RXSync, o desconto,
     -- o valor da AVX, a comissão por escrito e os claims proibidos também retêm.
-    v_venda := ml.conferir_venda(m.texto, k.missao_id, k.id);
+    -- Os balões e as partes também aqui, juntos (DEC-271): o que a conferência pega no quarto balão retém o primeiro.
+    v_venda := ml.conferir_venda(CASE WHEN m.tipo = 'texto' AND (m.parte_de IS NOT NULL OR EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = m.id))
+                                      THEN (SELECT string_agg(p.texto, E'\n' ORDER BY p.id) FROM ml.mensagens p
+                                            WHERE (p.id = COALESCE(m.parte_de, m.id) OR p.parte_de = COALESCE(m.parte_de, m.id))
+                                              AND p.estado IN ('na_fila', 'enviada'))
+                                      ELSE m.texto END, k.missao_id, k.id);
     IF cardinality(v_venda) > 0 THEN
       cs := jsonb_build_object('ok', false, 'motivos', COALESCE(cs->'motivos', '[]'::jsonb) || to_jsonb(v_venda));
     END IF;
