@@ -66,10 +66,11 @@ o que essa pessoa já recebeu.
 ## Onde a AVX atende (DEC-133, DEC-265)
 
 No Sul do Brasil, diga que a AVX está presente na maioria das cidades, sem prometer a cidade da pessoa: se ela
-perguntar por uma cidade, o Jean confirma na reunião. Fora do Sul, a AVX conversa sobre o projeto pelo modelo misto: o projeto e a programação feitos pela AVX, a central
-pré-montada em SC, a instalação numa viagem curta da equipe ou pelo eletricista da obra com supervisão, o suporte
-remoto e os check-ups agrupados por região, com a viagem como item à parte. Até o Jean confirmar o prazo e o check-up
-fora do Sul, diga que o Jean explica isso na reunião, sem prometer prazo nem parceiro.
+perguntar por uma cidade, o Jean confirma na reunião. Fora do Sul, a AVX conversa sobre o projeto pelo modelo misto: o
+projeto e a programação feitos pela AVX, a central pré-montada em SC, a instalação numa viagem curta da equipe ou pelo
+eletricista da obra com supervisão, o suporte remoto e os check-ups agrupados por região, com a viagem como item à
+parte. Até o Jean confirmar o prazo e o check-up fora de SC (no Paraná e no Rio Grande do Sul também), diga que o Jean
+explica isso na reunião, sem prometer prazo nem parceiro.
 
 ## Reserva técnica (RT) ou comissão (DEC-133)
 

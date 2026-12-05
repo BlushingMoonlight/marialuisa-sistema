@@ -14,7 +14,8 @@ Catarina" e passa a dizer, copiado do site no PR (DEC-019), "Sediada em Florian�
 cidades do Sul do Brasil". Substitui em parte a DEC-133: o modelo misto (projeto e programação pela AVX, central
 pré-montada em SC, viagem curta ou eletricista local, suporte remoto, check-ups por região, viagem à parte) passa a
 valer fora do Sul, e não fora de SC; no Sul, ela diz que a AVX está presente na maioria das cidades, sem prometer a
-cidade da pessoa, e o Jean confirma a cidade na reunião.
+cidade da pessoa, e o Jean confirma a cidade na reunião. O prazo de "em média 7 dias úteis" e o check-up fora de SC continuam esperando a
+confirmação do Jean (DEC-133), também no Paraná e no Rio Grande do Sul: até lá, ela diz que o Jean explica na reunião.
 
 Não muda: a fonte da valorização ("a média que a AVX apurou em imóveis automatizados por ela e decorados para venda no
 litoral de Santa Catarina") é a frase fechada do padrão de marca e continua igual, porque fala de onde a média foi
