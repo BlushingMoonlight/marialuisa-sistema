@@ -91,7 +91,9 @@ COMMENT ON FUNCTION ml.vez_do_lead(text, text) IS 'A vez da entrada aberta da me
 REVOKE ALL ON FUNCTION ml.vez_do_lead(text, text) FROM PUBLIC;
 
 -- O que o aviso do lead diz da vez: o gatilho, quantas vezes ela escreve, se o número espera outra conversa e a cidade
--- da ficha da AVX; os mesmos campos do aviso do começo (ml.detalhe_do_aviso). Nada, se a vez já acabou ou já avisou.
+-- da ficha da AVX; os mesmos campos do aviso do começo (ml.detalhe_do_aviso). Nada, se a vez já acabou. A avisada_em
+-- não conta aqui: no reenvio (o 30 falhou), o 61 já marcou a vez como avisada pelo lead, e a vez segue no aviso; quem
+-- garante um aviso só é o retomada_id preso ao lead.
 CREATE OR REPLACE FUNCTION ml.vez_no_lead(p_retomada bigint)
 RETURNS jsonb
 LANGUAGE sql STABLE
@@ -100,7 +102,7 @@ AS $fn$
   SELECT jsonb_strip_nulls(jsonb_build_object('gatilho', r.gatilho, 'vezes', ml.vezes_do_caso(r.marca, r.gatilho),
            'espera', NOT k.ativo, 'cidade', r.detalhe->'cidade'))
   FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id
-  WHERE r.id = p_retomada AND r.estado IN ('esperando', 'ativa') AND r.avisada_em IS NULL;
+  WHERE r.id = p_retomada AND r.estado IN ('esperando', 'ativa');
 $fn$;
 COMMENT ON FUNCTION ml.vez_no_lead(bigint) IS 'A vez da entrada no aviso do lead novo: o gatilho, as vezes, a espera e a cidade (DEC-285).';
 REVOKE ALL ON FUNCTION ml.vez_no_lead(bigint) FROM PUBLIC;
@@ -116,7 +118,8 @@ $fn$;
 COMMENT ON FUNCTION ml.vez_no_aviso_do_lead(bigint) IS 'Se a vez já foi no aviso do lead novo da mesma pessoa e marca: o aviso do começo dela não sai (DEC-285).';
 REVOKE ALL ON FUNCTION ml.vez_no_aviso_do_lead(bigint) FROM PUBLIC;
 
--- A do 086, com o teto e a vez. Em três partes: (1) os leads um por um, até 10 por marca na hora, com a vez da entrada;
+-- A do 086, com o teto e a vez. Em três partes, uma rodada por vez: (1) os leads um por um, até 10 por marca na hora,
+-- com a vez da entrada;
 -- (2) os que passaram do teto entram num resumo da marca, se não houve resumo dela na última hora (senão esperam);
 -- (3) cada resumo que não foi confirmado vai ao 30 como um "lead_novo" com o número do primeiro lead do grupo. As
 -- reservas, as 5 tentativas e a confirmação são as de antes; o resumo reserva e confirma o grupo inteiro.
@@ -127,15 +130,11 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE l ml.leads_novos; g record; v jsonb := '[]'; v_vez jsonb;
 BEGIN
+  -- Uma rodada por vez: duas rodadas do 93 juntas mandariam o mesmo resumo duas vezes.
+  PERFORM pg_advisory_xact_lock(hashtext('leads_para_avisar'));
   DELETE FROM ml.leads_novos WHERE recebido_em < now() - interval '30 days';
   FOR l IN SELECT * FROM ml.leads_novos WHERE avisado_em IS NULL AND (reservado_em IS NULL OR reservado_em < now() - interval '10 minutes')
            ORDER BY id LIMIT 500 FOR UPDATE SKIP LOCKED LOOP
-    -- A vez da entrada aberta da mesma pessoa e marca fica presa ao lead (também no resumo): o aviso do começo dela
-    -- não sai de novo (DEC-285).
-    IF l.retomada_id IS NULL THEN
-      l.retomada_id := ml.vez_do_lead(l.marca, l.chave);
-      IF l.retomada_id IS NOT NULL THEN UPDATE ml.leads_novos SET retomada_id = l.retomada_id WHERE id = l.id; END IF;
-    END IF;
     -- O lead do resumo vai com o grupo (parte 3).
     CONTINUE WHEN l.resumo_de IS NOT NULL;
     IF l.tentativas >= 5 THEN
@@ -144,6 +143,12 @@ BEGIN
     END IF;
     -- Passou do teto: vai no resumo (parte 2).
     CONTINUE WHEN ml.lead_passou_do_teto(l.id);
+    -- A vez da entrada aberta da mesma pessoa e marca fica presa ao lead que avisa sozinho: o aviso do começo dela não
+    -- sai de novo (DEC-285). O lead do resumo não leva vez (o resumo não diz quem é), e o começo dela avisa como antes.
+    IF l.retomada_id IS NULL THEN
+      l.retomada_id := ml.vez_do_lead(l.marca, l.chave);
+      IF l.retomada_id IS NOT NULL THEN UPDATE ml.leads_novos SET retomada_id = l.retomada_id WHERE id = l.id; END IF;
+    END IF;
     UPDATE ml.leads_novos SET reservado_em = now(), tentativas = tentativas + 1 WHERE id = l.id;
     v_vez := CASE WHEN l.retomada_id IS NOT NULL THEN ml.vez_no_lead(l.retomada_id) END;
     v := v || jsonb_build_array(jsonb_build_object('evento', 'lead_novo', 'lead_id', l.id, 'detalhe', jsonb_strip_nulls(jsonb_build_object(
@@ -162,7 +167,7 @@ BEGIN
   END LOOP;
   -- Os resumos a mandar: o grupo sem reserva (ou com a reserva vencida, o 30 falhou), até 5 tentativas.
   FOR g IN
-    SELECT x.resumo_de AS id, min(x.marca) AS marca, count(*)::int AS n, count(*) FILTER (WHERE x.ela_chama OR x.retomada_id IS NOT NULL)::int AS chama,
+    SELECT x.resumo_de AS id, min(x.marca) AS marca, count(*)::int AS n, count(*) FILTER (WHERE x.ela_chama)::int AS chama,
            max(x.tentativas) AS tentativas
     FROM ml.leads_novos x
     WHERE x.avisado_em IS NULL AND x.resumo_de IS NOT NULL
@@ -210,7 +215,8 @@ REVOKE ALL ON FUNCTION ml.leads_avisados(jsonb) FROM PUBLIC;
 -- ---------------------------------------------------------------------------------------------------------------
 
 -- Tira da fila do lead novo as linhas da pessoa nas marcas dadas, por cada jeito de chegar à chave (o HMAC do
--- telefone, o código no negócio, o contato).
+-- telefone, o código no negócio, o contato). Só com uma marca (o pessoa.esquecer): o código de uma marca cruzado com a
+-- outra seria outra pessoa.
 CREATE OR REPLACE FUNCTION ml.limpar_leads_da_pessoa(p_marcas text[], p_pessoas text[])
 RETURNS integer
 LANGUAGE sql
@@ -222,7 +228,7 @@ AS $fn$
     RETURNING 1)
   SELECT count(*)::int FROM d;
 $fn$;
-COMMENT ON FUNCTION ml.limpar_leads_da_pessoa(text[], text[]) IS 'O "esquecer" (o 54 e o pessoa.esquecer): a pessoa sai da fila do aviso do lead novo (DEC-285).';
+COMMENT ON FUNCTION ml.limpar_leads_da_pessoa(text[], text[]) IS 'O pessoa.esquecer de um negócio: a pessoa sai da fila do aviso do lead novo daquela marca (DEC-285); o 54 (ml.esquecer) monta as chaves por par de marca e pessoa.';
 REVOKE ALL ON FUNCTION ml.limpar_leads_da_pessoa(text[], text[]) FROM PUBLIC;
 
 -- A do 090, com a fila do lead novo: as chaves da pessoa saem antes (os contatos somem com o esquecer), e só se o
@@ -232,7 +238,7 @@ RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE r jsonb; res jsonb; v_hmac text; v_alvos jsonb; v_pessoas text[];
+DECLARE r jsonb; res jsonb; v_hmac text; v_alvos jsonb; v_chaves text[];
 BEGIN
   r := ml.conferir_esquecer(p_campos);
   IF NOT (r->>'ok')::boolean THEN RETURN r; END IF;
@@ -243,14 +249,16 @@ BEGIN
   END IF;
   v_hmac := (SELECT k.numero_hmac FROM ml.contatos k WHERE k.id = (r->>'contato_id')::bigint);
   v_alvos := ml.alvos_da_saida(v_hmac);
-  -- Quem a pessoa é na fila do lead novo (DEC-285): o HMAC do telefone, os códigos no negócio e os contatos dela.
-  v_pessoas := ARRAY[v_hmac]
-    || ARRAY(SELECT k.ref_externa FROM ml.contatos k WHERE k.numero_hmac = v_hmac AND k.ref_externa IS NOT NULL)
-    || ARRAY(SELECT 'contato:' || k.id FROM ml.contatos k WHERE k.numero_hmac = v_hmac);
+  -- Quem a pessoa é na fila do lead novo (DEC-285), por par de marca e pessoa: o HMAC do telefone nas duas marcas, o
+  -- código no negócio só na marca do próprio contato (o mesmo código noutra marca é outra pessoa) e o contato (único).
+  v_chaves := ARRAY(SELECT ml.chave_do_lead(m, v_hmac) FROM unnest(ARRAY['rxsync', 'avx']) m WHERE v_hmac IS NOT NULL)
+    || ARRAY(SELECT ml.chave_do_lead(k.marca, k.ref_externa) FROM ml.contatos k
+             WHERE k.numero_hmac = v_hmac AND k.ref_externa IS NOT NULL AND k.marca IN ('rxsync', 'avx'))
+    || ARRAY(SELECT ml.chave_do_lead(m, 'contato:' || k.id) FROM ml.contatos k, unnest(ARRAY['rxsync', 'avx']) m WHERE k.numero_hmac = v_hmac);
   res := ml.esquecer_contato((r->>'contato_id')::bigint, (r->>'nao_responder')::boolean, (r->>'agradecer')::boolean, r->>'mensagem');
   IF COALESCE((res->>'ok')::boolean, false) THEN
     PERFORM ml.enfileirar_saida(v_alvos, v_hmac, 'esquecer');
-    PERFORM ml.limpar_leads_da_pessoa(ARRAY['rxsync', 'avx'], v_pessoas);
+    DELETE FROM ml.leads_novos WHERE chave = ANY (v_chaves);
   END IF;
   RETURN res;
 END
@@ -370,9 +378,11 @@ BEGIN
     RETURNING id INTO v_id;
     RETURN v_id;
   END IF;
-  -- A vez já aberta da mesma pessoa na marca vale, em qualquer contato dela (DEC-285).
-  SELECT r.id INTO v_id FROM ml.retomadas r JOIN ml.contatos x ON x.id = r.contato_id
+  -- A vez já aberta da mesma pessoa na marca vale, em qualquer contato dela que segue de pé (DEC-285): o contato
+  -- esquecido, apagado ou numa missão que não está em andamento não segura a vez do contato novo.
+  SELECT r.id INTO v_id FROM ml.retomadas r JOIN ml.contatos x ON x.id = r.contato_id JOIN ml.missoes mi ON mi.id = x.missao_id
   WHERE x.marca = k.marca AND x.numero_hmac = k.numero_hmac AND r.estado IN ('esperando', 'ativa') AND NOT ml.caso_de_cliente(r.gatilho)
+    AND x.esquecido_em IS NULL AND x.apagado_em IS NULL AND mi.estado = 'em_andamento'
   ORDER BY r.id LIMIT 1;
   IF v_id IS NOT NULL THEN RETURN v_id; END IF;
   v_comeca := CASE WHEN p_gatilho = 'ficha.iniciada' THEN v_em + interval '30 minutes' ELSE v_em END;
@@ -519,7 +529,8 @@ BEGIN
         -- Nada da pessoa na fila, em qualquer contato dela na marca (DEC-285).
         AND NOT ml.numero_tem_fila(k.id)
         -- Uma vez por pessoa na rodada (o número dentro da marca, DEC-285): a outra fica para a próxima (a primeira põe
-        -- algo na fila).
+        -- algo na fila). A vez do chat não conta aqui (DEC-285, correção): ela não sai por esta lista, e antes podia
+        -- segurar a vez de outra entrada da pessoa até acabar.
         AND NOT EXISTS (SELECT 1 FROM ml.retomadas r3 JOIN ml.contatos k3 ON k3.id = r3.contato_id
                         WHERE k3.numero_hmac = k.numero_hmac AND k3.marca IS NOT DISTINCT FROM k.marca
                           AND r3.id <> r.id AND r3.estado = 'ativa'

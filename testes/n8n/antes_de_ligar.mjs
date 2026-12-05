@@ -48,6 +48,9 @@ caso('o 30: com a vez aberta, o aviso do lead diz quando e quantas vezes', () =>
   assert.match(d.texto, /A pessoa é de Cidade Inventada x\. Chamo no tom de concierge em até 1 hora, na janela, com até 3 perguntas/);
   assert.match(d.texto, /Se não quiser, desligue a ficha da AVX\.$/);
   for (const t of [a.texto, b.texto, c.texto, d.texto]) assert.doesNotMatch(t, /:|\n|\{\{/);
+  // O último recurso usa as vezes que vieram, não 3 fixo.
+  assert.match(aviso({ ...base, marca: 'Outra', vez: { gatilho: 'outro', vezes: 1 } }).texto, /Vou falar com a pessoa na janela, uma vez\. /);
+  assert.match(aviso({ ...base, marca: 'Outra', vez: { gatilho: 'outro', vezes: 3 } }).texto, /na janela, até 3 vezes em 5 dias/);
   // Sem a vez, o aviso de antes.
   assert.match(aviso(base).texto, /Eu já vou falar com a pessoa/);
 });

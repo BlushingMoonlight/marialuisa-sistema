@@ -13,7 +13,7 @@ DECLARE
   tel1 text := '5511934' || '510' || '001'; tel2 text := '5511934' || '510' || '002'; tel3 text := '5511934' || '510' || '003';
   h1 text := encode(sha256('antes100a'::bytea), 'hex'); h2 text := encode(sha256('antes100b'::bytea), 'hex');
   h3 text := encode(sha256('antes100c'::bytea), 'hex'); h4 text := encode(sha256('antes100d'::bytea), 'hex');
-  h5 text := encode(sha256('antes100e'::bytea), 'hex');
+  h5 text := encode(sha256('antes100e'::bytea), 'hex'); h6 text := encode(sha256('antes100f'::bytea), 'hex');
   agora text := to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
   ev jsonb;
   arq text := E'# Conhecimento da Maria: RXSync\n\n## A marca\n- link oficial: https://rxsync.exemplo.com.br/contratar\n\n'
@@ -98,6 +98,10 @@ BEGIN
   -- O 61 roda antes da confirmação: o lead ainda na fila já leva a vez, e o começo não avisa.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret), 'avisou duas vezes a mesma pessoa';
   ASSERT (SELECT estado = 'ativa' AND avisada_em IS NOT NULL FROM ml.retomadas WHERE id = ret), 'a vez não começou';
+  -- O 30 falhou: no reenvio, a vez continua no aviso (a avisada_em já marcada não a tira).
+  UPDATE ml.leads_novos SET reservado_em = now() - interval '11 minutes';
+  a := ml.leads_para_avisar();
+  ASSERT jsonb_array_length(a) = 1 AND (a->0->>'detalhe')::jsonb->'vez'->>'gatilho' = 'formulario.enviado', 'a vez sumiu no reenvio: ' || a::text;
   PERFORM ml.leads_avisados(jsonb_build_array(a->0->>'lead_id'));
   -- A outra pessoa: o lead dela já foi avisado (e a vez abriu depois, sem entrar nele): o começo avisa como antes.
   r := ml.api_receber_evento(chave_rx, ev || jsonb_build_object('evento_id', '5b7e1c2a-9d1f-4c55-8c1e-000000001002',
@@ -117,6 +121,20 @@ BEGIN
   UPDATE ml.leads_novos SET avisado_em = now(), aviso_saiu = false WHERE id = (a->0->>'lead_id')::bigint;
   SELECT r2.id INTO ret FROM ml.retomadas r2 JOIN ml.contatos k2 ON k2.id = r2.contato_id WHERE k2.numero_hmac = h3;
   ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret) = 1, 'o lead que desistiu segurou o começo';
+  -- O lead que passou do teto não leva a vez (o resumo não diz quem é): o começo dela avisa como antes.
+  FOR i IN 1..10 LOOP
+    PERFORM ml.anotar_lead_novo('rxsync', 'cadastro', 'pessoa-cheia-' || i, 'Pessoa', NULL, NULL, NULL, NULL, false);
+  END LOOP;
+  PERFORM ml.leads_avisados((SELECT jsonb_agg(e->>'lead_id') FROM jsonb_array_elements(ml.leads_para_avisar()) e));
+  r := ml.api_receber_evento(chave_rx, ev || jsonb_build_object('evento_id', '5b7e1c2a-9d1f-4c55-8c1e-000000001004',
+         'pessoa', jsonb_build_object('nome', 'Quarta Inventada', 'telefone', '5511934' || '510' || '004')), 400, h6);
+  PERFORM ml.api_trabalhar_eventos();
+  a := ml.leads_para_avisar();
+  -- Já houve resumo na hora: o lead espera o próximo, sem a vez.
+  ASSERT (SELECT ml.lead_passou_do_teto(id) AND avisado_em IS NULL AND retomada_id IS NULL FROM ml.leads_novos WHERE chave = ml.chave_do_lead('rxsync', h6)),
+    'o lead do resumo levou a vez: ' || a::text;
+  SELECT r2.id INTO ret FROM ml.retomadas r2 JOIN ml.contatos k2 ON k2.id = r2.contato_id WHERE k2.numero_hmac = h6;
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret) = 1, 'a vez do lead do resumo não avisou';
 
   -- ---------------------------------------------------------------------------------------------------------------
   -- 3. O "esquecer" limpa a fila do lead: pelo negócio (o telefone e o código, mesmo sem contato) e pelo 54.
@@ -135,12 +153,18 @@ BEGIN
                           'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   k := (SELECT id FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint AND numero_hmac = h4);
   PERFORM ml.anotar_lead_novo('rxsync', 'whatsapp', 'contato:' || k, 'Quarta', NULL, NULL, NULL, NULL, true);
+  -- O código no negócio vale só na marca do contato: o mesmo código na AVX é outra pessoa, e o lead dela fica.
+  UPDATE ml.contatos SET marca = 'rxsync', ref_externa = 'CLI-2000' WHERE id = k;
+  PERFORM ml.anotar_lead_novo('rxsync', 'cadastro', 'CLI-2000', 'Quarta', NULL, NULL, NULL, NULL, false);
+  PERFORM ml.anotar_lead_novo('avx', 'formulario', 'CLI-2000', 'Outra', NULL, NULL, NULL, NULL, false);
   r := ml.pedir_esquecer(jsonb_build_object('contato_id', k));
   ASSERT r->>'ok' = 'true', 'o pedido de esquecer: ' || r::text;
   r := ml.confirmar_ultima_ordem();
   r := ml.esquecer(r->'campos');
   ASSERT r->>'ok' = 'true', 'não esqueceu: ' || r::text;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.leads_novos), 'o lead ficou na fila depois do esquecer do 54';
+  ASSERT (SELECT count(*) = 1 AND bool_and(chave = ml.chave_do_lead('avx', 'CLI-2000')) FROM ml.leads_novos),
+    'o esquecer do 54: ' || (SELECT count(*) FROM ml.leads_novos) || ' linhas (o lead da pessoa ficou, ou o da outra pessoa com o mesmo código na AVX saiu)';
+  DELETE FROM ml.leads_novos;
 
   -- ---------------------------------------------------------------------------------------------------------------
   -- 4. A mesma pessoa em dois contatos da marca: o número dentro da marca.
@@ -159,6 +183,12 @@ BEGIN
   ASSERT ret IS NOT NULL, 'a vez não abriu no primeiro contato';
   ASSERT ml.abrir_retomada(kb, 'mini_teste.concluido', now()) = ret, 'abriu outra vez para a mesma pessoa';
   ASSERT (SELECT count(*) FROM ml.retomadas WHERE estado IN ('esperando', 'ativa') AND contato_id IN (ka, kb)) = 1, 'duas vezes abertas da mesma pessoa';
+  -- O contato esquecido não segura a vez: o outro contato ganha a dele.
+  UPDATE ml.contatos SET esquecido_em = now() WHERE id = ka;
+  p := ml.abrir_retomada(kb, 'mini_teste.concluido', now());
+  ASSERT p IS NOT NULL AND p <> ret, 'o contato esquecido segurou a vez do outro';
+  DELETE FROM ml.retomadas WHERE id = p;
+  UPDATE ml.contatos SET esquecido_em = NULL WHERE id = ka;
   -- O índice: no mesmo contato, nem as boas-vindas nem o chat abrem uma segunda vez do site; um caso da clínica abre.
   BEGIN
     INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em) VALUES (ka, 'rxsync', 'ficha.concluida', now(), now(), now());

@@ -135,7 +135,7 @@ chama), no máximo um por hora, para um robô no formulário não encher o Whats
 entra num aviso, sozinho ou no resumo. Quando a vez da entrada já está aberta para a mesma pessoa e marca (a ficha, o
 pedido de demonstração, o mini teste, a ficha da AVX), o aviso do lead diz também quando e quantas vezes ela vai
 escrever, e o aviso do começo da vez não sai: o Jean recebe um aviso por pessoa. A vez que abre depois do aviso do lead
-avisa como antes. O "esquecer" tira a pessoa da fila do aviso.
+avisa como antes, e também a vez de quem foi no resumo. O "esquecer" tira a pessoa da fila do aviso.
 
 ```mermaid
 flowchart TD
