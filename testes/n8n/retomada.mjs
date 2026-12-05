@@ -83,4 +83,9 @@ caso('o 55 passa a marca da faixa', () => {
   assert.deepEqual(prep({ acao: 'faixa', faixas: [] }), { acao: 'faixa', faixas: [] });
   assert.equal(prep({ acao: 'faixa', marca: 'avxxxxxxxxxxxxxx', faixas: [] }).marca, 'avxxxxxxxx');
 });
+caso('na retomada, da pessoa só o primeiro nome, mesmo sem o conhecimento (trava 81)', () => {
+  const r = montar('retomada', { retomada: RM, contato: { tipo: 'pessoa', nome: 'Ana Inventada da Silva', estado: 'a_contatar' } });
+  assert.match(r.pedido, /O primeiro nome da pessoa: Ana\n/); assert.ok(!r.pedido.includes('Silva'), 'o sobrenome foi à IA');
+  assert.ok(!r.contexto.includes('Silva'), 'o sobrenome foi no contexto');
+});
 console.log(`A retomada e a reunião por marca: ${n} casos certos.`);

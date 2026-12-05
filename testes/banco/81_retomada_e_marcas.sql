@@ -1,7 +1,8 @@
 -- Teste: a retomada, a pessoa única por marca, a missão permanente, a reunião por marca e o histórico da secretária só
 -- da marca dela (sql/077; DEC-260; travas 73, 75, 82 e 87). Desligada, nada muda; ligada, o evento entra no contato da
 -- marca, abre a retomada, avisa o Jean e faz até 3 contatos em 5 dias, e para na resposta, na ficha concluída, no
--- "pare" e no prazo. Dados inventados.
+-- "pare" e no prazo; a data que não existe é recusada; quem só existe numa missão encerrada ganha um contato na
+-- permanente; a permanente segue a limpeza da secretária. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -212,6 +213,9 @@ BEGIN
   mp := ml.missao_permanente('avx');
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
   VALUES (mp, 'pessoa', 'Pessoa Inventada', '5511934560' || '983', repeat('e', 64), 'site', 'teste', 'teste') RETURNING id INTO kp;
+  -- Com a retomada da AVX desligada, nenhum horário: a conversa fica como antes.
+  ASSERT ml.horarios_para_oferecer(kp) = '[]'::jsonb, 'os horários sem a retomada';
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('avx.tudo', 'avx.retomada');
   r := ml.horarios_para_oferecer(kp);
   ASSERT jsonb_array_length(r) = 2, 'os dois horários: ' || r::text;
   ASSERT left(r->0->>'quando', 10) <> left(r->1->>'quando', 10), 'no mesmo dia: ' || r::text;
@@ -226,6 +230,72 @@ BEGIN
   -- Tirar a faixa da marca: volta a geral.
   ASSERT (ml.mudar_agenda_reuniao('{"acao": "faixa", "marca": "avx", "faixas": []}')->>'ok')::boolean, 'tirar a da AVX';
   ASSERT ml.cabe_na_faixa(amanha, '10:00', '10:30', 'avx'), 'a AVX voltou à geral';
+END
+$t$;
+ROLLBACK;
+
+-- O que a revisão pegou: a data que não existe, a passagem com a retomada desligada, o contato de missão encerrada, a
+-- volta do contato que esperava e a limpeza da missão permanente.
+BEGIN;
+DO $t$
+DECLARE
+  r jsonb; m bigint; mp bigint; k bigint; ka bigint; kb bigint; x jsonb;
+  chave_rx text := encode(sha256(convert_to('chave-inventada-da-rxsync', 'UTF8')), 'hex');
+  tel text := '5511934560' || '985';
+  h text := repeat('a', 64);
+  agora text := to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+  ev jsonb;
+BEGIN
+  INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', chave_rx, '{eventos}', 'rxsync eventos');
+  UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.tudo', 'rxsync.retomada');
+  ev := jsonb_build_object('versao', 1, 'evento_id', '0b7e1c2a-9d1f-4c55-8c1e-000000000201', 'tipo', 'formulario.enviado',
+          'ocorrido_em', '2026-02-30T10:00:00Z', 'pessoa', jsonb_build_object('nome', 'Pessoa Inventada', 'telefone', tel));
+  -- 1. A data que não existe é recusada no receptor, e a fila nunca trava.
+  r := ml.api_receber_evento(chave_rx, ev, 300, h);
+  ASSERT r->'codigo' = '400' AND r->'corpo'->>'campo' = 'ocorrido_em', 'a data impossível: ' || r::text;
+  -- 2. O lead de uma missão encerrada: um contato novo na permanente; o antigo fica como estava.
+  INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, encerrada_em)
+  VALUES ('prospeccao', 'rxsync', 'encerrada', 'teste', 'teste', 'RXSync', true, now() - interval '60 days') RETURNING id INTO m;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo)
+  VALUES (m, 'empresa', 'Clínica Inventada', tel, h, 'pesquisa', 'teste', 'teste', false) RETURNING id INTO ka;
+  -- Com a retomada desligada, nada muda no contato antigo (nem a passagem de papel).
+  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.retomada';
+  INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, telefone_hmac, corpo, estado)
+  VALUES ('rxsync', '0b7e1c2a-9d1f-4c55-8c1e-000000000202', 'formulario.enviado', repeat('1', 64), h,
+          ev || jsonb_build_object('ocorrido_em', agora), 'a_trabalhar');
+  PERFORM ml.api_trabalhar_eventos();
+  ASSERT (SELECT papel_negocio FROM ml.contatos WHERE id = ka) = 4 AND NOT EXISTS (SELECT 1 FROM ml.origens_do_contato), 'desligada mexeu no contato';
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retomada';
+  -- Um evento guardado com uma data que não existe (de antes da conferência) não trava a fila.
+  INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, telefone_hmac, corpo, estado)
+  VALUES ('rxsync', '0b7e1c2a-9d1f-4c55-8c1e-000000000203', 'formulario.enviado', repeat('2', 64), h, ev, 'a_trabalhar');
+  PERFORM ml.api_trabalhar_eventos();
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.api_eventos WHERE estado = 'a_trabalhar'), 'a fila travou';
+  SELECT k2.id INTO kb FROM ml.contatos k2 JOIN ml.missoes mi ON mi.id = k2.missao_id WHERE k2.numero_hmac = h AND mi.permanente;
+  ASSERT kb IS NOT NULL AND (SELECT papel_negocio FROM ml.contatos WHERE id = ka) = 4, 'o lead encerrado não ganhou o contato novo';
+  ASSERT (SELECT ativo FROM ml.contatos WHERE id = kb), 'o contato novo espera à toa';
+  ASSERT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = kb), 'sem a retomada';
+  -- 3. O contato da permanente que esperava volta a ficar ativo quando o número fica livre.
+  UPDATE ml.contatos SET ativo = false WHERE id = kb;
+  UPDATE ml.missoes SET janela = NULL WHERE permanente;
+  PERFORM * FROM ml.retomadas_a_fazer(5);
+  ASSERT (SELECT ativo FROM ml.contatos WHERE id = kb), 'o que esperava não voltou';
+  -- 4. A limpeza: a retomada aberta segura; sem ela e sem nada há 7 dias, fica inativo; há 6 meses, sai por inteiro.
+  x := ml.limpar_permanente();
+  ASSERT (SELECT ativo FROM ml.contatos WHERE id = kb), 'a retomada aberta não segurou';
+  UPDATE ml.retomadas SET estado = 'fim', motivo = 'prazo', acabou_em = now() WHERE contato_id = kb;
+  UPDATE ml.origens_do_contato SET em = now() - interval '8 days' WHERE contato_id = kb;
+  x := ml.limpar_permanente();
+  ASSERT NOT (SELECT ativo FROM ml.contatos WHERE id = kb) AND (x->>'inativos')::int = 1, 'não ficou inativo: ' || x::text;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (kb, h, 'entrada', 'texto inventado', 'recebida', now() - interval '7 months');
+  UPDATE ml.origens_do_contato SET em = now() - interval '7 months' WHERE contato_id = kb;
+  x := ml.limpar_permanente();
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE id = kb) AND NOT EXISTS (SELECT 1 FROM ml.origens_do_contato WHERE contato_id = kb)
+     AND NOT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = kb), 'a pessoa ficou: ' || x::text;
+  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id IS NULL AND texto IS NULL AND numero_hmac = h), 'a mensagem ficou com o texto';
+  ASSERT EXISTS (SELECT 1 FROM ml.contatos WHERE id = ka), 'a limpeza levou o contato da missão encerrada';
 END
 $t$;
 ROLLBACK;
