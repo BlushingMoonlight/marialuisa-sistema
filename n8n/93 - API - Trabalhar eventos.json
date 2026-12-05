@@ -14,7 +14,7 @@
       "parameters": {
         "width": 560,
         "height": 360,
-        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nada manda mensagem."
+        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato; só o aviso ao Jean pelo 30.\n\nO pedido de orçamento da AVX (`orcamento.pedido`, DEC-267), com o `avx.orcamento_fornecedores` ligado: guardado com os itens limpos em `ml.pedidos_de_orcamento` (30 dias) e avisado ao Jean pelo 30 (\"Separar os avisos\" e \"Avisar o Jean\"); a lista fica na \"Ler estado\"."
       }
     },
     {
@@ -57,6 +57,81 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "id": "f4fa0d7c-6963-4487-8562-2a6488dea156",
+      "name": "Separar os avisos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Os avisos que a ml.api_trabalhar_eventos devolveu (DEC-267): por ora, só o pedido de orçamento da AVX. Um item\n// por aviso, com o evento de uma lista fixa e o detalhe que veio do banco; nada, se não houver.\nconst r = $input.first().json.r || {};\nconst lista = Array.isArray(r.avisos) ? r.avisos : [];\nreturn lista.filter(a => a && a.evento === 'orcamento_pedido')\n  .map(a => ({ json: { evento: a.evento, detalhe: String(a.detalhe || '').slice(0, 300) } }));\n"
+      }
+    },
+    {
+      "id": "57ceb5e6-9ea4-448d-918a-283bd7c5a96c",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
     }
   ],
   "connections": {
@@ -65,6 +140,28 @@
         [
           {
             "node": "Trabalhar os eventos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalhar os eventos": {
+      "main": [
+        [
+          {
+            "node": "Separar os avisos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os avisos": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean",
             "type": "main",
             "index": 0
           }

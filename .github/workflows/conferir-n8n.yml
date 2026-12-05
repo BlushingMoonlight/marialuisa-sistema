@@ -63,6 +63,10 @@ jobs:
         run: node testes/n8n/resumos.mjs
       - name: A janela padrão (DEC-263)
         run: node testes/n8n/janela_padrao.mjs
+      - name: As clínicas do RXSync (DEC-266)
+        run: node testes/n8n/clientes_rxsync.mjs
+      - name: O concierge da AVX (DEC-267)
+        run: node testes/n8n/concierge_avx.mjs
       - name: Testar os sub-workflows ligados e a chamada à agenda
         run: node testes/n8n/chamados.mjs
       - name: Testar o aviso com o banco fora, o envio e o LID

@@ -10,6 +10,9 @@ DECLARE
   h1 text := encode(sha256('c67a'::bytea), 'hex'); h2 text := encode(sha256('c67b'::bytea), 'hex');
   h3 text := encode(sha256('c67c'::bytea), 'hex');
   b jsonb;
+  -- O começo de hoje no horário de Brasília: o que o teste conta como enviado hoje nunca cai no dia anterior, rode à hora
+  -- que rodar (o limite do dia do ritmo conta pelo dia de Brasília).
+  inicio_do_dia timestamptz := date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo';
 BEGIN
   PERFORM ml.marcar_numero(true);
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)),
@@ -54,8 +57,8 @@ BEGIN
   ASSERT f.contato_id = k2, 'a segunda abertura não saiu aos 10 minutos';
   a2 := f.mensagem_id;
   PERFORM ml.marcar_enviada(a2, NULL, NULL);
-  UPDATE ml.mensagens SET enviada_em = now() - interval '20 minutes' WHERE id = a1;
-  UPDATE ml.mensagens SET enviada_em = now() - interval '15 minutes' WHERE id = a2;
+  UPDATE ml.mensagens SET enviada_em = GREATEST(now() - interval '20 minutes', inicio_do_dia) WHERE id = a1;
+  UPDATE ml.mensagens SET enviada_em = GREATEST(now() - interval '15 minutes', inicio_do_dia + interval '1 second') WHERE id = a2;
 
   -- A pessoa respondeu: conversando, com os 2 retornos.
   PERFORM ml.receber_mensagem(h1, h1, false, 'Oi, quem fala?', 'texto', '{}');

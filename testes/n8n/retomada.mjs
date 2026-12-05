@@ -74,7 +74,7 @@ caso('o 30: o aviso da retomada, com o primeiro nome e o final do número, na ho
   const a = aviso(JSON.stringify({ marca: 'RXSync', gatilho: 'ficha.iniciada', nome: 'Ana', final: '0981', espera: false }));
   assert.match(a.texto, /RXSync, Ana, final 0981, começou a ficha e não terminou\. Vou falar com a pessoa na janela, até 3 vezes em 5 dias/);
   const b = aviso(JSON.stringify({ marca: 'AVX', gatilho: 'formulario.enviado', nome: 'Ana"; x', final: '12', espera: true }));
-  assert.match(b.texto, /AVX, Ana x, mandou o formulário\. O número já conversa comigo noutro assunto/);
+  assert.match(b.texto, /AVX, Ana x, mandou a ficha do site\. O número já conversa comigo noutro assunto/);
   assert.doesNotMatch(b.texto, /final 12/);
 });
 caso('o 55 passa a marca da faixa', () => {

@@ -35,8 +35,11 @@ caso('a regra fica no banco: cada porta chama só a sua função', () => {
   assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento($1, $2::jsonb, $3::integer) AS r;']);
   assert.deepEqual(consultas(w92), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_consultar($1, $2::jsonb, $3::integer, $4) AS r;']);
   assert.deepEqual(consultas(w93), ['SELECT ml.api_trabalhar_eventos() AS r;']);
-  assert.deepEqual(w93.nodes.map(x => x.type).sort(), ['n8n-nodes-base.postgres', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.stickyNote']);
-  for (const w of [w90, w91, w92, w93]) assert.ok(!w.nodes.some(x => /httpRequest|executeWorkflow|evolution/i.test(x.type)), w.name + ' não chama nada de fora');
+  // O 93 só chama o 30, com o aviso do pedido de orçamento (DEC-267); nada de fora.
+  assert.deepEqual(w93.nodes.map(x => x.type).sort(), ['n8n-nodes-base.code', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.postgres', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.stickyNote']);
+  assert.deepEqual(w93.nodes.filter(x => /executeWorkflow/.test(x.type)).map(x => x.parameters.workflowId.value), ['nome:30 - Avisos - Avisar o Jean']);
+  for (const w of [w90, w91, w92]) assert.ok(!w.nodes.some(x => /httpRequest|executeWorkflow|evolution/i.test(x.type)), w.name + ' não chama nada de fora');
+  assert.ok(!w93.nodes.some(x => /httpRequest|evolution/i.test(x.type)), w93.name + ' não chama nada de fora');
 });
 
 caso('o 90: o SHA-256 da chave (nunca a chave), o tamanho e o telefone só com dígitos', () => {

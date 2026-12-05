@@ -4,7 +4,94 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-264**.
+Próximo número livre: **DEC-268**.
+
+## DEC-267 — A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto
+
+05/12/2026. Aplica o PR 17b do plano (`docs/planos/maria-funcionaria.md`, seção 7.8; `docs/fluxo/negocios.md`, seção
+3.8), do lado da Maria, construído e desligado (`sql/082`).
+
+- **A ficha da AVX** (`formulario.enviado`) liga pelo `avx.ficha`, e não só pelo `avx.retomada`: o Jean é avisado na
+  hora, com o primeiro nome, o final do número e a cidade que a pessoa escreveu (limpa, até 60 letras); o primeiro
+  contato sai 1 hora depois, na janela, no tom de concierge (o workflow 21), com o manual de vendas e o do negócio, sem
+  o de prospecção. Até 3 perguntas, uma por vez (o imóvel e o momento, a cidade, se a ficha não disse, e o arquiteto),
+  e depois os dois horários da reunião com o Jean (DEC-260). Se a pessoa não responder, a 2ª e a 3ª vez são a retomada
+  da seção 7.6, só com o `avx.retomada` também ligado. A reunião marcada segue o aviso de sempre.
+- **O pedido de orçamento** (`orcamento.pedido`), com o `avx.orcamento_fornecedores` ligado: os itens numa lista
+  fechada (a descrição, a quantidade e a unidade; até 60), guardados 30 dias em `ml.pedidos_de_orcamento`; o 93 avisa
+  o Jean pelo 30 ("Chegou um pedido de orçamento", com o número e quantos itens), e a lista aparece na "Ler estado". A
+  missão de orçamento continua criada pelo Jean, pelo Projeto, com o briefing: nada sai antes (DEC-004).
+  Na "Ler estado", os itens vêm marcados como texto de terceiro; com o touch point desligado, o evento fica com o
+  motivo `desligado` (e `sem_itens` quando nenhum item presta).
+
+Diferente do plano: o texto que a pessoa escreveu na ficha não vem à Maria nem ao aviso (ele continua no e-mail que o
+site já manda ao Jean); só a cidade vem, limpa. E o pedido de orçamento não cria a missão sozinho.
+
+## DEC-266 — As clínicas clientes do RXSync, do lado da Maria
+
+05/12/2026. Aplica o lado da Maria do PR 17 do plano (`docs/planos/maria-funcionaria.md`, seção 7.7; `docs/fluxo/negocios.md`,
+seção 3.7). Os seis casos (implantação parada, teste acabando, WhatsApp caiu, check-in do 3º e do 30º dia, quer
+cancelar ou parou de usar, cobrança atrasada) entram como tipos de evento da API e viram casos na mesma tabela da
+retomada (`ml.retomadas`), com o gatilho do caso, o detalhe numa lista fechada (`ml.detalhe_do_caso`: dias, etapa,
+plano, motivo escolhido, datas e, na cobrança, o link `https`) e a hora da última vez (`sql/081`). O workflow 61
+continua o mesmo: o aviso vai ao 30, o contato ao 21, que segue a regra do caso de cliente, com o manual novo
+`manuais/clientes_rxsync.md` (publicado como `clientes_rxsync`) no lugar do de vendas.
+
+- **Só o dono** (trava 84): o evento tem de dizer `contato: "dono"`; sem isso, nada sai ("sem_dono"). Bloqueio e
+  "Números que ela não responde" continuam valendo. A mensagem não leva dado de paciente, e o detalhe só guarda a lista
+  fechada.
+- **A cobrança não passa pela IA** (trava 85): o servidor põe na fila o texto da seção `### cobranca-atrasada` do
+  arquivo oficial, marcada `- risco: alto`, com o `{{link}}` do mesmo endereço da linha `- link:` daquela seção; sem
+  isso, nada sai e o Jean é avisado ("A cobrança não saiu"). Uma vez só. O texto passa pela conferência de saída como
+  qualquer mensagem: se ela reter, o Jean recebe o aviso da retida.
+- **Quem quer sair, sai:** o cancelamento e o "parou de usar" avisam o Jean na hora e perguntam o motivo uma vez, sem
+  desconto nem insistência; quando a clínica responde, o Jean é avisado de novo, sem o texto (a conversa fica na
+  "Ler conversa").
+- **O que não se perde:** a ficha concluída para só a retomada do site, nunca um caso da clínica; o lead que vira
+  cliente guarda a origem e a base legal de antes nas origens do contato (DEC-010); a retomada do site continua uma só
+  aberta por contato, no banco; numa rodada, sai no máximo uma vez por contato.
+- **O ritmo:** implantação, até 3 contatos; WhatsApp, a queda e mais um em 1 hora (o `whatsapp.voltou` para o caso);
+  check-in, 3 e 30 dias depois do go-live (a indicação só com o `rxsync.indicacao` ligado, PR 17c); os outros, uma
+  vez. Evento velho não abre caso (2 dias; 25 no go-live).
+- **Liga por partes:** cada caso só sai com o touch point dele e o `rxsync.conhecimento` ligados (os seis ficam
+  construídos e desligados; o `rxsync.indicacao` continua a construir). O resumo do dia conta só as retomadas do site.
+
+Diferente do plano: os casos usam a tabela da retomada, e não uma nova; a cobrança é enfileirada pelo banco, sem a IA;
+e os casos dependem também do conhecimento ligado. O lado do RXSync (os workflows 21, 22, 23, 25, 29 e 31 gravarem os
+eventos com o `contato: "dono"`) é o PR 17 do `rxsync-sistema`.
+
+## DEC-265 — Onde a AVX atende: o que o site diz
+
+05/12/2026. Aplica a DEC-190 do `avxautomacao-sistema` (resposta do Jean de 04/12/2026: quando o manual da Maria e o
+site divergem sobre onde a AVX atende, vale o site). O `manuais/negocio_avx.md` deixa de dizer "no litoral de Santa
+Catarina" e passa a dizer, copiado do site no PR (DEC-019), "Sediada em Florianópolis (SC) e presente na maioria das
+cidades do Sul do Brasil". Substitui em parte a DEC-133: o modelo misto (projeto e programação pela AVX, central
+pré-montada em SC, viagem curta ou eletricista local, suporte remoto, check-ups por região, viagem à parte) passa a
+valer fora do Sul, e não fora de SC; no Sul, ela diz que a AVX está presente na maioria das cidades, sem prometer a
+cidade da pessoa, e o Jean confirma a cidade na reunião. O prazo de "em média 7 dias úteis" e o check-up fora de SC continuam esperando a
+confirmação do Jean (DEC-133), também no Paraná e no Rio Grande do Sul: até lá, ela diz que o Jean explica na reunião.
+
+Não muda: a fonte da valorização ("a média que a AVX apurou em imóveis automatizados por ela e decorados para venda no
+litoral de Santa Catarina") é a frase fechada do padrão de marca e continua igual, porque fala de onde a média foi
+apurada, não de onde a AVX atende.
+
+## DEC-264 — As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe
+
+05/12/2026. Aplica o ADR 0015 (bloco v10): a lista única do que o Jean faz à mão é a Issue "Tarefas do Jean" do
+`saas-standards` (saas-standards#2), e só o orquestrador escreve nela. A auditoria de 05/12/2026 acertou os lugares que
+guardavam tarefa do Jean neste repositório:
+
+- o índice (#8): o "O que o Jean faz agora" saiu (as Q-113 a Q-116 viraram as DEC-251 a DEC-254, e a Q-130, a DEC-257;
+  o `manuais/projeto.txt` já foi colado) e deu lugar a "o detalhe; a lista é a saas-standards#2";
+- o `CLAUDE.md`: os testes da etapa 6 e a primeira missão de verdade deixam de ser "o que segue"; a regra nova diz que
+  nenhum documento daqui guarda lista do que o Jean faz;
+- os documentos com passo a passo do Jean (`docs/fase2/plano.md`, a Fase 2 fechada; `docs/fluxo/mecanismos.md`, o iCal;
+  `docs/testes/etapa-6.md`; `docs/juridico/`, a revisão jurídica; a coluna "Como liga" do plano
+  `docs/planos/maria-funcionaria.md`) dizem que são o detalhe e apontam para a lista;
+- o `docs/questoes-abertas.md` guarda só o que o Jean decide, nunca o que ele faz.
+
+As questões continuam aqui (`Q-NNN`): decidir não é tarefa à mão. O índice da fase continua sendo a Issue #8, sem lista
+do que o Jean faz.
 
 ## DEC-263 — A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h
 
@@ -2401,6 +2488,8 @@ cada missão de prospecção. Ela não insiste sozinha: a rodada nova é dele (D
 que ele disse (o lembrete, DEC-111). Fechou, acabou; não fechou, ele diz quantos contatos a mais; sem resposta, para.
 
 ## DEC-133 — A AVX: arquitetos e decoradores, sempre até uma reunião com o Jean
+
+Substituída em parte pela DEC-265 (o modelo misto vale fora do Sul do Brasil, e não fora de SC).
 
 02/12/2026. Decisões do Jean (relatório, capítulos 4 e 10, decisões 2 a 6). Escritas em `manuais/negocio_avx.md`:
 

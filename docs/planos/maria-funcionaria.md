@@ -235,12 +235,12 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | desligado |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio | desligado |
-| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 7.7) | desligado |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 7.14) | desligado |
-| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | desligado |
+| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 7.7) | construído e desligado (DEC-266) |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 7.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
+| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
-| `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | desligado |
-| `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 7.8) | desligado |
+| `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | construído e desligado (DEC-267) |
+| `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 7.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
 | `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado |
@@ -537,6 +537,10 @@ flowchart TD
 **O orçamento a fornecedores da AVX** usa a missão de orçamento que já existe (papel 3, em nome da AVX): o Jean cria
 pelo comando de hoje, com o briefing. O tipo `orcamento.pedido` da API fica pronto e desligado, para quando o sistema
 da AVX tiver a ficha técnica e mandar a lista de equipamentos sozinho.
+
+Do lado da Maria (DEC-267): a ficha liga pelo `avx.ficha`; o aviso ao Jean leva a cidade, e o primeiro contato é o
+concierge do 21; a 2ª e a 3ª vez são a retomada, só com o `avx.retomada` ligado. O `orcamento.pedido` guarda os itens
+numa lista fechada, avisa o Jean e mostra a lista na "Ler estado"; a missão continua com o Jean, pelo Projeto.
 
 **Como o mercado faz.** No alto padrão, a qualificação é curta e leva logo ao contato pessoal (Luxury Presence; Inman),
 como na seção 3.1.
@@ -883,7 +887,8 @@ O FAQ público de cada site sai do mesmo arquivo, das respostas com `site: sim`,
 
 ## 10. Os PRs, em ordem
 
-Cada PR entra desligado e só liga depois que o anterior funcionou, pelo touch point. Os números de DEC, Q, trava, SQL
+Cada PR entra desligado e só liga depois que o anterior funcionou, pelo touch point. O que o Jean faz para ligar cada um
+(a coluna "Como liga") é o detalhe; a lista é a saas-standards#2 (ADR 0015, DEC-264). Os números de DEC, Q, trava, SQL
 e workflow são os livres em 04/12/2026 e serão conferidos em cada PR.
 
 ### Fase 0: os defeitos de hoje (independentes, podem ir já)
@@ -962,8 +967,8 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 
 | # | Repositório | O que muda | Como liga |
 | --- | --- | --- | --- |
-| 17 | rxsync-sistema + marialuisa-sistema | os workflows 21, 22, 23, 25, 29 e 31 gravam os eventos da seção 7.7 na `maria_saida`; a rotina nova de "parou de usar"; o WhatsApp do dono no evento; do lado da Maria, o manual do papel 2 para clientes (onboarding, check-in, indicação, retenção, cobrança); a Política v30 e os Termos v12 dizem isso | um touch point por vez, nesta ordem: `rxsync.whatsapp_caiu`, `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.checkin`, `rxsync.retencao`, `rxsync.indicacao` e por último `rxsync.cobranca`, com o texto aprovado |
-| 17b | marialuisa-sistema | a AVX: o fluxo de concierge da seção 7.8 no papel 3 e o tipo `orcamento.pedido` pronto | `avx.ficha` já ligado; `avx.orcamento_fornecedores` quando houver a ficha técnica |
+| 17 | rxsync-sistema + marialuisa-sistema | os workflows 21, 22, 23, 25, 29 e 31 gravam os eventos da seção 7.7 na `maria_saida`; a rotina nova de "parou de usar"; o WhatsApp do dono no evento; do lado da Maria, o manual do papel 2 para clientes (onboarding, check-in, indicação, retenção, cobrança), concluído (DEC-266); a Política v30 e os Termos v12 dizem isso | um touch point por vez, nesta ordem: `rxsync.whatsapp_caiu`, `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.checkin`, `rxsync.retencao`, `rxsync.indicacao` e por último `rxsync.cobranca`, com o texto aprovado |
+| 17b | marialuisa-sistema | a AVX: o fluxo de concierge da seção 7.8 no papel 3 e o tipo `orcamento.pedido` pronto; concluído (DEC-267), construído e desligado | `avx.ficha` (o Jean liga pelo comando); `avx.orcamento_fornecedores` quando houver a ficha técnica |
 | 17c | rxsync + rxsync-sistema | o programa de indicação (seção 7.14): o código e o link por clínica, a coluna de quem indicou no cadastro, os 15% na primeira cobrança, o mês grátis no Asaas depois do pagamento confirmado, a Central e o painel com as indicações, os Termos e a página do site | `rxsync.indicacao`; o dinheiro só com o ok do Jean no PR |
 
 ### Fase 5: o painel da TV

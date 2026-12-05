@@ -12,6 +12,15 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 - **Dados inventados:** os testes usam telefone, CPF e CNPJ inventados para conferir as travas. Todo arquivo diz
   "Dados inventados" na primeira linha; só assim o `verificar.mjs` os aceita (DEC-075). Nunca um dado de verdade.
 - Trava nova no banco entra com o teste dela, no mesmo PR.
+- **A hora em que roda não muda o resultado, menos no último minuto do dia:** o banco conta "hoje" pelo dia de
+  Brasília (o limite do dia do ritmo, o aviso da abertura adiada, os prazos). O teste que marca algo como enviado hoje
+  usa `GREATEST(now() - interval '...', inicio_do_dia)` (ou um segundo depois, para manter a ordem), com o
+  `inicio_do_dia` no começo do dia de Brasília, para não cair no dia anterior logo depois da meia-noite (os testes 57 e
+  67); a data de hoje é a de Brasília (`(now() AT TIME ZONE 'America/Sao_Paulo')::date`), nunca o `current_date`, que é a
+  do servidor. A exceção: a janela "o dia todo" dos testes (`"inicio":"00:00","fim":"23:59"`) fecha às 23h59, porque o
+  fim da janela não entra (Q-131); das 23h59 à meia-noite de Brasília, vários testes falham. Para conferir uma hora,
+  rode o `testar_banco.sh` num Postgres com o relógio numa hora escolhida (o `faketime`, por exemplo
+  `FAKETIME='@2026-12-06 03:03:00'` no `pg_ctl`).
 
 | Teste | O que confere |
 | --- | --- |
@@ -98,5 +107,7 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `82_troca_do_numero.sql` | A troca do número (DEC-261): a construir, desligada ou com o "parar tudo", o 82 recusa; ligada, abre para a reserva (a mesma, se pedir de novo); conectada, a reserva vira a ativa e só a conversa em andamento recebe o aviso fixo na fila (nunca quem saiu, o grupo ou quem não fala há 7 dias); sem conectar em 10 minutos, falha e nada muda |
 | `83_resumos.sql` | Os resumos (DEC-262): desligados, nada sai; os números do dia por marca, sem texto de conversa; a semana com as respostas vencidas do arquivo oficial; ligados, o da semana na sexta às 17h40 e o do dia às 17h50, uma vez por dia, nada no sábado nem antes da hora; o "parar tudo" segura; com o do dia ligado, o resumo por missão para |
 | `84_janela_padrao.sql` | A janela padrão (DEC-263): das 8h às 19h nos dias úteis, das 8h às 12h no sábado, nada no domingo; as faixas que não valem; a missão sem janela (pelo criar missão, pela secretária, pela permanente e pelo INSERT) com a padrão; a janela do Jean das 9h fica às 9h; o "mudar janela" volta ao padrão e aceita as faixas; a cerca sem janela com a padrão |
+| `85_clientes_rxsync.sql` | As clínicas clientes do RXSync (DEC-266): sem o dono, sem caso; o bloqueio vale; desligado, nada sai; o detalhe só com a lista fechada; o evento velho não abre caso; o WhatsApp volta e o caso para; a cobrança só com o texto alto risco e o link oficial, e sem ele o aviso "não saiu"; o check-in no 3º e no 30º dia; o cancelamento avisa na hora |
+| `86_concierge_avx.sql` | A ficha da AVX e o pedido de orçamento (DEC-267): desligado, nada abre; com o `avx.ficha`, a vez abre com a cidade limpa, avisa com o final do número e faz um contato só, com o manual de vendas e o do negócio; com o `avx.retomada`, até 3; o pedido só com o touch point ligado, com os itens limpos, o aviso, a "Ler estado" e a limpeza em 30 dias |
 | `leitura_02_crm.sql` | O `ml_leitura` lê o CRM pela `ler_crm` e não roda as perguntas do dia, o comando 60 nem as funções de dentro (DEC-185, trava 54) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código nenhum; cada mensagem marcada (DEC-066, travas 9 e 23) |
