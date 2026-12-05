@@ -470,6 +470,10 @@ flowchart TD
 Os horários caem na janela do contato (trava 2), e os três contatos ficam dentro de 5 dias da ficha. O "pare" vale para
 todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
 
+**Como ficou no passo 6 (DEC-260):** o 1º contato sai 1 hora depois do começo, o 2º no dia útil seguinte e o 3º no 4º
+dia; o formulário e o mini teste começam na hora, porque a primeira mensagem da ficha ainda não existe; o número que
+conversa noutra marca espera.
+
 **Como o mercado faz.** A sequência de abandono que funciona tem 3 a 4 mensagens, a primeira em poucas horas, e para na
 compra ou na recusa (Klaviyo). 59% dos brasileiros não gostam de resposta automática que insiste (Agendor e Opinion
 Box).
@@ -577,6 +581,9 @@ está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
 
 Em qualquer papel, quem quer a reunião recebe dois horários da agenda de reunião (o workflow 55, por marca), em dias
 diferentes e nunca no mesmo dia. Marcada, o Jean recebe no WhatsApp a reunião e o resumo do que a pessoa disse.
+
+**Como ficou no passo 6 (DEC-260):** a faixa pode ser de uma marca (o 55 com a `marca`); os dois horários vão às
+conversas dos papéis 2 e 3, e a prospecção (papel 4) segue com o horário que a pessoa pede (DEC-197).
 
 **Como o mercado faz.** A conversa com uma pessoa entra quando o lead está pronto ou quando pede (Luxury Presence;
 Dock, "Sales assist"), como na seção 3.
@@ -924,7 +931,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | 3 | marialuisa-sistema | a API inteira (seção 8): `sql/074` com `marcas`, `marcas_chaves`, `api_eventos` e a tabela `touch_points`; a marca e o papel no contato e na conversa; a missão permanente de atendimento por marca; os workflows 90 a 94; o comando "mudar um touch point"; concluído (DEC-256), com o 81 para o comando e sem o 94 e a missão permanente, que entram depois | marca `teste` primeiro |
 | 4 | marialuisa-sistema | concluído (DEC-258): o conhecimento e o jeito por marca no prompt, com cache; os marcadores de preço; a conferência de saída (trava 80); o filtro do que vai à IA (trava 81); os papéis separados (trava 82, em parte); as iscas (as perguntas reais são do PR 9) | `<marca>.conhecimento` |
 | 5 | marialuisa-sistema | concluído (DEC-259), menos o que espera o token (o PR automático, o "desfaz a última" e a Issue): os avisos de negócio reescritos (seção 6) e a pergunta ao Jean com a frase; a citação da mensagem; o "só pra ela" e o "pra todos"; o PR automático; a retenção com frase, motivo e sugestão; a espera curta; **o registro técnico** (os avisos técnicos saem do WhatsApp, trava 83), lido pelo orquestrador até a fase 6; a DEC-039 e a DEC-238 ficam substituídas em parte | o PR automático depois do PR 9 |
-| 6 | marialuisa-sistema | a retomada (seção 7.6), a pessoa única por marca, a reunião na conversa por marca, a missão permanente de atendimento por marca e o histórico da secretária filtrado por marca (DEC-258) | `<marca>.retomada` |
+| 6 | marialuisa-sistema | concluído (DEC-260): a retomada (seção 7.6), a pessoa única por marca, a reunião na conversa por marca, a missão permanente de atendimento por marca e o histórico da secretária filtrado por marca; os sites ainda mandam os eventos (PRs 12 e 13) | `<marca>.retomada` |
 | 7 | marialuisa-sistema | a troca de número (seção 7.9): o nome da instância sai dos 6 workflows que o escrevem fixo; a credencial da reserva; o comando novo | o Jean cria a instância reserva e liga o chip; um ensaio com o número de teste dele |
 | 8 | marialuisa-sistema | os resumos (seção 7.10); o tom novo (seção 14.4) | `geral.resumo_dia` e `geral.resumo_semana` |
 

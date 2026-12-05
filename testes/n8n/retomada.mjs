@@ -1,0 +1,86 @@
+// Teste: a retomada e a reunião por marca no n8n (DEC-260; travas 75 e 87). O 61 chama a ml.retomadas_a_fazer, manda o
+// aviso do começo ao 30 e o contato ao 21 no modo "retomada"; o 21 lê a ml.contexto_da_retomada, escreve pela regra da
+// retomada, sem material, foto nem horário, e grava pela ml.gravar_retomada; nos papéis 2 e 3, os dois horários de
+// reunião; o 30 avisa sem o número inteiro; o 55 passa a marca. Dados inventados.
+// Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/retomada.mjs
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
+const no = (w, nome) => { const x = w.nodes.find(y => y.name === nome); assert.ok(x, 'sem o nó ' + nome); return x; };
+const liga = (w, de, saida = 0) => ((w.connections[de] || {}).main || [])[saida]?.map(c => c.node) || [];
+const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], isExecuted: true });
+const nada = { isExecuted: false, first: () => ({ json: {} }) };
+const rodar = (js, nos, entrada) => new Function('$', '$input', js)(n => nos[n] || nada, mk(entrada))[0].json;
+let n = 0;
+const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
+const w21 = ler('21 - Conversas - Responder'), w61 = ler('61 - CRM - Retornos'), w30 = ler('30 - Avisos - Avisar o Jean');
+const w55 = ler('55 - Secretária - Mudar a agenda de reunião');
+
+caso('o 61: a retomada a cada meia hora; o aviso vai ao 30, o contato ao 21 no modo retomada', () => {
+  assert.ok(liga(w61, 'De meia em meia hora').includes('Quais retomadas'));
+  assert.match(no(w61, 'Quais retomadas').parameters.query, /FROM ml\.retomadas_a_fazer\(5\);/);
+  assert.deepEqual(liga(w61, 'Quais retomadas'), ['É o aviso?']);
+  assert.deepEqual(liga(w61, 'É o aviso?', 0), ['Avisar o começo']);
+  assert.deepEqual(liga(w61, 'É o aviso?', 1), ['Tem contato?']);
+  assert.deepEqual(liga(w61, 'Tem contato?', 0), ['Escrever a retomada (21)']);
+  const av = no(w61, 'Avisar o começo').parameters;
+  assert.match(av.workflowId.value, /30 - Avisos - Avisar o Jean/); assert.equal(av.workflowInputs.value.evento, "={{ 'retomada' }}");
+  const es = no(w61, 'Escrever a retomada (21)').parameters;
+  assert.match(es.workflowId.value, /21 - Conversas - Responder/);
+  assert.equal(es.workflowInputs.value.modo, "={{ 'retomada' }}"); assert.equal(es.workflowInputs.value.relacao_id, '={{ String($json.retomada_id) }}');
+});
+
+const montar = (modo, c = {}, extra = {}) => rodar(no(w21, 'Montar o pedido').parameters.jsCode, {
+  'Ler o contexto': mk({ c: { papel: 'prospeccao', negocio: 'rxsync', briefing: {}, contato: { tipo: 'pessoa', nome: 'Ana Inventada', estado: 'a_contatar' },
+    conversa: [], manual: 'M', contato_id: 9, ...c }, materiais: [{ material_id: 1, nome: 'Apresentação', tipo: 'pdf' }], conhecimento: null, ...extra }),
+  'Receber o pedido': mk({ modo, mensagem_id: '5', relacao_id: '3', imagem: 'x', imagem_tipo: 'image/png' }) }, {});
+const RM = { numero: 1, ultimo: false, gatilho: 'ficha.iniciada', marca: 'RXSync', quando: 'hoje às 10h' };
+
+caso('o 21 lê o contexto da retomada pelo número dela, sem a abertura que ficou', () => {
+  const q = no(w21, 'Ler o contexto').parameters;
+  assert.match(q.query, /WHEN \$3 = 'retomada' THEN ml\.contexto_da_retomada\(NULLIF\(\$4, ''\)::bigint\)/);
+  assert.match(q.query, /NOT IN \('lembrar', 'retorno', 'retomada'\)/);
+  assert.match(q.options.queryReplacement, /\['lembrar', 'retorno', 'retomada'\]\.includes\(\$json\.modo\) \? '' : \$json\.mensagem_id/);
+  assert.match(no(w21, 'Ler as fotos').parameters.options.queryReplacement, /'retomada'/);
+  assert.match(no(w21, 'Ler a supervisão').parameters.options.queryReplacement, /'retomada'/);
+});
+caso('o pedido da retomada: a regra, a tarefa, sem material, foto, mensagem nem os horários', () => {
+  const r = montar('retomada', { retomada: RM, retomada_id: 7 }, { horarios: [{ quando: '2026-12-07T10:00', falado: 'segunda, 07/12, às 10h' }] });
+  assert.match(r.regras, /UMA RETOMADA \(DEC-260\): a pessoa deixou o telefone no site da RXSync \(começou a ficha de cadastro, hoje às 10h\)/);
+  assert.match(r.regras, /É o primeiro contato/); assert.match(r.regras, /Não diga que vai escrever de novo/);
+  assert.match(r.pedido, /Tarefa: a retomada de quem parou no meio do site \(o 1º contato\)/);
+  assert.doesNotMatch(r.regras, /A biblioteca/); assert.doesNotMatch(r.regras, /A REUNIÃO COM O JEAN/);
+  assert.equal(r.imagens, '[]'); assert.equal(r.mensagem_id, ''); assert.equal(r.relacao_id, '7'); assert.equal(r.modo, 'retomada');
+  const u = montar('retomada', { retomada: { ...RM, numero: 3, ultimo: true, marca: 'AV<X>' }, retomada_id: 7 });
+  assert.match(u.regras, /Ela ainda não respondeu/); assert.match(u.regras, /É o último contato/); assert.match(u.regras, /site da AVX \(/);
+});
+caso('fora da retomada, nada muda; nos papéis 2 e 3, os dois horários da reunião', () => {
+  const r = montar('responder');
+  assert.doesNotMatch(r.regras, /RETOMADA/); assert.doesNotMatch(r.regras, /A REUNIÃO COM O JEAN/); assert.equal(r.mensagem_id, '5'); assert.equal(r.relacao_id, '');
+  const h = montar('responder', {}, { horarios: [{ quando: '2026-12-07T10:00', falado: 'segunda, 07/12, às 10h' }, { quando: '2026-12-08T14:00', falado: 'terça, 08/12, às 14h' }, { quando: 'x', falado: 'y' }] });
+  assert.match(h.regras, /ofereça estes dois horários, em dias diferentes, livres agora: segunda, 07\/12, às 10h ou terça, 08\/12, às 14h\./);
+  assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.horarios_para_oferecer\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) AS horarios/);
+});
+caso('a retomada grava pela ml.gravar_retomada, sem o horário pedido', () => {
+  assert.match(no(w21, 'É retorno?').parameters.conditions.conditions[0].leftValue, /\['retorno', 'retomada'\]\.includes/);
+  const g = no(w21, 'Gravar o retorno').parameters;
+  assert.match(g.query, /CASE WHEN \$4 = 'retomada' THEN ml\.gravar_retomada\(NULLIF\(\$1, ''\)::bigint/);
+  assert.match(g.options.queryReplacement, /json\.modo \|\| ''\) \] \}\}$/);
+  assert.match(no(w21, 'Conferir o horário').parameters.options.queryReplacement, /\['retorno', 'retomada'\]\.includes/);
+  assert.match(no(w21, 'Escolher a resposta do horário').parameters.jsCode, /\['retorno', 'retomada'\]\.includes/);
+});
+caso('o 30: o aviso da retomada, com o primeiro nome e o final do número, na hora', () => {
+  const aviso = detalhe => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
+    { 'Receber o aviso': mk({ evento: 'retomada', missao_id: '5', detalhe }) }, { nome: 'o atendimento da RXSync' });
+  const a = aviso(JSON.stringify({ marca: 'RXSync', gatilho: 'ficha.iniciada', nome: 'Ana', final: '0981', espera: false }));
+  assert.match(a.texto, /RXSync, Ana, final 0981, começou a ficha e não terminou\. Vou falar com a pessoa na janela, até 3 vezes em 5 dias/);
+  const b = aviso(JSON.stringify({ marca: 'AVX', gatilho: 'formulario.enviado', nome: 'Ana"; x', final: '12', espera: true }));
+  assert.match(b.texto, /AVX, Ana x, mandou o formulário\. O número já conversa comigo noutro assunto/);
+  assert.doesNotMatch(b.texto, /final 12/);
+});
+caso('o 55 passa a marca da faixa', () => {
+  const prep = body => JSON.parse(rodar(no(w55, 'Preparar o pedido').parameters.jsCode, {}, { body }).pedido);
+  assert.deepEqual(prep({ acao: 'faixa', marca: 'avx', faixas: [] }), { acao: 'faixa', marca: 'avx', faixas: [] });
+  assert.deepEqual(prep({ acao: 'faixa', faixas: [] }), { acao: 'faixa', faixas: [] });
+  assert.equal(prep({ acao: 'faixa', marca: 'avxxxxxxxxxxxxxx', faixas: [] }).marca, 'avxxxxxxxx');
+});
+console.log(`A retomada e a reunião por marca: ${n} casos certos.`);

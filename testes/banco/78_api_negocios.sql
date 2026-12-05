@@ -53,7 +53,7 @@ BEGIN
   ASSERT ml.api_receber_evento(chave, f_ev || '{"dados": {"mensagem": "outro"}}', 300, '')->'codigo' = '409', 'o mesmo id com outro conteúdo';
 
   -- O painel: o que não foi construído não liga; o de antes do plano tem o comando dele.
-  ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.retomada"}')->>'motivo' = 'ainda_nao_construido', 'a retomada ainda não existe';
+  ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.ficha"}')->>'motivo' = 'ainda_nao_construido', 'a ficha ainda não existe';
   ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.prospeccao"}')->>'comando' = 'bora trabalhar', 'o comando próprio';
   ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "nada.disso"}')->>'motivo' = 'nome_invalido', 'o nome';
   ASSERT ml.mudar_touch_point('{"acao": "trocar", "nome": "teste.eventos"}')->>'motivo' = 'acao_invalida', 'a ação';

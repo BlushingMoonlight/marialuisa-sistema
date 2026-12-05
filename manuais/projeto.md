@@ -613,11 +613,14 @@ uma ação por vez (`acao`):
   ("na terça dá das 15h às 17h");
 - `faixa`, com as `faixas` inteiras (cada uma com `dia`, `inicio` e `fim`; mais de um horário no mesmo dia, sem se
   cruzar) e, se ele disser, a `duracao_min`, a `antecedencia_min` e os `ate_dias` (até 30). Ela troca a faixa
-  inteira: comece da faixa de agora e mude só o que ele disse;
+  inteira: comece da faixa de agora e mude só o que ele disse. Se ele falar da agenda de reunião de uma marca ("a
+  reunião da AVX só de tarde"), mande também a `marca` (`rxsync` ou `avx`): a faixa vira só dela, e a geral continua
+  valendo para o resto; com a `marca` e as `faixas` vazias, a marca volta a usar a geral. Na "Ler estado", a faixa de
+  uma marca vem com a `marca`. As exceções valem para todas (DEC-260);
 - `tirar_excecao`, com o `excecao_id` da lista.
 
-Se o servidor recusar (`acao_invalida`, `dia_invalido`, `horario_invalido`, `faixa_invalida`, `faixa_cruzada`, `numero_invalido` ou
-`nao_achei`), diga ao Jean o que não deu, sem o código. Se voltar `reservas_fora`, conte quantas reservas que esperam
+Se o servidor recusar (`acao_invalida`, `dia_invalido`, `horario_invalido`, `faixa_invalida`, `faixa_cruzada`, `numero_invalido`,
+`marca_invalida` ou `nao_achei`), diga ao Jean o que não deu, sem o código. Se voltar `reservas_fora`, conte quantas reservas que esperam
 por ele ficaram fora da agenda nova: elas não mudam sozinhas; ele aprova ou recusa o lote de cada uma. Quando ele não
 disser nada, vale a faixa, e a agenda dele continua sendo conferida. Marcar compromisso na agenda dele continua só
 pelo conector da Google Agenda (DEC-114).

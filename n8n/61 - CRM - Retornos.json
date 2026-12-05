@@ -12,7 +12,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Retornos (61)\n\nDe meia em meia hora (DEC-182 a DEC-184, DEC-192, trava 52).\n\n1. **O fim dos retornos:** ml.retornos_a_fazer(0) traz as oportunidades em que os retornos acabaram sem resposta, e ml.fim_dos_retornos fecha cada uma: antes do lead, perdida, sem resposta; do lead em diante, o acompanhamento fecha, a etapa fica, e o 30 avisa o Jean (\"fim_dos_retornos\"), porque a IA não rebaixa um lead.\n2. **Os retornos:** ml.retornos_a_fazer(10) traz os que podem sair agora: o acompanhamento aberto, o retorno vencido (2 dias úteis depois da última mensagem, 3 depois da proposta, o segundo 7 dias depois, ou a data do \"agora não\"), dentro da janela da missão de origem e do horário da empresa, até 10 por dia, os mais quentes primeiro. Nada sai com o \"parar tudo\", o \"pausa os retornos\", a missão pausada, o retorno parado pelo Jean, o bloqueio, a lista do não responder, o número numa outra missão aberta ou algo dela ainda na fila.\n3. Para cada um, o 21 no modo \"retorno\" escreve com a IA e grava na fila (ml.gravar_retorno), marcado como retorno: sai pelas travas de sempre, na janela, sem o ritmo da prospecção. A contagem anda quando ele sai; o que fica mais de 20 horas na fila só sai dela, e o 61 escreve outro.\n\nO tipo fornecedor não tem retorno. A execução não guarda o conteúdo.",
+        "content": "## Retornos (61)\n\nDe meia em meia hora (DEC-182 a DEC-184, DEC-192, trava 52).\n\n1. **O fim dos retornos:** ml.retornos_a_fazer(0) traz as oportunidades em que os retornos acabaram sem resposta, e ml.fim_dos_retornos fecha cada uma: antes do lead, perdida, sem resposta; do lead em diante, o acompanhamento fecha, a etapa fica, e o 30 avisa o Jean (\"fim_dos_retornos\"), porque a IA não rebaixa um lead.\n2. **Os retornos:** ml.retornos_a_fazer(10) traz os que podem sair agora: o acompanhamento aberto, o retorno vencido (2 dias úteis depois da última mensagem, 3 depois da proposta, o segundo 7 dias depois, ou a data do \"agora não\"), dentro da janela da missão de origem e do horário da empresa, até 10 por dia, os mais quentes primeiro. Nada sai com o \"parar tudo\", o \"pausa os retornos\", a missão pausada, o retorno parado pelo Jean, o bloqueio, a lista do não responder, o número numa outra missão aberta ou algo dela ainda na fila.\n3. Para cada um, o 21 no modo \"retorno\" escreve com a IA e grava na fila (ml.gravar_retorno), marcado como retorno: sai pelas travas de sempre, na janela, sem o ritmo da prospecção. A contagem anda quando ele sai; o que fica mais de 20 horas na fila só sai dela, e o 61 escreve outro.\n\nO tipo fornecedor não tem retorno. A execução não guarda o conteúdo.\n\n3. **A retomada** (DEC-260, seção 7.6, trava 75): ml.retomadas_a_fazer(5) primeiro para a retomada que deve parar (a resposta, a ficha concluída, a reunião, o \"pare\", o prazo de 5 dias, o touch point desligado); com o <marca>.retomada ligado, traz o aviso do começo, que o 30 manda ao Jean na hora (\"retomada\", com o primeiro nome e o final do número), e os contatos que podem sair agora (até 3 em 5 dias, na janela da missão e do contato, sem nada dele na fila), que o 21 escreve no modo \"retomada\". Nada com o \"parar tudo\" ou o número fora.\n",
         "height": 420,
         "width": 560
       }
@@ -300,6 +300,249 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "id": "bc677150-b323-4bf6-b1ad-9b9d4bd9e677",
+      "name": "Quais retomadas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        720
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A retomada (DEC-260, seção 7.6, trava 75): primeiro para a que deve parar; com o <marca>.retomada ligado, o aviso\n-- do começo ao Jean e até 5 contatos por rodada, na janela. A vez conta aqui.\nSELECT retomada_id, acao, missao_id, detalhe FROM ml.retomadas_a_fazer(5);",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "140ca133-29d0-4390-b41f-e18f80491fff",
+      "name": "É o aviso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        720
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9cd53fc5-d784-48b9-abdc-2ff4e28ba606",
+              "leftValue": "={{ $json.acao === 'aviso' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6780df39-6d42-41b7-b2b9-1a6617cd40c4",
+      "name": "Avisar o começo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        640
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'retomada' }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "427ba154-fa25-4cdd-b99a-17ecccf075bc",
+      "name": "Tem contato?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        820
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9f2cbfe8-33b2-48ea-8626-e21df48a3b79",
+              "leftValue": "={{ $json.acao === 'contato' && !!$json.retomada_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "990c004c-093b-4d5c-984f-4b102e139651",
+      "name": "Escrever a retomada (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        820
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'retomada' }}",
+            "mensagem_id": "={{ '' }}",
+            "contato_id": "={{ '' }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}",
+            "relacao_id": "={{ String($json.retomada_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "relacao_id",
+              "displayName": "relacao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
     }
   ],
   "connections": {
@@ -313,6 +556,11 @@
           },
           {
             "node": "Quais retornos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Quais retomadas",
             "type": "main",
             "index": 0
           }
@@ -358,6 +606,47 @@
         [
           {
             "node": "Escrever o retorno (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Quais retomadas": {
+      "main": [
+        [
+          {
+            "node": "É o aviso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É o aviso?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o começo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem contato?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem contato?": {
+      "main": [
+        [
+          {
+            "node": "Escrever a retomada (21)",
             "type": "main",
             "index": 0
           }
