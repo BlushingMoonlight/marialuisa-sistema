@@ -29,7 +29,8 @@ caso('o 21: toda resposta da IA passa pelo 24 antes de ser gravada', () => {
   assert.match(no(w21, 'Voltar à resposta').parameters.jsCode, /\$\('Segurar a saída'\)/);
   // Se o 24 der erro, o 21 segue (os campos e o estado são gravados), sem mandar nada.
   assert.equal(no(w21, 'Revisar a resposta (24)').onError, 'continueRegularOutput');
-  assert.deepEqual(liga(w21, 'Avisar a retenção?', 0), ['Avisar a retenção']);
+  assert.deepEqual(liga(w21, 'Avisar a retenção?', 0), ['Registrar a retida']);
+  assert.deepEqual(liga(w21, 'Registrar a retida'), ['Avisar a retenção']);
   assert.deepEqual(liga(w21, 'Avisar a retenção?', 1), ['É retorno?']);
   assert.deepEqual(liga(w21, 'Voltar à resposta'), ['É retorno?']);
   assert.match(no(w21, 'Avisar a retenção').parameters.workflowInputs.value.evento, /'saida_retida' : 'revisora_reteve'/);

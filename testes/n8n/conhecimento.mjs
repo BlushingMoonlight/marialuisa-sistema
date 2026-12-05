@@ -81,7 +81,7 @@ caso('a conferência de saída (trava 80): depois da revisão, antes do aviso; o
   assert.equal(y.r.resposta, ''); assert.equal(y.r.estado, 'respondeu'); assert.equal(y.revisora.avisar, true);
   assert.equal(y.saida.problemas, 'preco_fora_da_tabela outra_marca');
   const av = no(w21, 'Avisar a retenção').parameters.workflowInputs.value;
-  assert.match(av.evento, /saida_retida/); assert.match(av.detalhe, /saida\.problemas/);
+  assert.match(av.evento, /saida_retida/); assert.match(av.detalhe, /\.problemas/);
 });
 caso('o 30: o aviso da resposta que não saiu diz o motivo, nunca o texto', () => {
   const montarAviso = (evento, detalhe) => rodar(no(w30, 'Montar o aviso').parameters.jsCode,

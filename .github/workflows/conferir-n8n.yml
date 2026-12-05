@@ -53,6 +53,8 @@ jobs:
         run: node testes/n8n/api.mjs
       - name: Testar o conhecimento nas conversas (DEC-258)
         run: node testes/n8n/conhecimento.mjs
+      - name: Testar os avisos de negócio e o touch point pelo WhatsApp (DEC-259)
+        run: node testes/n8n/avisos_de_negocio.mjs
       - name: Testar os sub-workflows ligados e a chamada à agenda
         run: node testes/n8n/chamados.mjs
       - name: Testar o aviso com o banco fora, o envio e o LID

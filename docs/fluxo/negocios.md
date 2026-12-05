@@ -127,6 +127,23 @@ workflow, o nó, o tipo e a hora (como o aviso de falha de hoje, DEC-039).
 **e-mail**, que é o canal de reserva de hoje (DEC-046), porque com o número fora o WhatsApp dela não manda nada. Hoje
 esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_ar`, DEC-172).
 
+**Como ficou no passo 5 (DEC-259), com o `geral.avisos_de_negocio` ligado:** o 30 desvia ao `ml.registro_tecnico` a
+falha (a nova, a que continua e a que voltou), a IA na reserva, o erro do Claude e a volta, a agenda sem ler, o vigia
+dos comandos e o áudio sem o arquivo; o mesmo problema aberto soma numa linha, e a volta resolve. A IA parada, o envio
+incerto e o teto do dia seguem ao WhatsApp, porque pedem uma decisão do Jean. Até o token da Issue (trava 86), o
+orquestrador lê o registro pela "Ler estado".
+
+```mermaid
+flowchart TD
+  A[um evento chega ao 30] --> B{"geral.avisos_de_negocio ligado e o evento é técnico?"}
+  B -- não --> C[o aviso de sempre: WhatsApp do Jean ou e-mail]
+  B -- sim --> D{é uma volta?}
+  D -- sim --> E[(resolve a linha aberta do mesmo problema)]
+  D -- não --> F[(soma na linha aberta do problema, ou abre uma)]
+  E --> G[nada sai ao Jean]
+  F --> G
+```
+
 ### 1.5 A API
 
 Os negócios falam com a Maria só pela API dela, de servidor para servidor, com uma chave por negócio; a marca vem da
@@ -303,6 +320,20 @@ Um exemplo inventado do aviso:
 resposta nova daquele assunto; ela volta a usar a anterior já publicada e abre o PR que volta o arquivo no git.
 Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta por assunto:** a nova substitui a antiga.
 
+**Como ficou no passo 5 (DEC-259):** o "precisa do Jean" que a IA marca numa conversa de negócio vira a escalada
+"pergunta", sem pausar o contato (a pessoa já ouviu que ela vai confirmar). O aviso leva a empresa, o primeiro nome e o
+final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
+diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
+saiu e vai à Maria como orientação, uma vez, com as conferências de sempre. O "pra todos" fica em
+`ml.respostas_oficiais`, esperando o PR automático (que, com o "desfaz a última", espera o token); preço, desconto e
+exceção ficam recusados.
+
+| Passo | Lê | Grava |
+| --- | --- | --- |
+| A IA marca "precisa do Jean" | a última frase da pessoa, a marca, o contato | a escalada "pergunta" (`ml.escaladas`), o diário |
+| O Jean responde pelo número | a escalada | a ordem que espera o "pode" (`ml.ordens_pendentes`) |
+| O "pode" | a ordem | a orientação, a fila sem a resposta dela, o "pra todos" (`ml.respostas_oficiais`) |
+
 ### 3.5 A mensagem que a revisora segurou
 
 ```mermaid
@@ -318,6 +349,12 @@ flowchart TD
 ```
 
 A espera curta é texto fixo e passa na revisora de código como qualquer mensagem.
+
+**Como ficou no passo 5 (DEC-259):** quando a Revisora ou a conferência de saída seguram a resposta numa conversa de
+negócio, a escalada "retida" guarda a frase da pessoa, o texto que ia sair e as regras que falharam, e o aviso mostra os
+três. No lugar da resposta sai a espera curta da lista fixa (formal na AVX), uma vez por dia por contato. O Jean
+responde como na pergunta ("libera a escalada N, e o que dizer"); para deixar, não responde. O texto dele vai à Maria
+como orientação e passa pelas conferências, em vez de sair copiado.
 
 ### 3.6 A retomada de quem parou no meio
 
@@ -514,8 +551,8 @@ e os 15% só saem das regras gravadas, nunca da conversa da Maria (trava 85).
 | Ação | Mensagens do Jean |
 | --- | --- |
 | Ligar ou desligar uma função | 2 (o pedido e o "pode") |
-| Responder à pergunta que ela não sabe | 2 (a resposta citando o aviso e o "pode") |
-| Responder à mensagem retida | 2 ("manda", o texto dele ou "deixa", e o "pode") |
+| Responder à pergunta que ela não sabe | 2 ("libera a escalada N, e a resposta", e o "pode"; DEC-259) |
+| Responder à mensagem retida | 2 ("libera a escalada N, e o que dizer", e o "pode"); para deixar, nenhuma |
 | Desfazer a última resposta oficial | 2 ("desfaz a última" citando o aviso, e o "pode") |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
 | Ver como está tudo | 1 ("painel") |

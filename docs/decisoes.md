@@ -4,7 +4,54 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-259**.
+Próximo número livre: **DEC-260**.
+
+## DEC-259 — Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano)
+
+05/12/2026. O passo 5 da seção 10 do [plano](planos/maria-funcionaria.md), no `sql/076` e nos workflows 21, 30 e 17.
+Tudo depende do touch point novo `geral.avisos_de_negocio`, construído e desligado (trava 87): desligado, os avisos, as
+respostas e as escaladas seguem como antes. A única coisa que vale já é o "liga" e o "desliga" de um touch point pelo
+WhatsApp do Jean, que é uma ordem nova e sempre espera o "pode".
+
+- **O registro técnico** (trava 83): com o touch point ligado, o 30 não manda ao WhatsApp do Jean a falha, a falha que
+  continua e a que voltou, a IA na reserva, o erro do Claude e a volta, a agenda sem ler, o vigia dos comandos e o
+  áudio sem o arquivo; a `ml.desviar_tecnico` grava cada um em `ml.registro_tecnico`, uma linha por problema aberto (o
+  mesmo workflow soma), e a volta resolve a linha. O número dela fora do ar continua indo por e-mail, e a IA parada, o
+  envio incerto e o teto do dia continuam no WhatsApp, porque pedem uma decisão dele. A "Ler estado" mostra o registro
+  aberto em "empresa". A Issue no `marialuisa-sistema` (trava 86) espera o token que só cria e comenta Issue.
+- **A pergunta ao Jean** (seção 7.4, trava 76): numa conversa de um negócio (não do papel 1), o "precisa do Jean" da IA
+  vira a escalada "pergunta", **sem pausar** o contato, com a última frase da pessoa limpa (sem e-mail nem número
+  longo). O aviso diz a empresa, o primeiro nome (ou o nome da empresa) e o final do número, a frase entre aspas marcada
+  como texto da pessoa, o que decidir e como responder: "libera a escalada N, e a resposta". Uma por contato: a que já
+  espera vale.
+- **A resposta retida** (seção 7.5, travas 64 e 76): quando a Revisora ou a conferência de saída seguram a resposta,
+  numa conversa de negócio, a escalada "retida" guarda a frase da pessoa, o texto que ia sair e as regras que falharam,
+  e o aviso mostra os três. No lugar da resposta, sai uma espera curta de uma lista fixa (no registro formal na AVX),
+  uma vez por dia por contato (`ml.espera_curta`); depois disso, nada sai.
+- **A resposta do Jean** (trava 77): na pergunta e na retida, o "libera a escalada N, ..." tira da fila a resposta dela
+  que ainda não saiu e vai à Maria como orientação, uma vez, para responder à mensagem da escalada, também fora das
+  missões da empresa (a `ml.supervisao`). A orientação passa pelas conferências de sempre.
+- **O "pra todos"** (travas 74 e 79): a resposta que começa com "pra todos" fica em `ml.respostas_oficiais`, esperando o
+  PR automático no arquivo padrão do negócio; o que fala de preço, desconto ou exceção fica recusado e vale só para
+  aquela pessoa. O 17 diz o alcance antes do "pode".
+- **O touch point pelo WhatsApp** (trava 29): "liga rxsync.retomada" ou "desliga ...", pelo nome fixo do painel; a
+  `ml.pedir_mudar_touch_point` confere tudo o que o 81 confere sem mudar nada e guarda a ordem, que espera o "pode";
+  depois dele, o 17 roda a mesma `ml.mudar_touch_point`.
+
+**Substitui em parte a DEC-039:** com o `geral.avisos_de_negocio` ligado, a falha não é mais avisada ao Jean; vai ao
+registro técnico.
+
+**O que ficou diferente do plano:**
+- A pergunta: o Jean responde pelo número da escalada ("libera a escalada N, ..."), como já faz nas escaladas
+  (DEC-227), e não citando a mensagem do aviso, porque o 17 não recebe a mensagem citada. Na pergunta, a pessoa já
+  recebe a resposta da IA dizendo que vai confirmar (a regra do conhecimento, DEC-258), e não um texto da lista fixa;
+  a lista fixa vale na resposta retida.
+- A resposta do Jean vai à Maria como orientação e sai escrita por ela, com as conferências de sempre (a Revisora e a
+  de saída), e não como o texto dele copiado.
+- A DEC-238 não muda: o plano a citava, mas a seção 6 mantém o teto do dia no WhatsApp do Jean, porque é dinheiro.
+- Ficam para depois, porque dependem do token do GitHub: o PR automático do "pra todos" (trava 79), o "desfaz a última"
+  e a Issue do registro técnico (trava 86). Até lá, o orquestrador lê o registro técnico e as respostas "pra todos"
+  pela "Ler estado".
 
 ## DEC-258 — O conhecimento de cada marca entra nas conversas, desligado (o passo 4 do plano)
 
