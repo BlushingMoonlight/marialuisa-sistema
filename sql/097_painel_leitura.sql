@@ -858,8 +858,9 @@ AS $fn$
              FROM ml.diario g
              WHERE g.em > now() - interval '1 hour' AND g.em <= now() AND ml.painel_conta_passo(g.operacao, g.de_quem)),
   papeis AS (SELECT unnest(ARRAY['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 'analista']) AS papel),
-  -- O teto cortado (a ml.verba): todos parados até voltar.
-  teto AS (SELECT v.cortada IS NOT NULL AS cortado FROM ml.verba v WHERE v.id),
+  -- O teto cortado (a ml.verba): todos parados até voltar. Só enquanto a conta ainda corta: depois da meia-noite ou do
+  -- teto mudado, o 06 já deixa chamar, e a TV não espera a volta de hora em hora do 05 (DEC-289).
+  teto AS (SELECT v.cortada IS NOT NULL AND (ml.verba_conta()->>'corta') IS NOT NULL AS cortado FROM ml.verba v WHERE v.id),
   -- O tipo de agora: o último passo de cada papel, nos últimos 2 minutos, que está na lista fixa.
   agora AS (SELECT p.papel, (SELECT x.tipo FROM (
               SELECT g.id, ml.painel_tipo(g.papel, g.operacao) AS tipo
