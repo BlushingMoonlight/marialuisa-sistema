@@ -1,22 +1,21 @@
 name: Vigiar o n8n
 
-# De 2 em 2 horas, das 7h às 21h de Brasília, todos os dias (DEC-269, ADR 0016; antes, de hora em hora, dia e noite):
-# lê todos os workflows vivos do n8n dela, desliga o que cair numa regra de perigo (scripts/regras_n8n.mjs) e fica vermelha quando algo no n8n difere do git (mudança fora do pipeline). A Action
-# vermelha faz o GitHub mandar e-mail ao Jean. Só desliga; nunca cria nem muda workflow.
+# De hora em hora, dia e noite (DEC-275, decisão do orquestrador; de 05/12, pela DEC-269, foi de 2 em 2 horas, das 7h
+# às 21h): lê todos os workflows vivos do n8n dela, desliga o que cair numa regra de perigo (scripts/regras_n8n.mjs) e
+# fica vermelha quando algo no n8n difere do git (mudança fora do pipeline). A Action vermelha faz o GitHub mandar
+# e-mail ao Jean. Só desliga; nunca cria nem muda workflow.
 # O agendamento só roda com a variável VIGIA_LIGADO = sim (Settings › Secrets and variables › Actions › Variables), que o
 # orquestrador cria depois de rodar o vigia à mão, logo após a primeira publicação, e ver os 00 a 03 "iguais" (DEC-075).
 # O "Run workflow" roda sempre.
-# Por que essa frequência (DEC-269): cada rodada leva uns 20 segundos, mas o GitHub cobra 1 minuto; de hora em hora, dia
-# e noite, eram 720 minutos por mês, e agora são 240. O que muda o n8n fora do pipeline é gente com acesso a ele (as
-# ferramentas de escrita do conector ficam desligadas, DEC-057), quase sempre de dia; a publicação já passa pelo
-# conferir_n8n.mjs antes, e a cópia das 6h, depois. O risco que cresce: uma mudança perigosa fica no ar até 2 horas de
-# dia (antes, 1) e até 10 horas de noite, das 21h às 7h; e o GitHub às vezes pula uma rodada (em 02 e 03/12, o vigia
-# de hora em hora rodou uma vez pelo agendamento, DEC-172): uma rodada pulada vira 4 horas de dia ou 12 ou mais à noite.
-# Para conferir na hora, o "Run workflow".
+# Por que essa frequência (DEC-275, ADR 0016): o vigia é a trava 26, a única que desliga sozinha o workflow perigoso
+# (DEC-054); uma mudança perigosa fica no ar até 1 hora, de dia ou de noite, e não até 10 horas à noite. Cada rodada
+# leva uns 20 segundos, e o GitHub cobra 1 minuto: são uns 720 minutos por mês (com a DEC-269, eram 240). O GitHub às
+# vezes pula uma rodada (em 02 e 03/12, o vigia rodou uma vez pelo agendamento, DEC-172): uma rodada pulada vira até
+# 2 horas. Para conferir na hora, o "Run workflow".
 on:
   schedule:
-    # 7h, 9h, 11h, 13h, 15h, 17h, 19h e 21h de Brasília (10h a 0h UTC).
-    - cron: '17 0,10,12,14,16,18,20,22 * * *'
+    # De hora em hora, aos 17 minutos, dia e noite.
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:

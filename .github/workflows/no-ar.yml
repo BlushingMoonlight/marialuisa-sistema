@@ -1,22 +1,21 @@
 name: Conferir se o n8n está no ar
 
-# De hora em hora, das 7h às 19h de segunda a sexta e das 7h às 12h no sábado (o horário dela e a hora antes, DEC-269;
-# antes, de meia em meia hora, das 7h às 21h, todos os dias, DEC-172): confere se o n8n dela e o banco dele estão
-# prontos e se o 20, o 21 e o 22 estão ligados (scripts/conferir_no_ar.mjs). Se não, fica vermelha, e o GitHub manda
-# e-mail ao Jean. Só lê; nunca liga, desliga nem muda nada. O agendamento do GitHub pode atrasar (a cópia das 6h já
-# rodou às 7h52): é um aviso, não um relógio. Durante uma publicação (o 20, o 21 ou o 22 sendo trocados), pode ficar
-# vermelha por um instante; se a rodada seguinte ficar verde, foi isso.
-# Por que essa frequência (DEC-269, ADR 0016): cada rodada leva uns 10 segundos, mas o GitHub cobra 1 minuto; eram 840
-# minutos por mês, e agora são uns 310. A rodada das 7h avisa antes de ela começar, às 8h. O risco que cresce: no
-# horário dela, uma queda é vista em até 1 hora (antes, meia hora); à noite, em até umas 12 horas (das 19h40 às 7h40) e,
-# no fim de semana, em até umas 43 horas (do sábado às 12h40 à segunda às 7h40); e o GitHub às vezes pula uma rodada.
-# Quem escrever com o n8n fora pode não ter a mensagem recebida; o 22 avisa o Jean da queda, com o começo e o fim, só
-# quando volta (DEC-172).
+# De meia em meia hora, das 7h às 21h de Brasília, todos os dias (DEC-275, decisão do orquestrador; de 05/12, pela
+# DEC-269, foi de hora em hora, no horário dela): confere se o n8n dela e o banco dele estão prontos e se o 20, o 21 e
+# o 22 estão ligados (scripts/conferir_no_ar.mjs). Se não, fica vermelha, e o GitHub manda e-mail ao Jean. Só lê;
+# nunca liga, desliga nem muda nada. O agendamento do GitHub pode atrasar (a cópia das 6h já rodou às 7h52): é um
+# aviso, não um relógio. Durante uma publicação (o 20, o 21 ou o 22 sendo trocados), pode ficar vermelha por um
+# instante; se a rodada seguinte ficar verde, foi isso.
+# Por que essa frequência (DEC-275, ADR 0016, item 6, uma exceção ao "no máximo de hora em hora" decidida pelo
+# orquestrador): com as marcas ligando a Maria aos sites (o lead novo, DEC-272, e as entradas dos negócios), uma queda
+# do n8n perde atendimento; ela é vista em até meia hora, das 7h às 21h, também no fim de semana. Cada rodada leva uns
+# 10 segundos, e o GitHub cobra 1 minuto: são uns 840 minutos por mês (com a DEC-269, uns 310). À noite, das 20h40 às
+# 7h10, uma queda só é vista na primeira rodada da manhã; quem escrever com o n8n fora pode não ter a mensagem
+# recebida, e o 22 avisa o Jean da queda, com o começo e o fim, só quando volta (DEC-172).
 on:
   schedule:
-    # Segunda a sexta, das 7h às 19h de Brasília (10h a 22h UTC); sábado, das 7h às 12h (10h a 15h UTC).
-    - cron: '40 10-22 * * 1-5'
-    - cron: '40 10-15 * * 6'
+    # Aos 10 e aos 40 minutos, das 7h10 às 20h40 de Brasília (10h a 23h UTC), todos os dias.
+    - cron: '10,40 10-23 * * *'
   workflow_dispatch:
 
 permissions:

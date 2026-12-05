@@ -1,4 +1,4 @@
-// Teste: as regras do GitHub Actions econômico (ADR 0016, DEC-269) em todas as Actions deste repositório. Todo job tem
+// Teste: as regras do GitHub Actions econômico (ADR 0016, DEC-269, DEC-275) em todas as Actions deste repositório. Todo job tem
 // limite de tempo; os workflows de PR cancelam a rodada velha do mesmo PR; a publicação e a cópia só enfileiram; o
 // Verificar roda em todo PR, sem paths; nenhuma rotina roda mais que de hora em hora, e cada uma diz no topo por que
 // tem aquela frequência; os testes completos do dia rodam na main e abrem a Issue da falha.
@@ -63,13 +63,15 @@ caso('nenhuma rotina mais que de hora em hora, e o motivo no topo', () => {
         const k = d + '-' + h; vezes.set(k, (vezes.get(k) || 0) + campo(mi, 0, 59).length);
       }
     }
-    for (const [k, v] of vezes) assert.ok(v <= 1, `${f}: ${v} rodadas na mesma hora (${k})`);
+    // A exceção do ADR 0016 (item 6), decidida pelo orquestrador (DEC-275): o "no ar" de meia em meia hora.
+    const maximo = f === 'no-ar.yml' ? 2 : 1;
+    for (const [k, v] of vezes) assert.ok(v <= maximo, `${f}: ${v} rodadas na mesma hora (${k})`);
     const topo = y.split('\non:\n')[0];
     assert.match(topo, /Por que essa frequência/, f + ' sem o motivo da frequência no topo');
   }
-  // Os horários da DEC-269 (se o Jean escolher outros no PR, mudam aqui e nas Actions).
-  assert.match(de('vigiar.yml'), /- cron: '17 0,10,12,14,16,18,20,22 \* \* \*'/);
-  assert.match(de('no-ar.yml'), /- cron: '40 10-22 \* \* 1-5'\n    - cron: '40 10-15 \* \* 6'/);
+  // Os horários da DEC-275 (a frequência decidida pelo orquestrador; mudam aqui e nas Actions, por PR).
+  assert.match(de('vigiar.yml'), /- cron: '17 \* \* \* \*'/);
+  assert.match(de('no-ar.yml'), /- cron: '10,40 10-23 \* \* \*'\n  workflow_dispatch:/);
 });
 
 caso('os testes do dia: na main, só com Merge, e a falha abre a Issue', () => {

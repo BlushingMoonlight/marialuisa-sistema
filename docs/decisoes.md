@@ -4,7 +4,22 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-275**.
+Próximo número livre: **DEC-276**.
+
+## DEC-275 — O vigia de hora em hora e o "no ar" de meia em meia hora
+
+05/12/2026. Decisão do orquestrador no PR #124, depois da DEC-269: a frequência das duas rotinas que protegem a Maria
+volta à de antes.
+
+- **O vigia** (trava 26) roda de hora em hora, dia e noite. É a única trava que desliga sozinha o workflow perigoso
+  (DEC-054): uma mudança perigosa fica no ar até 1 hora, e não até 10 horas à noite. Custa uns 720 minutos por mês.
+- **O "no ar"** roda de meia em meia hora, das 7h às 21h, todos os dias. Com as marcas ligando a Maria aos sites (o
+  lead novo, DEC-272, e as entradas dos negócios), uma queda do n8n perde atendimento. Custa uns 840 minutos por mês.
+  É a exceção ao "no máximo de hora em hora" do ADR 0016 (item 6), e o teste `testes/n8n/actions.mjs` só a aceita
+  nesta Action.
+- O motivo e o risco estão no topo de cada Action. O resto da DEC-269 continua.
+
+Substitui em parte a DEC-269 (a frequência do vigia e do "no ar"), que fica marcada.
 
 ## DEC-274 — A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela
 
@@ -146,6 +161,8 @@ abertura curta, link e Jean só com interesse, nunca negar ser IA) fica.
   quando a pessoa pergunta ou topa o teste).
 
 ## DEC-269 — O GitHub Actions econômico (ADR 0016)
+
+**Substituída em parte pela DEC-275:** a frequência do vigia e do "no ar".
 
 05/12/2026. Aplica o ADR 0016 do `saas-standards` neste repositório, com a frequência do vigia e do "no ar" decidida
 pelo Jean no PR. Cada rodada é cobrada em minutos inteiros: a de 10 segundos custa 1 minuto. As contas por mês usam as
@@ -1984,7 +2001,7 @@ continua de 9 segundos.
   minutos ou mais, o Jean recebe pelo 30 o aviso `fora_do_ar`, com o começo e o fim em Brasília, dizendo que nada
   saiu, que quem escreveu pode não ter chegado, e que a fila voltou a sair, uma de cada vez, espaçada como sempre.
 - **Uma conferência de fora:** a Action "Conferir se o n8n está no ar" (`scripts/conferir_no_ar.mjs`), de meia em
-  meia hora das 7h às 21h (a frequência: substituída pela DEC-269), lê o `/healthz/readiness` do n8n, a lista de workflows e se o 20, o 21 e o 22 estão
+  meia hora das 7h às 21h (a frequência: substituída pela DEC-269 e de volta pela DEC-275), lê o `/healthz/readiness` do n8n, a lista de workflows e se o 20, o 21 e o 22 estão
   ligados; se não, fica vermelha, e o GitHub manda e-mail ao Jean. Só lê. **Risco aceito:** o agendamento do GitHub
   atrasa e às vezes pula (em 02 e 03/12, o vigia de hora em hora rodou uma vez pelo agendamento, e a cópia das 6h
   rodou às 7h52); é um aviso a mais, não um relógio. O aviso de dentro (o do 22) chega sempre, mas só na volta.
@@ -4432,7 +4449,7 @@ o 18, num conector próprio (DEC-066), com 4 ferramentas (DEC-150).**
 com a escrita desligada (DEC-057, DEC-059):** pega a mudança pela tela do n8n e o dia em que a escrita for religada. Desligar
 sozinho o workflow perigoso foi aprovado pelo Jean (DEC-068).
 
-- Uma Action "Vigiar o n8n", de hora em hora (a frequência: substituída pela DEC-269), com a mesma `N8N_API_KEY` do "Publicar", lê os workflows vivos e roda
+- Uma Action "Vigiar o n8n", de hora em hora (a frequência: substituída pela DEC-269 e de volta pela DEC-275), com a mesma `N8N_API_KEY` do "Publicar", lê os workflows vivos e roda
   neles as regras do `conferir_n8n.mjs`.
 - **Ela só desliga** (despublica) workflow, nunca cria nem muda: é a exceção declarada ao "git é a única via de
   escrita" (ADR 0003), no sentido de parar o que é perigoso. Desliga na hora o workflow **novo, ou cuja versão viva
