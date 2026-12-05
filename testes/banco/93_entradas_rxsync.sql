@@ -26,7 +26,8 @@ BEGIN
           'origem', jsonb_build_object('canal', 'demonstracao', 'pagina', '/demonstracao/'),
           'consentimento', jsonb_build_object('whatsapp', true, 'texto_versao', 'v1', 'marcado_em', agora));
 
-  -- 1. Construídos e desligados; o touch point de cada entrada.
+  -- 1. Construídos; desde o sql/092 (DEC-281) eles nascem ligados, e o teste começa com os quatro desligados.
+  UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.ficha', 'rxsync.mini_teste', 'rxsync.demonstracao', 'rxsync.retomada');
   ASSERT (SELECT bool_and(construido AND NOT ligado) FROM ml.touch_points WHERE nome IN ('rxsync.ficha', 'rxsync.mini_teste', 'rxsync.demonstracao')), 'construídos e desligados';
   ASSERT (SELECT NOT construido FROM ml.touch_points WHERE nome = 'rxsync.chat'), 'o chat continua a construir';
   ASSERT ml.touch_point_da_retomada('rxsync', 'ficha.iniciada') = 'rxsync.ficha' AND ml.touch_point_da_retomada('rxsync', 'ficha.concluida') = 'rxsync.ficha'

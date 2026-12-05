@@ -13,6 +13,8 @@ DECLARE
   agora text := to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
   ev jsonb; ped jsonb;
 BEGIN
+  -- Desde o sql/092 (DEC-281), as entradas do RXSync e a retomada nascem ligadas; o teste começa com elas desligadas.
+  UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste', 'rxsync.retomada');
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('avx', chave_avx, '{eventos}', 'avx eventos');
   UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('negocio_avx', 'MANUAL DO NEGÓCIO INVENTADO', repeat('a', 40)),

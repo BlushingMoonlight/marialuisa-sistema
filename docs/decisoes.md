@@ -4,7 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-281**.
+Próximo número livre: **DEC-282**.
+
+## DEC-281 — O PR 12 liga as entradas do site do RXSync
+
+05/12/2026. Pedido do orquestrador: o PR 12 do plano `docs/planos/maria-funcionaria.md` liga as entradas que a DEC-276
+deixou prontas e desligadas, no mesmo par do PR 12 do `rxsync-sistema` (a DEC-260 de lá põe os 4 tipos de evento na
+lista do site). Ligar é do PR, não do Jean.
+
+- **Ligam pelo `sql/092`:** o `rxsync.ficha` (a ficha iniciada e a concluída, com as boas-vindas), o
+  `rxsync.demonstracao` (o pedido de demonstração), o `rxsync.mini_teste` (o teste ao vivo) e o `rxsync.retomada` (a 2ª
+  e a 3ª vez de cada entrada). Todas de uma vez, no lugar do "a ficha primeiro e as outras dois dias depois" do plano.
+- **A retomada liga junto:** a Política v28 do RXSync já diz "ela pode chamar você até 3 vezes, em até 5 dias", e o
+  Jean aceitou o risco de bloqueio do número dela nessa cadência (DEC-263 do `rxsync-sistema`). As travas da retomada
+  seguem (trava 75: para na mensagem da pessoa, na ficha concluída, no "pare", no prazo e com a retomada desligada).
+- **O `rxsync.chat` não liga:** ainda não foi construído (trava 87). Os casos das clínicas continuam desligados (DEC-266).
+- **O `rxsync.conhecimento` fica para depois**, no lugar de vir antes da ficha: ele só liga com o arquivo oficial
+  publicado pela Action "Publicar na Maria" do RXSync, que espera os segredos dela. Sem ele, as entradas escrevem pelo
+  manual de vendas e o do negócio (as boas-vindas, pelo de clientes), como a DEC-276 já previa; a `retomada_ligada` só
+  exige o conhecimento nos casos das clínicas.
+- **O registro** (`ml.touch_points_registro`) ganha uma linha por touch point ligado, de desligado para ligado; o
+  `mudado_por` continua `pr`, e é por ele que se sabe que foi o PR, e não o Jean.
+- **Nada sai sem a chave do RXSync** (`ml.marcas_chaves`) e a URL e a chave coladas do lado do RXSync: sem elas, nenhum
+  evento chega.
+- **O que o Jean já mudou fica:** o arquivo só liga o que está desligado e com o estado com que entrou (`mudado_por` =
+  `pr`); se ele ligou ou desligou algum pelo comando 81, a escolha dele vale, também ao rodar de novo. Desligar continua
+  sendo o "desliga rxsync.retomada" (ou o de cada entrada), pelo Projeto ou pela ordem pendente no WhatsApp.
+
+Substitui em parte a DEC-276 (o "desligadas até o Jean ligar" e a ordem de ligar).
 
 ## DEC-280 — A Analista: a conta da noite, uma mudança de dado por vez e a volta atrás
 
@@ -128,6 +155,8 @@ resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa
   caminho dele.
 
 ## DEC-276 — As entradas do site do RXSync, prontas e desligadas
+
+(Ligadas pelo PR 12, com a retomada: substituída em parte pela DEC-281.)
 
 05/12/2026. O passo do plano `docs/planos/maria-funcionaria.md` (seção 8.4) que o PR 12 do `rxsync-sistema` liga: a
 ficha (`ficha.iniciada` e `ficha.concluida`), o pedido de demonstração (`formulario.enviado`) e o mini teste
