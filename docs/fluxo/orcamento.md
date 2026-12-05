@@ -325,7 +325,8 @@ flowchart LR
 - A preferência vem do briefing e muda a qualquer hora pelo "mudar avisos" (DEC-028). Ela é lida por palavras fixas:
   "resumo" e a hora ("resumo às 18h"; sem hora, às 18h) pedem o resumo do dia, só com a contagem por estado; "não me
   avise" e "só no resumo" seguram quer fechar, precisa do Jean, mensagem depois do parecer e parecer pronto. Os de
-  trava vão sempre. Sem preferência, ela avisa na hora (DEC-088).
+  trava vão sempre. Sem preferência, ela avisa na hora (DEC-088). Com o resumo do dia ligado (DEC-262), o resumo por
+  missão para e o "só no resumo" não segura mais: só o "não me avise".
 - "Número caiu", "mensagem retida" e "teto de respostas" são travas, não preferência: avisam sempre (DEC-023,
   DEC-115).
 - "IA mudou" também avisa sempre, uma vez cada (DEC-069): os créditos acabaram e a OpenAI assumiu; os créditos voltaram

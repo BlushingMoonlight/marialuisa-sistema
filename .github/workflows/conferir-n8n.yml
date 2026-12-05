@@ -59,6 +59,8 @@ jobs:
         run: node testes/n8n/retomada.mjs
       - name: A troca do número (DEC-261)
         run: node testes/n8n/troca_do_numero.mjs
+      - name: Os resumos do dia e da semana (DEC-262)
+        run: node testes/n8n/resumos.mjs
       - name: Testar os sub-workflows ligados e a chamada à agenda
         run: node testes/n8n/chamados.mjs
       - name: Testar o aviso com o banco fora, o envio e o LID

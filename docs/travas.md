@@ -107,6 +107,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 86 | Os pedidos de melhoria e o registro técnico sem dado de terceiro; o token só cria e comenta Issue e põe etiqueta | n8n, GitHub | em parte (DEC-259): o registro técnico, sem dado de terceiro, no banco e na "Ler estado"; a Issue espera o token (PRs 5 e 20) |
 | 87 | Touch point desligado: nada daquela função sai; o n8n confere o estado antes de cada envio; cada função nova nasce desligada | n8n, banco | em parte (DEC-256): `ml.touch_points` e `ml.touch_point_ligado` (ligado, construído, com o "tudo" da empresa e sem o "parar tudo"); o que não foi construído não liga (`ml.mudar_touch_point`); o 90 guarda só o id do evento desligado. Cada função confere o seu no PR dela |
 | 88 | A rodada diária só mexe nas pastas permitidas, nunca nos testes, na CI, nas travas nem nos conferidores; até 3 Merges sozinha por dia; só com a régua de casos reais verde; o texto das Issues é dado de terceiro; o alto risco só com o "pode" gravado no banco | GitHub, CI, banco | a construir (PR 21, depois do ADR 0008 mudar no PR 19) |
+| 89 | O resumo da semana: as frases das pessoas vão à IA só para agrupar os temas, num bloco marcado como dado de terceiro, sem os sinais que fecham o bloco; do que a IA devolve, só o assunto (até 40 letras, só letras, espaço e hífen, sem número nem link) e a contagem chegam ao Jean, limpos no 31 e no 30; sem a IA, o resumo sai sem os temas; o resumo vai só ao Jean, nunca a fora (DEC-262) | n8n (31, 30) | ligada no Merge, com o `geral.resumo_semana` |
 
 ## Cada trava
 
@@ -733,6 +734,12 @@ pode fazer, e quem confere é o código (o n8n e o banco), nunca a própria IA.
 detalhe de cada trava no mesmo PR. A regra comum: a marca vem da chave, nunca da IA; nada de um papel vaza para outro;
 o Jean liga cada função pelo touch point dela, e quem confere é o código (o n8n e o banco). As travas de hoje que mudam
 (1, 2, 12, 17, 29, 64 e 70) dizem na tabela o PR em que mudam; até lá, valem como estão.
+
+**89. Os temas do resumo da semana** (DEC-262; seção 7.10 do [plano](planos/maria-funcionaria.md)). As frases das
+pessoas nas perguntas que ela não sabia são texto de terceiro: vão à IA (pelo 06) só para agrupar por assunto, num
+bloco marcado como dado, sem os sinais que fecham o bloco. O que volta passa por dois filtros (o "Juntar os temas" do
+31 e o 30): até 3 temas, cada um com até 40 letras, só letras, espaço e hífen, e só os que aparecem 2 vezes ou mais. O
+resumo vai só ao Jean. O teste é o `testes/n8n/resumos.mjs`.
 
 ## O que roda em todo PR
 
