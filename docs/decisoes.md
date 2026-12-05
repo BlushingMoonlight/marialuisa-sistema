@@ -4,7 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-250**.
+Próximo número livre: **DEC-251**.
+
+## DEC-250 — A cópia diária não para pela publicação que uma verde cobriu
+
+04/12/2026. O passo 0.1 do plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md), seção 13.2).
+- A publicação cancelada ou que falhou **não para a cópia** quando uma publicação que publicou (verde, não a pulada do
+  commit `[backup]`) veio depois dela: a verde publica o workflow que falta ou que tem um nó, uma ligação ou um valor
+  diferente no n8n, os manuais e os conjuntos de teste todos e os `sql/` que faltam.
+- **A exceção:** o que a publicação faz só pelo diff do próprio push, que a verde de depois não refaz: arquivar o
+  workflow cujo arquivo saiu de `n8n/` ou foi renomeado (DEC-114), trocar o caminho das linhas novas do
+  `n8n/trocar-caminho.txt` (DEC-071) e **publicar a chave tirada de um workflow** (um parâmetro ou uma configuração que
+  saiu: a verde compara "o arquivo cabe no n8n" e não vê o que saiu; o script lê o workflow mudado nos dois commits e
+  procura o caminho tirado dos parâmetros de cada nó que existe nos dois, pelo nome, e a chave tirada das configurações;
+  o nó, a ligação e a credencial tirados a verde vê, e não param a cópia). A cancelada ou falha cujo push mexeu nisso continua parando a cópia, até o Claude conferir e o Jean (ou o
+  orquestrador) rodar a cópia com "Copiar mesmo assim".
+- **Na dúvida, conta:** sem o commit de antes do push, com o GitHub sem responder, com mais de 300 arquivos no diff ou
+  com um workflow mudado que não deu para ler (acima de 1 MB).
+- A publicação que ainda não terminou para a cópia sempre, como antes. O "Run workflow" cancelado não tem diff e é
+  coberto pela verde.
+- Pela regra dos avisos (DEC-247), a cópia parada é técnica: a Action vermelha é o registro, e nada vai ao WhatsApp do
+  Jean.
+- O teste é o `testes/n8n/copia.mjs`, com o caso de 04/12 (as canceladas dos Merges encadeados).
 
 ## DEC-249 — O "parou de usar" e o programa de indicação do RXSync entram no plano
 

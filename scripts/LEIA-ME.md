@@ -51,5 +51,5 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | `n8n_00.mjs` | Fala com o 00 e o 03: o `DEPLOY_TOKEN` e a prova do GitHub (OIDC) | Usado pelos dois acima |
 | `n8n_api.mjs` | A API do n8n, os nomes que viram códigos, a ordem de publicação, a comparação com o vivo e o marcador dos caminhos | Usado pelos de publicação, cópia e vigia |
 | `backup_n8n.mjs` | Copia todos os workflows do n8n para `n8n/`, com o caminho dos gatilhos trocado pelo marcador e os workflows chamados e o de erro de volta pelo nome; não muda o "ligado" de arquivo que já existe e não apaga arquivo (DEC-144) | Action "Cópia diária do n8n" |
-| `conferir_publicacao.mjs` | Antes da cópia: para se alguma publicação desde a última cópia não ficou verde | Action "Cópia diária do n8n" |
+| `conferir_publicacao.mjs` | Antes da cópia: para se alguma publicação desde a última cópia não terminou, ou não ficou verde sem uma verde depois; a coberta por uma verde ainda para se o push dela arquivou ou renomeou um workflow, trocou um caminho ou tirou um parâmetro ou uma configuração de um workflow (DEC-250) | Action "Cópia diária do n8n" |
 | `testar_banco.sh` | Monta um Postgres de teste igual ao passo 1.1, aplica os `sql/` duas vezes e roda `testes/banco/` | Action "Testar o banco" e no computador |
