@@ -5,6 +5,8 @@ name: Testar o banco
 # (DEC-040). O mesmo roda no computador: scripts/testar_banco.sh.
 on:
   pull_request:
+    # ADR 0016, item 13: "ready_for_review" roda quando o rascunho fica pronto; "edited", só com a base nova (o if do job).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
     paths:
       - 'sql/**'
       - 'testes/banco/**'
@@ -23,6 +25,13 @@ concurrency:
 
 jobs:
   testar:
+    # ADR 0016, item 13: numa pilha de PRs, só o topo roda o pesado. Só o PR com base na main e fora de rascunho (o
+    # meio da pilha abre como rascunho); o "edited" só conta quando a base muda (o Merge de baixo muda a base de cima
+    # para a main). O "Run workflow" roda sempre.
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false
+          && (github.event.action != 'edited' || github.event.changes.base != null))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
