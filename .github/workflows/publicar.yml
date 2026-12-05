@@ -16,10 +16,12 @@ on:
         default: false
 
 # Só lê o repositório: a publicação fala com o n8n e com o banco pelos segredos, nunca escreve no GitHub.
+# actions: read só deixa ler a lista das publicações, para achar a última verde (o "antes", DEC-278).
 # id-token: write só deixa a Action pedir ao GitHub a prova (token OIDC) de que ela roda na main; o 00 e o 03 só aceitam
 # o pedido com essa prova, sempre (DEC-037). Não dá nenhum acesso ao repositório.
 permissions:
   contents: read
+  actions: read
   id-token: write
 
 concurrency:
@@ -50,15 +52,23 @@ jobs:
           node-version: 22
       - name: Conferir arquivos
         run: node scripts/conferir_n8n.mjs
-      # Os workflows mudados neste push: entram sempre (é o que pega um parâmetro tirado do arquivo).
+      # Os workflows mudados desde a última publicação verde por push (DEC-278), e não só neste push: a fila guarda uma
+      # execução esperando, e a mais nova cancela a que espera; contando da última verde, nada do push cancelado se perde.
+      # Entram sempre (é o que pega um parâmetro tirado do arquivo).
       - name: Listar workflows mudados no push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          ANTES="${{ github.event.before }}"
+          : > /tmp/antes.txt
+          if [ "${{ github.event_name }}" = "push" ]; then
+            node scripts/antes_da_publicacao.mjs /tmp/antes.txt "${{ github.event.before }}"
+          fi
+          ANTES="$(cat /tmp/antes.txt)"
           if [ -n "$ANTES" ] && ! echo "$ANTES" | grep -qE '^0+$' && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
             git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt
             git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- manuais/ testes/papeis/ > /tmp/manuais.txt
             # O PR que pede caminho novo para um gatilho acrescenta o nome dele ao n8n/trocar-caminho.txt (DEC-071): valem
-            # só as linhas acrescentadas neste push, nunca as antigas.
+            # só as linhas acrescentadas desde a última verde, nunca as antigas.
             git diff -U0 "$ANTES" "${{ github.sha }}" -- n8n/trocar-caminho.txt | grep '^+[^+]' | sed 's/^+//' > /tmp/trocar.txt || true
           else
             # Sem o commit de antes (o "Run workflow", ou um push que chegou sem ele): não dá para saber o que mudou. Os
@@ -80,9 +90,9 @@ jobs:
       # manual fica para trás (o "Run workflow" sem o commit de antes, um push cancelado na fila).
       - name: 4. Publicar os manuais (o 03)
         run: node scripts/publicar_manuais.mjs --todos
-      # O workflow cujo arquivo saiu da pasta n8n/ neste push é desligado e arquivado no n8n (DEC-114): só o do arquivo
+      # O workflow cujo arquivo saiu da pasta n8n/ desde a última verde é desligado e arquivado no n8n (DEC-114, DEC-278): só o do arquivo
       # apagado (pelo id ou, sem id, pelo nome único), nunca o 00 nem o 01 nem um que ainda é chamado. Vem depois do
       # passo 3, quando quem o chamava já foi publicado sem ele.
       - name: 5. Arquivar no n8n os workflows que saíram do repositório
         if: ${{ github.event_name == 'push' }}
-        run: node scripts/despublicar_n8n.mjs "${{ github.event.before }}" "${{ github.sha }}"
+        run: node scripts/despublicar_n8n.mjs "$(cat /tmp/antes.txt)" "${{ github.sha }}"

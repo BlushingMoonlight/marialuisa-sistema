@@ -89,6 +89,22 @@ await caso('o arquivo que não deu para ler conta', async () => {
 await caso('o workflow renomeado também conta (a publicação arquiva o nome velho)', () => {
   assert.equal(mexeuNoQueSoElaFaz([{ filename: 'n8n/21 - Teste - Novo.json', previous_filename: 'n8n/21 - Teste - Velho.json', status: 'renamed', additions: 0 }]), true);
 });
+await caso('a verde que já conta da última verde (DEC-278) cobre a cancelada, mesmo a que apagou um workflow', async () => {
+  const l = [ex(1, 1, 'success'), ex(2, 2, 'cancelled'), ex(3, 3, 'failure'), ex(4, 4, 'success')];
+  const apagou = async () => [{ filename: 'n8n/42 - Teste - Saiu.json', status: 'removed', additions: 0 }];
+  const vistas = [];
+  const conta = async v => { vistas.push(v.id); return v.id === 4; };
+  assert.deepEqual(travas(l, DESDE, await cobertasPorVerde(l, DESDE, apagou, lerSoValor, conta)), []);
+  assert.deepEqual([...new Set(vistas)], [4], 'olha a primeira verde por push depois da ruim');
+  // A verde antiga (sem o script) não cobre pelo atalho: o diff ainda manda.
+  assert.deepEqual(ids(travas(l, DESDE, await cobertasPorVerde(l, DESDE, apagou, lerSoValor, async () => false))), [2, 3]);
+  // Só a primeira verde por push depois da ruim vale: o "Run workflow" verde não.
+  const l2 = [ex(1, 1, 'success'), ex(2, 2, 'cancelled'), ex(3, 3, 'success', { event: 'workflow_dispatch' }), ex(4, 4, 'success')];
+  const vistas2 = []; await cobertasPorVerde(l2, DESDE, apagou, lerSoValor, async v => { vistas2.push(v.id); return true; });
+  assert.deepEqual(vistas2, [4]);
+  // A pergunta que falha olha o diff, como antes.
+  assert.deepEqual(ids(travas(l, DESDE, await cobertasPorVerde(l, DESDE, apagou, lerSoValor, async () => { throw new Error('HTTP 500'); }))), [2, 3]);
+});
 await caso('só a publicação que publicou cobre: a pulada (o commit [backup]) não', async () => {
   const l = [ANTES, ex(1, 1, 'cancelled'), ex(2, 2, 'skipped')];
   assert.deepEqual(aConferir(l, DESDE), []);
