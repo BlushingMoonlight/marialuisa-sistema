@@ -4,7 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-282**.
+Próximo número livre: **DEC-283**.
+
+## DEC-282 — O painel de TV: a leitura e a entrada da TV, desligadas
+
+05/12/2026. O PR 10 da seção 11 do `docs/fluxo/empresa.md`, pedido do orquestrador. Constrói o lado do servidor do
+fluxo da DEC-281 (`docs/fluxo/painel.md`), nas travas 70 e 94.
+
+- **Uma porta só** (sql/092, `ml.painel_pedido`): pedir o código, entrar, renovar e ler. O n8n (o 84, "Empresa - Painel
+  de TV") faz o SHA-256 do que chega, e o banco guarda só o SHA-256; o que o banco sorteia (o código, a sessão, a
+  lembrança) sai uma vez só. O código vai só ao número do Jean, pelo 25, e nunca volta à página.
+- **Os limites** (trava 94): 1 código por minuto, 3 por hora e 10 por dia, um novo anula o de antes, 10 minutos, uma
+  vez, 5 erros; a sessão de 12 horas; a lembrança que muda a cada uso, 30 dias sem uso e 90 no máximo, e a de antes
+  vale 2 minutos (a resposta que se perdeu) e, depois, encerra o aparelho; um aparelho por vez. Um pedido por vez, na
+  trava do banco.
+- **Os números** (`ml.painel_numeros`, trava 70): o que espera o Jean (as conversas escaladas, os lotes, o plano a
+  decidir, as frentes freadas), a cerca e os 6 papéis (hoje e a última hora), os 4 números de cada negócio e a verba
+  em reais inteiros. Nada que não seja número, menos a hora, o estado da cerca e o nome curto da marca.
+- **O "parar tudo" não apaga a TV:** a porta olha só o `geral.painel` ligado e construído, porque a TV só mostra (e
+  mostra a empresa parada). A leitura não grava nada; a limpeza do que venceu fica nos outros passos.
+- **Desligado** até a página: o `geral.painel` entra "a construir" e só liga pelo 81 depois do PR da página (Q-133).
+  Até lá, o 84 entra com a credencial do banco de sempre, só com a porta (o teste confere); o PR da página troca para
+  o usuário `ml_painel`, que executa só a porta e os totais, e diz a origem aceita.
+
 
 ## DEC-281 — O painel de TV: o fluxo, a pesquisa e o protótipo antes da página
 

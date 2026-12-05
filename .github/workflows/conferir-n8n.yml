@@ -181,6 +181,8 @@ jobs:
         run: node testes/n8n/trocar_modelo.mjs
       - name: Testar a Analista (83, 80 e 30)
         run: node testes/n8n/analista.mjs
+      - name: O painel de TV (o 84)
+        run: node testes/n8n/painel.mjs
       - name: Conferir as regras e o esquema dos conjuntos de teste (os mesmos dos workflows)
         run: node scripts/conjuntos_regras.mjs --conferir
       - name: As regras do GitHub Actions econômico (ADR 0016, DEC-269)

@@ -1,0 +1,284 @@
+{
+  "name": "84 - Empresa - Painel de TV",
+  "active": true,
+  "nodes": [
+    {
+      "id": "b319caea-8f26-5757-b5e7-18eba7eb048e",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 380,
+        "content": "## Painel de TV (a porta)\n\n`POST`, no caminho guardado (DEC-071), chamado pela página do `marialuisa-painel` (DEC-281, DEC-282; travas 70 e 94). A origem aceita entra no PR da página.\n\n- `{\"acao\": \"codigo\"}`: o banco sorteia 6 dígitos, e eles vão **só ao WhatsApp do Jean**, pelo 25; a página recebe só \"ok\".\n- `{\"acao\": \"entrar\", \"codigo\": \"...\"}`, `{\"acao\": \"renovar\", \"lembranca\": \"...\"}` e `{\"acao\": \"ler\", \"sessao\": \"...\"}`.\n- O n8n faz o SHA-256 do que chega; tudo passa pela `ml.painel_pedido`. Sem o `geral.painel`, tudo responde \"desligado\".\n- A leitura devolve **só números**. As execuções não guardam nada. **Nunca MCP.**"
+      }
+    },
+    {
+      "id": "8bb029e7-3406-5f6a-9529-d223953cd453",
+      "name": "Receber o pedido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {},
+        "responseMode": "responseNode"
+      },
+      "webhookId": "637eb482-5ed2-5270-a766-a3fa356626b9"
+    },
+    {
+      "id": "826ecc4e-9623-58bb-97f3-0980f9a0a3d3",
+      "name": "Conferir o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido da página do painel de TV (DEC-282, trava 94). Aqui só o que precisa do servidor: o SHA-256 do que chega\n// (o código, a lembrança ou a sessão nunca chegam ao banco em texto). Quem decide tudo (o touch point, os limites, se\n// confere) é o banco, pela ml.painel_pedido.\nconst crypto = require('crypto');\nconst j0 = $input.first().json || {};\nconst b = j0.body && typeof j0.body === 'object' ? j0.body : {};\nconst acao = ['codigo', 'entrar', 'renovar', 'ler'].includes(b.acao) ? b.acao : 'nenhuma';\nconst sha = s => crypto.createHash('sha256').update(String(s), 'utf8').digest('hex');\nlet valor = '';\nif (acao === 'entrar' && typeof b.codigo === 'string' && /^[0-9]{6}$/.test(b.codigo.trim())) valor = b.codigo.trim();\nif (acao === 'renovar' && typeof b.lembranca === 'string' && /^[0-9a-f]{64}$/.test(b.lembranca)) valor = b.lembranca;\nif (acao === 'ler' && typeof b.sessao === 'string' && /^[0-9a-f]{64}$/.test(b.sessao)) valor = b.sessao;\n// Sem o valor certo, vai um hash que nunca confere (o banco conta o erro do código como qualquer outro).\nconst hash = acao === 'codigo' ? '' : sha(valor || 'nada');\nreturn [{ json: { acao, hash } }];\n"
+      }
+    },
+    {
+      "id": "41890a2f-9f5c-53a4-acf0-a77023cf9846",
+      "name": "Atender o painel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.painel_pedido($1, NULLIF($2, '')) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.acao, $json.hash ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "6dfd06e2-e720-5a2e-9c65-a8b0f24f7b5d",
+      "name": "Mandar ao Jean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "935204b5-d8f6-52f9-83ce-8f77728b9120",
+              "leftValue": "={{ typeof ($json.r || {}).codigo === 'string' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "96c20c6b-3107-5b32-a348-a4228bcb5f92",
+      "name": "Mandar ao Jean (25)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        -100
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:25 - Conversas - Falar com a Evolution",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "={{ 'enviar_texto' }}",
+            "lado": "={{ 'ativa' }}",
+            "corpo": "={{ JSON.stringify({ number: $env.ML_JEAN_WHATSAPP, text: 'O código para a TV entrar no painel é ' + $('Atender o painel').first().json.r.codigo + '. Ele vale 10 minutos.' }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "lado",
+              "displayName": "lado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "corpo",
+              "displayName": "corpo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "81b83918-fb10-5901-9cc3-5c61633e531d",
+      "name": "Montar a resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// A resposta à página: o código nunca volta (ele foi só ao WhatsApp do Jean). Se o WhatsApp falhou, a página ouve\n// \"espere\", como no limite, e o Jean pede de novo depois.\nconst r = Object.assign({}, ($('Atender o painel').first().json || {}).r || { ok: false, motivo: 'nao_confere' });\nconst mandou = typeof r.codigo === 'string';\ndelete r.codigo;\nif (mandou) {\n  let falhou = true;\n  try { const x = $('Mandar ao Jean (25)').first().json || {}; falhou = x.evolucao_falhou === true || !!x.error; } catch (e) { falhou = true; }\n  if (falhou) return [{ json: { ok: false, motivo: 'espere' } }];\n}\nreturn [{ json: r }];\n"
+      }
+    },
+    {
+      "id": "780a7e5a-3f6f-5da8-b203-9df8ce248ca2",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Receber o pedido": {
+      "main": [
+        [
+          {
+            "node": "Conferir o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o pedido": {
+      "main": [
+        [
+          {
+            "node": "Atender o painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atender o painel": {
+      "main": [
+        [
+          {
+            "node": "Mandar ao Jean?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar ao Jean?": {
+      "main": [
+        [
+          {
+            "node": "Mandar ao Jean (25)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar ao Jean (25)": {
+      "main": [
+        [
+          {
+            "node": "Montar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar a resposta": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}
