@@ -750,8 +750,10 @@ resumo vai só ao Jean. O teste é o `testes/n8n/resumos.mjs`.
 O manual pede que dado de saúde ou muito pessoal não vá para o CRM, e o banco garante: a mesma lista de palavras da nota
 do CRM (`ml.nota_sensivel`, trava 53) vale para a dor e as objeções da ficha de passagem, que não são gravadas, e para o
 assunto do recado, que vira "um assunto pessoal, que fica só na conversa". O Jean lê a conversa, se precisar. A lista
-pega também palavras de família ("esposa", "filho"): uma dor de negócio que cite uma delas fica como "não sei" na
-ficha, o que é melhor que gravar o que não devia. O teste é o `testes/banco/88_ficha_sem_dado_sensivel.sql`.
+pega também palavras de família ("esposa", "filho"), de especialidade e de lugar de saúde ("psiquiatria", "terapia",
+"cirurgia", "hospital", "remédio") e começos como "politic" e "internac" (a "política de cancelamento", os "clientes
+internacionais"): uma dor de negócio que cite uma delas fica fora da ficha, e o aviso diz que ela "fica só na
+conversa", o que é melhor que gravar o que não devia. O recado vale para a secretária inteira, não só para a venda. O teste é o `testes/banco/88_ficha_sem_dado_sensivel.sql`.
 
 ## O que roda em todo PR
 

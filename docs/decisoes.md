@@ -28,7 +28,7 @@ abertura curta, link e Jean só com interesse, nunca negar ser IA) fica.
 - **Onde ficou:** `manuais/vendas.md`, `manuais/negocio_rxsync.md`, `manuais/papeis/maria.md`, o roteiro do nicho em
   `manuais/projeto.md`, as regras do "Montar o pedido" do workflow 21 e os casos `maria-08` a `maria-22`. As regras do
   caderno valem só nas conversas de venda (a prospecção, os papéis 2 e 3 das marcas e a secretária com quem chegou para
-  uma marca), nunca no orçamento, na secretária comum nem com quem já é cliente.
+  uma marca), nunca no orçamento, na secretária comum nem na retomada de quem já é cliente.
 - **O próximo passo, por marca:** na RXSync, depois do sinal de interesse, o teste de 7 dias (o link quando a pessoa
   topa ou pede), e a conversa com o Jean para quem pede ou para os casos do manual do negócio; na AVX, sempre a
   conversa com o Jean (DEC-213).
@@ -2449,6 +2449,9 @@ guarda de uma pessoa ([fluxo/esquecer.md](fluxo/esquecer.md)).
 - Os testes `37_esquecer.sql` e `testes/n8n/esquecer.mjs` conferem; o teste 33 da etapa 6 é o do Jean.
 
 ## DEC-141 — Quem chega por indicação, na secretária
+
+**Substituída em parte pela DEC-270:** na RXSync, o próximo passo depois do interesse é o teste de 7 dias; o Jean, para quem
+pede.
 
 02/12/2026. Pedido do Jean. Na secretária, quem escreve dizendo que foi indicado por alguém é atendido assim:
 

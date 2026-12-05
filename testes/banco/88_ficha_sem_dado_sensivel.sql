@@ -17,7 +17,8 @@ BEGIN
                        'o marido acha caro', 'terça às 10h, por vídeo');
   ASSERT r->>'aviso' = 'ficha_de_passagem', 'a ficha não avisou: ' || COALESCE(r::text, 'nulo');
   ASSERT r->>'detalhe' NOT ILIKE '%câncer%' AND r->>'detalhe' NOT ILIKE '%marido%', 'o dado sensível foi no aviso: ' || (r->>'detalhe');
-  ASSERT r->>'detalhe' LIKE 'a dor, não sei.%' AND r->>'detalhe' LIKE '%As objeções, nenhuma.%', 'o aviso sem o "não sei": ' || (r->>'detalhe');
+  ASSERT r->>'detalhe' LIKE 'a dor, fica só na conversa.%' AND r->>'detalhe' LIKE '%As objeções, ficam só na conversa.%',
+    'o aviso não diz que ficou na conversa: ' || (r->>'detalhe');
   ASSERT (SELECT dor IS NULL AND objecoes IS NULL AND orcamento = 'até 400 por mês' FROM ml.fichas_passagem WHERE contato_id = k),
          'a ficha gravou o dado sensível ou perdeu o resto';
   -- Atualizar a mesma ficha com outra dor sensível não a grava; a dor de negócio, sim.
@@ -36,6 +37,9 @@ BEGIN
   r := ml.gravar_recado(q, 'Fulano Exemplo', 'O pai dele faleceu e quer remarcar a visita', 'false');
   ASSERT r->>'aviso' = 'recado' AND r->>'detalhe' NOT ILIKE '%faleceu%', 'o recado levou o dado sensível: ' || COALESCE(r::text, 'nulo');
   ASSERT (SELECT assunto FROM ml.recados WHERE contato_id = q) = 'um assunto pessoal, que fica só na conversa', 'o recado gravou o dado sensível';
+  -- Outro recado pessoal no mesmo dia, depois dos 30 minutos: também avisa, mesmo com o mesmo texto gravado.
+  UPDATE ml.recados SET criado_em = now() - interval '40 minutes' WHERE contato_id = q;
+  ASSERT ml.gravar_recado(q, NULL, 'A esposa dele está internada', 'false')->>'aviso' = 'recado', 'o segundo recado pessoal sumiu';
   UPDATE ml.recados SET criado_em = now() - interval '2 days' WHERE contato_id = q;
   r := ml.gravar_recado(q, NULL, 'Quer um orçamento de automação para a sala', 'false');
   ASSERT r->>'detalhe' LIKE '%Quer um orçamento de automação para a sala', 'o recado de negócio mudou: ' || COALESCE(r::text, 'nulo');

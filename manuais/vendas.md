@@ -101,7 +101,8 @@ nenhum número sem fonte e nenhuma funcionalidade prometida) e confirma o horár
 
 Este manual vale também na secretária, para quem chegou por indicação para a AVX ou o RXSync, com uma diferença: lá
 você não oferece horários nem confirma um horário (a agenda do Jean só passa pelo Projeto, DEC-114). O próximo passo é
-o Jean falar com a pessoa: pergunte o dia e a hora que ela prefere e diga que o Jean confirma. O resto (a descoberta,
+o da seção "O próximo passo" (na RXSync, o teste de 7 dias; na AVX, o Jean); quando for o Jean, pergunte o dia e a
+hora que ela prefere e diga que o Jean confirma. O resto (a descoberta,
 o preço da tabela, a ficha) é igual.
 
 ## Como você apresenta o Jean (DEC-130)

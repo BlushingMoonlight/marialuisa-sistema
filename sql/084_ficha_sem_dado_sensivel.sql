@@ -4,7 +4,7 @@
 -- Quem usa: o workflow 21 ("Gravar a resposta", pela ml.gravar_ficha e pela ml.gravar_recado).
 -- Pode rodar de novo: sim (CREATE OR REPLACE).
 -- O que é: a mesma lista de palavras da nota do CRM (ml.nota_sensivel, trava 53) passa a valer para o que a IA anota da
---   conversa: a dor e as objeções da ficha com uma delas não são gravadas (o aviso diz "não sei" e "nenhuma"), e o
+--   conversa: a dor e as objeções da ficha com uma delas não são gravadas (o aviso diz que ficam só na conversa), e o
 --   assunto do recado com uma delas vira "um assunto pessoal, que fica só na conversa". O Jean lê a conversa pela
 --   "Ler conversa", se precisar. O orçamento, quem decide e o próximo passo não mudam.
 -- Apaga dado: não.
@@ -25,14 +25,19 @@ DECLARE
   mi ml.missoes;
   t  text[];
   v_id bigint;
+  v_sd boolean;
+  v_so boolean;
 BEGIN
   t := ARRAY(SELECT NULLIF(left(btrim(regexp_replace(COALESCE(x, ''), '\s+', ' ', 'g')), 200), '')
              FROM unnest(ARRAY[p_dor, p_orcamento, p_quem_decide, p_objecoes, p_proximo_passo]) WITH ORDINALITY u(x, o) ORDER BY o);
   IF p_contato IS NULL OR p_estado IS DISTINCT FROM 'lead' OR t[5] IS NULL THEN RETURN NULL; END IF;
   -- Saúde e vida pessoal ficam fora da ficha (DEC-270, L-013, trava 90): a dor e as objeções com uma palavra da lista
   -- da trava 53 não são gravadas nem vão no aviso; o Jean lê a conversa, se precisar.
-  IF ml.nota_sensivel(t[1]) THEN t[1] := NULL; END IF;
-  IF ml.nota_sensivel(t[4]) THEN t[4] := NULL; END IF;
+  -- No aviso, o que ficou de fora diz "fica só na conversa", e não "não sei".
+  v_sd := ml.nota_sensivel(t[1]);
+  v_so := ml.nota_sensivel(t[4]);
+  IF v_sd THEN t[1] := NULL; END IF;
+  IF v_so THEN t[4] := NULL; END IF;
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
   -- Na prospecção, e na secretária para quem chegou por indicação para a AVX ou o RXSync (DEC-141).
@@ -54,14 +59,14 @@ BEGIN
       quem_decide = COALESCE(t[3], quem_decide), objecoes = COALESCE(t[4], objecoes), proximo_passo = t[5] WHERE id = v_id;
     SELECT ARRAY[f.dor, f.orcamento, f.quem_decide, f.objecoes, t[5]] INTO t FROM ml.fichas_passagem f WHERE f.id = v_id;
     RETURN jsonb_build_object('aviso', CASE WHEN mi.papel = 'secretaria' THEN 'ficha_secretaria' ELSE 'ficha_de_passagem' END, 'missao_id', mi.id, 'detalhe',
-      'o horário mudou. A dor, ' || COALESCE(t[1], 'não sei') || '. O orçamento, ' || COALESCE(t[2], 'não sei') || '. Quem decide, '
-      || COALESCE(t[3], 'não sei') || '. As objeções, ' || COALESCE(t[4], 'nenhuma') || '. O próximo passo, ' || t[5]);
+      'o horário mudou. A dor, ' || COALESCE(t[1], CASE WHEN v_sd THEN 'fica só na conversa' ELSE 'não sei' END) || '. O orçamento, ' || COALESCE(t[2], 'não sei') || '. Quem decide, '
+      || COALESCE(t[3], 'não sei') || '. As objeções, ' || COALESCE(t[4], CASE WHEN v_so THEN 'ficam só na conversa' ELSE 'nenhuma' END) || '. O próximo passo, ' || t[5]);
   END IF;
   INSERT INTO ml.fichas_passagem (missao_id, contato_id, dor, orcamento, quem_decide, objecoes, proximo_passo)
   VALUES (mi.id, k.id, t[1], t[2], t[3], t[4], t[5]);
   RETURN jsonb_build_object('aviso', CASE WHEN mi.papel = 'secretaria' THEN 'ficha_secretaria' ELSE 'ficha_de_passagem' END, 'missao_id', mi.id, 'detalhe',
-    'a dor, ' || COALESCE(t[1], 'não sei') || '. O orçamento, ' || COALESCE(t[2], 'não sei') || '. Quem decide, '
-    || COALESCE(t[3], 'não sei') || '. As objeções, ' || COALESCE(t[4], 'nenhuma') || '. O próximo passo, ' || t[5]);
+    'a dor, ' || COALESCE(t[1], CASE WHEN v_sd THEN 'fica só na conversa' ELSE 'não sei' END) || '. O orçamento, ' || COALESCE(t[2], 'não sei') || '. Quem decide, '
+    || COALESCE(t[3], 'não sei') || '. As objeções, ' || COALESCE(t[4], CASE WHEN v_so THEN 'ficam só na conversa' ELSE 'nenhuma' END) || '. O próximo passo, ' || t[5]);
 END
 $fn$;
 COMMENT ON FUNCTION ml.gravar_ficha(bigint, text, text, text, text, text, text) IS 'Workflow 21: a ficha de passagem quando o lead aceita um horário (na prospecção, na indicação e no acompanhamento), com a reunião marcada no CRM (DEC-137, DEC-141, DEC-184); a dor e as objeções com dado de saúde ou de vida pessoal não são gravadas (DEC-270, trava 90).';
@@ -79,14 +84,18 @@ DECLARE
   v_assunto text := NULLIF(left(btrim(regexp_replace(COALESCE(p_assunto, ''), '\s+', ' ', 'g')), 200), '');
   v_nome    text := NULLIF(left(btrim(regexp_replace(COALESCE(p_nome, ''), '\s+', ' ', 'g')), 80), '');
   v_urg     boolean := lower(btrim(COALESCE(p_urgente, ''))) IN ('true', 'sim');
+  v_sens    boolean;
 BEGIN
   IF p_contato IS NULL OR v_assunto IS NULL THEN RETURN NULL; END IF;
   -- Saúde e vida pessoal ficam fora do recado gravado (DEC-270, L-013, trava 90): o assunto com uma palavra da lista
   -- da trava 53 vira só "um assunto pessoal", e o Jean lê a conversa para saber o resto.
-  IF ml.nota_sensivel(v_assunto) THEN v_assunto := 'um assunto pessoal, que fica só na conversa'; END IF;
+  -- Dois recados pessoais diferentes ficam com o mesmo texto: a regra do "mesmo assunto em 24 horas" não vale para eles,
+  -- e o segundo também avisa o Jean.
+  v_sens := ml.nota_sensivel(v_assunto);
+  IF v_sens THEN v_assunto := 'um assunto pessoal, que fica só na conversa'; END IF;
   -- O mesmo assunto do último recado do contato, nas últimas 24 horas (a IA repetiu o que já anotou): nada de novo,
   -- a não ser que ele tenha virado urgente.
-  IF EXISTS (SELECT 1 FROM (SELECT * FROM ml.recados r WHERE r.contato_id = p_contato ORDER BY r.id DESC LIMIT 1) u
+  IF NOT v_sens AND EXISTS (SELECT 1 FROM (SELECT * FROM ml.recados r WHERE r.contato_id = p_contato ORDER BY r.id DESC LIMIT 1) u
              WHERE lower(u.assunto) = lower(v_assunto) AND u.criado_em > now() - interval '24 hours' AND (u.urgente OR NOT v_urg)) THEN
     RETURN NULL;
   END IF;
