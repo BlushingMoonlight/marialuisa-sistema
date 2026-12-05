@@ -18,7 +18,7 @@
 // aparece no diff desde a verde. Por isso, o commit de cada uma entra também como base: o --alterados e o arquivamento
 // usam a união dos diffs (a lista "bases"). O trocar-caminho usa só o diff desde a verde.
 // A linha do trocar-caminho de uma publicação que falhou depois do passo 1 pode ser aplicada de novo na verde
-// seguinte: o gatilho ganha outro caminho novo, e o Jean copia o do n8n depois da verde (DEC-278).
+// seguinte: o gatilho ganha outro caminho novo, e o orquestrador copia o do n8n depois da verde (DEC-278).
 // Uso (na Action, com GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_SHA e GITHUB_RUN_NUMBER):
 //   node scripts/antes_da_publicacao.mjs <arquivo de saída> <github.event.before> [<arquivo das bases>]
 // Grava no arquivo o commit escolhido (ou nada), e no das bases os commits das que não ficaram verdes entre a verde e
