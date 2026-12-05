@@ -31,7 +31,7 @@ caso('todo job tem limite de tempo', () => {
 
 caso('os workflows de PR cancelam a rodada velha do mesmo PR', () => {
   for (const { f, y } of todos.filter(x => /^  pull_request:/m.test(x.y))) {
-    assert.match(y, /^concurrency:\n(?:  #.*\n)*  group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}\n  cancel-in-progress: true$/m, f);
+    assert.match(y, /^concurrency:\n(?:  #.*\n)*  group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}(?:\$\{\{ github\.event\.action == 'edited' && !github\.event\.changes\.base && '-edicao' \|\| '' \}\})?\n  cancel-in-progress: true$/m, f);
   }
 });
 
@@ -89,14 +89,17 @@ caso('numa pilha, o pesado só no topo: base na main, fora de rascunho, e o edit
   for (const f of ['testar-banco.yml', 'conferir-n8n.yml']) {
     const y = de(f);
     assert.match(y, /^    types: \[opened, synchronize, reopened, ready_for_review, edited\]$/m, f + ' sem os tipos');
+    // A edição sem base nova não cancela o teste do mesmo commit (grupo à parte), e o Run workflow roda sempre.
+    assert.match(y, /group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}\$\{\{ github\.event\.action == 'edited' && !github\.event\.changes\.base && '-edicao' \|\| '' \}\}/, f + ': a edição cancelaria o teste');
     for (const j of jobs(y)) {
+      assert.match(j.corpo, /github\.event_name != 'pull_request'/, `${f}, job ${j.nome}, o Run workflow deixaria de rodar`);
       assert.match(j.corpo, /github\.event\.pull_request\.base\.ref == 'main'/, `${f}, job ${j.nome}, sem a base na main`);
       assert.match(j.corpo, /github\.event\.pull_request\.draft == false/, `${f}, job ${j.nome}, roda em rascunho`);
       assert.match(j.corpo, /github\.event\.action != 'edited' \|\| github\.event\.changes\.base != null/, `${f}, job ${j.nome}, roda em todo edited`);
     }
   }
   // A leve continua em todo PR, também no rascunho.
-  assert.doesNotMatch(de('verificar.yml'), /draft/);
+  assert.doesNotMatch(de('verificar.yml'), /pull_request\.draft/);
 });
 
 caso('todo teste de testes/n8n roda no Conferir de cada PR', () => {

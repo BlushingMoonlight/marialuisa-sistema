@@ -40,7 +40,8 @@ permissions:
 
 concurrency:
   # ADR 0016: um push novo no mesmo PR cancela a rodada velha, que já não vale.
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # A edição só do título ou da descrição fica num grupo à parte: não cancela o teste que está rodando (ADR 0016, item 13).
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edicao' || '' }}
   cancel-in-progress: true
 
 jobs:
