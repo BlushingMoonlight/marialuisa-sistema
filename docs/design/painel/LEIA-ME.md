@@ -21,7 +21,9 @@ quem constrói a página e para o revisor.
 ## O que o protótipo decide
 
 - **A ordem da tela segue o fluxo:** o "esperam você" no alto, à esquerda, o maior número da tela; o andar com as 6
-  salas dos papéis no meio; os dois negócios à direita, com 4 números cada; a verba e a hora embaixo.
+  salas dos papéis no meio; os dois negócios à direita, com 4 números cada (os abordados hoje, os leads de 30 dias,
+  as reuniões dos próximos 7 dias e, na RXSync, as clínicas em acompanhamento; na AVX, os pedidos de orçamento); a
+  verba e a hora embaixo.
 - **Só uma cor de alerta,** no "esperam você", e só quando algo espera. Quando nada espera, o número fica apagado e a
   frase diz "nada espera você".
 - **O 3D é só CSS,** sem biblioteca: o andar gira devagar (90 segundos de um lado ao outro), as salas de quem trabalhou

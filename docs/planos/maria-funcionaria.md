@@ -232,6 +232,7 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `geral.trocar_numero` | todas | a troca para a instância reserva (seção 7.9) | pronto, sem ação |
 | `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 7.10) | desligado |
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 7.13) | desligado |
+| `geral.painel` | todas | o painel de TV (seção 7.12, DEC-281) | desligado |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração construídos e desligados (DEC-276); o chat, a construir |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | desligado |

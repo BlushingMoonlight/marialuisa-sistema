@@ -96,7 +96,7 @@ h1{font-size:28px;margin:0 0 4px}
     <section class="esquerda">
       <div class="espera">
         <b id="espera">3</b>
-        <span id="espera-texto">esperam você<small>2 lotes a aprovar e 1 proposta da Analista</small></span>
+        <span id="espera-texto">esperam você<small>2 lotes a aprovar e 1 conversa</small></span>
       </div>
       <div class="andar">
         <div class="piso">
@@ -115,18 +115,18 @@ h1{font-size:28px;margin:0 0 4px}
         <h2>RXSync</h2>
         <div class="numeros">
           <div><b>12</b>abordadas hoje</div>
-          <div><b>1</b>reunião hoje</div>
           <div><b>46</b>leads em 30 dias</div>
           <div><b>3</b>reuniões em 7 dias</div>
+          <div><b>5</b>clínicas em acompanhamento</div>
         </div>
       </div>
       <div class="negocio">
         <h2>AVX</h2>
         <div class="numeros">
           <div><b>6</b>abordados hoje</div>
-          <div><b>0</b>reuniões hoje</div>
           <div><b>19</b>leads em 30 dias</div>
           <div><b>2</b>reuniões em 7 dias</div>
+          <div><b>4</b>pedidos de orçamento em 30 dias</div>
         </div>
       </div>
     </section>
@@ -162,8 +162,8 @@ h1{font-size:28px;margin:0 0 4px}
     const nada = e === 'nada';
     document.getElementById('espera').textContent = nada ? '0' : '3';
     document.getElementById('espera-texto').innerHTML = nada
-      ? 'nada espera você<small>a empresa segue sozinha</small>'
-      : 'esperam você<small>2 lotes a aprovar e 1 proposta da Analista</small>';
+      ? 'nada espera você<small>nenhum lote, conversa, plano ou frente freada</small>'
+      : 'esperam você<small>2 lotes a aprovar e 1 conversa</small>';
     document.getElementById('hora-texto').textContent = e === 'semrede' ? 'sem dado novo desde esta hora' : 'atualizado agora';
   };
   addEventListener('hashchange', aplicar);
