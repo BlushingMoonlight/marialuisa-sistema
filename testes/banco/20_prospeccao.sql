@@ -123,7 +123,7 @@ BEGIN
   ASSERT ml.ler_estado()->'missoes'->0 ? 'nome', 'a Ler estado sem o nome';
 
   -- O 41 não pede parecer de prospecção.
-  UPDATE ml.missoes SET prazo_decisao = current_date - 1 WHERE id = m2;
+  UPDATE ml.missoes SET prazo_decisao = (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1 WHERE id = m2;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_prazos() v WHERE v.missao_id = m2), 'o 41 pediu parecer de prospecção';
 END
 $t$;
