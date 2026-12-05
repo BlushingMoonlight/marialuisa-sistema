@@ -12,10 +12,15 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 - **Dados inventados:** os testes usam telefone, CPF e CNPJ inventados para conferir as travas. Todo arquivo diz
   "Dados inventados" na primeira linha; só assim o `verificar.mjs` os aceita (DEC-075). Nunca um dado de verdade.
 - Trava nova no banco entra com o teste dela, no mesmo PR.
-- **A hora em que roda não muda o resultado:** o banco conta "hoje" pelo dia de Brasília (o limite do dia do ritmo, o
-  aviso da abertura adiada). O teste que marca algo como enviado hoje usa `GREATEST(now() - interval '...', inicio_do_dia)`, com
-  o `inicio_do_dia` no começo do dia de Brasília, para não cair no dia anterior logo depois da meia-noite (os testes
-  57 e 67). Para conferir, rode o `testar_banco.sh` num Postgres com o relógio adiantado (o `faketime`).
+- **A hora em que roda não muda o resultado, menos no último minuto do dia:** o banco conta "hoje" pelo dia de
+  Brasília (o limite do dia do ritmo, o aviso da abertura adiada, os prazos). O teste que marca algo como enviado hoje
+  usa `GREATEST(now() - interval '...', inicio_do_dia)` (ou um segundo depois, para manter a ordem), com o
+  `inicio_do_dia` no começo do dia de Brasília, para não cair no dia anterior logo depois da meia-noite (os testes 57 e
+  67); a data de hoje é a de Brasília (`(now() AT TIME ZONE 'America/Sao_Paulo')::date`), nunca o `current_date`, que é a
+  do servidor. A exceção: a janela "o dia todo" dos testes (`"inicio":"00:00","fim":"23:59"`) fecha às 23h59, porque o
+  fim da janela não entra (Q-131); das 23h59 à meia-noite de Brasília, vários testes falham. Para conferir uma hora,
+  rode o `testar_banco.sh` num Postgres com o relógio numa hora escolhida (o `faketime`, por exemplo
+  `FAKETIME='@2026-12-06 03:03:00'` no `pg_ctl`).
 
 | Teste | O que confere |
 | --- | --- |
