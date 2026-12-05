@@ -4,7 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-281**.
+Próximo número livre: **DEC-282**.
+
+## DEC-281 — O painel de TV: o fluxo, a pesquisa e o protótipo antes da página
+
+05/12/2026. O PR 9 da seção 11 do `docs/fluxo/empresa.md`, pedido do orquestrador. Aplica a DEC-219, a DEC-220, a
+DEC-223 e a DEC-268 pelo método do ADR 0004 do `saas-standards` (o fluxo, a pesquisa e o protótipo, e só então o
+código).
+
+- **O fluxo** ([`docs/fluxo/painel.md`](fluxo/painel.md)): a TV mostra, nesta ordem, o que espera o Jean, a empresa
+  agora (a cerca e os 6 papéis), cada negócio (hoje e 30 dias, no máximo 4 números) e a verba do mês, mais a hora da
+  leitura. Tudo sai de uma leitura só de números, de minuto em minuto; nenhum toque no dia a dia.
+- **A entrada da TV** segue o padrão do painel do RXSync (ADR 0009, item 6), adaptado a um usuário só: o código de 6
+  dígitos vai só ao WhatsApp do Jean (DEC-061), vale 10 minutos e uma vez; a sessão vale 12 horas e o aparelho fica
+  lembrado por até 90 dias, um aparelho por vez. Tudo guardado só como SHA-256. Nasce desligada, no touch point
+  `geral.painel`.
+- **A pesquisa** ([`docs/design/painel/pesquisa.md`](design/painel/pesquisa.md)) e **o protótipo**
+  ([`docs/design/painel/`](design/painel/LEIA-ME.md)), com dados inventados: o texto pela altura da TV, uma cor de
+  alerta só, o andar das 6 salas em 3D só de CSS, girando devagar, e a cena que se desloca poucos pixels por minuto
+  (TV LCD).
+- **A ordem dos PRs muda:** o PR 9 é este (no `marialuisa-sistema`); o PR 10 é a leitura e a entrada, no banco e no
+  n8n, desligadas; a página no `marialuisa-painel` vem depois de o Jean aprovar o protótipo (Q-133).
+
 
 ## DEC-280 — A Analista: a conta da noite, uma mudança de dado por vez e a volta atrás
 

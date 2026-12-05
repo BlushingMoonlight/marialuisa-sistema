@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel de TV, protótipo</title>
+<style>
+/* VOICE trabalho: um quadro de parede, calmo, lido de longe
+   IDEA a planta de um escritório visto de cima, com as 6 salas dos papéis acesas quando alguém trabalha
+   PICTURE o andar em 3D (só CSS) no meio da TV, girando devagar
+   COLOUR fundo verde-noite, texto claro, verde de trabalho, coral só no "esperam você"
+   TYPE a fonte do sistema, 5 tamanhos em altura da TV
+   LAYOUT TV 16:9: à esquerda o que espera e o andar; à direita os negócios; embaixo a verba e a hora */
+:root{
+  --fundo:#0e1714;--fundo-2:#15211d;--piso:#1c2b26;--parede:#24372f;
+  --texto:#e8eee9;--texto-2:#9fb0a8;--linha:rgba(232,238,233,.12);
+  --trabalho:#5fd0a0;--parado:#3a4d46;--alerta:#ff6f4f;
+  --prancheta:#e9ece8;--prancheta-texto:#18201d;
+  --t1:11cqh;--t2:6cqh;--t3:3.6cqh;--t4:2.8cqh;--t5:2.2cqh;
+  --lento:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--prancheta);color:var(--prancheta-texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px max(5vw,16px)}
+h1{font-size:28px;margin:0 0 4px}
+.nota{margin:0 0 16px;color:#4a5651}
+.estados{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.estados a{padding:10px 14px;border:1px solid #9aa59f;border-radius:8px;color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.estados a[aria-current=true]{background:var(--prancheta-texto);color:var(--prancheta)}
+.tv{container-type:size;aspect-ratio:16/9;width:100%;max-width:1600px;background:var(--fundo);color:var(--texto);border-radius:10px;overflow:hidden;position:relative;border:10px solid #050807}
+.cena-tv{position:absolute;inset:0;display:grid;grid-template-columns:62fr 38fr;grid-template-rows:1fr auto;gap:0 3cqw;padding:5cqh 4cqw;animation:desliza 600s steps(10) infinite}
+@keyframes desliza{0%{transform:translate(0,0)}25%{transform:translate(.4cqw,.3cqh)}50%{transform:translate(0,.6cqh)}75%{transform:translate(-.4cqw,.3cqh)}100%{transform:translate(0,0)}}
+.esquerda{display:grid;grid-template-rows:auto 1fr}
+.espera{display:flex;align-items:baseline;gap:2cqw}
+.espera b{font-size:var(--t1);line-height:1;font-weight:700;color:var(--alerta);font-variant-numeric:tabular-nums}
+.espera span{font-size:var(--t3);color:var(--texto)}
+.espera small{display:block;font-size:var(--t5);color:var(--texto-2)}
+.nada .espera b{color:var(--texto-2)}
+.andar{position:relative;perspective:140cqh;display:grid;place-items:center}
+.piso{display:grid;grid-template-columns:repeat(3,22cqh);grid-template-rows:repeat(2,22cqh);gap:2.4cqh;padding:2.4cqh;background:var(--piso);border-radius:1cqh;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-38deg);animation:gira 90s var(--lento) infinite alternate;box-shadow:0 0 0 .4cqh var(--parede)}
+@keyframes gira{from{transform:rotateX(56deg) rotateZ(-44deg)}to{transform:rotateX(56deg) rotateZ(-32deg)}}
+.sala{position:relative;background:var(--parado);border-radius:.6cqh;transform-style:preserve-3d;transform:translateZ(1.5cqh);box-shadow:.5cqh .5cqh 0 #1a2621,1cqh 1cqh 0 #172420,1.5cqh 1.5cqh 0 #14201c}
+.sala.ativa{background:var(--trabalho);animation:pulsa 4s ease-in-out infinite}
+.sala.hoje{background:#2f6b55}
+@keyframes pulsa{50%{filter:brightness(1.25)}}
+.rotulo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotateZ(38deg) rotateX(-56deg) translateY(-6cqh);text-align:center;white-space:nowrap;color:var(--texto);font-size:var(--t5);line-height:1.2;text-shadow:0 0 .6cqh var(--fundo),0 0 .6cqh var(--fundo)}
+.rotulo b{display:block;font-size:var(--t4)}
+.direita{display:grid;align-content:start;gap:4cqh;border-left:1px solid var(--linha);padding-left:3cqw}
+.empresa{font-size:var(--t4);color:var(--texto-2)}
+.empresa b{color:var(--trabalho);font-weight:600}
+.negocio h2{font-size:var(--t3);margin:0 0 1.5cqh;font-weight:600}
+.numeros{display:grid;grid-template-columns:1fr 1fr;gap:1.5cqh 2cqw}
+.numeros div{font-size:var(--t5);color:var(--texto-2)}
+.numeros b{display:block;font-size:var(--t2);line-height:1.05;color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
+.rodape{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:end;gap:3cqw;padding-top:3cqh;border-top:1px solid var(--linha);margin-top:3cqh}
+.verba{font-size:var(--t5);color:var(--texto-2)}
+.verba strong{font-size:var(--t4);color:var(--texto);font-weight:600}
+.barra{height:1.2cqh;background:var(--parado);border-radius:1cqh;margin-top:1cqh;overflow:hidden}
+.barra i{display:block;height:100%;width:58%;background:var(--trabalho)}
+.hora{font-size:var(--t3);text-align:right;font-variant-numeric:tabular-nums}
+.hora small{display:block;font-size:var(--t5);color:var(--texto-2)}
+.semrede .cena-tv{opacity:.55}
+.semrede .hora small{color:var(--alerta);opacity:1}
+.entrada{position:absolute;inset:0;display:none;place-items:center;background:var(--fundo)}
+.entrada div{text-align:center;max-width:70cqw}
+.entrada h2{font-size:var(--t2);margin:0 0 2cqh;font-weight:600}
+.entrada p{font-size:var(--t4);color:var(--texto-2);margin:0 0 4cqh}
+.entrada .acao{display:inline-block;font:inherit;font-size:var(--t4);padding:2cqh 4cqw;border-radius:1cqh;border:0;background:var(--trabalho);color:var(--fundo);font-weight:600}
+.digitos{display:flex;gap:1.5cqw;justify-content:center;margin-bottom:4cqh}
+.digitos span{width:7cqh;height:9cqh;display:grid;place-items:center;border:2px solid var(--texto-2);border-radius:1cqh;font-size:var(--t2);font-variant-numeric:tabular-nums}
+.pedir .entrada,.codigo .entrada{display:grid}
+.pedir .passo2,.codigo .passo1{display:none}
+.reduzido .piso,.reduzido .sala.ativa{animation:none}
+@media (prefers-reduced-motion:reduce){.piso,.sala.ativa{animation:none}}
+.captura{padding:0;background:#000}
+.captura h1,.captura .nota,.captura .estados,.captura .legenda{display:none}
+.captura .tv{max-width:none;width:100vw;border:0;border-radius:0}
+.legenda{margin-top:16px;color:#4a5651;max-width:70ch}
+</style>
+</head>
+<body>
+<h1>Painel de TV, protótipo</h1>
+<p class="nota">Dados inventados. A TV é o retângulo escuro; os estados de cima trocam o que ela mostra. Nada aqui lê o banco.</p>
+<nav class="estados" aria-label="Estados">
+  <a href="#normal">Normal</a>
+  <a href="#nada">Nada espera</a>
+  <a href="#semrede">Sem conexão</a>
+  <a href="#pedir">Entrada: pedir o código</a>
+  <a href="#codigo">Entrada: digitar o código</a>
+  <a href="#reduzido">Movimento reduzido</a>
+</nav>
+
+<div class="tv" id="tv" role="img" aria-label="TV do painel">
+  <div class="cena-tv">
+    <section class="esquerda">
+      <div class="espera">
+        <b id="espera">3</b>
+        <span id="espera-texto">esperam você<small>2 lotes a aprovar e 1 proposta da Analista</small></span>
+      </div>
+      <div class="andar">
+        <div class="piso">
+          <div class="sala ativa"><span class="rotulo"><b>Diretora</b>4 passos</span></div>
+          <div class="sala ativa"><span class="rotulo"><b>Supervisora</b>11 passos</span></div>
+          <div class="sala ativa"><span class="rotulo"><b>Pesquisadora</b>23 passos</span></div>
+          <div class="sala ativa"><span class="rotulo"><b>Maria</b>18 contatos</span></div>
+          <div class="sala hoje"><span class="rotulo"><b>Revisora</b>9 passos</span></div>
+          <div class="sala"><span class="rotulo"><b>Analista</b>parada hoje</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="direita">
+      <p class="empresa">A empresa: <b>ligada</b>, 2 frentes ativas, nenhuma freada</p>
+      <div class="negocio">
+        <h2>RXSync</h2>
+        <div class="numeros">
+          <div><b>12</b>abordadas hoje</div>
+          <div><b>1</b>reunião hoje</div>
+          <div><b>46</b>leads em 30 dias</div>
+          <div><b>3</b>reuniões em 7 dias</div>
+        </div>
+      </div>
+      <div class="negocio">
+        <h2>AVX</h2>
+        <div class="numeros">
+          <div><b>6</b>abordados hoje</div>
+          <div><b>0</b>reuniões hoje</div>
+          <div><b>19</b>leads em 30 dias</div>
+          <div><b>2</b>reuniões em 7 dias</div>
+        </div>
+      </div>
+    </section>
+    <footer class="rodape">
+      <div class="verba"><strong>R$ 87</strong> gastos de R$ 150 da verba de dezembro<div class="barra"><i></i></div></div>
+      <div class="hora"><span id="hora">14:32</span><small id="hora-texto">atualizado agora</small></div>
+    </footer>
+  </div>
+  <div class="entrada">
+    <div class="passo1">
+      <h2>Esta TV ainda não entrou</h2>
+      <p>O código vai para o seu WhatsApp. Ele vale 10 minutos.</p>
+      <span class="acao">Pedir o código</span>
+    </div>
+    <div class="passo2">
+      <h2>Digite o código do WhatsApp</h2>
+      <div class="digitos"><span>4</span><span>7</span><span>1</span><span></span><span></span><span></span></div>
+      <p>Depois, esta TV fica lembrada e entra sozinha.</p>
+    </div>
+  </div>
+</div>
+<p class="legenda">Sala acesa e pulsando: o papel fez algo na última hora. Verde escuro: fez algo hoje. Cinza: parado hoje. O coral aparece só no número de cima, e só quando algo espera o Jean. A cena inteira se desloca poucos pixels a cada minuto (TV LCD, DEC-223).</p>
+
+<script>
+{
+  const corpo = document.body;
+  const estados = ['normal','nada','semrede','pedir','codigo','reduzido'];
+  if (new URLSearchParams(location.search).has('captura')) corpo.classList.add('captura');
+  const aplicar = () => {
+    const e = estados.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'normal';
+    estados.forEach(x => corpo.classList.toggle(x, x === e));
+    document.querySelectorAll('.estados a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + e));
+    const nada = e === 'nada';
+    document.getElementById('espera').textContent = nada ? '0' : '3';
+    document.getElementById('espera-texto').innerHTML = nada
+      ? 'nada espera você<small>a empresa segue sozinha</small>'
+      : 'esperam você<small>2 lotes a aprovar e 1 proposta da Analista</small>';
+    document.getElementById('hora-texto').textContent = e === 'semrede' ? 'sem dado novo desde esta hora' : 'atualizado agora';
+  };
+  addEventListener('hashchange', aplicar);
+  aplicar();
+}
+</script>
+</body>
+</html>
