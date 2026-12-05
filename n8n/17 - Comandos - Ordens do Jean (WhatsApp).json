@@ -1987,7 +1987,7 @@
         640
       ],
       "parameters": {
-        "jsCode": "// O \"não\" do Jean (DEC-124): a ordem que esperava o \"pode\" foi descartada. Sem ordem esperando, o \"não\" era\n// resposta a outra coisa, e não precisa de resposta.\nconst o = $input.first().json.o || {};\n// O \"não\" logo depois de uma ordem que já rodou: ela diz como parar, em vez de ficar calada.\nif (o.motivo === 'ja_confirmada') return [{ json: { texto: 'Essa eu já fiz. Se quiser parar o que está saindo, me diz pausa a missão ou para tudo.' } }];\nif (o.ok !== true) return [];\n// O \"não\" ao ok de um PR fica gravado (DEC-294): ela não pergunta mais dele, e o PR fecha na rodada.\nif (o.comando === 'ok_do_jean' && Number.isInteger(o.pr)) return [{ json: { texto: 'Tá, o PR ' + o.pr + ' fica parado, e eu não pergunto mais dele.' } }];\nreturn [{ json: { texto: 'Tá, não faço.' } }];\n"
+        "jsCode": "// O \"não\" do Jean (DEC-124): a ordem que esperava o \"pode\" foi descartada. Sem ordem esperando, o \"não\" era\n// resposta a outra coisa, e não precisa de resposta.\nconst o = $input.first().json.o || {};\n// O \"não\" logo depois de uma ordem que já rodou: ela diz como parar, em vez de ficar calada.\nif (o.motivo === 'ja_confirmada') return [{ json: { texto: 'Essa eu já fiz. Se quiser parar o que está saindo, me diz pausa a missão ou para tudo.' } }];\nif (o.ok !== true) return [];\n// O \"não\" ao ok de um PR fica gravado (DEC-294): ela não pergunta mais dele, e o 85 põe a etiqueta \"não do Jean\" (a rodada do PR 21 fecha o PR).\nif (o.comando === 'ok_do_jean' && Number.isInteger(o.pr)) return [{ json: { texto: 'Tá, o PR ' + o.pr + ' fica parado, e eu não pergunto mais dele.' } }];\nreturn [{ json: { texto: 'Tá, não faço.' } }];\n"
       }
     },
     {

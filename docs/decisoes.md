@@ -18,11 +18,15 @@ Próximo número livre: **DEC-295**.
   às 20h, pelo 30) e põe as etiquetas "ok do Jean" e "não do Jean". A credencial entra pelo nome e pelo id
   (`scripts/credenciais.json`), e `api.github.com` entra na lista dos endereços; o `regras_n8n.mjs` reprova o GitHub e o
   token fora do 85 e qualquer endereço do GitHub que não seja o das Issues deste repositório (trava 86).
-- **O "não" do Jean fica gravado:** o "não" à ordem do ok de um PR grava a recusa (também depois dos 15 minutos, até 24
-  horas, se nada do Jean veio no meio); ela não pergunta mais desse PR, o 85 põe a etiqueta "não do Jean", e a rodada
-  (PR 21) fecha o PR com o motivo. O token não fecha PR.
+- **O "não" do Jean fica gravado:** o "não" à ordem do ok de um PR, nos 15 minutos e sem outro aviso dela pelo WhatsApp
+  depois da pergunta, grava a recusa; ela não pergunta mais desse PR, o 85 põe a etiqueta "não do Jean", e a rodada (PR
+  21, a construir) fecha o PR com o motivo. Como a recusa não tem volta, o "não" fora disso só descarta a ordem, e ela
+  pergunta de novo amanhã; a pergunta diz isso ("Se responder não, ele fica parado de vez. Sem resposta, pergunto de
+  novo amanhã."). O token poderia fechar ou editar um PR; quem impede o 85 é a regra do `regras_n8n.mjs` (só GET e POST
+  nos endereços fixos das Issues, e o token só nesses nós).
 - **O PR que saiu da lista sai da espera:** o PR fechado, com Merge ou sem a etiqueta "espera o Jean" deixa de esperar
-  e não entra no resumo; se voltar à lista, volta. Se a leitura do GitHub falhar, nada sai da lista.
+  e não entra no resumo; se voltar à lista, volta. Se a leitura do GitHub falhar ou vier com 100 ou mais (uma página
+  só), nada sai da lista.
 - **O ok que venceu tem texto próprio:** "Passou o tempo do ok ao PR, então não liberei. Pergunto de novo amanhã."
 - **O `geral.melhorias`** passa a construído e continua desligado até o Jean mandar "liga geral.melhorias" no WhatsApp
   (com o "pode") ou pedir no Projeto.

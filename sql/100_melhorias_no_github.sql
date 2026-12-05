@@ -12,8 +12,8 @@
 --   - ml.prs_que_esperam: o que o 85 leu no GitHub; marca o que saiu e, das 8h às 20h, pergunta ao Jean por um PR (o
 --     mais antigo, sem ok, sem "não", não perguntado hoje), pela ml.pedir_ok_do_jean.
 --   - ml.pedir_ok_do_jean: não pergunta pelo PR que saiu ou que o Jean recusou.
---   - ml.recusar_ultima_ordem (a do 043): o "não" a um ok_do_jean grava a recusa, também depois dos 15 minutos (até 24
---     horas), se ela ainda for a última ordem.
+--   - ml.recusar_ultima_ordem (a do 043): o "não" a um ok_do_jean, nos 15 minutos e sem outro aviso dela ao Jean pelo
+--     WhatsApp depois da pergunta, grava a recusa.
 --   - ml.confirmar_ultima_ordem (a do 044): a vencida diz o comando, para o 17 falar do PR.
 --   - ml.recusas_a_marcar, ml.recusa_marcada e a ml.melhorias_do_dia com os recusados de hoje e sem o que saiu.
 -- Apaga dado: não.
@@ -96,14 +96,16 @@ BEGIN
   IF NOT COALESCE((r->>'ok')::boolean, false) THEN RETURN r; END IF;
   UPDATE ml.melhorias_prs SET perguntado_em = p_agora WHERE pr = p_pr;
   RETURN jsonb_build_object('ok', true, 'pr', p_pr,
-    'texto', 'Abri o PR ' || p_pr || ' (' || v_tit || '). É de risco alto, então espera você. Posso seguir? Se puder, responda pode em 15 minutos. Se não, deixo esperando e pergunto de novo amanhã.');
+    'texto', 'Abri o PR ' || p_pr || ' (' || v_tit || '). É de risco alto, então espera você. Posso seguir? Se puder, responda pode em 15 minutos. Se responder não, ele fica parado de vez. Sem resposta, pergunto de novo amanhã.');
 END
 $fn$;
 COMMENT ON FUNCTION ml.pedir_ok_do_jean(integer, text, timestamptz) IS 'Workflow 85 (pela ml.prs_que_esperam): o PR de risco alto que espera o Jean vira a ordem que espera o "pode" (15 minutos), uma vez por dia, sem descartar uma ordem do Jean que espera, e nunca pelo PR que saiu ou que o Jean recusou; devolve o texto ao Jean (seção 3.13, DEC-291, DEC-294, trava 29).';
 REVOKE ALL ON FUNCTION ml.pedir_ok_do_jean(integer, text, timestamptz) FROM PUBLIC;
 
--- A do 043, com o "não" ao ok_do_jean gravado (DEC-294): ela não pergunta mais por esse PR. O "não" vale também depois
--- dos 15 minutos, até 24 horas, enquanto o ok_do_jean for a última ordem, sem nada do Jean no meio.
+-- A do 043, com o "não" ao ok_do_jean gravado (DEC-294): ela não pergunta mais por esse PR. Como a recusa não tem
+-- volta, só vale o "não" nos 15 minutos, sem nada do Jean no meio (a mensagem nova dele descarta a ordem) e sem outro
+-- aviso dela pelo WhatsApp depois da pergunta (o "não" seria a outra coisa). Fora disso, a ordem só é descartada, e ela
+-- pergunta de novo amanhã.
 CREATE OR REPLACE FUNCTION ml.recusar_ultima_ordem()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -116,10 +118,9 @@ BEGIN
   IF FOUND AND o.usada_em IS NOT NULL AND o.usada_em > now() - interval '30 minutes' THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'ja_confirmada', 'comando', o.comando);
   END IF;
-  -- O ok de um PR: o "não" vale também depois dos 15 minutos, até 24 horas, se nada veio do Jean no meio (a mensagem
-  -- nova do Jean descarta a ordem).
-  IF FOUND AND o.comando = 'ok_do_jean' AND o.usada_em IS NULL AND NOT o.descartada AND o.criada_em > now() - interval '24 hours'
-     AND COALESCE(o.campos->>'pr', '') ~ '^[0-9]{1,9}$' THEN
+  IF FOUND AND o.comando = 'ok_do_jean' AND o.usada_em IS NULL AND NOT o.descartada AND o.expira_em >= now()
+     AND COALESCE(o.campos->>'pr', '') ~ '^[0-9]{1,9}$'
+     AND NOT EXISTS (SELECT 1 FROM ml.avisos a WHERE a.canal = 'whatsapp' AND a.evento <> 'ok_do_jean' AND a.enviado_em > o.criada_em) THEN
     v_pr := (o.campos->>'pr')::integer;
     UPDATE ml.ordens_pendentes SET descartada = true WHERE id = o.id;
     UPDATE ml.melhorias_prs SET recusado_em = now() WHERE pr = v_pr AND recusado_em IS NULL AND ok_em IS NULL;
@@ -132,7 +133,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'comando', o.comando);
 END
 $fn$;
-COMMENT ON FUNCTION ml.recusar_ultima_ordem() IS 'Workflow 17: o "não", "deixa" ou "cancela" do Jean descarta a ordem que espera o "pode"; a que já rodou há pouco diz ja_confirmada; o "não" ao ok de um PR (até 24 horas) fica gravado, e ela não pergunta mais por ele (DEC-124, DEC-170, DEC-294).';
+COMMENT ON FUNCTION ml.recusar_ultima_ordem() IS 'Workflow 17: o "não", "deixa" ou "cancela" do Jean descarta a ordem que espera o "pode"; a que já rodou há pouco diz ja_confirmada; o "não" ao ok de um PR (nos 15 minutos, sem outro aviso dela no meio) fica gravado, e ela não pergunta mais por ele (DEC-124, DEC-170, DEC-294).';
 REVOKE ALL ON FUNCTION ml.recusar_ultima_ordem() FROM PUBLIC;
 
 -- A do 044, com o comando na ordem vencida (DEC-294): o 17 diz que pergunta de novo amanhã, no ok de um PR.

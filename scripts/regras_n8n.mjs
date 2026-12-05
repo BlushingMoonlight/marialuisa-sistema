@@ -84,7 +84,11 @@ export function perigos(w) {
                || !['GET', 'POST'].includes(String((n.parameters || {}).method || 'GET')))
         out.push(`o nó "${n.name}" do 85 chama o GitHub fora das Issues deste repositório (trava 86)`);
     }
-    for (const c of Object.values(n.credentials || {})) if (c && c.name === CREDENCIAL_MELHORIAS && num !== 85) out.push(`o nó "${n.name}" usa o token das melhorias fora do 85 (trava 86)`);
+    for (const c of Object.values(n.credentials || {})) if (c && c.name === CREDENCIAL_MELHORIAS) {
+      if (num !== 85) out.push(`o nó "${n.name}" usa o token das melhorias fora do 85 (trava 86)`);
+      // No 85, o token só vai ao GitHub: o nó com ele chama o endereço fixo das Issues (o token é um cabeçalho e iria junto).
+      else if (n.type !== 'n8n-nodes-base.httpRequest' || !/api\.github\.com/i.test(txt)) out.push(`o nó "${n.name}" do 85 manda o token das melhorias a outro endereço (trava 86)`);
+    }
     // Nenhum Google no n8n dela (DEC-114, trava 40): nem o endereço, nem uma credencial do Google.
     if (/googleapis\.com|accounts\.google\.com|oauth2\.googleapis/i.test(txt)) out.push(`o nó "${n.name}" chama o Google: a agenda do Jean só passa pelo Projeto (trava 40)`);
     for (const [t, c] of Object.entries(n.credentials || {})) if (/google|oAuth2Api/i.test(t) || /google/i.test((c && c.name) || '')) out.push(`o nó "${n.name}" usa uma credencial do Google ou OAuth2: a agenda do Jean só passa pelo Projeto (trava 40)`);

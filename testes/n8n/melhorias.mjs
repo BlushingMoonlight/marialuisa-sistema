@@ -72,6 +72,8 @@ caso('o 85: a lista do GitHub vira só os PRs; a leitura que falhou vai como nul
   assert.deepEqual(sep({ data: '[]' }), []);
   assert.equal(sep({ error: { message: 'Bad credentials' } }), null);
   assert.equal(sep({ data: '<html>' }), null);
+  // 100 ou mais: pode ser só a primeira página, e nada sai da lista.
+  assert.equal(sep({ data: JSON.stringify(Array.from({ length: 100 }, (_, i) => ({ number: i + 1, title: 'x', pull_request: {} }))) }), null);
 });
 caso('o 85: só guarda a Issue e a etiqueta que o GitHub confirmou, pareadas pela ordem', () => {
   const pedidos = [{ json: { id: 7 } }, { json: { id: 8 } }];
@@ -90,6 +92,9 @@ caso('a regra: o GitHub e o token só no 85, só nas Issues deste repositório',
   const o = structuredClone(w85); o.name = '83 - Empresa - Analista';
   assert.ok(perigos(o).some(p => /GitHub fora do 85/.test(p)));
   assert.ok(perigos(o).some(p => /token das melhorias fora do 85/.test(p)));
+  // No 85, o token só vai ao GitHub: um nó com ele chamando outro endereço da lista é reprovado.
+  const s = structuredClone(w85); no(s, 'Marcar o ok').parameters.url = 'https://serpapi.com/search';
+  assert.ok(perigos(s).some(p => /manda o token das melhorias a outro endereço/.test(p)));
 });
 caso('o 17: o "não" ao ok de um PR fica gravado e é dito; o ok que venceu diz que pergunta amanhã', () => {
   const recusa = o => (new Function('$', '$input', no(w17, 'Contar a recusa').parameters.jsCode)(() => nada, mk({ o }))[0] || { json: {} }).json.texto;
@@ -103,7 +108,7 @@ caso('o 17: o "não" ao ok de um PR fica gravado e é dito; o ok que venceu diz 
 caso('o 30: a pergunta do ok ao Jean, com o número e o título do PR', () => {
   const aviso = detalhe => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
     { 'Receber o aviso': mk({ evento: 'ok_do_jean', missao_id: '', detalhe }) }, { nome: '' }).texto;
-  assert.equal(aviso('151 Afinar a conferência'), 'Abri o PR 151 (Afinar a conferência). É de risco alto, então espera você. Posso seguir? Se puder, responda pode em 15 minutos. Se não, deixo esperando e pergunto de novo amanhã.');
+  assert.equal(aviso('151 Afinar a conferência'), 'Abri o PR 151 (Afinar a conferência). É de risco alto, então espera você. Posso seguir? Se puder, responda pode em 15 minutos. Se responder não, ele fica parado de vez. Sem resposta, pergunto de novo amanhã.');
   assert.match(aviso('x'), /^Abri um PR\. É de risco alto/);
 });
 console.log(`As melhorias: ${n} casos certos.`);
