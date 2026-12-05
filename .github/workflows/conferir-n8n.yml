@@ -125,6 +125,8 @@ jobs:
         run: node testes/n8n/operacao.mjs
       - name: A publicação de baixo para cima (DEC-237)
         run: node testes/n8n/publicacao.mjs
+      - name: A ordem da publicação, com o workflow de erro numa corrente de chamadas
+        run: node testes/n8n/ordem_publicacao.mjs
       - name: Testar as conversas (DEC-145)
         run: node testes/n8n/conversas.mjs
       - name: Testar as ordens do Jean (DEC-147)
