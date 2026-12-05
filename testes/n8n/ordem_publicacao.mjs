@@ -33,6 +33,9 @@ caso('todos os workflows da pasta n8n/ se ordenam', () => {
   const itens = fs.readdirSync('n8n').filter(f => f.endsWith('.json')).map(f => ({ w: JSON.parse(fs.readFileSync('n8n/' + f, 'utf8')) }));
   const o = ordem(itens);
   assert.equal(o.length, itens.length);
+  // A ordem que o passo 1 precisa: o 25 e o 30 antes do 01.
+  const pos = p => o.findIndex(x => x.startsWith(p + ' '));
+  assert.ok(pos('25') < pos('30') && pos('30') < pos('01'), 'a ordem do 25, do 30 e do 01');
 });
 
 console.log(`A ordem da publicação: ${n} casos certos.`);
