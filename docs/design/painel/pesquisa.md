@@ -5,7 +5,8 @@ depois do fluxo ([`docs/fluxo/painel.md`](../../fluxo/painel.md)) e antes do pro
 segunda rodada é a DEC-286: o Jean não aprovou o primeiro protótipo ("muito simples, feinho") e pediu uma cena 3D, o
 fluxo entre os agentes ao vivo, o que cada um faz agora, gráficos e as metas de cada frente, "parecendo um Power BI". A
 terceira rodada é a DEC-288 (seção 6): a direção do protótipo 2 foi aprovada, e o protótipo 3 só afina a grade, o
-espaço e a hierarquia.
+espaço e a hierarquia. A quarta é a DEC-293 (seção 7): o protótipo 3 não foi aprovado, e o 4 faz ajustes finos na mesma
+linha (o 3D com mais acabamento, menos cor e o layout medido).
 Este documento é para quem desenha e constrói a página no `marialuisa-painel` e para o revisor. Cada achado diz a fonte
 e o que muda no protótipo.
 
@@ -157,6 +158,55 @@ painel. Pesquisa feita em 05/12/2026.
 
 O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/antes-depois/).
 
+## 7. O protótipo 4: menos cor, o 3D com acabamento e o layout medido (DEC-293)
+
+O Jean não aprovou o protótipo 3 e pediu ajustes finos na mesma linha, sem trocar o conceito (o "sistema planetário"
+que gira com as passagens): o 3D melhor na direção que estava seguindo (mais acabamento, profundidade, luz e movimento
+suave), a interface mais limpa e menos colorida (cor só onde carrega sentido) e o layout verificado com rigor. Pesquisa
+feita em 05/12/2026. Em cada item, primeiro o que a fonte diz (o fato) e depois, em "No protótipo", a escolha que
+fizemos a partir dela (a opinião).
+
+- **Cor só para destacar, e o fundo sempre o mesmo.** Stephen Few ("Practical Rules for Using Color in Charts",
+  Perceptual Edge, 2008): o fundo é o mesmo em todo o quadro e sem degradê, porque o degradê muda como cada cor é
+  vista; poucas cores; cor forte só para o que precisa saltar, e o resto em tons calmos e parecidos. **No protótipo:**
+  sai o degradê azul atrás da cena (ela fica com o mesmo fundo dos outros blocos); sai a pílula verde da cerca (fica
+  um ponto verde na nota do título, como a nota de todo bloco); a diferença para ontem (+4, +9) fica em cinza, porque o
+  sinal já diz que subiu; a barra do teto e a da verba ficam em cinza claro e só viram cor de atenção perto do teto.
+  Sobram, com sentido: o vermelho só no "esperam você", o verde com "✓" só na meta batida e o laranja com "freada" só na
+  frente parada.
+- **Cores saturadas cansam no fundo escuro.** O guia do tema escuro do Material Design (Google) pede cores menos
+  saturadas sobre superfícies escuras, porque as saturadas "vibram" e perdem contraste de leitura. A paleta de dados do
+  Carbon (IBM) mantém as cores de categoria numa mesma faixa de claridade, para nenhuma gritar mais que a outra. **No
+  protótipo:** as 6 cores dos papéis ficam com a mesma claridade e o croma menor: o croma médio (OKLCH) caiu de 0,169
+  para 0,130. A paleta nova passou no validador de paletas (contraste com o fundo, diferença entre as cores e as três
+  formas de daltonismo; a pior diferença, a do deuteranope, ficou em 9,0, acima do mínimo) e continua sempre com o nome
+  escrito ao lado.
+- **Profundidade com névoa.** O manual do three.js (Fog): a névoa na cor do fundo faz o que está longe se apagar aos
+  poucos, o que dá profundidade sem desenho a mais. **No protótipo:** névoa na cor do bloco, começando no meio da cena;
+  o chão vira um disco que some na borda, com 3 órbitas finas, em vez da grade polar.
+- **Sombra sem custo.** O manual do three.js (Shadows): sombra de verdade é cara, e em cena de muitos objetos o
+  costume é a sombra falsa, um plano com uma mancha escura e macia sob cada objeto. **No protótipo:** cada esfera tem
+  uma sombra de contato assim, o que a "assenta" no chão e mostra a altura dela.
+- **A cor certa e a luz suave.** A documentação do three.js sobre o gerenciamento de cor e o mapeamento de tom (e a
+  discussão do fórum do three.js sobre a mudança na versão 152): a saída em sRGB, as cores convertidas para o espaço
+  linear e o mapeamento de tom ACES evitam o brilho estourado e as cores lavadas. **No protótipo** (three.js r128, a
+  mesma versão do protótipo 3): a saída em sRGB, as cores convertidas, o ACES; uma luz do céu e do chão, uma principal e
+  uma de contorno; o material das esferas com um pouco de brilho, para aparecer o volume.
+- **Telas grandes.** O manual do three.js (Responsive): o desenho acompanha o tamanho real da tela e a densidade de
+  pixels, com um limite, para não pesar. **No protótipo:** continua como no 3 (o desenho segue o tamanho da TV, com a
+  densidade limitada).
+- **Movimento suave.** A calm technology (seção 4) e as diretrizes de TV já pediam movimento que não chama o olho.
+  **No protótipo:** os pontos de luz aceleram e freiam (em vez de andar em velocidade fixa); o halo de quem recebe
+  acende e apaga aos poucos; o pulso ficou mais lento e mais curto; a câmera sobe e desce bem devagar (uma volta a cada
+  90 s), o que dá profundidade sem distrair.
+- **O layout medido, não só olhado.** Pelas mesmas regras da seção 6 (a régua de 8 px, a proximidade e a hierarquia),
+  medimos o quadro com o Playwright em 1920 por 1080: margens, espaços entre os blocos, as colunas da grade, se algo
+  passa da área de dentro do bloco, se algum texto é cortado, a linha dos números e dos rótulos do alto, o topo dos
+  títulos, os tamanhos de letra e os rótulos da cena (uma amostra a cada 3 s, por 60 s). O resultado está no
+  [`LEIA-ME.md`](LEIA-ME.md), seção "A medição"; o que a medição achou no protótipo 3 foi corrigido no 4.
+
+O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/antes-depois/).
+
 ## Fontes (consultadas em 05/12/2026)
 
 - [New Relic, blog "Beyond the black box: next-gen agentic AI monitoring"](https://newrelic.com/blog/ai/beyond-the-black-box-next-gen-agentic-ai-monitoring)
@@ -193,3 +243,12 @@ O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/
   [Esri, "Author effective dashboards"](https://doc.arcgis.com/en/dashboards/latest/reference/author-effective-dashboards.htm),
   [EuroVis 2026, visualização em salas de controle (King's College London)](https://kclpure.kcl.ac.uk/ws/files/367867010/egPublStyle_EuroVis2026_ControlRoomVisualization_ACCEPTED.pdf) e
   [Activu, painéis de centro de operações](https://www.activu.com/security-operations-center-dashboard-best-practices-a-checklist-for-critical-situational-awareness/) (fornecedor)
+- Protótipo 4 (DEC-293):
+  [Stephen Few, "Practical Rules for Using Color in Charts" (Perceptual Edge, 2008)](https://www.perceptualedge.com/articles/visual_business_intelligence/rules_for_using_color.pdf),
+  [Material Design, Dark theme](https://m2.material.io/design/color/dark-theme.html),
+  [IBM Carbon, Data visualization: color palettes](https://carbondesignsystem.com/data-visualization/color-palettes/),
+  [three.js manual, Fog](https://threejs.org/manual/#en/fog),
+  [three.js manual, Shadows](https://threejs.org/manual/#en/shadows),
+  [three.js manual, Responsive Design](https://threejs.org/manual/#en/responsive),
+  [three.js, Color management](https://threejs.org/docs/#manual/en/introduction/Color-management) e
+  [fórum do three.js, "Updates to color management in three.js r152"](https://discourse.threejs.org/t/updates-to-color-management-in-three-js-r152/50791)
