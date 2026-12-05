@@ -1,4 +1,5 @@
 {
+  "id": "VI8nKbpzchcBwTfM",
   "name": "91 - API - Receber conhecimento",
   "active": true,
   "nodes": [
@@ -20,6 +21,7 @@
     {
       "id": "508314f6-0e01-562f-beb6-265c4af15955",
       "name": "Receber o conhecimento",
+      "webhookId": "f335de03-1666-5eaa-9952-91075b37455b",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -31,8 +33,7 @@
         "path": "api/v1/conhecimento",
         "options": {},
         "responseMode": "responseNode"
-      },
-      "webhookId": "f335de03-1666-5eaa-9952-91075b37455b"
+      }
     },
     {
       "id": "cba59004-759e-5a53-8031-29210892e4ea",

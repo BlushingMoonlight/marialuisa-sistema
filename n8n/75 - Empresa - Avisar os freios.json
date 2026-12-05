@@ -1,4 +1,5 @@
 {
+  "id": "fn3CotMNZtf2YSAO",
   "name": "75 - Empresa - Avisar os freios",
   "active": true,
   "nodes": [
@@ -42,6 +43,7 @@
       "name": "Ler os freios",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "alwaysOutputData": true,
       "position": [
         240,
         0
@@ -56,8 +58,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "07f329cd-9fec-5a16-a5e3-4b9b4b5df3ed",

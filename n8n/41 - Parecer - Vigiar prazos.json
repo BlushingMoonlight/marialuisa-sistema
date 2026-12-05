@@ -162,6 +162,7 @@
       "name": "Perguntar se encerro (30)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         440,
         520
@@ -217,8 +218,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

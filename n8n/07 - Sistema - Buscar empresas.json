@@ -166,6 +166,8 @@
       "name": "Conferir o WhatsApp (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1760,
         240
@@ -221,9 +223,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "7caaf738-7524-4155-a677-08135d1e2b5b",

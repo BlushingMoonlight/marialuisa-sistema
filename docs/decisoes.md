@@ -4,15 +4,15 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-282**.
+Próximo número livre: **DEC-284**.
 
-## DEC-281 — O PR 12 liga as entradas do site do RXSync
+## DEC-283 — O PR 12 liga as entradas do site do RXSync
 
 05/12/2026. Pedido do orquestrador: o PR 12 do plano `docs/planos/maria-funcionaria.md` liga as entradas que a DEC-276
 deixou prontas e desligadas, no mesmo par do PR 12 do `rxsync-sistema` (a DEC-260 de lá põe os 4 tipos de evento na
 lista do site). Ligar é do PR, não do Jean.
 
-- **Ligam pelo `sql/092`:** o `rxsync.ficha` (a ficha iniciada e a concluída, com as boas-vindas), o
+- **Ligam pelo `sql/093`:** o `rxsync.ficha` (a ficha iniciada e a concluída, com as boas-vindas), o
   `rxsync.demonstracao` (o pedido de demonstração), o `rxsync.mini_teste` (o teste ao vivo) e o `rxsync.retomada` (a 2ª
   e a 3ª vez de cada entrada). Todas de uma vez, no lugar do "a ficha primeiro e as outras dois dias depois" do plano.
 - **A retomada liga junto:** a Política v28 do RXSync já diz "ela pode chamar você até 3 vezes, em até 5 dias", e o
@@ -32,6 +32,52 @@ lista do site). Ligar é do PR, não do Jean.
   sendo o "desliga rxsync.retomada" (ou o de cada entrada), pelo Projeto ou pela ordem pendente no WhatsApp.
 
 Substitui em parte a DEC-276 (o "desligadas até o Jean ligar" e a ordem de ligar).
+
+## DEC-282 — O painel de TV: a leitura e a entrada da TV, desligadas
+
+05/12/2026. O PR 10 da seção 11 do `docs/fluxo/empresa.md`, pedido do orquestrador. Constrói o lado do servidor do
+fluxo da DEC-281 (`docs/fluxo/painel.md`), nas travas 70 e 94.
+
+- **Uma porta só** (sql/092, `ml.painel_pedido`): pedir o código, entrar, renovar e ler. O n8n (o 84, "Empresa - Painel
+  de TV") faz o SHA-256 do que chega, e o banco guarda só o SHA-256; o que o banco sorteia (o código, a sessão, a
+  lembrança) sai uma vez só. O código vai só ao número do Jean, pelo 25, e nunca volta à página.
+- **Os limites** (trava 94): 1 código por minuto, 3 por hora e 10 por dia, um novo anula o de antes, 10 minutos, uma
+  vez, 5 erros; a sessão de 12 horas; a lembrança que muda a cada uso, 30 dias sem uso e 90 no máximo, e a de antes
+  vale 2 minutos (a resposta que se perdeu) e, depois, encerra o aparelho; um aparelho por vez. Um pedido por vez, na
+  trava do banco.
+- **Os números** (`ml.painel_numeros`, trava 70): o que espera o Jean (as conversas escaladas, os lotes, o plano a
+  decidir, as frentes freadas), a cerca e os 6 papéis (hoje e a última hora), os 4 números de cada negócio e a verba
+  em reais inteiros. Nada que não seja número, menos a hora, o estado da cerca e o nome curto da marca.
+- **O "parar tudo" não apaga a TV:** a porta olha só o `geral.painel` ligado e construído, porque a TV só mostra (e
+  mostra a empresa parada). A leitura não grava nada; a limpeza do que venceu fica nos outros passos.
+- **Desligado** até a página: o `geral.painel` entra "a construir" e só liga pelo 81 depois do PR da página (Q-133).
+  Até lá, o 84 entra com a credencial do banco de sempre, só com a porta (o teste confere); o PR da página troca para
+  o usuário `ml_painel`, que executa só a porta e os totais, e diz a origem aceita.
+
+
+## DEC-281 — O painel de TV: o fluxo, a pesquisa e o protótipo antes da página
+
+05/12/2026. O PR 9 da seção 11 do `docs/fluxo/empresa.md`, pedido do orquestrador. Aplica a DEC-219, a DEC-220, a
+DEC-223 e a DEC-268 pelo método do ADR 0004 do `saas-standards` (o fluxo, a pesquisa e o protótipo, e só então o
+código).
+
+- **O fluxo** ([`docs/fluxo/painel.md`](fluxo/painel.md)): a TV mostra, nesta ordem, o que espera o Jean, a empresa
+  agora (a cerca e os 6 papéis), cada negócio (hoje e 30 dias, no máximo 4 números) e a verba do mês, mais a hora da
+  leitura. Tudo sai de uma leitura só de números, de minuto em minuto; nenhum toque no dia a dia.
+- **O que espera o Jean** é a soma das conversas escaladas, dos lotes a aprovar, do plano da Diretora a decidir e das
+  frentes freadas; as propostas da Analista não entram (viram PR). Cada negócio mostra 4 números.
+- **A entrada da TV** segue o padrão do painel do RXSync (ADR 0009, item 6), adaptado a um usuário só (trava 94, nova):
+  o código de 6 dígitos vai só ao WhatsApp do Jean (DEC-061), vale 10 minutos e uma vez; a sessão vale 12 horas e o
+  aparelho fica lembrado por até 90 dias, um aparelho por vez. Tudo guardado só como SHA-256. Nasce desligada, no
+  touch point `geral.painel`.
+- **A pesquisa** ([`docs/design/painel/pesquisa.md`](design/painel/pesquisa.md)) e **o protótipo**
+  ([`docs/design/painel/`](design/painel/LEIA-ME.md)), com dados inventados: o texto pela altura da TV, uma cor de
+  alerta só, o andar das 6 salas em 3D só de CSS, girando devagar, e a cena que se desloca poucos pixels por minuto
+  (TV LCD).
+- **A ordem dos PRs muda** (substitui em parte a DEC-219 e a DEC-268, que punham a leitura e a página juntas nos PRs 9 e
+  10): o PR 9 é este (no `marialuisa-sistema`); o PR 10 é a leitura e a entrada, no banco e no
+  n8n, desligadas; a página no `marialuisa-painel` vem depois de o Jean aprovar o protótipo (Q-133).
+
 
 ## DEC-280 — A Analista: a conta da noite, uma mudança de dado por vez e a volta atrás
 
@@ -156,7 +202,7 @@ resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa
 
 ## DEC-276 — As entradas do site do RXSync, prontas e desligadas
 
-(Ligadas pelo PR 12, com a retomada: substituída em parte pela DEC-281.)
+(Ligadas pelo PR 12, com a retomada: substituída em parte pela DEC-283.)
 
 05/12/2026. O passo do plano `docs/planos/maria-funcionaria.md` (seção 8.4) que o PR 12 do `rxsync-sistema` liga: a
 ficha (`ficha.iniciada` e `ficha.concluida`), o pedido de demonstração (`formulario.enviado`) e o mini teste
@@ -366,6 +412,8 @@ numa regra de perigo nunca entrar sem a conferência. O Verificar não deixou de
 a rodada pulada seria a última, e o Merge olha a última.
 
 ## DEC-268 — Os totais do painel de TV, do lado da Maria
+
+Substituída em parte pela DEC-281 (a ordem dos PRs do painel).
 
 05/12/2026. Aplica o lado da Maria do PR 18 do plano (`docs/planos/maria-funcionaria.md`, seção 7.12;
 `docs/fluxo/negocios.md`, seção 3.12), no `sql/083`.
@@ -1482,6 +1530,8 @@ variável (PR 1b). Até o Jean pôr o endereço, a conferência é só pela faix
 - O ADR 0004 muda pelo orquestrador antes do PR do painel (o 9 da ordem em `docs/fluxo/empresa.md`, seção 11).
 
 ## DEC-219 — O painel de TV: um panorama em 3D, só para olhar
+
+Substituída em parte pela DEC-281 (a ordem dos PRs do painel).
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 15). Um panorama em 3D da empresa trabalhando,
 sempre em movimento e **sem nada para tocar**, aberto no navegador de um notebook ligado à TV. Só mostra; não manda

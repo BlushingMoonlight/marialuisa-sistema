@@ -1,4 +1,5 @@
 {
+  "id": "sJUe08Xd7d7Jv1oW",
   "name": "71 - Empresa - Ler as pesquisas",
   "active": true,
   "nodes": [
@@ -97,6 +98,7 @@
       "name": "Consultar o lote",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         880,
         300
@@ -124,8 +126,7 @@
           "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "9e90d764-de2c-52c1-ace8-f4c0a611a43d",

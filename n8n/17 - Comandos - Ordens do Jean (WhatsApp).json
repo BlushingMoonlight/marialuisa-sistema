@@ -2364,6 +2364,15 @@
       }
     },
     {
+      "id": "ab29a409-5af1-4973-a074-b3112189af12",
+      "name": "Anotar a mensagem ao Jean",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
+      "position": [
+        4260,
+        400
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- A última mensagem ao Jean, sem o texto: se era um \"Pode?\" de uma ordem guardada de verdade (as recusas do \"Pedir o pode\"\n-- não contam) e o id dela na Evolution, para a reação valer só nela (DEC-154, DEC-155).\nSELECT ml.anotar_ao_jean($1::boolean, NULLIF($2, ''));",
@@ -2371,21 +2380,12 @@
           "queryReplacement": "={{ [ String(($('Pedir o pode').isExecuted && (($('Guardar a ordem').first().json.o || {}).ok === true)) || ($('Conferir o pode').isExecuted && ['perguntar_de_novo', 'so_sim_forte'].includes(($('Conferir o pode').first().json.o || {}).motivo)) || ($('Pedir para tirar o material').isExecuted && (($('Pedir para tirar o material').first().json.o || {}).ok === true))), String((($json.key || {}).id) || '').slice(0, 100) ] }}"
         }
       },
-      "id": "ab29a409-5af1-4973-a074-b3112189af12",
-      "name": "Anotar a mensagem ao Jean",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        4260,
-        400
-      ],
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "e41b5fa5-46d0-49b2-b65c-0974cbc03265",
@@ -2750,6 +2750,8 @@
       "name": "Rodar o 73 (Liberar contato)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         3520,
         2740
@@ -2785,9 +2787,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "3c92a10f-6e6f-55ff-8345-b5e3d0a795fb",

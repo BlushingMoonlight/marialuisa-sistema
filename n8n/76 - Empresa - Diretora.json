@@ -1,4 +1,5 @@
 {
+  "id": "n8gfVIVrbjujYVP6",
   "name": "76 - Empresa - Diretora",
   "active": true,
   "nodes": [
@@ -76,6 +77,7 @@
       "name": "Consultar o lote",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         660,
         -240
@@ -103,8 +105,7 @@
           "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "10c2be67-3a83-53ae-825b-fca315abb24f",
@@ -124,6 +125,7 @@
       "name": "Ler o resultado",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1100,
         -240
@@ -157,8 +159,7 @@
           "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "585aa09a-8239-559a-a37d-d328d50b1d9a",
@@ -178,6 +179,7 @@
       "name": "Fechar o plano do Batch",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
       "position": [
         1540,
         -240
@@ -194,14 +196,14 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "f4747ee5-be1a-5b92-bf87-c27bdd10cb1f",
       "name": "Ler os totais e a verba",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         220,
         120
@@ -216,8 +218,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "executeOnce": true
+      }
     },
     {
       "id": "e6ce5e40-b2de-5c50-8fda-790b404786f4",
@@ -328,6 +329,7 @@
       "name": "Mandar o pedido ao Batch",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1320,
         -60
@@ -358,8 +360,7 @@
           "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "b5466131-6a9e-5669-b3f1-2407fd10e789",
@@ -480,6 +481,7 @@
       "name": "Perguntar à Diretora (06)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         1540,
         200
@@ -605,8 +607,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "11958069-6ec1-57f0-9ab1-f9c4e2743efa",
@@ -636,6 +637,7 @@
       "name": "Ler os planos a avisar",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "alwaysOutputData": true,
       "position": [
         220,
         480
@@ -650,8 +652,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "dd10e4a3-a2fc-5378-a779-c40326dc9e35",

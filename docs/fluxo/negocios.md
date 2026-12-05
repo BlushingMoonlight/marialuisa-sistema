@@ -72,10 +72,11 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.trocar_numero` | todas | a troca para a instância reserva (seção 3.9) | pronto, sem ação |
 | `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | desligado |
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | desligado |
+| `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | desligado |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
-| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/092`, DEC-281); o chat, a construir |
-| `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-281) |
+| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat, a construir |
+| `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | construído e desligado (DEC-266) |
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
@@ -217,7 +218,7 @@ flowchart TD
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
 | O programa de indicação do RXSync | 17c | `rxsync.indicacao` |
-| O painel da TV | 18 | — |
+| O painel da TV | 18 (o fluxo e o protótipo, DEC-281) | `geral.painel` |
 | As melhorias que ela pede e a rodada diária | 19 a 21 | `geral.melhorias` |
 
 ## 3. Os fluxos
@@ -559,7 +560,7 @@ O painel da TV (o `marialuisa-painel`, DEC-219 e DEC-220) mostra tudo isso **em 
 
 Nunca o texto de uma conversa, nome ou número: a TV fica à vista (trava 70). Os totais saem de uma função nova de
 leitura só de totais, lida pelo usuário próprio do painel: a `ml.totais_do_painel()` (DEC-268), já construída; a
-leitura e a página entram com o painel.
+leitura e a página entram com o painel, pelo fluxo de [`painel.md`](painel.md) (DEC-281).
 
 ### 3.13 As melhorias que ela pede e a rodada diária do Claude Code (a última fase)
 

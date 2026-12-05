@@ -1,4 +1,5 @@
 {
+  "id": "S5C00YV2iVMhKO6I",
   "name": "24 - Conversas - Revisar a resposta",
   "active": true,
   "nodes": [
@@ -174,6 +175,8 @@
       "name": "Perguntar ao juiz (06)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         340,
         40
@@ -299,9 +302,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "07d231ba-8285-5e79-b132-36dd09d9c8b5",
@@ -464,6 +465,8 @@
       "name": "Pedir a reescrita (06)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1880,
         260
@@ -599,9 +602,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "fc17ebbd-eefb-5e94-95af-f86d02df6005",
@@ -678,6 +679,8 @@
       "name": "Revisar de novo (24)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2540,
         180
@@ -783,9 +786,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "26489ea4-d829-56e2-b971-ca1f5056df38",

@@ -1,7 +1,7 @@
--- 092_entradas_rxsync_ligadas.sql. O que é: o PR 12 do plano `docs/planos/maria-funcionaria.md` liga as entradas do
+-- 093_entradas_rxsync_ligadas.sql. O que é: o PR 12 do plano `docs/planos/maria-funcionaria.md` liga as entradas do
 -- site do RXSync que o `sql/088` deixou prontas e desligadas (DEC-276): a ficha (`rxsync.ficha`), o pedido de
 -- demonstração (`rxsync.demonstracao`), o mini teste (`rxsync.mini_teste`) e a retomada (`rxsync.retomada`, a 2ª e a 3ª
--- vez de cada entrada, na cadência que a Política v28 do RXSync já diz: até 3 vezes em até 5 dias). DEC-281.
+-- vez de cada entrada, na cadência que a Política v28 do RXSync já diz: até 3 vezes em até 5 dias). DEC-283.
 -- Quem usa: o 93 (os eventos), o 61 e o 21 (a vez) e o 30 (o aviso ao Jean) leem o estado pela `ml.touch_point_ligado`.
 -- O `rxsync.chat` não liga aqui: ainda não foi construído (trava 87). Os casos das clínicas (onboarding, teste acabando,
 -- WhatsApp que caiu, check-in, retenção, cobrança) continuam desligados (DEC-266).

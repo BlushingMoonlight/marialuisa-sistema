@@ -1,16 +1,7 @@
 {
+  "id": "Y6d5UsjCPsatUsgE",
   "name": "25 - Conversas - Falar com a Evolution",
   "active": true,
-  "settings": {
-    "saveManualExecutions": false,
-    "saveDataErrorExecution": "none",
-    "saveDataSuccessExecution": "none",
-    "errorWorkflow": "nome:01 - Sistema - Falhas",
-    "timezone": "America/Sao_Paulo",
-    "executionOrder": "v1",
-    "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
-  },
   "nodes": [
     {
       "id": "b93ee6dc-3aa6-5e1b-bdd7-23bad5a8277b",
@@ -162,11 +153,11 @@
       "name": "Mandar pela principal",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
       "position": [
         640,
         60
       ],
-      "onError": "continueErrorOutput",
       "parameters": {
         "method": "POST",
         "url": "=https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/{{ $json.caminho }}",
@@ -191,11 +182,11 @@
       "name": "Perguntar à principal",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
       "position": [
         640,
         260
       ],
-      "onError": "continueErrorOutput",
       "parameters": {
         "method": "GET",
         "url": "=https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/{{ $json.caminho }}",
@@ -333,5 +324,15 @@
         ]
       ]
     }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   }
 }

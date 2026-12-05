@@ -1,4 +1,5 @@
 {
+  "id": "EGC7ryIMc9QVOPRo",
   "name": "74 - Empresa - Bora trabalhar",
   "active": true,
   "nodes": [
@@ -20,6 +21,7 @@
     {
       "id": "666446e2-e1c4-5714-a598-3ffd794f02b1",
       "name": "Receber o comando",
+      "webhookId": "4b01788b-72ef-5ab2-b4a7-7dfe58cfc4a7",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -30,8 +32,7 @@
         "httpMethod": "POST",
         "path": "caminho-guardado-no-bitwarden",
         "options": {}
-      },
-      "webhookId": "4b01788b-72ef-5ab2-b4a7-7dfe58cfc4a7"
+      }
     },
     {
       "id": "1838d307-e3fb-5b49-bb4e-f3f244d5e980",

@@ -1,4 +1,5 @@
 {
+  "id": "ICqB0SiZvH6QRKtS",
   "name": "70 - Empresa - Pesquisar leads",
   "active": true,
   "nodes": [
@@ -414,6 +415,7 @@
       "name": "Ler os prontos e a verba",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         2860,
         240
@@ -430,8 +432,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "executeOnce": true
+      }
     },
     {
       "id": "6b956c94-b606-5fa8-90ba-884773f6f05a",

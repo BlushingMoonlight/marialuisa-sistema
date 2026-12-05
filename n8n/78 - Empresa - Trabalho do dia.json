@@ -1,4 +1,5 @@
 {
+  "id": "5KrfevnbXJWldkY3",
   "name": "78 - Empresa - Trabalho do dia",
   "active": true,
   "nodes": [
@@ -110,6 +111,7 @@
       "name": "Pesquisar leads (70)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         880,
         -120
@@ -185,8 +187,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "b8f1165c-9e89-5b81-b230-f768084cf143",
@@ -250,6 +251,7 @@
       "name": "Ler o relatório",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "alwaysOutputData": true,
       "position": [
         220,
         320
@@ -264,8 +266,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "fcfb0e08-7a4f-559c-a5c2-f513deb38c9a",

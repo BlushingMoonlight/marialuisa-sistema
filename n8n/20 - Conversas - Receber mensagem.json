@@ -515,6 +515,7 @@
       "name": "Mandar a confirmação (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         1540,
         180
@@ -570,8 +571,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "926e3a83-2e66-4bab-9aff-2135d26a32a1",

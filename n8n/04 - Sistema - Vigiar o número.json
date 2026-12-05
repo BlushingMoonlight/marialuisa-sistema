@@ -43,6 +43,7 @@
       "name": "Perguntar à Evolution (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         220,
         300
@@ -98,8 +99,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "558a895b-0bf7-4572-8062-cfe414bc7466",
@@ -340,6 +340,7 @@
       "name": "Perguntar pela nova (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         680,
         500
@@ -395,8 +396,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "c7014bea-e7a9-56db-9837-c2a3f07122ba",
@@ -460,6 +460,10 @@
       "name": "Avisar a troca",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "position": [
+        1340,
+        500
+      ],
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -511,11 +515,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "position": [
-        1340,
-        500
-      ]
+      }
     }
   ],
   "connections": {

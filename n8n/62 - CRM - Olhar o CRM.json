@@ -1,12 +1,9 @@
 {
+  "id": "GHotQe1hByVuqkb7",
   "name": "62 - CRM - Olhar o CRM",
+  "active": true,
   "nodes": [
     {
-      "parameters": {
-        "content": "## Olhar o CRM (62)\n\nUma vez por dia útil, às 9h40 (DEC-185, DEC-187, trava 54). Ela olha o próprio CRM e pergunta ao Jean, pelo 30 (\"pergunta_crm\"), o que trava um passo:\n- a reunião marcada cuja data passou há 1 dia útil (sem a data, 7 dias depois de marcada): \"a reunião com X aconteceu?\";\n- a reunião feita há 3 dias úteis, sem o próximo passo;\n- o lead há 2 dias úteis sem reunião marcada.\n\nAté 3 por dia, cada pergunta uma vez só (ml.perguntas_do_dia grava a pergunta e a linha do tempo). O que o Jean contar pelo comando 60 responde as perguntas daquela pessoa. Sem aviso todo dia e sem resumo às segundas: o resumo vai só quando o Jean pede (a \"Ler CRM\"). Nada vai à pessoa.",
-        "height": 420,
-        "width": 460
-      },
       "id": "ef21dc3c-37ec-42ac-aa57-bd8ea12d66d9",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -14,9 +11,22 @@
       "position": [
         -320,
         -200
-      ]
+      ],
+      "parameters": {
+        "content": "## Olhar o CRM (62)\n\nUma vez por dia útil, às 9h40 (DEC-185, DEC-187, trava 54). Ela olha o próprio CRM e pergunta ao Jean, pelo 30 (\"pergunta_crm\"), o que trava um passo:\n- a reunião marcada cuja data passou há 1 dia útil (sem a data, 7 dias depois de marcada): \"a reunião com X aconteceu?\";\n- a reunião feita há 3 dias úteis, sem o próximo passo;\n- o lead há 2 dias úteis sem reunião marcada.\n\nAté 3 por dia, cada pergunta uma vez só (ml.perguntas_do_dia grava a pergunta e a linha do tempo). O que o Jean contar pelo comando 60 responde as perguntas daquela pessoa. Sem aviso todo dia e sem resumo às segundas: o resumo vai só quando o Jean pede (a \"Ler CRM\"). Nada vai à pessoa.",
+        "height": 420,
+        "width": 460
+      }
     },
     {
+      "id": "de8a976c-ed9e-4886-835e-ba7771e1916d",
+      "name": "Todo dia útil às 9h40",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -26,22 +36,9 @@
             }
           ]
         }
-      },
-      "id": "de8a976c-ed9e-4886-835e-ba7771e1916d",
-      "name": "Todo dia útil às 9h40",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        300
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- As perguntas do dia (trava 54): só em dia útil, até 3, cada uma uma vez. Nada vai à pessoa.\nSELECT relacao_id, missao_id, pergunta FROM ml.perguntas_do_dia();",
-        "options": {}
-      },
       "id": "1e6cc1fd-23eb-4a53-80d4-2be891badb47",
       "name": "Ver o que trava",
       "type": "n8n-nodes-base.postgres",
@@ -50,6 +47,11 @@
         220,
         300
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- As perguntas do dia (trava 54): só em dia útil, até 3, cada uma uma vez. Nada vai à pessoa.\nSELECT relacao_id, missao_id, pergunta FROM ml.perguntas_do_dia();",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -58,6 +60,14 @@
       }
     },
     {
+      "id": "d45a9ab1-02bc-4aa3-a821-5e58448056ec",
+      "name": "Tem pergunta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -81,15 +91,7 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "d45a9ab1-02bc-4aa3-a821-5e58448056ec",
-      "name": "Tem pergunta?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        440,
-        300
-      ]
+      }
     },
     {
       "id": "ad984844-84ad-4a35-8d42-c1913e35b3b7",
@@ -190,7 +192,6 @@
       ]
     }
   },
-  "active": true,
   "settings": {
     "saveManualExecutions": false,
     "saveDataErrorExecution": "none",

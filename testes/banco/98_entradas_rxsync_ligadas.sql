@@ -1,4 +1,4 @@
--- Teste: o PR 12 liga as entradas do site do RXSync (sql/092, DEC-281): a ficha, a demonstração, o mini teste e a
+-- Teste: o PR 12 liga as entradas do site do RXSync (sql/093, DEC-283): a ficha, a demonstração, o mini teste e a
 -- retomada ficam ligados, com o registro; o chat e os casos das clínicas continuam desligados; rodar de novo não muda
 -- a escolha que o Jean fez depois pelo comando 81. Dados inventados.
 BEGIN;

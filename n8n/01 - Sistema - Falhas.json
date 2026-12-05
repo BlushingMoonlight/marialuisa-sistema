@@ -223,6 +223,7 @@
       "name": "Avisar o Jean (de hora em hora)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         440,
         560
@@ -278,14 +279,14 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "780810fd-3ad0-44e3-88e5-1d8d5ab9335b",
       "name": "Apagar as fotos velhas",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
       "position": [
         220,
         760
@@ -300,8 +301,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

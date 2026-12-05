@@ -317,11 +317,11 @@
       "name": "Agrupar os temas (06)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         1320,
         480
       ],
-      "onError": "continueRegularOutput",
       "parameters": {
         "mode": "each",
         "source": "database",

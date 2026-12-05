@@ -1,4 +1,5 @@
 {
+  "id": "CwjxqGbQffp8IMAF",
   "name": "72 - Empresa - Supervisionar",
   "active": true,
   "nodes": [
@@ -105,6 +106,8 @@
       "name": "Perguntar à Supervisora (06)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         880,
         200
@@ -231,9 +234,7 @@
           "waitForSubWorkflow": true
         },
         "jsCode": ""
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "2162af0a-7db0-5ac7-9e8f-4e7e119e587c",
@@ -312,6 +313,8 @@
       "name": "Avisar o Jean (30)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1540,
         200
@@ -368,9 +371,7 @@
           "waitForSubWorkflow": true
         },
         "jsCode": ""
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "4a46745e-96b1-551f-968a-01ca6483394d",

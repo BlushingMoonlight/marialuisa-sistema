@@ -27,6 +27,7 @@ missão.
 | [esquecer.md](esquecer.md) | "Esquece o fulano": o que o Jean vê antes, o que apaga e o que fica, as travas (DEC-142) |
 | [mecanismos.md](mecanismos.md) | A agenda real do Jean nas reuniões da prospecção, a revisão das conversas pelo Projeto e a biblioteca de material (DEC-197 a DEC-199; quem decide pela Receita saiu, DEC-200) |
 | [negocios.md](negocios.md) | A Maria nos negócios do Jean: os quatro papéis, o jeito de cada empresa, os touch points, os avisos de negócio e os técnicos, a API e os fluxos (a ficha, o mini teste, o chat, a pergunta que ela não sabe, a mensagem retida, a retomada, as clínicas, a AVX, a troca do número, os resumos, a reunião, a TV, as melhorias e a indicação), cada um com o PR que o constrói (DEC-246 a DEC-249, DEC-255) |
+| [painel.md](painel.md) | O painel de TV: o que ele mostra, em que ordem, de onde vem cada número, a entrada da TV pelo código no WhatsApp do Jean e as travas (DEC-281) |
 | [empresa.md](empresa.md) | A empresa de agentes: as camadas e a regra de ouro, a cerca do "bora trabalhar", o lead da busca à primeira mensagem, a resposta, a Revisora, a escalada, o freio, o plano da semana, a Analista, a troca de modelo, o diário de bordo e a ordem de construir (DEC-204 a DEC-220) |
 
 Ela tem todas as missões (DEC-090): cada uma com o seu documento aqui, o seu manual e as suas travas. No fim de cada

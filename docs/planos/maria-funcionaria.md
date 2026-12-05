@@ -232,9 +232,10 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `geral.trocar_numero` | todas | a troca para a instância reserva (seção 7.9) | pronto, sem ação |
 | `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 7.10) | desligado |
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 7.13) | desligado |
+| `geral.painel` | todas | o painel de TV (seção 7.12, DEC-281) | desligado |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
-| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/092`, DEC-281); o chat, a construir |
-| `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-281) |
+| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat, a construir |
+| `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 7.7) | construído e desligado (DEC-266) |
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 7.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
@@ -959,7 +960,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | 9 | rxsync-sistema | `maria/conhecimento.md` (com "O jeito" do RXSync, o modelo de cobrança marcado alto risco e a resposta sobre a agenda duplicada: "com a agenda conectada, a assistente só oferece horário livre, e a recepção acompanha e continua marcando", DEC-247) e `maria/perguntas.json`, a partir do `manuais/negocio_rxsync.md` daqui; a conferência na CI; a Action "Publicar na Maria" | o Jean grava a chave do conhecimento |
 | 10 | rxsync | o FAQ do site gerado do arquivo | no Merge |
 | 11 | rxsync + rxsync-sistema + marialuisa-sistema (o lado da Maria, DEC-254) | a Política v28 e os Termos v11 (seção 11); a caixa de consentimento no cadastro, no mini teste e no pedido de demonstração; a UTM no cadastro (coluna nova) | no Merge; o texto vale antes de qualquer envio |
-| 12 | rxsync-sistema | a `maria_saida`, o workflow 44 "Site - Avisar a Maria" (envio e reenvio), o 20, o 40 e o 41 gravando na saída; o lado da Maria (as três entradas e as boas-vindas) concluído, construído (DEC-276) e ligado pelo PR 12, com a retomada (`sql/092`, DEC-281) | a chave dos eventos (o resto já ligado: `rxsync.ficha`, `rxsync.mini_teste`, `rxsync.demonstracao` e `rxsync.retomada`) |
+| 12 | rxsync-sistema | a `maria_saida`, o workflow 44 "Site - Avisar a Maria" (envio e reenvio), o 20, o 40 e o 41 gravando na saída; o lado da Maria (as três entradas e as boas-vindas) concluído, construído (DEC-276) e ligado pelo PR 12, com a retomada (`sql/093`, DEC-283) | a chave dos eventos (o resto já ligado: `rxsync.ficha`, `rxsync.mini_teste`, `rxsync.demonstracao` e `rxsync.retomada`) |
 | 13 | avxautomacao-sistema | `maria/conhecimento.md` (com "O jeito" de concierge) e `maria/perguntas.json`, a partir do `manuais/negocio_avx.md` daqui; a Action; o `sql/003` (a saída, a origem, a UTM e o consentimento); o workflow 10 grava antes do e-mail; o workflow 11 "Site - Avisar a Maria" | `avx.ficha` |
 | 14 | avxautomacao | a Política v6 com a Maria, a IA, a origem e o parágrafo da prospecção que a DEC-226 pediu; a caixa de consentimento, sem a palavra WhatsApp | no Merge |
 | 15 | rxsync + rxsync-sistema | o chat da Maria no site (seção 7.3), junto com o Chatwoot | `rxsync.chat`; as duas entradas convivem 2 semanas |
@@ -989,7 +990,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | 22 | marialuisa-sistema | o fechamento: este plano no estado de concluído, a Issue #8 (o índice) atualizada | — |
 
 **A ordem de ligar**, depois de tudo no ar: a marca `teste` de ponta a ponta → as entradas do RXSync (a ficha, o mini
-teste, o pedido de demonstração e a retomada), todas de uma vez pelo PR 12 (DEC-281) → o conhecimento do RXSync, quando
+teste, o pedido de demonstração e a retomada), todas de uma vez pelo PR 12 (DEC-283) → o conhecimento do RXSync, quando
 o arquivo oficial for publicado → a ficha da AVX → o chat do RXSync junto com o Chatwoot → 2
 semanas → o Chatwoot sai → as clínicas, um touch point por vez → o painel → as melhorias. Desligar é mudar o touch point:
 o site continua gravando.

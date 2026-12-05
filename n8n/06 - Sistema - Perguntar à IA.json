@@ -157,6 +157,7 @@
       "name": "Perguntar ao Claude",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         880,
         460
@@ -193,8 +194,7 @@
           "id": "8rUtPxIDA87ow5Vv",
           "name": "API do Claude (Maria Luísa)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "2ac0ccdb-1a7c-4b65-8ae1-d1eac2e1683a",
@@ -416,6 +416,7 @@
       "name": "Perguntar à OpenAI",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         880,
         120
@@ -443,8 +444,7 @@
           "id": "bYjOseVJUz0QM7em",
           "name": "OpenAI (áudio e reserva)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "9be526bb-9fe1-4905-a1aa-122e843ae4f3",
@@ -813,6 +813,8 @@
       "name": "Avisar hoje?",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1980,
         880
@@ -827,9 +829,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "74f90901-8e05-4156-9a21-c3a7b812ee0d",

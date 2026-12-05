@@ -122,6 +122,7 @@
       "name": "Mandar pelo WhatsApp (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         880,
         200
@@ -177,8 +178,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "13494cd9-ba47-4a5d-a226-4e30a68cda67",

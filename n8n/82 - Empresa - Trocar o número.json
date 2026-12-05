@@ -1,16 +1,7 @@
 {
+  "id": "7FgjZsl0ZWmyZAFp",
   "name": "82 - Empresa - Trocar o número",
   "active": true,
-  "settings": {
-    "saveManualExecutions": false,
-    "saveDataErrorExecution": "none",
-    "saveDataSuccessExecution": "none",
-    "errorWorkflow": "nome:01 - Sistema - Falhas",
-    "timezone": "America/Sao_Paulo",
-    "executionOrder": "v1",
-    "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": true
-  },
   "nodes": [
     {
       "id": "a7011a18-be28-51fd-87f8-b71669ca6149",
@@ -30,6 +21,7 @@
     {
       "id": "acda01cb-57b8-5bea-b565-7eedd2e76302",
       "name": "Receber o comando",
+      "webhookId": "ce1e8595-d9a9-5671-aa9e-5a3b6621c741",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -40,8 +32,7 @@
         "httpMethod": "POST",
         "path": "caminho-guardado-no-bitwarden",
         "options": {}
-      },
-      "webhookId": "ce1e8595-d9a9-5671-aa9e-5a3b6621c741"
+      }
     },
     {
       "id": "56f8d276-f0d7-5b6f-b826-819a46dd3c37",
@@ -381,5 +372,15 @@
         ]
       ]
     }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
   }
 }

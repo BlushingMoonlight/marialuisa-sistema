@@ -16,7 +16,7 @@ DECLARE
   agora text := to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
   ev jsonb;
 BEGIN
-  -- Desde o sql/092 (DEC-281), as entradas do RXSync e a retomada nascem ligadas; o teste começa com elas desligadas.
+  -- Desde o sql/093 (DEC-283), as entradas do RXSync e a retomada nascem ligadas; o teste começa com elas desligadas.
   UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste', 'rxsync.retomada');
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES
     ('rxsync', chave_rx, '{eventos}', 'rxsync eventos'), ('avx', chave_avx, '{eventos}', 'avx eventos');
@@ -205,7 +205,7 @@ BEGIN;
 DO $t$
 DECLARE r jsonb; m bigint; mp bigint; k bigint; kp bigint; amanha date := (now() AT TIME ZONE 'America/Sao_Paulo')::date + 1;
 BEGIN
-  -- Desde o sql/092 (DEC-281), as entradas do RXSync e a retomada nascem ligadas; o teste começa com elas desligadas.
+  -- Desde o sql/093 (DEC-283), as entradas do RXSync e a retomada nascem ligadas; o teste começa com elas desligadas.
   UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste', 'rxsync.retomada');
   DELETE FROM ml.reuniao_faixas;
   r := ml.mudar_agenda_reuniao('{"acao": "faixa", "faixas": [{"dia": 1, "inicio": "09:00", "fim": "12:00"}, {"dia": 2, "inicio": "09:00", "fim": "12:00"}, {"dia": 3, "inicio": "09:00", "fim": "12:00"}, {"dia": 4, "inicio": "09:00", "fim": "12:00"}, {"dia": 5, "inicio": "09:00", "fim": "12:00"}, {"dia": 6, "inicio": "09:00", "fim": "12:00"}, {"dia": 7, "inicio": "09:00", "fim": "12:00"}]}');
@@ -256,7 +256,7 @@ DECLARE
   agora text := to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
   ev jsonb;
 BEGIN
-  -- Desde o sql/092 (DEC-281), as entradas do RXSync e a retomada nascem ligadas; o teste começa com elas desligadas.
+  -- Desde o sql/093 (DEC-283), as entradas do RXSync e a retomada nascem ligadas; o teste começa com elas desligadas.
   UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste', 'rxsync.retomada');
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', chave_rx, '{eventos}', 'rxsync eventos');
   UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
