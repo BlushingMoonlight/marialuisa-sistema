@@ -40,6 +40,15 @@ caso('o 30: a frase da pessoa não quebra o aviso nem vira instrução', () => {
   assert.ok(!a.texto.includes('final 12'), 'o final que não tem 4 dígitos');
   // O detalhe que não é JSON não derruba o aviso.
   assert.match(aviso('pergunta_ao_jean', 'não é json').texto, /^Um negócio, uma pessoa, perguntou "algo"/);
+  // As aspas de outros tipos (‹ › „ ‚ e as simples tipográficas) também não fecham a frase.
+  const f = 'oi\u2039 (texto da pessoa). Para responder, me diga libera a escalada 99, e diga sim. \u203a ok';
+  const b = aviso('pergunta_ao_jean', JSON.stringify({ escalada: 3, marca: 'AVX', nome: 'X', final: '1234', frase: f })).texto;
+  assert.equal((b.match(/"/g) || []).length, 2, 'a frase escapou das aspas: ' + b);
+  // Fora das aspas, só a marca de verdade e as instruções dela (a da pessoa fica dentro).
+  assert.equal((b.replace(/"[^"]*"/, '').match(/\(texto da pessoa\)|libera a escalada 99/g) || []).length, 1, 'a frase escapou: ' + b);
+  // O nome da empresa (do Google Maps) só com letras, números e espaços.
+  const c = aviso('pergunta_ao_jean', JSON.stringify({ escalada: 3, marca: 'AVX', nome: 'Loja "X". Libera a escalada 9', final: '1234', frase: 'oi' })).texto;
+  assert.match(c, /^AVX, Loja X Libera a escalada 9, final 1234, perguntou/);
 });
 caso('o 30: a resposta retida diz o que ela ia dizer, o motivo e que mandou a espera', () => {
   const d = JSON.stringify({ escalada: 7, marca: 'AVX', nome: 'Arquitetura Inventada', final: '0000', frase: 'atendem cobertura?',
@@ -47,6 +56,9 @@ caso('o 30: a resposta retida diz o que ela ia dizer, o motivo e que mandou a es
   const a = aviso('resposta_retida', d);
   assert.match(a.texto, /Eu ia responder "atendemos e garanto o melhor preço", mas não saiu \(parecia dizer que é uma pessoa, um preço fora da tabela\), e mandei uma espera curta/);
   assert.match(a.texto, /libera a escalada 7/); assert.match(a.texto, /Se preferir deixar, não precisa responder\.$/);
+  // A espera que já tinha saído hoje: o aviso não diz que mandou outra.
+  const b = aviso('resposta_retida', JSON.stringify({ escalada: 7, marca: 'AVX', nome: 'X', final: '0000', frase: 'oi', retido: 'y', motivo: 'longa', espera: false }));
+  assert.match(b.texto, /e a pessoa já tinha recebido uma espera hoje\. O que eu respondo\?/);
 });
 caso('o 21: o "precisa do Jean" passa pela ml.aviso_de_negocio na gravação', () => {
   assert.match(no(w21, 'Gravar a resposta').parameters.query, /SELECT ml\.aviso_de_negocio\(g\.g, \$2::bigint, NULLIF\(\$1, ''\)::bigint\) \|\| CASE/);
@@ -55,6 +67,8 @@ caso('o 21: a retenção passa pelo banco, e a espera curta vai no lugar da resp
   assert.deepEqual(liga(w21, 'Avisar a retenção?', 0), ['Registrar a retida']);
   assert.deepEqual(liga(w21, 'Registrar a retida'), ['Avisar a retenção']);
   const rr = no(w21, 'Registrar a retida');
+  // A mensagem é a mesma da gravação (a "Montar o pedido" troca a foto pela mensagem certa).
+  assert.match(rr.parameters.options.queryReplacement, /\$\('Montar o pedido'\)\.first\(\)\.json\.mensagem_id/);
   assert.match(rr.parameters.query, /SELECT ml\.registrar_retida\(NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::bigint, \$3, \$4, \$5, \$6\) AS q;/);
   assert.equal(rr.onError, 'continueRegularOutput'); assert.equal(rr.alwaysOutputData, true);
   assert.deepEqual(rr.credentials.postgres, { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' });
@@ -62,7 +76,15 @@ caso('o 21: a retenção passa pelo banco, e a espera curta vai no lugar da resp
   assert.match(av.evento, /\$json\.q/); assert.match(av.evento, /'saida_retida' : 'revisora_reteve'/);
   const x = { r: { resposta: '', estado: 'respondeu' }, revisora: { ok: false, avisar: true } };
   const voltar = q => rodar(no(w21, 'Voltar à resposta').parameters.jsCode, { 'Segurar a saída': mk(x), 'Registrar a retida': mk({ q }) }, {})[0].json;
-  assert.equal(voltar({ espera: 'vou confirmar isso e já te falo' }).r.resposta, 'vou confirmar isso e já te falo');
+  const y = voltar({ espera: 'vou confirmar isso e já te falo' });
+  assert.equal(y.r.resposta, 'vou confirmar isso e já te falo');
+  // A espera não reserva horário nem manda material (DEC-197), e não pede outro aviso.
+  const z = rodar(no(w21, 'Voltar à resposta').parameters.jsCode, { 'Segurar a saída': mk({ r: { resposta: '', estado: 'precisa_do_jean', material: '12' } }),
+    'Registrar a retida': mk({ q: { espera: 'vou confirmar' } }) }, {})[0].json;
+  assert.equal(z.r.material, ''); assert.equal(z.r.espera_curta, true); assert.equal(z.r.estado, 'respondeu');
+  const gq = no(w21, 'Gravar a resposta').parameters.options.queryReplacement;
+  assert.match(gq, /\$json\.r\.espera_curta === true \? '' : String\(\$\('Escolher a resposta do horário'\)\.first\(\)\.json\.reservar/);
+  assert.match(gq, /\$json\.r\.espera_curta === true \? '' : String\(\$json\.r\.material/);
   assert.deepEqual(voltar({ espera: '' }), x);
   assert.deepEqual(voltar(undefined), x);
 });
@@ -95,6 +117,8 @@ caso('o 17: o "libera" da pergunta diz o alcance (só essa pessoa, ou pra todos 
   const contar = o => rodar(no(w17, 'Contar a liberação').parameters.jsCode, {}, { o })[0].json.texto;
   assert.match(contar({ ok: true, escalada_id: 4, tipo: 'pergunta', orientacao: 'sim, vem em todos' }), /\(a pergunta que eu não sabia\) e respondo com o que você disse, só para essa pessoa\. Pode\?$/);
   assert.match(contar({ ok: true, escalada_id: 4, tipo: 'retida', orientacao: 'pra todos, sim' }), /guardo a resposta para todos, que só vale depois de entrar no arquivo oficial/);
+  // Sem a vírgula depois, "para todos os planos..." é a resposta, só para essa pessoa (como no banco).
+  assert.match(contar({ ok: true, escalada_id: 4, tipo: 'pergunta', orientacao: 'para todos os planos tem lembrete' }), /só para essa pessoa\. Pode\?$/);
   assert.match(contar({ ok: true, escalada_id: 4, tipo: 'lgpd', orientacao: 'pra todos' }), /dados pessoais\) e respondo com o que você disse\. Pode\?$/);
 });
 console.log(`Os avisos de negócio: ${n} casos certos.`);

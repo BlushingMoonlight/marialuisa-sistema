@@ -44,7 +44,16 @@ BEGIN
   ASSERT (SELECT count(*) = 1 AND sum(vezes) = 2 AND max(evento) = 'falha_continua' FROM ml.registro_tecnico WHERE resolvido_em IS NULL), 'o mesmo problema soma';
   ASSERT ml.desviar_tecnico('falha', '22 - Conversas - Enviar (rede)'), 'outra falha';
   ASSERT ml.desviar_tecnico('falha_voltou', '21 - Conversas - Responder (timeout)'), 'a volta não sai';
-  ASSERT (SELECT count(*) = 1 FROM ml.registro_tecnico WHERE resolvido_em IS NULL AND chave = 'falha:22 - Conversas - Enviar'), 'só a do 21 resolveu';
+  ASSERT (SELECT count(*) = 1 FROM ml.registro_tecnico WHERE resolvido_em IS NULL AND chave = 'falha:22 - Conversas - Enviar (rede)'), 'só a do 21 resolveu';
+  -- A chave é o workflow e o tipo, mesmo com parênteses no nome; o outro tipo do mesmo workflow é outro problema.
+  ASSERT ml.desviar_tecnico('falha', '17 - Comandos - Ordens do Jean (WhatsApp) (timeout) no nó Ler a ordem'), 'a falha do 17';
+  ASSERT ml.desviar_tecnico('falha', '17 - Comandos - Ordens do Jean (WhatsApp) (rede)'), 'outro tipo do 17';
+  ASSERT ml.desviar_tecnico('falha_voltou', '17 - Comandos - Ordens do Jean (WhatsApp) (timeout)'), 'a volta de um tipo';
+  ASSERT (SELECT count(*) = 1 FROM ml.registro_tecnico WHERE resolvido_em IS NULL AND chave LIKE 'falha:17 %'
+            AND chave = 'falha:17 - Comandos - Ordens do Jean (WhatsApp) (rede)'), 'só o tipo que voltou resolveu';
+  UPDATE ml.registro_tecnico SET resolvido_em = now() WHERE chave LIKE 'falha:17 %';
+  -- A volta da IA parada vai ao Jean, porque a parada foi (trava 83).
+  ASSERT NOT ml.desviar_tecnico('ia_destravou', ''), 'a IA que voltou vai ao Jean';
   ASSERT ml.desviar_tecnico('ia_reserva', ''), 'a IA na reserva';
   ASSERT NOT ml.desviar_tecnico('numero_caiu', ''), 'o número fora vai ao Jean';
   ASSERT NOT ml.desviar_tecnico('envio_incerto', ''), 'o envio incerto vai ao Jean';
@@ -113,6 +122,63 @@ BEGIN
   -- Depois do "pode", a função do 81.
   r := ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.conhecimento"}');
   ASSERT (r->>'ok')::boolean AND (SELECT ligado FROM ml.touch_points WHERE nome = 'rxsync.conhecimento'), 'ligado depois do pode';
+
+  -- A resposta à pergunta volta o "precisa do Jean" a "respondeu": a próxima pergunta avisa de novo.
+  UPDATE ml.contatos SET estado = 'precisa_do_jean' WHERE id = ka;
+  EXECUTE entra INTO msg2 USING ka, repeat('b', 64), 'e o prazo de instalação?';
+  r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', ka, msg2);
+  esc2 := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
+  ASSERT (SELECT tipo = 'pergunta' AND texto_retido IS NULL AND motivo_retida IS NULL FROM ml.escaladas WHERE id = esc2), 'a pergunta sem texto nem motivo';
+  -- "para todos os planos..." é a resposta, não o alcance; com número, a resposta "pra todos" fica recusada.
+  r := ml.liberar_contato(esc2, 'para todos os planos tem lembrete');
+  ASSERT r->>'pra_todos' IS NULL AND (SELECT orientacao = 'para todos os planos tem lembrete' FROM ml.escaladas WHERE id = esc2), 'sem a vírgula, só essa pessoa: ' || r::text;
+  ASSERT (SELECT estado = 'respondeu' FROM ml.contatos WHERE id = ka), 'o precisa do Jean saiu';
+  -- A resposta do Jean vai à última mensagem da pessoa, mesmo com a conversa andando.
+  ASSERT (r->>'mensagem_id')::bigint = msg2, 'à última mensagem: ' || r::text;
+  EXECUTE entra INTO msg2 USING ka, repeat('b', 64), 'e quanto fica?';
+  r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', ka, msg2);
+  esc2 := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
+  ASSERT ml.liberar_contato(esc2, 'pra todos: sai por quinhentos por mês')->>'pra_todos' = 'recusada', 'o preço por extenso';
+
+  -- A escalada que pausa (a LGPD) não é absorvida pela pergunta que espera, e a pergunta não nasce sobre ela.
+  EXECUTE entra INTO msg2 USING ka, repeat('b', 64), 'outra dúvida';
+  r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', ka, msg2);
+  esc2 := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
+  r := ml.escalar_contato(ka, msg2, 'escalar', 'lgpd', 'Um pedido sobre dados pessoais.');
+  ASSERT (r->>'escalada_id')::bigint <> esc2 AND (SELECT estado = 'usada' FROM ml.escaladas WHERE id = esc2), 'a pergunta sai: ' || r::text;
+  ASSERT (SELECT tipo = 'lgpd' AND saida = 'escalar' FROM ml.escaladas WHERE id = (r->>'escalada_id')::bigint), 'a LGPD com o tipo dela';
+  ASSERT ml.perguntar_ao_jean(ka, msg2, 'pergunta', NULL, NULL) IS NULL, 'a pergunta não nasce sobre a LGPD';
+  ASSERT ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', ka, msg2)->>'aviso' = 'precisa_do_jean', 'e o aviso de antes vale';
+  PERFORM ml.liberar_contato((r->>'escalada_id')::bigint, NULL);
+
+  -- A retida sem mensagem (o retorno, o lembrete) e a retida por pedido para sair: o aviso de antes, sem espera.
+  r := ml.registrar_retida(ka, NULL, 'revisora_reteve', '', 'oi de novo', 'longa');
+  ASSERT r->>'evento' = 'revisora_reteve' AND r->>'espera' = '', 'sem mensagem: ' || r::text;
+  r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'tudo bem, mas antes', 'opt_out');
+  ASSERT r->>'evento' = 'revisora_reteve' AND r->>'espera' = '', 'pedido para sair: ' || r::text;
+  -- A retida sobre a pergunta que espera vira retida, com o texto e o motivo; o aviso diz se a espera saiu.
+  r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', ka, msg2);
+  esc2 := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
+  r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'claro, já já', 'longa');
+  ASSERT ((r->>'detalhe')::jsonb->>'escalada')::bigint = esc2 AND (r->>'detalhe')::jsonb ? 'espera', 'a mesma escalada: ' || r::text;
+  ASSERT (SELECT tipo = 'retida' AND texto_retido = 'claro, já já' AND motivo_retida = 'longa' FROM ml.escaladas WHERE id = esc2), 'a retida com o texto';
+
+  -- O esquecer leva a frase e o texto retido, e a pergunta guardada "pra todos" (a resposta do Jean fica).
+  ASSERT EXISTS (SELECT 1 FROM ml.respostas_oficiais WHERE escalada_id = esc AND pergunta IS NOT NULL), 'antes, a pergunta guardada';
+  UPDATE ml.contatos SET esquecido_em = now() WHERE id IN (k, ka);
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.escaladas WHERE contato_id IN (k, ka) AND (frase_pessoa IS NOT NULL OR texto_retido IS NOT NULL)), 'os textos saíram';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.respostas_oficiais WHERE pergunta IS NOT NULL), 'a pergunta saiu';
+  ASSERT EXISTS (SELECT 1 FROM ml.respostas_oficiais WHERE escalada_id = esc AND texto LIKE 'sim, o lembrete%'), 'a resposta do Jean fica';
+  -- A limpeza de todo dia: a recusada sai em 90 dias.
+  UPDATE ml.respostas_oficiais SET criada_em = now() - interval '91 days' WHERE estado = 'recusada';
+  r := ml.limpar_diario();
+  ASSERT (r->>'recusadas')::integer >= 2 AND NOT EXISTS (SELECT 1 FROM ml.respostas_oficiais WHERE estado = 'recusada'), 'a limpeza: ' || r::text;
+  -- O que não tem aviso de volta se resolve em 7 dias.
+  ASSERT ml.desviar_tecnico('agenda_sem_ler', ''), 'a agenda sem ler';
+  UPDATE ml.registro_tecnico SET ultima_em = now() - interval '8 days' WHERE chave = 'agenda_sem_ler';
+  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.ler_estado()->'empresa'->'registro_tecnico') x WHERE x->>'chave' = 'agenda_sem_ler'), 'some da leitura';
+  PERFORM ml.desviar_tecnico('ia_reserva', '');
+  ASSERT (SELECT resolvido_em IS NOT NULL FROM ml.registro_tecnico WHERE chave = 'agenda_sem_ler'), 'e se resolve';
 END
 $t$;
 ROLLBACK;

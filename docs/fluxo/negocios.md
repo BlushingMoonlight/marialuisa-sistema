@@ -128,9 +128,10 @@ workflow, o nó, o tipo e a hora (como o aviso de falha de hoje, DEC-039).
 esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_ar`, DEC-172).
 
 **Como ficou no passo 5 (DEC-259), com o `geral.avisos_de_negocio` ligado:** o 30 desvia ao `ml.registro_tecnico` a
-falha (a nova, a que continua e a que voltou), a IA na reserva, o erro do Claude e a volta, a agenda sem ler, o vigia
-dos comandos e o áudio sem o arquivo; o mesmo problema aberto soma numa linha, e a volta resolve. A IA parada, o envio
-incerto e o teto do dia seguem ao WhatsApp, porque pedem uma decisão do Jean. Até o token da Issue (trava 86), o
+falha (a nova, a que continua e a que voltou), a IA na reserva e a volta dela, o erro do Claude, a agenda sem ler, o
+vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha) soma numa linha, e a
+volta resolve (o que não tem volta, em 7 dias sem repetir). A IA parada e a volta dela, o envio incerto e o teto do dia
+seguem ao WhatsApp, porque pedem uma decisão do Jean. Até o token da Issue (trava 86), o
 orquestrador lê o registro pela "Ler estado".
 
 ```mermaid
@@ -321,12 +322,13 @@ resposta nova daquele assunto; ela volta a usar a anterior já publicada e abre 
 Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta por assunto:** a nova substitui a antiga.
 
 **Como ficou no passo 5 (DEC-259):** o "precisa do Jean" que a IA marca numa conversa de negócio vira a escalada
-"pergunta", sem pausar o contato (a pessoa já ouviu que ela vai confirmar). O aviso leva a empresa, o primeiro nome e o
+"pergunta", sem pausar o contato (com o conhecimento ligado, a pessoa já ouviu que ela vai confirmar). O aviso leva a empresa, o primeiro nome e o
 final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
 diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
-saiu e vai à Maria como orientação, uma vez, com as conferências de sempre. O "pra todos" fica em
-`ml.respostas_oficiais`, esperando o PR automático (que, com o "desfaz a última", espera o token); preço, desconto e
-exceção ficam recusados.
+saiu e vai à Maria como orientação, uma vez, para a última mensagem da pessoa, com as conferências de sempre. O "pra
+todos" (com a vírgula depois) fica em `ml.respostas_oficiais`, esperando o PR automático (que, com o "desfaz a última",
+espera o token); número, preço, desconto e exceção ficam recusados. A escalada que pausa (a LGPD, a Supervisora) tira
+a pergunta que espera. O esquecer leva a frase da pessoa, e a limpeza tira os textos em 6 meses.
 
 | Passo | Lê | Grava |
 | --- | --- | --- |
@@ -352,7 +354,8 @@ A espera curta é texto fixo e passa na revisora de código como qualquer mensag
 
 **Como ficou no passo 5 (DEC-259):** quando a Revisora ou a conferência de saída seguram a resposta numa conversa de
 negócio, a escalada "retida" guarda a frase da pessoa, o texto que ia sair e as regras que falharam, e o aviso mostra os
-três. No lugar da resposta sai a espera curta da lista fixa (formal na AVX), uma vez por dia por contato. O Jean
+três. No lugar da resposta sai a espera curta da lista fixa (formal na AVX), uma vez por dia por contato, sem reservar
+horário nem mandar material; no retorno e no lembrete, e no pedido para sair, fica o aviso de antes. O Jean
 responde como na pergunta ("libera a escalada N, e o que dizer"); para deixar, não responde. O texto dele vai à Maria
 como orientação e passa pelas conferências, em vez de sair copiado.
 
