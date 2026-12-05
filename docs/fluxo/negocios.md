@@ -188,7 +188,7 @@ flowchart TD
 | A API, as marcas, as chaves, os eventos e os touch points | 3, concluído (DEC-256; o 94 entra no par com o negócio) | marca `teste` primeiro |
 | O conhecimento e o jeito por marca, os preços por marcador, a conferência de saída, os papéis separados | 4, concluído (DEC-258; a missão permanente por marca vai no 6) | `<marca>.conhecimento` |
 | Os avisos de negócio, a pergunta ao Jean, a mensagem retida, o registro técnico | 5 | — |
-| A retomada, a pessoa única por marca, a reunião por marca | 6 | `<marca>.retomada` |
+| A retomada, a pessoa única por marca, a reunião por marca | 6, concluído (DEC-260; os sites mandam os eventos nos PRs 12 e 13) | `<marca>.retomada` |
 | A troca do número | 7 | `geral.trocar_numero` |
 | Os resumos | 8 | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
@@ -242,6 +242,11 @@ conversa que já existe e passa ao papel 2 ou 3. A regra `contatos_um_ativo` con
 **Uma ficha por pessoa.** A pessoa é a mesma quando o telefone é o mesmo dentro da marca (o HMAC do número, como o CRM
 já faz, trava 48). Quem preenche duas vezes ganha uma origem a mais, não uma pessoa nova. No RXSync, a chave do cadastro
 é o e-mail; o plano junta também pelo telefone (seção 14.2 do plano).
+
+**Como ficou no passo 6 (DEC-260), com o `<marca>.retomada` ligado:** a missão permanente nasce no primeiro evento da
+marca; quem é novo entra nela com a origem `site` e a base legal (a caixa marcada ou o legítimo interesse); cada vez
+que a pessoa deixa o telefone fica em `ml.origens_do_contato`; o mesmo número numa conversa ativa de outra marca ganha
+o contato desta marca, que espera a outra acabar.
 
 **A mesma pessoa em duas marcas** (DEC-247): são dois contatos no banco, sem histórico cruzado. No WhatsApp ela
 vê uma conversa só; a conversa fica com a marca que falou por último, e, se as duas estiverem abertas, a Maria pergunta
@@ -384,6 +389,11 @@ flowchart TD
 
 Os horários caem na janela do contato (trava 2), e os três contatos ficam dentro de 5 dias da ficha. O "pare" vale para
 todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
+
+**Como ficou no passo 6 (DEC-260):** o 61 confere de meia em meia hora; o aviso ao Jean sai no começo (30 minutos
+depois da ficha iniciada; na hora, no formulário e no mini teste, porque a primeira mensagem da ficha ainda não
+existe); o 1º contato sai 1 hora depois, o 2º no dia útil seguinte e o 3º no 4º dia, na janela, escritos pelo 21 no
+modo "retomada"; a vez conta mesmo quando a IA acha melhor não escrever.
 
 ### 3.7 As clínicas do RXSync, depois da ficha (fila, 1j)
 

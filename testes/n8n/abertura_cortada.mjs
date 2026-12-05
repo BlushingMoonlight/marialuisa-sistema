@@ -17,7 +17,7 @@ const pedido = (modo, ficou, extra = {}) => new Function('$', no(w21, 'Montar o 
 
 caso('o 21 lê a pergunta da abertura que ficou, fora do lembrete e do retorno', () => {
   const q = no(w21, 'Ler o contexto').parameters.query;
-  assert.match(q, /CASE WHEN \$3 NOT IN \('lembrar', 'retorno'\) THEN ml\.pergunta_da_abertura_que_ficou\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) END AS abertura_que_ficou/);
+  assert.match(q, /CASE WHEN \$3 NOT IN \('lembrar', 'retorno', 'retomada'\) THEN ml\.pergunta_da_abertura_que_ficou\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) END AS abertura_que_ficou/);
 });
 caso('com a pergunta que ficou, o pedido manda fazê-la uma vez, sem cumprimentar de novo', () => {
   const p = pedido('nova', PERGUNTA);

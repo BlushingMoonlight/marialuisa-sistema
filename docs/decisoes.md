@@ -4,7 +4,63 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-260**.
+Próximo número livre: **DEC-261**.
+
+## DEC-260 — A retomada, a pessoa única por marca, a missão permanente e a reunião por marca, desligadas (o passo 6 do plano)
+
+05/12/2026. O passo 6 da seção 10 do [plano](planos/maria-funcionaria.md), no `sql/077` e nos workflows 21, 30, 55 e
+61 (e a limpeza no 02). Tudo depende do `rxsync.retomada` e do `avx.retomada`, construídos e desligados (trava 87):
+desligados, os eventos da ficha, do formulário e do mini teste seguem guardados só pelo id, nenhum contato nem missão
+nasce, nenhum contato muda de papel, os dois horários de reunião não vão à IA e nada sai. A
+única coisa que vale já é o histórico da secretária filtrado pela marca e a "Ler estado" com a marca da faixa de
+reunião.
+
+- **A missão permanente de atendimento** ("o atendimento da RXSync", "o atendimento da AVX"): uma por marca, na
+  prospecção, no papel 2 (RXSync) ou 3 (AVX), sem lote, com a janela de segunda a sexta das 9h às 19h e o ritmo de até
+  40 por dia, de 3 em 3 minutos (o Jean muda pelo 19). Nasce no primeiro evento com a retomada da marca ligada e nunca
+  pergunta "encerro?" (o 41). Como não encerra, segue a limpeza da secretária (DEC-110), pela `ml.limpar_permanente`
+  no 02: o contato fica ativo 7 dias depois da última mensagem ou da última vez que deixou o telefone (a retomada
+  aberta segura), o texto sai pela idade de cada mensagem (6 meses), e quem não conversa nem volta ao site há 6 meses
+  sai por inteiro, com as origens e as retomadas.
+- **A pessoa única por marca** (trava 73): o evento com telefone entra no contato que a marca já tem com aquele número
+  (uma origem a mais, nunca uma pessoa nova); o lead da prospecção (papel 4) passa ao 2 ou ao 3, com a passagem
+  anotada; quem é novo entra na missão permanente, com a origem `site`, o detalhe e a base legal (a caixa marcada é o
+  consentimento, com a versão do texto; sem ela, o legítimo interesse da DEC-247). Cada vez que a pessoa deixa o
+  telefone fica em `ml.origens_do_contato`. Quem só existe numa missão encerrada ou pausada ganha um contato novo na
+  missão permanente (a conversa antiga segue a limpeza da missão dela). O evento com uma data que não existe é recusado
+  pelo receptor. O "pare" e a lista "Números que ela não responde" valem para todas as
+  marcas: o evento de quem saiu não entra.
+- **A retomada** (seção 7.6, trava 75): a ficha iniciada espera 30 minutos pela concluída; o formulário e o mini teste
+  começam na hora. No começo, o Jean recebe o aviso na hora (a marca, o primeiro nome, o final do número e o que a
+  pessoa fez). O 1º contato sai 1 hora depois do começo, o 2º no dia útil seguinte e o 3º, o último, no 4º dia depois
+  do evento, sempre na janela da missão e do contato, sem nada da pessoa na fila; os três ficam dentro de 5 dias. Para
+  na primeira mensagem da pessoa, na ficha concluída, na reunião reservada, no "pare" (de qualquer marca), no prazo e
+  quando o Jean desliga a retomada da marca. O 61 confere de meia em meia hora, o 21 escreve no modo "retomada", com a
+  regra própria, e a mensagem sai pelas travas de sempre (o 22). A vez conta quando o 61 a escolhe, mesmo que a IA
+  ache melhor não escrever.
+- **A reunião por marca** (seção 7.11): a faixa de reunião pode ser de uma marca (o comando 55 aceita a `marca`, e a
+  lista vazia volta a marca à faixa geral); a marca que tem a sua usa só a sua, e as exceções valem para todas (a
+  agenda é a do Jean). Nas conversas dos papéis 2 e 3, a IA recebe os dois primeiros horários livres, em dias
+  diferentes, e oferece só esses quando a pessoa quer falar com o Jean; a escolha segue a reserva da DEC-197.
+- **O histórico da secretária** (DEC-140, trava 82): as conversas anteriores do número que vão à IA são só da mesma
+  marca da conversa de agora; na secretária, as missões do Jean, nunca as conversas da RXSync nem da AVX.
+
+**Substitui em parte a DEC-140:** o histórico de outras missões vai só quando a missão antiga é da mesma marca.
+
+**O que ficou diferente do plano:**
+- O formulário e o mini teste abrem a retomada na hora, e o 1º contato é o da retomada: a primeira mensagem da ficha
+  (seções 7.7 e 7.8) ainda não existe; quando ela vier, a retomada passa a contar da falta de resposta.
+- Os touch points dos eventos (`rxsync.ficha`, `rxsync.demonstracao`, `rxsync.mini_teste`, `avx.ficha`) seguem a
+  construir: com a retomada ligada, os eventos que ela usa são guardados inteiros mesmo assim. Os sites ainda precisam
+  mandar esses eventos (os PRs 12 e 13).
+- O mesmo número numa conversa ativa de outra marca ganha o contato desta marca, que espera a outra conversa acabar (um
+  número, uma conversa ativa, DEC-031); o aviso ao Jean diz isso, e o contato volta a ficar ativo quando o número fica
+  livre. Perguntar "de qual assunto" na mesma conversa fica
+  para depois.
+- Os dois horários vão só aos papéis 2 e 3 e só com a retomada da marca ligada: a prospecção (papel 4) segue com o horário que a pessoa pede (DEC-197), e
+  o orçamento e a secretária não marcam reunião.
+- O "entra no resumo da semana" fica para o passo 8 (os resumos).
+- A missão permanente nasce no primeiro evento, e não no SQL, para nada mudar com a retomada desligada.
 
 ## DEC-259 — Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano)
 
@@ -2116,6 +2172,9 @@ guarda de uma pessoa ([fluxo/esquecer.md](fluxo/esquecer.md)).
 - Os testes `36_indicacao.sql` e `testes/n8n/indicacao.mjs` conferem; o teste 32 da etapa 6 é o do Jean.
 
 ## DEC-140 — Quem volta depois de muito tempo
+
+**Substituída em parte pela DEC-260:** o histórico de outras missões que vai à IA é só o da mesma marca da conversa de
+agora; na secretária, as missões do Jean.
 
 **Substituída em parte pela DEC-178:** quem já conversou com ela numa missão de orçamento ou de prospecção e volta não
 cai mais na secretária nem vira o aviso "voltou a escrever": recebe uma resposta curta, e o que é novo vai ao Jean. O
