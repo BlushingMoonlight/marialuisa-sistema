@@ -27,6 +27,9 @@ construídos e desligados (`sql/088`); o `rxsync.chat` continua a construir.
   - sem aviso ao Jean, porque o lead novo já avisou (DEC-272);
   - pelo manual de clientes e o do negócio, sem venda nem preço;
   - param se a pessoa escrever antes e acabam em 2 dias.
+  - só no RXSync e uma vez por contato: outra ficha concluída da mesma pessoa não abre outras.
+- **A vez que já escreveu o que pode acaba:** com o `rxsync.retomada` desligado depois da 1ª vez, a entrada fecha como
+  "fim" na rodada seguinte, em vez de ficar aberta até o prazo (vale também para a ficha da AVX).
 - O "pare", a lista do Jean, a janela, o contato ativo e as conferências de saída valem como na retomada (travas 1, 2,
   75 e 87).
 

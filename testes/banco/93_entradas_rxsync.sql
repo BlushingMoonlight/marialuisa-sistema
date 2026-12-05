@@ -2,7 +2,8 @@
 -- desligados; desligados, nada abre; cada um ligado abre a vez dele, avisa o Jean (dizendo quantas vezes) e faz um
 -- contato só, com o manual de vendas e o do negócio e sem o de prospecção; com o rxsync.retomada também, até 3; a
 -- ficha iniciada espera 30 minutos; a ficha concluída para a retomada e abre as boas-vindas (uma vez, em 10 minutos,
--- sem aviso, pelo manual de clientes); desligar no meio para. Dados inventados.
+-- sem aviso, pelo manual de clientes, nunca duas vezes); desligar no meio para; a vez que já escreveu o que pode
+-- acaba. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -120,6 +121,24 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, h3, 'entrada', 'oi', 'recebida');
   PERFORM ml.retomadas_a_fazer(5);
   ASSERT (SELECT estado = 'parada' AND motivo = 'respondeu' FROM ml.retomadas WHERE id = bv), 'a resposta para as boas-vindas';
+  -- Uma ficha concluída nova (outro evento) não abre outras boas-vindas: uma vez por contato.
+  r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "3b7e1c2a-9d1f-4c55-8c1e-000000000303", "tipo": "ficha.concluida"}', 400, h3);
+  PERFORM ml.api_trabalhar_eventos();
+  ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '3b7e1c2a-9d1f-4c55-8c1e-000000000303') = 'pessoa_registrada', 'as boas-vindas de novo';
+  ASSERT (SELECT count(*) FROM ml.retomadas WHERE gatilho = 'ficha.concluida') = 1, 'duas boas-vindas';
+  -- Só o RXSync tem boas-vindas: a AVX conta uma vez e não abre (o evento nem chega, a marca recusa).
+  ASSERT ml.vezes_do_caso('avx', 'ficha.concluida') = ml.vezes_do_caso('ficha.concluida'), 'as vezes da AVX';
+
+  -- 5. A vez que já escreveu o que pode acaba: o mini teste com 3 vezes, a 1ª feita, e o rxsync.retomada desligado.
+  SELECT id INTO ret FROM ml.retomadas WHERE gatilho = 'mini_teste.concluido';
+  UPDATE ml.retomadas SET estado = 'ativa', passo = 1, proximo_em = now() + interval '1 day' WHERE id = ret;
+  PERFORM ml.retomadas_a_fazer(5);
+  ASSERT (SELECT estado = 'fim' AND motivo = 'tres_contatos' AND acabou_em IS NOT NULL FROM ml.retomadas WHERE id = ret), 'a vez feita ficou aberta';
+  -- Com o rxsync.retomada ligado, a mesma vez continua (a 2ª ainda vem).
+  UPDATE ml.retomadas SET estado = 'ativa', motivo = NULL, acabou_em = NULL WHERE id = ret;
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retomada';
+  PERFORM ml.retomadas_a_fazer(5);
+  ASSERT (SELECT estado = 'ativa' FROM ml.retomadas WHERE id = ret), 'a 2ª vez parou';
 END
 $t$;
 ROLLBACK;

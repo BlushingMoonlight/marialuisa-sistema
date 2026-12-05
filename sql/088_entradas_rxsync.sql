@@ -53,7 +53,7 @@ AS $fn$
   SELECT CASE WHEN p_marca = 'avx' AND p_gatilho = 'formulario.enviado'
               THEN (CASE WHEN ml.touch_point_ligado('avx.retomada') THEN 3 ELSE 1 END)::smallint
               -- As boas-vindas do RXSync: uma vez só (DEC-276).
-              WHEN p_gatilho = 'ficha.concluida' THEN 1::smallint
+              WHEN p_marca = 'rxsync' AND p_gatilho = 'ficha.concluida' THEN 1::smallint
               -- As entradas do RXSync, como a ficha da AVX: a 1ª pela entrada; a 2ª e a 3ª com o rxsync.retomada.
               WHEN p_marca = 'rxsync' AND p_gatilho IN ('ficha.iniciada', 'formulario.enviado', 'mini_teste.concluido')
               THEN (CASE WHEN ml.touch_point_ligado('rxsync.retomada') THEN 3 ELSE 1 END)::smallint
@@ -88,6 +88,9 @@ BEGIN
   IF NOT FOUND OR k.marca NOT IN ('rxsync', 'avx') OR k.numero IS NULL THEN RETURN NULL; END IF;
   -- O evento velho (mais de 5 dias) não abre nada: o prazo já passou.
   IF v_em < now() - interval '5 days' THEN RETURN NULL; END IF;
+  -- As boas-vindas só do RXSync e uma vez por contato, em qualquer estado (DEC-276).
+  IF p_gatilho = 'ficha.concluida' AND (k.marca <> 'rxsync'
+     OR EXISTS (SELECT 1 FROM ml.retomadas b WHERE b.contato_id = k.id AND b.gatilho = 'ficha.concluida')) THEN RETURN NULL; END IF;
   SELECT id INTO v_id FROM ml.retomadas WHERE contato_id = k.id AND estado IN ('esperando', 'ativa') AND NOT ml.caso_de_cliente(gatilho);
   IF v_id IS NOT NULL THEN RETURN v_id; END IF;
   v_comeca := CASE WHEN p_gatilho = 'ficha.iniciada' THEN v_em + interval '30 minutes' ELSE v_em END;
@@ -117,8 +120,8 @@ BEGIN
   IF e.tipo = 'ficha.concluida' THEN
     SELECT COALESCE(sum(ml.parar_retomada(x.id, 'concluiu')), 0) INTO n FROM ml.contatos x
     WHERE x.marca = e.marca AND ((e.ref_externa IS NOT NULL AND x.ref_externa = e.ref_externa) OR (e.telefone_hmac IS NOT NULL AND x.numero_hmac = e.telefone_hmac));
-    -- Sem o rxsync.ficha ligado, a ficha concluída só para a retomada; com ele, segue para as boas-vindas (DEC-276).
-    IF NOT ml.touch_point_ligado(ml.touch_point_da_retomada(e.marca, e.tipo)) THEN
+    -- Sem o rxsync.ficha ligado (e sempre na AVX), a ficha concluída só para a retomada; com ele, segue para as boas-vindas (DEC-276).
+    IF e.marca <> 'rxsync' OR NOT ml.touch_point_ligado(ml.touch_point_da_retomada(e.marca, e.tipo)) THEN
       RETURN CASE WHEN n > 0 THEN 'retomada_parada' ELSE 'sem_retomada' END;
     END IF;
   END IF;
@@ -217,7 +220,7 @@ BEGIN
   -- A clínica que quer cancelar ou parou de usar e respondeu: o Jean é avisado (a conversa fica na "Ler conversa").
   FOR x IN
     WITH u AS (
-  UPDATE ml.retomadas r SET estado = CASE WHEN s.motivo = 'prazo' THEN 'fim' ELSE 'parada' END, motivo = s.motivo, acabou_em = now()
+  UPDATE ml.retomadas r SET estado = CASE WHEN s.motivo IN ('prazo', 'tres_contatos') THEN 'fim' ELSE 'parada' END, motivo = s.motivo, acabou_em = now()
   FROM (SELECT r2.id, CASE
           WHEN k.id IS NULL OR k.estado = 'saiu' OR k.esquecido_em IS NOT NULL OR k.apagado_em IS NOT NULL
             OR EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
@@ -227,6 +230,8 @@ BEGIN
           WHEN NOT ml.caso_de_cliente(r2.gatilho)
             AND EXISTS (SELECT 1 FROM ml.reservas v WHERE v.contato_id = k.id AND (v.estado = 'confirmada' OR (v.estado = 'esperando' AND v.vence_em > now()))) THEN 'reuniao'
           WHEN now() > r2.evento_em + ml.prazo_do_caso(r2.gatilho) THEN 'prazo'
+          -- A vez que já escreveu o que pode (o <marca>.retomada desligado depois da 1ª) acaba aqui (DEC-276).
+          WHEN r2.passo >= ml.vezes_do_caso(r2.marca, r2.gatilho) THEN 'tres_contatos'
           WHEN NOT ml.retomada_ligada(r2.marca, r2.gatilho) THEN 'desligada'
         END AS motivo
         FROM ml.retomadas r2 LEFT JOIN ml.contatos k ON k.id = r2.contato_id
@@ -352,7 +357,7 @@ BEGIN
     v_manual := v_manual || COALESCE(E'\n\n' || ml.ler_manual('negocio_' || r.marca), '');
   -- A ficha da AVX (concierge, DEC-267): o de vendas e o do negócio, sem o de prospecção (a pessoa pediu o contato).
   -- As boas-vindas do RXSync (DEC-276): o manual de clientes e o do negócio (a pessoa acabou de virar cliente).
-  ELSIF r.gatilho = 'ficha.concluida' THEN
+  ELSIF r.marca = 'rxsync' AND r.gatilho = 'ficha.concluida' THEN
     v_manual := COALESCE(ml.ler_manual('clientes_' || r.marca), '');
     IF btrim(v_manual) = '' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_manual'); END IF;
     v_manual := v_manual || COALESCE(E'\n\n' || ml.ler_manual('negocio_' || r.marca), '');

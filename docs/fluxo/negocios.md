@@ -75,7 +75,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração construídos e desligados (DEC-276); o chat, a construir |
-| `rxsync.retomada` | RXSync | a retomada de quem parou no meio | desligado |
+| `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | desligado |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | construído e desligado (DEC-266) |
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
@@ -284,7 +284,8 @@ boas-vindas:
 - uma mensagem só, 10 minutos depois, na janela;
 - sem aviso ao Jean (o lead novo já avisou, DEC-272);
 - pelo manual de clientes e o do negócio, sem venda nem preço;
-- param se a pessoa escrever antes, e acabam em 2 dias.
+- param se a pessoa escrever antes, e acabam em 2 dias;
+- uma vez por contato: outra ficha concluída da mesma pessoa não abre outras.
 
 **A mesma pessoa em duas marcas** (DEC-247): são dois contatos no banco, sem histórico cruzado. No WhatsApp ela
 vê uma conversa só; a conversa fica com a marca que falou por último, e, se as duas estiverem abertas, a Maria pergunta
@@ -436,6 +437,10 @@ todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
 depois da ficha iniciada; na hora, no formulário e no mini teste, porque a primeira mensagem da ficha ainda não
 existe); o 1º contato sai 1 hora depois, o 2º no dia útil seguinte e o 3º no 4º dia, na janela, escritos pelo 21 no
 modo "retomada"; a vez conta mesmo quando a IA acha melhor não escrever.
+
+**Depois da DEC-276:** no RXSync, a 1ª vez é da entrada (o `rxsync.ficha`, o `rxsync.demonstracao` ou o
+`rxsync.mini_teste`), e o `rxsync.retomada` faz só a 2ª e a 3ª, como a ficha da AVX (DEC-267). Sozinho, ele não abre
+nada; só para a retomada quando chega a ficha concluída. Desligado depois da 1ª vez, a vez acaba ali.
 
 ### 3.7 As clínicas do RXSync, depois da ficha (fila, 1j)
 
