@@ -48,13 +48,17 @@ COMMENT ON COLUMN ml.frentes.meta_em IS 'Quando a meta desta frente passou a val
 COMMENT ON COLUMN ml.cerca.amostra_minima IS 'A amostra mínima de partida de cada frente nova (DEC-222, DEC-288); cada frente tem a sua em ml.frentes.';
 COMMENT ON COLUMN ml.cerca.resultados_meta IS 'Os resultados de partida de cada frente nova (DEC-222, DEC-288); cada frente tem os seus em ml.frentes.';
 
--- A frente nova começa com a meta da cerca, como meta de partida.
+-- A frente nova, e a que volta de fora da cerca, começa com a meta da cerca, como meta de partida.
 CREATE OR REPLACE FUNCTION ml.meta_da_frente_nova()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF NOT (OLD.estado = 'fora' AND NEW.estado <> 'fora') THEN RETURN NEW; END IF;
+    NEW.amostra_minima := NULL; NEW.resultados_meta := NULL;
+  END IF;
   SELECT COALESCE(NEW.amostra_minima, c.amostra_minima, 50), COALESCE(NEW.resultados_meta, c.resultados_meta, 1)
     INTO NEW.amostra_minima, NEW.resultados_meta
   FROM (SELECT 1) x LEFT JOIN ml.cerca c ON c.id;
@@ -63,10 +67,10 @@ BEGIN
   RETURN NEW;
 END
 $fn$;
-COMMENT ON FUNCTION ml.meta_da_frente_nova() IS 'Gatilho: a frente nova começa com a meta da cerca, como meta de partida (DEC-288).';
+COMMENT ON FUNCTION ml.meta_da_frente_nova() IS 'Gatilho: a frente nova, e a que volta de fora da cerca, começa com a meta da cerca, como meta de partida (DEC-288, DEC-289).';
 REVOKE ALL ON FUNCTION ml.meta_da_frente_nova() FROM PUBLIC;
 DROP TRIGGER IF EXISTS meta_da_frente_nova ON ml.frentes;
-CREATE TRIGGER meta_da_frente_nova BEFORE INSERT ON ml.frentes FOR EACH ROW EXECUTE FUNCTION ml.meta_da_frente_nova();
+CREATE TRIGGER meta_da_frente_nova BEFORE INSERT OR UPDATE OF estado ON ml.frentes FOR EACH ROW EXECUTE FUNCTION ml.meta_da_frente_nova();
 
 -- O "bora trabalhar" e o "mudar verba e meta" (o 74): a meta de uma frente ou de todas, com quem pôs e quando.
 CREATE OR REPLACE FUNCTION ml.bora_trabalhar(p jsonb)
@@ -584,8 +588,10 @@ $fn$;
 COMMENT ON FUNCTION ml.anotar_passagem(text, text, text, text, text, bigint, text) IS 'Grava uma passagem no diário (DEC-289, trava 65): de quem, para quem, o tipo e o resultado, sem texto.';
 REVOKE ALL ON FUNCTION ml.anotar_passagem(text, text, text, text, text, bigint, text) FROM PUBLIC;
 
--- A Diretora (o 76 e o 77): o pedido do plano, o plano entregue (ou recusado pelo código), o aviso ao Jean e a decisão.
--- O plano que falhou (a IA não respondeu) não é entrega; o substituído não é passagem.
+-- A Diretora (o 76 e o 77): o pedido do plano, o plano entregue (a proposta; da 5ª semana em diante, o que já vale;
+-- ou o recusado pelo código), o aviso ao Jean e a decisão dele (o "pode" na proposta, o veto na proposta ou no que vale).
+-- O plano que falhou (a IA não respondeu) não é entrega; o substituído não é passagem; o que vale sem o Jean não é
+-- decisão dele.
 CREATE OR REPLACE FUNCTION ml.passagem_do_plano()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -596,13 +602,13 @@ BEGIN
     PERFORM ml.anotar_passagem('n8n', 'pedir', 'n8n', 'diretora', NEW.motivo);
     RETURN NULL;
   END IF;
-  IF OLD.estado = 'pedido' AND NEW.estado IN ('proposta', 'recusado') THEN
+  IF OLD.estado = 'pedido' AND NEW.estado IN ('proposta', 'valendo', 'recusado') THEN
     PERFORM ml.anotar_passagem('diretora', 'entregar', 'diretora', 'n8n', NEW.estado);
   END IF;
   IF OLD.avisado_em IS NULL AND NEW.avisado_em IS NOT NULL THEN
     PERFORM ml.anotar_passagem('n8n', 'avisar', 'n8n', 'jean', 'plano');
   END IF;
-  IF OLD.decidido_em IS NULL AND NEW.decidido_em IS NOT NULL AND NEW.estado IN ('valendo', 'vetado') THEN
+  IF OLD.estado IN ('proposta', 'valendo') AND NEW.estado IN ('valendo', 'vetado') AND OLD.estado <> NEW.estado THEN
     PERFORM ml.anotar_passagem('n8n', 'decidir', 'jean', 'n8n', NEW.estado);
   END IF;
   RETURN NULL;
@@ -707,8 +713,10 @@ DROP TRIGGER IF EXISTS passagem_do_lote_do_dia ON ml.trabalho_dia;
 CREATE TRIGGER passagem_do_lote_do_dia AFTER INSERT OR UPDATE ON ml.trabalho_dia FOR EACH ROW EXECUTE FUNCTION ml.passagem_do_lote_do_dia();
 
 -- Do próprio diário: o veredito da Revisora (depois do rascunho que a Maria passou a ela), o pedido à Supervisora e o
--- pedido da ficha um por um à Pesquisadora (quando o 06 grava a chamada dela à IA). A guarda: só as linhas "revisar" e
--- "chat" disparam, e o gatilho grava só "entregar" e "pedir", que não disparam de novo.
+-- pedido da ficha um por um à Pesquisadora (quando o 06 grava a chamada dela à IA; o pedido aparece junto da resposta,
+-- porque o 06 grava depois dela). O teste de uma troca de modelo (o 80, que o 06 grava como "teste_de_troca") não é
+-- passagem. A guarda: só as linhas "revisar" e "chat" disparam, e o gatilho grava só "entregar" e "pedir", que não
+-- disparam de novo.
 CREATE OR REPLACE FUNCTION ml.passagem_do_diario()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -717,7 +725,8 @@ AS $fn$
 BEGIN
   IF NEW.papel = 'revisora' AND NEW.operacao = 'revisar' THEN
     PERFORM ml.anotar_passagem('revisora', 'entregar', 'revisora', 'n8n', NEW.resultado, NEW.missao_id, NEW.apelido);
-  ELSIF NEW.papel IN ('supervisora', 'pesquisadora') AND NEW.operacao = 'chat' AND NEW.para_quem IN ('anthropic', 'openai') THEN
+  ELSIF NEW.papel IN ('supervisora', 'pesquisadora') AND NEW.operacao = 'chat' AND NEW.para_quem IN ('anthropic', 'openai')
+        AND NEW.resultado <> 'teste_de_troca' THEN
     PERFORM ml.anotar_passagem('n8n', 'pedir', 'n8n', NEW.papel, 'chamada', NEW.missao_id, NEW.apelido);
   END IF;
   RETURN NULL;
@@ -727,14 +736,15 @@ COMMENT ON FUNCTION ml.passagem_do_diario() IS 'Gatilho: o veredito da Revisora,
 REVOKE ALL ON FUNCTION ml.passagem_do_diario() FROM PUBLIC;
 DROP TRIGGER IF EXISTS passagem_do_diario ON ml.diario;
 CREATE TRIGGER passagem_do_diario AFTER INSERT ON ml.diario FOR EACH ROW
-  WHEN ((NEW.papel = 'revisora' AND NEW.operacao = 'revisar') OR (NEW.papel IN ('supervisora', 'pesquisadora') AND NEW.operacao = 'chat'))
+  WHEN ((NEW.papel = 'revisora' AND NEW.operacao = 'revisar')
+        OR (NEW.papel IN ('supervisora', 'pesquisadora') AND NEW.operacao = 'chat' AND NEW.resultado <> 'teste_de_troca'))
   EXECUTE FUNCTION ml.passagem_do_diario();
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 3. A porta: os números de antes e a leitura nova (trava 70).
 -- ---------------------------------------------------------------------------------------------------------------
 -- O tipo do que o papel faz agora, pela lista fixa da seção 3.1: o último passo dele nos últimos 2 minutos que está na
--- lista; nenhum, "esperando". O teto vale para todos (o n8n grava o corte).
+-- lista; nenhum, "esperando". O teto cortado (a ml.verba) vale para todos, até voltar.
 CREATE OR REPLACE FUNCTION ml.painel_tipo(p_papel text, p_operacao text)
 RETURNS text
 LANGUAGE sql IMMUTABLE
@@ -770,6 +780,72 @@ $fn$;
 COMMENT ON FUNCTION ml.painel_no(text) IS 'Os nós da cena do painel (seção 3.2, trava 70): os papéis, o n8n, o Jean, a internet e os contatos juntos.';
 REVOKE ALL ON FUNCTION ml.painel_no(text) FROM PUBLIC;
 
+-- O que conta como passo nos números da TV: as passagens (pedir, entregar, avisar, decidir) não são passos, e a busca
+-- conta uma vez (a ida; a volta é só a cena).
+CREATE OR REPLACE FUNCTION ml.painel_conta_passo(p_operacao text, p_de text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT p_operacao NOT IN ('pedir', 'entregar', 'avisar', 'decidir') AND NOT (p_operacao = 'busca' AND p_de IS DISTINCT FROM 'pesquisadora');
+$fn$;
+COMMENT ON FUNCTION ml.painel_conta_passo(text, text) IS 'Os passos do painel (DEC-289): sem as passagens, e a busca uma vez.';
+REVOKE ALL ON FUNCTION ml.painel_conta_passo(text, text) FROM PUBLIC;
+
+-- Os totais do painel: os passos de cada função sem as passagens (DEC-289); o resto como no sql/094.
+CREATE OR REPLACE FUNCTION ml.totais_do_painel()
+RETURNS jsonb
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  WITH hoje AS (SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date AS d),
+  r AS (SELECT ml.resumo_do_dia((SELECT d FROM hoje)) AS j),
+  leads AS (
+    SELECT o.marca, o.evento, count(DISTINCT o.contato_id) AS n FROM ml.origens_do_contato o
+    WHERE o.em >= now() - interval '30 days' GROUP BY o.marca, o.evento),
+  -- Como a retomada está: o motivo de quem terminou, ou o estado de quem segue aberta (esperando, ativa).
+  retomadas AS (
+    SELECT x.marca, COALESCE(x.motivo, x.estado) AS como, count(*) AS n FROM ml.retomadas x
+    WHERE x.criada_em >= now() - interval '30 days' AND NOT ml.caso_de_cliente(x.gatilho)
+      AND x.gatilho NOT IN ('ficha.concluida', 'chat.iniciado') GROUP BY 1, 2),  -- as boas-vindas e o chat não são retomada (DEC-276, DEC-284)
+  clientes AS (
+    SELECT x.marca, x.gatilho, count(*) AS n FROM ml.retomadas x
+    WHERE x.estado IN ('esperando', 'ativa') AND ml.caso_de_cliente(x.gatilho) GROUP BY 1, 2),
+  reunioes AS (
+    SELECT ml.marca_do_contato(v.contato_id) AS marca,
+           count(*) FILTER (WHERE v.criada_em >= now() - interval '30 days' AND v.estado IN ('esperando', 'confirmada')) AS marcadas,
+           count(*) FILTER (WHERE v.estado = 'confirmada' AND v.inicio >= now() AND v.inicio < now() + interval '7 days') AS proximas
+    FROM ml.reservas v GROUP BY 1),
+  escaladas AS (
+    SELECT ml.marca_do_contato(e.contato_id) AS marca, count(*) AS n FROM ml.escaladas e WHERE e.estado = 'esperando' GROUP BY 1)
+  SELECT jsonb_build_object(
+    'em', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI'),
+    'marcas', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+        'marca', mc.marca,
+        -- Só as chaves de número do resumo, uma a uma: o que entrar no resumo depois não chega à TV sozinho (trava 70).
+        'hoje', COALESCE((SELECT jsonb_build_object('site', h->'site', 'site_total', h->'site_total', 'abordados', h->'abordados',
+            'retomadas', h->'retomadas', 'reunioes', h->'reunioes', 'perguntas', h->'perguntas', 'seguradas', h->'seguradas',
+            'pausadas', h->'pausadas') FROM jsonb_array_elements((SELECT j FROM r)->'marcas') h WHERE h->>'marca' = mc.marca), '{}'::jsonb),
+        'leads_30_dias', COALESCE((SELECT jsonb_object_agg(l.evento, l.n) FROM leads l WHERE l.marca = mc.marca), '{}'::jsonb),
+        'retomadas_30_dias', COALESCE((SELECT jsonb_object_agg(t.como, t.n) FROM retomadas t WHERE t.marca = mc.marca), '{}'::jsonb),
+        'clinicas', COALESCE((SELECT jsonb_object_agg(c.gatilho, c.n) FROM clientes c WHERE c.marca = mc.marca), '{}'::jsonb),
+        'reunioes_30_dias', COALESCE((SELECT v.marcadas FROM reunioes v WHERE v.marca = mc.marca), 0),
+        'reunioes_proximos_7_dias', COALESCE((SELECT v.proximas FROM reunioes v WHERE v.marca = mc.marca), 0),
+        'esperam_o_jean', COALESCE((SELECT e.n FROM escaladas e WHERE e.marca = mc.marca), 0),
+        'pedidos_de_orcamento_30_dias', (SELECT count(*) FROM ml.pedidos_de_orcamento p WHERE p.marca = mc.marca))
+      ORDER BY CASE mc.marca WHEN 'rxsync' THEN 1 WHEN 'avx' THEN 2 ELSE 3 END, mc.marca)
+      FROM ml.marcas mc WHERE mc.marca NOT IN ('teste', 'jean')), '[]'::jsonb),
+    -- Por função: os passos de hoje (sem as passagens, a busca uma vez; DEC-289) e os contatos diferentes (pelo apelido),
+    -- contados no diário, sem somar grupos.
+    'funcoes', COALESCE((SELECT jsonb_object_agg(f.papel, jsonb_build_object('passos', f.passos, 'contatos', f.contatos))
+      FROM (SELECT g.papel, count(*) AS passos, count(DISTINCT g.apelido) AS contatos FROM ml.diario g
+            WHERE g.em >= (SELECT d FROM hoje)::timestamp AT TIME ZONE 'America/Sao_Paulo' AND ml.painel_conta_passo(g.operacao, g.de_quem)
+              AND g.em < ((SELECT d FROM hoje) + 1)::timestamp AT TIME ZONE 'America/Sao_Paulo'
+            GROUP BY g.papel) f), '{}'::jsonb));
+$fn$;
+COMMENT ON FUNCTION ml.totais_do_painel() IS 'O painel de TV (seção 7.12, DEC-268, trava 70): só os totais por empresa e por função (os passos sem as passagens, DEC-289); nunca texto, nome nem número de telefone.';
+REVOKE ALL ON FUNCTION ml.totais_do_painel() FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.painel_numeros()
 RETURNS jsonb
 LANGUAGE sql STABLE
@@ -777,37 +853,59 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   WITH t AS (SELECT ml.totais_do_painel() AS j),
   hoje AS (SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date AS dia),
-  hora AS (SELECT g.papel, count(*) AS n FROM ml.diario g WHERE g.em >= now() - interval '1 hour' GROUP BY g.papel),
+  -- Os passos da última hora (sem as passagens, a busca uma vez), por papel e em 12 pedaços de 5 minutos.
+  ultima AS (SELECT g.papel, least(11, floor(extract(epoch FROM g.em - (now() - interval '1 hour')) / 300))::int AS k
+             FROM ml.diario g
+             WHERE g.em > now() - interval '1 hour' AND g.em <= now() AND ml.painel_conta_passo(g.operacao, g.de_quem)),
   papeis AS (SELECT unnest(ARRAY['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 'analista']) AS papel),
-  -- O tipo de agora: o último passo de cada papel, nos últimos 2 minutos, que está na lista fixa; o corte do teto pelo
-  -- n8n vale para todos, até ele voltar.
+  -- O teto cortado (a ml.verba): todos parados até voltar.
+  teto AS (SELECT v.cortada IS NOT NULL AS cortado FROM ml.verba v WHERE v.id),
+  -- O tipo de agora: o último passo de cada papel, nos últimos 2 minutos, que está na lista fixa.
   agora AS (SELECT p.papel, (SELECT x.tipo FROM (
-              SELECT g.id, ml.painel_tipo(CASE WHEN g.papel = 'n8n' THEN p.papel ELSE g.papel END, g.operacao) AS tipo
+              SELECT g.id, ml.painel_tipo(g.papel, g.operacao) AS tipo
               FROM ml.diario g
-              WHERE g.em >= now() - interval '2 minutes' AND (g.papel = p.papel OR (g.papel = 'n8n' AND g.operacao = 'teto'))
-                AND NOT (g.operacao = 'teto' AND (g.resultado = 'voltou' OR EXISTS (SELECT 1 FROM ml.diario v
-                           WHERE v.id > g.id AND v.papel = 'n8n' AND v.operacao = 'teto' AND v.resultado = 'voltou')))) x
+              WHERE g.em >= now() - interval '2 minutes' AND g.papel = p.papel AND g.operacao <> 'teto') x
               WHERE x.tipo IS NOT NULL ORDER BY x.id DESC LIMIT 1) AS tipo
             FROM papeis p),
   -- Os passos de cada papel em cada hora de hoje (horário de Brasília).
   porhora AS (SELECT g.papel, extract(hour FROM g.em AT TIME ZONE 'America/Sao_Paulo')::int AS h, count(*) AS n
               FROM ml.diario g, hoje
-              WHERE g.em >= hoje.dia::timestamp AT TIME ZONE 'America/Sao_Paulo'
+              WHERE g.em >= hoje.dia::timestamp AT TIME ZONE 'America/Sao_Paulo' AND ml.painel_conta_passo(g.operacao, g.de_quem)
               GROUP BY 1, 2),
-  -- As passagens dos últimos 15 segundos: de quem, para quem, o tipo e há quantos segundos; a chamada à IA não é
-  -- passagem, e as iguais no mesmo segundo viram uma, com a conta (os contatos todos juntos).
-  pass AS (SELECT ml.painel_no(g.de_quem) AS de, ml.painel_no(g.para_quem) AS para, g.operacao,
-                  floor(extract(epoch FROM now() - g.em))::int AS segundos, min(g.id) AS primeiro, count(*) AS quantas
-           FROM ml.diario g
-           WHERE g.em >= now() - interval '15 seconds' AND g.em <= now()
-             AND ml.painel_no(g.de_quem) IS NOT NULL AND ml.painel_no(g.para_quem) IS NOT NULL
+  -- As passagens de hoje entre os nós da cena (a chamada à IA não é passagem).
+  ligadas AS (SELECT g.id, g.em, ml.painel_no(g.de_quem) AS de, ml.painel_no(g.para_quem) AS para, g.operacao
+              FROM ml.diario g, hoje
+              WHERE g.em >= hoje.dia::timestamp AT TIME ZONE 'America/Sao_Paulo' AND g.em <= now()
+                AND ml.painel_no(g.de_quem) IS NOT NULL AND ml.painel_no(g.para_quem) IS NOT NULL),
+  -- As dos últimos 15 segundos: de quem, para quem, o tipo e há quantos segundos; as iguais no mesmo segundo viram uma,
+  -- com a conta (os contatos todos juntos).
+  pass AS (SELECT l.de, l.para, l.operacao, floor(extract(epoch FROM now() - l.em))::int AS segundos, min(l.id) AS primeiro,
+                  count(*) AS quantas
+           FROM ligadas l WHERE l.em >= now() - interval '15 seconds'
            GROUP BY 1, 2, 3, 4),
   -- O gasto de cada dia do mês, como a ml.gasto_da_empresa() conta.
   dias AS (SELECT (x.em AT TIME ZONE 'America/Sao_Paulo')::date AS dia, sum(x.custo_reais) AS reais FROM ml.diario x
            WHERE x.em >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
              AND (x.papel IN ('diretora', 'pesquisadora', 'supervisora', 'analista')
                   OR x.missao_id IN (SELECT mi.id FROM ml.missoes mi WHERE mi.da_empresa))
-           GROUP BY 1)
+           GROUP BY 1),
+  -- Os abordados de cada um dos 30 dias, como o resumo do dia conta: a primeira mensagem ao contato saiu naquele dia, e
+  -- uma do lote saiu no mesmo dia.
+  desde AS (SELECT ((SELECT dia FROM hoje) - 29)::timestamp AT TIME ZONE 'America/Sao_Paulo' AS em),
+  primeira AS (SELECT m.contato_id, min(m.enviada_em) AS em FROM ml.mensagens m
+               WHERE m.direcao = 'saida' AND m.estado = 'enviada'
+                 AND m.contato_id IN (SELECT x.contato_id FROM ml.mensagens x, desde
+                                      WHERE x.direcao = 'saida' AND x.estado = 'enviada' AND x.enviada_em >= desde.em)
+               GROUP BY 1),
+  abord AS (SELECT ml.marca_do_contato(p.contato_id) AS marca, p.contato_id, p.em, (p.em AT TIME ZONE 'America/Sao_Paulo')::date AS dia
+            FROM primeira p, desde
+            WHERE p.em >= desde.em
+              AND EXISTS (SELECT 1 FROM ml.mensagens l WHERE l.contato_id = p.contato_id AND l.direcao = 'saida'
+                            AND l.estado = 'enviada' AND l.lote_id IS NOT NULL
+                            AND (l.enviada_em AT TIME ZONE 'America/Sao_Paulo')::date = (p.em AT TIME ZONE 'America/Sao_Paulo')::date)),
+  -- Os leads dos 30 dias anteriores aos últimos 30, contados como os dos últimos (cada entrada, cada pessoa uma vez).
+  anteriores AS (SELECT o.marca, o.evento, count(DISTINCT o.contato_id) AS n FROM ml.origens_do_contato o
+                 WHERE o.em >= now() - interval '60 days' AND o.em < now() - interval '30 days' GROUP BY 1, 2)
   SELECT jsonb_build_object(
     'em', (SELECT j->>'em' FROM t),
     -- O que espera o Jean (seção 3 do fluxo): as conversas escaladas, os lotes a aprovar, o plano da Diretora a decidir
@@ -822,27 +920,47 @@ AS $fn$
       'cerca', (SELECT c.estado FROM ml.cerca c WHERE c.id),
       'frentes_ativas', (SELECT count(*) FROM ml.frentes f WHERE f.estado = 'ativa'),
       'frentes_freadas', (SELECT count(*) FROM ml.frentes f WHERE f.estado = 'freada'),
+      'passos_ultima_hora', (SELECT count(*) FROM ultima u WHERE u.papel IN (SELECT papel FROM papeis)),
+      'passos_5_minutos', (SELECT jsonb_agg((SELECT count(*) FROM ultima u WHERE u.papel IN (SELECT papel FROM papeis) AND u.k = kk) ORDER BY kk)
+                           FROM generate_series(0, 11) kk),
       'papeis', (SELECT jsonb_object_agg(p.papel, jsonb_build_object(
           'passos', COALESCE((SELECT (j->'funcoes'->p.papel->>'passos')::int FROM t), 0),
           'contatos', COALESCE((SELECT (j->'funcoes'->p.papel->>'contatos')::int FROM t), 0),
-          'ultima_hora', COALESCE((SELECT h.n FROM hora h WHERE h.papel = p.papel), 0),
-          'agora', COALESCE((SELECT a.tipo FROM agora a WHERE a.papel = p.papel), 'esperando'),
+          'ultima_hora', (SELECT count(*) FROM ultima u WHERE u.papel = p.papel),
+          'agora', CASE WHEN COALESCE((SELECT cortado FROM teto), false) THEN 'parado_no_teto'
+                        ELSE COALESCE((SELECT a.tipo FROM agora a WHERE a.papel = p.papel), 'esperando') END,
           'por_hora', (SELECT jsonb_agg(COALESCE((SELECT ph.n FROM porhora ph WHERE ph.papel = p.papel AND ph.h = hh), 0) ORDER BY hh)
                        FROM generate_series(0, 23) hh)))
         FROM papeis p),
       'passagens', COALESCE((SELECT jsonb_agg(jsonb_build_object('de', x.de, 'para', x.para, 'operacao', x.operacao,
                                 'segundos', x.segundos, 'quantas', x.quantas) ORDER BY x.primeiro)
-                              FROM pass x), '[]'::jsonb)),
-    -- Os 4 números de cada negócio: os abordados hoje, os leads dos 30 dias, as reuniões dos próximos 7 dias e, na
-    -- RXSync, as clínicas em acompanhamento; na AVX, os pedidos de orçamento dos 30 dias.
+                              FROM pass x), '[]'::jsonb),
+      -- O total de hoje de cada ligação (de quem, para quem).
+      'ligacoes_hoje', COALESCE((SELECT jsonb_agg(jsonb_build_object('de', l.de, 'para', l.para, 'quantas', l.n) ORDER BY l.de, l.para)
+                                 FROM (SELECT de, para, count(*) AS n FROM ligadas GROUP BY 1, 2) l), '[]'::jsonb)),
+    -- Cada negócio: os abordados hoje e ontem, os leads dos 30 dias e dos 30 anteriores, as reuniões dos próximos 7 dias
+    -- e, na RXSync, as clínicas em acompanhamento (na AVX, os pedidos de orçamento dos 30 dias); os abordados de cada um
+    -- dos 30 dias e o funil dos 30 dias (abordados, os que responderam, os leads e os resultados do negócio, DEC-207).
     'marcas', COALESCE((SELECT jsonb_agg(jsonb_build_object(
         'marca', m->>'marca',
         'abordados_hoje', COALESCE((m->'hoje'->>'abordados')::int, 0),
+        'abordados_ontem', (SELECT count(*) FROM abord b, hoje WHERE b.marca = m->>'marca' AND b.dia = hoje.dia - 1),
         'leads_30_dias', COALESCE((SELECT sum(v::int) FROM jsonb_each_text(m->'leads_30_dias') AS e(k, v)), 0),
+        'leads_30_anteriores', COALESCE((SELECT sum(a.n) FROM anteriores a WHERE a.marca = m->>'marca'), 0),
         'reunioes_proximos_7_dias', COALESCE((m->>'reunioes_proximos_7_dias')::int, 0),
         'quarto', CASE m->>'marca'
           WHEN 'rxsync' THEN COALESCE((SELECT sum(v::int) FROM jsonb_each_text(m->'clinicas') AS e(k, v)), 0)
-          ELSE COALESCE((m->>'pedidos_de_orcamento_30_dias')::int, 0) END) ORDER BY o)
+          ELSE COALESCE((m->>'pedidos_de_orcamento_30_dias')::int, 0) END,
+        'abordados_30_dias', (SELECT jsonb_agg((SELECT count(*) FROM abord b WHERE b.marca = m->>'marca' AND b.dia = d) ORDER BY d)
+                              FROM hoje, generate_series(hoje.dia - 29, hoje.dia, interval '1 day') g(x), LATERAL (SELECT g.x::date AS d) dd),
+        'funil_30_dias', jsonb_build_object(
+          'abordados', (SELECT count(*) FROM abord b WHERE b.marca = m->>'marca'),
+          'responderam', (SELECT count(*) FROM abord b WHERE b.marca = m->>'marca'
+                            AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = b.contato_id AND e.direcao = 'entrada' AND e.criada_em >= b.em)),
+          'leads', COALESCE((SELECT sum(v::int) FROM jsonb_each_text(m->'leads_30_dias') AS e(k, v)), 0),
+          'resultados', (SELECT count(DISTINCT r.pessoa_id) FROM ml.relacoes r
+                         WHERE ml.ordem_da_etapa(r.etapa) >= 3
+                           AND r.contato_id IN (SELECT b.contato_id FROM abord b WHERE b.marca = m->>'marca')))) ORDER BY o)
       FROM t, jsonb_array_elements(t.j->'marcas') WITH ORDINALITY AS a(m, o)), '[]'::jsonb),
     -- As frentes (DEC-288): o número, o negócio, o estado, a meta, quem pôs e quando, os contatos medidos desde a meta e
     -- os resultados do negócio desses contatos (DEC-207). Sem o nicho e sem a cidade.
@@ -857,11 +975,12 @@ AS $fn$
                          AND r.contato_id IN (SELECT cm.contato_id FROM ml.contatos_medidos(f.id, f.meta_em) cm))) ORDER BY f.id)
       FROM ml.frentes f WHERE f.estado <> 'fora'), '[]'::jsonb),
     'verba', jsonb_build_object(
+      'gasto_hoje', floor(COALESCE((ml.gasto_da_empresa()->>'hoje')::numeric, 0))::int,
       'gasto_mes', floor(COALESCE((ml.gasto_da_empresa()->>'mes')::numeric, 0))::int,
       'verba_mes', floor(COALESCE((SELECT c.verba_mes_reais FROM ml.cerca c WHERE c.id), 0))::int,
       'teto_dia', floor(COALESCE((SELECT c.teto_dia_reais FROM ml.cerca c WHERE c.id), 0))::int,
       'por_dia', (SELECT jsonb_agg(floor(COALESCE((SELECT d.reais FROM dias d WHERE extract(day FROM d.dia) = dd), 0))::int ORDER BY dd)
                   FROM hoje, generate_series(1, extract(day FROM hoje.dia)::int) dd)));
 $fn$;
-COMMENT ON FUNCTION ml.painel_numeros() IS 'Os números da TV (DEC-282, DEC-288, DEC-289, trava 70): o que espera o Jean, a empresa (o que cada papel faz agora pela lista fixa, os passos de cada hora, as passagens dos últimos 15 segundos), cada negócio, as frentes com a meta e a verba de cada dia, em reais inteiros; nunca texto, nome, apelido, nicho, cidade nem número de telefone.';
+COMMENT ON FUNCTION ml.painel_numeros() IS 'Os números da TV (DEC-282, DEC-288, DEC-289, trava 70): o que espera o Jean; a empresa (os passos da última hora e de cada 5 minutos, o que cada papel faz agora pela lista fixa, os passos de cada hora, as passagens dos últimos 15 segundos e o total de hoje de cada ligação); cada negócio (hoje e ontem, os leads dos 30 dias e dos 30 anteriores, os abordados de cada dia e o funil dos 30 dias); as frentes com a meta; e a verba de cada dia, em reais inteiros. Nunca texto, nome, apelido, nicho, cidade nem número de telefone.';
 REVOKE ALL ON FUNCTION ml.painel_numeros() FROM PUBLIC;
