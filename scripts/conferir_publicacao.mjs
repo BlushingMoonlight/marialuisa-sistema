@@ -7,6 +7,9 @@
 // as linhas novas do n8n/trocar-caminho.txt e o parâmetro ou a configuração TIRADOS de um workflow (a comparação da verde é
 // "o arquivo cabe no n8n", então ela não vê o que saiu; só o --alterados do push publica isso). A cancelada ou falha cujo push mexeu nisso
 // continua parando a cópia, mesmo com uma verde depois. Só a execução que publicou (success) cobre; a pulada não. Se parar, a cópia NÃO roda: ela gravaria na main as versões antigas do n8n por cima do PR que não chegou lá.
+// Desde a DEC-278, a publicação conta o que mudou desde a última verde por push (scripts/antes_da_publicacao.mjs):
+// a primeira verde por push depois da ruim refaz também o diff do push dela, e cobre tudo. A conferência pelo diff
+// fica para a verde que ainda não tinha essa regra (o publicar.yml do commit dela não chama o script).
 // "Copiar mesmo assim" (Run workflow, à mão) pula esta conferência.
 import { pathToFileURL } from 'node:url';
 
@@ -74,10 +77,15 @@ export function mexeuNoQueSoElaFaz(arquivos) {
 // As ruins com uma verde depois que ela cobre: o push de cada uma (o compare do GitHub, pela função comparar, e o
 // arquivo de cada workflow mudado nos dois commits, pela função ler, que devolve o JSON ou null) diz se ela fazia algo
 // que a verde não refaz. Sem resposta, lista cortada em 300, arquivo que não deu para ler ou sem o commit de antes:
-// conta como ruim.
-export async function cobertasPorVerde(execucoes, desde, comparar, ler) {
+// conta como ruim. contaDaVerde(execucao) diz se aquela publicação já contava da última verde (DEC-278): se a primeira
+// verde por push depois da ruim conta, ela refez o push da ruim, e a ruim fica coberta sem olhar o diff.
+export async function cobertasPorVerde(execucoes, desde, comparar, ler, contaDaVerde = async () => false) {
   const cobertas = new Set();
+  const todas = [...execucoes].sort((a, b) => quando(a) - quando(b));
   for (const c of aConferir(execucoes, desde)) {
+    const ruim = todas.find(x => x.id === c.id);
+    const verde = todas.find(v => publicou(v) && v.event === 'push' && quando(v) > quando(ruim));
+    try { if (verde && await contaDaVerde(verde)) { cobertas.add(c.id); continue; } } catch (e) { /* olha o diff */ }
     if (!c.push) { cobertas.add(c.id); continue; }   // o "Run workflow" não tem diff: não arquiva nem troca caminho
     if (!c.base) continue;
     try {
@@ -147,7 +155,14 @@ async function principal() {
     if (j.encoding !== 'base64' || !j.content) return null;
     try { return JSON.parse(Buffer.from(j.content, 'base64').toString('utf8')); } catch (e) { return null; }
   };
-  const cobertas = await cobertasPorVerde(execucoes, desde, comparar, ler);
+  // A publicação daquele commit já contava da última verde (DEC-278): o publicar.yml dele chama o script.
+  const contaDaVerde = async v => {
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/.github/workflows/publicar.yml?ref=${v.head_sha}`, {
+      headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw+json' },
+    });
+    return r.ok && (await r.text()).includes('node scripts/antes_da_publicacao.mjs');
+  };
+  const cobertas = await cobertasPorVerde(execucoes, desde, comparar, ler, contaDaVerde);
   const ruins = travas(execucoes, desde, cobertas);
   console.log(`Publicações desde a última cópia (${desde || 'nenhuma cópia achada'}): ${depois(execucoes, desde).length}; cobertas por uma verde depois: ${cobertas.size}; com problema: ${ruins.length}.`);
   if (!ruins.length) return;

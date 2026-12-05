@@ -4,7 +4,36 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-278**.
+Próximo número livre: **DEC-279**.
+
+## DEC-278 — A publicação conta o que mudou desde a última publicação verde
+
+05/12/2026. Pedido do orquestrador: com Merges seguidos, a fila "publicar" cancelou 4 execuções. A fila guarda só uma
+execução esperando, e a mais nova cancela a que espera (ADR 0016, sem cancelar a que roda). A publicação seguinte
+contava só o próprio push (`github.event.before`) e perdia, do push cancelado, o que só o diff faz: o arquivamento do
+workflow que saiu (DEC-114), a linha nova do `n8n/trocar-caminho.txt` (DEC-071) e o workflow mudado que entra sempre
+(`--alterados`). Os workflows diferentes do n8n, os SQL e os manuais já não dependiam do push (DEC-108, DEC-138).
+
+- **O "antes" é a última publicação verde por push na `main`** (`scripts/antes_da_publicacao.mjs`), de número menor
+  que o da atual: o "Re-run jobs" acha o mesmo "antes" da primeira vez. A pulada (o commit `[backup]`), a cancelada, a
+  que falhou e o "Run workflow" não contam. Os passos "Listar" e 5 usam esse commit; a Action lê a lista das
+  publicações (`actions: read`, só leitura).
+- **A que falhou ou foi cancelada no meio também conta:** ela pode já ter mexido no n8n, e o que o push seguinte
+  desfaz dela (o workflow que ela criou e ele apagou, o parâmetro que ela pôs e ele tirou) não aparece desde a verde.
+  O commit de cada uma entra como base a mais do `--alterados` e do arquivamento; o caminho novo vem só desde a verde.
+- **Os commits `[backup]` no meio** entram no diff desde a verde: os workflows que a cópia regravou são publicados de
+  novo, iguais ao n8n. Não arquivam nada nem trocam caminho; só aumentam um pouco a publicação.
+- **Sem a API do GitHub**, a publicação para vermelha antes de publicar; se for a mais nova, o "Re-run jobs" calcula
+  de novo (numa antiga, não: a mais nova já cobre, e a antiga desfaria o que ela publicou). **Com a verde fora do
+  histórico** (um push forçado na `main`), também para, e o "Re-run" não resolve: o Claude confere o n8n. Sem nenhuma
+  verde nas últimas 300, vale o commit do push, com aviso.
+- **A cópia diária confia na verde nova** (`scripts/conferir_publicacao.mjs`, DEC-250): se a primeira verde por push
+  depois da cancelada ou da que falhou já conta desde a última verde (o `publicar.yml` do commit dela chama o script),
+  a ruim fica coberta, também quando arquivou um workflow ou trocou um caminho. A verde de antes desta regra segue a
+  conferência pelo diff.
+- **O caminho novo pode ser trocado duas vezes:** a linha do `trocar-caminho.txt` de uma publicação que falhou depois
+  do passo 1 entra de novo na verde seguinte, e o gatilho ganha outro caminho. O Jean copia o caminho do n8n depois da
+  publicação verde.
 
 ## DEC-277 — A mensagem por iniciativa dela que ficou velha na fila sai sem responder de novo
 
@@ -724,6 +753,9 @@ empresa). O PR que a constrói não está na seção 10 do plano: a ordem fica c
 Pesquisadora lê só o Maps.
 
 ## DEC-250 — A cópia diária não para pela publicação que uma verde cobriu
+
+**Substituída em parte pela DEC-278:** a verde que conta desde a última verde cobre também o arquivamento e o caminho
+novo.
 
 04/12/2026. O passo 0.1 do plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md), seção 13.2).
 - A publicação cancelada ou que falhou **não para a cópia** quando uma publicação que publicou (verde, não a pulada do
