@@ -669,14 +669,15 @@ mesmo a quem já escreveu, e a pedida e a cobrança não saem da fila quando o 2
 Quando a pessoa diz "pare" (o bloqueio, para sempre) ou o Jean manda esquecê-la (o comando 54), ela avisa o negócio de
 onde a pessoa veio, para ele parar de pedir mensagens a ela. Vai só a quem conhece a pessoa: o contato daquela marca
 com o código do negócio (`ref_externa`). O contato da prospecção, sem código, não gera nada. O `pessoa.esquecer` que
-vem do próprio negócio não volta a ele.
+vem do próprio negócio não volta a ele e tira da fila o aviso que ainda ia para ele (o "pare" com o webhook dele fora
+do ar). O "pare" nunca depende da fila: se ela falhar, o bloqueio fica e só o aviso não sai.
 
 | Passo | O que acontece | O que lê e grava |
 | --- | --- | --- |
 | O "pare" ou o "esquecer" | com o `<marca>.saida` ligado, um aviso por marca de origem entra na fila; desligado, nada entra | lê `ml.contatos` (a marca e o código); grava `ml.saidas_negocio` (o código e o HMAC do telefone) |
 | A vez | o 94, a cada minuto, por negócio, manda o aviso ao webhook do negócio, com a chave da Maria para ele | `ml.saidas_negocio` (a próxima tentativa já marcada) |
 | A resposta | 2xx entregue; 400, 401, 403 e 409 erro definitivo; o resto (sem rede, 404, 429, 5xx) tenta de novo com espera dobrada (1, 2, 4, 8 minutos... até 24 horas), por até 7 dias | `ml.saidas_negocio` |
-| O fim | entregue, com erro ou desistido, o código e o HMAC saem na hora; fica só o id, 30 dias; o erro e a desistência avisam pelo 01, sem dado da pessoa | `ml.saidas_negocio` |
+| O fim | entregue, com erro ou desistido, o código e o HMAC saem na hora; fica só o id, 30 dias; o erro e a desistência (a leitura do 94 conta as de 7 dias) avisam pelo 01, sem dado da pessoa | `ml.saidas_negocio` |
 
 ```mermaid
 flowchart TD
@@ -716,7 +717,8 @@ como o `pessoa.esquecer`, que está sempre ligado.
 
 - `evento_id` é o mesmo em todo reenvio: o repetido é ignorado; `tipo` é sempre `pessoa.saiu`; `ocorrido_em` é a hora
   de Brasília; `ref_externa` é o código que o próprio negócio mandou (no RXSync, o `CLI-NNN`; na AVX, o id do contato);
-  `dados.motivo` é `pare` (a pessoa pediu para sair) ou `esquecer` (o Jean mandou esquecer);
+  `dados.motivo` é `pare` (a pessoa pediu para sair) ou `esquecer` (o Jean mandou esquecer); a mesma pessoa pode gerar
+  os dois, com `evento_id` diferentes, e o negócio trata cada um (o segundo só confirma o primeiro);
 - `pessoa.telefone_hmac` é o HMAC do telefone com a chave da Maria, que o negócio não tem: não serve para achar a
   pessoa, só para conferir que dois avisos são da mesma pessoa. O negócio pode ignorá-lo e nunca o guarda junto do
   telefone;

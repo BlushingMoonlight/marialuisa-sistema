@@ -45,7 +45,7 @@ export function montar(destinos) {
       '- a fila é do banco: a `ml.saidas_a_enviar` devolve o envelope pronto (só o código do negócio e o HMAC) e já marca a próxima tentativa;',
       '- a chave da Maria para o negócio vai no cabeçalho `x-ml-chave`, pela credencial;',
       '- a `ml.saida_resultado` decide pelo código: 2xx entregue; 400, 401, 403 e 409 erro; o resto reenvia, com espera dobrada, até 7 dias;',
-      '- o erro e a desistência param este workflow com erro, sem dado da pessoa, e o 01 avisa.',
+      '- o erro e a desistência (a de 7 dias, que a `ml.saidas_a_enviar` conta, e a da `ml.saida_resultado`) param este workflow com erro, sem dado da pessoa, e o 01 avisa.',
       '',
       'Gerado por `node scripts/saida_negocio.mjs --gravar` de `scripts/saida_destinos.json`: não edite à mão.',
     ].join('\n') },
@@ -65,11 +65,14 @@ export function montar(destinos) {
     }, {
       id: idDe(separar), name: separar, type: 'n8n-nodes-base.code', typeVersion: 2, position: [1060, y],
       parameters: { jsCode: [
-        `// Um item por aviso, com o id e o envelope que o banco montou (DEC-279); nada, se não houver.`,
-        `const s = $input.first().json.s;`,
-        `const lista = Array.isArray(s) ? s : [];`,
-        `return lista.filter(a => a && /^[0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object')`,
-        `  .map(a => ({ json: { id: String(a.id), corpo: a.corpo } }));`,
+        `// Um item por aviso, com o id e o envelope que o banco montou (DEC-279); nada, se não houver. A desistência de 7`,
+        `// dias, sem aviso na vez, para aqui com erro, e o 01 avisa; com aviso na vez, quem para é o "Conferir o resultado".`,
+        `const s = $input.first().json.s || {};`,
+        `const desistiu = Number(s.desistiu) || 0;`,
+        `const lista = (Array.isArray(s.avisos) ? s.avisos : [])`,
+        `  .filter(a => a && /^[0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object');`,
+        `if (!lista.length && desistiu) throw new Error('A saída para a ${r} desistiu de ' + desistiu + ' aviso(s) depois de 7 dias sem entregar: confira o endereço e a chave (DEC-279).');`,
+        `return lista.map(a => ({ json: { id: String(a.id), corpo: a.corpo, desistiu } }));`,
       ].join('\n') },
     }, {
       id: idDe(avisar), name: avisar, type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [1280, y],
@@ -92,6 +95,8 @@ export function montar(destinos) {
       parameters: { jsCode: [
         `// O erro definitivo e a desistência param com erro, e o 01 avisa (DEC-279): sem o código nem o HMAC da pessoa.`,
         `const ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');`,
+        `const antes = Number(($('${separar}').first() || { json: {} }).json.desistiu) || 0;`,
+        `for (let k = 0; k < antes; k++) ruins.push('desistiu');`,
         `if (ruins.length) throw new Error('A saída para a ${r} não entregou ' + ruins.length + ' aviso(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-279).');`,
         `return [];`,
       ].join('\n') },

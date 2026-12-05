@@ -63,10 +63,21 @@ caso('o envio: POST ao endereço fixo, a credencial do negócio, o envelope do b
 
 caso('separar: um item por aviso, e nada sem aviso', () => {
   const s = no('Separar os avisos (RXSync)');
-  assert.deepEqual(rodar(s, mk([{ s: [] }])), []);
+  assert.deepEqual(rodar(s, mk([{ s: { avisos: [], desistiu: 0 } }])), []);
   assert.deepEqual(rodar(s, mk([{ s: null }])), []);
   const corpo = { versao: 1, tipo: 'pessoa.saiu' };
-  assert.deepEqual(rodar(s, mk([{ s: [{ id: 7, corpo }, { id: 'x', corpo }, { id: 8 }] }])), [{ json: { id: '7', corpo } }]);
+  assert.deepEqual(rodar(s, mk([{ s: { avisos: [{ id: 7, corpo }, { id: 'x', corpo }, { id: 8 }], desistiu: 0 } }])), [{ json: { id: '7', corpo, desistiu: 0 } }]);
+});
+
+caso('a desistência de 7 dias avisa: sem aviso na vez, o separar para com erro; com aviso, o conferir conta', () => {
+  const s = no('Separar os avisos (RXSync)');
+  assert.throws(() => rodar(s, mk([{ s: { avisos: [], desistiu: 2 } }])), e => /RXSync desistiu de 2 aviso\(s\) depois de 7 dias/.test(e.message));
+  const corpo = { versao: 1 };
+  const itens = rodar(s, mk([{ s: { avisos: [{ id: 7, corpo }], desistiu: 1 } }]));
+  assert.equal(itens.length, 1);
+  const c = no('Conferir o resultado (RXSync)');
+  assert.throws(() => rodar(c, mk([{ estado: 'entregue' }]), () => ({ first: () => itens[0] })),
+    e => /RXSync não entregou 1 aviso\(s\) \(desistiu\)/.test(e.message));
 });
 
 caso('gravar: o código de cada envio, na ordem; sem resposta vira 0', () => {
@@ -81,8 +92,9 @@ caso('gravar: o código de cada envio, na ordem; sem resposta vira 0', () => {
 
 caso('conferir: o erro e a desistência param com erro, sem dado da pessoa', () => {
   const c = no('Conferir o resultado (RXSync)');
-  assert.deepEqual(rodar(c, mk([{ estado: 'entregue' }, { estado: 'reenvia' }])), []);
-  assert.throws(() => rodar(c, mk([{ estado: 'entregue' }, { estado: 'erro' }, { estado: 'desistiu' }])),
+  const sem = () => ({ first: () => ({ json: { desistiu: 0 } }) });
+  assert.deepEqual(rodar(c, mk([{ estado: 'entregue' }, { estado: 'reenvia' }]), sem), []);
+  assert.throws(() => rodar(c, mk([{ estado: 'entregue' }, { estado: 'erro' }, { estado: 'desistiu' }]), sem),
     e => /RXSync não entregou 2 aviso\(s\) \(erro e desistiu\)/.test(e.message) && !/CLI-|[0-9a-f]{64}/.test(e.message));
 });
 

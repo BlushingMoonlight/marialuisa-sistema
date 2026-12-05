@@ -12,7 +12,8 @@ Próximo número livre: **DEC-280**.
 o negócio de onde ela veio precisa saber, para parar de pedir mensagens a ela.
 
 - **Quando:** o "pare" (o bloqueio novo, pelo gatilho da `ml.bloqueios`) e o "esquecer" do Jean (a `ml.esquecer`, o
-  54 e o 17), este só quando o "esquecer" deu certo. O `pessoa.esquecer` que vem do próprio negócio não volta a ele.
+  54 e o 17), este só quando o "esquecer" deu certo. O `pessoa.esquecer` que vem do próprio negócio não volta a ele e
+  tira da fila o aviso que ainda ia para ele. O "pare" nunca depende da fila: se ela falhar, o bloqueio fica.
 - **A quem:** só à marca de origem do contato que tem o código do negócio (`ref_externa`), que é a chave que o negócio
   conhece. O contato da prospecção, sem código, não gera nada. Um aviso por marca, uma vez por motivo.
 - **O quê:** o envelope da seção 8.3, só com `versao`, `evento_id`, `tipo` (`pessoa.saiu`), `ocorrido_em`,
@@ -20,7 +21,8 @@ o negócio de onde ela veio precisa saber, para parar de pedir mensagens a ela.
   (trava 93). O contrato exato e as respostas estão na seção 3.16 do `docs/fluxo/negocios.md`.
 - **Como:** a fila `ml.saidas_negocio` (sql/090), com o reenvio da seção 8.6 (1, 2, 4, 8 minutos... até 24 horas, por
   até 7 dias); 2xx entregue, 400, 401, 403 e 409 erro definitivo, o resto reenvia. Terminado, o código e o HMAC saem e
-  fica só o id, 30 dias. O erro e a desistência param o 94 com erro, e o 01 avisa, sem dado da pessoa.
+  fica só o id, 30 dias. O erro e a desistência param o 94 com erro, e o 01 avisa, sem dado da pessoa (a leitura do
+  94 conta as que passaram de 7 dias). A limpeza e a desistência são por marca.
 - **Ligada, vale também com o "parar tudo"** e com o "tudo" da empresa desligado: avisar que a pessoa saiu protege a
   pessoa, como o `pessoa.esquecer`, sempre ligado.
 - **Desligado até existirem o endereço e a chave de cada negócio:** o `<marca>.saida` continua "não construído" (o 81

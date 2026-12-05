@@ -12,7 +12,7 @@
 --   - Ligada, vale também com o "parar tudo" e com o "tudo" da empresa desligado: avisar que a pessoa saiu protege a
 --     pessoa, como o `pessoa.esquecer` do negócio, que está sempre ligado.
 --   - O `pessoa.esquecer` que vem do próprio negócio não volta a ele: a `ml.api_esquecer_pessoa` não passa pela
---     `ml.esquecer` nem grava o bloqueio.
+--     `ml.esquecer` nem grava o bloqueio, e tira da fila o que ainda estava pendente para ele.
 --   - O reenvio é o da seção 8.6 do plano: espera dobrada (1, 2, 4, 8 minutos... até 24 horas), por até 7 dias. 2xx é
 --     entregue; 400, 401, 403 e 409 são erro definitivo; o resto (sem rede, 404, 429, 5xx) reenvia. Entregue, com erro
 --     ou desistido, o código e o HMAC saem na hora e fica só o id, por 30 dias.
@@ -104,7 +104,12 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
-  PERFORM ml.enfileirar_saida(ml.alvos_da_saida(NEW.numero_hmac), NEW.numero_hmac, 'pare');
+  -- O "pare" nunca depende do aviso ao negócio (trava 1): se a fila falhar, o bloqueio fica e o aviso não sai.
+  BEGIN
+    PERFORM ml.enfileirar_saida(ml.alvos_da_saida(NEW.numero_hmac), NEW.numero_hmac, 'pare');
+  EXCEPTION WHEN others THEN
+    RAISE WARNING 'a fila do pessoa.saiu falhou (%); o bloqueio ficou (DEC-279)', SQLSTATE;
+  END;
   RETURN NULL;
 END
 $fn$;
@@ -139,6 +144,62 @@ $fn$;
 COMMENT ON FUNCTION ml.esquecer(jsonb) IS 'Workflow 54: o "esquecer" confirmado como os outros comandos (pelo "pode" do Jean ou pela aprovação dele a cada uso); confere de novo, com o final do número que precisa bater com o contato, e apaga (trava 43, DEC-142, DEC-170); avisa as marcas de origem com o pessoa.saiu (DEC-279).';
 REVOKE ALL ON FUNCTION ml.esquecer(jsonb) FROM PUBLIC;
 
+-- A ml.api_esquecer_pessoa do 074, com uma linha a mais: o pedido do próprio negócio tira da fila o pessoa.saiu da
+-- mesma pessoa para ele, que ainda não tinha saído (o "pare" com o webhook dele fora do ar). O resto é igual.
+CREATE OR REPLACE FUNCTION ml.api_esquecer_pessoa(p_marca text, p_ref text, p_tel text)
+RETURNS text
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_ids bigint[]; v_numeros text[]; v_missoes bigint[]; r jsonb; n text;
+BEGIN
+  v_ids := ARRAY(SELECT k.id FROM ml.contatos k WHERE k.marca = p_marca AND k.esquecido_em IS NULL
+                 AND ((p_ref IS NOT NULL AND k.ref_externa = p_ref) OR (p_tel IS NOT NULL AND k.numero_hmac = p_tel)) ORDER BY k.id);
+  -- Os outros eventos da pessoa naquela marca perdem o que a identifica.
+  UPDATE ml.api_eventos SET corpo = NULL, ref_externa = NULL, telefone_hmac = NULL
+  WHERE marca = p_marca AND ((p_ref IS NOT NULL AND ref_externa = p_ref) OR (p_tel IS NOT NULL AND telefone_hmac = p_tel));
+  -- O pessoa.saiu ainda na fila para este negócio sai também: nunca volta a quem pediu para esquecer (DEC-279).
+  DELETE FROM ml.saidas_negocio
+  WHERE marca = p_marca AND estado = 'pendente' AND ((p_ref IS NOT NULL AND ref_externa = p_ref) OR (p_tel IS NOT NULL AND telefone_hmac = p_tel));
+  IF cardinality(v_ids) = 0 THEN RETURN 'nada_a_apagar'; END IF;
+  v_numeros := ARRAY(SELECT DISTINCT k.numero_hmac FROM ml.contatos k WHERE k.id = ANY (v_ids));
+  IF NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = ANY (v_numeros) AND x.esquecido_em IS NULL AND x.marca <> p_marca) THEN
+    -- Só esta marca conhece o número: o mesmo "esquecer" do 54, sem agradecimento e sem a lista do não.
+    FOREACH n IN ARRAY v_numeros LOOP
+      r := ml.esquecer_contato((SELECT min(k.id) FROM ml.contatos k WHERE k.id = ANY (v_ids) AND k.numero_hmac = n), false, false, NULL);
+      IF NOT COALESCE((r->>'ok')::boolean, false) THEN RETURN 'esquecer_recusado'; END IF;
+    END LOOP;
+    RETURN 'esquecido';
+  END IF;
+  -- O número também está em outra marca: sai só o que é desta.
+  v_missoes := ARRAY(SELECT DISTINCT k.missao_id FROM ml.contatos k WHERE k.id = ANY (v_ids));
+  UPDATE ml.pareceres p SET citacoes = '[]', texto = 'Parecer apagado porque um negócio pediu para esquecer um contato desta missão (DEC-256).'
+  WHERE EXISTS (SELECT 1 FROM jsonb_array_elements(p.citacoes) c
+                WHERE (c->>'contato_id') ~ '^[0-9]{1,18}$' AND (c->>'contato_id')::bigint = ANY (v_ids));
+  DELETE FROM ml.mensagens WHERE contato_id = ANY (v_ids);
+  DELETE FROM ml.campos_extraidos WHERE contato_id = ANY (v_ids);
+  DELETE FROM ml.recados WHERE contato_id = ANY (v_ids);
+  DELETE FROM ml.fichas_passagem WHERE contato_id = ANY (v_ids);
+  DELETE FROM ml.tetos_avisados WHERE contato_id = ANY (v_ids);
+  UPDATE ml.ordens_pendentes SET campos = '{"feito": true}'
+  WHERE (campos->>'contato_id') ~ '^[0-9]{1,18}$' AND (campos->>'contato_id')::bigint = ANY (v_ids);
+  -- O CRM daquela marca: a relação de venda do negócio e a linha do tempo das missões dela.
+  DELETE FROM ml.atividades a USING ml.pessoas p WHERE a.pessoa_id = p.id AND p.numero_hmac = ANY (v_numeros)
+    AND (a.missao_id = ANY (v_missoes) OR a.relacao_id IN (SELECT r.id FROM ml.relacoes r JOIN ml.tipos_crm t ON t.chave = r.tipo
+                                                          WHERE r.pessoa_id = p.id AND t.negocio = p_marca));
+  DELETE FROM ml.relacoes r USING ml.pessoas p, ml.tipos_crm t
+  WHERE r.pessoa_id = p.id AND p.numero_hmac = ANY (v_numeros) AND t.chave = r.tipo AND t.negocio = p_marca;
+  DELETE FROM ml.contatos WHERE id = ANY (v_ids);
+  UPDATE ml.missoes mi SET estado = 'encerrada', encerrada_em = now()
+  WHERE mi.id = ANY (v_missoes) AND mi.papel <> 'secretaria' AND mi.estado <> 'encerrada'
+    AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.missao_id = mi.id AND x.esquecido_em IS NULL);
+  PERFORM ml.anotar_comando('esquecer', NULL, true, 'pedido_do_negocio');
+  RETURN 'esquecido_na_marca';
+END
+$fn$;
+COMMENT ON FUNCTION ml.api_esquecer_pessoa(text, text, text) IS 'O pessoa.esquecer de um negócio (seção 8.4 do plano, DEC-256): esquece a pessoa naquela marca, como o workflow 54; se o número também está em outra marca, apaga só o desta; tira da fila o pessoa.saiu dela para este negócio (DEC-279).';
+REVOKE ALL ON FUNCTION ml.api_esquecer_pessoa(text, text, text) FROM PUBLIC;
+
 -- O envelope do pessoa.saiu (seção 8.3 do plano): o mesmo da entrada, sem o nome, o telefone, a empresa, a origem e o
 -- consentimento. É o contrato que o webhook /webhook/maria/saida de cada negócio aceita.
 CREATE OR REPLACE FUNCTION ml.envelope_da_saida(s ml.saidas_negocio)
@@ -160,18 +221,20 @@ REVOKE ALL ON FUNCTION ml.envelope_da_saida(ml.saidas_negocio) FROM PUBLIC;
 
 -- O 94, de minuto em minuto, por marca: limpa o que terminou há 30 dias, desiste do que passou de 7 dias e devolve as
 -- pendentes da vez, já com a próxima tentativa marcada (assim, uma rodada que cai no meio não manda duas vezes antes da
--- espera). Com a saída desligada, nada sai: as pendentes esperam e desistem em 7 dias.
+-- espera), e quantas desistiu agora, para o 94 parar com erro e o 01 avisar. Com a saída desligada, nada sai: as
+-- pendentes esperam e desistem em 7 dias, também com o aviso. Tudo só da marca: os ramos do 94 não disputam linhas.
 CREATE OR REPLACE FUNCTION ml.saidas_a_enviar(p_marca text, p_limite integer)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE v jsonb;
+DECLARE v jsonb; v_desistiu integer;
 BEGIN
-  DELETE FROM ml.saidas_negocio WHERE estado <> 'pendente' AND terminada_em < now() - interval '30 days';
+  DELETE FROM ml.saidas_negocio WHERE marca = p_marca AND estado <> 'pendente' AND terminada_em < now() - interval '30 days';
   UPDATE ml.saidas_negocio SET estado = 'desistiu', ref_externa = NULL, telefone_hmac = NULL, terminada_em = now()
-  WHERE estado = 'pendente' AND ocorrido_em < now() - interval '7 days';
-  IF NOT ml.saida_ligada(p_marca) THEN RETURN '[]'; END IF;
+  WHERE marca = p_marca AND estado = 'pendente' AND ocorrido_em < now() - interval '7 days';
+  GET DIAGNOSTICS v_desistiu = ROW_COUNT;
+  IF NOT ml.saida_ligada(p_marca) THEN RETURN jsonb_build_object('avisos', '[]'::jsonb, 'desistiu', v_desistiu); END IF;
   WITH vez AS (
     SELECT s.id FROM ml.saidas_negocio s
     WHERE s.marca = p_marca AND s.estado = 'pendente' AND s.proxima_em <= now()
@@ -185,10 +248,10 @@ BEGIN
   -- O envelope não usa as colunas que a marcação mudou: a linha de antes serve.
   SELECT COALESCE(jsonb_agg(jsonb_build_object('id', x.id, 'corpo', ml.envelope_da_saida(x)) ORDER BY x.id), '[]') INTO v
   FROM ml.saidas_negocio x JOIN marcadas m ON m.id = x.id;
-  RETURN v;
+  RETURN jsonb_build_object('avisos', v, 'desistiu', v_desistiu);
 END
 $fn$;
-COMMENT ON FUNCTION ml.saidas_a_enviar(text, integer) IS 'Workflow 94: as pendentes da marca na vez, com o envelope, e a próxima tentativa já marcada (1, 2, 4, 8 minutos... até 24 horas); limpa as terminadas de 30 dias e desiste das de 7 (DEC-279).';
+COMMENT ON FUNCTION ml.saidas_a_enviar(text, integer) IS 'Workflow 94: {avisos, desistiu}: as pendentes da marca na vez, com o envelope, e a próxima tentativa já marcada (1, 2, 4, 8 minutos... até 24 horas), e quantas desistiu agora (as de 7 dias); limpa as terminadas de 30 dias; só da marca (DEC-279).';
 REVOKE ALL ON FUNCTION ml.saidas_a_enviar(text, integer) FROM PUBLIC;
 
 -- O 94, depois de cada envio: o código HTTP decide (seção 8.5 do plano). Devolve o estado: entregue, erro, desistiu ou

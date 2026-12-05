@@ -1,8 +1,10 @@
 -- Teste: o pessoa.saiu de volta ao negócio de origem (sql/090, DEC-279, trava 93). Desligado, nada entra na fila; o
 -- touch point não liga antes de construído. Ligado: o "pare" e o "esquecer" do Jean avisam só a marca de origem com o
 -- código do negócio, uma vez; o contato sem código (a prospecção) não gera nada; o "pessoa.esquecer" do próprio
--- negócio não volta; o envelope leva só o contrato; o reenvio dobra a espera; 2xx entrega, 400/401/403/409 é erro,
--- o resto reenvia até 7 dias; o código e o HMAC saem quando termina, e o id sai em 30 dias. Dados inventados.
+-- negócio não volta e tira da fila o que ainda ia para ele; o "pare" fica mesmo com a fila quebrada; o envelope leva
+-- só o contrato; o reenvio dobra a espera; 2xx entrega, 400/401/403/409 é erro, o resto reenvia até 7 dias, e a
+-- desistência é contada para o 94 avisar; a limpeza é por marca; o código e o HMAC saem quando termina, e o id sai em
+-- 30 dias. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -32,7 +34,7 @@ BEGIN
   ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.saida"}')->>'motivo' = 'ainda_nao_construido', 'a saída ligou antes de construída';
   PERFORM ml.registrar_saida(h2);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.saidas_negocio), 'desligada, a saída guardou o pare';
-  ASSERT ml.saidas_a_enviar('rxsync', 20) = '[]'::jsonb, 'desligada, a saída mandou';
+  ASSERT ml.saidas_a_enviar('rxsync', 20) = '{"avisos": [], "desistiu": 0}'::jsonb, 'desligada, a saída mandou';
 
   -- 2. Ligada (o PR que liga marca como construída; o Jean liga): também com o "parar tudo" e sem o "tudo" da empresa.
   UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.saida', 'avx.saida');
@@ -50,7 +52,7 @@ BEGIN
   UPDATE ml.estado_geral SET parado = false WHERE id;
 
   -- 3. O envelope: só o contrato.
-  r := ml.saidas_a_enviar('rxsync', 20);
+  r := ml.saidas_a_enviar('rxsync', 20)->'avisos';
   ASSERT jsonb_array_length(r) = 1, 'a leitura da RXSync: ' || r::text;
   e := r->0->'corpo';
   ASSERT (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(e) k) = ARRAY['dados', 'evento_id', 'ocorrido_em', 'pessoa', 'ref_externa', 'tipo', 'versao'],
@@ -63,12 +65,12 @@ BEGIN
   s := (r->0->>'id')::bigint;
 
   -- 4. A espera: a mesma rodada não pega de novo; sem resposta, reenvia com o mesmo evento_id depois da espera dobrada.
-  ASSERT ml.saidas_a_enviar('rxsync', 20) = '[]'::jsonb, 'pegou de novo antes da espera';
+  ASSERT ml.saidas_a_enviar('rxsync', 20)->'avisos' = '[]'::jsonb, 'pegou de novo antes da espera';
   ASSERT ml.saida_resultado(s, 0) = 'reenvia', 'sem rede não reenviou';
   ASSERT ml.saida_resultado(s, 429) = 'reenvia' AND ml.saida_resultado(s, 503) = 'reenvia' AND ml.saida_resultado(s, 404) = 'reenvia', 'o 429, o 503 ou o 404';
   ASSERT (SELECT proxima_em BETWEEN now() + interval '50 seconds' AND now() + interval '70 seconds' FROM ml.saidas_negocio WHERE id = s), 'a primeira espera não é 1 minuto';
   UPDATE ml.saidas_negocio SET proxima_em = now() - interval '1 second' WHERE id = s;
-  r := ml.saidas_a_enviar('rxsync', 20);
+  r := ml.saidas_a_enviar('rxsync', 20)->'avisos';
   ASSERT (r->0->'corpo'->>'evento_id') = (e->>'evento_id'), 'o reenvio trocou o evento_id';
   ASSERT (SELECT tentativas = 2 AND proxima_em BETWEEN now() + interval '110 seconds' AND now() + interval '130 seconds' FROM ml.saidas_negocio WHERE id = s),
          'a segunda espera não é 2 minutos';
@@ -83,7 +85,7 @@ BEGIN
   ASSERT ml.saida_resultado(s, 500) = 'nada', 'a entregue voltou a reenviar';
 
   -- 6. 400, 401, 403 e 409 são erro definitivo.
-  r := ml.saidas_a_enviar('avx', 20);
+  r := ml.saidas_a_enviar('avx', 20)->'avisos';
   ASSERT jsonb_array_length(r) = 1 AND r->0->'corpo'->>'ref_externa' = 'avx-952', 'a leitura da AVX: ' || r::text;
   ASSERT ml.saida_resultado((r->0->>'id')::bigint, 401) = 'erro', 'o 401 não é erro definitivo';
   ASSERT (SELECT ref_externa IS NULL AND telefone_hmac IS NULL FROM ml.saidas_negocio WHERE id = (r->0->>'id')::bigint), 'o erro guardou o código';
@@ -104,16 +106,39 @@ BEGIN
   v := ml.api_esquecer_pessoa('rxsync', 'CLI-954', NULL);
   ASSERT v = 'esquecido', 'o pessoa.esquecer: ' || v;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.saidas_negocio WHERE ref_externa = 'CLI-954'), 'o pessoa.esquecer voltou ao negócio';
+  -- 8b. O "pare" ainda na fila (o webhook fora do ar) e depois o pessoa.esquecer do mesmo negócio: a pendente sai.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, ref_externa, marca, papel_negocio)
+  VALUES (mr, 'pessoa', 'Mais Uma Inventada', tel4, h4, 'site', 'inventado', 'consentimento (teste)', 'respondeu', true, 'CLI-956', 'rxsync', 2);
+  PERFORM ml.registrar_saida(h4);
+  ASSERT EXISTS (SELECT 1 FROM ml.saidas_negocio WHERE ref_externa = 'CLI-956' AND estado = 'pendente'), 'o pare não entrou na fila';
+  v := ml.api_esquecer_pessoa('rxsync', 'CLI-956', NULL);
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.saidas_negocio WHERE ref_externa = 'CLI-956' OR telefone_hmac = h4),
+         'o pessoa.esquecer deixou na fila o aviso ao próprio negócio';
+
+  -- 8c. O "pare" nunca depende da fila (trava 1): com a fila quebrada, o bloqueio fica.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, ref_externa, marca, papel_negocio)
+  VALUES (mr, 'pessoa', 'Mais Uma Inventada', tel4, h4, 'site', 'inventado', 'consentimento (teste)', 'respondeu', true, 'CLI-957', 'rxsync', 2);
+  DELETE FROM ml.bloqueios WHERE numero_hmac = h4;
+  ALTER TABLE ml.saidas_negocio ADD CONSTRAINT teste95_quebrada CHECK (false) NOT VALID;
+  PERFORM ml.registrar_saida(h4);
+  ASSERT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = h4), 'a fila quebrada desfez o pare';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.saidas_negocio WHERE ref_externa = 'CLI-957'), 'a fila quebrada guardou o aviso';
+  ALTER TABLE ml.saidas_negocio DROP CONSTRAINT teste95_quebrada;
 
   -- 9. Com a saída desligada, a pendente espera; 7 dias sem entregar, desiste e perde o código; 30 dias depois, sai.
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.saida';
-  ASSERT ml.saidas_a_enviar('rxsync', 20) = '[]'::jsonb, 'desligada, mandou a pendente';
+  ASSERT ml.saidas_a_enviar('rxsync', 20) = '{"avisos": [], "desistiu": 0}'::jsonb, 'desligada, mandou a pendente';
   UPDATE ml.saidas_negocio SET ocorrido_em = now() - interval '8 days' WHERE ref_externa = 'CLI-953';
-  PERFORM ml.saidas_a_enviar('rxsync', 20);
+  -- A desistência é só da marca, e a leitura conta quantas desistiu, para o 94 avisar pelo 01.
+  ASSERT ml.saidas_a_enviar('avx', 20)->>'desistiu' = '0', 'a AVX desistiu da pendente da RXSync';
+  ASSERT ml.saidas_a_enviar('rxsync', 20) = '{"avisos": [], "desistiu": 1}'::jsonb, 'a desistência de 7 dias não foi contada';
   ASSERT (SELECT estado = 'desistiu' AND ref_externa IS NULL AND telefone_hmac IS NULL FROM ml.saidas_negocio WHERE motivo = 'esquecer'),
          'não desistiu em 7 dias';
+  ASSERT ml.saidas_a_enviar('rxsync', 20)->>'desistiu' = '0', 'contou a mesma desistência duas vezes';
   UPDATE ml.saidas_negocio SET terminada_em = now() - interval '31 days' WHERE estado <> 'pendente';
   PERFORM ml.saidas_a_enviar('avx', 20);
+  ASSERT EXISTS (SELECT 1 FROM ml.saidas_negocio WHERE marca = 'rxsync'), 'a limpeza da AVX apagou a da RXSync';
+  PERFORM ml.saidas_a_enviar('rxsync', 20);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.saidas_negocio), 'o id ficou mais de 30 dias';
 
   -- 10. A tabela não aceita a pendente sem o código nem a terminada com ele (trava 93).
