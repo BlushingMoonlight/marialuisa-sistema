@@ -6,6 +6,8 @@ name: Conferir n8n e SQL
 # scripts, os testes e as Actions da publicação): mudar a regra de perigo também passa por ela (ADR 0016).
 on:
   pull_request:
+    # ADR 0016, item 13: "ready_for_review" roda quando o rascunho fica pronto; "edited", só com a base nova (o if do job).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
     paths:
       - 'n8n/**'
       - '.github/workflows/**'
@@ -38,11 +40,19 @@ permissions:
 
 concurrency:
   # ADR 0016: um push novo no mesmo PR cancela a rodada velha, que já não vale.
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # A edição só do título ou da descrição fica num grupo à parte: não cancela o teste que está rodando (ADR 0016, item 13).
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edicao' || '' }}
   cancel-in-progress: true
 
 jobs:
   conferir:
+    # ADR 0016, item 13: numa pilha de PRs, só o topo roda o pesado. Só o PR com base na main e fora de rascunho (o
+    # meio da pilha abre como rascunho); o "edited" só conta quando a base muda (o Merge de baixo muda a base de cima
+    # para a main). O "Run workflow" roda sempre.
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false
+          && (github.event.action != 'edited' || github.event.changes.base != null))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
