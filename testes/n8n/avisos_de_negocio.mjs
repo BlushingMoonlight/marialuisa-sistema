@@ -103,6 +103,7 @@ caso('o 17: "liga" e "desliga" um touch point, pelo nome fixo, esperando o pode 
   const contar = o => rodar(no(w17, 'Contar o pedido do touch point').parameters.jsCode, {}, { o })[0].json.texto;
   assert.equal(contar({ ok: true, acao: 'ligar', nome: 'rxsync.retomada', o_que: 'a retomada de quem parou no meio' }), 'Ligo rxsync.retomada (a retomada de quem parou no meio). Pode?');
   assert.match(contar({ ok: false, motivo: 'ainda_nao_construido' }), /ainda não foi construído/);
+  assert.equal(contar({ ok: false, motivo: 'sempre_ligado' }), 'Esse fica sempre ligado.');
   // Depois do pode: a função do 81, pelo banco.
   const prep = o => JSON.parse(rodar(no(w17, 'Preparar a ordem confirmada').parameters.jsCode, {}, { o })[0].json.pedido);
   assert.deepEqual(prep({ comando: 'mudar_touch_point', campos: { acao: 'ligar', nome: 'rxsync.retomada' } }), { acao: 'ligar', nome: 'rxsync.retomada' });
@@ -112,6 +113,7 @@ caso('o 17: "liga" e "desliga" um touch point, pelo nome fixo, esperando o pode 
   const fim = t => rodar(no(w17, 'Contar o touch point').parameters.jsCode, {}, { t })[0].json.texto;
   assert.equal(fim({ ok: true, nome: 'rxsync.retomada', ligado: true, age_agora: true }), 'Liguei rxsync.retomada.');
   assert.match(fim({ ok: true, nome: 'rxsync.retomada', ligado: true, age_agora: false }), /só age quando o tudo da marca/);
+  assert.equal(fim({ ok: false, nome: 'geral.lead_novo', motivo: 'sempre_ligado' }), 'Não mudei geral.lead_novo, porque ele fica sempre ligado.');
 });
 caso('o 17: o "libera" da pergunta diz o alcance (só essa pessoa, ou pra todos depois do arquivo)', () => {
   const contar = o => rodar(no(w17, 'Contar a liberação').parameters.jsCode, {}, { o })[0].json.texto;

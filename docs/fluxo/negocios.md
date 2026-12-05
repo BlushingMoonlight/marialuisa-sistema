@@ -72,6 +72,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.trocar_numero` | todas | a troca para a instância reserva (seção 3.9) | a construir até a credencial da reserva (DEC-261) |
 | `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | construído e desligado (DEC-262) |
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | construído e desligado (DEC-294) |
+| `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | construído e desligado (DEC-259) |
 | `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | a construir até a página: a leitura e a entrada prontas (DEC-282, DEC-289) |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
@@ -87,8 +88,8 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | construído e desligado (DEC-273, Q-132) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
-| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | pronto e desligado (DEC-279): liga quando existirem o endereço e a chave de cada negócio |
-| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
+| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | pronto no código e desligado, marcado como a construir no banco (DEC-279): liga quando existirem o endereço e a chave de cada negócio |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, ligado no banco, mas a construir: nada o confere ainda |
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
 

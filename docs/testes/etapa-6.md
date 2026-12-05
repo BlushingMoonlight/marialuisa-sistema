@@ -48,9 +48,11 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
    Projeto, a revisão das conversas dos testes). O 48 depois do 29, com a agenda ligada, e o 49 (a
    biblioteca) depois do 48, com o terceiro número. O 50 (a agenda de reunião pelo Projeto) antes do 48.
 5. Com o segundo número livre de novo (o 33 dele, que vale antes de cada prospecção de teste com ele, por causa dos 6
-   meses): 52, 53, 54, 55, 56, 57, 59, 61 (só depois do arquivo do RXSync publicado), 58, 60 e 64; o 62 num dia de
-   segunda a sexta, com o 63 no meio dele (a cerca ligada); o 65 com o orquestrador. O 66 é a primeira cerca de
-   verdade, depois de todos.
+   meses): 52, 53, 54, 55 (sem nenhuma conversa do segundo número com a RXSync nas 24 horas antes), 56, 57, 59, 61
+   (só depois do arquivo do RXSync publicado), 58 (pelo menos 24 horas depois do 55: o aviso do lead novo é um por
+   pessoa e marca a cada 24 horas, e o "esquece" não zera essa conta), 60 e 64; o 62 num dia de segunda a quarta,
+   no máximo uma semana antes do 66, com o 63 no meio dele (a cerca ligada); o 65 com o orquestrador. O 66 é a
+   primeira cerca de verdade, depois de todos.
 6. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
@@ -726,14 +728,17 @@ e o 2 esperam por ele.
 - **Onde conferir:** a "Ler CRM" mostra as etapas e a linha do tempo; os retornos do conversando vencem 2 dias úteis
   depois da última mensagem dela, e o contatado acaba perdido, sem resposta, 5 dias úteis depois.
 
-### 52. A verba e o diário de bordo (DEC-232, DEC-238, DEC-239)
+### 52. O áudio e a verba (DEC-232, DEC-238, DEC-239)
 
-- **No Projeto:** "quanto ela gastou hoje e no mês?". **Deve acontecer:** a "Ler estado" mostra o gasto de hoje contra
-  o teto do dia (R$ 15) e o do mês contra os R$ 150, em reais.
 - **Do segundo número**, numa missão de teste: mande um áudio curto. **Deve acontecer:** ela responde ao que você
-  falou; no Projeto, o gasto de hoje sobe um pouco (a transcrição entra no teto).
-- **Onde conferir:** no Projeto, a "Ler estado". O diário nunca mostra texto de mensagem, só o tipo de cada passo e o
-  apelido do contato (`c-` e 8 letras).
+  falou, como a uma mensagem escrita.
+- **O que este teste não mostra:** a "Ler estado" não lê a verba nem o diário. O gasto de hoje e do mês (com a
+  transcrição incluída), o corte ao chegar nos R$ 15 do dia ou nos R$ 150 do mês e o aviso do corte são conferidos no
+  banco de teste (`testes/banco/69_diario_e_verba.sql`), e não se testam à mão: chegar no teto gastaria a verba de
+  verdade. O gasto aparece para você no painel de TV, quando ele for construído; a parte da empresa de agentes já
+  aparece na "Ler estado", em `empresa.cerca.gasto`, com a cerca ligada.
+- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa" (a transcrição entra como a mensagem
+  dele).
 
 ### 53. A primeira mensagem em balões (DEC-271)
 
@@ -748,11 +753,12 @@ e o 2 esperam por ele.
 
 ### 54. Os touch points (DEC-256, DEC-259, DEC-261, DEC-272, DEC-282)
 
-- **Do seu WhatsApp:** "painel". **Deve acontecer:** ela mostra a lista por empresa, com o estado de cada um (ligado,
-  desligado, a construir).
+- **Do seu WhatsApp:** "painel". **Deve acontecer:** ela responde com a lista por empresa e o estado de cada um
+  (ligado, desligado, a construir). Não é uma palavra fixa: a IA escreve a resposta a partir da "Ler estado", então as
+  palavras mudam de uma vez para outra.
 - **Do seu WhatsApp:** "liga geral.resumo_dia". **Deve acontecer:** ela pergunta o "pode"; com ele, diz "Liguei
   geral.resumo_dia." Depois, "desliga geral.resumo_dia" e "pode": desliga (o teste 60 liga de novo).
-- **Do seu WhatsApp:** "desliga geral.lead_novo". **Deve acontecer:** ela não desliga: esse fica sempre ligado
+- **Do seu WhatsApp:** "desliga geral.lead_novo". **Deve acontecer:** "Esse fica sempre ligado.", e nada muda
   (trava 91).
 - **Do seu WhatsApp:** "liga geral.painel" e "liga rxsync.indicacao". **Deve acontecer:** ela recusa os dois, porque
   ainda não foram construídos ("Esse ainda não foi construído, então não liga."); o mesmo para o `geral.trocar_numero`.
@@ -788,15 +794,19 @@ e o 2 esperam por ele.
   RXSync cujo único contato é o segundo número, aprovada (é uma conversa de negócio, no papel 4).
 - **Do segundo número**, depois da abertura: "vocês integram com o sistema de agenda Alfa?" (um sistema inventado,
   que o manual não tem).
-- **Deve acontecer:** ela diz que vai confirmar e volta, sem inventar; você recebe o aviso da pergunta: a empresa, o
+- **Deve acontecer:** ela responde sem inventar o que o manual não tem (com o `rxsync.conhecimento` ligado, como no
+  61, diz que vai confirmar e volta); você recebe o aviso da pergunta: a empresa, o
   primeiro nome, o final do número, a frase da pessoa entre aspas, o que decidir e como responder ("libera a escalada
   N, e a resposta"). O contato não fica pausado.
 - **Do seu WhatsApp:** "libera a escalada N, pra todos, a gente não integra com o Alfa". **Deve acontecer:** antes do
   "pode", ela diz o alcance (a resposta vale para todos); com o "pode", responde ao segundo número com as palavras
   dela, e a resposta fica guardada esperando o PR do arquivo oficial.
 - **Do segundo número:** outra pergunta que o manual não tem. **Do seu WhatsApp:** "libera a escalada N, pra todos, o
-  plano custa R$ 100" (um preço inventado). **Deve acontecer:** ela avisa que preço nunca vira resposta para todos:
-  vale só para essa pessoa.
+  plano custa R$ 100" (um preço inventado). **Deve acontecer:** antes do "pode", a mesma pergunta de
+  sempre ("...e guardo a resposta para todos, que só vale depois de entrar no arquivo oficial (preço, desconto e
+  exceção ficam só com essa pessoa). Pode?"); com o "pode", "Liberei. Respondo agora com o que você disse." A resposta
+  vai só ao segundo número: no Projeto, a "Ler estado" mostra essa resposta "pra todos" como `recusada`, porque fala de
+  preço.
 - **Onde conferir:** no Projeto, a "Ler estado" mostra as respostas "pra todos" esperando o PR (a pergunta marcada como
   texto de terceiro) e, em "empresa", o registro técnico aberto (com o touch point ligado, as falhas vão para lá, não
   para o seu WhatsApp).
@@ -836,6 +846,8 @@ e o 2 esperam por ele.
 - **Deve acontecer:** num dia útil, a partir das 17h50, o resumo do dia, em primeira pessoa e por empresa, só com
   números (até 8 linhas; sem nada, diz que o dia não teve nada novo); o resumo por missão para. Na sexta, a partir das
   17h40, o da semana. Com o `geral.melhorias` ligado, o do dia leva a linha das melhorias.
+- **No fim:** se não for usar ainda, "desliga geral.resumo_dia" e "desliga geral.resumo_semana", cada um com o
+  "pode": com o do dia ligado, o resumo por missão não sai, e o que era "só no resumo" vai no do dia.
 - **Onde conferir:** o seu WhatsApp. Nenhum resumo traz texto de conversa.
 
 ### 61. O conhecimento da marca e a conferência de saída (DEC-252, DEC-258, DEC-290)
@@ -850,9 +862,10 @@ e o 2 esperam por ele.
 - **Do segundo número:** uma pergunta que o arquivo não tem. **Deve acontecer:** "vou confirmar e volto", e a pergunta
   ao Jean (com o `geral.avisos_de_negocio` ligado).
 - **Se uma resposta for retida** (um valor fora da tabela, um link fora do arquivo, um nome ou uma data que não vêm do
-  dado): ela não sai, e você recebe o aviso com o motivo, sem o texto.
-- **No fim:** encerre a prospecção, sem agradecer, e rode o 33 do segundo número. O `rxsync.conhecimento` fica como
-  você decidir.
+  dado): ela não sai; você recebe o aviso da retida, com a frase da pessoa, o que ia sair e o motivo, e o segundo
+  número recebe uma espera curta, uma vez no dia.
+- **No fim:** encerre a prospecção, sem agradecer, e rode o 33 do segundo número; "desliga rxsync.conhecimento" e
+  "pode", até você decidir ligar de vez.
 - **Onde conferir:** o WhatsApp do segundo número; o seu.
 
 ### 62. A cerca, a Diretora e o plano, sem mandar nada (DEC-242, DEC-243, DEC-289)
@@ -860,7 +873,9 @@ e o 2 esperam por ele.
 Nada deste teste fala com ninguém de fora: a janela da cerca fica num dia que ainda não chegou, e a cerca é pausada
 antes dele. A Diretora gasta um pouco da verba.
 
-- **Antes:** rode num dia de segunda a sexta. No Projeto: "bora trabalhar" com uma frente de teste (o RXSync, um nicho
+- **Antes:** rode num dia de segunda a quarta (o plano da Diretora pode levar até 25 horas, e a cerca é pausada
+  antes do sábado), no máximo uma semana antes do 66: a primeira cerca, mesmo a de teste, começa a contar as 4
+  semanas em que o plano só vale com o seu "pode" (DEC-209, DEC-243), e elas não voltam a zero. No Projeto: "bora trabalhar" com uma frente de teste (o RXSync, um nicho
   que já tem o teste de legítimo interesse em `docs/juridico/`, uma cidade), uma verba pequena e a janela só no próximo
   sábado (por exemplo, das 8h às 9h). Aprove o comando no app.
 - **Deve acontecer:** a cerca liga; a "Ler estado" mostra a cerca, a frente e a meta de partida (50 contatos e 1
@@ -869,12 +884,14 @@ antes dele. A Diretora gasta um pouco da verba.
 - **Deve acontecer, em até um dia:** o aviso do plano N, só com o número e o motivo (o texto fica na "Ler estado",
   marcado como da Diretora).
 - **No Projeto:** "veta o plano N". **Deve acontecer:** vetado; ela escreve outro na rodada seguinte, depois de 6 horas.
-  No próximo: "aprova o plano N" (aprovação no app). **Deve acontecer:** o plano vale (nas 4 primeiras semanas, a
-  meta continua a de partida, DEC-292).
+  No próximo: "aprova o plano N" (aprovação no app). **Deve acontecer:** o plano vale; se ele trouxer meta, ela passa a todas
+  as frentes, marcada como da Diretora.
 - **No Projeto:** "muda a meta da frente para 60 contatos e 2 resultados". **Deve acontecer:** só aquela frente muda;
   a "Ler estado" mostra quem pôs (o Jean) e quando.
 - **Rode o 63 agora**, com a cerca ligada.
-- **No fim, antes do sábado:** "pausa o bora trabalhar". **Deve acontecer:** a cerca pausada; nada sai no sábado.
+- **No fim, antes do sábado:** "pausa o bora trabalhar". **Deve acontecer:** a cerca pausada; nada sai no sábado. O
+  plano aprovado continua valendo até a Diretora escrever outro: no 66, confira na "Ler estado" que o plano é novo,
+  antes de retomar.
 - **Onde conferir:** no Projeto, a "Ler estado" (a cerca, as frentes, a meta, o plano); o seu WhatsApp.
 
 ### 63. O freio com o número fora (DEC-242, trava 61)
@@ -902,22 +919,26 @@ antes dele. A Diretora gasta um pouco da verba.
 
 - **Antes:** "liga geral.melhorias" e "pode"; o orquestrador põe a etiqueta "espera o Jean" em três PRs de teste
   abertos neste repositório.
-- **Deve acontecer, das 8h às 20h:** "Abri o PR N (o título). É de risco alto, então espera você. Posso seguir?", um PR
-  por vez, o mais antigo. Fora desse horário, nada.
+- **Deve acontecer, das 8h às 20h:** "Abri o PR N (o título). É de risco alto, então espera você. Posso seguir? Se
+  puder, responda pode em 15 minutos. Se responder não, ele fica parado de vez. Sem resposta, pergunto de novo
+  amanhã.", um PR por vez, o mais antigo. Fora desse horário, nada.
 - **Do seu WhatsApp, em até 15 minutos:** "não". **Deve acontecer:** "Tá, o PR N fica parado, e eu não pergunto mais
   dele."; em até 1 hora, a etiqueta "não do Jean" no PR.
 - **Na próxima pergunta**, do outro PR: espere passar 15 minutos e responda "pode". **Deve acontecer:** "Passou o tempo
   do ok ao PR, então não liberei. Pergunto de novo amanhã." No dia seguinte, ela pergunta de novo; responda "pode" a
   tempo: a etiqueta "ok do Jean" no PR.
-- **O orquestrador fecha o terceiro PR antes de ela perguntar dele.** **Deve acontecer:** ela não pergunta dele, e ele
+- **O orquestrador fecha o terceiro PR logo depois da primeira pergunta**, antes de ela chegar nele. **Deve acontecer:** ela não pergunta dele, e ele
   sai do resumo.
+- **No fim:** se não for usar ainda, "desliga geral.melhorias" e "pode".
 - **Onde conferir:** o seu WhatsApp; as etiquetas nos PRs; às 7h, as Issues "pedido da Maria" ou "registro técnico"
   que o 85 criou, se houver sinal.
 
 ### 66. A primeira semana do "bora trabalhar", acompanhada (DEC-240, DEC-241, DEC-243, DEC-280)
 
 Não é um teste com os seus números: é a primeira cerca de verdade, com empresas reais do Google Maps, depois de todos os
-outros. O orquestrador acompanha com você pela "Ler estado" e confere:
+outros, no máximo uma semana depois do 62 (as 4 semanas do "pode" ao plano contam desde a cerca de teste). Antes de
+retomar a cerca, confira na "Ler estado" que o plano valendo é novo, e não o aprovado no 62. O orquestrador acompanha
+com você pela "Ler estado" e confere:
 
 - **a Pesquisadora:** os leads da frente, cada um com o número comercial, a origem, a data da busca e a ficha só com
   fatos do Maps (nenhum e-mail, telefone pessoal, rede social nem paciente);
