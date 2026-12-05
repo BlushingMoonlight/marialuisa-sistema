@@ -13,16 +13,22 @@ feinho"). Substitui em parte a DEC-281 (o desenho do primeiro protótipo: o anda
 leitura de minuto em minuto). O fluxo, a pesquisa e o protótipo 2 estão em [`docs/fluxo/painel.md`](fluxo/painel.md) e
 [`docs/design/painel/`](design/painel/LEIA-ME.md), com dados inventados.
 
-- **Uma cena 3D, girando sozinha e se mexendo o tempo todo:** os 6 papéis e o que fica fora (o Jean, a internet e os
-  contatos, juntos), em Three.js. Cada passagem do diário de bordo vira um ponto de luz que anda de quem mandou até quem
-  recebeu, a cadeia inteira, sem o conteúdo.
-- **O que cada papel faz agora:** o tipo do último passo, numa lista fixa ("buscando empresas", "conferindo uma
-  mensagem", "esperando"), sem nome de contato nem dado de terceiro.
-- **Gráficos, além dos números:** colunas, linha, área, funil, barras de meta e um medidor, nunca pizza. As metas de
-  cada frente aparecem com a meta, quem a pôs e onde está.
+- **Uma cena 3D, girando sozinha e se mexendo o tempo todo:** os 6 papéis, o n8n no meio (os papéis não falam direto
+  um com o outro) e o que fica fora (o Jean, a internet e os contatos, juntos), em Three.js. Cada passagem do diário de
+  bordo vira um ponto de luz que anda de quem mandou até quem recebeu, a cadeia inteira, sem o conteúdo. A chamada à IA
+  só acende o papel.
+- **O diário grava as passagens que faltam:** hoje ele tem as do contato, da Revisora, da Supervisora e da liberação;
+  as da Diretora, da Pesquisadora (com a busca), do lote, do veredito e da Analista entram no PR da leitura nova
+  (seção 3.2 de `docs/fluxo/painel.md`), pela trava 65.
+- **O que cada papel faz agora:** o tipo do último passo, pela lista fixa da seção 3.1 do fluxo (papel e operação),
+  sem nome de contato nem dado de terceiro.
+- **Gráficos, além dos números:** colunas, linha, área, funil, barras de meta e um medidor, nunca pizza. A meta é uma
+  só para a empresa (DEC-222), com quem a pôs e quando (uma coluna nova na cerca, no PR da leitura), e cada frente
+  aparece contra ela; meta por frente é a Q-135.
 - **A leitura a cada 15 segundos,** com as passagens desse intervalo no ritmo em que aconteceram.
 - **A trava 70 cresce:** além dos totais, a leitura devolve tipos de uma lista fixa e as passagens (de quem, para quem,
-  o tipo, há quantos segundos), com os contatos juntos, sem distinguir um do outro. Sem nicho, cidade, apelido ou texto.
+  o tipo, há quantos segundos), com os contatos juntos, sem distinguir um do outro. Nunca o apelido, a frente, o resumo
+  nem o resultado do diário; sem nicho, cidade ou texto.
 - **A ordem:** a leitura nova (no banco e no n8n) e a página no `marialuisa-painel` vêm depois de o Jean aprovar o
   protótipo 2 (Q-134). Na página, o Three.js vai copiado para dentro do repositório, numa versão fixa.
 
@@ -163,7 +169,8 @@ fluxo da DEC-281 (`docs/fluxo/painel.md`), nas travas 70 e 94.
   em reais inteiros. Nada que não seja número, menos a hora, o estado da cerca e o nome curto da marca.
 - **O "parar tudo" não apaga a TV:** a porta olha só o `geral.painel` ligado e construído, porque a TV só mostra (e
   mostra a empresa parada). A leitura não grava nada; a limpeza do que venceu fica nos outros passos.
-- **Desligado** até a página: o `geral.painel` entra "a construir" e só liga pelo 81 depois do PR da página (Q-133).
+- **Desligado** até a página: o `geral.painel` entra "a construir" e só liga pelo 81 depois do PR da página (Q-133,
+  hoje Q-134, DEC-286).
   Até lá, o 84 entra com a credencial do banco de sempre, só com a porta (o teste confere); o PR da página troca para
   o usuário `ml_painel`, que executa só a porta e os totais, e diz a origem aceita.
 

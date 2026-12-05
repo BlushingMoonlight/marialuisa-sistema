@@ -25,13 +25,15 @@ feito depois de o Jean não aprovar o primeiro (DEC-281). Para o Jean, para quem
   hora com a linha dos 60 minutos, os abordados de hoje, os leads dos 30 dias, as reuniões dos 7 dias, o teto do dia num
   medidor e a hora da leitura.
 - **À esquerda, a empresa agora, em 3D:** os 6 papéis são esferas, cada uma com o nome, o que está fazendo agora (um tipo
-  de uma lista fixa) e os passos de hoje; o Jean, a internet e os contatos ficam fora, em cinza. Cada passagem vira um
+  da lista fixa do fluxo, seção 3.1) e os passos de hoje; o n8n fica no meio, porque os papéis não falam direto um com
+  o outro; o Jean, a internet e os contatos ficam fora, em cinza. Cada passagem vira um
   ponto de luz que anda de quem mandou até quem recebeu; a esfera que recebe pulsa. A cena gira sozinha, uma volta a cada
   2 minutos e meio.
 - **À direita, os dois negócios,** com o mesmo desenho: os 4 números, as colunas dos 30 dias e o funil (abordados,
   responderam, leads e o resultado do negócio).
 - **Embaixo:**
-  - as frentes, com a meta, quem a pôs, a barra dos contatos da amostra e os resultados contra a meta;
+  - as frentes contra a meta (uma só para a empresa), com quem a pôs e quando, a barra dos contatos da amostra e os
+    resultados;
   - os passos por hora de hoje, por papel;
   - a verba do mês, com o gasto, a linha da verba e a projeção.
 - **Cor:** uma cor por papel, sempre com o nome escrito ao lado; o verde com "✓" só na meta batida; a cor de atenção com
@@ -43,3 +45,4 @@ feito depois de o Jean não aprovar o primeiro (DEC-281). Para o Jean, para quem
 ## Questões abertas para o Jean
 
 - Q-134: o Jean aprova o protótipo 2? Até a aprovação, a página não é construída (ADR 0004).
+- Q-135: uma meta por frente? Hoje a meta é uma só para a empresa (DEC-222).

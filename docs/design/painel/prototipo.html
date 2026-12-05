@@ -35,7 +35,7 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 .caixa{background:var(--painel);border:1px solid var(--linha);border-radius:1cqh;padding:1.2cqh 1cqw;display:flex;flex-direction:column;overflow:hidden}
 .caixa h2{font-size:var(--t4);font-weight:600;margin:0 0 .8cqh;line-height:1.15;display:flex;justify-content:space-between;gap:1cqw}
 .caixa h2 small{font-size:var(--t5);font-weight:400;color:var(--texto-2)}
-.topo{grid-column:1/-1;display:grid;grid-template-columns:22fr 14fr 12fr 12fr 11fr 15fr 13fr;gap:1cqw}
+.topo{grid-column:1/-1;display:grid;grid-template-columns:23fr 14fr 11fr 12fr 11fr 16fr 12fr;gap:1cqw}
 .kpi{background:var(--painel);border:1px solid var(--linha);border-radius:1cqh;padding:.8cqh 1cqw;display:flex;flex-direction:column;justify-content:center;gap:.4cqh;position:relative;white-space:nowrap}
 .kpi b{font-size:5.6cqh;line-height:1;font-weight:700}
 .kpi .linha{display:flex;align-items:center;gap:.8cqw}
@@ -80,7 +80,7 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 .funil i{display:block;height:1.5cqh;border-radius:0 .4cqh .4cqh 0;background:var(--neutro-2)}
 .funil div:last-child i{background:var(--texto)}
 .funil b{text-align:right;font-weight:600}
-.baixo{grid-column:1/-1;display:grid;grid-template-columns:46fr 25fr 27fr;gap:1.1cqw}
+.baixo{grid-column:1/-1;display:grid;grid-template-columns:44fr 27fr 27fr;gap:1.1cqw}
 .frentes{display:grid;gap:.6cqh}
 .fr{display:grid;grid-template-columns:16cqw 1fr 11cqw;grid-template-rows:auto auto;gap:.3cqh 1cqw;align-items:center;padding-top:.6cqh;border-top:1px solid var(--linha);white-space:nowrap}
 .fr .nome{font-size:var(--t4);font-weight:600;line-height:1.1}
@@ -132,17 +132,17 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 <div class="tv" id="tv" role="img" aria-label="TV do painel da empresa de agentes">
  <div class="quadro">
   <header class="topo">
-    <div class="kpi espera"><b id="espera">4</b><div><strong id="espera-t">esperam você</strong><span id="espera-s">2 lotes, 1 conversa e 1 frente</span></div></div>
+    <div class="kpi espera"><b id="espera">4</b><div><strong id="espera-t">esperam você</strong><span id="espera-s">2 lotes, 1 conversa, 1 frente</span></div></div>
     <div class="kpi"><div class="linha"><b id="k-hora">0</b><svg class="spark" id="spark" preserveAspectRatio="none"></svg></div><span>passos na última hora</span></div>
     <div class="kpi"><b>18</b><span>abordados hoje <span class="sobe">+4</span></span></div>
     <div class="kpi"><b>65</b><span>leads, 30 dias <span class="sobe">+9</span></span></div>
     <div class="kpi"><b>5</b><span>reuniões, 7 dias</span></div>
-    <div class="kpi medidor"><svg id="medidor" viewBox="0 0 120 70"></svg><span><b style="font-size:var(--t3)">R$ 2,40</b><br>de R$ 7 hoje</span></div>
+    <div class="kpi medidor"><svg id="medidor" viewBox="0 0 120 70"></svg><span><b style="font-size:var(--t3)" id="k-teto"></b><br><span id="k-teto-s"></span></span></div>
     <div class="kpi hora"><b id="hora">15:20</b><span id="hora-s">há 4 s</span></div>
   </header>
 
   <section class="caixa cena" id="cena">
-    <div class="cab"><span>A empresa agora <small>cada ponto é uma passagem</small></span><span class="cerca" id="cerca">ligada · 3 frentes</span></div>
+    <div class="cab"><span>A empresa agora <small>cada ponto é uma passagem</small></span><span class="cerca" id="cerca"></span></div>
     <canvas id="tela"></canvas>
     <div class="rotulos" id="rotulos"></div>
     <div class="semdesenho" id="semdesenho">Este navegador não desenha a cena 3D; os números seguem valendo.</div>
@@ -151,7 +151,7 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
   <section class="negocios" id="negocios"></section>
 
   <section class="baixo">
-    <div class="caixa"><h2>As frentes e as metas <small>a meta: 1 resultado a cada 50 contatos</small></h2><div class="frentes" id="frentes"></div></div>
+    <div class="caixa"><h2>As frentes <small>a meta: 1 resultado a cada 50 contatos · do Jean, 03/12</small></h2><div class="frentes" id="frentes"></div></div>
     <div class="caixa"><h2>Passos por hora, hoje <small>por papel</small></h2><div class="fig" id="g-horas"></div><div class="marca" id="marca"></div></div>
     <div class="caixa"><h2>Verba de dezembro <small id="verba-s"></small></h2><div class="fig" id="g-verba"></div></div>
   </section>
@@ -161,7 +161,7 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
   <div class="passo2"><h2>Digite o código do WhatsApp</h2><div class="digitos"><span>4</span><span>7</span><span>1</span><span></span><span></span><span></span></div><p>Depois, esta TV fica lembrada e entra sozinha.</p></div>
  </div>
 </div>
-<p class="legenda">Na cena, cada papel é uma esfera com o nome e o que está fazendo agora; o tamanho é o total de passos de hoje. Cada ponto que anda é uma passagem de um papel a outro (ou à internet, aos contatos, ao Jean), na cor de quem mandou; quanto mais passagens, mais pontos na ligação. A cena gira sozinha (uma volta a cada 2 minutos e meio), e o quadro inteiro se desloca poucos pixels a cada minuto. O vermelho só aparece no número de cima, e só quando algo espera o Jean.</p>
+<p class="legenda">Na cena, cada papel é uma esfera com o nome e o que está fazendo agora; o número ao lado do nome é o total de passos de hoje. Cada ponto que anda é uma passagem de um papel a outro, sempre pelo n8n no meio (as regras que conferem e executam), ou à internet, aos contatos e ao Jean, na cor de quem mandou; quanto mais passagens, mais pontos na ligação. A cena gira sozinha (uma volta a cada 2 minutos e meio), e o quadro inteiro se desloca poucos pixels a cada minuto. O vermelho só aparece no número de cima, e só quando algo espera o Jean.</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -182,49 +182,63 @@ const NOS = [
   {id:'analista', nome:'Analista', p:[-5,0,6.5], hoje:12},
   {id:'jean', nome:'Jean', p:[-16,0,1], fora:true},
   {id:'internet', nome:'Internet', p:[6,0,-15.5], fora:true},
-  {id:'contatos', nome:'Contatos', p:[16.5,0,4], fora:true}
+  {id:'contatos', nome:'Contatos', p:[16.5,0,4], fora:true},
+  {id:'n8n', nome:'n8n', p:[0,0,0], fora:true}
 ];
 const porId = Object.fromEntries(NOS.map(n => [n.id, n]));
 NOS.forEach(n => { n.cor = n.fora ? '#c9d2e0' : css('--' + n.id); n.faz = n.fora ? '' : 'esperando'; n.ate = 0; n.hora = 0; });
-porId.diretora.faz = 'revendo as frentes'; porId.maria.faz = 'lendo uma resposta';
-porId.revisora.faz = 'conferindo uma mensagem'; porId.pesquisadora.faz = 'buscando empresas';
-const CHEGA = { // o que o papel passa a fazer quando a passagem chega (lista fixa de tipos)
-  'jean>diretora':'ajustando o plano', 'diretora>supervisora':'lendo o plano da semana', 'supervisora>pesquisadora':'buscando empresas',
-  'internet>pesquisadora':'conferindo a lista', 'pesquisadora>supervisora':'montando um lote', 'supervisora>maria':'preparando as aberturas',
-  'maria>revisora':'conferindo uma mensagem', 'revisora>maria':'enviando a mensagem', 'contatos>maria':'lendo uma resposta',
-  'maria>analista':'contando os resultados', 'supervisora>analista':'contando os resultados', 'analista>diretora':'revendo as frentes'
+porId.n8n.faz = 'as regras';
+porId.diretora.faz = 'escrevendo o plano'; porId.maria.faz = 'lendo uma resposta';
+porId.revisora.faz = 'conferindo uma mensagem'; porId.pesquisadora.faz = 'buscando na internet';
+// A lista fixa (docs/fluxo/painel.md, seção 3.1): o que o papel passa a fazer quando a passagem sai dele ou chega a ele.
+const CHEGA = {
+  'n8n>diretora':'escrevendo o plano', 'n8n>pesquisadora':'montando uma ficha', 'pesquisadora>internet':'buscando na internet',
+  'internet>pesquisadora':'montando uma ficha', 'n8n>maria':'escrevendo uma mensagem', 'contatos>maria':'lendo uma resposta',
+  'maria>revisora':'conferindo uma mensagem', 'n8n>supervisora':'decidindo uma exceção', 'n8n>analista':'medindo as frentes',
+  'jean>maria':'escrevendo uma mensagem', 'supervisora>maria':'escrevendo uma mensagem'
 };
-const LIG = [['jean','diretora'],['diretora','supervisora'],['supervisora','pesquisadora'],['pesquisadora','internet'],['internet','pesquisadora'],
-  ['pesquisadora','supervisora'],['supervisora','maria'],['maria','revisora'],['revisora','maria'],['maria','contatos'],['contatos','maria'],
-  ['maria','jean'],['maria','analista'],['supervisora','analista'],['analista','diretora'],['diretora','jean']];
+// As passagens: as que o diário já grava (contatos→maria, maria→contatos, maria→revisora, supervisora→maria,
+// supervisora→jean, jean→maria) e as que a leitura nova passa a gravar (seção 3.2 do fluxo), sempre pelo n8n no meio.
+const LIG = [['n8n','diretora'],['diretora','n8n'],['n8n','pesquisadora'],['pesquisadora','internet'],['internet','pesquisadora'],
+  ['pesquisadora','n8n'],['n8n','maria'],['maria','revisora'],['revisora','n8n'],['n8n','contatos'],['contatos','maria'],
+  ['n8n','supervisora'],['supervisora','maria'],['supervisora','jean'],['jean','maria'],['n8n','analista'],['analista','n8n'],
+  ['n8n','jean'],['jean','n8n']];
 const CADEIAS = [ // a cadeia inteira, de onde sai e para onde vai
-  ['supervisora>pesquisadora','pesquisadora>internet','internet>pesquisadora','pesquisadora>supervisora','supervisora>maria','maria>revisora','revisora>maria','maria>contatos'],
-  ['contatos>maria','maria>revisora','revisora>maria','maria>contatos','maria>analista'],
-  ['contatos>maria','maria>revisora','revisora>maria','maria>contatos'],
-  ['contatos>maria','maria>jean'],
-  ['maria>analista','supervisora>analista','analista>diretora','diretora>supervisora'],
-  ['diretora>jean','jean>diretora','diretora>supervisora']
+  ['n8n>pesquisadora','pesquisadora>internet','internet>pesquisadora','pesquisadora>n8n','n8n>maria','maria>revisora','revisora>n8n','n8n>contatos'],
+  ['contatos>maria','maria>revisora','revisora>n8n','n8n>contatos'],
+  ['contatos>maria','n8n>supervisora','supervisora>maria','maria>revisora','revisora>n8n','n8n>contatos'],
+  ['contatos>maria','n8n>supervisora','supervisora>jean','jean>maria','maria>revisora','revisora>n8n','n8n>contatos'],
+  ['n8n>analista','analista>n8n'],
+  ['n8n>diretora','diretora>n8n','n8n>jean','jean>n8n']
 ];
-const PESO_CADEIA = [3,5,6,1,2,1];
+const PESO_CADEIA = [4,7,2,1,1,1];
 const fluxo = Object.fromEntries(LIG.map(([a,b]) => [a + '>' + b, 0]));
 
 // ---------- os números inventados ----------
-const dia30 = (base, amp) => Array.from({length:30}, (_, i) => Math.max(0, Math.round(base + amp * Math.sin(i / 2.3) + (rnd() - .5) * amp * 1.4 - ((i % 7) > 4 ? base * .7 : 0))));
+// Os 30 dias terminam em ontem e hoje iguais aos números do bloco (hoje e a diferença para ontem).
+const dia30 = (base, amp, hoje, ontem) => { const d = Array.from({length:30}, (_, i) => Math.max(0, Math.round(base + amp * Math.sin(i / 2.3) + (rnd() - .5) * amp * 1.4 - ((i % 7) > 4 ? base * .7 : 0))));
+  d[28] = ontem; d[29] = hoje; return d; };
 const NEG = [
   {nome:'RXSync', res:'reunião ou clínica', nums:[['12','abordadas hoje','+3','sobe'],['46','leads, 30 dias','+6','sobe'],['3','reuniões, 7 dias'],['5','clínicas acompanhadas']],
-   dias:dia30(11, 4), funil:[['abordadas',312],['responderam',74],['leads',46],['reuniões ou clínicas',9]]},
+   dias:dia30(11, 4, 12, 9), funil:[['abordadas',312],['responderam',74],['leads',46],['reuniões ou clínicas',9]]},
   {nome:'AVX', res:'reunião com o Jean', nums:[['6','abordados hoje','+1','sobe'],['19','leads, 30 dias','+3','sobe'],['2','reuniões, 7 dias'],['4','pedidos de orçamento']],
-   dias:dia30(5, 2), funil:[['abordados',140],['responderam',31],['leads',19],['reuniões com o Jean',5]]}
+   dias:dia30(5, 2, 6, 5), funil:[['abordados',140],['responderam',31],['leads',19],['reuniões com o Jean',5]]}
 ];
+// A meta é uma só, a da cerca (amostra mínima e resultados), com quem a pôs e a data; cada frente mostra onde está.
 const FRENTES = [
-  {n:'Frente 1', neg:'RXSync', res:'reunião ou clínica', quem:'meta do Jean, 03/12', c:50, r:2, m:1},
-  {n:'Frente 2', neg:'RXSync', res:'reunião ou clínica', quem:'meta da Diretora, 04/12', c:34, r:0, m:1},
-  {n:'Frente 3', neg:'AVX', res:'reunião com o Jean', quem:'meta do Jean, 03/12', c:21, r:0, m:1, freada:'3 pediram para sair'}
+  {n:'Frente 1', neg:'RXSync', res:'reunião ou clínica', c:50, r:2, m:1},
+  {n:'Frente 2', neg:'RXSync', res:'reunião ou clínica', c:34, r:0, m:1},
+  {n:'Frente 3', neg:'AVX', res:'reunião com o Jean', c:21, r:0, m:1, freada:'3 pediram para sair'}
 ];
-const HORAS = [8,9,10,11,12,13,14,15];
-const passosHora = HORAS.map((h, i) => NOS.filter(n => !n.fora).map(n => Math.round((n.hoje / 8) * (.4 + rnd() * 1.1) * (h === 12 ? .4 : 1) * (i === 7 ? .45 : 1))));
-const GASTO = [3.9, 8.1, 12.6, 16.4, 20.3], VERBA = 150, DIAS_MES = 31;
-let ultimaHora = Array.from({length:12}, () => 6 + Math.round(rnd() * 8));
+// Os passos de cada papel por hora somam os passos de hoje do papel; às 15h20, a hora das 15 tem só 20 minutos.
+const HORAS = [8,9,10,11,12,13,14,15], PESO_HORA = [.8, 1.1, 1.2, 1.1, .45, 1, 1.15, .4];
+const passosHora = HORAS.map((h, i) => NOS.filter(n => !n.fora).map(n => Math.round((n.hoje / 7.2) * PESO_HORA[i] * (.75 + rnd() * .5))));
+NOS.filter(n => !n.fora).forEach((n, k) => { n.hoje = passosHora.reduce((a, l) => a + l[k], 0); });
+// Gasto acumulado de cada dia do mês; hoje (dia 5, às 15h20) entrou R$ 2,40, o mesmo do medidor do teto.
+const GASTO = [3.9, 8.1, 12.6, 16.4, 18.8], VERBA = 150, DIAS_MES = 31, HOJE_GASTO = 2.4, TETO_DIA = 7;
+// A última hora, de 5 em 5 minutos: dois terços da hora das 14 e a das 15.
+const totHora = passosHora.map(l => l.reduce((a, b) => a + b, 0)), alvoHora = Math.round(totHora[6] * 2 / 3 + totHora[7]);
+let ultimaHora = Array.from({length:12}, () => .7 + rnd() * .6); { const f = alvoHora / ultimaHora.reduce((a, b) => a + b, 0); ultimaHora = ultimaHora.map(v => Math.round(v * f)); }
 
 // ---------- o quadro (HTML e SVG desenhados no tamanho real) ----------
 const tvH = () => tv.clientHeight || 1080;
@@ -235,15 +249,18 @@ document.getElementById('negocios').innerHTML = NEG.map((g, k) => `
    <p class="sub">abordados por dia, últimos 30 dias</p><div class="fig" id="g-dias-${k}"></div>
    <div class="funil">${g.funil.map(([t, v]) => `<div><span>${esc(t)}</span><i style="width:${Math.max(3, v / g.funil[0][1] * 100)}%"></i><b>${v}</b></div>`).join('')}</div>
   </div>`).join('');
-document.getElementById('frentes').innerHTML = FRENTES.map(f => `
-  <div class="fr ${f.freada ? 'freada' : f.r >= f.m ? 'batida' : ''}">
-   <div class="meta"><b>${esc(f.n)} · ${esc(f.neg)}</b><span>${esc(f.quem)}</span></div>
+const frentes = nada => { document.getElementById('frentes').innerHTML = FRENTES.map(f => { const freada = f.freada && !nada, batida = !freada && f.r >= f.m; return `
+  <div class="fr ${freada ? 'freada' : batida ? 'batida' : ''}">
+   <div class="meta"><b>${esc(f.n)} · ${esc(f.neg)}</b><span>${freada ? 'freada' : 'ativa'}</span></div>
    <div class="trilho" style="grid-column:2"><i style="width:${f.c / 50 * 100}%"></i></div>
    <div class="conta" style="grid-column:2">${f.c} de 50 contatos</div>
-   <div class="res"><b>${f.freada ? '■ freada' : (f.r >= f.m ? '✓ ' : '') + f.r + ' de ' + f.m}</b>${f.freada ? esc(f.freada) : esc(f.res)}</div>
-  </div>`).join('');
+   <div class="res"><b>${freada ? '■ freada' : (batida ? '✓ ' : '') + f.r + ' de ' + f.m}</b>${freada ? esc(f.freada) : batida ? 'meta batida' : esc(f.res)}</div>
+  </div>`; }).join('');
+  document.getElementById('cerca').textContent = nada ? 'ligada · 3 frentes ativas' : 'ligada · 2 ativas, 1 freada'; };
 document.getElementById('marca').innerHTML = NOS.filter(n => !n.fora).map(n => `<span><i style="background:${n.cor}"></i>${esc(n.nome)}</span>`).join('');
 const gasto = GASTO[GASTO.length - 1], proj = gasto / GASTO.length * DIAS_MES;
+document.getElementById('k-teto').textContent = 'R$ ' + HOJE_GASTO.toFixed(2).replace('.', ',');
+document.getElementById('k-teto-s').textContent = 'de R$ ' + TETO_DIA + ' hoje';
 document.getElementById('verba-s').textContent = `R$ ${Math.round(gasto)} de R$ ${VERBA}`;
 
 const desenhos = [];
@@ -275,14 +292,14 @@ fig('g-verba', (W, H, fs) => {
    <polygon points="${x(0)},${y(0)} ${x(0)},${y(0)} ${pts} ${x(GASTO.length)},${y(0)}" fill="${css('--verba')}" opacity=".35"/>
    <polyline points="${x(0)},${y(0)} ${pts}" fill="none" stroke="${css('--verba')}" stroke-width="2.5"/>
    <line x1="${x(GASTO.length)}" y1="${y(gasto)}" x2="${x(DIAS_MES)}" y2="${y(proj)}" stroke="${css('--verba')}" stroke-width="2" stroke-dasharray="3 5"/>
-   <text x="${l}" y="${y(VERBA) + fs * 1.4}" fill="${css('--texto-2')}" font-size="${fs}">no ritmo de hoje, R$ ${Math.round(proj)} no dia 31</text>
+   <text x="${l}" y="${y(VERBA) + fs * 1.4}" fill="${css('--texto-2')}" font-size="${fs}">no ritmo do mês, R$ ${Math.round(proj)} no dia 31</text>
    <text x="${x(GASTO.length) + fs * .4}" y="${y(gasto) + fs * .35}" fill="${css('--texto')}" font-size="${fs}" font-weight="600">R$ ${Math.round(gasto)}</text>
    <line x1="${l}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="${css('--neutro')}"/>
    <text x="${l}" y="${H - 1}" fill="${css('--texto-2')}" font-size="${fs}">1º</text><text x="${W}" y="${H - 1}" text-anchor="end" fill="${css('--texto-2')}" font-size="${fs}">31</text>
    <text x="0" y="${y(0)}" fill="${css('--texto-2')}" font-size="${fs}">R$ 0</text></svg>`;
 });
 { // o medidor do teto de hoje: um arco, nunca pizza
-  const f = 2.4 / 7, a = Math.PI * (1 - f), r = 50, cx = 60, cy = 62;
+  const f = HOJE_GASTO / TETO_DIA, a = Math.PI * (1 - f), r = 50, cx = 60, cy = 62;
   document.getElementById('medidor').innerHTML = `<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="${css('--neutro')}" stroke-width="12" stroke-linecap="round"/>
    <path d="M10 62 A50 50 0 0 1 ${cx + r * Math.cos(a)} ${cy - r * Math.sin(a)}" fill="none" stroke="${css('--verba')}" stroke-width="12" stroke-linecap="round"/>
    <text x="60" y="60" text-anchor="middle" fill="${css('--texto')}" font-size="22" font-weight="700">${Math.round(f * 100)}%</text>`;
@@ -304,7 +321,8 @@ const aplicar = () => {
   const nada = estado === 'nada';
   document.getElementById('espera').textContent = nada ? '0' : '4';
   document.getElementById('espera-t').textContent = nada ? 'nada espera você' : 'esperam você';
-  document.getElementById('espera-s').textContent = nada ? 'nenhum lote nem conversa' : '2 lotes, 1 conversa e 1 frente';
+  document.getElementById('espera-s').textContent = nada ? 'nenhum lote nem conversa' : '2 lotes, 1 conversa, 1 frente';
+  frentes(nada);
   semMovimento = estado === 'reduzido' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   segundos = 4;
 };
@@ -350,14 +368,15 @@ else {
     if (semMovimento) { cv.linha.material.opacity = .9; voando.push({chave, t: 0, dur: 1.2, parada: true}); return; }
     const cor = porId[a].cor, cab = sprite(cor, 1.5, 1), rastro = [0, 1, 2, 3].map(k => sprite(cor, 1.05 - k * .2, .55 - k * .12));
     [cab, ...rastro].forEach(s => grupo.add(s)); voando.push({chave, t: 0, dur: 1.3 + cv.c.getLength() * .045, cab, rastro}); };
-  const chegou = chave => { const [a, b] = chave.split('>'), n = porId[b]; if (CHEGA[chave]) n.faz = CHEGA[chave]; n.ate = performance.now() + 2600; n.hora += 1;
-    if (!n.fora) { n.hoje += 1; ultimaHora[11] += 1; } };
+  const chegou = chave => { if (estado === 'semrede') return; const [a, b] = chave.split('>'), n = porId[b]; if (CHEGA[chave]) n.faz = CHEGA[chave]; n.ate = performance.now() + 2600; n.hora += 1;
+    const quem = !porId[a].fora ? porId[a] : !n.fora ? n : null; // o passo conta para o papel que o gravou
+    if (quem) { quem.hoje += 1; ultimaHora[11] += 1; } };
   const fila = []; let proxima = 0;
   const novaCadeia = agora => { let t = rnd() * PESO_CADEIA.reduce((x, y) => x + y, 0), k = 0; while ((t -= PESO_CADEIA[k]) > 0) k++;
     if (estado === 'nada' && /jean/.test(CADEIAS[k].join())) k = 1;
     let quando = agora; CADEIAS[k].forEach(c => { fila.push({quando, c}); quando += 900 + rnd() * 1500; }); };
   const textoRot = n => n.fora
-    ? `<b>${esc(n.nome)}</b><span>${n.id === 'jean' ? (estado === 'nada' ? 'nada espera' : '4 esperam') : n.id === 'internet' ? 'só a contagem' : '18 abordados hoje'}</span>`
+    ? `<b>${esc(n.nome)}</b><span>${n.id === 'jean' ? (estado === 'nada' ? 'nada espera' : '4 esperam') : n.id === 'internet' ? 'só a contagem' : n.id === 'n8n' ? 'as regras, no meio' : '18 abordados hoje'}</span>`
     : `<b><i style="background:${n.cor}"></i>${esc(n.nome)} <em style="display:inline">${n.hoje}</em></b><span>${esc(n.faz)}</span>`;
   const tam = () => { const W = tela.clientWidth, H = tela.clientHeight; render.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
   new ResizeObserver(tam).observe(tela); tam();
@@ -378,7 +397,7 @@ else {
     NOS.forEach(n => { const vivo = n.ate > agora; const pulso = vivo && !semMovimento ? 1 + .18 * Math.sin(agora / 130) : 1;
       n.halo.scale.setScalar(n.raio * 3.4 * pulso * (vivo ? 1.2 : 1)); n.halo.material.opacity = (n.fora ? .15 : .25) + (vivo ? .3 : 0);
       n.anel.scale.setScalar(vivo && !semMovimento ? 1 + ((agora / 1400) % 1) * .35 : 1); n.anel.material.opacity = vivo ? .4 * (1 - (agora / 1400) % 1) : .18;
-      if (!vivo && !n.fora && agora - n.ate > 20000 && n.faz !== 'esperando') n.faz = 'esperando'; });
+      if (!vivo && !n.fora && agora - n.ate > 120000 && n.faz !== 'esperando' && estado !== 'semrede') n.faz = 'esperando'; });
     render.render(mundo, cam);
     const W = tela.clientWidth, H = tela.clientHeight;
     if (agora - rotuloTick > 400) { rotuloTick = agora; NOS.forEach(n => n.el.innerHTML = textoRot(n)); }
@@ -389,11 +408,11 @@ else {
     const bolas = caixas.slice();
     bolas.map(c => c.r).sort((a, b) => a.z - b.z).forEach(r => { const w = r.n.el.offsetWidth, h = r.n.el.offsetHeight;
       const lugares = [[r.cx - w / 2, r.cy + r.r + 3], [r.cx - w / 2, r.cy - r.r - h - 3], [r.cx + r.r + 6, r.cy - h / 2], [r.cx - r.r - 6 - w, r.cy - h / 2]];
-      const livre = ([x, y]) => x >= 0 && x + w <= W && y >= 0 && y + h <= H && !caixas.some(c => !(c.bola && c.r === r) && x < c.x + c.w && x + w > c.x && y < c.y + c.h && y + h > c.y);
+      const livre = ([x, y]) => x >= 0 && x + w <= W - 8 && y >= 0 && y + h <= H && !caixas.some(c => !(c.bola && c.r === r) && x < c.x + c.w && x + w > c.x && y < c.y + c.h && y + h > c.y);
       const ordem = r.n.lugar != null ? [r.n.lugar, 0, 1, 2, 3] : [0, 1, 2, 3];
       let k = ordem.find(i => livre(lugares[i])); if (k == null) k = r.n.lugar ?? 0; r.n.lugar = k;
       const [x, y] = lugares[k]; caixas.push({x, y, w, h, r: null});
-      r.n.el.style.left = (x + w / 2) + 'px'; r.n.el.style.top = Math.max(0, Math.min(H - h, y)) + 'px'; });
+      r.n.el.style.left = (Math.max(0, Math.min(W - w - 8, x)) + w / 2) + 'px'; r.n.el.style.top = Math.max(0, Math.min(H - h, y)) + 'px'; });
     requestAnimationFrame(quadro);
   };
   requestAnimationFrame(quadro);

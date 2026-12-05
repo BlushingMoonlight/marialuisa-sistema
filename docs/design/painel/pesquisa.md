@@ -14,10 +14,10 @@ acende a ligação entre eles, na hora.
 
 - **New Relic, "Agents Service Map":** o mapa mostra as interações entre os agentes em tempo real, com uma ligação
   desenhada sempre que um agente chama outro, e cada agente leva ao painel de desempenho dele. Anunciado no lançamento
-  do monitoramento de IA de agentes (04/11/2025) e descrito no blog da empresa em 2026.
+  do monitoramento de IA de agentes (04/11/2025) e descrito depois no blog da empresa.
 - **Gravitee:** a cadeia dos agentes vira um grafo de linhagem (agente para modelo, para ferramenta e para outro agente),
-  montado a partir dos rastros do OpenTelemetry, num painel atualizado sem parar. As páginas são textos do site da
-  empresa, não a documentação do produto: valem como tendência, não como especificação.
+  montado a partir dos rastros do OpenTelemetry, num painel atualizado sem parar. A página achada parece um texto feito
+  para busca, não a documentação do produto: fica só como tendência, sem link nas fontes.
 - **Redpanda, "Visualize your agent network":** o grafo põe os nós em colunas, com o tráfego andando da esquerda para a
   direita, e os totais (agentes, conversas, chamadas, custo) ficam no alto, valendo para a rede inteira mesmo quando o
   grafo está filtrado.
@@ -28,11 +28,15 @@ acende a ligação entre eles, na hora.
   brilho próprio e as tarefas andando como partículas animadas pelas ligações. A documentação está num endereço de
   demonstração: serve de exemplo, não de referência de produto.
 
-**No protótipo:** os 6 papéis são esferas, e o que fica fora da empresa (o Jean, a internet e os contatos) são esferas
-cinzas, menores. Cada passagem do diário de bordo vira um ponto de luz que sai de quem mandou e anda até quem recebeu,
-na cor de quem mandou. O ponto mostra só que houve uma passagem e de que tipo, sem o conteúdo (trava 70). Os totais
-ficam no alto, como no Redpanda, e a cadeia corre na ordem do trabalho: a Diretora, a Supervisora, a Pesquisadora (e a
-internet), a Maria (e os contatos), a Revisora, a Analista e de volta à Diretora.
+**No protótipo:** os 6 papéis são esferas; o n8n fica no meio, numa esfera cinza, porque os papéis não falam direto um
+com o outro: as regras do n8n conferem e passam adiante ([`empresa.md`](../../fluxo/empresa.md), seção 1). O que fica
+fora da empresa (o Jean, a internet e os contatos) são esferas cinzas, menores. Cada passagem do diário de bordo vira
+um ponto de luz que sai de quem mandou e anda até quem recebeu, na cor de quem mandou. O ponto mostra só que houve uma
+passagem e de que tipo, sem o conteúdo (trava 70). Os totais ficam no alto, como no Redpanda. As cadeias são as da
+empresa: a do lead (o n8n, a Pesquisadora e a internet, a ficha, o lote, a Maria, a Revisora e o envio aos contatos),
+a da resposta (os contatos, a Maria, a Revisora e o envio), a da exceção (a Supervisora resolve ou escala ao Jean), a
+do plano (a Diretora e o Jean) e a da conta da noite (a Analista). Parte dessas passagens só passa a ser gravada no PR
+da leitura nova ([`docs/fluxo/painel.md`](../../fluxo/painel.md), seção 3.2).
 
 ## 2. Como desenhar o 3D com movimento
 
@@ -44,8 +48,8 @@ internet), a Maria (e os contatos), a Revisora, a Analista e de volta à Diretor
   (O "jt-gelflow", citado na pesquisa adiantada pelo orquestrador, não foi achado numa fonte pública em 05/12/2026.)
 - **No protótipo:** o Three.js puro, sem a 3d-force-graph. São só 9 nós, que ficam sempre no mesmo lugar, para quem
   olha de longe saber onde cada papel está; a física de forças mexeria os nós a cada leitura. As ligações são curvas; o
-  ponto tem um rastro curto; a esfera de quem recebe pulsa e solta um anel; o tamanho da esfera é o total de passos do
-  dia. A cena gira sozinha, uma volta a cada 2 minutos e meio, e a câmera sobe e desce devagar. Sem WebGL, a página diz
+  ponto tem um rastro curto; a esfera de quem recebe pulsa e solta um anel; o número ao lado do nome é o total de passos
+  do dia. A cena gira sozinha, uma volta a cada 2 minutos e meio, e a câmera sobe e desce devagar. Sem WebGL, a página diz
   que não desenha a cena, e os números seguem.
 - **Na página de verdade,** o Three.js vai copiado para dentro do `marialuisa-painel`, numa versão fixa, sem buscar em
   servidor de terceiro (como o RXSync faz com as fontes). O protótipo busca no cdnjs só para ser visto no iPad.
@@ -63,7 +67,7 @@ internet), a Maria (e os contatos), a Revisora, a Analista e de volta à Diretor
 - **No protótipo:**
   - no alto, os indicadores, cada um com a comparação com ontem ou com os 30 dias anteriores:
     1. o que espera o Jean;
-    2. os passos da última hora, com a linha dos últimos 60 minutos;
+    2. os passos da última hora, com a linha de 5 em 5 minutos;
     3. os abordados de hoje;
     4. os leads dos 30 dias;
     5. as reuniões dos próximos 7 dias;
@@ -73,14 +77,14 @@ internet), a Maria (e os contatos), a Revisora, a Analista e de volta à Diretor
     - os 4 números;
     - as colunas dos abordados por dia, nos 30 dias, com hoje destacado;
     - o funil dos 30 dias (abordados, responderam, leads e o resultado do negócio, DEC-207);
-  - as frentes, uma por linha:
-    - a meta e quem a pôs (o Jean, na cerca, ou a Diretora, no plano que ele aprovou);
+  - as frentes, uma por linha, com a meta no título (uma só para a empresa, DEC-222) e quem a pôs (o Jean, na cerca, ou
+    a Diretora, no plano que ele aprovou), e quando:
     - a barra dos contatos da amostra (até 50);
     - os resultados contra a meta;
     - quando a meta é batida, o verde, o sinal "✓" e "meta batida", nunca só a cor;
     - quando a frente é freada, a cor de atenção, o quadrado e a palavra "freada";
   - os passos por hora de hoje, em colunas empilhadas por papel, com a legenda dos nomes;
-  - a verba do mês, numa área com o gasto, a linha da verba e a projeção no ritmo de hoje.
+  - a verba do mês, numa área com o gasto, a linha da verba e a projeção no ritmo do mês.
 
 ## 4. A TV é lida de longe e de passagem (o que já valia e continua valendo)
 
@@ -108,18 +112,16 @@ internet), a Maria (e os contatos), a Revisora, a Analista e de volta à Diretor
 | Sem gráficos (a seção 6 da pesquisa anterior) | Colunas, linhas, área, funil, barras de meta e um medidor; nunca pizza |
 | 4 números por negócio | 4 números, os 30 dias e o funil por negócio |
 | Leitura de minuto em minuto | Leitura a cada 15 segundos, com as passagens desse intervalo |
-| Sem as frentes | As frentes, com a meta, quem a pôs e onde está |
+| Sem as frentes | As frentes contra a meta, com quem a pôs e quando |
 
 ## Fontes (consultadas em 05/12/2026)
 
 - [New Relic, blog "Beyond the black box: next-gen agentic AI monitoring"](https://newrelic.com/blog/ai/beyond-the-black-box-next-gen-agentic-ai-monitoring)
   e [comunicado de 04/11/2025](https://www.businesswire.com/news/home/20251104183664/en/New-Relic-Launches-Agentic-AI-Monitoring-and-MCP-Server-Support);
-  [documentação, "View AI agents"](https://docs.newrelic.com/docs/ai-monitoring/explore-ai-data/view-ai-agents/)
-- [Gravitee, "Live Agent Observability Dashboards"](https://gravitee.io/corpus/gen-1101/active-song/live-agent-observability-dashboards.html)
-  (texto do site da empresa)
-- [Redpanda, "Visualize your agent network"](https://docs.redpanda.com/agentic-data-plane/monitor/agent-network/)
+  [documentação, "View AI agents"](https://docs.newrelic.com/docs/ai-monitoring/explore-ai-data/view-ai-agents/) (fornecedor)
+- [Redpanda, "Visualize your agent network"](https://docs.redpanda.com/agentic-data-plane/monitor/agent-network/) (fornecedor)
 - [GitKraken, documentação dos agentes (novembro de 2026)](https://help.gitkraken.com/gitkraken-desktop/agents/) e
-  [blog "Why we stopped reading agent logs like a waterfall"](https://gitkraken.com/blog/why-we-stopped-reading-agent-logs-like-a-waterfall)
+  [blog "Why we stopped reading agent logs like a waterfall"](https://gitkraken.com/blog/why-we-stopped-reading-agent-logs-like-a-waterfall) (fornecedor)
 - [NeuAIs, "Observatory"](https://demo-neuais-docs.pages.dev/platform/observatory) (documentação de demonstração)
 - [3d-force-graph (Vasco Asturiano)](https://github.com/vasturiano/3d-force-graph) e
   [three-forcegraph](https://github.com/vasturiano/three-forcegraph)

@@ -11,19 +11,31 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-135**.
+Próximo número livre: **Q-136**.
 
 ## Em aberto
+
+### Q-135 — Uma meta por frente?
+
+**De onde veio:** a DEC-286. O Jean pediu "as metas de cada frente (quem pôs, a meta, onde está)". Hoje a meta é uma só
+para a empresa (a amostra mínima e os resultados da cerca, DEC-222): o Jean muda pelo "mudar verba e meta", e o plano
+aprovado da Diretora pode trocá-la. O protótipo 2 mostra essa meta, quem a pôs e quando, e cada frente contra ela.
+
+**Sugestão:** manter uma meta só por enquanto, porque as frentes ainda são poucas e a amostra de 50 já demora; meta por
+frente é decisão nova, com a cerca, a Diretora e a Analista mudando juntas.
 
 ### Q-134 — O protótipo 2 do painel de TV está aprovado?
 
 **De onde veio:** a DEC-286. O Jean não aprovou o primeiro protótipo (Q-133) e pediu uma cena 3D, o fluxo entre os
-agentes ao vivo, o que cada um faz agora, gráficos e as metas de cada frente. O protótipo 2 e as fotos estão em
+agentes ao vivo, o que cada um faz agora, gráficos e as metas de cada frente. A cena mostra a cadeia inteira com o n8n
+no meio, como a empresa funciona; parte das passagens só passa a ser gravada no PR da leitura nova
+([`docs/fluxo/painel.md`](fluxo/painel.md), seção 3.2). O protótipo 2 e as fotos estão em
 [`docs/design/painel/`](design/painel/LEIA-ME.md), com dados inventados; o link da prancheta, que mostra o movimento,
 vai na descrição do PR.
 
 **Sugestão:** aprovar, ou dizer o que mudar (o que sai, o que entra, o tamanho da cena, a velocidade do giro). Depois da
-aprovação vêm a leitura nova no banco e no n8n (os tipos, as passagens, as séries e as frentes) e a página no
+aprovação vêm a leitura nova no banco e no n8n (os tipos, as passagens que faltam, quem pôs a meta, as séries e as
+frentes) e a página no
 `marialuisa-painel`, com o mesmo desenho.
 
 ### Q-132 — Ligar o aviso de IA na primeira mensagem?
