@@ -4,7 +4,26 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-271**.
+Próximo número livre: **DEC-272**.
+
+## DEC-271 — A primeira mensagem em balões, e nenhum balão descartado no meio
+
+05/12/2026. Pedido do Jean pelo Projeto, depois do contato 25 em 04/12/2026: a abertura saiu, a resposta automática
+da empresa chegou no meio, e o resto ficou para trás.
+
+- **Os balões:** cada linha não vazia da primeira mensagem, do recado e da rodada nova (os lotes) sai num balão, na
+  ordem, com o "digitando..." e um intervalo de pessoa entre eles; a linha de lista ("-", "1.") fica junto da linha de
+  cima, e o que passar de 6 balões fica no sexto. Separa só na hora de sair, e só uma vez: o lote recusado nunca se
+  separa (`ml.separar_abertura`, `ml.baloes_do_texto`, `sql/085`).
+- **Nada descartado no meio:** a mensagem que chega no meio não tira balão da fila; só o de mais de 2 horas sai (o n8n
+  ficou fora). A IA não responde enquanto os balões saem (`ml.quem_responde`, "baloes_saindo"); depois do último, se a
+  pessoa escreveu no meio, a fila chama o 21 uma vez, que lê a conversa inteira. A DEC-173 (a resposta da IA que sai da
+  fila quando a pessoa escreve de novo) continua só para a resposta da IA.
+- **As travas valem para o envio inteiro:** o opt-out e o "Números que ela não responde" param os balões que faltam
+  (`ml.liberar_envio`); a conferência de saída confere os balões juntos, e o balão retido retém os outros (DEC-127); a
+  trava 35 compara a mensagem inteira, com os balões juntos (`ml.mensagem_repetida`).
+- **Substitui:** a abertura inteira, num balão só, da DEC-234, e a abertura em duas da DEC-195, com a segunda parte
+  descartada quando a pessoa respondia à primeira. O retorno (DEC-182) continua como era.
 
 ## DEC-270 — O caderno de vendas e a conversa que ouve
 
@@ -930,6 +949,9 @@ construía** (o conjunto de testes da Revisora saiu com ela).
 
 ## DEC-234 — A abertura sai inteira, e a falha diz o nó
 
+**Substituída em parte pela DEC-271:** a abertura sai em balões, um por linha, e nenhum balão é descartado porque a
+pessoa respondeu no meio.
+
 04/12/2026. Conserto urgente depois da missão 6 (a prospecção dos consultórios), que o Jean pausou. **Substitui a
 DEC-195 na parte da abertura em duas.**
 - **O que aconteceu:** a abertura com quebra de linha saía em duas mensagens (DEC-195). Nos dois contatos que
@@ -1475,6 +1497,9 @@ disse com quem eram as propostas comerciais e passou o número da pessoa, e ela 
   para a pessoa indicada, porque quem decide é o Jean, pelo lote; essa é a exceção, e ela tem a sua trava (a 55).
 
 ## DEC-195 — As mensagens seguidas com intervalo de pessoa, a abertura em duas e quem fica sem receber
+
+**Substituída em parte pela DEC-271:** a abertura, o recado e a rodada nova saem um balão por linha, e o balão de lote
+não é descartado quando a pessoa responde à primeira (o retorno continua como era).
 
 03/12/2026. Correções do Jean depois da prospecção dos dentistas de Blumenau (a missão 5), analisada pelo orquestrador.
 - **Duas mensagens seguidas, só com um intervalo de pessoa:** na missão 5, a explicação e a pergunta saíram no mesmo

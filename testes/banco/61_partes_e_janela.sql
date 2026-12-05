@@ -1,6 +1,6 @@
 -- Teste: duas mensagens seguidas só com um intervalo de pessoa, a abertura inteira e quem ficou sem a primeira
 -- mensagem (sql/055 e sql/065; DEC-195, DEC-234). A parte 2 espera a anterior e o intervalo; a abertura com quebra de
--- linha sai inteira, num balão só (DEC-234); o que não saiu
+-- linha sai em balões, um por linha (DEC-271, no lugar da abertura inteira da DEC-234); o que não saiu
 -- na janela sai no começo da próxima; a missão encerrada ou parada pelo ritmo com alguém sem a primeira mensagem avisa o
 -- Jean uma vez. Dados inventados.
 BEGIN;
@@ -33,17 +33,20 @@ BEGIN
   k2 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h2);
   k3 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h3);
 
-  -- A abertura sai inteira, num balão só, com a quebra de linha (DEC-234, no lugar da abertura em duas da DEC-195).
+  -- A abertura sai em balões, um por linha (DEC-271, no lugar da abertura inteira da DEC-234): o primeiro agora, o
+  -- segundo na fila, como parte.
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar';
-  ASSERT f.contato_id = k AND f.texto = E'Boa tarde! Sou a Maria Luísa, do Exemplo\nQuem responde o WhatsApp da clínica à noite?',
-    'a abertura não saiu inteira: ' || COALESCE(f.texto, '(nada)');
+  ASSERT f.contato_id = k AND f.texto = 'Boa tarde! Sou a Maria Luísa, do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   a1 := f.mensagem_id;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE parte_de = a1), 'a abertura foi separada';
+  ASSERT (SELECT texto FROM ml.mensagens WHERE parte_de = a1 AND estado = 'na_fila') = 'Quem responde o WhatsApp da clínica à noite?',
+    'o segundo balão não ficou na fila';
   -- Uma a frio por rodada: a segunda empresa espera o intervalo do ritmo.
   ASSERT (SELECT count(*) FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar') = 0, 'saiu outra abertura na mesma rodada';
   PERFORM ml.marcar_enviada(a1, NULL, NULL);
   UPDATE ml.mensagens SET enviada_em = now() - interval '20 minutes' WHERE id = a1;
   ASSERT ml.ritmo_segura(m) IS NULL, 'o ritmo segurou depois de 20 minutos: ' || COALESCE(ml.ritmo_segura(m), '');
+  -- O segundo balão (o envio dele é testado no 89_baloes.sql).
+  PERFORM ml.marcar_enviada((SELECT id FROM ml.mensagens WHERE parte_de = a1), NULL, NULL);
 
   -- Fora da janela, a abertura espera; na janela seguinte, ela é a primeira a sair.
   UPDATE ml.missoes SET janela = jsonb_build_object('dias', jsonb_build_array(extract(isodow FROM now() AT TIME ZONE 'America/Sao_Paulo')::int % 7 + 1),
@@ -58,8 +61,11 @@ BEGIN
   PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
   -- A pessoa respondeu à abertura inteira: nada ficou para trás, e não há pergunta da abertura a fazer de novo.
   e := (ml.receber_mensagem(h2, h2, false, 'Oi, quem é?', 'texto', '{}')->>'mensagem_id')::bigint;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE parte_de = f.mensagem_id), 'a abertura da segunda empresa foi separada';
-  ASSERT ml.pergunta_da_abertura_que_ficou(k2) IS NULL, 'sobrou pergunta da abertura com a abertura inteira';
+  -- A pessoa respondeu no meio dos balões: o que falta não sai da fila (DEC-271), e não há pergunta da abertura a fazer
+  -- de novo.
+  ASSERT (SELECT estado FROM ml.mensagens WHERE parte_de = f.mensagem_id) = 'na_fila', 'o balão que faltava saiu da fila';
+  ASSERT ml.pergunta_da_abertura_que_ficou(k2) IS NULL, 'sobrou pergunta da abertura com os balões';
+  PERFORM ml.marcar_enviada((SELECT id FROM ml.mensagens WHERE parte_de = f.mensagem_id), NULL, NULL);
 
   -- A resposta separada da IA: a parte 2 espera o intervalo.
   s1 := (ml.gravar_resposta(e, k2, E'Sou a Maria Luísa, do Exemplo.\n\nVocês atendem à noite?', '', NULL, NULL, 'respondeu')->>'na_fila')::bigint;
@@ -72,8 +78,8 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.mensagem_id = s2 AND x.acao = 'enviar'), 'a parte 2 não saiu depois do intervalo';
   PERFORM ml.marcar_enviada(s2, NULL, NULL);
 
-  -- A ml.separar_abertura não separa mais nada (DEC-234).
-  ASSERT NOT ml.separar_abertura((SELECT id FROM ml.mensagens WHERE contato_id = k3 AND estado = 'na_fila')), 'separou a abertura';
+  -- Os balões de um texto: um por linha não vazia, a lista junto da linha de cima (DEC-271).
+  ASSERT ml.baloes_do_texto(E'Oi\n\nTudo bem?\n- um\n- dois') = ARRAY['Oi', E'Tudo bem?\n- um\n- dois'], 'os balões do texto';
 
   -- A missão parada pelo ritmo com a terceira sem receber: o Jean é avisado, uma vez.
   UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 10, "parar_em": "2020-01-01"}' WHERE id = m;
