@@ -2,7 +2,8 @@
 -- volta 10 minutos depois, até 2 vezes, dentro do prazo, e não volta com a resposta da pessoa, com outra vez do site
 -- aberta, com o touch point desligado nem com algo já saído; a resposta longa demais também volta. Quando ela não sabe,
 -- a dúvida fica até 7 dias e vai ao 21 no modo de sempre (ml.duvida_do_chat); quando ela responde, sai na hora; e sai
--- com a resposta descartada, depois do prazo sem nada saído, depois de 7 dias e quando a pessoa sai. Dados inventados.
+-- com a resposta descartada, depois do prazo sem nada saído, depois de 7 dias e quando a pessoa sai. A resposta entra
+-- uma vez só (o 21 atrasado); a volta não vem com o contato pausado nem com um chat mais novo. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -83,6 +84,16 @@ BEGIN
   VALUES (kd, 'rxsync', 'formulario.enviado', now(), now() + interval '1 day', 'esperando', 0, now() + interval '1 day') RETURNING id INTO dem;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.chats_a_fazer(10) c WHERE c.retomada_id = cd), 'voltou com outra vez do site aberta';
   DELETE FROM ml.retomadas WHERE id = dem;
+  -- O contato pausado não deixa voltar (nem gasta a volta).
+  UPDATE ml.contatos SET pausado_em = now() WHERE id = kd;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.chats_a_fazer(10) c WHERE c.retomada_id = cd), 'voltou com o contato pausado';
+  ASSERT (SELECT estado = 'fim' AND chat_tentativas = 0 FROM ml.retomadas WHERE id = cd), 'o contato pausado gastou a volta';
+  UPDATE ml.contatos SET pausado_em = NULL WHERE id = kd;
+  -- Um chat mais novo da pessoa (já feito) não deixa o antigo voltar depois dele.
+  INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, estado, passo, proximo_em, acabou_em, motivo)
+  VALUES (kd, 'rxsync', 'chat.iniciado', now() + interval '1 minute', now() + interval '1 minute', 'fim', 1, now(), now(), 'tres_contatos') RETURNING id INTO dem;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.chats_a_fazer(10) c WHERE c.retomada_id = cd), 'o chat antigo voltou depois do novo';
+  DELETE FROM ml.retomadas WHERE id = dem;
   UPDATE ml.retomadas SET evento_em = now() - interval '25 hours' WHERE id = cd;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.chats_a_fazer(10) c WHERE c.retomada_id = cd), 'voltou depois do prazo';
   UPDATE ml.retomadas SET evento_em = now() - interval '20 minutes', acabou_em = now() - passou WHERE id = cd;
@@ -96,6 +107,9 @@ BEGIN
   ASSERT ml.duvida_do_chat(kc) IS NULL, 'a dúvida respondida foi ao 21';
   UPDATE ml.retomadas SET acabou_em = now() - passou, detalhe = detalhe || '{"duvida": "Tem lembrete na véspera?"}' WHERE id = cc;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.chats_a_fazer(10) c WHERE c.retomada_id = cc), 'voltou com a resposta já na fila';
+  -- Um 21 atrasado grava depois da resposta: nada entra de novo.
+  r := ml.gravar_retomada(cc, 'Tem, sim: o lembrete sai na véspera.', 'respondeu');
+  ASSERT r->>'motivo' = 'ja_saiu' AND (SELECT count(*) FROM ml.mensagens WHERE contato_id = kc AND direcao = 'saida') = 1, 'a resposta entrou duas vezes: ' || r::text;
   UPDATE ml.retomadas SET detalhe = detalhe - 'duvida' WHERE id = cc;
 
   -- 4. Quando ela não sabe, a dúvida fica e vai ao 21 quando a pessoa responder; não volta (a apresentação saiu).
@@ -111,7 +125,14 @@ BEGIN
   -- A apresentação descartada (o "parar tudo" segurou por 24 horas): a dúvida não vai mais ao 21.
   UPDATE ml.mensagens SET estado = 'descartada', motivo = 'chamada_velha' WHERE id = v;
   ASSERT ml.duvida_do_chat(kb) IS NULL, 'a dúvida foi ao 21 com a apresentação descartada';
-  UPDATE ml.mensagens SET estado = 'enviada', motivo = NULL WHERE id = v;
+  -- E, passado o prazo, a dúvida sai do detalhe (a apresentação descartada conta como nada saído).
+  UPDATE ml.retomadas SET evento_em = now() - interval '25 hours' WHERE id = cb;
+  UPDATE ml.mensagens SET chamada_em = (SELECT evento_em FROM ml.retomadas WHERE id = cb) WHERE id = v;
+  PERFORM ml.chats_a_fazer(10);
+  ASSERT NOT (SELECT detalhe ? 'duvida' FROM ml.retomadas WHERE id = cb), 'a dúvida ficou com a apresentação descartada';
+  UPDATE ml.retomadas SET evento_em = now() - interval '20 minutes', detalhe = detalhe || '{"duvida": "Integra com o sistema de prontuário inventado?"}' WHERE id = cb;
+  UPDATE ml.mensagens SET estado = 'enviada', motivo = NULL, chamada_em = (SELECT evento_em FROM ml.retomadas WHERE id = cb) WHERE id = v;
+  ASSERT ml.duvida_do_chat(kb) IS NOT NULL, 'a dúvida não voltou ao 21 (o teste)';
   -- A pessoa saiu: a dúvida sai.
   SELECT estado INTO era FROM ml.contatos WHERE id = kb;
   UPDATE ml.contatos SET estado = 'saiu' WHERE id = kb;

@@ -3,14 +3,15 @@
 -- `ml.gravar_retomada`, e o contexto da conversa, pela `ml.duvida_do_chat`).
 -- Pode rodar de novo: sim. `ADD COLUMN IF NOT EXISTS`, `DROP CONSTRAINT IF EXISTS` e `CREATE OR REPLACE`.
 --   - Se o 21 falha (a IA fora, o tempo acabou, a resposta longa demais), a vez do chat volta uma vez, 10 minutos
---     depois, e outra, se falhar de novo: até 2 tentativas a mais, dentro do mesmo 1 dia da pergunta, e só sem nada
---     dela na fila, sem resposta da pessoa no WhatsApp e sem outra vez do site aberta. Cada falha continua avisando o
---     Jean (a falha do 93).
+--     depois, e outra, se falhar de novo: até 2 tentativas a mais, dentro do mesmo 1 dia da pergunta, com as mesmas
+--     conferências da saída, e só sem resposta da pessoa no WhatsApp, sem outra vez do site dela aberta e sem um chat
+--     mais novo dela. A resposta entra uma vez só, mesmo com um 21 atrasado e a volta ao mesmo tempo (`ja_saiu`). Cada
+--     falha continua avisando o Jean (a falha do 93).
 --   - Quando ela não sabe (o `precisa_do_jean`), a dúvida fica na vez por até 7 dias, e o 21 a recebe no modo de sempre
 --     quando a pessoa responde no WhatsApp: a apresentação fixa não diz qual era a dúvida, e sem ela a Maria não sabe do
 --     que a pessoa está falando. Quando ela respondeu, a dúvida sai na hora, como antes (a resposta já está na conversa).
---   - A dúvida sai antes dos 7 dias quando a vez para, quando nada saiu no prazo de 1 dia, ou quando a pessoa sai, é
---     esquecida ou apagada.
+--   - A dúvida sai antes dos 7 dias quando a vez para, quando nada saiu no prazo de 1 dia (a apresentação descartada
+--     conta como nada), ou quando a pessoa sai, é esquecida, apagada, bloqueada ou entra na lista do não.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -39,6 +40,10 @@ BEGIN
   SELECT * INTO r FROM ml.retomadas WHERE id = p_retomada FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nao_vale'); END IF;
   v_chat := r.gatilho = 'chat.iniciado';
+  -- A resposta deste chat já entrou (um 21 atrasado e a volta, ao mesmo tempo): nada entra de novo (DEC-287).
+  IF v_chat AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = r.contato_id AND m.direcao = 'saida' AND m.chamada_em = r.evento_em) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'ja_saiu');
+  END IF;
   IF NOT ml.retomada_vale(p_retomada) THEN
     -- A vez já não vale: a dúvida sai.
     IF v_chat AND r.detalhe ? 'duvida' THEN UPDATE ml.retomadas SET detalhe = detalhe - 'duvida' WHERE id = r.id; END IF;
@@ -67,7 +72,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'na_fila', v_fila, 'missao_id', (SELECT k.missao_id FROM ml.contatos k WHERE k.id = r.contato_id));
 END
 $fn$;
-COMMENT ON FUNCTION ml.gravar_retomada(bigint, text, text) IS 'Workflow 21, no modo "retomada": o contato na fila, que sai pelas travas de sempre; vazio conta como feito (DEC-260); a mensagem vai marcada como iniciativa (DEC-277), menos a resposta ao chat do site, que leva a hora do pedido e, quando ela não sabe, é a apresentação fixa com a espera curta (DEC-284). No chat, a dúvida sai quando ela responde e fica quando ela não sabe ou quando a resposta veio longa demais (DEC-287).';
+COMMENT ON FUNCTION ml.gravar_retomada(bigint, text, text) IS 'Workflow 21, no modo "retomada": o contato na fila, que sai pelas travas de sempre; vazio conta como feito (DEC-260); a mensagem vai marcada como iniciativa (DEC-277), menos a resposta ao chat do site, que leva a hora do pedido e, quando ela não sabe, é a apresentação fixa com a espera curta (DEC-284). No chat, a resposta entra uma vez só (ja_saiu), e a dúvida sai quando ela responde e fica quando ela não sabe ou quando a resposta veio longa demais (DEC-287).';
 REVOKE ALL ON FUNCTION ml.gravar_retomada(bigint, text, text) FROM PUBLIC;
 
 -- ---------------------------------------------------------------------------------------------------------------
@@ -77,44 +82,63 @@ REVOKE ALL ON FUNCTION ml.gravar_retomada(bigint, text, text) FROM PUBLIC;
 -- A do 094 (DEC-284), com a limpeza nova da dúvida e a volta da vez cujo 21 falhou (DEC-287). A vez acabada que
 -- volta: a do chat, dada como feita há mais de 10 minutos, ainda com a dúvida (a gravação não rodou ou a resposta veio
 -- longa demais), sem nada saído com a hora do pedido, dentro do prazo, com o rxsync.chat ligado, menos de 2 voltas,
--- sem resposta da pessoa no WhatsApp e sem outra vez do site aberta. Ela volta ativa e sai pela mesma conferência de
--- sempre (o "parar tudo", o bloqueio, a lista do não, a pausa, a fila).
+-- com as conferências da saída, sem resposta da pessoa no WhatsApp, sem outra vez do site dela aberta e sem um chat
+-- mais novo dela (pelo número, na marca). Ela volta ativa e sai pela mesma conferência de sempre.
 CREATE OR REPLACE FUNCTION ml.chats_a_fazer(p_limite integer)
 RETURNS TABLE (retomada_id bigint, missao_id bigint)
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 #variable_conflict use_column
-DECLARE g ml.estado_geral;
+DECLARE g ml.estado_geral; v record;
 BEGIN
   -- A dúvida que já não serve sai: a vez parada; a acabada de outro jeito; a de mais de 7 dias; a que passou do prazo
-  -- sem nada ter saído; a de quem saiu, foi esquecido ou apagado.
+  -- sem nada ter saído (a apresentação descartada conta como nada); a de quem saiu, foi esquecido, apagado, bloqueado
+  -- ou está na lista do não.
   UPDATE ml.retomadas r SET detalhe = r.detalhe - 'duvida'
   WHERE r.gatilho = 'chat.iniciado' AND r.detalhe ? 'duvida'
     AND (r.estado = 'parada'
       OR (r.estado = 'fim' AND (r.motivo IS DISTINCT FROM 'tres_contatos' OR r.acabou_em < now() - interval '7 days'))
       OR (r.estado = 'fim' AND now() > r.evento_em + ml.prazo_do_caso(r.gatilho)
-          AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = r.contato_id AND m.direcao = 'saida' AND m.chamada_em = r.evento_em))
+          AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = r.contato_id AND m.direcao = 'saida' AND m.chamada_em = r.evento_em
+                            AND m.estado IN ('na_fila', 'enviada')))
       OR EXISTS (SELECT 1 FROM ml.contatos k WHERE k.id = r.contato_id
-                   AND (k.estado = 'saiu' OR k.esquecido_em IS NOT NULL OR k.apagado_em IS NOT NULL)));
+                   AND (k.estado = 'saiu' OR k.esquecido_em IS NOT NULL OR k.apagado_em IS NOT NULL
+                        OR EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+                        OR EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac))));
   -- Com o "parar tudo" ou o número fora, nada (travas 12 e 13).
   SELECT * INTO g FROM ml.estado_geral WHERE id;
   IF g.parado OR NOT g.numero_no_ar THEN RETURN; END IF;
-  -- A vez cujo 21 falhou volta (DEC-287). Uma por pessoa: nenhuma outra vez do site dela aberta (o índice
-  -- retomadas_site_uma_aberta_todas).
-  UPDATE ml.retomadas r SET estado = 'ativa', passo = 0, motivo = NULL, acabou_em = NULL, proximo_em = now(),
-                            chat_tentativas = r.chat_tentativas + 1
-  WHERE r.id IN (
-    SELECT DISTINCT ON (v.contato_id) v.id FROM ml.retomadas v
-    WHERE v.gatilho = 'chat.iniciado' AND v.estado = 'fim' AND v.motivo = 'tres_contatos' AND v.detalhe ? 'duvida'
-      AND v.chat_tentativas < 2 AND v.acabou_em < now() - interval '10 minutes'
-      AND now() <= v.evento_em + ml.prazo_do_caso(v.gatilho)
-      AND ml.retomada_ligada(v.marca, v.gatilho)
-      AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = v.contato_id AND m.direcao = 'saida' AND m.chamada_em = v.evento_em)
-      AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = v.contato_id AND m.direcao = 'entrada' AND m.criada_em >= v.evento_em)
-      AND NOT EXISTS (SELECT 1 FROM ml.retomadas o WHERE o.contato_id = v.contato_id AND o.id <> v.id AND o.estado IN ('esperando', 'ativa')
-                        AND o.gatilho IN ('ficha.iniciada', 'formulario.enviado', 'mini_teste.concluido', 'ficha.concluida', 'chat.iniciado'))
-    ORDER BY v.contato_id, v.evento_em DESC, v.id DESC);
+  -- A vez cujo 21 falhou volta (DEC-287), com as mesmas conferências da saída (o contato e a missão, o bloqueio, a lista
+  -- do não), só a mais nova da pessoa na marca e com nenhuma outra vez do site dela aberta, olhando o número, como a
+  -- ml.abrir_retomada, e com a mesma trava dela.
+  FOR v IN
+    SELECT q.id, q.marca, k.numero_hmac, k.id AS contato FROM ml.retomadas q
+      JOIN ml.contatos k ON k.id = q.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
+    WHERE q.gatilho = 'chat.iniciado' AND q.estado = 'fim' AND q.motivo = 'tres_contatos' AND q.detalhe ? 'duvida'
+      AND q.chat_tentativas < 2 AND q.acabou_em < now() - interval '10 minutes'
+      AND now() <= q.evento_em + ml.prazo_do_caso(q.gatilho)
+      AND ml.retomada_ligada(q.marca, q.gatilho)
+      AND k.ativo AND k.pausado_em IS NULL AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL
+      AND mi.estado = 'em_andamento'
+      AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+      AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac)
+      AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.direcao = 'saida' AND m.chamada_em = q.evento_em)
+      AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.direcao = 'entrada' AND m.criada_em >= q.evento_em)
+    ORDER BY q.evento_em, q.id
+  LOOP
+    PERFORM pg_advisory_xact_lock(hashtext('retomada:' || v.marca || ':' || COALESCE(v.numero_hmac, v.contato::text)));
+    UPDATE ml.retomadas r SET estado = 'ativa', passo = 0, motivo = NULL, acabou_em = NULL, proximo_em = now(),
+                              chat_tentativas = r.chat_tentativas + 1
+    WHERE r.id = v.id AND r.estado = 'fim'
+      -- Nenhuma outra vez do site da pessoa aberta, nem um chat mais novo, em nenhum contato do número na marca.
+      AND NOT EXISTS (SELECT 1 FROM ml.retomadas o JOIN ml.contatos ko ON ko.id = o.contato_id
+                      WHERE o.id <> v.id AND o.marca = v.marca
+                        AND (ko.id = v.contato OR ko.numero_hmac = v.numero_hmac)
+                        AND ((o.estado IN ('esperando', 'ativa')
+                              AND o.gatilho IN ('ficha.iniciada', 'formulario.enviado', 'mini_teste.concluido', 'ficha.concluida', 'chat.iniciado'))
+                          OR (o.gatilho = 'chat.iniciado' AND (o.evento_em, o.id) > (r.evento_em, r.id))));
+  END LOOP;
   RETURN QUERY
   WITH c AS (
     SELECT r.id FROM ml.retomadas r
