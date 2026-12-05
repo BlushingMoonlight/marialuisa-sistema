@@ -9,12 +9,12 @@ name: Conferir se o n8n está no ar
 # Por que essa frequência (DEC-275, ADR 0016, item 6, uma exceção ao "no máximo de hora em hora" decidida pelo
 # orquestrador): com as marcas ligando a Maria aos sites (o lead novo, DEC-272, e as entradas dos negócios), uma queda
 # do n8n perde atendimento; ela é vista em até meia hora, das 7h às 21h, também no fim de semana. Cada rodada leva uns
-# 10 segundos, e o GitHub cobra 1 minuto: são uns 840 minutos por mês (com a DEC-269, uns 310). À noite, das 21h10 às
+# 10 segundos, e o GitHub cobra 1 minuto: são uns 840 minutos por mês (com a DEC-269, uns 310). À noite, das 20h40 às
 # 7h10, uma queda só é vista na primeira rodada da manhã; quem escrever com o n8n fora pode não ter a mensagem
 # recebida, e o 22 avisa o Jean da queda, com o começo e o fim, só quando volta (DEC-172).
 on:
   schedule:
-    # Aos 10 e aos 40 minutos, das 7h às 20h de Brasília (10h a 23h UTC), todos os dias.
+    # Aos 10 e aos 40 minutos, das 7h10 às 20h40 de Brasília (10h a 23h UTC), todos os dias.
     - cron: '10,40 10-23 * * *'
   workflow_dispatch:
 
