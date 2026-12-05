@@ -1,0 +1,136 @@
+{
+  "name": "91 - API - Receber conhecimento",
+  "active": true,
+  "nodes": [
+    {
+      "id": "aa714bf4-2345-55ce-b4dc-79ec5b82c590",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -280
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 360,
+        "content": "## Receber conhecimento (API dos negócios)\n\n`POST /webhook/api/v1/conhecimento`, com a chave só do conhecimento no cabeçalho `x-ml-chave` (ADR 0014; seções 8 e 9 do plano dos negócios; DEC-256).\n\n- Quem chama: a Action \"Publicar na Maria\" do repositório de cada negócio, a cada Merge do `maria/conhecimento.md`. **Nunca MCP.**\n- O banco confere de novo (`ml.api_publicar_conhecimento`): os marcadores de preço que existem, nenhum R$ nem desconto, um assunto por resposta; troca a versão da marca inteira e guarda a de antes.\n- Publicar não é usar: a Maria só usa o arquivo nas conversas com o touch point `<marca>.conhecimento` ligado."
+      }
+    },
+    {
+      "id": "508314f6-0e01-562f-beb6-265c4af15955",
+      "name": "Receber o conhecimento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/conhecimento",
+        "options": {},
+        "responseMode": "responseNode"
+      },
+      "webhookId": "f335de03-1666-5eaa-9952-91075b37455b"
+    },
+    {
+      "id": "cba59004-759e-5a53-8031-29210892e4ea",
+      "name": "Conferir o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do negócio (ADR 0014, seção 8 do plano, DEC-256). Aqui só o que precisa do servidor: o SHA-256 da chave\n// (o cabeçalho x-ml-chave, que nunca vai ao banco) e o tamanho do corpo. Quem decide tudo (a chave, os campos, o\n// limite, o touch point) é o banco.\nconst crypto = require('crypto');\nconst j0 = $input.first().json || {};\nconst cab = j0.headers || {};\n// A chave tem pelo menos 32 caracteres (DEC-256): a curta nem chega ao banco e volta 401.\nconst lida = typeof cab['x-ml-chave'] === 'string' ? cab['x-ml-chave'].trim() : '';\nconst chave = lida.length >= 32 && lida.length <= 200 ? lida : '';\nconst corpo = j0.body === undefined ? null : j0.body;\n// O caractere nulo não entra no banco (o jsonb recusa): sai antes, em vez de virar uma falha.\nconst texto = JSON.stringify(corpo).replace(/\\\\u0000/g, '');\nconst obj = corpo && typeof corpo === 'object' && !Array.isArray(corpo) ? corpo : {};\nreturn [{ json: { chave_hash: chave ? crypto.createHash('sha256').update(chave).digest('hex') : '', corpo: texto,\n  tamanho: new TextEncoder().encode(texto).length } }];\n"
+      }
+    },
+    {
+      "id": "d5721988-f9dc-570b-be61-056dd36e290e",
+      "name": "Publicar o conhecimento",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.api_publicar_conhecimento($1, $2::jsonb, $3::integer) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.chave_hash, $json.corpo, $json.tamanho ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "27497375-c2f9-5ac6-8e28-0315b43e6507",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r.corpo) }}",
+        "options": {
+          "responseCode": "={{ $json.r.codigo }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o conhecimento": {
+      "main": [
+        [
+          {
+            "node": "Conferir o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o pedido": {
+      "main": [
+        [
+          {
+            "node": "Publicar o conhecimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar o conhecimento": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

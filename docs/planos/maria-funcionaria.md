@@ -691,12 +691,13 @@ do ADR 0009.
 
 - Uma chave por negócio para eventos e consulta, e outra só para o conhecimento (a do conhecimento fica nos segredos do
   GitHub do negócio; a dos eventos, no n8n do negócio). Cabeçalho `x-ml-chave`.
-- O banco guarda só o HMAC da chave, com a marca, o papel e o que ela pode (`eventos`, `conhecimento`, `consulta`).
+- O banco guarda só o SHA-256 da chave (com pelo menos 32 caracteres), com a marca e o que ela pode (`eventos`,
+  `conhecimento`, `consulta`); o papel vem da conversa, não da chave (DEC-256, que trocou o HMAC pelo SHA-256).
 - **A marca vem da chave.** Um campo `marca` no corpo é recusado (400). Uma chave nunca lê nem escreve outra marca.
 - Uma marca de teste (`teste`) existe desde o primeiro PR, para ligar tudo antes de valer.
 - Limite por chave: 60 eventos por minuto; corpo até 16 KB (o conhecimento, até 512 KB).
-- **Troca de chave:** a nova convive com a antiga por até 7 dias; a troca é um SQL por PR (só o HMAC entra no
-  repositório), e o valor vai do Jean ao n8n do negócio e aos segredos do GitHub, nunca pelo chat.
+- **Troca de chave:** a nova convive com a antiga por até 7 dias; a troca é um SQL por PR (só o SHA-256 entra no
+  repositório, DEC-256), e o valor vai do Jean ao n8n do negócio e aos segredos do GitHub, nunca pelo chat.
 
 ### 8.3 O envelope do evento
 
@@ -920,7 +921,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 
 | # | Repositório | O que muda | Como liga |
 | --- | --- | --- | --- |
-| 3 | marialuisa-sistema | a API inteira (seção 8): `sql/074` com `marcas`, `marcas_chaves`, `api_eventos` e a tabela `touch_points`; a marca e o papel no contato e na conversa; a missão permanente de atendimento por marca; os workflows 90 a 94; o comando "mudar um touch point" | marca `teste` primeiro |
+| 3 | marialuisa-sistema | a API inteira (seção 8): `sql/074` com `marcas`, `marcas_chaves`, `api_eventos` e a tabela `touch_points`; a marca e o papel no contato e na conversa; a missão permanente de atendimento por marca; os workflows 90 a 94; o comando "mudar um touch point"; concluído (DEC-256), com o 81 para o comando e sem o 94 e a missão permanente, que entram depois | marca `teste` primeiro |
 | 4 | marialuisa-sistema | o conhecimento e o jeito por marca no prompt, com cache; os marcadores de preço; a conferência de saída (trava 80); o filtro do que vai à IA (trava 81); os papéis separados (trava 82); as iscas e as perguntas reais | `<marca>.conhecimento` |
 | 5 | marialuisa-sistema | os avisos de negócio reescritos (seção 6) e a pergunta ao Jean com a frase; a citação da mensagem; o "só pra ela" e o "pra todos"; o PR automático; a retenção com frase, motivo e sugestão; a espera curta; **o registro técnico** (os avisos técnicos saem do WhatsApp, trava 83), lido pelo orquestrador até a fase 6; a DEC-039 e a DEC-238 ficam substituídas em parte | o PR automático depois do PR 9 |
 | 6 | marialuisa-sistema | a retomada (seção 7.6), a pessoa única por marca, a reunião na conversa por marca | `<marca>.retomada` |

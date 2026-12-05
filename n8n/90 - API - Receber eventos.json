@@ -1,0 +1,194 @@
+{
+  "name": "90 - API - Receber eventos",
+  "active": true,
+  "nodes": [
+    {
+      "id": "c056ccb9-8606-54d9-9bae-088315db3400",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -280
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 360,
+        "content": "## Receber eventos (API dos negócios)\n\n`POST /webhook/api/v1/eventos`, com o cabeçalho `x-ml-chave` (ADR 0014; seção 8 do plano dos negócios; DEC-256).\n\n- Quem chama: o n8n de cada negócio (a RXSync, a AVX, a marca de teste), de servidor para servidor. **Nunca MCP.**\n- A marca vem da chave (trava 71); o banco confere tudo (`ml.api_receber_evento`) e responde 202, 200 (o reenvio igual), 409, 401, 403, 400 ou 429.\n- Com o touch point do tipo desligado, fica só o id (trava 87). O trabalho roda depois, no 93.\n- Aqui só o SHA-256 da chave e o HMAC do telefone, que precisam do servidor. Nada manda mensagem."
+      }
+    },
+    {
+      "id": "dc7ebab8-884e-5408-885d-9c1334d1000d",
+      "name": "Receber o evento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/eventos",
+        "options": {},
+        "responseMode": "responseNode"
+      },
+      "webhookId": "53578337-6285-5ddd-95da-ad3ecf660f11"
+    },
+    {
+      "id": "c4b95a93-bb1e-5416-b13a-482098130e21",
+      "name": "Conferir o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do negócio (ADR 0014, seção 8 do plano, DEC-256). Aqui só o que precisa do servidor: o SHA-256 da chave\n// (o cabeçalho x-ml-chave, que nunca vai ao banco) e o tamanho do corpo. Quem decide tudo (a chave, os campos, o\n// limite, o touch point) é o banco.\nconst crypto = require('crypto');\nconst j0 = $input.first().json || {};\nconst cab = j0.headers || {};\n// A chave tem pelo menos 32 caracteres (DEC-256): a curta nem chega ao banco e volta 401.\nconst lida = typeof cab['x-ml-chave'] === 'string' ? cab['x-ml-chave'].trim() : '';\nconst chave = lida.length >= 32 && lida.length <= 200 ? lida : '';\nconst corpo = j0.body === undefined ? null : j0.body;\n// O caractere nulo não entra no banco (o jsonb recusa): sai antes, em vez de virar uma falha.\nconst texto = JSON.stringify(corpo).replace(/\\\\u0000/g, '');\nconst obj = corpo && typeof corpo === 'object' && !Array.isArray(corpo) ? corpo : {};\nconst pessoa = obj.pessoa && typeof obj.pessoa === 'object' ? obj.pessoa : {};\nconst tel = typeof pessoa.telefone === 'string' && /^[0-9]{8,15}$/.test(pessoa.telefone) ? pessoa.telefone : '';\nreturn [{ json: { chave_hash: chave ? crypto.createHash('sha256').update(chave).digest('hex') : '', corpo: texto,\n  tamanho: new TextEncoder().encode(texto).length, telefone: tel } }];\n"
+      }
+    },
+    {
+      "id": "da209a36-bfd3-5f4f-9407-a3d03aaadd6e",
+      "name": "Normalizar o número",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;",
+        "options": {
+          "queryReplacement": "={{ [ $json.telefone ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "af1d19bf-0118-5cd1-9a46-6448639c152c",
+      "name": "Calcular o HMAC",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O HMAC do telefone já normalizado pelo banco, com a chave do servidor (trava 1). O número que não normalizou fica sem\n// HMAC, e o banco responde 400.\nconst crypto = require('crypto');\nconst p = $('Conferir o pedido').first().json;\nconst numero = $input.first().json.numero || '';\nlet telefone_hmac = '';\nif (numero) {\n  const chave = $env.ML_HMAC_CHAVE;\n  if (!chave) throw new Error('sem_chave_hmac');\n  telefone_hmac = crypto.createHmac('sha256', chave).update(String(numero)).digest('hex');\n}\nreturn [{ json: { chave_hash: p.chave_hash, corpo: p.corpo, tamanho: p.tamanho, telefone_hmac } }];\n"
+      }
+    },
+    {
+      "id": "0e0c8e8e-3005-5972-bdcb-3421df090b60",
+      "name": "Gravar o evento",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.api_receber_evento($1, $2::jsonb, $3::integer, $4) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.chave_hash, $json.corpo, $json.tamanho, $json.telefone_hmac ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "98646897-fa15-5dd7-ab9b-1b45ce074808",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r.corpo) }}",
+        "options": {
+          "responseCode": "={{ $json.r.codigo }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o evento": {
+      "main": [
+        [
+          {
+            "node": "Conferir o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o pedido": {
+      "main": [
+        [
+          {
+            "node": "Normalizar o número",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar o número": {
+      "main": [
+        [
+          {
+            "node": "Calcular o HMAC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular o HMAC": {
+      "main": [
+        [
+          {
+            "node": "Gravar o evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar o evento": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

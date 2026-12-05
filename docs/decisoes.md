@@ -4,7 +4,43 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-256**.
+Próximo número livre: **DEC-257**.
+
+## DEC-256 — A API dos negócios entrou, desligada (o passo 3 do plano)
+
+04/12/2026. O passo 3 da seção 10 do [plano](planos/maria-funcionaria.md), sob o ADR 0014: a API inteira da seção 8,
+no `sql/074` e nos workflows 90 a 93 e 81. Nada manda mensagem e nada age sem o Jean.
+
+- **As portas** (90, 91 e 92) ficam nos endereços fixos `/webhook/api/v1/eventos`, `/conhecimento` e `/leads`, fora do
+  MCP; quem entra é decidido pela chave, conferida no banco. Toda a regra fica no banco (`ml.api_receber_evento`,
+  `ml.api_publicar_conhecimento`, `ml.api_consultar`); o n8n só calcula o SHA-256 da chave e o HMAC do telefone.
+- **A chave:** o banco guarda o **SHA-256** da chave, não um HMAC como dizia a seção 8.2. A chave é aleatória e longa,
+  então o SHA-256 basta, e o Jean consegue gerá-lo no iPad (o atalho "Gerar hash" do app Atalhos) sem a chave do
+  servidor. A chave tem pelo menos 32 caracteres, gerada pelo gerador de senhas do Bitwarden (a curta volta 401 sem
+  chegar ao banco). Chave nova entra por um SQL num PR, só com o SHA-256; a do conhecimento é separada da dos eventos e
+  da consulta. Nenhuma chave existe ainda: até o Jean criar uma, toda porta responde 401.
+- **As marcas:** `jean`, `rxsync`, `avx` e `teste`, cada uma com os tipos de evento que manda (403 para os outros).
+- **Os touch points** (a tabela da seção 5) entram todos, com o nome fixo. Cada um diz se já foi construído: o que não
+  foi **não liga**, e cada PR do plano marca o seu. Neste PR, só o `teste.eventos` e o "tudo" da RXSync, da AVX e da
+  marca de teste. Os de antes do plano (o "parar tudo", o "bora trabalhar", a secretária) aparecem no painel com o
+  comando que já os controla. O "parar tudo" e o "tudo" da empresa param a função. O Jean vê o painel na "Ler
+  estado" (no Projeto e pelo 17), e o "ver" do 81 mostra o mesmo.
+- **O comando "mudar um touch point"** é o workflow 81 (a faixa 10 a 19 acabou e a 90 nunca é MCP), na lista fechada:
+  ver o painel, ligar e desligar. Pelo WhatsApp, entra no PR 5.
+- **Os eventos:** com o touch point desligado, fica só o id e o tipo. O 93 trabalha os outros de minuto em minuto: o
+  `pessoa.esquecer` (sempre ligado) esquece a pessoa naquela marca, como o 54; se o mesmo número conversa em outra
+  marca, apaga só o desta, com o CRM dela (a relação de venda e a linha do tempo das missões dela). O esquecer que o
+  banco recusa guarda quem é, para o Jean refazer pelo 54. Os eventos da marca de teste só ficam registrados. O trabalho de cada outro tipo entra no PR
+  dele. O corpo sai quando o trabalho termina, e o evento, em 30 dias.
+- **A consulta** diz que a pessoa parou também quando ela pediu para sair em outra marca: o "pare" vale para todas
+  (trava 1).
+- **O conhecimento:** o R$ e o desconto são recusados no arquivo todo, fora da seção "O que ela nunca diz", e o arquivo com um título de seção repetido também.
+- **A marca e o papel** (1 a 4) entram na missão e no contato, e o código do negócio (`ref_externa`) no contato: a
+  prospecção é do negócio (papel 4; o Jean quando o negócio não é uma marca), e o resto é do Jean (papel 1).
+- **Fica para depois:**
+  - a missão permanente de atendimento por marca, que só serve quando o primeiro tipo ganhar trabalho (PR 4 ou 6);
+  - o 94 (o `pessoa.saiu` de volta ao negócio), que precisa do webhook do lado do negócio e de uma credencial nova:
+    entra no par de PRs com o negócio, e o `<marca>.saida` não liga antes.
 
 ## DEC-255 — As regras da Maria para os negócios entraram (o passo 2 do plano)
 

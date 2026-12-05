@@ -1,0 +1,107 @@
+{
+  "name": "81 - Empresa - Mudar touch point",
+  "active": true,
+  "nodes": [
+    {
+      "id": "6f5885a2-71b0-5b85-a7ff-a910daccbd43",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -280
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 360,
+        "content": "## Mudar touch point (comando 81)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (o comando \"mudar um touch point\" da lista fechada, ADR 0014; seção 5 do plano dos negócios; DEC-256):\n\n- `{\"acao\": \"ver\"}`: o painel, com o estado de cada touch point e os eventos dos últimos 7 dias;\n- `{\"acao\": \"ligar\" | \"desligar\", \"nome\": \"rxsync.retomada\"}`: a `ml.mudar_touch_point` confere no banco. O que ainda não foi construído não liga; o de antes do plano (o \"parar tudo\", o \"bora trabalhar\") muda pelo comando dele.\n\nNunca manda mensagem. Pelo WhatsApp do Jean, a mesma coisa entra no PR 5, pela ordem pendente com o \"pode\" (trava 29)."
+      }
+    },
+    {
+      "id": "c1a39962-87b6-5ac0-b498-708e75ced15e",
+      "name": "Receber o comando",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      },
+      "webhookId": "fd87c63b-c26b-56ec-a9b2-2580fc73f4ef"
+    },
+    {
+      "id": "dbd14f37-2d38-55b4-8d0c-b1c141618bd8",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto: só a ação e o nome; o resto sai. A regra fica no banco (DEC-256).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nreturn [{ json: { pedido: JSON.stringify({ acao: texto(b.acao, 10), nome: texto(b.nome, 70) }) } }];\n"
+      }
+    },
+    {
+      "id": "82842db0-2a39-56a3-9ad8-e7f0e8c2b21d",
+      "name": "Rodar o comando",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.mudar_touch_point($1::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "Rodar o comando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  }
+}
