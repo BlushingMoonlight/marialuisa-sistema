@@ -17,7 +17,8 @@ a padrão, não mais com o dia útil das 9h às 19h).
 - **Vale para tudo o que ela faz por iniciativa própria:** a prospecção, as retomadas, os retornos e o acompanhamento
   do CRM, o "bora trabalhar" e os lembretes que esperam a janela (DEC-145). A missão que nasce sem janela fica com a
   padrão (o "criar missão", a secretária, a missão permanente e um gatilho em `ml.missoes`, para qualquer outro
-  caminho), e as abertas sem janela (hoje, a da secretária) passam a ela. Com a padrão, o "criar missão" não recusa
+  caminho), e as que estavam sem janela passam a ela: a da secretária, a única aberta (conferida pela "Ler estado" em
+  05/12/2026), e as encerradas, porque os retornos do CRM ainda saem por elas. Com a padrão, o "criar missão" não recusa
   mais o contato sem horário (`sem_horario`); o horário do contato, quando existe, continua valendo junto.
 - **A janela que o Jean dá ou muda continua valendo por cima da padrão.** As missões que já têm janela não mudam: a
   mensagem que espera a segunda, 07/12, às 9h, sai às 9h.

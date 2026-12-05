@@ -18,7 +18,7 @@
 --   - ml.mudar_janela (a do 009): aceita as faixas e o {"padrao": true}, que volta ao horário de sempre.
 --   - ml.bora_trabalhar (a do 071) e ml.relatorio_do_dia (a do 072): a cerca sem janela fica com a padrão, e o
 --     relatório espera o fim da faixa do dia.
--- Muda dado: as missões abertas sem janela (a secretária) e a missão permanente com a janela antiga ficam com a padrão.
+-- Muda dado: as missões sem janela (a secretária e as encerradas) e a missão permanente com a janela antiga ficam com a padrão.
 --   Nada é apagado. A janela que o Jean deu numa missão não muda (a mensagem que espera às 9h continua às 9h).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
@@ -303,11 +303,11 @@ COMMENT ON FUNCTION ml.missao_janela_padrao() IS 'Gatilho em ml.missoes: a miss�
 DROP TRIGGER IF EXISTS missao_janela_padrao ON ml.missoes;
 CREATE TRIGGER missao_janela_padrao BEFORE INSERT ON ml.missoes FOR EACH ROW EXECUTE FUNCTION ml.missao_janela_padrao();
 
--- As missões abertas sem janela (hoje, a secretária) e a missão permanente que ainda tem a janela antiga do 077 ficam
--- com a padrão. A janela que o Jean deu numa missão fica como está.
+-- As missões sem janela (abertas, como a secretária, e as encerradas, porque os retornos do CRM ainda saem por elas) e
+-- a missão permanente que ainda tem a janela antiga do 077 ficam com a padrão. A janela que o Jean deu numa missão fica
+-- como está. Na missão encerrada, só o agradecimento e a resposta saem, e os dois não esperam a janela.
 UPDATE ml.missoes SET janela = ml.janela_padrao()
-WHERE estado <> 'encerrada'
-  AND (janela IS NULL OR jsonb_typeof(janela) = 'null'
+WHERE (janela IS NULL OR jsonb_typeof(janela) = 'null'
        OR (permanente AND janela = '{"dias": [1, 2, 3, 4, 5], "inicio": "09:00", "fim": "19:00"}'::jsonb));
 
 -- ---------------------------------------------------------------------------------------------------------------

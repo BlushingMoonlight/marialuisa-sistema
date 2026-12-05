@@ -30,6 +30,8 @@ caso('o 74: sem a janela, o pedido vai sem ela; com faixas, as faixas', () => {
   const pedir = b => JSON.parse(rodar(no(w74, 'Preparar o pedido').parameters.jsCode, () => null, mk({ body: b }))[0].json.pedido);
   const cerca = { frentes: [{ negocio: 'rxsync', nicho: 'clinicas', cidade: 'Cidade Exemplo' }], verba_mes: 100, teto_dia: 10, aberturas: { rxsync: ['Oi?'] } };
   assert.equal('janela' in pedir({ acao: 'ligar', cerca }).cerca, false);
+  assert.equal('janela' in pedir({ acao: 'ligar', cerca: { ...cerca, janela: {} } }).cerca, false, 'a janela vazia vale a padrão');
+  assert.equal('janela' in pedir({ acao: 'ligar', cerca: { ...cerca, janela: { inicio: null, fim: '' } } }).cerca, false, 'a janela nula vale a padrão');
   assert.deepEqual(pedir({ acao: 'ligar', cerca: { ...cerca, janela: { faixas: [{ inicio: '08:00', fim: '19:00', dias: [1, 'x'] }] } } }).cerca.janela,
     { faixas: [{ inicio: '08:00', fim: '19:00', dias: [1] }] });
   assert.deepEqual(pedir({ acao: 'ligar', cerca: { ...cerca, janela: { inicio: '09:00', fim: '18:00' } } }).cerca.janela, { inicio: '09:00', fim: '18:00' });
@@ -47,6 +49,8 @@ caso('o 17: a prospecção sem os dias e as horas não pergunta; pela metade, pe
   assert.equal('janela' in JSON.parse(r.campos), false);
   const vazia = entender('prospectar', { ...base, janela: { inicio: '', fim: '' } });
   assert.equal(vazia.acao, 'preparar'); assert.equal('janela' in JSON.parse(vazia.campos), false);
+  const nula = entender('prospectar', { ...base, janela: { inicio: null, fim: null, dias: [] } });
+  assert.equal(nula.acao, 'preparar', 'a janela nula vale a padrão'); assert.equal('janela' in JSON.parse(nula.campos), false);
   const metade = entender('prospectar', { ...base, janela: { inicio: '09:00' } });
   assert.equal(metade.acao, 'responder'); assert.match(metade.texto, /em que horas começo e paro/);
   assert.equal(entender('prospectar', { ...base, janela: { inicio: '09:00', fim: '17:00' } }).acao, 'preparar');
@@ -65,6 +69,7 @@ caso('o 17: o "pode" diz o horário de sempre na prospecção e no "mudar janela
   assert.match(prosp({ inicio: '09:00', fim: '17:00', dias: [1, 2, 3] }), /, segunda, terça e quarta, das 9h às 17h\. A abertura/);
   assert.match(pode('mudar_janela', { missao_id: 5, janela: { padrao: true } }), new RegExp('^Volto o horário da prospecção dos dentistas para o de sempre, ' + SEMPRE + '\\. Pode\\?$'));
   assert.match(pode('mudar_janela', { missao_id: 5, janela: { inicio: '10:00', fim: '12:00' } }), /^Mudo o horário da prospecção dos dentistas para das 10h às 12h\. Pode\?$/);
+  assert.match(pode('mudar_janela', { missao_id: 5, janela: { faixas: [{ inicio: '09:00', fim: '12:00', dias: [6] }] } }), /^Mudo o horário da prospecção dos dentistas para sábado, das 9h às 12h\. Pode\?$/);
   assert.match(no(w17, 'Contar a busca').parameters.jsCode, /o horário é o de sempre, se você não disser outro/);
 });
 
