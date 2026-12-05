@@ -40,7 +40,7 @@ A porta continua desligada: o `geral.painel` só liga pelo 81 depois da página,
   - no alto: os passos da última hora e de cada 5 minutos dela, os abordados de hoje e de ontem, os leads dos 30 dias e
     dos 30 anteriores, as reuniões dos próximos 7 dias e o gasto de hoje contra o teto do dia;
   - a empresa: o que cada papel faz agora (o último passo dele nos últimos 2 minutos que está na lista da seção 3.1;
-    com o teto cortado na `ml.verba`, todos parados até voltar), os passos de cada hora de hoje, as passagens dos
+    com o teto cortado na `ml.verba` e a conta ainda cortando, todos parados até voltar), os passos de cada hora de hoje, as passagens dos
     últimos 15 segundos (as iguais no mesmo segundo juntas, com a conta; a chamada à IA não é passagem) e o total de
     hoje de cada ligação;
   - cada negócio: os abordados de cada um dos 30 dias e o funil dos 30 dias (os abordados, os que responderam, os leads
@@ -48,7 +48,7 @@ A porta continua desligada: o `geral.painel` só liga pelo 81 depois da página,
   - cada frente com a meta, quem pôs, a data, os contatos medidos desde a meta e os resultados do negócio deles;
   - o gasto de cada dia do mês.
 
-  Os passos não contam as passagens, e a busca conta uma vez (também nos totais da `ml.totais_do_painel`). Nunca o
+  Os passos não contam as 4 operações só das passagens (`pedir`, `entregar`, `avisar` e `decidir`), e a busca conta uma vez (também nos totais da `ml.totais_do_painel`). Nunca o
   apelido, o nicho, a cidade, o resumo nem o resultado do diário. O 84 não muda: ele passa a resposta como vem.
 
 ## DEC-288 — O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente

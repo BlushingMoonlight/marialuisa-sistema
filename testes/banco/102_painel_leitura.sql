@@ -216,10 +216,13 @@ BEGIN
   ASSERT strpos(r::text, 'Abordada') = 0 AND strpos(r::text, 'inventada') = 0, 'a porta mostrou o contato';
 
   -- 9. O teto do dia (a ml.verba): todos parados enquanto está cortada, mesmo com o corte de mais de 2 minutos atrás.
-  INSERT INTO ml.diario (em, papel, operacao, resultado, resumo) VALUES (now() - interval '10 minutes', 'n8n', 'teto', 'cortou', 'teto_do_dia');
-  UPDATE ml.verba SET cortada = 'dia', cortada_em = now() - interval '10 minutes';
+  INSERT INTO ml.diario (em, papel, operacao, resultado, resumo, custo_reais) VALUES (now() - interval '10 minutes', 'n8n', 'teto', 'cortou', 'teto_do_dia', 2);
+  UPDATE ml.verba SET cortada = 'dia', cortada_em = now() - interval '10 minutes', teto_dia_reais = 1;
   e := ml.painel_numeros()->'empresa';
   ASSERT (SELECT bool_and(v->>'agora' = 'parado_no_teto') FROM jsonb_each(e->'papeis') AS y(k, v)), 'o teto: ' || (e->'papeis')::text;
+  -- O teto subiu (ou virou o dia): a conta não corta mais, e a TV não espera a volta do 05.
+  UPDATE ml.verba SET teto_dia_reais = NULL;
+  ASSERT ml.painel_numeros()->'empresa'->'papeis'->'maria'->>'agora' = 'lendo_uma_resposta', 'a marca velha do corte deixou parado';
   UPDATE ml.verba SET cortada = NULL, cortada_em = NULL;
   ASSERT ml.painel_numeros()->'empresa'->'papeis'->'maria'->>'agora' = 'lendo_uma_resposta', 'o teto voltou e ela continua parada';
 
