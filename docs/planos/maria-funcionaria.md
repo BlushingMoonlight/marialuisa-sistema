@@ -235,9 +235,9 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | desligado |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio | desligado |
-| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 7.7) | desligado |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 7.14) | desligado |
-| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | desligado |
+| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 7.7) | construído e desligado (DEC-266) |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 7.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
+| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | desligado |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 7.8) | desligado |
@@ -963,7 +963,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 
 | # | Repositório | O que muda | Como liga |
 | --- | --- | --- | --- |
-| 17 | rxsync-sistema + marialuisa-sistema | os workflows 21, 22, 23, 25, 29 e 31 gravam os eventos da seção 7.7 na `maria_saida`; a rotina nova de "parou de usar"; o WhatsApp do dono no evento; do lado da Maria, o manual do papel 2 para clientes (onboarding, check-in, indicação, retenção, cobrança); a Política v30 e os Termos v12 dizem isso | um touch point por vez, nesta ordem: `rxsync.whatsapp_caiu`, `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.checkin`, `rxsync.retencao`, `rxsync.indicacao` e por último `rxsync.cobranca`, com o texto aprovado |
+| 17 | rxsync-sistema + marialuisa-sistema | os workflows 21, 22, 23, 25, 29 e 31 gravam os eventos da seção 7.7 na `maria_saida`; a rotina nova de "parou de usar"; o WhatsApp do dono no evento; do lado da Maria, o manual do papel 2 para clientes (onboarding, check-in, indicação, retenção, cobrança), concluído (DEC-266); a Política v30 e os Termos v12 dizem isso | um touch point por vez, nesta ordem: `rxsync.whatsapp_caiu`, `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.checkin`, `rxsync.retencao`, `rxsync.indicacao` e por último `rxsync.cobranca`, com o texto aprovado |
 | 17b | marialuisa-sistema | a AVX: o fluxo de concierge da seção 7.8 no papel 3 e o tipo `orcamento.pedido` pronto | `avx.ficha` já ligado; `avx.orcamento_fornecedores` quando houver a ficha técnica |
 | 17c | rxsync + rxsync-sistema | o programa de indicação (seção 7.14): o código e o link por clínica, a coluna de quem indicou no cadastro, os 15% na primeira cobrança, o mês grátis no Asaas depois do pagamento confirmado, a Central e o painel com as indicações, os Termos e a página do site | `rxsync.indicacao`; o dinheiro só com o ok do Jean no PR |
 

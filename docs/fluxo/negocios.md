@@ -75,9 +75,9 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | desligado |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio | desligado |
-| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | desligado |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | desligado |
-| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | desligado |
+| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | construído e desligado (DEC-266) |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
+| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | desligado |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | desligado |
@@ -412,6 +412,10 @@ mensagem leva dado de paciente (trava 84). Os e-mails que o RXSync já manda con
 
 **A cobrança é alto risco** (é dinheiro): o texto mora no arquivo padrão, marcado "alto risco", só muda por PR com o ok
 do Jean, e a Maria não escreve valor, prazo nem condição fora dele (trava 85).
+
+Do lado da Maria (DEC-266): cada caso entra pela API com `contato: "dono"` e vira um caso na tabela da retomada; o 61
+manda o aviso ao 30 e o contato ao 21, que lê o `manuais/clientes_rxsync.md`; a cobrança sai do texto do arquivo
+oficial, sem a IA. Cada caso só sai com o touch point dele e o `rxsync.conhecimento` ligados.
 
 ```mermaid
 flowchart TD

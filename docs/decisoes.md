@@ -4,7 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-266**.
+Próximo número livre: **DEC-267**.
+
+## DEC-266 — As clínicas clientes do RXSync, do lado da Maria
+
+05/12/2026. Aplica o lado da Maria do PR 17 do plano (`docs/planos/maria-funcionaria.md`, seção 7.7; `docs/fluxo/negocios.md`,
+seção 3.7). Os seis casos (implantação parada, teste acabando, WhatsApp caiu, check-in do 3º e do 30º dia, quer
+cancelar ou parou de usar, cobrança atrasada) entram como tipos de evento da API e viram casos na mesma tabela da
+retomada (`ml.retomadas`), com o gatilho do caso, o detalhe numa lista fechada (`ml.detalhe_do_caso`: dias, etapa,
+plano, motivo escolhido, datas e, na cobrança, o link `https`) e a hora da última vez (`sql/081`). O workflow 61
+continua o mesmo: o aviso vai ao 30, o contato ao 21, que segue a regra do caso de cliente, com o manual novo
+`manuais/clientes_rxsync.md` (publicado como `clientes_rxsync`) no lugar do de vendas.
+
+- **Só o dono** (trava 84): o evento tem de dizer `contato: "dono"`; sem isso, nada sai ("sem_dono"). Bloqueio e
+  "Números que ela não responde" continuam valendo. A mensagem não leva dado de paciente, e o detalhe só guarda a lista
+  fechada.
+- **A cobrança não passa pela IA** (trava 85): o servidor manda o texto da seção `### cobranca-atrasada` do arquivo
+  oficial, marcada `- risco: alto`, com o `{{link}}` de um endereço que o arquivo já tem; sem isso, nada sai e o Jean é
+  avisado ("A cobrança não saiu"). Uma vez só.
+- **Quem quer sair, sai:** o cancelamento e o "parou de usar" avisam o Jean na hora e perguntam o motivo uma vez, sem
+  desconto nem insistência.
+- **O ritmo:** implantação, até 3 contatos; WhatsApp, a queda e mais um em 1 hora (o `whatsapp.voltou` para o caso);
+  check-in, 3 e 30 dias depois do go-live (a indicação só com o `rxsync.indicacao` ligado, PR 17c); os outros, uma
+  vez. Evento velho não abre caso (2 dias; 25 no go-live).
+- **Liga por partes:** cada caso só sai com o touch point dele e o `rxsync.conhecimento` ligados (os seis ficam
+  construídos e desligados; o `rxsync.indicacao` continua a construir). O resumo do dia conta só as retomadas do site.
+
+Diferente do plano: os casos usam a tabela da retomada, e não uma nova; a cobrança é enfileirada pelo banco, sem a IA;
+e os casos dependem também do conhecimento ligado. O lado do RXSync (os workflows 21, 22, 23, 25, 29 e 31 gravarem os
+eventos com o `contato: "dono"`) é o PR 17 do `rxsync-sistema`.
 
 ## DEC-265 — Onde a AVX atende: o que o site diz
 
