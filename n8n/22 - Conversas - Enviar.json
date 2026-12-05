@@ -1112,7 +1112,7 @@
           "conditions": [
             {
               "id": "df7ae4b4-cf14-59ba-b5a3-67264ad528d7",
-              "leftValue": "={{ $json.evolucao_falhou !== true }}",
+              "leftValue": "={{ $json.evolucao_falhou !== true && !$json.error }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",

@@ -45,6 +45,19 @@ BEGIN
     (k2, repeat('2', 64), 'entrada', 'texto inventado', 'recebida', now() - interval '1 day'),
     (k3, repeat('3', 64), 'entrada', 'texto inventado', 'recebida', now() - interval '1 day'),
     (k4, repeat('4', 64), 'entrada', 'texto inventado', 'recebida', now() - interval '8 days');
+  -- Mais quem não recebe: o bloqueado (k5), o da lista do Jean (k6), o esquecido (k7), o pausado (k8) e quem só
+  -- recebeu mensagem dela, sem escrever (k9).
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo)
+  SELECT m, 'empresa', 'Inventado ' || i, '5511934560' || (990 + i)::text, repeat(i::text, 64), 'pesquisa', 'teste', 'teste', true
+  FROM generate_series(5, 9) i;
+  UPDATE ml.contatos SET esquecido_em = now() WHERE numero_hmac = repeat('7', 64);
+  UPDATE ml.contatos SET pausado_em = now(), pausa = 'supervisora' WHERE numero_hmac = repeat('8', 64);
+  INSERT INTO ml.bloqueios (numero_hmac) VALUES (repeat('5', 64));
+  INSERT INTO ml.nao_responder (numero_hmac, final_numero) VALUES (repeat('6', 64), '0996');
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  SELECT k.id, k.numero_hmac, CASE WHEN k.numero_hmac = repeat('9', 64) THEN 'saida' ELSE 'entrada' END, 'texto inventado',
+         CASE WHEN k.numero_hmac = repeat('9', 64) THEN 'enviada' ELSE 'recebida' END, now() - interval '1 day'
+  FROM ml.contatos k WHERE k.numero_hmac IN (repeat('5', 64), repeat('6', 64), repeat('7', 64), repeat('8', 64), repeat('9', 64));
   -- 5. Ainda não conectou: nada muda.
   ASSERT ml.conferir_troca('fechado')->>'acao' = 'nada' AND ml.instancia_ativa() = 'principal', 'mudou sem conectar';
   -- 6. Conectou: a reserva é a ativa, o número no ar, e só a conversa em andamento recebe o aviso, na fila.
@@ -61,6 +74,13 @@ BEGIN
   UPDATE ml.trocas_de_numero SET pedida_em = now() - interval '11 minutes' WHERE estado = 'pedida';
   ASSERT ml.conferir_troca('open')->>'acao' = 'falhou', 'conectou depois do prazo';
   ASSERT ml.instancia_ativa() = 'reserva' AND ml.troca_pendente() = '', 'a falha mudou algo';
+  -- 7b. O "parar tudo" no meio da troca: ela falha, e nada muda.
+  UPDATE ml.trocas_de_numero SET estado = 'falhou' WHERE estado = 'pedida';
+  r := ml.pedir_troca_de_numero();
+  UPDATE ml.estado_geral SET parado = true WHERE id;
+  r := ml.conferir_troca('open');
+  ASSERT r->>'acao' = 'falhou' AND r->>'motivo' = 'desligado' AND ml.instancia_ativa() = 'reserva', 'o parar tudo no meio: ' || r::text;
+  UPDATE ml.estado_geral SET parado = false WHERE id;
   -- 8. A troca pedida que passou do prazo não segura uma nova.
   INSERT INTO ml.trocas_de_numero (de, para, pedida_em) VALUES ('reserva', 'principal', now() - interval '20 minutes');
   r := ml.pedir_troca_de_numero();

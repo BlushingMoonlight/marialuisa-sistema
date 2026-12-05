@@ -79,13 +79,14 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'motivo', 'desligado');
   END IF;
   SELECT * INTO g FROM ml.estado_geral WHERE id FOR UPDATE;
-  SELECT * INTO t FROM ml.trocas_de_numero WHERE estado = 'pedida';
+  -- A mesma ordem dos travamentos da ml.conferir_troca: o estado geral, depois a troca.
+  SELECT * INTO t FROM ml.trocas_de_numero WHERE estado = 'pedida' FOR UPDATE;
   IF FOUND AND t.pedida_em > now() - interval '10 minutes' THEN
     PERFORM ml.anotar_comando('trocar_numero', NULL, true, 'ja_pedida');
     RETURN jsonb_build_object('ok', true, 'troca_id', t.id, 'conectar', t.para, 'ja_pedida', true);
   END IF;
   IF FOUND THEN
-    UPDATE ml.trocas_de_numero SET estado = 'falhou', acabou_em = now() WHERE id = t.id;
+    UPDATE ml.trocas_de_numero SET estado = 'falhou', acabou_em = now() WHERE id = t.id AND estado = 'pedida';
   END IF;
   v_para := CASE WHEN g.instancia_ativa = 'principal' THEN 'reserva' ELSE 'principal' END;
   INSERT INTO ml.trocas_de_numero (de, para) VALUES (g.instancia_ativa, v_para) RETURNING * INTO t;
@@ -137,9 +138,10 @@ COMMENT ON FUNCTION ml.texto_do_numero_novo() IS 'O aviso curto que as conversas
 REVOKE ALL ON FUNCTION ml.texto_do_numero_novo() FROM PUBLIC;
 
 -- O 04, com a troca aberta: 'open' quando a Evolution diz que a instância nova conectou. Conectada, ela vira a ativa, o
--- número fica no ar, e cada conversa em andamento (a mensagem nos últimos 7 dias, a missão andando, o contato ativo e
--- sem pausa, fora do "pare" e da lista do Jean, nunca um grupo) recebe o aviso do número novo, na fila: sai pelas
--- travas de sempre, na janela. Sem conectar em 10 minutos, a troca falha e nada muda.
+-- número fica no ar, e cada conversa em andamento (a pessoa escreveu nos últimos 7 dias, a missão andando, o contato
+-- ativo e sem pausa, fora do "pare" e da lista do Jean, nunca um grupo) recebe o aviso do número novo, na fila: para
+-- quem escreveu, é resposta e sai na hora, pela conferência de sempre. Sem conectar em 10 minutos, ou com o "parar
+-- tudo" ou o touch point desligado no meio, a troca falha e nada muda.
 CREATE OR REPLACE FUNCTION ml.conferir_troca(p_estado text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -147,8 +149,15 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE t ml.trocas_de_numero; n integer := 0;
 BEGIN
+  -- A mesma ordem dos travamentos da ml.pedir_troca_de_numero: o estado geral, depois a troca.
+  PERFORM 1 FROM ml.estado_geral WHERE id FOR UPDATE;
   SELECT * INTO t FROM ml.trocas_de_numero WHERE estado = 'pedida' FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('acao', 'nada'); END IF;
+  -- O "parar tudo" ou o touch point desligado no meio da troca: ela falha, e nada muda.
+  IF NOT ml.touch_point_ligado('geral.trocar_numero') THEN
+    UPDATE ml.trocas_de_numero SET estado = 'falhou', acabou_em = now() WHERE id = t.id;
+    RETURN jsonb_build_object('acao', 'falhou', 'troca_id', t.id, 'motivo', 'desligado');
+  END IF;
   IF p_estado = 'open' AND t.pedida_em > now() - interval '10 minutes' THEN
     UPDATE ml.estado_geral SET instancia_ativa = t.para, numero_no_ar = true, numero_conferido_em = now() WHERE id;
     INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado)
@@ -156,7 +165,9 @@ BEGIN
     FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
     WHERE k.ativo AND k.tipo <> 'grupo' AND k.pausado_em IS NULL AND k.estado <> 'saiu'
       AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND mi.estado = 'em_andamento'
-      AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.criada_em > now() - interval '7 days')
+      -- Só quem escreveu nos últimos 7 dias: para essa pessoa o aviso é resposta, e sai na hora pela fila, sem contar
+      -- no ritmo da prospecção nem esperar a janela.
+      AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.direcao = 'entrada' AND m.criada_em > now() - interval '7 days')
       AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
       AND NOT EXISTS (SELECT 1 FROM ml.nao_responder x WHERE x.numero_hmac = k.numero_hmac);
     GET DIAGNOSTICS n = ROW_COUNT;

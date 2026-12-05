@@ -117,7 +117,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        200,
+        420,
         160
       ],
       "parameters": {
@@ -238,7 +238,54 @@
         60
       ],
       "parameters": {
-        "jsCode": "// O que volta ao Projeto: o resultado do banco e, na troca aberta, o código de pareamento que a Evolution devolveu (o Jean\n// digita no WhatsApp do chip reserva, em \"Conectar com número de telefone\"). O QR não volta: o Projeto não mostra imagem.\nconst r = $('Pedir a troca').first().json.r || {};\nconst e = $input.first().json || {};\nif (e.evolucao_falhou === true) return [{ json: { ...r, ok: false, motivo: 'reserva_nao_respondeu' } }];\nconst codigo = typeof e.pairingCode === 'string' && /^[A-Z0-9-]{4,12}$/i.test(e.pairingCode) ? e.pairingCode : '';\nreturn [{ json: { ...r, codigo_de_pareamento: codigo, espera_min: 10 } }];\n"
+        "jsCode": "// O que volta ao Projeto: o resultado do banco e, na troca aberta, o código de pareamento que a Evolution devolveu (o Jean\n// digita no WhatsApp do chip reserva, em \"Conectar com número de telefone\"). O QR não volta: o Projeto não mostra imagem.\nconst r = $('Pedir a troca').first().json.r || {};\nconst e = $input.first().json || {};\nif (e.evolucao_falhou === true || e.error) return [{ json: { ...r, ok: false, motivo: 'reserva_nao_respondeu' } }];\nconst codigo = typeof e.pairingCode === 'string' && /^[A-Z0-9-]{4,12}$/i.test(e.pairingCode) ? e.pairingCode : '';\nreturn [{ json: { ...r, codigo_de_pareamento: codigo, espera_min: 10 } }];\n"
+      }
+    },
+    {
+      "id": "2f2ebc89-91ab-463d-9ace-09012a458c5d",
+      "name": "Tem o número?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a60fed53-b87f-4021-b12e-a169a5530d44",
+              "leftValue": "={{ /^[0-9]{10,15}$/.test(String($json.numero || '')) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4cbba020-fb55-480a-8259-295694021b4f",
+      "name": "Recusar sem o número",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Para trocar, o número do chip reserva é obrigatório: sem ele, nada abre no banco (DEC-261).\nreturn [{ json: { ok: false, motivo: 'sem_numero' } }];\n"
       }
     }
   ],
@@ -269,7 +316,7 @@
       "main": [
         [
           {
-            "node": "Pedir a troca",
+            "node": "Tem o número?",
             "type": "main",
             "index": 0
           }
@@ -310,6 +357,24 @@
         [
           {
             "node": "Montar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem o número?": {
+      "main": [
+        [
+          {
+            "node": "Pedir a troca",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recusar sem o número",
             "type": "main",
             "index": 0
           }

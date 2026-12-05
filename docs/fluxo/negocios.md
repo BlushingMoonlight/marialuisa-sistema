@@ -456,7 +456,7 @@ flowchart TD
   F --> G{o vigia confirma a reserva conectada?}
   G -- não em 10 minutos --> H[e-mail ao Jean; nada muda]
   G -- sim --> I[(estado: a instância ativa passa a ser a reserva)]
-  I --> J[as conversas em andamento recebem um aviso curto do número novo, no ritmo de envio]
+  I --> J[as conversas em andamento recebem um aviso curto do número novo, na hora, como resposta]
   I --> K[a fila de envio volta a sair pelo número novo]
   I --> L[aviso ao Jean, no WhatsApp: deixar pronto um chip reserva novo]
 ```

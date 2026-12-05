@@ -2949,7 +2949,7 @@
           "conditions": [
             {
               "id": "6eb10beb-6d34-5d94-9638-b1700de61998",
-              "leftValue": "={{ $json.evolucao_falhou !== true }}",
+              "leftValue": "={{ $json.evolucao_falhou !== true && !$json.error }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",

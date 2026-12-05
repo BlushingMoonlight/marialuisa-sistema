@@ -106,4 +106,19 @@ caso('o 82: um comando da lista fechada, que ver e trocar; o código volta ao Pr
   assert.ok(!('base64' in resposta({ pairingCode: 'AB12-CD34', base64: 'x' })));
   assert.equal(resposta({ evolucao_falhou: true }).motivo, 'reserva_nao_respondeu');
 });
+caso('a falha do próprio 25 (o banco, a publicação) nunca vira sucesso: o 04, o 17, o 22 e o 30 conferem o error também', () => {
+  for (const nome of ['04 - Sistema - Vigiar o número', '17 - Comandos - Ordens do Jean (WhatsApp)', '22 - Conversas - Enviar', '30 - Avisos - Avisar o Jean']) {
+    const txt = JSON.stringify(ler(nome));
+    assert.ok(!/evolucao_falhou !== true(?! && !\$json\.error)/.test(txt), nome);
+    assert.ok(txt.includes('evolucao_falhou !== true && !$json.error'), nome);
+  }
+  for (const nome of ['Perguntar à Evolution (25)', 'Perguntar pela nova (25)']) assert.equal(no(w04, nome).onError, 'continueRegularOutput', nome);
+  assert.match(no(w82, 'Montar a resposta').parameters.jsCode, /e\.evolucao_falhou === true \|\| e\.error/);
+});
+caso('o 82 sem o número do chip recusa antes de abrir a troca no banco', () => {
+  assert.deepEqual(liga(w82, 'É para trocar?'), ['Tem o número?']);
+  assert.deepEqual(liga(w82, 'Tem o número?', 0), ['Pedir a troca']);
+  assert.deepEqual(liga(w82, 'Tem o número?', 1), ['Recusar sem o número']);
+  assert.deepEqual(rodar(no(w82, 'Recusar sem o número').parameters.jsCode, {}, {})[0].json, { ok: false, motivo: 'sem_numero' });
+});
 console.log(`A troca do número: ${n} casos certos.`);

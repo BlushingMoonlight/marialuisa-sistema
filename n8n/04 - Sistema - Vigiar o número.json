@@ -98,7 +98,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "558a895b-0bf7-4572-8062-cfe414bc7466",
@@ -265,7 +266,7 @@
           "conditions": [
             {
               "id": "dd5b7f1d-b0a3-5dd2-934b-e0393f19ba18",
-              "leftValue": "={{ $json.evolucao_falhou !== true }}",
+              "leftValue": "={{ $json.evolucao_falhou !== true && !$json.error }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -394,7 +395,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "c7014bea-e7a9-56db-9837-c2a3f07122ba",
@@ -409,7 +411,7 @@
         "operation": "executeQuery",
         "query": "SELECT ml.conferir_troca($1) AS r;",
         "options": {
-          "queryReplacement": "={{ [ ($json.evolucao_falhou !== true && (($json.instance && $json.instance.state) || $json.state) === 'open') ? 'open' : 'fechado' ] }}"
+          "queryReplacement": "={{ [ ($json.evolucao_falhou !== true && !$json.error && (($json.instance && $json.instance.state) || $json.state) === 'open') ? 'open' : 'fechado' ] }}"
         }
       },
       "credentials": {

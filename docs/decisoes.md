@@ -22,9 +22,10 @@ Próximo número livre: **DEC-262**.
   código de pareamento que a Evolution manda (o Jean digita no WhatsApp do chip reserva). O número do chip vai só à
   Evolution, nunca ao banco. O QR não volta, porque o Projeto não mostra imagem.
 - **O 04 confere a troca aberta** a cada 5 minutos: a nova conectada em até 10 minutos passa a ser a ativa, o número
-  fica no ar, a fila volta a sair por ela e as conversas em andamento (a mensagem nos últimos 7 dias, a missão
+  fica no ar, a fila volta a sair por ela e as conversas em andamento (a pessoa escreveu nos últimos 7 dias, a missão
   andando, o contato ativo, fora do "pare", da lista do Jean e dos grupos) recebem na fila um aviso curto e fixo do
-  número novo, sem IA e sem emoji, pelas travas de sempre. Sem conectar, nada muda. Nos dois casos, o 30 avisa o Jean;
+  número novo, sem IA e sem emoji: para quem escreveu, é resposta, e sai na hora, pela conferência de sempre, sem
+  contar no ritmo da prospecção. Sem conectar, ou com o "parar tudo" ou o touch point desligado no meio, nada muda. Nos dois casos, o 30 avisa o Jean;
   com o número fora, o aviso vai por e-mail. O 20 recebe as mensagens das duas instâncias.
 
 **O que ficou diferente do plano:**
@@ -32,7 +33,7 @@ Próximo número livre: **DEC-262**.
   recusa (`ainda_nao_construido`) e o 25 não chama nada pelo lado da reserva. O PR da credencial põe no 25 as duas
   chamadas da reserva, com o token dela, e marca o touch point como construído; depois, o Jean liga.
 - O comando fica no 82 (a faixa 80 a 89, ao lado do 81), porque as faixas do Sistema e dos Comandos estão cheias.
-- O "parar tudo" também segura a troca (o touch point fica desligado com ele).
+- O "parar tudo" também segura a troca: no pedido, e no meio dela (a troca aberta falha, e nada muda).
 
 ## DEC-260 — A retomada, a pessoa única por marca, a missão permanente e a reunião por marca, desligadas (o passo 6 do plano)
 
