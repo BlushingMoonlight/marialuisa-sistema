@@ -1,4 +1,5 @@
 {
+  "id": "LSDV6IXzbXKNBl2P",
   "name": "93 - API - Trabalhar eventos",
   "active": true,
   "nodes": [
@@ -234,11 +235,11 @@
       "name": "Confirmar os leads avisados",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         900,
         240
       ],
-      "executeOnce": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Depois de o 30 avisar todos (DEC-272, trava 91): os leads saem da fila com os dados da pessoa. Se o 30 falhou, este nó\n-- não roda, e os leads voltam a ser lidos em 10 minutos.\nSELECT ml.leads_avisados($1::jsonb) AS avisados;",

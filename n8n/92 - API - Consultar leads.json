@@ -1,4 +1,5 @@
 {
+  "id": "vduaswoSw8wN3Bz4",
   "name": "92 - API - Consultar leads",
   "active": true,
   "nodes": [
@@ -20,6 +21,7 @@
     {
       "id": "82f8f1b9-e720-51f9-b2ac-3a430366820c",
       "name": "Receber a consulta",
+      "webhookId": "51f50e70-f404-5119-a343-76e90e536b00",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -31,8 +33,7 @@
         "path": "api/v1/leads",
         "options": {},
         "responseMode": "responseNode"
-      },
-      "webhookId": "51f50e70-f404-5119-a343-76e90e536b00"
+      }
     },
     {
       "id": "27a7b3ab-e488-51b0-9d19-ad1f545a1ed6",

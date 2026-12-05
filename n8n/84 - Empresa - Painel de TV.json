@@ -1,4 +1,5 @@
 {
+  "id": "FlzRm7XxV30qvcAe",
   "name": "84 - Empresa - Painel de TV",
   "active": true,
   "nodes": [
@@ -20,6 +21,7 @@
     {
       "id": "8bb029e7-3406-5f6a-9529-d223953cd453",
       "name": "Receber o pedido",
+      "webhookId": "637eb482-5ed2-5270-a766-a3fa356626b9",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -31,8 +33,7 @@
         "path": "caminho-guardado-no-bitwarden",
         "options": {},
         "responseMode": "responseNode"
-      },
-      "webhookId": "637eb482-5ed2-5270-a766-a3fa356626b9"
+      }
     },
     {
       "id": "826ecc4e-9623-58bb-97f3-0980f9a0a3d3",
@@ -109,6 +110,7 @@
       "name": "Mandar ao Jean (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         1200,
         -100
@@ -164,8 +166,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "81b83918-fb10-5901-9cc3-5c61633e531d",

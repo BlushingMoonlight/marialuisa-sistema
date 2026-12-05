@@ -1,4 +1,5 @@
 {
+  "id": "JDN65mIVQLYhQRqq",
   "name": "77 - Empresa - Decidir o plano",
   "active": true,
   "nodes": [
@@ -20,6 +21,7 @@
     {
       "id": "956a98e4-0b76-5319-896a-447fd083952b",
       "name": "Receber o comando",
+      "webhookId": "46bf2ca6-4f0c-5bff-ad26-2da922c0fe77",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -30,8 +32,7 @@
         "httpMethod": "POST",
         "path": "caminho-guardado-no-bitwarden",
         "options": {}
-      },
-      "webhookId": "46bf2ca6-4f0c-5bff-ad26-2da922c0fe77"
+      }
     },
     {
       "id": "629f3c0a-4ac6-519a-a2ab-a83000946520",

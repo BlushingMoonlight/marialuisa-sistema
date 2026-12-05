@@ -801,6 +801,7 @@
       "name": "Guardar a foto",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
       "position": [
         0,
         100
@@ -817,14 +818,14 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "2342ed57-d222-4d18-b6fe-016915a298ec",
       "name": "Ler as fotos",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
       "position": [
         1760,
         -60
@@ -841,10 +842,18 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
+      "id": "ad23aa7c-9aec-4e20-8c12-8c8d95ee68b1",
+      "name": "Quanto esperar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
+      "position": [
+        -110,
+        160
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Quanto tempo sem mensagem nova antes de responder: de 40 a 55 segundos, de 55 a 63 com áudio (DEC-173).\nSELECT ml.silencio_segundos($1::bigint) AS s;",
@@ -852,26 +861,14 @@
           "queryReplacement": "={{ [ String($json.mensagem_id || '') ] }}"
         }
       },
-      "id": "ad23aa7c-9aec-4e20-8c12-8c8d95ee68b1",
-      "name": "Quanto esperar",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        -110,
-        160
-      ],
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Nunca a pergunta que ela já fez há pouco (DEC-173): a pergunta da resposta nova parecida com uma que ela mandou (ou\n// deixou na fila) nos últimos 15 minutos sai; o resto da resposta fica. Se não sobrar nada, ela não manda nada agora\n// (os campos e o estado continuam sendo gravados). Parecida: as palavras quase todas iguais, sem acento e sem as curtas.\nconst c = ($('Ler o contexto').first().json || {}).c || {};\nconst x = $input.first().json || {};\nif (!x.r || typeof x.r !== 'object' || !String(x.r.resposta || '').trim()) return [{ json: x }];\nconst agora = Date.now();\nconst palavras = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')\n  .replace(/[^a-z0-9\\s]/g, ' ').split(/\\s+/).filter(p => p.length > 2 || /^[0-9]+$/.test(p));\n// A frase só acaba no sinal seguido de espaço ou do fim: o 2.500, o link e o e-mail ficam inteiros.\nconst perguntas = t => (String(t || '').match(/(?:[^.?!\\n]|[.?!](?!\\s|$))*\\?(?=\\s|$)/g) || []).map(s => s.trim()).filter(s => s.length > 1);\nconst parecida = (a, b) => {\n  const A = new Set(palavras(a)), B = new Set(palavras(b));\n  if (!A.size || !B.size) return false;\n  let i = 0; for (const p of A) if (B.has(p)) i++;\n  return i / Math.min(A.size, B.size) >= 0.8 && i / Math.max(A.size, B.size) >= 0.6;\n};\nconst feitas = (c.conversa || []).filter(m => m && m.de === 'voce' && (!m.em || agora - Date.parse(m.em) <= 15 * 60 * 1000))\n  .flatMap(m => perguntas(m.texto));\nconst partes = String(x.r.resposta).split(/\\n\\s*\\n/).map(parte => {\n  let t = parte;\n  for (const q of perguntas(parte)) if (feitas.some(f => parecida(q, f))) t = t.replace(q, '');\n  return t.replace(/[ \\t]+/g, ' ').replace(/^\\s+|\\s+$/g, '');\n}).filter(p => /[\\p{L}\\p{N}]/u.test(p));\nreturn [{ json: { ...x, r: { ...x.r, resposta: partes.join('\\n\\n') } } }];\n"
-      },
       "id": "efa684b0-8b8e-49c6-a371-67866ab48330",
       "name": "Tirar a pergunta repetida",
       "type": "n8n-nodes-base.code",
@@ -879,12 +876,12 @@
       "position": [
         1430,
         320
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Nunca a pergunta que ela já fez há pouco (DEC-173): a pergunta da resposta nova parecida com uma que ela mandou (ou\n// deixou na fila) nos últimos 15 minutos sai; o resto da resposta fica. Se não sobrar nada, ela não manda nada agora\n// (os campos e o estado continuam sendo gravados). Parecida: as palavras quase todas iguais, sem acento e sem as curtas.\nconst c = ($('Ler o contexto').first().json || {}).c || {};\nconst x = $input.first().json || {};\nif (!x.r || typeof x.r !== 'object' || !String(x.r.resposta || '').trim()) return [{ json: x }];\nconst agora = Date.now();\nconst palavras = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')\n  .replace(/[^a-z0-9\\s]/g, ' ').split(/\\s+/).filter(p => p.length > 2 || /^[0-9]+$/.test(p));\n// A frase só acaba no sinal seguido de espaço ou do fim: o 2.500, o link e o e-mail ficam inteiros.\nconst perguntas = t => (String(t || '').match(/(?:[^.?!\\n]|[.?!](?!\\s|$))*\\?(?=\\s|$)/g) || []).map(s => s.trim()).filter(s => s.length > 1);\nconst parecida = (a, b) => {\n  const A = new Set(palavras(a)), B = new Set(palavras(b));\n  if (!A.size || !B.size) return false;\n  let i = 0; for (const p of A) if (B.has(p)) i++;\n  return i / Math.min(A.size, B.size) >= 0.8 && i / Math.max(A.size, B.size) >= 0.6;\n};\nconst feitas = (c.conversa || []).filter(m => m && m.de === 'voce' && (!m.em || agora - Date.parse(m.em) <= 15 * 60 * 1000))\n  .flatMap(m => perguntas(m.texto));\nconst partes = String(x.r.resposta).split(/\\n\\s*\\n/).map(parte => {\n  let t = parte;\n  for (const q of perguntas(parte)) if (feitas.some(f => parecida(q, f))) t = t.replace(q, '');\n  return t.replace(/[ \\t]+/g, ' ').replace(/^\\s+|\\s+$/g, '');\n}).filter(p => /[\\p{L}\\p{N}]/u.test(p));\nreturn [{ json: { ...x, r: { ...x.r, resposta: partes.join('\\n\\n') } } }];\n"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Conferir a conversa (DEC-174): o que dá para conferir no texto da resposta, depois da IA e do acabamento. Só tira; nunca\n// escreve nada novo. Trabalha frase por frase (a frase só acaba no ponto, na interrogação ou na exclamação seguidos de\n// espaço ou do fim: o 2.500, o link e o e-mail ficam inteiros), devolve o resto como estava (com as quebras de linha),\n// e só tira a frase inteira ou o começo dela antes de uma vírgula, para não sobrar pedaço.\n// Em todos os papéis:\n//   - o \"obrigada pelo retorno\" e o \"fico no aguardo\" que ela já disse nesta conversa saem;\n//   - o \"Obrigada.\" (ou \"Obrigada, Fulano.\") sozinho no começo sai, se a mensagem anterior dela também começou assim.\n// Só no orçamento:\n//   - o \"obrigada pelo orçamento\" (ou pelos valores, pela proposta) antes de a pessoa dar um preço sai;\n//   - o pedido de desconto sai se o briefing não manda pedir, ou se ela já pediu uma vez (DEC-159);\n//   - uma pergunta por resposta (que pode ir em até três mensagens), no máximo duas curtas (até 70 letras cada).\n// Se não sobrar nada, ela não manda nada agora (os campos e o estado continuam sendo gravados).\nconst c = ($('Ler o contexto').first().json || {}).c || {};\nconst x = $input.first().json || {};\nif (!x.r || typeof x.r !== 'object' || !String(x.r.resposta || '').trim()) return [{ json: x }];\nconst orcamento = c.papel !== 'prospeccao' && c.papel !== 'secretaria';\n// A ordem do briefing: a palavra desconto (ou abatimento) e nenhuma negação perto dela; na dúvida, não pede.\nconst b = c.briefing || {};\nconst ordem = String(b.objetivo || '') + ' . ' + [].concat(b.pode_dizer || []).join(' . ');\nconst podeDesconto = /desconto|abatimento/i.test(ordem) && !/(n[aã]o|nada\\s+de|sem|nunca)(?![\\p{L}])[^.;,\\n]{0,40}(desconto|abatimento)/iu.test(ordem);\n// O pedido de desconto: a palavra, ou um pedido para melhorar ou baixar o preço. \"Qual o melhor preço?\" é a pergunta do preço.\nconst DESCONTO = /desconto|abatimento|melhorar\\s+(o\\s+|esse\\s+|este\\s+|um\\s+pouco\\s+(o\\s+|esse\\s+)?)?(pre[cç]o|valor)|baixar\\s+(um\\s+pouco\\s+)?(o\\s+|esse\\s+|este\\s+)?(pre[cç]o|valor)|fazer\\s+(um\\s+)?(pre[cç]o|valor)\\s+melhor|(pre[cç]o|valor)\\s+melhor/i;\n// As frases e o espaço depois de cada uma: [frase, espaço, frase, espaço, ...].\nconst pedacos = t => String(t || '').split(/(?<=[.?!])(\\s+)/);\nconst frases = t => pedacos(t).filter((s, i) => i % 2 === 0).map(f => f.trim()).filter(f => f && !/^[.?!]+$/.test(f));\nconst palavrasDe = s => (String(s).match(/[\\p{L}\\p{N}]+/gu) || []).length;\nconst pergunta = f => /\\?\\s*$/.test(f);\nconst minhas = (c.conversa || []).filter(m => m && m.de === 'voce').map(m => String(m.texto || ''));\nconst jaPediuDesconto = minhas.some(t => frases(t).some(f => pergunta(f) && DESCONTO.test(f)));\nconst temPreco = ['proposta_recebida', 'quer_fechar'].includes(String((c.contato || {}).estado || '')) || /[0-9]/.test(String(x.r.preco || ''));\nconst ja = re => minhas.some(t => re.test(t));\nconst jaRetorno = ja(/obrigad[ao][,!.]?\\s+pelo\\s+retorno/i);\nconst jaAguardo = ja(/(fico|ficamos)\\s+(no\\s+)?aguard(o|ando)/i);\nconst ultimaMinha = minhas.length ? minhas[minhas.length - 1] : '';\nconst cap = s => s.replace(/^(\\p{Ll})/u, l => l.toUpperCase());\nconst RETORNO = /^obrigad[ao][,!.]?\\s+pelo\\s+retorno/i;\nconst PELO_ORCAMENTO = /^obrigad[ao][,!]?\\s+pel[oa]s?\\s+(or[cç]amento|valor(es)?|pre[cç]os?|proposta)/i;\nconst OK = /^(ok|t[aá]\\s+bom|combinado|certo|beleza|perfeito)(?![\\p{L}])/iu;\nlet primeira = true, mantidas = 0, primeiraPergunta = '';\nconst partes = String(x.r.resposta).split(/\\n\\s*\\n/).map(p => {\n  const ps = pedacos(p);\n  const fs = ps.filter((s, i) => i % 2 === 0);\n  let saida = '';\n  fs.forEach((f0, i) => {\n    let f = f0.trim();\n    if (!f) return;\n    const inicio = primeira; primeira = false;\n    const ultima = i === fs.length - 1;\n    // O começo até a vírgula sai, se o resto tem pelo menos duas palavras (a resposta à pessoa fica); senão, a frase\n    // sem pergunta sai inteira, e a pergunta sem vírgula fica como está.\n    const tirarComeco = re => {\n      const m = f.match(new RegExp(re.source + '[^,?]*,\\\\s*', 'i'));\n      if (m && palavrasDe(f.slice(m[0].length)) >= 2) f = cap(f.slice(m[0].length));\n      else if (!pergunta(f)) f = '';\n    };\n    if (jaRetorno && RETORNO.test(f)) tirarComeco(RETORNO);\n    if (f && orcamento && !temPreco && PELO_ORCAMENTO.test(f)) tirarComeco(PELO_ORCAMENTO);\n    if (f && jaAguardo && !pergunta(f) && /(fico|ficamos)\\s+(no\\s+)?aguard(o|ando)/i.test(f)) {\n      const ok = f.match(OK);\n      if (ok && /^[^,.!]*[,.!]?\\s*(fico|ficamos)\\s+(no\\s+)?aguard/i.test(f)) f = ok[0] + (ultima ? '' : '.');\n      else if (/^(fico|ficamos)\\s/i.test(f)) f = '';\n      else {\n        f = f.replace(/,?\\s*(e\\s+)?(fico|ficamos)\\s+(no\\s+)?aguard(o|ando)(?![\\p{L}])[^.!?]*/iu, '');\n        // O que sobrou sem ser uma frase (\"Certo, então.\") sai junto.\n        if (palavrasDe(f) < 3) f = '';\n      }\n    }\n    if (f && inicio && /^\\s*obrigad/i.test(ultimaMinha) && /^[Oo]brigad[ao]([.!]|,\\s*\\p{Lu}\\p{L}*[.!]?)?$/u.test(f)) f = '';\n    if (f && pergunta(f) && orcamento) {\n      if (DESCONTO.test(f) && (!podeDesconto || jaPediuDesconto)) f = '';\n      else if (mantidas === 0) { mantidas = 1; primeiraPergunta = f; }\n      else if (mantidas === 1 && primeiraPergunta.length <= 70 && f.length <= 70) mantidas = 2;\n      else f = '';\n    }\n    // A frase que ficou igual volta como estava, com o espaço (ou a quebra de linha) que vinha depois dela.\n    if (f) saida += (f === f0.trim() ? f0 : f) + (ps[2 * i + 1] || ' ');\n  });\n  return saida.trim();\n}).filter(p => /[\\p{L}\\p{N}]/u.test(p));\nreturn [{ json: { ...x, r: { ...x.r, resposta: partes.join('\\n\\n') } } }];\n"
-      },
       "id": "8f529335-89ad-4535-bd0c-20421793fa24",
       "name": "Conferir a conversa",
       "type": "n8n-nodes-base.code",
@@ -892,7 +889,10 @@
       "position": [
         1430,
         460
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Conferir a conversa (DEC-174): o que dá para conferir no texto da resposta, depois da IA e do acabamento. Só tira; nunca\n// escreve nada novo. Trabalha frase por frase (a frase só acaba no ponto, na interrogação ou na exclamação seguidos de\n// espaço ou do fim: o 2.500, o link e o e-mail ficam inteiros), devolve o resto como estava (com as quebras de linha),\n// e só tira a frase inteira ou o começo dela antes de uma vírgula, para não sobrar pedaço.\n// Em todos os papéis:\n//   - o \"obrigada pelo retorno\" e o \"fico no aguardo\" que ela já disse nesta conversa saem;\n//   - o \"Obrigada.\" (ou \"Obrigada, Fulano.\") sozinho no começo sai, se a mensagem anterior dela também começou assim.\n// Só no orçamento:\n//   - o \"obrigada pelo orçamento\" (ou pelos valores, pela proposta) antes de a pessoa dar um preço sai;\n//   - o pedido de desconto sai se o briefing não manda pedir, ou se ela já pediu uma vez (DEC-159);\n//   - uma pergunta por resposta (que pode ir em até três mensagens), no máximo duas curtas (até 70 letras cada).\n// Se não sobrar nada, ela não manda nada agora (os campos e o estado continuam sendo gravados).\nconst c = ($('Ler o contexto').first().json || {}).c || {};\nconst x = $input.first().json || {};\nif (!x.r || typeof x.r !== 'object' || !String(x.r.resposta || '').trim()) return [{ json: x }];\nconst orcamento = c.papel !== 'prospeccao' && c.papel !== 'secretaria';\n// A ordem do briefing: a palavra desconto (ou abatimento) e nenhuma negação perto dela; na dúvida, não pede.\nconst b = c.briefing || {};\nconst ordem = String(b.objetivo || '') + ' . ' + [].concat(b.pode_dizer || []).join(' . ');\nconst podeDesconto = /desconto|abatimento/i.test(ordem) && !/(n[aã]o|nada\\s+de|sem|nunca)(?![\\p{L}])[^.;,\\n]{0,40}(desconto|abatimento)/iu.test(ordem);\n// O pedido de desconto: a palavra, ou um pedido para melhorar ou baixar o preço. \"Qual o melhor preço?\" é a pergunta do preço.\nconst DESCONTO = /desconto|abatimento|melhorar\\s+(o\\s+|esse\\s+|este\\s+|um\\s+pouco\\s+(o\\s+|esse\\s+)?)?(pre[cç]o|valor)|baixar\\s+(um\\s+pouco\\s+)?(o\\s+|esse\\s+|este\\s+)?(pre[cç]o|valor)|fazer\\s+(um\\s+)?(pre[cç]o|valor)\\s+melhor|(pre[cç]o|valor)\\s+melhor/i;\n// As frases e o espaço depois de cada uma: [frase, espaço, frase, espaço, ...].\nconst pedacos = t => String(t || '').split(/(?<=[.?!])(\\s+)/);\nconst frases = t => pedacos(t).filter((s, i) => i % 2 === 0).map(f => f.trim()).filter(f => f && !/^[.?!]+$/.test(f));\nconst palavrasDe = s => (String(s).match(/[\\p{L}\\p{N}]+/gu) || []).length;\nconst pergunta = f => /\\?\\s*$/.test(f);\nconst minhas = (c.conversa || []).filter(m => m && m.de === 'voce').map(m => String(m.texto || ''));\nconst jaPediuDesconto = minhas.some(t => frases(t).some(f => pergunta(f) && DESCONTO.test(f)));\nconst temPreco = ['proposta_recebida', 'quer_fechar'].includes(String((c.contato || {}).estado || '')) || /[0-9]/.test(String(x.r.preco || ''));\nconst ja = re => minhas.some(t => re.test(t));\nconst jaRetorno = ja(/obrigad[ao][,!.]?\\s+pelo\\s+retorno/i);\nconst jaAguardo = ja(/(fico|ficamos)\\s+(no\\s+)?aguard(o|ando)/i);\nconst ultimaMinha = minhas.length ? minhas[minhas.length - 1] : '';\nconst cap = s => s.replace(/^(\\p{Ll})/u, l => l.toUpperCase());\nconst RETORNO = /^obrigad[ao][,!.]?\\s+pelo\\s+retorno/i;\nconst PELO_ORCAMENTO = /^obrigad[ao][,!]?\\s+pel[oa]s?\\s+(or[cç]amento|valor(es)?|pre[cç]os?|proposta)/i;\nconst OK = /^(ok|t[aá]\\s+bom|combinado|certo|beleza|perfeito)(?![\\p{L}])/iu;\nlet primeira = true, mantidas = 0, primeiraPergunta = '';\nconst partes = String(x.r.resposta).split(/\\n\\s*\\n/).map(p => {\n  const ps = pedacos(p);\n  const fs = ps.filter((s, i) => i % 2 === 0);\n  let saida = '';\n  fs.forEach((f0, i) => {\n    let f = f0.trim();\n    if (!f) return;\n    const inicio = primeira; primeira = false;\n    const ultima = i === fs.length - 1;\n    // O começo até a vírgula sai, se o resto tem pelo menos duas palavras (a resposta à pessoa fica); senão, a frase\n    // sem pergunta sai inteira, e a pergunta sem vírgula fica como está.\n    const tirarComeco = re => {\n      const m = f.match(new RegExp(re.source + '[^,?]*,\\\\s*', 'i'));\n      if (m && palavrasDe(f.slice(m[0].length)) >= 2) f = cap(f.slice(m[0].length));\n      else if (!pergunta(f)) f = '';\n    };\n    if (jaRetorno && RETORNO.test(f)) tirarComeco(RETORNO);\n    if (f && orcamento && !temPreco && PELO_ORCAMENTO.test(f)) tirarComeco(PELO_ORCAMENTO);\n    if (f && jaAguardo && !pergunta(f) && /(fico|ficamos)\\s+(no\\s+)?aguard(o|ando)/i.test(f)) {\n      const ok = f.match(OK);\n      if (ok && /^[^,.!]*[,.!]?\\s*(fico|ficamos)\\s+(no\\s+)?aguard/i.test(f)) f = ok[0] + (ultima ? '' : '.');\n      else if (/^(fico|ficamos)\\s/i.test(f)) f = '';\n      else {\n        f = f.replace(/,?\\s*(e\\s+)?(fico|ficamos)\\s+(no\\s+)?aguard(o|ando)(?![\\p{L}])[^.!?]*/iu, '');\n        // O que sobrou sem ser uma frase (\"Certo, então.\") sai junto.\n        if (palavrasDe(f) < 3) f = '';\n      }\n    }\n    if (f && inicio && /^\\s*obrigad/i.test(ultimaMinha) && /^[Oo]brigad[ao]([.!]|,\\s*\\p{Lu}\\p{L}*[.!]?)?$/u.test(f)) f = '';\n    if (f && pergunta(f) && orcamento) {\n      if (DESCONTO.test(f) && (!podeDesconto || jaPediuDesconto)) f = '';\n      else if (mantidas === 0) { mantidas = 1; primeiraPergunta = f; }\n      else if (mantidas === 1 && primeiraPergunta.length <= 70 && f.length <= 70) mantidas = 2;\n      else f = '';\n    }\n    // A frase que ficou igual volta como estava, com o espaço (ou a quebra de linha) que vinha depois dela.\n    if (f) saida += (f === f0.trim() ? f0 : f) + (ps[2 * i + 1] || ' ');\n  });\n  return saida.trim();\n}).filter(p => /[\\p{L}\\p{N}]/u.test(p));\nreturn [{ json: { ...x, r: { ...x.r, resposta: partes.join('\\n\\n') } } }];\n"
+      }
     },
     {
       "id": "5f9b1a21-e83d-45e4-aa1c-778e1f16d9a6",
@@ -1210,6 +1210,8 @@
       "name": "Revisar a resposta (24)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1650,
         680
@@ -1315,9 +1317,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "6d89bb4a-8346-561f-9115-b7218e52e9c1",
@@ -1371,6 +1371,8 @@
       "name": "Avisar a retenção",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2310,
         580
@@ -1426,9 +1428,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "85f5635c-d04d-5ec0-b946-5c8715122bbb",
@@ -1616,13 +1616,6 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- A conferência de saída (trava 80, DEC-258): com o conhecimento da marca ligado, o valor em reais só da tabela, o\n-- link só do arquivo, nenhum marcador sobrando e nenhuma outra marca do Jean. Desligado, ok.\nSELECT ml.conferir_conhecimento_na_saida(NULLIF($1, '')::bigint, $2) AS s;",
-        "options": {
-          "queryReplacement": "={{ [ String((($('Ler o contexto').first().json || {}).c || {}).contato_id || ''), String(($json.r && $json.r.resposta) || '') ] }}"
-        }
-      },
       "id": "d7c2a3d1-43af-5f17-ad71-c7dab973ecd1",
       "name": "Conferir a saída",
       "type": "n8n-nodes-base.postgres",
@@ -1631,6 +1624,13 @@
         2420,
         1000
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A conferência de saída (trava 80, DEC-258): com o conhecimento da marca ligado, o valor em reais só da tabela, o\n-- link só do arquivo, nenhum marcador sobrando e nenhuma outra marca do Jean. Desligado, ok.\nSELECT ml.conferir_conhecimento_na_saida(NULLIF($1, '')::bigint, $2) AS s;",
+        "options": {
+          "queryReplacement": "={{ [ String((($('Ler o contexto').first().json || {}).c || {}).contato_id || ''), String(($json.r && $json.r.resposta) || '') ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -1639,9 +1639,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// O que a conferência de saída achou (trava 80, DEC-258): a resposta com um preço fora da tabela, um link que não é\n// o do arquivo, um marcador sobrando ou outra marca não sai, e o Jean é avisado com o motivo. Os campos e o estado da\n// resposta seguem gravados como antes; só o texto fica vazio.\nconst x = $('Fechar a revisão').first().json || {};\nconst s = ($input.first().json || {}).s || {};\nif (!x.r || typeof x.r !== 'object' || s.ok !== false) return [{ json: x }];\nconst lista = Array.isArray(s.problemas) ? s.problemas.filter(p => /^[a-z_]{1,30}$/.test(String(p))) : [];\nreturn [{ json: { ...x, r: { ...x.r, resposta: '' }, revisora: { ...(x.revisora || {}), ok: false, avisar: true },\n  saida: { ok: false, problemas: lista.join(' ') } } }];"
-      },
       "id": "41848fea-d69f-57e8-9b99-bb202ea1a99a",
       "name": "Segurar a saída",
       "type": "n8n-nodes-base.code",
@@ -1649,13 +1646,18 @@
       "position": [
         2640,
         1000
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O que a conferência de saída achou (trava 80, DEC-258): a resposta com um preço fora da tabela, um link que não é\n// o do arquivo, um marcador sobrando ou outra marca não sai, e o Jean é avisado com o motivo. Os campos e o estado da\n// resposta seguem gravados como antes; só o texto fica vazio.\nconst x = $('Fechar a revisão').first().json || {};\nconst s = ($input.first().json || {}).s || {};\nif (!x.r || typeof x.r !== 'object' || s.ok !== false) return [{ json: x }];\nconst lista = Array.isArray(s.problemas) ? s.problemas.filter(p => /^[a-z_]{1,30}$/.test(String(p))) : [];\nreturn [{ json: { ...x, r: { ...x.r, resposta: '' }, revisora: { ...(x.revisora || {}), ok: false, avisar: true },\n  saida: { ok: false, problemas: lista.join(' ') } } }];"
+      }
     },
     {
       "id": "3d0dd18f-70ce-5f89-a663-f025643751a1",
       "name": "Registrar a retida",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2310,
         420
@@ -1672,9 +1674,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     }
   ],
   "connections": {

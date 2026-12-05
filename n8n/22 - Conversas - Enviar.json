@@ -100,6 +100,7 @@
       "name": "Mandar pelo WhatsApp (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         1540,
         200
@@ -155,8 +156,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "922fdb90-d0c4-4c4f-992f-8dd4a6eeae02",
@@ -702,26 +702,26 @@
       }
     },
     {
+      "id": "3c108be2-43ca-4b91-971b-d9d474d8c5fc",
+      "name": "Ver se fiquei fora",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
+      "position": [
+        220,
+        -300
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Ficou 15 minutos ou mais sem rodar? Então ela esteve fora do ar, e o Jean é avisado (DEC-172).\nSELECT ml.ver_se_fiquei_fora() AS f;",
         "options": {}
       },
-      "id": "3c108be2-43ca-4b91-971b-d9d474d8c5fc",
-      "name": "Ver se fiquei fora",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        220,
-        -300
-      ],
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "745ead11-1443-4122-b91d-469f8430d8dd",
@@ -978,6 +978,7 @@
       "name": "Mandar o material (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         1540,
         0
@@ -1033,8 +1034,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "635b976e-c280-4c9c-acdc-c3e63d074930",
@@ -1075,6 +1075,7 @@
       "name": "Refazer os totais",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
       "position": [
         220,
         520
@@ -1089,8 +1090,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "275f5767-99b4-5478-90e6-2045d0ba826a",
