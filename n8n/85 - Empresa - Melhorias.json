@@ -1,0 +1,1027 @@
+{
+  "name": "85 - Empresa - Melhorias",
+  "active": true,
+  "nodes": [
+    {
+      "id": "887efb76-8f05-56bb-9363-00c5d91e3398",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -520
+      ],
+      "parameters": {
+        "width": 760,
+        "height": 560,
+        "content": "## As melhorias no GitHub (85)\n\nO que ela pede para melhorar vira Issue, e o PR de risco alto espera o ok do Jean (seção 3.13 de negocios.md, DEC-291, DEC-294; travas 29 e 86). Nada age com o geral.melhorias desligado.\n\n1. **Todo dia às 7h.** O banco junta os sinais que se repetem (ml.ver_melhorias) e devolve o texto pronto de cada Issue a criar ou a comentar (ml.melhorias_a_criar): o modelo fixo, só com códigos e números, nunca conversa. O 85 só leva ao GitHub.\n2. **De hora em hora.** Lê os PRs abertos com a etiqueta \"espera o Jean\"; o banco marca o que saiu da lista e, das 8h às 20h, pede o ok do Jean a um por vez (o 30 manda; o \"pode\" volta pelo 17). O ok vira a etiqueta \"ok do Jean\"; o \"não\", a etiqueta \"não do Jean\" (a rodada do PR 21 fecha o PR).\n\nO token (\"Token das melhorias (GitHub)\") só lê e escreve Issues e PRs deste repositório, sem Contents: não envia código nem dá Merge. O que impede o 85 de fechar ou editar um PR é a regra do regras_n8n.mjs: só GET e POST nos endereços fixos das Issues. Os endereços são fixos; o banco escreve o texto, e o que o GitHub devolve é só o número."
+      }
+    },
+    {
+      "id": "bb8395a9-3fbc-56cb-9c24-d9c99c4d0d6f",
+      "name": "Todo dia às 7h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "23c376e7-403a-52bc-8132-2a467d75baa7",
+      "name": "Ver as melhorias",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Junta os sinais que se repetem e abre o pedido (nada com o geral.melhorias desligado, DEC-291).\nSELECT ml.ver_melhorias() AS abertos;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "ad26f207-1ad3-562a-8083-ce23b8970bf0",
+      "name": "Ler o que criar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Até 10 Issues a criar ou a comentar, com o texto escrito pelo banco (trava 86).\nSELECT * FROM ml.melhorias_a_criar();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "2633ebbb-5cc7-5e58-80b1-c807f856b38d",
+      "name": "Criar ou comentar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d5de0106-592b-58ae-8c57-8511819f52a7",
+              "leftValue": "={{ $json.acao === 'criar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8e682523-327c-57ee-a2c8-7c572a333081",
+      "name": "Criar a Issue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/issues",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: $json.titulo, body: $json.corpo, labels: $json.etiquetas }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "yIb1bZ65Wjmh8pXP",
+          "name": "Token das melhorias (GitHub)"
+        }
+      }
+    },
+    {
+      "id": "a9d390fa-cd2c-5cc2-96db-249b04591d49",
+      "name": "Ver as Issues criadas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "// O número da Issue que o GitHub criou, pareado com o pedido (a ordem dos itens é a mesma). A que falhou fica para\n// amanhã: o pedido continua a criar.\nconst pedidos = $('Criar ou comentar?').all(0);\nreturn $input.all().map((it, i) => {\n  let num = 0;\n  try { num = Number(JSON.parse(String(it.json.data || '{}')).number) || 0; } catch (e) { num = 0; }\n  return { json: { id: pedidos[i] ? pedidos[i].json.id : null, issue: num } };\n}).filter(x => x.json.id && Number.isInteger(x.json.issue) && x.json.issue > 0);\n"
+      }
+    },
+    {
+      "id": "9ad467c9-4298-57dd-a294-776ffa36c9aa",
+      "name": "Guardar a Issue",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        -120
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O número da Issue no pedido e no registro técnico (DEC-291).\nSELECT ml.melhoria_criada($1::bigint, $2::integer) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, $json.issue ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "bd7ef379-116a-54c3-b9f8-8229346ca665",
+      "name": "Comentar na Issue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/issues/{{ $json.issue }}/comments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ body: $json.corpo }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "yIb1bZ65Wjmh8pXP",
+          "name": "Token das melhorias (GitHub)"
+        }
+      }
+    },
+    {
+      "id": "35728541-7e38-5699-a88a-39176ba52b47",
+      "name": "Ver os comentários",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        120
+      ],
+      "parameters": {
+        "jsCode": "// O comentário que entrou, pareado com o pedido. O que falhou volta amanhã.\nconst pedidos = $('Criar ou comentar?').all(1);\nreturn $input.all().map((it, i) => {\n  let ok = false;\n  try { ok = !it.json.error && Number(JSON.parse(String(it.json.data || '{}')).id) > 0; } catch (e) { ok = false; }\n  return { json: { id: pedidos[i] ? pedidos[i].json.id : null, ok } };\n}).filter(x => x.json.id && x.json.ok);\n"
+      }
+    },
+    {
+      "id": "bb881459-b680-588a-bdc2-9485dbc4fe38",
+      "name": "Guardar o comentário",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        120
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O comentário com a contagem nova saiu (DEC-291).\nSELECT ml.melhoria_comentada($1::bigint) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "96c20ebc-3104-5753-9807-d6e29ee80b1a",
+      "name": "De hora em hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        440
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d1c9b750-a3d1-5de2-9271-a6b11e66a84f",
+      "name": "Ligado?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        440
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Sem o geral.melhorias ligado, o 85 nem chama o GitHub.\nSELECT ml.touch_point_ligado('geral.melhorias') AS ligado;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "aa644418-e7d2-5e54-b4d7-adbe9a403b42",
+      "name": "Está ligado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "11b79ef0-6bc3-5450-a040-8573f48ceba6",
+              "leftValue": "={{ $json.ligado === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9cd6508e-03e3-5c94-b5df-31f6a89bdf4b",
+      "name": "Ler os PRs que esperam",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        360
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/issues",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "labels",
+              "value": "espera o Jean"
+            },
+            {
+              "name": "state",
+              "value": "open"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "yIb1bZ65Wjmh8pXP",
+          "name": "Token das melhorias (GitHub)"
+        }
+      }
+    },
+    {
+      "id": "62ba0910-486d-5f9e-940f-53f546a6923a",
+      "name": "Separar os PRs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// Só os PRs (a lista de Issues do GitHub traz os PRs com pull_request), com o número e o título. Se a leitura falhou,\n// vai \"null\", e o banco não tira nada da lista (DEC-294).\nconst r = $input.first().json;\nlet abertos = null;\nif (!r.error && typeof r.data === 'string') {\n  try {\n    const l = JSON.parse(r.data);\n    // 100 ou mais: a lista pode ter vindo pela metade (uma página só), e nada sai da lista.\n    if (Array.isArray(l) && l.length < 100) abertos = l.filter(x => x && x.pull_request && Number.isInteger(x.number) && x.number > 0)\n      .map(x => ({ pr: x.number, titulo: String(x.title || '').slice(0, 200) }));\n  } catch (e) { abertos = null; }\n}\nreturn [{ json: { abertos: JSON.stringify(abertos) } }];\n"
+      }
+    },
+    {
+      "id": "ae701b68-1cb6-5a1c-a232-47cd726b5deb",
+      "name": "Ver os PRs que esperam",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        360
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Marca o que saiu da lista e, das 8h às 20h, pede o ok do Jean a um PR (DEC-294, trava 29).\nSELECT ml.prs_que_esperam($1::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.abertos ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "0fcef287-f4c8-5764-9936-f5137aa4e5dc",
+      "name": "Tem o que perguntar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        360
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2977b384-201f-500d-b343-55d230d607c1",
+              "leftValue": "={{ !!($json.r && $json.r.ok === true && $json.r.texto) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "649879c8-81a5-50dd-90b7-13d9d50a7744",
+      "name": "Perguntar ao Jean (30)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1540,
+        360
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'ok_do_jean' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ $json.r.pr + ' ' + $json.r.titulo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "fefd29b3-8003-5712-9473-abfc764e540d",
+      "name": "Ler os oks a marcar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        660,
+        560
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Os PRs que o Jean liberou e ainda não têm a etiqueta \"ok do Jean\" (DEC-291).\nSELECT * FROM ml.oks_a_marcar();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "a2da8952-5e34-5f49-858e-adc168c6550b",
+      "name": "Marcar o ok",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        560
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/issues/{{ $json.pr }}/labels",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ labels: ['ok do Jean'] }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "yIb1bZ65Wjmh8pXP",
+          "name": "Token das melhorias (GitHub)"
+        }
+      }
+    },
+    {
+      "id": "11472bb4-945c-5338-b8e6-b3cbfa7d1acf",
+      "name": "Ver os oks marcados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// A etiqueta que entrou, pareada com o PR. A que falhou volta na próxima hora.\nconst prs = $('Ler os oks a marcar').all();\nreturn $input.all().map((it, i) => ({ json: { pr: prs[i] ? prs[i].json.pr : null, ok: !it.json.error && typeof it.json.data === 'string' } }))\n  .filter(x => x.json.pr && x.json.ok);\n"
+      }
+    },
+    {
+      "id": "64173709-4fb5-5d01-819b-1dfabc965681",
+      "name": "Guardar o ok marcado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        560
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.ok_marcado($1::integer) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pr ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "c0614107-7d00-591b-bd49-ec2d26ac8186",
+      "name": "Ler as recusas a marcar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        660,
+        760
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Os PRs que o Jean recusou e ainda não têm a etiqueta \"não do Jean\"; a rodada fecha o PR (DEC-294).\nSELECT * FROM ml.recusas_a_marcar();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "0de2ba84-ac89-52e3-b8f9-4f95542b4213",
+      "name": "Marcar o não",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        760
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/issues/{{ $json.pr }}/labels",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ labels: ['não do Jean'] }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "yIb1bZ65Wjmh8pXP",
+          "name": "Token das melhorias (GitHub)"
+        }
+      }
+    },
+    {
+      "id": "7138b419-9595-5fb7-a362-83dbe4d5440c",
+      "name": "Ver os nãos marcados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// A etiqueta que entrou, pareada com o PR. A que falhou volta na próxima hora.\nconst prs = $('Ler as recusas a marcar').all();\nreturn $input.all().map((it, i) => ({ json: { pr: prs[i] ? prs[i].json.pr : null, ok: !it.json.error && typeof it.json.data === 'string' } }))\n  .filter(x => x.json.pr && x.json.ok);\n"
+      }
+    },
+    {
+      "id": "87053452-f715-5ee7-aa40-0bb21a663b10",
+      "name": "Guardar o não marcado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        760
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.recusa_marcada($1::integer) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pr ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todo dia às 7h": {
+      "main": [
+        [
+          {
+            "node": "Ver as melhorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver as melhorias": {
+      "main": [
+        [
+          {
+            "node": "Ler o que criar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o que criar": {
+      "main": [
+        [
+          {
+            "node": "Criar ou comentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar ou comentar?": {
+      "main": [
+        [
+          {
+            "node": "Criar a Issue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Comentar na Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar a Issue": {
+      "main": [
+        [
+          {
+            "node": "Ver as Issues criadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver as Issues criadas": {
+      "main": [
+        [
+          {
+            "node": "Guardar a Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comentar na Issue": {
+      "main": [
+        [
+          {
+            "node": "Ver os comentários",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver os comentários": {
+      "main": [
+        [
+          {
+            "node": "Guardar o comentário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "De hora em hora": {
+      "main": [
+        [
+          {
+            "node": "Ligado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ligado?": {
+      "main": [
+        [
+          {
+            "node": "Está ligado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Está ligado?": {
+      "main": [
+        [
+          {
+            "node": "Ler os PRs que esperam",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler os oks a marcar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler as recusas a marcar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os PRs que esperam": {
+      "main": [
+        [
+          {
+            "node": "Separar os PRs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os PRs": {
+      "main": [
+        [
+          {
+            "node": "Ver os PRs que esperam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver os PRs que esperam": {
+      "main": [
+        [
+          {
+            "node": "Tem o que perguntar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem o que perguntar?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar ao Jean (30)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os oks a marcar": {
+      "main": [
+        [
+          {
+            "node": "Marcar o ok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar o ok": {
+      "main": [
+        [
+          {
+            "node": "Ver os oks marcados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver os oks marcados": {
+      "main": [
+        [
+          {
+            "node": "Guardar o ok marcado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as recusas a marcar": {
+      "main": [
+        [
+          {
+            "node": "Marcar o não",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar o não": {
+      "main": [
+        [
+          {
+            "node": "Ver os nãos marcados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver os nãos marcados": {
+      "main": [
+        [
+          {
+            "node": "Guardar o não marcado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

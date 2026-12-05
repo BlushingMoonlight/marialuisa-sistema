@@ -675,7 +675,37 @@ flowchart TD
 - O risco alto: a retida por preço, marcador, link, pagamento ou por se dizer humana, e toda escalada; o resto é baixo.
 - O "pode" do ok do Jean passa pela mesma ordem pendente das outras ordens dele, e o pedido nunca descarta uma ordem
   que o Jean deixou esperando.
-- O 85, com a credencial do token, entra no PR seguinte; até lá o `geral.melhorias` continua a construir.
+- O 85, com a credencial do token, entrou no PR seguinte (DEC-294, abaixo).
+
+**Como ficou no PR do 85 (DEC-294).** O 85 leva ao GitHub só o que o banco escreveu, e o "não" do Jean fica gravado:
+
+```mermaid
+flowchart TD
+  A[todo dia às 7h: ml.ver_melhorias e ml.melhorias_a_criar] --> B[o 85 cria a Issue ou comenta, com o token]
+  B --> C[ml.melhoria_criada ou ml.melhoria_comentada]
+  H[de hora em hora: o 85 lê os PRs abertos com a etiqueta espera o Jean] --> L{a leitura deu certo?}
+  L -- "não, ou 100 ou mais" --> N[nada muda]
+  L -- sim --> P[ml.prs_que_esperam: o que saiu da lista sai da espera; o que voltou, volta]
+  P --> Q{das 8h às 20h e um PR sem ok, sem não e não perguntado hoje?}
+  Q -- sim --> O[a ordem ok_do_jean e a pergunta ao Jean, pelo 30]
+  O --> J{o Jean responde}
+  J -- "pode em 15 minutos" --> K[o 17 grava o ok; o 85 põe a etiqueta ok do Jean]
+  J -- "não em 15 minutos, sem outro aviso no meio" --> X[o 17 grava a recusa; o 85 põe a etiqueta não do Jean; a rodada do PR 21 fecha o PR]
+  J -- "pode depois dos 15 minutos" --> V[o ok venceu: ela pergunta de novo amanhã]
+  J -- nada --> V
+  K --> S[o resumo do dia: você liberou, você não liberou, espera o seu ok]
+  X --> S
+```
+
+- O token só lê e escreve Issues e PRs deste repositório (Contents sem acesso): não envia código nem dá Merge. Ele
+  poderia fechar ou editar um PR; quem impede é o `regras_n8n.mjs`, que só deixa o 85 chamar os endereços fixos das
+  Issues, com GET e POST, e só nesses nós com o token.
+- O "não" não tem volta, então só vale nos 15 minutos e sem outro aviso dela no meio; fora disso, a ordem só é
+  descartada, e ela pergunta de novo amanhã.
+- Um PR por vez: enquanto a pergunta de um espera, o próximo espera a hora seguinte; uma ordem do Jean que espera o
+  "pode" nunca é descartada pela pergunta.
+- O `geral.melhorias` está construído e desligado; liga com "liga geral.melhorias" no WhatsApp (com o "pode") ou pelo
+  Projeto.
 
 ### 3.14 O programa de indicação do RXSync (DEC-249)
 

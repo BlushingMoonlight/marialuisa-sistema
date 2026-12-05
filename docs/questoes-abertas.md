@@ -11,26 +11,19 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-138**.
+Próximo número livre: **Q-139**.
 
 ## Em aberto
 
-### Q-137 — A Diretora propõe a meta de cada frente?
+### Q-138 — O protótipo 4 do painel de TV está aprovado?
 
-**De onde veio:** a DEC-289. Hoje o plano da Diretora traz uma meta só, que vale para todas as frentes quando o Jean
-aprova; o Jean já muda a de uma frente pelo "mudar verba e meta". Para a Diretora propor uma meta por frente, o esquema
-do plano e o manual dela (travado) mudam.
+**De onde veio:** a DEC-293. O Jean não aprovou o protótipo 3 e pediu ajustes finos na mesma linha: o 3D com mais
+acabamento, profundidade, luz e movimento suave, a interface menos colorida (cor só onde carrega sentido) e o layout
+verificado com rigor. O protótipo 4, a pesquisa, a medição e as fotos do antes e do depois de cada ajuste estão em
+[`docs/design/painel/`](design/painel/LEIA-ME.md); o link da prancheta, que mostra o movimento, é o mesmo do protótipo 3
+e vai na descrição do PR. O Jean manda a ideia dele depois de ver.
 
-**Sugestão:** sim, quando houver 4 semanas de dados de verdade (a revisão da DEC-222), num PR travado próprio.
-
-### Q-136 — O protótipo 3 do painel de TV está aprovado?
-
-**De onde veio:** a DEC-288. O Jean aprovou a direção do protótipo 2 e pediu só afinar o desenho: mais espaço entre os
-blocos, menos coisa disputando o olho e as informações numa grade, com a mesma hierarquia em todo o painel. O protótipo
-3, a pesquisa e as fotos do antes e do depois de cada ajuste estão em [`docs/design/painel/`](design/painel/LEIA-ME.md);
-o link da prancheta, que mostra o movimento, vai na descrição do PR.
-
-**Sugestão:** aprovar, ou dizer o que ainda afinar. Depois da aprovação vem a página no `marialuisa-painel`, com o mesmo
+**Sugestão:** aprovar, ou dizer o que ainda ajustar. Depois da aprovação vem a página no `marialuisa-painel`, com o mesmo
 desenho, ligada à leitura nova.
 
 ### Q-132 — Ligar o aviso de IA na primeira mensagem?
@@ -188,6 +181,8 @@ hora, num PR só de testes. A outra saída é o 23h59 valer como "até o fim do 
 - Q-133 → DEC-286 (o primeiro protótipo do painel não foi aprovado; veio o protótipo 2)
 - Q-134 → DEC-288 (a direção do protótipo 2 aprovada; o protótipo 3 só afina o desenho)
 - Q-135 → DEC-288 (uma meta por frente, com quem a pôs e quando)
+- Q-136 → DEC-293 (o protótipo 3 não aprovado; o protótipo 4 com ajustes finos na mesma linha)
+- Q-137 → DEC-292 (a Diretora propõe a meta de cada frente depois de 4 semanas de dados de verdade, num PR travado próprio)
 
 ## Fontes
 

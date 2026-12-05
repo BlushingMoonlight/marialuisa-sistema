@@ -105,13 +105,14 @@ teste de uma troca de modelo (o 80) não é passagem. As 4 operações só das p
 ### 3.3 A leitura nova
 
 A leitura nova está pronta e desligada (`sql/097`, teste 102, DEC-289); a página no `marialuisa-painel` vem depois de
-o Jean aprovar o protótipo 3 (Q-136, DEC-288):
+o Jean aprovar o protótipo 4 (Q-138, DEC-293):
 
 - **as passagens da seção 3.2**, todas no diário;
 - **a meta de cada frente, com quem a pôs e quando** (DEC-288): a amostra mínima e os resultados de cada frente, o
   Jean ou a Diretora e a data. O "mudar verba e meta" muda a de uma frente (com a `frente`) ou, sem ela, a de partida
-  (a da cerca) e a de todas; o "aprovar plano" põe a da Diretora em todas; a frente nova começa com a da cerca. A
-  Analista julga cada frente pela meta dela;
+  (a da cerca) e a de todas; o "aprovar plano" põe a da Diretora em todas (uma por frente depois de 4 semanas de dados
+  de verdade, num PR travado próprio, DEC-292); a frente nova começa com a da cerca. A Analista julga cada frente pela
+  meta dela;
 - **os resultados do negócio por frente** (DEC-207), contados sobre os contatos medidos desde a meta: a TV conta os
   contatos da frente a partir do `meta_em`, e a meta nova começa a conta do zero;
 - **a porta** devolvendo tudo o que as linhas 1 a 8 da tabela acima pedem: os passos da última hora e de cada 5
@@ -191,6 +192,5 @@ lê tabela nenhuma, e a entrada grava só nas 3 tabelas do painel (trava 94).
 
 ## Questões abertas para o Jean
 
-- Q-136: o Jean aprova o protótipo 3 do painel (`docs/design/painel/`)? Até a aprovação, a página não é construída
+- Q-138: o Jean aprova o protótipo 4 do painel (`docs/design/painel/`)? Até a aprovação, a página não é construída
   (ADR 0004).
-- Q-137: a Diretora propõe a meta de cada frente no plano? Hoje a meta do plano vale para todas.
