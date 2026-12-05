@@ -4,7 +4,24 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-268**.
+Próximo número livre: **DEC-269**.
+
+## DEC-268 — Os totais do painel de TV, do lado da Maria
+
+05/12/2026. Aplica o lado da Maria do PR 18 do plano (`docs/planos/maria-funcionaria.md`, seção 7.12;
+`docs/fluxo/negocios.md`, seção 3.12), no `sql/083`.
+
+- **A função `ml.totais_do_painel()`** devolve só números: por empresa (as marcas de teste e do Jean ficam de fora), o
+  dia de hoje do resumo (só as chaves de número, uma a uma), os leads dos últimos 30 dias por evento, as retomadas por como terminaram, as clínicas com caso aberto por
+  tipo, as reuniões dos últimos 30 e dos próximos 7 dias, quantos esperam o Jean e os pedidos de orçamento; e, por
+  função, os passos de hoje e os contatos diferentes, contados no diário de bordo. Nunca texto de conversa, nome nem número (trava 70).
+- **Quem lê:** só o usuário próprio do painel, o `ml_painel`, que ganha a leitura se já existir; nem o `ml_leitura`
+  nem o público leem. Até ele existir, ninguém de fora lê.
+
+Diferente do plano: o usuário `ml_painel` e o workflow de leitura do painel com o login (ADR 0009, item 6) entram com os
+PRs do painel (os PRs 9 e 10 da empresa de agentes, depois da pesquisa e do protótipo do ADR 0004), junto com a página
+no `marialuisa-painel`; este PR traz só a função. O PR que cria o usuário dá a ele o `CONNECT` no banco `ml` e roda de
+novo o `GRANT` daqui.
 
 ## DEC-267 — A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto
 
