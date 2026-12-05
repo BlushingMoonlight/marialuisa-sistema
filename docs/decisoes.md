@@ -18,6 +18,13 @@ resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa
   volta ao 21. A mensagem pedida fica parada pelo prazo; a vez da retomada já contou e não se repete (a próxima vez,
   se houver, segue o calendário).
 - **A mais nova sai normalmente**, também depois de uma pausa, porque não responde a nada.
+- **O Jean sabe quando importa:** a cobrança velha e a parte cuja primeira já saiu (meia mensagem) avisam como
+  "retida"; a pedida e a vez da retomada só saem da fila.
+- **A janela vale até o fim:** a marcada espera a janela e o horário do contato na hora de sair, também a quem já
+  escreveu. Antes, ela era tratada como resposta e, depois de uma pausa ou do número fora, podia sair à noite (trava 2,
+  DEC-026).
+- **A pedida e a cobrança não são resposta:** não saem da fila quando o 21 responde de novo ao contato nem quando a
+  resposta escrita antes de uma pausa é substituída. A vez da retomada sai, porque quem escreveu já foi respondido.
 - **A resposta comum não muda:** a velha continua voltando ao 21 uma vez (DEC-145), e o lembrete velho segue o
   caminho dele.
 

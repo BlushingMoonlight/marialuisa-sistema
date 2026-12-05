@@ -6,7 +6,12 @@
 --   - Na `ml.fila_para_enviar`, a marcada de mais de 24 horas sai da fila como `iniciativa_velha`, com as partes dela, e
 --     a mensagem pedida fica parada pelo prazo. Ela nunca vira "reescrever": antes, ela caía na resposta velha, e o 22
 --     chamava o 21, que podia responder de novo à última mensagem da pessoa. A que tem menos de 24 horas sai como antes,
---     também depois de uma pausa, porque não responde a nada.
+--     também depois de uma pausa, porque não responde a nada. A cobrança velha e a parte cuja primeira já saiu avisam
+--     o Jean (retida, como a resposta velha).
+--   - Na `ml.liberar_envio`, a marcada espera a janela e o horário do contato também a quem já escreveu: entrou na
+--     fila na janela, mas a pausa ou o número fora podem tê-la segurado até a noite.
+--   - A pedida e a cobrança não saem da fila quando o 21 responde de novo (`ml.tirar_respostas_na_fila`) nem quando a
+--     resposta escrita antes de uma pausa é substituída: não são resposta.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -24,6 +29,28 @@ $fn$;
 COMMENT ON FUNCTION ml.marcar_iniciativa(bigint, text) IS 'Marca a mensagem por iniciativa dela e as partes dela, logo depois de ir à fila (DEC-277).';
 REVOKE ALL ON FUNCTION ml.marcar_iniciativa(bigint, text) FROM PUBLIC;
 
+
+-- A mesma ml.tirar_respostas_na_fila do 046: o 21 que responde de novo não tira da fila a pedida nem a cobrança, que
+-- não são resposta e esperam a vez delas (DEC-277). A vez da retomada sai, como antes: quem escreveu para a retomada.
+CREATE OR REPLACE FUNCTION ml.tirar_respostas_na_fila(p_contato bigint)
+RETURNS integer
+LANGUAGE sql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  WITH t AS (
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida'
+    WHERE contato_id = p_contato AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND tipo = 'texto'
+      AND COALESCE(iniciativa, '') NOT IN ('pedida', 'cobranca')
+      -- A que está saindo agora (o "digitando...") não volta atrás.
+      AND (enviando_em IS NULL OR enviando_em < now() - interval '5 minutes')
+      -- Nem a parte de uma resposta cuja primeira já saiu: ela sai inteira.
+      AND NOT EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = ml.mensagens.parte_de
+                      AND (p.estado = 'enviada' OR p.enviando_em > now() - interval '5 minutes'))
+    RETURNING 1)
+  SELECT count(*)::int FROM t;
+$fn$;
+COMMENT ON FUNCTION ml.tirar_respostas_na_fila(bigint) IS 'Workflow 21: antes de responder de novo, a resposta dela que ainda não saiu sai da fila (substituida); a nova é escrita com a conversa inteira (DEC-173); a pedida e a cobrança ficam (DEC-277).';
+REVOKE ALL ON FUNCTION ml.tirar_respostas_na_fila(bigint) FROM PUBLIC;
 CREATE OR REPLACE FUNCTION ml.mensagens_pedidas_a_enfileirar()
 RETURNS integer
 LANGUAGE plpgsql
@@ -339,6 +366,11 @@ BEGIN
       WHERE (id = m.id OR parte_de = COALESCE(m.parte_de, m.id) OR id = m.parte_de) AND estado = 'na_fila';
       UPDATE ml.mensagens_pedidas SET estado = 'parada', motivo = 'prazo', acabou_em = now()
       WHERE mensagem_id = COALESCE(m.parte_de, m.id) AND estado = 'na_fila';
+      -- O Jean é avisado quando é a cobrança (o caso já fechou) ou a parte cuja primeira já saiu (meia mensagem).
+      IF m.iniciativa = 'cobranca'
+         OR (m.parte_de IS NOT NULL AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = m.parte_de AND p.estado = 'enviada')) THEN
+        RETURN QUERY SELECT m.id, 'retida'::text, NULL::text, NULL::text, 'iniciativa_velha'::text, k.missao_id, k.id, NULL::bigint;
+      END IF;
       CONTINUE;
     END IF;
     -- O retorno (DEC-182) não envelhece como a resposta: o de mais de 20 horas, ou escrito antes de a missão ser retomada,
@@ -375,7 +407,7 @@ BEGIN
                          AND y.lote_id IS NULL AND y.tipo = 'texto' AND y.criada_em >= v_retomada) THEN
           UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida'
           WHERE contato_id = m.contato_id AND estado = 'na_fila' AND direcao = 'saida' AND lote_id IS NULL AND tipo = 'texto'
-            AND criada_em < v_retomada
+            AND criada_em < v_retomada AND COALESCE(iniciativa, '') NOT IN ('pedida', 'cobranca')
             AND NOT EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.id = ml.mensagens.parte_de AND p.estado = 'enviada');
           CONTINUE;
         END IF;
@@ -466,3 +498,74 @@ $fn$;
 
 COMMENT ON FUNCTION ml.fila_para_enviar(integer, text[]) IS 'Workflow 22: o que sai agora, com as conferências; a parte 2 em diante só depois da anterior e de um intervalo de pessoa, e a mensagem de lote em balões, um por linha, com a resposta a quem escreveu no meio depois do último (DEC-271); o intervalo do ritmo conferido a cada minuto e a janela que acaba com aberturas na fila avisam o Jean (abertura_adiada, DEC-229); a missão que acabou com alguém sem a primeira mensagem avisa o Jean (sem_receber); a resposta velha volta ao 21 uma vez por contato, e o lembrete espera a janela até 7 dias (DEC-145, DEC-176, DEC-195); a resposta da IA espera o tempo de pessoa (DEC-173). O retorno velho só sai da fila (DEC-182). A mensagem por iniciativa dela, velha, só sai da fila, sem reescrever (DEC-277).';
 REVOKE ALL ON FUNCTION ml.fila_para_enviar(integer, text[]) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.liberar_envio(p_mensagem bigint)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  g ml.estado_geral;
+  m ml.mensagens;
+  k ml.contatos;
+  mi ml.missoes;
+  l ml.lotes;
+  v_descartar text;
+BEGIN
+  SELECT * INTO g FROM ml.estado_geral WHERE id;
+  SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem FOR UPDATE;
+  IF NOT FOUND OR m.estado <> 'na_fila' OR m.direcao <> 'saida' THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'nao_esta_na_fila'); END IF;
+  IF g.parado THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'parar_tudo'); END IF;              -- trava 13
+  IF NOT g.numero_no_ar THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'numero_fora'); END IF;   -- trava 12
+  IF EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = m.numero_hmac) THEN v_descartar := 'bloqueado';      -- trava 1
+  ELSIF EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = m.numero_hmac) THEN v_descartar := 'nao_responder'; -- trava 28
+  ELSIF m.contato_id IS NULL THEN v_descartar := 'sem_contato';
+  END IF;
+  IF v_descartar IS NULL THEN
+    SELECT * INTO k FROM ml.contatos WHERE id = m.contato_id;
+    SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
+    IF m.lote_id IS NOT NULL THEN SELECT * INTO l FROM ml.lotes WHERE id = m.lote_id; END IF;
+    IF k.estado = 'saiu' THEN v_descartar := 'saiu';
+    ELSIF l.recusado THEN v_descartar := 'lote_recusado';
+    ELSIF mi.estado = 'encerrada' AND COALESCE(l.tipo, '') <> 'agradecimento' AND NOT m.depois_da_missao THEN v_descartar := 'missao_encerrada';
+    END IF;
+  END IF;
+  IF v_descartar IS NOT NULL THEN
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = v_descartar WHERE id = m.id;
+    RETURN jsonb_build_object('liberar', false, 'motivo', v_descartar);
+  END IF;
+  -- Fica na fila (trava 7, a pausa e o horário).
+  IF m.lote_id IS NOT NULL AND NOT l.liberado THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'lote_nao_liberado'); END IF;
+  -- Só o agradecimento e a resposta a quem voltou depois da missão (DEC-178) chegam aqui com a missão encerrada; a
+  -- resposta depois da missão não espera a missão (ela já acabou, ou o contato saiu dela), menos a pausa.
+  -- A missão pausada segura também a resposta a quem saiu dela como "não atende".
+  IF mi.estado = 'encerrada' OR (m.depois_da_missao AND mi.estado <> 'pausada') THEN NULL;
+  -- O recado do Jean sai com a missão pausada ou com o parecer pronto (DEC-097); na que ainda espera a aprovação do
+  -- primeiro lote, espera com ela, para não chegar antes da primeira mensagem.
+  -- O agradecimento também (o do "esquecer", DEC-145).
+  ELSIF mi.estado <> 'em_andamento' AND NOT (COALESCE(l.tipo, '') IN ('recado', 'agradecimento') AND mi.estado IN ('pausada', 'parecer_pronto')) THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'missao_' || mi.estado);
+  END IF;
+  -- A janela e o horário limitam só a iniciativa dela; a resposta a quem escreveu e a ordem do Jean (o recado, o
+  -- agradecimento) saem na hora (DEC-093, DEC-097).
+  -- A parte 2 ou 3 de uma mensagem cuja primeira já saiu (a abertura em duas, a resposta separada) continua o que
+  -- começou: não espera de novo a janela nem o ritmo (DEC-195).
+  -- A mensagem por iniciativa dela (a pedida, a cobrança, a vez da retomada) espera a janela, mesmo a quem já escreveu
+  -- (DEC-277): ela entrou na fila na janela, mas a pausa ou o número fora podem tê-la segurado até a noite.
+  IF (m.iniciativa IS NOT NULL OR NOT ml.sai_na_hora(m.id)) AND NOT ml.continua_parte(m.id)
+     AND (NOT ml.dentro_da_janela(mi.janela, now()) OR NOT ml.dentro_da_janela(k.horario_atendimento, now())) THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'fora_do_horario');                                       -- trava 2
+  END IF;
+  -- O ritmo da prospecção, o que o Jean mandou no briefing (trava 30, DEC-101): só a iniciativa dela.
+  IF mi.papel = 'prospeccao' AND NOT ml.sai_na_hora(m.id) AND NOT ml.continua_parte(m.id) THEN
+    v_descartar := ml.ritmo_segura(mi.id);
+    -- O retorno (DEC-182) segue o ritmo (o por dia e o intervalo), mas o "parar em" do ritmo só para as aberturas: o
+    -- acompanhamento de quem se interessou precisa chegar a um fim (DEC-184).
+    IF v_descartar = 'ritmo_parou' AND m.retorno THEN v_descartar := NULL; END IF;
+    IF v_descartar IS NOT NULL THEN RETURN jsonb_build_object('liberar', false, 'motivo', v_descartar); END IF;
+  END IF;
+  RETURN jsonb_build_object('liberar', true, 'motivo', NULL);
+END
+$fn$;
+COMMENT ON FUNCTION ml.liberar_envio(bigint) IS 'As travas na hora de enviar: o parar tudo, o número, o bloqueio, a lista do não responder, o lote, a missão, a janela e o horário (menos para a resposta, a ordem do Jean e a parte que continua uma mensagem) e o ritmo da prospecção (o retorno também, menos o parar em) (DEC-093, DEC-097, DEC-101, DEC-178, DEC-182, DEC-195); a iniciativa marcada espera a janela também a quem já escreveu (DEC-277).';
+REVOKE ALL ON FUNCTION ml.liberar_envio(bigint) FROM PUBLIC;

@@ -1,11 +1,12 @@
 -- Teste: a mensagem por iniciativa dela que ficou velha na fila (sql/089, DEC-277). A mensagem pedida, a cobrança e a
 -- vez da retomada vão marcadas; a marcada de mais de 24 horas só sai da fila, com as partes, e nunca volta ao 21 para
 -- responder de novo à última mensagem da pessoa; a mensagem pedida fica parada pelo prazo; a mais nova sai, também
--- depois de uma pausa; a resposta comum continua voltando ao 21. Dados inventados.
+-- depois de uma pausa, mas só na janela; a cobrança velha avisa o Jean; o 21 que responde de novo poupa a pedida e a
+-- cobrança; a resposta comum continua voltando ao 21, sem levar a marcada. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; mp bigint; k bigint; k3 bigint; k4 bigint; p bigint; v bigint; f record;
+  r jsonb; rt bigint; mp bigint; k bigint; k3 bigint; k4 bigint; p bigint; v bigint; f record;
   chave_rx text := encode(sha256(convert_to('chave-inventada-do-rxsync-94', 'UTF8')), 'hex');
   tel text := '5511934' || '560' || '941'; tel3 text := '5511934' || '560' || '943'; tel4 text := '5511934' || '560' || '944';
   h text := encode(sha256('velha94a'::bytea), 'hex'); h3 text := encode(sha256('velha94c'::bytea), 'hex');
@@ -46,7 +47,7 @@ BEGIN
   SELECT id, mensagem_id INTO p, v FROM ml.mensagens_pedidas WHERE contato_id = k;
   ASSERT v IS NOT NULL AND (SELECT iniciativa FROM ml.mensagens WHERE id = v) = 'pedida', 'a pedida não foi marcada';
 
-  -- 2. Mais de 24 horas na fila (a missão pausada): só sai da fila; o 21 não é chamado; o pedido para pelo prazo.
+  -- 2. Mais de 24 horas na fila (como depois de uma pausa longa): só sai da fila; o 21 não é chamado; o pedido para pelo prazo.
   UPDATE ml.mensagens SET criada_em = now() - interval '25 hours', sai_depois_de = NULL WHERE id = v;
   FOR f IN SELECT * FROM ml.fila_para_enviar(10, ARRAY['', '']) LOOP
     ASSERT f.contato_id IS DISTINCT FROM k, 'a pedida velha voltou ao 21 ou saiu: ' || f.acao;
@@ -80,7 +81,45 @@ BEGIN
   END LOOP;
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE (id = v OR parte_de = v) AND estado = 'descartada' AND motivo = 'iniciativa_velha') = 2, 'as partes ficaram';
 
-  -- 6. Quem marca: a cobrança no 61 e a vez da retomada no 21.
+  -- 6. A janela fechada segura a marcada de menos de 24 horas, mesmo a quem já escreveu (DEC-277); a resposta comum sai.
+  v := ml.enfileirar_resposta(k3, 'Um aviso inventado na janela.', 'texto');
+  PERFORM ml.marcar_iniciativa(v, 'pedida');
+  UPDATE ml.mensagens SET criada_em = now() - interval '2 hours', sai_depois_de = NULL WHERE id = v;
+  UPDATE ml.mensagens SET estado = 'descartada' WHERE contato_id = k3 AND estado = 'na_fila' AND id <> v;
+  UPDATE ml.missoes SET janela = jsonb_build_object('faixas', jsonb_build_array(jsonb_build_object('dias',
+    jsonb_build_array((extract(isodow FROM now() AT TIME ZONE 'America/Sao_Paulo')::int % 7) + 1), 'inicio', '08:00', 'fim', '19:00')))
+  WHERE id = mp;
+  ASSERT NOT ml.dentro_da_janela((SELECT janela FROM ml.missoes WHERE id = mp), now()), 'a janela do teste inclui agora';
+  ASSERT (ml.liberar_envio(v)->>'motivo') = 'fora_do_horario', 'a marcada saiu fora da janela';
+  UPDATE ml.mensagens SET iniciativa = NULL WHERE id = v;
+  ASSERT (ml.liberar_envio(v)->>'liberar')::boolean, 'a resposta comum esperou a janela';
+  UPDATE ml.mensagens SET iniciativa = 'pedida' WHERE id = v;
+  UPDATE ml.missoes SET janela = NULL WHERE id = mp;
+
+  -- 7. A resposta velha e a marcada do mesmo contato: a velha volta ao 21, e a marcada (menos de 24 horas) fica na fila.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado, criada_em)
+  VALUES (k3, h3, 'saida', 'texto', 'Outra resposta inventada.', 'na_fila', now() - interval '26 hours');
+  SELECT * INTO f FROM ml.fila_para_enviar(10, ARRAY['', '']) x WHERE x.contato_id = k3 LIMIT 1;
+  ASSERT f.acao = 'reescrever', 'a resposta velha com a marcada: ' || COALESCE(f.acao, '(nada)');
+  ASSERT (SELECT estado FROM ml.mensagens WHERE id = v) IN ('na_fila', 'enviada'), 'o descarte em massa levou a marcada';
+
+  -- 8. O 21 que responde de novo tira da fila a vez da retomada, mas não a pedida nem a cobrança.
+  UPDATE ml.mensagens SET estado = 'descartada' WHERE contato_id = k4 AND estado = 'na_fila';
+  v := ml.enfileirar_resposta(k4, 'Uma pedida inventada.', 'texto'); PERFORM ml.marcar_iniciativa(v, 'pedida');
+  p := ml.enfileirar_resposta(k4, 'Uma cobrança inventada.', 'texto'); PERFORM ml.marcar_iniciativa(p, 'cobranca');
+  rt := ml.enfileirar_resposta(k4, 'Uma retomada inventada.', 'texto'); PERFORM ml.marcar_iniciativa(rt, 'retomada');
+  PERFORM ml.tirar_respostas_na_fila(k4);
+  ASSERT (SELECT estado FROM ml.mensagens WHERE id = v) = 'na_fila' AND (SELECT estado FROM ml.mensagens WHERE id = p) = 'na_fila',
+         'o 21 tirou a pedida ou a cobrança';
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'substituida' FROM ml.mensagens WHERE id = rt), 'o 21 não tirou a retomada';
+
+  -- 9. A cobrança velha avisa o Jean (retida); a pedida velha não.
+  UPDATE ml.mensagens SET criada_em = now() - interval '25 hours', sai_depois_de = NULL WHERE id IN (v, p);
+  ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, ARRAY['', '']) x WHERE x.mensagem_id = p AND x.acao = 'retida' AND x.motivo = 'iniciativa_velha'),
+         'a cobrança velha não avisou';
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'iniciativa_velha' FROM ml.mensagens WHERE id = v), 'a pedida velha ficou';
+
+  -- 10. Quem marca: a cobrança no 61 e a vez da retomada no 21.
   ASSERT pg_get_functiondef('ml.retomadas_a_fazer(integer)'::regprocedure) LIKE '%marcar_iniciativa(v_fila, ''cobranca'')%', 'a cobrança não marca';
   ASSERT pg_get_functiondef('ml.gravar_retomada(bigint, text)'::regprocedure) LIKE '%marcar_iniciativa(v_fila, ''retomada'')%', 'a retomada não marca';
 END
