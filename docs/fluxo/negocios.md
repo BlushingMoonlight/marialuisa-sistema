@@ -650,6 +650,32 @@ flowchart TD
 - **A etiqueta "ok do Jean" só sai pela ordem pendente** vinda do número do Jean, com o "pode" em 15 minutos (trava 29);
   a rodada confere o "pode" gravado no banco dela, não só a etiqueta.
 
+**Como ficou no PR 20 (DEC-291).** O banco faz o pedido e o texto, e o 85 só leva ao GitHub:
+
+```mermaid
+flowchart TD
+  A[uma vez por dia: ml.ver_melhorias] --> B{o sinal se repetiu?}
+  B -- "retida pelo mesmo motivo 3 vezes em 7 dias na marca" --> P[pedido em ml.melhorias: marca, código, contagem]
+  B -- "escalada pelo mesmo tipo 3 vezes em 7 dias na marca, sem o interessado quente" --> P
+  B -- "técnico aberto há um dia ou com 3 avisos" --> P
+  P --> T[ml.texto_da_melhoria: o modelo fixo e as etiquetas]
+  T --> W[o 85 cria a Issue ou comenta a contagem nova, com o token]
+  W --> V[ml.melhoria_criada: o número da Issue, também no registro técnico]
+  R[o 85 vê um PR de risco alto que espera o Jean] --> O[ml.pedir_ok_do_jean: a ordem ok_do_jean, uma vez por dia]
+  O --> J{o Jean diz pode em 15 minutos?}
+  J -- sim --> K[o 17: ml.dar_ok_do_jean grava o ok]
+  K --> E[o 85 põe a etiqueta ok do Jean]
+  J -- não --> X[o PR espera; ela pergunta de novo amanhã]
+  V --> S[o resumo do dia: pedi, anotei, você liberou, espera o seu ok]
+  K --> S
+```
+
+- O pedido nunca leva texto de conversa, nome nem número: a marca, o código do assunto (o motivo da retida, o tipo da
+  escalada ou a chave do registro técnico) e a contagem. A marca de teste não conta.
+- O "pode" do ok do Jean passa pela mesma ordem pendente das outras ordens dele, e o pedido nunca descarta uma ordem
+  que o Jean deixou esperando.
+- O 85, com a credencial do token, entra no PR seguinte; até lá o `geral.melhorias` continua a construir.
+
 ### 3.14 O programa de indicação do RXSync (DEC-249)
 
 A decisão do Jean:

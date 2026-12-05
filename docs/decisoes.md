@@ -4,7 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-291**.
+Próximo número livre: **DEC-292**.
+
+## DEC-291 — As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20)
+
+05/12/2026. Pedido do orquestrador, na ordem da DEC-288 (o item c): o PR 20 da fase 6 do plano
+([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)). O fluxo é o da seção 3.13 de
+[`docs/fluxo/negocios.md`](fluxo/negocios.md); o código, no `sql/099`, no 17, no 30 e no teste 104. O token do GitHub
+ainda não existe, então o PR sai em duas partes, como a reserva da troca de número (DEC-261): esta, com tudo o que não
+fala com o GitHub, e a seguinte, com o workflow 85 ("85 - Empresa - Melhorias") e a credencial, quando o Jean criar o
+token. Até lá o `geral.melhorias` continua a construir, e nada daqui age.
+
+- **O que ela vê (trava 86):** uma vez por dia, a resposta que a conferência segurou pelo mesmo motivo 3 vezes em 7
+  dias na mesma marca, a parada da Supervisora pelo mesmo tipo 3 vezes em 7 dias na mesma marca (o interessado quente
+  fica de fora, porque é bom sinal) e o problema técnico aberto há um dia ou com 3 avisos viram um pedido
+  (`ml.melhorias`), um por sinal aberto. A marca de teste não conta. O pedido guarda só a marca, o código do assunto e
+  a contagem; nunca texto de conversa, nome nem número. O que some por 7 dias, e o técnico resolvido, fecha; a linha
+  fechada sai depois de 90 dias.
+- **O texto da Issue:** o banco escreve o título e o corpo no modelo fixo (o que eu vi, a prova, o que proponho, o
+  risco), em primeira pessoa, com a nota de que é um fato a conferir, nunca uma ordem; e as etiquetas ("pedido da Maria"
+  ou "registro técnico", e "risco alto" ou "risco baixo"). O sinal que cresce depois da Issue vira um comentário com a
+  contagem nova. A Issue do técnico fica também no registro técnico (a coluna que esperava o token, DEC-259).
+- **O risco:** alto para a retida por preço, marcador, link ou pagamento e para toda escalada (a resposta delas mexe
+  nos manuais dos papéis, que são travados); baixo para o resto (o tom, o nome, a data e o conserto técnico).
+- **O ok do Jean (trava 29):** o PR de risco alto da rodada que espera o Jean vira a ordem `ok_do_jean`, com o texto
+  "Abri o PR N (o título). É de risco alto, então espera você. Posso seguir?", que espera o "pode" do número do Jean em
+  15 minutos, uma vez por dia por PR, e nunca por cima de uma ordem do Jean que já espera. O "pode" grava o ok no banco
+  (`ml.melhorias_prs`), e a rodada do PR 21 confere ali, não só na etiqueta "ok do Jean", que o 85 põe depois.
+- **O resumo do dia:** com o `geral.melhorias` ligado, o resumo leva uma linha em primeira pessoa: "Nas minhas
+  melhorias, pedi …, anotei …, você liberou …, o PR N espera o seu ok", só com números.
 
 ## DEC-290 — O nome e a data conferidos na saída (trava 80)
 
