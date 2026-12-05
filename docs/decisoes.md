@@ -4,7 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-287**.
+Próximo número livre: **DEC-288**.
+
+## DEC-287 — O chat do site do RXSync: a vez que falhou volta, e a dúvida que ela não sabia fica
+
+05/12/2026. Pedido do orquestrador: a fila que falta para a Maria ficar completa, no "ficou para depois" da DEC-284.
+No fluxo da seção 3.3 de [`docs/fluxo/negocios.md`](fluxo/negocios.md), com o `sql/096`. Só do lado da Maria: o
+RXSync não muda, e o `rxsync.chat` continua desligado até o Jean ligar.
+
+- **A vez que falhou volta:** se o 21 falha (a IA fora, o tempo acabou, a resposta longa demais), nada entra na fila e
+  a dúvida fica na vez. Dez minutos depois, a `ml.chats_a_fazer` reabre a vez e o 93 chama o 21 de novo. São até 2
+  voltas, dentro do mesmo 1 dia da pergunta, e a resposta pede desculpa pela demora.
+- **A vez volta** só com as conferências da saída (o contato ativo e sem pausa, a missão em andamento, sem bloqueio nem
+  lista do não), com a mesma trava da abertura de uma vez. Ela não volta com a resposta da pessoa no WhatsApp, com
+  outra vez do site dela aberta, com um chat mais novo dela (olhando o número na marca), com o `rxsync.chat` desligado,
+  com algo já saído com a hora do pedido ou com o "parar tudo".
+- **A resposta entra uma vez só:** se um 21 atrasado e a volta gravam a mesma vez, o segundo recebe `ja_saiu` e nada
+  entra de novo.
+- **Cada falha continua avisando o Jean** (a falha do 93, que vai ao 01); a volta não manda outro aviso.
+- **A dúvida que ela não sabia fica:** quando ela marca o `precisa_do_jean`, sai a apresentação fixa, e a dúvida fica
+  na vez por até 7 dias. Quando a pessoa responde no WhatsApp, o 21, no modo de sempre, recebe a dúvida
+  (`ml.duvida_do_chat`) no mesmo bloco de texto de terceiro (trava 23) e a regra de usá-la só para entender o assunto:
+  - se a conversa já trouxe a resposta, segue a conversa;
+  - se não trouxe e a resposta está no conhecimento ou no manual, responde;
+  - se não está, segue a pergunta que ela não sabe, sem inventar e sem se apresentar de novo.
+- **Sem isso,** a apresentação fixa não diz qual era a dúvida, e a Maria não saberia do que a pessoa fala.
+- **A dúvida guardada o mínimo:** quando ela respondeu, a dúvida sai na hora, como antes (a resposta já está na
+  conversa). Quando ela não sabia, a dúvida sai em 7 dias, ou antes:
+  - quando nada saiu no prazo de 1 dia (a apresentação descartada conta como nada; descartada, ela já não vai ao 21);
+  - quando a vez para;
+  - quando a pessoa sai, é esquecida, apagada, bloqueada ou entra na lista do não.
+
+Completa a DEC-284 (a dúvida "sai quando a vez acaba" passa a ter essa exceção).
 
 ## DEC-286 — O painel de TV: o protótipo 2, em 3D, com o fluxo ao vivo e os gráficos
 
@@ -93,7 +124,8 @@ no fluxo da seção 3.3 de `docs/fluxo/negocios.md`. O envelope é o que o RXSyn
   dúvida pelo aviso do lead novo.
 - **A qualquer hora, em cerca de 1 minuto:** a vez sai pela `ml.chats_a_fazer`, que o 93 chama a cada minuto, no
   último ramo (depois dos eventos e do lead novo, para um erro nele não derrubar o aviso do lead), e não pelo 61, que
-  roda de meia em meia hora. Se o 21 falhar, a falha do 93 vai ao 01 e avisa o Jean; a vez é uma só. Ela não olha a
+  roda de meia em meia hora. Se o 21 falhar, a falha do 93 vai ao 01 e avisa o Jean; a vez é uma só (completada pela
+  DEC-287: ela volta até 2 vezes). Ela não olha a
   janela da missão nem o horário do contato, porque foi a pessoa que chamou (a exceção da trava 2). O 21 escreve no
   modo "retomada", com a regra do chat.
 - **A resposta não é iniciativa:** a coluna `ml.mensagens.chamada_em` guarda a hora do pedido, e a `ml.sai_na_hora`
@@ -112,7 +144,7 @@ no fluxo da seção 3.3 de `docs/fluxo/negocios.md`. O envelope é o que o RXSyn
   pelo aviso do lead novo.
 - **A dúvida guardada o mínimo:** só no `detalhe` da vez, limpa (sem e-mail nem número longo, até 1.000 letras), e sai
   dele quando a vez acaba (na gravação; e, na vez que parou, pela `ml.chats_a_fazer`). Depois, fica só o que a Maria
-  respondeu na conversa.
+  respondeu na conversa (completada pela DEC-287: quando ela não sabe, a dúvida fica até 7 dias).
 - **O que segura:** o "parar tudo", o número fora, o `rxsync.chat` desligado (e o `rxsync.tudo`), o bloqueio, a lista
   do não, a pausa do contato e algo dele na fila (travas 1, 12, 13, 28 e 87). O 61 continua parando a vez que deve
   parar (a resposta, o "pare", o prazo, o touch point desligado), mas não escreve nem avisa a do chat.
