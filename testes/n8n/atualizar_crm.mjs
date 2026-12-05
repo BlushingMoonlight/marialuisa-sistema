@@ -89,7 +89,7 @@ caso('o 60: só anota, pela função do banco; o nome volta marcado', () => {
 caso('o 60: "Available in MCP" vale (o 11º comando); fora da lista, não', () => {
   assert.equal(w60.settings.availableInMCP, true); assert.equal(w60.settings.callerPolicy, 'workflowsFromSameOwner');
   assert.equal(w60.settings.saveDataSuccessExecution, 'none'); assert.equal(w60.settings.errorWorkflow, 'nome:01 - Sistema - Falhas');
-  assert.ok(!('id' in w60));
+  assert.ok(!('id' in w60) || /^[A-Za-z0-9]{16}$/.test(w60.id), 'o id do 60 é o do n8n (a cópia diária o grava)');
   assert.deepEqual(perigos(w60).filter(x => /Available in MCP/.test(x)), []);
   assert.ok(perigos({ ...w60, name: '62 - CRM - Outro' }).some(x => /Available in MCP/.test(x)));
 });
