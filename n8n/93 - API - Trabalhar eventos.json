@@ -14,8 +14,8 @@
       ],
       "parameters": {
         "width": 560,
-        "height": 700,
-        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato, fora a mensagem pedida (abaixo); só o aviso ao Jean pelo 30.\n\nO pedido de orçamento da AVX (`orcamento.pedido`, DEC-267), com o `avx.orcamento_fornecedores` ligado: guardado com os itens limpos em `ml.pedidos_de_orcamento` (30 dias) e avisado ao Jean pelo 30 (\"Separar os avisos\" e \"Avisar o Jean\"); a lista fica na \"Ler estado\".\n\nA mensagem que o negócio pede (`mensagem.pedido`, DEC-274, trava 92), com o `<marca>.mensagem_pedido` ligado: guardada com o nome do modelo, só para quem já conversa com ela na marca; no fim de cada minuto, a `ml.mensagens_pedidas_a_enfileirar` põe na fila o que pode sair na janela, só com o texto do modelo do arquivo oficial, e o 22 manda.\n\nO lead novo (DEC-272, trava 91), sempre ligado: no ramo de baixo, que roda depois dos eventos (um erro nele não segura o `pessoa.esquecer`), a `ml.leads_para_avisar` devolve os leads de qualquer entrada (o cadastro, o pedido de demonstração, o mini teste, o chat, o formulário da AVX, o WhatsApp e a indicação), reservados por 10 minutos, e cada um vai ao Jean pelo 30 na hora (\"Separar os leads\" e \"Avisar o Jean do lead\"). Só depois de o 30 avisar todos, \"Confirmar os leads avisados\" tira os dados da pessoa da fila (`ml.leads_avisados`); se o 30 falhar, nada se perde: os leads voltam em 10 minutos (até 5 vezes, e a falha do 93 avisa o Jean). Se o ramo de cima falhar, os leads esperam o minuto seguinte, sem perder nada."
+        "height": 820,
+        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato, fora a mensagem pedida (abaixo); só o aviso ao Jean pelo 30.\n\nO pedido de orçamento da AVX (`orcamento.pedido`, DEC-267), com o `avx.orcamento_fornecedores` ligado: guardado com os itens limpos em `ml.pedidos_de_orcamento` (30 dias) e avisado ao Jean pelo 30 (\"Separar os avisos\" e \"Avisar o Jean\"); a lista fica na \"Ler estado\".\n\nA mensagem que o negócio pede (`mensagem.pedido`, DEC-274, trava 92), com o `<marca>.mensagem_pedido` ligado: guardada com o nome do modelo, só para quem já conversa com ela na marca; no fim de cada minuto, a `ml.mensagens_pedidas_a_enfileirar` põe na fila o que pode sair na janela, só com o texto do modelo do arquivo oficial, e o 22 manda.\n\nO chat do site do RXSync (`chat.iniciado`, DEC-284), com o `rxsync.chat` ligado: o evento abre a vez do chat (a dúvida fica só nela) e, no último ramo, que roda depois dos eventos e do lead novo (um erro nele não derruba o aviso do lead), \"Quais chats\" (`ml.chats_a_fazer`) traz a vez que sai agora, a qualquer hora, porque foi a pessoa que chamou; \"Responder o chat (21)\" escreve no modo \"retomada\", e a resposta vai à fila sem a marca de iniciativa. Sem aviso ao Jean aqui: o lead novo já avisa, com a dúvida. Se o 21 falhar, a falha do 93 vai ao 01, com o nó, e avisa o Jean, que tem a dúvida pelo aviso do lead novo (a vez do chat não volta: é uma só).\n\nO lead novo (DEC-272, trava 91), sempre ligado: no ramo de baixo, que roda depois dos eventos (um erro nele não segura o `pessoa.esquecer`), a `ml.leads_para_avisar` devolve os leads de qualquer entrada (o cadastro, o pedido de demonstração, o mini teste, o chat, o formulário da AVX, o WhatsApp e a indicação), reservados por 10 minutos, e cada um vai ao Jean pelo 30 na hora (\"Separar os leads\" e \"Avisar o Jean do lead\"). Só depois de o 30 avisar todos, \"Confirmar os leads avisados\" tira os dados da pessoa da fila (`ml.leads_avisados`); se o 30 falhar, nada se perde: os leads voltam em 10 minutos (até 5 vezes, e a falha do 93 avisa o Jean). Se o ramo de cima falhar, os leads esperam o minuto seguinte, sem perder nada."
       }
     },
     {
@@ -253,6 +253,153 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "id": "4e40e459-240f-4a5a-8da5-7028bb7362f2",
+      "name": "Quais chats",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        480
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O chat do site do RXSync (DEC-284): a vez que sai agora, a qualquer hora (a pessoa chamou), com o rxsync.chat ligado.\n-- Roda depois dos eventos, para o chat que acabou de chegar sair neste minuto. A vez conta aqui: uma por chat.\nSELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "af616223-eac9-49ac-8c58-762ac0ebdeeb",
+      "name": "Tem chat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        480
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6ade4d0d-834f-4813-9be1-a2b9c5d3e1fb",
+              "leftValue": "={{ /^[0-9]{1,18}$/.test(String($json.retomada_id || '')) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "535758e1-fb2e-4055-beb5-d7a44581b45b",
+      "name": "Responder o chat (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        480
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'retomada' }}",
+            "mensagem_id": "={{ '' }}",
+            "contato_id": "={{ '' }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}",
+            "relacao_id": "={{ String($json.retomada_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "relacao_id",
+              "displayName": "relacao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
     }
   ],
   "connections": {
@@ -266,6 +413,11 @@
           },
           {
             "node": "Ler os leads novos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Quais chats",
             "type": "main",
             "index": 0
           }
@@ -325,6 +477,29 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Quais chats": {
+      "main": [
+        [
+          {
+            "node": "Tem chat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem chat?": {
+      "main": [
+        [
+          {
+            "node": "Responder o chat (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

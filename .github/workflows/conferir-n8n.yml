@@ -195,6 +195,8 @@ jobs:
         run: node testes/n8n/painel.mjs
       - name: Conferir as regras e o esquema dos conjuntos de teste (os mesmos dos workflows)
         run: node scripts/conjuntos_regras.mjs --conferir
+      - name: O chat do site do RXSync (o 21 e o 93, DEC-284)
+        run: node testes/n8n/chat_rxsync.mjs
       - name: As regras do GitHub Actions econômico (ADR 0016, DEC-269)
         run: node testes/n8n/actions.mjs
       - name: O caderno de vendas, as regras e os casos (DEC-270)

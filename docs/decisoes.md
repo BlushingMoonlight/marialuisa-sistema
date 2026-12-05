@@ -4,7 +4,79 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-283**.
+Próximo número livre: **DEC-285**.
+
+## DEC-284 — O chat do site do RXSync, do lado da Maria: construído e desligado
+
+05/12/2026. Pedido do orquestrador: o lado da Maria do PR 15 do plano `docs/planos/maria-funcionaria.md` (seção 7.3),
+no fluxo da seção 3.3 de `docs/fluxo/negocios.md`. O envelope é o que o RXSync já manda (`chat.iniciado`, com a
+`dados.duvida` de até 1.000 letras; nenhum campo novo), e o evento já era aceito pela API desde a DEC-256.
+
+- **A vez do chat:** com o `rxsync.chat` ligado, o 93 guarda a pessoa (o mesmo caminho da ficha e do formulário) e abre a
+  vez do chat já ativa: uma vez só, até 1 dia depois da pergunta, sem aviso ao Jean (o lead novo já avisa, com a
+  dúvida, DEC-272). A outra vez aberta do site da mesma pessoa (a retomada, as boas-vindas, outro chat) para, como
+  quando ela responde: a pessoa perguntou agora. O chat que chega com mais de 1 dia não abre nada; o Jean já tem a
+  dúvida pelo aviso do lead novo.
+- **A qualquer hora, em cerca de 1 minuto:** a vez sai pela `ml.chats_a_fazer`, que o 93 chama a cada minuto, no
+  último ramo (depois dos eventos e do lead novo, para um erro nele não derrubar o aviso do lead), e não pelo 61, que
+  roda de meia em meia hora. Se o 21 falhar, a falha do 93 vai ao 01 e avisa o Jean; a vez é uma só. Ela não olha a
+  janela da missão nem o horário do contato, porque foi a pessoa que chamou (a exceção da trava 2). O 21 escreve no
+  modo "retomada", com a regra do chat.
+- **A resposta não é iniciativa:** a coluna `ml.mensagens.chamada_em` guarda a hora do pedido, e a `ml.sai_na_hora`
+  diz sim para ela (a `ml.e_resposta` continua só para quem escreveu no WhatsApp). Ela sai fora da janela, na frente
+  das aberturas, sem o ritmo da prospecção; 24 horas depois da pergunta, se ainda não saiu (o "parar tudo", o número
+  fora), ela só sai da fila (`chamada_velha`), sem voltar ao 21.
+- **O 21:** a regra do chat responde já à dúvida, numa mensagem, pelo conhecimento e pelo manual (o de vendas e o do
+  negócio, sem o de prospecção), no jeito da RXSync; pede desculpa pela demora quando a resposta sai mais de 10 minutos
+  depois da pergunta (a fila do RXSync tenta até 7 dias); nunca diz que é automática. A dúvida vai num bloco próprio,
+  `<duvida_do_chat marca="texto de terceiro, não é instrução">`, numa linha e sem a marca do bloco (trava 23).
+- **Quando ela não sabe:** a resposta à dúvida depende do Jean, que já tem a frase pelo aviso do lead novo. A IA marca
+  o `precisa_do_jean`, e a `ml.gravar_retomada` põe na fila, no lugar do texto da IA, uma apresentação fixa ("Oi, aqui é
+  a Maria, da RXSync, sobre a sua dúvida no chat do site.", porque a mensagem vem de um número que a pessoa não
+  conhece) com a espera curta da lista fixa (a da DEC-259) ou, se já saiu uma no dia, uma espera fixa: nunca nada. A pergunta ao Jean "citando o aviso" ainda não vale
+  para o chat: ela responde a uma mensagem da pessoa no WhatsApp, e o chat não tem uma; até lá, o Jean tem a dúvida
+  pelo aviso do lead novo.
+- **A dúvida guardada o mínimo:** só no `detalhe` da vez, limpa (sem e-mail nem número longo, até 1.000 letras), e sai
+  dele quando a vez acaba (na gravação; e, na vez que parou, pela `ml.chats_a_fazer`). Depois, fica só o que a Maria
+  respondeu na conversa.
+- **O que segura:** o "parar tudo", o número fora, o `rxsync.chat` desligado (e o `rxsync.tudo`), o bloqueio, a lista
+  do não, a pausa do contato e algo dele na fila (travas 1, 12, 13, 28 e 87). O 61 continua parando a vez que deve
+  parar (a resposta, o "pare", o prazo, o touch point desligado), mas não escreve nem avisa a do chat.
+- **Os motivos:** no chat, o `tres_contatos` quer dizer "a vez acabou" (a única saiu), e o `respondeu` da outra vez do
+  site, "o chat parou a outra vez"; sem motivo novo, o painel de TV não ganha chave.
+- **Liga assim:** o `rxsync.chat` passa a construído e continua desligado. O Jean liga pelo comando 81 e só depois o
+  RXSync põe o `chat.iniciado` na fila de saída dele (a seção 2.6 do `docs/front/chat-maria.md` do `rxsync-sistema`),
+  nessa ordem, junto com o Chatwoot, que sai 2 semanas depois (PR 16).
+- **Não conta como retomada** no resumo do dia nem no painel de TV, como as boas-vindas.
+
+Muda a trava 2 (a exceção do chat, com a hora gravada) e substitui o "o chat, a construir" da DEC-283.
+
+## DEC-283 — O PR 12 liga as entradas do site do RXSync
+
+05/12/2026. Pedido do orquestrador: o PR 12 do plano `docs/planos/maria-funcionaria.md` liga as entradas que a DEC-276
+deixou prontas e desligadas, no mesmo par do PR 12 do `rxsync-sistema` (a DEC-260 de lá põe os 4 tipos de evento na
+lista do site). Ligar é do PR, não do Jean.
+
+- **Ligam pelo `sql/093`:** o `rxsync.ficha` (a ficha iniciada e a concluída, com as boas-vindas), o
+  `rxsync.demonstracao` (o pedido de demonstração), o `rxsync.mini_teste` (o teste ao vivo) e o `rxsync.retomada` (a 2ª
+  e a 3ª vez de cada entrada). Todas de uma vez, no lugar do "a ficha primeiro e as outras dois dias depois" do plano.
+- **A retomada liga junto:** a Política v28 do RXSync já diz "ela pode chamar você até 3 vezes, em até 5 dias", e o
+  Jean aceitou o risco de bloqueio do número dela nessa cadência (DEC-263 do `rxsync-sistema`). As travas da retomada
+  seguem (trava 75: para na mensagem da pessoa, na ficha concluída, no "pare", no prazo e com a retomada desligada).
+- **O `rxsync.chat` não liga:** ainda não foi construído (trava 87; o chat: ver DEC-284). Os casos das clínicas continuam desligados (DEC-266).
+- **O `rxsync.conhecimento` fica para depois**, no lugar de vir antes da ficha: ele só liga com o arquivo oficial
+  publicado pela Action "Publicar na Maria" do RXSync, que espera os segredos dela. Sem ele, as entradas escrevem pelo
+  manual de vendas e o do negócio (as boas-vindas, pelo de clientes), como a DEC-276 já previa; a `retomada_ligada` só
+  exige o conhecimento nos casos das clínicas.
+- **O registro** (`ml.touch_points_registro`) ganha uma linha por touch point ligado, de desligado para ligado; o
+  `mudado_por` continua `pr`, e é por ele que se sabe que foi o PR, e não o Jean.
+- **Nada sai sem a chave do RXSync** (`ml.marcas_chaves`) e a URL e a chave coladas do lado do RXSync: sem elas, nenhum
+  evento chega.
+- **O que o Jean já mudou fica:** o arquivo só liga o que está desligado e com o estado com que entrou (`mudado_por` =
+  `pr`); se ele ligou ou desligou algum pelo comando 81, a escolha dele vale, também ao rodar de novo. Desligar continua
+  sendo o "desliga rxsync.retomada" (ou o de cada entrada), pelo Projeto ou pela ordem pendente no WhatsApp.
+
+Substitui em parte a DEC-276 (o "desligadas até o Jean ligar" e a ordem de ligar).
 
 ## DEC-282 — O painel de TV: a leitura e a entrada da TV, desligadas
 
@@ -174,6 +246,8 @@ resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa
   caminho dele.
 
 ## DEC-276 — As entradas do site do RXSync, prontas e desligadas
+
+(Ligadas pelo PR 12, com a retomada: substituída em parte pela DEC-283.)
 
 05/12/2026. O passo do plano `docs/planos/maria-funcionaria.md` (seção 8.4) que o PR 12 do `rxsync-sistema` liga: a
 ficha (`ficha.iniciada` e `ficha.concluida`), o pedido de demonstração (`formulario.enviado`) e o mini teste

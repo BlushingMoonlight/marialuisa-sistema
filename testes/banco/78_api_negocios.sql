@@ -53,14 +53,16 @@ BEGIN
   ASSERT ml.api_receber_evento(chave, f_ev || '{"dados": {"mensagem": "outro"}}', 300, '')->'codigo' = '409', 'o mesmo id com outro conteúdo';
 
   -- O painel: o que não foi construído não liga; o de antes do plano tem o comando dele.
-  ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.chat"}')->>'motivo' = 'ainda_nao_construido', 'o chat ainda não existe';
+  ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.indicacao"}')->>'motivo' = 'ainda_nao_construido', 'a indicação ainda não existe';
   ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.prospeccao"}')->>'comando' = 'bora trabalhar', 'o comando próprio';
   ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "nada.disso"}')->>'motivo' = 'nome_invalido', 'o nome';
   ASSERT ml.mudar_touch_point('{"acao": "trocar", "nome": "teste.eventos"}')->>'motivo' = 'acao_invalida', 'a ação';
   ASSERT ml.mudar_touch_point('{"acao": "desligar", "nome": "teste.eventos"}')->>'motivo' = 'nada_muda', 'nada muda';
   r := ml.mudar_touch_point('{"acao": "ver"}');
   ASSERT jsonb_array_length(r->'touch_points') >= 30 AND r->'touch_points'->0->>'nome' = 'geral.parar_tudo', 'o painel: ' || left(r::text, 200);
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.touch_points WHERE construido AND ligado AND nome NOT LIKE '%.tudo' AND nome <> 'geral.lead_novo'), 'só o "tudo" (e o lead novo, sempre ligado, DEC-272) nasce ligado';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.touch_points WHERE construido AND ligado AND nome NOT LIKE '%.tudo' AND nome <> 'geral.lead_novo'
+                      AND nome NOT IN ('rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste', 'rxsync.retomada')),
+         'só o "tudo", o lead novo (sempre ligado, DEC-272) e as entradas do RXSync com a retomada (o PR 12, DEC-283) nascem ligados';
 
   -- Ligado: guarda inteiro e o 93 registra; o "tudo" e o "parar tudo" param.
   r := ml.mudar_touch_point('{"acao": "ligar", "nome": "TESTE.eventos"}');

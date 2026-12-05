@@ -20,7 +20,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | # | Regra | Onde vive | Fase |
 | --- | --- | --- | --- |
 | 1 | Opt-out na hora e para sempre (com os negócios, para todas as marcas, trava 73) | n8n, banco | 2 |
-| 2 | O horário do Jean (ou a janela padrão, DEC-263) e o do contato (o `chat.iniciado` do site vale como pedido da pessoa, no PR que constrói o trabalho dele, do plano dos negócios) | n8n, banco | 2 |
+| 2 | O horário do Jean (ou a janela padrão, DEC-263) e o do contato (o `chat.iniciado` do site do RXSync vale como pedido da pessoa: a resposta leva a hora do pedido, a `chamada_em`, e a `ml.sai_na_hora` a deixa sair fora da janela; 24 horas depois da pergunta, ela só sai da fila, DEC-284) | n8n, banco | 2 |
 | 3 | Nunca fechar, aceitar valor nem pagar | n8n | 2 |
 | 4 | Nada do Jean até alguém perguntar; nunca inventar | n8n, banco, Git | 2 |
 | 5 | Não negar ser IA a quem pergunta | n8n, Git | 2 |

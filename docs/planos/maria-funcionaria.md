@@ -234,8 +234,8 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 7.13) | desligado |
 | `geral.painel` | todas | o painel de TV (seção 7.12, DEC-281) | desligado |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
-| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração construídos e desligados (DEC-276); o chat, a construir |
-| `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | desligado |
+| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat construído e desligado (`sql/094`, DEC-284) |
+| `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 7.7) | construído e desligado (DEC-266) |
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 7.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
@@ -375,13 +375,14 @@ flowchart TD
   C --> D[(fila de saída: chat.iniciado)]
   D --> E[Maria recebe]
   E --> H[Maria responde no WhatsApp em até 1 minuto, já respondendo a dúvida]
-  H --> I[aviso ao Jean: contato novo pelo chat, com a dúvida]
+  E --> I[aviso ao Jean na hora: lead novo pelo chat, com a dúvida]
   H --> J[a conversa segue no WhatsApp, como as outras]
 ```
 
-Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou. **Isso muda uma regra de
-hoje:** pelo código, a primeira mensagem a quem nunca escreveu para ela é iniciativa dela (a trava 2 e a
-`ml.e_resposta`). O PR 3 trata o `chat.iniciado` como pedido da pessoa, com a hora gravada.
+Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou. **A regra mudou com a
+DEC-284:** antes, pelo código, a primeira mensagem a quem nunca escreveu para ela era iniciativa dela (a trava 2 e a
+`ml.e_resposta`); o lado da Maria do PR 15 trata o `chat.iniciado` como pedido da pessoa, com a hora gravada (a
+`chamada_em` da resposta e a `ml.sai_na_hora`, `sql/094`).
 
 **Como o mercado faz.** O WhatsApp só depois do consentimento claro, com o nome da empresa e um jeito de parar (Meta,
 "Getting opt-in").
@@ -936,7 +937,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 - **trava 1** (opt-out): continua global, para todas as marcas;
 - **trava 29** e a DEC-095 (pelo WhatsApp do Jean, só perguntas): as ordens novas da seção 5 entram como ordem
   pendente com "pode" (PR 2 e PR 5);
-- **trava 2** e a `ml.e_resposta`: o `chat.iniciado` vale como pedido da pessoa (PR 3);
+- **trava 2**: o `chat.iniciado` vale como pedido da pessoa, pela `ml.sai_na_hora` e a hora gravada (PR 15, DEC-284);
 - **trava 12** (o número cair): ganha a troca pela reserva (PR 7);
 - **trava 17** (só o token da instância): continua; a reserva tem o token dela (PR 7);
 - **trava 64** (depois de 2 reescritas, nada sai): passa a sair a espera curta da lista fixa (PR 5);
@@ -960,10 +961,10 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | 9 | rxsync-sistema | `maria/conhecimento.md` (com "O jeito" do RXSync, o modelo de cobrança marcado alto risco e a resposta sobre a agenda duplicada: "com a agenda conectada, a assistente só oferece horário livre, e a recepção acompanha e continua marcando", DEC-247) e `maria/perguntas.json`, a partir do `manuais/negocio_rxsync.md` daqui; a conferência na CI; a Action "Publicar na Maria" | o Jean grava a chave do conhecimento |
 | 10 | rxsync | o FAQ do site gerado do arquivo | no Merge |
 | 11 | rxsync + rxsync-sistema + marialuisa-sistema (o lado da Maria, DEC-254) | a Política v28 e os Termos v11 (seção 11); a caixa de consentimento no cadastro, no mini teste e no pedido de demonstração; a UTM no cadastro (coluna nova) | no Merge; o texto vale antes de qualquer envio |
-| 12 | rxsync-sistema | a `maria_saida`, o workflow 44 "Site - Avisar a Maria" (envio e reenvio), o 20, o 40 e o 41 gravando na saída; o lado da Maria (as três entradas e as boas-vindas) concluído, construído e desligado (DEC-276) | a chave dos eventos; `rxsync.ficha`; dois dias; depois `rxsync.mini_teste` e `rxsync.demonstracao` |
+| 12 | rxsync-sistema | a `maria_saida`, o workflow 44 "Site - Avisar a Maria" (envio e reenvio), o 20, o 40 e o 41 gravando na saída; o lado da Maria (as três entradas e as boas-vindas) concluído, construído (DEC-276) e ligado pelo PR 12, com a retomada (`sql/093`, DEC-283) | a chave dos eventos (o resto já ligado: `rxsync.ficha`, `rxsync.mini_teste`, `rxsync.demonstracao` e `rxsync.retomada`) |
 | 13 | avxautomacao-sistema | `maria/conhecimento.md` (com "O jeito" de concierge) e `maria/perguntas.json`, a partir do `manuais/negocio_avx.md` daqui; a Action; o `sql/003` (a saída, a origem, a UTM e o consentimento); o workflow 10 grava antes do e-mail; o workflow 11 "Site - Avisar a Maria" | `avx.ficha` |
 | 14 | avxautomacao | a Política v6 com a Maria, a IA, a origem e o parágrafo da prospecção que a DEC-226 pediu; a caixa de consentimento, sem a palavra WhatsApp | no Merge |
-| 15 | rxsync + rxsync-sistema | o chat da Maria no site (seção 7.3), junto com o Chatwoot | `rxsync.chat`; as duas entradas convivem 2 semanas |
+| 15 | rxsync + rxsync-sistema + marialuisa-sistema (o lado da Maria) | o chat da Maria no site (seção 7.3), junto com o Chatwoot; o lado da Maria concluído, construído e desligado (`sql/094`, DEC-284): a vez do chat de minuto em minuto, a qualquer hora, já respondendo à dúvida | o Jean liga o `rxsync.chat` pelo comando 81, e depois o RXSync manda o `chat.iniciado`; as duas entradas convivem 2 semanas |
 | 16 | rxsync + rxsync-sistema | o Chatwoot sai do site inteiro (seção 14.2): o script, o CSS, a CSP, os testes, o nó "Apagar chat do site" do 03, a Política v29; a CLI-000 e a caixa "RXSync" do Chatwoot saem pelos passos do Jean | precisa do ok do Jean (apaga dado e a instância) |
 
 ### Fase 4: as clínicas do RXSync e a AVX depois da ficha (fila, 1j)
@@ -989,8 +990,9 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | 21 | saas-standards | a tarefa agendada do Claude Code, uma vez por dia, que lê os pedidos e o registro técnico, junta, planeja, abre os PRs com o revisor e dá o Merge do baixo risco | ligada pelo orquestrador |
 | 22 | marialuisa-sistema | o fechamento: este plano no estado de concluído, a Issue #8 (o índice) atualizada | — |
 
-**A ordem de ligar**, depois de tudo no ar: a marca `teste` de ponta a ponta → o conhecimento do RXSync → a ficha do
-RXSync → 2 dias → o mini teste e o pedido de demonstração → a ficha da AVX → o chat do RXSync junto com o Chatwoot → 2
+**A ordem de ligar**, depois de tudo no ar: a marca `teste` de ponta a ponta → as entradas do RXSync (a ficha, o mini
+teste, o pedido de demonstração e a retomada), todas de uma vez pelo PR 12 (DEC-283) → o conhecimento do RXSync, quando
+o arquivo oficial for publicado → a ficha da AVX → o chat do RXSync junto com o Chatwoot → 2
 semanas → o Chatwoot sai → as clínicas, um touch point por vez → o painel → as melhorias. Desligar é mudar o touch point:
 o site continua gravando.
 

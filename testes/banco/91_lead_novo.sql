@@ -23,6 +23,8 @@ BEGIN
 
   -- 1. O cadastro com tudo desligado, e com o "parar tudo": o evento fica só com o id, e o lead vai à fila do aviso.
   UPDATE ml.estado_geral SET parado = true WHERE id;
+  -- Desde o sql/093 (DEC-283), a ficha do RXSync nasce ligada; aqui, desligada, para o lead ir só à fila do aviso.
+  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.ficha';
   ASSERT NOT ml.touch_point_ligado('rxsync.ficha'), 'o rxsync.ficha estava ligado';
   r := ml.api_receber_evento(chave_rx, ev, 400, h);
   ASSERT (r->>'codigo')::int = 202, 'o evento não entrou: ' || r::text;
