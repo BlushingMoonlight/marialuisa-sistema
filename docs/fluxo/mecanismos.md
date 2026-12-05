@@ -101,8 +101,8 @@ flowchart TD
 - **Travas:** a faixa e as exceções nunca vão à IA das conversas nem a terceiros (trava 56); o comando nunca manda
   mensagem; as reservas que já esperam o Jean não mudam sozinhas.
 
-**O passo a passo para o Jean copiar o endereço** (o detalhe; a lista é a saas-standards#2 (ADR 0015, DEC-264)) (pelo navegador do iPad, na versão para computador do Google Agenda,
-porque o app não mostra essa opção):
+**O passo a passo para o Jean copiar o endereço** (o detalhe; a lista é a saas-standards#2, DEC-264), pelo navegador
+do iPad, na versão para computador do Google Agenda, porque o app não mostra essa opção:
 
 1. Abra calendar.google.com no Safari; se o Google abrir a versão de celular, peça "Solicitar site para computador" no
    menu da página, à esquerda do endereço.
