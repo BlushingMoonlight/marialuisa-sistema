@@ -375,14 +375,14 @@ flowchart TD
   C --> D[(fila de saída: chat.iniciado)]
   D --> E[Maria recebe]
   E --> H[Maria responde no WhatsApp em até 1 minuto, já respondendo a dúvida]
-  H --> I[aviso ao Jean: contato novo pelo chat, com a dúvida]
+  E --> I[aviso ao Jean na hora: lead novo pelo chat, com a dúvida]
   H --> J[a conversa segue no WhatsApp, como as outras]
 ```
 
-Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou. **Isso muda uma regra de
-hoje:** pelo código, a primeira mensagem a quem nunca escreveu para ela é iniciativa dela (a trava 2 e a
-`ml.e_resposta`). O lado da Maria do PR 15 trata o `chat.iniciado` como pedido da pessoa, com a hora gravada (a
-`chamada_em` da resposta e a `ml.sai_na_hora`, `sql/094`, DEC-284).
+Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou. **A regra mudou com a
+DEC-284:** antes, pelo código, a primeira mensagem a quem nunca escreveu para ela era iniciativa dela (a trava 2 e a
+`ml.e_resposta`); o lado da Maria do PR 15 trata o `chat.iniciado` como pedido da pessoa, com a hora gravada (a
+`chamada_em` da resposta e a `ml.sai_na_hora`, `sql/094`).
 
 **Como o mercado faz.** O WhatsApp só depois do consentimento claro, com o nome da empresa e um jeito de parar (Meta,
 "Getting opt-in").

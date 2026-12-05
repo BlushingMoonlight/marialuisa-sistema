@@ -14,7 +14,7 @@ const w30 = ler('30 - Avisos - Avisar o Jean'), w93 = ler('93 - API - Trabalhar 
 
 caso('o 93: o ramo dos leads roda depois dos eventos e só passa o lead_novo', () => {
   const saidas = w93.connections['A cada minuto'].main[0].map(x => x.node);
-  assert.deepEqual(saidas, ['Trabalhar os eventos', 'Ler os leads novos']);
+  assert.deepEqual(saidas, ['Trabalhar os eventos', 'Ler os leads novos', 'Quais chats']);  // o chat por último (DEC-284)
   // executionOrder v1: o ramo de cima roda primeiro; um erro no dos leads não segura os eventos (o pessoa.esquecer).
   assert.equal(w93.settings.executionOrder, 'v1');
   assert.ok(no(w93, 'Ler os leads novos').position[1] > no(w93, 'Trabalhar os eventos').position[1], 'o ramo dos leads não está embaixo');

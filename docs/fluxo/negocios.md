@@ -324,10 +324,13 @@ flowchart TD
   F -- sim --> B[n8n do RXSync confere]
   B --> C[(grava a dúvida e o consentimento)]
   C --> D[(fila de saída: chat.iniciado)]
-  D --> E[Maria recebe]
-  E --> H[Maria responde no WhatsApp em até 1 minuto, já respondendo a dúvida]
-  H --> I[aviso ao Jean: contato novo pelo chat, com a dúvida]
+  D --> E[Maria recebe: o 93 guarda a pessoa e abre a vez do chat]
+  E --> I[aviso ao Jean na hora: lead novo pelo chat, com a dúvida]
+  E --> K{ela sabe a resposta?}
+  K -- sim --> H[Maria responde no WhatsApp em até 1 minuto, já respondendo a dúvida]
+  K -- não --> L[Maria se apresenta e diz que vai confirmar; a resposta fica com o Jean]
   H --> J[a conversa segue no WhatsApp, como as outras]
+  L --> J
 ```
 
 Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou: o `chat.iniciado` vale como
@@ -338,10 +341,13 @@ Maria (`sql/094`, construído e desligado até o Jean ligar o `rxsync.chat`):
   vez aberta do site da mesma pessoa para;
 - a vez sai pela `ml.chats_a_fazer`, que o 93 chama a cada minuto, a qualquer hora; o 21 responde já à dúvida, pelo
   conhecimento e pelo manual, e pede desculpa pela demora quando a resposta sai mais de 10 minutos depois;
-- se ela não sabe, sai a espera curta da lista fixa; o Jean já tem a dúvida pelo aviso do lead novo (a vez do chat não
-  manda outro aviso);
+- o aviso ao Jean é o do lead novo, quando o evento chega, com a dúvida (DEC-272); a vez do chat não manda outro;
+- se ela não sabe, sai uma apresentação fixa ("Oi, aqui é a Maria, da RXSync, sobre a sua dúvida no chat do site.") com
+  a espera curta da lista fixa (ou uma espera fixa, se já saiu uma no dia), nunca nada; a resposta à dúvida depende do
+  Jean, que já tem a frase pelo aviso do lead novo;
 - a dúvida sai da vez quando ela acaba; depois, fica só o que a Maria respondeu na conversa;
-- o "parar tudo", o bloqueio, a lista do não e o touch point desligado seguram tudo.
+- o "parar tudo", o número fora, o bloqueio, a lista do não, as pausas, a resposta da pessoa no WhatsApp, algo dela na
+  fila e o touch point desligado seguram tudo; se o 21 falhar, a falha do 93 avisa o Jean (a vez é uma só).
 
 ### 3.4 A pergunta que ela não sabe e a resposta do Jean
 

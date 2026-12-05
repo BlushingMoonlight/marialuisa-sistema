@@ -10,46 +10,8 @@
 --     para: a pessoa perguntou agora.
 --   - A vez do chat sai pela `ml.chats_a_fazer`, que o 93 chama a cada minuto, a qualquer hora: fora da janela da
 --     missão e do horário do contato, porque foi a pessoa que chamou (a trava 2 com a exceção do chat). O 21 escreve
---     no modo "retomada", com a dúvida num bloco de texto de terceiro; se não souber, sai a espera curta da lista fixa.
---   - A resposta não é iniciativa: não ganha a `iniciativa`, ganha a `chamada_em` (a hora do pedido), e a
---     `ml.sai_na_hora` diz sim para ela; 24 horas depois da pergunta, a fila só a tira (`chamada_velha`).
---   - A dúvida fica só no `detalhe` da vez e sai dele quando a vez acaba: depois, fica só o que a Maria respondeu.
---   - O `rxsync.chat` passa a construído e continua desligado: liga pelo comando 81, e só depois o RXSync põe o
---     `chat.iniciado` na fila de saída dele. O "parar tudo", o bloqueio, a lista do não e o touch point desligado seguram
---     tudo (travas 1, 13, 28 e 87).
-SET LOCAL lock_timeout = '5s';
-SET LOCAL statement_timeout = '60s';
-
--- ---------------------------------------------------------------------------------------------------------------
--- 1. O chat na tabela da vez e a hora do pedido na mensagem.
--- ---------------------------------------------------------------------------------------------------------------
-ALTER TABLE ml.retomadas DROP CONSTRAINT IF EXISTS retomadas_gatilho_check;
-ALTER TABLE ml.retomadas ADD CONSTRAINT retomadas_gatilho_check CHECK (gatilho IN (
-  'ficha.iniciada', 'formulario.enviado', 'mini_teste.concluido', 'ficha.concluida', 'chat.iniciado',
-  'onboarding.parado', 'teste.acabando', 'whatsapp.caiu', 'cliente.golive', 'cliente.cancelamento', 'cliente.parou',
-  'cobranca.atrasada'));
-COMMENT ON COLUMN ml.retomadas.gatilho IS 'O evento que abriu: a ficha iniciada, o formulário ou o mini teste (a retomada); a ficha concluída (as boas-vindas do RXSync, DEC-276); o chat do site do RXSync (a resposta à dúvida, DEC-284); o onboarding parado, o teste acabando, o WhatsApp que caiu, o go-live (o check-in), o cancelamento, o "parou de usar" ou a cobrança atrasada (os casos das clínicas, DEC-266).';
-COMMENT ON COLUMN ml.retomadas.detalhe IS 'Os campos fixos do evento (DEC-266), a cidade da ficha da AVX (DEC-267) ou a dúvida do chat do site (DEC-284, até 1.000 letras, sem e-mail nem número longo), que sai daqui quando a vez acaba.';
-
-ALTER TABLE ml.mensagens ADD COLUMN IF NOT EXISTS chamada_em timestamptz;
-COMMENT ON COLUMN ml.mensagens.chamada_em IS 'Na resposta ao chat do site (DEC-284): quando a pessoa pediu a resposta (o ocorrido_em do chat.iniciado). Não é iniciativa: sai na hora, fora da janela; 24 horas depois da pergunta, só sai da fila (chamada_velha). Vazia no resto.';
-
--- ---------------------------------------------------------------------------------------------------------------
--- 2. As funções da vez, com o chat.
--- ---------------------------------------------------------------------------------------------------------------
--- 094_chat_rxsync.sql. O que é: o chat do site do RXSync, do lado da Maria, construído e desligado (seção 7.3 do plano
--- `docs/planos/maria-funcionaria.md`, seção 3.3 de `docs/fluxo/negocios.md`; DEC-284). Quem usa: o 90 (guarda o
--- `chat.iniciado` inteiro só com o `rxsync.chat` ligado), o 93 (o evento e a vez do chat, de minuto em minuto), o 21 (a
--- resposta, no modo "retomada"), o 22 (a fila) e o 61 (para a vez que deve parar).
--- Pode rodar de novo: sim. `ADD COLUMN IF NOT EXISTS`, `DROP CONSTRAINT IF EXISTS`, `CREATE OR REPLACE` e um `UPDATE`
--- que chega ao mesmo estado.
---   - A pessoa escreve a dúvida no chat do site, com o WhatsApp e a caixa marcada; o RXSync manda o `chat.iniciado`
---     (`dados.duvida`, até 1.000 letras). Com o `rxsync.chat` ligado, o 93 abre a vez do chat já ativa: uma vez só, até
---     1 dia, sem aviso ao Jean (o lead novo já avisa, com a dúvida, DEC-272). A outra vez aberta do site da mesma pessoa
---     para: a pessoa perguntou agora.
---   - A vez do chat sai pela `ml.chats_a_fazer`, que o 93 chama a cada minuto, a qualquer hora: fora da janela da
---     missão e do horário do contato, porque foi a pessoa que chamou (a trava 2 com a exceção do chat). O 21 escreve
---     no modo "retomada", com a dúvida num bloco de texto de terceiro; se não souber, sai a espera curta da lista fixa.
+--     no modo "retomada", com a dúvida num bloco de texto de terceiro; se não souber, sai a apresentação fixa com a
+--     espera curta, e a resposta depende do Jean (ele já tem a dúvida pelo aviso do lead novo).
 --   - A resposta não é iniciativa: não ganha a `iniciativa`, ganha a `chamada_em` (a hora do pedido), e a
 --     `ml.sai_na_hora` diz sim para ela; 24 horas depois da pergunta, a fila só a tira (`chamada_velha`).
 --   - A dúvida fica só no `detalhe` da vez e sai dele quando a vez acaba: depois, fica só o que a Maria respondeu.
@@ -155,6 +117,7 @@ BEGIN
   -- ativa, sem aviso ao Jean (o lead novo já avisou, com a dúvida, DEC-272) e sem esperar a janela.
   IF p_gatilho = 'chat.iniciado' THEN
     IF k.marca <> 'rxsync' OR v_em < now() - ml.prazo_do_caso(p_gatilho) THEN RETURN NULL; END IF;
+    -- O 'respondeu' aqui quer dizer "o chat parou a outra vez": sem motivo novo (o painel de TV não ganha chave).
     UPDATE ml.retomadas SET estado = 'parada', motivo = 'respondeu', acabou_em = now()
     WHERE contato_id = k.id AND estado IN ('esperando', 'ativa') AND NOT ml.caso_de_cliente(gatilho);
     INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado)
@@ -376,14 +339,14 @@ REVOKE ALL ON FUNCTION ml.marcar_chamada(bigint, timestamptz) FROM PUBLIC;
 -- ---------------------------------------------------------------------------------------------------------------
 
 -- A do 089, com o estado da IA (o 21 passa a mandar) e o chat do site (DEC-284): a dúvida sai do detalhe, a vez
--- acabou; se ela não sabe ("precisa_do_jean"), vai a espera curta da lista fixa no lugar do texto da IA (uma por dia);
+-- acabou; se ela não sabe ("precisa_do_jean"), vai a apresentação fixa e a espera curta no lugar do texto da IA;
 -- a resposta não é iniciativa e leva a hora do pedido. O resto, como antes.
 CREATE OR REPLACE FUNCTION ml.gravar_retomada(p_retomada bigint, p_texto text, p_estado text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE r ml.retomadas; v_texto text := NULLIF(btrim(COALESCE(p_texto, '')), ''); v_fila bigint; v_chat boolean;
+DECLARE r ml.retomadas; v_texto text := NULLIF(btrim(COALESCE(p_texto, '')), ''); v_fila bigint; v_chat boolean; v_espera text;
 BEGIN
   SELECT * INTO r FROM ml.retomadas WHERE id = p_retomada FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nao_vale'); END IF;
@@ -391,8 +354,12 @@ BEGIN
   -- A vez do chat acabou aqui, valendo ou não: a dúvida sai (fica só o que ela respondeu na conversa).
   IF v_chat AND r.detalhe ? 'duvida' THEN UPDATE ml.retomadas SET detalhe = detalhe - 'duvida' WHERE id = r.id; END IF;
   IF NOT ml.retomada_vale(p_retomada) THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nao_vale'); END IF;
+  -- Quando ela não sabe, a resposta depende do Jean (ele já tem a dúvida pelo aviso do lead novo). A primeira mensagem
+  -- vem de um número que a pessoa não conhece: a apresentação fixa e a espera curta (a fixa, se já saiu uma hoje).
   IF v_chat AND lower(btrim(COALESCE(p_estado, ''))) = 'precisa_do_jean' THEN
-    v_texto := NULLIF(ml.espera_curta(r.contato_id), '');
+    v_espera := COALESCE(NULLIF(ml.espera_curta(r.contato_id), ''), 'vou confirmar isso e já te falo');
+    v_texto := 'Oi, aqui é a Maria, da RXSync, sobre a sua dúvida no chat do site. '
+            || upper(left(v_espera, 1)) || substr(v_espera, 2) || '.';
   END IF;
   IF length(v_texto) > 1500 THEN RETURN jsonb_build_object('ok', false, 'motivo', 'resposta_longa'); END IF;
   IF v_texto IS NULL THEN RETURN jsonb_build_object('ok', true, 'na_fila', NULL); END IF;
@@ -405,7 +372,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'na_fila', v_fila, 'missao_id', (SELECT k.missao_id FROM ml.contatos k WHERE k.id = r.contato_id));
 END
 $fn$;
-COMMENT ON FUNCTION ml.gravar_retomada(bigint, text, text) IS 'Workflow 21, no modo "retomada": o contato na fila, que sai pelas travas de sempre; vazio conta como feito (DEC-260); a mensagem vai marcada como iniciativa (DEC-277), menos a resposta ao chat do site, que leva a hora do pedido, tira a dúvida do detalhe e, quando ela não sabe, é a espera curta (DEC-284).';
+COMMENT ON FUNCTION ml.gravar_retomada(bigint, text, text) IS 'Workflow 21, no modo "retomada": o contato na fila, que sai pelas travas de sempre; vazio conta como feito (DEC-260); a mensagem vai marcada como iniciativa (DEC-277), menos a resposta ao chat do site, que leva a hora do pedido, tira a dúvida do detalhe e, quando ela não sabe, é a apresentação fixa com a espera curta (DEC-284).';
 REVOKE ALL ON FUNCTION ml.gravar_retomada(bigint, text, text) FROM PUBLIC;
 
 -- A de antes, sem o estado: chama a nova.
@@ -426,6 +393,8 @@ REVOKE ALL ON FUNCTION ml.gravar_retomada(bigint, text) FROM PUBLIC;
 -- O 93, a cada minuto (DEC-284): a vez do chat que pode sair agora, a qualquer hora (a pessoa chamou), com o rxsync.chat
 -- ligado, o contato ativo, livre e sem pausa, a missão em andamento, nada dele na fila, sem bloqueio, sem a lista do
 -- não e sem resposta da pessoa no WhatsApp depois do chat (aí a conversa já segue pelo 21). A vez conta aqui: uma só.
+-- No chat, o motivo 'tres_contatos' quer dizer "a vez acabou" (a única vez saiu), e o 'respondeu' da outra vez do site,
+-- "o chat parou a outra vez" (na ml.abrir_retomada).
 -- Antes, a dúvida sai do detalhe da vez que já não vale (parada, ou acabada há mais de 2 horas).
 CREATE OR REPLACE FUNCTION ml.chats_a_fazer(p_limite integer)
 RETURNS TABLE (retomada_id bigint, missao_id bigint)
