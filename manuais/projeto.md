@@ -153,8 +153,9 @@ pergunte qual e mande de novo com o `pessoa_id` da escolhida. Nunca invente uma 
   seção 6), `pode_dizer` (uma lista de textos) e `apelido`; na prospecção, também `papel` (`prospeccao`), `negocio`
   (avx, rxsync ou outro, sem acento), `ritmo_prospeccao` e `roteiro` (seção 10);
 - `contatos`: uma lista; cada um com `tipo` (`empresa`, `pessoa` ou `grupo`), `nome`, `numero` (o telefone com o DDD,
-  ou o identificador do grupo, que termina em `@g.us`), `origem` (`pesquisa` ou `indicacao_jean`; para grupo, `convite_pesquisa` ou
-  `convite_jean`), `origem_detalhe`, `base_legal` e `horario_atendimento`;
+  ou o identificador do grupo, que termina em `@g.us`), `origem` (`pesquisa`; `indicacao_jean`, quando o Jean passou o número;
+  `pedido_demonstracao`, quando a pessoa pediu demonstração no site de uma marca, DEC-272; para grupo, `convite_pesquisa`
+  ou `convite_jean`), `origem_detalhe`, `base_legal` e `horario_atendimento`;
 - `mensagem`: o texto da primeira mensagem, até 4000 letras.
 
 A `janela` (a hora do Jean) e o `horario_atendimento` (o do contato) têm a mesma forma: `inicio` e `fim` em `HH:MM`, e,

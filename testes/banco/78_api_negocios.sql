@@ -60,7 +60,7 @@ BEGIN
   ASSERT ml.mudar_touch_point('{"acao": "desligar", "nome": "teste.eventos"}')->>'motivo' = 'nada_muda', 'nada muda';
   r := ml.mudar_touch_point('{"acao": "ver"}');
   ASSERT jsonb_array_length(r->'touch_points') >= 30 AND r->'touch_points'->0->>'nome' = 'geral.parar_tudo', 'o painel: ' || left(r::text, 200);
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.touch_points WHERE construido AND ligado AND nome NOT LIKE '%.tudo'), 'só o "tudo" nasce ligado';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.touch_points WHERE construido AND ligado AND nome NOT LIKE '%.tudo' AND nome <> 'geral.lead_novo'), 'só o "tudo" (e o lead novo, sempre ligado, DEC-272) nasce ligado';
 
   -- Ligado: guarda inteiro e o 93 registra; o "tudo" e o "parar tudo" param.
   r := ml.mudar_touch_point('{"acao": "ligar", "nome": "TESTE.eventos"}');

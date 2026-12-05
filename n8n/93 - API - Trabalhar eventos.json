@@ -13,8 +13,8 @@
       ],
       "parameters": {
         "width": 560,
-        "height": 360,
-        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato; só o aviso ao Jean pelo 30.\n\nO pedido de orçamento da AVX (`orcamento.pedido`, DEC-267), com o `avx.orcamento_fornecedores` ligado: guardado com os itens limpos em `ml.pedidos_de_orcamento` (30 dias) e avisado ao Jean pelo 30 (\"Separar os avisos\" e \"Avisar o Jean\"); a lista fica na \"Ler estado\"."
+        "height": 520,
+        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato; só o aviso ao Jean pelo 30.\n\nO pedido de orçamento da AVX (`orcamento.pedido`, DEC-267), com o `avx.orcamento_fornecedores` ligado: guardado com os itens limpos em `ml.pedidos_de_orcamento` (30 dias) e avisado ao Jean pelo 30 (\"Separar os avisos\" e \"Avisar o Jean\"); a lista fica na \"Ler estado\".\n\nO lead novo (DEC-272, trava 91), sempre ligado: no ramo de cima, que roda antes, a `ml.leads_para_avisar` devolve os leads de qualquer entrada (o cadastro, o pedido de demonstração, o mini teste, o chat, o formulário da AVX, o WhatsApp e a indicação), e cada um vai ao Jean pelo 30 na hora (\"Separar os leads\" e \"Avisar o Jean do lead\"). Se o ramo de baixo falhar, o de cima já saiu."
       }
     },
     {
@@ -132,12 +132,113 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "id": "550b23a7-8b0c-42fc-bb10-69a289e876f2",
+      "name": "Ler os leads novos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        -200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.leads_para_avisar() AS l;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "b23b16d5-1cf8-46fd-8247-c2d82c0b43fe",
+      "name": "Separar os leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        -200
+      ],
+      "parameters": {
+        "jsCode": "// Os leads novos que a ml.leads_para_avisar devolveu (DEC-272): um item por lead, com o evento fixo e o detalhe em JSON\n// que veio do banco; nada, se não houver.\nconst l = $input.first().json.l;\nconst lista = Array.isArray(l) ? l : [];\nreturn lista.filter(a => a && a.evento === 'lead_novo')\n  .map(a => ({ json: { evento: 'lead_novo', detalhe: String(a.detalhe || '').slice(0, 800) } }));\n"
+      }
+    },
+    {
+      "id": "9790a0f4-02c9-49e7-871e-e345be93d63e",
+      "name": "Avisar o Jean do lead",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        -200
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
     }
   ],
   "connections": {
     "A cada minuto": {
       "main": [
         [
+          {
+            "node": "Ler os leads novos",
+            "type": "main",
+            "index": 0
+          },
           {
             "node": "Trabalhar os eventos",
             "type": "main",
@@ -162,6 +263,28 @@
         [
           {
             "node": "Avisar o Jean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os leads novos": {
+      "main": [
+        [
+          {
+            "node": "Separar os leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os leads": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean do lead",
             "type": "main",
             "index": 0
           }

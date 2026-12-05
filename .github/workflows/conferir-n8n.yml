@@ -72,6 +72,8 @@ jobs:
         run: node testes/n8n/clientes_rxsync.mjs
       - name: O concierge da AVX (DEC-267)
         run: node testes/n8n/concierge_avx.mjs
+      - name: O lead novo (DEC-272)
+        run: node testes/n8n/lead_novo.mjs
       - name: Testar os sub-workflows ligados e a chamada à agenda
         run: node testes/n8n/chamados.mjs
       - name: Testar o aviso com o banco fora, o envio e o LID

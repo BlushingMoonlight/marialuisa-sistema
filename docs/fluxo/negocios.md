@@ -4,7 +4,7 @@ O que a Maria faz para os negócios do Jean (a RXSync, a AVX e os que vierem), s
 cada empresa, os touch points do Jean, os avisos e cada fluxo, com o que entra, o que sai e o que é gravado. Para quem
 constrói cada parte e para o revisor. A decisão é a DEC-246 a DEC-249 e o ADR 0014 do `saas-standards`; o plano, com
 o "como o mercado faz" e as fontes de cada parte, é o [`docs/planos/maria-funcionaria.md`](../planos/maria-funcionaria.md)
-(seções 2 a 7). As travas são as 71 a 88 de [`travas.md`](../travas.md).
+(seções 2 a 7). As travas são as 71 a 88 e a 91 de [`travas.md`](../travas.md).
 
 **O estado em 04/12/2026:** tudo isto está decidido e é construído pela ordem da seção 10 do plano, uma parte por PR,
 cada uma **desligada** até o Jean ligar o touch point dela (seção 1.3). As regras (o passo 2, DEC-255) entraram;
@@ -72,6 +72,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.trocar_numero` | todas | a troca para a instância reserva (seção 3.9) | pronto, sem ação |
 | `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | desligado |
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | desligado |
+| `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | desligado |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio | desligado |
@@ -82,6 +83,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | construído e desligado (DEC-267) |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
+| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | construído e desligado (DEC-273, Q-132) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
 | `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
@@ -116,6 +118,24 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 **Todo aviso de negócio tem três coisas:** de que empresa e de quem é (o primeiro nome e o final do número); a frase da
 pessoa, marcada como texto de terceiro; e o que o Jean decide, com o jeito de responder. Aviso sem a frase e sem o que
 decidir deixa de existir (trava 76).
+
+**O lead novo, sempre ligado (DEC-272, trava 91).** É o primeiro da lista e não se desliga: de qualquer entrada (o
+cadastro, o pedido de demonstração, o mini teste, o chat do site, o formulário da AVX, quem escreve para o número dela
+sobre a AVX ou o RXSync e a indicação), o aviso chega ao Jean na hora, uma vez por pessoa e marca a cada 24 horas, com
+a marca, o primeiro nome e o final do número, a empresa e a frase da pessoa (texto de terceiro), a entrada e a origem,
+e o que ela faz (se a entrada está ligada, ela já fala com a pessoa; se não, o Jean liga a entrada ou fala ele). O
+"parar tudo" não o para, porque ele não fala com a pessoa. Os dados da pessoa saem da fila quando o aviso sai.
+
+```mermaid
+flowchart TD
+  A[o evento de lead chega ao 90] --> B[(ml.leads_novos, com a entrada ligada ou não)]
+  W[a conversa no número dela fica marcada com a AVX ou o RXSync] --> B
+  B --> C{já houve aviso dessa pessoa nessa marca em 24 horas?}
+  C -- sim --> D[nada]
+  C -- não --> E[o 93, de minuto em minuto, antes dos outros eventos]
+  E --> F[o 30 manda ao WhatsApp do Jean]
+  E --> G[(os dados da pessoa saem da fila)]
+```
 
 **O registro técnico** é uma Issue por problema no `marialuisa-sistema`, com a etiqueta "registro técnico", aberta
 pelo n8n dela com um token que só cria e comenta Issue (trava 86). O mesmo problema que se repete vira comentário na

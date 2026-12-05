@@ -4,7 +4,52 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-272**.
+Próximo número livre: **DEC-274**.
+
+## DEC-273 — O aviso de IA na primeira mensagem: por enquanto, não; pronto e desligado
+
+05/12/2026. Decisão do Jean, depois da explicação do orquestrador.
+
+- **O que pesa:** a Política de Uso da Anthropic, em vigor desde 12/11/2026 (anthropic.com/legal/aup), pede que o
+  agente que conversa com o público avise que é IA, no mínimo no começo de cada conversa. O risco de não avisar é a
+  conta do Jean na Anthropic, de onde vem a IA dela (DEC-055). O custo de avisar é a conversão: a primeira mensagem
+  que começa dizendo que é IA tende a ter menos resposta (a pesquisa "Quando a IA passa por gente", no
+  `saas-standards`).
+- **A decisão, por enquanto:** a Maria não avisa por conta própria na primeira mensagem (DEC-214) e continua dizendo
+  com clareza que é uma assistente virtual, uma IA, sempre que alguém pergunta a sério (DEC-007, DEC-033). O risco
+  fica registrado aqui, como o Jean pediu.
+- **O que fica pronto e desligado:** os touch points `rxsync.aviso_ia` e `avx.aviso_ia`. Ligado, a primeira mensagem
+  de prospecção da marca começa com um balão só dele, "Oi, aqui é a Maria, a assistente virtual da RXSync" (ou "da
+  AVX"), antes do texto aprovado, que não muda (`ml.separar_abertura`, `sql/086`). A trava 35 compara a mensagem sem
+  esse balão.
+- **A medição:** cada primeira mensagem fica marcada com ou sem o aviso (`mensagens.aviso_ia`), e a
+  `ml.medir_aviso_ia` dá, por marca, quantas saíram e quantas tiveram resposta em até 3 dias, com e sem o aviso, nos
+  últimos 60 dias. Aparece na "Ler estado" e no "ver" do comando 81, só em números.
+- **A revisão:** o Jean revê na segunda, 07/12/2026, às 16h (Q-132). Para ligar, basta o comando 81 ("liga o
+  rxsync.aviso_ia"); para desligar, o mesmo.
+
+## DEC-272 — O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site"
+
+05/12/2026. Pedidos do Jean de 04 e 05/12/2026: o lead novo é prioridade máxima; e as missões 16 e 17, de duas
+pessoas que pediram demonstração no site do RXSync, ficaram no CRM como "indicação do Jean".
+
+- **O lead novo:** o lead de qualquer entrada (o cadastro, o pedido de demonstração, o mini teste, o chat do site, o
+  formulário da AVX, quem escreve para o número dela sobre a AVX ou o RXSync e a indicação) avisa o Jean na hora, pelo
+  WhatsApp dele (o 30), com a marca, o primeiro nome e o final do número, a empresa e a frase da pessoa (texto de
+  terceiro), a entrada, a origem (o canal e a campanha) e o que ela faz: se a entrada está ligada, ela já fala com a
+  pessoa; se não, o Jean liga a entrada ou fala ele.
+- **Sempre ligado (trava 91):** o touch point `geral.lead_novo` não se desliga (o comando 81 recusa, "sempre_ligado"),
+  e o "parar tudo" e o "tudo" de cada empresa não o param, porque o aviso vai só ao Jean e não fala com a pessoa. O
+  evento de lead entra na fila do aviso mesmo com o touch point da entrada desligado (o evento continua guardado só
+  com o id, DEC-256). Um aviso por pessoa e marca a cada 24 horas; o reenvio não repete.
+- **Os dados da pessoa:** ficam na fila só até o aviso sair (o 93 lê de minuto em minuto, antes dos outros eventos);
+  depois, fica só a chave, por 30 dias (`ml.leads_novos`, `sql/086`).
+- **A origem `pedido_demonstracao`:** quem pediu demonstração no site de uma marca e entra numa missão pelo Projeto
+  tem essa origem, e não `indicacao_jean`. No "criar missão", ela vale como a indicação do Jean (o número veio do
+  site, pelo Jean). As missões 16 e 17 foram acertadas no `sql/086`, no contato e na pessoa do CRM.
+- **O Projeto:** a instrução do "criar missão" lista as origens com a nova (`manuais/projeto.md`), e o 17 também.
+- **Ficou de fora:** quem escreve para o número dela sobre um negócio sem dizer que foi indicado só vira lead novo
+  quando a conversa fica marcada com o negócio (DEC-141).
 
 ## DEC-271 — A primeira mensagem em balões, e nenhum balão descartado no meio
 
@@ -1263,6 +1308,8 @@ um caso novo, por PR. A marcação pelo Claude é um risco anotado (`docs/fluxo/
 PR 4 da ordem.
 
 ## DEC-214 — A primeira mensagem não fala de IA nem do Jean
+
+**Confirmada pela DEC-273:** por enquanto, sem o aviso de IA na primeira mensagem; o aviso está pronto e desligado.
 
 **Substituída em parte pela DEC-270:** a primeira mensagem termina numa pergunta aberta, não de sim ou não.
 

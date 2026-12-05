@@ -11,9 +11,19 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-132**.
+Próximo número livre: **Q-133**.
 
 ## Em aberto
+
+### Q-132 — Ligar o aviso de IA na primeira mensagem?
+
+**De onde veio:** a DEC-273. Para rever na segunda, 07/12/2026, às 16h. A Política de Uso da Anthropic pede o aviso no
+começo de cada conversa com o público; o risco de não avisar é a conta na Anthropic, e o custo de avisar é a
+conversão. O aviso está pronto e desligado (`rxsync.aviso_ia` e `avx.aviso_ia`), e a taxa de resposta com e sem o
+aviso aparece na "Ler estado" (`aviso_ia`).
+
+**Sugestão:** ligar o `rxsync.aviso_ia` por duas semanas e comparar a taxa de resposta com a das semanas sem ele; se a
+queda for pequena, deixar ligado nas duas marcas, porque protege a conta de onde vem a IA dela.
 
 ### Q-131 — A janela que acaba às 23h59 inclui o último minuto?
 

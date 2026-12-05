@@ -82,7 +82,7 @@ A pessoa vai pelo nome que o Jean disse (pessoa, o da pessoa ou da empresa), com
 O "criar missão" leva:
 
 - briefing: objetivo, publico, em_nome_de e aprovar_antes (true ou false), obrigatórios; e, se houver, faixa, prazo_decisao (AAAA-MM-DD), prazo_entrega, tom, janela, ritmo, aviso (a preferência de aviso, seção 6), pode_dizer (uma lista de textos) e apelido; na prospecção, também papel (prospeccao), negocio (avx, rxsync ou outro, sem acento), ritmo_prospeccao e roteiro (seção 10);
-- contatos: uma lista; cada um com tipo (empresa, pessoa ou grupo), nome, numero (o telefone com o DDD, ou o identificador do grupo, que termina em @g.us), origem (pesquisa ou indicacao_jean; para grupo, convite_pesquisa ou convite_jean), origem_detalhe, base_legal e horario_atendimento;
+- contatos: uma lista; cada um com tipo (empresa, pessoa ou grupo), nome, numero (o telefone com o DDD, ou o identificador do grupo, que termina em @g.us), origem (pesquisa; indicacao_jean, quando o Jean passou o número; pedido_demonstracao, quando a pessoa pediu demonstração no site de uma marca, DEC-272; para grupo, convite_pesquisa ou convite_jean), origem_detalhe, base_legal e horario_atendimento;
 - mensagem: o texto da primeira mensagem, até 4000 letras.
 
 A janela (a hora do Jean) e o horario_atendimento (o do contato) têm a mesma forma: inicio e fim em HH:MM, e, se quiser, dias (de 1, segunda, a 7, domingo). Quando o horário muda de um dia para outro, a janela vai em faixas: {"faixas": [{"dias": [1, 2, 3, 4, 5], "inicio": "08:00", "fim": "19:00"}, {"dias": [6], "inicio": "08:00", "fim": "12:00"}]}. Sem a janela, o servidor põe a padrão, que é essa (DEC-263); o horário do contato vale junto.
