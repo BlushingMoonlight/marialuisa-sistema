@@ -29,6 +29,8 @@ on:
       - 'scripts/backup_n8n.mjs'
       - 'scripts/conferir_publicacao.mjs'
       - 'scripts/antes_da_publicacao.mjs'
+      - 'scripts/saida_negocio.mjs'
+      - 'scripts/saida_destinos.json'
   workflow_dispatch:
 
 permissions:
@@ -97,6 +99,8 @@ jobs:
         run: node testes/n8n/publicar.mjs
       - name: Testar o "antes" da publicação com Merges seguidos (DEC-278)
         run: node testes/n8n/antes_publicacao.mjs
+      - name: Testar o pessoa.saiu de volta ao negócio (DEC-279)
+        run: node testes/n8n/saida_negocio.mjs
       - name: Testar a noção de tempo (DEC-139)
         run: node testes/n8n/tempo.mjs
       - name: Testar quem volta (DEC-140)

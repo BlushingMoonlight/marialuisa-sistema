@@ -23,7 +23,7 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
   nunca o 00 nem o 01 nem um que ainda é chamado. O 51 e o 53 saíram assim. O passo só roda no push do Merge e conta
   desde a última publicação verde (DEC-278): o Merge cancelado na fila, ou o que falhou, entra na publicação verde
   seguinte, com o que a que falhou já tinha feito no n8n. Use o "Re-run jobs" só na publicação mais nova (numa antiga,
-  ele desfaria o que a mais nova publicou), nunca o "Run workflow".
+  ele desfaria o que a mais nova publicou), nunca o "Run workflow". O "Re-run" é do orquestrador.
 - **As credenciais pelo nome e pelo id** (DEC-079): cada nó cita a credencial como `{"id": ..., "name": ...}`, os dois
   iguais aos de [`scripts/credenciais.json`](../scripts/credenciais.json). Só o nome deixa o n8n ligar o nó a outra
   credencial do mesmo tipo (o n8n pega a primeira). Credencial nova entra na lista no mesmo PR que a usa; o id se lê
@@ -50,7 +50,7 @@ e no n8n, **nunca no repositório**:
 - no git, o campo `path` desses gatilhos guarda o marcador `caminho-guardado-no-bitwarden`;
 - a cópia diária troca o caminho vivo pelo marcador antes de conferir e de gravar;
 - o "Publicar" mantém o caminho que o gatilho já tem no n8n (lê o workflow vivo pela API e copia o caminho pelo nome
-  do nó); num workflow novo, gera um caminho aleatório e longo, e o Jean o copia do n8n para o Bitwarden. O caminho
+  do nó); num workflow novo, gera um caminho aleatório e longo, e o orquestrador o copia do n8n para o Bitwarden (DEC-279). O caminho
   nunca aparece no log;
 - a comparação com o que está no ar (a do "Publicar" e a do vigia) ignora esse caminho;
 - o `conferir_n8n.mjs` reprova, no git, caminho que não seja o marcador, igual ao `webhookId` ou com parâmetro (`:x`);
@@ -61,7 +61,7 @@ e no n8n, **nunca no repositório**:
 
 **Para trocar o caminho de um gatilho** (por exemplo, se vazou): um PR acrescenta o nome do workflow numa linha de
 [`trocar-caminho.txt`](trocar-caminho.txt). No Merge, o "Publicar" gera um caminho novo só para os nomes acrescentados
-naquele push (as linhas antigas não contam de novo); o Jean copia o novo
+naquele push (as linhas antigas não contam de novo); o orquestrador copia o novo
 do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Maria Luísa (leitura)" no app).
 
 ## Como entra no n8n (DEC-037, DEC-059)
@@ -143,3 +143,4 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 | 91 - API - Receber conhecimento | `POST /webhook/api/v1/conhecimento` (endereço fixo), da Action "Publicar na Maria" de cada negócio | O arquivo padrão da marca e a tabela de preços (DEC-256): `ml.api_publicar_conhecimento` confere de novo e troca a versão inteira. Nunca MCP |
 | 92 - API - Consultar leads | `POST /webhook/api/v1/leads` (endereço fixo), do n8n de cada negócio | Onde está a pessoa, só na marca da chave, sem o texto da conversa (`ml.api_consultar`, DEC-256). Nunca MCP |
 | 93 - API - Trabalhar eventos | A cada minuto | `ml.api_trabalhar_eventos` (DEC-256): o `pessoa.esquecer` esquece a pessoa naquela marca; a marca de teste só registra; o corpo sai no fim e o evento em 30 dias; os casos das clínicas clientes do RXSync e o `whatsapp.voltou` vão à `ml.api_evento_do_cliente` (DEC-266); o `orcamento.pedido` da AVX vai à `ml.api_evento_do_orcamento`, e o aviso do pedido vai ao 30 (DEC-267). Nenhuma mensagem a contato; só o aviso ao Jean pelo 30 |
+| 94 - API - Avisar a saída | A cada minuto | O `pessoa.saiu` de volta ao negócio de origem (DEC-279, trava 93): lê a fila da `ml.saidas_a_enviar`, manda o envelope ao `/webhook/maria/saida` do negócio com a chave da Maria para ele e grava o código pela `ml.saida_resultado`; o erro e a desistência param com erro, sem dado da pessoa. **Não existe até o primeiro negócio ligar:** é gerado por `node scripts/saida_negocio.mjs --gravar` de `scripts/saida_destinos.json`, que está vazia. Nunca MCP |

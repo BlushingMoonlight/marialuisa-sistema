@@ -8,7 +8,7 @@
 // Acha o workflow pelo id do arquivo; se não achar, pelo nome; se não existir, cria. Se o arquivo diz "active": true,
 // o workflow fica ativo (e é religado para valer a versão nova).
 // Base: o scripts/publicar_n8n.mjs do toada-sistema. A diferença: a regra do marcador dos caminhos (DEC-071): o caminho de
-// cada gatilho é o que já está no n8n; o workflow novo ganha um caminho aleatório (o Jean o copia do n8n para o
+// cada gatilho é o que já está no n8n; o workflow novo ganha um caminho aleatório (o orquestrador o copia do n8n para o
 // Bitwarden). --trocar <arquivo>: os workflows listados (um nome por linha) ganham um caminho novo (o PR que pede a troca
 // muda o n8n/trocar-caminho.txt). O caminho nunca é impresso no log.
 import fs from 'node:fs'; import path from 'node:path';

@@ -1,0 +1,146 @@
+// O workflow 94 ("API - Avisar a saída"), gerado da lista scripts/saida_destinos.json (DEC-279, trava 93). Ele leva o
+// pessoa.saiu da fila do banco (ml.saidas_a_enviar) ao webhook de cada negócio e grava o código HTTP de volta
+// (ml.saida_resultado). Um ramo por negócio, com o endereço fixo (o host precisa estar em scripts/hosts_permitidos.json,
+// trava 26) e a chave da Maria para aquele negócio numa credencial "Header Auth" (cabeçalho x-ml-chave, pelo nome e pelo
+// id de scripts/credenciais.json, DEC-079). Com a lista vazia (como entrou), o 94 não existe.
+// Para ligar um negócio, num PR: o host em hosts_permitidos.json, a credencial em credenciais.json, a linha em
+// saida_destinos.json, `node scripts/saida_negocio.mjs --gravar` e um SQL que marca o touch point <marca>.saida como
+// construído. O Jean liga pelo comando 81.
+// Uso: node scripts/saida_negocio.mjs --gravar   (grava ou apaga o n8n/94)
+//      node scripts/saida_negocio.mjs --conferir (o n8n/94 bate com a lista; roda na Action "Conferir n8n e SQL")
+import fs from 'node:fs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url';
+
+export const NOME = '94 - API - Avisar a saída';
+export const ARQUIVO = `n8n/${NOME}.json`;
+export const CAMINHO = '/webhook/maria/saida';
+const ROTULO = { rxsync: 'RXSync', avx: 'AVX' };
+
+// O id fixo de cada nó, do nome: gerar de novo dá o mesmo arquivo.
+const idDe = nome => {
+  const h = crypto.createHash('sha256').update('94/' + nome).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+};
+
+// Confere um destino: a marca conhecida, o host só com letras, números, pontos e hífens, a credencial com nome e id.
+export function conferirDestino(d) {
+  const erros = [];
+  if (!d || !ROTULO[d.marca]) erros.push(`marca desconhecida: ${d && d.marca}`);
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(String(d && d.host || ''))) erros.push(`host inválido: ${d && d.host}`);
+  if (!d || !d.credencial || !d.credencial.name || !/^[A-Za-z0-9]{16}$/.test(String(d.credencial.id || ''))) erros.push(`credencial sem nome ou id na marca ${d && d.marca}`);
+  return erros;
+}
+
+export function montar(destinos) {
+  if (!Array.isArray(destinos) || destinos.length === 0) return null;
+  const marcas = destinos.map(d => d.marca);
+  if (new Set(marcas).size !== marcas.length) throw new Error('marca repetida em saida_destinos.json');
+  for (const d of destinos) { const e = conferirDestino(d); if (e.length) throw new Error(e.join('; ')); }
+  const nos = [{
+    id: idDe('Leia-me'), name: 'Leia-me', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [0, 0],
+    parameters: { width: 560, height: 520, content: [
+      '## Avisar a saída (API dos negócios)',
+      '',
+      'De minuto em minuto, por negócio: o `pessoa.saiu` (o "pare" e o "esquecer" do Jean) vai ao webhook `' + CAMINHO + '` do negócio de onde a pessoa veio (DEC-279, trava 93).',
+      '',
+      '- a fila é do banco: a `ml.saidas_a_enviar` devolve o envelope pronto (só o código do negócio e o HMAC) e já marca a próxima tentativa;',
+      '- a chave da Maria para o negócio vai no cabeçalho `x-ml-chave`, pela credencial;',
+      '- a `ml.saida_resultado` decide pelo código: 2xx entregue; 400, 401, 403 e 409 erro; o resto reenvia, com espera dobrada, até 7 dias;',
+      '- o erro e a desistência (a de 7 dias, que a `ml.saidas_a_enviar` conta, e a da `ml.saida_resultado`) param este workflow com erro, sem dado da pessoa, e o 01 avisa.',
+      '',
+      'Gerado por `node scripts/saida_negocio.mjs --gravar` de `scripts/saida_destinos.json`: não edite à mão.',
+    ].join('\n') },
+  }, {
+    id: idDe('A cada minuto'), name: 'A cada minuto', type: 'n8n-nodes-base.scheduleTrigger', typeVersion: 1.2, position: [620, 200],
+    parameters: { rule: { interval: [{ field: 'minutes', minutesInterval: 1 }] } },
+  }];
+  const conexoes = { 'A cada minuto': { main: [[]] } };
+  destinos.forEach((d, i) => {
+    const r = ROTULO[d.marca], y = 200 + i * 220;
+    const ler = `Ler a saída (${r})`, separar = `Separar os avisos (${r})`, avisar = `Avisar a ${r}`, gravar = `Gravar o resultado (${r})`, conferir = `Conferir o resultado (${r})`;
+    nos.push({
+      id: idDe(ler), name: ler, type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: [840, y],
+      parameters: { operation: 'executeQuery', options: {},
+        query: `-- As pendentes da ${r} na vez, com o envelope pronto (DEC-279); a lista vazia, com a saída desligada.\nSELECT ml.saidas_a_enviar('${d.marca}', 20) AS s;` },
+      credentials: { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } },
+    }, {
+      id: idDe(separar), name: separar, type: 'n8n-nodes-base.code', typeVersion: 2, position: [1060, y],
+      parameters: { jsCode: [
+        `// Um item por aviso, com o id e o envelope que o banco montou (DEC-279); nada, se não houver. A desistência de 7`,
+        `// dias, sem aviso na vez, para aqui com erro, e o 01 avisa; com aviso na vez, quem para é o "Conferir o resultado".`,
+        `const s = $input.first().json.s || {};`,
+        `const desistiu = Number(s.desistiu) || 0;`,
+        `const lista = (Array.isArray(s.avisos) ? s.avisos : [])`,
+        `  .filter(a => a && /^[0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object');`,
+        `if (!lista.length && desistiu) throw new Error('A saída para a ${r} desistiu de ' + desistiu + ' aviso(s) depois de 7 dias sem entregar: confira o endereço e a chave (DEC-279).');`,
+        `return lista.map(a => ({ json: { id: String(a.id), corpo: a.corpo, desistiu } }));`,
+      ].join('\n') },
+    }, {
+      id: idDe(avisar), name: avisar, type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: [1280, y],
+      parameters: {
+        method: 'POST', url: `https://${d.host}${CAMINHO}`,
+        authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+        sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify($json.corpo) }}',
+        options: { timeout: 15000, response: { response: { fullResponse: true, neverError: true } } },
+      },
+      credentials: { httpHeaderAuth: { id: d.credencial.id, name: d.credencial.name } },
+      onError: 'continueRegularOutput',
+    }, {
+      id: idDe(gravar), name: gravar, type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: [1500, y], executeOnce: true,
+      parameters: { operation: 'executeQuery',
+        query: '-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer) AS estado FROM jsonb_array_elements($1::jsonb) x;',
+        options: { queryReplacement: `={{ [ JSON.stringify($('${separar}').all().map((l, n) => ({ id: l.json.id, codigo: Number(($input.all()[n] || { json: {} }).json.statusCode) || 0 }))) ] }}` } },
+      credentials: { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } },
+    }, {
+      id: idDe(conferir), name: conferir, type: 'n8n-nodes-base.code', typeVersion: 2, position: [1720, y],
+      parameters: { jsCode: [
+        `// O erro definitivo e a desistência param com erro, e o 01 avisa (DEC-279): sem o código nem o HMAC da pessoa.`,
+        `const ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');`,
+        `const antes = Number(($('${separar}').first() || { json: {} }).json.desistiu) || 0;`,
+        `for (let k = 0; k < antes; k++) ruins.push('desistiu');`,
+        `if (ruins.length) throw new Error('A saída para a ${r} não entregou ' + ruins.length + ' aviso(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-279).');`,
+        `return [];`,
+      ].join('\n') },
+    });
+    conexoes['A cada minuto'].main[0].push({ node: ler, type: 'main', index: 0 });
+    conexoes[ler] = { main: [[{ node: separar, type: 'main', index: 0 }]] };
+    conexoes[separar] = { main: [[{ node: avisar, type: 'main', index: 0 }]] };
+    conexoes[avisar] = { main: [[{ node: gravar, type: 'main', index: 0 }]] };
+    conexoes[gravar] = { main: [[{ node: conferir, type: 'main', index: 0 }]] };
+  });
+  return {
+    name: NOME, active: true, nodes: nos, connections: conexoes,
+    settings: { saveManualExecutions: false, saveDataErrorExecution: 'none', saveDataSuccessExecution: 'none',
+      errorWorkflow: 'nome:01 - Sistema - Falhas', timezone: 'America/Sao_Paulo', executionOrder: 'v1',
+      callerPolicy: 'workflowsFromSameOwner', availableInMCP: false },
+  };
+}
+
+export const texto = w => JSON.stringify(w, null, 2) + '\n';
+export const destinos = () => JSON.parse(fs.readFileSync('scripts/saida_destinos.json', 'utf8')).destinos;
+
+function principal() {
+  const modo = process.argv[2];
+  const lista = destinos();
+  const hosts = JSON.parse(fs.readFileSync('scripts/hosts_permitidos.json', 'utf8')).hosts;
+  const creds = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8')).credenciais;
+  const erros = [];
+  for (const d of lista) {
+    erros.push(...conferirDestino(d));
+    if (d && !hosts.includes(d.host)) erros.push(`o host de ${d.marca} não está em scripts/hosts_permitidos.json (trava 26)`);
+    const c = d && d.credencial && creds.find(x => x.nome === d.credencial.name);
+    if (!c || c.id !== d.credencial.id || c.tipo !== 'httpHeaderAuth') erros.push(`a credencial de ${d && d.marca} não está em scripts/credenciais.json como httpHeaderAuth`);
+  }
+  if (erros.length) { for (const e of erros) console.log('❌ ' + e); process.exit(1); }
+  const w = montar(lista);
+  if (modo === '--gravar') {
+    if (w) fs.writeFileSync(ARQUIVO, texto(w)); else if (fs.existsSync(ARQUIVO)) fs.rmSync(ARQUIVO);
+    console.log(w ? `Gravado: ${ARQUIVO} (${lista.map(d => d.marca).join(', ')}).` : 'Sem destino: o 94 não existe.');
+  } else if (modo === '--conferir') {
+    const existe = fs.existsSync(ARQUIVO);
+    if (!w && existe) { console.log(`❌ ${ARQUIVO} existe, mas scripts/saida_destinos.json está vazia`); process.exit(1); }
+    if (w && (!existe || fs.readFileSync(ARQUIVO, 'utf8') !== texto(w))) { console.log(`❌ ${ARQUIVO} não bate com scripts/saida_destinos.json: rode node scripts/saida_negocio.mjs --gravar`); process.exit(1); }
+    console.log(w ? `OK o 94 bate com a lista (${lista.length} negócio(s)).` : 'OK sem destino, e o 94 não existe.');
+  } else { console.log('Uso: node scripts/saida_negocio.mjs --gravar | --conferir'); process.exit(2); }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) principal();

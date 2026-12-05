@@ -86,7 +86,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | construído e desligado (DEC-273, Q-132) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
-| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio | desligado, a construir |
+| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | pronto e desligado (DEC-279): liga quando existirem o endereço e a chave de cada negócio |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
@@ -663,6 +663,81 @@ o modelo entra no arquivo da marca por PR.
 número fora), sai da fila e o pedido para pelo prazo. Ela nunca volta ao 21, que responderia de novo à última mensagem
 da pessoa. O mesmo vale para a cobrança e para a vez da retomada. A marcada também espera a janela na hora de sair,
 mesmo a quem já escreveu, e a pedida e a cobrança não saem da fila quando o 21 responde de novo.
+
+### 3.16 O caminho de volta: a pessoa que saiu (DEC-279)
+
+Quando a pessoa diz "pare" (o bloqueio, para sempre) ou o Jean manda esquecê-la (o comando 54), ela avisa o negócio de
+onde a pessoa veio, para ele parar de pedir mensagens a ela. Vai só a quem conhece a pessoa: o contato daquela marca
+com o código do negócio (`ref_externa`). O contato da prospecção, sem código, não gera nada. O `pessoa.esquecer` que
+vem do próprio negócio não volta a ele e tira da fila o aviso que ainda ia para ele (o "pare" com o webhook dele fora
+do ar). O "pare" nunca depende da fila: se ela falhar, o bloqueio fica e só o aviso não sai.
+
+| Passo | O que acontece | O que lê e grava |
+| --- | --- | --- |
+| O "pare" ou o "esquecer" | com o `<marca>.saida` ligado, um aviso por marca de origem entra na fila; desligado, nada entra | lê `ml.contatos` (a marca e o código); grava `ml.saidas_negocio` (o código e o HMAC do telefone) |
+| A vez | o 94, a cada minuto, por negócio, manda o aviso ao webhook do negócio, com a chave da Maria para ele | `ml.saidas_negocio` (a próxima tentativa já marcada) |
+| A resposta | 2xx entregue; 400, 401, 403 e 409 erro definitivo; o resto (sem rede, 404, 429, 5xx) tenta de novo com espera dobrada (1, 2, 4, 8 minutos... até 24 horas), por até 7 dias | `ml.saidas_negocio` |
+| O fim | entregue, com erro ou desistido, o código e o HMAC saem na hora; fica só o id, 30 dias; o erro e a desistência (a leitura do 94 conta as de 7 dias) avisam pelo 01, sem dado da pessoa | `ml.saidas_negocio` |
+
+```mermaid
+flowchart TD
+  A[a pessoa diz pare, ou o Jean manda esquecer] --> B{o contato veio de uma marca, com o código do negócio?}
+  B -- não --> X[nada sai]
+  B -- sim --> C{o touch point da saída daquela marca está ligado?}
+  C -- não --> X
+  C -- sim --> D[(um aviso na fila, por marca)]
+  D --> E[o 94 manda ao webhook do negócio]
+  E --> F{a resposta}
+  F -- 2xx --> G[entregue: o código e o HMAC saem]
+  F -- 400, 401, 403, 409 --> H[erro: sai e o 01 avisa]
+  F -- outra, até 7 dias --> E
+  F -- outra, depois de 7 dias --> H
+```
+
+Ligado, vale também com o "parar tudo" e com o "tudo" da empresa desligado: avisar que a pessoa saiu protege a pessoa,
+como o `pessoa.esquecer`, que está sempre ligado.
+
+**O contrato que o negócio aceita** (o RXSync e a AVX, cada um no seu n8n):
+
+- `POST https://<o n8n do negócio>/webhook/maria/saida`, com o cabeçalho `x-ml-chave` (a chave da Maria para aquele
+  negócio; o negócio guarda só o SHA-256 dela, como a Maria faz com a dele) e o corpo em JSON;
+- o corpo tem exatamente estes campos, nenhum a mais:
+
+```json
+{
+  "versao": 1,
+  "evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000000000",
+  "tipo": "pessoa.saiu",
+  "ocorrido_em": "2026-12-05T10:00:00-03:00",
+  "ref_externa": "CLI-000",
+  "pessoa": { "telefone_hmac": "<64 letras de 0 a 9 e a a f>" },
+  "dados": { "motivo": "pare" }
+}
+```
+
+- `evento_id` é o mesmo em todo reenvio: o repetido é ignorado; `tipo` é sempre `pessoa.saiu`; `ocorrido_em` é a hora
+  de Brasília; `ref_externa` é o código que o próprio negócio mandou (no RXSync, o `CLI-NNN`; na AVX, o id do contato);
+  `dados.motivo` é `pare` (a pessoa pediu para sair) ou `esquecer` (o Jean mandou esquecer); a mesma pessoa pode gerar
+  os dois, com `evento_id` diferentes, e o negócio trata cada um (o segundo só confirma o primeiro);
+- `pessoa.telefone_hmac` é o HMAC do telefone com a chave da Maria, que o negócio não tem: não serve para achar a
+  pessoa, só para conferir que dois avisos são da mesma pessoa. O negócio pode ignorá-lo e nunca o guarda junto do
+  telefone;
+- nada de nome, telefone, e-mail, empresa nem texto da conversa;
+- o negócio acha a pessoa pela `ref_externa` e para de mandar à Maria os eventos que geram mensagem a ela (a retomada,
+  a mensagem pedida, os casos das clínicas); o código que ele não conhece também recebe 202 e não faz nada;
+- as respostas são as da seção 8.5 do plano: 202 `{"recebido":true,"evento_id":"…","duplicado":false}`; 200 com
+  `"duplicado":true` para o mesmo `evento_id` e o mesmo conteúdo; 409 `{"erro":"evento_id_repetido"}` com outro
+  conteúdo; 401 `{"erro":"chave"}`; 403 `{"erro":"tipo_nao_permitido"}` para outro tipo; 400
+  `{"erro":"campo","campo":"…"}` para campo faltando ou a mais; 429 `{"erro":"limite","tente_depois_min":1}`.
+
+**Para ligar cada negócio** (o orquestrador, quando o webhook do negócio existir): um PR no repositório do negócio com o
+webhook e o SHA-256 da chave; e um PR aqui com o host do n8n do negócio em `scripts/hosts_permitidos.json`, a
+credencial da chave em `scripts/credenciais.json` (pelo nome e pelo id, nunca o valor), a linha em
+`scripts/saida_destinos.json`, o 94 gravado por `node scripts/saida_negocio.mjs --gravar` e um SQL que marca o
+`<marca>.saida` como construído. O valor da chave vai do Jean à credencial do n8n dela e ao n8n do negócio, nunca pelo
+chat nem pelo repositório.
+
+Mensagens do Jean: nenhuma no caminho. Ele liga o touch point da marca pelo painel depois do PR que liga.
 
 ## Mensagens do Jean
 

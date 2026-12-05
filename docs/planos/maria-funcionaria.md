@@ -243,7 +243,7 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 7.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
-| `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado |
+| `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado (a saída, pronta, DEC-279) |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
 
 **Como o mercado faz.** Liberação por interruptor, com um nome estável por função e o caminho de volta simples (Martin
@@ -765,10 +765,12 @@ Todos menos o `pessoa.esquecer` começam desligados; cada um liga pelo touch poi
 | `pessoa.esquecer` | o negócio, quando o titular pede a exclusão lá | nenhum | esquece a pessoa naquela marca (como o workflow 54) | sempre ligado |
 | `mensagem.pedido` | o negócio pede uma mensagem a quem já conversa com ela | `modelo` (um nome do arquivo padrão) | manda o texto do arquivo | `<marca>.mensagem_pedido` |
 
-E a Maria devolve ao negócio, numa saída desligada no começo, só um evento: **`pessoa.saiu`** (a pessoa disse "pare").
-Ele vai a um webhook do n8n do negócio (`/webhook/maria/saida`), com uma chave da Maria para aquele negócio, no mesmo
-envelope, com `tipo`, `evento_id`, `ref_externa` e o telefone só em HMAC; a Maria guarda numa fila de saída dela, com o
-mesmo reenvio da seção 8.6.
+E a Maria devolve ao negócio, numa saída desligada no começo, só um evento: **`pessoa.saiu`** (a pessoa disse "pare"
+ou o Jean mandou esquecê-la). Ele vai a um webhook do n8n do negócio (`/webhook/maria/saida`), com uma chave da Maria
+para aquele negócio, no mesmo envelope, com `tipo`, `evento_id`, `ref_externa` e o telefone só em HMAC; a Maria guarda
+numa fila de saída dela, com o mesmo reenvio da seção 8.6. Pronto e desligado (DEC-279, sql/090, o 94 gerado por
+`scripts/saida_negocio.mjs`); o contrato exato dos campos e o que falta para ligar cada negócio estão na seção 3.16 do
+[`docs/fluxo/negocios.md`](../fluxo/negocios.md).
 
 **A consulta (`/leads`).** Pede `{"ref_externa":"CLI-000"}` ou `{"telefone":"55DDDNUMERO"}` e recebe, só da marca da
 chave:

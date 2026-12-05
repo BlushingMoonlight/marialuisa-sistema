@@ -4,7 +4,36 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-279**.
+Próximo número livre: **DEC-280**.
+
+## DEC-279 — O pessoa.saiu volta ao negócio de origem, pronto e desligado
+
+05/12/2026. Pedido do orquestrador: o caminho de volta da API dos negócios (seção 8.4 do plano). Quando a pessoa sai,
+o negócio de onde ela veio precisa saber, para parar de pedir mensagens a ela.
+
+- **Quando:** o "pare" (o bloqueio novo, pelo gatilho da `ml.bloqueios`) e o "esquecer" do Jean (a `ml.esquecer`, o
+  54 e o 17), este só quando o "esquecer" deu certo. O `pessoa.esquecer` que vem do próprio negócio não volta a ele e
+  tira da fila o aviso que ainda ia para ele. O "pare" nunca depende da fila: se ela falhar, o bloqueio fica.
+- **A quem:** só à marca de origem do contato que tem o código do negócio (`ref_externa`), que é a chave que o negócio
+  conhece. O contato da prospecção, sem código, não gera nada. Um aviso por marca, uma vez por motivo.
+- **O quê:** o envelope da seção 8.3, só com `versao`, `evento_id`, `tipo` (`pessoa.saiu`), `ocorrido_em`,
+  `ref_externa`, `pessoa.telefone_hmac` e `dados.motivo` (`pare` ou `esquecer`); nada de nome, telefone ou texto
+  (trava 93). O contrato exato e as respostas estão na seção 3.16 do `docs/fluxo/negocios.md`.
+- **Como:** a fila `ml.saidas_negocio` (sql/090), com o reenvio da seção 8.6 (1, 2, 4, 8 minutos... até 24 horas, por
+  até 7 dias); 2xx entregue, 400, 401, 403 e 409 erro definitivo, o resto reenvia. Terminado, o código e o HMAC saem e
+  fica só o id, 30 dias. O erro e a desistência param o 94 com erro, e o 01 avisa, sem dado da pessoa (a leitura do
+  94 conta as que passaram de 7 dias). A limpeza e a desistência são por marca.
+- **Ligada, vale também com o "parar tudo"** e com o "tudo" da empresa desligado: avisar que a pessoa saiu protege a
+  pessoa, como o `pessoa.esquecer`, sempre ligado.
+- **Desligado até existirem o endereço e a chave de cada negócio:** o `<marca>.saida` continua "não construído" (o 81
+  recusa ligar) e, desligado, nada entra na fila. O 94 ("API - Avisar a saída") é gerado por
+  `scripts/saida_negocio.mjs` da lista `scripts/saida_destinos.json`, vazia; com a lista vazia, ele não existe. O PR
+  que liga um negócio põe o host em `scripts/hosts_permitidos.json` (trava 26), a credencial "Header Auth" (cabeçalho
+  `x-ml-chave`) em `scripts/credenciais.json`, a linha na lista e o 94 gravado, e marca o touch point como construído;
+  o negócio, no PR dele, cria o webhook `/webhook/maria/saida` e guarda só o SHA-256 da chave.
+- **Correção dos documentos (pedido do orquestrador):** ligar as entradas do RXSync é um PR do `rxsync-sistema`, e a
+  troca do caminho de um gatilho e o "Re-run jobs" da publicação são do orquestrador, não do Jean. A DEC-278, o
+  `scripts/antes_da_publicacao.mjs` e o `n8n/LEIA-ME.md` passam a dizer isso.
 
 ## DEC-278 — A publicação conta o que mudou desde a última publicação verde
 
@@ -32,8 +61,8 @@ workflow que saiu (DEC-114), a linha nova do `n8n/trocar-caminho.txt` (DEC-071) 
   a ruim fica coberta, também quando arquivou um workflow ou trocou um caminho. A verde de antes desta regra segue a
   conferência pelo diff.
 - **O caminho novo pode ser trocado duas vezes:** a linha do `trocar-caminho.txt` de uma publicação que falhou depois
-  do passo 1 entra de novo na verde seguinte, e o gatilho ganha outro caminho. O Jean copia o caminho do n8n depois da
-  publicação verde.
+  do passo 1 entra de novo na verde seguinte, e o gatilho ganha outro caminho. O orquestrador copia o caminho do n8n
+  depois da publicação verde; a troca do caminho e o "Re-run jobs" são dele, não do Jean.
 
 ## DEC-277 — A mensagem por iniciativa dela que ficou velha na fila sai sem responder de novo
 
