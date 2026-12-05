@@ -66,7 +66,7 @@ cortado (a `ml.verba`), todos ficam "parado no teto do dia" até ele voltar, por
 | Revisora | `chat` | conferindo uma mensagem |
 | Revisora | `reter` | segurando uma mensagem |
 | Analista | `chat` ou `batch` | medindo as frentes |
-| qualquer um | `teto` | parado no teto do dia |
+| todos | o teto cortado na verba (`ml.verba`), enquanto a conta ainda corta | parado no teto do dia |
 | qualquer um | nenhum passo nos últimos 2 minutos | esperando |
 
 ### 3.2 As passagens na cena
@@ -100,7 +100,7 @@ As linhas novas seguem a trava 65 (só acréscimo, sem texto de mensagem, 6 mese
 contato. São 4 operações só das passagens: `pedir` (o n8n a um papel), `entregar` (o papel ao n8n), `avisar` (o n8n ao
 Jean) e `decidir` (o Jean ao n8n), DEC-289. A porta junta as passagens iguais do mesmo segundo, com a conta. O pedido à
 Supervisora e o da ficha um por um aparecem junto da resposta, porque o 06 grava a chamada depois que a IA responde; o
-teste de uma troca de modelo (o 80) não é passagem. As passagens não contam como passos, e a busca conta uma vez.
+teste de uma troca de modelo (o 80) não é passagem. As 4 operações só das passagens (`pedir`, `entregar`, `avisar` e `decidir`) não contam como passos, e a busca conta uma vez.
 
 ### 3.3 A leitura nova
 
