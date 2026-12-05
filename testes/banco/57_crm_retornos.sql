@@ -11,6 +11,9 @@ DECLARE
   h3 text := encode(sha256('ret3'::bytea), 'hex'); h4 text := encode(sha256('ret4'::bytea), 'hex');
   b jsonb;
   outro_dia int := (extract(isodow FROM now() AT TIME ZONE 'America/Sao_Paulo')::int % 7) + 1;
+  -- O começo de hoje no horário de Brasília: o que o teste conta como enviado hoje nunca cai no dia anterior, rode à hora
+  -- que rodar (o limite do dia do ritmo conta pelo dia de Brasília).
+  inicio_do_dia timestamptz := date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo';
 BEGIN
   PERFORM ml.marcar_numero(true);
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)),
@@ -41,7 +44,8 @@ BEGIN
   k := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h1);
   k2 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h2);
   k3 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h3);
-  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '1 hour' WHERE contato_id IN (k, k2, k3) AND direcao = 'saida';
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = GREATEST(now() - interval '1 hour', inicio_do_dia)
+  WHERE contato_id IN (k, k2, k3) AND direcao = 'saida';
 
   -- A pessoa respondeu e se interessou: a relação nasce aberta, com o primeiro retorno 2 dias úteis depois.
   PERFORM ml.receber_mensagem(h1, h1, false, 'Pode me contar mais?', 'texto', '{}');
