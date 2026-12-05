@@ -288,7 +288,7 @@ const frentes = nada => { document.getElementById('frentes').innerHTML = FRENTES
    <div class="meio"><div class="trilho"><i style="width:${Math.min(100, f.c / f.a * 100)}%"></i></div><div class="conta">${freada ? 'freada' : 'ativa'} · ${f.c} de ${f.a} contatos</div></div>
    <div class="res"><b>${freada ? '■ freada' : (batida ? '✓ ' : '') + f.r + ' de ' + f.m}</b>${freada ? esc(f.freada) : batida ? 'meta batida' : esc(f.res)}</div>
   </div>`; }).join('');
-  document.getElementById('cerca').textContent = nada ? 'ligada · 3 frentes ativas' : 'ligada · 2 ativas, 1 freada'; };
+  document.getElementById('cerca').textContent = estado === 'semrede' ? 'sem dado novo' : nada ? 'ligada · 3 frentes ativas' : 'ligada · 2 ativas, 1 freada'; };
 document.getElementById('marca').innerHTML = NOS.filter(n => !n.fora).reverse().map(n => `<span><i style="background:${n.cor}"></i>${esc(n.nome)}</span>`).join('');
 const gasto = GASTO[GASTO.length - 1], proj = gasto / GASTO.length * DIAS_MES;
 document.getElementById('k-teto').innerHTML = '<small>R$</small>' + HOJE_GASTO.toFixed(2).replace('.', ',');
@@ -392,7 +392,7 @@ else {
     const g = new THREE.Group(); g.position.copy(v); grupo.add(g); n.g = g; n.raio = raio;
     // a esfera com acabamento: um material de superfície (fosco, um pouco de brilho) em vez do plano de antes
     const esfera = new THREE.Mesh(new THREE.SphereGeometry(raio, 48, 32), new THREE.MeshStandardMaterial({color: lin(n.cor), roughness: .42, metalness: .08,
-      emissive: lin(n.cor).multiplyScalar(n.fora ? .02 : .06), transparent: n.fora, opacity: n.fora ? .55 : 1}));
+      emissive: lin(n.cor).multiplyScalar(n.fora ? .02 : .06), transparent: !!n.fora, opacity: n.fora ? .55 : 1}));
     g.add(esfera); n.halo = sprite(n.cor, raio * 3.2, n.fora ? .12 : .22); g.add(n.halo);
     // a sombra de contato no piso: dá o chão às esferas sem o custo das sombras de verdade
     const so = new THREE.Mesh(new THREE.PlaneGeometry(raio * 3, raio * 3), new THREE.MeshBasicMaterial({map: sombra, transparent: true, depthWrite: false, opacity: n.fora ? .35 : .6}));
@@ -460,11 +460,12 @@ else {
       // oito lugares perto da esfera e, se todos encostarem em algo, os mesmos oito um pouco mais longe (protótipo 4)
       const lugares = [1, 1.9, 2.8].flatMap(f => { const g = r.r * f + 8; return [[r.cx - w / 2, r.cy + g], [r.cx - w / 2, r.cy - g - h], [r.cx + g, r.cy - h / 2], [r.cx - g - w, r.cy - h / 2],
         [r.cx + g * .7, r.cy + g * .7], [r.cx - g * .7 - w, r.cy + g * .7], [r.cx + g * .7, r.cy - g * .7 - h], [r.cx - g * .7 - w, r.cy - g * .7 - h]]; })
-        .map(([x, y]) => [Math.max(8, Math.min(W - w - 8, x)), Math.max(0, Math.min(H - h - 8, y))]); // perto da borda, o lugar entra na cena antes de ser medido
+        .map(([x, y]) => [Math.max(8, Math.min(W - w - 8, x)), Math.max(8, Math.min(H - h - 8, y))]); // perto da borda, o lugar entra na cena antes de ser medido
       // o lugar que menos cobre as esferas e os rótulos já postos, com 8 px de folga entre tudo e dentro da cena;
       // rótulo sobre rótulo quase nunca (pesa 250 vezes mais que cobrir uma esfera); o de antes ganha nos empates, para o rótulo não pular
       const F = 8, cobre = ([x, y]) => { let s = 0;
-        caixas.forEach(c => { if (c.bola && c.r === r) return; const dx = Math.min(x + w + F, c.x + c.w) - Math.max(x - F, c.x), dy = Math.min(y + h + F, c.y + c.h) - Math.max(y - F, c.y); if (dx > 0 && dy > 0) s += dx * dy * (c.bola ? 4 : 1000); }); return s; };
+        caixas.forEach(c => { const dx = Math.min(x + w + F, c.x + c.w) - Math.max(x - F, c.x), dy = Math.min(y + h + F, c.y + c.h) - Math.max(y - F, c.y); if (dx > 0 && dy > 0) s += dx * dy * (c.bola ? (c.r === r ? 1000 : 4) : 1000); }); return s; };
+      // a própria esfera pesa como um rótulo: o lugar empurrado pela borda nunca a cobre (protótipo 4, revisão)
       let k = 0, melhor = Infinity; lugares.forEach((l, i) => { const s = cobre(l) - (i === r.n.lugar ? 50 : 0) + i * .01; if (s < melhor) { melhor = s; k = i; } }); r.n.lugar = k;
       const [x, y] = lugares[k]; caixas.push({x, y, w, h, r: null});
       r.n.el.style.left = (x + w / 2) + 'px'; r.n.el.style.top = y + 'px'; });
