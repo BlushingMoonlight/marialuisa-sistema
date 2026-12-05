@@ -30,12 +30,12 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 9 | Manipulação por texto de terceiros, no Projeto | banco, n8n, Projeto | 2 |
 | 10 | Manipulação por texto de terceiros, no parecer | n8n | 2 |
 | 11 | O manual nunca muda pelo que um contato escreveu | banco, Git | 2 |
-| 12 | O número cair (ganha a troca pela instância reserva no PR 7 do plano dos negócios, trava 78) | n8n, banco | 2 |
+| 12 | O número cair (e a troca pela instância reserva, trava 78, DEC-261) | n8n, banco | 2 |
 | 13 | Parar tudo | banco, n8n | 2 |
 | 14 | O conteúdo das execuções | n8n, Git | 2 |
 | 15 | Só a lista fechada de comandos | n8n, Git | 2 |
 | 16 | Tarefas agendadas só com os conectores de que precisam | Projeto | 2 |
-| 17 | Só o token da instância dela (a reserva, com o token dela, no PR 7 do plano dos negócios) | n8n, Evolution, Git | 2 |
+| 17 | Só o token da instância dela (a reserva, com o token dela, quando a credencial existir; os nomes das instâncias só no 25, DEC-261) | n8n, Evolution, Git | 2 |
 | 18 | A origem de cada contato | banco | 2 |
 | 19 | Guardar as conversas só 6 meses | banco | 2 |
 | 20 | Nenhum dado de terceiro no repositório | Git | 1 |
@@ -96,7 +96,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 75 | A retomada: até 3 contatos em até 5 dias da ficha, só para quem deixou o telefone, para na primeira recusa | banco | no ar (DEC-260), com o `<marca>.retomada` ligado: `ml.retomadas`, uma aberta por contato; até 3 contatos em até 5 dias do evento, na janela; para na mensagem da pessoa, na ficha concluída, na reunião, no "pare", no prazo e com a retomada desligada (`ml.retomadas_a_fazer`, `ml.retomada_vale`, `testes/banco/81`, `retomada.mjs`) |
 | 76 | O aviso de negócio leva sempre a frase da pessoa e o que decidir; a pessoa recebe uma espera curta, nunca silêncio | n8n, banco | em parte (DEC-259), com o `geral.avisos_de_negocio` ligado: a pergunta ao Jean e a resposta retida levam a empresa, o primeiro nome e o final do número, a frase da pessoa marcada, o que decidir e como responder; a retida manda a espera curta da lista fixa, uma vez por dia, e depois dela a pessoa espera o Jean sem outra mensagem (`ml.aviso_de_negocio`, `ml.registrar_retida`, `ml.espera_curta`, `testes/banco/80`, `avisos_de_negocio.mjs`) |
 | 77 | Corrigir uma vez só por assunto por conversa; a correção do Jean cancela a dela que estiver na fila | banco | em parte (DEC-259): a resposta do Jean tira da fila a dela que ainda não saiu, e a orientação dele vale uma vez (`ml.liberar_contato`, `ml.usar_orientacao`) |
-| 78 | A troca do número só conecta a instância reserva, com o token dela; nunca a chave geral (a trava 17 continua) | n8n, Evolution | a construir (PR 7) |
+| 78 | A troca do número só conecta a instância reserva, com o token dela; nunca a chave geral (a trava 17 continua) | n8n, Evolution | em parte (DEC-261): o 25 é o único lugar com os nomes das instâncias e só chama as rotas da instância; a `ml.pedir_troca_de_numero`, a `ml.conferir_troca` (o 04) e o comando 82 no ar, com o `geral.trocar_numero` a construir até a credencial da reserva existir; testes `82_troca_do_numero` e `troca_do_numero.mjs` |
 | 79 | O PR automático só toca no arquivo padrão do negócio, com um token que só abre branch e PR nos repositórios de negócio | GitHub | a construir: espera o token (DEC-259); até lá, o "pra todos" fica em `ml.respostas_oficiais` |
 | 80 | Nome, preço, link, data e hora saem do dado, nunca da IA: a conferência de saída compara com o arquivo e a tabela de preços | n8n, banco | em parte (DEC-258; o nome e a data ainda não são conferidos na saída), com o `<marca>.conhecimento` ligado: a `ml.conferir_conhecimento_na_saida` segura, depois da Revisora, o valor em reais fora da tabela, o link fora do arquivo, o marcador sobrando e o nome de outra marca, e o 30 avisa o Jean (`saida_retida`); o nome vem do banco (trava 81) e o horário, do servidor (DEC-197); testes `79_conhecimento_nas_conversas` e `conhecimento.mjs` |
 | 81 | À IA vão só o primeiro nome, a empresa, a marca e a conversa; o e-mail, o telefone e o resto do envelope ficam no banco | n8n | no ar (DEC-258): nos papéis 2 e 3, o 21 manda da pessoa só o primeiro nome, o tipo e o estado, e da empresa o nome dela; o envelope do evento nunca sai do banco (`conhecimento.mjs`) |
@@ -199,7 +199,7 @@ dela. O que a IA escreve passa pela conferência de saída.
 **9. Manipulação no Projeto** (ADR 0009, DEC-019, DEC-057, DEC-066). O Projeto lê texto de terceiros (a web, na
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
-`execute_workflow`, que roda os 18 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
+`execute_workflow`, que roda os 19 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
 leitura, com as 5 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
@@ -239,7 +239,9 @@ manual por PR, copiados dos repositórios (DEC-019).
 **12. O número cair** (DEC-011, DEC-023, DEC-038, DEC-073). O `ml.estado_geral` nasce com o número fora do ar: até o
 número ser conectado, no fim, nada sai. O workflow 04 confere o estado da instância a cada 5 minutos; fora do ar, marca
 no `estado_geral`, devolve as mensagens à fila, pausa os envios e avisa o Jean por e-mail (Resend), sempre, qualquer
-que seja a preferência de aviso. Nunca tenta outro número nem a chave geral.
+que seja a preferência de aviso. Nunca tenta outro número sozinho nem a chave geral: a troca para a instância reserva é
+só o comando 82 do Jean, pelo Projeto, e só vale quando o 04 vê a reserva conectada em até 10 minutos (trava 78,
+DEC-261).
 
 **13. Parar tudo** (ADR 0009, DEC-020). O comando grava `parado` no `estado_geral`; a função de envio confere antes de
 cada mensagem e não libera nada, nem a confirmação do opt-out. Volta só pelo "parar tudo" desligado, a pedido do Jean.
@@ -251,14 +253,14 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
-workflows 10 a 16, o 19, o 50, o 54, o 55, o 60, o 73, o 74, o 77, o 79 e o 81 (os 18 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
-o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-241; o 74, "pausar e retomar o bora trabalhar" e "mudar verba e meta", DEC-242; o 77, "aprovar e vetar o plano", DEC-243; o 79, "trocar modelo", DEC-244; o 81, "mudar um touch point", ADR 0014, DEC-256; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
+workflows 10 a 16, o 19, o 50, o 54, o 55, o 60, o 73, o 74, o 77, o 79, o 81 e o 82 (os 19 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
+o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-241; o 74, "pausar e retomar o bora trabalhar" e "mudar verba e meta", DEC-242; o 77, "aprovar e vetar o plano", DEC-243; o 79, "trocar modelo", DEC-244; o 81, "mudar um touch point", ADR 0014, DEC-256; o 82, "trocar o número", ADR 0014, DEC-261; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
 "Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só cinco
 ferramentas (as três leituras, a do CRM com a DEC-185, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
 os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
-"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 18 comandos, e que o
+"n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 19 comandos, e que o
 conector da leitura tem só as 5 ferramentas, e o vigia desliga, em até 1 hora, o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
@@ -268,7 +270,9 @@ houver, leva só o conector "n8n Maria Luísa (leitura)", nunca o dos comandos, 
 
 **17. Só o token da instância dela** (DEC-011, DEC-034). A credencial do n8n dela é o token da instância; a chave geral
 da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe nesse n8n; a credencial se chama
-"Evolution (instância maria-luisa)". O `conferir_n8n.mjs` reprova chamada às rotas que pedem a chave geral.
+"Evolution (instância maria-luisa)". O `conferir_n8n.mjs` reprova chamada às rotas que pedem a chave geral. Desde a
+DEC-261, só o 25 fala com a Evolution: ele tem os nomes das instâncias e escolhe a ativa pelo banco; a reserva terá a
+credencial própria, com o token dela (trava 78).
 
 **18. A origem de cada contato** (DEC-010). O banco não aceita contato sem `origem` e `base_legal`; apagar a pedido
 apaga tudo dele, menos o bloqueio. Na secretária, quem disse que foi indicado passa de "procurou o Jean" a "indicação de

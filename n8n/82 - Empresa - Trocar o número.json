@@ -1,0 +1,320 @@
+{
+  "name": "82 - Empresa - Trocar o número",
+  "active": true,
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "nodes": [
+    {
+      "id": "a7011a18-be28-51fd-87f8-b71669ca6149",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 400,
+        "content": "## Trocar o número (comando 82)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (o comando \"trocar o número\" da lista fechada, ADR 0014; seção 7.9 do plano dos negócios; DEC-261):\n\n- `{\"acao\": \"ver\"}`: a instância ativa, se o número está no ar e a última troca;\n- `{\"acao\": \"trocar\", \"numero\": \"<o número do chip reserva, só dígitos>\"}`: a `ml.pedir_troca_de_numero` confere o `geral.trocar_numero` e abre a troca; o 25 pede à Evolution o código de pareamento da outra instância, que volta ao Projeto. O 04 confere a conexão a cada 5 minutos: conectada em até 10 minutos, ela passa a falar pela nova e as conversas em andamento recebem o aviso do número novo; senão, nada muda e o Jean recebe o e-mail.\n\nO número do chip vai só à Evolution, nunca ao banco. Enquanto a reserva não tiver credencial no n8n, o `geral.trocar_numero` fica a construir e o comando recusa (`ainda_nao_construido`). Nunca manda mensagem."
+      }
+    },
+    {
+      "id": "acda01cb-57b8-5bea-b565-7eedd2e76302",
+      "name": "Receber o comando",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        260
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "options": {}
+      },
+      "webhookId": "ce1e8595-d9a9-5671-aa9e-5a3b6621c741"
+    },
+    {
+      "id": "56f8d276-f0d7-5b6f-b826-819a46dd3c37",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto: a ação (\"ver\" ou \"trocar\") e, para trocar, o número do chip reserva, só com dígitos, que vai\n// só à Evolution para o código de pareamento (nunca ao banco, DEC-261). A regra fica no banco.\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst acao = typeof b.acao === 'string' ? b.acao.trim().slice(0, 10) : '';\nconst numero = String(b.numero || '').replace(/\\D/g, '').slice(0, 15);\nreturn [{ json: { acao, numero: /^[0-9]{10,15}$/.test(numero) ? numero : '' } }];\n"
+      }
+    },
+    {
+      "id": "15891639-2c00-5e8d-b307-d2b39767bbd5",
+      "name": "É para trocar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -20,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f2801b38-da2d-529c-b88a-9e7fae5abcbd",
+              "leftValue": "={{ $json.acao === 'trocar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ab35abeb-b2c4-52db-a3dc-5e5cd409bfda",
+      "name": "Ver o número",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        200,
+        420
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.situacao_do_numero() AS r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "0a0d962a-cc42-5cd2-83d9-0f7c2355955c",
+      "name": "Pedir a troca",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        200,
+        160
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.pedir_troca_de_numero() AS r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "00dae537-fd4b-56fe-8e77-32232a4f479d",
+      "name": "Troca aberta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "18fd13aa-2cbc-5947-a50c-d99682e61d17",
+              "leftValue": "={{ ($json.r || {}).ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4fcf09a3-9579-5f65-a4af-b8bbdf81c40f",
+      "name": "Pedir o pareamento (25)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        60
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:25 - Conversas - Falar com a Evolution",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "={{ 'conectar' }}",
+            "lado": "={{ $json.r.conectar }}",
+            "corpo": "={{ JSON.stringify({ numero: $('Preparar o pedido').first().json.numero }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "lado",
+              "displayName": "lado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "corpo",
+              "displayName": "corpo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "3684b8d6-5030-5f31-8bab-95dafa5050a0",
+      "name": "Montar a resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// O que volta ao Projeto: o resultado do banco e, na troca aberta, o código de pareamento que a Evolution devolveu (o Jean\n// digita no WhatsApp do chip reserva, em \"Conectar com número de telefone\"). O QR não volta: o Projeto não mostra imagem.\nconst r = $('Pedir a troca').first().json.r || {};\nconst e = $input.first().json || {};\nif (e.evolucao_falhou === true) return [{ json: { ...r, ok: false, motivo: 'reserva_nao_respondeu' } }];\nconst codigo = typeof e.pairingCode === 'string' && /^[A-Z0-9-]{4,12}$/i.test(e.pairingCode) ? e.pairingCode : '';\nreturn [{ json: { ...r, codigo_de_pareamento: codigo, espera_min: 10 } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "É para trocar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É para trocar?": {
+      "main": [
+        [
+          {
+            "node": "Pedir a troca",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ver o número",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir a troca": {
+      "main": [
+        [
+          {
+            "node": "Troca aberta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Troca aberta?": {
+      "main": [
+        [
+          {
+            "node": "Pedir o pareamento (25)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir o pareamento (25)": {
+      "main": [
+        [
+          {
+            "node": "Montar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

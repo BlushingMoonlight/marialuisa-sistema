@@ -53,7 +53,8 @@ caso('o esquecer só com o sim forte: o fraco e o joinha ganham o pedido do pode
   assert.deepEqual(avaliar({ 'Conferir o pode': mk({ o: { ok: false, motivo: 'so_sim_forte' } }) }, { key: { id: 'Z' } }), ['true', 'Z'], 'o pedido do pode não contou como Pode?');
 });
 caso('a mensagem ao Jean é anotada depois de sair, sem o texto, e se era o "Pode?"', () => {
-  assert.deepEqual(w17.connections['Mandar ao Jean'].main[0].map(x => x.node), ['Anotar a mensagem ao Jean']);
+  assert.deepEqual(w17.connections['Mandar ao Jean (25)'].main[0].map(x => x.node), ['Saiu ao Jean?']);
+  assert.deepEqual(w17.connections['Saiu ao Jean?'].main[0].map(x => x.node), ['Anotar a mensagem ao Jean']);
   const a = no(w17, 'Anotar a mensagem ao Jean');
   assert.match(a.parameters.query, /ml\.anotar_ao_jean\(\$1::boolean, NULLIF\(\$2, ''\)\)/);
   // A expressão de verdade, com o resto de mentira: a recusa do "Pedir o pode" não conta como "Pode?".

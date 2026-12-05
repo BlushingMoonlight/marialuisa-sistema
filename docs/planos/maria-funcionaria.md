@@ -564,6 +564,11 @@ mesmo motivo. O histórico não muda: ele mora no banco `ml`.
 **Como o mercado faz.** O bloqueio de um número que usa biblioteca não oficial derruba tudo o que passa por ele
 (SocialHub); a resposta comum é um número reserva pronto e a conversa guardada fora do aparelho.
 
+**Como ficou no passo 7 (DEC-261):** só o 25 fala com a Evolution e tem os nomes das instâncias; a ativa vem do banco.
+O "trocar o número" é o comando 82 (`ver` e `trocar`) e devolve ao Projeto o código de pareamento, não o QR; o 04
+confere a troca aberta, e as conversas em andamento recebem o aviso fixo na fila. A reserva e a credencial dela ainda
+não existem: o `geral.trocar_numero` fica a construir até o PR da credencial.
+
 ### 7.10 Os resumos
 
 | Resumo | Quando | O que tem |
@@ -932,7 +937,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | 4 | marialuisa-sistema | concluído (DEC-258): o conhecimento e o jeito por marca no prompt, com cache; os marcadores de preço; a conferência de saída (trava 80); o filtro do que vai à IA (trava 81); os papéis separados (trava 82, em parte); as iscas (as perguntas reais são do PR 9) | `<marca>.conhecimento` |
 | 5 | marialuisa-sistema | concluído (DEC-259), menos o que espera o token (o PR automático, o "desfaz a última" e a Issue): os avisos de negócio reescritos (seção 6) e a pergunta ao Jean com a frase; a citação da mensagem; o "só pra ela" e o "pra todos"; o PR automático; a retenção com frase, motivo e sugestão; a espera curta; **o registro técnico** (os avisos técnicos saem do WhatsApp, trava 83), lido pelo orquestrador até a fase 6; a DEC-039 e a DEC-238 ficam substituídas em parte | o PR automático depois do PR 9 |
 | 6 | marialuisa-sistema | concluído (DEC-260): a retomada (seção 7.6), a pessoa única por marca, a reunião na conversa por marca, a missão permanente de atendimento por marca e o histórico da secretária filtrado por marca; os sites ainda mandam os eventos (PRs 12 e 13) | `<marca>.retomada` |
-| 7 | marialuisa-sistema | a troca de número (seção 7.9): o nome da instância sai dos 6 workflows que o escrevem fixo; a credencial da reserva; o comando novo | o Jean cria a instância reserva e liga o chip; um ensaio com o número de teste dele |
+| 7 | marialuisa-sistema | concluído (DEC-261): a troca de número (seção 7.9): o nome da instância saiu dos 6 workflows para o 25; o comando 82; a troca conferida pelo 04; a credencial da reserva espera a instância reserva | o Jean cria a instância reserva e liga o chip; um ensaio com o número de teste dele |
 | 8 | marialuisa-sistema | os resumos (seção 7.10); o tom novo (seção 14.4) | `geral.resumo_dia` e `geral.resumo_semana` |
 
 ### Fase 3: os sites e as fichas

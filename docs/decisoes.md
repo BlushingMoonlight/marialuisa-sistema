@@ -4,7 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-261**.
+Próximo número livre: **DEC-262**.
+
+## DEC-261 — A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano)
+
+05/12/2026. O passo 7 da seção 10 do [plano](planos/maria-funcionaria.md) (seção 7.9), no `sql/078` e nos workflows
+04, 07, 17, 20, 22, 25, 30 e 82 (travas 12, 17 e 78; o "trocar o número" é um dos 4 comandos do ADR 0014).
+
+- **Um lugar só fala com a Evolution:** o 25 ("Falar com a Evolution") tem os nomes das duas instâncias dela e o
+  endereço; o 04, o 07, o 17, o 20, o 22 e o 30 pedem só a ação (o estado, o código de pareamento, o texto, o material,
+  a conferência dos números). A instância vem do banco (`ml.estado_geral.instancia_ativa`): a principal, até a troca.
+  A Evolution que recusa ou não responde volta ao chamador como falha, e cada um segue o caminho de falha de antes (o
+  22 tenta de novo e retém na terceira, o 30 manda o e-mail, o 17 falha como antes). Só as rotas da instância, com o
+  token dela; nunca a chave geral (trava 17).
+- **O comando 82, "trocar o número"** (o 19º da lista fechada), pelo Projeto, com a aprovação a cada uso: o `ver`
+  mostra a instância ativa, o número no ar e a última troca; o `trocar` abre a troca para a outra instância e devolve o
+  código de pareamento que a Evolution manda (o Jean digita no WhatsApp do chip reserva). O número do chip vai só à
+  Evolution, nunca ao banco. O QR não volta, porque o Projeto não mostra imagem.
+- **O 04 confere a troca aberta** a cada 5 minutos: a nova conectada em até 10 minutos passa a ser a ativa, o número
+  fica no ar, a fila volta a sair por ela e as conversas em andamento (a mensagem nos últimos 7 dias, a missão
+  andando, o contato ativo, fora do "pare", da lista do Jean e dos grupos) recebem na fila um aviso curto e fixo do
+  número novo, sem IA e sem emoji, pelas travas de sempre. Sem conectar, nada muda. Nos dois casos, o 30 avisa o Jean;
+  com o número fora, o aviso vai por e-mail. O 20 recebe as mensagens das duas instâncias.
+
+**O que ficou diferente do plano:**
+- A instância reserva e a credencial dela no n8n ainda não existem: o `geral.trocar_numero` continua a construir, o 82
+  recusa (`ainda_nao_construido`) e o 25 não chama nada pelo lado da reserva. O PR da credencial põe no 25 as duas
+  chamadas da reserva, com o token dela, e marca o touch point como construído; depois, o Jean liga.
+- O comando fica no 82 (a faixa 80 a 89, ao lado do 81), porque as faixas do Sistema e dos Comandos estão cheias.
+- O "parar tudo" também segura a troca (o touch point fica desligado com ele).
 
 ## DEC-260 — A retomada, a pessoa única por marca, a missão permanente e a reunião por marca, desligadas (o passo 6 do plano)
 

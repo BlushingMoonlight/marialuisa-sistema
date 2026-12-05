@@ -115,11 +115,12 @@ caso('o 22: o material sai pelo sendMedia da instância dela, o texto pelo sendT
   assert.equal(C['Ler o material'].main[0][0].node, 'Material tirado?');
   assert.equal(C['Material tirado?'].main[0][0].node, 'Uma de cada vez'); assert.equal(C['Material tirado?'].main[1][0].node, 'É material?');
   assert.match(no(w22, 'Material tirado?').parameters.conditions.conditions[0].leftValue, /\$json\.mat\.descartada/);
-  assert.equal(C['É material?'].main[0][0].node, 'Mandar o material'); assert.equal(C['É material?'].main[1][0].node, 'Mandar pelo WhatsApp');
-  assert.deepEqual(C['Mandar o material'], C['Mandar pelo WhatsApp'], 'o resultado do envio');
-  const m = no(w22, 'Mandar o material');
-  assert.equal(m.parameters.url, 'https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/message/sendMedia/maria-luisa');
-  assert.deepEqual(m.credentials, no(w22, 'Mandar pelo WhatsApp').credentials); assert.equal(m.onError, 'continueErrorOutput');
+  assert.equal(C['É material?'].main[0][0].node, 'Mandar o material (25)'); assert.equal(C['É material?'].main[1][0].node, 'Mandar pelo WhatsApp (25)');
+  assert.deepEqual(C['Mandar o material (25)'], C['Mandar pelo WhatsApp (25)'], 'o resultado do envio');
+  // O 25 fala com a instância ativa (DEC-261): o material pelo enviar_midia (o sendMedia), o texto pelo enviar_texto.
+  const m = no(w22, 'Mandar o material (25)');
+  assert.equal(m.parameters.workflowInputs.value.acao, "={{ 'enviar_midia' }}"); assert.equal(no(w22, 'Mandar pelo WhatsApp (25)').parameters.workflowInputs.value.acao, "={{ 'enviar_texto' }}");
+  m.parameters.jsonBody = m.parameters.workflowInputs.value.corpo;
   const corpo = mat => JSON.parse(new Function('$', '$json', 'return ' + m.parameters.jsonBody.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(
     () => mk({ destino: OUTRO }), { mat }));
   assert.deepEqual(corpo({ tipo: 'pdf', mime: 'application/pdf', base64: 'JVBE', arquivo: 'a-apresentacao.pdf' }),
