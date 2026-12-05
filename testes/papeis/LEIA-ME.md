@@ -22,8 +22,8 @@ Cada arquivo é um JSON com o `papel` (o mesmo nome do arquivo), a `descricao`, 
 e os `casos`, pelo menos 6. As `regras` e o `esquema` são **copiados do workflow do papel** pelo
 `node scripts/conjuntos_regras.mjs --gravar`, que roda o nó que monta o pedido (a Maria no 21, numa conversa de
 prospecção; a Pesquisadora no 70; a Supervisora no 72; a Diretora no 76, com a data e a verba da semana como `{hoje}` e
-`{verba_semana}`; a Revisora no 24, com o esquema do juiz, `"juiz"`); a Action "Conferir n8n e SQL" reprova quando
-divergem. A Analista ainda não tem workflow (o PR 8) e guarda as próprias regras. O `formato` diz como o 80 monta o
+`{verba_semana}`; a Revisora no 24, com o esquema do juiz, `"juiz"`; a Analista no 83, DEC-280); a Action "Conferir
+n8n e SQL" reprova quando divergem. O `formato` diz como o 80 monta o
 pedido, igual ao do workflow: `conversa` (a `entrada` traz o `briefing` e as `mensagens`, `de` voce ou contato),
 `empresa` (o `nome`, o `nicho`, a `cidade`, os `links` e o `publicado`, cada pedaço com o `campo` e o `texto`),
 `supervisao` (as `mensagens`, `de` maria ou contato, e os `motivos` do código), `totais` (a `semana`, a `cerca`, o

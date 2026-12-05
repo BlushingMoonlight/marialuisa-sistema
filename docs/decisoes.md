@@ -4,7 +4,48 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-280**.
+Próximo número livre: **DEC-281**.
+
+## DEC-280 — A Analista: a conta da noite, uma mudança de dado por vez e a volta atrás
+
+05/12/2026. O PR 8 da seção 11 do `docs/fluxo/empresa.md`, pedido do orquestrador. Aplica a DEC-204, a DEC-205 e a
+trava 66, que estava "a construir".
+
+- **A conta da noite** (sql/091, `ml.analista_rodada`, uma vez por dia entre 2h e 6h): em cada frente ativa, os
+  contatos que receberam a primeira mensagem há mais de 3 dias, do mais novo para o mais velho. As 2 janelas são os 25
+  mais novos e os 25 de antes; a base são os mais velhos que elas e precisa da amostra mínima da cerca (50). Um sinal
+  só conta nas 2 janelas seguidas: as respostas abaixo de 70% da taxa da base, ou os pedidos para sair (2 ou mais em
+  cada janela) acima do dobro da taxa da base. Responder é escrever sem pedir para sair: o pedido para sair conta só
+  como saída. Uma análise aberta por frente, e 7 dias entre duas da mesma frente. O sinal que espera mais de 7 dias
+  (sem a cerca, sem o conjunto ou na fila) sai sem aviso, e a conta mede a frente de novo.
+- **O pedido** (o 83, "Empresa - Analista", de hora em hora): só com a cerca ligada, com o conjunto de testes dela
+  publicado (o modelo dela passou no 80, DEC-244) e com verba; um pedido por vez, anotado antes de chamar a IA, pelo
+  Batch da Anthropic (metade do preço) ou pelo 06. Ela recebe a conta, as aberturas aprovadas pelo número, a linha do
+  plano e a previsão da Diretora, as análises anteriores da frente e de 5 a 10 conversas pelo apelido (no máximo 7 com
+  resposta), num bloco marcado como dado; as conversas são texto de terceiro (trava 23), e o nome do contato dentro
+  delas vira o apelido. Ela não tem ferramenta e não manda nada. O pedido que passa de 25 horas falha.
+- **O que volta** é conferido pelo banco (`ml.gravar_analise`): a causa, o que sustenta, no máximo uma mudança, a
+  métrica, o contrapeso e a data de conferir (de 7 a 30 dias: o contato só conta 3 dias depois da primeira mensagem).
+  Recusa sem a causa ou o contrapeso, mais de uma mudança, tipo fora da lista, a abertura fora das aprovadas, a que já
+  valia ou de outra versão da cerca (o Jean aprovou outra no meio), a pausa de mais de 14 dias, a frente parada, um
+  nome de contato ou o texto de uma mensagem copiado.
+- **Sozinha, só dado, só na frente do sinal:** `escolher_abertura` (o lote do dia, o 78, passa a usar só aquela, se
+  ainda está entre as aprovadas) e `pausar_frente` (sem pesquisa nem lote novo até a data de conferir, no máximo 14
+  dias; as respostas a quem escreveu, as missões e a fila seguem, porque a pausa dela não é um freio). A pausa acaba
+  sozinha na data, mesmo que a conta da noite não rode, por isso não existe "retomar" para ela: o tipo
+  `retomar_frente` da DEC-204 não entrou. A frente parada por um freio só o Jean retoma (DEC-211). `proposta_ao_jean`
+  não muda nada: o Jean lê no Projeto e, se gostar, pede o bloco para o orquestrador (DEC-006, DEC-019). Nunca a
+  verba, a cerca, um freio ou a régua: o banco não tem como ela pedir isso. O Jean não desfaz a escolha ou a pausa
+  antes da data; se quiser parar a frente, usa o "bora trabalhar" (DEC-242).
+- **A volta atrás** (`ml.conferir_analises`, na conta da noite da data de conferir): a abertura escolhida fica só com
+  pelo menos 25 contatos depois da mudança, o sinal pelo menos 10% melhor e o contrapeso sem piorar; senão, volta à
+  de antes. A pausa acaba na data, sempre.
+- **O Jean** recebe pelo 30 (evento `analise`) só o número, a frente, o estado e o motivo, sem o texto dela; o texto
+  fica na "Ler estado" (as 5 últimas análises, marcadas como texto da Analista). Nenhuma mensagem do Jean é preciso; a
+  proposta, se ele quiser, vira PR.
+- **Travado (trava 67):** a conta do sinal, o que ela muda sozinha e a volta atrás só mudam por PR, com "Travado" no
+  título; o 83 entra no `scripts/travados.json`. O conjunto `testes/papeis/analista.json` passa a ter as regras e o
+  esquema do 83 (`scripts/conjuntos_regras.mjs`).
 
 ## DEC-279 — O pessoa.saiu volta ao negócio de origem, pronto e desligado
 
