@@ -34,6 +34,11 @@ caso('cada resposta da IA entra no diário, e a falha da gravação para o passo
   const vals = new Function('$', '$json', 'return ' + s.parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, ''))(
     () => mk({ papel: 'revisora', contato_id: '42' }), { modelo: 'm', entrada: 1, saida: 1, cache: 0, r: {} });
   assert.equal(vals[5], '42'); assert.equal(vals[6], 'revisora', 'o papel que chamou vai ao diário');
+  assert.equal(vals[7], 'normal', 'sem troca, a chamada é de verdade');
+  const v80 = new Function('$', '$json', 'return ' + s.parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, ''))(
+    () => mk({ papel: 'supervisora', contato_id: '', troca: '7' }), { modelo: 'm', entrada: 1, saida: 1, cache: 0, r: {} });
+  assert.equal(v80[7], 'troca', 'o teste de uma troca (o 80) vai marcado');
+  assert.match(s.parameters.query, /CASE WHEN \$8 = 'troca' THEN 'teste_de_troca' ELSE 'ok' END/);
   assert.ok(!s.onError || s.onError === 'stopWorkflow', 'a gravação do diário não pode seguir com o erro');
   assert.match(s.parameters.query, /NULLIF\(\$6, ''\)::bigint/);
   assert.match(s.parameters.options.queryReplacement, /contato_id/);

@@ -91,5 +91,7 @@ caso('o 30: o aviso da resposta que não saiu diz o motivo, nunca o texto', () =
   const a = montarAviso('saida_retida', 'preco_fora_da_tabela outra_marca');
   assert.match(a.texto, /escrevi uma resposta com um preço fora da tabela e o nome de outra marca, e não mandei/);
   assert.match(montarAviso('saida_retida', '').texto, /algo fora do arquivo oficial/);
+  // O nome e a data (DEC-290): o motivo certo, nunca "algo fora do arquivo".
+  assert.match(montarAviso('saida_retida', 'nome_fora_do_dado data_fora_do_dado').texto, /um nome que não é o da pessoa e uma data ou hora que não veio da agenda nem da conversa, e não mandei/);
 });
 console.log(`O conhecimento nas conversas: ${n} casos certos.`);

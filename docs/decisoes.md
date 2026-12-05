@@ -14,15 +14,17 @@ na saída o preço, o link, o marcador e outra marca, mas ainda não o nome nem 
 Vale só com o `<marca>.conhecimento` ligado, como o resto da conferência.
 
 - **O nome:** o nome com que ela chama a pessoa (depois de "oi", "olá", "bom dia", "boa tarde", "boa noite",
-  "obrigada", "valeu" ou "prazer", ou no começo, antes de ", tudo bem" e da saudação) tem de ser uma parte do nome do
-  contato no banco, o nome de quem ele é no CRM, uma palavra que a pessoa escreveu na conversa, o do Jean, o da Maria ou
-  o da marca. Senão, `nome_fora_do_dado`. O nome que aparece no meio da frase não é conferido.
-- **A data e a hora:** a hora de relógio ("às 10h", "10h30", "10:30"), a data ("4/12", "4 de dezembro"), o dia ("dia
-  4") e o dia da semana que marca um dia ("na quinta") têm de estar nas mensagens da pessoa e nas que já saíram a ela
-  nos últimos 30 dias, nos dois horários que o servidor oferece, na conferência de novo do horário que a pessoa pediu (o
-  livre ou o mais perto, DEC-197), na reserva que espera o Jean ou já confirmada, no arquivo da marca ou nos manuais do
-  negócio e de vendas. Senão, `data_fora_do_dado`. A duração ("leva 1h"), "hoje", "amanhã" e "semana que vem" não são
-  conferidos.
+  "obrigada", "valeu" ou "prazer", fechado por pontuação, ou no começo da frase, antes de ", tudo bem" e da saudação)
+  tem de ser uma parte do nome do contato no banco, o nome de quem ele é no CRM, uma palavra da conversa (o que a pessoa
+  escreveu e o que já saiu a ela), o do Jean, o da Maria ou o da marca. Senão, `nome_fora_do_dado`. As palavras comuns
+  com maiúscula ("Entendi", "Opa", "Ok") e o nome no meio da frase não contam.
+- **A data e a hora:** a hora de relógio ("às 10h", "às 10", "das 9 às 18", "às 10 e meia", "às 3 da tarde", "10h30",
+  "10:30"), a data ("4/12", "4 de dezembro"), o dia ("dia 4") e o dia da semana que marca um dia ("na quinta") têm de
+  estar na conversa dos últimos 30 dias, nos dois horários que o servidor oferece, na conferência de novo do horário
+  que a pessoa pediu (o livre ou o mais perto, DEC-197) ou na reserva que espera o Jean ou já confirmada. A hora vale
+  também se estiver no arquivo da marca ou nos manuais do negócio e de vendas (o horário de atendimento); a data e o
+  dia da semana de lá, não. Senão, `data_fora_do_dado`. A quantidade e a duração ("até 3 profissionais", "em até 12x",
+  "leva 1h"), a fração ("1/2 hora", "24/7"), "hoje", "amanhã" e "semana que vem" não são conferidos.
 - **O que acontece:** como no preço, a resposta não sai, e o 30 avisa o Jean com o motivo, sem o texto
   (`saida_retida`). A resposta que ficou retida não vira fonte.
 - **A função:** a `ml.conferir_conhecimento_na_saida` passa a ter o horário pedido como terceiro argumento (vazio por
@@ -36,8 +38,10 @@ A porta continua desligada: o `geral.painel` só liga pelo 81 depois da página,
 
 - **As passagens que faltavam entram no diário**, por gatilhos, na mesma transação do passo, só com de quem, para quem,
   o tipo e uma palavra de resultado (trava 65):
-  - a Diretora: o pedido do plano (n8n → Diretora), o plano entregue ou recusado pelo código (Diretora → n8n), o aviso
-    ao Jean (n8n → Jean) e o "pode" ou o veto (Jean → n8n); o plano que falhou não é entrega;
+  - a Diretora: o pedido do plano (n8n → Diretora), o plano entregue (a proposta; da 5ª semana em diante, o que já vale
+    sem o Jean) ou recusado pelo código (Diretora → n8n), o aviso ao Jean (n8n → Jean) e a decisão dele (Jean → n8n): o
+    "pode" na proposta e o veto na proposta ou no que vale. O plano que falhou não é entrega, e o que vale sem o Jean
+    não é decisão dele;
   - a Pesquisadora: o lote mandado ao Batch e, um por um, a chamada dela (n8n → Pesquisadora), e cada ficha gravada
     (Pesquisadora → n8n);
   - a busca: o 70 chama o 07 (a busca da frente e a leitura do lugar de cada lead), e cada uma vira a ida e a volta
@@ -45,19 +49,31 @@ A porta continua desligada: o `geral.painel` só liga pelo 81 depois da página,
   - a Analista: o sinal pedido (n8n → Analista) e a análise entregue (Analista → n8n); a que falhou não é entrega;
   - o lote do dia aberto (n8n → Maria);
   - o veredito da Revisora (Revisora → n8n), depois do rascunho, e o pedido à Supervisora (n8n → Supervisora), quando
-    o 06 grava a chamada dela; esse gatilho só grava operações que não o disparam de novo.
+    o 06 grava a chamada dela; esse gatilho só grava operações que não o disparam de novo. O pedido à Supervisora e o da
+    ficha um por um aparecem junto da resposta (o 06 grava depois dela). O teste de uma troca de modelo (o 80) entra no
+    diário como `teste_de_troca` e não é passagem.
 - **4 operações novas** no diário, só das passagens: `pedir`, `entregar`, `avisar` e `decidir`.
 - **A meta de cada frente** (DEC-288): a amostra mínima, os resultados, quem pôs e quando. A frente nova começa com a da
   cerca (a meta de partida). O "mudar verba e meta" ganha a `frente`, opcional: com ela, muda só a meta daquela frente;
   sem ela, a de partida e a de todas as frentes da cerca; a verba e o teto continuam da cerca. O "aprovar plano" põe a
-  meta da Diretora na cerca e em cada frente. A Analista julga cada frente pela meta dela, e a Diretora e a "Ler estado"
-  veem a meta de cada frente. A lista fechada do ADR 0009 não muda: é o mesmo comando, com um campo a mais.
-- **A porta devolve também**, só com números e tipos da lista fixa (trava 70): o que cada papel faz agora (o último passo
-  dele nos últimos 2 minutos que está na lista da seção 3.1; o corte do teto vale para todos até voltar), as passagens
-  dos últimos 15 segundos (as iguais no mesmo segundo juntas, com a conta; a chamada à IA não é passagem), os passos de
-  cada hora de hoje, o gasto de cada dia do mês e o teto do dia, e cada frente com a meta, quem pôs, a data, os contatos
-  medidos desde a meta e os resultados do negócio deles. Nunca o apelido, o nicho, a cidade, o resumo nem o resultado
-  do diário. O 84 não muda: ele passa a resposta como vem.
+  meta da Diretora na cerca e em cada frente, por cima da meta que o Jean tenha posto à mão numa frente. A frente que
+  volta de fora da cerca começa de novo com a meta de partida. A Analista julga cada frente pela meta dela, e a
+  Diretora e a "Ler estado" veem a meta de cada frente. A lista fechada do ADR 0009 não muda: é o mesmo comando, com um
+  campo a mais.
+- **A porta devolve todos os números da seção 3 do fluxo**, só com números e tipos das listas fixas (trava 70):
+  - no alto: os passos da última hora e de cada 5 minutos dela, os abordados de hoje e de ontem, os leads dos 30 dias e
+    dos 30 anteriores, as reuniões dos próximos 7 dias e o gasto de hoje contra o teto do dia;
+  - a empresa: o que cada papel faz agora (o último passo dele nos últimos 2 minutos que está na lista da seção 3.1;
+    com o teto cortado na `ml.verba`, todos parados até voltar), os passos de cada hora de hoje, as passagens dos
+    últimos 15 segundos (as iguais no mesmo segundo juntas, com a conta; a chamada à IA não é passagem) e o total de
+    hoje de cada ligação;
+  - cada negócio: os abordados de cada um dos 30 dias e o funil dos 30 dias (os abordados, os que responderam, os leads
+    e os resultados do negócio deles);
+  - cada frente com a meta, quem pôs, a data, os contatos medidos desde a meta e os resultados do negócio deles;
+  - o gasto de cada dia do mês.
+
+  Os passos não contam as passagens, e a busca conta uma vez (também nos totais da `ml.totais_do_painel`). Nunca o
+  apelido, o nicho, a cidade, o resumo nem o resultado do diário. O 84 não muda: ele passa a resposta como vem.
 
 ## DEC-288 — O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente
 
