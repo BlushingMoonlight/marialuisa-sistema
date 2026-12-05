@@ -128,7 +128,7 @@ caso('o registro formal (DEC-156): sem "tô", "tá", "pro" nem minúscula; o res
 });
 caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários depois do interesse, o e-mail e o desconto', () => {
   const js = w21.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode;
-  assert.match(js, /depois de um sinal de interesse, termine perguntando que dia e horário ficam bons/);
+  assert.match(js, /na RXSync, depois de um sinal de interesse, ofereça o teste de 7 dias[^]*quando for conversar com o Jean, termine perguntando que dia e horário ficam bons/);
   assert.match(js, /para quem só pediu o link, nada de horário \(DEC-157, DEC-197\)/);
   assert.match(js, /Desconto \(DEC-159, DEC-174\): o briefing não manda pedir/);
   const man = f => fs.readFileSync('manuais/' + f, 'utf8');

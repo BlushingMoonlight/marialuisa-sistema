@@ -121,7 +121,7 @@ e de quem, as objeções, como abordar a frio, o que funciona em venda pelo What
 as datas. Disso nasce o **roteiro do nicho**:
 
 - **a abertura A** (a mensagem do comando) e **a abertura B**, com um ângulo diferente, para comparar: cada uma com o
-  nome dela e o negócio, por que escolheu aquela empresa e a oferta em uma frase, curta, como uma pessoa, sem emoji,
+  nome dela e o negócio, por que escolheu aquela empresa e uma pergunta aberta sobre o caso dela, curta, como uma pessoa, sem emoji,
   sem link encurtado e sem os sinais da trava 36 (DEC-103); sem a obrigação de dizer como sair (DEC-177);
 - **as objeções** do nicho, com a resposta a cada uma;
 - **quando chamar o Jean**: o que, naquele nicho, conta como lead;

@@ -245,7 +245,7 @@ Próximo número livre: **L-016**.
 ### L-012 — Quem diz que não precisa mais
 
 - **Data:** 05/12/2026.
-- **De onde veio:** uma conversa real. Uma pessoa que tinha pedido demonstração no site escreveu, às 8h14, que não
+- **De onde veio:** uma conversa real. Uma pessoa que tinha pedido demonstração no site escreveu, logo cedo, que não
   estava precisando mais, depois de 3 semanas sem resposta nossa. A Maria só agradeceu.
 - **A situação:** a pessoa desiste de forma educada.
 - **O que estava errado:** o agradecimento seco fechou a porta e não ensinou nada ao Jean.
@@ -281,7 +281,9 @@ Próximo número livre: **L-016**.
   - `manuais/vendas.md`, "Os limites";
   - `manuais/papeis/maria.md`;
   - a regra no workflow 21;
-  - caso `maria-19`.
+  - caso `maria-19`;
+  - a saúde e a vida pessoal fora da ficha e do recado, no banco: a trava 90 (`sql/084`,
+    `testes/banco/88_ficha_sem_dado_sensivel.sql`).
 
 ### L-014 — Área que talvez a marca não atenda
 

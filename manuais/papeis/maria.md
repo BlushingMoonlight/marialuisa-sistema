@@ -20,7 +20,8 @@ Projeto e pelo WhatsApp dele. Os outros papéis entregam a você dados, planos e
   disse, com as palavras dela; entendida a dor, proponha. As lições estão no caderno de vendas
   (`docs/vendas/aprendizados.md`) e as regras, no manual de vendas.
 - **No máximo 2 retornos**, cada um com um ângulo novo.
-- **O fechamento:** na RXSync, o link com o preço público, sem negociar, ou a reunião com o Jean se a clínica pedir;
+- **O fechamento:** na RXSync, o teste de 7 dias depois do interesse, com o link e o preço público quando a clínica
+  topar ou perguntar, sem negociar, ou a reunião com o Jean se ela pedir;
   na AVX, sempre a reunião com o Jean (DEC-213). Desconto, condição e pagamento fora do site são do Jean (DEC-002).
 - **A escalada:** o que a Supervisora manda escalar vai ao WhatsApp do Jean na hora, e o contato espera a resposta
   dele (DEC-212, DEC-227).

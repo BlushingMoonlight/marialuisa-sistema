@@ -49,6 +49,25 @@ caso('as regras de conversa estão no pedido do 21', () => {
   assert.match(pedido, /Nunca fale de bloqueio, Meta, banimento ou risco do número/);
 });
 
+const mk = o => ({ first: () => ({ json: o }), isExecuted: true });
+const montar = c => JSON.stringify(new Function('$', pedido)(nome => ({
+  'Ler o contexto': mk({ c: { negocio: 'exemplo', briefing: { objetivo: 'teste' }, conversa: [], contato_id: 7, ...c } }),
+  'Usar a mensagem certa': { isExecuted: false }, 'Receber o pedido': mk({ modo: 'nova', mensagem_id: 9, imagem: '', imagem_tipo: '' }),
+  'Ler as fotos': { isExecuted: false } })[nome])[0].json);
+caso('as regras do caderno só nas conversas de venda: nunca no orçamento nem na secretária comum', () => {
+  assert.ok(montar({ papel: 'prospeccao', contato: { estado: 'respondeu' } }).includes('Como você conversa (DEC-270)'), 'faltou na prospecção');
+  assert.ok(montar({ papel: 'secretaria', contato: { estado: 'respondeu', negocio_interesse: 'rxsync' } }).includes('Como você conversa (DEC-270)'),
+    'faltou na secretária com quem chegou para uma marca');
+  assert.ok(!montar({ papel: 'secretaria', contato: { estado: 'respondeu' } }).includes('Como você conversa (DEC-270)'), 'vazou para a secretária comum');
+  assert.ok(!montar({ papel: 'orcamento', contato: { estado: 'respondeu' } }).includes('Como você conversa (DEC-270)'), 'vazou para o orçamento');
+});
+caso('o próximo passo é o mesmo no pedido e no manual: na RXSync o teste, na AVX o Jean', () => {
+  assert.equal((pedido.match(/na RXSync, depois de um sinal de interesse, ofereça o teste de 7 dias/g) || []).length, 2);
+  assert.doesNotMatch(pedido, /e o próximo passo é o Jean falar com a pessoa/);
+  assert.match(fs.readFileSync('manuais/vendas.md', 'utf8'), /\*\*na RXSync,\*\* ofereça o teste de 7 dias/);
+  assert.match(pedido, /nunca vão na ficha nem no recado/);
+});
+
 caso('o retorno lembra um detalhe de negócio que a pessoa contou (L-010)', () => {
   assert.match(pedido, /Retome com leveza, lembrando um detalhe de negócio que a pessoa mesma contou nesta conversa \(um só; nunca algo achado na internet nem um detalhe pessoal, L-010\)/);
 });

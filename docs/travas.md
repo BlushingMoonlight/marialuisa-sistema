@@ -108,6 +108,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 87 | Touch point desligado: nada daquela função sai; o n8n confere o estado antes de cada envio; cada função nova nasce desligada | n8n, banco | em parte (DEC-256): `ml.touch_points` e `ml.touch_point_ligado` (ligado, construído, com o "tudo" da empresa e sem o "parar tudo"); o que não foi construído não liga (`ml.mudar_touch_point`); o 90 guarda só o id do evento desligado. Cada função confere o seu no PR dela |
 | 88 | A rodada diária só mexe nas pastas permitidas, nunca nos testes, na CI, nas travas nem nos conferidores; até 3 Merges sozinha por dia; só com a régua de casos reais verde; o texto das Issues é dado de terceiro; o alto risco só com o "pode" gravado no banco | GitHub, CI, banco | a construir (PR 21, depois do ADR 0008 mudar no PR 19) |
 | 89 | O resumo da semana: as frases das pessoas vão à IA só para agrupar os temas, num bloco marcado como dado de terceiro, sem os sinais que fecham o bloco; do que a IA devolve, só o assunto (até 40 letras, só letras, espaço e hífen, sem número nem link) e a contagem chegam ao Jean, limpos no 31 e no 30; sem a IA, o resumo sai sem os temas; o resumo vai só ao Jean, nunca a fora (DEC-262) | n8n (31, 30) | ligada no Merge, com o `geral.resumo_semana` |
+| 90 | Saúde e vida pessoal fora da ficha e do recado: a dor e as objeções da ficha de passagem com uma palavra da lista da trava 53 não são gravadas nem vão no aviso; o assunto do recado com uma delas vira "um assunto pessoal, que fica só na conversa" (DEC-270, L-013) | banco (`ml.gravar_ficha`, `ml.gravar_recado`, `ml.nota_sensivel`) | ligada no Merge (sql/084) |
 
 ## Cada trava
 
@@ -744,6 +745,13 @@ pessoas nas perguntas que ela não sabia são texto de terceiro: vão à IA (pel
 bloco marcado como dado, sem os sinais que fecham o bloco. O que volta passa por dois filtros (o "Juntar os temas" do
 31 e o 30): até 3 temas, cada um com até 40 letras, só letras, espaço e hífen, e só os que aparecem 2 vezes ou mais. O
 resumo vai só ao Jean. O teste é o `testes/n8n/resumos.mjs`.
+
+**90. Saúde e vida pessoal fora do que ela anota** (DEC-270, a lição L-013 de [`vendas/aprendizados.md`](vendas/aprendizados.md)).
+O manual pede que dado de saúde ou muito pessoal não vá para o CRM, e o banco garante: a mesma lista de palavras da nota
+do CRM (`ml.nota_sensivel`, trava 53) vale para a dor e as objeções da ficha de passagem, que não são gravadas, e para o
+assunto do recado, que vira "um assunto pessoal, que fica só na conversa". O Jean lê a conversa, se precisar. A lista
+pega também palavras de família ("esposa", "filho"): uma dor de negócio que cite uma delas fica como "não sei" na
+ficha, o que é melhor que gravar o que não devia. O teste é o `testes/banco/88_ficha_sem_dado_sensivel.sql`.
 
 ## O que roda em todo PR
 
