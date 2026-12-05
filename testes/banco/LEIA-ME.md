@@ -12,6 +12,10 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 - **Dados inventados:** os testes usam telefone, CPF e CNPJ inventados para conferir as travas. Todo arquivo diz
   "Dados inventados" na primeira linha; só assim o `verificar.mjs` os aceita (DEC-075). Nunca um dado de verdade.
 - Trava nova no banco entra com o teste dela, no mesmo PR.
+- **A hora em que roda não muda o resultado:** o banco conta "hoje" pelo dia de Brasília (o limite do dia do ritmo, o
+  aviso da abertura adiada). O teste que marca algo como enviado hoje usa `GREATEST(now() - interval '...', inicio_do_dia)`, com
+  o `inicio_do_dia` no começo do dia de Brasília, para não cair no dia anterior logo depois da meia-noite (os testes
+  57 e 67). Para conferir, rode o `testar_banco.sh` num Postgres com o relógio adiantado (o `faketime`).
 
 | Teste | O que confere |
 | --- | --- |
