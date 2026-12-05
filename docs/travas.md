@@ -19,8 +19,8 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 
 | # | Regra | Onde vive | Fase |
 | --- | --- | --- | --- |
-| 1 | Opt-out na hora e para sempre | n8n, banco | 2 |
-| 2 | O horário do Jean e o do contato | n8n, banco | 2 |
+| 1 | Opt-out na hora e para sempre (com os negócios, para todas as marcas, trava 73) | n8n, banco | 2 |
+| 2 | O horário do Jean e o do contato (o `chat.iniciado` do site vale como pedido da pessoa, no PR 3 do plano dos negócios) | n8n, banco | 2 |
 | 3 | Nunca fechar, aceitar valor nem pagar | n8n | 2 |
 | 4 | Nada do Jean até alguém perguntar; nunca inventar | n8n, banco, Git | 2 |
 | 5 | Não negar ser IA a quem pergunta | n8n, Git | 2 |
@@ -30,12 +30,12 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 9 | Manipulação por texto de terceiros, no Projeto | banco, n8n, Projeto | 2 |
 | 10 | Manipulação por texto de terceiros, no parecer | n8n | 2 |
 | 11 | O manual nunca muda pelo que um contato escreveu | banco, Git | 2 |
-| 12 | O número cair | n8n, banco | 2 |
+| 12 | O número cair (ganha a troca pela instância reserva no PR 7 do plano dos negócios, trava 78) | n8n, banco | 2 |
 | 13 | Parar tudo | banco, n8n | 2 |
 | 14 | O conteúdo das execuções | n8n, Git | 2 |
 | 15 | Só a lista fechada de comandos | n8n, Git | 2 |
 | 16 | Tarefas agendadas só com os conectores de que precisam | Projeto | 2 |
-| 17 | Só o token da instância dela | n8n, Evolution, Git | 2 |
+| 17 | Só o token da instância dela (a reserva, com o token dela, no PR 7 do plano dos negócios) | n8n, Evolution, Git | 2 |
 | 18 | A origem de cada contato | banco | 2 |
 | 19 | Guardar as conversas só 6 meses | banco | 2 |
 | 20 | Nenhum dado de terceiro no repositório | Git | 1 |
@@ -47,7 +47,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 26 | O vigia do n8n, fora do n8n | GitHub | 2 |
 | 27 | Limites e alertas (o teto de verba e a IA trocável vêm nas travas 62 e 63) | Claude Console, OpenAI, n8n, GitHub | 2 |
 | 28 | Os números que ela não responde | n8n, banco | 2 |
-| 29 | O número do Jean | n8n, banco, Dokploy | 2 |
+| 29 | O número do Jean (as ordens dos negócios pelo WhatsApp só pela ordem pendente com o "pode", nos PRs 3, 5 e 20 do plano dos negócios, DEC-255) | n8n, banco, Dokploy | 2 |
 | 30 | O ritmo da prospecção, o do Jean | n8n, banco | 3 |
 | 31 | Quem fala na mensagem a frio | Projeto, Git | 3 |
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git | 3 |
@@ -79,16 +79,34 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 58 | Só a Maria fala com fora: a Diretora, a Supervisora, a Pesquisadora, a Revisora e a Analista não têm a Evolution nem a fila entre as ferramentas; só entregam dados, planos e vereditos (DEC-204) | n8n, Git | em parte: a Pesquisadora no ar (o 70 e o 71 sem a Evolution nem a fila; a Evolution só no 07, para conferir quais números têm WhatsApp, sem mandar nada, teste `pesquisadora.mjs`, DEC-240); os outros papéis nos PRs 6 a 8 |
 | 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas (resolver, pausar, escalar); o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar (DEC-212) | n8n, banco | no ar (DEC-241): `ml.supervisao` escala a LGPD sem a IA e só manda a exceção ao 72; `ml.decidir_supervisao` confere a resposta (fora das 3 saídas, escalar; os casos do Jean sempre escalam); testes `74_supervisora` e `supervisora.mjs` |
 | 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela (nicho, cidade, verba, janela, abertura); fora do "bora trabalhar", o briefing e o lote de hoje (DEC-210) | banco, n8n | sim (DEC-242, DEC-243): a `ml.cerca` gravada só pelo 74 confere o nicho com o teste, a verba e o teto do dia, a janela e as aberturas; o gatilho `ml.missoes_da_cerca` deixa pausada a missão da empresa sem a cerca ligada e a frente ativa, e a `ml.reservar_envio` não manda nada dela sem a frente trabalhando, em qualquer estado; a `ml.gravar_plano` recusa o plano da Diretora fora da cerca; a `ml.frentes_do_dia` e a `ml.lote_do_dia` só abrem o lote com a cerca ligada, na janela, na verba da cerca e com a abertura aprovada; testes `75_cerca` e `76_diretora` |
-| 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma (DEC-211) | banco, n8n | no ar (DEC-242): os gatilhos da `ml.bloqueios` (3 entre os últimos 50 contatos) e da `ml.estado_geral` (o número fora, Q-115) freiam pela `ml.frear_frente`; o 75 avisa; só o "retoma a frente" do 74 solta (a freada que sai da cerca volta freada), e o 12 não mexe na missão da empresa; a cerca e os freios estão na conferência do travado; testes `75_cerca` e `cerca.mjs` |
+| 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma (DEC-211) | banco, n8n | no ar (DEC-242): os gatilhos da `ml.bloqueios` (3 entre os últimos 50 contatos) e da `ml.estado_geral` (o número fora, DEC-253) freiam pela `ml.frear_frente`; o 75 avisa; só o "retoma a frente" do 74 solta (a freada que sai da cerca volta freada), e o 12 não mexe na missão da empresa; a cerca e os freios estão na conferência do travado; testes `75_cerca` e `cerca.mjs` |
 | 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês (R$ 150 por mês e R$ 15 por dia, somando a Anthropic e a OpenAI, a transcrição do áudio incluída, DEC-206, DEC-225, DEC-232, DEC-238, DEC-239) | banco, n8n | construída (2) |
 | 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado (DEC-205). O modelo de cada papel fica na tabela de modelos, nunca no workflow, e o modelo sem preço não entra (`ml.modelos`, `ml.modelo_do_papel`, `testes/papeis/`, DEC-231) | n8n, banco | sim (DEC-231, DEC-244): a tabela e os conjuntos de teste (PR 2); o comando 79 (`ml.trocar_modelo`) só anota o pedido, com o modelo e a reserva com preço e o conjunto publicado, uma troca por vez; o 80 roda cada caso pelo 06 no modelo em teste (`ml.modelo_da_troca`, só naquela troca e naquele papel), confere por código e não conta a resposta da reserva; a `ml.fechar_troca` muda a tabela só com todos os casos certos; teste `77_trocar_modelo` e `testes/n8n/trocar_modelo.mjs` |
-| 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é avisado (`ml.revisar_codigo`, `ml.revisora_regras`, o workflow 24, DEC-215, DEC-233; saiu na DEC-235 e voltou na DEC-236, `sql/067`) | n8n, banco, Git | construída (2) |
+| 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é avisado (`ml.revisar_codigo`, `ml.revisora_regras`, o workflow 24, DEC-215, DEC-233; saiu na DEC-235 e voltou na DEC-236, `sql/067`); no PR 5 do plano dos negócios, sai à pessoa a espera curta da lista fixa e o Jean recebe a frase retida | n8n, banco, Git | construída (2) |
 | 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada na hora (DEC-217, DEC-232). Uma vez só, com o ok do Jean, saíram os vereditos da Revisora com menos de 6 meses (`sql/066`, DEC-235) | banco, n8n | construída (2) |
 | 66 | A Analista muda sozinha só dado do banco (a escolha entre aberturas aprovadas, pausar e retomar uma frente) e volta atrás se o sinal não melhorar; manual, régua e travas ela só propõe (DEC-204) | banco, n8n | a construir (PR 8) |
 | 67 | O que está travado (a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista pode mudar, os freios) só muda por PR, e o PR diz isso no título; o `verificar.mjs` confere, pela lista do `scripts/travados.json` (DEC-204, DEC-231) | Git | 2 |
-| 68 | Os leads vêm só do Google Maps, com o número comercial publicado, sem conferência de CNPJ (DEC-224); nunca telefone pessoal de sócio, Instagram ou outra rede social, vida pessoal, dado de paciente nem pergunta sobre a casa de um cliente do arquiteto; quem falou nos últimos 6 meses ou já está no CRM não é pesquisado (DEC-216) | n8n, banco | no ar (DEC-240): `ml.leads_da_busca` decide quem vira lead, a `ml.gravar_ficha_lead` só grava o fato com o link do lead e o trecho do que o Maps publicou; o 70 e o 71; testes `73_pesquisadora` e `pesquisadora.mjs` |
-| 69 | A escalada pausa o contato: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção sem saída vão ao WhatsApp do Jean na hora, e o contato espera a resposta dele (DEC-212) | n8n, banco | no ar (DEC-241): `ml.escalar_contato` pausa o contato e tira da fila o que ia a ele, e o 30 avisa na hora com o número da escalada; `ml.supervisao` não deixa nada sair ao pausado; o "liberar contato" (o 73, ou o 17 com o "pode") tira da pausa só aquele contato (DEC-227); testes `74_supervisora` e `supervisora.mjs` |
-| 70 | O painel de TV só lê os totais, por uma leitura própria só de leitura, sem texto de conversa, número nem nome; o repositório público não guarda dado nenhum (DEC-219, DEC-220) | n8n, banco, Git | a construir (PRs 9 e 10) |
+| 68 | Os leads vêm só do Google Maps, com o número comercial publicado, sem conferência de CNPJ (DEC-224; o site da empresa entra no PR da DEC-251); nunca telefone pessoal de sócio, Instagram ou outra rede social, vida pessoal, dado de paciente nem pergunta sobre a casa de um cliente do arquiteto; quem falou nos últimos 6 meses ou já está no CRM não é pesquisado (DEC-216) | n8n, banco | no ar (DEC-240): `ml.leads_da_busca` decide quem vira lead, a `ml.gravar_ficha_lead` só grava o fato com o link do lead e o trecho do que o Maps publicou; o 70 e o 71; testes `73_pesquisadora` e `pesquisadora.mjs` |
+| 69 | A escalada pausa o contato: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção sem saída vão ao WhatsApp do Jean na hora, e o contato espera a resposta dele (DEC-212; na RXSync, o interessado quente recebe o link na hora a partir do PR 4, DEC-252) | n8n, banco | no ar (DEC-241): `ml.escalar_contato` pausa o contato e tira da fila o que ia a ele, e o 30 avisa na hora com o número da escalada; `ml.supervisao` não deixa nada sair ao pausado; o "liberar contato" (o 73, ou o 17 com o "pode") tira da pausa só aquele contato (DEC-227); testes `74_supervisora` e `supervisora.mjs` |
+| 70 | O painel de TV só lê os totais, por uma leitura própria só de leitura, sem texto de conversa, número nem nome; o repositório público não guarda dado nenhum (DEC-219, DEC-220); no PR 18 do plano dos negócios, os totais por empresa e por função, do mesmo jeito | n8n, banco, Git | a construir (PRs 9 e 10) |
+| 71 | A marca e o papel vêm só da chave do negócio; o corpo com `marca` é recusado; uma chave nunca lê nem escreve outra marca (DEC-255, ADR 0014) | n8n, banco | a construir (PR 3) |
+| 72 | O evento repetido não faz nada duas vezes: o `evento_id` é único por marca (o mesmo conteúdo responde "duplicado"; outro conteúdo, 409) | banco | a construir (PR 3) |
+| 73 | A mesma pessoa em duas marcas são dois contatos, sem histórico cruzado; o "pare" vale para todas as marcas, para sempre (trava 1) | banco | a construir (PRs 3 e 6) |
+| 74 | Resposta oficial só pelo Merge do arquivo padrão do negócio; texto de contato nunca vira resposta; preço, desconto e exceção nunca viram oficial | n8n, Git, CI | a construir (PRs 5, 9 e 13) |
+| 75 | A retomada: até 3 contatos em até 5 dias da ficha, só para quem deixou o telefone, para na primeira recusa | banco | a construir (PR 6) |
+| 76 | O aviso de negócio leva sempre a frase da pessoa e o que decidir; a pessoa recebe uma espera curta, nunca silêncio | n8n, banco | a construir (PR 5) |
+| 77 | Corrigir uma vez só por assunto por conversa; a correção do Jean cancela a dela que estiver na fila | banco | a construir (PR 5) |
+| 78 | A troca do número só conecta a instância reserva, com o token dela; nunca a chave geral (a trava 17 continua) | n8n, Evolution | a construir (PR 7) |
+| 79 | O PR automático só toca no arquivo padrão do negócio, com um token que só abre branch e PR nos repositórios de negócio | GitHub | a construir (PR 5) |
+| 80 | Nome, preço, link, data e hora saem do dado, nunca da IA: a conferência de saída compara com o arquivo e a tabela de preços | n8n | a construir (PR 4) |
+| 81 | À IA vão só o primeiro nome, a empresa, a marca e a conversa; o e-mail, o telefone e o resto do envelope ficam no banco | n8n | a construir (PR 4) |
+| 82 | Os papéis não vazam: o pedido à IA leva só o manual do papel e o conhecimento da marca; as leituras filtram por marca e papel | n8n, banco | a construir (PRs 3 e 4) |
+| 83 | Aviso técnico nunca vai ao WhatsApp do Jean: o 30 só manda os eventos da lista de negócio; o resto vai ao registro técnico (o número dela fora do ar continua indo por e-mail) | n8n, banco | a construir (PR 5) |
+| 84 | A mensagem à clínica cliente vai ao WhatsApp do dono, nunca ao que a assistente da clínica atende, e nunca leva dado de paciente | n8n, banco | a construir (PR 17) |
+| 85 | Cobrança só com o texto aprovado (alto risco, PR travado) e o link oficial; retenção sem desconto; o desconto é do Jean | n8n, Git | a construir (PRs 9 e 17) |
+| 86 | Os pedidos de melhoria e o registro técnico sem dado de terceiro; o token só cria e comenta Issue e põe etiqueta | n8n, GitHub | a construir (PRs 5 e 20) |
+| 87 | Touch point desligado: nada daquela função sai; o n8n confere o estado antes de cada envio; cada função nova nasce desligada | n8n, banco | a construir (PR 3, a tabela e a conferência; cada função no PR dela) |
+| 88 | A rodada diária só mexe nas pastas permitidas, nunca nos testes, na CI, nas travas nem nos conferidores; até 3 Merges sozinha por dia; só com a régua de casos reais verde; o texto das Issues é dado de terceiro; o alto risco só com o "pode" gravado no banco | GitHub, CI, banco | a construir (PR 21, depois do ADR 0008 mudar no PR 19) |
 
 ## Cada trava
 
@@ -704,6 +722,13 @@ mostra a lista, sem o arquivo. Quando cabe é o manual do negócio que diz, em P
 construídas**: cada uma entra no PR da ordem que está na tabela, com o seu teste, e este texto ganha o detalhe de
 cada trava no mesmo PR. Até lá, valem as travas 1 a 57 como estão. A regra comum: cada papel se define pelo que não
 pode fazer, e quem confere é o código (o n8n e o banco), nunca a própria IA.
+
+**71 a 88. A Maria nos negócios** (DEC-246 a DEC-249, DEC-255, ADR 0014 do `saas-standards`;
+[`docs/fluxo/negocios.md`](fluxo/negocios.md); seção 10 do [plano](planos/maria-funcionaria.md)). Decididas e ainda
+**não construídas**: cada uma entra no PR do plano que está na tabela, desligada, com o seu teste, e este texto ganha o
+detalhe de cada trava no mesmo PR. A regra comum: a marca vem da chave, nunca da IA; nada de um papel vaza para outro;
+o Jean liga cada função pelo touch point dela, e quem confere é o código (o n8n e o banco). As travas de hoje que mudam
+(1, 2, 12, 17, 29, 64 e 70) dizem na tabela o PR em que mudam; até lá, valem como estão.
 
 ## O que roda em todo PR
 

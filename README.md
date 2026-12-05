@@ -1,13 +1,15 @@
 # marialuisa-sistema
 
-A Maria Luísa, a agente secretária do Jean, só para uso dele. O Jean pede a missão num Projeto do Claude; ela faz o
-briefing, pesquisa, conversa com os contatos pelo WhatsApp dela e entrega um parecer. Privado.
+A Maria Luísa, a agente do Jean, que trabalha para os negócios dele em quatro papéis (a secretária dele, a contratada
+pela RXSync, a contratada pela AVX e a empresa dela, de prospecção e venda; ADR 0014 do `saas-standards`). O Jean dá as
+ordens pelo Projeto do Claude e pelo WhatsApp dele; ela conversa com os contatos pelo WhatsApp dela, e os negócios
+falam com ela só pela API dela. Privado.
 
 ## Onde está cada coisa
 
 - [`docs/produto/visao.md`](docs/produto/visao.md): quem ela é, os papéis, o ciclo de uma missão e as fases.
 - [`docs/fluxo/`](docs/fluxo/LEIA-ME.md): o fluxograma de cada missão (o orçamento, a prospecção e a secretária, as três no
-  ar).
+  ar), a empresa de agentes e os negócios ([`docs/fluxo/negocios.md`](docs/fluxo/negocios.md)).
 - [`docs/testes/etapa-6.md`](docs/testes/etapa-6.md): o roteiro dos testes do Jean no iPad.
 - [`docs/travas.md`](docs/travas.md): cada regra e a trava técnica que a garante.
 - [`docs/fase2/plano.md`](docs/fase2/plano.md): o plano do servidor, passo a passo.

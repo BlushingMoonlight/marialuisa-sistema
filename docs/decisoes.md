@@ -4,7 +4,62 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-251**.
+Próximo número livre: **DEC-256**.
+
+## DEC-255 — As regras da Maria para os negócios entraram (o passo 2 do plano)
+
+04/12/2026. O passo 2 da seção 10 do [plano](planos/maria-funcionaria.md), sob o ADR 0014 do `saas-standards` (a
+Maria trabalha para os negócios pela API dela; o ADR 0011 ganhou a exceção e o ADR 0009 foi alterado). Só documentos e
+conferências: nada liga e nada manda mensagem.
+- **O `CLAUDE.md` e a visão** deixam de dizer "só para uso do Jean": ela trabalha para os negócios do Jean em quatro
+  papéis (a secretária dele, contratada pela RXSync, contratada pela AVX e a empresa dela), e o Jean continua o único
+  que dá ordens, pelos touch points.
+- **O fluxo** dos negócios fica em [`docs/fluxo/negocios.md`](fluxo/negocios.md): os papéis, o jeito de cada empresa,
+  os touch points, os avisos e os 14 fluxos da seção 7 do plano, cada um com o PR que o constrói.
+- **As travas 71 a 88** entram em [`travas.md`](travas.md), todas "a construir", cada uma com o PR que a constrói; e
+  as travas de hoje que mudam (1, 2, 12, 17, 29, 64 e 70) dizem o PR em que mudam. Até lá, valem como estão.
+- **As ordens pelo WhatsApp do Jean** dos negócios (ligar e desligar um touch point, desfazer a última resposta oficial,
+  responder à pergunta, a mensagem retida, o "pode" de um PR de alto risco) só passam pela ordem pendente com o "pode"
+  em 15 minutos (trava 29); a DEC-095 (pelo WhatsApp, só perguntas) vale para todo o resto. Cada uma entra no PR que a
+  constrói (5 e 20).
+- **A faixa 90 a 99 é a "API"** (os workflows da API dos negócios): o `n8n/LEIA-ME.md` diz, e o `conferir_n8n.mjs`
+  passa a conferir que o número de cada workflow é da faixa da área dele e que nenhum da faixa 90 fica "Available in
+  MCP" (a API não é MCP, ADR 0014).
+
+## DEC-254 — O link da RXSync marca de que frente veio a clínica
+
+04/12/2026. Resposta do Jean à Q-116. O link oficial de contratar que a Maria manda passa a marcar a frente do "bora
+trabalhar" de onde veio a clínica, junto com a UTM e a origem que o PR 11 do plano grava no cadastro do RXSync; a
+clínica cadastrada conta para a frente sozinha, sem o Jean marcar o CRM. O lado do site e do sistema da RXSync é da
+sessão do RXSync, no PR 11; aqui fica só o lado da Maria (o link marcado e a leitura do evento de volta), que entra no
+par do PR 11, com a ordem do Merge escrita nos dois. Até lá, vale a DEC-243 (conta quando o Jean marca o CRM).
+
+## DEC-253 — O número fora de serviço conta como bloqueado para o freio
+
+04/12/2026. Resposta do Jean à Q-115. O número dela fora de serviço com a cerca ligada continua freando todas as
+frentes, como o "número bloqueado" da DEC-211, e só o Jean solta (trava 61): erra para o lado seguro. A sugestão do
+plano fica guardada: se as quedas sem bloqueio forem frequentes, a frente passa a soltar sozinha quando o número voltar
+em até 10 minutos, por PR travado (os freios estão em `scripts/travados.json`). Nada muda no código.
+
+## DEC-252 — O interessado quente da RXSync recebe o link na hora
+
+04/12/2026. Resposta do Jean à Q-114, que substitui em parte a DEC-212. Na RXSync, quem diz que quer contratar recebe
+da Maria o link oficial na hora, com o preço público (DEC-131), sem esperar o Jean; a reunião com o Jean só se a pessoa
+quiser. O Jean fica sabendo pelo aviso de lead, sem pausar o contato. Na AVX, nada muda: o interessado vai à reunião
+com o Jean (DEC-213). O desconto, a exceção e o valor final continuam do Jean (DEC-002). O pedido de LGPD, o risco de
+bloqueio e a exceção sem saída continuam escalando e pausando (DEC-212, trava 69). O plano não diz em que PR: a
+escolha é pôr no PR 4, com o jeito de cada empresa no pedido da Maria. Muda o que é travado: a `ml.supervisao`, a
+trava 69 e o manual da Supervisora ("Escale sempre: o interessado quente"), num PR com "Travado" no título; até lá,
+vale a DEC-212 como está.
+
+## DEC-251 — A Pesquisadora lê a página do site da empresa
+
+04/12/2026. Resposta do Jean à Q-113, que substitui em parte a DEC-240 (só o Maps). Antes da abordagem, a Pesquisadora
+lê também o site que a empresa publicou no lugar dela no Maps. O código tira antes o nome de pessoa e o depoimento de
+paciente ou cliente (o que a Q-113 já dizia), e o texto vai à IA marcado como texto de terceiro (travas 23 e 68); a
+ficha continua guardando só o fato com o link de onde veio. Até onde ela lê (quantas páginas, que fatos) é a Q-130. O
+PR que a constrói não está na seção 10 do plano: a ordem fica com o orquestrador, e a trava 68 muda nele; até lá, a
+Pesquisadora lê só o Maps.
 
 ## DEC-250 — A cópia diária não para pela publicação que uma verde cobriu
 

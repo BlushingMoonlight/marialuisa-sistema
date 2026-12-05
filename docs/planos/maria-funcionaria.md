@@ -880,7 +880,7 @@ e workflow são os livres em 04/12/2026 e serão conferidos em cada PR.
 | # | Repositório | O que muda |
 | --- | --- | --- |
 | 1 | saas-standards | o ADR 0014 e a mudança do ADR 0008 que vale só na fase 6 (seção 12), escritos pelo orquestrador; o ADR 0009 e o 0011 marcados "alterados pelo 0014"; o modelo `modelos/maria-conhecimento.md`, com "O jeito" |
-| 2 | marialuisa-sistema | o `CLAUDE.md` sem "só para uso do Jean", com os quatro papéis; `docs/fluxo/negocios.md` com os fluxos da seção 7; as travas 71 a 88; a faixa 90 no `n8n/LEIA-ME.md` e no `conferir_n8n.mjs` |
+| 2 | marialuisa-sistema | o `CLAUDE.md` sem "só para uso do Jean", com os quatro papéis; `docs/fluxo/negocios.md` com os fluxos da seção 7; as travas 71 a 88; a faixa 90 no `n8n/LEIA-ME.md` e no `conferir_n8n.mjs`; concluído (DEC-255, com as DEC-251 a DEC-254) |
 
 As travas novas:
 
@@ -933,7 +933,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | --- | --- | --- | --- |
 | 9 | rxsync-sistema | `maria/conhecimento.md` (com "O jeito" do RXSync, o modelo de cobrança marcado alto risco e a resposta sobre a agenda duplicada: "com a agenda conectada, a assistente só oferece horário livre, e a recepção acompanha e continua marcando", DEC-247) e `maria/perguntas.json`, a partir do `manuais/negocio_rxsync.md` daqui; a conferência na CI; a Action "Publicar na Maria" | o Jean grava a chave do conhecimento |
 | 10 | rxsync | o FAQ do site gerado do arquivo | no Merge |
-| 11 | rxsync + rxsync-sistema | a Política v28 e os Termos v11 (seção 11); a caixa de consentimento no cadastro, no mini teste e no pedido de demonstração; a UTM no cadastro (coluna nova) | no Merge; o texto vale antes de qualquer envio |
+| 11 | rxsync + rxsync-sistema + marialuisa-sistema (o lado da Maria, DEC-254) | a Política v28 e os Termos v11 (seção 11); a caixa de consentimento no cadastro, no mini teste e no pedido de demonstração; a UTM no cadastro (coluna nova) | no Merge; o texto vale antes de qualquer envio |
 | 12 | rxsync-sistema | a `maria_saida`, o workflow 44 "Site - Avisar a Maria" (envio e reenvio), o 20, o 40 e o 41 gravando na saída | a chave dos eventos; `rxsync.ficha`; dois dias; depois `rxsync.mini_teste` e `rxsync.demonstracao` |
 | 13 | avxautomacao-sistema | `maria/conhecimento.md` (com "O jeito" de concierge) e `maria/perguntas.json`, a partir do `manuais/negocio_avx.md` daqui; a Action; o `sql/003` (a saída, a origem, a UTM e o consentimento); o workflow 10 grava antes do e-mail; o workflow 11 "Site - Avisar a Maria" | `avx.ficha` |
 | 14 | avxautomacao | a Política v6 com a Maria, a IA, a origem e o parágrafo da prospecção que a DEC-226 pediu; a caixa de consentimento, sem a palavra WhatsApp | no Merge |

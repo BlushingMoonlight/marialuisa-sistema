@@ -29,10 +29,18 @@ const ERRO_DE_TODOS = 'nome:01 - Sistema - Falhas';
 // Quem é chamado por outro workflow fica sempre ligado (a publicação o liga e o vigia o espera ligado): o arquivo diz
 // "active": true, como o 07 (DEC-113).
 const CHAMADOS = fs.existsSync(PASTA) ? chamadosDaPasta(PASTA) : new Set();
+// As faixas (n8n/LEIA-ME.md): o número diz a área. A 90 a 99 é a API dos negócios (DEC-255, ADR 0014): os negócios
+// falam com a Maria só por ela, nunca pelo MCP.
+const FAIXAS = [[0, 9, 'Sistema'], [10, 19, 'Comandos'], [20, 29, 'Conversas'], [30, 39, 'Avisos'], [40, 49, 'Parecer'],
+  [50, 59, 'Secretária'], [60, 69, 'CRM'], [70, 89, 'Empresa'], [90, 99, 'API']];
+const areaDaFaixa = num => (FAIXAS.find(([de, ate]) => num >= de && num <= ate) || [])[2];
 for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsWith('.json')).sort() : []) {
   let w; try { w = JSON.parse(fs.readFileSync(path.join(PASTA, f), 'utf8')); } catch (e) { erro(f, 'JSON inválido'); continue; }
   if (!/^\d{2} - [A-ZÁÉÍÓÚÂÊÔÃÕÇ][^-]* - .+$/.test(w.name || '')) erro(f, `nome fora do padrão "NN - Área - Nome": "${w.name}"`);
   if (f !== String(w.name).replace(/[\/\\:*?"<>|]/g, '_') + '.json') erro(f, `o arquivo não tem o nome do workflow ("${w.name}")`);
+  const [, numTxt, area] = String(w.name || '').match(/^(\d{2}) - ([^-]+?) - /) || [];
+  if (numTxt && area !== areaDaFaixa(Number(numTxt))) erro(f, `o ${numTxt} é da faixa "${areaDaFaixa(Number(numTxt))}", não "${area}" (n8n/LEIA-ME.md)`);
+  if (numTxt && Number(numTxt) >= 90 && (w.settings || {}).availableInMCP === true) erro(f, 'a API dos negócios nunca fica "Available in MCP" (ADR 0014, DEC-255)');
   const s = w.settings || {};
   if (s.saveDataSuccessExecution !== 'none') erro(f, 'precisa de "não guardar execuções que dão certo" (saveDataSuccessExecution: none, trava 14)');
   if (s.saveDataErrorExecution !== 'none') erro(f, 'precisa de "não guardar execuções com erro" (saveDataErrorExecution: none, trava 14)');
