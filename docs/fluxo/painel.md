@@ -28,7 +28,8 @@ fica lembrado por até 90 dias, e a TV renova a entrada sozinha.
 
 ## 3. O que a TV mostra, e de onde vem
 
-Tudo sai de uma leitura só, de minuto em minuto, pela porta do painel no banco (o PR 10), que junta só números.
+Tudo sai de uma leitura só, de minuto em minuto, pela porta do painel no banco (a `ml.painel_pedido`, pelo 84,
+DEC-282), que junta só números.
 
 | Ordem | O que | De onde | Detalhe |
 | --- | --- | --- | --- |
@@ -78,8 +79,9 @@ flowchart TD
   máximo. Se a resposta da renovação se perder, a lembrança de antes vale mais 2 minutos; usada depois disso, ela
   encerra o aparelho. Um aparelho por vez: entrar de novo, em qualquer aparelho, encerra o de antes. É assim que o
   Jean desliga a TV antiga, sem comando novo.
-- **No navegador**, a sessão e a lembrança ficam no armazenamento da própria página do notebook. O n8n só aceita
-  pedido do endereço do `marialuisa-painel`.
+- **No navegador**, a sessão e a lembrança ficam no armazenamento da própria página do notebook. O caminho do 84 fica
+  guardado (DEC-071); a origem que o n8n aceita (só o endereço do `marialuisa-painel`) entra no PR da página, com o
+  endereço certo.
 - **Sem o `geral.painel` ligado**, tudo responde "desligado" e nada sai do banco (o touch point nasce "a construir" e
   liga pelo comando 81 depois do PR da página).
 
