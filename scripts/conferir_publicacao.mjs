@@ -158,7 +158,7 @@ async function principal() {
   // A publicação daquele commit já contava da última verde (DEC-278): o publicar.yml dele chama o script.
   const contaDaVerde = async v => {
     const r = await fetch(`https://api.github.com/repos/${repo}/contents/.github/workflows/publicar.yml?ref=${v.head_sha}`, {
-      headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw' },
+      headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw+json' },
     });
     return r.ok && (await r.text()).includes('node scripts/antes_da_publicacao.mjs');
   };

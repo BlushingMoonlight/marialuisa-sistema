@@ -59,13 +59,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          : > /tmp/antes.txt
+          : > /tmp/antes.txt; : > /tmp/bases.txt
           if [ "${{ github.event_name }}" = "push" ]; then
-            node scripts/antes_da_publicacao.mjs /tmp/antes.txt "${{ github.event.before }}"
+            node scripts/antes_da_publicacao.mjs /tmp/antes.txt "${{ github.event.before }}" /tmp/bases.txt
           fi
           ANTES="$(cat /tmp/antes.txt)"
           if [ -n "$ANTES" ] && ! echo "$ANTES" | grep -qE '^0+$' && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
             git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- n8n/ > /tmp/alterados.txt
+            # A publicação que falhou ou foi cancelada depois da verde pode já ter mexido no n8n: o que mudou desde o commit
+            # dela também entra (DEC-278).
+            while read -r BASE; do
+              [ -n "$BASE" ] && git diff --no-renames --name-only --diff-filter=AM "$BASE" "${{ github.sha }}" -- n8n/ >> /tmp/alterados.txt
+            done < /tmp/bases.txt
+            sort -u -o /tmp/alterados.txt /tmp/alterados.txt
             git diff --no-renames --name-only --diff-filter=AM "$ANTES" "${{ github.sha }}" -- manuais/ testes/papeis/ > /tmp/manuais.txt
             # O PR que pede caminho novo para um gatilho acrescenta o nome dele ao n8n/trocar-caminho.txt (DEC-071): valem
             # só as linhas acrescentadas desde a última verde, nunca as antigas.
@@ -95,4 +101,11 @@ jobs:
       # passo 3, quando quem o chamava já foi publicado sem ele.
       - name: 5. Arquivar no n8n os workflows que saíram do repositório
         if: ${{ github.event_name == 'push' }}
-        run: node scripts/despublicar_n8n.mjs "$(cat /tmp/antes.txt)" "${{ github.sha }}"
+        # Desde a verde e desde cada publicação do meio que não ficou verde (o workflow que ela criou e o push seguinte
+        # apagou não aparece no diff desde a verde).
+        run: |
+          FALHAS=0
+          for BASE in $(cat /tmp/antes.txt) $(cat /tmp/bases.txt); do
+            node scripts/despublicar_n8n.mjs "$BASE" "${{ github.sha }}" || FALHAS=1
+          done
+          exit $FALHAS

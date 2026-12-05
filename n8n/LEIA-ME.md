@@ -22,7 +22,8 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
   5 da Action "Publicar no banco e no n8n", DEC-114): só o do arquivo apagado, pelo id (ou, sem id, pelo nome único),
   nunca o 00 nem o 01 nem um que ainda é chamado. O 51 e o 53 saíram assim. O passo só roda no push do Merge e conta
   desde a última publicação verde (DEC-278): o Merge cancelado na fila, ou o que falhou, entra na publicação verde
-  seguinte. Se a última falhar, use o "Re-run jobs" daquela execução, não o "Run workflow".
+  seguinte, com o que a que falhou já tinha feito no n8n. Use o "Re-run jobs" só na publicação mais nova (numa antiga,
+  ele desfaria o que a mais nova publicou), nunca o "Run workflow".
 - **As credenciais pelo nome e pelo id** (DEC-079): cada nó cita a credencial como `{"id": ..., "name": ...}`, os dois
   iguais aos de [`scripts/credenciais.json`](../scripts/credenciais.json). Só o nome deixa o n8n ligar o nó a outra
   credencial do mesmo tipo (o n8n pega a primeira). Credencial nova entra na lista no mesmo PR que a usa; o id se lê

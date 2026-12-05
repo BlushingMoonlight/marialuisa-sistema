@@ -13,11 +13,16 @@
 //   - sem a API do GitHub, ou com a verde fora do histórico, a publicação para vermelha antes de publicar: o "Re-run
 //     jobs" calcula de novo. Assim, toda publicação verde contou da verde anterior, e a cópia diária pode confiar
 //     nela (scripts/conferir_publicacao.mjs).
+// A publicação que falhou (ou foi cancelada) depois da última verde pode já ter mexido no n8n: o que o push seguinte
+// desfaz dela (o workflow que ela criou e o push seguinte apagou, o parâmetro que ela pôs e o seguinte tirou) não
+// aparece no diff desde a verde. Por isso, o commit de cada uma entra também como base: o --alterados e o arquivamento
+// usam a união dos diffs (a lista "bases"). O trocar-caminho usa só o diff desde a verde.
 // A linha do trocar-caminho de uma publicação que falhou depois do passo 1 pode ser aplicada de novo na verde
 // seguinte: o gatilho ganha outro caminho novo, e o Jean copia o do n8n depois da verde (DEC-278).
 // Uso (na Action, com GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_SHA e GITHUB_RUN_NUMBER):
-//   node scripts/antes_da_publicacao.mjs <arquivo de saída> <github.event.before>
-// Grava no arquivo o commit escolhido (ou nada) e diz no log de onde ele veio.
+//   node scripts/antes_da_publicacao.mjs <arquivo de saída> <github.event.before> [<arquivo das bases>]
+// Grava no arquivo o commit escolhido (ou nada), e no das bases os commits das que não ficaram verdes entre a verde e
+// esta, um por linha; diz no log de onde veio o "antes".
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
 
 // As candidatas, da mais nova para a mais velha: por push, verdes, de número menor que o atual.
@@ -26,6 +31,16 @@ export function candidatas(execucoes, numeroAtual) {
     .filter(r => r.event === 'push' && r.status === 'completed' && r.conclusion === 'success'
       && Number(r.run_number) < Number(numeroAtual) && /^[0-9a-f]{40}$/.test(r.head_sha || ''))
     .sort((a, b) => Number(b.run_number) - Number(a.run_number));
+}
+
+// As bases a mais: o commit de cada execução por push que falhou ou foi cancelada depois da verde escolhida e antes da
+// atual (a pulada, o commit [backup], não mexe no n8n).
+export function basesDoMeio(execucoes, numeroAtual, verde) {
+  const desde = verde ? Number(verde.run_number) : -Infinity;
+  return [...new Set((execucoes || [])
+    .filter(r => r.event === 'push' && r.status === 'completed' && ['failure', 'cancelled', 'timed_out'].includes(r.conclusion)
+      && Number(r.run_number) > desde && Number(r.run_number) < Number(numeroAtual) && /^[0-9a-f]{40}$/.test(r.head_sha || ''))
+    .map(r => r.head_sha))];
 }
 
 // Escolhe o "antes": a candidata mais nova que é ancestral do commit atual; sem ela, o do push. eAncestral(sha) diz se
@@ -39,7 +54,7 @@ export function escolherAntes(execucoes, numeroAtual, doPush, eAncestral) {
 async function execucoesDaApi() {
   const lista = [];
   for (let pagina = 1; pagina <= 3; pagina++) {
-    const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/publicar.yml/runs?branch=main&event=push&status=success&per_page=100&page=${pagina}`, {
+    const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/publicar.yml/runs?branch=main&event=push&per_page=100&page=${pagina}`, {
       headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -51,24 +66,33 @@ async function execucoesDaApi() {
 }
 
 async function principal() {
-  const [saida, doPush = ''] = process.argv.slice(2);
+  const [saida, doPush = '', saidaBases] = process.argv.slice(2);
   if (!saida) { console.log('Uso: node scripts/antes_da_publicacao.mjs <arquivo de saída> <commit de antes do push>'); process.exit(2); }
   const atual = process.env.GITHUB_SHA;
   const eAncestral = sha => {
     try { execFileSync('git', ['merge-base', '--is-ancestor', sha, atual], { stdio: 'ignore' }); return true; }
     catch (e) { return false; }
   };
-  let escolha;
-  try { escolha = escolherAntes(await execucoesDaApi(), process.env.GITHUB_RUN_NUMBER, doPush, eAncestral); }
-  catch (e) { escolha = { sha: doPush, origem: 'sem_api', erro: e.message }; }
+  let escolha, bases = [];
+  try {
+    const execucoes = await execucoesDaApi();
+    escolha = escolherAntes(execucoes, process.env.GITHUB_RUN_NUMBER, doPush, eAncestral);
+    if (escolha.origem === 'verde') bases = basesDoMeio(execucoes, process.env.GITHUB_RUN_NUMBER, escolha.execucao).filter(eAncestral);
+  } catch (e) { escolha = { sha: doPush, origem: 'sem_api', erro: e.message }; }
   fs.writeFileSync(saida, escolha.sha);
-  if (escolha.origem === 'sem_api' || escolha.origem === 'push_nao_ancestral') {
-    const porque = escolha.origem === 'sem_api' ? `a API do GitHub não respondeu (${escolha.erro})` : 'o commit da última publicação verde não é ancestral deste (um push forçado?)';
-    console.log(`::error title=Publicar::${porque}; nada foi publicado. Use o "Re-run jobs" desta execução; se continuar, peça ao Claude para conferir.`);
+  if (saidaBases) fs.writeFileSync(saidaBases, bases.map(b => b + '\n').join(''));
+  if (escolha.origem === 'sem_api') {
+    console.log(`::error title=Publicar::a API do GitHub não respondeu (${escolha.erro}); nada foi publicado. Se esta for a publicação mais nova, use o "Re-run jobs" dela; numa antiga, não (a mais nova já cobre). Se continuar, peça ao Claude para conferir.`);
+    process.exit(1);
+  }
+  if (escolha.origem === 'push_nao_ancestral') {
+    // O "Re-run jobs" acharia a mesma verde: não adianta. Só um PR depois de o Claude conferir o n8n destrava.
+    console.log('::error title=Publicar::o commit da última publicação verde não é ancestral deste (um push forçado na main?); nada foi publicado, e o "Re-run jobs" não resolve. Peça ao Claude para conferir o n8n.');
     process.exit(1);
   }
   if (escolha.origem === 'verde') {
     console.log(`O "antes" é o commit da última publicação verde (execução ${escolha.execucao.run_number}): ${escolha.sha}.`);
+    if (bases.length) console.log(`Também conta o que mudou desde ${bases.length} publicação(ões) que não ficaram verdes: ${bases.join(', ')}.`);
     if (doPush && doPush !== escolha.sha) console.log(`::notice title=Publicar::conta também o que mudou desde a última publicação verde (a execução ${escolha.execucao.run_number}), não só este push: uma publicação no meio foi cancelada na fila ou falhou.`);
   } else {
     console.log('::warning title=Publicar::nenhuma publicação verde por push nas últimas 300; o "antes" é o commit de antes do push. Se uma publicação no meio foi cancelada ou falhou, confira à mão o arquivamento e o n8n/trocar-caminho.txt dela.');

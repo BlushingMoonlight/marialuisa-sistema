@@ -48,7 +48,7 @@ caso('no push, o "antes" vem da última publicação verde (DEC-278); no "Run wo
   assert.match(rodar('a'.repeat(40), false), /node scripts\/antes_da_publicacao\.mjs \S+antes\.txt a{40}/);
   assert.doesNotMatch(rodar('', false), /antes_da_publicacao/);
   // O passo 5 arquiva a partir do mesmo "antes", e a Action pode ler a lista das publicações.
-  assert.match(yml, /despublicar_n8n\.mjs "\$\(cat \/tmp\/antes\.txt\)"/);
+  assert.match(yml, /for BASE in \$\(cat \/tmp\/antes\.txt\) \$\(cat \/tmp\/bases\.txt\); do\n\s+node scripts\/despublicar_n8n\.mjs "\$BASE"/);
   assert.doesNotMatch(yml, /despublicar_n8n\.mjs "\$\{\{ github\.event\.before \}\}"/);
   assert.match(yml, /permissions:\n  contents: read\n  actions: read\n  id-token: write/);
 });

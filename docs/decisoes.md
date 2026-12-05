@@ -18,8 +18,15 @@ workflow que saiu (DEC-114), a linha nova do `n8n/trocar-caminho.txt` (DEC-071) 
   que o da atual: o "Re-run jobs" acha o mesmo "antes" da primeira vez. A pulada (o commit `[backup]`), a cancelada, a
   que falhou e o "Run workflow" não contam. Os passos "Listar" e 5 usam esse commit; a Action lê a lista das
   publicações (`actions: read`, só leitura).
-- **Sem a API do GitHub, ou com a verde fora do histórico** (um push forçado), a publicação para vermelha antes de
-  publicar, e o "Re-run jobs" calcula de novo. Sem nenhuma verde nas últimas 300, vale o commit do push, com aviso.
+- **A que falhou ou foi cancelada no meio também conta:** ela pode já ter mexido no n8n, e o que o push seguinte
+  desfaz dela (o workflow que ela criou e ele apagou, o parâmetro que ela pôs e ele tirou) não aparece desde a verde.
+  O commit de cada uma entra como base a mais do `--alterados` e do arquivamento; o caminho novo vem só desde a verde.
+- **Os commits `[backup]` no meio** entram no diff desde a verde: os workflows que a cópia regravou são publicados de
+  novo, iguais ao n8n. Não arquivam nada nem trocam caminho; só aumentam um pouco a publicação.
+- **Sem a API do GitHub**, a publicação para vermelha antes de publicar; se for a mais nova, o "Re-run jobs" calcula
+  de novo (numa antiga, não: a mais nova já cobre, e a antiga desfaria o que ela publicou). **Com a verde fora do
+  histórico** (um push forçado na `main`), também para, e o "Re-run" não resolve: o Claude confere o n8n. Sem nenhuma
+  verde nas últimas 300, vale o commit do push, com aviso.
 - **A cópia diária confia na verde nova** (`scripts/conferir_publicacao.mjs`, DEC-250): se a primeira verde por push
   depois da cancelada ou da que falhou já conta desde a última verde (o `publicar.yml` do commit dela chama o script),
   a ruim fica coberta, também quando arquivou um workflow ou trocou um caminho. A verde de antes desta regra segue a

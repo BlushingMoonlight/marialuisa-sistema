@@ -5,7 +5,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/antes_publicacao.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
 import os from 'node:os'; import path from 'node:path';
-import { candidatas, escolherAntes } from '../../scripts/antes_da_publicacao.mjs';
+import { candidatas, escolherAntes, basesDoMeio } from '../../scripts/antes_da_publicacao.mjs';
 
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
@@ -31,6 +31,11 @@ caso('sem verde, ou com a verde fora do histórico (push forçado), vale o commi
   assert.equal(r.sha, sha('9')); assert.equal(r.origem, 'push_nao_ancestral');
   assert.equal(escolherAntes([], 2, '', todos).sha, '');
 });
+caso('as bases do meio: as que falharam ou foram canceladas depois da verde e antes da atual', () => {
+  const l = [ex(1, 'failure'), ex(2, 'success'), ex(3, 'cancelled'), ex(4, 'skipped'), ex(5, 'failure'), ex(6, 'success', { event: 'workflow_dispatch' }), ex(8, 'failure')];
+  assert.deepEqual(basesDoMeio(l, 7, l[1]), [sha('3'), sha('5')]);
+  assert.deepEqual(basesDoMeio(l, 7, null), [sha('1'), sha('3'), sha('5')]);
+});
 caso('o commit inválido da lista não vira "antes"', () => {
   assert.deepEqual(candidatas([ex(1, 'success', { head_sha: 'abc' })], 2), []);
 });
@@ -51,11 +56,12 @@ caso('o push cancelado na fila não se perde: o workflow que saiu, o caminho nov
   grava('n8n/trocar-caminho.txt', '# lista\n42 - Teste - Muda\n'); git('add', '-A'); git('commit', '-qm', 'B'); const B = git('rev-parse', 'HEAD');
   grava('docs.md', 'x\n'); git('add', '-A'); git('commit', '-qm', 'C'); const C = git('rev-parse', 'HEAD');
   const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
-  fs.writeFileSync(path.join(bin, 'node'), '#!/bin/sh\nif [ "$1" = "scripts/antes_da_publicacao.mjs" ]; then printf "%s" "$ANTES_FALSO" > "$2"; fi\n', { mode: 0o755 });
-  const rodar = antes => {
+  fs.writeFileSync(path.join(bin, 'node'), '#!/bin/sh\nif [ "$1" = "scripts/antes_da_publicacao.mjs" ]; then printf "%s" "$ANTES_FALSO" > "$2"; printf "%s" "$BASES_FALSO" > "$4"; fi\n', { mode: 0o755 });
+  const rodar = (antes, bases = '') => {
     const script = listar.replace(/\$\{\{ github\.event_name \}\}/g, 'push').replace(/\$\{\{ github\.event\.before \}\}/g, B)
       .replace(/\$\{\{ github\.sha \}\}/g, C).replace(/\/tmp\//g, dir + '/');
-    execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], { cwd: repo, env: { PATH: bin + ':' + process.env.PATH, ANTES_FALSO: antes }, encoding: 'utf8' });
+    execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], { cwd: repo, env: { PATH: bin + ':' + process.env.PATH, ANTES_FALSO: antes, BASES_FALSO: bases }, encoding: 'utf8' });
+    void bases;
     return { alterados: fs.readFileSync(path.join(dir, 'alterados.txt'), 'utf8'), trocar: fs.readFileSync(path.join(dir, 'trocar.txt'), 'utf8'),
       apagados: git('diff', '--no-renames', '--name-only', '--diff-filter=D', fs.readFileSync(path.join(dir, 'antes.txt'), 'utf8'), C, '--', 'n8n/') };
   };
@@ -67,6 +73,18 @@ caso('o push cancelado na fila não se perde: o workflow que saiu, o caminho nov
   assert.ok(novo.alterados.split('\n').includes('n8n/42 - Teste - Muda.json'), novo.alterados);
   assert.equal(novo.trocar.trim(), '42 - Teste - Muda');
   assert.equal(novo.apagados, 'n8n/41 - Teste - Sai.json');
+  // A publicação de B falhou depois de publicar (criou o 43 e pôs um parâmetro no 42); C apaga o 43 e tira o parâmetro.
+  // Desde a verde (A) nada disso aparece; com B como base do meio, o 42 entra no --alterados e o 43 sai pelo passo 5.
+  grava('n8n/43 - Teste - Novo.json', '{"name":"43 - Teste - Novo"}\n'); grava('n8n/42 - Teste - Muda.json', '{"name":"42 - Teste - Muda","v":2,"x":1}\n');
+  git('add', '-A'); git('commit', '-qm', 'B2'); const B2 = git('rev-parse', 'HEAD');
+  fs.rmSync(path.join(repo, 'n8n/43 - Teste - Novo.json')); grava('n8n/42 - Teste - Muda.json', '{"name":"42 - Teste - Muda","v":2}\n');
+  git('add', '-A'); git('commit', '-qm', 'C2'); const C2 = git('rev-parse', 'HEAD');
+  const listar2 = s => listar.replace(/\$\{\{ github\.sha \}\}/g, C2).replace(/\$\{\{ github\.event_name \}\}/g, 'push').replace(/\$\{\{ github\.event\.before \}\}/g, B2).replace(/\/tmp\//g, dir + '/');
+  execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', listar2()], { cwd: repo, env: { PATH: bin + ':' + process.env.PATH, ANTES_FALSO: B, BASES_FALSO: B2 + '\n' }, encoding: 'utf8' });
+  assert.ok(fs.readFileSync(path.join(dir, 'alterados.txt'), 'utf8').split('\n').includes('n8n/42 - Teste - Muda.json'), 'o parâmetro que voltou não entrou');
+  assert.equal(git('diff', '--no-renames', '--name-only', '--diff-filter=D', B2, C2, '--', 'n8n/'), 'n8n/43 - Teste - Novo.json');
+  const passo5 = yml.slice(yml.indexOf('- name: 5. Arquivar'));
+  assert.match(passo5, /for BASE in \$\(cat \/tmp\/antes\.txt\) \$\(cat \/tmp\/bases\.txt\)/, 'o passo 5 arquiva desde cada base');
   fs.rmSync(dir, { recursive: true, force: true });
 });
 console.log(`O "antes" da publicação: ${n} casos certos.`);
