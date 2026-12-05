@@ -203,13 +203,19 @@ flowchart TD
   D --> G[a IA escreve]
   F --> G
   G --> H[a Revisora]
-  H --> I{a conferência de saída: preço, link, marcador, outra marca}
+  H --> I{a conferência de saída: preço, link, marcador, outra marca, nome e data}
   I -- passou --> J[(a fila)]
   I -- segurou --> K[nada sai; o aviso ao Jean com o motivo]
 ```
 
 - **O que vai à IA:** o manual do papel (nos papéis 2 e 3, o do negócio e o de vendas), o arquivo da marca, a
   conversa e, da pessoa, só o primeiro nome, o tipo e o estado (trava 81). Nunca o arquivo de outra marca (trava 82).
+- **O nome e a data (DEC-290):** o nome com que ela chama a pessoa ("Oi, Ana") tem de ser o do contato no banco, o de
+  quem ele é no CRM ou o que a pessoa escreveu na conversa (o do Jean, o da Maria e o da marca também passam). A hora
+  de relógio, a data, o dia e o dia da semana têm de estar no que a pessoa escreveu, no que já saiu a ela, nos dois
+  horários que o servidor oferece, na conferência do horário que a pessoa pediu (o livre ou o mais perto, DEC-197), na
+  reserva que ainda vale, no arquivo da marca ou nos manuais do negócio e de vendas. A duração ("leva 1h"), "hoje" e
+  "amanhã" não são conferidos. O que não bate segura a resposta, como o preço fora da tabela.
 - **O que é gravado:** a resposta, como antes; quando o lead do papel 4 aceita, a passagem ao papel 2 ou 3
   (`ml.passagens_de_papel`); o que a conferência segurou vai ao Jean pelo aviso, sem o texto.
 - **Na RXSync, o interessado quente** recebe o link oficial na hora e não pausa (DEC-252); com desconto, pagamento,

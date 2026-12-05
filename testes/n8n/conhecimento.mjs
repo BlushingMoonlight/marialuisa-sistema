@@ -73,7 +73,9 @@ caso('a reescrita da Revisora leva o mesmo conhecimento', () => {
 });
 caso('a conferência de saída (trava 80): depois da revisão, antes do aviso; o que ela segura não sai', () => {
   assert.deepEqual(liga(w21, 'Fechar a revisão'), ['Conferir a saída']);
-  assert.match(no(w21, 'Conferir a saída').parameters.query, /SELECT ml\.conferir_conhecimento_na_saida\(NULLIF\(\$1, ''\)::bigint, \$2\) AS s;/);
+  assert.match(no(w21, 'Conferir a saída').parameters.query, /SELECT ml\.conferir_conhecimento_na_saida\(NULLIF\(\$1, ''\)::bigint, \$2, \$3\) AS s;/);
+  // O horário que a pessoa pediu vai junto, para o servidor conferir de novo na agenda (DEC-290).
+  assert.match(no(w21, 'Conferir a saída').parameters.options.queryReplacement, /\$json\.r\.horario_pedido/);
   const x = { r: { resposta: 'custa R$ 150', estado: 'respondeu' }, revisora: { ok: true, avisar: false } };
   const segurar = s => rodar(no(w21, 'Segurar a saída').parameters.jsCode, { 'Fechar a revisão': mk(x) }, { s });
   assert.deepEqual(segurar({ ok: true }), x);

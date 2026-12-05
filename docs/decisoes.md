@@ -4,7 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-290**.
+Próximo número livre: **DEC-291**.
+
+## DEC-290 — O nome e a data conferidos na saída (trava 80)
+
+05/12/2026. Pedido do orquestrador, na ordem da DEC-288 (o item b). **Completa a DEC-258 e a trava 80**, que conferia
+na saída o preço, o link, o marcador e outra marca, mas ainda não o nome nem a data. O fluxo está na seção 1.6 de
+[`docs/fluxo/negocios.md`](fluxo/negocios.md); o código, no `sql/098`, no nó "Conferir a saída" do 21 e no teste 103.
+Vale só com o `<marca>.conhecimento` ligado, como o resto da conferência.
+
+- **O nome:** o nome com que ela chama a pessoa (depois de "oi", "olá", "bom dia", "boa tarde", "boa noite",
+  "obrigada", "valeu" ou "prazer", ou no começo, antes de ", tudo bem" e da saudação) tem de ser uma parte do nome do
+  contato no banco, o nome de quem ele é no CRM, uma palavra que a pessoa escreveu na conversa, o do Jean, o da Maria ou
+  o da marca. Senão, `nome_fora_do_dado`. O nome que aparece no meio da frase não é conferido.
+- **A data e a hora:** a hora de relógio ("às 10h", "10h30", "10:30"), a data ("4/12", "4 de dezembro"), o dia ("dia
+  4") e o dia da semana que marca um dia ("na quinta") têm de estar nas mensagens da pessoa e nas que já saíram a ela
+  nos últimos 30 dias, nos dois horários que o servidor oferece, na conferência de novo do horário que a pessoa pediu (o
+  livre ou o mais perto, DEC-197), na reserva que espera o Jean ou já confirmada, no arquivo da marca ou nos manuais do
+  negócio e de vendas. Senão, `data_fora_do_dado`. A duração ("leva 1h"), "hoje", "amanhã" e "semana que vem" não são
+  conferidos.
+- **O que acontece:** como no preço, a resposta não sai, e o 30 avisa o Jean com o motivo, sem o texto
+  (`saida_retida`). A resposta que ficou retida não vira fonte.
+- **A função:** a `ml.conferir_conhecimento_na_saida` passa a ter o horário pedido como terceiro argumento (vazio por
+  padrão); a de 2 argumentos sai, para a chamada não ficar ambígua.
 
 ## DEC-289 — A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada
 
