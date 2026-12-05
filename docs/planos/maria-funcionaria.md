@@ -883,7 +883,8 @@ O FAQ público de cada site sai do mesmo arquivo, das respostas com `site: sim`,
 
 ## 10. Os PRs, em ordem
 
-Cada PR entra desligado e só liga depois que o anterior funcionou, pelo touch point. Os números de DEC, Q, trava, SQL
+Cada PR entra desligado e só liga depois que o anterior funcionou, pelo touch point. O que o Jean faz para ligar cada um
+(a coluna "Como liga") é o detalhe; a lista é a saas-standards#2 (ADR 0015, DEC-264). Os números de DEC, Q, trava, SQL
 e workflow são os livres em 04/12/2026 e serão conferidos em cada PR.
 
 ### Fase 0: os defeitos de hoje (independentes, podem ir já)

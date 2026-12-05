@@ -101,4 +101,4 @@ RXSync neste tratamento.
 
 ## Questões abertas para o Jean
 
-- A revisão jurídica deste teste (DEC-218).
+- Nenhuma. A revisão jurídica deste teste é tarefa do Jean (DEC-218): este documento é o detalhe; a lista é a saas-standards#2 (ADR 0015, DEC-264).

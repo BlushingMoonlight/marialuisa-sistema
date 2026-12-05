@@ -285,7 +285,7 @@ banco do Dokploy, DEC-065) e trocando os nomes:
 | `scripts/regras_n8n.mjs`, `scripts/vigiar_n8n.mjs`, `scripts/hosts_permitidos.json` | As regras de perigo (as mesmas no PR, na cópia e no vigia), o vigia e a lista dos endereços permitidos | novos |
 | `scripts/testar_banco.sh` e `testes/banco/` | O Postgres de teste igual ao passo 1.1 e um teste por trava | novos |
 
-**O que o Jean faz:**
+**O que o Jean fez** (feito; o detalhe histórico; a lista é a saas-standards#2 (ADR 0015, DEC-264)):
 
 1. No n8n dela › Settings › n8n API, criar a chave da API, **sem validade** (a que vence para o "Publicar", a cópia e
    o vigia), e guardar no Bitwarden.
@@ -386,7 +386,7 @@ como conteúdo de terceiro (trava 23); nunca dados do Jean (trava 4). O 40 receb
   aceitar login, o gatilho exige também a credencial (a construção confere; o esperado é que o endereço seja a única
   proteção, risco escrito na DEC-066). O orquestrador confere que o
   conector mostra só "Ler estado" e "Ler conversa".
-- **O que o Jean faz:** no app do Claude, nas permissões do "n8n Maria Luísa", desligar as ferramentas de escrita
+- **O que o Jean fez** (feito; o detalhe histórico; a lista é a saas-standards#2 (ADR 0015, DEC-264)): no app do Claude, nas permissões do "n8n Maria Luísa", desligar as ferramentas de escrita
   (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar, pin data e as tabelas de dados), deixar a
   leitura e pôr o `execute_workflow` em **"pedir aprovação a cada uso"** (DEC-057, DEC-066, trava 25); no "n8n Maria
   Luísa (leitura)", "sempre permitir". O orquestrador confere.
@@ -460,7 +460,7 @@ Os dois passam no `verificar.mjs` (sem emoji, sem se dizer humana, a seção "pe
 DEC-033). Desde a entrega 5 (DEC-089), descrevem o que foi construído; o 03 publica a cópia no banco a cada Merge que
 os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os fatos dos negócios do Jean entram no manual por PR, copiados dos repositórios (DEC-019).
 
-**O que o Jean faz, depois do Merge da entrega 5** (com as instruções finais), no app do Claude, no iPad:
+**O que o Jean fez, depois do Merge da entrega 5** (feito; o detalhe; a lista é a saas-standards#2 (ADR 0015, DEC-264)), no app do Claude, no iPad:
 
 1. **Criar o Projeto:** Projetos › "Criar projeto", com o nome **"Maria Luísa"** e uma descrição curta ("minha secretária:
    orçamentos pelo WhatsApp").

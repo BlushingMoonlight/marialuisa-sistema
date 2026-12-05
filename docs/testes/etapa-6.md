@@ -6,7 +6,8 @@ prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisã
 DEC-118), os testes 24 a 41, dos pedidos do Jean de 02/12/2026 (DEC-122 a DEC-179), os testes 42 a 44, do CRM (DEC-180 a
 DEC-192), os testes 45 e 46, da missão 5 (DEC-195, DEC-196), o 47, da revisão das conversas (DEC-198), o 48, da agenda nas reuniões (DEC-197), o 49, da biblioteca
 (DEC-199), e o 50, da agenda de reunião pelo Projeto (DEC-202). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
-onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados.
+onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados. Este roteiro é
+o detalhe; quando e se o Jean roda os testes é da lista dele, a saas-standards#2 (ADR 0015, DEC-264).
 
 ## Antes de começar
 

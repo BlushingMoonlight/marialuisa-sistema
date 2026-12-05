@@ -4,7 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-264**.
+Próximo número livre: **DEC-265**.
+
+## DEC-264 — As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe
+
+05/12/2026. Aplica o ADR 0015 (bloco v10): a lista única do que o Jean faz à mão é a Issue "Tarefas do Jean" do
+`saas-standards` (saas-standards#2), e só o orquestrador escreve nela. A auditoria de 05/12/2026 achou quatro lugares
+que guardavam tarefa do Jean neste repositório e os acertou:
+
+- o índice (#8): o "O que o Jean faz agora" saiu (as Q-113 a Q-116 viraram as DEC-251 a DEC-254, e a Q-130, a DEC-257;
+  o `manuais/projeto.txt` já foi colado) e deu lugar a "o detalhe; a lista é a saas-standards#2";
+- o `CLAUDE.md`: os testes da etapa 6 e a primeira missão de verdade deixam de ser "o que segue"; a regra nova diz que
+  nenhum documento daqui guarda lista do que o Jean faz;
+- os documentos com passo a passo do Jean (`docs/fase2/plano.md`, já feito; `docs/fluxo/mecanismos.md`, o iCal;
+  `docs/testes/etapa-6.md`; `docs/juridico/`, a revisão jurídica; a coluna "Como liga" do plano
+  `docs/planos/maria-funcionaria.md`) dizem que são o detalhe e apontam para a lista;
+- o `docs/questoes-abertas.md` guarda só o que o Jean decide, nunca o que ele faz.
+
+As questões continuam aqui (`Q-NNN`): decidir não é tarefa à mão. O índice da fase continua sendo a Issue #8, sem lista
+do que o Jean faz.
 
 ## DEC-263 — A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h
 

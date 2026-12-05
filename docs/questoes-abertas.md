@@ -8,7 +8,8 @@ Como funciona:
 - cada questão tem um número (`Q-NNN`), os documentos de onde veio e uma sugestão;
 - quando o Jean responde, a resposta vira uma decisão (`DEC-NNN` em [decisoes.md](decisoes.md)) e a questão passa para
   "Respondidas", no mesmo PR;
-- o índice das fases é a Issue "Fase 1 — índice".
+- o índice da fase é a Issue "Fase 2 — índice" (#8);
+- o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
 Próximo número livre: **Q-131**.
 
