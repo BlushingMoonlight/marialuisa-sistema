@@ -4,7 +4,7 @@ O que a Maria faz para os negócios do Jean (a RXSync, a AVX e os que vierem), s
 cada empresa, os touch points do Jean, os avisos e cada fluxo, com o que entra, o que sai e o que é gravado. Para quem
 constrói cada parte e para o revisor. A decisão é a DEC-246 a DEC-249 e o ADR 0014 do `saas-standards`; o plano, com
 o "como o mercado faz" e as fontes de cada parte, é o [`docs/planos/maria-funcionaria.md`](../planos/maria-funcionaria.md)
-(seções 2 a 7). As travas são as 71 a 88 e a 91 de [`travas.md`](../travas.md).
+(seções 2 a 7). As travas são as 71 a 88, a 91 e a 92 de [`travas.md`](../travas.md).
 
 **O estado em 04/12/2026:** tudo isto está decidido e é construído pela ordem da seção 10 do plano, uma parte por PR,
 cada uma **desligada** até o Jean ligar o touch point dela (seção 1.3). As regras (o passo 2, DEC-255) entraram;
@@ -85,7 +85,8 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | construído e desligado (DEC-273, Q-132) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
-| `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado |
+| `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
+| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio | desligado, a construir |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
@@ -599,6 +600,39 @@ A decisão do Jean:
 
 O texto vai para os Termos e a Política na versão seguinte à do PR 17 (o PR 17c sobe a versão) e para uma página do site, com os preços oficiais. **A conferir no PR 17c:** que o Asaas aceita o mês grátis como crédito na próxima cobrança e os 15% só na primeira. O dinheiro é alto risco: o mês grátis
 e os 15% só saem das regras gravadas, nunca da conversa da Maria (trava 85).
+
+### 3.15 A mensagem que o negócio pede (DEC-274)
+
+O negócio pede, pela API, uma mensagem a quem já conversa com ela (o tipo `mensagem.pedido`, com o nome de um modelo).
+Ela nunca escreve o texto: manda só a linha "- texto:" daquele modelo, na seção "Os modelos de mensagem" do arquivo
+oficial da marca, que mudou por PR. O negócio não leva nada para dentro do texto (o modelo com marcador não sai), e o de
+alto risco (a cobrança) tem o caminho dele (trava 85). Só anda com o `<marca>.conhecimento` também ligado, e o
+"parar tudo" para o pedido.
+
+| Passo | O que acontece | O que lê e grava |
+| --- | --- | --- |
+| O pedido chega | o 90 guarda o evento; com o `<marca>.mensagem_pedido` desligado, fica só o id | `ml.api_eventos` |
+| O 93 trabalha | confere o modelo, a pessoa (um contato da marca, numa missão em andamento, que já escreveu a ela), o "pare", a lista do Jean e o mesmo modelo em 7 dias; nunca cria contato | `ml.contatos`, `ml.mensagens`, grava `ml.mensagens_pedidas` (o nome do modelo, nunca o texto do negócio) |
+| A vez | a cada minuto, na janela da missão e do contato, com o contato ativo e sem nada dele na fila, vai à fila | `ml.mensagens` |
+| O envio | o 22 manda, com a conferência de saída, a de venda e a trava 35 | `ml.mensagens` |
+| O que para | o pedido de mais de 2 dias, o touch point desligado (o dela, o do conhecimento, o "parar tudo"), o modelo que saiu do arquivo e quem disse "pare" | `ml.mensagens_pedidas` (apagada com 30 dias) |
+
+```mermaid
+flowchart TD
+  A[o negócio pede: o modelo e a pessoa] --> B{a mensagem pedida e o conhecimento da marca estão ligados?}
+  B -- não --> X[fica só o id do evento]
+  B -- sim --> C{o modelo existe no arquivo, sem marcador e sem alto risco?}
+  C -- não --> X
+  C -- sim --> D{a pessoa já conversa com ela na marca, sem o pare e fora da lista do Jean?}
+  D -- não --> X
+  D -- sim --> E[(o pedido guardado, uma vez por modelo e pessoa em 7 dias)]
+  E --> F{na janela, o contato livre?}
+  F -- não, até 2 dias --> F
+  F -- sim --> G[a fila do 22, com as conferências de sempre]
+```
+
+Mensagens do Jean: nenhuma. Ele liga o touch point da marca pelo painel, quando o negócio estiver pronto para pedir, e
+o modelo entra no arquivo da marca por PR.
 
 ## Mensagens do Jean
 
