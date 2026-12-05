@@ -4,7 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-269**.
+Próximo número livre: **DEC-270**.
+
+## DEC-269 — O GitHub Actions econômico (ADR 0016)
+
+05/12/2026. Aplica o ADR 0016 do `saas-standards` neste repositório, com a frequência do vigia e do "no ar" decidida
+pelo Jean no PR. Cada rodada é cobrada em minutos inteiros: a de 10 segundos custa 1 minuto. As contas por mês usam as
+execuções de 02 a 05/12.
+
+- **O push novo cancela a rodada velha** no Verificar, no "Conferir n8n e SQL" e no "Testar o banco" (`concurrency` por
+  branch). A publicação, a cópia, o vigia e os testes do dia não cancelam, só enfileiram.
+- **O Verificar roda em todo PR**, sem `paths`. O "Testar o banco" roda com `sql/`, `n8n/` (os workflows chamam as
+  funções do banco) ou os testes do banco; o "Conferir n8n e SQL", com `n8n/`, `sql/` ou o que ele mesmo confere (os
+  scripts da publicação, as regras de perigo, os testes, as Actions).
+- **Todo job tem limite de tempo** (de 5 a 20 minutos): um job travado custa no máximo isso, não as 6 horas do GitHub.
+- **O vigia** roda de 2 em 2 horas, das 7h às 21h, todos os dias (antes, de hora em hora, dia e noite). **O "no ar"** roda
+  de hora em hora, das 7h às 19h de segunda a sexta e das 7h às 12h no sábado, o horário dela e a hora antes (antes, de
+  meia em meia hora, das 7h às 21h, todos os dias). O motivo e o risco estão no topo de cada Action.
+- **Os testes completos do dia** (a Action nova "Testes completos do dia"): às 6h20, depois da cópia, na `main`, só
+  quando houve Merge nas últimas 24 horas, rodam tudo, sem os filtros de caminho. A falha abre uma Issue aqui (ou comenta
+  na que está aberta), e o orquestrador lê.
+- **A cópia diária** fica como estava.
+- O teste `testes/n8n/actions.mjs` confere essas regras em todas as Actions.
+
+Diferente do pedido: o "Conferir n8n e SQL" roda também com os scripts e as Actions que ele confere, para a mudança
+numa regra de perigo nunca entrar sem a conferência. O Verificar não deixou de rodar quando só a descrição do PR muda:
+a rodada pulada seria a última, e o Merge olha a última.
 
 ## DEC-268 — Os totais do painel de TV, do lado da Maria
 

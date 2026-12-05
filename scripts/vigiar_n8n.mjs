@@ -1,4 +1,4 @@
-// O vigia do n8n (Action "Vigiar o n8n", de hora em hora; DEC-054, DEC-059, trava 26). Fora do n8n e sem escrever no
+// O vigia do n8n (Action "Vigiar o n8n", de 2 em 2 horas, das 7h às 21h, DEC-269; DEC-054, DEC-059, trava 26). Fora do n8n e sem escrever no
 // git: lê todos os workflows vivos e
 //   1. roda neles as regras de perigo (scripts/regras_n8n.mjs): o que cair numa delas é DESLIGADO na hora, mesmo que já
 //      esteja no git pela cópia. É a única escrita em produção fora do Merge, e só desliga, nunca cria nem muda;

@@ -77,7 +77,7 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 - **Copiar:** a Action "Cópia diária do n8n" grava os workflows aqui, num commit `[backup]` do robô `ml-backup` na
   `main`, e roda o `conferir_n8n.mjs`: se ele reprovar, grava mesmo assim e fica vermelha. Antes de editar um workflow,
   peça uma cópia nova criando ou mudando `.github/backup-agora` (a exceção do "nunca na `main`", DEC-059).
-- **Vigiar:** a Action "Vigiar o n8n", de hora em hora, desliga o workflow vivo que cair numa regra de perigo e fica
+- **Vigiar:** a Action "Vigiar o n8n", de 2 em 2 horas, das 7h às 21h (DEC-269), desliga o workflow vivo que cair numa regra de perigo e fica
   vermelha quando o n8n difere do git (DEC-054, trava 26).
 - **A Evolution** é chamada pelo domínio automático do Dokploy, com HTTPS (DEC-080), só nas rotas da instância e com o
   token dela (trava 17).

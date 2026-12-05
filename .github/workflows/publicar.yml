@@ -33,6 +33,8 @@ jobs:
     # Só na main: o "Run workflow" num ramo publicaria os arquivos daquele ramo.
     if: ${{ github.ref == 'refs/heads/main' && !(github.event_name == 'push' && github.event.head_commit.author.name == 'ml-backup' && startsWith(github.event.head_commit.message, '[backup]')) }}
     runs-on: ubuntu-latest
+    # A publicação não cancela (só enfileira, ADR 0016); a mais longa até hoje levou 4 minutos.
+    timeout-minutes: 20
     env:
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}

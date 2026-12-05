@@ -1,6 +1,6 @@
 name: Testar o banco
 
-# Em todo PR que mexe em sql/ ou nos testes: monta um Postgres de teste igual ao passo 1.1 do plano, aplica os sql/ (duas
+# Em todo PR que mexe em sql/, em n8n/ (os workflows chamam as funções do banco) ou nos testes do banco (ADR 0016): monta um Postgres de teste igual ao passo 1.1 do plano, aplica os sql/ (duas
 # vezes: todo arquivo pode rodar de novo) e roda um teste por trava (testes/banco/). Nunca toca no banco de verdade
 # (DEC-040). O mesmo roda no computador: scripts/testar_banco.sh.
 on:
@@ -8,6 +8,7 @@ on:
     paths:
       - 'sql/**'
       - 'testes/banco/**'
+      - 'n8n/**'
       - 'scripts/testar_banco.sh'
       - '.github/workflows/testar-banco.yml'
   workflow_dispatch:
@@ -15,9 +16,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # ADR 0016: um push novo no mesmo PR cancela a rodada velha, que já não vale.
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   testar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16

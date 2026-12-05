@@ -350,7 +350,7 @@ confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, 
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
 
-**26. O vigia do n8n, fora do n8n** (DEC-054, DEC-059; ADR 0009, item 2). A Action "Vigiar o n8n", de hora em hora,
+**26. O vigia do n8n, fora do n8n** (DEC-054, DEC-059; ADR 0009, item 2). A Action "Vigiar o n8n", de 2 em 2 horas, das 7h às 21h (DEC-269),
 lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n8n.mjs`:
 
 - a lista vazia, o workflow do git que sumiu do n8n e dois workflows de mesmo nome deixam a Action vermelha; com a
