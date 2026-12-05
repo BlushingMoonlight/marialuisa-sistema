@@ -187,9 +187,9 @@ flowchart TD
 | --- | --- | --- |
 | A API, as marcas, as chaves, os eventos e os touch points | 3, concluído (DEC-256; o 94 entra no par com o negócio) | marca `teste` primeiro |
 | O conhecimento e o jeito por marca, os preços por marcador, a conferência de saída, os papéis separados | 4, concluído (DEC-258; a missão permanente por marca vai no 6) | `<marca>.conhecimento` |
-| Os avisos de negócio, a pergunta ao Jean, a mensagem retida, o registro técnico | 5 | — |
+| Os avisos de negócio, a pergunta ao Jean, a mensagem retida, o registro técnico | 5, concluído (DEC-259) | `geral.avisos_de_negocio` |
 | A retomada, a pessoa única por marca, a reunião por marca | 6, concluído (DEC-260; os sites mandam os eventos nos PRs 12 e 13) | `<marca>.retomada` |
-| A troca do número | 7 | `geral.trocar_numero` |
+| A troca do número | 7, concluído (DEC-261; a reserva e a credencial dela esperam o Jean) | `geral.trocar_numero` |
 | Os resumos | 8 | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
@@ -456,13 +456,19 @@ flowchart TD
   F --> G{o vigia confirma a reserva conectada?}
   G -- não em 10 minutos --> H[e-mail ao Jean; nada muda]
   G -- sim --> I[(estado: a instância ativa passa a ser a reserva)]
-  I --> J[as conversas em andamento recebem um aviso curto do número novo, no ritmo de envio]
+  I --> J[as conversas em andamento recebem um aviso curto do número novo, na hora, como resposta]
   I --> K[a fila de envio volta a sair pelo número novo]
   I --> L[aviso ao Jean, no WhatsApp: deixar pronto um chip reserva novo]
 ```
 
 O aviso chega por e-mail porque, com o número dela fora, o WhatsApp dela não manda nada; o comando vem pelo Projeto pelo
 mesmo motivo. O histórico não muda: ele mora no banco `ml`.
+
+**Como ficou no passo 7 (DEC-261):** só o workflow 25 fala com a Evolution e sabe os nomes das instâncias; a ativa
+vem do banco. O comando é o 82 ("trocar o número", com `ver` e `trocar`): o `trocar` abre a troca e devolve ao Projeto
+o código de pareamento (não o QR), com o número do chip indo só à Evolution. O 04 confere a troca aberta a cada 5
+minutos; conectada, as conversas em andamento recebem na fila um aviso fixo do número novo. Enquanto a instância
+reserva e a credencial dela não existirem, o `geral.trocar_numero` fica a construir e o 82 recusa.
 
 ### 3.10 Os resumos
 

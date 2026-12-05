@@ -128,7 +128,7 @@ secretária (DEC-090). Ficam de fora:
 - fechar negócio, aceitar o valor final, pagar ou passar dado de pagamento (nunca entra: é do Jean);
 - mais de um número, ou um número de prospecção separado do de atendimento (por ora, um número só, DEC-101);
 - comandos fora da lista fechada (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos,
-  números que ela não responde, mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião, atualizar o CRM, liberar contato, pausar e retomar o "bora trabalhar", mudar verba e meta, aprovar e vetar o plano, trocar modelo e mudar um touch point, os 18 comandos; e as 5 ferramentas da leitura
+  números que ela não responde, mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião, atualizar o CRM, liberar contato, pausar e retomar o "bora trabalhar", mudar verba e meta, aprovar e vetar o plano, trocar modelo, mudar um touch point e trocar o número, os 19 comandos; e as 5 ferramentas da leitura
   do Projeto, pelo workflow 18: ler o estado, ler uma conversa, ler o CRM, buscar empresas e pesquisar na internet);
 - o conector do GitHub no Projeto (DEC-019);
 - qualquer credencial ou integração do Google no n8n dela: a agenda do Jean só passa pelo conector dele, no Projeto

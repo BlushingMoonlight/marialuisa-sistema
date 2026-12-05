@@ -57,6 +57,8 @@ jobs:
         run: node testes/n8n/avisos_de_negocio.mjs
       - name: Testar a retomada e a reunião por marca (DEC-260)
         run: node testes/n8n/retomada.mjs
+      - name: A troca do número (DEC-261)
+        run: node testes/n8n/troca_do_numero.mjs
       - name: Testar os sub-workflows ligados e a chamada à agenda
         run: node testes/n8n/chamados.mjs
       - name: Testar o aviso com o banco fora, o envio e o LID

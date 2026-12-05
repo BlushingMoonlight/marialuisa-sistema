@@ -1,15 +1,15 @@
 // Teste: a comparação do arquivo do git com o workflow vivo (scripts/n8n_api.mjs, diferencaDoVivo), usada pelo
-// "Publicar" e pelo vigia (DEC-071, DEC-079). Usa os arquivos de verdade do 30, do 04 e do 05 e monta versões "vivas" de
+// "Publicar" e pelo vigia (DEC-071, DEC-079). Usa os arquivos de verdade do 30, do 25 e do 05 e monta versões "vivas" de
 // mentira, como o n8n as devolve. Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/comparacao.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 import { diferencaDoVivo, trocarPorMarcador } from '../../scripts/n8n_api.mjs';
 
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const copia = o => JSON.parse(JSON.stringify(o));
-const WF = ['30 - Avisos - Avisar o Jean', '04 - Sistema - Vigiar o número', '05 - Sistema - Voltar à IA'];
-// Os vivos que os nomes "nome:..." precisam achar (o 01 é o workflow de erro de todos; o 05 e o 04 chamam o 30; o 05
-// chama também o 21).
-const vivos = [{ id: 'wf01', name: '01 - Sistema - Falhas' }, { id: 'wf30', name: '30 - Avisos - Avisar o Jean' }, { id: 'wf21', name: '21 - Conversas - Responder' }];
+const WF = ['30 - Avisos - Avisar o Jean', '25 - Conversas - Falar com a Evolution', '05 - Sistema - Voltar à IA'];
+// Os vivos que os nomes "nome:..." precisam achar (o 01 é o workflow de erro de todos; o 05 chama o 30 e o 21; o 30
+// chama o 25, DEC-261).
+const vivos = [{ id: 'wf01', name: '01 - Sistema - Falhas' }, { id: 'wf30', name: '30 - Avisos - Avisar o Jean' }, { id: 'wf21', name: '21 - Conversas - Responder' }, { id: 'wf25', name: '25 - Conversas - Falar com a Evolution' }];
 const IDS = Object.fromEntries(vivos.map(v => [v.name, v.id]));
 
 // Como o n8n devolve: os nomes "nome:" trocados pelos códigos, o id do workflow, o caminho de verdade nos gatilhos e

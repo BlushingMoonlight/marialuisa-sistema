@@ -27,10 +27,13 @@ caso('todo nome chamado existe como arquivo (nenhum chamado ficou sem o workflow
 });
 
 // 2. O vigia compara com a mesma regra da publicação (com o 07, o modelo).
-const vivos = [{ id: 'wf01', name: '01 - Sistema - Falhas' }];
+const vivos = [{ id: 'wf01', name: '01 - Sistema - Falhas' }, { id: 'wf25', name: '25 - Conversas - Falar com a Evolution' }];
 function comoONoAr(arq, ligado) {
   const v = copia(arq);
   v.id = 'vivo07'; v.active = ligado; v.settings = { ...v.settings, errorWorkflow: 'wf01' };
+  // No n8n, a chamada ao 25 (DEC-261) já tem o id dele, como a publicação deixa.
+  for (const n of v.nodes) if (n.parameters?.workflowId?.value === 'nome:25 - Conversas - Falar com a Evolution')
+    n.parameters.workflowId = { ...n.parameters.workflowId, value: 'wf25', mode: 'id', cachedResultName: '25 - Conversas - Falar com a Evolution' };
   return v;
 }
 const arq07 = ler(BUSCA);

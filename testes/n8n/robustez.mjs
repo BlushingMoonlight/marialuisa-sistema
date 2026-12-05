@@ -33,8 +33,10 @@ const w22 = ler('22 - Conversas - Enviar');
 const w20 = ler('20 - Conversas - Receber mensagem');
 caso('o 22: a mensagem fica reservada antes de ir à Evolution, e o erro leva só o código, a mensagem e o status', () => {
   assert.match(no(w22, 'Conferir antes de mandar').parameters.query, /ml\.reservar_envio/);
-  assert.equal(w22.connections['Mandar pelo WhatsApp'].main[0][0].node, 'Ler a resposta do envio');
-  assert.equal(w22.connections['Mandar pelo WhatsApp'].main[1][0].node, 'Anotar a falha');
+  // O envio passa pelo 25 (DEC-261); o "Saiu pelo WhatsApp?" separa o que saiu da falha, como antes.
+  assert.equal(w22.connections['Mandar pelo WhatsApp (25)'].main[0][0].node, 'Saiu pelo WhatsApp?');
+  assert.equal(w22.connections['Saiu pelo WhatsApp?'].main[0][0].node, 'Ler a resposta do envio');
+  assert.equal(w22.connections['Saiu pelo WhatsApp?'].main[1][0].node, 'Anotar a falha');
   const q = no(w22, 'Anotar a falha').parameters.options.queryReplacement;
   assert.match(q, /\.code/); assert.match(q, /\.status/); assert.doesNotMatch(q, /JSON\.stringify/);
 });

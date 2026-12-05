@@ -1,0 +1,337 @@
+{
+  "name": "25 - Conversas - Falar com a Evolution",
+  "active": true,
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodes": [
+    {
+      "id": "b93ee6dc-3aa6-5e1b-bdd7-23bad5a8277b",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -200
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 380,
+        "content": "## Falar com a Evolution (25)\n\nChamado pelo 04, 07, 17, 20, 22, 30 e 82 (DEC-261, seção 7.9 do plano dos negócios). É o único lugar com os nomes das instâncias dela e o endereço da Evolution: quem chama passa só a ação (`estado`, `conectar`, `enviar_texto`, `enviar_midia`, `numeros`), o lado (`ativa`, ou `reserva` e `principal` na troca) e o corpo.\n\n- A instância ativa vem do banco (`ml.instancia_ativa`): a principal, até a troca do número.\n- Só as rotas da instância, com o token dela; nunca a chave geral (travas 17 e 78).\n- A Evolution que recusa ou não responde volta como `evolucao_falhou`, e quem chamou segue o caminho de falha dele.\n- A reserva ainda não tem credencial: o lado reserva devolve `sem_reserva` e nada é chamado. O PR da credencial põe aqui as duas chamadas da reserva.\n\nA execução não guarda o conteúdo."
+      }
+    },
+    {
+      "id": "da01af0d-dc93-5a29-9f3f-40de09579a92",
+      "name": "Receber o pedido",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -460,
+        260
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "acao",
+              "type": "string"
+            },
+            {
+              "name": "lado",
+              "type": "string"
+            },
+            {
+              "name": "corpo",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2785c634-d6c9-5bd6-bb05-7198c3974352",
+      "name": "Ler a instância ativa",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -240,
+        260
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.instancia_ativa() AS ativa;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "ed79724c-092b-5310-a654-7630d198dcca",
+      "name": "Montar a chamada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// O único lugar com os nomes das instâncias dela (o endereço da Evolution fica fixo nos dois nós HTTP) (DEC-261, trava 78): os outros workflows\n// pedem a ação, e a instância é a ativa do banco (a principal, até a troca do número), ou a reserva, quando o 04 e o 82\n// conferem a troca. Só as rotas da instância, com o token dela; nunca a chave geral (trava 17).\nconst p = $('Receber o pedido').first().json;\nconst ativa = $input.first().json.ativa === 'reserva' ? 'reserva' : 'principal';\nconst lado = p.lado === 'reserva' ? 'reserva' : p.lado === 'principal' ? 'principal' : ativa;\nconst INSTANCIAS = { principal: 'maria-luisa', reserva: 'maria-luisa-reserva' };\nconst ACOES = {\n  estado: ['GET', 'instance/connectionState', 15000],\n  conectar: ['GET', 'instance/connect', 30000],\n  enviar_texto: ['POST', 'message/sendText', 45000],\n  enviar_midia: ['POST', 'message/sendMedia', 120000],\n  numeros: ['POST', 'chat/whatsappNumbers', 30000],\n};\nconst a = ACOES[p.acao];\nif (!a) throw new Error('ação da Evolution desconhecida');\nlet corpo = {};\ntry { corpo = p.corpo ? JSON.parse(p.corpo) : {}; } catch (e) { throw new Error('corpo inválido para a Evolution'); }\n// O conectar pede o código de pareamento pelo número do chip; o número só vai à Evolution.\nconst numero = p.acao === 'conectar' && /^[0-9]{10,15}$/.test(String(corpo.numero || '')) ? String(corpo.numero) : '';\nconst caminho = a[1] + '/' + INSTANCIAS[lado] + (numero ? '?number=' + numero : '');\nreturn [{ json: { lado, metodo: a[0], caminho, tempo: a[2], corpo: a[0] === 'POST' ? JSON.stringify(corpo) : '' } }];\n"
+      }
+    },
+    {
+      "id": "82143895-82f1-55ec-be48-05304f609e6f",
+      "name": "Pela principal?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1abccc5-b8d2-50d2-8107-887ec1cfe1a7",
+              "leftValue": "={{ $json.lado === 'principal' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0f357a5d-3b21-56c6-a654-d98c34271fa3",
+      "name": "Manda algo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d30069f2-a237-5b7f-b7c4-e0b474cf71d0",
+              "leftValue": "={{ $json.metodo === 'POST' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "68412080-a530-59cc-a43e-d28f0e63ead0",
+      "name": "Mandar pela principal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        60
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "=https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/{{ $json.caminho }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.corpo }}",
+        "options": {
+          "timeout": "={{ $json.tempo }}"
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MABE8Sna1oYIz2zJ",
+          "name": "Evolution (instância maria-luisa)"
+        }
+      }
+    },
+    {
+      "id": "4091379c-29a5-5b60-a9a8-b43f93ed7ec5",
+      "name": "Perguntar à principal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        260
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "=https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/{{ $json.caminho }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": "={{ $json.tempo }}"
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MABE8Sna1oYIz2zJ",
+          "name": "Evolution (instância maria-luisa)"
+        }
+      }
+    },
+    {
+      "id": "cdde41ec-471a-51f7-9f0f-e46cf88e9e4e",
+      "name": "Devolver a falha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// A Evolution recusou ou não respondeu: o 25 nunca falha por isso (o workflow de erro não é chamado a cada envio); quem\n// chamou confere o evolucao_falhou e segue o caminho de falha dele, como antes. O erro vai como veio.\nreturn $input.all().map(i => ({ json: { evolucao_falhou: true, error: (i.json && i.json.error) || { message: 'a Evolution não respondeu' } } }));\n"
+      }
+    },
+    {
+      "id": "9ededfc2-fa2c-50a9-8713-d95bbe0dd471",
+      "name": "Sem a reserva",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        420
+      ],
+      "parameters": {
+        "jsCode": "// A instância reserva ainda não tem a credencial dela no n8n (o geral.trocar_numero continua a construir, DEC-261):\n// nada é chamado. Quando a credencial existir, um PR põe aqui as duas chamadas da reserva, com o token dela (trava 78).\nreturn [{ json: { evolucao_falhou: true, error: { code: 'sem_reserva', message: 'a instância reserva ainda não tem credencial no n8n' } } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Receber o pedido": {
+      "main": [
+        [
+          {
+            "node": "Ler a instância ativa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a instância ativa": {
+      "main": [
+        [
+          {
+            "node": "Montar a chamada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar a chamada": {
+      "main": [
+        [
+          {
+            "node": "Pela principal?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pela principal?": {
+      "main": [
+        [
+          {
+            "node": "Manda algo?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sem a reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manda algo?": {
+      "main": [
+        [
+          {
+            "node": "Mandar pela principal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à principal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar pela principal": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Devolver a falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à principal": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Devolver a falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -47,12 +47,12 @@ escrita). O que muda:
 - **Não há tela própria.** A "interface" é a conversa no Projeto e as mensagens no WhatsApp; o fluxograma conta as
   mensagens do Jean no Projeto no lugar dos toques. A exceção é o painel de TV (DEC-219): só para olhar, sem nada para
   tocar, lendo só os totais (trava 70); o ADR 0004 muda pelo orquestrador antes do PR dele.
-- **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada: os 18
+- **Exceção de MCP (ADR 0009 do `saas-standards`):** o n8n dela aceita comandos por MCP só na lista fechada: os 19
   comandos (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos, "Números que ela não
-  responde", mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião, atualizar o CRM, liberar contato, pausar e retomar o "bora trabalhar", mudar verba e meta, aprovar e vetar o plano, trocar modelo e mudar um touch point; DEC-028, DEC-060, DEC-094,
-  DEC-111, DEC-114, DEC-142, DEC-185, DEC-202, DEC-227, DEC-242, DEC-243, DEC-244, DEC-256), nos workflows 10 a 16, 19, 50, 54, 55, 60, 73, 74, 77, 79 e 81, os
-  únicos com "Available in MCP". O ADR 0014 acrescentou 4: o "mudar um touch point" já entrou (o 81); trocar o número, responder a
-  uma pergunta e desfazer a última entram nos PRs 5 e 7 do plano. O conector "n8n Maria Luísa" não mostra cada comando pelo nome: tem as ferramentas
+  responde", mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião, atualizar o CRM, liberar contato, pausar e retomar o "bora trabalhar", mudar verba e meta, aprovar e vetar o plano, trocar modelo, mudar um touch point e trocar o número; DEC-028, DEC-060, DEC-094,
+  DEC-111, DEC-114, DEC-142, DEC-185, DEC-202, DEC-227, DEC-242, DEC-243, DEC-244, DEC-256, DEC-261), nos workflows 10 a 16, 19, 50, 54, 55, 60, 73, 74, 77, 79, 81 e 82, os
+  únicos com "Available in MCP". O ADR 0014 acrescentou 4: o "mudar um touch point" (o 81) e o "trocar o número" (o 82, DEC-261) já
+  entraram; responder a uma pergunta passa pelo 73 (DEC-259), e desfazer a última espera o token do GitHub. O conector "n8n Maria Luísa" não mostra cada comando pelo nome: tem as ferramentas
   gerais do n8n, e os comandos passam pelo `execute_workflow`. E a leitura do Projeto, o
   workflow 18, num conector só de leitura (DEC-066). A lista só muda por PR. **As ferramentas de escrita do conector ficam desligadas** nas permissões do app do Claude (criar, editar,
   publicar, despublicar, arquivar, restaurar versão, testar, pin data e as tabelas de dados); ficam a leitura e o

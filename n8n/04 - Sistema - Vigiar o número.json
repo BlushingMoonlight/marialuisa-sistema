@@ -13,7 +13,7 @@
         -160
       ],
       "parameters": {
-        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela se a instância **maria-luisa** está conectada, com o **token só da instância** (credencial Evolution (instância maria-luisa); nunca a chave geral, trava 17). Grava pela ml.conferir_numero: a resposta da Evolution vale na hora; sem resposta (um reinício), só marca fora do ar na segunda vez seguida; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**Ligado desde a DEC-080**, com o token da instância: antes de o número ser conectado, a Evolution responde que a instância não está conectada, e nada muda nem avisa; quando o Jean conectar o número, o 30 avisa que ele voltou.",
+        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela, pelo 25, se a instância ativa está conectada, com o **token só da instância** (nunca a chave geral, trava 17; os nomes das instâncias ficam só no 25, DEC-261). Grava pela ml.conferir_numero: a resposta da Evolution vale na hora; sem resposta (um reinício), só marca fora do ar na segunda vez seguida; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**A troca do número** (DEC-261, seção 7.9 do plano dos negócios, trava 78): com uma troca aberta pelo comando 82 (`ml.troca_pendente`), pergunta pela instância nova e grava pela `ml.conferir_troca`: conectada, ela passa a ser a ativa e as conversas em andamento recebem o aviso do número novo, na fila; sem conectar em 10 minutos, nada muda. Nos dois casos, o 30 avisa o Jean (o e-mail, quando o número está fora).\n\n**Ligado desde a DEC-080**, com o token da instância: antes de o número ser conectado, a Evolution responde que a instância não está conectada, e nada muda nem avisa; quando o Jean conectar o número, o 30 avisa que ele voltou.",
         "height": 300,
         "width": 460
       }
@@ -39,30 +39,67 @@
       }
     },
     {
-      "id": "2bacc67a-532c-4047-bd78-f31c1586740c",
-      "name": "Perguntar à Evolution",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "onError": "continueErrorOutput",
+      "id": "a0e61ef5-4b16-5c25-b92c-f93faad195d9",
+      "name": "Perguntar à Evolution (25)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         220,
         300
       ],
       "parameters": {
-        "method": "GET",
-        "url": "https://ml-evolutionapi-7ab61e-187-127-49-110.sslip.io/instance/connectionState/maria-luisa",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:25 - Conversas - Falar com a Evolution",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "={{ 'estado' }}",
+            "lado": "={{ 'ativa' }}",
+            "corpo": "={{ '{}' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "lado",
+              "displayName": "lado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "corpo",
+              "displayName": "corpo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
         "options": {
-          "timeout": 15000
+          "waitForSubWorkflow": true
         }
       },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "MABE8Sna1oYIz2zJ",
-          "name": "Evolution (instância maria-luisa)"
-        }
-      }
+      "onError": "continueRegularOutput"
     },
     {
       "id": "558a895b-0bf7-4572-8062-cfe414bc7466",
@@ -208,6 +245,277 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "id": "0a8b864f-9c7e-5159-b3d0-c446dabf38c0",
+      "name": "A Evolution respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dd5b7f1d-b0a3-5dd2-934b-e0393f19ba18",
+              "leftValue": "={{ $json.evolucao_falhou !== true && !$json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "667fda9e-5bb8-5189-a755-384544e68920",
+      "name": "Tem troca aberta?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        520
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.troca_pendente() AS para;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "c33fff47-9649-595c-a061-e8ea7652ef0d",
+      "name": "Esperando conectar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6767e21f-c109-5197-8824-dbd5d0bff415",
+              "leftValue": "={{ $json.para === 'principal' || $json.para === 'reserva' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "eb1d2f06-787d-5f6f-87b9-e95c592b02b5",
+      "name": "Perguntar pela nova (25)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        500
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:25 - Conversas - Falar com a Evolution",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "={{ 'estado' }}",
+            "lado": "={{ $json.para }}",
+            "corpo": "={{ '{}' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "lado",
+              "displayName": "lado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "corpo",
+              "displayName": "corpo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c7014bea-e7a9-56db-9837-c2a3f07122ba",
+      "name": "Conferir a troca",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        900,
+        500
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.conferir_troca($1) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ ($json.evolucao_falhou !== true && !$json.error && (($json.instance && $json.instance.state) || $json.state) === 'open') ? 'open' : 'fechado' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "dfaafd2b-dd01-5b9f-a7e3-2a85ed157fed",
+      "name": "Acabou a troca?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        500
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6cfea792-c723-530d-ab94-826012835fe7",
+              "leftValue": "={{ ['feita', 'falhou'].includes(($json.r || {}).acao) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "205e3391-e14a-54ce-85cd-39299360934c",
+      "name": "Avisar a troca",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.r.acao === 'feita' ? 'numero_trocado' : 'troca_falhou' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ String($json.r.avisos ?? '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "position": [
+        1340,
+        500
+      ]
     }
   ],
   "connections": {
@@ -215,25 +523,12 @@
       "main": [
         [
           {
-            "node": "Perguntar à Evolution",
+            "node": "Perguntar à Evolution (25)",
             "type": "main",
             "index": 0
-          }
-        ]
-      ]
-    },
-    "Perguntar à Evolution": {
-      "main": [
-        [
+          },
           {
-            "node": "Ver se está no ar",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Sem resposta da Evolution",
+            "node": "Tem troca aberta?",
             "type": "main",
             "index": 0
           }
@@ -279,6 +574,90 @@
         [
           {
             "node": "Gravar no banco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A Evolution respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Ver se está no ar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sem resposta da Evolution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à Evolution (25)": {
+      "main": [
+        [
+          {
+            "node": "A Evolution respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem troca aberta?": {
+      "main": [
+        [
+          {
+            "node": "Esperando conectar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperando conectar?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar pela nova (25)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar pela nova (25)": {
+      "main": [
+        [
+          {
+            "node": "Conferir a troca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir a troca": {
+      "main": [
+        [
+          {
+            "node": "Acabou a troca?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acabou a troca?": {
+      "main": [
+        [
+          {
+            "node": "Avisar a troca",
             "type": "main",
             "index": 0
           }
