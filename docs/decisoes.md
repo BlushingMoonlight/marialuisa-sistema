@@ -14,15 +14,17 @@ na saída o preço, o link, o marcador e outra marca, mas ainda não o nome nem 
 Vale só com o `<marca>.conhecimento` ligado, como o resto da conferência.
 
 - **O nome:** o nome com que ela chama a pessoa (depois de "oi", "olá", "bom dia", "boa tarde", "boa noite",
-  "obrigada", "valeu" ou "prazer", ou no começo, antes de ", tudo bem" e da saudação) tem de ser uma parte do nome do
-  contato no banco, o nome de quem ele é no CRM, uma palavra que a pessoa escreveu na conversa, o do Jean, o da Maria ou
-  o da marca. Senão, `nome_fora_do_dado`. O nome que aparece no meio da frase não é conferido.
-- **A data e a hora:** a hora de relógio ("às 10h", "10h30", "10:30"), a data ("4/12", "4 de dezembro"), o dia ("dia
-  4") e o dia da semana que marca um dia ("na quinta") têm de estar nas mensagens da pessoa e nas que já saíram a ela
-  nos últimos 30 dias, nos dois horários que o servidor oferece, na conferência de novo do horário que a pessoa pediu (o
-  livre ou o mais perto, DEC-197), na reserva que espera o Jean ou já confirmada, no arquivo da marca ou nos manuais do
-  negócio e de vendas. Senão, `data_fora_do_dado`. A duração ("leva 1h"), "hoje", "amanhã" e "semana que vem" não são
-  conferidos.
+  "obrigada", "valeu" ou "prazer", fechado por pontuação, ou no começo da frase, antes de ", tudo bem" e da saudação)
+  tem de ser uma parte do nome do contato no banco, o nome de quem ele é no CRM, uma palavra da conversa (o que a pessoa
+  escreveu e o que já saiu a ela), o do Jean, o da Maria ou o da marca. Senão, `nome_fora_do_dado`. As palavras comuns
+  com maiúscula ("Entendi", "Opa", "Ok") e o nome no meio da frase não contam.
+- **A data e a hora:** a hora de relógio ("às 10h", "às 10", "das 9 às 18", "às 10 e meia", "às 3 da tarde", "10h30",
+  "10:30"), a data ("4/12", "4 de dezembro"), o dia ("dia 4") e o dia da semana que marca um dia ("na quinta") têm de
+  estar na conversa dos últimos 30 dias, nos dois horários que o servidor oferece, na conferência de novo do horário
+  que a pessoa pediu (o livre ou o mais perto, DEC-197) ou na reserva que espera o Jean ou já confirmada. A hora vale
+  também se estiver no arquivo da marca ou nos manuais do negócio e de vendas (o horário de atendimento); a data e o
+  dia da semana de lá, não. Senão, `data_fora_do_dado`. A quantidade e a duração ("até 3 profissionais", "em até 12x",
+  "leva 1h"), a fração ("1/2 hora", "24/7"), "hoje", "amanhã" e "semana que vem" não são conferidos.
 - **O que acontece:** como no preço, a resposta não sai, e o 30 avisa o Jean com o motivo, sem o texto
   (`saida_retida`). A resposta que ficou retida não vira fonte.
 - **A função:** a `ml.conferir_conhecimento_na_saida` passa a ter o horário pedido como terceiro argumento (vazio por
