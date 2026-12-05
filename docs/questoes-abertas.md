@@ -15,14 +15,6 @@ Próximo número livre: **Q-138**.
 
 ## Em aberto
 
-### Q-137 — A Diretora propõe a meta de cada frente?
-
-**De onde veio:** a DEC-289. Hoje o plano da Diretora traz uma meta só, que vale para todas as frentes quando o Jean
-aprova; o Jean já muda a de uma frente pelo "mudar verba e meta". Para a Diretora propor uma meta por frente, o esquema
-do plano e o manual dela (travado) mudam.
-
-**Sugestão:** sim, quando houver 4 semanas de dados de verdade (a revisão da DEC-222), num PR travado próprio.
-
 ### Q-136 — O protótipo 3 do painel de TV está aprovado?
 
 **De onde veio:** a DEC-288. O Jean aprovou a direção do protótipo 2 e pediu só afinar o desenho: mais espaço entre os
@@ -188,6 +180,7 @@ hora, num PR só de testes. A outra saída é o 23h59 valer como "até o fim do 
 - Q-133 → DEC-286 (o primeiro protótipo do painel não foi aprovado; veio o protótipo 2)
 - Q-134 → DEC-288 (a direção do protótipo 2 aprovada; o protótipo 3 só afina o desenho)
 - Q-135 → DEC-288 (uma meta por frente, com quem a pôs e quando)
+- Q-137 → DEC-292 (a Diretora propõe a meta de cada frente depois de 4 semanas de dados de verdade, num PR travado próprio)
 
 ## Fontes
 
