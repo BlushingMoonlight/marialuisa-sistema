@@ -510,7 +510,8 @@ O painel da TV (o `marialuisa-painel`, DEC-219 e DEC-220) mostra tudo isso **em 
 - os pedidos dela e o que entrou.
 
 Nunca o texto de uma conversa, nome ou número: a TV fica à vista (trava 70). Os totais saem de uma função nova de
-leitura só de totais, lida pelo usuário próprio do painel.
+leitura só de totais, lida pelo usuário próprio do painel: a `ml.totais_do_painel()` (DEC-268), já construída; a
+leitura e a página entram com o painel.
 
 ### 3.13 As melhorias que ela pede e a rodada diária do Claude Code (a última fase)
 
