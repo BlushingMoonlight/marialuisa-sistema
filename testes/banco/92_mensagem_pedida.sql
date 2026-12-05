@@ -43,7 +43,12 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens_pedidas), 'desligado guardou o pedido';
 
   -- 2. Ligado: o modelo de baixo risco vai para quem já conversa com ela; o texto é o do arquivo.
+  -- Sem o rxsync.conhecimento (o arquivo oficial), também desligado.
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.tudo', 'rxsync.mensagem_pedido');
+  r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "4b7e1c2a-9d1f-4c55-8c1e-000000000930"}', 400, h);
+  PERFORM ml.api_trabalhar_eventos();
+  ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '4b7e1c2a-9d1f-4c55-8c1e-000000000930') = 'desligado', 'saiu sem o conhecimento';
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.conhecimento';
   ASSERT (SELECT construido FROM ml.touch_points WHERE nome = 'rxsync.mensagem_pedido'), 'o touch point não ficou construído';
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "4b7e1c2a-9d1f-4c55-8c1e-000000000922"}', 400, h);
   r := ml.api_trabalhar_eventos();
@@ -83,11 +88,13 @@ BEGIN
   -- 5. Fora da janela, ou com algo dele na fila: espera; o "pare" e o touch point desligado param; o de 2 dias para.
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k AND estado = 'na_fila';
   INSERT INTO ml.mensagens_pedidas (marca, contato_id, modelo) VALUES ('rxsync', k, 'indicacao-mes-ganho-2') RETURNING id INTO p;
-  UPDATE ml.missoes SET janela = '{"dias": [], "inicio": "08:00", "fim": "08:01"}'::jsonb WHERE id = mp;
-  IF NOT ml.dentro_da_janela((SELECT janela FROM ml.missoes WHERE id = mp), now()) THEN
-    PERFORM ml.mensagens_pedidas_a_enfileirar();
-    ASSERT (SELECT estado FROM ml.mensagens_pedidas WHERE id = p) = 'esperando', 'saiu fora da janela';
-  END IF;
+  -- Uma janela válida que não inclui o dia de hoje.
+  UPDATE ml.missoes SET janela = jsonb_build_object('faixas', jsonb_build_array(jsonb_build_object('dias',
+    jsonb_build_array((extract(isodow FROM now() AT TIME ZONE 'America/Sao_Paulo')::int % 7) + 1), 'inicio', '08:00', 'fim', '19:00')))
+  WHERE id = mp;
+  ASSERT NOT ml.dentro_da_janela((SELECT janela FROM ml.missoes WHERE id = mp), now()), 'a janela do teste inclui agora';
+  PERFORM ml.mensagens_pedidas_a_enfileirar();
+  ASSERT (SELECT estado FROM ml.mensagens_pedidas WHERE id = p) = 'esperando', 'saiu fora da janela';
   UPDATE ml.missoes SET janela = NULL WHERE id = mp;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado) VALUES (k, h, 'saida', 'texto', 'outra na fila', 'na_fila');
   PERFORM ml.mensagens_pedidas_a_enfileirar();
@@ -106,9 +113,36 @@ BEGIN
   PERFORM ml.mensagens_pedidas_a_enfileirar();
   ASSERT (SELECT estado = 'parada' AND motivo = 'prazo' FROM ml.mensagens_pedidas WHERE id = p), 'o velho não parou';
 
+  -- O conhecimento desligado depois de guardado: para.
+  INSERT INTO ml.mensagens_pedidas (marca, contato_id, modelo) VALUES ('rxsync', k, 'indicacao-mes-ganho-2') RETURNING id INTO p;
+  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.conhecimento';
+  PERFORM ml.mensagens_pedidas_a_enfileirar();
+  ASSERT (SELECT estado = 'parada' AND motivo = 'desligada' FROM ml.mensagens_pedidas WHERE id = p), 'o conhecimento desligado não parou';
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.conhecimento';
+  -- A lista do Jean depois de guardado: para.
+  INSERT INTO ml.mensagens_pedidas (marca, contato_id, modelo) VALUES ('rxsync', k, 'indicacao-mes-ganho-2') RETURNING id INTO p;
+  INSERT INTO ml.nao_responder (numero_hmac, final_numero) VALUES (h, '0921');
+  PERFORM ml.mensagens_pedidas_a_enfileirar();
+  ASSERT (SELECT estado = 'parada' AND motivo = 'saiu' FROM ml.mensagens_pedidas WHERE id = p), 'a lista do Jean não parou';
+  -- E na chegada: nao_responder.
+  r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "4b7e1c2a-9d1f-4c55-8c1e-000000000931", "dados": {"modelo": "indicacao-mes-ganho-2"}}', 400, h);
+  PERFORM ml.api_trabalhar_eventos();
+  ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '4b7e1c2a-9d1f-4c55-8c1e-000000000931') = 'nao_responder', 'a lista do Jean na chegada';
+  DELETE FROM ml.nao_responder WHERE numero_hmac = h;
+  -- O evento velho.
+  r := ml.api_receber_evento(chave_rx, ev || jsonb_build_object('evento_id', '4b7e1c2a-9d1f-4c55-8c1e-000000000932',
+         'ocorrido_em', to_char((now() - interval '3 days') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'dados', '{"modelo": "indicacao-mes-ganho-2"}'::jsonb), 400, h);
+  PERFORM ml.api_trabalhar_eventos();
+  ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '4b7e1c2a-9d1f-4c55-8c1e-000000000932') IN ('evento_velho'),
+    'o evento velho: ' || COALESCE((SELECT motivo FROM ml.api_eventos WHERE evento_id = '4b7e1c2a-9d1f-4c55-8c1e-000000000932'), '(recusado na porta)');
+  -- O modelo repetido no arquivo e o de risco "Alto" não saem.
+  UPDATE ml.conhecimento SET arquivo = arquivo || E'### indicacao-mes-ganho-2\n- texto: Outro.\n### grafia\n- risco: Alto\n- texto: Cobrança.\n' WHERE marca = 'rxsync' AND atual;
+  ASSERT ml.texto_do_modelo('rxsync', 'indicacao-mes-ganho-2') IS NULL, 'o modelo repetido saiu';
+  ASSERT ml.texto_do_modelo('rxsync', 'grafia') IS NULL, 'o risco "Alto" saiu';
+
   -- 6. O "pare" na chegada: nada é guardado.
   INSERT INTO ml.bloqueios (numero_hmac) VALUES (h);
-  r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "4b7e1c2a-9d1f-4c55-8c1e-000000000929", "dados": {"modelo": "indicacao-mes-ganho-2"}}', 400, h);
+  r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "4b7e1c2a-9d1f-4c55-8c1e-000000000929", "dados": {"modelo": "indicacao-mes-ganho"}}', 400, h);
   PERFORM ml.api_trabalhar_eventos();
   ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '4b7e1c2a-9d1f-4c55-8c1e-000000000929') = 'saiu', 'o "pare" na chegada';
 END

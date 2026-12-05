@@ -12,7 +12,8 @@
 --     na marca (o contato numa missão em andamento que já escreveu a ela), sem o "pare", sem a lista do Jean, sem o
 --     mesmo modelo à mesma pessoa em 7 dias.
 --   - ml.mensagens_pedidas_a_enfileirar(): a cada minuto, o pedido que pode sair vai à fila: na janela da missão e do
---     contato, com o contato ativo, sem nada dele na fila; o de mais de 2 dias, o desligado e o de quem saiu param.
+--     contato, com o contato ativo, sem nada dele na fila; o de mais de 2 dias, o desligado (o da mensagem pedida, o do
+--     conhecimento, o "parar tudo") e o de quem saiu param.
 --   - ml.api_trabalhar_eventos: a do 082, com o mensagem.pedido.
 -- Apaga dado: não (só o pedido com mais de 30 dias, que esta tabela nova guarda).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
@@ -67,11 +68,13 @@ BEGIN
   SELECT * INTO c FROM ml.conhecimento x WHERE x.marca = p_marca AND x.atual;
   IF NOT FOUND THEN RETURN NULL; END IF;
   v_secao := split_part(split_part(E'\n' || c.arquivo, E'\n## Os modelos de mensagem', 2), E'\n## ', 1);
-  -- A seção com esse nome exato (o fim da linha logo depois do nome).
-  IF strpos(v_secao || E'\n', E'\n### ' || p_modelo || E'\n') = 0 THEN RETURN NULL; END IF;
+  -- A seção com esse nome exato (o fim da linha logo depois do nome), uma vez só: o nome repetido no arquivo não sai.
+  IF (length(v_secao || E'\n') - length(replace(v_secao || E'\n', E'\n### ' || p_modelo || E'\n', ''))) / length(E'\n### ' || p_modelo || E'\n') <> 1 THEN
+    RETURN NULL;
+  END IF;
   v_secao := split_part(split_part(v_secao || E'\n', E'\n### ' || p_modelo || E'\n', 2), E'\n### ', 1);
   -- O de alto risco (a cobrança) tem o caminho dele, com o link conferido (trava 85): nunca por aqui.
-  IF v_secao ~ '(^|\n)- risco: alto\s*(\n|$)' THEN RETURN NULL; END IF;
+  IF v_secao ~* '(^|\n)- risco:\s*alto' THEN RETURN NULL; END IF;
   v_txt := btrim(substring(E'\n' || v_secao from '\n- texto: ([^\n]+)'));
   -- Nenhum marcador: o pedido não leva nada para dentro do texto.
   IF v_txt IS NULL OR v_txt = '' OR v_txt ~ '\{\{' THEN RETURN NULL; END IF;
@@ -92,7 +95,10 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE k ml.contatos; v_modelo text := e.corpo->'dados'->>'modelo'; v_em timestamptz; v_id bigint;
 BEGIN
-  IF NOT ml.touch_point_ligado(e.marca || '.mensagem_pedido') THEN RETURN 'desligado'; END IF;
+  -- O texto vem do arquivo oficial: os dois ligados, o da mensagem pedida e o do conhecimento da marca (trava 87).
+  IF NOT ml.touch_point_ligado(e.marca || '.mensagem_pedido') OR NOT ml.touch_point_ligado(e.marca || '.conhecimento') THEN
+    RETURN 'desligado';
+  END IF;
   IF v_modelo IS NULL OR v_modelo !~ '^[a-z0-9][a-z0-9-]{0,39}$' THEN RETURN 'sem_modelo'; END IF;
   IF ml.texto_do_modelo(e.marca, v_modelo) IS NULL THEN RETURN 'modelo_sem_texto'; END IF;
   BEGIN
@@ -145,7 +151,8 @@ BEGIN
         OR EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
         OR EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = k.numero_hmac AND x.estado = 'saiu')
         OR EXISTS (SELECT 1 FROM ml.nao_responder x WHERE x.numero_hmac = k.numero_hmac) THEN 'saiu'
-      WHEN NOT ml.touch_point_ligado(p.marca || '.mensagem_pedido') THEN 'desligada'
+      -- O desligado para (também o "parar tudo" e o "tudo" da empresa, que desligam os touch points dela).
+      WHEN NOT ml.touch_point_ligado(p.marca || '.mensagem_pedido') OR NOT ml.touch_point_ligado(p.marca || '.conhecimento') THEN 'desligada'
       WHEN v_txt IS NULL THEN 'sem_texto'
       WHEN p.recebida_em < now() - interval '2 days' THEN 'prazo'
     END;
@@ -153,9 +160,9 @@ BEGIN
       UPDATE ml.mensagens_pedidas SET estado = 'parada', motivo = v_motivo, acabou_em = now() WHERE id = p.id;
       CONTINUE;
     END IF;
-    -- Espera: o "parar tudo", o número fora do ar, a janela da missão e do contato, o contato ativo e livre, nada dele na
+    -- Espera: o número fora do ar, a janela da missão e do contato, o contato ativo e livre, nada dele na
     -- fila (nem os balões de um envio saindo). O que ela faz porque o negócio pediu é iniciativa dela (DEC-026).
-    CONTINUE WHEN g.parado OR NOT g.numero_no_ar OR NOT k.ativo OR k.pausado_em IS NOT NULL OR mi.estado <> 'em_andamento'
+    CONTINUE WHEN NOT g.numero_no_ar OR NOT k.ativo OR k.pausado_em IS NOT NULL OR mi.estado <> 'em_andamento'
       OR NOT ml.dentro_da_janela(mi.janela, now()) OR NOT ml.dentro_da_janela(k.horario_atendimento, now())
       OR EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = k.id AND f.estado = 'na_fila');
     UPDATE ml.mensagens_pedidas SET estado = 'na_fila', acabou_em = now(),
@@ -212,8 +219,13 @@ BEGIN
     WHERE id = e.id;
     IF v_motivo = 'esquecer_recusado' THEN v_jean := v_jean + 1; ELSE v_feitos := v_feitos + 1; END IF;
   END LOOP;
-  -- As mensagens pedidas que podem sair agora vão à fila (DEC-274).
-  v_pedidas := ml.mensagens_pedidas_a_enfileirar();
+  -- As mensagens pedidas que podem sair agora vão à fila (DEC-274); um erro aqui não desfaz os eventos da rodada.
+  BEGIN
+    v_pedidas := ml.mensagens_pedidas_a_enfileirar();
+  EXCEPTION WHEN others THEN
+    RAISE WARNING 'mensagens pedidas não enfileiradas: %', SQLSTATE;
+    v_pedidas := NULL;
+  END;
   DELETE FROM ml.api_eventos WHERE recebido_em < now() - interval '30 days';
   GET DIAGNOSTICS v_apagados = ROW_COUNT;
   -- Depois da contagem: o apagados conta só os eventos.

@@ -13,16 +13,19 @@ Maria.
 
 - **O que é:** o negócio pede, pela API, que ela mande a uma pessoa um modelo do arquivo oficial da marca (por exemplo,
   o `indicacao-mes-ganho` do programa de indicação do RXSync). Construído e desligado: o `<marca>.mensagem_pedido`
-  liga pelo Jean, uma marca por vez (trava 87).
+  liga pelo Jean, uma marca por vez, e só anda com o `<marca>.conhecimento` também ligado, porque o texto vem do
+  arquivo oficial (trava 87).
 - **Só o texto do arquivo (trava 92):** a linha "- texto:" do modelo com esse nome exato, na seção "Os modelos de
   mensagem" do arquivo atual da marca, que muda por PR. O pedido leva só o nome do modelo: nenhum texto do negócio,
-  nenhum marcador (o modelo com `{{` não sai). O de alto risco (a cobrança) nunca sai por aqui: tem o caminho dele, com
-  o link conferido (trava 85).
+  nenhum marcador (o modelo com `{{` não sai), nenhum nome repetido no arquivo. O de alto risco (a cobrança, com
+  `- risco: alto` em qualquer grafia) nunca sai por aqui: tem o caminho dele, com o link conferido (trava 85). Na saída,
+  o texto passa pelo guia de tom e de sinais de sempre, como toda mensagem dela.
 - **Só a quem já conversa com ela:** um contato da marca, numa missão em andamento, que já escreveu a ela. Ela nunca
   cria contato por pedido. O "pare" (trava 1) e a lista do Jean valem; o mesmo modelo à mesma pessoa, uma vez em 7
   dias.
 - **Quando sai:** é iniciativa dela (DEC-026): na janela da missão e do contato, com o contato ativo e sem nada dele na
-  fila. O pedido que não saiu em 2 dias para. O 22 manda com as conferências de sempre (a de saída, a de venda e a
+  fila. O pedido que não saiu em 2 dias para, e o desligado também (o da mensagem pedida, o do conhecimento, o "parar
+  tudo" e o "tudo" da empresa). O 22 manda com as conferências de sempre (a de saída, a de venda e a
   trava 35).
 - **O que fica:** `ml.mensagens_pedidas`, com a marca, o contato e o nome do modelo, apagada com 30 dias (`sql/087`).
 - **Ficou de fora:** a saída `pessoa.saiu` de volta ao negócio (o `<marca>.saida`), que precisa do endereço e da chave

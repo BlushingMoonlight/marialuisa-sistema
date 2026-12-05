@@ -606,7 +606,8 @@ e os 15% só saem das regras gravadas, nunca da conversa da Maria (trava 85).
 O negócio pede, pela API, uma mensagem a quem já conversa com ela (o tipo `mensagem.pedido`, com o nome de um modelo).
 Ela nunca escreve o texto: manda só a linha "- texto:" daquele modelo, na seção "Os modelos de mensagem" do arquivo
 oficial da marca, que mudou por PR. O negócio não leva nada para dentro do texto (o modelo com marcador não sai), e o de
-alto risco (a cobrança) tem o caminho dele (trava 85).
+alto risco (a cobrança) tem o caminho dele (trava 85). Só anda com o `<marca>.conhecimento` também ligado, e o
+"parar tudo" para o pedido.
 
 | Passo | O que acontece | O que lê e grava |
 | --- | --- | --- |
@@ -614,11 +615,11 @@ alto risco (a cobrança) tem o caminho dele (trava 85).
 | O 93 trabalha | confere o modelo, a pessoa (um contato da marca, numa missão em andamento, que já escreveu a ela), o "pare", a lista do Jean e o mesmo modelo em 7 dias; nunca cria contato | `ml.contatos`, `ml.mensagens`, grava `ml.mensagens_pedidas` (o nome do modelo, nunca o texto do negócio) |
 | A vez | a cada minuto, na janela da missão e do contato, com o contato ativo e sem nada dele na fila, vai à fila | `ml.mensagens` |
 | O envio | o 22 manda, com a conferência de saída, a de venda e a trava 35 | `ml.mensagens` |
-| O que para | o pedido de mais de 2 dias, o touch point desligado, o modelo que saiu do arquivo e quem disse "pare" | `ml.mensagens_pedidas` (apagada com 30 dias) |
+| O que para | o pedido de mais de 2 dias, o touch point desligado (o dela, o do conhecimento, o "parar tudo"), o modelo que saiu do arquivo e quem disse "pare" | `ml.mensagens_pedidas` (apagada com 30 dias) |
 
 ```mermaid
 flowchart TD
-  A[o negócio pede: o modelo e a pessoa] --> B{o touch point da marca está ligado?}
+  A[o negócio pede: o modelo e a pessoa] --> B{a mensagem pedida e o conhecimento da marca estão ligados?}
   B -- não --> X[fica só o id do evento]
   B -- sim --> C{o modelo existe no arquivo, sem marcador e sem alto risco?}
   C -- não --> X

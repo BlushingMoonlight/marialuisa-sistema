@@ -774,8 +774,8 @@ recebido. O teste é o `testes/banco/91_lead_novo.sql`, e o `testes/n8n/lead_nov
 **92. A mensagem que o negócio pede é só o texto do arquivo, a quem já conversa com ela** (DEC-274). O negócio é outro
 sistema, e um pedido pela API não pode virar uma mensagem escrita por ele, nem chegar a quem nunca falou com ela. Por
 isso o `mensagem.pedido` leva só o nome de um modelo: o texto é a linha "- texto:" desse modelo no arquivo oficial da
-marca (`ml.texto_do_modelo`), que muda por PR; o modelo com marcador não sai, e o de alto risco (a cobrança) também não,
-porque tem o caminho dele (trava 85). A pessoa precisa ser um contato da marca numa missão em andamento que já escreveu
+marca (`ml.texto_do_modelo`), que muda por PR, e só com o `<marca>.conhecimento` ligado; o modelo com marcador ou com
+o nome repetido não sai, e o de alto risco (a cobrança) também não, porque tem o caminho dele (trava 85). A pessoa precisa ser um contato da marca numa missão em andamento que já escreveu
 a ela (`ml.api_mensagem_pedida`, que nunca cria contato), sem o "pare" e fora da lista do Jean, e o mesmo modelo não
 vai duas vezes em 7 dias. Na vez de sair (`ml.mensagens_pedidas_a_enfileirar`), tudo é conferido de novo, na janela,
 e o 22 manda com as conferências de sempre. O teste é o `testes/banco/92_mensagem_pedida.sql`.
