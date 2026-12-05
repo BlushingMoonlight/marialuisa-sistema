@@ -7,7 +7,8 @@
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; e jsonb; m bigint; f1 bigint; f2 bigint; f3 bigint; p bigint; a bigint; ld bigint; n0 bigint; n1 bigint;
+  r jsonb; e jsonb; m bigint; f1 bigint; f2 bigint; f3 bigint; p bigint; a bigint; ld bigint; n0 bigint; n1 bigint; k bigint; lt bigint;
+  xm jsonb;
   ab jsonb := '{"rxsync": ["Boa tarde! Quem cuida das mensagens da clínica fora do horário?"], "avx": ["Boa tarde! Vocês indicam automação aos clientes?"]}';
   cerca jsonb;
 BEGIN
@@ -32,6 +33,8 @@ BEGIN
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'mudar_verba_meta', 'frente', 'x', 'amostra_minima', 80))->>'motivo' = 'frente_invalida', 'a frente que não é número';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'mudar_verba_meta', 'frente', f1::text, 'verba_mes', 90))->>'motivo' = 'frente_sem_meta', 'a frente sem meta';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'mudar_verba_meta', 'frente', f1::text, 'amostra_minima', 10))->>'motivo' = 'meta_invalida', 'a amostra fora';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'mudar_verba_meta', 'frente', f1::text, 'resultados_meta', 21))->>'motivo' = 'meta_invalida', 'os resultados fora';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'mudar_verba_meta', 'frente', f1::text, 'resultados_meta', 0))->>'motivo' = 'meta_invalida', 'os resultados zero';
   r := ml.bora_trabalhar(jsonb_build_object('acao', 'mudar_verba_meta', 'frente', f1::text, 'amostra_minima', '80', 'verba_mes', '90'));
   ASSERT (r->>'ok')::boolean AND (r->>'frentes')::int = 1, 'a meta de uma frente: ' || r::text;
   ASSERT (SELECT amostra_minima = 80 AND resultados_meta = 1 AND meta_por = 'jean' FROM ml.frentes WHERE id = f1), 'a frente não mudou';
@@ -53,6 +56,15 @@ BEGIN
   f3 := (SELECT id FROM ml.frentes WHERE cidade = 'Outra Cidade Inventada');
   ASSERT (SELECT amostra_minima = 50 AND resultados_meta = 2 AND meta_por IS NULL FROM ml.frentes WHERE id = f3), 'a frente nova';
   ASSERT (SELECT amostra_minima = 80 AND meta_por = 'jean' FROM ml.frentes WHERE id = f1), 'ligar de novo apagou a meta da frente';
+  -- A frente que saiu da cerca não muda de meta; a que volta começa com a da cerca de agora (DEC-289).
+  r := ml.bora_trabalhar(jsonb_build_object('acao', 'mudar_verba_meta', 'frente', f3::text, 'amostra_minima', 120));
+  ASSERT (r->>'ok')::boolean AND (SELECT amostra_minima = 120 AND meta_por = 'jean' FROM ml.frentes WHERE id = f3), 'a meta da f3';
+  ASSERT (ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes}', (cerca->'frentes') - 2)))->>'ok')::boolean, 'ligar sem a f3';
+  ASSERT (SELECT estado FROM ml.frentes WHERE id = f3) = 'fora', 'a f3 não saiu';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'mudar_verba_meta', 'frente', f3::text, 'amostra_minima', 90))->>'motivo' = 'frente_invalida', 'mudou a meta da frente de fora';
+  ASSERT (ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca))->>'ok')::boolean, 'ligar com a f3 de volta';
+  ASSERT (SELECT estado <> 'fora' AND amostra_minima = 50 AND resultados_meta = 2 AND meta_por IS NULL FROM ml.frentes WHERE id = f3),
+    'a frente que voltou ficou com a meta velha';
 
   -- 5. O plano da Diretora: as 4 passagens e a meta dela em cada frente.
   n0 := (SELECT COALESCE(max(id), 0) FROM ml.diario);
@@ -66,7 +78,22 @@ BEGIN
   ASSERT (SELECT bool_and(amostra_minima = 60 AND meta_por = 'diretora') FROM ml.frentes WHERE estado <> 'fora'), 'a meta da Diretora nas frentes';
   ASSERT (SELECT resultados_meta FROM ml.frentes WHERE id = f1) = 2, 'a meta da Diretora mudou o que ela não propôs';
   ASSERT (SELECT amostra_minima FROM ml.cerca) = 60, 'a meta da Diretora na cerca';
-  ASSERT (SELECT meta_por FROM jsonb_to_recordset(ml.totais_das_frentes()) AS x(frente bigint, meta_por text) WHERE x.frente = f1) = 'diretora',
+  -- Da 5ª semana em diante, o plano vale sem o Jean: a Diretora entrega, e não há decisão dele; o veto depois, sim.
+  n0 := (SELECT COALESCE(max(id), 0) FROM ml.diario);
+  INSERT INTO ml.planos (semana, motivo, caminho) VALUES (5, 'semana', 'um_por_um') RETURNING id INTO n1;
+  UPDATE ml.planos SET estado = 'substituido' WHERE estado = 'valendo';
+  UPDATE ml.planos SET estado = 'valendo', feito_em = now(), decidido_em = now() WHERE id = n1;
+  ASSERT (SELECT array_agg(de_quem || '>' || para_quem || ':' || operacao || ':' || resultado ORDER BY id) FROM ml.diario WHERE id > n0)
+       = ARRAY['n8n>diretora:pedir:semana', 'diretora>n8n:entregar:valendo'], 'o plano da 5ª semana: '
+         || (SELECT string_agg(de_quem || '>' || para_quem || ':' || operacao, ' ') FROM ml.diario WHERE id > n0);
+  ASSERT (ml.decidir_plano(jsonb_build_object('acao', 'vetar', 'plano', n1))->>'ok')::boolean, 'vetar o que vale';
+  ASSERT (SELECT resultado FROM ml.diario WHERE id > n0 AND operacao = 'decidir') = 'vetado', 'o veto do que vale não passou';
+  -- O plano que falhou não é entrega.
+  n0 := (SELECT COALESCE(max(id), 0) FROM ml.diario);
+  INSERT INTO ml.planos (semana, motivo, caminho) VALUES (5, 'refazer', 'um_por_um') RETURNING id INTO n1;
+  UPDATE ml.planos SET estado = 'falhou', feito_em = now() WHERE id = n1;
+  ASSERT (SELECT array_agg(operacao ORDER BY id) FROM ml.diario WHERE id > n0) = ARRAY['pedir'], 'o plano que falhou entregou';
+  ASSERT (SELECT meta_por FROM jsonb_to_recordset(ml.totais_das_frentes()) AS y(frente bigint, meta_por text) WHERE y.frente = f1) = 'diretora',
     'a Diretora não vê a meta da frente';
   ASSERT (SELECT (x->>'amostra_minima')::int FROM jsonb_array_elements(ml.cerca_resumo()->'frentes') x WHERE (x->>'frente')::bigint = f1) = 60,
     'a Ler estado sem a meta da frente';
@@ -84,6 +111,9 @@ BEGIN
   INSERT INTO ml.analises (frente_id, sinal, numeros) VALUES (f1, 'respostas_cairam', '{}') RETURNING id INTO a;
   UPDATE ml.analises SET estado = 'pedido', pedido_em = now() WHERE id = a;
   UPDATE ml.analises SET estado = 'sem_mudanca', feita_em = now() WHERE id = a;
+  INSERT INTO ml.analises (frente_id, sinal, numeros) VALUES (f2, 'saidas_subiram', '{}') RETURNING id INTO a;
+  UPDATE ml.analises SET estado = 'pedido', pedido_em = now() WHERE id = a;
+  UPDATE ml.analises SET estado = 'falhou', feita_em = now() WHERE id = a;
   INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, da_empresa, frente_id)
   VALUES ('prospeccao', 'rxsync', 'em_andamento', 'teste', 'teste', 'RXSync', false, true, f1) RETURNING id INTO m;
   INSERT INTO ml.trabalho_dia (dia, frente_id) VALUES (current_date, f1);
@@ -94,12 +124,20 @@ BEGIN
   INSERT INTO ml.diario (papel, operacao, de_quem, para_quem, resultado, empresa) VALUES ('supervisora', 'chat', 'supervisora', 'anthropic', 'ok', 'anthropic');
   INSERT INTO ml.diario (papel, operacao, de_quem, para_quem, resultado, empresa) VALUES ('pesquisadora', 'chat', 'pesquisadora', 'anthropic', 'ok', 'anthropic');
   INSERT INTO ml.diario (papel, operacao, de_quem, para_quem, resultado, empresa) VALUES ('maria', 'chat', 'maria', 'anthropic', 'ok', 'anthropic');
+  -- O teste de uma troca de modelo (o 80) não é passagem.
+  INSERT INTO ml.diario (papel, operacao, de_quem, para_quem, resultado, empresa) VALUES ('supervisora', 'chat', 'supervisora', 'anthropic', 'teste_de_troca', 'anthropic');
+  -- A ficha refeita e a busca guardada de novo (o upsert) também passam.
+  INSERT INTO ml.fichas (lead_id, fatos, modelo, vence_em) VALUES (ld, '[]', 'modelo-teste', now() + interval '90 days')
+  ON CONFLICT (lead_id) DO UPDATE SET feita_em = now();
+  INSERT INTO ml.buscas_frente (nicho, cidade, termo, itens) VALUES ('clinicas', 'Cidade Exemplo', 'clínica', '[]')
+  ON CONFLICT (nicho, cidade, termo) DO UPDATE SET itens = EXCLUDED.itens, buscada_em = now();
   ASSERT (SELECT array_agg(de_quem || '>' || para_quem || ':' || operacao ORDER BY id) FROM ml.diario
           WHERE id > n0 AND para_quem NOT IN ('anthropic') AND NOT (papel = 'revisora' AND operacao = 'revisar'))
        = ARRAY['n8n>pesquisadora:pedir', 'pesquisadora>internet:busca', 'internet>pesquisadora:busca',
                'pesquisadora>internet:busca', 'internet>pesquisadora:busca', 'pesquisadora>n8n:entregar',
-               'n8n>analista:pedir', 'analista>n8n:entregar', 'n8n>maria:pedir', 'revisora>n8n:entregar',
-               'n8n>supervisora:pedir', 'n8n>pesquisadora:pedir'],
+               'n8n>analista:pedir', 'analista>n8n:entregar', 'n8n>analista:pedir', 'n8n>maria:pedir', 'revisora>n8n:entregar',
+               'n8n>supervisora:pedir', 'n8n>pesquisadora:pedir', 'pesquisadora>n8n:entregar',
+               'pesquisadora>internet:busca', 'internet>pesquisadora:busca'],
     'as passagens: ' || (SELECT string_agg(de_quem || '>' || para_quem || ':' || operacao, ' ' ORDER BY id) FROM ml.diario WHERE id > n0);
   ASSERT (SELECT resultado = 'retida' AND apelido = 'c-0000b102' AND resumo IS NULL FROM ml.diario
           WHERE id > n0 AND papel = 'revisora' AND operacao = 'entregar'), 'o veredito da Revisora';
@@ -114,7 +152,7 @@ BEGIN
     ('maria', 'receber', 'contato', 'maria', 'c-0000b201', 'recebida'), ('maria', 'receber', 'contato', 'maria', 'c-0000b202', 'recebida');
   r := ml.painel_numeros();
   e := r->'empresa';
-  ASSERT e->'papeis'->'pesquisadora'->>'agora' = 'montando_uma_ficha', 'a Pesquisadora agora: ' || (e->'papeis'->'pesquisadora')::text;
+  ASSERT e->'papeis'->'pesquisadora'->>'agora' = 'buscando_na_internet', 'a Pesquisadora agora (a busca guardada de novo, depois da ficha): ' || (e->'papeis'->'pesquisadora')::text;
   ASSERT e->'papeis'->'maria'->>'agora' = 'lendo_uma_resposta', 'a Maria agora';
   ASSERT e->'papeis'->'supervisora'->>'agora' = 'decidindo_uma_excecao', 'a Supervisora agora';
   ASSERT e->'papeis'->'revisora'->>'agora' = 'esperando', 'a Revisora: o "revisar" e a entrega não estão na lista';
@@ -140,21 +178,57 @@ BEGIN
   -- Todo tipo da porta é da lista fixa.
   ASSERT (SELECT bool_and(v->>'agora' IN ('escrevendo_o_plano', 'decidindo_uma_excecao', 'buscando_na_internet', 'montando_uma_ficha',
             'descartando_um_contato', 'lendo_uma_resposta', 'escrevendo_uma_mensagem', 'conferindo_uma_mensagem',
-            'segurando_uma_mensagem', 'medindo_as_frentes', 'parado_no_teto', 'esperando')) FROM jsonb_each(e->'papeis') AS x(k, v)), 'um tipo fora da lista';
+            'segurando_uma_mensagem', 'medindo_as_frentes', 'parado_no_teto', 'esperando')) FROM jsonb_each(e->'papeis') AS y(k, v)), 'um tipo fora da lista';
 
-  -- 8. O teto do dia: todos parados; quando volta, não.
-  INSERT INTO ml.diario (papel, operacao, resultado, resumo) VALUES ('n8n', 'teto', 'cortou', 'teto_do_dia');
+  -- Os passos não contam as passagens, e a busca conta uma vez (ida): 3 buscas, 1 chat da Pesquisadora.
+  ASSERT (SELECT count(*) FROM ml.diario WHERE id > n0 AND papel = 'pesquisadora' AND ml.painel_conta_passo(operacao, de_quem)) = 4,
+    'os passos da Pesquisadora';
+  ASSERT (ml.totais_do_painel()->'funcoes'->'pesquisadora'->>'passos')::int
+       = (SELECT count(*) FROM ml.diario g WHERE g.papel = 'pesquisadora' AND g.em >= (now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp AT TIME ZONE 'America/Sao_Paulo'
+            AND g.operacao NOT IN ('pedir', 'entregar', 'avisar', 'decidir') AND NOT (g.operacao = 'busca' AND g.de_quem = 'internet')),
+    'os totais contaram as passagens';
+  -- Um abordado de hoje, da RXSync (a frente f1): o primeiro envio, do lote.
+  INSERT INTO ml.lotes (missao_id, tipo, liberado) VALUES (m, 'primeiro', true) RETURNING id INTO lt;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo)
+  VALUES (m, 'empresa', 'Clínica Inventada Abordada', '55119' || '7100102', encode(sha256('painel102-abordado'::bytea), 'hex'),
+          'pesquisa', 'teste', 'teste', true) RETURNING id INTO k;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em, lote_id)
+  VALUES (k, encode(sha256('painel102-abordado'::bytea), 'hex'), 'saida', 'Boa tarde! Mensagem de teste.', 'enviada', now(), lt);
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado)
+  VALUES (k, encode(sha256('painel102-abordado'::bytea), 'hex'), 'entrada', 'Resposta inventada.', 'recebida');
+
+  -- 8. Os números do alto e de cada negócio (DEC-289).
+  r := ml.painel_numeros();
+  e := r->'empresa';
+  ASSERT jsonb_array_length(e->'passos_5_minutos') = 12
+         AND (SELECT sum(v::int) FROM jsonb_array_elements_text(e->'passos_5_minutos') v) = (e->>'passos_ultima_hora')::int
+         AND (e->>'passos_ultima_hora')::int = (SELECT sum((v->>'ultima_hora')::int) FROM jsonb_each(e->'papeis') AS y(k, v)), 'os passos de 5 em 5 minutos';
+  ASSERT EXISTS (SELECT 1 FROM jsonb_array_elements(e->'ligacoes_hoje') l WHERE l->>'de' = 'jean' AND l->>'para' = 'n8n' AND (l->>'quantas')::int = 2),
+    'o total de hoje da ligação do Jean: ' || (e->'ligacoes_hoje')::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(e->'ligacoes_hoje') l WHERE l->>'para' IN ('anthropic', 'openai')), 'a IA virou ligação';
+  SELECT y INTO xm FROM jsonb_array_elements(r->'marcas') y WHERE y->>'marca' = 'rxsync';
+  ASSERT jsonb_array_length(xm->'abordados_30_dias') = 30 AND (xm->'abordados_30_dias'->>29)::int = (xm->>'abordados_hoje')::int
+         AND (xm->>'abordados_hoje')::int >= 1, 'os abordados de cada dia: ' || xm::text;
+  ASSERT (xm->>'abordados_ontem')::int = (xm->'abordados_30_dias'->>28)::int AND jsonb_typeof(xm->'leads_30_anteriores') = 'number', 'ontem e os 30 anteriores';
+  ASSERT (xm->'funil_30_dias'->>'abordados')::int >= 1 AND (xm->'funil_30_dias'->>'responderam')::int >= 1
+         AND (xm->'funil_30_dias') ?& ARRAY['abordados', 'responderam', 'leads', 'resultados'], 'o funil: ' || (xm->'funil_30_dias')::text;
+  ASSERT jsonb_typeof(r->'verba'->'gasto_hoje') = 'number', 'o gasto de hoje';
+  ASSERT strpos(r::text, 'Abordada') = 0 AND strpos(r::text, 'inventada') = 0, 'a porta mostrou o contato';
+
+  -- 9. O teto do dia (a ml.verba): todos parados enquanto está cortada, mesmo com o corte de mais de 2 minutos atrás.
+  INSERT INTO ml.diario (em, papel, operacao, resultado, resumo) VALUES (now() - interval '10 minutes', 'n8n', 'teto', 'cortou', 'teto_do_dia');
+  UPDATE ml.verba SET cortada = 'dia', cortada_em = now() - interval '10 minutes';
   e := ml.painel_numeros()->'empresa';
-  ASSERT (SELECT bool_and(v->>'agora' = 'parado_no_teto') FROM jsonb_each(e->'papeis') AS x(k, v)), 'o teto: ' || (e->'papeis')::text;
-  INSERT INTO ml.diario (papel, operacao, resultado, resumo) VALUES ('n8n', 'teto', 'voltou', 'teto_do_dia');
+  ASSERT (SELECT bool_and(v->>'agora' = 'parado_no_teto') FROM jsonb_each(e->'papeis') AS y(k, v)), 'o teto: ' || (e->'papeis')::text;
+  UPDATE ml.verba SET cortada = NULL, cortada_em = NULL;
   ASSERT ml.painel_numeros()->'empresa'->'papeis'->'maria'->>'agora' = 'lendo_uma_resposta', 'o teto voltou e ela continua parada';
 
-  -- 9. A porta continua só do ml_painel pela ml.painel_pedido.
+  -- 10. A porta continua só do ml_painel pela ml.painel_pedido.
   ASSERT NOT has_function_privilege('public', 'ml.painel_numeros()', 'EXECUTE')
          AND NOT has_function_privilege('ml_leitura', 'ml.painel_numeros()', 'EXECUTE'), 'a porta aberta';
   ASSERT NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ml_painel')
          OR NOT has_function_privilege('ml_painel', 'ml.painel_numeros()', 'EXECUTE'), 'o ml_painel lê sem a porta';
-  ASSERT NOT EXISTS (SELECT 1 FROM information_schema.routine_privileges WHERE routine_name IN ('anotar_passagem', 'painel_tipo', 'painel_no') AND grantee = 'PUBLIC'), 'o PUBLIC grava passagem';
+  ASSERT NOT EXISTS (SELECT 1 FROM information_schema.routine_privileges WHERE routine_name IN ('anotar_passagem', 'painel_tipo', 'painel_no', 'painel_conta_passo') AND grantee = 'PUBLIC'), 'o PUBLIC grava passagem';
 END
 $t$;
 ROLLBACK;

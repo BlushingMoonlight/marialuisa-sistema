@@ -51,8 +51,8 @@ por dia: a leitura não grava nada, e o 84 não guarda as execuções que dão c
 ### 3.1 A lista fixa do que cada papel faz agora
 
 O tipo sai do papel e da `operacao` do último passo dele nos últimos 2 minutos que está nesta lista (`ml.diario`), e
-de nada mais; as passagens (`pedir`, `entregar`, `avisar`, `decidir`) e o `revisar` não mudam o tipo. O corte do teto
-pelo n8n vale para todos, até o teto voltar (DEC-289). A leitura nunca devolve o `apelido`, a `frente`, o `resumo` nem o `resultado` do diário (trava 70).
+de nada mais; as passagens (`pedir`, `entregar`, `avisar`, `decidir`) e o `revisar` não mudam o tipo. Com o teto
+cortado (a `ml.verba`), todos ficam "parado no teto do dia" até ele voltar, por mais tempo que passe (DEC-289). A leitura nunca devolve o `apelido`, a `frente`, o `resumo` nem o `resultado` do diário (trava 70).
 
 | Papel | Operação do último passo | O que a TV diz |
 | --- | --- | --- |
@@ -89,8 +89,8 @@ da seção 3.1). O que o n8n grava como papel `n8n` (o teto, a liberação) vira
 | Jean → Maria (a liberação) | sim (`sql/070`, `sql/076`) | — |
 | n8n → Supervisora (a exceção) | sim (`sql/097`), quando o 06 grava a chamada dela | — |
 | Revisora → n8n (o veredito) | sim (`sql/097`), logo depois do rascunho | — |
-| n8n → Diretora (os totais) e Diretora → n8n (o plano) | sim (`sql/097`): o pedido e o plano entregue ou recusado; o que falhou não | — |
-| n8n → Jean (o plano a decidir) e Jean → n8n (o "pode" ou o veto) | sim (`sql/097`) | — |
+| n8n → Diretora (os totais) e Diretora → n8n (o plano) | sim (`sql/097`): o pedido e o plano entregue (a proposta ou, da 5ª semana em diante, o que já vale) ou recusado; o que falhou não | — |
+| n8n → Jean (o plano a decidir) e Jean → n8n (o "pode" ou o veto) | sim (`sql/097`): o "pode" na proposta e o veto na proposta ou no que vale; o plano que vale sem o Jean (da 5ª semana em diante) não é decisão dele | — |
 | n8n → Pesquisadora (o pedido da ficha) e Pesquisadora → n8n (a ficha) | sim (`sql/097`): o lote do Batch ou a chamada um por um, e cada ficha | — |
 | Pesquisadora → internet e internet → Pesquisadora (a busca) | sim (`sql/097`): o 70 chama o 07, na busca da frente e no lugar de cada lead; o 08 é só do Projeto e não entra | — |
 | n8n → Maria (o lote) | sim (`sql/097`), quando o lote do dia abre | — |
@@ -98,7 +98,9 @@ da seção 3.1). O que o n8n grava como papel `n8n` (o teto, a liberação) vira
 
 As linhas novas seguem a trava 65 (só acréscimo, sem texto de mensagem, 6 meses) e não levam o apelido quando não há
 contato. São 4 operações só das passagens: `pedir` (o n8n a um papel), `entregar` (o papel ao n8n), `avisar` (o n8n ao
-Jean) e `decidir` (o Jean ao n8n), DEC-289. A porta junta as passagens iguais do mesmo segundo, com a conta.
+Jean) e `decidir` (o Jean ao n8n), DEC-289. A porta junta as passagens iguais do mesmo segundo, com a conta. O pedido à
+Supervisora e o da ficha um por um aparecem junto da resposta, porque o 06 grava a chamada depois que a IA responde; o
+teste de uma troca de modelo (o 80) não é passagem. As passagens não contam como passos, e a busca conta uma vez.
 
 ### 3.3 A leitura nova
 
@@ -110,11 +112,14 @@ o Jean aprovar o protótipo 3 (Q-136, DEC-288):
   Jean ou a Diretora e a data. O "mudar verba e meta" muda a de uma frente (com a `frente`) ou, sem ela, a de partida
   (a da cerca) e a de todas; o "aprovar plano" põe a da Diretora em todas; a frente nova começa com a da cerca. A
   Analista julga cada frente pela meta dela;
-- **os resultados do negócio por frente** (DEC-207), contados sobre os contatos medidos desde a meta;
-- **a porta** devolvendo, além dos números de antes: por papel, o tipo da seção 3.1 e os passos de cada hora de hoje;
-  as passagens dos últimos 15 segundos (de quem, para quem, o tipo, há quantos segundos e quantas); o gasto de cada
-  dia do mês e o teto do dia; e cada frente com o número, o negócio, o estado, a meta, quem a pôs, a data, os contatos
-  medidos e os resultados. E mais nada (trava 70).
+- **os resultados do negócio por frente** (DEC-207), contados sobre os contatos medidos desde a meta: a TV conta os
+  contatos da frente a partir do `meta_em`, e a meta nova começa a conta do zero;
+- **a porta** devolvendo tudo o que as linhas 1 a 8 da tabela acima pedem: os passos da última hora e de cada 5
+  minutos dela; os abordados de hoje e de ontem; os leads dos 30 dias e dos 30 anteriores; por papel, o tipo da seção
+  3.1 e os passos de cada hora de hoje; as passagens dos últimos 15 segundos (de quem, para quem, o tipo, há quantos
+  segundos e quantas) e o total de hoje de cada ligação; por negócio, os abordados de cada um dos 30 dias e o funil dos
+  30 dias; o gasto de hoje, o de cada dia do mês e o teto do dia; e cada frente com o número, o negócio, o estado, a
+  meta, quem a pôs, a data, os contatos medidos e os resultados. E mais nada (trava 70).
 
 Fora do painel, sempre: texto de mensagem, nome de pessoa ou de empresa, telefone, o apelido do contato, o nicho e a
 cidade da frente, a causa da Analista, a frase da Diretora e qualquer coisa que não seja número ou um tipo da lista fixa

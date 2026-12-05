@@ -685,9 +685,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O gasto e a linha do diário (DEC-217, DEC-225), no papel que chamou, com a missão e o apelido do contato quando quem chamou os passou.\nSELECT ml.registrar_ia($7, 'chat', $1, $2::bigint, $3::bigint, $4::bigint, 'ok', NULL, NULLIF($6, '')::bigint) AS uso, $5::jsonb AS r, $1::text AS modelo;",
+        "query": "-- O gasto e a linha do diário (DEC-217, DEC-225), no papel que chamou, com a missão e o apelido do contato quando quem chamou os passou.\n-- O teste de uma troca (o 80) entra como \"teste_de_troca\": não é passagem no painel (DEC-289).\nSELECT ml.registrar_ia($7, 'chat', $1, $2::bigint, $3::bigint, $4::bigint, CASE WHEN $8 = 'troca' THEN 'teste_de_troca' ELSE 'ok' END, NULL, NULLIF($6, '')::bigint) AS uso, $5::jsonb AS r, $1::text AS modelo;",
         "options": {
-          "queryReplacement": "={{ [ $json.modelo, $json.entrada, $json.saida, $json.cache, JSON.stringify($json.r), /^[0-9]{1,18}$/.test(String($('Receber o pedido').first().json.contato_id || '')) ? String($('Receber o pedido').first().json.contato_id) : '', ['maria', 'revisora', 'pesquisadora', 'supervisora', 'diretora', 'analista'].includes(String($('Receber o pedido').first().json.papel || '')) ? String($('Receber o pedido').first().json.papel) : 'maria' ] }}"
+          "queryReplacement": "={{ [ $json.modelo, $json.entrada, $json.saida, $json.cache, JSON.stringify($json.r), /^[0-9]{1,18}$/.test(String($('Receber o pedido').first().json.contato_id || '')) ? String($('Receber o pedido').first().json.contato_id) : '', ['maria', 'revisora', 'pesquisadora', 'supervisora', 'diretora', 'analista'].includes(String($('Receber o pedido').first().json.papel || '')) ? String($('Receber o pedido').first().json.papel) : 'maria', /^[0-9]{1,18}$/.test(String($('Receber o pedido').first().json.troca || '')) ? 'troca' : 'normal' ] }}"
         }
       },
       "credentials": {
