@@ -19,6 +19,7 @@ on:
       - 'scripts/publicar_manuais.mjs'
       - 'manuais/papeis/**'
       - 'testes/papeis/**'
+      - 'docs/vendas/**'
       - 'scripts/conferir_no_ar.mjs'
       - 'scripts/publicar_n8n.mjs'
       - 'scripts/despublicar_n8n.mjs'
@@ -171,3 +172,5 @@ jobs:
         run: node scripts/conjuntos_regras.mjs --conferir
       - name: As regras do GitHub Actions econômico (ADR 0016, DEC-269)
         run: node testes/n8n/actions.mjs
+      - name: O caderno de vendas, as regras e os casos (DEC-270)
+        run: node testes/n8n/caderno_vendas.mjs

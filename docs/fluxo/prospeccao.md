@@ -121,7 +121,7 @@ e de quem, as objeções, como abordar a frio, o que funciona em venda pelo What
 as datas. Disso nasce o **roteiro do nicho**:
 
 - **a abertura A** (a mensagem do comando) e **a abertura B**, com um ângulo diferente, para comparar: cada uma com o
-  nome dela e o negócio, por que escolheu aquela empresa e a oferta em uma frase, curta, como uma pessoa, sem emoji,
+  nome dela e o negócio, por que escolheu aquela empresa e uma pergunta aberta sobre o caso dela, curta, como uma pessoa, sem emoji,
   sem link encurtado e sem os sinais da trava 36 (DEC-103); sem a obrigação de dizer como sair (DEC-177);
 - **as objeções** do nicho, com a resposta a cada uma;
 - **quando chamar o Jean**: o que, naquele nicho, conta como lead;
@@ -199,8 +199,8 @@ flowchart TD
 ```
 
 - **A condução** (DEC-104, DEC-128): ela segue o manual de vendas e o do negócio, que a IA lê junto com o de
-  prospecção: descobre pouco e bem antes do preço (o gatilho, a dor em número, quem mais decide, a faixa de orçamento),
-  diz o preço oficial só da tabela e termina num próximo passo com dia e hora, oferecendo dois dos horários que o Jean
+  prospecção: ouve antes de propor, com no máximo 2 ou 3 perguntas na conversa toda, cada uma nascida do que a pessoa
+  disse (DEC-270); o link e o preço só quando a pessoa pergunta ou topa o próximo passo, o preço só o oficial da tabela, e termina num próximo passo com dia e hora, oferecendo dois dos horários que o Jean
   deixou no briefing, só depois de um sinal de interesse e nunca a quem só pediu o link (DEC-157). Quem confirma a reunião é ele, com a ficha de passagem (DEC-137, trava 32). Na AVX, quem pede para receber por e-mail vira lead, e o e-mail vai na ficha, no próximo passo; ela não manda e-mail (DEC-158). A conferência de
   venda retém o preço fora da tabela, o desconto e o valor da AVX (trava 42). A IA nunca rebaixa um lead.
 - **O aviso do lead** vai ao Jean pelo nome da missão (DEC-106), sem texto da conversa; segue a preferência de aviso
