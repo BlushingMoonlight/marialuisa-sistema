@@ -4,7 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-289**.
+Próximo número livre: **DEC-290**.
+
+## DEC-289 — A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada
+
+05/12/2026. Pedido do orquestrador, na ordem da DEC-288. **Completa a DEC-282, a DEC-286 e a DEC-288; aplica a DEC-288
+no banco.** No fluxo das seções 3.1 a 3.3 de [`docs/fluxo/painel.md`](fluxo/painel.md), com o `sql/097` e o teste 102.
+A porta continua desligada: o `geral.painel` só liga pelo 81 depois da página, que espera a Q-136.
+
+- **As passagens que faltavam entram no diário**, por gatilhos, na mesma transação do passo, só com de quem, para quem,
+  o tipo e uma palavra de resultado (trava 65):
+  - a Diretora: o pedido do plano (n8n → Diretora), o plano entregue ou recusado pelo código (Diretora → n8n), o aviso
+    ao Jean (n8n → Jean) e o "pode" ou o veto (Jean → n8n); o plano que falhou não é entrega;
+  - a Pesquisadora: o lote mandado ao Batch e, um por um, a chamada dela (n8n → Pesquisadora), e cada ficha gravada
+    (Pesquisadora → n8n);
+  - a busca: o 70 chama o 07 (a busca da frente e a leitura do lugar de cada lead), e cada uma vira a ida e a volta
+    à internet. O 08 (a pesquisa na internet) é só do Projeto e não entra;
+  - a Analista: o sinal pedido (n8n → Analista) e a análise entregue (Analista → n8n); a que falhou não é entrega;
+  - o lote do dia aberto (n8n → Maria);
+  - o veredito da Revisora (Revisora → n8n), depois do rascunho, e o pedido à Supervisora (n8n → Supervisora), quando
+    o 06 grava a chamada dela; esse gatilho só grava operações que não o disparam de novo.
+- **4 operações novas** no diário, só das passagens: `pedir`, `entregar`, `avisar` e `decidir`.
+- **A meta de cada frente** (DEC-288): a amostra mínima, os resultados, quem pôs e quando. A frente nova começa com a da
+  cerca (a meta de partida). O "mudar verba e meta" ganha a `frente`, opcional: com ela, muda só a meta daquela frente;
+  sem ela, a de partida e a de todas as frentes da cerca; a verba e o teto continuam da cerca. O "aprovar plano" põe a
+  meta da Diretora na cerca e em cada frente. A Analista julga cada frente pela meta dela, e a Diretora e a "Ler estado"
+  veem a meta de cada frente. A lista fechada do ADR 0009 não muda: é o mesmo comando, com um campo a mais.
+- **A porta devolve também**, só com números e tipos da lista fixa (trava 70): o que cada papel faz agora (o último passo
+  dele nos últimos 2 minutos que está na lista da seção 3.1; o corte do teto vale para todos até voltar), as passagens
+  dos últimos 15 segundos (as iguais no mesmo segundo juntas, com a conta; a chamada à IA não é passagem), os passos de
+  cada hora de hoje, o gasto de cada dia do mês e o teto do dia, e cada frente com a meta, quem pôs, a data, os contatos
+  medidos desde a meta e os resultados do negócio deles. Nunca o apelido, o nicho, a cidade, o resumo nem o resultado
+  do diário. O 84 não muda: ele passa a resposta como vem.
 
 ## DEC-288 — O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente
 

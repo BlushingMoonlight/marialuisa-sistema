@@ -43,15 +43,16 @@ por dia: a leitura não grava nada, e o 84 não guarda as execuções que dão c
 | 2 | Os indicadores do alto | os passos da última hora e de cada 5 minutos dela (o diário de bordo), os abordados de hoje e os de ontem, os leads dos 30 dias e os dos 30 anteriores, as reuniões dos próximos 7 dias, o gasto de hoje contra o teto do dia da cerca | cada um com a comparação, quando há |
 | 3 | A empresa agora | a cerca (sem cerca, ligada ou pausada) e as frentes ativas; por papel, os passos de hoje e o que está fazendo agora; as passagens dos últimos 15 segundos e o total de hoje de cada ligação | o que está fazendo é o tipo do último passo do papel nos últimos 2 minutos, pela lista fixa da seção 3.1; a passagem é só "de quem", "para quem", o tipo e há quantos segundos (seção 3.2) |
 | 4 | Cada negócio | 4 números: os abordados hoje (`hoje.abordados`), os leads dos últimos 30 dias (`leads_30_dias`, somados), as reuniões dos próximos 7 dias (`reunioes_proximos_7_dias`) e, na RXSync, as clínicas em acompanhamento (`clinicas`, somadas), na AVX, os pedidos de orçamento dos 30 dias; os abordados de cada um dos 30 dias; o funil dos 30 dias (abordados, responderam, leads e o resultado do negócio, DEC-207) | só a RXSync e a AVX; a marca de teste e a do Jean ficam de fora |
-| 5 | As frentes | por frente: o número, o negócio, o estado (ativa ou freada), a meta dela (a amostra mínima e os resultados, DEC-288), quem a pôs (o Jean, pelo "mudar verba e meta", ou a Diretora, no plano aprovado) e a data, os contatos medidos desde a meta (a conta da Analista, `ml.contatos_medidos`, `sql/091`) contra a amostra mínima e os resultados do negócio desses contatos (DEC-207) contra a meta | sem o nicho e sem a cidade; a meta de cada frente e quem a pôs entram no PR da leitura (seção 3.3) |
+| 5 | As frentes | por frente: o número, o negócio, o estado (ativa ou freada), a meta dela (a amostra mínima e os resultados, DEC-288), quem a pôs (o Jean, pelo "mudar verba e meta", ou a Diretora, no plano aprovado; nenhum dos dois, a meta de partida) e a data, os contatos medidos desde a meta (a conta da Analista, `ml.contatos_medidos`, `sql/091`) contra a amostra mínima e os resultados do negócio desses contatos (DEC-207) contra a meta | sem o nicho e sem a cidade (seção 3.3, DEC-289) |
 | 6 | Os passos por hora | os passos de cada papel em cada hora de hoje (o diário de bordo) | só a contagem |
 | 7 | A verba | o gasto de cada dia do mês (`ml.gasto_da_empresa()`) contra a verba do mês da cerca | em reais, sem centavos; a projeção é a conta da página, no ritmo do mês até hoje |
 | 8 | A hora | a hora da leitura | se a leitura falhar, fica o último número e a hora dele, e um aviso de que está sem dado novo; as passagens param |
 
 ### 3.1 A lista fixa do que cada papel faz agora
 
-O tipo sai do papel e da `operacao` do último passo dele nos últimos 2 minutos (`ml.diario`), por esta lista, e de
-nada mais. A leitura nunca devolve o `apelido`, a `frente`, o `resumo` nem o `resultado` do diário (trava 70).
+O tipo sai do papel e da `operacao` do último passo dele nos últimos 2 minutos que está nesta lista (`ml.diario`), e
+de nada mais; as passagens (`pedir`, `entregar`, `avisar`, `decidir`) e o `revisar` não mudam o tipo. O corte do teto
+pelo n8n vale para todos, até o teto voltar (DEC-289). A leitura nunca devolve o `apelido`, a `frente`, o `resumo` nem o `resultado` do diário (trava 70).
 
 | Papel | Operação do último passo | O que a TV diz |
 | --- | --- | --- |
@@ -80,35 +81,40 @@ A chamada de um papel à IA (`para_quem` igual a `anthropic` ou `openai`) não �
 da seção 3.1). O que o n8n grava como papel `n8n` (o teto, a liberação) vira passagem com o n8n como ponta, ou do Jean
 à Maria, como está no diário.
 
-| Passagem | No diário hoje | A gravar no PR da leitura nova |
+| Passagem | No diário | Falta |
 | --- | --- | --- |
 | os contatos → Maria (a resposta) e n8n → os contatos (o envio) | sim (`sql/063`) | — |
 | Maria → Revisora (o rascunho) | sim (`sql/064`, `sql/067`) | — |
 | Supervisora → Maria (resolver) e Supervisora → Jean (escalar) | sim (`sql/070`) | — |
 | Jean → Maria (a liberação) | sim (`sql/070`, `sql/076`) | — |
-| n8n → Supervisora (a exceção) | não | sim, quando o n8n chama a Supervisora |
-| Revisora → n8n (o veredito) | não | sim, com o veredito da Revisora |
-| n8n → Diretora (os totais) e Diretora → n8n (o plano) | não | sim, no 76 |
-| n8n → Jean (o plano a decidir) e Jean → n8n (o "pode" ou o veto) | não | sim, no 77 |
-| n8n → Pesquisadora (o pedido da ficha) e Pesquisadora → n8n (a ficha) | não | sim, na Pesquisadora |
-| Pesquisadora → internet e internet → Pesquisadora (a busca) | não (a `operacao = 'busca'` existe e ninguém grava) | sim, no 07 e no 08 |
-| n8n → Maria (o lote) | não | sim, no lote do dia |
-| n8n → Analista (os totais) e Analista → n8n (a proposta) | não | sim, na conta da noite |
+| n8n → Supervisora (a exceção) | sim (`sql/097`), quando o 06 grava a chamada dela | — |
+| Revisora → n8n (o veredito) | sim (`sql/097`), logo depois do rascunho | — |
+| n8n → Diretora (os totais) e Diretora → n8n (o plano) | sim (`sql/097`): o pedido e o plano entregue ou recusado; o que falhou não | — |
+| n8n → Jean (o plano a decidir) e Jean → n8n (o "pode" ou o veto) | sim (`sql/097`) | — |
+| n8n → Pesquisadora (o pedido da ficha) e Pesquisadora → n8n (a ficha) | sim (`sql/097`): o lote do Batch ou a chamada um por um, e cada ficha | — |
+| Pesquisadora → internet e internet → Pesquisadora (a busca) | sim (`sql/097`): o 70 chama o 07, na busca da frente e no lugar de cada lead; o 08 é só do Projeto e não entra | — |
+| n8n → Maria (o lote) | sim (`sql/097`), quando o lote do dia abre | — |
+| n8n → Analista (os totais) e Analista → n8n (a proposta) | sim (`sql/097`); a que falhou não | — |
 
 As linhas novas seguem a trava 65 (só acréscimo, sem texto de mensagem, 6 meses) e não levam o apelido quando não há
-contato.
+contato. São 4 operações só das passagens: `pedir` (o n8n a um papel), `entregar` (o papel ao n8n), `avisar` (o n8n ao
+Jean) e `decidir` (o Jean ao n8n), DEC-289. A porta junta as passagens iguais do mesmo segundo, com a conta.
 
-### 3.3 O que a leitura nova precisa e ainda não existe
+### 3.3 A leitura nova
 
-A leitura nova e as linhas da seção 3.2 vêm no PR da leitura, pronto e desligado; a página no `marialuisa-painel` vem
-depois de o Jean aprovar o protótipo 3 (Q-136, DEC-288):
+A leitura nova está pronta e desligada (`sql/097`, teste 102, DEC-289); a página no `marialuisa-painel` vem depois de
+o Jean aprovar o protótipo 3 (Q-136, DEC-288):
 
-- **as passagens da seção 3.2** que o diário ainda não grava;
+- **as passagens da seção 3.2**, todas no diário;
 - **a meta de cada frente, com quem a pôs e quando** (DEC-288): a amostra mínima e os resultados de cada frente, o
-  Jean ou a Diretora e a data, gravados pelo "mudar verba e meta" (de uma frente ou de todas) e pelo "aprovar plano"
-  (hoje os dois só mudam a meta única da `ml.cerca` e o `mudou_em`); a frente nova começa com a meta da cerca;
-- **os resultados do negócio por frente** (DEC-207), contados sobre os contatos medidos;
-- **a porta** devolvendo os tipos da seção 3.1 e as passagens, e mais nada (trava 70).
+  Jean ou a Diretora e a data. O "mudar verba e meta" muda a de uma frente (com a `frente`) ou, sem ela, a de partida
+  (a da cerca) e a de todas; o "aprovar plano" põe a da Diretora em todas; a frente nova começa com a da cerca. A
+  Analista julga cada frente pela meta dela;
+- **os resultados do negócio por frente** (DEC-207), contados sobre os contatos medidos desde a meta;
+- **a porta** devolvendo, além dos números de antes: por papel, o tipo da seção 3.1 e os passos de cada hora de hoje;
+  as passagens dos últimos 15 segundos (de quem, para quem, o tipo, há quantos segundos e quantas); o gasto de cada
+  dia do mês e o teto do dia; e cada frente com o número, o negócio, o estado, a meta, quem a pôs, a data, os contatos
+  medidos e os resultados. E mais nada (trava 70).
 
 Fora do painel, sempre: texto de mensagem, nome de pessoa ou de empresa, telefone, o apelido do contato, o nicho e a
 cidade da frente, a causa da Analista, a frase da Diretora e qualquer coisa que não seja número ou um tipo da lista fixa
@@ -182,3 +188,4 @@ lê tabela nenhuma, e a entrada grava só nas 3 tabelas do painel (trava 94).
 
 - Q-136: o Jean aprova o protótipo 3 do painel (`docs/design/painel/`)? Até a aprovação, a página não é construída
   (ADR 0004).
+- Q-137: a Diretora propõe a meta de cada frente no plano? Hoje a meta do plano vale para todas.

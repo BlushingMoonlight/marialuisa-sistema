@@ -29,6 +29,9 @@ caso('o 74: no MCP, o pedido só com o que o banco confere, e a regra no banco',
   assert.equal(p.cerca.verba_mes, '100');
   assert.deepEqual(pedir({ acao: 'retomar_frente', frente: 3 }), { acao: 'retomar_frente', frente: '3' });
   assert.deepEqual(pedir({ acao: 'mudar_verba_meta', verba_mes: 80, amostra_minima: '' }), { acao: 'mudar_verba_meta', verba_mes: '80' });
+  assert.deepEqual(pedir({ acao: 'mudar_verba_meta', frente: 3, amostra_minima: 80, nicho: 'sai' }),
+    { acao: 'mudar_verba_meta', frente: '3', amostra_minima: '80' });
+  assert.deepEqual(pedir({ acao: 'mudar_verba_meta', frente: null, resultados_meta: 2 }), { acao: 'mudar_verba_meta', resultados_meta: '2' });
   assert.deepEqual(pedir({ acao: 'pausar', cerca: {} }), { acao: 'pausar' });
   assert.doesNotMatch(JSON.stringify(w74), /22 - Conversas|evolution|Evolution/);
 });

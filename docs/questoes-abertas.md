@@ -11,9 +11,17 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-137**.
+Próximo número livre: **Q-138**.
 
 ## Em aberto
+
+### Q-137 — A Diretora propõe a meta de cada frente?
+
+**De onde veio:** a DEC-289. Hoje o plano da Diretora traz uma meta só, que vale para todas as frentes quando o Jean
+aprova; o Jean já muda a de uma frente pelo "mudar verba e meta". Para a Diretora propor uma meta por frente, o esquema
+do plano e o manual dela (travado) mudam.
+
+**Sugestão:** sim, quando houver 4 semanas de dados de verdade (a revisão da DEC-222), num PR travado próprio.
 
 ### Q-136 — O protótipo 3 do painel de TV está aprovado?
 
