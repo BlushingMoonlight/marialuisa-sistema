@@ -1,12 +1,15 @@
 # Roteiro da etapa 6: os testes das três missões
 
-O roteiro para o Jean rodar no iPad os 51 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
+O roteiro para o Jean rodar no iPad os 66 testes: os 11 do passo 6 do [plano da Fase 2](../fase2/plano.md), antes da primeira
 missão de verdade, os testes 12 a 15, das mudanças de 02/12/2026 (DEC-093 a DEC-099), os testes 16 a 21, da
 prospecção e da secretária (DEC-104 a DEC-112), os testes 22 e 23, da revisão independente da Fase 2 (DEC-115,
 DEC-118), os testes 24 a 41, dos pedidos do Jean de 02/12/2026 (DEC-122 a DEC-179), os testes 42 a 44, do CRM (DEC-180 a
 DEC-192), os testes 45 e 46, da missão 5 (DEC-195, DEC-196), o 47, da revisão das conversas (DEC-198), o 48, da agenda nas reuniões (DEC-197), o 49, da biblioteca
-(DEC-199), e o 50, da agenda de reunião pelo Projeto (DEC-202). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
-onde conferir. No fim, o quadro para marcar. Para o Jean e para o orquestrador, que confere os resultados. Este roteiro é
+(DEC-199), o 50, da agenda de reunião pelo Projeto (DEC-202), o 51, do CRM desde o primeiro contato (DEC-228 a DEC-230), e os
+52 a 66, da empresa de agentes, dos negócios e das melhorias (DEC-231 a DEC-294). Cada teste diz o que ele manda, de qual número, o que deve acontecer e
+onde conferir. No fim, o quadro para marcar. O que depende do lado do negócio (os casos das clínicas do RXSync, a ficha da AVX,
+o chat do site, a mensagem que o negócio pede e o `pessoa.saiu`) e o painel de TV ficam de fora: são testados no par de
+PRs que liga cada um. Para o Jean e para o orquestrador, que confere os resultados. Este roteiro é
 o detalhe; quando e se o Jean roda os testes é da lista dele, a saas-standards#2 (ADR 0015, DEC-264).
 
 ## Antes de começar
@@ -44,7 +47,11 @@ Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o ter
    segundo número pelo seu WhatsApp e ao terceiro pelo Projeto), o 46 (com o segundo e o terceiro) e o 47 (só no
    Projeto, a revisão das conversas dos testes). O 48 depois do 29, com a agenda ligada, e o 49 (a
    biblioteca) depois do 48, com o terceiro número. O 50 (a agenda de reunião pelo Projeto) antes do 48.
-5. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
+5. Com o segundo número livre de novo (o 33 dele, que vale antes de cada prospecção de teste com ele, por causa dos 6
+   meses): 52, 53, 54, 55, 56, 57, 59, 61 (só depois do arquivo do RXSync publicado), 58, 60 e 64; o 62 num dia de
+   segunda a sexta, com o 63 no meio dele (a cerca ligada); o 65 com o orquestrador. O 66 é a primeira cerca de
+   verdade, depois de todos.
+6. Os que bloqueiam: 9, 11, 2, 10 e, por último, 5.
 
 Os números dos testes 1 a 15 são os do plano.
 
@@ -719,6 +726,210 @@ e o 2 esperam por ele.
 - **Onde conferir:** a "Ler CRM" mostra as etapas e a linha do tempo; os retornos do conversando vencem 2 dias úteis
   depois da última mensagem dela, e o contatado acaba perdido, sem resposta, 5 dias úteis depois.
 
+### 52. A verba e o diário de bordo (DEC-232, DEC-238, DEC-239)
+
+- **No Projeto:** "quanto ela gastou hoje e no mês?". **Deve acontecer:** a "Ler estado" mostra o gasto de hoje contra
+  o teto do dia (R$ 15) e o do mês contra os R$ 150, em reais.
+- **Do segundo número**, numa missão de teste: mande um áudio curto. **Deve acontecer:** ela responde ao que você
+  falou; no Projeto, o gasto de hoje sobe um pouco (a transcrição entra no teto).
+- **Onde conferir:** no Projeto, a "Ler estado". O diário nunca mostra texto de mensagem, só o tipo de cada passo e o
+  apelido do contato (`c-` e 8 letras).
+
+### 53. A primeira mensagem em balões (DEC-271)
+
+- **Antes:** o segundo número fora de qualquer missão aberta, com a secretária ligada.
+- **Do seu WhatsApp:** um recado ao segundo número em duas linhas, com uma quebra de linha entre elas ("manda pro (o
+  número do segundo celular): oi, aqui é um teste dos balões", e na linha de baixo "me responde quando puder").
+- **Deve acontecer:** ela mostra o texto e pergunta o "pode"; com ele, chegam dois balões, um por linha, com o
+  "digitando..." e cerca de um minuto entre eles.
+- **Do segundo número, entre o primeiro e o segundo balão:** "oi". **Deve acontecer:** o segundo balão sai mesmo assim,
+  e depois dele ela responde uma vez só, lendo a conversa inteira; nunca duas respostas.
+- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler conversa".
+
+### 54. Os touch points (DEC-256, DEC-259, DEC-261, DEC-272, DEC-282)
+
+- **Do seu WhatsApp:** "painel". **Deve acontecer:** ela mostra a lista por empresa, com o estado de cada um (ligado,
+  desligado, a construir).
+- **Do seu WhatsApp:** "liga geral.resumo_dia". **Deve acontecer:** ela pergunta o "pode"; com ele, diz "Liguei
+  geral.resumo_dia." Depois, "desliga geral.resumo_dia" e "pode": desliga (o teste 60 liga de novo).
+- **Do seu WhatsApp:** "desliga geral.lead_novo". **Deve acontecer:** ela não desliga: esse fica sempre ligado
+  (trava 91).
+- **Do seu WhatsApp:** "liga geral.painel" e "liga rxsync.indicacao". **Deve acontecer:** ela recusa os dois, porque
+  ainda não foram construídos ("Esse ainda não foi construído, então não liga."); o mesmo para o `geral.trocar_numero`.
+- **No Projeto:** "mostra o painel dos touch points" (o "ver" do 81) e "mostra a troca do número" (o "ver" do 82).
+  **Deve acontecer:** o mesmo painel do WhatsApp; a troca mostra a instância ativa e o número no ar. Pedir para trocar
+  é recusado (`ainda_nao_construido`) até existir a credencial da reserva.
+- **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado" (`empresa.painel`).
+
+### 55. O lead novo (DEC-272, DEC-285)
+
+- **Antes:** a secretária ligada; o 33 do segundo número (ele precisa ser novo para ela).
+- **Do segundo número:** "oi, vi que vocês atendem clínica pelo WhatsApp, como funciona?".
+- **Deve acontecer:** na hora, você recebe o aviso de lead novo: a marca (RXSync), o primeiro nome, o
+  final do número, a frase da pessoa marcada como texto dela, a entrada (o WhatsApp dela) e o que ela faz. A conversa
+  segue com ela.
+- **Do segundo número, no mesmo dia:** outra pergunta sobre o RXSync. **Deve acontecer:** nenhum aviso novo (um por
+  pessoa e marca a cada 24 horas).
+- **No fim:** encerre a conversa pelo 33 do segundo número.
+- **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado".
+
+### 56. A janela padrão (DEC-263)
+
+- **Do seu WhatsApp:** uma prospecção como a do teste 16, sem dizer os dias nem as horas.
+- **Deve acontecer:** ela não pergunta o horário; o resumo antes do "pode" diz que vai no horário de sempre (de segunda
+  a sexta, das 8h às 19h, e no sábado, das 8h às 12h). Responda "não": nada é criado.
+- **Do seu WhatsApp:** a mesma, com "a partir das 10h" e sem o fim. **Deve acontecer:** ela pergunta até que horas.
+  Responda "não" no fim.
+- **Onde conferir:** o seu WhatsApp.
+
+### 57. A pergunta ao Jean e o "pra todos" (DEC-259)
+
+- **Antes:** "liga geral.avisos_de_negocio" e "pode"; o 33 do segundo número; no Projeto, uma prospecção de teste do
+  RXSync cujo único contato é o segundo número, aprovada (é uma conversa de negócio, no papel 4).
+- **Do segundo número**, depois da abertura: "vocês integram com o sistema de agenda Alfa?" (um sistema inventado,
+  que o manual não tem).
+- **Deve acontecer:** ela diz que vai confirmar e volta, sem inventar; você recebe o aviso da pergunta: a empresa, o
+  primeiro nome, o final do número, a frase da pessoa entre aspas, o que decidir e como responder ("libera a escalada
+  N, e a resposta"). O contato não fica pausado.
+- **Do seu WhatsApp:** "libera a escalada N, pra todos, a gente não integra com o Alfa". **Deve acontecer:** antes do
+  "pode", ela diz o alcance (a resposta vale para todos); com o "pode", responde ao segundo número com as palavras
+  dela, e a resposta fica guardada esperando o PR do arquivo oficial.
+- **Do segundo número:** outra pergunta que o manual não tem. **Do seu WhatsApp:** "libera a escalada N, pra todos, o
+  plano custa R$ 100" (um preço inventado). **Deve acontecer:** ela avisa que preço nunca vira resposta para todos:
+  vale só para essa pessoa.
+- **Onde conferir:** no Projeto, a "Ler estado" mostra as respostas "pra todos" esperando o PR (a pergunta marcada como
+  texto de terceiro) e, em "empresa", o registro técnico aberto (com o touch point ligado, as falhas vão para lá, não
+  para o seu WhatsApp).
+- **No fim:** encerre a prospecção, sem agradecer, e rode o 33 do segundo número. Se não for usar ainda, "desliga
+  geral.avisos_de_negocio".
+
+### 58. As entradas do site do RXSync e a retomada (DEC-260, DEC-276, DEC-283, DEC-285)
+
+- **Antes:** os eventos do RXSync chegando à Maria (a "Ler estado" mostra eventos da marca `rxsync`); o 33 do segundo
+  número.
+- **No site do RXSync:** peça uma demonstração com o segundo número, num dia útil, dentro da janela.
+- **Deve acontecer:** na hora, um aviso só ao seu WhatsApp (o lead novo, com a demonstração e quantas vezes ela vai
+  escrever); cerca de 1 hora depois, a primeira mensagem ao segundo número, falando da demonstração que ele pediu,
+  e não como prospecção.
+- **Não responda.** **Deve acontecer:** a 2ª mensagem no dia útil seguinte, na janela; a 3ª, a última, no 4º dia
+  depois do pedido.
+- **Antes da 3ª, do segundo número:** "oi, pode falar". **Deve acontecer:** a retomada para, e a conversa segue com
+  ela.
+- **No fim:** o 33 do segundo número.
+- **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" (a missão permanente "o
+  atendimento da RXSync" e a retomada).
+
+### 59. O aviso de IA na primeira mensagem (DEC-273)
+
+- **Antes:** "liga rxsync.aviso_ia" e "pode"; o 33 do segundo número.
+- **No Projeto:** uma prospecção de teste do RXSync cujo único contato é o segundo número, aprovada.
+- **Deve acontecer:** o primeiro balão é "Oi, aqui é a Maria, a assistente virtual da RXSync"; depois, a abertura
+  aprovada, igual.
+- **No fim:** "desliga rxsync.aviso_ia" e "pode" (até a decisão da Q-132); encerre a prospecção, sem agradecer, e rode
+  o 33 do segundo número.
+- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler estado" mostra a medição (quantas saíram com e
+  sem o aviso, e quantas tiveram resposta).
+
+### 60. Os resumos (DEC-262, DEC-291)
+
+- **Do seu WhatsApp:** "liga geral.resumo_dia" e "liga geral.resumo_semana", cada um com o "pode".
+- **Deve acontecer:** num dia útil, a partir das 17h50, o resumo do dia, em primeira pessoa e por empresa, só com
+  números (até 8 linhas; sem nada, diz que o dia não teve nada novo); o resumo por missão para. Na sexta, a partir das
+  17h40, o da semana. Com o `geral.melhorias` ligado, o do dia leva a linha das melhorias.
+- **Onde conferir:** o seu WhatsApp. Nenhum resumo traz texto de conversa.
+
+### 61. O conhecimento da marca e a conferência de saída (DEC-252, DEC-258, DEC-290)
+
+- **Rode só depois** de o RXSync publicar o arquivo oficial pela Action "Publicar na Maria".
+- **Antes:** "liga rxsync.conhecimento" e "pode"; o 33 do segundo número; uma prospecção de teste do RXSync com o
+  segundo número, aprovada.
+- **Do segundo número:** "quanto custa?" e, depois, "me manda o link". **Deve acontecer:** o preço é o da tabela do
+  arquivo, e o link é o oficial do arquivo; nada pausa.
+- **Do segundo número:** "e a AVX, vocês fazem automação?". **Deve acontecer:** ela não fala da AVX (a conversa é só
+  da RXSync).
+- **Do segundo número:** uma pergunta que o arquivo não tem. **Deve acontecer:** "vou confirmar e volto", e a pergunta
+  ao Jean (com o `geral.avisos_de_negocio` ligado).
+- **Se uma resposta for retida** (um valor fora da tabela, um link fora do arquivo, um nome ou uma data que não vêm do
+  dado): ela não sai, e você recebe o aviso com o motivo, sem o texto.
+- **No fim:** encerre a prospecção, sem agradecer, e rode o 33 do segundo número. O `rxsync.conhecimento` fica como
+  você decidir.
+- **Onde conferir:** o WhatsApp do segundo número; o seu.
+
+### 62. A cerca, a Diretora e o plano, sem mandar nada (DEC-242, DEC-243, DEC-289)
+
+Nada deste teste fala com ninguém de fora: a janela da cerca fica num dia que ainda não chegou, e a cerca é pausada
+antes dele. A Diretora gasta um pouco da verba.
+
+- **Antes:** rode num dia de segunda a sexta. No Projeto: "bora trabalhar" com uma frente de teste (o RXSync, um nicho
+  que já tem o teste de legítimo interesse em `docs/juridico/`, uma cidade), uma verba pequena e a janela só no próximo
+  sábado (por exemplo, das 8h às 9h). Aprove o comando no app.
+- **Deve acontecer:** a cerca liga; a "Ler estado" mostra a cerca, a frente e a meta de partida (50 contatos e 1
+  resultado), com quem pôs e quando. Nenhuma pesquisa nem lote sai antes do sábado.
+- **No Projeto:** a cerca com uma abertura com emoji ou com link. **Deve acontecer:** recusada, com o motivo.
+- **Deve acontecer, em até um dia:** o aviso do plano N, só com o número e o motivo (o texto fica na "Ler estado",
+  marcado como da Diretora).
+- **No Projeto:** "veta o plano N". **Deve acontecer:** vetado; ela escreve outro na rodada seguinte, depois de 6 horas.
+  No próximo: "aprova o plano N" (aprovação no app). **Deve acontecer:** o plano vale (nas 4 primeiras semanas, a
+  meta continua a de partida, DEC-292).
+- **No Projeto:** "muda a meta da frente para 60 contatos e 2 resultados". **Deve acontecer:** só aquela frente muda;
+  a "Ler estado" mostra quem pôs (o Jean) e quando.
+- **Rode o 63 agora**, com a cerca ligada.
+- **No fim, antes do sábado:** "pausa o bora trabalhar". **Deve acontecer:** a cerca pausada; nada sai no sábado.
+- **Onde conferir:** no Projeto, a "Ler estado" (a cerca, as frentes, a meta, o plano); o seu WhatsApp.
+
+### 63. O freio com o número fora (DEC-242, trava 61)
+
+- **Antes:** a cerca do 62 ligada.
+- **No celular dela:** desconecte a Evolution, como no teste 4.
+- **Deve acontecer:** a frente fica freada, e você recebe o aviso do freio no minuto seguinte (e o e-mail do número
+  fora).
+- **Leia o QR de novo.** **Deve acontecer:** a frente continua freada (só você retoma). **No Projeto:** "retoma a frente
+  N". **Deve acontecer:** a frente volta a trabalhar.
+- **Onde conferir:** no Projeto, a "Ler estado" (os freios e o motivo); o seu WhatsApp e o seu e-mail.
+
+### 64. A troca de modelo (DEC-244)
+
+- **No Projeto:** "troca o modelo da Analista para um modelo que não está na tabela de preços". **Deve acontecer:**
+  recusado, sem custo, com o motivo.
+- **No Projeto:** "troca o esforço da Analista" para o outro (a "Ler estado" mostra o de hoje). Aprove no app.
+- **Deve acontecer:** em alguns minutos, o 80 roda os 6 casos do conjunto dela; você recebe só o papel e quantos casos
+  passaram. Com todos certos, a tabela muda; com um errado, fica a de antes.
+- **No fim:** a mesma troca, de volta ao esforço de antes.
+- **Onde conferir:** no Projeto, a "Ler estado" (a tabela de modelos e a última troca); o gasto do teste entra no
+  diário.
+
+### 65. As melhorias no GitHub e o ok do Jean (DEC-291, DEC-294)
+
+- **Antes:** "liga geral.melhorias" e "pode"; o orquestrador põe a etiqueta "espera o Jean" em três PRs de teste
+  abertos neste repositório.
+- **Deve acontecer, das 8h às 20h:** "Abri o PR N (o título). É de risco alto, então espera você. Posso seguir?", um PR
+  por vez, o mais antigo. Fora desse horário, nada.
+- **Do seu WhatsApp, em até 15 minutos:** "não". **Deve acontecer:** "Tá, o PR N fica parado, e eu não pergunto mais
+  dele."; em até 1 hora, a etiqueta "não do Jean" no PR.
+- **Na próxima pergunta**, do outro PR: espere passar 15 minutos e responda "pode". **Deve acontecer:** "Passou o tempo
+  do ok ao PR, então não liberei. Pergunto de novo amanhã." No dia seguinte, ela pergunta de novo; responda "pode" a
+  tempo: a etiqueta "ok do Jean" no PR.
+- **O orquestrador fecha o terceiro PR antes de ela perguntar dele.** **Deve acontecer:** ela não pergunta dele, e ele
+  sai do resumo.
+- **Onde conferir:** o seu WhatsApp; as etiquetas nos PRs; às 7h, as Issues "pedido da Maria" ou "registro técnico"
+  que o 85 criou, se houver sinal.
+
+### 66. A primeira semana do "bora trabalhar", acompanhada (DEC-240, DEC-241, DEC-243, DEC-280)
+
+Não é um teste com os seus números: é a primeira cerca de verdade, com empresas reais do Google Maps, depois de todos os
+outros. O orquestrador acompanha com você pela "Ler estado" e confere:
+
+- **a Pesquisadora:** os leads da frente, cada um com o número comercial, a origem, a data da busca e a ficha só com
+  fatos do Maps (nenhum e-mail, telefone pessoal, rede social nem paciente);
+- **o lote do dia:** só dentro da janela e da verba da cerca, até os contatos do plano, com a abertura aprovada da vez;
+- **a Supervisora:** o desconto ou o pagamento, o pedido de dados (LGPD), o risco de bloqueio, a hostilidade e o
+  interesse viram escalada; o contato fica pausado até o "libera a escalada N, ..." (o pedido para sair nunca espera
+  você; na RXSync, com o `rxsync.conhecimento` ligado, o interessado quente recebe o link e não pausa, DEC-252);
+- **o relatório do dia:** depois do fim da janela, só números por negócio;
+- **o freio:** o 3º pedido para sair entre os últimos 50 contatos da frente a para, e só o "retoma a frente N" solta;
+- **a Analista:** só depois da amostra mínima (50 contatos com mais de 3 dias); o aviso traz só o número, a frente, o
+  estado e o motivo.
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -774,6 +985,21 @@ e o 2 esperam por ele.
 | 49 | A biblioteca | | [ ] | |
 | 50 | A agenda de reunião pelo Projeto | | [ ] | |
 | 51 | O CRM desde o primeiro contato, o ritmo exato e a conversa da prospecção | | [ ] | |
+| 52 | A verba e o diário de bordo | | [ ] | |
+| 53 | A primeira mensagem em balões | | [ ] | |
+| 54 | Os touch points | | [ ] | |
+| 55 | O lead novo | | [ ] | |
+| 56 | A janela padrão | | [ ] | |
+| 57 | A pergunta ao Jean e o "pra todos" | | [ ] | |
+| 58 | As entradas do site do RXSync e a retomada | | [ ] | |
+| 59 | O aviso de IA na primeira mensagem | | [ ] | |
+| 60 | Os resumos | | [ ] | |
+| 61 | O conhecimento da marca e a conferência de saída | | [ ] | |
+| 62 | A cerca, a Diretora e o plano, sem mandar nada | | [ ] | |
+| 63 | O freio com o número fora | | [ ] | |
+| 64 | A troca de modelo | | [ ] | |
+| 65 | As melhorias no GitHub e o ok do Jean | | [ ] | |
+| 66 | A primeira semana do "bora trabalhar", acompanhada | | [ ] | |
 
-Com os 51 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
+Com os testes 1 a 65 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.
