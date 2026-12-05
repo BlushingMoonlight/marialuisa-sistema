@@ -4,7 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-293**.
+Próximo número livre: **DEC-294**.
+
+## DEC-293 — O painel de TV: o protótipo 3 não aprovado; o protótipo 4 com ajustes finos na mesma linha
+
+05/12/2026. Resposta do Jean à Q-136, trazida pelo orquestrador. **Completa a DEC-288.** O protótipo 3 não foi
+aprovado, e o Jean pediu só ajustes finos, sem trocar o conceito (a cena 3D que gira com as passagens). A pesquisa (seção
+7), o protótipo 4, a medição e as fotos do antes e do depois estão em [`docs/design/painel/`](design/painel/LEIA-ME.md);
+o fluxo não muda ([`docs/fluxo/painel.md`](fluxo/painel.md)).
+
+- **O 3D melhor, na mesma direção:** névoa na cor do bloco, uma luz do céu, uma principal e uma de contorno, a cor certa
+  (saída em sRGB e o mapeamento de tom ACES), uma sombra de contato sob cada esfera e um chão que some na borda, com 3
+  órbitas finas; os pontos de luz saem e chegam devagar, o halo de quem recebe acende aos poucos, o pulso é mais lento e
+  a câmera sobe e desce bem devagar.
+- **Menos cor; cor só onde carrega sentido:** as cores dos papéis contidas (a mesma claridade, croma menor, conferidas
+  para daltonismo); a diferença para ontem, as barras e o fundo da cena em cinza, sem degradê; a cerca vira a nota do
+  título da cena, com só o ponto em verde. Ficam com cor: o vermelho no "esperam você", o verde com "✓" na meta batida e
+  a cor de atenção com "freada" na frente parada e na barra do teto perto do limite.
+- **O layout medido:** a medição com o Playwright em 1920 por 1080 (margens, espaços, as 24 colunas, nada passando da
+  área de dentro dos blocos, nada cortado, a mesma linha nos números e nos rótulos do alto, os títulos, os tamanhos de
+  letra e os rótulos da cena ao longo de 60 s) fica registrada no `LEIA-ME.md` da pasta. O que ela achou no protótipo 3
+  foi corrigido: as frentes passavam 12 px da margem de baixo do bloco, os rótulos das horas 3 px, os números e os
+  rótulos do alto estavam em 3 alturas, e os rótulos da cena se encostavam em metade das amostras.
+- **A pergunta segue para o Jean** (Q-138): ele vê o protótipo 4 no mesmo link do iPad e manda a ideia dele no fim. Até
+  a aprovação, a página não é construída (ADR 0004).
 
 ## DEC-292 — A Diretora propõe a meta de cada frente, depois de 4 semanas de dados de verdade
 
