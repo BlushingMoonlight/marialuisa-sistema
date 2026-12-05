@@ -16,8 +16,14 @@ BEGIN
   ASSERT (SELECT NOT ligado AND NOT construido FROM ml.touch_points WHERE nome = 'geral.painel'), 'o touch point não nasceu desligado';
   ASSERT ml.painel_pedido('codigo', NULL)->>'motivo' = 'desligado', 'pediu o código desligado';
   ASSERT ml.painel_pedido('ler', repeat('a', 64))->>'motivo' = 'desligado', 'leu desligado';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.painel_codigos), 'gravou um código desligado';
+  ASSERT ml.painel_pedido('entrar', repeat('a', 64))->>'motivo' = 'desligado'
+     AND ml.painel_pedido('renovar', repeat('a', 64))->>'motivo' = 'desligado', 'entrou ou renovou desligado';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.painel_codigos) AND NOT EXISTS (SELECT 1 FROM ml.painel_aparelhos), 'gravou desligado';
   UPDATE ml.touch_points SET ligado = true, construido = true WHERE nome = 'geral.painel';
+  -- O "parar tudo" não apaga a TV: ela só mostra.
+  UPDATE ml.estado_geral SET parado = true WHERE id;
+  ASSERT ml.painel_pedido('ler', repeat('a', 64))->>'motivo' = 'nao_confere', 'o parar tudo apagou a TV';
+  UPDATE ml.estado_geral SET parado = false WHERE id;
   DELETE FROM ml.painel_codigos; DELETE FROM ml.painel_sessoes; DELETE FROM ml.painel_aparelhos;
 
   -- 2. O código: 6 dígitos, só o SHA-256 no banco, 1 por minuto.
@@ -106,6 +112,7 @@ BEGIN
   UPDATE ml.painel_codigos SET criado_em = now() - interval '1 day 1 hour';
   r := ml.painel_pedido('codigo', NULL);
   s2 := ml.painel_pedido('entrar', ml.painel_sha(r->>'codigo'));
+  ASSERT (SELECT vence_em = now() + interval '90 days' FROM ml.painel_aparelhos WHERE encerrado_em IS NULL), 'o aparelho não vence em 90 dias';
   ASSERT ml.painel_pedido('renovar', ml.painel_sha(s1->>'lembranca'))->>'motivo' = 'nao_confere', 'o aparelho de antes renovou';
   ASSERT ml.painel_pedido('ler', ml.painel_sha(s1->>'sessao'))->>'motivo' = 'nao_confere', 'o aparelho de antes leu';
   UPDATE ml.painel_sessoes SET vence_em = now() - interval '1 second' WHERE hash = ml.painel_sha(s2->>'sessao');
@@ -113,6 +120,10 @@ BEGIN
   -- A lembrança de 30 dias sem uso não renova.
   UPDATE ml.painel_aparelhos SET usado_em = now() - interval '30 days 1 minute' WHERE encerrado_em IS NULL;
   ASSERT ml.painel_pedido('renovar', ml.painel_sha(s2->>'lembranca'))->>'motivo' = 'nao_confere', 'renovou com 30 dias sem uso';
+  -- Os 90 dias no máximo, mesmo com uso.
+  UPDATE ml.painel_aparelhos SET usado_em = now(), vence_em = now() - interval '1 second' WHERE encerrado_em IS NULL;
+  ASSERT ml.painel_pedido('renovar', ml.painel_sha(s2->>'lembranca'))->>'motivo' = 'nao_confere', 'renovou depois dos 90 dias';
+  ASSERT (SELECT vence_em FROM ml.painel_aparelhos ORDER BY id DESC LIMIT 1) IS NOT NULL, 'sem o fim do aparelho';
   ASSERT ml.painel_pedido('xyz', repeat('a', 64))->>'motivo' = 'nao_confere', 'a ação desconhecida';
 
   -- 7. Só a porta: o PUBLIC e o ml_leitura não a executam.

@@ -13,7 +13,7 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 INSERT INTO ml.touch_points (nome, marca, o_que, ligado, construido, comando, ordem) VALUES
-  ('geral.painel', NULL, 'o painel de TV (DEC-219, DEC-281): a leitura dos totais e a entrada da TV', false, false, NULL, 6)
+  ('geral.painel', NULL, 'o painel de TV (DEC-219, DEC-281): a leitura dos totais e a entrada da TV', false, false, NULL, 7)
 ON CONFLICT (nome) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS ml.painel_codigos (
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS ml.painel_codigos (
 );
 COMMENT ON TABLE  ml.painel_codigos IS 'Cada código de entrada da TV (DEC-282): 6 dígitos ao WhatsApp do Jean, 10 minutos, uma vez, até 5 erros.';
 COMMENT ON COLUMN ml.painel_codigos.id IS 'O número do pedido.';
-COMMENT ON COLUMN ml.painel_codigos.hash IS 'O SHA-256 do código; o código nunca fica no banco.';
+COMMENT ON COLUMN ml.painel_codigos.hash IS 'O SHA-256 do código, sem o código em texto. Com 6 dígitos, o SHA-256 não esconde o código de quem lê o banco: o que protege são os 10 minutos, o uso único e os 5 erros.';
 COMMENT ON COLUMN ml.painel_codigos.erros IS 'Quantas vezes erraram este código; no 5º, ele é anulado.';
 COMMENT ON COLUMN ml.painel_codigos.criado_em IS 'Quando foi pedido (conta os limites: 1 por minuto, 3 por hora, 10 por dia).';
 COMMENT ON COLUMN ml.painel_codigos.vence_em IS 'Quando vence (10 minutos).';
@@ -68,7 +68,7 @@ COMMENT ON COLUMN ml.painel_sessoes.criada_em IS 'Quando começou.';
 COMMENT ON COLUMN ml.painel_sessoes.vence_em IS 'Quando vence (12 horas).';
 COMMENT ON COLUMN ml.painel_sessoes.encerrada_em IS 'Quando foi encerrada (uma renovação ou outra entrada).';
 
--- 32 bytes sorteados, em hexadecimal (o gen_random_uuid usa o sorteio forte do Postgres).
+-- Dois uuid sorteados (244 bits ao acaso), em hexadecimal (o gen_random_uuid usa o sorteio forte do Postgres).
 CREATE OR REPLACE FUNCTION ml.painel_sortear()
 RETURNS text
 LANGUAGE sql VOLATILE
@@ -76,7 +76,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT encode(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid()), 'hex');
 $fn$;
-COMMENT ON FUNCTION ml.painel_sortear() IS 'A sessão e a lembrança da TV: 32 bytes sorteados (DEC-282).';
+COMMENT ON FUNCTION ml.painel_sortear() IS 'A sessão e a lembrança da TV: dois uuid sorteados, 244 bits ao acaso (DEC-282).';
 REVOKE ALL ON FUNCTION ml.painel_sortear() FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.painel_sha(p text)
@@ -167,7 +167,8 @@ DECLARE
   v_n integer;
   v_codigo text;
 BEGIN
-  IF NOT ml.touch_point_ligado('geral.painel') THEN
+  -- Só o geral.painel ligado e construído: o "parar tudo" não apaga a TV, que só mostra (e mostra a empresa parada).
+  IF NOT COALESCE((SELECT t.ligado AND t.construido FROM ml.touch_points t WHERE t.nome = 'geral.painel'), false) THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'desligado');
   END IF;
   IF p_acao NOT IN ('codigo', 'entrar', 'renovar', 'ler') THEN
@@ -178,11 +179,13 @@ BEGIN
   END IF;
   -- Um pedido por vez: os limites e o "um aparelho por vez" não correm em paralelo.
   PERFORM pg_advisory_xact_lock(hashtext('ml.painel'));
-  -- A limpeza: o que venceu há mais de um dia sai.
-  DELETE FROM ml.painel_codigos WHERE criado_em < now() - interval '1 day';
-  DELETE FROM ml.painel_aparelhos WHERE COALESCE(encerrado_em, vence_em) < now() - interval '1 day'
-    OR usado_em < now() - interval '31 days';
-  DELETE FROM ml.painel_sessoes WHERE COALESCE(encerrada_em, vence_em) < now() - interval '1 day';
+  -- A limpeza, fora da leitura (que não grava nada): o que venceu há mais de um dia sai.
+  IF p_acao <> 'ler' THEN
+    DELETE FROM ml.painel_codigos WHERE criado_em < now() - interval '1 day';
+    DELETE FROM ml.painel_aparelhos WHERE COALESCE(encerrado_em, vence_em) < now() - interval '1 day'
+      OR usado_em < now() - interval '31 days';
+    DELETE FROM ml.painel_sessoes WHERE COALESCE(encerrada_em, vence_em) < now() - interval '1 day';
+  END IF;
 
   IF p_acao = 'codigo' THEN
     SELECT count(*) INTO v_n FROM ml.painel_codigos WHERE criado_em > now() - interval '1 minute';

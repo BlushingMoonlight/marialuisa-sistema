@@ -82,6 +82,8 @@ flowchart TD
 - **No navegador**, a sessão e a lembrança ficam no armazenamento da própria página do notebook. O caminho do 84 fica
   guardado (DEC-071); a origem que o n8n aceita (só o endereço do `marialuisa-painel`) entra no PR da página, com o
   endereço certo.
+- **O "parar tudo"** não apaga a TV: ela só mostra, e mostra a empresa parada. Se a rede cair por mais de 2 minutos
+  bem na renovação, a TV pede código de novo (o preço de a lembrança copiada não valer).
 - **Sem o `geral.painel` ligado**, tudo responde "desligado" e nada sai do banco (o touch point nasce "a construir" e
   liga pelo comando 81 depois do PR da página).
 
@@ -92,7 +94,7 @@ flowchart TD
 | pedir o código | o pedido da página | o código no WhatsApp do Jean (pelo 25); a página recebe só "ok" | o touch point, os limites | `ml.painel_codigos` (só o SHA-256) |
 | entrar | o código | a sessão e a lembrança (só na resposta) | `ml.painel_codigos` | `ml.painel_sessoes`, `ml.painel_aparelhos` (só o SHA-256) |
 | renovar | a lembrança | a sessão nova e a lembrança nova | `ml.painel_aparelhos` | `ml.painel_sessoes`, `ml.painel_aparelhos` |
-| ler | a sessão | os números da seção 3 | `ml.totais_do_painel()`, a cerca, as frentes, os lotes, os planos, o diário, o gasto | nada |
+| ler | a sessão | os números da seção 3 | `ml.totais_do_painel()`, a cerca, as frentes, os lotes, os planos, o diário, o gasto | nada (a limpeza do que venceu fica nos outros passos) |
 
 O usuário do banco do painel é o `ml_painel`, que só executa a porta do painel e a função dos totais (trava 70); ele não
 lê tabela nenhuma, e a entrada grava só nas 3 tabelas do painel (trava 94).

@@ -21,6 +21,8 @@ fluxo da DEC-281 (`docs/fluxo/painel.md`), nas travas 70 e 94.
 - **Os números** (`ml.painel_numeros`, trava 70): o que espera o Jean (as conversas escaladas, os lotes, o plano a
   decidir, as frentes freadas), a cerca e os 6 papéis (hoje e a última hora), os 4 números de cada negócio e a verba
   em reais inteiros. Nada que não seja número, menos a hora, o estado da cerca e o nome curto da marca.
+- **O "parar tudo" não apaga a TV:** a porta olha só o `geral.painel` ligado e construído, porque a TV só mostra (e
+  mostra a empresa parada). A leitura não grava nada; a limpeza do que venceu fica nos outros passos.
 - **Desligado** até a página: o `geral.painel` entra "a construir" e só liga pelo 81 depois do PR da página (Q-133).
   Até lá, o 84 entra com a credencial do banco de sempre, só com a porta (o teste confere); o PR da página troca para
   o usuário `ml_painel`, que executa só a porta e os totais, e diz a origem aceita.
