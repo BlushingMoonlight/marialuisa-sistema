@@ -8,8 +8,10 @@ name: Conferir se o n8n está no ar
 # vermelha por um instante; se a rodada seguinte ficar verde, foi isso.
 # Por que essa frequência (DEC-269, ADR 0016): cada rodada leva uns 10 segundos, mas o GitHub cobra 1 minuto; eram 840
 # minutos por mês, e agora são uns 310. A rodada das 7h avisa antes de ela começar, às 8h. O risco que cresce: no
-# horário dela, uma queda é vista em até 1 hora (antes, meia hora); à noite e no domingo, só na rodada seguinte. Quem
-# escreve à noite recebe a resposta quando o n8n volta, e o 22 avisa o Jean da queda, com o começo e o fim, quando volta.
+# horário dela, uma queda é vista em até 1 hora (antes, meia hora); à noite, em até umas 12 horas (das 19h40 às 7h40) e,
+# no fim de semana, em até umas 43 horas (do sábado às 12h40 à segunda às 7h40); e o GitHub às vezes pula uma rodada.
+# Quem escrever com o n8n fora pode não ter a mensagem recebida; o 22 avisa o Jean da queda, com o começo e o fim, só
+# quando volta (DEC-172).
 on:
   schedule:
     # Segunda a sexta, das 7h às 19h de Brasília (10h a 22h UTC); sábado, das 7h às 12h (10h a 15h UTC).

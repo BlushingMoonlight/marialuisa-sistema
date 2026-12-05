@@ -20,9 +20,10 @@ execuções de 02 a 05/12.
 - **Todo job tem limite de tempo** (de 5 a 20 minutos): um job travado custa no máximo isso, não as 6 horas do GitHub.
 - **O vigia** roda de 2 em 2 horas, das 7h às 21h, todos os dias (antes, de hora em hora, dia e noite). **O "no ar"** roda
   de hora em hora, das 7h às 19h de segunda a sexta e das 7h às 12h no sábado, o horário dela e a hora antes (antes, de
-  meia em meia hora, das 7h às 21h, todos os dias). O motivo e o risco estão no topo de cada Action.
+  meia em meia hora, das 7h às 21h, todos os dias). O motivo e o risco estão no topo de cada Action. Substitui em
+  parte a DEC-054 (a frequência do vigia) e a DEC-172 (a do "no ar"), que ficam marcadas.
 - **Os testes completos do dia** (a Action nova "Testes completos do dia"): às 6h20, depois da cópia, na `main`, só
-  quando houve Merge nas últimas 24 horas, rodam tudo, sem os filtros de caminho. A falha abre uma Issue aqui (ou comenta
+  quando houve Merge desde a última rodada verde, rodam tudo, sem os filtros de caminho. A falha abre uma Issue aqui (ou comenta
   na que está aberta), e o orquestrador lê.
 - **A cópia diária** fica como estava.
 - O teste `testes/n8n/actions.mjs` confere essas regras em todas as Actions.
@@ -1834,7 +1835,7 @@ continua de 9 segundos.
   minutos ou mais, o Jean recebe pelo 30 o aviso `fora_do_ar`, com o começo e o fim em Brasília, dizendo que nada
   saiu, que quem escreveu pode não ter chegado, e que a fila voltou a sair, uma de cada vez, espaçada como sempre.
 - **Uma conferência de fora:** a Action "Conferir se o n8n está no ar" (`scripts/conferir_no_ar.mjs`), de meia em
-  meia hora das 7h às 21h, lê o `/healthz/readiness` do n8n, a lista de workflows e se o 20, o 21 e o 22 estão
+  meia hora das 7h às 21h (a frequência: substituída pela DEC-269), lê o `/healthz/readiness` do n8n, a lista de workflows e se o 20, o 21 e o 22 estão
   ligados; se não, fica vermelha, e o GitHub manda e-mail ao Jean. Só lê. **Risco aceito:** o agendamento do GitHub
   atrasa e às vezes pula (em 02 e 03/12, o vigia de hora em hora rodou uma vez pelo agendamento, e a cópia das 6h
   rodou às 7h52); é um aviso a mais, não um relógio. O aviso de dentro (o do 22) chega sempre, mas só na volta.
@@ -4273,7 +4274,7 @@ o 18, num conector próprio (DEC-066), com 4 ferramentas (DEC-150).**
 com a escrita desligada (DEC-057, DEC-059):** pega a mudança pela tela do n8n e o dia em que a escrita for religada. Desligar
 sozinho o workflow perigoso foi aprovado pelo Jean (DEC-068).
 
-- Uma Action "Vigiar o n8n", de hora em hora, com a mesma `N8N_API_KEY` do "Publicar", lê os workflows vivos e roda
+- Uma Action "Vigiar o n8n", de hora em hora (a frequência: substituída pela DEC-269), com a mesma `N8N_API_KEY` do "Publicar", lê os workflows vivos e roda
   neles as regras do `conferir_n8n.mjs`.
 - **Ela só desliga** (despublica) workflow, nunca cria nem muda: é a exceção declarada ao "git é a única via de
   escrita" (ADR 0003), no sentido de parar o que é perigoso. Desliga na hora o workflow **novo, ou cuja versão viva

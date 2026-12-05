@@ -1,11 +1,13 @@
 name: Testes completos do dia
 
-# Uma vez por dia, às 6h20 de Brasília, depois da cópia diária das 6h, na main, só quando houve Merge nas últimas 24
-# horas (ADR 0016, DEC-269): roda tudo o que os PRs rodam, sem os filtros de caminho (o verificar.mjs, o conferir_n8n.mjs,
+# Uma vez por dia, às 6h20 de Brasília, normalmente depois da cópia diária das 6h, na main, só quando houve Merge desde
+# a última rodada verde (ADR 0016, DEC-269): roda tudo o que os PRs rodam, sem os filtros de caminho (o verificar.mjs, o conferir_n8n.mjs,
 # as regras dos conjuntos de teste, todos os testes de testes/n8n/ e os testes do banco). Pega o teste que um PR deixou
 # de rodar porque mexeu fora do paths. Se algo falhar, abre uma Issue neste repositório (ou comenta na que já está
 # aberta), que o orquestrador lê, e fica vermelha. Sem Merge no dia, para logo no começo. Nunca toca no n8n nem no banco
 # de verdade; o "Run workflow" roda sempre.
+# Por que essa frequência: uma vez por dia junta todos os Merges do dia numa rodada só, e um dia sem Merge custa uma
+# rodada curta, que para no primeiro passo.
 on:
   schedule:
     - cron: '20 9 * * *'
@@ -41,14 +43,21 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Ver se houve Merge nas últimas 24 horas (sem contar a cópia)
+      - name: Ver se houve Merge desde a última rodada verde (sem contar a cópia)
         id: houve
         env:
           EVENTO: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           if [ "$EVENTO" = "workflow_dispatch" ]; then echo "rodar=sim" >> "$GITHUB_OUTPUT"; exit 0; fi
-          n=$(git log --first-parent --since='24 hours ago' --format='%an|%s' HEAD | grep -cv '^ml-backup|\[backup\]' || true)
-          echo "Commits na main nas últimas 24 horas, sem a cópia: $n"
+          # Desde o commit da última rodada verde: o agendamento do GitHub atrasa e pula, e uma janela fixa de 24 horas
+          # deixaria Merge sem teste. Sem rodada verde (ou com o commit que sumiu), as últimas 30 horas.
+          ultimo=$(gh api "repos/$REPO/actions/workflows/testes-do-dia.yml/runs?status=success&branch=main&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+          if [ -n "$ultimo" ] && git cat-file -e "$ultimo^{commit}" 2>/dev/null; then desde="$ultimo..HEAD"; else desde="--since=30.hours.ago HEAD"; fi
+          # O toque em .github/backup-agora (o pedido de cópia nova) também não conta.
+          n=$(git log --first-parent --format='%an|%s' $desde -- . ':!.github/backup-agora' | grep -cv '^ml-backup|\[backup\]' || true)
+          echo "Commits na main desde a última rodada verde ($desde), sem a cópia: $n"
           if [ "$n" -gt 0 ]; then echo "rodar=sim" >> "$GITHUB_OUTPUT"; else echo "rodar=nao" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v5
         if: ${{ steps.houve.outputs.rodar == 'sim' }}
