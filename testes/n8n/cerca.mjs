@@ -27,6 +27,11 @@ caso('o 74: no MCP, o pedido só com o que o banco confere, e a regra no banco',
   assert.deepEqual(p.cerca.janela, { inicio: '09:00', fim: '18:00', dias: [1, 2] });
   assert.deepEqual(Object.keys(p.cerca.aberturas), ['rxsync']);
   assert.equal(p.cerca.verba_mes, '100');
+  assert.equal(p.cerca.regiao, undefined);
+  // A região no lugar das cidades (DEC-304): as frentes vão vazias, e o banco confere a região.
+  const pr = pedir({ acao: 'ligar', cerca: { regiao: 'Brasil', verba_mes: 40, teto_dia: 3, aberturas: { rxsync: ['Oi?'] } } });
+  assert.equal(pr.cerca.regiao, 'Brasil');
+  assert.deepEqual(pr.cerca.frentes, []);
   assert.deepEqual(pedir({ acao: 'retomar_frente', frente: 3 }), { acao: 'retomar_frente', frente: '3' });
   assert.deepEqual(pedir({ acao: 'mudar_verba_meta', verba_mes: 80, amostra_minima: '' }), { acao: 'mudar_verba_meta', verba_mes: '80' });
   assert.deepEqual(pedir({ acao: 'mudar_verba_meta', frente: 3, amostra_minima: 80, nicho: 'sai' }),

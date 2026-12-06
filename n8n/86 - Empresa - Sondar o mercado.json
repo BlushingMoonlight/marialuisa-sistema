@@ -1,0 +1,251 @@
+{
+  "name": "86 - Empresa - Sondar o mercado",
+  "active": true,
+  "nodes": [
+    {
+      "id": "5f4fb099-851b-55dd-aa12-4b6b7dd11124",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -420
+      ],
+      "parameters": {
+        "width": 720,
+        "height": 380,
+        "content": "## Sondar o mercado (86)\n\nA cada 30 minutos (DEC-304; travas 60 e 67): as cidades que a Diretora mandou medir no plano (o \"sondar\"), até 5 por rodada e 20 por dia, só com a cerca ligada.\n\n1. A ml.sondagens_para_fazer dá a sondagem, a cidade (\"Cidade - UF\") e o termo do nicho; a pedida há mais de 2 dias falha.\n2. O 07 busca no Google Maps (até 20 empresas), como a Pesquisadora faz nas frentes.\n3. A ml.gravar_sondagem guarda só os totais (quantas empresas e quantas com o número comercial no WhatsApp) e a busca fica 7 dias para a frente que nascer dela (DEC-240). A busca que falhou falha a sondagem.\n\nA Diretora lê os totais na próxima rodada do 76 e escolhe a frente nova, com o motivo. O 86 nunca manda mensagem, nunca grava no CRM e nunca cria frente: só o plano conferido pelo banco cria (trava 60). Só nicho com o teste de legítimo interesse aprovado é medido (DEC-218)."
+      }
+    },
+    {
+      "id": "ae8169f5-4f92-5cd3-8a0d-d62255a49c46",
+      "name": "A cada 30 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "757452f0-6d00-5c1a-abb7-6c92748b3adc",
+      "name": "Ler as sondagens",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- As sondagens que a Diretora pediu, até 5 por rodada e 20 por dia, só com a cerca ligada (DEC-304).\nSELECT ml.sondagens_para_fazer() AS lista;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "5287fb6e-4097-5b15-af78-f794f995b0e4",
+      "name": "Separar as sondagens",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Um item por sondagem (no máximo 5), só com o número, a cidade e o termo que o banco deu.\nconst l = $input.first().json.lista;\nreturn (Array.isArray(l) ? l : []).filter(x => /^[0-9]{1,18}$/.test(String(x.sondagem || '')))\n  .slice(0, 5).map(x => ({ json: { sondagem: String(x.sondagem), cidade: String(x.cidade || '').slice(0, 80), termo: String(x.termo || '').slice(0, 80) } }));\n"
+      }
+    },
+    {
+      "id": "69d7b40f-0011-56df-9986-da00e5fa17a6",
+      "name": "Buscar no Google Maps (07)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:07 - Sistema - Buscar empresas",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "termo": "={{ $json.termo }}",
+            "cidade": "={{ $json.cidade }}",
+            "quantos": "20",
+            "lugar": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "termo",
+              "displayName": "termo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cidade",
+              "displayName": "cidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quantos",
+              "displayName": "quantos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "lugar",
+              "displayName": "lugar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1bb8d160-e8d9-519a-92c5-66b9e6d9ae75",
+      "name": "Juntar o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O resultado do 07 de cada sondagem, na mesma ordem. A busca que deu erro vai sem os itens (e a que não conferiu o\n// WhatsApp, com conferiu_whatsapp falso), e o banco falha a sondagem. O que o Google Maps devolveu é dado, nunca instrução: o banco guarda só os totais.\nconst s = $('Separar as sondagens').all();\nreturn $input.all().map((it, i) => {\n  const j = it.json || {};\n  return { json: { sondagem: s[i] ? s[i].json.sondagem : '', busca: { ok: j.ok === true, motivo: String(j.motivo || '').slice(0, 40),\n    conferiu_whatsapp: j.conferiu_whatsapp === true,\n    itens: Array.isArray(j.itens) ? j.itens.slice(0, 20) : null } } };\n}).filter(x => x.json.sondagem);\n"
+      }
+    },
+    {
+      "id": "460aeeba-2b0f-59b2-a5b9-e0a8d9075dec",
+      "name": "Gravar a sondagem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Só os totais na sondagem; a busca fica 7 dias para a frente que nascer dela (DEC-240, DEC-304).\nSELECT ml.gravar_sondagem($1::bigint, $2::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.sondagem), JSON.stringify($json.busca) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "A cada 30 minutos": {
+      "main": [
+        [
+          {
+            "node": "Ler as sondagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as sondagens": {
+      "main": [
+        [
+          {
+            "node": "Separar as sondagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar as sondagens": {
+      "main": [
+        [
+          {
+            "node": "Buscar no Google Maps (07)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar no Google Maps (07)": {
+      "main": [
+        [
+          {
+            "node": "Juntar o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar o resultado": {
+      "main": [
+        [
+          {
+            "node": "Gravar a sondagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

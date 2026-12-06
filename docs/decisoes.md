@@ -4,7 +4,46 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-304**.
+Próximo número livre: **DEC-306**.
+
+## DEC-305 — O plano da Diretora vale na hora, desde a primeira semana, e o Jean só veta
+
+06/12/2026. Decisão do Jean: a empresa decide tudo, e ele não quer fazer nada além de ligar. **Substitui a DEC-209**
+(as 4 primeiras semanas como proposta) e o "aprova o plano" das DEC-243 e DEC-288 nessa parte; travado (trava 67).
+- **O plano vale assim que o banco confere com a cerca** (trava 60), em qualquer semana, e a meta que a Diretora propõe
+  (a amostra mínima e os resultados, DEC-222) vale junto, para a cerca e para cada frente, marcada como dela (DEC-288),
+  menos na frente em que o Jean pôs a meta, que fica como ele pôs.
+- **O Jean fica sabendo pelo WhatsApp, só como aviso** (DEC-301): o número do plano e, quando houver, quantas frentes
+  novas ela escolheu, quantas cidades mandou medir e quantos nichos novos sugeriu. O texto fica na "Ler estado".
+- **O "veta o plano N" continua**, a qualquer hora (o 77): sem plano valendo, nenhum lote novo sai até o próximo. O
+  plano vetado leva junto o que criou: as frentes novas dele saem e não voltam pela Diretora por 30 dias, e as
+  sondagens dele que ainda esperam não são feitas. O "aprova o plano" fica no 77 só para a proposta de antes desta
+  decisão; o `sql/107` passa a que havia para valendo.
+- **Ficam com o Jean, sem mudança:** a verba do mês e o teto do dia (só ele muda, pelo "mudar verba e meta"), a
+  aprovação no app ao ligar a cerca (ADR 0009), os freios, o "parar tudo", as travas e os limites fixos. A Revisora
+  continua conferindo toda mensagem antes de sair.
+
+## DEC-304 — A cerca aceita uma região, e a Diretora escolhe as cidades e os nichos dentro dela
+
+06/12/2026. Decisão do Jean: a empresa decide onde trabalhar. **Ajusta a DEC-210** (a cerca com os nichos e as
+cidades) e a DEC-243; travado (trava 67).
+- **A região no lugar da cidade:** "Brasil" ou a sigla de um estado; a primeira é "Brasil" (a AVX atende o Brasil
+  inteiro, DEC-265). Com a região, a cerca leva a verba, o teto do dia, a janela e as aberturas de cada negócio, e as
+  frentes do Jean ficam opcionais. Sem região, tudo fica como antes (só as frentes do Jean).
+- **A Diretora mede antes de escolher:** no plano, ela pede até 5 sondagens, cada uma com o nicho, a cidade, o estado e
+  o motivo. O workflow 86 faz a busca pela Pesquisadora (o 07, no Google Maps, até 20 empresas, até 20 sondagens por
+  dia) e guarda só os totais: quantas empresas do estado pedido (pelo endereço do Maps) e quantas com o número
+  comercial no WhatsApp. Sem a conferência do WhatsApp, a sondagem falha e pode ser pedida de novo. A busca fica 7 dias
+  para a frente que nascer dela (DEC-240). A fonte de cada escolha é essa sondagem, com a data. A sondagem que espera
+  mais de 2 dias, ou que saiu da cerca, não é feita.
+- **A frente nova** (até 3 por plano e 10 no total) só sai de uma sondagem feita nos últimos 30 dias, dentro da região,
+  de um negócio da cerca, com pelo menos 5 empresas com WhatsApp, e leva o motivo e o número da sondagem no plano e na
+  frente. O banco recusa o plano inteiro fora disso (trava 60). Com a região menor ou sem região, as frentes dela fora
+  saem no próximo "bora trabalhar".
+- **Só nicho com o teste de legítimo interesse aprovado** (DEC-218) vira sondagem ou frente. O nicho novo que ela achar
+  bom vai no plano como "nichos novos", com o motivo, e chega ao Jean no aviso como pergunta: só entra com o teste dele.
+- **A Diretora pode escrever sem frente nenhuma** (é ela quem escolhe) e de novo 1 hora depois que as sondagens dela
+  terminam, até 6 pedidos por semana.
 
 ## DEC-303 — O "só testar": o conjunto de testes de um papel no modelo que ele já usa, sem trocar
 
@@ -2207,7 +2246,7 @@ comando pede a aprovação do Jean" do ADR 0009 (o orquestrador muda o ADR no PR
 - Os comandos novos (pausar e retomar o "bora trabalhar", entre outros) entram na lista fechada pelo ADR 0009, antes
   do PR 7 da ordem. Trava 60.
 
-## DEC-209 — As 4 primeiras semanas: o plano é só proposta
+## DEC-209 — As 4 primeiras semanas: o plano é só proposta (substituída pela DEC-305)
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 5). Nas 4 primeiras semanas, o plano da Diretora vai
 ao Jean pela Maria e só roda com o "pode" dele. Depois, roda sozinho, e o Jean só veta. Nessas semanas, a Diretora
