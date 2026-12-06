@@ -88,7 +88,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | construído e desligado (DEC-273, Q-132) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
-| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | pronto no código e desligado, marcado como a construir no banco (DEC-279): liga quando existirem o endereço e a chave de cada negócio |
+| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | pronto no código e desligado, marcado como a construir no banco (DEC-279); a AVX e o RXSync prontos na lista `a_ligar` (DEC-297): ligam depois da chave e da credencial do Jean e do PR "as credenciais" |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, ligado no banco, mas a construir: nada o confere ainda |
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
@@ -510,7 +510,8 @@ mensagem leva dado de paciente (trava 84). Os e-mails que o RXSync já manda con
 do Jean, e a Maria não escreve valor, prazo nem condição fora dele (trava 85). A cobrança de mais de 24 horas na fila
 sai sem ser enviada nem reescrita, e o Jean é avisado (DEC-277).
 
-Do lado da Maria (DEC-266): cada caso entra pela API com `contato: "dono"` e vira um caso na tabela da retomada; o 61
+Do lado da Maria (DEC-266, DEC-297): cada caso entra pela API com o canal `cliente` (ou `contato: "dono"`), com a etapa e
+o plano pela lista fixa, e vira um caso na tabela da retomada; o 61
 manda o aviso ao 30 e o contato ao 21, que lê o `manuais/clientes_rxsync.md`; a cobrança sai do texto do arquivo
 oficial, sem a IA. Cada caso só sai com o touch point dele e o `rxsync.conhecimento` ligados.
 
@@ -838,12 +839,25 @@ como o `pessoa.esquecer`, que está sempre ligado.
   conteúdo; 401 `{"erro":"chave"}`; 403 `{"erro":"tipo_nao_permitido"}` para outro tipo; 400
   `{"erro":"campo","campo":"…"}` para campo faltando ou a mais; 429 `{"erro":"limite","tente_depois_min":1}`.
 
-**Para ligar cada negócio** (o orquestrador, quando o webhook do negócio existir): um PR no repositório do negócio com o
-webhook e o SHA-256 da chave; e um PR aqui com o host do n8n do negócio em `scripts/hosts_permitidos.json`, a
-credencial da chave em `scripts/credenciais.json` (pelo nome e pelo id, nunca o valor), a linha em
-`scripts/saida_destinos.json`, o 94 gravado por `node scripts/saida_negocio.mjs --gravar` e um SQL que marca o
-`<marca>.saida` como construído. O valor da chave vai do Jean à credencial do n8n dela e ao n8n do negócio, nunca pelo
-chat nem pelo repositório.
+**As duas saídas** (DEC-297) estão prontas e desligadas, na lista `a_ligar` do `scripts/saida_destinos.json`: a AVX
+(o workflow 12 de lá, `avxautomacao-sistema#83`) e o RXSync (o workflow 46 de lá, `rxsync-sistema#381`), as duas em
+`POST /webhook/maria/saida` no n8n do negócio, com a chave no cabeçalho `x-ml-chave`. O negócio sem a chave configurada
+responde 401 (a AVX) ou 503 (o RXSync), e a Maria reenvia; o 94 espera até 30 segundos pela resposta.
+
+**Para ligar cada negócio** (o detalhe; a lista é a saas-standards#2). O valor da chave vai do Jean à credencial do n8n
+dela e ao banco do negócio, nunca pelo chat nem pelo repositório:
+
+1. **A chave, no banco do negócio.** Na AVX, no terminal do Postgres da AVX, um comando só, que gera a chave, guarda só
+   o SHA-256 dela na `avx.maria_config` e mostra a chave uma vez:
+   `WITH k AS (SELECT encode(sha256((gen_random_uuid()::text || gen_random_uuid()::text)::bytea), 'hex') AS v) UPDATE avx.maria_config SET valor = encode(sha256(convert_to(k.v, 'UTF8')), 'hex') FROM k WHERE nome = 'chave_maria_sha256' RETURNING k.v;`
+   No RXSync, no terminal do Postgres do RXSync: `SELECT rx_maria_saida_chave_nova();` (mostra a chave uma vez).
+2. **A credencial, no n8n dela** (Credentials › Add credential › "Header Auth"): o nome exato "Saída para a AVX
+   (x-ml-chave)" ou "Saída para o RXSync (x-ml-chave)", o Name `x-ml-chave` e o Value com a chave do passo 1. A
+   chave não fica guardada em nenhum outro lugar.
+3. **O aviso ao orquestrador** de que a credencial existe. Ele lê o id (só o id) pelo conector e abre o PR "as
+   credenciais": a linha passa de `a_ligar` para `destinos`, o host entra em `scripts/hosts_permitidos.json`, o 94 é
+   gravado e um SQL marca o `<marca>.saida` como construído.
+4. **Depois do Merge**, o Jean manda "liga avx.saida" (ou "liga rxsync.saida") pelo WhatsApp e responde "pode".
 
 Mensagens do Jean: nenhuma no caminho. Ele liga o touch point da marca pelo painel depois do PR que liga.
 

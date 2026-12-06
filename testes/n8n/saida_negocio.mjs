@@ -5,7 +5,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/saida_negocio.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
 import os from 'node:os'; import path from 'node:path';
-import { montar, destinos, conferirDestino, texto, ARQUIVO, CAMINHO } from '../../scripts/saida_negocio.mjs';
+import { montar, destinos, aLigar, conferirDestino, conferirALigar, texto, ARQUIVO, CAMINHO } from '../../scripts/saida_negocio.mjs';
 import { perigos } from '../../scripts/regras_n8n.mjs';
 
 let n = 0;
@@ -32,6 +32,18 @@ caso('o destino: marca conhecida, host simples e a credencial pelo nome e pelo i
   assert.throws(() => montar([RX, RX]), /repetida/);
 });
 
+caso('a ligar (DEC-297): a AVX e o RXSync com o host e o nome da credencial, sem id, fora do 94', () => {
+  const l = aLigar();
+  assert.deepEqual(l.map(x => x.marca).sort(), ['avx', 'rxsync']);
+  for (const x of l) assert.deepEqual(conferirALigar(x, destinos()), [], x.marca);
+  assert.deepEqual(l.map(x => x.credencial_nome).sort(), ['Saída para a AVX (x-ml-chave)', 'Saída para o RXSync (x-ml-chave)']);
+  const um = l[0];
+  assert.ok(conferirALigar({ ...um, id: 'AAAAAAAAAAAAAAAA' }, []).length, 'com id fica em a_ligar');
+  assert.ok(conferirALigar(um, [{ marca: um.marca }]).length, 'em destinos e em a_ligar');
+  assert.ok(conferirALigar({ ...um, credencial_nome: 'Outra' }, []).length, 'outro nome');
+  assert.ok(conferirALigar({ ...um, host: 'x.invalid/outro' }, []).length, 'host com caminho');
+});
+
 const w = montar([RX, AVX]);
 const no = nome => { const x = w.nodes.find(y => y.name === nome); assert.ok(x, 'sem o nó ' + nome); return x; };
 
@@ -53,6 +65,7 @@ caso('o envio: POST ao endereço fixo, a credencial do negócio, o envelope do b
     assert.deepEqual(a.credentials, { httpHeaderAuth: { id: d.credencial.id, name: d.credencial.name } });
     assert.equal(a.parameters.jsonBody, '={{ JSON.stringify($json.corpo) }}');
     assert.deepEqual(a.parameters.options.response.response, { fullResponse: true, neverError: true });
+    assert.equal(a.parameters.options.timeout, 30000, 'espera até 30 s');
     assert.equal(a.onError, 'continueRegularOutput');
     assert.match(no(`Ler a saída (${r})`).parameters.query, new RegExp(`ml\\.saidas_a_enviar\\('${d.marca}', 20\\)`));
   }

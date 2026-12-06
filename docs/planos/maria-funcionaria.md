@@ -247,7 +247,7 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção | construído e desligado (DEC-273, Q-132) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
-| `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | a mensagem, construída e desligada (DEC-274); a saída, pronta no código e desligada, marcada como a construir no banco (DEC-279): liga quando existirem o endereço e a chave de cada negócio |
+| `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | a mensagem, construída e desligada (DEC-274); a saída, pronta no código e desligada, marcada como a construir no banco (DEC-279), com a AVX e o RXSync prontos na lista `a_ligar` (DEC-297): liga depois da chave e da credencial de cada negócio |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, ligado no banco, mas a construir: nada o confere ainda |
 
 **Como o mercado faz.** Liberação por interruptor, com um nome estável por função e o caminho de volta simples (Martin

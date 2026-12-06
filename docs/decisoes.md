@@ -4,7 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-296**.
+Próximo número livre: **DEC-298**.
+
+## DEC-297 — As saídas da AVX e do RXSync prontas, e os avisos das clínicas como o RXSync manda
+
+06/12/2026. Pedido do orquestrador, depois do `avxautomacao-sistema#83` e do `rxsync-sistema#381` e `#382`. **Completa a
+DEC-279 e a DEC-266.**
+
+- **As duas saídas ficam prontas e desligadas** em `scripts/saida_destinos.json`, na lista `a_ligar`: a AVX
+  (`avx-n8nwithpostgres-dbf537-187-127-49-110.sslip.io`, credencial "Saída para a AVX (x-ml-chave)") e o RXSync
+  (`rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io`, credencial "Saída para o RXSync (x-ml-chave)"), as duas
+  em `POST /webhook/maria/saida`, cabeçalho `x-ml-chave`. A linha só passa para `destinos` (e o 94 só é gravado)
+  no PR que traz o id da credencial, depois que o Jean a cria; o `saida_negocio.mjs --conferir` cobra a lista;
+- **o 94 espera até 30 segundos** pela resposta do negócio (antes, 15): o workflow do negócio confere a chave e grava
+  no banco dele, e a resposta que não chega é um erro que reenvia, nunca uma entrega;
+- **a AVX acha a pessoa pela `ref_externa`**, como o RXSync; o `telefone_hmac` vai só para conferir que dois avisos são
+  da mesma pessoa (seção 3.16 do `docs/fluxo/negocios.md`);
+- **os avisos das clínicas entram como o RXSync manda** (o `rx_maria_evento_cliente` do `sql/135` de lá, conferido
+  campo a campo no `testes/banco/107`): o RXSync não manda o `dados.contato`, porque só põe no aviso o WhatsApp do
+  responsável pela conta (nunca o da assistente), com o canal `cliente`; esse canal vale como o dono, e o `contato`
+  com outro valor continua fechando a porta (trava 84). A etapa ("Em teste") e o plano ("Gestão") eram jogados fora
+  sem erro; agora passam por uma lista fixa e viram `em_teste`, `gestao` e as outras palavras da lista, e o que não
+  está nela continua fora (`sql/102`).
 
 ## DEC-295 — O painel de TV: o protótipo 5, com mais respiro, um 3D mais vivo e a sala de controle de bom gosto
 
