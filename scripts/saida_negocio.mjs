@@ -19,9 +19,14 @@ export const CAMINHO = '/webhook/maria/saida';
 const ROTULO = { rxsync: 'RXSync', avx: 'AVX' };
 
 // O id fixo de cada nó, do nome: gerar de novo dá o mesmo arquivo.
+// O id que, por acaso, parece um telefone (o verificar.mjs recusa) é sorteado de novo, com outro sal: sempre o mesmo.
+const PARECE_TELEFONE = /(?<![\d/])(?:\+?55[\s.-]?)?\(?[1-9]\d\)?[\s.-]?9?[2-9]\d{3}[\s.-]?\d{4}(?![\d/])/;
 const idDe = nome => {
-  const h = crypto.createHash('sha256').update('94/' + nome).digest('hex');
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+  for (let sal = 0; ; sal++) {
+    const h = crypto.createHash('sha256').update('94/' + nome + (sal ? '/' + sal : '')).digest('hex');
+    const id = `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+    if (!PARECE_TELEFONE.test(id)) return id;
+  }
 };
 
 // Confere um destino: a marca conhecida, o host só com letras, números, pontos e hífens, a credencial com nome e id.

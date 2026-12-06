@@ -4,7 +4,23 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-298**.
+Próximo número livre: **DEC-299**.
+
+## DEC-298 — As credenciais do painel e das saídas: o painel, a AVX e o RXSync construídos e desligados
+
+06/12/2026. Pedido do orquestrador, depois de o Jean criar as três credenciais no n8n dela (conferidas pelo conector,
+só leitura). **Completa a DEC-296 e a DEC-297.**
+
+- **O 84 entra no banco como o `ml_painel`**, pela credencial "Banco da Maria Luísa (painel)" (id `2Qd6m77Bz0e2KvwO`),
+  que só executa a porta do painel e os totais (trava 70). O `regras_n8n.mjs` recusa o 84 com outra credencial de
+  banco e essa credencial em outro workflow;
+- **o 94 avisa a AVX e o RXSync**, cada um com a sua credencial "Header Auth" `x-ml-chave` ("Saída para a AVX
+  (x-ml-chave)", id `JTpK3eFkA9Sza2E9`; "Saída para o RXSync (x-ml-chave)", id `Q2sD8W1mz44MKY4O`), no
+  `POST /webhook/maria/saida` de cada um; os dois hosts entram em `scripts/hosts_permitidos.json` e a lista `a_ligar`
+  fica vazia;
+- **o `geral.painel`, o `avx.saida` e o `rxsync.saida` ficam construídos e desligados** (`sql/103`, teste 108). Cada um
+  liga só pelo comando do Jean, com o "pode", nesta ordem: o painel, a AVX e o RXSync (o que conferir, na seção 3.16
+  do `docs/fluxo/negocios.md`). Os testes 95 e 97, que conferiam o "a construir", passam a conferir só o desligado.
 
 ## DEC-297 — As saídas da AVX e do RXSync prontas, e os avisos das clínicas como o RXSync manda
 

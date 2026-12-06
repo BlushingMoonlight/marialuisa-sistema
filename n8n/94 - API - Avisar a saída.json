@@ -1,0 +1,369 @@
+{
+  "name": "94 - API - Avisar a saída",
+  "active": true,
+  "nodes": [
+    {
+      "id": "71e90415-f922-5240-afd9-2d048123a6e9",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 520,
+        "content": "## Avisar a saída (API dos negócios)\n\nDe minuto em minuto, por negócio: o `pessoa.saiu` (o \"pare\" e o \"esquecer\" do Jean) vai ao webhook `/webhook/maria/saida` do negócio de onde a pessoa veio (DEC-279, trava 93).\n\n- a fila é do banco: a `ml.saidas_a_enviar` devolve o envelope pronto (só o código do negócio e o HMAC) e já marca a próxima tentativa;\n- a chave da Maria para o negócio vai no cabeçalho `x-ml-chave`, pela credencial;\n- a `ml.saida_resultado` decide pelo código: 2xx entregue; 400, 401, 403 e 409 erro; o resto reenvia, com espera dobrada, até 7 dias;\n- o erro e a desistência (a de 7 dias, que a `ml.saidas_a_enviar` conta, e a da `ml.saida_resultado`) param este workflow com erro, sem dado da pessoa, e o 01 avisa.\n\nGerado por `node scripts/saida_negocio.mjs --gravar` de `scripts/saida_destinos.json`: não edite à mão."
+      }
+    },
+    {
+      "id": "b6d58d73-2ea8-511c-a321-bf4ba120e7a9",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ebb1c08c-1f73-5c86-a3b5-096e5e2c8fc3",
+      "name": "Ler a saída (AVX)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        840,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "-- As pendentes da AVX na vez, com o envelope pronto (DEC-279); a lista vazia, com a saída desligada.\nSELECT ml.saidas_a_enviar('avx', 20) AS s;"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "6d6e8909-b1bd-5403-a8b4-82100ef44319",
+      "name": "Separar os avisos (AVX)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Um item por aviso, com o id e o envelope que o banco montou (DEC-279); nada, se não houver. A desistência de 7\n// dias, sem aviso na vez, para aqui com erro, e o 01 avisa; com aviso na vez, quem para é o \"Conferir o resultado\".\nconst s = $input.first().json.s || {};\nconst desistiu = Number(s.desistiu) || 0;\nconst lista = (Array.isArray(s.avisos) ? s.avisos : [])\n  .filter(a => a && /^[0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object');\nif (!lista.length && desistiu) throw new Error('A saída para a AVX desistiu de ' + desistiu + ' aviso(s) depois de 7 dias sem entregar: confira o endereço e a chave (DEC-279).');\nreturn lista.map(a => ({ json: { id: String(a.id), corpo: a.corpo, desistiu } }));"
+      }
+    },
+    {
+      "id": "5475b57e-c499-5cc7-aec6-1ea6a1d7fdf5",
+      "name": "Avisar a AVX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://avx-n8nwithpostgres-dbf537-187-127-49-110.sslip.io/webhook/maria/saida",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JTpK3eFkA9Sza2E9",
+          "name": "Saída para a AVX (x-ml-chave)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "bae6142c-6a59-58b8-a4bc-7045b8e37b54",
+      "name": "Gravar o resultado (AVX)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1500,
+        200
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>'id')::bigint, (x->>'codigo')::integer) AS estado FROM jsonb_array_elements($1::jsonb) x;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Separar os avisos (AVX)').all().map((l, n) => ({ id: l.json.id, codigo: Number(($input.all()[n] || { json: {} }).json.statusCode) || 0 }))) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "9f7778a7-69c2-5cfa-a006-81e3b1c75282",
+      "name": "Conferir o resultado (AVX)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// O erro definitivo e a desistência param com erro, e o 01 avisa (DEC-279): sem o código nem o HMAC da pessoa.\nconst ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');\nconst antes = Number(($('Separar os avisos (AVX)').first() || { json: {} }).json.desistiu) || 0;\nfor (let k = 0; k < antes; k++) ruins.push('desistiu');\nif (ruins.length) throw new Error('A saída para a AVX não entregou ' + ruins.length + ' aviso(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-279).');\nreturn [];"
+      }
+    },
+    {
+      "id": "dae41c49-3652-5ece-a48f-f142a676bb4d",
+      "name": "Ler a saída (RXSync)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        840,
+        420
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "-- As pendentes da RXSync na vez, com o envelope pronto (DEC-279); a lista vazia, com a saída desligada.\nSELECT ml.saidas_a_enviar('rxsync', 20) AS s;"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "51583bc2-70fc-53fa-ad33-2573c564ddbd",
+      "name": "Separar os avisos (RXSync)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        420
+      ],
+      "parameters": {
+        "jsCode": "// Um item por aviso, com o id e o envelope que o banco montou (DEC-279); nada, se não houver. A desistência de 7\n// dias, sem aviso na vez, para aqui com erro, e o 01 avisa; com aviso na vez, quem para é o \"Conferir o resultado\".\nconst s = $input.first().json.s || {};\nconst desistiu = Number(s.desistiu) || 0;\nconst lista = (Array.isArray(s.avisos) ? s.avisos : [])\n  .filter(a => a && /^[0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object');\nif (!lista.length && desistiu) throw new Error('A saída para a RXSync desistiu de ' + desistiu + ' aviso(s) depois de 7 dias sem entregar: confira o endereço e a chave (DEC-279).');\nreturn lista.map(a => ({ json: { id: String(a.id), corpo: a.corpo, desistiu } }));"
+      }
+    },
+    {
+      "id": "a00e99c2-ef7d-5b14-a5d3-472ae8f5d290",
+      "name": "Avisar a RXSync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/maria/saida",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Q2sD8W1mz44MKY4O",
+          "name": "Saída para o RXSync (x-ml-chave)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "2b05b978-f0e9-5279-ad42-0b16b556fa03",
+      "name": "Gravar o resultado (RXSync)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1500,
+        420
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>'id')::bigint, (x->>'codigo')::integer) AS estado FROM jsonb_array_elements($1::jsonb) x;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Separar os avisos (RXSync)').all().map((l, n) => ({ id: l.json.id, codigo: Number(($input.all()[n] || { json: {} }).json.statusCode) || 0 }))) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "c4b8051d-47df-51b3-a9fd-aec30750bf34",
+      "name": "Conferir o resultado (RXSync)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        420
+      ],
+      "parameters": {
+        "jsCode": "// O erro definitivo e a desistência param com erro, e o 01 avisa (DEC-279): sem o código nem o HMAC da pessoa.\nconst ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');\nconst antes = Number(($('Separar os avisos (RXSync)').first() || { json: {} }).json.desistiu) || 0;\nfor (let k = 0; k < antes; k++) ruins.push('desistiu');\nif (ruins.length) throw new Error('A saída para a RXSync não entregou ' + ruins.length + ' aviso(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-279).');\nreturn [];"
+      }
+    }
+  ],
+  "connections": {
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Ler a saída (AVX)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler a saída (RXSync)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a saída (AVX)": {
+      "main": [
+        [
+          {
+            "node": "Separar os avisos (AVX)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os avisos (AVX)": {
+      "main": [
+        [
+          {
+            "node": "Avisar a AVX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a AVX": {
+      "main": [
+        [
+          {
+            "node": "Gravar o resultado (AVX)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar o resultado (AVX)": {
+      "main": [
+        [
+          {
+            "node": "Conferir o resultado (AVX)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a saída (RXSync)": {
+      "main": [
+        [
+          {
+            "node": "Separar os avisos (RXSync)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os avisos (RXSync)": {
+      "main": [
+        [
+          {
+            "node": "Avisar a RXSync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a RXSync": {
+      "main": [
+        [
+          {
+            "node": "Gravar o resultado (RXSync)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar o resultado (RXSync)": {
+      "main": [
+        [
+          {
+            "node": "Conferir o resultado (RXSync)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

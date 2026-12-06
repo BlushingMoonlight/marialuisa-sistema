@@ -9,6 +9,9 @@
     { "nome": "API do Claude (Maria Luísa)", "tipo": "httpHeaderAuth", "id": "8rUtPxIDA87ow5Vv" },
     { "nome": "OpenAI (áudio e reserva)", "tipo": "openAiApi", "id": "bYjOseVJUz0QM7em" },
     { "nome": "SerpAPI (busca de empresas)", "tipo": "httpQueryAuth", "id": "GMQboiky38WpV0uw" },
-    { "nome": "Token das melhorias (GitHub)", "tipo": "httpHeaderAuth", "id": "yIb1bZ65Wjmh8pXP" }
+    { "nome": "Token das melhorias (GitHub)", "tipo": "httpHeaderAuth", "id": "yIb1bZ65Wjmh8pXP" },
+    { "nome": "Banco da Maria Luísa (painel)", "tipo": "postgres", "id": "2Qd6m77Bz0e2KvwO" },
+    { "nome": "Saída para a AVX (x-ml-chave)", "tipo": "httpHeaderAuth", "id": "JTpK3eFkA9Sza2E9" },
+    { "nome": "Saída para o RXSync (x-ml-chave)", "tipo": "httpHeaderAuth", "id": "Q2sD8W1mz44MKY4O" }
   ]
 }
