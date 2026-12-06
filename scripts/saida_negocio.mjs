@@ -9,7 +9,11 @@
 // Os negócios "a ligar" (a_ligar: a marca, o host e o nome da credencial, sem o id) já têm o endereço e o nome
 // combinados, mas a credencial ainda não existe no n8n: não entram no 94 até a linha passar para destinos, com o id
 // (DEC-297). O 94 espera a resposta até 30 segundos (o n8n do negócio pode levar mais de 15); sem resposta, reenvia.
-// Uso: node scripts/saida_negocio.mjs --gravar   (grava ou apaga o n8n/94)
+// A conferência compara o conteúdo, não o texto: a cópia diária do n8n ([backup]) regrava o 94 com o "id" do workflow
+// e as chaves dos nós em outra ordem, e isso não muda o que ele faz. Ficam de fora a ordem das chaves, a ordem dos nós
+// e o "id" do workflow; um endereço, uma credencial, um nó ou uma configuração diferente continua não batendo.
+// Uso: node scripts/saida_negocio.mjs --gravar   (grava ou apaga o n8n/94; o que já bate fica como está, e o "id" da
+//                                                  cópia é mantido)
 //      node scripts/saida_negocio.mjs --conferir (o n8n/94 bate com a lista; roda na Action "Conferir n8n e SQL")
 import fs from 'node:fs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url';
 
@@ -124,6 +128,20 @@ export function montar(destinos) {
 }
 
 export const texto = w => JSON.stringify(w, null, 2) + '\n';
+// O conteúdo que importa, normalizado: as chaves em ordem, os nós pelo nome e sem o "id" do workflow (o n8n dá o id
+// e a cópia diária o grava; ele não muda o que o 94 faz).
+const ordenar = v => Array.isArray(v) ? v.map(ordenar)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, ordenar(v[k])])) : v;
+export function normal(w) {
+  if (!w || typeof w !== 'object') return JSON.stringify(w);
+  const { id, ...resto } = w;
+  if (Array.isArray(resto.nodes)) resto.nodes = [...resto.nodes].sort((a, b) => String(a && a.name).localeCompare(String(b && b.name)));
+  return JSON.stringify(ordenar(resto));
+}
+// O texto do arquivo bate com o workflow montado? (JSON inválido não bate.)
+export function bate(textoDoArquivo, w) {
+  try { return normal(JSON.parse(textoDoArquivo)) === normal(w); } catch (e) { return false; }
+}
 export const destinos = () => JSON.parse(fs.readFileSync('scripts/saida_destinos.json', 'utf8')).destinos;
 export const aLigar = () => JSON.parse(fs.readFileSync('scripts/saida_destinos.json', 'utf8')).a_ligar || [];
 
@@ -156,12 +174,16 @@ function principal() {
   if (erros.length) { for (const e of erros) console.log('❌ ' + e); process.exit(1); }
   const w = montar(lista);
   if (modo === '--gravar') {
-    if (w) fs.writeFileSync(ARQUIVO, texto(w)); else if (fs.existsSync(ARQUIVO)) fs.rmSync(ARQUIVO);
-    console.log(w ? `Gravado: ${ARQUIVO} (${lista.map(d => d.marca).join(', ')}).` : 'Sem destino: o 94 não existe.');
+    const antes = fs.existsSync(ARQUIVO) ? fs.readFileSync(ARQUIVO, 'utf8') : null;
+    if (!w) { if (antes !== null) fs.rmSync(ARQUIVO); console.log('Sem destino: o 94 não existe.'); return; }
+    if (antes !== null && bate(antes, w)) { console.log(`Já bate: ${ARQUIVO} fica como está.`); return; }
+    let id; try { id = antes !== null ? JSON.parse(antes).id : undefined; } catch (e) { /* ilegível: sem id */ }
+    fs.writeFileSync(ARQUIVO, texto(id ? { id, ...w } : w));
+    console.log(`Gravado: ${ARQUIVO} (${lista.map(d => d.marca).join(', ')}).`);
   } else if (modo === '--conferir') {
     const existe = fs.existsSync(ARQUIVO);
     if (!w && existe) { console.log(`❌ ${ARQUIVO} existe, mas scripts/saida_destinos.json está vazia`); process.exit(1); }
-    if (w && (!existe || fs.readFileSync(ARQUIVO, 'utf8') !== texto(w))) { console.log(`❌ ${ARQUIVO} não bate com scripts/saida_destinos.json: rode node scripts/saida_negocio.mjs --gravar`); process.exit(1); }
+    if (w && (!existe || !bate(fs.readFileSync(ARQUIVO, 'utf8'), w))) { console.log(`❌ ${ARQUIVO} não bate com scripts/saida_destinos.json: rode node scripts/saida_negocio.mjs --gravar`); process.exit(1); }
     console.log(w ? `OK o 94 bate com a lista (${lista.length} negócio(s)).` : 'OK sem destino, e o 94 não existe.');
   } else { console.log('Uso: node scripts/saida_negocio.mjs --gravar | --conferir'); process.exit(2); }
 }
