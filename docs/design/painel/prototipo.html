@@ -76,9 +76,11 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 .nada .kpi.espera{border-color:var(--linha);background:var(--painel);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .nada .kpi.espera b{color:var(--texto-2);text-shadow:none}
 .kpi .spark{height:calc(4 * var(--u));flex:1 1 auto;align-self:center}
-/* o teto do dia: o número e o rótulo na mesma altura dos outros indicadores; a barra fina na margem de baixo do bloco */
-.kpi .barra{position:absolute;left:calc(2 * var(--u));right:calc(2 * var(--u));bottom:calc(1.5 * var(--u));height:calc(.5 * var(--u));border-radius:var(--u);background:var(--neutro);overflow:hidden}
-.kpi .barra i{position:absolute;inset:0 auto 0 0;background:var(--verba);border-radius:var(--u)}
+/* o teto do dia: o número e o rótulo na mesma altura dos outros indicadores; a barra fina em pé, à direita, enchendo de
+   baixo para cima (revisão do protótipo 5: na margem de baixo, ela passava pelas letras do rótulo; 8 px abaixo do rótulo,
+   ela tocaria a borda do bloco; ao lado do número, ficava curta demais para ler) */
+.kpi .barra{position:absolute;right:calc(2 * var(--u));top:calc(1.5 * var(--u));bottom:calc(1.5 * var(--u));width:calc(.5 * var(--u));border-radius:var(--u);background:var(--neutro);overflow:hidden}
+.kpi .barra i{position:absolute;inset:auto 0 0 0;background:var(--verba);border-radius:var(--u)}
 .kpi .barra.perto i{background:var(--atencao)}
 .kpi.hora{align-items:flex-end;text-align:right;padding-left:0;padding-right:0;background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .kpi.hora b{font-family:var(--mono);font-weight:600;letter-spacing:-.02em}
@@ -95,13 +97,17 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 .cerca::before{content:"";width:var(--u);height:var(--u);border-radius:50%;background:var(--bom);box-shadow:0 0 var(--u) var(--bom)}
 .semrede .cerca::before{background:var(--texto-2);box-shadow:none}
 .rotulos{position:absolute;inset:0;pointer-events:none;z-index:1}
-/* rótulo numa plaqueta de vidro com um fio na cor do papel à esquerda: lê sobre as linhas e os pontos */
-.rot{position:absolute;transform:translate(-50%,0);text-align:left;white-space:nowrap;line-height:1.1;padding:calc(.5 * var(--u)) calc(1.5 * var(--u));border-radius:calc(.75 * var(--u));background:rgba(10,14,22,.80);border:1px solid var(--linha);border-left:calc(2 * var(--px)) solid var(--cor,var(--linha))}
+/* protótipo 5 (revisão): os rótulos dos papéis em duas faixas fixas, nas bordas da cena, fora do desenho; cada um com uma
+   linha-guia fina na cor do papel até a esfera, para nunca ficar ao lado da esfera errada nem cobrir o n8n */
+.rot{position:absolute;left:0;top:0;transition:opacity .35s cubic-bezier(.4,0,.2,1);text-align:left;white-space:nowrap;line-height:1.1;padding:calc(.5 * var(--u)) calc(1.5 * var(--u));border-radius:calc(.75 * var(--u));background:rgba(10,14,22,.82);border:1px solid var(--linha);border-left:calc(2 * var(--px)) solid var(--cor,var(--linha));width:calc(31 * var(--u))}
+.rot.dir{text-align:right;border-left:1px solid var(--linha);border-right:calc(2 * var(--px)) solid var(--cor,var(--linha))}
 .rot b{display:block;font-size:var(--t4);font-weight:600}
-.rot b em{font:400 var(--t5)/1 var(--mono);color:var(--texto-2);margin-left:var(--u)}
-.rot span{display:block;font-size:var(--t5);color:var(--texto)}
-.rot.fora{background:transparent;border-color:transparent;padding:calc(.5 * var(--u)) var(--u)}
+.rot b em{font:600 var(--t5)/1 var(--mono);font-style:normal;color:var(--texto-2);margin-left:var(--u)}
+.rot.curto span{display:none}
+.rot span{display:block;font-size:var(--t5);line-height:1.12;color:var(--texto);white-space:normal;margin-top:calc(.25 * var(--u))}
+.rot.fora{background:transparent;border-color:transparent;padding:calc(.5 * var(--u)) var(--u);width:auto}
 .rot.fora b{font:600 var(--t5)/1.15 var(--mono);color:var(--texto-2);letter-spacing:.04em;margin:0}
+.guias{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .semdesenho{position:absolute;inset:0;display:none;place-items:center;font-size:var(--t4);color:var(--texto-2)}
 /* os dois negócios: o mesmo desenho, as mesmas medidas; os abordados de hoje ficam no gráfico e os leads no funil (protótipo 5) */
 .nums{display:grid;grid-auto-rows:calc(6 * var(--u));align-items:center;margin-bottom:calc(3 * var(--u))}
@@ -119,21 +125,19 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 .funil div:last-child i{background:var(--texto)}
 .funil b{text-align:right;font:600 var(--t5)/1 var(--mono);color:var(--texto)}
 .funil small{font:600 var(--t5)/1 var(--mono);text-align:right}
-/* as frentes: três colunas fixas, a mesma em cada linha */
+/* as frentes (revisão do protótipo 5): cada frente numa linha só, com folga de 12 px ou mais até a divisória: o nome, o
+   trilho com os contatos medidos, quem pôs a meta e quando (em monoespaçada) e o resultado contra a meta */
 .frentes{display:grid;grid-auto-rows:1fr;flex:1 1 auto}
-.fr{display:grid;grid-template-columns:calc(30 * var(--u)) 1fr calc(28 * var(--u));gap:0 calc(4 * var(--u));align-items:center;border-top:1px solid var(--linha);white-space:nowrap}
-.fr .meta{font-size:var(--t5);line-height:1.1}
-.fr .meta b{display:block;font-size:var(--t4);font-weight:600;margin-bottom:calc(.5 * var(--u))}
-.fr .meta span{color:var(--texto-2)}
-.fr .meio{display:grid;gap:calc(1.5 * var(--u))}
-.trilho{position:relative;height:calc(.5 * var(--u));border-radius:var(--u);background:var(--neutro);overflow:hidden}
+.fr{display:grid;grid-template-columns:calc(31 * var(--u)) 1fr calc(26 * var(--u)) calc(17 * var(--u));gap:0 calc(3 * var(--u));align-items:center;border-top:1px solid var(--linha);white-space:nowrap}
+.fr>b{font-size:var(--t4);font-weight:600;line-height:1}
+.fr .meio{display:flex;align-items:center;gap:calc(2 * var(--u))}
+.trilho{position:relative;flex:1 1 auto;height:calc(.5 * var(--u));border-radius:var(--u);background:var(--neutro);overflow:hidden}
 .trilho i{position:absolute;inset:0 auto 0 0;background:var(--texto);border-radius:var(--u)}
-.fr .conta{font:400 var(--t5)/1 var(--mono);color:var(--texto-2)}
-.fr .res{text-align:right;font-size:var(--t5);line-height:1;color:var(--texto-2)}
-.fr .res b{display:block;font-size:var(--t3);font-weight:700;line-height:1;color:var(--texto);margin-bottom:calc(.5 * var(--u))}
-.fr.batida .res b{color:var(--bom)}
+.fr .conta,.fr .quem{font:400 var(--t5)/1 var(--mono);color:var(--texto-2)}
+.fr .res{text-align:right;font-size:var(--t4);font-weight:700;line-height:1;color:var(--texto)}
+.fr.batida .res{color:var(--bom)}
 .fr.freada .trilho i{background:var(--atencao)}
-.fr.freada .res b{color:var(--atencao)}
+.fr.freada .res,.fr.freada .conta{color:var(--atencao)}
 .lado{flex:1 1 auto;display:grid;grid-template-columns:1fr auto;gap:calc(4 * var(--u))}
 .marca{display:grid;grid-auto-rows:calc(4 * var(--u));align-content:start;align-items:center;font-size:var(--t5);line-height:1;color:var(--texto-2)}
 .marca span{display:inline-flex;align-items:center;gap:var(--u)}
@@ -197,7 +201,7 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
   <section class="negocios" id="negocios"></section>
 
   <section class="baixo">
-    <div class="caixa c12"><h2>As frentes <small>cada uma contra a meta dela</small></h2><div class="frentes" id="frentes"></div></div>
+    <div class="caixa c12"><h2>As frentes <small>contatos e resultados contra a meta</small></h2><div class="frentes" id="frentes"></div></div>
     <div class="caixa c6"><h2>Passos por hora <small>hoje</small></h2><div class="lado"><div class="fig" id="g-horas"></div><div class="marca" id="marca"></div></div></div>
     <div class="caixa c6"><h2>Verba do mês <small>dezembro</small></h2><div class="nums um"><div><b id="verba-n"></b><span id="verba-s"></span></div></div><div class="fig" id="g-verba"></div></div>
   </section>
@@ -208,7 +212,7 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
   <div class="passo2"><h2>Digite o código do WhatsApp</h2><div class="digitos"><span>4</span><span>7</span><span>1</span><span></span><span></span><span></span></div><p>Depois, esta TV fica lembrada e entra sozinha.</p></div>
  </div>
 </div>
-<p class="legenda">Na cena, cada papel é uma esfera com o nome, os passos de hoje e o que está fazendo agora. Cada ponto que anda é uma passagem de um papel a outro, sempre pelo n8n no meio (as regras que conferem e executam), ou à internet, aos contatos e ao Jean, na cor de quem mandou; quanto mais passagens, mais pontos na ligação. A cena gira sozinha (uma volta a cada 2 minutos), e o quadro inteiro se desloca poucos pixels a cada minuto. Onde a passagem chega, uma onda fina se abre no chão; a poeira de luz sobe devagar o tempo todo. O vermelho só aparece no número de cima, e só quando algo espera o Jean (é o único brilho fora da cena); o resto do quadro fica em cinza, menos a cor de cada papel, o verde da meta batida e o laranja da frente freada. Com <code>?grade</code> no fim do endereço, a grade de 24 colunas e a régua de 8 px aparecem por cima.</p>
+<p class="legenda">Na cena, cada papel é uma esfera; o rótulo dele, numa faixa à esquerda ou à direita, ligado à esfera por uma linha fina na cor do papel, tem o nome, os passos de hoje e, enquanto trabalha, o que está fazendo. Cada ponto que anda é uma passagem de um papel a outro, sempre pelo n8n no meio (as regras que conferem e executam), ou à internet, aos contatos e ao Jean, na cor de quem mandou; quanto mais passagens, mais pontos na ligação. A cena gira sozinha (uma volta a cada 2 minutos), e o quadro inteiro se desloca poucos pixels a cada minuto. Onde a passagem chega, uma onda fina se abre no chão; a poeira de luz sobe devagar o tempo todo. O vermelho só aparece no número de cima, e só quando algo espera o Jean (é o único brilho fora da cena); o resto do quadro fica em cinza, menos a cor de cada papel, o verde da meta batida e o laranja da frente freada. Com <code>?grade</code> no fim do endereço, a grade de 24 colunas e a régua de 8 px aparecem por cima.</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -299,15 +303,16 @@ document.getElementById('negocios').innerHTML = NEG.map((g, k) => `
   </div>`).join('');
 const frentes = nada => { document.getElementById('frentes').innerHTML = FRENTES.map(f => { const freada = f.freada && !nada, batida = !freada && f.r >= f.m; return `
   <div class="fr ${freada ? 'freada' : batida ? 'batida' : ''}">
-   <div class="meta"><b>${esc(f.n)} · ${esc(f.neg)}</b><span>meta ${esc(f.quem)}, ${esc(f.em)}</span></div>
-   <div class="meio"><div class="trilho"><i style="width:${Math.min(100, f.c / f.a * 100)}%"></i></div><div class="conta">${freada ? 'freada' : 'ativa'} · ${f.c} de ${f.a} contatos</div></div>
-   <div class="res"><b>${freada ? '■ freada' : (batida ? '✓ ' : '') + f.r + ' de ' + f.m}</b>${freada ? esc(f.freada) : batida ? 'meta batida' : esc(f.res)}</div>
+   <b>${esc(f.n)} · ${esc(f.neg)}</b>
+   <div class="meio"><div class="trilho"><i style="width:${Math.min(100, f.c / f.a * 100)}%"></i></div><span class="conta">${f.c}/${f.a}</span></div>
+   <span class="quem">${esc(f.quem.replace(/^d[oa] /, ''))}, ${esc(f.em)}</span>
+   <span class="res">${freada ? '■ freada' : (batida ? '✓ ' : '') + f.r + ' de ' + f.m}</span>
   </div>`; }).join('');
   document.getElementById('cerca').textContent = estado === 'semrede' ? 'sem dado novo' : nada ? 'ligada · 3 frentes ativas' : 'ligada · 2 ativas, 1 freada'; };
 document.getElementById('marca').innerHTML = NOS.filter(n => !n.fora).reverse().map(n => `<span><i style="background:${n.cor}"></i>${esc(n.nome)}</span>`).join('');
 const gasto = GASTO[GASTO.length - 1], proj = gasto / GASTO.length * DIAS_MES;
-document.getElementById('k-teto').innerHTML = '<small>R$</small>' + HOJE_GASTO.toFixed(2).replace('.', ',');
-document.getElementById('k-teto-b').style.width = (HOJE_GASTO / TETO_DIA * 100) + '%'; // a barra do teto do dia (nunca pizza)
+document.getElementById('k-teto').textContent = HOJE_GASTO.toFixed(2).replace('.', ','); // o "de R$ 7 hoje" embaixo diz a moeda
+document.getElementById('k-teto-b').style.height = (HOJE_GASTO / TETO_DIA * 100) + '%'; // a barra do teto do dia, em pé, enchendo de baixo para cima (nunca pizza)
 document.getElementById('k-teto-barra').classList.toggle('perto', HOJE_GASTO / TETO_DIA >= .8); // laranja só perto do teto
 document.getElementById('k-teto-s').textContent = 'de R$ ' + TETO_DIA + ' hoje';
 document.getElementById('verba-n').innerHTML = `<small>R$</small> ${Math.round(gasto)}`; document.getElementById('verba-s').textContent = `de R$ ${VERBA} gastos`;
@@ -346,10 +351,13 @@ fig('g-verba', (W, H, fs) => {
    <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="${css('--neutro')}"/>
    <text x="0" y="${H - fs * .3}" fill="${css('--texto-2')}" font-size="${fs}" font-family="${mono}">1º</text><text x="${W}" y="${H - fs * .3}" text-anchor="end" fill="${css('--texto')}" font-size="${fs}">no ritmo, R$ ${Math.round(proj)} no dia 31</text></svg>`;
 });
+// (revisão do protótipo 5) a transição: o número do alto que muda conta até o valor novo em 300 ms; sem movimento, troca na hora
+const contar = (el, novo) => { const velho = +el.dataset.v; el.dataset.v = novo; if (isNaN(velho) || velho === novo || matchMedia('(prefers-reduced-motion: reduce)').matches || corpo.classList.contains('reduzido')) { el.textContent = novo; return; }
+  const t0 = performance.now(), passo = agora => { const t = Math.min(1, (agora - t0) / 300), e = 1 - (1 - t) ** 3; el.textContent = Math.round(velho + (novo - velho) * e); if (t < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo); };
 const spark = () => { const el = document.getElementById('spark'), W = el.clientWidth || 100, H = el.clientHeight || 20, t = Math.max(...ultimaHora) * 1.1;
   el.setAttribute('viewBox', `0 0 ${W} ${H}`);
   el.innerHTML = `<polyline fill="none" stroke="${css('--texto-2')}" stroke-width="2" points="${ultimaHora.map((v, i) => `${i / 11 * W},${H - v / t * H}`).join(' ')}"/>`;
-  document.getElementById('k-hora').textContent = ultimaHora.reduce((a, b) => a + b, 0); };
+  contar(document.getElementById('k-hora'), ultimaHora.reduce((a, b) => a + b, 0)); };
 const redesenha = () => { desenhos.forEach(d => d()); spark(); };
 const ro = new ResizeObserver(redesenha); ro.observe(tv);
 
@@ -361,7 +369,7 @@ const aplicar = () => {
   ESTADOS.forEach(x => corpo.classList.toggle(x, x === estado));
   document.querySelectorAll('.estados a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + estado));
   const nada = estado === 'nada';
-  document.getElementById('espera').textContent = nada ? '0' : '4';
+  contar(document.getElementById('espera'), nada ? 0 : 4);
   document.getElementById('espera-t').textContent = nada ? 'nada espera você' : 'esperam você';
   document.getElementById('espera-s').textContent = nada ? 'nenhum lote nem conversa' : '2 lotes, 1 conversa, 1 frente';
   frentes(nada);
@@ -425,8 +433,8 @@ else {
   const nuvem = new THREE.Points(poeira, new THREE.PointsMaterial({map: brilho, color: lin('#a9bde0'), size: .32, sizeAttenuation: true, transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending}));
   mundo.add(nuvem);
   NOS.forEach((n, i) => {
-    // os papéis um pouco mais afastados entre si (protótipo 5): mais lugar para os rótulos
-    const v = new THREE.Vector3(...n.p).multiplyScalar(n.fora ? 1.1 : 1.3); n.v = v; const raio = n.fora ? .75 : .7 + Math.sqrt(n.hoje) * .11;
+    // protótipo 5, revisão: os papéis cabem entre as duas faixas de rótulos, e o que fica fora cabe na altura do bloco
+    const v = new THREE.Vector3(...n.p).multiplyScalar(n.fora ? .84 : .77); n.v = v; const raio = n.fora ? .75 : .7 + Math.sqrt(n.hoje) * .11;
     const g = new THREE.Group(); g.position.copy(v); grupo.add(g); n.g = g; n.raio = raio; n.fase = i * 1.7;
     // a esfera com acabamento: um material de superfície (fosco, um pouco de brilho), num grupo que flutua um pouco
     const corpo = new THREE.Group(); g.add(corpo); n.corpo = corpo;
@@ -454,11 +462,15 @@ else {
   const onda = (n, cor) => { if (semMovimento) return; const m = new THREE.Mesh(new THREE.RingGeometry(.94, 1, 72), new THREE.MeshBasicMaterial({color: lin(cor), transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending}));
     m.rotation.x = -Math.PI / 2; m.position.y = -1.53; n.g.add(m); ondas.push({m, n, t: 0}); };
   const voando = [];
+  const pool = Array.from({length: 10}, () => { const miolo = sprite('#ffffff', .45, .9), cab = sprite('#ffffff', 1.5, .85), rastro = [0, 1, 2, 3, 4, 5].map(k => sprite('#ffffff', .9 - k * .12, .42 - k * .065));
+    [miolo, cab, ...rastro].forEach(s => { s.visible = false; grupo.add(s); }); return {miolo, cab, rastro, uso: false}; });
   const passar = chave => { const [a, b] = chave.split('>'), cv = curvas[chave]; if (!cv) return; fluxo[chave] += 1; porId[a].ate = performance.now() + 2600; porId[a].saiu = 1;
     if (semMovimento) { cv.linha.material.opacity = .9; voando.push({chave, t: 0, dur: 1.2, parada: true}); return; }
     // a partícula: um miolo quase branco, o brilho na cor de quem mandou e um rastro de 6 pontos que diminuem
-    const cor = porId[a].cor, miolo = sprite('#ffffff', .45, .9), cab = sprite(cor, 1.5, .85), rastro = [0, 1, 2, 3, 4, 5].map(k => sprite(cor, .9 - k * .12, .42 - k * .065));
-    [miolo, cab, ...rastro].forEach(s => grupo.add(s)); voando.push({chave, t: 0, dur: 1.3 + cv.c.getLength() * .045, miolo, cab, rastro}); };
+    // (revisão do protótipo 5) as partículas vêm de um conjunto fixo de 10, reusadas; nenhuma é criada nem jogada fora
+    const par = pool.find(x => !x.uso); if (!par) return; par.uso = true; const cor = lin(porId[a].cor);
+    par.cab.material.color.copy(cor); par.rastro.forEach(s => s.material.color.copy(cor)); [par.miolo, par.cab, ...par.rastro].forEach(s => s.visible = true);
+    voando.push({chave, t: 0, dur: 1.3 + cv.c.getLength() * .045, par, miolo: par.miolo, cab: par.cab, rastro: par.rastro}); };
   const chegou = chave => { if (estado === 'semrede') return; const [a, b] = chave.split('>'), n = porId[b]; if (CHEGA[chave]) n.faz = CHEGA[chave]; n.ate = performance.now() + 2600; n.hora += 1;
     onda(n, porId[a].cor); n.saiu = Math.max(n.saiu || 0, .7);
     const quem = !porId[a].fora ? porId[a] : !n.fora ? n : null; // o passo conta para o papel que o gravou
@@ -469,12 +481,100 @@ else {
     let quando = agora; CADEIAS[k].forEach(c => { fila.push({quando, c}); quando += 900 + rnd() * 1500; }); };
   const textoRot = n => n.fora
     ? `<b>${esc(n.nome)}</b>` // o que fica fora leva só o nome: os números dele já estão no alto (protótipo 3)
-    : `<b>${esc(n.nome)}<em>${n.hoje}</em></b><span>${esc(n.faz)}</span>`;
+    : n.ate + 5000 > performance.now() && estado !== 'semrede' // o nome e os passos de hoje numa linha; o que faz embaixo, só enquanto trabalha (e 5 s depois)
+      ? `<b>${esc(n.nome)}<em>${n.hoje}</em></b><span>${esc(n.faz)}</span>` : `<b>${esc(n.nome)}<em>${n.hoje}</em></b>`;
+  // a linha-guia de cada papel, num SVG por cima da cena
+  const NS = 'http://www.w3.org/2000/svg', guias = document.createElementNS(NS, 'svg'); guias.setAttribute('class', 'guias'); rotulos.prepend(guias);
+  NOS.forEach(n => { const l = document.createElementNS(NS, 'polyline'); l.setAttribute('fill', 'none'); l.setAttribute('stroke', n.cor); l.setAttribute('stroke-width', '1'); l.setAttribute('stroke-opacity', n.fora ? '.5' : '.75'); guias.appendChild(l); n.guia = l; });
   const tam = () => { const W = tela.clientWidth, H = tela.clientHeight; render.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
   new ResizeObserver(tam).observe(tela); tam();
   // ?giro=<radianos> começa a cena num ângulo dado (só para medir os rótulos em todas as posições)
-  let antes = performance.now(), giro = busca.has('giro') ? +busca.get('giro') || 0 : 0.1, rotuloTick = 0;
-  const p = new THREE.Vector3();
+  let antes = performance.now(), giro = busca.has('giro') ? +busca.get('giro') || 0 : 0.1, rotuloTick = -1e9;
+  const p = new THREE.Vector3(), q = new THREE.Vector3(); let layoutTick = 0, ultimo = 0;
+  const sobre = (a, b, f = 0) => a.x - f < b.x + b.w && b.x - f < a.x + a.w && a.y - f < b.y + b.h && b.y - f < a.y + a.h;
+  const rotulosNoLugar = agora => {
+    const W = tela.clientWidth, H = tela.clientHeight, u = 8 * (tvH() / 1080), cab = cena.querySelector('.cab');
+    const TOPO = cab.offsetTop + cab.offsetHeight + u, BASE = H - 3 * u, M = 4 * u; // as faixas: 32 px da borda, do título até 24 px do fundo
+    // 1. ler: os tamanhos (só os que mudaram) e onde cada esfera está na tela
+    NOS.forEach(n => { if (n.medir || !n.w) { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; n.linha1 = n.fora ? n.h : n.el.firstChild.offsetTop + n.el.firstChild.offsetHeight; n.hc = n.fora ? n.h : n.linha1 + .5 * u + 1; n.medir = false; } });
+    const dir = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+    NOS.forEach(n => { n.g.getWorldPosition(p); q.copy(p).addScaledVector(dir, n.raio * 1.25); p.project(cam); q.project(cam);
+      n.cx = (p.x + 1) / 2 * W; n.cy = (1 - p.y) / 2 * H; n.r = Math.max(8, Math.abs((q.x + 1) / 2 * W - n.cx)); n.bola = {x: n.cx - n.r, y: n.cy - n.r, w: n.r * 2, h: n.r * 2}; });
+    const dt = Math.min(.5, (agora - (ultimo || agora)) / 1000); ultimo = agora;
+    const papeis = NOS.filter(n => !n.fora), fora = NOS.filter(n => n.fora), bolas = NOS.map(n => n.bola), n8n = porId.n8n;
+    // 2. os papéis: três em cada faixa, pela posição na tela; dois só trocam de lado quando passam um do outro por mais de 40 px
+    const LW = Math.max(...papeis.map(n => n.w)), faixaE = {x: 0, y: 0, w: M + LW + 2 * u, h: H}, faixaD = {x: W - M - LW - 2 * u, y: 0, w: M + LW + 2 * u, h: H};
+    if (!papeis.every(n => n.lado)) papeis.slice().sort((a, b) => a.cx - b.cx).forEach((n, i) => n.lado = i < 3 ? 'esq' : 'dir');
+    papeis.forEach(n => n.trocou = false);
+    for (let volta = 0; volta < 3; volta++) { const E = papeis.filter(n => n.lado === 'esq'), D = papeis.filter(n => n.lado === 'dir');
+      const e = E.reduce((a, b) => a.cx > b.cx ? a : b), d = D.reduce((a, b) => a.cx < b.cx ? a : b); if (d.cx < e.cx - 5 * u) { e.lado = 'dir'; d.lado = 'esq'; e.trocou = d.trocou = true; } else break; }
+    // 3. o que fica fora: o rótulo pequeno perto da própria esfera, de preferência do lado de dentro, longe das faixas
+    const postosFora = [];
+    fora.forEach(n => { const w = n.w, h = n.h;
+      // 8 direções, primeiro coladas à esfera e, se tudo ali cobrir outra esfera, mais longe (de 7 em 7 px, até 80 px; de longe, com linha-guia)
+      const lugares = [0, 2, 4, 6, 8, 10].flatMap(e => { const g = n.r + u + e * u; return [[n.cx - w / 2, n.cy + g], [n.cx - w / 2, n.cy - g - h], [n.cx + g, n.cy - h / 2], [n.cx - g - w, n.cy - h / 2], [n.cx + g * .7, n.cy + g * .7], [n.cx - g * .7 - w, n.cy + g * .7], [n.cx + g * .7, n.cy - g * .7 - h], [n.cx - g * .7 - w, n.cy - g * .7 - h]]; })
+        .map(([x, y], i) => ({x, y, w, h, longe: i >= 24})).filter(c => c.x >= u && c.x + w <= W - u && c.y >= TOPO && c.y + h <= H - u);
+      // quanto o rótulo entra no círculo de cada esfera (com 4 px de folga): o lugar que menos entra ganha
+      const entra = (c, b) => { const cx = b.x + b.w / 2, cy = b.y + b.h / 2, d = Math.hypot(cx - Math.max(c.x, Math.min(cx, c.x + c.w)), cy - Math.max(c.y, Math.min(cy, c.y + c.h))); return Math.max(0, b.w / 2 + u / 2 - d); };
+      // a linha-guia (do rótulo longe até a esfera) não pode passar por outra esfera
+      const cruza = c => { const px = Math.max(c.x, Math.min(n.cx, c.x + c.w)), py = Math.max(c.y, Math.min(n.cy, c.y + c.h)), vx = n.cx - px, vy = n.cy - py, L2 = vx * vx + vy * vy || 1;
+        if (Math.sqrt(L2) - n.r <= 2 * u) return false;
+        return NOS.some(o => { if (o === n) return false; const t = Math.max(0, Math.min(1, ((o.cx - px) * vx + (o.cy - py) * vy) / L2)); return Math.hypot(o.cx - px - vx * t, o.cy - py - vy * t) < o.r + u / 2; }); };
+      const custo = c => bolas.reduce((s, b) => s + entra(c, b) * 1e5, 0) + (cruza(c) ? 5e4 : 0) + postosFora.reduce((s, b) => s + (sobre(c, b, u) ? 1e6 : 0), 0)
+        + (sobre(c, faixaE) ? (faixaE.x + faixaE.w - c.x) * 50 : 0) + (sobre(c, faixaD) ? (c.x + w - faixaD.x) * 50 : 0) + Math.hypot(c.x + w / 2 - n.cx, c.y + h / 2 - n.cy);
+      let k = Math.min(n.lugar || 0, lugares.length - 1), melhor = custo(lugares[k]) - 40; lugares.forEach((c, i) => { const v = custo(c); if (v < melhor) { melhor = v; k = i; } }); n.lugar = k; n.caixa = lugares[k]; postosFora.push(lugares[k]);
+      // se nenhum lugar fica livre das esferas (o n8n, no meio, quando um papel passa na frente), o rótulo some até abrir espaço
+      n.oculto = bolas.some(b => entra(lugares[k], b) > 0) || cruza(lugares[k]); });
+    // 4. em cada faixa, na ordem da altura da esfera (suavizada em meio segundo), 16 px entre um e outro, desviando do que
+    //    fica fora (a esfera e o rótulo); se não couber, desvia só das esferas; um rótulo nunca cobre outro
+    const G = 2 * u;
+    ['esq', 'dir'].forEach(lado => { const faixa = lado === 'esq' ? faixaE : faixaD;
+      const L = papeis.filter(n => n.lado === lado); L.forEach(n => { const alvo = n.cy - n.linha1 / 2; n.ay = n.ay == null || n.trocou || semMovimento ? alvo : n.ay + (alvo - n.ay) * Math.min(1, dt / .5); });
+      L.sort((a, b) => a.ay - b.ay);
+      // os trechos livres da faixa (entre as esferas e os rótulos de fora que caem nela); cada rótulo vai a um trecho, na
+      // ordem, e dentro do trecho fica o mais perto possível da altura da esfera; das combinações, a que menos desloca
+      const empilhar = (obst, curto = false) => { obst = obst.filter(b => sobre(b, faixa, u)).sort((a, b) => a.y - b.y);
+        const trechos = []; let ini = TOPO; obst.forEach(o => { if (o.y - u > ini) trechos.push([ini, o.y - u]); ini = Math.max(ini, o.y + o.h + u); }); if (BASE > ini) trechos.push([ini, BASE]);
+        let melhor = null;
+        const hh = n => curto ? n.hc : n.h;
+        const arruma = (grupo, [a, b]) => { const alt = grupo.reduce((s, n) => s + hh(n), 0) + G * (grupo.length - 1); if (alt > b - a) return null;
+          const ys = []; let y0 = a; grupo.forEach(n => { const y = Math.max(n.ay, y0); ys.push(y); y0 = y + hh(n) + G; });
+          let y1 = b; for (let k = grupo.length - 1; k >= 0; k--) { if (ys[k] + hh(grupo[k]) > y1) ys[k] = y1 - hh(grupo[k]); y1 = ys[k] - G; } return ys; };
+        const tenta = (k, t, escolha) => { if (k === L.length) { let custo = 0, ys = [];
+            for (let i = 0; i < trechos.length; i++) { const grupo = L.filter((n, j) => escolha[j] === i); if (!grupo.length) continue; const r = arruma(grupo, trechos[i]); if (!r) return;
+              grupo.forEach((n, j) => { ys[L.indexOf(n)] = r[j]; custo += Math.abs(r[j] - n.ay); }); }
+            if (!melhor || custo < melhor.custo) melhor = {custo, ys}; return; }
+          for (let i = t; i < trechos.length; i++) tenta(k + 1, i, [...escolha, i]); };
+        tenta(0, 0, []); if (!melhor) return false; L.forEach((n, j) => { n.y = melhor.ys[j]; n.curto = curto; }); return true; };
+      // sem lugar para todos, os rótulos da faixa ficam só com a primeira linha (o nome e os passos) antes de cobrir uma esfera
+      const obst = [...fora.map(n => n.bola), ...postosFora], bolasFora = fora.map(n => n.bola);
+      if (!empilhar(obst) && !empilhar(bolasFora) && !empilhar(obst, true) && !empilhar(bolasFora, true) && !empilhar([], true)) L.forEach(n => { n.y = n.ay; n.curto = true; });
+      L.forEach(n => { n.y = Math.max(TOPO, n.y); n.x = lado === 'esq' ? M : W - M - n.w; n.caixa = {x: n.x, y: n.y, w: n.w, h: n.curto ? n.hc : n.h}; }); });
+    // o rótulo de fora que ficou por baixo de uma faixa procura outro lugar livre, mais longe da esfera
+    fora.forEach(n => { if (!papeis.some(m => sobre(m.caixa, n.caixa, u))) return; const w = n.w, h = n.h, g = n.r + u;
+      const ocupado = [...bolas, ...papeis.map(m => m.caixa), ...fora.filter(m => m !== n).map(m => m.caixa)];
+      const lugares = [1, 1.6, 2.3].flatMap(f => { const gg = g * f; return [[n.cx - w / 2, n.cy + gg], [n.cx - w / 2, n.cy - gg - h], [n.cx + gg, n.cy - h / 2], [n.cx - gg - w, n.cy - h / 2]]; })
+        .map(([x, y]) => ({x: Math.max(u, Math.min(W - w - u, x)), y: Math.max(TOPO, Math.min(H - h - u, y)), w, h}));
+      const livre = lugares.find(c => !ocupado.some(b => sobre(c, b, u / 2))); if (livre) { n.caixa = livre; n.oculto = false; } });
+    // 5. escrever: o lugar de cada rótulo e as linhas-guia (do meio da primeira linha do rótulo até a borda da esfera, contornando o n8n)
+    // o rótulo que troca de faixa some e volta no outro lado, em vez de atravessar a cena
+    NOS.forEach(n => { const c = n.caixa; if (n.fora) n.el.style.opacity = n.oculto ? 0 : ''; else { n.el.className = 'rot ' + n.lado + (n.curto ? ' curto' : ''); if (n.trocou && !semMovimento) { n.el.style.opacity = 0; n.volta = agora + 250; } else if (n.volta && agora >= n.volta) { n.el.style.opacity = ''; n.volta = 0; } }
+      n.el.style.left = c.x + 'px'; n.el.style.top = c.y + 'px'; });
+    papeis.forEach(n => { const ax = n.lado === 'esq' ? n.caixa.x + n.caixa.w : n.caixa.x, ay = n.caixa.y + n.linha1 / 2;
+      const ang = Math.atan2(ay - n.cy, ax - n.cx), tx = n.cx + Math.cos(ang) * n.r, ty = n.cy + Math.sin(ang) * n.r; let pts = [[ax, ay], [tx, ty]];
+      // se a linha passa por outra esfera (o n8n incluído), ela faz uma curva por fora dela; até três curvas
+      for (let volta = 0; volta < 3; volta++) { let pior = null;
+        for (let k = 0; k < pts.length - 1 && !pior; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], vx = x1 - x0, vy = y1 - y0, L2 = vx * vx + vy * vy || 1;
+          NOS.forEach(o => { if (o === n || pior) return; const t = ((o.cx - x0) * vx + (o.cy - y0) * vy) / L2; if (t <= 0 || t >= 1) return; const px = x0 + vx * t, py = y0 + vy * t, dd = Math.hypot(o.cx - px, o.cy - py), folga = o.r + 1.5 * u;
+            if (dd < folga) { const nx = dd > .5 ? (px - o.cx) / dd : -vy / Math.sqrt(L2), ny = dd > .5 ? (py - o.cy) / dd : vx / Math.sqrt(L2); pior = {k, p: [o.cx + nx * folga, o.cy + ny * folga]}; } }); }
+        if (!pior) break; pts.splice(pior.k + 1, 0, pior.p); }
+      n.guiaPts = pts; n.guia.setAttribute('points', pts.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' ')); });
+    // o rótulo de fora que ficou longe da esfera (mais de 16 px) ganha uma linha-guia cinza, do ponto mais perto do rótulo à borda da esfera
+    fora.forEach(n => { const c = n.caixa, px = Math.max(c.x, Math.min(n.cx, c.x + c.w)), py = Math.max(c.y, Math.min(n.cy, c.y + c.h)), d = Math.hypot(px - n.cx, py - n.cy);
+      if (n.oculto || d - n.r <= 2 * u) { n.guia.setAttribute('points', ''); n.guiaPts = null; return; }
+      n.guiaPts = [[px, py], [n.cx + (px - n.cx) / d * n.r, n.cy + (py - n.cy) / d * n.r]]; n.guia.setAttribute('points', n.guiaPts.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join(' ')); });
+    cena.medida = NOS.map(n => ({nome: n.nome, fora: !!n.fora, bola: n.bola, rot: n.oculto ? null : n.caixa, guia: n.guiaPts || null})); // só para a medição
+  };
   const quadro = agora => {
     const dt = Math.min(.1, (agora - antes) / 1000); antes = agora;
     const rede = estado !== 'semrede' && estado !== 'pedir' && estado !== 'codigo';
@@ -491,7 +591,7 @@ else {
       if (v.parada) { cv.linha.material.opacity = Math.max(.16, .9 - v.t * .74); }
       else { const suave = t => { t = Math.max(0, Math.min(1, t)); return t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; }; // sai e chega devagar
         cv.c.getPoint(suave(v.t), v.cab.position); v.miolo.position.copy(v.cab.position); v.rastro.forEach((s, k) => cv.c.getPoint(suave(v.t - (k + 1) * .03), s.position)); cv.aceso = 1; }
-      if (v.t >= 1) { chegou(v.chave); if (!v.parada) [v.miolo, v.cab, ...v.rastro].forEach(s => grupo.remove(s)); voando.splice(i, 1); } }
+      if (v.t >= 1) { chegou(v.chave); if (!v.parada) { [v.miolo, v.cab, ...v.rastro].forEach(s => s.visible = false); v.par.uso = false; } voando.splice(i, 1); } }
     // a ligação acende enquanto a partícula passa e apaga aos poucos depois
     LIG.forEach(([a, b]) => { const k = a + '>' + b, cv = curvas[k]; cv.aceso = Math.max(0, cv.aceso - dt * .8);
       if (!voando.some(v => v.parada && v.chave === k)) cv.linha.material.opacity = .1 + Math.min(.3, fluxo[k] * .02) + .35 * cv.aceso; });
@@ -509,30 +609,9 @@ else {
       n.anel.material.opacity = vivo ? .4 : .16;
       if (!vivo && !n.fora && agora - n.ate > 120000 && n.faz !== 'esperando' && estado !== 'semrede') n.faz = 'esperando'; });
     render.render(mundo, cam);
-    const W = tela.clientWidth, H = tela.clientHeight, cab = cena.querySelector('.cab'), TOPO = cab.offsetTop + cab.offsetHeight + 8; // os rótulos ficam 8 px abaixo do título
-    if (agora - rotuloTick > 400) { rotuloTick = agora; NOS.forEach(n => n.el.innerHTML = textoRot(n)); spark(); } // o "passos, 1 hora" acompanha os passos novos
-    const caixas = [], q = new THREE.Vector3(), dir = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
-    // o raio na tela medido para o lado da câmera (antes, para cima, o que encolhia o raio visto do alto e deixava o rótulo encostar)
-    NOS.map(n => { n.g.getWorldPosition(p); q.copy(p).addScaledVector(dir, n.raio * 1.25); p.project(cam); q.project(cam);
-        const cx = (p.x + 1) / 2 * W, cy = (1 - p.y) / 2 * H; return {n, cx, cy, r: Math.max(8, Math.abs((q.x + 1) / 2 * W - cx)), z: p.z}; })
-      .forEach(r => caixas.push({x: r.cx - r.r, y: r.cy - r.r, w: r.r * 2, h: r.r * 2, bola: true, r}));
-    const bolas = caixas.slice();
-    // os papéis primeiro (rótulos maiores), os de fora depois
-    bolas.map(c => c.r).sort((a, b) => (!!a.n.fora - !!b.n.fora) || (a.z - b.z)).forEach(r => { const w = r.n.el.offsetWidth, h = r.n.el.offsetHeight;
-      // oito lugares perto da esfera e, se todos encostarem em algo, os mesmos oito mais longe, em três distâncias (protótipos 4 e 5)
-      const lugares = [1, 1.9, 2.8, 3.8].flatMap(f => { const g = r.r * f + 8; return [[r.cx - w / 2, r.cy + g], [r.cx - w / 2, r.cy - g - h], [r.cx + g, r.cy - h / 2], [r.cx - g - w, r.cy - h / 2],
-        [r.cx + g * .7, r.cy + g * .7], [r.cx - g * .7 - w, r.cy + g * .7], [r.cx + g * .7, r.cy - g * .7 - h], [r.cx - g * .7 - w, r.cy - g * .7 - h]]; })
-        .map(([x, y]) => [Math.max(8, Math.min(W - w - 8, x)), Math.max(TOPO, Math.min(H - h - 8, y))]); // perto da borda, o lugar entra na cena antes de ser medido
-      // o lugar que menos cobre as esferas e os rótulos já postos, com 8 px de folga entre tudo e dentro da cena;
-      // rótulo sobre rótulo e rótulo sobre a própria esfera quase nunca (pesam 50 vezes mais que cobrir a esfera de outro papel ou o n8n e 250 vezes mais que o Jean, a internet ou os contatos);
-      // o rótulo pequeno do que fica fora foge das esferas dos papéis como foge de um rótulo; o de antes ganha nos empates, para o rótulo não pular
-      const F = 8, cobre = ([x, y]) => { let s = 0;
-        caixas.forEach(c => { const dx = Math.min(x + w + F, c.x + c.w) - Math.max(x - F, c.x), dy = Math.min(y + h + F, c.y + c.h) - Math.max(y - F, c.y); if (dx > 0 && dy > 0) s += dx * dy * (c.bola ? (c.r === r ? 1000 : c.r.n.fora && c.r.n.id !== 'n8n' ? 4 : r.n.fora ? 1000 : 20) : 1000); }); return s; };
-      // a própria esfera pesa como um rótulo: o lugar empurrado pela borda nunca a cobre (protótipo 4, revisão)
-      let k = 0, melhor = Infinity; lugares.forEach((l, i) => { const s = cobre(l) - (i === r.n.lugar ? 50 : 0) + i * .01; if (s < melhor) { melhor = s; k = i; } }); r.n.lugar = k;
-      const [x, y] = lugares[k]; caixas.push({x, y, w, h, r: null});
-      r.n.el.style.left = (x + w / 2) + 'px'; r.n.el.style.top = y + 'px'; r.n.caixa = {x, y, w, h}; });
-    cena.medida = bolas.map(c => ({nome: c.r.n.nome, fora: !!c.r.n.fora, bola: {x: c.x, y: c.y, w: c.w, h: c.h}, rot: c.r.n.caixa})); // só para a medição
+    // os rótulos: o texto a cada 400 ms (medido só quando muda) e o lugar 12 vezes por segundo, lendo tudo antes de escrever
+    if (agora - rotuloTick > 400) { rotuloTick = agora; NOS.forEach(n => { const t = textoRot(n); if (t !== n.texto) { n.texto = t; n.el.innerHTML = t; n.medir = true; } }); spark(); }
+    if (agora - layoutTick > 83) { layoutTick = agora; rotulosNoLugar(agora); }
     requestAnimationFrame(quadro);
   };
   requestAnimationFrame(quadro);

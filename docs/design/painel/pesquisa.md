@@ -257,9 +257,12 @@ que fizemos a partir dela (a opinião).
   devagar em volta da empresa; cada passagem acende a ligação por onde passa e a apaga aos poucos; onde ela chega, uma
   onda fina se abre no chão (1,4 s) na cor de quem mandou; as esferas flutuam um pouco, cada uma no seu tempo; a
   partícula tem um miolo quase branco e um rastro de 6 pontos; uma moldura de marcas de régua gira devagar ao contrário
-  e uma varredura muito fraca passa pelo chão a cada 24 s. Tudo para no movimento reduzido. A câmera ficou mais baixa e
-  mais longe, e o desenho passa a ocupar o bloco inteiro (os rótulos continuam abaixo do título); os papéis ficaram um
-  pouco mais afastados entre si, para os rótulos terem lugar.
+  e uma varredura muito fraca passa pelo chão a cada 24 s. Tudo para no movimento reduzido. Depois da revisão, os
+  papéis ficaram mais perto do n8n e o que fica fora num anel menor, para a cena caber entre as duas faixas de rótulos
+  (seção 8.5) e na altura do bloco.
+- **Transição nos números.** As diretrizes de movimento (seção 4) pedem animação curta e que diga o que mudou. **No
+  protótipo:** o número do alto que muda conta até o valor novo em 300 ms, desacelerando; no movimento reduzido, troca
+  na hora.
 
 ### 8.4 A sala de controle de bom gosto
 
@@ -269,15 +272,18 @@ que fizemos a partir dela (a opinião).
   problema como o equilíbrio entre o estilo e a comunicação, e uma crítica do mapa (Pixso) aponta o excesso de ícones
   perto demais como o que atrapalha. **No protótipo:** o estilo vem de poucos elementos repetidos com regra (linhas
   finas de 1 px, dois cantos de mira em cada bloco, uma trama de pontos quase invisível no fundo), nunca de cor nova.
-- **Vidro escuro, com parcimônia.** O Nielsen Norman Group ("Designing with Glassmorphism: Best Practices") diz que o
+- **Vidro escuro, com parcimônia.** O Nielsen Norman Group ("Glassmorphism: Definition and Best Practices") diz que o
   vidro funciona usado com parcimônia, para dar profundidade, e que é preciso respeitar o contraste do que fica por
   cima; o guia da Axess Lab pede um fundo semitransparente atrás do texto, sem confiar só no desfoque. **No
   protótipo:** os blocos são de vidro escuro (74% opaco, com desfoque e um fio de luz no alto), sobre um fundo quase
   preto e calmo; o texto fica sempre sobre um fundo quase sólido, e os rótulos da cena têm a mesma plaqueta escura.
-- **Fundo escuro e pouco contraste com a sala.** O white paper do ASM Consortium ("Why Gray Backgrounds for DCS
-  Operating Displays", Honeywell) diz que as telas de sala de controle são desenhadas para o operador ler bem, e não
-  para serem "atraentes", e que pouca diferença de luz entre a tela e a sala cansa menos o olho. **No protótipo:** o
-  fundo quase preto e liso, sem degradê forte, e a cor guardada para o sentido: uma cor contida por papel, o vermelho
+- **O fundo: a fonte pede cinza; aqui ele é escuro, por escolha.** O white paper do ASM Consortium ("Why Gray
+  Backgrounds for DCS Operating Displays", Honeywell) diz que as telas de sala de controle são desenhadas para o
+  operador ler bem, e não para serem "atraentes", e recomenda o fundo **cinza**, e não o preto, porque pouca diferença
+  de luz entre a tela e a sala cansa menos o olho. É um contraponto, e não um apoio: a sala de controle tem luz acesa e
+  gente olhando a tela por horas; esta TV fica numa sala com pouca luz, é olhada de passagem, e no OLED o pixel preto
+  apaga e não gasta. Fica da fonte o resto: nada "atraente" que não ajude a ler. **No protótipo:** o fundo quase preto
+  e liso, sem degradê forte, e a cor guardada para o sentido: uma cor contida por papel, o vermelho
   só no "esperam você" (o único brilho fora da cena, porque é o que pede ação), o verde com "✓" só na meta batida e o
   laranja com "freada" só na frente parada.
 - **Tipografia técnica sem fonte de fora.** A MDN define `ui-monospace` como a fonte monoespaçada da interface do
@@ -286,6 +292,22 @@ que fizemos a partir dela (a opinião).
   do sistema para o texto e os números grandes, e a monoespaçada do sistema (`ui-monospace`, depois SF Mono, Cascadia
   Mono, Roboto Mono, DejaVu Sans Mono, Menlo, Consolas e `monospace`) só no que é técnico: a hora, o "há 4 s", as notas
   dos títulos, os eixos, as contas das frentes e do funil e os números dos rótulos da cena. Nenhuma fonte de fora.
+
+### 8.5 Os rótulos em faixas, com linha-guia (a revisão do protótipo 5)
+
+- **O problema.** Com mais respiro, a cena ficou menor, e os rótulos colados às esferas passaram a cobrir as esferas
+  dos outros papéis e o n8n, e a pular de lugar enquanto a cena gira; de longe, um rótulo ao lado da esfera errada
+  parece ser dela.
+- **A rotulagem pela borda.** Bekos, Kaufmann, Symvonis e Wolff ("Boundary labeling: Models and efficient algorithms
+  for rectangular maps", Computational Geometry, 2007) descrevem os rótulos postos fora do desenho, nas bordas, cada
+  um ligado ao seu ponto por uma linha-guia: o desenho fica livre, e a ligação não depende de o rótulo estar perto.
+  **No protótipo:** os 6 papéis ficam em duas faixas fixas, à esquerda e à direita da cena, três em cada, na ordem da
+  altura da esfera na tela (suavizada em meio segundo); cada rótulo tem uma linha de 1 px na cor do papel até a
+  esfera, contornando o n8n e as outras esferas, e a mesma cor na borda. Dois papéis só trocam de faixa quando passam
+  um do outro por mais de 40 px, e o rótulo que troca some e volta do outro lado, em vez de atravessar a cena. O que
+  fica fora (o Jean, a internet, os contatos e o n8n) mantém o rótulo pequeno perto da esfera, num lugar que não cobre
+  nada. Cada rótulo de papel tem o nome e os passos de hoje numa linha e, embaixo, o que está fazendo agora (a lista
+  fixa da seção 3.1 do fluxo).
 
 O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/antes-depois/), e a medição, no
 [`LEIA-ME.md`](LEIA-ME.md).
@@ -334,7 +356,7 @@ O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/
   [three.js manual, Shadows](https://threejs.org/manual/#en/shadows),
   [three.js manual, Responsive Design](https://threejs.org/manual/#en/responsive),
   [three.js, Color management](https://threejs.org/docs/#manual/en/introduction/Color-management) e
-  [fórum do three.js, "Updates to color management in three.js r152"](https://discourse.threejs.org/t/updates-to-color-management-in-three-js-r152/50791),
+  [fórum do three.js, "Updates to color management in three.js r152"](https://discourse.threejs.org/t/updates-to-color-management-in-three-js-r152/50791)
 - Protótipo 5 (DEC-295):
   [three.js, exemplo do brilho seletivo (webgl_postprocessing_unreal_bloom_selective)](https://threejs.org/examples/webgl_postprocessing_unreal_bloom_selective.html),
   [fórum do three.js, "Selective UnrealBloomPass issues"](https://discourse.threejs.org/t/selective-unrealbloompass-issues/9331),
@@ -346,10 +368,11 @@ O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/
   [Super Jump, "A UX analysis of Cyberpunk 2077's HUD"](https://medium.com/super-jump/a-ux-analysis-of-cyberpunk-2077s-hud-f74afe6b9961),
   [GDC Vault, "User Interface in Cyberpunk 2077"](https://gdcvault.com/play/1034160/User-Interface-in-Cyberpunk-2077),
   [Pixso, análise da interface de Cyberpunk 2077](https://pixso.net/tips/cyberpunk-ui/) (fornecedor),
-  [Nielsen Norman Group, "Designing with Glassmorphism: Best Practices"](https://www.nngroup.com/articles/glassmorphism/),
-  [Axess Lab, "Glassmorphism Meets Accessibility"](https://axesslab.com/?p=5111),
+  [Nielsen Norman Group, "Glassmorphism: Definition and Best Practices"](https://www.nngroup.com/articles/glassmorphism/),
+  [Axess Lab, "Glassmorphism Meets Accessibility: Can Glass Be Inclusive?"](https://axesslab.com/glassmorphism-meets-accessibility-can-frosted-glass-be-inclusive/),
   [FAA, Human Factors Design Standard, capítulo 5 (telas)](https://hf.tc.faa.gov/hfds/download-hfds/hfds_pdfs/Ch5_Displays_and_printers.pdf),
   [ASM Consortium, "Why Gray Backgrounds for DCS Operating Displays" (Honeywell, 2011)](https://process.honeywell.com/content/dam/process/en/documents/document-lists/doc_asm-consortium/white-papers/February%2028%202011%20-%20Why%20Gray%20Backgrounds%20for%20DCS%20Operating%20Displays.pdf),
   [MDN, generic-family (ui-monospace)](https://developer.mozilla.org/en-US/docs/Web/CSS/generic-family),
   [Can I use, ui-monospace](https://caniuse.com/mdn-css_properties_font-family_ui-monospace) e
-  [Mozilla Support, "ui-monospace breaks monospace"](https://support.mozilla.org/da/questions/1397254)
+  [Mozilla Support, "ui-monospace breaks monospace"](https://support.mozilla.org/da/questions/1397254);
+  na revisão, [Bekos, Kaufmann, Symvonis e Wolff, "Boundary labeling: Models and efficient algorithms for rectangular maps" (Computational Geometry, 2007)](https://doi.org/10.1016/j.comgeo.2006.05.003)

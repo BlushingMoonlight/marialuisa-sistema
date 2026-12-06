@@ -28,10 +28,17 @@ do antes e do depois estão em [`docs/design/painel/`](design/painel/LEIA-ME.md)
   próprio aparelho na hora, nas notas, nos eixos e nas contagens (nenhuma fonte de fora), e o brilho só na cena e no
   "esperam você". A cor continua com sentido: o vermelho só no "esperam você", o verde com "✓" só na meta batida, a cor
   de atenção só no "freada" e uma cor contida por papel.
-- **A medição** (Playwright, 1920 por 1080, os seis estados) fica no `LEIA-ME.md` da pasta: nada encosta, nada é
-  cortado, tudo nas 24 colunas e a mesma linha nos números do alto. O respiro custou altura à cena: os rótulos ficam
-  menos vezes um sobre o outro (4 de 48 amostras, antes 7), mas passam mais vezes pela borda da esfera de outro papel (17
-  de 48, antes 2), sem escondê-la.
+- **Os rótulos da cena em faixas:** o respiro custou altura à cena, e os rótulos colados às esferas cobriam as dos
+  outros papéis e o n8n. Os 6 papéis ficam em duas faixas fixas nas bordas da cena, três em cada, na ordem da altura da
+  esfera, cada um ligado à sua esfera por uma linha de 1 px na cor do papel, que contorna o n8n e as outras esferas; o
+  rótulo tem o nome e os passos de hoje numa linha e, enquanto o papel trabalha, o que está fazendo. O que fica fora
+  tem o rótulo pequeno perto da esfera, que some quando não há lugar livre.
+- **A revisão independente** pediu também: a barra do teto longe do rótulo (ficou em pé, à direita), cada frente numa
+  linha com folga até a divisória (14 px), os números do alto contando até o valor novo em 300 ms, os tamanhos dos
+  rótulos medidos só quando o texto muda e um conjunto fixo de 10 pontos de luz reaproveitados nas passagens.
+- **A medição** (Playwright, 1920 por 1080, os seis estados, e os rótulos numa série de 100 amostras) fica no
+  `LEIA-ME.md` da pasta: nada é cortado, tudo nas 24 colunas, a mesma linha nos números do alto, nenhum rótulo sobre
+  outro nem sobre uma esfera; a linha-guia passou uma vez, por um instante, pela esfera da internet.
 - **A pergunta segue para o Jean** (Q-139): ele vê o protótipo 5 no mesmo link do iPad. Até a aprovação, a página não é
   construída (ADR 0004).
 

@@ -20,8 +20,8 @@ Próximo número livre: **Q-140**.
 **De onde veio:** a DEC-295. O Jean achou o protótipo 4 bonito e pediu mais respiro, o giro um pouco mais rápido, um 3D
 mais vivo e um visual de sala de controle de bom gosto. O protótipo 5, a pesquisa (seção 8), a medição e as fotos do
 antes e do depois de cada ajuste estão em [`docs/design/painel/`](design/painel/LEIA-ME.md); o link da prancheta, que
-mostra o movimento, é o mesmo e vai na descrição do PR. O respiro custou altura à cena, e o rótulo de um papel passa às
-vezes pela borda da esfera de outro (a medição está no `LEIA-ME.md`).
+mostra o movimento, é o mesmo e vai na descrição do PR. Os rótulos dos papéis ficam em duas faixas nas bordas da cena,
+ligados à esfera por uma linha na cor do papel (a medição está no `LEIA-ME.md`).
 
 **Sugestão:** aprovar, ou dizer o que ainda ajustar. Depois da aprovação vem a página no `marialuisa-painel`, com o mesmo
 desenho, ligada à leitura nova.

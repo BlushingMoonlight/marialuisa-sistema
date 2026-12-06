@@ -46,12 +46,18 @@ e a trava 70 ficam. A direção vem do protótipo 2 (DEC-286); o primeiro não f
 
 - **No alto, os indicadores:** o "esperam você" (o único bloco vermelho, e só quando algo espera), os passos da última
   hora com a linha dos 60 minutos, os abordados de hoje e os leads dos 30 dias (com a diferença para ontem ao lado do
-  número), as reuniões dos 7 dias, o teto do dia numa barra fina e a hora da leitura.
-- **À esquerda, a empresa agora, em 3D:** os 6 papéis são esferas, cada uma com o nome, o que está fazendo agora (um tipo
-  da lista fixa do fluxo, seção 3.1) e os passos de hoje; o n8n fica no meio, porque os papéis não falam direto um com
-  o outro; o Jean, a internet e os contatos ficam fora, em cinza, só com o nome. Os rótulos ficam numa plaqueta escura com
-  um fio na cor do papel e procuram, entre 32 lugares em volta da esfera, o que não encosta em outro rótulo nem na
-  própria esfera e menos cobre as outras, com 8 px de folga, sempre abaixo do título. A cena tem névoa (o que está longe
+  número), as reuniões dos 7 dias, o teto do dia (o gasto de hoje, com uma barra fina em pé à direita, que enche de baixo para cima) e a hora da leitura.
+  Quando um número do alto muda, ele conta até o valor novo em 300 ms (no movimento reduzido, troca na hora).
+- **À esquerda, a empresa agora, em 3D:** os 6 papéis são esferas; o n8n fica no meio, porque os papéis não falam
+  direto um com o outro; o Jean, a internet e os contatos ficam fora, em cinza, só com o nome. Os rótulos dos papéis
+  ficam em duas faixas fixas, à esquerda e à direita da cena, três em cada, na ordem da altura da esfera (suavizada em
+  meio segundo), com 16 px entre um e outro; cada um tem o nome e os passos de hoje numa linha e, enquanto o papel
+  trabalha (e 5 s depois), o que está fazendo (um tipo da lista fixa do fluxo, seção 3.1); se não houver lugar, fica só
+  a primeira linha. Uma linha de 1 px na cor do papel liga o rótulo à esfera e contorna o n8n e as outras esferas. Dois
+  papéis só trocam de faixa quando passam um do outro por mais de 40 px, e o rótulo que troca some e volta do outro
+  lado. O rótulo do que fica fora é pequeno, perto da esfera, no lugar que não cobre esfera nem rótulo; longe da esfera,
+  ganha uma linha cinza; se nenhum lugar ficar livre (o n8n, quando um papel passa na frente), some até abrir espaço.
+  Os lugares são recalculados 12 vezes por segundo, e o tamanho de cada rótulo só é medido quando o texto muda. A cena tem névoa (o que está longe
   se apaga), uma luz do céu, uma principal e uma de contorno, uma sombra de contato sob cada esfera e um chão que some na
   borda, com 3 órbitas finas, uma moldura de marcas de régua e uma varredura muito fraca. Cada esfera tem um contorno de
   luz e um brilho em duas camadas, e flutua um pouco. Cada passagem vira um ponto de luz com rastro, que sai e chega
@@ -63,7 +69,8 @@ e a trava 70 ficam. A direção vem do protótipo 2 (DEC-286); o primeiro não f
   ontem; e o funil (abordados, responderam, leads, com a diferença dos 30 dias, e o resultado do negócio). Os 4 números
   do fluxo continuam todos na tela, em menos linhas (protótipo 5).
 - **Embaixo:**
-  - cada frente contra a meta dela (DEC-288), com quem a pôs e quando, a barra dos contatos da amostra e os resultados;
+  - cada frente numa linha, contra a meta dela (DEC-288): o nome, a barra e a conta dos contatos da amostra, quem pôs
+    a meta e quando (em monoespaçada) e o resultado ("✓ 2 de 1", "0 de 1" ou "freada");
   - os passos por hora de hoje, por papel, com a legenda ao lado, na ordem da pilha;
   - a verba do mês, com o gasto do mês em número, a linha da verba e a projeção (o valor do dia 31 no fim do eixo).
 - **Cor (protótipos 4 e 5): quase tudo em cinza; cor só onde carrega sentido.** Uma cor contida por papel (a mesma claridade,
@@ -77,8 +84,10 @@ e a trava 70 ficam. A direção vem do protótipo 2 (DEC-286); o primeiro não f
 ## A medição (protótipo 5)
 
 O quadro foi medido com o Playwright em 1920 por 1080, nos seis estados (normal, nada espera, sem conexão, pedir,
-código e movimento reduzido), com o movimento de fundo parado. Os rótulos da cena foram medidos em 16 ângulos do giro,
-3 amostras em cada (48 no total), contra a caixa de verdade de cada esfera na tela.
+código e movimento reduzido), com o movimento de fundo parado. No protótipo 4 e na primeira versão do 5, os rótulos da
+cena foram medidos em 16 ângulos do giro, 3 amostras em cada (48 no total). Depois da revisão independente, numa série
+de 20 s, uma amostra por segundo, a partir de 5 ângulos (`?giro=0.1`, `1.2`, `2.4`, `3.6` e `4.8`): 100 amostras, contra
+o círculo de cada esfera na tela (o raio com 25% de folga, o brilho incluído) e a caixa inteira de cada rótulo.
 
 | O que se mede | Protótipo 4 | Protótipo 5 |
 |---|---|---|
@@ -88,6 +97,8 @@ código e movimento reduzido), com o movimento de fundo parado. Os rótulos da c
 | Altura das fileiras | 128, 552 e 288 px, iguais na fileira | 112, 512 e 312 px, iguais na fileira |
 | Entre o título do bloco e o conteúdo | 16 px | 24 px |
 | Entre o número do alto e o rótulo dele | 8 px | 12 px |
+| A barra do teto até o número e até o rótulo | a barra na margem de baixo, passando pelas letras | em pé, à direita: 60 px do número, nada encostando |
+| Folga mínima entre o texto das frentes e a divisória | 0 a 1 px | 14 px (cada frente numa linha de 63 px), nos seis estados |
 | Linhas dos números dos negócios | 40 px | 48 px |
 | Linhas do funil | 28 px | 32 px |
 | Números na lista de cada negócio | 4 | 2 (os abordados de hoje no gráfico, os leads no funil) |
@@ -97,18 +108,22 @@ código e movimento reduzido), com o movimento de fundo parado. Os rótulos da c
 | Texto cortado | nenhum | nenhum, nos seis estados |
 | Topo dos números e dos rótulos do alto | uma altura cada | uma altura cada (53 e 113 px) |
 | Tamanhos de letra | 72, 48, 36, 28 e 22 px | 72, 48, 36, 28 e 22 px |
-| Rótulos da cena um sobre o outro | 7 de 48 | 4 de 48 |
-| Rótulo da cena sobre a própria esfera | 0 de 48 | 2 de 48, por poucos px |
-| Rótulo da cena cobrindo mais de 8 px da esfera de outro papel | 2 de 48 | 17 de 48 (de leve, a borda da esfera; ela continua à vista) |
+| Rótulos da cena um sobre o outro | 7 de 48 | 0 de 100 (antes da revisão, 4 de 48) |
+| Rótulo da cena cobrindo uma esfera (a própria, a de outro papel, o n8n ou uma das de fora) | 2 de 48 | 0 de 100 (antes da revisão, 19 de 48) |
+| Linha-guia passando por outra esfera | não havia linha | 1 de 100 (um instante, pela internet); pelo n8n, 0 |
+| Menor espaço entre dois rótulos | encostavam | 7 px (16 px dentro de cada faixa) |
 | Rótulos da cena fora do desenho ou sobre o título | nenhum | nenhum |
+| Rótulo de um papel mais perto da esfera de outro papel do que da sua | — | não se aplica: o rótulo fica na faixa, longe de todas, e a ligação é a linha na cor do papel |
+| Troca de faixa (o rótulo some e volta do outro lado) | — | 10 em 100 s |
+| Rótulo de fora escondido por falta de lugar livre | — | 15 de 400 (o do n8n, quando um papel passa na frente) |
 | Uma volta da cena | 150 s | 120 s |
 
-O respiro custou altura à cena: com os blocos mais afastados, as esferas ficam mais juntas na tela, e o rótulo de um
-papel passa mais vezes por cima da borda da esfera de outro. Testamos a câmera mais alta e mais perto, o anel de fora
-mais fechado e pesos diferentes na escolha do lugar do rótulo; nenhuma variação tirou isso sem piorar os rótulos um
-sobre o outro. A cena começa num ângulo em que nenhum rótulo encosta em outro (é o das fotos).
+O respiro custou altura à cena, e os rótulos colados às esferas passavam por cima das esferas dos outros papéis e do
+n8n e pulavam de lugar. Na revisão, os rótulos dos papéis foram para as faixas das bordas, com linha-guia (pesquisa,
+seção 8.5), e as esferas ficaram mais perto do meio, para a cena caber entre as faixas. A série de 100 amostras não
+teve rótulo sobre rótulo nem rótulo sobre esfera; a linha-guia passou uma vez, por um instante, pela esfera da
+internet.
 
 ## Questões abertas para o Jean
 
-- Q-139: o protótipo 5 está aprovado? Até a aprovação, a página não é construída (ADR 0004). Se o rótulo passando por
-  cima da borda de outra esfera incomodar, a sugestão é devolver altura à cena (a fileira de baixo um pouco menor).
+- Q-139: o protótipo 5 está aprovado? Até a aprovação, a página não é construída (ADR 0004).
