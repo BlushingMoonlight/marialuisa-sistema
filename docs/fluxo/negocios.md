@@ -855,22 +855,26 @@ dela. Nunca pelo chat nem pelo repositório.
 **Depois do Merge do PR "as credenciais" (DEC-298)**, o Jean liga um por vez, nesta ordem, cada um com o "pode" (o
 detalhe; a lista é a saas-standards#2):
 
-1. **"liga geral.painel"** e o "pode". *Confere:* em até um minuto, a página da TV sai de "desligado" e mostra "Pedir o
-   código"; tocado, o código chega no WhatsApp dele e, digitado, os números aparecem e mudam a cada 15 segundos.
-   *Se não aparecer:* continua "desligado" depois de 2 minutos: pergunte a ela o estado do `geral.painel` (o "Ler
-   estado") e, se não estiver ligado, mande de novo; se estiver, avise o orquestrador (o 84 pode não estar publicado).
-   "O painel não respondeu": confira o endereço do 84 colado na TV ("Trocar o endereço"). O código não chega: o número
-   dela pode estar fora, ou passou de 10 códigos no dia (espere o dia seguinte). Depois do código, o erro: a senha do
-   `ml_painel` na credencial ou o bloco `DO` do `sql/101` (rode de novo no terminal do Postgres) e avise o orquestrador.
+1. **"liga geral.painel"** e o "pode"; depois, abre a página do painel na TV e cola o endereço do 84 (seção 7 do
+   [`painel.md`](painel.md)). *Confere:* a página mostra "Pedir o código"; tocado, o código chega no WhatsApp dele e,
+   digitado, os números aparecem e mudam a cada 15 segundos. *Se não aparecer:* "desligado" depois de 2 minutos: pergunte
+   a ela o estado do `geral.painel` (o "Ler estado") e, se não estiver ligado, mande de novo; se estiver, avise o
+   orquestrador (o 84 pode não estar publicado). "O painel não respondeu": confira o endereço do 84 colado na TV
+   ("Trocar o endereço"); se estiver certo, a senha do `ml_painel` na credencial "Banco da Maria Luísa (painel)" ou o
+   bloco `DO` do `sql/101` (rode de novo no terminal do Postgres) e avise o orquestrador. O código não chega: o número
+   dela pode estar fora, ou passou do limite (1 por minuto, 3 por hora, 10 por dia; trava 94): espere e peça de novo.
 2. **"liga avx.saida"** e o "pode". *Confere:* no "Ler estado", o `avx.saida` ligado. Nada aparece na hora: o aviso só
    sai quando alguém da AVX diz "pare" ou o Jean manda esquecer alguém da AVX; aí a AVX deixa de mandar eventos daquela
    pessoa. *Se não der certo*, chega o aviso de falha do 01 ("A saída para a AVX não entregou..."): com "erro", a chave
    não confere (o 401): rode de novo o comando da chave no Postgres da AVX e cole a chave nova na credencial "Saída para
-   a AVX (x-ml-chave)"; com "desistiu", o n8n da AVX ficou fora do ar por 7 dias: avise o orquestrador.
-3. **"liga rxsync.saida"** e o "pode". *Confere:* o mesmo, com o `rxsync.saida`. *Se não der certo:* com "desistiu", a
-   chave não está configurada no RXSync (ele responde 503 e a Maria tenta por 7 dias): rode de novo `SELECT
+   a AVX (x-ml-chave)"; com "desistiu" (a Maria tentou por 7 dias), o n8n da AVX ficou fora do ar ou o workflow de lá
+   que recebe a saída não está publicado (o 404): avise o orquestrador.
+3. **"liga rxsync.saida"** e o "pode". *Confere:* o mesmo, com o `rxsync.saida`. *Se não der certo:* com "erro" (o
+   401), a chave não confere; com "desistiu" (a Maria tentou por 7 dias), a chave não está configurada no RXSync (o
+   503), o workflow de lá não está publicado (o 404) ou o n8n de lá ficou fora do ar. Para a chave, rode de novo `SELECT
    rx_maria_saida_chave_nova();` no Postgres do RXSync e cole a chave nova na credencial "Saída para o RXSync
-   (x-ml-chave)"; com "erro" (o 401), a chave não confere: o mesmo conserto.
+   (x-ml-chave)"; para o resto, avise o orquestrador. O "desistiu" só aparece 7 dias depois do primeiro aviso: o
+   "Confere" logo depois de ligar não pega a chave que falta, então confira a chave no RXSync antes do "liga".
 
 Mensagens do Jean: 6 (os três "liga" e os três "pode"), pelo WhatsApp.
 
