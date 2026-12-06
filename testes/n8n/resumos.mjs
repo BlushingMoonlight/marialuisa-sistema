@@ -79,4 +79,16 @@ caso('o 30: o resumo da semana, com as vencidas e os temas limpos', () => {
   assert.equal(l[3], 'Os temas que mais voltaram, pelo que as pessoas perguntaram, foram integração b com b agenda (3 vezes).');
   assert.equal(aviso('resumo_semana', '{}').texto, 'Nesta semana não precisei te chamar.\nO resto está no Projeto.');
 });
+caso('o 30: a comparação do aviso de IA na semana (DEC-306), só números, e a sugestão da AVX', () => {
+  const det = JSON.stringify({ aviso_ia: [
+    { marca: 'rxsync', basta: true, queda: 10, sugere_avx: true, com: { enviadas: 40, taxa: 22.5 }, sem: { enviadas: 40, taxa: 25 } },
+    { marca: 'avx', basta: false, com: { enviadas: 5 }, sem: { enviadas: 30 } },
+    { marca: 'outra', basta: true } ] });
+  const l = aviso('resumo_semana', det).texto.split('\n');
+  assert.equal(l[1], 'Com o aviso de IA, a RXSync teve 22,5% de resposta nas primeiras mensagens (40 mensagens); sem ele, 25% (40). Caiu 10% em relação à taxa sem o aviso. Como a queda é pequena, sugiro ligar o aviso de IA da AVX (o avx.aviso_ia).');
+  assert.equal(l[2], 'Com o aviso de IA, a AVX ainda tem poucas primeiras mensagens para comparar (5 com o aviso e 30 sem).');
+  assert.equal(l[3], 'O resto está no Projeto.');
+  const sem = aviso('resumo_semana', JSON.stringify({ aviso_ia: [{ marca: 'rxsync', basta: true, queda: -5, sugere_avx: false, com: { enviadas: 30, taxa: 21 }, sem: { enviadas: 50, taxa: 20 } }] })).texto;
+  assert.match(sem, /Não caiu\.\n/); assert.ok(!/sugiro/.test(sem));
+});
 console.log(`Os resumos: ${n} casos certos.`);

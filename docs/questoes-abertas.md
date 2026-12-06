@@ -15,15 +15,7 @@ Próximo número livre: **Q-141**.
 
 ## Em aberto
 
-### Q-132 — Ligar o aviso de IA na primeira mensagem?
-
-**De onde veio:** a DEC-273. Para rever na segunda, 07/12/2026, às 16h. A Política de Uso da Anthropic pede o aviso no
-começo de cada conversa com o público; o risco de não avisar é a conta na Anthropic, e o custo de avisar é a
-conversão. O aviso está pronto e desligado (`rxsync.aviso_ia` e `avx.aviso_ia`), e a taxa de resposta com e sem o
-aviso aparece na "Ler estado" (`aviso_ia`).
-
-**Sugestão:** ligar o `rxsync.aviso_ia` por duas semanas e comparar a taxa de resposta com a das semanas sem ele; se a
-queda for pequena, deixar ligado nas duas marcas, porque protege a conta de onde vem a IA dela.
+Nenhuma por enquanto.
 
 ## Respondidas
 
@@ -165,6 +157,7 @@ queda for pequena, deixar ligado nas duas marcas, porque protege a conta de onde
 - Q-138 → DEC-295 (o protótipo 4 bonito; o protótipo 5 com mais respiro, o giro em 120 s, um 3D mais vivo e a sala de controle de bom gosto)
 - Q-139 → DEC-296 (o protótipo 5 aprovado; a página no `marialuisa-painel`, o usuário `ml_painel` e a origem da página no 84)
 - Q-131 → DEC-302 (o fim da janela não entra; os testes usam a janela de todos os dias, sem hora)
+- Q-132 → DEC-306 (o `rxsync.aviso_ia` ligado; depois de duas semanas, a comparação no resumo da semana e, com a queda de até 20%, a sugestão de ligar o da AVX)
 - Q-140 → DEC-301 (o resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp)
 
 ## Fontes

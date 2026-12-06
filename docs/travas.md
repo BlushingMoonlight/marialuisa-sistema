@@ -30,12 +30,12 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 9 | Manipulação por texto de terceiros, no Projeto | banco, n8n, Projeto | 2 |
 | 10 | Manipulação por texto de terceiros, no parecer | n8n | 2 |
 | 11 | O manual nunca muda pelo que um contato escreveu | banco, Git | 2 |
-| 12 | O número cair (e a troca pela instância reserva, trava 78, DEC-261) | n8n, banco | 2 |
+| 12 | O número cair (e a troca do número na instância de sempre, trava 78, DEC-307) | n8n, banco | 2 |
 | 13 | Parar tudo | banco, n8n | 2 |
 | 14 | O conteúdo das execuções | n8n, Git | 2 |
 | 15 | Só a lista fechada de comandos | n8n, Git | 2 |
 | 16 | Tarefas agendadas só com os conectores de que precisam | Projeto | 2 |
-| 17 | Só o token da instância dela (a reserva, com o token dela, quando a credencial existir; os nomes das instâncias só no 25, DEC-261) | n8n, Evolution, Git | 2 |
+| 17 | Só o token da instância dela (uma instância só; o nome dela só no 25, DEC-261, DEC-307) | n8n, Evolution, Git | 2 |
 | 18 | A origem de cada contato | banco | 2 |
 | 19 | Guardar as conversas só 6 meses | banco | 2 |
 | 20 | Nenhum dado de terceiro no repositório | Git | 1 |
@@ -96,7 +96,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 75 | A retomada: até 3 contatos em até 5 dias da ficha, só para quem deixou o telefone, para na primeira recusa | banco | no ar (DEC-260), com o `<marca>.retomada` ligado: `ml.retomadas`, uma aberta por contato; até 3 contatos em até 5 dias do evento, na janela; para na mensagem da pessoa, na ficha concluída, na reunião, no "pare", no prazo e com a retomada desligada (`ml.retomadas_a_fazer`, `ml.retomada_vale`, `testes/banco/81`, `retomada.mjs`). Nas entradas do RXSync e na ficha da AVX, a 1ª vez liga pela entrada e a 2ª e a 3ª só com a retomada; as boas-vindas do RXSync são uma vez só, em até 2 dias (DEC-276, `testes/banco/93`). A mesma pessoa em dois contatos da marca é uma só: a vez aberta, as boas-vindas, o "nada na fila" e a "uma por rodada" olham o número dentro da marca, e um índice único deixa uma vez do site aberta por contato, também nas boas-vindas e no chat; o começo da vez que já foi no aviso do lead novo não avisa de novo (DEC-285, `testes/banco/100`) |
 | 76 | O aviso de negócio leva sempre a frase da pessoa e o que decidir; a pessoa recebe uma espera curta, nunca silêncio | n8n, banco | construída (DEC-259), com o `geral.avisos_de_negocio` ligado, e com uma diferença registrada na DEC-259: a espera curta sai uma vez por dia, e não a cada mensagem (repetir soaria a robô, e a trava 64 não deixa a retida sair); a pergunta ao Jean e a resposta retida levam a empresa, o primeiro nome e o final do número, a frase da pessoa marcada, o que decidir e como responder; a retida manda a espera curta da lista fixa, e depois dela a pessoa espera o Jean sem outra mensagem (`ml.aviso_de_negocio`, `ml.registrar_retida`, `ml.espera_curta`, `testes/banco/80`, `avisos_de_negocio.mjs`) |
 | 77 | Corrigir uma vez só por assunto por conversa; a correção do Jean cancela a dela que estiver na fila | banco | em parte (DEC-259): a resposta do Jean tira da fila a dela que ainda não saiu, e a orientação dele vale uma vez (`ml.liberar_contato`, `ml.usar_orientacao`) |
-| 78 | A troca do número só conecta a instância reserva, com o token dela; nunca a chave geral (a trava 17 continua) | n8n, Evolution | em parte (DEC-261): o 25 é o único lugar com os nomes das instâncias e só chama as rotas da instância; a `ml.pedir_troca_de_numero`, a `ml.conferir_troca` (o 04) e o comando 82 no ar, com o `geral.trocar_numero` a construir até a credencial da reserva existir; testes `82_troca_do_numero` e `troca_do_numero.mjs` |
+| 78 | A troca do número conecta o número novo na instância de sempre, com o token dela; nunca outra instância nem a chave geral (a trava 17 continua) | n8n, Evolution | construída (DEC-261, DEC-307): o 25 é o único lugar com o nome da instância e só chama as rotas dela; a `ml.pedir_troca_de_numero` (o comando 82, sem número de telefone) e a `ml.conferir_troca` (o 04: outro dono conectado, pelo HMAC do número, nunca o número; sem o dono, a instância desconectada duas vezes seguidas e depois conectada; em até 30 minutos), com o `geral.trocar_numero` construído e desligado; testes `82_troca_do_numero` e `troca_do_numero.mjs` |
 | 79 | O PR automático só toca no arquivo padrão do negócio, com um token que só abre branch e PR nos repositórios de negócio | GitHub | a construir: espera o token (DEC-259); até lá, o "pra todos" fica em `ml.respostas_oficiais` |
 | 80 | Nome, preço, link, data e hora saem do dado, nunca da IA: a conferência de saída compara com o arquivo e a tabela de preços | n8n, banco | construída (DEC-258, DEC-290), com o `<marca>.conhecimento` ligado: a `ml.conferir_conhecimento_na_saida` segura, depois da Revisora, o valor em reais fora da tabela, o link fora do arquivo, o marcador sobrando, o nome de outra marca, o nome com que ela chama a pessoa que não é o do banco, o do CRM nem uma palavra da conversa, e a data, o dia ou o dia da semana que não vieram da conversa, dos horários do servidor (DEC-197) nem da reserva (a hora, também do arquivo e dos manuais do negócio); o 30 avisa o Jean com o motivo (`saida_retida`); a quantidade, a duração, "hoje" e "amanhã" não são conferidos; testes `79_conhecimento_nas_conversas`, `103_nome_e_data_na_saida` e `conhecimento.mjs` |
 | 81 | À IA vão só o primeiro nome, a empresa, a marca e a conversa; o e-mail, o telefone e o resto do envelope ficam no banco | n8n | no ar (DEC-258): nos papéis 2 e 3, o 21 manda da pessoa só o primeiro nome, o tipo e o estado, e da empresa o nome dela; o envelope do evento nunca sai do banco (`conhecimento.mjs`) |
@@ -248,9 +248,9 @@ manual por PR, copiados dos repositórios (DEC-019).
 **12. O número cair** (DEC-011, DEC-023, DEC-038, DEC-073). O `ml.estado_geral` nasce com o número fora do ar: até o
 número ser conectado, no fim, nada sai. O workflow 04 confere o estado da instância a cada 5 minutos; fora do ar, marca
 no `estado_geral`, devolve as mensagens à fila, pausa os envios e avisa o Jean por e-mail (Resend), sempre, qualquer
-que seja a preferência de aviso. Nunca tenta outro número sozinho nem a chave geral: a troca para a instância reserva é
-só o comando 82 do Jean, pelo Projeto, e só vale quando o 04 vê a reserva conectada em até 10 minutos (trava 78,
-DEC-261).
+que seja a preferência de aviso. Nunca tenta outro número sozinho nem a chave geral: a troca do número é só o comando 82
+do Jean, pelo Projeto; o Jean conecta o número novo na instância de sempre, e só vale quando o 04 vê o antigo sair e o
+novo conectar em até 30 minutos (trava 78, DEC-307).
 
 **13. Parar tudo** (ADR 0009, DEC-020). O comando grava `parado` no `estado_geral`; a função de envio confere antes de
 cada mensagem e não libera nada, nem a confirmação do opt-out. Volta só pelo "parar tudo" desligado, a pedido do Jean.
@@ -280,8 +280,8 @@ houver, leva só o conector "n8n Maria Luísa (leitura)", nunca o dos comandos, 
 **17. Só o token da instância dela** (DEC-011, DEC-034). A credencial do n8n dela é o token da instância; a chave geral
 da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe nesse n8n; a credencial se chama
 "Evolution (instância maria-luisa)". O `conferir_n8n.mjs` reprova chamada às rotas que pedem a chave geral. Desde a
-DEC-261, só o 25 fala com a Evolution: ele tem os nomes das instâncias e escolhe a ativa pelo banco; a reserva terá a
-credencial própria, com o token dela (trava 78).
+DEC-261, só o 25 fala com a Evolution, e só ele tem o nome da instância; desde a DEC-307, a instância é uma só, sem
+reserva (trava 78).
 
 **18. A origem de cada contato** (DEC-010). O banco não aceita contato sem `origem` e `base_legal`; apagar a pedido
 apaga tudo dele, menos o bloqueio. Na secretária, quem disse que foi indicado passa de "procurou o Jean" a "indicação de

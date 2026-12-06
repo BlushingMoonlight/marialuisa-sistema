@@ -4,7 +4,48 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-306**.
+Próximo número livre: **DEC-308**.
+
+## DEC-307 — A troca do número sem reserva: o número novo na instância de sempre
+
+06/12/2026. Decisão do Jean, passada pelo orquestrador: não existe número de reserva; o Jean usa a BR DID e emite outro
+número em um clique. **Substitui a DEC-261 na parte da reserva** (a instância `maria-luisa-reserva`, a credencial dela,
+o chip reserva e o código de pareamento). No `sql/108` e nos workflows 04, 20, 25, 30 e 82 (travas 12, 17 e 78).
+
+- **Uma instância só, a de sempre** (`maria-luisa`). O 25 tem só o nome dela; o 20 recebe só dela; a
+  `ml.instancia_ativa` devolve sempre a principal.
+- **O "trocar o número" (o 82)** não leva número de telefone: o `trocar` abre a troca, com 30 minutos, e devolve o passo
+  a passo. O Jean emite o número novo, desconecta o antigo (se ainda estiver conectado) e escaneia o QR do novo na
+  instância de sempre.
+- **O 04 confere pelo dono da instância:** de 5 em 5 minutos, pergunta à Evolution qual número está conectado e o
+  transforma em HMAC na hora (o número não sai do 04 nem vai ao banco). A troca guarda o HMAC de antes do pedido e só
+  vale quando outro conecta: o número antigo que volta sozinho (uma queda de passagem) não conta. Se a Evolution não
+  disser o dono, vale a instância vista desconectada duas vezes seguidas e depois conectada (o "conectando" de um
+  reinício não conta). Outro número conectado é o número novo: o número fica no ar,
+  ela segue com o mesmo histórico (as conversas ficam no banco dela, não no aparelho) e as conversas em andamento
+  recebem o aviso curto do número novo, na fila, com as mesmas regras da DEC-261. A Evolution sem resposta não conta
+  como desconexão. Sem trocar em 30 minutos, ou com o "parar tudo" ou o touch point desligado no meio, nada muda, e o
+  Jean recebe o e-mail (DEC-300).
+- **O `geral.trocar_numero` fica construído e desligado:** o Jean liga quando precisar trocar, pelo "mudar um touch
+  point" (o 81), e desliga depois, se quiser.
+- **Sai da lista de tarefas do Jean** o que pedia a reserva: criar a instância reserva, a credencial dela no n8n, o chip
+  reserva e repor o chip depois de cada troca.
+
+## DEC-306 — O aviso de IA na RXSync agora, e a comparação no resumo da semana (a resposta da Q-132)
+
+06/12/2026. Resposta do Jean à Q-132, pela sugestão: ele liga o `rxsync.aviso_ia` agora. **Completa a DEC-273.** No
+`sql/108` e no workflow 30.
+
+- **A comparação é do banco** (`ml.comparar_aviso_ia`, que o resumo da semana lê; só números, nenhum nome nem texto):
+  para cada marca com o `<marca>.aviso_ia` ligado há **14 dias ou mais**, a taxa de resposta (em até 3 dias) das
+  primeiras mensagens de prospecção com o aviso, desde que ligou, e a das **8 semanas de antes**, sem ele, no mesmo
+  negócio.
+- **A comparação só vale com 20 mensagens ou mais de cada lado.** Com menos, o resumo diz que ainda são poucas.
+- **A queda é relativa:** de 25% para 22,5% é uma queda de 10%. **Até 20% é pequena**: na RXSync, com o `avx.aviso_ia`
+  desligado, ela sugere ligar o da AVX no mesmo resumo. Acima de 20%, ela só mostra os números, e a decisão segue do
+  Jean.
+- **Chega pelo resumo da semana** (o `geral.resumo_semana`, sexta à tarde): uma linha por marca, com as duas taxas, o
+  número de mensagens de cada lado e a queda. A "Ler estado" continua com a medição dos 60 dias (`aviso_ia`).
 
 ## DEC-305 — O plano da Diretora vale na hora, desde a primeira semana, e o Jean só veta
 
@@ -1219,6 +1260,9 @@ do 24, ainda iguais):
 - "Dia útil" é de segunda a sexta. Os feriados ainda não contam.
 
 ## DEC-261 — A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano)
+
+**Substituída em parte pela DEC-307:** não há instância reserva nem chip reserva; o número novo conecta na instância de
+sempre, e o 82 não leva número de telefone.
 
 **Substituída pela DEC-300 no canal:** o aviso do número trocado e do chip reserva vai por e-mail, nunca ao WhatsApp do
 Jean.

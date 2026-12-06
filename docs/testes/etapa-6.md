@@ -761,10 +761,10 @@ e o 2 esperam por ele.
 - **Do seu WhatsApp:** "desliga geral.lead_novo". **Deve acontecer:** "Esse fica sempre ligado.", e nada muda
   (trava 91).
 - **Do seu WhatsApp:** "liga geral.painel" e "liga rxsync.indicacao". **Deve acontecer:** ela recusa os dois, porque
-  ainda não foram construídos ("Esse ainda não foi construído, então não liga."); o mesmo para o `geral.trocar_numero`.
+  ainda não foram construídos ("Esse ainda não foi construído, então não liga.").
 - **No Projeto:** "mostra o painel dos touch points" (o "ver" do 81) e "mostra a troca do número" (o "ver" do 82).
-  **Deve acontecer:** o mesmo painel do WhatsApp; a troca mostra a instância ativa e o número no ar. Pedir para trocar
-  é recusado (`ainda_nao_construido`) até existir a credencial da reserva.
+  **Deve acontecer:** o mesmo painel do WhatsApp; a troca mostra o número no ar e a última troca. Pedir para trocar
+  com o `geral.trocar_numero` desligado é recusado (`desligado`), e nada muda (DEC-307).
 - **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado" (`empresa.painel`).
 
 ### 55. O lead novo (DEC-272, DEC-285)
@@ -835,7 +835,7 @@ e o 2 esperam por ele.
 - **No Projeto:** uma prospecção de teste do RXSync cujo único contato é o segundo número, aprovada.
 - **Deve acontecer:** o primeiro balão é "Oi, aqui é a Maria, a assistente virtual da RXSync"; depois, a abertura
   aprovada, igual.
-- **No fim:** "desliga rxsync.aviso_ia" e "pode" (até a decisão da Q-132); encerre a prospecção, sem agradecer, e rode
+- **No fim:** deixe o `rxsync.aviso_ia` ligado (DEC-306); encerre a prospecção, sem agradecer, e rode
   o 33 do segundo número.
 - **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler estado" mostra a medição (quantas saíram com e
   sem o aviso, e quantas tiveram resposta).
