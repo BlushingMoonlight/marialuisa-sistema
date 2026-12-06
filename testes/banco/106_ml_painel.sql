@@ -32,6 +32,10 @@ BEGIN
   ASSERT n = 0, n || ' sequência(s) com acesso';
   ASSERT NOT has_schema_privilege('ml_painel', 'ml', 'CREATE'), 'cria no esquema ml';
   ASSERT NOT has_schema_privilege('ml_painel', 'public', 'CREATE'), 'cria no esquema public';
+  ASSERT NOT has_database_privilege('ml_painel', current_database(), 'TEMP'), 'cria tabela temporária';
+  SELECT count(*) INTO n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace
+  WHERE s.nspname NOT IN ('ml', 'pg_catalog', 'information_schema') AND has_function_privilege('ml_painel', p.oid, 'EXECUTE');
+  ASSERT n = 0, n || ' função(ões) fora do esquema ml';
 
   -- 4. Na prática: ler e gravar dão erro de permissão.
   BEGIN

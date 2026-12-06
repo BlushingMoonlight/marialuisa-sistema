@@ -15,7 +15,7 @@
       "parameters": {
         "width": 620,
         "height": 380,
-        "content": "## Painel de TV (a porta)\n\n`POST`, no caminho guardado (DEC-071), chamado pela página do `marialuisa-painel` (DEC-281, DEC-282; travas 70 e 94). A origem aceita entra no PR da página.\n\n- `{\"acao\": \"codigo\"}`: o banco sorteia 6 dígitos, e eles vão **só ao WhatsApp do Jean**, pelo 25; a página recebe só \"ok\".\n- `{\"acao\": \"entrar\", \"codigo\": \"...\"}`, `{\"acao\": \"renovar\", \"lembranca\": \"...\"}` e `{\"acao\": \"ler\", \"sessao\": \"...\"}`.\n- O n8n faz o SHA-256 do que chega; tudo passa pela `ml.painel_pedido`. Sem o `geral.painel`, tudo responde \"desligado\".\n- A leitura devolve **só números**. As execuções não guardam nada. **Nunca MCP.**"
+        "content": "## Painel de TV (a porta)\n\n`POST`, no caminho guardado (DEC-071), chamado pela página do `marialuisa-painel` (DEC-281, DEC-282; travas 70 e 94). Aceita só a origem https://blushingmoonlight.github.io (DEC-296), que é defesa do navegador, não autenticação.\n\n- `{\"acao\": \"codigo\"}`: o banco sorteia 6 dígitos, e eles vão **só ao WhatsApp do Jean**, pelo 25; a página recebe só \"ok\".\n- `{\"acao\": \"entrar\", \"codigo\": \"...\"}`, `{\"acao\": \"renovar\", \"lembranca\": \"...\"}` e `{\"acao\": \"ler\", \"sessao\": \"...\"}`.\n- O n8n faz o SHA-256 do que chega; tudo passa pela `ml.painel_pedido`. Sem o `geral.painel`, tudo responde \"desligado\".\n- A leitura devolve **só números**. As execuções não guardam nada. **Nunca MCP.**"
       }
     },
     {
