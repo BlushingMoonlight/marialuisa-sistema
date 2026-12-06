@@ -122,7 +122,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 
 ### 1.4 Os avisos: o que é de negócio e o que é técnico
 
-| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean: vai por e-mail (DEC-300) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai ao registro técnico |
+| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean: vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
 | --- | --- |
 | lead novo, de qualquer entrada | workflow que falhou, a falha que continua e a que voltou |
 | cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |

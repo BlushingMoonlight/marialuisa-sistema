@@ -17,7 +17,9 @@ parte em que, com o `geral.avisos_de_negocio` ligado, o alarme ia só ao registr
   sabendo de nada, a não ser pela "Ler estado". A DEC-300 diz "sem exceção".
 - **Agora:** o alarme do sistema (a lista da `ml.aviso_do_sistema`, canal `email`) sai sempre por e-mail, com o
   `geral.avisos_de_negocio` ligado ou não; o registro técnico continua guardando a mesma linha (um por workflow e tipo
-  de falha, a volta resolve). O aviso técnico que não é alarme fica só no registro, como antes.
+  de falha, a volta resolve). Hoje toda a lista técnica (`ml.aviso_e_tecnico`) está dentro da lista dos alarmes, e o
+  teste de banco 80 confere isso: um evento técnico novo entra nas duas listas. Com o registro ligado, a falha que
+  continua e a que voltou mandam um e-mail cada uma, como com o registro desligado.
 - **No 30:** o "Vai agora?" passa a ser `agora !== false && (tecnico !== true || canal === 'email')`
   (`testes/n8n/avisos_de_negocio.mjs`).
 
@@ -1428,8 +1430,9 @@ WhatsApp do Jean, que é uma ordem nova e sempre espera o "pode".
   `ml.pedir_mudar_touch_point` confere tudo o que o 81 confere sem mudar nada e guarda a ordem, que espera o "pode";
   depois dele, o 17 roda a mesma `ml.mudar_touch_point`.
 
-**Substitui em parte a DEC-039:** com o `geral.avisos_de_negocio` ligado, a falha não é mais avisada ao Jean; vai ao
-registro técnico.
+**Substitui em parte a DEC-039:** com o `geral.avisos_de_negocio` ligado, a falha não é mais avisada ao Jean pelo
+WhatsApp; vai ao registro técnico e, desde a DEC-309, também por e-mail. *(Substituído em parte pela DEC-309: o registro
+técnico não tira mais o alarme do e-mail.)*
 
 **O que ficou diferente do plano:**
 - A pergunta: o Jean responde pelo número da escalada ("libera a escalada N, ..."), como já faz nas escaladas
