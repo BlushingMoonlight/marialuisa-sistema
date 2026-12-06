@@ -337,7 +337,7 @@ pode mudar e os freios.
 | 7 | em três partes: a cerca, os freios, o "bora trabalhar" e o "mudar verba e meta" (concluído, DEC-242); a Diretora, o plano, o trabalho do dia e o link da RXSync (concluído, DEC-243); o "trocar modelo" (concluído, DEC-244) |
 | 8 | a Analista (concluído, DEC-280) |
 | 9 | o fluxo, a pesquisa e o protótipo do painel de TV ([`painel.md`](painel.md); concluído, DEC-281; o protótipo 2, DEC-286; o protótipo 3, DEC-288) |
-| 10 | a leitura do painel e a entrada da TV, no banco e no n8n, desligadas (concluído, DEC-282); a leitura nova (as passagens e a meta por frente) construída e desligada (concluído, `sql/097`, DEC-289); a página no `marialuisa-painel`, depois de o Jean aprovar o protótipo 4 (DEC-293, Q-138) |
+| 10 | a leitura do painel e a entrada da TV, no banco e no n8n, desligadas (concluído, DEC-282); a leitura nova (as passagens e a meta por frente) construída e desligada (concluído, `sql/097`, DEC-289); a página no `marialuisa-painel`, depois de o Jean aprovar o protótipo 5 (DEC-295, Q-139) |
 
 ## 12. Os riscos anotados
 

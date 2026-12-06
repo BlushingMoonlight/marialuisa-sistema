@@ -10,17 +10,21 @@
 /* VOICE trabalho: uma sala de controle, lida de longe, viva o tempo todo
    IDEA o mapa de serviços de um sistema de agentes (cada passagem vira uma partícula na hora) com o quadro de indicadores em volta
    PICTURE a cena 3D da empresa no meio da TV: os 6 papéis e o que fica fora (o Jean, a internet, os contatos), girando, com as partículas andando nas ligações
-   COLOUR protótipo 4: quase tudo em cinza; cor só onde carrega sentido: uma cor contida por papel (sempre com o nome
-     escrito), o vermelho só no "esperam você", o verde com "✓" só na meta batida e o laranja com "freada" só na frente parada
-   TYPE a fonte do sistema, 5 tamanhos fixos (72, 48, 36, 28 e 22 px numa TV de 1080 linhas), números tabulares
-   LAYOUT protótipos 3 e 4: uma grade de 24 colunas e uma régua de 8 px (numa TV de 1080 linhas); margem de 32 px, 24 px entre
-     todos os blocos, nas duas direções, e 24 px dentro de cada bloco; as bordas de cada fileira caem nas mesmas colunas */
+   COLOUR protótipo 5: o fundo quase preto, os blocos de vidro escuro com linhas finas; cor só onde carrega sentido: uma cor
+     contida por papel (sempre com o nome escrito, e o único brilho de "neon" fica na cena), o vermelho só no "esperam você",
+     o verde com "✓" só na meta batida e o laranja com "freada" só na frente parada
+   TYPE a fonte do sistema para o texto e os números grandes; a monoespaçada do sistema para o que é técnico (a hora, os
+     eixos, as contas, as notas dos títulos); 5 tamanhos fixos (72, 48, 36, 28 e 22 px numa TV de 1080 linhas)
+   LAYOUT protótipo 5: a mesma grade de 24 colunas e a régua de 8 px; mais respiro: margem de 40 px, 32 px entre todos os
+     blocos e 32 px dentro de cada um; as bordas de cada fileira caem nas mesmas colunas */
 :root{
-  --fundo:#0b0f17;--painel:#111826;--linha:rgba(232,237,245,.09);--texto:#e8edf5;--texto-2:#9aa6b8;--neutro:#3b4a63;--neutro-2:#5d6f8d;
+  --fundo:#05070b;--painel:rgba(13,18,28,.74);--painel-solido:#0c1119;--linha:rgba(170,195,230,.12);--canto:rgba(190,212,240,.42);
+  --texto:#e6ecf4;--texto-2:#8f9bb0;--neutro:#26324a;--neutro-2:#55678a;
   /* as cores dos papéis, contidas (protótipo 4): a mesma claridade, croma menor, conferidas para daltonismo */
   --diretora:#4f8fd6;--supervisora:#d0804a;--pesquisadora:#1fae95;--maria:#b8902a;--revisora:#d06d9f;--analista:#4caf5a;
   --alerta:#dc3c3d;--bom:#7ccf86;--atencao:#e8935f;--verba:#c3ccd9;
   --prancheta:#e9ecf1;--prancheta-texto:#141a24;
+  --mono:ui-monospace,"SF Mono","SFMono-Regular","Cascadia Mono","Roboto Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
 }
 .tv{
   --px:calc(100cqh / 1080);          /* 1 px de uma TV de 1080 linhas */
@@ -40,91 +44,102 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 .estados a{padding:10px 14px;border:1px solid #9aa3b2;border-radius:8px;color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .estados a[aria-current=true]{background:var(--prancheta-texto);color:var(--prancheta)}
 .legenda{margin-top:16px;color:#4a5566;max-width:75ch}
-.tv{container-type:size;aspect-ratio:16/9;width:100%;max-width:1920px;background:var(--fundo);color:var(--texto);border-radius:10px;overflow:hidden;position:relative;border:10px solid #04060a;font-variant-numeric:tabular-nums}
-/* a grade: 24 colunas; fileiras de 128, 552 e 288 px; margem de 32 px e 24 px entre os blocos (tudo múltiplo de 8) */
-.quadro{position:absolute;inset:0;display:grid;grid-template-columns:repeat(24,1fr);grid-template-rows:calc(16 * var(--u)) 1fr calc(36 * var(--u));gap:calc(3 * var(--u));padding:calc(4 * var(--u));animation:desliza 600s steps(12) infinite}
+/* o fundo da TV: quase preto, uma luz fria e baixa no meio e uma trama de pontos a 32 px, quase invisível (o vidro tem o que desfocar) */
+.tv{container-type:size;aspect-ratio:16/9;width:100%;max-width:1920px;color:var(--texto);border-radius:10px;overflow:hidden;position:relative;border:10px solid #020305;font-variant-numeric:tabular-nums;
+  background:radial-gradient(ellipse 70% 60% at 30% 45%,rgba(60,90,140,.16),transparent 70%),radial-gradient(circle at center,rgba(150,175,215,.07) 0 calc(1 * var(--px)),transparent calc(1.5 * var(--px))) 0 0/calc(4 * var(--u)) calc(4 * var(--u)),var(--fundo)}
+/* a grade: 24 colunas; fileiras de 112 px, o resto (512 px) e 312 px; margem de 40 px e 32 px entre os blocos (tudo múltiplo de 8) */
+.quadro{position:absolute;inset:0;display:grid;grid-template-columns:repeat(24,1fr);grid-template-rows:calc(14 * var(--u)) 1fr calc(39 * var(--u));gap:calc(4 * var(--u));padding:calc(5 * var(--u));animation:desliza 600s steps(12) infinite}
 @keyframes desliza{0%,100%{transform:translate(0,0)}25%{transform:translate(.25cqw,.3cqh)}50%{transform:translate(0,.5cqh)}75%{transform:translate(-.25cqw,.3cqh)}}
 .topo,.negocios,.baixo{display:contents}
 .c3{grid-column:span 3}.c6{grid-column:span 6}.c12{grid-column:span 12}
-.caixa{background:var(--painel);border:1px solid var(--linha);border-radius:var(--u);padding:calc(3 * var(--u));display:flex;flex-direction:column;overflow:hidden}
-/* o mesmo título em todos os blocos: o nome à esquerda e uma nota curta à direita */
-.caixa h2,.cena .cab{font-size:var(--t4);font-weight:600;margin:0 0 calc(2 * var(--u));line-height:calc(32 * var(--px));display:flex;justify-content:space-between;align-items:baseline;gap:calc(2 * var(--u));white-space:nowrap}
-.caixa h2 small,.cena .cab small{font-size:var(--t5);font-weight:400;color:var(--texto-2)}
-/* os indicadores do alto: o mesmo bloco, o número em 48 px e o rótulo em 22 px embaixo */
-.kpi{background:var(--painel);border:1px solid var(--linha);border-radius:var(--u);padding:calc(2 * var(--u));display:flex;flex-direction:column;justify-content:center;gap:var(--u);position:relative;white-space:nowrap;overflow:hidden}
+/* o bloco de vidro: fundo escuro translúcido e desfocado, a borda de 1 px, um fio de luz no alto e dois cantos de mira finos */
+.caixa,.kpi{background:var(--painel);border:1px solid var(--linha);border-radius:var(--u);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);-webkit-backdrop-filter:blur(calc(2 * var(--u))) saturate(1.2);backdrop-filter:blur(calc(2 * var(--u))) saturate(1.2);position:relative}
+.caixa::before,.caixa::after{content:"";position:absolute;width:calc(2 * var(--u));height:calc(2 * var(--u));pointer-events:none;border:0 solid var(--canto)}
+.caixa::before{left:0;top:0;border-left-width:calc(2 * var(--px));border-top-width:calc(2 * var(--px));border-top-left-radius:var(--u)}
+.caixa::after{right:0;bottom:0;border-right-width:calc(2 * var(--px));border-bottom-width:calc(2 * var(--px));border-bottom-right-radius:var(--u)}
+.caixa{padding:calc(4 * var(--u));display:flex;flex-direction:column;overflow:hidden}
+/* o mesmo título em todos os blocos: o nome à esquerda e uma nota técnica, em monoespaçada, à direita */
+.caixa h2,.cena .cab{font-size:var(--t4);font-weight:600;margin:0 0 calc(3 * var(--u));line-height:calc(32 * var(--px));display:flex;justify-content:space-between;align-items:baseline;gap:calc(3 * var(--u));white-space:nowrap;letter-spacing:.01em}
+.caixa h2 small,.cena .cab small{font:400 var(--t5)/1 var(--mono);color:var(--texto-2);letter-spacing:0}
+/* os indicadores do alto: o mesmo bloco, o número em 48 px e o rótulo em 22 px embaixo, 12 px entre os dois */
+.kpi{padding:calc(1.5 * var(--u)) calc(2 * var(--u));display:flex;flex-direction:column;justify-content:center;gap:calc(1.5 * var(--u));white-space:nowrap;overflow:hidden}
 .kpi .linha{display:flex;align-items:baseline;gap:var(--u)}
-.kpi b{font-size:var(--t2);line-height:1;font-weight:700}
+.kpi b{font-size:var(--t2);line-height:1;font-weight:700;letter-spacing:-.01em}
 .kpi b small{font-size:var(--t4);font-weight:600;margin-right:var(--u)}
-.kpi .d{font-size:var(--t5);font-weight:600;line-height:1}
+.kpi .d{font:600 var(--t5)/1 var(--mono)}
 .kpi>span{font-size:var(--t5);color:var(--texto-2);line-height:1.15}
-.kpi.espera{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(3 * var(--u));padding:calc(2 * var(--u)) calc(3 * var(--u));border-color:color-mix(in srgb,var(--alerta) 55%,transparent);background:color-mix(in srgb,var(--alerta) 12%,var(--painel))}
-.kpi.espera b{font-size:var(--t1);color:#ff6b6b}
-.kpi.espera strong{display:block;font-size:var(--t4);font-weight:600;color:var(--texto);line-height:1.2}
+.kpi.espera{flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(3 * var(--u));padding:calc(2 * var(--u)) calc(4 * var(--u));border-color:color-mix(in srgb,var(--alerta) 60%,transparent);background:color-mix(in srgb,var(--alerta) 13%,var(--painel));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 calc(4 * var(--u)) color-mix(in srgb,var(--alerta) 22%,transparent)}
+/* o único brilho do quadro fora da cena: o número que pede ação */
+.kpi.espera b{font-size:var(--t1);color:#ff6b6b;text-shadow:0 0 calc(3 * var(--u)) rgba(255,90,90,.45)}
+.kpi.espera strong{display:block;font-size:var(--t4);font-weight:600;color:var(--texto);line-height:1.2;margin-bottom:var(--u)}
 .kpi.espera span{display:block;font-size:var(--t5);color:var(--texto-2);line-height:1.2}
-.nada .kpi.espera{border-color:var(--linha);background:var(--painel)}
-.nada .kpi.espera b{color:var(--texto-2)}
+.nada .kpi.espera{border-color:var(--linha);background:var(--painel);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.nada .kpi.espera b{color:var(--texto-2);text-shadow:none}
 .kpi .spark{height:calc(4 * var(--u));flex:1 1 auto;align-self:center}
 /* o teto do dia: o número e o rótulo na mesma altura dos outros indicadores; a barra fina na margem de baixo do bloco */
 .kpi .barra{position:absolute;left:calc(2 * var(--u));right:calc(2 * var(--u));bottom:calc(1.5 * var(--u));height:calc(.5 * var(--u));border-radius:var(--u);background:var(--neutro);overflow:hidden}
 .kpi .barra i{position:absolute;inset:0 auto 0 0;background:var(--verba);border-radius:var(--u)}
 .kpi .barra.perto i{background:var(--atencao)}
-.kpi.hora{align-items:flex-end;text-align:right;background:transparent;border-color:transparent}
+.kpi.hora{align-items:flex-end;text-align:right;padding-left:0;padding-right:0;background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.kpi.hora b{font-family:var(--mono);font-weight:600;letter-spacing:-.02em}
+.kpi.hora>span{font-family:var(--mono)}
 .semrede .kpi.hora>span{color:var(--atencao)}
 /* a diferença para ontem: o sinal já diz se subiu; sem cor, para não competir com o que tem sentido */
 .sobe,.desce{color:var(--texto-2)}
 /* a cena */
-.cena{position:relative;padding:0;background:var(--painel)}
-.cena canvas{position:absolute;left:0;right:0;bottom:0;top:calc(10 * var(--u));width:100%;height:calc(100% - 10 * var(--u));display:block}
-.cena .cab{position:absolute;left:calc(3 * var(--u));top:calc(3 * var(--u));right:calc(3 * var(--u));z-index:2;margin:0}
+.cena{position:relative;padding:0}
+.cena canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cena .cab{position:absolute;left:calc(4 * var(--u));top:calc(4 * var(--u));right:calc(4 * var(--u));z-index:2;margin:0}
 /* a cerca na nota do título, como nos outros blocos; só o ponto tem cor (ligada) */
 .cena .cab small.cerca{display:inline-flex;align-items:center;gap:var(--u)}
-.cerca::before{content:"";width:var(--u);height:var(--u);border-radius:50%;background:var(--bom)}
-.semrede .cerca::before{background:var(--texto-2)}
-.rotulos{position:absolute;left:0;right:0;bottom:0;top:calc(10 * var(--u));pointer-events:none;z-index:1}
-/* rótulo numa placa escura e translúcida, em vez da sombra do texto: lê sobre as linhas e os pontos */
-.rot{position:absolute;transform:translate(-50%,0);text-align:center;white-space:nowrap;line-height:1.15;padding:calc(.5 * var(--u)) var(--u);border-radius:calc(.75 * var(--u));background:rgba(17,24,38,.82);border:1px solid var(--linha)}
+.cerca::before{content:"";width:var(--u);height:var(--u);border-radius:50%;background:var(--bom);box-shadow:0 0 var(--u) var(--bom)}
+.semrede .cerca::before{background:var(--texto-2);box-shadow:none}
+.rotulos{position:absolute;inset:0;pointer-events:none;z-index:1}
+/* rótulo numa plaqueta de vidro com um fio na cor do papel à esquerda: lê sobre as linhas e os pontos */
+.rot{position:absolute;transform:translate(-50%,0);text-align:left;white-space:nowrap;line-height:1.1;padding:calc(.5 * var(--u)) calc(1.5 * var(--u));border-radius:calc(.75 * var(--u));background:rgba(10,14,22,.80);border:1px solid var(--linha);border-left:calc(2 * var(--px)) solid var(--cor,var(--linha))}
 .rot b{display:block;font-size:var(--t4);font-weight:600}
-.rot b i{display:inline-block;width:var(--u);height:var(--u);border-radius:50%;margin-right:var(--u);vertical-align:calc(4 * var(--px))}
-.rot b em{font-style:normal;font-weight:400;color:var(--texto-2);margin-left:calc(.5 * var(--u))}
+.rot b em{font:400 var(--t5)/1 var(--mono);color:var(--texto-2);margin-left:var(--u)}
 .rot span{display:block;font-size:var(--t5);color:var(--texto)}
-.rot.fora{background:transparent;border-color:transparent}
-.rot.fora b,.rot.fora span{color:var(--texto-2)}
-.rot.fora b{font-size:var(--t5);font-weight:600}
+.rot.fora{background:transparent;border-color:transparent;padding:calc(.5 * var(--u)) var(--u)}
+.rot.fora b{font:600 var(--t5)/1.15 var(--mono);color:var(--texto-2);letter-spacing:.04em;margin:0}
 .semdesenho{position:absolute;inset:0;display:none;place-items:center;font-size:var(--t4);color:var(--texto-2)}
-/* os dois negócios: o mesmo desenho, as mesmas medidas */
-.nums{display:grid;grid-auto-rows:calc(5 * var(--u));align-items:center;margin-bottom:calc(2 * var(--u))}
-.nums div{display:grid;grid-template-columns:calc(9 * var(--u)) 1fr auto;align-items:baseline;font-size:var(--t5);color:var(--texto-2);white-space:nowrap}
+/* os dois negócios: o mesmo desenho, as mesmas medidas; os abordados de hoje ficam no gráfico e os leads no funil (protótipo 5) */
+.nums{display:grid;grid-auto-rows:calc(6 * var(--u));align-items:center;margin-bottom:calc(3 * var(--u))}
+.nums div{display:grid;grid-template-columns:calc(9 * var(--u)) 1fr;align-items:baseline;font-size:var(--t5);color:var(--texto-2);white-space:nowrap}
 .nums b{font-size:var(--t3);line-height:1;color:var(--texto);font-weight:600}
-.nums small{font-size:var(--t5);font-weight:600}
-.sub{font-size:var(--t5);color:var(--texto-2);margin:0 0 var(--u);line-height:1.15}
-.sub.pe{margin:calc(2 * var(--u)) 0 0;color:var(--texto)}
+.nums b small{font-size:var(--t5);font-weight:600}
+.nums.um{margin-bottom:calc(2 * var(--u))}
+.nums.um div{grid-template-columns:auto 1fr;gap:calc(1.5 * var(--u))}
 .fig{position:relative;flex:1 1 auto;min-height:calc(8 * var(--u))}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.funil{display:grid;grid-auto-rows:calc(3.5 * var(--u));align-items:center;margin-top:calc(2 * var(--u))}
-.funil div{white-space:nowrap;display:grid;grid-template-columns:calc(28 * var(--u)) 1fr calc(6 * var(--u));align-items:center;gap:var(--u);font-size:var(--t5);line-height:1;color:var(--texto-2)}
-.funil i{display:block;height:var(--u);border-radius:0 calc(.5 * var(--u)) calc(.5 * var(--u)) 0;background:var(--neutro-2)}
+.funil{display:grid;grid-auto-rows:calc(4 * var(--u));align-items:center;margin-top:calc(3 * var(--u))}
+.funil div{white-space:nowrap;display:grid;grid-template-columns:calc(24 * var(--u)) 1fr calc(6 * var(--u)) calc(4 * var(--u));align-items:center;gap:calc(1.5 * var(--u));font-size:var(--t5);line-height:1;color:var(--texto-2)}
+.funil i{display:block;height:calc(.5 * var(--u));border-radius:0 calc(.5 * var(--u)) calc(.5 * var(--u)) 0;background:var(--neutro-2)}
 .funil div:last-child{color:var(--texto)}
 .funil div:last-child i{background:var(--texto)}
-.funil b{text-align:right;font-weight:600;color:var(--texto)}
+.funil b{text-align:right;font:600 var(--t5)/1 var(--mono);color:var(--texto)}
+.funil small{font:600 var(--t5)/1 var(--mono);text-align:right}
 /* as frentes: três colunas fixas, a mesma em cada linha */
 .frentes{display:grid;grid-auto-rows:1fr;flex:1 1 auto}
-.fr{display:grid;grid-template-columns:calc(32 * var(--u)) 1fr calc(28 * var(--u));gap:0 calc(3 * var(--u));align-items:center;border-top:1px solid var(--linha);white-space:nowrap}
-.fr .meta{font-size:var(--t5);line-height:1.2}
-.fr .meta b{display:block;font-size:var(--t4);font-weight:600}
+.fr{display:grid;grid-template-columns:calc(30 * var(--u)) 1fr calc(28 * var(--u));gap:0 calc(4 * var(--u));align-items:center;border-top:1px solid var(--linha);white-space:nowrap}
+.fr .meta{font-size:var(--t5);line-height:1.1}
+.fr .meta b{display:block;font-size:var(--t4);font-weight:600;margin-bottom:calc(.5 * var(--u))}
 .fr .meta span{color:var(--texto-2)}
-.fr .meio{display:grid;gap:var(--u)}
-.trilho{position:relative;height:var(--u);border-radius:var(--u);background:var(--neutro);overflow:hidden}
+.fr .meio{display:grid;gap:calc(1.5 * var(--u))}
+.trilho{position:relative;height:calc(.5 * var(--u));border-radius:var(--u);background:var(--neutro);overflow:hidden}
 .trilho i{position:absolute;inset:0 auto 0 0;background:var(--texto);border-radius:var(--u)}
-.fr .conta{font-size:var(--t5);color:var(--texto-2);line-height:1}
-.fr .res{text-align:right;font-size:var(--t5);line-height:1.15;color:var(--texto-2)}
-.fr .res b{display:block;font-size:var(--t3);font-weight:700;line-height:1;color:var(--texto)}
+.fr .conta{font:400 var(--t5)/1 var(--mono);color:var(--texto-2)}
+.fr .res{text-align:right;font-size:var(--t5);line-height:1;color:var(--texto-2)}
+.fr .res b{display:block;font-size:var(--t3);font-weight:700;line-height:1;color:var(--texto);margin-bottom:calc(.5 * var(--u))}
 .fr.batida .res b{color:var(--bom)}
 .fr.freada .trilho i{background:var(--atencao)}
 .fr.freada .res b{color:var(--atencao)}
-.lado{flex:1 1 auto;display:grid;grid-template-columns:1fr auto;gap:calc(3 * var(--u))}
-.marca{display:grid;grid-auto-rows:calc(3.5 * var(--u));align-content:start;align-items:center;font-size:var(--t5);line-height:1;color:var(--texto-2)}
+.lado{flex:1 1 auto;display:grid;grid-template-columns:1fr auto;gap:calc(4 * var(--u))}
+.marca{display:grid;grid-auto-rows:calc(4 * var(--u));align-content:start;align-items:center;font-size:var(--t5);line-height:1;color:var(--texto-2)}
 .marca span{display:inline-flex;align-items:center;gap:var(--u)}
 .marca i{flex:none;width:var(--u);height:var(--u);border-radius:calc(.25 * var(--u));display:inline-block}
+.sub{font-size:var(--t5);color:var(--texto-2);margin:0;line-height:1.15}
+.sub.pe{margin:calc(3 * var(--u)) 0 0;color:var(--texto)}
 .semrede .quadro{filter:saturate(.35) brightness(.7)}
 .entrada{position:absolute;inset:0;display:none;place-items:center;background:var(--fundo);z-index:5}
 .entrada div{text-align:center;max-width:70cqw}
@@ -132,13 +147,13 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 .entrada p{font-size:var(--t4);color:var(--texto-2);margin:0 0 calc(5 * var(--u))}
 .entrada .acao{display:inline-block;font-size:var(--t4);padding:calc(3 * var(--u)) calc(6 * var(--u));border-radius:var(--u);background:var(--texto);color:var(--fundo);font-weight:600}
 .digitos{display:flex;gap:calc(3 * var(--u));justify-content:center;margin-bottom:calc(5 * var(--u))}
-.digitos span{width:calc(9 * var(--u));height:calc(12 * var(--u));display:grid;place-items:center;border:2px solid var(--texto-2);border-radius:var(--u);font-size:var(--t2)}
+.digitos span{width:calc(9 * var(--u));height:calc(12 * var(--u));display:grid;place-items:center;border:2px solid var(--texto-2);border-radius:var(--u);font:600 var(--t2)/1 var(--mono)}
 .pedir .entrada,.codigo .entrada{display:grid}
 .pedir .passo2,.codigo .passo1{display:none}
 .reduzido .quadro{animation:none}
 @media (prefers-reduced-motion:reduce){.quadro{animation:none}}
 /* ?grade: as 24 colunas e a régua de 8 px por cima, para conferir o alinhamento */
-.grade{position:absolute;inset:0;display:none;pointer-events:none;z-index:9;padding:calc(4 * var(--u));grid-template-columns:repeat(24,1fr);gap:calc(3 * var(--u));background:repeating-linear-gradient(0deg,rgba(255,80,80,.10) 0 1px,transparent 1px var(--u))}
+.grade{position:absolute;inset:0;display:none;pointer-events:none;z-index:9;padding:calc(5 * var(--u));grid-template-columns:repeat(24,1fr);gap:calc(4 * var(--u));background:repeating-linear-gradient(0deg,rgba(255,80,80,.10) 0 1px,transparent 1px var(--u))}
 .grade i{background:rgba(90,160,255,.10);outline:1px solid rgba(90,160,255,.25)}
 .com-grade .grade{display:grid}
 .com-grade .quadro{animation:none}
@@ -149,8 +164,8 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
 </style>
 </head>
 <body>
-<h1>Painel de TV, protótipo 4</h1>
-<p class="nota">O protótipo 3 com ajustes finos: a cena 3D com mais acabamento, profundidade e luz, e movimento mais suave; o quadro menos colorido, com cor só onde carrega sentido; e o layout medido na grade. Dados inventados, que se mexem sozinhos como se fossem de verdade. A TV é o retângulo escuro, e os estados de cima trocam o que ela mostra. Nada aqui lê o banco nem mostra texto, nome ou número de contato.</p>
+<h1>Painel de TV, protótipo 5</h1>
+<p class="nota">O protótipo 4 com os ajustes do Jean: mais respiro em tudo (entre as linhas, entre o número e o rótulo, entre os blocos e dentro de cada um); a cena 3D girando um pouco mais rápido e com mais vida (brilho contido, poeira de luz, ondas onde a passagem chega); e o quadro num visual de sala de controle, com blocos de vidro escuro, linhas finas e a monoespaçada do sistema no que é técnico, sem ficar colorido. Dados inventados, que se mexem sozinhos como se fossem de verdade. A TV é o retângulo escuro, e os estados de cima trocam o que ela mostra. Nada aqui lê o banco nem mostra texto, nome ou número de contato.</p>
 <nav class="estados" aria-label="Estados">
   <a href="#normal">Normal</a>
   <a href="#nada">Nada espera</a>
@@ -184,7 +199,7 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
   <section class="baixo">
     <div class="caixa c12"><h2>As frentes <small>cada uma contra a meta dela</small></h2><div class="frentes" id="frentes"></div></div>
     <div class="caixa c6"><h2>Passos por hora <small>hoje</small></h2><div class="lado"><div class="fig" id="g-horas"></div><div class="marca" id="marca"></div></div></div>
-    <div class="caixa c6"><h2>Verba do mês <small id="verba-s"></small></h2><div class="fig" id="g-verba"></div><p class="sub pe" id="verba-p"></p></div>
+    <div class="caixa c6"><h2>Verba do mês <small>dezembro</small></h2><div class="nums um"><div><b id="verba-n"></b><span id="verba-s"></span></div></div><div class="fig" id="g-verba"></div></div>
   </section>
  </div>
  <div class="grade" aria-hidden="true"></div>
@@ -193,7 +208,7 @@ h1{font-size:28px;margin:0 0 4px;line-height:1.1}
   <div class="passo2"><h2>Digite o código do WhatsApp</h2><div class="digitos"><span>4</span><span>7</span><span>1</span><span></span><span></span><span></span></div><p>Depois, esta TV fica lembrada e entra sozinha.</p></div>
  </div>
 </div>
-<p class="legenda">Na cena, cada papel é uma esfera com o nome, os passos de hoje e o que está fazendo agora. Cada ponto que anda é uma passagem de um papel a outro, sempre pelo n8n no meio (as regras que conferem e executam), ou à internet, aos contatos e ao Jean, na cor de quem mandou; quanto mais passagens, mais pontos na ligação. A cena gira sozinha (uma volta a cada 2 minutos e meio), e o quadro inteiro se desloca poucos pixels a cada minuto. O vermelho só aparece no número de cima, e só quando algo espera o Jean; o resto do quadro fica em cinza, menos a cor de cada papel, o verde da meta batida e o laranja da frente freada. Com <code>?grade</code> no fim do endereço, a grade de 24 colunas e a régua de 8 px aparecem por cima.</p>
+<p class="legenda">Na cena, cada papel é uma esfera com o nome, os passos de hoje e o que está fazendo agora. Cada ponto que anda é uma passagem de um papel a outro, sempre pelo n8n no meio (as regras que conferem e executam), ou à internet, aos contatos e ao Jean, na cor de quem mandou; quanto mais passagens, mais pontos na ligação. A cena gira sozinha (uma volta a cada 2 minutos), e o quadro inteiro se desloca poucos pixels a cada minuto. Onde a passagem chega, uma onda fina se abre no chão; a poeira de luz sobe devagar o tempo todo. O vermelho só aparece no número de cima, e só quando algo espera o Jean (é o único brilho fora da cena); o resto do quadro fica em cinza, menos a cor de cada papel, o verde da meta batida e o laranja da frente freada. Com <code>?grade</code> no fim do endereço, a grade de 24 colunas e a régua de 8 px aparecem por cima.</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -252,10 +267,10 @@ const fluxo = Object.fromEntries(LIG.map(([a,b]) => [a + '>' + b, 0]));
 const dia30 = (base, amp, hoje, ontem) => { const d = Array.from({length:30}, (_, i) => Math.max(0, Math.round(base + amp * Math.sin(i / 2.3) + (rnd() - .5) * amp * 1.4 - ((i % 7) > 4 ? base * .7 : 0))));
   d[28] = ontem; d[29] = hoje; return d; };
 const NEG = [
-  {nome:'RXSync', res:'reunião ou clínica', nums:[['12','abordadas hoje','+3','sobe'],['46','leads, 30 dias','+6','sobe'],['3','reuniões, 7 dias'],['5','clínicas acompanhadas']],
-   dias:dia30(11, 4, 12, 9), funil:[['abordadas',312],['responderam',74],['leads',46],['reuniões ou clínicas',9]]},
-  {nome:'AVX', res:'reunião com o Jean', nums:[['6','abordados hoje','+1','sobe'],['19','leads, 30 dias','+3','sobe'],['2','reuniões, 7 dias'],['4','pedidos de orçamento']],
-   dias:dia30(5, 2, 6, 5), funil:[['abordados',140],['responderam',31],['leads',19],['reuniões com o Jean',5]]}
+  {nome:'RXSync', res:'reunião ou clínica', hoje:'+3', nums:[['3','reuniões, 7 dias'],['5','clínicas acompanhadas']],
+   dias:dia30(11, 4, 12, 9), funil:[['abordadas',312],['responderam',74],['leads',46,'+6'],['reuniões ou clínicas',9]]},
+  {nome:'AVX', res:'reunião com o Jean', hoje:'+1', nums:[['2','reuniões, 7 dias'],['4','pedidos de orçamento']],
+   dias:dia30(5, 2, 6, 5), funil:[['abordados',140],['responderam',31],['leads',19,'+3'],['reuniões com o Jean',5]]}
 ];
 // Cada frente tem a sua meta (a amostra mínima e os resultados, DEC-288), com quem a pôs e a data.
 const FRENTES = [
@@ -278,9 +293,9 @@ const tvH = () => tv.clientHeight || 1080;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('negocios').innerHTML = NEG.map((g, k) => `
   <div class="caixa c6"><h2>${esc(g.nome)} <small>hoje, 7 e 30 dias</small></h2>
-   <div class="nums">${g.nums.map(([v, t, d, c]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span>${d ? `<small class="${c}">${esc(d)}</small>` : '<span></span>'}</div>`).join('')}</div>
-   <p class="sub">abordados por dia, 30 dias</p><div class="fig" id="g-dias-${k}"></div>
-   <div class="funil">${g.funil.map(([t, v]) => `<div><span>${esc(t)}</span><i style="width:${Math.max(3, v / g.funil[0][1] * 100)}%"></i><b>${v}</b></div>`).join('')}</div>
+   <div class="nums">${g.nums.map(([v, t]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
+   <div class="fig" id="g-dias-${k}"></div>
+   <div class="funil">${g.funil.map(([t, v, d]) => `<div><span>${esc(t)}</span><i style="width:${Math.max(3, v / g.funil[0][1] * 100)}%"></i><b>${v}</b><small class="sobe">${d ? esc(d) : ''}</small></div>`).join('')}</div>
   </div>`).join('');
 const frentes = nada => { document.getElementById('frentes').innerHTML = FRENTES.map(f => { const freada = f.freada && !nada, batida = !freada && f.r >= f.m; return `
   <div class="fr ${freada ? 'freada' : batida ? 'batida' : ''}">
@@ -295,39 +310,41 @@ document.getElementById('k-teto').innerHTML = '<small>R$</small>' + HOJE_GASTO.t
 document.getElementById('k-teto-b').style.width = (HOJE_GASTO / TETO_DIA * 100) + '%'; // a barra do teto do dia (nunca pizza)
 document.getElementById('k-teto-barra').classList.toggle('perto', HOJE_GASTO / TETO_DIA >= .8); // laranja só perto do teto
 document.getElementById('k-teto-s').textContent = 'de R$ ' + TETO_DIA + ' hoje';
-document.getElementById('verba-s').textContent = `R$ ${Math.round(gasto)} de R$ ${VERBA}`;
-document.getElementById('verba-p').textContent = `no ritmo do mês, R$ ${Math.round(proj)} no dia 31`;
+document.getElementById('verba-n').innerHTML = `<small>R$</small> ${Math.round(gasto)}`; document.getElementById('verba-s').textContent = `de R$ ${VERBA} gastos`;
 
 const desenhos = [];
 const fig = (id, f) => { const el = document.getElementById(id); const d = () => { const W = el.clientWidth, H = el.clientHeight; if (W && H) el.innerHTML = f(W, H, tvH() * 22 / 1080); }; desenhos.push(d); };
 NEG.forEach((g, k) => fig('g-dias-' + k, (W, H, fs) => {
-  const topo = Math.ceil(Math.max(...g.dias) / 5) * 5, b = fs * 1.3, w = W / 30, m = fs * 1.2;
+  // o número de hoje (28 px) fica à direita, acima da última barra; as barras param antes dele, sem encostar
+  const f4 = fs * 28 / 22, b = fs * 1.6, w = (W - f4 * 3.4) / 30, m = 0, topo = Math.ceil(Math.max(...g.dias) / 5) * 5, mono = css('--mono').replace(/"/g, "'");
   const y = v => m + (H - b - m) * (1 - v / topo);
   return `<svg viewBox="0 0 ${W} ${H}">
-   ${g.dias.map((v, i) => `<rect x="${i * w + 1}" y="${y(v)}" width="${w - 2}" height="${Math.max(1, H - b - y(v))}" rx="2" fill="${i === 29 ? css('--texto') : css('--neutro-2')}"/>`).join('')}
-   <text x="${W - w / 2}" y="${y(g.dias[29]) - fs * .3}" text-anchor="end" fill="${css('--texto')}" font-size="${fs}" font-weight="600">hoje ${g.dias[29]}</text>
-   <text x="0" y="${H - fs * .25}" fill="${css('--texto-2')}" font-size="${fs}">06/11</text><text x="${W}" y="${H - fs * .25}" text-anchor="end" fill="${css('--texto-2')}" font-size="${fs}">05/12</text>
-   <line x1="0" x2="${W}" y1="${H - b}" y2="${H - b}" stroke="${css('--neutro')}"/></svg>`;
+   ${g.dias.map((v, i) => `<rect x="${i * w + 1.5}" y="${y(v)}" width="${w - 3}" height="${Math.max(1, H - b - y(v))}" rx="1.5" fill="${i === 29 ? css('--texto') : css('--neutro-2')}"/>`).join('')}
+   <text x="${W}" y="${H - b - fs * 1.4}" text-anchor="end" fill="${css('--texto')}" font-size="${f4}" font-weight="600">${g.dias[29]}<tspan font-size="${fs}" fill="${css('--texto-2')}" font-family="${mono}" dx="${fs * .4}">${esc(g.hoje)}</tspan></text>
+   <text x="${W}" y="${H - b - fs * .1}" text-anchor="end" fill="${css('--texto-2')}" font-size="${fs}">hoje</text>
+   <text x="0" y="${H - fs * .3}" fill="${css('--texto-2')}" font-size="${fs}">abordados por dia</text>
+   <line x1="0" x2="${30 * w}" y1="${H - b}" y2="${H - b}" stroke="${css('--neutro')}"/></svg>`;
 }));
 fig('g-horas', (W, H, fs) => {
   const tot = passosHora.map(l => l.reduce((a, b) => a + b, 0)), topo = Math.ceil(Math.max(...tot) / 10) * 10, b = fs * 1.4, w = W / HORAS.length, m = fs * 1.3;
   const y = v => m + (H - b - m) * (1 - v / topo); const papeis = NOS.filter(n => !n.fora);
   let s = `<svg viewBox="0 0 ${W} ${H}">`;
   passosHora.forEach((l, i) => { let acum = 0; l.forEach((v, k) => { if (!v) return; const y0 = y(acum + v), h = y(acum) - y0 - 2; acum += v; s += `<rect x="${i * w + w * .18}" y="${y0}" width="${w * .64}" height="${Math.max(1, h)}" rx="2" fill="${papeis[k].cor}"/>`; });
-    if (i % 2 === 0) s += `<text x="${i * w + w / 2}" y="${H - fs * .25}" text-anchor="middle" fill="${css('--texto-2')}" font-size="${fs}">${HORAS[i]}h</text>`; });
-  return s + `<text x="${7 * w + w / 2}" y="${y(tot[7]) - fs * .3}" text-anchor="middle" fill="${css('--texto')}" font-size="${fs}" font-weight="600">${tot[7]}</text></svg>`;
+    if (i % 3 === 0) s += `<text x="${i * w + w / 2}" y="${H - fs * .25}" text-anchor="middle" fill="${css('--texto-2')}" font-size="${fs}" font-family="${css('--mono').replace(/"/g, "'")}">${HORAS[i]}h</text>`; });
+  return s + `<text x="${7 * w + w / 2}" y="${Math.min(y(tot[7]), y(tot[6])) - fs * .3}" text-anchor="middle" fill="${css('--texto')}" font-size="${fs}" font-weight="600">${tot[7]}</text></svg>`;
 });
 fig('g-verba', (W, H, fs) => {
-  const b = fs * 1.4, x = d => W * (d / DIAS_MES), y = v => fs * 1.6 + (H - b - fs * 1.6) * (1 - v / VERBA);
+  // a verba tracejada no alto, o gasto de cada dia preenchido e a projeção pontilhada até o dia 31, com o valor embaixo dela
+  const b = fs * 1.4, t = fs * 1.5, x = d => W * (d / DIAS_MES), y = v => t + (H - b - t) * (1 - v / VERBA), mono = css('--mono').replace(/"/g, "'");
   const pts = GASTO.map((v, i) => `${x(i + 1)},${y(v)}`).join(' ');
   return `<svg viewBox="0 0 ${W} ${H}">
    <line x1="0" x2="${W}" y1="${y(VERBA)}" y2="${y(VERBA)}" stroke="${css('--texto-2')}" stroke-dasharray="6 6"/>
-   <text x="0" y="${y(VERBA) - fs * .4}" fill="${css('--texto-2')}" font-size="${fs}">a verba, R$ ${VERBA}</text>
-   <line x1="${x(GASTO.length)}" y1="${y(gasto)}" x2="${x(DIAS_MES)}" y2="${y(proj)}" stroke="${css('--verba')}" stroke-width="2" stroke-dasharray="4 6"/>
+   <text x="0" y="${y(VERBA) - fs * .45}" fill="${css('--texto-2')}" font-size="${fs}">a verba, R$ ${VERBA}</text>
+   <line x1="${x(GASTO.length)}" y1="${y(gasto)}" x2="${x(DIAS_MES)}" y2="${y(proj)}" stroke="${css('--verba')}" stroke-width="2" stroke-dasharray="3 6"/>
    <polygon points="${x(0)},${y(0)} ${pts} ${x(GASTO.length)},${y(0)}" fill="${css('--verba')}" opacity=".35"/>
    <polyline points="${x(0)},${y(0)} ${pts}" fill="none" stroke="${css('--verba')}" stroke-width="2.5"/>
    <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="${css('--neutro')}"/>
-   <text x="0" y="${H - fs * .25}" fill="${css('--texto-2')}" font-size="${fs}">1º</text><text x="${W}" y="${H - fs * .25}" text-anchor="end" fill="${css('--texto-2')}" font-size="${fs}">31</text></svg>`;
+   <text x="0" y="${H - fs * .3}" fill="${css('--texto-2')}" font-size="${fs}" font-family="${mono}">1º</text><text x="${W}" y="${H - fs * .3}" text-anchor="end" fill="${css('--texto')}" font-size="${fs}">no ritmo, R$ ${Math.round(proj)} no dia 31</text></svg>`;
 });
 const spark = () => { const el = document.getElementById('spark'), W = el.clientWidth || 100, H = el.clientHeight || 20, t = Math.max(...ultimaHora) * 1.1;
   el.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -370,49 +387,80 @@ else {
   render.outputEncoding = THREE.sRGBEncoding; render.toneMapping = THREE.ACESFilmicToneMapping; render.toneMappingExposure = .9;
   const lin = c => new THREE.Color(c).convertSRGBToLinear();
   const mundo = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 200), grupo = new THREE.Group();
-  mundo.add(grupo); cam.position.set(0, 33, 19);
+  mundo.add(grupo);
+  // a câmera: um pouco mais perto que no protótipo 4; o desenho ocupa o bloco inteiro e o centro fica abaixo do título
+  const CAM = {y: 27, z: 30, alvo: new THREE.Vector3(0, -1.5, -1)}; cam.position.set(0, CAM.y, CAM.z);
   // a profundidade: a névoa na cor do bloco apaga devagar o que fica mais longe da câmera
-  mundo.fog = new THREE.Fog(lin(css('--painel')), 34, 66);
+  mundo.fog = new THREE.Fog(lin(css('--painel-solido')), 34, 66);
   // a luz: o céu e o chão (hemisfério), uma principal do alto à esquerda e uma de contorno por trás, que separa as esferas do fundo
-  mundo.add(new THREE.HemisphereLight(lin('#d7e0ee'), lin('#0b0f17'), .6));
-  const sol = new THREE.DirectionalLight(0xffffff, 1); sol.position.set(-10, 22, 14); mundo.add(sol);
-  const contorno = new THREE.DirectionalLight(lin('#a9bde0'), .7); contorno.position.set(6, 8, -22); mundo.add(contorno); cam.lookAt(0, -2, -1);
+  mundo.add(new THREE.HemisphereLight(lin('#d7e0ee'), lin('#05070b'), .55));
+  const sol = new THREE.DirectionalLight(0xffffff, .95); sol.position.set(-10, 22, 14); mundo.add(sol);
+  const contorno = new THREE.DirectionalLight(lin('#a9bde0'), .8); contorno.position.set(6, 8, -22); mundo.add(contorno); cam.lookAt(CAM.alvo);
   const textura = paradas => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     paradas.forEach(([k, cor]) => r.addColorStop(k, cor)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
   const brilho = textura([[0, 'rgba(255,255,255,1)'], [.22, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]);
+  const nevoa = textura([[0, 'rgba(255,255,255,.55)'], [.4, 'rgba(255,255,255,.16)'], [1, 'rgba(255,255,255,0)']]);
   const sombra = textura([[0, 'rgba(0,0,0,.75)'], [.45, 'rgba(0,0,0,.35)'], [1, 'rgba(0,0,0,0)']]);
-  const sprite = (cor, tam, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: brilho, color: lin(cor), transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.set(tam, tam, 1); return s; };
-  // o piso: um disco que some na borda e três órbitas finas, no lugar da grade de raios (menos linhas disputando o olho)
-  const disco = new THREE.Mesh(new THREE.CircleGeometry(23, 96), new THREE.MeshBasicMaterial({map: textura([[0, 'rgba(160,180,215,.10)'], [.7, 'rgba(160,180,215,.04)'], [1, 'rgba(160,180,215,0)']]), transparent: true, depthWrite: false}));
+  const sprite = (cor, tam, op, mapa = brilho) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: mapa, color: lin(cor), transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending})); s.scale.set(tam, tam, 1); return s; };
+  // o contorno de luz (Fresnel): mais forte na borda da esfera, como a atmosfera de um planeta; é o "neon" contido da cena
+  const aura = (cor, forca) => new THREE.ShaderMaterial({uniforms: {cor: {value: lin(cor)}, forca: {value: forca}}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 cor; uniform float forca; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.2); gl_FragColor = vec4(cor * f * forca, f * forca); }'});
+  // o piso: um disco que some na borda, três órbitas finas e, fora delas, uma moldura de marcas de régua que gira devagar ao contrário
+  const disco = new THREE.Mesh(new THREE.CircleGeometry(23, 96), new THREE.MeshBasicMaterial({map: textura([[0, 'rgba(160,180,215,.10)'], [.7, 'rgba(160,180,215,.035)'], [1, 'rgba(160,180,215,0)']]), transparent: true, depthWrite: false}));
   disco.rotation.x = -Math.PI / 2; disco.position.y = -1.62; grupo.add(disco);
   [6.5, 11, 18].forEach(r => { const o = new THREE.Mesh(new THREE.RingGeometry(r - .03, r + .03, 160), new THREE.MeshBasicMaterial({color: lin('#7d8fae'), transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false}));
     o.rotation.x = -Math.PI / 2; o.position.y = -1.61; grupo.add(o); });
-  NOS.forEach(n => {
-    const v = new THREE.Vector3(...n.p).multiplyScalar(1.1); n.v = v; const raio = n.fora ? .75 : .7 + Math.sqrt(n.hoje) * .11;
-    const g = new THREE.Group(); g.position.copy(v); grupo.add(g); n.g = g; n.raio = raio;
-    // a esfera com acabamento: um material de superfície (fosco, um pouco de brilho) em vez do plano de antes
-    const esfera = new THREE.Mesh(new THREE.SphereGeometry(raio, 48, 32), new THREE.MeshStandardMaterial({color: lin(n.cor), roughness: .42, metalness: .08,
-      emissive: lin(n.cor).multiplyScalar(n.fora ? .02 : .06), transparent: !!n.fora, opacity: n.fora ? .55 : 1}));
-    g.add(esfera); n.halo = sprite(n.cor, raio * 3.2, n.fora ? .12 : .22); g.add(n.halo);
+  const regua = (() => { const pts = []; for (let i = 0; i < 180; i++) { const a = i / 180 * Math.PI * 2, l = i % 15 === 0 ? .9 : i % 5 === 0 ? .5 : .25;
+      pts.push(new THREE.Vector3(Math.cos(a) * 20.4, 0, Math.sin(a) * 20.4), new THREE.Vector3(Math.cos(a) * (20.4 + l), 0, Math.sin(a) * (20.4 + l))); }
+    const m = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: lin('#8ea3c6'), transparent: true, opacity: .22, depthWrite: false}));
+    m.position.y = -1.6; mundo.add(m); return m; })();
+  // a varredura: uma fatia de luz muito fraca no chão, uma volta a cada 24 s (o radar da sala de controle)
+  const varre = new THREE.Mesh(new THREE.RingGeometry(1.2, 20.2, 64, 1, 0, .55), new THREE.MeshBasicMaterial({color: lin('#9fb4d8'), transparent: true, opacity: .035, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending}));
+  varre.rotation.x = -Math.PI / 2; varre.position.y = -1.59; mundo.add(varre);
+  // a poeira de luz: 220 pontos que sobem devagar e voltam ao chão, num cilindro em volta da empresa
+  const POEIRA = 220, poeira = new THREE.BufferGeometry(), pos = new Float32Array(POEIRA * 3), vel = new Float32Array(POEIRA);
+  for (let i = 0; i < POEIRA; i++) { const a = rnd() * Math.PI * 2, r = 3 + Math.sqrt(rnd()) * 21; pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = -1.5 + rnd() * 10; pos[i * 3 + 2] = Math.sin(a) * r; vel[i] = .12 + rnd() * .25; }
+  poeira.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const nuvem = new THREE.Points(poeira, new THREE.PointsMaterial({map: brilho, color: lin('#a9bde0'), size: .32, sizeAttenuation: true, transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending}));
+  mundo.add(nuvem);
+  NOS.forEach((n, i) => {
+    // os papéis um pouco mais afastados entre si (protótipo 5): mais lugar para os rótulos
+    const v = new THREE.Vector3(...n.p).multiplyScalar(n.fora ? 1.1 : 1.3); n.v = v; const raio = n.fora ? .75 : .7 + Math.sqrt(n.hoje) * .11;
+    const g = new THREE.Group(); g.position.copy(v); grupo.add(g); n.g = g; n.raio = raio; n.fase = i * 1.7;
+    // a esfera com acabamento: um material de superfície (fosco, um pouco de brilho), num grupo que flutua um pouco
+    const corpo = new THREE.Group(); g.add(corpo); n.corpo = corpo;
+    n.mat = new THREE.MeshStandardMaterial({color: lin(n.cor), roughness: .38, metalness: .12, emissive: lin(n.cor), emissiveIntensity: n.fora ? .02 : .08, transparent: !!n.fora, opacity: n.fora ? .55 : 1});
+    corpo.add(new THREE.Mesh(new THREE.SphereGeometry(raio, 48, 32), n.mat));
+    if (!n.fora) { const at = new THREE.Mesh(new THREE.SphereGeometry(raio * 1.22, 48, 32), aura(n.cor, .9)); corpo.add(at); }
+    // o brilho em duas camadas (o "bloom" feito com luz somada): o miolo perto da esfera e a névoa larga e fraca
+    n.halo = sprite(n.cor, raio * 2.6, n.fora ? .1 : .2); corpo.add(n.halo);
+    n.halo2 = sprite(n.cor, raio * 6, n.fora ? .03 : .07, nevoa); corpo.add(n.halo2);
     // a sombra de contato no piso: dá o chão às esferas sem o custo das sombras de verdade
     const so = new THREE.Mesh(new THREE.PlaneGeometry(raio * 3, raio * 3), new THREE.MeshBasicMaterial({map: sombra, transparent: true, depthWrite: false, opacity: n.fora ? .35 : .6}));
-    so.rotation.x = -Math.PI / 2; so.position.y = -1.6; g.add(so);
-    const anel = new THREE.Mesh(new THREE.RingGeometry(raio * 1.5, raio * 1.58, 64), new THREE.MeshBasicMaterial({color: lin(n.cor), transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false}));
-    anel.rotation.x = -Math.PI / 2; anel.position.y = -1.55 + 0.01; anel.position.x = 0; g.add(anel); n.anel = anel;
-    const haste = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.6, 8), new THREE.MeshBasicMaterial({color: lin(n.cor), transparent: true, opacity: .22})); haste.position.y = -.8; g.add(haste);
-    const d = document.createElement('div'); d.className = 'rot' + (n.fora ? ' fora' : ''); rotulos.appendChild(d); n.el = d;
+    so.rotation.x = -Math.PI / 2; so.position.y = -1.6; g.add(so); n.sombra = so;
+    const anel = new THREE.Mesh(new THREE.RingGeometry(raio * 1.5, raio * 1.56, 64), new THREE.MeshBasicMaterial({color: lin(n.cor), transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false}));
+    anel.rotation.x = -Math.PI / 2; anel.position.y = -1.54; g.add(anel); n.anel = anel;
+    const haste = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 1.6, 8), new THREE.MeshBasicMaterial({color: lin(n.cor), transparent: true, opacity: .2})); haste.position.y = -.8; g.add(haste);
+    const d = document.createElement('div'); d.className = 'rot' + (n.fora ? ' fora' : ''); if (!n.fora) d.style.setProperty('--cor', n.cor); rotulos.appendChild(d); n.el = d;
   });
   const curvas = {};
   LIG.forEach(([a, b]) => { const A = porId[a].v, B = porId[b].v, meio = A.clone().add(B).multiplyScalar(.5), lado = new THREE.Vector3(B.z - A.z, 0, A.x - B.x).normalize().multiplyScalar(1.4);
     meio.add(lado); meio.y += 2.2 + A.distanceTo(B) * .08; const c = new THREE.QuadraticBezierCurve3(A, meio, B);
-    const linha = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(48)), new THREE.LineBasicMaterial({color: lin(porId[a].cor), transparent: true, opacity: .16}));
-    grupo.add(linha); curvas[a + '>' + b] = {c, linha}; });
+    const linha = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(48)), new THREE.LineBasicMaterial({color: lin(porId[a].cor), transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false}));
+    grupo.add(linha); curvas[a + '>' + b] = {c, linha, aceso: 0}; });
+  // as ondas: onde a passagem chega, um anel fino se abre no chão e some em 1,4 s (na cor de quem mandou)
+  const ondas = [];
+  const onda = (n, cor) => { if (semMovimento) return; const m = new THREE.Mesh(new THREE.RingGeometry(.94, 1, 72), new THREE.MeshBasicMaterial({color: lin(cor), transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending}));
+    m.rotation.x = -Math.PI / 2; m.position.y = -1.53; n.g.add(m); ondas.push({m, n, t: 0}); };
   const voando = [];
-  const passar = chave => { const [a, b] = chave.split('>'), cv = curvas[chave]; if (!cv) return; fluxo[chave] += 1; porId[a].ate = performance.now() + 2600;
+  const passar = chave => { const [a, b] = chave.split('>'), cv = curvas[chave]; if (!cv) return; fluxo[chave] += 1; porId[a].ate = performance.now() + 2600; porId[a].saiu = 1;
     if (semMovimento) { cv.linha.material.opacity = .9; voando.push({chave, t: 0, dur: 1.2, parada: true}); return; }
-    const cor = porId[a].cor, cab = sprite(cor, 1.35, .95), rastro = [0, 1, 2, 3].map(k => sprite(cor, .95 - k * .18, .45 - k * .1));
-    [cab, ...rastro].forEach(s => grupo.add(s)); voando.push({chave, t: 0, dur: 1.3 + cv.c.getLength() * .045, cab, rastro}); };
+    // a partícula: um miolo quase branco, o brilho na cor de quem mandou e um rastro de 6 pontos que diminuem
+    const cor = porId[a].cor, miolo = sprite('#ffffff', .45, .9), cab = sprite(cor, 1.5, .85), rastro = [0, 1, 2, 3, 4, 5].map(k => sprite(cor, .9 - k * .12, .42 - k * .065));
+    [miolo, cab, ...rastro].forEach(s => grupo.add(s)); voando.push({chave, t: 0, dur: 1.3 + cv.c.getLength() * .045, miolo, cab, rastro}); };
   const chegou = chave => { if (estado === 'semrede') return; const [a, b] = chave.split('>'), n = porId[b]; if (CHEGA[chave]) n.faz = CHEGA[chave]; n.ate = performance.now() + 2600; n.hora += 1;
+    onda(n, porId[a].cor); n.saiu = Math.max(n.saiu || 0, .7);
     const quem = !porId[a].fora ? porId[a] : !n.fora ? n : null; // o passo conta para o papel que o gravou
     if (quem) { quem.hoje += 1; ultimaHora[11] += 1; } };
   const fila = []; let proxima = 0;
@@ -421,33 +469,47 @@ else {
     let quando = agora; CADEIAS[k].forEach(c => { fila.push({quando, c}); quando += 900 + rnd() * 1500; }); };
   const textoRot = n => n.fora
     ? `<b>${esc(n.nome)}</b>` // o que fica fora leva só o nome: os números dele já estão no alto (protótipo 3)
-    : `<b><i style="background:${n.cor}"></i>${esc(n.nome)}<em>${n.hoje}</em></b><span>${esc(n.faz)}</span>`;
+    : `<b>${esc(n.nome)}<em>${n.hoje}</em></b><span>${esc(n.faz)}</span>`;
   const tam = () => { const W = tela.clientWidth, H = tela.clientHeight; render.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
   new ResizeObserver(tam).observe(tela); tam();
-  let antes = performance.now(), giro = -0.25, rotuloTick = 0;
+  // ?giro=<radianos> começa a cena num ângulo dado (só para medir os rótulos em todas as posições)
+  let antes = performance.now(), giro = busca.has('giro') ? +busca.get('giro') || 0 : 0.1, rotuloTick = 0;
   const p = new THREE.Vector3();
   const quadro = agora => {
     const dt = Math.min(.1, (agora - antes) / 1000); antes = agora;
     const rede = estado !== 'semrede' && estado !== 'pedir' && estado !== 'codigo';
     if (rede) { if (agora > proxima) { novaCadeia(agora); proxima = agora + 1800 + rnd() * 2600; }
       while (fila.length && fila[0].quando <= agora) passar(fila.shift().c); fila.sort((x, y) => x.quando - y.quando); }
-    if (!semMovimento) giro += dt * Math.PI * 2 / 150;
+    // uma volta a cada 120 s (protótipo 5; antes, 150 s)
+    if (!semMovimento) giro += dt * Math.PI * 2 / 120;
     // a câmera respira devagar (um ciclo a cada 90 s), sem tranco
-    grupo.rotation.y = giro; cam.position.y = 33 + (semMovimento ? 0 : Math.sin(agora / 14300) * .8); cam.lookAt(0, -2, -1);
+    grupo.rotation.y = giro; cam.position.y = CAM.y + (semMovimento ? 0 : Math.sin(agora / 14300) * .8); cam.lookAt(CAM.alvo);
+    regua.rotation.y = -giro * .5; varre.rotation.z = semMovimento ? 0 : agora / 24000 * Math.PI * 2; varre.visible = !semMovimento && rede;
+    // a poeira sobe devagar e gira mais devagar que a empresa; parada no movimento reduzido
+    if (!semMovimento) { for (let i = 0; i < POEIRA; i++) { pos[i * 3 + 1] += vel[i] * dt; if (pos[i * 3 + 1] > 8.5) pos[i * 3 + 1] = -1.5; } poeira.attributes.position.needsUpdate = true; nuvem.rotation.y = giro * .35; }
     for (let i = voando.length - 1; i >= 0; i--) { const v = voando[i]; v.t += dt / v.dur; const cv = curvas[v.chave];
       if (v.parada) { cv.linha.material.opacity = Math.max(.16, .9 - v.t * .74); }
       else { const suave = t => { t = Math.max(0, Math.min(1, t)); return t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; }; // sai e chega devagar
-        cv.c.getPoint(suave(v.t), v.cab.position); v.rastro.forEach((s, k) => cv.c.getPoint(suave(v.t - (k + 1) * .035), s.position)); }
-      if (v.t >= 1) { chegou(v.chave); if (!v.parada) [v.cab, ...v.rastro].forEach(s => grupo.remove(s)); voando.splice(i, 1); } }
-    LIG.forEach(([a, b]) => { const k = a + '>' + b; if (!voando.some(v => v.parada && v.chave === k)) curvas[k].linha.material.opacity = .1 + Math.min(.35, fluxo[k] * .02); });
-    NOS.forEach(n => { const vivo = n.ate > agora; const pulso = vivo && !semMovimento ? 1 + .1 * Math.sin(agora / 240) : 1; // o pulso mais lento e mais curto
-      // o halo acende e apaga aos poucos, em vez de saltar
+        cv.c.getPoint(suave(v.t), v.cab.position); v.miolo.position.copy(v.cab.position); v.rastro.forEach((s, k) => cv.c.getPoint(suave(v.t - (k + 1) * .03), s.position)); cv.aceso = 1; }
+      if (v.t >= 1) { chegou(v.chave); if (!v.parada) [v.miolo, v.cab, ...v.rastro].forEach(s => grupo.remove(s)); voando.splice(i, 1); } }
+    // a ligação acende enquanto a partícula passa e apaga aos poucos depois
+    LIG.forEach(([a, b]) => { const k = a + '>' + b, cv = curvas[k]; cv.aceso = Math.max(0, cv.aceso - dt * .8);
+      if (!voando.some(v => v.parada && v.chave === k)) cv.linha.material.opacity = .1 + Math.min(.3, fluxo[k] * .02) + .35 * cv.aceso; });
+    for (let i = ondas.length - 1; i >= 0; i--) { const o = ondas[i]; o.t += dt / 1.4; const e = 1 - (1 - o.t) ** 3;
+      o.m.scale.setScalar(o.n.raio * (1.3 + 2.4 * e)); o.m.material.opacity = .5 * (1 - o.t);
+      if (o.t >= 1) { o.n.g.remove(o.m); o.m.geometry.dispose(); o.m.material.dispose(); ondas.splice(i, 1); } }
+    NOS.forEach(n => { const vivo = n.ate > agora; const pulso = vivo && !semMovimento ? 1 + .08 * Math.sin(agora / 260) : 1;
+      // a esfera flutua um pouco (cada uma no seu tempo) e o halo acende e apaga aos poucos, em vez de saltar
+      n.corpo.position.y = semMovimento ? 0 : Math.sin(agora / 2400 + n.fase) * .14;
       n.luz = (n.luz || 0) + ((vivo ? 1 : 0) - (n.luz || 0)) * Math.min(1, dt * 4);
-      n.halo.scale.setScalar(n.raio * 3.2 * pulso * (1 + .15 * n.luz)); n.halo.material.opacity = (n.fora ? .1 : .18) + .22 * n.luz;
-      n.anel.scale.setScalar(vivo && !semMovimento ? 1 + ((agora / 1800) % 1) * .3 : 1); n.anel.material.opacity = vivo ? .35 * (1 - (agora / 1800) % 1) : .14;
+      n.saiu = Math.max(0, (n.saiu || 0) - dt * 1.6); // o lampejo de quando a passagem sai ou chega
+      n.mat.emissiveIntensity = (n.fora ? .02 : .08) + .22 * n.luz + .35 * n.saiu;
+      n.halo.scale.setScalar(n.raio * 2.6 * pulso * (1 + .2 * n.luz)); n.halo.material.opacity = (n.fora ? .08 : .16) + .2 * n.luz + .15 * n.saiu;
+      n.halo2.material.opacity = (n.fora ? .025 : .06) + .07 * n.luz;
+      n.anel.material.opacity = vivo ? .4 : .16;
       if (!vivo && !n.fora && agora - n.ate > 120000 && n.faz !== 'esperando' && estado !== 'semrede') n.faz = 'esperando'; });
     render.render(mundo, cam);
-    const W = tela.clientWidth, H = tela.clientHeight;
+    const W = tela.clientWidth, H = tela.clientHeight, cab = cena.querySelector('.cab'), TOPO = cab.offsetTop + cab.offsetHeight + 8; // os rótulos ficam 8 px abaixo do título
     if (agora - rotuloTick > 400) { rotuloTick = agora; NOS.forEach(n => n.el.innerHTML = textoRot(n)); spark(); } // o "passos, 1 hora" acompanha os passos novos
     const caixas = [], q = new THREE.Vector3(), dir = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
     // o raio na tela medido para o lado da câmera (antes, para cima, o que encolhia o raio visto do alto e deixava o rótulo encostar)
@@ -457,18 +519,20 @@ else {
     const bolas = caixas.slice();
     // os papéis primeiro (rótulos maiores), os de fora depois
     bolas.map(c => c.r).sort((a, b) => (!!a.n.fora - !!b.n.fora) || (a.z - b.z)).forEach(r => { const w = r.n.el.offsetWidth, h = r.n.el.offsetHeight;
-      // oito lugares perto da esfera e, se todos encostarem em algo, os mesmos oito um pouco mais longe (protótipo 4)
-      const lugares = [1, 1.9, 2.8].flatMap(f => { const g = r.r * f + 8; return [[r.cx - w / 2, r.cy + g], [r.cx - w / 2, r.cy - g - h], [r.cx + g, r.cy - h / 2], [r.cx - g - w, r.cy - h / 2],
+      // oito lugares perto da esfera e, se todos encostarem em algo, os mesmos oito mais longe, em três distâncias (protótipos 4 e 5)
+      const lugares = [1, 1.9, 2.8, 3.8].flatMap(f => { const g = r.r * f + 8; return [[r.cx - w / 2, r.cy + g], [r.cx - w / 2, r.cy - g - h], [r.cx + g, r.cy - h / 2], [r.cx - g - w, r.cy - h / 2],
         [r.cx + g * .7, r.cy + g * .7], [r.cx - g * .7 - w, r.cy + g * .7], [r.cx + g * .7, r.cy - g * .7 - h], [r.cx - g * .7 - w, r.cy - g * .7 - h]]; })
-        .map(([x, y]) => [Math.max(8, Math.min(W - w - 8, x)), Math.max(8, Math.min(H - h - 8, y))]); // perto da borda, o lugar entra na cena antes de ser medido
+        .map(([x, y]) => [Math.max(8, Math.min(W - w - 8, x)), Math.max(TOPO, Math.min(H - h - 8, y))]); // perto da borda, o lugar entra na cena antes de ser medido
       // o lugar que menos cobre as esferas e os rótulos já postos, com 8 px de folga entre tudo e dentro da cena;
-      // rótulo sobre rótulo quase nunca (pesa 250 vezes mais que cobrir uma esfera); o de antes ganha nos empates, para o rótulo não pular
+      // rótulo sobre rótulo e rótulo sobre a própria esfera quase nunca (pesam 50 vezes mais que cobrir a esfera de outro papel ou o n8n e 250 vezes mais que o Jean, a internet ou os contatos);
+      // o rótulo pequeno do que fica fora foge das esferas dos papéis como foge de um rótulo; o de antes ganha nos empates, para o rótulo não pular
       const F = 8, cobre = ([x, y]) => { let s = 0;
-        caixas.forEach(c => { const dx = Math.min(x + w + F, c.x + c.w) - Math.max(x - F, c.x), dy = Math.min(y + h + F, c.y + c.h) - Math.max(y - F, c.y); if (dx > 0 && dy > 0) s += dx * dy * (c.bola ? (c.r === r ? 1000 : 4) : 1000); }); return s; };
+        caixas.forEach(c => { const dx = Math.min(x + w + F, c.x + c.w) - Math.max(x - F, c.x), dy = Math.min(y + h + F, c.y + c.h) - Math.max(y - F, c.y); if (dx > 0 && dy > 0) s += dx * dy * (c.bola ? (c.r === r ? 1000 : c.r.n.fora && c.r.n.id !== 'n8n' ? 4 : r.n.fora ? 1000 : 20) : 1000); }); return s; };
       // a própria esfera pesa como um rótulo: o lugar empurrado pela borda nunca a cobre (protótipo 4, revisão)
       let k = 0, melhor = Infinity; lugares.forEach((l, i) => { const s = cobre(l) - (i === r.n.lugar ? 50 : 0) + i * .01; if (s < melhor) { melhor = s; k = i; } }); r.n.lugar = k;
       const [x, y] = lugares[k]; caixas.push({x, y, w, h, r: null});
-      r.n.el.style.left = (x + w / 2) + 'px'; r.n.el.style.top = y + 'px'; });
+      r.n.el.style.left = (x + w / 2) + 'px'; r.n.el.style.top = y + 'px'; r.n.caixa = {x, y, w, h}; });
+    cena.medida = bolas.map(c => ({nome: c.r.n.nome, fora: !!c.r.n.fora, bola: {x: c.x, y: c.y, w: c.w, h: c.h}, rot: c.r.n.caixa})); // só para a medição
     requestAnimationFrame(quadro);
   };
   requestAnimationFrame(quadro);

@@ -6,7 +6,9 @@ segunda rodada é a DEC-286: o Jean não aprovou o primeiro protótipo ("muito s
 fluxo entre os agentes ao vivo, o que cada um faz agora, gráficos e as metas de cada frente, "parecendo um Power BI". A
 terceira rodada é a DEC-288 (seção 6): a direção do protótipo 2 foi aprovada, e o protótipo 3 só afina a grade, o
 espaço e a hierarquia. A quarta é a DEC-293 (seção 7): o protótipo 3 não foi aprovado, e o 4 faz ajustes finos na mesma
-linha (o 3D com mais acabamento, menos cor e o layout medido).
+linha (o 3D com mais acabamento, menos cor e o layout medido). A quinta é a DEC-295 (seção 8): o Jean achou o 4
+bonito e pediu mais respiro, o giro um pouco mais rápido, um 3D com mais vida e um visual "cyberpunk moderno e de bom
+gosto", sem voltar a ficar colorido.
 Este documento é para quem desenha e constrói a página no `marialuisa-painel` e para o revisor. Cada achado diz a fonte
 e o que muda no protótipo.
 
@@ -207,6 +209,87 @@ fizemos a partir dela (a opinião).
 
 O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/antes-depois/).
 
+## 8. O protótipo 5: respiro, um 3D com mais vida e a sala de controle de bom gosto (DEC-295)
+
+O Jean achou o protótipo 4 bonito e pediu quatro ajustes: mais respiro em tudo ("tudo muito próximo"), o 3D girando um
+pouco mais rápido, um 3D ainda mais bonito e vivo numa tela sem toque e o painel inteiro um pouco mais "cyberpunk
+moderno e de bom gosto", limpo e sem ficar colorido. O conceito do 3D, as passagens, os blocos e a trava 70 ficam.
+Pesquisa feita em 05/12/2026. Em cada item, primeiro o que a fonte diz (o fato) e depois, em "No protótipo", a escolha
+que fizemos a partir dela (a opinião).
+
+### 8.1 Respiro
+
+- **Proximidade agrupa, distância separa.** O princípio da proximidade (Nielsen Norman Group, seção 6) diz que o que
+  está perto é lido como um grupo; quando tudo fica a poucos pixels, os grupos se confundem. A régua de 8 px (Spec.fm,
+  seção 6) pede que os espaços sejam múltiplos de 8, em poucos degraus. **No protótipo:** o mesmo esquema, um degrau
+  acima: margem da TV de 32 para 40 px, 32 px entre os blocos (antes 24) e 32 px dentro deles (antes 24); 24 px entre o
+  título e o conteúdo (antes 16); 12 px entre o número e o rótulo do alto (antes 8); linhas de 48 px nos números dos
+  negócios (antes 40) e de 32 px no funil (antes 28).
+- **Menos itens, em vez de tudo menor.** As diretrizes de TV (seção 4) e a de salas de controle (FAA, Human Factors
+  Design Standard, capítulo 5) dizem que a leitura de longe depende do tamanho, do contraste e da distância; encolher a
+  letra para caber mais piora a leitura. **No protótipo:** os 5 tamanhos de letra continuam os mesmos, e cada negócio
+  mostra 2 números na lista em vez de 4, sem perder dado: os abordados de hoje passam para o gráfico dos 30 dias (o
+  número de hoje grande, sobre a última barra, com a diferença para ontem) e os leads dos 30 dias passam para o funil
+  (a linha "leads", com a diferença). Na verba, o gasto do mês vira o número do bloco, como nos outros, e a projeção
+  vira o rótulo do fim do eixo.
+
+### 8.2 O giro
+
+- **Movimento lento e contínuo cansa menos.** A calm technology e as diretrizes de movimento (seção 4) pedem que o
+  movimento de fundo não chame o olho. **No protótipo:** uma volta a cada 120 s (antes 150 s): cerca de 25% mais
+  rápido, ainda bem devagar; o movimento reduzido continua parando tudo.
+
+### 8.3 Um 3D com mais vida numa tela sem toque
+
+- **Brilho (bloom) contido.** O exemplo oficial do three.js de brilho seletivo e a discussão do fórum do three.js
+  ("Selective UnrealBloomPass issues") mostram o brilho de verdade como um passo a mais depois do desenho, com o
+  EffectComposer, que fica nos exemplos do three.js e não no arquivo principal. A cdnjs serve, na versão r128, só os
+  arquivos principais (three.js, three.min.js e os módulos): sem o EffectComposer. **No protótipo:** o brilho é
+  feito com luz somada (sprites com mistura aditiva), em duas camadas: um miolo perto da esfera e uma névoa larga e
+  fraca; ele cresce quando o papel trabalha e dá um lampejo quando a passagem sai ou chega. Nenhuma fonte nova.
+- **Contorno de luz (Fresnel).** O fórum do three.js ("Fresnel Shader or similar effect" e "How to create an
+  atmospheric glow effect on surface of globe/sphere") descreve o contorno de atmosfera: uma esfera um pouco maior,
+  desenhada por dentro (o lado de trás), transparente, com mistura aditiva, mais forte na borda; o mesmo fórum avisa
+  que o efeito some com a câmera muito perto. **No protótipo:** cada papel tem esse contorno fino na cor dele (a câmera
+  fica sempre longe, então o aviso não se aplica); é o único "neon" da cena.
+- **Partículas e micro-interações sem toque.** A calm technology e as diretrizes de TV (seção 4): numa tela que só se
+  olha, a vida vem do que muda sozinho e devagar, sem piscar. **No protótipo:** uma poeira de luz (220 pontos) sobe
+  devagar em volta da empresa; cada passagem acende a ligação por onde passa e a apaga aos poucos; onde ela chega, uma
+  onda fina se abre no chão (1,4 s) na cor de quem mandou; as esferas flutuam um pouco, cada uma no seu tempo; a
+  partícula tem um miolo quase branco e um rastro de 6 pontos; uma moldura de marcas de régua gira devagar ao contrário
+  e uma varredura muito fraca passa pelo chão a cada 24 s. Tudo para no movimento reduzido. A câmera ficou mais baixa e
+  mais longe, e o desenho passa a ocupar o bloco inteiro (os rótulos continuam abaixo do título); os papéis ficaram um
+  pouco mais afastados entre si, para os rótulos terem lugar.
+
+### 8.4 A sala de controle de bom gosto
+
+- **Interface de ficção com regra.** David Sheldon-Hicks (Territory Studio, que fez as telas de "The Martian",
+  "Blade Runner 2049" e "Guardiões da Galáxia"), em entrevista ao Pushing Pixels: telas de ficção pedem rigor, e a
+  interface leva o olho ao que importa na história. A análise de UX do HUD de Cyberpunk 2077 (Super Jump) põe o
+  problema como o equilíbrio entre o estilo e a comunicação, e uma crítica do mapa (Pixso) aponta o excesso de ícones
+  perto demais como o que atrapalha. **No protótipo:** o estilo vem de poucos elementos repetidos com regra (linhas
+  finas de 1 px, dois cantos de mira em cada bloco, uma trama de pontos quase invisível no fundo), nunca de cor nova.
+- **Vidro escuro, com parcimônia.** O Nielsen Norman Group ("Designing with Glassmorphism: Best Practices") diz que o
+  vidro funciona usado com parcimônia, para dar profundidade, e que é preciso respeitar o contraste do que fica por
+  cima; o guia da Axess Lab pede um fundo semitransparente atrás do texto, sem confiar só no desfoque. **No
+  protótipo:** os blocos são de vidro escuro (74% opaco, com desfoque e um fio de luz no alto), sobre um fundo quase
+  preto e calmo; o texto fica sempre sobre um fundo quase sólido, e os rótulos da cena têm a mesma plaqueta escura.
+- **Fundo escuro e pouco contraste com a sala.** O white paper do ASM Consortium ("Why Gray Backgrounds for DCS
+  Operating Displays", Honeywell) diz que as telas de sala de controle são desenhadas para o operador ler bem, e não
+  para serem "atraentes", e que pouca diferença de luz entre a tela e a sala cansa menos o olho. **No protótipo:** o
+  fundo quase preto e liso, sem degradê forte, e a cor guardada para o sentido: uma cor contida por papel, o vermelho
+  só no "esperam você" (o único brilho fora da cena, porque é o que pede ação), o verde com "✓" só na meta batida e o
+  laranja com "freada" só na frente parada.
+- **Tipografia técnica sem fonte de fora.** A MDN define `ui-monospace` como a fonte monoespaçada da interface do
+  sistema; o Can I use mostra que nem todo navegador a reconhece, e o fórum de suporte da Mozilla relata texto caindo
+  numa fonte com serifa quando ela falta, por isso a lista precisa de outras fontes depois. **No protótipo:** a fonte
+  do sistema para o texto e os números grandes, e a monoespaçada do sistema (`ui-monospace`, depois SF Mono, Cascadia
+  Mono, Roboto Mono, DejaVu Sans Mono, Menlo, Consolas e `monospace`) só no que é técnico: a hora, o "há 4 s", as notas
+  dos títulos, os eixos, as contas das frentes e do funil e os números dos rótulos da cena. Nenhuma fonte de fora.
+
+O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/antes-depois/), e a medição, no
+[`LEIA-ME.md`](LEIA-ME.md).
+
 ## Fontes (consultadas em 05/12/2026)
 
 - [New Relic, blog "Beyond the black box: next-gen agentic AI monitoring"](https://newrelic.com/blog/ai/beyond-the-black-box-next-gen-agentic-ai-monitoring)
@@ -251,4 +334,22 @@ O antes e o depois de cada ajuste estão em [`capturas/antes-depois/`](capturas/
   [three.js manual, Shadows](https://threejs.org/manual/#en/shadows),
   [three.js manual, Responsive Design](https://threejs.org/manual/#en/responsive),
   [three.js, Color management](https://threejs.org/docs/#manual/en/introduction/Color-management) e
-  [fórum do three.js, "Updates to color management in three.js r152"](https://discourse.threejs.org/t/updates-to-color-management-in-three-js-r152/50791)
+  [fórum do three.js, "Updates to color management in three.js r152"](https://discourse.threejs.org/t/updates-to-color-management-in-three-js-r152/50791),
+- Protótipo 5 (DEC-295):
+  [three.js, exemplo do brilho seletivo (webgl_postprocessing_unreal_bloom_selective)](https://threejs.org/examples/webgl_postprocessing_unreal_bloom_selective.html),
+  [fórum do three.js, "Selective UnrealBloomPass issues"](https://discourse.threejs.org/t/selective-unrealbloompass-issues/9331),
+  [cdnjs, arquivos do three.js r128](https://api.cdnjs.com/libraries/three.js/r128?fields=files),
+  [fórum do three.js, "Fresnel Shader or similar effect"](https://discourse.threejs.org/t/fresnel-shader-or-similar-effect/9997),
+  [fórum do three.js, "How to create an atmospheric glow effect on surface of globe/sphere"](https://discourse.threejs.org/t/how-to-create-an-atmospheric-glow-effect-on-surface-of-globe-sphere/32852),
+  [fórum do three.js, "Glow effect disappears when the camera is near"](https://discourse.threejs.org/t/glow-effect-disappears-when-the-camera-is-near/40878),
+  [Pushing Pixels, entrevista com David Sheldon-Hicks (Territory Studio)](https://www.pushing-pixels.org/2014/08/07/the-craft-of-screen-graphics-and-movie-user-interfaces-interview-with-david-sheldon-hicks-of-territory-studio.html),
+  [Super Jump, "A UX analysis of Cyberpunk 2077's HUD"](https://medium.com/super-jump/a-ux-analysis-of-cyberpunk-2077s-hud-f74afe6b9961),
+  [GDC Vault, "User Interface in Cyberpunk 2077"](https://gdcvault.com/play/1034160/User-Interface-in-Cyberpunk-2077),
+  [Pixso, análise da interface de Cyberpunk 2077](https://pixso.net/tips/cyberpunk-ui/) (fornecedor),
+  [Nielsen Norman Group, "Designing with Glassmorphism: Best Practices"](https://www.nngroup.com/articles/glassmorphism/),
+  [Axess Lab, "Glassmorphism Meets Accessibility"](https://axesslab.com/?p=5111),
+  [FAA, Human Factors Design Standard, capítulo 5 (telas)](https://hf.tc.faa.gov/hfds/download-hfds/hfds_pdfs/Ch5_Displays_and_printers.pdf),
+  [ASM Consortium, "Why Gray Backgrounds for DCS Operating Displays" (Honeywell, 2011)](https://process.honeywell.com/content/dam/process/en/documents/document-lists/doc_asm-consortium/white-papers/February%2028%202011%20-%20Why%20Gray%20Backgrounds%20for%20DCS%20Operating%20Displays.pdf),
+  [MDN, generic-family (ui-monospace)](https://developer.mozilla.org/en-US/docs/Web/CSS/generic-family),
+  [Can I use, ui-monospace](https://caniuse.com/mdn-css_properties_font-family_ui-monospace) e
+  [Mozilla Support, "ui-monospace breaks monospace"](https://support.mozilla.org/da/questions/1397254)
