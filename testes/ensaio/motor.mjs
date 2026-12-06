@@ -37,14 +37,17 @@ REVOKE ALL ON SCHEMA public FROM PUBLIC;
 ALTER ROLE ml_n8n IN DATABASE ${nome} SET search_path = ml, pg_catalog, public;
 ALTER DEFAULT PRIVILEGES FOR ROLE ml_n8n REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;`);
   const n8nEnv = { ...process.env, PGPASSWORD: senha, PGOPTIONS: '-c client_min_messages=warning' };
-  for (const f of fs.readdirSync('sql').filter(x => /^\d{3}_[a-z0-9_]+\.sql$/.test(x)).sort()) {
-    execFileSync('psql', ['-h', host, '-U', 'ml_n8n', '-d', nome, '-v', 'ON_ERROR_STOP=1', '-q', '-X', '-1', '-f', `sql/${f}`], { env: n8nEnv, stdio: ['pipe', 'pipe', 'pipe'] });
-  }
+  // A ml.now() nasce antes dos sql/: o valor padrão de um argumento (p_agora timestamptz DEFAULT now()) é resolvido
+  // quando a função é criada, e com a ml.now() já no ml (o search_path é ml, pg_catalog) ele usa o relógio do ensaio.
   execFileSync('psql', ['-h', host, '-U', 'ml_n8n', '-d', nome, '-v', 'ON_ERROR_STOP=1', '-q', '-X', '-1'], { env: n8nEnv, input: `
 CREATE SCHEMA ensaio;
 CREATE TABLE ensaio.relogio (agora timestamptz NOT NULL);
 CREATE FUNCTION ml.now() RETURNS timestamptz LANGUAGE sql STABLE AS
-  $f$ SELECT COALESCE((SELECT agora FROM ensaio.relogio LIMIT 1), pg_catalog.now()) $f$;
+  $f$ SELECT COALESCE((SELECT agora FROM ensaio.relogio LIMIT 1), pg_catalog.now()) $f$;`, stdio: ['pipe', 'pipe', 'pipe'] });
+  for (const f of fs.readdirSync('sql').filter(x => /^\d{3}_[a-z0-9_]+\.sql$/.test(x)).sort()) {
+    execFileSync('psql', ['-h', host, '-U', 'ml_n8n', '-d', nome, '-v', 'ON_ERROR_STOP=1', '-q', '-X', '-1', '-f', `sql/${f}`], { env: n8nEnv, stdio: ['pipe', 'pipe', 'pipe'] });
+  }
+  execFileSync('psql', ['-h', host, '-U', 'ml_n8n', '-d', nome, '-v', 'ON_ERROR_STOP=1', '-q', '-X', '-1'], { env: n8nEnv, input: `
 DO $$ DECLARE r record; BEGIN
   FOR r IN SELECT n.nspname, c.relname, a.attname, pg_get_expr(d.adbin, d.adrelid) AS e
     FROM pg_attrdef d JOIN pg_class c ON c.oid = d.adrelid JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -80,8 +83,8 @@ export function consultar(conexao, sql, valores = []) {
     const msg = String(e.stderr || e.message).split('\n').find(l => /ERROR|ERRO/.test(l)) || String(e.stderr || e.message).trim();
     throw new Error(msg.replace(/^.*?(ERROR|ERRO):\s*/, ''));
   }
-  const linhas = saida.trim().split('\n').filter(Boolean);
-  return JSON.parse(linhas[linhas.length - 1] || '[]');
+  // O json_agg sai em várias linhas (uma por linha da consulta): o texto inteiro é o JSON.
+  return JSON.parse(saida.trim() || '[]');
 }
 
 // ---------- As expressões do n8n ----------
@@ -342,7 +345,7 @@ export class Motor {
       }
       case 'respondToWebhook': {
         const ctx = this.ctxDe(exec, no, itens, 0);
-        this.respostas.push({ workflow: exec.w.name, no: no.name, corpo: avaliar(p.responseBody, ctx), codigo: ((p.options || {}).responseCode) || 200 });
+        this.respostas.push({ workflow: exec.w.name, no: no.name, corpo: avaliar(p.responseBody, ctx), codigo: avaliar(((p.options || {}).responseCode), ctx) || 200 });
         return [itens];
       }
       case 'wait': {

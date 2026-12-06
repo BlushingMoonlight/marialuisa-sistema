@@ -24,8 +24,10 @@ export function minimoDoEsquema(e) {
 function pedidoDaIA(p) {
   const c = p.corpo || {};
   if (/anthropic\.com/.test(p.url)) {
-    const sistema = (c.system || []).map(x => x.text).join('\n\n');
-    const pedido = ((((c.messages || [])[0] || {}).content) || []).filter(x => x.type === 'text').map(x => x.text).join('\n');
+    const sistema = typeof c.system === 'string' ? c.system : (c.system || []).map(x => x.text).join('\n\n');
+    // O conteúdo pode ser uma lista de partes ou um texto só (o 05 manda 'ok' como texto).
+    const ct = (((c.messages || [])[0] || {}).content) || [];
+    const pedido = typeof ct === 'string' ? ct : ct.filter(x => x.type === 'text').map(x => x.text).join('\n');
     return { empresa: 'anthropic', modelo: c.model, sistema, pedido, esquema: ((c.output_config || {}).format || {}).schema };
   }
   const msgs = c.messages || [];
@@ -114,7 +116,8 @@ export function servicosFalsos(opcoes = {}) {
     if (o.outro) { const r = o.outro(p); if (r) return r; }
     return { status: 200, body: {} };
   }
-  return { servicos, enviados };
+  // opcoes: o caso muda o comportamento no meio (por exemplo, o Claude volta: falsos.opcoes.claude = 'ok').
+  return { servicos, enviados, opcoes: o };
 }
 
 async function chamarOpenAIDeVerdade(p) {
