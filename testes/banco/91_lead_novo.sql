@@ -115,7 +115,7 @@ BEGIN
   INSERT INTO ml.numeros_citados (numero_hmac) VALUES (hd) ON CONFLICT DO NOTHING;
   PERFORM ml.publicar_manual('negocio_rxsync', 'Manual de teste.', repeat('a', 40));
   b := jsonb_build_object('papel','prospeccao','negocio','rxsync','objetivo','Demonstração de teste','publico','clínicas',
-         'em_nome_de','a RXSync','aprovar_antes',false,'janela','{"inicio":"00:00","fim":"23:59"}'::jsonb,
+         'em_nome_de','a RXSync','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
          'roteiro', '{"nicho": "clínicas"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 10, "intervalo_min": 1}'::jsonb);
   r := ml.comando_criar_missao(b, jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Pessoa Demo','numero','11 3456-' || '0915',
          'numero_hmac',hd,'origem','pedido_demonstracao','origem_detalhe','pediu demonstração no site do RXSync','base_legal','teste')),

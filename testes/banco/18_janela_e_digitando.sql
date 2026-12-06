@@ -103,6 +103,9 @@ BEGIN
   ASSERT (SELECT tentou_em FROM ml.mensagens WHERE id = lembrete) IS NOT NULL, 'a que está sendo enviada voltou para a frente';
   UPDATE ml.mensagens SET estado = 'enviada' WHERE id = lembrete;
   ASSERT (SELECT feito FROM ml.comandos WHERE comando = 'mudar_janela' ORDER BY id DESC LIMIT 1), 'o comando feito não foi anotado';
+  -- O comando só aceita a janela com hora; para o resto não depender da hora em que o teste roda, a janela passa a ser
+  -- todos os dias, sem hora (Q-131 → DEC-302).
+  UPDATE ml.missoes SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id = m;
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = ini AND f.acao = 'enviar'),
     'a mensagem que cabe na janela nova não saiu pela fila';
   -- Sem os dias: vale todo dia.

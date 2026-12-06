@@ -9,7 +9,7 @@ DECLARE r jsonb; m bigint; k1 bigint; k2 bigint; k3 bigint; e bigint; c record; 
 -- O que o 21 faz, na ordem do "Gravar a resposta": o preço só vai à ml.gravar_resposta com "claro"; depois o registro.
 BEGIN
   PERFORM ml.marcar_numero(true);
-  r := ml.criar_missao('{"objetivo":"Orçamento de madeira de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de madeira de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(
           jsonb_build_object('tipo','empresa','nome','Madeireira A','numero','11 3456-' || '0801','numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
           jsonb_build_object('tipo','empresa','nome','Madeireira B','numero','11 3456-' || '0802','numero_hmac',(SELECT x FROM h WHERE n=2),'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),

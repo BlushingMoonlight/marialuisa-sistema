@@ -14,7 +14,7 @@ BEGIN
   contatos := (SELECT jsonb_agg(jsonb_build_object('tipo','empresa','nome','Empresa ' || n,'numero','11 3456-78' || lpad(n::text, 2, '0'),
                  'numero_hmac', x,'origem','pesquisa','origem_detalhe','busca de teste','base_legal','legítimo interesse')) FROM h WHERE n <= 4);
   b := jsonb_build_object('papel','prospeccao','negocio','Exemplo','objetivo','Prospecção de arquitetos','publico','arquitetos',
-         'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"inicio":"00:00","fim":"23:59"}'::jsonb,
+         'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
          'roteiro', rot, 'ritmo_prospeccao', '{"por_dia": 2, "intervalo_min": 0}'::jsonb);
 
   -- O briefing da prospecção: o negócio, o nicho e o ritmo que vale.

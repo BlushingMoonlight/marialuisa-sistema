@@ -3,7 +3,7 @@ BEGIN;
 CREATE TEMP TABLE h AS SELECT n, encode(sha256(convert_to('conv' || n, 'UTF8')), 'hex') AS x FROM generate_series(1, 20) n;
 DO $t$
 DECLARE
-  b jsonb := '{"objetivo":"camisetas","publico":"gráficas","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}';
+  b jsonb := '{"objetivo":"camisetas","publico":"gráficas","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}';
   r jsonb; m bigint; k1 bigint; k2 bigint; g bigint; e bigint; f record; i int;
 BEGIN
   PERFORM ml.publicar_manual('orcamento', 'Manual de teste.', repeat('a', 40));
@@ -145,7 +145,7 @@ DECLARE r jsonb; k1 bigint;
 BEGIN
   PERFORM ml.publicar_manual('orcamento', 'Manual de teste.', repeat('a', 40));
   UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
-  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
     jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7801','numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')), 'Oi');
   SELECT id INTO k1 FROM ml.contatos WHERE numero_hmac = (SELECT x FROM h WHERE n=1);
   PERFORM ml.marcar_enviada((SELECT mensagem_id FROM ml.fila_para_enviar(5, '{}') LIMIT 1));
@@ -172,13 +172,13 @@ DO $t$
 DECLARE r jsonb; m1 bigint; k1 bigint; k2 bigint; i int;
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
-  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
     jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7801','numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')), 'Oi');
   m1 := (r->>'missao_id')::bigint;
   SELECT id INTO k1 FROM ml.contatos WHERE missao_id = m1;
   PERFORM ml.encerrar_missao(m1, 'pausar', false, '{}');
   FOR i IN 1..60 LOOP PERFORM ml.enfileirar_resposta(k1, 'Espera ' || i, 'texto'); END LOOP;
-  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
     jsonb_build_array(jsonb_build_object('tipo','empresa','nome','B','numero','11 3456-7802','numero_hmac',(SELECT x FROM h WHERE n=2),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')), 'Olá');
   SELECT id INTO k2 FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint;
   ASSERT (SELECT count(*) FROM ml.fila_para_enviar(5, '{}') f WHERE f.contato_id = k2 AND f.acao = 'enviar') = 1, 'a fila travou';

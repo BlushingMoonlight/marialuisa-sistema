@@ -4,7 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-301**.
+Próximo número livre: **DEC-303**.
+
+## DEC-302 — O fim da janela não entra, e os testes usam a janela de todos os dias, sem hora
+
+06/12/2026. Resposta do Jean à Q-131 (a sugestão).
+
+- **O fim da janela continua sem entrar:** "das 8h às 19h" para às 19h00, e uma janela "das 0h às 23h59" fica fechada
+  das 23h59 à meia-noite de Brasília. Nada muda no banco nem nos workflows.
+- **Os testes do banco** trocam a janela "o dia todo" (`"inicio":"00:00","fim":"23:59"`) pela de todos os dias, sem
+  hora (`{"dias":[1,2,3,4,5,6,7]}`), que a `ml.janela_valida` aceita e que cabe a qualquer hora. O comando "mudar
+  janela" e a cerca do "bora trabalhar" só aceitam a janela com hora: o teste 18 põe a de todos os dias depois de
+  conferir o comando, e os testes 76 (a Diretora) e 96 (a Analista) a põem na cerca depois de ligá-la. Os testes que
+  usam um outro dia da semana para ficar fora da janela, e os da cerca que não dependem da hora, continuam com ela.
+- **Conferido:** a suíte inteira passa num Postgres com o relógio às 23h59 de Brasília (`faketime`), que antes falhava.
+
+## DEC-301 — O resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp
+
+06/12/2026. Resposta do Jean à Q-140 (a sugestão). **Completa a DEC-300.**
+
+- Continuam no WhatsApp do Jean, como trabalho do negócio que pede decisão: o resumo do dia e da semana, o plano
+  proposto pela Diretora, a proposta da Analista, o lote para aprovar, o freio por dano e a mensagem retida pela
+  conferência. Nada muda no código: a lista da `ml.aviso_do_sistema` (`sql/105`) fica como está.
 
 ## DEC-300 — O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail
 
@@ -26,7 +47,7 @@ DEC-261 na parte em que o aviso do sistema ia ao WhatsApp do Jean.**
   pergunta do canal sem os dois. O 30 é o único que avisa o Jean de alarme: os outros workflows chamam o 30. O código do painel de TV (o
   84) e as respostas do 17 vão ao WhatsApp dele porque são a resposta a um pedido dele, não alarme.
 - **O que fica fora da lista** (o resumo, o plano proposto pela Diretora, a proposta da Analista, o lote para aprovar,
-  o freio por dano, a mensagem retida) é do negócio e segue pelo WhatsApp; a Q-140 confirma com o Jean.
+  o freio por dano, a mensagem retida) é do negócio e segue pelo WhatsApp (DEC-301).
 
 
 ## DEC-299 — A rodada diária: o risco por caminho, a régua e o ok do Jean lido no banco

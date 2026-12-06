@@ -5,7 +5,7 @@ BEGIN;
 CREATE TEMP TABLE h AS SELECT n, encode(sha256(convert_to('foto' || n, 'UTF8')), 'hex') AS x FROM generate_series(1, 2) n;
 DO $t$
 DECLARE
-  b jsonb := '{"objetivo":"camisetas","publico":"gráficas","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}';
+  b jsonb := '{"objetivo":"camisetas","publico":"gráficas","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}';
   r jsonb; m bigint; k bigint; outro bigint; ids bigint[] := '{}'; i int; f jsonb; texto bigint;
 BEGIN
   PERFORM ml.marcar_numero(true);

@@ -30,7 +30,7 @@ BEGIN
   INSERT INTO ml.nao_responder (numero_hmac, final_numero, rotulo) VALUES ((SELECT x FROM h WHERE n = 3), '0713', 'teste');
   r := ml.comando_criar_missao('{"tipo_lote": "recado"}', jsonb_build_array(jsonb_build_object('numero', '11 98765-' || '0713', 'numero_hmac', (SELECT x FROM h WHERE n = 3))), 'Oi');
   ASSERT r->'recusas'->0->>'motivo' = 'nao_responder', 'mandou para quem está na lista: ' || r::text;
-  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":true,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":true,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Outra','numero','11 98765-' || '0714','numero_hmac',(SELECT x FROM h WHERE n = 4),'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   r := ml.comando_criar_missao('{"tipo_lote": "recado"}', jsonb_build_array(jsonb_build_object('numero', '11 98765-' || '0714', 'numero_hmac', (SELECT x FROM h WHERE n = 4))), 'Oi');
   ASSERT r->'recusas'->0->>'motivo' = 'ja_em_missao_ativa', 'mandou para quem está noutra missão: ' || r::text;

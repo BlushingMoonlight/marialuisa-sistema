@@ -148,7 +148,7 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.leads_novos WHERE marca = 'rxsync'), 'o lead ficou na fila depois do pessoa.esquecer';
   ASSERT EXISTS (SELECT 1 FROM ml.leads_novos WHERE marca = 'avx'), 'o pessoa.esquecer da RXSync apagou o lead da AVX';
   -- Pelo 54: a pessoa sai da fila nas duas marcas.
-  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Quarta Inventada','numero','11 98765-' || '1004','numero_hmac',h4,
                           'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   k := (SELECT id FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint AND numero_hmac = h4);

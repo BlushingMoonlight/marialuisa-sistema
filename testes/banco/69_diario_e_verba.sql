@@ -13,7 +13,7 @@ BEGIN
     ('vendas', 'manual de vendas', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
   PERFORM ml.publicar_manual('negocio_exemplo', 'Manual de teste.', repeat('a', 40));
   r := ml.comando_criar_missao(jsonb_build_object('papel','prospeccao','negocio','exemplo','objetivo','Prospecção de teste',
-         'publico','clínicas','em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"inicio":"00:00","fim":"23:59"}'::jsonb,
+         'publico','clínicas','em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
          'roteiro','{"nicho": "clínicas"}'::jsonb), jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Clínica Lago Um','numero','11 3456-' || '0991','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
          jsonb_build_object('tipo','empresa','nome','Clínica Lago Dois','numero','11 3456-' || '0992','numero_hmac',h2,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),

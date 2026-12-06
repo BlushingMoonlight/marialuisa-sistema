@@ -86,7 +86,7 @@ BEGIN
   -- O cliente que procurou o Jean entra num orçamento: sai da secretária na hora.
   PERFORM ml.receber_e_atender((SELECT x FROM h WHERE n = 7), (SELECT x FROM h WHERE n = 7), false, 'Quero um orçamento', 'texto', '{}', '11 98765-0007', 'Cliente');
   UPDATE ml.mensagens SET estado = 'enviada' WHERE contato_id IN (SELECT id FROM ml.contatos WHERE numero_hmac = (SELECT x FROM h WHERE n = 7)) AND estado = 'na_fila';
-  r := ml.comando_criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.comando_criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Cliente','numero','11 98765-0007','numero_hmac',(SELECT x FROM h WHERE n = 7),'origem','indicacao_jean','origem_detalhe','s','base_legal','b')),
         'Oi. Se não quiser receber mais, é só me dizer.');
   ASSERT (r->>'ok')::boolean, 'o cliente da secretária não entrou no orçamento: ' || r::text;
@@ -100,7 +100,7 @@ BEGIN
   ASSERT (SELECT texto FROM ml.mensagens WHERE contato_id = k AND tipo = 'texto' AND criada_em < now() - interval '6 months' AND direcao = 'entrada' LIMIT 1) IS NULL
      AND (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND texto = 'Voltei') = 1, 'os 6 meses da secretária';
   -- Quem está numa missão aberta continua nela, não cai na secretária.
-  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','E','numero','11 98765-0004','numero_hmac',(SELECT x FROM h WHERE n = 4),'origem','pesquisa','origem_detalhe','s','base_legal','b')));
   m := (r->>'missao_id')::bigint;
   PERFORM ml.receber_e_atender((SELECT x FROM h WHERE n = 4), (SELECT x FROM h WHERE n = 4), false, 'Oi', 'texto', '{}', '11 98765-0004', 'E');

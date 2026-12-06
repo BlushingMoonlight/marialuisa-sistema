@@ -23,6 +23,7 @@ BEGIN
   ASSERT (ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object(
     'frentes', '[{"negocio": "rxsync", "nicho": "clinicas", "cidade": "Cidade Exemplo"}]'::jsonb,
     'verba_mes', 100, 'teto_dia', 10, 'janela', '{"inicio": "00:00", "fim": "23:59"}'::jsonb, 'aberturas', ab)))->>'ok')::boolean, 'ligar';
+  UPDATE ml.cerca SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id;  -- todos os dias, sem hora: o teste não depende da hora (DEC-302)
   f := (SELECT id FROM ml.frentes WHERE cidade = 'Cidade Exemplo');
   INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, da_empresa, frente_id)
   VALUES ('prospeccao', 'rxsync', 'em_andamento', 'teste', 'teste', 'RXSync', false, true, f) RETURNING id INTO m;

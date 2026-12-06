@@ -5,7 +5,7 @@ BEGIN;
 CREATE TEMP TABLE h AS SELECT n, encode(sha256(convert_to('miss' || n, 'UTF8')), 'hex') AS x FROM generate_series(1, 4) n;
 DO $t$
 DECLARE
-  b jsonb := '{"objetivo":"camisetas","publico":"gráficas","em_nome_de":"a AVX","aprovar_antes":true,"janela":{"inicio":"00:00","fim":"23:59"}}';
+  b jsonb := '{"objetivo":"camisetas","publico":"gráficas","em_nome_de":"a AVX","aprovar_antes":true,"janela":{"dias":[1,2,3,4,5,6,7]}}';
   p jsonb;
   r jsonb; m bigint; k bigint; f record; qtos int; v_lemb bigint;
 BEGIN
@@ -74,7 +74,7 @@ BEGIN
 
   -- DEC-164: sem o manual do negócio, a prospecção é recusada; com ele, abre.
   p := jsonb_build_object('papel','prospeccao','negocio','inventado','objetivo','Prospecção de arquitetos','publico','arquitetos',
-         'em_nome_de','a Empresa Inventada','aprovar_antes',false,'janela','{"inicio":"00:00","fim":"23:59"}'::jsonb,
+         'em_nome_de','a Empresa Inventada','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
          'roteiro','{"nicho": "arquitetos"}'::jsonb);
   r := ml.comando_criar_missao(p, jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Um','numero','11 3456-7891',
          'numero_hmac',(SELECT x FROM h WHERE n=4),'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),

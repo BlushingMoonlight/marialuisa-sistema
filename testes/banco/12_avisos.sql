@@ -23,7 +23,7 @@ BEGIN
   r := ml.conferir_numero('sem_resposta'); ASSERT (r->>'no_ar')::boolean, 'a conta não zerou';
   r := ml.conferir_numero('fechado');      ASSERT NOT (r->>'no_ar')::boolean AND (r->>'mudou')::boolean, 'fechado não derrubou na hora';
   -- As mensagens sem resposta da IA, em ordem.
-  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','E','numero','11 3456-0401','numero_hmac',hx,'origem','pesquisa','origem_detalhe','s','base_legal','b')));
   SELECT id INTO k FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) VALUES (k, hx, 'entrada', 'b', 'sem_resposta_ia', now() - interval '1 minute') RETURNING id INTO m2;

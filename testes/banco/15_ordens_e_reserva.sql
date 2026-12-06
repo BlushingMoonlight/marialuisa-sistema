@@ -9,7 +9,7 @@ BEGIN
   ASSERT (SELECT ia_reserva FROM ml.estado_geral WHERE id), 'a reserva não ficou ligada';
   -- As sem resposta: só a mais nova de cada contato volta; a mais velha sai da espera.
   PERFORM ml.publicar_manual('orcamento', 'Manual de teste.', repeat('a', 40));
-  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
     jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7801','numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')), 'Oi');
   SELECT id INTO k1 FROM ml.contatos WHERE numero_hmac = (SELECT x FROM h WHERE n=1);
   e1 := (ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'tenho sim', 'texto', '{}')->>'mensagem_id')::bigint;
