@@ -991,7 +991,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | --- | --- | --- | --- |
 | 19 | saas-standards | a mudança do ADR 0008 (seção 12.2) passa a valer | no Merge |
 | 20 | marialuisa-sistema | os pedidos de melhoria como Issue, com o modelo fixo e a etiqueta; o token só de Issues e PRs, sem Contents, que cria a Issue, lê os PRs que esperam o Jean e põe a etiqueta; o "pode" do Jean no WhatsApp que põe a etiqueta "ok do Jean", e o "não" que põe a "não do Jean"; o resumo do dia em primeira pessoa com os pedidos (concluído em duas partes, DEC-291 e DEC-294) | `geral.melhorias` |
-| 21 | saas-standards | a tarefa agendada do Claude Code, uma vez por dia, que lê os pedidos e o registro técnico, junta, planeja, abre os PRs com o revisor e dá o Merge do baixo risco | ligada pelo orquestrador |
+| 21 | saas-standards + marialuisa-sistema | a tarefa agendada do Claude Code, uma vez por dia, que lê os pedidos e o registro técnico, junta, planeja, abre os PRs com o revisor e dá o Merge do baixo risco; o lado da Maria concluído (DEC-299): a lista de risco, a régua, a leitura do ok do Jean e o prompt em `docs/rodada/prompt.md` | ligada pelo orquestrador |
 | 22 | marialuisa-sistema | o fechamento: este plano no estado de concluído, a Issue #8 (o índice) atualizada | — |
 
 **A ordem de ligar**, depois de tudo no ar: a marca `teste` de ponta a ponta → as entradas do RXSync (a ficha, o mini
