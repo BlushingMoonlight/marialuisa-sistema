@@ -32,7 +32,7 @@ caso('o banco: só a porta do painel, com os valores em parâmetros e a credenci
   const pg = w.nodes.filter(x => /postgres/.test(x.type));
   assert.equal(pg.length, 1);
   assert.equal(pg[0].parameters.query, "SELECT ml.painel_pedido($1, NULLIF($2, '')) AS r;");
-  assert.equal(pg[0].credentials.postgres.id, 'WBPjA2uUcyoa1Lpm');
+  assert.equal(pg[0].credentials.postgres.id, '2Qd6m77Bz0e2KvwO');
 });
 caso('o código vai só ao número do Jean, pelo 25, e nunca volta à página', () => {
   const m = no('Mandar ao Jean (25)');
@@ -70,5 +70,13 @@ caso('a origem: só a página do GitHub Pages, e a regra recusa outra origem ou 
   assert.match(todas(fora), /aceita a origem https:\/\/exemplo\.invalid/);
   const noutro = structuredClone(w); noutro.name = '83 - Empresa - Outro';
   assert.match(todas(noutro), /aceita a origem/);
+});
+caso('a credencial do painel (DEC-298): o 84 só com a "(painel)", e ela só no 84 (trava 70)', () => {
+  const todas = x => [...regrasDoGit(x), ...perigos(x)].join(' | ');
+  assert.ok(!/credencial do painel|não com a do painel/.test(todas(w)), todas(w));
+  const geral = structuredClone(w); geral.nodes.find(y => y.name === 'Atender o painel').credentials.postgres = { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' };
+  assert.match(todas(geral), /não com a do painel/);
+  const noutro = structuredClone(w); noutro.name = '83 - Empresa - Outro';
+  assert.match(todas(noutro), /credencial do painel fora do 84/);
 });
 console.log(`\n${n} casos do painel de TV.`);

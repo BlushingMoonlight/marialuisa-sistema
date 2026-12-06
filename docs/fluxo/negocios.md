@@ -73,7 +73,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | construído e desligado (DEC-262) |
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | construído e desligado (DEC-294) |
 | `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | construído e desligado (DEC-259) |
-| `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | a construir até a página: a leitura e a entrada prontas (DEC-282, DEC-289) |
+| `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | construído e desligado (DEC-298): o 84 entra como o `ml_painel`; liga pelo comando, com o "pode" |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat construído e desligado (`sql/094`, DEC-284) |
@@ -88,7 +88,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | construído e desligado (DEC-273, Q-132) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
-| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | pronto no código e desligado, marcado como a construir no banco (DEC-279); a AVX e o RXSync prontos na lista `a_ligar` (DEC-297): ligam depois da chave e da credencial do Jean e do PR "as credenciais" |
+| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | construído e desligado para a AVX e o RXSync (DEC-279, DEC-298): o 94 com a credencial `x-ml-chave` de cada um; liga pelo comando, com o "pode" (seção 3.16) |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, ligado no banco, mas a construir: nada o confere ainda |
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
@@ -839,28 +839,44 @@ como o `pessoa.esquecer`, que está sempre ligado.
   conteúdo; 401 `{"erro":"chave"}`; 403 `{"erro":"tipo_nao_permitido"}` para outro tipo; 400
   `{"erro":"campo","campo":"…"}` para campo faltando ou a mais; 429 `{"erro":"limite","tente_depois_min":1}`.
 
-**As duas saídas** (DEC-297) estão prontas e desligadas, na lista `a_ligar` do `scripts/saida_destinos.json`: a AVX
-(o workflow 12 de lá, `avxautomacao-sistema#83`) e o RXSync (o workflow 46 de lá, `rxsync-sistema#381`), as duas em
-`POST /webhook/maria/saida` no n8n do negócio, com a chave no cabeçalho `x-ml-chave`. O negócio sem a chave configurada
-responde 401 (a AVX) ou 503 (o RXSync), e a Maria reenvia; o 94 espera até 30 segundos pela resposta.
+**As duas saídas** (DEC-297, DEC-298) estão construídas e desligadas: o 94 avisa a AVX (o workflow 12 de lá,
+`avxautomacao-sistema#83`) e o RXSync (o workflow 46 de lá, `rxsync-sistema#381`), as duas em `POST /webhook/maria/saida`
+no n8n do negócio, com a chave no cabeçalho `x-ml-chave` (as credenciais "Saída para a AVX (x-ml-chave)" e "Saída para o
+RXSync (x-ml-chave)", pelo nome e pelo id). A chave de cada negócio foi gerada no banco dele, que guarda só o SHA-256 (a
+AVX na `avx.maria_config`, o RXSync pela `rx_maria_saida_chave_nova()`), e o valor só está na credencial do n8n dela. O
+94 espera até 30 segundos pela resposta.
 
-**Para ligar cada negócio** (o detalhe; a lista é a saas-standards#2). O valor da chave vai do Jean à credencial do n8n
-dela e ao banco do negócio, nunca pelo chat nem pelo repositório:
+**Para trocar a chave de um negócio** (o detalhe; a lista é a saas-standards#2): na AVX, no terminal do Postgres da AVX,
+o comando que gera a chave, guarda só o SHA-256 e mostra a chave uma vez:
+`WITH k AS (SELECT encode(sha256((gen_random_uuid()::text || gen_random_uuid()::text)::bytea), 'hex') AS v) UPDATE avx.maria_config SET valor = encode(sha256(convert_to(k.v, 'UTF8')), 'hex') FROM k WHERE nome = 'chave_maria_sha256' RETURNING k.v;`
+No RXSync, `SELECT rx_maria_saida_chave_nova();`. Depois, a chave nova vai como o Value da credencial do negócio no n8n
+dela. Nunca pelo chat nem pelo repositório.
 
-1. **A chave, no banco do negócio.** Na AVX, no terminal do Postgres da AVX, um comando só, que gera a chave, guarda só
-   o SHA-256 dela na `avx.maria_config` e mostra a chave uma vez:
-   `WITH k AS (SELECT encode(sha256((gen_random_uuid()::text || gen_random_uuid()::text)::bytea), 'hex') AS v) UPDATE avx.maria_config SET valor = encode(sha256(convert_to(k.v, 'UTF8')), 'hex') FROM k WHERE nome = 'chave_maria_sha256' RETURNING k.v;`
-   No RXSync, no terminal do Postgres do RXSync: `SELECT rx_maria_saida_chave_nova();` (mostra a chave uma vez).
-2. **A credencial, no n8n dela** (Credentials › Add credential › "Header Auth"): o nome exato "Saída para a AVX
-   (x-ml-chave)" ou "Saída para o RXSync (x-ml-chave)", o Name `x-ml-chave` e o Value com a chave do passo 1. A
-   chave não fica guardada em nenhum outro lugar.
-3. **O aviso ao orquestrador** de que a credencial existe. Ele lê o id (só o id) pelo conector e abre o PR "as
-   credenciais": a linha passa de `a_ligar` para `destinos`, o host entra em `scripts/hosts_permitidos.json`, o 94 é
-   gravado e um SQL marca o `<marca>.saida` como construído.
-4. **Depois do Merge**, o Jean manda "liga avx.saida" (ou "liga rxsync.saida") pelo WhatsApp e responde "pode".
+**Depois do Merge do PR "as credenciais" (DEC-298)**, o Jean liga um por vez, nesta ordem, cada um com o "pode" (o
+detalhe; a lista é a saas-standards#2):
 
-Mensagens do Jean: 2 por negócio (o "liga avx.saida" ou "liga rxsync.saida" e o "pode"), pelo WhatsApp, depois do PR
-"as credenciais".
+1. **"liga geral.painel"** e o "pode"; depois, abre a página do painel na TV e cola o endereço do 84 (seção 7 do
+   [`painel.md`](painel.md)). *Confere:* a página mostra "Pedir o código"; tocado, o código chega no WhatsApp dele e,
+   digitado, os números aparecem e mudam a cada 15 segundos. *Se não aparecer:* "desligado" depois de 2 minutos: pergunte
+   a ela o estado do `geral.painel` (o "Ler estado") e, se não estiver ligado, mande de novo; se estiver, avise o
+   orquestrador (o 84 pode não estar publicado). "O painel não respondeu": confira o endereço do 84 colado na TV
+   ("Trocar o endereço"); se estiver certo, a senha do `ml_painel` na credencial "Banco da Maria Luísa (painel)" ou o
+   bloco `DO` do `sql/101` (rode de novo no terminal do Postgres) e avise o orquestrador. O código não chega: o número
+   dela pode estar fora, ou passou do limite (1 por minuto, 3 por hora, 10 por dia; trava 94): espere e peça de novo.
+2. **"liga avx.saida"** e o "pode". *Confere:* no "Ler estado", o `avx.saida` ligado. Nada aparece na hora: o aviso só
+   sai quando alguém da AVX diz "pare" ou o Jean manda esquecer alguém da AVX; aí a AVX deixa de mandar eventos daquela
+   pessoa. *Se não der certo*, chega o aviso de falha do 01 ("A saída para a AVX não entregou..."): com "erro", a chave
+   não confere (o 401): rode de novo o comando da chave no Postgres da AVX e cole a chave nova na credencial "Saída para
+   a AVX (x-ml-chave)"; com "desistiu" (a Maria tentou por 7 dias), o n8n da AVX ficou fora do ar ou o workflow de lá
+   que recebe a saída não está publicado (o 404): avise o orquestrador.
+3. **"liga rxsync.saida"** e o "pode". *Confere:* o mesmo, com o `rxsync.saida`. *Se não der certo:* com "erro" (o
+   401), a chave não confere; com "desistiu" (a Maria tentou por 7 dias), a chave não está configurada no RXSync (o
+   503), o workflow de lá não está publicado (o 404) ou o n8n de lá ficou fora do ar. Para a chave, rode de novo `SELECT
+   rx_maria_saida_chave_nova();` no Postgres do RXSync e cole a chave nova na credencial "Saída para o RXSync
+   (x-ml-chave)"; para o resto, avise o orquestrador. O "desistiu" só aparece 7 dias depois do primeiro aviso: o
+   "Confere" logo depois de ligar não pega a chave que falta, então confira a chave no RXSync antes do "liga".
+
+Mensagens do Jean: 6 (os três "liga" e os três "pode"), pelo WhatsApp.
 
 ## Mensagens do Jean
 

@@ -1,5 +1,6 @@
-// Teste: o workflow 94, o pessoa.saiu de volta ao negócio (DEC-279, trava 93). Com a lista de destinos vazia (como
-// entrou), o 94 não existe; com um destino inventado, ele passa nas regras de perigo (menos o host inventado, fora da
+// Teste: o workflow 94, o pessoa.saiu de volta ao negócio (DEC-279, trava 93). Os destinos são a AVX e o RXSync
+// (DEC-298): cada um com o host da lista permitida e a credencial de credenciais.json, e o 94 gravado bate com a lista;
+// a lista a_ligar fica vazia e ainda é conferida com dados inventados; com um destino inventado, ele passa nas regras de perigo (menos o host inventado, fora da
 // lista), não guarda execuções, fica fora do MCP, manda o envelope do banco ao /webhook/maria/saida com a credencial
 // do negócio, grava o código HTTP de cada envio na ordem e para com erro, sem dado da pessoa, no erro e na desistência.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/saida_negocio.mjs
@@ -16,10 +17,20 @@ const exp = (texto, $input, $) => new Function('$input', '$', 'return ' + texto.
 const RX = { marca: 'rxsync', host: 'rxsync-n8n.exemplo.invalid', credencial: { name: 'Saída da Maria (RXSync)', id: 'AAAAAAAAAAAAAAAA' } };
 const AVX = { marca: 'avx', host: 'avx-n8n.exemplo.invalid', credencial: { name: 'Saída da Maria (AVX)', id: 'BBBBBBBBBBBBBBBB' } };
 
-caso('desligado: a lista vazia e o 94 não existe', () => {
-  assert.deepEqual(destinos(), []);
-  assert.equal(montar([]), null);
-  assert.ok(!fs.existsSync(ARQUIVO), 'o 94 existe sem destino');
+caso('os destinos (DEC-298): a AVX e o RXSync, com o host permitido e a credencial da lista, e o 94 bate', () => {
+  const l = destinos();
+  assert.deepEqual(l.map(d => d.marca).sort(), ['avx', 'rxsync']);
+  const hosts = JSON.parse(fs.readFileSync('scripts/hosts_permitidos.json', 'utf8')).hosts;
+  const creds = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8')).credenciais;
+  const nome = { avx: 'Saída para a AVX (x-ml-chave)', rxsync: 'Saída para o RXSync (x-ml-chave)' };
+  for (const d of l) {
+    assert.deepEqual(conferirDestino(d), [], d.marca);
+    assert.ok(hosts.includes(d.host), 'host fora da lista: ' + d.host);
+    assert.equal(d.credencial.name, nome[d.marca]);
+    assert.ok(creds.some(c => c.nome === d.credencial.name && c.id === d.credencial.id && c.tipo === 'httpHeaderAuth'), 'credencial fora da lista: ' + d.marca);
+  }
+  assert.deepEqual(aLigar(), []);
+  assert.ok(fs.existsSync(ARQUIVO), 'o 94 não existe');
   execFileSync('node', ['scripts/saida_negocio.mjs', '--conferir'], { stdio: 'pipe' });
 });
 
@@ -32,12 +43,9 @@ caso('o destino: marca conhecida, host simples e a credencial pelo nome e pelo i
   assert.throws(() => montar([RX, RX]), /repetida/);
 });
 
-caso('a ligar (DEC-297): a AVX e o RXSync com o host e o nome da credencial, sem id, fora do 94', () => {
-  const l = aLigar();
-  assert.deepEqual(l.map(x => x.marca).sort(), ['avx', 'rxsync']);
-  for (const x of l) assert.deepEqual(conferirALigar(x, destinos()), [], x.marca);
-  assert.deepEqual(l.map(x => x.credencial_nome).sort(), ['Saída para a AVX (x-ml-chave)', 'Saída para o RXSync (x-ml-chave)']);
-  const um = l[0];
+caso('a ligar (DEC-297): o host e o nome da credencial da marca, sem id, fora dos destinos', () => {
+  const um = { marca: 'avx', host: 'avx-n8n.exemplo.invalid', credencial_nome: 'Saída para a AVX (x-ml-chave)' };
+  assert.deepEqual(conferirALigar(um, []), []);
   assert.ok(conferirALigar({ ...um, id: 'AAAAAAAAAAAAAAAA' }, []).length, 'com id fica em a_ligar');
   assert.ok(conferirALigar(um, [{ marca: um.marca }]).length, 'em destinos e em a_ligar');
   assert.ok(conferirALigar({ ...um, credencial_nome: 'Outra' }, []).length, 'outro nome');

@@ -114,6 +114,12 @@ export function perigos(w) {
         out.push(`o nó "${n.name}" do 09 chama outro workflow que não o 30 (trava 56)`);
       for (const c of Object.values(n.credentials || {})) if (c && c.name !== 'Banco da Maria Luísa') out.push(`o 09 usa outra credencial: "${c.name}" (trava 56)`);
     }
+    // O usuário do painel (DEC-296, DEC-298, trava 70): o 84 entra no banco só com a "(painel)", e ela só serve ao 84.
+    for (const c of Object.values(n.credentials || {})) {
+      if (num === 84 && c && n.type === 'n8n-nodes-base.postgres' && c.name !== 'Banco da Maria Luísa (painel)')
+        out.push(`o nó "${n.name}" do 84 entra no banco com "${c.name}", não com a do painel (trava 70)`);
+      if (num !== 84 && c && c.name === 'Banco da Maria Luísa (painel)') out.push(`o nó "${n.name}" usa a credencial do painel fora do 84 (trava 70)`);
+    }
     // As três consultas do 18 são fixas (DEC-066, DEC-185): o contato da "Ler conversa" vai só como parâmetro.
     if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim()))
       out.push(`o nó "${n.name}" do 18 tem uma consulta fora das três leituras`);

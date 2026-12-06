@@ -29,9 +29,12 @@ BEGIN
   VALUES (mr, 'pessoa', 'Outra Inventada', tel2, h2, 'site', 'inventado', 'consentimento (teste)', 'respondeu', true, 'CLI-953', 'rxsync', 2)
   RETURNING id INTO k4;
 
-  -- 1. Desligado (como o PR entra): o "pare" não põe nada na fila, e o touch point não liga.
-  ASSERT NOT (SELECT construido OR ligado FROM ml.touch_points WHERE nome = 'rxsync.saida'), 'a saída entrou ligada ou construída';
+  -- 1. Desligado (construído desde o sql/103, DEC-298, e nunca ligado por PR): o "pare" não põe nada na fila.
+  ASSERT NOT (SELECT ligado FROM ml.touch_points WHERE nome = 'rxsync.saida'), 'a saída entrou ligada';
+  -- A saída não construída não liga (como entrou no sql/090): o teste desfaz o construído só aqui.
+  UPDATE ml.touch_points SET construido = false WHERE nome = 'rxsync.saida';
   ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.saida"}')->>'motivo' = 'ainda_nao_construido', 'a saída ligou antes de construída';
+  UPDATE ml.touch_points SET construido = true WHERE nome = 'rxsync.saida';
   PERFORM ml.registrar_saida(h2);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.saidas_negocio), 'desligada, a saída guardou o pare';
   ASSERT ml.saidas_a_enviar('rxsync', 20) = '{"avisos": [], "desistiu": 0}'::jsonb, 'desligada, a saída mandou';

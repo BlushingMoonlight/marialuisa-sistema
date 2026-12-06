@@ -12,8 +12,8 @@ DECLARE
   h text := repeat('e', 64);
   sha text;
 BEGIN
-  -- 1. Nasce desligado e a construir: tudo responde "desligado", e nada grava.
-  ASSERT (SELECT NOT ligado AND NOT construido FROM ml.touch_points WHERE nome = 'geral.painel'), 'o touch point não nasceu desligado';
+  -- 1. Desligado (construído desde o sql/103, DEC-298, e nunca ligado por PR): tudo responde "desligado", e nada grava.
+  ASSERT (SELECT NOT ligado FROM ml.touch_points WHERE nome = 'geral.painel'), 'o touch point não nasceu desligado';
   ASSERT ml.painel_pedido('codigo', NULL)->>'motivo' = 'desligado', 'pediu o código desligado';
   ASSERT ml.painel_pedido('ler', repeat('a', 64))->>'motivo' = 'desligado', 'leu desligado';
   ASSERT ml.painel_pedido('entrar', repeat('a', 64))->>'motivo' = 'desligado'
