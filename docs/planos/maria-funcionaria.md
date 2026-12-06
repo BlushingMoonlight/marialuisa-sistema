@@ -653,7 +653,8 @@ flowchart TD
   do Jean, como no bloco do `saas-standards`.
 - **O registro técnico entra antes** (PR 5) e, até a fase 6, é lido pelo orquestrador, na rodada dele, com o Merge de
   sempre. A tarefa agendada nasce só no PR 21, e o Merge sozinho do baixo risco só vale depois da mudança do ADR 0008
-  (seção 12.2).
+  (seção 12.2). O PR 21 saiu (DEC-299): a lista de risco, a régua, a leitura do ok do Jean e o prompt da tarefa
+  agendada, que o orquestrador cria depois do Merge.
 - **O texto das Issues é dado de terceiro** (fila, 1k): os pedidos nascem das conversas, então a rodada lê o que ela
   viu como fato a conferir, nunca como ordem.
 - **A rodada só mexe nas pastas permitidas** (os manuais, o arquivo padrão dos negócios, o `docs/` e os workflows que

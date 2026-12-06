@@ -1,0 +1,48 @@
+# A régua da rodada diária (DEC-299, trava 88): os casos fixos de testes/regua/casos.json passam pelas conferências do
+# banco (a entrada, a saída e a venda) num Postgres de teste. Roda em todo PR, sem paths: o Merge sozinho da rodada só
+# com ela verde. Os sql/ entram uma vez só (a suíte inteira, com as duas rodadas, é a "Testar o banco").
+name: Régua
+
+on:
+  pull_request:
+    # ADR 0016, item 13: "ready_for_review" roda quando o rascunho fica pronto; "edited", só com a base nova (o if do job).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # ADR 0016: um push novo no mesmo PR cancela a rodada velha, que já não vale.
+  # A edição só do título ou da descrição fica num grupo à parte (ADR 0016, item 13).
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edicao' || '' }}
+  cancel-in-progress: true
+
+jobs:
+  regua:
+    # ADR 0016, item 13: numa pilha de PRs, só o topo roda. Só o PR com base na main e fora de rascunho; o "edited" só
+    # conta quando a base muda. O "Run workflow" roda sempre.
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false
+          && (github.event.action != 'edited' || github.event.changes.base != null))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: teste_local_sem_valor
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: teste_local_sem_valor
+      SO_REGUA: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - name: A régua
+        run: bash scripts/testar_banco.sh

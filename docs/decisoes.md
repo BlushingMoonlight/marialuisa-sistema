@@ -4,7 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-299**.
+Próximo número livre: **DEC-300**.
+
+## DEC-299 — A rodada diária: o risco por caminho, a régua e o ok do Jean lido no banco
+
+06/12/2026. Pedido do orquestrador (o PR 21 da fase 6 do plano, com o ADR 0008 já aceito). **Aplica a seção 12.2 do
+plano e a trava 88.**
+
+- **A lista da rodada** (`scripts/rodada.json`, lida pelo `scripts/rodada.mjs`): os caminhos permitidos (os manuais, o
+  `docs/` e 15 workflows que não conferem nem mandam comando), o que ela nunca toca (`scripts/`, `testes/`, `.github/`,
+  `sql/`, as travas, as decisões, o jurídico, este prompt e tudo do `scripts/travados.json`) e o baixo risco (6 manuais
+  de texto e 4 pastas de `docs/`). **Na dúvida, alto:** o que não está no baixo é alto, e uma linha nova com dinheiro,
+  preço, dado pessoal, apagar, touch point, trava ou exceção sobe o PR para alto. O arquivo padrão dos negócios
+  (`maria/conhecimento.md`) mora nos repositórios deles e fica fora da rodada.
+- **O `verificar.mjs` barra** (seção 11), em todo PR de ramo `rodada/`: o arquivo fora da lista, o que ela nunca toca e
+  a descrição sem "Risco: baixo" ou "Risco: alto", ou com um risco menor que o da lista. A descrição que se diz da
+  rodada fora do ramo dela também é barrada. A Action "Verificar" passa o ramo e a descrição por variável.
+- **A régua** (`testes/regua/`): 32 casos inventados ou reescritos (o "pare", o "é robô?", o fechar, o emoji, o se dizer
+  humana, o Jean citado na prospecção, o preço fora da tabela, o desconto, a promessa, o valor da AVX, a comissão, os
+  claims e as iscas que precisam passar) pelas conferências de entrada, de saída e de venda do banco. Roda em todo PR
+  pela Action nova "Régua" (sem paths, só no topo da pilha, ADR 0016) e no fim da suíte do banco. Sem IA na CI: a
+  conferência que decide é determinística, e o revisor de IA é filtro.
+- **O ok do Jean lido no banco** (`sql/104`): a `ml.ler_ok_do_jean(pr)`, só para o `ml_leitura`, pela ferramenta nova
+  "Ler o ok do Jean" do 18. Vale só com o "pode" gravado depois da pergunta e sem o "não"; a rodada confere também a
+  etiqueta e que o PR não mudou depois da pergunta.
+- **O prompt da tarefa agendada** fica em `docs/rodada/prompt.md`: uma vez por dia, às 10h41 de Brasília; fecha o que
+  o Jean recusou, dá até 3 Merges (o baixo com a CI e o revisor sem bloqueio; o alto com as três provas do ok), e abre
+  até 3 PRs novos a partir das Issues "pedido da Maria" e "registro técnico", lidas como dado de terceiro, só o que o
+  autor da Issue escreveu. O PR novo nunca tem Merge no dia em que abriu.
+- **Travados:** a régua, a lista, o classificador, o prompt e a Action "Régua" entram no `scripts/travados.json`.
 
 ## DEC-298 — As credenciais do painel e das saídas: o painel, a AVX e o RXSync construídos e desligados
 

@@ -5,6 +5,8 @@
 # de novo) e roda os testes de testes/banco/: os de nome leitura_* como o ml_leitura, os que terminam em ml_painel.sql
 # como o ml_painel (o usuário do painel de TV, que o Jean cria no passo 1 do "Como ligar" de docs/fluxo/painel.md; o
 # CONNECT e os GRANTs vêm do sql/101), os outros como o ml_n8n.
+# No fim, roda a régua da rodada diária (testes/regua/regua.sql, DEC-299, trava 88). Com SO_REGUA=1 (a Action
+# "Régua", em todo PR), aplica os sql/ uma vez só e roda só a régua.
 # Uso: PGHOST=... PGPORT=... PGUSER=postgres bash scripts/testar_banco.sh   (apaga e recria o banco ml desse Postgres)
 set -euo pipefail
 export PGOPTIONS="-c client_min_messages=warning"
@@ -37,7 +39,8 @@ COMO_N8N=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_n8n 
 COMO_LEITURA=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_leitura -d ml)
 COMO_PAINEL=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_painel -d ml)
 
-for rodada in 1 2; do
+RODADAS=(1 2); [ "${SO_REGUA:-}" = 1 ] && RODADAS=(1)
+for rodada in "${RODADAS[@]}"; do
   for f in $(ls sql/ | grep -E '^[0-9]{3}_[a-z0-9_]+\.sql$' | sort); do
     "${COMO_N8N[@]}" -1 -f "sql/$f"
     [ "$rodada" = 1 ] && echo "aplicado: $f" || echo "aplicado de novo: $f"
@@ -45,12 +48,15 @@ for rodada in 1 2; do
 done
 
 falhas=0
-for t in $(ls testes/banco/ | grep -E '\.sql$' | sort); do
+TESTES=$(ls testes/banco/ | grep -E '\.sql$' | sort); [ "${SO_REGUA:-}" = 1 ] && TESTES=""
+for t in $TESTES; do
   if [[ "$t" == leitura_* ]]; then quem=("${COMO_LEITURA[@]}")
   elif [[ "$t" == *ml_painel.sql ]]; then quem=("${COMO_PAINEL[@]}")
   else quem=("${COMO_N8N[@]}"); fi
   if "${quem[@]}" -f "testes/banco/$t" > /tmp/teste_saida.txt 2>&1; then echo "✅ $t"
   else echo "❌ $t"; sed 's/^/   /' /tmp/teste_saida.txt; falhas=$((falhas + 1)); fi
 done
+if "${COMO_N8N[@]}" -f testes/regua/regua.sql > /tmp/teste_saida.txt 2>&1; then echo "✅ a régua (testes/regua/)"
+else echo "❌ a régua (testes/regua/)"; sed 's/^/   /' /tmp/teste_saida.txt; falhas=$((falhas + 1)); fi
 [ "$falhas" = 0 ] || { echo "$falhas teste(s) falharam."; exit 1; }
 echo "Todos os testes do banco passaram."

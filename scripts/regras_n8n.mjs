@@ -19,7 +19,9 @@ export const AGENDA = '09 - Sistema - Ler a agenda';
 const TIPOS_09 = ['n8n-nodes-base.stickyNote', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.code', 'n8n-nodes-base.if',
   'n8n-nodes-base.postgres', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.executeWorkflow'];
 export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
-export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;', 'SELECT ml.ler_crm($1, $2) AS crm;'];
+export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;', 'SELECT ml.ler_crm($1, $2) AS crm;',
+  // O ok do Jean para a rodada diária (DEC-299, trava 88).
+  'SELECT ml.ler_ok_do_jean($1) AS ok_do_jean;'];
 // A busca de empresas (DEC-108): o 07 é o único que chama a SerpAPI, com a credencial dela, e o 18 só chama o 07.
 export const BUSCA = '07 - Sistema - Buscar empresas';
 // A pesquisa na internet (DEC-126): o 08 chama a SerpAPI (o motor geral do Google), com a mesma credencial do 07, e o
@@ -120,9 +122,9 @@ export function perigos(w) {
         out.push(`o nó "${n.name}" do 84 entra no banco com "${c.name}", não com a do painel (trava 70)`);
       if (num !== 84 && c && c.name === 'Banco da Maria Luísa (painel)') out.push(`o nó "${n.name}" usa a credencial do painel fora do 84 (trava 70)`);
     }
-    // As três consultas do 18 são fixas (DEC-066, DEC-185): o contato da "Ler conversa" vai só como parâmetro.
+    // As quatro consultas do 18 são fixas (DEC-066, DEC-185, DEC-299): o contato da "Ler conversa" vai só como parâmetro.
     if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim()))
-      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das três leituras`);
+      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das quatro leituras`);
     // Variáveis do servidor: só as três, sempre pelo nome (DEC-050, DEC-058). $env sem nome (o objeto inteiro, uma
     // chave calculada) é reprovado.
     for (const m of txt.matchAll(/\$env(?:\.([A-Za-z0-9_]+)|\[\s*\\?["']([A-Za-z0-9_]+)\\?["']\s*\])?/g)) {
@@ -168,7 +170,10 @@ export function regrasDoGit(w) {
     if (/ml\.(mudar_nao_responder|nao_responder)\b/.test(txt) && num !== 16) out.push(`o nó "${n.name}" cita a lista dos que ela não responde fora do 16 (trava 28)`);
     if (/ml\.(publicar_manual|manuais)\b/.test(txt) && num !== 3) out.push(`o nó "${n.name}" cita os manuais fora do 03 (trava 11); leia pela ml.ler_manual`);
     // As leituras: o 18 (o Projeto) e o 17 (as perguntas do Jean pelo WhatsApp, DEC-095; o CRM, DEC-185), nunca outro.
-    if (/ml\.(ler_estado|ler_conversa|ler_crm)\b/.test(txt) && num !== 18 && num !== 17) out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18 e do 17`);
+    if (/ml\.(ler_estado|ler_conversa|ler_crm)\b/.test(txt) && num !== 18 && num !== 17)
+      out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18 e do 17`);
+    // O ok do Jean só pelo 18 (DEC-299): a rodada lê pelo conector de leitura.
+    if (/ml\.ler_ok_do_jean\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" lê o ok do Jean fora do 18 (trava 88)`);
     // As perguntas do CRM ao Jean gravam cada pergunta como feita: só o 62 as chama, uma vez por dia útil (trava 54).
     if (/ml\.perguntas_do_dia\b/.test(txt) && num !== 62) out.push(`o nó "${n.name}" chama as perguntas do CRM fora do 62 (trava 54)`);
   }

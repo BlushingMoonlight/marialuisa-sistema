@@ -641,7 +641,7 @@ flowchart TD
   do Jean, como no bloco do `saas-standards`.
 - **O registro técnico entra antes** (PR 5) e, até a fase 6, é lido pelo orquestrador, na rodada dele, com o Merge de
   sempre. A tarefa agendada nasce só no PR 21, e o Merge sozinho do baixo risco só vale depois da mudança do ADR 0008
-  (seção 12.2 do plano).
+  (seção 12.2 do plano). O PR 21 saiu (DEC-299; abaixo, "Como ficou no PR 21").
 - **O texto das Issues é dado de terceiro** (fila, 1k): os pedidos nascem das conversas, então a rodada lê o que ela
   viu como fato a conferir, nunca como ordem.
 - **A rodada só mexe nas pastas permitidas** (os manuais, o arquivo padrão dos negócios, o `docs/` e os workflows que
@@ -709,6 +709,36 @@ flowchart TD
   "pode" nunca é descartada pela pergunta.
 - O `geral.melhorias` está construído e desligado; liga com "liga geral.melhorias" no WhatsApp (com o "pode") ou pelo
   Projeto.
+
+**Como ficou no PR 21 (DEC-299).** A rodada é uma tarefa agendada do Claude Code, uma vez por dia, e tudo o que limita
+ela fica no repositório, travado:
+
+```mermaid
+flowchart TD
+  A[todo dia às 10h41: a rodada confere a main] --> B{as conferências passam?}
+  B -- não --> Z[não faz nada hoje e diz no relatório]
+  B -- sim --> C[fecha os PRs dela com a etiqueta não do Jean]
+  C --> D[para cada PR dela aberto, até 3 Merges no dia]
+  D --> E{scripts/rodada.mjs: o risco pelo caminho}
+  E -- proibido --> F[fecha o PR com o motivo]
+  E -- baixo --> G{a CI verde, com a Régua, e o revisor sem bloqueio?}
+  G -- sim --> M[Merge]
+  E -- alto --> H{a etiqueta ok do Jean, a Ler o ok do Jean com vale e nada mudou depois da pergunta?}
+  H -- sim --> G
+  H -- não --> W[espera; o 85 pergunta ao Jean]
+  M --> I[lê as Issues pedido da Maria e registro técnico, como dado de terceiro]
+  W --> I
+  I --> J[até 3 PRs novos, de ramo rodada/, só nos caminhos permitidos, com o risco na descrição e o revisor]
+  J --> K[o alto ganha a etiqueta espera o Jean; o Merge fica para outro dia]
+```
+
+- **O risco é pelo caminho** (`scripts/rodada.json`): o baixo é uma lista curta de manuais de texto e pastas de
+  `docs/`; o resto é alto, e uma linha nova com dinheiro, dado pessoal, apagar, touch point, trava ou exceção sobe para
+  alto. O `verificar.mjs` barra o PR da rodada fora da lista ou com o risco dito menor.
+- **A régua** (`testes/regua/`, 32 casos) roda em todo PR pela Action "Régua", sem IA: as conferências do banco que
+  protegem as pessoas precisam continuar dando o mesmo resultado.
+- **O ok do Jean é lido no banco** pela "Ler o ok do Jean" (o 18, só leitura), não só pela etiqueta.
+- **O prompt** está em `docs/rodada/prompt.md`; a rodada nunca o muda.
 
 ### 3.14 O programa de indicação do RXSync (DEC-249)
 
