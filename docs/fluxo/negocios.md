@@ -69,10 +69,11 @@ confere o estado antes de cada envio daquela função (trava 87).
 | Nome fixo | Empresa | O que liga | Começa |
 | --- | --- | --- | --- |
 | `geral.parar_tudo` | todas | o "parar tudo" de hoje | como está |
-| `geral.trocar_numero` | todas | a troca para a instância reserva (seção 3.9) | pronto, sem ação |
-| `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | desligado |
-| `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | desligado |
-| `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | desligado |
+| `geral.trocar_numero` | todas | a troca para a instância reserva (seção 3.9) | a construir até a credencial da reserva (DEC-261) |
+| `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | construído e desligado (DEC-262) |
+| `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | construído e desligado (DEC-294) |
+| `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | construído e desligado (DEC-259) |
+| `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | a construir até a página: a leitura e a entrada prontas (DEC-282, DEC-289) |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat construído e desligado (`sql/094`, DEC-284) |
@@ -85,10 +86,10 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | construído e desligado (DEC-273, Q-132) |
-| `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
+| `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
-| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | pronto e desligado (DEC-279): liga quando existirem o endereço e a chave de cada negócio |
-| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
+| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | pronto no código e desligado, marcado como a construir no banco (DEC-279): liga quando existirem o endereço e a chave de cada negócio |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, ligado no banco, mas a construir: nada o confere ainda |
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
 
@@ -586,8 +587,9 @@ Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assu
 está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
 
 **Como ficou no passo 8 (DEC-262):** cada resumo sai uma vez por dia, até as 23h, só com números por empresa. Os temas
-da semana são agrupados pela IA, e só o assunto curto chega ao Jean. As clínicas acompanhadas, o "hoje eu pedi isto e
-entrou isto" e os pedidos de melhoria entram quando existirem.
+da semana são agrupados pela IA, e só o assunto curto chega ao Jean. Os pedidos de melhoria entraram no resumo do dia, com
+o `geral.melhorias` ligado (DEC-291); as clínicas acompanhadas e o "hoje eu pedi isto e entrou isto" entram quando
+existirem.
 
 ### 3.11 Quem quer reunião
 

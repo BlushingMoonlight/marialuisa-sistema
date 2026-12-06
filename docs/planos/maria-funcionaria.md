@@ -229,10 +229,12 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | Nome fixo | Empresa | O que liga | Começa |
 | --- | --- | --- | --- |
 | `geral.parar_tudo` | todas | o "parar tudo" de hoje | como está |
-| `geral.trocar_numero` | todas | a troca para a instância reserva (seção 7.9) | pronto, sem ação |
-| `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 7.10) | desligado |
-| `geral.melhorias` | todas | os pedidos de melhoria dela (seção 7.13) | desligado |
-| `geral.painel` | todas | o painel de TV (seção 7.12, DEC-281) | desligado |
+| `geral.trocar_numero` | todas | a troca para a instância reserva (seção 7.9) | a construir até a credencial da reserva (DEC-261) |
+| `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 7.10) | construído e desligado (DEC-262) |
+| `geral.melhorias` | todas | os pedidos de melhoria dela (seção 7.13) | construído e desligado (DEC-294) |
+| `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 7.4 e 7.5) | construído e desligado (DEC-259) |
+| `geral.painel` | todas | o painel de TV (seção 7.12, DEC-281) | a construir até a página: a leitura e a entrada prontas (DEC-282, DEC-289) |
+| `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat construído e desligado (`sql/094`, DEC-284) |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
@@ -243,9 +245,10 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | construído e desligado (DEC-267) |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 7.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
-| `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | desligado |
-| `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | desligado (a saída, pronta, DEC-279) |
-| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | ligado |
+| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção | construído e desligado (DEC-273, Q-132) |
+| `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
+| `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | a mensagem, construída e desligada (DEC-274); a saída, pronta no código e desligada, marcada como a construir no banco (DEC-279): liga quando existirem o endereço e a chave de cada negócio |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, ligado no banco, mas a construir: nada o confere ainda |
 
 **Como o mercado faz.** Liberação por interruptor, com um nome estável por função e o caminho de volta simples (Martin
 Fowler, "Feature Toggles"). O supervisor é avisado e pode parar ou voltar atrás sem aprovar cada passo (IDC, "Human on
@@ -587,9 +590,9 @@ Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assu
 está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
 
 **Como ficou no passo 8 (DEC-262):** o 31 pergunta ao banco de 10 em 10 minutos, e cada resumo sai uma vez por dia,
-até as 23h. Os temas da semana são agrupados pela IA (pelo 06), e só o assunto curto chega ao Jean. Três linhas
-esperam o que elas contam: as clínicas acompanhadas, o "hoje eu pedi isto e entrou isto" (fase 6) e os pedidos de
-melhoria (seção 7.13).
+até as 23h. Os temas da semana são agrupados pela IA (pelo 06), e só o assunto curto chega ao Jean. Os pedidos de
+melhoria (seção 7.13) entraram no resumo do dia, com o `geral.melhorias` ligado (DEC-291); duas linhas esperam o que
+elas contam: as clínicas acompanhadas e o "hoje eu pedi isto e entrou isto" (fase 6).
 
 **Como o mercado faz.** O conteúdo tem dono e data de revisão, e o dono é lembrado quando vence (Guru).
 
@@ -1197,7 +1200,8 @@ falta (Google, SRE, "Postmortem Culture").
 o Jean retomar a missão 6, o 05 manda o 21 responder ao "Posso ajudar?", e a `ml.pergunta_da_abertura_que_ficou` faz a
 IA fazer a pergunta perdida como continuação natural, pedindo para chegar a quem cuida do WhatsApp.
 
-**O que falta:** a missão pausada com mensagem esperando só aparece na "Ler estado"; ela entra no resumo do dia (PR 8).
+**O que entrou depois (DEC-262, `sql/079`):** a missão pausada com mensagem esperando, que só aparecia na "Ler estado",
+entra também no resumo do dia, com o `geral.resumo_dia` ligado.
 
 ### 13.2 A cópia diária do n8n falhou em 04/12 às 14h35
 
