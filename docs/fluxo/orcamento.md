@@ -305,7 +305,9 @@ do parecer. Quem não vende o que foi pedido (ou cujo número não é de vendas)
 
 ```mermaid
 flowchart LR
-  EV["Evento: quer fechar, precisa do Jean, mensagem retida, número caiu, IA mudou, teto de respostas, parecer pronto, outro"] --> TR{"É aviso de trava: número caiu, mensagem retida, IA mudou ou teto de respostas?"}
+  EV["Evento: quer fechar, precisa do Jean, mensagem retida, número caiu, IA mudou, teto de respostas, parecer pronto, outro"] --> SI{"É alarme do sistema: número caiu, IA mudou, falha?"}
+  SI -->|"sim"| EM
+  SI -->|"não"| TR{"É aviso de trava: mensagem retida ou teto de respostas?"}
   TR -->|"sim"| N{"Número dela no ar?"}
   TR -->|"não"| PR{"O Jean disse como quer ser avisado?"}
   PR -->|"sim"| SEG["Segue a preferência: na hora, no resumo ou não avisa"]
@@ -324,9 +326,9 @@ flowchart LR
   avise" e "só no resumo" seguram quer fechar, precisa do Jean, mensagem depois do parecer e parecer pronto. Os de
   trava vão sempre. Sem preferência, ela avisa na hora (DEC-088). Com o resumo do dia ligado (DEC-262), o resumo por
   missão para e o "só no resumo" não segura mais: só o "não me avise".
-- "Número caiu", "mensagem retida" e "teto de respostas" são travas, não preferência: avisam sempre (DEC-023,
-  DEC-115).
-- "IA mudou" também avisa sempre, uma vez cada (DEC-069): os créditos acabaram e a OpenAI assumiu; os créditos voltaram
+- "Mensagem retida" e "teto de respostas" são travas, não preferência: avisam sempre (DEC-023, DEC-115).
+- "Número caiu" e "IA mudou" são alarmes do sistema: vão sempre por e-mail, nunca ao WhatsApp do Jean (DEC-300).
+- "IA mudou" avisa sempre, uma vez cada (DEC-069): os créditos acabaram e a OpenAI assumiu; os créditos voltaram
   e o Claude assumiu; a OpenAI também parou. A OpenAI que respondeu no lugar do Claude depois de 2 erros que não são de
   crédito avisa no máximo uma vez por dia (DEC-160). O aviso dos 80% dos créditos saiu (DEC-161).
 - O aviso diz o que aconteceu e o que o Jean pode fazer no Projeto. Não leva a conversa.

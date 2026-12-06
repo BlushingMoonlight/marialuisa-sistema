@@ -416,7 +416,7 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
     for (const marca of ['--- começo ---', '--- fim ---']) {
       const sozinhas = [], soltas = [];
       linhas.forEach((l, i) => {
-        if (l.trim() === marca) sozinhas.push(i);
+        if (l.replace(/\r$/, '') === marca) sozinhas.push(i);
         else if (l.replaceAll('`' + marca + '`', '').includes(marca)) soltas.push(i + 1);
       });
       if (sozinhas.length !== 1) erro(arq, `"${marca}" sozinho na linha aparece ${sozinhas.length} vez(es); deve aparecer uma`);

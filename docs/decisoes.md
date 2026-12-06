@@ -8,8 +8,8 @@ Próximo número livre: **DEC-301**.
 
 ## DEC-300 — O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail
 
-06/12/2026. Decisão do Jean de 05/12/2026, passada pelo orquestrador, sem exceção. **Substitui a DEC-069 e a DEC-039 na
-parte em que o aviso do sistema ia ao WhatsApp do Jean.**
+06/12/2026. Decisão do Jean de 05/12/2026, passada pelo orquestrador, sem exceção. **Substitui a DEC-069, a DEC-039, a DEC-238 e a
+DEC-261 na parte em que o aviso do sistema ia ao WhatsApp do Jean.**
 
 - **Pelo WhatsApp do Jean só vai o que vem de uma pessoa ou do negócio:** o contato, o recado, o lembrete que ele pediu,
   o lead, a pergunta que ela não sabe, a conversa que precisa dele e o pedido do "pode" do 85.
@@ -17,13 +17,16 @@ parte em que o aviso do sistema ia ao WhatsApp do Jean.**
   `geral.avisos_de_negocio` ligado ou não. A lista fixa é a `ml.aviso_do_sistema` (`sql/105`): as falhas e o vigia dos
   comandos; a IA (o erro do Claude, a reserva da OpenAI, a IA parada e as voltas); o teto de verba do dia e do mês; o
   número dela (caiu, voltou, trocado, a troca que falhou, o tempo fora do ar); a agenda sem ler, o áudio sem o arquivo,
-  o envio incerto e o parecer que não saiu. Com o `geral.avisos_de_negocio` ligado, a lista técnica da trava 83 continua
+  o envio incerto, o parecer que não saiu e a mensagem que chegou sem o número. Nos eventos de nome composto, o estado
+  vem no detalhe: o plano da Diretora, a troca de modelo e a análise que falharam ou saíram da cerca, e o freio pelo
+  número dela que caiu, são alarme; o plano proposto, a troca que passou, a mudança da Analista e o freio por dano são
+  do negócio. Com o `geral.avisos_de_negocio` ligado, a lista técnica da trava 83 continua
   indo ao registro técnico em vez do e-mail.
-- **No 30,** o "Ver o canal" passa o evento à `ml.canal_do_aviso(evento)`; o `conferir_n8n.mjs` barra a pergunta do canal
-  sem o evento. O 30 é o único que avisa o Jean de alarme: os outros workflows chamam o 30. O código do painel de TV (o
+- **No 30,** o "Ver o canal" passa o evento e o detalhe à `ml.canal_do_aviso(evento, detalhe)`; o `conferir_n8n.mjs` barra a
+  pergunta do canal sem os dois. O 30 é o único que avisa o Jean de alarme: os outros workflows chamam o 30. O código do painel de TV (o
   84) e as respostas do 17 vão ao WhatsApp dele porque são a resposta a um pedido dele, não alarme.
-- **O que fica fora da lista** (o resumo, o plano da Diretora, a proposta da Analista, o lote para aprovar, o freio de
-  uma frente, a mensagem retida) é do negócio e segue pelo WhatsApp; a Q-140 confirma com o Jean.
+- **O que fica fora da lista** (o resumo, o plano proposto pela Diretora, a proposta da Analista, o lote para aprovar,
+  o freio por dano, a mensagem retida) é do negócio e segue pelo WhatsApp; a Q-140 confirma com o Jean.
 
 
 ## DEC-299 — A rodada diária: o risco por caminho, a régua e o ok do Jean lido no banco
@@ -1141,6 +1144,9 @@ do 24, ainda iguais):
 
 ## DEC-261 — A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano)
 
+**Substituída pela DEC-300 no canal:** o aviso do número trocado e do chip reserva vai por e-mail, nunca ao WhatsApp do
+Jean.
+
 05/12/2026. O passo 7 da seção 10 do [plano](planos/maria-funcionaria.md) (seção 7.9), no `sql/078` e nos workflows
 04, 07, 17, 20, 22, 25, 30 e 82 (travas 12, 17 e 78; o "trocar o número" é um dos 4 comandos do ADR 0014).
 
@@ -1726,6 +1732,8 @@ preço fica com o provedor `openai_audio`, para a transcrição nunca virar mode
 continua sendo transcrito com o teto cortado (a mensagem fica guardada, com o texto, até a verba voltar).
 
 ## DEC-238 — O teto de R$ 15 por dia desde já
+
+**Substituída pela DEC-300 no canal:** o aviso do teto de verba vai por e-mail, nunca ao WhatsApp do Jean.
 
 03/12/2026. Resposta do Jean à Q-111, como sugerido. **Completa a DEC-206 e a DEC-232.** O teto do dia é R$ 15 (10% do
 mês) desde já (`sql/068`); ele corta como o do mês (o 06 não chama a IA, o Jean é avisado uma vez, o 05 manda de novo

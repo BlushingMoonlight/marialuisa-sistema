@@ -104,7 +104,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 
 ### 1.4 Os avisos: o que é de negócio e o que é técnico
 
-| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean: vai ao registro técnico |
+| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean: vai por e-mail (DEC-300) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai ao registro técnico |
 | --- | --- |
 | lead novo, de qualquer entrada | workflow que falhou, a falha que continua e a que voltou |
 | cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |
@@ -113,10 +113,10 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 | quem quer reunião (com os dois horários) | o gasto do dia, abaixo do teto |
 | quem quer cancelar ou parou de usar | o vigia de comandos e de segredos |
 | a cobrança atrasada que ela não resolveu | a agenda que não foi lida |
-| a clínica cujo WhatsApp caiu e não reconectou | a troca de modelo que falhou nos testes |
-| o teto de verba do dia atingido (é dinheiro, DEC-238) | |
-| o freio por dano que parou uma frente (só o Jean retoma, trava 61) | |
-| o chip reserva a repor, depois da troca do número (seção 3.9) | |
+| a clínica cujo WhatsApp caiu e não reconectou | a troca de modelo que falhou nos testes, o plano e a análise que falharam ou saíram da cerca |
+| o freio por dano que parou uma frente (só o Jean retoma, trava 61) | o teto de verba do dia e do mês atingido (DEC-300, substitui a DEC-238 nisso) |
+| | o número dela que caiu, voltou ou foi trocado, e o chip reserva a repor (seção 3.9) |
+| | o freio pelo número dela que caiu |
 
 **Todo aviso de negócio tem três coisas:** de que empresa e de quem é (o primeiro nome e o final do número); a frase da
 pessoa, marcada como texto de terceiro; e o que o Jean decide, com o jeito de responder. Aviso sem a frase e sem o que
@@ -564,7 +564,7 @@ flowchart TD
   G -- sim --> I[(estado: a instância ativa passa a ser a reserva)]
   I --> J[as conversas em andamento recebem um aviso curto do número novo, na hora, como resposta]
   I --> K[a fila de envio volta a sair pelo número novo]
-  I --> L[aviso ao Jean, por e-mail (DEC-300): deixar pronto um chip reserva novo]
+  I --> L["aviso ao Jean, por e-mail (DEC-300): deixar pronto um chip reserva novo"]
 ```
 
 O aviso chega por e-mail porque, com o número dela fora, o WhatsApp dela não manda nada; o comando vem pelo Projeto pelo
