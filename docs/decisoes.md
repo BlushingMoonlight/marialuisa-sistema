@@ -4,7 +4,23 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-303**.
+Próximo número livre: **DEC-304**.
+
+## DEC-303 — O "só testar": o conjunto de testes de um papel no modelo que ele já usa, sem trocar
+
+06/12/2026. Pedido do Jean, para a primeira vez da empresa de agentes: antes do primeiro "bora trabalhar", cada papel
+passa no próprio conjunto de testes no modelo real. **Completa a DEC-244; travado (trava 67).**
+
+- **O comando:** o mesmo "trocar modelo" (o 79, da lista fechada do ADR 0009, com a aprovação do Jean a cada uso), com
+  a ação `so_testar` e só o papel. A `ml.trocar_modelo` copia o modelo de hoje da tabela (a empresa, o modelo, a
+  reserva e o esforço); o que mais vier no pedido não conta. Confere o conjunto publicado e uma troca por vez, como na
+  troca; não há "nada muda" (`sql/106`).
+- **O teste:** o 80 roda o conjunto como numa troca, pelo 06, e a `ml.fechar_troca` conta os casos como sempre, mas
+  **nunca muda a tabela de modelos**, passe ou falhe.
+- **O aviso:** o da troca, com "teste" no fim do detalhe. O que passou vai ao WhatsApp do Jean, como trabalho do
+  negócio (DEC-301); o que falhou, por e-mail (DEC-300, a `ml.aviso_do_sistema` já pega o "falhou"). O 30 diz "passou
+  no teste" ou "não passou no teste" e "Nada mudou".
+- **A "Ler estado":** a última troca traz `so_testar`.
 
 ## DEC-302 — O fim da janela não entra, e os testes usam a janela de todos os dias, sem hora
 

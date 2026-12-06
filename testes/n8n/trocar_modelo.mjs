@@ -26,6 +26,9 @@ caso('o 79: no MCP, o pedido só com o que o banco confere, e a regra no banco',
     { papel: 'supervisora', empresa: 'anthropic', modelo: 'claude-haiku-5-5' });
   assert.deepEqual(Object.keys(pedir({ papel: 'maria', empresa: 'openai', modelo: 'gpt-6-luna', reserva: 'x', esforco: 'low' })),
     ['papel', 'empresa', 'modelo', 'reserva', 'esforco']);
+  // O "só testar" (DEC-303): a acao passa, cortada, e o banco confere.
+  assert.deepEqual(pedir({ papel: 'maria', acao: 'so_testar' }), { papel: 'maria', empresa: '', modelo: '', acao: 'so_testar' });
+  assert.equal(pedir({ papel: 'maria', acao: 'so_testar_e_mais_coisa' }).acao, 'so_testar_e_');
   assert.doesNotMatch(JSON.stringify(w79), /ml\.modelos|UPDATE|evolution|Evolution/);
 });
 caso('o 80: a cada 5 minutos, fora do MCP, testa pelo 06 com a troca e só o banco muda a tabela', () => {
@@ -169,6 +172,13 @@ caso('o 30: a troca diz o papel e os números, sem dois-pontos', () => {
   const rs = aviso({ evento: 'troca_modelo', missao_id: '', detalhe: 'troca 6 diretora falhou 5 de 6 (respondeu_a_reserva)' });
   assert.match(rs.texto, /a reserva respondeu no lugar do modelo novo, e não foi o modelo que errou/);
   assert.match(aviso({ evento: 'troca_modelo', missao_id: '', detalhe: 'troca 8 maria falhou 0 de 0 (reserva_ligada)' }).texto, /3 dias esperando os créditos/);
-  for (const r of [p, f, s, rs]) assert.doesNotMatch(r.texto, /:/);
+  // O "só testar" (DEC-303): diz que foi teste e que nada mudou.
+  const tp = aviso({ evento: 'troca_modelo', missao_id: '', detalhe: 'troca 9 maria passou 6 de 6 teste' });
+  assert.match(tp.texto, /^O modelo da Maria passou no teste \(6 de 6 casos certos\)\. Nada mudou/);
+  const tf = aviso({ evento: 'troca_modelo', missao_id: '', detalhe: 'troca 10 revisora falhou 28 de 30 teste' });
+  assert.match(tf.texto, /^O modelo da Revisora não passou no teste \(28 de 30 casos certos\)\. Nada mudou, segue o mesmo modelo/);
+  const ts = aviso({ evento: 'troca_modelo', missao_id: '', detalhe: 'troca 11 diretora falhou 0 de 6 (sem_resposta) teste' });
+  assert.match(ts.texto, /não passou no teste \(o teste não terminou em 2 horas\)/);
+  for (const r of [p, f, s, rs, tp, tf, ts]) assert.doesNotMatch(r.texto, /:/);
 });
 console.log(`A troca de modelo: ${n} casos certos.`);

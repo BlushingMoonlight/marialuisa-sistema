@@ -305,6 +305,10 @@ Revisora, os do juiz). O código confere cada resposta com a espera do caso, sem
 modelos muda (pelo Jean); com um errado, fica o anterior. O Jean recebe só o papel e quantos casos passaram, e vê a
 tabela e a última troca na "Ler estado". A troca presa por 2 horas falha.
 
+**O "só testar" (DEC-303):** pelo mesmo comando, com a ação `so_testar` e só o papel, o 80 roda o conjunto no modelo
+que o papel já usa, e a tabela nunca muda, passe ou falhe. Mensagens do Jean: 1 para pedir, 1 para confirmar. O aviso é
+o da troca, com "teste": o que passou vai ao WhatsApp dele (DEC-301), o que falhou, por e-mail (DEC-300).
+
 | Entra | Sai | Lê | Grava |
 | --- | --- | --- | --- |
 | o papel, a empresa, o modelo, a reserva e o esforço (79) | o pedido anotado ou o motivo | `ml.modelos`, o preço, `ml.manuais` | `ml.trocas_modelo`, `ml.comandos` |
