@@ -61,6 +61,15 @@ END $$;`, stdio: ['pipe', 'pipe', 'pipe'] });
   return { host, nome, usuario: 'ml_n8n', senha };
 }
 
+// Apaga o banco do ensaio no fim (ENSAIO_GUARDAR=1 deixa o banco para olhar depois). Os papéis ml_n8n, ml_leitura e
+// ml_painel são os mesmos do testar_banco.sh, que os recria no começo: um banco de ensaio que fica impede isso. Por isso
+// o ensaio e o testar_banco.sh não rodam juntos.
+export function apagarBanco(nome, { pg = process.env } = {}) {
+  if (process.env.ENSAIO_GUARDAR === '1') return;
+  execFileSync('psql', ['-h', pg.PGHOST || '127.0.0.1', '-U', pg.PGUSER || 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q', '-X'],
+    { input: `DROP DATABASE IF EXISTS ${nome} WITH (FORCE);`, env: { ...process.env, PGPASSWORD: pg.PGPASSWORD || 'teste_local' }, stdio: ['pipe', 'pipe', 'pipe'] });
+}
+
 // Uma consulta como o nó Postgres do n8n: os $1..$n viram valores (texto; o objeto vai como JSON; o nulo, NULL).
 // Devolve as linhas. Uma consulta sem RETURNING (UPDATE, DELETE) devolve [].
 export function consultar(conexao, sql, valores = []) {
@@ -74,7 +83,7 @@ export function consultar(conexao, sql, valores = []) {
     return `:'p${i}'`;
   });
   const semRetorno = /^\s*(--[^\n]*\n\s*)*(UPDATE|DELETE|INSERT)\b/i.test(q) && !/\bRETURNING\b/i.test(q);
-  const corpo = semRetorno ? `${q};\nSELECT '[]';` : `WITH _q AS (\n${q}\n)\nSELECT COALESCE(json_agg(_q), '[]'::json) FROM _q;`;
+  const corpo = semRetorno ? `${q};\nSELECT '[]';` : `WITH _q AS (\n${q}\n)\nSELECT COALESCE(jsonb_agg(to_jsonb(_q)), '[]'::jsonb)::text FROM _q;`;
   let saida;
   try {
     saida = execFileSync('psql', ['-h', conexao.host, '-U', conexao.usuario, '-d', conexao.nome, '-v', 'ON_ERROR_STOP=1', '-q', '-X', '-A', '-t', ...vars],
@@ -337,7 +346,7 @@ export class Motor {
           let corpo = r.body;
           if (opc.responseFormat === 'text' && typeof corpo !== 'string') corpo = JSON.stringify(corpo);
           if (opc.fullResponse) out.push({ json: { statusCode: status, headers: r.headers || {}, body: corpo } });
-          else if (typeof corpo === 'string') out.push({ json: { data: corpo } });
+          else if (typeof corpo === 'string') out.push({ json: { [opc.outputPropertyName || 'data']: corpo } });
           else if (Array.isArray(corpo)) out.push(...corpo.map(x => ({ json: x })));
           else out.push({ json: corpo || {} });
         }

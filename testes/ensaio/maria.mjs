@@ -8,7 +8,7 @@
 //      ENSAIO_IA=openai OPENAI_API_KEY=... node testes/ensaio/maria.mjs   (a conversa pela OpenAI de verdade; o resto falso)
 // Precisa de um Postgres de teste (o mesmo do testar_banco.sh: PGHOST, PGUSER, PGPASSWORD do administrador).
 import crypto from 'node:crypto';
-import { criarBanco, relogioFalso, Motor } from './motor.mjs';
+import { criarBanco, apagarBanco, relogioFalso, Motor } from './motor.mjs';
 import { servicosFalsos } from './falsos.mjs';
 
 const CHAVE = 'chave-de-ensaio-sem-valor';
@@ -117,4 +117,5 @@ await casos({ m, falsos, relogio, chega, fila, paraJean, para, marca, desde, fal
 console.log(`\nO ensaio da Maria: ${resultados.filter(r => r.ok).length} de ${resultados.length} casos certos.`);
 for (const a of avisos) console.log('⚠️ ' + a);
 console.log(`IA: ${falsos.enviados.ia.length} chamadas; pedido médio de ${Math.round(falsos.enviados.ia.reduce((s, p) => s + p.sistema.length + p.pedido.length, 0) / Math.max(1, falsos.enviados.ia.length))} caracteres.`);
+apagarBanco('ml_ensaio_maria');
 if (resultados.some(r => !r.ok)) process.exitCode = 1;
