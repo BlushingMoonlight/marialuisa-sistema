@@ -1,4 +1,16 @@
 {
-  "_leia": "Os negócios que recebem o pessoa.saiu (DEC-279, trava 93): a marca, o host do n8n do negócio (o mesmo de scripts/hosts_permitidos.json) e a credencial \"Header Auth\" com a chave da Maria para aquele negócio (cabeçalho x-ml-chave), pelo nome e pelo id de scripts/credenciais.json, nunca o valor. Vazia até existirem o endereço e a chave de cada negócio. Mudou: node scripts/saida_negocio.mjs --gravar.",
-  "destinos": []
+  "_leia": "Os negócios que recebem o pessoa.saiu (DEC-279, trava 93): a marca, o host do n8n do negócio (o mesmo de scripts/hosts_permitidos.json) e a credencial \"Header Auth\" com a chave da Maria para aquele negócio (cabeçalho x-ml-chave), pelo nome e pelo id de scripts/credenciais.json, nunca o valor. Em a_ligar, os negócios com o endereço e o nome da credencial combinados, esperando o Jean criar a credencial no n8n (DEC-297): sem id, fora do 94. Mudou: node scripts/saida_negocio.mjs --gravar.",
+  "destinos": [],
+  "a_ligar": [
+    {
+      "marca": "avx",
+      "host": "avx-n8nwithpostgres-dbf537-187-127-49-110.sslip.io",
+      "credencial_nome": "Saída para a AVX (x-ml-chave)"
+    },
+    {
+      "marca": "rxsync",
+      "host": "rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io",
+      "credencial_nome": "Saída para o RXSync (x-ml-chave)"
+    }
+  ]
 }

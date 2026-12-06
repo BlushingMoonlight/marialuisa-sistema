@@ -6,6 +6,9 @@
 // Para ligar um negócio, num PR: o host em hosts_permitidos.json, a credencial em credenciais.json, a linha em
 // saida_destinos.json, `node scripts/saida_negocio.mjs --gravar` e um SQL que marca o touch point <marca>.saida como
 // construído. O Jean liga pelo comando 81.
+// Os negócios "a ligar" (a_ligar: a marca, o host e o nome da credencial, sem o id) já têm o endereço e o nome
+// combinados, mas a credencial ainda não existe no n8n: não entram no 94 até a linha passar para destinos, com o id
+// (DEC-297). O 94 espera a resposta até 30 segundos (o n8n do negócio pode levar mais de 15); sem resposta, reenvia.
 // Uso: node scripts/saida_negocio.mjs --gravar   (grava ou apaga o n8n/94)
 //      node scripts/saida_negocio.mjs --conferir (o n8n/94 bate com a lista; roda na Action "Conferir n8n e SQL")
 import fs from 'node:fs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url';
@@ -80,7 +83,7 @@ export function montar(destinos) {
         method: 'POST', url: `https://${d.host}${CAMINHO}`,
         authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
         sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify($json.corpo) }}',
-        options: { timeout: 15000, response: { response: { fullResponse: true, neverError: true } } },
+        options: { timeout: 30000, response: { response: { fullResponse: true, neverError: true } } },
       },
       credentials: { httpHeaderAuth: { id: d.credencial.id, name: d.credencial.name } },
       onError: 'continueRegularOutput',
@@ -117,6 +120,19 @@ export function montar(destinos) {
 
 export const texto = w => JSON.stringify(w, null, 2) + '\n';
 export const destinos = () => JSON.parse(fs.readFileSync('scripts/saida_destinos.json', 'utf8')).destinos;
+export const aLigar = () => JSON.parse(fs.readFileSync('scripts/saida_destinos.json', 'utf8')).a_ligar || [];
+
+// Confere um negócio a ligar: a marca conhecida e fora dos destinos, o host e o nome da credencial "(x-ml-chave)", sem id.
+export function conferirALigar(a, lista) {
+  const erros = [];
+  if (!a || !ROTULO[a.marca]) erros.push(`marca desconhecida em a_ligar: ${a && a.marca}`);
+  else if ((lista || []).some(d => d.marca === a.marca)) erros.push(`a marca ${a.marca} está em destinos e em a_ligar`);
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(String(a && a.host || ''))) erros.push(`host inválido em a_ligar: ${a && a.host}`);
+  const artigo = { avx: 'a', rxsync: 'o' };
+  if (String(a && a.credencial_nome || '') !== `Saída para ${artigo[a && a.marca]} ${ROTULO[a && a.marca]} (x-ml-chave)`) erros.push(`credencial sem o nome combinado na marca ${a && a.marca}`);
+  if (a && 'id' in a) erros.push(`a_ligar não leva id (marca ${a.marca}): com o id, a linha passa para destinos`);
+  return erros;
+}
 
 function principal() {
   const modo = process.argv[2];
@@ -124,6 +140,8 @@ function principal() {
   const hosts = JSON.parse(fs.readFileSync('scripts/hosts_permitidos.json', 'utf8')).hosts;
   const creds = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8')).credenciais;
   const erros = [];
+  const marcas = new Set();
+  for (const a of aLigar()) { erros.push(...conferirALigar(a, lista)); if (a && marcas.has(a.marca)) erros.push(`marca repetida em a_ligar: ${a.marca}`); if (a) marcas.add(a.marca); }
   for (const d of lista) {
     erros.push(...conferirDestino(d));
     if (d && !hosts.includes(d.host)) erros.push(`o host de ${d.marca} não está em scripts/hosts_permitidos.json (trava 26)`);
