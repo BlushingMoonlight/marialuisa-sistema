@@ -18,8 +18,8 @@ da API (seção 8); o arquivo padrão (seção 9); os PRs em ordem (seção 10);
 **Estado em 06/12/2026: o lado da Maria está concluído.** Todos os PRs deste repositório na seção 10 entraram, até o 21
 (a rodada diária, DEC-299, com a tarefa agendada criada pelo orquestrador em 06/12/2026) e o 22 (este fechamento). O
 que não depende só da Maria fica com o orquestrador e com os outros repositórios: as linhas 1 (`saas-standards`), 9 a
-11, 13, 14, 16, 17c e 19. Três touch points continuam a construir: o `geral.trocar_numero` (espera a instância reserva
-e a credencial dela, DEC-261), o `jean.tudo` (nada o confere ainda) e o `rxsync.indicacao` (o PR 17c). O detalhe do que
+11, 13, 14, 16, 17c e 19. Um touch point continua a construir: o `rxsync.indicacao` (o PR 17c); o `jean.tudo` foi
+construído (DEC-308), e o `geral.trocar_numero` ficou construído e desligado, sem reserva (DEC-307). O detalhe do que
 o Jean faz à mão fica nos documentos; a lista é a saas-standards#2.
 
 ## 1. O que o Jean decidiu
@@ -28,9 +28,9 @@ As 17 decisões de 04/12/2026 (DEC-246) valem como estão:
 
 1. **Tudo de uma vez**, um projeto só, em vários PRs, até terminar. Nada sai do ar: cada peça entra **desligada** e só
    liga depois que a anterior funcionou. O site **grava primeiro** e avisa a Maria depois, por uma fila com reenvio.
-2. **Um número para todos os negócios.** Se cair, o Jean conecta outro chip e ela continua de onde parou, com o mesmo
-   histórico, que mora no banco dela. A troca é automática, por um comando; os contatos em andamento recebem um aviso
-   curto do número novo; um chip reserva fica pronto.
+2. **Um número para todos os negócios.** Se cair, o Jean emite outro número na BR DID, em um clique, e conecta na instância
+   de sempre; ela continua de onde parou, com o mesmo histórico, que mora no banco dela. A troca é por um comando; os
+   contatos em andamento recebem um aviso curto do número novo; sem chip nem instância reserva (DEC-307).
 3. **O chat do suporte do site da RXSync sai e a Maria entra.** O mini teste da RXSync fica, e o visual dele vai no
    redesenho do site. As fichas dos dois sites e o mini teste avisam a Maria, que registra, avisa o Jean e retoma. Na
    AVX, o "WhatsApp nunca no site" continua: o contato é feito por ela depois e não aparece no site (fila, 1d).
@@ -236,7 +236,7 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | Nome fixo | Empresa | O que liga | Começa |
 | --- | --- | --- | --- |
 | `geral.parar_tudo` | todas | o "parar tudo" de hoje | como está |
-| `geral.trocar_numero` | todas | a troca para a instância reserva (seção 7.9) | a construir até a credencial da reserva (DEC-261) |
+| `geral.trocar_numero` | todas | a troca do número: o número novo na instância de sempre (seção 7.9) | construído e desligado; o Jean liga quando precisar trocar (DEC-307) |
 | `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 7.10) | construído e desligado (DEC-262) |
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 7.13) | construído e desligado (DEC-294) |
 | `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 7.4 e 7.5) | construído e desligado (DEC-259) |
@@ -252,10 +252,10 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | construído e desligado (DEC-267) |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 7.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
-| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção | construído e desligado (DEC-273, Q-132) |
+| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção | o da RXSync ligado pelo Jean, o da AVX construído e desligado até a comparação no resumo da semana (DEC-273, DEC-306) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | a mensagem, construída e desligada (DEC-274); a saída, construída e desligada para a AVX e o RXSync (DEC-279, DEC-298) |
-| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, a construir: nada o confere ainda |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
 
 **Como o mercado faz.** Liberação por interruptor, com um nome estável por função e o caminho de volta simples (Martin
 Fowler, "Feature Toggles"). O supervisor é avisado e pode parar ou voltar atrás sem aprovar cada passo (IDC, "Human on
@@ -277,7 +277,6 @@ A regra do Jean (DEC-247), que vale para o plano todo:
 | a clínica cujo WhatsApp caiu e não reconectou | a troca de modelo que falhou nos testes |
 | o teto de verba do dia atingido (é dinheiro, DEC-238) | |
 | o freio por dano que parou uma frente (só o Jean retoma, trava 61) | |
-| o chip reserva a repor, depois da troca do número (seção 7.9) | |
 
 **Todo aviso de negócio tem três coisas:** de que empresa e de quem é (o primeiro nome e o final do número); a frase da
 pessoa, marcada como texto de terceiro; e o que o Jean decide, com o jeito de responder. Aviso sem a frase e sem o que
@@ -563,34 +562,35 @@ como na seção 3.1.
 flowchart TD
   A[o vigia do número, workflow 04: fora do ar] --> B[e-mail ao Jean: o número dela está fora]
   B --> C[o Jean manda "trocar o número" pelo Projeto, um comando da lista fechada]
-  C --> D[o n8n conecta a instância reserva, já criada e com o token dela]
-  D --> E[o n8n devolve o código de pareamento ou o QR]
-  E --> F[o Jean conecta o chip reserva]
-  F --> G{o vigia confirma a reserva conectada?}
-  G -- não em 10 minutos --> H[e-mail ao Jean; nada muda]
-  G -- sim --> I[(estado: a instância ativa passa a ser a reserva)]
+  C --> D[o n8n abre a troca, por 30 minutos, e devolve o passo a passo ao Projeto]
+  D --> E[o Jean emite o número novo na BR DID, em um clique]
+  E --> F[o Jean desconecta o número antigo, se ainda estiver conectado, e escaneia o QR do novo na instância de sempre]
+  F --> G{o vigia viu o antigo sair e o novo conectar?}
+  G -- não em 30 minutos --> H[e-mail ao Jean; nada muda]
+  G -- sim --> I[(estado: o número no ar, com o mesmo histórico)]
   I --> J[as conversas em andamento recebem um aviso curto do número novo, na hora, como resposta]
   I --> K[a fila de envio volta a sair pelo número novo]
-  I --> L[aviso ao Jean, no WhatsApp: deixar pronto um chip reserva novo]
+  I --> L["aviso ao Jean, por e-mail (DEC-300): o número novo está conectado"]
 ```
 
 O aviso chega por e-mail porque, com o número dela fora, o WhatsApp dela não manda nada; o comando vem pelo Projeto pelo
 mesmo motivo. O histórico não muda: ele mora no banco `ml`.
 
 **Como o mercado faz.** O bloqueio de um número que usa biblioteca não oficial derruba tudo o que passa por ele
-(SocialHub); a resposta comum é um número reserva pronto e a conversa guardada fora do aparelho.
+(SocialHub); a resposta comum é um número novo pronto para conectar e a conversa guardada fora do aparelho. Na BR DID,
+o Jean emite o número novo em um clique, e por isso não há número reserva (DEC-307).
 
-**Como ficou no passo 7 (DEC-261):** só o 25 fala com a Evolution e tem os nomes das instâncias; a ativa vem do banco.
-O "trocar o número" é o comando 82 (`ver` e `trocar`) e devolve ao Projeto o código de pareamento, não o QR; o 04
-confere a troca aberta, e as conversas em andamento recebem o aviso fixo na fila. A reserva e a credencial dela ainda
-não existem: o `geral.trocar_numero` fica a construir até o PR da credencial.
+**Como ficou (DEC-261, DEC-307):** só o 25 fala com a Evolution e tem o nome da instância, que é uma só. O "trocar o
+número" é o comando 82 (`ver` e `trocar`), sem número de telefone, e devolve ao Projeto o passo a passo; o 04 confere
+a troca aberta (o antigo saiu, o novo conectou), e as conversas em andamento recebem o aviso fixo na fila. O
+`geral.trocar_numero` fica construído e desligado: o Jean liga quando precisar trocar.
 
 ### 7.10 Os resumos
 
 | Resumo | Quando | O que tem |
 | --- | --- | --- |
 | Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
-| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou |
+| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou; com o aviso de IA ligado há 14 dias, a taxa de resposta com e sem ele e, na RXSync, com a queda de até 20%, a sugestão de ligar o da AVX (DEC-306) |
 
 Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
 31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como
@@ -931,7 +931,7 @@ As travas novas:
 | 75 | Retomada: até 3 contatos em até 5 dias da ficha, só para quem deixou telefone, para na primeira recusa | banco |
 | 76 | Aviso de negócio sempre com a frase da pessoa e o que decidir; a pessoa recebe uma espera, nunca silêncio | n8n, banco |
 | 77 | Corrigir uma vez só por assunto por conversa; a correção do Jean cancela a dela que estiver na fila | banco |
-| 78 | A troca de número só conecta a instância reserva, com o token dela; nunca a chave geral (a trava 17 continua) | n8n, Evolution |
+| 78 | A troca de número conecta o número novo na instância de sempre, com o token dela; nunca outra instância nem a chave geral (a trava 17 continua; DEC-307) | n8n, Evolution |
 | 79 | O PR automático só toca no arquivo padrão, com um token que só abre PR nos repositórios de negócio | GitHub |
 | 80 | Nome, preço, link, data e hora saem do dado, nunca da IA: a conferência de saída compara com o arquivo e a tabela | n8n |
 | 81 | À IA vão só o primeiro nome, a empresa, a marca e a conversa; e-mail, telefone e o resto do envelope ficam no banco | n8n |
@@ -949,8 +949,8 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 - **trava 29** e a DEC-095 (pelo WhatsApp do Jean, só perguntas): as ordens novas da seção 5 entram como ordem
   pendente com "pode" (PR 2 e PR 5);
 - **trava 2**: o `chat.iniciado` vale como pedido da pessoa, pela `ml.sai_na_hora` e a hora gravada (PR 15, DEC-284);
-- **trava 12** (o número cair): ganha a troca pela reserva (PR 7);
-- **trava 17** (só o token da instância): continua; a reserva tem o token dela (PR 7);
+- **trava 12** (o número cair): ganha a troca do número na instância de sempre (PR 7, DEC-307);
+- **trava 17** (só o token da instância): continua, com uma instância só (PR 7, DEC-307);
 - **trava 64** (depois de 2 reescritas, nada sai): passa a sair a espera curta da lista fixa (PR 5);
 - **trava 70** (o painel da TV): os totais por empresa e por função, sem texto, nome nem número (PR 18).
 
@@ -962,7 +962,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | 4 | marialuisa-sistema | concluído (DEC-258): o conhecimento e o jeito por marca no prompt, com cache; os marcadores de preço; a conferência de saída (trava 80); o filtro do que vai à IA (trava 81); os papéis separados (trava 82, em parte); as iscas (as perguntas reais são do PR 9) | `<marca>.conhecimento` |
 | 5 | marialuisa-sistema | concluído (DEC-259), menos o que espera o token (o PR automático, o "desfaz a última" e a Issue): os avisos de negócio reescritos (seção 6) e a pergunta ao Jean com a frase; a citação da mensagem; o "só pra ela" e o "pra todos"; o PR automático; a retenção com frase, motivo e sugestão; a espera curta; **o registro técnico** (os avisos técnicos saem do WhatsApp, trava 83), lido pelo orquestrador até a fase 6; a DEC-039 e a DEC-238 ficam substituídas em parte | o PR automático depois do PR 9 |
 | 6 | marialuisa-sistema | concluído (DEC-260): a retomada (seção 7.6), a pessoa única por marca, a reunião na conversa por marca, a missão permanente de atendimento por marca e o histórico da secretária filtrado por marca; os sites ainda mandam os eventos (PRs 12 e 13) | `<marca>.retomada` |
-| 7 | marialuisa-sistema | concluído (DEC-261): a troca de número (seção 7.9): o nome da instância saiu dos 6 workflows para o 25; o comando 82; a troca conferida pelo 04; a credencial da reserva espera a instância reserva | o Jean cria a instância reserva e liga o chip; um ensaio com o número de teste dele |
+| 7 | marialuisa-sistema | concluído (DEC-261, DEC-307): a troca de número (seção 7.9): o nome da instância saiu dos 6 workflows para o 25; o comando 82; a troca conferida pelo 04; sem instância nem chip reserva: o número novo vem da BR DID e conecta na instância de sempre | `geral.trocar_numero` |
 | 8 | marialuisa-sistema | concluído (DEC-262): os resumos (seção 7.10), desligados, sem as 3 linhas do que ainda não existe; o tom novo (seção 14.4) | `geral.resumo_dia` e `geral.resumo_semana` |
 
 ### Fase 3: os sites e as fichas
@@ -1137,8 +1137,8 @@ direção; ela executa ("human on the loop").
 5. A resposta do Jean a uma pergunta que ela não sabia vira resposta oficial só por PR nesse arquivo. O n8n dela pode
    abrir esse PR com um token que só cria branch e PR nos repositórios de negócio. Texto de contato, preço, desconto e
    exceção nunca viram oficial.
-6. Um número de WhatsApp para todos os negócios, com uma instância reserva já criada e um chip reserva. A troca é um
-   comando do Jean, pelo Projeto.
+6. Um número de WhatsApp para todos os negócios. Na troca, o Jean emite o número novo na BR DID e conecta na instância
+   de sempre; a troca é um comando dele, pelo Projeto (sem reserva desde a DEC-307).
 7. Quem dá ordens continua só o Jean. Os controles dele são os touch points: uma lista só, com nomes fixos; cada função
    nova nasce como um touch point desligado. Os comandos novos (mudar um touch point, trocar o número, responder a uma
    pergunta, desfazer a última resposta oficial) entram na lista fechada do ADR 0009.
@@ -1151,7 +1151,7 @@ direção; ela executa ("human on the loop").
 
 - O ADR 0009 deixa de dizer "só para uso do Jean"; a lista fechada ganha 4 comandos; a API não é MCP.
 - O ADR 0011 ganha uma exceção: a API da Maria.
-- Um bloqueio do número atinge todos os negócios ao mesmo tempo; a reserva reduz o tempo fora, não o risco.
+- Um bloqueio do número atinge todos os negócios ao mesmo tempo; a troca em minutos reduz o tempo fora, não o risco.
 - O mesmo telefone em duas marcas é a mesma conversa no WhatsApp, mas dois contatos no banco dela.
 - Cada negócio ganha uma fila de saída e uma Action de publicar; nenhum ganha código da Maria.
 ```
@@ -1260,12 +1260,12 @@ Maria também avisa no WhatsApp.
 ### 14.1 Na Maria
 
 1. **A instância tem o nome escrito fixo** em 6 workflows (04, 07, 17, 20, 22, 30), e o 20 recusa qualquer outra.
-2. **Criar uma instância precisa da chave geral da Evolution**, que a trava 17 proíbe: a reserva é criada antes, pelo
-   Jean, com o token próprio; a troca só a conecta.
+2. **Criar uma instância precisa da chave geral da Evolution**, que a trava 17 proíbe: por isso a troca não cria
+   instância nenhuma; o número novo conecta na instância de sempre (DEC-307).
 3. **Com o número dela fora do ar,** os avisos dela pelo WhatsApp não saem e o comando do Jean pelo WhatsApp não chega:
    o aviso vai por e-mail e o comando vem pelo Projeto.
 4. **O código de pareamento pode não vir** na Evolution v2.3.8 (a decisão 243 do `rxsync-sistema` registrou isso no
-   "Reconectar"); o QR pelo painel da Evolution fica como plano B.
+   "Reconectar"); por isso a troca usa o QR, escaneado pelo Jean na instância de sempre (DEC-307).
 5. **Citar uma mensagem não funciona hoje:** o workflow 20 descarta o texto citado.
 6. **Um número só em uma missão ativa** (`contatos_um_ativo`) e **a mesma pessoa no CRM pelo número** (trava 48): por
    isso a missão permanente por marca e a regra da mesma pessoa em duas marcas.
@@ -1363,7 +1363,7 @@ Exemplos do que as conversas de 03 e 04/12 mostraram, reescritos com pessoas inv
 
 | Risco | O que pode acontecer | O que o plano faz |
 | --- | --- | --- |
-| Um número para tudo (decisão 2) | um bloqueio derruba o atendimento de todas as marcas; a prospecção a frio pelo mesmo número é o que mais arrisca | instância e chip reserva; troca em minutos; o freio por dano (trava 61) para a prospecção antes do atendimento |
+| Um número para tudo (decisão 2) | um bloqueio derruba o atendimento de todas as marcas; a prospecção a frio pelo mesmo número é o que mais arrisca | o número novo da BR DID na instância de sempre; troca em minutos; o freio por dano (trava 61) para a prospecção antes do atendimento |
 | A retomada sem a caixa marcada (DEC-247) | quem não marcou recebe mensagem e denuncia o número | só quem deixou o telefone na própria ficha; até 3 contatos; o "pare" na hora; o freio por dano conta os pedidos para sair |
 | A mesma pessoa em duas marcas | ela mistura os assuntos numa conversa só | dois contatos no banco; a Maria diz de qual marca fala e pergunta quando as duas estão abertas |
 | Envenenamento da base | um contato convence a Maria a guardar algo como oficial | oficial só por Merge (trava 74) |

@@ -13,7 +13,7 @@
         -160
       ],
       "parameters": {
-        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela, pelo 25, se a instância ativa está conectada, com o **token só da instância** (nunca a chave geral, trava 17; os nomes das instâncias ficam só no 25, DEC-261). Grava pela ml.conferir_numero: a resposta da Evolution vale na hora; sem resposta (um reinício), só marca fora do ar na segunda vez seguida; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**A troca do número** (DEC-261, seção 7.9 do plano dos negócios, trava 78): com uma troca aberta pelo comando 82 (`ml.troca_pendente`), pergunta pela instância nova e grava pela `ml.conferir_troca`: conectada, ela passa a ser a ativa e as conversas em andamento recebem o aviso do número novo, na fila; sem conectar em 10 minutos, nada muda. Nos dois casos, o 30 avisa o Jean (o e-mail, quando o número está fora).\n\n**Ligado desde a DEC-080**, com o token da instância: antes de o número ser conectado, a Evolution responde que a instância não está conectada, e nada muda nem avisa; quando o Jean conectar o número, o 30 avisa que ele voltou.",
+        "content": "## Vigiar o número\n\nA cada 5 minutos, pergunta à Evolution dela, pelo 25, se a instância ativa está conectada, com o **token só da instância** (nunca a chave geral, trava 17; o nome da instância fica só no 25, DEC-261). Grava pela ml.conferir_numero: a resposta da Evolution vale na hora; sem resposta (um reinício), só marca fora do ar na segunda vez seguida; quando muda, chama o 30 (número caiu ou voltou), sempre, qualquer que seja a preferência (trava 12). Fora do ar, nada sai da fila (ml.liberar_envio).\n\n**A troca do número** (DEC-261, seção 7.9 do plano dos negócios, trava 78): a cada 5 minutos, pergunta também pelo dono da instância (o número conectado, que vira HMAC no nó \"Ler o dono\" e nunca sai dali) e grava pela `ml.conferir_troca` (DEC-307). Sem troca aberta, só anota o dono. Com a troca aberta pelo comando 82, ela vale quando outro dono conecta na instância de sempre (sem o dono conhecido, quando a instância foi vista desconectada duas vezes seguidas e depois conectada): o número fica no ar, ela segue com o mesmo histórico e as conversas em andamento recebem o aviso do número novo, na fila; o mesmo dono de volta é o número antigo, e ela espera; sem trocar em 30 minutos, nada muda. Sem instância reserva. Nos dois casos, o 30 avisa o Jean (o e-mail, quando o número está fora).\n\n**Ligado desde a DEC-080**, com o token da instância: antes de o número ser conectado, a Evolution responde que a instância não está conectada, e nada muda nem avisa; quando o Jean conectar o número, o 30 avisa que ele voltou.",
         "height": 300,
         "width": 460
       }
@@ -281,69 +281,14 @@
       }
     },
     {
-      "id": "667fda9e-5bb8-5189-a755-384544e68920",
-      "name": "Tem troca aberta?",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        240,
-        520
-      ],
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.troca_pendente() AS para;",
-        "options": {}
-      },
-      "credentials": {
-        "postgres": {
-          "id": "WBPjA2uUcyoa1Lpm",
-          "name": "Banco da Maria Luísa"
-        }
-      }
-    },
-    {
-      "id": "c33fff47-9649-595c-a061-e8ea7652ef0d",
-      "name": "Esperando conectar?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        460,
-        520
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "6767e21f-c109-5197-8824-dbd5d0bff415",
-              "leftValue": "={{ $json.para === 'principal' || $json.para === 'reserva' }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
       "id": "eb1d2f06-787d-5f6f-87b9-e95c592b02b5",
-      "name": "Perguntar pela nova (25)",
+      "name": "Perguntar pelo dono (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
-        680,
-        500
+        240,
+        520
       ],
       "parameters": {
         "mode": "each",
@@ -356,8 +301,8 @@
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "acao": "={{ 'estado' }}",
-            "lado": "={{ $json.para }}",
+            "acao": "={{ 'dono' }}",
+            "lado": "={{ 'ativa' }}",
             "corpo": "={{ '{}' }}"
           },
           "matchingColumns": [],
@@ -409,9 +354,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.conferir_troca($1) AS r;",
+        "query": "SELECT ml.conferir_troca($1, $2) AS r;",
         "options": {
-          "queryReplacement": "={{ [ ($json.evolucao_falhou !== true && !$json.error && (($json.instance && $json.instance.state) || $json.state) === 'open') ? 'open' : 'fechado' ] }}"
+          "queryReplacement": "={{ [ $json.estado, $json.dono ] }}"
         }
       },
       "credentials": {
@@ -516,6 +461,19 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// O estado e o dono da instância, como a Evolution devolve (uma lista de instâncias, ou o objeto dela). O número do\n// dono vira o HMAC aqui, com a chave do servidor (trava 1), e não sai daqui: o banco só compara o HMAC (DEC-307).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nconst itens = $input.all().map(i => i.json || {});\nconst j = itens[0] || {};\nif (!itens.length || j.evolucao_falhou === true || j.error) return [{ json: { estado: 'sem_resposta', dono: '-' } }];\nconst lista = itens.flatMap(x => Array.isArray(x) ? x : (Array.isArray(x.data) ? x.data : [x])).map(x => x.instance || x);\n// O 25 pede só a instância dela (instanceName), então a primeira é a dela.\nconst x = lista[0] || {};\nconst estado = String(x.connectionStatus || x.state || x.status || '');\nconst digitos = String(x.ownerJid || x.owner || '').split('@')[0].replace(/[^0-9]/g, '');\nconst dono = chave && digitos.length >= 8 ? crypto.createHmac('sha256', chave).update(digitos).digest('hex') : '-';\nreturn [{ json: { estado: estado === 'open' ? 'open' : (estado ? 'fechado' : 'sem_resposta'), dono } }];\n"
+      },
+      "id": "26a7458b-2e05-4d00-b761-43ddf3fe89d2",
+      "name": "Ler o dono",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        520
+      ]
     }
   ],
   "connections": {
@@ -528,7 +486,7 @@
             "index": 0
           },
           {
-            "node": "Tem troca aberta?",
+            "node": "Perguntar pelo dono (25)",
             "type": "main",
             "index": 0
           }
@@ -609,39 +567,6 @@
         ]
       ]
     },
-    "Tem troca aberta?": {
-      "main": [
-        [
-          {
-            "node": "Esperando conectar?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Esperando conectar?": {
-      "main": [
-        [
-          {
-            "node": "Perguntar pela nova (25)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Perguntar pela nova (25)": {
-      "main": [
-        [
-          {
-            "node": "Conferir a troca",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Conferir a troca": {
       "main": [
         [
@@ -658,6 +583,28 @@
         [
           {
             "node": "Avisar a troca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar pelo dono (25)": {
+      "main": [
+        [
+          {
+            "node": "Ler o dono",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o dono": {
+      "main": [
+        [
+          {
+            "node": "Conferir a troca",
             "type": "main",
             "index": 0
           }

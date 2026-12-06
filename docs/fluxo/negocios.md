@@ -69,7 +69,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | Nome fixo | Empresa | O que liga | Começa |
 | --- | --- | --- | --- |
 | `geral.parar_tudo` | todas | o "parar tudo" de hoje | como está |
-| `geral.trocar_numero` | todas | a troca para a instância reserva (seção 3.9) | a construir até a credencial da reserva (DEC-261) |
+| `geral.trocar_numero` | todas | a troca do número: o número novo na instância de sempre (seção 3.9) | construído e desligado; o Jean liga quando precisar trocar (DEC-307) |
 | `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | construído e desligado (DEC-262) |
 | `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | construído e desligado (DEC-294) |
 | `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | construído e desligado (DEC-259) |
@@ -85,11 +85,29 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | construído e desligado (DEC-267) |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
-| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | construído e desligado (DEC-273, Q-132) |
+| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | o da RXSync ligado pelo Jean, o da AVX construído e desligado até a comparação no resumo da semana (DEC-273, DEC-306) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
 | `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | construído e desligado para a AVX e o RXSync (DEC-279, DEC-298): o 94 com a credencial `x-ml-chave` de cada um; liga pelo comando, com o "pode" (seção 3.16) |
-| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, a construir: nada o confere ainda |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
+
+**O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
+lembretes aos contatos). Desligado, nada do papel 1 sai aos contatos: a resposta, o lote, o lembrete e o retorno ficam
+na fila, e o que envelhece na espera segue a regra de sempre (a resposta velha é reescrita, o lembrete velho sai da
+fila). A ordem do Jean (o recado e o agradecimento) continua saindo, como na pausa, e o lembrete ao próprio Jean também.
+Os papéis 2, 3 e 4 (a RXSync, a AVX e a empresa de agentes) não mudam. Ligado de novo, como na volta de uma pausa: a
+fila anda, e a resposta escrita antes volta ao 21 para ser reescrita.
+
+```mermaid
+flowchart TD
+  A["Jean: desliga jean.tudo"] --> B["Ela mostra o que muda e espera o pode"]
+  B --> C["jean.tudo desligado"]
+  C --> D{"Mensagem na fila é do papel 1?"}
+  D -->|não| E["Sai como sempre"]
+  D -->|sim, ordem do Jean| E
+  D -->|sim, o resto| F["Fica na fila: jean_parado"]
+  G["Jean: liga jean.tudo"] --> H["A fila do papel 1 anda; a resposta de antes é reescrita"]
+```
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
 
@@ -115,7 +133,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 | a cobrança atrasada que ela não resolveu | a agenda que não foi lida |
 | a clínica cujo WhatsApp caiu e não reconectou | a troca de modelo que falhou nos testes, o plano e a análise que falharam ou saíram da cerca |
 | o freio por dano que parou uma frente (só o Jean retoma, trava 61) | o teto de verba do dia e do mês atingido (DEC-300, substitui a DEC-238 nisso) |
-| | o número dela que caiu, voltou ou foi trocado, e o chip reserva a repor (seção 3.9) |
+| | o número dela que caiu, voltou ou foi trocado (seção 3.9) |
 | | o freio pelo número dela que caiu |
 
 **Todo aviso de negócio tem três coisas:** de que empresa e de quem é (o primeiro nome e o final do número); a frase da
@@ -233,7 +251,7 @@ flowchart TD
 | O conhecimento e o jeito por marca, os preços por marcador, a conferência de saída, os papéis separados | 4, concluído (DEC-258; a missão permanente por marca vai no 6) | `<marca>.conhecimento` |
 | Os avisos de negócio, a pergunta ao Jean, a mensagem retida, o registro técnico | 5, concluído (DEC-259) | `geral.avisos_de_negocio` |
 | A retomada, a pessoa única por marca, a reunião por marca | 6, concluído (DEC-260; os sites mandam os eventos nos PRs 12 e 13) | `<marca>.retomada` |
-| A troca do número | 7, concluído (DEC-261; a reserva e a credencial dela esperam o Jean) | `geral.trocar_numero` |
+| A troca do número | 7, concluído (DEC-261; sem reserva desde a DEC-307) | `geral.trocar_numero` |
 | Os resumos | 8, concluído (DEC-262) | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
@@ -556,32 +574,33 @@ numa lista fechada, avisa o Jean e mostra a lista na "Ler estado"; a missão con
 flowchart TD
   A[o vigia do número, workflow 04: fora do ar] --> B[e-mail ao Jean: o número dela está fora]
   B --> C[o Jean manda "trocar o número" pelo Projeto, um comando da lista fechada]
-  C --> D[o n8n conecta a instância reserva, já criada e com o token dela]
-  D --> E[o n8n devolve o código de pareamento ou o QR]
-  E --> F[o Jean conecta o chip reserva]
-  F --> G{o vigia confirma a reserva conectada?}
-  G -- não em 10 minutos --> H[e-mail ao Jean; nada muda]
-  G -- sim --> I[(estado: a instância ativa passa a ser a reserva)]
+  C --> D[o n8n abre a troca, por 30 minutos, e devolve o passo a passo ao Projeto]
+  D --> E[o Jean emite o número novo na BR DID, em um clique]
+  E --> F[o Jean desconecta o número antigo, se ainda estiver conectado, e escaneia o QR do novo na instância de sempre]
+  F --> G{o vigia viu o antigo sair e o novo conectar?}
+  G -- não em 30 minutos --> H[e-mail ao Jean; nada muda]
+  G -- sim --> I[(estado: o número no ar, com o mesmo histórico)]
   I --> J[as conversas em andamento recebem um aviso curto do número novo, na hora, como resposta]
   I --> K[a fila de envio volta a sair pelo número novo]
-  I --> L["aviso ao Jean, por e-mail (DEC-300): deixar pronto um chip reserva novo"]
+  I --> L["aviso ao Jean, por e-mail (DEC-300): o número novo está conectado"]
 ```
 
 O aviso chega por e-mail porque, com o número dela fora, o WhatsApp dela não manda nada; o comando vem pelo Projeto pelo
 mesmo motivo. O histórico não muda: ele mora no banco `ml`.
 
-**Como ficou no passo 7 (DEC-261):** só o workflow 25 fala com a Evolution e sabe os nomes das instâncias; a ativa
-vem do banco. O comando é o 82 ("trocar o número", com `ver` e `trocar`): o `trocar` abre a troca e devolve ao Projeto
-o código de pareamento (não o QR), com o número do chip indo só à Evolution. O 04 confere a troca aberta a cada 5
-minutos; conectada, as conversas em andamento recebem na fila um aviso fixo do número novo. Enquanto a instância
-reserva e a credencial dela não existirem, o `geral.trocar_numero` fica a construir e o 82 recusa.
+**Como ficou (DEC-261, DEC-307):** só o workflow 25 fala com a Evolution e sabe o nome da instância, que é uma só, sem
+reserva. O comando é o 82 ("trocar o número", com `ver` e `trocar`), sem número de telefone: o `trocar` abre a troca e
+devolve ao Projeto o passo a passo. O 04 confere pelo dono da instância (o HMAC do número conectado, nunca o número):
+só outro número conectado é o novo, e o antigo que volta sozinho não conta. Conectado o novo, as
+conversas em andamento recebem na fila um aviso fixo do número novo. O `geral.trocar_numero` fica construído e
+desligado: o Jean liga quando precisar trocar.
 
 ### 3.10 Os resumos
 
 | Resumo | Quando | O que tem |
 | --- | --- | --- |
 | Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
-| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou |
+| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou; com o aviso de IA ligado há 14 dias, a taxa de resposta com e sem ele e, na RXSync, com a queda de até 20%, a sugestão de ligar o da AVX (DEC-306) |
 
 Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
 31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como

@@ -12,7 +12,7 @@ const rodar = (w, nome, nos, entrada) => new Function('$', '$input', no(w, nome)
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const w76 = ler('76 - Empresa - Diretora'), w77 = ler('77 - Empresa - Decidir o plano'), w78 = ler('78 - Empresa - Trabalho do dia');
-const w30 = ler('30 - Avisos - Avisar o Jean');
+const w30 = ler('30 - Avisos - Avisar o Jean'), w86 = ler('86 - Empresa - Sondar o mercado');
 
 const base = { precisa: { precisa: true, motivo: 'semana', semana: 2 }, verba: { ok: true }, manual: 'manual de teste',
   m: { empresa: 'anthropic', modelo: 'modelo-a', reserva: 'modelo-b', batch: true, esforco: 'medium' }, ia_reserva: false, hoje: '2026-12-04',
@@ -100,6 +100,13 @@ caso('o 30: o plano e o relatório, sem dois-pontos e sem somar os negócios', (
   const a = aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 12 semana 3 proposta' });
   assert.match(a.texto, /aprova o plano 12 ou veta o plano 12/);
   assert.match(aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 13 semana 6 valendo' }).texto, /veta o plano 13/);
+  // O plano com as escolhas da Diretora (DEC-304, DEC-305): as frentes novas, as cidades medidas e o nicho novo.
+  const esc = aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 16 semana 1 valendo frentes_novas 2 sondagens 0 nichos_novos 1' }).texto;
+  assert.match(esc, /2 frentes novas, com o motivo/);
+  assert.match(esc, /um nicho novo, que só entra com o teste/);
+  assert.doesNotMatch(esc, /medir/);
+  assert.match(esc, /veta o plano 16/);
+  assert.match(aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 17 semana 1 recusado (fora_da_regiao)' }).texto, /uma cidade fora da região/);
   assert.match(aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 14 semana 6 recusado (verba_fora_da_cerca)' }).texto, /a verba da semana acima da cerca/);
   assert.match(aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 15 semana 6 falhou (lote_expirou)' }).texto, /passou de 25 horas/);
   const r = aviso({ evento: 'relatorio_empresa', missao_id: '', detalhe: 'rxsync 3 1 0 avx 1 1 1 gasto 4.20' });
@@ -108,5 +115,53 @@ caso('o 30: o plano e o relatório, sem dois-pontos e sem somar os negócios', (
   assert.match(r.texto, /R\$ 4,20/);
   for (const x of [a, r]) assert.doesNotMatch(x.texto, /:/);
   assert.match(aviso({ evento: 'relatorio_empresa', missao_id: '', detalhe: 'avx 2 0 0 gasto 0.00' }).texto, /^Na AVX, 2 contatos novos/);
+});
+caso('o 76: o mercado no pedido (a região, os nichos com o teste, as sondagens) e o plano com as escolhas dela', () => {
+  assert.match(no(w76, 'Ler os totais e a verba').parameters.query, /ml\.mercado_para_diretora\(\) AS mercado/);
+  const mercado = { regiao: 'Brasil', nichos: [{ negocio: 'rxsync', nicho: 'clinicas' }],
+    sondagens: [{ sondagem: 4, nicho: 'clinicas', cidade: 'Cidade Exemplo - SC', estado: 'feita', empresas: 9, com_whatsapp: 6 }] };
+  const b = montar({ ...base, totais: [], mercado });
+  const p = b.request.params;
+  const user = p.messages[0].content;
+  assert.match(user, /"mercado":\{"regiao":"Brasil"/);
+  assert.doesNotMatch(user, /telefone|tem_whatsapp/);
+  const props = p.output_config.format.schema.properties;
+  assert.deepEqual(Object.keys(props).filter(k => ['novas_frentes', 'sondar', 'nichos_novos'].includes(k)), ['novas_frentes', 'sondar', 'nichos_novos']);
+  assert.ok(props.novas_frentes.items.required.includes('sondagem') && props.novas_frentes.items.required.includes('motivo'));
+  assert.ok(!props.novas_frentes.items.properties.frente);
+  assert.deepEqual(props.sondar.items.required, ['nicho', 'cidade', 'uf', 'motivo']);
+  const regras = p.system[0].text;
+  assert.match(regras, /Nicho fora de mercado\.nichos nunca vira frente/);
+  assert.match(regras, /5 ou mais com_whatsapp/);
+  // O plano vale na hora (DEC-305): nada de proposta, em nenhuma semana.
+  for (const semana of [1, 4, 6]) assert.doesNotMatch(p.system[2].text + montar({ ...base, precisa: { ...base.precisa, semana } }).request.params.system[2].text, /proposta|pode do Jean/);
+});
+caso('o 86: a cada 30 minutos, fora do MCP, só mede pelo 07 e grava os totais no banco', () => {
+  assert.equal(w86.settings.availableInMCP, false);
+  assert.equal(w86.settings.errorWorkflow, 'nome:01 - Sistema - Falhas');
+  assert.deepEqual(liga(w86, 'A cada 30 minutos'), ['Ler as sondagens']);
+  assert.deepEqual(liga(w86, 'Ler as sondagens'), ['Separar as sondagens']);
+  assert.deepEqual(liga(w86, 'Separar as sondagens'), ['Buscar no Google Maps (07)']);
+  assert.deepEqual(liga(w86, 'Buscar no Google Maps (07)'), ['Juntar o resultado']);
+  assert.deepEqual(liga(w86, 'Juntar o resultado'), ['Gravar a sondagem']);
+  assert.match(no(w86, 'Ler as sondagens').parameters.query, /SELECT ml\.sondagens_para_fazer\(\) AS lista;/);
+  assert.match(no(w86, 'Gravar a sondagem').parameters.query, /SELECT ml\.gravar_sondagem\(\$1::bigint, \$2::jsonb\) AS r;/);
+  const b07 = no(w86, 'Buscar no Google Maps (07)');
+  assert.equal(b07.parameters.workflowId.value, 'nome:07 - Sistema - Buscar empresas');
+  assert.equal(b07.parameters.workflowInputs.value.quantos, '20');
+  assert.equal(b07.onError, 'continueRegularOutput');
+  const sep = rodar(w86, 'Separar as sondagens', {}, mk({ lista: [{ sondagem: 4, cidade: 'Cidade Exemplo - SC', termo: 'clínica', x: 1 },
+    { sondagem: 'x' }, ...Array.from({ length: 8 }, (_, i) => ({ sondagem: 10 + i, cidade: 'C', termo: 't' }))] }));
+  assert.equal(sep.length, 5);
+  assert.deepEqual(sep[0].json, { sondagem: '4', cidade: 'Cidade Exemplo - SC', termo: 'clínica' });
+  const s = { all: () => sep.slice(0, 2), first: () => sep[0], isExecuted: true };
+  const r = rodar(w86, 'Juntar o resultado', { 'Separar as sondagens': s },
+    { all: () => [{ json: { ok: true, conferiu_whatsapp: true, itens: [{ nome: 'Clínica Inventada', tem_whatsapp: true }] } }, { json: { error: 'falhou' } }] });
+  assert.equal(r[0].json.sondagem, '4');
+  assert.equal(r[0].json.busca.itens.length, 1);
+  assert.equal(r[1].json.busca.itens, null);
+  assert.equal(r[0].json.busca.conferiu_whatsapp, true);
+  assert.equal(r[1].json.busca.conferiu_whatsapp, false);
+  assert.doesNotMatch(JSON.stringify(w86), /22 - Conversas|evolution|Evolution|ml\.frentes|ml\.contatos/);
 });
 console.log(`A Diretora e o trabalho do dia: ${n} casos certos.`);

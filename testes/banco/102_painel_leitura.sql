@@ -75,7 +75,10 @@ BEGIN
   ASSERT (SELECT array_agg(de_quem || '>' || para_quem || ':' || operacao || ':' || resultado ORDER BY id) FROM ml.diario WHERE id > n0)
        = ARRAY['n8n>diretora:pedir:semana', 'diretora>n8n:entregar:proposta', 'n8n>jean:avisar:plano', 'jean>n8n:decidir:valendo'],
     'as passagens do plano: ' || (SELECT string_agg(de_quem || '>' || para_quem || ':' || operacao, ' ') FROM ml.diario WHERE id > n0);
-  ASSERT (SELECT bool_and(amostra_minima = 60 AND meta_por = 'diretora') FROM ml.frentes WHERE estado <> 'fora'), 'a meta da Diretora nas frentes';
+  -- A meta da Diretora vale nas frentes sem a meta do Jean; a que o Jean pôs fica (DEC-305).
+  ASSERT (SELECT bool_and(CASE WHEN meta_por = 'jean' THEN amostra_minima <> 60 ELSE amostra_minima = 60 AND meta_por = 'diretora' END)
+          FROM ml.frentes WHERE estado <> 'fora') AND EXISTS (SELECT 1 FROM ml.frentes WHERE meta_por = 'diretora'), 'a meta da Diretora nas frentes';
+  ASSERT (SELECT amostra_minima = 80 AND meta_por = 'jean' FROM ml.frentes WHERE id = f1), 'a meta da Diretora passou por cima da do Jean';
   ASSERT (SELECT resultados_meta FROM ml.frentes WHERE id = f1) = 2, 'a meta da Diretora mudou o que ela não propôs';
   ASSERT (SELECT amostra_minima FROM ml.cerca) = 60, 'a meta da Diretora na cerca';
   -- Da 5ª semana em diante, o plano vale sem o Jean: a Diretora entrega, e não há decisão dele; o veto depois, sim.
@@ -93,9 +96,9 @@ BEGIN
   INSERT INTO ml.planos (semana, motivo, caminho) VALUES (5, 'refazer', 'um_por_um') RETURNING id INTO n1;
   UPDATE ml.planos SET estado = 'falhou', feito_em = now() WHERE id = n1;
   ASSERT (SELECT array_agg(operacao ORDER BY id) FROM ml.diario WHERE id > n0) = ARRAY['pedir'], 'o plano que falhou entregou';
-  ASSERT (SELECT meta_por FROM jsonb_to_recordset(ml.totais_das_frentes()) AS y(frente bigint, meta_por text) WHERE y.frente = f1) = 'diretora',
+  ASSERT (SELECT meta_por FROM jsonb_to_recordset(ml.totais_das_frentes()) AS y(frente bigint, meta_por text) WHERE y.frente = f1) = 'jean',
     'a Diretora não vê a meta da frente';
-  ASSERT (SELECT (x->>'amostra_minima')::int FROM jsonb_array_elements(ml.cerca_resumo()->'frentes') x WHERE (x->>'frente')::bigint = f1) = 60,
+  ASSERT (SELECT (x->>'amostra_minima')::int FROM jsonb_array_elements(ml.cerca_resumo()->'frentes') x WHERE (x->>'frente')::bigint = f1) = 80,
     'a Ler estado sem a meta da frente';
 
   -- 6. A Pesquisadora, a busca, a Analista, o lote do dia, a Revisora e a Supervisora.
@@ -169,8 +172,8 @@ BEGIN
           FROM jsonb_array_elements(e->'passagens') x), 'a passagem com campo a mais';
   ASSERT jsonb_array_length(r->'verba'->'por_dia') = extract(day FROM now() AT TIME ZONE 'America/Sao_Paulo')::int, 'o gasto por dia';
   ASSERT (SELECT count(*) FROM jsonb_array_elements(r->'frentes')) = 3, 'as frentes';
-  ASSERT (SELECT x = jsonb_build_object('frente', f1, 'negocio', 'rxsync', 'estado', 'ativa', 'amostra_minima', 60, 'resultados_meta', 2,
-                   'meta_por', 'diretora', 'meta_em', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'contatos', 0, 'resultados', 0)
+  ASSERT (SELECT x = jsonb_build_object('frente', f1, 'negocio', 'rxsync', 'estado', 'ativa', 'amostra_minima', 80, 'resultados_meta', 2,
+                   'meta_por', 'jean', 'meta_em', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'contatos', 0, 'resultados', 0)
           FROM jsonb_array_elements(r->'frentes') x WHERE (x->>'frente')::bigint = f1), 'a frente: ' || (r->'frentes')::text;
   -- Nada que identifique alguém: o apelido, o nicho, a cidade, o resumo nem o resultado do diário (trava 70).
   ASSERT strpos(r::text, 'c-0000') = 0 AND strpos(r::text, 'clinicas') = 0 AND strpos(r::text, 'Cidade') = 0

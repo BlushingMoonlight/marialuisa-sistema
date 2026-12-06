@@ -54,7 +54,7 @@ O que a cerca guarda, numa linha só do banco, aprovada pelo Jean:
 
 | Campo | O que é |
 | --- | --- |
-| nichos e cidades | onde buscar (cada nicho com o seu teste de legítimo interesse, DEC-218) |
+| região, ou nichos e cidades | onde buscar: a região ("Brasil" ou um estado, DEC-304), em que a Diretora escolhe as cidades e os nichos, ou as frentes que o Jean der (cada nicho com o seu teste de legítimo interesse, DEC-218) |
 | verba do mês e teto do dia | dentro dos R$ 150 e dos R$ 15 por dia (DEC-206, DEC-238) |
 | janela | a hora de falar, junto com o horário do contato (DEC-026); sem a do Jean, a padrão (DEC-263) |
 | aberturas aprovadas | as primeiras mensagens que a Maria pode usar |
@@ -205,19 +205,18 @@ só depois da última volta pelo Jean; o número fora do ar com a cerca ligada f
 avisa o Jean no minuto seguinte; ele solta com "retoma a frente N", pelo Projeto, e nada mais solta (nem duas cercas
 seguidas). Com a frente freada, nada da missão dela sai, nem o retorno.
 
-## 8. O plano da semana e a verba (DEC-207 a DEC-209)
+## 8. O plano da semana e a verba (DEC-207, DEC-208, DEC-304, DEC-305)
 
 ```mermaid
 flowchart TD
-  T["Totais por frente (SQL)"] --> D["Diretora (Batch), toda semana<br/>e quando um freio dispara"]
-  D --> P["Plano em JSON: por frente, a decisão, a verba,<br/>a hipótese, a variável, a barra e a data;<br/>a previsão e o que ela não sabe"]
-  P --> Q{"Primeiras 4 semanas?"}
-  Q -->|sim| J["Maria leva ao Jean;<br/>roda só com o pode"]
-  Q -->|não| R["Roda sozinho;<br/>o Jean pode vetar"]
-  J --> C{"Cabe na cerca?"}
-  R --> C
+  T["Totais por frente e o mercado (SQL)"] --> D["Diretora (Batch), toda semana,<br/>quando um freio dispara<br/>e quando as sondagens terminam"]
+  D --> P["Plano em JSON: por frente, a decisão, a verba,<br/>a hipótese, a variável, a barra e a data;<br/>as cidades para medir, as frentes novas e<br/>os nichos novos, cada um com o motivo"]
+  P --> C{"Cabe na cerca?"}
   C -->|não| X["n8n recusa e avisa"]
-  C -->|sim| E["n8n executa"]
+  C -->|sim| E["Vale na hora: n8n executa;<br/>o Jean é avisado e pode vetar"]
+  E --> S["86: mede as cidades pedidas<br/>(Google Maps, pela Pesquisadora)"]
+  S -->|só os totais| T
+  E --> N["Nicho novo: pergunta ao Jean<br/>(só entra com o teste dele)"]
 ```
 
 - A verba começa 50% em cada negócio e se ajusta toda semana: de 70% a 80% no que passou da barra e de 20% a 30% em
@@ -226,21 +225,26 @@ flowchart TD
 - Uma frente só sai depois da amostra mínima: 50 contatos; passa com ao menos 1 resultado da métrica a cada 50 e
   menos de 3 pedidos para sair; a Diretora revê os dois números na 4ª semana (DEC-222); cada frente tem a sua meta, com quem a pôs e quando:
   começa com a da cerca, o Jean muda a de uma frente ou a de todas pelo "mudar verba e meta", e a Diretora, no plano
-  aprovado; a Analista julga cada frente pela dela (DEC-288, DEC-289).
+  que vale; a Analista julga cada frente pela dela (DEC-288, DEC-289).
 - O n8n corta ao chegar no teto do dia ou do mês (DEC-206; o do dia é R$ 15, DEC-238). O teto soma a Anthropic e a OpenAI, a transcrição do áudio incluída (DEC-239), pelo diário de
   bordo; a conta da OpenAI guarda o limite dela como segunda trava (DEC-225).
 
 Como entrou (DEC-243): o 76 pede o plano de hora em hora, quando é preciso (a semana nova, um freio, o plano vetado,
 recusado ou que falhou), com 6 horas entre pedidos e até 4 por semana. A Diretora recebe só os totais por frente, a
 cerca e o plano que vale. O banco confere o plano com a cerca e recusa o que estiver fora, com o motivo. O Jean recebe
-o número do plano e lê o texto no Projeto; nas 4 primeiras semanas, decide com "aprova o plano N" ou "veta o plano N"
-(o 77). O 78, de 15 em 15 minutos, faz o trabalho do dia de cada frente do plano que vale (pesquisar pelo 70, abrir o
+o número do plano e lê o texto no Projeto; o plano vale na hora, desde a primeira semana, e ele veta com "veta o plano
+N" (o 77, DEC-305).
+
+Com a região (DEC-304): a Diretora recebe também o mercado (a região, os nichos com o teste e as sondagens de 30 dias,
+só com os totais) e pede até 5 sondagens por plano; o 86, de 30 em 30 minutos, busca cada uma no Google Maps pelo 07
+(até 20 por dia) e grava quantas empresas e quantas com WhatsApp. Uma hora depois, ela escreve de novo e escolhe até 3
+frentes novas, cada uma de uma sondagem com pelo menos 5 empresas com WhatsApp, dentro da região, com o motivo; até 10
+frentes no total. O nicho sem o teste de legítimo interesse vira só uma pergunta ao Jean (DEC-218). O 78, de 15 em 15 minutos, faz o trabalho do dia de cada frente do plano que vale (pesquisar pelo 70, abrir o
 lote do dia pela mesma conferência do comando 10) só com a cerca ligada, na janela e na verba da cerca, e manda o
 relatório depois da janela, só com números. A clínica cadastrada pelo link oficial da RXSync conta quando o Jean marca
 o CRM; o link marcado pela frente vem com o PR 11 do plano dos negócios (DEC-254).
 
-Mensagens do Jean: nas 4 primeiras semanas, 1 por plano ("aprova o plano N" ou "veta o plano N"); depois, nenhuma, ou
-1 para vetar.
+Mensagens do Jean: nenhuma, ou 1 para vetar ("veta o plano N"), em qualquer semana (DEC-305).
 
 ## 9. A Analista e a troca de modelo
 

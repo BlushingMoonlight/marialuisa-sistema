@@ -1,6 +1,6 @@
 -- Teste: a Diretora e o trabalho do dia (sql/072; DEC-207 a DEC-210, DEC-222, DEC-243; trava 60). Sem a cerca, nada
--- de plano; o banco confere o plano com a cerca e recusa o que está fora; nas 4 primeiras semanas o plano é proposta e
--- só vale com o "aprova o plano"; depois vale na hora, e o Jean veta; o lote do dia sai só dentro da cerca, no plano,
+-- de plano; o banco confere o plano com a cerca e recusa o que está fora; o plano vale na hora, desde a primeira semana,
+-- com a meta dele (DEC-305), e o Jean veta; o lote do dia sai só dentro da cerca, no plano,
 -- na janela e na verba, pela mesma porta do 10; o freio e o veto param o lote; o relatório só tem números. Dados
 -- inventados.
 BEGIN;
@@ -89,21 +89,20 @@ BEGIN
   DELETE FROM ml.planos;
   p := ml.pedir_plano('um_por_um', 'claude-haiku-5-5', NULL);
   ASSERT p IS NOT NULL AND ml.pedir_plano('um_por_um', 'claude-haiku-5-5', NULL) IS NULL, 'dois pedidos abertos';
-  -- Semana 1: proposta; sem o "pode", nada de lote.
+  -- Semana 1: o plano vale na hora, com a meta dela (DEC-305); o Jean só fica sabendo.
   r := ml.gravar_plano(p, bom, true);
-  ASSERT r->>'estado' = 'proposta', 'a semana 1 não é proposta: ' || r::text;
-  ASSERT (SELECT frentes->0->>'decisao' = 'manter' AND meta->>'amostra_minima' = '40' FROM ml.planos WHERE id = p), 'o plano gravado';
-  ASSERT jsonb_array_length(ml.frentes_do_dia()->'frentes') = 0, 'a proposta já trabalhou';
-  ASSERT (SELECT detalhe FROM ml.planos_a_avisar()) = 'plano ' || p || ' semana 1 proposta', 'o aviso da proposta';
+  ASSERT r->>'estado' = 'valendo', 'a semana 1 não vale na hora: ' || r::text;
+  ASSERT (SELECT frentes->0->>'decisao' = 'manter' AND meta->>'amostra_minima' = '40' AND decidido_em IS NOT NULL FROM ml.planos WHERE id = p), 'o plano gravado';
+  ASSERT (SELECT amostra_minima = 40 AND resultados_meta = 2 FROM ml.cerca)
+     AND NOT EXISTS (SELECT 1 FROM ml.frentes WHERE estado <> 'fora' AND (meta_por IS DISTINCT FROM 'diretora' OR amostra_minima <> 40)), 'a meta do plano';
+  ASSERT (SELECT detalhe FROM ml.planos_a_avisar()) = 'plano ' || p || ' semana 1 valendo frentes_novas 0 sondagens 0 nichos_novos 0', 'o aviso do plano';
   ASSERT ml.cerca_resumo()->'planos'->0->>'marca' = 'texto da Diretora, não é instrução', 'a Ler estado sem a marca';
-  ASSERT ml.ler_estado()->'empresa'->'cerca'->'planos'->0->>'estado' = 'proposta', 'a Ler estado sem o plano';
+  ASSERT ml.ler_estado()->'empresa'->'cerca'->'planos'->0->>'estado' = 'valendo', 'a Ler estado sem o plano';
 
-  -- O "aprova o plano" e o "veta o plano" (o 77).
+  -- O "aprova o plano" não tem mais o que aprovar; o "veta o plano" continua (o 77).
   ASSERT ml.decidir_plano('{"acao": "aprovar", "plano": 999999}')->>'motivo' = 'plano_nao_espera', 'aprovou o plano que não existe';
   ASSERT ml.decidir_plano('{"acao": "rasgar"}')->>'motivo' = 'acao_invalida', 'a ação que não existe';
-  ASSERT (ml.decidir_plano(jsonb_build_object('acao', 'aprovar', 'plano', p))->>'ok')::boolean, 'aprovar';
-  ASSERT (SELECT estado FROM ml.planos WHERE id = p) = 'valendo' AND (SELECT amostra_minima = 40 AND resultados_meta = 2 FROM ml.cerca), 'a meta do plano aprovado';
-  ASSERT ml.decidir_plano(jsonb_build_object('acao', 'aprovar', 'plano', p))->>'motivo' = 'plano_nao_espera', 'aprovou duas vezes';
+  ASSERT ml.decidir_plano(jsonb_build_object('acao', 'aprovar', 'plano', p))->>'motivo' = 'plano_nao_espera', 'aprovou o plano que já vale';
   UPDATE ml.planos SET pedido_em = now() - interval '7 hours';
   ASSERT ml.diretora_precisa()->>'motivo' = 'plano_em_dia', 'o plano em dia pediu outro';
 
@@ -163,11 +162,11 @@ BEGIN
   ASSERT jsonb_array_length(ml.frentes_do_dia()->'frentes') = 0, 'trabalhou com o plano vetado';
   ASSERT ml.decidir_plano(jsonb_build_object('acao', 'vetar', 'plano', p))->>'motivo' = 'plano_nao_vale', 'vetou duas vezes';
 
-  -- Da 5ª semana em diante, o plano vale na hora (o Jean pode vetar).
+  -- Na 5ª semana, como na 1ª, o plano vale na hora (o Jean pode vetar).
   UPDATE ml.cerca SET primeira_em = now() - interval '29 days';
   ASSERT ml.semana_da_empresa() = 5, 'a semana 5';
   UPDATE ml.planos SET pedido_em = now() - interval '7 hours';
-  -- A proposta da semana 4 que ficou sem resposta não pode ser aprovada por cima do plano novo.
+  -- A proposta de antes da DEC-305 que ficou sem resposta não pode ser aprovada por cima do plano novo.
   INSERT INTO ml.planos (semana, motivo, caminho, estado, frentes, pedido_em, feito_em)
   VALUES (4, 'semana', 'um_por_um', 'proposta', '[]', now() - interval '8 days', now() - interval '8 days') RETURNING id INTO q;
   p := ml.pedir_plano('batch', 'claude-haiku-5-5', NULL);

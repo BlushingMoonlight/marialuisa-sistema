@@ -4,7 +4,106 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-304**.
+Próximo número livre: **DEC-309**.
+
+## DEC-308 — O `jean.tudo`: parar ou soltar tudo da parte pessoal, sem mexer nos negócios
+
+06/12/2026. Pedido do Jean (item 4 da atualização do orquestrador das 14h20). **Completa a DEC-256.**
+
+- **O que faz:** desligado, nada do papel 1 sai aos contatos (a secretária, os orçamentos, os lembretes aos contatos,
+  os retornos e as respostas da parte pessoal): a `ml.liberar_envio` deixa a mensagem na fila com o motivo
+  `jean_parado`. A ordem do Jean (o recado e o agradecimento) continua saindo, como na pausa: foi ele que mandou. O que
+  envelhece na espera segue a regra de sempre (a resposta velha é reescrita, o lembrete velho sai da fila).
+- **Ligado de novo, como a volta de uma pausa:** as missões do papel 1 em andamento ganham a hora da retomada, e a
+  resposta escrita antes volta ao 21 para ser reescrita (a conversa pode ter andado; DEC-176).
+- **O que não muda:** os papéis 2, 3 e 4 (a RXSync, a AVX e a empresa de agentes; também a prospecção de um negócio
+  que não é a RXSync nem a AVX, que tem a marca `jean` e o papel 4), o "parar tudo", os comandos do papel 1 ("pausar
+  missão", "lembrete") e o lembrete ao próprio Jean, que não passa pela fila.
+- **Na fila:** o que fica preso pelo `jean.tudo` continua sendo lido pelo 22 a cada rodada (a pausa, não); com muita
+  mensagem presa, a rodada demora um pouco mais. O retorno do papel 1 preso conta no limite de retornos do dia; na
+  prática, os retornos são das vendas (papéis 2 e 3).
+- **Como muda:** pelo comando "mudar um touch point" (o 81) ou pelo WhatsApp, com o "pode" (DEC-259). Ele nasceu ligado
+  e continua ligado: nada muda até o Jean desligar (`sql/109`).
+
+## DEC-307 — A troca do número sem reserva: o número novo na instância de sempre
+
+06/12/2026. Decisão do Jean, passada pelo orquestrador: não existe número de reserva; o Jean usa a BR DID e emite outro
+número em um clique. **Substitui a DEC-261 na parte da reserva** (a instância `maria-luisa-reserva`, a credencial dela,
+o chip reserva e o código de pareamento). No `sql/108` e nos workflows 04, 20, 25, 30 e 82 (travas 12, 17 e 78).
+
+- **Uma instância só, a de sempre** (`maria-luisa`). O 25 tem só o nome dela; o 20 recebe só dela; a
+  `ml.instancia_ativa` devolve sempre a principal.
+- **O "trocar o número" (o 82)** não leva número de telefone: o `trocar` abre a troca, com 30 minutos, e devolve o passo
+  a passo. O Jean emite o número novo, desconecta o antigo (se ainda estiver conectado) e escaneia o QR do novo na
+  instância de sempre.
+- **O 04 confere pelo dono da instância:** de 5 em 5 minutos, pergunta à Evolution qual número está conectado e o
+  transforma em HMAC na hora (o número não sai do 04 nem vai ao banco). A troca guarda o HMAC de antes do pedido e só
+  vale quando outro conecta: o número antigo que volta sozinho (uma queda de passagem) não conta. Se a Evolution não
+  disser o dono, vale a instância vista desconectada duas vezes seguidas e depois conectada (o "conectando" de um
+  reinício não conta). Outro número conectado é o número novo: o número fica no ar,
+  ela segue com o mesmo histórico (as conversas ficam no banco dela, não no aparelho) e as conversas em andamento
+  recebem o aviso curto do número novo, na fila, com as mesmas regras da DEC-261. A Evolution sem resposta não conta
+  como desconexão. Sem trocar em 30 minutos, ou com o "parar tudo" ou o touch point desligado no meio, nada muda, e o
+  Jean recebe o e-mail (DEC-300).
+- **O `geral.trocar_numero` fica construído e desligado:** o Jean liga quando precisar trocar, pelo "mudar um touch
+  point" (o 81), e desliga depois, se quiser.
+- **Sai da lista de tarefas do Jean** o que pedia a reserva: criar a instância reserva, a credencial dela no n8n, o chip
+  reserva e repor o chip depois de cada troca.
+
+## DEC-306 — O aviso de IA na RXSync agora, e a comparação no resumo da semana (a resposta da Q-132)
+
+06/12/2026. Resposta do Jean à Q-132, pela sugestão: ele liga o `rxsync.aviso_ia` agora. **Completa a DEC-273.** No
+`sql/108` e no workflow 30.
+
+- **A comparação é do banco** (`ml.comparar_aviso_ia`, que o resumo da semana lê; só números, nenhum nome nem texto):
+  para cada marca com o `<marca>.aviso_ia` ligado há **14 dias ou mais**, a taxa de resposta (em até 3 dias) das
+  primeiras mensagens de prospecção com o aviso, desde que ligou, e a das **8 semanas de antes**, sem ele, no mesmo
+  negócio.
+- **A comparação só vale com 20 mensagens ou mais de cada lado.** Com menos, o resumo diz que ainda são poucas.
+- **A queda é relativa:** de 25% para 22,5% é uma queda de 10%. **Até 20% é pequena**: na RXSync, com o `avx.aviso_ia`
+  desligado, ela sugere ligar o da AVX no mesmo resumo. Acima de 20%, ela só mostra os números, e a decisão segue do
+  Jean.
+- **Chega pelo resumo da semana** (o `geral.resumo_semana`, sexta à tarde): uma linha por marca, com as duas taxas, o
+  número de mensagens de cada lado e a queda. A "Ler estado" continua com a medição dos 60 dias (`aviso_ia`).
+
+## DEC-305 — O plano da Diretora vale na hora, desde a primeira semana, e o Jean só veta
+
+06/12/2026. Decisão do Jean: a empresa decide tudo, e ele não quer fazer nada além de ligar. **Substitui a DEC-209**
+(as 4 primeiras semanas como proposta) e o "aprova o plano" das DEC-243 e DEC-288 nessa parte; travado (trava 67).
+- **O plano vale assim que o banco confere com a cerca** (trava 60), em qualquer semana, e a meta que a Diretora propõe
+  (a amostra mínima e os resultados, DEC-222) vale junto, para a cerca e para cada frente, marcada como dela (DEC-288),
+  menos na frente em que o Jean pôs a meta, que fica como ele pôs.
+- **O Jean fica sabendo pelo WhatsApp, só como aviso** (DEC-301): o número do plano e, quando houver, quantas frentes
+  novas ela escolheu, quantas cidades mandou medir e quantos nichos novos sugeriu. O texto fica na "Ler estado".
+- **O "veta o plano N" continua**, a qualquer hora (o 77): sem plano valendo, nenhum lote novo sai até o próximo. O
+  plano vetado leva junto o que criou: as frentes novas dele saem e não voltam pela Diretora por 30 dias, e as
+  sondagens dele que ainda esperam não são feitas. O "aprova o plano" fica no 77 só para a proposta de antes desta
+  decisão; o `sql/107` passa a que havia para valendo.
+- **Ficam com o Jean, sem mudança:** a verba do mês e o teto do dia (só ele muda, pelo "mudar verba e meta"), a
+  aprovação no app ao ligar a cerca (ADR 0009), os freios, o "parar tudo", as travas e os limites fixos. A Revisora
+  continua conferindo toda mensagem antes de sair.
+
+## DEC-304 — A cerca aceita uma região, e a Diretora escolhe as cidades e os nichos dentro dela
+
+06/12/2026. Decisão do Jean: a empresa decide onde trabalhar. **Ajusta a DEC-210** (a cerca com os nichos e as
+cidades) e a DEC-243; travado (trava 67).
+- **A região no lugar da cidade:** "Brasil" ou a sigla de um estado; a primeira é "Brasil" (a AVX atende o Brasil
+  inteiro, DEC-265). Com a região, a cerca leva a verba, o teto do dia, a janela e as aberturas de cada negócio, e as
+  frentes do Jean ficam opcionais. Sem região, tudo fica como antes (só as frentes do Jean).
+- **A Diretora mede antes de escolher:** no plano, ela pede até 5 sondagens, cada uma com o nicho, a cidade, o estado e
+  o motivo. O workflow 86 faz a busca pela Pesquisadora (o 07, no Google Maps, até 20 empresas, até 20 sondagens por
+  dia) e guarda só os totais: quantas empresas do estado pedido (pelo endereço do Maps) e quantas com o número
+  comercial no WhatsApp. Sem a conferência do WhatsApp, a sondagem falha e pode ser pedida de novo. A busca fica 7 dias
+  para a frente que nascer dela (DEC-240). A fonte de cada escolha é essa sondagem, com a data. A sondagem que espera
+  mais de 2 dias, ou que saiu da cerca, não é feita.
+- **A frente nova** (até 3 por plano e 10 no total) só sai de uma sondagem feita nos últimos 30 dias, dentro da região,
+  de um negócio da cerca, com pelo menos 5 empresas com WhatsApp, e leva o motivo e o número da sondagem no plano e na
+  frente. O banco recusa o plano inteiro fora disso (trava 60). Com a região menor ou sem região, as frentes dela fora
+  saem no próximo "bora trabalhar".
+- **Só nicho com o teste de legítimo interesse aprovado** (DEC-218) vira sondagem ou frente. O nicho novo que ela achar
+  bom vai no plano como "nichos novos", com o motivo, e chega ao Jean no aviso como pergunta: só entra com o teste dele.
+- **A Diretora pode escrever sem frente nenhuma** (é ela quem escolhe) e de novo 1 hora depois que as sondagens dela
+  terminam, até 6 pedidos por semana.
 
 ## DEC-303 — O "só testar": o conjunto de testes de um papel no modelo que ele já usa, sem trocar
 
@@ -1181,6 +1280,9 @@ do 24, ainda iguais):
 
 ## DEC-261 — A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano)
 
+**Substituída em parte pela DEC-307:** não há instância reserva nem chip reserva; o número novo conecta na instância de
+sempre, e o 82 não leva número de telefone.
+
 **Substituída pela DEC-300 no canal:** o aviso do número trocado e do chip reserva vai por e-mail, nunca ao WhatsApp do
 Jean.
 
@@ -2207,7 +2309,7 @@ comando pede a aprovação do Jean" do ADR 0009 (o orquestrador muda o ADR no PR
 - Os comandos novos (pausar e retomar o "bora trabalhar", entre outros) entram na lista fechada pelo ADR 0009, antes
   do PR 7 da ordem. Trava 60.
 
-## DEC-209 — As 4 primeiras semanas: o plano é só proposta
+## DEC-209 — As 4 primeiras semanas: o plano é só proposta (substituída pela DEC-305)
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 5). Nas 4 primeiras semanas, o plano da Diretora vai
 ao Jean pela Maria e só roda com o "pode" dele. Depois, roda sozinho, e o Jean só veta. Nessas semanas, a Diretora
