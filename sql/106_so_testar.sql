@@ -2,6 +2,8 @@
 -- 80 rode o conjunto de testes de um papel no modelo que ele já usa, sem trocar nada. A tabela de modelos nunca muda; o
 -- aviso é o da troca, com "teste" no fim: o que passou vai ao WhatsApp do Jean (DEC-301) e o que falhou, por e-mail
 -- (DEC-300, a ml.aviso_do_sistema já pega o "falhou").
+-- Pode rodar de novo: sim. ADD COLUMN IF NOT EXISTS, CREATE OR REPLACE e REVOKE. Apaga dado: não.
+-- Travado (trava 67): muda só por PR, com "Travado" no título.
 -- Quem usa: o 79 (o comando, com a acao "so_testar"), o 80 (roda e fecha o teste como uma troca), o 30 (o aviso) e a
 --   "Ler estado" (a última troca diz se foi só teste).
 -- O que é:
@@ -11,9 +13,6 @@
 --   - ml.fechar_troca: no "só testar", conta os casos como sempre e nunca muda a tabela de modelos;
 --   - ml.trocas_a_avisar: o detalhe ganha " teste" no fim quando foi só um teste;
 --   - ml.cerca_resumo: a do 097, com o "so_testar" na última troca.
--- Travado (trava 67): muda só por PR, com "Travado" no título.
--- Apaga dado: não.
--- Pode rodar de novo: sim. ADD COLUMN IF NOT EXISTS, CREATE OR REPLACE e REVOKE.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
