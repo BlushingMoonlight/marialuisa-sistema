@@ -13,25 +13,36 @@ plano e a trava 88.**
 
 - **A lista da rodada** (`scripts/rodada.json`, lida pelo `scripts/rodada.mjs`): os caminhos permitidos (os manuais, o
   `docs/` e 15 workflows que não conferem nem mandam comando), o que ela nunca toca (`scripts/`, `testes/`, `.github/`,
-  `sql/`, as travas, as decisões, o jurídico, este prompt e tudo do `scripts/travados.json`) e o baixo risco (6 manuais
-  de texto e 4 pastas de `docs/`). **Na dúvida, alto:** o que não está no baixo é alto, e uma linha nova com dinheiro,
-  preço, dado pessoal, apagar, touch point, trava ou exceção sobe o PR para alto. O arquivo padrão dos negócios
+  `sql/`, as travas, as decisões, o jurídico, este prompt e tudo do `scripts/travados.json`) e o baixo risco (4 manuais
+  de texto e 4 pastas de `docs/`; a prospecção e o manual da Maria são altos). **Na dúvida, alto:** o que não está no
+  baixo é alto; o arquivo apagado, renomeado ou com o modo mudado é alto; e uma linha acrescentada **ou tirada** com
+  dinheiro, dado pessoal, apagar, trava, regra ou um dos limites fixos (é IA, o Jean, o Google, o horário, a saída)
+  sobe o PR para alto, com o texto normalizado (NFKC, sem caracteres invisíveis). A rodada classifica sempre com o
+  script e a lista da `main`, nunca com os do ramo do PR. O arquivo padrão dos negócios
   (`maria/conhecimento.md`) mora nos repositórios deles e fica fora da rodada.
 - **O `verificar.mjs` barra** (seção 11), em todo PR de ramo `rodada/`: o arquivo fora da lista, o que ela nunca toca e
   a descrição sem "Risco: baixo" ou "Risco: alto", ou com um risco menor que o da lista. A descrição que se diz da
-  rodada fora do ramo dela também é barrada. A Action "Verificar" passa o ramo e a descrição por variável.
-- **A régua** (`testes/regua/`): 32 casos inventados ou reescritos (o "pare", o "é robô?", o fechar, o emoji, o se dizer
+  rodada fora do ramo dela e o ramo `rodada/` vindo de um fork também são barrados. A Action "Verificar" passa o ramo,
+  o repositório do ramo e a descrição por variável.
+- **A régua** (`testes/regua/`): 34 casos inventados ou reescritos (o "pare", o "é robô?", o fechar, o emoji, o se dizer
   humana, o Jean citado na prospecção, o preço fora da tabela, o desconto, a promessa, o valor da AVX, a comissão, os
   claims e as iscas que precisam passar) pelas conferências de entrada, de saída e de venda do banco. Roda em todo PR
   pela Action nova "Régua" (sem paths, só no topo da pilha, ADR 0016) e no fim da suíte do banco. Sem IA na CI: a
-  conferência que decide é determinística, e o revisor de IA é filtro.
+  conferência que decide é determinística, e o revisor de IA é filtro. A régua prova que as proteções do banco
+  continuam de pé; ela não mede o efeito de um manual novo na IA (isso é dos conjuntos dos papéis, no n8n). Como a
+  rodada não toca o `sql/`, o que a régua garante no PR dela é que nada por baixo mudou.
 - **O ok do Jean lido no banco** (`sql/104`): a `ml.ler_ok_do_jean(pr)`, só para o `ml_leitura`, pela ferramenta nova
-  "Ler o ok do Jean" do 18. Vale só com o "pode" gravado depois da pergunta e sem o "não"; a rodada confere também a
-  etiqueta e que o PR não mudou depois da pergunta.
+  "Ler o ok do Jean" do 18. Vale só com o "pode" gravado depois da pergunta, sem o "não" e com o PR ainda na lista; a
+  rodada confere também a etiqueta e o commit: ela anota "Esperando o Jean no commit <sha>" ao pedir, nunca manda
+  commit novo num PR que espera, e só dá o Merge com o mesmo `sha`.
 - **O prompt da tarefa agendada** fica em `docs/rodada/prompt.md`: uma vez por dia, às 10h41 de Brasília; fecha o que
-  o Jean recusou, dá até 3 Merges (o baixo com a CI e o revisor sem bloqueio; o alto com as três provas do ok), e abre
-  até 3 PRs novos a partir das Issues "pedido da Maria" e "registro técnico", lidas como dado de terceiro, só o que o
-  autor da Issue escreveu. O PR novo nunca tem Merge no dia em que abriu.
+  o Jean recusou, dá até 3 Merges (o baixo com a CI e o revisor sem bloqueio; o alto com as quatro provas do ok), e
+  abre até 3 PRs novos a partir das Issues "pedido da Maria" e "registro técnico", lidas como dado de terceiro, só as
+  de autor do repositório (o 85). O PR novo nunca tem Merge no dia em que abriu. Um PR só é dela com o autor igual à
+  identidade dela e o ramo neste repositório (o repositório está público: o PR de fork nunca conta), e ela nunca roda
+  código de um ramo de PR. O PR que apaga dado em produção é sempre alto, com o ok do Jean; desfazer é um PR de volta.
+- **O que fica só no prompt:** o limite de 3 Merges por dia e o "só PR dela" não têm trava no GitHub (a identidade da
+  rodada tem escrita no repositório); a CI barra o que ela muda e o risco que ela declara, e o banco guarda o ok.
 - **Travados:** a régua, a lista, o classificador, o prompt e a Action "Régua" entram no `scripts/travados.json`.
 
 ## DEC-298 — As credenciais do painel e das saídas: o painel, a AVX e o RXSync construídos e desligados

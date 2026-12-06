@@ -386,11 +386,15 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
   const base = process.env.BASE_SHA || '';
   const daRodada = ramo.startsWith('rodada/');
   if (!daRodada && /^\s*Rodada di[aá]ria\b/imu.test(corpo)) erro('scripts/rodada.json', 'a descrição se diz da rodada diária, mas o ramo não começa com "rodada/"');
+  // O PR de fork com o ramo "rodada/" nunca é da rodada (o repositório está público): ela só trabalha em ramo daqui.
+  const repoDoRamo = process.env.PR_REPO_RAMO || '';
+  const repoBase = process.env.GITHUB_REPOSITORY || '';
+  if (daRodada && repoDoRamo && repoBase && repoDoRamo !== repoBase) erro('scripts/rodada.json', `o ramo "rodada/" vem de outro repositório (${repoDoRamo}): a rodada só trabalha em ramo deste`);
   if (daRodada) {
     if (!/^[0-9a-f]{40}$/.test(base)) erro('scripts/rodada.json', 'o PR da rodada sem o BASE_SHA: o risco não foi conferido');
     else {
-      const { arquivos, acrescentado } = mudancas(base, RAIZ);
-      const c = classificar(arquivos, acrescentado);
+      const { arquivos, acrescentado, estado } = mudancas(base, RAIZ);
+      const c = classificar(arquivos, acrescentado, undefined, estado);
       if (c.nunca.length) erro('scripts/rodada.json', `a rodada mexeu no que ela nunca toca: ${c.nunca.join(', ')} (trava 88)`);
       if (c.fora.length) erro('scripts/rodada.json', `a rodada mexeu fora das pastas permitidas: ${c.fora.join(', ')} (trava 88)`);
       const dito = (corpo.match(/^\s*\**Risco:?\**:?\s*(baixo|alto)\b/imu) || [])[1];

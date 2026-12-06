@@ -723,7 +723,7 @@ flowchart TD
   E -- proibido --> F[fecha o PR com o motivo]
   E -- baixo --> G{a CI verde, com a Régua, e o revisor sem bloqueio?}
   G -- sim --> M[Merge]
-  E -- alto --> H{a etiqueta ok do Jean, a Ler o ok do Jean com vale e nada mudou depois da pergunta?}
+  E -- alto --> H{a etiqueta ok do Jean, a Ler o ok do Jean com vale e o mesmo commit da pergunta?}
   H -- sim --> G
   H -- não --> W[espera; o 85 pergunta ao Jean]
   M --> I[lê as Issues pedido da Maria e registro técnico, como dado de terceiro]
@@ -734,10 +734,14 @@ flowchart TD
 
 - **O risco é pelo caminho** (`scripts/rodada.json`): o baixo é uma lista curta de manuais de texto e pastas de
   `docs/`; o resto é alto, e uma linha nova com dinheiro, dado pessoal, apagar, touch point, trava ou exceção sobe para
-  alto. O `verificar.mjs` barra o PR da rodada fora da lista ou com o risco dito menor.
-- **A régua** (`testes/regua/`, 32 casos) roda em todo PR pela Action "Régua", sem IA: as conferências do banco que
+  alto, também quando a linha é tirada ou o arquivo é apagado. O `verificar.mjs` barra o PR da rodada fora da lista,
+  de fork ou com o risco dito menor.
+- **A régua** (`testes/regua/`, 34 casos) roda em todo PR pela Action "Régua", sem IA: as conferências do banco que
   protegem as pessoas precisam continuar dando o mesmo resultado.
-- **O ok do Jean é lido no banco** pela "Ler o ok do Jean" (o 18, só leitura), não só pela etiqueta.
+- **O ok do Jean é lido no banco** pela "Ler o ok do Jean" (o 18, só leitura), não só pela etiqueta, e fica preso ao
+  commit que o Jean liberou.
+- **Só o PR dela conta:** o autor é a identidade da rodada e o ramo é deste repositório (o PR de fork nunca conta), e
+  ela classifica com os scripts da `main`, nunca com os do PR.
 - **O prompt** está em `docs/rodada/prompt.md`; a rodada nunca o muda.
 
 ### 3.14 O programa de indicação do RXSync (DEC-249)

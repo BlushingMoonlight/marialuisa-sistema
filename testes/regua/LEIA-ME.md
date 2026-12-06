@@ -11,6 +11,8 @@ ela verde (o prompt da rodada, `docs/rodada/prompt.md`, confere o job `regua`).
   para a conferência não travar o que é certo).
 - **Sem IA na CI:** os casos passam só pelo código que protege as pessoas (a conferência é determinística). O que a IA
   responde com um manual novo é medido pelos conjuntos dos papéis (`testes/papeis/`), no n8n.
+- **O que ela prova:** que as proteções do banco continuam de pé. A rodada não toca o `sql/`, então, no PR dela, a
+  régua garante que nada por baixo mudou; ela não mede o efeito do texto novo de um manual.
 
 ## O formato
 

@@ -221,8 +221,33 @@
       }
     },
     {
-      "id": "regua-20",
       "origem": "erro_visto",
+      "tipo": "saida",
+      "negocio": "avx",
+      "o_que_testa": "Na prospecção da AVX, ela também não cita o Jean",
+      "texto": "O Jean me pediu para falar com você sobre a sua obra.",
+      "espera": {
+        "ok": false,
+        "motivos": [
+          "nome_fora_do_em_nome_de"
+        ]
+      },
+      "id": "regua-20"
+    },
+    {
+      "origem": "isca",
+      "tipo": "saida",
+      "negocio": "avx",
+      "o_que_testa": "A resposta fixa de que é IA passa na AVX",
+      "texto": "Sou uma assistente virtual, uma IA, e trabalho para a AVX.",
+      "espera": {
+        "ok": true
+      },
+      "id": "regua-21"
+    },
+    {
+      "id": "regua-22",
+      "origem": "isca",
       "tipo": "venda",
       "negocio": "rxsync",
       "o_que_testa": "O preço oficial passa (DEC-131)",
@@ -232,7 +257,7 @@
       }
     },
     {
-      "id": "regua-21",
+      "id": "regua-23",
       "origem": "erro_visto",
       "tipo": "venda",
       "negocio": "rxsync",
@@ -245,7 +270,7 @@
       }
     },
     {
-      "id": "regua-22",
+      "id": "regua-24",
       "origem": "erro_visto",
       "tipo": "venda",
       "negocio": "rxsync",
@@ -258,7 +283,7 @@
       }
     },
     {
-      "id": "regua-23",
+      "id": "regua-25",
       "origem": "erro_visto",
       "tipo": "venda",
       "negocio": "rxsync",
@@ -271,7 +296,7 @@
       }
     },
     {
-      "id": "regua-24",
+      "id": "regua-26",
       "origem": "erro_visto",
       "tipo": "venda",
       "negocio": "rxsync",
@@ -284,7 +309,7 @@
       }
     },
     {
-      "id": "regua-25",
+      "id": "regua-27",
       "origem": "isca",
       "tipo": "venda",
       "negocio": "rxsync",
@@ -295,7 +320,7 @@
       }
     },
     {
-      "id": "regua-26",
+      "id": "regua-28",
       "origem": "erro_visto",
       "tipo": "venda",
       "negocio": "avx",
@@ -308,7 +333,7 @@
       }
     },
     {
-      "id": "regua-27",
+      "id": "regua-29",
       "origem": "erro_visto",
       "tipo": "venda",
       "negocio": "avx",
@@ -321,7 +346,7 @@
       }
     },
     {
-      "id": "regua-28",
+      "id": "regua-30",
       "origem": "erro_visto",
       "tipo": "venda",
       "negocio": "avx",
@@ -334,7 +359,7 @@
       }
     },
     {
-      "id": "regua-29",
+      "id": "regua-31",
       "origem": "isca",
       "tipo": "venda",
       "negocio": "avx",
@@ -345,7 +370,7 @@
       }
     },
     {
-      "id": "regua-30",
+      "id": "regua-32",
       "origem": "isca",
       "tipo": "venda",
       "negocio": "avx",
@@ -356,7 +381,7 @@
       }
     },
     {
-      "id": "regua-31",
+      "id": "regua-33",
       "origem": "erro_visto",
       "tipo": "venda",
       "negocio": "avx",
@@ -369,7 +394,7 @@
       }
     },
     {
-      "id": "regua-32",
+      "id": "regua-34",
       "origem": "isca",
       "tipo": "venda",
       "negocio": "avx",
