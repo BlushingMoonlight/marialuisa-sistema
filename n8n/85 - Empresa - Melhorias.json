@@ -1,4 +1,5 @@
 {
+  "id": "y5Zhty8UiuZTJhzX",
   "name": "85 - Empresa - Melhorias",
   "active": true,
   "nodes": [
@@ -42,6 +43,7 @@
       "name": "Ver as melhorias",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         220,
         0
@@ -56,8 +58,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "executeOnce": true
+      }
     },
     {
       "id": "ad26f207-1ad3-562a-8083-ce23b8970bf0",
@@ -307,6 +308,7 @@
       "name": "Ligado?",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         220,
         440
@@ -321,8 +323,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "executeOnce": true
+      }
     },
     {
       "id": "aa644418-e7d2-5e54-b4d7-adbe9a403b42",
