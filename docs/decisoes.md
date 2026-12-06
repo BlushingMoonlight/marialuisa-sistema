@@ -55,6 +55,12 @@ mesmo desenho do protótipo 5, ligada à leitura que já existe (o 84 e a `ml.pa
   `https://blushingmoonlight.github.io` (o `allowedOrigins`); o resto do 84 não mudou. A origem fica numa lista própria
   em `scripts/hosts_permitidos.json` (o que o webhook aceita, não o que chama), e o `regras_n8n.mjs` recusa outra origem
   e a origem em outro workflow.
+  A origem é defesa do navegador (a outra página não lê a resposta), **não é autenticação**: um cliente fora do
+  navegador que conheça o caminho chama o 84 do mesmo jeito. A autenticação continua sendo o caminho secreto
+  (DEC-071), o código que só vai ao WhatsApp do Jean e a sessão e a lembrança em SHA-256 na `ml.painel_pedido`; quem
+  tiver o caminho pode gastar os 10 códigos do dia e impedir o Jean de entrar naquele dia (o risco já existia). A
+  página libera `connect-src https://*.sslip.io` (e não o host exato) para não publicar o endereço do n8n no
+  repositório público, e sai de qualquer moldura (a CSP numa `meta` não aceita `frame-ancestors`).
 - **O usuário próprio, `ml_painel`:** o `sql/101` dá a ele o `CONNECT` no banco, o `USAGE` no esquema `ml` e o
   `EXECUTE` só na `ml.painel_pedido` e na `ml.totais_do_painel`, se ele existir; o papel e a senha não nascem no SQL: o
   Jean cria no terminal do Postgres, com a senha do gerenciador de senhas (o passo a passo em "Como ligar", seção 7 de

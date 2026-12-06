@@ -204,9 +204,10 @@ O usuário do banco do painel é o `ml_painel`, que só executa a porta do paine
 O passo a passo do Jean, na ordem (DEC-296). Nenhuma senha passa pelo chat nem pelo repositório.
 
 1. **O usuário do painel, no banco.** No Dokploy, no projeto `ml`, abra o terminal do Postgres e entre como `postgres`.
-   Rode `CREATE ROLE ml_painel LOGIN;` e depois `\password ml_painel`, com uma senha nova gerada e guardada no
-   gerenciador de senhas. Depois, conectado ao banco `ml` (`\c ml`), rode `GRANT CONNECT ON DATABASE ml TO ml_painel;` e
-   o bloco do `sql/101` (o `DO` com o `USAGE` e os dois `EXECUTE`).
+   Rode `CREATE ROLE ml_painel LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 3;`, depois
+   `ALTER ROLE ml_painel SET statement_timeout = '10s';` e `\password ml_painel`, com uma senha nova gerada e guardada
+   no gerenciador de senhas. Depois, conectado ao banco `ml` (`\c ml`), rode o bloco `DO` do `sql/101` (ele dá o
+   `CONNECT`, o `USAGE` e os dois `EXECUTE`).
 2. **A credencial, no n8n dela.** Crie uma credencial Postgres chamada "Banco da Maria Luísa (painel)", com o mesmo host
    interno da "Banco da Maria Luísa (leitura)", o banco `ml`, o usuário `ml_painel` e a senha do passo 1.
 3. **Avise o orquestrador**, que faz o PR pequeno: o 84 passa a usar a credencial do passo 2 (pelo nome e pelo id) e o
