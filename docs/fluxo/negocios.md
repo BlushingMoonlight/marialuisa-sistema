@@ -859,7 +859,8 @@ dela e ao banco do negócio, nunca pelo chat nem pelo repositório:
    gravado e um SQL marca o `<marca>.saida` como construído.
 4. **Depois do Merge**, o Jean manda "liga avx.saida" (ou "liga rxsync.saida") pelo WhatsApp e responde "pode".
 
-Mensagens do Jean: nenhuma no caminho. Ele liga o touch point da marca pelo painel depois do PR que liga.
+Mensagens do Jean: 2 por negócio (o "liga avx.saida" ou "liga rxsync.saida" e o "pode"), pelo WhatsApp, depois do PR
+"as credenciais".
 
 ## Mensagens do Jean
 

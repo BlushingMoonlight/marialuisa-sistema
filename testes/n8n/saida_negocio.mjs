@@ -41,6 +41,7 @@ caso('a ligar (DEC-297): a AVX e o RXSync com o host e o nome da credencial, sem
   assert.ok(conferirALigar({ ...um, id: 'AAAAAAAAAAAAAAAA' }, []).length, 'com id fica em a_ligar');
   assert.ok(conferirALigar(um, [{ marca: um.marca }]).length, 'em destinos e em a_ligar');
   assert.ok(conferirALigar({ ...um, credencial_nome: 'Outra' }, []).length, 'outro nome');
+  assert.ok(conferirALigar({ marca: 'rxsync', host: 'x.exemplo.com', credencial_nome: 'Saída para a AVX (x-ml-chave)' }, []).length, 'o nome de outra marca');
   assert.ok(conferirALigar({ ...um, host: 'x.invalid/outro' }, []).length, 'host com caminho');
 });
 

@@ -25,7 +25,9 @@ DEC-279 e a DEC-266.**
   responsável pela conta (nunca o da assistente), com o canal `cliente`; esse canal vale como o dono, e o `contato`
   com outro valor continua fechando a porta (trava 84). A etapa ("Em teste") e o plano ("Gestão") eram jogados fora
   sem erro; agora passam por uma lista fixa e viram `em_teste`, `gestao` e as outras palavras da lista, e o que não
-  está nela continua fora (`sql/102`).
+  está nela continua fora (`sql/102`). A data no formato antigo do cadastro (DD/MM/AAAA) continua fora, como
+  antes: o go-live conta então do `ocorrido_em`.
+
 ## DEC-296 — O protótipo 5 aprovado e a página do painel de TV no `marialuisa-painel`
 
 06/12/2026. Resposta do Jean à Q-139 (05/12), trazida pelo orquestrador: **o protótipo 5 está aprovado.** Completa a

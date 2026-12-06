@@ -76,6 +76,8 @@ BEGIN
   ASSERT ml.detalhe_do_caso('onboarding.parado', '{"etapa": "Em implantação"}') = '{"etapa": "em_implantacao"}', 'implantação';
   ASSERT ml.detalhe_do_caso('onboarding.parado', '{"etapa": "Pago"}') = '{"etapa": "pago"}', 'pago';
   ASSERT ml.detalhe_do_caso('teste.acabando', '{"plano": "ENTERPRISE"}') = '{"plano": "enterprise"}', 'enterprise';
+  ASSERT ml.detalhe_do_caso('teste.acabando', '{"plano": "GESTÃO"}') = '{"plano": "gestao"}', 'GESTÃO';
+  ASSERT ml.detalhe_do_caso('onboarding.parado', '{"etapa": "EM IMPLANTAÇÃO"}') = '{"etapa": "em_implantacao"}', 'EM IMPLANTAÇÃO';
   ASSERT ml.detalhe_do_caso('teste.acabando', '{"plano": "gestao"}') = '{"plano": "gestao"}', 'gestao sem acento';
   ASSERT ml.detalhe_do_caso('onboarding.parado', '{"etapa": "Ativo", "plano": "Premium"}') = '{}', 'fora da lista entrou';
   ASSERT ml.detalhe_do_caso('onboarding.parado', '{"etapa": "ligue para 11 99999", "plano": "Gestão; ok"}') = '{}', 'texto livre entrou';

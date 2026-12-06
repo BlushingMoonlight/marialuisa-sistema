@@ -128,7 +128,8 @@ export function conferirALigar(a, lista) {
   if (!a || !ROTULO[a.marca]) erros.push(`marca desconhecida em a_ligar: ${a && a.marca}`);
   else if ((lista || []).some(d => d.marca === a.marca)) erros.push(`a marca ${a.marca} está em destinos e em a_ligar`);
   if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(String(a && a.host || ''))) erros.push(`host inválido em a_ligar: ${a && a.host}`);
-  if (!/^Saída para (a|o) .+ \(x-ml-chave\)$/.test(String(a && a.credencial_nome || ''))) erros.push(`credencial sem o nome combinado na marca ${a && a.marca}`);
+  const artigo = { avx: 'a', rxsync: 'o' };
+  if (String(a && a.credencial_nome || '') !== `Saída para ${artigo[a && a.marca]} ${ROTULO[a && a.marca]} (x-ml-chave)`) erros.push(`credencial sem o nome combinado na marca ${a && a.marca}`);
   if (a && 'id' in a) erros.push(`a_ligar não leva id (marca ${a.marca}): com o id, a linha passa para destinos`);
   return erros;
 }

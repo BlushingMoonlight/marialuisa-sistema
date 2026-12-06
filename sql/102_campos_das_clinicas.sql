@@ -29,9 +29,9 @@ BEGIN
     IF (d->>v_n) ~ '^[0-9]{1,3}$' THEN v := v || jsonb_build_object(v_n, (d->>v_n)::integer); END IF;
   END LOOP;
   -- A etapa e o plano: o texto do cadastro do RXSync, sem acento e em minúsculas, só se estiver na lista fixa.
-  v_x := translate(lower(btrim(COALESCE(d->>'etapa', ''))), 'ãâáàçéêíóôõú ', 'aaaaceeiooou_');
+  v_x := lower(translate(btrim(COALESCE(d->>'etapa', '')), 'ãâáàçéêíóôõúÃÂÁÀÇÉÊÍÓÔÕÚ ', 'aaaaceeiooouaaaaceeiooou_'));
   IF v_x IN ('em_teste', 'aguardando_dados', 'em_implantacao', 'pago') THEN v := v || jsonb_build_object('etapa', v_x); END IF;
-  v_x := translate(lower(btrim(COALESCE(d->>'plano', ''))), 'ãâáàçéêíóôõú ', 'aaaaceeiooou_');
+  v_x := lower(translate(btrim(COALESCE(d->>'plano', '')), 'ãâáàçéêíóôõúÃÂÁÀÇÉÊÍÓÔÕÚ ', 'aaaaceeiooouaaaaceeiooou_'));
   IF v_x IN ('essencial', 'gestao', 'enterprise') THEN v := v || jsonb_build_object('plano', v_x); END IF;
   -- O motivo escolhido numa lista: palavras curtas, sem número nem pontuação.
   IF (d->>'motivo_escolhido') ~ '^[a-z_]{1,40}$' THEN v := v || jsonb_build_object('motivo_escolhido', d->>'motivo_escolhido'); END IF;
