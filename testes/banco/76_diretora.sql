@@ -198,7 +198,9 @@ BEGIN
   INSERT INTO ml.diario (papel, operacao, resultado, custo_reais) VALUES ('diretora', 'chat', 'ok', 11);
   ASSERT ml.frentes_do_dia()->>'motivo' = 'verba_da_cerca', 'trabalhou acima do teto do dia da cerca';
 
-  -- O relatório: depois do fim da janela, uma vez, só com números.
+  -- O relatório: depois do fim da janela, uma vez, só com números. Aqui a cerca volta à janela com hora: a de dias não
+  -- tem fim, e o relatório esperaria só até as 20h (DEC-302).
+  UPDATE ml.cerca SET janela = '{"inicio": "00:00", "fim": "23:59"}';
   -- Das 23h30 em diante, o relatório já pode sair (o fim mais tarde que ele espera); o teste roda a qualquer hora.
   IF (now() AT TIME ZONE 'America/Sao_Paulo')::time < time '23:30' THEN
     ASSERT ml.relatorio_do_dia() IS NULL, 'o relatório antes do fim da janela';
