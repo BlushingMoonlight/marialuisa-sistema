@@ -982,7 +982,7 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 
 | # | Repositório | O que muda | Como liga |
 | --- | --- | --- | --- |
-| 18 | marialuisa-sistema + marialuisa-painel | a função de totais por empresa e por função (seção 7.12), lida pelo usuário só de leitura do painel; do lado da Maria, a função concluída (DEC-268); o usuário `ml_painel`, o workflow de leitura com login e a página do painel mostram os números novos com os PRs do painel | no Merge do painel |
+| 18 | marialuisa-sistema + marialuisa-painel | a função de totais por empresa e por função (seção 7.12), lida pelo usuário só de leitura do painel; do lado da Maria, a função concluída (DEC-268); a leitura com login (o 84, DEC-282), a página do painel no `marialuisa-painel` e o usuário `ml_painel` só com a porta e os totais (concluídos, DEC-296); o 84 com a credencial do `ml_painel` e o `geral.painel` construído no PR pequeno depois de o Jean criar o usuário | no Merge do painel |
 
 ### Fase 6, a última: a Maria pede as próprias melhorias (fila, 1h)
 
