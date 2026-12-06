@@ -18,8 +18,8 @@ da API (seção 8); o arquivo padrão (seção 9); os PRs em ordem (seção 10);
 **Estado em 06/12/2026: o lado da Maria está concluído.** Todos os PRs deste repositório na seção 10 entraram, até o 21
 (a rodada diária, DEC-299, com a tarefa agendada criada pelo orquestrador em 06/12/2026) e o 22 (este fechamento). O
 que não depende só da Maria fica com o orquestrador e com os outros repositórios: as linhas 1 (`saas-standards`), 9 a
-11, 13, 14, 16, 17c e 19. Dois touch points continuam a construir: o `jean.tudo` (nada o confere ainda) e o
-`rxsync.indicacao` (o PR 17c); o `geral.trocar_numero` ficou construído e desligado, sem reserva (DEC-307). O detalhe do que
+11, 13, 14, 16, 17c e 19. Um touch point continua a construir: o `rxsync.indicacao` (o PR 17c); o `jean.tudo` foi
+construído (DEC-308), e o `geral.trocar_numero` ficou construído e desligado, sem reserva (DEC-307). O detalhe do que
 o Jean faz à mão fica nos documentos; a lista é a saas-standards#2.
 
 ## 1. O que o Jean decidiu
@@ -255,7 +255,7 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção | o da RXSync ligado pelo Jean, o da AVX construído e desligado até a comparação no resumo da semana (DEC-273, DEC-306) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | a mensagem, construída e desligada (DEC-274); a saída, construída e desligada para a AVX e o RXSync (DEC-279, DEC-298) |
-| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, a construir: nada o confere ainda |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
 
 **Como o mercado faz.** Liberação por interruptor, com um nome estável por função e o caminho de volta simples (Martin
 Fowler, "Feature Toggles"). O supervisor é avisado e pode parar ou voltar atrás sem aprovar cada passo (IDC, "Human on

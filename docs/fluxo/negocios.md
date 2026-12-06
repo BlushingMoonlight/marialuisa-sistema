@@ -89,7 +89,25 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
 | `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | construído e desligado para a AVX e o RXSync (DEC-279, DEC-298): o 94 com a credencial `x-ml-chave` de cada um; liga pelo comando, com o "pode" (seção 3.16) |
-| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, a construir: nada o confere ainda |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
+
+**O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
+lembretes aos contatos). Desligado, nada do papel 1 sai aos contatos: a resposta, o lote, o lembrete e o retorno ficam
+na fila, e o que envelhece na espera segue a regra de sempre (a resposta velha é reescrita, o lembrete velho sai da
+fila). A ordem do Jean (o recado e o agradecimento) continua saindo, como na pausa, e o lembrete ao próprio Jean também.
+Os papéis 2, 3 e 4 (a RXSync, a AVX e a empresa de agentes) não mudam. Ligado de novo, como na volta de uma pausa: a
+fila anda, e a resposta escrita antes volta ao 21 para ser reescrita.
+
+```mermaid
+flowchart TD
+  A["Jean: desliga jean.tudo"] --> B["Ela mostra o que muda e espera o pode"]
+  B --> C["jean.tudo desligado"]
+  C --> D{"Mensagem na fila é do papel 1?"}
+  D -->|não| E["Sai como sempre"]
+  D -->|sim, ordem do Jean| E
+  D -->|sim, o resto| F["Fica na fila: jean_parado"]
+  G["Jean: liga jean.tudo"] --> H["A fila do papel 1 anda; a resposta de antes é reescrita"]
+```
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
 

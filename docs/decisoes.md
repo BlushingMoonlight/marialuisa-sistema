@@ -4,7 +4,26 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-308**.
+Próximo número livre: **DEC-309**.
+
+## DEC-308 — O `jean.tudo`: parar ou soltar tudo da parte pessoal, sem mexer nos negócios
+
+06/12/2026. Pedido do Jean (item 4 da atualização do orquestrador das 14h20). **Completa a DEC-256.**
+
+- **O que faz:** desligado, nada do papel 1 sai aos contatos (a secretária, os orçamentos, os lembretes aos contatos,
+  os retornos e as respostas da parte pessoal): a `ml.liberar_envio` deixa a mensagem na fila com o motivo
+  `jean_parado`. A ordem do Jean (o recado e o agradecimento) continua saindo, como na pausa: foi ele que mandou. O que
+  envelhece na espera segue a regra de sempre (a resposta velha é reescrita, o lembrete velho sai da fila).
+- **Ligado de novo, como a volta de uma pausa:** as missões do papel 1 em andamento ganham a hora da retomada, e a
+  resposta escrita antes volta ao 21 para ser reescrita (a conversa pode ter andado; DEC-176).
+- **O que não muda:** os papéis 2, 3 e 4 (a RXSync, a AVX e a empresa de agentes; também a prospecção de um negócio
+  que não é a RXSync nem a AVX, que tem a marca `jean` e o papel 4), o "parar tudo", os comandos do papel 1 ("pausar
+  missão", "lembrete") e o lembrete ao próprio Jean, que não passa pela fila.
+- **Na fila:** o que fica preso pelo `jean.tudo` continua sendo lido pelo 22 a cada rodada (a pausa, não); com muita
+  mensagem presa, a rodada demora um pouco mais. O retorno do papel 1 preso conta no limite de retornos do dia; na
+  prática, os retornos são das vendas (papéis 2 e 3).
+- **Como muda:** pelo comando "mudar um touch point" (o 81) ou pelo WhatsApp, com o "pode" (DEC-259). Ele nasceu ligado
+  e continua ligado: nada muda até o Jean desligar (`sql/109`).
 
 ## DEC-307 — A troca do número sem reserva: o número novo na instância de sempre
 
