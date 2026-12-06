@@ -3,10 +3,12 @@
 // a lista a_ligar fica vazia e ainda é conferida com dados inventados; com um destino inventado, ele passa nas regras de perigo (menos o host inventado, fora da
 // lista), não guarda execuções, fica fora do MCP, manda o envelope do banco ao /webhook/maria/saida com a credencial
 // do negócio, grava o código HTTP de cada envio na ordem e para com erro, sem dado da pessoa, no erro e na desistência.
+// A conferência compara o conteúdo, não o texto: o 94 como a cópia diária grava (com o "id" e as chaves em outra ordem)
+// e como o --gravar gera passam; outro endereço, outra credencial, um nó a mais ou a menos não passam.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/saida_negocio.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
 import os from 'node:os'; import path from 'node:path';
-import { montar, destinos, aLigar, conferirDestino, conferirALigar, texto, ARQUIVO, CAMINHO } from '../../scripts/saida_negocio.mjs';
+import { montar, destinos, aLigar, conferirDestino, conferirALigar, texto, bate, ARQUIVO, CAMINHO } from '../../scripts/saida_negocio.mjs';
 import { perigos } from '../../scripts/regras_n8n.mjs';
 
 let n = 0;
@@ -129,6 +131,58 @@ caso('a conferência dos workflows: só o host e a credencial inventados ficam d
   const erros = saida.split('\n').filter(l => l.startsWith('::error::'));
   assert.equal(erros.length, 2, saida);
   assert.ok(erros.every(l => /exemplo\.invalid|Saída da Maria \(RXSync\)/.test(l)), saida);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+caso('o conteúdo, não o texto: o 94 da cópia diária e o do --gravar batem; outro destino ou credencial, não', () => {
+  const w = montar(destinos());
+  // Como o --gravar gera.
+  assert.ok(bate(texto(w), w));
+  // Como a cópia diária grava: o "id" do workflow no alto e as chaves dos nós noutra ordem (onError e executeOnce antes
+  // da posição), e os nós noutra ordem.
+  const doBackup = { id: 'IdDoN8nInventado', ...JSON.parse(texto(w)) };
+  doBackup.nodes = doBackup.nodes.map(no => { const { onError, executeOnce, position, ...resto } = no;
+    return { ...(onError ? { onError } : {}), ...(executeOnce ? { executeOnce } : {}), ...resto, position }; }).reverse();
+  assert.notEqual(texto(doBackup), texto(w));
+  assert.ok(bate(texto(doBackup), w));
+  // O próprio arquivo do repositório (a cópia de 06/12 tem o "id" e outra ordem) bate.
+  assert.ok(bate(fs.readFileSync(ARQUIVO, 'utf8'), w));
+  // Outro endereço não bate.
+  const outroHost = destinos().map(d => d.marca === 'rxsync' ? { ...d, host: 'outro-n8n.exemplo.invalid' } : d);
+  assert.ok(!bate(texto(doBackup), montar(outroHost)));
+  // Outra credencial (o id ou o nome) não bate.
+  const outraCred = destinos().map(d => d.marca === 'avx' ? { ...d, credencial: { ...d.credencial, id: 'CCCCCCCCCCCCCCCC' } } : d);
+  assert.ok(!bate(texto(doBackup), montar(outraCred)));
+  const mudado = JSON.parse(texto(doBackup));
+  const noAvx = mudado.nodes.find(no => no.credentials && no.credentials.httpHeaderAuth && /AVX/.test(no.name));
+  noAvx.credentials.httpHeaderAuth.name = 'Outra credencial';
+  assert.ok(!bate(texto(mudado), w));
+  // Um nó a menos, uma configuração diferente ou um JSON inválido não batem.
+  assert.ok(!bate(texto({ ...doBackup, nodes: doBackup.nodes.slice(1) }), w));
+  assert.ok(!bate(texto({ ...doBackup, settings: { ...doBackup.settings, availableInMCP: true } }), w));
+  assert.ok(!bate('{', w));
+});
+
+caso('o --conferir e o --gravar com o 94 da cópia diária: confere, e o --gravar não mexe no que já bate', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'saida94g-'));
+  for (const d of ['scripts', 'n8n']) fs.mkdirSync(path.join(dir, d));
+  for (const f of ['saida_negocio.mjs', 'saida_destinos.json', 'hosts_permitidos.json', 'credenciais.json']) fs.copyFileSync(path.join('scripts', f), path.join(dir, 'scripts', f));
+  const w = montar(destinos());
+  const doBackup = { id: 'IdDoN8nInventado', ...w, nodes: [...w.nodes].reverse() };
+  const arq = path.join(dir, ARQUIVO);
+  fs.writeFileSync(arq, texto(doBackup));
+  const roda = modo => execFileSync('node', ['scripts/saida_negocio.mjs', modo], { cwd: dir, encoding: 'utf8', stdio: 'pipe' });
+  assert.match(roda('--conferir'), /^OK/);
+  roda('--gravar');
+  assert.equal(fs.readFileSync(arq, 'utf8'), texto(doBackup));
+  // Arquivo que não bate: o --gravar regrava e mantém o "id" da cópia.
+  fs.writeFileSync(arq, texto({ ...doBackup, nodes: doBackup.nodes.slice(1) }));
+  assert.throws(() => roda('--conferir'));
+  roda('--gravar');
+  const novo = JSON.parse(fs.readFileSync(arq, 'utf8'));
+  assert.equal(novo.id, 'IdDoN8nInventado');
+  assert.ok(bate(fs.readFileSync(arq, 'utf8'), w));
+  assert.match(roda('--conferir'), /^OK/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
