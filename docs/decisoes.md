@@ -4,7 +4,45 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-295**.
+Próximo número livre: **DEC-296**.
+
+## DEC-295 — O painel de TV: o protótipo 5, com mais respiro, um 3D mais vivo e a sala de controle de bom gosto
+
+06/12/2026. Resposta do Jean à Q-138, trazida pelo orquestrador. **Completa a DEC-293.** O Jean achou o protótipo 4
+bonito e pediu quatro ajustes, sem trocar o conceito (a cena 3D que gira com as passagens), as passagens, os blocos nem
+a trava 70. A pesquisa (seção 8, cada item com a fonte separada do "No protótipo"), o protótipo 5, a medição e as fotos
+do antes e do depois estão em [`docs/design/painel/`](design/painel/LEIA-ME.md); o fluxo não muda
+([`docs/fluxo/painel.md`](fluxo/painel.md)).
+
+- **Mais respiro:** a mesma grade de 24 colunas e a régua de 8 px, um degrau acima: 40 px de margem (antes 32), 32 px
+  entre os blocos e dentro deles (antes 24), 24 px entre o título e o conteúdo (antes 16), 12 px entre o número e o
+  rótulo do alto (antes 8) e linhas mais altas nos negócios e no funil. Cada negócio mostra 2 números na lista em vez de
+  4, sem perder dado: os abordados de hoje vão para o gráfico e os leads para o funil; na verba, o gasto do mês vira o
+  número do bloco.
+- **O giro:** uma volta a cada 120 s (antes 150 s).
+- **Um 3D mais vivo, numa tela sem toque:** só o three.js r128 da cdnjs, sem outra fonte. Um contorno de luz em cada
+  papel, o brilho em duas camadas, contido (sem o pós-processamento, que não vem no arquivo da cdnjs), uma poeira fina
+  subindo, um anel de régua girando ao contrário, uma varredura lenta no chão, uma onda onde a passagem chega, a ligação
+  acesa enquanto a passagem corre, e o papel que recebe se acende um instante.
+- **A sala de controle de bom gosto:** blocos de vidro escuro com linhas finas e cantos marcados, letra monoespaçada do
+  próprio aparelho na hora, nas notas, nos eixos e nas contagens (nenhuma fonte de fora), e o brilho só na cena e no
+  "esperam você". A cor continua com sentido: o vermelho só no "esperam você", o verde com "✓" só na meta batida, a cor
+  de atenção só no "freada" e uma cor contida por papel.
+- **Os rótulos da cena em faixas:** o respiro custou altura à cena, e os rótulos colados às esferas cobriam as dos
+  outros papéis e o n8n. Os 6 papéis ficam em duas faixas fixas nas bordas da cena, três em cada, na ordem da altura da
+  esfera, cada um ligado à sua esfera por uma linha de 1 px na cor do papel, que contorna o n8n e as outras esferas; o
+  rótulo tem o nome e os passos de hoje numa linha e, enquanto o papel trabalha, o que está fazendo. O que fica fora
+  tem o rótulo pequeno perto da esfera, que some quando não há lugar livre.
+- **A revisão independente** pediu também: a barra do teto longe do rótulo (ficou em pé, à direita), cada frente numa
+  linha com folga até a divisória (14 px), os números do alto contando até o valor novo em 300 ms, os tamanhos dos
+  rótulos medidos só quando o texto muda e um conjunto fixo de 10 pontos de luz reaproveitados nas passagens.
+- **A medição** (Playwright, 1920 por 1080, os seis estados, e os rótulos numa série de 100 amostras) fica no
+  `LEIA-ME.md` da pasta: nada é cortado, tudo nas 24 colunas, a mesma linha nos números do alto, nenhum rótulo sobre
+  outro nem sobre uma esfera; a linha-guia passou uma vez, por um instante, pela esfera da internet.
+- **O que o papel está fazendo** aparece enquanto ele trabalha e por 5 segundos depois; sem a linha, o papel está
+  esperando, e o "parado no teto do dia" aparece sempre (`docs/fluxo/painel.md`, seção 3.1).
+- **A pergunta segue para o Jean** (Q-139): ele vê o protótipo 5 no mesmo link do iPad. Até a aprovação, a página não é
+  construída (ADR 0004).
 
 ## DEC-294 — O 85 leva as melhorias ao GitHub, e o "não" do Jean fica gravado
 

@@ -54,6 +54,9 @@ O tipo sai do papel e da `operacao` do último passo dele nos últimos 2 minutos
 de nada mais; as passagens (`pedir`, `entregar`, `avisar`, `decidir`) e o `revisar` não mudam o tipo. Com o teto
 cortado (a `ml.verba`), todos ficam "parado no teto do dia" até ele voltar, por mais tempo que passe (DEC-289). A leitura nunca devolve o `apelido`, a `frente`, o `resumo` nem o `resultado` do diário (trava 70).
 
+Na TV, a linha do que o papel está fazendo aparece enquanto ele trabalha e por 5 segundos depois; sem a linha, o papel
+está esperando. O "parado no teto do dia" aparece sempre, enquanto o teto durar (DEC-295).
+
 | Papel | Operação do último passo | O que a TV diz |
 | --- | --- | --- |
 | Diretora | `chat` ou `batch` | escrevendo o plano |
@@ -105,7 +108,7 @@ teste de uma troca de modelo (o 80) não é passagem. As 4 operações só das p
 ### 3.3 A leitura nova
 
 A leitura nova está pronta e desligada (`sql/097`, teste 102, DEC-289); a página no `marialuisa-painel` vem depois de
-o Jean aprovar o protótipo 4 (Q-138, DEC-293):
+o Jean aprovar o protótipo 5 (Q-139, DEC-295):
 
 - **as passagens da seção 3.2**, todas no diário;
 - **a meta de cada frente, com quem a pôs e quando** (DEC-288): a amostra mínima e os resultados de cada frente, o
@@ -192,5 +195,5 @@ lê tabela nenhuma, e a entrada grava só nas 3 tabelas do painel (trava 94).
 
 ## Questões abertas para o Jean
 
-- Q-138: o Jean aprova o protótipo 4 do painel (`docs/design/painel/`)? Até a aprovação, a página não é construída
+- Q-139: o Jean aprova o protótipo 5 do painel (`docs/design/painel/`)? Até a aprovação, a página não é construída
   (ADR 0004).
