@@ -15,7 +15,7 @@
       "parameters": {
         "width": 640,
         "height": 420,
-        "content": "## Testar o modelo (80)\n\nA troca de modelo só vale depois de o papel passar no próprio conjunto de testes (DEC-205, DEC-244, trava 63). A cada 5 minutos:\n\n1. a ml.troca_para_testar devolve a troca pedida pelo 79, com o conjunto publicado (testes_<papel>, de testes/papeis/), o manual do papel e, na Revisora, as regras do juiz; a troca presa em teste por 2 horas falha;\n2. um pedido ao 06 por caso, com a troca: o 06 usa o modelo em teste só nela;\n3. o código confere cada resposta com a espera do caso, sem IA; a resposta da reserva não conta;\n4. a ml.fechar_troca muda a tabela de modelos só com todos os casos certos; senão, fica o modelo de antes;\n5. o 30 avisa o Jean só com o papel e os números.\n\nNada manda mensagem a contato."
+        "content": "## Testar o modelo (80)\n\nA troca de modelo só vale depois de o papel passar no próprio conjunto de testes (DEC-205, DEC-244, trava 63). A cada 5 minutos:\n\n1. a ml.troca_para_testar devolve a troca pedida pelo 79, com o conjunto publicado (testes_<papel>, de testes/papeis/), o manual do papel e, na Revisora, as regras do juiz; a troca presa em teste por 2 horas falha;\n2. um pedido ao 06 por caso, com a troca: o 06 usa o modelo em teste só nela;\n3. o código confere cada resposta com a espera do caso, sem IA; a resposta da reserva não conta;\n4. a ml.fechar_troca muda a tabela de modelos só com todos os casos certos; senão, fica o modelo de antes; no \"só testar\" (DEC-303), nunca muda;\n5. o 30 avisa o Jean só com o papel e os números.\n\nNada manda mensagem a contato."
       }
     },
     {

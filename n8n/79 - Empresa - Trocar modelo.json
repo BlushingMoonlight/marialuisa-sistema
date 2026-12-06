@@ -15,7 +15,7 @@
       "parameters": {
         "width": 520,
         "height": 360,
-        "content": "## Trocar modelo (comando 79)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (o comando \"trocar modelo\" da lista fechada do ADR 0009; DEC-205, DEC-244):\n\n- recebe o papel, a empresa (anthropic ou openai), o modelo e, se quiser, a reserva e o esforço;\n- a ml.trocar_modelo confere no banco (o papel, o modelo com preço, o conjunto de testes publicado, uma troca por vez) e só **anota o pedido**; recusa com um motivo fixo;\n- **a tabela de modelos não muda aqui**: o 80 roda o conjunto de testes do papel com o modelo novo, e só com todos os casos certos a troca vale (trava 63). O Jean é avisado do resultado pelo 30.\n\nNunca manda mensagem."
+        "content": "## Trocar modelo (comando 79)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (o comando \"trocar modelo\" da lista fechada do ADR 0009; DEC-205, DEC-244):\n\n- recebe o papel, a empresa (anthropic ou openai), o modelo e, se quiser, a reserva e o esforço;\n- a ml.trocar_modelo confere no banco (o papel, o modelo com preço, o conjunto de testes publicado, uma troca por vez) e só **anota o pedido**; recusa com um motivo fixo;\n- com a acao \"so_testar\" (DEC-303), só o papel conta: o 80 roda o conjunto de testes no modelo que o papel já usa, e a tabela de modelos nunca muda; o aviso é o mesmo, com \"teste\";\n- **a tabela de modelos não muda aqui**: o 80 roda o conjunto de testes do papel com o modelo novo, e só com todos os casos certos a troca vale (trava 63). O Jean é avisado do resultado pelo 30.\n\nNunca manda mensagem."
       }
     },
     {
@@ -44,7 +44,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// O pedido do Projeto: só o papel, a empresa, o modelo, a reserva e o esforço; o resto sai. A regra fica no banco\n// (DEC-205, DEC-244).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst p = { papel: texto(b.papel, 20), empresa: texto(b.empresa, 10), modelo: texto(b.modelo, 60) };\nif (texto(b.reserva, 60)) p.reserva = texto(b.reserva, 60);\nif (texto(b.esforco, 10)) p.esforco = texto(b.esforco, 10);\nreturn [{ json: { pedido: JSON.stringify(p) } }];\n"
+        "jsCode": "// O pedido do Projeto: só o papel, a empresa, o modelo, a reserva, o esforço e a acao (\"so_testar\" roda o conjunto de\n// testes no modelo de hoje, sem trocar, DEC-303); o resto sai. A regra fica no banco\n// (DEC-205, DEC-244).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst p = { papel: texto(b.papel, 20), empresa: texto(b.empresa, 10), modelo: texto(b.modelo, 60) };\nif (texto(b.acao, 12)) p.acao = texto(b.acao, 12);\nif (texto(b.reserva, 60)) p.reserva = texto(b.reserva, 60);\nif (texto(b.esforco, 10)) p.esforco = texto(b.esforco, 10);\nreturn [{ json: { pedido: JSON.stringify(p) } }];\n"
       }
     },
     {
