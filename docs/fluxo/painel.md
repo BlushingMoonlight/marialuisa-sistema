@@ -54,6 +54,9 @@ O tipo sai do papel e da `operacao` do último passo dele nos últimos 2 minutos
 de nada mais; as passagens (`pedir`, `entregar`, `avisar`, `decidir`) e o `revisar` não mudam o tipo. Com o teto
 cortado (a `ml.verba`), todos ficam "parado no teto do dia" até ele voltar, por mais tempo que passe (DEC-289). A leitura nunca devolve o `apelido`, a `frente`, o `resumo` nem o `resultado` do diário (trava 70).
 
+Na TV, a linha do que o papel está fazendo aparece enquanto ele trabalha e por 5 segundos depois; sem a linha, o papel
+está esperando. O "parado no teto do dia" aparece sempre, enquanto o teto durar (DEC-295).
+
 | Papel | Operação do último passo | O que a TV diz |
 | --- | --- | --- |
 | Diretora | `chat` ou `batch` | escrevendo o plano |

@@ -39,6 +39,8 @@ do antes e do depois estão em [`docs/design/painel/`](design/painel/LEIA-ME.md)
 - **A medição** (Playwright, 1920 por 1080, os seis estados, e os rótulos numa série de 100 amostras) fica no
   `LEIA-ME.md` da pasta: nada é cortado, tudo nas 24 colunas, a mesma linha nos números do alto, nenhum rótulo sobre
   outro nem sobre uma esfera; a linha-guia passou uma vez, por um instante, pela esfera da internet.
+- **O que o papel está fazendo** aparece enquanto ele trabalha e por 5 segundos depois; sem a linha, o papel está
+  esperando, e o "parado no teto do dia" aparece sempre (`docs/fluxo/painel.md`, seção 3.1).
 - **A pergunta segue para o Jean** (Q-139): ele vê o protótipo 5 no mesmo link do iPad. Até a aprovação, a página não é
   construída (ADR 0004).
 
