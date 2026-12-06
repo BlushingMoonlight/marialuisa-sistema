@@ -259,9 +259,9 @@
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "evento": "={{ $json.f.motivo === 'envio_incerto' ? 'envio_incerto' : 'mensagem_retida' }}",
+            "evento": "={{ $json.f.motivo === 'envio_incerto' ? 'envio_incerto' : 'falha_no_envio' }}",
             "missao_id": "={{ $json.missao_id }}",
-            "detalhe": "={{ $json.f.motivo === 'envio_incerto' ? '' : 'falha_no_envio' }}"
+            "detalhe": "={{ '' }}"
           },
           "matchingColumns": [],
           "schema": [
