@@ -75,7 +75,7 @@ flowchart TD
   T --> B7["O 07 busca no Google Maps pela SerpAPI, de 20 em 20, até 60"]
   O17 --> B7
   B7 --> W["Confere na Evolution quais telefones têm WhatsApp"]
-  W --> L["A lista: o nome, o bairro, a nota, as avaliações, o telefone público, o lugar, se tem WhatsApp"]
+  W --> L["A lista: o nome, o bairro, o endereço, a nota, as avaliações, o telefone público, o lugar, se tem WhatsApp"]
   L -->|"Projeto"| PL["Ela diz quantas achou e mostra a lista; nada é gravado"]
   L -->|"WhatsApp"| G[("O 17 guarda a busca por 7 dias e conta ao Jean")]
   G --> P30["O Jean: pega as 30 primeiras e manda, com o negócio, os dias e as horas e o intervalo"]
@@ -89,7 +89,7 @@ flowchart TD
 - **A fonte** (DEC-100, DEC-108): a **SerpAPI**, no Google Maps, pelo workflow 07 (o 08, a pesquisa geral na internet, é o outro que a chama, DEC-126). No Projeto, é
   a ferramenta só de leitura "Buscar empresas", no conector da leitura (o 18), que só chama o 07 e não grava nada.
   Pelo WhatsApp, o 17 chama o mesmo 07 (DEC-109).
-- **O que a lista traz:** o nome, o bairro, a nota, as avaliações, o telefone público, o identificador do lugar, o site
+- **O que a lista traz:** o nome, o bairro, o endereço (DEC-311), a nota, as avaliações, o telefone público, o identificador do lugar, o site
   e se o telefone tem WhatsApp (conferido pela instância dela na Evolution, só consulta). Só entra na missão quem tem
   WhatsApp, ou quem a busca não conseguiu conferir.
 - **Pelo WhatsApp, a busca fica 7 dias** (`ml.buscas`), para a ordem seguinte ("pega as 30 primeiras") achar a lista;
