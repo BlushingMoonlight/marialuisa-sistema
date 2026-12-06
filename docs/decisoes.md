@@ -4,7 +4,22 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-309**.
+Próximo número livre: **DEC-310**.
+
+## DEC-309 — O alarme do sistema sai por e-mail também com o registro técnico ligado
+
+06/12/2026. Bug achado no ensaio geral da Maria (pedido do orquestrador das 18h35). **Muda a DEC-300 e a DEC-259 na
+parte em que, com o `geral.avisos_de_negocio` ligado, o alarme ia só ao registro técnico.**
+
+- **O que acontecia:** com o `geral.avisos_de_negocio` ligado (como está em produção), o 30 mandava a lista técnica da
+  `ml.desviar_tecnico` (a falha de workflow, a reserva da OpenAI, o erro do Claude, a agenda sem ler, o vigia dos
+  comandos, o áudio sem o arquivo) só ao `ml.registro_tecnico`, e nenhum workflow lê essa tabela: o Jean não ficava
+  sabendo de nada, a não ser pela "Ler estado". A DEC-300 diz "sem exceção".
+- **Agora:** o alarme do sistema (a lista da `ml.aviso_do_sistema`, canal `email`) sai sempre por e-mail, com o
+  `geral.avisos_de_negocio` ligado ou não; o registro técnico continua guardando a mesma linha (um por workflow e tipo
+  de falha, a volta resolve). O aviso técnico que não é alarme fica só no registro, como antes.
+- **No 30:** o "Vai agora?" passa a ser `agora !== false && (tecnico !== true || canal === 'email')`
+  (`testes/n8n/avisos_de_negocio.mjs`).
 
 ## DEC-308 — O `jean.tudo`: parar ou soltar tudo da parte pessoal, sem mexer nos negócios
 
@@ -157,7 +172,8 @@ DEC-261 na parte em que o aviso do sistema ia ao WhatsApp do Jean.**
   vem no detalhe: o plano da Diretora, a troca de modelo e a análise que falharam ou saíram da cerca, e o freio pelo
   número dela que caiu, são alarme; o plano proposto, a troca que passou, a mudança da Analista e o freio por dano são
   do negócio. Com o `geral.avisos_de_negocio` ligado, a lista técnica da trava 83 continua
-  indo ao registro técnico em vez do e-mail.
+  indo ao registro técnico em vez do e-mail. **Substituído pela DEC-309 nesta frase:** o alarme sai por e-mail também,
+  e o registro técnico guarda junto.
 - **No 30,** o "Ver o canal" passa o evento e o detalhe à `ml.canal_do_aviso(evento, detalhe)`; o `conferir_n8n.mjs` barra a
   pergunta do canal sem os dois. O 30 é o único que avisa o Jean de alarme: os outros workflows chamam o 30. O código do painel de TV (o
   84) e as respostas do 17 vão ao WhatsApp dele porque são a resposta a um pedido dele, não alarme.

@@ -71,7 +71,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O alarme do sistema vai sempre por e-mail, nunca ao WhatsApp do Jean (DEC-300). Com o geral.avisos_de_negocio ligado, o aviso\n-- técnico vai ao registro técnico e não sai ao Jean (DEC-259, trava 83).\nSELECT ml.canal_do_aviso($1, $3) AS canal, ml.aviso_vai_agora($1, NULLIF($2, '')::bigint) AS agora, ml.desviar_tecnico($1, $3) AS tecnico;",
+        "query": "-- O alarme do sistema vai sempre por e-mail, nunca ao WhatsApp do Jean (DEC-300). Com o geral.avisos_de_negocio ligado, o aviso\n-- técnico fica também no registro técnico (DEC-259, trava 83); o alarme sai por e-mail do mesmo jeito (DEC-309).\nSELECT ml.canal_do_aviso($1, $3) AS canal, ml.aviso_vai_agora($1, NULLIF($2, '')::bigint) AS agora, ml.desviar_tecnico($1, $3) AS tecnico;",
         "options": {
           "queryReplacement": "={{ [ $('Montar o aviso').first().json.evento, $('Montar o aviso').first().json.missao, String($('Receber o aviso').first().json.detalhe || '').slice(0, 300) ] }}"
         }
@@ -276,7 +276,7 @@
           "conditions": [
             {
               "id": "b3c509b1-4593-49a7-bef0-64ee131c7322",
-              "leftValue": "={{ $json.agora !== false && $json.tecnico !== true }}",
+              "leftValue": "={{ $json.agora !== false && ($json.tecnico !== true || $json.canal === 'email') }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
