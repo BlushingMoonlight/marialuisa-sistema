@@ -126,4 +126,5 @@ internet.
 
 ## Questões abertas para o Jean
 
-- Q-139: o protótipo 5 está aprovado? Até a aprovação, a página não é construída (ADR 0004).
+Nenhuma. A DEC-296 respondeu: o protótipo 5 está aprovado, e a página saiu no `marialuisa-painel` (as fotos dela em
+[`pagina/`](pagina/LEIA-ME.md)).

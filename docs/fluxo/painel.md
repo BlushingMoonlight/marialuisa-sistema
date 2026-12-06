@@ -1,6 +1,6 @@
 # Fluxo: o painel de TV
 
-O fluxo do painel de TV da Maria Luísa (DEC-219, DEC-220, DEC-268, DEC-281, DEC-286, DEC-288; travas 70 e 94): quem olha, o que precisa
+O fluxo do painel de TV da Maria Luísa (DEC-219, DEC-220, DEC-268, DEC-281, DEC-286, DEC-288, DEC-296; travas 70 e 94): quem olha, o que precisa
 saber, em que ordem, de onde vem cada número e como a TV entra. É o passo 1 do método do ADR 0004 do `saas-standards`
 (o fluxo antes da pesquisa, do protótipo e do código). Sem visual: o desenho está na pesquisa
 ([`docs/design/painel/pesquisa.md`](../design/painel/pesquisa.md)) e no protótipo
@@ -107,8 +107,8 @@ teste de uma troca de modelo (o 80) não é passagem. As 4 operações só das p
 
 ### 3.3 A leitura nova
 
-A leitura nova está pronta e desligada (`sql/097`, teste 102, DEC-289); a página no `marialuisa-painel` vem depois de
-o Jean aprovar o protótipo 5 (Q-139, DEC-295):
+A leitura nova está pronta e desligada (`sql/097`, teste 102, DEC-289); a página no `marialuisa-painel`, com o desenho
+do protótipo 5 aprovado pelo Jean, lê cada número dela (DEC-296):
 
 - **as passagens da seção 3.2**, todas no diário;
 - **a meta de cada frente, com quem a pôs e quando** (DEC-288): a amostra mínima e os resultados de cada frente, o
@@ -167,12 +167,18 @@ flowchart TD
   encerra o aparelho. Um aparelho por vez: entrar de novo, em qualquer aparelho, encerra o de antes. É assim que o
   Jean desliga a TV antiga, sem comando novo.
 - **No navegador**, a sessão e a lembrança ficam no armazenamento da própria página do notebook. O caminho do 84 fica
-  guardado (DEC-071); a origem que o n8n aceita (só o endereço do `marialuisa-painel`) entra no PR da página, com o
-  endereço certo.
+  guardado (DEC-071): o Jean cola o endereço completo uma vez no notebook da TV, e a página confere que é `https`, um
+  host do `sslip.io` e o caminho `/webhook/` com o segmento longo. O 84 aceita pedidos só da origem da página,
+  `https://blushingmoonlight.github.io` (DEC-296).
+- **Na tela**, o que a página mostra em cada caso: sem endereço, pede o endereço; sem sessão, "Pedir o código" e as 6
+  casas do código (o erro diz só "não deu para entrar com esse código", nunca se errou ou venceu); com sessão, os
+  números de 15 em 15 segundos; sem rede, os últimos números com a hora deles e "sem dado novo"; desligado, como ligar
+  ("liga geral.painel") e uma nova tentativa a cada minuto; o número que não veio, um "—". O movimento reduzido para o
+  deslizar do quadro e o giro da cena.
 - **O "parar tudo"** não apaga a TV: ela só mostra, e mostra a empresa parada. Se a rede cair por mais de 2 minutos
   bem na renovação, a TV pede código de novo (o preço de a lembrança copiada não valer).
-- **Sem o `geral.painel` ligado**, tudo responde "desligado" e nada sai do banco (o touch point nasce "a construir" e
-  liga pelo comando 81 depois do PR da página).
+- **Sem o `geral.painel` ligado**, tudo responde "desligado" e nada sai do banco (o touch point continua "a construir"
+  até o PR pequeno das credenciais, e liga pelo comando 81 depois dele; seção 7).
 
 ## 5. Entra, sai, lê e grava
 
@@ -183,8 +189,8 @@ flowchart TD
 | renovar | a lembrança | a sessão nova e a lembrança nova | `ml.painel_aparelhos` | `ml.painel_sessoes`, `ml.painel_aparelhos` |
 | ler (a cada 15 segundos) | a sessão | os números, os tipos e as passagens da seção 3 | `ml.totais_do_painel()`, a cerca, as frentes, os lotes, os planos, o diário, o gasto | nada (a limpeza do que venceu fica nos outros passos) |
 
-O usuário do banco do painel é o `ml_painel`, que só executa a porta do painel e a função dos totais (trava 70); ele não
-lê tabela nenhuma, e a entrada grava só nas 3 tabelas do painel (trava 94).
+O usuário do banco do painel é o `ml_painel`, que só executa a porta do painel e a função dos totais (trava 70; o
+`sql/101` e o teste 106, DEC-296); ele não lê tabela nenhuma, e a entrada grava só nas 3 tabelas do painel (trava 94).
 
 ## 6. As travas
 
@@ -193,7 +199,24 @@ lê tabela nenhuma, e a entrada grava só nas 3 tabelas do painel (trava 94).
 - **Trava 94:** a entrada da TV (o código só ao Jean, os limites, só o SHA-256, um aparelho por vez).
 - **DEC-061:** o código só vai ao número do Jean.
 
+## 7. Como ligar
+
+O passo a passo do Jean, na ordem (DEC-296). Nenhuma senha passa pelo chat nem pelo repositório.
+
+1. **O usuário do painel, no banco.** No Dokploy, no projeto `ml`, abra o terminal do Postgres e entre como `postgres`.
+   Rode `CREATE ROLE ml_painel LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 3;`, depois
+   `ALTER ROLE ml_painel SET statement_timeout = '10s';` e `\password ml_painel`, com uma senha nova gerada e guardada
+   no gerenciador de senhas. Depois, conectado ao banco `ml` (`\c ml`), rode o bloco `DO` do `sql/101` (ele dá o
+   `CONNECT`, o `USAGE` e os dois `EXECUTE`).
+2. **A credencial, no n8n dela.** Crie uma credencial Postgres chamada "Banco da Maria Luísa (painel)", com o mesmo host
+   interno da "Banco da Maria Luísa (leitura)", o banco `ml`, o usuário `ml_painel` e a senha do passo 1.
+3. **Avise o orquestrador**, que faz o PR pequeno: o 84 passa a usar a credencial do passo 2 (pelo nome e pelo id) e o
+   `geral.painel` vira construído.
+4. **Depois do Merge desse PR:** mande "liga geral.painel" e responda "pode".
+5. **No notebook ligado à TV:** abra o endereço do GitHub Pages do `marialuisa-painel` em tela cheia; cole uma vez o
+   endereço completo do 84 (o do gerenciador de senhas, DEC-071); toque em "Pedir o código" e digite o código que chegou
+   no WhatsApp. Deixe o notebook sem dormir (a tela e o computador), para a TV ficar sempre ligada.
+
 ## Questões abertas para o Jean
 
-- Q-139: o Jean aprova o protótipo 5 do painel (`docs/design/painel/`)? Até a aprovação, a página não é construída
-  (ADR 0004).
+Nenhuma. A DEC-296 aprovou o protótipo 5.

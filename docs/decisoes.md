@@ -4,7 +4,49 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-296**.
+Próximo número livre: **DEC-297**.
+
+## DEC-296 — O protótipo 5 aprovado e a página do painel de TV no `marialuisa-painel`
+
+06/12/2026. Resposta do Jean à Q-139 (05/12), trazida pelo orquestrador: **o protótipo 5 está aprovado.** Completa a
+DEC-282, a DEC-289 e a DEC-295. A página saiu no `marialuisa-painel` (público, só a página, sem dado nenhum), com o
+mesmo desenho do protótipo 5, ligada à leitura que já existe (o 84 e a `ml.painel_pedido`); o fluxo é o de
+[`docs/fluxo/painel.md`](fluxo/painel.md), e as fotos da página, em [`docs/design/painel/pagina/`](design/painel/pagina/LEIA-ME.md).
+
+- **A página:** a mesma grade de 24 colunas a 1920 por 1080, os rótulos dos papéis nas duas faixas, a cena 3D, os
+  blocos e as cores com sentido do protótipo 5. Só o three.js r128 da cdnjs, com a conferência do arquivo (SRI); o resto
+  é da própria página. A política de segurança (CSP) deixa só o próprio site e a cdnjs no script, só o próprio site no
+  estilo (sem estilo escrito no HTML), só os endereços do `sslip.io` nos pedidos e nenhuma fonte de fora; a página não
+  entra em busca (`noindex`).
+- **Os números:** cada número vem do campo certo da `ml.painel_numeros` (o que espera o Jean, os passos da última hora e
+  de cada 5 minutos, os abordados de hoje e de ontem, os leads dos 30 dias e dos 30 anteriores, as reuniões dos 7 dias,
+  o gasto de hoje contra o teto, a cerca, os passos e o tipo de cada papel, as passagens e as ligações, os dois
+  negócios, as frentes e a verba). O que não vier aparece como "—", nunca como um número inventado. A hora é a do banco,
+  com "há N s" desde a última leitura; o gasto vem em reais inteiros.
+- **A entrada:** o endereço completo do 84 é colado uma vez no notebook da TV (fica guardado só nele, DEC-071; a página
+  confere que é `https`, um host do `sslip.io` e o caminho `/webhook/` com o segmento longo); depois, "Pedir o código" e
+  as 6 casas do código do WhatsApp; a resposta nunca diz se o código errou ou venceu. A sessão é lida de 15 em 15
+  segundos; vencida, a lembrança renova; sem a lembrança, volta ao código. Sem rede, ficam os últimos números com a
+  hora deles. Desligado, a TV diz como ligar ("liga geral.painel") e tenta de novo a cada minuto. O movimento reduzido
+  para o deslizar do quadro e o giro da cena. A sessão e a lembrança vão sempre no corpo do pedido, nunca no endereço.
+- **O 84 aceita pedidos só da página:** o Webhook "Receber o pedido" ganhou a origem
+  `https://blushingmoonlight.github.io` (o `allowedOrigins`); o resto do 84 não mudou. A origem fica numa lista própria
+  em `scripts/hosts_permitidos.json` (o que o webhook aceita, não o que chama), e o `regras_n8n.mjs` recusa outra origem
+  e a origem em outro workflow.
+  A origem é defesa do navegador (a outra página não lê a resposta), **não é autenticação**: um cliente fora do
+  navegador que conheça o caminho chama o 84 do mesmo jeito. A autenticação continua sendo o caminho secreto
+  (DEC-071), o código que só vai ao WhatsApp do Jean e a sessão e a lembrança em SHA-256 na `ml.painel_pedido`; quem
+  tiver o caminho pode gastar os 10 códigos do dia e impedir o Jean de entrar naquele dia (o risco já existia). A
+  página libera `connect-src https://*.sslip.io` (e não o host exato) para não publicar o endereço do n8n no
+  repositório público, e sai de qualquer moldura (a CSP numa `meta` não aceita `frame-ancestors`).
+- **O usuário próprio, `ml_painel`:** o `sql/101` dá a ele o `CONNECT` no banco, o `USAGE` no esquema `ml` e o
+  `EXECUTE` só na `ml.painel_pedido` e na `ml.totais_do_painel`, se ele existir; o papel e a senha não nascem no SQL: o
+  Jean cria no terminal do Postgres, com a senha do gerenciador de senhas (o passo a passo em "Como ligar", seção 7 de
+  `painel.md`). O teste 106 roda como o `ml_painel`: ele chama a porta (desligada, responde "desligado"), executa só as
+  duas funções e não lê nem grava tabela nenhuma.
+- **O que fica para o PR pequeno das credenciais:** depois de o Jean criar o `ml_painel` e a credencial "Banco da Maria
+  Luísa (painel)" no n8n dela, o 84 passa a usar essa credencial (o id entra em `scripts/credenciais.json`) e o
+  `geral.painel` vira construído. Até lá, o `geral.painel` continua a construir, e tudo responde "desligado".
 
 ## DEC-295 — O painel de TV: o protótipo 5, com mais respiro, um 3D mais vivo e a sala de controle de bom gosto
 
