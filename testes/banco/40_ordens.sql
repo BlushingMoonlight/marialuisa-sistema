@@ -5,7 +5,7 @@ DO $t$
 DECLARE r jsonb; m bigint; k bigint; h text := encode(sha256('ord1'::bytea), 'hex');
 BEGIN
   PERFORM ml.marcar_numero(true);
-  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Pessoa','numero','11 98765-' || '0901','numero_hmac',h,'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   m := (r->>'missao_id')::bigint; k := (SELECT id FROM ml.contatos WHERE missao_id = m);
   PERFORM ml.criar_ordem_pendente('mudar_janela', jsonb_build_object('missao_id', m));

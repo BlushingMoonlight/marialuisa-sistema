@@ -8,7 +8,7 @@ DO $t$
 DECLARE r jsonb; m bigint; k1 bigint; k2 bigint; e bigint; s1 bigint; s2 bigint; s3 bigint; f record;
 BEGIN
   PERFORM ml.marcar_numero(true);
-  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(
           jsonb_build_object('tipo','empresa','nome','Empresa A','numero','11 3456-' || '0811','numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
           jsonb_build_object('tipo','empresa','nome','Empresa B','numero','11 3456-' || '0812','numero_hmac',(SELECT x FROM h WHERE n=2),'origem','pesquisa','origem_detalhe','teste','base_legal','teste')));

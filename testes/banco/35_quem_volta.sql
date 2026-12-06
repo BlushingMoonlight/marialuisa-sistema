@@ -7,7 +7,7 @@ DO $t$
 DECLARE r jsonb; m bigint; k bigint; s bigint; e bigint; h text := encode(sha256('volta1'::bytea), 'hex'); hb text := encode(sha256('volta2'::bytea), 'hex');
 BEGIN
   PERFORM ml.marcar_numero(true);
-  r := ml.criar_missao('{"objetivo":"Orçamento de placas","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de placas","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Gráfica de teste','numero','11 98765-' || '0501','numero_hmac',h,'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste'),
                           jsonb_build_object('tipo','empresa','nome','Outra gráfica','numero','11 98765-' || '0502','numero_hmac',hb,'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   m := (r->>'missao_id')::bigint;

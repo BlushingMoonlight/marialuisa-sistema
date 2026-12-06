@@ -27,6 +27,7 @@ BEGIN
   ASSERT ml.diretora_precisa()->>'motivo' = 'cerca_nao_ligada', 'plano sem cerca';
   ASSERT ml.frentes_do_dia()->>'motivo' = 'cerca_nao_ligada', 'trabalho sem cerca';
   ASSERT (ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca))->>'ok')::boolean, 'ligar';
+  UPDATE ml.cerca SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id;  -- todos os dias, sem hora: o teste não depende da hora (DEC-302)
   f1 := (SELECT id FROM ml.frentes WHERE cidade = 'Cidade Exemplo');
   f2 := (SELECT id FROM ml.frentes WHERE nicho = 'arquitetura');
   f3 := (SELECT id FROM ml.frentes WHERE cidade = 'Outra Cidade');

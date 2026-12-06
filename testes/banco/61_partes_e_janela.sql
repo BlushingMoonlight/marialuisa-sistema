@@ -20,7 +20,7 @@ BEGIN
     ('vendas', 'manual de vendas', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
   PERFORM ml.publicar_manual('negocio_exemplo', 'Manual de teste.', repeat('a', 40));
   b := jsonb_build_object('papel','prospeccao','negocio','exemplo','objetivo','Prospecção de teste','publico','clínicas',
-         'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"inicio":"00:00","fim":"23:59"}'::jsonb,
+         'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
          'roteiro', '{"nicho": "clínicas"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 2, "intervalo_min": 10}'::jsonb);
   r := ml.comando_criar_missao(b, jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Clínica Brisa Um','numero','11 3456-' || '0971','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
@@ -54,7 +54,7 @@ BEGIN
   UPDATE ml.mensagens SET tentou_em = NULL WHERE estado = 'na_fila';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar'), 'saiu fora da janela';
   ASSERT (SELECT estado FROM ml.mensagens WHERE contato_id = k2 AND parte_de IS NULL) = 'na_fila', 'a abertura saiu da fila fora da janela';
-  UPDATE ml.missoes SET janela = '{"inicio":"00:00","fim":"23:59"}' WHERE id = m;
+  UPDATE ml.missoes SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id = m;
   UPDATE ml.mensagens SET tentou_em = NULL WHERE estado = 'na_fila';
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar';
   ASSERT f.contato_id = k2, 'a abertura que esperou não saiu na janela seguinte';

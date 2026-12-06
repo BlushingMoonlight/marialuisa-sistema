@@ -16,7 +16,7 @@ BEGIN
   -- A secretária ligada: quem volta de uma missão não cai nela.
   r := ml.comando_criar_missao('{"papel": "secretaria", "em_nome_de": "o Jean"}', '[]', NULL);
   s := (r->>'missao_id')::bigint;
-  r := ml.criar_missao('{"objetivo":"Orçamento de madeira","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de madeira","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Madeireira de teste','numero','11 3456-' || '0901','numero_hmac',h,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
                           jsonb_build_object('tipo','empresa','nome','Outra madeireira','numero','11 3456-' || '0902','numero_hmac',hb,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')));
   m := (r->>'missao_id')::bigint;
@@ -92,7 +92,7 @@ BEGIN
   ASSERT NOT ml.so_cortesia('Ok, mas e o frete?') AND NOT ml.so_cortesia('Tenho por 900') AND NOT ml.so_cortesia('Chegou madeira nova'), 'o novo virou cortesia';
 
   -- O agradecimento do encerrar conta como a resposta: o "obrigado" de volta fica sem resposta.
-  r := ml.criar_missao('{"objetivo":"Orçamento de telha","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de telha","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Telhas de teste','numero','11 3456-' || '0903','numero_hmac',hc,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')));
   m2 := (r->>'missao_id')::bigint;
   kc := (SELECT id FROM ml.contatos WHERE missao_id = m2);

@@ -5,7 +5,7 @@ DECLARE
   hx text := encode(sha256(convert_to('envio1', 'UTF8')), 'hex');
   r jsonb; m bigint; k bigint; l bigint; msg bigint; msg2 bigint;
 BEGIN
-  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":true,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":true,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','E','numero','11 3456-7896','numero_hmac',hx,'origem','pesquisa','origem_detalhe','s','base_legal','b')));
   m := (r->>'missao_id')::bigint; l := (r->>'lote_id')::bigint;
   SELECT id INTO k FROM ml.contatos WHERE missao_id = m;

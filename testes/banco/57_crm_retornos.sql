@@ -26,7 +26,7 @@ BEGIN
 
   -- O briefing: retornos só 0, 1 ou 2.
   b := jsonb_build_object('papel','prospeccao','negocio','exemplo','objetivo','Prospecção de teste','publico','arquitetos',
-         'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"inicio":"00:00","fim":"23:59"}'::jsonb,
+         'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
          'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 50, "intervalo_min": 0}'::jsonb);
   r := ml.comando_criar_missao(b || '{"retornos": 3}', jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Estúdio R1','numero','11 3456-' || '0931','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
@@ -136,11 +136,11 @@ BEGIN
   PERFORM ml.agendar_retorno(rel2);
   -- Na janela, o retorno espera a janela também na fila.
   f := (SELECT id FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'entrada' ORDER BY id DESC LIMIT 1);
-  UPDATE ml.missoes SET janela = '{"inicio":"00:00","fim":"23:59"}' WHERE id = m;
+  UPDATE ml.missoes SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id = m;
   f := (ml.gravar_retorno(rel2, 'Oi, podemos marcar?')->>'na_fila')::bigint;
   UPDATE ml.missoes SET janela = jsonb_build_object('inicio', '00:00', 'fim', '23:59', 'dias', jsonb_build_array(outro_dia)) WHERE id = m;
   ASSERT ml.liberar_envio(f)->>'motivo' = 'fora_do_horario', 'o retorno saiu fora da janela: ' || ml.liberar_envio(f)::text;
-  UPDATE ml.missoes SET janela = '{"inicio":"00:00","fim":"23:59"}' WHERE id = m;
+  UPDATE ml.missoes SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id = m;
   -- Velho, só sai da fila (não volta ao 21 como resposta velha).
   UPDATE ml.mensagens SET criada_em = now() - interval '21 hours' WHERE id = f;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, '{}') WHERE mensagem_id = f), 'o retorno velho voltou ao 21';

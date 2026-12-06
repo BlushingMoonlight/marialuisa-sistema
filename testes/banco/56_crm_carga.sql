@@ -9,7 +9,7 @@ DECLARE
 BEGIN
   PERFORM ml.marcar_numero(true);
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('orcamento', 'manual', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
-  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(
           jsonb_build_object('tipo','empresa','nome','Empresa A','numero','11 3456-' || '0921','numero_hmac',ha,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
           jsonb_build_object('tipo','empresa','nome','Empresa B','numero','11 3456-' || '0922','numero_hmac',hb,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')));

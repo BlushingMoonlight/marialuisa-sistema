@@ -19,8 +19,8 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
   usa `GREATEST(now() - interval '...', inicio_do_dia)` (ou um segundo depois, para manter a ordem), com o
   `inicio_do_dia` no começo do dia de Brasília, para não cair no dia anterior logo depois da meia-noite (os testes 57 e
   67); a data de hoje é a de Brasília (`(now() AT TIME ZONE 'America/Sao_Paulo')::date`), nunca o `current_date`, que é a
-  do servidor. A exceção: a janela "o dia todo" dos testes (`"inicio":"00:00","fim":"23:59"`) fecha às 23h59, porque o
-  fim da janela não entra (Q-131); das 23h59 à meia-noite de Brasília, vários testes falham. Para conferir uma hora,
+  do servidor. A janela "o dia todo" dos testes é a de todos os dias, sem hora (`{"dias":[1,2,3,4,5,6,7]}`), e não
+  `"inicio":"00:00","fim":"23:59"`, que fecha às 23h59 porque o fim da janela não entra (DEC-302). Para conferir uma hora,
   rode o `testar_banco.sh` num Postgres com o relógio numa hora escolhida (o `faketime`, por exemplo
   `FAKETIME='@2026-12-06 03:03:00'` no `pg_ctl`).
 

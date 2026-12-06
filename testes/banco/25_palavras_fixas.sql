@@ -50,7 +50,7 @@ BEGIN
 
   -- Os sinais da IA.
   PERFORM ml.marcar_numero(true);
-  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Fornecedor teste','numero','11 98765-0301','numero_hmac',h,'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   m := (r->>'missao_id')::bigint; k := (SELECT id FROM ml.contatos WHERE missao_id = m);
   -- O compromisso retém a resposta e avisa o Jean.

@@ -8,7 +8,7 @@ DECLARE r jsonb; m bigint; k bigint; k2 bigint; e1 bigint; e2 bigint; s1 bigint;
   h text := encode(sha256('conv1'::bytea), 'hex'); h2 text := encode(sha256('conv2'::bytea), 'hex');
 BEGIN
   PERFORM ml.marcar_numero(true);
-  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Pessoa um','numero','11 98765-' || '0801','numero_hmac',h,'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste'),
                           jsonb_build_object('tipo','pessoa','nome','Pessoa dois','numero','11 98765-' || '0802','numero_hmac',h2,'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   m := (r->>'missao_id')::bigint;
@@ -52,7 +52,7 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k2 AND estado = 'na_fila'), 'sobrou resposta velha na fila';
 
   -- 4. O lembrete (sem mensagem do contato antes) não envelhece: espera e sai.
-  r := ml.criar_missao('{"objetivo":"Outro orçamento","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Outro orçamento","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Pessoa três','numero','11 98765-' || '0803','numero_hmac',encode(sha256('conv3'::bytea), 'hex'),'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   s1 := (SELECT id FROM ml.contatos WHERE numero_hmac = encode(sha256('conv3'::bytea), 'hex'));
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '3 days' WHERE contato_id = s1;

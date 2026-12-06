@@ -6,7 +6,7 @@ DO $t$
 DECLARE r jsonb; m bigint; k1 bigint; k2 bigint;
 BEGIN
   ASSERT ml.pedir_parecer(999999)->>'motivo' = 'missao_invalida', 'parecer de missão que não existe';
-  r := ml.comando_criar_missao('{"objetivo":"camisetas","publico":"gráficas","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.comando_criar_missao('{"objetivo":"camisetas","publico":"gráficas","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
     jsonb_build_array(
       jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7801','numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público'),
       jsonb_build_object('tipo','empresa','nome','B','numero','11 3456-7802','numero_hmac',(SELECT x FROM h WHERE n=2),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')), 'Oi');

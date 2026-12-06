@@ -24,7 +24,7 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM ml.tipos_crm WHERE chave = 'fornecedor' AND NOT funil AND NOT retornos AND NOT fica_de_fora), 'sem o tipo fornecedor';
 
   -- Um orçamento: o fornecedor e o grupo.
-  r := ml.criar_missao('{"objetivo":"Orçamento de madeira","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de madeira","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Madeireira de teste','numero','11 3456-' || '0911','numero_hmac',h,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')));
   ASSERT (r->>'ok')::boolean, 'o orçamento não abriu: ' || r::text;
   m := (r->>'missao_id')::bigint;
@@ -66,7 +66,7 @@ BEGIN
 
   -- A prospecção do negócio exemplo: o tipo nasce sozinho; a etapa nasce no interessado e só anda para a frente.
   b := jsonb_build_object('papel','prospeccao','negocio','Exemplo','objetivo','Prospecção de arquitetos','publico','arquitetos',
-         'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"inicio":"00:00","fim":"23:59"}'::jsonb,
+         'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
          'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 5, "intervalo_min": 0}'::jsonb);
   r := ml.comando_criar_missao(b, jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Estúdio 2','numero','11 3456-' || '0912','numero_hmac',h2,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),

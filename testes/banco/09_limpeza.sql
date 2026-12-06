@@ -6,7 +6,7 @@ DECLARE
   hp text := encode(sha256(convert_to('limp_p', 'UTF8')), 'hex');
   r jsonb; m bigint; ke bigint; kp bigint;
 BEGIN
-  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"o","publico":"p","em_nome_de":"a AVX","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Empresa Inventada','numero','11 3456-0101','numero_hmac',he,'origem','pesquisa','origem_detalhe','s','base_legal','b'),
                           jsonb_build_object('tipo','pessoa','nome','Pessoa Inventada','numero','11 98765-0102','numero_hmac',hp,'origem','pesquisa','origem_detalhe','s','base_legal','b')));
   m := (r->>'missao_id')::bigint;

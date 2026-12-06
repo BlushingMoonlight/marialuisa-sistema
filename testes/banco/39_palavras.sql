@@ -58,9 +58,9 @@ BEGIN
   ASSERT ml.de_quem('o RXSync') = 'do RXSync' AND ml.de_quem('Jean') = 'de Jean', 'o artigo';
   -- A conferência de venda.
   INSERT INTO ml.missoes (objetivo, publico, em_nome_de, aprovar_antes, estado, papel, negocio, janela)
-  VALUES ('teste', 'p', 'o RXSync', false, 'em_andamento', 'prospeccao', 'rxsync', '{"inicio":"00:00","fim":"23:59"}') RETURNING id INTO rx;
+  VALUES ('teste', 'p', 'o RXSync', false, 'em_andamento', 'prospeccao', 'rxsync', '{"dias":[1,2,3,4,5,6,7]}') RETURNING id INTO rx;
   INSERT INTO ml.missoes (objetivo, publico, em_nome_de, aprovar_antes, estado, papel, negocio, janela)
-  VALUES ('teste', 'p', 'a AVX', false, 'em_andamento', 'prospeccao', 'avx', '{"inicio":"00:00","fim":"23:59"}') RETURNING id INTO avx;
+  VALUES ('teste', 'p', 'a AVX', false, 'em_andamento', 'prospeccao', 'avx', '{"dias":[1,2,3,4,5,6,7]}') RETURNING id INTO avx;
   FOREACH f IN ARRAY ARRAY['O Essencial fica 249', 'o Essencial é 299, mas pra você 279', 'sai por 199 pra vocês', 'plano de 150 mensal'] LOOP
     ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda(f, rx)), 'RXSync, preço passou: ' || f;
   END LOOP;

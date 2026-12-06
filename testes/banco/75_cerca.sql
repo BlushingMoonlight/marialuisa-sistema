@@ -22,7 +22,7 @@ BEGIN
 
   -- Sem cerca, a missão da empresa não anda (trava 60).
   r := ml.comando_criar_missao(jsonb_build_object('papel','prospeccao','negocio','exemplo','objetivo','Prospecção de teste',
-         'publico','clínicas','em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"inicio":"00:00","fim":"23:59"}'::jsonb,
+         'publico','clínicas','em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
          'roteiro','{"nicho": "clínicas"}'::jsonb), (SELECT jsonb_agg(jsonb_build_object('tipo','empresa','nome','Clínica Teste ' || g,
            'numero','11 3456-' || '0' || (990 + g)::text,'numero_hmac',encode(sha256(('c74' || g)::bytea), 'hex'),'origem','pesquisa',
            'origem_detalhe','teste','base_legal','teste')) FROM generate_series(1, 6) g),

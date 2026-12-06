@@ -2,7 +2,7 @@
 -- prospecção abre, só para a frente, e avisa quando acabou. Dados inventados.
 BEGIN;
 CREATE TEMP TABLE briefing AS SELECT jsonb_build_object('papel', 'prospeccao', 'negocio', 'exemplo', 'objetivo', 'Prospecção de arquitetos',
-  'publico', 'arquitetos', 'em_nome_de', 'Exemplo', 'aprovar_antes', false, 'janela', '{"inicio":"00:00","fim":"23:59"}'::jsonb,
+  'publico', 'arquitetos', 'em_nome_de', 'Exemplo', 'aprovar_antes', false, 'janela', '{"dias":[1,2,3,4,5,6,7]}'::jsonb,
   'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'pular_recusados', true) AS b;
 DO $t$
 DECLARE

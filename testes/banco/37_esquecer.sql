@@ -7,7 +7,7 @@ DO $t$
 DECLARE r jsonb; c jsonb; m bigint; m2 bigint; k bigint; k2 bigint; e bigint; h text := encode(sha256('esq1'::bytea), 'hex'); h2 text := encode(sha256('esq2'::bytea), 'hex');
 BEGIN
   PERFORM ml.marcar_numero(true);
-  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Orçamento de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Pessoa de teste','numero','11 98765-' || '0701','numero_hmac',h,'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste'),
                           jsonb_build_object('tipo','pessoa','nome','Outra pessoa','numero','11 98765-' || '0702','numero_hmac',h2,'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   m := (r->>'missao_id')::bigint;
@@ -76,7 +76,7 @@ BEGIN
   PERFORM ml.limpeza_diaria();
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE id = k2) AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE numero_hmac = h2), 'a limpeza não terminou o esquecer';
   -- O que ele escreveu num grupo também sai (a mensagem é do contato do grupo, com o número de quem escreveu).
-  r := ml.criar_missao('{"objetivo":"Grupo de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"inicio":"00:00","fim":"23:59"}}',
+  r := ml.criar_missao('{"objetivo":"Grupo de teste","publico":"p","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
         jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Terceira','numero','11 98765-' || '0703','numero_hmac',encode(sha256('esq3'::bytea), 'hex'),'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   m2 := (r->>'missao_id')::bigint;
   k := (SELECT id FROM ml.contatos WHERE numero_hmac = encode(sha256('esq3'::bytea), 'hex'));
