@@ -76,7 +76,7 @@ escrita). O que muda:
   A cópia é o backup da VPS da Hostinger (DEC-067). Sem Supabase.
 - **A IA do n8n dela é a API do Claude** para tudo o que for possível, pelos créditos mensais do plano Max do Jean
   (quando acabam, nada é cobrado); a **OpenAI transcreve o áudio e é a reserva** quando os créditos do mês acabam, até
-  eles voltarem (DEC-055, DEC-056, DEC-069). **Na empresa de agentes** (DEC-205, DEC-206, a construir): cada papel fica
+  eles voltarem (DEC-055, DEC-056, DEC-069). **Na empresa de agentes** (DEC-205, DEC-206, construída): cada papel fica
   na Anthropic ou na OpenAI pela tabela de modelos, a troca só vale depois de o papel passar no próprio conjunto de
   testes, e o teto é de R$ 150 por mês.
 - **A empresa de agentes** (DEC-204 a DEC-220, [`docs/fluxo/empresa.md`](docs/fluxo/empresa.md)), construída pela ordem

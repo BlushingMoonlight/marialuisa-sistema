@@ -15,6 +15,13 @@ da API (seção 8); o arquivo padrão (seção 9); os PRs em ordem (seção 10);
 (seção 12); os defeitos de 04/12 (seção 13); o que o código mostrou e a fila não previa (seção 14); os riscos (seção
 15) e as questões (seção 16). Cada parte tem um "Como o mercado faz", com a fonte.
 
+**Estado em 06/12/2026: o lado da Maria está concluído.** Todos os PRs deste repositório na seção 10 entraram, até o 21
+(a rodada diária, DEC-299, com a tarefa agendada criada pelo orquestrador em 06/12/2026) e o 22 (este fechamento). O
+que não depende só da Maria fica com o orquestrador e com os outros repositórios: as linhas 1 (`saas-standards`), 9 a
+11, 13, 14, 16, 17c e 19. Três touch points continuam a construir: o `geral.trocar_numero` (espera a instância reserva
+e a credencial dela, DEC-261), o `jean.tudo` (nada o confere ainda) e o `rxsync.indicacao` (o PR 17c). O detalhe do que
+o Jean faz à mão fica nos documentos; a lista é a saas-standards#2.
+
 ## 1. O que o Jean decidiu
 
 As 17 decisões de 04/12/2026 (DEC-246) valem como estão:
@@ -248,7 +255,7 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção | construído e desligado (DEC-273, Q-132) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` · `<marca>.saida` | cada uma | a mensagem que o negócio pede e o `pessoa.saiu` de volta ao negócio | a mensagem, construída e desligada (DEC-274); a saída, construída e desligada para a AVX e o RXSync (DEC-279, DEC-298) |
-| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, ligado no banco, mas a construir: nada o confere ainda |
+| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | o da RXSync e o da AVX, ligados; o `jean.tudo`, a construir: nada o confere ainda |
 
 **Como o mercado faz.** Liberação por interruptor, com um nome estável por função e o caminho de volta simples (Martin
 Fowler, "Feature Toggles"). O supervisor é avisado e pode parar ou voltar atrás sem aprovar cada passo (IDC, "Human on
@@ -991,8 +998,8 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 | --- | --- | --- | --- |
 | 19 | saas-standards | a mudança do ADR 0008 (seção 12.2) passa a valer | no Merge |
 | 20 | marialuisa-sistema | os pedidos de melhoria como Issue, com o modelo fixo e a etiqueta; o token só de Issues e PRs, sem Contents, que cria a Issue, lê os PRs que esperam o Jean e põe a etiqueta; o "pode" do Jean no WhatsApp que põe a etiqueta "ok do Jean", e o "não" que põe a "não do Jean"; o resumo do dia em primeira pessoa com os pedidos (concluído em duas partes, DEC-291 e DEC-294) | `geral.melhorias` |
-| 21 | saas-standards + marialuisa-sistema | a tarefa agendada do Claude Code, uma vez por dia, que lê os pedidos e o registro técnico, junta, planeja, abre os PRs com o revisor e dá o Merge do baixo risco; o lado da Maria concluído (DEC-299): a lista de risco, a régua, a leitura do ok do Jean e o prompt em `docs/rodada/prompt.md` | ligada pelo orquestrador |
-| 22 | marialuisa-sistema | o fechamento: este plano no estado de concluído, a Issue #8 (o índice) atualizada | — |
+| 21 | saas-standards + marialuisa-sistema | a tarefa agendada do Claude Code, uma vez por dia, que lê os pedidos e o registro técnico, junta, planeja, abre os PRs com o revisor e dá o Merge do baixo risco; concluído (DEC-299): a lista de risco, a régua, a leitura do ok do Jean e o prompt em `docs/rodada/prompt.md`; a tarefa agendada "Maria: rodada diária", todo dia às 10h41 de Brasília, criada pelo orquestrador em 06/12/2026 | ligada pelo orquestrador |
+| 22 | marialuisa-sistema | o fechamento: este plano no estado de concluído do lado da Maria, a Issue #8 (o índice) atualizada; concluído em 06/12/2026 | — |
 
 **A ordem de ligar**, depois de tudo no ar: a marca `teste` de ponta a ponta → as entradas do RXSync (a ficha, o mini
 teste, o pedido de demonstração e a retomada), todas de uma vez pelo PR 12 (DEC-283) → o conhecimento do RXSync, quando
