@@ -11,9 +11,19 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-140**.
+Próximo número livre: **Q-141**.
 
 ## Em aberto
+
+### Q-140 — O resumo, o plano e o lote são alarme do sistema?
+
+**De onde veio:** a DEC-300. O alarme do sistema (a falha, a IA, o número, o teto de verba) passou a ir só por e-mail.
+Ficaram no WhatsApp, como do negócio, o resumo do dia e da semana, o plano da Diretora, a proposta da Analista, o lote
+para aprovar, o freio de uma frente e a mensagem retida pela conferência: nenhum vem de uma pessoa, mas todos pedem uma
+decisão ou contam o trabalho do dia.
+
+**Sugestão:** deixar como está, porque são o trabalho dela e pedem a decisão do Jean; se ele quiser o WhatsApp só com o
+que vem de uma pessoa, o que sair passa para a lista da `ml.aviso_do_sistema` num SQL novo.
 
 ### Q-132 — Ligar o aviso de IA na primeira mensagem?
 

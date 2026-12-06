@@ -32,6 +32,8 @@
 //      Action, pelo PR_TITULO e pelo BASE_SHA; no computador, só um aviso);
 //  11. a rodada diária (DEC-299, trava 88): a lista scripts/rodada.json confere; o PR da rodada (ramo "rodada/") só
 //      mexe nas pastas permitidas e diz o risco, nunca menor que o da lista.
+//      O docs/rodada/prompt.md tem o "--- começo ---" e o "--- fim ---" uma vez cada, sozinhos na linha, nessa ordem
+//      (fora das citações entre crases do cabeçalho).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -402,6 +404,27 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
       else if (dito.toLowerCase() === 'baixo' && c.risco !== 'baixo') erro('scripts/rodada.json', `a descrição diz baixo, e a lista diz ${c.risco}: ${c.motivos.join('; ')}`);
     }
   }
+}
+
+// O prompt da rodada: o texto que a tarefa agendada leva fica entre as duas marcas, uma vez cada, sozinhas na linha.
+{
+  const arq = 'docs/rodada/prompt.md';
+  const cam = path.join(RAIZ, arq);
+  if (fs.existsSync(cam)) {
+    const linhas = fs.readFileSync(cam, 'utf8').split('\n');
+    const pos = {};
+    for (const marca of ['--- começo ---', '--- fim ---']) {
+      const sozinhas = [], soltas = [];
+      linhas.forEach((l, i) => {
+        if (l.trim() === marca) sozinhas.push(i);
+        else if (l.replaceAll('`' + marca + '`', '').includes(marca)) soltas.push(i + 1);
+      });
+      if (sozinhas.length !== 1) erro(arq, `"${marca}" sozinho na linha aparece ${sozinhas.length} vez(es); deve aparecer uma`);
+      for (const n of soltas) erro(arq, `linha ${n}: "${marca}" fora de uma linha só dele`);
+      pos[marca] = sozinhas[0];
+    }
+    if (pos['--- começo ---'] !== undefined && pos['--- fim ---'] !== undefined && pos['--- começo ---'] > pos['--- fim ---']) erro(arq, 'o "--- fim ---" vem antes do "--- começo ---"');
+  } else erro(arq, 'o prompt da rodada diária sumiu');
 }
 
 // ---------- Resultado ----------

@@ -564,7 +564,7 @@ flowchart TD
   G -- sim --> I[(estado: a instância ativa passa a ser a reserva)]
   I --> J[as conversas em andamento recebem um aviso curto do número novo, na hora, como resposta]
   I --> K[a fila de envio volta a sair pelo número novo]
-  I --> L[aviso ao Jean, no WhatsApp: deixar pronto um chip reserva novo]
+  I --> L[aviso ao Jean, por e-mail (DEC-300): deixar pronto um chip reserva novo]
 ```
 
 O aviso chega por e-mail porque, com o número dela fora, o WhatsApp dela não manda nada; o comando vem pelo Projeto pelo

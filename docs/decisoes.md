@@ -4,7 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-300**.
+Próximo número livre: **DEC-301**.
+
+## DEC-300 — O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail
+
+06/12/2026. Decisão do Jean de 05/12/2026, passada pelo orquestrador, sem exceção. **Substitui a DEC-069 e a DEC-039 na
+parte em que o aviso do sistema ia ao WhatsApp do Jean.**
+
+- **Pelo WhatsApp do Jean só vai o que vem de uma pessoa ou do negócio:** o contato, o recado, o lembrete que ele pediu,
+  o lead, a pergunta que ela não sabe, a conversa que precisa dele e o pedido do "pode" do 85.
+- **O alarme do sistema vai sempre por e-mail** (o Resend, DEC-046), esteja o número dela no ar ou não e esteja o
+  `geral.avisos_de_negocio` ligado ou não. A lista fixa é a `ml.aviso_do_sistema` (`sql/105`): as falhas e o vigia dos
+  comandos; a IA (o erro do Claude, a reserva da OpenAI, a IA parada e as voltas); o teto de verba do dia e do mês; o
+  número dela (caiu, voltou, trocado, a troca que falhou, o tempo fora do ar); a agenda sem ler, o áudio sem o arquivo,
+  o envio incerto e o parecer que não saiu. Com o `geral.avisos_de_negocio` ligado, a lista técnica da trava 83 continua
+  indo ao registro técnico em vez do e-mail.
+- **No 30,** o "Ver o canal" passa o evento à `ml.canal_do_aviso(evento)`; o `conferir_n8n.mjs` barra a pergunta do canal
+  sem o evento. O 30 é o único que avisa o Jean de alarme: os outros workflows chamam o 30. O código do painel de TV (o
+  84) e as respostas do 17 vão ao WhatsApp dele porque são a resposta a um pedido dele, não alarme.
+- **O que fica fora da lista** (o resumo, o plano da Diretora, a proposta da Analista, o lote para aprovar, o freio de
+  uma frente, a mensagem retida) é do negócio e segue pelo WhatsApp; a Q-140 confirma com o Jean.
+
 
 ## DEC-299 — A rodada diária: o risco por caminho, a régua e o ok do Jean lido no banco
 
@@ -4860,6 +4880,9 @@ registrar a mudança no `saas-standards` (um repositório público novo é trans
 
 ## DEC-069 — Os créditos do Claude acabaram: a OpenAI de reserva até o mês virar
 
+**Substituída pela DEC-300 na parte dos avisos:** o aviso da reserva, da IA parada e das voltas vai por e-mail, nunca ao
+WhatsApp do Jean.
+
 **Ajustada pela DEC-205:** o modelo de cada papel, e o da reserva, passa para a tabela de modelos; a reserva continua
 para o papel que estiver na Anthropic.
 
@@ -5386,6 +5409,8 @@ A Action nova "Testar o banco" aplica os `sql/` num Postgres de teste do própri
 roda um caso de teste por trava, em todo PR que mexe em `sql/`.
 
 ## DEC-039 — As falhas: só o tipo, avisadas ao Jean
+
+**Substituída pela DEC-300 no canal:** a falha vai por e-mail (ou ao registro técnico), nunca ao WhatsApp do Jean.
 
 01/12/2026. Proposta do Claude no plano da Fase 2. O workflow 01 grava em `ml.falhas` só o workflow, o nó e o tipo do
 erro, nunca a mensagem (pode ter texto de terceiro), e chama o 30, que avisa o Jean pelo WhatsApp dela ou, com o número
