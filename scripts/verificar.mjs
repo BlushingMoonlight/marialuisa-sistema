@@ -29,7 +29,9 @@
 //   9. os conjuntos de teste dos papéis (testes/papeis/, DEC-205, DEC-215, DEC-244): um por papel, no formato do LEIA-ME de lá,
 //      com as regras e o esquema da resposta, e cada campo da espera existe no esquema;
 //  10. o travado (DEC-204, trava 67): o PR que muda um caminho de scripts/travados.json diz "travado" no título (na
-//      Action, pelo PR_TITULO e pelo BASE_SHA; no computador, só um aviso).
+//      Action, pelo PR_TITULO e pelo BASE_SHA; no computador, só um aviso);
+//  11. a rodada diária (DEC-299, trava 88): a lista scripts/rodada.json confere; o PR da rodada (ramo "rodada/") só
+//      mexe nas pastas permitidas e diz o risco, nunca menor que o da lista.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -368,6 +370,36 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
       }
     } else if (!process.env.GITHUB_ACTIONS) {
       console.log('Aviso: sem o BASE_SHA, o travado não foi conferido (a Action "Verificar" confere no PR).');
+    }
+  }
+}
+
+// ---------- 11. A rodada diária (DEC-299, trava 88) ----------
+// A lista da rodada confere sempre. No PR da rodada (o ramo começa com "rodada/", PR_RAMO na Action): nada fora das
+// pastas permitidas nem do que ela nunca toca, e a descrição diz o risco ("Risco: baixo" ou "Risco: alto"), nunca menor
+// que o da lista (na dúvida, alto). A descrição que se diz da rodada fora do ramo dela também é barrada.
+{
+  const { conferir, classificar, mudancas } = await import('./rodada.mjs');
+  for (const e of conferir()) erro('scripts/rodada.json', e);
+  const ramo = process.env.PR_RAMO || '';
+  const corpo = process.env.PR_CORPO || '';
+  const base = process.env.BASE_SHA || '';
+  const daRodada = ramo.startsWith('rodada/');
+  if (!daRodada && /^\s*Rodada di[aá]ria\b/imu.test(corpo)) erro('scripts/rodada.json', 'a descrição se diz da rodada diária, mas o ramo não começa com "rodada/"');
+  // O PR de fork com o ramo "rodada/" nunca é da rodada (o repositório está público): ela só trabalha em ramo daqui.
+  const repoDoRamo = process.env.PR_REPO_RAMO || '';
+  const repoBase = process.env.GITHUB_REPOSITORY || '';
+  if (daRodada && repoDoRamo && repoBase && repoDoRamo !== repoBase) erro('scripts/rodada.json', `o ramo "rodada/" vem de outro repositório (${repoDoRamo}): a rodada só trabalha em ramo deste`);
+  if (daRodada) {
+    if (!/^[0-9a-f]{40}$/.test(base)) erro('scripts/rodada.json', 'o PR da rodada sem o BASE_SHA: o risco não foi conferido');
+    else {
+      const { arquivos, acrescentado, estado } = mudancas(base, RAIZ);
+      const c = classificar(arquivos, acrescentado, undefined, estado);
+      if (c.nunca.length) erro('scripts/rodada.json', `a rodada mexeu no que ela nunca toca: ${c.nunca.join(', ')} (trava 88)`);
+      if (c.fora.length) erro('scripts/rodada.json', `a rodada mexeu fora das pastas permitidas: ${c.fora.join(', ')} (trava 88)`);
+      const dito = (corpo.match(/^\s*\**Risco:?\**:?\s*(baixo|alto)\b/imu) || [])[1];
+      if (!dito) erro('scripts/rodada.json', 'a descrição do PR da rodada não diz "Risco: baixo" nem "Risco: alto"');
+      else if (dito.toLowerCase() === 'baixo' && c.risco !== 'baixo') erro('scripts/rodada.json', `a descrição diz baixo, e a lista diz ${c.risco}: ${c.motivos.join('; ')}`);
     }
   }
 }

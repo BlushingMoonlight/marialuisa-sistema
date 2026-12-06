@@ -86,7 +86,7 @@ caso('os testes do dia: na main, só com Merge, e a falha abre a Issue', () => {
 });
 
 caso('numa pilha, o pesado só no topo: base na main, fora de rascunho, e o edited só com a base nova (ADR 0016, item 13)', () => {
-  for (const f of ['testar-banco.yml', 'conferir-n8n.yml']) {
+  for (const f of ['testar-banco.yml', 'conferir-n8n.yml', 'regua.yml']) {
     const y = de(f);
     assert.match(y, /^    types: \[opened, synchronize, reopened, ready_for_review, edited\]$/m, f + ' sem os tipos');
     // A edição sem base nova não cancela o teste do mesmo commit (grupo à parte), e o Run workflow roda sempre.
@@ -100,6 +100,13 @@ caso('numa pilha, o pesado só no topo: base na main, fora de rascunho, e o edit
   }
   // A leve continua em todo PR, também no rascunho.
   assert.doesNotMatch(de('verificar.yml'), /pull_request\.draft/);
+});
+
+caso('a régua roda em todo PR, sem paths, só ela (DEC-299, trava 88)', () => {
+  const y = de('regua.yml');
+  assert.doesNotMatch(y, /^\s+paths(-ignore)?:/m);
+  assert.match(y, /SO_REGUA: '1'/);
+  assert.match(y, /run: bash scripts\/testar_banco\.sh/);
 });
 
 caso('todo teste de testes/n8n roda no Conferir de cada PR', () => {
