@@ -5,10 +5,12 @@ Rodam num Postgres de teste, **nunca no banco de verdade**: a Action "Testar o b
 aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/testar_banco.sh` (apaga e recria o banco
 `ml` daquele Postgres).
 
-- O script monta o banco igual ao passo 1.1 do plano (o `ml_n8n` dono, o `ml_leitura`, o esquema `ml`), aplica os
-  `sql/` em ordem e aplica de novo (todo arquivo pode rodar de novo).
+- O script monta o banco igual ao passo 1.1 do plano (o `ml_n8n` dono, o `ml_leitura`, o esquema `ml`) e cria o
+  `ml_painel` como no passo 1 do "Como ligar" de `docs/fluxo/painel.md` (sem o `CONNECT`, que vem do `sql/101`), aplica
+  os `sql/` em ordem e aplica de novo (todo arquivo pode rodar de novo).
 - Cada arquivo `NN_assunto.sql` roda como o `ml_n8n`, dentro de uma transação desfeita no fim (`BEGIN` e `ROLLBACK`).
-  O `90_dados_para_leitura.sql` grava os dados que o `leitura_01.sql` lê como o `ml_leitura`.
+  O `90_dados_para_leitura.sql` grava os dados que o `leitura_01.sql` lê como o `ml_leitura`. O que termina em
+  `ml_painel.sql` roda como o `ml_painel` (DEC-296).
 - **Dados inventados:** os testes usam telefone, CPF e CNPJ inventados para conferir as travas. Todo arquivo diz
   "Dados inventados" na primeira linha; só assim o `verificar.mjs` os aceita (DEC-075). Nunca um dado de verdade.
 - Trava nova no banco entra com o teste dela, no mesmo PR.
@@ -123,5 +125,6 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `103_nome_e_data_na_saida.sql` | O nome e a data na saída (DEC-290, trava 80): a hora de relógio e não a quantidade nem a duração (a meia, a tarde, a hora solta só na fonte), a data e não a fração, o dia, o dia da semana que marca um dia e não "a segunda vez", o nome chamado e não "Oi, tudo bem" nem as palavras comuns ("Entendi", "Opa"); desligado, nada muda; o nome do banco, o que a pessoa escreveu e o do Jean passam, o inventado fica; a hora, a data e o dia da pessoa, do que já saiu, do arquivo e da reserva que vale passam; os inventados, o da resposta retida, o da reserva recusada e o pedido ilegível ficam; os três problemas juntos e uma função só |
 | `104_melhorias.sql` | As melhorias que ela pede (DEC-291, travas 29 e 86): desligado, nada abre nem sai; ligado, os três sinais abrem (a parte retida, o interessado quente e a marca de teste não), o texto da Issue no modelo fixo sem dado de terceiro, a Issue guardada (também no registro técnico), o comentário do sinal que cresce, o que some fecha, o ok do Jean pelo "pode" (uma vez por dia, sem passar por cima de outra ordem dele) e as melhorias no resumo do dia |
 | `105_melhorias_no_github.sql` | As melhorias no GitHub (DEC-294, travas 29 e 86): construído e desligado, nada muda; a leitura que falhou não tira ninguém; fora das 8h às 20h só marca; um PR por vez, o mais antigo; o "não" ao ok gravado (nos 15 minutos, sem outra mensagem do Jean nem outro aviso dela no meio; fora disso, só descarta), a etiqueta marcada uma vez e nenhuma pergunta mais; o "não" a outra ordem como era; a vencida com o comando; o PR que saiu da lista sai da espera e volta; os recusados de hoje no resumo |
+| `106_ml_painel.sql` | O usuário próprio do painel de TV (DEC-296, travas 70 e 94), rodando como o `ml_painel`: entra no banco (o `CONNECT` do `sql/101`), chama a porta e, desligada, toda ação responde "desligado"; executa só a `ml.painel_pedido` e a `ml.totais_do_painel`; nenhuma tabela, visão nem sequência, nenhuma outra função, nada criado no esquema; ler o `ml.contatos`, ligar o `geral.painel`, gravar uma sessão, ler a `ml.painel_numeros` sem a porta e a "Ler estado" dão erro de permissão |
 | `leitura_02_crm.sql` | O `ml_leitura` lê o CRM pela `ler_crm` e não roda as perguntas do dia, o comando 60 nem as funções de dentro (DEC-185, trava 54) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código nenhum; cada mensagem marcada (DEC-066, travas 9 e 23) |

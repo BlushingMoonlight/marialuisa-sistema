@@ -1,7 +1,8 @@
 // Teste: a porta do painel de TV no n8n (o 84; DEC-282; travas 70 e 94). O n8n faz o SHA-256 do que chega e nunca
 // manda o valor em texto ao banco; só chama a ml.painel_pedido; o código vai só ao número do Jean, pelo 25, e nunca
 // volta à página; com o WhatsApp fora, a página ouve "espere"; o caminho fica guardado (DEC-071); as execuções não
-// guardam nada e o 84 nunca é MCP. Dados inventados. Roda na Action "Conferir n8n e SQL" e no computador:
+// guardam nada e o 84 nunca é MCP; o webhook aceita só a origem da página (DEC-296). Dados inventados. Roda na Action
+// "Conferir n8n e SQL" e no computador:
 // node testes/n8n/painel.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict'; import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -56,5 +57,18 @@ caso('o caminho guardado, as execuções sem nada e nunca MCP', () => {
   assert.equal(w.settings.saveDataSuccessExecution, 'none');
   assert.equal(w.settings.saveDataErrorExecution, 'none');
   assert.equal(w.settings.availableInMCP, false);
+});
+const { regrasDoGit, perigos } = await import('../../scripts/regras_n8n.mjs');
+caso('a origem: só a página do GitHub Pages, e a regra recusa outra origem ou outro workflow (DEC-296)', () => {
+  const g = no('Receber o pedido');
+  assert.deepEqual(g.parameters.options, { allowedOrigins: 'https://blushingmoonlight.github.io' });
+  const todas = x => [...regrasDoGit(x), ...perigos(x)].join(' | ');
+  assert.ok(!/origem|hosts_permitidos/.test(todas(w)), todas(w));
+  const outra = structuredClone(w); outra.nodes.find(y => y.name === 'Receber o pedido').parameters.options.allowedOrigins = '*';
+  assert.match(todas(outra), /aceita a origem \*/);
+  const fora = structuredClone(w); fora.nodes.find(y => y.name === 'Receber o pedido').parameters.options.allowedOrigins = 'https://exemplo.invalid';
+  assert.match(todas(fora), /aceita a origem https:\/\/exemplo\.invalid/);
+  const noutro = structuredClone(w); noutro.name = '83 - Empresa - Outro';
+  assert.match(todas(noutro), /aceita a origem/);
 });
 console.log(`\n${n} casos do painel de TV.`);

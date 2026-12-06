@@ -6,6 +6,9 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const HOSTS = JSON.parse(fs.readFileSync(path.join(AQUI, 'hosts_permitidos.json'), 'utf8')).hosts;
+// As origens que um webhook aceita (allowedOrigins): o webhook não chama a origem, só a aceita; só a da lista e só no
+// workflow dela (DEC-296, trava 94).
+export const ORIGENS = JSON.parse(fs.readFileSync(path.join(AQUI, 'hosts_permitidos.json'), 'utf8')).origens || [];
 // As únicas variáveis do servidor que um workflow lê (DEC-050).
 export const VARIAVEIS = ['ML_HMAC_CHAVE', 'ML_JEAN_WHATSAPP', 'ML_JEAN_EMAIL'];
 // O endereço secreto da agenda do Jean (DEC-197, trava 56): uma variável só do 09, que só ele lê.
@@ -125,8 +128,15 @@ export function perigos(w) {
     if (/process\.env/.test(txt)) out.push(`o nó "${n.name}" lê process.env`);
     // Endereços: só os da lista (DEC-054). A nota (sticky note) não chama nada e fica de fora. Usuário e senha no
     // endereço (algo@host) escondem o host de verdade: reprovado.
+    // A origem aceita pelo webhook não é um endereço chamado: sai do texto conferido e é conferida na lista das origens.
+    let txtHosts = txt;
+    if (n.type === 'n8n-nodes-base.webhook' && (n.parameters?.options || {}).allowedOrigins !== undefined) {
+      const origem = String(n.parameters.options.allowedOrigins);
+      if (!ORIGENS.some(o => o.origem === origem && o.workflow === num)) out.push(`o nó "${n.name}" aceita a origem ${origem}, fora das origens de scripts/hosts_permitidos.json`);
+      txtHosts = textoDe({ parameters: { ...n.parameters, options: { ...n.parameters.options, allowedOrigins: undefined } } });
+    }
     if (n.type !== 'n8n-nodes-base.stickyNote') {
-      for (const m of txt.matchAll(/https?:\/\/([A-Za-z0-9.-]+)/g)) if (!HOSTS.includes(m[1].toLowerCase())) out.push(`o nó "${n.name}" chama ${m[1]}, fora de scripts/hosts_permitidos.json`);
+      for (const m of txtHosts.matchAll(/https?:\/\/([A-Za-z0-9.-]+)/g)) if (!HOSTS.includes(m[1].toLowerCase())) out.push(`o nó "${n.name}" chama ${m[1]}, fora de scripts/hosts_permitidos.json`);
       if (/https?:\/\/[^\/\s"'\\]*@/.test(txt)) out.push(`o nó "${n.name}" tem um endereço com "@" antes do caminho`);
     }
     if (n.type === 'n8n-nodes-base.httpRequest' && /^=/.test(String((n.parameters || {}).url || '')) && !/^=\s*https:\/\/[A-Za-z0-9.-]+\//.test(String(n.parameters.url)))

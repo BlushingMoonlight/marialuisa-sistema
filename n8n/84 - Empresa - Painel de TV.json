@@ -31,7 +31,9 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "caminho-guardado-no-bitwarden",
-        "options": {},
+        "options": {
+          "allowedOrigins": "https://blushingmoonlight.github.io"
+        },
         "responseMode": "responseNode"
       }
     },

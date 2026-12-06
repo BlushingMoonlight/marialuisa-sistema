@@ -15,17 +15,6 @@ Próximo número livre: **Q-140**.
 
 ## Em aberto
 
-### Q-139 — O protótipo 5 do painel de TV está aprovado?
-
-**De onde veio:** a DEC-295. O Jean achou o protótipo 4 bonito e pediu mais respiro, o giro um pouco mais rápido, um 3D
-mais vivo e um visual de sala de controle de bom gosto. O protótipo 5, a pesquisa (seção 8), a medição e as fotos do
-antes e do depois de cada ajuste estão em [`docs/design/painel/`](design/painel/LEIA-ME.md); o link da prancheta, que
-mostra o movimento, é o mesmo e vai na descrição do PR. Os rótulos dos papéis ficam em duas faixas nas bordas da cena,
-ligados à esfera por uma linha na cor do papel (a medição está no `LEIA-ME.md`).
-
-**Sugestão:** aprovar, ou dizer o que ainda ajustar. Depois da aprovação vem a página no `marialuisa-painel`, com o mesmo
-desenho, ligada à leitura nova.
-
 ### Q-132 — Ligar o aviso de IA na primeira mensagem?
 
 **De onde veio:** a DEC-273. Para rever na segunda, 07/12/2026, às 16h. A Política de Uso da Anthropic pede o aviso no
@@ -184,6 +173,7 @@ hora, num PR só de testes. A outra saída é o 23h59 valer como "até o fim do 
 - Q-136 → DEC-293 (o protótipo 3 não aprovado; o protótipo 4 com ajustes finos na mesma linha)
 - Q-137 → DEC-292 (a Diretora propõe a meta de cada frente depois de 4 semanas de dados de verdade, num PR travado próprio)
 - Q-138 → DEC-295 (o protótipo 4 bonito; o protótipo 5 com mais respiro, o giro em 120 s, um 3D mais vivo e a sala de controle de bom gosto)
+- Q-139 → DEC-296 (o protótipo 5 aprovado; a página no `marialuisa-painel`, o usuário `ml_painel` e a origem da página no 84)
 
 ## Fontes
 
