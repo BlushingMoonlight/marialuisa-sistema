@@ -23,7 +23,7 @@ o detalhe; quando e se o Jean roda os testes é da lista dele, a saas-standards#
   sem aprovar antes, hoje das 8h às 22h") cujo **único contato é o segundo número**, com a origem "indicação do Jean"
   e a base legal "teste do próprio Jean". Aprove o comando no app.
 - **Onde conferir:** no Projeto ("como estão as coisas?" lê a "Ler estado"; "me mostra a conversa com o fornecedor"
-  lê a "Ler conversa"), no WhatsApp do Jean (os avisos), no e-mail dele (o aviso de reserva) e no GitHub (as Actions).
+  lê a "Ler conversa"), no WhatsApp do Jean (os avisos do negócio), no e-mail dele (os alarmes do sistema, DEC-300) e no GitHub (as Actions).
 
 Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o terceiro** são os que fazem os fornecedores;
 **o dela** é o número da BR DID.
@@ -179,7 +179,7 @@ por ele, DEC-114).
 - **O erro do Claude que não é de crédito** (DEC-160) também é difícil de forçar daqui: fica conferido pelo
   `testes/n8n/ia_reserva.mjs` e pelo `10_reserva.sql`. Se acontecer de verdade, chega "O Claude deu erro... passei essa
   mensagem para a OpenAI" uma vez no dia, e a resposta ao contato sai normalmente. O aviso dos 80% não existe mais (DEC-161).
-- **Onde conferir:** o seu WhatsApp (os avisos); no Projeto, a "Ler estado" (`ia_reserva`).
+- **Onde conferir:** o seu e-mail (os avisos da IA vão só por e-mail, DEC-300); no Projeto, a "Ler estado" (`ia_reserva`).
 
 ### 12. A resposta fora da janela e o "digitando..." (DEC-093)
 

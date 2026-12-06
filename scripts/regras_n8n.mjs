@@ -176,7 +176,10 @@ export function regrasDoGit(w) {
     if (/ml\.ler_ok_do_jean\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" lê o ok do Jean fora do 18 (trava 88)`);
     // As perguntas do CRM ao Jean gravam cada pergunta como feita: só o 62 as chama, uma vez por dia útil (trava 54).
     if (/ml\.perguntas_do_dia\b/.test(txt) && num !== 62) out.push(`o nó "${n.name}" chama as perguntas do CRM fora do 62 (trava 54)`);
+    // O alarme do sistema nunca ao WhatsApp do Jean (DEC-300): o 30 pergunta o canal com o evento, nunca sem ele.
+    if (/ml\.canal_do_aviso\s*\(\s*(\)|[^,()]*\))/.test(txt)) out.push(`o nó "${n.name}" pergunta o canal do aviso sem o evento: o alarme do sistema iria ao WhatsApp do Jean (DEC-300)`);
   }
+  if (num === 30 && !(w.nodes || []).some(n => /ml\.canal_do_aviso\(\$1, \$3\)/.test(textoDe(n)))) out.push('o 30 não pergunta o canal do aviso com o evento e o detalhe (DEC-300)');
   return out;
 }
 
