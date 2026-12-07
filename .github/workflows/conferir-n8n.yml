@@ -213,3 +213,5 @@ jobs:
         run: node testes/n8n/caderno_vendas.mjs
       - name: As melhorias viram Issues, o 85 no GitHub, o pode e o não do Jean e o resumo (DEC-291, DEC-294)
         run: node testes/n8n/melhorias.mjs
+      - name: A citação na leitura pelo WhatsApp do Jean, só da conversa daquele contato (DEC-317)
+        run: node testes/n8n/citacao.mjs
