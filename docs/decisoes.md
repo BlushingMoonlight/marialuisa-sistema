@@ -4,7 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-312**.
+Próximo número livre: **DEC-313**.
+
+## DEC-312 — O chat do site do RXSync é pedido do titular: ela responde, e não procura a pessoa
+
+07/12/2026. Mudança do chat do site do RXSync (rxsync-sistema #396), passada pelo orquestrador. **Completa a DEC-284 e a
+DEC-260.**
+
+- **O que mudou no site:** o chat não tem mais a caixa "aceito que falem comigo". O `chat.iniciado` leva
+  `consentimento: {whatsapp: true, base_legal: "pedido_do_titular", texto_versao: "pedido-chat-2026-12-v1", marcado_em}`.
+  A base legal é o pedido do titular (LGPD, art. 7º, V), não o consentimento.
+- **Na origem e no contato:** com `base_legal` igual a `pedido_do_titular`, a origem (`ml.origens_do_contato`) e o
+  contato novo guardam "pedido do titular (art. 7º, V): procedimentos preliminares a contrato; pediu a resposta pelo
+  chat da RXSync (texto pedido-chat-2026-12-v1)"; a caixa fica falsa na origem, porque não houve consentimento. O `texto_versao` novo passa
+  na conferência de sempre (letras, números, ponto, traço e sublinhado, até 30). Sem o campo (os eventos de antes), tudo
+  segue como era: a caixa marcada é consentimento, e sem ela é o legítimo interesse (DEC-247).
+- **Só para responder (trava 95):** o contato que nasce do pedido fica marcado (`ml.contatos.so_responder`). A Maria
+  responde no WhatsApp (a vez do chat e a conversa que a pessoa continuar), mas nada sai a esse número na marca por
+  iniciativa dela: a `ml.liberar_envio` descarta, com o motivo `so_responder`, a mensagem pedida pelo negócio, a vez da
+  retomada, o retorno e o lote de uma prospecção da mesma marca (o contato esquecido ou apagado não conta). A entrada
+  seguinte do site (a ficha iniciada, o mini teste) registra a origem, mas não abre a vez dela. A ordem do Jean (o
+  recado, o agradecimento) sai, como sempre. O descarte é na saída: o retorno e a vez ainda são escritos antes de cair.
+- **Quando a pessoa pede ou contrata:** a iniciativa volta, em todos os contatos da marca com o número, quando a própria
+  pessoa marca depois a caixa do WhatsApp num formulário do site (a base passa a ser o consentimento), conclui o
+  cadastro (a `ficha.concluida`, e as boas-vindas saem) ou vira cliente (a origem `cliente`, por um gatilho no contato:
+  a cobrança e os casos da clínica saem, pela execução do contrato). O pedido feito só pela conversa ("pode me chamar
+  amanhã") ainda não solta: é a Q-141. O contato que já existia na marca antes do chat (um lead da prospecção, uma
+  ficha) continua com a base que tinha, e a prospecção dele, com a abertura que ainda não saiu, segue.
+- `sql/111`; teste `testes/banco/115_pedido_do_titular.sql`. O PR do RXSync que liga o chat (rxsync-sistema #397)
+  entra depois deste.
 
 ## DEC-311 — A busca de empresas (o 07) devolve o endereço, que a sondagem confere
 
