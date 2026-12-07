@@ -31,6 +31,9 @@ PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD=teste_local node testes/ensaio/maria
 PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD=teste_local node testes/ensaio/empresa.mjs
 ```
 
+- **A regra (DEC-329):** depois de cada correção, rode só os casos afetados (`ENSAIO_SO="parte do nome"` no
+  `maria.mjs`); o ensaio completo da Maria e o da empresa (uma sequência de dias, que não se divide) rodam uma vez, no
+  fim, no topo da pilha.
 - `ENSAIO_SO=<texto>` (só no da Maria) roda só os casos com esse texto no nome (vários, separados por vírgula);
   `ENSAIO_RASTRO=1` mostra os nós rodados no caso que falhou (no da empresa, os da pesquisa do dia 1).
 - Com a IA falsa (o padrão), as respostas são fixas por situação: testa o encanamento, não a qualidade das respostas.

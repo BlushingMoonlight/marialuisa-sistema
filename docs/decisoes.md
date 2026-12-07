@@ -4,7 +4,24 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-329**.
+Próximo número livre: **DEC-330**.
+
+## DEC-329 — O CLAUDE.md enxuto, o revisor pelo risco e o ensaio só dos casos afetados
+
+07/12/2026. Pedido do Jean, pelo orquestrador (ADR 0017, itens 8 e 11). No `CLAUDE.md`, no
+[`docs/contexto.md`](contexto.md) e no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
+
+- **O CLAUDE.md enxuto:** fica só o que vale sempre (o que nunca fazer, os limites fixos, como trabalhar, o PR, o
+  `verificar.mjs`, os dados de terceiro, o travado, os nomes das pastas, a exceção de MCP numa frase), com cerca de
+  metade das letras. O resto (o histórico, as DECs que justificam cada regra, as listas longas, como os 19 comandos, as
+  funções do `ml_leitura`, a empresa de agentes, a API, os avisos e o banco) foi para o `docs/contexto.md`, palavra por
+  palavra, nas mesmas seções, lido sob demanda; cada seção cortada aponta para lá.
+- **O revisor pelo risco:** o revisor independente do PR simples roda no Sonnet; o do PR travado, do que apaga dado ou
+  mexe em segurança, dinheiro, lei ou dado de terceiro, no Opus; nunca o Fable.
+- **O ensaio:** depois de cada correção, só os casos afetados (`ENSAIO_SO="parte do nome"` no
+  `testes/ensaio/maria.mjs`); o ensaio completo da Maria e o da empresa (uma sequência de dias, que não se divide) uma
+  vez, no fim, no topo da pilha.
+- **O que não muda:** nenhuma regra. As sessões trabalham e decidem como antes; só o lugar do texto mudou.
 
 ## DEC-328 — O índice das decisões e das travas: as sessões leem o índice e buscam o trecho
 
