@@ -12,7 +12,7 @@ const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)'), w22 = ler('22 - Co
 
 caso('o 22 manda o "sem_receber" ao 30, com a missão e quantos', () => {
   assert.ok(w22.connections['Pegar a fila'].main[0].some(c => c.node === 'Ficou sem receber?'));
-  assert.match(JSON.stringify(no(w22, 'Ficou sem receber?').parameters), /\['sem_receber', 'abertura_adiada'\]\.includes\(\$json\.acao\)/);
+  assert.match(JSON.stringify(no(w22, 'Ficou sem receber?').parameters), /\['sem_receber', 'abertura_adiada', 'correcao', 'conferir_resposta'\]\.includes\(\$json\.acao\)/);
   assert.equal(w22.connections['Ficou sem receber?'].main[0][0].node, 'Avisar: sem receber');
   const v = no(w22, 'Avisar: sem receber').parameters.workflowInputs.value;
   assert.equal(v.evento, '={{ $json.acao }}'); assert.match(v.detalhe, /\$json\.motivo/); assert.match(v.missao_id, /missao_id/);

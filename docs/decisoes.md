@@ -4,7 +4,52 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-321**.
+Próximo número livre: **DEC-323**.
+
+## DEC-322 — Nada de desdizer sozinha: a correção espera o "pode" do Jean
+
+07/12/2026. Pedido do Jean, pelo orquestrador (item 8 do incidente de 07/12, mensagem das 11h25). No `sql/119`, na
+trava 103 e no registro do incidente ([`docs/incidentes/2026-12-07-oferta-desmentida.md`](incidentes/2026-12-07-oferta-desmentida.md)).
+
+- **A regra:** a mensagem que retira, corrige ou contradiz algo que já foi dito ao contato, ou pede desculpa por ter
+  dito, nunca sai sozinha. Vira um lote que espera o "pode" do Jean ("aprova o lote N", aqui ou no Projeto); sem
+  resposta, ou com "recusa", nada sai.
+- **Como ela percebe:** pela frase (`ml.desmente`: me adiantei, acabei me adiantando, me enganei, desconsidere, retiro o
+  que disse, não vale mais, na verdade não, não envie ou não precisa enviar as fotos...) ou pelo sinal `desdiz`, que a
+  IA marca na resposta. "Desculpa a demora" não conta. Quem ainda não recebeu nada dela não tem o que desdizer.
+- **A conferência do código, sem frase nenhuma:** a mensagem das 10h24 do incidente ("a secretária lança no painel")
+  contradizia a oferta sem pedir desculpa, e nenhuma lista de frases pega isso. Por isso, a primeira resposta dela
+  depois de um recado do Jean das últimas 24 horas também espera o "pode", a não ser que seja neutra (só agradece,
+  confirma ou cumprimenta: "que ótimo", "combinado, obrigada"; `ml.resposta_neutra`). Escolhemos o código, e não um
+  juiz que compara com o combinado, porque o juiz é outra IA e pode errar do mesmo jeito; o custo é o Jean aprovar uma
+  mensagem a mais por recado. A correção que ele aprova não puxa a próxima para o "pode".
+- **A reescrita da Revisora:** a reescrita (o 24) não tem o sinal `desdiz`. Numa conversa com recado do Jean, a
+  reescrita também espera o "pode", além de passar pela `ml.desmente`; o juiz e a reescrita leem o combinado como dito
+  por ordem do Jean, e não como promessa dela (o juiz não reprova a resposta certa por prometer).
+- **Toda origem:** a mesma conferência roda na fila do 22, antes de qualquer envio (`ml.desmentidos_na_fila`): o
+  retorno e a retomada do 61, o lembrete e o que não passou pela "Gravar a resposta" do 21 também esperam o "pode".
+- **O que fica segurado:** a resposta inteira (todas as partes), num lote de recado não liberado. O 30 avisa o Jean
+  com o texto e o número do lote ("Uma correção espera o seu ok" ou, na primeira depois do recado e na reescrita, "Uma
+  resposta espera o seu ok"). Uma correção nova do mesmo contato toma o lugar da que ainda esperava. Aprovada, sai e
+  passa a valer como combinado (DEC-321).
+
+## DEC-321 — O combinado pelo Jean vale como fato na conversa
+
+07/12/2026. Pedido do Jean, pelo orquestrador (item 7 do incidente de 07/12, mensagem das 11h25). No `sql/119`, na
+trava 102 e no registro do incidente ([`docs/incidentes/2026-12-07-oferta-desmentida.md`](incidentes/2026-12-07-oferta-desmentida.md)).
+
+- **A causa:** a assistente da conversa (o 21) via a oferta que o Jean mandou pelo Projeto como uma mensagem dela, sem
+  saber que veio dele; fora do manual e do "pode dizer", tratou como promessa sem autorização e desdisse.
+- **A regra:** antes de responder, o 21 lê tudo o que já foi dito ao contato por ordem ou com o ok do Jean (os
+  recados liberados, venham do Projeto, do WhatsApp dele ou de uma correção que ele aprovou; a primeira mensagem e a
+  rodada nova que ele aprovou, com "aprovar antes"; e a orientação que ele deu ao liberar o contato, marcada como
+  orientação a ela), até os 10 mais novos, em 60 dias, e o pedido leva esse bloco como fato ("O que já foi dito a este contato por ordem do Jean"). O combinado
+  vale como o "pode dizer", mesmo fora do manual e do briefing: ela nunca desdiz, retira, corrige, contradiz nem pede
+  desculpa por ele, e nunca pede à pessoa que não faça o que foi oferecido. Na dúvida, responde sem prometer mais nada
+  e marca `precisa_do_jean`.
+- **O que não muda:** o recado continua saindo na hora, com o lote liberado (DEC-097), e o fechamento, o valor e o
+  pagamento continuam do Jean (DEC-002). Nos negócios, ela segue sem citar o Jean para fora (DEC-319): o bloco é só
+  para ela saber o que foi combinado.
 
 ## DEC-320 — No orçamento e na secretária comum, ela continua falando em nome do Jean
 
