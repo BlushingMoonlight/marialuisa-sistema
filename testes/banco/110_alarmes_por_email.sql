@@ -8,8 +8,8 @@ BEGIN
   PERFORM ml.marcar_numero(true);
   FOREACH ev IN ARRAY ARRAY['falha', 'falha_continua', 'falha_voltou', 'comandos_demais', 'ia_claude_falhou', 'ia_reserva',
     'ia_voltou', 'ia_parada', 'ia_destravou', 'teto_do_dia', 'teto_do_mes', 'numero_caiu', 'numero_voltou', 'numero_trocado',
-    'troca_falhou', 'fora_do_ar', 'agenda_sem_ler', 'audio_sem_arquivo', 'envio_incerto', 'parecer_nao_saiu',
-    'mensagem_sem_numero'] LOOP
+    'troca_falhou', 'fora_do_ar', 'agenda_sem_ler', 'audio_sem_arquivo', 'envio_incerto', 'falha_no_envio',
+    'parecer_nao_saiu', 'mensagem_sem_numero'] LOOP
     ASSERT ml.canal_do_aviso(ev, NULL) = 'email', format('o alarme %s foi ao WhatsApp com o número no ar', ev);
   END LOOP;
   -- Toda a lista técnica da trava 83 é alarme do sistema.

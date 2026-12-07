@@ -4,7 +4,19 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-310**.
+Próximo número livre: **DEC-311**.
+
+## DEC-310 — A mensagem que o WhatsApp recusou três vezes é alarme do sistema
+
+06/12/2026. Bug achado no ensaio geral da Maria (pedido do orquestrador das 18h35). **Completa a DEC-300 e a DEC-120.**
+
+- **O que acontecia:** quando a Evolution recusava a mesma mensagem 3 vezes, o 22 avisava como `mensagem_retida`, que é
+  do negócio: o aviso ia ao WhatsApp do Jean, pela mesma Evolution que estava recusando, e dizia "a conferência
+  segurou (falha_no_envio)", o que não era verdade.
+- **Agora:** o 22 manda o evento `falha_no_envio`, que entra na lista fixa dos alarmes do sistema
+  (`ml.aviso_do_sistema`, `sql/110`) e vai por e-mail, com o texto próprio no 30 ("o WhatsApp recusou uma mensagem
+  minha três vezes, e ela ficou parada"). O envio incerto continua como estava (`envio_incerto`).
+- Testes: `testes/banco/110_alarmes_por_email.sql` e `testes/n8n/avisos_de_negocio.mjs`.
 
 ## DEC-309 — O alarme do sistema sai por e-mail também com o registro técnico ligado
 
@@ -170,7 +182,7 @@ DEC-261 na parte em que o aviso do sistema ia ao WhatsApp do Jean.**
   `geral.avisos_de_negocio` ligado ou não. A lista fixa é a `ml.aviso_do_sistema` (`sql/105`): as falhas e o vigia dos
   comandos; a IA (o erro do Claude, a reserva da OpenAI, a IA parada e as voltas); o teto de verba do dia e do mês; o
   número dela (caiu, voltou, trocado, a troca que falhou, o tempo fora do ar); a agenda sem ler, o áudio sem o arquivo,
-  o envio incerto, o parecer que não saiu e a mensagem que chegou sem o número. Nos eventos de nome composto, o estado
+  o envio incerto (e, desde a DEC-310, a falha no envio), o parecer que não saiu e a mensagem que chegou sem o número. Nos eventos de nome composto, o estado
   vem no detalhe: o plano da Diretora, a troca de modelo e a análise que falharam ou saíram da cerca, e o freio pelo
   número dela que caiu, são alarme; o plano proposto, a troca que passou, a mudança da Analista e o freio por dano são
   do negócio. Com o `geral.avisos_de_negocio` ligado, a lista técnica da trava 83 continua

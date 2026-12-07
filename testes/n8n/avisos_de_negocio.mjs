@@ -32,6 +32,17 @@ caso('o 30: o aviso técnico vai ao registro; o alarme do sistema sai por e-mail
   assert.equal(vai({ agora: false, tecnico: false, canal: 'whatsapp' }), false);
   assert.deepEqual(liga(w30, 'Vai agora?', 1), []);
 });
+caso('o 22: a falha no envio é alarme do sistema, com texto próprio, e não "a conferência segurou" (DEC-310)', () => {
+  const w22 = ler('22 - Conversas - Enviar');
+  const v = no(w22, 'Avisar: falha no envio').parameters.workflowInputs.value;
+  const ev = f => new Function('$json', 'return (' + v.evento.replace(/^=\{\{/, '').replace(/\}\}$/, '') + ')')({ f });
+  assert.equal(ev({ motivo: 'falha_no_envio' }), 'falha_no_envio');
+  assert.equal(ev({ motivo: 'envio_incerto' }), 'envio_incerto');
+  const a = aviso('falha_no_envio', '');
+  assert.equal(a.assunto, 'Maria Luísa, Uma mensagem não saiu');
+  assert.match(a.texto, /o WhatsApp recusou uma mensagem minha três vezes/);
+  assert.doesNotMatch(a.texto, /conferência segurou/);
+});
 caso('o 30: a pergunta ao Jean leva de quem é, a frase marcada, o que decidir e como responder (trava 76)', () => {
   const d = JSON.stringify({ escalada: 12, marca: 'RXSync', nome: 'Ana', final: '0000', frase: 'a assistente manda lembrete no dia anterior?' });
   const a = aviso('pergunta_ao_jean', d);
