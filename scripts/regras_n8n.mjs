@@ -22,6 +22,9 @@ export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
 export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;', 'SELECT ml.ler_crm($1, $2) AS crm;',
   // O ok do Jean para a rodada diária (DEC-299, trava 88).
   'SELECT ml.ler_ok_do_jean($1) AS ok_do_jean;'];
+// A única ferramenta do 18 que grava, e só protege (DEC-323, trava 104): segurar a conversa de um contato na hora, sem a
+// aprovação do execute_workflow. Pelo nome e pela consulta fixa; o contato vai só como parâmetro.
+export const PROTECAO_18 = { nome: 'Segurar a conversa', consulta: 'SELECT ml.segurar_conversa($1) AS segurada;' };
 // A busca de empresas (DEC-108): o 07 é o único que chama a SerpAPI, com a credencial dela, e o 18 só chama o 07.
 export const BUSCA = '07 - Sistema - Buscar empresas';
 // A pesquisa na internet (DEC-126): o 08 chama a SerpAPI (o motor geral do Google), com a mesma credencial do 07, e o
@@ -123,8 +126,11 @@ export function perigos(w) {
       if (num !== 84 && c && c.name === 'Banco da Maria Luísa (painel)') out.push(`o nó "${n.name}" usa a credencial do painel fora do 84 (trava 70)`);
     }
     // As quatro consultas do 18 são fixas (DEC-066, DEC-185, DEC-299): o contato da "Ler conversa" vai só como parâmetro.
-    if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim()))
-      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das quatro leituras`);
+    if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim())
+        && !(n.name === PROTECAO_18.nome && String((n.parameters || {}).query || '').trim() === PROTECAO_18.consulta))
+      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das quatro leituras e da "Segurar a conversa"`);
+    // Segurar a conversa só pelo 18, a ferramenta de proteção do Projeto (DEC-323, trava 104).
+    if (/ml\.segurar_conversa\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" segura a conversa fora do 18 (trava 104)`);
     // Variáveis do servidor: só as três, sempre pelo nome (DEC-050, DEC-058). $env sem nome (o objeto inteiro, uma
     // chave calculada) é reprovado.
     for (const m of txt.matchAll(/\$env(?:\.([A-Za-z0-9_]+)|\[\s*\\?["']([A-Za-z0-9_]+)\\?["']\s*\])?/g)) {

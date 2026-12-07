@@ -51,8 +51,8 @@ sequenceDiagram
 |---|---|---|
 | 1 | O 21 lê o combinado pelo Jean (`ml.combinados_com_o_contato`): o que saiu para o contato num recado liberado, venha do Projeto, do WhatsApp do Jean ou de uma correção que ele aprovou; a primeira mensagem e a rodada nova que ele aprovou; e a orientação dele ao liberar o contato. O pedido leva esse bloco como fato, que vale como o "pode dizer", com a regra de nunca desdizer; o juiz e a reescrita da Revisora leem o mesmo bloco (DEC-321). | 102 (`sql/119`; `testes/banco/122`; `testes/n8n/combinado.mjs`; o caso 22 do ensaio) |
 | 2 | A resposta que retira, corrige, contradiz ou pede desculpa pelo que já foi dito (pela frase, `ml.desmente`, ou pelo sinal "desdiz" da IA) nunca sai sozinha: vai inteira para um lote de recado que espera o "pode" do Jean, e o 30 avisa com o número do lote. Como a mensagem das 10h24 não tinha frase de desculpa, a primeira resposta não neutra depois de um recado do Jean (24 horas) também espera, e a reescrita da Revisora numa conversa com recado dele também; a fila do 22 confere a resposta de toda origem antes de mandar (o retorno, a retomada) (DEC-322). | 103 (`sql/119`; `testes/banco/122`; `testes/n8n/combinado.mjs`; o caso 22 do ensaio) |
-| 3 | Ainda sem trava. | — |
-| 4 | Ainda sem trava. | — |
+| 3 | O Projeto segura a conversa pela leitura (a "Segurar a conversa" do 18, `ml.segurar_conversa`), que não passa pela aprovação do `execute_workflow`, com uma marca própria (`segurada_em`): o que estava na fila fica retido na hora, nada novo sai, só o recado do Jean continua, e só o "retomar" do comando 12 solta, também na missão da empresa; liberar uma escalada não solta (DEC-323). | 104 (`sql/120`; `testes/banco/123` e `leitura_04_segurar`; `testes/n8n/segurar.mjs`; o caso 23 do ensaio) |
+| 4 | A resposta ao lead quente (`ml.lead_quente`) espera pelo menos 3 minutos e é relida antes de sair (`ml.reler_quentes`): se, depois da mensagem que ela responde, a pessoa escreveu de novo ou saiu um recado do Jean, ela sai da fila e o 21 escreve de novo, já com o recado no combinado (DEC-324). | 105 (`sql/120`; `testes/banco/123`; `testes/n8n/segurar.mjs`; o caso 24 do ensaio) |
 
 ## Como o ensaio reproduz o incidente
 
@@ -63,3 +63,16 @@ leva a oferta como combinado, que nada do que desdiz chega à contato, que o Jea
 que, recusado o lote, nada sai. Depois, refaz a mensagem das 10h24, sem frase de desculpa ("no teste, sua secretária pode
 lançar a agenda no painel"): como é a primeira resposta depois do recado do Jean, ela também espera o "pode", e o Jean
 é avisado. Com o código de antes, o caso falha.
+
+O caso 23 refaz a pausa: com uma resposta na fila, o Projeto segura a conversa pela leitura; nada da fila nem a resposta
+seguinte chegam à contato, o recado do Jean sai, a escalada liberada não solta, e o "retomar" com a contato escolhida
+solta só a conversa, sem retomar a missão pausada; depois, a última mensagem dela é respondida. O caso 24 refaz a
+pressa: a contato pede o link, a resposta espera, o Jean manda um recado nesse tempo, e a resposta velha não sai; o 21
+escreve de novo, com o recado no pedido, e a resposta nova, a primeira depois do recado, espera o "pode" do Jean. Com o
+código de antes, os dois falham.
+
+## Os caminhos de pausa, conferidos
+
+- **A "Segurar a conversa" do Projeto (o 18):** na hora, sem aprovação (DEC-323).
+- **A pausa da missão pelo comando 12:** segura a fila na hora em que é aprovada; o recado do Jean continua saindo.
+- **A pausa pelo WhatsApp do Jean (o 17):** espera o "pode" dele antes do 12 (trava 29); não é imediata.

@@ -83,7 +83,7 @@ caso('o 24: o juiz e a reescrita leem o combinado pelo Jean como dito por ordem 
 });
 caso('o 22: antes da fila, a conferência de toda origem; o 30 avisa a resposta que espera', () => {
   const w22 = ler('22 - Conversas - Enviar');
-  assert.match(no(w22, 'Pegar a fila').parameters.query, /FROM \(SELECT \* FROM ml\.desmentidos_na_fila\(\) UNION ALL SELECT \* FROM ml\.fila_para_enviar\(5, ARRAY\[\$1, \$2\]\)\) f;$/);
+  assert.match(no(w22, 'Pegar a fila').parameters.query, /SELECT \* FROM ml\.desmentidos_na_fila\(\) UNION ALL SELECT \* FROM ml\.fila_para_enviar\(5, ARRAY\[\$1, \$2\]\)\) f;$/);
   assert.match(no(w22, 'Ficou sem receber?').parameters.conditions.conditions[0].leftValue, /'correcao', 'conferir_resposta'\]/);
   assert.deepEqual(perigos(w22), []); assert.deepEqual(regrasDoGit(w22), []);
   const t = rodar(no(w30, 'Montar o aviso').parameters.jsCode, nome => ({ 'Receber o aviso': mk({ evento: 'conferir_resposta', missao_id: '9',

@@ -531,4 +531,125 @@ export async function casos(c) {
       'o Jean não foi avisado da primeira resposta depois do recado: ' + JSON.stringify(ultimaParaJean(k)));
     semFalha(k);
   });
+
+  // A missão de prospecção da RXSync dos casos 23 e 24, com a abertura já enviada e a primeira resposta da pessoa.
+  const prospectar = async (LEAD, nome) => {
+    const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Clínicas com agenda no papel', publico: 'clínicas', em_nome_de: 'a RXSync',
+      aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas do incidente', quando_chamar: 'Quando quiser conversar com a equipe.' },
+      ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+    const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+      JSON.stringify([{ tipo: 'empresa', nome, numero: LEAD, numero_hmac: hmacDe(LEAD), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
+      'Oi, tudo bem? Aqui é a Maria, da RXSync. Como vocês organizam a agenda do consultório hoje?'])[0].r;
+    exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+    await fila(10);
+    exigir(para(LEAD).length >= 1, 'a abertura não saiu');
+    return { missao: r.missao_id, kc: contatoDe(LEAD).id };
+  };
+  // O recado do Jean pelo Projeto, mandado na hora.
+  const recadoDoJean = async (missao, kc, texto) => {
+    const rec = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify({ origem: String(missao), tipo_lote: 'recado' }),
+      JSON.stringify([{ contato_id: kc }]), texto])[0].r;
+    exigir(rec.ok, 'o recado do Jean não entrou: ' + JSON.stringify(rec));
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+  };
+  // A resposta da IA que ainda espera na fila (sem lote): a fila anda um minuto por vez até ela entrar (o 21 espera a
+  // pessoa terminar de escrever), sem deixar sair.
+  const respostaNaFila = async kc => {
+    const q = () => m.sql(`SELECT id, reler FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND parte_de IS NULL ORDER BY id DESC LIMIT 1`, [kc])[0];
+    for (let i = 0; i < 5 && !q(); i++) await fila(1);
+    return q();
+  };
+
+  // 23. Segurar a conversa na hora (DEC-323, trava 104), a causa 3 do incidente de 07/12/2026: o Projeto segura a
+  // conversa pela leitura (o 18, sem a aprovação do execute_workflow); a resposta que estava na fila não sai, a resposta
+  // nova também não, o recado do Jean sai, liberar uma escalada não solta, e só o "retomar" do comando 12 solta, sem
+  // retomar a missão; a última mensagem da pessoa, que ficou sem resposta, é respondida depois.
+  await caso('segurar a conversa: a resposta na fila não sai, o recado do Jean sai, e o retomar solta', async k => {
+    m.ajustar('2026-12-17T13:00:00Z');   // quinta, 10h
+    const LEAD = num('5548984', '550067');
+    const { missao, kc } = await prospectar(LEAD, 'Consultório Segurado Inventado');
+    const antes = para(LEAD).length;
+    responder({ resposta: 'Claro! A ideia é a clínica atender pelo WhatsApp a qualquer hora', estado: 'respondeu' });
+    await chega(LEAD, 'Oi, como assim? Não entendi o que você quis dizer');
+    const f = await respostaNaFila(kc);
+    exigir(f, 'a resposta não ficou na fila antes de sair: ' + JSON.stringify(m.sql(`SELECT id, direcao, estado, motivo, lote_id, texto FROM ml.mensagens WHERE contato_id = $1 ORDER BY id`, [kc])) + JSON.stringify(para(LEAD).slice(antes)));
+    // O Projeto segura pela leitura (a ferramenta "Segurar a conversa" do 18 chama só isto).
+    const s = m.sql('SELECT ml.segurar_conversa($1) AS r', [String(kc)])[0].r;
+    exigir(s.ok && s.retidas >= 1, 'segurar: ' + JSON.stringify(s));
+    await fila(10);
+    exigir(para(LEAD).length === antes, 'a resposta segurada chegou à pessoa: ' + JSON.stringify(para(LEAD).slice(antes)));
+    // A pessoa escreve de novo: a resposta nova também não sai.
+    responder({ resposta: 'Posso te explicar melhor com um exemplo da sua agenda', estado: 'respondeu' });
+    await chega(LEAD, 'Alô? Pode me explicar?');
+    await fila(10);
+    exigir(para(LEAD).length === antes, 'a resposta nova saiu com a conversa segurada');
+    // O recado do Jean sai.
+    await recadoDoJean(missao, kc, 'Oi! Desculpe a confusão, amanhã a equipe te explica com calma');
+    await fila(5);
+    exigir(para(LEAD).slice(antes).some(x => x.texto.includes('a equipe te explica com calma')), 'o recado do Jean não saiu com a conversa segurada');
+    exigir(!para(LEAD).some(x => /a qualquer hora|exemplo da sua agenda/i.test(x.texto)), 'o que estava segurado saiu');
+    // A pessoa responde ao recado, com a conversa ainda segurada: nada sai.
+    const antesDoOk = para(LEAD).length;
+    responder({ resposta: 'Combinado, obrigada!', estado: 'respondeu' });
+    await chega(LEAD, 'Ok, aguardo amanhã então');
+    await fila(5);
+    exigir(para(LEAD).length === antesDoOk, 'a resposta saiu com a conversa segurada');
+    // Uma escalada liberada (a ml.liberar_contato) não solta a conversa segurada.
+    const esc = m.sql(`INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES ($1, 'pausar', 'hostil') RETURNING id`, [kc])[0].id;
+    m.sql(`SELECT ml.liberar_contato($1, NULL)`, [esc]);
+    await fila(5);
+    exigir(para(LEAD).length === antesDoOk && m.sql('SELECT segurada_em IS NOT NULL AS s FROM ml.contatos WHERE id = $1', [kc])[0].s,
+      'a escalada liberada soltou a conversa segurada');
+    // Com a missão pausada, o retomar do comando 12 (com a aprovação) e o contato escolhido solta só a conversa.
+    exigir(m.sql(`SELECT ml.comando_pausar_missao($1, 'pausar', false, '{}', NULL) AS r`, [missao])[0].r.ok, 'a pausa da missão');
+    const ret = m.sql(`SELECT ml.comando_pausar_missao($1, 'retomar', false, $2::bigint[], NULL) AS r`, [missao, `{${kc}}`])[0].r;
+    exigir(ret.ok && ret.soltos === 1 && ret.vai_responder === 1, 'o retomar não soltou: ' + JSON.stringify(ret));
+    exigir(m.sql('SELECT segurada_em IS NULL AS solto FROM ml.contatos WHERE id = $1', [kc])[0].solto, 'a conversa continuou segurada');
+    exigir(m.sql('SELECT estado FROM ml.missoes WHERE id = $1', [missao])[0].estado === 'pausada', 'soltar a conversa retomou a missão');
+    // A missão volta, e a última mensagem da pessoa é respondida (o 22 manda de volta ao 21).
+    exigir(m.sql(`SELECT ml.comando_pausar_missao($1, 'retomar', false, '{}', NULL) AS r`, [missao])[0].r.ok, 'retomar a missão');
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+    await fila(10);
+    exigir(para(LEAD).slice(antesDoOk).some(x => /Combinado, obrigada/.test(x.texto)), 'a última mensagem ficou sem resposta: ' + JSON.stringify(para(LEAD).slice(antesDoOk)));
+    exigir(!para(LEAD).some(x => /a qualquer hora|exemplo da sua agenda/i.test(x.texto)), 'a resposta velha saiu depois de soltar');
+    semFalha(k);
+  });
+
+  // 24. Reler antes de responder ao lead quente (DEC-324, trava 105), a causa 4 do incidente: a pessoa pede o link, a
+  // resposta da IA (falsa) fica na fila e espera; nesse tempo o Jean manda um recado; a resposta velha não sai, volta ao
+  // 21, e a nova leva o recado do Jean no pedido. Como é a primeira depois do recado, ela espera o "pode" (DEC-322), e o
+  // Jean aprova.
+  await caso('lead quente: a resposta espera, relê a conversa e é refeita depois do recado do Jean', async k => {
+    m.ajustar('2026-12-18T13:00:00Z');   // sexta, 10h
+    const LEAD = num('5548984', '550077');
+    const { missao, kc } = await prospectar(LEAD, 'Clínica Quente Inventada');
+    responder({ resposta: 'Entendi, obrigada por contar', estado: 'respondeu' });
+    await chega(LEAD, 'Oi! Aqui a agenda ainda é de papel');
+    await fila(10);
+    const antes = para(LEAD).length;
+    const kia = falsos.enviados.ia.length;
+    responder({ resposta: 'Que bom! No teste, sua secretária pode lançar a agenda no painel', estado: 'interessado' });
+    await chega(LEAD, 'Quero testar, manda o link');
+    const f = await respostaNaFila(kc);
+    exigir(f && f.reler, 'a resposta ao lead quente não ficou para reler: ' + JSON.stringify(f));
+    // O Jean manda o recado antes de a resposta sair.
+    const RECADO = 'A gente lança a sua agenda de papel no sistema a partir de fotos, sem custo, e já te mando o link';
+    await recadoDoJean(missao, kc, RECADO);
+    exigir(para(LEAD).slice(antes).some(x => x.texto.includes('a partir de fotos')), 'o recado do Jean não saiu');
+    responder({ resposta: 'Combinado! Pode mandar as fotos quando quiser', estado: 'interessado' });
+    await fila(12);
+    const aviso = ultimaParaJean(k).find(t => /aprova o lote [0-9]+/.test(t) && /depois do recado que você mandou/.test(t));
+    exigir(aviso, 'a primeira resposta depois do recado não esperou o pode: ' + JSON.stringify(ultimaParaJean(k)));
+    exigir(m.sql(`SELECT ml.aprovar_lote($1, 'aprovar') AS r`, [Number(aviso.match(/aprova o lote ([0-9]+)/)[1])])[0].r.ok, 'o pode não valeu');
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+    await fila(5);
+    const depois = para(LEAD).slice(antes).map(x => x.texto);
+    exigir(!depois.some(t => /secretária pode lançar/i.test(t)), 'a resposta velha chegou ao lead: ' + JSON.stringify(depois));
+    exigir(depois.some(t => /Pode mandar as fotos/.test(t)), 'a resposta refeita não saiu: ' + JSON.stringify(depois));
+    const peds = falsos.enviados.ia.slice(kia).filter(p => String(p.pedido || '').includes('manda o link'));
+    exigir(peds.length >= 2, 'a resposta não voltou ao 21: ' + peds.length + ' pedidos');
+    exigir(JSON.stringify(peds[peds.length - 1]).includes('a partir de fotos, sem custo'), 'o pedido refeito sem o recado do Jean');
+    semFalha(k);
+  });
 }
