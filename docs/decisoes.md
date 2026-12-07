@@ -4,7 +4,22 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-328**.
+Próximo número livre: **DEC-329**.
+
+## DEC-328 — O índice das decisões e das travas: as sessões leem o índice e buscam o trecho
+
+07/12/2026. Pedido do Jean, pelo orquestrador (ADR 0017, item 9, aprovado em 07/12/2026). No `scripts/indice.mjs`, no
+[`docs/indice.md`](indice.md), no `scripts/verificar.mjs` e no `CLAUDE.md`.
+
+- **O índice:** uma linha por DEC vigente (o número, o título, onde se aplica: os `sql/`, as travas e os workflows do
+  primeiro parágrafo, e a marca "mudou em parte" com as DECs que a mudaram) e uma por trava (o número, o começo da regra
+  sem os parênteses e onde vive). A DEC substituída por inteiro (com "(substituída pela DEC-NNN)" no título) não entra.
+- **Gerado, nunca à mão:** `node scripts/indice.mjs --gravar`; o `verificar.mjs` confere que o `docs/indice.md` está
+  igual ao gerado, então todo PR que muda uma DEC ou uma trava grava o índice de novo.
+- **Como as sessões usam:** leem o índice (cerca de 44 mil letras) e buscam só o trecho (`grep -n '^## DEC-NNN'
+  docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro (cerca de 540 mil letras) nem
+  o `travas.md` inteiro (cerca de 116 mil).
+- **O que não muda:** as DECs e as travas continuam onde estão, e quem decide é o texto delas; o índice só aponta.
 
 ## DEC-327 — Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele
 

@@ -28,6 +28,7 @@
 //      única que fala com fora;
 //   9. os conjuntos de teste dos papéis (testes/papeis/, DEC-205, DEC-215, DEC-244): um por papel, no formato do LEIA-ME de lá,
 //      com as regras e o esquema da resposta, e cada campo da espera existe no esquema;
+//  9b. o índice das decisões e das travas (docs/indice.md, DEC-328) igual ao gerado pelo scripts/indice.mjs;
 //  10. o travado (DEC-204, trava 67): o PR que muda um caminho de scripts/travados.json diz "travado" no título (na
 //      Action, pelo PR_TITULO e pelo BASE_SHA; no computador, só um aviso);
 //  11. a rodada diária (DEC-299, trava 88): a lista scripts/rodada.json confere; o PR da rodada (ramo "rodada/") só
@@ -161,7 +162,7 @@ if (fs.existsSync(path.join(RAIZ, QA))) {
 } else erro(QA, 'não existe');
 
 // Citações: toda DEC citada existe; toda Q citada existe; fora das decisões e das questões, só Q em aberto
-const HISTORICO = new Set([DEC, QA]);
+const HISTORICO = new Set([DEC, QA, 'docs/indice.md']); // o índice copia os títulos das DECs (DEC-328)
 for (const a of markdown) {
   const t = semCodigo(ler(a)).replace(/^Próximo número livre:.*$/gm, '');
   for (const m of t.matchAll(/\bDEC-(\d{3})\b/g)) {
@@ -265,6 +266,15 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
   const robo = secoes.find((s) => /pessoa ou rob[oô]/i.test(s.split('\n')[0]));
   if (!robo) erro(a, 'falta a seção "pessoa ou robô" com a resposta fixa (DEC-007)');
   else if (!/(\bIA\b|assistente virtual|intelig[eê]ncia artificial)/i.test(robo)) erro(a, 'a seção "pessoa ou robô" não diz que ela é uma IA (DEC-033)');
+}
+
+// O índice das decisões e das travas vigentes (docs/indice.md, ADR 0017 item 9, DEC-328): igual ao gerado pelo
+// scripts/indice.mjs, para as sessões lerem o índice e buscarem só o trecho.
+{
+  const { gerar, DESTINO } = await import('./indice.mjs');
+  const esperado = gerar(RAIZ);
+  if (!fs.existsSync(path.join(RAIZ, DESTINO))) erro(DESTINO, 'falta o índice: rode node scripts/indice.mjs --gravar');
+  else if (fs.readFileSync(path.join(RAIZ, DESTINO), 'utf8') !== esperado) erro(DESTINO, 'diferente do gerado: rode node scripts/indice.mjs --gravar');
 }
 
 // O texto cru das instruções do Projeto (manuais/projeto.txt), para o Jean colar no app: igual ao gerado do projeto.md

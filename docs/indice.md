@@ -1,0 +1,440 @@
+# Índice das decisões e das travas
+
+Gerado pelo `node scripts/indice.mjs --gravar` (ADR 0017, item 9; DEC-328); não edite à mão. O `verificar.mjs` confere
+que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui, ache o número e busque só o trecho
+(`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
+A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
+
+## Decisões (317)
+
+| DEC | Título | Onde se aplica |
+| --- | --- | --- |
+| DEC-328 | O índice das decisões e das travas: as sessões leem o índice e buscam o trecho | — |
+| DEC-327 | Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele | sql/122; trava 107 |
+| DEC-326 | O "pode" no meio da frase confirma; a negação, a dúvida e o adiar não | trava 29; workflow 17 |
+| DEC-325 | A busca da frente lê as páginas seguintes e se renova, dentro da verba da cerca | sql/121; trava 106; workflow 70, 07 |
+| DEC-324 | A resposta ao lead quente espera e relê a conversa antes de sair | sql/120; trava 105 |
+| DEC-323 | Segurar a conversa na hora, pela leitura do Projeto | sql/120; trava 104; workflow 18 |
+| DEC-322 | Nada de desdizer sozinha: a correção espera o "pode" do Jean | sql/119; trava 103 |
+| DEC-321 | O combinado pelo Jean vale como fato na conversa | sql/119; trava 102 |
+| DEC-320 | No orçamento e na secretária comum, ela continua falando em nome do Jean | — |
+| DEC-319 | Para fora, a equipe: o Jean não aparece para os contatos da RXSync e da AVX | sql/118; trava 101 |
+| DEC-318 | Pelo WhatsApp do Jean, ela lembra a conversa recente e lê a resposta curta como resposta | sql/117; trava 100; workflow 17 |
+| DEC-317 | Pelo WhatsApp do Jean, a citação só da conversa daquele contato, lida na hora | sql/116; trava 99; workflow 17 |
+| DEC-316 | O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa | sql/115; trava 98 |
+| DEC-315 | O evento atrasado e o de quem já conversa não abrem conversa | sql/114; trava 97 |
+| DEC-314 | Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync | sql/113; trava 96 |
+| DEC-313 | As chaves do RXSync entram na API da Maria | — |
+| DEC-312 | O chat do site do RXSync é pedido do titular: ela responde, e não procura a pessoa | — |
+| DEC-311 | A busca de empresas (o 07) devolve o endereço, que a sondagem confere | — |
+| DEC-310 | A mensagem que o WhatsApp recusou três vezes é alarme do sistema | — |
+| DEC-309 | O alarme do sistema sai por e-mail também com o registro técnico ligado | — |
+| DEC-308 | O `jean.tudo`: parar ou soltar tudo da parte pessoal, sem mexer nos negócios | — |
+| DEC-307 | A troca do número sem reserva: o número novo na instância de sempre | sql/108; trava 12, 17, 78; workflow 04, 20, 25, 30, 82 |
+| DEC-306 | O aviso de IA na RXSync agora, e a comparação no resumo da semana (a resposta da Q-132) | sql/108; workflow 30 |
+| DEC-305 | O plano da Diretora vale na hora, desde a primeira semana, e o Jean só veta | sql/107; trava 67; trava 60 |
+| DEC-304 | A cerca aceita uma região, e a Diretora escolhe as cidades e os nichos dentro dela | trava 67; trava 60; workflow 86 |
+| DEC-303 | O "só testar": o conjunto de testes de um papel no modelo que ele já usa, sem trocar | trava 67 |
+| DEC-302 | O fim da janela não entra, e os testes usam a janela de todos os dias, sem hora | — |
+| DEC-301 | O resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp | — |
+| DEC-300 | O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail (mudou em parte: DEC-309) | — |
+| DEC-299 | A rodada diária: o risco por caminho, a régua e o ok do Jean lido no banco | trava 88 |
+| DEC-298 | As credenciais do painel e das saídas: o painel, a AVX e o RXSync construídos e desligados | — |
+| DEC-297 | As saídas da AVX e do RXSync prontas, e os avisos das clínicas como o RXSync manda | — |
+| DEC-296 | O protótipo 5 aprovado e a página do painel de TV no `marialuisa-painel` | — |
+| DEC-295 | O painel de TV: o protótipo 5, com mais respiro, um 3D mais vivo e a sala de controle de bom gosto | trava 70 |
+| DEC-294 | O 85 leva as melhorias ao GitHub, e o "não" do Jean fica gravado | sql/100; workflow 85 |
+| DEC-293 | O painel de TV: o protótipo 3 não aprovado; o protótipo 4 com ajustes finos na mesma linha | — |
+| DEC-292 | A Diretora propõe a meta de cada frente, depois de 4 semanas de dados de verdade | — |
+| DEC-291 | As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20) | sql/099; workflow 85 |
+| DEC-290 | O nome e a data conferidos na saída (trava 80) | sql/098; trava 80 |
+| DEC-289 | A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada | sql/097 |
+| DEC-288 | O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente (mudou em parte: DEC-305) | — |
+| DEC-287 | O chat do site do RXSync: a vez que falhou volta, e a dúvida que ela não sabia fica | sql/096 |
+| DEC-286 | O painel de TV: o protótipo 2, em 3D, com o fluxo ao vivo e os gráficos | — |
+| DEC-285 | Os ajustes antes de a primeira marca ligar | sql/095 |
+| DEC-284 | O chat do site do RXSync, do lado da Maria: construído e desligado | — |
+| DEC-283 | O PR 12 liga as entradas do site do RXSync | — |
+| DEC-282 | O painel de TV: a leitura e a entrada da TV, desligadas | trava 70, 94 |
+| DEC-281 | O painel de TV: o fluxo, a pesquisa e o protótipo antes da página (mudou em parte: DEC-286) | — |
+| DEC-280 | A Analista: a conta da noite, uma mudança de dado por vez e a volta atrás | trava 66 |
+| DEC-279 | O pessoa.saiu volta ao negócio de origem, pronto e desligado | — |
+| DEC-278 | A publicação conta o que mudou desde a última publicação verde | — |
+| DEC-277 | A mensagem por iniciativa dela que ficou velha na fila sai sem responder de novo | — |
+| DEC-276 | As entradas do site do RXSync, prontas e desligadas (mudou em parte: DEC-283) | sql/088 |
+| DEC-275 | O vigia de hora em hora e o "no ar" de meia em meia hora | — |
+| DEC-274 | A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela | — |
+| DEC-273 | O aviso de IA na primeira mensagem: por enquanto, não; pronto e desligado (mudou em parte: DEC-314) | — |
+| DEC-272 | O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site" | — |
+| DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio | — |
+| DEC-270 | O caderno de vendas e a conversa que ouve | — |
+| DEC-269 | O GitHub Actions econômico (ADR 0016) (mudou em parte: DEC-275) | — |
+| DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281) | sql/083 |
+| DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
+| DEC-266 | As clínicas clientes do RXSync, do lado da Maria | sql/081; workflow 61 |
+| DEC-265 | Onde a AVX atende: o que o site diz | — |
+| DEC-264 | As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe | — |
+| DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |
+| DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) | sql/079; workflow 17, 21, 24, 30, 31 |
+| DEC-261 | A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano) (mudou em parte: DEC-300, DEC-307) | sql/078; trava 12, 17, 78; workflow 04, 07, 17, 20, 22, 25, 30, 82 |
+| DEC-260 | A retomada, a pessoa única por marca, a missão permanente e a reunião por marca, desligadas (o passo 6 do plano) (mudou em parte: DEC-263) | sql/077; trava 87; workflow 21, 30, 55, 61 |
+| DEC-259 | Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano) (mudou em parte: DEC-309) | sql/076; trava 87; workflow 21, 30, 17 |
+| DEC-258 | O conhecimento de cada marca entra nas conversas, desligado (o passo 4 do plano) | sql/075; workflow 21, 06, 24, 30 |
+| DEC-257 | A Pesquisadora lê só a primeira página do site e só os fatos da empresa | trava 23, 68 |
+| DEC-256 | A API dos negócios entrou, desligada (o passo 3 do plano) | sql/074; workflow 90, 93, 81 |
+| DEC-255 | As regras da Maria para os negócios entraram (o passo 2 do plano) | trava 71, 88; trava 29 |
+| DEC-254 | O link da RXSync marca de que frente veio a clínica | — |
+| DEC-253 | O número fora de serviço conta como bloqueado para o freio | trava 61 |
+| DEC-252 | O interessado quente da RXSync recebe o link na hora | trava 69 |
+| DEC-251 | A Pesquisadora lê a página do site da empresa | trava 23, 68; trava 68 |
+| DEC-250 | A cópia diária não para pela publicação que uma verde cobriu (mudou em parte: DEC-278) | — |
+| DEC-249 | O "parou de usar" e o programa de indicação do RXSync entram no plano | — |
+| DEC-248 | O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV | trava 82; trava 88; trava 87; trava 70 |
+| DEC-247 | As respostas do Jean ao plano da Maria e a regra dos avisos | trava 83 |
+| DEC-246 | A Maria como funcionária de todos os negócios: as decisões do Jean e o plano | — |
+| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync | — |
+| DEC-244 | Como a troca de modelo entrou | sql/073; trava 63; trava 62; trava 23 |
+| DEC-243 | Como a Diretora, o plano e o trabalho do dia entraram (mudou em parte: DEC-304, DEC-305) | trava 60; workflow 76; workflow 78 |
+| DEC-242 | Como a cerca e os freios entraram | sql/071; trava 60; trava 61; workflow 74 |
+| DEC-241 | Como a Supervisora e as escaladas entraram | sql/070; trava 1; trava 59; trava 23; trava 69; workflow 72 |
+| DEC-240 | Como a Pesquisadora entrou | sql/069; trava 38; workflow 70 |
+| DEC-239 | A transcrição do áudio entra no teto | sql/068; workflow 20 |
+| DEC-238 | O teto de R$ 15 por dia desde já (mudou em parte: DEC-300) | sql/068 |
+| DEC-237 | A publicação liga de baixo para cima | — |
+| DEC-236 | A Revisora volta | sql/067; sql/066; sql/064; trava 58, 64, 67; workflow 24 |
+| DEC-235 | A Revisora saiu, e o 21 responde de novo (mudou em parte: DEC-236) | sql/066; sql/064; trava 3, 6; trava 65; workflow 24 |
+| DEC-234 | A abertura sai inteira, e a falha diz o nó (mudou em parte: DEC-271) | sql/065 |
+| DEC-233 | Como a Revisora entrou (mudou em parte: DEC-235, DEC-236) | sql/064; trava 45; workflow 24 |
+| DEC-232 | Como o diário de bordo e o teto de verba entraram | sql/063; workflow 02; workflow 22; workflow 20 |
+| DEC-231 | Como a tabela de modelos, os manuais dos papéis, os conjuntos de teste e o travado entraram | sql/062; trava 62; trava 67; trava 63 |
+| DEC-230 | Na prospecção: o cumprimento, o "não é comigo" e a concorrente | — |
+| DEC-229 | O ritmo que vale os minutos do Jean e o aviso da abertura que fica para a próxima janela | sql/061 |
+| DEC-228 | O CRM desde o primeiro contato da prospecção, e quando sai cada retorno | sql/061 |
+| DEC-227 | A resposta do Jean a uma escalada tira o contato da pausa | — |
+| DEC-226 | A transparência da prospecção nas Políticas da AVX e do RXSync | — |
+| DEC-225 | O teto de R$ 150 soma a Anthropic e a OpenAI | trava 62 |
+| DEC-224 | Sem a conferência do CNPJ: o lead vem só do Google Maps | trava 68 |
+| DEC-223 | A TV do painel é LCD | — |
+| DEC-222 | A amostra mínima e a barra de cada frente (mudou em parte: DEC-288) | — |
+| DEC-221 | O endereço da agenda na variável do servidor | trava 56 |
+| DEC-220 | O repositório público `marialuisa-painel`, só para o painel de TV | trava 70 |
+| DEC-219 | O painel de TV: um panorama em 3D, só para olhar (mudou em parte: DEC-281) | trava 70 |
+| DEC-218 | O teste de legítimo interesse por nicho e o registro de cada contato | — |
+| DEC-217 | O diário de bordo: tudo o que a empresa faz, sem texto, por 6 meses | — |
+| DEC-216 | De onde vêm os leads: o Google Maps e o CNPJ ativo (o CNPJ saiu na DEC-224) (mudou em parte: DEC-224) | trava 26 |
+| DEC-215 | O conjunto de testes da Revisora (mudou em parte: DEC-235, DEC-236) | — |
+| DEC-214 | A primeira mensagem não fala de IA nem do Jean (mudou em parte: DEC-270, DEC-273) | — |
+| DEC-213 | O fechamento na empresa de agentes (mudou em parte: DEC-319) | — |
+| DEC-212 | As escaladas vão ao WhatsApp do Jean na hora | — |
+| DEC-211 | O freio por dano | — |
+| DEC-210 | A cerca do "bora trabalhar" substitui o briefing por missão (mudou em parte: DEC-304) | trava 7 |
+| DEC-208 | A Diretora divide a verba pelo resultado | — |
+| DEC-207 | RXSync e AVX ao mesmo tempo, com as métricas separadas | — |
+| DEC-206 | A verba: teto de R$ 150 por mês | trava 62; trava 27 |
+| DEC-205 | A IA por API, trocável entre a Anthropic e a OpenAI, papel por papel | trava 27 |
+| DEC-204 | A Maria Luísa vira uma empresa de agentes | — |
+| DEC-203 | O material também vai a quem volta depois do fim da missão | sql/059; trava 57 |
+| DEC-202 | A agenda de reunião do Jean: a faixa por dia e as exceções pelo Projeto | trava 56; workflow 55 |
+| DEC-201 | Os sistemas de agenda citados no manual do RXSync são os do site | — |
+| DEC-200 | Quem decide, pela Receita, sai | trava 26 |
+| DEC-199 | A biblioteca de material | — |
+| DEC-198 | A revisão das conversas pelo Projeto | trava 34 |
+| DEC-197 | A agenda real do Jean nas reuniões da prospecção (mudou em parte: DEC-319) | trava 26, 32, 33, 40 |
+| DEC-196 | Quem decide, indicado pela empresa na prospecção | sql/056; trava 51; trava 9, 21, 24 |
+| DEC-195 | As mensagens seguidas com intervalo de pessoa, a abertura em duas e quem fica sem receber (mudou em parte: DEC-234, DEC-271) | sql/055 |
+| DEC-194 | O manual do RXSync com o texto do site, e o robô de atendimento (os sistemas citados, ajustados pela DEC-201) (mudou em parte: DEC-201) | — |
+| DEC-193 | As perguntas do CRM: as escolhas da construção, aprovadas | — |
+| DEC-192 | Os retornos depois da missão seguem a janela da missão de origem | trava 2; trava 13 |
+| DEC-191 | Os tipos de contato do CRM | — |
+| DEC-190 | A temperatura do lead por regra simples | — |
+| DEC-189 | O "agora não" sem data aparece no resumo aos 90 dias | — |
+| DEC-188 | Junta empresa só com certeza | — |
+| DEC-187 | Os avisos do CRM: só na hora, e o resumo quando o Jean pedir | — |
+| DEC-186 | O retorno da proposta | — |
+| DEC-185 | O comando "atualizar o CRM" e as perguntas dela ao Jean | — |
+| DEC-184 | Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228) | trava 47 |
+| DEC-183 | Sem retorno a quem nunca respondeu, salvo um que o Jean ligue | — |
+| DEC-182 | Dois retornos, e o fim deles | trava 2 |
+| DEC-181 | O CRM guarda 6 meses da última conversa; o "pare" sai na hora | trava 1 |
+| DEC-180 | O CRM dela, sem tela: primeiro a pesquisa, o fluxo e as questões (a relação da prospecção nasce no primeiro contato: DEC-228) | — |
+| DEC-179 | O n8n fora do ar em 03/12 foi o reinício da VPS | — |
+| DEC-178 | Quem volta depois da missão não cai na secretária (na prospecção, quem tem a relação aberta segue a conversa: DEC-228) (mudou em parte: DEC-184) | — |
+| DEC-177 | A abertura não precisa mais dizer como sair | trava 31 |
+| DEC-176 | Na volta da pausa, a resposta que esperava é escrita de novo | — |
+| DEC-175 | O preço só entra certo, quem não atende sai, e o que foge do pedido fica marcado | — |
+| DEC-174 | Uma coisa de cada vez, responder antes de perguntar, breve e sem regatear | — |
+| DEC-173 | Ela espera a pessoa terminar e responde no tempo de uma pessoa | — |
+| DEC-172 | A missão 4 começou atrasada: o n8n estava fora do ar (mudou em parte: DEC-269) | — |
+| DEC-171 | O esquecer só com o sim forte | — |
+| DEC-170 | Nenhum código de confirmação | trava 29; trava 25 |
+| DEC-169 | O recado avulso a um número novo também pelo Projeto | workflow 10 |
+| DEC-168 | Até 3 fotos da mesma sequência vão juntas à IA | sql/041; trava 44 |
+| DEC-167 | "As próximas" da busca de empresas começam de onde ela parou | sql/040; workflow 10 |
+| DEC-166 | O lembrete por iniciativa dela sai sozinho, mesmo com "aprovar antes" | — |
+| DEC-165 | A missão parada há 5 dias faz o Jean receber "encerro?" | sql/039 |
+| DEC-164 | A prospecção de um negócio sem manual é recusada | sql/039 |
+| DEC-163 | O aviso dos comandos demais numa hora | sql/038; trava 27 |
+| DEC-162 | A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou | sql/038 |
+| DEC-161 | Sai o aviso dos 80% dos créditos do Claude | — |
+| DEC-160 | A OpenAI responde a mensagem que o Claude não conseguiu | sql/037 |
+| DEC-159 | O desconto só por ordem do briefing, sem valor nem faixa (mudou em parte: DEC-174) | trava 3 |
+| DEC-158 | "Manda por e-mail" | trava 32 |
+| DEC-157 | A frase sobre o Jean uma vez, e os dois horários depois do interesse (os horários, ajustados pela DEC-197) (mudou em parte: DEC-319) | — |
+| DEC-156 | O registro formal no acabamento do tom | — |
+| DEC-155 | O joinha é o sim fraco | — |
+| DEC-154 | O sim fraco só confirma se o "Pode?" foi a última mensagem dela | — |
+| DEC-153 | A restauração da VPS já foi testada e volta | — |
+| DEC-152 | Os segredos das Actions ficam nos segredos do repositório, sem Environment | — |
+| DEC-151 | O Webhook do 20 só com o caminho como segredo | trava 22 |
+| DEC-150 | A revisão ampla de 02/12/2026, 7: os documentos | — |
+| DEC-149 | A revisão ampla de 02/12/2026, 6: o tom (mudou em parte: DEC-174, DEC-262) | — |
+| DEC-148 | A revisão ampla de 02/12/2026, 5: os textos de terceiro (mudou em parte: DEC-170) | trava 23 |
+| DEC-147 | A revisão ampla de 02/12/2026, 4: as ordens do Jean | sql/032 |
+| DEC-146 | A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências | sql/031 |
+| DEC-145 | A revisão ampla de 02/12/2026, 2: as conversas | sql/030 |
+| DEC-144 | A revisão ampla de 02/12/2026, 1: a operação | — |
+| DEC-143 | O acabamento automático do tom (mudou em parte: DEC-156, DEC-262) | — |
+| DEC-142 | "Esquece o fulano" (mudou em parte: DEC-170) | — |
+| DEC-141 | Quem chega por indicação, na secretária (mudou em parte: DEC-270) | — |
+| DEC-140 | Quem volta depois de muito tempo (mudou em parte: DEC-178, DEC-260) | — |
+| DEC-139 | A noção de tempo | — |
+| DEC-138 | A Q-056 respondida pela DEC-107, e os manuais publicados no "Run workflow" | — |
+| DEC-137 | A ficha de passagem antes de cada reunião, com o checklist | — |
+| DEC-136 | A regra dos testes de abertura | — |
+| DEC-135 | Os riscos aceitos: sem pós-venda, sem ficha de LGPD por nicho e sem alarme semanal | trava 18 |
+| DEC-134 | O follow-up decidido no briefing (mudou em parte: DEC-182) | — |
+| DEC-133 | A AVX: arquitetos e decoradores, sempre até uma reunião com o Jean (mudou em parte: DEC-265) | — |
+| DEC-132 | A ordem dos planos da RXSync é uma variável testada | — |
+| DEC-131 | A RXSync: o link oficial e os preços públicos, e a reunião com o Jean; ajusta a DEC-002 só para a RXSync (mudou em parte: DEC-270, DEC-319) | trava 42 |
+| DEC-130 | Como ela apresenta o Jean, e o que ela nunca diz (mudou em parte: DEC-157, DEC-319) | — |
+| DEC-129 | O modelo fixo de pesquisa por nicho | — |
+| DEC-128 | Os manuais de venda: a descoberta antes do preço e o próximo passo com dia e hora (mudou em parte: DEC-157, DEC-270) | — |
+| DEC-127 | O guia de tom: ninguém percebe pela escrita que é uma IA (mudou em parte: DEC-262) | — |
+| DEC-126 | A pesquisa na internet, pelo WhatsApp e pelo Projeto, só leitura | — |
+| DEC-125 | O recado avulso a um número novo, pelo WhatsApp do Jean (mudou em parte: DEC-147, DEC-169) | — |
+| DEC-124 | Qualquer sim claro confirma; o ajuste refaz a ordem; o "não" recusa (mudou em parte: DEC-154, DEC-155, DEC-170, DEC-326) | — |
+| DEC-123 | O aviso ao WhatsApp do Jean sem "Maria Luísa." no começo | — |
+| DEC-122 | As mensagens seguidas viram uma só (mudou em parte: DEC-173) | — |
+| DEC-121 | O "pode" com o final dos números, o nome de fora como texto de terceiro, e a Fase 2 fechada | — |
+| DEC-120 | O n8n mais robusto: o contato só com LID, o aviso com o banco fora, o envio sem duplicata e os modelos | — |
+| DEC-119 | O Toada na lista fechada, mais emojis e mais sinais | — |
+| DEC-118 | A saída, o fechar e o "é IA" mais certos | — |
+| DEC-117 | A chave do Claude entra na segunda, 07/12/2026, às 16h30 | — |
+| DEC-116 | O código aberto sai dos objetivos | — |
+| DEC-115 | O teto de respostas por contato | — |
+| DEC-114 | A agenda só pelo Projeto: sem Google no n8n dela (mudou em parte: DEC-126, DEC-142, DEC-150) | — |
+| DEC-113 | Todo workflow chamado por outro fica sempre ligado, com a mesma regra na publicação e no vigia | — |
+| DEC-112 | As sugestões para o manual nas três missões, e a Fase 2 construída | — |
+| DEC-111 | A secretária, parte 2: os lembretes e a agenda (mudou em parte: DEC-114) | — |
+| DEC-110 | A secretária, parte 1: atender quem escreve de fora e os recados (mudou em parte: DEC-145, DEC-178) | — |
+| DEC-109 | A pesquisa e a prospecção também pelo WhatsApp do Jean | — |
+| DEC-108 | A busca de empresas: o workflow 07 e a ferramenta "Buscar empresas" (mudou em parte: DEC-111, DEC-126, DEC-142, DEC-150) | — |
+| DEC-107 | O claim da AVX com vírgula, no WhatsApp | — |
+| DEC-106 | Os avisos chamam a missão pelo que ela é | — |
+| DEC-105 | O roteiro do nicho: a pesquisa antes de toda prospecção, e a melhora a cada rodada (mudou em parte: DEC-136) | — |
+| DEC-104 | A prospecção no Projeto e no banco: o fluxo, os estados e a condução (mudou em parte: DEC-109, DEC-128, DEC-183) | — |
+| DEC-103 | As outras respostas às questões da prospecção e da secretária, como sugerido (mudou em parte: DEC-128, DEC-177) | — |
+| DEC-102 | A agenda é a Google Agenda do Jean (mudou em parte: DEC-114) | — |
+| DEC-101 | Um número para tudo, e o ritmo da prospecção é o do Jean | trava 30 |
+| DEC-100 | A busca de empresas é pela SerpAPI | — |
+| DEC-099 | A mesma ordem não roda duas vezes, e o acerto da missão 1 | — |
+| DEC-098 | Ela fala com o Jean como uma pessoa, e sem dois-pontos nem travessão (mudou em parte: DEC-121) | — |
+| DEC-097 | O que o Jean manda é cumprido na hora, e o "pode" não tem código (mudou em parte: DEC-124, DEC-147) | trava 29 |
+| DEC-096 | O texto cru das instruções do Projeto, para colar | — |
+| DEC-095 | Ler pelo WhatsApp do Jean: como estão as missões e o que um contato respondeu | — |
+| DEC-094 | O comando 19, "mudar janela" | — |
+| DEC-093 | A janela limita só a iniciativa dela, e ela responde no tempo de uma pessoa (mudou em parte: DEC-097) | — |
+| DEC-092 | No fim de cada missão, as sugestões para o manual | — |
+| DEC-091 | O desenho da prospecção e da secretária, para aprovação (mudou em parte: DEC-104, DEC-114, DEC-177) | trava 30, 34 |
+| DEC-090 | Todas as missões, não uma de cada vez | — |
+| DEC-089 | Os manuais finais da entrega 5 (mudou em parte: DEC-096, DEC-097, DEC-170) | — |
+| DEC-088 | Os prazos (o 41), o resumo (o 31) e a preferência de aviso de cada missão (mudou em parte: DEC-262) | — |
+| DEC-087 | O parecer (o 40) e o pedir parecer (o 14) | — |
+| DEC-086 | O bloco v9 do `saas-standards` e a ferramenta de design de terceiros fora de tudo | — |
+| DEC-085 | As ordens do Jean pelo WhatsApp (o 17) e a IA num workflow só (o 06) (mudou em parte: DEC-087, DEC-094, DEC-095, DEC-097, DEC-098) | — |
+| DEC-084 | A reserva da OpenAI ligada até a chave do Claude | — |
+| DEC-083 | As conversas: receber, responder, enviar e lembrar (os workflows 20 a 23) (mudou em parte: DEC-084, DEC-085, DEC-088) | — |
+| DEC-082 | O risco do Webhook do 10 fica aceito; o "aprovar antes" segue opcional | — |
+| DEC-081 | Uma Maria Luísa só: o Projeto fala em primeira pessoa do que aconteceu no WhatsApp | — |
+| DEC-080 | A Evolution dela instalada, o endereço novo e as escolhas dos comandos 10 a 16 e da leitura 18 (mudou em parte: DEC-083, DEC-170) | — |
+| DEC-079 | As credenciais dos workflows pelo nome e pelo id | — |
+| DEC-078 | O que a construção do PR B escolheu (mudou em parte: DEC-080) | — |
+| DEC-077 | O WhatsApp dela fica num celular antigo do Jean | — |
+| DEC-076 | Como o número da BR DID entra no WhatsApp | — |
+| DEC-075 | O que a construção do PR A escolheu (mudou em parte: DEC-170) | workflow 00, 03 |
+| DEC-074 | O número dela é um número virtual da BR DID (mudou em parte: DEC-076, DEC-077) | — |
+| DEC-073 | Construir tudo já, com o número conectado só no fim | — |
+| DEC-072 | Abrir o projeto: como sugerido, depois da primeira missão testada (mudou em parte: DEC-116) | — |
+| DEC-071 | Os comandos seguem pelo `execute_workflow`, com o endereço de cada Webhook guardado como segredo (mudou em parte: DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150) | — |
+| DEC-070 | Abrir o projeto: primeiro o plano, nada público por enquanto (mudou em parte: DEC-072, DEC-116) | — |
+| DEC-069 | Os créditos do Claude acabaram: a OpenAI de reserva até o mês virar (mudou em parte: DEC-160, DEC-161, DEC-205, DEC-300) | — |
+| DEC-068 | As 6 escolhas do #9 aprovadas pelo Jean (mudou em parte: DEC-097, DEC-120) | — |
+| DEC-067 | A cópia: o backup da VPS da Hostinger | — |
+| DEC-066 | O Projeto lê por um workflow de leitura do n8n dela, num conector só de leitura (mudou em parte: DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150, DEC-170) | — |
+| DEC-065 | O gatilho: o pipeline do Toada funcionando no banco do Dokploy | — |
+| DEC-064 | O banco dela: o banco `ml` no Postgres do projeto `ml` do Dokploy | — |
+| DEC-063 | Sem pedido de retenção zero nem registro jurídico extra | — |
+| DEC-062 | A chave do Resend passa pelo chat uma vez | — |
+| DEC-061 | O número do Jean (mudou em parte: DEC-097) | — |
+| DEC-060 | "Números que ela não responde" (mudou em parte: DEC-066) | — |
+| DEC-059 | A cópia diária volta ao padrão do Toada | — |
+| DEC-058 | Os segredos seguem nas variáveis do Dokploy, com o risco de antes | — |
+| DEC-057 | As ferramentas de escrita do conector do n8n desligadas | — |
+| DEC-056 | Os modelos: o Claude nas conversas e a OpenAI no áudio (mudou em parte: DEC-069) | — |
+| DEC-055 | A API do Claude para tudo o que for possível; a OpenAI só no áudio (mudou em parte: DEC-068, DEC-069, DEC-205, DEC-206) | — |
+| DEC-054 | O vigia do n8n: a única escrita em produção fora do Merge (mudou em parte: DEC-066, DEC-150, DEC-269) | — |
+| DEC-050 | Os segredos que o código lê ficam em variáveis do Dokploy (mudou em parte: DEC-058) | trava 25 |
+| DEC-049 | Nos testes, o Jean faz o fornecedor com um segundo número dele | — |
+| DEC-048 | A Evolution fixada na v2.3.8 | — |
+| DEC-047 | O webhook da Evolution sempre com um segredo (mudou em parte: DEC-151) | workflow 20 |
+| DEC-046 | O e-mail de reserva pelo Resend do Jean, no domínio `duartecavalheiro.com` | — |
+| DEC-045 | As proteções contra injeção de instruções (mudou em parte: DEC-057, DEC-061, DEC-066, DEC-150) | — |
+| DEC-041 | Os testes de verdade usam só os números do Jean | workflow 18 |
+| DEC-040 | As regras no banco, testadas a cada PR num Postgres de teste | — |
+| DEC-039 | As falhas: só o tipo, avisadas ao Jean (mudou em parte: DEC-259, DEC-300) | workflow 01 |
+| DEC-038 | As faixas de número e os workflows da missão de orçamento (mudou em parte: DEC-066, DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150, DEC-162) | — |
+| DEC-037 | O pipeline igual ao do Toada, com os manuais e as execuções todas fora | — |
+| DEC-036 | O esquema `ml`, o usuário `ml_n8n` e nenhuma senha pelo chat (mudou em parte: DEC-064) | — |
+| DEC-035 | O plano da Fase 2 (mudou em parte: DEC-042) | — |
+| DEC-034 | A Evolution dela é própria, no projeto dela do Dokploy | — |
+| DEC-033 | A resposta a "é pessoa ou robô?" diz que ela é uma IA | — |
+| DEC-032 | "É pra quem?": o contexto verdadeiro que melhor serve à missão | — |
+| DEC-031 | Como as respostas do Jean viram fluxo e trava (mudou em parte: DEC-093, DEC-097, DEC-263) | — |
+| DEC-030 | Sem a fase "só o Projeto": as fases são 4 (mudou em parte: DEC-090) | — |
+| DEC-029 | Os padrões da missão: ela decide como uma pessoa | — |
+| DEC-028 | "Mudar avisos" é o 6º comando da lista fechada (mudou em parte: DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150) | — |
+| DEC-026 | O horário: o que o Jean mandar e o do contato (mudou em parte: DEC-093, DEC-263) | — |
+| DEC-025 | Quanto tempo guardar as conversas (mudou em parte: DEC-181) | — |
+| DEC-024 | O "Não me Ligue" do Procon-SP: ignorado | — |
+| DEC-023 | Avisos: sem padrão fixo; ela decide como uma secretária (mudou em parte: DEC-088) | — |
+| DEC-021 | A IA das conversas 24 h: Claude Sonnet 5.5 pela API (mudou em parte: DEC-051, DEC-055) | — |
+| DEC-020 | Sem limite fixo de envio nem aquecimento (mudou em parte: DEC-091) | — |
+| DEC-019 | O que ela pode prometer, e de onde vêm os fatos | — |
+| DEC-018 | O que ela diz do Jean: nada por padrão | — |
+| DEC-017 | A personalidade | — |
+| DEC-016 | O repositório adota o `saas-standards` e confere links e Markdown (mudou em parte: DEC-064) | — |
+| DEC-014 | O desenho nasce do zero | — |
+| DEC-013 | O servidor: n8n próprio no Dokploy, com lista fechada de comandos (mudou em parte: DEC-066, DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150) | — |
+| DEC-011 | O canal: WhatsApp pela Evolution, com número e chip só dela (mudou em parte: DEC-020, DEC-034) | — |
+| DEC-010 | Os contatos: empresas e pessoas, com opt-out, horário e origem (mudou em parte: DEC-026) | — |
+| DEC-009 | Os avisos: escolhidos por missão no briefing (mudou em parte: DEC-023) | — |
+| DEC-008 | O uso: só pelo Projeto, com o estado no banco (mudou em parte: DEC-030) | — |
+| DEC-007 | Como ela fala (mudou em parte: DEC-033) | — |
+| DEC-006 | Um manual por papel, com o git como fonte | — |
+| DEC-005 | Pesquisa antes de agir | — |
+| DEC-004 | Briefing antes de agir (mudou em parte: DEC-210) | — |
+| DEC-003 | Aprovação: depende do que o Jean pedir na missão (mudou em parte: DEC-210) | — |
+| DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
+| DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
+
+## Travas (107)
+
+| # | Regra (o começo) | Onde vive |
+| --- | --- | --- |
+| 1 | Opt-out na hora e para sempre | n8n, banco |
+| 2 | O horário do Jean e o do contato | n8n, banco |
+| 3 | Nunca fechar, aceitar valor nem pagar | n8n |
+| 4 | Nada do Jean até alguém perguntar; nunca inventar | n8n, banco, Git |
+| 5 | Não negar ser IA a quem pergunta | n8n, Git |
+| 6 | Sem emojis | n8n, Git |
+| 7 | Nada sai antes do briefing fechado | n8n, banco |
+| 8 | Manipulação por texto de terceiros, nas conversas | n8n |
+| 9 | Manipulação por texto de terceiros, no Projeto | banco, n8n, Projeto |
+| 10 | Manipulação por texto de terceiros, no parecer | n8n |
+| 11 | O manual nunca muda pelo que um contato escreveu | banco, Git |
+| 12 | O número cair | n8n, banco |
+| 13 | Parar tudo | banco, n8n |
+| 14 | O conteúdo das execuções | n8n, Git |
+| 15 | Só a lista fechada de comandos | n8n, Git |
+| 16 | Tarefas agendadas só com os conectores de que precisam | Projeto |
+| 17 | Só o token da instância dela | n8n, Evolution, Git |
+| 18 | A origem de cada contato | banco |
+| 19 | Guardar as conversas só 6 meses | banco |
+| 20 | Nenhum dado de terceiro no repositório | Git |
+| 21 | Grupos | n8n, banco |
+| 22 | Nenhum segredo pelo chat | banco, n8n, GitHub |
+| 23 | Instrução separada do conteúdo | n8n, banco, Projeto |
+| 24 | Nada por pedido vindo de conteúdo lido | Projeto, n8n, banco |
+| 25 | As permissões do conector no app e a confirmação do Jean | app do Claude, Projeto |
+| 26 | O vigia do n8n, fora do n8n | GitHub |
+| 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub |
+| 28 | Os números que ela não responde | n8n, banco |
+| 29 | O número do Jean | n8n, banco, Dokploy |
+| 30 | O ritmo da prospecção, o do Jean | n8n, banco |
+| 31 | Quem fala na mensagem a frio | Projeto, Git |
+| 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git |
+| 33 | A secretária não abre a vida do Jean | n8n, banco, Projeto |
+| 34 | A sugestão para o manual só vira regra por PR | Projeto, Git |
+| 35 | A mesma mensagem não sai duas vezes | n8n, banco |
+| 36 | Sem dois-pontos, travessão, aspas angulares e reticências | n8n, banco |
+| 37 | O roteiro do nicho só muda com o "pode" do Jean | banco, Projeto |
+| 38 | A busca de empresas e a pesquisa na internet só leem | n8n, banco |
+| 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco |
+| 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto, menos a leitura dos ocupados pelo 09 | n8n, Git |
+| 41 | Um teto de respostas por contato | banco |
+| 42 | A venda só com o preço da tabela e sem valor da AVX | banco |
+| 43 | Esquecer alguém só depois de o Jean ver o que vai ser apagado | n8n, banco |
+| 44 | A foto do contato fica só até a resposta | n8n, banco |
+| 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" | n8n |
+| 46 | O preço só entra no registro quando ficou claro; a proposta corrigida sai; quem não atende sai da missão e fica fora da comparação | n8n, banco |
+| 47 | Quem volta depois da missão não cai na secretária: uma resposta curta, depois só o novo, que vai ao Jean; quem tem o acompanhamento aberto conversa como na (…) | n8n, banco |
+| 48 | O mesmo número é sempre a mesma pessoa no CRM: nenhum caminho cria uma pessoa repetida; nunca um grupo nem um bloqueado | banco |
+| 49 | O CRM sai no "pare" e no "esquecer" na hora, e 6 meses depois da última conversa | banco |
+| 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu | banco |
+| 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa | banco |
+| 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo" (…) | n8n, banco |
+| 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual (…) | banco, n8n |
+| 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às (…) | banco, n8n |
+| 55 | A pessoa indicada pela empresa como quem decide só recebe com o ok do Jean ao lote, e só pelo número que a empresa escreveu na conversa | banco, n8n |
+| 56 | A agenda do Jean: só o 09 lê o endereço secreto e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda, a faixa nem as exceções, que só o comando 55 (…) | n8n, banco, Git |
+| 57 | A biblioteca: só o número do Jean guarda material, pela legenda, e tira só com o pode; até 30, PDF e imagem até 10 MB, vídeo até 16 MB, conferidos pelo (…) | banco, n8n |
+| 58 | Só a Maria fala com fora: a Diretora, a Supervisora, a Pesquisadora, a Revisora e a Analista não têm a Evolution nem a fila entre as ferramentas; só entregam (…) | n8n, Git |
+| 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas; o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar | n8n, banco |
+| 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela; fora do "bora trabalhar", o briefing e o lote de hoje | banco, n8n |
+| 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma | banco, n8n |
+| 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês | banco, n8n |
+| 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado. O modelo de cada papel fica na (…) | n8n, banco |
+| 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é (…) | n8n, banco, Git |
+| 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada (…) | banco, n8n |
+| 66 | A Analista muda sozinha só dado do banco e volta atrás se o sinal não melhorar; manual, régua e travas ela só propõe | banco, n8n |
+| 67 | O que está travado só muda por PR, e o PR diz isso no título; o `verificar.mjs` confere, pela lista do `scripts/travados.json` | Git |
+| 68 | Os leads vêm só do Google Maps, com o número comercial publicado, sem conferência de CNPJ; nunca telefone pessoal de sócio, Instagram ou outra rede social (…) | n8n, banco |
+| 69 | A escalada pausa o contato: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção sem saída vão ao WhatsApp do Jean na hora, e o contato (…) | n8n, banco |
+| 70 | O painel de TV só lê os totais e tipos de uma lista fixa, por uma leitura própria só de leitura, sem texto de conversa, número nem nome; o repositório público (…) | n8n, banco, Git |
+| 71 | A marca e o papel vêm só da chave do negócio; o corpo com `marca` é recusado; uma chave nunca lê nem escreve outra marca | n8n, banco |
+| 72 | O evento repetido não faz nada duas vezes: o `evento_id` é único por marca | banco |
+| 73 | A mesma pessoa em duas marcas são dois contatos, sem histórico cruzado; o "pare" vale para todas as marcas, para sempre | banco |
+| 74 | Resposta oficial só pelo Merge do arquivo padrão do negócio; texto de contato nunca vira resposta; preço, desconto e exceção nunca viram oficial | n8n, Git, CI |
+| 75 | A retomada: até 3 contatos em até 5 dias da ficha, só para quem deixou o telefone, para na primeira recusa | banco |
+| 76 | O aviso de negócio leva sempre a frase da pessoa e o que decidir; a pessoa recebe uma espera curta, nunca silêncio | n8n, banco |
+| 77 | Corrigir uma vez só por assunto por conversa; a correção do Jean cancela a dela que estiver na fila | banco |
+| 78 | A troca do número conecta o número novo na instância de sempre, com o token dela; nunca outra instância nem a chave geral | n8n, Evolution |
+| 79 | O PR automático só toca no arquivo padrão do negócio, com um token que só abre branch e PR nos repositórios de negócio | GitHub |
+| 80 | Nome, preço, link, data e hora saem do dado, nunca da IA: a conferência de saída compara com o arquivo e a tabela de preços | n8n, banco |
+| 81 | À IA vão só o primeiro nome, a empresa, a marca e a conversa; o e-mail, o telefone e o resto do envelope ficam no banco | n8n |
+| 82 | Os papéis não vazam: o pedido à IA leva só o manual do papel e o conhecimento da marca; as leituras filtram por marca e papel | n8n, banco |
+| 83 | Aviso técnico nunca vai ao WhatsApp do Jean: o alarme do sistema vai por e-mail; com o touch point ligado, o técnico vai ao registro técnico | n8n, banco |
+| 84 | A mensagem à clínica cliente vai ao WhatsApp do dono, nunca ao que a assistente da clínica atende, e nunca leva dado de paciente | n8n, banco |
+| 85 | Cobrança só com o texto aprovado e o link oficial; retenção sem desconto; o desconto é do Jean | n8n, Git |
+| 86 | Os pedidos de melhoria e o registro técnico sem dado de terceiro; o token só lê, cria e comenta Issue e põe etiqueta | n8n, GitHub |
+| 87 | Touch point desligado: nada daquela função sai; o n8n confere o estado antes de cada envio; cada função nova nasce desligada | n8n, banco |
+| 88 | A rodada diária só mexe nas pastas permitidas, nunca nos testes, na CI, nas travas nem nos conferidores; até 3 Merges sozinha por dia; só com a régua verde; o (…) | GitHub, CI, banco |
+| 89 | O resumo da semana: as frases das pessoas vão à IA só para agrupar os temas, num bloco marcado como dado de terceiro, sem os sinais que fecham o bloco; do que (…) | n8n |
+| 90 | Saúde e vida pessoal fora da ficha e do recado: a dor e as objeções da ficha de passagem com uma palavra da lista da trava 53 não são gravadas nem vão no (…) | banco |
+| 91 | O lead novo sempre avisa o Jean: o `geral.lead_novo` não se desliga, e o "parar tudo" e o "tudo" da empresa não o param; o evento de lead entra na fila do (…) | banco e o 93 |
+| 92 | A mensagem que o negócio pede é só o texto de um modelo do arquivo oficial da marca, sem marcador e nunca o de alto risco, só a quem já conversa com ela na (…) | banco |
+| 93 | O `pessoa.saiu` de volta ao negócio leva só o código do negócio e o HMAC do telefone, nunca o nome, o número nem o texto; vai só à marca de origem do contato (…) | banco e o 94 gerado |
+| 94 | A entrada da TV do painel: o código de 6 dígitos vai só ao número do Jean, 1 por minuto, 3 por hora e 10 por dia, vale 10 minutos e uma vez, e 5 erros o (…) | banco e o 84 |
+| 95 | Quem só pediu a resposta recebe a resposta e nada por iniciativa dela na marca, até a própria pessoa marcar a caixa do WhatsApp num formulário do site (…) | banco |
+| 96 | Com o aviso de IA ligado, a primeira mensagem se apresenta uma vez só: o primeiro balão é a saudação e o aviso, e o segundo é só o assunto, sem saudação, sem o (…) | banco, n8n |
+| 97 | O evento do site da marca nunca abre conversa nova para quem já conversa com ela na marca: só junta a origem ao contato, sem contato novo nem missão (…) | banco |
+| 98 | O aviso de lead, de "precisa de você" e de "quer fechar" diz de quem é: a marca, o nome do contato marcado como texto de terceiro, o final do número e a frase (…) | banco, n8n |
+| 99 | Pelo WhatsApp do Jean, a citação só sai do texto da conversa do contato de quem ele perguntou, lida na hora: o contato vem do nome ou do final que ele disse, e (…) | banco, n8n |
+| 100 | Pelo WhatsApp do Jean, a resposta curta é lida com a conversa recente, e a conversa recente nunca vira comando sozinha: o que muda alguma coisa espera o "pode" (…) | banco, n8n |
+| 101 | Para fora, a equipe: numa conversa da RXSync ou da AVX, a mensagem que cita o Jean não sai, também com o Jean no "pode dizer" e no recado; a Revisora reescreve (…) | banco, n8n, Git |
+| 102 | O combinado pelo Jean vale como fato: antes de responder, o 21 lê o que já foi dito ao contato por ordem ou com o ok dele, e o pedido leva esse bloco; o juiz e (…) | banco, n8n |
+| 103 | Nada de desdizer sozinha: a resposta que retira, corrige, contradiz ou pede desculpa pelo que já foi dito, numa conversa em que já saiu alguma mensagem dela, a (…) | banco, n8n |
+| 104 | Segurar a conversa na hora: o Projeto segura a conversa de um contato pela leitura; com uma marca própria; o que estava na fila fica retido, nada novo sai, só (…) | banco, n8n, pipeline |
+| 105 | A resposta ao lead quente espera e relê: a resposta a quem está quente espera pelo menos 3 minutos e, antes de sair, a conversa é relida, comparando com a (…) | banco, n8n |
+| 106 | A busca da frente só gasta dentro da verba da cerca: quando a busca guardada não rende lead novo, o 70 lê a página seguinte e, quando as páginas acabam, renova (…) | banco, n8n |
+| 107 | Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele: o pedido vale só com a frase da própria pessoa, de daqui a 5 minutos (…) | banco, n8n |

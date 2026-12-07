@@ -178,6 +178,9 @@ escrita). O que muda:
 
 ## Decisões, questões e Issues
 
+- **Leia o [`docs/indice.md`](docs/indice.md)** (as DECs e as travas vigentes, uma linha cada, DEC-328) e busque só o
+  trecho que importa; nunca leia o `docs/decisoes.md` nem o `docs/travas.md` inteiros. Mudou uma DEC ou uma trava:
+  `node scripts/indice.mjs --gravar`.
 - Toda decisão entra em [`docs/decisoes.md`](docs/decisoes.md) como `DEC-NNN` (o próximo número no topo), no mesmo PR
   que a aplica. Decisão que muda outra marca a antiga como "substituída por DEC-NNN". ADR do `saas-standards` vence DEC.
 - Perguntas para o Jean em [`docs/questoes-abertas.md`](docs/questoes-abertas.md) (`Q-NNN`); respondida, vira DEC e
