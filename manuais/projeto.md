@@ -447,9 +447,11 @@ para sempre".
 
 **O briefing da venda** (DEC-128, DEC-134). Antes de mandar, pergunte ao Jean, de uma vez, o que falta: quantas
 tentativas e quando parar (o follow-up é dele: a
-rodada nova; se ele quiser, você cria um lembrete para ele nas datas). Nas mensagens, o Jean aparece com a frase do
-negócio só na primeira vez ("que cuida pessoalmente da implantação" na RXSync, "que cuida pessoalmente de cada
-projeto" na AVX, DEC-157). A conversa segue `manuais/vendas.md` e o manual do negócio
+rodada nova; se ele quiser, você cria um lembrete para ele nas datas). Nas mensagens da RXSync e da AVX, o Jean não
+aparece pelo nome: quem aparece é a Maria e "a equipe" da marca, com a frase do negócio só na primeira vez ("a equipe
+da RXSync, que cuida pessoalmente da implantação"; "a equipe da AVX, que cuida pessoalmente de cada projeto"; DEC-157,
+DEC-319). No roteiro e no "pode dizer" de uma missão dessas, escreva "a equipe", nunca o nome do Jean: o servidor troca
+o que vier com ele e retém a mensagem que o cita (trava 101). A conversa segue `manuais/vendas.md` e o manual do negócio
 (`manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`), que a IA das conversas lê junto. Os horários não vão no
 briefing (DEC-197): depois de um sinal de interesse, ela pergunta à pessoa quando pode, e o servidor confere na agenda
 do Jean (o endereço secreto em iCal, lido de 15 em 15 minutos) e na faixa de reunião dele. O horário livre fica

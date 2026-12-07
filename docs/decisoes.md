@@ -4,7 +4,53 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-319**.
+Próximo número livre: **DEC-321**.
+
+## DEC-320 — No orçamento e na secretária comum, ela continua falando em nome do Jean
+
+07/12/2026. Resposta do Jean à Q-142, pelo orquestrador. **Completa a DEC-319; a DEC-032 continua valendo.**
+
+- No orçamento e na secretária comum, os papéis em que ela trabalha só para o Jean, ela continua falando em nome dele,
+  como hoje ("vou passar para o Jean").
+- A regra de não citar o Jean (DEC-319, trava 101) vale só para os negócios: a RXSync e a AVX (a prospecção, os papéis
+  2 e 3 e quem chegou à secretária por indicação para uma das duas).
+- O recado que o Jean manda escrever a um contato da RXSync ou da AVX segue a regra das marcas: ele escreve "a equipe",
+  e o que cita o nome dele fica retido (trava 101).
+
+## DEC-319 — Para fora, a equipe: o Jean não aparece para os contatos da RXSync e da AVX
+
+07/12/2026. Pedido do Jean, pelo orquestrador (item 2 da mensagem das 10h20). **Substitui em parte a DEC-130, a
+DEC-157, a DEC-131 e a DEC-213 (o que ela diz para fora) e muda os textos da DEC-197; a DEC-002 continua valendo por
+dentro.** No `sql/118`, na trava 101 e no `scripts/verificar.mjs` (conferência 12).
+
+- **A regra:** com os leads, os clientes e qualquer contato da RXSync e da AVX, a Maria nunca cita o Jean pelo nome.
+  Quem aparece é ela e "a equipe da RXSync" (ou "a equipe da AVX"). "O Jean te chama", "fala com o Jean", "reunião com
+  o Jean" e "o Jean cuida pessoalmente da implantação" viram "a equipe" ou ela mesma ("eu te mando", "eu combino com
+  você"). A frase de apresentação passa a ser a da equipe, só na primeira vez (como na DEC-157): "a equipe da RXSync,
+  que cuida pessoalmente da implantação"; "a equipe da AVX, que cuida pessoalmente de cada projeto".
+- **Por dentro, nada muda:** o fechamento, o valor final, o desconto, a exceção e a reunião continuam do Jean
+  (DEC-002, DEC-131, DEC-213), e os avisos, a ficha de passagem e a escalada vão a ele. Na AVX, o próximo passo
+  continua sendo sempre a reunião; para fora, é "uma reunião com a equipe". Quem conduz é o Jean.
+- **Onde vale:** a prospecção (de qualquer negócio, no texto das regras; na trava, a da RXSync e a da AVX), os papéis 2
+  e 3 (as fichas, a retomada, o concierge, as clínicas) e quem chegou à secretária por indicação para a RXSync ou a
+  AVX (DEC-141). **Fica como está:** o orçamento e a secretária comum, que falam em nome do Jean (DEC-032,
+  confirmado na DEC-320).
+- **A trava 101:** a conferência de venda (`ml.conferir_venda`), na fila e na Revisora, retém a mensagem que cita o
+  Jean numa conversa da RXSync ou da AVX (`cita_o_jean`), também com o Jean no "pode dizer"; a Revisora reescreve com
+  "a equipe". Vale também no recado que o Jean manda escrever a um contato dessas marcas: lá ele escreve "a equipe".
+  O contato que se chama Jean não tem a mensagem retida pelo próprio nome.
+- **As respostas fixas:** a confirmação da reunião sai "Tudo certo, a conversa com a equipe ficou confirmada para"
+  o dia e a hora, e a recusa, "Esse horário não vai dar, que outro dia e horário ficam bons pra você?" (as duas do
+  `sql/058`, DEC-197). A confirmação que ainda espera o ok do Jean passa ao texto novo. No 21, a resposta fixa do
+  horário que não deu também sai sem o nome dele, e a reescrita da Revisora precisa só do "confirmo", sem o Jean.
+- **O "pode dizer" e o roteiro:** numa missão da RXSync ou da AVX, o "pode dizer" e o roteiro do nicho (as objeções, o
+  "quando chamar" e as aberturas) trocam o Jean pela equipe (`ml.sem_o_jean`, nos gatilhos das duas tabelas); o das
+  missões que não acabaram é acertado no `sql/118`. As que acabaram ficam como estão (a trava e as regras do 21 valem
+  para quem continua conversando).
+- **Os manuais e as regras:** o de vendas, os dois dos negócios, o papel da Maria, o das clientes da RXSync, o de
+  prospecção, o do Projeto e as regras do 21 (com o conjunto da Maria gravado de novo) dizem "a equipe". O
+  `scripts/verificar.mjs` confere os manuais que falam com esses contatos, as regras do 21 e as respostas fixas do
+  banco, numa lista explícita (orçamento e secretária comum fora dela, de propósito).
 
 ## DEC-318 — Pelo WhatsApp do Jean, ela lembra a conversa recente e lê a resposta curta como resposta
 
@@ -2493,6 +2539,8 @@ PR 4 da ordem.
 
 ## DEC-213 — O fechamento na empresa de agentes
 
+**Substituída em parte pela DEC-319:** para fora, a reunião é com "a equipe"; por dentro, continua do Jean.
+
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 9).
 - **RXSync:** o link de cadastro com o preço público, sem negociar, ou a reunião com o Jean quando a clínica pedir,
   como a DEC-131 já previa; o que muda é só o lugar: dentro do "bora trabalhar", e a reunião segue a agenda dele
@@ -2669,6 +2717,9 @@ uma vem pela "Ler conversa". Sem ferramenta nova; o 17 tira a lista antes de man
 no `manuais/projeto.md` (seção 13).
 
 ## DEC-197 — A agenda real do Jean nas reuniões da prospecção
+
+**Os textos da confirmação e da recusa, substituídos pela DEC-319:** saem sem o nome do Jean ("a conversa com a equipe
+ficou confirmada", "esse horário não vai dar").
 
 03/12/2026. Respostas do Jean às Q-091, Q-092 e Q-093. A exceção já está no ADR 0009 do `saas-standards` (a agenda em
 iCal, só leitura); as travas 26, 32, 33 e 40 mudam com o código.
@@ -3344,6 +3395,9 @@ do 21 e na trava 32.
 
 ## DEC-157 — A frase sobre o Jean uma vez, e os dois horários depois do interesse (os horários, ajustados pela DEC-197)
 
+**Substituída em parte pela DEC-319:** a frase de apresentação é a da equipe da marca ("a equipe da RXSync, que cuida
+pessoalmente da implantação"), só na primeira vez; o Jean não aparece para fora.
+
 03/12/2026. Resposta do Jean à Q-061 (a sugestão). Ajusta a DEC-128 e a DEC-130, que continuam valendo no resto.
 
 - A frase sobre o Jean só na primeira vez que ele aparece na conversa, uma versão por negócio: no RXSync, "o Jean, que
@@ -3851,7 +3905,8 @@ número dele e pelo roteiro.
 ## DEC-131 — A RXSync: o link oficial e os preços públicos, e a reunião com o Jean; ajusta a DEC-002 só para a RXSync
 
 **Substituída em parte pela DEC-270:** o link vai quando a pessoa pergunta o preço, pede o link ou topa o teste de 7 dias;
-a reunião com o Jean é para quem pede.
+a reunião com o Jean é para quem pede. **E pela DEC-319:** para fora, a reunião é com "a equipe" e "isso eu vejo com a
+equipe"; o valor final, o desconto e a exceção continuam do Jean.
 
 02/12/2026. Decisão do Jean (relatório, capítulo 5 e decisão 7). Na prospecção da RXSync, ela oferece o link oficial
 de contratação, com o teste grátis e os preços públicos (só os da tabela `precos`, copiados no manual, DEC-019), e
@@ -3862,7 +3917,8 @@ tabela e o desconto (trava 42).
 
 ## DEC-130 — Como ela apresenta o Jean, e o que ela nunca diz
 
-**A frase sobre o Jean, só na primeira vez, uma por negócio (DEC-157).**
+**A frase sobre o Jean, só na primeira vez, uma por negócio (DEC-157).** **Substituída em parte pela DEC-319:** com os
+contatos da RXSync e da AVX, a frase é a da equipe, e o Jean não aparece pelo nome ("isso eu vejo com a equipe").
 
 02/12/2026. Decisão do Jean (relatório, decisão 8 e capítulo 1). "O Jean, que cuida pessoalmente da implantação."
 Nada de tamanho de equipe, senioridade, estatística sem fonte nem funcionalidade que ainda não existe: "isso eu levo
@@ -6185,6 +6241,8 @@ antes do briefing fechado.**
 primeira mensagem antes de sair.
 
 ## DEC-002 — Autonomia: ela conversa sozinha e entrega um parecer
+
+**Continua valendo por dentro (DEC-319):** com os contatos da RXSync e da AVX, o que é do Jean aparece como "a equipe".
 
 01/12/2026. Decisão do Jean. **Limite fixo.** Na missão, ela manda as mensagens e conversa com todos sozinha, e no fim
 entrega um parecer (com quem vale seguir e por quê). O Jean decide com quem seguir e se ela volta a falar para fechar.

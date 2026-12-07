@@ -18,7 +18,9 @@ caso('a primeira resposta depois do fim: curta, no assunto, sem perguntar nem ne
     assert.match(p.regras, /A MISSÃO COM ESTE CONTATO ACABOU \(DEC-178\): a regra daqui vale acima do manual/);
     assert.match(p.regras, /Responda uma vez, curto e natural, dentro do assunto da missão/);
     assert.match(p.regras, /por enquanto a gente segurou a compra, se precisar eu volto a falar contigo/);
-    assert.match(p.regras, /diga que passa para o Jean, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/);
+    // Na prospecção, para fora, a equipe (DEC-319); no orçamento, o Jean (DEC-032).
+    assert.match(p.regras, papel === 'orcamento' ? /diga que passa para o Jean, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/
+      : /diga que passa para a equipe, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/);
     assert.match(p.regras, /Não pergunte nada, não negocie, não peça preço, desconto nem prazo, não diga para que era o pedido, não anote recado/);
     assert.match(p.pedido, /Tarefa: a missão com este contato acabou, e ele voltou a escrever/);
     // A regra do fim vem depois das do papel (vale acima delas).
@@ -31,6 +33,10 @@ caso('depois da resposta: a cortesia vazia, o novo só passa ao Jean', () => {
   assert.match(p.regras, /uma foto ou print de orçamento\), diga numa frase curta que passa para o Jean/);
   assert.match(p.regras, /diga numa frase curta que passa para o Jean, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/);
   assert.doesNotMatch(p.regras, /Responda uma vez, curto e natural/);
+  const pr = pedido('prospeccao', { depois_da_missao: true, ja_respondeu_depois: true });
+  assert.match(pr.regras, /diga numa frase curta que passa para a equipe, sem negociar/);
+  assert.match(pr.regras, /Para fora, a equipe \(DEC-319\)/);
+  assert.doesNotMatch(p.regras, /Para fora, a equipe \(DEC-319\)/);
 });
 caso('quem saiu como "não atende" de uma missão que seguiu: a frase própria', () => {
   const p = pedido('orcamento', { depois_da_missao: true, ja_respondeu_depois: false, missao_encerrada: false });

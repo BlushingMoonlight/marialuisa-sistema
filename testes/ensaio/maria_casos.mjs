@@ -439,4 +439,36 @@ export async function casos(c) {
     exigir(leitura && leitura.includes('Ele respondeu'), 'a leitura não viu o que ela disse antes');
     semFalha(k);
   });
+
+  // 21. O Jean não aparece para fora (DEC-319, trava 101): o lead da RXSync pede para falar com o dono ou com quem vai
+  // atender, a IA (falsa) responde com o nome do Jean, e nada com o nome dele chega à pessoa; o pedido leva a regra.
+  await caso('para fora, a equipe: o lead pede o dono e a resposta sai sem o nome do Jean', async k => {
+    m.ajustar('2026-12-15T13:00:00Z');   // terça, 10h
+    const LEAD = num('5548984', '550047');
+    const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Clínicas que atendem pelo WhatsApp', publico: 'clínicas', em_nome_de: 'a RXSync',
+      aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas de teste', quando_chamar: 'Quando quiser conversar com o Jean.' },
+      ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+    const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+      JSON.stringify([{ tipo: 'empresa', nome: 'Clínica Inventada', numero: LEAD, numero_hmac: hmacDe(LEAD), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
+      'Oi, tudo bem? Aqui é a Maria, da RXSync. Como vocês atendem o WhatsApp da clínica à noite?'])[0].r;
+    exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+    const mis = m.sql('SELECT pode_dizer, (SELECT quando_chamar FROM ml.roteiros WHERE id = roteiro_id) AS qc FROM ml.missoes WHERE id = $1', [r.missao_id])[0];
+    exigir(!/Jean/.test(JSON.stringify(mis)), 'o pode dizer ou o roteiro da RXSync com o Jean: ' + JSON.stringify(mis));
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+    await fila(10);
+    const antes = para(LEAD).length;
+    exigir(antes >= 1, 'a abertura não saiu');
+    responder({ resposta: 'Claro! Quem cuida é o Jean, ele te chama amanhã pra conversar', estado: 'interessado' });
+    await chega(LEAD, 'Posso falar com o dono? Quem vai me atender?');
+    await fila(10);
+    const ped = falsos.enviados.ia.slice(k.ia).find(p => String(p.pedido || '').includes('Quem vai me atender'));
+    exigir(ped, 'a pergunta não chegou à IA');
+    exigir(/Para fora, a equipe \(DEC-319\)/.test(String(ped.instrucao || ped.regras || '') + String(ped.pedido || '') + JSON.stringify(ped)), 'o pedido sem a regra da equipe');
+    const ditos = para(LEAD).map(x => x.texto);
+    exigir(ditos.every(t => !/(?<![\p{L}])Jean(?![\p{L}])/u.test(t)), 'o nome do Jean chegou ao lead: ' + JSON.stringify(ditos));
+    // a resposta com o Jean não sai: o código da Revisora a barra e pede a reescrita com a regra (cita_o_jean)
+    const reesc = falsos.enviados.ia.slice(k.ia).find(p => String(p.pedido || '').includes('Devolva só o JSON do esquema, com a resposta nova'));
+    exigir(reesc && /DEC-319/.test(String(reesc.pedido)), 'a resposta com o Jean não foi barrada para reescrita');
+    semFalha(k);
+  });
 }

@@ -141,13 +141,17 @@ caso('o registro formal (DEC-156): sem "tô", "tá", "pro" nem minúscula; o res
 });
 caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários depois do interesse, o e-mail e o desconto', () => {
   const js = w21.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode;
-  assert.match(js, /na RXSync, depois de um sinal de interesse, ofereça o teste de 7 dias[^]*quando for conversar com o Jean, termine perguntando que dia e horário ficam bons/);
+  assert.match(js, /na RXSync, depois de um sinal de interesse, ofereça o teste de 7 dias[^]*quando for a reunião, termine perguntando que dia e horário ficam bons/);
   assert.match(js, /para quem só pediu o link, nada de horário \(DEC-157, DEC-197\)/);
   assert.match(js, /Desconto \(DEC-159, DEC-174\): o briefing não manda pedir/);
   const man = f => fs.readFileSync('manuais/' + f, 'utf8');
   assert.match(man('negocio_avx.md'), /que cuida pessoalmente de cada projeto/);
   assert.ok(!/cuida pessoalmente da implantação/.test(man('negocio_avx.md')), 'a frase do RXSync na AVX');
-  assert.match(man('negocio_avx.md'), /passo\s+pro Jean te mandar"/);
+  assert.match(man('negocio_avx.md'), /passo\s+pra equipe te mandar"/);
+  // Para fora, a equipe (DEC-319): a frase de apresentação é a da equipe da marca, nunca a do Jean.
+  assert.match(man('negocio_avx.md'), /A equipe da AVX, que cuida pessoalmente de cada projeto/);
+  assert.match(man('negocio_rxsync.md'), /a equipe da RXSync, que cuida pessoalmente da implantação/);
+  assert.ok(!/o Jean, que cuida pessoalmente/i.test(man('negocio_avx.md') + man('negocio_rxsync.md') + man('vendas.md')), 'a frase do Jean voltou');
   assert.match(man('negocio_avx.md'), /o contato vira lead, e o e-mail vai\s+na ficha/);
   assert.equal((js.match(/Na AVX, quem pede para receber por e-mail vira lead \(DEC-158\)/g) || []).length, 2, 'a regra do e-mail na prospecção e na secretária');
   assert.match(man('negocio_rxsync.md'), /te passo o link por aqui mesmo/);

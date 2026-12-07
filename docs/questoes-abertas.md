@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-142**.
+Próximo número livre: **Q-143**.
 
 ## Em aberto
 
@@ -167,6 +167,7 @@ a pessoa quiser voltar a falar.
 - Q-131 → DEC-302 (o fim da janela não entra; os testes usam a janela de todos os dias, sem hora)
 - Q-132 → DEC-306 (o `rxsync.aviso_ia` ligado; depois de duas semanas, a comparação no resumo da semana e, com a queda de até 20%, a sugestão de ligar o da AVX)
 - Q-140 → DEC-301 (o resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp)
+- Q-142 → DEC-320 (o orçamento e a secretária comum continuam em nome do Jean; o "sem o Jean" vale só para a RXSync e a AVX)
 
 ## Fontes
 
