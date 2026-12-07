@@ -4,7 +4,20 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-311**.
+Próximo número livre: **DEC-312**.
+
+## DEC-311 — A busca de empresas (o 07) devolve o endereço, que a sondagem confere
+
+06/12/2026. Bug achado no ensaio geral da empresa (pedido do orquestrador das 18h35). **Completa a DEC-304.**
+
+- **O que acontecia:** a `ml.gravar_sondagem` (`sql/107`) conta só a empresa do estado pedido, pelo " - UF" no fim do
+  endereço do Google Maps, mas o 07 devolvia o bairro, e não o endereço. Toda sondagem dava 0 empresas, em toda
+  cidade, e a Diretora escolhia sem a medida do mercado.
+- **Agora:** cada empresa do 07 leva também o `endereco`, inteiro e limpo como o nome (uma linha, sem caractere de
+  controle, até 200 caracteres), texto de terceiro como o resto (trava 38), também na descrição da ferramenta "Buscar
+  empresas" do 18, que vai ao Projeto. A sondagem guarda só os totais; a busca fica 7 dias em `ml.buscas_frente`, com o
+  endereço, como o resto dela.
+- Testes: `testes/n8n/injecao.mjs` (o 07 e a descrição do 18) e o ensaio geral da empresa, que entra no PR seguinte.
 
 ## DEC-310 — A mensagem que o WhatsApp recusou três vezes é alarme do sistema
 
