@@ -471,4 +471,64 @@ export async function casos(c) {
     exigir(reesc && /DEC-319/.test(String(reesc.pedido)), 'a resposta com o Jean não foi barrada para reescrita');
     semFalha(k);
   });
+
+  // 22. O incidente de 07/12/2026 (DEC-321 e DEC-322, travas 102 e 103), com nomes inventados: o Jean manda pelo Projeto
+  // uma oferta à contato da prospecção da RXSync, a mensagem sai, ela aceita, e a IA (falsa) desdiz e pede desculpa.
+  // O pedido leva a oferta como combinado pelo Jean; a resposta que desdiz não chega à pessoa: espera o "pode" do Jean,
+  // que é avisado com o número do lote; recusada, nada sai.
+  await caso('combinado pelo Jean: a oferta do Projeto vale, e a resposta que desdiz espera o pode', async k => {
+    m.ajustar('2026-12-16T13:00:00Z');   // quarta, 10h
+    const LEAD = num('5548984', '550057');
+    const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Clínicas com agenda no papel', publico: 'clínicas', em_nome_de: 'a RXSync',
+      aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas do incidente', quando_chamar: 'Quando quiser conversar com a equipe.' },
+      ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+    const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+      JSON.stringify([{ tipo: 'empresa', nome: 'Consultório Inventado', numero: LEAD, numero_hmac: hmacDe(LEAD), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
+      'Oi, tudo bem? Aqui é a Maria, da RXSync. Como vocês organizam a agenda do consultório hoje?'])[0].r;
+    exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+    await fila(10);
+    exigir(para(LEAD).length >= 1, 'a abertura não saiu');
+    responder({ resposta: 'Entendi, obrigada por contar', estado: 'respondeu' });
+    await chega(LEAD, 'Oi! Aqui a agenda ainda é de papel');
+    await fila(10);
+    // O Jean, pelo Projeto: o recado com a oferta.
+    const kc = contatoDe(LEAD).id;
+    const OFERTA = 'Se quiser, a gente lança a sua agenda de papel no sistema a partir de fotos, sem custo';
+    const rec = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify({ origem: String(r.missao_id), tipo_lote: 'recado' }),
+      JSON.stringify([{ contato_id: kc }]), OFERTA])[0].r;
+    exigir(rec.ok, 'o recado do Jean não entrou: ' + JSON.stringify(rec));
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+    await fila(10);
+    exigir(para(LEAD).some(x => x.texto.includes('a partir de fotos')), 'a oferta do Jean não saiu');
+    const antes = para(LEAD).length;
+    const kia = falsos.enviados.ia.length;
+    // A pessoa aceita, e a IA desdiz (como em produção).
+    responder({ resposta: 'Desculpa, eu me adiantei ao oferecer isso. Não envie fotos da agenda por aqui\n\nNo teste, sua secretária pode lançar no painel', estado: 'interessado' });
+    await chega(LEAD, 'Que ótimo! Faz sentido sim');
+    await fila(10);
+    const ped = falsos.enviados.ia.slice(kia).find(p => String(p.pedido || '').includes('Faz sentido sim'));
+    exigir(ped, 'a resposta da pessoa não chegou à IA');
+    const tudo = JSON.stringify(ped);
+    exigir(tudo.includes('por ordem do Jean') && tudo.includes('a partir de fotos, sem custo'), 'o pedido sem o combinado pelo Jean');
+    exigir(/DEC-322/.test(tudo) && /desdiz/.test(tudo), 'o pedido sem a regra e o sinal de desdizer');
+    const depois = para(LEAD).slice(antes).map(x => x.texto);
+    exigir(!depois.some(t => /adiantei|não envie|secretária pode lançar/i.test(t)), 'a resposta que desdiz chegou à pessoa: ' + JSON.stringify(depois));
+    const aviso = ultimaParaJean(k).find(t => /aprova o lote [0-9]+/.test(t) && /desdizia/.test(t));
+    exigir(aviso, 'o Jean não foi avisado da correção: ' + JSON.stringify(ultimaParaJean(k)));
+    const lote = Number(aviso.match(/aprova o lote ([0-9]+)/)[1]);
+    exigir(m.sql(`SELECT count(*)::int AS n FROM ml.mensagens WHERE lote_id = $1 AND estado = 'na_fila'`, [lote])[0].n === 2, 'as duas partes não esperam no lote');
+    // O Jean recusa: nada sai.
+    exigir(m.sql(`SELECT ml.aprovar_lote($1, 'recusar') AS r`, [lote])[0].r.ok, 'a recusa não valeu');
+    await fila(5);
+    exigir(!para(LEAD).slice(antes).some(x => /adiantei/i.test(x.texto)), 'a correção recusada saiu');
+    // A mensagem das 10h24, sem frase de desculpa nenhuma: a primeira resposta depois do recado também espera o pode.
+    responder({ resposta: 'No teste, sua secretária pode lançar a agenda no painel', estado: 'interessado' });
+    await chega(LEAD, 'E como funciona o teste?');
+    await fila(10);
+    exigir(!para(LEAD).slice(antes).some(x => /secretária pode lançar/i.test(x.texto)), 'a das 10h24 chegou à pessoa');
+    exigir(ultimaParaJean(k).some(t => /Uma resposta espera o seu ok|aprova o lote [0-9]+/.test(t) && /depois do recado que você mandou/.test(t)),
+      'o Jean não foi avisado da primeira resposta depois do recado: ' + JSON.stringify(ultimaParaJean(k)));
+    semFalha(k);
+  });
 }

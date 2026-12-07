@@ -978,6 +978,50 @@ detalhe; a lista é a saas-standards#2):
 
 Mensagens do Jean: 6 (os três "liga" e os três "pode"), pelo WhatsApp.
 
+### 3.17 O combinado pelo Jean e a resposta que desdiz (DEC-321, DEC-322)
+
+Vem do incidente de 07/12/2026 ([`docs/incidentes/2026-12-07-oferta-desmentida.md`](../incidentes/2026-12-07-oferta-desmentida.md)):
+uma oferta do Jean, mandada pelo Projeto, foi desmentida pela própria Maria. Vale em toda conversa do 21 (os quatro
+papéis, o orçamento e a secretária), não só nos negócios.
+
+```mermaid
+flowchart TD
+    A["O Jean manda dizer algo ao contato<br/>(o Projeto, o WhatsApp dele, a mensagem que ele aprovou)"] --> B["Recado liberado<br/>(lote de recado)"]
+    B --> C["Sai para o contato"]
+    C --> D["O contato responde"]
+    D --> E["O 21 lê o contexto<br/>e o combinado pelo Jean (até 10, 60 dias)"]
+    E --> F["A IA responde<br/>(o combinado vale como o pode dizer; o sinal desdiz)"]
+    F --> R["A Revisora (o 24) lê o combinado<br/>como dito por ordem do Jean"]
+    R --> G{"Desdiz (a frase ou o sinal)?<br/>É a reescrita, com recado do Jean?<br/>É a primeira depois do recado, não neutra?"}
+    Q["O retorno, a retomada, o lembrete"] --> G2{"A fila do 22 confere<br/>antes de mandar"}
+    G2 -->|sim| I
+    G2 -->|não| H
+    G -->|não| H["Sai como sempre"]
+    G -->|sim, e já saiu algo dela| I["Lote de recado que espera<br/>(nada sai)"]
+    I --> J["O 30 avisa o Jean<br/>com o número do lote"]
+    J -->|"aprova o lote N"| K["Sai, e vira combinado"]
+    J -->|"recusa"| L["Nada sai"]
+```
+
+| Passo | Entra | Sai | Lê | Grava |
+|---|---|---|---|---|
+| O combinado | o contato | até 10 textos, com a data | `ml.mensagens` dos lotes de recado liberados e da primeira mensagem e da rodada nova aprovadas pelo Jean, e as orientações dele (`ml.escaladas`), 60 dias (`ml.combinados_com_o_contato`) | nada |
+| A Revisora | a resposta e o combinado | o veredito, sem reprovar o que repete o combinado; a reescrita, com a regra de nunca desdizer | o combinado (`ml.combinados_com_o_contato`, no 24) | o veredito, como sempre |
+| O pedido | o combinado | o bloco "O que já foi dito a este contato por ordem do Jean", a regra e o sinal `desdiz` | — | nada |
+| A resposta que espera | a resposta na fila (do 21, ou de qualquer origem, pela fila do 22), a frase (`ml.desmente`), o sinal, a reescrita e o último recado do Jean de 24 horas (`ml.resposta_neutra`) | o aviso `correcao` ou `conferir_resposta`, com o número do lote | a fila e as mensagens do contato | o lote de recado não liberado e a `ml.correcoes` (com o motivo); a correção anterior que esperava é recusada |
+| O "pode" | "aprova o lote N" ou "recusa" | a mensagem sai, ou nada | o lote | o lote liberado ou recusado (o comando 11) |
+
+- **O combinado é fato:** o que o Jean mandou dizer vale como o "pode dizer", mesmo fora do manual e do briefing. A
+  IA nunca desdiz, retira, corrige, contradiz nem pede desculpa por ele, e nunca pede à pessoa que não faça o que foi
+  oferecido; na dúvida, responde sem prometer mais nada e marca `precisa_do_jean`.
+- **Desdizer nunca sai sozinho:** a resposta inteira (todas as partes) espera o "pode" do Jean. "Desculpa a demora" não
+  é desdizer. Quem ainda não recebeu nada dela não tem o que desdizer: a resposta segue como sempre.
+- **A primeira depois do recado:** a primeira resposta dela depois de um recado do Jean (24 horas) espera o "pode",
+  menos a neutra (só agradece, confirma ou cumprimenta). É a conferência do código para o que nenhuma frase pega. A
+  reescrita da Revisora numa conversa com recado dele também espera.
+- **Toda origem:** o retorno, a retomada e o lembrete passam pela mesma conferência na fila do 22, antes de sair.
+- **Mensagens do Jean:** 1 ("aprova o lote N" ou "recusa"), aqui ou no Projeto; sem resposta, nada sai.
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |
@@ -986,6 +1030,7 @@ Mensagens do Jean: 6 (os três "liga" e os três "pode"), pelo WhatsApp.
 | Responder à pergunta que ela não sabe | 2 ("libera a escalada N, e a resposta", e o "pode"; DEC-259) |
 | Responder à mensagem retida | 2 ("libera a escalada N, e o que dizer", e o "pode"); para deixar, nenhuma |
 | Desfazer a última resposta oficial | 2 ("desfaz a última" citando o aviso, e o "pode") |
+| Deixar sair a correção que ela segurou | 1 ("aprova o lote N"); para não sair, "recusa" ou nada (DEC-322) |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
 | Ver como está tudo | 1 ("painel") |
 

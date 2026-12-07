@@ -217,3 +217,5 @@ jobs:
         run: node testes/n8n/citacao.mjs
       - name: A conversa recente com o Jean no 17, sem texto de terceiro nos comandos (DEC-318)
         run: node testes/n8n/memoria.mjs
+      - name: O combinado pelo Jean vale como fato, e a resposta que desdiz espera o pode (DEC-321, DEC-322)
+        run: node testes/n8n/combinado.mjs
