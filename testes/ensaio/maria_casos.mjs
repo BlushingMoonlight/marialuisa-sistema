@@ -341,4 +341,35 @@ export async function casos(c) {
     exigir(m.sql('SELECT count(*)::int AS n FROM ml.origens_do_contato WHERE contato_id = $1', [kc])[0].n >= 1, 'a origem não ficou no contato da missão');
     semFalha(k);
   });
+
+  // 18. O aviso de lead (DEC-316, trava 98): o caso de produção de 07/12 (o aviso sem o nome, "Ele virou lead"), com um
+  // nome inventado. Uma pessoa de uma prospecção da RXSync responde que quer contratar, a resposta vira lead, e o aviso
+  // ao Jean diz a marca, o nome marcado, o final do número e a frase da pessoa, sem supor o gênero.
+  await caso('aviso de lead: a marca, o nome, o final e a frase, sem "ele" nem "ela"', async k => {
+    m.ajustar('2026-12-15T13:00:00Z');   // terça, 10h
+    const LEAD = num('5548984', '550027');
+    const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Clínicas que podem usar a agenda', publico: 'clínicas', em_nome_de: 'a RXSync',
+      aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas' }, ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+    const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+      JSON.stringify([{ tipo: 'pessoa', nome: 'Bruna Inventada', numero: LEAD, numero_hmac: hmacDe(LEAD), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
+      'Posso te mostrar como a agenda confirma as consultas pelo WhatsApp?'])[0].r;
+    exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+    await fila(10);
+    exigir(para(LEAD).length >= 1, 'a abertura não saiu');
+    const k2 = { ...k, wa: falsos.enviados.whatsapp.length };
+    responder({ resposta: 'Anotei, vou passar para o Jean', estado: 'lead' });
+    await chega(LEAD, 'Quero contratar, como faço?');
+    await fila(6);
+    const j = ultimaParaJean(k2).filter(t => /virou lead/.test(t));
+    console.log('   (o aviso de lead: ' + JSON.stringify(j.map(t => String(t).slice(0, 300))) + ')');
+    exigir(j.length === 1, 'o aviso de lead não chegou ao Jean: ' + JSON.stringify(ultimaParaJean(k2)));
+    exigir(/RXSync/.test(j[0]), 'o aviso sem a marca: ' + j[0]);
+    exigir(/Bruna \(nome do contato, texto de terceiro\)/.test(j[0]), 'o aviso sem o nome marcado: ' + j[0]);
+    exigir(/final 0027/.test(j[0]), 'o aviso sem o final do número: ' + j[0]);
+    exigir(/"Quero contratar, como faço\?" \(texto da pessoa\)/.test(j[0]), 'o aviso sem a frase da pessoa: ' + j[0]);
+    exigir(!/um contato/.test(j[0]), 'o aviso sem de quem é: ' + j[0]);
+    exigir(!/(?<![\p{L}])(ele|ela)(?![\p{L}])/iu.test(j[0]), 'o aviso supôs o gênero: ' + j[0]);
+    semFalha(k);
+  });
 }

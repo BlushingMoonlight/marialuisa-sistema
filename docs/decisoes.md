@@ -4,7 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-316**.
+Próximo número livre: **DEC-317**.
+
+## DEC-316 — O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa
+
+07/12/2026. Pedido do Jean, pelo orquestrador, depois de um aviso em produção. **Completa a DEC-259 e a DEC-272:** o
+que a pergunta ao Jean e o lead novo já diziam vale também para o lead, o "precisa de você" e o "quer fechar". No
+`sql/115`, no 30, no 72 e na trava 98.
+
+- **O erro:** o aviso de lead (o da missão 9, em 07/12) dizia "um contato quer seguir com você. Ele virou lead, e eu
+  disse que você vai falar com ele", sem o nome, sem a marca, sem o final do número e no masculino. O Jean não sabia
+  quem era sem abrir o Projeto.
+- **O que o aviso leva:** a marca (a do contato; sem ela, a da missão), o nome do contato (o primeiro nome da pessoa ou
+  o nome da empresa), marcado como texto de terceiro, o final do número e a última frase da pessoa entre aspas, marcada
+  "(texto da pessoa)", como a pergunta ao Jean (trava 76). Vale no lead, no "precisa de você" e no "quer fechar", com o
+  `geral.avisos_de_negocio` ligado ou não, venha do 21 (a resposta da Maria) ou do 72 (a Supervisora que deixa o lead
+  seguir com o link). O nome e a frase saem limpos do banco (sem e-mail nem número longo) e, no 30, só com letras,
+  números e espaços no nome e sem aspas nem quebra de linha na frase.
+- **Sem supor o gênero:** o texto diz "a pessoa", nunca "ele" nem "ela"; o mesmo no lead novo ("A pessoa escreveu").
+- **O aviso antigo** (sem o detalhe, o que já estava na fila) sai como "um contato", sem "ele" nem "ela".
 
 ## DEC-315 — O evento atrasado e o de quem já conversa não abrem conversa
 
