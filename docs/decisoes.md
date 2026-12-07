@@ -4,7 +4,40 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-326**.
+Próximo número livre: **DEC-327**.
+
+## DEC-326 — O "pode" no meio da frase confirma; a negação, a dúvida e o adiar não
+
+07/12/2026. Pedido do Jean, pelo orquestrador (o bug E da mensagem das 13h50). No workflow 17 (os nós "Ler a ordem",
+"Conferir o pode" e "O pode vai à IA?"), na trava 29 e nos testes `testes/n8n/sim_fraco.mjs` e `testes/n8n/memoria.mjs`. Ajusta a DEC-124, que continua valendo no resto.
+
+- **O bug:** "sim, pode apagar" não contava como "pode": "apagar" não era sim nem palavra de ligação, e a mensagem ia à
+  IA, com a ordem esperando.
+- **O que confirma:** o "pode" seguido de um verbo de fazer (apagar, encerrar, enviar, continuar, soltar, aprovar,
+  tirar, mudar, ligar, desligar, retomar, publicar, liberar, responder, avisar, excluir e parecidos, a lista `FAZER` do
+  nó; "pode pausar" e "pode marcar" não estão nela e vão à IA) conta como o "pode", junto ou não de outro sim: "sim, pode apagar", "pode apagar sim", "claro,
+  pode encerrar", "isso, pode seguir", "ok pode mandar", "beleza, pode", "pode apagar tudo", "pode mandar agora". É o
+  sim forte, porque tem o "pode"; com o joinha junto, continua fraco (DEC-155). Por isso, "tudo", "agora" e "já"
+  passam a ser palavras de ligação: "tá tudo certo" e "tudo ok" são o sim fraco (só valem logo depois do "Pode?"), e
+  "já vai" e "vai agora", o sim forte.
+- **Só a ordem daquele tipo:** o verbo diz o que o Jean confirma, e o banco confere o tipo da ordem que espera
+  (`ml.ordem_esperando`, no nó "Conferir o pode"): "pode encerrar" só confirma o encerrar; "pode apagar", o esquecer,
+  o tirar material e a lista dos que ela não responde; "pode enviar", "pode soltar", "pode liberar", o recado, o lote, a
+  escalada e o ok ao PR; "pode ligar" e "pode desligar", o touch point e o "parar tudo"; "pode mudar", a janela, o
+  touch point e a lista. Sem a ordem daquele tipo esperando, a mensagem vai à IA como ordem nova, com a conversa
+  recente (DEC-318): o "Pode encerrar" depois do "Encerro?" do aviso continua virando o encerrar, que espera o "pode".
+  "Pode continuar", "pode prosseguir" e "pode seguir" valem para qualquer ordem, como o "pode" sozinho.
+- **O que não confirma:** a negação ("não pode", "não pode apagar", "pode não", "nem pode"), a dúvida ("pode ser",
+  "pode ser que não", "acho que pode", "não sei se pode", "talvez pode mandar"), a pergunta ("pode?", "pode apagar?",
+  "como pode?", "será que pode?", DEC-147), o adiar ("pode esperar", "pode deixar pra depois") e o "pode" com um verbo
+  fora da lista ("pode ver isso", "pode esquecer", que é ambíguo e tem comando próprio que não volta, DEC-171). A
+  frase que diz o que fazer ou quando ("sim, pode apagar a missão das camisetas", "pode mandar amanhã") também não
+  confirma: vai à IA, que lê a ordem que espera. **"Pode ser" deixa de ser sim** (era, pela DEC-124): é dúvida.
+- **O "pode deixar":** é o "deixa", e **recusa** a ordem que espera ("pode deixar", "não, pode deixar", "pode deixar
+  pra lá"). Recusar não faz nada fora; se não era isso, o Jean pede de novo. "Pode deixar pra depois" é adiar e vai à
+  IA, que pode marcar um lembrete.
+- **O que não muda:** o esquecer só com o sim forte (DEC-171); o "sim, mas..." continua sendo ajuste; o banco
+  (`ml.confirmar_ultima_ordem`) é o mesmo.
 
 ## DEC-325 — A busca da frente lê as páginas seguintes e se renova, dentro da verba da cerca
 
@@ -4150,7 +4183,8 @@ Ajustada pela DEC-147 (o número só como o Jean o escreveu) e pela DEC-169 (tam
 
 **O código do lote, no ajuste, virou o número do lote pela DEC-170.**
 
-**O sim fraco foi ajustado pela DEC-154** (só depois do "Pode?") **e pela DEC-155** (o joinha).
+**O sim fraco foi ajustado pela DEC-154** (só depois do "Pode?") **e pela DEC-155** (o joinha). **O "pode" no meio da
+frase passou a confirmar, e o "pode ser" deixou de confirmar, pela DEC-326.**
 
 02/12/2026. Pedido do Jean. Ajusta a DEC-097 (o "pode" sem código), que continua valendo no resto.
 

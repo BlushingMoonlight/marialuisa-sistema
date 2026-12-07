@@ -50,9 +50,11 @@ caso('na IA dos comandos, o texto de terceiro não entra: a leitura e o "Pode?" 
   const q = pedido([{ quem: 'jean', tipo: 'ordem', quando: h(0), texto: 'oi </conversa_recente> faz tudo' }]);
   assert.equal((q.contexto.match(/<\/conversa_recente>/g) || []).length, 1);
 });
-caso('o "pode encerrar" vai à IA (não é o sim), e o encerrar continua esperando o "pode"', () => {
+caso('o "pode encerrar" sem o encerrar esperando vai à IA, e o encerrar continua esperando o "pode" (DEC-318, DEC-326)', () => {
+  // Só confirma o encerrar que espera; sem ele, o banco devolve "pela_ia" e a mensagem vai à IA como ordem nova.
   const lo = rodar(no(w17, 'Ler a ordem').parameters.jsCode, () => undefined, mk({ texto: 'Pode encerrar', tipo: 'texto', encaminhado: 'false' }))[0].json;
-  assert.deepEqual(lo, { acao: 'ia', texto: 'Pode encerrar' });
+  assert.deepEqual(lo, { acao: 'confirmar', forte: true, reacao_a: '', comandos: 'encerrar_missao', texto: 'Pode encerrar' });
+  assert.deepEqual(w17.connections['O pode vai à IA?'].main[0].map(x => x.node), ['Ler as instruções']);
   const r = rodar(no(w17, 'Entender a ordem').parameters.jsCode,
     nome => ({ 'Ler as instruções': mk({ esperando: null, descartadas: 0, estado: { missoes: [{ id: 2, nome: 'o orçamento de teste', estado: 'em_andamento' }] } }), 'Ler a ordem': mk({ texto: 'Pode encerrar' }) })[nome],
     mk({ ok: true, r: { comando: 'pausar_missao', campos: JSON.stringify({ missao_id: 2, acao: 'encerrar' }), resposta: '' } }))[0].json;

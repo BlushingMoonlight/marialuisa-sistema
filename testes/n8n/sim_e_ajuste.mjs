@@ -19,7 +19,7 @@ caso('o 30: o aviso ao WhatsApp começa direto pelo assunto; o e-mail guarda o n
 });
 caso('qualquer sim claro confirma a última ordem', () => {
   for (const t of ['sim', 'Sim!', 'manda', 'tá vai', 'Ta vai', 'pode mandar', 'isso', 'ok', 'Ok.', 'pode', 'pode sim', 'manda ver', 'isso mesmo', 'beleza, manda', 'sim por favor', 'bora', 'fechado',
-    'tá bom', 'pode ser', 'pode crer', 'show de bola', 'ok obrigado'])
+    'tá bom', 'pode crer', 'show de bola', 'ok obrigado'])
     assert.equal(ordem(t).acao, 'confirmar', t);
   assert.equal(ordem('pode').forte, true); assert.equal(ordem('manda').forte, true);
   assert.equal(ordem('ok').forte, false); assert.equal(ordem('beleza').forte, false);
