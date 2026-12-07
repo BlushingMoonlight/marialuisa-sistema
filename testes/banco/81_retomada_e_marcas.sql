@@ -114,7 +114,9 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'um 4º contato';
 
   -- 5. O que para: a resposta, a ficha concluída, o "pare", o prazo e o touch point desligado.
+  -- As mensagens das vezes de cima saem antes: com elas, a pessoa já conversa e a vez nova não abre (DEC-315).
   DELETE FROM ml.retomadas;
+  DELETE FROM ml.mensagens WHERE contato_id = k;
   ret := ml.abrir_retomada(k, 'formulario.enviado', now());
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, h, 'entrada', 'oi', 'recebida');
   PERFORM ml.retomadas_a_fazer(5);
@@ -167,7 +169,9 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.contatos WHERE numero_hmac = h2) = 1, 'o lead virou outra pessoa';
   ASSERT (SELECT papel_negocio = 2 AND missao_id = m AND ref_externa = 'CLI-106' FROM ml.contatos WHERE id = k2), 'o lead passou ao 2';
   ASSERT EXISTS (SELECT 1 FROM ml.passagens_de_papel WHERE contato_id = k2 AND de = 4 AND para = 2), 'a passagem anotada';
-  ASSERT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k2 AND gatilho = 'formulario.enviado' AND estado = 'esperando'), 'a retomada do lead';
+  -- O lead já está numa missão do Jean da marca: a vez não abre, e o aviso do lead conta ao Jean (DEC-315).
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k2), 'a retomada do lead da missão do Jean';
+  ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '0b7e1c2a-9d1f-4c55-8c1e-000000000106') = 'ja_em_conversa', 'o lead da missão do Jean';
 
   -- 7. O mesmo número noutra marca (a AVX): um contato separado, que espera (um número, uma conversa ativa).
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('avx.tudo', 'avx.retomada', 'avx.ficha');  -- o formulário da AVX liga pelo avx.ficha (DEC-267)
@@ -181,7 +185,8 @@ BEGIN
   UPDATE ml.missoes SET janela = NULL;
   SELECT count(*) FILTER (WHERE f.acao = 'contato') AS c, count(*) FILTER (WHERE f.acao = 'aviso' AND (f.detalhe::jsonb)->>'espera' = 'true') AS a
   INTO x FROM ml.retomadas_a_fazer(5) f;
-  ASSERT x.c = 1 AND x.a = 1, 'a da AVX não espera: ' || x.c || ' ' || x.a;
+  -- Só a vez da AVX: a do RXSync não abriu (o lead está na missão do Jean, DEC-315).
+  ASSERT x.c = 0 AND x.a = 1, 'a da AVX não espera: ' || x.c || ' ' || x.a;
 
   -- 8. O histórico da secretária só da marca dela (trava 82).
   INSERT INTO ml.missoes (papel, estado, objetivo, publico, em_nome_de, aprovar_antes)

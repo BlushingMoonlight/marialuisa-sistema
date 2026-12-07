@@ -122,10 +122,11 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, h3, 'entrada', 'oi', 'recebida');
   PERFORM ml.retomadas_a_fazer(5);
   ASSERT (SELECT estado = 'parada' AND motivo = 'respondeu' FROM ml.retomadas WHERE id = bv), 'a resposta para as boas-vindas';
-  -- Uma ficha concluída nova (outro evento) não abre outras boas-vindas: uma vez por contato.
+  -- Uma ficha concluída nova (outro evento) não abre outras boas-vindas: uma vez por contato (e a pessoa acabou de
+  -- responder, então já conversa com ela: o evento só junta a origem, DEC-315).
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "3b7e1c2a-9d1f-4c55-8c1e-000000000303", "tipo": "ficha.concluida"}', 400, h3);
   PERFORM ml.api_trabalhar_eventos();
-  ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '3b7e1c2a-9d1f-4c55-8c1e-000000000303') = 'pessoa_registrada', 'as boas-vindas de novo';
+  ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '3b7e1c2a-9d1f-4c55-8c1e-000000000303') = 'ja_em_conversa', 'as boas-vindas de novo';
   ASSERT (SELECT count(*) FROM ml.retomadas WHERE gatilho = 'ficha.concluida') = 1, 'duas boas-vindas';
   -- Só o RXSync tem boas-vindas: a AVX conta uma vez e não abre (o evento nem chega, a marca recusa).
   ASSERT ml.vezes_do_caso('avx', 'ficha.concluida') = ml.vezes_do_caso('ficha.concluida'), 'as vezes da AVX';
