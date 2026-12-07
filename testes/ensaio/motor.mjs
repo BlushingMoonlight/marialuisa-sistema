@@ -11,6 +11,20 @@ import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } 
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// O nó de código só ganha o crypto (o único que os workflows usam); o resto falha.
+const requireDoNo = n => { if (n === 'crypto' || n === 'node:crypto') return require('node:crypto'); throw new Error('módulo sem suporte no ensaio: ' + n); };
+// O fetch de verdade só vai à OpenAI, e só com ENSAIO_IA=openai (falsos.mjs); qualquer outro pedido falha.
+const fetchReal = globalThis.fetch;
+globalThis.fetch = (u, o) => {
+  let h = ''; try { h = new URL(String(u && u.url ? u.url : u)).host; } catch (e) { h = ''; }
+  if (process.env.ENSAIO_IA === 'openai' && h === 'api.openai.com') return fetchReal(u, o);
+  return Promise.reject(new Error('o ensaio não sai da máquina: ' + h));
+};
+// Só o banco de ensaio, só no Postgres desta máquina.
+function conferirAlvo(nome, host) {
+  if (!/^ml_ensaio_[a-z]+$/.test(nome)) throw new Error('nome de banco fora do ensaio: ' + nome);
+  if (!['127.0.0.1', 'localhost', '::1'].includes(host) && !String(host).startsWith('/')) throw new Error('o ensaio só roda no Postgres desta máquina, não em ' + host);
+}
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 
 // ---------- O banco de teste ----------
@@ -20,6 +34,7 @@ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 export function criarBanco(nome, { pg = process.env } = {}) {
   const host = pg.PGHOST || '127.0.0.1', senhaAdm = pg.PGPASSWORD || 'teste_local', adm = pg.PGUSER || 'postgres';
   const senha = 'teste_local_sem_valor';
+  conferirAlvo(nome, host);
   const psqlAdm = (db, sql) => execFileSync('psql', ['-h', host, '-U', adm, '-d', db, '-v', 'ON_ERROR_STOP=1', '-q', '-X'],
     { input: sql, env: { ...process.env, PGPASSWORD: senhaAdm, PGOPTIONS: '-c client_min_messages=warning' }, stdio: ['pipe', 'pipe', 'pipe'] });
   psqlAdm('postgres', `
@@ -66,6 +81,7 @@ END $$;`, stdio: ['pipe', 'pipe', 'pipe'] });
 // o ensaio e o testar_banco.sh não rodam juntos.
 export function apagarBanco(nome, { pg = process.env } = {}) {
   if (process.env.ENSAIO_GUARDAR === '1') return;
+  conferirAlvo(nome, pg.PGHOST || '127.0.0.1');
   execFileSync('psql', ['-h', pg.PGHOST || '127.0.0.1', '-U', pg.PGUSER || 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q', '-X'],
     { input: `DROP DATABASE IF EXISTS ${nome} WITH (FORCE);`, env: { ...process.env, PGPASSWORD: pg.PGPASSWORD || 'teste_local' }, stdio: ['pipe', 'pipe', 'pipe'] });
 }
@@ -256,7 +272,10 @@ export class Motor {
     for (let k = 0; k < conexoes.length; k++) {
       const s = saidas[k];
       if (!s || !s.length) continue;
-      for (const c of conexoes[k] || []) {
+      // A ordem v1: os filhos da mesma saída pela posição na tela (de cima para baixo, depois da esquerda para a direita).
+      const pos = nome => (exec.w.nodes.find(n => n.name === nome) || {}).position || [0, 0];
+      const filhos = [...(conexoes[k] || [])].sort((a, b) => (pos(a.node)[1] - pos(b.node)[1]) || (pos(a.node)[0] - pos(b.node)[0]));
+      for (const c of filhos) {
         const filho = exec.w.nodes.find(n => n.name === c.node);
         if (!filho) throw new Error('ligação para nó que não existe: ' + c.node);
         if (filho.disabled) continue;
@@ -284,7 +303,7 @@ export class Motor {
         const modo = p.mode || 'runOnceForAllItems';
         const exe = async (ctx, it) => {
           const f = new AsyncFunction('$input', '$', '$json', '$env', '$runIndex', '$execution', '$workflow', '$getWorkflowStaticData', 'require', 'Date', '$items', 'items', '$node', '$now', '$itemIndex', 'item', p.jsCode);
-          return f(ctx.$input, ctx.$, ctx.$json, ctx.$env, ctx.$runIndex, ctx.$execution, ctx.$workflow, ctx.$getWorkflowStaticData, require, ctx.Date, ctx.$items, itens, ctx.$node, ctx.$now, ctx.$itemIndex, it);
+          return f(ctx.$input, ctx.$, ctx.$json, ctx.$env, ctx.$runIndex, ctx.$execution, ctx.$workflow, ctx.$getWorkflowStaticData, requireDoNo, ctx.Date, ctx.$items, itens, ctx.$node, ctx.$now, ctx.$itemIndex, it);
         };
         const norm = r => (r === undefined || r === null ? [] : (Array.isArray(r) ? r : [r]).map(x => (x && typeof x === 'object' && 'json' in x ? x : { json: x })));
         if (modo === 'runOnceForEachItem') {
@@ -319,6 +338,14 @@ export class Motor {
           const v = (p.workflowInputs && p.workflowInputs.value) || null;
           return v ? avaliar(v, ctx) : itens[i].json;
         };
+        // Sem esperar o chamado (waitForSubWorkflow false): o pai segue com os próprios itens, e a falha do chamado fica
+        // só nele (o 01 avisa), como no n8n.
+        if (((p.options || {}).waitForSubWorkflow) === false) {
+          const lista = (p.mode || 'once') === 'each' ? (no.executeOnce ? [0] : itens.map((_, k) => k)).map(i => [montar(i)])
+            : [no.executeOnce ? [montar(0)] : itens.map((_, i) => montar(i))];
+          for (const ent of lista) await this.tentar(nome, { tipo: 'executeWorkflowTrigger', itens: ent });
+          return [itens];
+        }
         if ((p.mode || 'once') === 'each') {
           const out = [];
           for (const i of (no.executeOnce ? [0] : itens.map((_, k) => k))) out.push(...(await this.rodar(nome, { tipo: 'executeWorkflowTrigger', itens: [montar(i)] })));

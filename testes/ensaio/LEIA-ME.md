@@ -21,17 +21,18 @@ inventados.
 ## Como rodar
 
 Precisa do Postgres de teste do `scripts/testar_banco.sh` (as variáveis `PGHOST`, `PGUSER` e `PGPASSWORD` do
-administrador). Cada ensaio cria o banco dele (`ml_ensaio_maria`, `ml_ensaio_empresa`) e o apaga no fim
-(`ENSAIO_GUARDAR=1` deixa o banco para olhar depois), por isso os dois rodam juntos. O ensaio e o `testar_banco.sh` não
-rodam juntos: os dois usam os papéis `ml_n8n`, `ml_leitura` e `ml_painel`, e o `testar_banco.sh` os recria no começo.
+administrador). Cada ensaio cria o banco dele (`ml_ensaio_maria`, `ml_ensaio_empresa`) e o apaga no fim, também se o
+script cair ou for parado (`ENSAIO_GUARDAR=1` deixa o banco para olhar depois), por isso os dois rodam juntos. O da
+Maria leva uns 5 minutos; o da empresa, uns 30 (o relógio anda minuto a minuto na janela). O ensaio e o
+`testar_banco.sh` não rodam juntos: os dois usam os papéis `ml_n8n`, `ml_leitura` e `ml_painel`, e o `testar_banco.sh` os recria no começo.
 
 ```sh
 PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD=teste_local node testes/ensaio/maria.mjs
 PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD=teste_local node testes/ensaio/empresa.mjs
 ```
 
-- `ENSAIO_SO=<parte>` (só no da Maria) roda só os casos de uma parte; `ENSAIO_RASTRO=1` grava o caminho de cada
-  workflow, nó por nó.
+- `ENSAIO_SO=<texto>` (só no da Maria) roda só os casos com esse texto no nome (vários, separados por vírgula);
+  `ENSAIO_RASTRO=1` mostra os nós rodados no caso que falhou (no da empresa, os da pesquisa do dia 1).
 - Com a IA falsa (o padrão), as respostas são fixas por situação: testa o encanamento, não a qualidade das respostas.
 - Com os modelos reais: `ENSAIO_IA=openai` e a `OPENAI_API_KEY` no ambiente. Só os pedidos de conversa vão à OpenAI
   de verdade (os modelos de reserva da tabela de modelos); o resto continua falso. Os casos que conferem o texto exato
@@ -45,3 +46,10 @@ máquina de teste, antes de uma primeira vez.
 - O n8n de verdade (a versão, os nós por dentro, as credenciais) e a Evolution de verdade: o motor imita o n8n, não é
   ele. O que passa aqui ainda passa pela etapa 6 (`docs/testes/etapa-6.md`).
 - A qualidade do que a IA escreve, com a IA falsa.
+- Os números do Postgres (bigint e numeric) voltam como número no ensaio; no n8n voltam como texto. Um nó que compara
+  um id com `===` pode passar aqui e falhar lá.
+- O motor imita o n8n no que os workflows daqui usam: o `require` do nó de código só dá o `crypto`, e o `fetch` só sai
+  da máquina para a OpenAI, com `ENSAIO_IA=openai`. O "seguir com erro" do pedido HTTP vale para o nó inteiro, não para
+  cada item.
+- O workflow chamado sem esperar (`waitForSubWorkflow: false`) roda inteiro antes de quem chamou seguir; no n8n, os dois
+  correm juntos.

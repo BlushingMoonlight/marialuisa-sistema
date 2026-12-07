@@ -7,6 +7,8 @@
 //      banco ml_ensaio_empresa). Com ENSAIO_IA=openai e a OPENAI_API_KEY, as conversas vão à OpenAI de verdade.
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
 import { criarBanco, apagarBanco, relogioFalso, Motor } from './motor.mjs';
+process.on('exit', () => { try { apagarBanco('ml_ensaio_empresa'); } catch (e) { console.error('o banco do ensaio não foi apagado: ' + e.message); } });
+for (const [sinal, codigo] of [['SIGINT', 130], ['SIGTERM', 143]]) process.on(sinal, () => process.exit(codigo));
 import { servicosFalsos } from './falsos.mjs';
 
 const resultados = [];
@@ -63,7 +65,7 @@ function iaFalsa(p) {
   // O juiz falso: por padrão, a mensagem cumpre todas as regras.
   if (papel === 'revisora') return (roteiro.revisora.shift() || (x => Object.fromEntries(Object.keys(((x.esquema || {}).properties) || {}).filter(k => k !== 'motivos').map(k => [k, true]))))(p);
   if (papel === 'maria' || papel === 'maria_reescrita') {
-    const r = (roteiro.maria.shift() || (() => ({ resposta: 'Oi! Tudo bem? Posso te explicar rapidinho como funciona?', estado: 'respondeu' })))(p);
+    const r = (roteiro.maria.shift() || (() => ({ resposta: 'Claro, te explico. Quem mostra os detalhes é o Jean, numa conversa rápida.', estado: 'respondeu' })))(p);
     // A reescrita só tem a resposta no esquema: as outras chaves do roteiro ficam de fora, como a IA faria.
     const props = Object.keys(((p.esquema || {}).properties) || {});
     return r && Object.fromEntries(Object.entries(r).filter(([k]) => props.includes(k)));
@@ -383,6 +385,19 @@ await caso('o fim do dia 1: o resumo do dia vai ao Jean pelo WhatsApp, só com n
   nota('gasto: ' + JSON.stringify(um('SELECT ml.gasto_da_empresa() AS g').g));
 });
 
+// Um em cada 4 que recebem a abertura responde, uns minutos depois, e a conversa segue com a Maria.
+const responderam = new Set();
+async function responderAlguns() {
+  for (const x of enviadosAContatos()) {
+    const n = x.para.replace(/\D/g, '');
+    if (responderam.has(n)) continue;
+    responderam.add(n);
+    const k = um('SELECT id FROM ml.contatos WHERE numero = $1', [n]);
+    if (k.id && k.id % 4 === 1 && !q("SELECT 1 FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'entrada'", [k.id]).length) await chega(n, 'Oi, tudo bem. Como funciona?');
+  }
+}
+
+
 await caso('o dia 2 com o teto do dia da cerca: aos R$ 3 nada novo abre (pesquisa e lote) até o dia virar; a conversa segue (78, 70)', async () => {
   // O teto da cerca (R$ 3) para o trabalho novo da empresa; a conversa com quem respondeu segue (DEC-210, trava 60). O
   // corte da IA com alarme é o teto geral (R$ 15 e R$ 150, o 06), no caso da verba mais abaixo. O gasto do dia entra
@@ -392,6 +407,10 @@ await caso('o dia 2 com o teto do dia da cerca: aos R$ 3 nada novo abre (pesquis
   const g0 = um('SELECT ml.gasto_da_empresa() AS g').g;
   q("INSERT INTO ml.diario (papel, operacao, resultado, custo_usd, custo_reais, resumo) VALUES ('pesquisadora', 'batch', 'ok', 0, $1::numeric, 'gasto inventado do ensaio')", [String(Math.max(0, 3.01 - Number(g0.hoje)))]);
   const t0 = new Date(m.relogio.ms).toISOString();
+  // Um contato que recebeu a abertura e ainda não respondeu escreve agora: a conversa não para no teto da cerca.
+  const quem = (q("SELECT k.numero FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id WHERE mi.da_empresa AND k.ativo AND EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = k.id AND x.direcao = 'saida' AND x.estado = 'enviada') AND NOT EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = k.id AND x.direcao = 'entrada') ORDER BY k.id DESC LIMIT 1")[0] || {}).numero;
+  const maria0 = (chamadas.maria || { n: 0 }).n;
+  if (quem) await chega(quem, 'Oi, tudo bem. Como funciona?');
   const r78 = um('SELECT ml.frentes_do_dia() AS r').r;
   nota('gasto antes: ' + JSON.stringify(g0) + '; o 78 no teto: ' + JSON.stringify(r78).slice(0, 120));
   confere(r78.motivo === 'verba_da_cerca', 'o 78 não parou no teto do dia da cerca: ' + JSON.stringify(r78));
@@ -400,7 +419,9 @@ await caso('o dia 2 com o teto do dia da cerca: aos R$ 3 nada novo abre (pesquis
   await ate('2026-12-08T19:30:00', { respostas: responderAlguns });
   const depois = q("SELECT count(*)::int AS n FROM ml.diario WHERE em > $1::timestamptz AND ((papel = 'n8n' AND resultado = 'lote') OR (papel = 'pesquisadora' AND resultado = 'pedida'))", [t0])[0].n;
   confere(depois === 0, 'trabalho novo depois do teto da cerca: ' + depois);
-  const conversa = q("SELECT count(*)::int AS n FROM ml.diario WHERE em > $1::timestamptz AND papel = 'maria' AND operacao = 'chat'", [t0])[0].n;
+  const conversa = (chamadas.maria || { n: 0 }).n - maria0;
+  const aoQuem = quem ? enviadosAContatos().filter(x => x.para.replace(/\D/g, '') === quem).length : 0;
+  confere(quem && conversa > 0 && aoQuem >= 2, 'a conversa parou no teto da cerca (respostas: ' + conversa + ', mensagens ao contato: ' + aoQuem + ')');
   nota('aberturas no dia: ' + (enviadosAContatos().length - antesWa) + '; respostas da Maria depois do teto: ' + conversa);
 });
 
@@ -543,6 +564,7 @@ await caso('as conferências do ensaio inteiro: a cerca, a Revisora, os canais e
   const resp = q("SELECT count(*)::int AS n FROM ml.mensagens x JOIN ml.contatos k ON k.id = x.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id WHERE mi.da_empresa AND x.direcao = 'saida' AND x.estado = 'enviada' AND x.lote_id IS NULL AND x.tipo <> 'fixa' AND x.parte_de IS NULL")[0].n;
   const pass = q("SELECT count(*)::int AS n FROM ml.diario WHERE papel = 'revisora' AND resultado = 'passou' AND resumo IS NOT NULL")[0].n;
   nota('respostas da Maria enviadas: ' + resp + '; revisões que passaram: ' + pass);
+  nota('por que a Revisora reteve: ' + JSON.stringify(q("SELECT resumo, count(*)::int AS n FROM ml.diario WHERE papel = 'revisora' AND resultado = 'reteve' GROUP BY 1 ORDER BY 2 DESC")));
   confere(resp <= pass, 'saiu resposta sem a Revisora');
   const fora = avisos.filter(x => (x.sistema && x.canal === 'whatsapp') || (!x.sistema && x.canal === 'email'));
   confere(fora.length === 0, 'aviso no canal errado: ' + JSON.stringify(fora));
@@ -555,11 +577,11 @@ await caso('as conferências do ensaio inteiro: a cerca, a Revisora, os canais e
   const emails = f.enviados.emails.map(x => (x || {}).subject).filter(Boolean);
   nota('e-mails (assuntos): ' + JSON.stringify(emails).slice(0, 400));
   nota('falhas dos workflows: ' + m.falhas.length + ' ' + JSON.stringify(m.falhas.slice(0, 6)).slice(0, 700));
+  confere(m.falhas.length === 0, 'workflow falhou no ensaio');
 });
 
 console.log('\nchamadas à IA:', JSON.stringify(Object.fromEntries(Object.entries(chamadas).map(([k, v]) => [k, { n: v.n, media: Math.round(v.chars / v.n) }]))));
 console.log('passaram ' + resultados.filter(x => x.ok).length + ' de ' + resultados.length);
 console.log('falhas dos workflows:', JSON.stringify(m.falhas));
 console.log('avisos ao Jean:', JSON.stringify(avisos));
-apagarBanco('ml_ensaio_empresa');
 if (resultados.some(r => !r.ok)) process.exitCode = 1;
