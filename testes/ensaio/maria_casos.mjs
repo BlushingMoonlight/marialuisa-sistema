@@ -273,4 +273,28 @@ export async function casos(c) {
     exigir(em.length + wa.length >= 1, 'nenhum resumo saiu');
     semFalha(k);
   });
+
+  // 16. O aviso de IA ligado (DEC-314, trava 96): a abertura aprovada com a saudação e a apresentação (o caso de
+  // produção de 07/12, com um nome inventado) sai em dois balões, o aviso e só o assunto; um nome só e a RXSync no
+  // feminino.
+  await caso('aviso de IA: dois balões, uma apresentação só, a Maria e a RXSync', async k => {
+    m.ajustar('2026-12-14T13:00:00Z');   // segunda, 10h
+    const PRO = num('5548984', '550014');
+    const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Quem começou o cadastro e parou', publico: 'clínicas', em_nome_de: 'a RXSync',
+      aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas' }, ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+    const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+      JSON.stringify([{ tipo: 'pessoa', nome: 'Pessoa Inventada', numero: PRO, numero_hmac: hmacDe(PRO), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
+      'Oi, Fulana, tudo bem? Aqui é a Maria Luísa, do RXSync. Vi que você começou um cadastro no nosso site umas semanas atrás e não chegou a terminar. Ficou alguma dúvida em que eu possa ajudar?'])[0].r;
+    exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+    await fila(10);
+    const ditos = para(PRO).map(x => x.texto);
+    exigir(ditos.length === 2, 'saíram ' + ditos.length + ' balões: ' + JSON.stringify(ditos));
+    exigir(ditos[0] === 'Oi, tudo bem? Aqui é a Maria, assistente virtual da RXSync.', 'o primeiro balão: ' + ditos[0]);
+    exigir(!/^\s*(oi|oie|olá|ola|opa|bom dia|boa tarde|boa noite)(?![\p{L}])/iu.test(ditos[1]) && !/tudo bem/i.test(ditos[1])
+      && !/(aqui é|sou|meu nome é|me chamo)\s+(a\s+)?maria/i.test(ditos[1]), 'o segundo balão saúda ou se apresenta de novo: ' + ditos[1]);
+    exigir(/^Vi que você começou um cadastro/.test(ditos[1]), 'o assunto mudou: ' + ditos[1]);
+    exigir(ditos.every(t => !/Maria\s+Lu[ií][sz]a/.test(t) && !/(?<![\p{L}])(o|do|no|pelo|ao|num)\s+RXSync/iu.test(t)), 'o nome ou o gênero da marca mudou: ' + JSON.stringify(ditos));
+    semFalha(k);
+  });
 }

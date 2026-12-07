@@ -4,7 +4,37 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-314**.
+Próximo número livre: **DEC-315**.
+
+## DEC-314 — Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync
+
+07/12/2026. Pedido do Jean, pelo orquestrador, depois de um erro em produção. **Muda o texto do aviso da DEC-273 e
+completa a DEC-306.** No `sql/113` e na trava 96.
+
+- **O erro:** com o `rxsync.aviso_ia` ligado (DEC-306), o balão do aviso entrava antes da abertura aprovada, que já
+  trazia a própria saudação e a apresentação, com outro nome e a marca no masculino ("Oi, aqui é a Maria, a assistente
+  virtual da RXSync" e, depois, "Oi, ..., tudo bem? Aqui é a Maria Luísa, do RXSync. Vi que..."). Uma pessoa recebeu
+  essa versão, em 07/12; ninguém recebe pedido de desculpas.
+- **Os dois balões:** o primeiro é a saudação e o aviso, sem o nome da pessoa: "Oi, tudo bem? Aqui é a Maria, assistente
+  virtual da RXSync." (na AVX, quando o aviso dela for ligado, "da AVX"). O segundo é só o assunto: a abertura aprovada
+  perde, no começo, a saudação, o nome da pessoa logo depois dela, o "tudo bem?" e a apresentação dela
+  (`ml.abertura_sem_saudacao`, que reconhece também o nome do contato sem vírgula ou em minúscula e o "como vai?"); o
+  resto do texto não muda. A abertura que era só a saudação sai só com o aviso.
+- **A guarda:** se, depois disso, um balão depois do aviso ainda se apresenta, diz "assistente virtual" ou começa com
+  uma saudação (uma forma que a regra não reconheceu), a primeira mensagem não sai: fica retida
+  (`apresentacao_repetida`, `ml.apresenta_de_novo`), para o Jean ver, e nunca sai com duas apresentações.
+- **Um nome só e a marca no feminino:** para fora, ela é só a Maria (o "Maria Luísa" é o nome interno), e a marca é
+  sempre "a RXSync" e "a AVX". Na primeira mensagem e na rodada nova, a `ml.nome_e_marca` acerta o nome e o gênero
+  ("do RXSync" vira "da RXSync"; também "pro", "deste", "num" e "ao"). O "Maria Luísa" só muda quando é ela que se
+  apresenta: o nome de uma contato não muda. O produto da AVX fica no masculino ("o AVX-Touchpad"). O recado do Jean
+  sai como ele aprovou. O "em nome de" das missões que não acabaram passa ao feminino ("a RXSync"), e o texto do touch
+  point mostra o aviso novo.
+- **A trava 35** compara com o texto aprovado, guardado em `mensagens.texto_aprovado`.
+- **A comparação com e sem o aviso (Q-132, DEC-306)** e a medição dos 60 dias não contam a versão antiga
+  (`mensagens.aviso_ia_antigo`); os 14 dias do "com" contam depois da última primeira mensagem nela, e o "sem" são as 8
+  semanas antes de o Jean ligar o aviso. A versão antiga que ainda não tinha saído (na fila ou retida) volta inteira e
+  sai no formato novo; a que saiu pela metade perde a saudação e a apresentação nos balões que faltam (o que fica vazio
+  é apagado, sem segurar o assunto).
 
 ## DEC-313 — As chaves do RXSync entram na API da Maria
 
@@ -1027,7 +1057,8 @@ Maria.
   fica registrado aqui, como o Jean pediu.
 - **O que fica pronto e desligado:** os touch points `rxsync.aviso_ia` e `avx.aviso_ia`. Ligado, a primeira mensagem
   de prospecção da marca começa com um balão só dele, "Oi, aqui é a Maria, a assistente virtual da RXSync" (ou "da
-  AVX"), antes do texto aprovado, que não muda (`ml.separar_abertura`, `sql/086`). A trava 35 compara a mensagem sem
+  AVX"), antes do texto aprovado, que não muda (o texto do aviso e a abertura sem a saudação: substituídos pela
+  DEC-314) (`ml.separar_abertura`, `sql/086`). A trava 35 compara a mensagem sem
   esse balão.
 - **A medição:** cada primeira mensagem fica marcada com ou sem o aviso (`mensagens.aviso_ia`), e a
   `ml.medir_aviso_ia` dá, por marca, quantas saíram e quantas tiveram resposta em até 3 dias, com e sem o aviso, nos

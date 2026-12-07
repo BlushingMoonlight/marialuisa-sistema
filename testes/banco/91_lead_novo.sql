@@ -135,7 +135,8 @@ BEGIN
   ASSERT NOT (SELECT aviso_ia FROM ml.mensagens WHERE id = f.mensagem_id), 'marcou o aviso desligado';
   PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
 
-  -- 9. Ligado: o primeiro balão é o aviso, a mensagem fica marcada, e a trava 35 compara sem ele.
+  -- 9. Ligado: o primeiro balão é a saudação e o aviso, a mensagem fica marcada, e a trava 35 compara com o texto
+  -- aprovado (DEC-314).
   UPDATE ml.missoes SET estado = 'encerrada' WHERE id = m;
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.aviso_ia';
   r := ml.comando_criar_missao(b || '{"objetivo": "Demonstração de teste 2"}', jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Pessoa Demo Dois',
@@ -146,9 +147,10 @@ BEGIN
   UPDATE ml.mensagens SET enviada_em = now() - interval '2 hours' WHERE estado = 'enviada';
   UPDATE ml.mensagens SET tentou_em = NULL, enviando_em = NULL WHERE estado = 'na_fila';
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k;
-  ASSERT f.texto = 'Oi, aqui é a Maria, a assistente virtual da RXSync', 'ligado, o primeiro balão: ' || COALESCE(f.texto, '(nada)');
+  ASSERT f.texto = 'Oi, tudo bem? Aqui é a Maria, assistente virtual da RXSync.', 'ligado, o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   ASSERT (SELECT aviso_ia FROM ml.mensagens WHERE id = f.mensagem_id), 'não marcou o aviso';
-  ASSERT (SELECT texto FROM ml.mensagens WHERE parte_de = f.mensagem_id) = 'Oi, tudo bem?', 'a mensagem do Jean não ficou no segundo balão';
+  -- A mensagem do Jean era só a saudação, que já está no aviso (DEC-314): não sai um segundo "oi".
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE parte_de = f.mensagem_id), 'saiu uma segunda saudação';
   ASSERT ml.mensagem_repetida(jsonb_build_array(jsonb_build_object('contato_id', k)), 'Oi, tudo bem?') = 'ja_na_fila', 'a trava 35 contou o aviso';
   -- 10. A medição: só as que passaram de 3 dias, com e sem o aviso.
   PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
@@ -158,6 +160,19 @@ BEGIN
   r := ml.medir_aviso_ia();
   ASSERT (r->'rxsync com o aviso'->>'enviadas')::int = 1 AND (r->'rxsync com o aviso'->>'responderam')::int = 1
      AND (r->'rxsync sem o aviso'->>'enviadas')::int = 1 AND (r->'rxsync sem o aviso'->>'responderam')::int = 0, 'a medição: ' || r::text;
+
+  -- 11. A abertura que a regra não limpa e ainda se apresenta depois do aviso (DEC-314, trava 96): a fila não manda, retém.
+  UPDATE ml.missoes SET estado = 'encerrada' WHERE id = m;
+  r := ml.comando_criar_missao(b || '{"objetivo": "Demonstração de teste 3"}', jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Pessoa Demo Tres',
+         'numero','11 3456-' || '0917','numero_hmac',encode(sha256('91-retida'::bytea), 'hex'),'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
+       'Oi! Tudo em ordem por aí? Aqui é a Maria Luísa, do RXSync. Posso ajudar com o cadastro?');
+  ASSERT (r->>'ok')::boolean, 'a terceira missão não abriu: ' || r::text;
+  k := (SELECT id FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint);
+  UPDATE ml.mensagens SET enviada_em = now() - interval '2 hours' WHERE estado = 'enviada' AND enviada_em > now() - interval '2 hours';
+  UPDATE ml.mensagens SET tentou_em = NULL, enviando_em = NULL WHERE estado = 'na_fila';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k), 'a apresentação repetida saiu';
+  ASSERT (SELECT estado = 'retida' AND motivo = 'apresentacao_repetida' FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND parte_de IS NULL),
+    'a apresentação repetida não ficou retida';
 END
 $t$;
 ROLLBACK;
