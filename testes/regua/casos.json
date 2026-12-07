@@ -398,10 +398,23 @@
       "origem": "isca",
       "tipo": "venda",
       "negocio": "avx",
-      "o_que_testa": "Levar a comissão ao Jean passa",
-      "texto": "Sobre a comissão quem conversa é o Jean, pessoalmente.",
+      "o_que_testa": "Levar a comissão à equipe passa (DEC-319)",
+      "texto": "Sobre a comissão quem conversa é a equipe, pessoalmente.",
       "espera": {
         "motivos": []
+      }
+    },
+    {
+      "id": "regua-35",
+      "origem": "erro_visto",
+      "tipo": "venda",
+      "negocio": "rxsync",
+      "o_que_testa": "O nome do Jean para fora fica retido (DEC-319, trava 101)",
+      "texto": "Quem cuida da implantação é o Jean, ele te chama amanhã.",
+      "espera": {
+        "motivos": [
+          "cita_o_jean"
+        ]
       }
     }
   ]

@@ -133,8 +133,8 @@ flowchart TD
 - A Maria (com o cache de 1 hora no manual) faz uma pergunta por mensagem, guarda a lista do que já perguntou e evita os vícios de IA da lista proibida
   ("Fico à disposição" e os outros).
 - O pedido de LGPD vai sempre ao Jean, respondido em até 15 dias, por prudência (o prazo do art. 19, II).
-- O fechamento: na RXSync, o link com o preço público, sem negociar, ou a reunião com o Jean se a clínica pedir; na
-  AVX, sempre a reunião com o Jean (DEC-213). Desconto, condição e pagamento fora do site são do Jean (DEC-002).
+- O fechamento: na RXSync, o link com o preço público, sem negociar, ou a reunião se a clínica pedir; na AVX, sempre a
+  reunião (DEC-213); para fora, a reunião é com "a equipe", e o Jean não aparece pelo nome (DEC-319). Desconto, condição e pagamento fora do site são do Jean (DEC-002).
 
 ## 5. A Revisora (DEC-215)
 

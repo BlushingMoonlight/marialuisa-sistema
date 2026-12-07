@@ -95,7 +95,7 @@ BEGIN
   r := ml.reservar_horario(k2, to_char(dia, 'YYYY-MM-DD') || 'T11:30');
   ASSERT (SELECT estado FROM ml.reservas WHERE lote_id = lote2) = 'trocada', 'a troca';
   ASSERT (SELECT recusado FROM ml.lotes WHERE id = lote2), 'o lote trocado ficou';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k2 AND estado = 'na_fila' AND texto LIKE 'O Jean não vai conseguir%'), 'a troca pediu outro horário';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k2 AND estado = 'na_fila' AND texto LIKE 'Esse horário não vai dar%'), 'a troca pediu outro horário';
   ASSERT ml.conferir_horario(k, to_char(dia, 'YYYY-MM-DD') || 'T11:00')->>'resultado' = 'livre', 'o horário trocado continuou preso';
   lote2 := (r->>'lote_id')::bigint;
 
@@ -114,7 +114,7 @@ BEGIN
   ASSERT (SELECT estado FROM ml.reservas WHERE lote_id = lote) = 'confirmada', 'não confirmou';
   UPDATE ml.mensagens SET tentou_em = NULL WHERE estado = 'na_fila';
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, ARRAY['', '']) f WHERE f.contato_id = k AND f.acao = 'enviar'
-                   AND f.texto LIKE 'Tudo certo, o Jean confirmou %'), 'a confirmação não saiu';
+                   AND f.texto LIKE 'Tudo certo, a conversa com a equipe ficou confirmada para %'), 'a confirmação não saiu';
   -- A reserva confirmada continua tirando o horário dos outros.
   ASSERT ml.conferir_horario(k2, q1)->>'resultado' = 'reservado', 'a confirmada soltou o horário';
 
@@ -123,7 +123,7 @@ BEGIN
   ASSERT (SELECT estado FROM ml.reservas WHERE lote_id = lote2) = 'recusada', 'não recusou';
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens mm JOIN ml.lotes l ON l.id = mm.lote_id
                  WHERE mm.contato_id = k2 AND mm.estado = 'na_fila' AND l.liberado AND l.tipo = 'recado'
-                   AND mm.texto = 'O Jean não vai conseguir nesse horário, que outro dia e horário ficam bons pra você?'), 'a recusa não pediu outro horário';
+                   AND mm.texto = 'Esse horário não vai dar, que outro dia e horário ficam bons pra você?'), 'a recusa não pediu outro horário';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE lote_id = lote2 AND estado = 'na_fila'), 'a confirmação recusada ficou na fila';
 
   -- 2 dias úteis sem resposta: a reserva vence, a confirmação não sai, nada vai à pessoa, e o Jean é avisado.
@@ -166,7 +166,7 @@ BEGIN
   ASSERT (ml.liberar_envio(m3))->>'liberar' = 'true', 'a confirmação não sai depois do fim: ' || (ml.liberar_envio(m3))::text;
   PERFORM ml.aprovar_lote(lote4, 'recusar');
   m4 := (SELECT mm.id FROM ml.mensagens mm JOIN ml.lotes l ON l.id = mm.lote_id
-         WHERE mm.contato_id = k AND l.liberado AND mm.texto LIKE 'O Jean não vai conseguir%' AND mm.estado = 'na_fila' ORDER BY mm.id DESC LIMIT 1);
+         WHERE mm.contato_id = k AND l.liberado AND mm.texto LIKE 'Esse horário não vai dar%' AND mm.estado = 'na_fila' ORDER BY mm.id DESC LIMIT 1);
   ASSERT m4 IS NOT NULL, 'a recusa não entrou na fila do contato fora da missão';
   ASSERT (ml.liberar_envio(m4))->>'liberar' = 'true', 'a recusa não sai depois do fim: ' || (ml.liberar_envio(m4))::text;
   UPDATE ml.missoes SET estado = 'em_andamento', encerrada_em = NULL WHERE id = m;

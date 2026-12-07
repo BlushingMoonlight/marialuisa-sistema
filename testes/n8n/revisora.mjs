@@ -56,15 +56,15 @@ caso('o 21 usa a revisada: o texto novo, ou nada (com o aviso), e os campos fica
   const caiu = rodar(w21, 'Usar a revisada', { 'Conferir a conversa': mk(x) }, { error: 'falhou' });
   assert.equal(caiu.r.resposta, '', 'sem a resposta do 24, nada sai'); assert.equal(caiu.revisora.avisar, true);
 });
-caso('o 21 fecha a revisão: a reescrita esvaziada ou sem o "o Jean confirma" com horário a reservar não sai, com aviso', () => {
+caso('o 21 fecha a revisão: a reescrita esvaziada ou sem o "confirmo" com horário a reservar não sai, com aviso (sem o Jean, DEC-319)', () => {
   const fechar = (x, reservar = '') => rodar(w21, 'Fechar a revisão', { 'Escolher a resposta do horário': mk({ reservar }) }, x);
   const rv = t => ({ ok: true, avisar: false, tentativas: t });
   let f = fechar({ r: { resposta: '' }, revisora: rv(1) });
   assert.equal(f.revisora.ok, false); assert.equal(f.revisora.avisar, true);
   f = fechar({ r: { resposta: 'Quinta às 10h fica ótimo.' }, revisora: rv(1) }, '2026-12-10T10:00');
   assert.equal(f.r.resposta, ''); assert.equal(f.revisora.avisar, true);
-  f = fechar({ r: { resposta: 'Quinta às 10h, vou confirmar com o Jean e te aviso.' }, revisora: rv(1) }, '2026-12-10T10:00');
-  assert.equal(f.r.resposta, 'Quinta às 10h, vou confirmar com o Jean e te aviso.'); assert.equal(f.revisora.ok, true);
+  f = fechar({ r: { resposta: 'Quinta às 10h, vou confirmar o horário e te aviso.' }, revisora: rv(1) }, '2026-12-10T10:00');
+  assert.equal(f.r.resposta, 'Quinta às 10h, vou confirmar o horário e te aviso.'); assert.equal(f.revisora.ok, true);
   // A resposta que não foi reescrita segue como antes (o que as conferências tiraram, tirado sem aviso).
   f = fechar({ r: { resposta: '' }, revisora: rv(0) });
   assert.equal(f.revisora.ok, true); assert.equal(f.revisora.avisar, false);

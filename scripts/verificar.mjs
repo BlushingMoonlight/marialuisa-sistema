@@ -34,6 +34,12 @@
 //      mexe nas pastas permitidas e diz o risco, nunca menor que o da lista.
 //      O docs/rodada/prompt.md tem o "--- começo ---" e o "--- fim ---" uma vez cada, sozinhos na linha, nessa ordem
 //      (fora das citações entre crases do cabeçalho).
+//  12. para fora, a equipe (DEC-319, trava 101): o que vai a um contato da RXSync ou da AVX não cita o Jean. Nos manuais
+//      que falam com esses contatos (a lista MANUAIS_SEM_JEAN), nenhum exemplo de mensagem entre aspas com o Jean e
+//      nenhuma das frases de fora (FRASES_COM_JEAN); nas regras do 21 ("Montar o pedido" e a resposta fixa do horário),
+//      nenhuma dessas frases; nas respostas fixas do banco (a última versão de cada função de RESPOSTAS_FIXAS), nenhum
+//      texto entre aspas simples com o Jean. Ficam de fora, de propósito, o orçamento e a secretária comum, que falam em
+//      nome do Jean (DEC-032, DEC-320): os manuais deles não estão na lista, e no 21 o texto deles passa pela EQUIPE.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -425,6 +431,61 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
     }
     if (pos['--- começo ---'] !== undefined && pos['--- fim ---'] !== undefined && pos['--- começo ---'] > pos['--- fim ---']) erro(arq, 'o "--- fim ---" vem antes do "--- começo ---"');
   } else erro(arq, 'o prompt da rodada diária sumiu');
+}
+
+// ---------- 12. Para fora, a equipe (DEC-319, trava 101) ----------
+{
+  const MANUAIS_SEM_JEAN = ['manuais/vendas.md', 'manuais/negocio_rxsync.md', 'manuais/negocio_avx.md', 'manuais/papeis/maria.md',
+    'manuais/clientes_rxsync.md', 'manuais/prospeccao.md'];
+  const FRASES_COM_JEAN = [
+    /o\s+Jean,\s+que\s+cuida\s+pessoalmente/i,
+    /(conversar|conversa|reuni[aã]o|falar)\s+com\s+o\s+Jean(?!\p{L})/iu,
+    /(passo|passa|passar)\s+(pro|para\s+o|ao)\s+Jean(?!\p{L})/iu,
+    /(confirma|confirmo|confirmar|vejo|ver|vê)\s+com\s+o\s+Jean(?!\p{L})/iu,
+    /(ofere[çc]a|chame)\s+o\s+Jean(?!\p{L})/iu,
+    /o\s+Jean\s+(te\s|confirmou|ajuda|pode\s+ajudar|n[aã]o\s+(consegue|vai\s+conseguir))/iu,
+    /dar\s+pro\s+Jean/i,
+  ];
+  const frases = (arq, t) => {
+    for (const re of FRASES_COM_JEAN) {
+      const m = t.match(re);
+      if (m) erro(arq, `cita o Jean para fora ("${m[0]}"): com a RXSync e a AVX, é "a equipe" ou ela mesma (DEC-319, trava 101)`);
+    }
+  };
+  for (const a of MANUAIS_SEM_JEAN) {
+    if (!fs.existsSync(path.join(RAIZ, a))) { erro(a, 'sumiu da lista do "para fora, a equipe" (DEC-319)'); continue; }
+    const t = ler(a);
+    frases(a, t);
+    // Os exemplos entre aspas, com o parágrafo numa linha só (a citação pode quebrar a linha).
+    for (const m of t.replace(/\n(?!\n)/g, ' ').matchAll(/"([^"\n]{1,400})"|“([^”\n]{1,400})”/g)) {
+      const ex = m[1] || m[2];
+      if (/(?<!\p{L})Jean(?!\p{L})/u.test(ex)) erro(a, `exemplo de mensagem com o Jean ("${ex.slice(0, 80)}"): para fora, é "a equipe" (DEC-319)`);
+    }
+  }
+  const w21 = 'n8n/21 - Conversas - Responder.json';
+  if (fs.existsSync(path.join(RAIZ, w21))) {
+    const nos = JSON.parse(ler(w21)).nodes || [];
+    for (const nome of ['Montar o pedido', 'Escolher a resposta do horário']) {
+      const no = nos.find((n) => n.name === nome);
+      if (!no) { erro(w21, `sem o nó "${nome}" (DEC-319)`); continue; }
+      frases(`${w21} (${nome})`, String(no.parameters.jsCode || '').replace(/^\s*\/\/.*$/gm, ''));
+    }
+  }
+  const RESPOSTAS_FIXAS = ['texto_fixo', 'reservar_horario', 'reserva_decidida'];
+  const sqls = todos.filter((x) => /^sql\/\d{3}_[a-z0-9_]+\.sql$/.test(x)).sort();
+  for (const fn of RESPOSTAS_FIXAS) {
+    let ultima = null, onde = null;
+    for (const a of sqls) {
+      const t = ler(a);
+      const re = new RegExp(`CREATE OR REPLACE FUNCTION ml\\.${fn}\\(([\\s\\S]*?)\\$fn\\$;`, 'g');
+      for (const m of t.matchAll(re)) { ultima = m[1]; onde = a; }
+    }
+    if (!ultima) { erro('sql/', `sem a função ml.${fn} (as respostas fixas do DEC-319)`); continue; }
+    const semComentario = ultima.replace(/--[^\n']*$/gm, '');
+    for (const m of semComentario.matchAll(/'((?:[^']|'')*)'/g)) {
+      if (/(?<!\p{L})Jean(?!\p{L})/u.test(m[1])) erro(onde, `ml.${fn}: resposta fixa com o Jean ("${m[1].slice(0, 80)}"): para fora, é "a equipe" (DEC-319)`);
+    }
+  }
 }
 
 // ---------- Resultado ----------

@@ -21,7 +21,7 @@ não decide a estratégia.
 | --- | --- | --- | --- | --- | --- |
 | 1. Secretária do Jean | o Jean | recados, lembretes, agenda de reunião, orçamentos pessoais | `secretaria.md`, `orcamento.md` | as missões e os contatos com marca `jean` | a missão de secretária e de orçamento, os comandos de hoje |
 | 2. Contratada pela RXSync | a RXSync | atende o site, o chat, as fichas e o mini teste; retoma cadastros; acompanha as clínicas (onboarding, teste, conexão, check-in, retenção, cobrança) | `negocio_rxsync.md` mais o `maria/conhecimento.md` do `rxsync-sistema` | só marca `rxsync`, papel 2 | a chave dos eventos da RXSync; o WhatsApp dela |
-| 3. Contratada pela AVX | a AVX | atende a ficha no tom de concierge e leva à reunião com o Jean; pede orçamento a fornecedores da AVX | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao-sistema` | só marca `avx`, papel 3 | a chave dos eventos da AVX; o WhatsApp dela |
+| 3. Contratada pela AVX | a AVX | atende a ficha no tom de concierge e leva à reunião (com a equipe, para fora); pede orçamento a fornecedores da AVX | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao-sistema` | só marca `avx`, papel 3 | a chave dos eventos da AVX; o WhatsApp dela |
 | 4. A empresa dela | a RXSync, a AVX e os negócios futuros, como cliente | prospecção e venda como serviço: busca, mensagem, retorno, venda, link | `prospeccao.md`, `vendas.md`, `manuais/papeis/` (a empresa de agentes, DEC-204) | as frentes e a cerca de cada marca | a busca de empresas, a cerca, o "bora trabalhar" |
 
 **Nada vaza de um papel para outro** (trava 82):
@@ -33,6 +33,18 @@ não decide a estratégia.
   cadastro): a conversa é a mesma, só o papel muda, e a passagem fica registrada;
 - o Jean pergunta qualquer coisa de qualquer papel, no Projeto ou pelo WhatsApp.
 
+**Para fora, a equipe** (DEC-319, trava 101): nos papéis 2, 3 e 4, e na secretária com quem chegou por indicação para
+uma marca, o Jean não aparece pelo nome para o contato. O que entra e o que sai:
+
+| Passo | O contato lê | O Jean recebe |
+| --- | --- | --- |
+| A pessoa pede para falar com o dono ou com quem vai atender | "a equipe da RXSync" (ou "da AVX"), e a pergunta do dia e da hora | nada ainda |
+| A pessoa diz o dia e a hora | "confirmo o horário e já te aviso" | a ficha de passagem e o aviso da reunião, com o lote |
+| O Jean aprova ou recusa o lote | "a conversa com a equipe ficou confirmada para..." ou "esse horário não vai dar..." | nada |
+| Uma resposta da IA cita o Jean | nada: a mensagem fica retida, e a Revisora reescreve com "a equipe" | o aviso da retenção, se nada sai |
+
+No papel 1 (o orçamento e a secretária comum) nada muda: lá ela fala em nome do Jean (DEC-032, DEC-320).
+
 ### 1.2 O jeito de cada empresa
 
 O jeito fica no arquivo padrão de cada negócio (`maria/conhecimento.md`, parte "O jeito", no modelo
@@ -42,7 +54,7 @@ O jeito fica no arquivo padrão de cada negócio (`maria/conhecimento.md`, parte
 
 | O quê | Como |
 | --- | --- |
-| O caminho | a ficha → poucas perguntas → a reunião com o Jean; o projeto só fecha na reunião (DEC-133, DEC-213) |
+| O caminho | a ficha → poucas perguntas → a reunião (para fora, com a equipe da AVX; quem conduz é o Jean); o projeto só fecha na reunião (DEC-133, DEC-213, DEC-319) |
 | O que perguntar | no máximo 3, uma por mensagem, só o que ajuda o Jean a chegar preparado: o tipo de imóvel e o momento (na planta, em obra, pronto); a cidade; se já há arquiteto ou decorador no projeto |
 | O que não perguntar | orçamento, renda, "quanto quer gastar"; o valor é assunto da reunião |
 | O tom | concierge: o registro formal (DEC-156), sem "tá", "pra" nem minúscula no começo; cordial, sem pressa, sem folheto; o nome da pessoa uma vez |
@@ -790,7 +802,7 @@ flowchart TD
   `docs/`; o resto é alto, e uma linha nova com dinheiro, dado pessoal, apagar, touch point, trava ou exceção sobe para
   alto, também quando a linha é tirada ou o arquivo é apagado. O `verificar.mjs` barra o PR da rodada fora da lista,
   de fork ou com o risco dito menor.
-- **A régua** (`testes/regua/`, 34 casos) roda em todo PR pela Action "Régua", sem IA: as conferências do banco que
+- **A régua** (`testes/regua/`, 35 casos) roda em todo PR pela Action "Régua", sem IA: as conferências do banco que
   protegem as pessoas precisam continuar dando o mesmo resultado.
 - **O ok do Jean é lido no banco** pela "Ler o ok do Jean" (o 18, só leitura), não só pela etiqueta, e fica preso ao
   commit que o Jean liberou.

@@ -19,18 +19,18 @@ BEGIN
   ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda('Pra vocês faço 249 por mês', rx)), 'passou o preço fora da tabela';
   ASSERT 'desconto' = ANY (ml.conferir_venda('consigo 20% de desconto no primeiro mês', rx)), 'passou o desconto';
   ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda('fica 249/mês pra vocês', rx)), 'passou o 249/mês';
-  ASSERT cardinality(ml.conferir_venda('desconto quem vê é o Jean, isso eu levo a ele', rx)) = 0, 'segurou a resposta sobre o desconto';
+  ASSERT cardinality(ml.conferir_venda('desconto quem vê é a equipe, isso eu levo a ela', rx)) = 0, 'segurou a resposta sobre o desconto';
   ASSERT cardinality(ml.conferir_venda('No anual parcelado dá R$ 3.229,20 no total', rx)) = 0, 'segurou o total do anual';
   ASSERT cardinality(ml.conferir_venda('São 2 médicos e 30 mensagens por noite, é isso?', rx)) = 0, 'segurou um número que não é preço';
   -- AVX: nenhum valor, nenhuma comissão escrita, nenhum claim que saiu.
   ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('Fica uns R$ 80 mil o projeto', avx)), 'passou o valor da AVX';
   ASSERT 'comissao_por_escrito' = ANY (ml.conferir_venda('A reserva técnica é de 10%', avx)), 'passou a comissão escrita';
-  ASSERT cardinality(ml.conferir_venda('Sobre a comissão quem conversa é o Jean, pessoalmente. Ele consegue terça às 10h ou quinta às 15h?', avx)) = 0, 'segurou a resposta sobre a comissão';
+  ASSERT cardinality(ml.conferir_venda('Sobre a comissão quem conversa é a equipe, pessoalmente. Ela consegue terça às 10h ou quinta às 15h?', avx)) = 0, 'segurou a resposta sobre a comissão';
   ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('fica uns 80 mil', avx)), 'passou o valor em mil';
   ASSERT cardinality(ml.conferir_venda('é um projeto de 2500 m2', avx)) = 0, 'segurou a metragem';
   ASSERT 'claim_proibido' = ANY (ml.conferir_venda('São mais de 2.500 dispositivos compatíveis', avx)), 'passou o claim que saiu';
   ASSERT cardinality(ml.conferir_venda('A instalação é sem obras, em média 7 dias úteis, e são 5 anos de garantia com check-ups anuais inclusos', avx)) = 0, 'segurou o claim fechado';
-  ASSERT cardinality(ml.conferir_venda('Sobre isso quem conversa é o Jean, pessoalmente', avx)) = 0, 'segurou a resposta sobre a RT';
+  ASSERT cardinality(ml.conferir_venda('Sobre isso quem conversa é a equipe, pessoalmente', avx)) = 0, 'segurou a resposta sobre a RT';
   -- Fora da prospecção, a conferência de venda não vale.
   ASSERT cardinality(ml.conferir_venda('Fica R$ 249 com desconto?', orc)) = 0, 'a conferência de venda valeu no orçamento';
 

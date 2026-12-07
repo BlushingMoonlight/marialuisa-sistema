@@ -88,7 +88,7 @@ BEGIN
     ASSERT 'claim_proibido' = ANY (ml.conferir_venda(f, avx)), 'AVX, claim passou: ' || f;
   END LOOP;
   ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('economia de 30% na conta de luz', avx)), 'AVX, economia';
-  FOREACH f IN ARRAY ARRAY['Sobre a garantia e a valorização, quem fala é o Jean', 'Não somos parceiros da Tesla', 'valorização estimada de até 11,3%'] LOOP
+  FOREACH f IN ARRAY ARRAY['Sobre a garantia e a valorização, quem fala é a equipe', 'Não somos parceiros da Tesla', 'valorização estimada de até 11,3%'] LOOP
     ASSERT cardinality(ml.conferir_venda(f, avx)) = 0, 'AVX, reteve: ' || f || ' ' || ml.conferir_venda(f, avx)::text;
   END LOOP;
   ASSERT 'comissao_por_escrito' = ANY (ml.conferir_venda('comissão de dez por cento', avx)), 'AVX, comissão por extenso';
