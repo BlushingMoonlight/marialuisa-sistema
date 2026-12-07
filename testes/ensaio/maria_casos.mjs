@@ -297,4 +297,48 @@ export async function casos(c) {
     exigir(ditos.every(t => !/Maria\s+Lu[ií][sz]a/.test(t) && !/(?<![\p{L}])(o|do|no|pelo|ao|num)\s+RXSync/iu.test(t)), 'o nome ou o gênero da marca mudou: ' + JSON.stringify(ditos));
     semFalha(k);
   });
+  // 17. Os eventos atrasados do RXSync (DEC-315, trava 97; o caso de produção de 07/12, com números inventados): a
+  // pessoa que está numa missão do Jean pausada deixa a ficha no site, e um evento de 4 dias atrás chega atrasado. Nada
+  // sai para nenhuma das duas; quem já conversa fica no contato da missão (sem a missão permanente), e os dois entram na
+  // origem.
+  await caso('eventos atrasados: quem já conversa e o evento de 4 dias não ganham mensagem', async k => {
+    m.ajustar('2026-12-15T13:00:00Z');   // terça, 10h
+    const CONV = num('5548984', '550017'), VELHO = num('5548984', '550018');
+    const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
+    const hash = (await import('node:crypto')).createHash('sha256').update(chave).digest('hex');
+    m.sql(`INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', $1, '{eventos}', 'rxsync eventos ensaio') ON CONFLICT DO NOTHING`, [hash]);
+    m.sql(`UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync'`);
+    const mi = m.sql(`INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, janela)
+      VALUES ('prospeccao', 'rxsync', 'pausada', 'ensaio', 'clínicas', 'a RXSync', true, '{"dias":[1,2,3,4,5,6,7]}') RETURNING id`)[0].id;
+    const kc = m.sql(`INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo)
+      VALUES ($1, 'pessoa', 'Pessoa Inventada', $2, $3, 'indicacao_jean', 'ensaio', 'legítimo interesse (ensaio)', 'precisa_do_jean', true) RETURNING id`,
+      [mi, CONV, hmacDe(CONV)])[0].id;
+    m.sql(`INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) VALUES ($1, $2, 'entrada', 'Uma resposta inventada.', 'recebida', $3)`,
+      [kc, hmacDe(CONV), new Date(relogio.ms - 3 * 3600e3).toISOString()]);
+    const agora = new Date(relogio.ms).toISOString(), velho = new Date(relogio.ms - 4 * 86400e3).toISOString();
+    const evs = [
+      { versao: 1, evento_id: '0b7e1c2a-9d1f-4c55-8c1e-0000000e0171', tipo: 'ficha.iniciada', ocorrido_em: agora, ref_externa: 'CLI-ENSAIO-17A',
+        pessoa: { nome: 'Pessoa Inventada', telefone: CONV }, origem: { canal: 'ficha', pagina: '/ficha/' } },
+      { versao: 1, evento_id: '0b7e1c2a-9d1f-4c55-8c1e-0000000e0172', tipo: 'formulario.enviado', ocorrido_em: velho, ref_externa: 'CLI-ENSAIO-17B',
+        pessoa: { nome: 'Outra Pessoa Inventada', telefone: VELHO }, origem: { canal: 'formulario', pagina: '/contato/' } }];
+    for (const ev of evs) {
+      const r = await m.tentar('90 - API - Receber eventos', { itens: [{ headers: { 'x-ml-chave': chave }, body: ev }] });
+      exigir(r.ok, 'o 90 falhou: ' + r.erro);
+    }
+    await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    m.avancar(31 * 60e3);
+    await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    m.avancar(90 * 60e3);
+    await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    await fila(8);
+    const motivos = m.sql(`SELECT evento_id::text AS e, motivo FROM ml.api_eventos WHERE evento_id IN ($1, $2) ORDER BY evento_id`, [evs[0].evento_id, evs[1].evento_id]).map(x => x.motivo);
+    exigir(para(CONV).length === 0, 'saiu mensagem a quem já conversa: ' + JSON.stringify(para(CONV).map(x => x.texto)));
+    exigir(para(VELHO).length === 0, 'saiu mensagem pelo evento de 4 dias: ' + JSON.stringify(para(VELHO).map(x => x.texto)));
+    exigir(JSON.stringify(motivos) === JSON.stringify(['ja_em_conversa', 'evento_antigo']), 'o 93 fez: ' + JSON.stringify(motivos));
+    exigir(m.sql('SELECT count(*)::int AS n FROM ml.contatos WHERE numero_hmac = $1', [hmacDe(CONV)])[0].n === 1, 'quem já conversa ganhou contato novo');
+    exigir(!m.sql('SELECT 1 AS x FROM ml.contatos c JOIN ml.missoes mi ON mi.id = c.missao_id WHERE mi.permanente AND c.numero_hmac = $1', [hmacDe(CONV)]).length, 'quem já conversa foi para a missão permanente');
+    exigir(!m.sql(`SELECT 1 AS x FROM ml.retomadas r JOIN ml.contatos c ON c.id = r.contato_id WHERE c.numero_hmac IN ($1, $2)`, [hmacDe(CONV), hmacDe(VELHO)]).length, 'abriu vez');
+    exigir(m.sql('SELECT count(*)::int AS n FROM ml.origens_do_contato WHERE contato_id = $1', [kc])[0].n >= 1, 'a origem não ficou no contato da missão');
+    semFalha(k);
+  });
 }

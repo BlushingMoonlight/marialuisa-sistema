@@ -299,7 +299,7 @@ flowchart TD
 **Em que missão o contato entra.** Cada marca tem uma missão permanente de atendimento ("o atendimento do RXSync", "o
 atendimento da AVX"), como a secretária (missão 3) é a do Jean. Todo contato que chega pela API entra nela, com a origem
 e a base legal. Se a pessoa já estiver ativa noutra missão da mesma marca (uma prospecção do papel 4), o evento entra na
-conversa que já existe e passa ao papel 2 ou 3. A regra `contatos_um_ativo` continua.
+conversa que já existe e passa ao papel 2 ou 3, sem vez nova: a conversa da missão do Jean continua (DEC-315). A regra `contatos_um_ativo` continua.
 
 **Uma ficha por pessoa.** A pessoa é a mesma quando o telefone é o mesmo dentro da marca (o HMAC do número, como o CRM
 já faz, trava 48). Quem preenche duas vezes ganha uma origem a mais, não uma pessoa nova. No RXSync, a chave do cadastro
@@ -310,6 +310,31 @@ marca; quem é novo entra nela com a origem `site` e a base legal (a caixa marca
 o pedido do titular, DEC-312); cada vez
 que a pessoa deixa o telefone fica em `ml.origens_do_contato`; o mesmo número numa conversa ativa de outra marca ganha
 o contato desta marca, que espera a outra acabar.
+
+**O evento atrasado e o de quem já conversa (DEC-315, trava 97):** o 93 olha primeiro quando o evento aconteceu (o
+mais antigo entre o `ocorrido_em` e o recebimento) e se a pessoa já conversa com ela na marca.
+
+```mermaid
+flowchart TD
+  A[o 93 pega o evento do site da marca] --> B[acha a pessoa: o contato numa missão aberta da marca, a do Jean também, mesmo pausada]
+  B --> C[(junta a origem ao contato; contato novo só se não achou)]
+  C --> D{"o evento tem mais de 72 horas?"}
+  D -- sim --> E[fica só no contato e na origem: nenhuma vez, nenhuma mensagem, nenhum aviso do lead]
+  D -- não --> F{"a pessoa já conversa com ela na marca?"}
+  F -- "sim: missão do Jean aberta ou mensagem nos últimos 7 dias" --> G[fica só na origem; o aviso do lead conta ao Jean]
+  F -- não --> H[abre a vez da entrada, como antes]
+  F -- "é o chat, a resposta a um pedido" --> H
+```
+
+- **Na mesma marca** quer dizer: a marca do contato, o negócio da missão do Jean (a prospecção do RXSync) ou o negócio
+  da indicação (`negocio_interesse`, a pessoa que o Jean indicou na secretária). A pessoa que está numa missão do Jean
+  pausada continua nela: o evento não cria a missão permanente nem um contato novo.
+- **Já conversa** quer dizer: um contato do número numa missão do Jean que não acabou (aguardando, em andamento,
+  pausada ou com o parecer pronto), ou uma mensagem dela ou da pessoa nos últimos 7 dias em qualquer contato do número
+  na marca. A missão permanente, sozinha, não conta: lá, só a mensagem.
+- Vale para a ficha iniciada, a ficha concluída (as boas-vindas), o formulário e o mini teste. O chat do site segue,
+  porque é a resposta a um pedido, mas também não abre com mais de 72 horas (o prazo dele já era de 1 dia).
+- O evento de mais de 72 horas também não vai ao aviso do lead (o 90): entra no CRM e na origem, e é só.
 
 **Como ficou nas entradas do RXSync (DEC-276), com o touch point de cada uma ligado:** cada entrada abre a vez dela,
 como a ficha da AVX (seção 3.8). A ficha iniciada liga pelo `rxsync.ficha` e espera 30 minutos pela concluída; o pedido
@@ -501,7 +526,8 @@ flowchart TD
   M[ficha concluída no meio do caminho] --> N[a retomada para na hora]
 ```
 
-Os horários caem na janela do contato (trava 2), e os três contatos ficam dentro de 5 dias da ficha. O "pare" vale para
+Os horários caem na janela do contato (trava 2), e os três contatos ficam dentro de 5 dias da ficha. A vez só abre
+para o evento de até 72 horas e para quem ainda não conversa com ela na marca (DEC-315, trava 97, seção 3.1). O "pare" vale para
 todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
 
 **Como ficou no passo 6 (DEC-260):** o 61 confere de meia em meia hora; o aviso ao Jean sai no começo (30 minutos

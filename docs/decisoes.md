@@ -4,7 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-315**.
+Próximo número livre: **DEC-316**.
+
+## DEC-315 — O evento atrasado e o de quem já conversa não abrem conversa
+
+07/12/2026. Pedido do Jean, pelo orquestrador, depois de eventos atrasados do RXSync em produção. **Completa a DEC-260
+(a pessoa única por marca e a missão permanente), a DEC-272 (o aviso do lead), a DEC-276 (as entradas do RXSync), a
+DEC-284 (o chat) e a DEC-285 (a vez da mesma pessoa).** No `sql/114` e na trava 97.
+
+- **O erro:** o 93 abria a vez da entrada (a retomada, as boas-vindas) para quem já conversava com ela na marca, porque
+  só olhava a vez já aberta; e a pessoa numa missão do Jean pausada não era achada (a busca só via a missão em
+  andamento), então o evento seguinte criaria a missão permanente e um contato novo, com outra conversa. O evento
+  atrasado abria a vez até 5 dias depois.
+- **Na mesma marca:** a marca do contato, o negócio da missão do Jean ou o negócio da indicação (`negocio_interesse`).
+  A busca da pessoa acha também o contato numa missão do Jean aguardando, pausada ou com o parecer pronto, e o evento
+  junta a origem a ele.
+- **Quem já conversa:** um contato do número numa missão do Jean que não acabou, ou uma mensagem dela ou da pessoa nos
+  últimos 7 dias em qualquer contato do número na marca (`ml.em_conversa_na_marca`). O evento (a ficha iniciada, a
+  ficha concluída, o formulário, o mini teste) só junta a origem ao contato (`ja_em_conversa`); o aviso do lead (o 90)
+  conta ao Jean, como antes. O chat do site segue, porque é a resposta a um pedido. O lead de uma prospecção da marca
+  que deixa o telefone passa ao papel 2 ou 3, como na DEC-260, mas sem vez nova: a conversa da missão do Jean continua.
+- **O evento atrasado:** com mais de 72 horas, pelo mais antigo entre o `ocorrido_em` e o recebimento, o evento só entra
+  no contato e na origem (`evento_antigo`): nenhuma vez, nem o chat, e nenhum aviso do lead. A `ml.abrir_retomada` também
+  recusa (antes, 5 dias), e a quem já conversa, para a trava não depender de um lugar só.
+- **Uma vez, no Merge:** a vez aberta de quem está numa missão do Jean da marca para (`respondeu`), e a que ainda
+  esperava por um evento com mais de 72 horas para pelo prazo. Os casos de clínica ficam como estão.
+- **O que fica de fora:** a vez aberta antes de o Jean pôr a pessoa numa missão dele só para pelo acerto do Merge e
+  pelas regras de sempre (a resposta da pessoa, o prazo); o `ml.retomadas_a_fazer` não olha a missão do Jean.
 
 ## DEC-314 — Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync
 
