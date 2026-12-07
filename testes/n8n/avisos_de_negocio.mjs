@@ -17,11 +17,19 @@ const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)'), w21 = ler('21 - Co
 const aviso = (evento, detalhe) => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
   { 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) }, { nome: '' })[0].json;
 
-caso('o 30: o aviso técnico vai ao registro e não sai (trava 83)', () => {
+caso('o 30: o aviso técnico vai ao registro; o alarme do sistema sai por e-mail mesmo assim (trava 83, DEC-309)', () => {
   const vc = no(w30, 'Ver o canal');
   assert.match(vc.parameters.query, /ml\.desviar_tecnico\(\$1, \$3\) AS tecnico/);
   assert.match(vc.parameters.options.queryReplacement, /\$\('Receber o aviso'\)\.first\(\)\.json\.detalhe/);
-  assert.match(no(w30, 'Vai agora?').parameters.conditions.conditions[0].leftValue, /\$json\.tecnico !== true/);
+  const cond = no(w30, 'Vai agora?').parameters.conditions.conditions[0].leftValue;
+  const vai = j => new Function('$json', 'return (' + cond.replace(/^=\{\{/, '').replace(/\}\}$/, '') + ')')(j);
+  // O técnico que não é alarme (canal do WhatsApp) fica só no registro.
+  assert.equal(vai({ agora: true, tecnico: true, canal: 'whatsapp' }), false);
+  // O alarme do sistema (canal do e-mail) sai, com o registro ligado ou não (DEC-300, DEC-309).
+  assert.equal(vai({ agora: true, tecnico: true, canal: 'email' }), true);
+  assert.equal(vai({ agora: true, tecnico: false, canal: 'email' }), true);
+  assert.equal(vai({ agora: true, tecnico: false, canal: 'whatsapp' }), true);
+  assert.equal(vai({ agora: false, tecnico: false, canal: 'whatsapp' }), false);
   assert.deepEqual(liga(w30, 'Vai agora?', 1), []);
 });
 caso('o 30: a pergunta ao Jean leva de quem é, a frase marcada, o que decidir e como responder (trava 76)', () => {

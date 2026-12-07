@@ -122,7 +122,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 
 ### 1.4 Os avisos: o que é de negócio e o que é técnico
 
-| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean: vai por e-mail (DEC-300) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai ao registro técnico |
+| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean: vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
 | --- | --- |
 | lead novo, de qualquer entrada | workflow que falhou, a falha que continua e a que voltou |
 | cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |
@@ -185,9 +185,9 @@ esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_a
 **Como ficou no passo 5 (DEC-259), com o `geral.avisos_de_negocio` ligado:** o 30 desvia ao `ml.registro_tecnico` a
 falha (a nova, a que continua e a que voltou), a IA na reserva e a volta dela, o erro do Claude, a agenda sem ler, o
 vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha) soma numa linha, e a
-volta resolve (o que não tem volta, em 7 dias sem repetir). A IA parada e a volta dela, o envio incerto e o teto do dia
-seguem ao WhatsApp, porque pedem uma decisão do Jean. Até o token da Issue (trava 86), o
-orquestrador lê o registro pela "Ler estado".
+volta resolve (o que não tem volta, em 7 dias sem repetir). O alarme do sistema sai por e-mail do mesmo jeito (DEC-300,
+DEC-309): o registro guarda junto, não no lugar. Até o token da Issue (trava 86), o orquestrador lê o registro pela
+"Ler estado".
 
 ```mermaid
 flowchart TD

@@ -181,4 +181,16 @@ BEGIN
   ASSERT (SELECT resolvido_em IS NOT NULL FROM ml.registro_tecnico WHERE chave = 'agenda_sem_ler'), 'e se resolve';
 END
 $t$;
+-- DEC-309: toda a lista técnica está dentro da lista dos alarmes do sistema (o 30 deixa sair por e-mail o técnico com o
+-- canal e-mail; um evento técnico novo fora dos alarmes ficaria sem e-mail nem WhatsApp).
+DO $t$
+DECLARE e text;
+BEGIN
+  FOREACH e IN ARRAY ARRAY['falha', 'falha_continua', 'falha_voltou', 'ia_claude_falhou', 'ia_reserva', 'ia_voltou',
+                           'agenda_sem_ler', 'comandos_demais', 'audio_sem_arquivo'] LOOP
+    ASSERT ml.aviso_e_tecnico(e), 'a lista técnica mudou: ' || e;
+    ASSERT ml.aviso_do_sistema(e, ''), 'técnico fora dos alarmes do sistema: ' || e;
+  END LOOP;
+END
+$t$;
 ROLLBACK;
