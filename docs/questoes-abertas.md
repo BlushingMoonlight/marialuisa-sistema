@@ -11,11 +11,19 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-141**.
+Próximo número livre: **Q-142**.
 
 ## Em aberto
 
-Nenhuma por enquanto.
+### Q-141 — Quem só pediu a resposta e pede, na conversa, para ser chamado depois
+
+**De onde veio:** a DEC-312. Quem chega pelo chat do site sem a caixa fica só para responder: o retorno do CRM, que é
+iniciativa dela, cai na saída. Se a pessoa escreve "pode me chamar amanhã", o pedido é dela, mas hoje só a caixa num
+formulário, o cadastro concluído e virar cliente soltam.
+
+**Sugestão:** o 21 marca, na resposta, quando a pessoa pede para ser chamada numa data, e esse pedido solta só aquele
+retorno (um, na data pedida), sem soltar o resto da iniciativa. Até lá, a resposta dela diz que fica à disposição quando
+a pessoa quiser voltar a falar.
 
 ## Respondidas
 

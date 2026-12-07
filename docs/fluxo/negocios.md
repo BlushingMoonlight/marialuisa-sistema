@@ -306,7 +306,8 @@ já faz, trava 48). Quem preenche duas vezes ganha uma origem a mais, não uma p
 é o e-mail; o plano junta também pelo telefone (seção 14.2 do plano).
 
 **Como ficou no passo 6 (DEC-260), com o `<marca>.retomada` ligado:** a missão permanente nasce no primeiro evento da
-marca; quem é novo entra nela com a origem `site` e a base legal (a caixa marcada ou o legítimo interesse); cada vez
+marca; quem é novo entra nela com a origem `site` e a base legal (a caixa marcada, o legítimo interesse ou, no chat,
+o pedido do titular, DEC-312); cada vez
 que a pessoa deixa o telefone fica em `ml.origens_do_contato`; o mesmo número numa conversa ativa de outra marca ganha
 o contato desta marca, que espera a outra acabar.
 
@@ -352,18 +353,18 @@ ligado.
 
 ### 3.3 O chat do site do RXSync
 
-O chat do site vira uma entrada curta: a dúvida, o nome, o WhatsApp e a caixa de consentimento. A resposta vem da
-Maria, no WhatsApp. Na AVX, não há chat por enquanto (DEC-247).
+O chat do site vira uma entrada curta: a dúvida, o nome e o WhatsApp. Não há caixa de consentimento: quem escreve pede
+a resposta, e a base legal é o pedido do titular (LGPD, art. 7º, V; DEC-312). A resposta vem da Maria, no WhatsApp. Na
+AVX, não há chat por enquanto (DEC-247).
 
 ```mermaid
 flowchart TD
-  A[a pessoa escreve a dúvida no site] --> F{consentimento marcado?}
-  F -- não --> G[o site diz que a resposta vem pelo WhatsApp e só com a caixa marcada; nada sai do navegador]
-  F -- sim --> B[n8n do RXSync confere]
-  B --> C[(grava a dúvida e o consentimento)]
+  A[a pessoa escreve a dúvida e o WhatsApp no site; o site diz que a resposta vem pelo WhatsApp] --> B[n8n do RXSync confere]
+  B --> C[(grava a dúvida e o pedido: a base legal e a versão do texto)]
   C --> D[(fila de saída: chat.iniciado)]
   D --> E[Maria recebe: o 93 guarda a pessoa e abre a vez do chat]
   E --> I[aviso ao Jean na hora: lead novo pelo chat, com a dúvida]
+  E --> P[(o contato fica só para responder: nada por iniciativa dela)]
   E --> K{ela sabe a resposta?}
   K -- sim --> H[Maria responde no WhatsApp em até 1 minuto, já respondendo a dúvida]
   K -- não --> L[Maria se apresenta e diz que vai confirmar; a resposta fica com o Jean]
@@ -374,6 +375,14 @@ flowchart TD
 Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou: o `chat.iniciado` vale como
 pedido da pessoa, com a hora gravada (a `chamada_em` da resposta), e a trava 2 tem essa exceção (DEC-284). Do lado da
 Maria (`sql/094`, construído e desligado até o Jean ligar o `rxsync.chat`):
+
+- o pedido do titular (DEC-312, trava 95, `sql/111`): o `chat.iniciado` traz `base_legal: "pedido_do_titular"` e a
+  versão do texto; a origem e o contato novo guardam "pedido do titular (art. 7º, V)", sem contar como consentimento. O
+  contato fica só para responder: ela responde ao pedido e à conversa que a pessoa continuar, mas nada sai a esse número
+  na marca por iniciativa dela (a prospecção, a mensagem pedida, a retomada, o retorno), e a entrada seguinte do site
+  não abre a vez dela. A iniciativa volta quando a própria pessoa marca a caixa do WhatsApp num formulário do site,
+  conclui o cadastro ou vira cliente; o pedido feito só pela conversa é a Q-141. O evento antigo, sem a base legal,
+  segue como antes;
 
 - o 93 abre a vez do chat já ativa, uma vez só, até 1 dia depois da pergunta, com a dúvida guardada só nela; a outra
   vez aberta do site da mesma pessoa para;
