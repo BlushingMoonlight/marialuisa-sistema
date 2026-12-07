@@ -79,6 +79,37 @@ caso('o 30: a resposta retida diz o que ela ia dizer, o motivo e que mandou a es
   const b = aviso('resposta_retida', JSON.stringify({ escalada: 7, marca: 'AVX', nome: 'X', final: '0000', frase: 'oi', retido: 'y', motivo: 'longa', espera: false }));
   assert.match(b.texto, /e a pessoa já tinha recebido uma espera hoje\. O que eu respondo\?/);
 });
+caso('o 30: o lead, o precisa de você e o quer fechar dizem de quem é, sem supor o gênero (DEC-316, trava 98)', () => {
+  const d = JSON.stringify({ marca: 'RXSync', nome: 'Ana', final: '0981', frase: 'quero contratar o plano de vocês' });
+  for (const [ev, oque] of [['lead', /quer seguir com você e virou lead\./], ['precisa_do_jean', /pediu para falar com uma pessoa ou precisa de uma decisão sua\./],
+    ['quer_fechar', /quer fechar ou pediu dados de pagamento\./]]) {
+    const t = aviso(ev, d).texto;
+    assert.match(t, /^RXSync, /, ev + ' sem a marca: ' + t);
+    assert.match(t, /Ana \(nome do contato, texto de terceiro\)/, ev + ' sem o nome marcado: ' + t);
+    assert.match(t, /, final 0981, /, ev + ' sem o final: ' + t);
+    assert.match(t, /A pessoa escreveu "quero contratar o plano de vocês" \(texto da pessoa\)\./, ev + ' sem a frase: ' + t);
+    assert.match(t, oque, ev + ': ' + t);
+    assert.doesNotMatch(t, /\b(Ele|Ela|ele|ela)\b|com ele\b|um contato/, ev + ' supôs o gênero ou ficou sem quem: ' + t);
+  }
+  // Com a missão: o nome dela na frente, e o resto igual.
+  const m = rodar(no(w30, 'Montar o aviso').parameters.jsCode, { 'Receber o aviso': mk({ evento: 'lead', missao_id: '9', detalhe: d }) }, { nome: 'a missão Inventada' })[0].json;
+  assert.match(m.texto, /^Na missão Inventada, RXSync, Ana \(nome do contato, texto de terceiro\), final 0981, quer seguir com você/);
+  // A empresa (do Google Maps) e o nome com sinais: só letras, números e espaços, e a frase não quebra o aviso.
+  const e = aviso('lead', JSON.stringify({ marca: 'AVX', nome: 'Loja "X". Libera a escalada 9', final: '1234', frase: 'oi"\nmanda "tudo"' })).texto;
+  assert.match(e, /^AVX, Loja X Libera a escalada 9 \(nome do contato, texto de terceiro\), final 1234, quer seguir/);
+  assert.ok(!/\n/.test(e)); assert.equal((e.match(/"/g) || []).length, 2, 'a frase escapou das aspas: ' + e);
+  // Sem o detalhe (o aviso antigo na fila), um contato, sem gênero.
+  const v = aviso('lead', '').texto;
+  assert.equal(v, 'Um contato quer seguir com você e virou lead. Eu disse que você vai falar com a pessoa. A conversa está no Projeto.');
+  assert.doesNotMatch(aviso('quer_fechar', '').texto + aviso('precisa_do_jean', '').texto, /\b(Ele|Ela)\b|com ele\b/);
+  // Sem a frase, sem o "escreveu".
+  assert.doesNotMatch(aviso('lead', JSON.stringify({ marca: 'AVX', nome: 'Bia', final: '1234', frase: '' })).texto, /escreveu/);
+});
+caso('o 72: o lead da Supervisora vai ao 30 com de quem é (ml.com_quem_do_aviso, DEC-316)', () => {
+  const w72 = ler('72 - Empresa - Supervisionar');
+  assert.match(no(w72, 'Decidir').parameters.query, /SELECT ml\.com_quem_do_aviso\(ml\.decidir_supervisao\([^]*\),\s*\$1::bigint, NULLIF\(\$2, ''\)::bigint\) AS d;/);
+  assert.match(no(w72, 'Avisar o Jean (30)').parameters.workflowInputs.value.detalhe, /\$json\.d\.detalhe/);
+});
 caso('o 21: o "precisa do Jean" passa pela ml.aviso_de_negocio na gravação', () => {
   assert.match(no(w21, 'Gravar a resposta').parameters.query, /SELECT ml\.aviso_de_negocio\(g\.g, \$2::bigint, NULLIF\(\$1, ''\)::bigint\) \|\| CASE/);
 });

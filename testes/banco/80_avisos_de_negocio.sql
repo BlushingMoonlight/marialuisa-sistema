@@ -31,7 +31,8 @@ BEGIN
   ASSERT NOT ml.desviar_tecnico('falha', '21 - Conversas - Responder (timeout)'), 'desligado, a falha vai ao Jean como antes';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.registro_tecnico), 'desligado, nada no registro';
   r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', k, msg);
-  ASSERT r->>'aviso' = 'precisa_do_jean' AND r->'detalhe' IS NULL, 'desligado, o aviso de antes: ' || r::text;
+  -- O aviso de antes, que leva de quem é desde a DEC-316 (sql/115).
+  ASSERT r->>'aviso' = 'precisa_do_jean' AND (r->>'detalhe')::jsonb->>'nome' = 'Ana' AND (r->>'detalhe')::jsonb->'escalada' IS NULL, 'desligado, o aviso de antes: ' || r::text;
   r := ml.registrar_retida(k, msg, 'saida_retida', 'outra_marca', 'a AVX também faz isso', 'outra_marca');
   ASSERT r->>'evento' = 'saida_retida' AND r->>'detalhe' = 'outra_marca' AND r->>'espera' = '', 'desligado, a retenção de antes: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.escaladas), 'desligado, nenhuma escalada';

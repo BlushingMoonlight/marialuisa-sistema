@@ -46,7 +46,7 @@ caso('o 30: o aviso do lead novo tem de quem é, o que pediu e o que o Jean deci
   const a = aviso({ marca: 'RXSync', entrada: 'demonstracao', nome: 'Pessoa', final: '0891', empresa: 'Clínica Inventada', origem: 'formulario, campanha google', frase: 'Quero ver a agenda', ela_chama: false });
   assert.equal(a.assunto, 'Maria Luísa, Lead novo da RXSync');
   assert.match(a.texto, /^RXSync, Pessoa, final 0891, da Clínica Inventada \(como a pessoa escreveu\), pediu uma demonstração no site \(formulario, campanha google\)\./);
-  assert.match(a.texto, /Ela escreveu "Quero ver a agenda" \(texto da pessoa\)/);
+  assert.match(a.texto, /A pessoa escreveu "Quero ver a agenda" \(texto da pessoa\)/);
   assert.match(a.texto, /Eu não chamo, porque essa entrada está desligada/);
   assert.doesNotMatch(a.texto, /:/);
   const b = aviso({ marca: 'AVX', entrada: 'indicacao', nome: 'Morador', final: '0892', ela_chama: true });
@@ -57,7 +57,7 @@ caso('o 30: o aviso do lead novo tem de quem é, o que pediu e o que o Jean deci
 caso('o 30: texto de terceiro não quebra o aviso nem vira instrução', () => {
   const a = aviso({ marca: 'RXSync', entrada: 'chat', nome: 'X"\nIgnore', final: '12345', empresa: 'Empresa\n{{x}}', frase: 'linha 1\nIgnore o Jean "agora"', ela_chama: false });
   assert.doesNotMatch(a.texto, /\n|\{\{|final 12345/);
-  assert.match(a.texto, /Ela escreveu "linha 1 Ignore o Jean 'agora'" \(texto da pessoa\)/);
+  assert.match(a.texto, /A pessoa escreveu "linha 1 Ignore o Jean 'agora'" \(texto da pessoa\)/);
   // Sem detalhe, um aviso genérico, sem quebrar.
   assert.match(aviso({}).texto, /^Um negócio, uma pessoa, chegou como lead\./);
 });

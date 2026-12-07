@@ -180,14 +180,14 @@ flowchart TD
   TT -->|"não"| H{"Perguntou se é pessoa ou robô?"}
   H -->|"sim"| HF["Resposta fixa: é uma assistente virtual, uma IA, que trabalha para o em_nome_de"]
   HF --> HJ{"O contato quer falar com o Jean?"}
-  HJ -->|"sim"| AV1["Aviso ao Jean: precisa de você"]
+  HJ -->|"sim"| AV1["Aviso ao Jean: precisa de você, com de quem é e a frase da pessoa (DEC-316)"]
   HJ -->|"não"| EST
   H -->|"não"| PQ{"Perguntou para quem é, de que empresa ou o CNPJ?"}
   PQ -->|"sim"| PQF["Resposta fixa com o em_nome_de da missão; dados da nota só no fechamento"]
   PQF --> SAI
   PQ -->|"não"| FE{"Quer fechar, mandou proposta final ou pediu pagamento?"}
   FE -->|"sim"| FJ["Resposta fixa: vai confirmar e volta a falar"]
-  FJ --> AV2["Aviso ao Jean: quer fechar"]
+  FJ --> AV2["Aviso ao Jean: quer fechar, com de quem é e a frase da pessoa (DEC-316)"]
   FE -->|"não"| EST{"Missão em andamento?"}
   EST -->|"não"| FORA
   EST -->|"sim"| SIL{"Chegou outro pedaço do contato no silêncio de 40 a 63 segundos?"}
