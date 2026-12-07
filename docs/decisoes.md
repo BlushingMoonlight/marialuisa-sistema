@@ -4,7 +4,19 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-313**.
+Próximo número livre: **DEC-314**.
+
+## DEC-313 — As chaves do RXSync entram na API da Maria
+
+07/12/2026. Passada pelo orquestrador. **Completa a DEC-256 e a DEC-261.**
+
+- **O que faltava:** o RXSync nunca teve chave na `ml.marcas_chaves`, então nada dele chegava à Maria (o lead novo, o
+  chat do site, os avisos das clínicas) e a `rx_chat_estado` do RXSync respondia que ela não atende.
+- **O que entrou (`sql/112`):** o SHA-256 de duas chaves novas do RXSync, uma só para `eventos` e outra só para
+  `conhecimento`, separadas como a seção 8.2 do plano pede. O Jean gerou as chaves no Bitwarden e calculou o SHA-256
+  no terminal do Postgres; a chave nunca passou por conversa, PR ou repositório.
+- **Do lado do RXSync:** o Jean grava a `maria_url` e a `maria_eventos_chave` na `config_segredos` e os segredos
+  `MARIA_URL` e `MARIA_CHAVE_CONHECIMENTO` no GitHub do `rxsync-sistema` (o detalhe; a lista é a saas-standards#2).
 
 ## DEC-312 — O chat do site do RXSync é pedido do titular: ela responde, e não procura a pessoa
 
