@@ -38,13 +38,26 @@ const EXEMPLOS = [
   ['Certo, sem notícia dele. Pode apagar as velas. Os planos da clínica não são o que eu tô procurando.',
    'Certo, sem notícia dele. Pode apagar as velas. Os planos da clínica nao são o que eu tô procurando'],
   ['Olá! Tudo bem? Meu nome é Maria Luísa e estou entrando em contato para solicitar um orçamento referente aos serviços de marcenaria oferecidos pela sua empresa. O projeto tem três ambientes, cozinha, área de serviço e lavabo, e gostaria de saber se vocês fazem visita técnica no momento.',
-   'Oi! Tudo bem? Meu nome é Maria Luísa e tô falando com você pra pedir um orçamento sobre os serviços de marcenaria oferecidos pela sua empresa\n\no projeto tem três ambientes, cozinha, área de serviço e lavabo e queria saber se vocês fazem visita técnica agora'],
+   'Oi! Tudo bem? Meu nome é Maria e tô falando com você pra pedir um orçamento sobre os serviços de marcenaria oferecidos pela sua empresa\n\no projeto tem três ambientes, cozinha, área de serviço e lavabo e queria saber se vocês fazem visita técnica agora'],
   ['Agradeço imensamente pelo retorno! Fico no aguardo do orçamento.', 'Obrigada pelo retorno! Fico no aguardo do orçamento'],
   ['Entendido. Para confirmar, o prazo é de 30 dias, o valor é R$ 12.000 e o pagamento é em 3 vezes. Está correto?',
    'entendi. Pra confirmar, o prazo é de 30 dias, o valor é R$ 12.000 e o pagamento é em 3 vezes. Tá correto?'],
   ['Infelizmente, não será possível comparecer à visita técnica agendada. Poderíamos, por gentileza, reagendar para outra data?',
    'Infelizmente, não vai dar pra ir à visita técnica agendada. A gente pode, por favor, reagendar pra outra data?'],
 ];
+caso('para fora, um nome só e a marca no feminino (DEC-314)', () => {
+  assert.equal(acabar('Aqui é a Maria Luísa, do RXSync, e o RXSync atende pelo WhatsApp.', { formal: true }),
+    'Aqui é a Maria, da RXSync, e a RXSync atende pelo WhatsApp');
+  assert.equal(acabar('O RXSync é da clínica? Quem fala pelo RXSync e no RXSync é a Maria Luiza. Mando ao RXSync e num AVX.', { formal: true, quebrar: false }),
+    'A RXSync é da clínica? Quem fala pela RXSync e na RXSync é a Maria. Mando à RXSync e numa AVX');
+  // O produto da AVX fica no masculino; o nome de uma contato "Maria Luísa" não muda; "pro", "deste" e "Num".
+  assert.equal(acabar('Na AVX, o AVX-Touchpad e o AVX-IP vêm no AVX-Pro-Server, pelo AVX-Socket.', { formal: true, quebrar: false }),
+    'Na AVX, o AVX-Touchpad e o AVX-IP vêm no AVX-Pro-Server, pelo AVX-Socket');
+  assert.equal(acabar('Oi, Maria Luísa! Sou a Maria Luísa, do RXSync.', { formal: true, quebrar: false }), 'Oi, Maria Luísa! Sou a Maria, da RXSync');
+  assert.equal(acabar('Mando pro RXSync o pedido deste RXSync. Num AVX.', { formal: true, quebrar: false }), 'Mando pra RXSync o pedido desta RXSync. Numa AVX');
+  // O endereço e o que está entre aspas ficam como vieram.
+  assert.equal(acabar('Veja em https://exemplo.com.br/do RXSync e "o RXSync"', { formal: true }), 'Veja em https://exemplo.com.br/do RXSync e "o RXSync"');
+});
 caso('os 5 exemplos de antes e depois', () => {
   for (const [antes, depois] of EXEMPLOS) assert.equal(acabar(antes), depois);
 });

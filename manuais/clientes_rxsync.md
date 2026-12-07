@@ -1,7 +1,7 @@
-# Manual: as clínicas clientes do RXSync
+# Manual: as clínicas clientes da RXSync
 
-O manual que a IA das conversas lê quando fala com o dono de uma clínica que já é cliente do RXSync (o papel 2, seção
-7.7 do plano `docs/planos/maria-funcionaria.md`, DEC-266), junto com o de negócio do RXSync e o arquivo oficial de
+O manual que a IA das conversas lê quando fala com o dono de uma clínica que já é cliente da RXSync (o papel 2, seção
+7.7 do plano `docs/planos/maria-funcionaria.md`, DEC-266), junto com o de negócio da RXSync e o arquivo oficial de
 conhecimento da marca. Publicado como `clientes_rxsync`. Para quem mantém o arquivo e para o revisor. Muda só por PR
 (DEC-006). Cada caso só sai com o touch point dele e o `rxsync.conhecimento` ligados; até lá, nada sai.
 
@@ -47,7 +47,7 @@ fale de valor, juros, prazo nem suspensão.
 
 ## O que o arquivo oficial precisa ter
 
-A seção `### cobranca-atrasada` do conhecimento do RXSync, com a linha `- risco: alto`, a linha `- link:` com o
+A seção `### cobranca-atrasada` do conhecimento da RXSync, com a linha `- risco: alto`, a linha `- link:` com o
 endereço oficial de pagamento e a linha `- texto:` com o `{{link}}` (e, se quiser, `{{dias}}`); o link do evento tem
 de ser do mesmo endereço da linha `- link:`. Sem isso, a cobrança não sai e o Jean é avisado. O texto passa pela
 conferência de saída: escrito como um lembrete gentil, sem pressão.
