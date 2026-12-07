@@ -15,39 +15,39 @@ const pedido = (papel, extra) => new Function('$', no('Montar o pedido').paramet
 caso('a primeira resposta depois do fim: curta, no assunto, sem perguntar nem negociar', () => {
   for (const papel of ['orcamento', 'prospeccao']) {
     const p = pedido(papel, { depois_da_missao: true, ja_respondeu_depois: false });
-    assert.match(p.regras, /A MISSÃO COM ESTE CONTATO ACABOU \(DEC-178\): a regra daqui vale acima do manual/);
-    assert.match(p.regras, /Responda uma vez, curto e natural, dentro do assunto da missão/);
-    assert.match(p.regras, /por enquanto a gente segurou a compra, se precisar eu volto a falar contigo/);
+    assert.match(p.regras_da_conversa, /A MISSÃO COM ESTE CONTATO ACABOU \(DEC-178\): a regra daqui vale acima do manual/);
+    assert.match(p.regras_da_conversa, /Responda uma vez, curto e natural, dentro do assunto da missão/);
+    assert.match(p.regras_da_conversa, /por enquanto a gente segurou a compra, se precisar eu volto a falar contigo/);
     // Na prospecção, para fora, a equipe (DEC-319); no orçamento, o Jean (DEC-032).
-    assert.match(p.regras, papel === 'orcamento' ? /diga que passa para o Jean, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/
+    assert.match(p.regras_da_conversa, papel === 'orcamento' ? /diga que passa para o Jean, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/
       : /diga que passa para a equipe, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/);
-    assert.match(p.regras, /Não pergunte nada, não negocie, não peça preço, desconto nem prazo, não diga para que era o pedido, não anote recado/);
+    assert.match(p.regras_da_conversa, /Não pergunte nada, não negocie, não peça preço, desconto nem prazo, não diga para que era o pedido, não anote recado/);
     assert.match(p.pedido, /Tarefa: a missão com este contato acabou, e ele voltou a escrever/);
-    // A regra do fim vem depois das do papel (vale acima delas).
-    assert.ok(p.regras.indexOf('A MISSÃO COM ESTE CONTATO ACABOU') > p.regras.indexOf('Responda só com o JSON pedido'));
+    // A regra do fim vem depois das do papel (vale acima delas), nas regras desta conversa (DEC-330).
+    assert.ok(p.regras_da_conversa.startsWith('A MISSÃO COM ESTE CONTATO ACABOU') && p.regras.includes('Responda só com o JSON pedido') && !p.regras.includes('DEC-178'));
   }
 });
 caso('depois da resposta: a cortesia vazia, o novo só passa ao Jean', () => {
   const p = pedido('orcamento', { depois_da_missao: true, ja_respondeu_depois: true });
-  assert.match(p.regras, /Você já respondeu depois do fim \(ou já mandou o agradecimento do encerramento\)\. Se a mensagem for só cortesia .* deixe a resposta vazia/);
-  assert.match(p.regras, /uma foto ou print de orçamento\), diga numa frase curta que passa para o Jean/);
-  assert.match(p.regras, /diga numa frase curta que passa para o Jean, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/);
-  assert.doesNotMatch(p.regras, /Responda uma vez, curto e natural/);
+  assert.match(p.regras_da_conversa, /Você já respondeu depois do fim \(ou já mandou o agradecimento do encerramento\)\. Se a mensagem for só cortesia .* deixe a resposta vazia/);
+  assert.match(p.regras_da_conversa, /uma foto ou print de orçamento\), diga numa frase curta que passa para o Jean/);
+  assert.match(p.regras_da_conversa, /diga numa frase curta que passa para o Jean, sem negociar e sem prometer prazo, e marque o estado precisa_do_jean/);
+  assert.doesNotMatch(p.regras_da_conversa, /Responda uma vez, curto e natural/);
   const pr = pedido('prospeccao', { depois_da_missao: true, ja_respondeu_depois: true });
-  assert.match(pr.regras, /diga numa frase curta que passa para a equipe, sem negociar/);
+  assert.match(pr.regras_da_conversa, /diga numa frase curta que passa para a equipe, sem negociar/);
   assert.match(pr.regras, /Para fora, a equipe \(DEC-319\)/);
   assert.doesNotMatch(p.regras, /Para fora, a equipe \(DEC-319\)/);
 });
 caso('quem saiu como "não atende" de uma missão que seguiu: a frase própria', () => {
   const p = pedido('orcamento', { depois_da_missao: true, ja_respondeu_depois: false, missao_encerrada: false });
-  assert.match(p.regras, /A CONVERSA DA MISSÃO COM ESTE CONTATO ACABOU \(DEC-178\): ele saiu da missão/);
-  assert.match(p.regras, /a gente seguiu com outra opção/);
-  assert.doesNotMatch(p.regras, /segurou a compra/);
+  assert.match(p.regras_da_conversa, /A CONVERSA DA MISSÃO COM ESTE CONTATO ACABOU \(DEC-178\): ele saiu da missão/);
+  assert.match(p.regras_da_conversa, /a gente seguiu com outra opção/);
+  assert.doesNotMatch(p.regras_da_conversa, /segurou a compra/);
 });
 caso('sem a marca, nada muda', () => {
   for (const papel of ['orcamento', 'prospeccao', 'secretaria']) {
     const p = pedido(papel, {});
-    assert.doesNotMatch(p.regras, /DEC-178/);
+    assert.doesNotMatch(p.regras + p.regras_da_conversa, /DEC-178/);
     assert.match(p.pedido, /Tarefa: responder à última mensagem do contato/);
   }
 });

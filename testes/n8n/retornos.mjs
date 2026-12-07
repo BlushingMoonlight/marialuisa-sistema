@@ -36,17 +36,19 @@ caso('o 21 recebe a relação e lê o contexto do retorno', () => {
 });
 caso('o pedido do retorno: a regra acima do manual, sem foto, sem a mensagem, e a relação junto', () => {
   const p = pedido('retorno', { relacao_id: 5, retorno: { numero: 1, ultimo: false, motivo: 'sumiu' } }, { relacao_id: '5' });
-  assert.match(p.regras, /UM RETORNO \(DEC-182\): a pessoa conversou com você antes e parou de responder/);
-  assert.match(p.regras, /sem cobrar a resposta, sem "só passando para lembrar"/);
-  assert.match(p.regras, /Nunca diga que é um retorno automático/);
+  // A regra do retorno vai nas regras desta conversa, depois do ponto de cache (DEC-330).
+  assert.match(p.regras_da_conversa, /UM RETORNO \(DEC-182\): a pessoa conversou com você antes e parou de responder/);
+  assert.match(p.regras_da_conversa, /sem cobrar a resposta, sem "só passando para lembrar"/);
+  assert.match(p.regras_da_conversa, /Nunca diga que é um retorno automático/);
+  assert.doesNotMatch(p.regras, /UM RETORNO/);
   assert.match(p.pedido, /Tarefa: um retorno a quem parou de responder \(o 1º\)/);
   assert.equal(p.imagens, '[]'); assert.equal(p.mensagem_id, ''); assert.equal(p.relacao_id, '5'); assert.equal(p.modo, 'retorno');
-  assert.ok(p.regras.indexOf('UM RETORNO') > p.regras.indexOf('Responda só com o JSON pedido'));
+  assert.match(p.regras, /Responda só com o JSON pedido/);
 });
 caso('o retorno da proposta pergunta se viu, sem negociar; o do "agora não", na data; o último fecha sem pressão', () => {
-  assert.match(pedido('retorno', { retorno: { numero: 1, motivo: 'proposta' } }).regras, /se a pessoa conseguiu ver e se ficou alguma dúvida, sem negociar/);
-  assert.match(pedido('retorno', { retorno: { numero: 1, motivo: 'agora_nao' } }).regras, /a data chegou/);
-  const u = pedido('retorno', { retorno: { numero: 2, ultimo: true, motivo: 'sumiu' } }).regras;
+  assert.match(pedido('retorno', { retorno: { numero: 1, motivo: 'proposta' } }).regras_da_conversa, /se a pessoa conseguiu ver e se ficou alguma dúvida, sem negociar/);
+  assert.match(pedido('retorno', { retorno: { numero: 1, motivo: 'agora_nao' } }).regras_da_conversa, /a data chegou/);
+  const u = pedido('retorno', { retorno: { numero: 2, ultimo: true, motivo: 'sumiu' } }).regras_da_conversa;
   assert.match(u, /É o último retorno: feche sem pressão/); assert.match(u, /Não diga que é o último/);
 });
 caso('o 21 grava o retorno pela ml.gravar_retorno, e com compromisso nada sai', () => {
@@ -57,13 +59,13 @@ caso('o 21 grava o retorno pela ml.gravar_retorno, e com compromisso nada sai', 
 });
 caso('fora do retorno, nada muda: a foto e a mensagem continuam', () => {
   const p = pedido('nova', {});
-  assert.doesNotMatch(p.regras, /UM RETORNO|DEC-184/);
+  assert.doesNotMatch(p.regras + p.regras_da_conversa, /UM RETORNO|DEC-184/);
   assert.equal(JSON.parse(p.imagens).length, 1); assert.equal(p.mensagem_id, '9'); assert.equal(p.relacao_id, '');
 });
 caso('o acompanhamento depois da missão conversa como na prospecção, sem a regra do fim da missão', () => {
   const p = pedido('nova', { acompanhamento: true, depois_da_missao: false });
-  assert.match(p.regras, /continua acompanhando a conversa \(DEC-184\)/);
-  assert.doesNotMatch(p.regras, /A MISSÃO COM ESTE CONTATO ACABOU/);
+  assert.match(p.regras_da_conversa, /continua acompanhando a conversa \(DEC-184\)/);
+  assert.doesNotMatch(p.regras + p.regras_da_conversa, /A MISSÃO COM ESTE CONTATO ACABOU/);
 });
 caso('o "agora não" na prospecção, com a data no prazo', () => {
   const p = pedido('nova', {});

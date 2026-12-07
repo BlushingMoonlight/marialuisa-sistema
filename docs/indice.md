@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (318)
+## Decisões (319)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-330 | Cache de prompt de verdade: o fixo antes do ponto e a escrita cobrada certo | sql/123; trava 62; workflow 06, 21, 24, 71, 76, 80 |
 | DEC-329 | O CLAUDE.md enxuto, o revisor pelo risco e o ensaio só dos casos afetados | — |
 | DEC-328 | O índice das decisões e das travas: as sessões leem o índice e buscam o trecho | — |
 | DEC-327 | Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele | sql/122; trava 107 |
@@ -393,7 +394,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas; o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar | n8n, banco |
 | 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela; fora do "bora trabalhar", o briefing e o lote de hoje | banco, n8n |
 | 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma | banco, n8n |
-| 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês | banco, n8n |
+| 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês; a escrita no cache de prompt entra à parte, a 1,25x a (…) | banco, n8n |
 | 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado. O modelo de cada papel fica na (…) | n8n, banco |
 | 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é (…) | n8n, banco, Git |
 | 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada (…) | banco, n8n |

@@ -3,6 +3,7 @@
 // enviado em `enviados`, e nada sai da máquina. Com ENSAIO_IA=openai (e a OPENAI_API_KEY), só o pedido de conversa à
 // OpenAI vai à OpenAI de verdade (o ensaio com os modelos reais); o resto continua falso.
 // Os números, nomes e endereços aqui são inventados.
+import fs from 'node:fs';
 
 // Um objeto mínimo que cabe no esquema (o texto vazio, o falso, o zero, a lista vazia, o primeiro do enum).
 export function minimoDoEsquema(e) {
@@ -19,6 +20,21 @@ export function minimoDoEsquema(e) {
     case 'null': return null;
     default: return null;
   }
+}
+
+// A medida do cache (scripts/medir_cache.mjs): com ENSAIO_PEDIDOS=<arquivo>, cada pedido à IA entra numa linha JSON, com
+// o system inteiro em blocos (e o ponto de cache de cada um), o modelo, o esquema e quem chamou. Só dados inventados.
+function gravarPedido(p, corpo, lote) {
+  const arq = process.env.ENSAIO_PEDIDOS;
+  if (!arq) return;
+  const c = corpo || {};
+  const anthropic = /anthropic\.com/.test(p.url) || lote;
+  const linha = anthropic
+    ? { empresa: 'anthropic', modelo: c.model, system: typeof c.system === 'string' ? [{ type: 'text', text: c.system }] : (c.system || []),
+        esquema: ((c.output_config || {}).format || {}).schema || null }
+    : { empresa: 'openai', modelo: c.model, system: [{ type: 'text', text: String(((c.messages || []).find(m => m.role === 'system') || {}).content || '') }],
+        esquema: ((c.response_format || {}).json_schema || {}).schema || null };
+  fs.appendFileSync(arq, JSON.stringify({ ...linha, workflow: p.workflow || '', chamador: p.chamador || '', papel: p.papel || '', batch: !!lote }) + '\n');
 }
 
 // O que a IA recebeu, num formato só: o texto das instruções, o pedido e o esquema.
@@ -121,6 +137,7 @@ export function servicosFalsos(opcoes = {}) {
         for (const req of ((p.corpo || {}).requests || [])) {
           const ped = pedidoDaIA({ url: 'https://api.anthropic.com/v1/messages', corpo: req.params });
           ped.batch = true;
+          gravarPedido(p, req.params, true);
           enviados.ia.push(ped);
           const resp = { ...(minimoDoEsquema(ped.esquema) || {}), ...((o.ia && o.ia(ped)) || {}) };
           ped.resposta = resp; ped.foraDoEsquema = conferirEsquema(resp, ped.esquema);
@@ -136,6 +153,7 @@ export function servicosFalsos(opcoes = {}) {
     if (h === 'api.anthropic.com' || (h === 'api.openai.com' && /chat\/completions/.test(url.pathname))) {
       const ped = pedidoDaIA(p);
       enviados.ia.push(ped);
+      gravarPedido(p, p.corpo, false);
       if (ped.empresa === 'anthropic' && o.claude === 'sem_credito') return { status: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } } };
       if (ped.empresa === 'anthropic' && o.claude === 'fora') return { status: 529, body: { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } } };
       const rf = ((p.corpo || {}).response_format || {}).json_schema || {};

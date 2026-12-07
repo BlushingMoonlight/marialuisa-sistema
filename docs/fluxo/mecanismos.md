@@ -177,7 +177,9 @@ flowchart TD
   arquivo. Tudo isso é a trava 57.
 - **Como fica no servidor:** a tabela `ml.materiais` (`sql/059`); o 20 passa o arquivo do Jean ao 17, que guarda
   (`ml.guardar_material`) e tira (`ml.pedir_tirar_material`, com o pode); o 21 recebe a lista do que cabe
-  (`ml.materiais_da_conversa`) e põe o material marcado na fila (`ml.enfileirar_material`); o 22 manda pelo
+  (`ml.materiais_da_conversa`), mostra a lista à IA nas regras desta conversa (no esquema, o material é só um
+  texto, sem a lista, para o pedido ficar igual entre as pessoas e caber no cache, DEC-330) e põe o material marcado na
+  fila (`ml.enfileirar_material`, que só aceita um número da lista daquela pessoa); o 22 manda pelo
   `sendMedia`. O negócio da conversa é o da prospecção ou, na secretária, o do
   interesse que a pessoa mostrou (AVX ou RXSync); no orçamento e sem negócio, nada cabe.
 
