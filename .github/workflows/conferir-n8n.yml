@@ -215,3 +215,5 @@ jobs:
         run: node testes/n8n/melhorias.mjs
       - name: A citação na leitura pelo WhatsApp do Jean, só da conversa daquele contato (DEC-317)
         run: node testes/n8n/citacao.mjs
+      - name: A conversa recente com o Jean no 17, sem texto de terceiro nos comandos (DEC-318)
+        run: node testes/n8n/memoria.mjs

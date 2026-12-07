@@ -4,7 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-318**.
+Próximo número livre: **DEC-319**.
+
+## DEC-318 — Pelo WhatsApp do Jean, ela lembra a conversa recente e lê a resposta curta como resposta
+
+07/12/2026. Pedido do Jean, pelo orquestrador, depois de um erro em produção. **Completa a DEC-095 e a DEC-165.** No
+`sql/117`, no workflow 17 e na trava 100.
+
+**O caso.** Depois de "a [contato] falou isso?", ela respondeu que não conseguia confirmar; e, ao "Pode encerrar" (a
+resposta à pergunta do aviso da missão parada, "Encerro?"), perguntou qual missão. O 17 tratava cada mensagem sozinha:
+guardava só se a última mensagem dela tinha sido um "Pode?" (DEC-154), sem o texto nem o assunto.
+
+**A regra.**
+
+- O 17 guarda as últimas mensagens entre os dois (`ml.conversa_jean`: 48 horas, até 40; a de quem foi esquecido sai) e,
+  antes de entender a mensagem nova, lê as últimas 12, com os avisos do 30 pelo WhatsApp (`ml.lembrar_do_jean`).
+- A IA dos comandos lê a mensagem dele junto com essa conversa: a resposta curta responde ou continua a última coisa que
+  ela disse ou perguntou. Só pergunta qual se a conversa não deixar claro.
+- Nessa IA, que pode virar comando, vão o texto do Jean e o que ela mesma respondeu; a leitura, a pesquisa, o CRM, o
+  "Pode?", o resultado e os avisos vão só pelo tipo, o contato e a missão, porque podem ter texto de terceiro (trava
+  23). O banco decide isso (`ml.conversa_com_jean`), e o 17 confere de novo. O aviso diz o que ela perguntou pelo evento
+  ("perguntei se encerro a missão 2").
+- A IA da leitura, que nunca vira comando, recebe a conversa inteira, marcada como texto que pode ser de terceiro, no
+  pedido: o "falou isso?" é conferido contra o registro da conversa (a citação continua pela DEC-317).
+- **As travas do 17 ficam.** A conversa recente nunca vira comando sozinha: a ordem é só a mensagem dele agora, e o que
+  envia ou muda alguma coisa (encerrar, retomar, recado...) continua esperando o "pode" (DEC-097, DEC-154; o sim forte
+  da DEC-171 no esquecer). O "pode encerrar" não é o sim: vai à IA, que monta o encerrar, e ela pede o "pode".
+
+**O que não muda.** A `ml.ultima_ao_jean` e o sim fraco (DEC-154, DEC-155) continuam como estão. As mensagens guardadas
+são do Jean e dela ao Jean; a de uma leitura pode ter texto de contato e fica no máximo 48 horas.
 
 ## DEC-317 — Pelo WhatsApp do Jean, a citação só da conversa daquele contato, lida na hora
 

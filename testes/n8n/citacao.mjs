@@ -48,7 +48,7 @@ caso('o 17: o registro leva o nome e o final do banco, e a regra de citar só de
   assert.match(l.pedido, /"nome":"Fulana Inventada","final_numero":"6655"/);
   assert.match(l.regras, /entre aspas as palavras exatas dela e diga de quem são, com o nome e o final do número/);
   assert.ok(!l.regras.includes('Fulana'), 'o nome de terceiro foi nas instruções');
-  assert.deepEqual(l.conferir, { ok: true, nome: 'Fulana Inventada', final: '6655', textos: conversaFulana.mensagens.map(m => m.texto) });
+  assert.deepEqual(l.conferir, { ok: true, contato_id: '37', nome: 'Fulana Inventada', final: '6655', textos: conversaFulana.mensagens.map(m => m.texto) });
 });
 caso('o caso de produção: a frase de outro contato nunca sai como se fosse da pessoa perguntada', () => {
   const c = montar({ achado: { ok: true, contato_id: 37, nome: 'Fulana Inventada', final: '6655' }, conversa: conversaFulana, estado }).conferir;
