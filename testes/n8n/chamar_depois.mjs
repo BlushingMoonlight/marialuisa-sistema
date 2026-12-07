@@ -1,0 +1,40 @@
+// Teste: quem só pediu a resposta e pede para ser chamado depois (DEC-327, trava 107). No 21, a IA marca o chamar_em só
+// na prospecção (a missão permanente das marcas também é de prospecção), com a regra de só preencher quando a própria
+// pessoa pede; a "Gravar a resposta" manda o chamar_em como o $35 e chama a ml.anotar_retorno_pedido só com a resposta
+// gravada. O servidor confere a frase e o "só responder" (testes/banco/125).
+// Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/chamar_depois.mjs
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
+const no = (w, nome) => w.nodes.find(x => x.name === nome);
+const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], isExecuted: o !== undefined });
+let n = 0;
+const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
+const w21 = ler('21 - Conversas - Responder');
+const montar = c => new Function('$', '$input', no(w21, 'Montar o pedido').parameters.jsCode)(
+  x => ({ 'Receber o pedido': mk({ modo: '' }), 'Ler o contexto': mk({ c, materiais: [] }), 'Ler a supervisão': mk({ s: {} }) }[x]
+    || { isExecuted: false, first: () => ({ json: {} }), all: () => [] }), mk({}))[0].json;
+
+caso('na prospecção, a IA marca o chamar_em, só quando a própria pessoa pede', () => {
+  const r = montar({ papel: 'prospeccao', briefing: {}, contato: {}, conversa: [], manual: 'M', contato_id: 1 });
+  const e = JSON.parse(r.esquema);
+  assert.deepEqual(e.properties.chamar_em, { type: 'string' });
+  assert.ok(e.required.includes('chamar_em'));
+  assert.match(r.regras, /chamar_em \(DEC-327\): só quando a própria pessoa pede/);
+  assert.match(r.regras, /Nunca preencha por conta própria: o servidor confere a frase dela/);
+});
+caso('no orçamento, sem o chamar_em', () => {
+  const r = montar({ papel: 'orcamento', briefing: {}, contato: {}, conversa: [], manual: 'M', contato_id: 1 });
+  assert.equal(JSON.parse(r.esquema).properties.chamar_em, undefined);
+});
+caso('a "Gravar a resposta" anota o pedido com o $35, só com a resposta gravada', () => {
+  const g = no(w21, 'Gravar a resposta').parameters;
+  assert.match(g.query, /LATERAL \(SELECT CASE WHEN \(g\.g->>'ok'\)::boolean AND \$35 <> '' THEN ml\.anotar_retorno_pedido\(NULLIF\(\$1, ''\)::bigint, \$2::bigint, \$35\) END AS ped\) ped2;$/);
+  const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
+  const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }),
+    { r: { resposta: 'Combinado, te chamo amanhã', estado: 'interessado', chamar_em: '2026-12-25T15:00' } });
+  assert.equal(v.length, 35);
+  assert.equal(v[34], '2026-12-25T15:00');
+  const vazio = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }), { r: { resposta: 'oi' } });
+  assert.equal(vazio[34], '');
+});
+console.log(`\n${n} casos certos.`);

@@ -418,7 +418,8 @@ Maria (`sql/094`, construído e desligado até o Jean ligar o `rxsync.chat`):
   contato fica só para responder: ela responde ao pedido e à conversa que a pessoa continuar, mas nada sai a esse número
   na marca por iniciativa dela (a prospecção, a mensagem pedida, a retomada, o retorno), e a entrada seguinte do site
   não abre a vez dela. A iniciativa volta quando a própria pessoa marca a caixa do WhatsApp num formulário do site,
-  conclui o cadastro ou vira cliente; o pedido feito só pela conversa é a Q-141. O evento antigo, sem a base legal,
+  conclui o cadastro ou vira cliente; o pedido feito na conversa para ser chamado depois solta só aquele retorno (DEC-327,
+  seção 3.19). O evento antigo, sem a base legal,
   segue como antes;
 
 - o 93 abre a vez do chat já ativa, uma vez só, até 1 dia depois da pergunta, com a dúvida guardada só nela; a outra
@@ -1058,6 +1059,45 @@ flowchart TD
   espera o "pode" dele (trava 29). Para segurar na hora, o caminho é a "Segurar a conversa".
 - **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude). A releitura
   não pede nada a ele.
+
+### 3.19 Quem só pediu a resposta e pede para ser chamado depois (DEC-327)
+
+Quem chega pelo chat do site sem a caixa fica só para responder (DEC-312, trava 95). Se, na conversa, a própria pessoa
+pede para ser chamada depois ("pode me chamar amanhã às 15h"), esse pedido vale como pedido do titular para aquele
+retorno: um só, na hora pedida. O contato continua só para responder para o resto.
+
+```mermaid
+flowchart TD
+    A["A pessoa que só pediu a resposta escreve:<br/>pode me chamar amanhã às 15h"] --> B["O 21 responde e marca o dia e a hora pedidos"]
+    B --> C{"A frase dela pede para ser chamada?<br/>(o servidor confere; a IA sozinha não solta)"}
+    C -->|não| X["Nada é anotado"]
+    C -->|sim| D{"De daqui a 5 minutos até 5 meses?"}
+    D -->|não| X
+    D -->|sim| E["Um pedido anotado, na hora pedida<br/>(sem hora, às 10h); o novo troca o antigo"]
+    E --> F["O acompanhamento vence na hora pedida"]
+    F --> G["O 61, na janela (fora dela, na próxima abertura):<br/>o 21 escreve o retorno"]
+    G --> H["O retorno leva o pedido"]
+    H --> I["A fila: só o retorno ligado ao pedido passa"]
+    I --> J["O pedido acaba; o contato continua só para responder"]
+```
+
+| Passo | Entra | Sai | Lê | Grava |
+|---|---|---|---|---|
+| Marcar | a resposta do 21, com o `chamar_em` (AAAA-MM-DD ou AAAA-MM-DDTHH:MM) | o pedido, ou a recusa (`nao_e_so_responder`, `sem_o_pedido_na_frase`, `data_invalida`, `fora_do_prazo`) | o contato só para responder na marca; a mensagem respondida e as dela da meia hora antes (`ml.pede_para_chamar`) | o pedido em `ml.retornos_pedidos`, o anterior cancelado; o "agora não" volta no dia pedido; o retorno do acompanhamento na hora pedida (`ml.anotar_retorno_pedido`) |
+| A vez do retorno | a rodada do 61 | o retorno, só com o pedido vencido | o pedido aberto (`ml.retorno_pedido_aberto`), a janela e as travas de sempre | nada (`ml.retornos_a_fazer`, `ml.retorno_vale`) |
+| Escrever | o texto do 21 no modo retorno | o retorno na fila | o pedido vencido | o retorno marcado e o pedido com o retorno (`ml.gravar_retorno`); vazio, o pedido acaba |
+| Sair | o retorno na fila | sai ou é descartado (`so_responder`) | o pedido ligado a ele, não cancelado | o envio, pela fila de sempre (`ml.liberar_envio`) |
+
+- **Só a própria pessoa solta:** o pedido é dela, com as palavras dela ("me chama", "me liga", "fala comigo", "volta a
+  falar"), sem o "não" na frente ("não precisa me chamar" não pede). A marca da IA sem a frase não solta nada.
+- **Um retorno, na hora pedida:** sem hora, às 10h do dia pedido (como a volta do "agora não", DEC-189); fora da janela
+  da missão ou do horário do contato, na próxima abertura; o pedido vale até 7 dias depois da hora pedida, e acaba se a
+  pessoa voltar a escrever depois dela (a conversa já voltou por ela) ou se a IA achar melhor não escrever. Se o
+  retorno ficar velho na fila (20 horas), ele cai e o pedido volta a valer até os 7 dias.
+- **O resto continua só para responder:** a retomada, as boas-vindas, os outros retornos da cadência, a mensagem pedida
+  pelo negócio e a prospecção não saem. Sem pedido, o retorno de quem só pediu a resposta nem é escrito.
+- **Quem não é só para responder** segue como antes: o "agora não" com a data (DEC-189) e a cadência de sempre.
+- **Mensagens do Jean:** nenhuma.
 
 ## Mensagens do Jean
 

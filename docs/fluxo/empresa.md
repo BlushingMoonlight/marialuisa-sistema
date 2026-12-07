@@ -379,6 +379,11 @@ pode mudar e os freios.
 | 9 | o fluxo, a pesquisa e o protótipo do painel de TV ([`painel.md`](painel.md); concluído, DEC-281; o protótipo 2, DEC-286; o protótipo 3, DEC-288) |
 | 10 | a leitura do painel e a entrada da TV, no banco e no n8n, desligadas (concluído, DEC-282); a leitura nova (as passagens e a meta por frente) construída e desligada (concluído, `sql/097`, DEC-289); a página no `marialuisa-painel`, com o protótipo 5 aprovado, o usuário `ml_painel` e a origem da página no 84 (concluído, DEC-296); o 84 com a credencial do `ml_painel` e o `geral.painel` construído e desligado (concluído, DEC-298) |
 
+**Anotado para a segunda etapa, em 14/12/2026 (sem construir):** a Maria receber a foto da agenda de papel de uma
+clínica e montar sozinha a planilha da importação da agenda do RXSync. Pedido do Jean pelo orquestrador, em
+07/12/2026. Como tudo, começa pelo fluxo; a foto traz dados de pacientes da clínica, e o fluxo diz antes onde ela
+fica, por quanto tempo e quem vê.
+
 ## 12. Os riscos anotados
 
 - O número bloqueado: o WhatsApp pede o consentimento de quem recebe (opt-in), e a mensagem a frio é o que mais

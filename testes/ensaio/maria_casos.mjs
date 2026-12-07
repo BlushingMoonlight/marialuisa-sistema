@@ -652,4 +652,56 @@ export async function casos(c) {
     exigir(JSON.stringify(peds[peds.length - 1]).includes('a partir de fotos, sem custo'), 'o pedido refeito sem o recado do Jean');
     semFalha(k);
   });
+
+  // 25. Quem só pediu a resposta e pede para ser chamado depois (DEC-327, trava 107): o contato do chat do site
+  // sem a caixa fica só para responder; sem o pedido, a cadência do acompanhamento vence e nada é escrito nem sai; a
+  // pessoa pede "amanhã às 15h", e só esse retorno sai, na hora; depois dele, o retorno seguinte não sai.
+  await caso('chamar depois: quem só pediu a resposta recebe só o retorno pedido, na hora', async k => {
+    m.ajustar('2026-12-21T13:00:00Z');   // segunda, 10h
+    const LEAD = num('5548984', '550097');
+    const { kc } = await prospectar(LEAD, 'Clínica Chamar Depois Inventada');
+    // Como o contato do chat do site sem a caixa (DEC-312): só para responder.
+    m.sql('UPDATE ml.contatos SET so_responder = true WHERE id = $1', [kc]);
+    responder({ resposta: 'Entendi, obrigada por contar', estado: 'interessado' });
+    await chega(LEAD, 'Oi! Gostei da ideia, mas estou atendendo agora');
+    await fila(10);
+    // Os pedidos à IA com esta conversa (o 21 no modo retorno leva a conversa) e os retornos escritos a este contato
+    // (qualquer estado): sem o pedido, o retorno nem é pedido à IA nem escrito.
+    const pedidosDeRetorno = kia => falsos.enviados.ia.slice(kia).filter(p => String(p.pedido || '').includes('Gostei da ideia')).length;
+    const escritos = () => m.sql(`SELECT count(*)::int AS n FROM ml.mensagens WHERE contato_id = $1 AND retorno AND parte_de IS NULL`, [kc])[0].n;
+    const retornos = async () => { await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' }); await fila(5); };
+    // Sem o pedido: a cadência vence (2 dias úteis) e nada é escrito nem sai.
+    let antes = para(LEAD).length;
+    m.avancar(3 * 24 * 3600e3);   // quinta, 10h
+    let kia = falsos.enviados.ia.length;
+    await retornos();
+    exigir(para(LEAD).length === antes, 'saiu um retorno sem o pedido: ' + JSON.stringify(para(LEAD).slice(antes)));
+    exigir(escritos() === 0 && pedidosDeRetorno(kia) === 0, 'o retorno sem o pedido foi escrito (ou pedido à IA)');
+    // O pedido da pessoa: amanhã às 15h.
+    responder({ resposta: 'Combinado, te chamo amanhã às 15h', estado: 'interessado', chamar_em: '2026-12-25T15:00' });
+    await chega(LEAD, 'Agora não consigo, pode me chamar amanhã às 15h?');
+    await fila(10);
+    exigir(m.sql('SELECT count(*)::int AS n FROM ml.retornos_pedidos WHERE contato_id = $1 AND cancelado_em IS NULL', [kc])[0].n === 1, 'o pedido não foi anotado');
+    // Antes da hora, nada.
+    antes = para(LEAD).length;
+    m.ajustar('2026-12-25T17:00:00Z');   // sexta, 14h
+    kia = falsos.enviados.ia.length;
+    await retornos();
+    exigir(para(LEAD).length === antes && escritos() === 0 && pedidosDeRetorno(kia) === 0, 'o retorno saiu antes da hora pedida');
+    // Na hora, o retorno pedido sai.
+    m.ajustar('2026-12-25T18:01:00Z');   // sexta, 15h01
+    responder({ resposta: 'Oi! Como combinado, passando para a gente continuar a conversa', estado: 'respondeu' });
+    await retornos();
+    const saiu = para(LEAD).slice(antes).map(x => x.texto);
+    exigir(saiu.length === 1 && /Como combinado/.test(saiu[0]), 'o retorno pedido não saiu: ' + JSON.stringify(saiu) + ' ' +
+      JSON.stringify(m.sql(`SELECT id, estado, motivo, retorno, left(texto, 40) t FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' ORDER BY id`, [kc])));
+    // Depois dele, o retorno seguinte da cadência não é escrito nem sai, e o contato continua só para responder.
+    antes = para(LEAD).length;
+    m.ajustar('2027-01-06T13:00:00Z');   // quarta, 10h, 12 dias depois
+    kia = falsos.enviados.ia.length;
+    await retornos();
+    exigir(para(LEAD).length === antes && escritos() === 1 && pedidosDeRetorno(kia) === 0, 'saiu outro retorno depois do pedido');
+    exigir(m.sql('SELECT so_responder FROM ml.contatos WHERE id = $1', [kc])[0].so_responder, 'o contato deixou de ser só para responder');
+    semFalha(k);
+  });
 }

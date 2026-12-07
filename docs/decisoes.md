@@ -4,7 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-327**.
+Próximo número livre: **DEC-328**.
+
+## DEC-327 — Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele
+
+07/12/2026. Pedido do Jean, pelo orquestrador (item 3 da mensagem das 13h50). **Responde a Q-141; completa a
+DEC-312.** No `sql/122`, na trava 107 e no fluxo ([`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.19).
+
+- **A regra:** quem chega pelo chat do site sem a caixa fica só para responder (DEC-312, trava 95). Se, na conversa, a
+  própria pessoa pede para ser chamada depois ("pode me chamar amanhã às 15h"), esse pedido explícito vale como pedido
+  do titular (LGPD, art. 7º, V) para aquele retorno: um só, na hora pedida. O contato continua só para responder para
+  o resto: a retomada, as boas-vindas, os outros retornos, a mensagem pedida pelo negócio e a prospecção não saem.
+- **A hora:** a que a pessoa disse; sem hora, às 10h do dia pedido (como a volta do "agora não", DEC-189); fora da
+  janela da missão ou do horário do contato, na próxima abertura. Vale de daqui a 5 minutos até 5 meses (os 6 meses da
+  DEC-181). O pedido vale até 7 dias depois da hora pedida e acaba se a pessoa voltar a escrever depois dela, se a IA
+  achar melhor não escrever ou se a pessoa pedir outra data (o novo troca o antigo).
+- **Quem marca:** o 21 devolve o `chamar_em` (o dia, ou o dia e a hora) só quando a própria pessoa pede; o servidor
+  confere que a frase dela pede (`ml.pede_para_chamar`: o verbo de chamar, ligar, procurar, escrever, retornar ou
+  contatar com o "me" ou o "nos" antes ou o "comigo" depois, como "pode me chamar" e "fala comigo"; ou o verbo de
+  chamar, ligar, falar, conversar, retornar ou voltar com a hora ou o dia depois, como "falamos amanhã"; sempre sem o
+  "não" na frente). "Me manda o link", "me fala o preço" e "quero conversar sobre valores" não pedem. A marca da IA sozinha não solta nada. O "agora não" com o pedido volta no
+  dia pedido.
+- **A trava (107), no banco:** o retorno de quem só pediu a resposta só vence e só é escrito com o pedido dele vencido
+  (`ml.retornos_a_fazer`, `ml.retorno_vale`); o retorno escrito leva o pedido, um por pedido (`ml.gravar_retorno`); e a
+  fila só deixa passar, a quem só pediu a resposta, o retorno ligado a um pedido válido dele (`ml.liberar_envio`). Sem
+  o pedido, o retorno nem é escrito (antes, era escrito e caía na saída, com a IA paga à toa).
+- Quem não é só para responder segue como antes. `sql/122`; teste `testes/banco/125_chamar_depois.sql` e o caso 25 do
+  ensaio da Maria.
 
 ## DEC-326 — O "pode" no meio da frase confirma; a negação, a dúvida e o adiar não
 
@@ -364,7 +390,7 @@ DEC-260.**
   pessoa marca depois a caixa do WhatsApp num formulário do site (a base passa a ser o consentimento), conclui o
   cadastro (a `ficha.concluida`, e as boas-vindas saem) ou vira cliente (a origem `cliente`, por um gatilho no contato:
   a cobrança e os casos da clínica saem, pela execução do contrato). O pedido feito só pela conversa ("pode me chamar
-  amanhã") ainda não solta: é a Q-141. O contato que já existia na marca antes do chat (um lead da prospecção, uma
+  amanhã") solta só aquele retorno (DEC-327). O contato que já existia na marca antes do chat (um lead da prospecção, uma
   ficha) continua com a base que tinha, e a prospecção dele, com a abertura que ainda não saiu, segue.
 - `sql/111`; teste `testes/banco/115_pedido_do_titular.sql`. O PR do RXSync que liga o chat (rxsync-sistema #397)
   entra depois deste.
