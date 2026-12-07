@@ -4,7 +4,36 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-317**.
+Próximo número livre: **DEC-318**.
+
+## DEC-317 — Pelo WhatsApp do Jean, a citação só da conversa daquele contato, lida na hora
+
+07/12/2026. Pedido do Jean, pelo orquestrador, depois de um erro em produção. **Completa a DEC-095.** No `sql/116`, no
+workflow 17 e na trava 99.
+
+**O caso.** O Jean perguntou de uma contato de uma prospecção, e a Maria citou, como se fosse dela, uma frase que a
+contato nunca escreveu (a frase não está na conversa dela). As execuções do 17 não ficam guardadas (ADR 0009) e ele
+não está no MCP, então a causa veio do código e do tamanho do estado: o 17 manda o estado à IA cortado em 30 mil
+letras, e o estado de produção passava de 80 mil; a missão da contato ficava depois do corte. A IA, sem ver a contato,
+escolheu o número interno de outra pessoa, e a leitura citou o que essa outra pessoa escreveu.
+
+**A regra.**
+
+- O "ler_conversa" leva a pessoa como o Jean disse (o nome ou o final do número). O banco acha o contato
+  (`ml.contato_da_leitura`): cada palavra do nome começa uma palavra do nome do contato, sem acento nem maiúscula; o
+  final, os 4 últimos dígitos. O número interno que a IA mandou só vale se for dessa pessoa; a mesma pessoa em duas
+  missões, a conversa mais recente; duas pessoas, ela pergunta qual; ninguém, ela diz que não achou. Quem foi esquecido
+  não volta. Pronome e palavra sem nome ("e ela?", "essa pessoa") não contam como nome: "ela" não acha a "Elaine".
+- A conversa lida é só a desse contato, pela mesma `ml.ler_conversa` da "Ler conversa", com o nome e o final no
+  registro. A IA da leitura só cita o que está ali, entre aspas, dizendo de quem é.
+- O código confere: cada trecho entre aspas na resposta tem de estar numa mensagem dessa conversa (sem acento,
+  maiúscula nem pontuação na comparação). Se um não estiver, a resposta inteira sai, e ela diz que não achou essas
+  palavras na conversa daquela pessoa. Com a citação certa, a resposta diz o nome e o final, se a IA não disse.
+- O estado que vai à IA cabe: as missões abertas primeiro, sem o roteiro; as encerradas só com o nome e os contatos; o
+  corte, se ainda faltar lugar, depois delas.
+
+**O que não muda.** A leitura continua só leitura, sem comando nem "pode"; o texto dos contatos continua marcado como de
+terceiro (trava 23). A leitura do CRM não passa pela conferência das aspas (não lê conversa).
 
 ## DEC-316 — O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa
 

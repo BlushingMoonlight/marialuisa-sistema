@@ -219,7 +219,13 @@ flowchart TD
   A resposta vai só para o chat dele, por caminho próprio (fora da fila, mesmo com o "parar tudo" ligado).
   **Ele também pergunta** como estão as missões e o que um contato respondeu ("e o Paulo?"): só leitura e sem o "pode",
   pelas mesmas leituras do 18; ela responde em primeira pessoa, só a partir do banco, e o texto dos contatos continua
-  marcado como de terceiro (DEC-095).
+  marcado como de terceiro (DEC-095). Para ler a conversa, o 17 manda a pessoa como ele disse (o nome ou o final do
+  número), e o banco acha o contato (`ml.contato_da_leitura`); o número interno que a IA tirou do estado só vale se for
+  dessa pessoa; com duas pessoas do mesmo nome, ela pergunta qual; sem ninguém, diz que não achou. A citação sai só do
+  texto da conversa daquele contato, lida na hora, entre aspas e com o nome e o final do número; um trecho entre aspas
+  que não está nessa conversa derruba a resposta inteira, e ela diz que não tem essas palavras. Ela nunca junta o que
+  pessoas diferentes disseram. O estado que vai à IA traz primeiro as missões abertas, para nenhuma ficar de fora
+  (DEC-317, trava 99).
   **Ele também pede pesquisas na internet** ("pesquisa na internet o horário do cartório"): o 17 chama o 08, que só
   lê o Google pela SerpAPI, e a IA conta o que achou, sem nenhum comando e sem o "pode"; o resultado é texto de
   terceiro (DEC-126). No Projeto, é a ferramenta "Pesquisar na internet" do conector da leitura.

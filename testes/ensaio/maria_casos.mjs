@@ -372,4 +372,34 @@ export async function casos(c) {
     exigir(!/(?<![\p{L}])(ele|ela)(?![\p{L}])/iu.test(j[0]), 'o aviso supôs o gênero: ' + j[0]);
     semFalha(k);
   });
+
+  // 19. A citação na leitura pelo WhatsApp do Jean (DEC-317, trava 99): o caso de produção de 07/12, com nomes
+  // inventados. O Jean pergunta de uma contato, a IA escolhe o número interno de outra e cita a frase dessa outra; a
+  // resposta ao Jean nunca leva essa frase, e a citação certa sai com o nome e o final.
+  await caso('citação: a frase de outro contato nunca sai como da pessoa perguntada', async k => {
+    const CA = num('5548984', '550015'), CB = num('5548984', '550016');
+    const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify({ objetivo: 'Orçamento de teste da citação', publico: 'teste', em_nome_de: 'o Jean', aprovar_antes: false }),
+      JSON.stringify([CA, CB].map((n, i) => ({ tipo: 'pessoa', nome: ['Fulana Citada', 'Beltrana Outra'][i], numero: n, numero_hmac: hmacDe(n), origem: 'indicacao_jean', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }))),
+      'Oi, tudo bem? Queria um orçamento'])[0].r;
+    exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+    const ka = contatoDe(CA), kb = contatoDe(CB);
+    const DE_OUTRA = 'Bom dia. Não estou precisando mais';
+    m.sql(`INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES ($1, $2, 'entrada', 'Faz sentido sim', 'texto', 'recebida'), ($3, $4, 'entrada', $5, 'texto', 'recebida')`,
+      [ka.id, hmacDe(CA), kb.id, hmacDe(CB), DE_OUTRA]);
+    // A IA erra o número interno (o da outra) e cita a frase da outra.
+    ordem({ comando: 'ler_conversa', campos: { contato_id: kb.id, pessoa: 'a Fulana' }, resposta: '' });
+    responder({ resposta: `Ela me disse "${DE_OUTRA}" hoje cedo.` });
+    await jeanEscreve('a Fulana falou isso?');
+    const j = ultimaParaJean(k);
+    exigir(j.length >= 1, 'a Maria não respondeu ao Jean');
+    exigir(!j.some(t => /precisando/i.test(t)), 'citou a frase de outro contato: ' + JSON.stringify(j));
+    // A citação certa sai, com o nome e o final do número.
+    const k2 = { ...k, wa: falsos.enviados.whatsapp.length };
+    ordem({ comando: 'ler_conversa', campos: { pessoa: 'Fulana' }, resposta: '' });
+    responder({ resposta: 'Ela respondeu "Faz sentido sim" hoje.' });
+    await jeanEscreve('e o que a Fulana respondeu?');
+    const j2 = ultimaParaJean(k2);
+    exigir(j2.some(t => t.includes('"Faz sentido sim"') && t.includes(CA.slice(-4)) && /Fulana Citada/.test(t)), 'a citação certa não saiu com de quem é: ' + JSON.stringify(j2));
+    semFalha(k);
+  });
 }
