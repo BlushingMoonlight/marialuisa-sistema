@@ -28,7 +28,10 @@ completa a DEC-306.** No `sql/113` e na trava 96.
   ("do RXSync" vira "da RXSync"; também "pro", "deste", "num" e "ao"). O "Maria Luísa" só muda quando é ela que se
   apresenta: o nome de uma contato não muda. O produto da AVX fica no masculino ("o AVX-Touchpad"). O recado do Jean
   sai como ele aprovou. O "em nome de" das missões que não acabaram passa ao feminino ("a RXSync"), e o texto do touch
-  point mostra o aviso novo.
+  point mostra o aviso novo. O mesmo vale no que ela escreve: as regras do 21 e os manuais (o de prospecção, o da
+  secretária, o do orçamento, o de vendas, os da RXSync e o papel da Maria) dizem "Maria" e "a RXSync", e o acabamento
+  do tom (o mesmo bloco no 21, no 17 e no 24) troca o "Maria Luísa" de quando ela se apresenta e a marca no masculino
+  antes de gravar. O Projeto continua escrevendo a abertura completa; com o aviso ligado, o servidor tira a saudação.
 - **A trava 35** compara com o texto aprovado, guardado em `mensagens.texto_aprovado`.
 - **A comparação com e sem o aviso (Q-132, DEC-306)** e a medição dos 60 dias não contam a versão antiga
   (`mensagens.aviso_ia_antigo`); os 14 dias do "com" contam depois da última primeira mensagem nela, e o "sem" são as 8

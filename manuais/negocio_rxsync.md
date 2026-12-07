@@ -1,17 +1,17 @@
 # Manual: RXSync (prospecção de clínicas)
 
-O manual que a IA das conversas lê na prospecção do RXSync, junto com o de prospecção, o de vendas e o roteiro do
-nicho (DEC-128, DEC-131). Para quem mantém o arquivo e para o revisor. Os fatos e os preços são copiados do RXSync no
+O manual que a IA das conversas lê na prospecção da RXSync, junto com o de prospecção, o de vendas e o roteiro do
+nicho (DEC-128, DEC-131). Para quem mantém o arquivo e para o revisor. Os fatos e os preços são copiados da RXSync no
 PR (DEC-019): os preços da tabela `precos` (`sql/046` do `rxsync-sistema`) e da página de contratação, conferidos em
 02/12/2026. Muda só por PR (DEC-006).
 
 ## O que é
 
-O RXSync é uma assistente que atende o WhatsApp da clínica quando a recepção não consegue, à noite e nos picos: agenda,
+A RXSync é uma assistente que atende o WhatsApp da clínica quando a recepção não consegue, à noite e nos picos: agenda,
 informa horário e valor e passa para a equipe tudo o que é clínico. A equipe assume qualquer conversa.
 
 Serve para qualquer clínica ou consultório com hora marcada, dentista incluído (DEC-194). A agenda (o que o site diz):
-- vem pronta no painel do RXSync, em todos os planos: a assistente marca ali, e a recepção acompanha e marca também;
+- vem pronta no painel da RXSync, em todos os planos: a assistente marca ali, e a recepção acompanha e marca também;
 - se a clínica usa Google Agenda ou Reservio, a assistente se conecta direto;
 - se usa Clinicorp, iClinic, Doctoralia, Feegow, Amplimed, Clínica nas Nuvens ou outro sistema com página de
   agendamento, a assistente manda ao paciente o link de agendamento da própria clínica, em vez de marcar ela mesma
@@ -84,7 +84,7 @@ agendamento da própria clínica (o que está em "O que é").
 
 ## Os materiais (DEC-199)
 
-Os materiais que o Jean guardou do RXSync aparecem no contexto, com o número, o nome e o tipo; o arquivo vai sozinho,
+Os materiais que o Jean guardou da RXSync aparecem no contexto, com o número, o nome e o tipo; o arquivo vai sozinho,
 logo depois da sua resposta, quando você marca o número. Só aparecem os que cabem: nunca na primeira mensagem, nunca
 o que essa pessoa já recebeu.
 - **Quando cabe:** quando a clínica pede uma apresentação ou para ver como funciona, ou quando, depois da descoberta,

@@ -47,7 +47,7 @@ caso('o 17: a legenda do Jean guarda; o encaminhado, o sem arquivo e o sem legen
   assert.equal(ordem({ tipo: 'video', texto: 'material AVX - o tour', arquivo: 'x', encaminhado: 'false' }).nome, 'o tour');
   assert.match(ordem({ tipo: 'documento', texto: 'material do RXSync, a apresentação', arquivo: 'x', encaminhado: 'true' }).texto, /encaminhado, então não guardo/);
   assert.match(ordem({ tipo: 'documento', texto: 'material do RXSync, a apresentação', arquivo: '', encaminhado: 'false' }).texto, /não chegou inteiro/);
-  assert.match(ordem({ tipo: 'documento', texto: 'olha isso', arquivo: 'x', encaminhado: 'false' }).texto, /material do RXSync, a apresentação/);
+  assert.match(ordem({ tipo: 'documento', texto: 'olha isso', arquivo: 'x', encaminhado: 'false' }).texto, /material da RXSync, a apresentação/);
   assert.match(ordem({ tipo: 'foto', texto: 'olha isso', arquivo: 'x', encaminhado: 'false' }).texto, /só entendo texto/);
   // "materiais do Toada" não é a legenda de um negócio com manual.
   assert.match(ordem({ tipo: 'documento', texto: 'material do Toada, o app', arquivo: 'x', encaminhado: 'false' }).texto, /Para eu guardar/);
@@ -77,8 +77,8 @@ caso('o 17: "tira o material N" pede o "pode"; o resto vai à IA', () => {
 caso('o 17: o que ela diz ao Jean', () => {
   const contar = j => new Function('$input', no(w17, 'Contar o material').parameters.jsCode)(mk(j))[0].json.texto;
   assert.equal(contar({ m: { ok: true, material_id: 4, nome: 'a apresentação', negocio: 'rxsync', tipo: 'pdf', quantos: 4 } }),
-    'Guardei o PDF, a apresentação do RXSync (o material 4). Mando nas conversas quando o manual do negócio disser que cabe, uma vez por pessoa. Agora são 4 de 30.');
-  for (const [mot, re] of [['grande', /10 MB/], ['cheia', /30 materiais/], ['tipo', /PDF, imagem/], ['negocio', /AVX e do RXSync/], ['nome', /80 letras/]])
+    'Guardei o PDF, a apresentação da RXSync (o material 4). Mando nas conversas quando o manual do negócio disser que cabe, uma vez por pessoa. Agora são 4 de 30.');
+  for (const [mot, re] of [['grande', /10 MB/], ['cheia', /30 materiais/], ['tipo', /PDF, imagem/], ['negocio', /AVX e da RXSync/], ['nome', /80 letras/]])
     assert.match(contar({ m: { ok: false, motivo: mot } }), re, mot);
   assert.match(contar({ m: { ok: false, motivo: 'ja_existe', material_id: 2, nome: 'o catálogo', negocio: 'avx' } }), /Já tenho o catálogo da AVX \(o material 2\)/);
   assert.equal(contar({ o: { ok: true, material_id: 2, nome: 'o catálogo', negocio: 'avx', na_fila: 1 } }), 'Tiro o catálogo da AVX (o material 2) da biblioteca, e ele não sai mais para quem ainda ia receber. Pode?');
