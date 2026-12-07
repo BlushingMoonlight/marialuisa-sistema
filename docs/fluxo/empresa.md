@@ -107,6 +107,38 @@ flowchart TD
   (`ml.leads_da_busca`) e grava só o fato com o link do lead e o trecho que está no que o Maps publicou
   (`ml.gravar_ficha_lead`). A Pesquisadora lê só o lugar no Maps (o 07, no modo "lugar"); a página do site da empresa
   entra depois (DEC-251), com o nome de pessoa e o depoimento tirados pelo código.
+- A busca da frente lê as páginas seguintes e se renova (DEC-325, trava 106): a busca do Google Maps fica guardada 7
+  dias, uma página (20 empresas) por chamada. Quando a guardada não rende lead novo (todos já pesquisados ou fora pelo
+  código), o 70 pede a página seguinte (de 20 em 20, até a sexta) e junta só os lugares novos; quando as páginas
+  acabam, renova a busca da primeira página, no máximo uma vez por dia; a busca vencida (7 dias) também renova. Uma
+  chamada por rodada; cada uma entra no diário com o custo e conta na verba da cerca; sem verba, a frente para antes
+  da chamada.
+
+```mermaid
+flowchart TD
+  A["Rodada da frente (o 78 chama o 70)"] --> B{"Busca guardada<br/>nos últimos 7 dias?"}
+  B -->|sim| E["Código escolhe os leads<br/>(ml.leads_da_busca)"]
+  B -->|não| V{"Verba da cerca<br/>deixa uma chamada?"}
+  V -->|não| P["Para: verba_da_cerca"]
+  V -->|sim| G["07: a primeira página<br/>guardada com o custo no diário"] --> E
+  E --> N{"Algum lead novo?"}
+  N -->|sim| L["Lê o lugar e pede a ficha"]
+  N -->|não| Q{"Já buscou nesta rodada?"}
+  Q -->|sim| F["Fim da rodada"]
+  Q -->|não| R{"Página seguinte?<br/>(até a sexta)"}
+  R -->|sim| V2{"Verba da cerca?"}
+  R -->|"não: renovada há mais de 1 dia"| V2
+  R -->|"não: renovada hoje"| X["Para: busca_esgotada"]
+  V2 -->|não| P
+  V2 -->|sim| H["07: a página seguinte ou a renovação<br/>só os lugares novos; o custo no diário"] --> E
+```
+
+| Passo | O que entra | O que lê | O que grava |
+|---|---|---|---|
+| ler a busca | o nicho, a cidade e o termo da frente | `ml.busca_da_frente`, `ml.verba_da_busca` | nada |
+| a primeira página | o que o 07 devolveu (os itens, a próxima página, as chamadas) | a `ml.ia_config` (o preço) e o câmbio | `ml.buscas_frente` (os itens, o começo da próxima página, o mapa), o diário (o custo) |
+| a página seguinte | o mesmo, com o começo e o mapa | `ml.proxima_da_busca` | os lugares novos na `ml.buscas_frente`, o diário |
+| a renovação | o mesmo, da primeira página | `ml.proxima_da_busca` | a busca substituída (o prazo de 7 dias recomeça), o diário |
 - A primeira mensagem tem de 1 a 3 linhas, corrida, sem vender, sem link, teste nem reunião, sem citar a IA nem o
   Jean, e termina numa pergunta aberta (DEC-214, DEC-270). Se perguntarem de onde veio o número: "do Google".
 - No máximo 2 retornos, cada um com um ângulo novo.

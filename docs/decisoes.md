@@ -4,7 +4,26 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-325**.
+Próximo número livre: **DEC-326**.
+
+## DEC-325 — A busca da frente lê as páginas seguintes e se renova, dentro da verba da cerca
+
+07/12/2026. Pedido do Jean, pelo orquestrador (o bug D, mensagem das 13h50: a frente que para depois de uns 2 dias).
+No `sql/121`, na trava 106, nos workflows 70 e 07 e na seção 3 do [fluxo da empresa](fluxo/empresa.md).
+
+- **O que acontecia:** a busca do Google Maps de uma frente (DEC-240) ficava guardada 7 dias com as mesmas empresas (o
+  70 pedia ao 07 até 60 de uma vez, em até 3 chamadas). A cada rodada, o código descartava as já pesquisadas, e a
+  frente ficava sem lead novo até a busca vencer.
+- **Agora:** uma página (20 empresas) por chamada. Quando a busca guardada não rende lead novo, o 70 pede a página
+  seguinte (o `start` de 20 em 20, até 100, a sexta página, como a documentação da SerpAPI recomenda, com o `ll` do
+  mapa que ela devolve no endereço "next") e junta só os lugares novos. Quando as páginas acabam, renova a busca da
+  primeira página, no máximo uma vez por dia; a busca vencida (7 dias) e a guardada pela sondagem (o 86, sem o mapa)
+  também renovam. No mesmo dia, sem página, a frente para com `busca_esgotada`.
+- **A verba:** uma chamada por rodada. Cada chamada entra no diário (a Pesquisadora, a busca) com o custo pelo preço
+  `serpapi-maps` da `ml.ia_config` (US$ 0,015 por busca, o plano Developer, consultado em 07/12/2026) e o câmbio da
+  `ml.verba`, e conta na verba da cerca (`ml.gasto_da_empresa`). Antes de cada chamada, a `ml.verba_da_busca` confere a
+  verba da cerca; sem ela, a frente para com `verba_da_cerca`, como na lista do dia. A leitura do lugar de cada lead
+  (o modo "lugar" do 07) segue como antes.
 
 ## DEC-324 — A resposta ao lead quente espera e relê a conversa antes de sair
 

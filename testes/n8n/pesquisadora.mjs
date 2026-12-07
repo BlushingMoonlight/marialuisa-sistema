@@ -26,9 +26,11 @@ caso('só o Google Maps: a busca e o lugar pelo 07 (DEC-224, trava 38)', () => {
   assert.equal(no(w70, 'Buscar no Google Maps (07)').parameters.workflowId.value, 'nome:07 - Sistema - Buscar empresas');
   assert.equal(no(w70, 'Ler o lugar no Google Maps (07)').parameters.workflowInputs.value.lugar, '={{ $json.place_id }}');
   assert.doesNotMatch(JSON.stringify(w70), /serpapi|google\.com\/search/i);
-  // A busca guardada 7 dias vem antes: sem ela, o 07.
+  // A busca guardada 7 dias vem antes: sem ela, o 07, se a verba da cerca deixar (DEC-325).
   assert.deepEqual(liga(w70, 'Tem a busca guardada?', 0), ['Embaralhar os números']);
-  assert.deepEqual(liga(w70, 'Tem a busca guardada?', 1), ['Buscar no Google Maps (07)']);
+  assert.deepEqual(liga(w70, 'Tem a busca guardada?', 1), ['Tem verba para buscar?']);
+  assert.deepEqual(liga(w70, 'Tem verba para buscar?', 0), ['Buscar no Google Maps (07)']);
+  assert.deepEqual(liga(w70, 'Tem verba para buscar?', 1), ['Devolver o resumo']);
 });
 caso('o 07 no modo lugar: só o que a empresa publicou, sem as avaliações, e não grava nada', () => {
   assert.deepEqual(liga(w07, 'É um lugar?', 0), ['Ler o lugar']);
@@ -112,5 +114,72 @@ caso('o 71 lê o JSONL do Batch e manda ao banco os fatos e os tokens de verdade
   const g = rodar(w70, 'Tirar o que o Maps publicou', { 'Separar os leads': mk({ lead_id: '7' }) }, mk({ ok: false, dados: [] }))[0].json;
   assert.equal(g.ok, false);
   assert.match(no(w70, 'Guardar o que o Maps publicou').parameters.options.queryReplacement, /\$json\.ok === true \?/);
+});
+// O bug D (DEC-325): a busca guardada rendia os mesmos lugares por 7 dias, e a frente parava depois de uns 2 dias.
+caso('sem lead novo, a página seguinte ou a renovação, uma chamada por vez, na verba da cerca (DEC-325)', () => {
+  // Uma página por chamada: a primeira busca pede 20 (uma página), e cada página é guardada com o custo.
+  assert.equal(no(w70, 'Buscar no Google Maps (07)').parameters.workflowInputs.value.quantos, '20');
+  assert.match(no(w70, 'Ler a busca guardada').parameters.query, /ml\.verba_da_busca\(\)/);
+  assert.match(no(w70, 'Guardar a busca').parameters.query, /ml\.guardar_pagina_frente\(\$1, \$2, \$3, 0, \$4::jsonb\)/);
+  // Sem lead novo, não para: pergunta ao banco pela página seguinte e volta a escolher os leads com ela.
+  assert.deepEqual(liga(w70, 'Algum lead novo?', 1), ['Ver a próxima página']);
+  assert.match(no(w70, 'Ver a próxima página').parameters.query, /ml\.proxima_da_busca\(\$1, \$2, \$3, \$4::boolean\)/);
+  assert.match(no(w70, 'Ver a próxima página').parameters.options.queryReplacement, /\$\('Guardar a busca'\)\.isExecuted \|\| \$\('Guardar a página'\)\.isExecuted/);
+  assert.deepEqual(liga(w70, 'Buscar mais?', 0), ['Buscar a página no Google Maps (07)']);
+  assert.deepEqual(liga(w70, 'Buscar mais?', 1), ['Devolver o resumo']);
+  assert.deepEqual(liga(w70, 'Buscar a página no Google Maps (07)'), ['Guardar a página']);
+  assert.deepEqual(liga(w70, 'Guardar a página'), ['Embaralhar os números']);
+  const pg = no(w70, 'Buscar a página no Google Maps (07)').parameters.workflowInputs.value;
+  assert.equal(pg.quantos, '20');
+  assert.match(pg.start, /\$json\.p\.acao === 'pagina'/);
+  assert.match(no(w70, 'Guardar a página').parameters.query, /ml\.guardar_pagina_frente\(/);
+  // O "Buscar mais?" só segue com a página ou a renovação.
+  const cond = no(w70, 'Buscar mais?').parameters.conditions.conditions[0].leftValue.replace(/^=\{\{|\}\}$/g, '');
+  const segue = p => new Function('$json', 'return ' + cond)({ p });
+  assert.ok(segue({ acao: 'pagina', start: 20, ll: '@-27.5,-48.5,13z' }) && segue({ acao: 'renovar', start: 0 }));
+  assert.ok(!segue({ acao: 'parar', motivo: 'busca_esgotada' }) && !segue({}));
+  // A página nova vai à escolha dos leads (só os lugares novos), e não a busca guardada inteira de novo.
+  const guardada = [{ telefone: '55' + '48' + '9' + '8877' + '6601' }];
+  const daPagina = [{ telefone: '55' + '48' + '9' + '8877' + '6604' }];
+  const nos = { 'Tem a busca guardada?': { isExecuted: true }, 'Ler a busca guardada': mk({ itens: guardada }) };
+  const e1 = rodar(w70, 'Embaralhar os números', nos, mk({ r: { ok: true, itens: daPagina } }), { env: { ML_HMAC_CHAVE: 'k' } })[0].json;
+  assert.deepEqual(e1.itens, daPagina);
+  const e2 = rodar(w70, 'Embaralhar os números', nos, mk({ itens: guardada }), { env: { ML_HMAC_CHAVE: 'k' } })[0].json;
+  assert.deepEqual(e2.itens, guardada);
+});
+caso('o resumo da frente: sem verba para, esgotada diz, e a página que falhou é falha', () => {
+  const res = nos => rodar(w70, 'Devolver o resumo', nos, mk({}))[0].json;
+  const base = { 'Ler a busca guardada': mk({ itens: null, verba: { ok: false, motivo: 'verba_da_cerca' } }),
+    'Tem verba para buscar?': { isExecuted: true } };
+  assert.deepEqual(res(base), { ok: false, motivo: 'verba_da_cerca', novos: 0, fora: {}, caminho: 'nada' });
+  const guard = { 'Ler a busca guardada': mk({ itens: [{}], verba: { ok: true } }), 'Escolher os leads': mk({ r: { ok: true, novos: [], fora: { ja_pesquisado: 3 } } }) };
+  assert.equal(res({ ...guard, 'Ver a próxima página': mk({ p: { acao: 'parar', motivo: 'busca_esgotada' } }) }).motivo, 'busca_esgotada');
+  assert.equal(res({ ...guard, 'Ver a próxima página': mk({ p: { acao: 'parar', motivo: 'uma_busca_por_vez' } }) }).motivo, '');
+  const falha = res({ ...guard, 'Buscar a página no Google Maps (07)': mk({ ok: false, motivo: 'busca_falhou' }) });
+  assert.equal(falha.ok, false); assert.equal(falha.motivo, 'busca_falhou');
+});
+caso('o 07 na página seguinte: só essa página, com o mapa; devolve as chamadas e a próxima (DEC-325)', () => {
+  const prep = o => rodar(w07, 'Preparar a busca', { 'Receber a busca': mk(o) }, mk(o))[0].json;
+  const a = prep({ termo: 'clínica', cidade: 'Cidade Exemplo', quantos: '20', start: '40', ll: '@-27.5,-48.5,13z' });
+  assert.equal(a.pagina, true); assert.equal(a.start, '40'); assert.equal(a.ll, '@-27.5,-48.5,13z');
+  // O start fora da escala ou o mapa fora do formato: a primeira página.
+  assert.ok(!prep({ termo: 'clínica', cidade: 'Cidade Exemplo', start: '120', ll: '@-27.5,-48.5,13z' }).pagina);
+  assert.ok(!prep({ termo: 'clínica', cidade: 'Cidade Exemplo', start: '40', ll: 'x&api_key=1' }).pagina);
+  assert.deepEqual(liga(w07, 'Tem o que buscar?', 0), ['É uma página seguinte?']);
+  assert.deepEqual(liga(w07, 'É uma página seguinte?', 0), ['Buscar as outras páginas']);
+  assert.deepEqual(liga(w07, 'É uma página seguinte?', 1), ['Buscar a primeira página']);
+  // A página seguinte sozinha: as empresas dela, uma chamada e a próxima pelo "next".
+  const pagina = { local_results: [{ title: 'Clínica Exemplo', phone: '(48) 9' + '8877-' + '6604', place_id: 'lugar-4' }],
+    serpapi_pagination: { next: 'https://serpapi.com/search.json?engine=google_maps&ll=%40-27.5%2C-48.5%2C13z&q=x&start=60&type=search' } };
+  const j = rodar(w07, 'Juntar os resultados', { 'Preparar a busca': mk({ termo: 'clínica', cidade: 'Cidade Exemplo', quantos: 20 }),
+    'Buscar a primeira página': { isExecuted: false, first: () => { throw new Error('não rodou'); } } }, mk(pagina))[0].json;
+  assert.equal(j.itens.length, 1); assert.equal(j.chamadas, 1);
+  assert.deepEqual(j.proxima, { ll: '@-27.5,-48.5,13z', start: 60 });
+  // Sem "next", sem próxima; a última página (start 100) não passa de 100.
+  const fim = rodar(w07, 'Juntar os resultados', { 'Preparar a busca': mk({ termo: 'x', cidade: 'y', quantos: 20 }),
+    'Buscar a primeira página': mk({ local_results: [] }) }, mk({ semMais: true }))[0].json;
+  assert.equal(fim.proxima, null); assert.equal(fim.chamadas, 1);
+  const m = rodar(w07, 'Montar a lista', { 'Juntar os resultados': mk({ ...j, falhou: 0 }) }, mk([]))[0].json;
+  assert.equal(m.chamadas, 1); assert.deepEqual(m.proxima, { ll: '@-27.5,-48.5,13z', start: 60 });
 });
 console.log(`A Pesquisadora: ${n} casos certos.`);
