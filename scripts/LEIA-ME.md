@@ -29,6 +29,7 @@ Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria
 | `../testes/n8n/indicacao.mjs` | Quem chega por indicação na secretária (DEC-141) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/esquecer.mjs` | O "esquece o fulano": o "pode" no 17 e o 54 (DEC-142) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/tom.mjs` | O acabamento do tom, igual no 21 e no 17 (DEC-143, DEC-149) | Action "Conferir n8n e SQL" |
+| `../testes/n8n/memoria.mjs` | A conversa recente com o Jean no 17: a resposta curta, sem texto de terceiro na IA dos comandos, e o "pode" de sempre (DEC-318, trava 100) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/citacao.mjs` | A citação pela leitura do 17: só da conversa do contato de quem o Jean perguntou, achado pelo nome ou pelo final (DEC-317, trava 99) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/operacao.mjs` | A operação: a cópia diária, o 01 com o banco fora, o vigia e as Actions só na `main` (DEC-144) | Action "Conferir n8n e SQL" |
 | `../testes/n8n/conversas.mjs` | As conversas: a IA que falha não perde a mensagem, o áudio, a retomada (DEC-145) | Action "Conferir n8n e SQL" |

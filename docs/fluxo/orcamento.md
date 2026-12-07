@@ -226,6 +226,12 @@ flowchart TD
   que não está nessa conversa derruba a resposta inteira, e ela diz que não tem essas palavras. Ela nunca junta o que
   pessoas diferentes disseram. O estado que vai à IA traz primeiro as missões abertas, para nenhuma ficar de fora
   (DEC-317, trava 99).
+  **Ela lembra a conversa recente** (DEC-318, trava 100): antes de entender a mensagem nova, o 17 lê as últimas 12
+  mensagens entre os dois (48 horas), com os avisos do 30 pelo WhatsApp, e lê a resposta curta como resposta à última
+  pergunta dela ("pode encerrar" depois do "Encerro a missão?"; "falou isso?" depois de uma leitura). Na IA que pode
+  virar comando, vão o texto dele e o que essa mesma IA respondeu; a leitura, a pesquisa, o CRM, o "Pode?" e os avisos
+  vão só pelo tipo, o contato e a missão (trava 23). A IA da leitura vê a conversa inteira. O que muda alguma coisa
+  continua esperando o "pode", como sempre.
   **Ele também pede pesquisas na internet** ("pesquisa na internet o horário do cartório"): o 17 chama o 08, que só
   lê o Google pela SerpAPI, e a IA conta o que achou, sem nenhum comando e sem o "pode"; o resultado é texto de
   terceiro (DEC-126). No Projeto, é a ferramenta "Pesquisar na internet" do conector da leitura.
@@ -456,7 +462,9 @@ DEC-036 e DEC-064; o rascunho do SQL e os workflows de cada passo estão em
 - `estado_geral`, com o "parar tudo", o número no ar, a reserva da IA e a parada da IA (DEC-069);
 - `uso_ia` e `ia_config`, o gasto da IA em números e os preços (DEC-069; o aviso dos 80% e o valor dos créditos saíram, DEC-161), sem
   texto nenhum;
-- `comandos`, com quem pediu o quê e quando.
+- `comandos`, com quem pediu o quê e quando;
+- `conversa_jean`, as últimas mensagens entre ela e o Jean pelo WhatsApp (48 horas, até 40; quem foi esquecido sai),
+  para o 17 entender a resposta curta (DEC-318).
 
 Mais as do sistema: `sql_aplicados`, `estado_workflows` e `falhas` (só o tipo do erro, DEC-039).
 

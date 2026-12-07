@@ -402,4 +402,41 @@ export async function casos(c) {
     exigir(j2.some(t => t.includes('"Faz sentido sim"') && t.includes(CA.slice(-4)) && /Fulana Citada/.test(t)), 'a citação certa não saiu com de quem é: ' + JSON.stringify(j2));
     semFalha(k);
   });
+
+  // 20. A conversa recente com o Jean (DEC-318, trava 100): os dois casos de produção de 07/12, com nomes inventados.
+  // A IA falsa só acerta se o pedido trouxer a conversa recente: sem ela, pergunta "qual missão?" e "não consigo
+  // confirmar", como em produção.
+  await caso('memória: a resposta curta responde à última pergunta dela, e o encerrar ainda espera o pode', async k => {
+    const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify({ objetivo: 'Orçamento de teste da memória', publico: 'teste', em_nome_de: 'o Jean', aprovar_antes: false, apelido: 'o orçamento da memória' }),
+      JSON.stringify([{ tipo: 'empresa', nome: 'Fornecedor Lembrado', numero: num('5548984', '550037'), numero_hmac: hmacDe(num('5548984', '550037')), origem: 'indicacao_jean', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
+      'Oi, tudo bem? Queria um orçamento'])[0].r;
+    exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+    const mid = Number(r.missao_id || m.sql(`SELECT max(id) AS id FROM ml.missoes`)[0].id);
+    // O 30 perguntou "Encerro?" (a missão parada) pelo WhatsApp.
+    m.sql(`SELECT ml.registrar_aviso('missao_parada', 'whatsapp', $1::bigint)`, [mid]);
+    m.avancar(60e3);
+    const temMemoria = p => new RegExp('perguntei se encerro a missão ' + mid + '\\b').test(JSON.stringify(p));
+    ordem(p => (temMemoria(p) ? { comando: 'pausar_missao', campos: { missao_id: mid, acao: 'encerrar' } } : { comando: 'nenhum', resposta: 'Qual missão você quer encerrar?' }));
+    await jeanEscreve('Pode encerrar');
+    const j = ultimaParaJean(k);
+    exigir(j.length >= 1 && !j.some(t => /qual missão/i.test(t)), 'ela perguntou qual missão (sem a conversa recente): ' + JSON.stringify(j));
+    exigir(m.sql(`SELECT estado FROM ml.missoes WHERE id = $1`, [mid])[0].estado !== 'encerrada', 'encerrou sem o pode');
+    await jeanEscreve('pode');
+    exigir(m.sql(`SELECT estado FROM ml.missoes WHERE id = $1`, [mid])[0].estado === 'encerrada', 'não encerrou com o pode: ' + JSON.stringify(ultimaParaJean(k)));
+    // "Falou isso?" depois de uma leitura: a IA dos comandos sabe de qual contato, e a leitura vê o que ela disse.
+    const kc = m.sql(`SELECT id FROM ml.contatos WHERE nome = 'Fornecedor Lembrado'`)[0].id;
+    m.sql(`INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES ($1, $2, 'entrada', 'Temos sim, sai a 30 reais', 'texto', 'recebida')`, [kc, hmacDe(num('5548984', '550037'))]);
+    ordem({ comando: 'ler_conversa', campos: { pessoa: 'Fornecedor Lembrado' }, resposta: '' });
+    responder({ resposta: 'Ele respondeu "Temos sim, sai a 30 reais".' });
+    await jeanEscreve('e o fornecedor lembrado?');
+    const k3 = { ...k, wa: falsos.enviados.whatsapp.length, ia: falsos.enviados.ia.length };
+    ordem(p => (new RegExp('na conversa do contato ' + kc + '\\b').test(JSON.stringify(p)) ? { comando: 'ler_conversa', campos: { contato_id: kc, pessoa: 'Fornecedor Lembrado' } } : { comando: 'nenhum', resposta: 'Não consigo confirmar isso agora' }));
+    responder({ resposta: 'Sim, ele escreveu "Temos sim, sai a 30 reais".' });
+    await jeanEscreve('ele falou isso?');
+    const j3 = ultimaParaJean(k3);
+    exigir(!j3.some(t => /não consigo confirmar/i.test(t)) && j3.some(t => t.includes('"Temos sim, sai a 30 reais"')), 'o "falou isso?" sem a conversa recente: ' + JSON.stringify(j3));
+    const leitura = falsos.enviados.ia.slice(k3.ia).map(p => JSON.stringify(p)).find(t => t.includes('conversa_com_o_jean'));
+    exigir(leitura && leitura.includes('Ele respondeu'), 'a leitura não viu o que ela disse antes');
+    semFalha(k);
+  });
 }

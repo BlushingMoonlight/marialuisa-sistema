@@ -35,7 +35,8 @@ function iaFalsa(p) {
   if ('saida' in props && 'orientacao' in props) return { saida: 'resolver', tipo: 'excecao', motivo: 'caso comum', orientacao: 'responda com calma' };
   // As ordens do Jean pelo WhatsApp (o 17): o comando que o caso pediu.
   if ('comando' in props && 'campos' in props) {
-    if (ordemDaVez) { const o = ordemDaVez; ordemDaVez = null; return { comando: o.comando, campos: JSON.stringify(o.campos || {}), resposta: o.resposta || '' }; }
+    // A ordem pode depender do pedido (uma função): o caso confere o que a IA recebeu, como a conversa recente (DEC-318).
+    if (ordemDaVez) { const o = typeof ordemDaVez === 'function' ? ordemDaVez(p) : ordemDaVez; ordemDaVez = null; return { comando: o.comando, campos: JSON.stringify(o.campos || {}), resposta: o.resposta || '' }; }
     return { comando: 'nenhum', campos: '{}', resposta: 'Certo' };
   }
   if (respostaDaVez) { const r = respostaDaVez; respostaDaVez = null; return r; }
