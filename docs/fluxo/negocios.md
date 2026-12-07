@@ -85,7 +85,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | construído e desligado (DEC-267) |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | como está |
-| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA no primeiro balão da primeira mensagem de prospecção, com a medição da taxa de resposta | o da RXSync ligado pelo Jean, o da AVX construído e desligado até a comparação no resumo da semana (DEC-273, DEC-306) |
+| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção, em dois balões e com uma apresentação só (DEC-314), com a medição da taxa de resposta | o da RXSync ligado pelo Jean, o da AVX construído e desligado até a comparação no resumo da semana (DEC-273, DEC-306) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
 | `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | construído e desligado para a AVX e o RXSync (DEC-279, DEC-298): o 94 com a credencial `x-ml-chave` de cada um; liga pelo comando, com o "pode" (seção 3.16) |

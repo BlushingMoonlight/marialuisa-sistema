@@ -26,7 +26,7 @@ BEGIN
          jsonb_build_object('tipo','empresa','nome','Clínica Brisa Um','numero','11 3456-' || '0971','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
          jsonb_build_object('tipo','empresa','nome','Clínica Brisa Dois','numero','11 3456-' || '0972','numero_hmac',h2,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
          jsonb_build_object('tipo','empresa','nome','Clínica Brisa Três','numero','11 3456-' || '0973','numero_hmac',h3,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
-       E'Boa tarde! Sou a Maria Luísa, do Exemplo\nQuem responde o WhatsApp da clínica à noite?');
+       E'Boa tarde! Sou a Maria, do Exemplo\nQuem responde o WhatsApp da clínica à noite?');
   ASSERT (r->>'ok')::boolean, 'a prospecção não abriu: ' || r::text;
   m := (r->>'missao_id')::bigint;
   k := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h1);
@@ -36,7 +36,7 @@ BEGIN
   -- A abertura sai em balões, um por linha (DEC-271, no lugar da abertura inteira da DEC-234): o primeiro agora, o
   -- segundo na fila, como parte.
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar';
-  ASSERT f.contato_id = k AND f.texto = 'Boa tarde! Sou a Maria Luísa, do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
+  ASSERT f.contato_id = k AND f.texto = 'Boa tarde! Sou a Maria, do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   a1 := f.mensagem_id;
   ASSERT (SELECT texto FROM ml.mensagens WHERE parte_de = a1 AND estado = 'na_fila') = 'Quem responde o WhatsApp da clínica à noite?',
     'o segundo balão não ficou na fila';

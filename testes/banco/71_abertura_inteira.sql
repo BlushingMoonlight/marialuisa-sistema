@@ -18,14 +18,14 @@ BEGIN
   r := ml.comando_criar_missao(b, jsonb_build_array(
          jsonb_build_object('tipo','pessoa','nome','Consultório Exemplo Um','numero','11 3456-' || '0711','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
          jsonb_build_object('tipo','pessoa','nome','Consultório Exemplo Dois','numero','11 3456-' || '0712','numero_hmac',h2,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
-       E'Bom dia! Sou a Maria Luísa, do Exemplo\nQuem responde o WhatsApp do consultório quando você está atendendo?');
+       E'Bom dia! Sou a Maria, do Exemplo\nQuem responde o WhatsApp do consultório quando você está atendendo?');
   ASSERT (r->>'ok')::boolean, 'a prospecção não abriu: ' || r::text;
   m := (r->>'missao_id')::bigint;
   k := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h1);
 
   -- A abertura sai em balões (DEC-271): a saudação agora, a pergunta na fila.
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar';
-  ASSERT f.contato_id = k AND f.texto = 'Bom dia! Sou a Maria Luísa, do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
+  ASSERT f.contato_id = k AND f.texto = 'Bom dia! Sou a Maria, do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   a1 := f.mensagem_id;
   PERFORM ml.marcar_enviada(a1, NULL, NULL);
   -- A pessoa (ou o robô dela) responde 10 segundos depois: nada da abertura é descartado, e a IA não responde no meio.
@@ -48,7 +48,7 @@ BEGIN
   ASSERT ml.pergunta_da_abertura_que_ficou(k) IS NULL, 'os balões deixaram pergunta para trás';
 
   -- Como ficou antes do conserto (a abertura em duas, a pergunta descartada): o 21 lê a pergunta até uma mensagem dela sair.
-  UPDATE ml.mensagens SET texto = 'Bom dia! Sou a Maria Luísa, do Exemplo' WHERE id = a1;
+  UPDATE ml.mensagens SET texto = 'Bom dia! Sou a Maria, do Exemplo' WHERE id = a1;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, motivo, parte_de)
   SELECT contato_id, numero_hmac, lote_id, 'saida', 'Quem responde o WhatsApp do consultório quando você está atendendo?', 'texto',
          'descartada', 'respondeu_a_primeira', id

@@ -164,9 +164,13 @@ flowchart TD
   a fila chama a IA uma vez, que lê a conversa inteira (também o que a pessoa escreveu pouco antes do primeiro balão;
   só a fila responde, nunca duas respostas). Os balões saem a cerca de 1 por minuto. O opt-out no meio para os que faltam; o lote recusado nunca se
   separa. Quem ficou com a abertura cortada antes da DEC-234 recebe a pergunta na primeira resposta dela, uma vez.
-- **O aviso de IA na primeira mensagem** (DEC-273): pronto e desligado. Com o `rxsync.aviso_ia` (ou o `avx.aviso_ia`)
-  ligado, a primeira mensagem de prospecção da marca ganha um primeiro balão só dele ("Oi, aqui é a Maria, a assistente
-  virtual da RXSync"), antes do texto aprovado, e fica marcada para comparar a taxa de resposta com e sem o aviso.
+- **O aviso de IA na primeira mensagem** (DEC-273, DEC-314): com o `rxsync.aviso_ia` (ou o `avx.aviso_ia`) ligado, a
+  primeira mensagem de prospecção da marca sai em dois balões e se apresenta uma vez só: o primeiro é a saudação e o
+  aviso ("Oi, tudo bem? Aqui é a Maria, assistente virtual da RXSync."), e o segundo é só o assunto da abertura
+  aprovada, sem a saudação, sem o nome da pessoa e sem se apresentar de novo; se ela ainda se apresentaria de novo (uma
+  forma que a regra não reconheceu), a mensagem fica retida para o Jean ver, e não sai. A mensagem fica marcada para comparar a
+  taxa de resposta com e sem o aviso (a versão antiga, com duas apresentações, fica fora da conta). Para fora, um nome
+  só, a Maria, e a marca no feminino (a RXSync, a AVX), também com o aviso desligado.
 - **O que não sai na janela** fica na fila e sai no começo da próxima janela. Se a missão acaba com alguém sem a
   primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica sabendo: no encerrar, na
   resposta; no ritmo que parou, pelo aviso "Alguém ficou sem a primeira mensagem", uma vez por missão (DEC-195). Ela
