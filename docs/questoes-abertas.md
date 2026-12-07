@@ -11,9 +11,20 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-143**.
+Próximo número livre: **Q-144**.
 
 ## Em aberto
+
+### Q-143 — O ADR 0009 aceita a "Segurar a conversa" na leitura do Projeto?
+
+**De onde veio:** a DEC-323 (o incidente de 07/12). Os comandos do Projeto esperam a aprovação do `execute_workflow`,
+e a pausa chegou tarde. A saída foi uma ferramenta só de proteção no 18, a leitura, que não pede aprovação: ela só
+segura a conversa de um contato (nada sai para ele, menos o recado do Jean), e soltar continua sendo o "retomar" do
+comando 12, com aprovação. Só que o 18 e o usuário `ml_leitura` eram, até aqui, só de leitura (DEC-066).
+
+**Sugestão:** o orquestrador confirma, antes do Merge, que o ADR 0009 aceita a exceção (uma escrita que só protege, na
+lista fechada, conferida pelo `scripts/regras_n8n.mjs`). Se não aceitar, a ferramenta sai do 18 e a causa 3 do
+incidente volta para "sem trava", com a pausa pelo comando 12.
 
 ### Q-141 — Quem só pediu a resposta e pede, na conversa, para ser chamado depois
 

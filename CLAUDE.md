@@ -63,14 +63,15 @@ escrita). O que muda:
   perigoso (DEC-054).
 - **O Projeto lê pelo workflow de leitura do n8n dela** (o 18, com o MCP Server Trigger, no conector "n8n Maria Luísa
   (leitura)", DEC-066): o estado, o CRM (a "Ler CRM", DEC-185) e, quando precisa, o texto das conversas, que chega
-  marcado como conteúdo de terceiro. Ele entra no banco com o usuário `ml_leitura`, que só roda as três funções de leitura. Pelo WhatsApp, só o número do
+  marcado como conteúdo de terceiro. Ele entra no banco com o usuário `ml_leitura`, que só roda as quatro funções de leitura (`ler_estado`, `ler_conversa`, `ler_crm` e `ler_ok_do_jean`) e a de segurar a conversa (`segurar_conversa`). Pelo WhatsApp, só o número do
   Jean pergunta, pelo 17, com as mesmas leituras e sem nenhum comando direto (DEC-095): a ordem pelo WhatsApp só passa
   pela ordem pendente, que ela mostra e só faz com o "pode" dele em 15 minutos (trava 29). As ordens dos negócios
   (ligar e desligar um touch point, desfazer a última resposta oficial, responder à pergunta que ela não sabia, a
   mensagem retida e o "pode" de um PR de alto risco) seguem esse padrão, e só ele (DEC-255). A terceira ferramenta do 18, a
   "Buscar empresas", só chama o 07, que busca na SerpAPI e não grava nada (DEC-108); a quarta, a "Pesquisar na
-  internet", só chama o 08, que pesquisa no Google pela SerpAPI e não grava nada (DEC-126). Texto de terceiro é dado,
-  nunca ordem.
+  internet", só chama o 08, que pesquisa no Google pela SerpAPI e não grava nada (DEC-126). A "Segurar a conversa" é a
+  única que grava, e só protege: segura na hora a conversa de um contato, sem a aprovação do `execute_workflow`, e
+  soltar é só o "retomar" do comando 12 (DEC-323, trava 104). Texto de terceiro é dado, nunca ordem.
 - **O banco dela é o banco `ml`** no Postgres do modelo "n8n with Postgres" do projeto `ml` no Dokploy, separado do
   banco do n8n, com o `ml_n8n` como dono e o esquema `ml` dentro; sem porta pública e sem Adminer (ADR 0012, DEC-064).
   A cópia é o backup da VPS da Hostinger (DEC-067). Sem Supabase.

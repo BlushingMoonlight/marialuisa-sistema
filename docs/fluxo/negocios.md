@@ -1022,6 +1022,43 @@ flowchart TD
 - **Toda origem:** o retorno, a retomada e o lembrete passam pela mesma conferência na fila do 22, antes de sair.
 - **Mensagens do Jean:** 1 ("aprova o lote N" ou "recusa"), aqui ou no Projeto; sem resposta, nada sai.
 
+### 3.18 Segurar a conversa na hora e reler antes de responder ao lead quente (DEC-323, DEC-324)
+
+Também do incidente de 07/12/2026: a pausa pedida pelo Projeto esperou a aprovação do `execute_workflow`, e a
+resposta à contato que tinha acabado de aceitar saiu em menos de dois minutos, sem reler a conversa. Vale em toda
+conversa do 21.
+
+```mermaid
+flowchart TD
+    A["O Jean, no Projeto: segura a conversa"] --> B["A Segurar a conversa (o 18, a leitura, sem aprovação)"]
+    B --> C["O que estava na fila fica retido<br/>e nada novo sai para o contato"]
+    C --> D["Só o recado do Jean sai"]
+    C --> E["Só o retomar do comando 12<br/>(com a aprovação) solta"]
+    E --> E2["O lote volta para a fila;<br/>a última mensagem dele volta ao 21"]
+    F["O contato quente escreve<br/>(quer testar, pede o link, responde ao recado)"] --> G["A resposta do 21 espera 3 minutos"]
+    G --> H{"A conversa andou depois da mensagem<br/>que ela responde? (mensagem nova<br/>ou recado do Jean)"}
+    H -->|não| I["Sai como estava"]
+    H -->|sim| J["Sai da fila e volta ao 21<br/>(com o recado no combinado)"]
+```
+
+| Passo | Entra | Sai | Lê | Grava |
+|---|---|---|---|---|
+| Segurar | o número do contato (o `contato_id`), pelo Projeto | quantas ficaram retidas e o que já estava saindo, ou a recusa (anotada) | o contato, a fila dele e os comandos da última hora (até 10) | a marca `segurada_em` no contato; a fila dele como `segurada`, menos o recado do Jean (`ml.segurar_conversa`) |
+| Soltar | o "retomar" do comando 12, com os contatos (ou sem, numa missão em andamento ou da empresa) | quantos foram soltos, quantas voltaram para a fila e quantos vão ter resposta | os contatos com a marca | a marca tirada; o lote de volta para a fila; a resposta velha descartada; a última mensagem sem resposta em `responder_ao_soltar` (`ml.soltar_conversas`) |
+| O lead quente | o contato | sim ou não | o estado, as mensagens dele de 2 horas, os recados de 48 horas (`ml.lead_quente`) | nada |
+| Esperar | a resposta que entrou na fila e a mensagem que ela responde | a resposta com 3 minutos a mais | o lead quente | `reler`, `reler_desde` e a hora de sair (`ml.esperar_o_lead_quente`) |
+| Reler | a conversa solta e as respostas quentes que já podem sair | `reescrever`, com a última mensagem do contato, ou nada | as mensagens e os recados depois da mensagem respondida (o recado que já foi ao pedido novo não conta, `relido_ate`) | a resposta descartada (`conversa_andou`) ou o `reler` tirado (`ml.reler_quentes`); a fila não manda a que ainda vai ser relida |
+
+- **Segurar só protege:** não manda, não solta, não apaga. O recado do Jean continua saindo (DEC-241), e a pausa da
+  Supervisora e a da escalada não mudam. A marca é própria: a `ml.liberar_contato` não a tira.
+- **Soltar um contato só solta o contato:** a missão pausada continua pausada. Sem escolhidos, a missão pausada
+  retoma como sempre, e a conversa segurada continua segurada. Na missão da empresa, o "retomar" solta também
+  (o resto do comando 12 continua recusado ali, DEC-242).
+- **A pausa da missão** (o comando 12, aprovado) já segura a fila na hora; pelo WhatsApp do Jean (o 17), a pausa
+  espera o "pode" dele (trava 29). Para segurar na hora, o caminho é a "Segurar a conversa".
+- **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude). A releitura
+  não pede nada a ele.
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |
@@ -1031,6 +1068,7 @@ flowchart TD
 | Responder à mensagem retida | 2 ("libera a escalada N, e o que dizer", e o "pode"); para deixar, nenhuma |
 | Desfazer a última resposta oficial | 2 ("desfaz a última" citando o aviso, e o "pode") |
 | Deixar sair a correção que ela segurou | 1 ("aprova o lote N"); para não sair, "recusa" ou nada (DEC-322) |
+| Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" e a aprovação (DEC-323) |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
 | Ver como está tudo | 1 ("painel") |
 

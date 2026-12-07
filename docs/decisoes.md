@@ -4,7 +4,53 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-323**.
+Próximo número livre: **DEC-325**.
+
+## DEC-324 — A resposta ao lead quente espera e relê a conversa antes de sair
+
+07/12/2026. Pedido do Jean, pelo orquestrador (item 10 do incidente de 07/12, mensagem das 11h25). No `sql/120`, na
+trava 105 e no registro do incidente ([`docs/incidentes/2026-12-07-oferta-desmentida.md`](incidentes/2026-12-07-oferta-desmentida.md)).
+
+- **Quem é o lead quente:** o contato que está interessado, é lead ou quer fechar; o que disse, nas 2 últimas horas,
+  que quer testar, pede o link, acha que faz sentido, aceita, diz "perfeito" ou "fechado"; ou o que respondeu a um
+  recado do Jean nas últimas 48 horas (`ml.lead_quente`).
+- **A regra:** a resposta a ele espera pelo menos 3 minutos na fila e, antes de sair, o 22 relê a conversa
+  (`ml.reler_quentes`). A comparação é com a mensagem da pessoa que a resposta responde (`reler_desde`), não com a
+  própria resposta: a mensagem que chegou enquanto a IA escrevia também conta. Se, depois dela, a pessoa escreveu de
+  novo ou saiu (ou está saindo) um recado do Jean, a resposta sai da fila (`conversa_andou`) e o 21 escreve de novo,
+  já com o recado no combinado (DEC-321); o recado que já foi ao pedido novo não conta outra vez (`relido_ate`), para
+  não reescrever sem fim. Se nada mudou, sai como estava. Enquanto espera a releitura, a fila não a manda
+  (`fila_para_enviar`, no `sql/120`).
+- **O que não muda:** a resposta ao contato comum segue o tempo de sempre (DEC-097), e o recado do Jean sai na hora.
+
+## DEC-323 — Segurar a conversa na hora, pela leitura do Projeto
+
+07/12/2026. Pedido do Jean, pelo orquestrador (item 9 do incidente de 07/12, mensagem das 11h25). No `sql/120`, na
+trava 104, no workflow 18 e no registro do incidente
+([`docs/incidentes/2026-12-07-oferta-desmentida.md`](incidentes/2026-12-07-oferta-desmentida.md)).
+
+- **A causa:** os comandos do Projeto passam pelo `execute_workflow`, que pede aprovação a cada uso no app do Claude
+  (DEC-057, DEC-066), e essa aprovação não dá para tirar só de um comando. No incidente, a pausa esperou, e duas
+  mensagens saíram nesse tempo.
+- **A regra:** o 18 (a leitura do Projeto, que não passa pela aprovação) ganha uma ferramenta só de proteção, a
+  "Segurar a conversa" (`ml.segurar_conversa`, com o usuário `ml_leitura`). Ela segura a conversa de um contato na
+  hora, com uma marca própria (`contatos.segurada_em`), separada da pausa da Supervisora e da escalada: o que estava na
+  fila fica retido (`segurada`), menos o recado do Jean, que continua saindo (DEC-241); a resposta nova não entra
+  (o gatilho `ml.fila_do_segurado`, a `ml.fila_para_enviar` e a "Ler a supervisão" do 21 olham para a marca), e a
+  mensagem nova de um lote fica retida. Até 10 por hora, e cada recusa fica anotada (`ml.comandos`). Ela não manda,
+  não solta, não apaga e não muda nada além disso; o `scripts/regras_n8n.mjs` reprova a função fora do 18 e qualquer
+  outra escrita no 18.
+- **Soltar** é só o "retomar" do comando 12 (`pausar missão`), com a aprovação de sempre; a `ml.liberar_contato` e as
+  outras liberações não tiram a marca. Com os contatos escolhidos, solta só eles e não retoma a missão pausada; sem
+  escolhidos, numa missão em andamento ou da empresa, solta todos os segurados dela; a missão pausada, sem escolhidos,
+  retoma como sempre e a conversa segurada continua segurada. Também na missão da empresa, em que o resto do 12
+  continua recusado (DEC-242). Ao soltar, o que era de um lote volta para a fila, a resposta velha sai e a última
+  mensagem do contato sem resposta volta ao 21.
+- **Os outros caminhos, conferidos:** a pausa da missão aprovada pelo 12 já segura a fila na hora (o recado do Jean
+  sai); pelo WhatsApp do Jean (o 17), a pausa espera o "pode" dele (trava 29), e por isso também não é imediata; para
+  segurar na hora, o caminho é a "Segurar a conversa" no Projeto.
+- **A conferir:** o 18 passa a ter uma ferramenta que grava, ainda que só para proteger. O orquestrador confirma o
+  ADR 0009 antes do Merge (Q-143).
 
 ## DEC-322 — Nada de desdizer sozinha: a correção espera o "pode" do Jean
 
