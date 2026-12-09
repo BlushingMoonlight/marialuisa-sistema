@@ -4,7 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-333**.
+Próximo número livre: **DEC-334**.
+
+## DEC-333 — O nome do Jean depende da missão: no pessoal, pode; com os clientes e leads das empresas, a equipe
+
+09/12/2026. Decisão do Jean, a nuance da Q-142, pelo orquestrador. **Completa a DEC-319 e a DEC-320.**
+
+- **No que é pessoal dele** (o orçamento, os recados e a secretária comum), ela pode falar dele ("vou passar para o
+  Jean"), como na DEC-320.
+- **Com os clientes e os leads das empresas** (a RXSync e a AVX), sempre "a equipe", nunca o nome dele (trava 101),
+  também quando escrevem para a secretária: o manual da secretária deixa de dizer "isso é com o Jean" ao cliente da AVX
+  ou da RXSync e passa a dizer "passo para a equipe"; e, para quem chegou por indicação, o próximo passo é "a conversa
+  com a equipe" (na AVX, a reunião com a equipe).
+- **Onde a trava é técnica:** a retenção (`cita_o_jean`) vale na conversa que tem a marca, como desde a DEC-319: pela
+  `ml.marca_sem_o_jean`, em qualquer papel menos o orçamento quando o contato tem a marca (`marca`) da RXSync ou da AVX;
+  fora disso, na missão da marca; e, na secretária, também quando o contato tem o `negocio_interesse` de uma das duas,
+  que só a origem "indicação de terceiro" grava. As três respostas fixas que citavam o Jean (a de IA, a de "quem é você"
+  e a de "isso é com o Jean") saem com "a equipe" nessa mesma conversa (`sql/126`, `ml.fixa_sem_o_jean`, o gatilho
+  `fixa_sem_o_jean` da `ml.mensagens`). O cliente da AVX ou da RXSync que escreve à secretária sem a marca nem o
+  interesse gravados não tem marca na conversa: ali vale o manual e a regra nova do 21 (quem diz ser cliente ou lead
+  ouve "a equipe"), sem retenção, porque o servidor não sabe de que empresa a pessoa é.
+- A trava 101, a trava 42, o manual da secretária, o fluxo da secretária, o `CLAUDE.md` e o `docs/contexto.md` passam a
+  dizer isso assim. O manual da
+  AVX, o da RXSync, o de vendas e o do orçamento já diziam.
 
 ## DEC-332 — A medida do cache sai do diário, depois do Merge, e os totais somam a escrita no cache (Q-144)
 
@@ -329,7 +351,8 @@ trava 102 e no registro do incidente ([`docs/incidentes/2026-12-07-oferta-desmen
 
 ## DEC-320 — No orçamento e na secretária comum, ela continua falando em nome do Jean
 
-07/12/2026. Resposta do Jean à Q-142, pelo orquestrador. **Completa a DEC-319; a DEC-032 continua valendo.**
+07/12/2026. Resposta do Jean à Q-142, pelo orquestrador. **Completa a DEC-319; a DEC-032 continua valendo. Completada
+pela DEC-333.**
 
 - No orçamento e na secretária comum, os papéis em que ela trabalha só para o Jean, ela continua falando em nome dele,
   como hoje ("vou passar para o Jean").

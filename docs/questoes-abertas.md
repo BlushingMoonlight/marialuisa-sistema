@@ -199,7 +199,7 @@ incidente volta para "sem trava", com a pausa pelo comando 12.
 - Q-132 → DEC-306 (o `rxsync.aviso_ia` ligado; depois de duas semanas, a comparação no resumo da semana e, com a queda de até 20%, a sugestão de ligar o da AVX)
 - Q-144 → DEC-332 (sem chave da Anthropic na sessão: a medida do cache sai do diário do 80 depois do Merge, e os totais somam a escrita no cache)
 - Q-140 → DEC-301 (o resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp)
-- Q-142 → DEC-320 (o orçamento e a secretária comum continuam em nome do Jean; o "sem o Jean" vale só para a RXSync e a AVX)
+- Q-142 → DEC-320 e DEC-333 (o orçamento e a secretária comum continuam em nome do Jean; com os clientes e leads da RXSync e da AVX, sempre "a equipe")
 - Q-141 → DEC-327 (quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele)
 - Q-148 → DEC-331 (a chave dos eventos da AVX é revogada depois que a ficha passar pelo endereço novo e os contatos antigos forem entregues; a do conhecimento fica)
 

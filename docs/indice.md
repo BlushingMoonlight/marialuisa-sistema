@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (321)
+## Decisões (322)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-333 | O nome do Jean depende da missão: no pessoal, pode; com os clientes e leads das empresas, a equipe | — |
 | DEC-332 | A medida do cache sai do diário, depois do Merge, e os totais somam a escrita no cache (Q-144) | sql/125 |
 | DEC-331 | A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais | sql/124; trava 108; workflow 95 |
 | DEC-330 | Cache de prompt de verdade: o fixo antes do ponto e a escrita cobrada certo | sql/123; trava 62; workflow 06, 21, 24, 71, 76, 80 |
@@ -435,7 +436,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 98 | O aviso de lead, de "precisa de você" e de "quer fechar" diz de quem é: a marca, o nome do contato marcado como texto de terceiro, o final do número e a frase (…) | banco, n8n |
 | 99 | Pelo WhatsApp do Jean, a citação só sai do texto da conversa do contato de quem ele perguntou, lida na hora: o contato vem do nome ou do final que ele disse, e (…) | banco, n8n |
 | 100 | Pelo WhatsApp do Jean, a resposta curta é lida com a conversa recente, e a conversa recente nunca vira comando sozinha: o que muda alguma coisa espera o "pode" (…) | banco, n8n |
-| 101 | Para fora, a equipe: numa conversa da RXSync ou da AVX, a mensagem que cita o Jean não sai, também com o Jean no "pode dizer" e no recado; a Revisora reescreve (…) | banco, n8n, Git |
+| 101 | Para fora, a equipe: com os clientes e os leads da RXSync e da AVX, numa conversa da marca, a mensagem que cita o Jean não sai, também com o Jean no "pode (…) | banco, n8n, Git |
 | 102 | O combinado pelo Jean vale como fato: antes de responder, o 21 lê o que já foi dito ao contato por ordem ou com o ok dele, e o pedido leva esse bloco; o juiz e (…) | banco, n8n |
 | 103 | Nada de desdizer sozinha: a resposta que retira, corrige, contradiz ou pede desculpa pelo que já foi dito, numa conversa em que já saiu alguma mensagem dela, a (…) | banco, n8n |
 | 104 | Segurar a conversa na hora: o Projeto segura a conversa de um contato pela leitura; com uma marca própria; o que estava na fila fica retido, nada novo sai, só (…) | banco, n8n, pipeline |

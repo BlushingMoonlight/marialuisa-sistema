@@ -34,7 +34,7 @@ não decide a estratégia.
 - o Jean pergunta qualquer coisa de qualquer papel, no Projeto ou pelo WhatsApp.
 
 **Para fora, a equipe** (DEC-319, trava 101): nos papéis 2, 3 e 4, e na secretária com quem chegou por indicação para
-uma marca, o Jean não aparece pelo nome para o contato. O que entra e o que sai:
+uma marca ou diz ser cliente ou lead de uma delas (DEC-333), o Jean não aparece pelo nome para o contato. O que entra e o que sai:
 
 | Passo | O contato lê | O Jean recebe |
 | --- | --- | --- |
