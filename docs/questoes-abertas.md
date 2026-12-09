@@ -11,9 +11,39 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-145**.
+Próximo número livre: **Q-149**.
 
 ## Em aberto
+
+### Q-147 — O contato da AVX só com e-mail: mostrar no CRM, juntar com a ficha que vier depois e proteger o resumo?
+
+**De onde veio:** a DEC-331 ([`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.8). O contato antigo só com e-mail
+entra no CRM sem número. Duas coisas ficaram de fora: a "Ler CRM" não mostra o e-mail; e, se essa pessoa mandar depois a
+ficha do site com um telefone, a ficha nova junta pelo telefone e vira um segundo contato (o e-mail só junta na
+importação), e o "esquecer" de um deles não apaga o outro. E o resumo do e-mail (o identificador de quem não tem
+número, e o que fica na `ml.esquecidos`) é calculado pelo banco sem a chave do servidor, diferente do HMAC do número
+(trava 1): quem tiver o banco e um e-mail consegue conferir se ele está lá.
+
+**Sugestão:** num PR pequeno, com fluxo primeiro, o 90 e o 95 calcularem também o HMAC do e-mail com a chave do
+servidor (uma coluna nova no contato, no lugar do resumo), a entrada do site da AVX procurar também pelo e-mail antes de
+criar o contato, e a "Ler CRM" mostrar só se o contato tem e-mail (sim ou não), sem o endereço.
+
+### Q-146 — A saída para a AVX: tirar o ramo da AVX do 94?
+
+**De onde veio:** a DEC-331 ([`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.8). O n8n da AVX sai do Dokploy,
+e o `avx.saida` ficou desligado e fora do ar; o 94 ainda tem o ramo da AVX (o host e a credencial "Saída para a AVX
+(x-ml-chave)"), que não manda nada com o touch point fora do ar.
+
+**Sugestão:** tirar o ramo da AVX do 94 (o `scripts/saida_destinos.json`) e a credencial no n8n dela num PR pequeno,
+depois de o n8n da AVX sair de vez.
+
+### Q-145 — A missão de prospecção para a AVX que o Jean cria à mão continua valendo?
+
+**De onde veio:** a DEC-331. A AVX saiu do "bora trabalhar" (a cerca recusa a frente da AVX), mas o "criar missão" de
+prospecção com o negócio `avx`, que é uma ordem do Jean pelo Projeto, continua aceito.
+
+**Sugestão:** deixar como está (é uma ordem dele, uma por vez, com o lote aprovado por ele); se a regra for "nunca
+mais prospectar para a AVX", o "criar missão" passa a recusar o negócio `avx` na prospecção, num PR pequeno.
 
 ### Q-144 — A medida do cache com a API de verdade: com uma chave da Anthropic no ambiente da sessão?
 
@@ -181,6 +211,7 @@ incidente volta para "sem trava", com a pausa pelo comando 12.
 - Q-140 → DEC-301 (o resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp)
 - Q-142 → DEC-320 (o orçamento e a secretária comum continuam em nome do Jean; o "sem o Jean" vale só para a RXSync e a AVX)
 - Q-141 → DEC-327 (quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele)
+- Q-148 → DEC-331 (a chave dos eventos da AVX é revogada depois que a ficha passar pelo endereço novo e os contatos antigos forem entregues; a do conhecimento fica)
 
 ## Fontes
 

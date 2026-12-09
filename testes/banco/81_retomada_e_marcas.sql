@@ -228,9 +228,9 @@ BEGIN
   mp := ml.missao_permanente('avx');
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
   VALUES (mp, 'pessoa', 'Pessoa Inventada', '5511934560' || '983', repeat('e', 64), 'site', 'teste', 'teste') RETURNING id INTO kp;
-  -- Com a retomada da AVX desligada, nenhum horário: a conversa fica como antes.
-  ASSERT ml.horarios_para_oferecer(kp) = '[]'::jsonb, 'os horários sem a retomada';
-  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('avx.tudo', 'avx.retomada');
+  -- Com a ficha da AVX desligada, nenhum horário: a conversa fica como antes. Na AVX, os horários vêm com a ficha (DEC-331).
+  ASSERT ml.horarios_para_oferecer(kp) = '[]'::jsonb, 'os horários sem a ficha';
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('avx.tudo', 'avx.ficha');
   r := ml.horarios_para_oferecer(kp);
   ASSERT jsonb_array_length(r) = 2, 'os dois horários: ' || r::text;
   ASSERT left(r->0->>'quando', 10) <> left(r->1->>'quando', 10), 'no mesmo dia: ' || r::text;

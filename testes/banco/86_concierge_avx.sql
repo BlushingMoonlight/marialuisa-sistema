@@ -1,6 +1,6 @@
 -- Teste: a ficha da AVX que vira concierge e o pedido de orçamento (sql/082; DEC-267; travas 75 e 87). Desligado, nada
 -- abre; com o avx.ficha ligado (sem o avx.retomada), a vez abre, avisa o Jean com a cidade e faz um contato só, no tom
--- de concierge, com o manual de vendas e o do negócio e sem o de prospecção; com o avx.retomada também, até 3; o pedido
+-- de concierge, com o manual de vendas e o do negócio e sem o de prospecção; a retomada da AVX saiu, e a vez é uma só (DEC-331); o pedido
 -- de orçamento só guarda com o touch point ligado, com os itens limpos, avisa pelo 93 e aparece na "Ler estado". Dados
 -- inventados.
 BEGIN;
@@ -58,11 +58,11 @@ BEGIN
   ASSERT strpos(r->>'manual', 'MANUAL DE VENDAS') > 0 AND strpos(r->>'manual', 'MANUAL DO NEGÓCIO') > 0
          AND strpos(r->>'manual', 'MANUAL DE PROSPECÇÃO') = 0, 'os manuais do concierge';
 
-  -- 5. Com o avx.retomada também: até 3 vezes, e a 1ª não é a última.
-  UPDATE ml.touch_points SET ligado = true WHERE nome = 'avx.retomada';
-  ASSERT ml.vezes_do_caso('avx', 'formulario.enviado') = 3, 'as vezes com a retomada';
+  -- 5. A retomada da AVX saiu (DEC-331, trava 108): mesmo com o avx.retomada ligado à força, a ficha tem uma vez só.
+  UPDATE ml.touch_points SET ligado = true, construido = true WHERE nome = 'avx.retomada';
+  ASSERT ml.vezes_do_caso('avx', 'formulario.enviado') = 1, 'as vezes com a retomada';
   r := ml.contexto_da_retomada(ret);
-  ASSERT NOT (r->'retomada'->>'ultimo')::boolean, 'a 1ª não é a última com a retomada';
+  ASSERT (r->'retomada'->>'ultimo')::boolean, 'a 1ª é a última, com a retomada';
 
   -- 6. O pedido de orçamento: desligado, nada; ligado, os itens limpos, o aviso e a "Ler estado".
   ped := jsonb_build_object('versao', 1, 'evento_id', '2b7e1c2a-9d1f-4c55-8c1e-000000000401', 'tipo', 'orcamento.pedido',

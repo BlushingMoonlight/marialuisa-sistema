@@ -18,13 +18,13 @@ BEGIN
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)),
     ('vendas', 'manual de vendas', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
   cerca := jsonb_build_object('frentes', '[{"negocio": "rxsync", "nicho": "clinicas", "cidade": "Cidade Exemplo"},
-                                           {"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}]'::jsonb,
+                                           {"negocio": "rxsync", "nicho": "clinicas", "cidade": "Vila Inventada"}]'::jsonb,
     'verba_mes', 100, 'teto_dia', 10, 'janela', '{"inicio": "00:00", "fim": "23:59"}'::jsonb, 'aberturas', ab);
 
   -- 1. A meta de partida: a da cerca, sem quem pôs.
   ASSERT (ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca))->>'ok')::boolean, 'ligar';
   f1 := (SELECT id FROM ml.frentes WHERE nicho = 'clinicas' AND cidade = 'Cidade Exemplo');
-  f2 := (SELECT id FROM ml.frentes WHERE nicho = 'arquitetura' AND cidade = 'Vila Inventada');
+  f2 := (SELECT id FROM ml.frentes WHERE cidade = 'Vila Inventada');
   ASSERT (SELECT amostra_minima = 50 AND resultados_meta = 1 AND meta_por IS NULL AND meta_em = now() FROM ml.frentes WHERE id = f1),
     'a frente nova sem a meta da cerca';
 

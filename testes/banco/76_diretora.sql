@@ -19,7 +19,7 @@ BEGIN
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)),
     ('vendas', 'manual de vendas', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
   cerca := jsonb_build_object('frentes', '[{"negocio": "rxsync", "nicho": "clinicas", "cidade": "Cidade Exemplo"},
-                                           {"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"},
+                                           {"negocio": "rxsync", "nicho": "clinicas", "cidade": "Vila Inventada"},
                                            {"negocio": "rxsync", "nicho": "clinicas", "cidade": "Outra Cidade"}]'::jsonb,
     'verba_mes', 100, 'teto_dia', 10, 'janela', '{"inicio": "00:00", "fim": "23:59"}'::jsonb, 'aberturas', ab);
 
@@ -29,7 +29,7 @@ BEGIN
   ASSERT (ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca))->>'ok')::boolean, 'ligar';
   UPDATE ml.cerca SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id;  -- todos os dias, sem hora: o teste não depende da hora (DEC-302)
   f1 := (SELECT id FROM ml.frentes WHERE cidade = 'Cidade Exemplo');
-  f2 := (SELECT id FROM ml.frentes WHERE nicho = 'arquitetura');
+  f2 := (SELECT id FROM ml.frentes WHERE cidade = 'Vila Inventada');
   f3 := (SELECT id FROM ml.frentes WHERE cidade = 'Outra Cidade');
   ASSERT ml.semana_da_empresa() = 1, 'a semana 1';
   r := ml.diretora_precisa();
@@ -207,7 +207,7 @@ BEGIN
   UPDATE ml.cerca SET janela = '{"inicio": "00:00", "fim": "00:01"}';
   IF (now() AT TIME ZONE 'America/Sao_Paulo')::time >= time '00:01' THEN
     r := to_jsonb(ml.relatorio_do_dia());
-    ASSERT r #>> '{}' ~ '^avx [0-9]+ [0-9]+ [0-9]+ gasto 11\.00$', 'o relatório: ' || r::text;
+    ASSERT r #>> '{}' ~ '^rxsync [0-9]+ [0-9]+ [0-9]+ gasto 11\.00$', 'o relatório: ' || r::text;
     ASSERT ml.relatorio_do_dia() IS NULL, 'o relatório duas vezes';
   END IF;
 END

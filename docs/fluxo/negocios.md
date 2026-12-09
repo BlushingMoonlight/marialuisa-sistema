@@ -21,8 +21,8 @@ não decide a estratégia.
 | --- | --- | --- | --- | --- | --- |
 | 1. Secretária do Jean | o Jean | recados, lembretes, agenda de reunião, orçamentos pessoais | `secretaria.md`, `orcamento.md` | as missões e os contatos com marca `jean` | a missão de secretária e de orçamento, os comandos de hoje |
 | 2. Contratada pela RXSync | a RXSync | atende o site, o chat, as fichas e o mini teste; retoma cadastros; acompanha as clínicas (onboarding, teste, conexão, check-in, retenção, cobrança) | `negocio_rxsync.md` mais o `maria/conhecimento.md` do `rxsync-sistema` | só marca `rxsync`, papel 2 | a chave dos eventos da RXSync; o WhatsApp dela |
-| 3. Contratada pela AVX | a AVX | atende a ficha no tom de concierge e leva à reunião (com a equipe, para fora); pede orçamento a fornecedores da AVX | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao-sistema` | só marca `avx`, papel 3 | a chave dos eventos da AVX; o WhatsApp dela |
-| 4. A empresa dela | a RXSync, a AVX e os negócios futuros, como cliente | prospecção e venda como serviço: busca, mensagem, retorno, venda, link | `prospeccao.md`, `vendas.md`, `manuais/papeis/` (a empresa de agentes, DEC-204) | as frentes e a cerca de cada marca | a busca de empresas, a cerca, o "bora trabalhar" |
+| 3. Contratada pela AVX | a AVX | responde, uma vez, a quem mandou uma entrada pelo site, no tom de concierge, e leva à reunião (com a equipe, para fora); pede orçamento a fornecedores da AVX; não prospecta para a AVX (DEC-331) | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao-sistema` | só marca `avx`, papel 3 | toda entrada do site direto pelo 95 e os contatos antigos do banco da AVX pelo 90, só no CRM (DEC-331); o WhatsApp dela |
+| 4. A empresa dela | a RXSync e os negócios futuros, como cliente (a AVX saiu, DEC-331) | prospecção e venda como serviço: busca, mensagem, retorno, venda, link | `prospeccao.md`, `vendas.md`, `manuais/papeis/` (a empresa de agentes, DEC-204) | as frentes e a cerca de cada marca | a busca de empresas, a cerca, o "bora trabalhar" |
 
 **Nada vaza de um papel para outro** (trava 82):
 
@@ -94,13 +94,15 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
-| `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | construído e desligado (DEC-267) |
+| `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | construído e desligado (DEC-331): liga pelo comando, com o "pode", depois de o site apontar para o endereço novo |
+| `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | construído e desligado (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
+| `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
-| `avx.prospeccao` | AVX | a frente do papel 4 | como está |
+| `avx.prospeccao` | AVX | a frente do papel 4 | saiu (DEC-331): desligado e fora do ar; o "bora trabalhar" recusa a frente da AVX (`avx_so_site`) |
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção, em dois balões e com uma apresentação só (DEC-314), com a medição da taxa de resposta | o da RXSync ligado pelo Jean, o da AVX construído e desligado até a comparação no resumo da semana (DEC-273, DEC-306) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
-| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | construído e desligado para a AVX e o RXSync (DEC-279, DEC-298): o 94 com a credencial `x-ml-chave` de cada um; liga pelo comando, com o "pode" (seção 3.16) |
+| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync construído e desligado (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele, e liga pelo comando, com o "pode" (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX sai (DEC-331, Q-146) |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
@@ -593,28 +595,167 @@ flowchart TD
   G -- não --> I[segue a conversa; o fato fica no resumo do dia]
 ```
 
-### 3.8 A AVX: a ficha que vira concierge e reunião, e o orçamento a fornecedores
+### 3.8 A AVX: toda entrada do site direto à Maria, a resposta uma vez, os contatos antigos e o orçamento a fornecedores
+
+A AVX ficou só com o site (DEC-331): o n8n da AVX sai do Dokploy, e toda entrada do site da AVX (a ficha de contato e
+qualquer outro formulário de lá) chega direto à Maria, por um webhook público só dela, o workflow 95. A Maria é a dona
+desses contatos, no CRM dela. Ela responde a quem pediu, uma vez, e não prospecta mais para a AVX.
 
 ```mermaid
 flowchart TD
-  A[formulario.enviado da AVX] --> B[aviso ao Jean: quem, cidade, o que escreveu]
-  B --> C{deixou telefone?}
-  C -- não --> D[fica com o Jean, pelo e-mail de sempre]
-  C -- sim --> E[Maria chama no tom de concierge, em até 1 hora no horário]
-  E --> F[até 3 perguntas, uma por vez: o imóvel e o momento, a cidade, o arquiteto]
-  F --> G[oferece dois horários da agenda de reunião, em dias diferentes]
-  G --> H{marcou?}
-  H -- sim --> I[aviso ao Jean: a reunião, com o resumo das respostas]
-  H -- não --> J[retomada, seção 3.6]
+  A[a pessoa envia uma entrada no site da AVX] --> B[workflow 95: o cabeçalho de origem confere?]
+  B -- não --> X[400, nada grava]
+  B -- sim --> C{a armadilha contra robô veio preenchida?}
+  C -- sim --> Y[200 de mentira, nada grava]
+  C -- não --> E{só os campos conhecidos, cada um no tamanho máximo, com nome e um e-mail ou telefone?}
+  E -- não --> W[400, nada grava]
+  E -- sim --> D{3 na hora do mesmo e-mail, telefone ou endereço?}
+  D -- sim --> Z[429, nada grava]
+  D -- não --> D2{mais de 30 gravadas na hora?}
+  D2 -- sim --> S[só o e-mail ao Jean, sem gravar, até 100 na hora; depois, 429]
+  D2 -- não --> F{o avx.site está ligado?}
+  F -- não --> V[o e-mail ao Jean e o ok ao site; nada entra no banco]
+  F -- sim --> G[(o evento formulario.enviado da marca avx, com o formulário, origem site da AVX, base legal do pedido do titular)]
+  G --> H[e-mail ao Jean com a entrada, como antes]
+  G --> I[aviso do lead novo ao Jean, com a cidade]
+  I --> J{deixou telefone e o avx.ficha está ligado?}
+  J -- não --> K[fica com o Jean, pelo e-mail]
+  J -- sim --> L[Maria responde, uma vez, no tom de concierge, em até 1 hora no horário]
+  L --> M[até 3 perguntas, uma por vez, e os dois horários da agenda de reunião, em dias diferentes]
+  M --> N{a pessoa responde?}
+  N -- sim --> O[a conversa segue pelo 21, como qualquer resposta]
+  N -- não --> P[nada mais sai por iniciativa dela: a pessoa só pediu a resposta]
 ```
 
-**O orçamento a fornecedores da AVX** usa a missão de orçamento que já existe (papel 3, em nome da AVX): o Jean cria
-pelo comando de hoje, com o briefing. O tipo `orcamento.pedido` da API fica pronto e desligado, para quando o sistema
-da AVX tiver a ficha técnica e mandar a lista de equipamentos sozinho.
+| Passo | Entra | Sai | Grava |
+| --- | --- | --- | --- |
+| Webhook (o 95) | o POST do site, com o cabeçalho `x-avx-origem` | 200, 202, 400, 429 ou 503 | nada nas execuções (o conteúdo não fica no n8n) |
+| Conferir a entrada | os campos (nome, e-mail, telefone, estado, cidade, assunto, mensagem, a armadilha, a origem, o aceite e a versão do aceite), o `formulario` (qual entrada do site; a ficha de contato, se vier vazio) e os `campos` daquele formulário (até 12, cada um com até 500 letras) | o evento montado e o e-mail | a contagem por hora, só com o hash do e-mail, do telefone e do endereço (o IP do último salto, que quem manda não troca) |
+| Gravar a entrada | o evento, o tamanho e o HMAC do telefone | o código para o site | `api_eventos` (o id e o resumo), pela mesma entrada dos eventos da API, com a marca `avx` |
+| Motor | o evento novo | o aviso do lead e a vez da resposta | a pessoa no CRM, a origem "site da AVX" e a base legal do pedido do titular; o contato fica só para responder (trava 95) |
+| E-mail ao Jean | a entrada | o e-mail pelo Resend, ao endereço do Jean | nada |
 
-Do lado da Maria (DEC-267): a ficha liga pelo `avx.ficha`; o aviso ao Jean leva a cidade, e o primeiro contato é o
-concierge do 21; a 2ª e a 3ª vez são a retomada, só com o `avx.retomada` ligado. O `orcamento.pedido` guarda os itens
-numa lista fechada, avisa o Jean e mostra a lista na "Ler estado"; a missão continua com o Jean, pelo Projeto.
+O nome é obrigatório, e um e-mail ou um telefone também (sem nenhum dos dois, não há a quem responder); a mensagem é
+obrigatória só na ficha de contato. O número que não dá o HMAC, o banco que recusa e o banco fora do ar mandam o
+e-mail ao Jean do mesmo jeito: a pessoa vê o ok, e a falha vai ao 01. Só quando nem o banco nem o e-mail dão certo a
+pessoa vê o erro, para tentar de novo.
+
+**O que ela faz com a entrada** (DEC-331, trava 108): a resposta é a resposta a um pedido, como a do chat do RXSync
+(seção 3.3): sai uma vez só, com a hora do pedido, e não é iniciativa dela. A 2ª e a 3ª vez (o `avx.retomada`) saíram.
+Se a pessoa responde, a conversa segue pelo 21; se não, nada mais sai: o lote, a pedida, o retorno e a vez da retomada
+para esse número ficam descartados (trava 95). A AVX não entra mais no "bora trabalhar": a cerca recusa a frente da AVX
+(`avx_so_site`), as frentes da AVX ficaram fora e as aberturas da AVX saíram da cerca. Os contatos que a prospecção da
+AVX já tinha ficam só para responder: quem responder é atendido, e nada mais sai por iniciativa dela.
+
+**Desligado ao nascer.** O 95 publica ativo, mas o banco só aceita a entrada com o `avx.site` ligado; até lá, o 95
+manda a entrada ao Jean por e-mail e responde ok ao site, e nada entra no banco (nenhuma entrada se perde entre o site
+apontar para cá e o Jean ligar). O Jean liga o `avx.site` pelo comando, com o "pode", depois de o site da AVX apontar
+para o endereço novo. O caminho do 95 fica fora deste repositório (no Bitwarden); no site, ele é público por natureza,
+e a proteção é o cabeçalho de origem, o limite e a armadilha. É uma exceção ao ADR 0014: um site falando direto com a
+Maria, registrada pelo orquestrador no `saas-standards`.
+
+**Os contatos antigos do banco da AVX.** Antes de o n8n da AVX sair, os contatos que o site da AVX já tinha guardado
+chegam à Maria pelo aviso de hoje (o workflow 11 da AVX, pela chave dos eventos), um a um, como o tipo
+`contato.importacao` (a importação), com a origem "site da AVX" e a data original. Ela grava cada um no CRM, sem
+conversa nenhuma: são antigos, e a regra de não incomodar vale. O "ok" de cada aviso só sai depois de o contato estar
+gravado, e é ele que a fila da AVX conta como entregue antes de apagar o banco de lá (o plano da AVX,
+`avxautomacao-sistema#107`).
+
+```mermaid
+flowchart TD
+  A[o banco da AVX enfileira cada contato antigo, sem a mensagem] --> B[workflow 11 da AVX manda o contato.importacao pela chave]
+  B --> C[workflow 90: a chave, o envelope e o reenvio, como qualquer evento]
+  C --> D{tem telefone ou e-mail?}
+  D -- não --> R1[422 sem_contato]
+  D -- sim --> E{saiu, foi esquecido ou está na lista do Jean?}
+  E -- sim --> R2[422 saiu, esquecido ou nao_responder: não entra]
+  E -- não --> P{a data original mais 2 anos já passou?}
+  P -- sim --> R5[422 prazo_vencido: não entra]
+  P -- não --> F
+  F{o mesmo telefone, e-mail ou número da AVX já está no CRM, na AVX?}
+  F -- sim --> R3[(junta: o contato ganha a origem com a data original e o e-mail ou a referência que faltavam)]
+  F -- não --> G[(o contato novo na AVX, só para responder, com o telefone ou só com o e-mail; a pessoa no CRM; a origem site da AVX com a data original)]
+  R3 --> H[200 gravado true, juntado]
+  G --> H2[200 gravado true, gravado]
+  H & H2 --> I[a fila da AVX marca entregue; nenhuma mensagem, nenhuma vez e nenhum aviso de lead novo]
+  R1 & R2 & R5 --> J[a fila da AVX não conta como entregue]
+```
+
+| Passo | Entra | Sai | Grava |
+| --- | --- | --- | --- |
+| A fila da AVX | os contatos do banco `avx`, menos quem saiu da Maria | um `contato.importacao` por contato, sem a mensagem | `avx.maria_saida` (do lado da AVX) |
+| A entrada (o 90) | o evento, a chave da AVX, o HMAC do telefone | 200 `gravado: true` (gravado ou juntado), 422 com o motivo (sem_contato, saiu, esquecido, nao_responder ou prazo_vencido), 429 no limite por minuto ou 500 se o banco cai | `api_eventos`, já trabalhado e sem o corpo |
+| O CRM | o nome, o telefone, o e-mail, a data original, a página, o aceite | nada para fora | o contato (missão permanente da AVX, só para responder, com o fim do prazo), a pessoa no CRM pelo gatilho e a origem com a data original |
+| A limpeza da noite (o 02) | o contato importado sem conversa | nada para fora | apaga o contato e a pessoa do CRM na noite do dia em que o prazo vence |
+
+O `contato.importacao` não tem touch point: ele só grava no CRM, nunca manda nada, e quem liga o envio é o banco da AVX
+(o passo 3 do plano de encerramento de lá). Só a AVX (e a marca de teste, que recebe 200 sem gravar) manda esse tipo.
+
+**A chave dos eventos da AVX** é revogada depois que a ficha passar pelo endereço novo (o `avx.site` ligado e uma ficha
+de verdade gravada) e a fila dos contatos antigos ficar toda entregue, antes de desligar o n8n da AVX: num PR pequeno,
+um SQL novo põe `vale_ate = now()` na linha da AVX que só pode `eventos` na `ml.marcas_chaves` (ou tira o `eventos` do
+`pode`, se a mesma linha pode outra coisa). Daí em diante, o 90 responde 401 a essa chave (nem `pessoa.esquecer` entra
+por ela: quem pedir para apagar escreve à AVX, que repassa ao Jean); o 95 não depende dela. A
+chave do conhecimento da AVX continua valendo.
+
+**As três coisas que o plano da AVX pede a este fluxo:**
+
+- **(a) O tipo:** `contato.importacao`. O contato entra no CRM sem conversa nenhuma: nenhuma mensagem, nenhuma vez,
+  nenhum aviso de lead novo.
+- **(b) Uma pessoa, um registro:** antes de criar, ela procura o contato da AVX (a marca, ou uma missão da AVX) pelo
+  telefone, pelo e-mail e pelo número da AVX (o `ref_externa`). Achou, junta: o contato ganha a origem com a data
+  original e o e-mail ou a referência que faltavam (o contato que só tinha o e-mail ganha também o telefone que chegou,
+  e o que já tem outro telefone fica com o dele); a resposta é `juntado`. Não achou, cria. Quem só tem e-mail entra
+  sem número (identificado pelo hash do e-mail, só na AVX): fica no CRM e não recebe nada, porque sem número não há
+  conversa. O e-mail fica no contato (só na AVX), e a entrada nova do site também o guarda; ele some quando o contato é
+  esquecido ou apagado. O telefone que não vira número sai do evento, e o contato entra pelo e-mail (ou volta 422, sem
+  contato). O mesmo evento mandado de novo é duplicado e repete a resposta da primeira vez.
+- **(c) O "ok" só depois de gravar:** a resposta 200 (`{"recebido":true,"gravado":true,"evento_id":"…",
+  "duplicado":false,"resultado":"gravado"}`, ou `juntado`) sai depois de o contato e a origem estarem gravados, na mesma
+  transação. O que não entra volta 422 (`{"erro":"recusado","motivo":"saiu"}`, e assim para `esquecido`,
+  `nao_responder` e `sem_contato`). Se o banco cai, a resposta é 500 e a fila da AVX tenta de novo. Só o 200 com
+  `gravado: true` é "entregue". A importação divide o limite de 60 eventos por minuto da marca avx com a entrada do
+  site: passou, volta 429, e a fila da AVX tenta de novo. A fila manda um por vez (dois eventos da mesma pessoa ao
+  mesmo tempo podem virar dois contatos).
+- **Quem saiu ou foi esquecido:** a AVX não reenvia, mas, se chegar, ela recusa: o bloqueio (o "pare"), o estado
+  "saiu", a lista "Números que ela não responde" e quem foi esquecido, também quando o evento chega só pelo e-mail ou
+  pela referência de um contato que saiu. O "esquecer" apaga o contato, então passa a guardar só o hash do número e do
+  e-mail numa lista à parte (a `ml.esquecidos`, sem nome nem texto), e a importação confere nela. O "esquecer" do Jean
+  vale para todas as marcas; o `pessoa.esquecer` de um negócio, só para a marca dele. O resumo do e-mail é calculado
+  sem a chave do servidor (Q-147).
+
+O evento, para o passo 3 da AVX: o envelope de sempre (`versao` 1, um `evento_id` novo, o `tipo` `contato.importacao`, o
+`ocorrido_em` com a data original e o `ref_externa` com o id do contato na AVX); a `pessoa` com o nome, o telefone só
+com dígitos (quando houver) e o e-mail; a `origem` com o canal, a página e as utm; o `consentimento` com a base legal do
+pedido do titular, o aceite do WhatsApp e a versão do texto. A mensagem não vai.
+
+**O que o plano de encerramento da AVX pergunta a este PR** (`avxautomacao-sistema`, `docs/planos/encerramento.md`,
+seções 3 e 4):
+
+- **O aviso de cada entrada:** sai pelo Resend da Maria (a credencial "Resend (aviso de reserva)", com o remetente do
+  domínio dela), ao e-mail do Jean, e não ao `sac@` da AVX; a chave do Resend da AVX não é usada aqui.
+- **O workflow 12 da AVX** (quem saiu da Maria) deixa de ser avisado: o `avx.saida` fica desligado e fora do ar.
+- **A origem:** vai no próprio contato (a origem `site`, com o detalhe "O site da AVX, contato de DD/MM/AAAA") e na
+  origem do CRM (o evento `contato.importacao`, a página e o aceite), além da chave da AVX.
+- **Duas fichas para a mesma pessoa:** não acontecem na importação (a regra do item b). O que ficou de fora: a entrada
+  nova do site junta só pelo telefone, então quem entrou só com e-mail e depois manda a ficha com telefone vira um
+  segundo contato (Q-147).
+- **"Entregue" é "gravado":** só o 200 com `gravado: true` (o item c).
+- **Por quanto tempo ela guarda** (a Política da AVX v8, seção 7): o contato importado fica só pelo prazo que ainda
+  restava no cadastro da AVX, contado da data original, e nunca mais que isso. O cadastro da AVX guarda quem não
+  contratou até 2 anos depois do último contato ou da última proposta; então o contato fica até a data original mais
+  2 anos (o `guardar_ate`), e a limpeza da noite (o 02) apaga, na noite do dia em que vence, o contato e a pessoa dele
+  no CRM (a limpeza do CRM espera o prazo; a pessoa só fica se tiver uma relação, que só nasce de conversa). O que já
+  venceu não entra (422, `prazo_vencido`). A importação não estende o prazo de ninguém: o contato que já estava com
+  ela (a ficha nova, uma conversa) segue o dele, e a origem da importação não o mantém ativo nem guardado por mais
+  tempo. Se a pessoa voltar a conversar, vale o prazo da missão permanente
+  (DEC-260: 6 meses depois da última conversa). Sai antes, na hora, com o "pare" ou o "esquecer". Para isso, o
+  `ocorrido_em` que a AVX manda é a data de onde o prazo dela conta (o último contato ou a última proposta). Quem
+  contratou um projeto: o que a lei manda guardar fica com a AVX; com a Maria, o mesmo teto de 2 anos.
+
+**O orçamento a fornecedores da AVX** usa a missão de orçamento que já existe (papel 3, em nome da AVX): o Jean cria
+pelo comando de hoje, com o briefing. O tipo `orcamento.pedido` da API fica construído e desligado; o sistema que o
+mandaria era o n8n da AVX, que sai.
 
 ### 3.9 A troca do número
 
@@ -1114,5 +1255,8 @@ flowchart TD
 
 ## Questões abertas para o Jean
 
-Nenhuma: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
+- **Q-145:** a missão de prospecção para a AVX que o Jean cria à mão continua valendo? Sugestão: sim, é ordem dele.
+- **Q-146:** tirar o ramo da AVX do 94 depois de o n8n da AVX sair de vez? Sugestão: sim, num PR pequeno.
+
+As outras: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
 programa de indicação são confirmadas com o Jean no PR 17c.

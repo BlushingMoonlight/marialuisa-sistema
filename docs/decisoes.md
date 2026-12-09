@@ -4,7 +4,84 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-331**.
+Próximo número livre: **DEC-332**.
+
+## DEC-331 — A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais
+
+09/12/2026. Decisão do Jean de 08/12, pelo orquestrador, com o acréscimo dele de 09/12 (toda entrada do site e os
+contatos antigos): a AVX fica só com o site, e o n8n da AVX sai do Dokploy. No `sql/124`, no workflow 95, na trava 108,
+no par com o `avxautomacao-sistema` e no fluxo ([`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.8). É uma
+exceção ao ADR 0014 (um site falando direto com a Maria), que o orquestrador registra no `saas-standards`.
+
+- **A porta:** um webhook público só para o site da AVX, o 95 (na faixa 90 a 99), que recebe toda entrada do site (a
+  ficha de contato e qualquer outro formulário, pelo campo `formulario`, com os campos dele em `campos`: até 12, cada um
+  com até 500 letras), com a proteção que o workflow 10 da AVX tinha: o cabeçalho de origem conferido, a armadilha
+  contra robô, o limite de 3 por hora do mesmo e-mail, telefone ou endereço (o IP do último salto) e de 30 gravadas por
+  hora no total (passou disso, a entrada vai só ao Jean por e-mail, até 100 por hora; contados só com o horário e um
+  hash, na memória do workflow), só os campos conhecidos, cada um com tamanho máximo, o nome e um e-mail ou telefone,
+  e nada guardado nas execuções. O caminho é criado na publicação e guardado no Bitwarden, fora deste repositório; no
+  site ele é público por natureza, e a proteção é o cabeçalho, o limite e a armadilha. A Maria é a dona desses contatos,
+  no CRM dela.
+- **O mesmo evento:** a ficha vira o `formulario.enviado` da marca avx, com a origem "site da AVX" e a base legal do
+  pedido do titular (LGPD, art. 7º, V), pela mesma entrada dos eventos da API (a `ml.api_receber_evento_da_marca`, com
+  a marca fixa; a entrada pela chave continua igual). O e-mail ao Jean com a ficha continua, pelo Resend.
+- **Não incomodar:** ela responde a quem pediu, uma vez, como a resposta do chat do RXSync (a hora do pedido, sem ser
+  iniciativa dela), no tom de concierge e com os dois horários de reunião (que, na AVX, passam a vir com o `avx.ficha`).
+  O contato fica só para responder (trava 95). A retomada da AVX (o `avx.retomada`, a 2ª e a 3ª vez) saiu.
+- **A AVX sai do "bora trabalhar":** o `avx.prospeccao` saiu, a cerca recusa a frente da AVX (`avx_so_site`), as frentes
+  da AVX ficaram fora e as aberturas da AVX saíram da cerca. A Diretora não escolhe mais nicho da AVX na região.
+  Os contatos que a prospecção da AVX já tinha ficam só para responder, sem pausar as missões: quem responder é
+  atendido, e nada mais sai por iniciativa dela.
+- **Os contatos antigos do banco da AVX** (com o plano da AVX, `avxautomacao-sistema#107`): antes de o n8n da AVX
+  sair, chegam pelo aviso de hoje (o workflow 11 da AVX, pela chave dos eventos), e este PR define as três coisas que o
+  plano pede:
+  - **(a) o tipo:** `contato.importacao`, com a origem "site da AVX" e a data original (o `ocorrido_em`). Ela grava cada
+    um no CRM (`ml.api_importar_contato`), só para responder, sem conversa nenhuma: nada sai, sem vez e sem aviso de
+    lead novo. O tipo não tem touch point: só grava.
+  - **O prazo (a Política da AVX v8, seção 7, acréscimo do orquestrador de 09/12):** o contato importado fica só pelo
+    prazo que ainda restava no cadastro da AVX, contado da data original, e nunca mais que isso: a data original (o
+    `ocorrido_em`, o último contato ou a última proposta) mais 2 anos, guardada no contato (`guardar_ate`). A limpeza da
+    noite (o 02, a `ml.limpar_permanente`) apaga na noite do dia em que vence (tudo o que vence até o fim daquele dia,
+    no horário de Brasília) o contato e a pessoa dele no CRM, que a limpeza do CRM espera até lá; a pessoa só fica se
+    tiver uma relação, que só nasce de conversa e segue a regra do CRM. O que já venceu não entra (422,
+    `prazo_vencido`). A importação não estende o prazo de ninguém: no contato que já estava com ela, vale o dele.
+    Se a pessoa voltar a conversar, vale o prazo da missão permanente (6 meses depois da última conversa).
+  - **(b) uma pessoa, um registro:** o mesmo telefone, o mesmo e-mail ou o mesmo número da AVX (a `ref_externa`) junta
+    no contato da AVX que já existe, que ganha só a origem e o e-mail ou a referência que faltavam; o contato que só
+    tinha o e-mail ganha também o telefone que chegou (e a pessoa do CRM passa a ser a do número), e o que já tem outro
+    telefone fica com o dele. O e-mail passa a
+    ficar no contato (a coluna `email`, só na AVX, na importação e na entrada do site; some quando o contato é esquecido
+    ou apagado). Quem só tem e-mail também entra no CRM, sem número (responde a Q-147): ninguém do banco da AVX fica de
+    fora. O telefone que não vira número sai do evento, e o contato entra pelo e-mail (ou volta 422, sem contato), em
+    vez de ficar parado num 400 na fila da AVX.
+  - **(c) o "ok" só depois de gravar:** o 200 (`gravado: true`, com o `resultado` gravado ou juntado) sai só depois de o
+    contato estar gravado, na mesma transação; é a confirmação de recebimento que a AVX conta antes de apagar o banco. O
+    que não entra volta 422, com o motivo; o mesmo evento mandado de novo repete a resposta da primeira vez; e o erro do
+    banco volta 500, nunca "ok". A importação divide o limite de 60 eventos por minuto da marca avx com a entrada do
+    site (o 429, "tente de novo"), e a fila da AVX manda um por vez: dois eventos da mesma pessoa ao mesmo tempo podem
+    virar dois contatos.
+  - **Quem saiu ou foi esquecido:** a AVX não reenvia, mas, se chegar, ela recusa (422): quem saiu (o bloqueio ou o
+    estado), quem está nos "Números que ela não responde" e quem foi esquecido, também quando chega só pelo e-mail ou
+    pela referência de um contato que saiu. Para isso, o "esquecer" passa a guardar
+    só o hash do número e do e-mail numa lista nova (a `ml.esquecidos`, sem nome nem texto), porque o contato esquecido é
+    apagado e não sobrava como recusar a volta dele. O "esquecer" do Jean vale para todas as marcas; o `pessoa.esquecer`
+    de um negócio, só para a marca dele. O número usa o HMAC com a chave do servidor (trava 1); o e-mail, um resumo
+    sem a chave, que o banco calcula sozinho (Q-147).
+- **A chave dos eventos da AVX** (responde a Q-148, com o orquestrador): é revogada depois que a ficha passar pelo
+  endereço novo (o `avx.site` ligado e uma ficha de verdade gravada) e a fila dos contatos antigos ficar toda entregue,
+  antes de desligar o n8n da AVX. Como: num PR pequeno, um SQL novo põe `vale_ate = now()` na linha da AVX que só pode
+  `eventos` na `ml.marcas_chaves` (ou tira o `eventos` do `pode`, se a mesma linha também pode outra coisa); a
+  `ml.api_chave` passa a recusar (401), e a entrada do site pelo 95 não depende dela; daí em diante, a AVX também não
+  manda mais `pessoa.esquecer` por ela (quem pedir para apagar escreve à AVX, que repassa ao Jean). A chave do
+  conhecimento da AVX continua valendo.
+- **O que o plano de encerramento da AVX pede a este PR** (o passo 1 de lá): o aviso de cada entrada sai pelo Resend da
+  Maria, ao e-mail do Jean, e não ao `sac@` da AVX; a Maria deixa de avisar o workflow 12 da AVX; o "entregue" da fila
+  de lá quer dizer gravado no CRM. As respostas completas e o evento do passo 3 de lá ficam no fluxo (seção 3.8).
+- **A saída para a AVX** (o `avx.saida`, o 94 avisando o n8n da AVX) saiu com o n8n da AVX: desligada e fora do ar.
+- **Desligado ao nascer:** o touch point novo `avx.site` nasce construído e desligado; o Jean liga pelo comando, com o
+  "pode", depois de o site da AVX apontar para o endereço novo. Desligado, o 95 manda o e-mail ao Jean e responde ok ao
+  site, sem gravar nada no banco: nenhuma entrada se perde nesse meio-tempo. O número que não dá o HMAC e o banco que
+  recusa ou cai também mandam o e-mail ao Jean.
 
 ## DEC-330 — Cache de prompt de verdade: o fixo antes do ponto e a escrita cobrada certo
 

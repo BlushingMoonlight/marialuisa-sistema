@@ -75,6 +75,8 @@ jobs:
         run: node testes/n8n/faixas.mjs
       - name: Testar a API dos negócios e o comando dos touch points (DEC-256)
         run: node testes/n8n/api.mjs
+      - name: Testar a ficha do site da AVX direto à Maria (DEC-331)
+        run: node testes/n8n/ficha_avx.mjs
       - name: Testar o conhecimento nas conversas (DEC-258)
         run: node testes/n8n/conhecimento.mjs
       - name: Testar os avisos de negócio e o touch point pelo WhatsApp (DEC-259)
