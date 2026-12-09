@@ -26,16 +26,6 @@ comando 12, com aprovação. Só que o 18 e o usuário `ml_leitura` eram, até a
 lista fechada, conferida pelo `scripts/regras_n8n.mjs`). Se não aceitar, a ferramenta sai do 18 e a causa 3 do
 incidente volta para "sem trava", com a pausa pelo comando 12.
 
-### Q-141 — Quem só pediu a resposta e pede, na conversa, para ser chamado depois
-
-**De onde veio:** a DEC-312. Quem chega pelo chat do site sem a caixa fica só para responder: o retorno do CRM, que é
-iniciativa dela, cai na saída. Se a pessoa escreve "pode me chamar amanhã", o pedido é dela, mas hoje só a caixa num
-formulário, o cadastro concluído e virar cliente soltam.
-
-**Sugestão:** o 21 marca, na resposta, quando a pessoa pede para ser chamada numa data, e esse pedido solta só aquele
-retorno (um, na data pedida), sem soltar o resto da iniciativa. Até lá, a resposta dela diz que fica à disposição quando
-a pessoa quiser voltar a falar.
-
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -179,6 +169,7 @@ a pessoa quiser voltar a falar.
 - Q-132 → DEC-306 (o `rxsync.aviso_ia` ligado; depois de duas semanas, a comparação no resumo da semana e, com a queda de até 20%, a sugestão de ligar o da AVX)
 - Q-140 → DEC-301 (o resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp)
 - Q-142 → DEC-320 (o orçamento e a secretária comum continuam em nome do Jean; o "sem o Jean" vale só para a RXSync e a AVX)
+- Q-141 → DEC-327 (quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele)
 
 ## Fontes
 

@@ -221,3 +221,5 @@ jobs:
         run: node testes/n8n/combinado.mjs
       - name: Segurar a conversa pelo Projeto na hora e reler antes de responder ao lead quente (DEC-323, DEC-324)
         run: node testes/n8n/segurar.mjs
+      - name: Testar o retorno que a pessoa pediu, a quem só pediu a resposta (DEC-327)
+        run: node testes/n8n/chamar_depois.mjs
