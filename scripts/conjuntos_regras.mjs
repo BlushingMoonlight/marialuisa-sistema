@@ -2,8 +2,8 @@
 // papel manda à IA: este script roda o nó que monta o pedido no workflow de verdade, com dados inventados, e copia as
 // regras e o esquema para o conjunto. Assim o 80 testa o modelo novo no pedido de produção, e nada fica para trás.
 // - a Maria: o 21 numa conversa de prospecção (sem material, sem retorno, sem o fim da missão);
-// - a Pesquisadora: o 70; a Supervisora: o 72; a Diretora: o 76 (a data e a verba da semana ficam como {hoje} e
-//   {verba_semana}, e o 80 põe as do caso); a Revisora: as regras do juiz do 24, e o esquema do banco ("juiz"); a
+// - a Pesquisadora: o 70; a Supervisora: o 72; a Diretora: o 76 (a data e a verba da semana vão no contexto, DEC-330, e
+//   o 80 monta as mesmas duas linhas com as do caso); a Revisora: as regras do juiz do 24, e o esquema do banco ("juiz"); a
 //   Analista: o 83 (o caso num bloco marcado como dado, DEC-280).
 // Uso: node scripts/conjuntos_regras.mjs --gravar | --conferir   (a Action "Conferir n8n e SQL" roda o --conferir)
 import fs from 'node:fs';
@@ -31,8 +31,15 @@ export function doWorkflow(papel) {
   if (papel === 'diretora') {
     const r = rodar(wf('76'), 'Montar o pedido', {}, { precisa: { precisa: true, motivo: 'semana', semana: 6 }, m: { modelo: 'm', empresa: 'openai' },
       manual: 'M', verba: { ok: true }, cerca: { verba_mes: 150 }, hoje: '{hoje}', totais: [] });
-    if (r.regras.split('35.00').length !== 2) throw new Error('a verba da semana da Diretora mudou de forma no 76');
-    return { regras: r.regras.replace('35.00', '{verba_semana}'), esquema: JSON.parse(r.esquema), formato: 'totais' };
+    // A verba da semana e a data ficam no começo do contexto (DEC-330), fora das regras; o 80 monta as mesmas duas linhas.
+    if (/35\.00|\{hoje\}/.test(r.regras)) throw new Error('a verba da semana ou a data voltaram às regras da Diretora no 76');
+    const linhas76 = r.contexto.split('\n').slice(0, 2).join('\n');
+    if (!/35\.00/.test(linhas76) || !/\{hoje\}/.test(linhas76)) throw new Error('a verba da semana da Diretora mudou de forma no 76');
+    const t = { papel: 'diretora', troca: 1, hoje: '{hoje}', manual: 'M', conjunto: { formato: 'totais', regras: r.regras, esquema: {},
+      casos: [{ id: 'diretora-01', entrada: { semana: 6, motivo: 'semana', cerca: { verba_mes: 150 } } }] } };
+    const c80 = rodar(wf('80'), 'Montar os casos', { 'Ler a troca': { t } }).contexto;
+    if (!c80.startsWith(linhas76 + '\n')) throw new Error('o 80 não monta a verba da semana e a data como o 76');
+    return { regras: r.regras, esquema: JSON.parse(r.esquema), formato: 'totais' };
   }
   if (papel === 'analista') {
     const r = rodar(wf('83'), 'Montar o pedido', {}, { r: { analise: 1, caso: {} }, m: { modelo: 'm', empresa: 'openai' },

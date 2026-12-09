@@ -36,6 +36,8 @@ PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD=teste_local node testes/ensaio/empre
   fim, no topo da pilha.
 - `ENSAIO_SO=<texto>` (só no da Maria) roda só os casos com esse texto no nome (vários, separados por vírgula);
   `ENSAIO_RASTRO=1` mostra os nós rodados no caso que falhou (no da empresa, os da pesquisa do dia 1).
+- `ENSAIO_PEDIDOS=<arquivo>` grava cada pedido à IA (as instruções, o esquema, o modelo, quem pediu), uma linha JSON por
+  pedido, sem a conversa; o `node scripts/medir_cache.mjs <arquivo>` mede o cache de prompt sobre ele (DEC-330).
 - Com a IA falsa (o padrão), as respostas são fixas por situação: testa o encanamento, não a qualidade das respostas.
 - Com os modelos reais: `ENSAIO_IA=openai` e a `OPENAI_API_KEY` no ambiente. Só os pedidos de conversa vão à OpenAI
   de verdade (os modelos de reserva da tabela de modelos); o resto continua falso. Os casos que conferem o texto exato

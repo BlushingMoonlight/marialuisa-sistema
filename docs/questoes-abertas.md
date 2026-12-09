@@ -11,9 +11,20 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-144**.
+Próximo número livre: **Q-145**.
 
 ## Em aberto
+
+### Q-144 — A medida do cache com a API de verdade: com uma chave da Anthropic no ambiente da sessão?
+
+**De onde veio:** a DEC-330. O ganho do cache foi medido só sobre os pedidos que os ensaios gravaram, com os tokens
+estimados (`scripts/medir_cache.mjs`), sem chamar a API. Para ver o `cache_read_input_tokens` e o
+`cache_creation_input_tokens` de verdade, a sessão precisaria de uma chave da Anthropic numa variável de ambiente, o
+que gasta créditos e põe uma chave na sessão.
+
+**Sugestão:** sem a chave por agora; depois do Merge, o Jean roda o conjunto de testes da Maria pelo 80, e o diário
+mostra a escrita e a leitura do cache de cada chamada. Se quiser a medida antes,
+a chave entra pelo ambiente, por decisão dele.
 
 ### Q-143 — O ADR 0009 aceita a "Segurar a conversa" na leitura do Projeto?
 

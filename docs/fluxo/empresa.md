@@ -162,7 +162,8 @@ flowchart TD
   R -->|falhou 3 vezes| P2["Nada sai; contato espera;<br/>Jean avisado"]
 ```
 
-- A Maria (com o cache de 1 hora no manual) faz uma pergunta por mensagem, guarda a lista do que já perguntou e evita os vícios de IA da lista proibida
+- A Maria (com o cache de prompt: o que é fixo do papel, as regras, o manual e o conhecimento da marca, antes do ponto
+  de cache; o que muda de uma conversa para outra, as regras desta conversa e o contexto, depois; DEC-330) faz uma pergunta por mensagem, guarda a lista do que já perguntou e evita os vícios de IA da lista proibida
   ("Fico à disposição" e os outros).
 - O pedido de LGPD vai sempre ao Jean, respondido em até 15 dias, por prudência (o prazo do art. 19, II).
 - O fechamento: na RXSync, o link com o preço público, sem negociar, ou a reunião se a clínica pedir; na AVX, sempre a
@@ -392,7 +393,8 @@ fica, por quanto tempo e quem vê.
 - Os números de referência vêm do e-mail a frio nos Estados Unidos, não do WhatsApp no Brasil: a amostra mínima e a
   barra são do próprio uso (DEC-222, revista na 4ª semana).
 - O conjunto de testes marcado pelo Claude (DEC-215): o Jean corrige por PR.
-- O custo do cache da Maria, a maior parte da verba.
+- O custo do cache da Maria, a maior parte da verba: a escrita no cache custa 1,25x a entrada e a leitura, um décimo
+  ou menos; o pedido fica igual entre as conversas para a leitura valer (DEC-330).
 
 ## Questões abertas para o Jean
 

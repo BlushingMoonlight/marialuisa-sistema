@@ -4,7 +4,39 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-330**.
+Próximo número livre: **DEC-331**.
+
+## DEC-330 — Cache de prompt de verdade: o fixo antes do ponto e a escrita cobrada certo
+
+07/12/2026. Pedido do Jean, pelo orquestrador (ADR 0017, item 10). Condição do Jean: nada muda a forma como a Maria e
+os papéis respondem. No `sql/123`, na trava 62, nos workflows 06, 21, 24, 71, 76 e 80, e no fluxo
+([`docs/fluxo/empresa.md`](fluxo/empresa.md), seções 4 e 12; [`docs/fluxo/mecanismos.md`](fluxo/mecanismos.md), seção 3).
+
+- **O pedido em duas partes:** o cache da Anthropic lê o pedido do começo até o último ponto de cache, e uma letra
+  diferente antes do ponto faz tudo ser escrito de novo (a 1,25x a entrada). Antes do ponto fica só o que é igual em
+  toda conversa do papel e da marca (as regras fixas, o manual, o conhecimento e o esquema); depois, o que muda de uma
+  conversa para outra.
+- **O 21:** as regras viram as fixas e as `regras_da_conversa` (a abertura que ficou, o acompanhamento, o retorno, a
+  retomada, o depois do chat, os horários, o depois da missão e a lista da biblioteca). O 06 põe as `regras_da_conversa`
+  num bloco novo, depois do manual e do conhecimento e antes do contexto, sem ponto de cache; na OpenAI, no mesmo lugar
+  do texto. O texto é o mesmo e na mesma ordem relativa: só as linhas que mudam trocaram de lugar (conferido em 528
+  situações inventadas, e o `testes/n8n/cache_prefixo.mjs` confere a cada PR).
+- **O material sem a lista no esquema:** a lista dos números (o `enum`) mudava de pessoa para pessoa e quebrava o
+  cache. O campo fica um texto simples; a lista continua nas regras desta conversa, e a `ml.enfileirar_material`
+  (`sql/059`) só aceita um número da lista daquela pessoa, então o número inventado não põe nada na fila. O texto
+  simples foi escolhido em vez de um padrão de dígitos porque é o que menos muda o que a IA vê e o que menos depende do
+  que cada empresa aceita no esquema estrito.
+- **O 24:** a reescrita usa o mesmo esquema do 21 (que vai no `pedido_maria`) e lê só a `resposta`, para ler o cache
+  que o 21 gravou segundos antes; sem o esquema do 21, o de só a resposta. No juiz, AS REGRAS vão no fim do manual,
+  antes do ponto; o combinado do Jean com o contato fica no contexto, depois.
+- **O 76:** a verba da semana e a data de hoje saem das regras da Diretora e vão para o começo do contexto (o 80, que
+  testa a troca de modelo da Diretora, faz igual, e o conjunto de testes dela foi gravado de novo, travado).
+- **A escrita cobrada certo:** o 06, o 71 e o 76 mandam a escrita no cache à parte (`cache_creation_input_tokens`), e
+  o banco a cobra a 1,25x a entrada (`ml.custo_da_resposta`), no diário e no gasto do ciclo (`tokens_cache_escrita`);
+  antes, ela entrava na entrada, a 1,0x. As assinaturas antigas da `ml.registrar_ia`, da `ml.registrar_ia_lote` e da
+  `ml.somar_uso` continuam, com a escrita zero. A leitura do cache do Claude Haiku 5.5 passa a um décimo da entrada.
+- **O que não muda:** o 83 (a Analista, travado) segue na assinatura antiga, com a escrita somada na entrada a 1,0x,
+  até um PR travado dele. A medida com a API de verdade fica para a Q-144.
 
 ## DEC-329 — O CLAUDE.md enxuto, o revisor pelo risco e o ensaio só dos casos afetados
 

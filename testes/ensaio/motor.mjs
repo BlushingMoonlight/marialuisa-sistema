@@ -180,6 +180,7 @@ export class Motor {
     this.execucoes = 0;
     this.rastro = [];        // os nós rodados (workflow › nó), para o relatório
     this.guardarRastro = false;
+    this.pilha = [];         // os workflows rodando agora, do primeiro ao de agora (quem chamou a IA, scripts/medir_cache.mjs)
     this.sincronizarRelogio();
   }
 
@@ -205,6 +206,7 @@ export class Motor {
     if (!inicio) throw new Error(`gatilho não achado em ${nome}: ${gatilho || tipo}`);
     const exec = { w, saidas: new Map(), runs: new Map(), lotes: new Map(), ultimo: null, id: String(++this.execucoes) };
     const its = itens.map(j => (j && j.json ? j : { json: j }));
+    this.pilha.push(nome);
     try {
       await this.passar(exec, inicio, its, null);
     } catch (e) {
@@ -217,6 +219,8 @@ export class Motor {
         } catch (e2) { this.falhas.push({ workflow: ew, no: e2.no || '', mensagem: 'o workflow de erro falhou: ' + e2.message }); }
       }
       throw Object.assign(new Error(`${nome} › ${e.no || '?'}: ${e.message}`), { no: e.no, falhaDoWorkflow: true });
+    } finally {
+      this.pilha.pop();
     }
     return exec.ultimo ? exec.ultimo.itens : [];
   }
@@ -411,6 +415,10 @@ export class Motor {
     const p = no.parameters || {};
     const pedido = { workflow: exec.w.name, no: no.name, metodo: (p.method || 'GET').toUpperCase(), url: avaliar(p.url, ctx), cabecalhos: {}, consulta: {}, corpo: undefined,
       credenciais: no.credentials || {} };
+    // Quem chamou (o workflow antes deste na pilha) e, no 06, o papel do pedido: só para a medida do cache.
+    pedido.chamador = this.pilha.length > 1 ? this.pilha[this.pilha.length - 2] : '';
+    const rp = exec.saidas.get('Receber o pedido');
+    pedido.papel = rp && rp.length && rp[rp.length - 1][0] ? String(rp[rp.length - 1][0].json.papel || '') : '';
     if (p.sendHeaders) for (const h of ((p.headerParameters || {}).parameters || [])) pedido.cabecalhos[h.name] = avaliar(h.value, ctx);
     if (p.sendQuery) for (const h of ((p.queryParameters || {}).parameters || [])) pedido.consulta[h.name] = avaliar(h.value, ctx);
     if (p.sendBody) {

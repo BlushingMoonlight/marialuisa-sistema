@@ -29,10 +29,12 @@ caso('o 61: a retomada a cada meia hora; o aviso vai ao 30, o contato ao 21 no m
   assert.equal(es.workflowInputs.value.modo, "={{ 'retomada' }}"); assert.equal(es.workflowInputs.value.relacao_id, '={{ String($json.retomada_id) }}');
 });
 
-const montar = (modo, c = {}, extra = {}) => rodar(no(w21, 'Montar o pedido').parameters.jsCode, {
+// O texto que o modelo lê das regras: as fixas e as desta conversa, na ordem (DEC-330); em fixas, só as de antes do ponto de cache.
+const tudo = r => ({ ...r, fixas: r.regras, regras: r.regras + (r.regras_da_conversa ? '\n' + r.regras_da_conversa : '') });
+const montar = (modo, c = {}, extra = {}) => tudo(rodar(no(w21, 'Montar o pedido').parameters.jsCode, {
   'Ler o contexto': mk({ c: { papel: 'prospeccao', negocio: 'rxsync', briefing: {}, contato: { tipo: 'pessoa', nome: 'Ana Inventada', estado: 'a_contatar' },
     conversa: [], manual: 'M', contato_id: 9, ...c }, materiais: [{ material_id: 1, nome: 'Apresentação', tipo: 'pdf' }], conhecimento: null, ...extra }),
-  'Receber o pedido': mk({ modo, mensagem_id: '5', relacao_id: '3', imagem: 'x', imagem_tipo: 'image/png' }) }, {});
+  'Receber o pedido': mk({ modo, mensagem_id: '5', relacao_id: '3', imagem: 'x', imagem_tipo: 'image/png' }) }, {}));
 const RM = { numero: 1, ultimo: false, gatilho: 'ficha.iniciada', marca: 'RXSync', quando: 'hoje às 10h' };
 
 caso('o 21 lê o contexto da retomada pelo número dela, sem a abertura que ficou', () => {
@@ -47,6 +49,7 @@ caso('o pedido da retomada: a regra, a tarefa, sem material, foto, mensagem nem 
   const r = montar('retomada', { retomada: RM, retomada_id: 7 }, { horarios: [{ quando: '2026-12-07T10:00', falado: 'segunda, 07/12, às 10h' }] });
   assert.match(r.regras, /UMA RETOMADA \(DEC-260\): a pessoa deixou o telefone no site da RXSync \(começou a ficha de cadastro, hoje às 10h\)/);
   assert.match(r.regras, /É o primeiro contato/); assert.match(r.regras, /Não diga que vai escrever de novo/);
+  assert.doesNotMatch(r.fixas, /UMA RETOMADA/); assert.match(r.regras_da_conversa, /^UMA RETOMADA \(DEC-260\)/);
   assert.match(r.pedido, /Tarefa: a retomada de quem parou no meio do site \(o 1º contato\)/);
   assert.doesNotMatch(r.regras, /A biblioteca/); assert.doesNotMatch(r.regras, /A REUNIÃO COM O JEAN/);
   assert.equal(r.imagens, '[]'); assert.equal(r.mensagem_id, ''); assert.equal(r.relacao_id, '7'); assert.equal(r.modo, 'retomada');
@@ -57,6 +60,7 @@ caso('fora da retomada, nada muda; nos papéis 2 e 3, os dois horários da reuni
   const r = montar('responder');
   assert.doesNotMatch(r.regras, /RETOMADA/); assert.doesNotMatch(r.regras, /A REUNIÃO COM O JEAN/); assert.equal(r.mensagem_id, '5'); assert.equal(r.relacao_id, '');
   const h = montar('responder', {}, { horarios: [{ quando: '2026-12-07T10:00', falado: 'segunda, 07/12, às 10h' }, { quando: '2026-12-08T14:00', falado: 'terça, 08/12, às 14h' }, { quando: 'x', falado: 'y' }] });
+  assert.doesNotMatch(h.fixas, /A REUNIÃO COM A EQUIPE/);
   assert.match(h.regras, /ofereça estes dois horários, em dias diferentes, livres agora: segunda, 07\/12, às 10h ou terça, 08\/12, às 14h\./);
   assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.horarios_para_oferecer\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) AS horarios/);
 });

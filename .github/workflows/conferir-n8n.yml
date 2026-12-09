@@ -223,3 +223,5 @@ jobs:
         run: node testes/n8n/segurar.mjs
       - name: Testar o retorno que a pessoa pediu, a quem só pediu a resposta (DEC-327)
         run: node testes/n8n/chamar_depois.mjs
+      - name: O cache de prompt, com o fixo antes do ponto e o que muda depois (DEC-330)
+        run: node testes/n8n/cache_prefixo.mjs

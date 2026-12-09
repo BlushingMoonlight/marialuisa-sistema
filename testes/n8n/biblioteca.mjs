@@ -91,14 +91,19 @@ const montar = (materiais, modo = 'responder') => new Function('$', '$input', no
   'Receber o pedido': mk({ modo, mensagem_id: '1' }), 'Usar a mensagem certa': undefined })[nome], mk({}))[0].json;
 caso('o 21: a IA vê só o número, o nome e o tipo dos materiais que cabem, e marca um', () => {
   const sem = montar([]);
-  assert.ok(!('material' in JSON.parse(sem.esquema).properties)); assert.doesNotMatch(sem.regras, /biblioteca/);
+  assert.ok(!('material' in JSON.parse(sem.esquema).properties)); assert.doesNotMatch(sem.regras + sem.regras_da_conversa, /biblioteca/);
   const com = montar([{ material_id: 7, nome: 'a apresentação', tipo: 'pdf' }, { material_id: 'x; drop', nome: 'falso', tipo: 'pdf' }]);
   const esq = JSON.parse(com.esquema);
-  assert.deepEqual(esq.properties.material.enum, ['', '7']); assert.ok(esq.required.includes('material'));
-  assert.match(com.regras, /\[7\] a apresentação \(PDF\)/); assert.doesNotMatch(com.regras, /falso/);
+  // Sem a lista dos números no esquema (DEC-330): o esquema fica igual para todo contato com material, e o servidor
+  // confere o número (ml.enfileirar_material só põe na fila um de ml.materiais_da_conversa daquela pessoa).
+  assert.deepEqual(esq.properties.material, { type: 'string' }); assert.ok(esq.required.includes('material'));
+  assert.equal(com.esquema, montar([{ material_id: 9, nome: 'outro', tipo: 'video' }]).esquema);
+  // A lista vai nas regras desta conversa, depois do ponto de cache.
+  assert.match(com.regras_da_conversa, /\[7\] a apresentação \(PDF\)/); assert.doesNotMatch(com.regras + com.regras_da_conversa, /falso/);
+  assert.doesNotMatch(com.regras, /biblioteca/);
   // No retorno, nada: a ml.gravar_retorno não põe material na fila, e a IA não promete o que não vai.
   const ret = montar([{ material_id: 7, nome: 'a apresentação', tipo: 'pdf' }], 'retorno');
-  assert.ok(!('material' in JSON.parse(ret.esquema).properties)); assert.doesNotMatch(ret.regras, /biblioteca/);
+  assert.ok(!('material' in JSON.parse(ret.esquema).properties)); assert.doesNotMatch(ret.regras + ret.regras_da_conversa, /biblioteca/);
   assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.materiais_da_conversa\(/);
   const g = no(w21, 'Gravar a resposta').parameters;
   assert.match(g.query, /\$33 ~ '\^\[0-9\]\{1,18\}\$' AND btrim\(\$3\) <> '' THEN ml\.enfileirar_material\(\$2::bigint, substring\(\$33 from '\^\[0-9\]\{1,18\}\$'\)::bigint\)/);

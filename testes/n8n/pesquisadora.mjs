@@ -108,7 +108,8 @@ caso('o 71 lê o JSONL do Batch e manda ao banco os fatos e os tokens de verdade
   const r = rodar(w71, 'Ler as fichas', { 'Ver os que terminaram': mk({ id: 3 }) }, mk({ jsonl: linhas }))[0].json;
   assert.equal(r.lote_id, '3');
   assert.deepEqual(r.resultados.map(x => [x.lead_id, x.ok]), [['7', true], ['8', false], ['9', false]]);
-  assert.equal(r.resultados[0].entrada, 900); assert.equal(r.resultados[0].cache, 300);
+  // A escrita no cache à parte (DEC-330): o banco cobra a 1,25x a entrada.
+  assert.equal(r.resultados[0].entrada, 800); assert.equal(r.resultados[0].escrita, 100); assert.equal(r.resultados[0].cache, 300);
   assert.match(no(w71, 'Fechar o lote').parameters.query, /ml\.fechar_lote_pesquisa\(/);
   // A leitura do lugar que falhou não grava: o lead continua novo e é lido de novo depois.
   const g = rodar(w70, 'Tirar o que o Maps publicou', { 'Separar os leads': mk({ lead_id: '7' }) }, mk({ ok: false, dados: [] }))[0].json;
