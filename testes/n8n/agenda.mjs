@@ -75,14 +75,27 @@ caso('a repetição diária de 10 anos atrás chega à janela; a de COUNT acabad
   assert.ok(o.every(x => new Date(x.inicio).getUTCHours() === 10), 'só a das 7h');
   assert.ok(o.every(x => { const d = new Date(new Date(x.inicio) - 3 * 3600e3).getUTCDay(); return d >= 1 && d <= 5; }), 'caiu no fim de semana');
 });
-caso('a mensal no segundo dia útil do tipo (2TU) e a mensal no dia do mês', () => {
+caso('a mensal no n-ésimo dia da semana (como 2TU) e a mensal no dia do mês, sem depender da data de hoje', () => {
+  // As regras saem de um dia da janela (até o dia 28, para a regra existir em todo mês) e começam 2 anos antes,
+  // no mesmo padrão: a ocorrência desse dia tem de aparecer, e todas as outras seguem o padrão.
+  const dt = s => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)));
+  const aaaammdd = t => t.toISOString().slice(0, 10).replace(/-/g, '');
+  const dDia = [3, 4, 5, 6, 7, 8, 9, 10].find(d => dt(diaSP(d)).getUTCDate() <= 28);
+  const alvo = dt(diaSP(dDia)), semana = Math.ceil(alvo.getUTCDate() / 7), dSem = alvo.getUTCDay();
+  const SIGLA = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][dSem];
+  const nEsimo = (ano, mes) => { const p = new Date(Date.UTC(ano, mes, 1)); return new Date(Date.UTC(ano, mes, 1 + ((dSem - p.getUTCDay() + 7) % 7) + 7 * (semana - 1))); };
+  const ini1 = aaaammdd(nEsimo(alvo.getUTCFullYear() - 2, alvo.getUTCMonth()));
+  const ini2 = aaaammdd(new Date(Date.UTC(alvo.getUTCFullYear() - 2, alvo.getUTCMonth(), alvo.getUTCDate())));
   const o = ocupados(cal(
-    ['UID:f1', 'DTSTART;TZID=America/Sao_Paulo:20240109T100000', 'DTEND;TZID=America/Sao_Paulo:20240109T110000', 'RRULE:FREQ=MONTHLY;BYDAY=2TU'],
-    ['UID:f2', 'DTSTART;TZID=America/Sao_Paulo:20240115T150000', 'DTEND;TZID=America/Sao_Paulo:20240115T160000', 'RRULE:FREQ=MONTHLY']));
-  const terca = o.filter(x => new Date(x.inicio).getUTCHours() === 13);
-  const dia15 = o.filter(x => new Date(x.inicio).getUTCHours() === 18);
-  assert.ok(terca.length >= 1 && terca.every(x => { const t = new Date(new Date(x.inicio) - 3 * 3600e3); return t.getUTCDay() === 2 && t.getUTCDate() >= 8 && t.getUTCDate() <= 14; }), 'a segunda terça: ' + JSON.stringify(terca));
-  assert.ok(dia15.length >= 1 && dia15.every(x => new Date(new Date(x.inicio) - 3 * 3600e3).getUTCDate() === 15), 'o dia 15');
+    ['UID:f1', 'DTSTART;TZID=America/Sao_Paulo:' + ini1 + 'T100000', 'DTEND;TZID=America/Sao_Paulo:' + ini1 + 'T110000', 'RRULE:FREQ=MONTHLY;BYDAY=' + semana + SIGLA],
+    ['UID:f2', 'DTSTART;TZID=America/Sao_Paulo:' + ini2 + 'T150000', 'DTEND;TZID=America/Sao_Paulo:' + ini2 + 'T160000', 'RRULE:FREQ=MONTHLY']));
+  const local = x => new Date(new Date(x.inicio) - 3 * 3600e3);
+  const nEs = o.filter(x => new Date(x.inicio).getUTCHours() === 13);
+  const doMes = o.filter(x => new Date(x.inicio).getUTCHours() === 18);
+  assert.ok(nEs.some(x => x.inicio === iso(dDia, 10)), 'o ' + semana + SIGLA + ' de daqui a ' + dDia + ' dias: ' + JSON.stringify(nEs));
+  assert.ok(nEs.every(x => { const t = local(x); return t.getUTCDay() === dSem && Math.ceil(t.getUTCDate() / 7) === semana; }), 'fora do padrão: ' + JSON.stringify(nEs));
+  assert.ok(doMes.some(x => x.inicio === iso(dDia, 15)), 'o dia ' + alvo.getUTCDate() + ': ' + JSON.stringify(doMes));
+  assert.ok(doMes.every(x => local(x).getUTCDate() === alvo.getUTCDate()), 'fora do dia do mês: ' + JSON.stringify(doMes));
 });
 caso('a falha sai só com o tipo, nunca o endereço nem a mensagem', () => {
   const r = rodar(no('Tirar só os ocupados'), { error: { message: 'Request failed https://calendar.google.com/calendar/ical/x/private-abc/basic.ics', httpCode: '404' } });
