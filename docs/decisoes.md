@@ -4,7 +4,71 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-335**.
+Próximo número livre: **DEC-341**.
+
+## DEC-340 — O fim da AVX do lado da Maria: a remessa terminou vazia, uma chave nova do conhecimento para o site e a dos eventos revogada depois do 11
+
+09/12/2026. Passada pelo orquestrador. **Completa a DEC-331.**
+
+- **A remessa dos contatos antigos terminou sem envio:** o banco da AVX não tinha nenhum contato. Nenhum
+  `contato.importacao` chegou, e nada entrou no CRM por ela. O caminho da importação (a `ml.api_importar_contato`, o
+  prazo e a limpeza, a trava 108) continua no banco, sem uso.
+- **O conhecimento da AVX passa a vir do repositório do site** (`avxautomacao`): a AVX muda o `maria/` e a Action
+  "Publicar na Maria" para lá, e o 91 recebe igual (a marca vem da chave). **A chave é nova**, só para `conhecimento`,
+  e não a mesma: ela muda de dono (de um repositório privado que vai ser apagado para o repositório público do site), e
+  a chave nova deixa claro no rótulo quem a usa (`avx conhecimento site 2026-12`). Como na DEC-313: o Jean gera a chave
+  no Bitwarden, calcula o SHA-256 no terminal do Postgres do projeto `ml` (só uma consulta, que não grava nada) e passa
+  ao orquestrador **só o SHA-256**; um SQL novo, por PR, grava o SHA-256 na `ml.marcas_chaves` e, se houver chave antiga do
+  conhecimento da AVX no banco (nenhum SQL do git grava chave da AVX; o Jean confere só lendo, com o
+  `SELECT marca, pode, rotulo, vale_ate FROM ml.marcas_chaves WHERE marca = 'avx'`), põe nela `vale_ate` de 7 dias (a
+  troca da seção 8.2 do plano). Depois do cálculo, o Jean limpa o histórico do terminal (o `~/.psql_history`), porque
+  a chave passou por ele. O repositório do site é público: a Action "Publicar na Maria" de lá roda só no push na
+  `main` ou no "Run workflow", nunca em `pull_request_target`, para que um PR de fora não chegue ao segredo. A chave fica só no Bitwarden e nos segredos do
+  GitHub do `avxautomacao` que a Action dele usa (no RXSync, o `MARIA_URL` e o `MARIA_CHAVE_CONHECIMENTO`); nunca em
+  conversa, PR, log ou repositório.
+- **A chave dos eventos da AVX é revogada depois que o workflow 11 da AVX sair** (o orquestrador avisa): num PR pequeno,
+  um SQL novo põe `vale_ate = now()` na linha da AVX que só pode `eventos` (se houver, pela mesma conferência). Daí em
+  diante, o 90 responde 401 a ela. A
+  condição da DEC-331 (a ficha pelo endereço novo e os contatos antigos entregues) muda para esta: não havia contato
+  para entregar, e a ficha já não depende dela (o 95). O mesmo PR tira o ramo da AVX do 94 (DEC-337).
+- **O formulário do site continua indo direto ao 95**, sem mudança: o 95 não usa nenhuma das duas chaves.
+
+## DEC-339 — Os dois testes de legítimo interesse foram aprovados pelo Jean, como estão
+
+09/12/2026. Revisão jurídica do Jean (DEC-218), pelo orquestrador. **Completa a DEC-218.** O Jean aprovou os dois
+testes de `docs/juridico/` sem mudança: o das clínicas (RXSync) e o dos escritórios de arquitetura (AVX), os dois na
+versão `2026-12-v2`, que os registros de cada contato continuam guardando. Os documentos deixam de ser "proposta do
+Claude" e a pendência sai deles. Para um teste novo, a regra da DEC-218 continua: proposta até o Jean conferir e assinar. O da arquitetura fica como registro: a AVX não prospecta mais (DEC-331, DEC-336), e a
+cerca recusa a frente da AVX. Com a revisão feita, vale o próximo passo da DEC-226 (o parágrafo da transparência nas
+Políticas), que é dos sites, pelo orquestrador.
+
+## DEC-338 — O contato do site só com e-mail aparece no CRM, junta com a ficha que vier depois, e o resumo fica protegido (Q-147)
+
+09/12/2026. Resposta do Jean à Q-147, como sugerido. A "Ler CRM" mostra se o contato tem e-mail (sim ou não, sem o
+endereço); a entrada do site da AVX procura também pelo e-mail antes de criar o contato, e a ficha com telefone que
+chega depois junta no contato que só tinha o e-mail; o resumo do e-mail passa a ser o HMAC com a chave do servidor, como
+o do número (trava 1), no contato e na `ml.esquecidos`. A construção, com o fluxo primeiro, fica para a lista dos
+upgrades de 14/12/2026.
+
+## DEC-337 — O ramo da AVX sai do workflow 94 (Q-146)
+
+09/12/2026. Resposta do Jean à Q-146, como sugerido: o sistema da AVX vai ser apagado. O ramo da AVX sai do 94 (o
+`scripts/saida_destinos.json`), e o Jean apaga a credencial "Saída para a AVX (x-ml-chave)" no n8n dela. Sai no mesmo
+PR que revoga a chave dos eventos da AVX, depois de o 11 da AVX (o workflow de lá) sair (DEC-340). No workflow 94. Até lá, o `avx.saida`
+continua desligado e fora do ar, e o ramo não manda nada.
+
+## DEC-336 — A AVX não prospecta, nem pela missão que o Jean cria (Q-145)
+
+09/12/2026. Resposta do Jean à Q-145, contra a sugestão: a AVX fica só com o site, e a Maria recebe tudo o que chega
+por ele (DEC-331). Nenhuma prospecção para a AVX, nem pelo "criar missão" com o negócio `avx`. As instruções do
+Projeto já dizem isso (DEC-331, DEC-334); a recusa no servidor (o "criar missão" de prospecção recusar o negócio
+`avx`), com o fluxo primeiro, fica para a lista dos upgrades de 14/12/2026, com a DEC-338.
+
+## DEC-335 — A "Segurar a conversa" fica na leitura do Projeto (Q-143)
+
+09/12/2026. Resposta à Q-143, pelo orquestrador: sim. O ADR 0009 do `saas-standards` já aceita a "Segurar a conversa"
+no 18 (DEC-323): a única escrita da leitura, que só protege, na lista fechada e conferida pelo
+`scripts/regras_n8n.mjs`. Nada muda.
 
 ## DEC-334 — As instruções do Projeto enxutas: o que vale sempre no projeto.md, o resto pela "Ler o manual"
 
@@ -82,6 +146,9 @@ no workflow 17 e nos manuais.
 
 ## DEC-331 — A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais
 
+**Mudada pela DEC-340:** a chave dos eventos da AVX é revogada depois que o 11 da AVX sair, e a do conhecimento passa
+a ser uma nova, do repositório do site. Completada pela DEC-336, a DEC-337 e a DEC-338.
+
 09/12/2026. Decisão do Jean de 08/12, pelo orquestrador, com o acréscimo dele de 09/12 (toda entrada do site e os
 contatos antigos): a AVX fica só com o site, e o n8n da AVX sai do Dokploy. No `sql/124`, no workflow 95, na trava 108,
 no par com o `avxautomacao-sistema` e no fluxo ([`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.8). É uma
@@ -127,7 +194,7 @@ exceção ao ADR 0014 (um site falando direto com a Maria), que o orquestrador r
     tinha o e-mail ganha também o telefone que chegou (e a pessoa do CRM passa a ser a do número), e o que já tem outro
     telefone fica com o dele. O e-mail passa a
     ficar no contato (a coluna `email`, só na AVX, na importação e na entrada do site; some quando o contato é esquecido
-    ou apagado). Quem só tem e-mail também entra no CRM, sem número (responde a Q-147): ninguém do banco da AVX fica de
+    ou apagado). Quem só tem e-mail também entra no CRM, sem número (responde a Q-147, respondida na DEC-338): ninguém do banco da AVX fica de
     fora. O telefone que não vira número sai do evento, e o contato entra pelo e-mail (ou volta 422, sem contato), em
     vez de ficar parado num 400 na fila da AVX.
   - **(c) o "ok" só depois de gravar:** o 200 (`gravado: true`, com o `resultado` gravado ou juntado) sai só depois de o
@@ -142,7 +209,7 @@ exceção ao ADR 0014 (um site falando direto com a Maria), que o orquestrador r
     só o hash do número e do e-mail numa lista nova (a `ml.esquecidos`, sem nome nem texto), porque o contato esquecido é
     apagado e não sobrava como recusar a volta dele. O "esquecer" do Jean vale para todas as marcas; o `pessoa.esquecer`
     de um negócio, só para a marca dele. O número usa o HMAC com a chave do servidor (trava 1); o e-mail, um resumo
-    sem a chave, que o banco calcula sozinho (Q-147).
+    sem a chave, que o banco calcula sozinho (Q-147, respondida na DEC-338).
 - **A chave dos eventos da AVX** (responde a Q-148, com o orquestrador): é revogada depois que a ficha passar pelo
   endereço novo (o `avx.site` ligado e uma ficha de verdade gravada) e a fila dos contatos antigos ficar toda entregue,
   antes de desligar o n8n da AVX. Como: num PR pequeno, um SQL novo põe `vale_ate = now()` na linha da AVX que só pode
@@ -345,7 +412,7 @@ trava 104, no workflow 18 e no registro do incidente
   sai); pelo WhatsApp do Jean (o 17), a pausa espera o "pode" dele (trava 29), e por isso também não é imediata; para
   segurar na hora, o caminho é a "Segurar a conversa" no Projeto.
 - **A conferir:** o 18 passa a ter uma ferramenta que grava, ainda que só para proteger. O orquestrador confirma o
-  ADR 0009 antes do Merge (Q-143).
+  ADR 0009 antes do Merge (Q-143, respondida na DEC-335: aceita).
 
 ## DEC-322 — Nada de desdizer sozinha: a correção espera o "pode" do Jean
 

@@ -169,7 +169,7 @@ está no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
 - `docs/produto/` (quem ela é), `docs/fluxo/` (o fluxograma de cada missão, a empresa de agentes e os negócios),
   `docs/planos/` (os planos em vários PRs, como o da Maria nos negócios), `docs/travas.md`,
   `docs/decisoes.md`, `docs/questoes-abertas.md` e `docs/juridico/` (os testes de legítimo interesse de cada nicho e o
-  registro de cada contato, DEC-218; revisão jurídica do Jean).
+  registro de cada contato, DEC-218; revistos e aprovados pelo Jean, DEC-339).
 - `manuais/` (Fase 2, DEC-030): as instruções do Projeto (`manuais/projeto.md`, com o detalhe no
   `manuais/projeto_detalhe.md`, DEC-334), um manual por papel e, na prospecção,
   o de vendas e um por negócio (`manuais/vendas.md`, `manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`, DEC-128),
