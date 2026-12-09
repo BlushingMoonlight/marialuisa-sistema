@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (320)
+## Decisões (321)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-332 | A medida do cache sai do diário, depois do Merge, e os totais somam a escrita no cache (Q-144) | sql/125 |
 | DEC-331 | A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais | sql/124; trava 108; workflow 95 |
 | DEC-330 | Cache de prompt de verdade: o fixo antes do ponto e a escrita cobrada certo | sql/123; trava 62; workflow 06, 21, 24, 71, 76, 80 |
 | DEC-329 | O CLAUDE.md enxuto, o revisor pelo risco e o ensaio só dos casos afetados | — |

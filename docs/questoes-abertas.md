@@ -45,17 +45,6 @@ prospecção com o negócio `avx`, que é uma ordem do Jean pelo Projeto, contin
 **Sugestão:** deixar como está (é uma ordem dele, uma por vez, com o lote aprovado por ele); se a regra for "nunca
 mais prospectar para a AVX", o "criar missão" passa a recusar o negócio `avx` na prospecção, num PR pequeno.
 
-### Q-144 — A medida do cache com a API de verdade: com uma chave da Anthropic no ambiente da sessão?
-
-**De onde veio:** a DEC-330. O ganho do cache foi medido só sobre os pedidos que os ensaios gravaram, com os tokens
-estimados (`scripts/medir_cache.mjs`), sem chamar a API. Para ver o `cache_read_input_tokens` e o
-`cache_creation_input_tokens` de verdade, a sessão precisaria de uma chave da Anthropic numa variável de ambiente, o
-que gasta créditos e põe uma chave na sessão.
-
-**Sugestão:** sem a chave por agora; depois do Merge, o Jean roda o conjunto de testes da Maria pelo 80, e o diário
-mostra a escrita e a leitura do cache de cada chamada. Se quiser a medida antes,
-a chave entra pelo ambiente, por decisão dele.
-
 ### Q-143 — O ADR 0009 aceita a "Segurar a conversa" na leitura do Projeto?
 
 **De onde veio:** a DEC-323 (o incidente de 07/12). Os comandos do Projeto esperam a aprovação do `execute_workflow`,
@@ -208,6 +197,7 @@ incidente volta para "sem trava", com a pausa pelo comando 12.
 - Q-139 → DEC-296 (o protótipo 5 aprovado; a página no `marialuisa-painel`, o usuário `ml_painel` e a origem da página no 84)
 - Q-131 → DEC-302 (o fim da janela não entra; os testes usam a janela de todos os dias, sem hora)
 - Q-132 → DEC-306 (o `rxsync.aviso_ia` ligado; depois de duas semanas, a comparação no resumo da semana e, com a queda de até 20%, a sugestão de ligar o da AVX)
+- Q-144 → DEC-332 (sem chave da Anthropic na sessão: a medida do cache sai do diário do 80 depois do Merge, e os totais somam a escrita no cache)
 - Q-140 → DEC-301 (o resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp)
 - Q-142 → DEC-320 (o orçamento e a secretária comum continuam em nome do Jean; o "sem o Jean" vale só para a RXSync e a AVX)
 - Q-141 → DEC-327 (quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele)

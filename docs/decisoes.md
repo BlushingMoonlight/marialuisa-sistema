@@ -4,7 +4,18 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-332**.
+Próximo número livre: **DEC-333**.
+
+## DEC-332 — A medida do cache sai do diário, depois do Merge, e os totais somam a escrita no cache (Q-144)
+
+09/12/2026. Resposta à Q-144, pelo orquestrador: sem chave da Anthropic na sessão. No `sql/125`.
+
+- **A medida real do cache** (o `cache_read_input_tokens` e o `cache_creation_input_tokens` de cada chamada) sai do
+  diário do 80 depois do Merge: o Jean roda o conjunto de testes da Maria pelo 80, e o diário guarda a leitura
+  (`tokens_cache`) e a escrita (`tokens_cache_escrita`) de cada chamada. Nenhuma chave entra no ambiente das sessões.
+- **Os totais com a escrita:** a `ml.refazer_totais` (o 22) passa a somar os tokens escritos no cache nos totais por dia
+  (`ml.diario_dias`) e por mês (`ml.diario_meses`), numa coluna nova em cada um (`tokens_cache_escrita`), ao lado da
+  leitura (`tokens_cache`). O custo já contava a escrita desde a DEC-330; agora a quantidade também aparece nos totais.
 
 ## DEC-331 — A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais
 
@@ -113,7 +124,7 @@ os papéis respondem. No `sql/123`, na trava 62, nos workflows 06, 21, 24, 71, 7
   antes, ela entrava na entrada, a 1,0x. As assinaturas antigas da `ml.registrar_ia`, da `ml.registrar_ia_lote` e da
   `ml.somar_uso` continuam, com a escrita zero. A leitura do cache do Claude Haiku 5.5 passa a um décimo da entrada.
 - **O que não muda:** o 83 (a Analista, travado) segue na assinatura antiga, com a escrita somada na entrada a 1,0x,
-  até um PR travado dele. A medida com a API de verdade fica para a Q-144.
+  até um PR travado dele. A medida com a API de verdade fica para a Q-144 (respondida na DEC-332: sai do diário do 80, depois do Merge).
 
 ## DEC-329 — O CLAUDE.md enxuto, o revisor pelo risco e o ensaio só dos casos afetados
 
