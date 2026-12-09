@@ -59,8 +59,12 @@ upgrades de 14/12/2026.
 09/12/2026. Resposta do Jean à Q-146, como sugerido: o sistema da AVX vai ser apagado. O ramo da AVX sai do 94 (o
 `scripts/saida_destinos.json`), e o Jean apaga a credencial "Saída para a AVX (x-ml-chave)" no n8n dela. Sai no mesmo
 PR que revoga a chave dos eventos da AVX, depois de o 11 da AVX (o workflow de lá) sair (DEC-340; sem chave dos
-eventos para revogar, esse PR fica só com o ramo do 94). No workflow 94. Até lá, o `avx.saida`
-continua desligado e fora do ar, e o ramo não manda nada.
+eventos para revogar, esse PR fica só com o ramo do 94). No workflow 94.
+
+- **Aplicada em 09/12/2026**, depois de o Jean desligar o 11 e o 02 da AVX (14h57): o ramo da AVX saiu do
+  `scripts/saida_destinos.json` e do 94 (gerado de novo), o host do n8n da AVX saiu do `scripts/hosts_permitidos.json` e a
+  credencial, do `scripts/credenciais.json`. Não há chave dos eventos da AVX para revogar (DEC-340). O touch point
+  `avx.saida` já estava desligado e fora do ar (`sql/124`); a credencial no n8n dela o Jean apaga depois do Merge.
 
 ## DEC-336 — A AVX não prospecta, nem pela missão que o Jean cria (Q-145)
 
