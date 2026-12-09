@@ -1,10 +1,11 @@
 # Jurídico: a base legal da prospecção
 
 Os documentos jurídicos da Maria Luísa: os testes de legítimo interesse de cada nicho da prospecção e o desenho do
-registro de cada contato (LGPD, art. 37). Para o Jean, que faz a revisão jurídica (DEC-218), e para quem constrói a
+registro de cada contato (LGPD, art. 37). Para o Jean, que fez a revisão jurídica (DEC-218, DEC-339), e para quem constrói a
 Pesquisadora e o diário de bordo (`docs/fluxo/empresa.md`).
 
-**Todos são proposta do Claude** até o Jean conferir e assinar (DEC-218). Nenhum é parecer de advogado.
+**Os dois testes foram revistos e aprovados pelo Jean em 09/12/2026, como estavam** (DEC-339). Um teste novo é
+proposta do Claude até o Jean conferir e assinar (DEC-218). Nenhum é parecer de advogado.
 
 ## Os documentos
 

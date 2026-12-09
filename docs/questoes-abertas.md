@@ -15,46 +15,7 @@ Próximo número livre: **Q-149**.
 
 ## Em aberto
 
-### Q-147 — O contato da AVX só com e-mail: mostrar no CRM, juntar com a ficha que vier depois e proteger o resumo?
-
-**De onde veio:** a DEC-331 ([`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.8). O contato antigo só com e-mail
-entra no CRM sem número. Duas coisas ficaram de fora: a "Ler CRM" não mostra o e-mail; e, se essa pessoa mandar depois a
-ficha do site com um telefone, a ficha nova junta pelo telefone e vira um segundo contato (o e-mail só junta na
-importação), e o "esquecer" de um deles não apaga o outro. E o resumo do e-mail (o identificador de quem não tem
-número, e o que fica na `ml.esquecidos`) é calculado pelo banco sem a chave do servidor, diferente do HMAC do número
-(trava 1): quem tiver o banco e um e-mail consegue conferir se ele está lá.
-
-**Sugestão:** num PR pequeno, com fluxo primeiro, o 90 e o 95 calcularem também o HMAC do e-mail com a chave do
-servidor (uma coluna nova no contato, no lugar do resumo), a entrada do site da AVX procurar também pelo e-mail antes de
-criar o contato, e a "Ler CRM" mostrar só se o contato tem e-mail (sim ou não), sem o endereço.
-
-### Q-146 — A saída para a AVX: tirar o ramo da AVX do 94?
-
-**De onde veio:** a DEC-331 ([`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.8). O n8n da AVX sai do Dokploy,
-e o `avx.saida` ficou desligado e fora do ar; o 94 ainda tem o ramo da AVX (o host e a credencial "Saída para a AVX
-(x-ml-chave)"), que não manda nada com o touch point fora do ar.
-
-**Sugestão:** tirar o ramo da AVX do 94 (o `scripts/saida_destinos.json`) e a credencial no n8n dela num PR pequeno,
-depois de o n8n da AVX sair de vez.
-
-### Q-145 — A missão de prospecção para a AVX que o Jean cria à mão continua valendo?
-
-**De onde veio:** a DEC-331. A AVX saiu do "bora trabalhar" (a cerca recusa a frente da AVX), mas o "criar missão" de
-prospecção com o negócio `avx`, que é uma ordem do Jean pelo Projeto, continua aceito.
-
-**Sugestão:** deixar como está (é uma ordem dele, uma por vez, com o lote aprovado por ele); se a regra for "nunca
-mais prospectar para a AVX", o "criar missão" passa a recusar o negócio `avx` na prospecção, num PR pequeno.
-
-### Q-143 — O ADR 0009 aceita a "Segurar a conversa" na leitura do Projeto?
-
-**De onde veio:** a DEC-323 (o incidente de 07/12). Os comandos do Projeto esperam a aprovação do `execute_workflow`,
-e a pausa chegou tarde. A saída foi uma ferramenta só de proteção no 18, a leitura, que não pede aprovação: ela só
-segura a conversa de um contato (nada sai para ele, menos o recado do Jean), e soltar continua sendo o "retomar" do
-comando 12, com aprovação. Só que o 18 e o usuário `ml_leitura` eram, até aqui, só de leitura (DEC-066).
-
-**Sugestão:** o orquestrador confirma, antes do Merge, que o ADR 0009 aceita a exceção (uma escrita que só protege, na
-lista fechada, conferida pelo `scripts/regras_n8n.mjs`). Se não aceitar, a ferramenta sai do 18 e a causa 3 do
-incidente volta para "sem trava", com a pausa pelo comando 12.
+Nenhuma em aberto.
 
 ## Respondidas
 
@@ -201,6 +162,10 @@ incidente volta para "sem trava", com a pausa pelo comando 12.
 - Q-140 → DEC-301 (o resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp)
 - Q-142 → DEC-320 e DEC-333 (o orçamento e a secretária comum continuam em nome do Jean; com os clientes e leads da RXSync e da AVX, sempre "a equipe")
 - Q-141 → DEC-327 (quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele)
+- Q-143 → DEC-335 (a "Segurar a conversa" fica na leitura do Projeto: o ADR 0009 já a aceita)
+- Q-145 → DEC-336 (a AVX não prospecta, nem pela missão que o Jean cria; a recusa no servidor vai para os upgrades de 14/12)
+- Q-146 → DEC-337 (o ramo da AVX sai do 94, no PR que revoga a chave dos eventos da AVX)
+- Q-147 → DEC-338 (o contato só com e-mail aparece no CRM, junta com a ficha depois e o resumo vira HMAC; construção em 14/12)
 - Q-148 → DEC-331 (a chave dos eventos da AVX é revogada depois que a ficha passar pelo endereço novo e os contatos antigos forem entregues; a do conhecimento fica)
 
 ## Fontes

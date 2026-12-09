@@ -102,7 +102,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção, em dois balões e com uma apresentação só (DEC-314), com a medição da taxa de resposta | o da RXSync ligado pelo Jean, o da AVX construído e desligado até a comparação no resumo da semana (DEC-273, DEC-306) |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
-| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync construído e desligado (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele, e liga pelo comando, com o "pode" (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX sai (DEC-331, Q-146) |
+| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync construído e desligado (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele, e liga pelo comando, com o "pode" (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX sai (DEC-331), e o ramo dele sai do 94 (DEC-337) |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
@@ -692,12 +692,15 @@ flowchart TD
 O `contato.importacao` não tem touch point: ele só grava no CRM, nunca manda nada, e quem liga o envio é o banco da AVX
 (o passo 3 do plano de encerramento de lá). Só a AVX (e a marca de teste, que recebe 200 sem gravar) manda esse tipo.
 
-**A chave dos eventos da AVX** é revogada depois que a ficha passar pelo endereço novo (o `avx.site` ligado e uma ficha
-de verdade gravada) e a fila dos contatos antigos ficar toda entregue, antes de desligar o n8n da AVX: num PR pequeno,
+**A remessa terminou vazia** (DEC-340): o banco da AVX não tinha nenhum contato, e nada entrou por ela.
+
+**A chave dos eventos da AVX** é revogada depois que o workflow 11 da AVX sair (o orquestrador avisa; DEC-340): num PR pequeno,
 um SQL novo põe `vale_ate = now()` na linha da AVX que só pode `eventos` na `ml.marcas_chaves` (ou tira o `eventos` do
 `pode`, se a mesma linha pode outra coisa). Daí em diante, o 90 responde 401 a essa chave (nem `pessoa.esquecer` entra
-por ela: quem pedir para apagar escreve à AVX, que repassa ao Jean); o 95 não depende dela. A
-chave do conhecimento da AVX continua valendo.
+por ela: quem pedir para apagar escreve à AVX, que repassa ao Jean); o 95 não depende dela. O mesmo PR tira o ramo
+da AVX do 94 (DEC-337). **A chave do conhecimento da AVX** passa a ser uma nova, só do repositório do site
+(`avxautomacao`), para onde vão o `maria/` e a Action "Publicar na Maria"; a antiga, se houver no banco, vale mais 7 dias
+depois da nova (DEC-340).
 
 **As três coisas que o plano da AVX pede a este fluxo:**
 
@@ -723,7 +726,7 @@ chave do conhecimento da AVX continua valendo.
   pela referência de um contato que saiu. O "esquecer" apaga o contato, então passa a guardar só o hash do número e do
   e-mail numa lista à parte (a `ml.esquecidos`, sem nome nem texto), e a importação confere nela. O "esquecer" do Jean
   vale para todas as marcas; o `pessoa.esquecer` de um negócio, só para a marca dele. O resumo do e-mail é calculado
-  sem a chave do servidor (Q-147).
+  sem a chave do servidor; vira o HMAC com a chave do servidor nos upgrades de 14/12 (DEC-338).
 
 O evento, para o passo 3 da AVX: o envelope de sempre (`versao` 1, um `evento_id` novo, o `tipo` `contato.importacao`, o
 `ocorrido_em` com a data original e o `ref_externa` com o id do contato na AVX); a `pessoa` com o nome, o telefone só
@@ -740,7 +743,7 @@ seções 3 e 4):
   origem do CRM (o evento `contato.importacao`, a página e o aceite), além da chave da AVX.
 - **Duas fichas para a mesma pessoa:** não acontecem na importação (a regra do item b). O que ficou de fora: a entrada
   nova do site junta só pelo telefone, então quem entrou só com e-mail e depois manda a ficha com telefone vira um
-  segundo contato (Q-147).
+  segundo contato; a entrada passa a procurar também pelo e-mail nos upgrades de 14/12 (DEC-338).
 - **"Entregue" é "gravado":** só o 200 com `gravado: true` (o item c).
 - **Por quanto tempo ela guarda** (a Política da AVX v8, seção 7): o contato importado fica só pelo prazo que ainda
   restava no cadastro da AVX, contado da data original, e nunca mais que isso. O cadastro da AVX guarda quem não
@@ -1256,8 +1259,8 @@ flowchart TD
 
 ## Questões abertas para o Jean
 
-- **Q-145:** a missão de prospecção para a AVX que o Jean cria à mão continua valendo? Sugestão: sim, é ordem dele.
-- **Q-146:** tirar o ramo da AVX do 94 depois de o n8n da AVX sair de vez? Sugestão: sim, num PR pequeno.
+- Nenhuma em aberto: a AVX não prospecta, nem pela missão que o Jean cria (DEC-336), e o ramo da AVX sai do 94
+  (DEC-337).
 
 As outras: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
 programa de indicação são confirmadas com o Jean no PR 17c.

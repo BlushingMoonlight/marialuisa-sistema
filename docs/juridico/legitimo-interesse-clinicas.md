@@ -1,8 +1,8 @@
 # Teste de legítimo interesse: as clínicas (RXSync)
 
 O teste de balanceamento do nicho de clínicas na prospecção da RXSync, no modelo do Anexo II do guia de legítimo
-interesse da ANPD (`LEIA-ME.md`). Para o Jean, que faz a revisão jurídica (DEC-218). **Proposta do Claude,
-ainda não revista.**
+interesse da ANPD (`LEIA-ME.md`). Revisto e aprovado pelo Jean em 09/12/2026, como estava
+(DEC-339).
 
 ## Cabeçalho
 
@@ -11,7 +11,7 @@ ainda não revista.**
 | Operação/tratamento | Prospecção comercial de clínicas pelo WhatsApp, feita pela Maria Luísa para a RXSync |
 | Data do teste | 03/12/2026 |
 | Atualizações | versão `2026-12-v2` (04/12/2026: sem o CNPJ, DEC-224; o parágrafo na Política, DEC-226); a `2026-12-v1` foi a primeira |
-| Preenchido por | o Claude, como proposta; revisão jurídica do Jean |
+| Preenchido por | o Claude; revisto e aprovado pelo Jean em 09/12/2026 (DEC-339) |
 | Dados pessoais tratados | o nome da clínica, o número comercial publicado no Google Maps, a cidade, a especialidade e até 10 fatos públicos da clínica (o site, os horários, o sistema de agenda que ela mostra); o número pode ser de um profissional que atende sozinho, por isso é tratado como dado pessoal |
 | Finalidade do tratamento | oferecer à clínica o sistema de atendimento e agenda da RXSync |
 | Hipótese legal utilizada | Legítimo interesse (LGPD, art. 7º, IX, e art. 10), da RXSync |
@@ -87,18 +87,18 @@ RXSync neste tratamento.
 - **A guarda:** o diário de bordo guarda 6 meses, sem texto de mensagem; o registro de cada contato (art. 37) guarda a
   origem, a base legal e esta versão do teste (`LEIA-ME.md`).
 - **A Revisora** confere toda mensagem antes de sair, inclusive o tamanho, a pergunta única e o respeito ao pedido para sair (DEC-215).
-- **A transparência:** hoje, só a resposta quando a pessoa pergunta. Depois da revisão jurídica deste teste, um parágrafo
+- **A transparência:** hoje, só a resposta quando a pessoa pergunta. Com a revisão jurídica feita (DEC-339), um parágrafo
   curto na Política da RXSync (DEC-226): a origem (o número comercial no Google Maps), a finalidade, o prazo e como sair.
 
 ## Conclusão
 
 | Pergunta | Resposta |
 | --- | --- |
-| É possível utilizar o legítimo interesse nesse tratamento de dados? | **Sim (proposta)**, com as salvaguardas da Parte 3 |
-| Comentários adicionais | O ponto fraco é a primeira mensagem sem a origem e sem a saída (DEC-214); a revisão deve pesar o parágrafo da Política (DEC-226). Nenhum dado sensível entra. |
-| Data | 03/12/2026 (proposta) |
-| Local | a preencher pelo Jean na revisão |
+| É possível utilizar o legítimo interesse nesse tratamento de dados? | **Sim**, com as salvaguardas da Parte 3 (aprovado pelo Jean, DEC-339) |
+| Comentários adicionais | O ponto fraco é a primeira mensagem sem a origem e sem a saída (DEC-214); a revisão foi feita (DEC-339), e o parágrafo da Política (DEC-226) vem agora. Nenhum dado sensível entra. |
+| Data | 03/12/2026; aprovado em 09/12/2026 (DEC-339) |
+| Local | não informado (aprovação do Jean pelo orquestrador, DEC-339) |
 
 ## Questões abertas para o Jean
 
-- Nenhuma. A revisão jurídica deste teste é tarefa do Jean (DEC-218): este documento é o detalhe; a lista é a saas-standards#2 (ADR 0015, DEC-264).
+- Nenhuma. A revisão jurídica foi feita (DEC-339).
