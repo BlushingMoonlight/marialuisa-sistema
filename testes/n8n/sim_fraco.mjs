@@ -1,4 +1,4 @@
-// Teste: o sim fraco e o joinha (DEC-154, DEC-155); o esquecer só com o sim forte (DEC-171). No 17, "ok", "beleza", "certo", "show" e o joinha são o sim fraco;
+// Teste: o sim fraco e o joinha (DEC-154, DEC-155); o esquecer só com o sim forte (DEC-171); o "pode" no meio da frase (DEC-326). No 17, "ok", "beleza", "certo", "show" e o joinha são o sim fraco;
 // o joinha, sozinho ou junto de um sim, é sempre fraco; o sim vai ao banco dizendo se é forte; o "perguntar de novo"
 // ganha a pergunta; a mensagem ao Jean é anotada depois de sair. No 20, a reação de joinha só vale do Jean.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/sim_fraco.mjs
@@ -39,6 +39,39 @@ caso('o sim fraco depois de outra mensagem: ela pergunta de novo; o fraco sem na
   assert.match(r[0].json.texto, /Isso foi para o que você me pediu antes, a mensagem que você pediu\? Se for, me manda um pode\./);
   assert.ok(!/:/.test(r[0].json.texto), 'dois-pontos na pergunta');
   assert.deepEqual(rodar(js, fraco, mk({ o: { ok: false, motivo: 'nada_esperando' } })), []);
+});
+caso('o "pode" no meio da frase confirma como sim forte; a negação, a dúvida e o adiar não (DEC-326)', () => {
+  for (const t of ['sim, pode apagar', 'pode sim', 'ok pode mandar', 'beleza, pode', 'pode apagar sim', 'claro, pode encerrar',
+    'isso, pode seguir', 'Sim, pode enviar', 'pode apagar tudo', 'pode mandar agora', 'certo, pode continuar', 'fechado, pode soltar',
+    'sim pode encerrar por favor', 'pode excluir sim'])
+    assert.deepEqual([ordem(t).acao, ordem(t).forte], ['confirmar', true], t);
+  // O sim fraco continua fraco, e o joinha continua tirando a força do "pode" no meio da frase.
+  assert.deepEqual([ordem('pode apagar \u{1F44D}').acao, ordem('pode apagar \u{1F44D}').forte], ['confirmar', false], 'o joinha');
+  // Não confirmam: a negação, a dúvida, a pergunta, o adiar, o verbo fora da lista e o que diz o quê ("a missão").
+  for (const t of ['não pode', 'não, pode deixar', 'pode ser que não', 'pode ser', 'acho que pode', 'pode?', 'pode esperar',
+    'pode deixar pra depois', 'como pode?', 'não sei se pode', 'pode apagar?', 'não pode apagar', 'talvez pode mandar', 'pode ser sim',
+    'pode apagar amanhã', 'pode esquecer', 'pode ver isso', 'será que pode?', 'pode não', 'nem pode', 'Sim, pode apagar a missão das camisetas'])
+    assert.notEqual(ordem(t).acao, 'confirmar', t);
+  // "Pode deixar" é o "deixa": recusa a ordem que espera. "Pode deixar pra depois" é adiar e vai à IA.
+  for (const t of ['pode deixar', 'não, pode deixar', 'Pode deixar.', 'pode deixar pra lá', 'não pode deixar']) assert.equal(ordem(t).acao, 'recusar', t);
+  assert.equal(ordem('pode deixar pra depois').acao, 'ia');
+  assert.equal(ordem('pode esperar').acao, 'ia');
+  // Com o verbo, só confirma a ordem daquele tipo: o banco confere a que espera; sem ela, vai à IA como ordem nova.
+  assert.equal(ordem('claro, pode encerrar').comandos, 'encerrar_missao');
+  assert.equal(ordem('sim, pode apagar').comandos, 'esquecer,tirar_material,nao_responder');
+  assert.equal(ordem('sim, pode apagar').texto, 'sim, pode apagar');
+  for (const t of ['pode sim', 'isso, pode seguir', 'ok pode mandar', 'pode continuar']) assert.equal(ordem(t).comandos, undefined, t);
+  const c = no(w17, 'Conferir o pode').parameters;
+  assert.match(c.query, /WHEN \$3 = '' OR \(ml\.ordem_esperando\(\)->>'comando'\) = ANY \(string_to_array\(\$3, ','\)\)/);
+  assert.match(c.query, /ELSE jsonb_build_object\('ok', false, 'motivo', 'pela_ia'\)/);
+  assert.match(c.options.queryReplacement, /json\.comandos \|\| ''/);
+  assert.deepEqual(w17.connections['O pode valeu?'].main[1].map(x => x.node), ['O pode vai à IA?']);
+  assert.deepEqual(w17.connections['O pode vai à IA?'].main.map(s => s.map(x => x.node)), [['Ler as instruções'], ['Explicar o pode']]);
+  const se = no(w17, 'O pode vai à IA?').parameters.conditions.conditions[0].leftValue;
+  assert.equal(new Function('$json', 'return ' + se.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, ''))({ o: { ok: false, motivo: 'pela_ia' } }), true);
+  assert.equal(new Function('$json', 'return ' + se.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, ''))({ o: { ok: false, motivo: 'nada_esperando' } }), false);
+  // O "tira o material" com o "pode" na frente continua sendo a ordem dele (DEC-199).
+  assert.deepEqual(ordem('pode tirar o material 3'), { acao: 'tirar_material', material_id: '3' });
 });
 caso('o esquecer só com o sim forte: o fraco e o joinha ganham o pedido do pode escrito (DEC-171)', () => {
   const js = no(w17, 'Explicar o pode').parameters.jsCode;
