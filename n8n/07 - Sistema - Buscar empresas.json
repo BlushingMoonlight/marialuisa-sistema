@@ -464,6 +464,14 @@
       }
     },
     {
+      "id": "c5572b7c-9343-5875-848b-74a31307f7d6",
+      "name": "É uma página seguinte?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        550,
+        300
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -487,15 +495,7 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "c5572b7c-9343-5875-848b-74a31307f7d6",
-      "name": "É uma página seguinte?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        550,
-        300
-      ]
+      }
     }
   ],
   "connections": {

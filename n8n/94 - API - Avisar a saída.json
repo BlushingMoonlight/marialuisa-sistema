@@ -77,6 +77,7 @@
       "name": "Avisar a RXSync",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1280,
         200
@@ -104,19 +105,18 @@
           "id": "Q2sD8W1mz44MKY4O",
           "name": "Saída para o RXSync (x-ml-chave)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "2b05b978-f0e9-5279-ad42-0b16b556fa03",
       "name": "Gravar o resultado (RXSync)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         1500,
         200
       ],
-      "executeOnce": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>'id')::bigint, (x->>'codigo')::integer) AS estado FROM jsonb_array_elements($1::jsonb) x;",

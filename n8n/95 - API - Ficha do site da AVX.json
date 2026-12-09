@@ -1,4 +1,5 @@
 {
+  "id": "uyRhCLAYKazjbvJu",
   "name": "95 - API - Ficha do site da AVX",
   "active": true,
   "nodes": [
@@ -191,14 +192,14 @@
       "name": "Normalizar o número",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
-      "position": [
-        1340,
-        100
-      ],
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 2000,
       "onError": "continueErrorOutput",
+      "position": [
+        1340,
+        100
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;",
@@ -218,11 +219,11 @@
       "name": "Calcular o HMAC",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "onError": "continueErrorOutput",
       "position": [
         1560,
         100
       ],
-      "onError": "continueErrorOutput",
       "parameters": {
         "jsCode": "// O HMAC do telefone já normalizado pelo banco, com a chave do servidor (trava 1), como no 90. O número que não\n// normalizou fica sem HMAC, e o banco responde 400.\nconst crypto = require('crypto');\nconst p = $('Conferir a ficha').first().json;\nconst numero = $input.first().json.numero || '';\nlet telefone_hmac = '';\nif (numero) {\n  const chave = $env.ML_HMAC_CHAVE;\n  if (!chave) throw new Error('sem_chave_hmac');\n  telefone_hmac = crypto.createHmac('sha256', chave).update(String(numero)).digest('hex');\n}\nreturn [{ json: { corpo: p.corpo, tamanho: p.tamanho, telefone_hmac } }];"
       }
@@ -232,14 +233,14 @@
       "name": "Gravar a ficha",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
-      "position": [
-        1780,
-        100
-      ],
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 2000,
       "onError": "continueErrorOutput",
+      "position": [
+        1780,
+        100
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- A ficha entra pela mesma porta dos eventos, com a marca avx, só com o avx.site ligado (DEC-331, trava 108). Os valores vão como parâmetros.\nSELECT ml.site_avx_ficha($1::jsonb, $2::integer, $3) AS r;",
@@ -327,14 +328,14 @@
       "name": "Enviar e-mail ao Jean",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        2220,
-        0
-      ],
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 2000,
       "onError": "continueErrorOutput",
+      "position": [
+        2220,
+        0
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -402,14 +403,14 @@
       "name": "Enviar e-mail ao Jean (desligado)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        2220,
-        200
-      ],
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 2000,
       "onError": "continueErrorOutput",
+      "position": [
+        2220,
+        200
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -479,14 +480,14 @@
       "name": "Enviar e-mail ao Jean (sem gravar)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        2220,
-        380
-      ],
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 2000,
       "onError": "continueErrorOutput",
+      "position": [
+        2220,
+        380
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
@@ -601,14 +602,14 @@
       "name": "Enviar e-mail ao Jean (muitas entradas)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        1340,
-        680
-      ],
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 2000,
       "onError": "continueErrorOutput",
+      "position": [
+        1340,
+        680
+      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.resend.com/emails",
