@@ -59,9 +59,11 @@ como via de escrita). O que muda:
   a 27), e o vigia (de hora em hora, DEC-275) desliga o que for perigoso (DEC-054).
 - **O Projeto lê pelo workflow de leitura do n8n dela** (o 18, com o MCP Server Trigger, no conector "n8n Maria Luísa
   (leitura)", DEC-066): o estado, o CRM (a "Ler CRM", DEC-185) e, quando precisa, o texto das conversas, que chega
-  marcado como conteúdo de terceiro. Ele entra no banco com o usuário `ml_leitura`, que só roda as quatro funções de
-  leitura (`ler_estado`, `ler_conversa`, `ler_crm` e `ler_ok_do_jean`) e a de segurar a conversa
-  (`segurar_conversa`). Pelo WhatsApp, só o número do Jean pergunta, pelo 17, com as mesmas leituras e sem nenhum
+  marcado como conteúdo de terceiro. Ele entra no banco com o usuário `ml_leitura`, que só roda as cinco funções de
+  leitura (`ler_estado`, `ler_conversa`, `ler_crm`, `ler_ok_do_jean` e `ler_o_manual`) e a de segurar a conversa
+  (`segurar_conversa`). A "Ler o manual" (DEC-334) devolve uma seção do detalhe das instruções do Projeto (o
+  `manuais/projeto_detalhe.md` publicado): as instruções que o Jean cola ficam só com o que vale sempre, e o resto é
+  lido quando o pedido pede; o 17 recebe os dois textos juntos. Pelo WhatsApp, só o número do Jean pergunta, pelo 17, com as mesmas leituras e sem nenhum
   comando direto (DEC-095): a ordem pelo WhatsApp só passa pela ordem pendente, que ela mostra e só faz com o "pode"
   dele em 15 minutos (trava 29). As ordens dos negócios (ligar e desligar um touch point, desfazer a última resposta
   oficial, responder à pergunta que ela não sabia, a mensagem retida e o "pode" de um PR de alto risco) seguem esse
@@ -168,7 +170,8 @@ está no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
   `docs/planos/` (os planos em vários PRs, como o da Maria nos negócios), `docs/travas.md`,
   `docs/decisoes.md`, `docs/questoes-abertas.md` e `docs/juridico/` (os testes de legítimo interesse de cada nicho e o
   registro de cada contato, DEC-218; revisão jurídica do Jean).
-- `manuais/` (Fase 2, DEC-030): as instruções do Projeto (`manuais/projeto.md`), um manual por papel e, na prospecção,
+- `manuais/` (Fase 2, DEC-030): as instruções do Projeto (`manuais/projeto.md`, com o detalhe no
+  `manuais/projeto_detalhe.md`, DEC-334), um manual por papel e, na prospecção,
   o de vendas e um por negócio (`manuais/vendas.md`, `manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`, DEC-128),
   em Markdown. **O git é a fonte**; o banco tem só a cópia publicada no Merge. O `verificar.mjs` confere os dois (sem
   emoji, sem negar ser IA). Os fatos dos negócios do Jean entram aqui, copiados dos repositórios no PR do manual

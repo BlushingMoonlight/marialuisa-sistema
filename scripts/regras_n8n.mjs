@@ -21,7 +21,9 @@ const TIPOS_09 = ['n8n-nodes-base.stickyNote', 'n8n-nodes-base.scheduleTrigger',
 export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
 export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;', 'SELECT ml.ler_crm($1, $2) AS crm;',
   // O ok do Jean para a rodada diária (DEC-299, trava 88).
-  'SELECT ml.ler_ok_do_jean($1) AS ok_do_jean;'];
+  'SELECT ml.ler_ok_do_jean($1) AS ok_do_jean;',
+  // O detalhe das instruções do Projeto, uma seção por vez (DEC-334): só o projeto_detalhe, nunca outro manual.
+  'SELECT ml.ler_o_manual($1) AS manual;'];
 // A única ferramenta do 18 que grava, e só protege (DEC-323, trava 104): segurar a conversa de um contato na hora, sem a
 // aprovação do execute_workflow. Pelo nome e pela consulta fixa; o contato vai só como parâmetro.
 export const PROTECAO_18 = { nome: 'Segurar a conversa', consulta: 'SELECT ml.segurar_conversa($1) AS segurada;' };
@@ -125,10 +127,10 @@ export function perigos(w) {
         out.push(`o nó "${n.name}" do 84 entra no banco com "${c.name}", não com a do painel (trava 70)`);
       if (num !== 84 && c && c.name === 'Banco da Maria Luísa (painel)') out.push(`o nó "${n.name}" usa a credencial do painel fora do 84 (trava 70)`);
     }
-    // As quatro consultas do 18 são fixas (DEC-066, DEC-185, DEC-299): o contato da "Ler conversa" vai só como parâmetro.
+    // As cinco consultas do 18 são fixas (DEC-066, DEC-185, DEC-299, DEC-334): o contato da "Ler conversa" vai só como parâmetro.
     if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim())
         && !(n.name === PROTECAO_18.nome && String((n.parameters || {}).query || '').trim() === PROTECAO_18.consulta))
-      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das quatro leituras e da "Segurar a conversa"`);
+      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das cinco leituras e da "Segurar a conversa"`);
     // Segurar a conversa só pelo 18, a ferramenta de proteção do Projeto (DEC-323, trava 104).
     if (/ml\.segurar_conversa\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" segura a conversa fora do 18 (trava 104)`);
     // Variáveis do servidor: só as três, sempre pelo nome (DEC-050, DEC-058). $env sem nome (o objeto inteiro, uma
@@ -180,6 +182,8 @@ export function regrasDoGit(w) {
       out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18 e do 17`);
     // O ok do Jean só pelo 18 (DEC-299): a rodada lê pelo conector de leitura.
     if (/ml\.ler_ok_do_jean\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" lê o ok do Jean fora do 18 (trava 88)`);
+    // O detalhe das instruções do Projeto só pela "Ler o manual" do 18 (DEC-334); o 17 lê o manual inteiro pela ml.ler_manual.
+    if (/ml\.ler_o_manual\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" usa a "Ler o manual" fora do 18 (DEC-334)`);
     // As perguntas do CRM ao Jean gravam cada pergunta como feita: só o 62 as chama, uma vez por dia útil (trava 54).
     if (/ml\.perguntas_do_dia\b/.test(txt) && num !== 62) out.push(`o nó "${n.name}" chama as perguntas do CRM fora do 62 (trava 54)`);
     // O alarme do sistema nunca ao WhatsApp do Jean (DEC-300): o 30 pergunta o canal com o evento, nunca sem ele.

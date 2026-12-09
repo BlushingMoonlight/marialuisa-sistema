@@ -11,3 +11,8 @@ BEGIN
   INSERT INTO ml.bloqueios VALUES (encode(sha256(convert_to('leit_bloq','UTF8')),'hex'));
 END
 $t$;
+
+-- O detalhe das instruções do Projeto, inventado, para o leitura_05_manual.sql (DEC-334). E outro manual, que a
+-- "Ler o manual" nunca devolve.
+SELECT ml.publicar_manual('projeto_detalhe', E'# O detalhe\n\nCabeçalho que não é seção.\n\n## 1. O briefing, antes de tudo\n\nPergunte só o que falta.\n\n## 4.1 Os comandos da empresa\n\nOs campos do bora trabalhar.\n\n## 10. A prospecção\n\nA pesquisa do nicho.\n\n## 11. A secretária\n\nO recado.\n', repeat('a', 40));
+SELECT ml.publicar_manual('teste_outro_manual', E'# Outro manual\n\nTexto que a leitura não mostra.\n', repeat('a', 40));

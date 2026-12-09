@@ -297,7 +297,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT CASE WHEN $1 = 'sim' THEN ml.ordem_esperando() END AS esperando, CASE WHEN $1 = 'sim' THEN 0 ELSE ml.descartar_pendentes() END AS descartadas, ml.ler_manual('projeto') AS manual, ml.ler_estado() AS estado, ml.lembrar_do_jean($2) AS memoria;",
+        "query": "SELECT CASE WHEN $1 = 'sim' THEN ml.ordem_esperando() END AS esperando, CASE WHEN $1 = 'sim' THEN 0 ELSE ml.descartar_pendentes() END AS descartadas, concat_ws(E'\\n\\n', ml.ler_manual('projeto'), ml.ler_manual('projeto_detalhe')) AS manual, ml.ler_estado() AS estado, ml.lembrar_do_jean($2) AS memoria;",
         "options": {
           "queryReplacement": "={{ [ $('Ler a ordem').first().json.acao === 'ajustar' ? 'sim' : 'nao', String($('Ler a ordem').first().json.texto || '').slice(0, 4000) ] }}"
         }

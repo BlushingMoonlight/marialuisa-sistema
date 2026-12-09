@@ -7,7 +7,7 @@ import fs from 'node:fs'; import assert from 'node:assert/strict';
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const caderno = fs.readFileSync('docs/vendas/aprendizados.md', 'utf8');
-const manuais = ['vendas', 'negocio_rxsync', 'negocio_avx', 'projeto', 'papeis/maria', 'secretaria'].map(m => fs.readFileSync('manuais/' + m + '.md', 'utf8')).join('\n');
+const manuais = ['vendas', 'negocio_rxsync', 'negocio_avx', 'projeto', 'projeto_detalhe', 'papeis/maria', 'secretaria'].map(m => fs.readFileSync('manuais/' + m + '.md', 'utf8')).join('\n');
 const w21 = JSON.parse(fs.readFileSync('n8n/21 - Conversas - Responder.json', 'utf8'));
 const pedido = w21.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode;
 const maria = JSON.parse(fs.readFileSync('testes/papeis/maria.json', 'utf8'));
@@ -76,7 +76,8 @@ caso('o retorno lembra um detalhe de negócio que a pessoa contou (L-010)', () =
 });
 
 caso('a abertura do roteiro do nicho, no manual do Projeto (L-002)', () => {
-  const p = fs.readFileSync('manuais/projeto.md', 'utf8');
+  // O roteiro do nicho está no detalhe das instruções do Projeto, seção 10 (DEC-334).
+  const p = fs.readFileSync('manuais/projeto.md', 'utf8') + '\n' + fs.readFileSync('manuais/projeto_detalhe.md', 'utf8');
   assert.match(p, /terminando numa pergunta aberta sobre o caso dela; sem link,\n  teste, reunião nem o nome do Jean; a quem pediu contato e esperou, uma desculpa pela demora, sem inventar motivo/);
   assert.doesNotMatch(p, /de 4 a 6/);
   assert.doesNotMatch(manuais, /De quatro a seis perguntas/);

@@ -9,7 +9,7 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
   `ml_painel` como no passo 1 do "Como ligar" de `docs/fluxo/painel.md` (sem o `CONNECT`, que vem do `sql/101`), aplica
   os `sql/` em ordem e aplica de novo (todo arquivo pode rodar de novo).
 - Cada arquivo `NN_assunto.sql` roda como o `ml_n8n`, dentro de uma transação desfeita no fim (`BEGIN` e `ROLLBACK`).
-  O `90_dados_para_leitura.sql` grava os dados que o `leitura_01.sql` lê como o `ml_leitura`. O que termina em
+  O `90_dados_para_leitura.sql` grava os dados que o `leitura_01.sql` (e o detalhe inventado que o `leitura_05_manual.sql`) lê como o `ml_leitura`. O que termina em
   `ml_painel.sql` roda como o `ml_painel` (DEC-296).
 - **Dados inventados:** os testes usam telefone, CPF e CNPJ inventados para conferir as travas. Todo arquivo diz
   "Dados inventados" na primeira linha; só assim o `verificar.mjs` os aceita (DEC-075). Nunca um dado de verdade.
@@ -131,6 +131,7 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `leitura_02_crm.sql` | O `ml_leitura` lê o CRM pela `ler_crm` e não roda as perguntas do dia, o comando 60 nem as funções de dentro (DEC-185, trava 54) |
 | `leitura_03_ok_do_jean.sql` | O `ml_leitura` lê o ok do Jean pela `ler_ok_do_jean` e não lê a tabela nem grava o ok (DEC-299, trava 29) |
 | `leitura_04_segurar.sql` | O `ml_leitura` roda a `segurar_conversa` e continua sem gravar em tabela e sem rodar outro comando (DEC-323, trava 104) |
+| `leitura_05_manual.sql` | O `ml_leitura` lê o detalhe das instruções do Projeto pela `ler_o_manual`: a lista das seções, uma seção pelo número (o 1 não pega o 11) ou pelo título, o inteiro com "tudo"; nunca outro manual, a `ler_manual`, a tabela nem a publicação (DEC-334) |
 | `109_rodada_diaria.sql` | A leitura do ok do Jean (DEC-299, travas 29 e 88): vale só com o "pode" gravado depois da pergunta e sem o "não"; o PR fora da lista não vale; o número inválido não lê nada |
 | `110_alarmes_por_email.sql` | O alarme do sistema vai por e-mail com o número no ar, com o parar tudo e fora do ar; o recado e o lead seguem no WhatsApp; nos compostos, o plano, a troca e a análise que falharam e o freio pelo número caído vão por e-mail, e o plano proposto e o freio por dano, pelo WhatsApp; a lista técnica da trava 83 está toda na do sistema (DEC-300) |
 | `111_so_testar.sql` | O "só testar" roda o conjunto no modelo que o papel já usa e não muda a tabela de modelos; o aviso diz que foi só um teste (DEC-303, trava 63) |

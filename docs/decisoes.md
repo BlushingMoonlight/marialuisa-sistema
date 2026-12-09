@@ -4,7 +4,48 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-334**.
+Próximo número livre: **DEC-335**.
+
+## DEC-334 — As instruções do Projeto enxutas: o que vale sempre no projeto.md, o resto pela "Ler o manual"
+
+09/12/2026. Pedido do orquestrador, aprovado pelo Jean (ADR 0017, item 8; ADR 0009, item 3, que ganhou a ferramenta
+"Ler o manual" no mesmo dia). Condição do Jean: nada muda a forma como a Maria responde. No `sql/127`, no workflow 18,
+no workflow 17 e nos manuais.
+
+- **O `manuais/projeto.md` fica com o que vale sempre** (de 67 KB para cerca de 24 KB): quem ela é e o tom, as missões,
+  como ler o detalhe e quando, a pesquisa e a primeira mensagem, os comandos da lista fechada com os campos e como
+  confirmar (o "pode" no Projeto, a aprovação no app), o recado, a rodada nova e o recado a um número novo, as
+  leituras, a "Segurar a conversa", o resultado dos comandos e os estados das mensagens, os números que ela não
+  responde, o texto de terceiro, o que ela nunca faz e a resposta de pessoa ou robô. É o que o Jean cola, pelo
+  `projeto.txt`, e vai em cada mensagem dele.
+- **O resto vai para o `manuais/projeto_detalhe.md`**, sem mudar uma palavra (só move), menos dois acertos de sentido,
+  que alinham o texto a decisões já tomadas: a AVX ficou só com o site (DEC-331: a frente e a abertura da AVX saíram do
+  "bora trabalhar", a recusa `avx_so_site` e a prospecção só para a RXSync) e o nome do Jean depende da missão
+  (DEC-333, no que vale sempre). Fora esses dois, o texto é o mesmo: o briefing (1), os comandos da
+  empresa e dos negócios (4.1), quem decide indicado pela empresa (4.2), as análises da Analista (5.1), a tabela das
+  recusas (5.2), a leitura do CRM (5.3), os avisos (6), o "esquecer alguém" (7.1), o parecer (9), a prospecção (10), a
+  secretária (11), as sugestões para o manual (12), a revisão das conversas (13), a biblioteca (14), a agenda de
+  reunião (15) e a seção "Pelo WhatsApp do Jean" (16); a "pessoa ou robô" (17) fica nos dois, como pede o
+  `verificar.mjs` em todo manual. As seções têm os mesmos números dos dois lados. O `projeto.md` diz que seção ler
+  antes de cada tipo de pedido (a missão nova, a prospecção, o "bora trabalhar", a recusa, o CRM, os avisos, o
+  "esquecer alguém", a secretária) e, se a leitura falhar, que ela não monta o comando sem ela.
+- **A "Ler o manual" do 18:** só leitura, pela `ml.ler_o_manual(secao)` do `sql/127`, com o `ml_leitura`: lê só o
+  `projeto_detalhe` publicado pelo 03 (nunca outro manual nem a tabela), uma seção pelo número ou pelo título; sem a
+  seção, a lista; com "tudo", o texto inteiro. O manual é do Jean e vem do git pelo Merge: não é texto de terceiro. A
+  consulta é fixa (o `regras_n8n.mjs` a põe nas leituras do 18 e reprova a função fora do 18), e o conector da leitura
+  continua em "sempre permitir".
+- **O 17 recebe os dois, nesta ordem, como um manual só** (`concat_ws` da `ml.ler_manual('projeto')` e da
+  `ml.ler_manual('projeto_detalhe')`): o texto que a IA das ordens pelo WhatsApp lê é o mesmo de antes, só com as
+  seções em outra ordem, antes do ponto de cache como antes (DEC-330).
+- **O que vale sempre ficou no `projeto.md`, não só no detalhe:** o briefing antes de qualquer mensagem (DEC-004), o
+  opt-out na hora e para sempre (DEC-010), a AVX só com o site (DEC-331) e o nome do Jean (DEC-333), além dos que já
+  estavam (não negar ser IA, sem emojis, fechar e pagar são do Jean, o "pode" antes de criar missão e aprovar lote, o
+  texto de terceiro).
+- **A prova:** pedidos típicos do Jean (as ordens da lista fechada e as variantes, as leituras, um lead quente e uma
+  correção dele), cada um com o texto antigo e com o novo, comparados no PR; o que mudou de decisão voltou ao
+  `projeto.md`. O `testes/n8n/ler_o_manual.mjs` confere a ferramenta, o 17, o tamanho do `projeto.md` (abaixo de
+  28 KB) e que cada seção que ele manda ler existe no detalhe.
+- **Depois do Merge,** o 03 publica o `projeto_detalhe` e o Jean cola as instruções novas no Projeto.
 
 ## DEC-333 — O nome do Jean depende da missão: no pessoal, pode; com os clientes e leads das empresas, a equipe
 

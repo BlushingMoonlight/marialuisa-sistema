@@ -20,6 +20,8 @@ on:
       - 'scripts/vigiar_n8n.mjs'
       - 'scripts/publicar_manuais.mjs'
       - 'manuais/papeis/**'
+      - 'manuais/projeto.md'
+      - 'manuais/projeto_detalhe.md'
       - 'testes/papeis/**'
       - 'docs/vendas/**'
       - 'scripts/conferir_no_ar.mjs'
@@ -227,3 +229,5 @@ jobs:
         run: node testes/n8n/chamar_depois.mjs
       - name: O cache de prompt, com o fixo antes do ponto e o que muda depois (DEC-330)
         run: node testes/n8n/cache_prefixo.mjs
+      - name: As instruções do Projeto enxutas, o detalhe pela "Ler o manual" do 18 e o 17 com os dois (DEC-334)
+        run: node testes/n8n/ler_o_manual.mjs
