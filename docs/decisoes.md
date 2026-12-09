@@ -93,8 +93,10 @@ exceção ao ADR 0014 (um site falando direto com a Maria), que o orquestrador r
   contra robô, o limite de 3 por hora do mesmo e-mail, telefone ou endereço (o IP do último salto) e de 30 gravadas por
   hora no total (passou disso, a entrada vai só ao Jean por e-mail, até 100 por hora; contados só com o horário e um
   hash, na memória do workflow), só os campos conhecidos, cada um com tamanho máximo, o nome e um e-mail ou telefone,
-  e nada guardado nas execuções. O caminho é criado na publicação e guardado no Bitwarden, fora deste repositório; no
-  site ele é público por natureza, e a proteção é o cabeçalho, o limite e a armadilha. A Maria é a dona desses contatos,
+  e nada guardado nas execuções. O endereço é público pelo próprio site: o formulário do site da AVX, que é público,
+  já o usa. Ele não é segredo; a proteção é a origem conferida, a armadilha contra robô e o limite por hora. Como todo
+  gatilho daqui, o caminho é criado na publicação e o arquivo do git guarda só o marcador (DEC-071), sem que isso o
+  torne sigiloso. Texto corrigido em 09/12/2026. A Maria é a dona desses contatos,
   no CRM dela.
 - **O mesmo evento:** a ficha vira o `formulario.enviado` da marca avx, com a origem "site da AVX" e a base legal do
   pedido do titular (LGPD, art. 7º, V), pela mesma entrada dos eventos da API (a `ml.api_receber_evento_da_marca`, com
