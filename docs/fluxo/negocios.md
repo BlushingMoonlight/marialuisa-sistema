@@ -650,8 +650,9 @@ AVX já tinha ficam só para responder: quem responder é atendido, e nada mais 
 **Desligado ao nascer.** O 95 publica ativo, mas o banco só aceita a entrada com o `avx.site` ligado; até lá, o 95
 manda a entrada ao Jean por e-mail e responde ok ao site, e nada entra no banco (nenhuma entrada se perde entre o site
 apontar para cá e o Jean ligar). O Jean liga o `avx.site` pelo comando, com o "pode", depois de o site da AVX apontar
-para o endereço novo. O caminho do 95 fica fora deste repositório (no Bitwarden); no site, ele é público por natureza,
-e a proteção é o cabeçalho de origem, o limite e a armadilha. É uma exceção ao ADR 0014: um site falando direto com a
+para o endereço novo. O endereço do 95 é público pelo próprio site (o formulário do site da AVX, público, já o usa) e
+não é segredo: a proteção é a origem conferida, a armadilha contra robô e o limite por hora. O arquivo do git guarda só
+o marcador do caminho, como todo gatilho daqui (DEC-071). É uma exceção ao ADR 0014: um site falando direto com a
 Maria, registrada pelo orquestrador no `saas-standards`.
 
 **Os contatos antigos do banco da AVX.** Antes de o n8n da AVX sair, os contatos que o site da AVX já tinha guardado
