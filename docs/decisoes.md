@@ -32,6 +32,10 @@ Próximo número livre: **DEC-341**.
   condição da DEC-331 (a ficha pelo endereço novo e os contatos antigos entregues) muda para esta: não havia contato
   para entregar, e a ficha já não depende dela (o 95). O mesmo PR tira o ramo da AVX do 94 (DEC-337).
 - **O formulário do site continua indo direto ao 95**, sem mudança: o 95 não usa nenhuma das duas chaves.
+- **Aplicada no `sql/128` (09/12/2026):** a leitura do Jean deu 0 linhas: a `ml.marcas_chaves` não tinha chave
+  nenhuma da AVX. A chave nova do conhecimento entrou sozinha, sem chave antiga para dar o prazo de 7 dias. E não
+  existe chave dos eventos da AVX para revogar: o 90 já recusa tudo da AVX (401), e o PR depois da saída do 11 da AVX
+  fica só com o ramo do 94 (DEC-337).
 
 ## DEC-339 — Os dois testes de legítimo interesse foram aprovados pelo Jean, como estão
 
@@ -54,7 +58,8 @@ upgrades de 14/12/2026.
 
 09/12/2026. Resposta do Jean à Q-146, como sugerido: o sistema da AVX vai ser apagado. O ramo da AVX sai do 94 (o
 `scripts/saida_destinos.json`), e o Jean apaga a credencial "Saída para a AVX (x-ml-chave)" no n8n dela. Sai no mesmo
-PR que revoga a chave dos eventos da AVX, depois de o 11 da AVX (o workflow de lá) sair (DEC-340). No workflow 94. Até lá, o `avx.saida`
+PR que revoga a chave dos eventos da AVX, depois de o 11 da AVX (o workflow de lá) sair (DEC-340; sem chave dos
+eventos para revogar, esse PR fica só com o ramo do 94). No workflow 94. Até lá, o `avx.saida`
 continua desligado e fora do ar, e o ramo não manda nada.
 
 ## DEC-336 — A AVX não prospecta, nem pela missão que o Jean cria (Q-145)

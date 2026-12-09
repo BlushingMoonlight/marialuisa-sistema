@@ -694,13 +694,11 @@ O `contato.importacao` não tem touch point: ele só grava no CRM, nunca manda n
 
 **A remessa terminou vazia** (DEC-340): o banco da AVX não tinha nenhum contato, e nada entrou por ela.
 
-**A chave dos eventos da AVX** é revogada depois que o workflow 11 da AVX sair (o orquestrador avisa; DEC-340): num PR pequeno,
-um SQL novo põe `vale_ate = now()` na linha da AVX que só pode `eventos` na `ml.marcas_chaves` (ou tira o `eventos` do
-`pode`, se a mesma linha pode outra coisa). Daí em diante, o 90 responde 401 a essa chave (nem `pessoa.esquecer` entra
-por ela: quem pedir para apagar escreve à AVX, que repassa ao Jean); o 95 não depende dela. O mesmo PR tira o ramo
-da AVX do 94 (DEC-337). **A chave do conhecimento da AVX** passa a ser uma nova, só do repositório do site
-(`avxautomacao`), para onde vão o `maria/` e a Action "Publicar na Maria"; a antiga, se houver no banco, vale mais 7 dias
-depois da nova (DEC-340).
+**A chave dos eventos da AVX não existe** (a leitura de 09/12 deu 0 linhas, DEC-340): o 90 já recusa tudo da AVX (401),
+e não há o que revogar; quem pedir para apagar escreve à AVX, que repassa ao Jean, e o 95 não depende de chave. Depois
+que o workflow 11 da AVX sair, um PR pequeno tira o ramo da AVX do 94 (DEC-337). **A chave do conhecimento da AVX** é
+uma nova, só do repositório do site (`avxautomacao`), para onde vão o `maria/` e a Action "Publicar na Maria" (o
+`sql/128`); não havia chave antiga (DEC-340).
 
 **As três coisas que o plano da AVX pede a este fluxo:**
 
