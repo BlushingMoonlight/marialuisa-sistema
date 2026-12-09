@@ -1,5 +1,5 @@
 {
-  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. A Evolution dela é outro serviço do Dokploy, numa rede separada da do n8n: o n8n a chama pelo domínio automático, com HTTPS (DEC-080). A SerpAPI (serpapi.com) é a busca de empresas e a pesquisa na internet, só no 07 e no 08 (DEC-100, DEC-108, DEC-126). A Google Agenda (calendar.google.com) é só a leitura do endereço secreto iCal do Jean, só no 09, sem conta e sem credencial (DEC-197, trava 56, a exceção do ADR 0009). A API do GitHub (api.github.com) é só o 85, nas Issues e nos PRs deste repositório, com o token das melhorias (DEC-294, trava 86). Os n8n da AVX e do RXSync são só o 94, no POST /webhook/maria/saida com a credencial x-ml-chave de cada um (DEC-279, DEC-298, trava 93). As origens (origens) são o que um webhook aceita, não o que ele chama: a página do painel de TV no GitHub Pages, só no 84 (DEC-296, trava 94), e o site da AVX, só no 95, a ficha do site direto à Maria (DEC-331, trava 108).",
+  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. A Evolution dela é outro serviço do Dokploy, numa rede separada da do n8n: o n8n a chama pelo domínio automático, com HTTPS (DEC-080). A SerpAPI (serpapi.com) é a busca de empresas e a pesquisa na internet, só no 07 e no 08 (DEC-100, DEC-108, DEC-126). A Google Agenda (calendar.google.com) é só a leitura do endereço secreto iCal do Jean, só no 09, sem conta e sem credencial (DEC-197, trava 56, a exceção do ADR 0009). A API do GitHub (api.github.com) é só o 85, nas Issues e nos PRs deste repositório, com o token das melhorias (DEC-294, trava 86). O n8n do RXSync é só o 94, no POST /webhook/maria/saida com a credencial x-ml-chave dele (DEC-279, DEC-298, trava 93); o da AVX saiu (DEC-337). As origens (origens) são o que um webhook aceita, não o que ele chama: a página do painel de TV no GitHub Pages, só no 84 (DEC-296, trava 94), e o site da AVX, só no 95, a ficha do site direto à Maria (DEC-331, trava 108).",
   "hosts": [
     "token.actions.githubusercontent.com",
     "ml-evolutionapi-7ab61e-187-127-49-110.sslip.io",
@@ -9,7 +9,6 @@
     "serpapi.com",
     "calendar.google.com",
     "api.github.com",
-    "avx-n8nwithpostgres-dbf537-187-127-49-110.sslip.io",
     "rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io"
   ],
   "origens": [

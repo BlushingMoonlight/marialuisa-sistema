@@ -19,12 +19,13 @@ const exp = (texto, $input, $) => new Function('$input', '$', 'return ' + texto.
 const RX = { marca: 'rxsync', host: 'rxsync-n8n.exemplo.invalid', credencial: { name: 'Saída da Maria (RXSync)', id: 'AAAAAAAAAAAAAAAA' } };
 const AVX = { marca: 'avx', host: 'avx-n8n.exemplo.invalid', credencial: { name: 'Saída da Maria (AVX)', id: 'BBBBBBBBBBBBBBBB' } };
 
-caso('os destinos (DEC-298): a AVX e o RXSync, com o host permitido e a credencial da lista, e o 94 bate', () => {
+caso('os destinos (DEC-298, DEC-337): só o RXSync (a AVX saiu), com o host permitido e a credencial da lista, e o 94 bate', () => {
   const l = destinos();
-  assert.deepEqual(l.map(d => d.marca).sort(), ['avx', 'rxsync']);
+  assert.deepEqual(l.map(d => d.marca).sort(), ['rxsync']);
   const hosts = JSON.parse(fs.readFileSync('scripts/hosts_permitidos.json', 'utf8')).hosts;
   const creds = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8')).credenciais;
-  const nome = { avx: 'Saída para a AVX (x-ml-chave)', rxsync: 'Saída para o RXSync (x-ml-chave)' };
+  const nome = { rxsync: 'Saída para o RXSync (x-ml-chave)' };
+  assert.ok(!hosts.some(h => /^avx-/.test(h)) && !creds.some(c => /AVX/.test(c.nome)), 'o host ou a credencial da AVX voltou');
   for (const d of l) {
     assert.deepEqual(conferirDestino(d), [], d.marca);
     assert.ok(hosts.includes(d.host), 'host fora da lista: ' + d.host);
@@ -151,10 +152,10 @@ caso('o conteúdo, não o texto: o 94 da cópia diária e o do --gravar batem; o
   const outroHost = destinos().map(d => d.marca === 'rxsync' ? { ...d, host: 'outro-n8n.exemplo.invalid' } : d);
   assert.ok(!bate(texto(doBackup), montar(outroHost)));
   // Outra credencial (o id ou o nome) não bate.
-  const outraCred = destinos().map(d => d.marca === 'avx' ? { ...d, credencial: { ...d.credencial, id: 'CCCCCCCCCCCCCCCC' } } : d);
+  const outraCred = destinos().map(d => d.marca === 'rxsync' ? { ...d, credencial: { ...d.credencial, id: 'CCCCCCCCCCCCCCCC' } } : d);
   assert.ok(!bate(texto(doBackup), montar(outraCred)));
   const mudado = JSON.parse(texto(doBackup));
-  const noAvx = mudado.nodes.find(no => no.credentials && no.credentials.httpHeaderAuth && /AVX/.test(no.name));
+  const noAvx = mudado.nodes.find(no => no.credentials && no.credentials.httpHeaderAuth && /RXSync/.test(no.name));
   noAvx.credentials.httpHeaderAuth.name = 'Outra credencial';
   assert.ok(!bate(texto(mudado), w));
   // Um nó a menos, uma configuração diferente ou um JSON inválido não batem.
