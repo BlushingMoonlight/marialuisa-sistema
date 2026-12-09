@@ -89,8 +89,8 @@ As DECs de cada um: [`docs/contexto.md`](docs/contexto.md), seção 5.
   fechamento, que é do Jean). **Sem emojis**, tom humano de WhatsApp.
 - **Fechar, valor final e pagamento são sempre do Jean**: na RXSync, ela manda o link oficial com o preço público, e o
   valor final, o desconto e a exceção continuam do Jean; na AVX, sempre uma reunião com o Jean.
-- **Para fora, a equipe** (trava 101): com os contatos da RXSync e da AVX, nunca o nome do Jean, só "a equipe"; o
-  orçamento e a secretária comum seguem em nome dele.
+- **Para fora, a equipe** (trava 101): com os clientes e os leads da RXSync e da AVX, nunca o nome do Jean, só "a
+  equipe"; no que é pessoal dele (o orçamento, os recados e a secretária comum), ela pode falar dele (DEC-333).
 - **Opt-out na hora e para sempre**; origem de cada contato registrada; o que é por iniciativa dela sai na hora que o
   Jean mandar ou na janela padrão, com o horário do contato; a resposta, o recado e o que o Jean manda, na hora.
 - **Nenhuma mensagem antes do briefing fechado** ou, no "bora trabalhar", **da cerca aprovada pelo Jean** (dentro

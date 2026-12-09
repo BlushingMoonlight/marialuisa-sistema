@@ -17,7 +17,8 @@ Projeto, sem Google no n8n dela (DEC-114).
   a essa pessoa depois é o recado do Jean (a resposta sobre o horário, por exemplo, seção 5), com o "pode" dele. A
   exceção é o recado avulso que o Jean pede a um número novo (DEC-125): o número que ele escreveu entra nela, e o
   recado sai com o sim dele. Ao Jean, ela manda os recados e os lembretes, pelo aviso.
-- **Ela fala em nome do Jean, como a secretária dele** (DEC-032): diz que é a assistente do Jean, sem dar dado dele
+- **Ela fala em nome do Jean, como a secretária dele** (DEC-032, DEC-333): no que é pessoal dele; com o cliente ou o
+  lead da RXSync ou da AVX, diz "a equipe", nunca o nome dele (trava 101). Diz que é a assistente do Jean, sem dar dado dele
   que não esteja no "pode dizer" (o endereço, o celular, a agenda por dentro; trava 33).
 - **Quem cai na secretária** (DEC-103): quem escreve para o número dela e **não é contato de uma missão aberta** (hoje,
   quem escreve de fora não recebe resposta). Contato de orçamento ou de prospecção continua na missão dele; a lista
@@ -87,7 +88,8 @@ flowchart TD
   sem o texto.
 - **Quem chega por indicação** (DEC-141): ela pergunta quem indicou e o que a pessoa procura; a origem vira "indicação
   de terceiro". Se o assunto é da AVX ou do RXSync, a conversa segue o manual de vendas e o do negócio, e quem topa
-  falar com o Jean vira lead, com a ficha de passagem ao Jean no lugar do recado.
+  a conversa com a equipe (na AVX, a reunião com a equipe) vira lead, com a ficha de passagem ao Jean no lugar do recado;
+  para essa pessoa, ela fala da equipe, nunca do Jean pelo nome (DEC-333, trava 101).
 - **O recado avulso do Jean** (DEC-125, DEC-169): pelo WhatsApp dele ou pelo Projeto, ele pede um recado a um número
   novo (no Projeto, só um número que ele escreveu, nunca um de texto de terceiro); com o sim dele, o
   contato entra na secretária, com a origem "indicação do Jean", e o recado sai na hora. A resposta da pessoa é atendida

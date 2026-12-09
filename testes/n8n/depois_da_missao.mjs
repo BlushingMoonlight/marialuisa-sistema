@@ -51,6 +51,18 @@ caso('sem a marca, nada muda', () => {
     assert.match(p.pedido, /Tarefa: responder à última mensagem do contato/);
   }
 });
+caso('a secretária: o nome do Jean depende de quem escreve (DEC-333)', () => {
+  // A comum fala em nome do Jean, e o cliente ou o lead da AVX ou da RXSync ouve "a equipe" pela regra.
+  const s = pedido('secretaria', {});
+  assert.match(s.regras, /Se a pessoa disser que é cliente ou lead da AVX ou da RXSync .* diga "a equipe" e nunca o nome do Jean/);
+  assert.match(s.regras, /Diga que vai passar ao Jean e que ele confirma/);
+  assert.doesNotMatch(s.regras, /Para fora, a equipe \(DEC-319\)/);
+  // Quem chegou por indicação para a AVX: a equipe sempre, e a regra da comum não entra.
+  const i = pedido('secretaria', { contato: { estado: 'a_contatar', negocio_interesse: 'avx' } });
+  assert.match(i.regras, /Para fora, a equipe \(DEC-319\)/);
+  assert.match(i.regras, /Diga que vai passar à equipe e que ela confirma/);
+  assert.doesNotMatch(i.regras, /Se a pessoa disser que é cliente ou lead da AVX ou da RXSync/);
+});
 caso('o 30: o aviso de quem voltou depois da missão com algo novo', () => {
   const w30 = JSON.parse(fs.readFileSync('n8n/30 - Avisos - Avisar o Jean.json', 'utf8'));
   const js = w30.nodes.find(x => (x.parameters.jsCode || '').includes('TEXTOS')).parameters.jsCode;

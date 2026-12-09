@@ -1,0 +1,932 @@
+{
+  "name": "95 - API - Ficha do site da AVX",
+  "active": true,
+  "nodes": [
+    {
+      "id": "2e405f4c-bffb-58b9-b7ae-f043ca70c2db",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 720,
+        "content": "## Ficha do site da AVX (direto à Maria)\n\nA AVX ficou só com o site (DEC-331, trava 108): toda entrada do site (a ficha de contato e qualquer outro formulário, pelo campo \"formulario\") chega aqui, num endereço só dela (guardado no Bitwarden, nunca num repositório público). Com a mesma proteção que o workflow 10 da AVX tinha:\n\n- o cabeçalho de origem conferido e só o site da AVX como origem;\n- a armadilha contra robô (o campo escondido): responde ok e não grava nada;\n- o limite: 3 por hora de cada endereço (o e-mail, o telefone e o IP do último salto) e 30 gravadas por hora no total; passou das 30, a entrada vai só ao Jean por e-mail, sem gravar (até 100 por hora); contados só com o horário e um resumo (hash);\n- só os campos conhecidos, cada um com tamanho máximo (os de cada formulário em \"campos\", até 12, com até 500 letras); a execução não fica guardada.\n\nA ficha vira o mesmo evento que o aviso da AVX gerava (o `formulario.enviado` da marca avx, com a origem \"site da AVX\"), com a base legal do pedido do titular, pela `ml.site_avx_ficha`, que só deixa entrar com o touch point `avx.site` ligado (nasce desligado). Ela responde a quem pediu, uma vez, e não prospecta para a AVX. O e-mail ao Jean continua (Resend, para o e-mail dele).\n\n- Gravou e o e-mail saiu: ok.\n- Gravou e o e-mail não saiu: a pessoa vê o ok e a falha vai ao 01.\n- Não gravou (o número não deu HMAC, o banco recusou ou caiu): o e-mail sai mesmo assim; a pessoa vê o ok e a falha vai ao 01.\n- Nem gravou nem o e-mail saiu: a pessoa vê o erro para tentar de novo, e a falha vai ao 01.\n- O `avx.site` desligado: o e-mail ao Jean sai e a pessoa vê o ok; nada entra no banco e ela não responde. Nenhuma ficha se perde entre o site apontar para cá e o Jean ligar."
+      }
+    },
+    {
+      "id": "f46cdfaf-3132-502b-aff1-b641b73bdce1",
+      "name": "Webhook (ficha da AVX)",
+      "webhookId": "48e26acd-8325-53cb-be81-d96e5ef166de",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-no-bitwarden",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://avxautomacao.com.br,https://www.avxautomacao.com.br"
+        }
+      }
+    },
+    {
+      "id": "940d9376-6219-5df0-9c22-7a384ec2b36a",
+      "name": "Conferir a ficha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Toda entrada do site da AVX (a ficha de contato, qualquer outro formulário; DEC-331, trava 108), com a proteção que o\n// workflow 10 da AVX tinha: a origem conferida, a armadilha contra robô, o limite por hora (o total e o de cada\n// endereço), só os campos conhecidos, com tamanho máximo.\n// Monta o mesmo evento que a AVX mandava (o formulario.enviado), com a base legal do pedido do titular, e o e-mail ao\n// Jean. Nada da pessoa fica guardado aqui: a conta do limite guarda só os horários e um resumo (hash) do endereço.\nconst crypto = require('crypto');\nconst j0 = $input.first().json || {};\nconst cab = j0.headers || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst recusar = mensagem => [{ json: { caminho: 'recusar', mensagem } }];\nif ((cab['x-avx-origem'] || '') !== 'avx-site-2026') return recusar('Requisição não reconhecida.');\n// Campo escondido: só robô preenche. Responde ok e não grava nada, para o robô não saber que foi barrado.\nif (t(b.website, 200)) return [{ json: { caminho: 'robo' } }];\n// Só os campos conhecidos. O \"formulario\" diz qual entrada do site é (a ficha de contato, se vier vazio); o que for só\n// daquele formulário vem em \"campos\": até 12, a chave curta e o valor com até 500 letras.\nconst CAMPOS = ['name', 'email', 'phone', 'state', 'city', 'subject', 'message', 'website', 'origem', 'aceite', 'aceite_versao',\n  'formulario', 'campos'];\nif (Object.keys(b).some(k => !CAMPOS.includes(k))) return recusar('Requisição não reconhecida.');\nconst formulario = b.formulario == null || b.formulario === '' ? 'contato' : String(b.formulario);\nif (!/^[a-z0-9-]{1,40}$/.test(formulario)) return recusar('Requisição não reconhecida.');\nconst c0 = b.campos == null ? {} : b.campos;\nif (typeof c0 !== 'object' || Array.isArray(c0) || Object.keys(c0).length > 12\n    || Object.entries(c0).some(([k, v]) => !/^[a-z0-9_]{1,40}$/.test(k) || (v != null && typeof v === 'object'))) {\n  return recusar('Requisição não reconhecida.');\n}\nconst extras = Object.fromEntries(Object.entries(c0).map(([k, v]) => [k, t(v, 500)]).filter(([, v]) => v));\nconst nome = t(b.name, 120), email = t(b.email, 160).toLowerCase();\n// Telefone opcional: vazio passa; preenchido, de 10 a 13 dígitos (com DDD, com ou sem o 55). Só dígitos.\nconst telefone = String(b.phone == null ? '' : b.phone).replace(/\\D/g, '').slice(0, 20);\nconst UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];\nconst uf0 = t(b.state, 2).toUpperCase(), uf = UFS.includes(uf0) ? uf0 : '', cidade = t(b.city, 80);\n// Só residencial (como no site). Código que não está aqui vira \"Outro\".\nconst ASSUNTOS = { 'projeto-residencial': 'Projeto Residencial', 'estudo-viabilidade': 'Estudo de Viabilidade (a partir da planta)',\n  'incorporadora': 'Incorporadora / Multiunidades', 'parceria-arquiteto': 'Parceria Arquiteto / Designer', 'outro': 'Outro' };\nconst codigo = ASSUNTOS[t(b.subject, 40)] ? t(b.subject, 40) : 'outro';\n// A mensagem: mantém as linhas e corta em 3.000 letras.\nlet mensagem = String(b.message == null ? '' : b.message).replace(/\\r\\n?/g, '\\n').replace(/[\\u0000-\\u0008\\u000B-\\u001F\\u007F]/g, '')\n  .replace(/\\n{3,}/g, '\\n\\n').trim();\nif (mensagem.length > 3000) mensagem = mensagem.slice(0, 3000) + '… (cortado)';\nif (!nome) return recusar('Informe seu nome.');\nif (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return recusar('Confira o e-mail.');\nif (telefone && (telefone.length < 10 || telefone.length > 13)) return recusar('Confira o telefone (com DDD).');\nif (!email && !telefone) return recusar('Informe um e-mail ou um telefone.');\n// A mensagem é obrigatória só na ficha de contato; os outros formulários têm os próprios campos.\nif (formulario === 'contato' && !mensagem) return recusar('Escreva uma mensagem sobre o seu projeto.');\n// O limite: até 3 por hora de cada endereço (o e-mail, o telefone e o IP de quem mandou) e até 30 gravadas por hora no\n// total. Passou das 30, a entrada só vai ao Jean por e-mail, sem gravar (até 100 por hora; depois, a pessoa vê o aviso\n// de tentar de novo). A conta fica nos dados do próprio workflow, só com os horários e o resumo (hash) do endereço,\n// nunca o endereço. O IP é o do último salto (o que o proxy do servidor acrescenta), que quem manda não consegue trocar.\nconst resumo = s => crypto.createHash('sha256').update('avx-ficha:' + s).digest('hex').slice(0, 24);\nconst ip = (String(cab['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean).pop()\n  || String(cab['x-real-ip'] || '').trim()).slice(0, 64);\nconst memo = $getWorkflowStaticData('global');\nconst agora = Date.now();\nconst recentes = l => (Array.isArray(l) ? l : []).filter(e => e && agora - e.h < 3600000).slice(-200);\nmemo.envios = recentes(memo.envios);\nmemo.so_email = recentes(memo.so_email);\nconst chaves = [email ? resumo('e:' + email) : '', telefone ? resumo('t:' + telefone) : '', ip ? resumo('i:' + ip) : ''].filter(Boolean);\nconst limite = [{ json: { caminho: 'limite', mensagem: 'Recebemos muitos contatos agora. Tente de novo em alguns minutos.' } }];\nconst todos = memo.envios.concat(memo.so_email);\nif (chaves.some(c => todos.filter(e => (e.c || []).includes(c)).length >= 3)) return limite;\nlet caminho = 'avisar';\nif (memo.envios.length >= 30) {\n  if (memo.so_email.length >= 100) return limite;\n  caminho = 'so_email';\n  memo.so_email.push({ h: agora, c: chaves });\n} else {\n  memo.envios.push({ h: agora, c: chaves });\n}\n// De onde veio: só o caminho da página, só o domínio de quem mandou a pessoa e a campanha do endereço.\nconst o = (b.origem && typeof b.origem === 'object' && !Array.isArray(b.origem)) ? b.origem : {};\nconst pagina = (s => /^\\/[A-Za-z0-9\\-._~\\/]*$/.test(s) ? s : '')(t(o.pagina, 200).split(/[?#]/)[0]);\nconst referrer = (s => { try { return s ? new URL(/^https?:\\/\\//i.test(s) ? s : 'https://' + s).hostname.slice(0, 200) : ''; } catch (e) { return ''; } })(t(o.referrer, 500));\nconst utm = k => t(o[k], 100).replace(/[^\\p{L}\\p{N}\\-._~ +%]/gu, '');\nconst veio = { pagina, referrer, utm_source: utm('utm_source'), utm_medium: utm('utm_medium'), utm_campaign: utm('utm_campaign') };\nconst versao = t(b.aceite_versao, 12);\nconst aceite = (b.aceite === true || b.aceite === 'sim') && /^\\d{4}-\\d{2}-v\\d{1,3}$/.test(versao);\n// O telefone como a Maria recebe: só dígitos, com o 55 na frente.\nconst tel = telefone.length === 10 || telefone.length === 11 ? '55' + telefone : telefone;\nconst hora = d => { const x = new Date(d.getTime() - 3 * 3600000); return x.toISOString().slice(0, 19) + '-03:00'; };\nconst sem = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null));\n// O mesmo evento que a AVX mandava (o formulario.enviado), com a base legal do pedido do titular (LGPD, art. 7º, V).\nconst corpo = {\n  versao: 1, evento_id: crypto.randomUUID(), tipo: 'formulario.enviado', ocorrido_em: hora(new Date()),\n  pessoa: sem({ nome, telefone: /^55[1-9][1-9][0-9]{8,9}$/.test(tel) ? tel : '', email, cidade }),\n  origem: sem({ canal: 'formulario', pagina: veio.pagina, referrer: veio.referrer, utm_source: veio.utm_source,\n    utm_medium: veio.utm_medium, utm_campaign: veio.utm_campaign }),\n  consentimento: sem({ base_legal: 'pedido_do_titular', whatsapp: aceite, texto_versao: aceite ? versao : '' }),\n  dados: sem({ formulario, assunto: codigo, cidade, uf, mensagem, campos: Object.keys(extras).length ? extras : '' }),\n};\nconst texto = JSON.stringify(corpo).replace(/\\\\u0000/g, '');\nconst local = [cidade, uf].filter(Boolean).join('/') || 'não informado';\nconst assunto = ASSUNTOS[codigo];\nconst qual = formulario === 'contato' ? '' : ` (formulário ${formulario})`;\nreturn [{ json: { caminho, corpo: texto, tamanho: new TextEncoder().encode(texto).length, telefone: corpo.pessoa.telefone || '',\n  email: {\n    from: 'Site da AVX <maria-luisa@duartecavalheiro.com>',\n    ...(email ? { reply_to: email } : {}),\n    subject: `Contato pelo site da AVX${qual}: ${assunto} · ${nome}`.slice(0, 180),\n    text: 'Novo contato pelo site da AVX\\n\\n' +\n      `Nome: ${nome}\\n` +\n      `Formulário: ${formulario}\\n` +\n      `E-mail: ${email || 'não informado'}\\n` +\n      `Telefone: ${telefone || 'não informado'}\\n` +\n      `Cidade/UF: ${local}\\n` +\n      `Assunto: ${assunto}\\n` +\n      `Veio de: ${[veio.pagina, veio.referrer, veio.utm_source, veio.utm_campaign].filter(Boolean).join(' · ') || 'não informado'}\\n\\n` +\n      Object.entries(extras).map(([k, v]) => `${k}: ${v}\\n`).join('') +\n      `\\nMensagem (texto de terceiro):\\n${mensagem || 'sem mensagem'}\\n\\n` +\n      (caminho === 'so_email' ? 'Chegaram muitas entradas nesta hora: esta não entrou no banco, só veio por e-mail.\\n\\n' : '') +\n      'A Maria responde a esta pessoa uma vez, pelo WhatsApp dela, quando há telefone. Para responder por e-mail, use \"Responder\".',\n  } } }];"
+      }
+    },
+    {
+      "id": "60220e8a-7528-5037-89a9-17c2cefd6567",
+      "name": "Qual resposta?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c2e3b125-afc0-52f4-8b11-dabd89f8bac0",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "avisar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Avisar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fc83f100-34a9-5f44-b742-2b305ea12985",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "robo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Robô"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "691413c3-5789-58b4-bf65-8374855c2f8f",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "recusar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Recusar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "56ab8a2f-0736-5d15-a62d-596bec6bd751",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "limite",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Limite"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b680cbc1-9dba-5a02-8c60-a449c245148e",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "so_email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Só e-mail"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "656661f5-394a-5b75-b46c-05ee4738f141",
+      "name": "Normalizar o número",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1340,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;",
+        "options": {
+          "queryReplacement": "={{ [ $json.telefone ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "da11a266-3128-5cd9-a976-97b3c5251f03",
+      "name": "Calcular o HMAC",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        100
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "jsCode": "// O HMAC do telefone já normalizado pelo banco, com a chave do servidor (trava 1), como no 90. O número que não\n// normalizou fica sem HMAC, e o banco responde 400.\nconst crypto = require('crypto');\nconst p = $('Conferir a ficha').first().json;\nconst numero = $input.first().json.numero || '';\nlet telefone_hmac = '';\nif (numero) {\n  const chave = $env.ML_HMAC_CHAVE;\n  if (!chave) throw new Error('sem_chave_hmac');\n  telefone_hmac = crypto.createHmac('sha256', chave).update(String(numero)).digest('hex');\n}\nreturn [{ json: { corpo: p.corpo, tamanho: p.tamanho, telefone_hmac } }];"
+      }
+    },
+    {
+      "id": "ad8f65f0-1da0-5781-89e4-328cd6c24b11",
+      "name": "Gravar a ficha",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1780,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A ficha entra pela mesma porta dos eventos, com a marca avx, só com o avx.site ligado (DEC-331, trava 108). Os valores vão como parâmetros.\nSELECT ml.site_avx_ficha($1::jsonb, $2::integer, $3) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.corpo, $json.tamanho, $json.telefone_hmac ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "8448a982-36d8-54de-8d25-00ebeec6482b",
+      "name": "Como foi?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2000,
+        100
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6bd1c23a-9aac-5501-ba8c-8df00da6c473",
+                    "leftValue": "={{ [200, 202].includes(Number($json.r && $json.r.codigo)) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gravou"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "888df919-ebeb-58c2-bef2-c9c3a0f83dc2",
+                    "leftValue": "={{ Number($json.r && $json.r.codigo) === 503 }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Desligado"
+            }
+          ],
+          "fallbackOutput": "extra"
+        },
+        "options": {
+          "renameFallbackOutput": "Recusou"
+        }
+      }
+    },
+    {
+      "id": "2e8fb53d-1c41-5976-b0a2-be681902af35",
+      "name": "Enviar e-mail ao Jean",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2220,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $('Conferir a ficha').first().json.email, { to: [$env.ML_JEAN_EMAIL] })) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cqkv2PrS18jPBekK",
+          "name": "Resend (aviso de reserva)"
+        }
+      }
+    },
+    {
+      "id": "69cd778a-c7f5-556d-8cdf-7230577ad280",
+      "name": "Responder (recebido)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2440,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "fdae3892-b799-58e8-9572-bfc4b8b7775c",
+      "name": "Responder (recebido, sem e-mail)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2440,
+        140
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "481609cf-e1b3-5101-aedc-7ecc99fce0a5",
+      "name": "Parar com alerta (e-mail)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        140
+      ],
+      "parameters": {
+        "errorMessage": "A ficha do site da AVX foi gravada, mas o e-mail ao Jean não saiu (Resend)."
+      }
+    },
+    {
+      "id": "d418e648-a903-56ae-b786-b56a16d7a4b6",
+      "name": "Enviar e-mail ao Jean (desligado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2220,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $('Conferir a ficha').first().json.email, { to: [$env.ML_JEAN_EMAIL] })) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cqkv2PrS18jPBekK",
+          "name": "Resend (aviso de reserva)"
+        }
+      }
+    },
+    {
+      "id": "d5bb9727-57aa-5fab-a277-b1f76c6b9842",
+      "name": "Responder (desligado)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2440,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "b058ca69-a9df-569b-a596-7508ec177e11",
+      "name": "Responder (desligado, nada saiu)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2440,
+        260
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: 'Não foi possível enviar agora. Tente novamente em instantes.' }) }}",
+        "options": {
+          "responseCode": 503
+        }
+      }
+    },
+    {
+      "id": "5e3b803e-1ecc-54a3-a0ff-583227e854bb",
+      "name": "Parar com alerta (desligado)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        260
+      ],
+      "parameters": {
+        "errorMessage": "O avx.site está desligado e o e-mail ao Jean com a ficha do site da AVX não saiu (Resend)."
+      }
+    },
+    {
+      "id": "8e2c84a6-15c6-5bce-b242-6fbfeb66b1da",
+      "name": "Enviar e-mail ao Jean (sem gravar)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2220,
+        380
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $('Conferir a ficha').first().json.email, { to: [$env.ML_JEAN_EMAIL] })) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cqkv2PrS18jPBekK",
+          "name": "Resend (aviso de reserva)"
+        }
+      }
+    },
+    {
+      "id": "5dd050c9-b81f-58e8-8ca7-d58bf2ddda27",
+      "name": "Responder (recebido, sem gravar)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2440,
+        320
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "88a98af7-8093-5fcd-aa00-ff71e5fb79da",
+      "name": "Parar com alerta (gravar)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        320
+      ],
+      "parameters": {
+        "errorMessage": "A ficha do site da AVX não entrou no banco; o e-mail ao Jean saiu."
+      }
+    },
+    {
+      "id": "1f443ee3-a031-5023-bb44-7a441ae4f18f",
+      "name": "Responder (nada saiu)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2440,
+        460
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: 'Não foi possível enviar agora. Tente novamente em instantes.' }) }}",
+        "options": {
+          "responseCode": 503
+        }
+      }
+    },
+    {
+      "id": "1da3d207-ebc7-5287-abd6-45fdbf5b2929",
+      "name": "Parar com alerta (gravar e e-mail)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        460
+      ],
+      "parameters": {
+        "errorMessage": "A ficha do site da AVX não entrou no banco, e o e-mail ao Jean não saiu (Resend)."
+      }
+    },
+    {
+      "id": "42e8c83f-794e-5619-829f-bcff4a9ba7f1",
+      "name": "Responder (robô)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1340,
+        260
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "faebe97f-9766-5e2c-a490-64e707ddc9e7",
+      "name": "Recusar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1340,
+        400
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: $json.mensagem }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "6d26ee20-5a68-5afd-b7db-3687327a5396",
+      "name": "Enviar e-mail ao Jean (muitas entradas)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        680
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({}, $('Conferir a ficha').first().json.email, { to: [$env.ML_JEAN_EMAIL] })) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cqkv2PrS18jPBekK",
+          "name": "Resend (aviso de reserva)"
+        }
+      }
+    },
+    {
+      "id": "76e39267-15c9-5542-af2c-5bf8c36bd86e",
+      "name": "Responder (só e-mail)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1560,
+        680
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "c9277a3b-e194-5910-92d7-61f9beec99ab",
+      "name": "Responder (limite)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1340,
+        540
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: $json.mensagem }) }}",
+        "options": {
+          "responseCode": 429
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (ficha da AVX)": {
+      "main": [
+        [
+          {
+            "node": "Conferir a ficha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir a ficha": {
+      "main": [
+        [
+          {
+            "node": "Qual resposta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual resposta?": {
+      "main": [
+        [
+          {
+            "node": "Normalizar o número",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder (robô)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recusar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder (limite)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar e-mail ao Jean (muitas entradas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail ao Jean (muitas entradas)": {
+      "main": [
+        [
+          {
+            "node": "Responder (só e-mail)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder (nada saiu)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar o número": {
+      "main": [
+        [
+          {
+            "node": "Calcular o HMAC",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar e-mail ao Jean (sem gravar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular o HMAC": {
+      "main": [
+        [
+          {
+            "node": "Gravar a ficha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar e-mail ao Jean (sem gravar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar a ficha": {
+      "main": [
+        [
+          {
+            "node": "Como foi?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar e-mail ao Jean (sem gravar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Como foi?": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail ao Jean",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar e-mail ao Jean (desligado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar e-mail ao Jean (sem gravar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail ao Jean (desligado)": {
+      "main": [
+        [
+          {
+            "node": "Responder (desligado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder (desligado, nada saiu)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (desligado, nada saiu)": {
+      "main": [
+        [
+          {
+            "node": "Parar com alerta (desligado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail ao Jean": {
+      "main": [
+        [
+          {
+            "node": "Responder (recebido)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder (recebido, sem e-mail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (recebido, sem e-mail)": {
+      "main": [
+        [
+          {
+            "node": "Parar com alerta (e-mail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail ao Jean (sem gravar)": {
+      "main": [
+        [
+          {
+            "node": "Responder (recebido, sem gravar)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder (nada saiu)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (recebido, sem gravar)": {
+      "main": [
+        [
+          {
+            "node": "Parar com alerta (gravar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (nada saiu)": {
+      "main": [
+        [
+          {
+            "node": "Parar com alerta (gravar e e-mail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

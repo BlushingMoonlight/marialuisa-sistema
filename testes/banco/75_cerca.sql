@@ -17,7 +17,7 @@ BEGIN
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)),
     ('vendas', 'manual de vendas', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
   cerca := jsonb_build_object('frentes', '[{"negocio": "rxsync", "nicho": "clinicas", "cidade": "Cidade Exemplo"},
-                                           {"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}]'::jsonb,
+                                           {"negocio": "rxsync", "nicho": "clinicas", "cidade": "Vila Inventada"}]'::jsonb,
     'verba_mes', 100, 'teto_dia', 10, 'janela', '{"inicio": "00:00", "fim": "23:59"}'::jsonb, 'aberturas', ab);
 
   -- Sem cerca, a missão da empresa não anda (trava 60).
@@ -36,19 +36,21 @@ BEGIN
   ASSERT ml.bora_trabalhar('{"acao": "pausar"}')->>'motivo' = 'cerca_nao_ligada', 'pausar sem cerca';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0,nicho}', '"padarias"')))->>'motivo' = 'nicho_sem_teste', 'o nicho sem teste';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0,negocio}', '"avx"')))->>'motivo' = 'negocio_do_nicho', 'o negócio do nicho';
+  -- A AVX ficou só com o site (DEC-331, trava 108): a frente da AVX não entra na cerca.
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0}', '{"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}')))->>'motivo' = 'avx_so_site', 'a frente da AVX';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"verba_mes": 151}'))->>'motivo' = 'verba_fora_do_teto', 'a verba acima de R$ 150';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"teto_dia": 16}'))->>'motivo' = 'teto_dia_fora', 'o teto do dia acima de R$ 15';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"janela": {}}'))->>'motivo' = 'janela_invalida', 'a janela';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{aberturas,avx}', '["Oi? Tudo bem? Vocês indicam automação?"]')))->>'motivo' = 'abertura_pergunta', 'duas perguntas';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{aberturas,avx}', '["Sou uma IA do escritório. Vocês indicam automação?"]')))->>'motivo' = 'abertura_cita_ia', 'a abertura que cita a IA';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{aberturas,rxsync}', '["Oi? Tudo bem? Vocês indicam automação?"]')))->>'motivo' = 'abertura_pergunta', 'duas perguntas';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{aberturas,rxsync}', '["Sou uma IA do escritório. Vocês indicam automação?"]')))->>'motivo' = 'abertura_cita_ia', 'a abertura que cita a IA';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca - 'aberturas'))->>'motivo' = 'sem_abertura', 'sem abertura';
   ASSERT (SELECT estado FROM ml.cerca) = 'sem_cerca', 'a recusa gravou a cerca';
 
   -- Ligada: a missão da frente anda.
   r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca));
   ASSERT (r->>'ok')::boolean AND (r->>'versao')::int = 1, 'ligar: ' || r::text;
-  f1 := (SELECT id FROM ml.frentes WHERE nicho = 'clinicas');
-  f2 := (SELECT id FROM ml.frentes WHERE nicho = 'arquitetura');
+  f1 := (SELECT id FROM ml.frentes WHERE cidade = 'Cidade Exemplo');
+  f2 := (SELECT id FROM ml.frentes WHERE cidade = 'Vila Inventada');
   UPDATE ml.missoes SET frente_id = f1 WHERE id = m;
   ASSERT (SELECT estado FROM ml.missoes WHERE id = m) = 'pausada', 'a missão pausada pela cerca não pode andar sozinha';
   PERFORM ml.ajustar_missoes_da_empresa();
@@ -146,7 +148,7 @@ BEGIN
   r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes}', (cerca->'frentes') - 1)));
   ASSERT (r->>'ok')::boolean AND (SELECT estado = 'fora' AND freio = 'numero_fora' FROM ml.frentes WHERE id = f2), 'a freada que saiu perdeu o freio: ' || r::text;
   ASSERT (SELECT estado FROM ml.frentes WHERE id = f1) = 'ativa', 'a frente que voltou sem freio não ficou ativa';
-  r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"frentes": [{"negocio": "rxsync", "nicho": "clinicas", "cidade": "cidade exemplo"}, {"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}]}'));
+  r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"frentes": [{"negocio": "rxsync", "nicho": "clinicas", "cidade": "cidade exemplo"}, {"negocio": "rxsync", "nicho": "clinicas", "cidade": "Vila Inventada"}]}'));
   ASSERT (r->>'ok')::boolean AND (SELECT estado = 'freada' AND freio = 'numero_fora' FROM ml.frentes WHERE id = f2), 'duas cercas soltaram o freio: ' || r::text;
   ASSERT (SELECT count(*) FROM ml.frentes) = 2, 'a mesma cidade com outra maiúscula virou outra frente';
 

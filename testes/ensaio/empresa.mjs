@@ -65,7 +65,7 @@ function iaFalsa(p) {
   // O juiz falso: por padrão, a mensagem cumpre todas as regras.
   if (papel === 'revisora') return (roteiro.revisora.shift() || (x => Object.fromEntries(Object.keys(((x.esquema || {}).properties) || {}).filter(k => k !== 'motivos').map(k => [k, true]))))(p);
   if (papel === 'maria' || papel === 'maria_reescrita') {
-    const r = (roteiro.maria.shift() || (() => ({ resposta: 'Claro, te explico. Quem mostra os detalhes é o Jean, numa conversa rápida.', estado: 'respondeu' })))(p);
+    const r = (roteiro.maria.shift() || (() => ({ resposta: 'Claro, te explico. Quem mostra os detalhes é a equipe, numa conversa rápida.', estado: 'respondeu' })))(p);
     // A reescrita só tem a resposta no esquema: as outras chaves do roteiro ficam de fora, como a IA faria.
     const props = Object.keys(((p.esquema || {}).properties) || {});
     return r && Object.fromEntries(Object.entries(r).filter(([k]) => props.includes(k)));
@@ -145,9 +145,10 @@ roteiro.diretora = p => {
       sondar: [], nichos_novos: [] };
   }
   if (!frentes.length) {
-    // Sem frente ativa: mede cidades ainda não sondadas (no começo, e depois do veto).
+    // Sem frente ativa: mede cidades ainda não sondadas (no começo, e depois do veto). Só clínicas: a AVX saiu do
+    // "bora trabalhar" (DEC-331).
     const ja = sond.map(x => String(x.cidade || ''));
-    const sondar = [['arquitetura', 'Joinville', 'SC'], ['clinicas', 'Londrina', 'PR'], ['arquitetura', 'Uberlândia', 'MG'], ['clinicas', 'Caxias do Sul', 'RS'], ['arquitetura', 'Ribeirão Preto', 'SP']]
+    const sondar = [['clinicas', 'Joinville', 'SC'], ['clinicas', 'Londrina', 'PR'], ['clinicas', 'Uberlândia', 'MG'], ['clinicas', 'Caxias do Sul', 'RS'], ['clinicas', 'Ribeirão Preto', 'SP']]
       .filter(([n, cid]) => (!nichos.length || nichos.some(k => (k.nicho || k) === n)) && !ja.some(c => c.startsWith(cid))).slice(0, 3)
       .map(([nicho, cidade, uf]) => ({ nicho, cidade, uf, motivo: 'Cidade grande e sem frente.' }));
     if (sondar.length) return { frentes: [], previsao: 'Primeiro medir as cidades.', nao_sei: 'Sem dado ainda.', novas_frentes: [], nichos_novos: [], sondar };
@@ -265,7 +266,7 @@ const revisoesDe = contato => q("SELECT resultado, resumo FROM ml.diario WHERE p
 
 await caso('uma resposta boa: a Maria responde, a Revisora confere e a resposta sai (20, 21, 06, 24, 22)', async () => {
   const k = contatoDaFrente(1, 0);
-  roteiro.maria.push(() => ({ resposta: 'Que bom que respondeu! A AVX automatiza a casa sem obras. Posso te contar como funciona num projeto de vocês?', estado: 'respondeu' }));
+  roteiro.maria.push(() => ({ resposta: 'Que bom que respondeu! A agenda confirma as consultas sozinha pelo WhatsApp. Posso te contar como funciona na clínica de vocês?', estado: 'respondeu' }));
   const r = await chega(k.numero, 'Oi, achei interessante. Como funciona?');
   confere(r.ok, 'o 20 falhou: ' + r.erro);
   await fila(10);
@@ -312,9 +313,9 @@ await caso('a Supervisora escala o pedido de desconto ao Jean e o "liberar conta
   confere(esc.some(x => x.contato_id == k.id && x.estado === 'esperando'), 'não escalou');
   confere(saidasPara(k.numero).length === 1, 'saiu resposta ao contato escalado antes do Jean');
   confere(avisos.slice(antes).some(x => x.canal === 'whatsapp'), 'a escalada não foi ao WhatsApp do Jean');
-  roteiro.maria.push(p => ({ resposta: 'O preço está no link oficial, e o Jean vê a condição com você. Posso te mandar o link?', estado: 'respondeu' }));
+  roteiro.maria.push(p => ({ resposta: 'O preço está no link oficial, e a equipe vê a condição com você. Posso te mandar o link?', estado: 'respondeu' }));
   const e = esc.find(x => x.contato_id == k.id);
-  const lib = ultimo(await projeto('73 - Empresa - Liberar contato', { acao: 'liberar', escalada_id: String(e.id), orientacao: 'Mande o link oficial do preço e diga que o Jean fala da condição.' }));
+  const lib = ultimo(await projeto('73 - Empresa - Liberar contato', { acao: 'liberar', escalada_id: String(e.id), orientacao: 'Mande o link oficial do preço e diga que a equipe fala da condição.' }));
   nota('liberar: ' + JSON.stringify(lib).slice(0, 200));
   await fila(10);
   const sai = saidasPara(k.numero);
@@ -432,7 +433,7 @@ await caso('a Analista: com um sinal na frente (injetado, a base de 50 conversas
   const n = { base: { contatos: 60, respostas: 12, saidas: 1 }, janela_1: { contatos: 25, respostas: 1, saidas: 0 }, janela_2: { contatos: 25, respostas: 1, saidas: 0 } };
   q("INSERT INTO ml.analises (frente_id, sinal, numeros) VALUES ($1, 'respostas_cairam', $2::jsonb)", [fr.id, JSON.stringify(n)]);
   roteiro.analista = p => ({ causa: 'As respostas caíram nas duas janelas.', sustenta: 'A previsão da Diretora não se cumpriu.',
-    mudancas: [{ tipo: 'proposta_ao_jean', abertura: 0, detalhe: 'Testar uma abertura mais curta no manual da AVX.' }],
+    mudancas: [{ tipo: 'proposta_ao_jean', abertura: 0, detalhe: 'Testar uma abertura mais curta no manual da RXSync.' }],
     metrica: 'taxa de resposta', contrapeso: 'pedidos para sair', conferir_em: new Date(m.relogio.ms + 10 * 864e5).toISOString().slice(0, 10) });
   const antes = avisos.length;
   await ate('2026-12-09T12:05:00', { respostas: responderAlguns });
@@ -489,7 +490,7 @@ await caso('o "Pausa o bora trabalhar" e o "parar tudo": nada sai, nem resposta;
   const p13 = ultimo(await projeto('13 - Comandos - Parar tudo', { ligado: 'true' }));
   nota('parar tudo: ' + JSON.stringify(p13).slice(0, 200));
   const k = q("SELECT k.id, k.numero FROM ml.contatos k WHERE k.ativo AND EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = k.id AND x.estado = 'enviada') ORDER BY k.id DESC LIMIT 1")[0];
-  roteiro.maria.push(() => ({ resposta: 'Claro, te explico. A AVX faz a automação sem obras. Quer saber mais?', estado: 'respondeu' }));
+  roteiro.maria.push(() => ({ resposta: 'Claro, te explico. A agenda confirma sozinha pelo WhatsApp. Quer saber mais?', estado: 'respondeu' }));
   await chega(k.numero, 'Me explica melhor, por favor?');
   await passar(20);
   confere(saidasPara(k.numero).length === 1 || enviadosAContatos().length === antes, 'saiu mensagem com o parar tudo');

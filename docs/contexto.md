@@ -140,9 +140,10 @@ está no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
 - **Sem emojis** nas mensagens dela; tom humano e natural de WhatsApp (DEC-007).
 - **Fechar, valor final e pagamento são sempre do Jean** (DEC-002); na RXSync, ela manda o link oficial com o preço
   público, e o valor final, o desconto e a exceção continuam do Jean (DEC-131); na AVX, sempre uma reunião (DEC-213).
-- **Para fora, a equipe** (DEC-319, trava 101): com os contatos da RXSync e da AVX, ela nunca cita o Jean pelo nome;
+- **Para fora, a equipe** (DEC-319, DEC-333, trava 101): com os clientes e os leads da RXSync e da AVX, ela nunca cita o Jean pelo nome;
   quem aparece é ela e "a equipe da RXSync" (ou "da AVX"), e a reunião é "com a equipe". Por dentro nada muda: o que
-  é do Jean continua dele, e os avisos vão a ele. O orçamento e a secretária comum seguem em nome dele (DEC-032).
+  é do Jean continua dele, e os avisos vão a ele. No que é pessoal dele (o orçamento, os recados e a secretária comum), ela pode
+  falar dele (DEC-032, DEC-320, DEC-333).
 - **Opt-out na hora e para sempre**; origem de cada contato registrada (DEC-010); no que ela faz por iniciativa
   própria, a hora que o Jean mandar ou, senão, a janela padrão (DEC-263), com o horário de atendimento do contato junto
   (DEC-026); a resposta, o recado e o que o Jean manda saem na hora (DEC-097).
