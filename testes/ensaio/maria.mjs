@@ -57,7 +57,7 @@ const LIGADOS = ['geral.resumo_dia', 'geral.resumo_semana', 'geral.melhorias', '
 // O avx.site ligado aqui é o estado depois de o Jean ligar (DEC-331): o banco nasce com ele desligado.
 function montarProducao() {
   const commit = 'e'.repeat(40);
-  for (const f of ['secretaria', 'orcamento', 'prospeccao', 'vendas', 'projeto', 'negocio_avx', 'negocio_rxsync', 'clientes_rxsync']) {
+  for (const f of ['secretaria', 'orcamento', 'prospeccao', 'vendas', 'projeto', 'projeto_detalhe', 'negocio_avx', 'negocio_rxsync', 'clientes_rxsync']) {
     const texto = require_('manuais/' + f + '.md');
     if (texto !== null) m.sql('SELECT ml.publicar_manual($1, $2, $3)', [f, texto, commit]);
   }

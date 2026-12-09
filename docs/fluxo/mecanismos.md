@@ -141,8 +141,8 @@ flowchart TD
 - **Mensagens do Jean:** uma para pedir e uma para aprovar (ou ajustar) as mudanças.
 - **Travas:** o manual nunca muda pelo que um contato escreveu, só por correção do Jean, em PR (DEC-006, trava 34); no
   relatório e no bloco, nenhum nome nem número de ninguém, e o exemplo é contado com as próprias palavras.
-- **Onde está:** nas instruções do Projeto (`manuais/projeto.md`, seção 13, e o `projeto.txt` que o Jean cola), com a
-  lista dos sinais de IA do guia de tom (DEC-127).
+- **Onde está:** no detalhe das instruções do Projeto (`manuais/projeto_detalhe.md`, seção 13, que o Projeto lê pela
+  "Ler o manual", DEC-334), com a lista dos sinais de IA do guia de tom (DEC-127).
 
 ## 3. A biblioteca de material
 
@@ -187,7 +187,7 @@ flowchart TD
 
 | # | Mecanismo | Servidor | Projeto | Travas | Estado |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A revisão das conversas | a lista das conversas na "Ler estado" (`sql/057`) | a rotina no `projeto.md` | nenhuma nova | feito |
+| 1 | A revisão das conversas | a lista das conversas na "Ler estado" (`sql/057`) | a rotina no `projeto_detalhe.md` (DEC-334) | nenhuma nova | feito |
 | 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito, com a variável vazia: o endereço entra quando o Jean puser na `ML_AGENDA_ICAL` (DEC-221); a faixa e as exceções pelo Projeto (o comando 55, DEC-202) |
 | 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila (o 21 e o 22, `sql/059`) | a lista na leitura | a nova 57 | feito |
 

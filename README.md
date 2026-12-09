@@ -13,7 +13,8 @@ falam com ela só pela API dela. Privado.
 - [`docs/testes/etapa-6.md`](docs/testes/etapa-6.md): o roteiro dos testes do Jean no iPad.
 - [`docs/travas.md`](docs/travas.md): cada regra e a trava técnica que a garante.
 - [`docs/fase2/plano.md`](docs/fase2/plano.md): o plano do servidor, passo a passo.
-- `manuais/`: as instruções do Projeto (o `projeto.md` e, para o Jean colar no app, o `projeto.txt`, em texto cru) e os
+- `manuais/`: as instruções do Projeto (o `projeto.md`, com o que vale sempre, e, para o Jean colar no app, o
+  `projeto.txt`, em texto cru; o resto no `projeto_detalhe.md`, que o Projeto lê pela "Ler o manual", DEC-334) e os
   manuais de cada papel (orçamento, prospecção, secretária), o de vendas e os de cada negócio.
 - [`docs/decisoes.md`](docs/decisoes.md) e [`docs/questoes-abertas.md`](docs/questoes-abertas.md).
 - [`n8n/`](n8n/LEIA-ME.md) e [`sql/`](sql/LEIA-ME.md): os workflows e o banco; [`testes/banco/`](testes/banco/LEIA-ME.md): um

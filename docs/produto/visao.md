@@ -98,7 +98,7 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | O bloqueio de quem pediu para sair | O banco `ml`, para sempre, só o número embaralhado (DEC-025) | Nenhum |
 | O parecer, com as citações de até 200 letras | O banco `ml` | A API do Claude (ou a OpenAI, na reserva), que escreve o texto a partir dos campos; o Projeto do Jean |
 | O manual, o briefing, o "pode dizer" e o "em nome de quem" da missão | O banco `ml` (o manual é a cópia do git) | A API do Claude (ou a OpenAI, na reserva), como instrução, a cada resposta |
-| As ordens do Jean pelo WhatsApp | O banco `ml` (só as pendentes, por um dia, DEC-061) | A API do Claude (ou a OpenAI, na reserva), com as instruções do `projeto.md` |
+| As ordens do Jean pelo WhatsApp | O banco `ml` (só as pendentes, por um dia, DEC-061) | A API do Claude (ou a OpenAI, na reserva), com as instruções do `projeto.md` e o detalhe (`projeto_detalhe.md`, DEC-334) |
 | Os avisos ao Jean | O banco `ml` (só o evento, sem a conversa) | O WhatsApp do Jean ou, com o número dela fora do ar, o e-mail pelo Resend |
 | O gasto da IA | O banco `ml` (só números, `ml.uso_ia`) | Nenhum |
 | Os recados e as fichas de quem procura o Jean | O banco `ml`, com a conversa (6 meses, DEC-025; DEC-110, DEC-137) | A API do Claude (ou a OpenAI, na reserva), quando ela responde; o WhatsApp do Jean, no aviso |

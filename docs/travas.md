@@ -223,12 +223,16 @@ dela. O que a IA escreve passa pela conferência de saída.
 pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de escrita do conector do n8n ficam
 **desligadas** nas permissões do app (DEC-057): o Projeto não cria, não edita nem publica workflow. Ficam a leitura e o
 `execute_workflow`, que roda os 19 comandos e pede a aprovação do Jean a cada uso (trava 25), e o conector da
-leitura, com as 5 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185). As barreiras:
+leitura, com as 8 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185, DEC-299, DEC-323, DEC-334). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
-- o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as 5 ferramentas "Ler estado", "Ler conversa",
-  "Ler CRM" (DEC-185), "Buscar empresas" (só chama o 07, que não grava nada, DEC-108) e "Pesquisar na internet" (só chama o 08, que não
-  grava nada, DEC-126), no conector "n8n Maria Luísa (leitura)" (DEC-066). **Isso é barreira técnica:** o 18 entra no banco com o usuário
+- o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as 8 ferramentas "Ler estado", "Ler conversa",
+  "Ler CRM" (DEC-185), "Ler o ok do Jean" (DEC-299), "Segurar a conversa" (a única que grava, só para segurar,
+  DEC-323), "Buscar empresas" (só chama o 07, que não grava nada, DEC-108) e "Pesquisar na internet" (só chama o 08,
+  que não grava nada, DEC-126), no conector "n8n Maria Luísa (leitura)" (DEC-066), e a "Ler o manual" (DEC-334): só o
+  detalhe das instruções do Projeto, uma seção por vez, pela `ml.ler_o_manual`, que lê só o `projeto_detalhe` publicado
+  (nunca outro manual nem a tabela) e não grava nada; o manual é do Jean, vem do git, e não é texto de terceiro.
+  **Isso é barreira técnica:** o 18 entra no banco com o usuário
   `ml_leitura`, que não lê tabela nenhuma, só roda a `ml.ler_estado` (sem o texto das mensagens, sem os bloqueios e
   sem telefone inteiro) e a `ml.ler_conversa` (o texto de um contato, com a marca em cada mensagem, trava 23), e a `ml.ler_crm` (o resumo
   do CRM ou o retrato de uma pessoa, com os nomes marcados, DEC-185); as três
@@ -236,7 +240,7 @@ leitura, com as 5 ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185
   do banco, com a consulta fixa e o contato como parâmetro, e os dois nós de ferramenta que chamam o 07 e o 08 (DEC-150); a credencial da leitura e o MCP Server Trigger não
   aparecem em outro workflow: o `conferir_n8n.mjs` reprova e o vigia desliga o que fugir disso (trava 26). O endereço
   do gatilho é longo, aleatório e só no Bitwarden e no app, e deve ser a única proteção (o app não manda cabeçalho
-  fixo): quem o tiver lê o estado e as conversas (risco escrito na DEC-066); se vazar, o caminho muda por PR e o Jean
+  fixo): quem o tiver lê o estado, as conversas e o detalhe das instruções (risco escrito na DEC-066); se vazar, o caminho muda por PR e o Jean
   troca no app. A "Ler estado" traz os lotes que esperam a aprovação pelo número, sem código nenhum (DEC-170); o risco das tabelas cruas, aceito na DEC-043, saiu com ela; a
   tríade letal continua (DEC-045);
 - o n8n recusa, no "criar missão", número que só apareceu no texto de uma conversa: o 20 anota o HMAC de todo número
@@ -279,12 +283,13 @@ erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arqu
 workflows 10 a 16, o 19, o 50, o 54, o 55, o 60, o 73, o 74, o 77, o 79, o 81 e o 82 (os 19 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
 o 54, "esquecer alguém", DEC-142; o 55, "mudar a agenda de reunião", DEC-202; o 60, "atualizar o CRM", DEC-185; o 73, "liberar contato", DEC-227, DEC-241; o 74, "pausar e retomar o bora trabalhar" e "mudar verba e meta", DEC-242; o 77, "aprovar e vetar o plano", DEC-243; o 79, "trocar modelo", DEC-244; o 81, "mudar um touch point", ADR 0014, DEC-256; o 82, "trocar o número", ADR 0014, DEC-261; o "confirmar marcação" saiu com a DEC-114) ficam com "Available in MCP"; o 17 (as
 ordens pelo WhatsApp) nunca;
-"Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só cinco
-ferramentas (as três leituras, a do CRM com a DEC-185, a "Buscar empresas", que só chama o 07, e a "Pesquisar na internet", que só chama o 08;
-os dois não gravam nada, DEC-108, DEC-126), num conector
+"Auto-expose new workflows" fica desligado. A leitura do Projeto é o 18, pelo MCP Server Trigger, com só oito
+ferramentas (a "Ler estado", a "Ler conversa", a "Ler CRM", DEC-185, a "Ler o ok do Jean", DEC-299, a "Ler o manual",
+DEC-334, a "Segurar a conversa", que só segura, DEC-323, a "Buscar empresas", que só chama o 07, e a "Pesquisar na
+internet", que só chama o 08; os dois não gravam nada, DEC-108, DEC-126), num conector
 próprio (DEC-066); nenhum outro workflow usa esse gatilho. O `conferir_n8n.mjs` reprova outro workflow exposto, o orquestrador confere, pelo conector
 "n8n Maria Luísa" (a procura de workflows mostra quais têm "Available in MCP"), que são só os 19 comandos, e que o
-conector da leitura tem só as 5 ferramentas, e o vigia desliga, em até 1 hora (DEC-275), o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
+conector da leitura tem só as 8 ferramentas, e o vigia desliga, em até 1 hora (DEC-275), o workflow exposto fora da lista (DEC-054). As ferramentas de escrita do
 conector ficam desligadas no app (trava 25).
 
 **16. Tarefas agendadas** (ADR 0009, item 4; DEC-066). O resumo com horário é o relógio do n8n (o workflow 31), que lê
@@ -364,7 +369,7 @@ ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permi
 ficam desligadas as ferramentas de escrita (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar,
 pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workflow`, **este em "pedir aprovação a
 cada uso"**: cada comando (os 10 a 16, o 19, o 50, o 54, o 55 e o 60) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
-"n8n Maria Luísa (leitura)" só tem as 5 ferramentas ("Ler estado", "Ler conversa", "Ler CRM", "Buscar empresas" e "Pesquisar na internet") e pode ficar em "sempre permitir". O Jean configura, o orquestrador
+"n8n Maria Luísa (leitura)" só tem as 5 ferramentas ("Ler estado", "Ler conversa", "Ler CRM", "Buscar empresas" e "Pesquisar na internet") e a "Ler o manual" (DEC-334), todas só de leitura, e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
 uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.

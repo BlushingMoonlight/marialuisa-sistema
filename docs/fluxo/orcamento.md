@@ -493,5 +493,5 @@ um contato: 1 mensagem, a qualquer momento, no Projeto ou pelo WhatsApp do Jean 
 ## 9. As primeiras missões
 
 As primeiras missões são acompanhadas (DEC-006): o Jean segue pelo Projeto e corrige o que não gostou. Cada correção
-vira um PR pequeno no `manuais/orcamento.md` ou no `manuais/projeto.md` (as instruções do Projeto), conferido pelo
+vira um PR pequeno no `manuais/orcamento.md` ou no `manuais/projeto.md` (as instruções do Projeto, com o detalhe no `manuais/projeto_detalhe.md`), conferido pelo
 `verificar.mjs`.

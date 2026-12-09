@@ -284,7 +284,7 @@ flowchart TD
 ## 8. No fim da missão: as sugestões para o manual (trava 34)
 
 Igual nas três missões (DEC-092, DEC-103, DEC-112). O bloco pronto (o repositório, o arquivo, a seção e o que ela diz hoje, o
-texto novo e o motivo, sem dado de terceiro) está na seção 12 das instruções do Projeto (`manuais/projeto.md`).
+texto novo e o motivo, sem dado de terceiro) está na seção 12 do detalhe das instruções do Projeto (`manuais/projeto_detalhe.md`, DEC-334).
 
 ```mermaid
 flowchart TD
