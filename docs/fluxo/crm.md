@@ -66,8 +66,8 @@ flowchart TD
   O Projeto diz ao Jean quantos ficaram de fora e por quê, como hoje.
 - **A retomada pedida pelo Jean** (DEC-342): quando ele quer voltar a falar com uma cliente que ficou de fora por isso
   (a que cancelou o teste, por exemplo), pede no briefing, para um contato só. A prospecção abre para ela; a pessoa e a
-  relação continuam as mesmas, a relação passa ao contato novo, e a conversa anterior vai junto para ela seguir o
-  assunto. O bloqueado, a lista dos que ela não responde, o "não tenho interesse" dos 6 meses e quem está numa missão
+  relação continuam as mesmas (a relação passa ao contato novo quando a conversa andar), e a conversa anterior vai
+  junto para ela seguir o assunto. Só vale para quem já está no CRM. O bloqueado, a lista dos que ela não responde, o "não tenho interesse" dos 6 meses e quem está numa missão
   aberta continuam de fora. Mensagens do Jean: as mesmas do "criar missão", com o pedido de retomar.
 - **O orçamento não deixa ninguém de fora pelo CRM:** pedir preço de novo a um fornecedor é o uso normal (DEC-191).
 

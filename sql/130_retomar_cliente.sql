@@ -6,8 +6,8 @@
 -- O que é:
 --   - ml.missoes.retomar_cliente: a missão nasceu como retomada pedida pelo Jean;
 --   - ml.comando_criar_missao, a do 086: o retomar_cliente, só na prospecção nova e com um contato só (senão, a recusa
---     retomar_invalido); com ele, a trava 51 não barra; a relação do CRM passa a apontar para o contato novo, sem
---     mudar a etapa, e a linha do tempo anota o pedido do Jean (a pessoa é a mesma: o banco liga pelo número);
+--     retomar_invalido), e só para quem já está no CRM (senão, retomar_sem_cliente); com ele, a trava 51 não barra; a
+--     pessoa e a relação do CRM são as mesmas (o banco liga pelo número), e a linha do tempo anota o pedido do Jean;
 --   - ml.contexto_da_resposta, a do 052: na retomada, as conversas anteriores do número na mesma marca vão junto
 --     ("antes", como na secretária), e ela segue a conversa sem começar do zero.
 -- Apaga dado: não.
@@ -117,6 +117,12 @@ BEGIN
     v_ret := (p_briefing->>'retomar_cliente')::boolean;
     IF v_ret AND (v_papel <> 'prospeccao' OR p_briefing ? 'origem' OR jsonb_array_length(p_contatos) <> 1) THEN
       RETURN ml.recusar_comando('criar_missao', NULL, 'retomar_invalido');
+    END IF;
+    -- Só quem já existe no CRM: um número novo não é retomada (e não desliga a mesma empresa de ninguém). O bloqueado
+    -- não tem mais pessoa (o "pare" apaga o CRM) e segue para ser recusado como bloqueado.
+    IF v_ret AND NOT EXISTS (SELECT 1 FROM ml.pessoas pp WHERE pp.numero_hmac = p_contatos->0->>'numero_hmac')
+       AND NOT EXISTS (SELECT 1 FROM ml.bloqueios bb WHERE bb.numero_hmac = p_contatos->0->>'numero_hmac') THEN
+      RETURN ml.recusar_comando('criar_missao', NULL, 'retomar_sem_cliente');
     END IF;
   END IF;
   -- A prospecção a partir de uma busca (DEC-109): quem não pode entrar (o número que não é telefone, o repetido, o
@@ -265,15 +271,12 @@ BEGIN
     WHERE id = v_mis;
   END IF;
   -- A retomada (DEC-342): a mesma pessoa e a mesma relação do CRM (o banco liga o contato novo à pessoa pelo número, e a
-  -- relação é uma só por tipo); a relação passa a apontar para o contato novo, sem mudar a etapa, e a linha do tempo
-  -- anota que o Jean pediu.
+  -- relação é uma só por tipo). A relação não muda aqui: ela passa ao contato novo quando a conversa andar
+  -- (ml.mover_etapa_pela_conversa), e nenhum retorno marcado sai junto com a abertura. A linha do tempo da pessoa anota
+  -- o pedido do Jean, sem a relação (assim nenhuma pergunta aberta do CRM é dada como respondida).
   IF v_ret THEN
-    UPDATE ml.relacoes r SET contato_id = k.id, missao_origem_id = v_mis
-    FROM ml.contatos k
-    WHERE k.missao_id = v_mis AND k.pessoa_id = r.pessoa_id AND r.tipo = ml.tipo_do_negocio(v_neg);
     INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
-    SELECT k.pessoa_id, (SELECT r.id FROM ml.relacoes r WHERE r.pessoa_id = k.pessoa_id AND r.tipo = ml.tipo_do_negocio(v_neg)),
-           v_mis, 'jean', 'jean_contou', 'O Jean pediu para retomar a conversa nesta missão'
+    SELECT k.pessoa_id, NULL, v_mis, 'jean', 'jean_contou', 'O Jean pediu para retomar a conversa nesta missão'
     FROM ml.contatos k WHERE k.missao_id = v_mis AND k.pessoa_id IS NOT NULL;
   END IF;
   -- Na prospecção nova, o Jean entra no "pode dizer" como ela o apresenta (DEC-130): sem isso, a conferência de saída

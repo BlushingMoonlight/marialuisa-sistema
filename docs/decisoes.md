@@ -16,8 +16,10 @@ que tinha cancelado o teste. **Completa a DEC-181 e a DEC-188.**
   sozinha.
 - **Continuam recusados**, com ou sem o pedido: o bloqueado (trava 1), o da lista "Números que ela não responde" (trava
   28), o "não tenho interesse" dos 6 meses (DEC-103) e quem já está numa missão aberta (DEC-031).
-- **Sem duplicar:** a pessoa do CRM é a mesma (o banco liga pelo número), e a relação também (uma por tipo): ela passa a
-  apontar para o contato novo, sem mudar a etapa, e a linha do tempo anota que o Jean pediu a retomada.
+- **Só quem já existe no CRM:** um número novo é recusado (`retomar_sem_cliente`); ele entra pela prospecção de sempre.
+- **Sem duplicar:** a pessoa do CRM é a mesma (o banco liga pelo número), e a relação também (uma por tipo), na mesma
+  etapa; ela passa ao contato novo quando a conversa andar, e nenhum retorno marcado sai junto com a abertura. A linha
+  do tempo da pessoa anota que o Jean pediu a retomada.
 - **A conversa continua:** as conversas anteriores do número, na mesma marca e nos 6 meses de guarda, vão ao 21 (o
   "antes", como na secretária, DEC-140); ela segue o assunto sem começar do zero.
 - **Recusa:** `retomar_invalido` quando o valor não é `true` nem `false`, quando há mais de um contato, fora da

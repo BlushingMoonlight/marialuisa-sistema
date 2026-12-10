@@ -72,6 +72,18 @@ BEGIN
   -- Pelo caminho da busca (pular_recusados), também.
   r := ml.comando_criar_missao(b || '{"retomar_cliente": true, "pular_recusados": true}', jsonb_build_array(c4), 'Oi de novo, teste.');
   ASSERT NOT (r->>'ok')::boolean AND r->'recusas' @> '[{"posicao": 0, "motivo": "sem_interesse_recente"}]', 'o sem interesse entrou pela busca: ' || r::text;
+  -- Pelo caminho da busca, os outros três também; e quem ficou de fora não vira missão.
+  r := ml.comando_criar_missao(b || '{"retomar_cliente": true, "pular_recusados": true}', jsonb_build_array(c2), 'Oi de novo, teste.');
+  ASSERT r->'recusas' @> '[{"posicao": 0, "motivo": "bloqueado"}]', 'o bloqueado entrou pela busca: ' || r::text;
+  r := ml.comando_criar_missao(b || '{"retomar_cliente": true, "pular_recusados": true}', jsonb_build_array(c3), 'Oi de novo, teste.');
+  ASSERT r->'recusas' @> '[{"posicao": 0, "motivo": "nao_responder"}]', 'o "não responder" entrou pela busca: ' || r::text;
+  -- Só quem já existe no CRM, e nunca na rodada nova.
+  r := ml.comando_criar_missao(b || '{"retomar_cliente": true}',
+         jsonb_build_array(c5 || jsonb_build_object('numero', '11 3456-' || '0937', 'numero_hmac', encode(sha256('ret7'::bytea), 'hex'))), 'Oi, teste.');
+  ASSERT r->>'motivo' = 'retomar_sem_cliente', 'o número novo passou como retomada: ' || r::text;
+  r := ml.comando_criar_missao(jsonb_build_object('origem', m::text, 'tipo_lote', 'retomada', 'retomar_cliente', true),
+         jsonb_build_array(jsonb_build_object('contato_id', k)), 'Oi de novo, teste.');
+  ASSERT r->>'motivo' = 'retomar_invalido', 'o retomar_cliente na rodada nova passou: ' || r::text;
   ASSERT (SELECT count(*) FROM ml.missoes WHERE retomar_cliente) = 0, 'uma recusa abriu missão';
 
   -- Com o retomar_cliente, a clínica 1 volta: a mesma pessoa, a mesma relação (agora no contato novo, na mesma etapa) e
@@ -84,10 +96,13 @@ BEGIN
   ASSERT (SELECT pessoa_id FROM ml.contatos WHERE id = k2) = p, 'a retomada criou outra pessoa';
   ASSERT (SELECT count(*) FROM ml.pessoas WHERE numero_hmac = h1) = 1, 'a pessoa duplicou';
   ASSERT (SELECT count(*) FROM ml.relacoes WHERE pessoa_id = p) = 1, 'a relação duplicou';
-  ASSERT (SELECT contato_id = k2 AND missao_origem_id = m2 AND etapa = 'interessado' FROM ml.relacoes WHERE id = rel),
-    'a relação não passou ao contato novo, ou mudou a etapa';
-  ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND quem = 'jean' AND tipo = 'jean_contou' AND missao_id = m2),
+  ASSERT (SELECT etapa = 'interessado' FROM ml.relacoes WHERE id = rel), 'a retomada mudou a etapa';
+  ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE pessoa_id = p AND relacao_id IS NULL AND quem = 'jean' AND tipo = 'jean_contou' AND missao_id = m2),
     'a linha do tempo não anotou o pedido do Jean';
+  -- A conversa anda, e a relação passa ao contato novo (a mesma relação).
+  UPDATE ml.contatos SET estado = 'lead' WHERE id = k2;
+  ASSERT (SELECT contato_id = k2 AND etapa = 'lead' FROM ml.relacoes WHERE id = rel), 'a relação não passou ao contato novo';
+  UPDATE ml.contatos SET estado = 'contatado' WHERE id = k2;
   -- A conversa anterior vai ao 21 (o "antes"), e a outra prospecção, sem retomada, continua sem ele.
   UPDATE ml.contatos SET estado = 'contatado' WHERE id = k2;
   ctx := ml.contexto_da_resposta(NULL, k2);
@@ -104,6 +119,8 @@ BEGIN
   -- Já numa missão aberta: a retomada de novo é recusada.
   r := ml.comando_criar_missao(b || '{"retomar_cliente": true}', jsonb_build_array(c1), 'Oi de novo, teste.');
   ASSERT NOT (r->>'ok')::boolean AND r::text LIKE '%ja_em_missao_ativa%', 'entrou duas vezes: ' || r::text;
+  r := ml.comando_criar_missao(b || '{"retomar_cliente": true, "pular_recusados": true}', jsonb_build_array(c1), 'Oi de novo, teste.');
+  ASSERT r->'recusas' @> '[{"posicao": 0, "motivo": "ja_em_missao_ativa"}]', 'entrou duas vezes pela busca: ' || r::text;
 END
 $t$;
 ROLLBACK;

@@ -94,7 +94,7 @@ Os motivos:
 | `lembrete_sem_texto`, `lembrete_hora_invalida` | No lembrete: sem o texto, ou o dia e a hora fora da forma, no passado ou a mais de um ano |
 | `sem_interesse_recente` | Na prospecção: o contato disse que não tinha interesse neste negócio nos últimos 6 meses (DEC-103) |
 | `no_crm_recente`, `mesma_empresa` | Na prospecção: o contato já conversou com ela neste negócio nos últimos 6 meses (mesmo que só tenha recebido a abertura), ou é da mesma empresa de outro contato desta prospecção ou de alguém nessa situação; fica de fora (DEC-181, DEC-188). Se o Jean quiser retomar essa pessoa mesmo assim, ofereça o `retomar_cliente` (abaixo) |
-| `retomar_invalido` | O `retomar_cliente` vale só como `true` ou `false`, numa prospecção nova, com um contato só (DEC-342) |
+| `retomar_invalido`, `retomar_sem_cliente` | O `retomar_cliente` vale só como `true` ou `false`, numa prospecção nova, com um contato só e que já está no CRM; o número novo entra pela prospecção de sempre (DEC-342) |
 | `numero_do_jean`, `sem_numero_do_jean`, `final_invalido` | Na lista dos que ela não responde: o número do Jean não entra; sem ele configurado, nada muda; o número não tem os 4 últimos dígitos |
 | `avx_so_site` | No "bora trabalhar": a AVX ficou só com o site (DEC-331); ela não prospecta para a AVX, e a frente da AVX não entra na cerca. Diga ao Jean que a AVX só recebe quem pede pela ficha do site |
 
