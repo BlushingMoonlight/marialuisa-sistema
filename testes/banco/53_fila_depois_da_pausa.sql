@@ -67,6 +67,8 @@ BEGIN
   UPDATE ml.missoes SET estado = 'pausada' WHERE id = m;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em) VALUES (k2, (SELECT x FROM h WHERE n=2), 'saida', 'Anotado', 'texto', 'enviada', now() - interval '1 hour') RETURNING id INTO s1;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, parte_de, criada_em) VALUES (k2, (SELECT x FROM h WHERE n=2), 'saida', 'E o prazo?', 'texto', 'na_fila', s1, now() - interval '1 hour') RETURNING id INTO s2;
+  -- O contato não escreveu depois da parte 1 (se escrevesse, a parte 2 sairia da fila, DEC-346).
+  UPDATE ml.mensagens SET criada_em = now() - interval '2 hours' WHERE contato_id = k2 AND direcao = 'entrada';
   UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = m;
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(10, ARRAY['', '']) fx WHERE fx.mensagem_id = s2 AND fx.acao = 'enviar'), 'a parte 2 não saiu';
 

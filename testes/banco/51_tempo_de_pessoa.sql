@@ -1,5 +1,6 @@
 -- Teste: ela espera a pessoa terminar e responde no tempo de uma pessoa (DEC-173, DEC-344). O silêncio de 8 a 12 segundos,
--- de 15 a 20 com áudio; a resposta que não saiu dá lugar à nova (menos a que está saindo e a parte de uma que já saiu); a
+-- de 15 a 20 com áudio; a resposta que não saiu dá lugar à nova (menos a que está saindo; a parte de uma que já saiu
+-- também sai, DEC-346); a
 -- resposta nova espera um tempo variado, as partes juntas; a fila só a manda depois desse tempo. Dados inventados.
 BEGIN;
 DO $t$
@@ -29,17 +30,14 @@ BEGIN
   UPDATE ml.mensagens SET sai_depois_de = now() - interval '1 second', tentou_em = NULL, enviando_em = NULL, tentativas = 0 WHERE id IN (s1, s2);
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.mensagem_id = s1 AND f.acao = 'enviar'), 'não saiu depois do tempo';
 
-  -- A resposta que não saiu dá lugar à nova; a que está saindo e a parte de uma que já saiu ficam.
+  -- A resposta que não saiu dá lugar à nova, também a parte de uma que já saiu (DEC-346: a nova lê o que a pessoa
+  -- disse); a que está saindo fica.
   UPDATE ml.mensagens SET estado = 'enviada', enviando_em = NULL WHERE id = s1;
   UPDATE ml.mensagens SET enviando_em = NULL WHERE id = s2;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k, h, 'saida', 'Qual o prazo?', 'texto', 'na_fila') RETURNING id INTO s3;
   v := ml.tirar_respostas_na_fila(k);
-  ASSERT v = 1 AND (SELECT estado = 'descartada' AND motivo = 'substituida' FROM ml.mensagens WHERE id = s3), 'não tirou a que não saiu: ' || v;
-  ASSERT (SELECT estado FROM ml.mensagens WHERE id = s2) = 'na_fila', 'tirou a parte de uma que já saiu';
-  -- A parte cuja primeira está saindo agora (o "digitando...") também fica.
-  UPDATE ml.mensagens SET estado = 'na_fila', enviando_em = now() WHERE id = s1;
-  PERFORM ml.tirar_respostas_na_fila(k);
-  ASSERT (SELECT estado FROM ml.mensagens WHERE id = s2) = 'na_fila', 'tirou a parte de uma que está saindo';
+  ASSERT v = 2 AND (SELECT estado = 'descartada' AND motivo = 'substituida' FROM ml.mensagens WHERE id = s3), 'não tirou a que não saiu: ' || v;
+  ASSERT (SELECT estado FROM ml.mensagens WHERE id = s2) = 'descartada', 'a parte de uma que já saiu ficou (DEC-346)';
   UPDATE ml.mensagens SET estado = 'enviada', enviando_em = NULL WHERE id = s1;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviando_em) VALUES (k, h, 'saida', 'Saindo', 'texto', 'na_fila', now()) RETURNING id INTO s3;
   PERFORM ml.tirar_respostas_na_fila(k);

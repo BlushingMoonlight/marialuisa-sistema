@@ -4,7 +4,39 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-346**.
+Próximo número livre: **DEC-347**.
+
+## DEC-346 — O lead novo do site na hora, e o Jean sem trava
+
+10/12/2026. Decisão do Jean, passada pelo orquestrador, na mesma linha da DEC-345: a Maria trabalha sozinha, e o que o
+Jean manda ela faz, sem trava contra ele. Ficam os limites que protegem o terceiro (quem saiu, a lista "não responder",
+nunca negar ser IA). **Substitui a DEC-324** (a espera de 3 minutos do lead quente), **muda a DEC-271** (os balões que
+faltam, quando o contato responde), **a DEC-322** (o "pode" do Jean na correção) **e a DEC-285** (o começo da vez do
+site). No `sql/134`, no 12, no 17, no 21 e no 30.
+
+- **O lead novo do site abre a conversa na hora.** A ficha iniciada, o formulário (a demonstração do RXSync e a ficha
+  da AVX) e o mini teste entram no CRM com o número e a vez já abre ativa; a primeira mensagem sai pelo 93, de minuto em
+  minuto, dentro da janela da missão e do contato, sem nada da pessoa na fila (a ficha iniciada não espera mais 30
+  minutos). O 61 faz só a 2ª e a 3ª, com a retomada ligada. O Jean recebe **um aviso só**, o do lead novo, com a vez
+  junto (também quando ela já escreveu). As boas-vindas da ficha concluída seguem em 10 minutos. A primeira mensagem
+  dela é a que o 21 escreve, sem a apresentação fixa de "vou confirmar".
+- **Os balões param quando o contato responde, e a resposta seguinte lê o que ele disse.** Quando a pessoa escreve
+  depois de um balão, o resto (da abertura, da rodada, das partes da resposta) sai da fila (`respondeu_a_primeira`), e o
+  21 responde na hora, levando o que ficou. A resposta ao lead quente não espera mais 3 minutos. O recado do Jean e o
+  material que ela prometeu saem inteiros. Nada sai em dobro: a resposta nova tira a antiga da fila.
+- **Ela responde direto o que está no conhecimento e diz com clareza o que o produto não faz.** O "vou confirmar" fica
+  só no orçamento e na secretária; no chat, a marca "precisa do Jean" é só para a condição de fechamento e o pedido de
+  falar com uma pessoa.
+- **O que é segurado vai ao Jean com o motivo, e um "pode" na própria mensagem solta.** O aviso da mensagem retida diz
+  para quem, o motivo em palavras e o texto; quando dá para sair assim, termina com "me responda pode", e a ordem
+  `soltar_mensagem` fica pendente (nunca "aprovo o lote N"). A correção que espera também termina com o "pode". Uma
+  ordem de cada vez; a que perdeu o sentido (a mensagem já saiu, o lote já foi decidido) sai sozinha. A resposta nova
+  descarta a correção que esperava, sem resposta em dobro.
+- **Dois comandos no 12, separados de pausar a missão.** `soltar_mensagem` (a mensagem retida sai como está, marcada
+  como liberada pelo Jean) e `soltar_conversa` (a conversa segurada volta), sem comando novo na lista fechada do ADR
+  0009. O que ela diz de si como pessoa, o emoji e a conversa segurada não se soltam assim.
+- **O recado do Jean e a mensagem que ele soltou saem como ele mandou**, sem a conferência de venda e de saída; ficam
+  só as conferências que protegem o terceiro.
 
 ## DEC-345 — A Maria responde sozinha, pelo roteiro testado e pelo conhecimento
 
@@ -478,6 +510,9 @@ No `sql/121`, na trava 106, nos workflows 70 e 07 e na seção 3 do [fluxo da em
 
 ## DEC-324 — A resposta ao lead quente espera e relê a conversa antes de sair
 
+**Substituída pela DEC-346** (10/12/2026): a resposta ao lead quente não espera mais; os balões que faltam saem da
+fila quando ele responde, e a resposta seguinte lê o que ele disse.
+
 07/12/2026. Pedido do Jean, pelo orquestrador (item 10 do incidente de 07/12, mensagem das 11h25). No `sql/120`, na
 trava 105 e no registro do incidente ([`docs/incidentes/2026-12-07-oferta-desmentida.md`](incidentes/2026-12-07-oferta-desmentida.md)).
 
@@ -525,7 +560,8 @@ trava 104, no workflow 18 e no registro do incidente
 ## DEC-322 — Nada de desdizer sozinha: a correção espera o "pode" do Jean
 
 **Substituída em parte pela DEC-345** (10/12/2026): a reescrita da Revisora e a primeira resposta depois de um recado do
-Jean não esperam mais o "pode"; fica só a resposta que desdiz.
+Jean não esperam mais o "pode"; fica só a resposta que desdiz. **E pela DEC-346**: o aviso termina com "me responda
+pode", e a resposta nova descarta a correção que esperava.
 
 07/12/2026. Pedido do Jean, pelo orquestrador (item 8 do incidente de 07/12, mensagem das 11h25). No `sql/119`, na
 trava 103 e no registro do incidente ([`docs/incidentes/2026-12-07-oferta-desmentida.md`](incidentes/2026-12-07-oferta-desmentida.md)).
@@ -1401,6 +1437,9 @@ leitura de minuto em minuto). O fluxo, a pesquisa e o protótipo 2 estão em [`d
 
 ## DEC-285 — Os ajustes antes de a primeira marca ligar
 
+**Substituída em parte pela DEC-346** (10/12/2026): a vez do site abre ativa e a primeira mensagem sai na hora pelo
+93; o aviso do lead novo leva a vez também quando ela já escreveu.
+
 05/12/2026. Pedido do orquestrador: as pendências dos PRs #127, #128, #130 e #131, antes de a primeira marca ligar
 (`sql/095_antes_de_ligar.sql`, teste do banco 100, `testes/n8n/antes_de_ligar.mjs`).
 
@@ -1816,6 +1855,9 @@ pessoas que pediram demonstração no site do RXSync, ficaram no CRM como "indic
   "esquecer" que também limpa a fila do aviso; os dois ficam para quando houver volume.
 
 ## DEC-271 — A primeira mensagem em balões, e nenhum balão descartado no meio
+
+**Substituída em parte pela DEC-346** (10/12/2026): quando o contato responde no meio, os balões que faltam saem da
+fila e a resposta seguinte leva o que ficou.
 
 05/12/2026. Pedido do Jean pelo Projeto, depois do contato 25 em 04/12/2026: a abertura saiu, a resposta automática
 da empresa chegou no meio, e o resto ficou para trás.

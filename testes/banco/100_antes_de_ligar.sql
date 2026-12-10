@@ -1,6 +1,7 @@
 -- Teste: os ajustes antes de a primeira marca ligar (sql/095, DEC-285, travas 75, 91 e 92). O teto de 10 avisos de lead
 -- por marca e por hora, com o resumo (um por hora, sem perder lead nenhum, com a reserva e a confirmação do grupo); um
--- aviso por pessoa (o lead leva a vez aberta, e o começo dela não avisa de novo; a vez aberta depois avisa como antes);
+-- aviso por pessoa (o lead leva a vez aberta, e o começo dela não avisa de novo; o lead do site abre a vez já ativa,
+-- e o único aviso é o do lead novo, DEC-346);
 -- o "esquecer" limpa a fila do lead; a mesma pessoa em dois contatos da marca (a fila, os 7 dias, a vez aberta, o índice
 -- único, sem pegar os casos das clínicas); e o estado da mensagem pedida que saiu da fila. Relógio relativo ao now() da
 -- transação. Dados inventados.
@@ -97,7 +98,7 @@ BEGIN
   ASSERT (SELECT retomada_id FROM ml.leads_novos) = ret, 'a vez não ficou presa ao lead';
   -- O 61 roda antes da confirmação: o lead ainda na fila já leva a vez, e o começo não avisa.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret), 'avisou duas vezes a mesma pessoa';
-  ASSERT (SELECT estado = 'ativa' AND avisada_em IS NOT NULL FROM ml.retomadas WHERE id = ret), 'a vez não começou';
+  ASSERT (SELECT estado = 'ativa' FROM ml.retomadas WHERE id = ret), 'a vez não começou';
   -- O 30 falhou: no reenvio, a vez continua no aviso (a avisada_em já marcada não a tira).
   UPDATE ml.leads_novos SET reservado_em = now() - interval '11 minutes';
   a := ml.leads_para_avisar();
@@ -111,7 +112,8 @@ BEGIN
   PERFORM ml.leads_avisados(jsonb_build_array(a->0->>'lead_id'));
   PERFORM ml.api_trabalhar_eventos();
   SELECT r2.id INTO ret FROM ml.retomadas r2 JOIN ml.contatos k2 ON k2.id = r2.contato_id WHERE k2.numero_hmac = h2;
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret) = 1, 'a vez aberta depois do lead não avisou';
+  -- O lead do site abre a vez já ativa (DEC-346): o começo dela nunca avisa, e o único aviso ao Jean é o do lead novo.
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret) = 0, 'a vez do lead do site avisou de novo';
   -- O lead que desistiu (o 30 nunca avisou) não segura o começo: a vez de uma terceira pessoa avisa.
   r := ml.api_receber_evento(chave_rx, ev || jsonb_build_object('evento_id', '5b7e1c2a-9d1f-4c55-8c1e-000000001003',
          'pessoa', jsonb_build_object('nome', 'Terceira Inventada', 'telefone', tel3)), 400, h3);
@@ -120,7 +122,7 @@ BEGIN
   ASSERT ((a->0->>'detalhe')::jsonb ? 'vez'), 'a terceira sem a vez: ' || a::text;
   UPDATE ml.leads_novos SET avisado_em = now(), aviso_saiu = false WHERE id = (a->0->>'lead_id')::bigint;
   SELECT r2.id INTO ret FROM ml.retomadas r2 JOIN ml.contatos k2 ON k2.id = r2.contato_id WHERE k2.numero_hmac = h3;
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret) = 1, 'o lead que desistiu segurou o começo';
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret) = 0, 'a vez do lead do site avisou de novo (terceira)';
   -- O lead que passou do teto não leva a vez (o resumo não diz quem é): o começo dela avisa como antes.
   FOR i IN 1..10 LOOP
     PERFORM ml.anotar_lead_novo('rxsync', 'cadastro', 'pessoa-cheia-' || i, 'Pessoa', NULL, NULL, NULL, NULL, false);
@@ -134,7 +136,7 @@ BEGIN
   ASSERT (SELECT ml.lead_passou_do_teto(id) AND avisado_em IS NULL AND retomada_id IS NULL FROM ml.leads_novos WHERE chave = ml.chave_do_lead('rxsync', h6)),
     'o lead do resumo levou a vez: ' || a::text;
   SELECT r2.id INTO ret FROM ml.retomadas r2 JOIN ml.contatos k2 ON k2.id = r2.contato_id WHERE k2.numero_hmac = h6;
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret) = 1, 'a vez do lead do resumo não avisou';
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret) = 0, 'a vez do lead do resumo avisou de novo';
 
   -- ---------------------------------------------------------------------------------------------------------------
   -- 3. O "esquecer" limpa a fila do lead: pelo negócio (o telefone e o código, mesmo sem contato) e pelo 54.
@@ -222,12 +224,13 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado) VALUES (ka, h5, 'saida', 'texto', 'Uma mensagem inventada.', 'na_fila')
   RETURNING id INTO m;
   ASSERT ml.numero_tem_fila(kb), 'a fila do outro contato não contou';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.retomada_id = ret AND f.acao = 'contato'), 'a vez saiu com a pessoa já na fila';
+  -- A primeira vez do site sai pelo 93 (ml.chats_a_fazer, DEC-346), com a mesma conferência da fila.
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.chats_a_fazer(5) f WHERE f.retomada_id = ret), 'a vez saiu com a pessoa já na fila';
   UPDATE ml.retomadas SET passo = 1 WHERE id = ret;
   ASSERT NOT ml.retomada_vale(ret), 'a vez valeu com a pessoa já na fila';
   UPDATE ml.retomadas SET passo = 0 WHERE id = ret;
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = m;
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.retomada_id = ret AND f.acao = 'contato') = 1, 'a vez não saiu com a fila livre';
+  ASSERT (SELECT count(*) FROM ml.chats_a_fazer(5) f WHERE f.retomada_id = ret) = 1, 'a vez não saiu com a fila livre';
   UPDATE ml.retomadas SET estado = 'parada', motivo = 'desligada', acabou_em = now() WHERE id = ret;
   -- A mensagem pedida: o mesmo modelo à mesma pessoa em 7 dias, por outro contato, é repetida; e a fila do outro contato
   -- segura a pedida.

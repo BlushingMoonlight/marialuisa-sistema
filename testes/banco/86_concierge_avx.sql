@@ -43,12 +43,14 @@ BEGIN
 
   -- 3. O aviso do começo, com a cidade e o final do número; o contato 1 hora depois, um só.
   UPDATE ml.missoes SET janela = NULL WHERE permanente AND marca = 'avx';
-  SELECT f.detalhe::jsonb AS d INTO x FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso';
-  ASSERT x.d->>'cidade' = 'Cidade Exemplo (SC)' AND x.d->>'final' = '2981' AND x.d->>'gatilho' = 'formulario.enviado'
-         AND NOT (x.d::text LIKE '%' || tel || '%'), 'o aviso: ' || COALESCE(x.d::text, 'nada');
-  UPDATE ml.retomadas SET proximo_em = now() - interval '1 minute' WHERE id = ret;
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'contato') = 1, 'o contato do concierge';
+  -- A vez abre ativa e sai na hora pelo 93 (DEC-346); o aviso ao Jean é o do lead novo, com a vez e a cidade (DEC-285).
+  UPDATE ml.contatos SET horario_atendimento = NULL WHERE id = k;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.acao IN ('aviso', 'contato')), 'o 61 ainda faz a vez do site';
+  ASSERT (SELECT count(*) FROM ml.chats_a_fazer(5) c WHERE c.retomada_id = ret) = 1, 'o contato do concierge na hora';
   ASSERT (SELECT estado = 'fim' AND passo = 1 FROM ml.retomadas WHERE id = ret), 'sem o avx.retomada, um contato só';
+  SELECT (e->>'detalhe')::jsonb AS d INTO x FROM jsonb_array_elements(ml.leads_para_avisar()) e WHERE e->>'evento' = 'lead_novo';
+  ASSERT x.d->'vez'->>'cidade' = 'Cidade Exemplo (SC)' AND x.d->>'final' = '2981' AND x.d->'vez'->>'gatilho' = 'formulario.enviado'
+         AND NOT (x.d::text LIKE '%' || tel || '%'), 'o aviso: ' || COALESCE(x.d::text, 'nada');
 
   -- 4. O contexto do concierge: o manual de vendas e o do negócio, sem o de prospecção; é o último.
   UPDATE ml.retomadas SET estado = 'ativa', motivo = NULL, acabou_em = NULL WHERE id = ret;

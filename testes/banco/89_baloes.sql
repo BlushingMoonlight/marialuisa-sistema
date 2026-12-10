@@ -1,7 +1,8 @@
 -- Teste: a primeira mensagem em balões e nenhum balão descartado por quem responde no meio (sql/085, DEC-271). Um balão
--- por linha não vazia, a lista junto da linha de cima; a resposta automática no meio não tira balão da fila, a IA
--- espera o último e a fila chama o 21 uma vez; o opt-out no meio para os que faltam; o lote recusado nunca se separa; a
--- trava 35 compara a mensagem inteira; a condição que o Jean escreveu na abertura sai (DEC-345). Dados inventados.
+-- por linha não vazia, a lista junto da linha de cima; a resposta automática no meio não tira balão da fila; quem
+-- responde no meio dos balões dela é respondido na hora, e os balões que faltavam saem da fila, sem resposta em dobro
+-- (DEC-346); o opt-out no meio para os que faltam; o lote recusado nunca se separa; a trava 35 compara a mensagem
+-- inteira; a condição que o Jean escreveu na abertura sai (DEC-345). Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -43,28 +44,20 @@ BEGIN
   -- Cada balão espera o anterior e o intervalo de pessoa.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k AND x.acao = 'enviar'), 'o balão saiu sem o intervalo';
 
-  -- A resposta automática no meio: nenhum balão sai da fila, e a IA espera.
+  -- A resposta automática no meio (DEC-346): os balões que faltam não saem, a IA responde na hora e leva o que ficou
+  -- (a pergunta que ficou), e a fila não pede outra resposta.
   e := (ml.receber_mensagem(h1, h1, false, 'Olá! Recebemos sua mensagem e logo retornamos.', 'texto', '{}')->>'mensagem_id')::bigint;
-  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'a IA respondeu no meio dos balões';
-  FOR p IN 1 .. 3 LOOP
-    UPDATE ml.mensagens SET enviada_em = now() - interval '1 minute' WHERE contato_id = k AND estado = 'enviada';
-    SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k;
-    ASSERT f.mensagem_id IS NOT NULL, 'o balão ' || (p + 1) || ' não saiu';
-    IF p < 3 THEN
-      ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k),
-        'a fila chamou o 21 antes do último balão';
-    END IF;
-    PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
-  END LOOP;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'descartada'), 'um balão foi descartado';
-  -- Entre o último balão e a fila, o 21 ainda espera (só a fila chama o 21: nunca duas respostas).
-  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'o 21 responderia junto com a fila';
-  ASSERT f.texto = 'como vcs fazem isso hoje?', 'o último balão: ' || f.texto;
-  -- Depois do último, a fila chama o 21 uma vez, para a mensagem que chegou no meio.
-  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k;
-  ASSERT f.motivo = 'depois_dos_baloes' AND f.entrada_id = e, 'a fila não chamou o 21 depois dos balões';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k), 'chamou duas vezes';
-  ASSERT (ml.quem_responde(e)->>'responder')::boolean, 'a IA continuou parada';
+  ASSERT ml.quem_responde(e)->>'motivo' IS DISTINCT FROM 'baloes_saindo', 'a IA esperou os balões dela';
+  ASSERT ml.pergunta_da_abertura_que_ficou(k) = 'como vcs fazem isso hoje?', 'o que ficou não foi ao 21: ' || COALESCE(ml.pergunta_da_abertura_que_ficou(k), '(nada)');
+  UPDATE ml.mensagens SET enviada_em = now() - interval '1 minute' WHERE contato_id = k AND estado = 'enviada';
+  UPDATE ml.mensagens SET criada_em = now() - interval '30 seconds' WHERE id = e;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k AND x.acao IN ('enviar', 'reescrever')),
+    'um balão saiu ou a fila pediu outra resposta';
+  -- A fila trata uma parte por rodada: a 2 sai da fila por causa da resposta, e as outras, sem a anterior.
+  PERFORM ml.fila_para_enviar(5, ARRAY['', '']); PERFORM ml.fila_para_enviar(5, ARRAY['', '']);
+  ASSERT (SELECT bool_and(estado = 'descartada' AND motivo IN ('respondeu_a_primeira', 'parte_sem_a_anterior')) FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND estado <> 'enviada'),
+    'o resto dos balões ficou na fila: ' || (SELECT string_agg(estado || '/' || COALESCE(motivo, '-'), ', ' ORDER BY id) FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida');
+  ASSERT (SELECT motivo FROM ml.mensagens WHERE parte_de = a1 ORDER BY id LIMIT 1) = 'respondeu_a_primeira', 'a parte 2 não saiu pela resposta';
 
   -- O opt-out no meio: os balões que faltam não saem. (A abertura da segunda espera o ritmo da primeira.)
   UPDATE ml.mensagens SET enviada_em = now() - interval '30 minutes' WHERE contato_id = k AND estado = 'enviada';
@@ -98,17 +91,15 @@ BEGIN
   ASSERT f.mensagem_id IS NOT NULL, 'o primeiro balão da quarta não saiu';
   a1 := f.mensagem_id;
   PERFORM ml.marcar_enviada(a1, NULL, NULL);
-  ASSERT ml.quem_responde(e1)->>'motivo' = 'baloes_saindo', 'o 21 respondeu no meio dos balões';
-  e2 := (ml.receber_mensagem(h4, h4, false, 'é robô?', 'texto', '{}')->>'mensagem_id')::bigint;
-  PERFORM ml.enfileirar_resposta(k4, ml.texto_fixo('robo', 'a Empresa Exemplo'), 'fixa');
-  ASSERT ml.tratada_pela_fixa(e2), 'a fixa não respondeu ao robô';
-  UPDATE ml.mensagens SET enviada_em = now() - interval '1 minute' WHERE id = a1;
-  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k4 AND x.mensagem_id IN (SELECT id FROM ml.mensagens WHERE parte_de = a1);
-  ASSERT f.texto = 'vocês atendem convênio?', 'o segundo balão da quarta: ' || COALESCE(f.texto, '(nada)');
-  PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
-  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k4 AND tipo = 'fixa' AND estado = 'na_fila';
-  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k4;
-  ASSERT f.motivo = 'depois_dos_baloes' AND f.entrada_id = e1, 'a fila não chamou o 21 para a mensagem de antes do primeiro balão: ' || COALESCE(f.entrada_id::text, '(nada)');
+  -- O contato respondeu no meio dos balões dela (DEC-346): o 21 responde na hora, os balões que faltavam saem da fila
+  -- (a resposta nova lê o que ele disse) e a fila não pede outra resposta depois (nada em dobro).
+  ASSERT ml.quem_responde(e1)->>'motivo' IS DISTINCT FROM 'baloes_saindo', 'o 21 esperou os balões dela';
+  ASSERT NOT ml.baloes_saindo(k4), 'os balões dela seguraram a resposta';
+  PERFORM ml.tirar_respostas_na_fila(k4);
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE parte_de = a1 AND estado = 'na_fila'), 'um balão dela seguiu depois da resposta do contato';
+  ASSERT (SELECT bool_and(motivo = 'respondeu_a_primeira') FROM ml.mensagens WHERE parte_de = a1), 'o balão cancelado sem o motivo';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k4),
+    'a fila pediu outra resposta depois dos balões (em dobro)';
 
   -- A condição que o Jean escreveu na abertura (o desconto no último balão) sai: a conferência de venda (trava 42) não
   -- segura o que o Jean autorizou (DEC-345), e o primeiro balão sai com os outros na fila, sem nenhum retido.

@@ -355,7 +355,8 @@ como a ficha da AVX (seção 3.8). A ficha iniciada liga pelo `rxsync.ficha` e e
 de demonstração liga pelo `rxsync.demonstracao` e começa na hora, porque o site promete "Nossa equipe chama você no
 WhatsApp". O aviso ao Jean sai no começo e diz quantas vezes ela vai escrever. O primeiro contato sai 1 hora depois, na
 janela, escrito pelo 21 pelo que a pessoa fez, com o manual de vendas e o do negócio, sem o de prospecção. A 2ª e a 3ª
-vez são a retomada da seção 3.6, só com o `rxsync.retomada` também ligado.
+vez são a retomada da seção 3.6, só com o `rxsync.retomada` também ligado. **Desde a DEC-346** a ficha iniciada não
+espera mais e o primeiro contato sai na hora, pelo 93, na janela; o único aviso ao Jean é o do lead novo (seção 3.20).
 
 A ficha concluída para a retomada, também com só o `rxsync.retomada` ligado. Com o `rxsync.ficha` ligado, ela abre as
 boas-vindas:
@@ -548,7 +549,8 @@ todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
 **Como ficou no passo 6 (DEC-260):** o 61 confere de meia em meia hora; o aviso ao Jean sai no começo (30 minutos
 depois da ficha iniciada; na hora, no formulário e no mini teste, porque a primeira mensagem da ficha ainda não
 existe); o 1º contato sai 1 hora depois, o 2º no dia útil seguinte e o 3º no 4º dia, na janela, escritos pelo 21 no
-modo "retomada"; a vez conta mesmo quando a IA acha melhor não escrever.
+modo "retomada"; a vez conta mesmo quando a IA acha melhor não escrever. **Desde a DEC-346**, o 1º contato do lead
+do site sai na hora pelo 93 (seção 3.20); o 61 faz só o 2º e o 3º.
 
 **Um aviso por pessoa (DEC-285):** quando o lead novo da mesma pessoa e marca já levou a vez (o 93 abre a vez antes de
 ler os leads, no mesmo minuto), o aviso do começo não sai; quando e quantas vezes ela escreve foram no aviso do lead. A
@@ -1196,6 +1198,10 @@ flowchart TD
 - **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude). A releitura
   não pede nada a ele.
 
+**Desde a DEC-346** a resposta ao lead quente não espera mais 3 minutos nem é relida: quando a pessoa escreve depois
+de um balão dela, o resto sai da fila e a resposta seguinte já lê o que ela disse (seção 3.20). Segurar e soltar a
+conversa continuam; soltar também pelo `soltar_conversa` do 12, sem mexer na missão.
+
 ### 3.19 Quem só pediu a resposta e pede para ser chamado depois (DEC-327)
 
 Quem chega pelo chat do site sem a caixa fica só para responder (DEC-312, trava 95). Se, na conversa, a própria pessoa
@@ -1235,6 +1241,42 @@ flowchart TD
 - **Quem não é só para responder** segue como antes: o "agora não" com a data (DEC-189) e a cadência de sempre.
 - **Mensagens do Jean:** nenhuma.
 
+### 3.20 O lead novo na hora, e o Jean sem trava (DEC-346)
+
+Decisão do Jean de 10/12/2026: a Maria trabalha sozinha, pelo roteiro testado e pelo conhecimento, e o que o Jean manda
+ela faz. Ficam só os limites que protegem o terceiro (quem saiu, a lista "não responder", nunca negar ser IA).
+
+```mermaid
+flowchart TD
+    A["O site manda a entrada<br/>(ficha iniciada, formulário, mini teste)"] --> B["O lead entra no CRM com o número<br/>e a vez abre ativa"]
+    B --> C["Um aviso só ao Jean:<br/>o do lead novo, com a vez"]
+    B --> D["O 93, de minuto em minuto, na janela,<br/>sem nada da pessoa na fila"]
+    D --> E["O 21 escreve a primeira, pelo que a pessoa fez"]
+    E --> F["A fila manda, em balões"]
+    F --> G{"A pessoa escreve no meio?"}
+    G -->|sim| H["O resto sai da fila;<br/>o 21 responde na hora e leva o que ficou"]
+    G -->|não| I["Os balões seguem"]
+    H --> J{"A conferência segura algo?"}
+    J -->|não| K["Sai, sem nada do Jean<br/>(o link do teste grátis, quando ela topa)"]
+    J -->|sim| L["Aviso ao Jean: para quem, o motivo e o texto,<br/>com o 'me responda pode'"]
+    L --> M["O 'pode' (ordem soltar_mensagem)<br/>ou o comando 12 solta: sai como está"]
+```
+
+| Passo | Entra | Sai | Lê | Grava |
+|---|---|---|---|---|
+| Abrir | a entrada do site (o 90) | a vez ativa, na hora | a pessoa na marca, a vez aberta | o contato e a origem; `ml.retomadas` ativa, `proximo_em` agora (`ml.abrir_retomada`) |
+| Avisar | o lead novo (o 93) | um aviso ao Jean, com a vez | a vez da pessoa, também a que já escreveu (72 horas) | a reserva do aviso (`ml.leads_para_avisar`, `ml.vez_do_lead`) |
+| Primeira | a vez ativa, passo 0 (o 93) | o 21 no modo "retomada" | a janela da missão e do contato, a fila da pessoa | o passo 1; o 2º e o 3º no 61 (`ml.chats_a_fazer`) |
+| Balões | a entrada no meio dos balões | o resto descartado (`respondeu_a_primeira`) | a hora em que o balão anterior saiu | o estado da parte (`ml.parte_pode_sair`, `ml.tirar_respostas_na_fila`) |
+| Retida | a conferência da fila (o 22) | o aviso com o motivo e o "pode" | o motivo e o texto | a ordem `soltar_mensagem`, uma por vez (`ml.aviso_da_retida`, `ml.esperar_o_pode`) |
+| Soltar | o "pode" (o 17) ou o 12 | a mensagem de volta à fila | a mensagem retida | `liberada_pelo_jean`; sai sem a conferência de venda (`ml.soltar_mensagem`) |
+
+- **O que não se solta pelo "pode":** a mensagem em que ela diria ser uma pessoa, o emoji e a conversa segurada (esta
+  volta pelo `soltar_conversa` do 12, sem pausar a missão).
+- **Nada em dobro:** a resposta nova tira a antiga e a correção que esperava; o material que ela prometeu e o recado do
+  Jean saem inteiros.
+- **Mensagens do Jean:** nenhuma para o lead chegar ao link do teste; quando algo é segurado, 1 (o "pode").
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |
@@ -1243,8 +1285,9 @@ flowchart TD
 | Responder à pergunta que ela não sabe | 2 ("libera a escalada N, e a resposta", e o "pode"; DEC-259) |
 | Responder à mensagem retida | 2 ("libera a escalada N, e o que dizer", e o "pode"); para deixar, nenhuma |
 | Desfazer a última resposta oficial | 2 ("desfaz a última" citando o aviso, e o "pode") |
-| Deixar sair a correção que ela segurou | 1 ("aprova o lote N"); para não sair, "recusa" ou nada (DEC-322) |
-| Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" e a aprovação (DEC-323) |
+| Deixar sair a correção que ela segurou | 1 (o "pode" no próprio aviso, DEC-346); para não sair, nada (DEC-322) |
+| Deixar sair uma mensagem retida | 1 (o "pode" no próprio aviso) ou o `soltar_mensagem` do 12 (DEC-346) |
+| Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" ou o `soltar_conversa` do 12, com a aprovação (DEC-323, DEC-346) |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
 | Ver como está tudo | 1 ("painel") |
 

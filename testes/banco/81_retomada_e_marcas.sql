@@ -59,8 +59,8 @@ BEGIN
   ASSERT (SELECT evento = 'ficha.iniciada' AND canal = 'ficha' AND pagina = '/ficha/' AND utm = 'busca' AND consentimento
           FROM ml.origens_do_contato WHERE contato_id = k), 'a origem';
   SELECT id INTO ret FROM ml.retomadas WHERE contato_id = k;
-  ASSERT (SELECT estado = 'esperando' AND gatilho = 'ficha.iniciada' AND comeca_em > now() + interval '29 minutes' FROM ml.retomadas WHERE id = ret), 'espera 30 minutos';
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'avisou antes dos 30 minutos';
+  -- O lead do site abre a conversa na hora (DEC-346): a vez já começa ativa, sem esperar 30 minutos.
+  ASSERT (SELECT estado = 'ativa' AND gatilho = 'ficha.iniciada' AND comeca_em <= now() AND proximo_em <= now() FROM ml.retomadas WHERE id = ret), 'não abriu na hora';
 
   -- 3. A mesma pessoa de novo (o formulário): a mesma pessoa, uma origem a mais, a mesma retomada (trava 73).
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000000103", "tipo": "formulario.enviado", "consentimento": {"whatsapp": false}}', 400, h);
@@ -70,14 +70,13 @@ BEGIN
   ASSERT (SELECT base_legal LIKE 'legítimo interesse%' FROM ml.origens_do_contato WHERE contato_id = k AND evento = 'formulario.enviado'), 'sem a caixa, legítimo interesse';
   ASSERT (SELECT count(*) FROM ml.retomadas WHERE contato_id = k) = 1, 'duas retomadas';
 
-  -- 4. O começo: o aviso ao Jean (o primeiro nome e o final do número, nunca o número) e, na janela, o 1º contato.
+  -- 4. O começo, na janela: o 1º contato, sem o aviso do começo (o único aviso ao Jean é o do lead novo, DEC-346).
   UPDATE ml.retomadas SET comeca_em = now() - interval '1 minute', proximo_em = now() - interval '1 minute' WHERE id = ret;
   UPDATE ml.missoes SET janela = NULL WHERE id = mp;
-  SELECT array_agg(f.acao ORDER BY f.acao) AS acoes, min(f.detalhe) AS det INTO x FROM ml.retomadas_a_fazer(5) f;
-  ASSERT x.acoes = ARRAY['aviso', 'contato'], 'o começo: ' || x.acoes::text;
-  ASSERT (x.det::jsonb)->>'nome' = 'Pessoa' AND (x.det::jsonb)->>'final' = '0981' AND (x.det::jsonb)->>'marca' = 'RXSync', 'o aviso: ' || x.det;
-  ASSERT position(tel in x.det) = 0, 'o número inteiro no aviso';
-  ASSERT (SELECT estado = 'ativa' AND passo = 1 AND avisada_em IS NOT NULL AND proximo_em > now() FROM ml.retomadas WHERE id = ret), 'o 1º contato contou';
+  -- A primeira vez do site sai pelo 93 (ml.chats_a_fazer), não pelo 61.
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5)), 'o 61 fez a primeira vez do site';
+  ASSERT (SELECT count(*) FROM ml.chats_a_fazer(5) c WHERE c.retomada_id = ret) = 1, 'o 1º contato não saiu pelo 93';
+  ASSERT (SELECT estado = 'ativa' AND passo = 1 AND proximo_em > now() FROM ml.retomadas WHERE id = ret), 'o 1º contato contou';
   -- As entradas do RXSync usam o manual de vendas, sem o de prospecção (a pessoa pediu o contato, DEC-276).
   INSERT INTO ml.manuais (papel, texto, commit_origem) SELECT 'vendas', 'MANUAL INVENTADO', repeat('a', 40) WHERE NOT EXISTS (SELECT 1 FROM ml.manuais WHERE papel = 'vendas');
   r := ml.contexto_da_retomada(ret);
@@ -87,7 +86,7 @@ BEGIN
   -- O texto vai à fila e sai pelas travas de sempre (o 22); vazio conta como feito.
   r := ml.gravar_retomada(ret, 'Oi, tudo bem? Vi que você começou a ficha da RXSync.');
   ASSERT (r->>'ok')::boolean AND (r->>'na_fila') IS NOT NULL, 'gravar: ' || r::text;
-  ASSERT ml.gravar_retomada(ret, 'de novo')->>'motivo' = 'nao_vale', 'duas na fila';
+  ASSERT ml.gravar_retomada(ret, 'de novo')->>'motivo' IN ('nao_vale', 'ja_saiu'), 'duas na fila';
   ASSERT (SELECT count(*) FROM ml.fila_para_enviar(5, '{}') f WHERE f.acao = 'enviar' AND f.contato_id = k) = 1, 'não saiu pelo 22';
   PERFORM ml.marcar_enviada((r->>'na_fila')::bigint, NULL, NULL);
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'contatado', 'o contato não ficou contatado';
@@ -183,10 +182,14 @@ BEGIN
   UPDATE ml.retomadas SET comeca_em = now() - interval '1 minute', proximo_em = now() - interval '1 minute';
   -- O teste roda a qualquer hora: as missões sem a janela do dia (DEC-263).
   UPDATE ml.missoes SET janela = NULL;
-  SELECT count(*) FILTER (WHERE f.acao = 'contato') AS c, count(*) FILTER (WHERE f.acao = 'aviso' AND (f.detalhe::jsonb)->>'espera' = 'true') AS a
-  INTO x FROM ml.retomadas_a_fazer(5) f;
-  -- Só a vez da AVX: a do RXSync não abriu (o lead está na missão do Jean, DEC-315).
-  ASSERT x.c = 0 AND x.a = 1, 'a da AVX não espera: ' || x.c || ' ' || x.a;
+  -- A vez do site abre ativa (DEC-346) e sai pelo 93; a da AVX espera o número ficar livre (o contato inativo), e a do
+  -- RXSync não abriu (o lead está na missão do Jean, DEC-315).
+  SELECT count(*) FILTER (WHERE f.acao = 'contato') AS c INTO x FROM ml.retomadas_a_fazer(5) f;
+  ASSERT x.c = 0, 'saiu uma vez pelo 61: ' || x.c;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.chats_a_fazer(5)), 'a da AVX não espera';
+  ASSERT (SELECT count(*) FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id WHERE k.numero_hmac = h2) = 1
+    AND (SELECT r.estado FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id WHERE k.numero_hmac = h2 AND k.marca = 'avx') = 'ativa',
+    'a vez da AVX não ficou aberta';
 
   -- 8. O histórico da secretária só da marca dela (trava 82).
   INSERT INTO ml.missoes (papel, estado, objetivo, publico, em_nome_de, aprovar_antes)
