@@ -1,7 +1,8 @@
 -- Teste: a mesma pessoa com outro número (sql/146, DEC-356). Dados inventados.
--- A cliente que refaz o cadastro do site com outro número entra no contato que já existe (pelo e-mail com o nome, ou
--- pelo nome com a empresa, que não junta mais: só o e-mail com o nome), e a pessoa do CRM segue o número novo, sem contato novo: o número do contato passa a ser o novo e o histórico fica. O nome de uma palavra só, o
--- nome e a empresa de duas pessoas diferentes e quem saiu não juntam.
+-- A cliente que refaz o cadastro do site com outro número entra no contato que já existe só pelo e-mail com o mesmo
+-- nome (decisão do Jean, 10/12), e a pessoa do CRM segue o número novo, sem contato novo: o número do contato passa a
+-- ser o novo e o histórico fica. O e-mail com outro nome, o nome de uma palavra só (também com o mesmo e-mail), o nome
+-- com a empresa sem o e-mail, outra marca, quem saiu e a lista do Jean não juntam.
 BEGIN;
 DO $t$
 DECLARE
@@ -36,6 +37,11 @@ BEGIN
   -- 2a. O mesmo e-mail com outro nome (o e-mail da recepção, de outra pessoa): não junta.
   ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Outra Recepcionista',
            'email', 'cliente.inventada@exemplo.com.br')), h[2]) IS NULL, 'o e-mail sozinho juntou outra pessoa';
+  -- 2b. O mesmo e-mail com um nome de uma palavra só: não junta (DEC-356).
+  UPDATE ml.contatos SET nome = 'Cliente' WHERE id = k;
+  ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Cliente',
+           'email', 'cliente.inventada@exemplo.com.br')), h[2]) IS NULL, 'o nome de uma palavra juntou pelo e-mail';
+  UPDATE ml.contatos SET nome = 'Cliente Inventada Sá' WHERE id = k;
   -- 2. O mesmo e-mail e o mesmo nome com outro número: o mesmo contato, com o número novo e o histórico.
   r := ml.api_receber_evento(chave_rx, base || jsonb_build_object('evento_id', '6a7e1c2a-9d1f-4c55-8c1e-000000145002',
          'pessoa', jsonb_build_object('nome', 'Cliente Inventada Sá', 'telefone', tel[2], 'email', 'cliente.inventada@exemplo.com.br')), 400, h[2]);

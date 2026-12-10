@@ -45,15 +45,12 @@ AS $fn$
 DECLARE
   v_email text := ml.email_do_evento(p_corpo);
   v_nome  text := ml.nome_para_juntar(p_corpo->'pessoa'->>'nome');
-  v_emp   text := ml.nome_para_juntar(CASE WHEN jsonb_typeof(p_corpo->'empresa') = 'object' THEN p_corpo->'empresa'->>'nome' END);
   v_ids   bigint[];
 BEGIN
-  -- O nome sozinho não basta: precisa de duas palavras ou mais e da empresa.
-  IF v_nome IS NOT NULL AND (v_nome !~ ' ' OR v_emp IS NULL) THEN v_nome := NULL; END IF;
-  IF v_email IS NULL AND v_nome IS NULL THEN RETURN NULL; END IF;
-  IF ml.nome_para_juntar(p_corpo->'pessoa'->>'nome') IS NULL THEN RETURN NULL; END IF;
+  -- Só o e-mail com o mesmo nome junta (decisão do Jean, 10/12), e o nome precisa de duas palavras ou mais.
+  IF v_email IS NULL OR v_nome IS NULL OR v_nome !~ ' ' THEN RETURN NULL; END IF;
   -- Os contatos de uma conversa aberta da marca (como a busca pelo número da ml.api_evento_da_pessoa), com outro número.
-  SELECT array_agg(x.id ORDER BY (v_email IS NOT NULL AND x.email = v_email) DESC, (mi.estado = 'em_andamento') DESC, x.ativo DESC, x.id DESC)
+  SELECT array_agg(x.id ORDER BY (mi.estado = 'em_andamento') DESC, x.ativo DESC, x.id DESC)
   INTO v_ids
   FROM ml.contatos x JOIN ml.missoes mi ON mi.id = x.missao_id
   WHERE (x.marca = p_marca OR mi.negocio = p_marca OR x.negocio_interesse = p_marca)
@@ -62,7 +59,7 @@ BEGIN
     AND (mi.estado = 'em_andamento' OR (NOT mi.permanente AND mi.estado IN ('aguardando', 'pausada', 'parecer_pronto')))
     -- O e-mail sozinho não basta (o e-mail da recepção é de várias pessoas): só o e-mail com o mesmo nome.
     -- Decisão do Jean (10/12): só o e-mail com o mesmo nome junta; o nome com a empresa, sem o e-mail, não junta.
-    AND (v_email IS NOT NULL AND x.email = v_email AND ml.nome_para_juntar(x.nome) = ml.nome_para_juntar(p_corpo->'pessoa'->>'nome'))
+    AND x.email = v_email AND ml.nome_para_juntar(x.nome) = v_nome
     -- O número antigo que pediu para sair, que está na lista do Jean ou que foi esquecido nunca junta (trava 1).
     AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = x.numero_hmac)
     AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n2 WHERE n2.numero_hmac = x.numero_hmac)

@@ -319,7 +319,7 @@ conversa que já existe e passa ao papel 2 ou 3, sem vez nova: a conversa da mis
 procura numa conversa aberta da marca o mesmo e-mail com o mesmo nome (sem diferença de maiúscula, acento e
 pontuação); achou uma pessoa só, o número novo passa a ser o do contato que
 já existe (o LID antigo sai, e a pessoa do CRM segue o número novo), sem contato novo, e a conversa segue com o
-histórico de antes. O e-mail sozinho, o nome com a empresa sem o
+histórico de antes. O e-mail sozinho, o nome de uma palavra só, o nome com a empresa sem o
 e-mail (decisão do Jean: o nome e a empresa podem ser públicos), quem saiu, quem está nos "Números que ela não responde" e quem foi esquecido nunca juntam.
 O e-mail e o nome da empresa ficam no contato nas duas marcas, e saem no esquecer e no apagar.
 
@@ -327,7 +327,7 @@ O e-mail e o nome da empresa ficam no contato nas duas marcas, e saem no esquece
 flowchart TD
   A[o evento do site com um número novo] --> B{o contato pelo número, ou conversa nos últimos 7 dias?}
   B -- sim --> C[como antes]
-  B -- não --> D{"o mesmo e-mail e nome, ou o mesmo nome e empresa, numa conversa aberta da marca, uma pessoa só?"}
+  B -- não --> D{"o mesmo e-mail e o mesmo nome (duas palavras ou mais), numa conversa aberta da marca, uma pessoa só?"}
   D -- sim --> E[(o número novo entra no contato que existe: mesmo histórico)]
   D -- não --> F[(contato novo, como antes)]
   E --> G[segue: a origem, a vez, a resposta com a conversa inteira]
