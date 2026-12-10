@@ -1,4 +1,4 @@
--- Teste: o teto de R$ 15 por dia e a transcrição do áudio no teto (sql/068; DEC-238, DEC-239, trava 62). O teto do dia
+-- Teste: o teto do dia (R$ 15 na DEC-238; R$ 40 desde a DEC-343) e a transcrição do áudio no teto (sql/068; DEC-238, DEC-239, trava 62). O teto do dia
 -- vale desde já; cada áudio transcrito entra no diário com os segundos e o custo pelo preço por minuto, sem custo quando
 -- a transcrição falha; e esse custo conta no teto. Dados inventados.
 BEGIN;
@@ -7,7 +7,7 @@ DECLARE
   r jsonb; m bigint; k bigint; d ml.diario; c jsonb; v_cambio numeric;
   h1 text := encode(sha256('c71a'::bytea), 'hex');
 BEGIN
-  ASSERT (SELECT teto_dia_reais FROM ml.verba WHERE id) = 15, 'o teto do dia não é R$ 15';
+  ASSERT (SELECT teto_dia_reais FROM ml.verba WHERE id) = 40, 'o teto do dia não é R$ 40 (DEC-343)';
   ASSERT (SELECT (precos -> 'gpt-transcribe' ->> 'minuto')::numeric FROM ml.ia_config WHERE id) = 0.0045, 'o preço do áudio';
   v_cambio := (SELECT cambio FROM ml.verba WHERE id);
 

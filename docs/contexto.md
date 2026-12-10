@@ -79,7 +79,7 @@ como via de escrita). O que muda:
   (quando acabam, nada é cobrado); a **OpenAI transcreve o áudio e é a reserva** quando os créditos do mês acabam, até
   eles voltarem (DEC-055, DEC-056, DEC-069). **Na empresa de agentes** (DEC-205, DEC-206, construída): cada papel fica
   na Anthropic ou na OpenAI pela tabela de modelos, a troca só vale depois de o papel passar no próprio conjunto de
-  testes, e o teto é de R$ 150 por mês.
+  testes, e o teto é de R$ 600 por mês (R$ 40 por dia, DEC-343).
 - **A empresa de agentes** (DEC-204 a DEC-220, [`docs/fluxo/empresa.md`](fluxo/empresa.md)), construída pela ordem
   da seção 11 de lá: o Jean é o conselho e fala só com a Maria, no Projeto; a Diretora, a Supervisora, a Pesquisadora,
   a Revisora e a Analista só entregam dados, planos e vereditos, e **só a Maria fala com fora**. Cada papel se define

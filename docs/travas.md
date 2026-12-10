@@ -395,7 +395,7 @@ desliga o workflow perigoso.
 
 **27. Limites e alertas** (DEC-045, DEC-055; ajustada pela DEC-205). **Na empresa de agentes** (construída, DEC-231,
 DEC-232 e DEC-244): cada papel fica na Anthropic ou na OpenAI pela tabela de modelos (trava 63), e o teto de R$ 600 por
-mês e o de R$ 15 por dia cortam antes dos créditos (trava 62, DEC-238); o que segue continua valendo dentro disso. **O custo:** a API do Claude roda pelos créditos mensais do plano Max
+mês e o de R$ 40 por dia cortam antes dos créditos (trava 62, DEC-238); o que segue continua valendo dentro disso. **O custo:** a API do Claude roda pelos créditos mensais do plano Max
 do Jean, numa organização do Claude Console **sem forma de pagamento**: quando os créditos acabam, as chamadas param
 e nada é cobrado (a construção confere no Console e escreve aqui). **A reserva** (DEC-069): quando os créditos acabam
 (o erro de cobrança da API; o 429 e o 529 não contam), o n8n marca a reserva no `ml.estado_geral`, refaz a mesma
