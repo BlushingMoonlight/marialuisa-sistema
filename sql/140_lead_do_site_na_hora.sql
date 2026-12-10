@@ -5,9 +5,9 @@
 --   ml.perguntas_do_dia) e o CRM (o gatilho na ml.origens_do_contato).
 -- Pode rodar de novo: sim. CREATE OR REPLACE e DROP TRIGGER IF EXISTS.
 -- O que é (DEC-350 a DEC-352, trava 109; decisão do Jean de 10/12/2026: a Maria é autônoma):
---   - ml.abrir_retomada (sobre a do sql/114): o pedido de demonstração, o mini teste e a ficha da AVX abrem a vez já
---     ativa, na hora, sem o aviso do começo (o lead novo já avisou: um aviso só); o cadastro que parou no meio (a
---     ficha.iniciada) abre a vez 2 horas depois, também sem aviso do começo.
+--   - ml.abrir_retomada (sobre a do sql/114): o pedido de demonstração, o mini teste e a ficha da AVX começam a vez na
+--     hora, com o 1º contato junto (antes, 1 hora depois); o cadastro que parou no meio (a ficha.iniciada), 2 horas
+--     depois (antes, 30 minutos e mais 1 hora). A vez vai no aviso do lead novo e o começo não avisa de novo (DEC-285).
 --   - ml.vezes_do_caso (sobre a do sql/124): o cadastro parado, uma vez só, com ou sem o rxsync.retomada; nada mais sem
 --     resposta (DEC-351).
 --   - ml.lead_do_site_no_crm e o gatilho dela: a pessoa que chega por uma entrada do site (o chat, o formulário, o
@@ -65,30 +65,21 @@ BEGIN
     AND x.esquecido_em IS NULL AND x.apagado_em IS NULL AND mi.estado = 'em_andamento'
   ORDER BY r.id LIMIT 1;
   IF v_id IS NOT NULL THEN RETURN v_id; END IF;
-  -- As entradas do site (DEC-350): o lead novo já avisou o Jean, então a vez abre já ativa, sem o aviso do começo (um
-  -- aviso só). O pedido de demonstração, o mini teste e a ficha da AVX: a conversa abre na hora (na janela). O cadastro
-  -- que parou no meio (a ficha.iniciada): 2 horas depois, uma vez só (DEC-351). As boas-vindas: 10 minutos depois da
-  -- ficha concluída, como antes, com o aviso do começo.
-  IF p_gatilho IN ('ficha.iniciada', 'formulario.enviado', 'mini_teste.concluido') THEN
-    v_comeca := v_em + CASE WHEN p_gatilho = 'ficha.iniciada' THEN interval '2 hours' ELSE interval '0' END;
-    -- Ativa já: o aviso do começo (a ml.retomadas_a_fazer, só na vez que espera) não sai; a avisada_em fica vazia
-    -- para a vez ir no aviso do lead novo, que diz quando ela escreve (a ml.vez_do_lead, DEC-285).
-    INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado)
-    VALUES (k.id, k.marca, p_gatilho, v_em, v_comeca, v_comeca, 'ativa')
-    ON CONFLICT DO NOTHING
-    RETURNING id INTO v_id;
-    RETURN v_id;
-  END IF;
-  v_comeca := v_em;
+  -- As entradas do site (DEC-350): a vez começa na hora (o pedido de demonstração, o mini teste, a ficha da AVX), e o
+  -- 1º contato sai junto, na janela, sem a hora de espera de antes; o cadastro que parou no meio (a ficha.iniciada), 2
+  -- horas depois, uma vez só (DEC-351). Um aviso só ao Jean: a vez vai no aviso do lead novo (a ml.vez_do_lead), e o
+  -- aviso do começo dela não sai (a ml.vez_no_aviso_do_lead, DEC-285); ele só sai quando o aviso do lead não a levou
+  -- (o lead que desistiu, o resumo do teto). As boas-vindas: 10 minutos depois da ficha concluída, como antes.
+  v_comeca := v_em + CASE WHEN p_gatilho = 'ficha.iniciada' THEN interval '2 hours' ELSE interval '0' END;
   INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em)
   VALUES (k.id, k.marca, p_gatilho, v_em, v_comeca,
-          v_comeca + CASE WHEN p_gatilho = 'ficha.concluida' THEN interval '10 minutes' ELSE interval '1 hour' END)
+          v_comeca + CASE WHEN p_gatilho = 'ficha.concluida' THEN interval '10 minutes' ELSE interval '0' END)
   ON CONFLICT DO NOTHING
   RETURNING id INTO v_id;
   RETURN v_id;
 END
 $fn$;
-COMMENT ON FUNCTION ml.abrir_retomada(bigint, text, timestamptz) IS 'O 93: abre a vez do contato pelo evento do site (seção 7.6, trava 75, DEC-260); a que já está aberta para a mesma pessoa na marca vale (DEC-285); nunca um caso de clínica (DEC-266); as boas-vindas do RXSync em 10 minutos, uma vez por pessoa (DEC-276); o chat do site já, ativo (DEC-284); o pedido de demonstração, o mini teste e a ficha da AVX já, ativos, sem o aviso do começo, porque o lead novo avisou (DEC-350); o cadastro parado 2 horas depois, uma vez só (DEC-351); nada para o evento com mais de 72 horas nem para quem já conversa com ela na marca (DEC-315, trava 97).';
+COMMENT ON FUNCTION ml.abrir_retomada(bigint, text, timestamptz) IS 'O 93: abre a vez do contato pelo evento do site (seção 7.6, trava 75, DEC-260); a que já está aberta para a mesma pessoa na marca vale (DEC-285); nunca um caso de clínica (DEC-266); as boas-vindas do RXSync em 10 minutos, uma vez por pessoa (DEC-276); o chat do site já, ativo (DEC-284); o pedido de demonstração, o mini teste e a ficha da AVX na hora, e a vez vai no aviso do lead novo (DEC-350); o cadastro parado 2 horas depois, uma vez só (DEC-351); nada para o evento com mais de 72 horas nem para quem já conversa com ela na marca (DEC-315, trava 97).';
 REVOKE ALL ON FUNCTION ml.abrir_retomada(bigint, text, timestamptz) FROM PUBLIC;
 
 -- ---------- 2. O cadastro parado: uma vez só (sobre a do sql/124) ----------

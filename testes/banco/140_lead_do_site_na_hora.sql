@@ -60,7 +60,7 @@ BEGIN
   ASSERT r->>'codigo' = '202', 'o evento da demonstração: ' || r::text;
   PERFORM ml.api_trabalhar_eventos();
   SELECT id INTO k2 FROM ml.contatos WHERE numero_hmac = h2 AND marca = 'rxsync';
-  ASSERT (SELECT estado = 'ativa' AND proximo_em <= now() FROM ml.retomadas WHERE contato_id = k2),
+  ASSERT (SELECT comeca_em <= now() AND proximo_em <= now() FROM ml.retomadas WHERE contato_id = k2),
          'a demonstração não abriu na hora';
   l := ml.leads_para_avisar();
   ASSERT jsonb_array_length(l) = 1 AND (l->0->>'detalhe')::jsonb->'vez'->>'gatilho' = 'formulario.enviado', 'o aviso do lead sem a vez: ' || l::text;
@@ -72,7 +72,8 @@ BEGIN
   END LOOP;
   ASSERT n = 1, 'a vez da demonstração não saiu na hora';
 
-  -- 4. O cadastro que parou no meio: a vez espera 2 horas, uma vez só, sem aviso do começo.
+  -- 4. O cadastro que parou no meio: a vez espera 2 horas e escreve uma vez só; o aviso do lead leva a vez, e o
+  -- começo dela não avisa de novo.
   ev := jsonb_build_object('versao', 1, 'evento_id', '7a7e1c2a-9d1f-4c55-8c1e-000000140003', 'tipo', 'ficha.iniciada',
           'ocorrido_em', agora, 'ref_externa', 'CLI-140', 'pessoa', jsonb_build_object('nome', 'Pessoa Inventada do Cadastro', 'telefone', tel3),
           'origem', jsonb_build_object('canal', 'ficha', 'pagina', '/contratar.html'),
@@ -85,11 +86,20 @@ BEGIN
   ASSERT ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 1, 'o cadastro parado escreve mais de uma vez';
   ASSERT (SELECT proximo_em BETWEEN now() + interval '119 minutes' AND now() + interval '121 minutes' FROM ml.retomadas WHERE id = v),
          'o cadastro parado não espera 2 horas';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k3), 'o cadastro parado saiu antes de 2 horas, ou avisou de novo';
+  l := ml.leads_para_avisar();
+  ASSERT jsonb_array_length(l) = 1 AND (l->0->>'detalhe')::jsonb->'vez'->>'gatilho' = 'ficha.iniciada'
+         AND ((l->0->>'detalhe')::jsonb->'vez'->>'vezes')::int = 1, 'o aviso do cadastro parado sem a vez: ' || l::text;
+  PERFORM ml.leads_avisados(jsonb_build_array(l->0->>'lead_id'));
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k3), 'o cadastro parado saiu antes de 2 horas';
   -- Passadas as 2 horas: sai uma vez, e a vez acaba (nada mais sem resposta).
   UPDATE ml.retomadas SET evento_em = evento_em - interval '2 hours', comeca_em = comeca_em - interval '2 hours',
     proximo_em = proximo_em - interval '2 hours' WHERE id = v;
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k3 AND f.acao = 'contato') = 1, 'o cadastro parado não saiu em 2 horas';
+  n := 0;
+  FOR x IN SELECT * FROM ml.retomadas_a_fazer(5) LOOP
+    ASSERT NOT (x.acao = 'aviso' AND x.contato_id = k3), 'o cadastro parado mandou um segundo aviso';
+    IF x.acao = 'contato' AND x.contato_id = k3 THEN n := n + 1; END IF;
+  END LOOP;
+  ASSERT n = 1, 'o cadastro parado não saiu em 2 horas';
   ASSERT (SELECT estado = 'fim' FROM ml.retomadas WHERE id = v), 'o cadastro parado vai escrever de novo';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k3), 'o cadastro parado saiu duas vezes';
 
