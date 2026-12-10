@@ -27,7 +27,8 @@ gasto, não a escolha do modelo).
 - **O que muda:** quando o 20 pede a transcrição, o contato fica marcado (`contatos.audio_chegou_em`). Enquanto a marca
   existe (até 3 minutos), a `ml.quem_responde` não deixa a execução do texto responder e deixa a mensagem sem a resposta
   da IA. Quando a linha do áudio entra (transcrito ou com a marca do que não deu para ouvir), a marca sai, e a execução
-  do áudio responde aos dois, lendo a conversa inteira. Se o áudio nunca entrar, o 05 responde ao texto.
+  do áudio responde aos dois, lendo a conversa inteira. Se o áudio nunca entrar, o 05 responde ao texto, na rodada
+  seguinte dele (até 1 hora).
 - **Onde:** o `sql/147` (a `ml.receber_e_atender`, o gatilho `audio_entrou`, a `ml.quem_responde`); nada muda nos
   workflows. Teste: `testes/banco/147`.
 
@@ -38,15 +39,20 @@ número e virou uma pessoa nova, sem o histórico. **Completa a DEC-260 e a DEC-
 
 - **Antes:** a mesma pessoa era só o mesmo número (o HMAC) dentro da marca.
 - **Agora:** sem o contato pelo número e sem conversa dos últimos 7 dias, o 93 procura numa conversa aberta da marca o
-  mesmo e-mail, ou o mesmo nome (de duas palavras ou mais, sem diferença de maiúscula, acento e pontuação) com a mesma
-  empresa. Achando uma pessoa só, o número novo passa a ser o do contato que já existe (o LID antigo sai), sem contato
-  novo nem conversa nova, e a conversa segue com o histórico de antes. A origem nova entra no mesmo contato.
-- **Nunca junta:** dois contatos diferentes com o mesmo nome e empresa, o nome de uma palavra só, outra marca, quem
+  mesmo e-mail com o mesmo nome, ou o mesmo nome (de duas palavras ou mais, sem diferença de maiúscula, acento e
+  pontuação) com a mesma empresa. Achando uma pessoa só, o número novo passa a ser o do contato que já existe (o LID
+  antigo sai), sem contato novo nem conversa nova, e a conversa segue com o histórico de antes. A origem nova entra no
+  mesmo contato, e a pessoa do CRM segue o número novo (o "esquecer" e o "pare" a levam junto).
+- **Nunca junta:** o e-mail sozinho (o e-mail da recepção é de várias pessoas), dois contatos diferentes com o mesmo
+  nome e empresa, o nome de uma palavra só, outra marca, quem
   saiu, quem está nos "Números que ela não responde" e quem foi esquecido (o número antigo). Aí segue como antes.
 - **Os dados:** o e-mail do site passa a ficar no contato também no RXSync (antes, só na AVX), e o nome da empresa
   (`contatos.empresa_site`), arrumado para comparar. Os dois saem no esquecer e no apagar.
+- **Risco aceito, a confirmar pelo Jean (Q no PR):** o nome e a empresa podem ser públicos; quem souber os dois e
+  preencher o site com outro número recebe a conversa com o histórico. A alternativa é não juntar sozinha e avisar o
+  Jean ("parece a mesma pessoa, juntar?").
 - **Onde:** o `sql/146` (a `ml.mesma_pessoa_outro_numero`, a `ml.api_evento_da_pessoa`); `docs/fluxo/negocios.md`.
-  Teste: `testes/banco/145`.
+  Teste: `testes/banco/146`.
 
 ## DEC-355 — A prospecção sai no máximo uma a frio por minuto
 
@@ -58,7 +64,8 @@ a DEC-344** (trava 30).
   o 22 de 20 em 20 segundos, o 0 deixava sair até 3 a frio por minuto.
 - **A que está saindo:** conta no intervalo e no limite do dia por 5 minutos (eram 2), para a abertura numa rodada lenta
   do 22 não deixar outra passar.
-- **Onde:** o `sql/145`; `docs/fluxo/prospeccao.md`. Teste: `testes/banco/146`; os testes que usavam o intervalo 0
+- **Fica de fora:** a missão sem nenhum ritmo (`ritmo_prospeccao` vazio), como antes; o Projeto sempre manda o ritmo.
+- **Onde:** o `sql/145`; `docs/fluxo/prospeccao.md`. Teste: `testes/banco/145`; os testes que usavam o intervalo 0
   passaram a usar 1.
 
 ## DEC-345 — A Maria responde sozinha, pelo roteiro testado e pelo conhecimento

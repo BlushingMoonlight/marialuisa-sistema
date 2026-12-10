@@ -6,11 +6,12 @@
 --   (sai no esquecer e no apagar, com o e-mail, pelo gatilho contato_sem_email);
 -- - ml.nome_para_juntar (nova): o nome arrumado para comparar (minúsculas, sem acento, sem pontuação, um espaço);
 -- - ml.mesma_pessoa_outro_numero (nova): sem o mesmo número, o contato de uma conversa aberta da marca com o mesmo
---   e-mail, ou com o mesmo nome (de duas palavras ou mais) e a mesma empresa; só quando a resposta é uma só (dois
+--   e-mail e o mesmo nome, ou com o mesmo nome (de duas palavras ou mais) e a mesma empresa (o e-mail sozinho não basta); só quando a resposta é uma só (dois
 --   contatos diferentes pelo nome e empresa: não junta); quem saiu, está na lista do Jean ou foi esquecido nunca junta;
 -- - ml.api_evento_da_pessoa (sobre a do sql/124): o mesmo texto; sem o contato pelo número e sem conversa dos últimos 7
 --   dias, chama a de cima e, achando, troca o número do contato pelo novo (o LID antigo sai), sem contato novo; e grava
---   o e-mail nas duas marcas (antes, só na AVX) e o nome da empresa;
+--   o e-mail nas duas marcas (antes, só na AVX) e o nome da empresa; a pessoa do CRM passa ao número novo, para o
+--   "esquecer" e o "pare" a levarem junto;
 -- - ml.contato_sem_email (sobre a do sql/124): a empresa_site sai junto com o e-mail.
 -- Quem usa: o 93 (a ml.api_evento_da_pessoa).
 -- Apaga dado: não.
@@ -50,6 +51,7 @@ BEGIN
   -- O nome sozinho não basta: precisa de duas palavras ou mais e da empresa.
   IF v_nome IS NOT NULL AND (v_nome !~ ' ' OR v_emp IS NULL) THEN v_nome := NULL; END IF;
   IF v_email IS NULL AND v_nome IS NULL THEN RETURN NULL; END IF;
+  IF ml.nome_para_juntar(p_corpo->'pessoa'->>'nome') IS NULL THEN RETURN NULL; END IF;
   -- Os contatos de uma conversa aberta da marca (como a busca pelo número da ml.api_evento_da_pessoa), com outro número.
   SELECT array_agg(x.id ORDER BY (v_email IS NOT NULL AND x.email = v_email) DESC, (mi.estado = 'em_andamento') DESC, x.ativo DESC, x.id DESC)
   INTO v_ids
@@ -58,20 +60,21 @@ BEGIN
     AND x.numero_hmac IS DISTINCT FROM p_tel_hmac AND x.numero IS NOT NULL
     AND x.esquecido_em IS NULL AND x.apagado_em IS NULL AND x.estado <> 'saiu'
     AND (mi.estado = 'em_andamento' OR (NOT mi.permanente AND mi.estado IN ('aguardando', 'pausada', 'parecer_pronto')))
-    AND ((v_email IS NOT NULL AND x.email = v_email)
+    -- O e-mail sozinho não basta (o e-mail da recepção é de várias pessoas): o e-mail com o mesmo nome, ou o nome com a
+    -- mesma empresa.
+    AND ((v_email IS NOT NULL AND x.email = v_email AND ml.nome_para_juntar(x.nome) = ml.nome_para_juntar(p_corpo->'pessoa'->>'nome'))
          OR (v_nome IS NOT NULL AND ml.nome_para_juntar(x.nome) = v_nome AND x.empresa_site = v_emp))
     -- O número antigo que pediu para sair, que está na lista do Jean ou que foi esquecido nunca junta (trava 1).
     AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = x.numero_hmac)
     AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n2 WHERE n2.numero_hmac = x.numero_hmac)
     AND NOT EXISTS (SELECT 1 FROM ml.esquecidos q WHERE q.numero_hmac = x.numero_hmac AND q.marca IN ('todas', p_marca));
   IF v_ids IS NULL THEN RETURN NULL; END IF;
-  -- Pelo e-mail, o primeiro; só pelo nome e empresa, só quando a pessoa achada é uma só (o mesmo número antigo).
-  IF v_email IS NOT NULL AND EXISTS (SELECT 1 FROM ml.contatos x WHERE x.id = v_ids[1] AND x.email = v_email) THEN RETURN v_ids[1]; END IF;
+  -- Só quando a pessoa achada é uma só (o mesmo número antigo).
   IF (SELECT count(DISTINCT x.numero_hmac) FROM ml.contatos x WHERE x.id = ANY (v_ids)) > 1 THEN RETURN NULL; END IF;
   RETURN v_ids[1];
 END
 $fn$;
-COMMENT ON FUNCTION ml.mesma_pessoa_outro_numero(text, jsonb, text) IS 'Workflow 93: a mesma pessoa que voltou ao site com outro número: o contato de uma conversa aberta da marca com o mesmo e-mail, ou com o mesmo nome (duas palavras ou mais) e a mesma empresa, só quando é um só; nunca quem saiu, está na lista do Jean ou foi esquecido (DEC-356).';
+COMMENT ON FUNCTION ml.mesma_pessoa_outro_numero(text, jsonb, text) IS 'Workflow 93: a mesma pessoa que voltou ao site com outro número: o contato de uma conversa aberta da marca com o mesmo e-mail e o mesmo nome, ou com o mesmo nome (duas palavras ou mais) e a mesma empresa, só quando é um só; nunca quem saiu, está na lista do Jean ou foi esquecido (DEC-356).';
 REVOKE ALL ON FUNCTION ml.mesma_pessoa_outro_numero(text, jsonb, text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.contato_sem_email()
@@ -99,7 +102,7 @@ AS $fn$
 DECLARE
   k ml.contatos; v_missao bigint; v_papel smallint; v_tel text; v_num text; v_nome text; v_cons boolean; v_versao text;
   v_base text; v_marca_nome text; v_pedido boolean; n integer; v_utm text; v_quando timestamptz; v_retomada bigint;
-  v_ja boolean := false; v_achou boolean; v_outro bigint;
+  v_ja boolean := false; v_achou boolean; v_outro bigint; v_antigo text; v_pessoa bigint;
 BEGIN
   IF e.marca NOT IN ('rxsync', 'avx') THEN RETURN 'sem_trabalho_construido'; END IF;
   v_marca_nome := (SELECT m.nome FROM ml.marcas m WHERE m.marca = e.marca);
@@ -183,9 +186,25 @@ BEGIN
   IF NOT v_achou AND NOT v_ja THEN
     v_outro := ml.mesma_pessoa_outro_numero(e.marca, e.corpo, e.telefone_hmac);
     IF v_outro IS NOT NULL THEN
+      SELECT x.numero_hmac, x.pessoa_id INTO v_antigo, v_pessoa FROM ml.contatos x WHERE x.id = v_outro;
       UPDATE ml.contatos SET numero = v_num, numero_hmac = e.telefone_hmac, lid_hmac = NULL,
         ativo = ativo AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = e.telefone_hmac AND x.ativo AND x.id <> v_outro)
       WHERE id = v_outro RETURNING * INTO k;
+      -- A pessoa do CRM segue o número novo (o padrão da importação do sql/124): o "esquecer" e o "pare", que acham a
+      -- pessoa pelo número do contato, levam a ficha dela junto.
+      IF EXISTS (SELECT 1 FROM ml.pessoas p WHERE p.numero_hmac = e.telefone_hmac) THEN
+        UPDATE ml.contatos SET pessoa_id = (SELECT p.id FROM ml.pessoas p WHERE p.numero_hmac = e.telefone_hmac) WHERE id = k.id;
+        DELETE FROM ml.pessoas p WHERE p.numero_hmac = v_antigo AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.pessoa_id = p.id);
+      ELSIF v_pessoa IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.pessoa_id = v_pessoa AND x.id <> k.id) THEN
+        UPDATE ml.pessoas SET numero_hmac = e.telefone_hmac, lid_hmac = NULL WHERE id = v_pessoa;
+      ELSIF v_pessoa IS NOT NULL THEN
+        -- O número antigo segue noutro contato (outra marca): a pessoa antiga fica com ele, e este ganha uma do número novo.
+        INSERT INTO ml.pessoas (numero_hmac, nome, tipo, origem, origem_detalhe, base_legal)
+        SELECT e.telefone_hmac, p.nome, p.tipo, p.origem, p.origem_detalhe, p.base_legal FROM ml.pessoas p WHERE p.id = v_pessoa
+        RETURNING id INTO v_pessoa;
+        UPDATE ml.contatos SET pessoa_id = v_pessoa WHERE id = k.id;
+      END IF;
+      SELECT * INTO k FROM ml.contatos WHERE id = k.id;
       v_achou := true;
     END IF;
   END IF;

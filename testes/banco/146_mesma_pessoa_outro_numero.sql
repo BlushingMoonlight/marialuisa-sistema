@@ -1,6 +1,6 @@
 -- Teste: a mesma pessoa com outro número (sql/146, DEC-356). Dados inventados.
--- A cliente que refaz o cadastro do site com outro número entra no contato que já existe (pelo e-mail, ou pelo nome com
--- a empresa), sem contato novo: o número do contato passa a ser o novo e o histórico fica. O nome de uma palavra só, o
+-- A cliente que refaz o cadastro do site com outro número entra no contato que já existe (pelo e-mail com o nome, ou
+-- pelo nome com a empresa), e a pessoa do CRM segue o número novo, sem contato novo: o número do contato passa a ser o novo e o histórico fica. O nome de uma palavra só, o
 -- nome e a empresa de duas pessoas diferentes e quem saiu não juntam.
 BEGIN;
 DO $t$
@@ -33,9 +33,12 @@ BEGIN
   VALUES (k, h[1], 'saida', 'Uma mensagem inventada de antes.', 'enviada', now() - interval '10 days', now() - interval '10 days'),
          (k, h[1], 'entrada', 'Uma resposta inventada de antes.', 'recebida', NULL, now() - interval '10 days');
 
-  -- 2. O mesmo e-mail com outro número: o mesmo contato, com o número novo e o histórico.
+  -- 2a. O mesmo e-mail com outro nome (o e-mail da recepção, de outra pessoa): não junta.
+  ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Outra Recepcionista',
+           'email', 'cliente.inventada@exemplo.com.br')), h[2]) IS NULL, 'o e-mail sozinho juntou outra pessoa';
+  -- 2. O mesmo e-mail e o mesmo nome com outro número: o mesmo contato, com o número novo e o histórico.
   r := ml.api_receber_evento(chave_rx, base || jsonb_build_object('evento_id', '6a7e1c2a-9d1f-4c55-8c1e-000000145002',
-         'pessoa', jsonb_build_object('nome', 'Cliente I. Sá', 'telefone', tel[2], 'email', 'cliente.inventada@exemplo.com.br')), 400, h[2]);
+         'pessoa', jsonb_build_object('nome', 'Cliente Inventada Sá', 'telefone', tel[2], 'email', 'cliente.inventada@exemplo.com.br')), 400, h[2]);
   PERFORM ml.api_trabalhar_eventos();
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE numero_hmac = h[1]), 'o número antigo ficou num contato';
   ASSERT (SELECT count(*) FROM ml.contatos WHERE numero_hmac = h[2]) = 1, 'o número novo abriu contato novo';
@@ -44,6 +47,9 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k) = 2, 'o histórico se perdeu';
   ASSERT (SELECT count(*) FROM ml.origens_do_contato WHERE contato_id = k) = 2, 'a origem nova não entrou no contato';
   ASSERT (SELECT count(*) FROM ml.contatos WHERE missao_id = perm) = 1, 'abriu outra conversa na missão permanente';
+  -- A pessoa do CRM seguiu o número novo: o "esquecer" e o "pare", que acham pelo número, a levam junto.
+  ASSERT (SELECT p.numero_hmac FROM ml.pessoas p JOIN ml.contatos x ON x.pessoa_id = p.id WHERE x.id = k) = h[2], 'a pessoa do CRM ficou com o número antigo';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.pessoas WHERE numero_hmac = h[1]), 'ficou uma pessoa do CRM com o número antigo';
 
   -- 3. Sem e-mail, o mesmo nome (com outra caixa e sem acento) e a mesma empresa: o mesmo contato.
   r := ml.api_receber_evento(chave_rx, base || jsonb_build_object('evento_id', '6a7e1c2a-9d1f-4c55-8c1e-000000145003',
@@ -80,12 +86,12 @@ BEGIN
 
   -- 6. Quem saiu, pelo mesmo e-mail: nunca junta (trava 1).
   UPDATE ml.contatos SET estado = 'saiu', email = 'saiu.inventada@exemplo.com.br' WHERE id = kd1;
-  ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('email', 'saiu.inventada@exemplo.com.br')), h[8]) IS NULL,
+  ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Pessoa Dupla Inventada', 'email', 'saiu.inventada@exemplo.com.br')), h[8]) IS NULL,
     'juntou com quem saiu';
   -- O número antigo na lista do Jean também não.
   UPDATE ml.contatos SET email = 'lista.inventada@exemplo.com.br' WHERE id = kd2;
   INSERT INTO ml.nao_responder (numero_hmac, final_numero) VALUES (h[6], '5006');
-  ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('email', 'lista.inventada@exemplo.com.br')), h[8]) IS NULL,
+  ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Pessoa Dupla Inventada', 'email', 'lista.inventada@exemplo.com.br')), h[8]) IS NULL,
     'juntou com a lista do Jean';
 
   -- 7. O esquecer leva a empresa junto com o e-mail.
