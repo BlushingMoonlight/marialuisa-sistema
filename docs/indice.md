@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (332)
+## Decisões (333)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-344 | A Maria responde no ritmo de quem digita, sem esperar minutos | — |
 | DEC-343 | O teto da IA sobe para R$ 40 por dia e R$ 600 por mês | — |
 | DEC-342 | A trava dos 6 meses sai: quem já conversou com a Maria pode ser chamado de novo | — |
 | DEC-341 | O resultado da troca de modelo vai ao WhatsApp do Jean e também por e-mail | — |
@@ -178,7 +179,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-176 | Na volta da pausa, a resposta que esperava é escrita de novo | — |
 | DEC-175 | O preço só entra certo, quem não atende sai, e o que foge do pedido fica marcado | — |
 | DEC-174 | Uma coisa de cada vez, responder antes de perguntar, breve e sem regatear | — |
-| DEC-173 | Ela espera a pessoa terminar e responde no tempo de uma pessoa | — |
+| DEC-173 | Ela espera a pessoa terminar e responde no tempo de uma pessoa (mudou em parte: DEC-344) | — |
 | DEC-172 | A missão 4 começou atrasada: o n8n estava fora do ar (mudou em parte: DEC-269) | — |
 | DEC-171 | O esquecer só com o sim forte | — |
 | DEC-170 | Nenhum código de confirmação | trava 29; trava 25 |

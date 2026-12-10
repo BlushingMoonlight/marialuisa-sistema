@@ -12,9 +12,9 @@ BEGIN
   k := (SELECT id FROM ml.contatos WHERE missao_id = m);
   e := (ml.receber_mensagem(h, h, false, 'Bom dia', 'texto', '{}')->>'mensagem_id')::bigint;
   -- O silêncio: só texto, de 40 a 55; com áudio no último minuto, de 55 a 63.
-  FOR i IN 1..30 LOOP v := ml.silencio_segundos(e); ASSERT v BETWEEN 40 AND 55, 'o silêncio do texto: ' || v; END LOOP;
+  FOR i IN 1..30 LOOP v := ml.silencio_segundos(e); ASSERT v BETWEEN 8 AND 12, 'o silêncio do texto (DEC-344): ' || v; END LOOP;
   e := (ml.receber_mensagem(h, h, false, 'Fica 330 o total', 'audio', '{}')->>'mensagem_id')::bigint;
-  FOR i IN 1..30 LOOP v := ml.silencio_segundos(e); ASSERT v BETWEEN 55 AND 63, 'o silêncio do áudio: ' || v; END LOOP;
+  FOR i IN 1..30 LOOP v := ml.silencio_segundos(e); ASSERT v BETWEEN 15 AND 20, 'o silêncio do áudio (DEC-344): ' || v; END LOOP;
 
   -- A resposta dela entra na fila e ganha o tempo de pessoa, as partes juntas.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k, h, 'saida', 'Obrigada', 'texto', 'na_fila') RETURNING id INTO s1;

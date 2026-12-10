@@ -4,7 +4,21 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-344**.
+Próximo número livre: **DEC-345**.
+
+## DEC-344 — A Maria responde no ritmo de quem digita, sem esperar minutos
+
+10/12/2026. Regra do Jean, passada pelo orquestrador: resposta imediata; entre um balão e outro, só o tempo de digitar
+a linha. **Muda a DEC-173 no silêncio e o 22 no ritmo.**
+
+- **O que estava lento:** antes de responder, ela esperava de 40 a 55 segundos de silêncio; e o 22 rodava a cada minuto,
+  mandando um balão por contato em cada rodada, então três balões levavam uns três minutos.
+- **O que muda:** o silêncio passa a 8 a 12 segundos (de 15 a 20 com áudio no último minuto, para a transcrição), pela
+  `ml.silencio_segundos` (`sql/132`); o 22 roda de 20 em 20 segundos. O "digitando..." de cada balão
+  (`ml.tempo_digitando`, de 4 a 20 segundos, proporcional ao texto) e as travas do envio ficam iguais.
+- **Fica igual:** a resposta à mensagem mais nova lendo todas, a reserva do envio (nada do mesmo contato enquanto outro
+  balão dele sai) e as janelas das aberturas a frio.
+- Teste: `testes/banco/51_tempo_de_pessoa.sql`.
 
 ## DEC-343 — O teto da IA sobe para R$ 40 por dia e R$ 600 por mês
 
