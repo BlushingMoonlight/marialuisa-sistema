@@ -55,7 +55,7 @@ AS $fn$
   SELECT ml.numeros_do_texto(string_agg(COALESCE(m[1], m[2]), ' '))
   FROM regexp_matches(' ' || ml.simplificar(COALESCE(p_texto, '')) || ' ',
          CASE p_sentido WHEN 'reais' THEN 'r\$ ?([0-9][0-9.,]*)|([0-9][0-9.,]*) ?reais'
-                        WHEN 'preco' THEN ' (?:fica|fica em|sai|sai a|sai por|custa|por|faco por|faz por|fazer por|deixo por|valor de|plano de) ([0-9][0-9.,]*[0-9])(?![0-9]|[.,][0-9]| ?(?:%|(?:dias?|mes|meses|anos?|profissionais|pacientes|x|vezes|horas?|minutos|semanas)\M))()'
+                        WHEN 'preco' THEN ' (?:fica|fica em|sai|sai a|sai por|custa|por|faco por|faz por|fazer por|deixo por|valor de|plano de) ([0-9][0-9.,]*[0-9])(?![0-9]|[.,][0-9]| ?(?:%|(?:dias?|mes|meses|anos?|profissionais|pacientes|clinicas|empresas|pessoas|usuarios|medicos|x|vezes|horas?|minutos|semanas)\M))()'
                         WHEN 'pct' THEN '([0-9][0-9.,]*) ?(?:%|por cento)()'
                         WHEN 'mais_de' THEN 'mais de ([0-9][0-9.,]*)()'
                         ELSE '(?!)()()' END, 'g') AS m;
@@ -139,12 +139,14 @@ DECLARE
   v_pal   text;
   v_n     numeric;
   v_ok    boolean;
+  v_un    text;
+  v_meio  text;
   v_achou int := 0;
 BEGIN
   -- As frases do Jean, sem as que negam ("desconto não", "nunca dê grátis").
   SELECT COALESCE(array_agg(' ' || regexp_replace(f, '[^a-z0-9%$,.]+', ' ', 'g') || ' '), '{}') INTO v_fr
   FROM regexp_split_to_table(ml.simplificar(COALESCE(p_condicao, '')), '[.;!?]( |$)|\n') AS f
-  WHERE f !~ '\m(nao|nunca|nem|jamais)\M' AND btrim(f) <> '';
+  WHERE f !~ '\m(nao|nunca|nem|jamais|sem desconto|sem abatimento)\M' AND btrim(f) <> '';
   FOR v_m IN SELECT btrim(x[1]) FROM regexp_matches(t,
       '( (?:desconto|abatimento)(?: [a-z]+){0,3} [0-9][0-9.,]*%?| [0-9][0-9.,]* ?%?(?: [a-z]+){0,2} (?:de )?(?:desconto|abatimento)| (?:faco|consigo fazer|deixo) por [0-9][0-9.,]*| (?:primeiro|1o|1) mes(?: [a-z]+)? (?:gratis|de graca)| (?:[0-9]+|dois|tres|quatro|seis) meses (?:gratis|de graca)| [0-9]+ dias (?:gratis|de graca)| (?:sai|fica|e|eh) de graca| isent[oa]| [0-9]+ ?% off| metade do (?:preco|valor))',
       'g') AS x LOOP
@@ -157,11 +159,16 @@ BEGIN
       v_ok := EXISTS (SELECT 1 FROM unnest(v_fr) f WHERE position(' ' || v_m || ' ' IN f) > 0);
     ELSE
       v_ok := true;
+      -- A mesma unidade: o "10%" dela só casa com "10%" dele, e o desconto não casa com os dias ("30 dias grátis e
+      -- desconto na implantação" não autoriza "30% de desconto"). No meio, nenhuma unidade nem "e"/"com".
+      v_meio := CASE WHEN v_pal LIKE '(desconto%' THEN '( (?!(?:e|com|dias?|mes|meses|anos?)\M)[a-z]+)' ELSE '( [a-z]+)' END;
       FOREACH v_n IN ARRAY ml.numeros_do_texto(v_m) LOOP
+        v_un := CASE WHEN v_m ~ ('\m' || replace(v_n::text, '.', ',') || '\M ?%') THEN ' ?%' ELSE '(?! ?%)' END;
         v_ok := v_ok AND EXISTS (
           SELECT 1 FROM unnest(v_fr) f
-          WHERE f ~ ('\m' || replace(v_n::text, '.', ',') || '\M ?%?( [a-z]+){0,3} ' || v_pal)
-             OR f ~ (v_pal || '( [a-z]+){0,2} ' || replace(v_n::text, '.', ',') || '\M'));
+          WHERE f ~ ('\m' || replace(v_n::text, '.', ',') || '\M' || v_un || v_meio || '{0,3} ' || v_pal)
+             OR f ~ (v_pal || v_meio || '{0,2} ' || replace(v_n::text, '.', ',') || '\M' || v_un
+                     || CASE WHEN v_pal LIKE '(desconto%' THEN '(?! ?(?:dias?|mes|meses|anos?)\M)' ELSE '' END));
       END LOOP;
     END IF;
     IF NOT v_ok THEN RETURN false; END IF;
