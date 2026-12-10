@@ -92,12 +92,21 @@ caso('o 24: as ligações, o juiz e a reescrita pelo 06, e ele chama a si mesmo'
   assert.doesNotMatch(JSON.stringify(w24.nodes.filter(x => x.name !== 'Leia-me')), /evolution|enfileirar|marcar_enviada|httpRequest/i);
 });
 const decidir = (v, x, e = {}) => rodar(w24, 'Decidir', { 'Receber a resposta': mk({ tentativa: '0', ...e }), 'Conferir as regras fixas': mk({ v }) }, x);
-caso('o 24 decide: reescreve até 2 vezes, depois retém; o opt-out retém sem aviso', () => {
+caso('o 24 decide: reescreve até 2 vezes; depois, o estilo sai e a dura retém (DEC-345); o opt-out retém sem aviso', () => {
   const v = { duras: [], estilo: ['mais_de_uma_pergunta'], reescritas_max: 2 };
   let d = decidir(v, { v });
   assert.equal(d.acao, 'reescrever'); assert.deepEqual(d.motivos, ['uma pergunta só']);
   d = decidir(v, { v }, { tentativa: '2' });
+  assert.equal(d.acao, 'passou'); assert.equal(d.resultado, 'passou');
+  const vd = { duras: ['desconto'], estilo: ['longa'], reescritas_max: 2 };
+  d = decidir(vd, { v: vd }, { tentativa: '2' });
   assert.equal(d.acao, 'reter'); assert.equal(d.avisar, true); assert.equal(d.resultado, 'reteve');
+  // As do juiz: a dura (pela lista do ml.regras_do_juiz) retém; a de estilo sai, depois das reescritas.
+  const doJuiz = falhas => rodar(w24, 'Decidir', { 'Receber a resposta': mk({ tentativa: '2' }),
+    'Conferir as regras fixas': mk({ v: { duras: [], estilo: [], juiz: true, reescritas_max: 2 }, j: { duras: ['nao_nega_ser_ia'] } }) },
+    { juiz: true, falhas, motivos: [] });
+  assert.equal(doJuiz(['nao_nega_ser_ia']).acao, 'reter');
+  assert.equal(doJuiz(['uma_pergunta']).acao, 'passou');
   d = decidir({ duras: ['opt_out'], estilo: [], reescritas_max: 2 }, {});
   assert.equal(d.acao, 'reter'); assert.equal(d.avisar, false);
   d = decidir({ duras: [], estilo: [], reescritas_max: 2 }, {});

@@ -1,7 +1,7 @@
 -- Teste: a primeira mensagem em balões e nenhum balão descartado por quem responde no meio (sql/085, DEC-271). Um balão
 -- por linha não vazia, a lista junto da linha de cima; a resposta automática no meio não tira balão da fila, a IA
 -- espera o último e a fila chama o 21 uma vez; o opt-out no meio para os que faltam; o lote recusado nunca se separa; a
--- trava 35 compara a mensagem inteira. Dados inventados.
+-- trava 35 compara a mensagem inteira; a condição que o Jean escreveu na abertura sai (DEC-345). Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -110,7 +110,8 @@ BEGIN
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k4;
   ASSERT f.motivo = 'depois_dos_baloes' AND f.entrada_id = e1, 'a fila não chamou o 21 para a mensagem de antes do primeiro balão: ' || COALESCE(f.entrada_id::text, '(nada)');
 
-  -- A conferência de venda (trava 42) vale para o envio inteiro: o desconto no último balão retém o primeiro, e nada sai.
+  -- A condição que o Jean escreveu na abertura (o desconto no último balão) sai: a conferência de venda (trava 42) não
+  -- segura o que o Jean autorizou (DEC-345), e o primeiro balão sai com os outros na fila, sem nenhum retido.
   UPDATE ml.missoes SET estado = 'encerrada' WHERE id = m;
   r := ml.comando_criar_missao(b || jsonb_build_object('objetivo', 'Prospecção de teste 5'), jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Clínica Balão Cinco','numero','11 3456-' || '0895','numero_hmac',h5,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
@@ -120,9 +121,11 @@ BEGIN
   k5 := (SELECT id FROM ml.contatos WHERE missao_id = m);
   UPDATE ml.mensagens SET enviada_em = now() - interval '2 hours' WHERE estado = 'enviada';
   UPDATE ml.mensagens SET tentou_em = NULL, enviando_em = NULL WHERE estado = 'na_fila';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k5), 'saiu um balão com o desconto no envio';
-  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k5 AND direcao = 'saida' AND estado = 'retida') = 3,
-    'os balões não ficaram retidos juntos: ' || (SELECT string_agg(estado, ',' ORDER BY id) FROM ml.mensagens WHERE contato_id = k5 AND direcao = 'saida');
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k5;
+  ASSERT f.texto = 'Oi, aqui é a Maria do Exemplo', 'a abertura do Jean com o desconto ficou retida: ' || COALESCE(f.texto, '(nada)');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k5 AND direcao = 'saida' AND estado = 'retida'),
+    'um balão ficou retido: ' || (SELECT string_agg(estado, ',' ORDER BY id) FROM ml.mensagens WHERE contato_id = k5 AND direcao = 'saida');
+  PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
 
   -- O lote recusado nunca se separa: a mensagem nunca passa pela fila.
   b := b || jsonb_build_object('aprovar_antes', true, 'objetivo', 'Prospecção de teste 2');

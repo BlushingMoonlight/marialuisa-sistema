@@ -206,7 +206,8 @@ flowchart TD
   - o "parar tudo", o bloqueio, a lista e o teto de respostas;
   - a janela da missão de origem e o horário da empresa (DEC-192);
   - o máximo de 10 retornos por dia (DEC-182);
-  - quem espera o Jean (precisa do Jean, quer fechar) não recebe retorno: o silêncio é dele (interpretação).
+  - quem espera o Jean (precisa do Jean, quer fechar) não recebe retorno: o silêncio é dele (interpretação); a marca
+    "precisa do Jean" sai quando ele responde ao contato (DEC-345).
 - **Quem a cadência deu como perdido e volta a escrever** volta à etapa de antes (interessado, se já tinha sido;
   senão, conversando), e a conversa segue (o perdido que o Jean deu fica).
 - **Como o Jean segura:** "para de falar com a U" (uma pessoa) e "pausa os retornos" (todos), pelo "atualizar o CRM"

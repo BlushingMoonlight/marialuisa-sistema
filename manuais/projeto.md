@@ -136,7 +136,7 @@ pedido, em JSON:
 | --- | --- | --- |
 | criar missão | 10 - Comandos - Criar missão | `briefing`, `contatos` e `mensagem` (abaixo) |
 | aprovar lote | 11 - Comandos - Aprovar lote | `lote_id` (o número do lote, dos `lotes_esperando` da missão na "Ler estado") e `decisao` (`aprovar` ou `recusar`) |
-| pausar missão | 12 - Comandos - Pausar missão | `missao_id`, `acao` (`pausar`, `retomar` ou `encerrar`), `agradecer` (true ou false), `escolhidos` (os números internos dos contatos que não recebem o agradecimento) e `mensagem` (o texto do agradecimento) |
+| pausar missão | 12 - Comandos - Pausar missão | `missao_id`, `acao` (`pausar`, `retomar`, `encerrar`, `tirar_marca` ou `trocar_briefing`), `agradecer` (true ou false), `escolhidos` (os números internos dos contatos que não recebem o agradecimento; no `tirar_marca`, os contatos que perdem a marca "precisa do Jean", ou nenhum para todos da missão) e `mensagem` (o texto do agradecimento; no `trocar_briefing`, o JSON com `objetivo`, `pode_dizer` e `roteiro` com `objecoes` e `quando_chamar`, só o que muda; a missão continua e a conversa não se perde, DEC-345) |
 | parar tudo | 13 - Comandos - Parar tudo | `ligado` (true ou false) |
 | pedir parecer | 14 - Comandos - Pedir parecer | `missao_id` |
 | mudar avisos | 15 - Comandos - Mudar avisos | `missao_id` e `preferencia` (a seção 6) |

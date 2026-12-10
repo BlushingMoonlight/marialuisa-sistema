@@ -1,7 +1,7 @@
 -- Teste: o combinado pelo Jean e a correção que espera o "pode" (sql/119, DEC-321 e DEC-322, travas 102 e 103). O caso
 -- do incidente de 07/12/2026: o recado do Jean (a oferta) saiu, a pessoa aceitou, e a resposta que desdiz ("me
--- adiantei", "não envie as fotos por aqui") não sai sozinha: vai para um lote que espera o Jean. Também a primeira
--- resposta não neutra depois do recado (a das 10h24, sem frase de desculpa), a reescrita da Revisora, o retorno que
+-- adiantei", "não envie as fotos por aqui") não sai sozinha: vai para um lote que espera o Jean. A primeira
+-- resposta depois do recado e a reescrita da Revisora seguem sozinhas (DEC-345). Também o retorno que
 -- passa pela fila e o combinado aprovado e orientado pelo Jean. Dados inventados.
 BEGIN;
 DO $t$
@@ -98,7 +98,8 @@ BEGIN
   ASSERT NOT ml.resposta_neutra('No teste, sua secretária pode lançar a agenda no painel'), 'a das 10h24 ficou neutra';
   ASSERT NOT ml.resposta_neutra('Que ótimo! Vou te mandar o link do teste'), 'o que diz algo novo ficou neutro';
 
-  -- 9. A primeira resposta depois do recado do Jean (24 horas), sem frase de desculpa: espera o pode; a neutra passa.
+  -- 9. A primeira resposta depois do recado do Jean, sem frase de desculpa: segue sozinha (DEC-345; antes, a DEC-322
+  -- segurava); a neutra também.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo)
   VALUES (rx, 'empresa', 'Terceira Clínica Inventada', '5548988' || '776657', h3, 'pesquisa', 'teste', 'teste', true) RETURNING id INTO k3;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviada_em)
@@ -111,20 +112,14 @@ BEGIN
   ASSERT ml.segurar_desmentido(jsonb_build_object('ok', true, 'na_fila', v), k3, 'false') = '{}'::jsonb, 'a neutra foi segurada';
   UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida' WHERE id = v;
   v := ml.enfileirar_resposta(k3, 'No teste, sua secretária pode lançar a agenda no painel', 'texto');
-  r := ml.segurar_desmentido(jsonb_build_object('ok', true, 'na_fila', v), k3, 'false');
-  ASSERT r->>'aviso' = 'conferir_resposta' AND r->>'motivo' = 'primeira_depois_do_combinado' AND r->>'detalhe' ~ '\(o lote [0-9]+\)$', 'a das 10h24 saiu: ' || r::text;
-  ASSERT (SELECT lote_id = (r->>'lote_id')::bigint FROM ml.mensagens WHERE id = v), 'a das 10h24 não foi para o lote';
-  -- Aprovada, ela não puxa a próxima para o pode; a seguinte, depois de uma resposta dela, segue.
-  PERFORM ml.aprovar_lote((r->>'lote_id')::bigint, 'aprovar');
-  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = v;
-  v := ml.enfileirar_resposta(k3, 'Te mando o link do teste ainda hoje', 'texto');
-  ASSERT ml.segurar_desmentido(jsonb_build_object('ok', true, 'na_fila', v), k3, 'false') = '{}'::jsonb, 'a correção aprovada puxou outra para o pode';
+  ASSERT ml.segurar_desmentido(jsonb_build_object('ok', true, 'na_fila', v), k3, 'false') = '{}'::jsonb, 'a primeira depois do recado foi segurada';
+  ASSERT (SELECT lote_id IS NULL AND estado = 'na_fila' FROM ml.mensagens WHERE id = v), 'a primeira depois do recado mudou';
   UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida' WHERE id = v;
 
-  -- 10. A reescrita da Revisora numa conversa com recado do Jean espera o pode; sem recado, segue.
+  -- 10. A reescrita da Revisora numa conversa com recado do Jean segue sozinha (DEC-345); sem recado, também.
   v := ml.enfileirar_resposta(k3, 'Posso te explicar como funciona o teste', 'texto');
-  r := ml.segurar_desmentido(jsonb_build_object('ok', true, 'na_fila', v), k3, 'reescrita');
-  ASSERT r->>'aviso' = 'conferir_resposta' AND r->>'motivo' = 'reescrita', 'a reescrita saiu: ' || r::text;
+  ASSERT ml.segurar_desmentido(jsonb_build_object('ok', true, 'na_fila', v), k3, 'reescrita') = '{}'::jsonb, 'a reescrita com recado foi segurada';
+  UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida' WHERE id = v;
   v := ml.enfileirar_resposta(k2, 'Posso te explicar como funciona o teste', 'texto');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviada_em)
   VALUES (k2, h2, 'saida', 'Oi, tudo bem?', 'texto', 'enviada', now() - interval '2 hours');

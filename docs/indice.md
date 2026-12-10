@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (333)
+## Decisões (334)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-345 | A Maria responde sozinha, pelo roteiro testado e pelo conhecimento | sql/133; trava 103 |
 | DEC-344 | A Maria responde no ritmo de quem digita, sem esperar minutos | — |
 | DEC-343 | O teto da IA sobe para R$ 40 por dia e R$ 600 por mês | — |
 | DEC-342 | A trava dos 6 meses sai: quem já conversou com a Maria pode ser chamado de novo | — |
@@ -31,7 +32,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-325 | A busca da frente lê as páginas seguintes e se renova, dentro da verba da cerca | sql/121; trava 106; workflow 70, 07 |
 | DEC-324 | A resposta ao lead quente espera e relê a conversa antes de sair | sql/120; trava 105 |
 | DEC-323 | Segurar a conversa na hora, pela leitura do Projeto | sql/120; trava 104; workflow 18 |
-| DEC-322 | Nada de desdizer sozinha: a correção espera o "pode" do Jean | sql/119; trava 103 |
+| DEC-322 | Nada de desdizer sozinha: a correção espera o "pode" do Jean (mudou em parte: DEC-345) | sql/119; trava 103 |
 | DEC-321 | O combinado pelo Jean vale como fato na conversa | sql/119; trava 102 |
 | DEC-320 | No orçamento e na secretária comum, ela continua falando em nome do Jean | — |
 | DEC-319 | Para fora, a equipe: o Jean não aparece para os contatos da RXSync e da AVX | sql/118; trava 101 |
@@ -449,7 +450,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 100 | Pelo WhatsApp do Jean, a resposta curta é lida com a conversa recente, e a conversa recente nunca vira comando sozinha: o que muda alguma coisa espera o "pode" (…) | banco, n8n |
 | 101 | Para fora, a equipe: com os clientes e os leads da RXSync e da AVX, numa conversa da marca, a mensagem que cita o Jean não sai, também com o Jean no "pode (…) | banco, n8n, Git |
 | 102 | O combinado pelo Jean vale como fato: antes de responder, o 21 lê o que já foi dito ao contato por ordem ou com o ok dele, e o pedido leva esse bloco; o juiz e (…) | banco, n8n |
-| 103 | Nada de desdizer sozinha: a resposta que retira, corrige, contradiz ou pede desculpa pelo que já foi dito, numa conversa em que já saiu alguma mensagem dela, a (…) | banco, n8n |
+| 103 | Nada de desdizer sozinha: a resposta que retira, corrige, contradiz ou pede desculpa pelo que já foi dito, numa conversa em que já saiu alguma mensagem dela (…) | banco, n8n |
 | 104 | Segurar a conversa na hora: o Projeto segura a conversa de um contato pela leitura; com uma marca própria; o que estava na fila fica retido, nada novo sai, só (…) | banco, n8n, pipeline |
 | 105 | A resposta ao lead quente espera e relê: a resposta a quem está quente espera pelo menos 3 minutos e, antes de sair, a conversa é relida, comparando com a (…) | banco, n8n |
 | 106 | A busca da frente só gasta dentro da verba da cerca: quando a busca guardada não rende lead novo, o 70 lê a página seguinte e, quando as páginas acabam, renova (…) | banco, n8n |
