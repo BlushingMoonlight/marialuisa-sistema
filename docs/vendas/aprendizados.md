@@ -135,14 +135,15 @@ Próximo número livre: **L-016**.
   - casos `maria-12` e `maria-22` (na AVX);
   - **medida (a contar):** as perguntas da Maria até o lead.
 
-### L-006 — O teste ou o Jean só com interesse; o link e o preço só se perguntarem
+### L-006 — O teste ou a conversa com a equipe só com interesse; o link e o preço só se perguntarem
 
 - **Data:** 04/12/2026.
 - **De onde veio:** um pedido do Jean.
 - **A situação:** a pessoa respondeu a primeira pergunta, sem sinal de interesse.
 - **O que estava errado:** o link, o preço e o convite para a reunião iam cedo demais.
 - **A regra nova:**
-  - O teste de 7 dias ou a conversa com o Jean só depois de um sinal de interesse.
+  - O teste de 7 dias ou a conversa com a equipe só depois de um sinal de interesse (com o lead, nunca o nome do
+    Jean: DEC-333, trava 101).
   - O link e o preço só quando a pessoa pergunta, ou quando topa o teste.
   - Na RXSync, o objetivo da conversa é a pessoa começar o teste.
 - **Antes:** "a gente resolve isso / o Essencial sai por 299 por mês, segue o link https://... e se quiser marco com o
@@ -294,10 +295,11 @@ Próximo número livre: **L-016**.
 - **O que estava errado:** o risco de dizer "não atendemos" e perder alguém que o Jean atenderia.
 - **A regra nova:**
   - Nunca diga que não atende.
-  - Diga que vai ver com o Jean e marque o estado `precisa_do_jean`. Com os avisos de negócio ligados, ele recebe na hora
+  - Diga que vai ver com a equipe (com o lead, nunca o nome do Jean: DEC-333, trava 101) e marque o estado
+    `precisa_do_jean`. Com os avisos de negócio ligados, ele recebe na hora
     a pergunta, com a frase da pessoa (a pergunta ao Jean da DEC-259).
 - **Antes:** "Infelizmente a RXSync é só para clínicas médicas"
-- **Depois:** "isso eu vejo com o Jean e já te falo"
+- **Depois:** "isso eu vejo com a equipe e já te falo"
 - **Onde foi parar:**
   - `manuais/vendas.md`, "O que você não sabe";
   - a regra no workflow 21;
@@ -317,7 +319,7 @@ Próximo número livre: **L-016**.
   - Nunca fale de bloqueio, Meta ou risco do número.
   - Errou, corrija uma vez só, sem repetir a desculpa.
 - **Antes:** "Não há risco de bloqueio do número, pois a Meta permite o uso. Está tudo certo."
-- **Depois:** "ela responde quem escreve pra clínica, no jeito da recepção, e o Jean acompanha tudo de perto"
+- **Depois:** "ela responde quem escreve pra clínica, no jeito da recepção, e a equipe acompanha tudo de perto"
 - **Onde foi parar:**
   - `manuais/vendas.md`, "Como você escreve";
   - a regra no workflow 21;
