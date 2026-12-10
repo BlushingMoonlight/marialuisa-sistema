@@ -22,11 +22,12 @@ sério (DEC-033). **Substitui em parte a DEC-322** (a reescrita e a primeira res
 - **O que está no conhecimento e o que o Jean autorizou não são retidos.** A conferência de venda (`ml.conferir_venda`)
   e a do conhecimento (`ml.conferir_conhecimento_na_saida`) deixam passar o que o Jean disse ou aprovou nesta conversa,
   cada coisa no seu sentido. A **condição** (desconto, grátis, isenção) vem só do combinado com o contato (o recado, a
-  ordem, a mensagem do aparelho, o que ele aprovou) e das aberturas do roteiro, e passa com número e com o mesmo tipo
-  que ele usou: o "30 dias grátis" dele passa; o "primeiro mês de graça" sem número, o "7% de desconto" quando ele só
-  falou de "7 dias grátis" e a orientação a ela ("não ofereça desconto") não autorizam nada. O **preço** vale da tabela,
-  do conhecimento da marca e do valor em reais que está no combinado, nas aberturas, no objetivo ou no "pode dizer" (os
-  "30 dias" não viram R$ 30). A **porcentagem** e o "mais de" só têm fonte com o mesmo número no mesmo sentido, no que o
+  ordem, a mensagem do aparelho, o que ele aprovou) e das aberturas do roteiro: cada trecho de condição da mensagem
+  precisa estar numa frase dele sem negação, o mesmo número junto da mesma palavra (sem número, o mesmo trecho). O "30
+  dias grátis" dele passa; o "primeiro mês de graça", o "7% de desconto" quando ele só falou de "7 dias grátis", o "10%
+  de desconto" depois de "desconto não" e a orientação a ela ("não ofereça desconto") não autorizam nada. O **preço**
+  vale da tabela, do conhecimento da marca e do valor que está no combinado, nas aberturas, no objetivo ou no "pode
+  dizer", em reais ou dito como preço ("faço por 249"); os "30 dias" não viram R$ 30. A **porcentagem** e o "mais de" só têm fonte com o mesmo número no mesmo sentido, no que o
   Jean escreveu ou no conhecimento ("até 40 profissionais" não é fonte de "reduz 40% das faltas"). O desconto que
   ninguém deu, o grátis fora do teste e o preço fora da tabela e do que o Jean disse continuam retidos.
 - **A Revisora.** O juiz lê também o permitido (o objetivo e o "pode dizer" da missão e o conhecimento da marca, até

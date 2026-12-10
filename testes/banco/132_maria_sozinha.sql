@@ -92,6 +92,17 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('7% de desconto', 'Oi, o teste grátis é de 7 dias'), 'o grátis da abertura autorizou desconto';
   ASSERT NOT ml.condicao_autorizada('fica isento da implantacao', 'Oi, o teste grátis é de 7 dias'), 'a condição sem número passou';
   ASSERT ml.condicao_autorizada('sao 30 dias gratis', 'A equipe libera 30 dias de teste grátis'), 'a condição do Jean não passou';
+  -- O número ligado à palavra, na frase sem negação (a segunda revisão).
+  ASSERT NOT ml.condicao_autorizada('consigo o primeiro mes de graca, depois r$ 299', 'Planos a partir de R$ 299, com teste grátis de 7 dias'), 'o grátis da abertura com R$ 299';
+  ASSERT NOT ml.condicao_autorizada('primeiro mes gratis e 7 dias', 'o teste grátis é de 7 dias'), 'o primeiro mês com 7 dias';
+  ASSERT NOT ml.condicao_autorizada('isento da implantacao por 7 dias', 'o teste grátis é de 7 dias'), 'o isento com 7 dias';
+  ASSERT NOT ml.condicao_autorizada('consigo 10% de desconto', 'Desconto não. Pode liberar 10 dias grátis.'), 'a frase que nega';
+  ASSERT NOT ml.condicao_autorizada('30% de desconto', '10% de desconto no anual e 30 dias grátis'), 'o número de outra condição';
+  ASSERT ml.condicao_autorizada('fica com 10% de desconto no anual', '10% de desconto no anual e 30 dias grátis'), 'o desconto do Jean não passou';
+  ASSERT ml.condicao_autorizada('faco por 249 pra voce', 'Pode fazer por 249 pra ele.'), 'o "faço por" do Jean não passou';
+  -- O preço que o Jean disse sem o "R$" vale como preço; os dias e a porcentagem dele, não.
+  ASSERT ml.numeros_no_sentido('Pode fazer por 249 pra ele, por 30 dias, por 300 dias, fica 15% e fica 1.297,90', 'preco') = ARRAY[249, 1297.90]::numeric[],
+    'o preço sem R$: ' || ml.numeros_no_sentido('Pode fazer por 249 pra ele, por 30 dias, por 300 dias, fica 15% e fica 1.297,90', 'preco')::text;
   -- A promessa só tem fonte com a mesma porcentagem: "até 40 profissionais" não é fonte de "40% das faltas".
   UPDATE ml.missoes SET pode_dizer = ARRAY['Atende clínicas de até 40 profissionais.'] WHERE id = rx2;
   ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('A RXSync reduz 40% das faltas', rx2, k2)), 'os 40 profissionais viraram fonte';
@@ -118,9 +129,11 @@ BEGIN
   ASSERT ml.jean_escreveu_do_aparelho(h, '', 'ABCDEF132002', 'Te mando o link agora')->>'motivo' = 'dela', 'a dela entrou como do Jean';
   -- A dela no envio incerto (retida, pode ter saído), criada há muito tempo: também é dela.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, motivo, criada_em, enviando_em)
-  VALUES (k, h, 'saida', 'O link do teste é este aqui', 'texto', 'retida', 'envio_incerto', now() - interval '3 hours', now() - interval '2 minutes');
-  ASSERT ml.jean_escreveu_do_aparelho(h, '', 'ABCDEF132004', 'O link do teste é este aqui')->>'motivo' = 'dela', 'a do envio incerto entrou como do Jean';
-  ASSERT ml.jean_escreveu_do_aparelho(h, '', 'ABCDEF132005', 'Outro texto qualquer')->>'motivo' = 'dela', 'a saindo sem id entrou como do Jean';
+  VALUES (k, h, 'saida', 'O link do teste grátis da RXSync é este aqui', 'texto', 'retida', 'envio_incerto', now() - interval '3 hours', now() - interval '2 minutes');
+  ASSERT ml.jean_escreveu_do_aparelho(h, '', 'ABCDEF132004', 'O link do teste grátis da RXSync é este aqui')->>'motivo' = 'dela', 'a do envio incerto entrou como do Jean';
+  ASSERT ml.jean_escreveu_do_aparelho(h, '', 'ABCDEF132005', 'O link do teste grátis da RXSync é este aqui, ok?')->>'motivo' = 'dela', 'a saindo sem id entrou como do Jean';
+  -- Um texto do Jean diferente, enquanto uma dela sai, entra (não se perde).
+  ASSERT (ml.jean_escreveu_do_aparelho(h, '', 'ABCDEF132007', 'Outro texto qualquer da equipe')->>'ok')::boolean, 'a do Jean se perdeu';
   -- O contato que ainda não tinha recebido nada: o Jean escreveu primeiro, e a abertura dela na fila não sai mais.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
   VALUES (rx2, 'empresa', 'Quarta Clínica Inventada', '5548988' || '132005', h4, 'pesquisa', 'teste', 'teste', true, 'a_contatar') RETURNING id INTO k4;

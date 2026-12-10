@@ -115,6 +115,7 @@ caso('no 20, a mensagem do Jean mandada do aparelho dela: só o texto novo, na c
   assert.deepEqual(rodar(lerJs, () => null, corpo({ message: { extendedTextMessage: { text: '50% de desconto', contextInfo: { isForwarded: true } } } })), [], 'a encaminhada');
   assert.deepEqual(rodar(lerJs, () => null, corpo({ ts: agora - 3600 })), [], 'a antiga');
   assert.deepEqual(rodar(lerJs, () => null, corpo({ ts: '' })), [], 'sem a hora');
+  assert.equal(rodar(lerJs, () => null, corpo({ ts: { low: agora, high: 0 } })).length, 1, 'a hora como Long');
   assert.deepEqual(rodar(lerJs, () => null, corpo({ key: { remoteJid: '1203630' + '00000001@g.us' } })), [], 'o grupo');
   assert.deepEqual(rodar(lerJs, () => null, corpo({ message: { imageMessage: { caption: 'x' } } })), [], 'a foto');
   // Na conversa só por LID, o contato vem do remoteJidAlt, nunca do senderPn (o número dela).

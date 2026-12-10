@@ -44,16 +44,18 @@ $fn$;
 COMMENT ON FUNCTION ml.numeros_do_texto(text) IS 'Os números de um texto, como número (o ponto de milhar sai, a vírgula decimal vira ponto) (DEC-345).';
 REVOKE ALL ON FUNCTION ml.numeros_do_texto(text) FROM PUBLIC;
 
--- Os números de um texto num sentido só: 'reais' (depois de "R$" ou antes de "reais"), 'pct' (antes de "%" ou "por
--- cento") e 'mais_de' (depois de "mais de"). O "30 dias" não vira preço, e o "40 profissionais" não vira "40%".
+-- Os números de um texto num sentido só: 'reais' (depois de "R$" ou antes de "reais"), 'preco' (depois de "fica",
+-- "por", "faço por", fora de prazo e quantidade), 'pct' (antes de "%" ou "por cento") e 'mais_de' (depois de "mais
+-- de"). O "30 dias" não vira preço, e o "40 profissionais" não vira "40%".
 CREATE OR REPLACE FUNCTION ml.numeros_no_sentido(p_texto text, p_sentido text)
 RETURNS numeric[]
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT ml.numeros_do_texto(string_agg(COALESCE(m[1], m[2]), ' '))
-  FROM regexp_matches(lower(COALESCE(p_texto, '')),
+  FROM regexp_matches(' ' || ml.simplificar(COALESCE(p_texto, '')) || ' ',
          CASE p_sentido WHEN 'reais' THEN 'r\$ ?([0-9][0-9.,]*)|([0-9][0-9.,]*) ?reais'
+                        WHEN 'preco' THEN ' (?:fica|fica em|sai|sai a|sai por|custa|por|faco por|faz por|fazer por|deixo por|valor de|plano de) ([0-9][0-9.,]*[0-9])(?![0-9]|[.,][0-9]| ?(?:%|(?:dias?|mes|meses|anos?|profissionais|pacientes|x|vezes|horas?|minutos|semanas)\M))()'
                         WHEN 'pct' THEN '([0-9][0-9.,]*) ?(?:%|por cento)()'
                         WHEN 'mais_de' THEN 'mais de ([0-9][0-9.,]*)()'
                         ELSE '(?!)()()' END, 'g') AS m;
@@ -119,26 +121,55 @@ $fn$;
 COMMENT ON FUNCTION ml.arquivo_do_conhecimento(bigint) IS 'O texto do conhecimento oficial da marca do contato (DEC-345).';
 REVOKE ALL ON FUNCTION ml.arquivo_do_conhecimento(bigint) FROM PUBLIC;
 
--- A condição autorizada (DEC-345): a mensagem repete uma condição que o Jean disse ou aprovou a este contato. Precisa
--- de número (o "primeiro mês de graça", sem número, continua retido), algum dos números dela está no que ele disse, e
--- todos estão lá ou na tabela; e cada tipo de condição da mensagem (desconto, grátis ou isenção, metade) aparece no que
--- ele disse. O "teste grátis de 7 dias" da abertura não autoriza "7% de desconto". p_texto já vem simplificado (o v_s da
--- ml.conferir_venda).
+-- A condição autorizada (DEC-345): a mensagem repete uma condição que o Jean disse ou aprovou a este contato. Cada
+-- trecho de condição da mensagem (os mesmos que a conferência de venda retém: "10% de desconto", "30 dias grátis",
+-- "faço por 249", "isento", "metade do preço") precisa estar numa frase dele sem negação: com número, o mesmo número
+-- junto da mesma palavra (até 3 palavras entre eles); sem número, o mesmo trecho. O "teste grátis de 7 dias" não
+-- autoriza "7% de desconto" nem "primeiro mês de graça"; o "desconto não, 10 dias grátis" não autoriza "10% de
+-- desconto". p_texto já vem simplificado (o v_s da ml.conferir_venda).
 CREATE OR REPLACE FUNCTION ml.condicao_autorizada(p_texto text, p_condicao text)
 RETURNS boolean
-LANGUAGE sql IMMUTABLE
+LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT cardinality(x.n) > 0
-     AND x.n && ml.numeros_do_texto(x.c)
-     AND x.n <@ (ml.numeros_do_texto(x.c) || ARRAY[299, 599, 269.1, 539.1, 2990, 5990, 3229.2, 6469.2, 999]::numeric[])
-     AND (x.t !~ '(desconto|abatimento|\moff\M)' OR x.c ~ '(desconto|abatimento|\moff\M)')
-     AND (x.t !~ '(gratis|de graca|isent|sem (a )?taxa)' OR x.c ~ '(gratis|de graca|isent|sem (a )?taxa)')
-     AND (x.t !~ 'metade do' OR x.c ~ 'metade do')
-  FROM (SELECT ml.simplificar(COALESCE(p_texto, '')) AS t, ml.simplificar(COALESCE(p_condicao, '')) AS c,
-               ml.numeros_do_texto(p_texto) AS n) x;
+DECLARE
+  t       text := ' ' || regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9%$,.]+', ' ', 'g') || ' ';
+  v_fr    text[];
+  v_m     text;
+  v_pal   text;
+  v_n     numeric;
+  v_ok    boolean;
+  v_achou int := 0;
+BEGIN
+  -- As frases do Jean, sem as que negam ("desconto não", "nunca dê grátis").
+  SELECT COALESCE(array_agg(' ' || regexp_replace(f, '[^a-z0-9%$,.]+', ' ', 'g') || ' '), '{}') INTO v_fr
+  FROM regexp_split_to_table(ml.simplificar(COALESCE(p_condicao, '')), '[.;!?]( |$)|\n') AS f
+  WHERE f !~ '\m(nao|nunca|nem|jamais)\M' AND btrim(f) <> '';
+  FOR v_m IN SELECT btrim(x[1]) FROM regexp_matches(t,
+      '( (?:desconto|abatimento)(?: [a-z]+){0,3} [0-9][0-9.,]*%?| [0-9][0-9.,]* ?%?(?: [a-z]+){0,2} (?:de )?(?:desconto|abatimento)| (?:faco|consigo fazer|deixo) por [0-9][0-9.,]*| (?:primeiro|1o|1) mes(?: [a-z]+)? (?:gratis|de graca)| (?:[0-9]+|dois|tres|quatro|seis) meses (?:gratis|de graca)| [0-9]+ dias (?:gratis|de graca)| (?:sai|fica|e|eh) de graca| isent[oa]| [0-9]+ ?% off| metade do (?:preco|valor))',
+      'g') AS x LOOP
+    v_achou := v_achou + 1;
+    v_pal := CASE WHEN v_m ~ '(desconto|abatimento|off)' THEN '(desconto|abatimento|off)'
+                  WHEN v_m ~ '(faco|deixo|consigo)' THEN '(por|fica|sai|faco|faz|fazer|deixo)'
+                  WHEN v_m ~ 'metade' THEN '(metade)'
+                  ELSE '(gratis|de graca|isent[oa]|sem (a )?taxa)' END;
+    IF cardinality(ml.numeros_do_texto(v_m)) = 0 THEN
+      v_ok := EXISTS (SELECT 1 FROM unnest(v_fr) f WHERE position(' ' || v_m || ' ' IN f) > 0);
+    ELSE
+      v_ok := true;
+      FOREACH v_n IN ARRAY ml.numeros_do_texto(v_m) LOOP
+        v_ok := v_ok AND EXISTS (
+          SELECT 1 FROM unnest(v_fr) f
+          WHERE f ~ ('\m' || replace(v_n::text, '.', ',') || '\M ?%?( [a-z]+){0,3} ' || v_pal)
+             OR f ~ (v_pal || '( [a-z]+){0,2} ' || replace(v_n::text, '.', ',') || '\M'));
+      END LOOP;
+    END IF;
+    IF NOT v_ok THEN RETURN false; END IF;
+  END LOOP;
+  RETURN v_achou > 0;
+END
 $fn$;
-COMMENT ON FUNCTION ml.condicao_autorizada(text, text) IS 'A mensagem repete uma condição que o Jean disse ou aprovou a este contato: com número, os números dela no que ele disse (ou na tabela) e o mesmo tipo de condição (desconto, grátis, metade) (DEC-345).';
+COMMENT ON FUNCTION ml.condicao_autorizada(text, text) IS 'A mensagem repete uma condição que o Jean disse ou aprovou a este contato: cada trecho de condição dela está numa frase dele sem negação, o mesmo número junto da mesma palavra (DEC-345).';
 REVOKE ALL ON FUNCTION ml.condicao_autorizada(text, text) FROM PUBLIC;
 
 -- ---------------------------------------------------------------------------------------------------------------
@@ -157,11 +188,12 @@ DECLARE
   v_n  text;
   v_v  numeric;
   -- O que o Jean disse ou autorizou nesta conversa (DEC-345): o combinado, o briefing e o roteiro da missão. Dele, só o
-  -- valor em reais vale como preço (com os preços do conhecimento da marca), e só a porcentagem e o "mais de" valem
+  -- valor em reais ou dito como preço ("fica 249", "faço por 249") vale como preço (com os preços do conhecimento da marca), e só a porcentagem e o "mais de" valem
   -- como fonte de número (com o arquivo do conhecimento): o "30 dias" não vira preço, o "40 profissionais" não vira 40%.
   v_aut  text := ml.texto_autorizado(p_contato);
   v_arq  text := ml.arquivo_do_conhecimento(p_contato);
-  v_num  numeric[] := COALESCE(ml.numeros_no_sentido(v_aut, 'reais'), '{}') || ml.precos_do_conhecimento(p_contato);
+  v_num  numeric[] := COALESCE(ml.numeros_no_sentido(v_aut, 'reais'), '{}') || COALESCE(ml.numeros_no_sentido(v_aut, 'preco'), '{}')
+                      || ml.precos_do_conhecimento(p_contato);
   v_pct  numeric[] := COALESCE(ml.numeros_no_sentido(v_aut, 'pct'), '{}') || COALESCE(ml.numeros_no_sentido(v_arq, 'pct'), '{}');
   v_mais numeric[] := COALESCE(ml.numeros_no_sentido(v_aut, 'mais_de'), '{}') || COALESCE(ml.numeros_no_sentido(v_arq, 'mais_de'), '{}');
 BEGIN
@@ -255,7 +287,8 @@ BEGIN
   -- O valor em reais (R$ 197, R$ 1.297,90, 197 reais): só os da tabela.
   SELECT array_agg((x.value #>> '{}')::numeric) INTO v_valores FROM jsonb_each(c.precos) x;
   -- E o valor em reais que o Jean disse ou autorizou nesta conversa: o combinado, o briefing e o roteiro (DEC-345).
-  v_valores := COALESCE(v_valores, '{}') || COALESCE(ml.numeros_no_sentido(ml.texto_autorizado(k.id), 'reais'), '{}');
+  v_valores := COALESCE(v_valores, '{}') || COALESCE(ml.numeros_no_sentido(ml.texto_autorizado(k.id), 'reais'), '{}')
+               || COALESCE(ml.numeros_no_sentido(ml.texto_autorizado(k.id), 'preco'), '{}');
   IF EXISTS (
     SELECT 1 FROM regexp_matches(p_texto, '(?:R\$|\mRS)\s*([0-9][0-9.,]*)(\s*mil\M)?|\m([0-9][0-9.,]*)(\s*mil)?\s*(?:reais|real|R\$)', 'gi') m
     WHERE NOT COALESCE(ml.valor_em_reais(COALESCE(m[1], m[3]), COALESCE(m[2], m[4]) IS NOT NULL) = ANY (COALESCE(v_valores, '{}')), false)) THEN
@@ -480,8 +513,10 @@ BEGIN
                -- O mesmo texto que ela mandou, pôs para sair ou criou na última meia hora (a mais nova das três horas).
                AND ((btrim(COALESCE(m.texto, '')) = v_txt AND GREATEST(m.enviada_em, m.enviando_em, m.criada_em) > now() - interval '30 minutes')
                     -- Ou uma dela saindo sem o id da Evolution, também a do envio incerto (que pode ter saído).
+                    -- com o mesmo começo (o WhatsApp pode mexer no fim, na formatação).
                     OR (m.enviando_em > now() - interval '10 minutes' AND m.evolution_id IS NULL
-                        AND (m.estado IN ('na_fila', 'enviada') OR (m.estado = 'retida' AND m.motivo = 'envio_incerto'))))) THEN
+                        AND (m.estado IN ('na_fila', 'enviada') OR (m.estado = 'retida' AND m.motivo = 'envio_incerto'))
+                        AND left(ml.simplificar(btrim(COALESCE(m.texto, ''))), 30) = left(ml.simplificar(v_txt), 30)))) THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'dela');
   END IF;
   INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (k.missao_id, 'recado', true, now()) RETURNING id INTO v_lote;
