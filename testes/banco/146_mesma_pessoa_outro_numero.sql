@@ -1,6 +1,6 @@
 -- Teste: a mesma pessoa com outro número (sql/146, DEC-356). Dados inventados.
 -- A cliente que refaz o cadastro do site com outro número entra no contato que já existe (pelo e-mail com o nome, ou
--- pelo nome com a empresa), e a pessoa do CRM segue o número novo, sem contato novo: o número do contato passa a ser o novo e o histórico fica. O nome de uma palavra só, o
+-- pelo nome com a empresa, que não junta mais: só o e-mail com o nome), e a pessoa do CRM segue o número novo, sem contato novo: o número do contato passa a ser o novo e o histórico fica. O nome de uma palavra só, o
 -- nome e a empresa de duas pessoas diferentes e quem saiu não juntam.
 BEGIN;
 DO $t$
@@ -51,13 +51,13 @@ BEGIN
   ASSERT (SELECT p.numero_hmac FROM ml.pessoas p JOIN ml.contatos x ON x.pessoa_id = p.id WHERE x.id = k) = h[2], 'a pessoa do CRM ficou com o número antigo';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.pessoas WHERE numero_hmac = h[1]), 'ficou uma pessoa do CRM com o número antigo';
 
-  -- 3. Sem e-mail, o mesmo nome (com outra caixa e sem acento) e a mesma empresa: o mesmo contato.
+  -- 3. Sem e-mail, o mesmo nome e a mesma empresa: não junta (decisão do Jean, 10/12: só o e-mail com o nome), contato novo.
   r := ml.api_receber_evento(chave_rx, base || jsonb_build_object('evento_id', '6a7e1c2a-9d1f-4c55-8c1e-000000145003',
          'pessoa', jsonb_build_object('nome', 'cliente inventada sa', 'telefone', tel[3]),
          'empresa', jsonb_build_object('nome', 'CLINICA EXEMPLO LTDA')), 400, h[3]);
   PERFORM ml.api_trabalhar_eventos();
-  ASSERT (SELECT id FROM ml.contatos WHERE numero_hmac = h[3]) = k, 'o nome com a empresa não juntou';
-  ASSERT (SELECT count(*) FROM ml.contatos WHERE missao_id = perm) = 1, 'o nome com a empresa abriu outra conversa';
+  ASSERT (SELECT id FROM ml.contatos WHERE numero_hmac = h[3]) <> k, 'o nome com a empresa juntou';
+  ASSERT (SELECT numero_hmac FROM ml.contatos WHERE id = k) = h[2], 'o nome com a empresa tirou o número do contato';
 
   -- 4. O nome de uma palavra só, com a mesma empresa: não basta, contato novo.
   r := ml.api_receber_evento(chave_rx, base || jsonb_build_object('evento_id', '6a7e1c2a-9d1f-4c55-8c1e-000000145004',
@@ -65,7 +65,7 @@ BEGIN
          'empresa', jsonb_build_object('nome', 'Clínica Exemplo Ltda.')), 400, h[4]);
   PERFORM ml.api_trabalhar_eventos();
   ASSERT (SELECT id FROM ml.contatos WHERE numero_hmac = h[4]) <> k, 'o nome de uma palavra juntou';
-  ASSERT (SELECT id FROM ml.contatos WHERE numero_hmac = h[3]) = k, 'o nome de uma palavra tirou o número do contato';
+  ASSERT (SELECT numero_hmac FROM ml.contatos WHERE id = k) = h[2], 'o nome de uma palavra tirou o número do contato';
 
   -- 5. Duas pessoas diferentes com o mesmo nome e a mesma empresa: não junta, contato novo.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, marca, papel_negocio, empresa_site)
@@ -76,10 +76,10 @@ BEGIN
   RETURNING id INTO kd2;
   ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Pessoa Dupla Inventada'),
            'empresa', jsonb_build_object('nome', 'Empresa Dupla')), h[7]) IS NULL, 'juntou com uma de duas pessoas';
-  -- Com uma só, junta.
+  -- Com uma só, sem o e-mail, também não junta (decisão do Jean, 10/12).
   UPDATE ml.contatos SET empresa_site = 'outra empresa' WHERE id = kd2;
   ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Pessoa Dupla Inventada'),
-           'empresa', jsonb_build_object('nome', 'Empresa Dupla')), h[7]) = kd1, 'não achou a pessoa que é uma só';
+           'empresa', jsonb_build_object('nome', 'Empresa Dupla')), h[7]) IS NULL, 'o nome com a empresa juntou sem o e-mail';
   -- Outra marca não junta.
   ASSERT ml.mesma_pessoa_outro_numero('avx', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Pessoa Dupla Inventada'),
            'empresa', jsonb_build_object('nome', 'Empresa Dupla')), h[7]) IS NULL, 'juntou em outra marca';

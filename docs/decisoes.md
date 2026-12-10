@@ -39,8 +39,7 @@ número e virou uma pessoa nova, sem o histórico. **Completa a DEC-260 e a DEC-
 
 - **Antes:** a mesma pessoa era só o mesmo número (o HMAC) dentro da marca.
 - **Agora:** sem o contato pelo número e sem conversa dos últimos 7 dias, o 93 procura numa conversa aberta da marca o
-  mesmo e-mail com o mesmo nome, ou o mesmo nome (de duas palavras ou mais, sem diferença de maiúscula, acento e
-  pontuação) com a mesma empresa. Achando uma pessoa só, o número novo passa a ser o do contato que já existe (o LID
+  mesmo e-mail com o mesmo nome (sem diferença de maiúscula, acento e pontuação). Achando uma pessoa só, o número novo passa a ser o do contato que já existe (o LID
   antigo sai), sem contato novo nem conversa nova, e a conversa segue com o histórico de antes. A origem nova entra no
   mesmo contato, e a pessoa do CRM segue o número novo (o "esquecer" e o "pare" a levam junto).
 - **Nunca junta:** o e-mail sozinho (o e-mail da recepção é de várias pessoas), dois contatos diferentes com o mesmo
@@ -48,9 +47,9 @@ número e virou uma pessoa nova, sem o histórico. **Completa a DEC-260 e a DEC-
   saiu, quem está nos "Números que ela não responde" e quem foi esquecido (o número antigo). Aí segue como antes.
 - **Os dados:** o e-mail do site passa a ficar no contato também no RXSync (antes, só na AVX), e o nome da empresa
   (`contatos.empresa_site`), arrumado para comparar. Os dois saem no esquecer e no apagar.
-- **Risco aceito, a confirmar pelo Jean (Q no PR):** o nome e a empresa podem ser públicos; quem souber os dois e
-  preencher o site com outro número recebe a conversa com o histórico. A alternativa é não juntar sozinha e avisar o
-  Jean ("parece a mesma pessoa, juntar?").
+- **Decisão do Jean (10/12, 20h):** junta sozinha só pelo e-mail com o mesmo nome. O nome com a empresa, sem o e-mail,
+  não junta (o nome e a empresa podem ser públicos, e quem soubesse os dois veria o histórico): abre contato novo, como
+  antes, sem perguntar ao Jean.
 - **Onde:** o `sql/146` (a `ml.mesma_pessoa_outro_numero`, a `ml.api_evento_da_pessoa`); `docs/fluxo/negocios.md`.
   Teste: `testes/banco/146`.
 

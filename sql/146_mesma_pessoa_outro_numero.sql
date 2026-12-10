@@ -9,8 +9,8 @@
 --   (sai no esquecer e no apagar, com o e-mail, pelo gatilho contato_sem_email);
 -- - ml.nome_para_juntar (nova): o nome arrumado para comparar (minúsculas, sem acento, sem pontuação, um espaço);
 -- - ml.mesma_pessoa_outro_numero (nova): sem o mesmo número, o contato de uma conversa aberta da marca com o mesmo
---   e-mail e o mesmo nome, ou com o mesmo nome (de duas palavras ou mais) e a mesma empresa (o e-mail sozinho não basta); só quando a resposta é uma só (dois
---   contatos diferentes pelo nome e empresa: não junta); quem saiu, está na lista do Jean ou foi esquecido nunca junta;
+--   e-mail e o mesmo nome (o e-mail sozinho não basta; o nome com a empresa também não, decisão do Jean); só quando a
+--   resposta é uma só; quem saiu, está na lista do Jean ou foi esquecido nunca junta;
 -- - ml.api_evento_da_pessoa (sobre a do sql/124): o mesmo texto; sem o contato pelo número e sem conversa dos últimos 7
 --   dias, chama a de cima e, achando, troca o número do contato pelo novo (o LID antigo sai), sem contato novo; e grava
 --   o e-mail nas duas marcas (antes, só na AVX) e o nome da empresa; a pessoa do CRM passa ao número novo, para o
@@ -60,10 +60,9 @@ BEGIN
     AND x.numero_hmac IS DISTINCT FROM p_tel_hmac AND x.numero IS NOT NULL
     AND x.esquecido_em IS NULL AND x.apagado_em IS NULL AND x.estado <> 'saiu'
     AND (mi.estado = 'em_andamento' OR (NOT mi.permanente AND mi.estado IN ('aguardando', 'pausada', 'parecer_pronto')))
-    -- O e-mail sozinho não basta (o e-mail da recepção é de várias pessoas): o e-mail com o mesmo nome, ou o nome com a
-    -- mesma empresa.
-    AND ((v_email IS NOT NULL AND x.email = v_email AND ml.nome_para_juntar(x.nome) = ml.nome_para_juntar(p_corpo->'pessoa'->>'nome'))
-         OR (v_nome IS NOT NULL AND ml.nome_para_juntar(x.nome) = v_nome AND x.empresa_site = v_emp))
+    -- O e-mail sozinho não basta (o e-mail da recepção é de várias pessoas): só o e-mail com o mesmo nome.
+    -- Decisão do Jean (10/12): só o e-mail com o mesmo nome junta; o nome com a empresa, sem o e-mail, não junta.
+    AND (v_email IS NOT NULL AND x.email = v_email AND ml.nome_para_juntar(x.nome) = ml.nome_para_juntar(p_corpo->'pessoa'->>'nome'))
     -- O número antigo que pediu para sair, que está na lista do Jean ou que foi esquecido nunca junta (trava 1).
     AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = x.numero_hmac)
     AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n2 WHERE n2.numero_hmac = x.numero_hmac)
@@ -74,7 +73,7 @@ BEGIN
   RETURN v_ids[1];
 END
 $fn$;
-COMMENT ON FUNCTION ml.mesma_pessoa_outro_numero(text, jsonb, text) IS 'Workflow 93: a mesma pessoa que voltou ao site com outro número: o contato de uma conversa aberta da marca com o mesmo e-mail e o mesmo nome, ou com o mesmo nome (duas palavras ou mais) e a mesma empresa, só quando é um só; nunca quem saiu, está na lista do Jean ou foi esquecido (DEC-356).';
+COMMENT ON FUNCTION ml.mesma_pessoa_outro_numero(text, jsonb, text) IS 'Workflow 93: a mesma pessoa que voltou ao site com outro número: o contato de uma conversa aberta da marca com o mesmo e-mail e o mesmo nome (o nome com a empresa não basta, decisão do Jean), só quando é um só; nunca quem saiu, está na lista do Jean ou foi esquecido (DEC-356).';
 REVOKE ALL ON FUNCTION ml.mesma_pessoa_outro_numero(text, jsonb, text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.contato_sem_email()
@@ -180,7 +179,7 @@ BEGIN
       v_ja := FOUND;
     END IF;
   END IF;
-  -- A mesma pessoa com outro número (DEC-356): sem o número, procura pelo e-mail e pelo nome com a empresa,
+  -- A mesma pessoa com outro número (DEC-356): sem o número, procura pelo e-mail com o nome,
   -- numa conversa aberta da marca; achou uma só, o número novo entra no contato que já existe, sem contato novo, e a
   -- conversa segue com o histórico de antes.
   IF NOT v_achou AND NOT v_ja THEN
@@ -276,5 +275,5 @@ BEGIN
   RETURN 'pessoa_registrada';
 END
 $fn$;
-COMMENT ON FUNCTION ml.api_evento_da_pessoa(ml.api_eventos) IS 'Workflow 93: a pessoa que deixou o telefone no site entra no contato da marca (o mesmo número é a mesma pessoa, trava 73; com outro número, o mesmo e-mail ou o mesmo nome com a mesma empresa numa conversa aberta da marca também, e o número novo entra no contato, DEC-356) ou na missão permanente, com a origem; com o touch point da vez ligado (o avx.ficha no formulário da AVX, DEC-267; o da entrada no RXSync, DEC-276; o rxsync.chat no chat, com a dúvida, DEC-284), abre a vez; o pedido do titular (o chat sem a caixa) grava a base legal do art. 7º, V, e o contato novo só recebe a resposta (DEC-312, trava 95); a ficha concluída para a retomada (DEC-260) e, com o rxsync.ficha ligado, abre as boas-vindas (DEC-276); o evento com mais de 72 horas e o de quem já conversa com ela na marca (a missão do Jean com o negócio da marca conta) só juntam a origem ao contato (DEC-315, trava 97); a ficha do site da AVX, um pedido da própria pessoa, abre a vez dela, que é a resposta, uma vez só (DEC-331, trava 108).';
+COMMENT ON FUNCTION ml.api_evento_da_pessoa(ml.api_eventos) IS 'Workflow 93: a pessoa que deixou o telefone no site entra no contato da marca (o mesmo número é a mesma pessoa, trava 73; com outro número, o mesmo e-mail com o mesmo nome numa conversa aberta da marca também, e o número novo entra no contato, DEC-356) ou na missão permanente, com a origem; com o touch point da vez ligado (o avx.ficha no formulário da AVX, DEC-267; o da entrada no RXSync, DEC-276; o rxsync.chat no chat, com a dúvida, DEC-284), abre a vez; o pedido do titular (o chat sem a caixa) grava a base legal do art. 7º, V, e o contato novo só recebe a resposta (DEC-312, trava 95); a ficha concluída para a retomada (DEC-260) e, com o rxsync.ficha ligado, abre as boas-vindas (DEC-276); o evento com mais de 72 horas e o de quem já conversa com ela na marca (a missão do Jean com o negócio da marca conta) só juntam a origem ao contato (DEC-315, trava 97); a ficha do site da AVX, um pedido da própria pessoa, abre a vez dela, que é a resposta, uma vez só (DEC-331, trava 108).';
 REVOKE ALL ON FUNCTION ml.api_evento_da_pessoa(ml.api_eventos) FROM PUBLIC;
