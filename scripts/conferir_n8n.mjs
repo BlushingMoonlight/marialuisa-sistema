@@ -84,9 +84,15 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
 }
 
 const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith('.sql')).sort() : [];
+// As faixas que o orquestrador reservou para outra sessão que trabalha ao mesmo tempo (10/12/2026: o sql/134 a 139, do
+// conserto das travas e do aviso de IA): o buraco delas não é erro enquanto o PR dela não entra.
+const sqlReservados = new Set([134, 135, 136, 137, 138, 139]);
+let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }
-  if (Number(f.slice(0, 3)) !== i + 1) erro(f, `número fora de ordem (esperado ${String(i + 1).padStart(3, '0')})`);
+  while (sqlReservados.has(sqlEsperado) && Number(f.slice(0, 3)) !== sqlEsperado) sqlEsperado++;
+  if (Number(f.slice(0, 3)) !== sqlEsperado) erro(f, `número fora de ordem (esperado ${String(sqlEsperado).padStart(3, '0')})`);
+  sqlEsperado = Number(f.slice(0, 3)) + 1;
   const t = fs.readFileSync(path.join('sql', f), 'utf8');
   const cab = t.split('\n').slice(0, 15).join('\n');
   for (const [r, o] of [[/O que é:/, 'o que é'], [/Quem usa:/, 'quem usa'], [/Pode rodar de novo:/, 'se pode rodar de novo']]) if (!r.test(cab)) erro(f, `o cabeçalho não diz ${o}`);

@@ -4,7 +4,7 @@
 -- Quem usa: o 93 (a ml.abrir_retomada pela ml.api_evento_da_pessoa, e a vez pela ml.retomadas_a_fazer), o 62 (a
 --   ml.perguntas_do_dia) e o CRM (o gatilho na ml.origens_do_contato).
 -- Pode rodar de novo: sim. CREATE OR REPLACE e DROP TRIGGER IF EXISTS.
--- O que é (DEC-350 a DEC-352, trava 109; decisão do Jean de 10/12/2026: a Maria é autônoma):
+-- O que é: a decisão do Jean de 10/12/2026, a Maria autônoma (DEC-350 a DEC-352, trava 109):
 --   - ml.abrir_retomada (sobre a do sql/114): o pedido de demonstração, o mini teste e a ficha da AVX começam a vez na
 --     hora, com o 1º contato junto (antes, 1 hora depois); o cadastro que parou no meio (a ficha.iniciada), 2 horas
 --     depois (antes, 30 minutos e mais 1 hora). A vez vai no aviso do lead novo e o começo não avisa de novo (DEC-285).
