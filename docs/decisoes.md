@@ -4,7 +4,26 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-342**.
+Próximo número livre: **DEC-343**.
+
+## DEC-342 — O Jean pode pedir, no briefing, para retomar uma cliente que já existe
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador: a trava 51 (DEC-181) barrou a volta de uma cliente da RXSync
+que tinha cancelado o teste. **Completa a DEC-181 e a DEC-188.**
+
+- **O `retomar_cliente` `true`** no briefing de uma prospecção nova, com **um contato só**: a trava 51 (quem conversou
+  com ela no negócio nos últimos 6 meses e a mesma empresa) não barra esse contato. Só o Jean pede; ela nunca liga
+  sozinha.
+- **Continuam recusados**, com ou sem o pedido: o bloqueado (trava 1), o da lista "Números que ela não responde" (trava
+  28), o "não tenho interesse" dos 6 meses (DEC-103) e quem já está numa missão aberta (DEC-031).
+- **Sem duplicar:** a pessoa do CRM é a mesma (o banco liga pelo número), e a relação também (uma por tipo): ela passa a
+  apontar para o contato novo, sem mudar a etapa, e a linha do tempo anota que o Jean pediu a retomada.
+- **A conversa continua:** as conversas anteriores do número, na mesma marca e nos 6 meses de guarda, vão ao 21 (o
+  "antes", como na secretária, DEC-140); ela segue o assunto sem começar do zero.
+- **Recusa:** `retomar_invalido` quando o valor não é `true` nem `false`, quando há mais de um contato, fora da
+  prospecção ou numa rodada nova.
+- **Onde:** `sql/130` (a coluna `ml.missoes.retomar_cliente`, a `ml.comando_criar_missao` e a
+  `ml.contexto_da_resposta`); o 10 deixa passar o `retomar_cliente`. Teste: `testes/banco/131`. Trava 51.
 
 ## DEC-341 — O resultado da troca de modelo vai ao WhatsApp do Jean e também por e-mail
 

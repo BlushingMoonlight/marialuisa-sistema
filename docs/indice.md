@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (330)
+## Decisões (331)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-342 | O Jean pode pedir, no briefing, para retomar uma cliente que já existe | trava 51 |
 | DEC-341 | O resultado da troca de modelo vai ao WhatsApp do Jean e também por e-mail | — |
 | DEC-340 | O fim da AVX do lado da Maria: a remessa terminou vazia, uma chave nova do conhecimento para o site e a dos eventos revogada depois do 11 | — |
 | DEC-339 | Os dois testes de legítimo interesse foram aprovados pelo Jean, como estão | — |
@@ -394,7 +395,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 48 | O mesmo número é sempre a mesma pessoa no CRM: nenhum caminho cria uma pessoa repetida; nunca um grupo nem um bloqueado | banco |
 | 49 | O CRM sai no "pare" e no "esquecer" na hora, e 6 meses depois da última conversa | banco |
 | 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu | banco |
-| 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa | banco |
+| 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa; só o `retomar_cliente` do Jean, numa prospecção nova de um (…) | banco |
 | 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo" (…) | n8n, banco |
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual (…) | banco, n8n |
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às (…) | banco, n8n |
