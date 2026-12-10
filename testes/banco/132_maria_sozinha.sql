@@ -4,13 +4,14 @@
 -- conversa; o recado que sai tira a marca; a pessoa responde, e a resposta dela (o preço da tabela e a condição que o
 -- Jean deu) vai à fila e sai, sem lote esperando o Jean e sem nenhuma mensagem dele. Também: a mensagem do aparelho do
 -- Jean, a dela mesma de volta pela Evolution, o "tirar_marca", e o que continua retido (o desconto que ninguém deu, o
--- preço fora da tabela e a frase de quem desdiz). Dados inventados.
+-- preço fora da tabela, a condição sem número ou de outro tipo, a promessa sem a mesma porcentagem e a frase de quem
+-- desdiz), a dela no envio incerto e o contato a quem o Jean escreveu primeiro. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
   rx bigint; rx2 bigint; k bigint; k2 bigint; l bigint; v bigint; r jsonb; ro_antes bigint; n int; f record;
   h text := encode(sha256('sozinha132-1'::bytea), 'hex'); h2 text := encode(sha256('sozinha132-2'::bytea), 'hex');
-  h3 text := encode(sha256('sozinha132-3'::bytea), 'hex');
+  h3 text := encode(sha256('sozinha132-3'::bytea), 'hex'); h4 text := encode(sha256('sozinha132-4'::bytea), 'hex'); k4 bigint;
 BEGIN
   PERFORM ml.marcar_numero(true);
 
@@ -83,6 +84,20 @@ BEGIN
   ASSERT 'desconto' = ANY (ml.conferir_venda('Faço por 249 pra você', rx, k)), 'o desconto com outro número passou';
   ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda('O Essencial fica R$ 249 por mês', rx, k)), 'o preço fora da tabela passou';
   ASSERT ml.numeros_do_texto('R$ 1.297,90, 269,10 e 30 dias') @> ARRAY[1297.90, 269.1, 30]::numeric[], 'os números do texto';
+  -- A condição do Jean vale com o número e o tipo que ele usou: os "30 dias" dele não viram preço de R$ 30, o grátis dele
+  -- não vira desconto, e sem número nada passa.
+  ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda('O Essencial fica R$ 30 por mês', rx, k)), 'os 30 dias viraram preço';
+  ASSERT 'desconto' = ANY (ml.conferir_venda('Fica com 30% de desconto', rx, k)), 'o grátis do Jean virou desconto';
+  ASSERT 'desconto' = ANY (ml.conferir_venda('Consigo o primeiro mês de graça pra você', rx, k)), 'o grátis sem número passou';
+  ASSERT NOT ml.condicao_autorizada('7% de desconto', 'Oi, o teste grátis é de 7 dias'), 'o grátis da abertura autorizou desconto';
+  ASSERT NOT ml.condicao_autorizada('fica isento da implantacao', 'Oi, o teste grátis é de 7 dias'), 'a condição sem número passou';
+  ASSERT ml.condicao_autorizada('sao 30 dias gratis', 'A equipe libera 30 dias de teste grátis'), 'a condição do Jean não passou';
+  -- A promessa só tem fonte com a mesma porcentagem: "até 40 profissionais" não é fonte de "40% das faltas".
+  UPDATE ml.missoes SET pode_dizer = ARRAY['Atende clínicas de até 40 profissionais.'] WHERE id = rx2;
+  ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('A RXSync reduz 40% das faltas', rx2, k2)), 'os 40 profissionais viraram fonte';
+  ASSERT ml.numeros_no_sentido('Até 40 profissionais, R$ 299 ou 599 reais, 15% e mais de 2.500', 'pct') = ARRAY[15]::numeric[]
+     AND ml.numeros_no_sentido('Até 40 profissionais, R$ 299 ou 599 reais, 15% e mais de 2.500', 'reais') @> ARRAY[299, 599]::numeric[]
+     AND ml.numeros_no_sentido('Até 40 profissionais, R$ 299 ou 599 reais, 15% e mais de 2.500', 'mais_de') = ARRAY[2500]::numeric[], 'os números no sentido';
   -- A frase de quem desdiz continua esperando o Jean.
   v := ml.enfileirar_resposta(k, 'Me enganei, o teste é de 7 dias', 'texto');
   r := ml.segurar_desmentido(jsonb_build_object('ok', true, 'na_fila', v), k, 'false');
@@ -101,6 +116,18 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviada_em)
   VALUES (k, h, 'saida', 'Te mando o link agora', 'texto', 'enviada', now());
   ASSERT ml.jean_escreveu_do_aparelho(h, '', 'ABCDEF132002', 'Te mando o link agora')->>'motivo' = 'dela', 'a dela entrou como do Jean';
+  -- A dela no envio incerto (retida, pode ter saído), criada há muito tempo: também é dela.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, motivo, criada_em, enviando_em)
+  VALUES (k, h, 'saida', 'O link do teste é este aqui', 'texto', 'retida', 'envio_incerto', now() - interval '3 hours', now() - interval '2 minutes');
+  ASSERT ml.jean_escreveu_do_aparelho(h, '', 'ABCDEF132004', 'O link do teste é este aqui')->>'motivo' = 'dela', 'a do envio incerto entrou como do Jean';
+  ASSERT ml.jean_escreveu_do_aparelho(h, '', 'ABCDEF132005', 'Outro texto qualquer')->>'motivo' = 'dela', 'a saindo sem id entrou como do Jean';
+  -- O contato que ainda não tinha recebido nada: o Jean escreveu primeiro, e a abertura dela na fila não sai mais.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
+  VALUES (rx2, 'empresa', 'Quarta Clínica Inventada', '5548988' || '132005', h4, 'pesquisa', 'teste', 'teste', true, 'a_contatar') RETURNING id INTO k4;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k4, h4, 'saida', 'Oi, tudo bem?', 'texto', 'na_fila') RETURNING id INTO v;
+  r := ml.jean_escreveu_do_aparelho(h4, '', 'ABCDEF132006', 'Oi, aqui é da equipe da RXSync');
+  ASSERT (r->>'ok')::boolean AND (SELECT estado FROM ml.contatos WHERE id = k4) = 'contatado' AND (SELECT estado FROM ml.mensagens WHERE id = v) = 'descartada',
+    'a abertura saiu depois da mensagem do Jean: ' || r::text;
   -- Quem não é contato de missão: nada é guardado.
   ASSERT ml.jean_escreveu_do_aparelho(h3, '', 'ABCDEF132003', 'Oi')->>'motivo' = 'sem_contato', 'o de fora entrou';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE evolution_id = 'ABCDEF132003'), 'o de fora foi guardado';

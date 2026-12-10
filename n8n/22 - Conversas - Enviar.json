@@ -49,7 +49,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Primeiro, a resposta ao lead quente é relida (DEC-324, trava 105): se a conversa andou, sai da fila e volta ao 21\n-- (reescrever). Depois, a conferência do que não sai sozinho (DEC-322, trava 103), para toda origem (o retorno, a\n-- retomada, o lembrete): a resposta que desdiz ou é a primeira depois de um recado do Jean vai ao lote que espera, e o\n-- 30 avisa. Só depois, a fila.\nSELECT f.*, ml.tempo_digitando(f.texto) AS espera_ms\nFROM (SELECT * FROM ml.reler_quentes() UNION ALL SELECT * FROM ml.desmentidos_na_fila() UNION ALL SELECT * FROM ml.fila_para_enviar(5, ARRAY[$1, $2])) f;",
+        "query": "-- Primeiro, a resposta ao lead quente é relida (DEC-324, trava 105): se a conversa andou, sai da fila e volta ao 21\n-- (reescrever). Depois, a conferência do que não sai sozinho (DEC-322, DEC-345, trava 103), para toda origem (o retorno,\n-- a retomada, o lembrete): só a resposta que desdiz vai ao lote que espera, e o 30 avisa; a primeira depois de um\n-- recado do Jean sai sozinha. Só depois, a fila.\nSELECT f.*, ml.tempo_digitando(f.texto) AS espera_ms\nFROM (SELECT * FROM ml.reler_quentes() UNION ALL SELECT * FROM ml.desmentidos_na_fila() UNION ALL SELECT * FROM ml.fila_para_enviar(5, ARRAY[$1, $2])) f;",
         "options": {
           "queryReplacement": "={{ [ $env.ML_JEAN_WHATSAPP || '', $env.ML_JEAN_EMAIL || '' ] }}"
         }

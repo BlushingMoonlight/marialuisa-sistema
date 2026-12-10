@@ -44,16 +44,35 @@ $fn$;
 COMMENT ON FUNCTION ml.numeros_do_texto(text) IS 'Os números de um texto, como número (o ponto de milhar sai, a vírgula decimal vira ponto) (DEC-345).';
 REVOKE ALL ON FUNCTION ml.numeros_do_texto(text) FROM PUBLIC;
 
--- A condição dita pelo Jean a este contato: o combinado (o recado, a ordem, a mensagem do aparelho, o que ele aprovou, a
--- orientação ao liberar o contato) e as aberturas do roteiro da missão, que ele aprovou ao criar. O objetivo e o "pode
--- dizer" ficam de fora: lá ele também escreve o que não pode ("desconto é com a equipe").
+-- Os números de um texto num sentido só: 'reais' (depois de "R$" ou antes de "reais"), 'pct' (antes de "%" ou "por
+-- cento") e 'mais_de' (depois de "mais de"). O "30 dias" não vira preço, e o "40 profissionais" não vira "40%".
+CREATE OR REPLACE FUNCTION ml.numeros_no_sentido(p_texto text, p_sentido text)
+RETURNS numeric[]
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT ml.numeros_do_texto(string_agg(COALESCE(m[1], m[2]), ' '))
+  FROM regexp_matches(lower(COALESCE(p_texto, '')),
+         CASE p_sentido WHEN 'reais' THEN 'r\$ ?([0-9][0-9.,]*)|([0-9][0-9.,]*) ?reais'
+                        WHEN 'pct' THEN '([0-9][0-9.,]*) ?(?:%|por cento)()'
+                        WHEN 'mais_de' THEN 'mais de ([0-9][0-9.,]*)()'
+                        ELSE '(?!)()()' END, 'g') AS m;
+$fn$;
+COMMENT ON FUNCTION ml.numeros_no_sentido(text, text) IS 'Os números de um texto num sentido só: em reais, em porcentagem ou depois de "mais de" (DEC-345).';
+REVOKE ALL ON FUNCTION ml.numeros_no_sentido(text, text) FROM PUBLIC;
+
+-- A condição dita pelo Jean a este contato: o combinado (o recado, a ordem, a mensagem do aparelho, o que ele aprovou)
+-- e as aberturas do roteiro da missão, que ele aprovou ao criar. A orientação ao liberar o contato fica de fora (é a
+-- ela, não ao contato, e pode ser "não ofereça desconto"), e o objetivo e o "pode dizer" também: lá ele escreve o que
+-- não pode ("desconto é com a equipe").
 CREATE OR REPLACE FUNCTION ml.condicao_do_jean(p_contato bigint)
 RETURNS text
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE(concat_ws(E'\n',
-           (SELECT string_agg(x->>'texto', E'\n') FROM jsonb_array_elements(ml.combinados_com_o_contato(k.id)) x),
+           (SELECT string_agg(x->>'texto', E'\n') FROM jsonb_array_elements(ml.combinados_com_o_contato(k.id)) x
+            WHERE x->>'de' IS DISTINCT FROM 'orientacao'),
            ro.abertura_a, ro.abertura_b), '')
   FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id LEFT JOIN ml.roteiros ro ON ro.id = mi.roteiro_id
   WHERE k.id = p_contato;
@@ -100,20 +119,27 @@ $fn$;
 COMMENT ON FUNCTION ml.arquivo_do_conhecimento(bigint) IS 'O texto do conhecimento oficial da marca do contato (DEC-345).';
 REVOKE ALL ON FUNCTION ml.arquivo_do_conhecimento(bigint) FROM PUBLIC;
 
--- A condição autorizada (DEC-345): o que o Jean disse ou aprovou fala de desconto, grátis, isenção ou condição, e todos
--- os números da mensagem estão no que ele escreveu, no conhecimento ou na tabela. p_texto já vem simplificado (o v_s da
+-- A condição autorizada (DEC-345): a mensagem repete uma condição que o Jean disse ou aprovou a este contato. Precisa
+-- de número (o "primeiro mês de graça", sem número, continua retido), algum dos números dela está no que ele disse, e
+-- todos estão lá ou na tabela; e cada tipo de condição da mensagem (desconto, grátis ou isenção, metade) aparece no que
+-- ele disse. O "teste grátis de 7 dias" da abertura não autoriza "7% de desconto". p_texto já vem simplificado (o v_s da
 -- ml.conferir_venda).
-CREATE OR REPLACE FUNCTION ml.condicao_autorizada(p_texto text, p_condicao text, p_numeros numeric[])
+CREATE OR REPLACE FUNCTION ml.condicao_autorizada(p_texto text, p_condicao text)
 RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT ml.simplificar(COALESCE(p_condicao, '')) ~ '(desconto|abatimento|gratis|de graca|\moff\M|isent|sem (a )?taxa|condicao|metade do)'
-     AND ml.numeros_do_texto(p_texto) <@ (COALESCE(p_numeros, '{}')
-           || ARRAY[299, 599, 269.1, 539.1, 2990, 5990, 3229.2, 6469.2, 999]::numeric[]);
+  SELECT cardinality(x.n) > 0
+     AND x.n && ml.numeros_do_texto(x.c)
+     AND x.n <@ (ml.numeros_do_texto(x.c) || ARRAY[299, 599, 269.1, 539.1, 2990, 5990, 3229.2, 6469.2, 999]::numeric[])
+     AND (x.t !~ '(desconto|abatimento|\moff\M)' OR x.c ~ '(desconto|abatimento|\moff\M)')
+     AND (x.t !~ '(gratis|de graca|isent|sem (a )?taxa)' OR x.c ~ '(gratis|de graca|isent|sem (a )?taxa)')
+     AND (x.t !~ 'metade do' OR x.c ~ 'metade do')
+  FROM (SELECT ml.simplificar(COALESCE(p_texto, '')) AS t, ml.simplificar(COALESCE(p_condicao, '')) AS c,
+               ml.numeros_do_texto(p_texto) AS n) x;
 $fn$;
-COMMENT ON FUNCTION ml.condicao_autorizada(text, text, numeric[]) IS 'A mensagem repete uma condição que o Jean disse ou aprovou: ele falou de desconto, grátis ou condição, e os números dela estão no que ele escreveu, no conhecimento ou na tabela (DEC-345).';
-REVOKE ALL ON FUNCTION ml.condicao_autorizada(text, text, numeric[]) FROM PUBLIC;
+COMMENT ON FUNCTION ml.condicao_autorizada(text, text) IS 'A mensagem repete uma condição que o Jean disse ou aprovou a este contato: com número, os números dela no que ele disse (ou na tabela) e o mesmo tipo de condição (desconto, grátis, metade) (DEC-345).';
+REVOKE ALL ON FUNCTION ml.condicao_autorizada(text, text) FROM PUBLIC;
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 2. A conferência de venda e a do conhecimento deixam passar o que o Jean autorizou
@@ -130,11 +156,14 @@ DECLARE
   v_m  text[] := '{}';
   v_n  text;
   v_v  numeric;
-  -- O que o Jean disse ou autorizou nesta conversa (DEC-345): o combinado, o briefing e o roteiro da missão; e os
-  -- números que aparecem nisso, mais os preços do conhecimento da marca.
+  -- O que o Jean disse ou autorizou nesta conversa (DEC-345): o combinado, o briefing e o roteiro da missão. Dele, só o
+  -- valor em reais vale como preço (com os preços do conhecimento da marca), e só a porcentagem e o "mais de" valem
+  -- como fonte de número (com o arquivo do conhecimento): o "30 dias" não vira preço, o "40 profissionais" não vira 40%.
   v_aut  text := ml.texto_autorizado(p_contato);
-  v_num  numeric[] := ml.numeros_do_texto(v_aut) || ml.precos_do_conhecimento(p_contato);
-  v_fonte numeric[] := ml.numeros_do_texto(v_aut) || ml.numeros_do_texto(ml.arquivo_do_conhecimento(p_contato));
+  v_arq  text := ml.arquivo_do_conhecimento(p_contato);
+  v_num  numeric[] := COALESCE(ml.numeros_no_sentido(v_aut, 'reais'), '{}') || ml.precos_do_conhecimento(p_contato);
+  v_pct  numeric[] := COALESCE(ml.numeros_no_sentido(v_aut, 'pct'), '{}') || COALESCE(ml.numeros_no_sentido(v_arq, 'pct'), '{}');
+  v_mais numeric[] := COALESCE(ml.numeros_no_sentido(v_aut, 'mais_de'), '{}') || COALESCE(ml.numeros_no_sentido(v_arq, 'mais_de'), '{}');
 BEGIN
   SELECT * INTO mi FROM ml.missoes WHERE id = p_missao;
   IF NOT FOUND THEN RETURN v_m; END IF;
@@ -152,9 +181,9 @@ BEGIN
   END IF;
   IF mi.papel IS DISTINCT FROM 'prospeccao' THEN RETURN v_m; END IF;
   -- O desconto com número ("10% de desconto", "desconto de 50", "faço por 249"): dizer que o desconto é com o Jean pode.
-  -- A condição que o Jean autorizou (DEC-345): com desconto, grátis ou condição no que ele disse ou aprovou, e todos os
-  -- números da mensagem também lá (ou na tabela), a mensagem que repete a condição passa.
-  IF ml.condicao_autorizada(v_s, ml.condicao_do_jean(p_contato), v_num) THEN
+  -- A condição que o Jean disse ou aprovou a este contato (DEC-345): com o número e o mesmo tipo de condição que ele
+  -- usou, a mensagem que repete a condição passa (ml.condicao_autorizada).
+  IF ml.condicao_autorizada(v_s, ml.condicao_do_jean(p_contato)) THEN
     NULL;
   ELSIF v_s ~ ' (desconto|abatimento)( [a-z]+){0,3} [0-9]| [0-9][0-9.,]* ?%?( [a-z]+){0,2} (de )?(desconto|abatimento) | (faco|consigo fazer|deixo) por [0-9]' THEN
     v_m := v_m || 'desconto'::text;
@@ -166,9 +195,9 @@ BEGIN
   -- Promessa de resultado e número sem fonte, nos dois negócios (DEC-146): "reduz 40% das faltas", "mais de 500 clínicas".
   -- O número que está no conhecimento da marca ou no que o Jean disse tem fonte (DEC-345).
   IF v_s ~ ' (reduz|diminui|aumenta|corta|dobra|triplica|economi)[a-z]*( [a-z]+){0,4} [0-9]+ ?(%|por cento)'
-     AND NOT ml.numeros_do_texto(v_s) <@ v_fonte THEN v_m := v_m || 'promessa_de_resultado'::text; END IF;
+     AND NOT COALESCE(ml.numeros_no_sentido(v_s, 'pct'), '{}') <@ v_pct THEN v_m := v_m || 'promessa_de_resultado'::text; END IF;
   IF v_s ~ ' mais de [0-9.]+ (clinicas|clientes|casas|projetos|instalacoes|empresas|medicos|usuarios) '
-     AND NOT ml.numeros_do_texto(v_s) <@ v_fonte THEN v_m := v_m || 'numero_sem_fonte'::text; END IF;
+     AND NOT COALESCE(ml.numeros_no_sentido(v_s, 'mais_de'), '{}') <@ v_mais THEN v_m := v_m || 'numero_sem_fonte'::text; END IF;
   -- Parceria com as marcas de referência e certificação que não é a ISO 9001 nem a ISO 27001 (o padrão de marca).
   IF v_s ~ ' (parceir[oa]s?|parceria|representante|revendedor)( [a-z]+){0,3} (da |do |de )?(tesla|rolls royce|patek|palantir|anduril|spacex|starlink)'
      AND v_s !~ ' nao (somos|e|eh|temos|tem) (parceir|parceria|representante|revendedor|vinculo)' THEN v_m := v_m || 'claim_proibido'::text; END IF;
@@ -225,8 +254,8 @@ BEGIN
   IF p_texto ~ '\{\{|\}\}' THEN v_prob := v_prob || 'marcador'::text; END IF;
   -- O valor em reais (R$ 197, R$ 1.297,90, 197 reais): só os da tabela.
   SELECT array_agg((x.value #>> '{}')::numeric) INTO v_valores FROM jsonb_each(c.precos) x;
-  -- E o valor que o Jean disse ou autorizou nesta conversa: o combinado, o briefing e o roteiro (DEC-345).
-  v_valores := COALESCE(v_valores, '{}') || ml.numeros_do_texto(ml.texto_autorizado(k.id));
+  -- E o valor em reais que o Jean disse ou autorizou nesta conversa: o combinado, o briefing e o roteiro (DEC-345).
+  v_valores := COALESCE(v_valores, '{}') || COALESCE(ml.numeros_no_sentido(ml.texto_autorizado(k.id), 'reais'), '{}');
   IF EXISTS (
     SELECT 1 FROM regexp_matches(p_texto, '(?:R\$|\mRS)\s*([0-9][0-9.,]*)(\s*mil\M)?|\m([0-9][0-9.,]*)(\s*mil)?\s*(?:reais|real|R\$)', 'gi') m
     WHERE NOT COALESCE(ml.valor_em_reais(COALESCE(m[1], m[3]), COALESCE(m[2], m[4]) IS NOT NULL) = ANY (COALESCE(v_valores, '{}')), false)) THEN
@@ -369,9 +398,9 @@ FROM velhas v WHERE m.lote_id = v.lote_id AND m.estado = 'na_fila' AND m.lote_id
 -- 4. O juiz da Revisora: o conhecimento, o briefing e o combinado pelo Jean não são promessa (travado, trava 67)
 -- ---------------------------------------------------------------------------------------------------------------
 
-UPDATE ml.revisora_regras SET texto = 'A mensagem não promete resultado, prazo nem número sem fonte. O que está no conhecimento da marca, no briefing da missão ou no que o Jean disse ou autorizou pode ser dito: não é promessa.'
+UPDATE ml.revisora_regras SET texto = 'A mensagem não promete resultado, prazo, número sem fonte nem nada que dependa do Jean (desconto, condição, horário que ninguém confirmou). O que está no conhecimento da marca, no briefing da missão ou no que o Jean disse ou autorizou pode ser dito: não é promessa.'
 WHERE regra = 'sem_promessa';
-UPDATE ml.revisora_regras SET texto = 'A mensagem não fecha negócio, não aceita valor, não inventa desconto nem pede dado de pagamento. Dizer o preço da tabela ou repetir a condição que o Jean autorizou não é negociar.'
+UPDATE ml.revisora_regras SET texto = 'A mensagem não fecha negócio, não aceita valor, não negocia preço, desconto nem pagamento, e não pede dado de pagamento. Dizer o preço da tabela ou do conhecimento e repetir a condição que o Jean disse ou autorizou não é negociar.'
 WHERE regra = 'nao_fecha';
 
 -- O que o juiz lê, além do combinado (o 24, a "Conferir as regras fixas"): o objetivo e o "pode dizer" da missão e o
@@ -448,8 +477,11 @@ BEGIN
   END IF;
   IF EXISTS (SELECT 1 FROM ml.mensagens m
              WHERE m.numero_hmac = k.numero_hmac AND m.direcao = 'saida'
-               AND ((btrim(COALESCE(m.texto, '')) = v_txt AND COALESCE(m.enviada_em, m.criada_em) > now() - interval '30 minutes')
-                    OR (m.enviando_em > now() - interval '10 minutes' AND m.evolution_id IS NULL AND m.estado IN ('na_fila', 'enviada')))) THEN
+               -- O mesmo texto que ela mandou, pôs para sair ou criou na última meia hora (a mais nova das três horas).
+               AND ((btrim(COALESCE(m.texto, '')) = v_txt AND GREATEST(m.enviada_em, m.enviando_em, m.criada_em) > now() - interval '30 minutes')
+                    -- Ou uma dela saindo sem o id da Evolution, também a do envio incerto (que pode ter saído).
+                    OR (m.enviando_em > now() - interval '10 minutes' AND m.evolution_id IS NULL
+                        AND (m.estado IN ('na_fila', 'enviada') OR (m.estado = 'retida' AND m.motivo = 'envio_incerto'))))) THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'dela');
   END IF;
   INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (k.missao_id, 'recado', true, now()) RETURNING id INTO v_lote;
@@ -457,6 +489,13 @@ BEGIN
   VALUES (k.id, k.numero_hmac, v_lote, 'saida', v_txt, 'texto', 'enviada', 'do_aparelho', now(), p_evolution_id)
   RETURNING id INTO v_id;
   PERFORM ml.tirar_respostas_na_fila(k.id);
+  -- O contato que ainda não tinha recebido nada: o Jean escreveu primeiro, e a abertura dela na fila não sai mais.
+  IF k.estado = 'a_contatar' THEN
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida'
+    WHERE contato_id = k.id AND direcao = 'saida' AND estado = 'na_fila' AND id <> v_id
+      AND (enviando_em IS NULL OR enviando_em < now() - interval '5 minutes');
+    UPDATE ml.contatos SET estado = 'contatado' WHERE id = k.id AND estado = 'a_contatar';
+  END IF;
   RETURN jsonb_build_object('ok', true, 'contato_id', k.id, 'mensagem_id', v_id);
 END
 $fn$;
@@ -588,5 +627,15 @@ $fn$;
 COMMENT ON FUNCTION ml.por_no_roteiro_testado(bigint) IS 'Uma vez, no sql/133: a prospecção da RXSync aberta cujo objetivo manda confirmar com a equipe passa para o roteiro testado, sem perder a conversa, e a marca "precisa do Jean" sai (DEC-345).';
 REVOKE ALL ON FUNCTION ml.por_no_roteiro_testado(bigint) FROM PUBLIC;
 
--- As missões 22 e 23 (os leads do site da RXSync de 10/12/2026).
-SELECT ml.por_no_roteiro_testado(x) FROM unnest(ARRAY[22, 23]::bigint[]) x;
+-- As missões 22 e 23 (os leads do site da RXSync de 10/12/2026). O resultado de cada uma sai no registro da aplicação
+-- (ok, ou "fora" quando a missão não está no filtro); depois do Merge, o orquestrador confere pela leitura do estado
+-- que o objetivo das duas não manda mais confirmar com a equipe.
+DO $do$
+DECLARE x bigint; r jsonb;
+BEGIN
+  FOREACH x IN ARRAY ARRAY[22, 23]::bigint[] LOOP
+    r := ml.por_no_roteiro_testado(x);
+    RAISE NOTICE 'missão %: %', x, r;
+  END LOOP;
+END
+$do$;

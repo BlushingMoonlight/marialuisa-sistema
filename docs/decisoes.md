@@ -20,18 +20,26 @@ sério (DEC-033). **Substitui em parte a DEC-322** (a reescrita e a primeira res
   correções que esperavam por esses dois motivos voltam à fila, se ainda forem a última resposta dela e tiverem menos de
   24 horas; as outras saem como substituídas.
 - **O que está no conhecimento e o que o Jean autorizou não são retidos.** A conferência de venda (`ml.conferir_venda`)
-  e a do conhecimento (`ml.conferir_conhecimento_na_saida`) deixam passar o valor e a condição que o Jean disse ou
-  aprovou nesta conversa (o combinado, as aberturas, o objetivo e o "pode dizer") e o número que está no conhecimento
-  da marca. O desconto que ninguém deu, o grátis fora do teste e o preço fora da tabela e do que o Jean disse continuam
-  retidos.
+  e a do conhecimento (`ml.conferir_conhecimento_na_saida`) deixam passar o que o Jean disse ou aprovou nesta conversa,
+  cada coisa no seu sentido. A **condição** (desconto, grátis, isenção) vem só do combinado com o contato (o recado, a
+  ordem, a mensagem do aparelho, o que ele aprovou) e das aberturas do roteiro, e passa com número e com o mesmo tipo
+  que ele usou: o "30 dias grátis" dele passa; o "primeiro mês de graça" sem número, o "7% de desconto" quando ele só
+  falou de "7 dias grátis" e a orientação a ela ("não ofereça desconto") não autorizam nada. O **preço** vale da tabela,
+  do conhecimento da marca e do valor em reais que está no combinado, nas aberturas, no objetivo ou no "pode dizer" (os
+  "30 dias" não viram R$ 30). A **porcentagem** e o "mais de" só têm fonte com o mesmo número no mesmo sentido, no que o
+  Jean escreveu ou no conhecimento ("até 40 profissionais" não é fonte de "reduz 40% das faltas"). O desconto que
+  ninguém deu, o grátis fora do teste e o preço fora da tabela e do que o Jean disse continuam retidos.
 - **A Revisora.** O juiz lê também o permitido (o objetivo e o "pode dizer" da missão e o conhecimento da marca, até
-  6000 letras), e a sem_promessa e a nao_fecha dizem que repetir isso não é promessa nem negociação (trava 67, PR
+  6000 letras), e a sem_promessa e a nao_fecha continuam vetando o que ninguém confirmou e a negociação de preço, com a
+  ressalva de que repetir o conhecimento, o briefing e o combinado não é promessa nem negociação (trava 67, PR
   travado). Depois das 2 reescritas, a resposta que só falhou no estilo sai; a que falhou numa regra dura continua
   retida.
 - **A marca "precisa do Jean" sai quando o Jean responde.** O recado ou a ordem dele que sai ao contato tira a marca
   (o gatilho `jean_respondeu_o_contato`). A mensagem que ele manda do próprio aparelho, no WhatsApp dela, entra na
   conversa como recado dele já enviado (vale como o combinado, DEC-321), tira a marca e a resposta dela que ainda não
-  saiu (`ml.jean_escreveu_do_aparelho`, o 20); a dela mesma, a de quem saiu e a de fora de missão ficam de fora.
+  saiu (`ml.jean_escreveu_do_aparelho`, o 20); ao contato a quem ela ainda não tinha escrito, a abertura dela na fila
+  não sai mais. A dela mesma (também a do envio incerto), a encaminhada (texto de terceiro, trava 23), a antiga (mais
+  de 10 minutos), a de quem saiu e a de fora de missão ficam de fora.
 - **Dois comandos no 12, sem comando novo na lista fechada do ADR 0009.** `tirar_marca` (a marca sai dos contatos
   escolhidos da missão, ou de todos) e `trocar_briefing` (o objetivo, o "pode dizer" e o roteiro de uma missão em
   andamento, numa versão nova do roteiro com as mesmas aberturas, sem encerrar nem perder a conversa).

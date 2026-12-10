@@ -3,7 +3,8 @@
 // regra de nunca desdizer, a IA marca "desdiz", e a "Gravar a resposta" segura a resposta que desdiz num lote; o 30
 // avisa o Jean com o número do lote. O 24 (a Revisora) lê o combinado no juiz e na reescrita, a reescrita numa conversa
 // com recado do Jean espera o "pode", e o 22 confere a fila de toda origem (o retorno, a retomada) antes de mandar. Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/combinado.mjs
-import fs from 'node:fs'; import assert from 'node:assert/strict';
+import fs from 'node:fs'; import assert from 'node:assert/strict'; import nodeCrypto from 'node:crypto';
+globalThis.__crypto = nodeCrypto;
 import { perigos, regrasDoGit } from '../../scripts/regras_n8n.mjs';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => w.nodes.find(x => x.name === nome);
@@ -98,5 +99,35 @@ caso('o 22: antes da fila, a conferência de toda origem; o 30 avisa a resposta 
     mk({ nome: 'a prospecção da RXSync' }))[0].json;
   assert.equal(t.assunto, 'Maria Luísa, Uma resposta espera o seu ok');
   assert.match(t.texto, /me diga que aprova o lote 42, aqui ou no Projeto\. Se não, diga que recusa, e nada sai\.$/);
+});
+caso('no 20, a mensagem do Jean mandada do aparelho dela: só o texto novo, na conversa individual, sem encaminhada (DEC-345)', () => {
+  const crypto = globalThis.__crypto;
+  const w20 = ler('20 - Conversas - Receber mensagem');
+  const lerJs = no(w20, 'Ler a mensagem').parameters.jsCode;
+  const agora = Math.floor(Date.now() / 1000);
+  const contato = '55119000' + '00009', dela = '55119000' + '00008';
+  const corpo = (o = {}) => mk({ body: { event: 'messages.upsert', instance: 'maria-luisa', data: {
+    key: { remoteJid: contato + '@s.whatsapp.net', fromMe: true, id: 'ABC123', ...(o.key || {}) },
+    message: o.message || { conversation: 'pode ficar com 30 dias grátis' }, messageTimestamp: o.ts ?? agora } } });
+  const l = rodar(lerJs, () => null, corpo())[0].json;
+  assert.equal(l.do_aparelho, true); assert.equal(l.evolution_id, 'ABC123'); assert.equal(l.pessoa, contato); assert.equal(l.tipo, 'texto');
+  // Encaminhada, antiga, sem hora, em grupo e com foto: fora.
+  assert.deepEqual(rodar(lerJs, () => null, corpo({ message: { extendedTextMessage: { text: '50% de desconto', contextInfo: { isForwarded: true } } } })), [], 'a encaminhada');
+  assert.deepEqual(rodar(lerJs, () => null, corpo({ ts: agora - 3600 })), [], 'a antiga');
+  assert.deepEqual(rodar(lerJs, () => null, corpo({ ts: '' })), [], 'sem a hora');
+  assert.deepEqual(rodar(lerJs, () => null, corpo({ key: { remoteJid: '1203630' + '00000001@g.us' } })), [], 'o grupo');
+  assert.deepEqual(rodar(lerJs, () => null, corpo({ message: { imageMessage: { caption: 'x' } } })), [], 'a foto');
+  // Na conversa só por LID, o contato vem do remoteJidAlt, nunca do senderPn (o número dela).
+  const lid = rodar(lerJs, () => null, corpo({ key: { remoteJid: '99887766' + '@lid', senderPn: dela + '@s.whatsapp.net', remoteJidAlt: contato + '@s.whatsapp.net' } }))[0].json;
+  assert.equal(lid.pessoa, contato); assert.ok(lid.lid);
+  // A conversa com o próprio Jean (os avisos dela a ele) fica fora no "Calcular o HMAC"; a com o contato segue.
+  const hm = no(w20, 'Calcular o HMAC').parameters.jsCode;
+  const env = { ML_HMAC_CHAVE: 'chave-de-teste' };
+  const calc = (ll, nums) => new Function('$', '$input', '$env', 'require', hm)(nome => ({ 'Ler a mensagem': mk(ll) })[nome], mk(nums), env, m => (m === 'crypto' ? crypto : null));
+  assert.deepEqual(calc(l, { pessoa: contato, jean: contato, citados: [] }), [], 'a conversa com o Jean');
+  const r = calc(l, { pessoa: contato, jean: '11900000' + '001', citados: [] });
+  assert.equal(r.length, 1); assert.equal(r[0].json.do_aparelho, true); assert.equal(r[0].json.evolution_id, 'ABC123');
+  // E vai à "Anotar a mensagem do aparelho", que só chama a função do banco.
+  assert.match(no(w20, 'Anotar a mensagem do aparelho').parameters.query, /\nSELECT ml\.jean_escreveu_do_aparelho\(NULLIF\(\$1, ''\), NULLIF\(\$2, ''\), \$3, \$4\) AS r;$/);
 });
 console.log(`\n${n} casos certos.`);
