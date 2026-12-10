@@ -50,7 +50,8 @@ BEGIN
   ASSERT rel IS NOT NULL AND rel2 IS NOT NULL AND rel3 IS NOT NULL, 'as relações não nasceram';
   msgs := (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida');
 
-  -- O que trava um passo: a reunião que passou (A), a reunião feita sem o próximo passo (B), o lead sem horário (C).
+  -- O que trava um passo: a reunião que passou (A) e a reunião feita sem o próximo passo (B). O lead sem horário (C)
+  -- não vira pergunta: vale o padrão, e os retornos seguem sem o Jean (DEC-352).
   UPDATE ml.relacoes SET etapa = 'reuniao_marcada', reuniao_em = now() - interval '6 days', atualizada_em = now() - interval '9 days' WHERE id = rel;
   UPDATE ml.relacoes SET etapa = 'reuniao_feita', proximo_passo = NULL, atualizada_em = now() - interval '9 days' WHERE id = rel2;
   UPDATE ml.relacoes SET atualizada_em = now() - interval '9 days' WHERE id = rel3;
@@ -60,25 +61,25 @@ BEGIN
   d := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
   WHILE extract(isodow FROM d) <> 6 LOOP d := d + 1; END LOOP;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.perguntas_do_dia((d + time '10:00') AT TIME ZONE 'America/Sao_Paulo')), 'perguntou no sábado';
-  -- Numa terça: as 3, na ordem, e na linha do tempo; nada à pessoa.
+  -- Numa terça: as 2, na ordem, e na linha do tempo; nada à pessoa; o lead sem horário, nunca.
   d := (now() AT TIME ZONE 'America/Sao_Paulo')::date + 1;
   WHILE extract(isodow FROM d) <> 2 LOOP d := d + 1; END LOOP;
   v_agora := (d + time '10:00') AT TIME ZONE 'America/Sao_Paulo';
   n := 0;
   FOR q IN SELECT * FROM ml.perguntas_do_dia(v_agora) LOOP
     n := n + 1;
-    ASSERT q.relacao_id = CASE n WHEN 1 THEN rel WHEN 2 THEN rel2 ELSE rel3 END, 'a ordem das perguntas: ' || n;
+    ASSERT q.relacao_id = CASE n WHEN 1 THEN rel ELSE rel2 END, 'a ordem das perguntas: ' || n;
     ASSERT q.missao_id = m, 'a pergunta sem a missão';
   END LOOP;
-  ASSERT n = 3, 'as três perguntas: ' || n;
+  ASSERT n = 2, 'as duas perguntas: ' || n;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.perguntas_crm WHERE relacao_id = rel3), 'o lead sem horário virou pergunta (DEC-352)';
   ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND tipo = 'pergunta' AND quem = 'ela'
                  AND texto = 'Perguntei ao Jean: a reunião com Clínica Aurora Centro aconteceu'), 'a pergunta não foi à linha do tempo';
   -- No mesmo dia e no dia seguinte: a mesma pergunta não volta.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.perguntas_do_dia(v_agora)), 'perguntou de novo no mesmo dia';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.perguntas_do_dia(v_agora + interval '1 day')), 'a mesma pergunta voltou';
-  -- Uma reunião nova pergunta de novo, num outro dia; no máximo 3 por dia.
+  -- Uma reunião nova pergunta de novo.
   UPDATE ml.relacoes SET reuniao_em = now() - interval '4 days' WHERE id = rel;
-  ASSERT (SELECT count(*) FROM ml.perguntas_do_dia(v_agora)) = 0, 'passou de 3 no dia';
   ASSERT (SELECT count(*) FROM ml.perguntas_do_dia(v_agora + interval '1 day')) = 1, 'a reunião nova não perguntou';
 
   -- O que andou há mais de 30 dias não vira pergunta; o que o Jean contou depois da referência também não.
@@ -112,7 +113,7 @@ BEGIN
   ASSERT (t->'por_etapa'->>'reuniao_feita')::int = 2 AND (t->'por_etapa'->>'lead')::int = 1, 'as etapas: ' || (t->'por_etapa')::text;
   ASSERT t->'abertas'->0->>'nome' = 'Estúdio Brisa' AND t->'abertas'->0->>'temperatura' = 'quente', 'a quente primeiro: ' || (t->'abertas')::text;
   ASSERT t->'abertas'->2->>'temperatura' = 'fria', 'a fria por último';
-  ASSERT jsonb_array_length(t->'perguntas_sem_resposta') = 2, 'as perguntas sem resposta: ' || (t->'perguntas_sem_resposta')::text;
+  ASSERT jsonb_array_length(t->'perguntas_sem_resposta') = 1, 'as perguntas sem resposta (o lead sem horário não pergunta, DEC-352): ' || (t->'perguntas_sem_resposta')::text;
   ASSERT (t->>'mais_abertas')::int = 0 AND (t->>'mais_passos_do_jean')::int = 0 AND (t->>'mais_perdas_30_dias')::int = 0, 'os mais_: ' || t::text;
   ASSERT (SELECT count(*) FROM ml.atividades) = n, 'a leitura gravou';
   ASSERT r::text NOT LIKE '%3456-0961%' AND r::text NOT LIKE '%34560961%', 'o resumo trouxe o telefone inteiro';

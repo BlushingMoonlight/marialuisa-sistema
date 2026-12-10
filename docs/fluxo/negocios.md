@@ -369,7 +369,8 @@ flowchart TD
   porque é a resposta a um pedido, mas também não abre com mais de 72 horas (o prazo dele já era de 1 dia).
 - O evento de mais de 72 horas também não vai ao aviso do lead (o 90): entra no CRM e na origem, e é só.
 
-**Como ficou nas entradas do RXSync (DEC-276), com o touch point de cada uma ligado:** cada entrada abre a vez dela,
+**Como ficou nas entradas do RXSync (DEC-276), com o touch point de cada uma ligado** (os horários mudaram na DEC-350
+e na DEC-351: o pedido de demonstração e o mini teste escrevem na hora; o cadastro parado, 2 horas depois, uma vez só): cada entrada abre a vez dela,
 como a ficha da AVX (seção 3.8). A ficha iniciada liga pelo `rxsync.ficha` e espera 30 minutos pela concluída; o pedido
 de demonstração liga pelo `rxsync.demonstracao` e começa na hora, porque o site promete "Nossa equipe chama você no
 WhatsApp". O aviso ao Jean sai no começo e diz quantas vezes ela vai escrever. O primeiro contato sai 1 hora depois, na
@@ -541,14 +542,20 @@ como orientação e passa pelas conferências, em vez de sair copiado.
 
 Vale para **todos** que pararam no meio e deixaram telefone, com ou sem a caixa marcada (DEC-247). São dois gatilhos:
 
-- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em 30 minutos);
+- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em 2 horas):
+  uma mensagem só, 2 horas depois, e nada mais sem resposta (DEC-351);
 - **o contato que não respondeu ou não marcou:** o mini teste, o pedido de demonstração e a ficha da AVX, que são de
   envio único, contados a partir do `mini_teste.concluido` ou do `formulario.enviado` (seção 3.8).
 
 ```mermaid
 flowchart TD
-  A[cadastro iniciado e não concluído em 30 minutos, ou formulário e mini teste sem resposta nem reunião] --> B[aviso ao Jean na hora]
-  B --> E[contato 1: em 1 a 4 horas, dentro da janela]
+  A0[cadastro iniciado e não concluído em 2 horas] --> B0[a vez já foi no aviso do lead novo, na hora]
+  B0 --> E0[contato único, 2 horas depois, dentro da janela]
+  E0 --> F0{a pessoa respondeu?}
+  F0 -- sim --> G
+  F0 -- não --> L0[fim: nada mais]
+  A[formulário e mini teste] --> B[a vez vai no aviso do lead novo, na hora: um aviso só]
+  B --> E[contato 1: na hora, dentro da janela]
   E --> F{a pessoa respondeu?}
   F -- sim --> G[conversa normal, no jeito da empresa; a retomada para]
   F -- "recusou ou pediu para parar" --> H[para para sempre]
@@ -563,6 +570,11 @@ flowchart TD
 Os horários caem na janela do contato (trava 2), e os três contatos ficam dentro de 5 dias da ficha. A vez só abre
 para o evento de até 72 horas e para quem ainda não conversa com ela na marca (DEC-315, trava 97, seção 3.1). O "pare" vale para
 todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
+
+**Como ficou desde a DEC-350 e a DEC-351 (10/12/2026):** a vez do pedido de demonstração, do mini teste e da ficha da
+AVX começa na hora, e o 1º contato sai na mesma rodada, na janela; o cadastro parado espera 2 horas e escreve uma vez
+só. A pessoa entra no CRM na hora, como lead quente. O Jean recebe um aviso só, o do lead novo, que leva a vez; o aviso
+do começo só sai quando o do lead não a levou (o lead que desistiu, o resumo do teto). O texto abaixo é o histórico.
 
 **Como ficou no passo 6 (DEC-260):** o 61 confere de meia em meia hora; o aviso ao Jean sai no começo (30 minutos
 depois da ficha iniciada; na hora, no formulário e no mini teste, porque a primeira mensagem da ficha ainda não

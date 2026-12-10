@@ -1,6 +1,9 @@
 -- 146_mesma_pessoa_outro_numero.sql — A mesma pessoa com outro número: o 93 procura também pelo e-mail e pelo nome com a
 -- empresa, junta o número novo ao contato que já existe, sem contato novo, e a conversa segue com o histórico (DEC-356).
 -- Caso de 08/12/2026: uma cliente refez o cadastro do site com outro número e virou uma pessoa nova, sem o histórico.
+-- Quem usa: o 93 (a ml.api_evento_da_pessoa).
+-- Apaga dado: não.
+-- Pode rodar de novo: sim (IF NOT EXISTS, CREATE OR REPLACE).
 -- O que é:
 -- - a coluna empresa_site da ml.contatos: o nome da empresa que a pessoa escreveu no site, já arrumado para comparar
 --   (sai no esquecer e no apagar, com o e-mail, pelo gatilho contato_sem_email);
@@ -13,9 +16,6 @@
 --   o e-mail nas duas marcas (antes, só na AVX) e o nome da empresa; a pessoa do CRM passa ao número novo, para o
 --   "esquecer" e o "pare" a levarem junto;
 -- - ml.contato_sem_email (sobre a do sql/124): a empresa_site sai junto com o e-mail.
--- Quem usa: o 93 (a ml.api_evento_da_pessoa).
--- Apaga dado: não.
--- Pode rodar de novo: sim (IF NOT EXISTS, CREATE OR REPLACE).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
