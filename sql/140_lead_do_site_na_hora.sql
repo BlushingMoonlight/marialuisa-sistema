@@ -13,6 +13,8 @@
 --   - ml.lead_do_site_no_crm e o gatilho dela: a pessoa que chega por uma entrada do site (o chat, o formulário, o
 --     cadastro, o mini teste) vira lead no CRM na hora, com a resposta de agora, e fica quente (DEC-350). O número já
 --     fica no contato (a ml.api_evento_da_pessoa); o CRM liga a pessoa ao contato.
+--   - ml.agendar_retorno (sobre a do sql/122): o lead do site que ainda não respondeu não recebe retorno do CRM, como o
+--     contatado (DEC-183); a ficha concluída não vira lead.
 --   - ml.perguntas_do_dia (sobre a do sql/054): o lead sem reunião marcada não vira pergunta ao Jean (DEC-352).
 -- Apaga dado: não.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
@@ -116,11 +118,13 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE v_rel bigint;
 BEGIN
-  IF NEW.evento IN ('chat.iniciado', 'formulario.enviado', 'ficha.iniciada', 'ficha.concluida', 'mini_teste.concluido') THEN
+  IF NEW.evento IN ('chat.iniciado', 'formulario.enviado', 'ficha.iniciada', 'mini_teste.concluido') THEN
     BEGIN
       v_rel := ml.mover_etapa_pela_conversa(NEW.contato_id, 'lead');
       IF v_rel IS NOT NULL THEN
         UPDATE ml.relacoes SET ultima_resposta_em = GREATEST(COALESCE(ultima_resposta_em, now()), now()) WHERE id = v_rel;
+        -- Sem resposta dela ainda, nenhum retorno do CRM (a ml.agendar_retorno abaixo): a vez da entrada é a mensagem.
+        PERFORM ml.agendar_retorno(v_rel);
       END IF;
     EXCEPTION WHEN others THEN
       RAISE WARNING 'lead do site fora do CRM: %', SQLSTATE;
@@ -134,6 +138,61 @@ REVOKE ALL ON FUNCTION ml.lead_do_site_no_crm() FROM PUBLIC;
 DROP TRIGGER IF EXISTS lead_do_site_no_crm ON ml.origens_do_contato;
 CREATE TRIGGER lead_do_site_no_crm AFTER INSERT ON ml.origens_do_contato
   FOR EACH ROW EXECUTE FUNCTION ml.lead_do_site_no_crm();
+
+-- ---------- 3b. O lead do site sem resposta não recebe retorno do CRM (sobre a do sql/122, DEC-350) ----------
+CREATE OR REPLACE FUNCTION ml.agendar_retorno(p_relacao bigint)
+RETURNS timestamptz
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE r ml.relacoes; v_prev integer; v timestamptz; v_pedido timestamptz;
+BEGIN
+  SELECT * INTO r FROM ml.relacoes WHERE id = p_relacao;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  v_prev := COALESCE((SELECT retornos FROM ml.missoes WHERE id = ml.missao_dos_retornos(r.id)), 2);
+  v_pedido := (SELECT p.para_em FROM ml.retornos_pedidos p WHERE p.id = ml.retorno_pedido_aberto(r.contato_id));
+  IF NOT r.aberta OR r.retorno_base_em IS NULL THEN
+    v := NULL;
+  -- O retorno que a pessoa pediu, a quem só pediu a resposta (DEC-327): na hora pedida.
+  ELSIF v_pedido IS NOT NULL THEN
+    v := v_pedido;
+  -- Quem nunca respondeu à abertura não recebe retorno dela (DEC-183; o retorno a frio é o lembrete do 23): o fim
+  -- vem 5 dias úteis depois da última mensagem dela (DEC-228).
+  -- O lead que chegou pelo site e ainda não respondeu (DEC-350, trava 109): como o contatado, sem retorno do CRM; a
+  -- vez da entrada é a mensagem dela, e o fim vem 5 dias úteis depois.
+  ELSIF r.etapa = 'contatado' OR (r.etapa = 'lead' AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = r.contato_id AND m.direcao = 'entrada')) THEN
+    v := ml.somar_dias_uteis(r.retorno_base_em, 5);
+  ELSIF r.etapa = 'agora_nao' AND r.retornos_feitos = 0 AND r.volta_em IS NOT NULL THEN
+    v := GREATEST((r.volta_em + time '10:00') AT TIME ZONE 'America/Sao_Paulo', r.retorno_base_em);
+  ELSIF r.retornos_feitos = 0 AND v_prev > 0 THEN
+    v := ml.somar_dias_uteis(r.retorno_base_em, CASE WHEN r.etapa = 'proposta_enviada' THEN 3 ELSE 2 END);
+  ELSIF r.retornos_feitos = 1 AND v_prev >= 2 THEN
+    -- 7 dias depois da última mensagem dela, e nunca menos de 5 dias depois do primeiro retorno (o do "agora não" e o da
+    -- proposta saem bem depois da base).
+    v := GREATEST(r.retorno_base_em + interval '7 days', COALESCE(r.ultimo_retorno_em, r.retorno_base_em) + interval '5 days');
+  ELSE
+    v := ml.somar_dias_uteis(COALESCE(r.ultimo_retorno_em, r.retorno_base_em), 3);
+  END IF;
+  UPDATE ml.relacoes SET retorno_em = v WHERE id = p_relacao;
+  RETURN v;
+END
+$fn$;
+COMMENT ON FUNCTION ml.agendar_retorno(bigint) IS 'Calcula quando vence o próximo retorno, ou o fim deles; no contatado e no lead do site que ainda não respondeu, o fim 5 dias úteis depois da última mensagem dela, sem retorno (DEC-228, DEC-350); o retorno que a pessoa que só pediu a resposta pediu, na hora pedida (DEC-182, DEC-186, DEC-189, DEC-327).';
+REVOKE ALL ON FUNCTION ml.agendar_retorno(bigint) FROM PUBLIC;
+
+-- E nenhum retorno a ele, como no contatado: o que vence é o fim (DEC-183, DEC-350; sobre a do sql/061).
+CREATE OR REPLACE FUNCTION ml.retornos_maximos(p_relacao bigint)
+RETURNS integer
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE WHEN r.etapa = 'contatado' THEN 0
+              WHEN r.etapa = 'lead' AND NOT EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = r.contato_id AND m.direcao = 'entrada') THEN 0
+              ELSE COALESCE((SELECT mi.retornos FROM ml.missoes mi WHERE mi.id = ml.missao_dos_retornos(r.id)), 2) END
+  FROM ml.relacoes r WHERE r.id = p_relacao;
+$fn$;
+COMMENT ON FUNCTION ml.retornos_maximos(bigint) IS 'Quantos retornos a relação pode receber: nenhum no contatado (DEC-183, DEC-228) nem no lead do site que ainda não respondeu (DEC-350); o do briefing, ou 2 (DEC-182).';
+REVOKE ALL ON FUNCTION ml.retornos_maximos(bigint) FROM PUBLIC;
 
 -- ---------- 4. O lead sem horário não vira pergunta ao Jean (sobre a do sql/054, DEC-352) ----------
 CREATE OR REPLACE FUNCTION ml.perguntas_do_dia(p_agora timestamptz DEFAULT now())

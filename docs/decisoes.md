@@ -45,7 +45,12 @@ RXSync) e **a DEC-190** (a temperatura). No `sql/140` e no 93; trava 109.
   contato na mesma rodada (antes, 1 hora depois), na janela da missão; o chat já abria na hora (DEC-284).
 - **No CRM, quente.** A pessoa que chega por uma entrada do site (o chat, o formulário, o cadastro, o mini teste) vira
   "lead" no CRM na hora, com a resposta de agora, e fica quente (o gatilho `lead_do_site_no_crm` na
-  `ml.origens_do_contato`); o número já fica no contato. O ganho e o que o Jean decidiu não mudam.
+  `ml.origens_do_contato`); o número já fica no contato. O ganho e o que o Jean decidiu não mudam. A ficha concluída não
+  vira lead (é a pessoa entrando como cliente).
+- **Sem retorno a quem não respondeu.** Enquanto a pessoa do site não responde, o CRM não manda retorno: como o
+  contatado (DEC-183), o que vence é só o fim, 5 dias úteis depois (`ml.agendar_retorno`, `ml.retornos_maximos`). A
+  mensagem dela é a vez da entrada, e só ela (o cadastro parado, uma vez, DEC-351). Quando a pessoa responde, valem os
+  retornos de sempre (DEC-182).
 
 ## DEC-345 — A Maria responde sozinha, pelo roteiro testado e pelo conhecimento
 

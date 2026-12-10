@@ -103,6 +103,18 @@ BEGIN
   ASSERT (SELECT estado = 'fim' FROM ml.retomadas WHERE id = v), 'o cadastro parado vai escrever de novo';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k3), 'o cadastro parado saiu duas vezes';
 
+  -- 4b. Quem chegou pelo site e não respondeu não recebe retorno do CRM (DEC-183, DEC-351): com a base de 10 dias
+  -- atrás, o que vence é só o fim, nunca um retorno; quem respondeu volta a ter o retorno de sempre (DEC-182).
+  UPDATE ml.relacoes r SET retorno_base_em = now() - interval '10 days' FROM ml.contatos k
+  WHERE k.pessoa_id = r.pessoa_id AND k.id IN (k1, k2, k3);
+  PERFORM ml.agendar_retorno(r.id) FROM ml.relacoes r JOIN ml.contatos k ON k.pessoa_id = r.pessoa_id WHERE k.id IN (k1, k2, k3);
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.acao = 'retorno' AND f.contato_id IN (k1, k2, k3)),
+         'o lead do site sem resposta recebeu retorno do CRM: ' || (SELECT string_agg(k.id::text || '/' || r.etapa || '/' || COALESCE(r.retorno_em::text,'-') || '/' || r.retornos_feitos, ', ') FROM ml.relacoes r JOIN ml.contatos k ON k.pessoa_id = r.pessoa_id WHERE k.id IN (k1, k2, k3)) || ' k=' || k1 || ',' || k2 || ',' || k3;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k2, h2, 'entrada', 'Quero saber mais.', 'recebida');
+  ASSERT (SELECT ml.agendar_retorno(r.id) = ml.somar_dias_uteis(r.retorno_base_em, 2) FROM ml.relacoes r JOIN ml.contatos k ON k.pessoa_id = r.pessoa_id
+          WHERE k.id = k2 LIMIT 1), 'quem respondeu ficou sem o retorno de sempre';
+  DELETE FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'entrada';
+
   -- 5. O lead sem reunião marcada há dias não vira pergunta ao Jean (DEC-352).
   UPDATE ml.relacoes SET atualizada_em = now() - interval '5 days' WHERE etapa = 'lead';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.perguntas_do_dia(date_trunc('week', now()) + interval '2 days 14 hours')),
