@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (329)
+## Decisões (330)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-341 | O resultado da troca de modelo vai ao WhatsApp do Jean e também por e-mail | — |
 | DEC-340 | O fim da AVX do lado da Maria: a remessa terminou vazia, uma chave nova do conhecimento para o site e a dos eventos revogada depois do 11 | — |
 | DEC-339 | Os dois testes de legítimo interesse foram aprovados pelo Jean, como estão | — |
 | DEC-338 | O contato do site só com e-mail aparece no CRM, junta com a ficha que vier depois, e o resumo fica protegido (Q-147) | trava 1 |
@@ -49,7 +50,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-303 | O "só testar": o conjunto de testes de um papel no modelo que ele já usa, sem trocar | trava 67 |
 | DEC-302 | O fim da janela não entra, e os testes usam a janela de todos os dias, sem hora | — |
 | DEC-301 | O resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp | — |
-| DEC-300 | O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail (mudou em parte: DEC-309) | — |
+| DEC-300 | O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail (mudou em parte: DEC-309, DEC-341) | — |
 | DEC-299 | A rodada diária: o risco por caminho, a régua e o ok do Jean lido no banco | trava 88 |
 | DEC-298 | As credenciais do painel e das saídas: o painel, a AVX e o RXSync construídos e desligados | — |
 | DEC-297 | As saídas da AVX e do RXSync prontas, e os avisos das clínicas como o RXSync manda | — |
@@ -405,7 +406,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela; fora do "bora trabalhar", o briefing e o lote de hoje | banco, n8n |
 | 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma | banco, n8n |
 | 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês; a escrita no cache de prompt entra à parte, a 1,25x a (…) | banco, n8n |
-| 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado. O modelo de cada papel fica na (…) | n8n, banco |
+| 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado, pelo WhatsApp e por e-mail. O (…) | n8n, banco |
 | 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é (…) | n8n, banco, Git |
 | 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada (…) | banco, n8n |
 | 66 | A Analista muda sozinha só dado do banco e volta atrás se o sinal não melhorar; manual, régua e travas ela só propõe | banco, n8n |
@@ -425,7 +426,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 80 | Nome, preço, link, data e hora saem do dado, nunca da IA: a conferência de saída compara com o arquivo e a tabela de preços | n8n, banco |
 | 81 | À IA vão só o primeiro nome, a empresa, a marca e a conversa; o e-mail, o telefone e o resto do envelope ficam no banco | n8n |
 | 82 | Os papéis não vazam: o pedido à IA leva só o manual do papel e o conhecimento da marca; as leituras filtram por marca e papel | n8n, banco |
-| 83 | Aviso técnico nunca vai ao WhatsApp do Jean: o alarme do sistema vai por e-mail; com o touch point ligado, o técnico vai ao registro técnico | n8n, banco |
+| 83 | Aviso técnico nunca vai ao WhatsApp do Jean: o alarme do sistema vai por e-mail, menos o resultado da troca de modelo, que vai também ao WhatsApp; com o touch (…) | n8n, banco |
 | 84 | A mensagem à clínica cliente vai ao WhatsApp do dono, nunca ao que a assistente da clínica atende, e nunca leva dado de paciente | n8n, banco |
 | 85 | Cobrança só com o texto aprovado e o link oficial; retenção sem desconto; o desconto é do Jean | n8n, Git |
 | 86 | Os pedidos de melhoria e o registro técnico sem dado de terceiro; o token só lê, cria e comenta Issue e põe etiqueta | n8n, GitHub |

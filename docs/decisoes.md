@@ -4,7 +4,21 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-341**.
+Próximo número livre: **DEC-342**.
+
+## DEC-341 — O resultado da troca de modelo vai ao WhatsApp do Jean e também por e-mail
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador. **Completa a DEC-300 e a DEC-303** (na troca de modelo, a
+DEC-300 deixa de ser "só por e-mail").
+
+- **A troca de modelo e o "só testar"**, passou ou falhou, vão pelo WhatsApp dela ao número do Jean (com o número
+  dela no ar) **e também por e-mail**. Antes, a que passou ia só pelo WhatsApp e a que falhou, só por e-mail.
+- **Com o número dela fora do ar, ou se o WhatsApp falhar**, só o e-mail, uma vez, como em todo aviso.
+- **O resto da DEC-300 fica igual:** os outros alarmes do sistema continuam só por e-mail. A troca que falhou continua
+  sendo alarme (a `ml.aviso_do_sistema` não muda); ela só ganha o WhatsApp.
+- **Onde:** a `ml.aviso_nos_dois` e a `ml.canal_do_aviso` nova (`sql/129`); no 30, o "Ver o canal" lê o `nos_dois`, e o
+  "Também por e-mail?" manda o e-mail depois de anotar o WhatsApp. Testes: `testes/banco/130`, o `110` e o `111`, e o
+  caso novo do `testes/n8n/trocar_modelo.mjs`. Travas 63 e 83.
 
 ## DEC-340 — O fim da AVX do lado da Maria: a remessa terminou vazia, uma chave nova do conhecimento para o site e a dos eventos revogada depois do 11
 
@@ -868,6 +882,8 @@ passa no próprio conjunto de testes no modelo real. **Completa a DEC-244; trava
   conferência. Nada muda no código: a lista da `ml.aviso_do_sistema` (`sql/105`) fica como está.
 
 ## DEC-300 — O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail
+
+Substituída em parte pela DEC-341 (o resultado da troca de modelo vai também ao WhatsApp do Jean).
 
 06/12/2026. Decisão do Jean de 05/12/2026, passada pelo orquestrador, sem exceção. **Substitui a DEC-069, a DEC-039, a DEC-238 e a
 DEC-261 na parte em que o aviso do sistema ia ao WhatsApp do Jean.**

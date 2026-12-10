@@ -26,7 +26,8 @@ BEGIN
   ASSERT ml.canal_do_aviso('plano', 'plano 7 semana 2 falhou (sem_resposta)') = 'email', 'o plano que falhou foi ao WhatsApp';
   ASSERT ml.canal_do_aviso('plano', 'plano 7 semana 2 recusado (frente_repetida)') = 'email', 'o plano recusado foi ao WhatsApp';
   ASSERT ml.canal_do_aviso('plano', 'plano 7 semana 2 proposta') = 'whatsapp', 'o plano proposto saiu do WhatsApp';
-  ASSERT ml.canal_do_aviso('troca_modelo', 'troca 3 diretora falhou 4 de 20 (sem_resposta)') = 'email', 'a troca que falhou foi ao WhatsApp';
+  -- A troca de modelo, passou ou falhou, vai pelo WhatsApp e o 30 manda também o e-mail (DEC-341, testes/banco/130).
+  ASSERT ml.canal_do_aviso('troca_modelo', 'troca 3 diretora falhou 4 de 20 (sem_resposta)') = 'whatsapp', 'a troca que falhou saiu do WhatsApp';
   ASSERT ml.canal_do_aviso('troca_modelo', 'troca 3 diretora passou 20 de 20') = 'whatsapp', 'a troca que passou saiu do WhatsApp';
   ASSERT ml.canal_do_aviso('analise', 'analise 5 frente 2 avx clinicas falhou (sem_resposta)') = 'email', 'a análise que falhou foi ao WhatsApp';
   ASSERT ml.canal_do_aviso('analise', 'analise 5 frente 2 avx clinicas recusada (sem_causa)') = 'email', 'a análise recusada foi ao WhatsApp';

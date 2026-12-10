@@ -328,8 +328,8 @@ flowchart TD
   B --> C["Comando: trocar modelo"]
   C --> D["n8n roda o conjunto de testes do papel<br/>com o modelo novo, pela chave da Maria"]
   D --> E{"Passou?"}
-  E -->|sim| F["Tabela de modelos muda; Jean avisado"]
-  E -->|não| G["Fica o anterior; Jean avisado com o que falhou"]
+  E -->|sim| F["Tabela de modelos muda; Jean avisado<br/>pelo WhatsApp e por e-mail (DEC-341)"]
+  E -->|não| G["Fica o anterior; Jean avisado com o que falhou<br/>pelo WhatsApp e por e-mail (DEC-341)"]
 ```
 
 Mensagens do Jean: 1 para pedir, 1 para confirmar. Duas mensagens.

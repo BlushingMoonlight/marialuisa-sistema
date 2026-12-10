@@ -1,7 +1,7 @@
 // Teste: a troca de modelo nos workflows (DEC-205, DEC-244; trava 63). O 79 é um comando da lista fechada (no MCP) e só
 // anota o pedido no banco; o 80 monta um pedido ao 06 por caso do conjunto, com a troca, confere as respostas só por
 // código (todas as conferências do testes/papeis/LEIA-ME.md) e não conta a resposta da reserva; o 06 usa o modelo em
-// teste só com a troca; o 30 diz o papel e os números, sem dois-pontos.
+// teste só com a troca; o 30 diz o papel e os números, sem dois-pontos, pelo WhatsApp e também por e-mail (DEC-341).
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/trocar_modelo.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
@@ -181,5 +181,16 @@ caso('o 30: a troca diz o papel e os números, sem dois-pontos', () => {
   const ts = aviso({ evento: 'troca_modelo', missao_id: '', detalhe: 'troca 11 diretora falhou 0 de 6 (sem_resposta) teste' });
   assert.match(ts.texto, /não passou no teste \(o teste não terminou em 2 horas\)/);
   for (const r of [p, f, s, rs, tp, tf, ts]) assert.doesNotMatch(r.texto, /:/);
+});
+caso('o 30: o resultado da troca vai pelo WhatsApp e também por e-mail (DEC-341)', () => {
+  assert.match(no(w30, 'Ver o canal').parameters.query, /ml\.aviso_nos_dois\(\$1, \$3\) AS nos_dois/);
+  assert.deepEqual(liga(w30, 'Anotar (WhatsApp)'), ['Também por e-mail?']);
+  assert.deepEqual(liga(w30, 'Também por e-mail?', 0), ['Mandar por e-mail']);
+  assert.deepEqual(liga(w30, 'Também por e-mail?', 1), []);
+  assert.match(JSON.stringify(no(w30, 'Também por e-mail?').parameters), /\$\('Ver o canal'\)\.first\(\)\.json\.nos_dois === true/);
+  // O WhatsApp que falha e o número fora do ar continuam mandando só o e-mail, uma vez.
+  assert.deepEqual(liga(w30, 'Saiu pelo WhatsApp?', 1), ['Mandar por e-mail']);
+  assert.deepEqual(liga(w30, 'Pelo WhatsApp?', 1), ['Mandar por e-mail']);
+  assert.deepEqual(liga(w30, 'Mandar por e-mail'), ['Anotar (e-mail)']);
 });
 console.log(`A troca de modelo: ${n} casos certos.`);
