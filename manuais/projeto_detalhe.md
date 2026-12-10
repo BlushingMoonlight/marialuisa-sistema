@@ -93,7 +93,7 @@ Os motivos:
 | `nota_sensivel`, `nota_longa`, `passo_longo`, `sem_nota`, `sem_passo`, `etapa_invalida`, `data_invalida` | No "atualizar o CRM": a nota ou o passo com dado sensível (saúde, religião, política, família, vida pessoal), longos demais ou vazios; a etapa fora da lista; a data fora da forma (AAAA-MM-DD ou AAAA-MM-DD HH:MM), no passado ou, no "agora não", a mais de 5 meses: nunca grava sem a data que o Jean deu |
 | `lembrete_sem_texto`, `lembrete_hora_invalida` | No lembrete: sem o texto, ou o dia e a hora fora da forma, no passado ou a mais de um ano |
 | `sem_interesse_recente` | Na prospecção: o contato disse que não tinha interesse neste negócio nos últimos 6 meses (DEC-103) |
-| `no_crm_recente`, `mesma_empresa` | Na prospecção: o contato já conversou com ela neste negócio nos últimos 6 meses (mesmo que só tenha recebido a abertura), ou é da mesma empresa de outro contato desta prospecção ou de alguém nessa situação; fica de fora (DEC-181, DEC-188) |
+| `mesma_empresa` | Na prospecção: é da mesma empresa de outro contato desta prospecção (a filial no mesmo lote). Desde a DEC-342, ninguém fica mais de fora por já ter conversado com ela. |
 | `numero_do_jean`, `sem_numero_do_jean`, `final_invalido` | Na lista dos que ela não responde: o número do Jean não entra; sem ele configurado, nada muda; o número não tem os 4 últimos dígitos |
 | `avx_so_site` | No "bora trabalhar": a AVX ficou só com o site (DEC-331); ela não prospecta para a AVX, e a frente da AVX não entra na cerca. Diga ao Jean que a AVX só recebe quem pede pela ficha do site |
 

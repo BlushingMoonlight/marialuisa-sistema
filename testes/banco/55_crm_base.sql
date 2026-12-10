@@ -105,11 +105,11 @@ BEGIN
   ASSERT (SELECT etapa = 'perdido' AND motivo_perda = 'sem_interesse' FROM ml.relacoes r2 JOIN ml.contatos c ON c.pessoa_id = r2.pessoa_id WHERE c.id = k2),
     'o interessado que disse não ficou sem a perda';
 
-  -- A prospecção nova do mesmo negócio: quem recebeu a abertura nos 6 meses fica de fora (DEC-181), e a mesma empresa
-  -- da busca também (DEC-188); quem nunca recebeu nada entra.
+  -- A prospecção nova do mesmo negócio: desde a DEC-342 (sql/130), a trava dos 6 meses saiu; quem recebeu a abertura
+  -- e a mesma empresa da busca entram de novo.
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k2 AND direcao = 'saida';
   UPDATE ml.contatos SET ativo = false WHERE missao_id = m;
-  ASSERT ml.no_crm_recente(h3, 'exemplo'), 'quem recebeu a abertura não ficou de fora';
+  ASSERT NOT ml.no_crm_recente(h3, 'exemplo'), 'a trava dos 6 meses ainda deixou de fora quem recebeu a abertura';
   ASSERT NOT ml.no_crm_recente(h3, 'outro'), 'ficou de fora de outro negócio';
   itens := jsonb_build_array(
     jsonb_build_object('nome', 'Estúdio 3', 'telefone', '113456' || '0913', 'tem_whatsapp', true, 'place_id', 'lugar3', 'site', 'https://estudio3.com.br'),
@@ -126,9 +126,10 @@ BEGIN
            jsonb_build_object('tipo','empresa','nome','Estúdio 6','numero','11 3456-' || '0916','numero_hmac',h6,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
          'Oi, abertura de teste.');
   ASSERT (r->>'ok')::boolean, 'a prospecção nova não abriu: ' || r::text;
-  ASSERT r->'pulados' @> '[{"posicao": 0, "motivo": "no_crm_recente"}, {"posicao": 2, "motivo": "mesma_empresa"}]'
-     AND jsonb_array_length(r->'pulados') = 2, 'os de fora: ' || r::text;
-  ASSERT (SELECT count(*) FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint) = 2, 'entraram mais que 2';
+  -- Fica de fora só a filial da mesma empresa no mesmo lote (DEC-188), nunca quem já conversou (DEC-342).
+  ASSERT r->'pulados' @> '[{"posicao": 2, "motivo": "mesma_empresa"}]'
+     AND jsonb_array_length(r->'pulados') = 1, 'os de fora: ' || r::text;
+  ASSERT (SELECT count(*) FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint) = 3, 'não entraram os 3';
   ASSERT (SELECT e2.site_dominio FROM ml.pessoas pp JOIN ml.empresas e2 ON e2.id = pp.empresa_id WHERE pp.numero_hmac = h4) = 'estudio-quatro.com.br',
     'a empresa não foi ligada pela busca';
   ASSERT (SELECT empresa_id FROM ml.empresas e2 RIGHT JOIN ml.pessoas pp ON pp.empresa_id = e2.id WHERE pp.numero_hmac = h6) IS NOT NULL, 'a empresa pelo lugar não foi ligada';

@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (330)
+## Decisões (331)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-342 | A trava dos 6 meses sai: quem já conversou com a Maria pode ser chamado de novo | — |
 | DEC-341 | O resultado da troca de modelo vai ao WhatsApp do Jean e também por e-mail | — |
 | DEC-340 | O fim da AVX do lado da Maria: a remessa terminou vazia, uma chave nova do conhecimento para o site e a dos eventos revogada depois do 11 | — |
 | DEC-339 | Os dois testes de legítimo interesse foram aprovados pelo Jean, como estão | — |
@@ -168,7 +169,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-184 | Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228) | trava 47 |
 | DEC-183 | Sem retorno a quem nunca respondeu, salvo um que o Jean ligue | — |
 | DEC-182 | Dois retornos, e o fim deles | trava 2 |
-| DEC-181 | O CRM guarda 6 meses da última conversa; o "pare" sai na hora | trava 1 |
+| DEC-181 | O CRM guarda 6 meses da última conversa; o "pare" sai na hora (mudou em parte: DEC-342) | trava 1 |
 | DEC-180 | O CRM dela, sem tela: primeiro a pesquisa, o fluxo e as questões (a relação da prospecção nasce no primeiro contato: DEC-228) | — |
 | DEC-179 | O n8n fora do ar em 03/12 foi o reinício da VPS | — |
 | DEC-178 | Quem volta depois da missão não cai na secretária (na prospecção, quem tem a relação aberta segue a conversa: DEC-228) (mudou em parte: DEC-184) | — |
@@ -394,7 +395,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 48 | O mesmo número é sempre a mesma pessoa no CRM: nenhum caminho cria uma pessoa repetida; nunca um grupo nem um bloqueado | banco |
 | 49 | O CRM sai no "pare" e no "esquecer" na hora, e 6 meses depois da última conversa | banco |
 | 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu | banco |
-| 51 | A prospecção nova deixa de fora quem conversou com ela no negócio nos 6 meses e a mesma empresa | banco |
+| 51 | A prospecção nova deixa de fora a filial da mesma empresa no mesmo lote; os 6 meses de quem já conversou saíram | banco |
 | 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo" (…) | n8n, banco |
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual (…) | banco, n8n |
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às (…) | banco, n8n |

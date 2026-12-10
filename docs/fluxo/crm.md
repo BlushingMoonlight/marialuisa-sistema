@@ -71,7 +71,7 @@ flowchart TD
 **O tipo** (DEC-191) diz o que vale para a relação da pessoa com aquele assunto. Os tipos são linhas no banco
 (`ml.tipos_crm`), não regras no código:
 
-| Tipo | De onde vem | Funil | Retornos | Fica de fora de uma prospecção nova por 6 meses |
+| Tipo | De onde vem | Funil | Retornos | Fica de fora de uma prospecção nova por 6 meses (até a DEC-342; hoje, nenhum) |
 | --- | --- | --- | --- | --- |
 | Fornecedor | A missão de orçamento | Não: só o histórico do que cotou | Não | Não |
 | Venda da AVX | A prospecção da AVX (e quem chega por indicação para a AVX) | Sim | Sim | Sim |
@@ -130,7 +130,7 @@ flowchart LR
 - **A IA nunca rebaixa um lead** (DEC-104) e nunca marca ganho. Quem já está mais à frente nunca volta por um estado da
   conversa.
 - **Na prospecção, desde o primeiro contato** (DEC-228): a empresa entra no CRM como contatado quando a abertura sai e
-  vira conversando quando responde. Assim os 6 meses, o "fica de fora de uma prospecção nova", os retornos e o fim
+  vira conversando quando responde. Assim os 6 meses, o "fica de fora de uma prospecção nova" (que saiu na DEC-342), os retornos e o fim
   valem para todo contato da missão. Os contatos das prospecções de antes entraram de uma vez, pela etapa do estado
   deles.
 - **Quem a cadência deu como perdido e volta a escrever** volta à etapa de antes: interessado, se já tinha sido;

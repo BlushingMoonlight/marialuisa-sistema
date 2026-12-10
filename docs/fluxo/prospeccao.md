@@ -238,7 +238,7 @@ flowchart TD
     E["A empresa indica quem decide, com o número"] --> RE["Ela agradece em uma frase, sem insistir"]
     E --> N{"O número está na mensagem da empresa, nesta conversa?"}
     N -->|"não, ou sem número"| AS["Aviso ao Jean: indicaram, mas não dá para chamar, com o porquê"]
-    N -->|"sim"| PO{"Pode receber? Sem bloqueio, fora da lista, sem missão aberta, sem o não e sem conversa neste negócio nos 6 meses"}
+    N -->|"sim"| PO{"Pode receber? Sem bloqueio, fora da lista, sem missão aberta e sem o não (a conversa nos 6 meses saiu, DEC-342)"}
     PO -->|"não"| AS
     PO -->|"sim"| CRM[("CRM: a pessoa indicada na mesma empresa e a linha do tempo das duas")]
     CRM --> LO[("Na mesma missão, com a primeira mensagem num lote que espera o ok")]

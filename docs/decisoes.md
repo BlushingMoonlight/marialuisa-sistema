@@ -4,7 +4,23 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-342**.
+Próximo número livre: **DEC-343**.
+
+## DEC-342 — A trava dos 6 meses sai: quem já conversou com a Maria pode ser chamado de novo
+
+10/12/2026. Decisão do Jean, passada pelo orquestrador, depois de a trava barrar por um dia a volta de uma cliente da
+RXSync e de impedir refazer as missões de duas leads do site. **Substitui a DEC-181 no "motivo principal"** (o prazo
+de 6 meses do CRM, o "pare" na hora e o resto da DEC-181 ficam).
+
+- **O que sai:** a prospecção nova, a indicação e a pesquisa não deixam mais de fora quem já conversou com a Maria no
+  mesmo negócio nos últimos 6 meses. A `ml.no_crm_recente` passa a devolver sempre falso (`sql/130`), e nenhum
+  chamador recusa mais pelo motivo `no_crm_recente` (na pesquisa, `conversou_6_meses`).
+- **O que fica de fora, como antes:** quem pediu para sair (o bloqueio, para sempre), quem está na lista "não
+  responder", quem disse não há pouco (`sem_interesse_recente`), quem já está numa missão ativa e a filial da mesma
+  empresa no mesmo lote (DEC-188).
+- **Para o Jean:** refazer a missão de quem já conversou passa a ser só encerrar a antiga e criar a nova, com o mesmo
+  roteiro; a conversa e o CRM da pessoa continuam os mesmos (a pessoa é uma só, DEC-180).
+- **Trava:** a trava 51 fica só com a mesma empresa no mesmo lote. Teste: `testes/banco/55_crm_base.sql`.
 
 ## DEC-341 — O resultado da troca de modelo vai ao WhatsApp do Jean e também por e-mail
 
@@ -3415,6 +3431,8 @@ acompanhamento aberto e para o orçamento.
   **interpretação**: o Jean não falou disso na resposta.
 
 ## DEC-181 — O CRM guarda 6 meses da última conversa; o "pare" sai na hora
+
+_Substituída em parte por DEC-342: o "motivo principal" (ficar de fora da prospecção nova por 6 meses) saiu._
 
 03/12/2026. Resposta do Jean à Q-079. **Muda a DEC-025** para o CRM.
 - **O prazo:** tudo fica 6 meses, contados da última conversa: quem nunca respondeu, quem disse sem interesse, quem foi
