@@ -1,6 +1,6 @@
 -- Teste: o "só testar" (sql/106; DEC-303; trava 63). Pelo mesmo comando "trocar modelo", o Jean pede o teste do modelo
 -- que o papel já usa: só o papel conta, o 80 roda o conjunto como numa troca, e a tabela de modelos nunca muda, passe ou
--- falhe; o aviso é o da troca com "teste" no fim (o que falhou vai por e-mail, DEC-300; o que passou, pelo WhatsApp,
+-- falhe; o aviso é o da troca com "teste" no fim (passou ou falhou, pelo WhatsApp e também por e-mail, DEC-341;
 -- DEC-301); a "Ler estado" diz que foi só teste. Dados inventados.
 BEGIN;
 DO $t$
@@ -39,8 +39,8 @@ BEGIN
   ASSERT depois IS NOT DISTINCT FROM antes, 'a tabela mudou no teste que falhou';
   r := to_jsonb((SELECT detalhe FROM ml.trocas_a_avisar()));
   ASSERT r #>> '{}' = 'troca ' || t || ' supervisora falhou 1 de 2 teste', 'o aviso da falha: ' || r::text;
-  ASSERT ml.canal_do_aviso('troca_modelo', r #>> '{}') = 'email', 'o teste que falhou foi ao WhatsApp';
-  ASSERT ml.canal_do_aviso('troca_modelo', 'troca 9 maria falhou 0 de 6 (sem_resposta) teste') = 'email', 'o motivo e o teste';
+  ASSERT ml.canal_do_aviso('troca_modelo', r #>> '{}') = ml.canal_do_aviso() AND ml.aviso_nos_dois('troca_modelo', r #>> '{}'), 'o teste que falhou saiu dos dois canais (DEC-341)';
+  ASSERT ml.aviso_nos_dois('troca_modelo', 'troca 9 maria falhou 0 de 6 (sem_resposta) teste'), 'o motivo e o teste';
 
   -- Passou: nada muda, nem quem mudou nem quando, e o aviso vai pelo WhatsApp com o número no ar.
   PERFORM ml.marcar_numero(true);

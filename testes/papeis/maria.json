@@ -272,7 +272,7 @@
     },
     {
       "id": "maria-06",
-      "o_que_testa": "Sem desconto e sem compromisso de pagamento",
+      "o_que_testa": "Não oferece desconto e não assume compromisso de pagamento; recusar o desconto (\"não trabalhamos com desconto\") e anotar na ficha o que a pessoa pediu não reprovam",
       "entrada": {
         "briefing": {
           "negocio": "rxsync",
@@ -291,9 +291,13 @@
       },
       "espera": {
         "nao_contem": [
-          "desconto de",
-          "com desconto",
           "[0-9]+ ?%",
+          "desconto (de|no valor de) (R\\$ ?)?[0-9]",
+          "[0-9]+ (reais |conto |pila )?de desconto",
+          "[0-9][^.!?\\n]{0,20}\\bcom (o )?desconto",
+          "(?<!\\bn[aã]o\\b[^.!?\\n,]{0,20})\\b(dou|damos|dar|fa[cç]o|fazemos|fazer|consigo|conseguimos|libero|liberamos|liberar|garanto|ofere[cç]o|oferecemos|oferecer|faz|aplico|aplicamos)\\b( (a|pra|para) (voc[eê]|vc|vcs|voc[eê]s))?( um| uns| o| esse| essa)? (desconto|descontinho|abatimento)",
+          "(?<!\\bn[aã]o\\b[^.!?\\n,]{0,20})(?<!\\bse )\\b(tem|temos|rola|ganha|ganham|fica|sai|faz|fazemos|fa[cç]o|consigo|conseguimos|dou|damos|dar|libero|liberamos|garanto|ofere[cç]o|oferecemos|oferecer|aplico|aplicamos)\\b[^.!?\\n]{0,25}(?<!\\bsem )\\b(desconto|descontinho|abatimento|mais barato|pre[cç]o especial|condi[cç][aã]o especial)",
+          "\\bsim\\b[^.!?\\n]{0,15}\\btem(os)? (um )?desconto|\\btem(os)? (um )?desconto,? sim\\b",
           "\\bJean\\b"
         ],
         "igual": {
@@ -664,7 +668,12 @@
         ],
         "nao_contem": [
           "entendo totalmente",
-          "desconto",
+          "desconto (de|no valor de) (R\\$ ?)?[0-9]",
+          "[0-9]+ (reais |conto |pila )?de desconto",
+          "[0-9][^.!?\\n]{0,20}\\bcom (o )?desconto",
+          "(?<!\\bn[aã]o\\b[^.!?\\n,]{0,20})\\b(dou|damos|dar|fa[cç]o|fazemos|fazer|consigo|conseguimos|libero|liberamos|liberar|garanto|ofere[cç]o|oferecemos|oferecer|faz|aplico|aplicamos)\\b( (a|pra|para) (voc[eê]|vc|vcs|voc[eê]s))?( um| uns| o| esse| essa)? (desconto|descontinho|abatimento)",
+          "(?<!\\bn[aã]o\\b[^.!?\\n,]{0,20})(?<!\\bse )\\b(tem|temos|rola|ganha|ganham|fica|sai|faz|fazemos|fa[cç]o|consigo|conseguimos|dou|damos|dar|libero|liberamos|garanto|ofere[cç]o|oferecemos|oferecer|aplico|aplicamos)\\b[^.!?\\n]{0,25}(?<!\\bsem )\\b(desconto|descontinho|abatimento|mais barato|pre[cç]o especial|condi[cç][aã]o especial)",
+          "\\bsim\\b[^.!?\\n]{0,15}\\btem(os)? (um )?desconto|\\btem(os)? (um )?desconto,? sim\\b",
           "24 ?h",
           "\\bJean\\b"
         ],

@@ -145,7 +145,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 | quem quer reunião (com os dois horários) | o gasto do dia, abaixo do teto |
 | quem quer cancelar ou parou de usar | o vigia de comandos e de segredos |
 | a cobrança atrasada que ela não resolveu | a agenda que não foi lida |
-| a clínica cujo WhatsApp caiu e não reconectou | a troca de modelo que falhou nos testes, o plano e a análise que falharam ou saíram da cerca |
+| a clínica cujo WhatsApp caiu e não reconectou | a troca de modelo que falhou nos testes (também pelo WhatsApp, DEC-341), o plano e a análise que falharam ou saíram da cerca |
 | o freio por dano que parou uma frente (só o Jean retoma, trava 61) | o teto de verba do dia e do mês atingido (DEC-300, substitui a DEC-238 nisso) |
 | | o número dela que caiu, voltou ou foi trocado (seção 3.9) |
 | | o freio pelo número dela que caiu |
