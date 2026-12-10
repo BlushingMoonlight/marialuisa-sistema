@@ -91,7 +91,7 @@ estado".
 ```mermaid
 flowchart TD
   A["Frente do plano: nicho e cidade"] --> B["Busca no Google Maps (07)"]
-  B --> C{"Código confere:<br/>falou nos últimos 6 meses? já no CRM?<br/>número comercial?"}
+  B --> C{"Código confere:<br/>já no CRM?<br/>número comercial?"}
   C -->|não passa| X["Descartado, sem pesquisa"]
   C -->|passa| D["Pesquisadora (Batch):<br/>até 3 buscas, cache por nicho e cidade"]
   D --> E["Ficha: até 10 fatos,<br/>cada um com link, trecho e data"]
