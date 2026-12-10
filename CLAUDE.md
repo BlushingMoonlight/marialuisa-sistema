@@ -45,7 +45,7 @@ O bloco acima vale inteiro. O que muda (o detalhe: [`docs/contexto.md`](docs/con
   Claude**; a OpenAI transcreve o áudio e é a reserva.
 - **A empresa de agentes** ([`docs/fluxo/empresa.md`](docs/fluxo/empresa.md)): os outros papéis só entregam dados,
   planos e vereditos, e **só a Maria fala com fora**; o n8n executa depois de conferir com a cerca; o travado só muda
-  por PR, que diz isso no título; o teto da IA é de R$ 150 por mês.
+  por PR, que diz isso no título; o teto da IA é de R$ 600 por mês (R$ 40 por dia, DEC-343).
 - **Sem o conector do GitHub no Projeto:** os fatos dos negócios entram no manual por PR.
 
 ## Como trabalhar

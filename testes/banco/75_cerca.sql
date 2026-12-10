@@ -38,8 +38,8 @@ BEGIN
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0,negocio}', '"avx"')))->>'motivo' = 'negocio_do_nicho', 'o negócio do nicho';
   -- A AVX ficou só com o site (DEC-331, trava 108): a frente da AVX não entra na cerca.
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0}', '{"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}')))->>'motivo' = 'avx_so_site', 'a frente da AVX';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"verba_mes": 151}'))->>'motivo' = 'verba_fora_do_teto', 'a verba acima de R$ 150';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"teto_dia": 16}'))->>'motivo' = 'teto_dia_fora', 'o teto do dia acima de R$ 15';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"verba_mes": 601}'))->>'motivo' = 'verba_fora_do_teto', 'a verba acima de R$ 600';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"teto_dia": 41}'))->>'motivo' = 'teto_dia_fora', 'o teto do dia acima de R$ 40';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"janela": {}}'))->>'motivo' = 'janela_invalida', 'a janela';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{aberturas,rxsync}', '["Oi? Tudo bem? Vocês indicam automação?"]')))->>'motivo' = 'abertura_pergunta', 'duas perguntas';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{aberturas,rxsync}', '["Sou uma IA do escritório. Vocês indicam automação?"]')))->>'motivo' = 'abertura_cita_ia', 'a abertura que cita a IA';
@@ -116,8 +116,8 @@ BEGIN
   ASSERT (SELECT estado FROM ml.missoes WHERE id = m) = 'em_andamento', 'a volta depois do parar tudo';
 
   -- Mudar a verba e a meta, dentro do teto.
-  ASSERT ml.bora_trabalhar('{"acao": "mudar_verba_meta", "verba_mes": 151}')->>'motivo' = 'verba_fora_do_teto', 'a verba acima';
-  ASSERT ml.bora_trabalhar('{"acao": "mudar_verba_meta", "teto_dia": 20}')->>'motivo' = 'teto_dia_fora', 'o teto do dia acima';
+  ASSERT ml.bora_trabalhar('{"acao": "mudar_verba_meta", "verba_mes": 601}')->>'motivo' = 'verba_fora_do_teto', 'a verba acima';
+  ASSERT ml.bora_trabalhar('{"acao": "mudar_verba_meta", "teto_dia": 41}')->>'motivo' = 'teto_dia_fora', 'o teto do dia acima';
   ASSERT ml.bora_trabalhar('{"acao": "mudar_verba_meta", "amostra_minima": 10}')->>'motivo' = 'meta_invalida', 'a amostra pequena';
   ASSERT ml.bora_trabalhar('{"acao": "mudar_verba_meta"}')->>'motivo' = 'nada_para_mudar', 'nada para mudar';
   r := ml.bora_trabalhar('{"acao": "mudar_verba_meta", "verba_mes": 80, "amostra_minima": 60, "resultados_meta": 2}');

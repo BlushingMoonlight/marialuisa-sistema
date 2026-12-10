@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (331)
+## Decisões (332)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-343 | O teto da IA sobe para R$ 40 por dia e R$ 600 por mês | — |
 | DEC-342 | A trava dos 6 meses sai: quem já conversou com a Maria pode ser chamado de novo | — |
 | DEC-341 | O resultado da troca de modelo vai ao WhatsApp do Jean e também por e-mail | — |
 | DEC-340 | O fim da AVX do lado da Maria: a remessa terminou vazia, uma chave nova do conhecimento para o site e a dos eventos revogada depois do 11 | — |
@@ -113,7 +114,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-241 | Como a Supervisora e as escaladas entraram | sql/070; trava 1; trava 59; trava 23; trava 69; workflow 72 |
 | DEC-240 | Como a Pesquisadora entrou | sql/069; trava 38; workflow 70 |
 | DEC-239 | A transcrição do áudio entra no teto | sql/068; workflow 20 |
-| DEC-238 | O teto de R$ 15 por dia desde já (mudou em parte: DEC-300) | sql/068 |
+| DEC-238 | O teto de R$ 15 por dia desde já (mudou em parte: DEC-300, DEC-343) | sql/068 |
 | DEC-237 | A publicação liga de baixo para cima | — |
 | DEC-236 | A Revisora volta | sql/067; sql/066; sql/064; trava 58, 64, 67; workflow 24 |
 | DEC-235 | A Revisora saiu, e o 21 responde de novo (mudou em parte: DEC-236) | sql/066; sql/064; trava 3, 6; trava 65; workflow 24 |
@@ -144,7 +145,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-210 | A cerca do "bora trabalhar" substitui o briefing por missão (mudou em parte: DEC-304) | trava 7 |
 | DEC-208 | A Diretora divide a verba pelo resultado | — |
 | DEC-207 | RXSync e AVX ao mesmo tempo, com as métricas separadas | — |
-| DEC-206 | A verba: teto de R$ 150 por mês | trava 62; trava 27 |
+| DEC-206 | A verba: teto de R$ 150 por mês (mudou em parte: DEC-343) | trava 62; trava 27 |
 | DEC-205 | A IA por API, trocável entre a Anthropic e a OpenAI, papel por papel | trava 27 |
 | DEC-204 | A Maria Luísa vira uma empresa de agentes | — |
 | DEC-203 | O material também vai a quem volta depois do fim da missão | sql/059; trava 57 |

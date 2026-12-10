@@ -55,7 +55,7 @@ O que a cerca guarda, numa linha só do banco, aprovada pelo Jean:
 | Campo | O que é |
 | --- | --- |
 | região, ou nichos e cidades | onde buscar: a região ("Brasil" ou um estado, DEC-304), em que a Diretora escolhe as cidades e os nichos, ou as frentes que o Jean der (cada nicho com o seu teste de legítimo interesse, DEC-218) |
-| verba do mês e teto do dia | dentro dos R$ 150 e dos R$ 15 por dia (DEC-206, DEC-238) |
+| verba do mês e teto do dia | dentro dos R$ 600 e dos R$ 40 por dia (DEC-343) |
 | janela | a hora de falar, junto com o horário do contato (DEC-026); sem a do Jean, a padrão (DEC-263) |
 | aberturas aprovadas | as primeiras mensagens que a Maria pode usar |
 | freios | os da DEC-211 |
@@ -259,7 +259,7 @@ flowchart TD
   menos de 3 pedidos para sair; a Diretora revê os dois números na 4ª semana (DEC-222); cada frente tem a sua meta, com quem a pôs e quando:
   começa com a da cerca, o Jean muda a de uma frente ou a de todas pelo "mudar verba e meta", e a Diretora, no plano
   que vale; a Analista julga cada frente pela dela (DEC-288, DEC-289).
-- O n8n corta ao chegar no teto do dia ou do mês (DEC-206; o do dia é R$ 15, DEC-238). O teto soma a Anthropic e a OpenAI, a transcrição do áudio incluída (DEC-239), pelo diário de
+- O n8n corta ao chegar no teto do dia ou do mês (DEC-343: R$ 600 por mês e R$ 40 por dia). O teto soma a Anthropic e a OpenAI, a transcrição do áudio incluída (DEC-239), pelo diário de
   bordo; a conta da OpenAI guarda o limite dela como segunda trava (DEC-225).
 
 Como entrou (DEC-243): o 76 pede o plano de hora em hora, quando é preciso (a semana nova, um freio, o plano vetado,
