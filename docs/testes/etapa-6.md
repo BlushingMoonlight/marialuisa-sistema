@@ -829,16 +829,15 @@ e o 2 esperam por ele.
 - **Onde conferir:** o seu WhatsApp e o do segundo número; no Projeto, a "Ler estado" (a missão permanente "o
   atendimento da RXSync" e a retomada).
 
-### 59. O aviso de IA na primeira mensagem (DEC-273)
+### 59. A primeira mensagem sem o aviso de IA (DEC-347)
 
-- **Antes:** "liga rxsync.aviso_ia" e "pode"; o 33 do segundo número.
+- **Antes:** o 33 do segundo número.
 - **No Projeto:** uma prospecção de teste do RXSync cujo único contato é o segundo número, aprovada.
-- **Deve acontecer:** o primeiro balão é "Oi, aqui é a Maria, a assistente virtual da RXSync"; depois, a abertura
-  aprovada, igual.
-- **No fim:** deixe o `rxsync.aviso_ia` ligado (DEC-306); encerre a prospecção, sem agradecer, e rode
-  o 33 do segundo número.
-- **Onde conferir:** o WhatsApp do segundo número; no Projeto, a "Ler estado" mostra a medição (quantas saíram com e
-  sem o aviso, e quantas tiveram resposta).
+- **Deve acontecer:** a abertura aprovada sai como está, com "a Maria, da RXSync", sem citar IA nem "assistente
+  virtual"; se o segundo número perguntar a sério se fala com um robô, ela diz que é uma assistente virtual, uma IA
+  (DEC-033).
+- **No fim:** encerre a prospecção, sem agradecer, e rode o 33 do segundo número.
+- **Onde conferir:** o WhatsApp do segundo número.
 
 ### 60. Os resumos (DEC-262, DEC-291)
 
@@ -1013,7 +1012,7 @@ com você pela "Ler estado" e confere:
 | 56 | A janela padrão | | [ ] | |
 | 57 | A pergunta ao Jean e o "pra todos" | | [ ] | |
 | 58 | As entradas do site do RXSync e a retomada | | [ ] | |
-| 59 | O aviso de IA na primeira mensagem | | [ ] | |
+| 59 | A primeira mensagem sem o aviso de IA | | [ ] | |
 | 60 | Os resumos | | [ ] | |
 | 61 | O conhecimento da marca e a conferência de saída | | [ ] | |
 | 62 | A cerca, a Diretora e o plano, sem mandar nada | | [ ] | |

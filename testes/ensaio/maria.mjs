@@ -53,7 +53,7 @@ const m = new Motor({ conexao, relogio, servicos: (p) => falsos.servicos(p), env
 // ---------- O estado de produção ----------
 const LIGADOS = ['geral.resumo_dia', 'geral.resumo_semana', 'geral.melhorias', 'geral.avisos_de_negocio', 'geral.painel',
   'jean.tudo', 'rxsync.tudo', 'rxsync.ficha', 'rxsync.mini_teste', 'rxsync.demonstracao', 'rxsync.retomada', 'rxsync.saida',
-  'rxsync.aviso_ia', 'avx.tudo', 'avx.ficha', 'avx.site', 'teste.tudo'];
+  'avx.tudo', 'avx.ficha', 'avx.site', 'teste.tudo'];
 // O avx.site ligado aqui é o estado depois de o Jean ligar (DEC-331): o banco nasce com ele desligado.
 function montarProducao() {
   const commit = 'e'.repeat(40);

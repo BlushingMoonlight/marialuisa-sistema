@@ -274,10 +274,9 @@ export async function casos(c) {
     semFalha(k);
   });
 
-  // 16. O aviso de IA ligado (DEC-314, trava 96): a abertura aprovada com a saudação e a apresentação (o caso de
-  // produção de 07/12, com um nome inventado) sai em dois balões, o aviso e só o assunto; um nome só e a RXSync no
-  // feminino.
-  await caso('aviso de IA: dois balões, uma apresentação só, a Maria e a RXSync', async k => {
+  // 16. O aviso de IA saiu (DEC-347): a abertura aprovada (o caso de produção de 07/12, com um nome inventado) sai como
+  // foi aprovada, sem o balão "assistente virtual"; um nome só e a RXSync no feminino (DEC-314).
+  await caso('sem o aviso de IA: a primeira mensagem não cita a IA, a Maria e a RXSync', async k => {
     m.ajustar('2026-12-14T13:00:00Z');   // segunda, 10h
     const PRO = num('5548984', '550014');
     const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Quem começou o cadastro e parou', publico: 'clínicas', em_nome_de: 'a RXSync',
@@ -289,11 +288,10 @@ export async function casos(c) {
     await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
     await fila(10);
     const ditos = para(PRO).map(x => x.texto);
-    exigir(ditos.length === 2, 'saíram ' + ditos.length + ' balões: ' + JSON.stringify(ditos));
-    exigir(ditos[0] === 'Oi, tudo bem? Aqui é a Maria, assistente virtual da RXSync.', 'o primeiro balão: ' + ditos[0]);
-    exigir(!/^\s*(oi|oie|olá|ola|opa|bom dia|boa tarde|boa noite)(?![\p{L}])/iu.test(ditos[1]) && !/tudo bem/i.test(ditos[1])
-      && !/(aqui é|sou|meu nome é|me chamo)\s+(a\s+)?maria/i.test(ditos[1]), 'o segundo balão saúda ou se apresenta de novo: ' + ditos[1]);
-    exigir(/^Vi que você começou um cadastro/.test(ditos[1]), 'o assunto mudou: ' + ditos[1]);
+    exigir(ditos.length === 1, 'saíram ' + ditos.length + ' balões: ' + JSON.stringify(ditos));
+    exigir(ditos[0] === 'Oi, Fulana, tudo bem? Aqui é a Maria, da RXSync. Vi que você começou um cadastro no nosso site umas semanas atrás e não chegou a terminar. Ficou alguma dúvida em que eu possa ajudar?',
+      'a primeira mensagem: ' + ditos[0]);
+    exigir(ditos.every(t => !/assistente virtual|(?<![\p{L}])IA(?![\p{L}])/u.test(t)), 'a primeira mensagem citou a IA: ' + JSON.stringify(ditos));
     exigir(ditos.every(t => !/Maria\s+Lu[ií][sz]a/.test(t) && !/(?<![\p{L}])(o|do|no|pelo|ao|num)\s+RXSync/iu.test(t)), 'o nome ou o gênero da marca mudou: ' + JSON.stringify(ditos));
     semFalha(k);
   });

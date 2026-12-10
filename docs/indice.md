@@ -5,13 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (337)
+## Decisões (335)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
 | DEC-351 | O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só | sql/140; trava 109 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
+| DEC-347 | O aviso de IA sai inteiro: a primeira mensagem não cita a IA | sql/135; workflow 30 |
 | DEC-346 | O lead do site sem trava, e o Jean sem trava | sql/134 |
 | DEC-345 | A Maria responde sozinha, pelo roteiro testado e pelo conhecimento | sql/133; trava 103 |
 | DEC-344 | A Maria responde no ritmo de quem digita, sem esperar minutos | — |
@@ -43,7 +44,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-317 | Pelo WhatsApp do Jean, a citação só da conversa daquele contato, lida na hora | sql/116; trava 99; workflow 17 |
 | DEC-316 | O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa | sql/115; trava 98 |
 | DEC-315 | O evento atrasado e o de quem já conversa não abrem conversa | sql/114; trava 97 |
-| DEC-314 | Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync | sql/113; trava 96 |
 | DEC-313 | As chaves do RXSync entram na API da Maria | — |
 | DEC-312 | O chat do site do RXSync é pedido do titular: ela responde, e não procura a pessoa | — |
 | DEC-311 | A busca de empresas (o 07) devolve o endereço, que a sondagem confere | — |
@@ -51,7 +51,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-309 | O alarme do sistema sai por e-mail também com o registro técnico ligado | — |
 | DEC-308 | O `jean.tudo`: parar ou soltar tudo da parte pessoal, sem mexer nos negócios | — |
 | DEC-307 | A troca do número sem reserva: o número novo na instância de sempre | sql/108; trava 12, 17, 78; workflow 04, 20, 25, 30, 82 |
-| DEC-306 | O aviso de IA na RXSync agora, e a comparação no resumo da semana (a resposta da Q-132) | sql/108; workflow 30 |
 | DEC-305 | O plano da Diretora vale na hora, desde a primeira semana, e o Jean só veta | sql/107; trava 67; trava 60 |
 | DEC-304 | A cerca aceita uma região, e a Diretora escolhe as cidades e os nichos dentro dela | trava 67; trava 60; workflow 86 |
 | DEC-303 | O "só testar": o conjunto de testes de um papel no modelo que ele já usa, sem trocar | trava 67 |
@@ -84,7 +83,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-276 | As entradas do site do RXSync, prontas e desligadas (mudou em parte: DEC-283, DEC-350, DEC-351) | sql/088 |
 | DEC-275 | O vigia de hora em hora e o "no ar" de meia em meia hora | — |
 | DEC-274 | A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela | — |
-| DEC-273 | O aviso de IA na primeira mensagem: por enquanto, não; pronto e desligado (mudou em parte: DEC-314) | — |
 | DEC-272 | O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site" (mudou em parte: DEC-350) | — |
 | DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio (mudou em parte: DEC-346) | — |
 | DEC-270 | O caderno de vendas e a conversa que ouve | — |
@@ -446,7 +444,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 93 | O `pessoa.saiu` de volta ao negócio leva só o código do negócio e o HMAC do telefone, nunca o nome, o número nem o texto; vai só à marca de origem do contato (…) | banco e o 94 gerado |
 | 94 | A entrada da TV do painel: o código de 6 dígitos vai só ao número do Jean, 1 por minuto, 3 por hora e 10 por dia, vale 10 minutos e uma vez, e 5 erros o (…) | banco e o 84 |
 | 95 | Quem só pediu a resposta recebe a resposta e nada por iniciativa dela na marca, até a própria pessoa marcar a caixa do WhatsApp num formulário do site (…) | banco |
-| 96 | Com o aviso de IA ligado, a primeira mensagem se apresenta uma vez só: o primeiro balão é a saudação e o aviso, e o segundo é só o assunto, sem saudação, sem o (…) | banco, n8n |
+| 96 | Saiu: o aviso de IA saiu inteiro, e a primeira mensagem sai sem o balão do aviso, sem a separação em dois balões por causa dele e sem a retenção (…) | banco |
 | 97 | O evento do site da marca nunca abre conversa nova para quem já conversa com ela na marca: só junta a origem ao contato, sem contato novo nem missão (…) | banco |
 | 98 | O aviso de lead, de "precisa de você" e de "quer fechar" diz de quem é: a marca, o nome do contato marcado como texto de terceiro, o final do número e a frase (…) | banco, n8n |
 | 99 | Pelo WhatsApp do Jean, a citação só sai do texto da conversa do contato de quem ele perguntou, lida na hora: o contato vem do nome ou do final que ele disse, e (…) | banco, n8n |
