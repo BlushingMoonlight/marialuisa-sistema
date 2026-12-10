@@ -152,9 +152,9 @@ flowchart TD
 - O que o ritmo segura (`ml.ritmo_segura`): quantas por dia, o intervalo entre duas, a data de parar e o número de
   leads de parar. Só as mensagens a frio contam; as respostas a quem escreveu e o recado do Jean saem na hora
   (DEC-093, DEC-097).
-- Sai uma mensagem a frio de cada prospecção por rodada do envio (a cada minuto). Sem o intervalo, sai até uma por minuto:
-  o Projeto sempre pergunta o intervalo ao Jean. O intervalo vale os minutos que o Jean deu: a mensagem que ele
-  segura é conferida de novo a cada minuto (DEC-229).
+- Sai uma mensagem a frio de cada prospecção por rodada do envio (de 20 em 20 segundos, DEC-344). O que dá o ritmo é o
+  intervalo: o Projeto sempre pergunta o intervalo ao Jean, e ele vale os minutos que o Jean deu; a mensagem que ele
+  segura é conferida de novo a cada rodada (DEC-229).
 - Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, que nunca vai a quem
   disse não (DEC-104).
 - **A abertura em balões** (DEC-271, no lugar da abertura inteira da DEC-234): cada linha não vazia da primeira

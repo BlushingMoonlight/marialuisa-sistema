@@ -280,8 +280,8 @@ O que a construção decidiu nesta seção (DEC-083):
 - O áudio só é transcrito quando vem de um contato de missão. Um "pare" falado por quem não é contato não vira bloqueio
   (ela não escreve a quem não está numa missão).
 - O opt-out num grupo não é confirmado no grupo: o bloqueio vale e ela para de escrever no grupo.
-- Duas mensagens seguidas do contato: ela espera a pessoa terminar, de 40 a 55 segundos sem mensagem nova (de 55 a
-  63 se veio áudio no último minuto), e a IA responde só à mais nova, lendo todas (DEC-122, DEC-173). A resposta dela
+- Duas mensagens seguidas do contato: ela espera a pessoa terminar, de 8 a 12 segundos sem mensagem nova (de 15 a
+  20 se veio áudio no último minuto, DEC-344), e a IA responde só à mais nova, lendo todas (DEC-122, DEC-173). A resposta dela
   que ainda não saiu dá lugar à nova, escrita com a conversa inteira; a pergunta parecida com uma que ela fez nos
   últimos 15 minutos sai da resposta; e a resposta espera um tempo de pessoa, variado (quase sempre logo, às vezes 1
   ou 2 minutos, às vezes alguns), com as partes uma depois da outra, nunca no mesmo segundo. A foto que veio até 6 segundos antes de um texto responde pelos dois, com a imagem (DEC-122). Várias fotos
