@@ -16,6 +16,20 @@
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
+-- As datas da relação que sai entram na que fica: a última conversa e a última resposta (os 6 meses, DEC-181, e a
+-- temperatura, DEC-190) ficam as mais novas, e a criação, a mais antiga.
+CREATE OR REPLACE FUNCTION ml.juntar_datas_da_relacao(p_fica bigint, p_sai ml.relacoes)
+RETURNS void
+LANGUAGE sql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  UPDATE ml.relacoes SET ultima_conversa_em = GREATEST(ultima_conversa_em, p_sai.ultima_conversa_em),
+    ultima_resposta_em = GREATEST(ultima_resposta_em, p_sai.ultima_resposta_em), criada_em = LEAST(criada_em, p_sai.criada_em)
+  WHERE id = p_fica;
+$fn$;
+COMMENT ON FUNCTION ml.juntar_datas_da_relacao(bigint, ml.relacoes) IS 'Na junção das fichas: a relação que fica ganha as datas mais novas de conversa e de resposta e a criação mais antiga da que sai (DEC-363).';
+REVOKE ALL ON FUNCTION ml.juntar_datas_da_relacao(bigint, ml.relacoes) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.juntar_pessoas_crm(p_de bigint, p_para bigint)
 RETURNS void
 LANGUAGE plpgsql
@@ -33,12 +47,18 @@ BEGIN
     IF NOT FOUND THEN
       UPDATE ml.relacoes SET pessoa_id = p_para WHERE id = r.id;
     ELSIF r.atualizada_em > q.atualizada_em THEN
+      PERFORM ml.juntar_datas_da_relacao(r.id, q);
+      UPDATE ml.perguntas_crm g SET respondida_em = COALESCE(g.respondida_em, o.respondida_em) FROM ml.perguntas_crm o
+      WHERE g.relacao_id = r.id AND o.relacao_id = q.id AND o.tipo = g.tipo AND o.referencia = g.referencia;
       UPDATE ml.atividades SET relacao_id = r.id WHERE relacao_id = q.id;
       UPDATE ml.perguntas_crm g SET relacao_id = r.id WHERE g.relacao_id = q.id
         AND NOT EXISTS (SELECT 1 FROM ml.perguntas_crm o WHERE o.relacao_id = r.id AND o.tipo = g.tipo AND o.referencia = g.referencia);
       DELETE FROM ml.relacoes WHERE id = q.id;
       UPDATE ml.relacoes SET pessoa_id = p_para WHERE id = r.id;
     ELSE
+      PERFORM ml.juntar_datas_da_relacao(q.id, r);
+      UPDATE ml.perguntas_crm g SET respondida_em = COALESCE(g.respondida_em, o.respondida_em) FROM ml.perguntas_crm o
+      WHERE g.relacao_id = q.id AND o.relacao_id = r.id AND o.tipo = g.tipo AND o.referencia = g.referencia;
       UPDATE ml.atividades SET relacao_id = q.id WHERE relacao_id = r.id;
       UPDATE ml.perguntas_crm g SET relacao_id = q.id WHERE g.relacao_id = r.id
         AND NOT EXISTS (SELECT 1 FROM ml.perguntas_crm o WHERE o.relacao_id = q.id AND o.tipo = g.tipo AND o.referencia = g.referencia);
@@ -65,7 +85,10 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
   -- Só a troca de ficha pela ficha do próprio número novo, com a antiga sem nenhum outro contato.
-  IF EXISTS (SELECT 1 FROM ml.pessoas p WHERE p.id = NEW.pessoa_id AND p.numero_hmac = NEW.numero_hmac)
+  -- A ficha nova é a do número do contato (o sql/146 troca o número antes), ou o contato saiu da ficha do próprio número
+  -- (a importação do sql/124 troca a ficha antes do número).
+  IF (EXISTS (SELECT 1 FROM ml.pessoas p WHERE p.id = NEW.pessoa_id AND p.numero_hmac = NEW.numero_hmac)
+      OR EXISTS (SELECT 1 FROM ml.pessoas p WHERE p.id = OLD.pessoa_id AND p.numero_hmac = NEW.numero_hmac))
      AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.pessoa_id = OLD.pessoa_id) THEN
     PERFORM ml.juntar_pessoas_crm(OLD.pessoa_id, NEW.pessoa_id);
   END IF;
