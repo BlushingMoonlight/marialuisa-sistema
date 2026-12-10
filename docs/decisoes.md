@@ -16,8 +16,8 @@ site). No `sql/134`, no 12, no 17, no 21 e no 30.
 
 - **O lead novo do site abre a conversa na hora.** A ficha iniciada, o formulário (a demonstração do RXSync e a ficha
   da AVX) e o mini teste entram no CRM com o número e a vez já abre ativa; a primeira mensagem sai pelo 93, de minuto em
-  minuto, dentro da janela da missão e do contato, sem nada da pessoa na fila (a ficha iniciada não espera mais 30
-  minutos). O 61 faz só a 2ª e a 3ª, com a retomada ligada. O Jean recebe **um aviso só**, o do lead novo, com a vez
+  minuto, dentro da janela da missão e do contato, sem nada da pessoa na fila; o formulário e o mini teste saem na
+  hora, e a ficha iniciada espera 30 minutos pela concluída (as boas-vindas não se perdem). O 61 faz só a 2ª e a 3ª, com a retomada ligada. O Jean recebe **um aviso só**, o do lead novo, com a vez
   junto (também quando ela já escreveu). As boas-vindas da ficha concluída seguem em 10 minutos. A primeira mensagem
   dela é a que o 21 escreve, sem a apresentação fixa de "vou confirmar".
 - **Os balões param quando o contato responde, e a resposta seguinte lê o que ele disse.** Quando a pessoa escreve
@@ -29,12 +29,13 @@ site). No `sql/134`, no 12, no 17, no 21 e no 30.
   falar com uma pessoa.
 - **O que é segurado vai ao Jean com o motivo, e um "pode" na própria mensagem solta.** O aviso da mensagem retida diz
   para quem, o motivo em palavras e o texto; quando dá para sair assim, termina com "me responda pode", e a ordem
-  `soltar_mensagem` fica pendente (nunca "aprovo o lote N"). A correção que espera também termina com o "pode". Uma
-  ordem de cada vez; a que perdeu o sentido (a mensagem já saiu, o lote já foi decidido) sai sozinha. A resposta nova
+  `soltar_mensagem` fica pendente (nunca "aprovo o lote N"). A correção que espera também termina com o "pode". O
+  "pode" vale para o último aviso, por 2 horas: o aviso novo troca a ordem antiga; a que perdeu o sentido (a mensagem já saiu, o lote já foi decidido) sai sozinha. A resposta nova
   descarta a correção que esperava, sem resposta em dobro.
 - **Dois comandos no 12, separados de pausar a missão.** `soltar_mensagem` (a mensagem retida sai como está, marcada
   como liberada pelo Jean) e `soltar_conversa` (a conversa segurada volta), sem comando novo na lista fechada do ADR
-  0009. O que ela diz de si como pessoa, o emoji e a conversa segurada não se soltam assim.
+  0009. O que ela diz de si como pessoa, o emoji, a conversa segurada, a apresentação em dobro e o envio incerto ou que
+  falhou (que poderia sair duas vezes) não se soltam assim; o aviso diz "essa não sai assim".
 - **O recado do Jean e a mensagem que ele soltou saem como ele mandou**, sem a conferência de venda e de saída; ficam
   só as conferências que protegem o terceiro.
 

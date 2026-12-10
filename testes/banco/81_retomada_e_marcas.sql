@@ -59,8 +59,8 @@ BEGIN
   ASSERT (SELECT evento = 'ficha.iniciada' AND canal = 'ficha' AND pagina = '/ficha/' AND utm = 'busca' AND consentimento
           FROM ml.origens_do_contato WHERE contato_id = k), 'a origem';
   SELECT id INTO ret FROM ml.retomadas WHERE contato_id = k;
-  -- O lead do site abre a conversa na hora (DEC-346): a vez já começa ativa, sem esperar 30 minutos.
-  ASSERT (SELECT estado = 'ativa' AND gatilho = 'ficha.iniciada' AND comeca_em <= now() AND proximo_em <= now() FROM ml.retomadas WHERE id = ret), 'não abriu na hora';
+  -- O lead do site abre a vez ativa (DEC-346); a ficha iniciada espera 30 minutos pela concluída.
+  ASSERT (SELECT estado = 'ativa' AND gatilho = 'ficha.iniciada' AND proximo_em > now() + interval '29 minutes' FROM ml.retomadas WHERE id = ret), 'a ficha não espera 30 minutos';
 
   -- 3. A mesma pessoa de novo (o formulário): a mesma pessoa, uma origem a mais, a mesma retomada (trava 73).
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000000103", "tipo": "formulario.enviado", "consentimento": {"whatsapp": false}}', 400, h);

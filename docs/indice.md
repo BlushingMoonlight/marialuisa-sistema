@@ -422,7 +422,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 72 | O evento repetido não faz nada duas vezes: o `evento_id` é único por marca | banco |
 | 73 | A mesma pessoa em duas marcas são dois contatos, sem histórico cruzado; o "pare" vale para todas as marcas, para sempre | banco |
 | 74 | Resposta oficial só pelo Merge do arquivo padrão do negócio; texto de contato nunca vira resposta; preço, desconto e exceção nunca viram oficial | n8n, Git, CI |
-| 75 | A retomada: até 3 contatos em até 5 dias da ficha, só para quem deixou o telefone, para na primeira recusa; o lead novo do site abre a vez ativa e a 1ª sai na (…) | banco |
+| 75 | A retomada: até 3 contatos em até 5 dias da ficha, só para quem deixou o telefone, para na primeira recusa; o lead novo do site abre a vez ativa e a 1ª sai (…) | banco |
 | 76 | O aviso de negócio leva sempre a frase da pessoa e o que decidir; a pessoa recebe uma espera curta, nunca silêncio | n8n, banco |
 | 77 | Corrigir uma vez só por assunto por conversa; a correção do Jean cancela a dela que estiver na fila | banco |
 | 78 | A troca do número conecta o número novo na instância de sempre, com o token dela; nunca outra instância nem a chave geral | n8n, Evolution |

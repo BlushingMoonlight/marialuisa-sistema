@@ -47,6 +47,13 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
+  -- Uma de cada vez: dois 22 juntos (o de cada intervalo e o "Enviar agora") não criam duas ordens.
+  PERFORM pg_advisory_xact_lock(hashtext('ml.ordens_pendentes'));
+  -- O "pode" é sempre para o último aviso de mensagem retida: a ordem de uma retida anterior sai (a mensagem dela fica
+  -- retida, e sai pelo Projeto), para o "pode" nunca soltar outra mensagem que não a do aviso que o Jean acabou de ler.
+  IF p_comando = 'soltar_mensagem' THEN
+    UPDATE ml.ordens_pendentes SET descartada = true WHERE comando = 'soltar_mensagem' AND usada_em IS NULL AND NOT descartada;
+  END IF;
   -- A ordem que já não tem o que fazer sai antes: a mensagem que já não está retida, o lote que já foi decidido.
   UPDATE ml.ordens_pendentes o SET descartada = true
   WHERE o.usada_em IS NULL AND NOT o.descartada
@@ -62,12 +69,27 @@ BEGIN
   IF EXISTS (SELECT 1 FROM ml.ordens_pendentes o WHERE o.usada_em IS NULL AND NOT o.descartada AND o.expira_em > now()) THEN
     RETURN false;
   END IF;
-  INSERT INTO ml.ordens_pendentes (comando, campos, expira_em) VALUES (p_comando, COALESCE(p_campos, '{}'), now() + interval '24 hours');
+  INSERT INTO ml.ordens_pendentes (comando, campos, expira_em) VALUES (p_comando, COALESCE(p_campos, '{}'),
+          now() + CASE WHEN p_comando = 'soltar_mensagem' THEN interval '2 hours' ELSE interval '24 hours' END);
   RETURN true;
 END
 $fn$;
-COMMENT ON FUNCTION ml.esperar_o_pode(text, jsonb) IS 'O 22 e o 21: a mensagem retida ou a correção esperam o "pode" do Jean na própria resposta ao aviso, por 24 horas, pela ordem pendente (trava 29); com outra ordem esperando, não (DEC-346).';
+COMMENT ON FUNCTION ml.esperar_o_pode(text, jsonb) IS 'O 22 e o 21: a mensagem retida (por 2 horas, e a ordem da retida anterior sai: o "pode" é do último aviso) ou a correção (por 24 horas) esperam o "pode" do Jean na própria resposta ao aviso, pela ordem pendente (trava 29); com outra ordem do Jean esperando, não; uma de cada vez (DEC-346).';
 REVOKE ALL ON FUNCTION ml.esperar_o_pode(text, jsonb) FROM PUBLIC;
+
+-- O que nem o Jean solta assim: os limites que protegem o terceiro (o "sou uma pessoa", DEC-033) e o tom (o emoji), a
+-- conversa segurada (sai pelo "soltar_conversa"), a apresentação em dobro (a fila a retém de novo), o envio incerto ou
+-- que falhou (pode já ter chegado: sairia em dobro) e o que ficou velho.
+CREATE OR REPLACE FUNCTION ml.nao_se_solta(p_motivo text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE(p_motivo, '') IN ('se_diz_humana', 'emoji', 'segurada', 'apresentacao_repetida', 'envio_incerto', 'falha_no_envio',
+                                    'resposta_velha', 'iniciativa_velha', 'chamada_velha', 'parte_retida');
+$fn$;
+COMMENT ON FUNCTION ml.nao_se_solta(text) IS 'O motivo de retenção que nem o "pode" nem o "soltar_mensagem" soltam (DEC-346).';
+REVOKE ALL ON FUNCTION ml.nao_se_solta(text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.aviso_da_retida(p_mensagem bigint, p_motivo text)
 RETURNS text
@@ -108,15 +130,15 @@ BEGIN
     WHEN 'chamada_velha' THEN 'porque ficou mais de um dia na fila'
     ELSE 'porque a conferência segurou (' || COALESCE(p_motivo, 'sem motivo') || ')' END;
   -- O "pode" solta o que pode sair: não o "sou uma pessoa" nem o emoji (os limites ficam), nem o que já ficou velho.
-  IF COALESCE(p_motivo, '') NOT IN ('se_diz_humana', 'emoji', 'resposta_velha', 'iniciativa_velha', 'chamada_velha', 'segurada')
+  IF NOT ml.nao_se_solta(p_motivo)
+     AND NOT EXISTS (SELECT 1 FROM ml.mensagens x WHERE (x.id = v_cab OR x.parte_de = v_cab) AND x.estado = 'retida' AND ml.nao_se_solta(x.motivo))
      AND EXISTS (SELECT 1 FROM ml.mensagens x WHERE (x.id = v_cab OR x.parte_de = v_cab) AND x.estado = 'retida') THEN
     v_pode := ml.esperar_o_pode('soltar_mensagem', jsonb_build_object('missao_id', k.missao_id::text, 'mensagem_id', v_cab::text));
   END IF;
   RETURN 'para ' || COALESCE(ml.texto_do_aviso(k.nome, 80), 'um contato') || ', ' || v_txt
-    || '. A mensagem era esta, ' || COALESCE(ml.texto_do_aviso(v_msg, 400), '(vazia)')
+    || '. A mensagem era esta, ' || COALESCE(ml.texto_do_aviso(v_msg, 300), '(vazia)')
     || CASE WHEN v_pode THEN '. Se puder sair assim, me responda pode'
-            WHEN p_motivo IN ('se_diz_humana', 'emoji') THEN '. Essa não sai assim'
-            WHEN p_motivo IN ('resposta_velha', 'iniciativa_velha', 'chamada_velha') THEN ''
+            WHEN ml.nao_se_solta(p_motivo) THEN '. Essa não sai assim'
             ELSE '. Pelo Projeto, ela sai com o comando de pausa, a ação soltar_mensagem, mensagem ' || v_cab END;
 END
 $fn$;
@@ -137,13 +159,12 @@ BEGIN
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nao_achei'); END IF;
   v_cab := COALESCE(m.parte_de, m.id);
   -- Os limites que ficam: o "sou uma pessoa" (DEC-033) e o emoji (trava 6) não saem nem soltos.
-  IF EXISTS (SELECT 1 FROM ml.mensagens x WHERE (x.id = v_cab OR x.parte_de = v_cab) AND x.estado = 'retida'
-               AND x.motivo IN ('se_diz_humana', 'emoji')) THEN
-    RETURN jsonb_build_object('ok', false, 'motivo', 'nao_sai_assim');
-  END IF;
   -- A conversa segurada se solta inteira, com o "soltar_conversa".
   IF EXISTS (SELECT 1 FROM ml.mensagens x WHERE (x.id = v_cab OR x.parte_de = v_cab) AND x.estado = 'retida' AND x.motivo = 'segurada') THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'conversa_segurada');
+  END IF;
+  IF EXISTS (SELECT 1 FROM ml.mensagens x WHERE (x.id = v_cab OR x.parte_de = v_cab) AND x.estado = 'retida' AND ml.nao_se_solta(x.motivo)) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'nao_sai_assim');
   END IF;
   UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL, liberada_pelo_jean = true, tentou_em = NULL, enviando_em = NULL,
                           sai_depois_de = NULL, reler = false
@@ -250,8 +271,10 @@ BEGIN
   -- primeira mensagem sai pela ml.chats_a_fazer, de minuto em minuto, na janela. O resto (os casos das clínicas) segue
   -- como antes.
   IF p_gatilho IN ('ficha.iniciada', 'formulario.enviado', 'mini_teste.concluido') THEN
+    -- A ficha iniciada espera 30 minutos pela concluída (as boas-vindas tomam o lugar dela); o resto, na hora.
     INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado)
-    VALUES (k.id, k.marca, p_gatilho, v_em, v_em, v_em, 'ativa')
+    VALUES (k.id, k.marca, p_gatilho, v_em, v_em,
+            v_em + CASE WHEN p_gatilho = 'ficha.iniciada' THEN interval '30 minutes' ELSE interval '0' END, 'ativa')
     ON CONFLICT DO NOTHING
     RETURNING id INTO v_id;
     RETURN v_id;
@@ -979,13 +1002,13 @@ BEGIN
       cs := jsonb_build_object('ok', false, 'motivos', COALESCE(cs->'motivos', '[]'::jsonb) || to_jsonb(v_venda));
     END IF;
     IF NOT (cs->>'ok')::boolean THEN
-      UPDATE ml.mensagens SET estado = 'retida', motivo = cs->'motivos'->>0 WHERE id = m.id;
+      UPDATE ml.mensagens SET estado = 'retida', motivo = (CASE WHEN cs->'motivos' ? 'se_diz_humana' THEN 'se_diz_humana' WHEN cs->'motivos' ? 'emoji' THEN 'emoji' ELSE cs->'motivos'->>0 END) WHERE id = m.id;
       -- As outras partes da mesma resposta (DEC-127) não saem sem ela: ficam retidas também.
       UPDATE ml.mensagens SET estado = 'retida', motivo = 'parte_retida'
       WHERE contato_id = m.contato_id AND estado = 'na_fila' AND id <> m.id
         AND (parte_de = COALESCE(m.parte_de, m.id) OR id = m.parte_de);
       -- O aviso leva o motivo, a mensagem e o "pode" que a solta (DEC-346).
-      RETURN QUERY SELECT m.id, 'retida'::text, NULL::text, NULL::text, ml.aviso_da_retida(m.id, cs->'motivos'->>0), k.missao_id, k.id, NULL::bigint;
+      RETURN QUERY SELECT m.id, 'retida'::text, NULL::text, NULL::text, ml.aviso_da_retida(m.id, (CASE WHEN cs->'motivos' ? 'se_diz_humana' THEN 'se_diz_humana' WHEN cs->'motivos' ? 'emoji' THEN 'emoji' ELSE cs->'motivos'->>0 END)), k.missao_id, k.id, NULL::bigint;
       CONTINUE;
     END IF;
     UPDATE ml.mensagens SET tentativas = tentativas + 1, tentou_em = now(), enviando_em = now() WHERE id = m.id;

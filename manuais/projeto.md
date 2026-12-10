@@ -136,7 +136,7 @@ pedido, em JSON:
 | --- | --- | --- |
 | criar missão | 10 - Comandos - Criar missão | `briefing`, `contatos` e `mensagem` (abaixo) |
 | aprovar lote | 11 - Comandos - Aprovar lote | `lote_id` (o número do lote, dos `lotes_esperando` da missão na "Ler estado") e `decisao` (`aprovar` ou `recusar`) |
-| pausar missão | 12 - Comandos - Pausar missão | `missao_id`, `acao` (`pausar`, `retomar`, `encerrar`, `tirar_marca` ou `trocar_briefing`), `agradecer` (true ou false), `escolhidos` (os números internos dos contatos que não recebem o agradecimento; no `tirar_marca`, os contatos que perdem a marca "precisa do Jean", ou nenhum para todos da missão) e `mensagem` (o texto do agradecimento; no `trocar_briefing`, o JSON com `objetivo`, `pode_dizer` e `roteiro` com `objecoes` e `quando_chamar`, só o que muda; a missão continua e a conversa não se perde, DEC-345) |
+| pausar missão | 12 - Comandos - Pausar missão | `missao_id`, `acao` (`pausar`, `retomar`, `encerrar`, `tirar_marca`, `trocar_briefing`, `soltar_mensagem` ou `soltar_conversa`), `agradecer` (true ou false), `escolhidos` (os números internos dos contatos que não recebem o agradecimento; no `tirar_marca`, os contatos que perdem a marca "precisa do Jean", ou nenhum para todos da missão) e `mensagem` (o texto do agradecimento; no `trocar_briefing`, o JSON com `objetivo`, `pode_dizer` e `roteiro` com `objecoes` e `quando_chamar`, só o que muda; a missão continua e a conversa não se perde, DEC-345). O `soltar_mensagem` solta uma mensagem retida (o número dela em `escolhidos`), menos a que dizia ser pessoa, com emoji ou da conversa segurada; o `soltar_conversa` solta a conversa segurada dos contatos em `escolhidos`, sem retomar a missão (DEC-346) |
 | parar tudo | 13 - Comandos - Parar tudo | `ligado` (true ou false) |
 | pedir parecer | 14 - Comandos - Pedir parecer | `missao_id` |
 | mudar avisos | 15 - Comandos - Mudar avisos | `missao_id` e `preferencia` (a seção 6) |
@@ -241,8 +241,8 @@ conversa" do conector de leitura, com o número interno do contato (`contato_id`
 aprovação e só protege: o que estava na fila fica retido, nada novo sai para ele, e só o recado do Jean continua
 saindo. Diga ao Jean quantas ficaram retidas e se alguma já estava saindo (`saindo_agora`). Só depois peça a pausa,
 a correção ou o recado. São até 10 por hora; se vier `limite_hora`, diga ao Jean e peça a pausa da missão. Liberar
-uma escalada não solta a conversa segurada. Para soltar, use o "pausar missão" com `acao` `retomar` e o contato em
-`escolhidos` (também na missão da empresa): solta só ele, sem retomar a missão pausada; o que era de um lote volta
+uma escalada não solta a conversa segurada. Para soltar, use o "pausar missão" com `acao` `soltar_conversa` e o contato em
+`escolhidos` (também na missão da empresa): solta só ele, sem retomar a missão pausada (DEC-346); o que era de um lote volta
 para a fila, e ela responde à última mensagem dele.
 
 **O resultado de um comando** não volta na hora: confira pela "Ler estado", em `ultimos_comandos` (feito ou recusado, e

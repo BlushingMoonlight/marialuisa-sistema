@@ -355,8 +355,8 @@ como a ficha da AVX (seção 3.8). A ficha iniciada liga pelo `rxsync.ficha` e e
 de demonstração liga pelo `rxsync.demonstracao` e começa na hora, porque o site promete "Nossa equipe chama você no
 WhatsApp". O aviso ao Jean sai no começo e diz quantas vezes ela vai escrever. O primeiro contato sai 1 hora depois, na
 janela, escrito pelo 21 pelo que a pessoa fez, com o manual de vendas e o do negócio, sem o de prospecção. A 2ª e a 3ª
-vez são a retomada da seção 3.6, só com o `rxsync.retomada` também ligado. **Desde a DEC-346** a ficha iniciada não
-espera mais e o primeiro contato sai na hora, pelo 93, na janela; o único aviso ao Jean é o do lead novo (seção 3.20).
+vez são a retomada da seção 3.6, só com o `rxsync.retomada` também ligado. **Desde a DEC-346** o primeiro contato sai
+pelo 93, na janela (o formulário e o mini teste na hora; a ficha iniciada ainda espera os 30 minutos pela concluída); o único aviso ao Jean é o do lead novo (seção 3.20).
 
 A ficha concluída para a retomada, também com só o `rxsync.retomada` ligado. Com o `rxsync.ficha` ligado, ela abre as
 boas-vindas:
@@ -1264,15 +1264,16 @@ flowchart TD
 
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
-| Abrir | a entrada do site (o 90) | a vez ativa, na hora | a pessoa na marca, a vez aberta | o contato e a origem; `ml.retomadas` ativa, `proximo_em` agora (`ml.abrir_retomada`) |
+| Abrir | a entrada do site (o 90) | a vez ativa, na hora | a pessoa na marca, a vez aberta | o contato e a origem; `ml.retomadas` ativa, `proximo_em` agora (a ficha iniciada, em 30 minutos, pela concluída) (`ml.abrir_retomada`) |
 | Avisar | o lead novo (o 93) | um aviso ao Jean, com a vez | a vez da pessoa, também a que já escreveu (72 horas) | a reserva do aviso (`ml.leads_para_avisar`, `ml.vez_do_lead`) |
 | Primeira | a vez ativa, passo 0 (o 93) | o 21 no modo "retomada" | a janela da missão e do contato, a fila da pessoa | o passo 1; o 2º e o 3º no 61 (`ml.chats_a_fazer`) |
 | Balões | a entrada no meio dos balões | o resto descartado (`respondeu_a_primeira`) | a hora em que o balão anterior saiu | o estado da parte (`ml.parte_pode_sair`, `ml.tirar_respostas_na_fila`) |
-| Retida | a conferência da fila (o 22) | o aviso com o motivo e o "pode" | o motivo e o texto | a ordem `soltar_mensagem`, uma por vez (`ml.aviso_da_retida`, `ml.esperar_o_pode`) |
+| Retida | a conferência da fila (o 22) | o aviso com o motivo e o "pode" | o motivo e o texto | a ordem `soltar_mensagem` do último aviso, por 2 horas (`ml.aviso_da_retida`, `ml.esperar_o_pode`) |
 | Soltar | o "pode" (o 17) ou o 12 | a mensagem de volta à fila | a mensagem retida | `liberada_pelo_jean`; sai sem a conferência de venda (`ml.soltar_mensagem`) |
 
-- **O que não se solta pelo "pode":** a mensagem em que ela diria ser uma pessoa, o emoji e a conversa segurada (esta
-  volta pelo `soltar_conversa` do 12, sem pausar a missão).
+- **O que não se solta pelo "pode":** a mensagem em que ela diria ser uma pessoa, o emoji, a apresentação em dobro,
+  o envio incerto ou que falhou (poderia sair duas vezes) e a conversa segurada (esta volta pelo `soltar_conversa` do
+  12, sem pausar a missão); o aviso diz "essa não sai assim".
 - **Nada em dobro:** a resposta nova tira a antiga e a correção que esperava; o material que ela prometeu e o recado do
   Jean saem inteiros.
 - **Mensagens do Jean:** nenhuma para o lead chegar ao link do teste; quando algo é segurado, 1 (o "pode").

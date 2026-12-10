@@ -116,6 +116,20 @@ BEGIN
   VALUES (k, h, 'saida', 'Uma resposta inventada', 'texto', 'retida', 'segurada') RETURNING id INTO v;
   ASSERT (ml.soltar_mensagem((SELECT missao_id FROM ml.contatos WHERE id = k), v)->>'motivo') = 'conversa_segurada', 'soltou a segurada';
   DELETE FROM ml.mensagens WHERE id = v;
+  -- O envio incerto não se solta (poderia sair duas vezes), e o aviso dele não oferece o "pode".
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, motivo)
+  VALUES (k, h, 'saida', 'Outra resposta inventada', 'texto', 'retida', 'envio_incerto') RETURNING id INTO v;
+  ASSERT (ml.soltar_mensagem((SELECT missao_id FROM ml.contatos WHERE id = k), v)->>'motivo') = 'nao_sai_assim', 'soltou o envio incerto';
+  ASSERT ml.nao_se_solta('envio_incerto') AND ml.nao_se_solta('se_diz_humana') AND NOT ml.nao_se_solta('cita_o_jean'), 'a lista do que não se solta';
+  DELETE FROM ml.mensagens WHERE id = v;
+  -- O "pode" vale para o último aviso: a ordem nova troca a antiga.
+  UPDATE ml.ordens_pendentes SET descartada = true WHERE usada_em IS NULL;
+  PERFORM ml.esperar_o_pode('soltar_mensagem', jsonb_build_object('mensagem_id', -1));
+  PERFORM ml.esperar_o_pode('soltar_mensagem', jsonb_build_object('mensagem_id', -2));
+  ASSERT (SELECT count(*) FROM ml.ordens_pendentes WHERE comando = 'soltar_mensagem' AND usada_em IS NULL AND NOT descartada) = 1
+     AND EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE comando = 'soltar_mensagem' AND campos->>'mensagem_id' = '-2' AND usada_em IS NULL AND NOT descartada),
+    'o pode não ficou com o último aviso';
+  UPDATE ml.ordens_pendentes SET descartada = true WHERE comando = 'soltar_mensagem' AND usada_em IS NULL;
 
   -- 8. A resposta no meio dos balões: o resto sai da fila, e nada sai em dobro.
   r := ml.gravar_resposta(e, k, E'Combinado então.\nQuer que eu te mande o passo a passo do teste?', '', NULL, NULL, 'respondeu');
