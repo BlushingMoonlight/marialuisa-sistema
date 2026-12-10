@@ -257,6 +257,9 @@ flowchart TD
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
 - Foto e áudio entram na IA como dado (o áudio vira texto pela transcrição da OpenAI, DEC-055).
+- O áudio longo seguido de texto (DEC-357): enquanto o áudio está na transcrição (até 3 minutos), o texto que chegou
+  depois não é respondido sozinho; quando o áudio transcrito entra, ela responde aos dois, lendo a conversa inteira.
+  Se o áudio nunca entrar, o 05 responde ao texto.
 - Quando os créditos do Claude do mês acabam, a IA das conversas passa a ser a da OpenAI até eles voltarem, com o
   mesmo manual, a mesma marca do conteúdo de terceiro e as mesmas conferências fixas (DEC-069).
 - **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa

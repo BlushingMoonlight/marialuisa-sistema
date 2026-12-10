@@ -5,10 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (334)
+## Decisões (338)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
+| DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
+| DEC-356 | A mesma pessoa com outro número junta no contato que já existe | — |
+| DEC-355 | A prospecção sai no máximo uma a frio por minuto | trava 30 |
 | DEC-345 | A Maria responde sozinha, pelo roteiro testado e pelo conhecimento | sql/133; trava 103 |
 | DEC-344 | A Maria responde no ritmo de quem digita, sem esperar minutos | — |
 | DEC-343 | O teto da IA sobe para R$ 40 por dia e R$ 600 por mês | — |
