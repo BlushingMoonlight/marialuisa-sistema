@@ -122,8 +122,18 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, motivo)
   VALUES (k, h, 'saida', 'Outra resposta inventada', 'texto', 'retida', 'envio_incerto') RETURNING id INTO v;
   ASSERT (ml.soltar_mensagem((SELECT missao_id FROM ml.contatos WHERE id = k), v)->>'motivo') = 'nao_sai_assim', 'soltou o envio incerto';
-  ASSERT ml.nao_se_solta('envio_incerto') AND ml.nao_se_solta('se_diz_humana') AND NOT ml.nao_se_solta('cita_o_jean'), 'a lista do que não se solta';
+  ASSERT ml.nao_se_solta('envio_incerto') AND ml.nao_se_solta('se_diz_humana') AND NOT ml.nao_se_solta('cita_o_jean') AND NOT ml.nao_se_solta('parte_retida'), 'a lista do que não se solta';
   DELETE FROM ml.mensagens WHERE id = v;
+  -- A retida em mais de um balão (as outras partes ficam como parte_retida): o "pode" vale, e solta as partes juntas.
+  UPDATE ml.ordens_pendentes SET descartada = true WHERE usada_em IS NULL;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, motivo)
+  VALUES (k, h, 'saida', 'A cabeça inventada', 'texto', 'retida', 'cita_o_jean') RETURNING id INTO v;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, motivo, parte_de)
+  VALUES (k, h, 'saida', 'A parte inventada', 'texto', 'retida', 'parte_retida', v);
+  ASSERT ml.aviso_da_retida(v, 'cita_o_jean') LIKE '%me responda pode', 'a retida em balões sem o pode: ' || ml.aviso_da_retida(v, 'cita_o_jean');
+  r := ml.soltar_mensagem((SELECT missao_id FROM ml.contatos WHERE id = k), v);
+  ASSERT (r->>'ok')::boolean AND (r->>'soltas')::int = 2, 'a retida em balões não soltou: ' || r::text;
+  DELETE FROM ml.mensagens WHERE id = v OR parte_de = v;
   -- O "pode" vale para o último aviso: a ordem nova troca a antiga.
   UPDATE ml.ordens_pendentes SET descartada = true WHERE usada_em IS NULL;
   PERFORM ml.esperar_o_pode('soltar_mensagem', jsonb_build_object('mensagem_id', -1));

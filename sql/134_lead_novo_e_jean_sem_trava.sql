@@ -86,7 +86,7 @@ LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE(p_motivo, '') IN ('se_diz_humana', 'emoji', 'segurada', 'apresentacao_repetida', 'envio_incerto', 'falha_no_envio',
-                                    'resposta_velha', 'iniciativa_velha', 'chamada_velha', 'parte_retida');
+                                    'resposta_velha', 'iniciativa_velha', 'chamada_velha');
 $fn$;
 COMMENT ON FUNCTION ml.nao_se_solta(text) IS 'O motivo de retenção que nem o "pode" nem o "soltar_mensagem" soltam (DEC-346).';
 REVOKE ALL ON FUNCTION ml.nao_se_solta(text) FROM PUBLIC;
