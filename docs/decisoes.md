@@ -16,12 +16,13 @@ Jean digitar o número. No `sql/141` e na trava 110.
   `contato_id` (o "contato" que o aviso e o CRM mostram) ou pelo nome do CRM (`ml.contato_do_recado`). Vira o recado na
   missão do contato, liberado como o recado a quem escreveu (DEC-097), com as travas de sempre: a janela, o "pare", a
   mensagem repetida, a pausa.
-- O nome procura o nome igual primeiro (sem acento e sem maiúscula) e, sem ele, o que contém o nome. Se servir a mais de
-  uma pessoa, nada sai: volta `nome_ambiguo` com até 5 opções (o contato, o nome e a marca, **nunca o telefone**), e o
-  Jean escolhe pelo contato.
+- Só o nome igual do CRM (sem acento e sem maiúscula) escolhe sozinho. O pedaço de um nome, mesmo de uma pessoa só, e
+  o nome que serve a mais de uma pessoa não mandam nada: volta `nome_ambiguo` com até 5 opções (o contato, o nome e a
+  marca, **nunca o telefone**), e o Jean escolhe pelo contato. A resposta do recado diz quem recebeu (`para`: o
+  contato e o nome).
 - Recusados, sem nada na fila: quem saiu, a lista do não, o bloqueado, o esquecido e o apagado (`contato_nao_pode`), o
   que não existe (`contato_nao_existe`) e o contato inativo numa missão que não é a secretária aberta
-  (`contato_noutra_conversa`). O inativo cujo número tem outra conversa ativa recebe o recado nessa conversa.
+  (`contato_noutra_conversa`). O inativo cujo número tem outra conversa ativa na mesma marca recebe o recado nessa conversa (o recado não muda de papel, trava 82).
 - O pedido com o número segue o caminho de antes (o recado avulso, DEC-125). Nenhum comando novo: é um jeito novo de
   chamar o "criar missão", que o orquestrador confere com o ADR 0009.
 

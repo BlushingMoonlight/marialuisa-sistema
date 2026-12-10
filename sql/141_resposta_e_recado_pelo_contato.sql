@@ -94,7 +94,10 @@ BEGIN
                                AND x.apagado_em IS NULL ORDER BY x.ativo DESC, x.id DESC LIMIT 1)) ORDER BY q.id)
     INTO v_ops FROM q;
     IF v_ops IS NULL THEN RETURN ml.recusar_comando('criar_missao', NULL, 'contato_nao_existe'); END IF;
-    IF jsonb_array_length(v_ops) > 1 THEN
+    -- Só o nome igual escolhe sozinho; o que só contém o nome volta como opções, mesmo quando é uma pessoa só, para o
+    -- recado nunca ir a quem o Jean não escolheu.
+    IF jsonb_array_length(v_ops) > 1 OR NOT EXISTS (SELECT 1 FROM ml.pessoas p0 WHERE p0.id IN
+         (SELECT x.pessoa_id FROM ml.contatos x WHERE x.id = (v_ops->0->>'contato_id')::bigint) AND ml.simplificar(p0.nome) = v_nome) THEN
       RETURN ml.recusar_comando('criar_missao', NULL, 'nome_ambiguo')
              || jsonb_build_object('opcoes', (SELECT jsonb_agg(o) FROM (SELECT o FROM jsonb_array_elements(v_ops) o LIMIT 5) z));
     END IF;
@@ -108,16 +111,18 @@ BEGIN
     RETURN ml.recusar_comando('criar_missao', k.missao_id, 'contato_nao_pode');
   END IF;
   -- O contato que já não está ativo: o recado vai à conversa ativa do mesmo número, se houver; senão, só à secretária
-  -- aberta, que o comando reabre (DEC-114). O resto (a missão encerrada) é recusado.
+  -- aberta, que o comando reabre (DEC-114). Só na mesma marca: o recado não muda de papel (trava 82). O resto (a missão encerrada) é recusado.
   IF NOT k.ativo THEN
-    SELECT x.* INTO k2 FROM ml.contatos x WHERE x.numero_hmac = k.numero_hmac AND x.ativo ORDER BY x.id DESC LIMIT 1;
+    SELECT x.* INTO k2 FROM ml.contatos x WHERE x.numero_hmac = k.numero_hmac AND x.ativo
+      AND x.marca IS NOT DISTINCT FROM k.marca ORDER BY x.id DESC LIMIT 1;
     IF FOUND THEN
       k := k2;
     ELSIF NOT EXISTS (SELECT 1 FROM ml.missoes mi WHERE mi.id = k.missao_id AND mi.papel = 'secretaria' AND mi.estado <> 'encerrada') THEN
       RETURN ml.recusar_comando('criar_missao', k.missao_id, 'contato_noutra_conversa');
     END IF;
   END IF;
-  RETURN jsonb_build_object('ok', true, 'missao_id', k.missao_id, 'contato_id', k.id);
+  RETURN jsonb_build_object('ok', true, 'missao_id', k.missao_id, 'contato_id', k.id,
+    'nome', left(COALESCE(ml.nome_no_crm(k.pessoa_id), k.nome, ''), 80));
 END
 $fn$;
 COMMENT ON FUNCTION ml.contato_do_recado(jsonb) IS 'O 10: o contato do recado do Jean pelo contato_id ou pelo nome do CRM, sem o número (DEC-354, trava 110); o nome ambíguo volta com as opções, sem telefone; quem saiu, a lista do não, o esquecido e o apagado são recusados; nada, quando o pedido traz o número.';
@@ -146,6 +151,7 @@ DECLARE
   v_emp  text[] := '{}';
   v_chv  text[];
   v_neg  text := lower(btrim(COALESCE(p_briefing->>'negocio', '')));
+  v_quem jsonb := '{}';
 BEGIN
   -- A secretária (DEC-110): uma missão sempre aberta, sem contatos nem mensagem; só uma de cada vez.
   IF p_briefing->>'papel' = 'secretaria' AND NOT (p_briefing ? 'origem') THEN
@@ -168,6 +174,7 @@ BEGIN
     r := ml.contato_do_recado(p_contatos);
     IF r IS NOT NULL THEN
       IF NOT (r->>'ok')::boolean THEN RETURN r; END IF;
+      v_quem := jsonb_build_object('para', jsonb_build_object('contato_id', (r->>'contato_id')::bigint, 'nome', r->>'nome'));
       p_briefing := jsonb_build_object('origem', r->>'missao_id', 'tipo_lote', 'recado');
       p_contatos := jsonb_build_array(jsonb_build_object('contato_id', (r->>'contato_id')::bigint));
     END IF;
@@ -385,7 +392,7 @@ BEGIN
     UPDATE ml.comandos SET recusas = v_pul WHERE id = currval(pg_get_serial_sequence('ml.comandos', 'id'));
     r := r || jsonb_build_object('pulados', v_pul);
   END IF;
-  RETURN r || jsonb_build_object('na_fila', n);
+  RETURN r || jsonb_build_object('na_fila', n) || v_quem;
 END
 $fn$;
 COMMENT ON FUNCTION ml.comando_criar_missao(jsonb, jsonb, text) IS 'O recado também pelo contato_id ou pelo nome do CRM (DEC-354, sql/141). Workflow 10: a ml.criar_missao com a mensagem do lote na fila; na prospecção, o negócio, o ritmo, o roteiro, as aberturas e quem não pode entrar fora; na secretária, a missão sempre aberta, sem contatos, e o recado do Jean a quem escreveu e a um número novo (DEC-080, DEC-097, DEC-099, DEC-103 a DEC-105, DEC-109, DEC-110, DEC-125, DEC-130); a prospecção de um negócio sem manual é recusada (DEC-164); a busca lembra até onde foi (DEC-167); a abertura não precisa dizer como sair (DEC-177); quem conversou no negócio nos 6 meses e a mesma empresa ficam de fora, e as empresas se ligam pela busca (DEC-181, DEC-188); os retornos e o retorno a frio (DEC-182, DEC-183); a origem pedido_demonstracao (DEC-272).';

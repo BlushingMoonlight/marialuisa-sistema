@@ -91,8 +91,18 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.lote_id = (r->>'lote_id')::bigint AND x.contato_id = k1 AND x.estado = 'na_fila'),
          'a mensagem do recado não está na fila do contato';
   ASSERT (SELECT count(*) FROM ml.contatos WHERE numero_hmac = h1) = 1, 'o recado criou outro contato';
-  -- Pelo nome do CRM (sem acento e sem maiúscula): o mesmo contato.
+  ASSERT (r->'para'->>'contato_id')::bigint = k1 AND r->'para'->>'nome' <> '', 'a resposta não diz quem recebeu: ' || r::text;
+  -- Pelo pedaço do nome, mesmo de uma pessoa só: as opções, sem nada na fila (o Jean confirma pelo contato).
+  SELECT count(*) INTO n FROM ml.mensagens WHERE estado = 'na_fila';
   r := ml.comando_criar_missao(jsonb_build_object('tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('nome', 'fulano respondeu')),
+         'Outro recado inventado.');
+  ASSERT r->>'motivo' = 'nome_ambiguo' AND jsonb_array_length(r->'opcoes') = 1 AND (r->'opcoes'->0->>'contato_id')::bigint = k1,
+         'o pedaço do nome escolheu sozinho: ' || r::text;
+  r := ml.comando_criar_missao(jsonb_build_object('tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('nome', 'ana')), 'Recado.');
+  ASSERT NOT COALESCE((r->>'ok')::boolean, false), 'o pedaço curto escolheu sozinho: ' || r::text;
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE estado = 'na_fila') = n, 'o pedaço do nome pôs recado na fila';
+  -- Pelo nome igual do CRM (sem acento e sem maiúscula): o mesmo contato.
+  r := ml.comando_criar_missao(jsonb_build_object('tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('nome', 'fulano respondeu exemplo')),
          'Outro recado inventado.');
   ASSERT (r->>'ok')::boolean AND EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.lote_id = (r->>'lote_id')::bigint AND x.contato_id = k1),
          'o recado pelo nome: ' || r::text;

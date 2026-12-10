@@ -96,7 +96,7 @@ flowchart TD
   aqui, como a de quem escreve. Sem a secretária ligada, o recado não sai.
 - **O recado a quem já está no banco** (DEC-354): o Jean diz o recado e o contato (o número do contato que o aviso
   "Um contato respondeu" mostra) ou o nome do CRM, sem digitar o telefone; o recado sai na conversa daquele contato.
-  O nome que serve a duas pessoas volta com as opções (o contato, o nome e a marca, nunca o telefone), e o Jean escolhe.
+  Só o nome igual escolhe sozinho; o pedaço de um nome ou o nome que serve a duas pessoas volta com as opções (o contato, o nome e a marca, nunca o telefone), e o Jean escolhe.
 - **Quem procura de novo** é reconhecido pelo número (o HMAC): ela sabe que já falou com a pessoa e o que foi dito, pela
   conversa guardada (6 meses, trava 19).
 
