@@ -36,16 +36,16 @@ caso('o 30: o resumo do teto diz quantos, por onde e quantos ela chama', () => {
 caso('o 30: com a vez aberta, o aviso do lead diz quando e quantas vezes', () => {
   const base = { marca: 'RXSync', entrada: 'demonstracao', nome: 'Pessoa', final: '0891', ela_chama: true };
   const a = aviso({ ...base, vez: { gatilho: 'formulario.enviado', vezes: 3, espera: false } });
-  assert.match(a.texto, /pediu uma demonstração no site\. Chamo em cerca de 1 hora, na janela, como o site promete, e retomo até 3 vezes em 5 dias/);
+  assert.match(a.texto, /pediu uma demonstração no site\. Chamo já, na próxima meia hora, na janela, como o site promete, e retomo até 3 vezes em 5 dias/);
   assert.match(a.texto, /Se não quiser, desligue a demonstração do RXSync\.$/);
   assert.doesNotMatch(a.texto, /Eu já vou falar/);
   const b = aviso({ ...base, entrada: 'cadastro', vez: { gatilho: 'ficha.iniciada', vezes: 1 } });
-  assert.match(b.texto, /Se ela não terminar o cadastro em 30 minutos, chamo em cerca de 1 hora, na janela, para ajudar com o que faltou, uma vez\./);
+  assert.match(b.texto, /Se ela não terminar o cadastro, chamo 2 horas depois, na janela, para ajudar com o que faltou, uma vez\./);
   const c = aviso({ ...base, vez: { gatilho: 'mini_teste.concluido', vezes: 1, espera: true } });
   assert.match(c.texto, /O número já conversa comigo noutro assunto, e eu espero essa conversa acabar para chamar\.$/);
   const d = aviso({ marca: 'AVX', entrada: 'formulario', nome: 'Morador', final: '0892', ela_chama: true,
     vez: { gatilho: 'formulario.enviado', vezes: 1, cidade: 'Cidade Inventada\n{{x}}' } });
-  assert.match(d.texto, /A pessoa é de Cidade Inventada x\. Chamo no tom de concierge em até 1 hora, na janela, com até 3 perguntas/);
+  assert.match(d.texto, /A pessoa é de Cidade Inventada x\. Chamo no tom de concierge na próxima meia hora, na janela, com até 3 perguntas/);
   assert.match(d.texto, /Se não quiser, desligue a ficha da AVX\.$/);
   for (const t of [a.texto, b.texto, c.texto, d.texto]) assert.doesNotMatch(t, /:|\n|\{\{/);
   // O último recurso usa as vezes que vieram, não 3 fixo.

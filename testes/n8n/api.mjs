@@ -35,11 +35,12 @@ caso('a regra fica no banco: cada porta chama só a sua função', () => {
   assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento($1, $2::jsonb, $3::integer) AS r;']);
   assert.deepEqual(consultas(w92), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_consultar($1, $2::jsonb, $3::integer, $4) AS r;']);
   assert.deepEqual(consultas(w93).map(q => q.split('\n').pop()), ['SELECT ml.api_trabalhar_eventos() AS r;', 'SELECT ml.leads_para_avisar() AS l;',
-    'SELECT ml.leads_avisados($1::jsonb) AS avisados;', 'SELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);']);
+    'SELECT ml.leads_avisados($1::jsonb) AS avisados;', 'SELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);',
+    'SELECT ml.respostas_para_avisar() AS r;']);
   // O 93 só chama o 30, com o aviso do pedido de orçamento (DEC-267) e o lead novo, e o 21, com a vez do chat do site
-  // (DEC-284); nada de fora.
-  assert.deepEqual(w93.nodes.map(x => x.type).sort(), ['n8n-nodes-base.code', 'n8n-nodes-base.code', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.if', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.stickyNote']);
-  assert.deepEqual(w93.nodes.filter(x => /executeWorkflow/.test(x.type)).map(x => x.parameters.workflowId.value), ['nome:30 - Avisos - Avisar o Jean', 'nome:30 - Avisos - Avisar o Jean', 'nome:21 - Conversas - Responder']);
+  // (DEC-284), e a resposta de um contato (DEC-353); nada de fora.
+  assert.deepEqual(w93.nodes.map(x => x.type).sort(), ['n8n-nodes-base.code', 'n8n-nodes-base.code', 'n8n-nodes-base.code', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.if', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.stickyNote']);
+  assert.deepEqual(w93.nodes.filter(x => /executeWorkflow/.test(x.type)).map(x => x.parameters.workflowId.value), ['nome:30 - Avisos - Avisar o Jean', 'nome:30 - Avisos - Avisar o Jean', 'nome:21 - Conversas - Responder', 'nome:30 - Avisos - Avisar o Jean']);
   for (const w of [w90, w91, w92]) assert.ok(!w.nodes.some(x => /httpRequest|executeWorkflow|evolution/i.test(x.type)), w.name + ' não chama nada de fora');
   assert.ok(!w93.nodes.some(x => /httpRequest|evolution/i.test(x.type)), w93.name + ' não chama nada de fora');
 });
