@@ -31,6 +31,11 @@ stateDiagram-v2
 Os estados de cada contato (DEC-104): **frio** (`a_contatar`, antes da mensagem, e `contatado`, depois dela, sem
 resposta), `respondeu`, `interessado`, `lead`, `sem_interesse`, `precisa_do_jean` e `saiu`.
 
+O `precisa_do_jean` é só o aviso: a conversa segue, e a marca sai (volta a `respondeu`) quando o Jean responde, pelo
+recado, pela ordem no WhatsApp ou pela mensagem que ele manda do aparelho dela a esse contato, ou pelo comando 12
+(`tirar_marca`). O briefing e o roteiro de uma missão em andamento mudam pelo comando 12 (`trocar_briefing`), sem
+encerrar nem perder a conversa (DEC-345).
+
 ## 2. O pedido e o briefing (no Projeto; pelo WhatsApp, a seção 3)
 
 ```mermaid

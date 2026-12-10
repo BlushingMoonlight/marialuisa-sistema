@@ -66,7 +66,9 @@ caso('o 30: a correção espera o "aprova o lote", e a recusa não manda nada', 
 });
 caso('o 24: o juiz e a reescrita leem o combinado pelo Jean como dito por ordem dele', () => {
   const w24 = ler('24 - Conversas - Revisar a resposta');
-  assert.match(no(w24, 'Conferir as regras fixas').parameters.query, /ml\.combinados_com_o_contato\(NULLIF\(\$2, ''\)::bigint\) AS combinados;$/);
+  assert.match(no(w24, 'Conferir as regras fixas').parameters.query, /ml\.combinados_com_o_contato\(NULLIF\(\$2, ''\)::bigint\) AS combinados,/);
+  // E o permitido (DEC-345): o briefing da missão e o conhecimento da marca.
+  assert.match(no(w24, 'Conferir as regras fixas').parameters.query, /ml\.permitido_para_o_juiz\(NULLIF\(\$2, ''\)::bigint\) AS permitido;$/);
   const juiz = rodar(no(w24, 'Montar o pedido do juiz').parameters.jsCode, nome => ({
     'Receber a resposta': mk({ resposta: 'Pode mandar as fotos, a gente lança', contato_id: '2', conversa: '[]' }) })[nome],
     mk({ j: { regras: [{ regra: 'sem_promessa', tipo: 'dura', texto: 'não prometa' }], esquema: {} }, manual: 'm',
@@ -77,6 +79,10 @@ caso('o 24: o juiz e a reescrita leem o combinado pelo Jean como dito por ordem 
   const sem = rodar(no(w24, 'Montar o pedido do juiz').parameters.jsCode, nome => ({ 'Receber a resposta': mk({ resposta: 'x', conversa: '[]' }) })[nome],
     mk({ j: { regras: [] }, combinados: [] }))[0].json;
   assert.ok(!sem.contexto.includes('Dito por ordem'));
+  const perm = rodar(no(w24, 'Montar o pedido do juiz').parameters.jsCode, nome => ({ 'Receber a resposta': mk({ resposta: 'x', conversa: '[]' }) })[nome],
+    mk({ j: { regras: [] }, combinados: [], permitido: { objetivo: 'Responder direto', pode_dizer: ['O teste são 7 dias grátis'], conhecimento: 'Essencial R$ 299\npor mês' } }))[0].json;
+  assert.match(perm.regras, /"Permitido nesta conversa".*não é promessa nem negociação/);
+  assert.match(perm.contexto, /^Permitido nesta conversa \(o briefing da missão e o conhecimento oficial da marca\):\n- Responder direto\n- O teste são 7 dias grátis\nEssencial R\$ 299\npor mês$/);
   const re = rodar(no(w24, 'Montar a reescrita').parameters.jsCode, nome => ({
     'Receber a resposta': mk({ resposta: 'x', pedido_maria: JSON.stringify({ pedido: 'p', contexto: 'c' }) }), 'Decidir': mk({ motivos: ['m'] }) })[nome], mk({}))[0].json;
   assert.match(re.pedido, /a reescrita nunca desdiz, retira, corrige nem contradiz isso \(DEC-321\)/);

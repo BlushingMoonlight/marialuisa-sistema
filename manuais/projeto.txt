@@ -63,7 +63,7 @@ Cada comando é um workflow do conector "n8n Maria Luísa" (o execute_workflow),
 
 - criar missão (workflow: 10 - Comandos - Criar missão; os campos: briefing, contatos e mensagem (abaixo))
 - aprovar lote (workflow: 11 - Comandos - Aprovar lote; os campos: lote_id (o número do lote, dos lotes_esperando da missão na "Ler estado") e decisao (aprovar ou recusar))
-- pausar missão (workflow: 12 - Comandos - Pausar missão; os campos: missao_id, acao (pausar, retomar ou encerrar), agradecer (true ou false), escolhidos (os números internos dos contatos que não recebem o agradecimento) e mensagem (o texto do agradecimento))
+- pausar missão (workflow: 12 - Comandos - Pausar missão; os campos: missao_id, acao (pausar, retomar, encerrar, tirar_marca ou trocar_briefing), agradecer (true ou false), escolhidos (os números internos dos contatos que não recebem o agradecimento; no tirar_marca, os contatos que perdem a marca "precisa do Jean", ou nenhum para todos da missão) e mensagem (o texto do agradecimento; no trocar_briefing, o JSON com objetivo, pode_dizer e roteiro com objecoes e quando_chamar, só o que muda; a missão continua e a conversa não se perde, DEC-345))
 - parar tudo (workflow: 13 - Comandos - Parar tudo; os campos: ligado (true ou false))
 - pedir parecer (workflow: 14 - Comandos - Pedir parecer; os campos: missao_id)
 - mudar avisos (workflow: 15 - Comandos - Mudar avisos; os campos: missao_id e preferencia (a seção 6))

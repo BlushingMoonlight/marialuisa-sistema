@@ -4,7 +4,40 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-345**.
+Próximo número livre: **DEC-346**.
+
+## DEC-345 — A Maria responde sozinha, pelo roteiro testado e pelo conhecimento
+
+10/12/2026. Decisão do Jean, passada pelo orquestrador: a Maria trabalha sozinha, pelo roteiro testado e pelo
+conhecimento; o que o Jean manda ela faz, sem trava contra ele e sem pedir aprovação a cada passo. Ficam só os limites
+que protegem o terceiro por lei: quem pediu para sair, a lista "não responder" e nunca negar ser IA quando perguntada a
+sério (DEC-033). **Substitui em parte a DEC-322** (a reescrita e a primeira resposta depois do recado) e muda a trava
+103. No `sql/133`, no 12, no 20 e no 24.
+
+- **A resposta depois de um recado do Jean sai sozinha.** A reescrita da Revisora numa conversa com recado dele e a
+  primeira resposta depois de um recado não esperam mais o "pode" (`ml.segurar_desmentido`). Só a resposta que desdiz o
+  que já foi dito (a frase de quem se desculpa pelo que disse, ou o sinal `desdiz` da IA) continua esperando. As
+  correções que esperavam por esses dois motivos voltam à fila, se ainda forem a última resposta dela e tiverem menos de
+  24 horas; as outras saem como substituídas.
+- **O que está no conhecimento e o que o Jean autorizou não são retidos.** A conferência de venda (`ml.conferir_venda`)
+  e a do conhecimento (`ml.conferir_conhecimento_na_saida`) deixam passar o valor e a condição que o Jean disse ou
+  aprovou nesta conversa (o combinado, as aberturas, o objetivo e o "pode dizer") e o número que está no conhecimento
+  da marca. O desconto que ninguém deu, o grátis fora do teste e o preço fora da tabela e do que o Jean disse continuam
+  retidos.
+- **A Revisora.** O juiz lê também o permitido (o objetivo e o "pode dizer" da missão e o conhecimento da marca, até
+  6000 letras), e a sem_promessa e a nao_fecha dizem que repetir isso não é promessa nem negociação (trava 67, PR
+  travado). Depois das 2 reescritas, a resposta que só falhou no estilo sai; a que falhou numa regra dura continua
+  retida.
+- **A marca "precisa do Jean" sai quando o Jean responde.** O recado ou a ordem dele que sai ao contato tira a marca
+  (o gatilho `jean_respondeu_o_contato`). A mensagem que ele manda do próprio aparelho, no WhatsApp dela, entra na
+  conversa como recado dele já enviado (vale como o combinado, DEC-321), tira a marca e a resposta dela que ainda não
+  saiu (`ml.jean_escreveu_do_aparelho`, o 20); a dela mesma, a de quem saiu e a de fora de missão ficam de fora.
+- **Dois comandos no 12, sem comando novo na lista fechada do ADR 0009.** `tirar_marca` (a marca sai dos contatos
+  escolhidos da missão, ou de todos) e `trocar_briefing` (o objetivo, o "pode dizer" e o roteiro de uma missão em
+  andamento, numa versão nova do roteiro com as mesmas aberturas, sem encerrar nem perder a conversa).
+- **As missões 22 e 23** (os leads do site da RXSync) passam para o roteiro testado (o consultivo das retomadas da
+  RXSync): saem o "confirmar com a equipe quando não souber" e o "perguntar antes de valor"; ela responde direto pelo
+  "pode dizer" e pelo conhecimento e diz com clareza o que o produto não faz. Desconto e exceção continuam com a equipe.
 
 ## DEC-344 — A Maria responde no ritmo de quem digita, sem esperar minutos
 
@@ -481,6 +514,9 @@ trava 104, no workflow 18 e no registro do incidente
   ADR 0009 antes do Merge (Q-143, respondida na DEC-335: aceita).
 
 ## DEC-322 — Nada de desdizer sozinha: a correção espera o "pode" do Jean
+
+**Substituída em parte pela DEC-345** (10/12/2026): a reescrita da Revisora e a primeira resposta depois de um recado do
+Jean não esperam mais o "pode"; fica só a resposta que desdiz.
 
 07/12/2026. Pedido do Jean, pelo orquestrador (item 8 do incidente de 07/12, mensagem das 11h25). No `sql/119`, na
 trava 103 e no registro do incidente ([`docs/incidentes/2026-12-07-oferta-desmentida.md`](incidentes/2026-12-07-oferta-desmentida.md)).
