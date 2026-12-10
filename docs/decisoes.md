@@ -4,7 +4,19 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-343**.
+Próximo número livre: **DEC-344**.
+
+## DEC-343 — O teto da IA sobe para R$ 40 por dia e R$ 600 por mês
+
+10/12/2026, 18h17. Decisão do Jean, passada pelo orquestrador. **Muda a DEC-206 (o mês) e a DEC-238 (o dia).**
+
+- **Por quê:** com a conversa no Opus 5.5 (DEC-341) e um dia cheio (três clientes, o orçamento das madeireiras e as
+  respostas refeitas), o teto do dia de R$ 15 cortou a IA às 18h15, e a Maria parou de responder os clientes até a
+  meia-noite. O Jean quer que ela responda o que é para responder.
+- **O que muda:** R$ 40 por dia e R$ 600 por mês, somando a Anthropic e a OpenAI, como antes (`sql/131`). A IA volta na
+  próxima chamada, e o 05 manda de novo, na hora seguinte, o que ficou esperando.
+- **Fica igual:** o corte, o aviso uma vez e a volta quando o dia ou o mês vira; a trava 62 com os valores novos.
+- **Revisar no dia 14:** o gasto do Opus na conversa, junto com a escolha do modelo.
 
 ## DEC-342 — A trava dos 6 meses sai: quem já conversou com a Maria pode ser chamado de novo
 
