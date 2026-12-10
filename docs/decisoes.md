@@ -4,7 +4,19 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-359**.
+Próximo número livre: **DEC-364**.
+
+## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
+
+10/12/2026. O caso raro que o revisor do #203 deixou nas Pendências, passado pelo orquestrador. **Completa a DEC-356.**
+
+- **Antes:** quando a mesma pessoa trocava de número e já existia uma ficha do CRM com o número novo, o contato passava
+  para ela e a ficha antiga era apagada, com as relações, a linha do tempo e as notas.
+- **Agora:** as duas se juntam (`ml.juntar_pessoas_crm`). Tudo passa à ficha do número novo; no mesmo tipo de relação,
+  fica a que mudou por último, com a linha do tempo e as perguntas ao Jean das duas; as datas e a empresa se somam; só
+  então a antiga sai. Vale quando o contato passa para a ficha do próprio número novo e a antiga fica sem nenhum outro
+  contato (o gatilho `crm_juntar_fichas`); a ficha antiga que segue com outra conversa do número antigo fica.
+- **Onde:** o `sql/150`. Teste: `testes/banco/150`.
 
 ## DEC-358 — A conversa da Maria fica só no Opus, sem comparar com o Sonnet
 
