@@ -24,3 +24,4 @@ AS $fn$
               ELSE 8 + floor(random() * 5)::int END;
 $fn$;
 COMMENT ON FUNCTION ml.silencio_segundos(bigint) IS 'Workflow 21: os segundos de silêncio antes de responder, de 8 a 12, e de 15 a 20 com áudio no último minuto (DEC-344; eram 40 a 55, DEC-173).';
+

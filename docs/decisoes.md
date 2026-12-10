@@ -17,7 +17,8 @@ a linha. **Muda a DEC-173 no silêncio e o 22 no ritmo.**
   `ml.silencio_segundos` (`sql/132`); o 22 roda de 20 em 20 segundos. O "digitando..." de cada balão
   (`ml.tempo_digitando`, de 4 a 20 segundos, proporcional ao texto) e as travas do envio ficam iguais.
 - **Fica igual:** a resposta à mensagem mais nova lendo todas, a reserva do envio (nada do mesmo contato enquanto outro
-  balão dele sai) e as janelas das aberturas a frio.
+  balão dele sai) e as janelas das aberturas a frio. O ritmo da prospecção continua sendo o intervalo que o Jean dá a
+  cada missão (trava 30), conferido a cada rodada; o lote continua só com o ok dele e no limite do dia da cerca (trava 60).
 - Teste: `testes/banco/51_tempo_de_pessoa.sql`.
 
 ## DEC-343 — O teto da IA sobe para R$ 40 por dia e R$ 600 por mês
@@ -3648,6 +3649,8 @@ Muda a DEC-149 no número de perguntas (de duas para uma, no máximo duas curtas
   trava; o teste 39 da etapa 6 confere.
 
 ## DEC-173 — Ela espera a pessoa terminar e responde no tempo de uma pessoa
+
+Substituída em parte por DEC-344 (o silêncio passou a 8 a 12 segundos).
 
 03/12/2026. Da análise do orquestrador da missão 4. O fornecedor manda a resposta em 2 a 4 mensagens seguidas (texto e
 áudio), e ela respondia a cada pedaço, em 13 a 20 segundos. Daí vinham as perguntas repetidas (a mesma pergunta duas

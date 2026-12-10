@@ -1,5 +1,5 @@
--- Teste: ela espera a pessoa terminar e responde no tempo de uma pessoa (DEC-173). O silêncio de 40 a 55 segundos, de
--- 55 a 63 com áudio; a resposta que não saiu dá lugar à nova (menos a que está saindo e a parte de uma que já saiu); a
+-- Teste: ela espera a pessoa terminar e responde no tempo de uma pessoa (DEC-173, DEC-344). O silêncio de 8 a 12 segundos,
+-- de 15 a 20 com áudio; a resposta que não saiu dá lugar à nova (menos a que está saindo e a parte de uma que já saiu); a
 -- resposta nova espera um tempo variado, as partes juntas; a fila só a manda depois desse tempo. Dados inventados.
 BEGIN;
 DO $t$
@@ -11,7 +11,7 @@ BEGIN
   m := (r->>'missao_id')::bigint;
   k := (SELECT id FROM ml.contatos WHERE missao_id = m);
   e := (ml.receber_mensagem(h, h, false, 'Bom dia', 'texto', '{}')->>'mensagem_id')::bigint;
-  -- O silêncio: só texto, de 40 a 55; com áudio no último minuto, de 55 a 63.
+  -- O silêncio: só texto, de 8 a 12; com áudio no último minuto, de 15 a 20 (DEC-344).
   FOR i IN 1..30 LOOP v := ml.silencio_segundos(e); ASSERT v BETWEEN 8 AND 12, 'o silêncio do texto (DEC-344): ' || v; END LOOP;
   e := (ml.receber_mensagem(h, h, false, 'Fica 330 o total', 'audio', '{}')->>'mensagem_id')::bigint;
   FOR i IN 1..30 LOOP v := ml.silencio_segundos(e); ASSERT v BETWEEN 15 AND 20, 'o silêncio do áudio (DEC-344): ' || v; END LOOP;
