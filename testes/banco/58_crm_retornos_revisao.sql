@@ -15,7 +15,7 @@ BEGIN
   PERFORM ml.publicar_manual('negocio_exemplo', 'Manual de teste.', repeat('a', 40));
   b := jsonb_build_object('papel','prospeccao','negocio','exemplo','objetivo','Prospecção de teste','publico','arquitetos',
          'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
-         'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 50, "intervalo_min": 0}'::jsonb);
+         'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 50, "intervalo_min": 1}'::jsonb);
   r := ml.comando_criar_missao(b, jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','E1','numero','11 3456-' || '0941','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
          jsonb_build_object('tipo','empresa','nome','E2','numero','11 3456-' || '0942','numero_hmac',h2,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
