@@ -48,12 +48,11 @@ BEGIN
   ASSERT ml.vezes_do_caso('rxsync', 'formulario.enviado') = 1, 'sem a retomada, 1 vez';
   UPDATE ml.missoes SET janela = NULL WHERE permanente AND marca = 'rxsync';
   UPDATE ml.contatos SET horario_atendimento = NULL WHERE id = k;
-  SELECT f.detalhe::jsonb AS d INTO x FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso';
+  SELECT max(f.detalhe) FILTER (WHERE f.acao = 'aviso')::jsonb AS d, count(*) FILTER (WHERE f.acao = 'contato') AS c INTO x FROM ml.retomadas_a_fazer(5) f;
   ASSERT x.d->>'gatilho' = 'formulario.enviado' AND x.d->>'marca' = 'RXSync' AND (x.d->>'vezes')::int = 1 AND x.d->>'final' = '1001'
          AND NOT (x.d::text LIKE '%' || tel1 || '%'), 'o aviso: ' || COALESCE(x.d::text, 'nada');
-  ASSERT (SELECT proximo_em BETWEEN now() + interval '59 minutes' AND now() + interval '61 minutes' FROM ml.retomadas WHERE id = ret), '1 hora depois';
-  UPDATE ml.retomadas SET proximo_em = now() - interval '1 minute' WHERE id = ret;
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'contato') = 1, 'o contato da demonstração';
+  -- Na hora, na mesma rodada do começo (DEC-350).
+  ASSERT x.c = 1, 'o contato da demonstração na hora';
   ASSERT (SELECT estado = 'fim' AND passo = 1 FROM ml.retomadas WHERE id = ret), 'sem a retomada, um contato só';
   -- O contexto: a entrada, o manual de vendas e o do negócio, sem o de prospecção; é o último.
   UPDATE ml.retomadas SET estado = 'ativa', motivo = NULL, acabou_em = NULL WHERE id = ret;
@@ -65,7 +64,7 @@ BEGIN
   -- Com o rxsync.retomada também: até 3 vezes, e a 1ª não é a última.
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retomada';
   ASSERT ml.vezes_do_caso('rxsync', 'formulario.enviado') = 3 AND ml.vezes_do_caso('rxsync', 'mini_teste.concluido') = 3
-         AND ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 3 AND ml.vezes_do_caso('rxsync', 'ficha.concluida') = 1, 'as vezes com a retomada';
+         AND ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 1 AND ml.vezes_do_caso('rxsync', 'ficha.concluida') = 1, 'as vezes com a retomada (o cadastro parado, 1, DEC-351)';
   ASSERT NOT (ml.contexto_da_retomada(ret)->'retomada'->>'ultimo')::boolean, 'a 1ª não é a última com a retomada';
   -- Desligar a entrada no meio para, mesmo com a retomada ligada.
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.demonstracao';
@@ -84,13 +83,13 @@ BEGIN
   ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '3b7e1c2a-9d1f-4c55-8c1e-000000000202') = 'retomada_aberta', 'o mini teste abriu';
   ASSERT (SELECT comeca_em <= now() FROM ml.retomadas WHERE gatilho = 'mini_teste.concluido'), 'o mini teste começa na hora';
 
-  -- 4. A ficha: a iniciada espera 30 minutos; a concluída para e abre as boas-vindas.
+  -- 4. A ficha: a iniciada espera 2 horas; a concluída para e abre as boas-vindas.
   ev := ev || jsonb_build_object('tipo', 'ficha.iniciada', 'ref_externa', 'CLI-931', 'pessoa', jsonb_build_object('nome', 'Terceira Pessoa Inventada', 'telefone', tel3));
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.ficha';
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "3b7e1c2a-9d1f-4c55-8c1e-000000000301"}', 400, h3);
   PERFORM ml.api_trabalhar_eventos();
   SELECT id, contato_id INTO ret, k FROM ml.retomadas WHERE gatilho = 'ficha.iniciada';
-  ASSERT (SELECT estado = 'esperando' AND comeca_em > now() + interval '29 minutes' FROM ml.retomadas WHERE id = ret), 'a ficha espera 30 minutos';
+  ASSERT (SELECT estado = 'esperando' AND comeca_em > now() + interval '119 minutes' FROM ml.retomadas WHERE id = ret), 'a ficha espera 2 horas (DEC-351)';
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "3b7e1c2a-9d1f-4c55-8c1e-000000000302", "tipo": "ficha.concluida"}', 400, h3);
   PERFORM ml.api_trabalhar_eventos();
   ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '3b7e1c2a-9d1f-4c55-8c1e-000000000302') = 'boas_vindas_abertas', 'as boas-vindas abriram';

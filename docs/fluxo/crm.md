@@ -39,6 +39,13 @@ no WhatsApp ou no Projeto. Todas as travas de hoje continuam valendo, e nenhuma 
   não basta.
 - **O grupo** não é pessoa do CRM: fica como hoje.
 
+### Quando chega pelo site (DEC-350)
+
+A pessoa que chega por uma entrada do site (o chat, o formulário, o cadastro, o mini teste, de todos os negócios) entra
+no CRM na hora: o contato com o número, a pessoa, e a relação na etapa "lead", com a resposta de agora, então ela fica
+quente. Nada disso espera o Jean, e a conversa abre pela vez da entrada (`negocios.md`, seção 3.6). O ganho e o que o
+Jean decidiu não mudam.
+
 ### Quando chega uma mensagem
 
 ```mermaid
@@ -228,8 +235,8 @@ missão (DEC-178). O CRM acrescenta, só na hora, e só isto:
 - a reunião marcada cuja data passou há um dia útil, sem o Jean contar como foi ("a reunião com a clínica X
   aconteceu?"); sem a data, 7 dias depois de marcada;
 - a reunião feita há 3 dias úteis, sem o próximo passo;
-- o lead há 2 dias úteis sem reunião marcada (o briefing não guarda os horários de forma que o servidor leia, então
-  vale para todo lead parado, menos o que já tem o próximo passo do Jean ou o fim dos retornos avisado).
+- o lead sem reunião marcada **não** vira pergunta desde a DEC-352 (10/12/2026): vale o padrão, e os retornos dela (o
+  61) seguem sem o Jean. Antes, ela perguntava do lead parado há 2 dias úteis, e a pergunta deixava a pessoa esperando.
 
 Feriado conta como dia útil (o servidor não tem a lista dos feriados), então ela pode perguntar num feriado. Só entra o que andou nos últimos 30 dias, para que um CRM antigo não vire uma
 fila de perguntas. A mesma pergunta não volta; uma reunião nova pergunta de novo. O que o Jean conta daquela relação

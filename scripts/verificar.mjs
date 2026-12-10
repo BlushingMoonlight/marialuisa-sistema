@@ -95,8 +95,8 @@ for (const a of markdown) {
 // ---------- 2. O bloco do saas-standards ----------
 if (fs.existsSync(path.join(RAIZ, 'CLAUDE.md'))) {
   const c = ler('CLAUDE.md');
-  if (!c.startsWith('<!-- bloco-saas-standards v12 — início')) erro('CLAUDE.md', 'não começa com o bloco v12 do saas-standards');
-  if (!c.includes('<!-- bloco-saas-standards v12 — fim -->')) erro('CLAUDE.md', 'o bloco v12 não tem a marca do fim');
+  if (!c.startsWith('<!-- bloco-saas-standards v13 — início')) erro('CLAUDE.md', 'não começa com o bloco v13 do saas-standards');
+  if (!c.includes('<!-- bloco-saas-standards v13 — fim -->')) erro('CLAUDE.md', 'o bloco v13 não tem a marca do fim');
   if (!c.includes('**Recurso compartilhado: pare e pergunte.** A VPS da Hostinger e o Dokploy são de todos os projetos')) {
     erro('CLAUDE.md', 'o bloco não é o da variante privada');
   }
@@ -116,8 +116,12 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   }
   if (nums.length === 0) erro(DEC, 'nenhuma decisão');
   if (decs.size !== nums.length) erro(DEC, 'há número de decisão repetido');
+  // As faixas que o orquestrador reservou para outra sessão que trabalha ao mesmo tempo (10/12/2026: a DEC-346 a 349,
+  // do conserto das travas e do aviso de IA): o buraco delas não é erro enquanto o PR dela não entra.
+  const reservadas = new Set([346, 347, 348, 349]);
+  const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
-    if (i > 0 && n !== nums[i - 1] - 1) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
+    if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
   });
   if (nums.length && nums[nums.length - 1] !== 1) erro(DEC, 'a mais antiga não é a DEC-001');
   const prox = t.match(/Próximo número livre: \*\*DEC-(\d{3})\*\*/);
