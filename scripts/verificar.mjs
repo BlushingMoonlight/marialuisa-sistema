@@ -95,8 +95,8 @@ for (const a of markdown) {
 // ---------- 2. O bloco do saas-standards ----------
 if (fs.existsSync(path.join(RAIZ, 'CLAUDE.md'))) {
   const c = ler('CLAUDE.md');
-  if (!c.startsWith('<!-- bloco-saas-standards v12 — início')) erro('CLAUDE.md', 'não começa com o bloco v12 do saas-standards');
-  if (!c.includes('<!-- bloco-saas-standards v12 — fim -->')) erro('CLAUDE.md', 'o bloco v12 não tem a marca do fim');
+  if (!c.startsWith('<!-- bloco-saas-standards v13 — início')) erro('CLAUDE.md', 'não começa com o bloco v13 do saas-standards');
+  if (!c.includes('<!-- bloco-saas-standards v13 — fim -->')) erro('CLAUDE.md', 'o bloco v13 não tem a marca do fim');
   if (!c.includes('**Recurso compartilhado: pare e pergunte.** A VPS da Hostinger e o Dokploy são de todos os projetos')) {
     erro('CLAUDE.md', 'o bloco não é o da variante privada');
   }
