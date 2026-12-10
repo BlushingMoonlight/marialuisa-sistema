@@ -28,7 +28,7 @@ caso('a porta: POST, o caminho fora do repositório, resposta pelo nó, fora do 
   assert.equal(w.settings.saveDataSuccessExecution, 'none');
   assert.equal(w.settings.saveDataErrorExecution, 'none');
   assert.equal(w.settings.saveManualExecutions, false);
-  assert.ok(!('id' in w), 'o 95 nasce sem id (criado na publicação)');
+  assert.ok(!('id' in w) || /^[A-Za-z0-9]{16}$/.test(w.id), 'o 95 nasce sem id, e depois da publicação o id é o do n8n (a cópia diária o grava)');
 });
 
 caso('a origem errada é recusada', () => {
