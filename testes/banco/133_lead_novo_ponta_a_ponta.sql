@@ -1,6 +1,7 @@
--- Teste: o lead novo do site, de ponta a ponta, sem nenhuma mensagem do Jean (sql/134, DEC-346). Uma clínica inventada
--- pede a demonstração no site da RXSync: entra no CRM com o número, a vez abre na hora, a primeira mensagem dela sai
--- pelo 93 (sem o 61), o Jean recebe um aviso só (o do lead novo, com a vez); a pessoa responde, a resposta seguinte vai
+-- Teste: o lead novo do site, de ponta a ponta, sem nenhuma mensagem do Jean (sql/140 e sql/134, DEC-350 e DEC-346).
+-- Uma clínica inventada pede a demonstração no site da RXSync: entra no CRM com o número, quente, a vez abre na hora, o
+-- Jean recebe um aviso só (o do lead novo, com a vez), a primeira mensagem dela sai na mesma rodada, escrita pelo 21,
+-- sem o "vou confirmar"; a pessoa responde, a resposta seguinte vai
 -- à fila com o link do teste grátis e sai, sem lote esperando o Jean, sem ordem pendente e sem nada dele. Também: a
 -- mensagem retida vai ao Jean com o motivo e o "pode", e a ordem "soltar_mensagem" fica pendente; o comando a solta e
 -- ela sai como está; o recado do Jean com preço sai sem a conferência; a conversa segurada volta pelo "soltar_conversa",
@@ -27,20 +28,25 @@ BEGIN
           'dados', jsonb_build_object('mensagem', 'Quero conhecer o sistema'),
           'consentimento', jsonb_build_object('whatsapp', true, 'texto_versao', 'v1', 'marcado_em', agora));
 
-  -- 1. O lead entra no CRM com o número, e a vez abre na hora, ativa.
+  -- 1. O lead entra no CRM com o número, quente, e a vez abre na hora (DEC-350).
   r := ml.api_receber_evento(chave_rx, ev, 400, h);
   PERFORM ml.api_trabalhar_eventos();
   SELECT id INTO k FROM ml.contatos WHERE numero_hmac = h AND marca = 'rxsync';
   ASSERT k IS NOT NULL AND (SELECT numero = tel AND origem = 'site' AND ativo FROM ml.contatos WHERE id = k), 'o lead não entrou no CRM com o número';
   SELECT id INTO ret FROM ml.retomadas WHERE contato_id = k;
-  ASSERT (SELECT estado = 'ativa' AND passo = 0 AND proximo_em <= now() FROM ml.retomadas WHERE id = ret), 'a vez não abriu na hora';
+  ASSERT (SELECT passo = 0 AND comeca_em <= now() AND proximo_em <= now() FROM ml.retomadas WHERE id = ret), 'a vez não abriu na hora';
+  ASSERT EXISTS (SELECT 1 FROM ml.relacoes rl JOIN ml.contatos c ON c.pessoa_id = rl.pessoa_id WHERE c.id = k AND rl.etapa = 'lead'), 'o lead não está no CRM';
   -- O teste roda a qualquer hora: a missão do lead e o contato sem a janela do dia.
   UPDATE ml.contatos SET horario_atendimento = NULL WHERE id = k;
   UPDATE ml.missoes SET janela = NULL WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
 
-  -- 2. A primeira mensagem sai pelo 93, de minuto em minuto; o 61 não faz nada (nem aviso do começo).
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5)), 'o 61 fez a vez do lead ou avisou o começo';
-  ASSERT (SELECT count(*) FROM ml.chats_a_fazer(5) c WHERE c.retomada_id = ret) = 1, 'o 93 não chamou a vez';
+  -- 2. O aviso ao Jean é um só, o do lead novo, com a vez junto; a primeira mensagem sai na mesma rodada, sem outro aviso.
+  SELECT count(*) AS n, min(e2->>'detalhe') AS d, min(e2->>'lead_id') AS lid INTO x FROM jsonb_array_elements(ml.leads_para_avisar()) e2 WHERE e2->>'evento' = 'lead_novo';
+  ASSERT x.n = 1 AND (x.d::jsonb)->'vez'->>'gatilho' = 'formulario.enviado' AND NOT (x.d LIKE '%' || tel || '%'), 'o aviso do lead: ' || COALESCE(x.d, 'nada');
+  PERFORM ml.leads_avisados(jsonb_build_array(x.lid));
+  SELECT count(*) FILTER (WHERE q.acao = 'contato' AND q.contato_id = k) AS c, count(*) FILTER (WHERE q.acao = 'aviso' AND q.contato_id = k) AS a
+  INTO x FROM ml.retomadas_a_fazer(5) q;
+  ASSERT x.c = 1 AND x.a = 0, 'a primeira vez do lead: ' || x.c || ' contato(s), ' || x.a || ' aviso(s)';
   r := ml.contexto_da_retomada(ret);
   ASSERT (r->>'ok')::boolean, 'o contexto: ' || r::text;
   r := ml.gravar_retomada(ret, 'Oi, aqui é a Maria, da RXSync. Vi que vocês pediram para conhecer o sistema. Como vocês marcam as consultas hoje?', 'respondeu');
@@ -52,10 +58,6 @@ BEGIN
   PERFORM ml.marcar_enviada(a1, NULL, NULL);
   -- Os balões que vierem saem; o teste quer a conversa inteira enviada antes da resposta.
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '3 minutes' WHERE contato_id = k AND direcao = 'saida';
-
-  -- 3. O aviso ao Jean é um só, o do lead novo, com a vez junto.
-  SELECT count(*) AS n, min(e2->>'detalhe') AS d INTO x FROM jsonb_array_elements(ml.leads_para_avisar()) e2 WHERE e2->>'evento' = 'lead_novo';
-  ASSERT x.n = 1 AND (x.d::jsonb)->'vez'->>'gatilho' = 'formulario.enviado' AND NOT (x.d LIKE '%' || tel || '%'), 'o aviso do lead: ' || COALESCE(x.d, 'nada');
 
   -- 4. A pessoa responde; o 21 responde na hora, com o link do teste grátis, e a resposta sai sem o Jean.
   e := (ml.receber_mensagem(h, h, false, 'Hoje é tudo no caderno. Quanto custa e como faço para testar?', 'texto', '{}')->>'mensagem_id')::bigint;

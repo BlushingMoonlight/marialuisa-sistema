@@ -228,7 +228,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "3181a363-550c-498c-aabb-71b666a2a85d",

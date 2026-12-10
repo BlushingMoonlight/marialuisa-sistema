@@ -350,13 +350,13 @@ flowchart TD
   porque é a resposta a um pedido, mas também não abre com mais de 72 horas (o prazo dele já era de 1 dia).
 - O evento de mais de 72 horas também não vai ao aviso do lead (o 90): entra no CRM e na origem, e é só.
 
-**Como ficou nas entradas do RXSync (DEC-276), com o touch point de cada uma ligado:** cada entrada abre a vez dela,
+**Como ficou nas entradas do RXSync (DEC-276), com o touch point de cada uma ligado** (os horários mudaram na DEC-350
+e na DEC-351: o pedido de demonstração e o mini teste escrevem na hora; o cadastro parado, 2 horas depois, uma vez só): cada entrada abre a vez dela,
 como a ficha da AVX (seção 3.8). A ficha iniciada liga pelo `rxsync.ficha` e espera 30 minutos pela concluída; o pedido
 de demonstração liga pelo `rxsync.demonstracao` e começa na hora, porque o site promete "Nossa equipe chama você no
 WhatsApp". O aviso ao Jean sai no começo e diz quantas vezes ela vai escrever. O primeiro contato sai 1 hora depois, na
 janela, escrito pelo 21 pelo que a pessoa fez, com o manual de vendas e o do negócio, sem o de prospecção. A 2ª e a 3ª
-vez são a retomada da seção 3.6, só com o `rxsync.retomada` também ligado. **Desde a DEC-346** o primeiro contato sai
-pelo 93, na janela (o formulário e o mini teste na hora; a ficha iniciada ainda espera os 30 minutos pela concluída); o único aviso ao Jean é o do lead novo (seção 3.20).
+vez são a retomada da seção 3.6, só com o `rxsync.retomada` também ligado.
 
 A ficha concluída para a retomada, também com só o `rxsync.retomada` ligado. Com o `rxsync.ficha` ligado, ela abre as
 boas-vindas:
@@ -523,14 +523,20 @@ como orientação e passa pelas conferências, em vez de sair copiado.
 
 Vale para **todos** que pararam no meio e deixaram telefone, com ou sem a caixa marcada (DEC-247). São dois gatilhos:
 
-- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em 30 minutos);
+- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em 2 horas):
+  uma mensagem só, 2 horas depois, e nada mais sem resposta (DEC-351);
 - **o contato que não respondeu ou não marcou:** o mini teste, o pedido de demonstração e a ficha da AVX, que são de
   envio único, contados a partir do `mini_teste.concluido` ou do `formulario.enviado` (seção 3.8).
 
 ```mermaid
 flowchart TD
-  A[cadastro iniciado e não concluído em 30 minutos, ou formulário e mini teste sem resposta nem reunião] --> B[aviso ao Jean na hora]
-  B --> E[contato 1: em 1 a 4 horas, dentro da janela]
+  A0[cadastro iniciado e não concluído em 2 horas] --> B0[a vez já foi no aviso do lead novo, na hora]
+  B0 --> E0[contato único, 2 horas depois, dentro da janela]
+  E0 --> F0{a pessoa respondeu?}
+  F0 -- sim --> G
+  F0 -- não --> L0[fim: nada mais]
+  A[formulário e mini teste] --> B[a vez vai no aviso do lead novo, na hora: um aviso só]
+  B --> E[contato 1: na hora, dentro da janela]
   E --> F{a pessoa respondeu?}
   F -- sim --> G[conversa normal, no jeito da empresa; a retomada para]
   F -- "recusou ou pediu para parar" --> H[para para sempre]
@@ -546,11 +552,15 @@ Os horários caem na janela do contato (trava 2), e os três contatos ficam dent
 para o evento de até 72 horas e para quem ainda não conversa com ela na marca (DEC-315, trava 97, seção 3.1). O "pare" vale para
 todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
 
+**Como ficou desde a DEC-350 e a DEC-351 (10/12/2026):** a vez do pedido de demonstração, do mini teste e da ficha da
+AVX começa na hora, e o 1º contato sai na mesma rodada, na janela; o cadastro parado espera 2 horas e escreve uma vez
+só. A pessoa entra no CRM na hora, como lead quente. O Jean recebe um aviso só, o do lead novo, que leva a vez; o aviso
+do começo só sai quando o do lead não a levou (o lead que desistiu, o resumo do teto). O texto abaixo é o histórico.
+
 **Como ficou no passo 6 (DEC-260):** o 61 confere de meia em meia hora; o aviso ao Jean sai no começo (30 minutos
 depois da ficha iniciada; na hora, no formulário e no mini teste, porque a primeira mensagem da ficha ainda não
 existe); o 1º contato sai 1 hora depois, o 2º no dia útil seguinte e o 3º no 4º dia, na janela, escritos pelo 21 no
-modo "retomada"; a vez conta mesmo quando a IA acha melhor não escrever. **Desde a DEC-346**, o 1º contato do lead
-do site sai na hora pelo 93 (seção 3.20); o 61 faz só o 2º e o 3º.
+modo "retomada"; a vez conta mesmo quando a IA acha melhor não escrever.
 
 **Um aviso por pessoa (DEC-285):** quando o lead novo da mesma pessoa e marca já levou a vez (o 93 abre a vez antes de
 ler os leads, no mesmo minuto), o aviso do começo não sai; quando e quantas vezes ela escreve foram no aviso do lead. A
@@ -1241,17 +1251,16 @@ flowchart TD
 - **Quem não é só para responder** segue como antes: o "agora não" com a data (DEC-189) e a cadência de sempre.
 - **Mensagens do Jean:** nenhuma.
 
-### 3.20 O lead novo na hora, e o Jean sem trava (DEC-346)
+### 3.20 O lead do site sem trava, e o Jean sem trava (DEC-346)
 
 Decisão do Jean de 10/12/2026: a Maria trabalha sozinha, pelo roteiro testado e pelo conhecimento, e o que o Jean manda
 ela faz. Ficam só os limites que protegem o terceiro (quem saiu, a lista "não responder", nunca negar ser IA).
 
 ```mermaid
 flowchart TD
-    A["O site manda a entrada<br/>(ficha iniciada, formulário, mini teste)"] --> B["O lead entra no CRM com o número<br/>e a vez abre ativa"]
+    A["O site manda a entrada<br/>(formulário, mini teste, cadastro parado)"] --> B["O lead entra no CRM, quente,<br/>e a vez começa (DEC-350)"]
     B --> C["Um aviso só ao Jean:<br/>o do lead novo, com a vez"]
-    B --> D["O 93, de minuto em minuto, na janela,<br/>sem nada da pessoa na fila"]
-    D --> E["O 21 escreve a primeira, pelo que a pessoa fez"]
+    B --> E["O 21 escreve a primeira, pelo que a pessoa fez,<br/>sem o 'vou confirmar'"]
     E --> F["A fila manda, em balões"]
     F --> G{"A pessoa escreve no meio?"}
     G -->|sim| H["O resto sai da fila;<br/>o 21 responde na hora e leva o que ficou"]
@@ -1264,9 +1273,8 @@ flowchart TD
 
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
-| Abrir | a entrada do site (o 90) | a vez ativa, na hora | a pessoa na marca, a vez aberta | o contato e a origem; `ml.retomadas` ativa, `proximo_em` agora (a ficha iniciada, em 30 minutos, pela concluída) (`ml.abrir_retomada`) |
-| Avisar | o lead novo (o 93) | um aviso ao Jean, com a vez | a vez da pessoa, também a que já escreveu (72 horas) | a reserva do aviso (`ml.leads_para_avisar`, `ml.vez_do_lead`) |
-| Primeira | a vez ativa, passo 0 (o 93) | o 21 no modo "retomada" | a janela da missão e do contato, a fila da pessoa | o passo 1; o 2º e o 3º no 61 (`ml.chats_a_fazer`) |
+| Abrir e avisar | a entrada do site | a vez, na hora, e um aviso ao Jean | a DEC-350 e a DEC-351 (`sql/140`), sem mudança aqui | o CRM e a vez |
+| Primeira | a vez (o 93) | o texto do 21 no modo "retomada", sem a apresentação fixa | o que a pessoa fez, o conhecimento | a mensagem na fila (`ml.gravar_retomada`) |
 | Balões | a entrada no meio dos balões | o resto descartado (`respondeu_a_primeira`) | a hora em que o balão anterior saiu | o estado da parte (`ml.parte_pode_sair`, `ml.tirar_respostas_na_fila`) |
 | Retida | a conferência da fila (o 22) | o aviso com o motivo e o "pode" | o motivo e o texto | a ordem `soltar_mensagem` do último aviso, por 2 horas (`ml.aviso_da_retida`, `ml.esperar_o_pode`) |
 | Soltar | o "pode" (o 17) ou o 12 | a mensagem de volta à fila | a mensagem retida | `liberada_pelo_jean`; sai sem a conferência de venda (`ml.soltar_mensagem`) |

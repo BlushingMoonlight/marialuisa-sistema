@@ -4,22 +4,64 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-347**.
+Próximo número livre: **DEC-353**. A DEC-347 a 349 estão reservadas pelo orquestrador para o PR do aviso de IA,
+aberto ao mesmo tempo (10/12/2026).
 
-## DEC-346 — O lead novo do site na hora, e o Jean sem trava
+## DEC-352 — O lead sem reunião marcada não vira pergunta ao Jean
+
+10/12/2026. Decisão do Jean, passada pelo orquestrador: nenhuma pergunta ao Jean trava o contato quando existe um
+padrão. Em 10/12, a pergunta "horario_do_lead" deixou duas leads paradas, esperando o Jean. **Muda em parte a DEC-185**
+(as perguntas dela) e a trava 54. No `sql/140`.
+
+- A `ml.perguntas_do_dia` não pergunta mais do lead sem reunião marcada. Vale o padrão: os retornos dela (o 61, DEC-182)
+  seguem sem o Jean, e o fim dos retornos avisa como antes.
+- Ficam as duas perguntas que só o Jean sabe responder: se a reunião que passou aconteceu e qual é o próximo passo
+  depois da reunião.
+
+## DEC-351 — O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só
+
+10/12/2026. Decisão do Jean: a pessoa que começou o cadastro no site do RXSync e parou no meio recebe uma mensagem da
+Maria 2 horas depois ("no dia seguinte a pessoa pode já ter fechado com outro"), uma vez só, e nada mais se não
+responder. **Substitui em parte a DEC-276** (a ficha iniciada: 30 minutos, mais 1 hora, e 3 vezes com o
+`rxsync.retomada`). No `sql/140`; trava 109.
+
+- A `ml.abrir_retomada` abre a vez do `ficha.iniciada` para 2 horas depois do evento; a `ml.vezes_do_caso` dá 1, com ou
+  sem o `rxsync.retomada`.
+- Se a ficha for concluída antes, a vez para (DEC-276); se a pessoa responder, também. O resto das travas segue: o
+  "pare", a lista do não, a janela, o evento com mais de 72 horas e quem já conversa com ela na marca.
+
+## DEC-350 — Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean
+
+10/12/2026. Decisão do Jean: a Maria é autônoma, pelo roteiro testado e pelo conhecimento (DEC-345). Em 10/12, o lead
+do chat do site às 16h38 gerou três avisos "lead_novo" (um a cada 10 minutos) e nenhuma conversa, e duas pessoas que
+chegaram pelo site não estavam no CRM. **Muda em parte a DEC-272** (o aviso do lead novo), **a DEC-276** (as entradas do
+RXSync) e **a DEC-190** (a temperatura). No `sql/140` e no 93; trava 109.
+
+- **Um aviso só.** O 30 termina num ramo vazio quando o aviso não vai também por e-mail, e o 93 não confirmava o lead:
+  o aviso voltava a cada 10 minutos, até 5 vezes. O nó "Avisar o Jean do lead" do 93 sempre devolve um item, e a
+  confirmação roda. A vez da entrada vai no aviso do lead novo, e o aviso do começo dela não sai de novo (DEC-285); ele
+  só sai quando o aviso do lead não a levou (o lead que desistiu, o resumo do teto).
+- **A conversa abre na hora.** O pedido de demonstração, o mini teste e a ficha da AVX começam a vez e mandam o 1º
+  contato na mesma rodada (antes, 1 hora depois), na janela da missão; o chat já abria na hora (DEC-284).
+- **No CRM, quente.** A pessoa que chega por uma entrada do site (o chat, o formulário, o cadastro, o mini teste) vira
+  "lead" no CRM na hora, com a resposta de agora, e fica quente (o gatilho `lead_do_site_no_crm` na
+  `ml.origens_do_contato`); o número já fica no contato. O ganho e o que o Jean decidiu não mudam. A ficha concluída não
+  vira lead (é a pessoa entrando como cliente).
+- **Sem retorno a quem não respondeu.** Enquanto a pessoa do site não responde, o CRM não manda retorno: como o
+  contatado (DEC-183), o que vence é só o fim, 5 dias úteis depois (`ml.agendar_retorno`, `ml.retornos_maximos`). A
+  mensagem dela é a vez da entrada, e só ela (o cadastro parado, uma vez, DEC-351). Quando a pessoa responde, valem os
+  retornos de sempre (DEC-182).
+
+## DEC-346 — O lead do site sem trava, e o Jean sem trava
 
 10/12/2026. Decisão do Jean, passada pelo orquestrador, na mesma linha da DEC-345: a Maria trabalha sozinha, e o que o
 Jean manda ela faz, sem trava contra ele. Ficam os limites que protegem o terceiro (quem saiu, a lista "não responder",
 nunca negar ser IA). **Substitui a DEC-324** (a espera de 3 minutos do lead quente), **muda a DEC-271** (os balões que
-faltam, quando o contato responde), **a DEC-322** (o "pode" do Jean na correção) **e a DEC-285** (o começo da vez do
-site). No `sql/134`, no 12, no 17, no 21 e no 30.
+faltam, quando o contato responde) **e a DEC-322** (o "pode" do Jean na correção). Completa a DEC-350 (o lead do site
+na hora). No `sql/134`, no 12, no 17, no 21 e no 30.
 
-- **O lead novo do site abre a conversa na hora.** A ficha iniciada, o formulário (a demonstração do RXSync e a ficha
-  da AVX) e o mini teste entram no CRM com o número e a vez já abre ativa; a primeira mensagem sai pelo 93, de minuto em
-  minuto, dentro da janela da missão e do contato, sem nada da pessoa na fila; o formulário e o mini teste saem na
-  hora, e a ficha iniciada espera 30 minutos pela concluída (as boas-vindas não se perdem). O 61 faz só a 2ª e a 3ª, com a retomada ligada. O Jean recebe **um aviso só**, o do lead novo, com a vez
-  junto (também quando ela já escreveu). As boas-vindas da ficha concluída seguem em 10 minutos. A primeira mensagem
-  dela é a que o 21 escreve, sem a apresentação fixa de "vou confirmar".
+- **A primeira mensagem ao lead do site é a dela.** O lead do site já entra no CRM e a vez começa na hora pela DEC-350
+  (`sql/140`), que esta não muda; a primeira mensagem é a que o 21 escreve, sem a apresentação fixa de "vou confirmar".
 - **Os balões param quando o contato responde, e a resposta seguinte lê o que ele disse.** Quando a pessoa escreve
   depois de um balão, o resto (da abertura, da rodada, das partes da resposta) sai da fila (`respondeu_a_primeira`), e o
   21 responde na hora, levando o que ficou. A resposta ao lead quente não espera mais 3 minutos. O recado do Jean e o
@@ -38,6 +80,7 @@ site). No `sql/134`, no 12, no 17, no 21 e no 30.
   falhou (que poderia sair duas vezes) não se soltam assim; o aviso diz "essa não sai assim".
 - **O recado do Jean e a mensagem que ele soltou saem como ele mandou**, sem a conferência de venda e de saída; ficam
   só as conferências que protegem o terceiro.
+
 
 ## DEC-345 — A Maria responde sozinha, pelo roteiro testado e pelo conhecimento
 
@@ -1437,9 +1480,6 @@ leitura de minuto em minuto). O fluxo, a pesquisa e o protótipo 2 estão em [`d
   protótipo 2 (Q-134). Na página, o Three.js vai copiado para dentro do repositório, numa versão fixa.
 
 ## DEC-285 — Os ajustes antes de a primeira marca ligar
-
-**Substituída em parte pela DEC-346** (10/12/2026): a vez do site abre ativa e a primeira mensagem sai na hora pelo
-93; o aviso do lead novo leva a vez também quando ela já escreveu.
 
 05/12/2026. Pedido do orquestrador: as pendências dos PRs #127, #128, #130 e #131, antes de a primeira marca ligar
 (`sql/095_antes_de_ligar.sql`, teste do banco 100, `testes/n8n/antes_de_ligar.mjs`).

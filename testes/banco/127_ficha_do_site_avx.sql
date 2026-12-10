@@ -75,9 +75,9 @@ BEGIN
 
   -- 6. A resposta: sai como a resposta a um pedido, uma vez só.
   UPDATE ml.missoes SET janela = NULL WHERE permanente AND marca = 'avx';
-  UPDATE ml.contatos SET horario_atendimento = NULL WHERE id = k;
-  -- A vez do site sai na hora pelo 93 (DEC-346).
-  ASSERT (SELECT count(*) FROM ml.chats_a_fazer(5) c WHERE c.retomada_id = ret) = 1, 'a vez da resposta';
+  -- Na hora (DEC-350): o começo e a resposta na mesma rodada, sem a hora de espera de antes.
+  ASSERT (SELECT proximo_em <= now() FROM ml.retomadas WHERE id = ret), 'a vez da resposta espera';
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'contato' AND f.retomada_id = ret) = 1, 'a vez da resposta';
   ASSERT (SELECT estado = 'fim' AND passo = 1 FROM ml.retomadas WHERE id = ret), 'a vez não ficou uma só';
   r := ml.gravar_retomada(ret, 'Oi, aqui é a Maria, da AVX. Uma resposta inventada.', 'respondeu');
   ASSERT (r->>'ok')::boolean AND (r->>'na_fila') IS NOT NULL, 'a resposta não entrou: ' || r::text;

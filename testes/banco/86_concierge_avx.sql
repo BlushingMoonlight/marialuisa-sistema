@@ -41,16 +41,15 @@ BEGIN
   ASSERT (SELECT detalhe->>'cidade' = 'Cidade Exemplo (SC)' FROM ml.retomadas WHERE id = ret), 'a cidade: ' || (SELECT detalhe::text FROM ml.retomadas WHERE id = ret);
   ASSERT ml.vezes_do_caso('avx', 'formulario.enviado') = 1 AND ml.vezes_do_caso('rxsync', 'formulario.enviado') = 1, 'as vezes sem a retomada';
 
-  -- 3. O aviso do começo, com a cidade e o final do número; o contato 1 hora depois, um só.
+  -- 3. O aviso do começo, com a cidade e o final do número; o contato na hora, na mesma rodada, um só (DEC-350).
   UPDATE ml.missoes SET janela = NULL WHERE permanente AND marca = 'avx';
-  -- A vez abre ativa e sai na hora pelo 93 (DEC-346); o aviso ao Jean é o do lead novo, com a vez e a cidade (DEC-285).
-  UPDATE ml.contatos SET horario_atendimento = NULL WHERE id = k;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.acao IN ('aviso', 'contato')), 'o 61 ainda faz a vez do site';
-  ASSERT (SELECT count(*) FROM ml.chats_a_fazer(5) c WHERE c.retomada_id = ret) = 1, 'o contato do concierge na hora';
-  ASSERT (SELECT estado = 'fim' AND passo = 1 FROM ml.retomadas WHERE id = ret), 'sem o avx.retomada, um contato só';
-  SELECT (e->>'detalhe')::jsonb AS d INTO x FROM jsonb_array_elements(ml.leads_para_avisar()) e WHERE e->>'evento' = 'lead_novo';
-  ASSERT x.d->'vez'->>'cidade' = 'Cidade Exemplo (SC)' AND x.d->>'final' = '2981' AND x.d->'vez'->>'gatilho' = 'formulario.enviado'
+  SELECT max(f.detalhe) FILTER (WHERE f.acao = 'aviso')::jsonb AS d, count(*) FILTER (WHERE f.acao = 'contato') AS c INTO x FROM ml.retomadas_a_fazer(5) f;
+  ASSERT x.d->>'cidade' = 'Cidade Exemplo (SC)' AND x.d->>'final' = '2981' AND x.d->>'gatilho' = 'formulario.enviado'
          AND NOT (x.d::text LIKE '%' || tel || '%'), 'o aviso: ' || COALESCE(x.d::text, 'nada');
+  ASSERT x.c = 1, 'o contato do concierge';
+  UPDATE ml.retomadas SET proximo_em = now() - interval '1 minute' WHERE id = ret;
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'contato') = 0, 'o concierge escreveu de novo';
+  ASSERT (SELECT estado = 'fim' AND passo = 1 FROM ml.retomadas WHERE id = ret), 'sem o avx.retomada, um contato só';
 
   -- 4. O contexto do concierge: o manual de vendas e o do negócio, sem o de prospecção; é o último.
   UPDATE ml.retomadas SET estado = 'ativa', motivo = NULL, acabou_em = NULL WHERE id = ret;
