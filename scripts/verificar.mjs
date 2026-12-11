@@ -118,7 +118,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   if (decs.size !== nums.length) erro(DEC, 'há número de decisão repetido');
   // As faixas que o orquestrador reservou para outra sessão que trabalha ao mesmo tempo (10/12/2026: a DEC-346 a 349,
   // do conserto das travas e do aviso de IA): o buraco delas não é erro enquanto o PR dela não entra.
-  const reservadas = new Set([346, 347, 348, 349, 353, 354]);
+  const reservadas = new Set([346, 347, 348, 349, 353, 354, 359, 360, 361, 362]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
