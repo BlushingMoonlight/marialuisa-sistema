@@ -4,7 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-364**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354 e 359 a 362 estão reservados para as outras sessões (10/12/2026).
+Próximo número livre: **DEC-365**. A DEC-348 e a 349 ficaram sem uso; os números 359 a 362 e 365 a 369 estão
+reservados para as outras sessões (10/12/2026).
+
+## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
+
+10/12/2026. Regra do Jean de 08/12; o alcance, decisão dele de 10/12, 18h09 ("o que o Jean manda ela faz, sem trava
+contra ele"), passada pelo orquestrador. **Completa a DEC-182, a DEC-196, a DEC-276 e a DEC-342** (que fica: a missão
+do Jean não tem trava).
+
+- **Vale só na iniciativa dela:** a prospecção da empresa de agentes, a indicação, as retomadas e os retornos
+  automáticos. A missão que o Jean cria fica fora (a `ml.no_crm_recente` segue sempre falsa).
+- **Sem abordagem nova a frio** a quem, no negócio, já é lead (ou passou dele, menos o perdido), terminou o cadastro no
+  site ou conversou com ela nas últimas 2 semanas (`ml.nao_incomodar`). Na indicação, a pessoa indicada fica de fora
+  (o mesmo motivo, com o aviso na regra nova). A empresa de agentes confere a regra no dia da pesquisa (o `ja_no_crm`) e de novo no dia do lote
+  (`ml.lote_do_dia`), e o lead que ficou de fora não volta.
+- **Depois de "não é comigo":** o pedido de encaminhamento do roteiro é o único; quem passou o contato de quem decide
+  não recebe retorno. Depois do "sem interesse", nenhum, como antes.
+- **Sem resposta, um retorno só** (eram 2; a missão guarda no máximo 1), e a vez do site escreve no máximo a resposta e
+  uma retomada (o pedido de demonstração e o mini teste iam a 3). O caso de cliente não muda.
+- **A missão encerrada** já só responde (DEC-178): nada mudou.
+- **Fica para depois:** "nada mais onde só um robô respondeu" precisa de um sinal novo da IA no 21.
+- **Onde:** o `sql/151`, o `manuais/prospeccao.md` (o número de retornos) e o `docs/fluxo/crm.md`. Testes:
+  `testes/banco/151`, e os 57, 67, 81 e 93 com 1 retorno e 2 vezes; os 20 e 55 provam que a missão do Jean passa.
 
 ## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
 
@@ -78,6 +100,42 @@ a DEC-344** (trava 30).
 - **Fica de fora:** a missão sem nenhum ritmo (`ritmo_prospeccao` vazio), como antes; o Projeto sempre manda o ritmo.
 - **Onde:** o `sql/145`; `docs/fluxo/prospeccao.md`. Teste: `testes/banco/145`; os testes que usavam o intervalo 0
   passaram a usar 1.
+
+## DEC-354 — O recado a um contato do banco, sem o Jean digitar o número
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador: o Projeto manda escrever a um contato que já está no banco sem o
+Jean digitar o número. No `sql/141` e na trava 110.
+
+- O comando "criar missão" com o `tipo_lote` "recado" e sem a `origem` aceita, no lugar do número, um contato só, pelo
+  `contato_id` (o "contato" que o aviso e o CRM mostram) ou pelo nome do CRM (`ml.contato_do_recado`). Vira o recado na
+  missão do contato, liberado como o recado a quem escreveu (DEC-097), com as travas de sempre: a janela, o "pare", a
+  mensagem repetida, a pausa.
+- Só o nome igual do CRM (sem acento e sem maiúscula) escolhe sozinho. O pedaço de um nome, mesmo de uma pessoa só, e
+  o nome que serve a mais de uma pessoa não mandam nada: volta `nome_ambiguo` com até 5 opções (o contato, o nome e a
+  marca, **nunca o telefone**), e o Jean escolhe pelo contato. A resposta do recado diz quem recebeu (`para`: o
+  contato e o nome).
+- Recusados, sem nada na fila: quem saiu, a lista do não, o bloqueado, o esquecido e o apagado (`contato_nao_pode`), o
+  que não existe (`contato_nao_existe`) e o contato inativo numa missão que não é a secretária aberta
+  (`contato_noutra_conversa`). O inativo cujo número tem outra conversa ativa na mesma marca recebe o recado nessa conversa (o recado não muda de papel, trava 82).
+- O pedido com o número segue o caminho de antes (o recado avulso, DEC-125). Nenhum comando novo: é um jeito novo de
+  chamar o "criar missão", que o orquestrador confere com o ADR 0009.
+
+## DEC-353 — O aviso de que o contato respondeu sai pelo servidor
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador: o aviso ao Jean de que o contato respondeu sai pelo servidor,
+sozinho, sem conferência agendada no Projeto (a pendência do #202). No `sql/141`, nos workflows 93 e 30 e na trava 110.
+
+- A cada minuto, o 93 lê a `ml.respostas_para_avisar`: o contato que respondeu à Maria depois de uma mensagem dela que
+  saiu, sem escrever havia pelo menos 1 hora, nos últimos 30 minutos. A conversa que segue não avisa a cada mensagem, e
+  ligar não avisa o passado.
+- Uma vez por resposta: a marca fica no contato (`resposta_avisada_em`) antes de ir ao 30. Se o 30 falhar, o erro do 93
+  avisa pelo workflow de erros, e a resposta não volta (antes perder um aviso que repetir).
+- O aviso ("Um contato respondeu") leva a marca, o primeiro nome, o final do número e o número do contato no banco,
+  **nunca o texto**, e diz como pedir a conversa ou mandar um recado pelo contato (DEC-354). Ela segue a conversa pelo
+  roteiro e pelo conhecimento, sem esperar o Jean.
+- Quem saiu, a lista do não, o bloqueado, o esquecido e o apagado nunca avisam.
+- No mesmo PR, o texto do aviso do lead novo passou a dizer os tempos da DEC-350 e da DEC-351: a demonstração e o mini
+  teste, na próxima meia hora; o cadastro parado, 2 horas depois, uma vez.
 
 ## DEC-352 — O lead sem reunião marcada não vira pergunta ao Jean
 
@@ -1867,6 +1925,8 @@ resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa
   caminho dele.
 
 ## DEC-276 — As entradas do site do RXSync, prontas e desligadas
+
+Substituída em parte pela DEC-364 (a vez do site escreve no máximo 2 vezes, eram 3).
 
 (Ligadas pelo PR 12, com a retomada: substituída em parte pela DEC-283.)
 
@@ -3669,6 +3729,8 @@ acompanhamento aberto e para o orçamento.
 ("com um retorno").
 
 ## DEC-182 — Dois retornos, e o fim deles
+
+Substituída em parte pela DEC-364 (um retorno só, eram dois).
 
 03/12/2026. Resposta do Jean à Q-080. **Muda a DEC-134** (o follow-up decidido no briefing): passa a ter um padrão.
 - **A cadência:** a quem respondeu e sumiu, dois retornos. O primeiro sai de 2 a 3 dias úteis depois da última mensagem
