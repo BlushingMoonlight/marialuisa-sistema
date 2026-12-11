@@ -54,9 +54,8 @@ BEGIN
   UPDATE ml.relacoes SET retornos_parados = false, retorno_em = now() + interval '1 day' WHERE id = rel;
   PERFORM ml.marcar_so_robo(kb);
   ASSERT (SELECT parados_por_robo_em IS NOT NULL FROM ml.relacoes WHERE id = rel), 'o robô não marcou de novo';
-  UPDATE ml.relacoes SET retornos_parados = true WHERE id = rel;
-  INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto)
-  VALUES (ps, rel, 'jean', 'jean_contou', 'O Jean pediu: os retornos param');
+  -- O comando de verdade (DEC-385): a marca do Jean fica na relação, não numa frase.
+  ASSERT (ml.comando_atualizar_crm(jsonb_build_object('acao', 'parar_retornos', 'pessoa_id', ps))->>'ok')::boolean, 'o parar do Jean não entrou';
   PERFORM ml.desmarcar_so_robo(ka);
   ASSERT (SELECT retornos_parados AND parados_por_robo_em IS NULL FROM ml.relacoes WHERE id = rel), 'a pessoa desfez o parar do Jean depois do robô';
 

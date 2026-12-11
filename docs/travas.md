@@ -69,7 +69,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 48 | O mesmo número é sempre a mesma pessoa no CRM: nenhum caminho cria uma pessoa repetida; nunca um grupo nem um bloqueado (o gatilho `crm_ligar_pessoa`, DEC-180) | banco | 3 |
 | 49 | O CRM sai no "pare" e no "esquecer" na hora, e 6 meses depois da última conversa (o gatilho `crm_pare`, a `ml.esquecer_contato` e a `ml.limpeza_diaria`, DEC-181) | banco | 3 |
 | 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu (`ml.mover_etapa_pela_conversa`, DEC-104, DEC-190) | banco | 3 |
-| 51 | A prospecção nova deixa de fora a filial da mesma empresa no mesmo lote (`ml.empresa_de_fora`, DEC-188); os 6 meses de quem já conversou saíram (DEC-342, `sql/130`) | banco | 3 |
+| 51 | A prospecção nova deixa de fora a filial da mesma empresa no mesmo lote (`ml.empresa_de_fora`, DEC-188); os 6 meses de quem já conversou saíram (DEC-342, `sql/130`); quem já recebeu mensagem a frio dela, em qualquer missão, nunca recebe outra: a lista recusa (`ja_recebeu_a_frio`) e a iniciativa dela também (`ml.crm_frio`, `ml.nao_incomodar`; DEC-391, `sql/176`), e quem o Jean nomeia segue livre | banco | 3 |
 | 52 | O retorno só sai no acompanhamento aberto (na prospecção, desde o primeiro contato; nenhum ao contatado, DEC-228), na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo", o "pausa os retornos", a missão pausada, o retorno parado pelo Jean, quem espera o Jean, o bloqueio ou a lista; o tipo fornecedor não tem retorno; toda oportunidade chega a um fim (`ml.retornos_a_fazer`, `ml.retorno_vale`, `ml.fim_dos_retornos`, o 61, DEC-182 a DEC-184, DEC-192) | n8n, banco | 3 |
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual; reabrir não faz retorno sair na hora; a data que não vale é recusada; a nota sobre a pessoa tem até 120 letras, até 5 por pessoa e nunca dado sensível (`ml.comando_atualizar_crm`, `ml.nota_sensivel`, o 60, DEC-185) | banco, n8n | 2 |
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às segundas (o resumo só quando o Jean pede); nada vai à pessoa, e a leitura do CRM não grava (`ml.perguntas_do_dia`, `ml.ler_crm`, o 62, DEC-185, DEC-187) | banco, n8n | 2 |
@@ -657,7 +657,11 @@ que o Jean decidiu (a perda, o "agora não") só muda por frase dele. O teste `5
 prospecção do mesmo negócio ou chegou por indicação a ele nos últimos 6 meses (`ml.no_crm_recente`: uma mensagem dela
 que saiu, uma da pessoa ou uma relação com conversa), mesmo quem só recebeu a abertura; e a mesma empresa, pelo site ou
 pelo lugar da busca, de outro número da mesma prospecção ou de alguém nessa situação (`ml.empresa_de_fora`). O
-fornecedor não fica de fora de um orçamento novo (DEC-191). O teste `55_crm_base.sql` confere.
+fornecedor não fica de fora de um orçamento novo (DEC-191). O teste `55_crm_base.sql` confere. Desde a DEC-391
+(`sql/176`), a frio é uma vez só: a mensagem dela que sai numa prospecção a frio (o contato de uma lista, da busca ou de
+uma indicação) marca o hash do número em `ml.crm_frio`, que fica mesmo depois do "esquecer"; a lista nova recusa ou deixa
+de fora o número (`ja_recebeu_a_frio`), a `ml.nao_incomodar` segura a indicação e o lote da empresa, e a pessoa que o
+Jean nomeia (`indicacao_jean`) segue livre. O teste `176_frio_uma_vez.sql` confere.
 
 **52. O retorno só sai na vez dele, nas travas de sempre, e toda oportunidade tem um fim** (DEC-182 a DEC-184,
 DEC-192). O 61, de meia em meia hora, pede à `ml.retornos_a_fazer` o que pode sair: a relação de um tipo com retornos

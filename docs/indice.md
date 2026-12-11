@@ -5,10 +5,16 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (362)
+## Decisões (368)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-392 | A ficha da AVX escuta primeiro; a reunião quando fizer sentido | workflow 21 |
+| DEC-391 | A frio, uma vez só: quem já recebeu nunca recebe outra | sql/176; trava 51 |
+| DEC-390 | A missão 6 foi teste e fica encerrada | sql/175 |
+| DEC-387 | O "esquecer" não encerra a missão permanente | sql/172 |
+| DEC-386 | O "não é comigo" sem o número também fica sem retorno | sql/171; workflow 21 |
+| DEC-385 | O "parar retornos" do Jean vira uma marca na relação | sql/170 |
 | DEC-384 | A reunião pelos 2 horários livres da agenda do Jean, nas entradas da AVX e da RXSync | trava 112 |
 | DEC-383 | O SQL e os manuais também tentam de novo no ConnectTimeout; Consuelo e Tuca no neutro | — |
 | DEC-382 | Os pedidos de melhoria da Maria: só comentário; a rodada diária de PR saiu | — |
@@ -66,7 +72,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-322 | Nada de desdizer sozinha: a correção espera o "pode" do Jean (mudou em parte: DEC-345, DEC-346) | sql/119; trava 103 |
 | DEC-321 | O combinado pelo Jean vale como fato na conversa | sql/119; trava 102 |
 | DEC-320 | No orçamento e na secretária comum, ela continua falando em nome do Jean | — |
-| DEC-319 | Para fora, a equipe: o Jean não aparece para os contatos da RXSync e da AVX | sql/118; trava 101 |
+| DEC-319 | Para fora, a equipe: o Jean não aparece para os contatos da RXSync e da AVX (mudou em parte: DEC-392) | sql/118; trava 101 |
 | DEC-318 | Pelo WhatsApp do Jean, ela lembra a conversa recente e lê a resposta curta como resposta | sql/117; trava 100; workflow 17 |
 | DEC-317 | Pelo WhatsApp do Jean, a citação só da conversa daquele contato, lida na hora | sql/116; trava 99; workflow 17 |
 | DEC-316 | O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa (mudou em parte: DEC-375, DEC-379) | sql/115; trava 98 |
@@ -426,7 +432,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 48 | O mesmo número é sempre a mesma pessoa no CRM: nenhum caminho cria uma pessoa repetida; nunca um grupo nem um bloqueado | banco |
 | 49 | O CRM sai no "pare" e no "esquecer" na hora, e 6 meses depois da última conversa | banco |
 | 50 | A conversa só move a etapa para a frente: não rebaixa o lead, não mexe no ganho nem no que o Jean decidiu | banco |
-| 51 | A prospecção nova deixa de fora a filial da mesma empresa no mesmo lote; os 6 meses de quem já conversou saíram | banco |
+| 51 | A prospecção nova deixa de fora a filial da mesma empresa no mesmo lote; os 6 meses de quem já conversou saíram; quem já recebeu mensagem a frio dela, em (…) | banco |
 | 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo" (…) | n8n, banco |
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual (…) | banco, n8n |
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às (…) | banco, n8n |

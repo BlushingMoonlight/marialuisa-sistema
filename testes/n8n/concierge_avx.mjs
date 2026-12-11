@@ -22,6 +22,10 @@ caso('o 21: a ficha da AVX segue a regra do concierge', () => {
   const t = montar({ detalhe: { cidade: 'Cidade Exemplo (SC)' } });
   assert.match(t, /A FICHA DA AVX \(DEC-267\)/); assert.match(t, /tom de concierge/); assert.match(t, /você não vende nem fala de preço/);
   assert.match(t, /faça só a primeira pergunta, sobre o imóvel e o momento/);
+  // Primeiro escuta e conversa com o conhecimento da AVX; a reunião só quando fizer sentido (DEC-392).
+  assert.match(t, /Primeiro escute e converse/); assert.match(t, /só com o que está no conhecimento da AVX/);
+  assert.match(t, /sem inventar produto, obra, número nem prazo/); assert.match(t, /Não ofereça a reunião logo de cara/);
+  assert.doesNotMatch(t, /o próximo passo é uma reunião/);
   assert.match(t, /a pessoa já escreveu na ficha: \\"Cidade Exemplo \(SC\)\\", texto da pessoa; não pergunte de novo/);
   assert.doesNotMatch(t, /UMA RETOMADA \(DEC-260\)/);
   assert.match(montar({ numero: 2, ultimo: false }), /Ela ainda não respondeu/);

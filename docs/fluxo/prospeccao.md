@@ -171,6 +171,11 @@ flowchart TD
   à primeira mensagem automática e, da segunda seguida em diante, a resposta não sai (o recado do Jean sai), até uma
   pessoa responder. **O "não incomodar"** (DEC-374) também deixa de fora quem só respondeu robô, na iniciativa dela;
   a missão do Jean fica fora (DEC-342).
+- **A frio, uma vez só** (DEC-391): a mensagem dela que sai numa prospecção a frio (o contato de uma lista, da busca ou
+  de uma indicação) marca o número no CRM dela (`ml.crm_frio`, só o hash e a data). Quem está lá nunca recebe outra a
+  frio, em nenhuma missão nem negócio: a lista nova recusa o número (ou o deixa de fora, `ja_recebeu_a_frio`), e a
+  indicação e o lote da empresa também. A missão em que o Jean nomeia a pessoa segue livre (DEC-342), e quem escreveu
+  pelo site não conta.
 - Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, que nunca vai a quem
   disse não (DEC-104).
 - **A abertura em balões** (DEC-271, no lugar da abertura inteira da DEC-234): cada linha não vazia da primeira
@@ -251,7 +256,7 @@ flowchart TD
     E["A empresa indica quem decide, com o número"] --> RE["Ela agradece em uma frase, sem insistir"]
     E --> N{"O número está na mensagem da empresa, nesta conversa?"}
     N -->|"não, ou sem número"| AS["Aviso ao Jean: indicaram, mas não dá para chamar, com o porquê"]
-    N -->|"sim"| PO{"Pode receber? Sem bloqueio, fora da lista, sem missão aberta e sem o não (a conversa nos 6 meses saiu, DEC-342)"}
+    N -->|"sim"| PO{"Pode receber? Sem bloqueio, fora da lista, sem missão aberta, sem o não e sem mensagem a frio antes (DEC-391)"}
     PO -->|"não"| AS
     PO -->|"sim"| CRM[("CRM: a pessoa indicada na mesma empresa e a linha do tempo das duas")]
     CRM --> LO[("Na mesma missão, com a primeira mensagem num lote que espera o ok")]
