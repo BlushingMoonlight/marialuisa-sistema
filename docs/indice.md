@@ -9,13 +9,13 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-409 | No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege | trava 104; trava 118 |
-| DEC-408 | Na consulta livre ambígua, ela pergunta só quando falta a marca ou o período | — |
-| DEC-407 | Os limites da consulta livre | trava 120, 121 |
-| DEC-406 | A consulta livre mostra o nome da pessoa | trava 124; trava 122 |
-| DEC-405 | O desfazer volta a última ordem direta, com o grupo do item contrário | trava 116 |
-| DEC-404 | O que pede o "pode" quando a Maria só conversa | trava 116 |
-| DEC-403 | A Maria só conversa e a consulta livre aos dados dela: o fluxo | — |
+| DEC-411 | No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege | trava 104; trava 118 |
+| DEC-410 | Na consulta livre ambígua, ela pergunta só quando falta a marca ou o período | — |
+| DEC-409 | Os limites da consulta livre | trava 120, 121 |
+| DEC-408 | A consulta livre mostra o nome da pessoa | trava 124; trava 122 |
+| DEC-407 | O desfazer volta a última ordem direta, com o grupo do item contrário | trava 116 |
+| DEC-406 | O que pede o "pode" quando a Maria só conversa | trava 116 |
+| DEC-404 | A Maria só conversa e a consulta livre aos dados dela: o fluxo | — |
 | DEC-402 | A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu | — |
 | DEC-401 | Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem | — |
 | DEC-400 | No chat do suporte, o que ela não sabe vai ao Jean antes de qualquer resposta | sql/183; trava 114; workflow 21; workflow 30; workflow 73 |
