@@ -719,15 +719,21 @@ export async function casos(c) {
     const r = await m.tentar('90 - API - Receber eventos', { itens: [{ headers: { 'x-ml-chave': chave }, body: ev }] });
     exigir(r.ok, 'o 90 falhou: ' + r.erro);
     await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
-    // A vez aberta é escrita pelo 61 (a retomada, pelo 21) e sai pela fila.
-    m.avancar(60e3);
+    // A vez aberta é escrita pelo 61 (a retomada, pelo 21) na rodada seguinte dele, de meia em meia hora, e sai pela fila.
+    m.avancar(31 * 60e3);
     responder({ resposta: 'Oi, tudo bem? Vi que você pediu uma demonstração da RXSync. Quer que eu te conte como a assistente atende o WhatsApp da clínica?', estado: 'respondeu' });
     await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
     await fila(6);
     const primeira = para(SITE).map(x => x.texto);
     // A primeira mensagem ao lead do site é relida antes de sair (o 24), que pode reescrevê-la: o caso confere que saiu.
     exigir(primeira.length >= 1, 'a primeira mensagem não saiu: ' + JSON.stringify(primeira) + ' ' +
-      JSON.stringify(m.sql(`SELECT estado, motivo FROM ml.api_eventos WHERE evento_id = $1`, [ev.evento_id])));
+      JSON.stringify(m.sql(`SELECT estado, motivo FROM ml.api_eventos WHERE evento_id = $1`, [ev.evento_id])) + ' ' +
+      JSON.stringify(m.sql(`SELECT r.estado, r.passo, r.comeca_em, r.proximo_em, r.motivo FROM ml.retomadas r JOIN ml.contatos c ON c.id = r.contato_id WHERE c.numero_hmac = $1`, [hmacDe(SITE)])) + ' ' +
+      JSON.stringify(m.sql(`SELECT x.estado, x.motivo, left(x.texto, 40) t FROM ml.mensagens x JOIN ml.contatos c ON c.id = x.contato_id WHERE c.numero_hmac = $1`, [hmacDe(SITE)])) + ' ' +
+      JSON.stringify(falhasDesde(k)).slice(0, 400) + ' ' +
+      JSON.stringify(m.sql(`SELECT k.ativo, k.pausado_em, mi.estado, mi.permanente, ml.dentro_da_janela(mi.janela, now()) jm, ml.dentro_da_janela(k.horario_atendimento, now()) jk,
+        ml.numero_tem_fila(k.id) fila, ml.retomada_ligada(r.marca, r.gatilho) lig, ml.vezes_do_caso(r.marca, r.gatilho) vezes, now() agora
+        FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id WHERE k.numero_hmac = $1`, [hmacDe(SITE)])));
     const kc = contatoDe(SITE);
     exigir(kc, 'o contato do site não existe');
     // 2. A pessoa responde e pergunta como funciona: a resposta sai na hora.
