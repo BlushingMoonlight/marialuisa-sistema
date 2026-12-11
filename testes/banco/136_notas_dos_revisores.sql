@@ -17,6 +17,14 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('Consigo 40% de desconto no setup', 'Pode dar 50% off no setup'), 'outro número passou';
   ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto na mensalidade, o setup fica cheio', 'Pode dar 50% off no setup'), 'a mensalidade com o setup perto passou';
   ASSERT NOT ml.condicao_autorizada('50% de desconto na mensalidade e no setup', 'Pode dar 50% off no setup'), 'a mensalidade e o setup passou';
+  -- O revisor do #209: as variações que passavam ficam retidas.
+  ASSERT NOT ml.condicao_autorizada('50% de desconto no setup e 50% de desconto na mensalidade', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup e 50% de desconto na mensalidade';
+  ASSERT NOT ml.condicao_autorizada('50% off no setup e 50% off na mensalidade', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e 50% off na mensalidade';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto pra você na mensalidade, o setup fica cheio', 'Pode dar 50% off no setup'), 'passou: 50% de desconto pra você na mensalidade, o setup fica cheio';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto pra vocês na mensalidade e no setup', 'Pode dar 50% off no setup'), 'passou: 50% de desconto pra vocês na mensalidade e no setup';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto em cada mensalidade, e o setup também', 'Pode dar 50% off no setup'), 'passou: 50% de desconto em cada mensalidade, e o setup também';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto mensal, com o setup junto', 'Pode dar 50% off no setup'), 'passou: 50% de desconto mensal, com o setup junto';
+  ASSERT ml.condicao_autorizada('50% de desconto na mensalidade', 'Pode dar 50% off na mensalidade'), 'a mensalidade que o Jean deu não passou';
   -- A condição sem coisa (ou "em tudo") vale como antes.
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto'), 'a condição sem coisa mudou';
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto em tudo'), 'o "em tudo" virou coisa';

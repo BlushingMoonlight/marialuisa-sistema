@@ -136,6 +136,12 @@ AS $fn$
 DECLARE v_obj text := ml.objeto_da_condicao(p_frase); v_dela text;
 BEGIN
   IF v_obj IS NULL THEN RETURN true; END IF;
+  -- Conservador (revisor do #209): com a condição do Jean presa a uma coisa, a mensagem que fala de outra coisa que se
+  -- cobra (a mensalidade, o plano, a assinatura) fica retida, mesmo com a dele por perto; o Jean solta com o "pode".
+  IF p_texto ~ '\m(mensalidades?|mensal|mensais|planos?|assinaturas?)\M'
+     AND NOT (p_frase ~ '\m(mensalidades?|mensal|mensais|planos?|assinaturas?)\M') THEN
+    RETURN false;
+  END IF;
   -- A coisa que a própria mensagem liga ao desconto ("50% de desconto na mensalidade"): se ela diz uma, precisa ser a
   -- mesma do Jean, mesmo com a dele por perto ("na mensalidade e no setup", "na mensalidade, o setup fica cheio").
   v_dela := ml.objeto_da_condicao(substring(p_texto FROM p_trecho || '.*$'));
