@@ -4,7 +4,8 @@
 -- O que é: a nota do revisor do #212. A pessoa do CRM é uma só nas duas marcas, e a empresa dela pode ter sido ligada
 --   numa prospecção da AVX; o nome aparecia num aviso da RXSync. A DEC-375 diz "só da marca do contato".
 --   - ml.contexto_do_aviso (sobre a do sql/160): a empresa só entra quando a pessoa tem uma relação do CRM no negócio
---     do contato (ml.tipos_crm.negocio = a marca do contato) de antes do evento do aviso. Nada mais muda.
+--     do contato (ml.tipos_crm.negocio = a marca do contato) e nenhuma noutro negócio; o banco não guarda qual negócio
+--     ligou a empresa, e na dúvida ela fica de fora. Nada mais muda.
 -- Quem usa: o 30 (o nó "Ler o nome da missão").
 -- Pode rodar de novo: sim. CREATE OR REPLACE.
 -- Apaga dado: não.
@@ -88,14 +89,16 @@ BEGIN
      WHERE r.pessoa_id = k.pessoa_id AND r.criada_em < v_corte),
     (SELECT min(ev.recebido_em) FROM ml.api_eventos ev WHERE ev.telefone_hmac = k.numero_hmac AND ev.marca = k.marca
      AND ev.recebido_em < v_corte));
-  -- A empresa do CRM é da pessoa, que é uma só nas duas marcas: só entra quando ela tem relação no negócio do contato
-  -- de antes do evento (DEC-378, trava 82); a empresa ligada numa prospecção da AVX não aparece num aviso da RXSync, nem
-  -- quando a relação da RXSync acabou de nascer com o próprio evento.
+  -- A empresa do CRM é da pessoa, que é uma só nas duas marcas, e o banco não guarda qual negócio a ligou: só entra
+  -- quando a pessoa tem relação no negócio do contato e nenhuma relação noutro negócio (DEC-378, trava 82). Na dúvida,
+  -- fica de fora: a empresa ligada numa prospecção da AVX nunca aparece num aviso da RXSync.
   SELECT left(ml.frase_limpa(e.nome, 60), 60) INTO v_empresa
   FROM ml.pessoas p JOIN ml.empresas e ON e.id = p.empresa_id
   WHERE p.id = k.pessoa_id
     AND EXISTS (SELECT 1 FROM ml.relacoes r JOIN ml.tipos_crm t ON t.chave = r.tipo AND t.negocio = k.marca
-                WHERE r.pessoa_id = p.id AND r.criada_em < v_corte);
+                WHERE r.pessoa_id = p.id)
+    AND NOT EXISTS (SELECT 1 FROM ml.relacoes r JOIN ml.tipos_crm t ON t.chave = r.tipo
+                    WHERE r.pessoa_id = p.id AND COALESCE(t.negocio, '') <> '' AND t.negocio IS DISTINCT FROM k.marca);
   v_ultima := CASE
     WHEN v_etapa = 'ganho' THEN 'cliente'
     WHEN v_etapa = 'reuniao_marcada' THEN 'reuniao_marcada'
@@ -114,5 +117,5 @@ BEGIN
     'outro_numero', CASE WHEN k.numero_trocado_em > now() - interval '1 day' THEN true END));
 END
 $fn$;
-COMMENT ON FUNCTION ml.contexto_do_aviso(text, text, text) IS 'Workflow 30: o contexto do aviso de um contato (DEC-375, trava 111): se a pessoa já era conhecida e desde quando, a última coisa que aconteceu, a etapa do CRM, a empresa do CRM (só com relação no negócio do contato, DEC-378) e se o número mudou; só fatos do banco, nunca texto de conversa nem o número; sem achar um contato só, nada.';
+COMMENT ON FUNCTION ml.contexto_do_aviso(text, text, text) IS 'Workflow 30: o contexto do aviso de um contato (DEC-375, trava 111): se a pessoa já era conhecida e desde quando, a última coisa que aconteceu, a etapa do CRM, a empresa do CRM (só com relação no negócio do contato e nenhuma noutro, DEC-378) e se o número mudou; só fatos do banco, nunca texto de conversa nem o número; sem achar um contato só, nada.';
 REVOKE ALL ON FUNCTION ml.contexto_do_aviso(text, text, text) FROM PUBLIC;

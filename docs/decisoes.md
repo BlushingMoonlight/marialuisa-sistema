@@ -13,9 +13,10 @@ reservados para as outras sessões (11/12/2026).
 `sql/163` e na trava 111.
 
 - A pessoa do CRM é uma só nas duas marcas, e a empresa dela pode ter sido ligada numa prospecção da AVX. No contexto do
-  aviso (`ml.contexto_do_aviso`), a empresa só entra quando a pessoa tem uma relação do CRM no negócio do contato, de
-  antes do evento do aviso; a relação que nasceu com o próprio evento (o lead do site entra no CRM na hora, DEC-350)
-  não basta.
+  aviso (`ml.contexto_do_aviso`), a empresa só entra quando a pessoa tem uma relação do CRM no negócio do contato e
+  nenhuma relação noutro negócio. O banco não guarda qual negócio ligou a empresa: na dúvida (a pessoa nos dois
+  negócios), ela fica de fora, no primeiro aviso e nos de depois. Guardar o negócio que ligou a empresa mudaria a
+  estrutura do banco, e fica para um plano, se o Jean quiser.
 - Sem a relação, o aviso sai sem a empresa do CRM; a empresa que a pessoa escreveu no próprio evento (o lead novo)
   continua, porque veio daquela marca.
 
