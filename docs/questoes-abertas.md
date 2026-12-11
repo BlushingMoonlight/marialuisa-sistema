@@ -11,9 +11,25 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-151**.
+Próximo número livre: **Q-152**.
 
 ## Em aberto
+
+### Q-151 — Um jeito só de dar uma falha como resolvida, na Maria e na RXSync
+
+De: DEC-402 (a comparação dos alarmes com a RXSync); DEC-162; DEC-309.
+
+Hoje os dois fazem diferente, e nenhuma decisão escolhe um jeito para os dois:
+
+- **Na Maria**, é automático: a falha que não se repete há 6 horas é dada como resolvida e sai o e-mail "Voltou a
+  funcionar"; a que continua manda outro e-mail a cada 6 horas (DEC-162); o registro técnico fecha na volta ou em 7
+  dias sem repetir (DEC-309). Ela não tem tela, então não há "marcar como resolvida" à mão.
+- **Na RXSync**, não existe "resolvida": cada falha é uma linha em Central › Falhas e um aviso em Avisos, que o Jean
+  marca como lido ou apaga; o e-mail dos urgentes sai a cada falha, sem juntar as repetidas nem avisar a volta.
+
+**Sugestão:** o jeito da Maria para os dois (resolvida sozinha depois de 6 horas sem repetir, com o e-mail "Voltou a
+funcionar", e a que continua a cada 6 horas), e na Central da RXSync a falha aparece "resolvida" sozinha; o "lido"
+fica só como "já vi". A mudança é na RXSync (um PR lá); na Maria nada muda.
 
 ### Q-150 — O texto do lembrete de indicação no check-in do 30º dia
 

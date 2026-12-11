@@ -39,7 +39,7 @@ caso('guardar o progresso das execuções é perigo', () => {
   assert.ok(perigos({ ...w, settings: { ...w.settings, saveExecutionProgress: true } }).some(x => /progresso/.test(x)));
   assert.ok(!perigos(w).some(x => /progresso/.test(x)));
 });
-caso('o 01: com o banco fora, avisa uma vez por hora; a falha do 30 nunca', () => {
+caso('o 01: com o banco fora, avisa uma vez por hora; a falha do 30 nunca chama o 30, vai por e-mail', () => {
   const w01 = todos.find(x => x.name.startsWith('01 '));
   const js = w01.nodes.find(x => x.name === 'Decidir o aviso').parameters.jsCode;
   const mk = o => ({ first: () => ({ json: o }) });
@@ -52,6 +52,14 @@ caso('o 01: com o banco fora, avisa uma vez por hora; a falha do 30 nunca', () =
   assert.equal(rodar({ r: { nova: true } }, '21 - Conversas - Responder').avisar, true);
   assert.equal(rodar({ r: { nova: false } }, '21 - Conversas - Responder').avisar, false);
   assert.equal(rodar({ r: { nova: true } }, '30 - Avisos - Avisar o Jean').avisar, false);
+  // A do 30 vai direto por e-mail (DEC-402): na falha nova e, com o banco fora, uma vez por hora.
+  assert.equal(rodar({ r: { nova: true } }, '30 - Avisos - Avisar o Jean').por_email, true);
+  assert.equal(rodar({ r: { nova: false } }, '30 - Avisos - Avisar o Jean').por_email, undefined);
+  assert.equal(rodar({ r: { nova: true } }, '21 - Conversas - Responder').por_email, undefined);
+  estatico.banco_fora_em -= 3700000;
+  const fora = rodar({ error: { message: 'banco fora' } }, '30 - Avisos - Avisar o Jean');
+  assert.equal(fora.por_email, true); assert.equal(fora.avisar, false); assert.equal(fora.banco_fora, true);
+  assert.equal(rodar({ error: { message: 'banco fora' } }, '30 - Avisos - Avisar o Jean').por_email, undefined);
   assert.equal(w01.nodes.find(x => x.name === 'Gravar a falha').onError, 'continueRegularOutput');
 });
 caso('o vigia, a publicação e a cópia só rodam na main', () => {

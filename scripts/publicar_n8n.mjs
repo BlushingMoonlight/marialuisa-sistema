@@ -124,6 +124,9 @@ for (const { arq, w: lido } of fila) {
       const mesmos = vivos.filter(v => v.name === resolvido.name);
       if (mesmos.length > 1) throw new Error(`existem ${mesmos.length} workflows chamados "${resolvido.name}" no n8n. Apague as cópias e rode de novo.`);
       alvo = mesmos[0];
+      // O id do arquivo não existe no n8n, mas o nome existe: grava por cima pelo nome (nunca cria outro) e avisa, para a
+      // próxima cópia gravar o id real no arquivo (a mesma conferência do rxsync-sistema#454, DEC-402).
+      if (alvo && resolvido.id) console.log(`::warning title=n8n::${resolvido.name}: o id do arquivo (${resolvido.id}) não existe no n8n; gravei por cima do mesmo nome (id ${alvo.id}). A próxima cópia grava o id real.`);
     }
     // O caminho de cada gatilho: o que já está no n8n, ou um novo (DEC-071). Nunca impresso.
     const noAr = alvo ? await api('GET', '/workflows/' + alvo.id) : null;   // a versão no ar, para voltar a ela se a nova não ligar
@@ -142,6 +145,9 @@ for (const { arq, w: lido } of fila) {
     } else {
       const novo = await enviar('POST', '/workflows', w);
       id = novo.id;
+      // O n8n escolhe o id do workflow novo e ignora o do arquivo: avisa com o id que ele deu, até a próxima cópia gravá-lo
+      // (DEC-402). Quem chama este o acha pelo nome ("nome:"), então nada quebra no meio tempo.
+      if (resolvido.id !== id) console.log(`::warning title=n8n::${w.name}: criado com o id ${id} (o arquivo dizia ${resolvido.id || 'nenhum'}). Peça uma cópia nova para o arquivo ficar com o id real.`);
       vivos.push({ id, name: w.name, active: false });   // quem depende dele pelo nome já o acha
       if (proprio) { w = { ...w, nodes: comProprioId(w.nodes, w.name, id) }; await enviar('PUT', `/workflows/${id}`, w); }
     }
