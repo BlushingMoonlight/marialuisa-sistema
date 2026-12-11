@@ -714,11 +714,15 @@ export async function casos(c) {
     // 1. O pedido de demonstração chega pela API e o 93 abre a vez na hora: a primeira mensagem é a dela.
     const r = await m.tentar('90 - API - Receber eventos', { itens: [{ headers: { 'x-ml-chave': chave }, body: ev }] });
     exigir(r.ok, 'o 90 falhou: ' + r.erro);
-    responder({ resposta: 'Oi, tudo bem? Vi que você pediu uma demonstração da RXSync. Quer que eu te conte como a assistente atende o WhatsApp da clínica?', estado: 'respondeu' });
     await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    // A vez aberta é escrita pelo 61 (a retomada, pelo 21) e sai pela fila.
+    m.avancar(60e3);
+    responder({ resposta: 'Oi, tudo bem? Vi que você pediu uma demonstração da RXSync. Quer que eu te conte como a assistente atende o WhatsApp da clínica?', estado: 'respondeu' });
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
     await fila(6);
     const primeira = para(SITE).map(x => x.texto);
-    exigir(primeira.length >= 1 && /demonstração/.test(primeira.join(' ')), 'a primeira mensagem não saiu: ' + JSON.stringify(primeira) + ' ' +
+    // A primeira mensagem ao lead do site é relida antes de sair (o 24), que pode reescrevê-la: o caso confere que saiu.
+    exigir(primeira.length >= 1, 'a primeira mensagem não saiu: ' + JSON.stringify(primeira) + ' ' +
       JSON.stringify(m.sql(`SELECT estado, motivo FROM ml.api_eventos WHERE evento_id = $1`, [ev.evento_id])));
     const kc = contatoDe(SITE);
     exigir(kc, 'o contato do site não existe');
@@ -738,6 +742,7 @@ export async function casos(c) {
       JSON.stringify(m.sql(`SELECT estado, motivo, left(texto, 60) t FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' ORDER BY id`, [kc.id])));
     // 4. Nenhuma mensagem do Jean foi preciso: ao Jean, só o aviso do lead, sem pergunta e sem "pode".
     const jean = ultimaParaJean(k);
+    console.log('(ao lead: ' + JSON.stringify(para(SITE).map(x => x.texto)) + '; ao Jean: ' + JSON.stringify(jean) + ')');
     exigir(jean.every(t => !/me responda pode|responda "?pode|aprovo o lote|precisa de você/i.test(t)), 'o Jean teve de responder: ' + JSON.stringify(jean));
     exigir(!m.sql(`SELECT 1 AS x FROM ml.ordens_pendentes WHERE usada_em IS NULL AND NOT descartada AND criada_em >= $1`, [agora]).length, 'ficou uma ordem esperando o Jean');
     semFalha(k);
