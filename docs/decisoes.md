@@ -4,8 +4,50 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-370**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354, 359 a 362 e 364 a 366 estão
+Próximo número livre: **DEC-373**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354, 359 a 362 e 364 a 366 estão
 reservados para as outras sessões (10/12/2026).
+
+## DEC-372 — O "soltar" de uma retida não responde "ok" para quem já saiu
+
+11/12/2026. A pendência do #204, passada pelo orquestrador. **Completa a DEC-343.** No `sql/155` e no workflow 17.
+
+- **Antes:** a `ml.soltar_mensagem` voltava "ok" para a retida de um contato que já tinha saído (pediu para sair,
+  bloqueado ou na lista "Números que ela não responde"); a mensagem não saía (o envio confere de novo), mas o Jean lia
+  que tinha saído.
+- **Agora:** antes de soltar, ela confere e responde com o motivo: `contato_bloqueado`, `contato_nao_responder` ou
+  `contato_saiu` (o contato saiu, foi esquecido ou apagado). A retida fica retida. O 17 conta ao Jean em frase de
+  gente ("Essa eu não mando: a pessoa pediu para sair e não recebe mais mensagens."), e também os outros motivos que já
+  existiam (a conversa andou, a conversa está segurada, não achei).
+- **Teste:** `testes/banco/155` e `testes/n8n/soltar_quem_saiu.mjs`.
+
+## DEC-371 — A coisa do desconto: escrita antes, com o número junto e duas condições na mesma frase
+
+11/12/2026. As pendências do #209, passadas pelo orquestrador. **Completa a DEC-367.** No `sql/155`.
+
+- **A coisa escrita antes do desconto** ("Setup com 50% off") vale como a de depois ("50% off no setup").
+- **O número junto da coisa** ("no 1º mês", "na 1ª mensalidade", "nos 3 primeiros meses") faz parte dela: o 1º mês não
+  autoriza a mensalidade nem os 3 primeiros meses. "1º", "1ª", "primeira" e "1 mês" viram "primeiro mês"; os números
+  por extenso, algarismos; implantação, adesão e instalação seguem sendo o setup.
+- **Duas condições na mesma frase** ("50% off no setup e 10% de desconto na mensalidade"): cada número vale só na sua
+  coisa; o 10% no setup e o 50% na mensalidade ficam retidos.
+- **A negação** ganha "de jeito nenhum" e "proibido" (na condição e no preço autorizado): "R$ 199 de jeito nenhum" e
+  "é proibido fazer por R$ 189" não autorizam o valor.
+- **Teste:** `testes/banco/155`; os `testes/banco/132` e `136` seguem passando.
+
+## DEC-370 — Só um robô respondeu: nada mais a frio para aquele contato
+
+11/12/2026. Pedido do orquestrador. No `sql/155` e no workflow 21.
+
+- **O sinal:** o 21 pede à IA o `so_robo`: verdadeiro só quando a última mensagem do contato é automática (mensagem de
+  ausência, menu de atendimento, robô de outra empresa, resposta pronta de horário). A resposta curta de uma pessoa
+  ("ok", "quem é?") não conta.
+- **O que grava:** a `ml.marcar_so_robo` põe a data em `contatos.so_robo_em` (uma vez; a segunda chamada não muda nada).
+  Na prospecção, os retornos dela para aquele contato param (`retornos_parados`, sem data) e o retorno que estava na
+  fila sai (descartado, motivo `so_robo`). A resposta que ela já ia dar e a missão que o Jean criar não mudam
+  (DEC-342).
+- **Para os outros usarem:** a `ml.so_robo_respondeu(contato)` diz se o contato só teve resposta automática, para a
+  sessão do "não incomodar" chamar depois.
+- **Teste:** `testes/banco/155` e `testes/n8n/chamar_depois.mjs`.
 
 ## DEC-369 — Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde
 

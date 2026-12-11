@@ -28,13 +28,26 @@ caso('no orçamento, sem o chamar_em', () => {
 });
 caso('a "Gravar a resposta" anota o pedido com o $35, só com a resposta gravada', () => {
   const g = no(w21, 'Gravar a resposta').parameters;
-  assert.match(g.query, /LATERAL \(SELECT CASE WHEN \(g\.g->>'ok'\)::boolean AND \$35 <> '' THEN ml\.anotar_retorno_pedido\(NULLIF\(\$1, ''\)::bigint, \$2::bigint, \$35\) END AS ped\) ped2;$/);
+  assert.match(g.query, /LATERAL \(SELECT CASE WHEN \(g\.g->>'ok'\)::boolean AND \$35 <> '' THEN ml\.anotar_retorno_pedido\(NULLIF\(\$1, ''\)::bigint, \$2::bigint, \$35\) END AS ped\) ped2,/);
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }),
     { r: { resposta: 'Combinado, te chamo amanhã', estado: 'interessado', chamar_em: '2026-12-25T15:00' } });
-  assert.equal(v.length, 35);
+  assert.equal(v.length, 36);
   assert.equal(v[34], '2026-12-25T15:00');
   const vazio = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }), { r: { resposta: 'oi' } });
   assert.equal(vazio[34], '');
+});
+
+caso('só um robô respondeu (DEC-370): a IA marca o so_robo e a "Gravar a resposta" chama a ml.marcar_so_robo com o $36', () => {
+  const r = no(w21, 'Montar o pedido').parameters.jsCode;
+  assert.match(r, /so_robo: \{ type: 'boolean' \}/);
+  assert.match(r, /'desdiz', 'so_robo'/);
+  assert.match(r, /so_robo: true só se a última mensagem do contato é automática/);
+  const g = no(w21, 'Gravar a resposta').parameters;
+  assert.match(g.query, /LATERAL \(SELECT CASE WHEN \$36 = 'true' THEN ml\.marcar_so_robo\(\$2::bigint\) END AS robo\) robo2;$/);
+  const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
+  const f = r2 => new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }), { r: r2 });
+  assert.equal(f({ resposta: 'oi', so_robo: true })[35], 'true');
+  assert.equal(f({ resposta: 'oi' })[35], 'false');
 });
 console.log(`\n${n} casos certos.`);

@@ -227,6 +227,8 @@ jobs:
         run: node testes/n8n/segurar.mjs
       - name: Testar o retorno que a pessoa pediu, a quem só pediu a resposta (DEC-327)
         run: node testes/n8n/chamar_depois.mjs
+      - name: O soltar de uma retida para quem já saiu, com o motivo em frase de gente (DEC-372)
+        run: node testes/n8n/soltar_quem_saiu.mjs
       - name: O cache de prompt, com o fixo antes do ponto e o que muda depois (DEC-330)
         run: node testes/n8n/cache_prefixo.mjs
       - name: As instruções do Projeto enxutas, o detalhe pela "Ler o manual" do 18 e o 17 com os dois (DEC-334)

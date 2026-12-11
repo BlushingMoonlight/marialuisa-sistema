@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (344)
+## Decisões (347)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-372 | O "soltar" de uma retida não responde "ok" para quem já saiu | sql/155; workflow 17 |
+| DEC-371 | A coisa do desconto: escrita antes, com o número junto e duas condições na mesma frase | sql/155 |
+| DEC-370 | Só um robô respondeu: nada mais a frio para aquele contato | sql/155; workflow 21 |
 | DEC-369 | Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde | sql/136 |
 | DEC-368 | O aviso de IA que saiu: a passagem no registro e o "saiu" no painel | sql/136 |
 | DEC-367 | A condição do Jean vale só no que ele disse, e o valor que ele negou não vale como preço | sql/136; trava 42 |
