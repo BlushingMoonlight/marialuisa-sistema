@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (368)
+## Decisões (369)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-393 | O CRM guarda o negócio que ligou a empresa à pessoa | sql/177; trava 111 |
 | DEC-392 | A ficha da AVX escuta primeiro; a reunião quando fizer sentido | workflow 21 |
 | DEC-391 | A frio, uma vez só: quem já recebeu nunca recebe outra | sql/176; trava 51 |
 | DEC-390 | A missão 6 foi teste e fica encerrada | sql/175 |

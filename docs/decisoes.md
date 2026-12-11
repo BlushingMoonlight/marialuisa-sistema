@@ -4,8 +4,24 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-393**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-394**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-393 — O CRM guarda o negócio que ligou a empresa à pessoa
+
+11/12/2026. O plano do #218, aprovado pelo Jean (11/12), pelo orquestrador. No `sql/177` e na trava 111. **Completa a
+DEC-378.**
+
+- A ficha da pessoa ganha a coluna `empresa_negocio` (`avx`, `rxsync` ou vazio), gravada junto da empresa em todo lugar
+  que a liga: a pesquisa da prospecção (o negócio da missão), a indicação de quem decide (o da empresa de quem indicou,
+  ou o da missão na empresa nova), o "mesma empresa" do comando 60 (o negócio que o Jean disse, senão o que a empresa
+  já tinha) e a junção das fichas (a empresa e o negócio andam juntos). A ficha do site da AVX não liga empresa do CRM
+  (a empresa escrita no site fica no contato e já é da marca dela): nada a gravar ali.
+- O que já existia fica vazio: nenhuma empresa antiga aparece por chute. Um negócio que não é marca (uma missão de
+  orçamento, por exemplo) também deixa vazio.
+- O aviso ao Jean mostra a empresa quando o negócio guardado é o do contato; quem veio dos dois negócios vê em cada
+  aviso só a empresa daquele negócio. No vazio, segue a DEC-378.
+- Teste em `testes/banco/177_negocio_da_empresa.sql`, um caso por caminho.
 
 ## DEC-392 — A ficha da AVX escuta primeiro; a reunião quando fizer sentido
 
