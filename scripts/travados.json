@@ -1,5 +1,5 @@
 {
-  "descricao": "O que está travado (DEC-204, trava 67): a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista pode mudar, os freios e a rodada diária (a régua, a lista de risco e o prompt, DEC-299). O PR que muda um destes caminhos diz \"travado\" no título; o verificar.mjs confere. Um caminho que termina em / vale para a pasta inteira. O SQL novo que cita a ml.modelos (a troca de modelo, trava 63), o teto de verba, a Revisora, a cerca ou os freios também conta (o verificar.mjs, seção 10).",
+  "descricao": "O que está travado (DEC-204, trava 67): a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, o que a Analista pode mudar, os freios e a régua (DEC-299). O PR que muda um destes caminhos diz \"travado\" no título; o verificar.mjs confere. Um caminho que termina em / vale para a pasta inteira. O SQL novo que cita a ml.modelos (a troca de modelo, trava 63), o teto de verba, a Revisora, a cerca ou os freios também conta (o verificar.mjs, seção 10).",
   "caminhos": [
     "docs/travas.md",
     "docs/fluxo/empresa.md",
@@ -19,9 +19,6 @@
     "n8n/83 - Empresa - Analista.json",
     "n8n/86 - Empresa - Sondar o mercado.json",
     "testes/regua/",
-    "scripts/rodada.json",
-    "scripts/rodada.mjs",
-    "docs/rodada/",
     ".github/workflows/regua.yml"
   ]
 }

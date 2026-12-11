@@ -4,8 +4,26 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-394**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-395**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-394 — Sai o que restava da rodada diária e do ok de PR
+
+11/12/2026. Pedido do orquestrador, a limpeza que ficou do #221. **Muda em parte as DEC-382, DEC-291 e DEC-294**: o
+que elas deixaram sem uso sai de vez. No `sql/178` e nas travas 29 e 88.
+
+- No banco (`sql/178`), saem a `ml.ler_ok_do_jean` (com o `EXECUTE` do `ml_leitura`), a `ml.prs_que_esperam`, a
+  `ml.pedir_ok_do_jean`, a `ml.dar_ok_do_jean`, a `ml.oks_a_marcar`, a `ml.ok_marcado`, a `ml.recusas_a_marcar` e a
+  `ml.recusa_marcada`. A `ml.recusar_ultima_ordem` volta a ser a do `sql/043` (o "não" só descarta a ordem que espera),
+  e a `ml.melhorias_do_dia` fica só com as Issues e os registros técnicos.
+- Ficam, sem uso: a tabela `ml.melhorias_prs` (apagar é apagar dado, e isso espera o ok do Jean) e o valor `ok_do_jean`
+  na lista de comandos das ordens (as ordens antigas guardam esse comando; nada cria outra).
+- No n8n, saem a "Ler o ok do Jean" do 18 (ficam 7 ferramentas), a ordem `ok_do_jean` do 17 (o ramo e os textos do
+  "não" e da vencida) e a pergunta do ok do 30; o resumo do dia fala só das Issues.
+- Saem o `scripts/rodada.mjs`, o `scripts/rodada.json`, o `docs/rodada/`, a seção 11 do `verificar.mjs` (a barreira do
+  ramo `rodada/` e o prompt) e os testes `109_rodada_diaria`, `105_melhorias_no_github`, `leitura_03_ok_do_jean` e
+  `testes/n8n/rodada.mjs`. A régua (`testes/regua/`) fica, em todo PR.
+- Teste em `testes/banco/178_sem_ok_de_pr.sql`, `testes/n8n/melhorias.mjs` e `testes/n8n/melhorias_so_comentam.mjs`.
 
 ## DEC-393 — O CRM guarda o negócio que ligou a empresa à pessoa
 

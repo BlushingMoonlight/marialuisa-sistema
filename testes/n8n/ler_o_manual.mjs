@@ -25,7 +25,7 @@ caso('o 18: a "Ler o manual" é uma leitura fixa, pela credencial da leitura', (
   assert.deepEqual(perigos(w18), []); assert.deepEqual(regrasDoGit(w18), []);
   // A consulta mudada (outro manual) no 18 e a ler_o_manual fora do 18 são reprovadas.
   const mudado = { ...w18, nodes: w18.nodes.map(x => x.name === 'Ler o manual' ? { ...x, parameters: { ...x.parameters, query: "SELECT ml.ler_manual('papel_diretora') AS manual;" } } : x) };
-  assert.ok(perigos(mudado).some(x => /fora das cinco leituras/.test(x)));
+  assert.ok(perigos(mudado).some(x => /fora das quatro leituras/.test(x)));
   const fora = { ...w17, nodes: [{ name: 'x', type: 'n8n-nodes-base.postgres', parameters: { query: 'SELECT ml.ler_o_manual(null);' } }] };
   assert.ok(regrasDoGit(fora).some(x => /fora do 18/.test(x)));
 });

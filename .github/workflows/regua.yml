@@ -1,6 +1,6 @@
-# A régua da rodada diária (DEC-299, trava 88): os casos fixos de testes/regua/casos.json passam pelas conferências do
-# banco (a entrada, a saída e a venda) num Postgres de teste. Roda em todo PR, sem paths: o Merge sozinho da rodada só
-# com ela verde. Os sql/ entram uma vez só (a suíte inteira, com as duas rodadas, é a "Testar o banco").
+# A régua (DEC-299, trava 88; a rodada diária saiu, DEC-382 e DEC-394): os casos fixos de testes/regua/casos.json passam
+# pelas conferências do banco (a entrada, a saída e a venda) num Postgres de teste. Roda em todo PR, sem paths: as
+# proteções do banco continuam de pé. Os sql/ entram uma vez só (a suíte inteira, com as duas rodadas, é a "Testar o banco").
 name: Régua
 
 on:

@@ -59,8 +59,8 @@ como via de escrita). O que muda:
   a 27), e o vigia (de hora em hora, DEC-275) desliga o que for perigoso (DEC-054).
 - **O Projeto lê pelo workflow de leitura do n8n dela** (o 18, com o MCP Server Trigger, no conector "n8n Maria Luísa
   (leitura)", DEC-066): o estado, o CRM (a "Ler CRM", DEC-185) e, quando precisa, o texto das conversas, que chega
-  marcado como conteúdo de terceiro. Ele entra no banco com o usuário `ml_leitura`, que só roda as cinco funções de
-  leitura (`ler_estado`, `ler_conversa`, `ler_crm`, `ler_ok_do_jean` e `ler_o_manual`) e a de segurar a conversa
+  marcado como conteúdo de terceiro. Ele entra no banco com o usuário `ml_leitura`, que só roda as quatro funções de
+  leitura (`ler_estado`, `ler_conversa`, `ler_crm` e `ler_o_manual`; a `ler_ok_do_jean` saiu, DEC-394) e a de segurar a conversa
   (`segurar_conversa`). A "Ler o manual" (DEC-334) devolve uma seção do detalhe das instruções do Projeto (o
   `manuais/projeto_detalhe.md` publicado): as instruções que o Jean cola ficam só com o que vale sempre, e o resto é
   lido quando o pedido pede; o 17 recebe os dois textos juntos. Pelo WhatsApp, só o número do Jean pergunta, pelo 17, com as mesmas leituras e sem nenhum

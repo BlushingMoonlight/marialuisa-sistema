@@ -35,8 +35,6 @@ on:
       - 'scripts/antes_da_publicacao.mjs'
       - 'scripts/saida_negocio.mjs'
       - 'scripts/saida_destinos.json'
-      - 'scripts/rodada.mjs'
-      - 'scripts/rodada.json'
       - 'scripts/verificar.mjs'
       - 'scripts/travados.json'
   workflow_dispatch:
@@ -67,8 +65,6 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/conferir_n8n.mjs
-      - name: A rodada diária, o risco por caminho (DEC-299)
-        run: node testes/n8n/rodada.mjs
       - name: Testar a cópia e as publicações que não ficaram verdes (DEC-250)
         run: node testes/n8n/copia.mjs
       - name: Testar a comparação com o n8n

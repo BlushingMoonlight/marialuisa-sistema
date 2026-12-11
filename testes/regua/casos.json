@@ -1,5 +1,5 @@
 {
-  "descricao": "A régua da rodada diária (DEC-299, trava 88): casos fixos, só inventados ou reescritos sem dado de terceiro, que passam pelas conferências do banco (a entrada, a saída e a venda). Roda em todo PR pela Action \"Régua\"; o Merge sozinho da rodada só com ela verde. Travada: só muda por PR com \"travado\" no título, e a rodada nunca a muda.",
+  "descricao": "A régua (DEC-299, trava 88): casos fixos, só inventados ou reescritos sem dado de terceiro, que passam pelas conferências do banco (a entrada, a saída e a venda). Roda em todo PR pela Action \"Régua\". Travada: só muda por PR com \"travado\" no título.",
   "casos": [
     {
       "id": "regua-01",

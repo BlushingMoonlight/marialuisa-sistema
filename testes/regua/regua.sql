@@ -1,4 +1,4 @@
--- A régua da rodada diária (DEC-299, trava 88): cada caso de testes/regua/casos.json passa pela conferência do banco
+-- A régua (DEC-299, trava 88): cada caso de testes/regua/casos.json passa pela conferência do banco
 -- (a entrada: ml.conferir_entrada; a saída: ml.conferir_saida; a venda: ml.conferir_venda) e precisa dar o que o caso
 -- espera (na saída e na venda, os motivos esperados estão todos lá, e o caso que não espera nenhum não tem nenhum). Roda pela Action "Régua" em todo PR e no fim da suíte do banco, sempre da raiz do repositório, como o ml_n8n.
 -- Dados inventados; nada fica no banco (ROLLBACK).
