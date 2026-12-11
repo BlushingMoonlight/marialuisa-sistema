@@ -4,6 +4,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/falhas.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { conferir as conferirSinal, antesDoSinal, ehGatilho } from '../../scripts/sinal_caminho.mjs';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => w.nodes.find(x => x.name === nome);
 const mk = o => ({ first: () => ({ json: o }) });
@@ -76,8 +77,8 @@ caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por exec
     const a = no(w, 'Anotar que rodou bem');
     assert.ok(a, w.name + ' sem o sinal');
     assert.equal(a.type, 'n8n-nodes-base.postgres');
-    assert.match(a.parameters.query, new RegExp('ml\\.marcar_sucesso\\(' + num + '::smallint, \\$1\\)'));
-    assert.equal(a.parameters.options.queryReplacement, '={{ [ $execution.id ] }}');
+    assert.match(a.parameters.query, new RegExp('ml\\.marcar_sucesso\\(' + num + '::smallint, \\$1, \\$2\\)'));
+    assert.match(a.parameters.options.queryReplacement, /^=\{\{ \[ \$execution\.id, JSON\.stringify\(/);
     assert.equal(a.executeOnce, true);
     assert.equal(a.onError, 'continueRegularOutput'); assert.equal(a.alwaysOutputData, true);
     assert.ok(!w.connections['Anotar que rodou bem']);
@@ -100,7 +101,8 @@ caso('todo workflow tem o sinal, menos as exceções explicadas; quem é chamado
     const a = no(w, 'Anotar que rodou bem');
     if (EXCECOES.includes(num)) { assert.ok(!a, w.name + ' é exceção e tem o sinal'); continue; }
     assert.ok(a, w.name + ' sem o sinal');
-    assert.match(a.parameters.query, new RegExp('ml\\.marcar_sucesso\\(' + Number(num) + '::smallint, \\$1\\)'), w.name);
+    assert.match(a.parameters.query, new RegExp('ml\\.marcar_sucesso\\(' + Number(num) + '::smallint, \\$1, \\$2\\)'), w.name);
+    assert.deepEqual(conferirSinal(w), [], w.name);
     const sub = w.nodes.some(n => n.type === 'n8n-nodes-base.executeWorkflowTrigger');
     const depois = ((w.connections['Anotar que rodou bem'] || {}).main || [[]])[0].map(c => c.node);
     assert.deepEqual(depois, sub ? ['Devolver o resultado'] : [], w.name);
@@ -142,5 +144,54 @@ caso('o conferir_n8n.mjs recusa o workflow novo sem o sinal (DEC-405)', () => {
   const r = spawnSync('node', ['scripts/conferir_n8n.mjs', '--pasta', d], { encoding: 'utf8' });
   fs.rmSync(d, { recursive: true });
   assert.match(r.stdout + r.stderr, /sem o "Anotar que rodou bem"/);
+});
+// O sinal pelo caminho (DEC-412): roda a expressão do sinal com um $ que diz quais nós rodaram nesta execução.
+const listaDoSinal = (w, rodaram) => {
+  const exp = no(w, 'Anotar que rodou bem').parameters.options.queryReplacement;
+  const [id, nos] = new Function('$execution', '$', 'return ' + exp.slice(3, -2))({ id: 'exec-1' }, n => {
+    if (!w.nodes.some(x => x.name === n)) throw new Error('nó que não existe: ' + n);
+    return { isExecuted: rodaram.includes(n) };
+  });
+  assert.equal(id, 'exec-1');
+  return JSON.parse(nos);
+};
+caso('o sinal leva só os nós que rodaram nesta execução, limpos como o 01 limpa o nó da falha (DEC-412)', () => {
+  // O 01 limpa o nó da falha com esta mesma regra: o nome da lista bate com o da falha.
+  assert.match(no(w01, 'Montar a falha').parameters.jsCode, /replace\(\/\[\^\\p\{L\}\\p\{N\} \.:\(\)_-\]\/gu, ''\)/);
+  for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) {
+    const w = JSON.parse(fs.readFileSync('n8n/' + f, 'utf8'));
+    if (!no(w, 'Anotar que rodou bem')) continue;
+    const antes = antesDoSinal(w);
+    assert.ok(antes.length > 0 && !antes.includes('Anotar que rodou bem'), w.name);
+    // Todo gatilho de onde se chega ao sinal está na lista; nenhum nó rodou, lista vazia.
+    for (const g of w.nodes.filter(ehGatilho)) if (antes.includes(g.name)) assert.deepEqual(listaDoSinal(w, [g.name]), [g.name.replace(/[^\p{L}\p{N} .:()_-]/gu, '').trim()], w.name);
+    assert.deepEqual(listaDoSinal(w, []), [], w.name);
+  }
+});
+caso('dois gatilhos (o 31): o caminho de um não leva os nós do outro', () => {
+  const w = ler('31 - Avisos - Resumo');
+  const de = g => { const r = new Set([g]); let mudou = true; while (mudou) { mudou = false; for (const [a, c] of Object.entries(w.connections)) if (r.has(a)) for (const o of c.main || []) for (const x of o || []) if (!r.has(x.node)) { r.add(x.node); mudou = true; } } return [...r]; };
+  const hora = de('De hora em hora'), dez = de('De 10 em 10 minutos');
+  const soDaHora = hora.filter(x => !dez.includes(x) && x !== 'Anotar que rodou bem');
+  assert.ok(soDaHora.length > 0, 'o 31 sem nó só do caminho de hora em hora');
+  const lista = listaDoSinal(w, dez);
+  for (const x of soDaHora) assert.ok(!lista.includes(x), 'o caminho de 10 minutos levou ' + x);
+});
+caso('o subworkflow (o 22) e o webhook (o 20): a lista é a dos nós que rodaram, o resto fica de fora', () => {
+  for (const nome of ['22 - Conversas - Enviar', '20 - Conversas - Receber mensagem']) {
+    const w = ler(nome);
+    const antes = antesDoSinal(w);
+    const metade = antes.filter((_, i) => i % 2 === 0);
+    assert.deepEqual(listaDoSinal(w, metade), metade.map(x => x.replace(/[^\p{L}\p{N} .:()_-]/gu, '').trim()), nome);
+  }
+});
+caso('o conferir_n8n.mjs recusa o sinal com a lista velha (DEC-412)', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sinal-'));
+  const w = JSON.parse(fs.readFileSync('n8n/92 - API - Consultar leads.json', 'utf8'));
+  no(w, 'Anotar que rodou bem').parameters.options.queryReplacement = '={{ [ $execution.id ] }}';
+  fs.writeFileSync(path.join(d, w.name + '.json'), JSON.stringify(w));
+  const r = spawnSync('node', ['scripts/conferir_n8n.mjs', '--pasta', d], { encoding: 'utf8' });
+  fs.rmSync(d, { recursive: true });
+  assert.match(r.stdout + r.stderr, /não leva a lista dos nós de antes dele/);
 });
 console.log(`As falhas e os comandos: ${n} casos certos.`);

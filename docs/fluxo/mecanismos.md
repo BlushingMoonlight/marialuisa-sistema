@@ -221,7 +221,7 @@ flowchart TD
 | 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito, com a variável vazia: o endereço entra quando o Jean puser na `ML_AGENDA_ICAL` (DEC-221); a faixa e as exceções pelo Projeto (o comando 55, DEC-202) |
 | 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila (o 21 e o 22, `sql/059`) | a lista na leitura | a nova 57 | feito |
 
-## 5. As falhas: resolvidas só quando o workflow roda bem de novo (DEC-405)
+## 5. As falhas: resolvidas só quando o caminho delas roda bem de novo (DEC-405, DEC-412)
 
 Decisão do Jean de 11/12/2026: o alarme de falha tem de funcionar direito. Antes (DEC-162), a falha que não se repetia
 há 6 horas era dada como resolvida, e um workflow diário que falhava todo dia mandava o "voltou a funcionar" toda
@@ -232,16 +232,20 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 
 1. **A falha** (como antes): o workflow falha, o n8n chama o 01, que grava em `ml.falhas` só o workflow, o nó e o tipo
    (`ml.registrar_falha`, DEC-039). A primeira vez é a falha nova, com um aviso ao Jean (pelo 30, que manda pelo
-   e-mail, DEC-300). A mesma falha aberta só soma em "vezes". A falha também **zera a conta de sucessos seguidos**
-   daquele workflow.
-2. **O sinal de sucesso** (novo): no fim de cada caminho de sucesso, o workflow passa pelo "Anotar que rodou bem"
-   (`ml.marcar_sucesso(NN, id da execução)`), que soma um sucesso seguido em `ml.estado_workflows` (chave
-   `rodou_bem`): um comando só, sem nada da conversa, e a mesma execução conta uma vez, mesmo que passe pelo sinal por
-   dois caminhos (os ids das 3 últimas ficam guardados). Quem falhou no meio nunca chega lá. Se o banco piscar no
-   sinal, o workflow segue sem falha e com o mesmo resultado: só a conta perde aquele sucesso. Quem é chamado por outro workflow devolve, depois do sinal, o
-   mesmo resultado de antes ("Devolver o resultado").
+   e-mail, DEC-300). A mesma falha aberta só soma em "vezes" e **zera a conta de sucessos seguidos dela** (a conta é
+   de cada falha, DEC-412: a de outro nó do mesmo workflow segue a sua).
+2. **O sinal de sucesso**: no fim de cada caminho de sucesso, o workflow passa pelo "Anotar que rodou bem"
+   (`ml.marcar_sucesso(NN, id da execução, nós)`), que leva **a lista dos nós que rodaram nessa execução** (DEC-412:
+   dos nós de onde se chega ao sinal, só os que rodaram, limpos como o 01 limpa o nó da falha). O banco soma um sucesso
+   seguido **só na falha aberta daquele workflow cujo nó está na lista**: um comando só, sem nada da conversa, e a mesma
+   execução conta uma vez para cada falha, mesmo que passe pelo sinal por dois caminhos (os ids das 3 últimas ficam na
+   falha). Quem falhou no meio nunca chega lá. Assim, o caminho diário que falha não ganha os sucessos do outro
+   gatilho, a ação quebrada de um webhook não ganha os das outras ações, e o pedaço quebrado de um subworkflow não
+   ganha os dos outros chamados. A falha sem nó (o erro antes de qualquer nó) conta pelo workflow, como antes. Se o
+   banco piscar no sinal, o workflow segue sem falha e com o mesmo resultado: só a conta perde aquele sucesso. Quem é
+   chamado por outro workflow devolve, depois do sinal, o mesmo resultado de antes ("Devolver o resultado").
 3. **De hora em hora, o 01** (`ml.vigiar_falhas_e_comandos`), para cada falha aberta:
-   - o mesmo workflow tem **3 sucessos seguidos depois da última falha, sem falha no meio** (como o "recovery
+   - a falha tem **3 sucessos seguidos do caminho dela depois da última vez que se repetiu** (como o "recovery
      threshold" do Sentry, contra a falha intermitente): fecha a falha e manda o "voltou a funcionar", uma vez;
    - a falha se repetiu depois do último aviso, que foi há 6 horas ou mais: "a falha continua", com quantas vezes;
    - nem uma coisa nem outra: fica aberta e calada. É o caso do workflow que nunca mais roda (desligado): sem lembrete
@@ -251,12 +255,15 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
    dá o "voltou".
 
 **Onde está o sinal:** em todos os workflows, menos nas exceções (a lista `SEM_SINAL` do `scripts/conferir_n8n.mjs`,
-que acusa todo workflow novo sem o sinal): o 01 (o próprio workflow de erro), o 18 (só as ferramentas do Projeto), o 30
+que acusa todo workflow novo sem o sinal, e o sinal com a lista dos nós velha; a lista é gerada pelo
+`node scripts/sinal_caminho.mjs --gravar`, e o `--listar` mostra os workflows com mais de um gatilho ou mais de um
+caminho até o sinal: 37 dos 55 em 11/12/2026): o 01 (o próprio workflow de erro), o 18 (só as ferramentas do Projeto), o 30
 (o passo 4), o 07 e o 08 (não usam o banco, trava 38) e o 84 (o painel só lê, trava 70). A falha delas, menos a do 30,
 fica aberta e calada até se repetir. As falhas abertas antes desta regra, de workflow que não existe mais ou com o nome
 fora do padrão, fecham em silêncio, uma vez, no `sql/185`.
 
-**Os cenários** (os testes `testes/banco/185_falha_resolve_com_sucesso.sql` e `testes/n8n/falhas.mjs`):
+**Os cenários** (os testes `testes/banco/185_falha_resolve_com_sucesso.sql`,
+`testes/banco/186_sucesso_pelo_caminho.sql` e `testes/n8n/falhas.mjs`):
 
 | Cenário | O que o Jean recebe |
 | --- | --- |
@@ -264,6 +271,9 @@ fora do padrão, fecham em silêncio, uma vez, no `sql/185`.
 | O que volta | O "voltou a funcionar" uma vez, na rodada do 01 depois do terceiro sucesso seguido; se falhar de novo, é uma falha nova |
 | O intermitente (falha, 2 sucessos, falha, 2 sucessos) | Só a falha nova e o "continua" quando se repete; o "voltou" só depois de 3 sucessos seguidos sem falha no meio |
 | O que nunca mais roda | Só a falha nova; depois, nada, e ela fica aberta |
+| Dois gatilhos (o 31): o de hora em hora falha, o de 10 minutos roda bem o dia todo | Só a falha nova e o "continua"; nunca o "voltou" pelo outro gatilho; o "voltou" só depois de 3 rodadas boas do caminho de hora em hora |
+| O subworkflow (o 22): a mídia falha, os chamados só de texto rodam bem | O texto não fecha a falha da mídia; só 3 envios de mídia seguidos, sem a falha no meio |
+| O webhook de muitas ações (o 20): o áudio quebrado, o texto bom | As duas falhas abertas, cada uma com a conta dela: a do texto fecha, a do áudio fica aberta |
 
 **Por que não a API de execuções do n8n:** todos os workflows dela têm `saveDataSuccessExecution: none` (as execuções
 de sucesso não ficam guardadas, ADR 0009), então a API não mostra o sucesso; e não há credencial da API do n8n dentro

@@ -4,8 +4,41 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-412**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-413**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-412 — O sucesso conta só para a falha cujo nó rodou na execução, e não pelo número do workflow
+
+11/12/2026. Pedido do orquestrador, do defeito que o revisor do trabalho igual na RXSync achou e que vale aqui. **Muda
+em parte a DEC-405** (a conta pelo número do workflow); o resto dela continua (os 3 sucessos seguidos, uma vez por
+execução, o sinal que nunca vira falha, as exceções). `sql/186`; trava 125. O fluxo: `docs/fluxo/mecanismos.md`, seção 5.
+
+- **O problema:** na DEC-405, o sucesso contava para qualquer falha aberta do workflow. Num workflow com mais de um
+  gatilho (o 31: de hora em hora e de 10 em 10 minutos), o caminho de hora em hora que falha todo dia ganhava 3
+  sucessos do outro gatilho e recebia o "voltou a funcionar" falso. O mesmo nos subworkflows chamados por vários
+  lugares (o 22, o 21, os 10 a 19) e nos webhooks de muitas ações (o 20, o 93, o 95).
+- **O levantamento** (`node scripts/sinal_caminho.mjs --listar`, em 11/12/2026): dos 55 workflows com o sinal, 37 têm
+  mais de um gatilho ou mais de um caminho até o "Anotar que rodou bem": 2 gatilhos no 10 a 16, 19, 22, 31, 50, 54, 60 e
+  73; mais de um caminho até o sinal no 00, 03 a 06, 09, 10, 20 a 24, 31, 40, 41, 61, 62, 75, 76, 78, 80, 82, 83, 85, 93 e
+  95. Como qualquer workflow pode ganhar outro caminho, a regra vale para todos.
+- **O certo:** o "Anotar que rodou bem" leva, além do id da execução, **a lista dos nós que rodaram nessa execução**
+  (`$('nó').isExecuted` de cada nó de onde se chega ao sinal, limpos como o 01 limpa o nó da falha). A
+  `ml.marcar_sucesso(NN, execução, nós)` soma um sucesso só na falha aberta do workflow **cujo nó está na lista**. O nó
+  da falha já era guardado pelo 01 (`ml.falhas.no`, `ml.registrar_falha`, desde o `sql/001`): nada novo a guardar.
+- **A conta passa a ser da falha** (`ml.falhas.sucessos_seguidos` e `sucessos_execucoes`, os ids das 3 últimas): a
+  falha que se repete zera a dela; a de outro nó do mesmo workflow segue a sua. A chave `rodou_bem` de
+  `ml.estado_workflows` deixa de ser usada (as linhas ficam). As falhas abertas no Merge começam do zero: precisam de 3
+  sucessos do caminho delas.
+- **A falha sem nó** (o erro antes de qualquer nó) conta pelo workflow, como antes: não há caminho com que comparar.
+- **O sinal antigo** (`ml.marcar_sucesso(NN, execução)`, sem os nós) fica, até a publicação trocar todos os
+  workflows, e conta só para a falha sem nó: nunca fecha a falha de um caminho sem saber se ele rodou.
+- **A lista é gerada** (`node scripts/sinal_caminho.mjs --gravar`; o 94 e o 96 pelo gerador deles): o
+  `conferir_n8n.mjs` acusa o sinal com a lista velha (um nó novo antes do sinal sem rodar o `--gravar`). O sinal segue
+  com o `onError: continueRegularOutput` e o `alwaysOutputData`; a lista ruim vale como vazia, sem quebrar o sinal.
+- Testes: `testes/banco/186_sucesso_pelo_caminho.sql` (o caminho de hora em hora que falha enquanto o de 10 minutos dá
+  certo nunca fecha; o subworkflow; o webhook com uma ação quebrada; a falha sem nó; o sinal antigo; a lista ruim), o
+  `185` e o `43` com a lista, e `testes/n8n/falhas.mjs` (a lista que a expressão monta, os dois gatilhos do 31, o 22, o
+  20 e o conferidor).
 
 ## DEC-411 — No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege
 
@@ -32,6 +65,9 @@ paralelo de 10 e 11/12/2026 acabaram).
 11/12/2026. Resposta do Jean à Q-152, passada pelo orquestrador. Dinheiro (verba, meta, troca de modelo), apagar dado (esquecer, tirar material, tirar dos "Números que ela não responde"), mensagem a mais de 5 pessoas (lote, "bora trabalhar", ligar o touch point que manda a muita gente), o recado a um contato, a troca do número e o desligar do `<marca>.saida`, do `geral.avisos_de_negocio` e do `*.aviso_ia` pedem o "pode"; o que só protege (desligar, pausar, parar tudo, segurar) e o resto do dia a dia saem direto, com a frase de confirmação. O grupo é do catálogo, nunca da IA. Seção 2.1 de [`docs/fluxo/conversa.md`](fluxo/conversa.md); trava 116.
 
 ## DEC-405 — A falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio
+
+**Mudou em parte pela DEC-412:** o sucesso conta só para a falha aberta cujo nó rodou na execução, e a conta é da
+falha, não do workflow.
 
 11/12/2026. Decisão do Jean de 11/12/2026 (o alarme de falha tem de funcionar direito), passada pelo orquestrador.
 **Substitui a parte do "resolvida" da DEC-162** (a falha que não se repetia há 6 horas era dada como resolvida); o

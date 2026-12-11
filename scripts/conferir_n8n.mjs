@@ -17,6 +17,7 @@
 //   os dois SET LOCAL do começo; nenhum BEGIN/COMMIT; nenhum $1, $2... (o arquivo roda pelo EXECUTE da ml.aplicar_sql).
 import fs from 'node:fs'; import path from 'node:path';
 import { perigos, regrasDoGit } from './regras_n8n.mjs';
+import { conferir as conferirSinal } from './sinal_caminho.mjs';
 import { MARCADOR, ehGatilhoComCaminho, caminhoFixo, chamadosDaPasta } from './n8n_api.mjs';
 // As credenciais conhecidas: o nome, o tipo e o id (DEC-079).
 const CREDENCIAIS = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8')).credenciais;
@@ -35,7 +36,8 @@ const CHAMADOS = fs.existsSync(PASTA) ? chamadosDaPasta(PASTA) : new Set();
 const FAIXAS = [[0, 9, 'Sistema'], [10, 19, 'Comandos'], [20, 29, 'Conversas'], [30, 39, 'Avisos'], [40, 49, 'Parecer'],
   [50, 59, 'Secretária'], [60, 69, 'CRM'], [70, 89, 'Empresa'], [90, 99, 'API']];
 // O sinal "rodou bem" (DEC-405, trava 125): todo workflow termina o caminho de sucesso no "Anotar que rodou bem", que
-// chama a ml.marcar_sucesso com o número dele e o id da execução; só 3 sucessos seguidos fecham uma falha aberta. Sem
+// chama a ml.marcar_sucesso com o número dele, o id da execução e os nós que rodaram (DEC-412); só 3 sucessos seguidos
+// do caminho da falha fecham a falha aberta. Sem
 // o sinal, a falha dele nunca fecha. As exceções, cada uma com o porquê:
 const SEM_SINAL = {
   '01': 'é o próprio workflow de erro: a falha dele não vai a ele mesmo (sem errorWorkflow) e nunca abre em ml.falhas',
@@ -68,9 +70,10 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
     const entra = Object.values(w.connections || {}).some(c => (c.main || []).some(o => (o || []).some(x => x.node === SINAL)));
     if (!sinal) erro(f, `sem o "${SINAL}" no fim do caminho de sucesso (DEC-405, trava 125); se ele não precisa, explique na SEM_SINAL do conferir_n8n.mjs`);
     else {
-      if (sinal.type !== 'n8n-nodes-base.postgres' || !new RegExp(`ml\\.marcar_sucesso\\(${Number(numTxt)}::smallint, \\$1\\)`).test(String((sinal.parameters || {}).query || '')))
-        erro(f, `o "${SINAL}" chama a ml.marcar_sucesso(${Number(numTxt)}::smallint, $1) pelo Postgres (DEC-405)`);
-      if (((sinal.parameters || {}).options || {}).queryReplacement !== '={{ [ $execution.id ] }}') erro(f, `o "${SINAL}" leva só o id da execução (DEC-405)`);
+      if (sinal.type !== 'n8n-nodes-base.postgres') erro(f, `o "${SINAL}" é um nó do Postgres (DEC-405)`);
+      // A consulta e a lista dos nós de antes dele, gerados pelo scripts/sinal_caminho.mjs (DEC-412): o sucesso conta só
+      // para a falha cujo nó rodou nessa execução.
+      for (const e of conferirSinal(w)) erro(f, e);
       if (sinal.executeOnce !== true) erro(f, `o "${SINAL}" roda uma vez por passagem (executeOnce, DEC-405)`);
       // A exceção explícita ao "não engolir erro": o sinal é só a anotação do sucesso, depois de o trabalho já ter sido
       // feito. Se o banco piscar nele, o workflow não pode virar falha (o 25 devolveria erro ao 22 com a mensagem já

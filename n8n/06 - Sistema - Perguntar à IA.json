@@ -1017,9 +1017,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(6::smallint, $1);",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(6::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify([\"Receber o pedido\",\"Ler a reserva\",\"Montar os pedidos\",\"Na reserva?\",\"Perguntar ao Claude\",\"Ver a resposta do Claude\",\"O Claude respondeu?\",\"Os créditos acabaram?\",\"Esperar (Claude)\",\"Ligar a reserva\",\"A reserva mudou?\",\"Avisar: a OpenAI assumiu\",\"Perguntar à OpenAI\",\"Ver a resposta da OpenAI\",\"A OpenAI respondeu?\",\"Tentar de novo?\",\"Esperar (OpenAI)\",\"Parar a IA\",\"A parada mudou?\",\"Avisar: a IA parou\",\"Devolver: a IA parou\",\"Somar o gasto\",\"Avisar: o Claude falhou\",\"Devolver a resposta\",\"Tentar o Claude de novo?\",\"Avisar hoje?\",\"Avisar o Jean hoje?\",\"Dentro da verba?\",\"Avisar o teto?\",\"Avisar: o teto de verba\",\"Devolver: o teto de verba\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120))) ] }}"
         }
       },
       "id": "98fa1dc4-5589-561f-92b0-b6d3e0d14897",

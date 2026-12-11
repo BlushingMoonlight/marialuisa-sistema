@@ -29,7 +29,7 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos()), 'avisou a falha calada sem sucesso';
   ASSERT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '12 - %' AND resolvida_em IS NULL), 'fechou pelo silêncio';
   -- Rodou bem 3 vezes seguidas depois da falha: voltou a funcionar, com o nó, e sai das abertas.
-  PERFORM ml.marcar_sucesso(12::smallint, 'exec-a'); PERFORM ml.marcar_sucesso(12::smallint, 'exec-b'); PERFORM ml.marcar_sucesso(12::smallint, 'exec-c');
+  PERFORM ml.marcar_sucesso(12::smallint, 'exec-a', '["Ler"]'); PERFORM ml.marcar_sucesso(12::smallint, 'exec-b', '["Ler"]'); PERFORM ml.marcar_sucesso(12::smallint, 'exec-c', '["Ler"]');
   ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND v.detalhe = '12 - Comandos - Pausar missão (Erro:500) no nó Ler') = 1, 'não avisou que voltou, com o nó';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '12 - %' AND resolvida_em IS NULL), 'continuou aberta';
   -- A mesma falha de novo abre uma nova (o 01 avisa como falha nova).
