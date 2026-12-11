@@ -15,63 +15,6 @@ Próximo número livre: **Q-158**.
 
 ## Em aberto
 
-### Q-157 — A aprovação do app do Claude no Projeto
-
-De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 2.3.
-
-Hoje, no Projeto, todo comando passa pelo `execute_workflow` com a aprovação do app a cada uso, até o que só liga um
-aviso. Tirar a aprovação das ordens diretas deixaria o Projeto mais leve, mas no Projeto o Claude lê texto de terceiro
-(a conversa, o CRM, as pesquisas), e é por isso que o ADR 0009 pede a aprovação.
-
-**Sugestão:** a aprovação a cada uso continua no Projeto; o "sempre permitir" fica só para o que apenas protege
-(desligar, pausar, parar tudo, segurar), como a "Segurar a conversa" (trava 104).
-
-### Q-156 — A pergunta ambígua na consulta livre
-
-De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 3.1, passo 7.
-
-"Quantos responderam este mês?" pode ser de uma marca ou de todas. Perguntar sempre deixa a conversa lenta; nunca perguntar pode dar um número que o Jean entende errado.
-
-**Sugestão:** ela pergunta só quando falta a marca ou o período; no resto, responde dizendo como entendeu ("contei como respondeu quem mandou ao menos uma mensagem depois da primeira minha").
-
-### Q-155 — Os limites da consulta livre
-
-De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 3.4.
-
-Os limites seguram o banco e o custo: tempo de cada consulta, linhas e tamanho do resultado, quantas por hora.
-
-**Sugestão:** 5 segundos, 200 linhas, 64 KB e 30 consultas por hora, com 2 tentativas por pergunta.
-
-### Q-154 — O nome das pessoas e das empresas na consulta livre
-
-De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 3.3.
-
-As visões deixam de fora o texto das conversas e o telefone inteiro. Falta decidir os nomes: o de pessoa física e o
-da empresa, que pode trazer instrução escondida e, no MEI, é o nome de uma pessoa. Com eles, a consulta responde
-"quem"; sem eles, só conta e agrupa.
-
-**Sugestão:** os dois fora da consulta livre; para saber quem é cada um, ela busca pela "Ler CRM", que já mostra a
-ficha no lugar dela.
-
-### Q-153 — O desfazer das ordens diretas
-
-De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 2.2, passo 7.
-
-A ordem direta sai sem o "pode", então precisa de um jeito fácil de voltar atrás. Desfazer é fazer o item contrário
-do catálogo, e ele vale com o grupo dele: desfazer o desligar de um touch point que manda mensagem a muita gente é
-ligá-lo, e tirar alguém dos "Números que ela não responde" pede o "pode".
-
-**Sugestão:** "desfaz" volta a última ordem direta, em até 24 horas, com o grupo do contrário (se ele pede o "pode", o
-desfazer também pede); a ordem com o "pode" não se desfaz assim (o que saiu, saiu).
-
-### Q-152 — O que pede o "pode" quando a Maria só conversa
-
-De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 2.1.
-
-Com a Maria só conversando, o dia a dia sai direto, e o "pode" fica para dinheiro, apagar dado e mensagem para muita gente. Falta o Jean confirmar a divisão de cada ordem.
-
-**Sugestão:** a tabela da seção 2.1: dinheiro (verba, meta, troca de modelo), apagar (esquecer, tirar material), mensagem a mais de 5 pessoas (lote, "bora trabalhar", ligar o touch point que manda a muita gente) e o recado a um contato pedem o "pode"; proteger (desligar, pausar, parar tudo) e o resto do dia a dia saem direto.
-
 ### Q-151 — Um jeito só de dar uma falha como resolvida, na Maria e na RXSync
 
 De: DEC-402 (a comparação dos alarmes com a RXSync); DEC-162; DEC-309.
@@ -253,6 +196,12 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-147 → DEC-338 (o contato só com e-mail aparece no CRM, junta com a ficha depois e o resumo vira HMAC; construção em 14/12)
 - Q-148 → DEC-331 (a chave dos eventos da AVX é revogada depois que a ficha passar pelo endereço novo e os contatos antigos forem entregues; a do conhecimento fica)
 - Q-149 → DEC-395 (a tabela dos PRs que esperavam o ok do Jean sai no `sql/179`; o valor `ok_do_jean` das ordens saiu depois, no `sql/181`, DEC-398)
+- Q-152 → DEC-404 (o que pede o "pode" quando a Maria só conversa: a tabela da seção 2.1 do `docs/fluxo/conversa.md`)
+- Q-153 → DEC-405 (o desfazer volta a última ordem direta, em até 24 horas, com o grupo do item contrário)
+- Q-154 → DEC-406 (a consulta livre mostra o nome da pessoa; o nome da empresa, o telefone inteiro e o texto ficam fora)
+- Q-155 → DEC-407 (os limites da consulta livre: 5 segundos, 200 linhas, 64 KB, 30 por hora)
+- Q-156 → DEC-408 (na consulta ambígua, pergunta só quando falta a marca ou o período)
+- Q-157 → DEC-409 (no Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege)
 
 ## Fontes
 

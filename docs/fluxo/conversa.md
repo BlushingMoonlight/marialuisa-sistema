@@ -3,9 +3,9 @@
 O fluxo de duas decisões do Jean de 11/12/2026 (a seção 6.2 do brainstorm do `saas-standards`; DEC-403): **a Maria só
 conversa** (o Jean fala do jeito dele, e ela entende qual touch point ou comando da lista fechada é) e **a consulta
 livre** (o Jean pergunta qualquer coisa sobre os dados dela, e ela responde em português). É o passo 1 do método: o
-fluxo antes do manual e do código. **Nada aqui está construído, e nada muda até o Jean aprovar este fluxo**; depois da
-aprovação, cada parte entra por PR, desligada, pela ordem da seção 6. Para quem vai construir as duas partes e para o
-revisor.
+fluxo antes do manual e do código. **O Jean aprovou este fluxo em 11/12/2026** e respondeu as questões dele (DEC-404 a
+DEC-409); nada está construído ainda: cada parte entra por PR, desligada, pela ordem da seção 6. Para quem vai
+construir as duas partes e para o revisor.
 
 ## 1. O que muda e o que não muda
 
@@ -55,8 +55,8 @@ no Merge, como os manuais), uma linha por ordem possível:
 | grupo | **direto** ou **com o "pode"** | direto |
 | o contrário | a ordem que desfaz | `rxsync.lead` desligar |
 
-O grupo é do catálogo, nunca da IA (trava 116). A proposta de cada grupo, pela regra "dinheiro, apagar dado e mensagem
-para muita gente" (Q-152):
+O grupo é do catálogo, nunca da IA (trava 116). O grupo de cada ordem, pela regra "dinheiro, apagar dado e mensagem
+para muita gente" (DEC-404):
 
 | Com o "pode" | Direto |
 | --- | --- |
@@ -126,17 +126,17 @@ Passo a passo:
 7. **Direto.** Faz, registra (a frase do Jean, o item, os campos, de onde veio e a hora) e confirma em frase normal,
    no jeito do Jean, sem o nome fixo: o que mudou, desde quando e como desfazer ("é só falar"). O "desfaz" volta a
    última ordem direta pelo item contrário do catálogo, **com o grupo do contrário**: se o contrário pede o "pode"
-   (ligar o que manda a muita gente, tirar dos "Números que ela não responde"), o desfazer também pede (Q-153).
+   (ligar o que manda a muita gente, tirar dos "Números que ela não responde"), o desfazer também pede (DEC-405).
 8. **Com o "pode".** Ela mostra, em frase normal, o que vai fazer e o alcance calculado pelo banco (quantas pessoas
    recebem, quanto custa, o que apaga) e espera o "pode", como hoje (trava 29, DEC-326). No Projeto, a aprovação do
-   app do Claude a cada uso continua em tudo, menos no que só protege (Q-157, seção 2.3).
+   app do Claude a cada uso continua em tudo, menos no que só protege (DEC-409, seção 2.3).
 9. **O limite.** No máximo 20 ordens diretas por hora; passou disso, a próxima espera o "pode", e ela avisa (trava 119).
 
 ### 2.3 Pelo Projeto e pelo WhatsApp
 
 - **WhatsApp.** O 17 já leva a frase à IA quando não há ordem esperando (DEC-318, DEC-326). Muda o que ele faz com a
   resposta: o item do grupo direto sai na hora, e só o do grupo do "pode" vira a ordem pendente.
-- **Projeto.** Hoje cada comando é um workflow com a aprovação a cada uso, e **continua assim** (Q-157): no Projeto,
+- **Projeto.** Hoje cada comando é um workflow com a aprovação a cada uso, e **continua assim** (DEC-409): no Projeto,
   o Claude lê texto de terceiro (a `ler_conversa`, o CRM, as pesquisas), e o ADR 0009 pede a aprovação por isso. Ela
   traduz do mesmo jeito, mas a aprovação do app segue em cada ordem. A única entrada em "sempre permitir" é a do que
   **só protege** (desligar, pausar, parar tudo, segurar; o n8n recusa nela qualquer outro item), como a "Segurar a
@@ -189,7 +189,7 @@ flowchart TD
    menos uma mensagem depois da primeira minha"). Resultado vazio é "nenhum", nunca um palpite. A consulta só aparece
    se o Jean pedir ("como você contou?").
 7. **Pergunta ambígua.** Quando faltar o que muda muito o número (a marca, o período), ela pergunta, como na Parte 1;
-   no resto, responde dizendo como entendeu (Q-156).
+   no resto, responde dizendo como entendeu (DEC-408).
 8. **O que ela não guarda.** Pergunta sobre o que não está nas visões ("quanto a clínica X fatura?") recebe "isso eu
    não guardo"; o que é da RXSync passa, no futuro, pela porta de leitura de cada empresa (a seção 6.1 do brainstorm),
    não por aqui.
@@ -202,14 +202,14 @@ Um esquema próprio, `consulta`, só com visões sobre o `ml`, cada coluna escol
 permitidas fica no git, e o `verificar.mjs` confere; trava 122). **Toda visão deixa de fora o contato esquecido e o
 apagado** (DEC-142): para a consulta, ele não existe.
 
-| Visão | O que responde | As colunas (proposta) |
+| Visão | O que responde | As colunas (os nomes exatos no PR que constrói) |
 | --- | --- | --- |
-| `consulta.contatos` | quantos, de onde, de que marca, quem respondeu, quem saiu | id, marca, papel, tipo, origem, estado, missão, **só o DDD**, criado em, respondeu (sim ou não), última resposta em, saiu (sim ou não), só robô (sim ou não) |
+| `consulta.contatos` | quantos e quem, de onde, de que marca, quem respondeu, quem saiu | id, **nome** (DEC-406), marca, papel, tipo, origem, estado, missão, **só o DDD**, criado em, respondeu (sim ou não), última resposta em, saiu (sim ou não), só robô (sim ou não) |
 | `consulta.mensagens` | quantas saíram, quando, de quem foi a iniciativa | id, contato, marca, direção, tipo, estado, criada em, enviada em, por iniciativa dela, é retorno |
 | `consulta.missoes` | as missões e o estado de cada uma | id, papel, marca, negócio, apelido, estado, permanente, criada em, encerrada em |
-| `consulta.funil` | o CRM em números: etapas, perdas, reuniões | id da relação, tipo, etapa, motivo da perda (a categoria), aberta, próximo passo em, reunião em, criada em, última resposta em |
-| `consulta.empresas` | quantas empresas (pessoa jurídica) o CRM tem e de que tipo | id, domínio do site, criada em (o nome fica fora: pode trazer instrução escondida e, no MEI, é o nome de uma pessoa; Q-154) |
-| `consulta.leads` | a pesquisa de leads da empresa de agentes | id, negócio, nicho, cidade, estado, origem, buscado em, usado em |
+| `consulta.funil` | o CRM em números e por pessoa: etapas, perdas, reuniões | id da relação, nome da pessoa (DEC-406), tipo, etapa, motivo da perda (a categoria), aberta, próximo passo em, reunião em, criada em, última resposta em |
+| `consulta.empresas` | quantas empresas (pessoa jurídica) o CRM tem e de que tipo | id, domínio do site, criada em (o nome fica fora: pode trazer instrução escondida e, no MEI, é o nome de uma pessoa) |
+| `consulta.leads` | a pesquisa de leads da empresa de agentes | id, **nome** (DEC-406), negócio, nicho, cidade, estado, origem, buscado em, usado em |
 | `consulta.leads_do_site` | o que voltou à Central da RXSync | marca, estado do lead, ocorrido em |
 | `consulta.frentes` · `consulta.lotes` | as frentes, as metas e os lotes | id, negócio, nicho, cidade, estado, freio, meta, criada em; o lote: tamanho, estado, aprovado em |
 | `consulta.gasto_ia` | quanto a IA gastou, por dia e por modelo | dia, modelo, tokens de entrada, de saída e de cache, custo |
@@ -222,15 +222,16 @@ apagado** (DEC-142): para a consulta, ele não existe.
   dele, marcado como de terceiro.
 - **Os telefones inteiros** (só o DDD, à parte), os HMACs, o identificador do WhatsApp, o e-mail, o CNPJ e o
   identificador externo dos negócios.
-- **O nome de pessoa física e o nome da empresa** (Q-154): o da empresa pode trazer instrução escondida e, no MEI,
-  é o nome de uma pessoa; para saber quem é, a `ler_crm`.
+- **O nome da empresa do CRM**: pode trazer instrução escondida e, no MEI, é o nome de uma pessoa; para a empresa, a
+  `ler_crm`. **O nome da pessoa entra** (o do contato, o do lead e o da pessoa do CRM; DEC-406), porque só o Jean vê a
+  resposta; ele é dado, nunca ordem (trava 124).
 - **O que é segredo ou só do sistema:** as chaves dos negócios, os códigos e as sessões do painel, as ordens pendentes,
   o registro técnico, o texto das falhas, os manuais (que se leem pela `ler_o_manual`).
 - **Os esquecidos e os apagados**, nem como linha.
 
 ### 3.4 Os limites
 
-| Limite | Valor (proposta, Q-155) | Onde vive |
+| Limite | Valor (DEC-407) | Onde vive |
 | --- | --- | --- |
 | Tempo de cada consulta | 5 segundos | o usuário `ml_consulta` no banco (`statement_timeout`) |
 | Espera por trava de tabela | 1 segundo | o usuário (`lock_timeout`) |
@@ -277,22 +278,22 @@ respondia precisava de um PR.
 
 ## 5. As travas novas
 
-As travas 115 a 124 (em [travas.md](../travas.md)), a construir depois de o Jean aprovar este fluxo:
+As travas 115 a 124 (em [travas.md](../travas.md)), a construir pela ordem da seção 6 (o fluxo aprovado, DEC-404 a DEC-409):
 
 | # | A regra |
 | --- | --- |
 | 115 | A tradução só escolhe do catálogo das ordens; o n8n recusa item fora dele e campo que não vale; o catálogo só muda por PR travado |
 | 116 | O grupo (direto ou com o "pode") vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são diretos, menos o desligar do `<marca>.saida`, do `geral.avisos_de_negocio` e do `*.aviso_ia`, que pedem o "pode"; o desfazer vale com o grupo do item contrário; nenhum item desfaz um opt-out |
 | 117 | Na dúvida, ela pergunta: mais de um item, campo faltando, negação, condição ou data, duas ordens juntas ou a correção; nada roda até a resposta, que vale só para aquela pergunta, por 15 minutos |
-| 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de contato nunca são traduzidos para ordem. Limite conhecido no Projeto: o n8n não sabe se o texto veio do Jean, de um contato lido pela `ler_conversa` ou de um texto colado; ali quem segura é a aprovação do app a cada uso (Q-157) |
+| 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de contato nunca são traduzidos para ordem. Limite conhecido no Projeto: o n8n não sabe se o texto veio do Jean, de um contato lido pela `ler_conversa` ou de um texto colado; ali quem segura é a aprovação do app a cada uso (DEC-409) |
 | 119 | Toda ordem direta é registrada (a frase, o item, os campos, a hora) e confirmada ao Jean com o jeito de desfazer; até 20 por hora, depois o "pode" |
 | 120 | O usuário `ml_consulta` só tem `SELECT` nas visões do esquema `consulta`: `REVOKE USAGE` nos esquemas `ml` e `public`, sem poder criar nada (nem tabela, nem função, nem temporária), as visões com `security_barrier`, transação só de leitura, o `statement_timeout` de 5 segundos com `SET LOCAL` na transação do n8n (além do padrão do usuário), 1 conexão. Limite conhecido: o `pg_catalog` (o texto das funções, `prosrc`) continua legível a qualquer usuário; a conferência (trava 123) recusa a consulta que o cita |
 | 121 | Os limites da consulta: 200 linhas, 64 KB, 30 por hora, 2 tentativas; o que passa é cortado e dito |
-| 122 | As visões nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ nem o esquecido e o apagado; as colunas permitidas ficam numa lista no git, que o `verificar.mjs` confere; coluna nova só por PR travado |
+| 122 | As visões nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ, nome de empresa nem o esquecido e o apagado; o nome da pessoa entra (DEC-406); as colunas permitidas ficam numa lista no git, que o `verificar.mjs` confere; coluna nova só por PR travado |
 | 123 | A consulta é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista |
 | 124 | O resultado da consulta é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo e a resposta só vai ao Jean; a consulta livre só existe no 17 e no 18, **nunca na IA das conversas (o 21)** nem em nenhum workflow que fala com contato |
 
-## 6. A ordem de construir (depois da aprovação)
+## 6. A ordem de construir
 
 1. A Parte 2 primeiro (só lê, menos risco): o `sql/` das visões e do `ml_consulta`, com o teste do banco que tenta
    gravar, ler tabela do `ml` e passar do tempo; a ferramenta "Consultar os dados" no 18 e no 17; desligada
@@ -301,23 +302,16 @@ As travas 115 a 124 (em [travas.md](../travas.md)), a construir depois de o Jean
    catálogo das ordens no git e a tradução no 17 (WhatsApp), com o grupo do "pode" igual ao de hoje (tudo com o
    "pode") até o Jean ligar o grupo direto (`geral.ordens_diretas`, desligado).
 3. A tradução no Projeto, com a aprovação a cada uso de sempre, e a entrada do que só protege em "sempre permitir"
-   (Q-157).
+   (DEC-409).
 
-## Questões abertas para o Jean
+## As decisões do Jean (11/12/2026)
 
-As mesmas de [`docs/questoes-abertas.md`](../questoes-abertas.md), cada uma com a sugestão.
-
-- **Q-152 — O que pede o "pode".** Sugestão: a tabela da seção 2.1 (dinheiro, apagar, mensagem a mais de 5 pessoas e o
-  recado a um contato pedem; proteger e o resto do dia a dia não).
-- **Q-153 — O desfazer.** Sugestão: "desfaz" volta a última ordem direta, em até 24 horas, pelo item contrário e com
-  o grupo dele (se o contrário pede o "pode", o desfazer também pede); a ordem com o "pode" não se desfaz assim (o que
-  saiu, saiu).
-- **Q-154 — O nome das pessoas e das empresas na consulta livre.** Sugestão: os dois fora (o da empresa pode trazer
-  instrução escondida e, no MEI, é o nome de uma pessoa); a consulta conta e agrupa, e quem é cada um ela busca pela
-  `ler_crm`.
-- **Q-155 — Os limites da consulta.** Sugestão: 5 segundos, 200 linhas, 64 KB, 30 por hora.
-- **Q-156 — A pergunta ambígua na consulta.** Sugestão: pergunta só quando falta a marca ou o período; no resto,
-  responde dizendo como entendeu.
-- **Q-157 — A aprovação do app do Claude no Projeto.** Sugestão: continua a cada uso; o "sempre permitir" fica só para
-  o que apenas protege (desligar, pausar, parar tudo, segurar), como a "Segurar a conversa" (trava 104), porque no
-  Projeto o Claude lê texto de terceiro (ADR 0009).
+- **DEC-404 — O que pede o "pode":** a tabela da seção 2.1.
+- **DEC-405 — O desfazer:** "desfaz" volta a última ordem direta, em até 24 horas, pelo item contrário e com
+  o grupo dele; a ordem com o "pode" não se desfaz assim.
+- **DEC-406 — O nome da pessoa na consulta livre:** entra (o do contato, o do lead e o da pessoa do CRM),
+  porque só o Jean vê; o nome da empresa, o telefone inteiro e o texto das conversas continuam fora.
+- **DEC-407 — Os limites:** 5 segundos, 200 linhas, 64 KB, 30 por hora, 2 tentativas.
+- **DEC-408 — A pergunta ambígua:** ela pergunta só quando falta a marca ou o período; no resto, responde
+  dizendo como entendeu.
+- **DEC-409 — A aprovação no Projeto:** continua a cada uso; o "sempre permitir" só no que apenas protege.

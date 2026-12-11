@@ -4,14 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-404**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-410**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
 
-## DEC-403 — A Maria só conversa e a consulta livre aos dados dela: o fluxo, à espera da aprovação do Jean
+## DEC-409 — No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege
+
+11/12/2026. Resposta do Jean à Q-157, passada pelo orquestrador. No Projeto, toda ordem continua com a aprovação do app do Claude a cada uso, porque ali o Claude lê texto de terceiro (ADR 0009). A única entrada em "sempre permitir" é a do que só protege (desligar, pausar, parar tudo, segurar), como a "Segurar a conversa" (trava 104); o n8n recusa nela qualquer outro item. Seção 2.3 de [`docs/fluxo/conversa.md`](fluxo/conversa.md); trava 118.
+
+## DEC-408 — Na consulta livre ambígua, ela pergunta só quando falta a marca ou o período
+
+11/12/2026. Resposta do Jean à Q-156, passada pelo orquestrador. Quando a pergunta não diz a marca ou o período, e isso muda o número, ela pergunta antes de consultar; no resto, responde dizendo como entendeu ("contei como respondeu quem mandou ao menos uma mensagem depois da primeira minha"). Seção 3.1 de [`docs/fluxo/conversa.md`](fluxo/conversa.md).
+
+## DEC-407 — Os limites da consulta livre
+
+11/12/2026. Resposta do Jean à Q-155, passada pelo orquestrador. 5 segundos por consulta, 1 segundo de espera por trava de tabela, 200 linhas, 64 KB, uma consulta por vez, 30 por hora e 2 tentativas por pergunta; o que passa é cortado e dito ao Jean. Seção 3.4 de [`docs/fluxo/conversa.md`](fluxo/conversa.md); travas 120 e 121.
+
+## DEC-406 — A consulta livre mostra o nome da pessoa
+
+11/12/2026. Resposta do Jean à Q-154, passada pelo orquestrador. A consulta livre pode mostrar o nome do contato, do lead e da pessoa do CRM, porque só o Jean vê a resposta; o nome é dado, nunca ordem (trava 124). O nome da empresa do CRM (que pode trazer instrução escondida e, no MEI, é o nome de uma pessoa), o telefone inteiro (só o DDD) e o texto das conversas continuam fora. **Muda a sugestão da Q-154**, que deixava o nome fora. Seções 3.2 e 3.3 de [`docs/fluxo/conversa.md`](fluxo/conversa.md); trava 122.
+
+## DEC-405 — O desfazer volta a última ordem direta, com o grupo do item contrário
+
+11/12/2026. Resposta do Jean à Q-153, passada pelo orquestrador. "Desfaz" volta a última ordem direta, em até 24 horas, pelo item contrário do catálogo e com o grupo dele: se o contrário pede o "pode" (ligar o que manda mensagem a muita gente, tirar alguém dos "Números que ela não responde"), o desfazer também pede. A ordem com o "pode" não se desfaz assim (o que saiu, saiu). Nenhum item desfaz um opt-out. Seções 2.1 e 2.2 de [`docs/fluxo/conversa.md`](fluxo/conversa.md); trava 116.
+
+## DEC-404 — O que pede o "pode" quando a Maria só conversa
+
+11/12/2026. Resposta do Jean à Q-152, passada pelo orquestrador. Dinheiro (verba, meta, troca de modelo), apagar dado (esquecer, tirar material, tirar dos "Números que ela não responde"), mensagem a mais de 5 pessoas (lote, "bora trabalhar", ligar o touch point que manda a muita gente), o recado a um contato, a troca do número e o desligar do `<marca>.saida`, do `geral.avisos_de_negocio` e do `*.aviso_ia` pedem o "pode"; o que só protege (desligar, pausar, parar tudo, segurar) e o resto do dia a dia saem direto, com a frase de confirmação. O grupo é do catálogo, nunca da IA. Seção 2.1 de [`docs/fluxo/conversa.md`](fluxo/conversa.md); trava 116.
+
+## DEC-403 — A Maria só conversa e a consulta livre aos dados dela: o fluxo
 
 11/12/2026. Decisões do Jean de 11/12/2026 (a seção 6.2 do brainstorm do `saas-standards`), passadas pelo orquestrador.
-Só o fluxo ([`docs/fluxo/conversa.md`](fluxo/conversa.md)); **nada é construído, e nada muda, até o Jean aprovar o
-fluxo** e responder as questões Q-152 a Q-157.
+O fluxo ([`docs/fluxo/conversa.md`](fluxo/conversa.md)), aprovado pelo Jean em 11/12/2026 com as respostas às
+questões Q-152 a Q-157 (DEC-404 a DEC-409); a construir, desligado, pela ordem da seção 6 dele.
 
 - **A Maria só conversa:** o Jean fala do jeito dele, e ela traduz para um item do catálogo das ordens (os touch points
   e a lista fechada do ADR 0009, nada fora dela); o dia a dia sai direto, com uma frase de confirmação e o jeito de

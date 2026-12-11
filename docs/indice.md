@@ -5,11 +5,17 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (379)
+## Decisões (385)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-403 | A Maria só conversa e a consulta livre aos dados dela: o fluxo, à espera da aprovação do Jean | — |
+| DEC-409 | No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege | trava 104; trava 118 |
+| DEC-408 | Na consulta livre ambígua, ela pergunta só quando falta a marca ou o período | — |
+| DEC-407 | Os limites da consulta livre | trava 120, 121 |
+| DEC-406 | A consulta livre mostra o nome da pessoa | trava 124; trava 122 |
+| DEC-405 | O desfazer volta a última ordem direta, com o grupo do item contrário | trava 116 |
+| DEC-404 | O que pede o "pode" quando a Maria só conversa | trava 116 |
+| DEC-403 | A Maria só conversa e a consulta livre aos dados dela: o fluxo | — |
 | DEC-402 | A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu | — |
 | DEC-401 | Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem | — |
 | DEC-400 | No chat do suporte, o que ela não sabe vai ao Jean antes de qualquer resposta | sql/183; trava 114; workflow 21; workflow 30; workflow 73 |
@@ -514,6 +520,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 119 | Toda ordem direta é registrada e confirmada ao Jean com o jeito de desfazer; até 20 por hora, depois o "pode" | banco, n8n |
 | 120 | O usuário `ml_consulta` só tem `SELECT` nas visões do esquema `consulta`: `REVOKE USAGE` nos esquemas `ml` e `public`, sem poder criar nada, as visões com (…) | banco |
 | 121 | Os limites da consulta livre: 200 linhas, 64 KB, 30 por hora, 2 tentativas; o que passa é cortado e dito ao Jean | n8n, banco |
-| 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ, nome de pessoa nem nome de empresa, nem o esquecido e o (…) | banco, Git |
+| 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ, nome de empresa nem o esquecido e o apagado; o nome da pessoa (…) | banco, Git |
 | 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco segura (…) | n8n |
 | 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e (…) | n8n, Projeto |
