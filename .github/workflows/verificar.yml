@@ -34,7 +34,3 @@ jobs:
           # O título vai por variável, nunca dentro do comando (o título é texto de quem abriu o PR).
           PR_TITULO: ${{ github.event.pull_request.title }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          # A rodada diária (DEC-299): o ramo e a descrição, também só por variável (texto de quem abriu o PR).
-          PR_RAMO: ${{ github.event.pull_request.head.ref }}
-          PR_CORPO: ${{ github.event.pull_request.body }}
-          PR_REPO_RAMO: ${{ github.event.pull_request.head.repo.full_name }}

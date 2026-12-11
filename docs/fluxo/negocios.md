@@ -271,7 +271,7 @@ flowchart TD
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
 | O programa de indicação do RXSync | 17c | `rxsync.indicacao` |
 | O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
-| As melhorias que ela pede e a rodada diária | 19 a 21 | `geral.melhorias` |
+| As melhorias que ela pede (a rodada diária saiu, DEC-382 e DEC-394) | 19 a 21 | `geral.melhorias` |
 
 ## 3. Os fluxos
 
@@ -860,7 +860,9 @@ leitura e a página entram com o painel, pelo fluxo de [`painel.md`](painel.md) 
 
 **Como ficou na DEC-382 (11/12/2026), decisão do Jean.** Ela só comenta: o que ela nota vira uma Issue (ou um
 comentário na Issue aberta do mesmo sinal), sem dado de terceiro. Nada entra sozinho no código: a rodada diária saiu, o
-85 não lê nem marca PR e não pergunta ok ao Jean, e o `verificar.mjs` barra o ramo `rodada/`. O orquestrador lê as
+85 não lê nem marca PR e não pergunta ok ao Jean, e o resto da rodada saiu de vez na DEC-394 (a tarefa agendada, o
+prompt, a lista de risco, a "Ler o ok do Jean" do 18, a ordem `ok_do_jean` do 17 e as funções do banco do ok de PR,
+`sql/178`; a tabela dos PRs saiu na DEC-395, `sql/179`). O orquestrador lê as
 Issues e põe o que valer no próximo prompt, com o PR de sempre.
 
 ```mermaid
@@ -871,7 +873,8 @@ flowchart TD
   D --> E[o que valer entra no próximo prompt e vira PR, com o revisor e o Merge do orquestrador]
 ```
 
-O que vem abaixo é o histórico da rodada (DEC-291, DEC-294, DEC-299), substituído pela DEC-382.
+O que vem abaixo é o histórico da rodada (DEC-291, DEC-294, DEC-299), substituído pela DEC-382; os arquivos, as
+ferramentas e as funções que ele cita saíram na DEC-394, e a tabela `ml.melhorias_prs`, na DEC-395.
 
 
 ```mermaid

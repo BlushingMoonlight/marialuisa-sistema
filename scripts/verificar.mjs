@@ -31,10 +31,6 @@
 //  9b. o índice das decisões e das travas (docs/indice.md, DEC-328) igual ao gerado pelo scripts/indice.mjs;
 //  10. o travado (DEC-204, trava 67): o PR que muda um caminho de scripts/travados.json diz "travado" no título (na
 //      Action, pelo PR_TITULO e pelo BASE_SHA; no computador, só um aviso);
-//  11. a rodada diária (DEC-299, trava 88): a lista scripts/rodada.json confere; o PR da rodada (ramo "rodada/") só
-//      mexe nas pastas permitidas e diz o risco, nunca menor que o da lista.
-//      O docs/rodada/prompt.md tem o "--- começo ---" e o "--- fim ---" uma vez cada, sozinhos na linha, nessa ordem
-//      (fora das citações entre crases do cabeçalho).
 //  12. para fora, a equipe (DEC-319, trava 101): o que vai a um contato da RXSync ou da AVX não cita o Jean. Nos manuais
 //      que falam com esses contatos (a lista MANUAIS_SEM_JEAN), nenhum exemplo de mensagem entre aspas com o Jean e
 //      nenhuma das frases de fora (FRASES_COM_JEAN); nas regras do 21 ("Montar o pedido" e a resposta fixa do horário),
@@ -396,59 +392,6 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
       console.log('Aviso: sem o BASE_SHA, o travado não foi conferido (a Action "Verificar" confere no PR).');
     }
   }
-}
-
-// ---------- 11. A rodada diária (DEC-299, trava 88) ----------
-// A lista da rodada confere sempre. No PR da rodada (o ramo começa com "rodada/", PR_RAMO na Action): nada fora das
-// pastas permitidas nem do que ela nunca toca, e a descrição diz o risco ("Risco: baixo" ou "Risco: alto"), nunca menor
-// que o da lista (na dúvida, alto). A descrição que se diz da rodada fora do ramo dela também é barrada.
-{
-  const { conferir, classificar, mudancas } = await import('./rodada.mjs');
-  for (const e of conferir()) erro('scripts/rodada.json', e);
-  const ramo = process.env.PR_RAMO || '';
-  const corpo = process.env.PR_CORPO || '';
-  const base = process.env.BASE_SHA || '';
-  const daRodada = ramo.startsWith('rodada/');
-  // A rodada diária saiu (DEC-382): nenhum PR de ramo "rodada/" entra; o que a Maria nota fica só nas Issues.
-  if (daRodada) erro('scripts/rodada.json', 'a rodada diária saiu (DEC-382): o ramo "rodada/" não abre mais PR');
-  if (!daRodada && /^\s*Rodada di[aá]ria\b/imu.test(corpo)) erro('scripts/rodada.json', 'a descrição se diz da rodada diária, mas o ramo não começa com "rodada/"');
-  // O PR de fork com o ramo "rodada/" nunca é da rodada (o repositório está público): ela só trabalha em ramo daqui.
-  const repoDoRamo = process.env.PR_REPO_RAMO || '';
-  const repoBase = process.env.GITHUB_REPOSITORY || '';
-  if (daRodada && repoDoRamo && repoBase && repoDoRamo !== repoBase) erro('scripts/rodada.json', `o ramo "rodada/" vem de outro repositório (${repoDoRamo}): a rodada só trabalha em ramo deste`);
-  if (daRodada) {
-    if (!/^[0-9a-f]{40}$/.test(base)) erro('scripts/rodada.json', 'o PR da rodada sem o BASE_SHA: o risco não foi conferido');
-    else {
-      const { arquivos, acrescentado, estado } = mudancas(base, RAIZ);
-      const c = classificar(arquivos, acrescentado, undefined, estado);
-      if (c.nunca.length) erro('scripts/rodada.json', `a rodada mexeu no que ela nunca toca: ${c.nunca.join(', ')} (trava 88)`);
-      if (c.fora.length) erro('scripts/rodada.json', `a rodada mexeu fora das pastas permitidas: ${c.fora.join(', ')} (trava 88)`);
-      const dito = (corpo.match(/^\s*\**Risco:?\**:?\s*(baixo|alto)\b/imu) || [])[1];
-      if (!dito) erro('scripts/rodada.json', 'a descrição do PR da rodada não diz "Risco: baixo" nem "Risco: alto"');
-      else if (dito.toLowerCase() === 'baixo' && c.risco !== 'baixo') erro('scripts/rodada.json', `a descrição diz baixo, e a lista diz ${c.risco}: ${c.motivos.join('; ')}`);
-    }
-  }
-}
-
-// O prompt da rodada: o texto que a tarefa agendada leva fica entre as duas marcas, uma vez cada, sozinhas na linha.
-{
-  const arq = 'docs/rodada/prompt.md';
-  const cam = path.join(RAIZ, arq);
-  if (fs.existsSync(cam)) {
-    const linhas = fs.readFileSync(cam, 'utf8').split('\n');
-    const pos = {};
-    for (const marca of ['--- começo ---', '--- fim ---']) {
-      const sozinhas = [], soltas = [];
-      linhas.forEach((l, i) => {
-        if (l.replace(/\r$/, '') === marca) sozinhas.push(i);
-        else if (l.replaceAll('`' + marca + '`', '').includes(marca)) soltas.push(i + 1);
-      });
-      if (sozinhas.length !== 1) erro(arq, `"${marca}" sozinho na linha aparece ${sozinhas.length} vez(es); deve aparecer uma`);
-      for (const n of soltas) erro(arq, `linha ${n}: "${marca}" fora de uma linha só dele`);
-      pos[marca] = sozinhas[0];
-    }
-    if (pos['--- começo ---'] !== undefined && pos['--- fim ---'] !== undefined && pos['--- começo ---'] > pos['--- fim ---']) erro(arq, 'o "--- fim ---" vem antes do "--- começo ---"');
-  } else erro(arq, 'o prompt da rodada diária sumiu');
 }
 
 // ---------- 12. Para fora, a equipe (DEC-319, trava 101) ----------

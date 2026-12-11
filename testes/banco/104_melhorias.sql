@@ -1,9 +1,8 @@
--- Teste: as melhorias que ela pede (sql/099; DEC-291; seção 3.13 de negocios.md; travas 29 e 86). Desligado, nada
+-- Teste: as melhorias que ela pede (sql/099, sql/178; DEC-291, DEC-394; seção 3.13 de negocios.md; trava 86). Desligado, nada
 -- abre, nada sai e o resumo não muda; ligado, a retida e a escalada que se repetem 3 vezes em 7 dias na marca abrem um
 -- pedido (o interessado quente e a marca de teste não), o técnico aberto há um dia ou com 3 avisos abre o dele, o texto
 -- da Issue segue o modelo fixo sem dado de terceiro, a volta do 85 guarda a Issue (também no registro técnico), o sinal
--- que cresce pede comentário e o que some fecha; o PR de risco alto vira a ordem que espera o "pode" (uma vez por dia,
--- nunca por cima de outra ordem do Jean), o "pode" grava o ok, e o resumo do dia leva as melhorias. Dados inventados.
+-- que cresce pede comentário e o que some fecha, e o resumo do dia leva as melhorias, sem PR (DEC-394). Dados inventados.
 BEGIN;
 DO $t$
 DECLARE r jsonb; o jsonb; m bigint; mt bigint; k bigint; kt bigint; reg bigint; mel bigint; n integer;
@@ -38,8 +37,6 @@ BEGIN
   ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'geral.melhorias'), 'o touch point';
   ASSERT ml.ver_melhorias(agora) = 0 AND NOT EXISTS (SELECT 1 FROM ml.melhorias), 'desligado abriu';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.melhorias_a_criar()), 'desligado criou';
-  ASSERT ml.pedir_ok_do_jean(500, 'Um PR inventado', agora)->>'motivo' = 'desligado', 'desligado pediu o ok';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE comando = 'ok_do_jean'), 'desligado criou a ordem';
 
   -- 3. Ligado (o teste o dá por construído): os três sinais abrem; a parte retida, o interessado quente e a marca de teste não.
   UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome = 'geral.melhorias';
@@ -89,31 +86,10 @@ BEGIN
   PERFORM ml.ver_melhorias(agora + interval '100 days');
   ASSERT NOT EXISTS (SELECT 1 FROM ml.melhorias WHERE id = mel), 'a fechada velha ficou';
 
-  -- 7. O ok do Jean (trava 29): o PR de risco alto vira a ordem que espera o "pode"; o "pode" grava o ok.
-  r := ml.pedir_ok_do_jean(500, 'Um PR inventado <com> marcação', agora);
-  ASSERT (r->>'ok')::boolean AND r->>'texto' LIKE 'Abri o PR 500 (Um PR inventado com marcação). É de risco alto%', 'o pedido: ' || r::text;
-  ASSERT ml.pedir_ok_do_jean(500, 'Um PR inventado', agora)->>'motivo' = 'ja_perguntou_hoje', 'perguntou duas vezes no dia';
-  o := ml.confirmar_ultima_ordem();
-  ASSERT (o->>'ok')::boolean AND o->>'comando' = 'ok_do_jean' AND o->'campos'->>'pr' = '500', 'a ordem: ' || o::text;
-  ASSERT (ml.dar_ok_do_jean(o->'campos')->>'ok')::boolean, 'o ok não gravou';
-  ASSERT ml.dar_ok_do_jean(o->'campos')->>'motivo' = 'ja_tem_ok', 'o ok valeu duas vezes';
-  ASSERT ml.dar_ok_do_jean('{"pr": "999"}')->>'motivo' = 'pr_invalido', 'o ok de um PR que não espera';
-  ASSERT ml.dar_ok_do_jean('{"pr": "1; drop"}')->>'motivo' = 'pr_invalido', 'o pr fora do formato';
-  ASSERT ml.pedir_ok_do_jean(500, 'Um PR inventado', agora + interval '1 day')->>'motivo' = 'ja_tem_ok', 'perguntou depois do ok';
-  ASSERT (SELECT array_agg(pr) = ARRAY[500] FROM ml.oks_a_marcar()), 'o ok a marcar';
-  ASSERT ml.ok_marcado(500), 'a etiqueta não marcou';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.oks_a_marcar()), 'o ok marcado continua a marcar';
-  -- Uma ordem do Jean esperando não é descartada pelo pedido: ela pergunta na próxima volta.
-  r := ml.criar_ordem_pendente('desligar_parar_tudo', '{}'::jsonb);
-  ASSERT ml.pedir_ok_do_jean(501, 'Outro PR inventado', agora)->>'motivo' = 'ordem_esperando', 'passou por cima da ordem do Jean';
-  ASSERT (SELECT count(*) = 1 FROM ml.ordens_pendentes WHERE comando = 'desligar_parar_tudo' AND usada_em IS NULL AND NOT descartada), 'a ordem do Jean sumiu';
-  ASSERT ml.pedir_ok_do_jean(0, 'x', agora)->>'motivo' = 'pr_invalido', 'o PR zero';
-
-  -- 8. O resumo do dia: com o geral.melhorias ligado, leva as melhorias; só números (as Issues de hoje saíram com a
-  --    limpeza dos 90 dias; o 501, que ela ainda não perguntou, já espera o Jean).
+  -- 8. O resumo do dia: com o geral.melhorias ligado, leva as melhorias; só números das Issues, sem PR (DEC-394; as
+  --    Issues de hoje saíram com a limpeza dos 90 dias).
   r := ml.melhorias_do_dia((agora AT TIME ZONE 'America/Sao_Paulo')::date);
-  ASSERT r->'pedi' = '[]'::jsonb AND (r->>'tecnicos')::int = 0 AND r->'esperam' = '[501]'::jsonb AND r->'liberados' = '[500]'::jsonb,
-    'as melhorias do dia: ' || r::text;
+  ASSERT r = '{"pedi": [], "tecnicos": 0}'::jsonb, 'as melhorias do dia: ' || r::text;
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'geral.resumo_dia';
   SELECT count(*) INTO n FROM ml.resumos_a_mandar(timestamp '2026-12-07 18:00' AT TIME ZONE 'America/Sao_Paulo') x
   WHERE x.tipo = 'resumo_dia' AND (x.detalhe::jsonb) ? 'melhorias';

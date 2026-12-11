@@ -914,23 +914,14 @@ antes dele. A Diretora gasta um pouco da verba.
 - **Onde conferir:** no Projeto, a "Ler estado" (a tabela de modelos e a última troca); o gasto do teste entra no
   diário.
 
-### 65. As melhorias no GitHub e o ok do Jean (DEC-291, DEC-294)
+### 65. As melhorias no GitHub, só como Issue (DEC-291, DEC-382, DEC-394)
 
-- **Antes:** "liga geral.melhorias" e "pode"; o orquestrador põe a etiqueta "espera o Jean" em três PRs de teste
-  abertos neste repositório.
-- **Deve acontecer, das 8h às 20h:** "Abri o PR N (o título). É de risco alto, então espera você. Posso seguir? Se
-  puder, responda pode em 15 minutos. Se responder não, ele fica parado de vez. Sem resposta, pergunto de novo
-  amanhã.", um PR por vez, o mais antigo. Fora desse horário, nada.
-- **Do seu WhatsApp, em até 15 minutos:** "não". **Deve acontecer:** "Tá, o PR N fica parado, e eu não pergunto mais
-  dele."; em até 1 hora, a etiqueta "não do Jean" no PR.
-- **Na próxima pergunta**, do outro PR: espere passar 15 minutos e responda "pode". **Deve acontecer:** "Passou o tempo
-  do ok ao PR, então não liberei. Pergunto de novo amanhã." No dia seguinte, ela pergunta de novo; responda "pode" a
-  tempo: a etiqueta "ok do Jean" no PR.
-- **O orquestrador fecha o terceiro PR logo depois da primeira pergunta**, antes de ela chegar nele. **Deve acontecer:** ela não pergunta dele, e ele
-  sai do resumo.
+- **Antes:** "liga geral.melhorias" e "pode".
+- **Deve acontecer:** às 7h, quando um sinal se repetiu (a mesma retida ou a mesma escalada 3 vezes em 7 dias, ou um
+  problema técnico aberto), o 85 cria a Issue "pedido da Maria" ou "registro técnico" (ou comenta na aberta), com
+  números e códigos, sem conversa. Nenhuma pergunta de ok de PR chega ao seu WhatsApp: o ok de PR saiu.
 - **No fim:** se não for usar ainda, "desliga geral.melhorias" e "pode".
-- **Onde conferir:** o seu WhatsApp; as etiquetas nos PRs; às 7h, as Issues "pedido da Maria" ou "registro técnico"
-  que o 85 criou, se houver sinal.
+- **Onde conferir:** as Issues deste repositório; no resumo do dia, a linha "Nas minhas melhorias", só com as Issues.
 
 ### 66. A primeira semana do "bora trabalhar", acompanhada (DEC-240, DEC-241, DEC-243, DEC-280)
 

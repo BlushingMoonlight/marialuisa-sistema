@@ -16,7 +16,7 @@ da API (seção 8); o arquivo padrão (seção 9); os PRs em ordem (seção 10);
 15) e as questões (seção 16). Cada parte tem um "Como o mercado faz", com a fonte.
 
 **Estado em 06/12/2026: o lado da Maria está concluído.** Todos os PRs deste repositório na seção 10 entraram, até o 21
-(a rodada diária, DEC-299, com a tarefa agendada criada pelo orquestrador em 06/12/2026) e o 22 (este fechamento). O
+(a rodada diária, DEC-299, com a tarefa agendada criada pelo orquestrador em 06/12/2026; saiu na DEC-382 e na DEC-394) e o 22 (este fechamento). O
 que não depende só da Maria fica com o orquestrador e com os outros repositórios: as linhas 1 (`saas-standards`), 9 a
 11, 13, 14, 16, 17c e 19. Um touch point continua a construir: o `rxsync.indicacao` (o PR 17c); o `jean.tudo` foi
 construído (DEC-308), e o `geral.trocar_numero` ficou construído e desligado, sem reserva (DEC-307). O detalhe do que
@@ -632,6 +632,8 @@ leitura só de totais, lida pelo usuário próprio do painel.
 detalhe fica onde se age (Google, SRE, "Monitoring Distributed Systems").
 
 ### 7.13 As melhorias que ela pede e a rodada diária do Claude Code (a última fase)
+
+**A rodada diária saiu** (DEC-382) e o que restava dela saiu na DEC-394: o que vem abaixo é o plano da época.
 
 ```mermaid
 flowchart TD

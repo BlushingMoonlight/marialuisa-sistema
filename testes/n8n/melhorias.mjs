@@ -1,7 +1,6 @@
-// Teste: as melhorias que ela pede (DEC-291, DEC-294; travas 29 e 86). O 85 leva ao GitHub só o que o banco escreveu,
-// pelos endereços fixos das Issues deste repositório; o "não" do Jean fica gravado; o ok que venceu tem texto próprio. O "pode" do Jean à ordem ok_do_jean vira o ok gravado
-// pelo banco (o 17, sem a etiqueta, que é do 85); o resumo do dia leva as melhorias numa linha, em primeira pessoa, só
-// com os números das Issues e dos PRs. Dados inventados.
+// Teste: as melhorias que ela pede (DEC-291, DEC-382, DEC-394; trava 86). O 85 leva ao GitHub só o que o banco escreveu,
+// pelos endereços fixos das Issues deste repositório; o resumo do dia leva as melhorias numa linha, em primeira pessoa,
+// só com os números das Issues; o ok de PR saiu do 17, do 18 e do 30 (DEC-394). Dados inventados.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/melhorias.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 import { perigos } from '../../scripts/regras_n8n.mjs';
@@ -15,31 +14,21 @@ let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)'), w30 = ler('30 - Avisos - Avisar o Jean');
 
-caso('o 17: o "pode" à ordem ok_do_jean vira o pedido com o número do PR, e nada mais', () => {
-  const r = rodar(no(w17, 'Preparar a ordem confirmada').parameters.jsCode, {}, { o: { ok: true, comando: 'ok_do_jean', campos: { pr: 151, extra: 'x' } } });
-  assert.equal(r.comando, 'ok_do_jean'); assert.deepEqual(JSON.parse(r.pedido), { pr: 151 });
-});
-caso('o 17: o ramo do ok vem depois do touch point, grava pelo banco e conta ao Jean', () => {
-  assert.deepEqual(liga(w17, 'É o touch point?', 1), ['É o ok do Jean?']);
-  assert.deepEqual(liga(w17, 'É o ok do Jean?'), ['Dar o ok do Jean']);
-  assert.match(no(w17, 'Dar o ok do Jean').parameters.query, /SELECT ml\.dar_ok_do_jean\(\$1::jsonb\) AS k;/);
-  assert.deepEqual(liga(w17, 'Dar o ok do Jean'), ['Contar o ok do Jean']);
-  assert.deepEqual(liga(w17, 'Contar o ok do Jean'), ['Tirar os sinais']);
-  const contar = k => rodar(no(w17, 'Contar o ok do Jean').parameters.jsCode, {}, { k }).texto;
-  assert.equal(contar({ ok: true, pr: 151 }), 'Anotei o seu ok ao PR 151. A rodada segue com ele.');
-  assert.equal(contar({ ok: false, pr: 151, motivo: 'ja_tem_ok' }), 'O PR 151 já tinha o seu ok.');
-  assert.equal(contar({ ok: false, pr: '1; drop', motivo: 'pr_invalido' }), 'Não achei esse PR esperando o seu ok.');
-  // Nenhuma chamada ao GitHub no 17: a etiqueta é do 85, com o token que só cria e comenta Issue e põe etiqueta.
+caso('o ok de PR saiu do 17, do 18 e do 30 (DEC-394)', () => {
+  for (const w of [w17, w30, ler('18 - Comandos - Leitura do Projeto')])
+    assert.doesNotMatch(JSON.stringify(w), /ok_do_jean|Ler o ok do Jean|ok ao PR|PR de risco alto/, w.name);
+  // Nenhuma chamada ao GitHub no 17.
   assert.doesNotMatch(JSON.stringify(w17), /api\.github\.com/);
 });
 caso('o 30: o resumo do dia leva as melhorias numa linha, em primeira pessoa', () => {
   const aviso = detalhe => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
     { 'Receber o aviso': mk({ evento: 'resumo_dia', missao_id: '', detalhe }) }, { nome: '' }).texto;
-  const t = aviso(JSON.stringify({ marcas: [], melhorias: { pedi: [12, 13], tecnicos: 1, esperam: [151], liberados: [150] } }));
-  assert.match(t, /^Nas minhas melhorias, pedi 2 melhorias \(as Issues 12 e 13\), anotei 1 problema técnico, você liberou o PR 150 e o PR 151 espera o seu ok\.\nO resto está no Projeto\.$/);
-  assert.match(aviso(JSON.stringify({ marcas: [], melhorias: { recusados: [149], esperam: [151] } })), /^Nas minhas melhorias, você não liberou o PR 149 e o PR 151 espera o seu ok\./);
+  const t = aviso(JSON.stringify({ marcas: [], melhorias: { pedi: [12, 13], tecnicos: 1 } }));
+  assert.match(t, /^Nas minhas melhorias, pedi 2 melhorias \(as Issues 12 e 13\) e anotei 1 problema técnico\.\nO resto está no Projeto\.$/);
+  // Os PRs não entram mais (DEC-382): a chave antiga é ignorada.
+  assert.equal(aviso(JSON.stringify({ marcas: [], melhorias: { esperam: [151], liberados: [150] } })), 'Hoje não teve nada novo.\nO resto está no Projeto.');
   // Sem nada, e sem a chave (o touch point desligado), a linha não aparece.
-  assert.equal(aviso(JSON.stringify({ marcas: [], melhorias: { pedi: [], tecnicos: 0, esperam: [], liberados: [] } })), 'Hoje não teve nada novo.\nO resto está no Projeto.');
+  assert.equal(aviso(JSON.stringify({ marcas: [], melhorias: { pedi: [], tecnicos: 0 } })), 'Hoje não teve nada novo.\nO resto está no Projeto.');
   assert.equal(aviso(JSON.stringify({ marcas: [] })), 'Hoje não teve nada novo.\nO resto está no Projeto.');
   // Mais de 5 Issues: a conta é de todas, e a lista mostra as 5 primeiras.
   assert.match(aviso(JSON.stringify({ marcas: [], melhorias: { pedi: [1, 2, 3, 4, 5, 6, 7] } })), /^Nas minhas melhorias, pedi 7 melhorias \(as Issues 1, 2, 3, 4 e 5\)\./);
@@ -80,20 +69,5 @@ caso('a regra: o GitHub e o token só no 85, só nas Issues deste repositório',
   // No 85, o token só vai ao GitHub: um nó com ele chamando outro endereço da lista é reprovado.
   const s = structuredClone(w85); no(s, 'Criar a Issue').parameters.url = 'https://serpapi.com/search';
   assert.ok(perigos(s).some(p => /manda o token das melhorias a outro endereço/.test(p)));
-});
-caso('o 17: o "não" ao ok de um PR fica gravado e é dito; o ok que venceu diz que pergunta amanhã', () => {
-  const recusa = o => (new Function('$', '$input', no(w17, 'Contar a recusa').parameters.jsCode)(() => nada, mk({ o }))[0] || { json: {} }).json.texto;
-  assert.equal(recusa({ ok: true, comando: 'ok_do_jean', pr: 151 }), 'Tá, o PR 151 fica parado, e eu não pergunto mais dele.');
-  assert.equal(recusa({ ok: true, comando: 'criar_missao' }), 'Tá, não faço.');
-  const pode = o => new Function('$', '$input', no(w17, 'Explicar o pode').parameters.jsCode)(n => n === 'Ler a ordem' ? mk({ forte: true }) : nada, mk({ o }))[0].json.texto;
-  assert.equal(pode({ ok: false, motivo: 'vencida', comando: 'ok_do_jean' }), 'Passou o tempo do ok ao PR, então não liberei. Pergunto de novo amanhã.');
-  assert.equal(pode({ ok: false, motivo: 'vencida', comando: 'criar_missao' }), 'Passou um tempo desde que você pediu, então não fiz. Me pede de novo?');
-  assert.equal(pode({ ok: false, motivo: 'vencida' }), 'Passou um tempo desde que você pediu, então não fiz. Me pede de novo?');
-});
-caso('o 30: a pergunta do ok ao Jean, com o número e o título do PR', () => {
-  const aviso = detalhe => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
-    { 'Receber o aviso': mk({ evento: 'ok_do_jean', missao_id: '', detalhe }) }, { nome: '' }).texto;
-  assert.equal(aviso('151 Afinar a conferência'), 'Abri o PR 151 (Afinar a conferência). É de risco alto, então espera você. Posso seguir? Se puder, responda pode em 15 minutos. Se responder não, ele fica parado de vez. Sem resposta, pergunto de novo amanhã.');
-  assert.match(aviso('x'), /^Abri um PR\. É de risco alto/);
 });
 console.log(`As melhorias: ${n} casos certos.`);

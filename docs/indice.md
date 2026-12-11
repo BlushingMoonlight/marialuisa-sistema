@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (369)
+## Decisões (371)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-395 | Sai a tabela dos PRs que esperavam o ok do Jean | sql/179 |
+| DEC-394 | Sai o que restava da rodada diária e do ok de PR | sql/178; trava 29, 88 |
 | DEC-393 | O CRM guarda o negócio que ligou a empresa à pessoa | sql/177; trava 111 |
 | DEC-392 | A ficha da AVX escuta primeiro; a reunião quando fizer sentido | workflow 21 |
 | DEC-391 | A frio, uma vez só: quem já recebeu nunca recebe outra | sql/176; trava 51 |
@@ -18,7 +20,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-385 | O "parar retornos" do Jean vira uma marca na relação | sql/170 |
 | DEC-384 | A reunião pelos 2 horários livres da agenda do Jean, nas entradas da AVX e da RXSync | trava 112 |
 | DEC-383 | O SQL e os manuais também tentam de novo no ConnectTimeout; Consuelo e Tuca no neutro | — |
-| DEC-382 | Os pedidos de melhoria da Maria: só comentário; a rodada diária de PR saiu | — |
+| DEC-382 | Os pedidos de melhoria da Maria: só comentário; a rodada diária de PR saiu (mudou em parte: DEC-394) | — |
 | DEC-381 | Saem as duas colunas do aviso de IA na tabela de mensagens (apaga dado) | sql/164 |
 | DEC-380 | A publicação no n8n tenta de novo sozinha quando a conexão nem abre | — |
 | DEC-379 | Nos avisos ao Jean, o artigo pelo primeiro nome | trava 98 |
@@ -96,10 +98,10 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-297 | As saídas da AVX e do RXSync prontas, e os avisos das clínicas como o RXSync manda | — |
 | DEC-296 | O protótipo 5 aprovado e a página do painel de TV no `marialuisa-painel` | — |
 | DEC-295 | O painel de TV: o protótipo 5, com mais respiro, um 3D mais vivo e a sala de controle de bom gosto | trava 70 |
-| DEC-294 | O 85 leva as melhorias ao GitHub, e o "não" do Jean fica gravado (mudou em parte: DEC-382) | sql/100; workflow 85 |
+| DEC-294 | O 85 leva as melhorias ao GitHub, e o "não" do Jean fica gravado (mudou em parte: DEC-382, DEC-394) | sql/100; workflow 85 |
 | DEC-293 | O painel de TV: o protótipo 3 não aprovado; o protótipo 4 com ajustes finos na mesma linha | — |
 | DEC-292 | A Diretora propõe a meta de cada frente, depois de 4 semanas de dados de verdade | — |
-| DEC-291 | As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20) (mudou em parte: DEC-382) | sql/099; workflow 85 |
+| DEC-291 | As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20) (mudou em parte: DEC-382, DEC-394) | sql/099; workflow 85 |
 | DEC-290 | O nome e a data conferidos na saída (trava 80) | sql/098; trava 80 |
 | DEC-289 | A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada | sql/097 |
 | DEC-288 | O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente (mudou em parte: DEC-305) | — |

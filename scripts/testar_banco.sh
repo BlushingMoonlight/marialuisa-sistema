@@ -5,7 +5,7 @@
 # de novo) e roda os testes de testes/banco/: os de nome leitura_* como o ml_leitura, os que terminam em ml_painel.sql
 # como o ml_painel (o usuário do painel de TV, que o Jean cria no passo 1 do "Como ligar" de docs/fluxo/painel.md; o
 # CONNECT e os GRANTs vêm do sql/101), os outros como o ml_n8n.
-# No fim, roda a régua da rodada diária (testes/regua/regua.sql, DEC-299, trava 88). Com SO_REGUA=1 (a Action
+# No fim, roda a régua (testes/regua/regua.sql, DEC-299, trava 88). Com SO_REGUA=1 (a Action
 # "Régua", em todo PR), aplica os sql/ uma vez só e roda só a régua.
 # Uso: PGHOST=... PGPORT=... PGUSER=postgres bash scripts/testar_banco.sh   (apaga e recria o banco ml desse Postgres)
 set -euo pipefail
