@@ -131,6 +131,8 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND (r->>'na_fila')::int = 3, 'o lote do dia: ' || r::text;
   m := (r->>'missao_id')::bigint;
   ASSERT (SELECT da_empresa AND frente_id = f1 AND estado = 'em_andamento' AND papel = 'prospeccao' FROM ml.missoes WHERE id = m), 'a missão do lote';
+  -- O máximo de retornos de hoje (DEC-364, DEC-377): o briefing do lote diz 1.
+  ASSERT (SELECT retornos FROM ml.missoes WHERE id = m) = 1, 'o lote do dia com mais de 1 retorno';
   ASSERT (SELECT bool_and(l.liberado) FROM ml.lotes l WHERE l.missao_id = m), 'o lote da cerca esperou o "aprova"';
   ASSERT (SELECT count(*) FROM ml.mensagens x JOIN ml.contatos c ON c.id = x.contato_id WHERE c.missao_id = m AND x.estado = 'na_fila'
           AND x.texto LIKE 'Boa tarde!%') >= 3, 'a abertura aprovada não foi à fila';

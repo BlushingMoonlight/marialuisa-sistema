@@ -35,7 +35,7 @@ const aviso = d => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
 caso('o 30: o aviso diz quem respondeu e como pedir a conversa ou o recado, sem o texto da pessoa', () => {
   const a = aviso({ marca: 'AVX', nome: 'Morador', final: '0892', contato: 41 });
   assert.equal(a.assunto, 'Maria Luísa, Um contato respondeu');
-  assert.match(a.texto, /^AVX, Morador, final 0892 respondeu\. Eu sigo a conversa/);
+  assert.match(a.texto, /^Na AVX, Morador, do número terminado em 0892, respondeu agora\. Eu sigo a conversa/);
   assert.match(a.texto, /a conversa do contato 41/);
   assert.match(a.texto, /diga o recado e o contato 41\./);
   assert.doesNotMatch(a.texto, /:/);

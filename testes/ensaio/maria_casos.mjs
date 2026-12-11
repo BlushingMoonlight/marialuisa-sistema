@@ -363,9 +363,11 @@ export async function casos(c) {
     console.log('   (o aviso de lead: ' + JSON.stringify(j.map(t => String(t).slice(0, 300))) + ')');
     exigir(j.length === 1, 'o aviso de lead não chegou ao Jean: ' + JSON.stringify(ultimaParaJean(k2)));
     exigir(/RXSync/.test(j[0]), 'o aviso sem a marca: ' + j[0]);
-    exigir(/Bruna \(nome do contato, texto de terceiro\)/.test(j[0]), 'o aviso sem o nome marcado: ' + j[0]);
-    exigir(/final 0027/.test(j[0]), 'o aviso sem o final do número: ' + j[0]);
-    exigir(/"Quero contratar, como faço\?" \(texto da pessoa\)/.test(j[0]), 'o aviso sem a frase da pessoa: ' + j[0]);
+    exigir(/Bruna, /.test(j[0]), 'o aviso sem o nome: ' + j[0]);
+    // A pessoa nova é dita pelo final do número; a conhecida, pelo que já aconteceu (DEC-375).
+    exigir(/do número terminado em 0027|que conversou comigo|a quem escrevi|que eu já conhecia/.test(j[0]), 'o aviso sem o final nem o contexto: ' + j[0]);
+    exigir(!/texto de terceiro|texto da pessoa/.test(j[0]), 'o aviso com fórmula de sistema: ' + j[0]);
+    exigir(/Escreveu "Quero contratar, como faço\?"/.test(j[0]), 'o aviso sem a frase da pessoa: ' + j[0]);
     exigir(!/um contato/.test(j[0]), 'o aviso sem de quem é: ' + j[0]);
     exigir(!/(?<![\p{L}])(ele|ela)(?![\p{L}])/iu.test(j[0]), 'o aviso supôs o gênero: ' + j[0]);
     semFalha(k);
@@ -696,7 +698,7 @@ export async function casos(c) {
     semFalha(k);
   });
 
-  // 26. A prévia do teste de aceite (DEC-346, DEC-350): o lead do site anda sozinho do primeiro contato até o link do
+  // 26. A prévia do teste de aceite (DEC-346, DEC-350, DEC-365): o lead do site anda sozinho do primeiro contato até o link do
   // teste grátis, sem nenhuma mensagem do Jean. A pessoa pede a demonstração no site da RXSync; o 93 abre a vez na hora,
   // e a primeira mensagem é a dela; a pessoa responde, pergunta o preço e topa o teste; o link oficial sai na resposta.
   // O Jean só recebe o aviso do lead: nenhuma pergunta, nenhum "pode".
@@ -736,6 +738,9 @@ export async function casos(c) {
         FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id WHERE k.numero_hmac = $1`, [hmacDe(SITE)])));
     const kc = contatoDe(SITE);
     exigir(kc, 'o contato do site não existe');
+    // A permanente encerrada pelo "esquecer" do caso 10 reabriu para o lead, e ele entrou ativo (DEC-365).
+    exigir(m.sql(`SELECT mi.estado = 'em_andamento' AND mi.permanente AND k.ativo AS ok FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id WHERE k.id = $1`, [kc.id])[0].ok,
+      'o lead entrou numa missão parada ou inativo');
     // 2. A pessoa responde e pergunta como funciona: a resposta sai na hora.
     let antes = para(SITE).length;
     responder({ resposta: 'A assistente responde os pacientes no WhatsApp e marca na agenda. Dá para testar 7 dias grátis, sem cartão', estado: 'interessado' });

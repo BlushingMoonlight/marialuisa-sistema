@@ -343,6 +343,8 @@ marca; quem é novo entra nela com a origem `site` e a base legal (a caixa marca
 o pedido do titular, DEC-312); cada vez
 que a pessoa deixa o telefone fica em `ml.origens_do_contato`; o mesmo número numa conversa ativa de outra marca ganha
 o contato desta marca, que espera a outra acabar.
+A permanente nunca fica encerrada para um lead: se o "esquecer" do último contato a encerrou, o lead que chega
+reabre a missão e a vez dele sai (DEC-365); a pausada pelo Jean continua pausada.
 
 **O evento atrasado e o de quem já conversa (DEC-315, trava 97):** o 93 olha primeiro quando o evento aconteceu (o
 mais antigo entre o `ocorrido_em` e o recebimento) e se a pessoa já conversa com ela na marca.
