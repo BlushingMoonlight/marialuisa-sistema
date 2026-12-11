@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (374)
+## Decisões (375)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-399 | O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes | sql/188; sql/182 |
 | DEC-398 | Sai o valor `ok_do_jean` das ordens; a revisão do agente fica com o orquestrador | sql/181; trava 29 |
 | DEC-397 | O único papel da Maria nas indicações é o lembrete no check-in do 30º dia | — |
 | DEC-396 | O que a Maria fez com cada lead volta à Central da RXSync | sql/180; workflow 48; workflow 96 |
