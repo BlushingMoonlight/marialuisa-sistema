@@ -45,7 +45,7 @@ caso('o 75: a cada minuto, só lê os freios e avisa pelo 30, fora do MCP', () =
   assert.deepEqual(liga(w75, 'A cada minuto'), ['Ler os freios']);
   assert.match(no(w75, 'Ler os freios').parameters.query, /ml\.freios_a_avisar\(\)/);
   assert.deepEqual(liga(w75, 'Algum freio?'), ['Avisar o Jean (30)']);
-  assert.deepEqual(liga(w75, 'Algum freio?', 1), []);
+  assert.deepEqual(liga(w75, 'Algum freio?', 1), ['Anotar que rodou bem']);
   const av = no(w75, 'Avisar o Jean (30)').parameters;
   assert.equal(av.workflowId.value, 'nome:30 - Avisos - Avisar o Jean');
   assert.equal(av.workflowInputs.value.evento, "={{ 'freio' }}");

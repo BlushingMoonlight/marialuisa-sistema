@@ -26,7 +26,7 @@ caso('com o teto cortando: o aviso uma vez, e nada vai à IA', () => {
   assert.match(no(w06, 'Avisar: o teto de verba').parameters.workflowInputs.value.evento, /verba\.motivo/);
   const r = new Function('$input', no(w06, 'Devolver: o teto de verba').parameters.jsCode)(mk({}))[0].json;
   assert.deepEqual(r, { ok: false, motivo: 'teto_de_verba' });
-  assert.deepEqual(liga(w06, 'Devolver: o teto de verba'), []);
+  assert.deepEqual(liga(w06, 'Devolver: o teto de verba'), ['Anotar que rodou bem']);
 });
 caso('cada resposta da IA entra no diário, e a falha da gravação para o passo', () => {
   const s = no(w06, 'Somar o gasto');
@@ -49,7 +49,7 @@ caso('o 05 manda de novo as mensagens que esperam só com a verba livre', () => 
   const w = ler('05 - Sistema - Voltar à IA');
   assert.match(no(w, 'Ver a verba').parameters.query, /ml\.verba_livre_agora\(\)/);
   assert.deepEqual(liga(w, 'A verba está livre?', 0), ['Ler as que ficaram sem resposta']);
-  assert.deepEqual(liga(w, 'A verba está livre?', 1), []);
+  assert.deepEqual(liga(w, 'A verba está livre?', 1), ['Anotar que rodou bem']);
   // Com a reserva ligada e o Claude fora, a OpenAI responde: as que esperam pelo teto também voltam (a revisão do PR 3).
   assert.deepEqual(liga(w, 'A IA está parada?', 1), ['Ver a verba']);
   for (const [de, saida] of Object.entries(w.connections)) {

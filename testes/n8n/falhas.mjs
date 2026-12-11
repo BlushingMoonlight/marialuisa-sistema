@@ -2,7 +2,8 @@
 // (DEC-405; o 02 e o 23 anotam o sinal no fim) e os comandos demais
 // numa hora (DEC-163), um aviso por linha que o banco devolve; o 30 tem o texto de cada um.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/falhas.mjs
-import fs from 'node:fs'; import assert from 'node:assert/strict';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => w.nodes.find(x => x.name === nome);
 const mk = o => ({ first: () => ({ json: o }) });
@@ -70,15 +71,15 @@ caso('a falha do próprio 30 vai direto por e-mail, sem passar pelo 30 nem pelo 
   // Só o 01 sai do Avisar a falha? para o 30; a falha do 30 nunca chama o 30.
   assert.deepEqual(liga(w01, 'Avisar a falha?'), ['Avisar o Jean']);
 });
-caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por rodada (DEC-405, trava 125)', () => {
+caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por execução (DEC-405, trava 125)', () => {
   const sinal = (w, num) => {
     const a = no(w, 'Anotar que rodou bem');
     assert.ok(a, w.name + ' sem o sinal');
     assert.equal(a.type, 'n8n-nodes-base.postgres');
-    assert.match(a.parameters.query, new RegExp('ml\\.marcar_sucesso\\(' + num + '::smallint\\)'));
+    assert.match(a.parameters.query, new RegExp('ml\\.marcar_sucesso\\(' + num + '::smallint, \\$1\\)'));
+    assert.equal(a.parameters.options.queryReplacement, '={{ [ $execution.id ] }}');
     assert.equal(a.executeOnce, true);
     assert.ok(!a.onError, 'o sinal não pode engolir erro');
-    // Nada sai do sinal: ele é o fim.
     assert.ok(!w.connections['Anotar que rodou bem']);
   };
   const w02 = ler('02 - Sistema - Limpeza'), w23 = ler('23 - Conversas - Lembrar');
@@ -89,5 +90,39 @@ caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por roda
   assert.deepEqual(w23.connections['Tem quem lembrar?'].main.map(s => s.map(c => c.node)), [['Perguntar à IA (21)'], ['Anotar que rodou bem']]);
   assert.deepEqual(w23.connections['Perguntar à IA (21)'].main[0].map(c => c.node), ['Anotar que rodou bem']);
   assert.match(no(w01, 'Leia-me').parameters.content, /nunca pelo silêncio/);
+});
+caso('todo workflow tem o sinal, menos as exceções explicadas; quem é chamado devolve o mesmo resultado de antes', () => {
+  const EXCECOES = ['01', '07', '08', '18', '30', '84'];
+  let com = 0;
+  for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) {
+    const w = JSON.parse(fs.readFileSync('n8n/' + f, 'utf8'));
+    const num = w.name.slice(0, 2);
+    const a = no(w, 'Anotar que rodou bem');
+    if (EXCECOES.includes(num)) { assert.ok(!a, w.name + ' é exceção e tem o sinal'); continue; }
+    assert.ok(a, w.name + ' sem o sinal');
+    assert.match(a.parameters.query, new RegExp('ml\\.marcar_sucesso\\(' + Number(num) + '::smallint, \\$1\\)'), w.name);
+    const sub = w.nodes.some(n => n.type === 'n8n-nodes-base.executeWorkflowTrigger');
+    const depois = ((w.connections['Anotar que rodou bem'] || {}).main || [[]])[0].map(c => c.node);
+    assert.deepEqual(depois, sub ? ['Devolver o resultado'] : [], w.name);
+    com++;
+  }
+  assert.ok(com >= 50, 'poucos workflows com o sinal: ' + com);
+  // O "Devolver o resultado" do 06 devolve o que o último fim que rodou devolvia, e nada quando nenhum rodou.
+  const w06 = ler('06 - Sistema - Perguntar à IA');
+  const cod = no(w06, 'Devolver o resultado').parameters.jsCode;
+  const feitos = { 'Devolver a resposta': [{ json: { ok: true, texto: 'resposta inventada' } }] };
+  const $ = nome => ({ isExecuted: !!feitos[nome], all: () => feitos[nome] || [] });
+  assert.deepEqual(new Function('$', cod)($), [{ json: { ok: true, texto: 'resposta inventada' } }]);
+  assert.deepEqual(new Function('$', cod)(() => ({ isExecuted: false, all: () => [] })), []);
+});
+caso('o conferir_n8n.mjs recusa o workflow novo sem o sinal (DEC-405)', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sinal-'));
+  const w = JSON.parse(fs.readFileSync('n8n/92 - API - Consultar leads.json', 'utf8'));
+  w.nodes = w.nodes.filter(n => n.name !== 'Anotar que rodou bem');
+  for (const c of Object.values(w.connections)) for (const o of c.main || []) if (o) o.splice(0, o.length, ...o.filter(x => x.node !== 'Anotar que rodou bem'));
+  fs.writeFileSync(path.join(d, w.name + '.json'), JSON.stringify(w));
+  const r = spawnSync('node', ['scripts/conferir_n8n.mjs', '--pasta', d], { encoding: 'utf8' });
+  fs.rmSync(d, { recursive: true });
+  assert.match(r.stdout + r.stderr, /sem o "Anotar que rodou bem"/);
 });
 console.log(`As falhas e os comandos: ${n} casos certos.`);

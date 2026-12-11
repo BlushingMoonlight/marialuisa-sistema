@@ -1,5 +1,5 @@
--- Teste: a falha que continua avisa a cada 6 horas (DEC-162), a que voltou a funcionar só pelo "rodou bem" posterior à
--- última falha (DEC-405; os cenários completos no 185_falha_resolve_com_sucesso.sql), a do 30 nunca avisa, e mais de 20
+-- Teste: a falha que continua avisa a cada 6 horas (DEC-162), a que voltou a funcionar só por 3 "rodou bem" seguidos
+-- depois da última falha (DEC-405; os cenários completos no 185_falha_resolve_com_sucesso.sql), a do 30 nunca avisa, e mais de 20
 -- comandos numa hora avisam uma vez por hora (DEC-163). O aviso diz o último nó que falhou (DEC-234). Dados inventados.
 BEGIN;
 DO $t$
@@ -28,8 +28,8 @@ BEGIN
   UPDATE ml.falhas SET ultima_em = now() - interval '6 hours 1 minute', avisada_em = now() - interval '6 hours' WHERE workflow_nome LIKE '12 - %';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos()), 'avisou a falha calada sem sucesso';
   ASSERT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '12 - %' AND resolvida_em IS NULL), 'fechou pelo silêncio';
-  -- Rodou bem depois da falha: voltou a funcionar, com o nó, e sai das abertas.
-  PERFORM ml.marcar_sucesso(12::smallint);
+  -- Rodou bem 3 vezes seguidas depois da falha: voltou a funcionar, com o nó, e sai das abertas.
+  PERFORM ml.marcar_sucesso(12::smallint, 'exec-a'); PERFORM ml.marcar_sucesso(12::smallint, 'exec-b'); PERFORM ml.marcar_sucesso(12::smallint, 'exec-c');
   ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND v.detalhe = '12 - Comandos - Pausar missão (Erro:500) no nó Ler') = 1, 'não avisou que voltou, com o nó';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '12 - %' AND resolvida_em IS NULL), 'continuou aberta';
   -- A mesma falha de novo abre uma nova (o 01 avisa como falha nova).

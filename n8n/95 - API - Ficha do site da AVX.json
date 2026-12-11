@@ -368,7 +368,8 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {}
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "fdae3892-b799-58e8-9572-bfc4b8b7775c",
@@ -443,7 +444,8 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {}
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "b058ca69-a9df-569b-a596-7508ec177e11",
@@ -578,7 +580,8 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {}
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "faebe97f-9766-5e2c-a490-64e707ddc9e7",
@@ -595,7 +598,8 @@
         "options": {
           "responseCode": 400
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "6d26ee20-5a68-5afd-b7db-3687327a5396",
@@ -642,7 +646,8 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {}
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "c9277a3b-e194-5910-92d7-61f9beec99ab",
@@ -658,6 +663,31 @@
         "responseBody": "={{ JSON.stringify({ ok: false, mensagem: $json.mensagem }) }}",
         "options": {
           "responseCode": 429
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(95::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "4d554d52-6dfa-5567-86fe-0d6a31841725",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2900,
+        346
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
         }
       }
     }
@@ -913,6 +943,72 @@
         [
           {
             "node": "Parar com alerta (gravar e e-mail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recusar": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (desligado)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (limite)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (recebido)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (robô)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (só e-mail)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

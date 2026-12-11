@@ -134,7 +134,8 @@
         "options": {
           "waitForSubWorkflow": false
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "c77c2d9a-a8fe-430a-93a9-fcb292a71b75",
@@ -218,6 +219,31 @@
         "options": {
           "waitForSubWorkflow": true
         }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(41::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "48ca7196-13e6-5960-b581-dcb7e9f12299",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        900,
+        366
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
       }
     }
   ],
@@ -258,7 +284,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Ver as missões paradas": {
@@ -266,6 +298,28 @@
         [
           {
             "node": "Perguntar se encerro (30)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar o parecer (40)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar se encerro (30)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

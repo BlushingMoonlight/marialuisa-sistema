@@ -1781,6 +1781,43 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(21::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "f284e970-771b-54fb-8c56-5b13d67cf9e9",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2880,
+        -42
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar a correção\", \"Avisar a ficha\", \"Avisar a indicação\", \"Avisar a reserva\", \"Avisar o Jean\", \"Avisar o recado\", \"Guardar a foto\", \"Guardar para depois\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "id": "b3b479cb-acfd-59e4-903a-a8991c430fb4",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3100,
+        -42
+      ]
     }
   ],
   "connections": {
@@ -2000,7 +2037,13 @@
     },
     "Avisar a ficha": {
       "main": [
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Acabar o tom": {
@@ -2353,6 +2396,94 @@
         [
           {
             "node": "Avisar o Jean?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a correção": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a indicação": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a reserva": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o recado": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar a foto": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar para depois": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
             "type": "main",
             "index": 0
           }

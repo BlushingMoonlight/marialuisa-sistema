@@ -139,8 +139,33 @@
         1720,
         200
       ],
+      "alwaysOutputData": true,
       "parameters": {
         "jsCode": "// O erro e a desistência param com erro, e o 01 avisa (DEC-396): sem o código do lead.\nconst ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');\nconst antes = Number(($('Separar os leads').first() || { json: {} }).json.desistiu) || 0;\nfor (let k = 0; k < antes; k++) ruins.push('desistiu');\nif (ruins.length) throw new Error('O lead.atualizado para a RXSync não entregou ' + ruins.length + ' evento(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-396).');\nreturn [];"
+      }
+    },
+    {
+      "id": "3eab0e2a-d3d4-581f-a73c-141f6aa45a86",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1940,
+        200
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(96::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
       }
     }
   ],
@@ -194,6 +219,17 @@
         [
           {
             "node": "Conferir o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o resultado": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

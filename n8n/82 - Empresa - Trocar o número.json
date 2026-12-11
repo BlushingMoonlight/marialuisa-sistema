@@ -100,7 +100,8 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "0a0d962a-cc42-5cd2-83d9-0f7c2355955c",
@@ -134,6 +135,31 @@
       ],
       "parameters": {
         "jsCode": "// O que volta ao Projeto: o resultado do banco e, na troca aberta, o passo a passo do Jean (DEC-307). O número antigo\n// ainda no ar: desconectar e escanear o QR do novo; já fora do ar: escanear direto. Ela confere pelo número conectado\n// (o 04, de 5 em 5 minutos), em até 30 minutos.\nconst r = $input.first().json.r || {};\nif (r.ok !== true) return [{ json: r }];\nconst passos = r.antigo_conectado === true\n  ? 'Desconecte o número antigo na instância de sempre e escaneie o QR do número novo na mesma instância. Eu confiro que o número conectado mudou, em até 30 minutos, e sigo com o mesmo histórico.'\n  : 'O número antigo já está fora. Escaneie o QR do número novo na instância de sempre. Eu confiro que o número conectado mudou, em até 30 minutos, e sigo com o mesmo histórico.';\nreturn [{ json: { ...r, espera_min: 30, passos } }];\n"
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(82::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "9c76e57b-80a7-5ba3-8d66-a518a16e3e6b",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        290
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
       }
     }
   ],
@@ -183,6 +209,28 @@
         [
           {
             "node": "Montar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar a resposta": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver o número": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

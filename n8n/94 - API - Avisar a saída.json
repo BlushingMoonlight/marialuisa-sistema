@@ -77,7 +77,6 @@
       "name": "Avisar a RXSync",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "onError": "continueRegularOutput",
       "position": [
         1280,
         200
@@ -105,18 +104,19 @@
           "id": "Q2sD8W1mz44MKY4O",
           "name": "Saída para o RXSync (x-ml-chave)"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "2b05b978-f0e9-5279-ad42-0b16b556fa03",
       "name": "Gravar o resultado (RXSync)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
-      "executeOnce": true,
       "position": [
         1500,
         200
       ],
+      "executeOnce": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>'id')::bigint, (x->>'codigo')::integer) AS estado FROM jsonb_array_elements($1::jsonb) x;",
@@ -140,8 +140,33 @@
         1720,
         200
       ],
+      "alwaysOutputData": true,
       "parameters": {
         "jsCode": "// O erro definitivo e a desistência param com erro, e o 01 avisa (DEC-279): sem o código nem o HMAC da pessoa.\nconst ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');\nconst antes = Number(($('Separar os avisos (RXSync)').first() || { json: {} }).json.desistiu) || 0;\nfor (let k = 0; k < antes; k++) ruins.push('desistiu');\nif (ruins.length) throw new Error('A saída para a RXSync não entregou ' + ruins.length + ' aviso(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-279).');\nreturn [];"
+      }
+    },
+    {
+      "id": "b12d48ea-4116-5d6e-a2c9-320cb98808bc",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1940,
+        200
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(94::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
       }
     }
   ],
@@ -195,6 +220,17 @@
         [
           {
             "node": "Conferir o resultado (RXSync)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o resultado (RXSync)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

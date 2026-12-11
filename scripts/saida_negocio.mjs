@@ -42,6 +42,16 @@ export function conferirDestino(d) {
   return erros;
 }
 
+// O sinal de sucesso (DEC-405, trava 125): no fim do caminho, uma vez por execução.
+const SINAL = 'Anotar que rodou bem';
+const noSinal = (num, id, pos) => ({
+  id, name: SINAL, type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: pos, executeOnce: true,
+  parameters: { operation: 'executeQuery',
+    query: '-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o "voltou a funcionar".\nSELECT ml.marcar_sucesso(' + num + '::smallint, $1);',
+    options: { queryReplacement: '={{ [ $execution.id ] }}' } },
+  credentials: { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } },
+});
+
 export function montar(destinos) {
   if (!Array.isArray(destinos) || destinos.length === 0) return null;
   const marcas = destinos.map(d => d.marca);
@@ -104,6 +114,8 @@ export function montar(destinos) {
       credentials: { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } },
     }, {
       id: idDe(conferir), name: conferir, type: 'n8n-nodes-base.code', typeVersion: 2, position: [1720, y],
+      // Sem erro, segue com um item vazio até o sinal (DEC-405).
+      alwaysOutputData: true,
       parameters: { jsCode: [
         `// O erro definitivo e a desistência param com erro, e o 01 avisa (DEC-279): sem o código nem o HMAC da pessoa.`,
         `const ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');`,
@@ -118,7 +130,9 @@ export function montar(destinos) {
     conexoes[separar] = { main: [[{ node: avisar, type: 'main', index: 0 }]] };
     conexoes[avisar] = { main: [[{ node: gravar, type: 'main', index: 0 }]] };
     conexoes[gravar] = { main: [[{ node: conferir, type: 'main', index: 0 }]] };
+    conexoes[conferir] = { main: [[{ node: SINAL, type: 'main', index: 0 }]] };
   });
+  nos.push(noSinal(94, idDe(SINAL), [1940, 200]));
   return {
     name: NOME, active: true, nodes: nos, connections: conexoes,
     settings: { saveManualExecutions: false, saveDataErrorExecution: 'none', saveDataSuccessExecution: 'none',

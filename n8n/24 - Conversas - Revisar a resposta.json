@@ -810,6 +810,43 @@
       "parameters": {
         "jsCode": "// O que a revisão da reescrita decidiu é a resposta deste (passou com o texto novo, ou reteve). Se a chamada falhou,\n// nada sai.\nconst x = $input.first().json || {};\nif (x.ok === true && typeof x.resposta === 'string') return [{ json: { ok: true, resposta: x.resposta, tentativas: x.tentativas } }];\nreturn [{ json: { ok: false, motivos: Array.isArray(x.motivos) ? x.motivos : ['revisao_falhou'], avisar: x.avisar !== false } }];"
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(24::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "681d27cf-f413-5357-8011-613b9a441807",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3000,
+        233
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver o que voltou\", \"Devolver: passou\", \"Devolver: reteve\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "id": "3f239b42-ad44-59f4-b9a4-911bea39364f",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3220,
+        233
+      ]
     }
   ],
   "connections": {
@@ -1029,6 +1066,50 @@
         [
           {
             "node": "Devolver o que voltou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver o que voltou": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver: passou": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver: reteve": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
             "type": "main",
             "index": 0
           }

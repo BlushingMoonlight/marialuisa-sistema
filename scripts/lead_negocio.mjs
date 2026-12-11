@@ -27,6 +27,16 @@ const BANCO = { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa
 // O destino da RXSync na lista, ou nada.
 export const destinoRxsync = lista => (lista || []).find(d => d && d.marca === 'rxsync') || null;
 
+// O sinal de sucesso (DEC-405, trava 125): no fim do caminho, uma vez por execução.
+const SINAL = 'Anotar que rodou bem';
+const noSinal = (num, id, pos) => ({
+  id, name: SINAL, type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: pos, executeOnce: true,
+  parameters: { operation: 'executeQuery',
+    query: '-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o "voltou a funcionar".\nSELECT ml.marcar_sucesso(' + num + '::smallint, $1);',
+    options: { queryReplacement: '={{ [ $execution.id ] }}' } },
+  credentials: { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } },
+});
+
 export function montar(d) {
   if (!d) return null;
   const e = conferirDestino(d); if (e.length) throw new Error(e.join('; '));
@@ -84,6 +94,8 @@ export function montar(d) {
     credentials: BANCO,
   }, {
     id: idDe('Conferir o resultado'), name: 'Conferir o resultado', type: 'n8n-nodes-base.code', typeVersion: 2, position: [1720, 200],
+    // Sem erro, segue com um item vazio até o sinal (DEC-405).
+    alwaysOutputData: true,
     parameters: { jsCode: [
       `// O erro e a desistência param com erro, e o 01 avisa (DEC-396): sem o código do lead.`,
       `const ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');`,
@@ -92,13 +104,14 @@ export function montar(d) {
       `if (ruins.length) throw new Error('O lead.atualizado para a RXSync não entregou ' + ruins.length + ' evento(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-396).');`,
       `return [];`,
     ].join('\n') },
-  }];
+  }, noSinal(96, idDe(SINAL), [1940, 200])];
   const conexoes = {
     'A cada minuto': { main: [[{ node: 'Ler os leads', type: 'main', index: 0 }]] },
     'Ler os leads': { main: [[{ node: 'Separar os leads', type: 'main', index: 0 }]] },
     'Separar os leads': { main: [[{ node: 'Contar à RXSync', type: 'main', index: 0 }]] },
     'Contar à RXSync': { main: [[{ node: 'Gravar o resultado', type: 'main', index: 0 }]] },
     'Gravar o resultado': { main: [[{ node: 'Conferir o resultado', type: 'main', index: 0 }]] },
+    'Conferir o resultado': { main: [[{ node: SINAL, type: 'main', index: 0 }]] },
   };
   return {
     name: NOME, active: true, nodes: nos, connections: conexoes,

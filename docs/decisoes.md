@@ -40,21 +40,29 @@ resto da DEC-162 (o "continua" a cada 6 horas) e a DEC-402 continuam. O fluxo: `
 - **O problema:** um workflow diário que falha todo dia (o 02, o 23) recebia o "voltou a funcionar" toda manhã, 6 horas
   depois da falha, sem ter voltado; e a falha seguinte abria como nova, sem nunca chegar ao "continua".
 - **O certo, como nos monitores de rotina** (Sentry Crons, Healthchecks.io, Better Stack; as fontes no fluxo): a falha
-  aberta só fecha com um **sinal de sucesso do mesmo workflow, posterior à última falha**. O sinal é o nó "Anotar que
-  rodou bem" no fim do caminho (`ml.marcar_sucesso(NN)`, que grava só a hora em `ml.estado_workflows`, chave
-  `rodou_bem`), `sql/185`. O 01, de hora em hora, fecha a falha e manda o "voltou a funcionar" uma vez.
-- **A que continua** ganha o aviso a cada 6 horas só enquanto se repete; **a que não se repete e não tem sucesso** fica
-  aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim).
-- **A falha do próprio 30** (DEC-038, DEC-402) segue fora do "voltou": fecha em silêncio depois de 6 horas sem se
-  repetir, como antes, para a próxima voltar a mandar o e-mail da falha nova.
-- **Neste passo, o sinal está no 02 e no 23** (os diários do caso). No 23, o "Quem lembrar" segue com um item vazio
-  quando não há ninguém (o "sempre seguir"), para a rodada vazia também anotar. Os outros workflows ganham o sinal
-  depois (Pendências do PR); sem ele, a falha deles fica aberta até se repetir, e o "voltou" não sai.
+  aberta só fecha com **sinais de sucesso do mesmo workflow, depois da última falha**. O sinal é o nó "Anotar que rodou
+  bem" no fim de cada caminho de sucesso (`ml.marcar_sucesso(NN, id da execução)`, `sql/185`): um comando só, que soma
+  um sucesso seguido em `ml.estado_workflows` (chave `rodou_bem`), uma vez por execução, sem nada da conversa.
+- **Contra a falha intermitente: 3 sucessos seguidos, sem falha no meio**, como o "recovery threshold" do Sentry. A
+  falha zera a conta (`ml.registrar_falha`). O 01, de hora em hora, fecha a falha com 3 ou mais e manda o "voltou a
+  funcionar" uma vez.
+- **A que continua** ganha o aviso a cada 6 horas só enquanto se repete; **a que não se repete e não tem os 3
+  sucessos** fica aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim).
+- **Onde está o sinal:** em todos os workflows, no fim de cada caminho de sucesso (o nó do fim e, fora dos chamados por
+  outro, a saída que ficava sem nada, como o "não" de um "se"). O nó do fim, fora dos chamados por outro, segue mesmo
+  sem itens ("sempre seguir"), para o caminho vazio também anotar. Quem é chamado por outro workflow devolve o mesmo
+  resultado de antes (o "Devolver o resultado", depois do sinal). O 94 e o 96 ganham o sinal pelo gerador.
+- **As exceções** (a lista `SEM_SINAL` do `scripts/conferir_n8n.mjs`, que acusa todo workflow sem o sinal): o 01 (o
+  próprio workflow de erro), o 18 (só ferramentas do MCP), o 30 (fecha em silêncio depois de 6 horas, como antes,
+  DEC-038 e DEC-402), o 07 e o 08 (não usam o banco, trava 38) e o 84 (só o usuário do painel, que só lê, trava 70). A
+  falha das exceções fica aberta e calada até se repetir, menos a do 30.
 - **Por que não a API de execuções do n8n:** os workflows dela não guardam a execução de sucesso
   (`saveDataSuccessExecution: none`, ADR 0009), então a API não a mostra, e não há credencial da API do n8n dentro
   dele (a chave escreve em qualquer workflow, por fora do git).
-- Trava 125. Testes: `testes/banco/185_falha_resolve_com_sucesso.sql` (o diário que falha todo dia, o que volta e o que
-  nunca mais roda), `testes/banco/43_falhas_e_comandos.sql` e `testes/n8n/falhas.mjs`.
+- Trava 125. Testes: `testes/banco/185_falha_resolve_com_sucesso.sql` (o diário que falha todo dia, o que volta, o
+  intermitente que abre e fecha e o que nunca mais roda), `testes/banco/43_falhas_e_comandos.sql` e
+  `testes/n8n/falhas.mjs` (o sinal em todos, as exceções, o "Devolver o resultado" e o conferidor).
+
 ## DEC-404 — A Maria só conversa e a consulta livre aos dados dela: o fluxo
 
 11/12/2026. Decisões do Jean de 11/12/2026 (a seção 6.2 do brainstorm do `saas-standards`), passadas pelo orquestrador.

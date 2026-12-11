@@ -1,36 +1,67 @@
--- 185_falha_resolve_com_sucesso.sql — A falha só se resolve quando o mesmo workflow roda bem depois dela, nunca pelo silêncio.
---
--- O que é: a DEC-405 (trava 125), que substitui a parte do "resolvida" da DEC-162. Como nos monitores de rotina (Sentry
---   Crons, Healthchecks.io, Better Stack), a falha aberta só fecha com um sinal de sucesso do mesmo workflow posterior à
---   última falha; o silêncio não prova nada (um workflow diário que falha todo dia ficava "resolvido" toda manhã).
---   - ml.marcar_sucesso(workflow): o nó "Anotar que rodou bem", no fim do caminho de um workflow, anota a hora em
---     ml.estado_workflows (chave rodou_bem). Só a hora, nada de conversa.
---   - ml.vigiar_falhas_e_comandos(): de hora em hora, no 01. Fecha a falha aberta do workflow cujo "rodou bem" é
---     posterior à última falha, com o "voltou a funcionar" (uma vez, pelo UPDATE); a que continua se repetindo ganha o
---     aviso a cada 6 horas, como antes; a que não se repete e não tem sucesso fica aberta, sem aviso nenhum. A do próprio
---     30 continua sem aviso (DEC-038) e fecha em silêncio depois de 6 horas sem se repetir, como antes: a DEC-402 manda o
---     e-mail dela só na falha nova, e ela nunca dá o "voltou".
--- Quem usa: o 01 (de hora em hora) e os workflows com o nó "Anotar que rodou bem" (o 02 e o 23, neste PR).
+-- 185_falha_resolve_com_sucesso.sql — A falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio.
+-- O que é: a DEC-405 (trava 125), que substitui a parte do "resolvida" da DEC-162, como nos monitores de rotina (Sentry
+--   Crons, Healthchecks.io, Better Stack): o silêncio não prova nada.
+--   - ml.marcar_sucesso(workflow, execução): o "Anotar que rodou bem" no fim do caminho de sucesso soma um sucesso
+--     seguido (uma vez por execução) em ml.estado_workflows (chave rodou_bem). Nada de conversa.
+--   - ml.registrar_falha: como no sql/065, e zera os sucessos seguidos do workflow que falhou.
+--   - ml.vigiar_falhas_e_comandos(): fecha a falha com 3 sucessos seguidos, sem falha no meio (o recovery threshold do
+--     Sentry), com o "voltou" uma vez; o "continua" a cada 6 horas só enquanto se repete; sem sucesso, fica calada. A
+--     do 30 segue sem aviso e fecha em silêncio depois de 6 horas (DEC-038, DEC-402).
+-- Quem usa: o 01 e todos os workflows com o "Anotar que rodou bem" (as exceções no scripts/conferir_n8n.mjs).
 -- Pode rodar de novo: sim. CREATE OR REPLACE e nada mais.
--- Apaga dado: não.
--- Os limites têm 5 minutos de folga (5 h 55 min), como no sql/038.
+-- Apaga dado: não. Os limites têm 5 minutos de folga (5 h 55 min), como no sql/038.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
--- O sinal de sucesso: a hora em que a rodada do workflow chegou ao fim do caminho sem erro.
-CREATE OR REPLACE FUNCTION ml.marcar_sucesso(p_workflow smallint)
+-- O sinal de sucesso: a rodada do workflow chegou ao fim sem erro. Um comando só (o INSERT ... ON CONFLICT DO UPDATE de
+-- uma linha), sem nada da conversa: o valor é "quantos sucessos seguidos|o id da última execução", e a mesma execução
+-- (que pode passar pelo sinal por mais de um caminho) conta uma vez.
+CREATE OR REPLACE FUNCTION ml.marcar_sucesso(p_workflow smallint, p_execucao text)
 RETURNS void
 LANGUAGE sql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  INSERT INTO ml.estado_workflows (workflow, chave, valor, atualizado_em)
-  VALUES (p_workflow, 'rodou_bem', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI'), now())
-  ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = EXCLUDED.atualizado_em;
+  INSERT INTO ml.estado_workflows AS e (workflow, chave, valor, atualizado_em)
+  VALUES (p_workflow, 'rodou_bem', '1|' || left(COALESCE(p_execucao, ''), 40), now())
+  ON CONFLICT (workflow, chave) DO UPDATE SET
+    valor = CASE WHEN split_part(e.valor, '|', 2) = left(COALESCE(p_execucao, ''), 40) AND COALESCE(p_execucao, '') <> '' THEN e.valor
+                 ELSE least(COALESCE(NULLIF(substring(e.valor FROM '^([0-9]{1,6})'), '')::int, 0) + 1, 999)::text
+                      || '|' || left(COALESCE(p_execucao, ''), 40) END,
+    atualizado_em = now();
 $fn$;
-COMMENT ON FUNCTION ml.marcar_sucesso(smallint) IS 'O nó "Anotar que rodou bem" (DEC-405, trava 125): anota a hora da última rodada que chegou ao fim sem erro (ml.estado_workflows, chave rodou_bem). É o único sinal que fecha uma falha.';
-REVOKE ALL ON FUNCTION ml.marcar_sucesso(smallint) FROM PUBLIC;
+COMMENT ON FUNCTION ml.marcar_sucesso(smallint, text) IS 'O nó "Anotar que rodou bem" (DEC-405, trava 125): soma um sucesso seguido por execução (ml.estado_workflows, chave rodou_bem, "N|id da execução"). A falha zera a conta; 3 seguidos fecham a falha aberta.';
+REVOKE ALL ON FUNCTION ml.marcar_sucesso(smallint, text) FROM PUBLIC;
+
+-- A falha grava como antes (sql/065) e zera a conta dos sucessos seguidos daquele workflow (o número do começo do nome).
+CREATE OR REPLACE FUNCTION ml.registrar_falha(p_workflow_nome text, p_no text, p_tipo text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  v_nome text := left(COALESCE(NULLIF(trim(p_workflow_nome), ''), '(sem nome)'), 120);
+  v_no   text := left(COALESCE(trim(p_no), ''), 120);
+  v_tipo text := left(COALESCE(NULLIF(trim(p_tipo), ''), 'Erro'), 200);
+  v_id   bigint;
+  v_nova boolean;
+BEGIN
+  INSERT INTO ml.falhas (workflow_nome, no, tipo)
+  VALUES (v_nome, v_no, v_tipo)
+  ON CONFLICT (workflow_nome, tipo) WHERE resolvida_em IS NULL
+  DO UPDATE SET vezes = ml.falhas.vezes + 1, ultima_em = now(),
+                no = CASE WHEN EXCLUDED.no <> '' THEN EXCLUDED.no ELSE ml.falhas.no END
+  RETURNING id, (xmax = 0) INTO v_id, v_nova;
+  IF v_nome ~ '^[0-9]{2} - ' THEN
+    UPDATE ml.estado_workflows SET valor = '0|', atualizado_em = now()
+    WHERE workflow = substring(v_nome FROM 1 FOR 2)::smallint AND chave = 'rodou_bem';
+  END IF;
+  RETURN jsonb_build_object('id', v_id, 'nova', v_nova);
+END
+$fn$;
+COMMENT ON FUNCTION ml.registrar_falha(text, text, text) IS 'Workflow 01: grava a falha só com onde (o workflow e o último nó que falhou) e o tipo; diz se ela abriu agora (nova) (DEC-234); zera os sucessos seguidos do workflow (DEC-405).';
+REVOKE ALL ON FUNCTION ml.registrar_falha(text, text, text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.vigiar_falhas_e_comandos()
 RETURNS TABLE (evento text, detalhe text)
@@ -41,13 +72,15 @@ DECLARE
   f       record;
   v_qtos  integer;
 BEGIN
-  -- Voltou a funcionar só quando o mesmo workflow rodou bem depois da última falha (DEC-405). O número do workflow vem
-  -- do começo do nome ("NN - Área - Nome"). Uma vez só: a falha fecha no mesmo UPDATE.
+  -- Voltou a funcionar só quando o mesmo workflow rodou bem 3 vezes seguidas depois da última falha, sem falha no meio
+  -- (DEC-405, como o recovery threshold do Sentry). O número do workflow vem do começo do nome ("NN - Área - Nome").
+  -- Uma vez só: a falha fecha no mesmo UPDATE.
   FOR f IN UPDATE ml.falhas fa SET resolvida_em = now()
            FROM ml.estado_workflows e
            WHERE fa.resolvida_em IS NULL AND fa.workflow_nome ~ '^[0-9]{2} - '
              AND e.workflow = substring(fa.workflow_nome FROM 1 FOR 2)::smallint AND e.chave = 'rodou_bem'
              AND e.atualizado_em > fa.ultima_em
+             AND COALESCE(NULLIF(substring(e.valor FROM '^([0-9]{1,6})'), '')::int, 0) >= 3
            RETURNING fa.workflow_nome, fa.tipo, fa.no LOOP
     IF f.workflow_nome NOT LIKE '30 - %' THEN
       evento := 'falha_voltou';

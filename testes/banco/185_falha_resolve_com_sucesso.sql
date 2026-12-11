@@ -1,5 +1,6 @@
--- Teste: a falha só se resolve quando o mesmo workflow roda bem depois dela, nunca pelo silêncio (DEC-405, trava 125).
--- Os três cenários: o diário que falha todo dia, o que volta e o que nunca mais roda. Dados inventados.
+-- Teste: a falha só se resolve com 3 sucessos seguidos do mesmo workflow depois dela, sem falha no meio, nunca pelo
+-- silêncio (DEC-405, trava 125). Os cenários: o diário que falha todo dia, o que volta, o intermitente (abre e fecha) e
+-- o que nunca mais roda. Dados inventados.
 -- Dentro da transação o now() não anda: as horas de cada dia são escritas à mão, contadas para trás a partir de agora.
 BEGIN;
 DO $t$
@@ -25,29 +26,49 @@ BEGIN
   UPDATE ml.falhas SET avisada_em = now() - interval '23 hours' WHERE workflow_nome LIKE '02 - %';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.detalhe LIKE '02 - %'), 'dia 2: avisou sem repetir';
 
-  -- 2. O que volta: a rodada seguinte chega ao fim e anota que rodou bem; o "voltou" sai uma vez.
-  PERFORM ml.marcar_sucesso(2::smallint);
+  -- 2. O que volta: 3 rodadas seguidas chegam ao fim; o "voltou" sai uma vez, só na terceira.
+  PERFORM ml.marcar_sucesso(2::smallint, 'exec-1');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou'), 'fechou com 1 sucesso';
+  -- A mesma execução passando pelo sinal por dois caminhos conta uma vez.
+  PERFORM ml.marcar_sucesso(2::smallint, 'exec-1');
+  PERFORM ml.marcar_sucesso(2::smallint, 'exec-2');
+  ASSERT (SELECT valor FROM ml.estado_workflows WHERE workflow = 2 AND chave = 'rodou_bem') = '2|exec-2', 'contou a mesma execução duas vezes';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou'), 'fechou com 2 sucessos';
+  PERFORM ml.marcar_sucesso(2::smallint, 'exec-3');
   SELECT count(*) INTO n FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND v.detalhe = '02 - Sistema - Limpeza (Erro:500) no nó Limpar o diário';
   ASSERT n = 1, 'não avisou que voltou';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '02 - %' AND resolvida_em IS NULL), 'continuou aberta';
   -- Uma vez só: a rodada seguinte não repete.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.detalhe LIKE '02 - %'), 'avisou que voltou duas vezes';
-  -- O sucesso velho não fecha a falha nova: falhou depois do último "rodou bem", fica aberta.
-  UPDATE ml.estado_workflows SET atualizado_em = now() - interval '2 hours' WHERE workflow = 2 AND chave = 'rodou_bem';
+  -- O sucesso de outro workflow não fecha.
   ASSERT (ml.registrar_falha('02 - Sistema - Limpeza', 'Limpar o que venceu', 'Erro:500')->>'nova')::boolean, 'não abriu a nova';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou'), 'o sucesso antigo fechou a falha nova';
-  -- O sucesso de outro workflow também não fecha.
-  PERFORM ml.marcar_sucesso(23::smallint);
+  UPDATE ml.falhas SET ultima_em = now() - interval '1 hour' WHERE workflow_nome LIKE '02 - %' AND resolvida_em IS NULL;
+  PERFORM ml.marcar_sucesso(23::smallint, 'exec-a'); PERFORM ml.marcar_sucesso(23::smallint, 'exec-b'); PERFORM ml.marcar_sucesso(23::smallint, 'exec-c');
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou'), 'o sucesso de outro workflow fechou';
+  -- O sucesso anterior à falha não fecha: a falha zerou a conta.
+  ASSERT (SELECT valor FROM ml.estado_workflows WHERE workflow = 2 AND chave = 'rodou_bem') = '0|', 'a falha não zerou a conta';
 
-  -- 3. O que nunca mais roda (o 41, desligado depois da falha): fica aberta, sem lembrete sem fim e sem "voltou".
+  -- 3. O intermitente (abre e fecha): sucesso, sucesso, falha, sucesso, sucesso não fecha; o terceiro seguido fecha.
+  DELETE FROM ml.falhas WHERE workflow_nome LIKE '21 - %';
+  PERFORM ml.registrar_falha('21 - Conversas - Responder', 'Perguntar à IA (06)', 'NodeOperationError');
+  UPDATE ml.falhas SET ultima_em = now() - interval '3 hours', primeira_em = now() - interval '3 hours', avisada_em = now() - interval '3 hours' WHERE workflow_nome LIKE '21 - %';
+  PERFORM ml.marcar_sucesso(21::smallint, 'm-1'); PERFORM ml.marcar_sucesso(21::smallint, 'm-2');
+  PERFORM ml.registrar_falha('21 - Conversas - Responder', 'Perguntar à IA (06)', 'NodeOperationError');
+  UPDATE ml.falhas SET ultima_em = now() - interval '2 hours' WHERE workflow_nome LIKE '21 - %';
+  PERFORM ml.marcar_sucesso(21::smallint, 'm-3'); PERFORM ml.marcar_sucesso(21::smallint, 'm-4');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.detalhe LIKE '21 - %' AND v.evento = 'falha_voltou'), 'o intermitente fechou com 2 depois da falha';
+  ASSERT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '21 - %' AND resolvida_em IS NULL), 'o intermitente fechou';
+  PERFORM ml.marcar_sucesso(21::smallint, 'm-5');
+  ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.detalhe LIKE '21 - %' AND v.evento = 'falha_voltou') = 1, 'o intermitente não fechou com 3 seguidos';
+
+  -- 4. O que nunca mais roda (o 41, desligado depois da falha): fica aberta, sem lembrete sem fim e sem "voltou".
   PERFORM ml.registrar_falha('41 - Parecer - Vigiar prazos', 'Ler', 'Erro:500');
   UPDATE ml.falhas SET primeira_em = now() - interval '30 days', ultima_em = now() - interval '30 days', avisada_em = NULL WHERE workflow_nome LIKE '41 - %';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.detalhe LIKE '41 - %'), 'avisou o que nunca mais rodou';
   ASSERT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '41 - %' AND resolvida_em IS NULL), 'fechou o que nunca mais rodou';
 
-  -- O sinal guarda só a hora, nada de conversa.
-  ASSERT (SELECT valor ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$' FROM ml.estado_workflows WHERE workflow = 2 AND chave = 'rodou_bem'), 'o sinal guardou outra coisa';
+  -- O sinal guarda só a conta e o id da execução, nada de conversa.
+  ASSERT (SELECT bool_and(valor ~ '^[0-9]{1,3}\|[A-Za-z0-9-]{0,40}$') FROM ml.estado_workflows WHERE chave = 'rodou_bem'), 'o sinal guardou outra coisa';
 END
 $t$;
 ROLLBACK;

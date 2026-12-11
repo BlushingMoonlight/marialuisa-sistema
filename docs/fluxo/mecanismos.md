@@ -232,33 +232,36 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 
 1. **A falha** (como antes): o workflow falha, o n8n chama o 01, que grava em `ml.falhas` só o workflow, o nó e o tipo
    (`ml.registrar_falha`, DEC-039). A primeira vez é a falha nova, com um aviso ao Jean (pelo 30, que manda pelo
-   e-mail, DEC-300). A mesma falha aberta só soma em "vezes".
-2. **O sinal de sucesso** (novo): no fim do caminho, o workflow passa pelo "Anotar que rodou bem"
-   (`ml.marcar_sucesso(NN)`), que grava só a hora em `ml.estado_workflows` (chave `rodou_bem`). Quem falhou no meio
-   nunca chega lá. Neste passo, o sinal está no 02 (a limpeza da madrugada) e no 23 (o lembrar das 10h), os dois
-   diários do caso.
+   e-mail, DEC-300). A mesma falha aberta só soma em "vezes". A falha também **zera a conta de sucessos seguidos**
+   daquele workflow.
+2. **O sinal de sucesso** (novo): no fim de cada caminho de sucesso, o workflow passa pelo "Anotar que rodou bem"
+   (`ml.marcar_sucesso(NN, id da execução)`), que soma um sucesso seguido em `ml.estado_workflows` (chave
+   `rodou_bem`): um comando só, sem nada da conversa, e a mesma execução conta uma vez, mesmo que passe pelo sinal por
+   dois caminhos. Quem falhou no meio nunca chega lá. Quem é chamado por outro workflow devolve, depois do sinal, o
+   mesmo resultado de antes ("Devolver o resultado").
 3. **De hora em hora, o 01** (`ml.vigiar_falhas_e_comandos`), para cada falha aberta:
-   - o mesmo workflow tem o "rodou bem" **depois da última falha**: fecha a falha e manda o "voltou a funcionar", uma
-     vez (a falha fecha no mesmo passo);
+   - o mesmo workflow tem **3 sucessos seguidos depois da última falha, sem falha no meio** (como o "recovery
+     threshold" do Sentry, contra a falha intermitente): fecha a falha e manda o "voltou a funcionar", uma vez;
    - a falha se repetiu depois do último aviso, que foi há 6 horas ou mais: "a falha continua", com quantas vezes;
-   - nem uma coisa nem outra: fica aberta e calada. É o caso do workflow que nunca mais roda (desligado, ou sem o
-     sinal ainda): sem lembrete sem fim e sem "voltou".
+   - nem uma coisa nem outra: fica aberta e calada. É o caso do workflow que nunca mais roda (desligado): sem lembrete
+     sem fim e sem "voltou".
 4. **A falha do próprio 30** (DEC-038, DEC-402): continua sem aviso pelo 30 e com o e-mail direto do 01 na falha nova;
    fecha em silêncio depois de 6 horas sem se repetir, como antes, para a próxima voltar a mandar o e-mail. Ela nunca
    dá o "voltou".
 
-**Os três cenários** (os testes `testes/banco/185_falha_resolve_com_sucesso.sql` e `testes/n8n/falhas.mjs`):
+**Onde está o sinal:** em todos os workflows, menos nas exceções (a lista `SEM_SINAL` do `scripts/conferir_n8n.mjs`,
+que acusa todo workflow novo sem o sinal): o 01 (o próprio workflow de erro), o 18 (só as ferramentas do Projeto), o 30
+(o passo 4), o 07 e o 08 (não usam o banco, trava 38) e o 84 (o painel só lê, trava 70). A falha delas, menos a do 30,
+fica aberta e calada até se repetir.
+
+**Os cenários** (os testes `testes/banco/185_falha_resolve_com_sucesso.sql` e `testes/n8n/falhas.mjs`):
 
 | Cenário | O que o Jean recebe |
 | --- | --- |
 | O diário que falha todo dia (o 02 às 3h30) | A falha nova no primeiro dia; depois, a cada madrugada em que ela se repete, um "continua" (o último aviso foi há mais de 6 horas); nunca o "voltou" |
-| O que volta | O "voltou a funcionar" uma vez, na rodada do 01 depois da primeira rodada que chegou ao fim; se falhar de novo, é uma falha nova |
+| O que volta | O "voltou a funcionar" uma vez, na rodada do 01 depois do terceiro sucesso seguido; se falhar de novo, é uma falha nova |
+| O intermitente (falha, 2 sucessos, falha, 2 sucessos) | Só a falha nova e o "continua" quando se repete; o "voltou" só depois de 3 sucessos seguidos sem falha no meio |
 | O que nunca mais roda | Só a falha nova; depois, nada, e ela fica aberta |
-
-**O que fica de fora deste passo** (nas Pendências do PR): o sinal nos outros workflows. Sem o sinal, a falha deles
-fica aberta e calada até se repetir (aí, o "continua"), e o "voltou" não sai, o que é o certo: o silêncio não prova
-nada. Os workflows de cada mensagem (o 21, os webhooks) rodam muitas vezes por dia, e neles o sinal no fim do caminho
-fecharia a falha com a próxima mensagem que der certo.
 
 **Por que não a API de execuções do n8n:** todos os workflows dela têm `saveDataSuccessExecution: none` (as execuções
 de sucesso não ficam guardadas, ADR 0009), então a API não mostra o sucesso; e não há credencial da API do n8n dentro

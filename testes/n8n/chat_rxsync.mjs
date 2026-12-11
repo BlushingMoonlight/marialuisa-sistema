@@ -109,7 +109,7 @@ caso('o 93: a vez do chat depois dos eventos, pelo 21 no modo "retomada"', () =>
   assert.match(no(w93, 'Quais chats').parameters.query, /SELECT retomada_id, missao_id FROM ml\.chats_a_fazer\(5\);/);
   assert.deepEqual(no(w93, 'Quais chats').credentials, no(w93, 'Trabalhar os eventos').credentials);
   assert.deepEqual(w93.connections['Quais chats'].main, [[{ node: 'Tem chat?', type: 'main', index: 0 }]]);
-  assert.deepEqual(w93.connections['Tem chat?'].main, [[{ node: 'Responder o chat (21)', type: 'main', index: 0 }], []]);
+  assert.deepEqual(w93.connections['Tem chat?'].main, [[{ node: 'Responder o chat (21)', type: 'main', index: 0 }], [{ node: 'Anotar que rodou bem', type: 'main', index: 0 }]]);
   const tem = no(w93, 'Tem chat?').parameters.conditions.conditions[0].leftValue;
   assert.match(tem, /\/\^\[0-9\]\{1,18\}\$\/\.test\(String\(\$json\.retomada_id/);
   const r = no(w93, 'Responder o chat (21)').parameters;
