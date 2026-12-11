@@ -4,9 +4,8 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-370**. A DEC-348 e a 349, reservadas pelo orquestrador em 10/12/2026 para o PR do aviso
-de IA, ficaram sem uso; a 364 a 366 estão reservadas pelo orquestrador para outros PRs abertos ao mesmo tempo
-(11/12/2026).
+Próximo número livre: **DEC-370**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354, 359 a 362 e 364 a 366 estão
+reservados para as outras sessões (10/12/2026).
 
 ## DEC-369 — Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde
 
@@ -46,6 +45,7 @@ trava 42). No `sql/136`.
   R$ 199", "não feche por R$ 189") não vale como preço autorizado. A frase é cortada no ponto, na linha e na vírgula
   seguida de espaço: o "nunca por R$ 199, só por R$ 249" autoriza o 249.
 
+Próximo número livre: **DEC-364**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354 e 359 a 362 estão reservados para as outras sessões (10/12/2026).
 
 ## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
 
@@ -215,6 +215,9 @@ na hora). No `sql/134`, no 12, no 17, no 21 e no 30.
 - **O recado do Jean e a mensagem que ele soltou saem como ele mandou**, sem a conferência de venda e de saída; ficam
   só as conferências que protegem o terceiro.
 
+
+- **A conversa que andou (revisor do #204):** quando o contato escreve depois de uma resposta retida, a resposta nova a
+  substitui e o "pode" que esperava por ela sai; o soltar recusa a retida velha (`conversa_andou`), sem nada em dobro.
 
 ## DEC-345 — A Maria responde sozinha, pelo roteiro testado e pelo conhecimento
 
