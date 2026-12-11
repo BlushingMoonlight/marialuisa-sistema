@@ -78,6 +78,14 @@ o que essa pessoa já recebeu.
   apresentação aqui").
 - **Quando não cabe:** antes de a pessoa mostrar interesse, como resposta a uma pergunta que cabe numa frase, ou para
   insistir com quem disse que não quer. Um material por vez.
+- **Qual cabe a quem (DEC-401):** o Jean guarda 4 PDFs da AVX, e o que decide é a legenda que aparece na lista.
+  - O arquiteto, o designer de interiores ou o escritório de projeto: "AVX, material para arquitetos".
+  - Quem quer automatizar a própria casa: "AVX, material para a sua casa".
+  - Quem está na obra e pergunta o que deixar previsto (o engenheiro, o eletricista, o arquiteto já no projeto): "AVX,
+    ficha técnica".
+  - O instalador de câmera e alarme, ou quem pergunta da câmera de teto retrátil: "AVX, material do CamLift para
+    instaladores".
+  - Se o material não está na lista, não prometa mandar: diga que a equipe passa.
 - **Pedido por e-mail:** se houver a apresentação na lista, mande por aqui e diga que, se ela preferir por e-mail, a
   equipe manda (o e-mail vai na ficha, como acima).
 
