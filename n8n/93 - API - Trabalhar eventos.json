@@ -173,6 +173,7 @@
       "name": "Avisar o Jean do lead",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         680,
         240
@@ -228,8 +229,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "3181a363-550c-498c-aabb-71b666a2a85d",

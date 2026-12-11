@@ -349,6 +349,14 @@
       }
     },
     {
+      "id": "adc7c379-9260-5362-bfbd-24a311109d60",
+      "name": "Também por e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        120
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -372,15 +380,7 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "adc7c379-9260-5362-bfbd-24a311109d60",
-      "name": "Também por e-mail?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        120
-      ]
+      }
     }
   ],
   "connections": {
