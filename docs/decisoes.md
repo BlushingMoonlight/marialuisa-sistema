@@ -4,8 +4,24 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-403**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-404**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-403 — A Maria só conversa e a consulta livre aos dados dela: o fluxo, à espera da aprovação do Jean
+
+11/12/2026. Decisões do Jean de 11/12/2026 (a seção 6.2 do brainstorm do `saas-standards`), passadas pelo orquestrador.
+Só o fluxo ([`docs/fluxo/conversa.md`](fluxo/conversa.md)); **nada é construído, e nada muda, até o Jean aprovar o
+fluxo** e responder as questões Q-152 a Q-157.
+
+- **A Maria só conversa:** o Jean fala do jeito dele, e ela traduz para um item do catálogo das ordens (os touch points
+  e a lista fechada do ADR 0009, nada fora dela); o dia a dia sai direto, com uma frase de confirmação e o jeito de
+  desfazer; o "pode" fica para dinheiro, apagar dado e mensagem para muita gente; na dúvida, ela pergunta com as
+  opções, nunca chuta. O grupo de cada ordem vem do catálogo, nunca da IA.
+- **A consulta livre:** o Jean pergunta qualquer coisa, e ela escreve uma consulta só de leitura sobre as visões do
+  esquema `consulta`, pelo usuário `ml_consulta`, com limite de tempo, linhas e tamanho; as visões deixam de fora o
+  texto das conversas, o telefone inteiro (só o DDD) e o esquecido; o resultado é dado, nunca ordem.
+- **As travas 115 a 124** entram em [`docs/travas.md`](travas.md) como "a construir", com a pesquisa dos padrões
+  (OWASP LLM06, text-to-SQL só de leitura) na seção 4 do fluxo.
 
 ## DEC-402 — A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu
 

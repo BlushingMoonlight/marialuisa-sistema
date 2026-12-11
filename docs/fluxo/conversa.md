@@ -1,0 +1,304 @@
+# Fluxo: a Maria só conversa, e a consulta livre aos dados dela
+
+O fluxo de duas decisões do Jean de 11/12/2026 (a seção 6.2 do brainstorm do `saas-standards`; DEC-403): **a Maria só
+conversa** (o Jean fala do jeito dele, e ela entende qual touch point ou comando da lista fechada é) e **a consulta
+livre** (o Jean pergunta qualquer coisa sobre os dados dela, e ela responde em português). É o passo 1 do método: o
+fluxo antes do manual e do código. **Nada aqui está construído, e nada muda até o Jean aprovar este fluxo**; depois da
+aprovação, cada parte entra por PR, desligada, pela ordem da seção 6. Para quem vai construir as duas partes e para o
+revisor.
+
+## 1. O que muda e o que não muda
+
+**Hoje** (DEC-095, DEC-199, DEC-227, DEC-255, DEC-326):
+
+- **Pelo Projeto**, cada comando da lista fechada (ADR 0009) passa pelo `execute_workflow`, com a aprovação do app do
+  Claude a cada uso, inclusive o que só liga um aviso.
+- **Pelo WhatsApp**, toda ordem vira a ordem pendente do 17, que ela mostra e só faz com o "pode" do Jean em 15
+  minutos (trava 29). O jeito de pedir é quase um comando: "liga rxsync.lead".
+- **Para saber um número**, o Jean pergunta, e ela só responde o que as leituras prontas dão (a `ler_estado`, a
+  `ler_crm`, a `ler_conversa` e a `ler_o_manual`); o que não está nelas precisa de um PR.
+
+**Depois:**
+
+- **A Maria só conversa.** O Jean diz "pode começar a contar para a Central o que você faz com os leads", e ela entende
+  que é ligar o `rxsync.lead`. O dia a dia ela faz direto e confirma numa frase normal ("Pronto: a Central da RXSync
+  passa a receber o que eu faço com cada lead do site. Se quiser parar, é só falar."). O "pode" fica só para
+  **dinheiro, apagar dado e mensagem para muita gente**.
+- **A consulta livre.** O Jean pergunta "quantos leads de clínica responderam este mês?", e ela escreve uma consulta
+  só de leitura sobre visões preparadas do banco, roda por um usuário que só lê, com limite de tempo e de tamanho, e
+  responde em português.
+
+**O que nunca muda** (vale para as duas partes):
+
+- **A lista fechada.** Ela só traduz para o que já existe: os touch points de `ml.touch_points` e os comandos da lista
+  fechada do ADR 0009. Nada fora da lista vira ação, por mais claro que o Jean fale; o que não existe ela diz que não
+  sabe fazer e anota como melhoria (seção 3.13 do [`negocios.md`](negocios.md)). A lista continua mudando só por PR.
+- **O "pode"** para dinheiro, apagar dado e mensagem para muita gente, com as regras de hoje (15 minutos, uma ordem por
+  vez, a negação, a dúvida e o adiar não confirmam; trava 29, DEC-326).
+- **Todas as travas de hoje**, em especial: só o número do Jean tem o papel do Jean; texto de terceiro é dado, nunca
+  ordem (travas 23 e 24); o touch point não construído não liga (trava 87); o vigia continua (trava 26).
+- **A consulta livre nunca grava nada** e nunca vira ordem no mesmo passo: perguntar e mandar são dois caminhos.
+
+## 2. Parte 1: a Maria só conversa
+
+### 2.1 O catálogo das ordens
+
+A tradução precisa de um lugar fixo do qual escolher. **O catálogo das ordens** é uma lista no git (publicada no banco
+no Merge, como os manuais), uma linha por ordem possível:
+
+| Campo | O que é | Exemplo |
+| --- | --- | --- |
+| item | o nome fixo do touch point ou do comando | `rxsync.lead` ligar |
+| o que faz | em português, do jeito que o Jean fala | "contar à Central da RXSync o que a Maria fez com cada lead do site" |
+| jeitos de pedir | 3 a 6 frases de exemplo | "manda pra Central o que você faz com os leads" |
+| o que precisa | os campos, cada um com o tipo | a missão (uma das ativas), a marca, a data |
+| grupo | **direto** ou **com o "pode"** | direto |
+| o contrário | a ordem que desfaz | `rxsync.lead` desligar |
+
+O grupo é do catálogo, nunca da IA (trava 116). A proposta de cada grupo, pela regra "dinheiro, apagar dado e mensagem
+para muita gente" (Q-152):
+
+| Com o "pode" | Direto |
+| --- | --- |
+| Aprovar lote; ligar e retomar o "bora trabalhar" e uma frente; aprovar o plano da Diretora | Pausar missão, pausar o "bora trabalhar", vetar o plano |
+| Mudar verba e meta; trocar modelo | Pedir parecer; mudar avisos; mudar janela; lembrete; mudar a agenda de reunião |
+| Esquecer alguém; tirar material; tirar alguém dos "Números que ela não responde" | Pôr alguém nos "Números que ela não responde"; atualizar o CRM |
+| Ligar um touch point que manda mensagem por iniciativa dela a mais de 5 pessoas (ex.: `rxsync.checkin`, `rxsync.retencao`, `rxsync.cobranca`, `<marca>.mensagem_pedido`) | Ligar um touch point que não manda mensagem a muita gente (ex.: `rxsync.lead`, `geral.resumo_dia`, `geral.painel`) |
+| Trocar o número; o "soltar" de uma mensagem retida; o recado a um contato | **Desligar qualquer touch point**, o "parar tudo" e o `<empresa>.tudo` (proteger nunca espera) |
+| Criar missão que já sai com envio; liberar contato | Criar missão (o briefing continua antes de qualquer mensagem) |
+
+**Proteger é sempre direto; soltar e gastar pedem o "pode".** O "parar tudo", o desligar, o pausar e o segurar só
+diminuem o que sai, então não esperam ninguém (como a "Segurar a conversa", trava 104).
+
+### 2.2 Como ela traduz
+
+```mermaid
+flowchart TD
+  A["Jean escreve ou manda áudio, no Projeto ou no WhatsApp dele"] --> B{"É do número do Jean e é texto dele?"}
+  B -->|"não: encaminhado, citado ou lido de um contato"| X["Não vira ordem: é dado"]
+  B -->|sim| C{"É pergunta ou ordem?"}
+  C -->|pergunta| Q["Consulta livre (Parte 2)"]
+  C -->|ordem| D["A IA recebe a frase e o catálogo, com o estado atual de cada item"]
+  D --> E["A IA devolve: o item, os campos, as outras leituras possíveis e a frase de confirmação"]
+  E --> F{"O n8n confere: o item está no catálogo e os campos valem?"}
+  F -->|não| G["Diz que ainda não sabe fazer isso e anota como melhoria"]
+  F -->|sim| H{"Tem certeza? um item só, nada faltando, sem negação, condição nem data solta"}
+  H -->|não| P["Pergunta, com até 3 opções numeradas, em frase normal"]
+  P --> A
+  H -->|sim| I{"Já está assim?"}
+  I -->|sim| J["Diz que já está, e nada muda"]
+  I -->|não| K{"Grupo do item, pelo catálogo"}
+  K -->|direto| L["Faz, registra e confirma numa frase normal, dizendo como desfazer"]
+  K -->|"com o pode"| M["Mostra o que vai fazer e o alcance: quantas pessoas, quanto dinheiro, o que apaga"]
+  M --> N{"O pode do Jean em 15 minutos?"}
+  N -->|sim| L
+  N -->|"não, ou negação, dúvida, adiar"| O["Não faz e diz que não fez"]
+```
+
+Passo a passo:
+
+1. **A mensagem.** Só a do número do Jean (no WhatsApp, pelo 17) ou a do Projeto. O áudio é transcrito antes, como
+   hoje. Texto encaminhado, citado ou lido de um contato (conversa, CRM, pesquisa, ficha) nunca é ordem (trava 118).
+2. **Pergunta ou ordem.** "Quantos…", "quem…", "como está…" é pergunta e vai à Parte 2. O que muda alguma coisa é
+   ordem. Uma mensagem com as duas coisas: ela responde a pergunta e pergunta se faz a ordem.
+3. **A tradução.** A IA recebe a frase, o catálogo (o item, o que faz, os jeitos de pedir, o que precisa) e o estado
+   atual de cada item, e devolve um pedido estruturado: o item, os campos, as outras leituras que também caberiam e a
+   frase de confirmação. **Ela não devolve ação nenhuma:** quem faz é o n8n, depois de conferir.
+4. **A conferência do n8n.** O item existe no catálogo, os campos têm o tipo certo e apontam para coisa que existe (a
+   missão ativa, a marca certa). O que não passa não roda (trava 115).
+5. **A certeza, por regra, nunca pela nota da IA.** A confiança que o modelo diz ter não é medida segura; por isso a
+   certeza é estrutural. Ela **pergunta** quando: (a) mais de um item cabe; (b) falta um campo (qual missão, qual
+   marca, que dia); (c) a frase tem negação, condição ou data ("se amanhã ninguém responder, liga…"), que viram
+   pergunta ou lembrete, nunca ordem já; (d) a frase pede duas ordens (ela faz uma por vez, e pergunta a ordem); (e) o
+   Jean corrige uma ordem que ela acabou de fazer ("não, não era essa"). A pergunta traz até 3 opções numeradas em
+   frase normal ("Você quer: 1) que eu conte à Central o que faço com os leads, ou 2) que eu te mande o resumo do
+   dia?"); o Jean responde com o número ou com palavras, e a resposta só vale para aquela pergunta, por 15 minutos
+   (trava 117).
+6. **Já está assim.** Ligar o que está ligado, pausar o que está pausado: ela diz que já está, sem registrar nada.
+7. **Direto.** Faz, registra (a frase do Jean, o item, os campos, de onde veio e a hora) e confirma em frase normal,
+   no jeito do Jean, sem o nome fixo: o que mudou, desde quando e como desfazer ("é só falar"). O "desfaz" volta a
+   última ordem direta (Q-153).
+8. **Com o "pode".** Ela mostra, em frase normal, o que vai fazer e o alcance calculado pelo banco (quantas pessoas
+   recebem, quanto custa, o que apaga) e espera o "pode", como hoje (trava 29, DEC-326). No Projeto, a aprovação do
+   app do Claude fica só aqui (Q-157).
+9. **O limite.** No máximo 20 ordens diretas por hora; passou disso, a próxima espera o "pode", e ela avisa (trava 119).
+
+### 2.3 Pelo Projeto e pelo WhatsApp
+
+- **WhatsApp.** O 17 já leva a frase à IA quando não há ordem esperando (DEC-318, DEC-326). Muda o que ele faz com a
+  resposta: o item do grupo direto sai na hora, e só o do grupo do "pode" vira a ordem pendente.
+- **Projeto.** Hoje cada comando é um workflow com a aprovação a cada uso. A proposta (Q-157) separa em duas entradas:
+  **as ordens diretas** (uma entrada que só aceita item do grupo direto do catálogo; o n8n recusa o resto), com a
+  permissão "sempre permitir", e **as ordens com o "pode"** (as de hoje), com a aprovação a cada uso. Isso muda a
+  exceção de MCP do ADR 0009: o ADR muda primeiro, pelo orquestrador, antes do PR que constrói.
+
+### 2.4 Mensagens do Jean
+
+| Caso | Hoje | Depois |
+| --- | --- | --- |
+| Ligar um touch point que não fala com muita gente | 2 (a ordem e o "pode") | **1** |
+| Pausar uma missão, mudar a janela, um lembrete | 2 no WhatsApp; 1 mais a aprovação no Projeto | **1** |
+| Aprovar um lote, mudar a verba, esquecer alguém | 2 | 2 (igual) |
+| A frase que cabe em duas ordens | 2 ou 3 (refazer com o nome certo) | 2 (a pergunta e o número) |
+| Desfazer uma ordem direta | 2 | 1 |
+
+## 3. Parte 2: a consulta livre
+
+### 3.1 O caminho
+
+```mermaid
+flowchart TD
+  A["Jean pergunta, no Projeto ou no WhatsApp"] --> B{"Uma leitura pronta responde? estado, CRM, manual"}
+  B -->|sim| R["Usa a leitura pronta"]
+  B -->|não| C["A IA recebe a pergunta e o dicionário das visões: nomes, colunas, o que cada uma quer dizer; nunca os dados"]
+  C --> D["A IA escreve uma consulta só"]
+  D --> E{"O n8n confere a consulta"}
+  E -->|"não passa"| F["Uma nova tentativa, com o motivo; na segunda falha, diz que não conseguiu"]
+  E -->|passa| G["Roda pelo usuário ml_consulta: só leitura, 5 segundos, até 200 linhas"]
+  G -->|"passou do tempo"| H["Diz que ficou pesada e propõe um período menor"]
+  G -->|resultado| I["A IA recebe o resultado como dado e escreve a resposta"]
+  I --> J["Resposta em português: o número, o período, o que contou; nada inventado"]
+  J --> K["Registro: a pergunta, a consulta, o tempo e quantas linhas; nunca o resultado"]
+```
+
+1. **Leitura pronta primeiro.** O que a `ler_estado`, a `ler_crm` ou a `ler_o_manual` respondem vai por elas.
+2. **O dicionário das visões.** A IA recebe só a descrição das visões (seção 3.2): os nomes, as colunas, o que cada
+   uma quer dizer ("respondeu" é quem mandou ao menos uma mensagem depois da primeira dela) e exemplos de pergunta e
+   consulta. Nunca recebe dado antes de a consulta rodar.
+3. **A consulta.** Uma só, de leitura, só sobre as visões.
+4. **A conferência do n8n** (trava 123), antes de rodar: um comando só; começa com `SELECT` ou `WITH`; só cita visões
+   do esquema `consulta`; só as funções da lista (contar, somar, média, mínimo, máximo, cortar a data, extrair parte da
+   data, agora, coalescer); sem comentário nem ponto e vírgula a mais. É a segunda linha de defesa: a trava de verdade é
+   a permissão do banco (trava 120), que segura mesmo que a conferência deixe passar.
+5. **A execução** pelo usuário `ml_consulta`, numa transação só de leitura, com os limites da seção 3.4.
+6. **A resposta.** O resultado volta à IA marcado como dado (trava 124), e ela escreve em português: o número, o
+   período e como contou ("Contei 14 leads de clínica que responderam de 01/12 a hoje; 'respondeu' é quem mandou ao
+   menos uma mensagem depois da primeira minha"). Resultado vazio é "nenhum", nunca um palpite. A consulta só aparece
+   se o Jean pedir ("como você contou?").
+7. **Pergunta ambígua.** Quando faltar o que muda muito o número (a marca, o período), ela pergunta, como na Parte 1;
+   no resto, responde dizendo como entendeu (Q-156).
+8. **O que ela não guarda.** Pergunta sobre o que não está nas visões ("quanto a clínica X fatura?") recebe "isso eu
+   não guardo"; o que é da RXSync passa, no futuro, pela porta de leitura de cada empresa (a seção 6.1 do brainstorm),
+   não por aqui.
+9. **O registro.** Cada consulta grava a pergunta do Jean, a consulta, o tempo, o número de linhas e se passou do
+   limite; o resultado não é gravado. O registro sai em 30 dias.
+
+### 3.2 As visões
+
+Um esquema próprio, `consulta`, só com visões sobre o `ml`, cada coluna escolhida uma a uma (a lista das colunas
+permitidas fica no git, e o `verificar.mjs` confere; trava 122). **Toda visão deixa de fora o contato esquecido e o
+apagado** (DEC-142): para a consulta, ele não existe.
+
+| Visão | O que responde | As colunas (proposta) |
+| --- | --- | --- |
+| `consulta.contatos` | quantos, de onde, de que marca, quem respondeu, quem saiu | id, marca, papel, tipo, origem, estado, missão, **só o DDD**, criado em, respondeu (sim ou não), última resposta em, saiu (sim ou não), só robô (sim ou não) |
+| `consulta.mensagens` | quantas saíram, quando, de quem foi a iniciativa | id, contato, marca, direção, tipo, estado, criada em, enviada em, por iniciativa dela, é retorno |
+| `consulta.missoes` | as missões e o estado de cada uma | id, papel, marca, negócio, apelido, estado, permanente, criada em, encerrada em |
+| `consulta.funil` | o CRM em números: etapas, perdas, reuniões | id da relação, tipo, etapa, motivo da perda (a categoria), aberta, próximo passo em, reunião em, criada em, última resposta em |
+| `consulta.empresas` | as empresas (pessoa jurídica) do CRM | id, nome, domínio do site |
+| `consulta.leads` | a pesquisa de leads da empresa de agentes | id, negócio, nicho, cidade, estado, origem, buscado em, usado em |
+| `consulta.leads_do_site` | o que voltou à Central da RXSync | marca, estado do lead, ocorrido em |
+| `consulta.frentes` · `consulta.lotes` | as frentes, as metas e os lotes | id, negócio, nicho, cidade, estado, freio, meta, criada em; o lote: tamanho, estado, aprovado em |
+| `consulta.gasto_ia` | quanto a IA gastou, por dia e por modelo | dia, modelo, tokens de entrada, de saída e de cache, custo |
+| `consulta.touch_points` | o que está ligado | nome fixo, empresa, estado, mudou em |
+
+### 3.3 O que fica de fora
+
+- **O texto das conversas** (as mensagens, as transcrições, o que a IA escreveu), as notas do CRM, o próximo passo
+  escrito, o texto das fichas e dos pedidos de orçamento: texto de terceiro só se lê pela `ler_conversa`, no lugar
+  dele, marcado como de terceiro.
+- **Os telefones inteiros** (só o DDD, à parte), os HMACs, o identificador do WhatsApp, o e-mail, o CNPJ e o
+  identificador externo dos negócios.
+- **O nome de pessoa física** (Q-154): para saber quem é, a `ler_crm`.
+- **O que é segredo ou só do sistema:** as chaves dos negócios, os códigos e as sessões do painel, as ordens pendentes,
+  o registro técnico, o texto das falhas, os manuais (que se leem pela `ler_o_manual`).
+- **Os esquecidos e os apagados**, nem como linha.
+
+### 3.4 Os limites
+
+| Limite | Valor (proposta, Q-155) | Onde vive |
+| --- | --- | --- |
+| Tempo de cada consulta | 5 segundos | o usuário `ml_consulta` no banco (`statement_timeout`) |
+| Espera por trava de tabela | 1 segundo | o usuário (`lock_timeout`) |
+| Só leitura | sempre | a permissão (só `SELECT` nas visões) e a transação só de leitura |
+| Linhas devolvidas | até 200 | o n8n envolve a consulta num limite e diz quando cortou |
+| Tamanho do resultado | até 64 KB | o n8n corta e diz que cortou |
+| Ao mesmo tempo | 1 consulta por vez | o usuário (limite de conexões) |
+| Por hora | 30 consultas | o n8n, pelo registro |
+| Tentativas | 2 por pergunta | o n8n |
+
+### 3.5 Mensagens do Jean
+
+1 por pergunta (2 quando ela precisa perguntar a marca ou o período). Antes, a pergunta que nenhuma leitura pronta
+respondia precisava de um PR.
+
+## 4. A pesquisa: os padrões que já existem
+
+- **Menos poder para o agente, e a autorização fora da IA.** O OWASP (LLM06:2025, "Excessive Agency") pede ferramentas
+  mínimas e granulares em vez de abertas, permissões mínimas no sistema de baixo, **aprovação humana para as ações de
+  alto impacto** e a autorização decidida fora do modelo, além do registro e do limite de ritmo
+  ([OWASP LLM06](https://genai.owasp.org/llmrisk/LLM06)). Daqui saem o catálogo fechado (2.1), o grupo decidido pelo
+  catálogo e não pela IA (trava 116), o "pode" só no alto impacto e o limite por hora (travas 119 e 121).
+- **Confirmar de jeito proporcional ao risco.** No desenho de conversa, a confirmação implícita (dizer o que entendeu
+  enquanto faz) serve ao que é barato de desfazer, e a explícita (perguntar antes) ao que custa errar; na dúvida entre
+  opções, perguntar com as opções ([dicas de desenho de conversa para voz](https://uxdesign.cc/tips-on-designing-conversations-for-voice-interfaces-d4084178cfd2)).
+  É o "direto com a frase de confirmação e o desfazer" e o "com o pode".
+- **Text-to-SQL: o banco é a trava, não o texto.** O padrão é um usuário só de leitura, visões só com as colunas
+  seguras (o `SELECT` na visão, nada na tabela) e a transação só de leitura; o `default_transaction_read_only` é uma
+  guarda, não uma fronteira, porque o usuário pode desligá-la, por isso a fronteira é a permissão
+  ([Atlas: read-only e menor privilégio em text-to-SQL](https://laoujin.github.io/Atlas/research/2026-06-09-audit-and-harden-text-to-sql-pipelines-2026/read-only-enforcement-and-least-privilege-roles/);
+  [SQL bom não é SQL seguro, InfoWorld](https://www.infoworld.com/article/4244721/your-llm-writes-good-sql-thats-not-the-same-as-safe-sql.html);
+  [Safe text-to-SQL sem vazar dado pessoal](https://dev.to/kowshik_jallipalli_a7e0a5/safe-text-to-sql-giving-an-agent-database-access-without-dropping-tables-or-leaking-pii-i47)).
+  O tempo e as permissões das visões são do próprio Postgres ([`statement_timeout` e
+  `default_transaction_read_only`](https://www.postgresql.org/docs/current/runtime-config-client.html);
+  [as visões e os privilégios](https://www.postgresql.org/docs/current/rules-privileges.html)).
+- **A injeção pelo dado.** Uma instrução escondida num texto de terceiro levou um agente com acesso amplo ao banco a
+  ler uma tabela de tokens e gravar o resultado onde o atacante lia: dado privado, texto de fora e um canal de saída
+  juntos (a "tríade letal"); a recomendação foi o modo só de leitura e restrito
+  ([Simon Willison sobre o MCP do Supabase](https://simonwillison.net/2025/Jul/06/supabase-mcp-lethal-trifecta/)).
+  O estudo da passagem da injeção de prompt para a injeção de SQL mostra o mesmo risco nas aplicações com text-to-SQL
+  ([Pedro e outros, "From Prompt Injections to SQL Injection Attacks"](https://arxiv.org/pdf/2308.01990.pdf)). Daqui
+  saem: as visões sem texto de terceiro (a injeção não chega à consulta), a consulta que nunca grava e a resposta que
+  só vai ao Jean (sem canal de saída), e o resultado tratado como dado, nunca como ordem (trava 124).
+
+## 5. As travas novas
+
+As travas 115 a 124 (em [travas.md](../travas.md)), a construir depois de o Jean aprovar este fluxo:
+
+| # | A regra |
+| --- | --- |
+| 115 | A tradução só escolhe do catálogo das ordens; o n8n recusa item fora dele e campo que não vale; o catálogo só muda por PR travado |
+| 116 | O grupo (direto ou com o "pode") vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são sempre diretos |
+| 117 | Na dúvida, ela pergunta: mais de um item, campo faltando, negação, condição ou data, duas ordens juntas ou a correção; nada roda até a resposta, que vale só para aquela pergunta, por 15 minutos |
+| 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de contato nunca são traduzidos para ordem |
+| 119 | Toda ordem direta é registrada (a frase, o item, os campos, a hora) e confirmada ao Jean com o jeito de desfazer; até 20 por hora, depois o "pode" |
+| 120 | O usuário `ml_consulta` só tem `SELECT` nas visões do esquema `consulta`: nada nas tabelas do `ml`, nenhuma função que grava, transação só de leitura, 5 segundos, 1 conexão |
+| 121 | Os limites da consulta: 200 linhas, 64 KB, 30 por hora, 2 tentativas; o que passa é cortado e dito |
+| 122 | As visões nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ nem o esquecido e o apagado; as colunas permitidas ficam numa lista no git, que o `verificar.mjs` confere; coluna nova só por PR travado |
+| 123 | A consulta é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista |
+| 124 | O resultado da consulta é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo e a resposta só vai ao Jean |
+
+## 6. A ordem de construir (depois da aprovação)
+
+1. A Parte 2 primeiro (só lê, menos risco): o `sql/` das visões e do `ml_consulta`, com o teste do banco que tenta
+   gravar, ler tabela do `ml` e passar do tempo; a ferramenta "Consultar os dados" no 18 e no 17; desligada
+   (`geral.consulta_livre`).
+2. O catálogo das ordens no git e a tradução no 17 (WhatsApp), com o grupo do "pode" igual ao de hoje (tudo com o
+   "pode") até o Jean ligar o grupo direto (`geral.ordens_diretas`, desligado).
+3. A mudança do ADR 0009 pelo orquestrador e as duas entradas do Projeto (Q-157).
+
+## Questões abertas para o Jean
+
+As mesmas de [`docs/questoes-abertas.md`](../questoes-abertas.md), cada uma com a sugestão.
+
+- **Q-152 — O que pede o "pode".** Sugestão: a tabela da seção 2.1 (dinheiro, apagar, mensagem a mais de 5 pessoas e o
+  recado a um contato pedem; proteger e o resto do dia a dia não).
+- **Q-153 — O desfazer.** Sugestão: "desfaz" volta a última ordem direta, em até 24 horas; a ordem com o "pode" não se
+  desfaz assim (o que saiu, saiu).
+- **Q-154 — O nome das pessoas na consulta livre.** Sugestão: fora; a consulta conta e agrupa, e quem é cada um ela
+  busca pela `ler_crm`.
+- **Q-155 — Os limites da consulta.** Sugestão: 5 segundos, 200 linhas, 64 KB, 30 por hora.
+- **Q-156 — A pergunta ambígua na consulta.** Sugestão: pergunta só quando falta a marca ou o período; no resto,
+  responde dizendo como entendeu.
+- **Q-157 — A aprovação do app do Claude só no que pede o "pode".** Sugestão: sim, com as duas entradas da seção 2.3,
+  depois de o orquestrador mudar o ADR 0009.

@@ -11,9 +11,57 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-152**.
+Próximo número livre: **Q-158**.
 
 ## Em aberto
+
+### Q-157 — A aprovação do app do Claude só no que pede o "pode"
+
+De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 2.3.
+
+Hoje, no Projeto, todo comando passa pelo `execute_workflow` com a aprovação do app a cada uso, até o que só liga um aviso. Para a Maria só conversar também no Projeto, as ordens diretas precisariam de uma entrada própria, sem a aprovação a cada uso (o n8n recusa nela tudo o que pede o "pode"). Isso muda a exceção de MCP do ADR 0009, que é do orquestrador.
+
+**Sugestão:** sim: duas entradas (as ordens diretas em "sempre permitir" e as com o "pode" como hoje), depois de o orquestrador mudar o ADR 0009.
+
+### Q-156 — A pergunta ambígua na consulta livre
+
+De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 3.1, passo 7.
+
+"Quantos responderam este mês?" pode ser de uma marca ou de todas. Perguntar sempre deixa a conversa lenta; nunca perguntar pode dar um número que o Jean entende errado.
+
+**Sugestão:** ela pergunta só quando falta a marca ou o período; no resto, responde dizendo como entendeu ("contei como respondeu quem mandou ao menos uma mensagem depois da primeira minha").
+
+### Q-155 — Os limites da consulta livre
+
+De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 3.4.
+
+Os limites seguram o banco e o custo: tempo de cada consulta, linhas e tamanho do resultado, quantas por hora.
+
+**Sugestão:** 5 segundos, 200 linhas, 64 KB e 30 consultas por hora, com 2 tentativas por pergunta.
+
+### Q-154 — O nome das pessoas na consulta livre
+
+De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 3.3.
+
+As visões deixam de fora o texto das conversas e o telefone inteiro. Falta decidir o nome de pessoa física: com ele, a consulta responde "quem"; sem ele, só conta e agrupa.
+
+**Sugestão:** fora da consulta livre; para saber quem é cada um, ela busca pela "Ler CRM", que já mostra a ficha no lugar dela.
+
+### Q-153 — O desfazer das ordens diretas
+
+De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 2.2, passo 7.
+
+A ordem direta sai sem o "pode", então precisa de um jeito fácil de voltar atrás.
+
+**Sugestão:** "desfaz" volta a última ordem direta, em até 24 horas; a ordem com o "pode" não se desfaz assim (o que saiu, saiu).
+
+### Q-152 — O que pede o "pode" quando a Maria só conversa
+
+De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 2.1.
+
+Com a Maria só conversando, o dia a dia sai direto, e o "pode" fica para dinheiro, apagar dado e mensagem para muita gente. Falta o Jean confirmar a divisão de cada ordem.
+
+**Sugestão:** a tabela da seção 2.1: dinheiro (verba, meta, troca de modelo), apagar (esquecer, tirar material), mensagem a mais de 5 pessoas (lote, "bora trabalhar", ligar o touch point que manda a muita gente) e o recado a um contato pedem o "pode"; proteger (desligar, pausar, parar tudo) e o resto do dia a dia saem direto.
 
 ### Q-151 — Um jeito só de dar uma falha como resolvida, na Maria e na RXSync
 
