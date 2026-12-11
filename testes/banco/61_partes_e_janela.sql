@@ -61,17 +61,19 @@ BEGIN
   PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
   -- A pessoa respondeu à abertura inteira: nada ficou para trás, e não há pergunta da abertura a fazer de novo.
   e := (ml.receber_mensagem(h2, h2, false, 'Oi, quem é?', 'texto', '{}')->>'mensagem_id')::bigint;
-  -- A pessoa respondeu no meio dos balões: o que falta não sai da fila (DEC-271), e não há pergunta da abertura a fazer
-  -- de novo.
-  ASSERT (SELECT estado FROM ml.mensagens WHERE parte_de = f.mensagem_id) = 'na_fila', 'o balão que faltava saiu da fila';
-  ASSERT ml.pergunta_da_abertura_que_ficou(k2) IS NULL, 'sobrou pergunta da abertura com os balões';
+  -- A pessoa respondeu no meio dos balões (DEC-346): o balão que falta vai ao 21 como o que ficou (a resposta já o
+  -- leva) e a fila o tira na vez dele; se ele saiu antes, nada fica a fazer de novo.
+  ASSERT ml.pergunta_da_abertura_que_ficou(k2) = (SELECT texto FROM ml.mensagens WHERE parte_de = f.mensagem_id), 'o balão que faltava não foi ao 21';
   PERFORM ml.marcar_enviada((SELECT id FROM ml.mensagens WHERE parte_de = f.mensagem_id), NULL, NULL);
+  ASSERT ml.pergunta_da_abertura_que_ficou(k2) IS NULL, 'sobrou pergunta da abertura com os balões';
 
   -- A resposta separada da IA: a parte 2 espera o intervalo.
   s1 := (ml.gravar_resposta(e, k2, E'Sou a Maria Luísa, do Exemplo.\n\nVocês atendem à noite?', '', NULL, NULL, 'respondeu')->>'na_fila')::bigint;
   s2 := (SELECT id FROM ml.mensagens WHERE parte_de = s1);
   UPDATE ml.mensagens SET sai_depois_de = NULL WHERE id IN (s1, s2);
   ASSERT (SELECT array_agg(x.mensagem_id) FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar') = ARRAY[s1], 'as duas partes saíram juntas';
+  -- A pessoa escreveu antes da parte 1 sair (se escrevesse depois, a parte 2 sairia da fila, DEC-346).
+  UPDATE ml.mensagens SET criada_em = now() - interval '5 minutes' WHERE contato_id = k2 AND direcao = 'entrada';
   PERFORM ml.marcar_enviada(s1, NULL, NULL);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.mensagem_id = s2), 'a parte 2 saiu sem o intervalo';
   UPDATE ml.mensagens SET enviada_em = now() - interval '1 minute' WHERE id = s1;

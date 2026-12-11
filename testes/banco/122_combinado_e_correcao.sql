@@ -1,7 +1,8 @@
 -- Teste: o combinado pelo Jean e a correção que espera o "pode" (sql/119, DEC-321 e DEC-322, travas 102 e 103). O caso
 -- do incidente de 07/12/2026: o recado do Jean (a oferta) saiu, a pessoa aceitou, e a resposta que desdiz ("me
 -- adiantei", "não envie as fotos por aqui") não sai sozinha: vai para um lote que espera o Jean. A primeira
--- resposta depois do recado e a reescrita da Revisora seguem sozinhas (DEC-345). Também o retorno que
+-- resposta depois do recado e a reescrita da Revisora seguem sozinhas (DEC-345); o "pode" na própria mensagem aprova a
+-- correção, e a resposta seguinte tira a correção que esperava (DEC-346). Também o retorno que
 -- passa pela fila e o combinado aprovado e orientado pelo Jean. Dados inventados.
 BEGIN;
 DO $t$
@@ -49,7 +50,10 @@ BEGIN
   v := ml.enfileirar_resposta(k, E'Desculpa, eu me adiantei ao oferecer isso. Não envie fotos da agenda por aqui\n\nNo teste, sua secretária pode lançar no painel', 'texto');
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE id = v OR parte_de = v) = 2, 'a resposta não veio em duas partes';
   r := ml.segurar_desmentido(jsonb_build_object('ok', true, 'na_fila', v), k, 'false');
-  ASSERT r->>'aviso' = 'correcao' AND (r->>'missao_id')::bigint = rx AND r->>'detalhe' ~ ('\(o lote ' || (r->>'lote_id') || '\)$'), 'o aviso: ' || r::text;
+  -- O "pode" na própria mensagem aprova a correção (DEC-346): a ordem aprovar_lote espera, sem "aprovo o lote N".
+  ASSERT r->>'aviso' = 'correcao' AND (r->>'missao_id')::bigint = rx AND r->>'detalhe' LIKE '%Se puder sair assim, me responda pode', 'o aviso: ' || r::text;
+  ASSERT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE comando = 'aprovar_lote' AND campos->>'lote_id' = r->>'lote_id' AND usada_em IS NULL AND NOT descartada),
+    'a correção não espera o pode';
   ASSERT r->>'detalhe' LIKE 'A resposta para Clínica Inventada desdizia%', 'o detalhe: ' || r::text;
   ASSERT (SELECT bool_and(m.lote_id = (r->>'lote_id')::bigint AND m.estado = 'na_fila') FROM ml.mensagens m WHERE m.id = v OR m.parte_de = v), 'as duas partes não foram para o lote';
   ASSERT (SELECT NOT liberado AND NOT recusado AND tipo = 'recado' FROM ml.lotes WHERE id = (r->>'lote_id')::bigint), 'o lote não espera o Jean';
@@ -57,9 +61,12 @@ BEGIN
   -- A fila não manda: o lote não está liberado.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, '{}') f WHERE f.contato_id = k AND f.acao = 'enviar'), 'a fila mandou a correção';
   ASSERT (SELECT bool_and(estado = 'na_fila') FROM ml.mensagens WHERE id = v OR parte_de = v), 'a fila mexeu na correção';
-  -- A resposta seguinte da conversa não tira a correção que espera.
+  -- A resposta seguinte da conversa tira a correção que esperava (DEC-346): as duas não saem, e o "pode" dela sai.
   PERFORM ml.tirar_respostas_na_fila(k);
-  ASSERT (SELECT bool_and(estado = 'na_fila') FROM ml.mensagens WHERE id = v OR parte_de = v), 'a resposta seguinte tirou a correção';
+  ASSERT (SELECT bool_and(estado = 'descartada' AND motivo = 'substituida') FROM ml.mensagens WHERE id = v OR parte_de = v), 'a correção ficou com a resposta nova';
+  ASSERT (SELECT recusado FROM ml.lotes WHERE id = (r->>'lote_id')::bigint), 'o lote da correção ainda espera';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE comando = 'aprovar_lote' AND campos->>'lote_id' = r->>'lote_id' AND NOT descartada),
+    'o pode da correção ficou esperando';
 
   -- 4. Depois de ela já ter respondido ao recado, a resposta comum passa; "desculpa a demora" passa.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviada_em)
@@ -129,7 +136,7 @@ BEGIN
   -- 11. O retorno (e qualquer origem) passa pela mesma conferência na fila do 22, antes de sair.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, retorno)
   VALUES (k2, h2, 'saida', 'Oi! Me adiantei naquela mensagem, desconsidere', 'texto', 'na_fila', true) RETURNING id INTO v;
-  SELECT count(*) INTO n FROM ml.desmentidos_na_fila() f WHERE f.mensagem_id = v AND f.acao = 'correcao' AND f.motivo ~ '\(o lote [0-9]+\)$';
+  SELECT count(*) INTO n FROM ml.desmentidos_na_fila() f WHERE f.mensagem_id = v AND f.acao = 'correcao' AND f.motivo ~ '(\(o lote [0-9]+\)|me responda pode)$';
   ASSERT n = 1, 'a fila não segurou o retorno que desdiz';
   ASSERT (SELECT lote_id IS NOT NULL FROM ml.mensagens WHERE id = v), 'o retorno ficou fora do lote';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, '{}') f WHERE f.mensagem_id = v AND f.acao = 'enviar'), 'o retorno saiu';
