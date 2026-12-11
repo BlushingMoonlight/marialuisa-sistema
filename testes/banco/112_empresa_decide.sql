@@ -25,7 +25,7 @@ BEGIN
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object(
            'verba_mes', 40, 'teto_dia', 3, 'aberturas', ab)))->>'motivo' = 'cerca_incompleta', 'a cerca sem região nem frente';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object('regiao', 'Brasil',
-           'verba_mes', 40, 'teto_dia', 3, 'aberturas', '{"toada": ["Oi! Uma pergunta rápida?"]}'::jsonb)))->>'motivo'
+           'verba_mes', 40, 'teto_dia', 3, 'aberturas', '{"padaria": ["Oi! Uma pergunta rápida?"]}'::jsonb)))->>'motivo'
          = 'cerca_incompleta', 'a cerca sem negócio com o teste';
   r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object('regiao', 'brasil',
          'verba_mes', 40, 'teto_dia', 3, 'aberturas', ab)));

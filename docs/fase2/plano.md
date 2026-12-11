@@ -8,6 +8,10 @@ código:** diz o que entra, em que ordem, como se testa e o gatilho para começa
 **O que o Jean faz** neste plano (os passos marcados "o Jean" e os blocos "O que o Jean faz") é o detalhe histórico da
 Fase 2, fechada (DEC-121); a lista do que ele faz agora é a saas-standards#2 (ADR 0015, DEC-264).
 
+**O Toada**, citado aqui como o projeto de onde vieram o pipeline, a cópia diária e o primeiro banco no Dokploy, foi
+encerrado em 11/12/2026 (ADR 0020 do `saas-standards`, DEC-403): as citações ficam como histórico da Fase 2, e os
+links para o `toada-sistema` deixam de abrir quando o Jean apagar o repositório.
+
 As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospecção e a secretária) estão nas DEC-090 a DEC-112, e a construção terminou com a DEC-112; o que falta o Jean decidir está no fim e em
 [questoes-abertas.md](../questoes-abertas.md).
 
@@ -227,7 +231,7 @@ DEC-077)**
 A conta do Resend do Jean, pelo domínio `duartecavalheiro.com` (já verificado), com uma **chave só de envio, restrita a
 esse domínio**, no n8n › Credentials › Header Auth, nome **"Resend (aviso de reserva)"**, cabeçalho `Authorization`
 com `Bearer` e a chave. O e-mail vai só para o Jean. **O orquestrador cria a chave** pelo conector do Resend na construção
-(DEC-046), dentro da exceção do Resend do ADR 0011, item 3 (a Maria Luísa e o Toada usam esse domínio, cada um com a
+(DEC-046), dentro da exceção do Resend do ADR 0011, item 3 (a Maria Luísa usa esse domínio, com a
 sua chave), e a passa ao Jean pelo chat, uma vez: é a única exceção à DEC-036 (DEC-062). O Jean cola na credencial e
 no Bitwarden; a chave é trocada depois dos testes do passo 6.
 

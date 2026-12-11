@@ -5,7 +5,7 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (385)
+## Decisões (386)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-407 | O desfazer volta a última ordem direta, com o grupo do item contrário | trava 116 |
 | DEC-406 | O que pede o "pode" quando a Maria só conversa | trava 116 |
 | DEC-404 | A Maria só conversa e a consulta livre aos dados dela: o fluxo | — |
+| DEC-403 | O Toada sai da Maria | — |
 | DEC-402 | A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu | — |
 | DEC-401 | Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem | — |
 | DEC-400 | No chat do suporte, o que ela não sabe vai ao Jean antes de qualquer resposta | sql/183; trava 114; workflow 21; workflow 30; workflow 73 |
@@ -285,7 +286,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-122 | As mensagens seguidas viram uma só (mudou em parte: DEC-173) | — |
 | DEC-121 | O "pode" com o final dos números, o nome de fora como texto de terceiro, e a Fase 2 fechada | — |
 | DEC-120 | O n8n mais robusto: o contato só com LID, o aviso com o banco fora, o envio sem duplicata e os modelos | — |
-| DEC-119 | O Toada na lista fechada, mais emojis e mais sinais | — |
+| DEC-119 | O Toada na lista fechada, mais emojis e mais sinais (mudou em parte: DEC-403) | — |
 | DEC-118 | A saída, o fechar e o "é IA" mais certos | — |
 | DEC-117 | A chave do Claude entra na segunda, 07/12/2026, às 16h30 | — |
 | DEC-116 | O código aberto sai dos objetivos | — |
@@ -295,7 +296,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-112 | As sugestões para o manual nas três missões, e a Fase 2 construída | — |
 | DEC-111 | A secretária, parte 2: os lembretes e a agenda (mudou em parte: DEC-114) | — |
 | DEC-110 | A secretária, parte 1: atender quem escreve de fora e os recados (mudou em parte: DEC-145, DEC-178) | — |
-| DEC-109 | A pesquisa e a prospecção também pelo WhatsApp do Jean | — |
+| DEC-109 | A pesquisa e a prospecção também pelo WhatsApp do Jean (mudou em parte: DEC-403) | — |
 | DEC-108 | A busca de empresas: o workflow 07 e a ferramenta "Buscar empresas" (mudou em parte: DEC-111, DEC-126, DEC-142, DEC-150) | — |
 | DEC-107 | O claim da AVX com vírgula, no WhatsApp | — |
 | DEC-106 | Os avisos chamam a missão pelo que ela é | — |

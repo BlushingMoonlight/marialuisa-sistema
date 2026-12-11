@@ -186,8 +186,8 @@ assume um, o que só retém a resposta (DEC-118). Prazo e faixa de preço, ela p
 conversa como uma pessoa que entra em contato por conta própria. A lista `pode_dizer` da missão começa vazia e só
 recebe o que o Jean mandar (no briefing ou num recado). Os dados do Jean (o nome, o WhatsApp e o e-mail dos avisos)
 ficam só nas credenciais do n8n, e a conferência de saída retém a mensagem que trouxer o WhatsApp ou o e-mail dele fora
-da `pode_dizer`; o nome dele fica na lista fechada de nomes (o Jean, a AVX, o RXSync e o Toada, DEC-119), retida fora
-do `em_nome_de` e da `pode_dizer` (o Toada só escrito com maiúscula, porque "toada" também é palavra comum).
+da `pode_dizer`; o nome dele fica na lista fechada de nomes (o Jean, a AVX e o RXSync, DEC-119; o Toada saiu com o encerramento,
+DEC-403), retida fora do `em_nome_de` e da `pode_dizer`.
 
 - **"É pra quem?"** As palavras fixas pegam "é pra quem?", "de que empresa?" e "qual o CNPJ?" antes da IA. A resposta
   usa só o `em_nome_de` da missão, gravado no banco ao fechar o briefing com o Jean: um valor da lista fechada do
@@ -405,7 +405,7 @@ lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n
   fora de `scripts/hosts_permitidos.json` (o `calendar.google.com` só no 09) ou está exposto fora da lista: a Action o desliga na hora, mesmo que já tenha entrado no git pela cópia; se for um workflow
   do pipeline, avisa o Jean, e ele volta com a republicação do git.
 
-A cópia diária voltou ao padrão do Toada, num commit `[backup]` na `main` (DEC-059), e roda o `conferir_n8n.mjs` antes
+A cópia diária grava num commit `[backup]` na `main` (DEC-059), e roda o `conferir_n8n.mjs` antes
 de gravar: se ele reprovar, a cópia grava mesmo assim (o git reflete o que está no ar) e fica vermelha, e o vigia
 desliga o workflow perigoso.
 

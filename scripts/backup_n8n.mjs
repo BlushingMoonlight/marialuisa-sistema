@@ -1,6 +1,5 @@
 // Copia todos os workflows do n8n para a pasta n8n/ (um arquivo por workflow). Action "Cópia diária do n8n" (DEC-059).
 // O caminho de cada Webhook e do MCP Server Trigger vira o marcador antes de gravar: ele nunca vai para o git (DEC-071).
-// Base: o mesmo script do toada-sistema.
 // Assim, o que for mudado direto na tela do n8n também fica guardado (e aparece no diff do commit [backup]).
 // Uso: node scripts/backup_n8n.mjs (com N8N_URL e N8N_API_KEY)
 import fs from 'node:fs'; import path from 'node:path';

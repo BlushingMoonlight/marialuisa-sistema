@@ -18,10 +18,9 @@ BEGIN
   ASSERT ml.limpar_sinais('às 08：00') = 'às 08:00', 'a hora com o dois-pontos de largura cheia: ' || ml.limpar_sinais('às 08：00');
   ASSERT ml.limpar_sinais('Oi — tudo bem… «certo»') = 'Oi, tudo bem. "certo"', 'os sinais de antes';
   ASSERT ml.limpar_sinais('Ok , certo .') = 'Ok, certo.', 'o espaço antes da pontuação';
-  ASSERT (ml.conferir_saida('É do TOADA', NULL, '{}')->'motivos') ? 'nome_fora_do_em_nome_de', 'o TOADA passou';
-  ASSERT EXISTS (SELECT 1 FROM ml.nomes_fechados WHERE nome = 'Toada'), 'o Toada fora da lista fechada';
-  ASSERT (ml.conferir_saida('É do Toada', NULL, '{}')->'motivos') ? 'nome_fora_do_em_nome_de', 'o Toada passou';
-  ASSERT NOT ((ml.conferir_saida('Seguimos nessa toada então', NULL, '{}')->'motivos') ? 'nome_fora_do_em_nome_de'), 'a palavra toada virou o Toada';
+  -- O Toada foi encerrado em 11/12/2026 e saiu da lista fechada (DEC-403).
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.nomes_fechados WHERE nome = 'Toada'), 'o Toada voltou à lista fechada';
+  ASSERT NOT ((ml.conferir_saida('Seguimos nessa toada então', NULL, '{}')->'motivos') ? 'nome_fora_do_em_nome_de'), 'a palavra toada foi retida';
 END
 $t$;
 ROLLBACK;

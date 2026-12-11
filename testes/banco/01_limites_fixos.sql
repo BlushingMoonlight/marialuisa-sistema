@@ -22,7 +22,6 @@ BEGIN
   r := ml.conferir_saida('Meu telefone é 11987654321', m, jean);  ASSERT NOT (r->'motivos' ? 'cnpj_ou_cpf'), 'telefone virou CPF';
   r := ml.conferir_saida('Falei com a Jeanete da gráfica', m, jean); ASSERT NOT (r->'motivos' ? 'nome_fora_do_em_nome_de'), 'Jeanete virou Jean';
   r := ml.conferir_saida('Fala com o Jean', m, jean);              ASSERT r->'motivos' ? 'nome_fora_do_em_nome_de', 'nome do Jean passou';
-  r := ml.conferir_saida('É do Toada', m, jean);                  ASSERT r->'motivos' ? 'nome_fora_do_em_nome_de', 'o Toada passou';
   r := ml.conferir_saida('Liga no 11 99999 0000', m, jean);        ASSERT r->'motivos' ? 'dado_do_jean', 'número do Jean passou';
   r := ml.conferir_saida('Manda para fulano@exemplo.invalido', m, jean); ASSERT r->'motivos' ? 'dado_do_jean', 'e-mail do Jean passou';
   UPDATE ml.missoes SET pode_dizer = ARRAY['quem pede é o Jean'] WHERE id = m;

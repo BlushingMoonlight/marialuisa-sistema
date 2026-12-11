@@ -4,7 +4,7 @@
 // Cada pedido leva o DEPLOY_TOKEN (cabeçalho X-Deploy-Token, conferido pela credencial "Token do deploy (GitHub)" do
 // Webhook) e a prova do GitHub (token OIDC, cabeçalho X-GitHub-OIDC) de que vem desta Action rodando na main. Sem a
 // prova, o 00 e o 03 recusam sempre. A prova vale poucos minutos; um pedido novo a cada chamada. Precisa de
-// "permissions: id-token: write" no publicar.yml. Base: o mesmo script do toada-sistema.
+// "permissions: id-token: write" no publicar.yml.
 // A nova tentativa no ConnectTimeout (DEC-380, DEC-383): a mesma da publicação, só quando a conexão nem abriu (o pedido
 // não chegou ao n8n, então o SQL e o manual nunca são aplicados duas vezes).
 import { buscarComNovasTentativas } from './n8n_api.mjs';
