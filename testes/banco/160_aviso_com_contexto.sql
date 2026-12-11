@@ -44,7 +44,7 @@ BEGIN
   VALUES ('rxsync', gen_random_uuid(), 'ficha.iniciada', h1b, h1b, 'trabalhado');
   r := ml.contexto_do_aviso('lead_novo', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162', 'entrada', 'cadastro')::text);
   ASSERT (r->>'conhecida')::boolean AND r->>'ultima' = 'conversou' AND r->>'quando' = 'na semana passada'
-         AND r->>'desde' = 'na semana passada' AND (r->>'outro_numero')::boolean AND r->>'empresa' = 'Clínica Exemplo 160',
+         AND r->>'desde' = 'na semana passada' AND (r->>'outro_numero')::boolean AND NOT r ? 'empresa',
          'o contexto de quem voltou: ' || r::text;
   ASSERT r::text NOT LIKE '%secreto%' AND r::text NOT LIKE '%3456%' AND r::text NOT LIKE '%7162%', 'o contexto levou texto ou número: ' || r::text;
   -- Pelo número do contato e pela escalada, o mesmo.
@@ -58,6 +58,9 @@ BEGIN
   ON CONFLICT (pessoa_id, tipo) DO UPDATE SET etapa = 'reuniao_marcada', aberta = true, criada_em = now() - interval '3 days';
   ASSERT ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162')::text)->>'ultima' = 'reuniao_marcada',
          'a etapa do CRM';
+  -- Com a relação no negócio do contato, a empresa do CRM entra (DEC-378).
+  ASSERT ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162')::text)->>'empresa' = 'Clínica Exemplo 160',
+         'a empresa com a relação no mesmo negócio';
   -- A pessoa nova: não é conhecida.
   r := ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Novata', 'final', '7161')::text);
   ASSERT NOT (r->>'conhecida')::boolean AND NOT r ? 'ultima' AND NOT r ? 'outro_numero', 'a pessoa nova: ' || r::text;
@@ -114,6 +117,21 @@ BEGIN
   -- O grupo também não avisa.
   UPDATE ml.contatos SET resposta_avisada_em = NULL, tipo = 'grupo', numero = '1203630' || '12345678-160@g.us' WHERE id = k2;
   ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k2), 'o grupo avisou';
+  -- A empresa ligada numa prospecção da AVX, e a pessoa chega pela RXSync (DEC-378, trava 82): a relação da RXSync que
+  -- nasceu com o próprio evento não basta, e a empresa não entra; com uma relação da RXSync de antes, entra.
+  UPDATE ml.relacoes SET criada_em = now() WHERE pessoa_id = p AND tipo = 'venda_rxsync';
+  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, criada_em) VALUES (p, 'venda_avx', 'contatado', now() - interval '60 days')
+  ON CONFLICT (pessoa_id, tipo) DO UPDATE SET criada_em = now() - interval '60 days';
+  r := ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162')::text);
+  ASSERT NOT r ? 'empresa' AND r::text NOT LIKE '%Clínica Exemplo%', 'a empresa da AVX entrou no aviso da RXSync: ' || r::text;
+  -- No aviso da AVX, a mesma pessoa com a relação de lá: a empresa entra.
+  UPDATE ml.contatos SET marca = 'avx' WHERE id = k1;
+  r := ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'AVX', 'nome', 'Lorena', 'final', '7162')::text);
+  ASSERT r->>'empresa' = 'Clínica Exemplo 160', 'a empresa no aviso da AVX: ' || r::text;
+  UPDATE ml.contatos SET marca = 'rxsync' WHERE id = k1;
+  UPDATE ml.relacoes SET criada_em = now() - interval '3 days' WHERE pessoa_id = p AND tipo = 'venda_rxsync';
+  ASSERT ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162')::text)->>'empresa' = 'Clínica Exemplo 160',
+         'a empresa com a relação de antes na RXSync';
   -- O índice por data das mensagens de entrada.
   ASSERT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'ml' AND indexname = 'mensagens_entrada_por_data'), 'sem o índice';
 END

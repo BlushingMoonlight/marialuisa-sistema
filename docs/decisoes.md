@@ -4,8 +4,20 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-378**. A DEC-348 e a 349 ficaram sem uso; os números 359 a 362, 365, 366 e 372 a 374 estão
+Próximo número livre: **DEC-379**. A DEC-348 e a 349 ficaram sem uso; os números 359 a 362, 365, 366 e 372 a 374 estão
 reservados para as outras sessões (11/12/2026).
+
+## DEC-378 — No aviso, a empresa do CRM só com a relação no negócio do contato
+
+11/12/2026. Nota do revisor do #212, passada pelo orquestrador. **Completa a DEC-375** ("só da marca do contato"). No
+`sql/163` e na trava 111.
+
+- A pessoa do CRM é uma só nas duas marcas, e a empresa dela pode ter sido ligada numa prospecção da AVX. No contexto do
+  aviso (`ml.contexto_do_aviso`), a empresa só entra quando a pessoa tem uma relação do CRM no negócio do contato, de
+  antes do evento do aviso; a relação que nasceu com o próprio evento (o lead do site entra no CRM na hora, DEC-350)
+  não basta.
+- Sem a relação, o aviso sai sem a empresa do CRM; a empresa que a pessoa escreveu no próprio evento (o lead novo)
+  continua, porque veio daquela marca.
 
 ## DEC-377 — O lote do dia diz o máximo de retornos de hoje
 
@@ -51,8 +63,6 @@ trava 111. **Muda o texto da DEC-272, da DEC-316 e da DEC-353** (o que o aviso d
   nos outros, a missão do aviso). "Que passou pelo site" só para quem veio do site; os outros, "que eu já conhecia".
 - O aviso não supõe o gênero (DEC-316): no lugar do "aquela da semana passada" do exemplo do Jean, "que passou pelo site
   na semana passada".
-Próximo número livre: **DEC-372**. A DEC-348, a 349, a 365 e a 366 ficaram sem uso; os números 359 a 362 estão
-reservados para a outra sessão (10/12/2026).
 
 ## DEC-371 — O "soltar" de uma retida não responde "ok" para quem já saiu
 
