@@ -237,7 +237,8 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 2. **O sinal de sucesso** (novo): no fim de cada caminho de sucesso, o workflow passa pelo "Anotar que rodou bem"
    (`ml.marcar_sucesso(NN, id da execução)`), que soma um sucesso seguido em `ml.estado_workflows` (chave
    `rodou_bem`): um comando só, sem nada da conversa, e a mesma execução conta uma vez, mesmo que passe pelo sinal por
-   dois caminhos. Quem falhou no meio nunca chega lá. Quem é chamado por outro workflow devolve, depois do sinal, o
+   dois caminhos (os ids das 3 últimas ficam guardados). Quem falhou no meio nunca chega lá. Se o banco piscar no
+   sinal, o workflow segue sem falha e com o mesmo resultado: só a conta perde aquele sucesso. Quem é chamado por outro workflow devolve, depois do sinal, o
    mesmo resultado de antes ("Devolver o resultado").
 3. **De hora em hora, o 01** (`ml.vigiar_falhas_e_comandos`), para cada falha aberta:
    - o mesmo workflow tem **3 sucessos seguidos depois da última falha, sem falha no meio** (como o "recovery
@@ -252,7 +253,8 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 **Onde está o sinal:** em todos os workflows, menos nas exceções (a lista `SEM_SINAL` do `scripts/conferir_n8n.mjs`,
 que acusa todo workflow novo sem o sinal): o 01 (o próprio workflow de erro), o 18 (só as ferramentas do Projeto), o 30
 (o passo 4), o 07 e o 08 (não usam o banco, trava 38) e o 84 (o painel só lê, trava 70). A falha delas, menos a do 30,
-fica aberta e calada até se repetir.
+fica aberta e calada até se repetir. As falhas abertas antes desta regra, de workflow que não existe mais ou com o nome
+fora do padrão, fecham em silêncio, uma vez, no `sql/185`.
 
 **Os cenários** (os testes `testes/banco/185_falha_resolve_com_sucesso.sql` e `testes/n8n/falhas.mjs`):
 

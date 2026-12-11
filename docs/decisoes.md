@@ -42,7 +42,14 @@ resto da DEC-162 (o "continua" a cada 6 horas) e a DEC-402 continuam. O fluxo: `
 - **O certo, como nos monitores de rotina** (Sentry Crons, Healthchecks.io, Better Stack; as fontes no fluxo): a falha
   aberta só fecha com **sinais de sucesso do mesmo workflow, depois da última falha**. O sinal é o nó "Anotar que rodou
   bem" no fim de cada caminho de sucesso (`ml.marcar_sucesso(NN, id da execução)`, `sql/185`): um comando só, que soma
-  um sucesso seguido em `ml.estado_workflows` (chave `rodou_bem`), uma vez por execução, sem nada da conversa.
+  um sucesso seguido em `ml.estado_workflows` (chave `rodou_bem`), sem nada da conversa. A conta é por execução: os ids
+  das 3 últimas ficam guardados, e a mesma execução que passa pelo sinal de novo, até com outra no meio (A, B, A),
+  não conta duas vezes.
+- **O sinal nunca vira falha:** é a exceção explícita ao "não engolir erro". Ele só anota o sucesso depois de o
+  trabalho feito; se o banco piscar nele, o workflow segue (`onError: continueRegularOutput`, `alwaysOutputData`), e o
+  "Devolver o resultado" roda sempre. Sem isso, o 25 devolveria erro ao 22 com a mensagem já enviada, e o 22 a
+  trataria como falha no envio, com risco de reenvio ao terceiro (o revisor do #234). O pior caso é um sucesso a menos
+  na conta, que só atrasa o "voltou".
 - **Contra a falha intermitente: 3 sucessos seguidos, sem falha no meio**, como o "recovery threshold" do Sentry. A
   falha zera a conta (`ml.registrar_falha`). O 01, de hora em hora, fecha a falha com 3 ou mais e manda o "voltou a
   funcionar" uma vez.
@@ -55,7 +62,10 @@ resto da DEC-162 (o "continua" a cada 6 horas) e a DEC-402 continuam. O fluxo: `
 - **As exceções** (a lista `SEM_SINAL` do `scripts/conferir_n8n.mjs`, que acusa todo workflow sem o sinal): o 01 (o
   próprio workflow de erro), o 18 (só ferramentas do MCP), o 30 (fecha em silêncio depois de 6 horas, como antes,
   DEC-038 e DEC-402), o 07 e o 08 (não usam o banco, trava 38) e o 84 (só o usuário do painel, que só lê, trava 70). A
-  falha das exceções fica aberta e calada até se repetir, menos a do 30.
+  falha das exceções fica aberta e calada até se repetir, menos a do 30. O sinal do 07 e do 08 pelos que os chamam
+  ficou para depois (as Pendências do #234).
+- **As falhas antigas:** as abertas antes desta regra, de workflow que não existe mais (o Toada, os nomes antigos) ou
+  com o nome fora do padrão, fecham em silêncio no `sql/185`, uma vez, sem aviso e sem apagar a linha.
 - **Por que não a API de execuções do n8n:** os workflows dela não guardam a execução de sucesso
   (`saveDataSuccessExecution: none`, ADR 0009), então a API não a mostra, e não há credencial da API do n8n dentro
   dele (a chave escreve em qualquer workflow, por fora do git).

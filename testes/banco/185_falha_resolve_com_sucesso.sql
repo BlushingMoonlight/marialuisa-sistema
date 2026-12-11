@@ -27,12 +27,16 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.detalhe LIKE '02 - %'), 'dia 2: avisou sem repetir';
 
   -- 2. O que volta: 3 rodadas seguidas chegam ao fim; o "voltou" sai uma vez, só na terceira.
+  -- (Só 3 ids ficam guardados: a conta é por execução, e o valor nunca cresce.)
   PERFORM ml.marcar_sucesso(2::smallint, 'exec-1');
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou'), 'fechou com 1 sucesso';
   -- A mesma execução passando pelo sinal por dois caminhos conta uma vez.
   PERFORM ml.marcar_sucesso(2::smallint, 'exec-1');
   PERFORM ml.marcar_sucesso(2::smallint, 'exec-2');
-  ASSERT (SELECT valor FROM ml.estado_workflows WHERE workflow = 2 AND chave = 'rodou_bem') = '2|exec-2', 'contou a mesma execução duas vezes';
+  ASSERT (SELECT valor FROM ml.estado_workflows WHERE workflow = 2 AND chave = 'rodou_bem') = '2|exec-2,exec-1', 'contou a mesma execução duas vezes';
+  -- A, B, A: a primeira de novo, com outra no meio, também não conta (as 3 últimas ficam guardadas).
+  PERFORM ml.marcar_sucesso(2::smallint, 'exec-1');
+  ASSERT (SELECT valor FROM ml.estado_workflows WHERE workflow = 2 AND chave = 'rodou_bem') = '2|exec-2,exec-1', 'A, B, A contou o A duas vezes';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou'), 'fechou com 2 sucessos';
   PERFORM ml.marcar_sucesso(2::smallint, 'exec-3');
   SELECT count(*) INTO n FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND v.detalhe = '02 - Sistema - Limpeza (Erro:500) no nó Limpar o diário';
@@ -68,7 +72,7 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '41 - %' AND resolvida_em IS NULL), 'fechou o que nunca mais rodou';
 
   -- O sinal guarda só a conta e o id da execução, nada de conversa.
-  ASSERT (SELECT bool_and(valor ~ '^[0-9]{1,3}\|[A-Za-z0-9-]{0,40}$') FROM ml.estado_workflows WHERE chave = 'rodou_bem'), 'o sinal guardou outra coisa';
+  ASSERT (SELECT bool_and(valor ~ '^[0-9]{1,3}\|[A-Za-z0-9,-]{0,124}$') FROM ml.estado_workflows WHERE chave = 'rodou_bem'), 'o sinal guardou outra coisa';
 END
 $t$;
 ROLLBACK;

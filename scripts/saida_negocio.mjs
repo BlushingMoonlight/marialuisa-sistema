@@ -46,6 +46,8 @@ export function conferirDestino(d) {
 const SINAL = 'Anotar que rodou bem';
 const noSinal = (num, id, pos) => ({
   id, name: SINAL, type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: pos, executeOnce: true,
+  // O banco que pisca não vira falha do workflow (DEC-405): o sinal segue, e o resultado não muda.
+  alwaysOutputData: true, onError: 'continueRegularOutput',
   parameters: { operation: 'executeQuery',
     query: '-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o "voltou a funcionar".\nSELECT ml.marcar_sucesso(' + num + '::smallint, $1);',
     options: { queryReplacement: '={{ [ $execution.id ] }}' } },

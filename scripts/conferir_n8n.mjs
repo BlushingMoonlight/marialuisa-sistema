@@ -72,7 +72,13 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
         erro(f, `o "${SINAL}" chama a ml.marcar_sucesso(${Number(numTxt)}::smallint, $1) pelo Postgres (DEC-405)`);
       if (((sinal.parameters || {}).options || {}).queryReplacement !== '={{ [ $execution.id ] }}') erro(f, `o "${SINAL}" leva só o id da execução (DEC-405)`);
       if (sinal.executeOnce !== true) erro(f, `o "${SINAL}" roda uma vez por passagem (executeOnce, DEC-405)`);
-      if (sinal.onError) erro(f, `o "${SINAL}" não engole erro (sem onError, DEC-405)`);
+      // A exceção explícita ao "não engolir erro": o sinal é só a anotação do sucesso, depois de o trabalho já ter sido
+      // feito. Se o banco piscar nele, o workflow não pode virar falha (o 25 devolveria erro ao 22 com a mensagem já
+      // enviada, e o 22 a trataria como falha no envio, com risco de reenvio ao terceiro), e o "Devolver o resultado"
+      // tem de rodar sempre: por isso o sinal segue com o erro (continueRegularOutput) e sempre com um item
+      // (alwaysOutputData). O pior caso é um sucesso a menos na conta, que só atrasa o "voltou".
+      if (sinal.onError !== 'continueRegularOutput' || sinal.alwaysOutputData !== true)
+        erro(f, `o "${SINAL}" segue mesmo com o banco fora (onError: continueRegularOutput e alwaysOutputData: true, DEC-405)`);
       if (sinal.disabled) erro(f, `o "${SINAL}" está desligado`);
       if (!entra) erro(f, `nada chega ao "${SINAL}" (DEC-405)`);
       // Depois dele, só o "Devolver o resultado" de quem é chamado por outro workflow.

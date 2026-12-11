@@ -154,6 +154,8 @@
         200
       ],
       "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(96::smallint, $1);",

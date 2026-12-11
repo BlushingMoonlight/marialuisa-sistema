@@ -79,7 +79,7 @@ caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por exec
     assert.match(a.parameters.query, new RegExp('ml\\.marcar_sucesso\\(' + num + '::smallint, \\$1\\)'));
     assert.equal(a.parameters.options.queryReplacement, '={{ [ $execution.id ] }}');
     assert.equal(a.executeOnce, true);
-    assert.ok(!a.onError, 'o sinal não pode engolir erro');
+    assert.equal(a.onError, 'continueRegularOutput'); assert.equal(a.alwaysOutputData, true);
     assert.ok(!w.connections['Anotar que rodou bem']);
   };
   const w02 = ler('02 - Sistema - Limpeza'), w23 = ler('23 - Conversas - Lembrar');
@@ -114,6 +114,24 @@ caso('todo workflow tem o sinal, menos as exceções explicadas; quem é chamado
   const $ = nome => ({ isExecuted: !!feitos[nome], all: () => feitos[nome] || [] });
   assert.deepEqual(new Function('$', cod)($), [{ json: { ok: true, texto: 'resposta inventada' } }]);
   assert.deepEqual(new Function('$', cod)(() => ({ isExecuted: false, all: () => [] })), []);
+});
+caso('o sinal que falha (o banco piscou) não muda o resultado de quem é chamado: o 25 e o 06 devolvem o mesmo (DEC-405)', () => {
+  for (const [nome, fim, saida] of [['25 - Conversas - Falar com a Evolution', null, null], ['06 - Sistema - Perguntar à IA', 'Devolver a resposta', [{ json: { ok: true, texto: 'resposta inventada' } }]]]) {
+    const w = ler(nome);
+    const a = no(w, 'Anotar que rodou bem'), d = no(w, 'Devolver o resultado');
+    // O sinal segue com o erro e sempre com um item: o "Devolver o resultado" roda de qualquer jeito.
+    assert.equal(a.onError, 'continueRegularOutput'); assert.equal(a.alwaysOutputData, true);
+    assert.deepEqual(w.connections['Anotar que rodou bem'].main[0].map(c => c.node), ['Devolver o resultado']);
+    // O "Devolver o resultado" não lê o que o sinal devolveu (nem o erro dele): só o fim do caminho.
+    assert.doesNotMatch(d.parameters.jsCode.split("\n").filter(l => !l.trim().startsWith("//")).join("\n"), /\$input|\$json|Anotar que rodou bem/);
+    const fins = JSON.parse(d.parameters.jsCode.match(/const fins = (\[.*\]);/)[1]);
+    const f = fim || fins[0];
+    const esperado = saida || [{ json: { ok: false, motivo: 'inventado' } }];
+    const $ = n => ({ isExecuted: n === f, all: () => (n === f ? esperado : []) });
+    // O item que o sinal deixa passar com o erro do banco não entra no resultado.
+    const $input = { all: () => [{ json: { error: 'connection terminated' } }] };
+    assert.deepEqual(new Function('$', '$input', d.parameters.jsCode)($, $input), esperado, nome);
+  }
 });
 caso('o conferir_n8n.mjs recusa o workflow novo sem o sinal (DEC-405)', () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sinal-'));
