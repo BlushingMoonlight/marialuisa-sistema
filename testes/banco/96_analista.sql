@@ -131,9 +131,16 @@ BEGIN
   SELECT 'rxsync', 'clinicas', 'Cidade Exemplo', 'Lead Inventado ' || g, '55118' || lpad((8000000 + g)::text, 7, '0'),
          encode(sha256(('lead96-' || g)::bytea), 'hex'), 'lugar-96-' || g, now(), '2026-12-v2', 'com_ficha'
   FROM generate_series(1, 2) g;
+  -- Não incomodar (DEC-364): um lead que conversou com ela depois da pesquisa (o contato 60 respondeu) fica de fora do
+  -- lote, marcado como usado, e não ocupa a cota.
+  INSERT INTO ml.leads (negocio, nicho, cidade, nome, numero, numero_hmac, place_id, buscado_em, teste_versao, estado)
+  VALUES ('rxsync', 'clinicas', 'Cidade Exemplo', 'Lead Inventado 0', '5511870000' || '60', encode(sha256('analista96-60'::bytea), 'hex'),
+          'lugar-96-0', now(), '2026-12-v2', 'com_ficha');
   INSERT INTO ml.trabalho_dia (dia, frente_id) VALUES (hoje, f);
   r := ml.lote_do_dia(f);
   ASSERT (r->>'ok')::boolean, 'o lote: ' || r::text;
+  ASSERT (SELECT usado_em IS NOT NULL AND missao_id IS NULL FROM ml.leads WHERE place_id = 'lugar-96-0')
+     AND (SELECT count(*) FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint) = 2, 'o lead que conversou entrou no lote';
   ASSERT (SELECT count(*) FROM ml.mensagens x JOIN ml.contatos c ON c.id = x.contato_id
           WHERE c.missao_id = (r->>'missao_id')::bigint AND x.estado = 'na_fila' AND x.texto LIKE 'Olá! A clínica responde%') >= 2
      AND NOT EXISTS (SELECT 1 FROM ml.mensagens x JOIN ml.contatos c ON c.id = x.contato_id

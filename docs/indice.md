@@ -5,18 +5,21 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (344)
+## Decisões (347)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-369 | Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde | sql/136 |
 | DEC-368 | O aviso de IA que saiu: a passagem no registro e o "saiu" no painel | sql/136 |
 | DEC-367 | A condição do Jean vale só no que ele disse, e o valor que ele negou não vale como preço | sql/136; trava 42 |
+| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria | — |
 | DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
 | DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
 | DEC-356 | A mesma pessoa com outro número junta no contato que já existe | — |
 | DEC-355 | A prospecção sai no máximo uma a frio por minuto | trava 30 |
+| DEC-354 | O recado a um contato do banco, sem o Jean digitar o número | sql/141; trava 110 |
+| DEC-353 | O aviso de que o contato respondeu sai pelo servidor | sql/141; trava 110; workflow 93, 30 |
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
 | DEC-351 | O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só | sql/140; trava 109 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
@@ -89,7 +92,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-279 | O pessoa.saiu volta ao negócio de origem, pronto e desligado | — |
 | DEC-278 | A publicação conta o que mudou desde a última publicação verde | — |
 | DEC-277 | A mensagem por iniciativa dela que ficou velha na fila sai sem responder de novo | — |
-| DEC-276 | As entradas do site do RXSync, prontas e desligadas (mudou em parte: DEC-283, DEC-350, DEC-351) | sql/088 |
+| DEC-276 | As entradas do site do RXSync, prontas e desligadas (mudou em parte: DEC-283, DEC-350, DEC-351, DEC-364) | sql/088 |
 | DEC-275 | O vigia de hora em hora e o "no ar" de meia em meia hora | — |
 | DEC-274 | A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela | — |
 | DEC-272 | O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site" (mudou em parte: DEC-350) | — |
@@ -181,7 +184,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-185 | O comando "atualizar o CRM" e as perguntas dela ao Jean (mudou em parte: DEC-352) | — |
 | DEC-184 | Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228) | trava 47 |
 | DEC-183 | Sem retorno a quem nunca respondeu, salvo um que o Jean ligue | — |
-| DEC-182 | Dois retornos, e o fim deles | trava 2 |
+| DEC-182 | Dois retornos, e o fim deles (mudou em parte: DEC-364) | trava 2 |
 | DEC-181 | O CRM guarda 6 meses da última conversa; o "pare" sai na hora (mudou em parte: DEC-342) | trava 1 |
 | DEC-180 | O CRM dela, sem tela: primeiro a pesquisa, o fluxo e as questões (a relação da prospecção nasce no primeiro contato: DEC-228) | — |
 | DEC-179 | O n8n fora do ar em 03/12 foi o reinício da VPS | — |
@@ -354,7 +357,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (109)
+## Travas (110)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -467,3 +470,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 107 | Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele: o pedido vale só com a frase da própria pessoa, de daqui a 5 minutos (…) | banco, n8n |
 | 108 | Toda entrada do site da AVX entra direto, com a porta fechada por padrão, e só recebe a resposta, uma vez: o webhook público do 95 confere o cabeçalho de (…) | n8n, banco, `scripts/hosts_permitidos.json` |
 | 109 | O lead dos sites na hora, com um aviso só: a pessoa que chega por uma entrada do site vira lead quente no CRM e a vez abre na hora; o aviso do lead é (…) | n8n, banco |
+| 110 | O aviso da resposta e o recado pelo contato: a resposta de um contato avisa o Jean uma vez, sem o texto, só depois de uma mensagem dela que saiu e de pelo (…) | n8n, banco |

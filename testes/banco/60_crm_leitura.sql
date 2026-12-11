@@ -157,6 +157,20 @@ BEGIN
      AND NOT has_function_privilege('ml_leitura', 'ml.perguntas_do_dia(timestamptz)', 'EXECUTE')
      AND NOT has_function_privilege('ml_leitura', 'ml.resumo_do_tipo(text)', 'EXECUTE'), 'os acessos do ml_leitura';
 
+  -- O limite de 3 perguntas por dia (DEC-187, trava 54): 4 reuniões que passaram, numa terça, viram 3 perguntas; a
+  -- quarta fica para o dia útil seguinte.
+  v_agora := v_agora + interval '14 days';
+  FOR n IN 1..4 LOOP
+    INSERT INTO ml.pessoas (numero_hmac, nome, tipo, origem, origem_detalhe, base_legal)
+    VALUES (encode(sha256(convert_to('limite60-' || n, 'UTF8')), 'hex'), 'Limite Inventado ' || n, 'empresa', 'teste', 's', 'b')
+    RETURNING id INTO p3;
+    INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, reuniao_em, missao_origem_id, atualizada_em)
+    SELECT p3, r2.tipo, 'reuniao_marcada', v_agora - interval '3 days', m, now() - interval '1 day' FROM ml.relacoes r2 WHERE r2.id = rel2;
+  END LOOP;
+  ASSERT (SELECT count(*) FROM ml.perguntas_do_dia(v_agora)) = 3, 'passou de 3 no dia';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.perguntas_do_dia(v_agora + interval '1 hour')), 'perguntou a quarta no mesmo dia';
+  ASSERT (SELECT count(*) FROM ml.perguntas_do_dia(v_agora + interval '1 day')) = 1, 'a quarta não ficou para o dia seguinte';
+
   -- Nenhuma mensagem saiu nem foi à fila.
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida') = msgs, 'a leitura ou as perguntas puseram mensagem na fila';
 END

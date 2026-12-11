@@ -401,6 +401,102 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "id": "29ba50c6-1919-478d-a85a-574f2f278454",
+      "name": "Ler as respostas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        360
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O aviso de que o contato respondeu (DEC-353, trava 110): quem respondeu à Maria depois de pelo menos 1 hora sem\n-- escrever, uma vez por resposta, marcado no banco antes de ir ao 30; nunca o texto.\nSELECT ml.respostas_para_avisar() AS r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "2b5cf9b7-f970-4d02-9990-40b8fcea6f6c",
+      "name": "Separar as respostas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// As respostas que a ml.respostas_para_avisar devolveu (DEC-353): um item por contato, com o evento fixo, a missão e o\n// detalhe em JSON que veio do banco (a marca, o primeiro nome, o final e o contato); nada, se não houver.\nconst r = $input.first().json.r;\nconst lista = Array.isArray(r) ? r : [];\nreturn lista.filter(a => a && a.evento === 'contato_respondeu' && /^[0-9]{1,18}$/.test(String(a.contato_id)))\n  .map(a => ({ json: { evento: 'contato_respondeu', missao_id: /^[0-9]{1,18}$/.test(String(a.missao_id)) ? String(a.missao_id) : '',\n    detalhe: String(a.detalhe || '').slice(0, 1000) } }));\n"
+      }
+    },
+    {
+      "id": "d9a4ddcf-52a3-4022-83a5-5a216dfa8c9d",
+      "name": "Avisar o Jean da resposta",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        360
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
     }
   ],
   "connections": {
@@ -414,6 +510,11 @@
           },
           {
             "node": "Ler os leads novos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler as respostas",
             "type": "main",
             "index": 0
           },
@@ -501,6 +602,28 @@
           }
         ],
         []
+      ]
+    },
+    "Ler as respostas": {
+      "main": [
+        [
+          {
+            "node": "Separar as respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar as respostas": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean da resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
