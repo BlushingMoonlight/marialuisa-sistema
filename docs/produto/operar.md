@@ -96,22 +96,23 @@ O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado
 | `geral.parar_tudo` | o "parar tudo" | pelo comando próprio | "para tudo" |
 | `geral.lead_novo` | aviso de cada lead novo | sempre ligado, não desliga (DEC-272) | não precisa |
 | `geral.avisos_de_negocio` | avisos de negócio e registro técnico | ligado em produção (DEC-259, DEC-309) | já ligado |
-| `geral.resumo_dia` e `geral.resumo_semana` | os resumos | desligados (DEC-262) | "liga geral.resumo_dia" |
-| `geral.melhorias` | pedidos de melhoria dela, só em Issue | desligado (DEC-294) | "liga geral.melhorias" |
-| `geral.painel` | o painel de TV | desligado (DEC-298) | "liga geral.painel" |
+| `geral.resumo_dia` e `geral.resumo_semana` | os resumos | ligados em 06/12 (DEC-262) | já ligados |
+| `geral.melhorias` | pedidos de melhoria dela, só em Issue | ligado em 11/12 (DEC-294, DEC-382) | já ligado |
+| `geral.painel` | o painel de TV | ligado em 06/12 (DEC-298) | já ligado |
 | `geral.trocar_numero` | a troca do número | desligado até precisar (DEC-307) | "liga geral.trocar_numero" |
 | `jean.secretaria`, `jean.orcamento`, `jean.lembretes` | o papel 1 | como está | "liga jean.secretaria" |
 | `jean.tudo`, `rxsync.tudo`, `avx.tudo` | parar ou soltar tudo de um papel ou empresa | ligados (DEC-308) | "liga rxsync.tudo" |
 | `rxsync.ficha`, `rxsync.mini_teste`, `rxsync.demonstracao` | entradas do site da RXSync | ligados (DEC-283) | "liga rxsync.ficha" |
-| `rxsync.chat` | o chat do site | desligado (DEC-284) | "liga rxsync.chat" |
+| `rxsync.chat` | o chat do site | ligado em 06/12 (DEC-284) | já ligado |
 | `rxsync.retomada` | a 2ª e a 3ª vez de quem parou no meio | ligado (DEC-283) | "liga rxsync.retomada" |
-| `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.whatsapp_caiu`, `rxsync.checkin`, `rxsync.retencao`, `rxsync.cobranca` | acompanhamento das clínicas | desligados (DEC-266) | "liga rxsync.checkin" |
+| `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.whatsapp_caiu`, `rxsync.checkin` | acompanhamento das clínicas | ligados em 11/12 (DEC-266) | já ligados |
+| `rxsync.retencao`, `rxsync.cobranca` | quem quer cancelar ou parou; a cobrança atrasada | desligados (DEC-266) | "liga rxsync.retencao" |
 | `rxsync.indicacao` | lembrete de indicação no 30º dia | ainda a construir, não liga (Q-150) | não liga |
-| `rxsync.lead` | devolve à Central da RXSync o que ela fez com cada lead | desligado (DEC-396); liga depois de a RXSync ligar o lado dela | "liga rxsync.lead" |
+| `rxsync.lead` | devolve à Central da RXSync o que ela fez com cada lead | ligado em 11/12 (DEC-396) | já ligado |
 | `rxsync.prospeccao` | a frente do papel 4 | pelo "bora trabalhar" | "bora trabalhar" |
-| `rxsync.saida` | avisa a RXSync que a pessoa saiu | desligado (DEC-279) | "liga rxsync.saida" |
-| `avx.site` | toda entrada do site da AVX direto à Maria | desligado (DEC-331); liga depois de o site apontar para o endereço novo | "liga avx.site" |
-| `avx.ficha` | a resposta à ficha da AVX | desligado (DEC-267) | "liga avx.ficha" |
+| `rxsync.saida` | avisa a RXSync que a pessoa saiu | ligado em 06/12 (DEC-279) | já ligado |
+| `avx.site` | toda entrada do site da AVX direto à Maria | ligado em 09/12 (DEC-331) | já ligado |
+| `avx.ficha` | a resposta à ficha da AVX | ligado em 06/12 (DEC-267) | já ligado |
 | `avx.orcamento_fornecedores` | orçamento a fornecedores | desligado (DEC-267) | "liga avx.orcamento_fornecedores" |
 | `avx.retomada`, `avx.prospeccao`, `avx.saida` | saíram com o n8n e a prospecção da AVX | fora do ar (DEC-331, DEC-337) | não ligam |
 | `rxsync.aviso_ia`, `avx.aviso_ia` | aviso de IA na 1ª mensagem | saiu (DEC-347) | não ligam |
