@@ -1,4 +1,5 @@
-// Teste: o 01, de hora em hora, avisa a falha que continua e a que voltou a funcionar (DEC-162) e os comandos demais
+// Teste: o 01, de hora em hora, avisa a falha que continua (DEC-162) e a que voltou a funcionar, só pelo "rodou bem"
+// (DEC-405; o 02 e o 23 anotam o sinal no fim) e os comandos demais
 // numa hora (DEC-163), um aviso por linha que o banco devolve; o 30 tem o texto de cada um.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/falhas.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
@@ -24,10 +25,11 @@ caso('o 01 roda de hora em hora e manda ao 30 cada aviso que o banco devolve', (
 caso('o 30 tem os textos da falha que continua, da que voltou e dos comandos demais', () => {
   const js = no(w30, 'Montar o aviso').parameters.jsCode;
   const aviso = (evento, detalhe) => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) })[nome], mk({ nome: null }))[0].json;
-  assert.match(aviso('falha', '12 - Comandos - Pausar missão (Erro:500)').texto, /aviso de novo a cada 6 horas, e aviso quando voltar a funcionar/);
+  assert.match(aviso('falha', '12 - Comandos - Pausar missão (Erro:500)').texto, /Enquanto ela se repetir, aviso de novo a cada 6 horas, e aviso quando o workflow rodar bem de novo/);
   assert.match(aviso('falha_continua', '12 - Comandos - Pausar missão (Erro:500) 3 vezes').texto, /^A falha continua \(12 - Comandos - Pausar missão \(Erro, 500\) 3 vezes\)\. Aviso de novo daqui a 6 horas/);
   assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').assunto, /Voltou a funcionar/);
-  assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /^Sem a falha há 6 horas, dou como resolvida .*ainda não rodou de novo/);
+  assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /^O workflow rodou bem de novo depois da falha, então dou como resolvida \(12 - Comandos - Pausar missão/);
+  assert.doesNotMatch(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /6 horas/);
   assert.match(aviso('comandos_demais', '23').texto, /Passaram de 20 comandos na última hora \(23\)/);
 });
 caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
@@ -67,5 +69,25 @@ caso('a falha do próprio 30 vai direto por e-mail, sem passar pelo 30 nem pelo 
   assert.match(texto({ workflow_nome: '30 - Avisos - Avisar o Jean', tipo: 'Erro', no: '' }, true).text, /\(Erro e o banco não respondeu\)\. Enquanto/);
   // Só o 01 sai do Avisar a falha? para o 30; a falha do 30 nunca chama o 30.
   assert.deepEqual(liga(w01, 'Avisar a falha?'), ['Avisar o Jean']);
+});
+caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por rodada (DEC-405, trava 125)', () => {
+  const sinal = (w, num) => {
+    const a = no(w, 'Anotar que rodou bem');
+    assert.ok(a, w.name + ' sem o sinal');
+    assert.equal(a.type, 'n8n-nodes-base.postgres');
+    assert.match(a.parameters.query, new RegExp('ml\\.marcar_sucesso\\(' + num + '::smallint\\)'));
+    assert.equal(a.executeOnce, true);
+    assert.ok(!a.onError, 'o sinal não pode engolir erro');
+    // Nada sai do sinal: ele é o fim.
+    assert.ok(!w.connections['Anotar que rodou bem']);
+  };
+  const w02 = ler('02 - Sistema - Limpeza'), w23 = ler('23 - Conversas - Lembrar');
+  sinal(w02, 2); sinal(w23, 23);
+  assert.deepEqual(w02.connections['Limpar o diário'].main[0].map(c => c.node), ['Anotar que rodou bem']);
+  // O 23: com quem lembrar, depois do 21; sem ninguém, o item vazio vai direto ao sinal.
+  assert.equal(no(w23, 'Quem lembrar').alwaysOutputData, true);
+  assert.deepEqual(w23.connections['Tem quem lembrar?'].main.map(s => s.map(c => c.node)), [['Perguntar à IA (21)'], ['Anotar que rodou bem']]);
+  assert.deepEqual(w23.connections['Perguntar à IA (21)'].main[0].map(c => c.node), ['Anotar que rodou bem']);
+  assert.match(no(w01, 'Leia-me').parameters.content, /nunca pelo silêncio/);
 });
 console.log(`As falhas e os comandos: ${n} casos certos.`);

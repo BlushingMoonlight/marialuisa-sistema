@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-412**. A DEC-405 é da falha resolvida, num PR em paralelo. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-412**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
 
 ## DEC-411 — No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege
@@ -31,6 +31,30 @@ paralelo de 10 e 11/12/2026 acabaram).
 
 11/12/2026. Resposta do Jean à Q-152, passada pelo orquestrador. Dinheiro (verba, meta, troca de modelo), apagar dado (esquecer, tirar material, tirar dos "Números que ela não responde"), mensagem a mais de 5 pessoas (lote, "bora trabalhar", ligar o touch point que manda a muita gente), o recado a um contato, a troca do número e o desligar do `<marca>.saida`, do `geral.avisos_de_negocio` e do `*.aviso_ia` pedem o "pode"; o que só protege (desligar, pausar, parar tudo, segurar) e o resto do dia a dia saem direto, com a frase de confirmação. O grupo é do catálogo, nunca da IA. Seção 2.1 de [`docs/fluxo/conversa.md`](fluxo/conversa.md); trava 116.
 
+## DEC-405 — A falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio
+
+11/12/2026. Decisão do Jean de 11/12/2026 (o alarme de falha tem de funcionar direito), passada pelo orquestrador.
+**Substitui a parte do "resolvida" da DEC-162** (a falha que não se repetia há 6 horas era dada como resolvida); o
+resto da DEC-162 (o "continua" a cada 6 horas) e a DEC-402 continuam. O fluxo: `docs/fluxo/mecanismos.md`, seção 5.
+
+- **O problema:** um workflow diário que falha todo dia (o 02, o 23) recebia o "voltou a funcionar" toda manhã, 6 horas
+  depois da falha, sem ter voltado; e a falha seguinte abria como nova, sem nunca chegar ao "continua".
+- **O certo, como nos monitores de rotina** (Sentry Crons, Healthchecks.io, Better Stack; as fontes no fluxo): a falha
+  aberta só fecha com um **sinal de sucesso do mesmo workflow, posterior à última falha**. O sinal é o nó "Anotar que
+  rodou bem" no fim do caminho (`ml.marcar_sucesso(NN)`, que grava só a hora em `ml.estado_workflows`, chave
+  `rodou_bem`), `sql/185`. O 01, de hora em hora, fecha a falha e manda o "voltou a funcionar" uma vez.
+- **A que continua** ganha o aviso a cada 6 horas só enquanto se repete; **a que não se repete e não tem sucesso** fica
+  aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim).
+- **A falha do próprio 30** (DEC-038, DEC-402) segue fora do "voltou": fecha em silêncio depois de 6 horas sem se
+  repetir, como antes, para a próxima voltar a mandar o e-mail da falha nova.
+- **Neste passo, o sinal está no 02 e no 23** (os diários do caso). No 23, o "Quem lembrar" segue com um item vazio
+  quando não há ninguém (o "sempre seguir"), para a rodada vazia também anotar. Os outros workflows ganham o sinal
+  depois (Pendências do PR); sem ele, a falha deles fica aberta até se repetir, e o "voltou" não sai.
+- **Por que não a API de execuções do n8n:** os workflows dela não guardam a execução de sucesso
+  (`saveDataSuccessExecution: none`, ADR 0009), então a API não a mostra, e não há credencial da API do n8n dentro
+  dele (a chave escreve em qualquer workflow, por fora do git).
+- Trava 125. Testes: `testes/banco/185_falha_resolve_com_sucesso.sql` (o diário que falha todo dia, o que volta e o que
+  nunca mais roda), `testes/banco/43_falhas_e_comandos.sql` e `testes/n8n/falhas.mjs`.
 ## DEC-404 — A Maria só conversa e a consulta livre aos dados dela: o fluxo
 
 11/12/2026. Decisões do Jean de 11/12/2026 (a seção 6.2 do brainstorm do `saas-standards`), passadas pelo orquestrador.
@@ -4754,6 +4778,9 @@ diz o mesmo. O teste `44_missoes.sql` e o `testes/n8n/missoes.mjs` conferem.
 `testes/n8n/falhas.mjs` conferem.
 
 ## DEC-162 — A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou
+
+**Mudou em parte pela DEC-405:** a falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio
+de 6 horas.
 
 03/12/2026. Resposta do Jean à Q-067 (a sugestão). Ajusta a DEC-038, que continua valendo no resto. A falha abre e avisa
 como antes. De hora em hora, o 01 confere as abertas (`ml.vigiar_falhas_e_comandos`, `sql/038`):

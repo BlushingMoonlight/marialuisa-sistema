@@ -5,7 +5,7 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (386)
+## Decisões (387)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-408 | A consulta livre mostra o nome da pessoa | trava 124; trava 122 |
 | DEC-407 | O desfazer volta a última ordem direta, com o grupo do item contrário | trava 116 |
 | DEC-406 | O que pede o "pode" quando a Maria só conversa | trava 116 |
+| DEC-405 | A falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio | — |
 | DEC-404 | A Maria só conversa e a consulta livre aos dados dela: o fluxo | — |
 | DEC-403 | O Toada sai da Maria | — |
 | DEC-402 | A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu | — |
@@ -243,7 +244,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-165 | A missão parada há 5 dias faz o Jean receber "encerro?" | sql/039 |
 | DEC-164 | A prospecção de um negócio sem manual é recusada | sql/039 |
 | DEC-163 | O aviso dos comandos demais numa hora | sql/038; trava 27 |
-| DEC-162 | A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou | sql/038 |
+| DEC-162 | A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou (mudou em parte: DEC-405) | sql/038 |
 | DEC-161 | Sai o aviso dos 80% dos créditos do Claude | — |
 | DEC-160 | A OpenAI responde a mensagem que o Claude não conseguiu | sql/037 |
 | DEC-159 | O desconto só por ordem do briefing, sem valor nem faixa (mudou em parte: DEC-174) | trava 3 |
@@ -396,7 +397,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (124)
+## Travas (125)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -524,3 +525,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ, nome de empresa nem o esquecido e o apagado; o nome da pessoa (…) | banco, Git |
 | 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco segura (…) | n8n |
 | 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e (…) | n8n, Projeto |
+| 125 | A falha de um workflow só se resolve quando o mesmo workflow roda bem depois da última falha, nunca pelo silêncio: o "voltou a funcionar" sai uma vez, só com o (…) | banco, n8n |

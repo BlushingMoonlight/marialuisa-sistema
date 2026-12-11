@@ -1,9 +1,10 @@
-# Fluxo: a agenda real, a revisão das conversas e a biblioteca
+# Fluxo: a agenda real, a revisão das conversas, a biblioteca e as falhas
 
 O fluxo dos mecanismos que o Jean pediu em 03/12/2026 e decidiu no mesmo dia: a agenda real dele nas reuniões da
 prospecção (DEC-197), a revisão das próprias conversas pelo Projeto (DEC-198) e a biblioteca de material (DEC-199).
 Para quem constrói e confere cada um. O "quem decide, pela Receita" saiu (DEC-200): a indicação pela própria empresa
-(DEC-196) já resolve. O "saúde do número" ficou de fora, por decisão do Jean.
+(DEC-196) já resolve. O "saúde do número" ficou de fora, por decisão do Jean. As falhas dos workflows, resolvidas só quando o workflow roda bem
+de novo (DEC-405), estão na seção 5.
 
 Como na pasta inteira: sem visual; no lugar dos toques, as mensagens do Jean.
 
@@ -220,7 +221,60 @@ flowchart TD
 | 2 | A agenda real | o 09 (ler a agenda), a conferência e as reservas (`sql/058`), o 21 e o 30 | nada novo | 26, 32, 33 e 40 (a exceção) e a nova 56 | feito, com a variável vazia: o endereço entra quando o Jean puser na `ML_AGENDA_ICAL` (DEC-221); a faixa e as exceções pelo Projeto (o comando 55, DEC-202) |
 | 3 | A biblioteca | guardar, listar e tirar (o 20 e o 17), mandar pela fila (o 21 e o 22, `sql/059`) | a lista na leitura | a nova 57 | feito |
 
+## 5. As falhas: resolvidas só quando o workflow roda bem de novo (DEC-405)
+
+Decisão do Jean de 11/12/2026: o alarme de falha tem de funcionar direito. Antes (DEC-162), a falha que não se repetia
+há 6 horas era dada como resolvida, e um workflow diário que falhava todo dia mandava o "voltou a funcionar" toda
+manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes no fim): a falha só se resolve com um
+**sinal de sucesso do mesmo workflow, depois da última falha**, nunca pelo silêncio.
+
+**O que entra e o que grava:**
+
+1. **A falha** (como antes): o workflow falha, o n8n chama o 01, que grava em `ml.falhas` só o workflow, o nó e o tipo
+   (`ml.registrar_falha`, DEC-039). A primeira vez é a falha nova, com um aviso ao Jean (pelo 30, que manda pelo
+   e-mail, DEC-300). A mesma falha aberta só soma em "vezes".
+2. **O sinal de sucesso** (novo): no fim do caminho, o workflow passa pelo "Anotar que rodou bem"
+   (`ml.marcar_sucesso(NN)`), que grava só a hora em `ml.estado_workflows` (chave `rodou_bem`). Quem falhou no meio
+   nunca chega lá. Neste passo, o sinal está no 02 (a limpeza da madrugada) e no 23 (o lembrar das 10h), os dois
+   diários do caso.
+3. **De hora em hora, o 01** (`ml.vigiar_falhas_e_comandos`), para cada falha aberta:
+   - o mesmo workflow tem o "rodou bem" **depois da última falha**: fecha a falha e manda o "voltou a funcionar", uma
+     vez (a falha fecha no mesmo passo);
+   - a falha se repetiu depois do último aviso, que foi há 6 horas ou mais: "a falha continua", com quantas vezes;
+   - nem uma coisa nem outra: fica aberta e calada. É o caso do workflow que nunca mais roda (desligado, ou sem o
+     sinal ainda): sem lembrete sem fim e sem "voltou".
+4. **A falha do próprio 30** (DEC-038, DEC-402): continua sem aviso pelo 30 e com o e-mail direto do 01 na falha nova;
+   fecha em silêncio depois de 6 horas sem se repetir, como antes, para a próxima voltar a mandar o e-mail. Ela nunca
+   dá o "voltou".
+
+**Os três cenários** (os testes `testes/banco/185_falha_resolve_com_sucesso.sql` e `testes/n8n/falhas.mjs`):
+
+| Cenário | O que o Jean recebe |
+| --- | --- |
+| O diário que falha todo dia (o 02 às 3h30) | A falha nova no primeiro dia; depois, a cada madrugada em que ela se repete, um "continua" (o último aviso foi há mais de 6 horas); nunca o "voltou" |
+| O que volta | O "voltou a funcionar" uma vez, na rodada do 01 depois da primeira rodada que chegou ao fim; se falhar de novo, é uma falha nova |
+| O que nunca mais roda | Só a falha nova; depois, nada, e ela fica aberta |
+
+**O que fica de fora deste passo** (nas Pendências do PR): o sinal nos outros workflows. Sem o sinal, a falha deles
+fica aberta e calada até se repetir (aí, o "continua"), e o "voltou" não sai, o que é o certo: o silêncio não prova
+nada. Os workflows de cada mensagem (o 21, os webhooks) rodam muitas vezes por dia, e neles o sinal no fim do caminho
+fecharia a falha com a próxima mensagem que der certo.
+
+**Por que não a API de execuções do n8n:** todos os workflows dela têm `saveDataSuccessExecution: none` (as execuções
+de sucesso não ficam guardadas, ADR 0009), então a API não mostra o sucesso; e não há credencial da API do n8n dentro
+dele (`scripts/credenciais.json`), nem deve haver: a chave da API escreve em qualquer workflow, por fora do git.
+
+**As mensagens do Jean:** nenhuma. Os avisos chegam como antes, pelo e-mail.
+
 ## Fontes
 
 - [Google: sincronizar a agenda com outros programas](https://support.google.com/calendar/answer/37648?hl=pt) (o
   endereço secreto no formato iCal, o "Redefinir", a conta do trabalho), consultado em 03/12/2026.
+- [Sentry: margens e limites dos monitores de rotina](https://sentry.io/changelog/2023-12-20-margins-and-thresholds-for-cron-monitors)
+  (o "recovery threshold": a falha fecha depois de check-ins saudáveis seguidos), consultado em 11/12/2026.
+- [Healthchecks.io: documentação](https://healthchecks.io/docs/) (o estado volta a "up" quando o sinal de sucesso
+  chega; sem o sinal, fica "down"), consultado em 11/12/2026.
+- [Better Stack: monitor de cron e heartbeat](https://betterstack.com/docs/uptime/cron-and-heartbeat-monitor) (a rotina
+  agendada vigiada pelo sinal de vida que ela manda ao rodar), consultado em 11/12/2026.
+- [n8n: a API de execuções](https://docs.n8n.io/connect/n8n-api/executions) (o filtro por `status` e `workflowId`),
+  consultado em 11/12/2026.
