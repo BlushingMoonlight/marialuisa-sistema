@@ -8,7 +8,8 @@
 -- decidir; só o lead que chega agora é atendido.
 -- Quem usa: o 93 (a ml.api_evento_da_pessoa) e o 95 (a ficha do site da AVX), que pegam a permanente por esta função,
 -- e a importação dos contatos antigos da AVX (a ml.api_importar_contato, sql/124), que também reabre.
--- Apaga dado: não. Muda dado: não (a reabertura só acontece quando chega um lead).
+-- Apaga dado: não. Muda dado: sim, no Merge a permanente encerrada já reabre (pedido do Jean, 10/12, 23h42: tudo ligado),
+--   e a vez de quem já estava nela acaba, sem mensagem atrasada; depois, reabre também quando chega um lead.
 -- Pode rodar de novo: sim (CREATE OR REPLACE).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
@@ -48,3 +49,7 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.missao_permanente(text) IS 'A missão permanente de atendimento da marca ("o atendimento da RXSync"), criada no primeiro evento com o <marca>.retomada ligado, com a janela padrão (DEC-260, DEC-263); a encerrada reabre quando o lead chega, para nunca deixar um lead do site sem resposta, e a vez aberta de quem já estava nela acaba (DEC-365).';
 REVOKE ALL ON FUNCTION ml.missao_permanente(text) FROM PUBLIC;
+
+-- Pedido do Jean (10/12, 23h42): a permanente fica ligada já, sem esperar o próximo lead; quem já estava nela (todos
+-- atendidos por outras missões) não recebe nada atrasado.
+SELECT ml.missao_permanente(m.marca) FROM ml.missoes m WHERE m.permanente AND m.estado = 'encerrada';
