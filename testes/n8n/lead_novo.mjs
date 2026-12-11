@@ -89,7 +89,7 @@ caso('o 30: quem voltou ao site com outro número, como uma pessoa contando (o c
   const a = comContexto('lead_novo', { marca: 'RXSync', entrada: 'cadastro', nome: 'Lorena', final: '0891', empresa: 'Clínica Exemplo', ela_chama: true,
     vez: { gatilho: 'ficha.iniciada', vezes: 1 } }, { conhecida: true, desde: 'na semana passada', ultima: 'site', outro_numero: true });
   assert.equal(a.assunto, 'Maria Luísa, Voltou um lead da RXSync');
-  assert.equal(a.texto, 'Na RXSync, Lorena, da Clínica Exemplo, que passou pelo site na semana passada, voltou e começou o cadastro no site agora, desta vez com outro número, terminado em 0891. '
+  assert.equal(a.texto, 'Na RXSync, a Lorena, da Clínica Exemplo, aquela que passou pelo site na semana passada, voltou e começou o cadastro no site agora, desta vez com outro número, terminado em 0891. '
     + 'Não mando nada agora, deixo terminar. Se o cadastro não terminar, chamo 2 horas depois, na janela, para ajudar com o que faltou, uma vez. Se não quiser, desligue a ficha do RXSync.');
 });
 

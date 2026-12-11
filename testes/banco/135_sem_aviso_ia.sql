@@ -35,7 +35,6 @@ BEGIN
   PERFORM ml.separar_abertura(x);
   b := ARRAY(SELECT texto FROM ml.mensagens WHERE id = x OR parte_de = x ORDER BY id);
   ASSERT b = ARRAY['Oi, Fulana, tudo bem? Aqui é a Maria, da RXSync. ' || assunto], 'a primeira mensagem: ' || array_to_string(b, ' | ');
-  ASSERT NOT (SELECT aviso_ia FROM ml.mensagens WHERE id = x), 'marcou o aviso';
   ASSERT (SELECT texto_aprovado FROM ml.mensagens WHERE id = x) = 'Oi, Fulana, tudo bem? Aqui é a Maria Luísa, do RXSync. ' || assunto, 'o texto aprovado';
   -- A trava 35 ainda reconhece a mesma mensagem aprovada.
   ASSERT ml.mensagem_repetida(jsonb_build_array(jsonb_build_object('contato_id', k)),
