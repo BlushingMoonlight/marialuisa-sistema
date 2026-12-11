@@ -4,8 +4,39 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-379**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 estão reservados para
-outra sessão (11/12/2026).
+Próximo número livre: **DEC-393**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 e 379 a 389 estão
+reservados para as sessões em paralelo (11/12/2026).
+
+## DEC-392 — A ficha da AVX escuta primeiro; a reunião quando fizer sentido
+
+11/12/2026. Decisão do Jean. **Muda a DEC-319** só na ordem da conversa da ficha (`avx.ficha`, DEC-267). No manual
+`manuais/negocio_avx.md` e no pedido do workflow 21 (o bloco da ficha).
+
+- Sem reunião logo de cara: primeiro a Maria escuta, conversa e mostra que entende do assunto, só com o que está no
+  manual e no conhecimento da AVX, sem inventar produto, obra, número nem prazo.
+- A reunião com a equipe da AVX vem quando a pessoa pedir ou quando a conversa chegar lá (orçamento, projeto, visita ou
+  valor); os horários continuam vindo do servidor, nunca da IA.
+- O touch point `avx.ficha` continua desligado: o Jean liga pelo comando quando quiser. Testes: o
+  `testes/n8n/concierge_avx.mjs` e o caso 27 do ensaio.
+
+## DEC-391 — A frio, uma vez só: quem já recebeu nunca recebe outra
+
+11/12/2026. Decisão do Jean. **Completa a DEC-342** (os 6 meses saíram) e **a DEC-364** (o "não incomodar"). No
+`sql/176` e na trava 51.
+
+- Na prospecção a frio (a missão de prospecção com o contato de uma lista, da busca ou de uma indicação), a mensagem dela
+  que sai marca o número no CRM dela, a tabela `ml.crm_frio`, só com o hash do número e a data; a marca vale em qualquer
+  missão e qualquer negócio, e fica também depois do "esquecer" e da limpeza (como os bloqueios), sem nome nem conversa.
+- Quem está lá nunca recebe outra a frio: a lista nova recusa o número (ou o deixa de fora, com o "pular os recusados")
+  com o motivo `ja_recebeu_a_frio`, e a iniciativa dela (a indicação e o lote da empresa, pela `ml.nao_incomodar`) também.
+- As missões em que o Jean nomeia a pessoa (a origem `indicacao_jean`) seguem livres (DEC-342); quem escreveu pelo site
+  (a missão permanente) não conta como a frio. As aberturas que já saíram entram na tabela no próprio `sql/176`.
+
+## DEC-390 — A missão 6 foi teste e fica encerrada
+
+11/12/2026. Decisão do Jean. A missão 6 (a prospecção dos consultórios de Blumenau) foi teste: o `sql/175` encerra a
+missão sem mensagem a ninguém (o que estava na fila ou retido é descartado, os contatos ficam inativos e não sai o
+agradecimento). Só age se a missão 6 ainda for aquela prospecção e não estiver encerrada; pode rodar de novo.
 
 ## DEC-378 — No aviso, a empresa do CRM só com a relação no negócio do contato
 

@@ -764,4 +764,42 @@ export async function casos(c) {
     exigir(!m.sql(`SELECT 1 AS x FROM ml.ordens_pendentes WHERE usada_em IS NULL AND NOT descartada AND criada_em >= $1`, [agora]).length, 'ficou uma ordem esperando o Jean');
     semFalha(k);
   });
+
+  // 27. A ficha da AVX (DEC-392): sem reunião logo de cara. A pessoa manda a ficha do site; a primeira mensagem é a do
+  // concierge, que escuta e pergunta, com a regra de não oferecer a reunião; a pessoa conta da casa e pergunta, e a
+  // resposta segue o manual da AVX (o conhecimento, nada inventado), sem a reunião forçada. Nada do Jean.
+  await caso('ficha da AVX: primeiro escuta e conversa, a reunião só quando fizer sentido', async k => {
+    m.ajustar('2027-01-08T13:00:00Z');   // sexta, 10h
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(5);
+    k.wa = falsos.enviados.whatsapp.length; k.ia = falsos.enviados.ia.length; k.falhas = m.falhas.length;
+    const MORADOR = num('5548984', '550098');
+    const ficha = { name: 'Pessoa Inventada da Ficha', email: 'ficha27@exemplo.invalid', phone: '+' + MORADOR, state: 'SC',
+      city: 'Cidade Exemplo', subject: 'projeto-residencial', message: 'Quero automatizar a casa nova.', website: '' };
+    const r = await m.tentar('95 - API - Ficha do site da AVX', { itens: [{ headers: { 'x-avx-origem': 'avx-site-2026', 'x-forwarded-for': '203.0.113.27' }, body: ficha }] });
+    exigir(r.ok, 'o 95 falhou: ' + r.erro);
+    await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    m.avancar(31 * 60e3);
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(6);
+    const kc = contatoDe(MORADOR);
+    exigir(kc, 'o contato da ficha da AVX não existe');
+    const textoDe = p => JSON.stringify([p.sistema, p.pedido]);
+    const pedFicha = falsos.enviados.ia.slice(k.ia).filter(p => /A FICHA DA AVX \(DEC-267\)/.test(textoDe(p)));
+    exigir(pedFicha.length >= 1, 'a vez da ficha da AVX não foi pedida à IA: ' + JSON.stringify(m.sql(`SELECT estado, motivo FROM ml.api_eventos ORDER BY id DESC LIMIT 1`)));
+    const tf = textoDe(pedFicha[0]);
+    exigir(/Não ofereça a reunião logo de cara/.test(tf) && /só com o que está no conhecimento da AVX/.test(tf), 'a regra nova não foi à IA');
+    exigir(!/o próximo passo é uma reunião/.test(tf), 'a regra antiga da reunião ainda foi à IA');
+    exigir(para(MORADOR).length >= 1, 'a primeira mensagem da ficha não saiu');
+    // A pessoa conta da casa e pergunta: a resposta vem com o manual da AVX, que pede escutar antes da reunião.
+    const kia = falsos.enviados.ia.length, antes = para(MORADOR).length;
+    responder({ resposta: 'Que bom! Na AVX, o interruptor físico funciona sempre, mesmo sem internet e sem a central. A casa já está em obra?', estado: 'respondeu' });
+    await chega(MORADOR, 'É uma casa em obra. O interruptor continua funcionando se cair a internet?');
+    await fila(10);
+    exigir(para(MORADOR).slice(antes).some(x => /interruptor físico funciona sempre/.test(x.texto)), 'a resposta não saiu: ' + JSON.stringify(para(MORADOR).slice(antes)));
+    const pedResp = falsos.enviados.ia.slice(kia).filter(p => textoDe(p).includes('O interruptor continua funcionando'));
+    exigir(pedResp.length >= 1 && /Não ofereça a reunião logo de cara \(DEC-392\)/.test(textoDe(pedResp[0])), 'a resposta não levou o manual da AVX com a regra nova');
+    exigir(!ultimaParaJean(k).some(t => /me responda pode|precisa de você/i.test(t)), 'o Jean teve de responder: ' + JSON.stringify(ultimaParaJean(k)));
+    semFalha(k);
+  });
 }

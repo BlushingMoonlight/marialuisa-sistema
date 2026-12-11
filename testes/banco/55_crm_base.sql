@@ -126,10 +126,11 @@ BEGIN
            jsonb_build_object('tipo','empresa','nome','Estúdio 6','numero','11 3456-' || '0916','numero_hmac',h6,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
          'Oi, abertura de teste.');
   ASSERT (r->>'ok')::boolean, 'a prospecção nova não abriu: ' || r::text;
-  -- Fica de fora só a filial da mesma empresa no mesmo lote (DEC-188), nunca quem já conversou (DEC-342).
-  ASSERT r->'pulados' @> '[{"posicao": 2, "motivo": "mesma_empresa"}]'
-     AND jsonb_array_length(r->'pulados') = 1, 'os de fora: ' || r::text;
-  ASSERT (SELECT count(*) FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint) = 3, 'não entraram os 3';
+  -- Ficam de fora a filial da mesma empresa no mesmo lote (DEC-188) e, vindo de uma lista, quem já recebeu a abertura
+  -- a frio (DEC-391); quem só conversou não (DEC-342).
+  ASSERT r->'pulados' @> '[{"posicao": 2, "motivo": "mesma_empresa"}, {"posicao": 0, "motivo": "ja_recebeu_a_frio"}]'
+     AND jsonb_array_length(r->'pulados') = 2, 'os de fora: ' || r::text;
+  ASSERT (SELECT count(*) FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint) = 2, 'não entraram os 2';
   ASSERT (SELECT e2.site_dominio FROM ml.pessoas pp JOIN ml.empresas e2 ON e2.id = pp.empresa_id WHERE pp.numero_hmac = h4) = 'estudio-quatro.com.br',
     'a empresa não foi ligada pela busca';
   ASSERT (SELECT empresa_id FROM ml.empresas e2 RIGHT JOIN ml.pessoas pp ON pp.empresa_id = e2.id WHERE pp.numero_hmac = h6) IS NOT NULL, 'a empresa pelo lugar não foi ligada';
