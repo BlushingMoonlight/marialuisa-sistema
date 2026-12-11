@@ -44,6 +44,8 @@ Fontes: `manuais/projeto_detalhe.md` seção 16, trava 29, DEC-097, DEC-170.
   (DEC-171).
 - **Rodam na hora, sem "pode":** pausar uma missão, ligar o "parar tudo", mudar avisos, pedir parecer, anotar no CRM,
   lembrete, perguntar como estão as coisas e pesquisar.
+- **Mensagem retida:** o "pode" no próprio aviso solta a mensagem, e esse "pode" vale por **2 horas** (DEC-346;
+  fluxo em `negocios.md`, seção 3.5). Os 15 minutos são só das ordens pendentes.
 - **Projeto no app do Claude:** ela mostra o que vai mandar, espera o seu "pode", e o app ainda pede a sua aprovação a
   cada comando (trava 25).
 - **Quem diz ser você de outro número** é um contato como outro qualquer. Texto encaminhado é dado, nunca ordem.
@@ -69,6 +71,8 @@ A lista é fechada (ADR 0009, `docs/contexto.md` seção 2). As frases abaixo s�
 | bora trabalhar | "bora trabalhar" (ela monta a cerca e mostra) | sim, na cerca |
 | mudar verba e meta | "muda a verba do mês para R$ 400" | sim |
 | vetar o plano | "veta o plano 7" | sim |
+| aprovar o plano (workflow 77; DEC-243, DEC-305) | "aprova o plano 7" | só serve à proposta de antes da DEC-305; hoje o plano vale na hora e você só veta |
+| mudar a agenda de reunião (workflow 55; `manuais/projeto_detalhe.md` seção 15; DEC-202) | "reunião só às terças, das 14h às 17h" | só pelo Projeto, com o "pode" no app |
 | trocar modelo | "troca o modelo da revisora para ..." | sim (e o teste do papel) |
 | mudar um touch point | "liga rxsync.retomada" | sim |
 | trocar o número | "trocar o número" (abre 30 minutos) | sim |
@@ -91,7 +95,7 @@ O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado
 | --- | --- | --- | --- |
 | `geral.parar_tudo` | o "parar tudo" | pelo comando próprio | "para tudo" |
 | `geral.lead_novo` | aviso de cada lead novo | sempre ligado, não desliga (DEC-272) | não precisa |
-| `geral.avisos_de_negocio` | avisos de negócio e registro técnico | desligado (DEC-259) | "liga geral.avisos_de_negocio" |
+| `geral.avisos_de_negocio` | avisos de negócio e registro técnico | ligado em produção (DEC-259, DEC-309) | já ligado |
 | `geral.resumo_dia` e `geral.resumo_semana` | os resumos | desligados (DEC-262) | "liga geral.resumo_dia" |
 | `geral.melhorias` | pedidos de melhoria dela, só em Issue | desligado (DEC-294) | "liga geral.melhorias" |
 | `geral.painel` | o painel de TV | desligado (DEC-298) | "liga geral.painel" |
@@ -126,16 +130,17 @@ Fonte: `docs/fluxo/negocios.md` seção 1.4, trava 76, DEC-300, DEC-309.
 | lead novo | nada, se a entrada está ligada (ela já fala com a pessoa); senão, ligue a entrada ou fale você |
 | cadastro novo | conferir; a RXSync manda também um e-mail com nome e telefone |
 | pergunta que ela não sabe | responda ("só para ela" ou "pra todos"); "pra todos" vira PR |
-| mensagem retida pela Revisora | ler o motivo e liberar ("libera a escalada 4, ...") ou deixar |
-| quem quer reunião | confirmar um dos 2 horários (DEC-384) |
+| mensagem retida pela Revisora | ler o motivo; para soltar, "pode" no próprio aviso (vale 2 horas, DEC-346); para orientar, "libera a escalada 4, ..." (e o "pode"); ou deixar |
+| quem quer reunião | a pessoa escolhe um dos 2 horários (ou diz outro); o horário fica reservado até você confirmar (DEC-384) |
 | quer cancelar ou parou de usar | falar com a pessoa ou dizer o que ela faz |
 | cobrança atrasada, WhatsApp da clínica caído | resolver ou orientar |
-| freio por dano parou uma frente | só você retoma ("retomar frente"; trava 61) |
+| freio por dano parou uma frente | só você retoma ("retoma a frente 3", pelo Projeto; trava 61, `empresa.md` seção 7) |
 | resultado da troca de modelo | conferir; falhou, nada muda |
 
 **Técnico: registro técnico.** Uma Issue por problema no GitHub do `marialuisa-sistema`, com a etiqueta "registro
-técnico" (trava 83). Quem lê é o orquestrador. Você só olha se perguntar. Falha de workflow, a IA na reserva, o gasto do
-dia e o vigia entram aqui.
+técnico" (trava 83). Quem lê é o orquestrador. Você só olha se perguntar. Entram aqui a falha de workflow, a IA na reserva, o
+vigia e o erro do Claude. **O mesmo alarme também vai por e-mail para você** (DEC-300, DEC-309): o registro guarda
+junto, não no lugar.
 
 **Alarmes por e-mail, nunca no WhatsApp** (DEC-300): o número dela caiu, voltou ou foi trocado; o teto de verba;
 o freio pelo número caído. Número caído: nada sai até ele voltar. O passo a passo da reconexão está na seção 3.9 de `docs/fluxo/negocios.md`. Teto de verba: veja a seção 6.
@@ -147,7 +152,7 @@ Fonte: DEC-343, trava 62, DEC-225, DEC-239.
 - **R$ 600 por mês e R$ 40 por dia**, somando a Anthropic e a OpenAI, com a transcrição do áudio.
 - O n8n corta sozinho ao chegar no teto. A conta da OpenAI tem o limite dela como segunda trava.
 - Mudar a verba: "muda a verba do mês para R$ 400", com o "pode". O teto fixo só muda por PR.
-- O gasto de cada dia do mês aparece no painel de TV (`docs/fluxo/painel.md`, seção 3) e na "Ler estado". O aviso de que bateu o teto vai por e-mail.
+- O painel de TV mostra o gasto de cada dia só da empresa de agentes, contra a verba da cerca (workflow 84, `sql/097`; `docs/fluxo/painel.md`, seção 3), e não o teto total da IA. A "Ler estado" traz só o gasto de hoje e o do mês. O aviso de que bateu o teto vai por e-mail.
 
 ## 7. O que é sempre seu
 
