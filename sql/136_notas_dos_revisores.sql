@@ -1,0 +1,272 @@
+-- 136: as notas dos revisores do #201, do #206 e do #207 (DEC-367, DEC-368 e DEC-369).
+-- O que é:
+-- 1. A conferência de venda (DEC-367, sobre o sql/133): a condição que o Jean deu numa coisa ("50% off no setup") só
+--    autoriza o desconto naquela coisa, nunca "50% de desconto" solto (ml.objeto_da_condicao, ml.condicao_autorizada);
+--    e o valor escrito numa frase com negação no combinado, no objetivo ou no "pode dizer" ("nunca por R$ 199") não
+--    vale como preço autorizado (ml.texto_autorizado sem as frases que negam).
+-- 2. O aviso de IA que saiu (DEC-368, sobre o sql/135): o registro dos touch points ganha a passagem de ligado para
+--    desligado do rxsync.aviso_ia, e o painel mostra "saiu", não "a construir".
+-- 3. A junção das duas fichas do CRM (DEC-369, sobre o sql/150): na relação que fica, o que ela não tem e a que sai tem
+--    (o contato da conversa, os retornos, o próximo passo, a volta, a reunião, a missão de origem) passa a ela.
+-- Quem usa: o 22 e a Revisora (ml.conferir_venda, ml.conferir_conhecimento_na_saida), o 81 e a "Ler estado"
+-- (ml.painel_touch_points), o 93 e o 90 (ml.juntar_pessoas_crm, pelo gatilho crm_juntar_fichas).
+-- Pode rodar de novo: sim (CREATE OR REPLACE, DROP TRIGGER IF EXISTS; o registro só entra se a última passagem ainda for "ligado",
+-- ml.registrar_aviso_ia_desligado).
+-- Apaga dado: não.
+-- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '60s';
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 1. A conferência de venda (DEC-367)
+-- ---------------------------------------------------------------------------------------------------------------
+
+-- O que o Jean escreveu para esta conversa, sem as frases que negam: "nunca por R$ 199", "não dê 30% de desconto". A
+-- frase é cortada no ponto, no ponto e vírgula, na linha e na vírgula seguida de espaço (o "R$ 1.297,90" fica inteiro):
+-- "nunca por R$ 199, só por R$ 249" deixa o 249 e tira o 199. É a fonte dos números que podem sair.
+CREATE OR REPLACE FUNCTION ml.texto_autorizado(p_contato bigint)
+RETURNS text
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE((
+    SELECT string_agg(f, E'\n')
+    FROM regexp_split_to_table(
+           (SELECT concat_ws(E'\n', ml.condicao_do_jean(k.id), mi.objetivo, array_to_string(mi.pode_dizer, E'\n'))
+            FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id WHERE k.id = p_contato),
+           '[.;!?](?:\s|$)|\n|,\s') AS f
+    WHERE btrim(f) <> '' AND ml.simplificar(f) !~ '\m(nao|nunca|nem|jamais|sem desconto|sem abatimento)\M'), '');
+$fn$;
+COMMENT ON FUNCTION ml.texto_autorizado(bigint) IS 'O que o Jean escreveu para esta conversa (o combinado, as aberturas, o objetivo e o "pode dizer" da missão), sem as frases que negam: o "nunca por R$ 199" não autoriza o 199 (DEC-345, DEC-367).';
+REVOKE ALL ON FUNCTION ml.texto_autorizado(bigint) FROM PUBLIC;
+
+-- A coisa em que vale o desconto de uma frase do Jean: "50% off no setup" é o setup; "desconto de 10% na implantação",
+-- a implantação ("em vez de", "pra você" e "pra clínica" não são coisa); nulo quando a condição não diz em quê (ou diz
+-- "em tudo"). Com coisa, a condição segura para o "pode" do Jean (DEC-367). p_frase já vem simplificada.
+CREATE OR REPLACE FUNCTION ml.objeto_da_condicao(p_frase text)
+RETURNS text
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v text;
+BEGIN
+  v := substring(COALESCE(p_frase, '') FROM
+    '(?:desconto|abatimento|off)(?: de [0-9][0-9.,]* ?%?)? (?:no|na|nos|nas|em|do|da|dos|das|sobre|pro|pra|para) (?:o |a |os |as )?([a-z]{3,})');
+  IF v IS NULL OR v IN ('tudo', 'geral', 'total', 'todo', 'toda', 'qualquer', 'cada', 'vez', 'cima', 'troca', 'voce', 'voces', 'ela', 'ele', 'eles', 'elas', 'clinica', 'cliente') THEN
+    RETURN NULL;
+  END IF;
+  v := regexp_replace(v, 's$', '');
+  IF v IN ('setup', 'implantacao', 'implantacoe', 'adesao', 'adesoe', 'instalacao', 'instalacoe') THEN
+    RETURN '(setup|implantac(ao|oes)|ades(ao|oes)|instalac(ao|oes))';
+  END IF;
+  RETURN v || 's?';
+END
+$fn$;
+COMMENT ON FUNCTION ml.objeto_da_condicao(text) IS 'A coisa em que vale a condição de uma frase do Jean ("50% off no setup": o setup), como padrão para achar na mensagem; nulo quando a condição vale para tudo (DEC-367).';
+REVOKE ALL ON FUNCTION ml.objeto_da_condicao(text) FROM PUBLIC;
+
+-- A condição autorizada (DEC-345, sobre a do sql/133): cada trecho de condição da mensagem precisa estar numa frase do
+-- Jean sem negação (o mesmo número junto da mesma palavra); quando a frase dele prende a condição a uma coisa ("no
+-- setup") ou cita uma coisa que se cobra, a mensagem segura para o "pode" dele (DEC-367).
+CREATE OR REPLACE FUNCTION ml.condicao_autorizada(p_texto text, p_condicao text)
+RETURNS boolean
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  t       text := ' ' || regexp_replace(regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[+/&]', ' e ', 'g'), '[^a-z0-9%$,.]+', ' ', 'g') || ' ';
+  v_fr    text[];
+  v_m     text;
+  v_mre   text;
+  v_pal   text;
+  v_n     numeric;
+  v_ok    boolean;
+  v_un    text;
+  v_meio  text;
+  v_achou int := 0;
+BEGIN
+  -- As frases do Jean, sem as que negam ("desconto não", "nunca dê grátis").
+  SELECT COALESCE(array_agg(' ' || regexp_replace(f, '[^a-z0-9%$,.]+', ' ', 'g') || ' '), '{}') INTO v_fr
+  FROM regexp_split_to_table(ml.simplificar(COALESCE(p_condicao, '')), '[.;!?]( |$)|\n') AS f
+  WHERE f !~ '\m(nao|nunca|nem|jamais|sem desconto|sem abatimento)\M' AND btrim(f) <> '';
+  FOR v_m IN SELECT btrim(x[1]) FROM regexp_matches(t,
+      '( (?:desconto|abatimento)(?: [a-z]+){0,3} [0-9][0-9.,]*%?| [0-9][0-9.,]* ?%?(?: [a-z]+){0,2} (?:de )?(?:desconto|abatimento)| (?:faco|consigo fazer|deixo) por [0-9][0-9.,]*| (?:primeiro|1o|1) mes(?: [a-z]+)? (?:gratis|de graca)| (?:[0-9]+|dois|tres|quatro|seis) meses (?:gratis|de graca)| [0-9]+ dias (?:gratis|de graca)| (?:sai|fica|e|eh) de graca| isent[oa]| [0-9]+ ?% off| metade do (?:preco|valor))',
+      'g') AS x LOOP
+    v_achou := v_achou + 1;
+    -- O trecho da mensagem como padrão, para achar a coisa perto dele.
+    v_mre := regexp_replace(v_m, '([.$%,()|*+?\\^{}\[\]])', '\\\1', 'g');
+    v_pal := CASE WHEN v_m ~ '(desconto|abatimento|off)' THEN '(desconto|abatimento|off)'
+                  WHEN v_m ~ '(faco|deixo|consigo)' THEN '(por|fica|sai|faco|faz|fazer|deixo)'
+                  WHEN v_m ~ 'metade' THEN '(metade)'
+                  ELSE '(gratis|de graca|isent[oa]|sem (a )?taxa)' END;
+    IF cardinality(ml.numeros_do_texto(v_m)) = 0 THEN
+      v_ok := EXISTS (SELECT 1 FROM unnest(v_fr) f WHERE position(' ' || v_m || ' ' IN f) > 0
+                        AND ml.condicao_na_mesma_coisa(t, v_mre, f));
+    ELSE
+      v_ok := true;
+      -- A mesma unidade: o "10%" dela só casa com "10%" dele, e o desconto não casa com os dias ("30 dias grátis e
+      -- desconto na implantação" não autoriza "30% de desconto"). No meio, nenhuma unidade nem "e"/"com".
+      v_meio := CASE WHEN v_pal LIKE '(desconto%' THEN '( (?!(?:e|com|dias?|mes|meses|anos?)\M)[a-z]+)' ELSE '( [a-z]+)' END;
+      FOREACH v_n IN ARRAY ml.numeros_do_texto(v_m) LOOP
+        v_un := CASE WHEN v_m ~ ('\m' || replace(v_n::text, '.', ',') || '\M ?%') THEN ' ?%' ELSE '(?! ?%)' END;
+        v_ok := v_ok AND EXISTS (
+          SELECT 1 FROM unnest(v_fr) f
+          WHERE (f ~ ('\m' || replace(v_n::text, '.', ',') || '\M' || v_un || v_meio || '{0,3} ' || v_pal)
+                 OR f ~ (v_pal || v_meio || '{0,2} ' || replace(v_n::text, '.', ',') || '\M' || v_un
+                         || CASE WHEN v_pal LIKE '(desconto%' THEN '(?! ?(?:dias?|mes|meses|anos?)\M)' ELSE '' END))
+            AND ml.condicao_na_mesma_coisa(t, v_mre, f));
+      END LOOP;
+    END IF;
+    IF NOT v_ok THEN RETURN false; END IF;
+  END LOOP;
+  RETURN v_achou > 0;
+END
+$fn$;
+COMMENT ON FUNCTION ml.condicao_autorizada(text, text) IS 'A mensagem repete uma condição que o Jean disse ou aprovou a este contato: cada trecho de condição dela está numa frase dele sem negação, o mesmo número junto da mesma palavra, e nunca quando ele prendeu a condição a uma coisa ou citou uma coisa que se cobra: segura para o "pode" dele (DEC-345, DEC-367).';
+REVOKE ALL ON FUNCTION ml.condicao_autorizada(text, text) FROM PUBLIC;
+
+-- A condição do Jean sem coisa vale; com coisa (ou com uma coisa que se cobra na frase dele), segura (DEC-367).
+CREATE OR REPLACE FUNCTION ml.condicao_na_mesma_coisa(p_texto text, p_trecho text, p_frase text)
+RETURNS boolean
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  -- O desconto que o Jean prendeu a uma coisa ("50% off no setup") nunca sai sozinho: a mensagem fica retida e o Jean
+  -- solta com o "pode" (DEC-367). Desconto é dinheiro, e o desconto continua do Jean (os limites fixos); os revisores do
+  -- #209 mostraram que nenhuma regra de texto separa com segurança "no setup" de "no setup e em outra coisa". A
+  -- condição sem coisa ("30 dias grátis") segue passando.
+  RETURN ml.objeto_da_condicao(p_frase) IS NULL
+     AND (COALESCE(p_trecho, '') !~ '(desconto|abatimento|off|%|metade|isent|faco|deixo|fazer)' OR COALESCE(p_frase, '') !~ '\m(setup|implantac|ades(ao|oes)|instalac|mensal|mensalidades?|mensais|planos?|anual|anuidades?|anos?|mes|meses|1o|parcelas?|primeir[oa]s?|cobrancas?|assinaturas?)');
+END
+$fn$;
+COMMENT ON FUNCTION ml.condicao_na_mesma_coisa(text, text, text) IS 'A condição do Jean presa a uma coisa ("50% off no setup") nunca sai sozinha: segura para o "pode" dele; sem coisa na frase dele, vale (DEC-367).';
+REVOKE ALL ON FUNCTION ml.condicao_na_mesma_coisa(text, text, text) FROM PUBLIC;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 2. O aviso de IA que saiu (DEC-368)
+-- ---------------------------------------------------------------------------------------------------------------
+
+-- O histórico mostra a passagem: o aviso que estava ligado (a última linha do registro dele é "ligado") ganha a linha
+-- de ligado para desligado.
+CREATE OR REPLACE FUNCTION ml.registrar_aviso_ia_desligado()
+RETURNS integer
+LANGUAGE sql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  WITH n AS (
+    INSERT INTO ml.touch_points_registro (nome, de, para)
+    SELECT t.nome, true, false FROM ml.touch_points t
+    WHERE t.nome IN ('rxsync.aviso_ia', 'avx.aviso_ia') AND NOT t.ligado
+      AND (SELECT r.para FROM ml.touch_points_registro r WHERE r.nome = t.nome ORDER BY r.quando DESC, r.id DESC LIMIT 1)
+    RETURNING 1)
+  SELECT count(*)::integer FROM n;
+$fn$;
+COMMENT ON FUNCTION ml.registrar_aviso_ia_desligado() IS 'O aviso de IA que saiu (DEC-347) e cujo registro ainda termina em "ligado" ganha a linha de ligado para desligado; devolve quantas linhas entraram (DEC-368). Roda no sql/136.';
+REVOKE ALL ON FUNCTION ml.registrar_aviso_ia_desligado() FROM PUBLIC;
+SELECT ml.registrar_aviso_ia_desligado();
+
+-- O painel (sobre o do sql/135): o touch point que saiu aparece como "saiu", não como "a construir".
+CREATE OR REPLACE FUNCTION ml.painel_touch_points()
+RETURNS jsonb
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT jsonb_build_object(
+    'touch_points', COALESCE((SELECT jsonb_agg(jsonb_build_object('nome', x.nome, 'o_que', x.o_que,
+               'estado', CASE WHEN x.nome = 'geral.lead_novo' THEN 'sempre ligado'
+                              WHEN x.comando IS NOT NULL THEN 'pelo comando ' || x.comando
+                              WHEN NOT x.construido AND x.o_que LIKE 'saiu%' THEN 'saiu'
+                              WHEN NOT x.construido THEN 'a construir'
+                              WHEN ml.touch_point_ligado(x.nome) THEN 'ligado'
+                              WHEN x.ligado THEN 'ligado, mas parado (o "tudo" da empresa ou o "parar tudo")'
+                              ELSE 'desligado' END,
+               'mudado_em', to_char(x.mudado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI'),
+               'mudado_por', x.mudado_por) ORDER BY x.ordem, x.nome) FROM ml.touch_points x), '[]'::jsonb),
+    'eventos_7_dias', COALESCE((SELECT jsonb_object_agg(e.marca || ' ' || e.estado, e.n) FROM (
+        SELECT marca, estado, count(*) AS n FROM ml.api_eventos WHERE recebido_em > now() - interval '7 days'
+        GROUP BY marca, estado) e), '{}'::jsonb));
+$fn$;
+COMMENT ON FUNCTION ml.painel_touch_points() IS 'O painel de comando do Jean (seção 5 do plano, DEC-256): cada touch point com o estado (o geral.lead_novo, sempre ligado, DEC-272; o que saiu, "saiu", DEC-368) e os eventos dos últimos 7 dias por marca e estado, só números; a medição do aviso de IA saiu (DEC-347). Lido pela "Ler estado" e pelo "ver" do 81.';
+REVOKE ALL ON FUNCTION ml.painel_touch_points() FROM PUBLIC;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 3. A junção das duas fichas do CRM (DEC-369)
+-- ---------------------------------------------------------------------------------------------------------------
+
+-- O que a relação que fica não tem e a que sai tem passa a ela: o contato da conversa, a missão de origem, os retornos
+-- (a data, a base, a contagem e o parado, juntos), o próximo passo (com a data), a volta e a reunião; a última volta de
+-- retorno fica a mais nova. O que a que fica já tem não muda.
+CREATE OR REPLACE FUNCTION ml.juntar_campos_da_relacao(p_fica bigint, p_sai ml.relacoes)
+RETURNS void
+LANGUAGE sql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  UPDATE ml.relacoes r SET
+    contato_id = COALESCE(r.contato_id, p_sai.contato_id),
+    missao_origem_id = COALESCE(r.missao_origem_id, p_sai.missao_origem_id),
+    retorno_em = CASE WHEN r.retorno_em IS NULL THEN p_sai.retorno_em ELSE r.retorno_em END,
+    retorno_base_em = CASE WHEN r.retorno_em IS NULL AND p_sai.retorno_em IS NOT NULL THEN p_sai.retorno_base_em ELSE r.retorno_base_em END,
+    retornos_feitos = CASE WHEN r.retorno_em IS NULL AND p_sai.retorno_em IS NOT NULL THEN p_sai.retornos_feitos ELSE r.retornos_feitos END,
+    -- O "parar os retornos" do Jean (DEC-185) sempre vence, de qualquer uma das duas.
+    retornos_parados = r.retornos_parados OR p_sai.retornos_parados,
+    ultimo_retorno_em = GREATEST(r.ultimo_retorno_em, p_sai.ultimo_retorno_em),
+    proximo_passo = CASE WHEN r.proximo_passo IS NULL THEN p_sai.proximo_passo ELSE r.proximo_passo END,
+    proximo_passo_em = CASE WHEN r.proximo_passo IS NULL AND p_sai.proximo_passo IS NOT NULL THEN p_sai.proximo_passo_em ELSE r.proximo_passo_em END,
+    volta_em = COALESCE(r.volta_em, p_sai.volta_em),
+    reuniao_em = COALESCE(r.reuniao_em, p_sai.reuniao_em)
+  WHERE r.id = p_fica;
+$fn$;
+COMMENT ON FUNCTION ml.juntar_campos_da_relacao(bigint, ml.relacoes) IS 'Na junção das fichas: no que a relação que fica não tem, o contato da conversa, a missão de origem, os retornos, o próximo passo, a volta e a reunião da que sai (DEC-369).';
+REVOKE ALL ON FUNCTION ml.juntar_campos_da_relacao(bigint, ml.relacoes) FROM PUBLIC;
+
+-- Como entra na junção sem mudar a ml.juntar_pessoas_crm do sql/150 (que, montada do zero, vem depois deste arquivo):
+-- antes de o contato trocar de ficha, a troca fica anotada na transação (ml.ficha_trocando, as duas fichas); quando a
+-- junção apaga a relação repetida, o gatilho dela passa os campos à outra relação do mesmo tipo das duas fichas. Depois
+-- da troca, a anotação sai. Fora de uma troca de ficha, apagar uma relação não muda nada. Limite: a anotação guarda uma
+-- troca por vez; hoje toda troca de ficha muda um contato por UPDATE (o sql/124 e o sql/146), e um UPDATE de vários
+-- contatos de uma vez juntaria as fichas sem passar estes campos.
+CREATE OR REPLACE FUNCTION ml.anotar_troca_de_ficha()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  PERFORM set_config('ml.ficha_trocando',
+    CASE WHEN TG_WHEN = 'BEFORE' THEN OLD.pessoa_id::text || ',' || NEW.pessoa_id::text ELSE '' END, true);
+  RETURN NEW;
+END
+$fn$;
+COMMENT ON FUNCTION ml.anotar_troca_de_ficha() IS 'Gatilhos da ml.contatos: anota na transação as duas fichas enquanto o contato troca de ficha, para a junção passar os campos da relação que sai (DEC-369).';
+REVOKE ALL ON FUNCTION ml.anotar_troca_de_ficha() FROM PUBLIC;
+DROP TRIGGER IF EXISTS crm_ficha_trocando ON ml.contatos;
+CREATE TRIGGER crm_ficha_trocando BEFORE UPDATE OF pessoa_id ON ml.contatos FOR EACH ROW
+  WHEN (OLD.pessoa_id IS NOT NULL AND NEW.pessoa_id IS NOT NULL AND OLD.pessoa_id <> NEW.pessoa_id)
+  EXECUTE FUNCTION ml.anotar_troca_de_ficha();
+-- O nome vem depois de "crm_juntar_fichas" na ordem: a anotação só sai depois da junção.
+DROP TRIGGER IF EXISTS crm_juntar_fichas_fim ON ml.contatos;
+CREATE TRIGGER crm_juntar_fichas_fim AFTER UPDATE OF pessoa_id ON ml.contatos FOR EACH ROW
+  WHEN (OLD.pessoa_id IS NOT NULL AND NEW.pessoa_id IS NOT NULL AND OLD.pessoa_id <> NEW.pessoa_id)
+  EXECUTE FUNCTION ml.anotar_troca_de_ficha();
+
+CREATE OR REPLACE FUNCTION ml.relacao_que_sai_na_juncao()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_par bigint[]; v_fica bigint;
+BEGIN
+  IF COALESCE(current_setting('ml.ficha_trocando', true), '') !~ '^[0-9]+,[0-9]+$' THEN RETURN OLD; END IF;
+  v_par := string_to_array(current_setting('ml.ficha_trocando', true), ',')::bigint[];
+  IF NOT OLD.pessoa_id = ANY (v_par) THEN RETURN OLD; END IF;
+  SELECT r.id INTO v_fica FROM ml.relacoes r
+  WHERE r.tipo = OLD.tipo AND r.id <> OLD.id AND r.pessoa_id = ANY (v_par) AND r.pessoa_id <> OLD.pessoa_id;
+  IF v_fica IS NOT NULL THEN PERFORM ml.juntar_campos_da_relacao(v_fica, OLD); END IF;
+  RETURN OLD;
+END
+$fn$;
+COMMENT ON FUNCTION ml.relacao_que_sai_na_juncao() IS 'Gatilho da ml.relacoes: na junção das fichas (a troca anotada na transação), a relação repetida que sai passa à outra do mesmo tipo o que ela não tem (DEC-369).';
+REVOKE ALL ON FUNCTION ml.relacao_que_sai_na_juncao() FROM PUBLIC;
+DROP TRIGGER IF EXISTS crm_relacao_que_sai ON ml.relacoes;
+CREATE TRIGGER crm_relacao_que_sai BEFORE DELETE ON ml.relacoes FOR EACH ROW
+  EXECUTE FUNCTION ml.relacao_que_sai_na_juncao();
