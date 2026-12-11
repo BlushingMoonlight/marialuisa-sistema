@@ -55,7 +55,10 @@ conhecidos); as DECs antigas que citam o Toada ficam como histórico.
 
 - **A lista fechada de nomes** (trava 4) fica com o Jean, a AVX e o RXSync: o `Toada` sai da `ml.nomes_fechados`, e a
   `ml.conferir_saida` perde a exceção que só existia por ele (o "toada" minúsculo, palavra comum), no `sql/184`. O
-  resto da conferência não muda. Apaga uma linha de configuração, sem dado de pessoa, coberta pela decisão do Jean.
+  resto da conferência não muda. Saem também a configuração de negócio `toada` (os roteiros da `ml.roteiros` que
+  nenhuma missão usa e o tipo da `ml.tipos_crm` que nenhuma relação usa) e o "toada" do comentário da
+  `ml.roteiros.negocio`. Apaga só configuração do Jean, coberta pela decisão dele; contato, conversa, lead, missão,
+  relação e opt-out (`ml.sem_interesse`) ficam, e o que ainda apontar para o Toada sai num NOTICE do `sql/184`.
 - **Os negócios conhecidos** do 17 (o nome do negócio como ele se escreve, DEC-109) ficam a AVX e o RXSync. Um negócio
   que o Jean escrever fora deles continua valendo como ele escreveu.
 - **O resto:** os comentários que diziam "Base: o mesmo script do toada-sistema" (os scripts, as duas Actions e o 00 e o

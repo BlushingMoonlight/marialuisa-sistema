@@ -20,6 +20,13 @@ BEGIN
   ASSERT ml.limpar_sinais('Ok , certo .') = 'Ok, certo.', 'o espaço antes da pontuação';
   -- O Toada foi encerrado em 11/12/2026 e saiu da lista fechada (DEC-403).
   ASSERT NOT EXISTS (SELECT 1 FROM ml.nomes_fechados WHERE nome = 'Toada'), 'o Toada voltou à lista fechada';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.roteiros r WHERE r.negocio = 'toada'
+                     AND NOT EXISTS (SELECT 1 FROM ml.missoes m WHERE m.roteiro_id = r.id)), 'sobrou roteiro do Toada';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.tipos_crm t WHERE t.negocio = 'toada'
+                     AND NOT EXISTS (SELECT 1 FROM ml.relacoes x WHERE x.tipo = t.chave)), 'sobrou tipo de CRM do Toada';
+  ASSERT col_description('ml.roteiros'::regclass,
+           (SELECT attnum FROM pg_attribute WHERE attrelid = 'ml.roteiros'::regclass AND attname = 'negocio')) !~* 'toada',
+         'o comentário da ml.roteiros.negocio ainda cita o Toada';
   ASSERT NOT ((ml.conferir_saida('Seguimos nessa toada então', NULL, '{}')->'motivos') ? 'nome_fora_do_em_nome_de'), 'a palavra toada foi retida';
 END
 $t$;

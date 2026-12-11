@@ -2,17 +2,47 @@
 --
 -- O que é: o Toada foi encerrado pelo Jean em 11/12/2026 (ADR 0020 do saas-standards). O nome dele sai da
 --   ml.nomes_fechados (onde entrou pelo 018, DEC-119) e a ml.conferir_saida (a do 031) perde a exceção que só existia
---   por ele (o "toada" minúsculo, palavra comum). O resto da função fica igual ao do 031.
--- Quem usa: o 22 (ml.conferir_saida).
--- Pode rodar de novo: sim (DELETE de uma linha que pode não existir e CREATE OR REPLACE).
--- Apaga dado: sim, uma linha de configuração (o nome 'Toada' da ml.nomes_fechados), pela decisão do Jean de
---   11/12/2026, 18h12 (nada dele fica no sistema). Nenhum dado de pessoa.
+--   por ele (o "toada" minúsculo, palavra comum). O resto da função fica igual ao do 031. Saem também a configuração
+--   de negócio 'toada' (os roteiros e o tipo de CRM "venda_toada") e o "toada" do comentário da ml.roteiros.negocio.
+-- Quem usa: o 22 (ml.conferir_saida); o 17 e as funções da prospecção (ml.roteiros, ml.tipos_crm).
+-- Pode rodar de novo: sim (DELETE do que pode não existir, CREATE OR REPLACE e COMMENT).
+-- Apaga dado: sim, só configuração do Jean, pela decisão dele de 11/12/2026, 18h12 (nada do Toada fica no sistema):
+--   o nome 'Toada' da ml.nomes_fechados, os roteiros de negocio = 'toada' da ml.roteiros que nenhuma missão usa e o
+--   tipo de negocio = 'toada' da ml.tipos_crm que nenhuma relação usa. Nenhum dado de pessoa: contato, conversa, lead,
+--   missão, relação, opt-out (ml.sem_interesse) e esquecidos (ml.esquecidos) ficam como estão; o que ainda apontar
+--   para o Toada aparece num NOTICE, para o Jean decidir.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 -- 1. O nome sai da lista fechada.
 DELETE FROM ml.nomes_fechados WHERE nome = 'Toada';
+
+-- 1b. A configuração de negócio do Toada: os roteiros e o tipo de CRM, só os que nada usa (a missão aponta para o
+--     roteiro e a relação para o tipo, sem ON DELETE; o que está em uso fica e aparece no NOTICE abaixo).
+DELETE FROM ml.roteiros r
+ WHERE r.negocio = 'toada'
+   AND NOT EXISTS (SELECT 1 FROM ml.missoes m WHERE m.roteiro_id = r.id);
+DELETE FROM ml.tipos_crm t
+ WHERE t.negocio = 'toada'
+   AND NOT EXISTS (SELECT 1 FROM ml.relacoes x WHERE x.tipo = t.chave);
+COMMENT ON COLUMN ml.roteiros.negocio IS 'O negócio, em minúsculas (avx, rxsync ou outro).';
+
+-- 1c. O que ficou e aponta para o Toada (dado de pessoa ou em uso): só a contagem, para o Jean decidir; nada se apaga.
+DO $aviso$
+DECLARE
+  v_missoes bigint; v_roteiros bigint; v_tipos bigint; v_sem bigint;
+BEGIN
+  SELECT count(*) INTO v_missoes FROM ml.missoes WHERE negocio = 'toada';
+  SELECT count(*) INTO v_roteiros FROM ml.roteiros WHERE negocio = 'toada';
+  SELECT count(*) INTO v_tipos FROM ml.tipos_crm WHERE negocio = 'toada';
+  SELECT count(*) INTO v_sem FROM ml.sem_interesse WHERE negocio = 'toada';
+  IF v_missoes + v_roteiros + v_tipos + v_sem > 0 THEN
+    RAISE NOTICE 'Toada: ficaram % missões, % roteiros em uso, % tipos de CRM em uso e % opt-outs (DEC-403)',
+      v_missoes, v_roteiros, v_tipos, v_sem;
+  END IF;
+END
+$aviso$;
 
 -- 2. A conferência de saída sem a exceção do Toada (igual à do 031 no resto).
 CREATE OR REPLACE FUNCTION ml.conferir_saida(p_texto text, p_missao bigint, p_dados_jean text[])
