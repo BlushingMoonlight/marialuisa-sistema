@@ -75,7 +75,7 @@ LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
-  t       text := ' ' || regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9%$,.]+', ' ', 'g') || ' ';
+  t       text := ' ' || regexp_replace(regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[+/&]', ' e ', 'g'), '[^a-z0-9%$,.]+', ' ', 'g') || ' ';
   v_fr    text[];
   v_m     text;
   v_mre   text;
@@ -149,6 +149,14 @@ BEGIN
   END IF;
   -- 2) As palavras que esticam o desconto para tudo seguram.
   IF p_texto ~ '\m(tudo|total|resto|restante|integral|inteiro|inteira|valor)\M' THEN RETURN false; END IF;
+  -- 2b) Qualquer "no/na/pro/pra/ao <coisa>" que não seja a do Jean, e os jeitos de juntar coisas ("ou", "+", "/",
+  --     "idem", "o mesmo", "igual") seguram (revisor do #209: a coisa fora da lista, antes ou depois do desconto).
+  IF EXISTS (SELECT 1 FROM regexp_matches(p_texto,
+               '\m(?:no|na|nos|nas|pro|pra|pros|pras|ao|aos)(?: (?:seu|sua|seus|suas|o|a|os|as))? ([a-z]{3,})', 'g') AS c
+             WHERE NOT c[1] ~ ('^' || v_obj || '$') AND c[1] NOT IN ('voce', 'voces')) THEN
+    RETURN false;
+  END IF;
+  IF p_texto ~ '(\m(ou|idem|mesmo|mesma|igual|tambem)\M)' THEN RETURN false; END IF;
   -- 3) Cada vez que o trecho aparece, a coisa logo depois dele precisa ser a do Jean, e o resto da frase não pode ligar
   --    o desconto a mais nada ("e no ..."); sem coisa depois, a dele aparece antes, até 6 palavras.
   FOR r IN SELECT x FROM regexp_matches(p_texto, p_trecho || v_fill || '( [a-z]+)?([^.!?]*)', 'g') AS x LOOP

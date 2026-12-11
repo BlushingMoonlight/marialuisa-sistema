@@ -48,7 +48,8 @@ trava 42). No `sql/136`.
 - **Conservador (revisores do #209):** com a condição do Jean presa a uma coisa (o setup), na dúvida a mensagem fica
   retida e o Jean solta com o "pode": qualquer outra coisa que se cobra citada nela (a mensalidade, o plano, o ano, o
   treinamento...) segura; "tudo", "total", "resto" e "valor" seguram; e cada vez que o desconto aparece, a coisa
-  logo depois dele é a do Jean, sem "e no ..." no resto da frase.
+  logo depois dele é a do Jean, sem "e no ..." no resto da frase; qualquer "no/na/pro/pra <coisa>" que não seja a
+  dele, e os jeitos de juntar coisas ("ou", "+", "/", "idem", "o mesmo", "igual", "também"), também seguram.
 
 ## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
 
