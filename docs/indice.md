@@ -5,7 +5,7 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (353)
+## Decisões (354)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-369 | Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde | sql/136 |
 | DEC-368 | O aviso de IA que saiu: a passagem no registro e o "saiu" no painel | sql/136 |
 | DEC-367 | O desconto que o Jean prende a uma coisa segura para o "pode", e o valor que ele negou não vale como preço | sql/136; trava 42 |
+| DEC-365 | A missão permanente nunca deixa um lead do site sem resposta | sql/152 |
 | DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria | — |
 | DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
 | DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |

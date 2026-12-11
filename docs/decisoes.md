@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-379**. A DEC-348 e a 349 ficaram sem uso; os números 359 a 362, 365, 366 e 372 a 374 estão
+Próximo número livre: **DEC-379**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 e 372 a 374 estão
 reservados para as outras sessões (11/12/2026).
 
 ## DEC-378 — No aviso, a empresa do CRM só com a relação no negócio do contato
@@ -144,6 +144,25 @@ trava 42). No `sql/136`.
   setup") nunca sai sozinho: a mensagem fica retida e ele solta com o "pode". Desconto é dinheiro e continua do Jean
   (os limites fixos), e cinco rodadas de revisão mostraram que nenhuma regra de texto separa com segurança "no setup" de
   "no setup e em outra coisa". A condição sem coisa ("30 dias grátis", "faço por 249") segue passando.
+
+## DEC-365 — A missão permanente nunca deixa um lead do site sem resposta
+
+11/12/2026. O defeito que o ensaio do #211 achou, passado pelo orquestrador. **Completa a DEC-260 e a DEC-350.** No
+`sql/152`.
+
+- **O defeito:** o "esquecer" (o workflow 54 e o `pessoa.esquecer` dos negócios) encerra a missão que fica sem
+  ninguém, e a permanente da marca também encerrava. O lead do site que chegava depois entrava inativo nela. O 93
+  abria a vez e o Jean recebia o aviso do lead, mas o 61 não escrevia a vez de uma missão parada, e a pessoa não
+  recebia nada. Em produção, a permanente da RXSync estava encerrada desde 08/12.
+- **Agora:** ela é permanente. A `ml.missao_permanente` reabre a encerrada quando um lead chega, antes de ele entrar,
+  e a vez sai como a de qualquer lead.
+- **A pausada pelo Jean continua pausada:** a pausa é escolha dele, e o lead espera a retomada da missão.
+- **Os contatos que já estavam na permanente encerrada** não voltam sozinhos: na reabertura, a vez que ainda estava
+  aberta para eles acaba (parada, "desligada"), e nada atrasado sai. O que fazer com eles é do Jean (a lista vai ao
+  orquestrador pelo PR). A importação dos contatos antigos da AVX também reabre a permanente da AVX, com a mesma regra.
+
+- **No Merge (pedido do Jean, 10/12, 23h42):** a permanente da RXSync, encerrada desde 08/12, já reabre; quem estava
+  nela (todos já atendidos por outras missões ou testes do Jean) não recebe nada atrasado.
 
 ## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
 
