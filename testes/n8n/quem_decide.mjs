@@ -35,7 +35,7 @@ caso('a "Gravar a resposta" chama a ml.registrar_indicacao, com os valores', () 
   assert.match(g.query, /ml\.registrar_indicacao\(\$2::bigint, NULLIF\(\$26, ''\), NULLIF\(\$27, ''\), NULLIF\(\$28, ''\), NULLIF\(\$29, ''\), \$30, \$31\)/);
   const valores = new Function('$', '$json', 'return ' + g.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(
     () => mk({ mensagem_id: '1', contato_id: '2', reservar: '' }), { r: { indicou_nome: 'Fulana', indicou_mensagem: 'Oi' }, ind: { normalizado: '5547', hmac: 'h' } });
-  assert.equal(valores.length, 35); assert.deepEqual(valores.slice(25, 31), ['Fulana', '', '5547', 'h', '', 'Oi']);
+  assert.equal(valores.length, 36); assert.deepEqual(valores.slice(25, 31), ['Fulana', '', '5547', 'h', '', 'Oi']);
   assert.ok(w21.connections['É retorno?'].main[1].some(c => c.node === 'Embaralhar o número indicado'));
   assert.equal(w21.connections['Embaralhar o número indicado'].main[0][0].node, 'Gravar a resposta');
   assert.ok(w21.connections['Gravar a resposta'].main[0].some(c => c.node === 'Avisar a indicação?'));

@@ -107,7 +107,7 @@ caso('o 21: a IA vê só o número, o nome e o tipo dos materiais que cabem, e m
   assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.materiais_da_conversa\(/);
   const g = no(w21, 'Gravar a resposta').parameters;
   assert.match(g.query, /\$33 ~ '\^\[0-9\]\{1,18\}\$' AND btrim\(\$3\) <> '' THEN ml\.enfileirar_material\(\$2::bigint, substring\(\$33 from '\^\[0-9\]\{1,18\}\$'\)::bigint\)/);
-  assert.match(g.options.queryReplacement, /String\(\$json\.r\.material \|\| ''\), \$json\.r\.desdiz === true \? 'true' : \(\(\$json\.revisora \|\| \{\}\)\.tentativas > 0 \? 'reescrita' : 'false'\), String\(\$json\.r\.chamar_em \|\| ''\) \] \}\}$/);
+  assert.match(g.options.queryReplacement, /String\(\$json\.r\.material \|\| ''\), \$json\.r\.desdiz === true \? 'true' : \(\(\$json\.revisora \|\| \{\}\)\.tentativas > 0 \? 'reescrita' : 'false'\), String\(\$json\.r\.chamar_em \|\| ''\), String\(\$json\.r\.so_robo === true\) \] \}\}$/);
   // O campo passa pela escolha do horário.
   const x = new Function('$', '$input', no(w21, 'Escolher a resposta do horário').parameters.jsCode)(
     nome => ({ 'A IA respondeu?': mk({ ok: true, r: { resposta: 'Te mando aqui', material: '7' } }), 'Receber o pedido': mk({ modo: '' }) })[nome], mk({}))[0].json;

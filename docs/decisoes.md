@@ -4,8 +4,92 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-370**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 estão
+Próximo número livre: **DEC-378**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 e 372 a 374 estão
+reservados para as outras sessões (11/12/2026).
+
+## DEC-377 — O lote do dia diz o máximo de retornos de hoje
+
+11/12/2026. Nota do revisor do #209, passada pelo orquestrador. A `ml.lote_do_dia` montava o briefing com 2 retornos,
+mas desde a DEC-364 o máximo é 1 (a `ml.retornos_maximos` já cortava). No `sql/162`, o briefing diz 1; nada mais muda
+na função (o "não incomodar" fica como está).
+
+## DEC-376 — O aviso da resposta sem dobra na secretária, e o índice por data
+
+11/12/2026. As pendências do #205, passadas pelo orquestrador. No `sql/161`. **Completa a DEC-353.**
+
+- O contato da secretária já avisa o Jean pelo recado (DEC-110): a resposta dele não vira um segundo aviso "Um contato
+  respondeu". O grupo também fica de fora.
+- O índice `mensagens_entrada_por_data` (as mensagens de entrada, por data): a leitura de cada minuto do 93 não percorre
+  mais a tabela inteira.
+
+## DEC-375 — Os avisos ao Jean como uma pessoa contando
+
+11/12/2026. Pedido do Jean de 08/12, passado pelo orquestrador: o Jean não tem o banco na cabeça, e o aviso de um contato
+o confundia (a cliente que voltou ao site com outro número parecia uma pessoa nova). No `sql/160`, no workflow 30 e na
+trava 111. **Muda o texto da DEC-272, da DEC-316 e da DEC-353** (o que o aviso diz, não quando sai).
+
+- Todo aviso de um contato (o lead novo, a retomada, a resposta, o lead, o "quer fechar", o "precisa de você", a
+  pergunta ao Jean e a resposta retida) começa por quem é a pessoa: a marca, o nome e a empresa; depois, se ela já era
+  conhecida, o que aconteceu ("que conversou comigo ontem", "a quem escrevi há 3 dias, sem resposta", "que passou pelo
+  site na semana passada", "que tem reunião marcada com você", "que já é cliente"); só então a novidade ("voltou e
+  começou o cadastro no site agora, desta vez com outro número"), o que ela vai fazer e o que o Jean decide.
+- O contexto vem só de fatos do banco (`ml.contexto_do_aviso`): as datas das mensagens, a etapa e a empresa do CRM e a
+  troca do número (a coluna `numero_trocado_em`, marcada por um gatilho). **Só da marca do contato** (trava 82): a
+  etapa vem só da relação do negócio dele (`ml.tipos_crm.negocio`), e o "desde" só de datas daquela marca (as
+  mensagens do contato, a relação do negócio e os eventos do site dela); a cliente da AVX não aparece como cliente num
+  aviso da RXSync. O "antes" conta da hora do evento do aviso (na retomada, a do evento do site que a abriu): o cadastro
+  parado, avisado 2 horas depois, não chama de "voltou" quem chegou na mesma visita. Nunca texto de conversa nem o número inteiro;
+  a frase da pessoa continua só onde já era permitida, entre aspas e limpa. Sem achar um contato só, o aviso sai sem o
+  contexto, como antes; com o banco fora, também.
+- Saem as fórmulas de sistema: "(como a pessoa escreveu)", "(texto da pessoa)", "(nome do contato, texto de
+  terceiro)", "do jeito da marca". A frase da pessoa fica entre aspas, depois de "Escreveu", e a instrução escrita
+  nela não sai das aspas. O nome, a empresa, a cidade e a origem que a pessoa escreveu continuam fora delas, com a mesma
+  limpeza de antes (só letras, números e espaços, curtos). A pessoa nova é dita pelo final do número ("do número
+  terminado em 0000").
+- Sem o número do contato no aviso, o contato só é achado com tudo junto: o final, o primeiro nome, a marca e a prova
+  de que é ele (no lead novo, um evento do site daquele número na última hora; na retomada, a vez que começou agora;
+  nos outros, a missão do aviso). "Que passou pelo site" só para quem veio do site; os outros, "que eu já conhecia".
+- O aviso não supõe o gênero (DEC-316): no lugar do "aquela da semana passada" do exemplo do Jean, "que passou pelo site
+  na semana passada".
+Próximo número livre: **DEC-372**. A DEC-348, a 349, a 365 e a 366 ficaram sem uso; os números 359 a 362 estão
 reservados para a outra sessão (10/12/2026).
+
+## DEC-371 — O "soltar" de uma retida não responde "ok" para quem já saiu
+
+11/12/2026. A pendência do #204, passada pelo orquestrador. **Completa a DEC-343.** No `sql/155` e no workflow 17 (o 12 é quem roda o soltar).
+
+- **Antes:** a `ml.soltar_mensagem` voltava "ok" para a retida de um contato que já tinha saído (pediu para sair,
+  bloqueado ou na lista "Números que ela não responde"); a mensagem não saía (o envio confere de novo), mas o Jean lia
+  que tinha saído.
+- **Agora:** antes de soltar, ela confere e responde com o motivo: `contato_bloqueado`, `contato_nao_responder` ou
+  `contato_saiu` (o contato saiu, foi esquecido ou apagado). A retida fica retida. O 17 conta ao Jean em frase de
+  gente ("Essa eu não mando: a pessoa pediu para sair e não recebe mais mensagens."), e também os outros motivos que já
+  existiam (a conversa andou, a conversa está segurada, não achei).
+- **O 17 acha o resultado:** ele buscava o registro do 12 sempre como `pausar_missao`, e o 12 anota o soltar, o tirar
+  a marca, o trocar o briefing e o soltar a conversa pelo nome da ação; o Jean lia "não achei o registro". Agora o
+  "Ver o resultado" busca pelo nome da ação do pedido (o retomar e o encerrar seguem como `pausar_missao`), e o "não
+  achei" fala da missão ou da mensagem.
+- **Teste:** `testes/banco/155` (o motivo e o registro) e `testes/n8n/soltar_quem_saiu.mjs` (o caminho do 17: a ordem
+  confirmada, o nome que ele busca e a frase que o Jean lê).
+
+## DEC-370 — Só um robô respondeu: nada mais a frio para aquele contato
+
+11/12/2026. Pedido do orquestrador. No `sql/155` e no workflow 21.
+
+- **O sinal:** o 21 pede à IA o `so_robo`: verdadeiro só quando a última mensagem do contato é automática (mensagem de
+  ausência, menu de atendimento, robô de outra empresa, resposta pronta de horário). A resposta curta de uma pessoa
+  ("ok", "quem é?") não conta.
+- **O que grava:** a `ml.marcar_so_robo` põe a data em `contatos.so_robo_em` (uma vez; a segunda chamada não muda nada).
+  Na prospecção, os retornos dela para a pessoa param (`retornos_parados`, sem data): a relação ligada ao contato e a
+  da mesma pessoa e do mesmo tipo do CRM, que numa rodada nova ainda aponta para o contato antigo; e o retorno que
+  estava na fila, em qualquer contato da pessoa, sai (descartado, motivo `so_robo`). A resposta que ela já ia dar e a missão que o Jean criar não mudam
+  (DEC-342).
+- **Onde os retornos são escolhidos:** a `ml.retornos_a_fazer` e a `ml.retorno_vale` conferem a
+  `ml.so_robo_na_pessoa` (o mesmo número ou a mesma pessoa do CRM): mesmo que a relação reabra (a resposta do robô
+  reabre pelo gatilho do `sql/061`), o retorno não sai.
+- **Para os outros usarem:** a `ml.so_robo_respondeu(contato)` diz se o contato só teve resposta automática, para a
+  sessão do "não incomodar" chamar depois.
+- **Teste:** `testes/banco/155` (com dois contatos da mesma pessoa) e `testes/n8n/chamar_depois.mjs`.
 
 ## DEC-369 — Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde
 
@@ -65,6 +149,9 @@ trava 42). No `sql/136`.
 - **Os contatos que já estavam na permanente encerrada** não voltam sozinhos: na reabertura, a vez que ainda estava
   aberta para eles acaba (parada, "desligada"), e nada atrasado sai. O que fazer com eles é do Jean (a lista vai ao
   orquestrador pelo PR). A importação dos contatos antigos da AVX também reabre a permanente da AVX, com a mesma regra.
+
+- **No Merge (pedido do Jean, 10/12, 23h42):** a permanente da RXSync, encerrada desde 08/12, já reabre; quem estava
+  nela (todos já atendidos por outras missões ou testes do Jean) não recebe nada atrasado.
 
 ## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
 
@@ -968,6 +1055,9 @@ escolheu o número interno de outra pessoa, e a leitura citou o que essa outra p
 terceiro (trava 23). A leitura do CRM não passa pela conferência das aspas (não lê conversa).
 
 ## DEC-316 — O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa
+
+**O texto mudou pela DEC-375** (11/12/2026): sem as marcas "texto de terceiro" e "texto da pessoa", e com o contexto
+antes da novidade; a regra de dizer de quem é, sem supor o gênero, continua.
 
 07/12/2026. Pedido do Jean, pelo orquestrador, depois de um aviso em produção. **Completa a DEC-259 e a DEC-272:** o
 que a pergunta ao Jean e o lead novo já diziam vale também para o lead, o "precisa de você" e o "quer fechar". No

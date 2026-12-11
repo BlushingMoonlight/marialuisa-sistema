@@ -162,6 +162,10 @@ flowchart TD
   recusado, e a missão sem o intervalo, ou que guardou o 0, segura 1 minuto: nunca mais de uma a frio por minuto,
   DEC-355); a mensagem que ele segura é conferida de novo a cada rodada (DEC-229). A que está saindo conta no
   intervalo e no limite do dia por 5 minutos, para a abertura numa rodada lenta não deixar outra passar (DEC-355).
+- **Só um robô respondeu** (DEC-370): quando a resposta do contato é automática (mensagem de ausência, menu de
+  atendimento, robô de outra empresa), o 21 marca o sinal e o banco grava a data no contato; dali em diante, nada mais a
+  frio para ele por iniciativa dela: os retornos dela param e o retorno que estava na fila sai. A missão que o Jean
+  criar e o recado dele seguem valendo (DEC-342). A escolha dos retornos confere a marca pela pessoa (o mesmo número ou a mesma ficha do CRM), e a `ml.so_robo_respondeu` deixa outras partes conferirem o sinal.
 - Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, que nunca vai a quem
   disse não (DEC-104).
 - **A abertura em balões** (DEC-271, no lugar da abertura inteira da DEC-234): cada linha não vazia da primeira
