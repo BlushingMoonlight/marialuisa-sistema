@@ -4,7 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-364**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354 e 359 a 362 estão reservados para as outras sessões (10/12/2026).
+Próximo número livre: **DEC-365**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354, 359 a 362 e 365 a 369 estão
+reservados para as outras sessões (10/12/2026).
+
+## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
+
+10/12/2026. Regra do Jean de 08/12; o alcance, decisão dele de 10/12, 18h09 ("o que o Jean manda ela faz, sem trava
+contra ele"), passada pelo orquestrador. **Completa a DEC-182, a DEC-196, a DEC-276 e a DEC-342** (que fica: a missão
+do Jean não tem trava).
+
+- **Vale só na iniciativa dela:** a prospecção da empresa de agentes, a indicação, as retomadas e os retornos
+  automáticos. A missão que o Jean cria fica fora (a `ml.no_crm_recente` segue sempre falsa).
+- **Sem abordagem nova a frio** a quem, no negócio, já é lead (ou passou dele, menos o perdido), terminou o cadastro no
+  site ou conversou com ela nas últimas 2 semanas (`ml.nao_incomodar`). Na indicação, a pessoa indicada fica de fora
+  (o mesmo motivo, com o aviso na regra nova). A empresa de agentes confere a regra no dia da pesquisa (o `ja_no_crm`) e de novo no dia do lote
+  (`ml.lote_do_dia`), e o lead que ficou de fora não volta.
+- **Depois de "não é comigo":** o pedido de encaminhamento do roteiro é o único; quem passou o contato de quem decide
+  não recebe retorno. Depois do "sem interesse", nenhum, como antes.
+- **Sem resposta, um retorno só** (eram 2; a missão guarda no máximo 1), e a vez do site escreve no máximo a resposta e
+  uma retomada (o pedido de demonstração e o mini teste iam a 3). O caso de cliente não muda.
+- **A missão encerrada** já só responde (DEC-178): nada mudou.
+- **Fica para depois:** "nada mais onde só um robô respondeu" precisa de um sinal novo da IA no 21.
+- **Onde:** o `sql/151`, o `manuais/prospeccao.md` (o número de retornos) e o `docs/fluxo/crm.md`. Testes:
+  `testes/banco/151`, e os 57, 67, 81 e 93 com 1 retorno e 2 vezes; os 20 e 55 provam que a missão do Jean passa.
 
 ## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
 
@@ -1868,6 +1890,8 @@ resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa
 
 ## DEC-276 — As entradas do site do RXSync, prontas e desligadas
 
+Substituída em parte pela DEC-364 (a vez do site escreve no máximo 2 vezes, eram 3).
+
 (Ligadas pelo PR 12, com a retomada: substituída em parte pela DEC-283.)
 
 05/12/2026. O passo do plano `docs/planos/maria-funcionaria.md` (seção 8.4) que o PR 12 do `rxsync-sistema` liga: a
@@ -3669,6 +3693,8 @@ acompanhamento aberto e para o orçamento.
 ("com um retorno").
 
 ## DEC-182 — Dois retornos, e o fim deles
+
+Substituída em parte pela DEC-364 (um retorno só, eram dois).
 
 03/12/2026. Resposta do Jean à Q-080. **Muda a DEC-134** (o follow-up decidido no briefing): passa a ter um padrão.
 - **A cadência:** a quem respondeu e sumiu, dois retornos. O primeiro sai de 2 a 3 dias úteis depois da última mensagem

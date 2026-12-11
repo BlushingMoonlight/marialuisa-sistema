@@ -198,11 +198,11 @@ flowchart TD
   | Caso | Etapa | Retornos | O fim |
   | --- | --- | --- | --- |
   | Não respondeu à abertura | contatado | nenhum (o lembrete do 23, só se o Jean ligar) | 5 dias úteis depois da última mensagem dela: perdido, sem resposta |
-  | Só cumprimentou, ou respondeu e sumiu | conversando | 2: o primeiro 2 dias úteis depois da última mensagem dela, o segundo 7 dias depois | 3 dias úteis depois do segundo: perdido, sem resposta |
-  | "Não é comigo", sem o número de quem decide | conversando | os mesmos 2 | o mesmo |
-  | "Não é comigo", com o número de quem decide | conversando | os mesmos 2, a quem respondeu; a pessoa indicada vai pelo lote da DEC-196 | o mesmo |
-  | Caiu num robô que não passou a uma pessoa | conversando | os mesmos 2 | o mesmo |
-  | Interessado ou lead | interessado em diante | os mesmos 2 | antes do lead, perdido; do lead em diante, aviso ao Jean |
+  | Só cumprimentou, ou respondeu e sumiu | conversando | 1 (DEC-364; eram 2): 2 dias úteis depois da última mensagem dela | 3 dias úteis depois dele: perdido, sem resposta |
+  | "Não é comigo", sem o número de quem decide | conversando | o mesmo 1; nenhum, se ela já marcou uma indicação (mesmo sem o número) | o mesmo |
+  | "Não é comigo", com o número de quem decide | conversando | nenhum: o pedido de encaminhamento foi o único (DEC-364); a pessoa indicada vai pelo lote da DEC-196, menos quem já é lead, terminou o cadastro ou conversou com ela nas últimas 2 semanas | o mesmo |
+  | Caiu num robô que não passou a uma pessoa | conversando | o mesmo 1 (o "nada mais onde só um robô respondeu" precisa de um sinal da IA, ainda não feito) | o mesmo |
+  | Interessado ou lead | interessado em diante | o mesmo 1 | antes do lead, perdido; do lead em diante, aviso ao Jean |
   | Disse não, ou não atende | perdido | nenhum | na hora |
   | "Agora não" | agora não | na data, se veio uma (DEC-189) | o da cadência |
 
