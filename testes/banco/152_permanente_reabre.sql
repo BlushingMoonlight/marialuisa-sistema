@@ -1,6 +1,7 @@
 -- Teste: a missão permanente nunca deixa um lead do site sem resposta (sql/152, DEC-365). Dados inventados.
 -- O "esquecer" do último contato encerra a permanente (o caso do ensaio, a missão 18 de produção); o lead que chega
--- depois reabre a permanente, entra ativo, e a vez dele sai já. A pausada pelo Jean continua pausada.
+-- depois reabre a permanente, entra ativo, e a vez dele sai já; a vez aberta do lead antigo, que entrou com a missão
+-- encerrada, acaba na reabertura, sem sair. A pausada pelo Jean continua pausada.
 BEGIN;
 DO $t$
 DECLARE
@@ -31,6 +32,12 @@ BEGIN
   PERFORM ml.api_esquecer_pessoa('rxsync', 'DEM-152-0', h0);
   ASSERT (SELECT estado FROM ml.missoes WHERE id = mp) = 'encerrada', 'o esquecer do último contato não encerrou a permanente (o caso mudou)';
 
+  -- Um lead antigo que entrou com a missão encerrada (o caso dos 5 de produção): inativo, com a vez aberta.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, marca)
+  VALUES (mp, 'pessoa', 'Pessoa Inventada Antiga', tel2, h2, 'site', 'Inventada', 'Inventada', 'a_contatar', false, 'rxsync') RETURNING id INTO k0;
+  INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, estado, proximo_em)
+  VALUES (k0, 'rxsync', 'formulario.enviado', now() - interval '1 day', now() - interval '1 day', 'ativa', now() - interval '1 day');
+
   -- 2. O lead que chega depois reabre a permanente, entra ativo, e a vez sai já.
   r := ml.api_receber_evento(chave_rx, jsonb_build_object('versao', 1, 'evento_id', '7a7e1c2a-9d1f-4c55-8c1e-000000152001',
          'tipo', 'formulario.enviado', 'ocorrido_em', agora, 'ref_externa', 'DEM-152-1',
@@ -48,6 +55,9 @@ BEGIN
     IF x.acao = 'contato' AND x.contato_id = k1 THEN n := n + 1; END IF;
   END LOOP;
   ASSERT n = 1, 'a vez do lead novo não saiu';
+  -- O antigo não recebe a vez atrasada: ela acabou na reabertura, e nada sai para ele.
+  ASSERT (SELECT estado = 'parada' AND motivo = 'desligada' FROM ml.retomadas WHERE contato_id = k0), 'a vez do lead antigo continuou aberta';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k0), 'a vez do lead antigo saiu';
 
   -- 3. A pausada pelo Jean continua pausada: a função só reabre a encerrada.
   UPDATE ml.missoes SET estado = 'pausada' WHERE id = mp;

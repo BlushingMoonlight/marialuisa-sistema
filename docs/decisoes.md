@@ -62,8 +62,9 @@ trava 42). No `sql/136`.
 - **Agora:** ela é permanente. A `ml.missao_permanente` reabre a encerrada quando um lead chega, antes de ele entrar,
   e a vez sai como a de qualquer lead.
 - **A pausada pelo Jean continua pausada:** a pausa é escolha dele, e o lead espera a retomada da missão.
-- **Os contatos que já estavam na permanente encerrada** não voltam sozinhos. O que fazer com eles é do Jean (a lista
-  vai ao orquestrador pelo PR).
+- **Os contatos que já estavam na permanente encerrada** não voltam sozinhos: na reabertura, a vez que ainda estava
+  aberta para eles acaba (parada, "desligada"), e nada atrasado sai. O que fazer com eles é do Jean (a lista vai ao
+  orquestrador pelo PR). A importação dos contatos antigos da AVX também reabre a permanente da AVX, com a mesma regra.
 
 ## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
 

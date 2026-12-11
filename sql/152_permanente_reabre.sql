@@ -3,8 +3,11 @@
 -- lead novo do site entrar nela. A permanente fechava quando ficava sem ninguém, pelo "esquecer" (o workflow 54 e o
 -- pessoa.esquecer dos negócios, sql/124 e sql/095), e o lead que chegava depois entrava inativo numa missão
 -- encerrada: o 93 abria a vez e avisava o Jean, mas o 61 não escrevia, e nada saía. A pausada pelo Jean continua
--- pausada (é escolha dele, e o lead espera a retomada da missão).
--- Quem usa: o 93 (a ml.api_evento_da_pessoa) e o 95 (a ficha do site da AVX), que pegam a permanente por esta função.
+-- pausada (é escolha dele, e o lead espera a retomada da missão). Na reabertura, a vez que ainda estava aberta para
+-- quem já estava na permanente encerrada acaba (parada, "desligada"): essa pessoa não recebe nada atrasado sem o Jean
+-- decidir; só o lead que chega agora é atendido.
+-- Quem usa: o 93 (a ml.api_evento_da_pessoa) e o 95 (a ficha do site da AVX), que pegam a permanente por esta função,
+-- e a importação dos contatos antigos da AVX (a ml.api_importar_contato, sql/124), que também reabre.
 -- Apaga dado: não. Muda dado: não (a reabertura só acontece quando chega um lead).
 -- Pode rodar de novo: sim (CREATE OR REPLACE).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
@@ -24,6 +27,11 @@ BEGIN
   IF v_id IS NOT NULL THEN
     -- Ela é permanente: a encerrada (pelo "esquecer" do último contato, ou à mão) reabre para o lead que chega (DEC-365).
     UPDATE ml.missoes SET estado = 'em_andamento', encerrada_em = NULL WHERE id = v_id AND estado = 'encerrada';
+    IF FOUND THEN
+      -- Quem já estava nela, com a missão parada, não recebe a vez atrasada: ela acaba aqui (o Jean decide o resto).
+      UPDATE ml.retomadas r SET estado = 'parada', motivo = 'desligada', acabou_em = now()
+      FROM ml.contatos k WHERE k.id = r.contato_id AND k.missao_id = v_id AND r.estado IN ('esperando', 'ativa');
+    END IF;
     RETURN v_id;
   END IF;
   v_nome := (SELECT m.nome FROM ml.marcas m WHERE m.marca = p_marca);
@@ -38,5 +46,5 @@ BEGIN
   RETURN COALESCE(v_id, (SELECT id FROM ml.missoes WHERE marca = p_marca AND permanente));
 END
 $fn$;
-COMMENT ON FUNCTION ml.missao_permanente(text) IS 'A missão permanente de atendimento da marca ("o atendimento da RXSync"), criada no primeiro evento com o <marca>.retomada ligado, com a janela padrão (DEC-260, DEC-263); a encerrada reabre quando o lead chega, para nunca deixar um lead do site sem resposta (DEC-365).';
+COMMENT ON FUNCTION ml.missao_permanente(text) IS 'A missão permanente de atendimento da marca ("o atendimento da RXSync"), criada no primeiro evento com o <marca>.retomada ligado, com a janela padrão (DEC-260, DEC-263); a encerrada reabre quando o lead chega, para nunca deixar um lead do site sem resposta, e a vez aberta de quem já estava nela acaba (DEC-365).';
 REVOKE ALL ON FUNCTION ml.missao_permanente(text) FROM PUBLIC;
