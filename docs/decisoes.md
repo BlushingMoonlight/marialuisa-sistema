@@ -119,8 +119,6 @@ a DEC-344** (trava 30).
 - **Fica de fora:** a missão sem nenhum ritmo (`ritmo_prospeccao` vazio), como antes; o Projeto sempre manda o ritmo.
 - **Onde:** o `sql/145`; `docs/fluxo/prospeccao.md`. Teste: `testes/banco/145`; os testes que usavam o intervalo 0
   passaram a usar 1.
-Próximo número livre: **DEC-353**. A DEC-346 a 349 estão reservadas pelo orquestrador para o PR do conserto das
-travas e do aviso de IA, aberto ao mesmo tempo (10/12/2026).
 
 ## DEC-352 — O lead sem reunião marcada não vira pergunta ao Jean
 
@@ -170,7 +168,7 @@ RXSync) e **a DEC-190** (a temperatura). No `sql/140` e no 93; trava 109.
 ## DEC-347 — O aviso de IA sai inteiro: a primeira mensagem não cita a IA
 
 10/12/2026. Decisão do Jean, passada pelo orquestrador, na mesma linha da DEC-345 e da DEC-346: a Maria trabalha
-sozinha, e ficam só os limites que protegem o terceiro por lei. **Substitui a DEC-273, a DEC-306 e a DEC-314.** Fica a
+sozinha, e ficam só os limites que protegem o terceiro por lei. **Substitui a DEC-273, a DEC-306 e, em parte, a DEC-314** (fica um nome só e a marca no feminino). Fica a
 DEC-033 (nunca negar ser IA quando perguntada a sério) e a DEC-214 (a primeira mensagem não cita a IA nem o Jean). No
 `sql/135` e no workflow 30.
 

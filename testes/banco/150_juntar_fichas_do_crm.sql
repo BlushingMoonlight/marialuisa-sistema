@@ -87,6 +87,12 @@ BEGIN
   PERFORM ml.juntar_campos_da_relacao(rh, (SELECT r FROM ml.relacoes r WHERE r.id = ra));
   ASSERT (SELECT proximo_passo = 'O passo dela (inventado)' AND proximo_passo_em = current_date + 9 FROM ml.relacoes WHERE id = rh),
          'a relação que fica perdeu o próprio próximo passo';
+  -- O "parar os retornos" do Jean vence: a que fica parada, sem retorno, ganha a data da que sai e continua parada.
+  UPDATE ml.relacoes SET retornos_parados = true, retorno_em = NULL WHERE id = rh;
+  PERFORM ml.juntar_campos_da_relacao(rh, (SELECT r FROM ml.relacoes r WHERE r.id = ra));
+  UPDATE ml.relacoes SET retorno_em = now() + interval '1 day' WHERE id = ra;
+  PERFORM ml.juntar_campos_da_relacao(rh, (SELECT r FROM ml.relacoes r WHERE r.id = ra));
+  ASSERT (SELECT retornos_parados AND retorno_em IS NOT NULL FROM ml.relacoes WHERE id = rh), 'a junção desfez o parar dos retornos';
   UPDATE ml.relacoes SET proximo_passo = NULL, proximo_passo_em = NULL WHERE id = rh;
   DELETE FROM ml.relacoes WHERE id = ra2;
   ASSERT (SELECT proximo_passo IS NULL FROM ml.relacoes WHERE id = rh), 'apagar uma relação fora da junção mexeu em outra';

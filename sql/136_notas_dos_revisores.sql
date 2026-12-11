@@ -126,16 +126,20 @@ $fn$;
 COMMENT ON FUNCTION ml.condicao_autorizada(text, text) IS 'A mensagem repete uma condição que o Jean disse ou aprovou a este contato: cada trecho de condição dela está numa frase dele sem negação, o mesmo número junto da mesma palavra, e na mesma coisa quando ele disse em quê ("50% off no setup" não autoriza "50% de desconto" solto) (DEC-345, DEC-367).';
 REVOKE ALL ON FUNCTION ml.condicao_autorizada(text, text) FROM PUBLIC;
 
--- A mensagem diz a coisa da frase do Jean perto do trecho da condição (até 6 palavras antes ou depois). Sem coisa na
--- frase dele, vale. p_texto e p_frase já vêm simplificados; p_trecho já é padrão.
+-- A mensagem diz a coisa da frase do Jean: a que ela liga ao desconto, logo depois dele, é a mesma; sem coisa ligada,
+-- a dele aparece perto do trecho (até 6 palavras antes ou depois). Sem coisa na frase dele, vale. p_texto e p_frase já vêm simplificados; p_trecho já é padrão.
 CREATE OR REPLACE FUNCTION ml.condicao_na_mesma_coisa(p_texto text, p_trecho text, p_frase text)
 RETURNS boolean
 LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE v_obj text := ml.objeto_da_condicao(p_frase);
+DECLARE v_obj text := ml.objeto_da_condicao(p_frase); v_dela text;
 BEGIN
   IF v_obj IS NULL THEN RETURN true; END IF;
+  -- A coisa que a própria mensagem liga ao desconto ("50% de desconto na mensalidade"): se ela diz uma, precisa ser a
+  -- mesma do Jean, mesmo com a dele por perto ("na mensalidade e no setup", "na mensalidade, o setup fica cheio").
+  v_dela := ml.objeto_da_condicao(substring(p_texto FROM p_trecho || '.*$'));
+  IF v_dela IS NOT NULL THEN RETURN v_dela = v_obj; END IF;
   RETURN p_texto ~ (p_trecho || '( [a-z0-9%$,.]+){0,6} ' || v_obj || '\M')
       OR p_texto ~ ('\m' || v_obj || '[,.]?( [a-z0-9%$,.]+){0,6} ' || p_trecho);
 END
@@ -208,7 +212,8 @@ AS $fn$
     retorno_em = CASE WHEN r.retorno_em IS NULL THEN p_sai.retorno_em ELSE r.retorno_em END,
     retorno_base_em = CASE WHEN r.retorno_em IS NULL AND p_sai.retorno_em IS NOT NULL THEN p_sai.retorno_base_em ELSE r.retorno_base_em END,
     retornos_feitos = CASE WHEN r.retorno_em IS NULL AND p_sai.retorno_em IS NOT NULL THEN p_sai.retornos_feitos ELSE r.retornos_feitos END,
-    retornos_parados = CASE WHEN r.retorno_em IS NULL AND p_sai.retorno_em IS NOT NULL THEN p_sai.retornos_parados ELSE r.retornos_parados END,
+    -- O "parar os retornos" do Jean (DEC-185) sempre vence, de qualquer uma das duas.
+    retornos_parados = r.retornos_parados OR p_sai.retornos_parados,
     ultimo_retorno_em = GREATEST(r.ultimo_retorno_em, p_sai.ultimo_retorno_em),
     proximo_passo = CASE WHEN r.proximo_passo IS NULL THEN p_sai.proximo_passo ELSE r.proximo_passo END,
     proximo_passo_em = CASE WHEN r.proximo_passo IS NULL AND p_sai.proximo_passo IS NOT NULL THEN p_sai.proximo_passo_em ELSE r.proximo_passo_em END,
@@ -222,7 +227,9 @@ REVOKE ALL ON FUNCTION ml.juntar_campos_da_relacao(bigint, ml.relacoes) FROM PUB
 -- Como entra na junção sem mudar a ml.juntar_pessoas_crm do sql/150 (que, montada do zero, vem depois deste arquivo):
 -- antes de o contato trocar de ficha, a troca fica anotada na transação (ml.ficha_trocando, as duas fichas); quando a
 -- junção apaga a relação repetida, o gatilho dela passa os campos à outra relação do mesmo tipo das duas fichas. Depois
--- da troca, a anotação sai. Fora de uma troca de ficha, apagar uma relação não muda nada.
+-- da troca, a anotação sai. Fora de uma troca de ficha, apagar uma relação não muda nada. Limite: a anotação guarda uma
+-- troca por vez; hoje toda troca de ficha muda um contato por UPDATE (o sql/124 e o sql/146), e um UPDATE de vários
+-- contatos de uma vez juntaria as fichas sem passar estes campos.
 CREATE OR REPLACE FUNCTION ml.anotar_troca_de_ficha()
 RETURNS trigger
 LANGUAGE plpgsql

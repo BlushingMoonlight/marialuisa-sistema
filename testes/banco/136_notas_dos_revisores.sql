@@ -15,6 +15,8 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto pra vocês', 'Pode dar 50% off no setup'), 'o desconto solto passou';
   ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto na mensalidade', 'Pode dar 50% off no setup'), 'o desconto em outra coisa passou';
   ASSERT NOT ml.condicao_autorizada('Consigo 40% de desconto no setup', 'Pode dar 50% off no setup'), 'outro número passou';
+  ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto na mensalidade, o setup fica cheio', 'Pode dar 50% off no setup'), 'a mensalidade com o setup perto passou';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto na mensalidade e no setup', 'Pode dar 50% off no setup'), 'a mensalidade e o setup passou';
   -- A condição sem coisa (ou "em tudo") vale como antes.
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto'), 'a condição sem coisa mudou';
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto em tudo'), 'o "em tudo" virou coisa';
