@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (340)
+## Decisões (344)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-369 | Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde | sql/136 |
+| DEC-368 | O aviso de IA que saiu: a passagem no registro e o "saiu" no painel | sql/136 |
+| DEC-367 | A condição do Jean vale só no que ele disse, e o valor que ele negou não vale como preço | sql/136; trava 42 |
 | DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
 | DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
@@ -49,6 +52,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-317 | Pelo WhatsApp do Jean, a citação só da conversa daquele contato, lida na hora | sql/116; trava 99; workflow 17 |
 | DEC-316 | O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa | sql/115; trava 98 |
 | DEC-315 | O evento atrasado e o de quem já conversa não abrem conversa | sql/114; trava 97 |
+| DEC-314 | Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync (substituída em parte pela DEC-347: fica um nome só e a marca no feminino) (mudou em parte: DEC-347) | sql/113; trava 96 |
 | DEC-313 | As chaves do RXSync entram na API da Maria | — |
 | DEC-312 | O chat do site do RXSync é pedido do titular: ela responde, e não procura a pessoa | — |
 | DEC-311 | A busca de empresas (o 07) devolve o endereço, que a sondagem confere | — |

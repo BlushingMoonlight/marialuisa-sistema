@@ -4,8 +4,48 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-364**. A DEC-348 e a 349, reservadas pelo orquestrador em 10/12/2026 para o PR do aviso
-de IA, ficaram sem uso.
+Próximo número livre: **DEC-370**. A DEC-348 e a 349, reservadas pelo orquestrador em 10/12/2026 para o PR do aviso
+de IA, ficaram sem uso; a 364 a 366 estão reservadas pelo orquestrador para outros PRs abertos ao mesmo tempo
+(11/12/2026).
+
+## DEC-369 — Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde
+
+11/12/2026. A nota do revisor do #207, passada pelo orquestrador. **Completa a DEC-363.** No `sql/136`.
+
+- **Antes:** no mesmo tipo de relação, ficava a que mudou por último, e os campos próprios da outra (o contato da
+  conversa, os retornos, o próximo passo) saíam com ela, mesmo quando a que fica não tinha nenhum.
+- **Agora:** no que a relação que fica não tem, ela ganha o da que sai: o contato da conversa, a missão de origem, os
+  retornos (a data, a base, a contagem e o parado, juntos), o próximo passo (com a data), a volta e a reunião; a última
+  volta de retorno fica a mais nova. O que a que fica já tem não muda.
+- **Como:** um gatilho na relação que sai (`crm_relacao_que_sai`), só durante a troca de ficha do contato, sem mudar a
+  `ml.juntar_pessoas_crm` do `sql/150`. O `testes/banco/150` ganhou também o caso da pergunta ao Jean repetida nas
+  duas relações, com a resposta na que sai: fica uma só, respondida.
+
+## DEC-368 — O aviso de IA que saiu: a passagem no registro e o "saiu" no painel
+
+11/12/2026. As notas do revisor do #206, passadas pelo orquestrador. **Completa a DEC-347.** No `sql/136`.
+
+- **O registro:** o `rxsync.aviso_ia`, que o Jean tinha ligado, ganha no `ml.touch_points_registro` a linha de ligado
+  para desligado; o histórico mostra a passagem. O da AVX nunca foi ligado e não ganha linha.
+- **O painel:** o touch point que saiu (não construído e com o "saiu" no texto) aparece como "saiu", não como "a
+  construir", no painel do 81 e na "Ler estado".
+- **A citação:** a regra "um nome só (a Maria) e a marca no feminino" é citada como DEC-314 em todo lugar (os manuais,
+  o contexto, o 17, o 21 e o 24, o SQL e os testes); a DEC-314 fica substituída só em parte pela DEC-347, que tirou o
+  aviso e manteve essa regra.
+
+## DEC-367 — A condição do Jean vale só no que ele disse, e o valor que ele negou não vale como preço
+
+11/12/2026. As notas do revisor do #201, passadas pelo orquestrador. **Completa a DEC-345** (a conferência de venda,
+trava 42). No `sql/136`.
+
+- **A condição numa coisa:** o "50% off no setup" que o Jean deu autoriza só o desconto no setup (o setup, a
+  implantação, a adesão e a instalação são a mesma coisa): a mensagem precisa dizer a mesma coisa perto do desconto (até
+  6 palavras). O "50% de desconto" solto, ou na mensalidade, fica retido. A condição sem coisa, ou "em tudo", vale como
+  antes.
+- **O valor negado:** o valor escrito numa frase com negação no combinado, no objetivo ou no "pode dizer" ("nunca por
+  R$ 199", "não feche por R$ 189") não vale como preço autorizado. A frase é cortada no ponto, na linha e na vírgula
+  seguida de espaço: o "nunca por R$ 199, só por R$ 249" autoriza o 249.
+
 
 ## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
 
@@ -894,7 +934,7 @@ DEC-284 (o chat) e a DEC-285 (a vez da mesma pessoa).** No `sql/114` e na trava 
 - **O que fica de fora:** a vez aberta antes de o Jean pôr a pessoa numa missão dele só para pelo acerto do Merge e
   pelas regras de sempre (a resposta da pessoa, o prazo); o `ml.retomadas_a_fazer` não olha a missão do Jean.
 
-## DEC-314 — Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync (substituída pela DEC-347)
+## DEC-314 — Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync (substituída em parte pela DEC-347: fica um nome só e a marca no feminino)
 
 07/12/2026. Pedido do Jean, pelo orquestrador, depois de um erro em produção. **Muda o texto do aviso da DEC-273 e
 completa a DEC-306.** No `sql/113` e na trava 96.
