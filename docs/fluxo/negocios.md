@@ -99,7 +99,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | saiu (DEC-331): desligado e fora do ar; o "bora trabalhar" recusa a frente da AVX (`avx_so_site`) |
-| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção, em dois balões e com uma apresentação só (DEC-314), com a medição da taxa de resposta | o da RXSync ligado pelo Jean, o da AVX construído e desligado até a comparação no resumo da semana (DEC-273, DEC-306) |
+| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção | saiu (DEC-347): desligado e não construído; a primeira mensagem não cita a IA, e a medição e a comparação saíram |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
 | `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync construído e desligado (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele, e liga pelo comando, com o "pode" (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX saiu (DEC-331), e o ramo dele saiu do 94 (DEC-337) |
@@ -822,7 +822,7 @@ desligado: o Jean liga quando precisar trocar.
 | Resumo | Quando | O que tem |
 | --- | --- | --- |
 | Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
-| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou; com o aviso de IA ligado há 14 dias, a taxa de resposta com e sem ele e, na RXSync, com a queda de até 20%, a sugestão de ligar o da AVX (DEC-306) |
+| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou |
 
 Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
 31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como

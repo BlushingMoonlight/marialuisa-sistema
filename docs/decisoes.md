@@ -4,8 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-364**. A DEC-347 é do PR do aviso de IA (#206), aberto ao mesmo tempo; a DEC-348 e a 349
-ficaram sem uso; os números 353, 354 e 359 a 362 estão reservados para as outras sessões (10/12/2026).
+Próximo número livre: **DEC-364**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354 e 359 a 362 estão reservados para as outras sessões (10/12/2026).
 
 ## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
 
@@ -124,6 +123,27 @@ RXSync) e **a DEC-190** (a temperatura). No `sql/140` e no 93; trava 109.
   contatado (DEC-183), o que vence é só o fim, 5 dias úteis depois (`ml.agendar_retorno`, `ml.retornos_maximos`). A
   mensagem dela é a vez da entrada, e só ela (o cadastro parado, uma vez, DEC-351). Quando a pessoa responde, valem os
   retornos de sempre (DEC-182).
+
+## DEC-347 — O aviso de IA sai inteiro: a primeira mensagem não cita a IA
+
+10/12/2026. Decisão do Jean, passada pelo orquestrador, na mesma linha da DEC-345 e da DEC-346: a Maria trabalha
+sozinha, e ficam só os limites que protegem o terceiro por lei. **Substitui a DEC-273, a DEC-306 e a DEC-314.** Fica a
+DEC-033 (nunca negar ser IA quando perguntada a sério) e a DEC-214 (a primeira mensagem não cita a IA nem o Jean). No
+`sql/135` e no workflow 30.
+
+- **O que sai:** o `rxsync.aviso_ia` e o `avx.aviso_ia` (ficam no registro dos touch points como não construídos, e o
+  comando de ligar recusa com "ainda não construído"); o balão "Oi, tudo bem? Aqui é a Maria, assistente virtual da
+  RXSync." na frente da primeira mensagem; a separação em dois balões por causa do aviso e a retenção
+  `apresentacao_repetida` que vinha com ela; a medição e a comparação da taxa de resposta com e sem o aviso no resumo
+  da semana e no painel (as funções `ml.comparar_aviso_ia`, `ml.taxa_das_primeiras`, `ml.medir_aviso_ia`,
+  `ml.acertar_aviso_antigo`, `ml.apresenta_de_novo`, `ml.abertura_sem_saudacao` e `ml.texto_aviso_ia`); os textos dos
+  manuais e do Projeto que falavam do aviso.
+- **O que fica:** a primeira mensagem sai como o roteiro aprovou, com um nome só (a Maria) e a marca no feminino (a
+  RXSync, a AVX), pelo `ml.nome_e_marca`; a mensagem que nega ser IA continua retida (`se_diz_humana`); a quem
+  perguntar a sério, ela diz que é uma assistente virtual, uma IA (DEC-033).
+- **Nenhum dado apagado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` ficam, sem uso, com o que já
+  foi gravado; tirar as colunas apagaria dado e precisaria do ok do Jean.
+- **A trava 96 saiu.**
 
 ## DEC-346 — O lead do site sem trava, e o Jean sem trava
 
@@ -874,7 +894,7 @@ DEC-284 (o chat) e a DEC-285 (a vez da mesma pessoa).** No `sql/114` e na trava 
 - **O que fica de fora:** a vez aberta antes de o Jean pôr a pessoa numa missão dele só para pelo acerto do Merge e
   pelas regras de sempre (a resposta da pessoa, o prazo); o `ml.retomadas_a_fazer` não olha a missão do Jean.
 
-## DEC-314 — Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync
+## DEC-314 — Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync (substituída pela DEC-347)
 
 07/12/2026. Pedido do Jean, pelo orquestrador, depois de um erro em produção. **Muda o texto do aviso da DEC-273 e
 completa a DEC-306.** No `sql/113` e na trava 96.
@@ -1033,7 +1053,7 @@ o chip reserva e o código de pareamento). No `sql/108` e nos workflows 04, 20, 
 - **Sai da lista de tarefas do Jean** o que pedia a reserva: criar a instância reserva, a credencial dela no n8n, o chip
   reserva e repor o chip depois de cada troca.
 
-## DEC-306 — O aviso de IA na RXSync agora, e a comparação no resumo da semana (a resposta da Q-132)
+## DEC-306 — O aviso de IA na RXSync agora, e a comparação no resumo da semana (a resposta da Q-132) (substituída pela DEC-347)
 
 06/12/2026. Resposta do Jean à Q-132, pela sugestão: ele liga o `rxsync.aviso_ia` agora. **Completa a DEC-273.** No
 `sql/108` e no workflow 30.
@@ -1916,7 +1936,7 @@ Maria.
   de cada negócio; e o aviso ao Jean de cada mensagem pedida, que fica para o resumo do dia quando a primeira marca
   ligar.
 
-## DEC-273 — O aviso de IA na primeira mensagem: por enquanto, não; pronto e desligado
+## DEC-273 — O aviso de IA na primeira mensagem: por enquanto, não; pronto e desligado (substituída pela DEC-347)
 
 05/12/2026. Decisão do Jean, depois da explicação do orquestrador.
 
