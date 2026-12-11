@@ -43,9 +43,9 @@ const aviso = d => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
   { 'Receber o aviso': mk({ evento: 'retomada', missao_id: '', detalhe: JSON.stringify({ marca: 'RXSync', nome: 'Pessoa', final: '2981', espera: false, ...d }) }) },
   { nome: 'o atendimento da RXSync' })[0].json.texto;
 caso('o 30: cada entrada pelo que a pessoa fez, e quantas vezes', () => {
-  assert.match(aviso({ gatilho: 'formulario.enviado', vezes: 1 }), /RXSync, Pessoa, final 2981, pediu demonstração no site\. Chamo em cerca de 1 hora, na janela, como o site promete, uma vez\. Se não quiser, desligue a demonstração do RXSync\./);
-  assert.match(aviso({ gatilho: 'mini_teste.concluido', vezes: 3 }), /fez o mini teste\. Chamo em cerca de 1 hora, na janela, para saber como foi, e retomo até 3 vezes em 5 dias/);
-  assert.match(aviso({ gatilho: 'ficha.iniciada', vezes: 'x' }), /começou o cadastro e não terminou em 30 minutos[\s\S]*uma vez\. Se não quiser, desligue a ficha do RXSync/);
+  assert.match(aviso({ gatilho: 'formulario.enviado', vezes: 1 }), /RXSync, Pessoa, final 2981, pediu demonstração no site\. Chamo já, na próxima meia hora, na janela, como o site promete, uma vez\. Se não quiser, desligue a demonstração do RXSync\./);
+  assert.match(aviso({ gatilho: 'mini_teste.concluido', vezes: 3 }), /fez o mini teste\. Chamo já, na próxima meia hora, na janela, para saber como foi, e retomo uma vez, se a pessoa não responder/);
+  assert.match(aviso({ gatilho: 'ficha.iniciada', vezes: 'x' }), /começou o cadastro e não terminou\. Chamo 2 horas depois[\s\S]*uma vez\. Se não quiser, desligue a ficha do RXSync/);
   assert.match(aviso({ gatilho: 'mini_teste.concluido', espera: true }), /espero essa conversa acabar/);
   // A AVX continua com o texto do concierge.
   assert.match(aviso({ marca: 'AVX', gatilho: 'formulario.enviado' }), /mandou a ficha do site/);

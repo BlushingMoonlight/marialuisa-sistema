@@ -100,7 +100,7 @@ caso('o 21 grava o chat com o estado da IA', () => {
 caso('o 93: a vez do chat depois dos eventos, pelo 21 no modo "retomada"', () => {
   // O último ramo, depois dos eventos e do lead novo (a ordem v1 vai de cima para baixo): um erro nele não derruba o aviso
   // do lead, e a falha do 93 vai ao 01 (o errorWorkflow), sem o "continuar" que a esconderia.
-  assert.deepEqual(w93.connections['A cada minuto'].main[0].map(x => x.node), ['Trabalhar os eventos', 'Ler os leads novos', 'Quais chats']);
+  assert.deepEqual(w93.connections['A cada minuto'].main[0].map(x => x.node), ['Trabalhar os eventos', 'Ler os leads novos', 'Ler as respostas', 'Quais chats']);
   assert.deepEqual(w93.connections['Trabalhar os eventos'].main[0].map(x => x.node), ['Separar os avisos']);
   assert.equal(w93.settings.executionOrder, 'v1'); assert.equal(w93.settings.errorWorkflow, 'nome:01 - Sistema - Falhas');
   const y = nome => no(w93, nome).position[1];

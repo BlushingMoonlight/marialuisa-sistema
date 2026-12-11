@@ -1,18 +1,19 @@
--- Teste: o sql/155 (DEC-370 a DEC-372). Dados inventados.
+-- Teste: o sql/155 (DEC-370 e DEC-371). Dados inventados.
 -- 1. Só um robô respondeu: a marca fica no contato e, na prospecção, os retornos dela param e o retorno da fila sai;
 --    a mensagem que não é retorno e a missão que não é prospecção ficam como estavam.
--- 2. A coisa do desconto: a escrita antes ("Setup com 50% off"), o número junto ("no 1º mês"), duas condições na
---    mesma frase e o "de jeito nenhum" e o "proibido" na negação.
+-- 2. Dois contatos da mesma pessoa: o robô num para os retornos da relação que aponta para o outro.
 -- 3. O soltar_mensagem não solta para quem já saiu: responde com o motivo.
 BEGIN;
 DO $t$
 DECLARE
-  pr bigint; ou bigint; k bigint; k2 bigint; k3 bigint; k4 bigint; ps bigint; rel bigint; m1 bigint; m2 bigint; v bigint;
+  pr bigint; ou bigint; k bigint; k2 bigint; k4 bigint; ps bigint; ps2 bigint; rel bigint; rel2 bigint; m1 bigint; m2 bigint; m3 bigint;
+  v bigint; ka bigint; kb bigint;
   r jsonb;
   h1 text := encode(sha256('robo155-1'::bytea), 'hex');
   h2 text := encode(sha256('robo155-2'::bytea), 'hex');
   h3 text := encode(sha256('robo155-3'::bytea), 'hex');
   h4 text := encode(sha256('robo155-4'::bytea), 'hex');
+  h5 text := encode(sha256('robo155-5'::bytea), 'hex');
 BEGIN
   -- 1. Só um robô respondeu.
   INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes)
@@ -46,37 +47,41 @@ BEGIN
   ASSERT ml.so_robo_respondeu(k2), 'a marca fora da prospecção não ficou';
   ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = v), 'mexeu na missão do Jean';
 
-  -- 2. A coisa do desconto.
-  -- A coisa escrita antes do desconto.
-  ASSERT ml.condicao_autorizada('Consigo 50% de desconto no setup', 'Setup com 50% off'), 'a coisa antes não passou';
-  ASSERT ml.condicao_autorizada('Na implantação, consigo 50% de desconto', 'Setup com 50% off'), 'a implantação não é o setup';
-  ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto na mensalidade', 'Setup com 50% off'), 'a coisa antes: a mensalidade passou';
-  ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto pra vocês', 'Setup com 50% off'), 'a coisa antes: o solto passou';
-  -- O número junto da coisa.
-  ASSERT ml.condicao_autorizada('Consigo 50% de desconto no primeiro mês', 'Pode dar 50% off no 1º mês'), 'o 1º mês não passou';
-  ASSERT ml.condicao_autorizada('Consigo 50% de desconto na primeira mensalidade', 'Pode dar 50% off na 1ª mensalidade'), 'a 1ª mensalidade não passou';
-  ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto na mensalidade', 'Pode dar 50% off no 1º mês'), 'o 1º mês virou a mensalidade';
-  ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto nos 3 primeiros meses', 'Pode dar 50% off no 1º mês'), 'o 1º mês virou 3 meses';
-  -- Duas condições na mesma frase: cada número com a sua coisa.
-  ASSERT ml.condicao_autorizada('Consigo 10% de desconto na mensalidade', 'Pode dar 50% off no setup e 10% de desconto na mensalidade'), 'a segunda condição não passou';
-  ASSERT ml.condicao_autorizada('Consigo 50% de desconto no setup', 'Pode dar 50% off no setup e 10% de desconto na mensalidade'), 'a primeira condição não passou';
-  ASSERT NOT ml.condicao_autorizada('Consigo 10% de desconto no setup', 'Pode dar 50% off no setup e 10% de desconto na mensalidade'), 'o 10% no setup passou';
-  ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto na mensalidade', 'Pode dar 50% off no setup e 10% de desconto na mensalidade'), 'o 50% na mensalidade passou';
-  -- A negação nova.
-  ASSERT NOT ml.condicao_autorizada('Consigo 30% de desconto', 'Desconto de 30% de jeito nenhum'), 'o "de jeito nenhum" autorizou';
-  ASSERT NOT ml.condicao_autorizada('Consigo 30% de desconto', 'Desconto de 30% é proibido'), 'o "proibido" autorizou';
-  ASSERT ml.condicao_autorizada('Consigo 30% de desconto', 'Pode dar desconto de 30%'), 'a condição sem negação mudou';
-  INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, pode_dizer)
-  VALUES ('prospeccao', 'rxsync', 'em_andamento', 'Conversa inventada do teste 155. R$ 199 de jeito nenhum, só R$ 249.',
-          'teste', 'RXSync', false, ARRAY['É proibido fazer por R$ 189.', 'O plano fica R$ 259 no anual.'])
-  RETURNING id INTO v;
-  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
-  VALUES (v, 'empresa', 'Clínica Inventada 155b', '5548988' || '155003', h3, 'pesquisa', 'teste', 'teste', true, 'respondeu')
-  RETURNING id INTO k3;
-  ASSERT ml.texto_autorizado(k3) NOT LIKE '%199%' AND ml.texto_autorizado(k3) NOT LIKE '%189%', 'a negação nova ficou: ' || ml.texto_autorizado(k3);
-  ASSERT ml.texto_autorizado(k3) LIKE '%249%' AND ml.texto_autorizado(k3) LIKE '%259%', 'a frase que autoriza saiu: ' || ml.texto_autorizado(k3);
+  -- 2. A relação do CRM é da pessoa: uma rodada nova (contato B, outra missão) para a mesma pessoa, com a relação ainda
+  --    no contato A. O robô em B para a relação de A, tira o retorno da fila de A e segura os retornos dela.
+  INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes)
+  VALUES ('prospeccao', 'rxsync', 'em_andamento', 'Rodada nova inventada do teste 155.', 'teste', 'RXSync', false) RETURNING id INTO v;
+  INSERT INTO ml.pessoas (numero_hmac, nome, tipo, origem, origem_detalhe, base_legal)
+  VALUES (h5, 'Clínica Inventada 155d', 'empresa', 'pesquisa', 'teste', 'teste') RETURNING id INTO ps2;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado, pessoa_id)
+  VALUES (pr, 'empresa', 'Clínica Inventada 155d', '5548988' || '155005', h5, 'pesquisa', 'teste', 'teste', false, 'respondeu', ps2)
+  RETURNING id INTO ka;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado, pessoa_id)
+  VALUES (v, 'empresa', 'Clínica Inventada 155d', '5548988' || '155005', h5, 'pesquisa', 'teste', 'teste', true, 'respondeu', ps2)
+  RETURNING id INTO kb;
+  INSERT INTO ml.relacoes (pessoa_id, tipo, contato_id, retorno_em) VALUES (ps2, ml.tipo_do_contato(kb), ka, now() - interval '1 hour') RETURNING id INTO rel2;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, retorno)
+  VALUES (ka, h5, 'saida', 'Oi, passando para retomar.', 'texto', 'na_fila', true) RETURNING id INTO m3;
+  ASSERT ml.marcar_so_robo(kb), 'a marca em B';
+  ASSERT (SELECT retornos_parados AND retorno_em IS NULL FROM ml.relacoes WHERE id = rel2), 'a relação que aponta para A não parou';
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'so_robo' FROM ml.mensagens WHERE id = m3), 'o retorno da fila de A não saiu';
+  ASSERT ml.so_robo_na_pessoa(ka) AND ml.so_robo_na_pessoa(kb) AND NOT ml.so_robo_respondeu(ka), 'a pessoa não ficou marcada';
+  -- A missão B acaba e a resposta do robô reabre a relação (o gatilho do sql/061): o retorno não volta a sair.
+  UPDATE ml.contatos SET ativo = false WHERE id = kb;
+  -- O número no ar e a missão de A com a janela inteira (como o testes/banco/57), para só a marca segurar.
+  UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
+  UPDATE ml.missoes SET janela = '{"dias":[1,2,3,4,5,6,7]}'::jsonb WHERE id = pr;
+  DELETE FROM ml.mensagens WHERE id = m3;
+  UPDATE ml.relacoes SET retornos_parados = false, retorno_em = now() - interval '1 hour', aberta = true WHERE id = rel2;
+  ASSERT NOT ml.retorno_vale(rel2), 'o retorno_vale deixou sair para o robô';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) x WHERE x.relacao_id = rel2), 'o retornos_a_fazer escolheu o robô';
+  -- Sem a marca, a mesma relação sai (o teste acima não passa por outro motivo).
+  UPDATE ml.contatos SET so_robo_em = NULL WHERE id = kb;
+  ASSERT ml.retorno_vale(rel2), 'sem a marca, o retorno não sai: o teste não prova nada';
+  ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) x WHERE x.relacao_id = rel2), 'sem a marca, o retornos_a_fazer não escolhe';
+  UPDATE ml.contatos SET so_robo_em = now() WHERE id = kb;
 
-  -- 3. O soltar_mensagem para quem já saiu.
+  -- 3. O soltar_mensagem para quem já saiu, e o registro que o 17 procura pelo nome da ação.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
   VALUES (pr, 'empresa', 'Clínica Inventada 155c', '5548988' || '155004', h4, 'pesquisa', 'teste', 'teste', true, 'respondeu')
   RETURNING id INTO k4;
@@ -94,6 +99,9 @@ BEGIN
   PERFORM ml.esperar_o_pode('soltar_mensagem', jsonb_build_object('mensagem_id', v));
   r := ml.comando_ajustar_missao(pr, 'soltar_mensagem', ARRAY[v], '');
   ASSERT NOT (r->>'ok')::boolean AND r->>'motivo' = 'contato_saiu', 'o comando soltou: ' || r::text;
+  ASSERT ml.resultado_do_comando(0, 'soltar_mensagem')->>'motivo' = 'contato_saiu'
+     AND (ml.resultado_do_comando(0, 'soltar_mensagem')->>'feito')::boolean = false, 'o registro do soltar: ' || ml.resultado_do_comando(0, 'soltar_mensagem')::text;
+  ASSERT ml.resultado_do_comando(0, 'pausar_missao')->>'feito' IS NULL, 'o soltar ficou anotado como pausar_missao';
 END
 $t$;
 ROLLBACK;

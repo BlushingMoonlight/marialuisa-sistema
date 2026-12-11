@@ -61,9 +61,9 @@ BEGIN
          AND (r->'retomada'->>'ultimo')::boolean AND r->'retomada'->>'gatilho' = 'formulario.enviado', 'o contexto: ' || r::text;
   ASSERT strpos(r->>'manual', 'MANUAL DE VENDAS') > 0 AND strpos(r->>'manual', 'MANUAL DO NEGÓCIO') > 0
          AND strpos(r->>'manual', 'MANUAL DE PROSPECÇÃO') = 0, 'os manuais da entrada';
-  -- Com o rxsync.retomada também: até 3 vezes, e a 1ª não é a última.
+  -- Com o rxsync.retomada também: até 2 vezes (a resposta e uma retomada, DEC-364), e a 1ª não é a última.
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retomada';
-  ASSERT ml.vezes_do_caso('rxsync', 'formulario.enviado') = 3 AND ml.vezes_do_caso('rxsync', 'mini_teste.concluido') = 3
+  ASSERT ml.vezes_do_caso('rxsync', 'formulario.enviado') = 2 AND ml.vezes_do_caso('rxsync', 'mini_teste.concluido') = 2
          AND ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 1 AND ml.vezes_do_caso('rxsync', 'ficha.concluida') = 1, 'as vezes com a retomada (o cadastro parado, 1, DEC-351)';
   ASSERT NOT (ml.contexto_da_retomada(ret)->'retomada'->>'ultimo')::boolean, 'a 1ª não é a última com a retomada';
   -- Desligar a entrada no meio para, mesmo com a retomada ligada.
@@ -128,7 +128,7 @@ BEGIN
   ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '3b7e1c2a-9d1f-4c55-8c1e-000000000303') = 'ja_em_conversa', 'as boas-vindas de novo';
   ASSERT (SELECT count(*) FROM ml.retomadas WHERE gatilho = 'ficha.concluida') = 1, 'duas boas-vindas';
   -- Só o RXSync tem boas-vindas: a AVX conta uma vez e não abre (o evento nem chega, a marca recusa).
-  ASSERT ml.vezes_do_caso('avx', 'ficha.concluida') = ml.vezes_do_caso('ficha.concluida'), 'as vezes da AVX';
+  ASSERT ml.vezes_do_caso('avx', 'ficha.concluida') = LEAST(ml.vezes_do_caso('ficha.concluida'), 2), 'as vezes da AVX (no máximo a resposta e uma retomada, DEC-364)';
 
   -- 5. A vez que já escreveu o que pode acaba: o mini teste com 3 vezes, a 1ª feita, e o rxsync.retomada desligado.
   SELECT id INTO ret FROM ml.retomadas WHERE gatilho = 'mini_teste.concluido';

@@ -4,12 +4,12 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-373**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354, 359 a 362 e 364 a 366 estão
-reservados para as outras sessões (10/12/2026).
+Próximo número livre: **DEC-372**. A DEC-348, a 349, a 365 e a 366 ficaram sem uso; os números 359 a 362 estão
+reservados para a outra sessão (10/12/2026).
 
-## DEC-372 — O "soltar" de uma retida não responde "ok" para quem já saiu
+## DEC-371 — O "soltar" de uma retida não responde "ok" para quem já saiu
 
-11/12/2026. A pendência do #204, passada pelo orquestrador. **Completa a DEC-343.** No `sql/155` e no workflow 17.
+11/12/2026. A pendência do #204, passada pelo orquestrador. **Completa a DEC-343.** No `sql/155` e no workflow 17 (o 12 é quem roda o soltar).
 
 - **Antes:** a `ml.soltar_mensagem` voltava "ok" para a retida de um contato que já tinha saído (pediu para sair,
   bloqueado ou na lista "Números que ela não responde"); a mensagem não saía (o envio confere de novo), mas o Jean lia
@@ -18,21 +18,12 @@ reservados para as outras sessões (10/12/2026).
   `contato_saiu` (o contato saiu, foi esquecido ou apagado). A retida fica retida. O 17 conta ao Jean em frase de
   gente ("Essa eu não mando: a pessoa pediu para sair e não recebe mais mensagens."), e também os outros motivos que já
   existiam (a conversa andou, a conversa está segurada, não achei).
-- **Teste:** `testes/banco/155` e `testes/n8n/soltar_quem_saiu.mjs`.
-
-## DEC-371 — A coisa do desconto: escrita antes, com o número junto e duas condições na mesma frase
-
-11/12/2026. As pendências do #209, passadas pelo orquestrador. **Completa a DEC-367.** No `sql/155`.
-
-- **A coisa escrita antes do desconto** ("Setup com 50% off") vale como a de depois ("50% off no setup").
-- **O número junto da coisa** ("no 1º mês", "na 1ª mensalidade", "nos 3 primeiros meses") faz parte dela: o 1º mês não
-  autoriza a mensalidade nem os 3 primeiros meses. "1º", "1ª", "primeira" e "1 mês" viram "primeiro mês"; os números
-  por extenso, algarismos; implantação, adesão e instalação seguem sendo o setup.
-- **Duas condições na mesma frase** ("50% off no setup e 10% de desconto na mensalidade"): cada número vale só na sua
-  coisa; o 10% no setup e o 50% na mensalidade ficam retidos.
-- **A negação** ganha "de jeito nenhum" e "proibido" (na condição e no preço autorizado): "R$ 199 de jeito nenhum" e
-  "é proibido fazer por R$ 189" não autorizam o valor.
-- **Teste:** `testes/banco/155`; os `testes/banco/132` e `136` seguem passando.
+- **O 17 acha o resultado:** ele buscava o registro do 12 sempre como `pausar_missao`, e o 12 anota o soltar, o tirar
+  a marca, o trocar o briefing e o soltar a conversa pelo nome da ação; o Jean lia "não achei o registro". Agora o
+  "Ver o resultado" busca pelo nome da ação do pedido (o retomar e o encerrar seguem como `pausar_missao`), e o "não
+  achei" fala da missão ou da mensagem.
+- **Teste:** `testes/banco/155` (o motivo e o registro) e `testes/n8n/soltar_quem_saiu.mjs` (o caminho do 17: a ordem
+  confirmada, o nome que ele busca e a frase que o Jean lê).
 
 ## DEC-370 — Só um robô respondeu: nada mais a frio para aquele contato
 
@@ -42,12 +33,16 @@ reservados para as outras sessões (10/12/2026).
   ausência, menu de atendimento, robô de outra empresa, resposta pronta de horário). A resposta curta de uma pessoa
   ("ok", "quem é?") não conta.
 - **O que grava:** a `ml.marcar_so_robo` põe a data em `contatos.so_robo_em` (uma vez; a segunda chamada não muda nada).
-  Na prospecção, os retornos dela para aquele contato param (`retornos_parados`, sem data) e o retorno que estava na
-  fila sai (descartado, motivo `so_robo`). A resposta que ela já ia dar e a missão que o Jean criar não mudam
+  Na prospecção, os retornos dela para a pessoa param (`retornos_parados`, sem data): a relação ligada ao contato e a
+  da mesma pessoa e do mesmo tipo do CRM, que numa rodada nova ainda aponta para o contato antigo; e o retorno que
+  estava na fila, em qualquer contato da pessoa, sai (descartado, motivo `so_robo`). A resposta que ela já ia dar e a missão que o Jean criar não mudam
   (DEC-342).
+- **Onde os retornos são escolhidos:** a `ml.retornos_a_fazer` e a `ml.retorno_vale` conferem a
+  `ml.so_robo_na_pessoa` (o mesmo número ou a mesma pessoa do CRM): mesmo que a relação reabra (a resposta do robô
+  reabre pelo gatilho do `sql/061`), o retorno não sai.
 - **Para os outros usarem:** a `ml.so_robo_respondeu(contato)` diz se o contato só teve resposta automática, para a
   sessão do "não incomodar" chamar depois.
-- **Teste:** `testes/banco/155` e `testes/n8n/chamar_depois.mjs`.
+- **Teste:** `testes/banco/155` (com dois contatos da mesma pessoa) e `testes/n8n/chamar_depois.mjs`.
 
 ## DEC-369 — Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde
 
@@ -74,20 +69,44 @@ reservados para as outras sessões (10/12/2026).
   o contexto, o 17, o 21 e o 24, o SQL e os testes); a DEC-314 fica substituída só em parte pela DEC-347, que tirou o
   aviso e manteve essa regra.
 
-## DEC-367 — A condição do Jean vale só no que ele disse, e o valor que ele negou não vale como preço
+## DEC-367 — O desconto que o Jean prende a uma coisa segura para o "pode", e o valor que ele negou não vale como preço
 
 11/12/2026. As notas do revisor do #201, passadas pelo orquestrador. **Completa a DEC-345** (a conferência de venda,
 trava 42). No `sql/136`.
 
-- **A condição numa coisa:** o "50% off no setup" que o Jean deu autoriza só o desconto no setup (o setup, a
-  implantação, a adesão e a instalação são a mesma coisa): a mensagem precisa dizer a mesma coisa perto do desconto (até
-  6 palavras). O "50% de desconto" solto, ou na mensalidade, fica retido. A condição sem coisa, ou "em tudo", vale como
-  antes.
+- **A condição numa coisa:** o desconto que o Jean prende a uma coisa ("50% off no setup"), ou a condição dele que cita
+  uma coisa que se cobra (o setup, a mensalidade, o plano, o mês, a parcela), nunca sai sozinha: a mensagem fica retida
+  e ele solta com o "pode". A condição sem coisa ("10% de desconto", "em tudo", "30 dias grátis", "faço por 249") vale
+  como antes.
 - **O valor negado:** o valor escrito numa frase com negação no combinado, no objetivo ou no "pode dizer" ("nunca por
   R$ 199", "não feche por R$ 189") não vale como preço autorizado. A frase é cortada no ponto, na linha e na vírgula
   seguida de espaço: o "nunca por R$ 199, só por R$ 249" autoriza o 249.
 
-Próximo número livre: **DEC-364**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354 e 359 a 362 estão reservados para as outras sessões (10/12/2026).
+- **O desconto preso a uma coisa segura sempre (revisores do #209):** o desconto que o Jean prende a uma coisa ("50% off no
+  setup") nunca sai sozinho: a mensagem fica retida e ele solta com o "pode". Desconto é dinheiro e continua do Jean
+  (os limites fixos), e cinco rodadas de revisão mostraram que nenhuma regra de texto separa com segurança "no setup" de
+  "no setup e em outra coisa". A condição sem coisa ("30 dias grátis", "faço por 249") segue passando.
+
+## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
+
+10/12/2026. Regra do Jean de 08/12; o alcance, decisão dele de 10/12, 18h09 ("o que o Jean manda ela faz, sem trava
+contra ele"), passada pelo orquestrador. **Completa a DEC-182, a DEC-196, a DEC-276 e a DEC-342** (que fica: a missão
+do Jean não tem trava).
+
+- **Vale só na iniciativa dela:** a prospecção da empresa de agentes, a indicação, as retomadas e os retornos
+  automáticos. A missão que o Jean cria fica fora (a `ml.no_crm_recente` segue sempre falsa).
+- **Sem abordagem nova a frio** a quem, no negócio, já é lead (ou passou dele, menos o perdido), terminou o cadastro no
+  site ou conversou com ela nas últimas 2 semanas (`ml.nao_incomodar`). Na indicação, a pessoa indicada fica de fora
+  (o mesmo motivo, com o aviso na regra nova). A empresa de agentes confere a regra no dia da pesquisa (o `ja_no_crm`) e de novo no dia do lote
+  (`ml.lote_do_dia`), e o lead que ficou de fora não volta.
+- **Depois de "não é comigo":** o pedido de encaminhamento do roteiro é o único; quem passou o contato de quem decide
+  não recebe retorno. Depois do "sem interesse", nenhum, como antes.
+- **Sem resposta, um retorno só** (eram 2; a missão guarda no máximo 1), e a vez do site escreve no máximo a resposta e
+  uma retomada (o pedido de demonstração e o mini teste iam a 3). O caso de cliente não muda.
+- **A missão encerrada** já só responde (DEC-178): nada mudou.
+- **Fica para depois:** "nada mais onde só um robô respondeu" precisa de um sinal novo da IA no 21.
+- **Onde:** o `sql/151`, o `manuais/prospeccao.md` (o número de retornos) e o `docs/fluxo/crm.md`. Testes:
+  `testes/banco/151`, e os 57, 67, 81 e 93 com 1 retorno e 2 vezes; os 20 e 55 provam que a missão do Jean passa.
 
 ## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
 
@@ -161,6 +180,42 @@ a DEC-344** (trava 30).
 - **Fica de fora:** a missão sem nenhum ritmo (`ritmo_prospeccao` vazio), como antes; o Projeto sempre manda o ritmo.
 - **Onde:** o `sql/145`; `docs/fluxo/prospeccao.md`. Teste: `testes/banco/145`; os testes que usavam o intervalo 0
   passaram a usar 1.
+
+## DEC-354 — O recado a um contato do banco, sem o Jean digitar o número
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador: o Projeto manda escrever a um contato que já está no banco sem o
+Jean digitar o número. No `sql/141` e na trava 110.
+
+- O comando "criar missão" com o `tipo_lote` "recado" e sem a `origem` aceita, no lugar do número, um contato só, pelo
+  `contato_id` (o "contato" que o aviso e o CRM mostram) ou pelo nome do CRM (`ml.contato_do_recado`). Vira o recado na
+  missão do contato, liberado como o recado a quem escreveu (DEC-097), com as travas de sempre: a janela, o "pare", a
+  mensagem repetida, a pausa.
+- Só o nome igual do CRM (sem acento e sem maiúscula) escolhe sozinho. O pedaço de um nome, mesmo de uma pessoa só, e
+  o nome que serve a mais de uma pessoa não mandam nada: volta `nome_ambiguo` com até 5 opções (o contato, o nome e a
+  marca, **nunca o telefone**), e o Jean escolhe pelo contato. A resposta do recado diz quem recebeu (`para`: o
+  contato e o nome).
+- Recusados, sem nada na fila: quem saiu, a lista do não, o bloqueado, o esquecido e o apagado (`contato_nao_pode`), o
+  que não existe (`contato_nao_existe`) e o contato inativo numa missão que não é a secretária aberta
+  (`contato_noutra_conversa`). O inativo cujo número tem outra conversa ativa na mesma marca recebe o recado nessa conversa (o recado não muda de papel, trava 82).
+- O pedido com o número segue o caminho de antes (o recado avulso, DEC-125). Nenhum comando novo: é um jeito novo de
+  chamar o "criar missão", que o orquestrador confere com o ADR 0009.
+
+## DEC-353 — O aviso de que o contato respondeu sai pelo servidor
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador: o aviso ao Jean de que o contato respondeu sai pelo servidor,
+sozinho, sem conferência agendada no Projeto (a pendência do #202). No `sql/141`, nos workflows 93 e 30 e na trava 110.
+
+- A cada minuto, o 93 lê a `ml.respostas_para_avisar`: o contato que respondeu à Maria depois de uma mensagem dela que
+  saiu, sem escrever havia pelo menos 1 hora, nos últimos 30 minutos. A conversa que segue não avisa a cada mensagem, e
+  ligar não avisa o passado.
+- Uma vez por resposta: a marca fica no contato (`resposta_avisada_em`) antes de ir ao 30. Se o 30 falhar, o erro do 93
+  avisa pelo workflow de erros, e a resposta não volta (antes perder um aviso que repetir).
+- O aviso ("Um contato respondeu") leva a marca, o primeiro nome, o final do número e o número do contato no banco,
+  **nunca o texto**, e diz como pedir a conversa ou mandar um recado pelo contato (DEC-354). Ela segue a conversa pelo
+  roteiro e pelo conhecimento, sem esperar o Jean.
+- Quem saiu, a lista do não, o bloqueado, o esquecido e o apagado nunca avisam.
+- No mesmo PR, o texto do aviso do lead novo passou a dizer os tempos da DEC-350 e da DEC-351: a demonstração e o mini
+  teste, na próxima meia hora; o cadastro parado, 2 horas depois, uma vez.
 
 ## DEC-352 — O lead sem reunião marcada não vira pergunta ao Jean
 
@@ -1950,6 +2005,8 @@ resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa
   caminho dele.
 
 ## DEC-276 — As entradas do site do RXSync, prontas e desligadas
+
+Substituída em parte pela DEC-364 (a vez do site escreve no máximo 2 vezes, eram 3).
 
 (Ligadas pelo PR 12, com a retomada: substituída em parte pela DEC-283.)
 
@@ -3752,6 +3809,8 @@ acompanhamento aberto e para o orçamento.
 ("com um retorno").
 
 ## DEC-182 — Dois retornos, e o fim deles
+
+Substituída em parte pela DEC-364 (um retorno só, eram dois).
 
 03/12/2026. Resposta do Jean à Q-080. **Muda a DEC-134** (o follow-up decidido no briefing): passa a ter um padrão.
 - **A cadência:** a quem respondeu e sumiu, dois retornos. O primeiro sai de 2 a 3 dias úteis depois da última mensagem

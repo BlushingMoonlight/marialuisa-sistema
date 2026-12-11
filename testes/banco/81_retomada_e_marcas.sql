@@ -38,8 +38,8 @@ BEGIN
 
   -- 2. Ligada (o tudo da marca, as entradas e a retomada, DEC-276): o evento é guardado inteiro.
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.tudo', 'rxsync.retomada', 'rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste');
-  -- O cadastro parado: uma vez só (DEC-351); a demonstração e o mini teste, 3 vezes com a retomada.
-  ASSERT ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 1 AND ml.vezes_do_caso('rxsync', 'formulario.enviado') = 3, 'as vezes de cada entrada';
+  -- O cadastro parado: uma vez só (DEC-351); a demonstração e o mini teste, 2 vezes com a retomada (a resposta e uma retomada, DEC-364).
+  ASSERT ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 1 AND ml.vezes_do_caso('rxsync', 'formulario.enviado') = 2, 'as vezes de cada entrada';
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000000102"}', 400, h);
   ASSERT (SELECT estado = 'a_trabalhar' AND corpo IS NOT NULL FROM ml.api_eventos WHERE evento_id = '0b7e1c2a-9d1f-4c55-8c1e-000000000102'), 'ligada guarda inteiro';
   r := ml.api_trabalhar_eventos();
@@ -97,8 +97,8 @@ BEGIN
   -- Nada mais sem resposta (DEC-351).
   UPDATE ml.retomadas SET proximo_em = now() - interval '1 minute' WHERE id = ret;
   ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'o cadastro parado escreveu de novo';
-  -- A demonstração, com 3 vezes: o começo e o 1º contato na hora (DEC-350); com algo dele na fila e fora da janela,
-  -- espera; o 2º e o 3º.
+  -- A demonstração, com 2 vezes (a resposta e uma retomada, DEC-364): o começo e o 1º contato na hora (DEC-350); com
+  -- algo dele na fila e fora da janela, espera; o 2º, a retomada só.
   DELETE FROM ml.retomadas;
   DELETE FROM ml.mensagens WHERE contato_id = k;
   ret := ml.abrir_retomada(k, 'formulario.enviado', now());
@@ -112,18 +112,17 @@ BEGIN
   UPDATE ml.missoes SET janela = jsonb_build_object('dias', '[]'::jsonb, 'inicio', '09:00', 'fim', '10:00') WHERE id = mp;
   ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'saiu fora da janela';
   UPDATE ml.missoes SET janela = NULL WHERE id = mp;
-  -- O 2º e o 3º; o 3º é o último, e ela acaba.
+  -- O 2º, a retomada só, é o último, e ela acaba (DEC-364; eram 3).
   ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) WHERE acao = 'contato') = 1, 'o 2º';
-  ASSERT (SELECT proximo_em >= evento_em + interval '3 days' FROM ml.retomadas WHERE id = ret), 'o 3º no 4º dia';
-  UPDATE ml.retomadas SET proximo_em = now() - interval '1 minute' WHERE id = ret;
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) WHERE acao = 'contato') = 1, 'o 3º';
-  ASSERT (SELECT estado = 'fim' AND motivo = 'tres_contatos' AND passo = 3 FROM ml.retomadas WHERE id = ret), 'acabou nos 3';
+  ASSERT (SELECT estado = 'fim' AND passo = 2 FROM ml.retomadas WHERE id = ret), 'não acabou nos 2';
   ASSERT (ml.contexto_da_retomada(ret)->'retomada'->>'ultimo')::boolean AND ml.contexto_da_retomada(ret)->'retomada'->>'gatilho' = 'formulario.enviado', 'o último';
+  UPDATE ml.retomadas SET proximo_em = now() - interval '1 minute' WHERE id = ret;
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'uma segunda retomada';
   -- A pessoa respondeu: a vez já não vale.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, h, 'entrada', 'oi', 'recebida');
   ASSERT ml.contexto_da_retomada(ret)->>'motivo' = 'nao_vale', 'escreveu depois da resposta';
   DELETE FROM ml.mensagens WHERE contato_id = k AND direcao = 'entrada';
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'um 4º contato';
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'um 3º contato';
 
   -- 5. O que para: a resposta, a ficha concluída, o "pare", o prazo e o touch point desligado.
   -- As mensagens das vezes de cima saem antes: com elas, a pessoa já conversa e a vez nova não abre (DEC-315).
