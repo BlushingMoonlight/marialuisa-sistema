@@ -16,8 +16,8 @@ que elas deixaram sem uso sai de vez. No `sql/178` e nas travas 29 e 88.
   `ml.pedir_ok_do_jean`, a `ml.dar_ok_do_jean`, a `ml.oks_a_marcar`, a `ml.ok_marcado`, a `ml.recusas_a_marcar` e a
   `ml.recusa_marcada`. A `ml.recusar_ultima_ordem` volta a ser a do `sql/043` (o "não" só descarta a ordem que espera),
   e a `ml.melhorias_do_dia` fica só com as Issues e os registros técnicos.
-- Ficam, sem uso: a tabela `ml.melhorias_prs` (apagar é apagar dado, e isso espera o ok do Jean) e o valor `ok_do_jean`
-  na lista de comandos das ordens (as ordens antigas guardam esse comando; nada cria outra).
+- Ficam, sem uso: a tabela `ml.melhorias_prs` (apagar é apagar dado, e isso espera o ok do Jean, Q-149) e o valor
+  `ok_do_jean` na lista de comandos das ordens (as ordens antigas guardam esse comando; nada cria outra).
 - No n8n, saem a "Ler o ok do Jean" do 18 (ficam 7 ferramentas), a ordem `ok_do_jean` do 17 (o ramo e os textos do
   "não" e da vencida) e a pergunta do ok do 30; o resumo do dia fala só das Issues.
 - Saem o `scripts/rodada.mjs`, o `scripts/rodada.json`, o `docs/rodada/`, a seção 11 do `verificar.mjs` (a barreira do

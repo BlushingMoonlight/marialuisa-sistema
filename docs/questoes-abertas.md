@@ -11,11 +11,17 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-149**.
+Próximo número livre: **Q-150**.
 
 ## Em aberto
 
-Nenhuma em aberto.
+### Q-149 — Apagar a tabela dos PRs que esperavam o ok do Jean?
+
+De: DEC-394 (`sql/178`). A `ml.melhorias_prs` guardava os PRs de risco alto da rodada diária, com o "pode" ou o "não"
+do Jean; desde a DEC-394, ninguém lê nem grava nela. Apagar é apagar dado, então espera o Jean.
+
+**Sugestão:** apagar, num PR próprio que diz "apaga dado", junto com o valor `ok_do_jean` da lista de comandos das
+ordens (as ordens antigas com esse comando saem junto).
 
 ## Respondidas
 
