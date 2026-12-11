@@ -4,8 +4,21 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-381**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 estão reservados para
+Próximo número livre: **DEC-382**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 estão reservados para
 outra sessão (11/12/2026).
+
+## DEC-381 — Saem as duas colunas do aviso de IA na tabela de mensagens (apaga dado)
+
+11/12/2026. Ok do Jean (11/12, 00h54), pelo orquestrador. **Completa a DEC-347**, que deixou as colunas sem uso. No
+`sql/164`. **Apaga dado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` e o que estava nelas (a marca
+de que um balão antigo era o aviso de IA); a mensagem continua.
+
+- Antes de tirar, conferido que nada lê as colunas: nenhum workflow, script nem teste do n8n; no banco, só a
+  `ml.mensagem_repetida` (a da trava 35, do `sql/113`) ainda pulava o balão marcado, e ela é refeita sem a coluna no
+  mesmo arquivo. Desde o `sql/135` nenhum balão é marcado, e ela só olha os últimos 30 minutos: a resposta não muda.
+- O DROP é sem CASCADE (falha se algo ainda depender), e o `testes/banco/164` confere que nenhuma função do esquema `ml`
+  cita as colunas e que a mensagem repetida continua achada.
+- Os nomes dos touch points `rxsync.aviso_ia` e `avx.aviso_ia` (desligados, com o registro) ficam.
 
 ## DEC-380 — A publicação no n8n tenta de novo sozinha quando a conexão nem abre
 
@@ -422,8 +435,8 @@ DEC-033 (nunca negar ser IA quando perguntada a sério) e a DEC-214 (a primeira 
 - **O que fica:** a primeira mensagem sai como o roteiro aprovou, com um nome só (a Maria) e a marca no feminino (a
   RXSync, a AVX), pelo `ml.nome_e_marca`; a mensagem que nega ser IA continua retida (`se_diz_humana`); a quem
   perguntar a sério, ela diz que é uma assistente virtual, uma IA (DEC-033).
-- **Nenhum dado apagado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` ficam, sem uso, com o que já
-  foi gravado; tirar as colunas apagaria dado e precisaria do ok do Jean.
+- **Nenhum dado apagado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` ficaram, sem uso, com o que já
+  tinha sido gravado; saíram depois, com o ok do Jean, pela DEC-381 (`sql/164`).
 - **A trava 96 saiu.**
 
 ## DEC-346 — O lead do site sem trava, e o Jean sem trava
