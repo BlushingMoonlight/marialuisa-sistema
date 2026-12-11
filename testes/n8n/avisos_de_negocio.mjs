@@ -117,6 +117,10 @@ caso('o 30: o artigo pelo primeiro nome, só nos avisos ao Jean; o nome dos dois
     assert.match(com(n), new RegExp('^Na AVX, ' + n + ', do número'), n + ' devia ficar no neutro: ' + com(n));
   }
   assert.match(com(''), /^Na AVX, uma pessoa, do número terminado em 4321/);
+  // Os que fogem da regra do fim (a revisão do #216): femininos em -o/-ão, apelidos de homem em -a, e os dos dois gêneros.
+  for (const n of ['Conceição', 'Socorro', 'Rosário', 'Amparo', 'Carmo']) assert.match(com(n), new RegExp('^Na AVX, a ' + n + ', '), n + ': ' + com(n));
+  for (const n of ['Zeca', 'Juca', 'Guga', 'Nikita']) assert.match(com(n), new RegExp('^Na AVX, o ' + n + ', '), n + ': ' + com(n));
+  for (const n of ['Rafa', 'Cleo', 'Sacha']) assert.match(com(n), new RegExp('^Na AVX, ' + n + ', do número'), n + ': ' + com(n));
   // A pessoa já conhecida: "aquela que" e "aquele que"; o neutro continua só "que".
   const conh = nome => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
     { 'Receber o aviso': mk({ evento: 'lead', missao_id: '', detalhe: JSON.stringify({ marca: 'AVX', nome, final: '4321', frase: '' }) }) },
