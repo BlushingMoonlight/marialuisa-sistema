@@ -1052,6 +1052,14 @@
       }
     },
     {
+      "id": "74c051d0-fa3b-5a1b-bd9e-65528fcff9dc",
+      "name": "Mandada do aparelho?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        770,
+        120
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -1075,24 +1083,10 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "name": "Mandada do aparelho?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        770,
-        120
-      ],
-      "id": "74c051d0-fa3b-5a1b-bd9e-65528fcff9dc"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- A mensagem que o Jean mandou do aparelho dela a um contato de missão (DEC-345): entra como recado dele já enviado,\n-- tira a marca \"precisa do Jean\" e a resposta dela que não saiu. A dela mesma e a de fora de missão ficam de fora.\nSELECT ml.jean_escreveu_do_aparelho(NULLIF($1, ''), NULLIF($2, ''), $3, $4) AS r;",
-        "options": {
-          "queryReplacement": "={{ [ $json.hmac_conversa, $json.hmac_lid, $json.evolution_id, $json.texto ] }}"
-        }
-      },
+      "id": "ed991a01-430d-58bc-8602-9589ddf05cf3",
       "name": "Anotar a mensagem do aparelho",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -1100,7 +1094,13 @@
         990,
         120
       ],
-      "id": "ed991a01-430d-58bc-8602-9589ddf05cf3",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A mensagem que o Jean mandou do aparelho dela a um contato de missão (DEC-345): entra como recado dele já enviado,\n-- tira a marca \"precisa do Jean\" e a resposta dela que não saiu. A dela mesma e a de fora de missão ficam de fora.\nSELECT ml.jean_escreveu_do_aparelho(NULLIF($1, ''), NULLIF($2, ''), $3, $4) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.hmac_conversa, $json.hmac_lid, $json.evolution_id, $json.texto ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",

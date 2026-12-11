@@ -697,4 +697,68 @@ export async function casos(c) {
     exigir(m.sql('SELECT so_responder FROM ml.contatos WHERE id = $1', [kc])[0].so_responder, 'o contato deixou de ser só para responder');
     semFalha(k);
   });
+
+  // 26. A prévia do teste de aceite (DEC-346, DEC-350): o lead do site anda sozinho do primeiro contato até o link do
+  // teste grátis, sem nenhuma mensagem do Jean. A pessoa pede a demonstração no site da RXSync; o 93 abre a vez na hora,
+  // e a primeira mensagem é a dela; a pessoa responde, pergunta o preço e topa o teste; o link oficial sai na resposta.
+  // O Jean só recebe o aviso do lead: nenhuma pergunta, nenhum "pode".
+  await caso('lead do site até o link do teste grátis, sem nenhuma mensagem do Jean', async k => {
+    m.ajustar('2027-01-07T13:00:00Z');   // quinta, 10h
+    // O que os casos anteriores deixaram para o 61 (os fins dos retornos, com o aviso ao Jean) sai antes do caso.
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(5);
+    k.wa = falsos.enviados.whatsapp.length; k.ia = falsos.enviados.ia.length; k.falhas = m.falhas.length;
+    const SITE = num('5548984', '550099');
+    const LINK = 'https://rxsync.com.br/contratar.html';
+    const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
+    const hash = (await import('node:crypto')).createHash('sha256').update(chave).digest('hex');
+    m.sql(`INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', $1, '{eventos}', 'rxsync eventos ensaio') ON CONFLICT DO NOTHING`, [hash]);
+    const agora = new Date(relogio.ms).toISOString();
+    const ev = { versao: 1, evento_id: '0b7e1c2a-9d1f-4c55-8c1e-0000000e0261', tipo: 'formulario.enviado', ocorrido_em: agora, ref_externa: 'CLI-ENSAIO-26',
+      pessoa: { nome: 'Pessoa Inventada do Site', telefone: SITE }, origem: { canal: 'formulario', pagina: '/demonstracao/', utm_source: 'busca' },
+      consentimento: { whatsapp: true, texto_versao: 'v1', marcado_em: agora } };
+    // 1. O pedido de demonstração chega pela API e o 93 abre a vez na hora: a primeira mensagem é a dela.
+    const r = await m.tentar('90 - API - Receber eventos', { itens: [{ headers: { 'x-ml-chave': chave }, body: ev }] });
+    exigir(r.ok, 'o 90 falhou: ' + r.erro);
+    await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    // A vez aberta é escrita pelo 61 (a retomada, pelo 21) na rodada seguinte dele, de meia em meia hora, e sai pela fila.
+    m.avancar(31 * 60e3);
+    responder({ resposta: 'Oi, tudo bem? Vi que você pediu uma demonstração da RXSync. Quer que eu te conte como a assistente atende o WhatsApp da clínica?', estado: 'respondeu' });
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(6);
+    const primeira = para(SITE).map(x => x.texto);
+    // A primeira mensagem ao lead do site é relida antes de sair (o 24), que pode reescrevê-la: o caso confere que saiu.
+    exigir(primeira.length >= 1, 'a primeira mensagem não saiu: ' + JSON.stringify(primeira) + ' ' +
+      JSON.stringify(m.sql(`SELECT estado, motivo FROM ml.api_eventos WHERE evento_id = $1`, [ev.evento_id])) + ' ' +
+      JSON.stringify(m.sql(`SELECT r.estado, r.passo, r.comeca_em, r.proximo_em, r.motivo FROM ml.retomadas r JOIN ml.contatos c ON c.id = r.contato_id WHERE c.numero_hmac = $1`, [hmacDe(SITE)])) + ' ' +
+      JSON.stringify(m.sql(`SELECT x.estado, x.motivo, left(x.texto, 40) t FROM ml.mensagens x JOIN ml.contatos c ON c.id = x.contato_id WHERE c.numero_hmac = $1`, [hmacDe(SITE)])) + ' ' +
+      JSON.stringify(falhasDesde(k)).slice(0, 400) + ' ' +
+      JSON.stringify(m.sql(`SELECT k.ativo, k.pausado_em, mi.estado, mi.permanente, ml.dentro_da_janela(mi.janela, now()) jm, ml.dentro_da_janela(k.horario_atendimento, now()) jk,
+        ml.numero_tem_fila(k.id) fila, ml.retomada_ligada(r.marca, r.gatilho) lig, ml.vezes_do_caso(r.marca, r.gatilho) vezes, now() agora
+        FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id WHERE k.numero_hmac = $1`, [hmacDe(SITE)])));
+    const kc = contatoDe(SITE);
+    exigir(kc, 'o contato do site não existe');
+    // 2. A pessoa responde e pergunta como funciona: a resposta sai na hora.
+    let antes = para(SITE).length;
+    responder({ resposta: 'A assistente responde os pacientes no WhatsApp e marca na agenda. Dá para testar 7 dias grátis, sem cartão', estado: 'interessado' });
+    await chega(SITE, 'Oi! Como funciona? A recepção não dá conta das mensagens');
+    await fila(10);
+    exigir(para(SITE).slice(antes).some(x => /7 dias grátis/.test(x.texto)), 'a resposta não saiu: ' + JSON.stringify(para(SITE).slice(antes)));
+    // 3. Pergunta o preço e topa o teste: o link oficial do teste grátis sai na resposta, sem esperar o Jean.
+    antes = para(SITE).length;
+    responder({ resposta: 'Os planos e o teste grátis de 7 dias estão no link oficial: ' + LINK + ' Quando você terminar o cadastro, a equipe combina com você quando a assistente entra no ar', estado: 'interessado' });
+    await chega(SITE, 'Quanto custa? Quero testar, me manda o link');
+    await fila(10);
+    const saiu = para(SITE).slice(antes).map(x => x.texto);
+    exigir(saiu.some(t => t.includes(LINK)), 'o link do teste grátis não saiu: ' + JSON.stringify(saiu) + ' ' +
+      JSON.stringify(m.sql(`SELECT estado, motivo, left(texto, 60) t FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' ORDER BY id`, [kc.id])));
+    // 4. Nenhuma mensagem do Jean foi preciso: ao Jean, só o aviso do lead, sem pergunta e sem "pode".
+    const jean = ultimaParaJean(k);
+    console.log('(ao lead: ' + JSON.stringify(para(SITE).map(x => x.texto)) + '; ao Jean: ' + JSON.stringify(jean) + ')');
+    exigir(jean.length === 1 && /demonstração/.test(jean[0]) && /final 0099/.test(jean[0]), 'ao Jean foi mais que o aviso do lead: ' + JSON.stringify(jean));
+    exigir(m.sql(`SELECT motivo FROM ml.api_eventos WHERE evento_id = $1`, [ev.evento_id])[0].motivo === 'retomada_aberta', 'o 93 não abriu a vez');
+    exigir(!m.sql(`SELECT 1 AS x FROM ml.mensagens WHERE contato_id = $1 AND estado = 'retida'`, [kc.id]).length, 'uma mensagem ao lead ficou retida');
+    exigir(!m.sql(`SELECT 1 AS x FROM ml.ordens_pendentes WHERE usada_em IS NULL AND NOT descartada AND criada_em >= $1`, [agora]).length, 'ficou uma ordem esperando o Jean');
+    semFalha(k);
+  });
 }

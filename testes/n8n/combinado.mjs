@@ -42,11 +42,11 @@ caso('a "Gravar a resposta" segura a resposta que desdiz e avisa o Jean pelo 30'
   assert.match(g.query, /LATERAL \(SELECT ml\.segurar_desmentido\(g\.g, \$2::bigint, \$34\) AS cor\) cor2,\n/);
   assert.match(g.query, /cor2\.cor AS correcao, ped2\.ped AS retorno_pedido\n/);
   assert.match(g.query, /substring\(\$33 from '\^\[0-9\]\{1,18\}\$'\)::bigint/);
-  assert.match(g.options.queryReplacement, /\$json\.r\.desdiz === true \? 'true' : \(\(\$json\.revisora \|\| \{\}\)\.tentativas > 0 \? 'reescrita' : 'false'\), String\(\$json\.r\.chamar_em \|\| ''\) \] \}\}$/);
+  assert.match(g.options.queryReplacement, /\$json\.r\.desdiz === true \? 'true' : \(\(\$json\.revisora \|\| \{\}\)\.tentativas > 0 \? 'reescrita' : 'false'\), String\(\$json\.r\.chamar_em \|\| ''\), String\(\$json\.r\.so_robo === true\) \] \}\}$/);
   // A reescrita (tentativas > 0) vai como "reescrita"; a resposta que a IA marcou, como "true".
   const qr = g.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, '');
-  // O sinal de desdizer é o $34 (o penúltimo; o último é o chamar_em, DEC-327).
-  const ultimo = j => new Function('$json', '$', 'return ' + qr)(j, () => ({ first: () => ({ json: { mensagem_id: '1', contato_id: '2', reservar: '' } }) })).at(-2);
+  // O sinal de desdizer é o $34 (o antepenúltimo; depois vêm o chamar_em, DEC-327, e o so_robo, DEC-370).
+  const ultimo = j => new Function('$json', '$', 'return ' + qr)(j, () => ({ first: () => ({ json: { mensagem_id: '1', contato_id: '2', reservar: '' } }) })).at(-3);
   assert.equal(ultimo({ r: { desdiz: false }, revisora: { ok: true, tentativas: 1 } }), 'reescrita');
   assert.equal(ultimo({ r: { desdiz: true }, revisora: { ok: true, tentativas: 0 } }), 'true');
   assert.equal(ultimo({ r: { desdiz: false }, revisora: { ok: true, tentativas: 0 } }), 'false');
