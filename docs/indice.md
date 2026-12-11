@@ -5,7 +5,7 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (354)
+## Decisões (357)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
@@ -13,6 +13,9 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-377 | O lote do dia diz o máximo de retornos de hoje | sql/162 |
 | DEC-376 | O aviso da resposta sem dobra na secretária, e o índice por data | sql/161 |
 | DEC-375 | Os avisos ao Jean como uma pessoa contando | sql/160; trava 111; workflow 30 |
+| DEC-374 | O "não incomodar" deixa de fora quem só respondeu robô | sql/156 |
+| DEC-373 | Ela para de responder ao robô na segunda mensagem automática seguida | sql/156; workflow 21 |
+| DEC-372 | A marca de robô sai quando uma pessoa responde | sql/156; workflow 21 |
 | DEC-371 | O "soltar" de uma retida não responde "ok" para quem já saiu | sql/155; workflow 17 |
 | DEC-370 | Só um robô respondeu: nada mais a frio para aquele contato | sql/155; workflow 21 |
 | DEC-369 | Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde | sql/136 |
