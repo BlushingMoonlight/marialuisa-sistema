@@ -95,6 +95,8 @@ BEGIN
   ASSERT d->'vez'->>'gatilho' = 'formulario.enviado' AND (d->'vez'->>'vezes')::int = 1 AND NOT (d->'vez'->>'espera')::boolean
          AND (d->>'ela_chama')::boolean, 'a vez no aviso do lead: ' || d::text;
   ASSERT (SELECT retomada_id FROM ml.leads_novos) = ret, 'a vez não ficou presa ao lead';
+  -- Fora da janela, como de noite (o teste não depende do relógio da CI): a vez começa e espera.
+  UPDATE ml.missoes SET janela = jsonb_build_object('dias', '[]'::jsonb, 'inicio', '08:00', 'fim', '18:00') WHERE permanente;
   -- O 61 roda antes da confirmação: o lead ainda na fila já leva a vez, e o começo não avisa.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret), 'avisou duas vezes a mesma pessoa';
   ASSERT (SELECT estado = 'ativa' AND avisada_em IS NOT NULL FROM ml.retomadas WHERE id = ret), 'a vez não começou';
