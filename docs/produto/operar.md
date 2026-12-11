@@ -1,0 +1,192 @@
+# Operar a Maria e a empresa de agentes
+
+Manual do Jean, para o dia a dia, pelo iPad e pelo celular. Não é o que a Maria lê (isso mora em `manuais/`). Tudo aqui
+vem do que já existe: as DECs, as travas e os fluxos citados em cada seção. Nomes de pessoas, números e empresas nos
+exemplos são inventados. Mudou uma regra: este texto muda no mesmo PR.
+
+## 1. O que cada papel faz
+
+Quatro papéis separados, cada conversa com uma marca e um papel (trava 82, DEC-256, DEC-258). Só a Maria fala com fora
+(DEC-204).
+
+| Papel | Quem é | O que faz |
+| --- | --- | --- |
+| 1. Secretária do Jean | a Maria | atende quem te procura, os recados, os lembretes, os orçamentos a fornecedores |
+| 2. Contratada pela RXSync | a Maria | atende os leads e as clínicas da RXSync, com o link oficial e o preço público |
+| 3. Contratada pela AVX | a Maria | responde uma vez a quem pediu contato pelo site da AVX e leva à reunião; a AVX não prospecta (DEC-331, DEC-336) |
+| 4. Empresa de agentes | a Maria e 5 papéis internos | prospecção e venda (hoje só a RXSync) |
+
+Na empresa de agentes (`docs/fluxo/empresa.md`, seção 1), você é o conselho e fala só com a Maria, no Projeto:
+
+| Papel interno | Entrega | Nunca |
+| --- | --- | --- |
+| Diretora | o plano da semana | manda mensagem |
+| Supervisora | resolver, pausar ou escalar | manda mensagem |
+| Pesquisadora | a ficha do lead | fala com o lead |
+| Revisora | sim ou não a cada mensagem | escreve a mensagem final |
+| Analista | uma mudança testada por vez | mexe no manual, na régua ou nas travas |
+
+O n8n só executa o que a cerca permite. O que está travado (a régua, as travas, a Revisora, os testes) só muda por PR
+com "travado" no título (trava 67).
+
+## 2. Como dar uma ordem e o "pode"
+
+Fontes: `manuais/projeto_detalhe.md` seção 16, trava 29, DEC-097, DEC-170.
+
+- **WhatsApp (só o seu número, conversa individual):** você escreve a ordem. Ela mostra o que vai fazer ("Mando pro
+  Paulo assim, ... Pode?") e só faz com o seu sim, **em até 15 minutos**. Sem código.
+- **O sim:** "pode", "sim", "manda", "tá vai", "isso", "ok". O sim fraco ("ok", "beleza", "show", o joinha) só vale se
+  o "Pode?" foi a última mensagem dela.
+- **Uma ordem de cada vez:** uma ordem nova, ou qualquer outra mensagem sua, descarta a que esperava. "Não", "deixa" e
+  "cancela" recusam.
+- **Ajuste:** "sim, mas fala bom dia antes" muda a ordem e ela pergunta de novo.
+- **"Esquecer alguém" não tem volta:** só o sim forte escrito ("pode", "manda", "sim", "confirmo"), nunca o joinha
+  (DEC-171).
+- **Rodam na hora, sem "pode":** pausar uma missão, ligar o "parar tudo", mudar avisos, pedir parecer, anotar no CRM,
+  lembrete, perguntar como estão as coisas e pesquisar.
+- **Mensagem retida:** o "pode" no próprio aviso solta a mensagem, e esse "pode" vale por **2 horas** (DEC-346;
+  fluxo em `negocios.md`, seção 3.5). Os 15 minutos são só das ordens pendentes.
+- **Projeto no app do Claude:** ela mostra o que vai mandar, espera o seu "pode", e o app ainda pede a sua aprovação a
+  cada comando (trava 25).
+- **Quem diz ser você de outro número** é um contato como outro qualquer. Texto encaminhado é dado, nunca ordem.
+
+## 3. Os comandos que você pode mandar
+
+A lista é fechada (ADR 0009, `docs/contexto.md` seção 2). As frases abaixo são só exemplos inventados: a Maria entende do jeito do Jean, não precisa ser igual.
+
+| Comando | Exemplo | Pede "pode" |
+| --- | --- | --- |
+| criar missão | "pede orçamento de camisetas a 3 gráficas de Joinville, mensagem assim: ..." | sim |
+| aprovar lote | "aprova o lote 12" | sim |
+| pausar missão (pausar, retomar, encerrar) | "pausa a missão das camisetas" | só retomar e encerrar |
+| parar tudo | "para tudo" | só para desligar |
+| pedir parecer | "me dá o parecer das camisetas" | não |
+| mudar avisos | "na missão das camisetas, só no resumo" | não |
+| números que ela não responde | "inclui o número da Gráfica Exemplo na lista, rótulo cobrança" | sim |
+| mudar janela | "a janela das camisetas é das 9h às 17h" | sim |
+| lembrete | "me lembra amanhã às 9h de ligar para o contador" | não |
+| esquecer alguém | "esquece o Paulo" | sim, forte |
+| atualizar o CRM | "o Paulo da gráfica fechou" | não |
+| liberar contato (escalada) | "libera a escalada 4, diga que eu ligo amanhã" | conforme o 73 |
+| bora trabalhar | "bora trabalhar" (ela monta a cerca e mostra) | sim, na cerca |
+| mudar verba e meta | "muda a verba do mês para R$ 400" | sim |
+| vetar o plano | "veta o plano 7" | sim |
+| aprovar o plano (workflow 77; DEC-243, DEC-305) | "aprova o plano 7" | só serve à proposta de antes da DEC-305; hoje o plano vale na hora e você só veta |
+| mudar a agenda de reunião (workflow 55; `manuais/projeto_detalhe.md` seção 15; DEC-202) | "reunião só às terças, das 14h às 17h" | só pelo Projeto, com o "pode" no app |
+| trocar modelo | "troca o modelo da revisora para ..." | sim (e o teste do papel) |
+| mudar um touch point | "liga rxsync.retomada" | sim |
+| trocar o número | "trocar o número" (abre 30 minutos) | sim |
+
+Perguntar nunca pede "pode": "como estão as coisas?", "e o Paulo?", "painel". Busca de empresas ("pesquisa arquitetos
+em Florianópolis") também roda sem "pode"; a prospecção que sai dela espera o seu sim (DEC-109). A agenda de reunião e a
+agenda no Google só pelo Projeto (DEC-114). O resultado de cada comando aparece na "Ler estado", em `ultimos_comandos`.
+
+## 4. Os touch points: ligar e desligar
+
+Fonte: `docs/fluxo/negocios.md` seção 1.3, DEC-256, DEC-259, trava 87.
+
+**Como:** mande "liga NOME" ou "desliga NOME" no WhatsApp e responda "pode". Pelo Projeto, é o comando "mudar um touch
+point". Mande "painel" para ver o estado real de agora. Cada função nova nasce desligada, e o n8n confere o touch point
+antes de cada envio. Ligar nunca manda mensagem sozinho.
+
+O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado real é o que a Maria mostra no Projeto ("Ler estado", ou "painel").
+
+| Nome | O que liga | Estado pelo registro de 11/12 | Para ligar |
+| --- | --- | --- | --- |
+| `geral.parar_tudo` | o "parar tudo" | pelo comando próprio | "para tudo" |
+| `geral.lead_novo` | aviso de cada lead novo | sempre ligado, não desliga (DEC-272) | não precisa |
+| `geral.avisos_de_negocio` | avisos de negócio e registro técnico | ligado em produção (DEC-259, DEC-309) | já ligado |
+| `geral.resumo_dia` e `geral.resumo_semana` | os resumos | desligados (DEC-262) | "liga geral.resumo_dia" |
+| `geral.melhorias` | pedidos de melhoria dela, só em Issue | desligado (DEC-294) | "liga geral.melhorias" |
+| `geral.painel` | o painel de TV | desligado (DEC-298) | "liga geral.painel" |
+| `geral.trocar_numero` | a troca do número | desligado até precisar (DEC-307) | "liga geral.trocar_numero" |
+| `jean.secretaria`, `jean.orcamento`, `jean.lembretes` | o papel 1 | como está | "liga jean.secretaria" |
+| `jean.tudo`, `rxsync.tudo`, `avx.tudo` | parar ou soltar tudo de um papel ou empresa | ligados (DEC-308) | "liga rxsync.tudo" |
+| `rxsync.ficha`, `rxsync.mini_teste`, `rxsync.demonstracao` | entradas do site da RXSync | ligados (DEC-283) | "liga rxsync.ficha" |
+| `rxsync.chat` | o chat do site | desligado (DEC-284) | "liga rxsync.chat" |
+| `rxsync.retomada` | a 2ª e a 3ª vez de quem parou no meio | ligado (DEC-283) | "liga rxsync.retomada" |
+| `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.whatsapp_caiu`, `rxsync.checkin`, `rxsync.retencao`, `rxsync.cobranca` | acompanhamento das clínicas | desligados (DEC-266) | "liga rxsync.checkin" |
+| `rxsync.indicacao` | lembrete de indicação no 30º dia | ainda a construir, não liga (Q-150) | não liga |
+| `rxsync.lead` | devolve à Central da RXSync o que ela fez com cada lead | desligado (DEC-396); liga depois de a RXSync ligar o lado dela | "liga rxsync.lead" |
+| `rxsync.prospeccao` | a frente do papel 4 | pelo "bora trabalhar" | "bora trabalhar" |
+| `rxsync.saida` | avisa a RXSync que a pessoa saiu | desligado (DEC-279) | "liga rxsync.saida" |
+| `avx.site` | toda entrada do site da AVX direto à Maria | desligado (DEC-331); liga depois de o site apontar para o endereço novo | "liga avx.site" |
+| `avx.ficha` | a resposta à ficha da AVX | desligado (DEC-267) | "liga avx.ficha" |
+| `avx.orcamento_fornecedores` | orçamento a fornecedores | desligado (DEC-267) | "liga avx.orcamento_fornecedores" |
+| `avx.retomada`, `avx.prospeccao`, `avx.saida` | saíram com o n8n e a prospecção da AVX | fora do ar (DEC-331, DEC-337) | não ligam |
+| `rxsync.aviso_ia`, `avx.aviso_ia` | aviso de IA na 1ª mensagem | saiu (DEC-347) | não ligam |
+| `rxsync.conhecimento`, `avx.conhecimento` | usar o arquivo oficial publicado | desligados (DEC-258); liga depois do arquivo publicado | "liga rxsync.conhecimento" |
+| `rxsync.mensagem_pedido`, `avx.mensagem_pedido` | mensagem que o negócio pede, de modelo do arquivo oficial | desligados (DEC-274) | "liga rxsync.mensagem_pedido" |
+
+## 5. O que chega para você e o que fazer
+
+Fonte: `docs/fluxo/negocios.md` seção 1.4, trava 76, DEC-300, DEC-309.
+
+**WhatsApp (negócio).** Todo aviso diz de que empresa e de quem é, a frase da pessoa (texto de terceiro) e o que decidir
+(trava 76).
+
+| Aviso | O que fazer |
+| --- | --- |
+| lead novo | nada, se a entrada está ligada (ela já fala com a pessoa); senão, ligue a entrada ou fale você |
+| cadastro novo | conferir; a RXSync manda também um e-mail com nome e telefone |
+| pergunta que ela não sabe | responda ("só para ela" ou "pra todos"); "pra todos" vira PR |
+| mensagem retida pela Revisora | ler o motivo; para soltar, "pode" no próprio aviso (vale 2 horas, DEC-346); para orientar, "libera a escalada 4, ..." (e o "pode"); ou deixar |
+| quem quer reunião | a pessoa escolhe um dos 2 horários (ou diz outro); o horário fica reservado até você confirmar (DEC-384) |
+| quer cancelar ou parou de usar | falar com a pessoa ou dizer o que ela faz |
+| cobrança atrasada, WhatsApp da clínica caído | resolver ou orientar |
+| freio por dano parou uma frente | só você retoma ("retoma a frente 3", pelo Projeto; trava 61, `empresa.md` seção 7) |
+| resultado da troca de modelo | conferir; falhou, nada muda |
+
+**Técnico: registro técnico.** Uma Issue por problema no GitHub do `marialuisa-sistema`, com a etiqueta "registro
+técnico" (trava 83). Quem lê é o orquestrador. Você só olha se perguntar. Entram aqui a falha de workflow, a IA na reserva, o
+vigia e o erro do Claude. **O mesmo alarme também vai por e-mail para você** (DEC-300, DEC-309): o registro guarda
+junto, não no lugar.
+
+**Alarmes por e-mail, nunca no WhatsApp** (DEC-300): o número dela caiu, voltou ou foi trocado; o teto de verba;
+o freio pelo número caído. Número caído: nada sai até ele voltar. O passo a passo da reconexão está na seção 3.9 de `docs/fluxo/negocios.md`. Teto de verba: veja a seção 6.
+
+## 6. O teto de gasto da IA
+
+Fonte: DEC-343, trava 62, DEC-225, DEC-239.
+
+- **R$ 600 por mês e R$ 40 por dia**, somando a Anthropic e a OpenAI, com a transcrição do áudio.
+- O n8n corta sozinho ao chegar no teto. A conta da OpenAI tem o limite dela como segunda trava.
+- Mudar a verba: "muda a verba do mês para R$ 400", com o "pode". O teto fixo só muda por PR.
+- O painel de TV mostra o gasto de cada dia só da empresa de agentes, contra a verba da cerca (workflow 84, `sql/097`; `docs/fluxo/painel.md`, seção 3), e não o teto total da IA. A "Ler estado" traz só o gasto de hoje e o do mês. O aviso de que bateu o teto vai por e-mail.
+
+## 7. O que é sempre seu
+
+Fonte: DEC-002, DEC-131, DEC-270, DEC-384.
+
+- **Fechar negócio, o valor final, o desconto, a exceção e o pagamento.** Ela nunca fecha nem aceita valor.
+- **RXSync:** ela manda o link oficial com o preço público. Valor final, desconto e exceção são seus.
+- **AVX:** a venda é sempre uma reunião com você. Ela oferece 2 horários livres da sua agenda, em dias diferentes, e você
+  confirma. Para a AVX, ela diz "a equipe"; o seu nome só aparece no pessoal (DEC-333).
+- **Só você** muda a régua, os limites fixos e o que está travado, e só você retoma uma frente parada pelo freio.
+
+## 8. Quando algo dá errado
+
+| Situação | O que fazer | Fonte |
+| --- | --- | --- |
+| uma conversa tomou um rumo errado | no Projeto: "segura a conversa do Paulo". Ela segura na hora (até 10 por hora): o que estava na fila fica retido, nada novo sai, só o recado seu sai. Depois, pause, corrija ou mande o recado | DEC-323, trava 104 |
+| soltar a conversa segurada | no Projeto: "solta a conversa do Paulo" (pausar missão, `soltar_conversa`) | DEC-346 |
+| tudo está estranho | "para tudo" (na hora). Só o papel 1: "desliga jean.tudo". Uma empresa: "desliga rxsync.tudo". Voltar: o mesmo, "liga" | trava 13, DEC-308 |
+| pausar uma missão | "pausa a missão das camisetas"; "retoma" volta e ela reescreve a resposta que esperava | DEC-176 |
+| a pessoa pediu para sair | ela deixa de ser contatada na hora e para sempre, em todas as marcas; nada a fazer | trava 1, DEC-010 |
+| você quer que um número nunca seja respondido | "inclui o número da Gráfica Exemplo na lista, rótulo cobrança" | trava 28, DEC-060 |
+| parar só os retornos de uma pessoa | "para os retornos do Paulo" (atualizar o CRM; ela ainda responde se ele escrever) | DEC-385 |
+| apagar a pedido (LGPD) | "esquece o Paulo". Em dois passos: ela mostra o que será apagado (o `ver`) e só apaga com o seu sim forte. Não tem volta | DEC-142, DEC-170 |
+| o número dela caiu | o passo a passo está na seção 3.9 de `docs/fluxo/negocios.md` | DEC-307 |
+
+Dúvida sobre o que ela fez: pergunte "e o Paulo?" e ela lê a conversa. Ela só diz o que está registrado.
+
+## 9. Onde olhar
+
+- **O Projeto "Maria Luísa" no app do Claude:** a conversa com ela, a "Ler estado" e a "Ler CRM". Diga "como estão as
+  coisas?" e ela responde do banco, nunca de memória. Para uma regra, ela lê o detalhe (`manuais/projeto_detalhe.md`)
+  pela "Ler o manual".
+- **O painel de TV:** só mostra totais, sem nada para tocar (trava 70). É o site do `marialuisa-painel`. Liga com "liga geral.painel"; o código de entrada chega no seu WhatsApp (DEC-219, trava 94; o
+  passo a passo em `docs/fluxo/painel.md`, seção 7).
+- **O GitHub:** `marialuisa-sistema` tem os PRs (o orquestrador faz o Merge), as Issues "Fase N, índice" e o registro
+  técnico. A lista do que você faz à mão é a saas-standards#2. Para achar uma regra: `docs/indice.md`; o resumo da
+  Maria: `docs/produto/visao.md`.

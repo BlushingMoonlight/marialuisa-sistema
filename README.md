@@ -8,6 +8,7 @@ falam com ela só pela API dela. Privado.
 ## Onde está cada coisa
 
 - [`docs/produto/visao.md`](docs/produto/visao.md): quem ela é, os papéis, o ciclo de uma missão e as fases.
+- [`docs/produto/operar.md`](docs/produto/operar.md): o manual do Jean para operar a Maria e a empresa de agentes no dia a dia.
 - [`docs/fluxo/`](docs/fluxo/LEIA-ME.md): o fluxograma de cada missão (o orçamento, a prospecção e a secretária, as três no
   ar), a empresa de agentes e os negócios ([`docs/fluxo/negocios.md`](docs/fluxo/negocios.md)).
 - [`docs/testes/etapa-6.md`](docs/testes/etapa-6.md): o roteiro dos testes do Jean no iPad.

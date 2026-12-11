@@ -167,7 +167,7 @@ está no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
 
 ## 6. Pastas
 
-- `docs/produto/` (quem ela é), `docs/fluxo/` (o fluxograma de cada missão, a empresa de agentes e os negócios),
+- `docs/produto/` (quem ela é e o manual do Jean para operá-la, `operar.md`), `docs/fluxo/` (o fluxograma de cada missão, a empresa de agentes e os negócios),
   `docs/planos/` (os planos em vários PRs, como o da Maria nos negócios), `docs/travas.md`,
   `docs/decisoes.md`, `docs/questoes-abertas.md` e `docs/juridico/` (os testes de legítimo interesse de cada nicho e o
   registro de cada contato, DEC-218; revistos e aprovados pelo Jean, DEC-339).
