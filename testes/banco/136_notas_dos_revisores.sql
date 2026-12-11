@@ -35,6 +35,17 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('50% off no setup e 50% off na mensalidade', 'Pode dar 50% off no setup, a mensalidade fica cheia'), 'passou: 50% off no setup e 50% off na mensalidade';
   ASSERT NOT ml.condicao_autorizada('50% de desconto no setup e 50% de desconto na mensalidade', 'Pode dar 50% off no setup e 10% de desconto na mensalidade'), 'passou: 50% de desconto no setup e 50% de desconto na mensalidade';
   ASSERT ml.condicao_autorizada('Consigo 50% de desconto no setup', 'Pode dar 50% off no setup, a mensalidade fica cheia'), 'o setup com a mensalidade cheia não passou';
+  ASSERT NOT ml.condicao_autorizada('10% de desconto na mensalidade e no setup', 'Pode dar 10% de desconto na mensalidade'), 'passou: 10% de desconto na mensalidade e no setup';
+  ASSERT NOT ml.condicao_autorizada('10% de desconto na mensalidade e na implantação', 'Pode dar 10% de desconto na mensalidade'), 'passou: 10% de desconto na mensalidade e na implantação';
+  ASSERT NOT ml.condicao_autorizada('50% off no setup e no treinamento', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e no treinamento';
+  ASSERT NOT ml.condicao_autorizada('50% off no setup e no suporte', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e no suporte';
+  ASSERT NOT ml.condicao_autorizada('50% off no setup e no pacote', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e no pacote';
+  ASSERT NOT ml.condicao_autorizada('50% off no setup e na integração', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e na integração';
+  ASSERT NOT ml.condicao_autorizada('50% off no setup e na primeira cobrança', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e na primeira cobrança';
+  ASSERT NOT ml.condicao_autorizada('50% off no setup e no valor total', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e no valor total';
+  ASSERT NOT ml.condicao_autorizada('50% off no setup e em tudo o resto', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e em tudo o resto';
+  ASSERT NOT ml.condicao_autorizada('50% off no setup e no restante', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e no restante';
+  ASSERT ml.condicao_autorizada('Consigo 10% de desconto na mensalidade pra vocês', 'Pode dar 10% de desconto na mensalidade'), 'a mensalidade do Jean não passou';
   -- A condição sem coisa (ou "em tudo") vale como antes.
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto'), 'a condição sem coisa mudou';
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto em tudo'), 'o "em tudo" virou coisa';

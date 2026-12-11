@@ -133,25 +133,31 @@ RETURNS boolean
 LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE v_obj text := ml.objeto_da_condicao(p_frase); w text; v_any boolean := false;
+DECLARE
+  v_obj text := ml.objeto_da_condicao(p_frase);
+  v_fill constant text := '(?: (?:pra|para|voce|voces|vc|no|na|nos|nas|em|o|a|os|as|do|da|dos|das|sobre|so|somente|apenas|sua|seu|suas|seus)\M)*';
+  r text[];
+  v_any boolean := false;
 BEGIN
   IF v_obj IS NULL THEN RETURN true; END IF;
-  -- Conservador (revisor do #209): com a condição do Jean presa a uma coisa (o setup), a mensagem que fala também de
-  -- outra coisa que se cobra (a mensalidade, o plano, a assinatura, o ano, o mês) fica retida, mesmo com a dele por
-  -- perto, a não ser que a coisa da condição dele seja essa; o Jean solta com o "pode".
-  IF EXISTS (SELECT 1 FROM regexp_matches(p_texto, '\m(mensalidades?|mensal|mensais|planos?|assinaturas?|anual|anuidades?|ano|anos|parcelas?|mes|meses)\M', 'g') AS c
+  -- Conservador (revisores do #209): com a condição do Jean presa a uma coisa, na dúvida a mensagem fica retida e o
+  -- Jean solta com o "pode". 1) Qualquer outra coisa que se cobra citada na mensagem, que não seja a dele, segura.
+  IF EXISTS (SELECT 1 FROM regexp_matches(p_texto,
+               '\m(mensalidades?|mensal|mensais|planos?|assinaturas?|anual|anuidades?|ano|anos|parcelas?|mes|meses|setup|implantac(?:ao|oes)|ades(?:ao|oes)|instalac(?:ao|oes)|treinamentos?|suportes?|integrac(?:ao|oes)|pacotes?|cobrancas?)\M', 'g') AS c
              WHERE NOT c[1] ~ ('^' || v_obj || '$')) THEN
     RETURN false;
   END IF;
-  -- Cada vez que o trecho aparece, a coisa logo depois dele (pulando "pra você", "no", "na"...) precisa ser a do Jean;
-  -- sem coisa depois, a dele aparece antes, até 6 palavras.
-  FOR w IN SELECT COALESCE(btrim(x[1]), '') FROM regexp_matches(p_texto,
-      p_trecho || '(?: (?:pra|para|voce|voces|vc|no|na|nos|nas|em|o|a|os|as|do|da|dos|das|sobre|so|somente|apenas|sua|seu|suas|seus))*( [a-z]+)?',
-      'g') AS x LOOP
+  -- 2) As palavras que esticam o desconto para tudo seguram.
+  IF p_texto ~ '\m(tudo|total|resto|restante|integral|inteiro|inteira|valor)\M' THEN RETURN false; END IF;
+  -- 3) Cada vez que o trecho aparece, a coisa logo depois dele precisa ser a do Jean, e o resto da frase não pode ligar
+  --    o desconto a mais nada ("e no ..."); sem coisa depois, a dele aparece antes, até 6 palavras.
+  FOR r IN SELECT x FROM regexp_matches(p_texto, p_trecho || v_fill || '( [a-z]+)?([^.!?]*)', 'g') AS x LOOP
     v_any := true;
-    IF w = '' THEN
+    IF COALESCE(btrim(r[1]), '') = '' THEN
       IF NOT p_texto ~ ('\m' || v_obj || '[,.]?( [a-z0-9%$,.]+){0,6} ' || p_trecho) THEN RETURN false; END IF;
-    ELSIF NOT w ~ ('^' || v_obj || '$') THEN
+    ELSIF NOT btrim(r[1]) ~ ('^' || v_obj || '$') THEN
+      RETURN false;
+    ELSIF COALESCE(r[2], '') ~ '\m(e|com|mais|tambem|alem)\M' THEN
       RETURN false;
     END IF;
   END LOOP;

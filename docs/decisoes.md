@@ -45,9 +45,10 @@ trava 42). No `sql/136`.
   R$ 199", "não feche por R$ 189") não vale como preço autorizado. A frase é cortada no ponto, na linha e na vírgula
   seguida de espaço: o "nunca por R$ 199, só por R$ 249" autoriza o 249.
 
-- **Conservador (revisor do #209):** com a condição do Jean presa a uma coisa (o setup), a mensagem que fala também de
-  outra coisa que se cobra (a mensalidade, o plano, a assinatura) fica retida, mesmo com a dele por perto; o Jean solta
-  com o "pode".
+- **Conservador (revisores do #209):** com a condição do Jean presa a uma coisa (o setup), na dúvida a mensagem fica
+  retida e o Jean solta com o "pode": qualquer outra coisa que se cobra citada nela (a mensalidade, o plano, o ano, o
+  treinamento...) segura; "tudo", "total", "resto" e "valor" seguram; e cada vez que o desconto aparece, a coisa
+  logo depois dele é a do Jean, sem "e no ..." no resto da frase.
 
 ## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
 
