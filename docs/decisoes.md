@@ -4,8 +4,8 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-393**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 e 379 a 389 estão
-reservados para as sessões em paralelo (11/12/2026).
+Próximo número livre: **DEC-393**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362, 382 a 384, 388 e
+389 estão reservados para outras sessões (11/12/2026).
 
 ## DEC-392 — A ficha da AVX escuta primeiro; a reunião quando fizer sentido
 
@@ -37,6 +37,80 @@ reservados para as sessões em paralelo (11/12/2026).
 11/12/2026. Decisão do Jean. A missão 6 (a prospecção dos consultórios de Blumenau) foi teste: o `sql/175` encerra a
 missão sem mensagem a ninguém (o que estava na fila ou retido é descartado, os contatos ficam inativos e não sai o
 agradecimento). Só age se a missão 6 ainda for aquela prospecção e não estiver encerrada; pode rodar de novo.
+## DEC-387 — O "esquecer" não encerra a missão permanente
+
+11/12/2026. Pendência do revisor do #213, passada pelo orquestrador. **Completa a DEC-365.** No `sql/172`.
+
+- O "esquecer" encerrava a missão que ficava sem ninguém, fora a secretária. A permanente da marca, que recebe os
+  leads do site, fechava junto, e o próximo lead dependia da reabertura da DEC-365. Agora a permanente, como a
+  secretária, nunca encerra por ficar vazia. A reabertura da DEC-365 continua para a que ficou encerrada antes.
+- A prospecção e as outras missões que ficam sem ninguém continuam encerrando.
+
+## DEC-386 — O "não é comigo" sem o número também fica sem retorno
+
+11/12/2026. Pendência do revisor do #208, passada pelo orquestrador. **Completa a DEC-364.** No `sql/171` e no
+workflow 21.
+
+- Na prospecção, quando a empresa diz que o assunto não é com quem respondeu, o pedido de encaminhamento do roteiro é o
+  único, com o número de quem decide ou sem. Antes, sem o número, não havia sinal no banco, e a conversa ficava com o
+  retorno único.
+- A IA marca o sinal `nao_e_comigo`, e o servidor grava a indicação sem número (`ml.indicacoes`, motivo `sem_numero`),
+  que já zera o retorno (`ml.retornos_maximos`). Nenhum aviso ao Jean, nenhuma mensagem e nenhum contato novo. Se o
+  número vier depois, a indicação com o número segue como sempre (DEC-196).
+
+## DEC-385 — O "parar retornos" do Jean vira uma marca na relação
+
+11/12/2026. Pendências do revisor do #214, passadas pelo orquestrador. **Completa a DEC-372.** No `sql/170`.
+
+- O "parar retornos" do comando 60 grava a data em `relacoes.parados_pelo_jean_em`, e o "voltar retornos" tira a
+  marca do Jean e a do robô. A volta pelo robô (quando uma pessoa responde) só olha essa marca, e não a frase da
+  atividade na linha do tempo. As relações paradas hoje pelo Jean recebem a marca no Merge, pela última atividade dele.
+- Quando uma pessoa responde, os retornos que o robô parou voltam em todo contato com o mesmo número, com ficha no CRM
+  ou sem (antes, só no próprio contato e na ficha dele).
+- Na junção das fichas, a relação que fica leva a data do robô, a base do retorno que ele parou e a marca do Jean: não
+  fica mais parada até o Jean voltar os retornos, e a marca do Jean vence.
+
+## DEC-381 — Saem as duas colunas do aviso de IA na tabela de mensagens (apaga dado)
+
+11/12/2026. Ok do Jean (11/12, 00h54), pelo orquestrador. **Completa a DEC-347**, que deixou as colunas sem uso. No
+`sql/164`. **Apaga dado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` e o que estava nelas (a marca
+de que um balão antigo era o aviso de IA); a mensagem continua.
+
+- Antes de tirar, conferido que nada lê as colunas: nenhum workflow, script nem teste do n8n; no banco, só a
+  `ml.mensagem_repetida` (a da trava 35, do `sql/113`) ainda pulava o balão marcado, e ela é refeita sem a coluna no
+  mesmo arquivo. Desde o `sql/135` nenhum balão é marcado, e ela só olha os últimos 30 minutos: a resposta não muda.
+- O DROP é sem CASCADE (falha se algo ainda depender), e o `testes/banco/164` confere que nenhuma função do esquema `ml`
+  cita as colunas e que a mensagem repetida continua achada.
+- Os nomes dos touch points `rxsync.aviso_ia` e `avx.aviso_ia` (desligados, com o registro) ficam.
+
+## DEC-380 — A publicação no n8n tenta de novo sozinha quando a conexão nem abre
+
+11/12/2026. Pedido do Jean, pelo orquestrador, depois de três publicações em 10/12 que esgotaram o tempo na primeira
+chamada (ConnectTimeout) e passaram na segunda tentativa à mão. No `scripts/n8n_api.mjs` (a `api`, usada pela
+publicação, pela cópia e pelo vigia).
+
+- **Quando tenta de novo:** só quando a conexão nem abriu (o tempo de conexão esgotado, a conexão recusada, o nome que
+  não resolveu): o pedido não chegou ao n8n, então repetir não aplica nada duas vezes. Até 4 tentativas, com espera de
+  5, 15 e 30 segundos entre elas, e um aviso no log a cada uma.
+- **Quando não tenta:** a conexão que caiu no meio de uma gravação (pode ter sido aplicada), a resposta de erro do n8n
+  (ele respondeu) e qualquer outro erro. A leitura (GET) que caiu no meio tenta de novo, porque não muda nada.
+- Teste em `testes/n8n/publicar_tenta_de_novo.mjs`, na Action "Conferir n8n e SQL", com o fetch de mentira.
+
+## DEC-379 — Nos avisos ao Jean, o artigo pelo primeiro nome
+
+11/12/2026. Decisão do Jean (11/12, 00h54), pelo orquestrador. **Substitui em parte a DEC-316**, só nos avisos ao Jean
+(o 30), nunca nas mensagens para fora (o 21 não muda). Na trava 98 e na 111.
+
+- O aviso usa o artigo pelo primeiro nome: "Na AVX, a Larissa, aquela que conversou comigo ontem, ...", "o Carlos,
+  aquele que passou pelo site...". Na pessoa conhecida, o "aquela"/"aquele" vem antes do que já aconteceu.
+- O gênero sai do primeiro nome, por regra fechada no "Montar o aviso" (`generoDoNome`): as listas de nomes femininos e
+  masculinos que fogem da regra, e o fim em -a ou -o; nada de IA nem de adivinhar pela conversa.
+- **Fica no neutro de hoje** ("Ariel, que...", "uma pessoa"): o nome que pode ser dos dois gêneros (a lista do
+  `NOME_DOS_DOIS`, como Ariel, Darci, Juraci, Andrea, Kim), o nome sem fim claro (Wesley, Jordan), as palavras genéricas
+  (Loja, Clínica, Pessoa) e a falta de nome; o nome de empresa no lugar do nome segue a primeira palavra ("a Construtora
+  Alfa"). Os femininos em -o/-ão (Conceição, Socorro, Rosário), os apelidos de homem em -a (Zeca, Juca, Guga) e os dos dois
+  gêneros (Rafa, Cleo, Sacha) estão nas listas. "Ele" e "ela" continuam fora do texto.
+- Teste em `testes/n8n/avisos_de_negocio.mjs`, com nomes inventados.
 
 ## DEC-378 — No aviso, a empresa do CRM só com a relação no negócio do contato
 
@@ -426,8 +500,8 @@ DEC-033 (nunca negar ser IA quando perguntada a sério) e a DEC-214 (a primeira 
 - **O que fica:** a primeira mensagem sai como o roteiro aprovou, com um nome só (a Maria) e a marca no feminino (a
   RXSync, a AVX), pelo `ml.nome_e_marca`; a mensagem que nega ser IA continua retida (`se_diz_humana`); a quem
   perguntar a sério, ela diz que é uma assistente virtual, uma IA (DEC-033).
-- **Nenhum dado apagado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` ficam, sem uso, com o que já
-  foi gravado; tirar as colunas apagaria dado e precisaria do ok do Jean.
+- **Nenhum dado apagado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` ficaram, sem uso, com o que já
+  tinha sido gravado; saíram depois, com o ok do Jean, pela DEC-381 (`sql/164`).
 - **A trava 96 saiu.**
 
 ## DEC-346 — O lead do site sem trava, e o Jean sem trava
@@ -1137,7 +1211,8 @@ terceiro (trava 23). A leitura do CRM não passa pela conferência das aspas (n�
 
 ## DEC-316 — O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa
 
-**O texto mudou pela DEC-375** (11/12/2026): sem as marcas "texto de terceiro" e "texto da pessoa", e com o contexto
+**Substituída em parte pela DEC-379** (11/12/2026): nos avisos ao Jean, o artigo pelo primeiro nome claramente de um
+gênero; o neutro fica para o nome dos dois gêneros e a falta de nome. **O texto mudou pela DEC-375** (11/12/2026): sem as marcas "texto de terceiro" e "texto da pessoa", e com o contexto
 antes da novidade; a regra de dizer de quem é, sem supor o gênero, continua.
 
 07/12/2026. Pedido do Jean, pelo orquestrador, depois de um aviso em produção. **Completa a DEC-259 e a DEC-272:** o

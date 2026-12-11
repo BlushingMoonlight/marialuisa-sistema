@@ -231,7 +231,8 @@ flowchart TD
   deixou no briefing, só depois de um sinal de interesse e nunca a quem só pediu o link (DEC-157). Quem confirma a reunião é ele, com a ficha de passagem (DEC-137, trava 32). Na AVX, quem pede para receber por e-mail vira lead, e o e-mail vai na ficha, no próximo passo; ela não manda e-mail (DEC-158). A conferência de
   venda retém o preço fora da tabela, o desconto e o valor da AVX (trava 42). A IA nunca rebaixa um lead.
 - **O aviso do lead** vai ao Jean pelo nome da missão (DEC-106) e diz de quem é: a marca, o nome do contato marcado como
-  texto de terceiro, o final do número e a última frase da pessoa, marcada, sem supor o gênero (DEC-316, trava 98); o
+  texto de terceiro, o final do número e a última frase da pessoa, com o artigo só pelo primeiro nome claramente de um gênero ("a Larissa", "o Carlos"; o nome dos
+  dois gêneros e a falta de nome no neutro, DEC-316, DEC-379, trava 98); o
   mesmo no "precisa de você" e no "quer fechar". Segue a preferência de aviso da missão (DEC-088). O resto da conversa
   fica na "Ler conversa", marcado como texto de terceiro (trava 23).
 - **O CRM desde o primeiro contato** (DEC-228): quando a abertura sai, a empresa entra no CRM como contatado; quando
