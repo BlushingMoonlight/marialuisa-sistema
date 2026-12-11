@@ -1,5 +1,5 @@
 // Conversa com a API pública do n8n (Configurações › n8n API). Usa os segredos N8N_URL e N8N_API_KEY (DEC-037).
-// Base: o scripts/n8n_api.mjs do toada-sistema. A diferença: a regra do marcador dos caminhos dos gatilhos (DEC-071).
+// A regra do marcador dos caminhos dos gatilhos (DEC-071).
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs'; import path from 'node:path';
 export const BASE = (process.env.N8N_URL || '').replace(/\/+$/, '');

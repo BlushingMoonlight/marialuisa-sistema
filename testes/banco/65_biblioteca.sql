@@ -32,7 +32,7 @@ BEGIN
   ASSERT r->>'ok' = 'true' AND r->>'tipo' = 'pdf' AND r->>'nome' = 'a apresentação' AND r->>'negocio' = 'rxsync', 'o PDF: ' || r::text;
   mat := (r->>'material_id')::bigint;
   ASSERT ml.guardar_material('rxsync', 'A Apresentação', png)->>'motivo' = 'ja_existe', 'o nome repetido entrou';
-  ASSERT ml.guardar_material('toada', 'outra', png)->>'motivo' = 'negocio', 'o negócio sem manual entrou';
+  ASSERT ml.guardar_material('padaria', 'outra', png)->>'motivo' = 'negocio', 'o negócio sem manual entrou';
   ASSERT ml.guardar_material('avx', 'x', png)->>'motivo' = 'nome', 'o nome curto entrou';
   ASSERT ml.guardar_material('avx', 'um texto', encode(convert_to('não é arquivo', 'UTF8'), 'base64'))->>'motivo' = 'tipo', 'o texto entrou';
   ASSERT ml.guardar_material('avx', 'quebrado', '!!!')->>'motivo' = 'sem_arquivo', 'o base64 quebrado entrou';

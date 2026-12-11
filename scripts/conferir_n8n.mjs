@@ -1,6 +1,6 @@
 // Confere os arquivos de n8n/ e de sql/ antes de publicar (Action "Conferir n8n e SQL" em todo PR que mexe neles, a
 // "Publicar no banco e no n8n" antes de publicar e a "Cópia diária do n8n" antes de gravar). Sai com código 1 se algo
-// não bate. Base: o mesmo script do toada-sistema, mais as regras da Maria Luísa (scripts/regras_n8n.mjs).
+// não bate. As regras da Maria Luísa estão em scripts/regras_n8n.mjs.
 // Uso: node scripts/conferir_n8n.mjs [--pasta n8n]
 // O que confere:
 //   n8n/: o nome "NN - Área - Nome" e o arquivo com o mesmo nome; "não guardar execuções" no sucesso, no erro e no manual

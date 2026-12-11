@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-412**. A DEC-403 é do encerramento do Toada (#233) e a DEC-405 da falha resolvida, em PRs em paralelo. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-412**. A DEC-405 é da falha resolvida, num PR em paralelo. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
 
 ## DEC-411 — No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege
@@ -46,6 +46,28 @@ questões Q-152 a Q-157 (DEC-406 a DEC-411); a construir, desligado, pela ordem 
   texto das conversas, o telefone inteiro (só o DDD) e o esquecido; o resultado é dado, nunca ordem.
 - **As travas 115 a 124** entram em [`docs/travas.md`](travas.md) como "a construir", com a pesquisa dos padrões
   (OWASP LLM06, text-to-SQL só de leitura) na seção 4 do fluxo.
+
+## DEC-403 — O Toada sai da Maria
+
+11/12/2026. Decisão do Jean de 11/12/2026, 18h12: o Toada foi encerrado de vez (ADR 0020 do `saas-standards`), e nada
+dele fica no sistema. **Muda em parte a DEC-119 e a DEC-109** (o nome do Toada sai da lista fechada e dos negócios
+conhecidos); as DECs antigas que citam o Toada ficam como histórico.
+
+- **A lista fechada de nomes** (trava 4) fica com o Jean, a AVX e o RXSync: o `Toada` sai da `ml.nomes_fechados`, e a
+  `ml.conferir_saida` perde a exceção que só existia por ele (o "toada" minúsculo, palavra comum), no `sql/184`. O
+  resto da conferência não muda. Saem também a configuração de negócio `toada` (os roteiros da `ml.roteiros` que
+  nenhuma missão usa e o tipo da `ml.tipos_crm` que nenhuma relação usa) e o "toada" do comentário da
+  `ml.roteiros.negocio`. Apaga só configuração do Jean, coberta pela decisão dele; contato, conversa, lead, missão,
+  relação e opt-out (`ml.sem_interesse`) ficam, e o que ainda apontar para o Toada sai num NOTICE do `sql/184`.
+- **Os negócios conhecidos** do 17 (o nome do negócio como ele se escreve, DEC-109) ficam a AVX e o RXSync. Um negócio
+  que o Jean escrever fora deles continua valendo como ele escreveu.
+- **O resto:** os comentários que diziam "Base: o mesmo script do toada-sistema" (os scripts, as duas Actions e o 00 e o
+  03) saíram, porque o repositório vai ser apagado; os testes que usavam o Toada como exemplo usam um negócio
+  inventado; a trava 4, o contexto, a visão e o plano de abrir o projeto não citam mais o Toada; o plano da Fase 2,
+  fechado, ganhou uma nota de que as citações dele são histórico.
+- Testes: `testes/banco/26_emojis_e_sinais.sql` (o Toada fora da lista, e a palavra "toada" segue passando),
+  `testes/banco/01_limites_fixos.sql`, `testes/banco/65_biblioteca.sql`, `testes/banco/112_empresa_decide.sql` e
+  `testes/n8n/biblioteca.mjs`.
 
 ## DEC-402 — A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu
 
@@ -812,7 +834,6 @@ na hora). No `sql/134`, no 12, no 17, no 21 e no 30.
   falhou (que poderia sair duas vezes) não se soltam assim; o aviso diz "essa não sai assim".
 - **O recado do Jean e a mensagem que ele soltou saem como ele mandou**, sem a conferência de venda e de saída; ficam
   só as conferências que protegem o terceiro.
-
 
 - **A conversa que andou (revisor do #204):** quando o contato escreve depois de uma resposta retida, a resposta nova a
   substitui e o "pode" que esperava por ela sai; o soltar recusa a retida velha (`conversa_andou`), sem nada em dobro.
@@ -1813,7 +1834,6 @@ DEC-261 na parte em que o aviso do sistema ia ao WhatsApp do Jean.**
 - **O que fica fora da lista** (o resumo, o plano proposto pela Diretora, a proposta da Analista, o lote para aprovar,
   o freio por dano, a mensagem retida) é do negócio e segue pelo WhatsApp (DEC-301).
 
-
 ## DEC-299 — A rodada diária: o risco por caminho, a régua e o ok do Jean lido no banco
 
 **Substituída pela DEC-382** (11/12/2026): a rodada diária de PR saiu; as melhorias ficam só nas Issues.
@@ -2363,7 +2383,6 @@ fluxo da DEC-281 (`docs/fluxo/painel.md`), nas travas 70 e 94.
   Até lá, o 84 entra com a credencial do banco de sempre, só com a porta (o teste confere); o PR da página troca para
   o usuário `ml_painel`, que executa só a porta e os totais, e diz a origem aceita.
 
-
 ## DEC-281 — O painel de TV: o fluxo, a pesquisa e o protótipo antes da página
 
 Substituída em parte pela DEC-286 (o desenho do protótipo e a leitura de minuto em minuto).
@@ -2388,7 +2407,6 @@ código).
 - **A ordem dos PRs muda** (substitui em parte a DEC-219 e a DEC-268, que punham a leitura e a página juntas nos PRs 9 e
   10): o PR 9 é este (no `marialuisa-sistema`); o PR 10 é a leitura e a entrada, no banco e no
   n8n, desligadas; a página no `marialuisa-painel` vem depois de o Jean aprovar o protótipo (Q-133).
-
 
 ## DEC-280 — A Analista: a conta da noite, uma mudança de dado por vez e a volta atrás
 
@@ -5831,7 +5849,6 @@ são a parte 2.
 - A trava 36 continua sem exceção: nenhuma mensagem dela leva travessão.
 - A Q-056, a mesma pergunta aberta de novo por engano, fica respondida por esta decisão (DEC-138).
 
-
 ## DEC-106 — Os avisos chamam a missão pelo que ela é
 
 02/12/2026. Pedido do Jean de 02/12/2026 (a pendência do #24).
@@ -5973,7 +5990,6 @@ horário vira recado). O conector do Projeto fica.
   entra nos workflows pelo nome e pelo id, como as outras (DEC-079).
 - **O risco, escrito:** a SerpAPI raspa os resultados do Google, o que os termos do Google não permitem; o Jean aceitou.
 
-
 ## DEC-099 — A mesma ordem não roda duas vezes, e o acerto da missão 1
 
 02/12/2026. Decisão do Jean de 02/12/2026, depois de um recado entrar duas vezes na missão 1.
@@ -6040,7 +6056,6 @@ ordens estava nestas).
   ordem, se ela ainda estiver dentro dos 15 minutos. Por isso o pedido do "pode" mostra tudo o que vai a terceiros,
   a ordem vale só 15 minutos, e uma ordem nova descarta a anterior.
 
-
 ## DEC-096 — O texto cru das instruções do Projeto, para colar
 
 02/12/2026. Pedido do Jean de 02/12/2026. **Muda a última linha da DEC-089** (copiar a partir da linha `---`).
@@ -6052,7 +6067,6 @@ ordens estava nestas).
 - O `.txt` é gerado do `.md` pelo `scripts/texto_cru.mjs --gravar`; o `verificar.mjs` reprova o PR em que os dois não
   batem, ou em que o `.txt` tenha Markdown ou emoji. O banco continua recebendo o `.md` (o 03 publica só `*.md`), que é
   a instrução do 17.
-
 
 ## DEC-095 — Ler pelo WhatsApp do Jean: como estão as missões e o que um contato respondeu
 
@@ -6119,7 +6133,6 @@ resposta: a janela do Jean e o horário do contato passam a valer só para o que
   `enviando_em`, por 5 minutos): as de um mesmo
   contato saem uma por minuto, na ordem; as de contatos diferentes saem juntas.
 - Ela continua nunca negando ser IA quando perguntam a sério (DEC-033): a espera imita o ritmo, não a identidade.
-
 
 ## DEC-092 — No fim de cada missão, as sugestões para o manual
 

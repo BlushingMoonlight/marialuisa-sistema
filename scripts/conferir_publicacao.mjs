@@ -1,5 +1,5 @@
-// Roda ANTES da cópia do n8n (Action "Cópia diária do n8n"). Base: o mesmo script do toada-sistema, sem o Telegram
-// (a Action vermelha no GitHub é o aviso).
+// Roda ANTES da cópia do n8n (Action "Cópia diária do n8n"). Sem o Telegram: a Action vermelha
+// no GitHub é o aviso.
 // Confere as execuções de "Publicar no banco e no n8n" na main desde a última cópia que terminou bem. A que ainda não
 // terminou para a cópia sempre. A que foi cancelada ou falhou para a cópia só se nenhuma verde veio depois dela
 // (DEC-250): a verde publica tudo o que falta ou está diferente no n8n e cobre a anterior. A exceção é o que a

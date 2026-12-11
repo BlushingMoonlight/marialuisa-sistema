@@ -1,7 +1,6 @@
 // Manda ao workflow 00 cada arquivo da pasta sql/, em ordem (Action "Publicar no banco e no n8n", DEC-005).
 // O banco anota o que já rodou (ml.sql_aplicados): arquivo já aplicado não roda de novo; se ele mudou depois, só
 // avisa. Se um falhar, para tudo (nada dele fica no banco). O resumo é o SHA-256 do texto mandado.
-// Base: o mesmo script do toada-sistema.
 // Uso: node scripts/aplicar_sql.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
 import { BASE, TOKEN, pedir00 } from './n8n_00.mjs';

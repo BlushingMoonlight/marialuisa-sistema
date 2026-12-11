@@ -1,7 +1,8 @@
 # Scripts
 
 Os scripts de apoio, cada um explicando no topo o que faz e como rodar. Para quem mexe no pipeline e para o revisor.
-Os de publicação e cópia vêm do `toada-sistema`, com as diferenças da Maria Luísa (DEC-037, DEC-071).
+Os de publicação e cópia seguem o mesmo pipeline dos outros projetos, com as diferenças da Maria Luísa (DEC-037,
+DEC-071).
 
 | Script | O que faz | Onde roda |
 | --- | --- | --- |

@@ -49,8 +49,8 @@ caso('o 17: a legenda do Jean guarda; o encaminhado, o sem arquivo e o sem legen
   assert.match(ordem({ tipo: 'documento', texto: 'material do RXSync, a apresentação', arquivo: '', encaminhado: 'false' }).texto, /não chegou inteiro/);
   assert.match(ordem({ tipo: 'documento', texto: 'olha isso', arquivo: 'x', encaminhado: 'false' }).texto, /material da RXSync, a apresentação/);
   assert.match(ordem({ tipo: 'foto', texto: 'olha isso', arquivo: 'x', encaminhado: 'false' }).texto, /só entendo texto/);
-  // "materiais do Toada" não é a legenda de um negócio com manual.
-  assert.match(ordem({ tipo: 'documento', texto: 'material do Toada, o app', arquivo: 'x', encaminhado: 'false' }).texto, /Para eu guardar/);
+  // "material da Padaria" não é a legenda de um negócio com manual.
+  assert.match(ordem({ tipo: 'documento', texto: 'material da Padaria, o cardápio', arquivo: 'x', encaminhado: 'false' }).texto, /Para eu guardar/);
 });
 caso('o 17: "tira o material N" pede o "pode"; o resto vai à IA', () => {
   assert.deepEqual(ordem({ tipo: 'texto', texto: 'tira o material 3', encaminhado: 'false' }), { acao: 'tirar_material', material_id: '3' });
