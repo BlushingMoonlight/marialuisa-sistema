@@ -71,6 +71,8 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('50% de desconto na mensalidade', 'Setup com 50% off'), 'passou com: Setup com 50% off';
   ASSERT NOT ml.condicao_autorizada('50% de desconto na mensalidade', 'Pode dar 50% off nas 3 primeiras mensalidades'), 'passou com: Pode dar 50% off nas 3 primeiras mensalidades';
   ASSERT NOT ml.condicao_autorizada('50% de desconto na mensalidade', 'Pode dar 50% off no 1º mês'), 'passou com: Pode dar 50% off no 1º mês';
+  ASSERT NOT ml.condicao_autorizada('Fica isento da mensalidade', 'Pode deixar isento do setup'), 'passou: o isento em outra coisa';
+  ASSERT NOT ml.condicao_autorizada('Faço por 249 a mensalidade', 'Pode fazer o setup por 249'), 'passou: o faço por em outra coisa';
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto'), 'a condição sem coisa mudou';
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto em tudo'), 'o "em tudo" virou coisa';
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto pra clínica'), 'o "pra clínica" virou coisa';

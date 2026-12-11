@@ -137,7 +137,7 @@ BEGIN
   -- #209 mostraram que nenhuma regra de texto separa com segurança "no setup" de "no setup e em outra coisa". A
   -- condição sem coisa ("30 dias grátis") segue passando.
   RETURN ml.objeto_da_condicao(p_frase) IS NULL
-     AND (COALESCE(p_trecho, '') !~ '(desconto|abatimento|off|%|metade)' OR COALESCE(p_frase, '') !~ '\m(setup|implantac|ades(ao|oes)|instalac|mensal|mensalidades?|mensais|planos?|anual|anuidades?|anos?|mes|meses|1o|parcelas?|primeir[oa]s?|cobrancas?|assinaturas?)');
+     AND (COALESCE(p_trecho, '') !~ '(desconto|abatimento|off|%|metade|isent|faco|deixo|fazer)' OR COALESCE(p_frase, '') !~ '\m(setup|implantac|ades(ao|oes)|instalac|mensal|mensalidades?|mensais|planos?|anual|anuidades?|anos?|mes|meses|1o|parcelas?|primeir[oa]s?|cobrancas?|assinaturas?)');
 END
 $fn$;
 COMMENT ON FUNCTION ml.condicao_na_mesma_coisa(text, text, text) IS 'A condição do Jean presa a uma coisa ("50% off no setup") nunca sai sozinha: segura para o "pode" dele; sem coisa na frase dele, vale (DEC-367).';
