@@ -47,7 +47,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 26 | O vigia do n8n, fora do n8n | GitHub | 2 |
 | 27 | Limites e alertas (o teto de verba e a IA trocável vêm nas travas 62 e 63) | Claude Console, OpenAI, n8n, GitHub | 2 |
 | 28 | Os números que ela não responde | n8n, banco | 2 |
-| 29 | O número do Jean (as ordens dos negócios pelo WhatsApp só pela ordem pendente com o "pode", nos PRs 5 e 20 do plano dos negócios, DEC-255; o touch point, pelo Projeto, no 81, DEC-256, e pelo WhatsApp, com o "pode", DEC-259; o ok de PR saiu com a rodada diária, DEC-382, e as funções e a ordem `ok_do_jean` dele saíram na DEC-394); a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha (DEC-346) | n8n, banco, Dokploy | 2 |
+| 29 | O número do Jean (as ordens dos negócios pelo WhatsApp só pela ordem pendente com o "pode", nos PRs 5 e 20 do plano dos negócios, DEC-255; o touch point, pelo Projeto, no 81, DEC-256, e pelo WhatsApp, com o "pode", DEC-259; o ok de PR saiu com a rodada diária, DEC-382, as funções e a ordem `ok_do_jean` dele saíram na DEC-394, e o valor na lista dos comandos, na DEC-398); a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha (DEC-346) | n8n, banco, Dokploy | 2 |
 | 30 | O ritmo da prospecção, o do Jean | n8n, banco | 3 |
 | 31 | Quem fala na mensagem a frio | Projeto, Git | 3 |
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git | 3 |

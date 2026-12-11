@@ -97,7 +97,9 @@ O texto que estava no `CLAUDE.md`:
 
 - O Jean trabalha **só pelo iPad**. Toda entrega é um **pull request em português**, pequeno, no modelo
   [`.github/pull_request_template.md`](../.github/pull_request_template.md). Esta sessão roda o `verificar.mjs`, abre
-  um revisor independente, abre o PR e para. O Merge é do orquestrador, com a CI verde. A seção "Fluxo e travas" do
+  o PR e para. O Merge é do orquestrador, com a CI verde. A revisão independente: aberta sozinha, a sessão abre o
+  revisor antes do PR; aberta como agente do orquestrador (ADR 0019), ela não abre subagentes e a revisão fica com ele
+  (DEC-398). A seção "Fluxo e travas" do
   modelo é a adaptação da "Fluxo e design" do `standards/markdown.md`, porque ela não tem tela.
 - **Antes de abrir o PR:** `node scripts/verificar.mjs` (a Action "Verificar" roda o mesmo em todo PR).
 - **A única escrita direta na `main`** (a partir da Fase 2) são os commits `[backup]` da cópia diária do n8n e o toque
