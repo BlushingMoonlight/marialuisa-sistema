@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (371)
+## Decisões (373)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-397 | O único papel da Maria nas indicações é o lembrete no check-in do 30º dia | — |
+| DEC-396 | O que a Maria fez com cada lead volta à Central da RXSync | sql/180; workflow 48; workflow 96 |
 | DEC-395 | Sai a tabela dos PRs que esperavam o ok do Jean | sql/179 |
 | DEC-394 | Sai o que restava da rodada diária e do ok de PR | sql/178; trava 29, 88 |
 | DEC-393 | O CRM guarda o negócio que ligou a empresa à pessoa | sql/177; trava 111 |
@@ -142,7 +144,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-252 | O interessado quente da RXSync recebe o link na hora | trava 69 |
 | DEC-251 | A Pesquisadora lê a página do site da empresa | trava 23, 68; trava 68 |
 | DEC-250 | A cópia diária não para pela publicação que uma verde cobriu (mudou em parte: DEC-278) | — |
-| DEC-249 | O "parou de usar" e o programa de indicação do RXSync entram no plano | — |
+| DEC-249 | O "parou de usar" e o programa de indicação do RXSync entram no plano (mudou em parte: DEC-397) | — |
 | DEC-248 | O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV | trava 82; trava 88; trava 87; trava 70 |
 | DEC-247 | As respostas do Jean ao plano da Maria e a regra dos avisos | trava 83 |
 | DEC-246 | A Maria como funcionária de todos os negócios: as decisões do Jean e o plano | — |
@@ -381,7 +383,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (112)
+## Travas (113)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -497,3 +499,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 110 | O aviso da resposta e o recado pelo contato: a resposta de um contato avisa o Jean uma vez, sem o texto, só depois de uma mensagem dela que saiu e de pelo (…) | n8n, banco |
 | 111 | O aviso de um contato conta quem é a pessoa antes da novidade, só com fatos do banco e só da marca do contato: nunca texto de conversa além da frase já (…) | n8n, banco |
 | 112 | A reunião pelos horários livres do Jean: ela só oferece os 2 primeiros livres que o servidor calcula, nunca mostra a agenda nem o que ocupa o Jean; sem o (…) | banco, n8n |
+| 113 | O que a Maria fez com o lead volta à RXSync só com o estado e a hora, nunca com a conversa: o `lead.atualizado` leva só a versão, o id do evento, o tipo, a (…) | banco, n8n |
