@@ -758,7 +758,7 @@ export async function casos(c) {
     // 4. Nenhuma mensagem do Jean foi preciso: ao Jean, só o aviso do lead, sem pergunta e sem "pode".
     const jean = ultimaParaJean(k);
     console.log('(ao lead: ' + JSON.stringify(para(SITE).map(x => x.texto)) + '; ao Jean: ' + JSON.stringify(jean) + ')');
-    exigir(jean.length === 1 && /demonstração/.test(jean[0]) && /final 0099/.test(jean[0]), 'ao Jean foi mais que o aviso do lead: ' + JSON.stringify(jean));
+    exigir(jean.length === 1 && /demonstração/.test(jean[0]) && /terminado em 0099/.test(jean[0]), 'ao Jean foi mais que o aviso do lead: ' + JSON.stringify(jean));
     exigir(m.sql(`SELECT motivo FROM ml.api_eventos WHERE evento_id = $1`, [ev.evento_id])[0].motivo === 'retomada_aberta', 'o 93 não abriu a vez');
     exigir(!m.sql(`SELECT 1 AS x FROM ml.mensagens WHERE contato_id = $1 AND estado = 'retida'`, [kc.id]).length, 'uma mensagem ao lead ficou retida');
     exigir(!m.sql(`SELECT 1 AS x FROM ml.ordens_pendentes WHERE usada_em IS NULL AND NOT descartada AND criada_em >= $1`, [agora]).length, 'ficou uma ordem esperando o Jean');
