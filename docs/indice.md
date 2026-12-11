@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (357)
+## Decisões (360)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-387 | O "esquecer" não encerra a missão permanente | sql/172 |
+| DEC-386 | O "não é comigo" sem o número também fica sem retorno | sql/171; workflow 21 |
+| DEC-385 | O "parar retornos" do Jean vira uma marca na relação | sql/170 |
 | DEC-378 | No aviso, a empresa do CRM só com a relação no negócio do contato | sql/163; trava 111 |
 | DEC-377 | O lote do dia diz o máximo de retornos de hoje | sql/162 |
 | DEC-376 | O aviso da resposta sem dobra na secretária, e o índice por data | sql/161 |

@@ -4,8 +4,41 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-379**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 estão reservados para
-outra sessão (11/12/2026).
+Próximo número livre: **DEC-388**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 e 379 a 384 estão
+reservados para outras sessões, e a 388 e a 389 ficam sem uso (11/12/2026).
+
+## DEC-387 — O "esquecer" não encerra a missão permanente
+
+11/12/2026. Pendência do revisor do #213, passada pelo orquestrador. **Completa a DEC-365.** No `sql/172`.
+
+- O "esquecer" encerrava a missão que ficava sem ninguém, fora a secretária. A permanente da marca, que recebe os
+  leads do site, fechava junto, e o próximo lead dependia da reabertura da DEC-365. Agora a permanente, como a
+  secretária, nunca encerra por ficar vazia. A reabertura da DEC-365 continua para a que ficou encerrada antes.
+- A prospecção e as outras missões que ficam sem ninguém continuam encerrando.
+
+## DEC-386 — O "não é comigo" sem o número também fica sem retorno
+
+11/12/2026. Pendência do revisor do #208, passada pelo orquestrador. **Completa a DEC-364.** No `sql/171` e no
+workflow 21.
+
+- Na prospecção, quando a empresa diz que o assunto não é com quem respondeu, o pedido de encaminhamento do roteiro é o
+  único, com o número de quem decide ou sem. Antes, sem o número, não havia sinal no banco, e a conversa ficava com o
+  retorno único.
+- A IA marca o sinal `nao_e_comigo`, e o servidor grava a indicação sem número (`ml.indicacoes`, motivo `sem_numero`),
+  que já zera o retorno (`ml.retornos_maximos`). Nenhum aviso ao Jean, nenhuma mensagem e nenhum contato novo. Se o
+  número vier depois, a indicação com o número segue como sempre (DEC-196).
+
+## DEC-385 — O "parar retornos" do Jean vira uma marca na relação
+
+11/12/2026. Pendências do revisor do #214, passadas pelo orquestrador. **Completa a DEC-372.** No `sql/170`.
+
+- O "parar retornos" do comando 60 grava a data em `relacoes.parados_pelo_jean_em`, e o "voltar retornos" tira a
+  marca do Jean e a do robô. A volta pelo robô (quando uma pessoa responde) só olha essa marca, e não a frase da
+  atividade na linha do tempo. As relações paradas hoje pelo Jean recebem a marca no Merge, pela última atividade dele.
+- Quando uma pessoa responde, os retornos que o robô parou voltam em todo contato com o mesmo número, com ficha no CRM
+  ou sem (antes, só no próprio contato e na ficha dele).
+- Na junção das fichas, a relação que fica leva a data do robô, a base do retorno que ele parou e a marca do Jean: não
+  fica mais parada até o Jean voltar os retornos, e a marca do Jean vence.
 
 ## DEC-378 — No aviso, a empresa do CRM só com a relação no negócio do contato
 

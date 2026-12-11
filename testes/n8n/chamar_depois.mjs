@@ -32,7 +32,7 @@ caso('a "Gravar a resposta" anota o pedido com o $35, só com a resposta gravada
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }),
     { r: { resposta: 'Combinado, te chamo amanhã', estado: 'interessado', chamar_em: '2026-12-25T15:00' } });
-  assert.equal(v.length, 36);
+  assert.equal(v.length, 37);
   assert.equal(v[34], '2026-12-25T15:00');
   const vazio = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }), { r: { resposta: 'oi' } });
   assert.equal(vazio[34], '');
@@ -45,7 +45,7 @@ caso('só um robô respondeu (DEC-370, DEC-372, DEC-373): a IA marca o so_robo; 
   assert.match(r, /so_robo: true só se a última mensagem do contato é automática/);
   const g = no(w21, 'Gravar a resposta').parameters;
   // Só na resposta a uma mensagem do contato ($1) e depois de gravar (g); a pessoa de verdade tira a marca (DEC-372).
-  assert.match(g.query, /LATERAL \(SELECT CASE WHEN NULLIF\(\$1, ''\) IS NULL OR g\.g IS NULL THEN NULL\s+WHEN \$36 = 'true' THEN ml\.marcar_so_robo\(\$2::bigint\)\s+WHEN \(g\.g->>'ok'\)::boolean THEN ml\.desmarcar_so_robo\(\$2::bigint\) END AS robo\) robo2;$/);
+  assert.match(g.query, /LATERAL \(SELECT CASE WHEN NULLIF\(\$1, ''\) IS NULL OR g\.g IS NULL THEN NULL\s+WHEN \$36 = 'true' THEN ml\.marcar_so_robo\(\$2::bigint\)\s+WHEN \(g\.g->>'ok'\)::boolean THEN ml\.desmarcar_so_robo\(\$2::bigint\) END AS robo\) robo2,/);
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const f = r2 => new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }), { r: r2 });
   assert.equal(f({ resposta: 'oi', so_robo: true })[35], 'true');
