@@ -61,6 +61,35 @@ flowchart TD
   dentro do caminho do endereço; o ADR 0009 aceita a variável. Enquanto o Jean não põe o endereço nela, o 09 só vence
   as reservas e as exceções, e a conferência é só pela faixa.
 
+### Os 2 horários livres nas entradas da AVX e da RXSync (DEC-384)
+
+**Para que:** resposta do Jean (11/12/2026): quando a pessoa que chegou por uma entrada da AVX ou da RXSync quer
+conversar com a equipe, ela oferece 2 horários livres da agenda do Jean, e a pessoa escolhe um ou diz outro.
+
+```mermaid
+flowchart TD
+  P["A pessoa, que chegou por uma entrada ligada da AVX ou da RXSync, quer a reunião"] --> L{"A agenda do Jean foi lida na última hora?"}
+  L -->|"não: sem o endereço na variável, ou a leitura parou"| ANT["Como hoje: só com a regra de antes; senão, pergunta o dia e a hora e confere"]
+  L -->|"sim"| E{"Entrada ligada, papel 2 ou 3, não é cliente?"}
+  E -->|"não"| ANT
+  E -->|"sim"| H["O servidor acha os 2 primeiros livres, em dias diferentes: faixa, exceções, ocupados e reservas"]
+  H --> O["Ela oferece os 2, só o dia e a hora, e pergunta qual fica melhor ou se prefere outro"]
+  O --> ESC{"A pessoa"}
+  ESC -->|"escolhe um ou diz outro"| CONF["A mesma conferência de cima: livre reserva até o Jean confirmar; ocupado sugere o mais perto"]
+  ESC -->|"não quer agora"| FIM["Nada é reservado"]
+```
+
+- **O que entra e sai:** entra o pedido da pessoa e o que o servidor calculou; sai a oferta dos 2 horários e, na
+  escolha, a reserva de sempre.
+- **O que ela lê e grava:** lê a última leitura da agenda (`ml.agenda_leitura`), a faixa, as exceções, os ocupados e as
+  reservas, tudo no servidor (`ml.horarios_para_oferecer`); grava só a reserva, na escolha. A IA das conversas recebe
+  só os 2 horários falados, nunca a agenda.
+- **Quando vale:** só com o endereço da agenda na variável `ML_AGENDA_ICAL` e a leitura do 09 de menos de 1 hora, e só
+  nas entradas que o Jean já ligou (a ficha da AVX; a ficha, o chat e a demonstração da RXSync). Sem a variável, ela
+  segue como hoje. Nada é ligado por isso.
+- **Mensagens do Jean:** nenhuma a mais; a reserva espera o ok dele como antes.
+- **Travas:** a trava 112 (só os 2 livres, nunca a agenda; sem a variável, como antes) e a trava 56.
+
 ### A faixa de reunião e as exceções (DEC-202)
 
 **Para que:** o Jean cuida da agenda de reunião com ela, pelo Projeto: muda a faixa padrão e diz as exceções de um dia.

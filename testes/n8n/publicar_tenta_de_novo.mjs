@@ -65,5 +65,19 @@ await caso('outro erro (não de conexão) não é repetido', async () => {
   assert.equal(chamadas.length, 1);
 });
 
+await caso('o n8n_00 (o SQL e os manuais, DEC-383) também tenta de novo no ConnectTimeout, e não repete o que caiu no meio', async () => {
+  process.env.ACTIONS_ID_TOKEN_REQUEST_URL = 'https://prova.exemplo.invalid/token'; process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN = 'pedido-de-mentira';
+  const z = await import('../../scripts/n8n_00.mjs');
+  // A prova do GitHub (GET) e o webhook (POST): o primeiro de cada um esgota o tempo de conexão.
+  let r = preparar([erroDeConexao('UND_ERR_CONNECT_TIMEOUT'), resposta(200, { value: 'prova' }), erroDeConexao('UND_ERR_CONNECT_TIMEOUT'), resposta(200, { ok: true })]);
+  const out = await z.pedir00({ arquivo: 'sql/999_inventado.sql' });
+  assert.equal(out.ok, true); assert.equal(r.chamadas.length, 4); assert.equal(r.esperas.length, 2);
+  assert.match(r.chamadas[3], /^POST .*\/webhook\/aplicar-sql$/);
+  // O webhook que caiu no meio pode ter aplicado o SQL: não é repetido.
+  r = preparar([resposta(200, { value: 'prova' }), erroDeConexao('ECONNRESET'), resposta(200, { ok: true })]);
+  await assert.rejects(z.pedir00({ arquivo: 'sql/999_inventado.sql' }), /fetch failed/);
+  assert.equal(r.chamadas.length, 2);
+});
+
 if (falhas) { console.log(`\n${falhas} caso(s) falharam.`); process.exit(1); }
 console.log('\nTodos os casos passaram.');

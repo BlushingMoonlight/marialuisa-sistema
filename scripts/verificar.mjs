@@ -409,6 +409,8 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
   const corpo = process.env.PR_CORPO || '';
   const base = process.env.BASE_SHA || '';
   const daRodada = ramo.startsWith('rodada/');
+  // A rodada diária saiu (DEC-382): nenhum PR de ramo "rodada/" entra; o que a Maria nota fica só nas Issues.
+  if (daRodada) erro('scripts/rodada.json', 'a rodada diária saiu (DEC-382): o ramo "rodada/" não abre mais PR');
   if (!daRodada && /^\s*Rodada di[aá]ria\b/imu.test(corpo)) erro('scripts/rodada.json', 'a descrição se diz da rodada diária, mas o ramo não começa com "rodada/"');
   // O PR de fork com o ramo "rodada/" nunca é da rodada (o repositório está público): ela só trabalha em ramo daqui.
   const repoDoRamo = process.env.PR_REPO_RAMO || '';

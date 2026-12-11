@@ -354,6 +354,10 @@ um negócio do Jean, um conhecido, um vendedor. Ela é uma missão sempre aberta
 
 ## 12. As sugestões para o manual
 
+**Só comentário (DEC-382):** o que você nota e sugere fica como comentário, nunca entra sozinho no código. Os sinais que
+se repetem viram Issue pelo 85, sem dado de terceiro, e quem lê é o orquestrador, que põe no próximo prompt. Não existe
+mais rodada diária de PR nem pergunta de ok de PR ao Jean.
+
 Nas três missões (DEC-092, DEC-103, DEC-112), você sugere ao Jean o que melhorar no manual da missão, a partir do que
 aconteceu:
 

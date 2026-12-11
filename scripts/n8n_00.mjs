@@ -5,6 +5,9 @@
 // Webhook) e a prova do GitHub (token OIDC, cabeçalho X-GitHub-OIDC) de que vem desta Action rodando na main. Sem a
 // prova, o 00 e o 03 recusam sempre. A prova vale poucos minutos; um pedido novo a cada chamada. Precisa de
 // "permissions: id-token: write" no publicar.yml. Base: o mesmo script do toada-sistema.
+// A nova tentativa no ConnectTimeout (DEC-380, DEC-383): a mesma da publicação, só quando a conexão nem abriu (o pedido
+// não chegou ao n8n, então o SQL e o manual nunca são aplicados duas vezes).
+import { buscarComNovasTentativas } from './n8n_api.mjs';
 export const BASE = (process.env.N8N_URL || '').replace(/\/+$/, '');
 export const TOKEN = process.env.DEPLOY_TOKEN || '';
 
@@ -13,7 +16,7 @@ const AUDIENCIA = { 'aplicar-sql': 'ml-aplicar-sql', 'publicar-manual': 'ml-publ
 async function provaDoGitHub(audiencia) {
   const url = process.env.ACTIONS_ID_TOKEN_REQUEST_URL, pedido = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
   if (!url || !pedido) throw new Error('Sem a prova do GitHub (OIDC): o publicar.yml precisa de "permissions: id-token: write".');
-  const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'audience=' + audiencia, { headers: { Authorization: 'Bearer ' + pedido } });
+  const r = await buscarComNovasTentativas('GET', url + (url.includes('?') ? '&' : '?') + 'audience=' + audiencia, { headers: { Authorization: 'Bearer ' + pedido } });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.value) throw new Error(`O GitHub não deu a prova (OIDC): HTTP ${r.status}.`);
   return j.value;
@@ -22,7 +25,7 @@ async function provaDoGitHub(audiencia) {
 // Manda um pedido a um dos dois webhooks fixos. Devolve { ok, status, j } (j = o JSON da resposta, ou { erro }).
 export async function pedirWebhook(caminho, corpo) {
   if (!['aplicar-sql', 'publicar-manual'].includes(caminho)) throw new Error('caminho fora dos dois fixos: ' + caminho);
-  const r = await fetch(BASE + '/webhook/' + caminho, {
+  const r = await buscarComNovasTentativas('POST', BASE + '/webhook/' + caminho, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Deploy-Token': TOKEN, 'X-GitHub-OIDC': await provaDoGitHub(AUDIENCIA[caminho]) },
     body: JSON.stringify(corpo),

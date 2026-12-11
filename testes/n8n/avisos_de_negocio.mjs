@@ -121,6 +121,8 @@ caso('o 30: o artigo pelo primeiro nome, só nos avisos ao Jean; o nome dos dois
   for (const n of ['Conceição', 'Socorro', 'Rosário', 'Amparo', 'Carmo']) assert.match(com(n), new RegExp('^Na AVX, a ' + n + ', '), n + ': ' + com(n));
   for (const n of ['Zeca', 'Juca', 'Guga', 'Nikita', 'Cauã', 'Kauã', 'Tauã', 'Ubiratã']) assert.match(com(n), new RegExp('^Na AVX, o ' + n + ', '), n + ': ' + com(n));
   for (const n of ['Silva', 'Batista', 'Costa']) assert.match(com(n), new RegExp('^Na AVX, ' + n + ', '), n + ': ' + com(n));
+  // Consuelo e Tuca servem aos dois (DEC-383): no neutro.
+  for (const n of ['Consuelo', 'Tuca']) assert.match(com(n), new RegExp('^Na AVX, ' + n + ', '), n + ': ' + com(n));
   for (const n of ['Rafa', 'Cleo', 'Sacha']) assert.match(com(n), new RegExp('^Na AVX, ' + n + ', do número'), n + ': ' + com(n));
   // A pessoa já conhecida: "aquela que" e "aquele que"; o neutro continua só "que".
   const conh = nome => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
