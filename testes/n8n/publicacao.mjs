@@ -145,4 +145,23 @@ await caso('o que estava no ar e continua recusado volta para a versão do ar e 
   assert.match(s.t, /21 - Teste - Responder::.*foi gravada de volta e ligada/);
   assert.equal(w[N24].active, false);
 });
+await caso('o workflow criado avisa o id que o n8n deu, e o id do arquivo que não existe grava por cima pelo nome (DEC-402)', async () => {
+  // O 21 está no ar com o id a21, e o arquivo diz outro id; o 24 é novo, e o arquivo dele diz um id que o n8n ignora.
+  const antes = [{ ...wf(N21, []), id: 'a21', active: true }, { ...wf(N05, []), id: 'a05', active: true }, { ...wf(N22, []), id: 'a22', active: true }];
+  const est = n8nFalso({ existentes: antes });
+  const guardados = ARQUIVOS.map(w => w.id);
+  ARQUIVOS.find(w => w.name === N21).id = 'id-velho-21';
+  ARQUIVOS.find(w => w.name === N24).id = 'id-do-arquivo-24';
+  try {
+    const s = await publicar(est);
+    assert.equal(s.code, 0, s.t);
+    const w = porNome(est.ws);
+    assert.equal(w[N21].id, 'a21');
+    assert.equal([...est.ws.values()].filter(x => x.name === N21).length, 1, 'criou um segundo 21');
+    assert.match(s.t, new RegExp(`::warning title=n8n::${N21}: o id do arquivo \\(id-velho-21\\) não existe no n8n; gravei por cima do mesmo nome \\(id a21\\)`));
+    assert.match(s.t, new RegExp(`::warning title=n8n::${N24}: criado com o id ${w[N24].id} \\(o arquivo dizia id-do-arquivo-24\\)`));
+    // O 05 e o 22, sem id no arquivo e achados pelo nome, não avisam.
+    assert.doesNotMatch(s.t, /::warning title=n8n::05 - /);
+  } finally { ARQUIVOS.forEach((w, i) => { if (guardados[i] === undefined) delete w.id; else w.id = guardados[i]; }); }
+});
 console.log(`A publicação de baixo para cima: ${n} casos certos.`);

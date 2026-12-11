@@ -324,7 +324,7 @@ no banco** (DEC-037), como no Toada.
 | Workflow | Disparo | Lê | Grava |
 | --- | --- | --- | --- |
 | 00 - Sistema - Aplicar SQL (GitHub) | Webhook, só a Action (token e OIDC) | `sql_aplicados` | o SQL novo, `sql_aplicados` |
-| 01 - Sistema - Falhas | Erro em qualquer workflow | `falhas` | `falhas` (só o workflow, o nó e o tipo, uma aberta por workflow e tipo); chama o 30 quando a falha abre e, de hora em hora, a cada 6 horas enquanto ela continua e quando ela volta a funcionar (DEC-162), e quando os comandos passam de 20 numa hora (DEC-163); nunca para falha do próprio 30 |
+| 01 - Sistema - Falhas | Erro em qualquer workflow | `falhas` | `falhas` (só o workflow, o nó e o tipo, uma aberta por workflow e tipo); chama o 30 quando a falha abre e, de hora em hora, a cada 6 horas enquanto ela continua e quando ela volta a funcionar (DEC-162), e quando os comandos passam de 20 numa hora (DEC-163); nunca para falha do próprio 30, que vai direto por e-mail ao Jean (DEC-402) |
 | 02 - Sistema - Limpeza | Todo dia às 3h30 | `missoes` | apaga o que passou dos 6 meses (trava 19, DEC-025) |
 | 03 - Sistema - Publicar manuais (GitHub) | Webhook, só a Action (token e OIDC) | nada | `manuais` (trava 11), inclusive o `projeto.md`, que o 17 lê |
 | 04 - Sistema - Vigiar o número | A cada 5 minutos; ligado desde a DEC-080 (o token da instância já está na credencial) | a Evolution, só a rota da instância (`connectionState`) | `estado_geral` (pela `ml.conferir_numero`: sem resposta, só cai na segunda vez seguida); quando muda, chama o 30; fora do ar, nada sai da fila (trava 12) |

@@ -4,8 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-402**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-403**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-402 — A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu
+
+11/12/2026. Decisão do Jean de 11/12/2026 (a Maria e a RXSync fazem igual nos alarmes e na operação do n8n; os itens
+7.4 e 7.10 do brainstorm do `saas-standards`), passada pelo orquestrador. **Muda a DEC-038 na parte em que a falha do
+30 ficava só gravada.**
+
+- **A falha do próprio 30** (o workflow que avisa o Jean) continua nunca chamando o 30 (DEC-038, para não dar laço),
+  mas agora vai direto por e-mail ao Jean, pelo Resend, do próprio 01 (`Falha do 30?` → `Mandar por e-mail (falha do
+  30)`), como a falha do 02 na RXSync (a DEC-184 de lá). Antes, ela ficava só no `ml.falhas`: com o 30 quebrado, nenhum
+  alarme chegava, o que contrariava a DEC-300 ("o alarme do sistema vai sempre por e-mail"). Uma vez por falha nova; com
+  o banco fora, no máximo uma vez por hora, como as outras. O e-mail diz só o tipo e o nó, nunca a mensagem do erro
+  (DEC-039), e nunca vai ao WhatsApp (trava 83). A falha que continua e a que voltou do 30 seguem sem aviso.
+- **A publicação** (`scripts/publicar_n8n.mjs`) avisa, como a do `rxsync-sistema` (#454): quando cria um workflow, com
+  o id que o n8n deu (ele ignora o do arquivo), e quando o id do arquivo não existe e ela grava por cima pelo nome. Na
+  Maria nada quebra no meio tempo (as chamadas são pelo nome e não há lista de ids de quem chama, a `callerPolicy` é
+  `workflowsFromSameOwner`); o aviso serve para a próxima cópia gravar o id real.
+- **O que já era igual ou melhor na Maria e não muda:** a cópia diária volta sempre ao `nome:` em toda chamada de
+  sub-workflow e no workflow de erro (a `nomesDeVolta`; na RXSync, desde o #454, só onde o arquivo já chamava pelo
+  nome e no 08); a cópia não apaga arquivo nem muda o "ligado" (DEC-144); e a conferência de que o n8n está no ar
+  (DEC-172) e o vigia de hora em hora (DEC-275) não têm par na RXSync.
+- Testes: `testes/n8n/falhas.mjs`, `testes/n8n/operacao.mjs` e `testes/n8n/publicacao.mjs`.
 
 ## DEC-401 — Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem
 
@@ -7183,6 +7205,8 @@ pergunta. Sem Telegram (ADR 0011, item 5).
 ## DEC-038 — As faixas de número e os workflows da missão de orçamento
 
 **A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou (DEC-162).**
+
+**A falha do próprio 30, que nunca chama o 30, vai direto por e-mail ao Jean (DEC-402).**
 
 **A lista exposta passou a ser os 10 a 16 (os 7 comandos) e, hoje, os 10 comandos nos 10 a 16, 19, 50 e 54
 (DEC-094, DEC-111, DEC-142); a leitura do Projeto é o 18, num conector próprio (DEC-066), com 4 ferramentas (DEC-108,

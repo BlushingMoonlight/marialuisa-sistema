@@ -343,6 +343,8 @@ flowchart LR
   missão para e o "só no resumo" não segura mais: só o "não me avise".
 - "Mensagem retida" e "teto de respostas" são travas, não preferência: avisam sempre (DEC-023, DEC-115).
 - "Número caiu" e "IA mudou" são alarmes do sistema: vão sempre por e-mail, nunca ao WhatsApp do Jean (DEC-300).
+- Quem manda todos esses avisos é o 30. Se a falha for do próprio 30, ela não volta a ele: o 01 manda o e-mail direto ao
+  Jean, só com o tipo e a etapa da falha (DEC-402).
 - "IA mudou" avisa sempre, uma vez cada (DEC-069): os créditos acabaram e a OpenAI assumiu; os créditos voltaram
   e o Claude assumiu; a OpenAI também parou. A OpenAI que respondeu no lugar do Claude depois de 2 erros que não são de
   crédito avisa no máximo uma vez por dia (DEC-160). O aviso dos 80% dos créditos saiu (DEC-161).

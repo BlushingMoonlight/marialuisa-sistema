@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (377)
+## Decisões (378)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-402 | A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu | — |
 | DEC-401 | Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem | — |
 | DEC-400 | No chat do suporte, o que ela não sabe vai ao Jean antes de qualquer resposta | sql/183; trava 114; workflow 21; workflow 30; workflow 73 |
 | DEC-399 | O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes (mudou em parte: DEC-400) | sql/188; sql/182 |
@@ -352,7 +353,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-041 | Os testes de verdade usam só os números do Jean | workflow 18 |
 | DEC-040 | As regras no banco, testadas a cada PR num Postgres de teste | — |
 | DEC-039 | As falhas: só o tipo, avisadas ao Jean (mudou em parte: DEC-259, DEC-300) | workflow 01 |
-| DEC-038 | As faixas de número e os workflows da missão de orçamento (mudou em parte: DEC-066, DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150, DEC-162) | — |
+| DEC-038 | As faixas de número e os workflows da missão de orçamento (mudou em parte: DEC-066, DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150, DEC-162, DEC-402) | — |
 | DEC-037 | O pipeline igual ao do Toada, com os manuais e as execuções todas fora | — |
 | DEC-036 | O esquema `ml`, o usuário `ml_n8n` e nenhuma senha pelo chat (mudou em parte: DEC-064) | — |
 | DEC-035 | O plano da Fase 2 (mudou em parte: DEC-042) | — |
