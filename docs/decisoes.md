@@ -1890,6 +1890,8 @@ resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa
 
 ## DEC-276 — As entradas do site do RXSync, prontas e desligadas
 
+Substituída em parte pela DEC-364 (a vez do site escreve no máximo 2 vezes, eram 3).
+
 (Ligadas pelo PR 12, com a retomada: substituída em parte pela DEC-283.)
 
 05/12/2026. O passo do plano `docs/planos/maria-funcionaria.md` (seção 8.4) que o PR 12 do `rxsync-sistema` liga: a
@@ -3691,6 +3693,8 @@ acompanhamento aberto e para o orçamento.
 ("com um retorno").
 
 ## DEC-182 — Dois retornos, e o fim deles
+
+Substituída em parte pela DEC-364 (um retorno só, eram dois).
 
 03/12/2026. Resposta do Jean à Q-080. **Muda a DEC-134** (o follow-up decidido no briefing): passa a ter um padrão.
 - **A cadência:** a quem respondeu e sumiu, dois retornos. O primeiro sai de 2 a 3 dias úteis depois da última mensagem

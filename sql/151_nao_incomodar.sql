@@ -1,5 +1,8 @@
 -- 151_nao_incomodar.sql — Não incomodar, só no que a Maria faz por iniciativa própria (DEC-364; regra do Jean de
 -- 08/12/2026; o alcance, decisão dele de 10/12, 18h09: a missão que o Jean cria fica fora, como diz a DEC-342).
+-- Quem usa: o 21 (a indicação), o 61 (os retornos), o 78 (o lote da empresa) e o 93 (as vezes do site).
+-- Apaga dado: não.
+-- Pode rodar de novo: sim (CREATE OR REPLACE).
 -- O que é:
 -- - ml.nao_incomodar (nova): no negócio, a pessoa já é lead (ou passou dele, menos o perdido), terminou o cadastro no
 --   site (a origem ficha.concluida) ou conversou com ela nas últimas 2 semanas;
@@ -13,9 +16,6 @@
 -- - ml.lote_do_dia (sobre a do sql/091): a empresa de agentes confere a regra de novo no dia do lote, e o lead que
 --   ficou de fora é marcado como usado (a pesquisa, sql/069, já deixa de fora quem estava no CRM no dia da busca);
 -- a missão encerrada já só responde (DEC-178).
--- Quem usa: o 21 (a indicação), o 61 (os retornos), o 78 (o lote da empresa) e o 93 (as vezes do site).
--- Apaga dado: não.
--- Pode rodar de novo: sim (CREATE OR REPLACE).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
