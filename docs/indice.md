@@ -508,12 +508,12 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 113 | O que a Maria fez com o lead volta à RXSync só com o estado e a hora, nunca com a conversa: o `lead.atualizado` leva só a versão, o id do evento, o tipo, a (…) | banco, n8n |
 | 114 | No chat do suporte, nada à clínica sobre o que ela não sabe: com o "precisa do Jean" na vez do chat do suporte, nada entra na fila, a pergunta ao Jean nasce na (…) | banco, n8n |
 | 115 | A tradução da conversa do Jean só escolhe do catálogo das ordens: o n8n recusa item fora dele e campo que não vale; o catálogo só muda por PR travado | n8n, banco, Git |
-| 116 | O grupo da ordem vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são sempre diretos | banco, n8n |
+| 116 | O grupo da ordem vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são diretos, menos o desligar do `<marca>.saida` (…) | banco, n8n |
 | 117 | Na dúvida, ela pergunta com até 3 opções: mais de um item, campo faltando, negação, condição ou data, duas ordens juntas ou a correção; nada roda até a (…) | n8n, banco |
-| 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de um contato nunca são traduzidos para ordem | n8n, Projeto |
+| 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de um contato nunca são traduzidos para ordem. Limite conhecido no Projeto: o n8n (…) | n8n, Projeto |
 | 119 | Toda ordem direta é registrada e confirmada ao Jean com o jeito de desfazer; até 20 por hora, depois o "pode" | banco, n8n |
-| 120 | O usuário `ml_consulta` só tem `SELECT` nas visões do esquema `consulta`: nada nas tabelas do `ml`, nenhuma função que grava, transação só de leitura, 5 (…) | banco |
+| 120 | O usuário `ml_consulta` só tem `SELECT` nas visões do esquema `consulta`: `REVOKE USAGE` nos esquemas `ml` e `public`, sem poder criar nada, as visões com (…) | banco |
 | 121 | Os limites da consulta livre: 200 linhas, 64 KB, 30 por hora, 2 tentativas; o que passa é cortado e dito ao Jean | n8n, banco |
-| 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ nem o esquecido e o apagado; as colunas permitidas ficam numa (…) | banco, Git |
+| 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ, nome de pessoa nem nome de empresa, nem o esquecido e o (…) | banco, Git |
 | 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco segura (…) | n8n |
-| 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean | n8n, Projeto |
+| 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e (…) | n8n, Projeto |

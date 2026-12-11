@@ -15,13 +15,16 @@ Próximo número livre: **Q-158**.
 
 ## Em aberto
 
-### Q-157 — A aprovação do app do Claude só no que pede o "pode"
+### Q-157 — A aprovação do app do Claude no Projeto
 
 De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 2.3.
 
-Hoje, no Projeto, todo comando passa pelo `execute_workflow` com a aprovação do app a cada uso, até o que só liga um aviso. Para a Maria só conversar também no Projeto, as ordens diretas precisariam de uma entrada própria, sem a aprovação a cada uso (o n8n recusa nela tudo o que pede o "pode"). Isso muda a exceção de MCP do ADR 0009, que é do orquestrador.
+Hoje, no Projeto, todo comando passa pelo `execute_workflow` com a aprovação do app a cada uso, até o que só liga um
+aviso. Tirar a aprovação das ordens diretas deixaria o Projeto mais leve, mas no Projeto o Claude lê texto de terceiro
+(a conversa, o CRM, as pesquisas), e é por isso que o ADR 0009 pede a aprovação.
 
-**Sugestão:** sim: duas entradas (as ordens diretas em "sempre permitir" e as com o "pode" como hoje), depois de o orquestrador mudar o ADR 0009.
+**Sugestão:** a aprovação a cada uso continua no Projeto; o "sempre permitir" fica só para o que apenas protege
+(desligar, pausar, parar tudo, segurar), como a "Segurar a conversa" (trava 104).
 
 ### Q-156 — A pergunta ambígua na consulta livre
 
@@ -39,21 +42,27 @@ Os limites seguram o banco e o custo: tempo de cada consulta, linhas e tamanho d
 
 **Sugestão:** 5 segundos, 200 linhas, 64 KB e 30 consultas por hora, com 2 tentativas por pergunta.
 
-### Q-154 — O nome das pessoas na consulta livre
+### Q-154 — O nome das pessoas e das empresas na consulta livre
 
 De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 3.3.
 
-As visões deixam de fora o texto das conversas e o telefone inteiro. Falta decidir o nome de pessoa física: com ele, a consulta responde "quem"; sem ele, só conta e agrupa.
+As visões deixam de fora o texto das conversas e o telefone inteiro. Falta decidir os nomes: o de pessoa física e o
+da empresa, que pode trazer instrução escondida e, no MEI, é o nome de uma pessoa. Com eles, a consulta responde
+"quem"; sem eles, só conta e agrupa.
 
-**Sugestão:** fora da consulta livre; para saber quem é cada um, ela busca pela "Ler CRM", que já mostra a ficha no lugar dela.
+**Sugestão:** os dois fora da consulta livre; para saber quem é cada um, ela busca pela "Ler CRM", que já mostra a
+ficha no lugar dela.
 
 ### Q-153 — O desfazer das ordens diretas
 
 De: [`docs/fluxo/conversa.md`](fluxo/conversa.md); DEC-403; seção 2.2, passo 7.
 
-A ordem direta sai sem o "pode", então precisa de um jeito fácil de voltar atrás.
+A ordem direta sai sem o "pode", então precisa de um jeito fácil de voltar atrás. Desfazer é fazer o item contrário
+do catálogo, e ele vale com o grupo dele: desfazer o desligar de um touch point que manda mensagem a muita gente é
+ligá-lo, e tirar alguém dos "Números que ela não responde" pede o "pode".
 
-**Sugestão:** "desfaz" volta a última ordem direta, em até 24 horas; a ordem com o "pode" não se desfaz assim (o que saiu, saiu).
+**Sugestão:** "desfaz" volta a última ordem direta, em até 24 horas, com o grupo do contrário (se ele pede o "pode", o
+desfazer também pede); a ordem com o "pode" não se desfaz assim (o que saiu, saiu).
 
 ### Q-152 — O que pede o "pode" quando a Maria só conversa
 

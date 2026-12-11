@@ -64,11 +64,19 @@ para muita gente" (Q-152):
 | Mudar verba e meta; trocar modelo | Pedir parecer; mudar avisos; mudar janela; lembrete; mudar a agenda de reunião |
 | Esquecer alguém; tirar material; tirar alguém dos "Números que ela não responde" | Pôr alguém nos "Números que ela não responde"; atualizar o CRM |
 | Ligar um touch point que manda mensagem por iniciativa dela a mais de 5 pessoas (ex.: `rxsync.checkin`, `rxsync.retencao`, `rxsync.cobranca`, `<marca>.mensagem_pedido`) | Ligar um touch point que não manda mensagem a muita gente (ex.: `rxsync.lead`, `geral.resumo_dia`, `geral.painel`) |
-| Trocar o número; o "soltar" de uma mensagem retida; o recado a um contato | **Desligar qualquer touch point**, o "parar tudo" e o `<empresa>.tudo` (proteger nunca espera) |
+| Trocar o número; o "soltar" de uma mensagem retida; o recado a um contato | **Desligar um touch point** (menos os três da linha abaixo), o "parar tudo" e o `<empresa>.tudo` (proteger nunca espera) |
+| Desligar o `<marca>.saida` (ele leva o "pare" e o "esquecer" ao negócio), o `geral.avisos_de_negocio` (os avisos e as perguntas ao Jean) e o `*.aviso_ia` | |
 | Criar missão que já sai com envio; liberar contato | Criar missão (o briefing continua antes de qualquer mensagem) |
 
 **Proteger é sempre direto; soltar e gastar pedem o "pode".** O "parar tudo", o desligar, o pausar e o segurar só
-diminuem o que sai, então não esperam ninguém (como a "Segurar a conversa", trava 104).
+diminuem o que sai, então não esperam ninguém (como a "Segurar a conversa", trava 104). A exceção é o desligar que
+tira uma proteção em vez de pôr: o `<marca>.saida`, o `geral.avisos_de_negocio` e o `*.aviso_ia` pedem o "pode".
+**Nenhum item do catálogo desfaz um opt-out** (o "pare" de um contato e o "esquecer" continuam para sempre, trava 1).
+
+**O desfazer segue o grupo do contrário.** Desfazer uma ordem é fazer o item contrário do catálogo, e ele vale com o
+grupo dele, não com o da ordem desfeita: desfazer o desligar de um touch point que manda mensagem a muita gente é
+ligá-lo, e isso pede o "pode"; desfazer o "pôr nos Números que ela não responde" é tirar da lista, e isso pede o
+"pode" (trava 116).
 
 ### 2.2 Como ela traduz
 
@@ -117,30 +125,35 @@ Passo a passo:
 6. **Já está assim.** Ligar o que está ligado, pausar o que está pausado: ela diz que já está, sem registrar nada.
 7. **Direto.** Faz, registra (a frase do Jean, o item, os campos, de onde veio e a hora) e confirma em frase normal,
    no jeito do Jean, sem o nome fixo: o que mudou, desde quando e como desfazer ("é só falar"). O "desfaz" volta a
-   última ordem direta (Q-153).
+   última ordem direta pelo item contrário do catálogo, **com o grupo do contrário**: se o contrário pede o "pode"
+   (ligar o que manda a muita gente, tirar dos "Números que ela não responde"), o desfazer também pede (Q-153).
 8. **Com o "pode".** Ela mostra, em frase normal, o que vai fazer e o alcance calculado pelo banco (quantas pessoas
    recebem, quanto custa, o que apaga) e espera o "pode", como hoje (trava 29, DEC-326). No Projeto, a aprovação do
-   app do Claude fica só aqui (Q-157).
+   app do Claude a cada uso continua em tudo, menos no que só protege (Q-157, seção 2.3).
 9. **O limite.** No máximo 20 ordens diretas por hora; passou disso, a próxima espera o "pode", e ela avisa (trava 119).
 
 ### 2.3 Pelo Projeto e pelo WhatsApp
 
 - **WhatsApp.** O 17 já leva a frase à IA quando não há ordem esperando (DEC-318, DEC-326). Muda o que ele faz com a
   resposta: o item do grupo direto sai na hora, e só o do grupo do "pode" vira a ordem pendente.
-- **Projeto.** Hoje cada comando é um workflow com a aprovação a cada uso. A proposta (Q-157) separa em duas entradas:
-  **as ordens diretas** (uma entrada que só aceita item do grupo direto do catálogo; o n8n recusa o resto), com a
-  permissão "sempre permitir", e **as ordens com o "pode"** (as de hoje), com a aprovação a cada uso. Isso muda a
-  exceção de MCP do ADR 0009: o ADR muda primeiro, pelo orquestrador, antes do PR que constrói.
+- **Projeto.** Hoje cada comando é um workflow com a aprovação a cada uso, e **continua assim** (Q-157): no Projeto,
+  o Claude lê texto de terceiro (a `ler_conversa`, o CRM, as pesquisas), e o ADR 0009 pede a aprovação por isso. Ela
+  traduz do mesmo jeito, mas a aprovação do app segue em cada ordem. A única entrada em "sempre permitir" é a do que
+  **só protege** (desligar, pausar, parar tudo, segurar; o n8n recusa nela qualquer outro item), como a "Segurar a
+  conversa" (trava 104).
+- **O ADR 0009 muda nas duas entradas.** O item 3 dele diz que o que muda lista pede o "pode"; o grupo direto, no
+  WhatsApp e no Projeto, muda isso. Por isso o orquestrador muda o ADR 0009 **antes** do passo 2 da ordem de
+  construir (seção 6).
 
 ### 2.4 Mensagens do Jean
 
 | Caso | Hoje | Depois |
 | --- | --- | --- |
 | Ligar um touch point que não fala com muita gente | 2 (a ordem e o "pode") | **1** |
-| Pausar uma missão, mudar a janela, um lembrete | 2 no WhatsApp; 1 mais a aprovação no Projeto | **1** |
+| Pausar uma missão, mudar a janela, um lembrete | 2 no WhatsApp; 1 mais a aprovação no Projeto | **1** no WhatsApp; no Projeto, 1 mais a aprovação (sem ela no que só protege) |
 | Aprovar um lote, mudar a verba, esquecer alguém | 2 | 2 (igual) |
 | A frase que cabe em duas ordens | 2 ou 3 (refazer com o nome certo) | 2 (a pergunta e o número) |
-| Desfazer uma ordem direta | 2 | 1 |
+| Desfazer uma ordem direta | 2 | 1 se o contrário é direto; 2 se o contrário pede o "pode" (o desfazer segue o grupo do contrário) |
 
 ## 3. Parte 2: a consulta livre
 
@@ -195,7 +208,7 @@ apagado** (DEC-142): para a consulta, ele não existe.
 | `consulta.mensagens` | quantas saíram, quando, de quem foi a iniciativa | id, contato, marca, direção, tipo, estado, criada em, enviada em, por iniciativa dela, é retorno |
 | `consulta.missoes` | as missões e o estado de cada uma | id, papel, marca, negócio, apelido, estado, permanente, criada em, encerrada em |
 | `consulta.funil` | o CRM em números: etapas, perdas, reuniões | id da relação, tipo, etapa, motivo da perda (a categoria), aberta, próximo passo em, reunião em, criada em, última resposta em |
-| `consulta.empresas` | as empresas (pessoa jurídica) do CRM | id, nome, domínio do site |
+| `consulta.empresas` | quantas empresas (pessoa jurídica) o CRM tem e de que tipo | id, domínio do site, criada em (o nome fica fora: pode trazer instrução escondida e, no MEI, é o nome de uma pessoa; Q-154) |
 | `consulta.leads` | a pesquisa de leads da empresa de agentes | id, negócio, nicho, cidade, estado, origem, buscado em, usado em |
 | `consulta.leads_do_site` | o que voltou à Central da RXSync | marca, estado do lead, ocorrido em |
 | `consulta.frentes` · `consulta.lotes` | as frentes, as metas e os lotes | id, negócio, nicho, cidade, estado, freio, meta, criada em; o lote: tamanho, estado, aprovado em |
@@ -209,7 +222,8 @@ apagado** (DEC-142): para a consulta, ele não existe.
   dele, marcado como de terceiro.
 - **Os telefones inteiros** (só o DDD, à parte), os HMACs, o identificador do WhatsApp, o e-mail, o CNPJ e o
   identificador externo dos negócios.
-- **O nome de pessoa física** (Q-154): para saber quem é, a `ler_crm`.
+- **O nome de pessoa física e o nome da empresa** (Q-154): o da empresa pode trazer instrução escondida e, no MEI,
+  é o nome de uma pessoa; para saber quem é, a `ler_crm`.
 - **O que é segredo ou só do sistema:** as chaves dos negócios, os códigos e as sessões do painel, as ordens pendentes,
   o registro técnico, o texto das falhas, os manuais (que se leem pela `ler_o_manual`).
 - **Os esquecidos e os apagados**, nem como linha.
@@ -268,24 +282,26 @@ As travas 115 a 124 (em [travas.md](../travas.md)), a construir depois de o Jean
 | # | A regra |
 | --- | --- |
 | 115 | A tradução só escolhe do catálogo das ordens; o n8n recusa item fora dele e campo que não vale; o catálogo só muda por PR travado |
-| 116 | O grupo (direto ou com o "pode") vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são sempre diretos |
+| 116 | O grupo (direto ou com o "pode") vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são diretos, menos o desligar do `<marca>.saida`, do `geral.avisos_de_negocio` e do `*.aviso_ia`, que pedem o "pode"; o desfazer vale com o grupo do item contrário; nenhum item desfaz um opt-out |
 | 117 | Na dúvida, ela pergunta: mais de um item, campo faltando, negação, condição ou data, duas ordens juntas ou a correção; nada roda até a resposta, que vale só para aquela pergunta, por 15 minutos |
-| 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de contato nunca são traduzidos para ordem |
+| 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de contato nunca são traduzidos para ordem. Limite conhecido no Projeto: o n8n não sabe se o texto veio do Jean, de um contato lido pela `ler_conversa` ou de um texto colado; ali quem segura é a aprovação do app a cada uso (Q-157) |
 | 119 | Toda ordem direta é registrada (a frase, o item, os campos, a hora) e confirmada ao Jean com o jeito de desfazer; até 20 por hora, depois o "pode" |
-| 120 | O usuário `ml_consulta` só tem `SELECT` nas visões do esquema `consulta`: nada nas tabelas do `ml`, nenhuma função que grava, transação só de leitura, 5 segundos, 1 conexão |
+| 120 | O usuário `ml_consulta` só tem `SELECT` nas visões do esquema `consulta`: `REVOKE USAGE` nos esquemas `ml` e `public`, sem poder criar nada (nem tabela, nem função, nem temporária), as visões com `security_barrier`, transação só de leitura, o `statement_timeout` de 5 segundos com `SET LOCAL` na transação do n8n (além do padrão do usuário), 1 conexão. Limite conhecido: o `pg_catalog` (o texto das funções, `prosrc`) continua legível a qualquer usuário; a conferência (trava 123) recusa a consulta que o cita |
 | 121 | Os limites da consulta: 200 linhas, 64 KB, 30 por hora, 2 tentativas; o que passa é cortado e dito |
 | 122 | As visões nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ nem o esquecido e o apagado; as colunas permitidas ficam numa lista no git, que o `verificar.mjs` confere; coluna nova só por PR travado |
 | 123 | A consulta é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista |
-| 124 | O resultado da consulta é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo e a resposta só vai ao Jean |
+| 124 | O resultado da consulta é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo e a resposta só vai ao Jean; a consulta livre só existe no 17 e no 18, **nunca na IA das conversas (o 21)** nem em nenhum workflow que fala com contato |
 
 ## 6. A ordem de construir (depois da aprovação)
 
 1. A Parte 2 primeiro (só lê, menos risco): o `sql/` das visões e do `ml_consulta`, com o teste do banco que tenta
    gravar, ler tabela do `ml` e passar do tempo; a ferramenta "Consultar os dados" no 18 e no 17; desligada
    (`geral.consulta_livre`).
-2. O catálogo das ordens no git e a tradução no 17 (WhatsApp), com o grupo do "pode" igual ao de hoje (tudo com o
+2. Antes deste passo, o orquestrador muda o ADR 0009 (o grupo direto, nas duas entradas, seção 2.3). Depois, o
+   catálogo das ordens no git e a tradução no 17 (WhatsApp), com o grupo do "pode" igual ao de hoje (tudo com o
    "pode") até o Jean ligar o grupo direto (`geral.ordens_diretas`, desligado).
-3. A mudança do ADR 0009 pelo orquestrador e as duas entradas do Projeto (Q-157).
+3. A tradução no Projeto, com a aprovação a cada uso de sempre, e a entrada do que só protege em "sempre permitir"
+   (Q-157).
 
 ## Questões abertas para o Jean
 
@@ -293,12 +309,15 @@ As mesmas de [`docs/questoes-abertas.md`](../questoes-abertas.md), cada uma com 
 
 - **Q-152 — O que pede o "pode".** Sugestão: a tabela da seção 2.1 (dinheiro, apagar, mensagem a mais de 5 pessoas e o
   recado a um contato pedem; proteger e o resto do dia a dia não).
-- **Q-153 — O desfazer.** Sugestão: "desfaz" volta a última ordem direta, em até 24 horas; a ordem com o "pode" não se
-  desfaz assim (o que saiu, saiu).
-- **Q-154 — O nome das pessoas na consulta livre.** Sugestão: fora; a consulta conta e agrupa, e quem é cada um ela
-  busca pela `ler_crm`.
+- **Q-153 — O desfazer.** Sugestão: "desfaz" volta a última ordem direta, em até 24 horas, pelo item contrário e com
+  o grupo dele (se o contrário pede o "pode", o desfazer também pede); a ordem com o "pode" não se desfaz assim (o que
+  saiu, saiu).
+- **Q-154 — O nome das pessoas e das empresas na consulta livre.** Sugestão: os dois fora (o da empresa pode trazer
+  instrução escondida e, no MEI, é o nome de uma pessoa); a consulta conta e agrupa, e quem é cada um ela busca pela
+  `ler_crm`.
 - **Q-155 — Os limites da consulta.** Sugestão: 5 segundos, 200 linhas, 64 KB, 30 por hora.
 - **Q-156 — A pergunta ambígua na consulta.** Sugestão: pergunta só quando falta a marca ou o período; no resto,
   responde dizendo como entendeu.
-- **Q-157 — A aprovação do app do Claude só no que pede o "pode".** Sugestão: sim, com as duas entradas da seção 2.3,
-  depois de o orquestrador mudar o ADR 0009.
+- **Q-157 — A aprovação do app do Claude no Projeto.** Sugestão: continua a cada uso; o "sempre permitir" fica só para
+  o que apenas protege (desligar, pausar, parar tudo, segurar), como a "Segurar a conversa" (trava 104), porque no
+  Projeto o Claude lê texto de terceiro (ADR 0009).
