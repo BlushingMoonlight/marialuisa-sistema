@@ -61,7 +61,7 @@ REVOKE ALL ON FUNCTION ml.quando_foi(timestamptz, timestamptz) FROM PUBLIC;
 
 -- O contexto do aviso. O contato: o "contato" do detalhe (o aviso da resposta), o da escalada (a pergunta e a resposta
 -- retida), senão o da marca com o mesmo final de número e o mesmo primeiro nome (o lead novo, a retomada, o lead, o
--- "quer fechar" e o "precisa de você"), na missão do aviso quando ela vem; mais de um, nenhum (não chuta). O que conta
+-- "quer fechar" e o "precisa de você"), com a prova de que é ele; mais de um, ou faltando algo, nenhum (não chuta). O que conta
 -- como antes: o que aconteceu até 15 minutos atrás (a novidade do aviso não é o passado dela).
 CREATE OR REPLACE FUNCTION ml.contexto_do_aviso(p_evento text, p_missao text, p_detalhe text)
 RETURNS jsonb
@@ -82,18 +82,25 @@ BEGIN
   ELSIF COALESCE(d->>'escalada', '') ~ '^[0-9]{1,18}$' THEN
     SELECT e.contato_id INTO v_id FROM ml.escaladas e WHERE e.id = (d->>'escalada')::bigint;
   ELSE
+    -- Sem o número do contato, só com tudo junto (não chuta): o final, o primeiro nome e a marca conhecida, e mais a
+    -- prova de que é este contato: no lead novo, um evento do site do mesmo número na última hora; na retomada, a vez
+    -- dele que começou agora; nos outros, a missão do aviso.
     v_final := CASE WHEN COALESCE(d->>'final', '') ~ '^[0-9]{4}$' THEN d->>'final' END;
-    IF v_final IS NULL THEN RETURN NULL; END IF;
-    SELECT ma.marca INTO v_marca FROM ml.marcas ma WHERE ma.nome = d->>'marca';
+    SELECT ma.marca INTO v_marca FROM ml.marcas ma WHERE ma.nome = d->>'marca' AND ma.marca <> 'jean';
     v_nome := NULLIF(ml.simplificar(split_part(btrim(COALESCE(d->>'nome', '')), ' ', 1)), '');
+    IF v_final IS NULL OR v_marca IS NULL OR v_nome IS NULL THEN RETURN NULL; END IF;
+    IF p_evento NOT IN ('lead_novo', 'retomada') AND COALESCE(p_missao, '') !~ '^[0-9]{1,18}$' THEN RETURN NULL; END IF;
     v_ids := ARRAY(
       SELECT x.id FROM ml.contatos x
       WHERE x.apagado_em IS NULL AND x.esquecido_em IS NULL
         AND right(regexp_replace(COALESCE(x.numero, ''), '[^0-9]', '', 'g'), 4) = v_final
-        AND (v_marca IS NULL OR x.marca = v_marca)
-        AND (p_missao !~ '^[0-9]{1,18}$' OR x.missao_id = p_missao::bigint)
-        AND (v_nome IS NULL OR ml.simplificar(split_part(btrim(x.nome), ' ', 1)) = v_nome
-             OR ml.simplificar(x.nome) = ml.simplificar(btrim(d->>'nome')))
+        AND x.marca = v_marca
+        AND (COALESCE(p_missao, '') !~ '^[0-9]{1,18}$' OR x.missao_id = p_missao::bigint)
+        AND (ml.simplificar(split_part(btrim(x.nome), ' ', 1)) = v_nome OR ml.simplificar(x.nome) = ml.simplificar(btrim(d->>'nome')))
+        AND (p_evento <> 'lead_novo' OR EXISTS (SELECT 1 FROM ml.api_eventos ev WHERE ev.telefone_hmac = x.numero_hmac
+                                                AND ev.marca = v_marca AND ev.recebido_em > now() - interval '1 hour'))
+        AND (p_evento <> 'retomada' OR EXISTS (SELECT 1 FROM ml.retomadas rt WHERE rt.contato_id = x.id
+                                               AND rt.avisada_em > now() - interval '15 minutes'))
       ORDER BY x.ativo DESC, x.id DESC LIMIT 2);
     IF cardinality(v_ids) <> 1 THEN RETURN NULL; END IF;
     v_id := v_ids[1];
@@ -117,7 +124,8 @@ BEGIN
     WHEN v_etapa = 'reuniao_feita' THEN 'reuniao_feita'
     WHEN v_entrada IS NOT NULL THEN 'conversou'
     WHEN v_saida IS NOT NULL THEN 'sem_resposta'
-    WHEN v_primeira IS NOT NULL THEN 'site' END;
+    WHEN v_primeira IS NOT NULL AND k.origem = 'site' THEN 'site'
+    WHEN v_primeira IS NOT NULL THEN 'conhecida' END;
   RETURN jsonb_strip_nulls(jsonb_build_object(
     -- Conhecida: alguma coisa dela aconteceu há mais de 2 horas.
     'conhecida', COALESCE(v_primeira < now() - interval '2 hours', false),

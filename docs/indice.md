@@ -56,7 +56,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-319 | Para fora, a equipe: o Jean não aparece para os contatos da RXSync e da AVX | sql/118; trava 101 |
 | DEC-318 | Pelo WhatsApp do Jean, ela lembra a conversa recente e lê a resposta curta como resposta | sql/117; trava 100; workflow 17 |
 | DEC-317 | Pelo WhatsApp do Jean, a citação só da conversa daquele contato, lida na hora | sql/116; trava 99; workflow 17 |
-| DEC-316 | O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa | sql/115; trava 98 |
+| DEC-316 | O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa (mudou em parte: DEC-375) | sql/115; trava 98 |
 | DEC-315 | O evento atrasado e o de quem já conversa não abrem conversa | sql/114; trava 97 |
 | DEC-314 | Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync (substituída em parte pela DEC-347: fica um nome só e a marca no feminino) (mudou em parte: DEC-347) | sql/113; trava 96 |
 | DEC-313 | As chaves do RXSync entram na API da Maria | — |
@@ -461,7 +461,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 95 | Quem só pediu a resposta recebe a resposta e nada por iniciativa dela na marca, até a própria pessoa marcar a caixa do WhatsApp num formulário do site (…) | banco |
 | 96 | Saiu: o aviso de IA saiu inteiro, e a primeira mensagem sai sem o balão do aviso, sem a separação em dois balões por causa dele e sem a retenção (…) | banco |
 | 97 | O evento do site da marca nunca abre conversa nova para quem já conversa com ela na marca: só junta a origem ao contato, sem contato novo nem missão (…) | banco |
-| 98 | O aviso de lead, de "precisa de você" e de "quer fechar" diz de quem é: a marca, o nome do contato marcado como texto de terceiro, o final do número e a frase (…) | banco, n8n |
+| 98 | O aviso de lead, de "precisa de você" e de "quer fechar" diz de quem é: a marca, o nome do contato, o final do número e a frase da pessoa entre aspas e limpa (…) | banco, n8n |
 | 99 | Pelo WhatsApp do Jean, a citação só sai do texto da conversa do contato de quem ele perguntou, lida na hora: o contato vem do nome ou do final que ele disse, e (…) | banco, n8n |
 | 100 | Pelo WhatsApp do Jean, a resposta curta é lida com a conversa recente, e a conversa recente nunca vira comando sozinha: o que muda alguma coisa espera o "pode" (…) | banco, n8n |
 | 101 | Para fora, a equipe: com os clientes e os leads da RXSync e da AVX, numa conversa da marca, a mensagem que cita o Jean não sai, também com o Jean no "pode (…) | banco, n8n, Git |

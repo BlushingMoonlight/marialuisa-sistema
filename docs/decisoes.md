@@ -38,8 +38,13 @@ trava 111. **Muda o texto da DEC-272, da DEC-316 e da DEC-353** (o que o aviso d
   a frase da pessoa continua só onde já era permitida, entre aspas e limpa. Sem achar um contato só, o aviso sai sem o
   contexto, como antes; com o banco fora, também.
 - Saem as fórmulas de sistema: "(como a pessoa escreveu)", "(texto da pessoa)", "(nome do contato, texto de
-  terceiro)", "do jeito da marca". A frase da pessoa fica entre aspas, depois de "Escreveu", e nada de fora das aspas
-  vem dela. A pessoa nova é dita pelo final do número ("do número terminado em 0000").
+  terceiro)", "do jeito da marca". A frase da pessoa fica entre aspas, depois de "Escreveu", e a instrução escrita
+  nela não sai das aspas. O nome, a empresa, a cidade e a origem que a pessoa escreveu continuam fora delas, com a mesma
+  limpeza de antes (só letras, números e espaços, curtos). A pessoa nova é dita pelo final do número ("do número
+  terminado em 0000").
+- Sem o número do contato no aviso, o contato só é achado com tudo junto: o final, o primeiro nome, a marca e a prova
+  de que é ele (no lead novo, um evento do site daquele número na última hora; na retomada, a vez que começou agora;
+  nos outros, a missão do aviso). "Que passou pelo site" só para quem veio do site; os outros, "que eu já conhecia".
 - O aviso não supõe o gênero (DEC-316): no lugar do "aquela da semana passada" do exemplo do Jean, "que passou pelo site
   na semana passada".
 
@@ -988,6 +993,9 @@ escolheu o número interno de outra pessoa, e a leitura citou o que essa outra p
 terceiro (trava 23). A leitura do CRM não passa pela conferência das aspas (não lê conversa).
 
 ## DEC-316 — O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa
+
+**O texto mudou pela DEC-375** (11/12/2026): sem as marcas "texto de terceiro" e "texto da pessoa", e com o contexto
+antes da novidade; a regra de dizer de quem é, sem supor o gênero, continua.
 
 07/12/2026. Pedido do Jean, pelo orquestrador, depois de um aviso em produção. **Completa a DEC-259 e a DEC-272:** o
 que a pergunta ao Jean e o lead novo já diziam vale também para o lead, o "precisa de você" e o "quer fechar". No
