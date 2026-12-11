@@ -16,7 +16,8 @@ do Jean não tem trava).
   automáticos. A missão que o Jean cria fica fora (a `ml.no_crm_recente` segue sempre falsa).
 - **Sem abordagem nova a frio** a quem, no negócio, já é lead (ou passou dele, menos o perdido), terminou o cadastro no
   site ou conversou com ela nas últimas 2 semanas (`ml.nao_incomodar`). Na indicação, a pessoa indicada fica de fora
-  (o motivo e o aviso de antes). A empresa de agentes já deixa de fora todo número do CRM (o `ja_no_crm` da pesquisa).
+  (o mesmo motivo, com o aviso na regra nova). A empresa de agentes confere a regra no dia da pesquisa (o `ja_no_crm`) e de novo no dia do lote
+  (`ml.lote_do_dia`), e o lead que ficou de fora não volta.
 - **Depois de "não é comigo":** o pedido de encaminhamento do roteiro é o único; quem passou o contato de quem decide
   não recebe retorno. Depois do "sem interesse", nenhum, como antes.
 - **Sem resposta, um retorno só** (eram 2; a missão guarda no máximo 1), e a vez do site escreve no máximo a resposta e
