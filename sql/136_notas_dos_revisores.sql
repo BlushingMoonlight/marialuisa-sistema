@@ -41,8 +41,8 @@ COMMENT ON FUNCTION ml.texto_autorizado(bigint) IS 'O que o Jean escreveu para e
 REVOKE ALL ON FUNCTION ml.texto_autorizado(bigint) FROM PUBLIC;
 
 -- A coisa em que vale o desconto de uma frase do Jean: "50% off no setup" é o setup; "desconto de 10% na implantação",
--- a implantação ("em vez de", "pra você" e "pra clínica" não são coisa; o grátis e o isento seguem como antes). Volta o padrão que a mensagem precisa ter perto da condição (o setup, a implantação e a adesão são a
--- mesma coisa), ou nulo quando a condição não diz em quê (ou diz "em tudo"). p_frase já vem simplificada.
+-- a implantação ("em vez de", "pra você" e "pra clínica" não são coisa); nulo quando a condição não diz em quê (ou diz
+-- "em tudo"). Com coisa, a condição segura para o "pode" do Jean (DEC-367). p_frase já vem simplificada.
 CREATE OR REPLACE FUNCTION ml.objeto_da_condicao(p_frase text)
 RETURNS text
 LANGUAGE plpgsql IMMUTABLE
@@ -66,9 +66,8 @@ COMMENT ON FUNCTION ml.objeto_da_condicao(text) IS 'A coisa em que vale a condi�
 REVOKE ALL ON FUNCTION ml.objeto_da_condicao(text) FROM PUBLIC;
 
 -- A condição autorizada (DEC-345, sobre a do sql/133): cada trecho de condição da mensagem precisa estar numa frase do
--- Jean sem negação (o mesmo número junto da mesma palavra) e, quando a frase dele diz em quê ("no setup"), a mensagem
--- diz a mesma coisa perto do trecho (até 6 palavras antes ou depois): o "50% off no setup" autoriza "50% de desconto no
--- setup", nunca "50% de desconto" solto nem "50% de desconto na mensalidade" (DEC-367).
+-- Jean sem negação (o mesmo número junto da mesma palavra); quando a frase dele prende a condição a uma coisa ("no
+-- setup") ou cita uma coisa que se cobra, a mensagem segura para o "pode" dele (DEC-367).
 CREATE OR REPLACE FUNCTION ml.condicao_autorizada(p_texto text, p_condicao text)
 RETURNS boolean
 LANGUAGE plpgsql IMMUTABLE
@@ -123,11 +122,10 @@ BEGIN
   RETURN v_achou > 0;
 END
 $fn$;
-COMMENT ON FUNCTION ml.condicao_autorizada(text, text) IS 'A mensagem repete uma condição que o Jean disse ou aprovou a este contato: cada trecho de condição dela está numa frase dele sem negação, o mesmo número junto da mesma palavra, e na mesma coisa quando ele disse em quê ("50% off no setup" não autoriza "50% de desconto" solto) (DEC-345, DEC-367).';
+COMMENT ON FUNCTION ml.condicao_autorizada(text, text) IS 'A mensagem repete uma condição que o Jean disse ou aprovou a este contato: cada trecho de condição dela está numa frase dele sem negação, o mesmo número junto da mesma palavra, e nunca quando ele prendeu a condição a uma coisa ou citou uma coisa que se cobra: segura para o "pode" dele (DEC-345, DEC-367).';
 REVOKE ALL ON FUNCTION ml.condicao_autorizada(text, text) FROM PUBLIC;
 
--- A mensagem diz a coisa da frase do Jean: a que ela liga ao desconto, logo depois dele, é a mesma; sem coisa ligada,
--- a dele aparece perto do trecho (até 6 palavras antes ou depois). Sem coisa na frase dele, vale. p_texto e p_frase já vêm simplificados; p_trecho já é padrão.
+-- A condição do Jean sem coisa vale; com coisa (ou com uma coisa que se cobra na frase dele), segura (DEC-367).
 CREATE OR REPLACE FUNCTION ml.condicao_na_mesma_coisa(p_texto text, p_trecho text, p_frase text)
 RETURNS boolean
 LANGUAGE plpgsql IMMUTABLE
@@ -138,7 +136,8 @@ BEGIN
   -- solta com o "pode" (DEC-367). Desconto é dinheiro, e o desconto continua do Jean (os limites fixos); os revisores do
   -- #209 mostraram que nenhuma regra de texto separa com segurança "no setup" de "no setup e em outra coisa". A
   -- condição sem coisa ("30 dias grátis") segue passando.
-  RETURN ml.objeto_da_condicao(p_frase) IS NULL;
+  RETURN ml.objeto_da_condicao(p_frase) IS NULL
+     AND (COALESCE(p_trecho, '') !~ '(desconto|abatimento|off|%|metade)' OR COALESCE(p_frase, '') !~ '\m(setup|implantac|ades(ao|oes)|instalac|mensal|mensalidades?|mensais|planos?|anual|anuidades?|anos?|mes|meses|1o|parcelas?|primeir[oa]s?|cobrancas?|assinaturas?)');
 END
 $fn$;
 COMMENT ON FUNCTION ml.condicao_na_mesma_coisa(text, text, text) IS 'A condição do Jean presa a uma coisa ("50% off no setup") nunca sai sozinha: segura para o "pode" dele; sem coisa na frase dele, vale (DEC-367).';

@@ -32,15 +32,15 @@ reservados para a outra sessão (10/12/2026).
   o contexto, o 17, o 21 e o 24, o SQL e os testes); a DEC-314 fica substituída só em parte pela DEC-347, que tirou o
   aviso e manteve essa regra.
 
-## DEC-367 — A condição do Jean vale só no que ele disse, e o valor que ele negou não vale como preço
+## DEC-367 — O desconto que o Jean prende a uma coisa segura para o "pode", e o valor que ele negou não vale como preço
 
 11/12/2026. As notas do revisor do #201, passadas pelo orquestrador. **Completa a DEC-345** (a conferência de venda,
 trava 42). No `sql/136`.
 
-- **A condição numa coisa:** o "50% off no setup" que o Jean deu autoriza só o desconto no setup (o setup, a
-  implantação, a adesão e a instalação são a mesma coisa): a mensagem precisa dizer a mesma coisa perto do desconto (até
-  6 palavras). O "50% de desconto" solto, ou na mensalidade, fica retido. A condição sem coisa, ou "em tudo", vale como
-  antes.
+- **A condição numa coisa:** o desconto que o Jean prende a uma coisa ("50% off no setup"), ou a condição dele que cita
+  uma coisa que se cobra (o setup, a mensalidade, o plano, o mês, a parcela), nunca sai sozinha: a mensagem fica retida
+  e ele solta com o "pode". A condição sem coisa ("10% de desconto", "em tudo", "30 dias grátis", "faço por 249") vale
+  como antes.
 - **O valor negado:** o valor escrito numa frase com negação no combinado, no objetivo ou no "pode dizer" ("nunca por
   R$ 199", "não feche por R$ 189") não vale como preço autorizado. A frase é cortada no ponto, na linha e na vírgula
   seguida de espaço: o "nunca por R$ 199, só por R$ 249" autoriza o 249.
