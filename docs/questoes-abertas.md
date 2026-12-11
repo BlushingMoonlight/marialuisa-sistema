@@ -15,13 +15,7 @@ Próximo número livre: **Q-150**.
 
 ## Em aberto
 
-### Q-149 — Apagar a tabela dos PRs que esperavam o ok do Jean?
-
-De: DEC-394 (`sql/178`). A `ml.melhorias_prs` guardava os PRs de risco alto da rodada diária, com o "pode" ou o "não"
-do Jean; desde a DEC-394, ninguém lê nem grava nela. Apagar é apagar dado, então espera o Jean.
-
-**Sugestão:** apagar, num PR próprio que diz "apaga dado", junto com o valor `ok_do_jean` da lista de comandos das
-ordens (as ordens antigas com esse comando saem junto).
+Nenhuma em aberto.
 
 ## Respondidas
 
@@ -173,6 +167,7 @@ ordens (as ordens antigas com esse comando saem junto).
 - Q-146 → DEC-337 (o ramo da AVX sai do 94, no PR que revoga a chave dos eventos da AVX)
 - Q-147 → DEC-338 (o contato só com e-mail aparece no CRM, junta com a ficha depois e o resumo vira HMAC; construção em 14/12)
 - Q-148 → DEC-331 (a chave dos eventos da AVX é revogada depois que a ficha passar pelo endereço novo e os contatos antigos forem entregues; a do conhecimento fica)
+- Q-149 → DEC-395 (a tabela dos PRs que esperavam o ok do Jean sai no `sql/179`; o valor `ok_do_jean` das ordens fica)
 
 ## Fontes
 

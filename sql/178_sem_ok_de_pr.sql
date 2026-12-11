@@ -7,12 +7,12 @@
 --   ml.recusas_a_marcar, ml.recusa_marcada e ml.ler_ok_do_jean (com o EXECUTE do ml_leitura, que sai junto). A
 --   ml.recusar_ultima_ordem volta a ser a do sql/043, sem o "não" ao ok de um PR, e a ml.melhorias_do_dia (o resumo do
 --   dia, pela ml.resumos_a_mandar do sql/099) fica só com as Issues e os registros técnicos, sem os PRs.
---   Fica, sem quem grave nela: a tabela ml.melhorias_prs (apagar é apagar dado, e isso espera o ok do Jean) e o valor
+--   A tabela ml.melhorias_prs, que fica sem quem a leia ou grave, sai no sql/179 (Q-149, DEC-395). Fica o valor
 --   ok_do_jean na lista de comandos de ml.ordens_pendentes (as ordens antigas guardam esse comando; nada cria outra).
 -- Quem usa: as que saem, ninguém (o 17 e o 18 já não chamam). A ml.recusar_ultima_ordem: o 17, como sempre. A
 --   ml.melhorias_do_dia: a ml.resumos_a_mandar (o 31), com o geral.melhorias ligado.
 -- Pode rodar de novo: sim. DROP FUNCTION IF EXISTS e CREATE OR REPLACE.
--- Apaga dado: não (só funções; a tabela e as ordens ficam).
+-- Apaga dado: não (só funções; a tabela sai no sql/179, e as ordens ficam).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -65,5 +65,3 @@ AS $fn$
 $fn$;
 COMMENT ON FUNCTION ml.melhorias_do_dia(date) IS 'O resumo do dia (DEC-291, DEC-394): os pedidos que viraram Issue hoje e os registros técnicos; só números.';
 REVOKE ALL ON FUNCTION ml.melhorias_do_dia(date) FROM PUBLIC;
-
-COMMENT ON TABLE ml.melhorias_prs IS 'Sem uso desde a DEC-382 (a rodada diária de PR saiu) e a DEC-394 (as funções do ok de PR saíram): ninguém lê nem grava; fica até o Jean decidir apagar.';

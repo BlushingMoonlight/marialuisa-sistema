@@ -862,7 +862,7 @@ leitura e a página entram com o painel, pelo fluxo de [`painel.md`](painel.md) 
 comentário na Issue aberta do mesmo sinal), sem dado de terceiro. Nada entra sozinho no código: a rodada diária saiu, o
 85 não lê nem marca PR e não pergunta ok ao Jean, e o resto da rodada saiu de vez na DEC-394 (a tarefa agendada, o
 prompt, a lista de risco, a "Ler o ok do Jean" do 18, a ordem `ok_do_jean` do 17 e as funções do banco do ok de PR,
-`sql/178`). O orquestrador lê as
+`sql/178`; a tabela dos PRs saiu na DEC-395, `sql/179`). O orquestrador lê as
 Issues e põe o que valer no próximo prompt, com o PR de sempre.
 
 ```mermaid
@@ -874,7 +874,7 @@ flowchart TD
 ```
 
 O que vem abaixo é o histórico da rodada (DEC-291, DEC-294, DEC-299), substituído pela DEC-382; os arquivos, as
-ferramentas e as funções que ele cita saíram na DEC-394.
+ferramentas e as funções que ele cita saíram na DEC-394, e a tabela `ml.melhorias_prs`, na DEC-395.
 
 
 ```mermaid

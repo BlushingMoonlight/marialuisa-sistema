@@ -4,8 +4,23 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-395**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-396**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-395 — Sai a tabela dos PRs que esperavam o ok do Jean
+
+11/12/2026. Resposta à Q-149: o Jean deu o ok (11/12/2026, 12h31), com a condição de não se perder nada que esteja em
+uso; o snapshot da Hostinger do dia foi feito antes. **Completa a DEC-394.** No `sql/179`.
+
+- A prova de que nada usa a tabela: depois da limpeza da DEC-394, a busca por `melhorias_prs` em `sql/`, `n8n/`,
+  `scripts/` e `testes/` só acha os SQL antigos já aplicados (o `099`, que a criou, o `100`, que lhe deu colunas, e o
+  `104`, cuja função sai no `178`), o próprio `178` e o teste desta saída. Nenhum workflow, script ou função que fica
+  a lê ou grava.
+- O `sql/179` apaga a `ml.melhorias_prs` com `DROP TABLE IF EXISTS`, sem `CASCADE`: se algo ainda depender dela, o
+  arquivo falha e nada sai.
+- Fica o valor `ok_do_jean` na lista de comandos das ordens: tirá-lo é apagar as ordens antigas com esse comando, e o
+  ok do Jean foi só para a tabela.
+- Teste em `testes/banco/179_sem_tabela_dos_prs.sql`.
 
 ## DEC-394 — Sai o que restava da rodada diária e do ok de PR
 
@@ -16,8 +31,8 @@ que elas deixaram sem uso sai de vez. No `sql/178` e nas travas 29 e 88.
   `ml.pedir_ok_do_jean`, a `ml.dar_ok_do_jean`, a `ml.oks_a_marcar`, a `ml.ok_marcado`, a `ml.recusas_a_marcar` e a
   `ml.recusa_marcada`. A `ml.recusar_ultima_ordem` volta a ser a do `sql/043` (o "não" só descarta a ordem que espera),
   e a `ml.melhorias_do_dia` fica só com as Issues e os registros técnicos.
-- Ficam, sem uso: a tabela `ml.melhorias_prs` (apagar é apagar dado, e isso espera o ok do Jean, Q-149) e o valor
-  `ok_do_jean` na lista de comandos das ordens (as ordens antigas guardam esse comando; nada cria outra).
+- A tabela `ml.melhorias_prs`, sem uso, saiu no `sql/179` (Q-149, DEC-395). Fica o valor `ok_do_jean` na lista de
+  comandos das ordens (as ordens antigas guardam esse comando; nada cria outra).
 - No n8n, saem a "Ler o ok do Jean" do 18 (ficam 7 ferramentas), a ordem `ok_do_jean` do 17 (o ramo e os textos do
   "não" e da vencida) e a pergunta do ok do 30; o resumo do dia fala só das Issues.
 - Saem o `scripts/rodada.mjs`, o `scripts/rodada.json`, o `docs/rodada/`, a seção 11 do `verificar.mjs` (a barreira do
