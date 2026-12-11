@@ -45,10 +45,11 @@ trava 42). No `sql/136`.
   R$ 199", "não feche por R$ 189") não vale como preço autorizado. A frase é cortada no ponto, na linha e na vírgula
   seguida de espaço: o "nunca por R$ 199, só por R$ 249" autoriza o 249.
 
-- **Conservador (revisores do #209):** com a condição do Jean presa a uma coisa (o setup), toda frase da mensagem que
-  fala de desconto, grátis ou porcentagem só pode ter a coisa dele, números e palavras de ligação, e precisa citá-la;
-  qualquer outra palavra, e o "idem", "o mesmo", "igual" e "também", seguram. Na dúvida a mensagem fica retida e o
-  Jean solta com o "pode": segurar a mais é o desenho.
+- **O desconto preso a uma coisa segura sempre (revisores do #209):** o desconto que o Jean prende a uma coisa ("50% off no
+  setup") nunca sai sozinho: a mensagem fica retida e ele solta com o "pode". Desconto é dinheiro e continua do Jean
+  (os limites fixos), e cinco rodadas de revisão mostraram que nenhuma regra de texto separa com segurança "no setup" de
+  "no setup e em outra coisa". A condição sem coisa ("30 dias grátis", "faço por 249") segue passando.
+
 ## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
 
 10/12/2026. Regra do Jean de 08/12; o alcance, decisão dele de 10/12, 18h09 ("o que o Jean manda ela faz, sem trava

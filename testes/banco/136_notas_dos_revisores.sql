@@ -9,9 +9,9 @@ DECLARE
   h text := encode(sha256('notas136-1'::bytea), 'hex');
 BEGIN
   -- 1a. "50% off no setup": o desconto no setup (ou na implantação) passa; o solto, o de outra coisa e o de outro número, não.
-  ASSERT ml.condicao_autorizada('Consigo 50% de desconto no setup pra vocês', 'Pode dar 50% off no setup'), 'o desconto no setup não passou';
-  ASSERT ml.condicao_autorizada('Fica com 50% de desconto na implantação', 'Pode dar 50% off no setup'), 'o setup e a implantação são a mesma coisa';
-  ASSERT ml.condicao_autorizada('No setup, consigo 50% de desconto', 'Pode dar 50% off no setup'), 'a coisa antes do desconto não passou';
+  ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto no setup pra vocês', 'Pode dar 50% off no setup'), 'segura para o pode (DEC-367): o desconto no setup não passou';
+  ASSERT NOT ml.condicao_autorizada('Fica com 50% de desconto na implantação', 'Pode dar 50% off no setup'), 'segura para o pode (DEC-367): o setup e a implantação são a mesma coisa';
+  ASSERT NOT ml.condicao_autorizada('No setup, consigo 50% de desconto', 'Pode dar 50% off no setup'), 'segura para o pode (DEC-367): a coisa antes do desconto não passou';
   ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto pra vocês', 'Pode dar 50% off no setup'), 'o desconto solto passou';
   ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto na mensalidade', 'Pode dar 50% off no setup'), 'o desconto em outra coisa passou';
   ASSERT NOT ml.condicao_autorizada('Consigo 40% de desconto no setup', 'Pode dar 50% off no setup'), 'outro número passou';
@@ -24,7 +24,7 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('50% de desconto pra vocês na mensalidade e no setup', 'Pode dar 50% off no setup'), 'passou: 50% de desconto pra vocês na mensalidade e no setup';
   ASSERT NOT ml.condicao_autorizada('50% de desconto em cada mensalidade, e o setup também', 'Pode dar 50% off no setup'), 'passou: 50% de desconto em cada mensalidade, e o setup também';
   ASSERT NOT ml.condicao_autorizada('50% de desconto mensal, com o setup junto', 'Pode dar 50% off no setup'), 'passou: 50% de desconto mensal, com o setup junto';
-  ASSERT ml.condicao_autorizada('50% de desconto na mensalidade', 'Pode dar 50% off na mensalidade'), 'a mensalidade que o Jean deu não passou';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto na mensalidade', 'Pode dar 50% off na mensalidade'), 'segura para o pode (DEC-367): a mensalidade que o Jean deu não passou';
   ASSERT NOT ml.condicao_autorizada('50% off no setup e 50% off no anual', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e 50% off no anual';
   ASSERT NOT ml.condicao_autorizada('50% off no setup e 50% off no primeiro ano', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e 50% off no primeiro ano';
   ASSERT NOT ml.condicao_autorizada('50% off no setup e 50% off na anuidade', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e 50% off na anuidade';
@@ -34,7 +34,7 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto na mensalidade, o setup fica cheio', 'Pode dar 50% off no setup, a mensalidade fica cheia'), 'passou: Consigo 50% de desconto na mensalidade, o setup fica cheio';
   ASSERT NOT ml.condicao_autorizada('50% off no setup e 50% off na mensalidade', 'Pode dar 50% off no setup, a mensalidade fica cheia'), 'passou: 50% off no setup e 50% off na mensalidade';
   ASSERT NOT ml.condicao_autorizada('50% de desconto no setup e 50% de desconto na mensalidade', 'Pode dar 50% off no setup e 10% de desconto na mensalidade'), 'passou: 50% de desconto no setup e 50% de desconto na mensalidade';
-  ASSERT ml.condicao_autorizada('Consigo 50% de desconto no setup', 'Pode dar 50% off no setup, a mensalidade fica cheia'), 'o setup com a mensalidade cheia não passou';
+  ASSERT NOT ml.condicao_autorizada('Consigo 50% de desconto no setup', 'Pode dar 50% off no setup, a mensalidade fica cheia'), 'segura para o pode (DEC-367): o setup com a mensalidade cheia não passou';
   ASSERT NOT ml.condicao_autorizada('10% de desconto na mensalidade e no setup', 'Pode dar 10% de desconto na mensalidade'), 'passou: 10% de desconto na mensalidade e no setup';
   ASSERT NOT ml.condicao_autorizada('10% de desconto na mensalidade e na implantação', 'Pode dar 10% de desconto na mensalidade'), 'passou: 10% de desconto na mensalidade e na implantação';
   ASSERT NOT ml.condicao_autorizada('50% off no setup e no treinamento', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e no treinamento';
@@ -45,7 +45,7 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('50% off no setup e no valor total', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e no valor total';
   ASSERT NOT ml.condicao_autorizada('50% off no setup e em tudo o resto', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e em tudo o resto';
   ASSERT NOT ml.condicao_autorizada('50% off no setup e no restante', 'Pode dar 50% off no setup'), 'passou: 50% off no setup e no restante';
-  ASSERT ml.condicao_autorizada('Consigo 10% de desconto na mensalidade pra vocês', 'Pode dar 10% de desconto na mensalidade'), 'a mensalidade do Jean não passou';
+  ASSERT NOT ml.condicao_autorizada('Consigo 10% de desconto na mensalidade pra vocês', 'Pode dar 10% de desconto na mensalidade'), 'segura para o pode (DEC-367): a mensalidade do Jean não passou';
   ASSERT NOT ml.condicao_autorizada('No setup e na consultoria, consigo 50% de desconto', 'Pode dar 50% off no setup'), 'passou: No setup e na consultoria, consigo 50% de desconto';
   ASSERT NOT ml.condicao_autorizada('50% de desconto no setup, na consultoria', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup, na consultoria';
   ASSERT NOT ml.condicao_autorizada('50% de desconto no setup, na migração', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup, na migração';

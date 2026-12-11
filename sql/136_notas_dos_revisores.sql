@@ -133,35 +133,15 @@ RETURNS boolean
 LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE
-  v_obj text := ml.objeto_da_condicao(p_frase);
-  f text;
-  w text;
-  v_any boolean := false;
 BEGIN
-  IF v_obj IS NULL THEN RETURN true; END IF;
-  -- O que repete o desconto em outra frase ("idem", "o mesmo", "igual", "também") segura.
-  IF p_texto ~ '\m(idem|mesmo|mesma|igual|tambem)\M' THEN RETURN false; END IF;
-  -- Lista do que pode (revisores do #209): com a condição do Jean presa a uma coisa (o setup), toda frase da mensagem
-  -- que fala de desconto, grátis ou porcentagem só pode ter a coisa dele, números e palavras de ligação; precisa citar a
-  -- coisa dele; qualquer outra palavra segura, e o Jean solta com o "pode". Segurar a mais é o desenho.
-  FOR f IN SELECT btrim(x) FROM regexp_split_to_table(p_texto, '[.!?;:]( |$)|\n') AS x LOOP
-    CONTINUE WHEN f !~ '(\m(desconto|abatimento|off|gratis|graca|isent[oa]|metade)\M|[0-9] ?%)';
-    v_any := true;
-    IF NOT f ~ ('\m' || v_obj || '\M') THEN RETURN false; END IF;
-    FOR w IN SELECT y[1] FROM regexp_matches(f, '([a-z]+)', 'g') AS y LOOP
-      CONTINUE WHEN w ~ ('^' || v_obj || '$');
-      CONTINUE WHEN w IN ('de', 'do', 'da', 'dos', 'das', 'no', 'na', 'nos', 'nas', 'o', 'a', 'os', 'as', 'em', 'pra', 'para',
-        'pro', 'voce', 'voces', 'vc', 'com', 'um', 'uma', 'desconto', 'abatimento', 'off', 'consigo', 'conseguimos', 'consegue',
-        'fica', 'ficam', 'sai', 'saem', 'faco', 'fazemos', 'deixo', 'deixamos', 'posso', 'podemos', 'dar', 'dou', 'damos',
-        'por', 'so', 'somente', 'apenas', 'sua', 'seu', 'suas', 'seus', 'ate', 'cento', 'r', 'reais', 'ok', 'entao', 'olha');
-      RETURN false;
-    END LOOP;
-  END LOOP;
-  RETURN v_any;
+  -- O desconto que o Jean prendeu a uma coisa ("50% off no setup") nunca sai sozinho: a mensagem fica retida e o Jean
+  -- solta com o "pode" (DEC-367). Desconto é dinheiro, e o desconto continua do Jean (os limites fixos); os revisores do
+  -- #209 mostraram que nenhuma regra de texto separa com segurança "no setup" de "no setup e em outra coisa". A
+  -- condição sem coisa ("30 dias grátis") segue passando.
+  RETURN ml.objeto_da_condicao(p_frase) IS NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.condicao_na_mesma_coisa(text, text, text) IS 'A mensagem diz a coisa da condição do Jean ("no setup") perto do trecho da condição; sem coisa na frase dele, vale (DEC-367).';
+COMMENT ON FUNCTION ml.condicao_na_mesma_coisa(text, text, text) IS 'A condição do Jean presa a uma coisa ("50% off no setup") nunca sai sozinha: segura para o "pode" dele; sem coisa na frase dele, vale (DEC-367).';
 REVOKE ALL ON FUNCTION ml.condicao_na_mesma_coisa(text, text, text) FROM PUBLIC;
 
 -- ---------------------------------------------------------------------------------------------------------------

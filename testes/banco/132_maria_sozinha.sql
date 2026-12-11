@@ -98,14 +98,14 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('isento da implantacao por 7 dias', 'o teste grátis é de 7 dias'), 'o isento com 7 dias';
   ASSERT NOT ml.condicao_autorizada('consigo 10% de desconto', 'Desconto não. Pode liberar 10 dias grátis.'), 'a frase que nega';
   ASSERT NOT ml.condicao_autorizada('30% de desconto', '10% de desconto no anual e 30 dias grátis'), 'o número de outra condição';
-  ASSERT ml.condicao_autorizada('fica com 10% de desconto no anual', '10% de desconto no anual e 30 dias grátis'), 'o desconto do Jean não passou';
+  ASSERT NOT ml.condicao_autorizada('fica com 10% de desconto no anual', '10% de desconto no anual e 30 dias grátis'), 'segura para o pode (DEC-367): o desconto do Jean não passou';
   ASSERT ml.condicao_autorizada('faco por 249 pra voce', 'Pode fazer por 249 pra ele.'), 'o "faço por" do Jean não passou';
   -- A mesma unidade (a terceira revisão): os dias não autorizam a porcentagem, e "sem desconto" nega a frase.
   ASSERT NOT ml.condicao_autorizada('30% de desconto', 'Libera 30 dias grátis e desconto na implantação'), 'os dias viraram porcentagem';
   ASSERT NOT ml.condicao_autorizada('10% de desconto', 'Libera 10 dias grátis com desconto na implantação'), 'os dias com desconto';
   ASSERT NOT ml.condicao_autorizada('desconto de 30% no plano', 'Pode dar desconto e 30 dias grátis'), 'a palavra antes dos dias';
   ASSERT NOT ml.condicao_autorizada('consigo 10% de desconto', 'Sem desconto so 10 dias gratis'), 'o sem desconto';
-  ASSERT ml.condicao_autorizada('desconto de 10% no anual', 'Pode dar desconto de 10% no anual.'), 'o desconto do Jean com a palavra antes';
+  ASSERT NOT ml.condicao_autorizada('desconto de 10% no anual', 'Pode dar desconto de 10% no anual.'), 'segura para o pode (DEC-367): o desconto do Jean com a palavra antes';
   -- O preço que o Jean disse sem o "R$" vale como preço; os dias e a porcentagem dele, não.
   ASSERT ml.numeros_no_sentido('Pode fazer por 249 pra ele, por 30 dias, por 300 dias, fica 15% e fica 1.297,90', 'preco') = ARRAY[249, 1297.90]::numeric[],
     'o preço sem R$: ' || ml.numeros_no_sentido('Pode fazer por 249 pra ele, por 30 dias, por 300 dias, fica 15% e fica 1.297,90', 'preco')::text;
