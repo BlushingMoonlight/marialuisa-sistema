@@ -202,4 +202,11 @@ caso('o 17: o "libera" da pergunta diz o alcance (só essa pessoa, ou pra todos 
   assert.match(contar({ ok: true, escalada_id: 4, tipo: 'pergunta', orientacao: 'para todos os planos tem lembrete' }), /só para essa pessoa\. Pode\?$/);
   assert.match(contar({ ok: true, escalada_id: 4, tipo: 'lgpd', orientacao: 'pra todos' }), /dados pessoais\) e respondo com o que você disse\. Pode\?$/);
 });
+caso('o 30: a pergunta do chat do suporte diz suporte e que nada foi dito à clínica (DEC-400)', () => {
+  const a = aviso('pergunta_ao_jean', JSON.stringify({ escalada: 13, marca: 'RXSync', nome: 'Ana', final: '0000', frase: 'como troco o horário?', suporte: true }));
+  assert.equal(a.assunto, 'Maria Luísa, Uma dúvida de suporte que eu não sei');
+  assert.match(a.texto, /pediu suporte pelo chat do site e perguntou "como troco o horário\?"\./);
+  assert.match(a.texto, /eu ainda não respondi nada/); assert.doesNotMatch(a.texto, /ia confirmar|[Ll]ead/);
+  assert.match(a.texto, /libera a escalada 13, e a resposta/);
+});
 console.log(`Os avisos de negócio: ${n} casos certos.`);

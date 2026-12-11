@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (375)
+## Decisões (376)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-399 | O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes | sql/188; sql/182 |
+| DEC-400 | No chat do suporte, o que ela não sabe vai ao Jean antes de qualquer resposta | sql/183; trava 114; workflow 21; workflow 30; workflow 73 |
+| DEC-399 | O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes (mudou em parte: DEC-400) | sql/188; sql/182 |
 | DEC-398 | Sai o valor `ok_do_jean` das ordens; a revisão do agente fica com o orquestrador | sql/181; trava 29 |
 | DEC-397 | O único papel da Maria nas indicações é o lembrete no check-in do 30º dia | — |
 | DEC-396 | O que a Maria fez com cada lead volta à Central da RXSync | sql/180; workflow 48; workflow 96 |
@@ -53,7 +54,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-351 | O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só | sql/140; trava 109 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
 | DEC-347 | O aviso de IA sai inteiro: a primeira mensagem não cita a IA | sql/135; workflow 30 |
-| DEC-346 | O lead do site sem trava, e o Jean sem trava | sql/134 |
+| DEC-346 | O lead do site sem trava, e o Jean sem trava (mudou em parte: DEC-400) | sql/134 |
 | DEC-345 | A Maria responde sozinha, pelo roteiro testado e pelo conhecimento | sql/133; trava 103 |
 | DEC-344 | A Maria responde no ritmo de quem digita, sem esperar minutos | — |
 | DEC-343 | O teto da IA sobe para R$ 40 por dia e R$ 600 por mês | — |
@@ -385,7 +386,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (113)
+## Travas (114)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -502,3 +503,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 111 | O aviso de um contato conta quem é a pessoa antes da novidade, só com fatos do banco e só da marca do contato: nunca texto de conversa além da frase já (…) | n8n, banco |
 | 112 | A reunião pelos horários livres do Jean: ela só oferece os 2 primeiros livres que o servidor calcula, nunca mostra a agenda nem o que ocupa o Jean; sem o (…) | banco, n8n |
 | 113 | O que a Maria fez com o lead volta à RXSync só com o estado e a hora, nunca com a conversa: o `lead.atualizado` leva só a versão, o id do evento, o tipo, a (…) | banco, n8n |
+| 114 | No chat do suporte, nada à clínica sobre o que ela não sabe: com o "precisa do Jean" na vez do chat do suporte, nada entra na fila, a pergunta ao Jean nasce na (…) | banco, n8n |

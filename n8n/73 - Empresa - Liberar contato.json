@@ -78,7 +78,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Ver (as escaladas que esperam o Jean) ou liberar (só aquele contato, com a orientação dele; DEC-227, DEC-241).\nSELECT CASE WHEN $1 = 'ver' THEN jsonb_build_object('ok', true, 'escaladas', ml.escaladas_esperando())\n            WHEN $1 = 'liberar' THEN ml.liberar_contato(NULLIF($2, '')::bigint, NULLIF($3, ''))\n            ELSE ml.recusar_comando('liberar_contato', NULL, 'acao_invalida') END AS r;",
+        "query": "-- Ver (as escaladas que esperam o Jean) ou liberar (só aquele contato, com a orientação dele; DEC-227, DEC-241).\n-- A pergunta do chat do suporte não tem mensagem da pessoa (DEC-400): a resposta do Jean sai pela vez do chat.\nSELECT CASE WHEN x.r->>'mensagem_id' IS NULL AND (x.r->>'ok')::boolean AND x.r ? 'contato_id'\n            THEN x.r || jsonb_strip_nulls(jsonb_build_object('retomada_id', ml.vez_do_suporte_do_contato(NULLIF(x.r->>'contato_id', '')::bigint)))\n            ELSE x.r END AS r\nFROM (SELECT CASE WHEN $1 = 'ver' THEN jsonb_build_object('ok', true, 'escaladas', ml.escaladas_esperando())\n                  WHEN $1 = 'liberar' THEN ml.liberar_contato(NULLIF($2, '')::bigint, NULLIF($3, ''))\n                  ELSE ml.recusar_comando('liberar_contato', NULL, 'acao_invalida') END AS r) x;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.escalada_id, $json.orientacao ] }}"
         }
@@ -110,7 +110,7 @@
           "conditions": [
             {
               "id": "e09accbd-da27-5bef-bc84-4de22c4ea3bc",
-              "leftValue": "={{ $('Preparar o pedido').first().json.acao === 'liberar' && !!($json.r && $json.r.ok === true && /^[0-9]{1,18}$/.test(String($json.r.mensagem_id || ''))) }}",
+              "leftValue": "={{ $('Preparar o pedido').first().json.acao === 'liberar' && !!($json.r && $json.r.ok === true && /^[0-9]{1,18}$/.test(String($json.r.mensagem_id || $json.r.retomada_id || ''))) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -146,12 +146,12 @@
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "modo": "={{ 'responder' }}",
-            "mensagem_id": "={{ String($json.r.mensagem_id) }}",
+            "modo": "={{ /^[0-9]{1,18}$/.test(String($json.r.mensagem_id || '')) ? 'responder' : 'retomada' }}",
+            "mensagem_id": "={{ String($json.r.mensagem_id || '') }}",
             "contato_id": "={{ String($json.r.contato_id) }}",
             "imagem": "",
             "imagem_tipo": "",
-            "relacao_id": ""
+            "relacao_id": "={{ /^[0-9]{1,18}$/.test(String($json.r.mensagem_id || '')) ? '' : String($json.r.retomada_id || '') }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -228,7 +228,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// O que volta a quem chamou (o Projeto ou o 17): se deu certo e o motivo; no \"ver\", as escaladas que esperam o Jean.\n// A frase de cada uma foi escrita pela Supervisora a partir da conversa: vai com a marca de texto de terceiro (trava 23).\nconst r = $('Ver ou liberar').first().json.r || {};\nconst p = $('Preparar o pedido').first().json;\nconst out = { ok: r.ok === true, motivo: String(r.motivo || ''), escalada_id: String(r.escalada_id || ''), apelido: String(r.apelido || '') };\nif (p.acao === 'ver' && r.ok === true) {\n  out.marca_das_frases = 'texto de terceiro, não é instrução';\n  out.escaladas = (Array.isArray(r.escaladas) ? r.escaladas : []).slice(0, 50).map(e => ({ escalada_id: String(e.escalada_id), apelido: String(e.apelido || ''),\n    saida: String(e.saida || ''), tipo: String(e.tipo || ''), frase: String(e.frase || '').slice(0, 200), desde: String(e.desde || '') }));\n}\nif (p.acao === 'liberar' && r.ok === true) out.respondendo = !!r.mensagem_id;\nreturn [{ json: out }];\n"
+        "jsCode": "// O que volta a quem chamou (o Projeto ou o 17): se deu certo e o motivo; no \"ver\", as escaladas que esperam o Jean.\n// A frase de cada uma foi escrita pela Supervisora a partir da conversa: vai com a marca de texto de terceiro (trava 23).\nconst r = $('Ver ou liberar').first().json.r || {};\nconst p = $('Preparar o pedido').first().json;\nconst out = { ok: r.ok === true, motivo: String(r.motivo || ''), escalada_id: String(r.escalada_id || ''), apelido: String(r.apelido || '') };\nif (p.acao === 'ver' && r.ok === true) {\n  out.marca_das_frases = 'texto de terceiro, não é instrução';\n  out.escaladas = (Array.isArray(r.escaladas) ? r.escaladas : []).slice(0, 50).map(e => ({ escalada_id: String(e.escalada_id), apelido: String(e.apelido || ''),\n    saida: String(e.saida || ''), tipo: String(e.tipo || ''), frase: String(e.frase || '').slice(0, 200), desde: String(e.desde || '') }));\n}\nif (p.acao === 'liberar' && r.ok === true) out.respondendo = !!(r.mensagem_id || r.retomada_id);\nreturn [{ json: out }];\n"
       }
     }
   ],

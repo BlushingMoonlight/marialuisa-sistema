@@ -4,8 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-400**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-401**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-400 — No chat do suporte, o que ela não sabe vai ao Jean antes de qualquer resposta
+
+11/12/2026. Decisão do Jean (11/12/2026, 15h16), trazida pelo orquestrador depois do revisor do #227. No `sql/183`, no
+workflow 21, no workflow 30 e no workflow 73; trava 114.
+
+- No chat do "Fale com o suporte" (DEC-399), quando a Maria não sabe a resposta pelo conhecimento, ela não diz nada à
+  clínica sobre não saber: nem "vou passar à equipe", nem "não faz", nem "vou confirmar". A regra do 21 que manda dizer
+  com clareza o que o produto não faz (DEC-346) deixa de valer no suporte, na vez do chat e na conversa que segue: a
+  resposta fica vazia e o estado é `precisa_do_jean`.
+- A pergunta ao Jean nasce na hora, já na primeira resposta, pelo mecanismo de sempre (DEC-259): a escalada
+  "perguntar", o aviso com o "libera a escalada N, e a resposta". Na vez do chat não há mensagem da pessoa (a dúvida
+  veio do chat do site), e por isso a `ml.perguntar_do_suporte` abre a pergunta com a dúvida como a frase da pessoa; a
+  `ml.gravar_retomada` não põe nada na fila e a vez não volta sozinha (a volta da DEC-287 gastaria a IA à toa). O
+  "Gravar o retorno" do 21 leva o aviso ao "Avisar o Jean?".
+- Quando o Jean responde, ela responde à clínica como quem sabe, uma vez: sem mensagem da pessoa, o 73 chama o 21 no
+  modo "retomada" com a vez do chat (`ml.vez_do_suporte_do_contato`), e a resposta do Jean chega pela
+  `ml.supervisao`, sem mudança; se a pessoa escreveu depois, o 73 responde à mensagem dela, como sempre. A vez
+  respondida vale até o prazo do chat, não só as 2 horas da vez comum.
+- Na conversa que segue, a `ml.conhecimento_da_conversa` leva a marca `suporte`, e o "precisa do Jean" com a resposta
+  vazia já vira a pergunta ao Jean (`ml.aviso_de_negocio`, com o `geral.avisos_de_negocio` ligado).
+- O aviso diz "suporte", não "lead novo": a pergunta sai como "Uma dúvida de suporte que eu não sei", dizendo que nada
+  foi dito à clínica; o aviso da chegada do chat sai como "Suporte da RXSync" (a entrada `suporte` na fila do aviso,
+  `ml.leads_novos`, montada no 30 desta Maria; o RXSync não monta aviso nenhum).
+- Muda em parte a DEC-399 (o último item: a espera curta na primeira resposta saiu) e a DEC-346 (só no chat do suporte).
+- Teste em `testes/banco/183_suporte_pergunta_ao_jean.sql` e nos `testes/n8n/chat_rxsync.mjs`, `avisos_de_negocio.mjs`,
+  `lead_novo.mjs` e `supervisora.mjs`.
 
 ## DEC-399 — O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes
 
@@ -22,7 +49,8 @@ paralelo de 10 e 11/12/2026 acabaram).
   trava 82. Um chat comum mais novo da mesma pessoa volta ao manual de vendas.
 - O que ela não sabe: na conversa que segue, o "precisa do Jean" já vira a pergunta ao Jean (`ml.aviso_de_negocio`,
   DEC-259). Na primeira resposta (a vez do chat), o caminho é o de hoje do chat: a espera curta, e o Jean já tem a
-  dúvida pelo aviso do chat (DEC-272).
+  dúvida pelo aviso do chat (DEC-272). Este item mudou pela DEC-400: o que ela não sabe vai ao Jean já na primeira resposta, e nada é
+  dito à clínica.
 - Teste em `testes/banco/182_chat_do_suporte.sql`.
 
 ## DEC-398 — Sai o valor `ok_do_jean` das ordens; a revisão do agente fica com o orquestrador

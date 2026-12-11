@@ -439,8 +439,12 @@ flowchart TD
 **O chat do suporte (DEC-399):** o "Fale com o suporte" da página de teste da clínica cliente abre o mesmo chat (o
 `?suporte=1`), e o RXSync manda o `chat.iniciado` com a `origem.canal` `suporte`. É uma clínica cliente pedindo suporte:
 o mesmo caminho acima, no papel 2, mas a vez do chat e a conversa que segue usam o manual de clientes, não o de vendas
-(nada do jeito de venda). O que ela não sabe pelo conhecimento vai ao Jean: na conversa, pela pergunta ao Jean de
-sempre; na primeira resposta, pela espera curta, com a dúvida já no aviso do chat.
+(nada do jeito de venda). O que ela não sabe pelo conhecimento vai ao Jean antes de qualquer resposta (DEC-400): ela
+não diz nada à clínica sobre não saber (nem "não faz", nem "vou confirmar", nem "passo à equipe"), a pergunta ao Jean
+nasce na hora, já na primeira resposta (sem mensagem da pessoa, com a dúvida do chat), e, quando o Jean responde
+("libera a escalada N, e a resposta"), ela responde à clínica como quem sabe, pela vez do chat ou pela última mensagem
+da pessoa. Os avisos dizem "suporte": a chegada ("Suporte da RXSync") e a pergunta ("Uma dúvida de suporte que eu não
+sei").
 
 Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou: o `chat.iniciado` vale como
 pedido da pessoa, com a hora gravada (a `chamada_em` da resposta), e a trava 2 tem essa exceção (DEC-284). Do lado da
