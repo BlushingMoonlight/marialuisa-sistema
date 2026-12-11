@@ -133,21 +133,29 @@ RETURNS boolean
 LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE v_obj text := ml.objeto_da_condicao(p_frase); v_dela text;
+DECLARE v_obj text := ml.objeto_da_condicao(p_frase); w text; v_any boolean := false;
 BEGIN
   IF v_obj IS NULL THEN RETURN true; END IF;
-  -- Conservador (revisor do #209): com a condição do Jean presa a uma coisa, a mensagem que fala de outra coisa que se
-  -- cobra (a mensalidade, o plano, a assinatura) fica retida, mesmo com a dele por perto; o Jean solta com o "pode".
-  IF p_texto ~ '\m(mensalidades?|mensal|mensais|planos?|assinaturas?)\M'
-     AND NOT (p_frase ~ '\m(mensalidades?|mensal|mensais|planos?|assinaturas?)\M') THEN
+  -- Conservador (revisor do #209): com a condição do Jean presa a uma coisa (o setup), a mensagem que fala também de
+  -- outra coisa que se cobra (a mensalidade, o plano, a assinatura, o ano, o mês) fica retida, mesmo com a dele por
+  -- perto, a não ser que a coisa da condição dele seja essa; o Jean solta com o "pode".
+  IF EXISTS (SELECT 1 FROM regexp_matches(p_texto, '\m(mensalidades?|mensal|mensais|planos?|assinaturas?|anual|anuidades?|ano|anos|parcelas?|mes|meses)\M', 'g') AS c
+             WHERE NOT c[1] ~ ('^' || v_obj || '$')) THEN
     RETURN false;
   END IF;
-  -- A coisa que a própria mensagem liga ao desconto ("50% de desconto na mensalidade"): se ela diz uma, precisa ser a
-  -- mesma do Jean, mesmo com a dele por perto ("na mensalidade e no setup", "na mensalidade, o setup fica cheio").
-  v_dela := ml.objeto_da_condicao(substring(p_texto FROM p_trecho || '.*$'));
-  IF v_dela IS NOT NULL THEN RETURN v_dela = v_obj; END IF;
-  RETURN p_texto ~ (p_trecho || '( [a-z0-9%$,.]+){0,6} ' || v_obj || '\M')
-      OR p_texto ~ ('\m' || v_obj || '[,.]?( [a-z0-9%$,.]+){0,6} ' || p_trecho);
+  -- Cada vez que o trecho aparece, a coisa logo depois dele (pulando "pra você", "no", "na"...) precisa ser a do Jean;
+  -- sem coisa depois, a dele aparece antes, até 6 palavras.
+  FOR w IN SELECT COALESCE(btrim(x[1]), '') FROM regexp_matches(p_texto,
+      p_trecho || '(?: (?:pra|para|voce|voces|vc|no|na|nos|nas|em|o|a|os|as|do|da|dos|das|sobre|so|somente|apenas|sua|seu|suas|seus))*( [a-z]+)?',
+      'g') AS x LOOP
+    v_any := true;
+    IF w = '' THEN
+      IF NOT p_texto ~ ('\m' || v_obj || '[,.]?( [a-z0-9%$,.]+){0,6} ' || p_trecho) THEN RETURN false; END IF;
+    ELSIF NOT w ~ ('^' || v_obj || '$') THEN
+      RETURN false;
+    END IF;
+  END LOOP;
+  RETURN v_any;
 END
 $fn$;
 COMMENT ON FUNCTION ml.condicao_na_mesma_coisa(text, text, text) IS 'A mensagem diz a coisa da condição do Jean ("no setup") perto do trecho da condição; sem coisa na frase dele, vale (DEC-367).';
