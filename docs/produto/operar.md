@@ -50,7 +50,7 @@ Fontes: `manuais/projeto_detalhe.md` seção 16, trava 29, DEC-097, DEC-170.
 
 ## 3. Os comandos que você pode mandar
 
-A lista é fechada (ADR 0009, `docs/contexto.md` seção 2). Exemplos de WhatsApp, todos inventados:
+A lista é fechada (ADR 0009, `docs/contexto.md` seção 2). As frases abaixo são só exemplos inventados: a Maria entende do jeito do Jean, não precisa ser igual.
 
 | Comando | Exemplo | Pede "pode" |
 | --- | --- | --- |
@@ -85,9 +85,9 @@ Fonte: `docs/fluxo/negocios.md` seção 1.3, DEC-256, DEC-259, trava 87.
 point". Mande "painel" para ver o estado real de agora. Cada função nova nasce desligada, e o n8n confere o touch point
 antes de cada envio. Ligar nunca manda mensagem sozinho.
 
-O estado abaixo é o que os documentos registram. O que vale é o "painel".
+O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado real é o que a Maria mostra no Projeto ("Ler estado", ou "painel").
 
-| Nome | O que liga | Estado nos documentos | Para ligar |
+| Nome | O que liga | Estado pelo registro de 11/12 | Para ligar |
 | --- | --- | --- | --- |
 | `geral.parar_tudo` | o "parar tudo" | pelo comando próprio | "para tudo" |
 | `geral.lead_novo` | aviso de cada lead novo | sempre ligado, não desliga (DEC-272) | não precisa |
@@ -138,8 +138,7 @@ técnico" (trava 83). Quem lê é o orquestrador. Você só olha se perguntar. F
 dia e o vigia entram aqui.
 
 **Alarmes por e-mail, nunca no WhatsApp** (DEC-300): o número dela caiu, voltou ou foi trocado; o teto de verba;
-o freio pelo número caído. Número caído: nada sai até ele voltar. Reconecte o QR na instância dela, e o resto o
-orquestrador cuida. Teto de verba: veja a seção 6.
+o freio pelo número caído. Número caído: nada sai até ele voltar. O passo a passo da reconexão está na seção 3.9 de `docs/fluxo/negocios.md`. Teto de verba: veja a seção 6.
 
 ## 6. O teto de gasto da IA
 
@@ -148,7 +147,7 @@ Fonte: DEC-343, trava 62, DEC-225, DEC-239.
 - **R$ 600 por mês e R$ 40 por dia**, somando a Anthropic e a OpenAI, com a transcrição do áudio.
 - O n8n corta sozinho ao chegar no teto. A conta da OpenAI tem o limite dela como segunda trava.
 - Mudar a verba: "muda a verba do mês para R$ 400", com o "pode". O teto fixo só muda por PR.
-- O gasto do dia aparece no painel de TV e na "Ler estado". O aviso de que bateu o teto vai por e-mail.
+- O gasto de cada dia do mês aparece no painel de TV (`docs/fluxo/painel.md`, seção 3) e na "Ler estado". O aviso de que bateu o teto vai por e-mail.
 
 ## 7. O que é sempre seu
 
@@ -172,7 +171,7 @@ Fonte: DEC-002, DEC-131, DEC-270, DEC-384.
 | você quer que um número nunca seja respondido | "inclui o número da Gráfica Exemplo na lista, rótulo cobrança" | trava 28, DEC-060 |
 | parar só os retornos de uma pessoa | "para os retornos do Paulo" (atualizar o CRM; ela ainda responde se ele escrever) | DEC-385 |
 | apagar a pedido (LGPD) | "esquece o Paulo". Em dois passos: ela mostra o que será apagado (o `ver`) e só apaga com o seu sim forte. Não tem volta | DEC-142, DEC-170 |
-| o número dela caiu | reconectar o QR na instância dela; trocar o número só com "liga geral.trocar_numero" | DEC-307 |
+| o número dela caiu | o passo a passo está na seção 3.9 de `docs/fluxo/negocios.md` | DEC-307 |
 
 Dúvida sobre o que ela fez: pergunte "e o Paulo?" e ela lê a conversa. Ela só diz o que está registrado.
 
@@ -181,8 +180,7 @@ Dúvida sobre o que ela fez: pergunte "e o Paulo?" e ela lê a conversa. Ela só
 - **O Projeto "Maria Luísa" no app do Claude:** a conversa com ela, a "Ler estado" e a "Ler CRM". Diga "como estão as
   coisas?" e ela responde do banco, nunca de memória. Para uma regra, ela lê o detalhe (`manuais/projeto_detalhe.md`)
   pela "Ler o manual".
-- **O painel de TV:** só mostra totais, sem nada para tocar (trava 70). O endereço é o GitHub Pages do
-  `marialuisa-painel`. Liga com "liga geral.painel"; o código de entrada chega no seu WhatsApp (DEC-219, trava 94; o
+- **O painel de TV:** só mostra totais, sem nada para tocar (trava 70). É o site do `marialuisa-painel`. Liga com "liga geral.painel"; o código de entrada chega no seu WhatsApp (DEC-219, trava 94; o
   passo a passo em `docs/fluxo/painel.md`, seção 7).
 - **O GitHub:** `marialuisa-sistema` tem os PRs (o orquestrador faz o Merge), as Issues "Fase N, índice" e o registro
   técnico. A lista do que você faz à mão é a saas-standards#2. Para achar uma regra: `docs/indice.md`; o resumo da
