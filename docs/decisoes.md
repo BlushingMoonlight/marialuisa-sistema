@@ -4,8 +4,22 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-401**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-402**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-401 — Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem
+
+11/12/2026. Decisão do Jean (11/12/2026, 17h07). No `manuais/negocio_avx.md`, seção "Os materiais" (DEC-199).
+
+- A Maria manda os PDFs da AVX pela biblioteca de material (DEC-199), guardados pelo Jean, com uma legenda cada: "AVX,
+  material para arquitetos", "AVX, material para a sua casa", "AVX, ficha técnica" e "AVX, material do CamLift para
+  instaladores".
+- O manual diz qual cabe a quem, pela legenda: o arquiteto, o designer de interiores e o escritório de projeto recebem
+  o "para arquitetos"; quem quer automatizar a própria casa, o "para a sua casa"; quem está na obra e pergunta o que
+  deixar previsto, a "ficha técnica"; o instalador de câmera e alarme, ou quem pergunta da câmera de teto retrátil, o
+  do CamLift.
+- Valem as regras de sempre: nunca na primeira mensagem, um por vez, só depois do interesse. Material que não está na
+  lista, ela não promete mandar.
 
 ## DEC-400 — No chat do suporte, o que ela não sabe vai ao Jean antes de qualquer resposta
 
