@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (353)
+## Decisões (354)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-378 | No aviso, a empresa do CRM só com a relação no negócio do contato | sql/163; trava 111 |
 | DEC-377 | O lote do dia diz o máximo de retornos de hoje | sql/162 |
 | DEC-376 | O aviso da resposta sem dobra na secretária, e o índice por data | sql/161 |
 | DEC-375 | Os avisos ao Jean como uma pessoa contando | sql/160; trava 111; workflow 30 |
