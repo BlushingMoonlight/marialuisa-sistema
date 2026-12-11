@@ -702,6 +702,10 @@ export async function casos(c) {
   // O Jean só recebe o aviso do lead: nenhuma pergunta, nenhum "pode".
   await caso('lead do site até o link do teste grátis, sem nenhuma mensagem do Jean', async k => {
     m.ajustar('2027-01-07T13:00:00Z');   // quinta, 10h
+    // O que os casos anteriores deixaram para o 61 (os fins dos retornos, com o aviso ao Jean) sai antes do caso.
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(5);
+    k.wa = falsos.enviados.whatsapp.length; k.ia = falsos.enviados.ia.length; k.falhas = m.falhas.length;
     const SITE = num('5548984', '550099');
     const LINK = 'https://rxsync.com.br/contratar.html';
     const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
