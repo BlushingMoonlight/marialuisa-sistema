@@ -34,7 +34,11 @@ trava 111. **Muda o texto da DEC-272, da DEC-316 e da DEC-353** (o que o aviso d
   site na semana passada", "que tem reunião marcada com você", "que já é cliente"); só então a novidade ("voltou e
   começou o cadastro no site agora, desta vez com outro número"), o que ela vai fazer e o que o Jean decide.
 - O contexto vem só de fatos do banco (`ml.contexto_do_aviso`): as datas das mensagens, a etapa e a empresa do CRM e a
-  troca do número (a coluna `numero_trocado_em`, marcada por um gatilho). Nunca texto de conversa nem o número inteiro;
+  troca do número (a coluna `numero_trocado_em`, marcada por um gatilho). **Só da marca do contato** (trava 82): a
+  etapa vem só da relação do negócio dele (`ml.tipos_crm.negocio`), e o "desde" só de datas daquela marca (as
+  mensagens do contato, a relação do negócio e os eventos do site dela); a cliente da AVX não aparece como cliente num
+  aviso da RXSync. O "antes" conta da hora do evento do aviso (na retomada, a do evento do site que a abriu): o cadastro
+  parado, avisado 2 horas depois, não chama de "voltou" quem chegou na mesma visita. Nunca texto de conversa nem o número inteiro;
   a frase da pessoa continua só onde já era permitida, entre aspas e limpa. Sem achar um contato só, o aviso sai sem o
   contexto, como antes; com o banco fora, também.
 - Saem as fórmulas de sistema: "(como a pessoa escreveu)", "(texto da pessoa)", "(nome do contato, texto de

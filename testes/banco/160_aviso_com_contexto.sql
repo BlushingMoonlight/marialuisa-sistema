@@ -54,7 +54,8 @@ BEGIN
   ASSERT ml.contexto_do_aviso('lead_novo', '', jsonb_build_object('marca', 'Outra', 'nome', 'Lorena', 'final', '7162')::text) IS NULL, 'achou sem a marca';
   ASSERT ml.contexto_do_aviso('lead', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162')::text) IS NULL, 'achou sem a missão';
   -- O CRM vence a conversa: a reunião marcada.
-  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, aberta) SELECT p, t.chave, 'reuniao_marcada', true FROM ml.tipos_crm t WHERE t.funil LIMIT 1;
+  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, aberta, criada_em) VALUES (p, 'venda_rxsync', 'reuniao_marcada', true, now() - interval '3 days')
+  ON CONFLICT (pessoa_id, tipo) DO UPDATE SET etapa = 'reuniao_marcada', aberta = true, criada_em = now() - interval '3 days';
   ASSERT ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162')::text)->>'ultima' = 'reuniao_marcada',
          'a etapa do CRM';
   -- A pessoa nova: não é conhecida.
@@ -66,7 +67,8 @@ BEGIN
   UPDATE ml.contatos SET nome = 'Novata Inventada', numero = '1134560' || '7161' WHERE id = k2;
   ASSERT ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Outra', 'final', '7162')::text) IS NULL, 'achou pelo final sem o nome';
   -- Quem não veio do site (a indicação do Jean) e só tem a ficha antiga: "que eu já conhecia", nunca "passou pelo site".
-  UPDATE ml.pessoas SET criada_em = now() - interval '5 days' WHERE numero_hmac = h2;
+  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, criada_em) SELECT pe.id, 'venda_rxsync', 'lead', now() - interval '5 days' FROM ml.pessoas pe WHERE pe.numero_hmac = h2
+  ON CONFLICT (pessoa_id, tipo) DO UPDATE SET etapa = 'lead', criada_em = now() - interval '5 days';
   r := ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Novata', 'final', '7161')::text);
   ASSERT r->>'ultima' = 'conhecida', 'quem não veio do site: ' || r::text;
   -- O evento de fora da lista, o detalhe que não é JSON e o esquecido: nada.
@@ -75,6 +77,32 @@ BEGIN
   ASSERT ml.contexto_do_aviso('contato_respondeu', '', jsonb_build_object('contato', k1)::text) IS NULL, 'o esquecido';
   UPDATE ml.contatos SET esquecido_em = NULL WHERE id = k1;
   ASSERT ml.quando_foi(now()) = 'hoje' AND ml.quando_foi(now() - interval '1 day') = 'ontem' AND ml.quando_foi(now() - interval '40 days') = 'há 5 semanas', 'o quando';
+
+  -- A outra marca não entra (trava 82): a pessoa é cliente da AVX, e o aviso da RXSync não diz isso nem conta a data de lá.
+  UPDATE ml.relacoes SET criada_em = now() - interval '1 minute', etapa = 'lead' WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k2);
+  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, aberta, criada_em) SELECT pessoa_id, 'venda_avx', 'ganho', true, now() - interval '60 days'
+  FROM ml.contatos WHERE id = k2;
+  r := ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Novata', 'final', '7161')::text);
+  ASSERT NOT (r->>'conhecida')::boolean AND NOT r ? 'ultima' AND NOT r ? 'desde', 'a relação da AVX entrou no aviso da RXSync: ' || r::text;
+  UPDATE ml.relacoes SET etapa = 'reuniao_marcada', criada_em = now() - interval '60 days' WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k2) AND tipo = 'venda_avx';
+  r := ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Novata', 'final', '7161')::text);
+  ASSERT r::text NOT LIKE '%reuniao%' AND NOT (r->>'conhecida')::boolean, 'a reunião da AVX entrou no aviso da RXSync: ' || r::text;
+  DELETE FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k2) AND tipo = 'venda_avx';
+
+  -- O cadastro parado, avisado 2 horas depois: quem chegou na mesma visita não "voltou" (o antes conta da hora do evento).
+  UPDATE ml.relacoes SET criada_em = now() - interval '2 hours' WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k2);
+  INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, telefone_hmac, estado, recebido_em)
+  VALUES ('rxsync', gen_random_uuid(), 'ficha.iniciada', h2, h2, 'trabalhado', now() - interval '2 hours' - interval '1 minute');
+  INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, estado, avisada_em)
+  VALUES (k2, 'rxsync', 'ficha.iniciada', now() - interval '2 hours', now(), 'ativa', now());
+  r := ml.contexto_do_aviso('retomada', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Novata', 'final', '7161', 'gatilho', 'ficha.iniciada')::text);
+  ASSERT r IS NOT NULL AND NOT (r->>'conhecida')::boolean, 'o cadastro parado chamou de conhecida quem chegou na mesma visita: ' || COALESCE(r::text, 'nada');
+  -- A mesma pessoa, com uma visita de 3 dias antes na RXSync: aí sim, conhecida.
+  INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, telefone_hmac, estado, recebido_em)
+  VALUES ('rxsync', gen_random_uuid(), 'formulario.enviado', h2, h2, 'trabalhado', now() - interval '3 days');
+  r := ml.contexto_do_aviso('retomada', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Novata', 'final', '7161', 'gatilho', 'ficha.iniciada')::text);
+  ASSERT (r->>'conhecida')::boolean AND r->>'desde' = 'há 3 dias', 'a visita de antes: ' || r::text;
+  DELETE FROM ml.retomadas WHERE contato_id = k2;
 
   -- 2. O contato da secretária não avisa a resposta (ele já avisa pelo recado): a mesma resposta, noutra missão, avisa.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)

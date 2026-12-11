@@ -61,7 +61,8 @@ REVOKE ALL ON FUNCTION ml.quando_foi(timestamptz, timestamptz) FROM PUBLIC;
 
 -- O contexto do aviso. O contato: o "contato" do detalhe (o aviso da resposta), o da escalada (a pergunta e a resposta
 -- retida), senão o da marca com o mesmo final de número e o mesmo primeiro nome (o lead novo, a retomada, o lead, o
--- "quer fechar" e o "precisa de você"), com a prova de que é ele; mais de um, ou faltando algo, nenhum (não chuta). O que conta
+-- "quer fechar" e o "precisa de você"), com a prova de que é ele; mais de um, ou faltando algo, nenhum (não chuta).
+-- Tudo o que conta como antes é da marca do contato (trava 82): a relação de outro negócio nunca entra. O que conta
 -- como antes: o que aconteceu até 15 minutos atrás (a novidade do aviso não é o passado dela).
 CREATE OR REPLACE FUNCTION ml.contexto_do_aviso(p_evento text, p_missao text, p_detalhe text)
 RETURNS jsonb
@@ -70,7 +71,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
   d jsonb; k ml.contatos; v_id bigint; v_marca text; v_final text; v_nome text; v_ids bigint[];
-  v_corte timestamptz := now() - interval '15 minutes';
+  v_evento timestamptz := now(); v_corte timestamptz;
   v_primeira timestamptz; v_entrada timestamptz; v_saida timestamptz; v_etapa text; v_empresa text; v_ultima text;
 BEGIN
   IF COALESCE(p_evento, '') NOT IN ('lead_novo', 'retomada', 'contato_respondeu', 'lead', 'quer_fechar', 'precisa_do_jean',
@@ -107,17 +108,34 @@ BEGIN
   END IF;
   SELECT * INTO k FROM ml.contatos WHERE id = v_id AND apagado_em IS NULL AND esquecido_em IS NULL;
   IF NOT FOUND THEN RETURN NULL; END IF;
-  -- O que aconteceu antes: as mensagens do contato e a ficha dele no CRM.
+  -- A hora do evento do aviso: o "antes" conta a partir dela (o cadastro parado avisa 2 horas depois, e quem chegou na
+  -- mesma visita não "voltou"). Na retomada, a hora do evento do site que a abriu; no lead novo, o primeiro evento do
+  -- site daquele número na última hora; nos outros, agora.
+  IF p_evento = 'retomada' THEN
+    v_evento := COALESCE((SELECT rt.evento_em FROM ml.retomadas rt WHERE rt.contato_id = k.id AND rt.avisada_em > now() - interval '15 minutes'
+                          ORDER BY rt.avisada_em DESC LIMIT 1), now());
+  ELSIF p_evento = 'lead_novo' THEN
+    v_evento := COALESCE((SELECT min(ev.recebido_em) FROM ml.api_eventos ev WHERE ev.telefone_hmac = k.numero_hmac AND ev.marca = k.marca
+                          AND ev.recebido_em > now() - interval '1 hour'), now());
+  END IF;
+  v_corte := v_evento - interval '15 minutes';
+  -- O que aconteceu antes, só na marca do contato (trava 82): as mensagens do contato (que é de uma marca só), a
+  -- relação do CRM do negócio dele e os eventos do site dele naquela marca.
   SELECT max(m.criada_em) FILTER (WHERE m.direcao = 'entrada'),
          max(m.criada_em) FILTER (WHERE m.direcao = 'saida' AND m.estado = 'enviada'),
          min(m.criada_em)
   INTO v_entrada, v_saida, v_primeira
   FROM ml.mensagens m WHERE m.contato_id = k.id AND m.criada_em < v_corte;
-  SELECT r.etapa INTO v_etapa FROM ml.relacoes r WHERE r.pessoa_id = k.pessoa_id
+  SELECT r.etapa INTO v_etapa FROM ml.relacoes r JOIN ml.tipos_crm t ON t.chave = r.tipo AND t.negocio = k.marca
+  WHERE r.pessoa_id = k.pessoa_id AND r.criada_em < v_corte
   ORDER BY r.aberta DESC, r.atualizada_em DESC LIMIT 1;
-  SELECT left(ml.frase_limpa(e.nome, 60), 60), least(v_primeira, p.criada_em) INTO v_empresa, v_primeira
-  FROM ml.pessoas p LEFT JOIN ml.empresas e ON e.id = p.empresa_id WHERE p.id = k.pessoa_id;
-  v_primeira := COALESCE(v_primeira, (SELECT min(m.criada_em) FROM ml.mensagens m WHERE m.contato_id = k.id AND m.criada_em < v_corte));
+  v_primeira := least(v_primeira,
+    (SELECT min(r.criada_em) FROM ml.relacoes r JOIN ml.tipos_crm t ON t.chave = r.tipo AND t.negocio = k.marca
+     WHERE r.pessoa_id = k.pessoa_id AND r.criada_em < v_corte),
+    (SELECT min(ev.recebido_em) FROM ml.api_eventos ev WHERE ev.telefone_hmac = k.numero_hmac AND ev.marca = k.marca
+     AND ev.recebido_em < v_corte));
+  SELECT left(ml.frase_limpa(e.nome, 60), 60) INTO v_empresa
+  FROM ml.pessoas p JOIN ml.empresas e ON e.id = p.empresa_id WHERE p.id = k.pessoa_id;
   v_ultima := CASE
     WHEN v_etapa = 'ganho' THEN 'cliente'
     WHEN v_etapa = 'reuniao_marcada' THEN 'reuniao_marcada'
@@ -127,10 +145,10 @@ BEGIN
     WHEN v_primeira IS NOT NULL AND k.origem = 'site' THEN 'site'
     WHEN v_primeira IS NOT NULL THEN 'conhecida' END;
   RETURN jsonb_strip_nulls(jsonb_build_object(
-    -- Conhecida: alguma coisa dela aconteceu há mais de 2 horas.
-    'conhecida', COALESCE(v_primeira < now() - interval '2 hours', false),
-    'desde', CASE WHEN v_primeira < now() - interval '2 hours' THEN ml.quando_foi(v_primeira) END,
-    'ultima', CASE WHEN v_primeira < now() - interval '2 hours' THEN v_ultima END,
+    -- Conhecida: alguma coisa dela, na marca, aconteceu mais de 2 horas antes do evento.
+    'conhecida', COALESCE(v_primeira < v_evento - interval '2 hours', false),
+    'desde', CASE WHEN v_primeira < v_evento - interval '2 hours' THEN ml.quando_foi(v_primeira) END,
+    'ultima', CASE WHEN v_primeira < v_evento - interval '2 hours' THEN v_ultima END,
     'quando', CASE v_ultima WHEN 'conversou' THEN ml.quando_foi(v_entrada) WHEN 'sem_resposta' THEN ml.quando_foi(v_saida) END,
     'empresa', NULLIF(v_empresa, ''),
     'outro_numero', CASE WHEN k.numero_trocado_em > now() - interval '1 day' THEN true END));
