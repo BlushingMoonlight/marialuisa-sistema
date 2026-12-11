@@ -24,6 +24,8 @@ só pela API dela, com uma chave por negócio.
   (DEC-023, DEC-029).
 - **Fechar, o valor final e o pagamento são sempre do Jean** (DEC-002).
 
+O dia a dia do Jean (ordens, "pode", touch points, avisos, o que fazer quando algo dá errado) está em [operar.md](operar.md).
+
 ## Os papéis, em ordem
 
 Ela tem todas as missões (DEC-090):
