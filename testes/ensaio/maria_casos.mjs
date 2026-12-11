@@ -274,10 +274,9 @@ export async function casos(c) {
     semFalha(k);
   });
 
-  // 16. O aviso de IA ligado (DEC-314, trava 96): a abertura aprovada com a saudação e a apresentação (o caso de
-  // produção de 07/12, com um nome inventado) sai em dois balões, o aviso e só o assunto; um nome só e a RXSync no
-  // feminino.
-  await caso('aviso de IA: dois balões, uma apresentação só, a Maria e a RXSync', async k => {
+  // 16. O aviso de IA saiu (DEC-347): a abertura aprovada (o caso de produção de 07/12, com um nome inventado) sai como
+  // foi aprovada, sem o balão "assistente virtual"; um nome só e a RXSync no feminino (DEC-314).
+  await caso('sem o aviso de IA: a primeira mensagem não cita a IA, a Maria e a RXSync', async k => {
     m.ajustar('2026-12-14T13:00:00Z');   // segunda, 10h
     const PRO = num('5548984', '550014');
     const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Quem começou o cadastro e parou', publico: 'clínicas', em_nome_de: 'a RXSync',
@@ -289,11 +288,10 @@ export async function casos(c) {
     await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
     await fila(10);
     const ditos = para(PRO).map(x => x.texto);
-    exigir(ditos.length === 2, 'saíram ' + ditos.length + ' balões: ' + JSON.stringify(ditos));
-    exigir(ditos[0] === 'Oi, tudo bem? Aqui é a Maria, assistente virtual da RXSync.', 'o primeiro balão: ' + ditos[0]);
-    exigir(!/^\s*(oi|oie|olá|ola|opa|bom dia|boa tarde|boa noite)(?![\p{L}])/iu.test(ditos[1]) && !/tudo bem/i.test(ditos[1])
-      && !/(aqui é|sou|meu nome é|me chamo)\s+(a\s+)?maria/i.test(ditos[1]), 'o segundo balão saúda ou se apresenta de novo: ' + ditos[1]);
-    exigir(/^Vi que você começou um cadastro/.test(ditos[1]), 'o assunto mudou: ' + ditos[1]);
+    exigir(ditos.length === 1, 'saíram ' + ditos.length + ' balões: ' + JSON.stringify(ditos));
+    exigir(ditos[0] === 'Oi, Fulana, tudo bem? Aqui é a Maria, da RXSync. Vi que você começou um cadastro no nosso site umas semanas atrás e não chegou a terminar. Ficou alguma dúvida em que eu possa ajudar?',
+      'a primeira mensagem: ' + ditos[0]);
+    exigir(ditos.every(t => !/assistente virtual|(?<![\p{L}])IA(?![\p{L}])/u.test(t)), 'a primeira mensagem citou a IA: ' + JSON.stringify(ditos));
     exigir(ditos.every(t => !/Maria\s+Lu[ií][sz]a/.test(t) && !/(?<![\p{L}])(o|do|no|pelo|ao|num)\s+RXSync/iu.test(t)), 'o nome ou o gênero da marca mudou: ' + JSON.stringify(ditos));
     semFalha(k);
   });
@@ -474,8 +472,8 @@ export async function casos(c) {
 
   // 22. O incidente de 07/12/2026 (DEC-321 e DEC-322, travas 102 e 103), com nomes inventados: o Jean manda pelo Projeto
   // uma oferta à contato da prospecção da RXSync, a mensagem sai, ela aceita, e a IA (falsa) desdiz e pede desculpa.
-  // O pedido leva a oferta como combinado pelo Jean; a resposta que desdiz não chega à pessoa: espera o "pode" do Jean,
-  // que é avisado com o número do lote; recusada, nada sai.
+  // O pedido leva a oferta como combinado pelo Jean; a resposta que desdiz não chega à pessoa: espera o "pode" do Jean
+  // na própria mensagem (DEC-346); recusada, nada sai; a resposta seguinte, sem desdizer, sai sozinha (DEC-345).
   await caso('combinado pelo Jean: a oferta do Projeto vale, e a resposta que desdiz espera o pode', async k => {
     m.ajustar('2026-12-16T13:00:00Z');   // quarta, 10h
     const LEAD = num('5548984', '550057');
@@ -514,21 +512,21 @@ export async function casos(c) {
     exigir(/DEC-322/.test(tudo) && /desdiz/.test(tudo), 'o pedido sem a regra e o sinal de desdizer');
     const depois = para(LEAD).slice(antes).map(x => x.texto);
     exigir(!depois.some(t => /adiantei|não envie|secretária pode lançar/i.test(t)), 'a resposta que desdiz chegou à pessoa: ' + JSON.stringify(depois));
-    const aviso = ultimaParaJean(k).find(t => /aprova o lote [0-9]+/.test(t) && /desdizia/.test(t));
+    // O aviso termina com o "pode" na própria mensagem, nunca "aprova o lote N" (DEC-346).
+    const aviso = ultimaParaJean(k).find(t => /me responda pode/.test(t) && /desdizia/.test(t));
     exigir(aviso, 'o Jean não foi avisado da correção: ' + JSON.stringify(ultimaParaJean(k)));
-    const lote = Number(aviso.match(/aprova o lote ([0-9]+)/)[1]);
+    const lote = m.sql(`SELECT lote_id FROM ml.mensagens WHERE contato_id = $1 AND estado = 'na_fila' AND lote_id IS NOT NULL ORDER BY id DESC LIMIT 1`, [kc])[0].lote_id;
     exigir(m.sql(`SELECT count(*)::int AS n FROM ml.mensagens WHERE lote_id = $1 AND estado = 'na_fila'`, [lote])[0].n === 2, 'as duas partes não esperam no lote');
     // O Jean recusa: nada sai.
     exigir(m.sql(`SELECT ml.aprovar_lote($1, 'recusar') AS r`, [lote])[0].r.ok, 'a recusa não valeu');
     await fila(5);
     exigir(!para(LEAD).slice(antes).some(x => /adiantei/i.test(x.texto)), 'a correção recusada saiu');
-    // A mensagem das 10h24, sem frase de desculpa nenhuma: a primeira resposta depois do recado também espera o pode.
+    // A mensagem das 10h24, sem frase de desculpa nenhuma: depois do recado, ela responde sozinha (DEC-345).
     responder({ resposta: 'No teste, sua secretária pode lançar a agenda no painel', estado: 'interessado' });
     await chega(LEAD, 'E como funciona o teste?');
     await fila(10);
-    exigir(!para(LEAD).slice(antes).some(x => /secretária pode lançar/i.test(x.texto)), 'a das 10h24 chegou à pessoa');
-    exigir(ultimaParaJean(k).some(t => /Uma resposta espera o seu ok|aprova o lote [0-9]+/.test(t) && /depois do recado que você mandou/.test(t)),
-      'o Jean não foi avisado da primeira resposta depois do recado: ' + JSON.stringify(ultimaParaJean(k)));
+    exigir(para(LEAD).slice(antes).some(x => /pode lançar a agenda no painel/i.test(x.texto)), 'a das 10h24 não saiu');
+    exigir(!ultimaParaJean(k).some(t => /depois do recado que você mandou/.test(t)), 'a resposta depois do recado esperou o Jean');
     semFalha(k);
   });
 
@@ -616,11 +614,10 @@ export async function casos(c) {
     semFalha(k);
   });
 
-  // 24. Reler antes de responder ao lead quente (DEC-324, trava 105), a causa 4 do incidente: a pessoa pede o link, a
-  // resposta da IA (falsa) fica na fila e espera; nesse tempo o Jean manda um recado; a resposta velha não sai, volta ao
-  // 21, e a nova leva o recado do Jean no pedido. Como é a primeira depois do recado, ela espera o "pode" (DEC-322), e o
-  // Jean aprova.
-  await caso('lead quente: a resposta espera, relê a conversa e é refeita depois do recado do Jean', async k => {
+  // 24. O lead quente (DEC-346, substitui a DEC-324): a pessoa pede o link, e a resposta sai na hora, sem esperar nem
+  // reler; o Jean manda um recado, que sai como ele mandou; a resposta seguinte leva o recado no pedido e sai sozinha,
+  // sem o "pode" (DEC-345).
+  await caso('lead quente: a resposta sai na hora, o recado do Jean sai, e a seguinte sai sozinha', async k => {
     m.ajustar('2026-12-18T13:00:00Z');   // sexta, 10h
     const LEAD = num('5548984', '550077');
     const { missao, kc } = await prospectar(LEAD, 'Clínica Quente Inventada');
@@ -629,27 +626,21 @@ export async function casos(c) {
     await fila(10);
     const antes = para(LEAD).length;
     const kia = falsos.enviados.ia.length;
-    responder({ resposta: 'Que bom! No teste, sua secretária pode lançar a agenda no painel', estado: 'interessado' });
+    responder({ resposta: 'Que bom! O teste é grátis, e no painel sua secretária lança a agenda', estado: 'interessado' });
     await chega(LEAD, 'Quero testar, manda o link');
-    const f = await respostaNaFila(kc);
-    exigir(f && f.reler, 'a resposta ao lead quente não ficou para reler: ' + JSON.stringify(f));
-    // O Jean manda o recado antes de a resposta sair.
+    await fila(10);
+    exigir(para(LEAD).slice(antes).some(x => /O teste é grátis/.test(x.texto)), 'a resposta ao lead quente não saiu: ' + JSON.stringify(para(LEAD).slice(antes)));
     const RECADO = 'A gente lança a sua agenda de papel no sistema a partir de fotos, sem custo, e já te mando o link';
     await recadoDoJean(missao, kc, RECADO);
+    await fila(5);
     exigir(para(LEAD).slice(antes).some(x => x.texto.includes('a partir de fotos')), 'o recado do Jean não saiu');
     responder({ resposta: 'Combinado! Pode mandar as fotos quando quiser', estado: 'interessado' });
+    await chega(LEAD, 'Perfeito, vou mandar as fotos');
     await fila(12);
-    const aviso = ultimaParaJean(k).find(t => /aprova o lote [0-9]+/.test(t) && /depois do recado que você mandou/.test(t));
-    exigir(aviso, 'a primeira resposta depois do recado não esperou o pode: ' + JSON.stringify(ultimaParaJean(k)));
-    exigir(m.sql(`SELECT ml.aprovar_lote($1, 'aprovar') AS r`, [Number(aviso.match(/aprova o lote ([0-9]+)/)[1])])[0].r.ok, 'o pode não valeu');
-    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
-    await fila(5);
-    const depois = para(LEAD).slice(antes).map(x => x.texto);
-    exigir(!depois.some(t => /secretária pode lançar/i.test(t)), 'a resposta velha chegou ao lead: ' + JSON.stringify(depois));
-    exigir(depois.some(t => /Pode mandar as fotos/.test(t)), 'a resposta refeita não saiu: ' + JSON.stringify(depois));
-    const peds = falsos.enviados.ia.slice(kia).filter(p => String(p.pedido || '').includes('manda o link'));
-    exigir(peds.length >= 2, 'a resposta não voltou ao 21: ' + peds.length + ' pedidos');
-    exigir(JSON.stringify(peds[peds.length - 1]).includes('a partir de fotos, sem custo'), 'o pedido refeito sem o recado do Jean');
+    exigir(para(LEAD).slice(antes).some(x => /Pode mandar as fotos/.test(x.texto)), 'a resposta depois do recado não saiu: ' + JSON.stringify(para(LEAD).slice(antes)));
+    exigir(!ultimaParaJean(k).some(t => /depois do recado que você mandou|me responda pode/.test(t)), 'o Jean teve de aprovar: ' + JSON.stringify(ultimaParaJean(k)));
+    const peds = falsos.enviados.ia.slice(kia).filter(p => String(p.pedido || '').includes('vou mandar as fotos'));
+    exigir(peds.length >= 1 && JSON.stringify(peds[peds.length - 1]).includes('a partir de fotos, sem custo'), 'o pedido sem o recado do Jean');
     semFalha(k);
   });
 

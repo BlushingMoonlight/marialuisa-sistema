@@ -99,7 +99,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | saiu (DEC-331): desligado e fora do ar; o "bora trabalhar" recusa a frente da AVX (`avx_so_site`) |
-| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção, em dois balões e com uma apresentação só (DEC-314), com a medição da taxa de resposta | o da RXSync ligado pelo Jean, o da AVX construído e desligado até a comparação no resumo da semana (DEC-273, DEC-306) |
+| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção | saiu (DEC-347): desligado e não construído; a primeira mensagem não cita a IA, e a medição e a comparação saíram |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
 | `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync construído e desligado (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele, e liga pelo comando, com o "pode" (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX saiu (DEC-331), e o ramo dele saiu do 94 (DEC-337) |
@@ -822,7 +822,7 @@ desligado: o Jean liga quando precisar trocar.
 | Resumo | Quando | O que tem |
 | --- | --- | --- |
 | Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
-| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou; com o aviso de IA ligado há 14 dias, a taxa de resposta com e sem ele e, na RXSync, com a queda de até 20%, a sugestão de ligar o da AVX (DEC-306) |
+| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou |
 
 Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
 31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como
@@ -1227,6 +1227,10 @@ flowchart TD
 - **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude). A releitura
   não pede nada a ele.
 
+**Desde a DEC-346** a resposta ao lead quente não espera mais 3 minutos nem é relida: quando a pessoa escreve depois
+de um balão dela, o resto sai da fila e a resposta seguinte já lê o que ela disse (seção 3.20). Segurar e soltar a
+conversa continuam; soltar também pelo `soltar_conversa` do 12, sem mexer na missão.
+
 ### 3.19 Quem só pediu a resposta e pede para ser chamado depois (DEC-327)
 
 Quem chega pelo chat do site sem a caixa fica só para responder (DEC-312, trava 95). Se, na conversa, a própria pessoa
@@ -1266,6 +1270,41 @@ flowchart TD
 - **Quem não é só para responder** segue como antes: o "agora não" com a data (DEC-189) e a cadência de sempre.
 - **Mensagens do Jean:** nenhuma.
 
+### 3.20 O lead do site sem trava, e o Jean sem trava (DEC-346)
+
+Decisão do Jean de 10/12/2026: a Maria trabalha sozinha, pelo roteiro testado e pelo conhecimento, e o que o Jean manda
+ela faz. Ficam só os limites que protegem o terceiro (quem saiu, a lista "não responder", nunca negar ser IA).
+
+```mermaid
+flowchart TD
+    A["O site manda a entrada<br/>(formulário, mini teste, cadastro parado)"] --> B["O lead entra no CRM, quente,<br/>e a vez começa (DEC-350)"]
+    B --> C["Um aviso só ao Jean:<br/>o do lead novo, com a vez"]
+    B --> E["O 21 escreve a primeira, pelo que a pessoa fez,<br/>sem o 'vou confirmar'"]
+    E --> F["A fila manda, em balões"]
+    F --> G{"A pessoa escreve no meio?"}
+    G -->|sim| H["O resto sai da fila;<br/>o 21 responde na hora e leva o que ficou"]
+    G -->|não| I["Os balões seguem"]
+    H --> J{"A conferência segura algo?"}
+    J -->|não| K["Sai, sem nada do Jean<br/>(o link do teste grátis, quando ela topa)"]
+    J -->|sim| L["Aviso ao Jean: para quem, o motivo e o texto,<br/>com o 'me responda pode'"]
+    L --> M["O 'pode' (ordem soltar_mensagem)<br/>ou o comando 12 solta: sai como está"]
+```
+
+| Passo | Entra | Sai | Lê | Grava |
+|---|---|---|---|---|
+| Abrir e avisar | a entrada do site | a vez, na hora, e um aviso ao Jean | a DEC-350 e a DEC-351 (`sql/140`), sem mudança aqui | o CRM e a vez |
+| Primeira | a vez (o 93) | o texto do 21 no modo "retomada", sem a apresentação fixa | o que a pessoa fez, o conhecimento | a mensagem na fila (`ml.gravar_retomada`) |
+| Balões | a entrada no meio dos balões | o resto descartado (`respondeu_a_primeira`) | a hora em que o balão anterior saiu | o estado da parte (`ml.parte_pode_sair`, `ml.tirar_respostas_na_fila`) |
+| Retida | a conferência da fila (o 22) | o aviso com o motivo e o "pode" | o motivo e o texto | a ordem `soltar_mensagem` do último aviso, por 2 horas (`ml.aviso_da_retida`, `ml.esperar_o_pode`) |
+| Soltar | o "pode" (o 17) ou o 12 | a mensagem de volta à fila | a mensagem retida | `liberada_pelo_jean`; sai sem a conferência de venda (`ml.soltar_mensagem`) |
+
+- **O que não se solta pelo "pode":** a mensagem em que ela diria ser uma pessoa, o emoji, a apresentação em dobro,
+  o envio incerto ou que falhou (poderia sair duas vezes) e a conversa segurada (esta volta pelo `soltar_conversa` do
+  12, sem pausar a missão); o aviso diz "essa não sai assim".
+- **Nada em dobro:** a resposta nova tira a antiga e a correção que esperava; o material que ela prometeu e o recado do
+  Jean saem inteiros.
+- **Mensagens do Jean:** nenhuma para o lead chegar ao link do teste; quando algo é segurado, 1 (o "pode").
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |
@@ -1274,8 +1313,9 @@ flowchart TD
 | Responder à pergunta que ela não sabe | 2 ("libera a escalada N, e a resposta", e o "pode"; DEC-259) |
 | Responder à mensagem retida | 2 ("libera a escalada N, e o que dizer", e o "pode"); para deixar, nenhuma |
 | Desfazer a última resposta oficial | 2 ("desfaz a última" citando o aviso, e o "pode") |
-| Deixar sair a correção que ela segurou | 1 ("aprova o lote N"); para não sair, "recusa" ou nada (DEC-322) |
-| Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" e a aprovação (DEC-323) |
+| Deixar sair a correção que ela segurou | 1 (o "pode" no próprio aviso, DEC-346); para não sair, nada (DEC-322) |
+| Deixar sair uma mensagem retida | 1 (o "pode" no próprio aviso) ou o `soltar_mensagem` do 12 (DEC-346) |
+| Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" ou o `soltar_conversa` do 12, com a aprovação (DEC-323, DEC-346) |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
 | Ver como está tudo | 1 ("painel") |
 

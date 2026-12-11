@@ -54,7 +54,7 @@ caso('sem nada que conferir, passa igual; sem sobrar nada, não manda nada', () 
 });
 caso('as regras: responder antes de perguntar, o preço primeiro, o que falta do briefing, uma pergunta por vez', () => {
   const pedido = no('Montar o pedido').parameters.jsCode;
-  assert.match(pedido, /Se a pessoa perguntou alguma coisa, responda isso antes de perguntar\. Se não souber/);
+  assert.match(pedido, /Se a pessoa perguntou alguma coisa, responda isso antes de perguntar\. Responda direto o que o conhecimento, o briefing e o manual dizem, sem "vou confirmar"; o que o produto não faz, diga com clareza que não faz \(DEC-346\)/);
   assert.match(pedido, /Uma pergunta por mensagem, no máximo duas curtas \(DEC-174\)\. A ordem: primeiro o preço do que foi pedido/);
   assert.match(pedido, /Antes de dar o contato como completo, passe por tudo o que o briefing pede/);
   assert.match(pedido, /"obrigada pelo retorno" e "fico no aguardo" no máximo uma vez na conversa/);

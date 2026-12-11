@@ -1,7 +1,7 @@
 -- Teste: segurar a conversa na hora e reler antes de responder ao lead quente (sql/120, DEC-323 e DEC-324, travas 104
 -- e 105). O resto do incidente de 07/12/2026: o Projeto segura a fila de um contato sem esperar a aprovação, com uma
 -- marca própria (segurada_em) que só o "retomar" do comando 12 limpa; a pausa aprovada da missão também segura; a
--- resposta ao lead quente espera e volta ao 21 se a conversa andou depois da mensagem que ela responde. Dados inventados.
+-- resposta ao lead quente não espera mais (DEC-346). Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -136,47 +136,12 @@ BEGIN
   UPDATE ml.mensagens SET criada_em = now() - interval '5 minutes' WHERE contato_id = k4 AND direcao = 'entrada';
   ASSERT ml.lead_quente(k4), 'a resposta ao recado do Jean não é lead quente';
 
-  -- 8. A resposta ao lead quente espera 3 minutos e fica para reler, com a mensagem que ela responde; a do contato
-  -- comum, não. A fila não manda a que ainda vai ser relida.
+  -- 8. A resposta ao lead quente não espera mais (DEC-346, substitui a espera de 3 minutos da DEC-324): nada fica para
+  -- reler, e a ml.reler_quentes não tem o que fazer.
   v := ml.enfileirar_resposta(k3, E'Claro, segue o link\n\nQualquer dúvida me chama', 'texto');
   n := ml.esperar_o_lead_quente(k3, e::text);
-  ASSERT n = 2 AND (SELECT bool_and(reler AND reler_desde = e AND sai_depois_de >= now() + interval '3 minutes') FROM ml.mensagens WHERE id = v OR parte_de = v), 'não esperou: ' || n;
-  v2 := ml.enfileirar_resposta(k2, 'Uma resposta comum', 'texto');
-  ASSERT ml.esperar_o_lead_quente(k2, '') = 0, 'o contato comum esperou';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.reler_quentes()), 'releu antes da hora';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, '{}') f WHERE f.mensagem_id = v), 'a fila mandou antes da hora';
-  -- Mesmo com a hora vencida, a fila não manda a que ainda vai ser relida (só a ml.reler_quentes solta).
-  UPDATE ml.mensagens SET sai_depois_de = now() - interval '1 second', criada_em = now() - interval '4 minutes' WHERE id = v OR parte_de = v;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, '{}') f WHERE f.mensagem_id = v), 'a fila mandou a resposta que ainda ia ser relida';
-  -- Na hora, sem nada novo: segue para a fila.
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.reler_quentes()), 'a releitura sem nada novo voltou ao 21';
-  ASSERT (SELECT bool_and(NOT reler AND estado = 'na_fila') FROM ml.mensagens WHERE id = v OR parte_de = v), 'a releitura sem nada novo tirou a resposta';
-  -- Com um recado do Jean depois dela: sai da fila, inteira, e volta ao 21 com a última mensagem do contato.
-  UPDATE ml.mensagens SET reler = true WHERE id = v OR parte_de = v;
-  INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (rx, 'recado', true, now()) RETURNING id INTO l;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado) VALUES (k3, h3, l, 'saida', 'O teste sai sem custo', 'texto', 'na_fila');
-  ASSERT EXISTS (SELECT 1 FROM ml.reler_quentes() x WHERE x.mensagem_id = v AND x.acao = 'reescrever' AND x.entrada_id = e AND x.contato_id = k3), 'o recado do Jean não fez reler';
-  ASSERT (SELECT bool_and(estado = 'descartada' AND motivo = 'conversa_andou') FROM ml.mensagens WHERE id = v OR parte_de = v), 'a resposta velha ficou na fila';
-  -- A resposta nova, já com o recado no pedido, não volta ao 21 de novo pelo mesmo recado.
-  v := ml.enfileirar_resposta(k3, 'Isso, o teste sai sem custo', 'texto');
-  PERFORM ml.esperar_o_lead_quente(k3, e::text);
-  UPDATE ml.mensagens SET sai_depois_de = now() - interval '1 second' WHERE id = v;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.reler_quentes()), 'o mesmo recado fez reler sem fim';
-  ASSERT (SELECT estado = 'na_fila' AND NOT reler FROM ml.mensagens WHERE id = v), 'a resposta nova saiu da fila';
-  UPDATE ml.mensagens SET estado = 'descartada' WHERE id = v;
-  -- A mensagem do contato que chegou enquanto a IA escrevia (antes da resposta entrar na fila, depois da que ela
-  -- responde) também faz reler: a comparação é com a mensagem respondida, não com a resposta.
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k3, h3, 'entrada', 'Ah, e funciona no celular?', 'texto', 'recebida') RETURNING id INTO e2;
-  v := ml.enfileirar_resposta(k3, 'Segue o link', 'texto');
-  PERFORM ml.esperar_o_lead_quente(k3, e::text);
-  UPDATE ml.mensagens SET sai_depois_de = now() - interval '1 second' WHERE id = v;
-  ASSERT EXISTS (SELECT 1 FROM ml.reler_quentes() x WHERE x.mensagem_id = v AND x.acao = 'reescrever' AND x.entrada_id = e2), 'a mensagem que chegou enquanto a IA escrevia não fez reler';
-  -- Com mensagem nova do contato depois da resposta: também.
-  v := ml.enfileirar_resposta(k3, 'Funciona, sim', 'texto');
-  PERFORM ml.esperar_o_lead_quente(k3, e2::text);
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k3, h3, 'entrada', 'E no tablet?', 'texto', 'recebida') RETURNING id INTO e;
-  UPDATE ml.mensagens SET sai_depois_de = now() - interval '1 second' WHERE id = v;
-  ASSERT EXISTS (SELECT 1 FROM ml.reler_quentes() x WHERE x.mensagem_id = v AND x.acao = 'reescrever' AND x.entrada_id = e), 'a mensagem nova não fez reler';
+  ASSERT n = 0 AND (SELECT bool_and(NOT reler) FROM ml.mensagens WHERE id = v OR parte_de = v), 'o lead quente ainda esperou: ' || n;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.reler_quentes()), 'releu sem nada para reler';
 END
 $t$;
 ROLLBACK;

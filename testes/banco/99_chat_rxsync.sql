@@ -2,7 +2,7 @@
 -- construído e desligado; desligado, nada abre (só o lead novo vai ao Jean); ligado, a vez do chat abre já, sem aviso
 -- ao Jean, e para a outra vez aberta da pessoa; sai uma vez só, pela ml.chats_a_fazer, fora da janela (a
 -- ml.liberar_envio libera a resposta, que não é iniciativa e leva a hora do pedido); a dúvida vai ao 21 e sai do
--- detalhe no fim; o atraso; a apresentação com a espera curta (ou a fixa) quando ela não sabe; a de 2 argumentos; a
+-- detalhe no fim; o atraso; o texto dela quando depende da equipe, sem a apresentação fixa (DEC-346); a de 2 argumentos; a
 -- resposta velha só sai da fila; o chat velho e o de outra marca não abrem; a mensagem comum espera a janela; o
 -- bloqueio, o "parar tudo", o touch point desligado, a lista do não, as pausas, a entrada e a fila seguram. A janela da missão é uma que nunca é agora (os dias da
 -- semana menos o de hoje), sem depender da hora do dia. Dados inventados.
@@ -125,7 +125,7 @@ BEGIN
   SELECT * INTO f FROM ml.fila_para_enviar(10, ARRAY['', '']) q WHERE q.mensagem_id = v;
   ASSERT f.acao = 'enviar', 'a fila não mandou a resposta ao chat: ' || COALESCE(f.acao, '(nada)');
 
-  -- 5. O atraso: o chat que chega 30 minutos depois da pergunta; e, quando ela não sabe, a apresentação com a espera curta.
+  -- 5. O atraso: o chat que chega 30 minutos depois da pergunta; e, quando depende da equipe, o texto dela (DEC-346).
   r := ml.api_receber_evento(chave_rx, ev || jsonb_build_object('evento_id', '5c7e1c2a-9d1f-4c55-8c1e-000000000994', 'ocorrido_em', ha_30_min,
          'ref_externa', 'CHAT-994', 'pessoa', jsonb_build_object('nome', 'Terceira Inventada', 'telefone', tel3),
          'dados', jsonb_build_object('duvida', 'Funciona com o meu sistema de agenda?')), 400, h3);
@@ -136,8 +136,9 @@ BEGIN
   ASSERT (ml.contexto_da_retomada(ch3)->'retomada'->>'atrasado')::boolean, 'o atraso não veio';
   r := ml.gravar_retomada(ch3, 'Vou ver com a equipe.', 'precisa_do_jean');
   v3 := (r->>'na_fila')::bigint;
-  ASSERT (SELECT texto LIKE apres || '%' AND lower(rtrim(substr(texto, length(apres) + 1), '.')) = ANY (esperas) AND chamada_em IS NOT NULL
-          FROM ml.mensagens WHERE id = v3), 'sem a apresentação com a espera curta: ' || COALESCE((SELECT texto FROM ml.mensagens WHERE id = v3), '(nada)');
+  -- Ela responde sozinha (DEC-346): sai o texto dela, sem a apresentação fixa do "vou confirmar".
+  ASSERT (SELECT texto = 'Vou ver com a equipe.' AND chamada_em IS NOT NULL
+          FROM ml.mensagens WHERE id = v3), 'a apresentação fixa voltou: ' || COALESCE((SELECT texto FROM ml.mensagens WHERE id = v3), '(nada)');
   -- Passadas 24 horas da pergunta, a resposta que não saiu só sai da fila (sem voltar ao 21).
   UPDATE ml.mensagens SET chamada_em = now() - interval '25 hours', sai_depois_de = NULL WHERE id = v3;
   FOR f IN SELECT * FROM ml.fila_para_enviar(10, ARRAY['', '']) LOOP
@@ -165,8 +166,8 @@ BEGIN
   PERFORM ml.chats_a_fazer(5);
   ASSERT (SELECT estado = 'fim' FROM ml.retomadas WHERE id = ch6) AND (SELECT estado = 'fim' FROM ml.retomadas WHERE id = ch7), 'o sexto e o sétimo não saíram';
   r := ml.gravar_retomada(ch6, 'Não sei.', 'precisa_do_jean');
-  ASSERT (SELECT texto = apres || 'Vou confirmar isso e já te falo.' AND chamada_em IS NOT NULL FROM ml.mensagens WHERE id = (r->>'na_fila')::bigint),
-         'sem a apresentação com a espera fixa: ' || r::text;
+  ASSERT (SELECT texto = 'Não sei.' AND chamada_em IS NOT NULL FROM ml.mensagens WHERE id = (r->>'na_fila')::bigint),
+         'a apresentação fixa voltou (DEC-346): ' || r::text;
   r := ml.gravar_retomada(ch7, 'Sim, o lembrete sai no dia anterior.');
   ASSERT (SELECT texto = 'Sim, o lembrete sai no dia anterior.' AND chamada_em IS NOT NULL AND iniciativa IS NULL FROM ml.mensagens
           WHERE id = (r->>'na_fila')::bigint), 'a gravação de 2 argumentos no chat: ' || r::text;
