@@ -158,8 +158,10 @@ flowchart TD
   leads de parar. Só as mensagens a frio contam; as respostas a quem escreveu e o recado do Jean saem na hora
   (DEC-093, DEC-097).
 - Sai uma mensagem a frio de cada prospecção por rodada do envio (de 20 em 20 segundos, DEC-344). O que dá o ritmo é o
-  intervalo: o Projeto sempre pergunta o intervalo ao Jean, e ele vale os minutos que o Jean deu; a mensagem que ele
-  segura é conferida de novo a cada rodada (DEC-229).
+  intervalo: o Projeto sempre pergunta o intervalo ao Jean, e ele vale os minutos que o Jean deu, de 1 a 1440 (o 0 é
+  recusado, e a missão sem o intervalo, ou que guardou o 0, segura 1 minuto: nunca mais de uma a frio por minuto,
+  DEC-355); a mensagem que ele segura é conferida de novo a cada rodada (DEC-229). A que está saindo conta no
+  intervalo e no limite do dia por 5 minutos, para a abertura numa rodada lenta não deixar outra passar (DEC-355).
 - Na prospecção não há lembrete (o segundo toque a frio): se o Jean quiser, é uma rodada nova, que nunca vai a quem
   disse não (DEC-104).
 - **A abertura em balões** (DEC-271, no lugar da abertura inteira da DEC-234): cada linha não vazia da primeira

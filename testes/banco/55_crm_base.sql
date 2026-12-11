@@ -67,7 +67,7 @@ BEGIN
   -- A prospecção do negócio exemplo: o tipo nasce sozinho; a etapa nasce no interessado e só anda para a frente.
   b := jsonb_build_object('papel','prospeccao','negocio','Exemplo','objetivo','Prospecção de arquitetos','publico','arquitetos',
          'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
-         'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 5, "intervalo_min": 0}'::jsonb);
+         'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 5, "intervalo_min": 1}'::jsonb);
   r := ml.comando_criar_missao(b, jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Estúdio 2','numero','11 3456-' || '0912','numero_hmac',h2,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
          jsonb_build_object('tipo','empresa','nome','Estúdio 3','numero','11 3456-' || '0913','numero_hmac',h3,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),

@@ -13,7 +13,7 @@ DECLARE
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, retornos_pausados = false WHERE id;
   mp := ml.missao_permanente('rxsync');
-  UPDATE ml.missoes SET janela = todo_dia, ritmo_prospeccao = '{"intervalo_min": 0, "por_dia": 40}'::jsonb WHERE id = mp;
+  UPDATE ml.missoes SET janela = todo_dia, ritmo_prospeccao = '{"intervalo_min": 1, "por_dia": 40}'::jsonb WHERE id = mp;
   v_dia := (now() AT TIME ZONE 'America/Sao_Paulo')::date + 1;
 
   -- A frase da pessoa.

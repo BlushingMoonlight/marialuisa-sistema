@@ -27,7 +27,7 @@ BEGIN
   -- O briefing: retornos só 0, 1 ou 2.
   b := jsonb_build_object('papel','prospeccao','negocio','exemplo','objetivo','Prospecção de teste','publico','arquitetos',
          'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
-         'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 50, "intervalo_min": 0}'::jsonb);
+         'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 50, "intervalo_min": 1}'::jsonb);
   r := ml.comando_criar_missao(b || '{"retornos": 3}', jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Estúdio R1','numero','11 3456-' || '0931','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
        'Oi, abertura de teste.');
@@ -71,11 +71,11 @@ BEGIN
   ASSERT NOT ml.e_resposta(f) AND NOT ml.sai_na_hora(f), 'o retorno virou resposta';
   ASSERT (ml.liberar_envio(f)->>'liberar')::boolean, 'o retorno não foi liberado: ' || ml.liberar_envio(f)::text;
   -- O ritmo vale (o por dia), mas o "parar em" do ritmo só para as aberturas (DEC-184).
-  UPDATE ml.missoes SET ritmo_prospeccao = jsonb_build_object('por_dia', 50, 'intervalo_min', 0, 'parar_em', to_char(now() - interval '2 days', 'YYYY-MM-DD')) WHERE id = m;
+  UPDATE ml.missoes SET ritmo_prospeccao = jsonb_build_object('por_dia', 50, 'intervalo_min', 1, 'parar_em', to_char(now() - interval '2 days', 'YYYY-MM-DD')) WHERE id = m;
   ASSERT (ml.liberar_envio(f)->>'liberar')::boolean, 'o parar em segurou o retorno';
-  UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 3, "intervalo_min": 0}' WHERE id = m;
+  UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 3, "intervalo_min": 1}' WHERE id = m;
   ASSERT ml.liberar_envio(f)->>'motivo' = 'limite_do_dia', 'o por dia não segurou o retorno: ' || ml.liberar_envio(f)::text;
-  UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 50, "intervalo_min": 0}' WHERE id = m;
+  UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 50, "intervalo_min": 1}' WHERE id = m;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel), 'o retorno saiu duas vezes';
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = f;
   SELECT * INTO x FROM ml.relacoes WHERE id = rel;
@@ -143,6 +143,9 @@ BEGIN
   UPDATE ml.missoes SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id = m;
   -- Velho, só sai da fila (não volta ao 21 como resposta velha).
   UPDATE ml.mensagens SET criada_em = now() - interval '21 hours' WHERE id = f;
+  -- A missão sai no mínimo uma a frio por minuto (DEC-355): a última saiu há mais de 1 minuto.
+  UPDATE ml.mensagens mm SET enviada_em = now() - interval '2 minutes' FROM ml.contatos kk
+  WHERE kk.id = mm.contato_id AND kk.missao_id = m AND mm.direcao = 'saida' AND mm.estado = 'enviada' AND mm.enviada_em > now() - interval '2 minutes';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, '{}') WHERE mensagem_id = f), 'o retorno velho voltou ao 21';
   ASSERT (SELECT estado = 'descartada' AND motivo = 'retorno_velho' FROM ml.mensagens WHERE id = f), 'o retorno velho ficou na fila';
 
