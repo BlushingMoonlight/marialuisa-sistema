@@ -19,7 +19,7 @@ AS $fn$
 DECLARE k ml.contatos; mi ml.missoes; v_n integer;
 BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato;
-  IF NOT FOUND THEN RETURN false; END IF;
+  IF NOT FOUND OR NOT k.ativo THEN RETURN false; END IF;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
   -- Só na prospecção em andamento, como a indicação com o número.
   IF mi.papel IS DISTINCT FROM 'prospeccao' OR mi.estado <> 'em_andamento' THEN RETURN false; END IF;

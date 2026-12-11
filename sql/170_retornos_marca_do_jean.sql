@@ -307,9 +307,6 @@ $fn$;
 COMMENT ON FUNCTION ml.juntar_campos_da_relacao(bigint, ml.relacoes) IS 'Na junção das fichas: no que a relação que fica não tem, o contato da conversa, a missão de origem, os retornos, o próximo passo, a volta e a reunião da que sai (DEC-369); as marcas do parado, a do Jean e a do robô, vêm junto (DEC-385).';
 REVOKE ALL ON FUNCTION ml.juntar_campos_da_relacao(bigint, ml.relacoes) FROM PUBLIC;
 
--- Como entra na junção sem mudar a ml.juntar_pessoas_crm do sql/150 (que, montada do zero, vem depois deste arquivo):
--- antes de o contato trocar de ficha, a troca fica anotada na transação (ml.ficha_trocando, as duas fichas); quando a
-
 
 -- A marca sai (DEC-372): uma pessoa respondeu. Tira a marca de todos os contatos da pessoa, zera a contagem e devolve
 -- os retornos que o robô parou, com a data calculada de novo. Volta se havia marca.
