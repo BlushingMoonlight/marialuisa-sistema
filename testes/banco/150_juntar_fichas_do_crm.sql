@@ -2,6 +2,8 @@
 -- DEC-363). Dados inventados.
 -- A ficha antiga não sai com as relações, a linha do tempo e as notas: tudo passa à ficha do número novo; no mesmo tipo,
 -- fica a relação mais recente, com a linha do tempo das duas. A ficha antiga que segue com outro contato não junta.
+-- A pergunta ao Jean repetida nas duas relações fica uma só, com a resposta da que sai; e o que a relação que fica não
+-- tem (o contato da conversa, os retornos, o próximo passo) vem da que sai (sql/136, DEC-369).
 BEGIN;
 DO $t$
 DECLARE
@@ -9,6 +11,7 @@ DECLARE
   ha text := encode(sha256('fichas150a'::bytea), 'hex'); hb text := encode(sha256('fichas150b'::bytea), 'hex');
   hc text := encode(sha256('fichas150c'::bytea), 'hex'); hd text := encode(sha256('fichas150d'::bytea), 'hex');
   he text := encode(sha256('fichas150e'::bytea), 'hex'); hf text := encode(sha256('fichas150f'::bytea), 'hex'); k3 bigint; pe bigint; pf bigint;
+  hg text := encode(sha256('fichas150g'::bytea), 'hex'); hh text := encode(sha256('fichas150h'::bytea), 'hex'); k4 bigint; pg bigint; ph bigint; rg bigint; rh bigint;
 BEGIN
   INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, janela)
   VALUES ('vendas', 'rxsync', 'em_andamento', 'teste', 'teste', 'a RXSync', true, '{"dias":[1,2,3,4,5,6,7]}') RETURNING id INTO m;
@@ -52,6 +55,47 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.notas_pessoa WHERE pessoa_id = pf) = 1, 'na ordem da importação, a nota se perdeu';
   ASSERT (SELECT etapa = 'lead' AND ultima_conversa_em > now() - interval '2 days' FROM ml.relacoes WHERE pessoa_id = pf AND tipo = 'venda_rxsync'),
     'a relação que ficou não ganhou a última conversa da outra';
+
+  -- A pergunta repetida com resposta, e os campos próprios da relação que sai (DEC-369). A que sai (a da ficha antiga,
+  -- mais antiga) tem o contato da conversa, os retornos, o próximo passo e a pergunta respondida; a que fica (a da ficha
+  -- do número novo, mais recente) tem a mesma pergunta sem resposta e nenhum desses campos.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo)
+  VALUES (m, 'pessoa', 'Quarta Inventada 150', '5548955150007', hg, 'site', 'Inventada', 'Inventada', 'respondeu', true) RETURNING id, pessoa_id INTO k4, pg;
+  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, atualizada_em, contato_id, retorno_em, retorno_base_em, retornos_feitos, proximo_passo, proximo_passo_em)
+  VALUES (pg, 'venda_rxsync', 'interessado', now() - interval '10 days', k4, now() + interval '2 days', now() - interval '3 days', 2,
+          'Mandar o link do teste (inventado)', current_date + 3) RETURNING id INTO rg;
+  INSERT INTO ml.perguntas_crm (relacao_id, tipo, referencia, respondida_em) VALUES (rg, 'proximo_passo', 'inventada', now() - interval '1 day');
+  INSERT INTO ml.pessoas (numero_hmac, nome, tipo, origem, origem_detalhe, base_legal)
+  VALUES (hh, 'Quarta Inventada 150', 'pessoa', 'site', 'Inventada', 'Inventada') RETURNING id INTO ph;
+  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, atualizada_em) VALUES (ph, 'venda_rxsync', 'lead', now()) RETURNING id INTO rh;
+  INSERT INTO ml.perguntas_crm (relacao_id, tipo, referencia) VALUES (rh, 'proximo_passo', 'inventada');
+  UPDATE ml.contatos SET numero_hmac = hh WHERE id = k4;
+  UPDATE ml.contatos SET pessoa_id = ph WHERE id = k4;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.relacoes WHERE id = rg), 'a relação que sai ficou';
+  ASSERT (SELECT count(*) FROM ml.perguntas_crm WHERE relacao_id = rh AND tipo = 'proximo_passo' AND referencia = 'inventada') = 1,
+         'a pergunta repetida não ficou uma só';
+  ASSERT (SELECT respondida_em IS NOT NULL FROM ml.perguntas_crm WHERE relacao_id = rh AND tipo = 'proximo_passo' AND referencia = 'inventada'),
+         'a resposta da pergunta repetida se perdeu';
+  ASSERT (SELECT etapa = 'lead' AND contato_id = k4 AND retorno_em > now() + interval '1 day' AND retornos_feitos = 2
+                 AND retorno_base_em < now() - interval '2 days' AND proximo_passo = 'Mandar o link do teste (inventado)'
+                 AND proximo_passo_em = current_date + 3
+          FROM ml.relacoes WHERE id = rh), 'os campos próprios da relação que sai se perderam: ' || (SELECT row_to_json(r)::text FROM ml.relacoes r WHERE r.id = rh) || ' k4=' || k4;
+
+  -- E a que fica, quando já tem os mesmos campos, não troca os dela; fora da junção, apagar uma relação não mexe em outra.
+  ASSERT COALESCE(current_setting('ml.ficha_trocando', true), '') = '', 'a anotação da troca ficou';
+  UPDATE ml.relacoes SET proximo_passo = 'O passo dela (inventado)', proximo_passo_em = current_date + 9 WHERE id = rh;
+  PERFORM ml.juntar_campos_da_relacao(rh, (SELECT r FROM ml.relacoes r WHERE r.id = ra));
+  ASSERT (SELECT proximo_passo = 'O passo dela (inventado)' AND proximo_passo_em = current_date + 9 FROM ml.relacoes WHERE id = rh),
+         'a relação que fica perdeu o próprio próximo passo';
+  -- O "parar os retornos" do Jean vence: a que fica parada, sem retorno, ganha a data da que sai e continua parada.
+  UPDATE ml.relacoes SET retornos_parados = true, retorno_em = NULL WHERE id = rh;
+  PERFORM ml.juntar_campos_da_relacao(rh, (SELECT r FROM ml.relacoes r WHERE r.id = ra));
+  UPDATE ml.relacoes SET retorno_em = now() + interval '1 day' WHERE id = ra;
+  PERFORM ml.juntar_campos_da_relacao(rh, (SELECT r FROM ml.relacoes r WHERE r.id = ra));
+  ASSERT (SELECT retornos_parados AND retorno_em IS NOT NULL FROM ml.relacoes WHERE id = rh), 'a junção desfez o parar dos retornos';
+  UPDATE ml.relacoes SET proximo_passo = NULL, proximo_passo_em = NULL WHERE id = rh;
+  DELETE FROM ml.relacoes WHERE id = ra2;
+  ASSERT (SELECT proximo_passo IS NULL FROM ml.relacoes WHERE id = rh), 'apagar uma relação fora da junção mexeu em outra';
 
   -- A ficha antiga que segue com outro contato (outra conversa do número antigo) não junta.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo)
