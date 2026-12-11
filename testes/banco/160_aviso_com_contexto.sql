@@ -1,0 +1,77 @@
+-- Teste: o contexto dos avisos ao Jean (sql/160, DEC-375, trava 111) e o aviso da resposta sem dobra (sql/161,
+-- DEC-376). A pessoa que voltou com outro número é achada pelo final e pelo nome, e o contexto diz que já era
+-- conhecida, desde quando, o que aconteceu e que o número mudou, sem texto de conversa nem o número; a pessoa nova não é
+-- conhecida; dois contatos com o mesmo final e nome, nada; o contato da secretária não avisa a resposta; o índice por
+-- data existe. Nomes inventados.
+BEGIN;
+DO $t$
+DECLARE
+  h1 text := encode(sha256(convert_to('contexto160a', 'UTF8')), 'hex');
+  h1b text := encode(sha256(convert_to('contexto160b', 'UTF8')), 'hex');
+  h2 text := encode(sha256(convert_to('contexto160c', 'UTF8')), 'hex');
+  r jsonb; m bigint; k1 bigint; k2 bigint; ms bigint; ks bigint; p bigint;
+BEGIN
+  PERFORM ml.marcar_numero(true);
+  UPDATE ml.estado_geral SET parado = false;
+  r := ml.criar_missao(jsonb_build_object('objetivo','o','publico','p','em_nome_de','o Jean','aprovar_antes',true,
+         'janela', '{"dias":[1,2,3,4,5,6,7]}'::jsonb),
+        jsonb_build_array(
+          jsonb_build_object('tipo','pessoa','nome','Lorena Inventada','numero','11 3456-' || '7160','numero_hmac',h1,'origem','indicacao_jean','origem_detalhe','s','base_legal','b'),
+          jsonb_build_object('tipo','pessoa','nome','Novata Inventada','numero','11 3456-' || '7161','numero_hmac',h2,'origem','indicacao_jean','origem_detalhe','s','base_legal','b')));
+  m := (r->>'missao_id')::bigint;
+  SELECT id INTO k1 FROM ml.contatos WHERE numero_hmac = h1;
+  SELECT id INTO k2 FROM ml.contatos WHERE numero_hmac = h2;
+  UPDATE ml.contatos SET marca = 'rxsync' WHERE missao_id = m;
+  INSERT INTO ml.empresas (nome) VALUES ('Clínica Exemplo 160') RETURNING id INTO p;
+  -- A ficha do CRM (o criar_missao já fez a pessoa): a empresa e o começo, na semana passada.
+  INSERT INTO ml.pessoas (numero_hmac, nome, tipo, origem, origem_detalhe, base_legal)
+  VALUES (h1, 'Lorena Inventada', 'pessoa', 'site', 's', 'b') ON CONFLICT (numero_hmac) DO NOTHING;
+  UPDATE ml.pessoas SET empresa_id = p, criada_em = now() - interval '8 days' WHERE numero_hmac = h1 RETURNING id INTO p;
+  UPDATE ml.contatos SET pessoa_id = p WHERE id = k1;
+  -- A semana passada: ela escreveu e conversou.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k1, h1, 'saida', 'Oi', 'enviada', now() - interval '8 days'),
+         (k1, h1, 'entrada', 'Texto secreto inventado', 'recebida', now() - interval '8 days' + interval '1 hour');
+  -- Volta com outro número: o gatilho marca a troca.
+  UPDATE ml.contatos SET numero = '1134560' || '7162', numero_hmac = h1b WHERE id = k1;
+  ASSERT (SELECT numero_trocado_em IS NOT NULL FROM ml.contatos WHERE id = k1), 'a troca do número não ficou marcada';
+
+  -- O lead novo de quem voltou: pelo final novo e pelo primeiro nome.
+  r := ml.contexto_do_aviso('lead_novo', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162', 'entrada', 'cadastro')::text);
+  ASSERT (r->>'conhecida')::boolean AND r->>'ultima' = 'conversou' AND r->>'quando' = 'na semana passada'
+         AND r->>'desde' = 'na semana passada' AND (r->>'outro_numero')::boolean AND r->>'empresa' = 'Clínica Exemplo 160',
+         'o contexto de quem voltou: ' || r::text;
+  ASSERT r::text NOT LIKE '%secreto%' AND r::text NOT LIKE '%3456%' AND r::text NOT LIKE '%7162%', 'o contexto levou texto ou número: ' || r::text;
+  -- Pelo número do contato e pela escalada, o mesmo.
+  ASSERT ml.contexto_do_aviso('contato_respondeu', '', jsonb_build_object('contato', k1)::text)->>'ultima' = 'conversou', 'pelo contato';
+  -- O CRM vence a conversa: a reunião marcada.
+  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, aberta) SELECT p, t.chave, 'reuniao_marcada', true FROM ml.tipos_crm t WHERE t.funil LIMIT 1;
+  ASSERT ml.contexto_do_aviso('lead', m::text, jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162')::text)->>'ultima' = 'reuniao_marcada',
+         'a etapa do CRM';
+  -- A pessoa nova: não é conhecida.
+  r := ml.contexto_do_aviso('lead_novo', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Novata', 'final', '7161')::text);
+  ASSERT NOT (r->>'conhecida')::boolean AND NOT r ? 'ultima' AND NOT r ? 'outro_numero', 'a pessoa nova: ' || r::text;
+  -- Dois contatos com o mesmo final e o mesmo nome: nada (não chuta). O nome diferente: nada.
+  UPDATE ml.contatos SET nome = 'Lorena Outra', numero = '1199990' || '7162' WHERE id = k2;
+  ASSERT ml.contexto_do_aviso('lead_novo', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162')::text) IS NULL, 'chutou entre dois';
+  UPDATE ml.contatos SET nome = 'Novata Inventada', numero = '1134560' || '7161' WHERE id = k2;
+  ASSERT ml.contexto_do_aviso('lead_novo', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Outra', 'final', '7162')::text) IS NULL, 'achou pelo final sem o nome';
+  -- O evento de fora da lista, o detalhe que não é JSON e o esquecido: nada.
+  ASSERT ml.contexto_do_aviso('falha', '', '{}') IS NULL AND ml.contexto_do_aviso('lead', '', 'não é json') IS NULL, 'fora da lista';
+  UPDATE ml.contatos SET esquecido_em = now() WHERE id = k1;
+  ASSERT ml.contexto_do_aviso('contato_respondeu', '', jsonb_build_object('contato', k1)::text) IS NULL, 'o esquecido';
+  UPDATE ml.contatos SET esquecido_em = NULL WHERE id = k1;
+  ASSERT ml.quando_foi(now()) = 'hoje' AND ml.quando_foi(now() - interval '1 day') = 'ontem' AND ml.quando_foi(now() - interval '40 days') = 'há 5 semanas', 'o quando';
+
+  -- 2. O contato da secretária não avisa a resposta (ele já avisa pelo recado): a mesma resposta, noutra missão, avisa.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k2, h2, 'saida', 'Oi', 'enviada', now() - interval '3 hours'), (k2, h2, 'entrada', 'texto inventado', 'recebida', now() - interval '1 minute');
+  UPDATE ml.missoes SET papel = 'secretaria' WHERE id = m;
+  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k2), 'a secretária avisou em dobro';
+  UPDATE ml.missoes SET papel = 'orcamento' WHERE id = m;
+  ASSERT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k2), 'fora da secretária não avisou';
+  -- O índice por data das mensagens de entrada.
+  ASSERT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'ml' AND indexname = 'mensagens_entrada_por_data'), 'sem o índice';
+END
+$t$;
+ROLLBACK;

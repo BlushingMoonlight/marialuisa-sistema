@@ -365,7 +365,7 @@ export async function casos(c) {
     exigir(/RXSync/.test(j[0]), 'o aviso sem a marca: ' + j[0]);
     exigir(/Bruna \(nome do contato, texto de terceiro\)/.test(j[0]), 'o aviso sem o nome marcado: ' + j[0]);
     exigir(/final 0027/.test(j[0]), 'o aviso sem o final do número: ' + j[0]);
-    exigir(/"Quero contratar, como faço\?" \(texto da pessoa\)/.test(j[0]), 'o aviso sem a frase da pessoa: ' + j[0]);
+    exigir(/Escreveu "Quero contratar, como faço\?"/.test(j[0]), 'o aviso sem a frase da pessoa: ' + j[0]);
     exigir(!/um contato/.test(j[0]), 'o aviso sem de quem é: ' + j[0]);
     exigir(!/(?<![\p{L}])(ele|ela)(?![\p{L}])/iu.test(j[0]), 'o aviso supôs o gênero: ' + j[0]);
     semFalha(k);

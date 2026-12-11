@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (347)
+## Decisões (350)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-377 | O lote do dia diz o máximo de retornos de hoje | sql/162 |
+| DEC-376 | O aviso da resposta sem dobra na secretária, e o índice por data | sql/161 |
+| DEC-375 | Os avisos ao Jean como uma pessoa contando | sql/160; trava 111; workflow 30 |
 | DEC-369 | Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde | sql/136 |
 | DEC-368 | O aviso de IA que saiu: a passagem no registro e o "saiu" no painel | sql/136 |
 | DEC-367 | O desconto que o Jean prende a uma coisa segura para o "pode", e o valor que ele negou não vale como preço | sql/136; trava 42 |
@@ -357,7 +360,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (110)
+## Travas (111)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -471,3 +474,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 108 | Toda entrada do site da AVX entra direto, com a porta fechada por padrão, e só recebe a resposta, uma vez: o webhook público do 95 confere o cabeçalho de (…) | n8n, banco, `scripts/hosts_permitidos.json` |
 | 109 | O lead dos sites na hora, com um aviso só: a pessoa que chega por uma entrada do site vira lead quente no CRM e a vez abre na hora; o aviso do lead é (…) | n8n, banco |
 | 110 | O aviso da resposta e o recado pelo contato: a resposta de um contato avisa o Jean uma vez, sem o texto, só depois de uma mensagem dela que saiu e de pelo (…) | n8n, banco |
+| 111 | O aviso de um contato conta quem é a pessoa antes da novidade, só com fatos do banco: nunca texto de conversa além da frase já permitida, nunca o número (…) | n8n, banco |

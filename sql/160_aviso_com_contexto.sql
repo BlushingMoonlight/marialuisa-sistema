@@ -1,0 +1,132 @@
+-- 160_aviso_com_contexto.sql — Os avisos ao Jean como uma pessoa contando: o contexto de quem é a pessoa antes da
+-- novidade (DEC-375, trava 111).
+--
+-- O que é: o pedido do Jean de 08/12/2026, passado pelo orquestrador em 10/12. O Jean não tem o banco na cabeça, e o
+--   aviso de um contato precisa dizer quem é a pessoa e o que já aconteceu antes de dizer o que houve.
+--   - a coluna numero_trocado_em da ml.contatos e o gatilho que a marca quando o número do contato muda (a mesma pessoa
+--     que voltou com outro número, DEC-356): o aviso diz "desta vez com outro número";
+--   - ml.quando_foi (nova): a data como uma pessoa diz ("hoje", "ontem", "na semana passada");
+--   - ml.contexto_do_aviso (nova): o 30, antes de montar o aviso, acha o contato do aviso (pelo número dele no banco,
+--     pela escalada, ou pela marca, o final do número e o primeiro nome) e devolve só fatos do banco: se a pessoa já era
+--     conhecida e desde quando, a última coisa que aconteceu (conversou comigo, eu escrevi sem resposta, passou pelo
+--     site), a etapa do CRM, a empresa do CRM e se o número mudou. Nunca texto de conversa nem o número inteiro.
+-- Quem usa: o 30 (o nó "Ler o nome da missão").
+-- Pode rodar de novo: sim. ADD COLUMN IF NOT EXISTS, CREATE OR REPLACE e DROP TRIGGER IF EXISTS.
+-- Apaga dado: não.
+-- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '60s';
+
+ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS numero_trocado_em timestamptz;
+COMMENT ON COLUMN ml.contatos.numero_trocado_em IS 'Quando o número do contato mudou para outro (a mesma pessoa que voltou com outro número, DEC-356): o aviso diz "desta vez com outro número" (DEC-375).';
+
+CREATE OR REPLACE FUNCTION ml.marcar_numero_trocado()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  IF OLD.numero_hmac IS NOT NULL AND NEW.numero_hmac IS DISTINCT FROM OLD.numero_hmac AND NEW.apagado_em IS NULL
+     AND NEW.esquecido_em IS NULL THEN
+    NEW.numero_trocado_em := now();
+  END IF;
+  RETURN NEW;
+END
+$fn$;
+COMMENT ON FUNCTION ml.marcar_numero_trocado() IS 'Gatilho da ml.contatos: marca quando o número do contato muda para outro (DEC-356, DEC-375); o esquecer e o apagar não contam.';
+REVOKE ALL ON FUNCTION ml.marcar_numero_trocado() FROM PUBLIC;
+DROP TRIGGER IF EXISTS contatos_numero_trocado ON ml.contatos;
+CREATE TRIGGER contatos_numero_trocado BEFORE UPDATE OF numero_hmac ON ml.contatos
+  FOR EACH ROW EXECUTE FUNCTION ml.marcar_numero_trocado();
+
+-- A data como uma pessoa diz, no horário de Brasília.
+CREATE OR REPLACE FUNCTION ml.quando_foi(p_em timestamptz, p_agora timestamptz DEFAULT now())
+RETURNS text
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE
+    WHEN p_em IS NULL THEN NULL
+    WHEN d <= 0 THEN 'hoje'
+    WHEN d = 1 THEN 'ontem'
+    WHEN d < 7 THEN 'há ' || d || ' dias'
+    WHEN d < 14 THEN 'na semana passada'
+    WHEN d < 60 THEN 'há ' || (d / 7) || ' semanas'
+    WHEN d < 365 THEN 'há ' || (d / 30) || CASE WHEN d / 30 = 1 THEN ' mês' ELSE ' meses' END
+    ELSE 'há mais de um ano' END
+  FROM (SELECT (p_agora AT TIME ZONE 'America/Sao_Paulo')::date - (p_em AT TIME ZONE 'America/Sao_Paulo')::date AS d) x;
+$fn$;
+COMMENT ON FUNCTION ml.quando_foi(timestamptz, timestamptz) IS 'A data como uma pessoa diz ("hoje", "ontem", "há 3 dias", "na semana passada"), para os avisos ao Jean (DEC-375).';
+REVOKE ALL ON FUNCTION ml.quando_foi(timestamptz, timestamptz) FROM PUBLIC;
+
+-- O contexto do aviso. O contato: o "contato" do detalhe (o aviso da resposta), o da escalada (a pergunta e a resposta
+-- retida), senão o da marca com o mesmo final de número e o mesmo primeiro nome (o lead novo, a retomada, o lead, o
+-- "quer fechar" e o "precisa de você"), na missão do aviso quando ela vem; mais de um, nenhum (não chuta). O que conta
+-- como antes: o que aconteceu até 15 minutos atrás (a novidade do aviso não é o passado dela).
+CREATE OR REPLACE FUNCTION ml.contexto_do_aviso(p_evento text, p_missao text, p_detalhe text)
+RETURNS jsonb
+LANGUAGE plpgsql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  d jsonb; k ml.contatos; v_id bigint; v_marca text; v_final text; v_nome text; v_ids bigint[];
+  v_corte timestamptz := now() - interval '15 minutes';
+  v_primeira timestamptz; v_entrada timestamptz; v_saida timestamptz; v_etapa text; v_empresa text; v_ultima text;
+BEGIN
+  IF COALESCE(p_evento, '') NOT IN ('lead_novo', 'retomada', 'contato_respondeu', 'lead', 'quer_fechar', 'precisa_do_jean',
+                                    'pergunta_ao_jean', 'resposta_retida') THEN RETURN NULL; END IF;
+  BEGIN d := p_detalhe::jsonb; EXCEPTION WHEN OTHERS THEN RETURN NULL; END;
+  IF jsonb_typeof(d) IS DISTINCT FROM 'object' THEN RETURN NULL; END IF;
+  IF COALESCE(d->>'contato', '') ~ '^[0-9]{1,18}$' THEN
+    v_id := (d->>'contato')::bigint;
+  ELSIF COALESCE(d->>'escalada', '') ~ '^[0-9]{1,18}$' THEN
+    SELECT e.contato_id INTO v_id FROM ml.escaladas e WHERE e.id = (d->>'escalada')::bigint;
+  ELSE
+    v_final := CASE WHEN COALESCE(d->>'final', '') ~ '^[0-9]{4}$' THEN d->>'final' END;
+    IF v_final IS NULL THEN RETURN NULL; END IF;
+    SELECT ma.marca INTO v_marca FROM ml.marcas ma WHERE ma.nome = d->>'marca';
+    v_nome := NULLIF(ml.simplificar(split_part(btrim(COALESCE(d->>'nome', '')), ' ', 1)), '');
+    v_ids := ARRAY(
+      SELECT x.id FROM ml.contatos x
+      WHERE x.apagado_em IS NULL AND x.esquecido_em IS NULL
+        AND right(regexp_replace(COALESCE(x.numero, ''), '[^0-9]', '', 'g'), 4) = v_final
+        AND (v_marca IS NULL OR x.marca = v_marca)
+        AND (p_missao !~ '^[0-9]{1,18}$' OR x.missao_id = p_missao::bigint)
+        AND (v_nome IS NULL OR ml.simplificar(split_part(btrim(x.nome), ' ', 1)) = v_nome
+             OR ml.simplificar(x.nome) = ml.simplificar(btrim(d->>'nome')))
+      ORDER BY x.ativo DESC, x.id DESC LIMIT 2);
+    IF cardinality(v_ids) <> 1 THEN RETURN NULL; END IF;
+    v_id := v_ids[1];
+  END IF;
+  SELECT * INTO k FROM ml.contatos WHERE id = v_id AND apagado_em IS NULL AND esquecido_em IS NULL;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  -- O que aconteceu antes: as mensagens do contato e a ficha dele no CRM.
+  SELECT max(m.criada_em) FILTER (WHERE m.direcao = 'entrada'),
+         max(m.criada_em) FILTER (WHERE m.direcao = 'saida' AND m.estado = 'enviada'),
+         min(m.criada_em)
+  INTO v_entrada, v_saida, v_primeira
+  FROM ml.mensagens m WHERE m.contato_id = k.id AND m.criada_em < v_corte;
+  SELECT r.etapa INTO v_etapa FROM ml.relacoes r WHERE r.pessoa_id = k.pessoa_id
+  ORDER BY r.aberta DESC, r.atualizada_em DESC LIMIT 1;
+  SELECT left(ml.frase_limpa(e.nome, 60), 60), least(v_primeira, p.criada_em) INTO v_empresa, v_primeira
+  FROM ml.pessoas p LEFT JOIN ml.empresas e ON e.id = p.empresa_id WHERE p.id = k.pessoa_id;
+  v_primeira := COALESCE(v_primeira, (SELECT min(m.criada_em) FROM ml.mensagens m WHERE m.contato_id = k.id AND m.criada_em < v_corte));
+  v_ultima := CASE
+    WHEN v_etapa = 'ganho' THEN 'cliente'
+    WHEN v_etapa = 'reuniao_marcada' THEN 'reuniao_marcada'
+    WHEN v_etapa = 'reuniao_feita' THEN 'reuniao_feita'
+    WHEN v_entrada IS NOT NULL THEN 'conversou'
+    WHEN v_saida IS NOT NULL THEN 'sem_resposta'
+    WHEN v_primeira IS NOT NULL THEN 'site' END;
+  RETURN jsonb_strip_nulls(jsonb_build_object(
+    -- Conhecida: alguma coisa dela aconteceu há mais de 2 horas.
+    'conhecida', COALESCE(v_primeira < now() - interval '2 hours', false),
+    'desde', CASE WHEN v_primeira < now() - interval '2 hours' THEN ml.quando_foi(v_primeira) END,
+    'ultima', CASE WHEN v_primeira < now() - interval '2 hours' THEN v_ultima END,
+    'quando', CASE v_ultima WHEN 'conversou' THEN ml.quando_foi(v_entrada) WHEN 'sem_resposta' THEN ml.quando_foi(v_saida) END,
+    'empresa', NULLIF(v_empresa, ''),
+    'outro_numero', CASE WHEN k.numero_trocado_em > now() - interval '1 day' THEN true END));
+END
+$fn$;
+COMMENT ON FUNCTION ml.contexto_do_aviso(text, text, text) IS 'Workflow 30: o contexto do aviso de um contato (DEC-375, trava 111): se a pessoa já era conhecida e desde quando, a última coisa que aconteceu, a etapa do CRM, a empresa do CRM e se o número mudou; só fatos do banco, nunca texto de conversa nem o número; sem achar um contato só, nada.';
+REVOKE ALL ON FUNCTION ml.contexto_do_aviso(text, text, text) FROM PUBLIC;

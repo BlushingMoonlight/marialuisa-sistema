@@ -38,8 +38,8 @@ const aviso = (evento, d) => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
   { 'Receber o aviso': mk({ evento, missao_id: '', detalhe: JSON.stringify(d) }) }, { nome: 'o atendimento da AVX' })[0].json.texto;
 caso('o 30: a ficha da AVX com a cidade, e o pedido de orçamento', () => {
   assert.match(aviso('retomada', { marca: 'AVX', gatilho: 'formulario.enviado', nome: 'Morador', final: '2981', cidade: 'Cidade Exemplo (SC)' }),
-    /AVX, Morador, final 2981, de Cidade Exemplo \(SC\), mandou a ficha do site\. Chamo no tom de concierge na próxima meia hora, na janela/);
-  assert.match(aviso('retomada', { marca: 'RXSync', gatilho: 'formulario.enviado', nome: 'Pessoa', final: '2981' }), /pediu demonstração no site/);
+    /Na AVX, Morador, do número terminado em 2981, de Cidade Exemplo \(SC\), mandou a ficha do site agora\. Chamo no tom de concierge na próxima meia hora, na janela/);
+  assert.match(aviso('retomada', { marca: 'RXSync', gatilho: 'formulario.enviado', nome: 'Pessoa', final: '2981' }), /pediu uma demonstração no site agora/);
   assert.match(aviso('orcamento_pedido', { marca: 'AVX', pedido_id: 7, itens: 3 }),
     /AVX mandou o pedido de orçamento nº 7, com 3 itens\. A lista está na "Ler estado"\. Se quiser, crie a missão de orçamento pelo Projeto/);
   assert.doesNotMatch(aviso('orcamento_pedido', { marca: 'AVX', pedido_id: '7; x', itens: 999 }), /nº|999/);

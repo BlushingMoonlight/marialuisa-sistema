@@ -36,11 +36,11 @@ caso('o 30: o resumo do teto diz quantos, por onde e quantos ela chama', () => {
 caso('o 30: com a vez aberta, o aviso do lead diz quando e quantas vezes', () => {
   const base = { marca: 'RXSync', entrada: 'demonstracao', nome: 'Pessoa', final: '0891', ela_chama: true };
   const a = aviso({ ...base, vez: { gatilho: 'formulario.enviado', vezes: 3, espera: false } });
-  assert.match(a.texto, /pediu uma demonstração no site\. Chamo já, na próxima meia hora, na janela, como o site promete, e retomo uma vez, se a pessoa não responder/);
+  assert.match(a.texto, /pediu uma demonstração no site agora\. Chamo já, na próxima meia hora, na janela, como o site promete, e retomo uma vez, se a pessoa não responder/);
   assert.match(a.texto, /Se não quiser, desligue a demonstração do RXSync\.$/);
   assert.doesNotMatch(a.texto, /Eu já vou falar/);
   const b = aviso({ ...base, entrada: 'cadastro', vez: { gatilho: 'ficha.iniciada', vezes: 1 } });
-  assert.match(b.texto, /Se ela não terminar o cadastro, chamo 2 horas depois, na janela, para ajudar com o que faltou, uma vez\./);
+  assert.match(b.texto, /Não mando nada agora, deixo terminar\. Se o cadastro não terminar, chamo 2 horas depois, na janela, para ajudar com o que faltou, uma vez\./);
   const c = aviso({ ...base, vez: { gatilho: 'mini_teste.concluido', vezes: 1, espera: true } });
   assert.match(c.texto, /O número já conversa comigo noutro assunto, e eu espero essa conversa acabar para chamar\.$/);
   const d = aviso({ marca: 'AVX', entrada: 'formulario', nome: 'Morador', final: '0892', ela_chama: true,
@@ -52,7 +52,7 @@ caso('o 30: com a vez aberta, o aviso do lead diz quando e quantas vezes', () =>
   assert.match(aviso({ ...base, marca: 'Outra', vez: { gatilho: 'outro', vezes: 1 } }).texto, /Vou falar com a pessoa na janela, uma vez\. /);
   assert.match(aviso({ ...base, marca: 'Outra', vez: { gatilho: 'outro', vezes: 3 } }).texto, /na janela, até 3 vezes em 5 dias/);
   // Sem a vez, o aviso de antes.
-  assert.match(aviso(base).texto, /Eu já vou falar com a pessoa/);
+  assert.match(aviso(base).texto, /Já vou falar com a pessoa e te conto o que disser\./);
 });
 
 console.log(`${n} casos dos ajustes antes de ligar passaram.`);

@@ -86,7 +86,7 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
 const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith('.sql')).sort() : [];
 // As faixas que o orquestrador reservou para outra sessão que trabalha ao mesmo tempo (10/12/2026: o sql/134 a 139, do
 // conserto das travas e do aviso de IA): o buraco delas não é erro enquanto o PR dela não entra.
-const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144, 148, 149]);
+const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144, 148, 149, 152, 153, 154, 155, 156, 157, 158, 159]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }
