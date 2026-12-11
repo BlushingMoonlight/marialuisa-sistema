@@ -135,39 +135,28 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
   v_obj text := ml.objeto_da_condicao(p_frase);
-  v_fill constant text := '(?: (?:pra|para|voce|voces|vc|no|na|nos|nas|em|o|a|os|as|do|da|dos|das|sobre|so|somente|apenas|sua|seu|suas|seus)\M)*';
-  r text[];
+  f text;
+  w text;
   v_any boolean := false;
 BEGIN
   IF v_obj IS NULL THEN RETURN true; END IF;
-  -- Conservador (revisores do #209): com a condição do Jean presa a uma coisa, na dúvida a mensagem fica retida e o
-  -- Jean solta com o "pode". 1) Qualquer outra coisa que se cobra citada na mensagem, que não seja a dele, segura.
-  IF EXISTS (SELECT 1 FROM regexp_matches(p_texto,
-               '\m(mensalidades?|mensal|mensais|planos?|assinaturas?|anual|anuidades?|ano|anos|parcelas?|mes|meses|setup|implantac(?:ao|oes)|ades(?:ao|oes)|instalac(?:ao|oes)|treinamentos?|suportes?|integrac(?:ao|oes)|pacotes?|cobrancas?)\M', 'g') AS c
-             WHERE NOT c[1] ~ ('^' || v_obj || '$')) THEN
-    RETURN false;
-  END IF;
-  -- 2) As palavras que esticam o desconto para tudo seguram.
-  IF p_texto ~ '\m(tudo|total|resto|restante|integral|inteiro|inteira|valor)\M' THEN RETURN false; END IF;
-  -- 2b) Qualquer "no/na/pro/pra/ao <coisa>" que não seja a do Jean, e os jeitos de juntar coisas ("ou", "+", "/",
-  --     "idem", "o mesmo", "igual") seguram (revisor do #209: a coisa fora da lista, antes ou depois do desconto).
-  IF EXISTS (SELECT 1 FROM regexp_matches(p_texto,
-               '\m(?:no|na|nos|nas|pro|pra|pros|pras|ao|aos)(?: (?:seu|sua|seus|suas|o|a|os|as))? ([a-z]{3,})', 'g') AS c
-             WHERE NOT c[1] ~ ('^' || v_obj || '$') AND c[1] NOT IN ('voce', 'voces')) THEN
-    RETURN false;
-  END IF;
-  IF p_texto ~ '(\m(ou|idem|mesmo|mesma|igual|tambem)\M)' THEN RETURN false; END IF;
-  -- 3) Cada vez que o trecho aparece, a coisa logo depois dele precisa ser a do Jean, e o resto da frase não pode ligar
-  --    o desconto a mais nada ("e no ..."); sem coisa depois, a dele aparece antes, até 6 palavras.
-  FOR r IN SELECT x FROM regexp_matches(p_texto, p_trecho || v_fill || '( [a-z]+)?([^.!?]*)', 'g') AS x LOOP
+  -- O que repete o desconto em outra frase ("idem", "o mesmo", "igual", "também") segura.
+  IF p_texto ~ '\m(idem|mesmo|mesma|igual|tambem)\M' THEN RETURN false; END IF;
+  -- Lista do que pode (revisores do #209): com a condição do Jean presa a uma coisa (o setup), toda frase da mensagem
+  -- que fala de desconto, grátis ou porcentagem só pode ter a coisa dele, números e palavras de ligação; precisa citar a
+  -- coisa dele; qualquer outra palavra segura, e o Jean solta com o "pode". Segurar a mais é o desenho.
+  FOR f IN SELECT btrim(x) FROM regexp_split_to_table(p_texto, '[.!?;:]( |$)|\n') AS x LOOP
+    CONTINUE WHEN f !~ '(\m(desconto|abatimento|off|gratis|graca|isent[oa]|metade)\M|[0-9] ?%)';
     v_any := true;
-    IF COALESCE(btrim(r[1]), '') = '' THEN
-      IF NOT p_texto ~ ('\m' || v_obj || '[,.]?( [a-z0-9%$,.]+){0,6} ' || p_trecho) THEN RETURN false; END IF;
-    ELSIF NOT btrim(r[1]) ~ ('^' || v_obj || '$') THEN
+    IF NOT f ~ ('\m' || v_obj || '\M') THEN RETURN false; END IF;
+    FOR w IN SELECT y[1] FROM regexp_matches(f, '([a-z]+)', 'g') AS y LOOP
+      CONTINUE WHEN w ~ ('^' || v_obj || '$');
+      CONTINUE WHEN w IN ('de', 'do', 'da', 'dos', 'das', 'no', 'na', 'nos', 'nas', 'o', 'a', 'os', 'as', 'em', 'pra', 'para',
+        'pro', 'voce', 'voces', 'vc', 'com', 'um', 'uma', 'desconto', 'abatimento', 'off', 'consigo', 'conseguimos', 'consegue',
+        'fica', 'ficam', 'sai', 'saem', 'faco', 'fazemos', 'deixo', 'deixamos', 'posso', 'podemos', 'dar', 'dou', 'damos',
+        'por', 'so', 'somente', 'apenas', 'sua', 'seu', 'suas', 'seus', 'ate', 'cento', 'r', 'reais', 'ok', 'entao', 'olha');
       RETURN false;
-    ELSIF COALESCE(r[2], '') ~ '\m(e|com|mais|tambem|alem)\M' THEN
-      RETURN false;
-    END IF;
+    END LOOP;
   END LOOP;
   RETURN v_any;
 END

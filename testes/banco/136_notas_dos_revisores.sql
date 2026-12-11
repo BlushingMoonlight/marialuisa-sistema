@@ -55,6 +55,13 @@ BEGIN
   ASSERT NOT ml.condicao_autorizada('50% de desconto no setup. Na consultoria, idem', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup. Na consultoria, idem';
   ASSERT NOT ml.condicao_autorizada('50% de desconto no setup. Na consultoria, o mesmo', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup. Na consultoria, o mesmo';
   ASSERT NOT ml.condicao_autorizada('10% de desconto na mensalidade, na consultoria', 'Pode dar 10% de desconto na mensalidade'), 'passou: a mensalidade com a consultoria';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto no setup. A consultoria fica com 50% de desconto', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup. A consultoria fica com 50% de desconto';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto no setup. A consultoria sai com 50% de desconto', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup. A consultoria sai com 50% de desconto';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto no setup. Consultoria: 50%', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup. Consultoria: 50%';
+  ASSERT NOT ml.condicao_autorizada('Setup e consultoria com 50% de desconto', 'Pode dar 50% off no setup'), 'passou: Setup e consultoria com 50% de desconto';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto no setup, em consultoria', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup, em consultoria';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto no setup, para a consultoria', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup, para a consultoria';
+  ASSERT NOT ml.condicao_autorizada('50% de desconto no setup, consultoria', 'Pode dar 50% off no setup'), 'passou: 50% de desconto no setup, consultoria';
   -- A condição sem coisa (ou "em tudo") vale como antes.
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto'), 'a condição sem coisa mudou';
   ASSERT ml.condicao_autorizada('Consigo 10% de desconto', 'Pode dar 10% de desconto em tudo'), 'o "em tudo" virou coisa';
