@@ -166,6 +166,13 @@ BEGIN
   IF EXISTS (SELECT 1 FROM ml.mensagens x WHERE (x.id = v_cab OR x.parte_de = v_cab) AND x.estado = 'retida' AND ml.nao_se_solta(x.motivo)) THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'nao_sai_assim');
   END IF;
+  -- A conversa andou: o contato escreveu depois da retida, e a resposta nova já leu o que ele disse. A velha não sai
+  -- (nada em dobro nem fora de ordem, DEC-346); vira substituída.
+  IF m.lote_id IS NULL AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada'
+                                     AND e.criada_em > (SELECT c.criada_em FROM ml.mensagens c WHERE c.id = v_cab)) THEN
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida' WHERE (id = v_cab OR parte_de = v_cab) AND estado = 'retida';
+    RETURN jsonb_build_object('ok', false, 'motivo', 'conversa_andou');
+  END IF;
   UPDATE ml.mensagens SET estado = 'na_fila', motivo = NULL, liberada_pelo_jean = true, tentou_em = NULL, enviando_em = NULL,
                           sai_depois_de = NULL, reler = false
   WHERE (id = v_cab OR parte_de = v_cab) AND estado = 'retida';
@@ -316,6 +323,19 @@ BEGIN
   WHERE contato_id = p_contato AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND tipo = 'texto'
     AND COALESCE(iniciativa, '') NOT IN ('pedida', 'cobranca')
     AND (enviando_em IS NULL OR enviando_em < now() - interval '5 minutes');
+  GET DIAGNOSTICS m = ROW_COUNT; n := n + m;
+  -- A resposta dela que ficou retida (fora a conversa segurada e o envio incerto) também dá lugar à nova, e o "pode"
+  -- que esperava por ela sai: nada velho se solta depois (DEC-346).
+  UPDATE ml.ordens_pendentes o SET descartada = true
+  WHERE o.comando = 'soltar_mensagem' AND o.usada_em IS NULL AND NOT o.descartada
+    AND EXISTS (SELECT 1 FROM ml.mensagens x
+                WHERE x.id = NULLIF(regexp_replace(COALESCE(o.campos->>'mensagem_id', ''), '[^0-9]', '', 'g'), '')::bigint
+                  AND x.contato_id = p_contato AND x.lote_id IS NULL);
+  UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida'
+  WHERE contato_id = p_contato AND direcao = 'saida' AND estado = 'retida' AND lote_id IS NULL AND tipo = 'texto'
+    AND COALESCE(iniciativa, '') NOT IN ('pedida', 'cobranca')
+    AND COALESCE(motivo, '') NOT IN ('segurada') AND NOT ml.nao_se_solta(motivo)
+    AND tentativas = 0;
   GET DIAGNOSTICS m = ROW_COUNT; n := n + m;
   -- Os balões dela (a abertura, a rodada nova) que ainda não saíram: cancelados; o recado do Jean sai inteiro.
   UPDATE ml.mensagens x SET estado = 'descartada', motivo = 'respondeu_a_primeira'

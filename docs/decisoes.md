@@ -155,6 +155,9 @@ na hora). No `sql/134`, no 12, no 17, no 21 e no 30.
   só as conferências que protegem o terceiro.
 
 
+- **A conversa que andou (revisor do #204):** quando o contato escreve depois de uma resposta retida, a resposta nova a
+  substitui e o "pode" que esperava por ela sai; o soltar recusa a retida velha (`conversa_andou`), sem nada em dobro.
+
 ## DEC-345 — A Maria responde sozinha, pelo roteiro testado e pelo conhecimento
 
 10/12/2026. Decisão do Jean, passada pelo orquestrador: a Maria trabalha sozinha, pelo roteiro testado e pelo

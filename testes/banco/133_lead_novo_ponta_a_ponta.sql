@@ -134,6 +134,23 @@ BEGIN
   r := ml.soltar_mensagem((SELECT missao_id FROM ml.contatos WHERE id = k), v);
   ASSERT (r->>'ok')::boolean AND (r->>'soltas')::int = 2, 'a retida em balões não soltou: ' || r::text;
   DELETE FROM ml.mensagens WHERE id = v OR parte_de = v;
+  -- A conversa andou (revisor do #204): o contato escreve depois da retida; a resposta nova a substitui, o "pode" dela sai
+  -- e nada velho se solta depois.
+  UPDATE ml.ordens_pendentes SET descartada = true WHERE usada_em IS NULL;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, motivo, criada_em)
+  VALUES (k, h, 'saida', 'A resposta velha inventada', 'texto', 'retida', 'cita_o_jean', now() - interval '10 minutes') RETURNING id INTO v;
+  PERFORM ml.esperar_o_pode('soltar_mensagem', jsonb_build_object('mensagem_id', v));
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em)
+  VALUES (k, h, 'entrada', 'Uma pergunta nova inventada', 'texto', 'recebida', now() - interval '1 minute');
+  PERFORM ml.tirar_respostas_na_fila(k);
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'substituida' FROM ml.mensagens WHERE id = v), 'a retida velha não foi substituída';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE comando = 'soltar_mensagem' AND usada_em IS NULL AND NOT descartada),
+    'o "pode" da retida velha ficou pendente';
+  -- E, se ainda estiver retida, o soltar recusa: a conversa andou.
+  UPDATE ml.mensagens SET estado = 'retida', motivo = 'cita_o_jean' WHERE id = v;
+  r := ml.soltar_mensagem((SELECT missao_id FROM ml.contatos WHERE id = k), v);
+  ASSERT r->>'motivo' = 'conversa_andou' AND (SELECT estado FROM ml.mensagens WHERE id = v) = 'descartada', 'soltou a retida velha: ' || r::text;
+  DELETE FROM ml.mensagens WHERE id = v OR (contato_id = k AND texto = 'Uma pergunta nova inventada');
   -- O "pode" vale para o último aviso: a ordem nova troca a antiga.
   UPDATE ml.ordens_pendentes SET descartada = true WHERE usada_em IS NULL;
   PERFORM ml.esperar_o_pode('soltar_mensagem', jsonb_build_object('mensagem_id', -1));
