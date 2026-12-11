@@ -5,10 +5,15 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (337)
+## Decisões (342)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
+| DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
+| DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
+| DEC-356 | A mesma pessoa com outro número junta no contato que já existe | — |
+| DEC-355 | A prospecção sai no máximo uma a frio por minuto | trava 30 |
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
 | DEC-351 | O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só | sql/140; trava 109 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |

@@ -15,7 +15,7 @@ BEGIN
                  'numero_hmac', x,'origem','pesquisa','origem_detalhe','busca de teste','base_legal','legítimo interesse')) FROM h WHERE n <= 4);
   b := jsonb_build_object('papel','prospeccao','negocio','Exemplo','objetivo','Prospecção de arquitetos','publico','arquitetos',
          'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
-         'roteiro', rot, 'ritmo_prospeccao', '{"por_dia": 2, "intervalo_min": 0}'::jsonb);
+         'roteiro', rot, 'ritmo_prospeccao', '{"por_dia": 2, "intervalo_min": 1}'::jsonb);
 
   -- O briefing da prospecção: o negócio, o nicho e o ritmo que vale.
   ASSERT ml.comando_criar_missao(b - 'negocio', contatos, 'Oi, abertura A. Se não quiser receber mais, é só me dizer.')->>'motivo' = 'briefing_incompleto', 'sem negócio passou';
@@ -42,11 +42,11 @@ BEGIN
 
   -- O ritmo: uma mensagem a frio por prospecção em cada rodada; duas por dia.
   ASSERT (SELECT count(*) FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.acao = 'enviar') = 1, 'saiu mais de uma a frio na rodada';
-  UPDATE ml.mensagens x SET estado = 'enviada', enviada_em = now() FROM ml.contatos kk
+  UPDATE ml.mensagens x SET estado = 'enviada', enviada_em = now() - interval '2 minutes' FROM ml.contatos kk
   WHERE kk.id = x.contato_id AND kk.missao_id = m AND x.enviando_em IS NOT NULL;
   UPDATE ml.mensagens x SET tentou_em = NULL FROM ml.contatos kk WHERE kk.id = x.contato_id AND kk.missao_id = m AND x.estado = 'na_fila';
   ASSERT (SELECT count(*) FROM ml.fila_para_enviar(5, ARRAY['', '']) f WHERE f.acao = 'enviar') = 1, 'a segunda do dia não saiu';
-  UPDATE ml.mensagens x SET estado = 'enviada', enviada_em = now() FROM ml.contatos kk
+  UPDATE ml.mensagens x SET estado = 'enviada', enviada_em = now() - interval '2 minutes' FROM ml.contatos kk
   WHERE kk.id = x.contato_id AND kk.missao_id = m AND x.enviando_em IS NOT NULL AND x.estado = 'na_fila';
   SELECT x.id INTO msg FROM ml.mensagens x JOIN ml.contatos kk ON kk.id = x.contato_id WHERE kk.missao_id = m AND x.estado = 'na_fila' LIMIT 1;
   ASSERT ml.liberar_envio(msg)->>'motivo' = 'limite_do_dia', 'passou do limite do dia: ' || ml.liberar_envio(msg)::text;

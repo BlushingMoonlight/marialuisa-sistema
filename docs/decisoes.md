@@ -4,8 +4,81 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-353**. A DEC-347 a 349 estão reservadas pelo orquestrador para o PR do aviso de IA,
-aberto ao mesmo tempo (10/12/2026).
+Próximo número livre: **DEC-364**. A DEC-347 é do PR do aviso de IA (#206), aberto ao mesmo tempo; a DEC-348 e a 349
+ficaram sem uso; os números 353, 354 e 359 a 362 estão reservados para as outras sessões (10/12/2026).
+
+## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
+
+10/12/2026. O caso raro que o revisor do #203 deixou nas Pendências, passado pelo orquestrador. **Completa a DEC-356.**
+
+- **Antes:** quando a mesma pessoa trocava de número e já existia uma ficha do CRM com o número novo, o contato passava
+  para ela e a ficha antiga era apagada, com as relações, a linha do tempo e as notas.
+- **Agora:** as duas se juntam (`ml.juntar_pessoas_crm`). Tudo passa à ficha do número novo; no mesmo tipo de relação,
+  fica a que mudou por último, com a linha do tempo e as perguntas ao Jean das duas; as datas e a empresa se somam; só
+  então a antiga sai. Vale quando o contato passa para a ficha do próprio número novo e a antiga fica sem nenhum outro
+  contato (o gatilho `crm_juntar_fichas`); a ficha antiga que segue com outra conversa do número antigo fica.
+- **Onde:** o `sql/150`. Teste: `testes/banco/150`.
+
+## DEC-358 — A conversa da Maria fica só no Opus, sem comparar com o Sonnet
+
+10/12/2026. Decisão do Jean, passada pelo orquestrador. **Completa a DEC-343** (o "revisar no dia 14" passa a ser só o
+gasto, não a escolha do modelo).
+
+- **O modelo:** a conversa da Maria (o papel `maria` da `ml.modelos`) fica no `claude-opus-5-5` por enquanto. Conferido
+  em 10/12 pela "Ler estado": já está no Opus 5.5, com o esforço médio, trocado pelo comando do Jean às 12h02 (a troca 3,
+  que passou nos 22 casos). Nada foi trocado neste PR.
+- **Sem comparar:** ninguém roda o conjunto de testes do Sonnet na conversa para comparar, nem propõe voltar ao Sonnet,
+  até o Jean pedir. Os outros papéis ficam como estão.
+- **No dia 14:** revisa-se só o gasto do Opus na conversa, contra o teto da DEC-343.
+
+## DEC-357 — O áudio longo seguido de texto: a resposta espera o áudio transcrito
+
+10/12/2026. O terceiro ponto do revisor do PR #200 (DEC-344), passado pelo orquestrador.
+
+- **O problema:** a linha do áudio só entrava no banco depois da transcrição. Quem mandava um áudio longo e um texto
+  logo depois recebia primeiro a resposta ao texto, sem o áudio.
+- **O que muda:** quando o 20 pede a transcrição, o contato fica marcado (`contatos.audio_chegou_em`). Enquanto a marca
+  existe (até 3 minutos), a `ml.quem_responde` não deixa a execução do texto responder e deixa a mensagem sem a resposta
+  da IA. Quando a linha do áudio entra (transcrito ou com a marca do que não deu para ouvir), a marca sai, e a execução
+  do áudio responde aos dois, lendo a conversa inteira. Se o áudio nunca entrar, o 05 responde ao texto, na rodada
+  seguinte dele (até 1 hora).
+- **Onde:** o `sql/147` (a `ml.receber_e_atender`, o gatilho `audio_entrou`, a `ml.quem_responde`); nada muda nos
+  workflows. Teste: `testes/banco/147`.
+
+## DEC-356 — A mesma pessoa com outro número junta no contato que já existe
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador. Caso de 08/12: uma cliente refez o cadastro do site com outro
+número e virou uma pessoa nova, sem o histórico. **Completa a DEC-260 e a DEC-315** ("uma ficha por pessoa").
+
+- **Antes:** a mesma pessoa era só o mesmo número (o HMAC) dentro da marca.
+- **Agora:** sem o contato pelo número e sem conversa dos últimos 7 dias, o 93 procura numa conversa aberta da marca o
+  mesmo e-mail com o mesmo nome (sem diferença de maiúscula, acento e pontuação). Achando uma pessoa só, o número novo passa a ser o do contato que já existe (o LID
+  antigo sai), sem contato novo nem conversa nova, e a conversa segue com o histórico de antes. A origem nova entra no
+  mesmo contato, e a pessoa do CRM segue o número novo (o "esquecer" e o "pare" a levam junto).
+- **Nunca junta:** o e-mail sozinho (o e-mail da recepção é de várias pessoas), dois contatos diferentes com o mesmo
+  nome e empresa, o nome de uma palavra só, outra marca, quem
+  saiu, quem está nos "Números que ela não responde" e quem foi esquecido (o número antigo). Aí segue como antes.
+- **Os dados:** o e-mail do site passa a ficar no contato também no RXSync (antes, só na AVX), e o nome da empresa
+  (`contatos.empresa_site`), arrumado para comparar. Os dois saem no esquecer e no apagar.
+- **Decisão do Jean (10/12, 20h):** junta sozinha só pelo e-mail com o mesmo nome. O nome com a empresa, sem o e-mail,
+  não junta (o nome e a empresa podem ser públicos, e quem soubesse os dois veria o histórico): abre contato novo, como
+  antes, sem perguntar ao Jean.
+- **Onde:** o `sql/146` (a `ml.mesma_pessoa_outro_numero`, a `ml.api_evento_da_pessoa`); `docs/fluxo/negocios.md`.
+  Teste: `testes/banco/146`.
+
+## DEC-355 — A prospecção sai no máximo uma a frio por minuto
+
+10/12/2026. Os dois primeiros pontos do revisor do PR #200 (DEC-344), passados pelo orquestrador. **Completa a DEC-101 e
+a DEC-344** (trava 30).
+
+- **O intervalo:** a `ml.ritmo_valido` recusa o `intervalo_min` 0 (vale de 1 a 1440). A `ml.ritmo_segura` segura no
+  mínimo 1 minuto também na missão sem o intervalo ou com o 0 guardado; a que guardou o 0 passa a guardar 1. Antes, com
+  o 22 de 20 em 20 segundos, o 0 deixava sair até 3 a frio por minuto.
+- **A que está saindo:** conta no intervalo e no limite do dia por 5 minutos (eram 2), para a abertura numa rodada lenta
+  do 22 não deixar outra passar.
+- **Fica de fora:** a missão sem nenhum ritmo (`ritmo_prospeccao` vazio), como antes; o Projeto sempre manda o ritmo.
+- **Onde:** o `sql/145`; `docs/fluxo/prospeccao.md`. Teste: `testes/banco/145`; os testes que usavam o intervalo 0
+  passaram a usar 1.
 
 ## DEC-352 — O lead sem reunião marcada não vira pergunta ao Jean
 
@@ -149,7 +222,7 @@ a linha. **Muda a DEC-173 no silêncio e o 22 no ritmo.**
 - **O que muda:** R$ 40 por dia e R$ 600 por mês, somando a Anthropic e a OpenAI, como antes (`sql/131`). A IA volta na
   próxima chamada, e o 05 manda de novo, na hora seguinte, o que ficou esperando.
 - **Fica igual:** o corte, o aviso uma vez e a volta quando o dia ou o mês vira; a trava 62 com os valores novos.
-- **Revisar no dia 14:** o gasto do Opus na conversa, junto com a escolha do modelo.
+- **Revisar no dia 14:** o gasto do Opus na conversa, junto com a escolha do modelo (a escolha saiu: fica o Opus, sem comparar, DEC-358).
 
 ## DEC-342 — A trava dos 6 meses sai: quem já conversou com a Maria pode ser chamado de novo
 
