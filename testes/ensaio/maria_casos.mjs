@@ -363,9 +363,11 @@ export async function casos(c) {
     console.log('   (o aviso de lead: ' + JSON.stringify(j.map(t => String(t).slice(0, 300))) + ')');
     exigir(j.length === 1, 'o aviso de lead não chegou ao Jean: ' + JSON.stringify(ultimaParaJean(k2)));
     exigir(/RXSync/.test(j[0]), 'o aviso sem a marca: ' + j[0]);
-    exigir(/Bruna \(nome do contato, texto de terceiro\)/.test(j[0]), 'o aviso sem o nome marcado: ' + j[0]);
-    exigir(/final 0027/.test(j[0]), 'o aviso sem o final do número: ' + j[0]);
-    exigir(/"Quero contratar, como faço\?" \(texto da pessoa\)/.test(j[0]), 'o aviso sem a frase da pessoa: ' + j[0]);
+    exigir(/Bruna, /.test(j[0]), 'o aviso sem o nome: ' + j[0]);
+    // A pessoa nova é dita pelo final do número; a conhecida, pelo que já aconteceu (DEC-375).
+    exigir(/do número terminado em 0027|que conversou comigo|a quem escrevi|que eu já conhecia/.test(j[0]), 'o aviso sem o final nem o contexto: ' + j[0]);
+    exigir(!/texto de terceiro|texto da pessoa/.test(j[0]), 'o aviso com fórmula de sistema: ' + j[0]);
+    exigir(/Escreveu "Quero contratar, como faço\?"/.test(j[0]), 'o aviso sem a frase da pessoa: ' + j[0]);
     exigir(!/um contato/.test(j[0]), 'o aviso sem de quem é: ' + j[0]);
     exigir(!/(?<![\p{L}])(ele|ela)(?![\p{L}])/iu.test(j[0]), 'o aviso supôs o gênero: ' + j[0]);
     semFalha(k);
