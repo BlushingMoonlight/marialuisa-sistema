@@ -2,42 +2,50 @@
 -- O que é:
 -- 1. A marca sai (DEC-372): quando uma resposta nova do contato vem de uma pessoa (o 21 diz so_robo = false), a marca
 --    sai de todos os contatos da pessoa (o mesmo número ou a mesma ficha do CRM), e os retornos que o robô tinha parado
---    (relacoes.parados_por_robo) voltam, com a data calculada de novo (ml.agendar_retorno). O que o Jean parou não volta.
--- 2. O robô seguido (DEC-373): a contagem contatos.robo_seguidas sobe a cada resposta automática e volta a 0 com a de
+--    (relacoes.parados_por_robo_em) voltam, com a data calculada de novo (ml.agendar_retorno). O que o Jean parou, antes
+--    ou depois do robô, não volta.
+-- 2. O robô seguido (DEC-373): a contagem contatos.robo_seguidas sobe a cada mensagem automática nova (uma vez por
+--    mensagem) e volta a 0 com a de
 --    uma pessoa; da segunda seguida em diante, a resposta que ela acabou de gravar para o contato não sai (descartada,
 --    motivo robo_seguido), em qualquer missão; a conversa volta ao normal quando uma pessoa responde.
 -- 3. O "não incomodar" (DEC-374, sobre a do sql/151): quem só respondeu robô (ml.so_robo_na_pessoa) fica fora de
 --    abordagem nova a frio, na iniciativa dela; a missão do Jean continua fora da regra (DEC-342).
--- Quem usa: o 21 (ml.marcar_so_robo, ml.desmarcar_so_robo); o 21, o 61, o 78 e o 93 (ml.nao_incomodar).
+-- Quem usa: o 21 (ml.marcar_so_robo, ml.desmarcar_so_robo); o 21 (a indicação) e o 78 (o lote) (ml.nao_incomodar).
 -- Pode rodar de novo: sim (ADD COLUMN IF NOT EXISTS, CREATE OR REPLACE).
 -- Apaga dado: não.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
-ALTER TABLE ml.relacoes ADD COLUMN IF NOT EXISTS parados_por_robo boolean NOT NULL DEFAULT false;
-COMMENT ON COLUMN ml.relacoes.parados_por_robo IS 'Os retornos pararam porque só um robô respondeu (DEC-370): voltam quando uma pessoa responde (DEC-372); o que o Jean parou não tem a marca.';
+ALTER TABLE ml.relacoes ADD COLUMN IF NOT EXISTS parados_por_robo_em timestamptz;
+COMMENT ON COLUMN ml.relacoes.parados_por_robo_em IS 'Quando os retornos pararam porque só um robô respondeu (DEC-370): voltam quando uma pessoa responde, menos se o Jean pediu para parar depois disso (DEC-372); o que o Jean parou antes não tem a marca.';
 ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS robo_seguidas integer NOT NULL DEFAULT 0 CHECK (robo_seguidas >= 0);
+ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS robo_ultima_entrada bigint;
+COMMENT ON COLUMN ml.contatos.robo_ultima_entrada IS 'A última mensagem do contato contada como automática: a mesma mensagem respondida de novo não conta duas vezes (DEC-373).';
 COMMENT ON COLUMN ml.contatos.robo_seguidas IS 'Quantas respostas automáticas seguidas o contato mandou (o sinal so_robo do 21); volta a 0 com a resposta de uma pessoa. Da segunda em diante, ela não responde (DEC-373).';
 
 -- A marca (sobre a do sql/155): conta a resposta automática seguida; na prospecção, para os retornos da pessoa com a
--- marca parados_por_robo e tira o retorno da fila; da segunda seguida em diante, a resposta dela a essa mensagem não
+-- data parados_por_robo_em e tira o retorno da fila; da segunda seguida em diante, a resposta dela a essa mensagem não
 -- sai (em qualquer missão). Volta se marcou agora.
 CREATE OR REPLACE FUNCTION ml.marcar_so_robo(p_contato bigint)
 RETURNS boolean
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE k ml.contatos; v_papel text; v_tipo text; v_seguidas integer; v_ultima timestamptz;
+DECLARE k ml.contatos; v_papel text; v_tipo text; v_seguidas integer; v_ultima timestamptz; v_entrada bigint;
 BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
   IF NOT FOUND THEN RETURN false; END IF;
-  UPDATE ml.contatos SET so_robo_em = COALESCE(so_robo_em, now()), robo_seguidas = robo_seguidas + 1
+  -- Uma vez por mensagem do contato: a mesma respondida de novo (o 22, o 05) não conta duas vezes.
+  v_entrada := (SELECT max(e.id) FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada');
+  UPDATE ml.contatos SET so_robo_em = COALESCE(so_robo_em, now()),
+         robo_seguidas = robo_seguidas + CASE WHEN v_entrada IS NOT NULL AND v_entrada = robo_ultima_entrada THEN 0 ELSE 1 END,
+         robo_ultima_entrada = v_entrada
   WHERE id = k.id RETURNING robo_seguidas INTO v_seguidas;
   SELECT mi.papel INTO v_papel FROM ml.missoes mi WHERE mi.id = k.missao_id;
   IF v_papel = 'prospeccao' THEN
     v_tipo := ml.tipo_do_contato(k.id);
-    UPDATE ml.relacoes SET retornos_parados = true, parados_por_robo = true, retorno_em = NULL
+    UPDATE ml.relacoes SET retornos_parados = true, parados_por_robo_em = now(), retorno_em = NULL
     WHERE NOT retornos_parados
       AND (contato_id = k.id OR (k.pessoa_id IS NOT NULL AND pessoa_id = k.pessoa_id AND tipo = v_tipo));
     UPDATE ml.mensagens m SET estado = 'descartada', motivo = 'so_robo'
@@ -72,17 +80,26 @@ BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
   IF NOT FOUND THEN RETURN false; END IF;
   v_tinha := ml.so_robo_na_pessoa(k.id);
-  UPDATE ml.contatos x SET robo_seguidas = 0 WHERE x.id = k.id AND x.robo_seguidas <> 0;
+  UPDATE ml.contatos x SET robo_seguidas = 0, robo_ultima_entrada = NULL WHERE x.id = k.id AND x.robo_seguidas <> 0;
   IF NOT v_tinha THEN RETURN false; END IF;
   UPDATE ml.contatos x SET so_robo_em = NULL
   WHERE x.so_robo_em IS NOT NULL
     AND (x.id = k.id OR x.numero_hmac = k.numero_hmac OR (k.pessoa_id IS NOT NULL AND x.pessoa_id = k.pessoa_id));
-  FOR r IN SELECT rl.id FROM ml.relacoes rl
-           WHERE rl.parados_por_robo
+  -- Os retornos que o robô parou voltam, menos onde o Jean pediu para parar depois (o "parar retornos" do CRM, que
+  -- fica na linha do tempo da relação): esses só tiram a marca e continuam parados.
+  FOR r IN SELECT rl.id,
+                  EXISTS (SELECT 1 FROM ml.atividades a WHERE a.relacao_id = rl.id AND a.tipo = 'jean_contou'
+                            AND a.texto = 'O Jean pediu: os retornos param' AND a.quando >= rl.parados_por_robo_em) AS jean_parou
+           FROM ml.relacoes rl
+           WHERE rl.parados_por_robo_em IS NOT NULL
              AND (rl.contato_id = k.id OR (k.pessoa_id IS NOT NULL AND rl.pessoa_id = k.pessoa_id))
   LOOP
-    UPDATE ml.relacoes SET retornos_parados = false, parados_por_robo = false WHERE id = r.id;
-    PERFORM ml.agendar_retorno(r.id);
+    IF r.jean_parou THEN
+      UPDATE ml.relacoes SET parados_por_robo_em = NULL WHERE id = r.id;
+    ELSE
+      UPDATE ml.relacoes SET retornos_parados = false, parados_por_robo_em = NULL WHERE id = r.id;
+      PERFORM ml.agendar_retorno(r.id);
+    END IF;
   END LOOP;
   RETURN true;
 END

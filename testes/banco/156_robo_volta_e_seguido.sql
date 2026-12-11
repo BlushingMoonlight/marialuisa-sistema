@@ -34,12 +34,12 @@ BEGIN
   INSERT INTO ml.relacoes (pessoa_id, tipo, contato_id, retorno_em, retorno_base_em, etapa, aberta)
   VALUES (ps, ml.tipo_do_contato(kb), ka, now() + interval '1 day', now(), 'interessado', true) RETURNING id INTO rel;
   ASSERT ml.marcar_so_robo(kb), 'a marca em B';
-  ASSERT (SELECT retornos_parados AND parados_por_robo AND retorno_em IS NULL FROM ml.relacoes WHERE id = rel), 'o robô não parou a relação';
+  ASSERT (SELECT retornos_parados AND parados_por_robo_em IS NOT NULL AND retorno_em IS NULL FROM ml.relacoes WHERE id = rel), 'o robô não parou a relação';
   ASSERT ml.so_robo_na_pessoa(ka), 'a pessoa não ficou marcada';
   -- Uma pessoa de verdade responde em A: a marca sai de B também, e o retorno volta, com data.
   ASSERT ml.desmarcar_so_robo(ka), 'a marca não saiu';
   ASSERT NOT ml.so_robo_na_pessoa(ka) AND NOT ml.so_robo_na_pessoa(kb), 'a marca ficou em algum contato da pessoa';
-  ASSERT (SELECT NOT retornos_parados AND NOT parados_por_robo AND retorno_em IS NOT NULL FROM ml.relacoes WHERE id = rel),
+  ASSERT (SELECT NOT retornos_parados AND parados_por_robo_em IS NULL AND retorno_em IS NOT NULL FROM ml.relacoes WHERE id = rel),
          'o retorno não voltou: ' || (SELECT row_to_json(r)::text FROM ml.relacoes r WHERE id = rel);
   ASSERT (SELECT robo_seguidas FROM ml.contatos WHERE id = kb) = 1 AND (SELECT robo_seguidas FROM ml.contatos WHERE id = ka) = 0,
          'a contagem: só a do contato que respondeu volta a 0';
@@ -47,9 +47,18 @@ BEGIN
   -- O que o Jean parou não volta com a pessoa.
   UPDATE ml.relacoes SET retornos_parados = true, retorno_em = NULL WHERE id = rel;
   PERFORM ml.marcar_so_robo(kb);
-  ASSERT (SELECT NOT parados_por_robo FROM ml.relacoes WHERE id = rel), 'a relação parada pelo Jean ganhou a marca do robô';
+  ASSERT (SELECT parados_por_robo_em IS NULL FROM ml.relacoes WHERE id = rel), 'a relação parada pelo Jean ganhou a marca do robô';
   PERFORM ml.desmarcar_so_robo(kb);
   ASSERT (SELECT retornos_parados FROM ml.relacoes WHERE id = rel), 'o que o Jean parou voltou';
+  -- O robô primeiro, depois o Jean pede para parar (o comando do CRM grava na linha do tempo): a pessoa não desfaz.
+  UPDATE ml.relacoes SET retornos_parados = false, retorno_em = now() + interval '1 day' WHERE id = rel;
+  PERFORM ml.marcar_so_robo(kb);
+  ASSERT (SELECT parados_por_robo_em IS NOT NULL FROM ml.relacoes WHERE id = rel), 'o robô não marcou de novo';
+  UPDATE ml.relacoes SET retornos_parados = true WHERE id = rel;
+  INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto)
+  VALUES (ps, rel, 'jean', 'jean_contou', 'O Jean pediu: os retornos param');
+  PERFORM ml.desmarcar_so_robo(ka);
+  ASSERT (SELECT retornos_parados AND parados_por_robo_em IS NULL FROM ml.relacoes WHERE id = rel), 'a pessoa desfez o parar do Jean depois do robô';
 
   -- 2. O robô seguido, numa missão do Jean (vale em qualquer missão).
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
@@ -60,6 +69,9 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em)
   VALUES (k2, h2, 'saida', 'Resposta inventada um.', 'texto', 'na_fila', now() - interval '9 minutes') RETURNING id INTO r1;
   PERFORM ml.marcar_so_robo(k2);
+  -- A mesma mensagem respondida de novo (o 22, o 05) não conta duas vezes.
+  PERFORM ml.marcar_so_robo(k2);
+  ASSERT (SELECT robo_seguidas FROM ml.contatos WHERE id = k2) = 1, 'a mesma mensagem contou duas vezes';
   ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = r1), 'a resposta à primeira automática não saiu';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em)
   VALUES (k2, h2, 'entrada', 'Mensagem automática inventada.', 'texto', 'recebida', now() - interval '1 minute') RETURNING id INTO e1;
