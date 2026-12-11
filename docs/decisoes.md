@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-365**. A DEC-348 e a 349 ficaram sem uso; os números 353, 354, 359 a 362 e 365 a 369 estão
+Próximo número livre: **DEC-365**. A DEC-348 e a 349 ficaram sem uso; os números 359 a 362 e 365 a 369 estão
 reservados para as outras sessões (10/12/2026).
 
 ## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
@@ -100,6 +100,42 @@ a DEC-344** (trava 30).
 - **Fica de fora:** a missão sem nenhum ritmo (`ritmo_prospeccao` vazio), como antes; o Projeto sempre manda o ritmo.
 - **Onde:** o `sql/145`; `docs/fluxo/prospeccao.md`. Teste: `testes/banco/145`; os testes que usavam o intervalo 0
   passaram a usar 1.
+
+## DEC-354 — O recado a um contato do banco, sem o Jean digitar o número
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador: o Projeto manda escrever a um contato que já está no banco sem o
+Jean digitar o número. No `sql/141` e na trava 110.
+
+- O comando "criar missão" com o `tipo_lote` "recado" e sem a `origem` aceita, no lugar do número, um contato só, pelo
+  `contato_id` (o "contato" que o aviso e o CRM mostram) ou pelo nome do CRM (`ml.contato_do_recado`). Vira o recado na
+  missão do contato, liberado como o recado a quem escreveu (DEC-097), com as travas de sempre: a janela, o "pare", a
+  mensagem repetida, a pausa.
+- Só o nome igual do CRM (sem acento e sem maiúscula) escolhe sozinho. O pedaço de um nome, mesmo de uma pessoa só, e
+  o nome que serve a mais de uma pessoa não mandam nada: volta `nome_ambiguo` com até 5 opções (o contato, o nome e a
+  marca, **nunca o telefone**), e o Jean escolhe pelo contato. A resposta do recado diz quem recebeu (`para`: o
+  contato e o nome).
+- Recusados, sem nada na fila: quem saiu, a lista do não, o bloqueado, o esquecido e o apagado (`contato_nao_pode`), o
+  que não existe (`contato_nao_existe`) e o contato inativo numa missão que não é a secretária aberta
+  (`contato_noutra_conversa`). O inativo cujo número tem outra conversa ativa na mesma marca recebe o recado nessa conversa (o recado não muda de papel, trava 82).
+- O pedido com o número segue o caminho de antes (o recado avulso, DEC-125). Nenhum comando novo: é um jeito novo de
+  chamar o "criar missão", que o orquestrador confere com o ADR 0009.
+
+## DEC-353 — O aviso de que o contato respondeu sai pelo servidor
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador: o aviso ao Jean de que o contato respondeu sai pelo servidor,
+sozinho, sem conferência agendada no Projeto (a pendência do #202). No `sql/141`, nos workflows 93 e 30 e na trava 110.
+
+- A cada minuto, o 93 lê a `ml.respostas_para_avisar`: o contato que respondeu à Maria depois de uma mensagem dela que
+  saiu, sem escrever havia pelo menos 1 hora, nos últimos 30 minutos. A conversa que segue não avisa a cada mensagem, e
+  ligar não avisa o passado.
+- Uma vez por resposta: a marca fica no contato (`resposta_avisada_em`) antes de ir ao 30. Se o 30 falhar, o erro do 93
+  avisa pelo workflow de erros, e a resposta não volta (antes perder um aviso que repetir).
+- O aviso ("Um contato respondeu") leva a marca, o primeiro nome, o final do número e o número do contato no banco,
+  **nunca o texto**, e diz como pedir a conversa ou mandar um recado pelo contato (DEC-354). Ela segue a conversa pelo
+  roteiro e pelo conhecimento, sem esperar o Jean.
+- Quem saiu, a lista do não, o bloqueado, o esquecido e o apagado nunca avisam.
+- No mesmo PR, o texto do aviso do lead novo passou a dizer os tempos da DEC-350 e da DEC-351: a demonstração e o mini
+  teste, na próxima meia hora; o cadastro parado, 2 horas depois, uma vez.
 
 ## DEC-352 — O lead sem reunião marcada não vira pergunta ao Jean
 

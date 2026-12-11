@@ -227,6 +227,10 @@ missão (DEC-178). O CRM acrescenta, só na hora, e só isto:
 - o lead e o "quer falar com o Jean" (como hoje);
 - o fim dos retornos de um lead;
 - uma pergunta dela que trava um passo (DEC-185).
+- o contato que respondeu (DEC-353, desde 10/12/2026): o servidor (o 93, a cada minuto) avisa uma vez a resposta que
+  chega depois de uma mensagem dela e de pelo menos 1 hora sem ele escrever, com a marca, o primeiro nome, o final do
+  número e o número do contato no banco, nunca o texto; ela segue a conversa sem esperar o Jean, e ele pede a conversa
+  ou manda um recado pelo contato (DEC-354).
 
 **Sem aviso automático todo dia e sem resumo às segundas.** O resumo vai só quando o Jean pede.
 

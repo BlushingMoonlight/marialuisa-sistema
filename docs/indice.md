@@ -5,7 +5,7 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (341)
+## Decisões (343)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
@@ -15,6 +15,8 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
 | DEC-356 | A mesma pessoa com outro número junta no contato que já existe | — |
 | DEC-355 | A prospecção sai no máximo uma a frio por minuto | trava 30 |
+| DEC-354 | O recado a um contato do banco, sem o Jean digitar o número | sql/141; trava 110 |
+| DEC-353 | O aviso de que o contato respondeu sai pelo servidor | sql/141; trava 110; workflow 93, 30 |
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
 | DEC-351 | O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só | sql/140; trava 109 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
@@ -351,7 +353,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (109)
+## Travas (110)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -464,3 +466,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 107 | Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele: o pedido vale só com a frase da própria pessoa, de daqui a 5 minutos (…) | banco, n8n |
 | 108 | Toda entrada do site da AVX entra direto, com a porta fechada por padrão, e só recebe a resposta, uma vez: o webhook público do 95 confere o cabeçalho de (…) | n8n, banco, `scripts/hosts_permitidos.json` |
 | 109 | O lead dos sites na hora, com um aviso só: a pessoa que chega por uma entrada do site vira lead quente no CRM e a vez abre na hora; o aviso do lead é (…) | n8n, banco |
+| 110 | O aviso da resposta e o recado pelo contato: a resposta de um contato avisa o Jean uma vez, sem o texto, só depois de uma mensagem dela que saiu e de pelo (…) | n8n, banco |
