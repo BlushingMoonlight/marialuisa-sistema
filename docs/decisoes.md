@@ -7,28 +7,27 @@ número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001
 Próximo número livre: **DEC-385**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 estão reservados para
 outra sessão (11/12/2026).
 
-## DEC-384 — A reunião pelos horários livres de verdade do Jean, nos dois negócios: o plano e o passo do Jean
+## DEC-384 — A reunião pelos 2 horários livres da agenda do Jean, nas entradas da AVX e da RXSync
 
-11/12/2026. Decisão do Jean (11/12), pelo orquestrador. **Plano; nada muda no código neste PR.** O que já existe e o
-que falta para o cliente da AVX e do RXSync marcar a reunião vendo os horários livres de verdade do Jean.
+11/12/2026. Decisão do Jean (11/12), pelo orquestrador, com a resposta dele do mesmo dia: **ela oferece 2 horários
+livres da agenda dele.** Fluxo na seção 1 de `docs/fluxo/mecanismos.md` ("Os 2 horários livres"); trava 112.
 
-- **O que já existe:** o 09 lê a agenda do Jean pelo endereço secreto em iCal (a variável `ML_AGENDA_ICAL` do servidor,
-  DEC-197, DEC-221) e guarda só o começo e o fim dos ocupados dos próximos 30 dias; um horário só é livre na faixa de
-  reunião (hoje segunda e quinta, 9h às 11h e 13h30 às 20h, DEC-202), sem exceção, sem compromisso na agenda e sem
-  reserva; quando a pessoa diz um dia e uma hora, o servidor confere e reserva até o Jean confirmar, e no ocupado
-  sugere o livre mais perto. A IA nunca vê a agenda.
-- **O que falta:** (1) o endereço da agenda na variável: sem ele, o 09 não lê nada e só a faixa e as exceções contam
-  (a leitura daqui não mostra a variável; o Jean confirma); (2) ela oferecer os horários livres (hoje ela pergunta
-  quando a pessoa pode e só sugere o livre quando o pedido cai no ocupado, DEC-197): mudar isso é mudança de
-  comportamento, e entra primeiro no fluxo (`docs/fluxo/mecanismos.md`, seção 1), com 2 ou 3 livres oferecidos sem
-  mostrar a agenda; (3) a reunião por marca (DEC-260), construída e desligada, ligada nas entradas da AVX e do RXSync
-  pelo comando do Jean.
+- **O que já existia:** o 09 lê a agenda do Jean pelo endereço secreto em iCal (a variável `ML_AGENDA_ICAL`, DEC-197,
+  DEC-221) e guarda só o começo e o fim dos ocupados; um horário só é livre na faixa de reunião (DEC-202), sem
+  exceção, sem compromisso e sem reserva; a escolha é conferida e reservada até o Jean confirmar. O 21 já oferecia os
+  2 primeiros livres quando o servidor os devolvia (DEC-260), só com a retomada da marca ligada (na AVX, com a ficha).
+- **O que muda (`sql/166`):** com a agenda lida na última hora (`ml.agenda_do_jean_lida`), a
+  `ml.horarios_para_oferecer` devolve os 2 primeiros livres, em dias diferentes, também a quem chegou por uma entrada
+  ligada da AVX (`avx.ficha`) ou da RXSync (`rxsync.ficha`, `rxsync.chat`, `rxsync.demonstracao`), nos papéis 2 e 3,
+  fora dos clientes. A pessoa escolhe um ou diz outro, e vale a conferência e a reserva de sempre.
+- **Sem a variável, como hoje:** sem o endereço, ou com a leitura parada há mais de 1 hora, só a regra de antes. Nada
+  é ligado por esta decisão: ela só segue as entradas que o Jean já ligou. Sem credencial nova nem conexão nova; marcar
+  o compromisso na agenda continua só pelo Projeto (DEC-114).
 - **O passo do Jean:** no Google Agenda (computador), Configurações › a agenda dele › "Endereço secreto no formato
   iCal", copiar; no Dokploy, projeto `ml`, serviço do n8n, Environment, pôr em `ML_AGENDA_ICAL` e salvar com Deploy.
   Nada de colar o endereço em conversa, PR ou Issue. Depois, avisar o orquestrador, que confere pelo "Ler estado" que
   os ocupados chegam.
-- **Sem credencial nova nem conexão nova:** o iCal é só leitura e já tem o lugar dele (o ADR 0009 aceita a variável).
-  Marcar o compromisso na agenda continua só pelo Projeto (DEC-114).
+- Testes: `testes/banco/166_horarios_da_agenda.sql` e `testes/n8n/reuniao_oferece.mjs`.
 
 ## DEC-383 — O SQL e os manuais também tentam de novo no ConnectTimeout; Consuelo e Tuca no neutro
 

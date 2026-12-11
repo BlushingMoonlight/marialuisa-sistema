@@ -9,7 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-384 | A reunião pelos horários livres de verdade do Jean, nos dois negócios: o plano e o passo do Jean | — |
+| DEC-384 | A reunião pelos 2 horários livres da agenda do Jean, nas entradas da AVX e da RXSync | trava 112 |
 | DEC-383 | O SQL e os manuais também tentam de novo no ConnectTimeout; Consuelo e Tuca no neutro | — |
 | DEC-382 | Os pedidos de melhoria da Maria: só comentário; a rodada diária de PR saiu | — |
 | DEC-381 | Saem as duas colunas do aviso de IA na tabela de mensagens (apaga dado) | sql/164 |
@@ -372,7 +372,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (111)
+## Travas (112)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -461,9 +461,9 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 83 | Aviso técnico nunca vai ao WhatsApp do Jean: o alarme do sistema vai por e-mail, menos o resultado da troca de modelo, que vai também ao WhatsApp; com o touch (…) | n8n, banco |
 | 84 | A mensagem à clínica cliente vai ao WhatsApp do dono, nunca ao que a assistente da clínica atende, e nunca leva dado de paciente | n8n, banco |
 | 85 | Cobrança só com o texto aprovado e o link oficial; retenção sem desconto; o desconto é do Jean | n8n, Git |
-| 86 | Os pedidos de melhoria e o registro técnico sem dado de terceiro; o token só lê, cria e comenta Issue e põe etiqueta | n8n, GitHub |
+| 86 | Os pedidos de melhoria e o registro técnico sem dado de terceiro; o token só lê, cria e comenta Issue | n8n, GitHub |
 | 87 | Touch point desligado: nada daquela função sai; o n8n confere o estado antes de cada envio; cada função nova nasce desligada | n8n, banco |
-| 88 | A rodada diária só mexe nas pastas permitidas, nunca nos testes, na CI, nas travas nem nos conferidores; até 3 Merges sozinha por dia; só com a régua verde; o (…) | GitHub, CI, banco |
+| 88 | Nada entra sozinho no código: os pedidos de melhoria da Maria são só Issue ou comentário, e o orquestrador decide o que vai ao próximo PR | Git, n8n |
 | 89 | O resumo da semana: as frases das pessoas vão à IA só para agrupar os temas, num bloco marcado como dado de terceiro, sem os sinais que fecham o bloco; do que (…) | n8n |
 | 90 | Saúde e vida pessoal fora da ficha e do recado: a dor e as objeções da ficha de passagem com uma palavra da lista da trava 53 não são gravadas nem vão no (…) | banco |
 | 91 | O lead novo sempre avisa o Jean: o `geral.lead_novo` não se desliga, e o "parar tudo" e o "tudo" da empresa não o param; o evento de lead entra na fila do (…) | banco e o 93 |
@@ -487,3 +487,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 109 | O lead dos sites na hora, com um aviso só: a pessoa que chega por uma entrada do site vira lead quente no CRM e a vez abre na hora; o aviso do lead é (…) | n8n, banco |
 | 110 | O aviso da resposta e o recado pelo contato: a resposta de um contato avisa o Jean uma vez, sem o texto, só depois de uma mensagem dela que saiu e de pelo (…) | n8n, banco |
 | 111 | O aviso de um contato conta quem é a pessoa antes da novidade, só com fatos do banco e só da marca do contato: nunca texto de conversa além da frase já (…) | n8n, banco |
+| 112 | A reunião pelos horários livres do Jean: ela só oferece os 2 primeiros livres que o servidor calcula, nunca mostra a agenda nem o que ocupa o Jean; sem o (…) | banco, n8n |

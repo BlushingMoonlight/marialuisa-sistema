@@ -77,6 +77,8 @@ jobs:
         run: node testes/n8n/publicar_tenta_de_novo.mjs
       - name: Testar as melhorias que só comentam (DEC-382)
         run: node testes/n8n/melhorias_so_comentam.mjs
+      - name: Testar a reunião pelos horários livres do Jean (DEC-384)
+        run: node testes/n8n/reuniao_oferece.mjs
       - name: Testar as faixas dos workflows (DEC-255)
         run: node testes/n8n/faixas.mjs
       - name: Testar a API dos negócios e o comando dos touch points (DEC-256)
