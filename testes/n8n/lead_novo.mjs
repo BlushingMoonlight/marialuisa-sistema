@@ -118,4 +118,12 @@ caso('o 30: o contexto em cada aviso de um contato, antes da novidade', () => {
   assert.match(comContexto('lead', d, '{"conhecida": true, "ultima": "site", "desde": "ontem"}').texto, /que passou pelo site ontem, /);
 });
 
+caso('o 30: o chat do suporte avisa "suporte", não "lead novo" (DEC-400)', () => {
+  const a = aviso({ marca: 'RXSync', entrada: 'suporte', nome: 'Pessoa', final: '0893', origem: 'suporte', frase: 'Como troco o horário', ela_chama: true });
+  assert.equal(a.assunto, 'Maria Luísa, Suporte da RXSync');
+  assert.match(a.texto, /^Na RXSync, Pessoa, do número terminado em 0893, pediu suporte pelo chat do site agora\./);
+  assert.match(a.texto, /Escreveu "Como troco o horário"\. Respondo pelo manual de clientes; o que eu não souber, te pergunto antes de responder, sem dizer nada à clínica\./);
+  assert.doesNotMatch(a.texto + a.assunto, /[Ll]ead/);
+});
+
 console.log(`${n} casos do lead novo passaram.`);
