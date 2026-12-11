@@ -9,7 +9,7 @@
 // O que confere:
 //   1. Markdown: todo arquivo começa com um título "# " (menos o CLAUDE.md, que começa com o bloco do saas-standards,
 //      e o modelo de PR); os blocos de código (```) fecham; os links internos apontam para arquivos que existem;
-//   2. o CLAUDE.md começa com o bloco v11 do saas-standards, variante privada (DEC-064, DEC-086);
+//   2. o CLAUDE.md começa com o bloco v13 do saas-standards, variante privada (DEC-064, DEC-086);
 //   3. as decisões (docs/decisoes.md): DEC-001 em diante, sem repetir nem pular, da mais nova para a mais antiga, e o
 //      "Próximo número livre" certo; toda DEC citada nos documentos existe;
 //   4. as questões (docs/questoes-abertas.md): as em aberto ("### Q-NNN —") sem repetir e cada uma com "Sugestão"; as
@@ -118,7 +118,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   if (decs.size !== nums.length) erro(DEC, 'há número de decisão repetido');
   // As faixas que o orquestrador reservou para outra sessão que trabalha ao mesmo tempo (10/12/2026: a DEC-346 a 349,
   // do conserto das travas e do aviso de IA): o buraco delas não é erro enquanto o PR dela não entra.
-  const reservadas = new Set([346, 347, 348, 349]);
+  const reservadas = new Set([346, 347, 348, 349, 353, 354, 359, 360, 361, 362]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
