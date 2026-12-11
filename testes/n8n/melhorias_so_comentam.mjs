@@ -17,6 +17,6 @@ assert.notEqual(r.status, 0, 'o verificar deixou passar o ramo rodada/');
 assert.match(r.stdout + r.stderr, /a rodada diária saiu \(DEC-382\)/);
 // O prompt da tarefa agendada só a faz parar.
 const p = fs.readFileSync('docs/rodada/prompt.md', 'utf8');
-const corpo = p.slice(p.indexOf('--- começo ---'), p.indexOf('--- fim ---'));
+const corpo = p.slice(p.indexOf('\n--- começo ---\n'), p.indexOf('\n--- fim ---\n'));
 assert.match(corpo, /A rodada diária saiu \(DEC-382\)/); assert.match(corpo, /Não abra, não dê Merge/);
 console.log('ok  as melhorias só comentam (DEC-382)');
