@@ -30,8 +30,10 @@ publicação, pela cópia e pelo vigia).
 - O gênero sai do primeiro nome, por regra fechada no "Montar o aviso" (`generoDoNome`): as listas de nomes femininos e
   masculinos que fogem da regra, e o fim em -a ou -o; nada de IA nem de adivinhar pela conversa.
 - **Fica no neutro de hoje** ("Ariel, que...", "uma pessoa"): o nome que pode ser dos dois gêneros (a lista do
-  `NOME_DOS_DOIS`, como Ariel, Darci, Juraci, Andrea, Kim), o nome sem fim claro (Wesley, Jordan), a empresa e as
-  palavras genéricas (Loja, Clínica, Pessoa) e a falta de nome. "Ele" e "ela" continuam fora do texto.
+  `NOME_DOS_DOIS`, como Ariel, Darci, Juraci, Andrea, Kim), o nome sem fim claro (Wesley, Jordan), as palavras genéricas
+  (Loja, Clínica, Pessoa) e a falta de nome; o nome de empresa no lugar do nome segue a primeira palavra ("a Construtora
+  Alfa"). Os femininos em -o/-ão (Conceição, Socorro, Rosário), os apelidos de homem em -a (Zeca, Juca, Guga) e os dos dois
+  gêneros (Rafa, Cleo, Sacha) estão nas listas. "Ele" e "ela" continuam fora do texto.
 - Teste em `testes/n8n/avisos_de_negocio.mjs`, com nomes inventados.
 
 ## DEC-378 — No aviso, a empresa do CRM só com a relação no negócio do contato
