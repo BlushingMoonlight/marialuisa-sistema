@@ -9,8 +9,36 @@ export function exigirConfig() {
   if (!BASE || !KEY) throw new Error('Faltam os segredos N8N_URL e/ou N8N_API_KEY no GitHub (Settings › Secrets and variables › Actions).');
 }
 
+// Tentar de novo sozinho só quando a conexão nem abriu (DEC-380): o ConnectTimeout da primeira chamada da Action, a
+// conexão recusada, o nome que não resolveu. Nesses casos o pedido não chegou ao n8n, então repetir não aplica nada
+// duas vezes. A conexão que caiu no meio (ECONNRESET) só é repetida na leitura (GET), que não muda nada; a gravação que
+// caiu no meio não é repetida, porque pode ter sido aplicada. Resposta HTTP de erro nunca é repetida aqui.
+export const ESPERAS_MS = [5000, 15000, 30000];   // 4 tentativas no total
+const CONEXAO_NAO_ABRIU = /UND_ERR_CONNECT_TIMEOUT|ConnectTimeout|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH/;
+const CONEXAO_CAIU = /ECONNRESET|UND_ERR_SOCKET|EPIPE|ETIMEDOUT|UND_ERR_HEADERS_TIMEOUT|other side closed/;
+const textoDoErro = e => [e && e.name, e && e.code, e && e.message, e && e.cause && e.cause.name, e && e.cause && e.cause.code,
+  e && e.cause && e.cause.message].filter(Boolean).join(' ');
+export function vaiTentarDeNovo(metodo, e) {
+  const t = textoDoErro(e);
+  if (CONEXAO_NAO_ABRIU.test(t)) return true;
+  return metodo === 'GET' && CONEXAO_CAIU.test(t);
+}
+// Trocáveis só no teste (testes/n8n/publicar_tenta_de_novo.mjs).
+export const _teste = { fetch: (...a) => fetch(...a), esperar: ms => new Promise(r => setTimeout(r, ms)) };
+
+async function buscarComNovasTentativas(metodo, url, opcoes) {
+  for (let i = 0; ; i++) {
+    try { return await _teste.fetch(url, opcoes); }
+    catch (e) {
+      if (i >= ESPERAS_MS.length || !vaiTentarDeNovo(metodo, e)) throw e;
+      console.log(`::notice title=n8n::${metodo} ${url.replace(BASE, '')}: a conexão falhou antes da resposta (${textoDoErro(e).slice(0, 120)}); tento de novo em ${ESPERAS_MS[i] / 1000} s (tentativa ${i + 2} de ${ESPERAS_MS.length + 1}).`);
+      await _teste.esperar(ESPERAS_MS[i]);
+    }
+  }
+}
+
 export async function api(metodo, caminho, corpo) {
-  const r = await fetch(BASE + '/api/v1' + caminho, {
+  const r = await buscarComNovasTentativas(metodo, BASE + '/api/v1' + caminho, {
     method: metodo,
     headers: { 'X-N8N-API-KEY': KEY, 'Content-Type': 'application/json', accept: 'application/json' },
     body: corpo === undefined ? undefined : JSON.stringify(corpo),

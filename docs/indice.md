@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (357)
+## Decisões (359)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-380 | A publicação no n8n tenta de novo sozinha quando a conexão nem abre | — |
+| DEC-379 | Nos avisos ao Jean, o artigo pelo primeiro nome | trava 98 |
 | DEC-378 | No aviso, a empresa do CRM só com a relação no negócio do contato | sql/163; trava 111 |
 | DEC-377 | O lote do dia diz o máximo de retornos de hoje | sql/162 |
 | DEC-376 | O aviso da resposta sem dobra na secretária, e o índice por data | sql/161 |
@@ -63,7 +65,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-319 | Para fora, a equipe: o Jean não aparece para os contatos da RXSync e da AVX | sql/118; trava 101 |
 | DEC-318 | Pelo WhatsApp do Jean, ela lembra a conversa recente e lê a resposta curta como resposta | sql/117; trava 100; workflow 17 |
 | DEC-317 | Pelo WhatsApp do Jean, a citação só da conversa daquele contato, lida na hora | sql/116; trava 99; workflow 17 |
-| DEC-316 | O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa (mudou em parte: DEC-375) | sql/115; trava 98 |
+| DEC-316 | O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa (mudou em parte: DEC-375, DEC-379) | sql/115; trava 98 |
 | DEC-315 | O evento atrasado e o de quem já conversa não abrem conversa | sql/114; trava 97 |
 | DEC-314 | Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync (substituída em parte pela DEC-347: fica um nome só e a marca no feminino) (mudou em parte: DEC-347) | sql/113; trava 96 |
 | DEC-313 | As chaves do RXSync entram na API da Maria | — |

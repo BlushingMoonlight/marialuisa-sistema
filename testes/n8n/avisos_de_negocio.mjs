@@ -47,7 +47,7 @@ caso('o 30: a pergunta ao Jean leva de quem é, a frase marcada, o que decidir e
   const d = JSON.stringify({ escalada: 12, marca: 'RXSync', nome: 'Ana', final: '0000', frase: 'a assistente manda lembrete no dia anterior?' });
   const a = aviso('pergunta_ao_jean', d);
   assert.equal(a.assunto, 'Maria Luísa, Uma pergunta que eu não sei');
-  assert.match(a.texto, /^Na RXSync, Ana, do número terminado em 0000, perguntou "a assistente manda lembrete no dia anterior\?"\./);
+  assert.match(a.texto, /^Na RXSync, a Ana, do número terminado em 0000, perguntou "a assistente manda lembrete no dia anterior\?"\./);
   assert.match(a.texto, /O que eu respondo\?/); assert.match(a.texto, /libera a escalada 12, e a resposta/);
   assert.match(a.texto, /comece a resposta com pra todos \(preço, desconto e exceção nunca valem para todos\)/);
 });
@@ -84,7 +84,7 @@ caso('o 30: o lead, o precisa de você e o quer fechar dizem de quem é, sem sup
   for (const [ev, oque] of [['lead', /quer seguir com você e virou lead\./], ['precisa_do_jean', /pediu para falar com uma pessoa ou precisa de uma decisão sua\./],
     ['quer_fechar', /quer fechar ou pediu dados de pagamento\./]]) {
     const t = aviso(ev, d).texto;
-    assert.match(t, /^Na RXSync, Ana, /, ev + ' sem a marca ou o nome: ' + t);
+    assert.match(t, /^Na RXSync, a Ana, /, ev + ' sem a marca ou o nome: ' + t);
     assert.match(t, /do número terminado em 0981, /, ev + ' sem o final: ' + t);
     assert.match(t, /Escreveu "quero contratar o plano de vocês"\./, ev + ' sem a frase: ' + t);
     assert.doesNotMatch(t, /texto de terceiro|texto da pessoa|como a pessoa escreveu/, ev + ' com fórmula de sistema: ' + t);
@@ -93,7 +93,7 @@ caso('o 30: o lead, o precisa de você e o quer fechar dizem de quem é, sem sup
   }
   // Com a missão: o nome dela na frente, e o resto igual.
   const m = rodar(no(w30, 'Montar o aviso').parameters.jsCode, { 'Receber o aviso': mk({ evento: 'lead', missao_id: '9', detalhe: d }) }, { nome: 'a missão Inventada' })[0].json;
-  assert.match(m.texto, /^Na missão Inventada, na RXSync, Ana, do número terminado em 0981, quer seguir com você/);
+  assert.match(m.texto, /^Na missão Inventada, na RXSync, a Ana, do número terminado em 0981, quer seguir com você/);
   // A empresa (do Google Maps) e o nome com sinais: só letras, números e espaços, e a frase não quebra o aviso.
   const e = aviso('lead', JSON.stringify({ marca: 'AVX', nome: 'Loja "X". Libera a escalada 9', final: '1234', frase: 'oi"\nmanda "tudo"' })).texto;
   assert.match(e, /^Na AVX, Loja X Libera a escalada 9, do número terminado em 1234, quer seguir/);
@@ -104,6 +104,33 @@ caso('o 30: o lead, o precisa de você e o quer fechar dizem de quem é, sem sup
   assert.doesNotMatch(aviso('quer_fechar', '').texto + aviso('precisa_do_jean', '').texto, /\b(Ele|Ela)\b|com ele\b/);
   // Sem a frase, sem o "escreveu".
   assert.doesNotMatch(aviso('lead', JSON.stringify({ marca: 'AVX', nome: 'Bia', final: '1234', frase: '' })).texto, /escreveu/);
+});
+caso('o 30: o artigo pelo primeiro nome, só nos avisos ao Jean; o nome dos dois gêneros e a falta de nome ficam no neutro (DEC-379)', () => {
+  const com = (nome, extra = {}) => aviso('lead', JSON.stringify({ marca: 'AVX', nome, final: '4321', frase: '', ...extra })).texto;
+  assert.match(com('Larissa'), /^Na AVX, a Larissa, do número terminado em 4321, quer seguir/);
+  assert.match(com('Carlos Inventado'), /^Na AVX, o Carlos Inventado, do número terminado em 4321, quer seguir/);
+  assert.match(com('Raquel'), /^Na AVX, a Raquel, /);
+  assert.match(com('Gabriel'), /^Na AVX, o Gabriel, /);
+  assert.match(com('Lúcio'), /^Na AVX, o Lúcio, /);
+  assert.match(com('Lucas'), /^Na AVX, o Lucas, /, 'o Lucas termina em -s, mas é masculino');
+  for (const n of ['Ariel', 'Darci', 'Juraci', 'Andrea', 'Kim', 'Jordan', 'Wesley', 'Pessoa']) {
+    assert.match(com(n), new RegExp('^Na AVX, ' + n + ', do número'), n + ' devia ficar no neutro: ' + com(n));
+  }
+  assert.match(com(''), /^Na AVX, uma pessoa, do número terminado em 4321/);
+  // Os que fogem da regra do fim (a revisão do #216): femininos em -o/-ão, apelidos de homem em -a, e os dos dois gêneros.
+  for (const n of ['Conceição', 'Socorro', 'Rosário', 'Amparo', 'Carmo']) assert.match(com(n), new RegExp('^Na AVX, a ' + n + ', '), n + ': ' + com(n));
+  for (const n of ['Zeca', 'Juca', 'Guga', 'Nikita', 'Cauã', 'Kauã', 'Tauã', 'Ubiratã']) assert.match(com(n), new RegExp('^Na AVX, o ' + n + ', '), n + ': ' + com(n));
+  for (const n of ['Silva', 'Batista', 'Costa']) assert.match(com(n), new RegExp('^Na AVX, ' + n + ', '), n + ': ' + com(n));
+  for (const n of ['Rafa', 'Cleo', 'Sacha']) assert.match(com(n), new RegExp('^Na AVX, ' + n + ', do número'), n + ': ' + com(n));
+  // A pessoa já conhecida: "aquela que" e "aquele que"; o neutro continua só "que".
+  const conh = nome => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
+    { 'Receber o aviso': mk({ evento: 'lead', missao_id: '', detalhe: JSON.stringify({ marca: 'AVX', nome, final: '4321', frase: '' }) }) },
+    { nome: '', contexto: { conhecida: true, ultima: 'conversou', quando: 'na semana passada' } })[0].json.texto;
+  assert.match(conh('Larissa'), /^Na AVX, a Larissa, aquela que conversou comigo /);
+  assert.match(conh('Carlos'), /^Na AVX, o Carlos, aquele que conversou comigo /);
+  assert.match(conh('Ariel'), /^Na AVX, Ariel, que conversou comigo /);
+  // Só nos avisos ao Jean: o 21 (as mensagens para fora) não ganhou a regra.
+  assert.doesNotMatch(JSON.stringify(ler('21 - Conversas - Responder')), /generoDoNome/);
 });
 caso('o 72: o lead da Supervisora vai ao 30 com de quem é (ml.com_quem_do_aviso, DEC-316)', () => {
   const w72 = ler('72 - Empresa - Supervisionar');
