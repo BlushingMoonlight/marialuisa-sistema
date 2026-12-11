@@ -179,7 +179,34 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(86::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "11af7e9b-b34b-5e55-8ef3-3899c851a3ac",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1440,
+        0
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -232,6 +259,17 @@
         [
           {
             "node": "Gravar a sondagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar a sondagem": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

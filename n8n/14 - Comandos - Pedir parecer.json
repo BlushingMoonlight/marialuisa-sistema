@@ -165,6 +165,45 @@
           "waitForSubWorkflow": false
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(14::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "d67c4625-b45d-5aa3-92e6-b72602991972",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1120,
+        280
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Montar o parecer (40)\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "id": "8f111b21-a63a-56ed-9017-306873e26092",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        280
+      ]
     }
   ],
   "connections": {
@@ -222,6 +261,28 @@
           }
         ],
         []
+      ]
+    },
+    "Montar o parecer (40)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

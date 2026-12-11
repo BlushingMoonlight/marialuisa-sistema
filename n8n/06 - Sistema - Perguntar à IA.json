@@ -1013,6 +1013,45 @@
       "parameters": {
         "jsCode": "// O teto de verba do dia ou do mês cortou (DEC-206, DEC-225, trava 62): nada vai à IA, e quem chamou guarda a mensagem\n// para depois; o 05 a manda de novo quando a verba voltar (ml.verba_livre_agora).\nreturn [{ json: { ok: false, motivo: 'teto_de_verba' } }];"
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(6::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "98fa1dc4-5589-561f-92b0-b6d3e0d14897",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2660,
+        320
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver a resposta\", \"Devolver: a IA parou\", \"Devolver: o teto de verba\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "id": "3ff9b955-7ef2-5f85-b154-5f16d3512ffd",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        320
+      ]
     }
   ],
   "connections": {
@@ -1395,6 +1434,50 @@
         [
           {
             "node": "Devolver: o teto de verba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver a resposta": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver: a IA parou": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver: o teto de verba": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
             "type": "main",
             "index": 0
           }

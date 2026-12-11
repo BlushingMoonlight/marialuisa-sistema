@@ -13,7 +13,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato. Na prospecção, só quando o Jean liga o retorno a frio na missão: um só, de 3 a 5 dias úteis depois da abertura, a quem nunca respondeu (DEC-183).\n\n**Ligado desde a DEC-084:** a IA anda pela OpenAI (a reserva) até a chave do Claude entrar.",
+        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato. Na prospecção, só quando o Jean liga o retorno a frio na missão: um só, de 3 a 5 dias úteis depois da abertura, a quem nunca respondeu (DEC-183).\n\n**Ligado desde a DEC-084:** a IA anda pela OpenAI (a reserva) até a chave do Claude entrar.\n\n**No fim, o \"Anotar que rodou bem\"** (ml.marcar_sucesso, DEC-405, trava 125): é o sinal de que a rodada terminou sem erro; só 3 seguidos, sem falha no meio, fecham uma falha aberta deste workflow, com o \"voltou a funcionar\". Sem ninguém a lembrar, o \"Quem lembrar\" segue com um item vazio (o \"sempre seguir\"), e o \"Tem quem lembrar?\" vai direto ao sinal.",
         "height": 260,
         "width": 520
       }
@@ -59,7 +59,8 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "2abb02bd-702a-465c-bf84-51a021a1cff8",
@@ -176,6 +177,32 @@
         },
         "options": {}
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(23::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "09f0e4fe-7fff-48f4-8088-2f384beff182",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        660,
+        460
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -210,7 +237,24 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à IA (21)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

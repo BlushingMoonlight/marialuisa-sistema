@@ -211,7 +211,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "5f6d1a46-3b51-46a6-9a36-8c8b8fa6eb8d",
@@ -377,7 +378,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "063cc25a-f50c-4a5b-833c-7e2f2eff2e3e",
@@ -571,7 +573,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "926e3a83-2e66-4bab-9aff-2135d26a32a1",
@@ -687,7 +690,8 @@
         "options": {
           "waitForSubWorkflow": false
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "63b9656a-8807-4c51-939e-66f71e99cd2c",
@@ -783,7 +787,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "68f9ac89-cf90-493e-99ab-513c5197de46",
@@ -899,7 +904,8 @@
         "options": {
           "waitForSubWorkflow": false
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "0fff57be-7c1b-4d3d-b219-9beddd45b5b4",
@@ -1106,7 +1112,34 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(20::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "150faab3-f33f-587c-90b8-d939819ace27",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2660,
+        354
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -1163,7 +1196,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Preparar o áudio": {
@@ -1284,7 +1323,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Transcrever?": {
@@ -1296,7 +1341,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Confirmar a saída?": {
@@ -1308,7 +1359,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Chamar a IA?": {
@@ -1320,7 +1377,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Avisar o Jean?": {
@@ -1332,7 +1395,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "É o Jean?": {
@@ -1344,7 +1413,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Casar pelo LID": {
@@ -1396,7 +1471,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Anotar o aviso do dia": {
@@ -1433,6 +1514,83 @@
         [
           {
             "node": "Segue para as conversas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar a mensagem do aparelho": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: sem o número": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: áudio sem o arquivo": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar a confirmação (25)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ordem do Jean (17)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (21)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

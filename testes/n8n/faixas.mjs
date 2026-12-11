@@ -4,7 +4,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/faixas.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-const base = JSON.parse(fs.readFileSync('n8n/30 - Avisos - Avisar o Jean.json', 'utf8'));
+const base = JSON.parse(fs.readFileSync('n8n/92 - API - Consultar leads.json', 'utf8'));
 let n = 0;
 const conferir = (nome, ajuste) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'faixas-'));

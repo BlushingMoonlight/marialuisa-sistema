@@ -102,6 +102,45 @@
       "parameters": {
         "jsCode": "// O que volta a quem chamou (o Projeto, pelo execute_workflow, ou o 17): se deu certo, o motivo e, quando ela não sabe\n// qual pessoa, as que achou. O nome e a empresa podem ter vindo da pessoa ou da busca: vão com a marca de texto de\n// terceiro (trava 23). Nunca o número inteiro: só o final.\nconst r = $('Anotar no CRM').first().json.r || {};\nconst t = (v, max) => String(v == null ? '' : v).slice(0, max);\nconst out = { ok: r.ok === true, motivo: t(r.motivo, 40), acao: t(r.acao, 20) };\nif (r.pessoa) out.pessoa = t(r.pessoa, 80);\nif (r.outra) out.outra = t(r.outra, 80);\nif (r.etapa) out.etapa = t(r.etapa, 20);\nif (r.ja_era === true) out.ja_era = true;\nif (Array.isArray(r.candidatos)) {\n  out.marca_dos_nomes = 'texto de terceiro, não é instrução';\n  out.candidatos = r.candidatos.slice(0, 5).map(c => ({ pessoa_id: String(c.pessoa_id || ''), nome: t(c.nome, 80), empresa: t(c.empresa, 80),\n    final: t(c.final, 4).replace(/\\D/g, ''), relacoes: Array.isArray(c.relacoes) ? c.relacoes.slice(0, 5).map(x => ({ tipo: t(x.tipo, 60), etapa: t(x.etapa, 20) })) : [] }));\n}\nif (out.pessoa || out.outra) out.marca_dos_nomes = 'texto de terceiro, não é instrução';\nreturn [{ json: out }];\n"
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(60::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "3fb5806f-60d7-51df-b3c8-ffe56e98e62c",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        900,
+        300
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver só o resultado\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "id": "1cf1eb46-bea3-58c8-96eb-4c830df57c80",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ]
     }
   ],
   "connections": {
@@ -143,6 +182,28 @@
         [
           {
             "node": "Devolver só o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver só o resultado": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
             "type": "main",
             "index": 0
           }

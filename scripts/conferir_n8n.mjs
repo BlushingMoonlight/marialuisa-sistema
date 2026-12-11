@@ -11,7 +11,8 @@
 //   Trigger é o marcador, menos no 00 e no 03, nunca igual ao webhookId e sem parâmetro (DEC-071); e as regras de
 //   perigo e de quem cita o quê (regras_n8n.mjs: "Available in MCP" só nos 10 a 16, no 19, no 50 e no 54, a leitura só no 18, as variáveis,
 //   os endereços, a chave geral da Evolution, a lista dos que ela não responde só no 16, os manuais só no 03); e todo
-//   workflow chamado por outro com "active": true (DEC-113).
+//   workflow chamado por outro com "active": true (DEC-113); e o "Anotar que rodou bem" em todo workflow, menos nas
+//   exceções da SEM_SINAL (DEC-405, trava 125).
 //   sql/: o nome NNN_assunto.sql, sem número repetido nem pulado; o cabeçalho (o que é, quem usa, pode rodar de novo);
 //   os dois SET LOCAL do começo; nenhum BEGIN/COMMIT; nenhum $1, $2... (o arquivo roda pelo EXECUTE da ml.aplicar_sql).
 import fs from 'node:fs'; import path from 'node:path';
@@ -33,6 +34,18 @@ const CHAMADOS = fs.existsSync(PASTA) ? chamadosDaPasta(PASTA) : new Set();
 // falam com a Maria só por ela, nunca pelo MCP.
 const FAIXAS = [[0, 9, 'Sistema'], [10, 19, 'Comandos'], [20, 29, 'Conversas'], [30, 39, 'Avisos'], [40, 49, 'Parecer'],
   [50, 59, 'Secretária'], [60, 69, 'CRM'], [70, 89, 'Empresa'], [90, 99, 'API']];
+// O sinal "rodou bem" (DEC-405, trava 125): todo workflow termina o caminho de sucesso no "Anotar que rodou bem", que
+// chama a ml.marcar_sucesso com o número dele e o id da execução; só 3 sucessos seguidos fecham uma falha aberta. Sem
+// o sinal, a falha dele nunca fecha. As exceções, cada uma com o porquê:
+const SEM_SINAL = {
+  '01': 'é o próprio workflow de erro: a falha dele não vai a ele mesmo (sem errorWorkflow) e nunca abre em ml.falhas',
+  '07': 'a busca de empresas não usa o banco (trava 38): a falha dela fica aberta até o Jean ver, e se repete calada',
+  '08': 'a pesquisa na internet não usa o banco (trava 38): a falha dela fica aberta e se repete calada, como a do 07',
+  '18': 'a leitura do Projeto (MCP Server Trigger): só ferramentas, sem caminho principal onde pôr o sinal',
+  '84': 'o painel de TV entra no banco só com o usuário do painel, que só lê (trava 70)',
+  '30': 'a falha do 30 nunca dá o "voltou" (DEC-038, DEC-402): fecha em silêncio depois de 6 horas sem se repetir',
+};
+const SINAL = 'Anotar que rodou bem';
 const areaDaFaixa = num => (FAIXAS.find(([de, ate]) => num >= de && num <= ate) || [])[2];
 for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsWith('.json')).sort() : []) {
   let w; try { w = JSON.parse(fs.readFileSync(path.join(PASTA, f), 'utf8')); } catch (e) { erro(f, 'JSON inválido'); continue; }
@@ -50,6 +63,31 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
   if (!ehErro && s.errorWorkflow !== ERRO_DE_TODOS) erro(f, `sem workflow de erro (errorWorkflow: "${ERRO_DE_TODOS}")`);
   if (ehErro && s.errorWorkflow) erro(f, 'o 01 não aponta para si mesmo como workflow de erro');
   for (const p of [...perigos(w), ...regrasDoGit(w)]) erro(f, p);
+  if (numTxt && !SEM_SINAL[numTxt]) {
+    const sinal = (w.nodes || []).find(n => n.name === SINAL);
+    const entra = Object.values(w.connections || {}).some(c => (c.main || []).some(o => (o || []).some(x => x.node === SINAL)));
+    if (!sinal) erro(f, `sem o "${SINAL}" no fim do caminho de sucesso (DEC-405, trava 125); se ele não precisa, explique na SEM_SINAL do conferir_n8n.mjs`);
+    else {
+      if (sinal.type !== 'n8n-nodes-base.postgres' || !new RegExp(`ml\\.marcar_sucesso\\(${Number(numTxt)}::smallint, \\$1\\)`).test(String((sinal.parameters || {}).query || '')))
+        erro(f, `o "${SINAL}" chama a ml.marcar_sucesso(${Number(numTxt)}::smallint, $1) pelo Postgres (DEC-405)`);
+      if (((sinal.parameters || {}).options || {}).queryReplacement !== '={{ [ $execution.id ] }}') erro(f, `o "${SINAL}" leva só o id da execução (DEC-405)`);
+      if (sinal.executeOnce !== true) erro(f, `o "${SINAL}" roda uma vez por passagem (executeOnce, DEC-405)`);
+      // A exceção explícita ao "não engolir erro": o sinal é só a anotação do sucesso, depois de o trabalho já ter sido
+      // feito. Se o banco piscar nele, o workflow não pode virar falha (o 25 devolveria erro ao 22 com a mensagem já
+      // enviada, e o 22 a trataria como falha no envio, com risco de reenvio ao terceiro), e o "Devolver o resultado"
+      // tem de rodar sempre: por isso o sinal segue com o erro (continueRegularOutput) e sempre com um item
+      // (alwaysOutputData). O pior caso é um sucesso a menos na conta, que só atrasa o "voltou".
+      if (sinal.onError !== 'continueRegularOutput' || sinal.alwaysOutputData !== true)
+        erro(f, `o "${SINAL}" segue mesmo com o banco fora (onError: continueRegularOutput e alwaysOutputData: true, DEC-405)`);
+      if (sinal.disabled) erro(f, `o "${SINAL}" está desligado`);
+      if (!entra) erro(f, `nada chega ao "${SINAL}" (DEC-405)`);
+      // Depois dele, só o "Devolver o resultado" de quem é chamado por outro workflow.
+      const depois = ((w.connections || {})[SINAL] || {}).main || [];
+      if (depois.some(o => (o || []).some(x => x.node !== 'Devolver o resultado'))) erro(f, `depois do "${SINAL}", só o "Devolver o resultado" (DEC-405)`);
+      const sub = (w.nodes || []).some(n => n.type === 'n8n-nodes-base.executeWorkflowTrigger');
+      if (sub && !depois.some(o => (o || []).some(x => x.node === 'Devolver o resultado'))) erro(f, `quem é chamado por outro devolve o resultado de antes do sinal ("Devolver o resultado", DEC-405)`);
+    }
+  }
   if (CHAMADOS.has(w.name) && w.active !== true) erro(f, 'é chamado por outro workflow e fica sempre ligado: o arquivo precisa de "active": true, como o 07 (DEC-113). Se veio desligado da cópia diária, veja por que ele foi desligado (o vigia?), corrija, volte o arquivo para true e republique');
   for (const n of w.nodes || []) {
     for (const [tipo, c] of Object.entries(n.credentials || {})) {

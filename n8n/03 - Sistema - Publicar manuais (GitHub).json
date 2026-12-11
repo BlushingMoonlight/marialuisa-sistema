@@ -144,7 +144,8 @@
         "options": {
           "responseCode": 403
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "6862c1da-b96a-45eb-bdf1-d9440facea9c",
@@ -208,7 +209,8 @@
         "options": {
           "responseCode": 400
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "9a6e04ad-694a-4ce3-93ab-78504ce840a7",
@@ -247,7 +249,8 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true, papel: $('Conferir pedido').first().json.papel }) }}",
         "options": {}
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "7dd99d21-fc18-4812-a524-3f7f9cd09dbe",
@@ -264,7 +267,34 @@
         "options": {
           "responseCode": 500
         }
-      }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(3::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "d7110a57-3715-5a4b-9a57-f2fea22ccebd",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1780,
+        215
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -371,6 +401,50 @@
         [
           {
             "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder erro": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder ok": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder pedido inválido": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder recusado": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

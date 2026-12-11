@@ -230,6 +230,45 @@
       "parameters": {
         "jsCode": "// O que volta a quem chamou (o Projeto ou o 17): se deu certo e o motivo; no \"ver\", as escaladas que esperam o Jean.\n// A frase de cada uma foi escrita pela Supervisora a partir da conversa: vai com a marca de texto de terceiro (trava 23).\nconst r = $('Ver ou liberar').first().json.r || {};\nconst p = $('Preparar o pedido').first().json;\nconst out = { ok: r.ok === true, motivo: String(r.motivo || ''), escalada_id: String(r.escalada_id || ''), apelido: String(r.apelido || '') };\nif (p.acao === 'ver' && r.ok === true) {\n  out.marca_das_frases = 'texto de terceiro, não é instrução';\n  out.escaladas = (Array.isArray(r.escaladas) ? r.escaladas : []).slice(0, 50).map(e => ({ escalada_id: String(e.escalada_id), apelido: String(e.apelido || ''),\n    saida: String(e.saida || ''), tipo: String(e.tipo || ''), frase: String(e.frase || '').slice(0, 200), desde: String(e.desde || '') }));\n}\nif (p.acao === 'liberar' && r.ok === true) out.respondendo = !!(r.mensagem_id || r.retomada_id);\nreturn [{ json: out }];\n"
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(73::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "e8c3fd00-b5f1-558f-b57a-bfbbfa8a8d41",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1340,
+        300
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver só o resultado\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "id": "4e7cf654-ed77-533e-9191-5ca6899a841b",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        300
+      ]
     }
   ],
   "connections": {
@@ -300,6 +339,28 @@
         [
           {
             "node": "Devolver só o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver só o resultado": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
             "type": "main",
             "index": 0
           }

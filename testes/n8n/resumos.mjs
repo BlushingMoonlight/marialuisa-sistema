@@ -18,7 +18,7 @@ const aviso = (evento, detalhe) => rodar(no(w30, 'Montar o aviso').parameters.js
 caso('o 31: de 10 em 10 minutos, o banco decide; a semana passa pela IA só com 2 frases ou mais', () => {
   assert.equal(no(w31, 'De 10 em 10 minutos').parameters.rule.interval[0].minutesInterval, 10);
   assert.equal(no(w31, 'Ver os resumos do dia e da semana').parameters.query, 'SELECT * FROM ml.resumos_a_mandar();');
-  assert.deepEqual(liga(w31, 'Tem resumo?', 1), []);
+  assert.deepEqual(liga(w31, 'Tem resumo?', 1), ['Anotar que rodou bem']);
   assert.deepEqual(liga(w31, 'É o da semana?', 0), ['Montar o pedido dos temas']);
   assert.deepEqual(liga(w31, 'É o da semana?', 1), ['Mandar o resumo do dia ou da semana']);
   assert.deepEqual(liga(w31, 'Tem frases para agrupar?', 1), ['Juntar os temas']);

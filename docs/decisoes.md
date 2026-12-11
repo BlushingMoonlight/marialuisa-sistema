@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-412**. A DEC-405 é da falha resolvida, num PR em paralelo. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-412**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
 
 ## DEC-411 — No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege
@@ -30,6 +30,48 @@ paralelo de 10 e 11/12/2026 acabaram).
 ## DEC-406 — O que pede o "pode" quando a Maria só conversa
 
 11/12/2026. Resposta do Jean à Q-152, passada pelo orquestrador. Dinheiro (verba, meta, troca de modelo), apagar dado (esquecer, tirar material, tirar dos "Números que ela não responde"), mensagem a mais de 5 pessoas (lote, "bora trabalhar", ligar o touch point que manda a muita gente), o recado a um contato, a troca do número e o desligar do `<marca>.saida`, do `geral.avisos_de_negocio` e do `*.aviso_ia` pedem o "pode"; o que só protege (desligar, pausar, parar tudo, segurar) e o resto do dia a dia saem direto, com a frase de confirmação. O grupo é do catálogo, nunca da IA. Seção 2.1 de [`docs/fluxo/conversa.md`](fluxo/conversa.md); trava 116.
+
+## DEC-405 — A falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio
+
+11/12/2026. Decisão do Jean de 11/12/2026 (o alarme de falha tem de funcionar direito), passada pelo orquestrador.
+**Substitui a parte do "resolvida" da DEC-162** (a falha que não se repetia há 6 horas era dada como resolvida); o
+resto da DEC-162 (o "continua" a cada 6 horas) e a DEC-402 continuam. O fluxo: `docs/fluxo/mecanismos.md`, seção 5.
+
+- **O problema:** um workflow diário que falha todo dia (o 02, o 23) recebia o "voltou a funcionar" toda manhã, 6 horas
+  depois da falha, sem ter voltado; e a falha seguinte abria como nova, sem nunca chegar ao "continua".
+- **O certo, como nos monitores de rotina** (Sentry Crons, Healthchecks.io, Better Stack; as fontes no fluxo): a falha
+  aberta só fecha com **sinais de sucesso do mesmo workflow, depois da última falha**. O sinal é o nó "Anotar que rodou
+  bem" no fim de cada caminho de sucesso (`ml.marcar_sucesso(NN, id da execução)`, `sql/185`): um comando só, que soma
+  um sucesso seguido em `ml.estado_workflows` (chave `rodou_bem`), sem nada da conversa. A conta é por execução: os ids
+  das 3 últimas ficam guardados, e a mesma execução que passa pelo sinal de novo, até com outra no meio (A, B, A),
+  não conta duas vezes.
+- **O sinal nunca vira falha:** é a exceção explícita ao "não engolir erro". Ele só anota o sucesso depois de o
+  trabalho feito; se o banco piscar nele, o workflow segue (`onError: continueRegularOutput`, `alwaysOutputData`), e o
+  "Devolver o resultado" roda sempre. Sem isso, o 25 devolveria erro ao 22 com a mensagem já enviada, e o 22 a
+  trataria como falha no envio, com risco de reenvio ao terceiro (o revisor do #234). O pior caso é um sucesso a menos
+  na conta, que só atrasa o "voltou".
+- **Contra a falha intermitente: 3 sucessos seguidos, sem falha no meio**, como o "recovery threshold" do Sentry. A
+  falha zera a conta (`ml.registrar_falha`). O 01, de hora em hora, fecha a falha com 3 ou mais e manda o "voltou a
+  funcionar" uma vez.
+- **A que continua** ganha o aviso a cada 6 horas só enquanto se repete; **a que não se repete e não tem os 3
+  sucessos** fica aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim).
+- **Onde está o sinal:** em todos os workflows, no fim de cada caminho de sucesso (o nó do fim e, fora dos chamados por
+  outro, a saída que ficava sem nada, como o "não" de um "se"). O nó do fim, fora dos chamados por outro, segue mesmo
+  sem itens ("sempre seguir"), para o caminho vazio também anotar. Quem é chamado por outro workflow devolve o mesmo
+  resultado de antes (o "Devolver o resultado", depois do sinal). O 94 e o 96 ganham o sinal pelo gerador.
+- **As exceções** (a lista `SEM_SINAL` do `scripts/conferir_n8n.mjs`, que acusa todo workflow sem o sinal): o 01 (o
+  próprio workflow de erro), o 18 (só ferramentas do MCP), o 30 (fecha em silêncio depois de 6 horas, como antes,
+  DEC-038 e DEC-402), o 07 e o 08 (não usam o banco, trava 38) e o 84 (só o usuário do painel, que só lê, trava 70). A
+  falha das exceções fica aberta e calada até se repetir, menos a do 30. O sinal do 07 e do 08 pelos que os chamam
+  ficou para depois (as Pendências do #234).
+- **As falhas antigas:** as abertas antes desta regra, de workflow que não existe mais (o Toada, os nomes antigos) ou
+  com o nome fora do padrão, fecham em silêncio no `sql/185`, uma vez, sem aviso e sem apagar a linha.
+- **Por que não a API de execuções do n8n:** os workflows dela não guardam a execução de sucesso
+  (`saveDataSuccessExecution: none`, ADR 0009), então a API não a mostra, e não há credencial da API do n8n dentro
+  dele (a chave escreve em qualquer workflow, por fora do git).
+- Trava 125. Testes: `testes/banco/185_falha_resolve_com_sucesso.sql` (o diário que falha todo dia, o que volta, o
+  intermitente que abre e fecha e o que nunca mais roda), `testes/banco/43_falhas_e_comandos.sql` e
+  `testes/n8n/falhas.mjs` (o sinal em todos, as exceções, o "Devolver o resultado" e o conferidor).
 
 ## DEC-404 — A Maria só conversa e a consulta livre aos dados dela: o fluxo
 
@@ -4754,6 +4796,9 @@ diz o mesmo. O teste `44_missoes.sql` e o `testes/n8n/missoes.mjs` conferem.
 `testes/n8n/falhas.mjs` conferem.
 
 ## DEC-162 — A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou
+
+**Mudou em parte pela DEC-405:** a falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio
+de 6 horas.
 
 03/12/2026. Resposta do Jean à Q-067 (a sugestão). Ajusta a DEC-038, que continua valendo no resto. A falha abre e avisa
 como antes. De hora em hora, o 01 confere as abertas (`ml.vigiar_falhas_e_comandos`, `sql/038`):

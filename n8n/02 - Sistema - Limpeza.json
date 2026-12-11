@@ -13,7 +13,7 @@
         -120
       ],
       "parameters": {
-        "content": "## Limpeza\n\nTodo dia às 3h30 (Brasília), chama **ml.limpeza_diaria()**. A regra fica no banco: o que passou dos 6 meses depois de a missão encerrar (o texto das mensagens, os campos, as citações do parecer e o número; a pessoa física por inteiro, menos o bloqueio; DEC-025, DEC-031), os números citados de mais de 6 meses e as ordens pendentes de mais de um dia (trava 29). Devolve só contagens e marca a rodada. Em seguida, a **ml.limpar_permanente()**: a missão permanente de atendimento de cada marca, que não encerra, segue a regra da secretária (7 dias ativo; o texto em 6 meses; quem não conversa nem volta ao site há 6 meses sai por inteiro; DEC-260).\n\nDepois, a **ml.limpar_diario()**: o diário de bordo e os totais por dia guardam 6 meses; os totais por mês ficam (DEC-217).",
+        "content": "## Limpeza\n\nTodo dia às 3h30 (Brasília), chama **ml.limpeza_diaria()**. A regra fica no banco: o que passou dos 6 meses depois de a missão encerrar (o texto das mensagens, os campos, as citações do parecer e o número; a pessoa física por inteiro, menos o bloqueio; DEC-025, DEC-031), os números citados de mais de 6 meses e as ordens pendentes de mais de um dia (trava 29). Devolve só contagens e marca a rodada. Em seguida, a **ml.limpar_permanente()**: a missão permanente de atendimento de cada marca, que não encerra, segue a regra da secretária (7 dias ativo; o texto em 6 meses; quem não conversa nem volta ao site há 6 meses sai por inteiro; DEC-260).\n\nDepois, a **ml.limpar_diario()**: o diário de bordo e os totais por dia guardam 6 meses; os totais por mês ficam (DEC-217).\n\n**No fim, o \"Anotar que rodou bem\"** (ml.marcar_sucesso, DEC-405, trava 125): é o sinal de que a rodada terminou sem erro; só 3 seguidos, sem falha no meio, fecham uma falha aberta deste workflow, com o \"voltou a funcionar\".",
         "height": 260,
         "width": 420
       }
@@ -81,6 +81,32 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(2::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "c27ebf6e-a69e-42e5-9be9-447a3cd094e1",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        660,
+        200
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -100,6 +126,17 @@
         [
           {
             "node": "Limpar o diário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpar o diário": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

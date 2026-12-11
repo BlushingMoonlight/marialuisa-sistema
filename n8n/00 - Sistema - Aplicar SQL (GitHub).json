@@ -144,7 +144,8 @@
         "options": {
           "responseCode": 403
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "a371f987-ad16-41b1-b84b-03ffd342dc08",
@@ -208,7 +209,8 @@
         "options": {
           "responseCode": 400
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "3ceb78ed-90f5-48c3-8e56-ddc2455fbcb1",
@@ -371,7 +373,8 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true, arquivo: $('Conferir pedido').first().json.arquivo, resultado: $json.resultado }) }}",
         "options": {}
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "aad4fdd7-bd69-4aad-a4f2-442820075967",
@@ -388,7 +391,8 @@
         "options": {
           "responseCode": 500
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "4029541d-e5ca-4ec3-8933-51b79c5b54e6",
@@ -405,7 +409,34 @@
         "options": {
           "responseCode": 409
         }
-      }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(0::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "cc3ca552-aab6-57da-a6f4-1c1c3651d3f6",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2880,
+        272
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -588,6 +619,61 @@
         [
           {
             "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (falta o 001)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder erro": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder ok": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder pedido inválido": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder recusado": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

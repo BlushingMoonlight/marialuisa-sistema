@@ -244,7 +244,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "0a8b864f-9c7e-5159-b3d0-c446dabf38c0",
@@ -460,7 +461,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "26a7458b-2e05-4d00-b761-43ddf3fe89d2",
@@ -474,6 +476,32 @@
       "parameters": {
         "jsCode": "// O estado e o dono da instância, como a Evolution devolve (uma lista de instâncias, ou o objeto dela). O número do\n// dono vira o HMAC aqui, com a chave do servidor (trava 1), e não sai daqui: o banco só compara o HMAC (DEC-307).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nconst itens = $input.all().map(i => i.json || {});\nconst j = itens[0] || {};\nif (!itens.length || j.evolucao_falhou === true || j.error) return [{ json: { estado: 'sem_resposta', dono: '-' } }];\nconst lista = itens.flatMap(x => Array.isArray(x) ? x : (Array.isArray(x.data) ? x.data : [x])).map(x => x.instance || x);\n// O 25 pede só a instância dela (instanceName), então a primeira é a dela.\nconst x = lista[0] || {};\nconst estado = String(x.connectionStatus || x.state || x.status || '');\nconst digitos = String(x.ownerJid || x.owner || '').split('@')[0].replace(/[^0-9]/g, '');\nconst dono = chave && digitos.length >= 8 ? crypto.createHmac('sha256', chave).update(digitos).digest('hex') : '-';\nreturn [{ json: { estado: estado === 'open' ? 'open' : (estado ? 'fechado' : 'sem_resposta'), dono } }];\n"
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(4::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "825cb221-be1d-517c-a347-755da120b338",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1580,
+        395
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -524,7 +552,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Sem resposta da Evolution": {
@@ -586,6 +620,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -605,6 +646,28 @@
         [
           {
             "node": "Conferir a troca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a troca": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

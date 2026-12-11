@@ -385,6 +385,45 @@
       "parameters": {
         "jsCode": "// O que volta ao 21 (DEC-241): seguir (com a orientação da Supervisora à Maria) ou parar. Nada de texto de conversa.\nconst d = $('Decidir').isExecuted ? ($('Decidir').first().json.d || {}) : ($('Usar o caso').first().json.d || {});\nconst seguir = d.caminho === 'seguir';\nreturn [{ json: { caminho: seguir ? 'seguir' : 'parar', orientacao: seguir ? String(d.orientacao || '').slice(0, 300) : '',\n  de: seguir ? 'supervisora' : '', evento: d.evento || '' } }];\n"
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(72::smallint, $1);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id ] }}"
+        }
+      },
+      "id": "d75ccd5e-eb35-5975-88a8-3ad1f8d4db1e",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2000,
+        300
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver ao 21\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "id": "05323c9c-17dc-504a-8ca0-a136f6edc766",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        300
+      ]
     }
   ],
   "connections": {
@@ -495,6 +534,28 @@
         [
           {
             "node": "Devolver ao 21",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver ao 21": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
             "type": "main",
             "index": 0
           }

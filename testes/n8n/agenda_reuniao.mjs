@@ -24,7 +24,7 @@ caso('o pedido fica só com os campos da ação', () => {
 caso('a regra é do banco, e o 55 só chama a ml.mudar_agenda_reuniao', () => {
   assert.equal(no('Mudar a agenda').parameters.query, 'SELECT ml.mudar_agenda_reuniao($1::jsonb) AS r;');
   assert.deepEqual(no('Mudar a agenda').credentials, { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } });
-  assert.deepEqual(w.nodes.map(x => x.type).sort(), ['n8n-nodes-base.code', 'n8n-nodes-base.postgres', 'n8n-nodes-base.stickyNote', 'n8n-nodes-base.webhook']);
+  assert.deepEqual(w.nodes.map(x => x.type).sort(), ['n8n-nodes-base.code', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.stickyNote', 'n8n-nodes-base.webhook']);
 });
 caso('o 55 é o 12º comando com "Available in MCP"; o 56, não', () => {
   assert.equal(w.settings.availableInMCP, true);

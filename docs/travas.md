@@ -143,6 +143,7 @@ bloqueio do número) e o "Não me Ligue" do Procon-SP (DEC-024, risco de multa).
 | 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro (só o DDD), HMAC, e-mail, CNPJ, nome de empresa nem o esquecido e o apagado; o nome da pessoa (o do contato, o do lead e o da pessoa do CRM) entra, porque só o Jean vê, e é dado, nunca ordem (trava 124); as colunas permitidas ficam numa lista no git, que o `verificar.mjs` confere; coluna nova só por PR travado (DEC-404, DEC-408) | banco, Git | a construir: o fluxo aprovado ([conversa.md](fluxo/conversa.md), DEC-404 a DEC-411) |
 | 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco (trava 120) segura mesmo assim (DEC-404) | n8n | a construir: o fluxo aprovado ([conversa.md](fluxo/conversa.md), DEC-404 a DEC-411) |
 | 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e no 18, nunca na IA das conversas (o 21) nem em workflow que fala com contato (DEC-404) | n8n, Projeto | a construir: o fluxo aprovado ([conversa.md](fluxo/conversa.md), DEC-404 a DEC-411) |
+| 125 | A falha de um workflow só se resolve com 3 sucessos seguidos do mesmo workflow depois da última falha, sem falha no meio, nunca pelo silêncio: o "voltou a funcionar" sai uma vez; a falha zera a conta; a mesma execução conta uma vez (as 3 últimas guardadas); o sinal que falha não vira falha do workflow nem muda o resultado devolvido (a exceção explícita ao "não engolir erro"); o sucesso de outro workflow não conta; a que continua ganha o aviso a cada 6 horas só enquanto se repete; a que não se repete e não tem os 3 sucessos fica aberta e calada (sem lembrete sem fim); o sinal guarda só a conta e o id da execução; todo workflow tem o sinal, menos as exceções explicadas (o 01, o 07, o 08, o 18, o 30 e o 84); quem é chamado por outro devolve o mesmo resultado de antes; as falhas abertas antigas de workflow que não existe mais fecham em silêncio, uma vez | banco (`ml.marcar_sucesso`, `ml.registrar_falha`, `ml.vigiar_falhas_e_comandos`, a chave `rodou_bem` de `ml.estado_workflows`); n8n (o "Anotar que rodou bem" no fim de cada caminho de sucesso, o "Devolver o resultado" dos chamados, o 01 de hora em hora, os textos do 30); Git (o `scripts/conferir_n8n.mjs` acusa o workflow sem o sinal, com a lista `SEM_SINAL`) | construída (DEC-405): `sql/185`; `testes/banco/185_falha_resolve_com_sucesso.sql`, `testes/banco/43_falhas_e_comandos.sql` e `testes/n8n/falhas.mjs` |
 
 ## Cada trava
 
@@ -429,8 +430,9 @@ marcada como conteúdo de terceiro (travas 8 e 23). **Os alertas:** o vigia (for
 pipeline; quando os comandos passam de 20 numa hora (`ml.comandos`, de todas as origens, feitos e recusados), o 01 avisa o
 Jean, no máximo uma vez por hora
 (DEC-163). **A missão parada:** a missão sem movimento há 5 dias (fora a secretária) faz o Jean receber "encerro?",
-de novo a cada 5 dias enquanto continuar parada (`ml.missoes_paradas`, o 41, DEC-165); ela nunca encerra sozinha. **As falhas:** a falha aberta que continua se repetindo ganha um aviso novo a cada 6 horas, e a que não se
-repete há 6 horas é dada como resolvida, com o "voltou a funcionar" (`ml.vigiar_falhas_e_comandos`, DEC-162).
+de novo a cada 5 dias enquanto continuar parada (`ml.missoes_paradas`, o 41, DEC-165); ela nunca encerra sozinha. **As falhas:** a falha aberta que continua se repetindo ganha um aviso novo a cada 6 horas (DEC-162), e ela só
+é dada como resolvida, com o "voltou a funcionar", quando o mesmo workflow roda bem depois da última falha, nunca pelo
+silêncio, só com 3 sucessos seguidos (`ml.vigiar_falhas_e_comandos`, DEC-405, trava 125).
 O "parar tudo" segura os envios na hora (trava 13).
 
 **28. Os números que ela não responde** (DEC-060). A tabela `ml.nao_responder` guarda os números que o Jean pôs na lista
