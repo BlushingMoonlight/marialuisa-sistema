@@ -55,6 +55,6 @@ máquina de teste, antes de uma primeira vez.
   um id com `===` pode passar aqui e falhar lá.
 - O motor imita o n8n no que os workflows daqui usam: o `require` do nó de código só dá o `crypto`, e o `fetch` só sai
   da máquina para a OpenAI, com `ENSAIO_IA=openai`. O "seguir com erro" do pedido HTTP vale para o nó inteiro, não para
-  cada item.
+  cada item. O Switch (as regras) manda cada item à primeira regra que bate, ou à saída extra.
 - O workflow chamado sem esperar (`waitForSubWorkflow: false`) roda inteiro antes de quem chamou seguir; no n8n, os dois
   correm juntos.

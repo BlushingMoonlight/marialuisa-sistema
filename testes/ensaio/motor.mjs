@@ -322,6 +322,18 @@ export class Motor {
         itens.forEach((it, i) => (this.condicao(p.conditions, this.ctxDe(exec, no, itens, i)) ? sim : nao).push(it));
         return [sim, nao];
       }
+      case 'switch': {
+        // O switch no modo das regras (o 95): cada item vai à primeira regra que bate; sem nenhuma, à saída extra, se há.
+        if (p.mode && p.mode !== 'rules') throw new Error('modo do switch sem suporte no ensaio: ' + p.mode);
+        const regras = (p.rules && p.rules.values) || [];
+        const saidas = regras.map(() => []);
+        const extra = p.fallbackOutput === 'extra' ? [] : null;
+        itens.forEach((it, i) => {
+          const k = regras.findIndex(r => this.condicao(r.conditions, this.ctxDe(exec, no, itens, i)));
+          if (k >= 0) saidas[k].push(it); else if (extra) extra.push(it);
+        });
+        return extra ? [...saidas, extra] : saidas;
+      }
       case 'postgres': {
         if (p.operation && p.operation !== 'executeQuery') throw new Error('operação do Postgres sem suporte no ensaio: ' + p.operation);
         const out = [];

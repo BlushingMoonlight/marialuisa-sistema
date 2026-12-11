@@ -108,6 +108,10 @@ BEGIN
   UPDATE ml.relacoes SET ultima_conversa_em = now() - interval '7 months';
   r := ml.comando_criar_missao(b, contatos, 'Oi, abertura A, sem dizer como sair.');
   ASSERT r->>'motivo' = 'contato_recusado' AND r->'recusas' @> '[{"posicao": 1, "motivo": "sem_interesse_recente"}]', 'quem disse não voltou: ' || r::text;
+  -- Quem já recebeu mensagem a frio de uma lista não recebe outra de uma lista (DEC-391); nomeado pelo Jean, entra (DEC-342).
+  r := ml.comando_criar_missao(b, contatos - 1, 'Oi, abertura A, sem dizer como sair.');
+  ASSERT r->>'motivo' = 'contato_recusado' AND r->'recusas' @> '[{"posicao": 0, "motivo": "ja_recebeu_a_frio"}]', 'a lista chamou de novo quem recebeu a frio: ' || r::text;
+  contatos := (SELECT jsonb_agg(c || '{"origem": "indicacao_jean", "origem_detalhe": "o Jean passou"}'::jsonb ORDER BY o) FROM jsonb_array_elements(contatos) WITH ORDINALITY x(c, o));
   r := ml.comando_criar_missao(b, contatos - 1, 'Oi, abertura A, sem dizer como sair.');
   ASSERT (r->>'ok')::boolean, 'a segunda prospecção não foi criada: ' || r::text;
   m2 := (r->>'missao_id')::bigint;
