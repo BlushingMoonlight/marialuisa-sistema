@@ -27,7 +27,7 @@ BEGIN
   -- O briefing: retornos só 0, 1 ou 2.
   b := jsonb_build_object('papel','prospeccao','negocio','exemplo','objetivo','Prospecção de teste','publico','arquitetos',
          'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
-         'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 50, "intervalo_min": 0}'::jsonb);
+         'roteiro', '{"nicho": "arquitetos"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 50, "intervalo_min": 1}'::jsonb);
   r := ml.comando_criar_missao(b || '{"retornos": 3}', jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Estúdio R1','numero','11 3456-' || '0931','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
        'Oi, abertura de teste.');
@@ -40,7 +40,7 @@ BEGIN
        'Oi, abertura de teste.');
   ASSERT (r->>'ok')::boolean, 'a prospecção não abriu: ' || r::text;
   m := (r->>'missao_id')::bigint;
-  ASSERT (SELECT retornos IS NULL AND NOT retorno_a_frio FROM ml.missoes WHERE id = m), 'o padrão do briefing';
+  ASSERT (SELECT retornos = 1 AND NOT retorno_a_frio FROM ml.missoes WHERE id = m), 'o padrão do briefing (1 retorno, DEC-364)';
   k := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h1);
   k2 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h2);
   k3 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h3);
@@ -62,7 +62,7 @@ BEGIN
   PERFORM ml.agendar_retorno(rel);
   ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel AND acao = 'retorno'), 'o primeiro retorno não veio';
   r := ml.contexto_do_retorno(rel);
-  ASSERT (r->>'ok')::boolean AND (r->'retorno'->>'numero')::int = 1 AND NOT (r->'retorno'->>'ultimo')::boolean AND r->'retorno'->>'motivo' = 'sumiu'
+  ASSERT (r->>'ok')::boolean AND (r->'retorno'->>'numero')::int = 1 AND (r->'retorno'->>'ultimo')::boolean AND r->'retorno'->>'motivo' = 'sumiu'
      AND r->>'papel' = 'prospeccao' AND jsonb_array_length(r->'conversa') = 2
      AND r->>'manual' LIKE '%manual da prospecção%' AND r->>'manual' LIKE '%Manual de teste.%', 'o contexto do retorno: ' || r::text;
   r := ml.gravar_retorno(rel, 'Oi, conseguiu ver o que mandei?');
@@ -71,30 +71,25 @@ BEGIN
   ASSERT NOT ml.e_resposta(f) AND NOT ml.sai_na_hora(f), 'o retorno virou resposta';
   ASSERT (ml.liberar_envio(f)->>'liberar')::boolean, 'o retorno não foi liberado: ' || ml.liberar_envio(f)::text;
   -- O ritmo vale (o por dia), mas o "parar em" do ritmo só para as aberturas (DEC-184).
-  UPDATE ml.missoes SET ritmo_prospeccao = jsonb_build_object('por_dia', 50, 'intervalo_min', 0, 'parar_em', to_char(now() - interval '2 days', 'YYYY-MM-DD')) WHERE id = m;
+  UPDATE ml.missoes SET ritmo_prospeccao = jsonb_build_object('por_dia', 50, 'intervalo_min', 1, 'parar_em', to_char(now() - interval '2 days', 'YYYY-MM-DD')) WHERE id = m;
   ASSERT (ml.liberar_envio(f)->>'liberar')::boolean, 'o parar em segurou o retorno';
-  UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 3, "intervalo_min": 0}' WHERE id = m;
+  UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 3, "intervalo_min": 1}' WHERE id = m;
   ASSERT ml.liberar_envio(f)->>'motivo' = 'limite_do_dia', 'o por dia não segurou o retorno: ' || ml.liberar_envio(f)::text;
-  UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 50, "intervalo_min": 0}' WHERE id = m;
+  UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 50, "intervalo_min": 1}' WHERE id = m;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel), 'o retorno saiu duas vezes';
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = f;
   SELECT * INTO x FROM ml.relacoes WHERE id = rel;
-  ASSERT x.retornos_feitos = 1 AND x.retorno_em = GREATEST(base + interval '7 days', x.ultimo_retorno_em + interval '5 days'), 'o segundo não ficou para 7 dias (e 5 depois do primeiro): ' || row_to_json(x)::text;
+  -- Um retorno só (DEC-364; eram 2): ele é o último, e o fim vem 3 dias úteis depois dele.
+  ASSERT x.retornos_feitos = 1 AND x.retorno_em = ml.somar_dias_uteis(x.ultimo_retorno_em, 3), 'o fim não ficou para 3 dias úteis: ' || row_to_json(x)::text;
   ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND tipo = 'retorno' AND texto = 'Retorno 1 enviado'), 'a linha do tempo do retorno';
-
-  -- O segundo, o último: depois dele, o fim 3 dias úteis depois.
-  UPDATE ml.relacoes SET ultimo_retorno_em = now() - interval '6 days' WHERE id = rel;
-  PERFORM ml.agendar_retorno(rel);
-  ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel AND acao = 'retorno'), 'o segundo retorno não veio';
-  ASSERT (ml.contexto_do_retorno(rel)->'retorno'->>'ultimo')::boolean, 'o segundo não é o último';
-  f := (ml.gravar_retorno(rel, 'Vou deixar contigo, fico à disposição.')->>'na_fila')::bigint;
-  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = f;
-  SELECT * INTO x FROM ml.relacoes WHERE id = rel;
-  ASSERT x.retornos_feitos = 2 AND x.retorno_em = ml.somar_dias_uteis(x.ultimo_retorno_em, 3), 'o fim não ficou para 3 dias úteis';
+  -- O briefing que pede 2 fica com 1.
+  UPDATE ml.missoes SET retornos = 2 WHERE id = m;
+  ASSERT (SELECT retornos FROM ml.missoes WHERE id = m) = 1 AND ml.retornos_maximos(rel) = 1, 'o briefing deu 2 retornos';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel AND acao = 'retorno'), 'um segundo retorno';
   -- O fim antes do lead: perdido, sem resposta, sem aviso.
   UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute' WHERE id = rel;
   ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel AND acao = 'fim'), 'o fim não veio';
-  ASSERT ml.contexto_do_retorno(rel)->>'motivo' = 'nao_vale', 'escreveu um terceiro retorno';
+  ASSERT ml.contexto_do_retorno(rel)->>'motivo' = 'nao_vale', 'escreveu um segundo retorno';
   r := ml.fim_dos_retornos(rel);
   SELECT * INTO x FROM ml.relacoes WHERE id = rel;
   ASSERT (r->>'ok')::boolean AND r->>'aviso' IS NULL AND x.etapa = 'perdido' AND x.motivo_perda = 'sem_resposta'
@@ -143,6 +138,9 @@ BEGIN
   UPDATE ml.missoes SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id = m;
   -- Velho, só sai da fila (não volta ao 21 como resposta velha).
   UPDATE ml.mensagens SET criada_em = now() - interval '21 hours' WHERE id = f;
+  -- A missão sai no mínimo uma a frio por minuto (DEC-355): a última saiu há mais de 1 minuto.
+  UPDATE ml.mensagens mm SET enviada_em = now() - interval '2 minutes' FROM ml.contatos kk
+  WHERE kk.id = mm.contato_id AND kk.missao_id = m AND mm.direcao = 'saida' AND mm.estado = 'enviada' AND mm.enviada_em > now() - interval '2 minutes';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, '{}') WHERE mensagem_id = f), 'o retorno velho voltou ao 21';
   ASSERT (SELECT estado = 'descartada' AND motivo = 'retorno_velho' FROM ml.mensagens WHERE id = f), 'o retorno velho ficou na fila';
 

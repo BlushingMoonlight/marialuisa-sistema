@@ -1,5 +1,5 @@
--- Dados inventados. Teste: a abertura da prospecção sai em balões, e nenhum é descartado quando a pessoa responde logo
--- (sql/085; DEC-271, no lugar da abertura inteira da DEC-234). Na missão 6, a abertura com quebra de linha saía em
+-- Dados inventados. Teste: a abertura da prospecção sai em balões; quando a pessoa responde logo, a IA responde na hora,
+-- e o balão que faltava não sai e vai ao 21 como a pergunta que ficou (DEC-346, no lugar da espera da DEC-271). Na missão 6, a abertura com quebra de linha saía em
 -- duas, a pessoa respondia à saudação, e a pergunta era descartada. E a pergunta da abertura que ficou de fora antes do conserto: o 21 a lê até uma mensagem
 -- dela sair, e nunca mais depois. A parte 2 de uma resposta continua vindo na frente da fila (DEC-195).
 BEGIN;
@@ -28,23 +28,23 @@ BEGIN
   ASSERT f.contato_id = k AND f.texto = 'Bom dia! Sou a Maria, do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   a1 := f.mensagem_id;
   PERFORM ml.marcar_enviada(a1, NULL, NULL);
-  -- A pessoa (ou o robô dela) responde 10 segundos depois: nada da abertura é descartado, e a IA não responde no meio.
+  -- A pessoa (ou o robô dela) responde 10 segundos depois (DEC-346): a IA responde na hora, a pergunta que faltava não
+  -- sai mais pela fila, e vai ao 21 (a pergunta que ficou), para a resposta já a levar; a fila não pede outra resposta.
   e := (ml.receber_mensagem(h1, h1, false, 'Olá, como podemos ajudar?', 'texto', '{}')->>'mensagem_id')::bigint;
-  PERFORM * FROM ml.fila_para_enviar(5, ARRAY['', '']);
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'descartada'), 'algo da abertura foi descartado';
-  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'a IA respondeu no meio dos balões: ' || ml.quem_responde(e)::text;
-  -- Depois do intervalo de pessoa, a pergunta sai; e a fila manda o 21 responder ao que a pessoa escreveu, uma vez.
+  ASSERT ml.quem_responde(e)->>'motivo' IS DISTINCT FROM 'baloes_saindo', 'a IA esperou os balões: ' || ml.quem_responde(e)::text;
+  ASSERT ml.pergunta_da_abertura_que_ficou(k) = 'Quem responde o WhatsApp do consultório quando você está atendendo?',
+    'a pergunta que ficou não foi ao 21: ' || COALESCE(ml.pergunta_da_abertura_que_ficou(k), '(nada)');
   UPDATE ml.mensagens SET enviada_em = now() - interval '1 minute' WHERE id = a1;
-  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k;
-  ASSERT f.texto = 'Quem responde o WhatsApp do consultório quando você está atendendo?', 'a pergunta não saiu: ' || COALESCE(f.texto, '(nada)');
-  PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
-  -- Entre o último balão e a fila, o 21 ainda espera: quem chama o 21 é a fila, uma vez (nunca duas respostas).
-  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'o 21 e a fila responderiam juntos: ' || ml.quem_responde(e)::text;
-  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k;
-  ASSERT f.motivo = 'depois_dos_baloes' AND f.entrada_id = e AND f.mensagem_id = a1, 'a fila não chamou o 21 depois dos balões';
-  ASSERT (ml.quem_responde(e)->>'responder')::boolean, 'a IA continuou parada depois da fila conferir';
+  UPDATE ml.mensagens SET criada_em = now() - interval '30 seconds' WHERE id = e;
+  PERFORM * FROM ml.fila_para_enviar(5, ARRAY['', '']);
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'respondeu_a_primeira' FROM ml.mensagens WHERE parte_de = a1),
+    'a pergunta saiu depois da resposta da pessoa';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'reescrever' AND x.contato_id = k),
-    'a fila chamou o 21 duas vezes';
+    'a fila pediu outra resposta (em dobro)';
+  ASSERT ml.pergunta_da_abertura_que_ficou(k) IS NOT NULL, 'a pergunta cancelada sumiu antes da resposta';
+  -- Saiu a resposta: a pergunta não volta.
+  s := (ml.gravar_resposta(e, k, 'Oi! Queria saber quem cuida do WhatsApp do consultório.', '', NULL, NULL, 'respondeu')->>'na_fila')::bigint;
+  PERFORM ml.marcar_enviada(s, NULL, NULL);
   ASSERT ml.pergunta_da_abertura_que_ficou(k) IS NULL, 'os balões deixaram pergunta para trás';
 
   -- Como ficou antes do conserto (a abertura em duas, a pergunta descartada): o 21 lê a pergunta até uma mensagem dela sair.
@@ -71,6 +71,8 @@ BEGIN
   SELECT contato_id, numero_hmac, 'saida', 'E quem cuida da agenda?', 'texto', 'na_fila', id FROM ml.mensagens WHERE id = s
   RETURNING id INTO p;
   UPDATE ml.mensagens SET enviada_em = now() - interval '50 seconds' WHERE id = s;
+  -- O contato não escreveu depois que a resposta saiu (se escrevesse, a parte 2 sairia da fila, DEC-346).
+  UPDATE ml.mensagens SET criada_em = now() - interval '2 minutes' WHERE contato_id = k AND direcao = 'entrada';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, criada_em)
   SELECT k2.id, k2.numero_hmac, (SELECT lote_id FROM ml.mensagens WHERE id = a1), 'saida', 'velha ' || g, 'texto', 'na_fila', now() - interval '1 day'
   FROM ml.contatos k2, generate_series(1, 60) g WHERE k2.missao_id = m AND k2.numero_hmac = h2;

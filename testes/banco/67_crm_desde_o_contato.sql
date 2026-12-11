@@ -60,11 +60,11 @@ BEGIN
   UPDATE ml.mensagens SET enviada_em = GREATEST(now() - interval '20 minutes', inicio_do_dia) WHERE id = a1;
   UPDATE ml.mensagens SET enviada_em = GREATEST(now() - interval '15 minutes', inicio_do_dia + interval '1 second') WHERE id = a2;
 
-  -- A pessoa respondeu: conversando, com os 2 retornos.
+  -- A pessoa respondeu: conversando, com 1 retorno (DEC-364; eram 2).
   PERFORM ml.receber_mensagem(h1, h1, false, 'Oi, quem fala?', 'texto', '{}');
   SELECT * INTO x FROM ml.relacoes WHERE id = rel;
   ASSERT x.etapa = 'conversando' AND x.ultima_resposta_em IS NOT NULL AND x.aberta, 'o conversando: ' || row_to_json(x)::text;
-  ASSERT ml.retornos_maximos(rel) = 2, 'o conversando sem os 2 retornos';
+  ASSERT ml.retornos_maximos(rel) = 1, 'o conversando sem o retorno (ou com mais de 1)';
   ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND texto LIKE 'Etapa: conversando%'), 'a linha do tempo do conversando';
   -- Do conversando para o interessado, e o não depois perde.
   UPDATE ml.contatos SET estado = 'interessado' WHERE id = k;

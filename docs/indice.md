@@ -5,15 +5,23 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (339)
+## Decisões (343)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria | — |
+| DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
+| DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
+| DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
+| DEC-356 | A mesma pessoa com outro número junta no contato que já existe | — |
+| DEC-355 | A prospecção sai no máximo uma a frio por minuto | trava 30 |
 | DEC-354 | O recado a um contato do banco, sem o Jean digitar o número | sql/141; trava 110 |
 | DEC-353 | O aviso de que o contato respondeu sai pelo servidor | sql/141; trava 110; workflow 93, 30 |
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
 | DEC-351 | O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só | sql/140; trava 109 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
+| DEC-347 | O aviso de IA sai inteiro: a primeira mensagem não cita a IA | sql/135; workflow 30 |
+| DEC-346 | O lead do site sem trava, e o Jean sem trava | sql/134 |
 | DEC-345 | A Maria responde sozinha, pelo roteiro testado e pelo conhecimento | sql/133; trava 103 |
 | DEC-344 | A Maria responde no ritmo de quem digita, sem esperar minutos | — |
 | DEC-343 | O teto da IA sobe para R$ 40 por dia e R$ 600 por mês | — |
@@ -35,9 +43,8 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-327 | Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele | sql/122; trava 107 |
 | DEC-326 | O "pode" no meio da frase confirma; a negação, a dúvida e o adiar não | trava 29; workflow 17 |
 | DEC-325 | A busca da frente lê as páginas seguintes e se renova, dentro da verba da cerca | sql/121; trava 106; workflow 70, 07 |
-| DEC-324 | A resposta ao lead quente espera e relê a conversa antes de sair | sql/120; trava 105 |
 | DEC-323 | Segurar a conversa na hora, pela leitura do Projeto | sql/120; trava 104; workflow 18 |
-| DEC-322 | Nada de desdizer sozinha: a correção espera o "pode" do Jean (mudou em parte: DEC-345) | sql/119; trava 103 |
+| DEC-322 | Nada de desdizer sozinha: a correção espera o "pode" do Jean (mudou em parte: DEC-345, DEC-346) | sql/119; trava 103 |
 | DEC-321 | O combinado pelo Jean vale como fato na conversa | sql/119; trava 102 |
 | DEC-320 | No orçamento e na secretária comum, ela continua falando em nome do Jean | — |
 | DEC-319 | Para fora, a equipe: o Jean não aparece para os contatos da RXSync e da AVX | sql/118; trava 101 |
@@ -45,7 +52,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-317 | Pelo WhatsApp do Jean, a citação só da conversa daquele contato, lida na hora | sql/116; trava 99; workflow 17 |
 | DEC-316 | O aviso de lead diz de quem é: a marca, o nome, o final do número e a frase da pessoa | sql/115; trava 98 |
 | DEC-315 | O evento atrasado e o de quem já conversa não abrem conversa | sql/114; trava 97 |
-| DEC-314 | Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync | sql/113; trava 96 |
 | DEC-313 | As chaves do RXSync entram na API da Maria | — |
 | DEC-312 | O chat do site do RXSync é pedido do titular: ela responde, e não procura a pessoa | — |
 | DEC-311 | A busca de empresas (o 07) devolve o endereço, que a sondagem confere | — |
@@ -53,7 +59,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-309 | O alarme do sistema sai por e-mail também com o registro técnico ligado | — |
 | DEC-308 | O `jean.tudo`: parar ou soltar tudo da parte pessoal, sem mexer nos negócios | — |
 | DEC-307 | A troca do número sem reserva: o número novo na instância de sempre | sql/108; trava 12, 17, 78; workflow 04, 20, 25, 30, 82 |
-| DEC-306 | O aviso de IA na RXSync agora, e a comparação no resumo da semana (a resposta da Q-132) | sql/108; workflow 30 |
 | DEC-305 | O plano da Diretora vale na hora, desde a primeira semana, e o Jean só veta | sql/107; trava 67; trava 60 |
 | DEC-304 | A cerca aceita uma região, e a Diretora escolhe as cidades e os nichos dentro dela | trava 67; trava 60; workflow 86 |
 | DEC-303 | O "só testar": o conjunto de testes de um papel no modelo que ele já usa, sem trocar | trava 67 |
@@ -83,12 +88,11 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-279 | O pessoa.saiu volta ao negócio de origem, pronto e desligado | — |
 | DEC-278 | A publicação conta o que mudou desde a última publicação verde | — |
 | DEC-277 | A mensagem por iniciativa dela que ficou velha na fila sai sem responder de novo | — |
-| DEC-276 | As entradas do site do RXSync, prontas e desligadas (mudou em parte: DEC-283, DEC-350, DEC-351) | sql/088 |
+| DEC-276 | As entradas do site do RXSync, prontas e desligadas (mudou em parte: DEC-283, DEC-350, DEC-351, DEC-364) | sql/088 |
 | DEC-275 | O vigia de hora em hora e o "no ar" de meia em meia hora | — |
 | DEC-274 | A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela | — |
-| DEC-273 | O aviso de IA na primeira mensagem: por enquanto, não; pronto e desligado (mudou em parte: DEC-314) | — |
 | DEC-272 | O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site" (mudou em parte: DEC-350) | — |
-| DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio | — |
+| DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio (mudou em parte: DEC-346) | — |
 | DEC-270 | O caderno de vendas e a conversa que ouve | — |
 | DEC-269 | O GitHub Actions econômico (ADR 0016) (mudou em parte: DEC-275) | — |
 | DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281) | sql/083 |
@@ -176,7 +180,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-185 | O comando "atualizar o CRM" e as perguntas dela ao Jean (mudou em parte: DEC-352) | — |
 | DEC-184 | Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228) | trava 47 |
 | DEC-183 | Sem retorno a quem nunca respondeu, salvo um que o Jean ligue | — |
-| DEC-182 | Dois retornos, e o fim deles | trava 2 |
+| DEC-182 | Dois retornos, e o fim deles (mudou em parte: DEC-364) | trava 2 |
 | DEC-181 | O CRM guarda 6 meses da última conversa; o "pare" sai na hora (mudou em parte: DEC-342) | trava 1 |
 | DEC-180 | O CRM dela, sem tela: primeiro a pesquisa, o fluxo e as questões (a relação da prospecção nasce no primeiro contato: DEC-228) | — |
 | DEC-179 | O n8n fora do ar em 03/12 foi o reinício da VPS | — |
@@ -381,7 +385,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 26 | O vigia do n8n, fora do n8n | GitHub |
 | 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub |
 | 28 | Os números que ela não responde | n8n, banco |
-| 29 | O número do Jean | n8n, banco, Dokploy |
+| 29 | O número do Jean; a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha | n8n, banco, Dokploy |
 | 30 | O ritmo da prospecção, o do Jean | n8n, banco |
 | 31 | Quem fala na mensagem a frio | Projeto, Git |
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git |
@@ -394,7 +398,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco |
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto, menos a leitura dos ocupados pelo 09 | n8n, Git |
 | 41 | Um teto de respostas por contato | banco |
-| 42 | A venda só com o preço da tabela e sem valor da AVX | banco |
+| 42 | A venda só com o preço da tabela e sem valor da AVX; o recado do Jean e a mensagem que ele soltou saem como ele mandou, sem esta conferência | banco |
 | 43 | Esquecer alguém só depois de o Jean ver o que vai ser apagado | n8n, banco |
 | 44 | A foto do contato fica só até a resposta | n8n, banco |
 | 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" | n8n |
@@ -448,7 +452,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 93 | O `pessoa.saiu` de volta ao negócio leva só o código do negócio e o HMAC do telefone, nunca o nome, o número nem o texto; vai só à marca de origem do contato (…) | banco e o 94 gerado |
 | 94 | A entrada da TV do painel: o código de 6 dígitos vai só ao número do Jean, 1 por minuto, 3 por hora e 10 por dia, vale 10 minutos e uma vez, e 5 erros o (…) | banco e o 84 |
 | 95 | Quem só pediu a resposta recebe a resposta e nada por iniciativa dela na marca, até a própria pessoa marcar a caixa do WhatsApp num formulário do site (…) | banco |
-| 96 | Com o aviso de IA ligado, a primeira mensagem se apresenta uma vez só: o primeiro balão é a saudação e o aviso, e o segundo é só o assunto, sem saudação, sem o (…) | banco, n8n |
+| 96 | Saiu: o aviso de IA saiu inteiro, e a primeira mensagem sai sem o balão do aviso, sem a separação em dois balões por causa dele e sem a retenção (…) | banco |
 | 97 | O evento do site da marca nunca abre conversa nova para quem já conversa com ela na marca: só junta a origem ao contato, sem contato novo nem missão (…) | banco |
 | 98 | O aviso de lead, de "precisa de você" e de "quer fechar" diz de quem é: a marca, o nome do contato marcado como texto de terceiro, o final do número e a frase (…) | banco, n8n |
 | 99 | Pelo WhatsApp do Jean, a citação só sai do texto da conversa do contato de quem ele perguntou, lida na hora: o contato vem do nome ou do final que ele disse, e (…) | banco, n8n |
@@ -457,7 +461,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 102 | O combinado pelo Jean vale como fato: antes de responder, o 21 lê o que já foi dito ao contato por ordem ou com o ok dele, e o pedido leva esse bloco; o juiz e (…) | banco, n8n |
 | 103 | Nada de desdizer sozinha: a resposta que retira, corrige, contradiz ou pede desculpa pelo que já foi dito, numa conversa em que já saiu alguma mensagem dela (…) | banco, n8n |
 | 104 | Segurar a conversa na hora: o Projeto segura a conversa de um contato pela leitura; com uma marca própria; o que estava na fila fica retido, nada novo sai, só (…) | banco, n8n, pipeline |
-| 105 | A resposta ao lead quente espera e relê: a resposta a quem está quente espera pelo menos 3 minutos e, antes de sair, a conversa é relida, comparando com a (…) | banco, n8n |
+| 105 | Saiu: a resposta ao lead quente não espera mais 3 minutos; quando a pessoa escreve depois de um balão, o resto sai da fila e a resposta seguinte lê o que ela (…) | banco |
 | 106 | A busca da frente só gasta dentro da verba da cerca: quando a busca guardada não rende lead novo, o 70 lê a página seguinte e, quando as páginas acabam, renova (…) | banco, n8n |
 | 107 | Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele: o pedido vale só com a frase da própria pessoa, de daqui a 5 minutos (…) | banco, n8n |
 | 108 | Toda entrada do site da AVX entra direto, com a porta fechada por padrão, e só recebe a resposta, uma vez: o webhook público do 95 confere o cabeçalho de (…) | n8n, banco, `scripts/hosts_permitidos.json` |

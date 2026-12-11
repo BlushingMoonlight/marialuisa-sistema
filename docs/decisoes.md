@@ -4,8 +4,102 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-355**. A DEC-346 a 349 estão reservadas pelo orquestrador para o PR do conserto das
-travas e do aviso de IA, aberto ao mesmo tempo (10/12/2026).
+Próximo número livre: **DEC-365**. A DEC-348 e a 349 ficaram sem uso; os números 359 a 362 e 365 a 369 estão
+reservados para as outras sessões (10/12/2026).
+
+## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
+
+10/12/2026. Regra do Jean de 08/12; o alcance, decisão dele de 10/12, 18h09 ("o que o Jean manda ela faz, sem trava
+contra ele"), passada pelo orquestrador. **Completa a DEC-182, a DEC-196, a DEC-276 e a DEC-342** (que fica: a missão
+do Jean não tem trava).
+
+- **Vale só na iniciativa dela:** a prospecção da empresa de agentes, a indicação, as retomadas e os retornos
+  automáticos. A missão que o Jean cria fica fora (a `ml.no_crm_recente` segue sempre falsa).
+- **Sem abordagem nova a frio** a quem, no negócio, já é lead (ou passou dele, menos o perdido), terminou o cadastro no
+  site ou conversou com ela nas últimas 2 semanas (`ml.nao_incomodar`). Na indicação, a pessoa indicada fica de fora
+  (o mesmo motivo, com o aviso na regra nova). A empresa de agentes confere a regra no dia da pesquisa (o `ja_no_crm`) e de novo no dia do lote
+  (`ml.lote_do_dia`), e o lead que ficou de fora não volta.
+- **Depois de "não é comigo":** o pedido de encaminhamento do roteiro é o único; quem passou o contato de quem decide
+  não recebe retorno. Depois do "sem interesse", nenhum, como antes.
+- **Sem resposta, um retorno só** (eram 2; a missão guarda no máximo 1), e a vez do site escreve no máximo a resposta e
+  uma retomada (o pedido de demonstração e o mini teste iam a 3). O caso de cliente não muda.
+- **A missão encerrada** já só responde (DEC-178): nada mudou.
+- **Fica para depois:** "nada mais onde só um robô respondeu" precisa de um sinal novo da IA no 21.
+- **Onde:** o `sql/151`, o `manuais/prospeccao.md` (o número de retornos) e o `docs/fluxo/crm.md`. Testes:
+  `testes/banco/151`, e os 57, 67, 81 e 93 com 1 retorno e 2 vezes; os 20 e 55 provam que a missão do Jean passa.
+
+## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
+
+10/12/2026. O caso raro que o revisor do #203 deixou nas Pendências, passado pelo orquestrador. **Completa a DEC-356.**
+
+- **Antes:** quando a mesma pessoa trocava de número e já existia uma ficha do CRM com o número novo, o contato passava
+  para ela e a ficha antiga era apagada, com as relações, a linha do tempo e as notas.
+- **Agora:** as duas se juntam (`ml.juntar_pessoas_crm`). Tudo passa à ficha do número novo; no mesmo tipo de relação,
+  fica a que mudou por último, com a linha do tempo e as perguntas ao Jean das duas; as datas e a empresa se somam; só
+  então a antiga sai. Vale quando o contato passa para a ficha do próprio número novo e a antiga fica sem nenhum outro
+  contato (o gatilho `crm_juntar_fichas`); a ficha antiga que segue com outra conversa do número antigo fica.
+- **Onde:** o `sql/150`. Teste: `testes/banco/150`.
+
+## DEC-358 — A conversa da Maria fica só no Opus, sem comparar com o Sonnet
+
+10/12/2026. Decisão do Jean, passada pelo orquestrador. **Completa a DEC-343** (o "revisar no dia 14" passa a ser só o
+gasto, não a escolha do modelo).
+
+- **O modelo:** a conversa da Maria (o papel `maria` da `ml.modelos`) fica no `claude-opus-5-5` por enquanto. Conferido
+  em 10/12 pela "Ler estado": já está no Opus 5.5, com o esforço médio, trocado pelo comando do Jean às 12h02 (a troca 3,
+  que passou nos 22 casos). Nada foi trocado neste PR.
+- **Sem comparar:** ninguém roda o conjunto de testes do Sonnet na conversa para comparar, nem propõe voltar ao Sonnet,
+  até o Jean pedir. Os outros papéis ficam como estão.
+- **No dia 14:** revisa-se só o gasto do Opus na conversa, contra o teto da DEC-343.
+
+## DEC-357 — O áudio longo seguido de texto: a resposta espera o áudio transcrito
+
+10/12/2026. O terceiro ponto do revisor do PR #200 (DEC-344), passado pelo orquestrador.
+
+- **O problema:** a linha do áudio só entrava no banco depois da transcrição. Quem mandava um áudio longo e um texto
+  logo depois recebia primeiro a resposta ao texto, sem o áudio.
+- **O que muda:** quando o 20 pede a transcrição, o contato fica marcado (`contatos.audio_chegou_em`). Enquanto a marca
+  existe (até 3 minutos), a `ml.quem_responde` não deixa a execução do texto responder e deixa a mensagem sem a resposta
+  da IA. Quando a linha do áudio entra (transcrito ou com a marca do que não deu para ouvir), a marca sai, e a execução
+  do áudio responde aos dois, lendo a conversa inteira. Se o áudio nunca entrar, o 05 responde ao texto, na rodada
+  seguinte dele (até 1 hora).
+- **Onde:** o `sql/147` (a `ml.receber_e_atender`, o gatilho `audio_entrou`, a `ml.quem_responde`); nada muda nos
+  workflows. Teste: `testes/banco/147`.
+
+## DEC-356 — A mesma pessoa com outro número junta no contato que já existe
+
+10/12/2026. Pedido do Jean, passado pelo orquestrador. Caso de 08/12: uma cliente refez o cadastro do site com outro
+número e virou uma pessoa nova, sem o histórico. **Completa a DEC-260 e a DEC-315** ("uma ficha por pessoa").
+
+- **Antes:** a mesma pessoa era só o mesmo número (o HMAC) dentro da marca.
+- **Agora:** sem o contato pelo número e sem conversa dos últimos 7 dias, o 93 procura numa conversa aberta da marca o
+  mesmo e-mail com o mesmo nome (sem diferença de maiúscula, acento e pontuação). Achando uma pessoa só, o número novo passa a ser o do contato que já existe (o LID
+  antigo sai), sem contato novo nem conversa nova, e a conversa segue com o histórico de antes. A origem nova entra no
+  mesmo contato, e a pessoa do CRM segue o número novo (o "esquecer" e o "pare" a levam junto).
+- **Nunca junta:** o e-mail sozinho (o e-mail da recepção é de várias pessoas), dois contatos diferentes com o mesmo
+  nome e empresa, o nome de uma palavra só, outra marca, quem
+  saiu, quem está nos "Números que ela não responde" e quem foi esquecido (o número antigo). Aí segue como antes.
+- **Os dados:** o e-mail do site passa a ficar no contato também no RXSync (antes, só na AVX), e o nome da empresa
+  (`contatos.empresa_site`), arrumado para comparar. Os dois saem no esquecer e no apagar.
+- **Decisão do Jean (10/12, 20h):** junta sozinha só pelo e-mail com o mesmo nome. O nome com a empresa, sem o e-mail,
+  não junta (o nome e a empresa podem ser públicos, e quem soubesse os dois veria o histórico): abre contato novo, como
+  antes, sem perguntar ao Jean.
+- **Onde:** o `sql/146` (a `ml.mesma_pessoa_outro_numero`, a `ml.api_evento_da_pessoa`); `docs/fluxo/negocios.md`.
+  Teste: `testes/banco/146`.
+
+## DEC-355 — A prospecção sai no máximo uma a frio por minuto
+
+10/12/2026. Os dois primeiros pontos do revisor do PR #200 (DEC-344), passados pelo orquestrador. **Completa a DEC-101 e
+a DEC-344** (trava 30).
+
+- **O intervalo:** a `ml.ritmo_valido` recusa o `intervalo_min` 0 (vale de 1 a 1440). A `ml.ritmo_segura` segura no
+  mínimo 1 minuto também na missão sem o intervalo ou com o 0 guardado; a que guardou o 0 passa a guardar 1. Antes, com
+  o 22 de 20 em 20 segundos, o 0 deixava sair até 3 a frio por minuto.
+- **A que está saindo:** conta no intervalo e no limite do dia por 5 minutos (eram 2), para a abertura numa rodada lenta
+  do 22 não deixar outra passar.
+- **Fica de fora:** a missão sem nenhum ritmo (`ritmo_prospeccao` vazio), como antes; o Projeto sempre manda o ritmo.
+- **Onde:** o `sql/145`; `docs/fluxo/prospeccao.md`. Teste: `testes/banco/145`; os testes que usavam o intervalo 0
+  passaram a usar 1.
 
 ## DEC-354 — O recado a um contato do banco, sem o Jean digitar o número
 
@@ -88,6 +182,60 @@ RXSync) e **a DEC-190** (a temperatura). No `sql/140` e no 93; trava 109.
   mensagem dela é a vez da entrada, e só ela (o cadastro parado, uma vez, DEC-351). Quando a pessoa responde, valem os
   retornos de sempre (DEC-182).
 
+## DEC-347 — O aviso de IA sai inteiro: a primeira mensagem não cita a IA
+
+10/12/2026. Decisão do Jean, passada pelo orquestrador, na mesma linha da DEC-345 e da DEC-346: a Maria trabalha
+sozinha, e ficam só os limites que protegem o terceiro por lei. **Substitui a DEC-273, a DEC-306 e a DEC-314.** Fica a
+DEC-033 (nunca negar ser IA quando perguntada a sério) e a DEC-214 (a primeira mensagem não cita a IA nem o Jean). No
+`sql/135` e no workflow 30.
+
+- **O que sai:** o `rxsync.aviso_ia` e o `avx.aviso_ia` (ficam no registro dos touch points como não construídos, e o
+  comando de ligar recusa com "ainda não construído"); o balão "Oi, tudo bem? Aqui é a Maria, assistente virtual da
+  RXSync." na frente da primeira mensagem; a separação em dois balões por causa do aviso e a retenção
+  `apresentacao_repetida` que vinha com ela; a medição e a comparação da taxa de resposta com e sem o aviso no resumo
+  da semana e no painel (as funções `ml.comparar_aviso_ia`, `ml.taxa_das_primeiras`, `ml.medir_aviso_ia`,
+  `ml.acertar_aviso_antigo`, `ml.apresenta_de_novo`, `ml.abertura_sem_saudacao` e `ml.texto_aviso_ia`); os textos dos
+  manuais e do Projeto que falavam do aviso.
+- **O que fica:** a primeira mensagem sai como o roteiro aprovou, com um nome só (a Maria) e a marca no feminino (a
+  RXSync, a AVX), pelo `ml.nome_e_marca`; a mensagem que nega ser IA continua retida (`se_diz_humana`); a quem
+  perguntar a sério, ela diz que é uma assistente virtual, uma IA (DEC-033).
+- **Nenhum dado apagado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` ficam, sem uso, com o que já
+  foi gravado; tirar as colunas apagaria dado e precisaria do ok do Jean.
+- **A trava 96 saiu.**
+
+## DEC-346 — O lead do site sem trava, e o Jean sem trava
+
+10/12/2026. Decisão do Jean, passada pelo orquestrador, na mesma linha da DEC-345: a Maria trabalha sozinha, e o que o
+Jean manda ela faz, sem trava contra ele. Ficam os limites que protegem o terceiro (quem saiu, a lista "não responder",
+nunca negar ser IA). **Substitui a DEC-324** (a espera de 3 minutos do lead quente), **muda a DEC-271** (os balões que
+faltam, quando o contato responde) **e a DEC-322** (o "pode" do Jean na correção). Completa a DEC-350 (o lead do site
+na hora). No `sql/134`, no 12, no 17, no 21 e no 30.
+
+- **A primeira mensagem ao lead do site é a dela.** O lead do site já entra no CRM e a vez começa na hora pela DEC-350
+  (`sql/140`), que esta não muda; a primeira mensagem é a que o 21 escreve, sem a apresentação fixa de "vou confirmar".
+- **Os balões param quando o contato responde, e a resposta seguinte lê o que ele disse.** Quando a pessoa escreve
+  depois de um balão, o resto (da abertura, da rodada, das partes da resposta) sai da fila (`respondeu_a_primeira`), e o
+  21 responde na hora, levando o que ficou. A resposta ao lead quente não espera mais 3 minutos. O recado do Jean e o
+  material que ela prometeu saem inteiros. Nada sai em dobro: a resposta nova tira a antiga da fila.
+- **Ela responde direto o que está no conhecimento e diz com clareza o que o produto não faz.** O "vou confirmar" fica
+  só no orçamento e na secretária; no chat, a marca "precisa do Jean" é só para a condição de fechamento e o pedido de
+  falar com uma pessoa.
+- **O que é segurado vai ao Jean com o motivo, e um "pode" na própria mensagem solta.** O aviso da mensagem retida diz
+  para quem, o motivo em palavras e o texto; quando dá para sair assim, termina com "me responda pode", e a ordem
+  `soltar_mensagem` fica pendente (nunca "aprovo o lote N"). A correção que espera também termina com o "pode". O
+  "pode" vale para o último aviso, por 2 horas: o aviso novo troca a ordem antiga; a que perdeu o sentido (a mensagem já saiu, o lote já foi decidido) sai sozinha. A resposta nova
+  descarta a correção que esperava, sem resposta em dobro.
+- **Dois comandos no 12, separados de pausar a missão.** `soltar_mensagem` (a mensagem retida sai como está, marcada
+  como liberada pelo Jean) e `soltar_conversa` (a conversa segurada volta), sem comando novo na lista fechada do ADR
+  0009. O que ela diz de si como pessoa, o emoji, a conversa segurada, a apresentação em dobro e o envio incerto ou que
+  falhou (que poderia sair duas vezes) não se soltam assim; o aviso diz "essa não sai assim".
+- **O recado do Jean e a mensagem que ele soltou saem como ele mandou**, sem a conferência de venda e de saída; ficam
+  só as conferências que protegem o terceiro.
+
+
+- **A conversa que andou (revisor do #204):** quando o contato escreve depois de uma resposta retida, a resposta nova a
+  substitui e o "pode" que esperava por ela sai; o soltar recusa a retida velha (`conversa_andou`), sem nada em dobro.
+
 ## DEC-345 — A Maria responde sozinha, pelo roteiro testado e pelo conhecimento
 
 10/12/2026. Decisão do Jean, passada pelo orquestrador: a Maria trabalha sozinha, pelo roteiro testado e pelo
@@ -155,7 +303,7 @@ a linha. **Muda a DEC-173 no silêncio e o 22 no ritmo.**
 - **O que muda:** R$ 40 por dia e R$ 600 por mês, somando a Anthropic e a OpenAI, como antes (`sql/131`). A IA volta na
   próxima chamada, e o 05 manda de novo, na hora seguinte, o que ficou esperando.
 - **Fica igual:** o corte, o aviso uma vez e a volta quando o dia ou o mês vira; a trava 62 com os valores novos.
-- **Revisar no dia 14:** o gasto do Opus na conversa, junto com a escolha do modelo.
+- **Revisar no dia 14:** o gasto do Opus na conversa, junto com a escolha do modelo (a escolha saiu: fica o Opus, sem comparar, DEC-358).
 
 ## DEC-342 — A trava dos 6 meses sai: quem já conversou com a Maria pode ser chamado de novo
 
@@ -560,6 +708,9 @@ No `sql/121`, na trava 106, nos workflows 70 e 07 e na seção 3 do [fluxo da em
 
 ## DEC-324 — A resposta ao lead quente espera e relê a conversa antes de sair
 
+**Substituída pela DEC-346** (10/12/2026): a resposta ao lead quente não espera mais; os balões que faltam saem da
+fila quando ele responde, e a resposta seguinte lê o que ele disse.
+
 07/12/2026. Pedido do Jean, pelo orquestrador (item 10 do incidente de 07/12, mensagem das 11h25). No `sql/120`, na
 trava 105 e no registro do incidente ([`docs/incidentes/2026-12-07-oferta-desmentida.md`](incidentes/2026-12-07-oferta-desmentida.md)).
 
@@ -607,7 +758,8 @@ trava 104, no workflow 18 e no registro do incidente
 ## DEC-322 — Nada de desdizer sozinha: a correção espera o "pode" do Jean
 
 **Substituída em parte pela DEC-345** (10/12/2026): a reescrita da Revisora e a primeira resposta depois de um recado do
-Jean não esperam mais o "pode"; fica só a resposta que desdiz.
+Jean não esperam mais o "pode"; fica só a resposta que desdiz. **E pela DEC-346**: o aviso termina com "me responda
+pode", e a resposta nova descarta a correção que esperava.
 
 07/12/2026. Pedido do Jean, pelo orquestrador (item 8 do incidente de 07/12, mensagem das 11h25). No `sql/119`, na
 trava 103 e no registro do incidente ([`docs/incidentes/2026-12-07-oferta-desmentida.md`](incidentes/2026-12-07-oferta-desmentida.md)).
@@ -800,7 +952,7 @@ DEC-284 (o chat) e a DEC-285 (a vez da mesma pessoa).** No `sql/114` e na trava 
 - **O que fica de fora:** a vez aberta antes de o Jean pôr a pessoa numa missão dele só para pelo acerto do Merge e
   pelas regras de sempre (a resposta da pessoa, o prazo); o `ml.retomadas_a_fazer` não olha a missão do Jean.
 
-## DEC-314 — Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync
+## DEC-314 — Com o aviso de IA, dois balões e uma apresentação só: a Maria, da RXSync (substituída pela DEC-347)
 
 07/12/2026. Pedido do Jean, pelo orquestrador, depois de um erro em produção. **Muda o texto do aviso da DEC-273 e
 completa a DEC-306.** No `sql/113` e na trava 96.
@@ -959,7 +1111,7 @@ o chip reserva e o código de pareamento). No `sql/108` e nos workflows 04, 20, 
 - **Sai da lista de tarefas do Jean** o que pedia a reserva: criar a instância reserva, a credencial dela no n8n, o chip
   reserva e repor o chip depois de cada troca.
 
-## DEC-306 — O aviso de IA na RXSync agora, e a comparação no resumo da semana (a resposta da Q-132)
+## DEC-306 — O aviso de IA na RXSync agora, e a comparação no resumo da semana (a resposta da Q-132) (substituída pela DEC-347)
 
 06/12/2026. Resposta do Jean à Q-132, pela sugestão: ele liga o `rxsync.aviso_ia` agora. **Completa a DEC-273.** No
 `sql/108` e no workflow 30.
@@ -1774,6 +1926,8 @@ resposta velha (DEC-145), e o 21 respondia de novo à última mensagem da pessoa
 
 ## DEC-276 — As entradas do site do RXSync, prontas e desligadas
 
+Substituída em parte pela DEC-364 (a vez do site escreve no máximo 2 vezes, eram 3).
+
 (Ligadas pelo PR 12, com a retomada: substituída em parte pela DEC-283.)
 
 05/12/2026. O passo do plano `docs/planos/maria-funcionaria.md` (seção 8.4) que o PR 12 do `rxsync-sistema` liga: a
@@ -1842,7 +1996,7 @@ Maria.
   de cada negócio; e o aviso ao Jean de cada mensagem pedida, que fica para o resumo do dia quando a primeira marca
   ligar.
 
-## DEC-273 — O aviso de IA na primeira mensagem: por enquanto, não; pronto e desligado
+## DEC-273 — O aviso de IA na primeira mensagem: por enquanto, não; pronto e desligado (substituída pela DEC-347)
 
 05/12/2026. Decisão do Jean, depois da explicação do orquestrador.
 
@@ -1898,6 +2052,9 @@ pessoas que pediram demonstração no site do RXSync, ficaram no CRM como "indic
   "esquecer" que também limpa a fila do aviso; os dois ficam para quando houver volume.
 
 ## DEC-271 — A primeira mensagem em balões, e nenhum balão descartado no meio
+
+**Substituída em parte pela DEC-346** (10/12/2026): quando o contato responde no meio, os balões que faltam saem da
+fila e a resposta seguinte leva o que ficou.
 
 05/12/2026. Pedido do Jean pelo Projeto, depois do contato 25 em 04/12/2026: a abertura saiu, a resposta automática
 da empresa chegou no meio, e o resto ficou para trás.
@@ -3572,6 +3729,8 @@ acompanhamento aberto e para o orçamento.
 ("com um retorno").
 
 ## DEC-182 — Dois retornos, e o fim deles
+
+Substituída em parte pela DEC-364 (um retorno só, eram dois).
 
 03/12/2026. Resposta do Jean à Q-080. **Muda a DEC-134** (o follow-up decidido no briefing): passa a ter um padrão.
 - **A cadência:** a quem respondeu e sumiu, dois retornos. O primeiro sai de 2 a 3 dias úteis depois da última mensagem

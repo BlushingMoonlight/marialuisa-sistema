@@ -1,7 +1,7 @@
 -- Teste: a indicação de quem decide na prospecção (DEC-196, trava 55). A empresa indica quem decide com o número: a
 -- pessoa indicada entra na mesma missão, ligada à mesma empresa no CRM, com a primeira mensagem num lote que espera o
 -- ok do Jean, e o aviso diz o nome, o final e a mensagem; o número que não está na conversa não entra; uma indicação por
--- contato; quem está bloqueado fica de fora, com o porquê; o lote recusado tira a pessoa da missão. Dados inventados.
+-- contato; quem está bloqueado ou conversou com ela nas últimas 2 semanas (DEC-364) fica de fora, com o porquê; o lote recusado tira a pessoa da missão. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -16,7 +16,7 @@ BEGIN
   PERFORM ml.publicar_manual('negocio_exemplo', 'Manual de teste.', repeat('a', 40));
   b := jsonb_build_object('papel','prospeccao','negocio','exemplo','objetivo','Prospecção de teste','publico','clínicas',
          'em_nome_de','a Empresa Exemplo','aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,
-         'roteiro', '{"nicho": "clínicas"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 50, "intervalo_min": 0}'::jsonb);
+         'roteiro', '{"nicho": "clínicas"}'::jsonb, 'ritmo_prospeccao', '{"por_dia": 50, "intervalo_min": 1}'::jsonb);
   r := ml.comando_criar_missao(b, jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Clínica Exemplo','numero','47 3456-' || '0961','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste'),
          jsonb_build_object('tipo','empresa','nome','Clínica Modelo','numero','47 3456-' || '0963','numero_hmac',h2,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
@@ -90,6 +90,19 @@ BEGIN
   r := ml.aprovar_lote(lote, 'recusar');
   ASSERT (r->>'ok')::boolean AND NOT (SELECT ativo FROM ml.contatos WHERE id = novo), 'a recusada ficou na missão';
   ASSERT (SELECT estado FROM ml.mensagens WHERE lote_id = lote) = 'descartada', 'a mensagem recusada ficou na fila';
+  -- Não incomodar (DEC-364): quem conversou com ela nas últimas 2 semanas no negócio não é abordado pela indicação.
+  DELETE FROM ml.indicacoes WHERE de_contato = k2;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo)
+  VALUES (m, 'empresa', 'Clínica Recente', '5547' || '99876' || '0966', encode(sha256('i62r'::bytea), 'hex'), 'pesquisa', 'teste', 'teste', false)
+  RETURNING id INTO novo;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado)
+  VALUES (novo, encode(sha256('i62r'::bytea), 'hex'), 'entrada', 'Uma resposta inventada.', 'recebida');
+  PERFORM ml.receber_mensagem(h2, h2, false, 'Fale com o Fulano, 47 99876-' || '0966', 'texto', '{}');
+  r := ml.registrar_indicacao(k2, 'Fulano', '47 99876-' || '0966', '5547' || '99876' || '0966', encode(sha256('i62r'::bytea), 'hex'), '', 'Oi, Fulano');
+  ASSERT r->>'detalhe' LIKE '%já é lead, terminou o cadastro ou conversou comigo nas últimas 2 semanas%', 'quem conversou: ' || COALESCE(r::text, 'nada');
+  ASSERT (SELECT motivo FROM ml.indicacoes WHERE de_contato = k2) = 'no_crm_recente' AND r->>'lote_id' IS NULL
+     AND NOT (SELECT ativo FROM ml.contatos WHERE id = novo)
+     AND (SELECT count(*) FROM ml.contatos WHERE numero_hmac = encode(sha256('i62r'::bytea), 'hex')) = 1, 'quem conversou foi abordado';
   -- Fora da prospecção, nada.
   UPDATE ml.missoes SET papel = 'orcamento' WHERE id = m;
   DELETE FROM ml.indicacoes WHERE de_contato = k2;
