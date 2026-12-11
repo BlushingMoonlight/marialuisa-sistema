@@ -48,52 +48,37 @@ caso('o 30: o resumo do dia leva as melhorias numa linha, em primeira pessoa', (
 });
 const w85 = ler('85 - Empresa - Melhorias');
 const rodarCom = (js, nos, itens) => new Function('$', '$input', js)(n => nos[n] || nada, { first: () => itens[0], all: () => itens });
-caso('o 85: as Issues de manhã, com o texto do banco, e os PRs de hora em hora, só com o touch point ligado', () => {
+caso('o 85: as Issues de manhã, com o texto do banco, e nada de PR (DEC-382)', () => {
   assert.deepEqual(perigos(w85), []);
   assert.equal(w85.settings.availableInMCP, false);
   assert.deepEqual(liga(w85, 'Todo dia às 7h'), ['Ver as melhorias']);
   assert.deepEqual(liga(w85, 'Criar ou comentar?', 0), ['Criar a Issue']);
   assert.deepEqual(liga(w85, 'Criar ou comentar?', 1), ['Comentar na Issue']);
-  assert.deepEqual(liga(w85, 'De hora em hora'), ['Ligado?']);
-  assert.deepEqual(liga(w85, 'Está ligado?', 0).sort(), ['Ler as recusas a marcar', 'Ler os PRs que esperam', 'Ler os oks a marcar']);
-  assert.deepEqual(liga(w85, 'Está ligado?', 1), []);
+  // A parte dos PRs de hora em hora saiu (DEC-382): ela só comenta.
+  assert.ok(!w85.nodes.some(n => ['De hora em hora', 'Ligado?', 'Ler os PRs que esperam', 'Marcar o ok', 'Marcar o não'].includes(n.name)), 'o 85 ainda mexe em PR');
   // O corpo e o título da Issue são os do banco (trava 86); o 85 não escreve texto.
   assert.match(no(w85, 'Criar a Issue').parameters.jsonBody, /title: \$json\.titulo, body: \$json\.corpo, labels: \$json\.etiquetas/);
   for (const x of w85.nodes.filter(y => y.type === 'n8n-nodes-base.httpRequest')) {
     assert.deepEqual(x.credentials, { httpHeaderAuth: { id: 'yIb1bZ65Wjmh8pXP', name: 'Token das melhorias (GitHub)' } });
     assert.equal(x.onError, 'continueRegularOutput');
   }
-  assert.equal(no(w85, 'Perguntar ao Jean (30)').parameters.workflowInputs.value.evento, "={{ 'ok_do_jean' }}");
 });
-caso('o 85: a lista do GitHub vira só os PRs; a leitura que falhou vai como null (nada sai da lista)', () => {
-  const sep = it => JSON.parse(rodarCom(no(w85, 'Separar os PRs').parameters.jsCode, {}, [{ json: it }])[0].json.abertos);
-  const lista = [{ number: 151, title: 'Afinar a conferência', pull_request: {} }, { number: 12, title: 'Uma Issue' }, { number: -1, pull_request: {} }];
-  assert.deepEqual(sep({ data: JSON.stringify(lista) }), [{ pr: 151, titulo: 'Afinar a conferência' }]);
-  assert.deepEqual(sep({ data: '[]' }), []);
-  assert.equal(sep({ error: { message: 'Bad credentials' } }), null);
-  assert.equal(sep({ data: '<html>' }), null);
-  // 100 ou mais: pode ser só a primeira página, e nada sai da lista.
-  assert.equal(sep({ data: JSON.stringify(Array.from({ length: 100 }, (_, i) => ({ number: i + 1, title: 'x', pull_request: {} }))) }), null);
-});
-caso('o 85: só guarda a Issue e a etiqueta que o GitHub confirmou, pareadas pela ordem', () => {
+caso('o 85: só guarda a Issue que o GitHub confirmou, pareadas pela ordem', () => {
   const pedidos = [{ json: { id: 7 } }, { json: { id: 8 } }];
   const criar = rodarCom(no(w85, 'Ver as Issues criadas').parameters.jsCode,
     { 'Criar ou comentar?': { all: b => (b === 0 ? pedidos : []) } }, [{ json: { data: '{"number":40}' } }, { json: { error: { message: 'x' } } }]);
   assert.deepEqual(criar.map(x => x.json), [{ id: 7, issue: 40 }]);
-  const oks = rodarCom(no(w85, 'Ver os nãos marcados').parameters.jsCode,
-    { 'Ler as recusas a marcar': { all: () => [{ json: { pr: 151 } }, { json: { pr: 152 } }] } }, [{ json: { error: {} } }, { json: { data: '[]' } }]);
-  assert.deepEqual(oks.map(x => x.json), [{ pr: 152, ok: true }]);
 });
 caso('a regra: o GitHub e o token só no 85, só nas Issues deste repositório', () => {
-  const m = structuredClone(w85); no(m, 'Marcar o ok').parameters.url = '=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/pulls/{{ $json.pr }}/merge';
+  const m = structuredClone(w85); no(m, 'Criar a Issue').parameters.url = '=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/pulls/1/merge';
   assert.ok(perigos(m).some(p => /fora das Issues deste repositório/.test(p)));
-  const d = structuredClone(w85); no(d, 'Marcar o não').parameters.method = 'DELETE';
+  const d = structuredClone(w85); no(d, 'Comentar na Issue').parameters.method = 'DELETE';
   assert.ok(perigos(d).some(p => /fora das Issues deste repositório/.test(p)));
   const o = structuredClone(w85); o.name = '83 - Empresa - Analista';
   assert.ok(perigos(o).some(p => /GitHub fora do 85/.test(p)));
   assert.ok(perigos(o).some(p => /token das melhorias fora do 85/.test(p)));
   // No 85, o token só vai ao GitHub: um nó com ele chamando outro endereço da lista é reprovado.
-  const s = structuredClone(w85); no(s, 'Marcar o ok').parameters.url = 'https://serpapi.com/search';
+  const s = structuredClone(w85); no(s, 'Criar a Issue').parameters.url = 'https://serpapi.com/search';
   assert.ok(perigos(s).some(p => /manda o token das melhorias a outro endereço/.test(p)));
 });
 caso('o 17: o "não" ao ok de um PR fica gravado e é dito; o ok que venceu diz que pergunta amanhã', () => {

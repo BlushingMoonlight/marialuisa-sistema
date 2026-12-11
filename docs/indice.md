@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (359)
+## Decisões (361)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-384 | A reunião pelos horários livres de verdade do Jean, nos dois negócios: o plano e o passo do Jean | — |
+| DEC-383 | O SQL e os manuais também tentam de novo no ConnectTimeout, e o teste 100 sem depender do relógio | — |
+| DEC-382 | Os pedidos de melhoria da Maria: só comentário; a rodada diária de PR saiu | — |
 | DEC-380 | A publicação no n8n tenta de novo sozinha quando a conexão nem abre | — |
 | DEC-379 | Nos avisos ao Jean, o artigo pelo primeiro nome | trava 98 |
 | DEC-378 | No aviso, a empresa do CRM só com a relação no negócio do contato | sql/163; trava 111 |
@@ -81,15 +84,14 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-302 | O fim da janela não entra, e os testes usam a janela de todos os dias, sem hora | — |
 | DEC-301 | O resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp | — |
 | DEC-300 | O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail (mudou em parte: DEC-309, DEC-341) | — |
-| DEC-299 | A rodada diária: o risco por caminho, a régua e o ok do Jean lido no banco | trava 88 |
 | DEC-298 | As credenciais do painel e das saídas: o painel, a AVX e o RXSync construídos e desligados | — |
 | DEC-297 | As saídas da AVX e do RXSync prontas, e os avisos das clínicas como o RXSync manda | — |
 | DEC-296 | O protótipo 5 aprovado e a página do painel de TV no `marialuisa-painel` | — |
 | DEC-295 | O painel de TV: o protótipo 5, com mais respiro, um 3D mais vivo e a sala de controle de bom gosto | trava 70 |
-| DEC-294 | O 85 leva as melhorias ao GitHub, e o "não" do Jean fica gravado | sql/100; workflow 85 |
+| DEC-294 | O 85 leva as melhorias ao GitHub, e o "não" do Jean fica gravado (mudou em parte: DEC-382) | sql/100; workflow 85 |
 | DEC-293 | O painel de TV: o protótipo 3 não aprovado; o protótipo 4 com ajustes finos na mesma linha | — |
 | DEC-292 | A Diretora propõe a meta de cada frente, depois de 4 semanas de dados de verdade | — |
-| DEC-291 | As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20) | sql/099; workflow 85 |
+| DEC-291 | As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20) (mudou em parte: DEC-382) | sql/099; workflow 85 |
 | DEC-290 | O nome e a data conferidos na saída (trava 80) | sql/098; trava 80 |
 | DEC-289 | A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada | sql/097 |
 | DEC-288 | O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente (mudou em parte: DEC-305) | — |

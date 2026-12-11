@@ -83,7 +83,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.parar_tudo` | todas | o "parar tudo" de hoje | como está |
 | `geral.trocar_numero` | todas | a troca do número: o número novo na instância de sempre (seção 3.9) | construído e desligado; o Jean liga quando precisar trocar (DEC-307) |
 | `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | construído e desligado (DEC-262) |
-| `geral.melhorias` | todas | os pedidos de melhoria dela (seção 3.13) | construído e desligado (DEC-294) |
+| `geral.melhorias` | todas | os pedidos de melhoria dela, só como Issue ou comentário (seção 3.13, DEC-382) | construído e desligado (DEC-294) |
 | `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | construído e desligado (DEC-259) |
 | `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | construído e desligado (DEC-298): o 84 entra como o `ml_painel`; liga pelo comando, com o "pode" |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
@@ -855,7 +855,23 @@ Nunca o texto de uma conversa, nome ou número: a TV fica à vista (trava 70). O
 leitura só de totais, lida pelo usuário próprio do painel: a `ml.totais_do_painel()` (DEC-268), já construída; a
 leitura e a página entram com o painel, pelo fluxo de [`painel.md`](painel.md) (DEC-281).
 
-### 3.13 As melhorias que ela pede e a rodada diária do Claude Code (a última fase)
+### 3.13 As melhorias que ela pede (só comentário; a rodada diária saiu)
+
+**Como ficou na DEC-382 (11/12/2026), decisão do Jean.** Ela só comenta: o que ela nota vira uma Issue (ou um
+comentário na Issue aberta do mesmo sinal), sem dado de terceiro. Nada entra sozinho no código: a rodada diária saiu, o
+85 não lê nem marca PR e não pergunta ok ao Jean, e o `verificar.mjs` barra o ramo `rodada/`. O orquestrador lê as
+Issues e põe o que valer no próximo prompt, com o PR de sempre.
+
+```mermaid
+flowchart TD
+  A[o banco vê um sinal que se repete: retida, escalada, registro técnico] --> B[o 85, às 7h, com o geral.melhorias ligado]
+  B --> C[Issue nova ou comentário na aberta, com o texto do banco: números e códigos, sem conversa]
+  C --> D[o orquestrador lê as Issues]
+  D --> E[o que valer entra no próximo prompt e vira PR, com o revisor e o Merge do orquestrador]
+```
+
+O que vem abaixo é o histórico da rodada (DEC-291, DEC-294, DEC-299), substituído pela DEC-382.
+
 
 ```mermaid
 flowchart TD

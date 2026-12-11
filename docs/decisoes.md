@@ -4,8 +4,58 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-381**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 estão reservados para
+Próximo número livre: **DEC-385**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 estão reservados para
 outra sessão (11/12/2026).
+
+## DEC-384 — A reunião pelos horários livres de verdade do Jean, nos dois negócios: o plano e o passo do Jean
+
+11/12/2026. Decisão do Jean (11/12), pelo orquestrador. **Plano; nada muda no código neste PR.** O que já existe e o
+que falta para o cliente da AVX e do RXSync marcar a reunião vendo os horários livres de verdade do Jean.
+
+- **O que já existe:** o 09 lê a agenda do Jean pelo endereço secreto em iCal (a variável `ML_AGENDA_ICAL` do servidor,
+  DEC-197, DEC-221) e guarda só o começo e o fim dos ocupados dos próximos 30 dias; um horário só é livre na faixa de
+  reunião (hoje segunda e quinta, 9h às 11h e 13h30 às 20h, DEC-202), sem exceção, sem compromisso na agenda e sem
+  reserva; quando a pessoa diz um dia e uma hora, o servidor confere e reserva até o Jean confirmar, e no ocupado
+  sugere o livre mais perto. A IA nunca vê a agenda.
+- **O que falta:** (1) o endereço da agenda na variável: sem ele, o 09 não lê nada e só a faixa e as exceções contam
+  (a leitura daqui não mostra a variável; o Jean confirma); (2) ela oferecer os horários livres (hoje ela pergunta
+  quando a pessoa pode e só sugere o livre quando o pedido cai no ocupado, DEC-197): mudar isso é mudança de
+  comportamento, e entra primeiro no fluxo (`docs/fluxo/mecanismos.md`, seção 1), com 2 ou 3 livres oferecidos sem
+  mostrar a agenda; (3) a reunião por marca (DEC-260), construída e desligada, ligada nas entradas da AVX e do RXSync
+  pelo comando do Jean.
+- **O passo do Jean:** no Google Agenda (computador), Configurações › a agenda dele › "Endereço secreto no formato
+  iCal", copiar; no Dokploy, projeto `ml`, serviço do n8n, Environment, pôr em `ML_AGENDA_ICAL` e salvar com Deploy.
+  Nada de colar o endereço em conversa, PR ou Issue. Depois, avisar o orquestrador, que confere pelo "Ler estado" que
+  os ocupados chegam.
+- **Sem credencial nova nem conexão nova:** o iCal é só leitura e já tem o lugar dele (o ADR 0009 aceita a variável).
+  Marcar o compromisso na agenda continua só pelo Projeto (DEC-114).
+
+## DEC-383 — O SQL e os manuais também tentam de novo no ConnectTimeout, e o teste 100 sem depender do relógio
+
+11/12/2026. Pedido do Jean (11/12), pelo orquestrador; o que sobrou do #216. **Completa a DEC-380.**
+
+- O `scripts/n8n_00.mjs` (aplicar o SQL e publicar os manuais, os passos 2 e 4 da "Publicar") usa a mesma nova
+  tentativa da DEC-380 (a `buscarComNovasTentativas` do `n8n_api.mjs`): só quando a conexão nem abriu, com espera; o
+  pedido que caiu no meio não é repetido, porque o SQL ou o manual pode ter sido aplicado. Teste em
+  `testes/n8n/publicar_tenta_de_novo.mjs`.
+- O `testes/banco/100_antes_de_ligar.sql` caía no horário comercial: dentro da janela a 1ª vez saía na mesma rodada, e o
+  teste foi escrito para o de fora. Agora a janela da missão do teste fica com todos os dias menos o de hoje, e o
+  resultado é o mesmo a qualquer hora.
+- O artigo do aviso (DEC-379): o nome de homem em -ã (Cauã, Kauã, Luã) ganha "o", visto antes de tirar o acento, e
+  Batista ganha "o"; Consuelo e Tuca ficam no neutro (a segunda revisão do #216).
+
+## DEC-382 — Os pedidos de melhoria da Maria: só comentário; a rodada diária de PR saiu
+
+11/12/2026. Decisão do Jean (11/12), pelo orquestrador. **Substitui a DEC-299 e a parte de PR da DEC-291 e da DEC-294.**
+
+- Ela só comenta: o sinal que se repete vira Issue (ou comentário na aberta), pelo 85, com o texto do banco, sem dado
+  de terceiro. Nada entra sozinho no código.
+- **Sai a rodada diária automática de PR:** o 85 não lê, não marca e não pergunta ok de PR ao Jean (só o gatilho das
+  7h ficou); o `docs/rodada/prompt.md` só faz a tarefa parar, se ainda rodar; o `verificar.mjs` barra o ramo `rodada/`.
+  O orquestrador lê as Issues e põe o que valer no próximo prompt, com o PR de sempre.
+- O touch point `geral.melhorias` passa a dizer isso (`sql/165`); o estado dele fica como o Jean deixou. O manual
+  (`manuais/projeto_detalhe.md`, seção 12) e a seção 3.13 do `docs/fluxo/negocios.md` mudam junto.
+- Teste em `testes/n8n/melhorias_so_comentam.mjs` e `testes/banco/165`.
 
 ## DEC-380 — A publicação no n8n tenta de novo sozinha quando a conexão nem abre
 
@@ -1459,6 +1509,8 @@ DEC-261 na parte em que o aviso do sistema ia ao WhatsApp do Jean.**
 
 
 ## DEC-299 — A rodada diária: o risco por caminho, a régua e o ok do Jean lido no banco
+
+**Substituída pela DEC-382** (11/12/2026): a rodada diária de PR saiu; as melhorias ficam só nas Issues.
 
 06/12/2026. Pedido do orquestrador (o PR 21 da fase 6 do plano, com o ADR 0008 já aceito). **Aplica a seção 12.2 do
 plano e a trava 88.**

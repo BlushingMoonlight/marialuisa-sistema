@@ -118,7 +118,9 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   if (decs.size !== nums.length) erro(DEC, 'há número de decisão repetido');
   // As faixas que o orquestrador reservou para outra sessão que trabalha ao mesmo tempo (10/12/2026: a DEC-346 a 349,
   // do conserto das travas e do aviso de IA): o buraco delas não é erro enquanto o PR dela não entra.
-  const reservadas = new Set([346, 347, 348, 349, 353, 354, 359, 360, 361, 362, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374]);
+  const reservadas = new Set([346, 347, 348, 349, 353, 354, 359, 360, 361, 362, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374,
+    // 11/12/2026: a DEC-381 (o #217, que apaga as colunas do aviso de IA) e a DEC-382 a 384, das sessões em paralelo.
+    381, 382, 383, 384]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
@@ -407,6 +409,8 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
   const corpo = process.env.PR_CORPO || '';
   const base = process.env.BASE_SHA || '';
   const daRodada = ramo.startsWith('rodada/');
+  // A rodada diária saiu (DEC-382): nenhum PR de ramo "rodada/" entra; o que a Maria nota fica só nas Issues.
+  if (daRodada) erro('scripts/rodada.json', 'a rodada diária saiu (DEC-382): o ramo "rodada/" não abre mais PR');
   if (!daRodada && /^\s*Rodada di[aá]ria\b/imu.test(corpo)) erro('scripts/rodada.json', 'a descrição se diz da rodada diária, mas o ramo não começa com "rodada/"');
   // O PR de fork com o ramo "rodada/" nunca é da rodada (o repositório está público): ela só trabalha em ramo daqui.
   const repoDoRamo = process.env.PR_REPO_RAMO || '';

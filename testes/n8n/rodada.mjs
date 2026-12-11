@@ -85,17 +85,11 @@ await caso('o verificar.mjs barra o PR da rodada fora da lista, de fork e com o 
     assert.deepEqual(m.arquivos, ['n8n/55 - Secretária - Mudar a agenda de reunião.json'], JSON.stringify(m.arquivos));
     assert.equal(classificar(m.arquivos, m.acrescentado, L, m.estado).risco, 'alto');
     g('reset', '-q', '--hard', 'HEAD~1');
+    // A rodada diária saiu (DEC-382): todo PR do ramo "rodada/" é barrado, com qualquer risco.
     let r = verificar('Rodada diária\n\nRisco: baixo\n');
-    assert.equal(r.status, 0, r.stderr);
-    r = verificar('Rodada diária\n\nsem o risco\n');
-    assert.notEqual(r.status, 0); assert.match(r.stderr, /não diz "Risco: baixo"/);
-    commit('manuais/vendas.md', '\nResponda curto.\n');
-    r = verificar('Rodada diária\n\nRisco: baixo\n');
-    assert.notEqual(r.status, 0); assert.match(r.stderr, /diz baixo, e a lista diz alto/);
-    assert.equal(verificar('Rodada diária\n\nRisco: alto\n').status, 0);
-    commit('docs/travas.md', '\n');
+    assert.notEqual(r.status, 0); assert.match(r.stderr + r.stdout, /a rodada diária saiu \(DEC-382\)/);
     r = verificar('Rodada diária\n\nRisco: alto\n');
-    assert.notEqual(r.status, 0); assert.match(r.stderr, /nunca toca: docs\/travas\.md/);
+    assert.notEqual(r.status, 0); assert.match(r.stderr + r.stdout, /a rodada diária saiu \(DEC-382\)/);
     // O ramo "rodada/" vindo de um fork é barrado.
     r = spawnSync('node', ['scripts/verificar.mjs'], { cwd: tmp, encoding: 'utf8', env: { ...process.env, BASE_SHA: base, PR_RAMO: 'rodada/x', PR_CORPO: 'Rodada diária\nRisco: alto', PR_REPO_RAMO: 'alguem/fork', GITHUB_REPOSITORY: 'BlushingMoonlight/marialuisa-sistema', GITHUB_ACTIONS: '' } });
     assert.match(r.stderr, /vem de outro repositório/);

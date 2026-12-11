@@ -26,7 +26,7 @@ export function vaiTentarDeNovo(metodo, e) {
 // Trocáveis só no teste (testes/n8n/publicar_tenta_de_novo.mjs).
 export const _teste = { fetch: (...a) => fetch(...a), esperar: ms => new Promise(r => setTimeout(r, ms)) };
 
-async function buscarComNovasTentativas(metodo, url, opcoes) {
+export async function buscarComNovasTentativas(metodo, url, opcoes) {
   for (let i = 0; ; i++) {
     try { return await _teste.fetch(url, opcoes); }
     catch (e) {
