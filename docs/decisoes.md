@@ -30,7 +30,7 @@ que falta para o cliente da AVX e do RXSync marcar a reunião vendo os horários
 - **Sem credencial nova nem conexão nova:** o iCal é só leitura e já tem o lugar dele (o ADR 0009 aceita a variável).
   Marcar o compromisso na agenda continua só pelo Projeto (DEC-114).
 
-## DEC-383 — O SQL e os manuais também tentam de novo no ConnectTimeout, e o teste 100 sem depender do relógio
+## DEC-383 — O SQL e os manuais também tentam de novo no ConnectTimeout; Consuelo e Tuca no neutro
 
 11/12/2026. Pedido do Jean (11/12), pelo orquestrador; o que sobrou do #216. **Completa a DEC-380.**
 
@@ -38,11 +38,11 @@ que falta para o cliente da AVX e do RXSync marcar a reunião vendo os horários
   tentativa da DEC-380 (a `buscarComNovasTentativas` do `n8n_api.mjs`): só quando a conexão nem abriu, com espera; o
   pedido que caiu no meio não é repetido, porque o SQL ou o manual pode ter sido aplicado. Teste em
   `testes/n8n/publicar_tenta_de_novo.mjs`.
-- O `testes/banco/100_antes_de_ligar.sql` caía no horário comercial: dentro da janela a 1ª vez saía na mesma rodada, e o
-  teste foi escrito para o de fora. Agora a janela da missão do teste fica com todos os dias menos o de hoje, e o
-  resultado é o mesmo a qualquer hora.
-- O artigo do aviso (DEC-379): o nome de homem em -ã (Cauã, Kauã, Luã) ganha "o", visto antes de tirar o acento, e
-  Batista ganha "o"; Consuelo e Tuca ficam no neutro (a segunda revisão do #216).
+- O `testes/banco/100_antes_de_ligar.sql` fica como o orquestrador corrigiu no #216: roda fora da janela, com a missão
+  sem dia, e o resultado é o mesmo a qualquer hora.
+- O artigo do aviso (DEC-379) fica como o orquestrador corrigiu no #216 (os nomes em -ã são masculinos; os sobrenomes
+  usados como nome, Batista entre eles, ficam no neutro). Daqui só entra o que faltava: Consuelo e Tuca servem aos
+  dois e ficam no neutro (a segunda revisão do #216).
 
 ## DEC-382 — Os pedidos de melhoria da Maria: só comentário; a rodada diária de PR saiu
 
@@ -56,6 +56,19 @@ que falta para o cliente da AVX e do RXSync marcar a reunião vendo os horários
 - O touch point `geral.melhorias` passa a dizer isso (`sql/165`); o estado dele fica como o Jean deixou. O manual
   (`manuais/projeto_detalhe.md`, seção 12) e a seção 3.13 do `docs/fluxo/negocios.md` mudam junto.
 - Teste em `testes/n8n/melhorias_so_comentam.mjs` e `testes/banco/165`.
+
+## DEC-381 — Saem as duas colunas do aviso de IA na tabela de mensagens (apaga dado)
+
+11/12/2026. Ok do Jean (11/12, 00h54), pelo orquestrador. **Completa a DEC-347**, que deixou as colunas sem uso. No
+`sql/164`. **Apaga dado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` e o que estava nelas (a marca
+de que um balão antigo era o aviso de IA); a mensagem continua.
+
+- Antes de tirar, conferido que nada lê as colunas: nenhum workflow, script nem teste do n8n; no banco, só a
+  `ml.mensagem_repetida` (a da trava 35, do `sql/113`) ainda pulava o balão marcado, e ela é refeita sem a coluna no
+  mesmo arquivo. Desde o `sql/135` nenhum balão é marcado, e ela só olha os últimos 30 minutos: a resposta não muda.
+- O DROP é sem CASCADE (falha se algo ainda depender), e o `testes/banco/164` confere que nenhuma função do esquema `ml`
+  cita as colunas e que a mensagem repetida continua achada.
+- Os nomes dos touch points `rxsync.aviso_ia` e `avx.aviso_ia` (desligados, com o registro) ficam.
 
 ## DEC-380 — A publicação no n8n tenta de novo sozinha quando a conexão nem abre
 
@@ -474,8 +487,8 @@ DEC-033 (nunca negar ser IA quando perguntada a sério) e a DEC-214 (a primeira 
 - **O que fica:** a primeira mensagem sai como o roteiro aprovou, com um nome só (a Maria) e a marca no feminino (a
   RXSync, a AVX), pelo `ml.nome_e_marca`; a mensagem que nega ser IA continua retida (`se_diz_humana`); a quem
   perguntar a sério, ela diz que é uma assistente virtual, uma IA (DEC-033).
-- **Nenhum dado apagado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` ficam, sem uso, com o que já
-  foi gravado; tirar as colunas apagaria dado e precisaria do ok do Jean.
+- **Nenhum dado apagado:** as colunas `mensagens.aviso_ia` e `mensagens.aviso_ia_antigo` ficaram, sem uso, com o que já
+  tinha sido gravado; saíram depois, com o ok do Jean, pela DEC-381 (`sql/164`).
 - **A trava 96 saiu.**
 
 ## DEC-346 — O lead do site sem trava, e o Jean sem trava

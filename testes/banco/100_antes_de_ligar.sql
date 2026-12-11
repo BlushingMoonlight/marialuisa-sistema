@@ -88,12 +88,6 @@ BEGIN
   -- O 93: primeiro os eventos (a vez abre), depois os leads (o aviso leva a vez).
   PERFORM ml.api_trabalhar_eventos();
   SELECT id INTO ret FROM ml.retomadas WHERE gatilho = 'formulario.enviado';
-  -- Sem depender do relógio (DEC-383): o teste é o de fora da janela (o aviso sai na hora, a vez espera a janela). A
-  -- janela das missões permanentes fica com todos os dias menos o de hoje, em Brasília; antes, dentro do horário
-  -- comercial, a 1ª vez saía na mesma rodada e o teste caía.
-  UPDATE ml.missoes SET janela = jsonb_build_object('dias', (SELECT jsonb_agg(g.n) FROM generate_series(1, 7) g(n)
-                                                             WHERE g.n <> extract(isodow FROM now() AT TIME ZONE 'America/Sao_Paulo')))
-  WHERE permanente OR id IN (SELECT k.missao_id FROM ml.contatos k JOIN ml.retomadas r ON r.contato_id = k.id);
   ASSERT ret IS NOT NULL, 'a vez não abriu';
   a := ml.leads_para_avisar();
   ASSERT jsonb_array_length(a) = 1, 'o aviso do lead: ' || a::text;
@@ -101,6 +95,8 @@ BEGIN
   ASSERT d->'vez'->>'gatilho' = 'formulario.enviado' AND (d->'vez'->>'vezes')::int = 1 AND NOT (d->'vez'->>'espera')::boolean
          AND (d->>'ela_chama')::boolean, 'a vez no aviso do lead: ' || d::text;
   ASSERT (SELECT retomada_id FROM ml.leads_novos) = ret, 'a vez não ficou presa ao lead';
+  -- Fora da janela, como de noite (o teste não depende do relógio da CI): a vez começa e espera.
+  UPDATE ml.missoes SET janela = jsonb_build_object('dias', '[]'::jsonb, 'inicio', '08:00', 'fim', '18:00') WHERE permanente;
   -- O 61 roda antes da confirmação: o lead ainda na fila já leva a vez, e o começo não avisa.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'aviso' AND f.retomada_id = ret), 'avisou duas vezes a mesma pessoa';
   ASSERT (SELECT estado = 'ativa' AND avisada_em IS NOT NULL FROM ml.retomadas WHERE id = ret), 'a vez não começou';

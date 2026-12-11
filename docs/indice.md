@@ -5,13 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (361)
+## Decisões (362)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-384 | A reunião pelos horários livres de verdade do Jean, nos dois negócios: o plano e o passo do Jean | — |
-| DEC-383 | O SQL e os manuais também tentam de novo no ConnectTimeout, e o teste 100 sem depender do relógio | — |
+| DEC-383 | O SQL e os manuais também tentam de novo no ConnectTimeout; Consuelo e Tuca no neutro | — |
 | DEC-382 | Os pedidos de melhoria da Maria: só comentário; a rodada diária de PR saiu | — |
+| DEC-381 | Saem as duas colunas do aviso de IA na tabela de mensagens (apaga dado) | sql/164 |
 | DEC-380 | A publicação no n8n tenta de novo sozinha quando a conexão nem abre | — |
 | DEC-379 | Nos avisos ao Jean, o artigo pelo primeiro nome | trava 98 |
 | DEC-378 | No aviso, a empresa do CRM só com a relação no negócio do contato | sql/163; trava 111 |

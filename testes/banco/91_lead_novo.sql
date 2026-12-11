@@ -150,7 +150,7 @@ BEGIN
   UPDATE ml.mensagens SET tentou_em = NULL, enviando_em = NULL WHERE estado = 'na_fila';
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k;
   ASSERT f.texto = 'Oi! Tudo em ordem por aí? Aqui é a Maria, da RXSync. Posso ajudar com o cadastro?', 'a primeira mensagem: ' || COALESCE(f.texto, '(nada)');
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND (texto ~* 'assistente virtual|\mIA\M' OR aviso_ia OR estado = 'retida')),
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND (texto ~* 'assistente virtual|\mIA\M' OR estado = 'retida')),
     'a primeira mensagem citou a IA ou ficou retida';
 END
 $t$;
