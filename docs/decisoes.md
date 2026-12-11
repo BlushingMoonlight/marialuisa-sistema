@@ -4,8 +4,44 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-372**. A DEC-348, a 349, a 365 e a 366 ficaram sem uso; os números 359 a 362 estão
+Próximo número livre: **DEC-375**. A DEC-348, a 349, a 365 e a 366 ficaram sem uso; os números 359 a 362 estão
 reservados para a outra sessão (10/12/2026).
+
+## DEC-374 — O "não incomodar" deixa de fora quem só respondeu robô
+
+11/12/2026. A pendência do #210, passada pelo orquestrador. **Completa a DEC-364 e a DEC-370.** No `sql/156`.
+
+- **Agora:** a `ml.nao_incomodar` também é verdadeira para quem só respondeu robô (a `ml.so_robo_na_pessoa`: o mesmo
+  número ou outro contato da mesma ficha do CRM), em qualquer negócio. Valem as mesmas portas da DEC-364: a indicação
+  no 21, os retornos do 61, o lote da empresa no 78 e as vezes do site no 93, só na iniciativa dela.
+- **A missão do Jean fica fora** (DEC-342): o criar missão lê a `ml.no_crm_recente`, que continua sempre falsa.
+- **Quando uma pessoa responde** (DEC-372), a marca sai e a regra deixa de valer por ela.
+- **Teste:** `testes/banco/156`.
+
+## DEC-373 — Ela para de responder ao robô na segunda mensagem automática seguida
+
+11/12/2026. A pendência do #210, passada pelo orquestrador. **Completa a DEC-370.** No `sql/156` e no workflow 21.
+
+- **Antes:** na conversa já aberta, ela respondia a toda mensagem automática (a ausência, o menu), e dois robôs podiam
+  ficar se respondendo.
+- **Agora:** a `ml.contatos.robo_seguidas` conta as respostas automáticas seguidas. Ela responde à primeira; da segunda
+  seguida em diante, a resposta que ela gravou para aquela mensagem não sai (descartada, motivo `robo_seguido`), em
+  qualquer missão. O recado e a ordem do Jean (com lote) saem do mesmo jeito. Nada a frio, como na DEC-370.
+- **Volta ao normal** quando uma pessoa responde: a contagem volta a 0 (DEC-372).
+- **Teste:** `testes/banco/156` e `testes/n8n/chamar_depois.mjs`.
+
+## DEC-372 — A marca de robô sai quando uma pessoa responde
+
+11/12/2026. A pendência do #210, passada pelo orquestrador. **Completa a DEC-370.** No `sql/156` e no workflow 21.
+
+- **Agora:** quando uma resposta nova do contato vem de uma pessoa (o 21 diz `so_robo` falso, numa resposta a uma
+  mensagem dele, gravada), a `ml.desmarcar_so_robo` tira a marca de todos os contatos da pessoa (o mesmo número ou a
+  mesma ficha do CRM) e zera a contagem do robô seguido.
+- **Os retornos voltam:** a relação que o robô parou (`relacoes.parados_por_robo`) volta a valer, com a data calculada
+  de novo (`ml.agendar_retorno`). O que o Jean parou (o "parar retornos" do CRM) continua parado.
+- **Só na resposta:** o sinal agora conta só quando o 21 responde a uma mensagem do contato, depois de gravar a resposta;
+  a iniciativa dela não marca nem tira a marca.
+- **Teste:** `testes/banco/156`.
 
 ## DEC-371 — O "soltar" de uma retida não responde "ok" para quem já saiu
 
