@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-370**. A DEC-348, a 349, a 365 e a 366 ficaram sem uso; os números 359 a 362 estão
+Próximo número livre: **DEC-370**. A DEC-348, a 349 e a 366 ficaram sem uso; os números 359 a 362 estão
 reservados para a outra sessão (10/12/2026).
 
 ## DEC-369 — Na junção das duas fichas do CRM, o que só a relação que sai tem não se perde
@@ -49,6 +49,21 @@ trava 42). No `sql/136`.
   setup") nunca sai sozinho: a mensagem fica retida e ele solta com o "pode". Desconto é dinheiro e continua do Jean
   (os limites fixos), e cinco rodadas de revisão mostraram que nenhuma regra de texto separa com segurança "no setup" de
   "no setup e em outra coisa". A condição sem coisa ("30 dias grátis", "faço por 249") segue passando.
+
+## DEC-365 — A missão permanente nunca deixa um lead do site sem resposta
+
+11/12/2026. O defeito que o ensaio do #211 achou, passado pelo orquestrador. **Completa a DEC-260 e a DEC-350.** No
+`sql/152`.
+
+- **O defeito:** o "esquecer" (o workflow 54 e o `pessoa.esquecer` dos negócios) encerra a missão que fica sem
+  ninguém, e a permanente da marca também encerrava. O lead do site que chegava depois entrava inativo nela. O 93
+  abria a vez e o Jean recebia o aviso do lead, mas o 61 não escrevia a vez de uma missão parada, e a pessoa não
+  recebia nada. Em produção, a permanente da RXSync estava encerrada desde 08/12.
+- **Agora:** ela é permanente. A `ml.missao_permanente` reabre a encerrada quando um lead chega, antes de ele entrar,
+  e a vez sai como a de qualquer lead.
+- **A pausada pelo Jean continua pausada:** a pausa é escolha dele, e o lead espera a retomada da missão.
+- **Os contatos que já estavam na permanente encerrada** não voltam sozinhos. O que fazer com eles é do Jean (a lista
+  vai ao orquestrador pelo PR).
 
 ## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
 

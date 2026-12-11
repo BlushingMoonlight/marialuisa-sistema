@@ -696,7 +696,7 @@ export async function casos(c) {
     semFalha(k);
   });
 
-  // 26. A prévia do teste de aceite (DEC-346, DEC-350): o lead do site anda sozinho do primeiro contato até o link do
+  // 26. A prévia do teste de aceite (DEC-346, DEC-350, DEC-365): o lead do site anda sozinho do primeiro contato até o link do
   // teste grátis, sem nenhuma mensagem do Jean. A pessoa pede a demonstração no site da RXSync; o 93 abre a vez na hora,
   // e a primeira mensagem é a dela; a pessoa responde, pergunta o preço e topa o teste; o link oficial sai na resposta.
   // O Jean só recebe o aviso do lead: nenhuma pergunta, nenhum "pode".
@@ -736,6 +736,9 @@ export async function casos(c) {
         FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id WHERE k.numero_hmac = $1`, [hmacDe(SITE)])));
     const kc = contatoDe(SITE);
     exigir(kc, 'o contato do site não existe');
+    // A permanente encerrada pelo "esquecer" do caso 10 reabriu para o lead, e ele entrou ativo (DEC-365).
+    exigir(m.sql(`SELECT mi.estado = 'em_andamento' AND mi.permanente AND k.ativo AS ok FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id WHERE k.id = $1`, [kc.id])[0].ok,
+      'o lead entrou numa missão parada ou inativo');
     // 2. A pessoa responde e pergunta como funciona: a resposta sai na hora.
     let antes = para(SITE).length;
     responder({ resposta: 'A assistente responde os pacientes no WhatsApp e marca na agenda. Dá para testar 7 dias grátis, sem cartão', estado: 'interessado' });
