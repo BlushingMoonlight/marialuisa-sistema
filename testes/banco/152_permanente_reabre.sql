@@ -1,6 +1,6 @@
 -- Teste: a missão permanente nunca deixa um lead do site sem resposta (sql/152, DEC-365). Dados inventados.
--- O "esquecer" do último contato encerra a permanente (o caso do ensaio, a missão 18 de produção); o lead que chega
--- depois reabre a permanente, entra ativo, e a vez dele sai já; a vez aberta do lead antigo, que entrou com a missão
+-- A permanente encerrada (o caso do ensaio, a missão 18 de produção, de antes da DEC-387, quando o "esquecer" do último
+-- contato a encerrava); o lead que chega depois reabre a permanente, entra ativo, e a vez dele sai já; a vez aberta do lead antigo, que entrou com a missão
 -- encerrada, acaba na reabertura, sem sair. A pausada pelo Jean continua pausada.
 BEGIN;
 DO $t$
@@ -30,7 +30,9 @@ BEGIN
   SELECT id INTO k0 FROM ml.contatos WHERE numero_hmac = h0 AND missao_id = mp;
   ASSERT k0 IS NOT NULL, 'o primeiro lead não entrou na permanente';
   PERFORM ml.api_esquecer_pessoa('rxsync', 'DEM-152-0', h0);
-  ASSERT (SELECT estado FROM ml.missoes WHERE id = mp) = 'encerrada', 'o esquecer do último contato não encerrou a permanente (o caso mudou)';
+  -- Desde a DEC-387 o esquecer não encerra mais a permanente; a encerrada de antes (a de produção) vem à mão.
+  ASSERT (SELECT estado FROM ml.missoes WHERE id = mp) = 'em_andamento', 'o esquecer do último contato encerrou a permanente (DEC-387)';
+  UPDATE ml.missoes SET estado = 'encerrada', encerrada_em = now() WHERE id = mp;
 
   -- Um lead antigo que entrou com a missão encerrada (o caso dos 5 de produção): inativo, com a vez aberta.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, marca)

@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (360)
+## Decisões (363)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-387 | O "esquecer" não encerra a missão permanente | sql/172 |
+| DEC-386 | O "não é comigo" sem o número também fica sem retorno | sql/171; workflow 21 |
+| DEC-385 | O "parar retornos" do Jean vira uma marca na relação | sql/170 |
 | DEC-381 | Saem as duas colunas do aviso de IA na tabela de mensagens (apaga dado) | sql/164 |
 | DEC-380 | A publicação no n8n tenta de novo sozinha quando a conexão nem abre | — |
 | DEC-379 | Nos avisos ao Jean, o artigo pelo primeiro nome | trava 98 |

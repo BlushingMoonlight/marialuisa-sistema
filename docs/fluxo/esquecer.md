@@ -81,7 +81,7 @@ novo, ela entra como qualquer pessoa nova, com a origem de novo.
 | Ver (Projeto) | o contato, as missões com o mesmo número, as contagens | nada (só `comandos`, se recusar) |
 | Pedir (WhatsApp) | o contato, as missões com o mesmo número, as contagens | `ordens_pendentes` (o "esquecer", com o contato e o final do número, que espera o "pode") |
 | Confirmar (WhatsApp) | a ordem que espera; só o sim forte (DEC-171) | `ordens_pendentes` (usada) |
-| Apagar | o contato, o final e o número | apaga em `mensagens`, `campos_extraidos`, `recados`, `fichas_passagem`, `tetos_avisados`, `sem_numero_avisados`, `contatos`; muda `pareceres`, `missoes` (a que ficou sem ninguém); grava `nao_responder` (se ele pediu), `comandos`; a ordem de esquecer usada fica só com "feito" |
+| Apagar | o contato, o final e o número | apaga em `mensagens`, `campos_extraidos`, `recados`, `fichas_passagem`, `tetos_avisados`, `sem_numero_avisados`, `contatos`; muda `pareceres`, `missoes` (a que ficou sem ninguém, menos a secretária e a permanente da marca, DEC-387); grava `nao_responder` (se ele pediu), `comandos`; a ordem de esquecer usada fica só com "feito" |
 | Agradecer | o texto que o Jean aprovou | `lotes` (agradecimento), `mensagens` (a que sai); a limpeza (o 02) apaga o resto quando sai |
 
 ## Questões abertas para o Jean
