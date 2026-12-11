@@ -35,6 +35,7 @@ on:
       - 'scripts/antes_da_publicacao.mjs'
       - 'scripts/saida_negocio.mjs'
       - 'scripts/saida_destinos.json'
+      - 'scripts/lead_negocio.mjs'
       - 'scripts/verificar.mjs'
       - 'scripts/travados.json'
   workflow_dispatch:
@@ -127,6 +128,8 @@ jobs:
         run: node testes/n8n/antes_publicacao.mjs
       - name: Testar o pessoa.saiu de volta ao negócio (DEC-279)
         run: node testes/n8n/saida_negocio.mjs
+      - name: Testar o lead.atualizado à RXSync (DEC-396)
+        run: node testes/n8n/lead_negocio.mjs
       - name: Testar a noção de tempo (DEC-139)
         run: node testes/n8n/tempo.mjs
       - name: Testar quem volta (DEC-140)

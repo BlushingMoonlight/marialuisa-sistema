@@ -11,11 +11,23 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-150**.
+Próximo número livre: **Q-151**.
 
 ## Em aberto
 
-Nenhuma em aberto.
+### Q-150 — O texto do lembrete de indicação no check-in do 30º dia
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.14; DEC-397.
+
+O único papel da Maria nas indicações é um lembrete no check-in do 30º dia (DEC-397), mas o texto dele não existe no
+manual nem no conhecimento da RXSync (`maria/conhecimento.md` do `rxsync-sistema`), e a Maria não inventa. Falta o Jean
+dizer o texto (e o link de indicação que ele cita), que entra no conhecimento da RXSync por um PR de lá; só depois o
+`rxsync.indicacao` pode ser construído e ligado.
+
+**Sugestão:** um trecho curto no conhecimento da RXSync, usado só quando a clínica responde bem ao check-in, por
+exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel:
+quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
+RXSync, e sem dizer "garante" nem prometer resultado).
 
 ## Respondidas
 

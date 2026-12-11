@@ -91,8 +91,9 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat construído e desligado (`sql/094`, DEC-284) |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | construído e desligado (DEC-266) |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 3.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in construído e desligado (DEC-266); o lembrete, a construir quando houver o texto (Q-150) |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
+| `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | construído e desligado (DEC-396): liga pelo comando, com o "pode", depois de a RXSync ligar o lado dela |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | construído e desligado (DEC-331): liga pelo comando, com o "pode", depois de o site apontar para o endereço novo |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | construído e desligado (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
@@ -269,7 +270,8 @@ flowchart TD
 | Os resumos | 8, concluído (DEC-262) | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
-| O programa de indicação do RXSync | 17c | `rxsync.indicacao` |
+| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | quando houver o texto (Q-150) | `rxsync.indicacao` |
+| O que ela fez com cada lead, de volta à Central da RXSync (seção 3.21) | concluído (DEC-396, `sql/180`, o 96) | `rxsync.lead` |
 | O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
 | As melhorias que ela pede (a rodada diária saiu, DEC-382 e DEC-394) | 19 a 21 | `geral.melhorias` |
 
@@ -1016,12 +1018,13 @@ A decisão do Jean:
 
 | Passo | Onde | O que acontece |
 | --- | --- | --- |
-| O link | Central e painel da clínica; a Maria no check-in do 30º dia | cada clínica tem um código de indicação, num link de cadastro com o código |
+| O link | Central e painel da clínica | cada clínica tem um código de indicação, num link de cadastro com o código |
+| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, só com o texto do conhecimento da RXSync; o texto ainda não existe (Q-150) |
 | O cadastro | o 20 | o indicado chega pelo link; o cadastro guarda quem indicou (coluna nova) e marca os 15% |
 | A primeira cobrança do indicado | o 30 e o 24 | a primeira mensalidade do indicado sai com 15% a menos |
 | O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado e passados os 7 dias para desistir com devolução (a oferta oficial, `manuais/negocio_rxsync.md`) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |
 | O registro | a Central | quem indicou quem, os meses ganhos e os já usados |
-| O aviso | a Maria | a clínica que indicou fica sabendo do mês ganho, por `mensagem.pedido` com o modelo `indicacao-mes-ganho` do arquivo padrão; o Jean vê no resumo do dia |
+| O aviso | a RXSync | a clínica que indicou fica sabendo do mês ganho; não é da Maria (DEC-397) |
 
 **Regras a confirmar com o Jean no PR 17c** (sugestões):
 - sem autoindicação: o mesmo CNPJ, CPF ou telefone não vale;
@@ -1327,6 +1330,46 @@ flowchart TD
   Jean saem inteiros.
 - **Mensagens do Jean:** nenhuma para o lead chegar ao link do teste; quando algo é segurado, 1 (o "pode").
 
+### 3.21 O que ela fez com o lead, de volta à Central da RXSync (DEC-396)
+
+A Central da RXSync sabe o que a Maria fez com cada lead que veio do site dela (o contrato do `rxsync-sistema#447`, o
+workflow 48 de lá). Trava 113.
+
+```mermaid
+flowchart TD
+  A[o lead do site da RXSync: o formulário, o mini teste, a ficha iniciada ou o chat, com o código dela] --> B{o que aconteceu?}
+  B -- a primeira mensagem dela saiu, antes de ele escrever --> E1[conversa_abriu]
+  B -- a primeira mensagem dele chegou --> E2[respondeu]
+  B -- saiu a mensagem dela com o link oficial de contratar --> E3[pediu_link]
+  B -- chegou o ficha.concluida de quem já conversa com ela --> E4[virou_teste]
+  B -- o contato passou a sem interesse --> E5[sem_interesse]
+  E1 & E2 & E3 & E4 & E5 --> L{rxsync.lead ligado e o estado ainda não foi?}
+  L -- não --> N[nada entra na fila]
+  L -- sim --> F[a fila: o código do lead e o estado, nunca a conversa]
+  F --> W[o 96, de minuto em minuto: POST /webhook/maria/lead com a chave do 94]
+  W --> R{a resposta}
+  R -- 202 ou 200 --> OK[entregue: o código sai, fica só o estado por 90 dias]
+  R -- 429, 503 ou sem resposta --> T[tenta de novo, com espera dobrada, até 7 dias]
+  R -- 400, 401, 403, 404, 409 ou outro --> X[erro: não repete; o 01 avisa, sem o código]
+  T -- 7 dias --> X
+```
+
+| O que entra | O que sai | O que lê | O que grava |
+| --- | --- | --- | --- |
+| a mensagem dela que saiu, a mensagem do lead, o estado do contato, o `ficha.concluida` | o `lead.atualizado` (a versão, o id do evento, o tipo, a hora, o código do lead e o estado) | o contato (a marca, o código, as vezes abertas pelo site), as mensagens (só para achar a primeira e o link oficial) | `ml.leads_negocio` |
+
+- **Só o lead do site da RXSync:** o cliente, a prospecção e a secretária não geram nada.
+- **Cada estado uma vez por lead**; o reenvio leva o mesmo `evento_id` e o mesmo corpo. O "saiu" continua sendo o
+  `pessoa.saiu` do 94 (seção 3.16).
+- **Nasce desligado:** o `rxsync.lead` entra construído e desligado; desligado, nada entra na fila nem sai.
+- **A ordem de ligar** (a do `rxsync-sistema#447`; o detalhe, a lista é a saas-standards#2): (1) o lado da RXSync entra
+  desligado (feito); (2) este lado entra desligado; (3) um SQL num PR da RXSync põe `SIM` na `maria_lead_atualizado`;
+  (4) o Jean manda **"liga rxsync.lead"** e o "pode". *Confere:* no "Ler estado", o `rxsync.lead` ligado; na Central,
+  o próximo lead que a Maria atender mostra o que ela fez. *Se não der certo:* o 96 para com erro (o 01 avisa): com
+  "erro", a chave ou o lead não conferem (401 ou 404); com "desistiu", o lado da RXSync está desligado (o 503) por 7
+  dias. Para desligar: **"desliga rxsync.lead"** e o "pode".
+- **Mensagens do Jean:** 2 para ligar ("liga rxsync.lead" e o "pode"); nenhuma depois.
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |
@@ -1343,7 +1386,9 @@ flowchart TD
 
 ## Questões abertas para o Jean
 
-- Nenhuma em aberto: a AVX não prospecta, nem pela missão que o Jean cria (DEC-336), e o ramo da AVX saiu do 94
+- **Q-150:** o texto do lembrete de indicação no check-in do 30º dia (seção 3.14, DEC-397), que não existe no manual
+  nem no conhecimento da RXSync; a sugestão está na Q-150 de [`questoes-abertas.md`](../questoes-abertas.md).
+- A AVX não prospecta, nem pela missão que o Jean cria (DEC-336), e o ramo da AVX saiu do 94
   (DEC-337).
 
 As outras: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do

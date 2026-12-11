@@ -4,8 +4,52 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-396**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-398**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-397 — O único papel da Maria nas indicações é o lembrete no check-in do 30º dia
+
+11/12/2026. Decisão do Jean (item 14 da lista de 11/12/2026). **Muda em parte a DEC-249** (o aviso do mês ganho) e a
+seção 3.14 de [`docs/fluxo/negocios.md`](fluxo/negocios.md).
+
+- O único papel da Maria no programa de indicação da RXSync é **um lembrete no retorno do 30º dia da clínica**, o
+  check-in que ela já faz (`cliente.golive`, `rxsync.checkin`). O resto do programa (o link, o cadastro do indicado, o
+  desconto, o mês grátis e o aviso do mês ganho) não é dela.
+- O check-in já tem o lugar do lembrete: o manual (`manuais/clientes_rxsync.md`) diz que a indicação só aparece com o
+  programa ligado, com a resposta boa e só como o conhecimento diz, e o 21 recebe a marca `indicacao` só com o
+  `rxsync.indicacao` ligado. O touch point continua a construir.
+- **O texto do lembrete não existe** no manual nem no conhecimento da RXSync (`maria/conhecimento.md` do
+  `rxsync-sistema`). Sem ele, nada é inventado: a Q-150 pergunta ao Jean, com uma sugestão.
+
+## DEC-396 — O que a Maria fez com cada lead volta à Central da RXSync
+
+11/12/2026. Decisão do Jean (item 13 da lista de 11/12/2026): a Central sabe o que a Maria fez com cada lead. É o lado
+da Maria do contrato do `rxsync-sistema#447` (a DEC-341 de lá, o workflow 48 de lá, desligado). Trava 113. No
+`sql/180` e no workflow 96.
+
+- **O envio:** `POST /webhook/maria/lead` no n8n da RXSync, o mesmo host e a mesma chave do `pessoa.saiu` (a credencial
+  "Saída para o RXSync (x-ml-chave)" do 94). O 96 ("API - Contar o lead") é gerado da mesma lista do 94
+  (`scripts/saida_destinos.json`, a linha `rxsync`) pelo `node scripts/lead_negocio.mjs --gravar`.
+- **O evento** `lead.atualizado`, exatamente com os campos do contrato (`versao`, `evento_id`, `tipo`, `ocorrido_em`,
+  `ref_externa`, `dados.estado`), cada estado uma vez por lead, com o mesmo `evento_id` em todo reenvio. Os estados
+  vêm do que o banco dela já tem:
+  - `conversa_abriu`: a primeira mensagem dela que saiu ao lead, antes de ele escrever;
+  - `respondeu`: a primeira mensagem do lead a ela;
+  - `pediu_link`: a mensagem dela que saiu com o link oficial de contratar, que o manual da RXSync manda quando a
+    pessoa pede o preço, o link ou topa o teste;
+  - `virou_teste`: o `ficha.concluida` (o cadastro concluído) do lead com quem ela já conversou;
+  - `sem_interesse`: o contato que passa a `sem_interesse`.
+- **Só o lead do site da RXSync:** o contato da marca com o código que a RXSync mandou e uma vez aberta pelo formulário,
+  pelo mini teste, pela ficha iniciada ou pelo chat. O cliente, a prospecção e a secretária não geram nada. Nunca o
+  texto da conversa.
+- **As respostas, pelo contrato:** 202 e 200 (o repetido) entregam; 429, 503 e sem resposta reenviam, com espera
+  dobrada, até 7 dias; 400, 401, 403, 404, 409 e qualquer outro código são erro e não repetem. O erro e a desistência
+  param o 96 com erro, sem o código do lead, e o 01 avisa (trava 83).
+- **O dado:** o código do lead sai da fila quando termina; fica só o id, o contato e o estado (para não mandar o mesmo
+  estado de novo), por 90 dias, o prazo da RXSync. O contato esquecido sai da fila na hora.
+- **Nasce desligado** (trava 87): o touch point `rxsync.lead` entra construído e desligado; o Jean liga pelo comando 81,
+  com o "pode", depois de a RXSync ligar o lado dela (o passo 3 da ordem de ligar do `rxsync-sistema#447`).
+- Testes: `testes/banco/180_lead_de_volta_a_rxsync.sql` e `testes/n8n/lead_negocio.mjs`.
 
 ## DEC-395 — Sai a tabela dos PRs que esperavam o ok do Jean
 
@@ -3066,6 +3110,9 @@ novo.
 - O teste é o `testes/n8n/copia.mjs`, com o caso de 04/12 (as canceladas dos Merges encadeados).
 
 ## DEC-249 — O "parou de usar" e o programa de indicação do RXSync entram no plano
+
+**Substituída em parte pela DEC-397:** o único papel da Maria nas indicações é o lembrete no check-in do 30º dia; o
+aviso do mês ganho não é dela.
 
 04/12/2026. Decisões do Jean, aplicadas no plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md),
 seções 7.7, 7.14 e 10):
