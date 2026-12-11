@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-152**.
+Próximo número livre: **Q-158**.
 
 ## Em aberto
 
@@ -196,6 +196,12 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-147 → DEC-338 (o contato só com e-mail aparece no CRM, junta com a ficha depois e o resumo vira HMAC; construção em 14/12)
 - Q-148 → DEC-331 (a chave dos eventos da AVX é revogada depois que a ficha passar pelo endereço novo e os contatos antigos forem entregues; a do conhecimento fica)
 - Q-149 → DEC-395 (a tabela dos PRs que esperavam o ok do Jean sai no `sql/179`; o valor `ok_do_jean` das ordens saiu depois, no `sql/181`, DEC-398)
+- Q-152 → DEC-406 (o que pede o "pode" quando a Maria só conversa: a tabela da seção 2.1 do `docs/fluxo/conversa.md`)
+- Q-153 → DEC-407 (o desfazer volta a última ordem direta, em até 24 horas, com o grupo do item contrário)
+- Q-154 → DEC-408 (a consulta livre mostra o nome da pessoa; o nome da empresa, o telefone inteiro e o texto ficam fora)
+- Q-155 → DEC-409 (os limites da consulta livre: 5 segundos, 200 linhas, 64 KB, 30 por hora)
+- Q-156 → DEC-410 (na consulta ambígua, pergunta só quando falta a marca ou o período)
+- Q-157 → DEC-411 (no Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege)
 
 ## Fontes
 
