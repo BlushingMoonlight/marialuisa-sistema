@@ -1,6 +1,7 @@
 -- Teste do sql/164 (DEC-381): as duas colunas do aviso de IA saíram da tabela de mensagens, nenhuma função do esquema
 -- ml cita as colunas (as funções não aparecem nas dependências do Postgres, então a conferência é pelo texto) e a
 -- ml.mensagem_repetida (trava 35) continua achando a mensagem repetida.
+BEGIN;
 DO $$
 DECLARE m bigint; k bigint; lt bigint; x bigint; citam text;
 BEGIN
@@ -26,3 +27,4 @@ BEGIN
   ASSERT ml.mensagem_repetida(jsonb_build_array(jsonb_build_object('contato_id', k)), 'Outra coisa.') IS NULL, 'achou uma diferente';
 END
 $$;
+ROLLBACK;
