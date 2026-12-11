@@ -54,10 +54,11 @@ O bloco acima vale inteiro. O que muda (o detalhe: [`docs/contexto.md`](docs/con
 O texto completo: [`docs/contexto.md`](docs/contexto.md), seção 3.
 
 - O Jean trabalha **só pelo iPad**. Toda entrega é um **PR em português**, pequeno, no modelo
-  [`.github/pull_request_template.md`](.github/pull_request_template.md). Esta sessão roda o `verificar.mjs`, abre um
-  revisor independente, abre o PR e para; o Merge é do orquestrador, com a CI verde.
-- **Revisor pelo risco:** o do PR simples roda no Sonnet; o do PR travado, do que apaga dado ou mexe em segurança,
-  dinheiro, lei ou dado de terceiro, no Opus; nunca o Fable.
+  [`.github/pull_request_template.md`](.github/pull_request_template.md). Esta sessão roda o `verificar.mjs`, abre o
+  PR e para; o Merge é do orquestrador, com a CI verde. Aberta sozinha, ela abre um revisor independente antes do PR;
+  aberta como agente do orquestrador (ADR 0019), não abre subagentes, e a revisão fica com ele (DEC-398).
+- **Revisor pelo risco** (quem abrir o revisor): o do PR simples roda no Sonnet; o do PR travado, do que apaga dado ou
+  mexe em segurança, dinheiro, lei ou dado de terceiro, no Opus; nunca o Fable.
 - **Antes de abrir o PR:** `node scripts/verificar.mjs` (a Action "Verificar" roda o mesmo).
 - **O ensaio:** depois de cada correção, só os casos afetados (`ENSAIO_SO="parte do nome"` no
   `testes/ensaio/maria.mjs`); o completo da Maria e o da empresa (dias em sequência, não se divide) uma vez, no fim, no
