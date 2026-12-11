@@ -4,8 +4,26 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-399**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-400**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-399 — O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes
+
+11/12/2026. Decisão do Jean (11/12/2026, 14h37), trazida pelo orquestrador; o lado da RXSync é a DEC-344 de lá
+(`sql/188`). No `sql/182` e na seção 3.3 do `docs/fluxo/negocios.md`.
+
+- Quem chega pelo "Fale com o suporte" da página de teste da clínica cliente (o `?suporte=1`, que desde a DEC-288 de lá
+  abre o chat do site) é uma clínica cliente pedindo suporte. O RXSync manda o `chat.iniciado` com a `origem.canal`
+  `suporte` no lugar de `chat`; o 93 já guarda o canal na `ml.origens_do_contato`, sem mudança.
+- A `ml.chat_de_suporte` diz se o último `chat.iniciado` do RXSync do contato veio do suporte. Com ela, a
+  `ml.contexto_da_retomada` dá à vez do chat o manual de clientes e o do negócio, no lugar do de vendas (como o caso da
+  clínica cliente, DEC-266), e a marca `suporte`; a `ml.conhecimento_da_conversa` faz o mesmo na conversa que segue.
+- Nada mais muda: o papel 2, a marca, o `rxsync.chat`, o pedido do titular (trava 95, o contato só para responder) e a
+  trava 82. Um chat comum mais novo da mesma pessoa volta ao manual de vendas.
+- O que ela não sabe: na conversa que segue, o "precisa do Jean" já vira a pergunta ao Jean (`ml.aviso_de_negocio`,
+  DEC-259). Na primeira resposta (a vez do chat), o caminho é o de hoje do chat: a espera curta, e o Jean já tem a
+  dúvida pelo aviso do chat (DEC-272).
+- Teste em `testes/banco/182_chat_do_suporte.sql`.
 
 ## DEC-398 — Sai o valor `ok_do_jean` das ordens; a revisão do agente fica com o orquestrador
 
