@@ -82,28 +82,28 @@ confere o estado antes de cada envio daquela função (trava 87).
 | --- | --- | --- | --- |
 | `geral.parar_tudo` | todas | o "parar tudo" de hoje | como está |
 | `geral.trocar_numero` | todas | a troca do número: o número novo na instância de sempre (seção 3.9) | construído e desligado; o Jean liga quando precisar trocar (DEC-307) |
-| `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | construído e desligado (DEC-262) |
-| `geral.melhorias` | todas | os pedidos de melhoria dela, só como Issue ou comentário (seção 3.13, DEC-382) | construído e desligado (DEC-294) |
+| `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | ligados pelo Jean em 06/12 (DEC-262) |
+| `geral.melhorias` | todas | os pedidos de melhoria dela, só como Issue ou comentário (seção 3.13, DEC-382) | ligado em 11/12 (DEC-294, DEC-382) |
 | `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | ligado em produção (DEC-259, DEC-309) |
-| `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | construído e desligado (DEC-298): o 84 entra como o `ml_painel`; liga pelo comando, com o "pode" |
+| `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | ligado pelo Jean em 06/12 (DEC-298): o 84 entra como o `ml_painel` |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
-| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat construído e desligado (`sql/094`, DEC-284) |
+| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat ligado pelo Jean em 06/12 (`sql/094`, DEC-284) |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
-| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | construído e desligado (DEC-266) |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in construído e desligado (DEC-266); o lembrete, a construir quando houver o texto (Q-150) |
+| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | ligados pelo Jean em 11/12 (DEC-266) |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir quando houver o texto (Q-150) |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
-| `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | construído e desligado (DEC-396): liga pelo comando, com o "pode", depois de a RXSync ligar o lado dela |
+| `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
-| `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | construído e desligado (DEC-331): liga pelo comando, com o "pode", depois de o site apontar para o endereço novo |
-| `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | construído e desligado (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
+| `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
+| `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
 | `avx.prospeccao` | AVX | a frente do papel 4 | saiu (DEC-331): desligado e fora do ar; o "bora trabalhar" recusa a frente da AVX (`avx_so_site`) |
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção | saiu (DEC-347): desligado e não construído; a primeira mensagem não cita a IA, e a medição e a comparação saíram |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
-| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync construído e desligado (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele, e liga pelo comando, com o "pode" (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX saiu (DEC-331), e o ramo dele saiu do 94 (DEC-337) |
+| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync ligado pelo Jean em 06/12 (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX saiu (DEC-331), e o ramo dele saiu do 94 (DEC-337) |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
