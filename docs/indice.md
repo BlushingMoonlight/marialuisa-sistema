@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (342)
+## Decisões (343)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria | — |
 | DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
 | DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |

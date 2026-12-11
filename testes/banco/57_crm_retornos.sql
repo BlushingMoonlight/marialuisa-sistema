@@ -40,7 +40,7 @@ BEGIN
        'Oi, abertura de teste.');
   ASSERT (r->>'ok')::boolean, 'a prospecção não abriu: ' || r::text;
   m := (r->>'missao_id')::bigint;
-  ASSERT (SELECT retornos IS NULL AND NOT retorno_a_frio FROM ml.missoes WHERE id = m), 'o padrão do briefing';
+  ASSERT (SELECT retornos = 1 AND NOT retorno_a_frio FROM ml.missoes WHERE id = m), 'o padrão do briefing (1 retorno, DEC-364)';
   k := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h1);
   k2 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h2);
   k3 := (SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h3);
@@ -62,7 +62,7 @@ BEGIN
   PERFORM ml.agendar_retorno(rel);
   ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel AND acao = 'retorno'), 'o primeiro retorno não veio';
   r := ml.contexto_do_retorno(rel);
-  ASSERT (r->>'ok')::boolean AND (r->'retorno'->>'numero')::int = 1 AND NOT (r->'retorno'->>'ultimo')::boolean AND r->'retorno'->>'motivo' = 'sumiu'
+  ASSERT (r->>'ok')::boolean AND (r->'retorno'->>'numero')::int = 1 AND (r->'retorno'->>'ultimo')::boolean AND r->'retorno'->>'motivo' = 'sumiu'
      AND r->>'papel' = 'prospeccao' AND jsonb_array_length(r->'conversa') = 2
      AND r->>'manual' LIKE '%manual da prospecção%' AND r->>'manual' LIKE '%Manual de teste.%', 'o contexto do retorno: ' || r::text;
   r := ml.gravar_retorno(rel, 'Oi, conseguiu ver o que mandei?');
@@ -79,22 +79,17 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel), 'o retorno saiu duas vezes';
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = f;
   SELECT * INTO x FROM ml.relacoes WHERE id = rel;
-  ASSERT x.retornos_feitos = 1 AND x.retorno_em = GREATEST(base + interval '7 days', x.ultimo_retorno_em + interval '5 days'), 'o segundo não ficou para 7 dias (e 5 depois do primeiro): ' || row_to_json(x)::text;
+  -- Um retorno só (DEC-364; eram 2): ele é o último, e o fim vem 3 dias úteis depois dele.
+  ASSERT x.retornos_feitos = 1 AND x.retorno_em = ml.somar_dias_uteis(x.ultimo_retorno_em, 3), 'o fim não ficou para 3 dias úteis: ' || row_to_json(x)::text;
   ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND tipo = 'retorno' AND texto = 'Retorno 1 enviado'), 'a linha do tempo do retorno';
-
-  -- O segundo, o último: depois dele, o fim 3 dias úteis depois.
-  UPDATE ml.relacoes SET ultimo_retorno_em = now() - interval '6 days' WHERE id = rel;
-  PERFORM ml.agendar_retorno(rel);
-  ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel AND acao = 'retorno'), 'o segundo retorno não veio';
-  ASSERT (ml.contexto_do_retorno(rel)->'retorno'->>'ultimo')::boolean, 'o segundo não é o último';
-  f := (ml.gravar_retorno(rel, 'Vou deixar contigo, fico à disposição.')->>'na_fila')::bigint;
-  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = f;
-  SELECT * INTO x FROM ml.relacoes WHERE id = rel;
-  ASSERT x.retornos_feitos = 2 AND x.retorno_em = ml.somar_dias_uteis(x.ultimo_retorno_em, 3), 'o fim não ficou para 3 dias úteis';
+  -- O briefing que pede 2 fica com 1.
+  UPDATE ml.missoes SET retornos = 2 WHERE id = m;
+  ASSERT (SELECT retornos FROM ml.missoes WHERE id = m) = 1 AND ml.retornos_maximos(rel) = 1, 'o briefing deu 2 retornos';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel AND acao = 'retorno'), 'um segundo retorno';
   -- O fim antes do lead: perdido, sem resposta, sem aviso.
   UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute' WHERE id = rel;
   ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel AND acao = 'fim'), 'o fim não veio';
-  ASSERT ml.contexto_do_retorno(rel)->>'motivo' = 'nao_vale', 'escreveu um terceiro retorno';
+  ASSERT ml.contexto_do_retorno(rel)->>'motivo' = 'nao_vale', 'escreveu um segundo retorno';
   r := ml.fim_dos_retornos(rel);
   SELECT * INTO x FROM ml.relacoes WHERE id = rel;
   ASSERT (r->>'ok')::boolean AND r->>'aviso' IS NULL AND x.etapa = 'perdido' AND x.motivo_perda = 'sem_resposta'

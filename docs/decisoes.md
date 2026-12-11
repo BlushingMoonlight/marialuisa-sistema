@@ -4,7 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-364**.
+Próximo número livre: **DEC-365**.
+
+## DEC-364 — Não incomodar, só no que a Maria faz por iniciativa própria
+
+10/12/2026. Regra do Jean de 08/12; o alcance, decisão dele de 10/12, 18h09 ("o que o Jean manda ela faz, sem trava
+contra ele"), passada pelo orquestrador. **Completa a DEC-182, a DEC-196, a DEC-276 e a DEC-342** (que fica: a missão
+do Jean não tem trava).
+
+- **Vale só na iniciativa dela:** a prospecção da empresa de agentes, a indicação, as retomadas e os retornos
+  automáticos. A missão que o Jean cria fica fora (a `ml.no_crm_recente` segue sempre falsa).
+- **Sem abordagem nova a frio** a quem, no negócio, já é lead (ou passou dele, menos o perdido), terminou o cadastro no
+  site ou conversou com ela nas últimas 2 semanas (`ml.nao_incomodar`). Na indicação, a pessoa indicada fica de fora
+  (o motivo e o aviso de antes). A empresa de agentes já deixa de fora todo número do CRM (o `ja_no_crm` da pesquisa).
+- **Depois de "não é comigo":** o pedido de encaminhamento do roteiro é o único; quem passou o contato de quem decide
+  não recebe retorno. Depois do "sem interesse", nenhum, como antes.
+- **Sem resposta, um retorno só** (eram 2; a missão guarda no máximo 1), e a vez do site escreve no máximo a resposta e
+  uma retomada (o pedido de demonstração e o mini teste iam a 3). O caso de cliente não muda.
+- **A missão encerrada** já só responde (DEC-178): nada mudou.
+- **Fica para depois:** "nada mais onde só um robô respondeu" precisa de um sinal novo da IA no 21.
+- **Onde:** o `sql/151`, o `manuais/prospeccao.md` (o número de retornos) e o `docs/fluxo/crm.md`. Testes:
+  `testes/banco/151`, e os 57, 67, 81 e 93 com 1 retorno e 2 vezes; os 20 e 55 provam que a missão do Jean passa.
 
 ## DEC-363 — As duas fichas do CRM da mesma pessoa se juntam
 
