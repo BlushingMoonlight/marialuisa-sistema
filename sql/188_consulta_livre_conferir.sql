@@ -1,19 +1,13 @@
 -- 188_consulta_livre_conferir.sql — A consulta livre, passo 1 (continuação): a conferência, os limites, o registro e o
 -- dicionário das visões (DEC-404, DEC-409; travas 120, 121, 123 e 124; docs/fluxo/conversa.md, seções 3.1 a 3.4).
--- O que é: o que o n8n chama antes e depois de rodar uma consulta do Jean como o ml_consulta, para a regra ficar no
---   banco e não no workflow: a ml.conferir_consulta (trava 123: um comando, SELECT ou WITH, só as visões do consulta
---   depois do FROM, do JOIN e de cada vírgula, só as funções da lista e sem esquema na frente, sem comentário, ponto e
---   vírgula a mais, TABLE, tipo reg..., E'...' nem U&'...'; recusa set_config, lo_* e pg_*), a ml.pode_consultar (o
---   geral.consulta_livre ligado e o limite de 30 por hora, contado com pg_advisory_xact_lock e já anotado, trava 121), a
---   ml.anotar_consulta (o registro: a pergunta, a consulta, o tempo, as linhas e se passou do limite, nunca o resultado;
---   os números de 8 dígitos ou mais mascarados) e a ml.dicionario_consulta (o que a IA recebe: as visões, o que cada uma
---   quer dizer e as colunas, lidos do próprio banco; nunca os dados). O registro guarda até 30 dias (a ml.limpar_diario
---   do 02, de novo aqui com essa linha a mais) e sai antes a pedido (a ml.esquecer_contato, de novo aqui, tira as linhas
---   que citam o nome do contato esquecido). Repete as permissões do ml_consulta do sql/187, para elas entrarem em
---   produção quando o usuário já existir.
--- Quem usa: ainda ninguém. Depois, só a ferramenta "Consultar os dados" do 18 e do 17 (trava 124), que vem no PR seguinte,
---   com a credencial do n8n pelo ml_consulta. O geral.consulta_livre continua desligado e não construído (trava 87). A
---   ml.limpar_diario segue no 02, todo dia, e a ml.esquecer_contato nos workflows 54 e 93, como antes.
+-- O que é: o que o n8n chama antes e depois de rodar uma consulta do Jean como o ml_consulta (a regra fica no banco):
+--   a ml.conferir_consulta (trava 123), a ml.pode_consultar (o geral.consulta_livre ligado e até 30 por hora, contadas
+--   com pg_advisory_xact_lock; já abre a linha do registro), a ml.anotar_consulta (o registro, nunca o resultado; os
+--   números de 8 dígitos ou mais mascarados) e a ml.dicionario_consulta (as visões e as colunas, nunca os dados). O
+--   registro guarda até 30 dias (a ml.limpar_diario do 02, de novo aqui) e sai antes a pedido (a ml.esquecer_contato,
+--   de novo aqui, tira as linhas que citam o nome do contato). Repete as permissões do ml_consulta do sql/187.
+-- Quem usa: a ferramenta "Consultar os dados" do 18 e do 17 (trava 124), no PR seguinte; o geral.consulta_livre continua
+--   desligado e não construído (trava 87). A ml.limpar_diario segue no 02 e a ml.esquecer_contato no 54 e no 93.
 -- Pode rodar de novo: sim. CREATE TABLE IF NOT EXISTS, CREATE OR REPLACE FUNCTION e GRANT.
 -- Apaga dado: só o registro da própria consulta livre, com mais de 30 dias ou que cita o contato esquecido
 --   (docs/fluxo/conversa.md, seção 3.1, item 9).
