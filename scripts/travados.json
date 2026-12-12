@@ -19,6 +19,7 @@
     "n8n/83 - Empresa - Analista.json",
     "n8n/86 - Empresa - Sondar o mercado.json",
     "testes/regua/",
-    ".github/workflows/regua.yml"
+    ".github/workflows/regua.yml",
+    "scripts/consulta_colunas.json"
   ]
 }
