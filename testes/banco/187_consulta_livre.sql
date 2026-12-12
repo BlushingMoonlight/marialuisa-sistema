@@ -70,8 +70,9 @@ BEGIN
   ASSERT NOT has_database_privilege('ml_consulta', current_database(), 'TEMP'), 'o ml_consulta cria tabela temporária';
   ASSERT NOT has_database_privilege('ml_consulta', current_database(), 'CREATE'), 'o ml_consulta cria esquema';
 
-  -- 5. O touch point nasce desligado e não construído (trava 87): a ferramenta vem no PR seguinte.
-  ASSERT (SELECT NOT ligado AND NOT construido FROM ml.touch_points WHERE nome = 'geral.consulta_livre'), 'o geral.consulta_livre não nasceu desligado e não construído';
+  -- 5. O touch point nasce desligado (trava 87); a ferramenta saiu com o 56, e o sql/189 o marca construído, ainda
+  -- desligado: só o Jean liga (docs/fluxo/conversa.md, seção 3.7).
+  ASSERT (SELECT NOT ligado AND construido FROM ml.touch_points WHERE nome = 'geral.consulta_livre'), 'o geral.consulta_livre não está desligado e construído';
 END
 $t$;
 ROLLBACK;

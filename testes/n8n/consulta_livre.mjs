@@ -3,7 +3,7 @@
 // do 56, com a consulta fixa; os nós de código do 56 decidem como a seção 3 manda; e o caminho do 17 é reto, sem laço, com no máximo 2 tentativas. Roda na Action "Conferir n8n e SQL"
 // e no computador: node testes/n8n/consulta_livre.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
-import { perigos, regrasDoGit, RODAR_CONSULTA } from '../../scripts/regras_n8n.mjs';
+import { perigos, regrasDoGit, RODAR_CONSULTA, CREDENCIAL_CONSULTA, CREDENCIAL_CONSULTA_ID } from '../../scripts/regras_n8n.mjs';
 
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const copia = o => JSON.parse(JSON.stringify(o));
@@ -15,7 +15,7 @@ const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 
 // Roda um nó de código "para cada item" com o $json e os $('nó').item dados (o simulador mínimo deste teste).
 function rodar(nome, json, itens = {}) {
-  const $ = k => ({ item: { json: itens[k] } });
+  const $ = k => ({ item: { json: itens[k] }, isExecuted: Object.hasOwn(itens, k) });
   return new Function('$json', '$', 'Buffer', no(W56, nome).parameters.jsCode)(json, $, Buffer).json;
 }
 
@@ -107,9 +107,62 @@ caso('o erro do banco vira só o tipo, nunca o texto; passou do tempo propõe um
   const p = rodar('Contar o erro', { error: 'permission denied for table contatos Fulano Tal-0000' }, { 'Preparar a consulta': prep });
   assert.equal(p.motivo, 'sem permissão (só as visões do consulta)'); assert.ok(!/Fulano|Tal-0000/.test(JSON.stringify(p)));
 });
-caso('o registro recebe a resposta só como parâmetro e a devolve; o resultado não é gravado', () => {
-  assert.match(no(W56, 'Anotar a consulta').parameters.query, /ml\.anotar_consulta\(\$1::bigint, \$2, \$3::boolean, \$4, \$5::integer, \$6::integer, \$7::boolean\) AS registro, \$8::jsonb AS resposta/);
-  assert.deepEqual(rodar('Escrever a resposta', { resposta: JSON.stringify({ ok: true, linhas: 1 }) }), { ok: true, linhas: 1 });
+caso('o "Contar o erro" olha só o error, nunca o item inteiro', () => {
+  const t = rodar('Contar o erro', { error: 'permission denied for view x', nome: 'statement timeout' }, { 'Preparar a consulta': prep });
+  assert.equal(t.motivo, 'sem permissão (só as visões do consulta)');
+  assert.equal(rodar('Contar o erro', { coluna: 'syntax error' }, { 'Preparar a consulta': prep }).motivo, 'erro no banco');
+});
+caso('o registro não leva o resultado; a resposta sai do nó que rodou (trava 121)', () => {
+  const a = no(W56, 'Anotar a consulta').parameters;
+  assert.equal(a.query, 'SELECT ml.anotar_consulta($1::bigint, $2, $3::boolean, $4, $5::integer, $6::integer, $7::boolean) AS registro;');
+  assert.ok(!/resposta|\$8/.test(a.options.queryReplacement));
+  const medir = { resposta: { ok: true, linhas: 1 } }, erro = { resposta: { ok: false, motivo: 'erro na consulta' } }, recusa = { resposta: { ok: false, motivo: 'a conferência recusou' } };
+  assert.deepEqual(rodar('Escrever a resposta', { registro: null }, { 'Medir o resultado': medir, 'Preparar a consulta': {} }), { ok: true, linhas: 1 });
+  assert.deepEqual(rodar('Escrever a resposta', { registro: null }, { 'Contar o erro': erro, 'Preparar a consulta': {} }), erro.resposta);
+  assert.deepEqual(rodar('Escrever a resposta', { registro: null }, { 'Preparar a consulta': recusa }), recusa.resposta);
+});
+// As regras do revisor (B2): cada uma falha quando quebrada.
+caso('o "Rodar a consulta" usa só a credencial da consulta, pelo nome e pelo id (trava 120)', () => {
+  const pg = no(W56, 'Rodar a consulta').credentials.postgres;
+  assert.deepEqual(pg, { id: CREDENCIAL_CONSULTA_ID, name: CREDENCIAL_CONSULTA });
+  const a = copia(W56); no(a, 'Rodar a consulta').credentials.postgres = { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' };
+  assert.ok(perigos(a).some(p => /não usa só a credencial/.test(p)));
+  const b = copia(W56); no(b, 'Rodar a consulta').credentials.postgres.id = 'OutroIdQualquerX';
+  assert.ok(perigos(b).some(p => /não usa só a credencial/.test(p)));
+  const c = copia(W18); c.nodes.push({ name: 'Outra', type: 'n8n-nodes-base.postgresTool', parameters: {}, credentials: { postgres: { id: CREDENCIAL_CONSULTA_ID, name: 'nome trocado' } } });
+  assert.ok(perigos(c).some(p => /credencial da consulta livre/.test(p)));
+});
+caso('a consulta sem conferir não roda: o parâmetro é fixo e nenhum outro nó do 56 usa o :raw (trava 123)', () => {
+  assert.equal(no(W56, 'Rodar a consulta').parameters.options.queryReplacement, '={{ [ $json.consulta ] }}');
+  const a = copia(W56); no(a, 'Rodar a consulta').parameters.options.queryReplacement = "={{ [ $('Ler a pergunta').item.json.consulta ] }}";
+  assert.ok(perigos(a).some(p => /parâmetro fixo/.test(p)));
+  const b = copia(W56); no(b, 'Ler o dicionário').parameters.query = 'SELECT * FROM ($1:raw) q;';
+  assert.ok(perigos(b).some(p => /usa o :raw fora/.test(p)));
+});
+caso('nenhuma ligação pula a conferência até o "Rodar a consulta" (trava 123)', () => {
+  assert.deepEqual(perigos(W56), []);
+  const a = copia(W56); a.connections['Ler a pergunta'].main[0].push({ node: 'Rodar a consulta', type: 'main', index: 0 });
+  assert.ok(perigos(a).some(p => /recebe de outro nó que não o "Rodar\?"/.test(p)));
+  const b = copia(W56); b.connections['Recusar?'].main[1] = [{ node: 'Rodar?', type: 'main', index: 0 }];
+  assert.ok(perigos(b).some(p => /"Rodar\?" do 56 recebe de outro nó/.test(p)));
+  const c = copia(W56); c.connections['Recusar?'].main[1] = [{ node: 'Preparar a consulta', type: 'main', index: 0 }];
+  assert.ok(perigos(c).some(p => /não vem da conferência/.test(p)));
+});
+caso('outro workflow chamando o 56 é recusado, pelo nome e pelo id (trava 124)', () => {
+  for (const workflowId of [{ value: 'nome:56 - Secretária - Consultar os dados' },
+                            { value: 'AbCdEfGhIjKlMnOp', cachedResultName: '56 - Secretária - Consultar os dados' }]) {
+    const w = copia(ler('20 - Conversas - Receber mensagem'));
+    w.nodes.push({ name: 'Chamar', type: 'n8n-nodes-base.executeWorkflow', parameters: { workflowId } });
+    assert.ok(regrasDoGit(w).some(p => /fora do 18 e do 17/.test(p)), JSON.stringify(workflowId));
+    const t = copia(ler('20 - Conversas - Receber mensagem'));
+    t.nodes.push({ name: 'Ferramenta', type: '@n8n/n8n-nodes-langchain.toolWorkflow', parameters: { workflowId } });
+    assert.ok(regrasDoGit(t).some(p => /fora do 18 e do 17/.test(p)), 'toolWorkflow ' + JSON.stringify(workflowId));
+  }
+});
+caso('o teste do banco roda o envelope exato do "Rodar a consulta" (testes/banco/189_consulta_envelope_ml_consulta.sql)', () => {
+  const env = RODAR_CONSULTA.consulta.replace('$1:raw', ':consulta').replace(/;$/, '') + '\n\\gset';
+  const t = fs.readFileSync('testes/banco/189_consulta_envelope_ml_consulta.sql', 'utf8');
+  assert.equal(t.split(env).length - 1, 4, 'o envelope do teste do banco não é o do 56');
 });
 
 // 3. O 17 (o WhatsApp do Jean): o comando consultar e o caminho reto até a resposta.
@@ -190,7 +243,8 @@ caso('o 17: a resposta só ao Jean; na conversa recente, só o tipo, sem o texto
   assert.equal(W17.connections['Escrever a consulta'].main[0][0].node, 'Tirar os sinais');
   const sinais = new Function('$', '$input', no(W17, 'Tirar os sinais').parameters.jsCode)(
     k => ({ isExecuted: k === 'Escrever a consulta' || k === 'Entender a ordem', first: () => ({ json: { acao: 'consultar' } }) }), mk({ texto: 'Contei 14' }));
-  assert.equal(sinais[0].json.tipo, 'pesquisa');
+  assert.equal(sinais[0].json.tipo, 'consulta');
+  assert.match(no(W17, 'Montar o pedido').parameters.jsCode, /consulta: 'te contei o resultado de uma consulta aos dados'/);
 });
 
 console.log(`\n${n} casos, todos passaram.`);

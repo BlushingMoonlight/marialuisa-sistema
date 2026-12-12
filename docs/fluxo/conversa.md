@@ -4,9 +4,11 @@ O fluxo de duas decisões do Jean de 11/12/2026 (a seção 6.2 do brainstorm do 
 conversa** (o Jean fala do jeito dele, e ela entende qual touch point ou comando da lista fechada é) e **a consulta
 livre** (o Jean pergunta qualquer coisa sobre os dados dela, e ela responde em português). É o passo 1 do método: o
 fluxo antes do manual e do código. **O Jean aprovou este fluxo em 11/12/2026** e respondeu as questões dele (DEC-406 a
-DEC-411); cada parte entra por PR, desligada, pela ordem da seção 6. **O passo 1 está em parte construído:** as visões
-do esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187`, e a conferência, os limites, o registro e o
-dicionário das visões, no `sql/188`, e a ferramenta "Consultar os dados" no 18 e no 17, com o workflow 56 (seção 3.6). Para quem vai
+DEC-411); cada parte entra por PR, desligada, pela ordem da seção 6. **O passo 1 está construído:** as visões do
+esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187`; a conferência, os limites, o registro e o dicionário
+das visões, no `sql/188` (os parênteses equilibrados e o tipo próprio na conversa com o Jean, no `sql/189`); e a
+ferramenta "Consultar os dados" no 18 e no 17, com o workflow 56 (seção 3.6). O `geral.consulta_livre` segue
+desligado até o Jean ligar (seção 3.7). Para quem vai
 construir as duas partes e para o revisor.
 
 ## 1. O que muda e o que não muda
@@ -238,7 +240,7 @@ apagado** (DEC-142): para a consulta, ele não existe.
 | --- | --- | --- |
 | Tempo de cada consulta | 5 segundos | o `SET LOCAL statement_timeout` que o n8n abre em cada consulta; o do usuário `ml_consulta` é só o padrão (limite conhecido, abaixo) |
 | Espera por trava de tabela | 1 segundo | o `SET LOCAL lock_timeout` de cada consulta; o do usuário é só o padrão |
-| Só leitura | sempre | a permissão (só `SELECT` nas visões) e o `BEGIN READ ONLY` de cada consulta; o padrão só de leitura do usuário não segura sozinho |
+| Só leitura | sempre | a permissão (só `SELECT` nas visões) e o `SET TRANSACTION READ ONLY` de cada consulta; o padrão só de leitura do usuário não segura sozinho |
 | Linhas devolvidas | até 200 | o n8n envolve a consulta num limite e diz quando cortou |
 | Tamanho do resultado | até 64 KB | o n8n corta e diz que cortou |
 | Ao mesmo tempo | 1 consulta por vez | o usuário (limite de conexões, que ele mesmo não muda) |
@@ -252,9 +254,10 @@ outros `lo_*`, que criam objeto grande) e o `pg_advisory_lock` de sessão (o que
 também funcionam para ele, porque o Postgres os dá a todos (`PUBLIC`). O limite de conexões e a falta de permissão para
 gravar, criar e ler o `ml` ele não muda. Por isso, o que segura de verdade fica fora do usuário:
 
-- **Na conferência (`sql/188`) e no PR da ferramenta:** a lista de funções da trava 123 recusa o `set_config`, os
-  `lo_*` e os `pg_*` (já no `sql/188`), e cada consulta abre com `BEGIN READ ONLY` e `SET LOCAL` do tempo e da espera
-  (no PR da ferramenta).
+- **Na conferência (`sql/188` e `sql/189`) e no "Rodar a consulta" do 56:** a lista de funções da trava 123 recusa o
+  `set_config`, os `lo_*` e os `pg_*`, a conferência recusa os parênteses desequilibrados (que fechariam o envelope antes
+  do limite de linhas), e cada consulta roda numa transação aberta com `SET TRANSACTION READ ONLY` e o `SET LOCAL` do
+  tempo e da espera.
 - **No passo à mão (3.7):** tirar do `PUBLIC`, no banco `ml`, o `EXECUTE` do `pg_advisory_lock` e do
   `pg_advisory_lock_shared` de sessão (e dos `pg_try_` deles) e do `lo_create`, do `lo_creat` e do `lo_from_bytea`. O
   `ml` só usa as versões `_xact`, que soltam a trava no fim da transação.
@@ -264,7 +267,7 @@ gravar, criar e ler o `ml` ele não muda. Por isso, o que segura de verdade fica
 1 por pergunta (2 quando ela precisa perguntar a marca ou o período). Antes, a pergunta que nenhuma leitura pronta
 respondia precisava de um PR.
 
-### 3.6 O que já saiu (o passo 1, em parte)
+### 3.6 O que já saiu (o passo 1)
 
 - **As visões** (`sql/187`): as 11 da seção 3.2, com as colunas exatas da lista `scripts/consulta_colunas.json`
   (travada; o `verificar.mjs` confere que cada visão traz só elas, nenhuma proibida, e que nenhuma expressão cita
@@ -275,9 +278,10 @@ respondia precisava de um PR.
   `consulta.lotes`, o tamanho é o número de mensagens e o estado é aprovado, recusado ou esperando; o
   `consulta.gasto_ia` soma o diário por dia e por modelo (DEC-217).
 - **O usuário** `ml_consulta`: o `sql/187` dá só o `CONNECT`, o uso do `consulta` e o `SELECT` nas visões, se ele
-  existir; nada no `ml` nem no `public` (trava 120). Os testes `187_consulta_livre.sql` (como o `ml_n8n`) e
+  existir; nada no `ml` nem no `public` (trava 120). O Jean criou o `ml_consulta` antes do Merge do `sql/188` (a
+  credencial conectou), então as permissões já valem em produção. Os testes `187_consulta_livre.sql` (como o `ml_n8n`) e
   `187_consulta_ml_consulta.sql` (como o `ml_consulta`) tentam gravar, ler tabela do `ml`, criar tabela e passar do tempo.
-- **O touch point** `geral.consulta_livre`: desligado e ainda não construído (trava 87), até a ferramenta sair.
+- **O touch point** `geral.consulta_livre`: construído desde o `sql/189` e desligado (trava 87), até o Jean ligar (seção 3.7).
 - **A conferência, os limites, o registro e o dicionário** (`sql/188`), no banco, para o n8n só chamar (a regra fica
   no banco, não no workflow): a `ml.conferir_consulta` (trava 123: um comando, `SELECT` ou `WITH`, só as visões do
   `consulta` depois do `FROM`, do `JOIN` e de cada vírgula da lista, também a que vem depois de um `JOIN ... ON`; o
@@ -295,19 +299,26 @@ respondia precisava de um PR.
   nome do contato esquecido); e a `ml.dicionario_consulta`
   (as visões, o que cada uma quer dizer, pelo comentário do `sql/187`, e as colunas com o tipo, lidos do banco; nunca
   os dados). Nada disso é do `ml_consulta` nem do `ml_leitura`: quem chama é o `ml_n8n`. O `sql/188` repete as
-  permissões do `ml_consulta` do `sql/187`, que entram em produção se o usuário já existir quando ele for aplicado.
+  permissões do `ml_consulta` do `sql/187`; o usuário já existia quando ele rodou, então elas valem em produção.
   Teste: `188_consulta_conferir.sql`.
+- **Os parênteses e o tipo próprio** (`sql/189`): a `ml.conferir_consulta` recusa os parênteses desequilibrados fora
+  dos textos entre aspas (a profundidade nunca abaixo de 0 e terminando em 0); sem isso, um `)` a mais fechava o
+  envelope do "Rodar a consulta" antes do `LIMIT 201`. Na conversa recente com o Jean, a resposta da consulta fica com o
+  tipo `consulta`, sem o texto na IA dos comandos. Testes: `189_consulta_parenteses.sql` e
+  `189_consulta_envelope_ml_consulta.sql` (o envelope exato do 56, como o `ml_consulta`).
 - **A ferramenta "Consultar os dados" do 18** (o Projeto) e o **56 - Secretária - Consultar os dados**, que faz a consulta
-  para o 18 e, depois, para o 17. Sem a consulta, o 56 devolve o dicionário da `ml.dicionario_consulta` (só com o
+  para o 18 e para o 17. Sem a consulta, o 56 devolve o dicionário da `ml.dicionario_consulta` (só com o
   `geral.consulta_livre` ligado). Com ela: a `ml.pode_consultar` e a `ml.conferir_consulta`; se passam, roda o texto
   que a conferência devolveu pela credencial "Banco da Maria Luísa (consulta)" (o `ml_consulta`), numa transação com
   `SET TRANSACTION READ ONLY` e o `SET LOCAL` de 5 segundos e de 1 segundo de espera, até 201 linhas; corta em 200 linhas
   e 64 KB e diz que cortou; o erro do banco vira só o tipo (passou do tempo propõe um período menor); a
-  `ml.anotar_consulta` completa o registro, nunca com o resultado; a terceira tentativa não roda. O resultado volta
+  `ml.anotar_consulta` completa o registro, nunca com o resultado (a resposta sai do nó que rodou, sem passar pelo
+  banco); a terceira tentativa não roda. O resultado volta
   marcado como dado, nunca ordem (trava 124). A credencial entrou no `scripts/credenciais.json`, e o `regras_n8n.mjs`
-  confere que só o "Rodar a consulta" do 56 a usa, com a consulta fixa, que só o 18 e o 17 chamam o 56 e que só o 56
-  cita a conferência. Teste: `testes/n8n/consulta_livre.mjs`. Limite conhecido no Projeto: a tentativa é a que a IA do
-  Projeto diz; o que segura é o limite de 30 por hora. No 17, as duas tentativas são do caminho, não da IA.
+  confere que só o "Rodar a consulta" do 56 a usa (pelo nome e pelo id), com a consulta e o parâmetro fixos, que nenhum
+  outro nó do 56 usa o `:raw`, que o "Rodar a consulta" só vem do "Rodar?", depois da conferência, que só o 18 e o 17
+  chamam o 56 (em todo `executeWorkflow` e `toolWorkflow`, pelo nome e pelo id) e que só o 56 cita a conferência.
+  Teste: `testes/n8n/consulta_livre.mjs`. Limite conhecido no Projeto: a tentativa é a que a IA do Projeto diz; o que segura é o limite de 30 por hora. No 17, as duas tentativas são do caminho, não da IA.
 - **O comando consultar no 17** (o WhatsApp do Jean), sem o "pode": a IA dos comandos reconhece a pergunta que o estado
   e o CRM não respondem, e o 17 leva a pergunta do Jean, como ele escreveu, ao 56 (de "whatsapp"). Um caminho reto, sem
   laço: o dicionário (desligada, ele sabe sem chamar a IA); a IA escreve a consulta ou pergunta de volta (DEC-410); o 56
@@ -345,11 +356,11 @@ senha passa pelo chat nem pelo repositório.
    O `ml` só usa as versões `_xact`, que continuam liberadas.
 
    A senha nova vai só para o gerenciador de senhas. O `CONNECT` e o `SELECT` vêm do `sql/187` e, de novo, do `sql/188`,
-   que só os dão se o usuário já existir; como arquivo aplicado não roda de novo, o usuário precisa existir antes do
-   Merge do `sql/188` (se não, as permissões entram com o PR da ferramenta).
+   que só os dão se o usuário já existir. Feito: o Jean criou o `ml_consulta` antes do Merge do `sql/188`, e as
+   permissões entraram com ele.
 3. **A credencial do n8n**, no n8n dela: uma credencial Postgres nova com o usuário `ml_consulta` e essa senha (o mesmo
-   servidor e banco da "Banco da Maria Luísa (leitura)"). O id dela, que não é segredo, entra no
-   `scripts/credenciais.json` no PR da ferramenta, que faz a ligação.
+   servidor e banco da "Banco da Maria Luísa (leitura)"). Feito: a "Banco da Maria Luísa (consulta)" conectou, e o id
+   dela, que não é segredo, está no `scripts/credenciais.json`.
 
 ## 4. A pesquisa: os padrões que já existem
 
