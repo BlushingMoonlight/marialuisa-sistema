@@ -6,7 +6,7 @@ livre** (o Jean pergunta qualquer coisa sobre os dados dela, e ela responde em p
 fluxo antes do manual e do código. **O Jean aprovou este fluxo em 11/12/2026** e respondeu as questões dele (DEC-406 a
 DEC-411); cada parte entra por PR, desligada, pela ordem da seção 6. **O passo 1 está em parte construído:** as visões
 do esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187`, e a conferência, os limites, o registro e o
-dicionário das visões, no `sql/188` (seção 3.6); a ferramenta "Consultar os dados" do 18 e do 17 vem no PR seguinte. Para quem vai
+dicionário das visões, no `sql/188`, e a ferramenta "Consultar os dados" do 18, com o workflow 56 (seção 3.6); a do 17 vem no PR seguinte. Para quem vai
 construir as duas partes e para o revisor.
 
 ## 1. O que muda e o que não muda
@@ -297,11 +297,20 @@ respondia precisava de um PR.
   os dados). Nada disso é do `ml_consulta` nem do `ml_leitura`: quem chama é o `ml_n8n`. O `sql/188` repete as
   permissões do `ml_consulta` do `sql/187`, que entram em produção se o usuário já existir quando ele for aplicado.
   Teste: `188_consulta_conferir.sql`.
-- **Falta, no próximo PR:** a ferramenta "Consultar os dados" no 18 e no 17 (chama a `pode_consultar` e a
-  `conferir_consulta`, guarda o número que a `pode_consultar` devolve; roda a consulta pela credencial do `ml_consulta`, com `BEGIN READ ONLY` e o `SET LOCAL` do
-  tempo e da espera; corta em 200 linhas e 64 KB e diz que cortou; 2 tentativas; completa o registro pela `anotar_consulta`; dá à IA
-  o dicionário da `dicionario_consulta`) e a credencial do n8n pelo `ml_consulta`, que entra no
-  `scripts/credenciais.json` com o id que o n8n der. Ela depende do passo à mão da seção 3.7.
+- **A ferramenta "Consultar os dados" do 18** (o Projeto) e o **56 - Secretária - Consultar os dados**, que faz a consulta
+  para o 18 e, depois, para o 17. Sem a consulta, o 56 devolve o dicionário da `ml.dicionario_consulta` (só com o
+  `geral.consulta_livre` ligado). Com ela: a `ml.pode_consultar` e a `ml.conferir_consulta`; se passam, roda o texto
+  que a conferência devolveu pela credencial "Banco da Maria Luísa (consulta)" (o `ml_consulta`), numa transação com
+  `SET TRANSACTION READ ONLY` e o `SET LOCAL` de 5 segundos e de 1 segundo de espera, até 201 linhas; corta em 200 linhas
+  e 64 KB e diz que cortou; o erro do banco vira só o tipo (passou do tempo propõe um período menor); a
+  `ml.anotar_consulta` completa o registro, nunca com o resultado; a terceira tentativa não roda. O resultado volta
+  marcado como dado, nunca ordem (trava 124). A credencial entrou no `scripts/credenciais.json`, e o `regras_n8n.mjs`
+  confere que só o "Rodar a consulta" do 56 a usa, com a consulta fixa, que só o 18 e o 17 chamam o 56 e que só o 56
+  cita a conferência. Teste: `testes/n8n/consulta_livre.mjs`. Limite conhecido no Projeto: a tentativa é a que a IA do
+  Projeto diz; o que segura é o limite de 30 por hora.
+- **Falta, no próximo PR:** a ferramenta no 17 (o WhatsApp do Jean): a IA reconhece a pergunta, recebe o dicionário,
+  escreve a consulta, o 17 chama o 56 (até 2 tentativas, sem laço) e a IA escreve a resposta. Ela depende do passo à
+  mão da seção 3.7, como a do 18.
 
 ### 3.7 Como ligar
 
