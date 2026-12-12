@@ -1,0 +1,83 @@
+# Apaga uma vez os ramos velhos já juntados à main (ou descartados), conferidos um por um pelo orquestrador
+# em 12/12/2026. Roda só à mão (workflow_dispatch) e só apaga os nomes desta lista. Sai no PR seguinte.
+name: Apagar ramos velhos (uma vez)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apagar-ramos-velhos
+  cancel-in-progress: false
+
+jobs:
+  apagar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Apagar os ramos da lista
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RAMOS: |
+            ccr-db21dfdb-qyrqp1
+            claude/maria-luisa-respostas-jean-jy6u9w
+            claude/maria-luisa-supabase-jean-jy6u9w
+            claude/maria-luisa-supabase-jean-jy6u9w-b
+            claude/maria-luisa-supabase-jean-jy6u9w-c
+            claude/maria-luisa-supabase-jean-jy6u9w-crm5
+            claude/maria-luisa-supabase-jean-jy6u9w-d
+            claude/maria-luisa-supabase-jean-jy6u9w-e
+            claude/maria-luisa-supabase-jean-jy6u9w-g
+            claude/maria-luisa-supabase-jean-jy6u9w-h
+            claude/maria-luisa-supabase-jean-jy6u9w-i
+            claude/maria-luisa-supabase-jean-jy6u9w-j
+            claude/maria-luisa-supabase-jean-jy6u9w-k
+            claude/maria-luisa-supabase-jean-jy6u9w-m
+            claude/maria-luisa-supabase-jean-jy6u9w-m1
+            claude/maria-luisa-supabase-jean-jy6u9w-m2
+            claude/maria-luisa-supabase-jean-jy6u9w-m3
+            claude/maria-luisa-supabase-jean-jy6u9w-m4
+            claude/maria-luisa-supabase-jean-jy6u9w-m5
+            claude/maria-luisa-supabase-jean-jy6u9w-m6
+            claude/maria-luisa-supabase-jean-jy6u9w-n
+            claude/maria-luisa-supabase-jean-jy6u9w-n1
+            claude/maria-luisa-supabase-jean-jy6u9w-o
+            claude/maria-luisa-supabase-jean-jy6u9w-p
+            claude/maria-luisa-supabase-jean-jy6u9w-p1
+            claude/maria-luisa-supabase-jean-jy6u9w-parte2
+            claude/maria-luisa-supabase-jean-jy6u9w-parte3
+            claude/maria-luisa-supabase-jean-jy6u9w-q
+            claude/maria-luisa-supabase-jean-jy6u9w-r1
+            claude/maria-luisa-supabase-jean-jy6u9w-r2
+            claude/maria-luisa-supabase-jean-jy6u9w-r3
+            claude/maria-luisa-supabase-jean-jy6u9w-r4
+            claude/maria-luisa-supabase-jean-jy6u9w-r5
+            claude/maria-luisa-supabase-jean-jy6u9w-r6
+            claude/maria-luisa-supabase-jean-jy6u9w-r7
+            claude/maria-luisa-supabase-jean-jy6u9w-retomar-cliente
+            claude/maria-luisa-supabase-jean-jy6u9w-s1
+            claude/maria-luisa-supabase-jean-jy6u9w-s2
+            claude/maria-luisa-supabase-jean-jy6u9w-s3
+            claude/maria-luisa-supabase-jean-jy6u9w-s4
+            claude/maria-luisa-supabase-jean-jy6u9w-s5
+            claude/maria-luisa-supabase-jean-jy6u9w-s6
+            claude/maria-luisa-supabase-jean-jy6u9w-s7
+            claude/maria-luisa-supabase-jean-jy6u9w-s8
+            claude/maria-luisa-supabase-jean-jy6u9w-s9
+            claude/maria-luisa-supabase-jean-jy6u9w-s10
+            claude/maria-luisa-supabase-jean-jy6u9w-w2
+            claude/pesquisa-vendas-2026
+            dec-034-evolution-propria
+            fix/resposta-ia
+        run: |
+          while read -r ramo; do
+            [ -z "$ramo" ] && continue
+            if gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$ramo" >/dev/null 2>&1; then
+              echo "apagado: $ramo"
+            else
+              echo "não achei (ou já apagado): $ramo"
+            fi
+          done <<< "$RAMOS"
+
