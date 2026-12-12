@@ -15,14 +15,16 @@ muda na Maria.** O jeito da Maria é o que está valendo hoje, e a RXSync já o 
 - **O jeito da Maria, hoje:** a falha abre e avisa uma vez; a que continua avisa de novo a cada 6 horas, só enquanto se
   repete (DEC-162); e ela só se resolve, com o e-mail "Voltou a funcionar", quando o mesmo workflow roda bem de novo,
   com 3 sucessos seguidos pelo caminho da falha, nunca pelo silêncio (DEC-405 e DEC-412). O registro técnico fecha na
-  volta ou em 7 dias sem repetir (DEC-309).
+  volta ou em 7 dias sem repetir (DEC-259). A falha do próprio 30 é a exceção: ela ainda fecha em silêncio
+  depois de 6 horas, sem chamar o 30 (DEC-405, com a DEC-038 e a DEC-402).
 - **A RXSync já segue:** a `DEC-346` do rxsync-sistema (11/12/2026, `sql/189`) trouxe o aviso uma vez, o "continua" a cada 6 horas e o
   "Voltou a funcionar" para a RXSync, e a `DEC-349` de lá (`sql/192`, 11/12/2026) trocou o "resolvida pelas 6 horas sem
   repetir" pelos 3 sucessos seguidos, igual à DEC-405 daqui. Em Central › Avisos, no assunto Falhas, a falha aparece
-  "Aberta" ou "Voltou a funcionar", e o "lido" ficou só como "Já vi". O texto da Q-151 ("na RXSync não existe
+  "Aberta", "Voltou a funcionar" ou "Fechada" (a que o `sql/189` fechou por 6 horas sem repetir e que não provou que
+  voltou), e o "lido" ficou só como "Já vi". O texto da Q-151 ("na RXSync não existe
   resolvida") era de antes disso.
 - **O que fica:** a regra é uma só para os dois, a das DEC-405 e DEC-412 daqui e da `DEC-349` de lá; quem mudar uma muda a
-  outra no mesmo par de PRs. Fechar pelo silêncio de 6 horas, em qualquer dos dois, não volta (o diário que falha todo
+  outra no mesmo par de PRs. Fechar pelo silêncio de 6 horas não volta, salvo a falha do próprio 30 da Maria (o diário que falha todo
   dia receberia um "voltou" falso toda manhã).
 - **Na RXSync, nenhum PR:** o trabalho já está na `main` de lá.
 
