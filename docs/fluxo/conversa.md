@@ -167,7 +167,7 @@ flowchart TD
   B -->|sim| R["Usa a leitura pronta"]
   B -->|não| C["A IA recebe a pergunta e o dicionário das visões: nomes, colunas, o que cada uma quer dizer; nunca os dados"]
   C --> D["A IA escreve uma consulta só"]
-  D --> E{"O n8n confere a consulta"}
+  D --> E{"O banco confere a consulta, chamado pelo n8n"}
   E -->|"não passa"| F["Uma nova tentativa, com o motivo; na segunda falha, diz que não conseguiu"]
   E -->|passa| G["Roda pelo usuário ml_consulta: só leitura, 5 segundos, até 200 linhas"]
   G -->|"passou do tempo"| H["Diz que ficou pesada e propõe um período menor"]
@@ -181,7 +181,7 @@ flowchart TD
    uma quer dizer ("respondeu" é quem mandou ao menos uma mensagem depois da primeira dela) e exemplos de pergunta e
    consulta. Nunca recebe dado antes de a consulta rodar.
 3. **A consulta.** Uma só, de leitura, só sobre as visões.
-4. **A conferência do n8n** (trava 123), antes de rodar: um comando só; começa com `SELECT` ou `WITH`; só cita visões
+4. **A conferência no banco, chamada pelo n8n** (trava 123), antes de rodar: um comando só; começa com `SELECT` ou `WITH`; só cita visões
    do esquema `consulta`; só as funções da lista (contar, somar, média, mínimo, máximo, cortar a data, extrair parte da
    data, agora, coalescer); sem comentário nem ponto e vírgula a mais. É a segunda linha de defesa: a trava de verdade é
    a permissão do banco (trava 120), que segura mesmo que a conferência deixe passar.
@@ -196,7 +196,8 @@ flowchart TD
    não guardo"; o que é da RXSync passa, no futuro, pela porta de leitura de cada empresa (a seção 6.1 do brainstorm),
    não por aqui.
 9. **O registro.** Cada consulta grava a pergunta do Jean, a consulta, o tempo, o número de linhas e se passou do
-   limite; o resultado não é gravado. O registro sai em 30 dias.
+   limite; o resultado não é gravado, e os números de 8 dígitos ou mais ficam mascarados. O registro guarda até 30
+   dias e sai antes a pedido (o esquecer de um contato tira as linhas que citam o nome dele).
 
 ### 3.2 As visões
 
@@ -241,7 +242,7 @@ apagado** (DEC-142): para a consulta, ele não existe.
 | Linhas devolvidas | até 200 | o n8n envolve a consulta num limite e diz quando cortou |
 | Tamanho do resultado | até 64 KB | o n8n corta e diz que cortou |
 | Ao mesmo tempo | 1 consulta por vez | o usuário (limite de conexões, que ele mesmo não muda) |
-| Por hora | 30 consultas | o n8n, pelo registro |
+| Por hora | 30 consultas | a `ml.pode_consultar`, pelo registro, uma de cada vez (`pg_advisory_xact_lock`) |
 | Tentativas | 2 por pergunta | o n8n |
 
 **Limites conhecidos do que vive no usuário.** O `statement_timeout`, o `lock_timeout` e o
@@ -279,19 +280,23 @@ respondia precisava de um PR.
 - **O touch point** `geral.consulta_livre`: desligado e ainda não construído (trava 87), até a ferramenta sair.
 - **A conferência, os limites, o registro e o dicionário** (`sql/188`), no banco, para o n8n só chamar (a regra fica
   no banco, não no workflow): a `ml.conferir_consulta` (trava 123: um comando, `SELECT` ou `WITH`, só as visões do
-  `consulta` depois do `FROM`, do `JOIN` e da vírgula, só as funções da lista, sem comentário, ponto e vírgula a mais,
-  cifrão, barra invertida nem aspas duplas; recusa as palavras que gravam ou travam, o `set_config`, os `lo_*`, os
-  `pg_*`, o `information_schema` e a conversão para tipo do catálogo, e devolve a consulta limpa); a
-  `ml.pode_consultar` (o `geral.consulta_livre` ligado e até 30 consultas na última hora, trava 121); a tabela
-  `ml.consultas_livres` com a `ml.anotar_consulta` (de onde veio, a pergunta, a consulta, se rodou, o motivo, o tempo,
-  as linhas e se cortou; nunca o resultado; o que passa de 30 dias sai a cada anotação); e a `ml.dicionario_consulta`
+  `consulta` depois do `FROM`, do `JOIN` e de cada vírgula da lista, também a que vem depois de um `JOIN ... ON`, só as
+  funções da lista e sem esquema na frente, sem comentário, ponto e vírgula a mais, cifrão, barra invertida, aspas
+  duplas, `E'...'` nem `U&'...'`; recusa as palavras que gravam ou travam, o `TABLE`, o `set_config`, os `lo_*`, os
+  `pg_*`, o `information_schema` e os tipos do catálogo (`reg...`), e devolve a consulta limpa); a `ml.pode_consultar`
+  (o `geral.consulta_livre` ligado e até 30 consultas na última hora, contadas uma de cada vez com o
+  `pg_advisory_xact_lock`; quando pode, já abre a linha do registro, trava 121); a tabela `ml.consultas_livres` com a
+  `ml.anotar_consulta` (completa a linha: de onde veio, a pergunta, a consulta, se rodou, o motivo, o tempo, as linhas
+  e se cortou; nunca o resultado; os números de 8 dígitos ou mais mascarados); o registro guarda até 30 dias (a
+  `ml.limpar_diario` do 02 o tira todo dia) e sai antes a pedido (a `ml.esquecer_contato` tira as linhas que citam o
+  nome do contato esquecido); e a `ml.dicionario_consulta`
   (as visões, o que cada uma quer dizer, pelo comentário do `sql/187`, e as colunas com o tipo, lidos do banco; nunca
   os dados). Nada disso é do `ml_consulta` nem do `ml_leitura`: quem chama é o `ml_n8n`. O `sql/188` repete as
   permissões do `ml_consulta` do `sql/187`, que entram em produção se o usuário já existir quando ele for aplicado.
   Teste: `188_consulta_conferir.sql`.
 - **Falta, no próximo PR:** a ferramenta "Consultar os dados" no 18 e no 17 (chama a `pode_consultar` e a
-  `conferir_consulta`; roda a consulta pela credencial do `ml_consulta`, com `BEGIN READ ONLY` e o `SET LOCAL` do
-  tempo e da espera; corta em 200 linhas e 64 KB e diz que cortou; 2 tentativas; anota pela `anotar_consulta`; dá à IA
+  `conferir_consulta`, guarda o número que a `pode_consultar` devolve; roda a consulta pela credencial do `ml_consulta`, com `BEGIN READ ONLY` e o `SET LOCAL` do
+  tempo e da espera; corta em 200 linhas e 64 KB e diz que cortou; 2 tentativas; completa o registro pela `anotar_consulta`; dá à IA
   o dicionário da `dicionario_consulta`) e a credencial do n8n pelo `ml_consulta`, que entra no
   `scripts/credenciais.json` com o id que o n8n der. Ela depende do passo à mão da seção 3.7.
 
