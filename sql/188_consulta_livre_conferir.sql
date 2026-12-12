@@ -65,7 +65,14 @@ AS $fn$
 DECLARE
   q text := btrim(COALESCE(p_consulta, ''), E' \t\r\n');
   s text;          -- a consulta sem o conteúdo dos textos entre aspas simples, em minúsculas
-  ctes text[];
+  t text[];
+  n integer;
+  k integer;
+  j integer;
+  p integer;
+  rec boolean := false;
+  cte_nomes text[] := '{}';
+  cte_fim integer[] := '{}';
   m text[];
   nome text;
   tok text;
@@ -74,7 +81,7 @@ DECLARE
   -- As palavras do SQL que vêm antes de um parêntese sem ser função.
   palavras constant text[] := ARRAY['select', 'from', 'join', 'in', 'exists', 'as', 'and', 'or', 'not', 'on',
                                     'filter', 'where', 'having', 'by', 'then', 'else', 'when', 'all', 'distinct',
-                                    'union', 'intersect', 'except', 'recursive', 'with', 'is', 'case', 'any'];
+                                    'union', 'intersect', 'except', 'recursive', 'with', 'is', 'case', 'any', 'using'];
   proibidas constant text[] := ARRAY['insert', 'update', 'delete', 'merge', 'truncate', 'drop', 'alter', 'create',
                                      'grant', 'revoke', 'copy', 'call', 'do', 'execute', 'set', 'reset', 'lock',
                                      'listen', 'notify', 'vacuum', 'analyze', 'refresh', 'into', 'prepare',
@@ -124,21 +131,59 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- Só as visões do consulta (ou o nome de um WITH da própria consulta) como tabela: depois do FROM, do JOIN e de cada
+  -- Só as visões do consulta (ou o nome de um WITH do começo da consulta) como tabela: depois do FROM, do JOIN e de cada
   -- vírgula da lista do FROM, também a que vem depois de um JOIN ... ON. Percorre as palavras guardando o estado de cada
-  -- nível de parênteses; o FROM de dentro do extract não é tabela.
-  ctes := ARRAY(SELECT x[1] FROM regexp_matches(s, '([a-z_][a-z0-9_]*)\s+as\s*\(', 'g') AS x);
+  -- nível de parênteses; o FROM de dentro do extract e o do IS DISTINCT FROM não são tabela.
   s := regexp_replace(s, '\mextract\s*\(\s*[a-z_]+\s+from\M', 'extract(', 'g');
+  s := regexp_replace(s, '\mdistinct\s+from\M', 'distinct', 'g');
+  t := ARRAY(SELECT x[1] FROM regexp_matches(s, '[a-z_][a-z0-9_.]*|[(),]', 'g') AS x);
+  n := cardinality(t);
+  -- O WITH só no começo da consulta: nome AS (consulta), separados por vírgula, e depois o SELECT. O nome vale depois do
+  -- fim da própria definição (no RECURSIVE, desde o começo dela), e só para esta consulta: WITH no meio é recusado.
+  IF t[1] = 'with' THEN
+    k := 2;
+    IF t[k] = 'recursive' THEN rec := true; k := 3; END IF;
+    LOOP
+      IF t[k] IS NULL OR t[k] !~ '^[a-z_][a-z0-9_]*$' OR t[k + 1] IS DISTINCT FROM 'as' OR t[k + 2] IS DISTINCT FROM '(' THEN
+        RETURN jsonb_build_object('ok', false, 'motivo', 'o WITH só aceita nome AS (consulta)');
+      END IF;
+      j := k + 2; p := 0;
+      LOOP
+        EXIT WHEN j > n;
+        p := p + CASE t[j] WHEN '(' THEN 1 WHEN ')' THEN -1 ELSE 0 END;
+        EXIT WHEN p = 0;
+        j := j + 1;
+      END LOOP;
+      IF j > n THEN RETURN jsonb_build_object('ok', false, 'motivo', 'parêntese sem fechar no WITH'); END IF;
+      cte_nomes := cte_nomes || t[k];
+      cte_fim := cte_fim || CASE WHEN rec THEN 0 ELSE j END;
+      k := j + 1;
+      EXIT WHEN t[k] IS DISTINCT FROM ',';
+      k := k + 1;
+    END LOOP;
+    IF t[k] IS DISTINCT FROM 'select' THEN
+      RETURN jsonb_build_object('ok', false, 'motivo', 'depois do WITH vem o SELECT');
+    END IF;
+  END IF;
+
   estado := ARRAY['nada'];
-  FOR m IN SELECT regexp_matches(s, '[a-z_][a-z0-9_.]*|[(),]', 'g') LOOP
-    tok := m[1];
-    IF tok = '(' THEN
-      IF estado[cardinality(estado)] = 'tabela' THEN estado[cardinality(estado)] := 'lista'; END IF;
+  FOR k IN 1 .. n LOOP
+    tok := t[k];
+    IF tok = 'with' AND k > 1 THEN
+      RETURN jsonb_build_object('ok', false, 'motivo', 'o WITH só no começo da consulta');
+    ELSIF tok = '(' THEN
+      IF estado[cardinality(estado)] = 'tabela' THEN
+        IF t[k + 1] IS DISTINCT FROM 'select' THEN
+          RETURN jsonb_build_object('ok', false, 'motivo', 'parêntese no FROM ou no JOIN só com SELECT (sem JOIN entre parênteses)');
+        END IF;
+        estado[cardinality(estado)] := 'lista';
+      END IF;
       estado := estado || 'nada'::text;
     ELSIF tok = ')' THEN
       IF cardinality(estado) > 1 THEN estado := estado[1:cardinality(estado) - 1]; END IF;
     ELSIF estado[cardinality(estado)] = 'tabela' THEN
-      IF NOT tok = ANY (ctes) AND NOT ml.e_visao_da_consulta(tok) THEN
+      IF NOT ml.e_visao_da_consulta(tok)
+         AND NOT EXISTS (SELECT 1 FROM unnest(cte_nomes, cte_fim) AS c(nome, fim) WHERE c.nome = tok AND c.fim < k) THEN
         RETURN jsonb_build_object('ok', false, 'motivo', format('%s não é uma das visões do consulta', tok));
       END IF;
       estado[cardinality(estado)] := 'lista';
@@ -158,18 +203,19 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'consulta', q);
 END
 $fn$;
-COMMENT ON FUNCTION ml.conferir_consulta(text) IS 'A conferência da consulta livre antes de rodar (trava 123): um comando, SELECT ou WITH, só as visões do consulta, só as funções da lista, sem comentário nem ponto e vírgula a mais; recusa set_config, lo_* e pg_*. A permissão do ml_consulta (trava 120) segura mesmo assim. Devolve {ok, consulta} ou {ok: false, motivo}.';
+COMMENT ON FUNCTION ml.conferir_consulta(text) IS 'A conferência da consulta livre antes de rodar (trava 123): um comando, SELECT ou WITH (o WITH só no começo), só as visões do consulta, sem JOIN entre parênteses, só as funções da lista, sem comentário nem ponto e vírgula a mais; recusa set_config, lo_* e pg_*. A permissão do ml_consulta (trava 120) segura mesmo assim. Devolve {ok, consulta} ou {ok: false, motivo}.';
 
--- Os números longos (8 dígitos ou mais: telefone, CPF, CNPJ, conta) viram "########" antes de gravar a pergunta e a
--- consulta no registro, para o dado de terceiro não ficar guardado ali (trava 121).
+-- Os números longos (8 dígitos ou mais: telefone, CPF, CNPJ, conta), também com espaço, hífen, ponto ou parênteses no
+-- meio, viram "########" antes de gravar a pergunta, a consulta e o motivo no registro, para o dado de terceiro não
+-- ficar guardado ali (trava 121).
 CREATE OR REPLACE FUNCTION ml.mascarar_digitos(p text)
 RETURNS text
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT regexp_replace(p, '[0-9]{8,}', '########', 'g');
+  SELECT regexp_replace(p, '[0-9](?:[ .()-]{0,3}[0-9]){7,}', '########', 'g');
 $fn$;
-COMMENT ON FUNCTION ml.mascarar_digitos(text) IS 'Troca cada sequência de 8 dígitos ou mais por ######## (o registro da consulta livre não guarda número de telefone, CPF, CNPJ nem conta; trava 121).';
+COMMENT ON FUNCTION ml.mascarar_digitos(text) IS 'Troca cada sequência de 8 dígitos ou mais, também com espaço, hífen, ponto ou parênteses no meio, por ######## (o registro da consulta livre não guarda número de telefone, CPF, CNPJ nem conta; trava 121).';
 
 -- Antes de rodar: o geral.consulta_livre ligado (trava 87) e no máximo 30 consultas na última hora (trava 121). A conta
 -- e a anotação da consulta que vai rodar acontecem com a trava pg_advisory_xact_lock, uma de cada vez: duas perguntas ao
@@ -206,7 +252,8 @@ LANGUAGE sql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   UPDATE ml.consultas_livres
-  SET consulta = left(ml.mascarar_digitos(p_consulta), 8000), ok = COALESCE(p_ok, false), motivo = left(p_motivo, 300),
+  SET consulta = left(ml.mascarar_digitos(p_consulta), 8000), ok = COALESCE(p_ok, false),
+      motivo = left(ml.mascarar_digitos(p_motivo), 300),
       ms = p_ms, linhas = p_linhas, cortou = COALESCE(p_cortou, false)
   WHERE id = p_id
   RETURNING id;

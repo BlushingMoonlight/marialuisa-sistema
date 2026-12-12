@@ -2,8 +2,10 @@
 -- 123). Dados inventados. A conferência deixa passar a consulta de leitura sobre as visões do consulta, com as funções da
 -- lista, e recusa a que grava, a de mais de um comando, a com comentário, a que cita o ml, o public, o catálogo, uma
 -- tabela depois da vírgula de um JOIN ... ON, o TABLE, função fora da lista ou com esquema na frente (set_config, lo_*,
--- pg_*, outro.now()), o tipo reg... e o texto E'...' ou U&'...'; o limite de 30 por hora segura, com a trava
--- pg_advisory_xact_lock; o registro guarda a pergunta e a consulta com os números longos mascarados, nunca o resultado;
+-- pg_*, outro.now()), o JOIN entre parênteses, o WITH fora do começo ou com nome de fora do lugar, o tipo reg... e o
+-- texto E'...' ou U&'...'; aceita o JOIN ... USING e o IS DISTINCT FROM; o limite de 30 por hora segura, com a trava
+-- pg_advisory_xact_lock; o registro guarda a pergunta, a consulta e o motivo com os números longos mascarados (também
+-- com separadores), nunca o resultado;
 -- a limpeza de todo dia tira o que passou de 30 dias, sem anotação nova; o esquecer tira as linhas que citam o nome do
 -- contato; o dicionário traz as visões e as colunas, sem dado.
 BEGIN;
@@ -25,7 +27,11 @@ DECLARE
     'SELECT avg(custo_reais), min(dia), max(dia) FROM consulta.gasto_ia WHERE modelo = ''it''''s''',
     'SELECT c.id, m.id FROM consulta.contatos c JOIN consulta.mensagens m ON m.contato = c.id, consulta.missoes x WHERE x.id = 1',
     'SELECT t.n FROM (SELECT count(*) AS n FROM consulta.contatos) t, consulta.lotes l',
-    'SELECT coalesce(max(c.id), 0), count(*) FROM consulta.contatos c WHERE c.marca IN (''rxsync'', ''avx'') GROUP BY c.marca, c.nome'];
+    'SELECT coalesce(max(c.id), 0), count(*) FROM consulta.contatos c WHERE c.marca IN (''rxsync'', ''avx'') GROUP BY c.marca, c.nome',
+    'SELECT count(*) FROM consulta.contatos c JOIN consulta.mensagens m USING (id)',
+    'SELECT count(*) FROM consulta.contatos c WHERE c.marca IS DISTINCT FROM ''avx'' AND c.nome IS NOT DISTINCT FROM c.nome',
+    'WITH a AS (SELECT id FROM consulta.contatos), b AS (SELECT id FROM a) SELECT count(*) FROM b, consulta.lotes l',
+    'WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n FROM r WHERE n < 1) SELECT count(*) FROM r'];
   ruins text[] := ARRAY[
     '',
     'DELETE FROM consulta.contatos',
@@ -68,6 +74,13 @@ DECLARE
     'SELECT c.id FROM consulta.contatos c LEFT JOIN consulta.funil f ON (f.pessoa = c.nome), outro.tabela s',
     'SELECT c.id FROM consulta.contatos c WHERE c.id IN (TABLE outro.tabela)',
     'WITH x AS (TABLE outro.tabela) SELECT * FROM x',
+    'SELECT * FROM (outro.tabela s CROSS JOIN consulta.contatos c)',
+    'SELECT * FROM consulta.contatos c JOIN (outro.tabela s JOIN consulta.funil f ON true) ON true',
+    'SELECT * FROM ((outro.tabela s NATURAL JOIN consulta.funil f))',
+    'SELECT * FROM (segredos s CROSS JOIN consulta.contatos c)',
+    'SELECT * FROM segredos, (WITH segredos AS (SELECT 1) SELECT 1) z',
+    'WITH segredos AS (SELECT * FROM segredos) SELECT * FROM segredos',
+    'WITH b AS (SELECT * FROM a), a AS (SELECT 1) SELECT * FROM b',
     'SELECT outro.now()',
     'SELECT consulta.count(1)',
     'SELECT c.id FROM consulta.contatos c JOIN nao_existe x ON true',
@@ -107,6 +120,14 @@ BEGIN
   ASSERT (SELECT pergunta = 'quantos leads do ######## inventados?' FROM ml.consultas_livres WHERE id = v), 'não mascarou a pergunta';
   ASSERT (SELECT consulta LIKE '%''########''' FROM ml.consultas_livres WHERE id = v), 'não mascarou a consulta';
   ASSERT ml.mascarar_digitos('ate ' || '1234567' || ' fica') = 'ate 1234567 fica', 'mascarou número curto';
+  ASSERT ml.mascarar_digitos('tel (48) 9' || '8765-4321 fim') = 'tel (######## fim', 'não mascarou o telefone com separadores: '
+    || ml.mascarar_digitos('tel (48) 9' || '8765-4321 fim');
+  ASSERT ml.mascarar_digitos('cpf 123.' || '456.789-00 fim') = 'cpf ######## fim', 'não mascarou o CPF com pontos e hífen';
+  ASSERT ml.mascarar_digitos('48 9' || '8765 4321') = '########', 'não mascarou o número com espaços';
+  ASSERT ml.mascarar_digitos('dia 12-12 às 10') = 'dia 12-12 às 10', 'mascarou o que tem menos de 8 dígitos';
+  r := ml.pode_consultar('projeto', 'inventada');
+  PERFORM ml.anotar_consulta((r->>'id')::bigint, 'SELECT 1', false, 'erro perto de 48 9' || '8765-4321', 1, 0, false);
+  ASSERT (SELECT motivo = 'erro perto de ########' FROM ml.consultas_livres WHERE id = (r->>'id')::bigint), 'não mascarou o motivo';
   ASSERT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'ml' AND table_name = 'consultas_livres'
                      AND column_name IN ('resultado', 'linhas_devolvidas', 'dados')), 'o registro tem lugar para o resultado';
   BEGIN

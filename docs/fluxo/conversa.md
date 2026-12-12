@@ -280,14 +280,17 @@ respondia precisava de um PR.
 - **O touch point** `geral.consulta_livre`: desligado e ainda não construído (trava 87), até a ferramenta sair.
 - **A conferência, os limites, o registro e o dicionário** (`sql/188`), no banco, para o n8n só chamar (a regra fica
   no banco, não no workflow): a `ml.conferir_consulta` (trava 123: um comando, `SELECT` ou `WITH`, só as visões do
-  `consulta` depois do `FROM`, do `JOIN` e de cada vírgula da lista, também a que vem depois de um `JOIN ... ON`, só as
+  `consulta` depois do `FROM`, do `JOIN` e de cada vírgula da lista, também a que vem depois de um `JOIN ... ON`; o
+  parêntese no `FROM` e no `JOIN` só com `SELECT`, sem `JOIN` entre parênteses; o `WITH` só no começo da consulta, e o
+  nome dele vale só ali, depois da própria definição; o `JOIN ... USING` e o `IS DISTINCT FROM` passam; só as
   funções da lista e sem esquema na frente, sem comentário, ponto e vírgula a mais, cifrão, barra invertida, aspas
   duplas, `E'...'` nem `U&'...'`; recusa as palavras que gravam ou travam, o `TABLE`, o `set_config`, os `lo_*`, os
   `pg_*`, o `information_schema` e os tipos do catálogo (`reg...`), e devolve a consulta limpa); a `ml.pode_consultar`
   (o `geral.consulta_livre` ligado e até 30 consultas na última hora, contadas uma de cada vez com o
   `pg_advisory_xact_lock`; quando pode, já abre a linha do registro, trava 121); a tabela `ml.consultas_livres` com a
   `ml.anotar_consulta` (completa a linha: de onde veio, a pergunta, a consulta, se rodou, o motivo, o tempo, as linhas
-  e se cortou; nunca o resultado; os números de 8 dígitos ou mais mascarados); o registro guarda até 30 dias (a
+  e se cortou; nunca o resultado; os números de 8 dígitos ou mais, também com espaço, hífen, ponto ou parênteses no
+  meio, mascarados na pergunta, na consulta e no motivo); o registro guarda até 30 dias (a
   `ml.limpar_diario` do 02 o tira todo dia) e sai antes a pedido (a `ml.esquecer_contato` tira as linhas que citam o
   nome do contato esquecido); e a `ml.dicionario_consulta`
   (as visões, o que cada uma quer dizer, pelo comentário do `sql/187`, e as colunas com o tipo, lidos do banco; nunca
