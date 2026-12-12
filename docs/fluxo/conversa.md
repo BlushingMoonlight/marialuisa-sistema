@@ -6,7 +6,7 @@ livre** (o Jean pergunta qualquer coisa sobre os dados dela, e ela responde em p
 fluxo antes do manual e do código. **O Jean aprovou este fluxo em 11/12/2026** e respondeu as questões dele (DEC-406 a
 DEC-411); cada parte entra por PR, desligada, pela ordem da seção 6. **O passo 1 está em parte construído:** as visões
 do esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187`, e a conferência, os limites, o registro e o
-dicionário das visões, no `sql/188`, e a ferramenta "Consultar os dados" do 18, com o workflow 56 (seção 3.6); a do 17 vem no PR seguinte. Para quem vai
+dicionário das visões, no `sql/188`, e a ferramenta "Consultar os dados" no 18 e no 17, com o workflow 56 (seção 3.6). Para quem vai
 construir as duas partes e para o revisor.
 
 ## 1. O que muda e o que não muda
@@ -307,10 +307,14 @@ respondia precisava de um PR.
   marcado como dado, nunca ordem (trava 124). A credencial entrou no `scripts/credenciais.json`, e o `regras_n8n.mjs`
   confere que só o "Rodar a consulta" do 56 a usa, com a consulta fixa, que só o 18 e o 17 chamam o 56 e que só o 56
   cita a conferência. Teste: `testes/n8n/consulta_livre.mjs`. Limite conhecido no Projeto: a tentativa é a que a IA do
-  Projeto diz; o que segura é o limite de 30 por hora.
-- **Falta, no próximo PR:** a ferramenta no 17 (o WhatsApp do Jean): a IA reconhece a pergunta, recebe o dicionário,
-  escreve a consulta, o 17 chama o 56 (até 2 tentativas, sem laço) e a IA escreve a resposta. Ela depende do passo à
-  mão da seção 3.7, como a do 18.
+  Projeto diz; o que segura é o limite de 30 por hora. No 17, as duas tentativas são do caminho, não da IA.
+- **O comando consultar no 17** (o WhatsApp do Jean), sem o "pode": a IA dos comandos reconhece a pergunta que o estado
+  e o CRM não respondem, e o 17 leva a pergunta do Jean, como ele escreveu, ao 56 (de "whatsapp"). Um caminho reto, sem
+  laço: o dicionário (desligada, ele sabe sem chamar a IA); a IA escreve a consulta ou pergunta de volta (DEC-410); o 56
+  confere, roda e anota; recusada ou com erro na consulta, a IA escreve uma segunda, a última (DEC-409); o resultado vai
+  à IA marcado como dado e a resposta só ao Jean. O limite de 30 por hora, o tempo passado (com o período menor) e a
+  recusa nas duas viram texto pronto, sem IA. Na conversa recente, fica só o tipo, sem o texto. Teste:
+  `testes/n8n/consulta_livre.mjs`.
 
 ### 3.7 Como ligar
 

@@ -26,7 +26,7 @@ caso('o 18: a "Ler CRM" é a terceira leitura, fixa, pela credencial da leitura'
   assert.ok(regrasDoGit({ ...w62, nodes: [{ name: 'x', type: 'n8n-nodes-base.postgres', parameters: { query: 'SELECT ml.ler_crm(null, null);' } }] }).length > 0);
 });
 caso('o 17: a IA conhece o "ler_crm", que vai à leitura, sem o "pode"', () => {
-  assert.match(no(w17, 'Montar o pedido').parameters.jsCode, /'atualizar_crm', 'ler_crm'\]/);
+  assert.match(no(w17, 'Montar o pedido').parameters.jsCode, /'atualizar_crm', 'ler_crm'[,\]]/);
   const r = rodar(no(w17, 'Entender a ordem').parameters.jsCode,
     nome => ({ 'Ler as instruções': mk({ esperando: null, descartadas: 0, estado: { missoes: [] } }), 'Ler a ordem': mk({ texto: 'como estão os leads?' }) })[nome],
     mk({ ok: true, r: { comando: 'ler_crm', campos: JSON.stringify({ negocio: 'rxsync', pessoa: 'Clínica\nExemplo' }), resposta: '' } }))[0].json;
