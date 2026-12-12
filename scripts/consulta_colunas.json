@@ -1,0 +1,17 @@
+{
+  "descricao": "As colunas permitidas nas visões do esquema consulta, a consulta livre do Jean (DEC-404, DEC-408; trava 122; docs/fluxo/conversa.md, seção 3.2). O verificar.mjs confere que cada visão do consulta nos sql/ traz exatamente estas colunas, nesta ordem, e que nenhuma é das proibidas. Coluna nova só por PR travado (este arquivo está em scripts/travados.json).",
+  "proibidas": ["texto", "numero", "numero_hmac", "lid_hmac", "email", "cnpj", "raiz", "place_id", "ref_externa", "evolution_id", "notas", "nota", "proximo_passo", "objetivo", "dados", "site", "codigo", "empresa_site", "origem_detalhe", "motivo"],
+  "visoes": {
+    "contatos": ["id", "nome", "marca", "papel", "tipo", "origem", "estado", "missao", "ddd", "criado_em", "respondeu", "ultima_resposta_em", "saiu", "so_robo"],
+    "mensagens": ["id", "contato", "marca", "direcao", "tipo", "estado", "criada_em", "enviada_em", "iniciativa", "e_retorno"],
+    "missoes": ["id", "papel", "marca", "negocio", "apelido", "estado", "permanente", "criada_em", "encerrada_em"],
+    "funil": ["id", "pessoa", "tipo", "etapa", "motivo_perda", "aberta", "proximo_passo_em", "reuniao_em", "criada_em", "ultima_resposta_em"],
+    "empresas": ["id", "site_dominio", "criada_em"],
+    "leads": ["id", "nome", "negocio", "nicho", "cidade", "estado", "origem", "buscado_em", "usado_em"],
+    "leads_do_site": ["marca", "estado_lead", "ocorrido_em"],
+    "frentes": ["id", "negocio", "nicho", "cidade", "estado", "freio", "meta", "criada_em"],
+    "lotes": ["id", "missao", "tamanho", "estado", "aprovado_em", "criado_em"],
+    "gasto_ia": ["dia", "modelo", "tokens_entrada", "tokens_saida", "tokens_cache", "tokens_cache_escrita", "custo_usd", "custo_reais"],
+    "touch_points": ["nome", "empresa", "ligado", "mudado_em"]
+  }
+}

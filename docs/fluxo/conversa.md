@@ -4,7 +4,9 @@ O fluxo de duas decisões do Jean de 11/12/2026 (a seção 6.2 do brainstorm do 
 conversa** (o Jean fala do jeito dele, e ela entende qual touch point ou comando da lista fechada é) e **a consulta
 livre** (o Jean pergunta qualquer coisa sobre os dados dela, e ela responde em português). É o passo 1 do método: o
 fluxo antes do manual e do código. **O Jean aprovou este fluxo em 11/12/2026** e respondeu as questões dele (DEC-406 a
-DEC-411); nada está construído ainda: cada parte entra por PR, desligada, pela ordem da seção 6. Para quem vai
+DEC-411); cada parte entra por PR, desligada, pela ordem da seção 6. **O passo 1 está em parte construído:** as visões
+do esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187` (seção 3.6); a ferramenta "Consultar os dados" do
+18 e do 17 vem no PR seguinte. Para quem vai
 construir as duas partes e para o revisor.
 
 ## 1. O que muda e o que não muda
@@ -246,6 +248,42 @@ apagado** (DEC-142): para a consulta, ele não existe.
 
 1 por pergunta (2 quando ela precisa perguntar a marca ou o período). Antes, a pergunta que nenhuma leitura pronta
 respondia precisava de um PR.
+
+### 3.6 O que já saiu (o passo 1, em parte)
+
+- **As visões** (`sql/187`): as 11 da seção 3.2, com as colunas exatas da lista `scripts/consulta_colunas.json`
+  (travada; o `verificar.mjs` confere que cada visão traz só elas e nenhuma proibida, trava 122). Toda visão é
+  `security_barrier` e deixa de fora o contato esquecido, o apagado e o do número que está nos esquecidos. Onde o banco
+  não guarda a coluna pronta, a visão calcula: em `consulta.contatos`, o `criado_em` é a origem registrada (ou a primeira
+  mensagem), o `respondeu` é a entrada depois da primeira saída dela e o `ddd` sai do número brasileiro; em
+  `consulta.lotes`, o tamanho é o número de mensagens e o estado é aprovado, recusado ou esperando; o
+  `consulta.gasto_ia` soma o diário por dia e por modelo (DEC-217).
+- **O usuário** `ml_consulta`: o `sql/187` dá só o `CONNECT`, o uso do `consulta` e o `SELECT` nas visões, se ele
+  existir; nada no `ml` nem no `public` (trava 120). Os testes `187_consulta_livre.sql` (como o `ml_n8n`) e
+  `187_consulta_ml_consulta.sql` (como o `ml_consulta`) tentam gravar, ler tabela do `ml`, criar tabela e passar do tempo.
+- **O touch point** `geral.consulta_livre`: desligado e ainda não construído (trava 87), até a ferramenta sair.
+- **Falta, no próximo PR:** a ferramenta "Consultar os dados" no 18 e no 17 (a conferência da trava 123, o `SET LOCAL`
+  do tempo, os limites da trava 121, o registro de 30 dias e o dicionário das visões para a IA) e a credencial do n8n
+  pelo `ml_consulta`.
+
+### 3.7 Como ligar
+
+O que é do Jean, uma vez, antes de ligar o `geral.consulta_livre` (o detalhe; a lista é a saas-standards#2). Nenhuma
+senha passa pelo chat nem pelo repositório.
+
+1. **Criar o usuário**, no terminal do Postgres do projeto `ml` (como o `ml_leitura` e o `ml_painel`):
+
+   ```sql
+   CREATE ROLE ml_consulta LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 1;
+   ALTER ROLE ml_consulta SET statement_timeout = '5s';
+   ALTER ROLE ml_consulta SET lock_timeout = '1s';
+   ALTER ROLE ml_consulta SET default_transaction_read_only = on;
+   \password ml_consulta
+   ```
+
+   A senha nova vai só para o gerenciador de senhas. O `CONNECT` e o `SELECT` vêm do `sql/187`, que só os dá se o usuário já
+   existir; como arquivo aplicado não roda de novo, o PR da ferramenta repete as permissões.
+2. **A credencial do n8n** com essa senha e a ligação vêm no PR da ferramenta.
 
 ## 4. A pesquisa: os padrões que já existem
 

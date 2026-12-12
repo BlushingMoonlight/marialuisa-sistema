@@ -36,7 +36,9 @@
 //      nenhuma das frases de fora (FRASES_COM_JEAN); nas regras do 21 ("Montar o pedido" e a resposta fixa do horário),
 //      nenhuma dessas frases; nas respostas fixas do banco (a última versão de cada função de RESPOSTAS_FIXAS), nenhum
 //      texto entre aspas simples com o Jean. Ficam de fora, de propósito, o orçamento e a secretária comum, que falam em
-//      nome do Jean (DEC-032, DEC-320): os manuais deles não estão na lista, e no 21 o texto deles passa pela EQUIPE.
+//      nome do Jean (DEC-032, DEC-320): os manuais deles não estão na lista, e no 21 o texto deles passa pela EQUIPE;
+//  13. as colunas da consulta livre (DEC-404, DEC-408, trava 122): cada visão do esquema consulta nos sql/ traz
+//      exatamente as colunas de scripts/consulta_colunas.json, e nenhuma é proibida.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -445,6 +447,65 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
     const semComentario = ultima.replace(/--[^\n']*$/gm, '');
     for (const m of semComentario.matchAll(/'((?:[^']|'')*)'/g)) {
       if (/(?<!\p{L})Jean(?!\p{L})/u.test(m[1])) erro(onde, `ml.${fn}: resposta fixa com o Jean ("${m[1].slice(0, 80)}"): para fora, é "a equipe" (DEC-319)`);
+    }
+  }
+}
+
+// ---------- 13. As colunas da consulta livre (DEC-404, DEC-408, trava 122) ----------
+// Cada visão do esquema consulta nos sql/ (a última definição de cada uma) traz exatamente as colunas da lista de
+// scripts/consulta_colunas.json, na mesma ordem, e nenhuma lista cita uma coluna proibida (texto de terceiro, telefone,
+// HMAC, e-mail, CNPJ, identificador externo). A lista é travada: coluna nova só por PR travado.
+{
+  const lista = 'scripts/consulta_colunas.json';
+  let cfg = null;
+  if (fs.existsSync(path.join(RAIZ, lista))) {
+    try { cfg = JSON.parse(ler(lista)); } catch (e) { erro(lista, 'não é um JSON válido'); }
+  }
+  // As colunas de um SELECT: o nome depois do último AS, ou o último nome da expressão, até o FROM de fora.
+  const colunasDoSelect = (corpo) => {
+    const sel = corpo.replace(/--[^\n]*/g, '').replace(/^\s*SELECT\s+/i, '');
+    const partes = []; let prof = 0, atual = '', fim = false;
+    for (let i = 0; i < sel.length && !fim; i++) {
+      const c = sel[i];
+      if (c === "'") { const j = sel.indexOf("'", i + 1); atual += sel.slice(i, j + 1); i = j; continue; }
+      if (c === '(') prof++;
+      if (c === ')') prof--;
+      if (prof === 0 && /\s/.test(c) && /^FROM\b/i.test(sel.slice(i + 1))) { fim = true; break; }
+      if (prof === 0 && c === ',') { partes.push(atual); atual = ''; continue; }
+      atual += c;
+    }
+    partes.push(atual);
+    return partes.map((x) => {
+      const t = x.trim();
+      const as = t.match(/\bAS\s+([a-z_][a-z0-9_]*)\s*$/i);
+      if (as) return as[1].toLowerCase();
+      const nome = t.match(/([a-z_][a-z0-9_]*)\s*$/i);
+      return nome ? nome[1].toLowerCase() : t;
+    });
+  };
+  const visoes = new Map();
+  for (const f of fs.readdirSync(path.join(RAIZ, 'sql')).filter((n) => /^[0-9]{3}_[a-z0-9_]+\.sql$/.test(n)).sort()) {
+    const t = ler(`sql/${f}`);
+    for (const m of t.matchAll(/CREATE\s+OR\s+REPLACE\s+VIEW\s+consulta\.([a-z_][a-z0-9_]*)[^;]*?\bAS\s+(SELECT\b[\s\S]*?);/gi)) {
+      visoes.set(m[1].toLowerCase(), { arq: `sql/${f}`, colunas: colunasDoSelect(m[2]) });
+    }
+    if (/CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|FUNCTION|MATERIALIZED\s+VIEW|SEQUENCE)\s+(?:IF\s+NOT\s+EXISTS\s+)?consulta\./i.test(t)) {
+      erro(`sql/${f}`, 'o esquema consulta só tem visões (trava 122)');
+    }
+  }
+  if (visoes.size && !cfg) erro(lista, 'falta a lista das colunas da consulta livre (trava 122)');
+  if (cfg) {
+    const proibidas = new Set(cfg.proibidas || []);
+    for (const [v, cols] of Object.entries(cfg.visoes || {})) {
+      for (const c of cols) if (proibidas.has(c)) erro(lista, `a visão consulta.${v} lista a coluna proibida "${c}" (trava 122)`);
+      if (!visoes.has(v)) erro(lista, `a visão consulta.${v} não existe nos sql/`);
+    }
+    for (const [v, { arq, colunas }] of visoes) {
+      const permitidas = (cfg.visoes || {})[v];
+      if (!permitidas) { erro(arq, `a visão consulta.${v} não está em ${lista} (trava 122)`); continue; }
+      if (colunas.join(',') !== permitidas.join(',')) {
+        erro(arq, `as colunas de consulta.${v} (${colunas.join(', ')}) não batem com ${lista} (${permitidas.join(', ')}) (trava 122)`);
+      }
     }
   }
 }

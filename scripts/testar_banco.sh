@@ -4,7 +4,9 @@
 # sql/ em ordem como o ml_n8n (cada arquivo numa transação, como o workflow 00), aplica de novo (todo arquivo pode rodar
 # de novo) e roda os testes de testes/banco/: os de nome leitura_* como o ml_leitura, os que terminam em ml_painel.sql
 # como o ml_painel (o usuário do painel de TV, que o Jean cria no passo 1 do "Como ligar" de docs/fluxo/painel.md; o
-# CONNECT e os GRANTs vêm do sql/101), os outros como o ml_n8n.
+# CONNECT e os GRANTs vêm do sql/101), os que terminam em ml_consulta.sql como o ml_consulta (o usuário da consulta
+# livre, que o Jean cria no "Como ligar" de docs/fluxo/conversa.md; o CONNECT e o SELECT vêm do sql/187), os outros
+# como o ml_n8n.
 # No fim, roda a régua (testes/regua/regua.sql, DEC-299, trava 88). Com SO_REGUA=1 (a Action
 # "Régua", em todo PR), aplica os sql/ uma vez só e roda só a régua.
 # Uso: PGHOST=... PGPORT=... PGUSER=postgres bash scripts/testar_banco.sh   (apaga e recria o banco ml desse Postgres)
@@ -18,12 +20,18 @@ ADM=(psql -v ON_ERROR_STOP=1 -q -X -U "${PGUSER:-postgres}")
 DROP DATABASE IF EXISTS ml;
 DROP ROLE IF EXISTS ml_leitura;
 DROP ROLE IF EXISTS ml_painel;
+DROP ROLE IF EXISTS ml_consulta;
 DROP ROLE IF EXISTS ml_n8n;
 -- O passo 1.1 do plano (colagens A, B e C), com a senha de teste no lugar do \password.
 CREATE ROLE ml_n8n LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${SENHA_TESTE}';
 CREATE ROLE ml_leitura LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${SENHA_TESTE}';
 -- O ml_painel do passo 1 do "Como ligar" (DEC-296), sem o CONNECT: ele vem do sql/101.
 CREATE ROLE ml_painel LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${SENHA_TESTE}';
+-- O ml_consulta da consulta livre (docs/fluxo/conversa.md, "Como ligar"; trava 120), sem o CONNECT: ele vem do sql/187.
+CREATE ROLE ml_consulta LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 1 PASSWORD '${SENHA_TESTE}';
+ALTER ROLE ml_consulta SET statement_timeout = '5s';
+ALTER ROLE ml_consulta SET lock_timeout = '1s';
+ALTER ROLE ml_consulta SET default_transaction_read_only = on;
 CREATE DATABASE ml OWNER ml_n8n;
 REVOKE ALL ON DATABASE ml FROM PUBLIC;
 GRANT CONNECT ON DATABASE ml TO ml_leitura;
@@ -38,6 +46,7 @@ SQL
 COMO_N8N=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_n8n -d ml)
 COMO_LEITURA=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_leitura -d ml)
 COMO_PAINEL=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_painel -d ml)
+COMO_CONSULTA=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_consulta -d ml)
 
 RODADAS=(1 2); [ "${SO_REGUA:-}" = 1 ] && RODADAS=(1)
 for rodada in "${RODADAS[@]}"; do
@@ -52,6 +61,7 @@ TESTES=$(ls testes/banco/ | grep -E '\.sql$' | sort); [ "${SO_REGUA:-}" = 1 ] &&
 for t in $TESTES; do
   if [[ "$t" == leitura_* ]]; then quem=("${COMO_LEITURA[@]}")
   elif [[ "$t" == *ml_painel.sql ]]; then quem=("${COMO_PAINEL[@]}")
+  elif [[ "$t" == *ml_consulta.sql ]]; then quem=("${COMO_CONSULTA[@]}")
   else quem=("${COMO_N8N[@]}"); fi
   if "${quem[@]}" -f "testes/banco/$t" > /tmp/teste_saida.txt 2>&1; then echo "✅ $t"
   else echo "❌ $t"; sed 's/^/   /' /tmp/teste_saida.txt; falhas=$((falhas + 1)); fi
