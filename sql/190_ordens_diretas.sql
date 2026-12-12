@@ -1,22 +1,22 @@
 -- 190_ordens_diretas.sql — A Maria só conversa, passo 2 (o banco): o grupo de cada ordem pelo catálogo, o registro e o
 -- limite das ordens diretas e o desfazer (DEC-404, DEC-406, DEC-407; travas 115, 116 e 119; docs/fluxo/conversa.md,
 -- seções 2.1, 2.2 e 6).
--- O que é: o touch point geral.ordens_diretas (desligado e ainda não construído: a tradução no 17 vem no PR seguinte;
---   enquanto ele estiver desligado, tudo continua como hoje); a tabela ml.ordens_diretas, o registro de cada ordem
+-- O que é: o touch point geral.ordens_diretas (desligado; enquanto estiver, tudo continua como hoje); a tabela ml.ordens_diretas, o registro de cada ordem
 --   direta (a frase do Jean com os números longos mascarados, o item, os campos, de onde veio e a hora); a
 --   ml.grupo_da_ordem, que dá o grupo (direto ou pode) só pelo catálogo das ordens publicado do git
 --   (manuais/ordens.json, o manual "ordens"), nunca pela IA; a ml.registrar_ordem_direta, que confere o touch point, o
 --   grupo e o limite de 20 por hora (uma de cada vez, pg_advisory_xact_lock) e registra; e a ml.desfazer_ultima_ordem,
 --   que devolve o contrário da última ordem direta, em até 24 horas, com o grupo do contrário.
--- Quem usa: o 17 (a tradução pelo WhatsApp), no PR seguinte; o 18 e a lista fechada, no passo 3.
+--   Para o 17: a ml.catalogo_das_ordens, a ml.guardar_ordem, a ml.pedir_mudar_touch_point de novo e a limpeza.
+-- Quem usa: o 17 (a tradução pelo WhatsApp) e o 02 (a limpeza); o 18 e a lista fechada, no passo 3.
 -- Pode rodar de novo: sim. IF NOT EXISTS, CREATE OR REPLACE FUNCTION e ON CONFLICT DO NOTHING.
 -- Apaga dado: não.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
--- O touch point: desligado e não construído (trava 87). Só o Jean liga, depois do PR da tradução no 17.
+-- O touch point: desligado e construído (a tradução no 17 saiu junto). Só o Jean liga (trava 87).
 INSERT INTO ml.touch_points (nome, marca, o_que, ligado, construido, ordem)
-VALUES ('geral.ordens_diretas', NULL, 'as ordens do dia a dia saem direto, sem o "pode", com a frase de confirmação e o jeito de desfazer (DEC-404, DEC-406)', false, false, 93)
+VALUES ('geral.ordens_diretas', NULL, 'as ordens do dia a dia saem direto, sem o "pode", com a frase de confirmação e o jeito de desfazer (DEC-404, DEC-406)', false, true, 93)
 ON CONFLICT (nome) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS ml.ordens_diretas (
@@ -130,8 +130,7 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.desfazer_ultima_ordem() IS 'O desfazer: o contrário da última ordem direta, em até 24 horas, com os mesmos campos e o grupo do contrário (DEC-407; trava 116). Só lê; o n8n faz.';
 
--- O que passa de 30 dias sai do registro (a limpeza de todo dia, a ml.limpar_diario do 02, passa a chamar esta no PR da
--- tradução no 17).
+-- O que passa de 30 dias sai do registro (a limpeza de todo dia, a ml.limpar_diario do 02, abaixo).
 CREATE OR REPLACE FUNCTION ml.limpar_ordens_diretas()
 RETURNS integer
 LANGUAGE plpgsql
@@ -146,7 +145,173 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.limpar_ordens_diretas() IS 'Tira do registro das ordens diretas o que passa de 30 dias (trava 119).';
 
+-- A ordem pendente aceita também os tipos que hoje rodam direto: com o geral.ordens_diretas ligado, a 21ª da hora
+-- espera o "pode" (trava 119). Desligado, eles continuam rodando direto, como hoje.
+DO $do$
+BEGIN
+  ALTER TABLE ml.ordens_pendentes DROP CONSTRAINT IF EXISTS ordens_pendentes_comando_check;
+  ALTER TABLE ml.ordens_pendentes ADD CONSTRAINT ordens_pendentes_comando_check
+    CHECK (comando IN ('criar_missao','aprovar_lote','nao_responder','retomar_missao','encerrar_missao',
+                       'desligar_parar_tudo','mudar_janela','esquecer','tirar_material','liberar_contato','mudar_touch_point',
+                       'soltar_mensagem','pausar_missao','parar_tudo','mudar_avisos','pedir_parecer','lembrete','atualizar_crm'));
+END
+$do$;
+COMMENT ON COLUMN ml.ordens_pendentes.comando IS 'O comando pedido (a lista da CHECK; os tipos que rodam direto entram no sql/190, para a 21ª ordem direta da hora, trava 119).';
+
+-- O que a IA do 17 recebe com as ordens diretas ligadas: o catálogo publicado do git e os touch points construídos
+-- (o nome fixo, se está ligado e o que faz). Desligadas, nada (NULL), e o 17 segue como antes.
+CREATE OR REPLACE FUNCTION ml.catalogo_das_ordens()
+RETURNS jsonb
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE WHEN ml.touch_point_ligado('geral.ordens_diretas') THEN jsonb_build_object(
+    'catalogo', ml.ler_manual('ordens')::jsonb,
+    'touch_points', (SELECT jsonb_agg(jsonb_build_object('nome', t.nome, 'o_que', t.o_que, 'ligado', t.ligado) ORDER BY t.nome)
+                     FROM ml.touch_points t WHERE t.construido AND t.comando IS NULL)) END;
+$fn$;
+COMMENT ON FUNCTION ml.catalogo_das_ordens() IS 'Workflow 17: com o geral.ordens_diretas ligado, o catálogo das ordens e os touch points para a tradução (DEC-406, trava 115).';
+
+-- O comando do 17 e o item do catálogo, nos dois sentidos: o "nao_responder" e o "mudar_touch_point" do 17 têm dois
+-- itens cada (pela acao dos campos); os outros têm o mesmo nome.
+CREATE OR REPLACE FUNCTION ml.item_da_ordem(p_comando text, p_campos jsonb)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE p_comando
+    WHEN 'nao_responder' THEN CASE lower(COALESCE(p_campos->>'acao', '')) WHEN 'incluir' THEN 'nao_responder_incluir' WHEN 'tirar' THEN 'nao_responder_tirar' END
+    WHEN 'mudar_touch_point' THEN CASE lower(COALESCE(p_campos->>'acao', '')) WHEN 'ligar' THEN 'ligar_touch_point' WHEN 'desligar' THEN 'desligar_touch_point' END
+    ELSE p_comando END;
+$fn$;
+COMMENT ON FUNCTION ml.item_da_ordem(text, jsonb) IS 'O item do catálogo das ordens de um comando do 17, com os campos (trava 115).';
+
+CREATE OR REPLACE FUNCTION ml.comando_do_item(p_item text, p_campos jsonb)
+RETURNS jsonb
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE
+    WHEN p_item IN ('nao_responder_incluir', 'nao_responder_tirar')
+      THEN jsonb_build_object('comando', 'nao_responder', 'campos', COALESCE(p_campos, '{}'::jsonb) || jsonb_build_object('acao', CASE WHEN p_item = 'nao_responder_incluir' THEN 'incluir' ELSE 'tirar' END))
+    WHEN p_item IN ('ligar_touch_point', 'desligar_touch_point')
+      THEN jsonb_build_object('comando', 'mudar_touch_point', 'campos', jsonb_build_object('acao', CASE WHEN p_item = 'ligar_touch_point' THEN 'ligar' ELSE 'desligar' END, 'nome', p_campos->>'nome'))
+    ELSE jsonb_build_object('comando', p_item, 'campos', COALESCE(p_campos, '{}'::jsonb) - 'acao') END;
+$fn$;
+COMMENT ON FUNCTION ml.comando_do_item(text, jsonb) IS 'O comando do 17 e os campos de um item do catálogo (o contrário do desfazer).';
+
+-- A tradução no 17 (trava 116): a ordem que a IA traduziu, já conferida pelo código do 17, vira direta ou pendente,
+-- pelo catálogo e pelo banco, nunca pela IA. O "desfazer" vira o contrário da última ordem direta (DEC-407), com o
+-- grupo dele. Devolve o mesmo que a ml.criar_ordem_pendente (ou a ml.pedir_esquecer) devolvia, mais: direta (saiu na
+-- hora: o 17 roda o comando), id, comando e campos (os que valem, no desfazer os do contrário), limite (a 21ª da
+-- hora), desfaz (o item desfeito) e desfazivel (a ordem direta tem contrário). O esquecer sempre espera o "pode" (DEC-142).
+CREATE OR REPLACE FUNCTION ml.guardar_ordem(p_comando text, p_campos jsonb, p_frase text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE c text := p_comando; k jsonb := COALESCE(p_campos, '{}'::jsonb); d jsonb; x jsonb; r jsonb; v_desfaz bigint; v_desfeito text;
+BEGIN
+  IF c = 'desfazer' THEN
+    d := ml.desfazer_ultima_ordem();
+    IF NOT COALESCE((d->>'ok')::boolean, false) THEN
+      RETURN jsonb_build_object('ok', false, 'motivo', 'desfazer_' || COALESCE(d->>'motivo', 'nada_a_desfazer'), 'item', d->>'item');
+    END IF;
+    x := ml.comando_do_item(d->>'item', d->'campos');
+    c := x->>'comando'; k := x->'campos'; v_desfaz := (d->>'desfaz')::bigint; v_desfeito := d->>'item_desfeito';
+  END IF;
+  IF c = 'esquecer' THEN RETURN ml.pedir_esquecer(k) || jsonb_build_object('direta', false, 'comando', c); END IF;
+  -- O touch point confere antes, sem mudar (o ensaio da ml.pedir_mudar_touch_point): o que não muda não registra.
+  IF c = 'mudar_touch_point' THEN
+    BEGIN
+      x := ml.mudar_touch_point(jsonb_build_object('acao', k->>'acao', 'nome', k->>'nome'));
+      RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'ensaio';
+    EXCEPTION WHEN raise_exception THEN NULL;
+    END;
+    IF NOT COALESCE((x->>'ok')::boolean, false) THEN
+      RETURN jsonb_build_object('ok', false, 'motivo', 'touch_point_' || COALESCE(x->>'motivo', 'nao_deu'), 'comando', c, 'campos', k);
+    END IF;
+  END IF;
+  r := ml.registrar_ordem_direta(ml.item_da_ordem(c, k), k, p_frase, 'whatsapp', v_desfaz);
+  IF COALESCE((r->>'direta')::boolean, false) THEN
+    PERFORM ml.descartar_pendentes();
+    RETURN jsonb_build_object('ok', true, 'direta', true, 'id', r->'id', 'comando', c, 'campos', k, 'desfaz', v_desfeito,
+                              'desfazivel', COALESCE((ml.desfazer_ultima_ordem()->>'ok')::boolean, false));
+  END IF;
+  -- Desligado e fora do catálogo: a ordem pendente de sempre. O tipo que hoje roda direto só chega aqui ligado (a 21ª).
+  RETURN ml.criar_ordem_pendente(c, k)
+    || jsonb_build_object('direta', false, 'comando', c, 'campos', k, 'limite', r->>'motivo' = 'limite', 'desfaz', v_desfeito);
+END
+$fn$;
+COMMENT ON FUNCTION ml.guardar_ordem(text, jsonb, text) IS 'Workflow 17: a ordem traduzida sai direta (o geral.ordens_diretas ligado, o grupo direto pelo catálogo, menos de 20 na hora) ou espera o "pode" como sempre; o "desfazer" vira o contrário da última ordem direta, com o grupo dele (DEC-404, DEC-406, DEC-407; travas 116 e 119).';
+
+-- O "liga rxsync.lead" escrito com o nome fixo (DEC-259): confere sem mudar, como antes; com o geral.ordens_diretas
+-- ligado e o grupo direto pelo catálogo, muda na hora (a mesma ml.mudar_touch_point do 81) e registra; senão, a ordem
+-- espera o "pode", como sempre.
+CREATE OR REPLACE FUNCTION ml.pedir_mudar_touch_point(p_acao text, p_nome text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE r jsonb; g jsonb; v_nome text := lower(btrim(COALESCE(p_nome, ''))); v_acao text := CASE lower(COALESCE(p_acao, '')) WHEN 'liga' THEN 'ligar' WHEN 'desliga' THEN 'desligar' ELSE lower(COALESCE(p_acao, '')) END;
+BEGIN
+  IF v_acao NOT IN ('ligar', 'desligar') THEN RETURN jsonb_build_object('ok', false, 'motivo', 'acao_invalida'); END IF;
+  -- O ensaio: a mesma função do 81, desfeita logo depois (a variável guarda o resultado).
+  BEGIN
+    r := ml.mudar_touch_point(jsonb_build_object('acao', v_acao, 'nome', v_nome));
+    RAISE EXCEPTION USING ERRCODE = 'P0001', MESSAGE = 'ensaio';
+  EXCEPTION WHEN raise_exception THEN NULL;
+  END;
+  IF NOT COALESCE((r->>'ok')::boolean, false) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', COALESCE(r->>'motivo', 'nao_deu'), 'comando', r->>'comando', 'nome', v_nome);
+  END IF;
+  g := ml.registrar_ordem_direta(v_acao || '_touch_point', jsonb_build_object('nome', v_nome), v_acao || ' ' || v_nome, 'whatsapp');
+  IF COALESCE((g->>'direta')::boolean, false) THEN
+    PERFORM ml.descartar_pendentes();
+    r := ml.mudar_touch_point(jsonb_build_object('acao', v_acao, 'nome', v_nome));
+    RETURN r || jsonb_build_object('direta', true, 'acao', v_acao, 'nome', v_nome, 'o_que', (SELECT t.o_que FROM ml.touch_points t WHERE t.nome = v_nome),
+                                   'desfazivel', COALESCE((ml.desfazer_ultima_ordem()->>'ok')::boolean, false));
+  END IF;
+  RETURN ml.criar_ordem_pendente('mudar_touch_point', jsonb_build_object('acao', v_acao, 'nome', v_nome))
+    || jsonb_build_object('acao', v_acao, 'nome', v_nome, 'o_que', (SELECT t.o_que FROM ml.touch_points t WHERE t.nome = v_nome),
+                          'limite', g->>'motivo' = 'limite');
+END
+$fn$;
+COMMENT ON FUNCTION ml.pedir_mudar_touch_point(text, text) IS 'Workflow 17: "liga" ou "desliga" um touch point pelo WhatsApp do Jean; confere sem mudar; com o geral.ordens_diretas ligado e o grupo direto pelo catálogo, muda na hora e registra; senão guarda a ordem que espera o "pode" (trava 29, DEC-259; DEC-406, trava 116).';
+
+-- A limpeza de todo dia (a do sql/188), mais o registro das ordens diretas, que sai em 30 dias (trava 119).
+CREATE OR REPLACE FUNCTION ml.limpar_diario()
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE n_linhas integer; n_dias integer; n_textos integer; n_recusadas integer; n_consultas integer;
+BEGIN
+  DELETE FROM ml.diario WHERE em < now() - interval '6 months';
+  GET DIAGNOSTICS n_linhas = ROW_COUNT;
+  DELETE FROM ml.diario_dias WHERE dia < ((now() - interval '6 months') AT TIME ZONE 'America/Sao_Paulo')::date;
+  GET DIAGNOSTICS n_dias = ROW_COUNT;
+  UPDATE ml.escaladas SET frase_pessoa = NULL, texto_retido = NULL
+  WHERE criada_em < now() - interval '6 months' AND (frase_pessoa IS NOT NULL OR texto_retido IS NOT NULL);
+  GET DIAGNOSTICS n_textos = ROW_COUNT;
+  UPDATE ml.respostas_oficiais SET pergunta = NULL WHERE criada_em < now() - interval '6 months' AND pergunta IS NOT NULL;
+  DELETE FROM ml.respostas_oficiais WHERE estado = 'recusada' AND criada_em < now() - interval '90 days';
+  GET DIAGNOSTICS n_recusadas = ROW_COUNT;
+  DELETE FROM ml.consultas_livres WHERE criada_em < now() - interval '30 days';
+  GET DIAGNOSTICS n_consultas = ROW_COUNT;
+  RETURN jsonb_build_object('linhas', n_linhas, 'dias', n_dias, 'textos_das_escaladas', n_textos, 'recusadas', n_recusadas,
+                            'consultas_livres', n_consultas, 'ordens_diretas', ml.limpar_ordens_diretas());
+END
+$fn$;
+COMMENT ON FUNCTION ml.limpar_diario() IS 'Workflow 02, todo dia: o diário e os totais por dia guardam 6 meses; os totais por mês ficam (DEC-217); a frase da pessoa, o texto retido e a pergunta "pra todos" saem em 6 meses, e a resposta recusada em 90 dias (DEC-259); o registro da consulta livre e o das ordens diretas saem em 30 dias (travas 119 e 121).';
+
 REVOKE ALL ON FUNCTION ml.grupo_da_ordem(text, jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.registrar_ordem_direta(text, jsonb, text, text, bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.desfazer_ultima_ordem() FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.limpar_ordens_diretas() FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.catalogo_das_ordens() FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.item_da_ordem(text, jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.comando_do_item(text, jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.guardar_ordem(text, jsonb, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.pedir_mudar_touch_point(text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.limpar_diario() FROM PUBLIC;

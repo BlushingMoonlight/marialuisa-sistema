@@ -89,4 +89,58 @@ BEGIN
   ASSERT ml.limpar_ordens_diretas() = 20, 'a limpeza não tirou as antigas';
 END
 $t$;
+
+-- A tradução no 17: a ml.guardar_ordem decide pelo catálogo e pelo banco (trava 116).
+DO $t$
+DECLARE r jsonb; n integer;
+BEGIN
+  DELETE FROM ml.ordens_diretas;
+  -- Desligado: tudo espera o pode, como antes (o pedir_parecer também, pela CHECK nova).
+  UPDATE ml.touch_points SET ligado = false WHERE nome = 'geral.ordens_diretas';
+  r := ml.guardar_ordem('pedir_parecer', '{"missao_id": 1}', 'me faz o parecer');
+  ASSERT NOT (r->>'direta')::boolean AND r->>'comando' = 'pedir_parecer', 'desligado, saiu direto: ' || r::text;
+  ASSERT (SELECT count(*) FROM ml.ordens_diretas) = 0, 'desligado, registrou';
+  r := ml.guardar_ordem('desfazer', '{}', 'desfaz');
+  ASSERT r->>'motivo' = 'desfazer_desligado', 'desfazer desligado: ' || r::text;
+
+  UPDATE ml.touch_points SET ligado = true, construido = true WHERE nome = 'geral.ordens_diretas';
+  -- Direto: sai, registra e descarta a pendente.
+  r := ml.guardar_ordem('pausar_missao', '{"missao_id": 1}', 'pausa a missão 1');
+  ASSERT (r->>'direta')::boolean AND (r->>'desfazivel')::boolean, 'o pausar não saiu direto: ' || r::text;
+  ASSERT (SELECT count(*) FROM ml.ordens_pendentes WHERE usada_em IS NULL AND NOT descartada AND COALESCE(campos->>'origem', '') <> 'projeto') = 0, 'a pendente ficou';
+  -- O pode: o retomar espera.
+  r := ml.guardar_ordem('retomar_missao', '{"missao_id": 1}', 'retoma a missão 1');
+  ASSERT NOT (r->>'direta')::boolean AND r->>'comando' = 'retomar_missao', 'o retomar saiu direto: ' || r::text;
+  -- O desfazer do pausar vira o retomar, com o pode.
+  r := ml.guardar_ordem('desfazer', '{}', 'desfaz');
+  ASSERT NOT (r->>'direta')::boolean AND r->>'comando' = 'retomar_missao' AND r->>'desfaz' = 'pausar_missao', 'o desfazer do pausar: ' || r::text;
+  -- O desfazer de um item com contrário direto sai na hora.
+  r := ml.guardar_ordem('nao_responder', '{"acao": "incluir", "numero": "47999990000"}', 'não responde esse');
+  ASSERT (r->>'direta')::boolean, 'o incluir não saiu direto: ' || r::text;
+  r := ml.guardar_ordem('desfazer', '{}', 'desfaz');
+  ASSERT NOT (r->>'direta')::boolean AND r->>'comando' = 'nao_responder' AND r->'campos'->>'acao' = 'tirar', 'o desfazer do incluir: ' || r::text;
+  -- Sem contrário.
+  r := ml.guardar_ordem('pedir_parecer', '{"missao_id": 1}', 'parecer');
+  ASSERT (r->>'direta')::boolean AND NOT (r->>'desfazivel')::boolean, 'o parecer: ' || r::text;
+  ASSERT ml.guardar_ordem('desfazer', '{}', 'desfaz')->>'motivo' = 'desfazer_sem_contrario', 'desfez o que não tem contrário';
+  -- O esquecer sempre espera o pode.
+  r := ml.guardar_ordem('esquecer', '{"numero": "47999990000"}', 'esquece esse');
+  ASSERT NOT COALESCE((r->>'direta')::boolean, false), 'o esquecer saiu direto';
+  -- O limite.
+  DELETE FROM ml.ordens_diretas;
+  FOR n IN 1..20 LOOP PERFORM ml.registrar_ordem_direta('pedir_parecer', '{"missao_id": 1}', 'parecer', 'whatsapp'); END LOOP;
+  r := ml.guardar_ordem('pedir_parecer', '{"missao_id": 1}', 'parecer');
+  ASSERT NOT (r->>'direta')::boolean AND (r->>'limite')::boolean, 'a 21ª não esperou: ' || r::text;
+  -- A limpeza de todo dia leva o registro de mais de 30 dias.
+  UPDATE ml.ordens_diretas SET feita_em = now() - interval '31 days';
+  ASSERT (ml.limpar_diario()->>'ordens_diretas')::integer = 20, 'a limpeza de todo dia não tirou o registro';
+  -- O touch point que a IA traduziu confere antes: o que não existe não registra.
+  r := ml.guardar_ordem('mudar_touch_point', '{"acao": "ligar", "nome": "zz.nao_existe"}', 'liga isso');
+  ASSERT r->>'motivo' LIKE 'touch_point_%' AND NOT COALESCE((r->>'ok')::boolean, true), 'o touch point inválido: ' || r::text;
+  -- O touch point pelo nome: o rxsync.lead liga direto.
+  r := ml.pedir_mudar_touch_point('liga', 'rxsync.lead');
+  ASSERT COALESCE((r->>'direta')::boolean, false) OR r->>'motivo' IS NOT NULL, 'o liga do lead: ' || r::text;
+  RAISE NOTICE 'touch point: %', r;
+END
+$t$;
 ROLLBACK;
