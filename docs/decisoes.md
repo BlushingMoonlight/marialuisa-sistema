@@ -30,15 +30,21 @@ execução, o sinal que nunca vira falha, as exceções). `sql/186`; trava 125. 
   `ml.estado_workflows` deixa de ser usada (as linhas ficam). As falhas abertas no Merge começam do zero: precisam de 3
   sucessos do caminho delas.
 - **A falha sem nó** (o erro antes de qualquer nó) conta pelo workflow, como antes: não há caminho com que comparar.
+- **A falha num nó fora de qualquer caminho até o sinal** também conta pelo workflow inteiro (o revisor do #235): os
+  "Parar com alerta (...)" do 95, o "Parar: não saiu ao Jean" do 17 e o "Devolver o resultado" de depois do sinal
+  nunca entram nos que rodaram até ele, e a falha deles nunca fecharia. O sinal leva, junto, a lista fixa desses nós
+  (`{"rodaram": [...], "fora": [...]}`), gerada do desenho do workflow. Foi o mais simples: tudo vem do mesmo gerador e
+  do mesmo nó, sem tabela nova no banco nem nada a manter em dia além do `--gravar`.
 - **O sinal antigo** (`ml.marcar_sucesso(NN, execução)`, sem os nós) fica, até a publicação trocar todos os
   workflows, e conta só para a falha sem nó: nunca fecha a falha de um caminho sem saber se ele rodou.
 - **A lista é gerada** (`node scripts/sinal_caminho.mjs --gravar`; o 94 e o 96 pelo gerador deles): o
   `conferir_n8n.mjs` acusa o sinal com a lista velha (um nó novo antes do sinal sem rodar o `--gravar`). O sinal segue
   com o `onError: continueRegularOutput` e o `alwaysOutputData`; a lista ruim vale como vazia, sem quebrar o sinal.
 - Testes: `testes/banco/186_sucesso_pelo_caminho.sql` (o caminho de hora em hora que falha enquanto o de 10 minutos dá
-  certo nunca fecha; o subworkflow; o webhook com uma ação quebrada; a falha sem nó; o sinal antigo; a lista ruim), o
+  certo nunca fecha; o subworkflow; o webhook com uma ação quebrada; a falha sem nó; o sinal antigo; a lista ruim; o
+  "Parar com alerta" do 95 e o "Devolver o resultado", que fecham com 3 sucessos do workflow), o
   `185` e o `43` com a lista, e `testes/n8n/falhas.mjs` (a lista que a expressão monta, os dois gatilhos do 31, o 22, o
-  20 e o conferidor).
+  20, a lista "fora" e o conferidor).
 
 ## DEC-411 — No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege
 

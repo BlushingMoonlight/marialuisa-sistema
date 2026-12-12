@@ -3,9 +3,10 @@
 --   ganhava os sucessos do outro gatilho (e o subworkflow e o webhook de muitas ações, os dos outros caminhos). Agora a
 --   conta é da falha (ml.falhas.sucessos_seguidos e sucessos_execucoes); o nó já era guardado (ml.falhas.no, pelo 01).
 --   ml.marcar_sucesso(workflow, execução, nós): soma um sucesso, uma vez por execução, em cada falha aberta do workflow
---   cujo nó está na lista dos que rodaram (o JSON de um array de nomes, limpos como no 01); a falha sem nó conta pelo
---   workflow. A de dois argumentos (o sinal antigo, até a publicação trocar) só conta para a sem nó. A ml.registrar_falha
---   zera a conta da falha que se repetiu; a ml.vigiar_falhas_e_comandos fecha a falha com 3 dela. A chave rodou_bem de
+--   cujo nó está na lista dos que rodaram ({"rodaram","fora"} em JSON, limpos como no 01); a falha sem nó conta pelo
+--   workflow, e também a do nó fora de qualquer caminho até o sinal (o "Parar com alerta", o "Devolver o resultado"),
+--   que vem na lista fixa "fora". A de dois argumentos (o sinal antigo, até a publicação trocar) só conta para a sem
+--   nó. A ml.registrar_falha zera a conta da falha que se repetiu; a ml.vigiar_falhas_e_comandos fecha a falha com 3 dela. A chave rodou_bem de
 --   ml.estado_workflows deixa de ser usada (as linhas ficam).
 -- Quem usa: o 01 e o "Anotar que rodou bem" de todos os workflows (gerado pelo scripts/sinal_caminho.mjs).
 -- Pode rodar de novo: sim. ADD COLUMN IF NOT EXISTS e CREATE OR REPLACE.
@@ -31,13 +32,22 @@ AS $fn$
 DECLARE
   v_exec text := left(regexp_replace(COALESCE(p_execucao, ''), '[^A-Za-z0-9-]', '', 'g'), 40);
   v_nos  text[];
+  v_fora text[];
+  v_json jsonb;
 BEGIN
-  -- A lista vem do n8n como o JSON de um array de nomes; o que não for isso vale como lista vazia (só a falha sem nó).
+  -- A lista vem do n8n como {"rodaram": [...], "fora": [...]}: os nós do caminho que rodaram nesta execução e os nós fora
+  -- de qualquer caminho até o sinal (o "Parar com alerta", o "Devolver o resultado"), cuja falha conta pelo workflow
+  -- inteiro, como a sem nó. Um array sozinho vale como "rodaram"; o que não for isso vale como listas vazias.
   BEGIN
-    SELECT COALESCE(array_agg(left(x, 120)), '{}') INTO v_nos
-    FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(p_nos::jsonb) = 'array' THEN p_nos::jsonb ELSE '[]'::jsonb END) x;
+    v_json := p_nos::jsonb;
+    IF jsonb_typeof(v_json) = 'array' THEN v_json := jsonb_build_object('rodaram', v_json); END IF;
+    IF jsonb_typeof(v_json) <> 'object' THEN v_json := '{}'; END IF;
+    SELECT COALESCE(array_agg(left(x, 120)), '{}') INTO v_nos FROM jsonb_array_elements_text(
+      CASE WHEN jsonb_typeof(v_json -> 'rodaram') = 'array' THEN v_json -> 'rodaram' ELSE '[]'::jsonb END) x;
+    SELECT COALESCE(array_agg(left(x, 120)), '{}') INTO v_fora FROM jsonb_array_elements_text(
+      CASE WHEN jsonb_typeof(v_json -> 'fora') = 'array' THEN v_json -> 'fora' ELSE '[]'::jsonb END) x;
   EXCEPTION WHEN others THEN
-    v_nos := '{}';
+    v_nos := '{}'; v_fora := '{}';
   END;
   UPDATE ml.falhas fa SET
     sucessos_seguidos = least(fa.sucessos_seguidos + 1, 999),
@@ -46,12 +56,12 @@ BEGIN
   WHERE fa.resolvida_em IS NULL
     AND fa.workflow_nome ~ '^[0-9]{2} - '
     AND substring(fa.workflow_nome FROM 1 FOR 2)::smallint = p_workflow
-    AND (fa.no = '' OR fa.no = ANY (v_nos))
+    AND (fa.no = '' OR fa.no = ANY (v_nos) OR fa.no = ANY (v_fora))
     -- A mesma execução (entre as 3 últimas desta falha) não conta de novo: A, B, A soma 2.
     AND NOT (v_exec <> '' AND v_exec = ANY (string_to_array(fa.sucessos_execucoes, ',')));
 END
 $fn$;
-COMMENT ON FUNCTION ml.marcar_sucesso(smallint, text, text) IS 'O nó "Anotar que rodou bem" (DEC-405, DEC-412, trava 125): com o id da execução e os nós que rodaram nela, soma um sucesso seguido só na falha aberta do workflow cujo nó rodou (a sem nó, pelo workflow), uma vez por execução; 3 seguidos fecham.';
+COMMENT ON FUNCTION ml.marcar_sucesso(smallint, text, text) IS 'O nó "Anotar que rodou bem" (DEC-405, DEC-412, trava 125): com o id da execução e {"rodaram","fora"}, soma um sucesso seguido só na falha aberta do workflow cujo nó rodou (a sem nó e a de nó fora de qualquer caminho até o sinal, pelo workflow), uma vez por execução; 3 seguidos fecham.';
 REVOKE ALL ON FUNCTION ml.marcar_sucesso(smallint, text, text) FROM PUBLIC;
 
 -- O sinal antigo (sem os nós), enquanto a publicação não troca todos: só a falha sem nó, que não tem caminho.
@@ -60,7 +70,7 @@ RETURNS void
 LANGUAGE sql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT ml.marcar_sucesso(p_workflow, p_execucao, '[]');
+  SELECT ml.marcar_sucesso(p_workflow, p_execucao, '{}');
 $fn$;
 COMMENT ON FUNCTION ml.marcar_sucesso(smallint, text) IS 'O sinal antigo, sem os nós (DEC-412): conta só para a falha aberta sem nó; a de um caminho espera o sinal novo.';
 REVOKE ALL ON FUNCTION ml.marcar_sucesso(smallint, text) FROM PUBLIC;

@@ -4,7 +4,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/falhas.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { conferir as conferirSinal, antesDoSinal, ehGatilho } from '../../scripts/sinal_caminho.mjs';
+import { conferir as conferirSinal, antesDoSinal, ehGatilho, limpar } from '../../scripts/sinal_caminho.mjs';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => w.nodes.find(x => x.name === nome);
 const mk = o => ({ first: () => ({ json: o }) });
@@ -153,8 +153,11 @@ const listaDoSinal = (w, rodaram) => {
     return { isExecuted: rodaram.includes(n) };
   });
   assert.equal(id, 'exec-1');
-  return JSON.parse(nos);
+  const o = JSON.parse(nos);
+  assert.deepEqual(Object.keys(o), ['rodaram', 'fora']);
+  return o.rodaram;
 };
+const foraDoSinal = w => JSON.parse(new Function('$execution', '$', 'return ' + no(w, 'Anotar que rodou bem').parameters.options.queryReplacement.slice(3, -2))({ id: 'x' }, () => ({ isExecuted: false }))[1]).fora;
 caso('o sinal leva só os nós que rodaram nesta execução, limpos como o 01 limpa o nó da falha (DEC-412)', () => {
   // O 01 limpa o nó da falha com esta mesma regra: o nome da lista bate com o da falha.
   assert.match(no(w01, 'Montar a falha').parameters.jsCode, /replace\(\/\[\^\\p\{L\}\\p\{N\} \.:\(\)_-\]\/gu, ''\)/);
@@ -184,6 +187,23 @@ caso('o subworkflow (o 22) e o webhook (o 20): a lista é a dos nós que rodaram
     const metade = antes.filter((_, i) => i % 2 === 0);
     assert.deepEqual(listaDoSinal(w, metade), metade.map(x => x.replace(/[^\p{L}\p{N} .:()_-]/gu, '').trim()), nome);
   }
+});
+caso('os nós fora de qualquer caminho até o sinal vão na lista fixa "fora": a falha deles conta pelo workflow (DEC-412)', () => {
+  const w95 = ler('95 - API - Ficha do site da AVX'), w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)');
+  const alertas = w95.nodes.filter(n => /^Parar com alerta/.test(n.name)).map(n => limpar(n.name));
+  assert.ok(alertas.length >= 4, 'o 95 sem os "Parar com alerta"');
+  for (const a of alertas) assert.ok(foraDoSinal(w95).includes(a), a);
+  assert.ok(foraDoSinal(w17).includes(limpar('Parar: não saiu ao Jean')));
+  let devolver = 0;
+  for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) {
+    const w = JSON.parse(fs.readFileSync('n8n/' + f, 'utf8'));
+    if (!no(w, 'Anotar que rodou bem')) continue;
+    const fora = foraDoSinal(w), antes = antesDoSinal(w).map(limpar);
+    // Todo nó (menos as notas e o sinal) está num caminho até o sinal ou na lista "fora", nunca nos dois.
+    for (const n of w.nodes) if (n.type !== 'n8n-nodes-base.stickyNote' && n.name !== 'Anotar que rodou bem') assert.ok(antes.includes(limpar(n.name)) !== fora.includes(limpar(n.name)), w.name + ': ' + n.name);
+    if (no(w, 'Devolver o resultado')) { assert.ok(fora.includes('Devolver o resultado'), w.name); devolver++; }
+  }
+  assert.ok(devolver >= 20, 'poucos "Devolver o resultado": ' + devolver);
 });
 caso('o conferir_n8n.mjs recusa o sinal com a lista velha (DEC-412)', () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sinal-'));

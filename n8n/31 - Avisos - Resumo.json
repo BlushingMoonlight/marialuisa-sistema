@@ -527,7 +527,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(31::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify([\"De hora em hora\",\"Ver quem pediu resumo\",\"Tem alguma?\",\"Mandar o resumo\",\"De 10 em 10 minutos\",\"Ver os resumos do dia e da semana\",\"Tem resumo?\",\"É o da semana?\",\"Montar o pedido dos temas\",\"Tem frases para agrupar?\",\"Agrupar os temas (06)\",\"Juntar os temas\",\"Mandar o resumo do dia ou da semana\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120))) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De hora em hora\",\"Ver quem pediu resumo\",\"Tem alguma?\",\"Mandar o resumo\",\"De 10 em 10 minutos\",\"Ver os resumos do dia e da semana\",\"Tem resumo?\",\"É o da semana?\",\"Montar o pedido dos temas\",\"Tem frases para agrupar?\",\"Agrupar os temas (06)\",\"Juntar os temas\",\"Mandar o resumo do dia ou da semana\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "id": "98ee5280-6e8c-5f33-bfc0-0787c502060a",

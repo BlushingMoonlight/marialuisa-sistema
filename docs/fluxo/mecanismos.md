@@ -241,7 +241,9 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
    execução conta uma vez para cada falha, mesmo que passe pelo sinal por dois caminhos (os ids das 3 últimas ficam na
    falha). Quem falhou no meio nunca chega lá. Assim, o caminho diário que falha não ganha os sucessos do outro
    gatilho, a ação quebrada de um webhook não ganha os das outras ações, e o pedaço quebrado de um subworkflow não
-   ganha os dos outros chamados. A falha sem nó (o erro antes de qualquer nó) conta pelo workflow, como antes. Se o
+   ganha os dos outros chamados. A falha sem nó (o erro antes de qualquer nó) conta pelo workflow, como antes, e também
+   a de um nó fora de qualquer caminho até o sinal (o "Parar com alerta" do 95, o "Devolver o resultado" de depois do
+   sinal): o sinal leva a lista fixa deles ("fora"), gerada do desenho do workflow. Se o
    banco piscar no sinal, o workflow segue sem falha e com o mesmo resultado: só a conta perde aquele sucesso. Quem é
    chamado por outro workflow devolve, depois do sinal, o mesmo resultado de antes ("Devolver o resultado").
 3. **De hora em hora, o 01** (`ml.vigiar_falhas_e_comandos`), para cada falha aberta:
@@ -274,6 +276,7 @@ fora do padrão, fecham em silêncio, uma vez, no `sql/185`.
 | Dois gatilhos (o 31): o de hora em hora falha, o de 10 minutos roda bem o dia todo | Só a falha nova e o "continua"; nunca o "voltou" pelo outro gatilho; o "voltou" só depois de 3 rodadas boas do caminho de hora em hora |
 | O subworkflow (o 22): a mídia falha, os chamados só de texto rodam bem | O texto não fecha a falha da mídia; só 3 envios de mídia seguidos, sem a falha no meio |
 | O webhook de muitas ações (o 20): o áudio quebrado, o texto bom | As duas falhas abertas, cada uma com a conta dela: a do texto fecha, a do áudio fica aberta |
+| O "Parar com alerta" do 95 (um nó fora de qualquer caminho até o sinal) | A falha nova; o "voltou" depois de 3 sucessos seguidos do workflow, como a falha sem nó |
 
 **Por que não a API de execuções do n8n:** todos os workflows dela têm `saveDataSuccessExecution: none` (as execuções
 de sucesso não ficam guardadas, ADR 0009), então a API não mostra o sucesso; e não há credencial da API do n8n dentro

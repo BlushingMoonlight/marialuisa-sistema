@@ -4,7 +4,8 @@
 // ganha os sucessos do outro gatilho, nem a ação quebrada de um webhook os das outras ações, nem o pedaço quebrado de
 // um subworkflow os dos outros chamados.
 // A lista é a dos nós de onde se chega ao sinal (os que podem rodar antes dele), gerada daqui: na hora, só entram os que
-// rodaram ($('nó').isExecuted), limpos como o 01 limpa o nó da falha (as mesmas letras, até 120).
+// rodaram ($('nó').isExecuted), limpos como o 01 limpa o nó da falha (as mesmas letras, até 120). Vai junto a lista fixa
+// dos nós fora de qualquer caminho até o sinal: a falha num deles conta pelo workflow inteiro (foraDoCaminho).
 // Uso: node scripts/sinal_caminho.mjs --listar   (os workflows com mais de um gatilho ou mais de um caminho até o sinal)
 //      node scripts/sinal_caminho.mjs --gravar   (grava a consulta e a lista do sinal em todos os n8n/*.json)
 //      node scripts/sinal_caminho.mjs            (confere; sai com 1 se algum não bate; o conferir_n8n.mjs usa o mesmo)
@@ -37,10 +38,18 @@ export function caminhosAteOSinal(w) {
 export const consulta = num => '-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n'
   + '-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\n'
   + `SELECT ml.marcar_sucesso(${num}::smallint, $1, $2);`;
+// Os nós que não estão em nenhum caminho até o sinal (o "Parar com alerta", o "Devolver o resultado" de depois dele):
+// a falha num deles nunca teria o nó na lista dos que rodaram até o sinal, então conta pelo workflow inteiro, como a
+// falha sem nó. Vão já limpos, fixos (não dependem da execução).
+export function foraDoCaminho(w) {
+  const antes = new Set(antesDoSinal(w));
+  return (w.nodes || []).filter(n => n.type !== 'n8n-nodes-base.stickyNote' && n.name !== SINAL && !antes.has(n.name)).map(n => limpar(n.name));
+}
+// O $2 do sinal: {"rodaram": os nós do caminho que rodaram nesta execução, "fora": os fora de qualquer caminho}.
 export const parametros = w => {
   const nomes = antesDoSinal(w);
-  if (nomes.some(n => n.includes('}}'))) throw new Error(`${w.name}: nó com "}}" no nome`);
-  return `={{ [ $execution.id, JSON.stringify(${JSON.stringify(nomes)}.filter(n => $(n).isExecuted).map(n => n${LIMPAR})) ] }}`;
+  if (nomes.some(n => n.includes('}}')) || foraDoCaminho(w).some(n => n.includes('}}'))) throw new Error(`${w.name}: nó com "}}" no nome`);
+  return `={{ [ $execution.id, JSON.stringify({ rodaram: ${JSON.stringify(nomes)}.filter(n => $(n).isExecuted).map(n => n${LIMPAR}), fora: ${JSON.stringify(foraDoCaminho(w))} }) ] }}`;
 };
 
 // Põe a consulta e a lista no sinal do workflow (se ele tiver o sinal). Devolve true se mudou.

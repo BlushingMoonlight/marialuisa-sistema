@@ -187,7 +187,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(86::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify([\"A cada 30 minutos\",\"Ler as sondagens\",\"Separar as sondagens\",\"Buscar no Google Maps (07)\",\"Juntar o resultado\",\"Gravar a sondagem\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120))) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada 30 minutos\",\"Ler as sondagens\",\"Separar as sondagens\",\"Buscar no Google Maps (07)\",\"Juntar o resultado\",\"Gravar a sondagem\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "id": "11af7e9b-b34b-5e55-8ef3-3899c851a3ac",
