@@ -8,7 +8,10 @@ DEC-411); cada parte entra por PR, desligada, pela ordem da seção 6. **O passo
 esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187`; a conferência, os limites, o registro e o dicionário
 das visões, no `sql/188` (os parênteses equilibrados e o tipo próprio na conversa com o Jean, no `sql/189`); e a
 ferramenta "Consultar os dados" no 18 e no 17, com o workflow 56 (seção 3.6). O `geral.consulta_livre` segue
-desligado até o Jean ligar (seção 3.7). Para quem vai
+desligado até o Jean ligar (seção 3.7). **O passo 2 está em construção:** o catálogo das ordens saiu no git
+(`manuais/ordens.json`, travado, publicado no banco como o manual "ordens"), e o banco do grupo, do registro, do limite
+e do desfazer, no `sql/190`; a tradução no 17 vem no PR seguinte (seção 6). O `geral.ordens_diretas` nasce desligado e
+não construído, e até lá tudo continua como hoje. Para quem vai
 construir as duas partes e para o revisor.
 
 ## 1. O que muda e o que não muda
@@ -416,7 +419,14 @@ As travas 115 a 124 (em [travas.md](../travas.md)), a construir pela ordem da se
    (`geral.consulta_livre`).
 2. Antes deste passo, o orquestrador muda o ADR 0009 (o grupo direto, nas duas entradas, seção 2.3). Depois, o
    catálogo das ordens no git e a tradução no 17 (WhatsApp), com o grupo do "pode" igual ao de hoje (tudo com o
-   "pode") até o Jean ligar o grupo direto (`geral.ordens_diretas`, desligado).
+   "pode") até o Jean ligar o grupo direto (`geral.ordens_diretas`, desligado). O ADR 0009 mudou em 12/12/2026 (saas-standards#89).
+   **Saiu:** o catálogo (`manuais/ordens.json`, uma linha por ordem: o item, o que faz, os jeitos de pedir, o que
+   precisa, o grupo, o contrário e os canais; o touch point com as listas `direto_ao_ligar` e `pode_ao_desligar`) e o
+   banco (`sql/190`: a `ml.grupo_da_ordem`, a `ml.registrar_ordem_direta`, com o registro e o limite de 20 por hora,
+   e a `ml.desfazer_ultima_ordem`). **Falta:** a tradução no 17 (a IA recebe o catálogo e devolve o item, os campos e
+   as outras leituras; o item direto sai na hora pela `ml.registrar_ordem_direta`, com a frase de confirmação e o
+   jeito de desfazer; o "desfaz"; a pergunta com até 3 opções, trava 117) e a limpeza de todo dia chamar a
+   `ml.limpar_ordens_diretas`.
 3. A tradução no Projeto, com a aprovação a cada uso de sempre, e a entrada do que só protege em "sempre permitir"
    (DEC-411).
 
