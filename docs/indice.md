@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (388)
+## Decisões (389)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-413 | O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado | — |
 | DEC-412 | O sucesso conta só para a falha cujo nó rodou na execução, e não pelo número do workflow | sql/186; trava 125 |
 | DEC-411 | No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege | trava 104; trava 118 |
 | DEC-410 | Na consulta livre ambígua, ela pergunta só quando falta a marca ou o período | — |

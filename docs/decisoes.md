@@ -4,8 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-413**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-414**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-413 — O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado
+
+11/12/2026. Resposta do Jean à Q-150 (11/12/2026, 13h27). **Completa a DEC-397** (o texto que faltava) e **confirma o
+`pediu_link` da DEC-396**.
+
+- **O lembrete não tem texto fixo.** No check-in do 30º dia, só quando a clínica responde bem, a Maria entende o que
+  precisa dizer e escreve do jeito dela a cada vez, **a partir dos fatos** do `maria/conhecimento.md` da RXSync (a
+  resposta R-026, no `rxsync-sistema`): o mês grátis só depois de a indicada assinar e o pagamento ser confirmado, e
+  onde fica o link no painel (Conta › Indicar uma clínica). O texto "Que bom que está ajudando. Se conhecer outra
+  clínica que possa gostar, tem o link de indicação no painel: quem indica ganha 1 mês grátis quando a indicada assina e
+  o pagamento é confirmado" é só o **exemplo da ideia**, marcado como exemplo no conhecimento.
+- **Nada muda no limite:** o dinheiro continua só das regras gravadas no banco (trava 85); a Maria não promete o mês
+  antes do pagamento, não calcula valor nem prazo e não diz "garante". Sem texto fixo, não há trava nova.
+- **O `pediu_link` é "a Maria mandou o link oficial"**, confirmado pelo Jean: conta quando sai a mensagem dela com o
+  link oficial de contratar (a leitura da DEC-396, sem mudança).
+- **O `rxsync.indicacao` continua desligado** (e o programa, `indicacao_ligada`, também) até o "pode" do Jean; esta
+  decisão só fecha o desenho, não liga nada. A construção do touch point é um PR à parte.
+- A Q-150 passa para "Respondidas". A seção 3.14 do `docs/fluxo/negocios.md` diz o que ficou decidido.
+- Par: o conhecimento da RXSync (R-026) entra no `rxsync-sistema`, que dá o Merge primeiro.
 
 ## DEC-412 — O sucesso conta só para a falha cujo nó rodou na execução, e não pelo número do workflow
 

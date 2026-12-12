@@ -31,20 +31,6 @@ Hoje os dois fazem diferente, e nenhuma decisão escolhe um jeito para os dois:
 funcionar", e a que continua a cada 6 horas), e na Central da RXSync a falha aparece "resolvida" sozinha; o "lido"
 fica só como "já vi". A mudança é na RXSync (um PR lá); na Maria nada muda.
 
-### Q-150 — O texto do lembrete de indicação no check-in do 30º dia
-
-De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.14; DEC-397.
-
-O único papel da Maria nas indicações é um lembrete no check-in do 30º dia (DEC-397), mas o texto dele não existe no
-manual nem no conhecimento da RXSync (`maria/conhecimento.md` do `rxsync-sistema`), e a Maria não inventa. Falta o Jean
-dizer o texto (e o link de indicação que ele cita), que entra no conhecimento da RXSync por um PR de lá; só depois o
-`rxsync.indicacao` pode ser construído e ligado.
-
-**Sugestão:** um trecho curto no conhecimento da RXSync, usado só quando a clínica responde bem ao check-in, por
-exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel:
-quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
-RXSync, e sem dizer "garante" nem prometer resultado).
-
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -262,3 +248,4 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - **A abordagem a frio pelo WhatsApp** (consultadas em 02/12/2026; fontes de fornecedores, opinião): mensagem curta,
   com uma pergunta no fim, e a cadência em vez da mensagem única, na [SocialHub](https://www.socialhub.pro/blog/prospeccao-ativa-whatsapp-outbound-scripts-leads-frios-2026/)
   e na [Agendor](https://www.agendor.com.br/blog/prospecao-ativa-whatsapp/).
+- Q-150 → DEC-413 (o lembrete de indicação, em palavras dela, a partir dos fatos do conhecimento da RXSync)

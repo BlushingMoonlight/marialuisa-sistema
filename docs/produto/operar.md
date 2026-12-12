@@ -107,7 +107,7 @@ O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado
 | `rxsync.retomada` | a 2ª e a 3ª vez de quem parou no meio | ligado (DEC-283) | "liga rxsync.retomada" |
 | `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.whatsapp_caiu`, `rxsync.checkin` | acompanhamento das clínicas | ligados em 11/12 (DEC-266) | já ligados |
 | `rxsync.retencao`, `rxsync.cobranca` | quem quer cancelar ou parou; a cobrança atrasada | desligados (DEC-266) | "liga rxsync.retencao" |
-| `rxsync.indicacao` | lembrete de indicação no 30º dia | ainda a construir, não liga (Q-150) | não liga |
+| `rxsync.indicacao` | lembrete de indicação no 30º dia | a construir, com os fatos do conhecimento da RXSync (DEC-413); não liga | não liga |
 | `rxsync.lead` | devolve à Central da RXSync o que ela fez com cada lead | ligado em 11/12 (DEC-396) | já ligado |
 | `rxsync.prospeccao` | a frente do papel 4 | pelo "bora trabalhar" | "bora trabalhar" |
 | `rxsync.saida` | avisa a RXSync que a pessoa saiu | ligado em 06/12 (DEC-279) | já ligado |
