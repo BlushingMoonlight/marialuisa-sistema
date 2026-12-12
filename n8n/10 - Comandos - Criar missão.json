@@ -266,6 +266,17 @@
       }
     },
     {
+      "id": "832b49fb-af09-5ae2-9da3-23d746f6be7f",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1560,
+        400
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(10::smallint, $1, $2);",
@@ -273,28 +284,14 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Preparar o pedido\",\"Normalizar os números\",\"Calcular o HMAC\",\"Criar a missão\",\"Espera a aprovação?\",\"Avisar o Jean\",\"Receber do 17\",\"Enviar agora (22)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
-      "id": "832b49fb-af09-5ae2-9da3-23d746f6be7f",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        1560,
-        400
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar o Jean\", \"Enviar agora (22)\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      },
       "id": "3d1abcbf-7934-5bdb-899b-e59052938ad5",
       "name": "Devolver o resultado",
       "type": "n8n-nodes-base.code",
@@ -302,7 +299,10 @@
       "position": [
         1780,
         400
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar o Jean\", \"Enviar agora (22)\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      }
     }
   ],
   "connections": {

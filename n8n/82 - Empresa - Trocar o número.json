@@ -86,6 +86,7 @@
       "name": "Ver o número",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "alwaysOutputData": true,
       "position": [
         200,
         420
@@ -100,8 +101,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "0a0d962a-cc42-5cd2-83d9-0f7c2355955c",
@@ -129,16 +129,27 @@
       "name": "Montar a resposta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "alwaysOutputData": true,
       "position": [
         640,
         160
       ],
       "parameters": {
         "jsCode": "// O que volta ao Projeto: o resultado do banco e, na troca aberta, o passo a passo do Jean (DEC-307). O número antigo\n// ainda no ar: desconectar e escanear o QR do novo; já fora do ar: escanear direto. Ela confere pelo número conectado\n// (o 04, de 5 em 5 minutos), em até 30 minutos.\nconst r = $input.first().json.r || {};\nif (r.ok !== true) return [{ json: r }];\nconst passos = r.antigo_conectado === true\n  ? 'Desconecte o número antigo na instância de sempre e escaneie o QR do número novo na mesma instância. Eu confiro que o número conectado mudou, em até 30 minutos, e sigo com o mesmo histórico.'\n  : 'O número antigo já está fora. Escaneie o QR do número novo na instância de sempre. Eu confiro que o número conectado mudou, em até 30 minutos, e sigo com o mesmo histórico.';\nreturn [{ json: { ...r, espera_min: 30, passos } }];\n"
-      },
-      "alwaysOutputData": true
+      }
     },
     {
+      "id": "9c76e57b-80a7-5ba3-8d66-a518a16e3e6b",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        290
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(82::smallint, $1, $2);",
@@ -146,23 +157,12 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Preparar o pedido\",\"É para trocar?\",\"Ver o número\",\"Pedir a troca\",\"Montar a resposta\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
-      "id": "9c76e57b-80a7-5ba3-8d66-a518a16e3e6b",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        880,
-        290
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

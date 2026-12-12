@@ -360,6 +360,7 @@
       "name": "Responder (recebido)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
       "position": [
         2440,
         0
@@ -368,8 +369,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {}
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "fdae3892-b799-58e8-9572-bfc4b8b7775c",
@@ -436,6 +436,7 @@
       "name": "Responder (desligado)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
       "position": [
         2440,
         200
@@ -444,8 +445,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {}
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "b058ca69-a9df-569b-a596-7508ec177e11",
@@ -572,6 +572,7 @@
       "name": "Responder (robô)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
       "position": [
         1340,
         260
@@ -580,14 +581,14 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {}
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "faebe97f-9766-5e2c-a490-64e707ddc9e7",
       "name": "Recusar",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
       "position": [
         1340,
         400
@@ -598,8 +599,7 @@
         "options": {
           "responseCode": 400
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "6d26ee20-5a68-5afd-b7db-3687327a5396",
@@ -638,6 +638,7 @@
       "name": "Responder (só e-mail)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
       "position": [
         1560,
         680
@@ -646,14 +647,14 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true }) }}",
         "options": {}
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "c9277a3b-e194-5910-92d7-61f9beec99ab",
       "name": "Responder (limite)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
+      "alwaysOutputData": true,
       "position": [
         1340,
         540
@@ -664,10 +665,20 @@
         "options": {
           "responseCode": 429
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
+      "id": "4d554d52-6dfa-5567-86fe-0d6a31841725",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2900,
+        346
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(95::smallint, $1, $2);",
@@ -675,23 +686,12 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Webhook (ficha da AVX)\",\"Conferir a ficha\",\"Qual resposta?\",\"Normalizar o número\",\"Calcular o HMAC\",\"Gravar a ficha\",\"Como foi?\",\"Enviar e-mail ao Jean\",\"Responder (recebido)\",\"Enviar e-mail ao Jean (desligado)\",\"Responder (desligado)\",\"Responder (robô)\",\"Recusar\",\"Enviar e-mail ao Jean (muitas entradas)\",\"Responder (só e-mail)\",\"Responder (limite)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Responder (recebido sem e-mail)\",\"Parar com alerta (e-mail)\",\"Responder (desligado nada saiu)\",\"Parar com alerta (desligado)\",\"Enviar e-mail ao Jean (sem gravar)\",\"Responder (recebido sem gravar)\",\"Parar com alerta (gravar)\",\"Responder (nada saiu)\",\"Parar com alerta (gravar e e-mail)\"] }) ] }}"
         }
       },
-      "id": "4d554d52-6dfa-5567-86fe-0d6a31841725",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        2900,
-        346
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

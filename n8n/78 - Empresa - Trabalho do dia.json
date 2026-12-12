@@ -111,6 +111,7 @@
       "name": "Pesquisar leads (70)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
         880,
@@ -187,8 +188,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "b8f1165c-9e89-5b81-b230-f768084cf143",
@@ -229,6 +229,7 @@
       "name": "Abrir o lote do dia",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "alwaysOutputData": true,
       "position": [
         880,
         120
@@ -245,8 +246,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "7cb2ed11-a40b-5bc6-afa1-28c814c6843f",
@@ -309,6 +309,7 @@
       "name": "Avisar o Jean (30)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         660,
         300
@@ -364,10 +365,20 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
+      "id": "d26544ac-4fd3-57d8-a934-ea7484a13044",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1120,
+        110
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(78::smallint, $1, $2);",
@@ -375,23 +386,12 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De quinze em quinze minutos\",\"Ler as frentes do dia\",\"Separar as frentes\",\"Pesquisar?\",\"Pesquisar leads (70)\",\"O lote?\",\"Abrir o lote do dia\",\"Ler o relatório\",\"Tem relatório?\",\"Avisar o Jean (30)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
-      "id": "d26544ac-4fd3-57d8-a934-ea7484a13044",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        1120,
-        110
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

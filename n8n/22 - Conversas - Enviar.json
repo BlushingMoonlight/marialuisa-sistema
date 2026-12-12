@@ -1127,6 +1127,17 @@
       }
     },
     {
+      "id": "61ced584-e70e-57f3-bfba-8bc55e4aa9f6",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1980,
+        365
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(22::smallint, $1, $2);",
@@ -1134,28 +1145,14 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Pegar a fila\",\"Enviar?\",\"Mandar pelo WhatsApp (25)\",\"Marcar enviada\",\"Anotar a falha\",\"Retida na terceira?\",\"Avisar: falha no envio\",\"Retida?\",\"Avisar: mensagem retida\",\"Escrever de novo?\",\"Responder de novo (21)\",\"Enviar agora\",\"Uma de cada vez\",\"Conferir antes de mandar\",\"Pode mandar agora?\",\"Ler a resposta do envio\",\"Ver os envios presos\",\"Avisar: envio incerto\",\"Ver se fiquei fora\",\"Fiquei fora?\",\"Avisar: fiquei fora\",\"Ficou sem receber?\",\"Avisar: sem receber\",\"Ler o material\",\"É material?\",\"Mandar o material (25)\",\"Material tirado?\",\"Refazer os totais\",\"Saiu pelo WhatsApp?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
-      "id": "61ced584-e70e-57f3-bfba-8bc55e4aa9f6",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        1980,
-        365
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar: envio incerto\", \"Avisar: falha no envio\", \"Avisar: fiquei fora\", \"Avisar: mensagem retida\", \"Avisar: sem receber\", \"Refazer os totais\", \"Responder de novo (21)\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      },
       "id": "c7b1b9f5-1cb0-5892-83b5-b665576b7c57",
       "name": "Devolver o resultado",
       "type": "n8n-nodes-base.code",
@@ -1163,7 +1160,10 @@
       "position": [
         2200,
         365
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar: envio incerto\", \"Avisar: falha no envio\", \"Avisar: fiquei fora\", \"Avisar: mensagem retida\", \"Avisar: sem receber\", \"Refazer os totais\", \"Responder de novo (21)\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      }
     }
   ],
   "connections": {

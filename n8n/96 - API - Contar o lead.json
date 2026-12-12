@@ -1,4 +1,5 @@
 {
+  "id": "fFEjP6VjPyZAOVqc",
   "name": "96 - API - Contar o lead",
   "active": true,
   "nodes": [
@@ -76,6 +77,7 @@
       "name": "Contar à RXSync",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1280,
         200
@@ -103,19 +105,18 @@
           "id": "Q2sD8W1mz44MKY4O",
           "name": "Saída para o RXSync (x-ml-chave)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "7c555014-76ae-59e8-a1c6-7b4e93920d96",
       "name": "Gravar o resultado",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         1500,
         200
       ],
-      "executeOnce": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-396).\nSELECT ml.lead_resultado((x->>'id')::bigint, (x->>'codigo')::integer) AS estado FROM jsonb_array_elements($1::jsonb) x;",
@@ -135,11 +136,11 @@
       "name": "Conferir o resultado",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
+      "alwaysOutputData": true,
       "position": [
         1720,
         200
       ],
-      "alwaysOutputData": true,
       "parameters": {
         "jsCode": "// O erro e a desistência param com erro, e o 01 avisa (DEC-396): sem o código do lead.\nconst ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');\nconst antes = Number(($('Separar os leads').first() || { json: {} }).json.desistiu) || 0;\nfor (let k = 0; k < antes; k++) ruins.push('desistiu');\nif (ruins.length) throw new Error('O lead.atualizado para a RXSync não entregou ' + ruins.length + ' evento(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-396).');\nreturn [];"
       }
@@ -149,13 +150,13 @@
       "name": "Anotar que rodou bem",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1940,
         200
       ],
-      "executeOnce": true,
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(96::smallint, $1, $2);",

@@ -342,6 +342,7 @@
       "name": "Mandar por e-mail (falha do 30)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1100,
         480
@@ -363,8 +364,7 @@
           "id": "cqkv2PrS18jPBekK",
           "name": "Resend (aviso de reserva)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

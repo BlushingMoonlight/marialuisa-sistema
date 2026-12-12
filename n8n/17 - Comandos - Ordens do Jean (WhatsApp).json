@@ -3011,6 +3011,17 @@
       }
     },
     {
+      "id": "8e435304-b9b8-52bd-a1d8-22d00c65723a",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        4700,
+        400
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(17::smallint, $1, $2);",
@@ -3018,28 +3029,14 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber a ordem\",\"Ler a ordem\",\"Só responder?\",\"É o pode?\",\"Pela IA?\",\"Conferir o pode\",\"O pode valeu?\",\"Preparar a ordem confirmada\",\"O pode vai à IA?\",\"Explicar o pode\",\"Ler as instruções\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"Entender a ordem\",\"Esperar o pode?\",\"Guardar a ordem\",\"Pedir o pode\",\"Rodar já?\",\"Responder só?\",\"É o 10?\",\"Rodar o 10 (Criar missão)\",\"É o 11?\",\"Rodar o 11 (Aprovar lote)\",\"É o 12?\",\"Rodar o 12 (Pausar missão)\",\"É o 13?\",\"Rodar o 13 (Parar tudo)\",\"É o 15?\",\"Rodar o 15 (Mudar avisos)\",\"É o 16?\",\"Rodar o 16 (Números que ela não responde)\",\"Marcar o ponto\",\"Ver o resultado\",\"Contar ao Jean\",\"Mandar ao Jean (25)\",\"É o 14?\",\"Rodar o 14 (Pedir parecer)\",\"É o 19?\",\"Rodar o 19 (Mudar janela)\",\"Ler a conversa?\",\"Ler a conversa e o estado\",\"Montar a leitura\",\"Perguntar à IA (06), a leitura\",\"Escrever a leitura\",\"Ver o que saiu\",\"Tirar os sinais\",\"Buscar?\",\"Buscar (07)\",\"Guardar a busca\",\"Contar a busca\",\"Preparar a prospecção?\",\"Preparar a prospecção\",\"Montar a prospecção\",\"É o 50?\",\"Rodar o 50 (Lembrete)\",\"Pedaço de texto?\",\"Guardar o pedaço\",\"Esperar o silêncio\",\"Juntar os pedaços\",\"É o último pedaço?\",\"É o não?\",\"Recusar a ordem\",\"Contar a recusa\",\"Pesquisar?\",\"Pesquisar (08)\",\"Montar a pesquisa\",\"Perguntar à IA (06), a pesquisa\",\"Escrever a pesquisa\",\"É o 54?\",\"Rodar o 54 (Esquecer alguém)\",\"É o 60?\",\"Rodar o 60 (Atualizar o CRM)\",\"Anotar a mensagem ao Jean\",\"Ler o CRM?\",\"Ler o CRM\",\"Montar a leitura do CRM\",\"Guardar o material?\",\"Guardar o material\",\"Tirar o material?\",\"Pedir para tirar o material\",\"É o material?\",\"Tirar o material\",\"Contar o material\",\"Liberar o contato?\",\"Pedir para liberar o contato\",\"Contar a liberação\",\"É o 73?\",\"Rodar o 73 (Liberar contato)\",\"Mudar o touch point?\",\"Pedir para mudar o touch point\",\"Contar o pedido do touch point\",\"É o touch point?\",\"Mudar o touch point\",\"Contar o touch point\",\"Saiu ao Jean?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Parar: não saiu ao Jean\",\"Devolver o resultado\"] }) ] }}"
         }
       },
-      "id": "8e435304-b9b8-52bd-a1d8-22d00c65723a",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        4700,
-        400
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Anotar a mensagem ao Jean\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      },
       "id": "86b0e5a6-3fd2-5df9-97c2-9e01e6787be7",
       "name": "Devolver o resultado",
       "type": "n8n-nodes-base.code",
@@ -3047,7 +3044,10 @@
       "position": [
         4920,
         400
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Anotar a mensagem ao Jean\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      }
     }
   ],
   "connections": {
