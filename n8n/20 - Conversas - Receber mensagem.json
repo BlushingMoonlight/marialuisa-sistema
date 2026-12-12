@@ -1118,9 +1118,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(20::smallint, $1);",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(20::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber da Evolution\",\"Ler a mensagem\",\"Normalizar os números\",\"Calcular o HMAC\",\"Segue para as conversas?\",\"Sem o número?\",\"Avisar: sem o número\",\"Decidir\",\"Transcrever?\",\"Preparar o áudio\",\"Áudio sem o arquivo?\",\"Avisar: áudio sem o arquivo\",\"Transcrever o áudio\",\"Juntar o texto\",\"Normalizar os citados\",\"Calcular o HMAC do áudio\",\"Confirmar a saída?\",\"Mandar a confirmação (25)\",\"Chamar a IA?\",\"Responder (21)\",\"Avisar o Jean?\",\"Avisar o Jean\",\"É o Jean?\",\"Ordem do Jean (17)\",\"Casar pelo LID\",\"Casou com um contato?\",\"Seguir com o contato do LID\",\"Anotar o aviso do dia\",\"Avisar hoje?\",\"Somar o áudio no teto\",\"Mandada do aparelho?\",\"Anotar a mensagem do aparelho\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "id": "150faab3-f33f-587c-90b8-d939819ace27",

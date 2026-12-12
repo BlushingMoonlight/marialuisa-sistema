@@ -5,17 +5,18 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (387)
+## Decisões (388)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-412 | O sucesso conta só para a falha cujo nó rodou na execução, e não pelo número do workflow | sql/186; trava 125 |
 | DEC-411 | No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege | trava 104; trava 118 |
 | DEC-410 | Na consulta livre ambígua, ela pergunta só quando falta a marca ou o período | — |
 | DEC-409 | Os limites da consulta livre | trava 120, 121 |
 | DEC-408 | A consulta livre mostra o nome da pessoa | trava 124; trava 122 |
 | DEC-407 | O desfazer volta a última ordem direta, com o grupo do item contrário | trava 116 |
 | DEC-406 | O que pede o "pode" quando a Maria só conversa | trava 116 |
-| DEC-405 | A falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio | — |
+| DEC-405 | A falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio (mudou em parte: DEC-412) | — |
 | DEC-404 | A Maria só conversa e a consulta livre aos dados dela: o fluxo | — |
 | DEC-403 | O Toada sai da Maria | — |
 | DEC-402 | A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu | — |
@@ -525,4 +526,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ, nome de empresa nem o esquecido e o apagado; o nome da pessoa (…) | banco, Git |
 | 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco segura (…) | n8n |
 | 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e (…) | n8n, Projeto |
-| 125 | A falha de um workflow só se resolve com 3 sucessos seguidos do mesmo workflow depois da última falha, sem falha no meio, nunca pelo silêncio: o "voltou a (…) | banco, n8n, Git |
+| 125 | A falha de um workflow só se resolve com 3 sucessos seguidos do caminho dela depois da última vez que ela se repetiu, nunca pelo silêncio: o "voltou a (…) | banco, n8n, Git |

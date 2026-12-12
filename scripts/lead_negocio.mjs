@@ -7,7 +7,7 @@
 // 94): fica de fora a ordem das chaves, a ordem dos nós e o "id" do workflow.
 // Uso: node scripts/lead_negocio.mjs --gravar    (grava ou apaga o n8n/96; o que já bate fica como está)
 //      node scripts/lead_negocio.mjs --conferir  (o n8n/96 bate com a lista; roda na Action "Conferir n8n e SQL")
-import fs from 'node:fs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url';
+import fs from 'node:fs'; import { aplicar as aplicarSinal } from './sinal_caminho.mjs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url';
 import { conferirDestino, destinos, bate, texto } from './saida_negocio.mjs';
 
 export const NOME = '96 - API - Contar o lead';
@@ -115,12 +115,15 @@ export function montar(d) {
     'Gravar o resultado': { main: [[{ node: 'Conferir o resultado', type: 'main', index: 0 }]] },
     'Conferir o resultado': { main: [[{ node: SINAL, type: 'main', index: 0 }]] },
   };
-  return {
+  const w = {
     name: NOME, active: true, nodes: nos, connections: conexoes,
     settings: { saveManualExecutions: false, saveDataErrorExecution: 'none', saveDataSuccessExecution: 'none',
       errorWorkflow: 'nome:01 - Sistema - Falhas', timezone: 'America/Sao_Paulo', executionOrder: 'v1',
       callerPolicy: 'workflowsFromSameOwner', availableInMCP: false },
   };
+  // O sinal leva os nós de antes dele (DEC-412, trava 125), pelo mesmo gerador dos outros workflows.
+  aplicarSinal(w);
+  return w;
 }
 
 function principal() {

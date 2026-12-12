@@ -167,7 +167,7 @@ caso('o conteúdo, não o texto: o 94 da cópia diária e o do --gravar batem; o
 caso('o --conferir e o --gravar com o 94 da cópia diária: confere, e o --gravar não mexe no que já bate', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'saida94g-'));
   for (const d of ['scripts', 'n8n']) fs.mkdirSync(path.join(dir, d));
-  for (const f of ['saida_negocio.mjs', 'saida_destinos.json', 'hosts_permitidos.json', 'credenciais.json']) fs.copyFileSync(path.join('scripts', f), path.join(dir, 'scripts', f));
+  for (const f of ['saida_negocio.mjs', 'sinal_caminho.mjs', 'saida_destinos.json', 'hosts_permitidos.json', 'credenciais.json']) fs.copyFileSync(path.join('scripts', f), path.join(dir, 'scripts', f));
   const w = montar(destinos());
   const doBackup = { id: 'IdDoN8nInventado', ...w, nodes: [...w.nodes].reverse() };
   const arq = path.join(dir, ARQUIVO);

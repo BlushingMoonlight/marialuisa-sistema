@@ -755,9 +755,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O sinal de sucesso (DEC-405, trava 125): a rodada chegou ao fim sem erro. Conta uma vez por execução (o id dela),\n-- e só 3 seguidos, sem falha no meio, fecham a falha aberta deste workflow com o \"voltou a funcionar\".\nSELECT ml.marcar_sucesso(83::smallint, $1);",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(83::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De hora em hora\",\"Ler as análises no Batch\",\"Separar as análises\",\"Consultar o lote\",\"Ver os que terminaram\",\"Ler o resultado\",\"Ler a análise\",\"Fechar a análise do Batch\",\"Fazer a rodada\",\"Montar o pedido\",\"Pelo Batch?\",\"Anotar o pedido (Batch)\",\"Anotou (Batch)?\",\"Mandar o pedido ao Batch\",\"Anotar o lote\",\"Pelo 06?\",\"Anotar o pedido (06)\",\"Anotou (06)?\",\"Perguntar à Analista (06)\",\"Gravar a análise\",\"Ler as análises a avisar\",\"Alguma análise?\",\"Avisar o Jean (30)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "id": "81aad68e-ab8a-5c44-9090-0ff52910f408",

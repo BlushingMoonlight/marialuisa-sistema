@@ -15,7 +15,7 @@
 // Uso: node scripts/saida_negocio.mjs --gravar   (grava ou apaga o n8n/94; o que já bate fica como está, e o "id" da
 //                                                  cópia é mantido)
 //      node scripts/saida_negocio.mjs --conferir (o n8n/94 bate com a lista; roda na Action "Conferir n8n e SQL")
-import fs from 'node:fs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url';
+import fs from 'node:fs'; import { aplicar as aplicarSinal } from './sinal_caminho.mjs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url';
 
 export const NOME = '94 - API - Avisar a saída';
 export const ARQUIVO = `n8n/${NOME}.json`;
@@ -135,12 +135,15 @@ export function montar(destinos) {
     conexoes[conferir] = { main: [[{ node: SINAL, type: 'main', index: 0 }]] };
   });
   nos.push(noSinal(94, idDe(SINAL), [1940, 200]));
-  return {
+  const w = {
     name: NOME, active: true, nodes: nos, connections: conexoes,
     settings: { saveManualExecutions: false, saveDataErrorExecution: 'none', saveDataSuccessExecution: 'none',
       errorWorkflow: 'nome:01 - Sistema - Falhas', timezone: 'America/Sao_Paulo', executionOrder: 'v1',
       callerPolicy: 'workflowsFromSameOwner', availableInMCP: false },
   };
+  // O sinal leva os nós de antes dele (DEC-412, trava 125), pelo mesmo gerador dos outros workflows.
+  aplicarSinal(w);
+  return w;
 }
 
 export const texto = w => JSON.stringify(w, null, 2) + '\n';
