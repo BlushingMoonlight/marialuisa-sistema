@@ -4,8 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-413**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-415**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-414 — Um jeito só de dar uma falha como resolvida, na Maria e na RXSync
+
+12/12/2026. Resposta do Jean à Q-151 (a sugestão: o jeito da Maria para os dois), passada pelo orquestrador. **Nada
+muda na Maria.** O jeito da Maria é o que está valendo hoje, e a RXSync já o segue.
+
+- **O jeito da Maria, hoje:** a falha abre e avisa uma vez; a que continua avisa de novo a cada 6 horas, só enquanto se
+  repete (DEC-162); e ela só se resolve, com o e-mail "Voltou a funcionar", quando o mesmo workflow roda bem de novo,
+  com 3 sucessos seguidos pelo caminho da falha, nunca pelo silêncio (DEC-405 e DEC-412). O registro técnico fecha na
+  volta ou em 7 dias sem repetir (DEC-309).
+- **A RXSync já segue:** a `DEC-346` do rxsync-sistema (11/12/2026, `sql/189`) trouxe o aviso uma vez, o "continua" a cada 6 horas e o
+  "Voltou a funcionar" para a RXSync, e a `DEC-349` de lá (`sql/192`, 11/12/2026) trocou o "resolvida pelas 6 horas sem
+  repetir" pelos 3 sucessos seguidos, igual à DEC-405 daqui. Em Central › Avisos, no assunto Falhas, a falha aparece
+  "Aberta" ou "Voltou a funcionar", e o "lido" ficou só como "Já vi". O texto da Q-151 ("na RXSync não existe
+  resolvida") era de antes disso.
+- **O que fica:** a regra é uma só para os dois, a das DEC-405 e DEC-412 daqui e da `DEC-349` de lá; quem mudar uma muda a
+  outra no mesmo par de PRs. Fechar pelo silêncio de 6 horas, em qualquer dos dois, não volta (o diário que falha todo
+  dia receberia um "voltou" falso toda manhã).
+- **Na RXSync, nenhum PR:** o trabalho já está na `main` de lá.
 
 ## DEC-412 — O sucesso conta só para a falha cujo nó rodou na execução, e não pelo número do workflow
 
