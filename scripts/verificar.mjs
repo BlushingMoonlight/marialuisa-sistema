@@ -452,16 +452,19 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
 }
 
 // ---------- 13. As colunas da consulta livre (DEC-404, DEC-408, trava 122) ----------
-// Cada visão do esquema consulta nos sql/ (a última definição de cada uma) traz exatamente as colunas da lista de
-// scripts/consulta_colunas.json, na mesma ordem, e nenhuma lista cita uma coluna proibida (texto de terceiro, telefone,
-// HMAC, e-mail, CNPJ, identificador externo). A lista é travada: coluna nova só por PR travado.
+// Cada visão do esquema consulta nos sql/ (a última definição de cada uma, com ou sem OR REPLACE) traz exatamente as
+// colunas da lista de scripts/consulta_colunas.json, na mesma ordem, e nenhuma lista cita uma coluna proibida (texto de
+// terceiro, telefone, HMAC, e-mail, CNPJ, identificador externo). A expressão de cada coluna também é conferida: nenhuma
+// cita numero, hmac, texto nem uma coluna proibida em ponto nenhum (um "THEN k.numero END AS ddd" é recusado), menos a
+// expressão exata que a lista libera em "expressoes_permitidas" (o DDD). A lista é travada: coluna nova só por PR travado.
 {
   const lista = 'scripts/consulta_colunas.json';
   let cfg = null;
   if (fs.existsSync(path.join(RAIZ, lista))) {
     try { cfg = JSON.parse(ler(lista)); } catch (e) { erro(lista, 'não é um JSON válido'); }
   }
-  // As colunas de um SELECT: o nome depois do último AS, ou o último nome da expressão, até o FROM de fora.
+  // As colunas de um SELECT, com a expressão de cada uma: o nome depois do último AS, ou o último nome da expressão, até
+  // o FROM de fora.
   const colunasDoSelect = (corpo) => {
     const sel = corpo.replace(/--[^\n]*/g, '').replace(/^\s*SELECT\s+/i, '');
     const partes = []; let prof = 0, atual = '', fim = false;
@@ -477,16 +480,19 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
     partes.push(atual);
     return partes.map((x) => {
       const t = x.trim();
-      const as = t.match(/\bAS\s+([a-z_][a-z0-9_]*)\s*$/i);
-      if (as) return as[1].toLowerCase();
+      const as = t.match(/^([\s\S]*?)\s+AS\s+([a-z_][a-z0-9_]*)\s*$/i);
+      if (as) return { nome: as[2].toLowerCase(), expr: as[1] };
       const nome = t.match(/([a-z_][a-z0-9_]*)\s*$/i);
-      return nome ? nome[1].toLowerCase() : t;
+      return { nome: nome ? nome[1].toLowerCase() : t, expr: t };
     });
   };
+  const normalizar = (e) => e.replace(/\s+/g, ' ').trim().toLowerCase();
+  // Os nomes que a expressão cita, fora do que está entre aspas simples.
+  const nomesDaExpressao = (e) => (e.replace(/'[^']*'/g, ' ').match(/[a-z_][a-z0-9_]*/gi) || []).map((n) => n.toLowerCase());
   const visoes = new Map();
   for (const f of fs.readdirSync(path.join(RAIZ, 'sql')).filter((n) => /^[0-9]{3}_[a-z0-9_]+\.sql$/.test(n)).sort()) {
     const t = ler(`sql/${f}`);
-    for (const m of t.matchAll(/CREATE\s+OR\s+REPLACE\s+VIEW\s+consulta\.([a-z_][a-z0-9_]*)[^;]*?\bAS\s+(SELECT\b[\s\S]*?);/gi)) {
+    for (const m of t.matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?(?:(?:TEMP|TEMPORARY)\s+)?(?:RECURSIVE\s+)?VIEW\s+consulta\.([a-z_][a-z0-9_]*)[^;]*?\bAS\s+(SELECT\b[\s\S]*?);/gi)) {
       visoes.set(m[1].toLowerCase(), { arq: `sql/${f}`, colunas: colunasDoSelect(m[2]) });
     }
     if (/CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|FUNCTION|MATERIALIZED\s+VIEW|SEQUENCE)\s+(?:IF\s+NOT\s+EXISTS\s+)?consulta\./i.test(t)) {
@@ -500,11 +506,20 @@ const PAPEIS = ['diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 
       for (const c of cols) if (proibidas.has(c)) erro(lista, `a visão consulta.${v} lista a coluna proibida "${c}" (trava 122)`);
       if (!visoes.has(v)) erro(lista, `a visão consulta.${v} não existe nos sql/`);
     }
+    const liberadas = cfg.expressoes_permitidas || {};
     for (const [v, { arq, colunas }] of visoes) {
       const permitidas = (cfg.visoes || {})[v];
       if (!permitidas) { erro(arq, `a visão consulta.${v} não está em ${lista} (trava 122)`); continue; }
-      if (colunas.join(',') !== permitidas.join(',')) {
-        erro(arq, `as colunas de consulta.${v} (${colunas.join(', ')}) não batem com ${lista} (${permitidas.join(', ')}) (trava 122)`);
+      const nomes = colunas.map((c) => c.nome);
+      if (nomes.join(',') !== permitidas.join(',')) {
+        erro(arq, `as colunas de consulta.${v} (${nomes.join(', ')}) não batem com ${lista} (${permitidas.join(', ')}) (trava 122)`);
+      }
+      for (const { nome, expr } of colunas) {
+        const ruins = nomesDaExpressao(expr).filter((n) => /numero|hmac|texto/.test(n) || proibidas.has(n));
+        if (!ruins.length) continue;
+        const livre = liberadas[`${v}.${nome}`];
+        if (livre && normalizar(livre) === normalizar(expr)) continue;
+        erro(arq, `a coluna ${nome} de consulta.${v} usa ${[...new Set(ruins)].join(', ')} na expressão (trava 122)`);
       }
     }
   }

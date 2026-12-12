@@ -138,8 +138,12 @@ VALUES ('geral.consulta_livre', NULL, 'a consulta livre do Jean aos dados dela, 
 ON CONFLICT (nome) DO NOTHING;
 
 -- O ml_consulta, se existir: entra no banco e lê só as visões do consulta. Nada no ml nem no public (trava 120). O tempo
--- de 5 segundos, a espera de 1 segundo, a transação só de leitura e a conexão única são do próprio usuário, no passo
--- feito à mão (o ml_n8n não muda outro usuário), e a ferramenta repete o tempo com SET LOCAL.
+-- de 5 segundos, a espera de 1 segundo, a transação só de leitura e a conexão única vêm do passo feito à mão (o ml_n8n
+-- não muda outro usuário). Limite conhecido: o tempo, a espera e o só leitura do usuário são só padrões, que ele mesmo
+-- desfaz (set_config, ALTER ROLE dele mesmo); e o lo_from_bytea e o pg_advisory_lock de sessão funcionam para ele. Por
+-- isso, o PR da ferramenta abre cada consulta com BEGIN READ ONLY e SET LOCAL do tempo, a lista de funções da trava 123
+-- recusa set_config, lo_* e pg_advisory*, e o passo à mão tira do PUBLIC essas funções de sessão (docs/fluxo/conversa.md,
+-- seções 3.4 e 3.7).
 DO $g$
 DECLARE v text;
 BEGIN

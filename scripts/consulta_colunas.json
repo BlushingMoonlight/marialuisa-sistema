@@ -1,6 +1,9 @@
 {
-  "descricao": "As colunas permitidas nas visões do esquema consulta, a consulta livre do Jean (DEC-404, DEC-408; trava 122; docs/fluxo/conversa.md, seção 3.2). O verificar.mjs confere que cada visão do consulta nos sql/ traz exatamente estas colunas, nesta ordem, e que nenhuma é das proibidas. Coluna nova só por PR travado (este arquivo está em scripts/travados.json).",
+  "descricao": "As colunas permitidas nas visões do esquema consulta, a consulta livre do Jean (DEC-404, DEC-408; trava 122; docs/fluxo/conversa.md, seção 3.2). O verificar.mjs confere que cada visão do consulta nos sql/ traz exatamente estas colunas, nesta ordem, e que nenhuma é das proibidas; e que a expressão de cada coluna não cita numero, hmac, texto nem uma proibida, menos a expressão exata de \"expressoes_permitidas\" (o DDD, que tira só 2 dígitos do número). Coluna nova só por PR travado (este arquivo está em scripts/travados.json).",
   "proibidas": ["texto", "numero", "numero_hmac", "lid_hmac", "email", "cnpj", "raiz", "place_id", "ref_externa", "evolution_id", "notas", "nota", "proximo_passo", "objetivo", "dados", "site", "codigo", "empresa_site", "origem_detalhe", "motivo"],
+  "expressoes_permitidas": {
+    "contatos.ddd": "CASE WHEN k.tipo <> 'grupo' AND k.numero ~ '^55[0-9]{10,11}$' THEN substr(k.numero, 3, 2) END"
+  },
   "visoes": {
     "contatos": ["id", "nome", "marca", "papel", "tipo", "origem", "estado", "missao", "ddd", "criado_em", "respondeu", "ultima_resposta_em", "saiu", "so_robo"],
     "mensagens": ["id", "contato", "marca", "direcao", "tipo", "estado", "criada_em", "enviada_em", "iniciativa", "e_retorno"],

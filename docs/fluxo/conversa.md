@@ -235,14 +235,27 @@ apagado** (DEC-142): para a consulta, ele não existe.
 
 | Limite | Valor (DEC-409) | Onde vive |
 | --- | --- | --- |
-| Tempo de cada consulta | 5 segundos | o usuário `ml_consulta` no banco (`statement_timeout`) |
-| Espera por trava de tabela | 1 segundo | o usuário (`lock_timeout`) |
-| Só leitura | sempre | a permissão (só `SELECT` nas visões) e a transação só de leitura |
+| Tempo de cada consulta | 5 segundos | o `SET LOCAL statement_timeout` que o n8n abre em cada consulta; o do usuário `ml_consulta` é só o padrão (limite conhecido, abaixo) |
+| Espera por trava de tabela | 1 segundo | o `SET LOCAL lock_timeout` de cada consulta; o do usuário é só o padrão |
+| Só leitura | sempre | a permissão (só `SELECT` nas visões) e o `BEGIN READ ONLY` de cada consulta; o padrão só de leitura do usuário não segura sozinho |
 | Linhas devolvidas | até 200 | o n8n envolve a consulta num limite e diz quando cortou |
 | Tamanho do resultado | até 64 KB | o n8n corta e diz que cortou |
-| Ao mesmo tempo | 1 consulta por vez | o usuário (limite de conexões) |
+| Ao mesmo tempo | 1 consulta por vez | o usuário (limite de conexões, que ele mesmo não muda) |
 | Por hora | 30 consultas | o n8n, pelo registro |
 | Tentativas | 2 por pergunta | o n8n |
+
+**Limites conhecidos do que vive no usuário.** O `statement_timeout`, o `lock_timeout` e o
+`default_transaction_read_only` do `ml_consulta` são só os padrões da conexão: o próprio usuário os desfaz, com um
+`set_config` na sessão ou um `ALTER ROLE` dele mesmo numa transação que ele abre para gravar. O `lo_from_bytea` (e os
+outros `lo_*`, que criam objeto grande) e o `pg_advisory_lock` de sessão (o que segura a trava até a conexão fechar)
+também funcionam para ele, porque o Postgres os dá a todos (`PUBLIC`). O limite de conexões e a falta de permissão para
+gravar, criar e ler o `ml` ele não muda. Por isso, o que segura de verdade fica fora do usuário:
+
+- **No PR da ferramenta:** cada consulta abre com `BEGIN READ ONLY` e `SET LOCAL` do tempo e da espera, e a lista de
+  funções da trava 123 recusa `set_config`, os `lo_*` e os `pg_advisory*`.
+- **No passo à mão (3.7):** tirar do `PUBLIC`, no banco `ml`, o `EXECUTE` do `pg_advisory_lock` e do
+  `pg_advisory_lock_shared` de sessão (e dos `pg_try_` deles) e do `lo_create`, do `lo_creat` e do `lo_from_bytea`. O
+  `ml` só usa as versões `_xact`, que soltam a trava no fim da transação.
 
 ### 3.5 Mensagens do Jean
 
@@ -252,7 +265,8 @@ respondia precisava de um PR.
 ### 3.6 O que já saiu (o passo 1, em parte)
 
 - **As visões** (`sql/187`): as 11 da seção 3.2, com as colunas exatas da lista `scripts/consulta_colunas.json`
-  (travada; o `verificar.mjs` confere que cada visão traz só elas e nenhuma proibida, trava 122). Toda visão é
+  (travada; o `verificar.mjs` confere que cada visão traz só elas, nenhuma proibida, e que nenhuma expressão cita
+  o número, um HMAC ou um texto, menos a do DDD, liberada na lista; trava 122). Toda visão é
   `security_barrier` e deixa de fora o contato esquecido, o apagado e o do número que está nos esquecidos. Onde o banco
   não guarda a coluna pronta, a visão calcula: em `consulta.contatos`, o `criado_em` é a origem registrada (ou a primeira
   mensagem), o `respondeu` é a entrada depois da primeira saída dela e o `ddd` sai do número brasileiro; em
@@ -262,9 +276,10 @@ respondia precisava de um PR.
   existir; nada no `ml` nem no `public` (trava 120). Os testes `187_consulta_livre.sql` (como o `ml_n8n`) e
   `187_consulta_ml_consulta.sql` (como o `ml_consulta`) tentam gravar, ler tabela do `ml`, criar tabela e passar do tempo.
 - **O touch point** `geral.consulta_livre`: desligado e ainda não construído (trava 87), até a ferramenta sair.
-- **Falta, no próximo PR:** a ferramenta "Consultar os dados" no 18 e no 17 (a conferência da trava 123, o `SET LOCAL`
-  do tempo, os limites da trava 121, o registro de 30 dias e o dicionário das visões para a IA) e a credencial do n8n
-  pelo `ml_consulta`.
+- **Falta, no próximo PR:** a ferramenta "Consultar os dados" no 18 e no 17 (a conferência da trava 123, com
+  `set_config`, `lo_*` e `pg_advisory*` fora da lista de funções; cada consulta com `BEGIN READ ONLY` e o `SET LOCAL`
+  do tempo e da espera; os limites da trava 121, o registro de 30 dias e o dicionário das visões para a IA), a
+  credencial do n8n pelo `ml_consulta` e as permissões dele em produção (o `sql/187` só as dá se o usuário já existir).
 
 ### 3.7 Como ligar
 
@@ -281,9 +296,22 @@ senha passa pelo chat nem pelo repositório.
    \password ml_consulta
    ```
 
+2. **Tirar do `PUBLIC` as funções de sessão** que o usuário conseguiria usar (os limites conhecidos, na seção 3.4), no
+   mesmo terminal, conectado ao banco `ml`:
+
+   ```sql
+   REVOKE EXECUTE ON FUNCTION pg_advisory_lock(bigint), pg_advisory_lock(integer, integer),
+     pg_advisory_lock_shared(bigint), pg_advisory_lock_shared(integer, integer),
+     pg_try_advisory_lock(bigint), pg_try_advisory_lock(integer, integer),
+     pg_try_advisory_lock_shared(bigint), pg_try_advisory_lock_shared(integer, integer),
+     lo_create(oid), lo_creat(integer), lo_from_bytea(oid, bytea) FROM PUBLIC;
+   ```
+
+   O `ml` só usa as versões `_xact`, que continuam liberadas.
+
    A senha nova vai só para o gerenciador de senhas. O `CONNECT` e o `SELECT` vêm do `sql/187`, que só os dá se o usuário já
-   existir; como arquivo aplicado não roda de novo, o PR da ferramenta repete as permissões.
-2. **A credencial do n8n** com essa senha e a ligação vêm no PR da ferramenta.
+   existir; como arquivo aplicado não roda de novo, as permissões entram em produção com o PR da ferramenta.
+3. **A credencial do n8n** com essa senha e a ligação vêm no PR da ferramenta.
 
 ## 4. A pesquisa: os padrões que já existem
 

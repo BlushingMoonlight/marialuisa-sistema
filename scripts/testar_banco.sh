@@ -41,6 +41,12 @@ CREATE SCHEMA ml AUTHORIZATION ml_n8n;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 ALTER ROLE ml_n8n IN DATABASE ml SET search_path = ml, public;
 ALTER DEFAULT PRIVILEGES FOR ROLE ml_n8n REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+-- O passo 2 do "Como ligar" da consulta livre (docs/fluxo/conversa.md, seção 3.7): as funções de sessão fora do PUBLIC.
+REVOKE EXECUTE ON FUNCTION pg_advisory_lock(bigint), pg_advisory_lock(integer, integer),
+  pg_advisory_lock_shared(bigint), pg_advisory_lock_shared(integer, integer),
+  pg_try_advisory_lock(bigint), pg_try_advisory_lock(integer, integer),
+  pg_try_advisory_lock_shared(bigint), pg_try_advisory_lock_shared(integer, integer),
+  lo_create(oid), lo_creat(integer), lo_from_bytea(oid, bytea) FROM PUBLIC;
 SQL
 
 COMO_N8N=(env PGPASSWORD="$SENHA_TESTE" psql -v ON_ERROR_STOP=1 -q -X -U ml_n8n -d ml)
