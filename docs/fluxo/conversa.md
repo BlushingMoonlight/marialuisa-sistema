@@ -353,7 +353,8 @@ senha passa pelo chat nem pelo repositório.
      lo_create(oid), lo_creat(integer), lo_from_bytea(oid, bytea) FROM PUBLIC;
    ```
 
-   O `ml` só usa as versões `_xact`, que continuam liberadas.
+   O `ml` só usa as versões `_xact`, que continuam liberadas. Feito: o Jean rodou este passo em 12/12/2026, às 14h44,
+   junto com a criação do `ml_consulta`.
 
    A senha nova vai só para o gerenciador de senhas. O `CONNECT` e o `SELECT` vêm do `sql/187` e, de novo, do `sql/188`,
    que só os dão se o usuário já existir. Feito: o Jean criou o `ml_consulta` antes do Merge do `sql/188`, e as
