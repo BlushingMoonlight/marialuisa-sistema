@@ -5,8 +5,8 @@ conversa** (o Jean fala do jeito dele, e ela entende qual touch point ou comando
 livre** (o Jean pergunta qualquer coisa sobre os dados dela, e ela responde em português). É o passo 1 do método: o
 fluxo antes do manual e do código. **O Jean aprovou este fluxo em 11/12/2026** e respondeu as questões dele (DEC-406 a
 DEC-411); cada parte entra por PR, desligada, pela ordem da seção 6. **O passo 1 está em parte construído:** as visões
-do esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187` (seção 3.6); a ferramenta "Consultar os dados" do
-18 e do 17 vem no PR seguinte. Para quem vai
+do esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187`, e a conferência, os limites, o registro e o
+dicionário das visões, no `sql/188` (seção 3.6); a ferramenta "Consultar os dados" do 18 e do 17 vem no PR seguinte. Para quem vai
 construir as duas partes e para o revisor.
 
 ## 1. O que muda e o que não muda
@@ -251,8 +251,9 @@ outros `lo_*`, que criam objeto grande) e o `pg_advisory_lock` de sessão (o que
 também funcionam para ele, porque o Postgres os dá a todos (`PUBLIC`). O limite de conexões e a falta de permissão para
 gravar, criar e ler o `ml` ele não muda. Por isso, o que segura de verdade fica fora do usuário:
 
-- **No PR da ferramenta:** cada consulta abre com `BEGIN READ ONLY` e `SET LOCAL` do tempo e da espera, e a lista de
-  funções da trava 123 recusa `set_config`, os `lo_*` e os `pg_advisory*`.
+- **Na conferência (`sql/188`) e no PR da ferramenta:** a lista de funções da trava 123 recusa o `set_config`, os
+  `lo_*` e os `pg_*` (já no `sql/188`), e cada consulta abre com `BEGIN READ ONLY` e `SET LOCAL` do tempo e da espera
+  (no PR da ferramenta).
 - **No passo à mão (3.7):** tirar do `PUBLIC`, no banco `ml`, o `EXECUTE` do `pg_advisory_lock` e do
   `pg_advisory_lock_shared` de sessão (e dos `pg_try_` deles) e do `lo_create`, do `lo_creat` e do `lo_from_bytea`. O
   `ml` só usa as versões `_xact`, que soltam a trava no fim da transação.
@@ -276,10 +277,23 @@ respondia precisava de um PR.
   existir; nada no `ml` nem no `public` (trava 120). Os testes `187_consulta_livre.sql` (como o `ml_n8n`) e
   `187_consulta_ml_consulta.sql` (como o `ml_consulta`) tentam gravar, ler tabela do `ml`, criar tabela e passar do tempo.
 - **O touch point** `geral.consulta_livre`: desligado e ainda não construído (trava 87), até a ferramenta sair.
-- **Falta, no próximo PR:** a ferramenta "Consultar os dados" no 18 e no 17 (a conferência da trava 123, com
-  `set_config`, `lo_*` e `pg_advisory*` fora da lista de funções; cada consulta com `BEGIN READ ONLY` e o `SET LOCAL`
-  do tempo e da espera; os limites da trava 121, o registro de 30 dias e o dicionário das visões para a IA), a
-  credencial do n8n pelo `ml_consulta` e as permissões dele em produção (o `sql/187` só as dá se o usuário já existir).
+- **A conferência, os limites, o registro e o dicionário** (`sql/188`), no banco, para o n8n só chamar (a regra fica
+  no banco, não no workflow): a `ml.conferir_consulta` (trava 123: um comando, `SELECT` ou `WITH`, só as visões do
+  `consulta` depois do `FROM`, do `JOIN` e da vírgula, só as funções da lista, sem comentário, ponto e vírgula a mais,
+  cifrão, barra invertida nem aspas duplas; recusa as palavras que gravam ou travam, o `set_config`, os `lo_*`, os
+  `pg_*`, o `information_schema` e a conversão para tipo do catálogo, e devolve a consulta limpa); a
+  `ml.pode_consultar` (o `geral.consulta_livre` ligado e até 30 consultas na última hora, trava 121); a tabela
+  `ml.consultas_livres` com a `ml.anotar_consulta` (de onde veio, a pergunta, a consulta, se rodou, o motivo, o tempo,
+  as linhas e se cortou; nunca o resultado; o que passa de 30 dias sai a cada anotação); e a `ml.dicionario_consulta`
+  (as visões, o que cada uma quer dizer, pelo comentário do `sql/187`, e as colunas com o tipo, lidos do banco; nunca
+  os dados). Nada disso é do `ml_consulta` nem do `ml_leitura`: quem chama é o `ml_n8n`. O `sql/188` repete as
+  permissões do `ml_consulta` do `sql/187`, que entram em produção se o usuário já existir quando ele for aplicado.
+  Teste: `188_consulta_conferir.sql`.
+- **Falta, no próximo PR:** a ferramenta "Consultar os dados" no 18 e no 17 (chama a `pode_consultar` e a
+  `conferir_consulta`; roda a consulta pela credencial do `ml_consulta`, com `BEGIN READ ONLY` e o `SET LOCAL` do
+  tempo e da espera; corta em 200 linhas e 64 KB e diz que cortou; 2 tentativas; anota pela `anotar_consulta`; dá à IA
+  o dicionário da `dicionario_consulta`) e a credencial do n8n pelo `ml_consulta`, que entra no
+  `scripts/credenciais.json` com o id que o n8n der. Ela depende do passo à mão da seção 3.7.
 
 ### 3.7 Como ligar
 
@@ -309,9 +323,12 @@ senha passa pelo chat nem pelo repositório.
 
    O `ml` só usa as versões `_xact`, que continuam liberadas.
 
-   A senha nova vai só para o gerenciador de senhas. O `CONNECT` e o `SELECT` vêm do `sql/187`, que só os dá se o usuário já
-   existir; como arquivo aplicado não roda de novo, as permissões entram em produção com o PR da ferramenta.
-3. **A credencial do n8n** com essa senha e a ligação vêm no PR da ferramenta.
+   A senha nova vai só para o gerenciador de senhas. O `CONNECT` e o `SELECT` vêm do `sql/187` e, de novo, do `sql/188`,
+   que só os dão se o usuário já existir; como arquivo aplicado não roda de novo, o usuário precisa existir antes do
+   Merge do `sql/188` (se não, as permissões entram com o PR da ferramenta).
+3. **A credencial do n8n**, no n8n dela: uma credencial Postgres nova com o usuário `ml_consulta` e essa senha (o mesmo
+   servidor e banco da "Banco da Maria Luísa (leitura)"). O id dela, que não é segredo, entra no
+   `scripts/credenciais.json` no PR da ferramenta, que faz a ligação.
 
 ## 4. A pesquisa: os padrões que já existem
 
