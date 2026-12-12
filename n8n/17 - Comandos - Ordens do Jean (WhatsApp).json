@@ -3088,12 +3088,12 @@
       "name": "Pedir o dicionário (56)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1760,
         3200
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -3359,12 +3359,12 @@
       "name": "Consultar os dados (56)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         3080,
         3200
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "mode": "once",
         "source": "database",
@@ -3630,12 +3630,12 @@
       "name": "Consultar de novo (56)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         4400,
         2980
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "mode": "once",
         "source": "database",
