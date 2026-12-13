@@ -81,10 +81,13 @@ AS $fn$
   SELECT CASE WHEN NULLIF(btrim(COALESCE(p_nome, '')), '') IS NULL OR p_texto IS NULL THEN false
     ELSE position(lower(btrim(p_nome)) IN lower(p_texto)) > 0
       OR (split_part(btrim(p_nome), ' ', 1) ~ '^[[:alpha:]]{3,40}$'
+          -- O nome dela e o do Jean ficam de fora: "Maria, pausa a missão" não cita a contato Maria (S2 do PR #244).
+          AND translate(lower(split_part(btrim(p_nome), ' ', 1)), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')
+              NOT IN ('maria', 'luisa', 'jean')
           AND lower(p_texto) ~ ('(^|[^[:alnum:]_])' || lower(split_part(btrim(p_nome), ' ', 1)) || '($|[^[:alnum:]_])'))
   END;
 $fn$;
-COMMENT ON FUNCTION ml.cita_nome(text, text) IS 'Se o texto cita a pessoa: o nome inteiro, ou o primeiro nome como palavra inteira (só letras, 3 ou mais). O "esquecer" tira por ela o registro da consulta livre e o das ordens diretas (travas 119 e 121).';
+COMMENT ON FUNCTION ml.cita_nome(text, text) IS 'Se o texto cita a pessoa: o nome inteiro, ou o primeiro nome como palavra inteira (só letras, 3 ou mais; nunca Maria, Luísa nem Jean). O "esquecer" tira por ela o registro da consulta livre e o das ordens diretas (travas 119 e 121).';
 
 -- A tradução no 17 (sql/190), com dois consertos do revisor: o número sem o HMAC e o "já está assim" com o parar tudo.
 CREATE OR REPLACE FUNCTION ml.guardar_ordem(p_comando text, p_campos jsonb, p_frase text)

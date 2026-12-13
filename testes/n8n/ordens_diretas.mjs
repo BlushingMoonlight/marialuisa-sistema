@@ -143,6 +143,14 @@ caso('a resposta à pergunta com opções vale uma vez e por 15 minutos (trava 1
   // O número da opção, com a pergunta em vigor e a IA lendo o mesmo item: segue.
   assert.equal(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], '2', {}, ops).acao, 'pendente');
   assert.equal(entender('mudar_touch_point', { acao: 'desligar', nome: 'geral.resumo_dia' }, LIGADAS, [], 'a 1', {}, ops).acao, 'pendente');
+  // Os ordinais também (S4 do PR #244): "a segunda", "2ª", "o primeiro", "Terceira".
+  for (const t of ['a segunda', '2ª', 'segundo', 'a 2ª.', 'opção 2º']) assert.equal(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], t, {}, ops).acao, 'pendente', t);
+  assert.equal(entender('mudar_touch_point', { acao: 'desligar', nome: 'geral.resumo_dia' }, LIGADAS, [], 'A primeira', {}, ops).acao, 'pendente');
+  assert.match(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'a primeira', {}, ops).texto, /^Não entendi qual das opções/);
+  assert.match(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'a segunda', {}, null).texto, /^Essa pergunta já passou/);
+  assert.match(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'terceira', {}, ops).texto, /^Não entendi qual das opções/);
+  // A frase que só começa com o ordinal não é a resposta sozinha.
+  assert.equal(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'a segunda vez que peço: manda o resumo pelo whatsapp', {}, null).acao, 'pendente');
   // O número que não bate com o item que a IA leu: nada roda.
   assert.match(entender('pedir_parecer', { missao_id: 1 }, LIGADAS, [], '2', {}, ops).texto, /^Não entendi qual das opções/);
   // Passou de 15 minutos, ou não havia pergunta: o número sozinho não escolhe nada.

@@ -69,6 +69,11 @@ BEGIN
   ASSERT ml.cita_nome('a Li Inventada ligou', 'Li Inventada') AND NOT ml.cita_nome(NULL, 'Godofredo') AND NOT ml.cita_nome('x', ''), 'o nome inteiro';
   ASSERT NOT ml.cita_nome('o Godofredo ligou', 'Godo.* Inventado') AND ml.cita_nome('o (Godofredo) ligou', 'Godofredo [Inventado'),
     'o primeiro nome com símbolo virou busca';
+  -- O nome dela e o do Jean não contam como primeiro nome (S2 do PR #244): "Maria, pausa..." é ordem do Jean.
+  ASSERT NOT ml.cita_nome('Maria, pausa a missão 3', 'Maria Inventada') AND NOT ml.cita_nome('a Luísa ligou', 'Luísa Inventada')
+    AND NOT ml.cita_nome('luisa, para tudo', 'LUISA Inventada') AND NOT ml.cita_nome('o Jean pediu', 'Jean Inventado'),
+    'o primeiro nome Maria, Luísa ou Jean contou';
+  ASSERT ml.cita_nome('a Maria Inventada ligou', 'Maria Inventada'), 'o nome inteiro de uma Maria não contou';
   INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes)
   VALUES ('prospeccao', 'rxsync', 'em_andamento', 'Prospecção inventada do teste 191.', 'teste', 'RXSync', false) RETURNING id INTO pr;
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
@@ -84,6 +89,17 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.ordens_diretas) = 1 AND (SELECT frase FROM ml.ordens_diretas) LIKE '%Godofredinho',
     'o esquecer pelo primeiro nome: ' || (SELECT string_agg(frase, ' | ') FROM ml.ordens_diretas);
   ASSERT (SELECT count(*) FROM ml.consultas_livres WHERE pergunta LIKE '%Godofredo%') = 0, 'a consulta livre que cita o primeiro nome ficou';
+  -- Esquecer uma contato chamada Maria não leva as ordens do Jean que começam com "Maria," (S2 do PR #244).
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
+  VALUES (pr, 'pessoa', 'Maria Inventada', '5548977' || '191002', repeat('9', 64), 'pesquisa', 'teste', 'teste', true, 'contatado')
+  RETURNING id INTO ke;
+  DELETE FROM ml.ordens_diretas;
+  INSERT INTO ml.ordens_diretas (item, campos, frase, de) VALUES
+    ('pausar_missao', '{"missao_id": 1}', 'Maria, pausa a missão 1', 'whatsapp'),
+    ('lembrete', '{"texto": "ligar"}', 'me lembra de ligar pra Maria Inventada', 'whatsapp');
+  PERFORM ml.esquecer_contato(ke, false, false, NULL);
+  ASSERT (SELECT count(*) FROM ml.ordens_diretas) = 1 AND (SELECT frase FROM ml.ordens_diretas) LIKE 'Maria, pausa%',
+    'o esquecer da Maria: ' || COALESCE((SELECT string_agg(frase, ' | ') FROM ml.ordens_diretas), 'nada ficou');
 END
 $t$;
 

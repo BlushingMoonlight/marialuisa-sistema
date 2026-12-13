@@ -15,7 +15,7 @@ e 121. O fluxo: `docs/fluxo/conversa.md`, seção 6. O `geral.ordens_diretas` co
 
 - **A resposta à pergunta com opções** (trava 117): o 17 guarda só os itens das opções (`ml.perguntas_de_ordem`, a
   última pergunta, nunca a frase do Jean). A mensagem seguinte dele a tira (`ml.tomar_pergunta_de_ordem`), então ela
-  vale uma vez, e só por 15 minutos. A mensagem que é só o número de uma opção ("2", "a 2", "opção 2") precisa da
+  vale uma vez, e só por 15 minutos. A mensagem que é só o número de uma opção ("2", "a 2", "opção 2", "a segunda", "2ª") precisa da
   pergunta em vigor e da IA lendo o mesmo item dessa opção; senão, nada roda, e ela diz que a pergunta passou ou
   pergunta de novo. A IA recebe a pergunta em vigor no contexto, só com os itens.
 - **A tradução no Projeto** (DEC-411): a aprovação do app a cada uso continua para todo comando da lista fechada; o
@@ -30,7 +30,7 @@ e 121. O fluxo: `docs/fluxo/conversa.md`, seção 6. O `geral.ordens_diretas` co
   erro antes do "Ver o resultado" ficam sem efeito (o desfazer não as pega). S2, a `ml.guardar_ordem` recusa o "pôr
   nos Números que ela não responde" sem o `numero_hmac` (`sem_numero_hmac`). S3, o "esquecer" tira também o registro
   das ordens diretas e da consulta livre que cita a pessoa só pelo primeiro nome, como palavra inteira, de 3 letras ou
-  mais (`ml.cita_nome`); a pessoa esquecida continua escolhida pelo número interno, com o "pode", então o risco é só
+  mais (`ml.cita_nome`), menos "Maria", "Luísa" e "Jean", que estão nas ordens do próprio Jean ("Maria, pausa..."); a pessoa esquecida continua escolhida pelo número interno, com o "pode", então o risco é só
   sair também o registro de outra pessoa com o mesmo primeiro nome, que é registro e não pessoa. S4, o 17 dá a
   missão sem envio só com o `aprovar_antes` true, como o banco.
 - **O "parar tudo" já ligado:** com as ordens diretas ligadas, ela diz que já está, sem registrar e sem pedir o "pode",
