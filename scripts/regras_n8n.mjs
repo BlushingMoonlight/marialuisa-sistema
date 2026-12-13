@@ -25,6 +25,9 @@ export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_con
 // A única ferramenta do 18 que grava, e só protege (DEC-323, trava 104): segurar a conversa de um contato na hora, sem a
 // aprovação do execute_workflow. Pelo nome e pela consulta fixa; o contato vai só como parâmetro.
 export const PROTECAO_18 = { nome: 'Segurar a conversa', consulta: 'SELECT ml.segurar_conversa($1) AS segurada;' };
+// A segunda, e a última (DEC-411, DEC-415, trava 116): a "Proteger" só pausa uma missão, liga o parar tudo ou desliga
+// um touch point do grupo direto, com as ordens diretas ligadas, registrada e com o limite (ml.proteger_pelo_projeto).
+export const PROTEGER_18 = { nome: 'Proteger', consulta: 'SELECT ml.proteger_pelo_projeto($1, $2::jsonb, $3) AS r;' };
 // A busca de empresas (DEC-108): o 07 é o único que chama a SerpAPI, com a credencial dela, e o 18 só chama o 07.
 export const BUSCA = '07 - Sistema - Buscar empresas';
 // A pesquisa na internet (DEC-126): o 08 chama a SerpAPI (o motor geral do Google), com a mesma credencial do 07, e o
@@ -157,8 +160,11 @@ export function perigos(w) {
     }
     // As quatro consultas do 18 são fixas (DEC-066, DEC-185, DEC-334): o contato da "Ler conversa" vai só como parâmetro.
     if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim())
-        && !(n.name === PROTECAO_18.nome && String((n.parameters || {}).query || '').trim() === PROTECAO_18.consulta))
-      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das quatro leituras e da "Segurar a conversa"`);
+        && !(n.name === PROTECAO_18.nome && String((n.parameters || {}).query || '').trim() === PROTECAO_18.consulta)
+        && !(n.name === PROTEGER_18.nome && String((n.parameters || {}).query || '').trim() === PROTEGER_18.consulta))
+      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das quatro leituras, da "Segurar a conversa" e da "Proteger"`);
+    // A "Proteger" só pelo 18 (DEC-415, trava 116).
+    if (/ml\.proteger_pelo_projeto\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" chama a "Proteger" fora do 18 (trava 116)`);
     // Segurar a conversa só pelo 18, a ferramenta de proteção do Projeto (DEC-323, trava 104).
     if (/ml\.segurar_conversa\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" segura a conversa fora do 18 (trava 104)`);
     // Variáveis do servidor: só as três, sempre pelo nome (DEC-050, DEC-058). $env sem nome (o objeto inteiro, uma

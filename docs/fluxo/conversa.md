@@ -10,8 +10,9 @@ das visões, no `sql/188` (os parênteses equilibrados e o tipo próprio na conv
 ferramenta "Consultar os dados" no 18 e no 17, com o workflow 56 (seção 3.6). O `geral.consulta_livre` segue
 desligado até o Jean ligar (seção 3.7). **O passo 2 saiu:** o catálogo das ordens no git
 (`manuais/ordens.json`, travado, publicado no banco como o manual "ordens"), o banco do grupo, do registro, do limite
-e do desfazer, no `sql/190`, e a tradução no 17, pelo WhatsApp do Jean (seção 6). O `geral.ordens_diretas` nasce
-desligado, e até o Jean ligar tudo continua como hoje. Para quem vai
+e do desfazer, no `sql/190`, e a tradução no 17, pelo WhatsApp do Jean (seção 6). **O passo 3 saiu** (`sql/191`): a
+resposta à pergunta com opções vale 15 minutos, e o Projeto ganhou a "Proteger", só para o que protege. O
+`geral.ordens_diretas` nasce desligado, e até o Jean ligar (seção 6.1) tudo continua como hoje. Para quem vai
 construir as duas partes e para o revisor.
 
 ## 1. O que muda e o que não muda
@@ -430,11 +431,27 @@ As travas 115 a 124 (em [travas.md](../travas.md)), a construir pela ordem da se
    caminho do "pode", com a frase de confirmação e "Se quiser desfazer, é só falar." quando há contrário; o "desfaz"
    pede o contrário com o grupo dele; a 21ª da hora espera o "pode", e ela avisa (trava 119); a ordem que já está
    assim ela só diz, sem registrar (2.2, nós I e J), e a que falhou ou não mudou nada não se desfaz; o registro
-   guarda a frase e os campos mascarados, sem o número (o HMAC e o final), e o "esquecer" o apaga. **Falta:** a
-   resposta à pergunta valer só para aquela pergunta, por 15 minutos (hoje ela é lida com a conversa recente,
-   trava 100). O `geral.ordens_diretas` só liga depois disso (trava 117).
+   guarda a frase e os campos mascarados, sem o número (o HMAC e o final), e o "esquecer" o apaga.
 3. A tradução no Projeto, com a aprovação a cada uso de sempre, e a entrada do que só protege em "sempre permitir"
-   (DEC-411).
+   (DEC-411). **Saiu** (`sql/191`, DEC-415): a resposta à pergunta com opções vale só para aquela pergunta e por 15
+   minutos (o 17 guarda só os itens; a mensagem seguinte do Jean a tira; o número sozinho precisa da pergunta em vigor e
+   da IA lendo o mesmo item); no Projeto, o manual traduz a conversa para os comandos da lista fechada, com a aprovação
+   a cada uso, e a ferramenta "Proteger" do 18 (a `ml.proteger_pelo_projeto`, pelo `ml_leitura`) faz sem a aprovação só
+   o que protege: pausar uma missão, ligar o parar tudo e desligar um touch point do grupo direto, registrada e com o
+   limite de 20 por hora. E as sugestões do revisor do #243: a ordem direta que não mudou ou deu erro fica sem efeito, o
+   "pôr na lista" sem o HMAC é recusado, o "esquecer" pega também o primeiro nome no registro, a missão sem envio só com
+   o `aprovar_antes` true, e o "parar tudo" já ligado ela só diz. Com isso, o `geral.ordens_diretas` pode ser ligado
+   pelo Jean (seção 6.1).
+
+### 6.1 Como ligar as ordens diretas
+
+O que é do Jean, quando ele quiser (o detalhe; a lista é a saas-standards#2):
+
+1. **No app do Claude**, no conector "n8n Maria Luísa (leitura)", pôr só a "Proteger" e a "Segurar a conversa" em
+   "sempre permitir" (DEC-411); o resto continua pedindo a aprovação a cada uso.
+2. **Ligar o `geral.ordens_diretas`**, pelo Projeto: pedir "liga o geral.ordens_diretas" e aprovar o comando
+   "mudar um touch point" (o 81). Para desligar, o mesmo, com "desliga"; desligado, tudo volta a ser como antes (o 17 pede o "pode" do que
+   pedia, e a "Proteger" recusa).
 
 ## As decisões do Jean (11/12/2026)
 
