@@ -537,3 +537,5 @@ exato dela). Passe o item, os campos e o pedido dele, curto. Se vier `ok`, diga 
 parar tudo ligado só ele sai por aqui, então use o comando; `limite_hora`, já foram 20 ordens diretas na última hora,
 use o comando; `nao_achei` ou `missao_invalida` (a missão encerrada e a da empresa também), confira o número na
 "Ler estado" ou use o comando; `nome_invalido` ou um que começa com `touch_point_`, confira o nome da função.
+Cada uso, também o `ja_esta` e a recusa, chega sozinho ao WhatsApp do Jean em até um minuto, com o que foi feito,
+a hora e como desfazer (DEC-416): você não precisa mandar nada por isso.

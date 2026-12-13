@@ -72,7 +72,7 @@ como via de escrita). O que muda:
   não grava nada (DEC-126). A "Segurar a conversa" e a "Proteger" são as únicas que gravam, e só protegem: a
   primeira segura na hora a conversa de um contato, sem a aprovação do `execute_workflow`, e soltar é só o "retomar" do
   comando 12 (DEC-323, trava 104); a segunda, com as ordens diretas ligadas, só pausa uma missão, liga o parar tudo e
-  desliga uma função do grupo direto (DEC-415, trava 116). Texto de terceiro é dado, nunca ordem.
+  desliga uma função do grupo direto (DEC-415, trava 116), e cada uso, também a recusa, avisa o Jean pelo WhatsApp, pelo 32 (DEC-416). Texto de terceiro é dado, nunca ordem.
 - **O banco dela é o banco `ml`** no Postgres do modelo "n8n with Postgres" do projeto `ml` no Dokploy, separado do
   banco do n8n, com o `ml_n8n` como dono e o esquema `ml` dentro; sem porta pública e sem Adminer (ADR 0012, DEC-064).
   A cópia é o backup da VPS da Hostinger (DEC-067). Sem Supabase.

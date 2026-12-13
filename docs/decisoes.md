@@ -4,8 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-416**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-417**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-416 — A "Proteger" do Projeto avisa o Jean pelo WhatsApp a cada uso, também na recusa
+
+13/12/2026. Pedido do Jean, depois do Merge do PR #244 (a Pendência "um aviso ao WhatsApp do Jean a cada uso da
+Proteger"), passado pelo orquestrador. Completa a DEC-415. `sql/192`; o 32 (novo), o 30 e o 18; travas 76 e 116. O
+fluxo: `docs/fluxo/conversa.md`, seção 6. O `geral.ordens_diretas` continua desligado: liga o Jean.
+
+- **A cada uso, um aviso:** o feito, o "já estava assim" e a recusa (também a de com as ordens diretas desligadas) vão
+  ao WhatsApp do Jean, pelo 30, com o número dela no ar (senão, pelo e-mail de reserva, como todo aviso de negócio).
+  Não é alarme do sistema nem aviso técnico (trava 83), e a preferência de aviso da missão não o segura.
+- **O que diz:** o que foi feito, a hora de Brasília e como desfazer ("Pausei a missão das camisetas às 9h05, pelo
+  Projeto. Nada novo sai nela até você retomar. Para desfazer, me diga aqui para retomar a missão, ou peça no Projeto,
+  com a aprovação."); no "já assim", que nada mudou; na recusa, o porquê e que o caminho é o comando, com a aprovação.
+- **Sem texto de terceiro, nem a frase do Jean:** o banco anota só o item, o resultado, o código da recusa, a missão
+  que existe (o 30 a chama pelo nome) e a função que existe em `ml.touch_points` (`ml.avisos_da_protecao`); a frase
+  fica só no registro das ordens diretas (trava 119).
+- **Como chega:** o 18 só chama o banco, então a `ml.proteger_pelo_projeto` anota o aviso na mesma chamada, e o 32, a
+  cada minuto, lê até 10 pela `ml.protecoes_a_avisar` e chama o 30, como o 75 faz com os freios. A consulta do 18 não
+  muda. Uma falha ao anotar nunca desfaz a proteção.
+- **O limite:** a recusa e o "já assim" avisam até 20 por hora (o Projeto que insiste não enche o WhatsApp do Jean); o
+  feito já tem o limite de 20 por hora da trava 119. O aviso sai em 30 dias, como o registro das ordens diretas.
 
 ## DEC-415 — O passo 3 das ordens diretas: a resposta à pergunta vale 15 minutos, e o Projeto ganha a "Proteger"
 
