@@ -156,6 +156,7 @@
       "name": "Avisar: sem o número",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         1320,
         560
@@ -211,8 +212,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "5f6d1a46-3b51-46a6-9a36-8c8b8fa6eb8d",
@@ -323,6 +323,7 @@
       "name": "Avisar: áudio sem o arquivo",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         1540,
         -220
@@ -378,8 +379,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "063cc25a-f50c-4a5b-833c-7e2f2eff2e3e",
@@ -517,6 +517,7 @@
       "name": "Mandar a confirmação (25)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
         1540,
@@ -573,8 +574,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "926e3a83-2e66-4bab-9aff-2135d26a32a1",
@@ -615,6 +615,7 @@
       "name": "Responder (21)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         1540,
         380
@@ -690,8 +691,7 @@
         "options": {
           "waitForSubWorkflow": false
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "63b9656a-8807-4c51-939e-66f71e99cd2c",
@@ -732,6 +732,7 @@
       "name": "Avisar o Jean",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         1540,
         580
@@ -787,8 +788,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "68f9ac89-cf90-493e-99ab-513c5197de46",
@@ -829,6 +829,7 @@
       "name": "Ordem do Jean (17)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         1320,
         760
@@ -904,8 +905,7 @@
         "options": {
           "waitForSubWorkflow": false
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "0fff57be-7c1b-4d3d-b219-9beddd45b5b4",
@@ -1096,6 +1096,7 @@
       "name": "Anotar a mensagem do aparelho",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "alwaysOutputData": true,
       "position": [
         990,
         120
@@ -1112,10 +1113,20 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
+      "id": "150faab3-f33f-587c-90b8-d939819ace27",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2660,
+        354
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(20::smallint, $1, $2);",
@@ -1123,23 +1134,12 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber da Evolution\",\"Ler a mensagem\",\"Normalizar os números\",\"Calcular o HMAC\",\"Segue para as conversas?\",\"Sem o número?\",\"Avisar: sem o número\",\"Decidir\",\"Transcrever?\",\"Preparar o áudio\",\"Áudio sem o arquivo?\",\"Avisar: áudio sem o arquivo\",\"Transcrever o áudio\",\"Juntar o texto\",\"Normalizar os citados\",\"Calcular o HMAC do áudio\",\"Confirmar a saída?\",\"Mandar a confirmação (25)\",\"Chamar a IA?\",\"Responder (21)\",\"Avisar o Jean?\",\"Avisar o Jean\",\"É o Jean?\",\"Ordem do Jean (17)\",\"Casar pelo LID\",\"Casou com um contato?\",\"Seguir com o contato do LID\",\"Anotar o aviso do dia\",\"Avisar hoje?\",\"Somar o áudio no teto\",\"Mandada do aparelho?\",\"Anotar a mensagem do aparelho\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
-      "id": "150faab3-f33f-587c-90b8-d939819ace27",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        2660,
-        354
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

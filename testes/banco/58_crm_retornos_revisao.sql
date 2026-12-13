@@ -1,6 +1,7 @@
 -- Teste: os casos da revisão dos retornos (DEC-182, DEC-189). O retorno em partes conta uma vez; o perdido sem resposta
--- volta a interessado quando a pessoa escreve; o segundo retorno do "agora não" não sai logo depois do primeiro; o retorno
--- velho na fila não muda a parte que já saiu; quem espera o Jean não recebe retorno. Dados inventados.
+-- volta a interessado quando a pessoa escreve; depois do retorno do "agora não", o fim não sai logo depois dele, e sim 3
+-- dias úteis depois (DEC-364), conferido numa data fixa para o teste não depender do dia em que roda; o retorno velho na
+-- fila não muda a parte que já saiu; quem espera o Jean não recebe retorno. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -49,7 +50,7 @@ BEGIN
   ASSERT x.etapa = 'interessado' AND x.aberta AND x.fim IS NULL AND x.motivo_perda IS NULL, 'o perdido sem resposta não voltou: ' || row_to_json(x)::text;
   ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND texto LIKE 'Etapa: interessado, voltou a escrever%'), 'a linha do tempo da volta';
 
-  -- O "agora não" com data: o primeiro retorno na data, o segundo pelo menos 5 dias depois.
+  -- O "agora não" com data: o retorno na data; depois dele, o fim 3 dias úteis depois (um retorno só, DEC-364).
   PERFORM ml.receber_mensagem(h3, h3, false, 'Agora não, me chama em março', 'texto', '{}');
   f := (SELECT max(id) FROM ml.mensagens WHERE contato_id = k3 AND direcao = 'entrada');
   UPDATE ml.contatos SET estado = 'interessado' WHERE id = k3;
@@ -62,8 +63,15 @@ BEGIN
   f := (ml.gravar_retorno(rel3, 'Oi, março chegou')->>'na_fila')::bigint;
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = f;
   SELECT * INTO x FROM ml.relacoes WHERE id = rel3;
-  ASSERT x.retornos_feitos = 1 AND x.retorno_em >= now() + interval '5 days' - interval '1 minute', 'o segundo do agora não: ' || row_to_json(x)::text;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel3), 'o segundo do agora não saiu na hora';
+  -- 3 dias úteis são pelo menos 3 dias corridos, em qualquer dia da semana.
+  ASSERT x.retornos_feitos = 1 AND x.retorno_em >= now() + interval '3 days' - interval '1 minute', 'o fim do agora não: ' || row_to_json(x)::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) WHERE relacao_id = rel3), 'o fim do agora não saiu na hora';
+  -- A data de referência fixa: o retorno numa sexta (06/03/2026, 13h em Brasília), o fim na quarta seguinte, sem contar o
+  -- fim de semana.
+  UPDATE ml.relacoes SET ultimo_retorno_em = timestamptz '2026-03-06 13:00-03' WHERE id = rel3;
+  PERFORM ml.agendar_retorno(rel3);
+  SELECT * INTO x FROM ml.relacoes WHERE id = rel3;
+  ASSERT x.retorno_em = timestamptz '2026-03-11 13:00-03', 'o fim do agora não, na data fixa: ' || row_to_json(x)::text;
 
   -- O retorno velho em 2 partes, a primeira já enviada: só a que ficou na fila sai.
   PERFORM ml.receber_mensagem(h2, h2, false, 'Quero marcar', 'texto', '{}');

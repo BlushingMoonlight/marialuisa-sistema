@@ -4,17 +4,17 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-414**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-419**. A DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
 
-## DEC-413 — O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado
+## DEC-418 — O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado
 
 11/12/2026. Resposta do Jean à Q-150 (11/12/2026, 13h27). **Completa a DEC-397** (o texto que faltava) e **confirma o
 `pediu_link` da DEC-396**.
 
 - **O lembrete não tem texto fixo.** No check-in do 30º dia, só quando a clínica responde bem, a Maria entende o que
   precisa dizer e escreve do jeito dela a cada vez, **a partir dos fatos** do `maria/conhecimento.md` da RXSync (a
-  resposta R-026, no `rxsync-sistema`): o mês grátis só depois de a indicada assinar e o pagamento ser confirmado, e
+  resposta R-042, no `rxsync-sistema`): o mês grátis só depois de a indicada assinar e o pagamento ser confirmado, e
   onde fica o link no painel (Conta › Indicar uma clínica). O texto "Que bom que está ajudando. Se conhecer outra
   clínica que possa gostar, tem o link de indicação no painel: quem indica ganha 1 mês grátis quando a indicada assina e
   o pagamento é confirmado" é só o **exemplo da ideia**, marcado como exemplo no conhecimento.
@@ -25,7 +25,104 @@ paralelo de 10 e 11/12/2026 acabaram).
 - **O `rxsync.indicacao` continua desligado** (e o programa, `indicacao_ligada`, também) até o "pode" do Jean; esta
   decisão só fecha o desenho, não liga nada. A construção do touch point é um PR à parte.
 - A Q-150 passa para "Respondidas". A seção 3.14 do `docs/fluxo/negocios.md` diz o que ficou decidido.
-- Par: o conhecimento da RXSync (R-026) entra no `rxsync-sistema`, que dá o Merge primeiro.
+- Par: o conhecimento da RXSync (R-042) entra no `rxsync-sistema`, que dá o Merge primeiro.
+
+## DEC-417 — O aviso da "Proteger" sem perda, sem enxurrada e com o limite contado
+
+13/12/2026. Pedido do Jean, passado pelo orquestrador: as 3 melhorias do revisor do PR #245, antes de ligar o
+`geral.ordens_diretas`. Completa a DEC-416. `sql/193`; o 32, o 30 e o 01; travas 76 e 116. O fluxo:
+`docs/fluxo/conversa.md`, seção 6. O `geral.ordens_diretas` continua desligado: liga o Jean.
+
+- **Sem aviso perdido:** o 32 pega a rodada (`ml.protecoes_da_rodada`, com um lote, no lugar da
+  `ml.protecoes_a_avisar`, que saiu) e só a marca como avisada depois de o 30 voltar bem (`ml.protecoes_avisadas`). O
+  30 que falha devolve a rodada inteira para o minuto seguinte (`ml.protecoes_devolver`) e falha o 32, para o 01
+  saber; na 5ª falha, ela fica sem aviso. A rodada presa 15 minutos (o n8n caiu no meio) também fica sem aviso: nunca
+  sai em dobro, porque pode ter saído. O que ficou sem aviso o 01 conta, de hora em hora, uma vez, no alarme
+  `protecao_sem_aviso`, por e-mail (é o sistema que não conseguiu avisar, DEC-300).
+- **Sem enxurrada:** a recusa "desligado" e o "já estava assim" repetidos juntam-se numa linha por item e motivo, com as
+  vezes; avisada essa, a seguinte espera completar 1 hora. E tudo o que o 32 pega na rodada (até 20) vira um aviso só,
+  uma linha por parte ("Desde as 9h05, o Projeto me pediu 7 vezes para ligar o parar tudo, e eu não fiz..."). O feito
+  continua um por uso (ele já tem o limite de 20 por hora da trava 119), e a missão só vem pelo nome quando a rodada é
+  de uma parte.
+- **Acima do limite:** passados 20 avisos de recusa e de "já assim" na hora, uma linha "limite" por hora conta quantas
+  vezes o Projeto continuou insistindo ("o Projeto pediu pela Proteger mais 6 vezes, além dos 20 avisos de recusa desta
+  hora").
+- **O que não muda:** só códigos e números do banco, sem a frase do Jean nem texto de terceiro; a consulta do 18 e a
+  `ml.proteger_pelo_projeto`; uma falha ao anotar nunca desfaz a proteção.
+
+## DEC-416 — A "Proteger" do Projeto avisa o Jean pelo WhatsApp a cada uso, também na recusa
+
+13/12/2026. Pedido do Jean, depois do Merge do PR #244 (a Pendência "um aviso ao WhatsApp do Jean a cada uso da
+Proteger"), passado pelo orquestrador. Completa a DEC-415. `sql/192`; o 32 (novo), o 30 e o 18; travas 76 e 116. O
+fluxo: `docs/fluxo/conversa.md`, seção 6. O `geral.ordens_diretas` continua desligado: liga o Jean.
+
+- **A cada uso, um aviso:** o feito, o "já estava assim" e a recusa (também a de com as ordens diretas desligadas) vão
+  ao WhatsApp do Jean, pelo 30, com o número dela no ar (senão, pelo e-mail de reserva, como todo aviso de negócio).
+  Não é alarme do sistema nem aviso técnico (trava 83), e a preferência de aviso da missão não o segura.
+- **O que diz:** o que foi feito, a hora de Brasília e como desfazer ("Pausei a missão das camisetas às 9h05, pelo
+  Projeto. Nada novo sai nela até você retomar. Para desfazer, me diga aqui para retomar a missão, ou peça no Projeto,
+  com a aprovação."); no "já assim", que nada mudou; na recusa, o porquê e que o caminho é o comando, com a aprovação.
+- **Sem texto de terceiro, nem a frase do Jean:** o banco anota só o item, o resultado, o código da recusa, a missão
+  que existe (o 30 a chama pelo nome) e a função que existe em `ml.touch_points` (`ml.avisos_da_protecao`); a frase
+  fica só no registro das ordens diretas (trava 119).
+- **Como chega:** o 18 só chama o banco, então a `ml.proteger_pelo_projeto` anota o aviso na mesma chamada, e o 32, a
+  cada minuto, lê até 10 pela `ml.protecoes_a_avisar` e chama o 30, como o 75 faz com os freios. A consulta do 18 não
+  muda. Uma falha ao anotar nunca desfaz a proteção.
+- **O limite:** a recusa e o "já assim" avisam até 20 por hora (o Projeto que insiste não enche o WhatsApp do Jean); o
+  feito já tem o limite de 20 por hora da trava 119. O aviso sai em 30 dias, como o registro das ordens diretas. Desde
+  a DEC-417, o aviso só fica marcado depois de o 30 voltar bem, o repetido avisa uma vez por hora, a rodada vira um
+  aviso só e o que passa do limite é contado.
+
+## DEC-415 — O passo 3 das ordens diretas: a resposta à pergunta vale 15 minutos, e o Projeto ganha a "Proteger"
+
+13/12/2026. Pedido do Jean, depois do Merge do PR #243 (o passo 2), passado pelo orquestrador: as Pendências do #243
+para o passo 3 e as 4 sugestões do revisor. Aplica a DEC-404 e a DEC-411. `sql/191`; o 17 e o 18; travas 115 a 119
+e 121. O fluxo: `docs/fluxo/conversa.md`, seção 6. O `geral.ordens_diretas` continua desligado: liga o Jean.
+
+- **A resposta à pergunta com opções** (trava 117): o 17 guarda só os itens das opções (`ml.perguntas_de_ordem`, a
+  última pergunta, nunca a frase do Jean). A mensagem seguinte dele a tira (`ml.tomar_pergunta_de_ordem`), então ela
+  vale uma vez, e só por 15 minutos. A mensagem que é só o número de uma opção ("2", "a 2", "opção 2", "a segunda", "2ª") precisa da
+  pergunta em vigor e da IA lendo o mesmo item dessa opção; senão, nada roda, e ela diz que a pergunta passou ou
+  pergunta de novo. A IA recebe a pergunta em vigor no contexto, só com os itens.
+- **A tradução no Projeto** (DEC-411): a aprovação do app a cada uso continua para todo comando da lista fechada; o
+  manual do Projeto diz como entender a ordem em conversa, perguntar com até 3 opções e nunca tomar o lido como ordem.
+- **A entrada do que só protege:** a ferramenta "Proteger" do 18 (`ml.proteger_pelo_projeto`, pelo `ml_leitura`),
+  que o Jean pode pôr em "sempre permitir". Só três itens: pausar uma missão, ligar o parar tudo e desligar um touch
+  point do grupo direto. Só com o `geral.ordens_diretas` ligado; com o parar tudo ligado, só o próprio parar tudo.
+  Registrada como ordem direta (de "projeto"), com o limite de 20 por hora e o desfazer pelo comando, com a aprovação.
+  O resto, até o desligar que tira uma proteção, é recusado e vai pelo comando. O `regras_n8n.mjs` só aceita essa
+  consulta, com esse nome, no 18.
+- **As sugestões do revisor do #243:** S1, a ordem direta do touch point que não mudou e a do workflow chamado que deu
+  erro antes do "Ver o resultado" ficam sem efeito (o desfazer não as pega). S2, a `ml.guardar_ordem` recusa o "pôr
+  nos Números que ela não responde" sem o `numero_hmac` (`sem_numero_hmac`). S3, o "esquecer" tira também o registro
+  das ordens diretas e da consulta livre que cita a pessoa só pelo primeiro nome, como palavra inteira, de 3 letras ou
+  mais (`ml.cita_nome`), menos "Maria", "Luísa" e "Jean", que estão nas ordens do próprio Jean ("Maria, pausa..."); a pessoa esquecida continua escolhida pelo número interno, com o "pode", então o risco é só
+  sair também o registro de outra pessoa com o mesmo primeiro nome, que é registro e não pessoa. S4, o 17 dá a
+  missão sem envio só com o `aprovar_antes` true, como o banco.
+- **O "parar tudo" já ligado:** com as ordens diretas ligadas, ela diz que já está, sem registrar e sem pedir o "pode",
+  mesmo com o parar tudo segurando o touch point (`ml.ordens_diretas_pelo_jean`, o interruptor do Jean). O teste que
+  faltou entrou.
+
+## DEC-414 — Um jeito só de dar uma falha como resolvida, na Maria e na RXSync
+
+12/12/2026. Resposta do Jean à Q-151 (a sugestão: o jeito da Maria para os dois), passada pelo orquestrador. **Nada
+muda na Maria.** O jeito da Maria é o que está valendo hoje, e a RXSync já o segue.
+
+- **O jeito da Maria, hoje:** a falha abre e avisa uma vez; a que continua avisa de novo a cada 6 horas, só enquanto se
+  repete (DEC-162); e ela só se resolve, com o e-mail "Voltou a funcionar", quando o mesmo workflow roda bem de novo,
+  com 3 sucessos seguidos pelo caminho da falha, nunca pelo silêncio (DEC-405 e DEC-412). O registro técnico fecha na
+  volta ou em 7 dias sem repetir (DEC-259). A falha do próprio 30 é a exceção: ela ainda fecha em silêncio
+  depois de 6 horas, sem chamar o 30 (DEC-405, com a DEC-038 e a DEC-402).
+- **A RXSync já segue:** a `DEC-346` do rxsync-sistema (11/12/2026, `sql/189`) trouxe o aviso uma vez, o "continua" a cada 6 horas e o
+  "Voltou a funcionar" para a RXSync, e a `DEC-349` de lá (`sql/192`, 11/12/2026) trocou o "resolvida pelas 6 horas sem
+  repetir" pelos 3 sucessos seguidos, igual à DEC-405 daqui. Em Central › Avisos, no assunto Falhas, a falha aparece
+  "Aberta", "Voltou a funcionar" ou "Fechada" (a que o `sql/189` fechou por 6 horas sem repetir e que não provou que
+  voltou), e o "lido" ficou só como "Já vi". O texto da Q-151 ("na RXSync não existe
+  resolvida") era de antes disso.
+- **O que fica:** a regra é uma só para os dois, a das DEC-405 e DEC-412 daqui e da `DEC-349` de lá; quem mudar uma muda a
+  outra no mesmo par de PRs. Fechar pelo silêncio de 6 horas não volta, salvo a falha do próprio 30 da Maria (o diário que falha todo
+  dia receberia um "voltou" falso toda manhã).
+- **Na RXSync, nenhum PR:** o trabalho já está na `main` de lá.
 
 ## DEC-412 — O sucesso conta só para a falha cujo nó rodou na execução, e não pelo número do workflow
 

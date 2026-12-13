@@ -24,7 +24,7 @@ const pedido = mem => rodar(no(w17, 'Montar o pedido').parameters.jsCode, nome =
 
 caso('o 17 lê a conversa recente antes da IA e anota a mensagem nova do Jean', () => {
   const q = no(w17, 'Ler as instruções').parameters;
-  assert.match(q.query, /ml\.lembrar_do_jean\(\$2\) AS memoria;$/);
+  assert.match(q.query, /ml\.lembrar_do_jean\(\$2\) AS memoria, ml\.tomar_pergunta_de_ordem\(\) AS pergunta;$/);
   assert.match(q.options.queryReplacement, /\$\('Ler a ordem'\)\.first\(\)\.json\.texto/);
   assert.deepEqual(w17.connections['Ler as instruções'].main[0], [{ node: 'Montar o pedido', type: 'main', index: 0 }]);
   assert.deepEqual(perigos(w17), []); assert.deepEqual(regrasDoGit(w17), []);
@@ -81,9 +81,10 @@ caso('cada mensagem ao Jean entra na conversa recente com o tipo certo', () => {
   assert.equal(sinais({ 'Entender a ordem': mk({ acao: 'rodar' }), 'Contar ao Jean': mk({}) }).tipo, 'resultado');
   assert.equal(sinais({}).tipo, 'outra');
   const a = no(w17, 'Anotar a mensagem ao Jean').parameters;
-  assert.match(a.query, /ml\.anotar_conversa_jean\('maria', \$3, \$4, NULLIF\(\$5, ''\)::bigint\);$/);
+  assert.match(a.query, /ml\.anotar_conversa_jean\('maria', \$3, \$4, NULLIF\(\$5, ''\)::bigint\),\n  ml\.guardar_pergunta_de_ordem\(NULLIF\(\$6, ''\)::jsonb\);$/);
   const expr = a.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const v = new Function('$', '$json', 'return ' + expr)(nome => (nome === 'Tirar os sinais' ? mk({ texto: 'Oi', tipo: 'leitura', contato_id: '37' }) : { isExecuted: false, first: () => ({ json: {} }) }), { key: { id: 'K' } });
-  assert.deepEqual(v.slice(2), ['leitura', 'Oi', '37']);
+  // O $6 é a pergunta com opções (DEC-415): sem a pergunta, vazio.
+  assert.deepEqual(v.slice(2), ['leitura', 'Oi', '37', '']);
 });
 console.log(`A conversa recente com o Jean: ${n} casos certos.`);

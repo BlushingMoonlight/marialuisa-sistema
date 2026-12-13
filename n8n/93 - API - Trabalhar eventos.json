@@ -77,6 +77,7 @@
       "name": "Avisar o Jean",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         680,
         0
@@ -132,8 +133,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "550b23a7-8b0c-42fc-bb10-69a289e876f2",
@@ -238,6 +238,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "executeOnce": true,
+      "alwaysOutputData": true,
       "position": [
         900,
         240
@@ -254,8 +255,7 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "4e40e459-240f-4a5a-8da5-7028bb7362f2",
@@ -317,6 +317,7 @@
       "name": "Responder o chat (21)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         680,
         480
@@ -402,8 +403,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "29ba50c6-1919-478d-a85a-574f2f278454",
@@ -444,6 +444,7 @@
       "name": "Avisar o Jean da resposta",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "position": [
         680,
         360
@@ -499,10 +500,20 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
+      "id": "5fa74226-95c6-50ab-a174-7c99fc60d79d",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1140,
+        312
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(93::smallint, $1, $2);",
@@ -510,23 +521,12 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Trabalhar os eventos\",\"Separar os avisos\",\"Avisar o Jean\",\"Ler os leads novos\",\"Separar os leads\",\"Avisar o Jean do lead\",\"Confirmar os leads avisados\",\"Quais chats\",\"Tem chat?\",\"Responder o chat (21)\",\"Ler as respostas\",\"Separar as respostas\",\"Avisar o Jean da resposta\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
-      "id": "5fa74226-95c6-50ab-a174-7c99fc60d79d",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        1140,
-        312
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

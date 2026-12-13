@@ -188,7 +188,7 @@ caso('o 17: "liga" e "desliga" um touch point, pelo nome fixo, esperando o pode 
   assert.deepEqual(prep({ comando: 'mudar_touch_point', campos: { acao: 'ligar', nome: 'rxsync.retomada' } }), { acao: 'ligar', nome: 'rxsync.retomada' });
   assert.deepEqual(liga(w17, 'É o 73?', 1), ['É o touch point?']);
   assert.deepEqual(liga(w17, 'É o touch point?', 0), ['Mudar o touch point']);
-  assert.match(no(w17, 'Mudar o touch point').parameters.query, /SELECT ml\.mudar_touch_point\(\$1::jsonb\) AS t;/);
+  assert.match(no(w17, 'Mudar o touch point').parameters.query, /SELECT ml\.mudar_touch_point\(\$1::jsonb\) AS t\) s;/);
   const fim = t => rodar(no(w17, 'Contar o touch point').parameters.jsCode, {}, { t })[0].json.texto;
   assert.equal(fim({ ok: true, nome: 'rxsync.retomada', ligado: true, age_agora: true }), 'Liguei rxsync.retomada.');
   assert.match(fim({ ok: true, nome: 'rxsync.retomada', ligado: true, age_agora: false }), /só age quando o tudo da marca/);

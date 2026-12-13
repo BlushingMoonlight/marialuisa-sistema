@@ -134,6 +134,7 @@
       "name": "Responder recusado",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
+      "alwaysOutputData": true,
       "position": [
         1100,
         60
@@ -144,8 +145,7 @@
         "options": {
           "responseCode": 403
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "a371f987-ad16-41b1-b84b-03ffd342dc08",
@@ -199,6 +199,7 @@
       "name": "Responder pedido inválido",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
+      "alwaysOutputData": true,
       "position": [
         1320,
         360
@@ -209,8 +210,7 @@
         "options": {
           "responseCode": 400
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "3ceb78ed-90f5-48c3-8e56-ddc2455fbcb1",
@@ -365,6 +365,7 @@
       "name": "Responder ok",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
+      "alwaysOutputData": true,
       "position": [
         2420,
         120
@@ -373,14 +374,14 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: true, arquivo: $('Conferir pedido').first().json.arquivo, resultado: $json.resultado }) }}",
         "options": {}
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "aad4fdd7-bd69-4aad-a4f2-442820075967",
       "name": "Responder erro",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
+      "alwaysOutputData": true,
       "position": [
         2640,
         400
@@ -391,14 +392,14 @@
         "options": {
           "responseCode": 500
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "4029541d-e5ca-4ec3-8933-51b79c5b54e6",
       "name": "Responder (falta o 001)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
+      "alwaysOutputData": true,
       "position": [
         1980,
         420
@@ -409,10 +410,20 @@
         "options": {
           "responseCode": 409
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
+      "id": "cc3ca552-aab6-57da-a6f4-1c1c3651d3f6",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2880,
+        272
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(0::smallint, $1, $2);",
@@ -420,23 +431,12 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber do GitHub\",\"Buscar chaves do GitHub\",\"Conferir origem\",\"Veio da main?\",\"Registrar recusa\",\"Responder recusado\",\"Conferir pedido\",\"Pedido certo?\",\"Responder pedido inválido\",\"Ver se o aplicador existe\",\"Tem o aplicador?\",\"Aplicar no banco\",\"É o primeiro arquivo?\",\"Criar o aplicador\",\"Montar o erro\",\"Responder ok\",\"Responder erro\",\"Responder (falta o 001)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
-      "id": "cc3ca552-aab6-57da-a6f4-1c1c3651d3f6",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        2880,
-        272
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {

@@ -44,7 +44,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nreturn [{ json: { acao: texto(b.acao, 20).trim().toLowerCase(), numero: texto(b.numero, 60), rotulo: texto(b.rotulo, 40) } }];\n"
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook). Fica só o que o comando usa, cada campo com\n// tamanho máximo; o resto sai. A regra fica no banco (DEC-037).\nconst texto = (v, max) => (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max);\n// Pelo Projeto, o corpo do Webhook; pelo 17 (a ordem do Jean pelo WhatsApp, DEC-085), o pedido em JSON.\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\n// O \"desfaz\" de um número que entrou pelo 17 (trava 119) vem só com o HMAC e o final, nunca com o número: vale só para tirar.\nconst hmac = /^[0-9a-f]{64}$/.test(String(b.numero_hmac || '')) ? String(b.numero_hmac) : '';\nconst final = /^[0-9]{4}$/.test(String(b.final || '')) ? String(b.final) : '';\nreturn [{ json: { acao: texto(b.acao, 20).trim().toLowerCase(), numero: texto(b.numero, 60), rotulo: texto(b.rotulo, 40), numero_hmac: hmac, final } }];\n"
       }
     },
     {
@@ -80,7 +80,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// O HMAC do número e o do Jean, com a chave do servidor (trava 1), e os 4 últimos dígitos, que a \"Ler estado\" mostra.\n// Sem o número do Jean, o HMAC dele vai vazio e o banco recusa tudo (trava 28).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\nconst p = $('Preparar o pedido').first().json;\nconst n = $input.first().json;\nreturn [{ json: { acao: p.acao, hmac: h(n.numero), final: n.numero ? String(n.numero).slice(-4) : '', rotulo: p.rotulo, hmac_jean: h(n.jean) } }];\n"
+        "jsCode": "// O HMAC do número e o do Jean, com a chave do servidor (trava 1), e os 4 últimos dígitos, que a \"Ler estado\" mostra.\n// Sem o número do Jean, o HMAC dele vai vazio e o banco recusa tudo (trava 28).\nconst crypto = require('crypto');\nconst chave = $env.ML_HMAC_CHAVE;\nif (!chave) throw new Error('sem_chave_hmac');\nconst h = v => (v ? crypto.createHmac('sha256', chave).update(String(v)).digest('hex') : '');\nconst p = $('Preparar o pedido').first().json;\nconst n = $input.first().json;\n// Sem o número, o tirar pelo HMAC que o 17 guardou (o \"desfaz\" do incluir): o banco confere o resto (trava 28).\nif (!n.numero && p.acao === 'tirar' && p.numero_hmac && p.final) return [{ json: { acao: p.acao, hmac: p.numero_hmac, final: p.final, rotulo: p.rotulo, hmac_jean: h(n.jean) } }];\nreturn [{ json: { acao: p.acao, hmac: h(n.numero), final: n.numero ? String(n.numero).slice(-4) : '', rotulo: p.rotulo, hmac_jean: h(n.jean) } }];\n"
       }
     },
     {
@@ -127,6 +127,17 @@
       }
     },
     {
+      "id": "0d07ef42-569c-52ba-9744-34dcdeb05cfb",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1120,
+        300
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(16::smallint, $1, $2);",
@@ -134,28 +145,14 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Preparar o pedido\",\"Normalizar os números\",\"Calcular o HMAC\",\"Mudar a lista\",\"Receber do 17\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
-      "id": "0d07ef42-569c-52ba-9744-34dcdeb05cfb",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        1120,
-        300
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Mudar a lista\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      },
       "id": "3237e6eb-ace9-509a-8bea-a95a936a5848",
       "name": "Devolver o resultado",
       "type": "n8n-nodes-base.code",
@@ -163,7 +160,10 @@
       "position": [
         1340,
         300
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Mudar a lista\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      }
     }
   ],
   "connections": {

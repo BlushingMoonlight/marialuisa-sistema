@@ -13,7 +13,7 @@ const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const preparar = o => new Function('$input', no('Preparar a ordem confirmada').jsCode)(mk({ o }))[0].json;
 // O nome que o "Ver o resultado" procura no registro.
 const expr = no('Ver o resultado').options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
-const buscar = ponto => new Function('$', 'return ' + expr)(() => mk(ponto))[1];
+const buscar = ponto => new Function('$', '$json', 'return ' + expr)(() => mk(ponto), {})[1];
 // O que o Jean lê.
 const contar = (ponto, r) => new Function('$', '$input', no('Contar ao Jean').jsCode)(
   nome => mk(nome === 'Ver o resultado' ? { r } : ponto), mk({ e: {} }))[0].json.texto;

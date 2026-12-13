@@ -4,7 +4,15 @@ O fluxo de duas decisões do Jean de 11/12/2026 (a seção 6.2 do brainstorm do 
 conversa** (o Jean fala do jeito dele, e ela entende qual touch point ou comando da lista fechada é) e **a consulta
 livre** (o Jean pergunta qualquer coisa sobre os dados dela, e ela responde em português). É o passo 1 do método: o
 fluxo antes do manual e do código. **O Jean aprovou este fluxo em 11/12/2026** e respondeu as questões dele (DEC-406 a
-DEC-411); nada está construído ainda: cada parte entra por PR, desligada, pela ordem da seção 6. Para quem vai
+DEC-411); cada parte entra por PR, desligada, pela ordem da seção 6. **O passo 1 está construído:** as visões do
+esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187`; a conferência, os limites, o registro e o dicionário
+das visões, no `sql/188` (os parênteses equilibrados e o tipo próprio na conversa com o Jean, no `sql/189`); e a
+ferramenta "Consultar os dados" no 18 e no 17, com o workflow 56 (seção 3.6). O `geral.consulta_livre` segue
+desligado até o Jean ligar (seção 3.7). **O passo 2 saiu:** o catálogo das ordens no git
+(`manuais/ordens.json`, travado, publicado no banco como o manual "ordens"), o banco do grupo, do registro, do limite
+e do desfazer, no `sql/190`, e a tradução no 17, pelo WhatsApp do Jean (seção 6). **O passo 3 saiu** (`sql/191`): a
+resposta à pergunta com opções vale 15 minutos, e o Projeto ganhou a "Proteger", só para o que protege. O
+`geral.ordens_diretas` nasce desligado, e até o Jean ligar (seção 6.1) tudo continua como hoje. Para quem vai
 construir as duas partes e para o revisor.
 
 ## 1. O que muda e o que não muda
@@ -165,7 +173,7 @@ flowchart TD
   B -->|sim| R["Usa a leitura pronta"]
   B -->|não| C["A IA recebe a pergunta e o dicionário das visões: nomes, colunas, o que cada uma quer dizer; nunca os dados"]
   C --> D["A IA escreve uma consulta só"]
-  D --> E{"O n8n confere a consulta"}
+  D --> E{"O banco confere a consulta, chamado pelo n8n"}
   E -->|"não passa"| F["Uma nova tentativa, com o motivo; na segunda falha, diz que não conseguiu"]
   E -->|passa| G["Roda pelo usuário ml_consulta: só leitura, 5 segundos, até 200 linhas"]
   G -->|"passou do tempo"| H["Diz que ficou pesada e propõe um período menor"]
@@ -179,7 +187,7 @@ flowchart TD
    uma quer dizer ("respondeu" é quem mandou ao menos uma mensagem depois da primeira dela) e exemplos de pergunta e
    consulta. Nunca recebe dado antes de a consulta rodar.
 3. **A consulta.** Uma só, de leitura, só sobre as visões.
-4. **A conferência do n8n** (trava 123), antes de rodar: um comando só; começa com `SELECT` ou `WITH`; só cita visões
+4. **A conferência no banco, chamada pelo n8n** (trava 123), antes de rodar: um comando só; começa com `SELECT` ou `WITH`; só cita visões
    do esquema `consulta`; só as funções da lista (contar, somar, média, mínimo, máximo, cortar a data, extrair parte da
    data, agora, coalescer); sem comentário nem ponto e vírgula a mais. É a segunda linha de defesa: a trava de verdade é
    a permissão do banco (trava 120), que segura mesmo que a conferência deixe passar.
@@ -194,7 +202,8 @@ flowchart TD
    não guardo"; o que é da RXSync passa, no futuro, pela porta de leitura de cada empresa (a seção 6.1 do brainstorm),
    não por aqui.
 9. **O registro.** Cada consulta grava a pergunta do Jean, a consulta, o tempo, o número de linhas e se passou do
-   limite; o resultado não é gravado. O registro sai em 30 dias.
+   limite; o resultado não é gravado, e os números de 8 dígitos ou mais ficam mascarados. O registro guarda até 30
+   dias e sai antes a pedido (o esquecer de um contato tira as linhas que citam o nome dele).
 
 ### 3.2 As visões
 
@@ -233,19 +242,130 @@ apagado** (DEC-142): para a consulta, ele não existe.
 
 | Limite | Valor (DEC-409) | Onde vive |
 | --- | --- | --- |
-| Tempo de cada consulta | 5 segundos | o usuário `ml_consulta` no banco (`statement_timeout`) |
-| Espera por trava de tabela | 1 segundo | o usuário (`lock_timeout`) |
-| Só leitura | sempre | a permissão (só `SELECT` nas visões) e a transação só de leitura |
+| Tempo de cada consulta | 5 segundos | o `SET LOCAL statement_timeout` que o n8n abre em cada consulta; o do usuário `ml_consulta` é só o padrão (limite conhecido, abaixo) |
+| Espera por trava de tabela | 1 segundo | o `SET LOCAL lock_timeout` de cada consulta; o do usuário é só o padrão |
+| Só leitura | sempre | a permissão (só `SELECT` nas visões) e o `SET TRANSACTION READ ONLY` de cada consulta; o padrão só de leitura do usuário não segura sozinho |
 | Linhas devolvidas | até 200 | o n8n envolve a consulta num limite e diz quando cortou |
 | Tamanho do resultado | até 64 KB | o n8n corta e diz que cortou |
-| Ao mesmo tempo | 1 consulta por vez | o usuário (limite de conexões) |
-| Por hora | 30 consultas | o n8n, pelo registro |
+| Ao mesmo tempo | 1 consulta por vez | o usuário (limite de conexões, que ele mesmo não muda) |
+| Por hora | 30 consultas | a `ml.pode_consultar`, pelo registro, uma de cada vez (`pg_advisory_xact_lock`) |
 | Tentativas | 2 por pergunta | o n8n |
+
+**Limites conhecidos do que vive no usuário.** O `statement_timeout`, o `lock_timeout` e o
+`default_transaction_read_only` do `ml_consulta` são só os padrões da conexão: o próprio usuário os desfaz, com um
+`set_config` na sessão ou um `ALTER ROLE` dele mesmo numa transação que ele abre para gravar. O `lo_from_bytea` (e os
+outros `lo_*`, que criam objeto grande) e o `pg_advisory_lock` de sessão (o que segura a trava até a conexão fechar)
+também funcionam para ele, porque o Postgres os dá a todos (`PUBLIC`). O limite de conexões e a falta de permissão para
+gravar, criar e ler o `ml` ele não muda. Por isso, o que segura de verdade fica fora do usuário:
+
+- **Na conferência (`sql/188` e `sql/189`) e no "Rodar a consulta" do 56:** a lista de funções da trava 123 recusa o
+  `set_config`, os `lo_*` e os `pg_*`, a conferência recusa os parênteses desequilibrados (que fechariam o envelope antes
+  do limite de linhas), e cada consulta roda numa transação aberta com `SET TRANSACTION READ ONLY` e o `SET LOCAL` do
+  tempo e da espera.
+- **No passo à mão (3.7):** tirar do `PUBLIC`, no banco `ml`, o `EXECUTE` do `pg_advisory_lock` e do
+  `pg_advisory_lock_shared` de sessão (e dos `pg_try_` deles) e do `lo_create`, do `lo_creat` e do `lo_from_bytea`. O
+  `ml` só usa as versões `_xact`, que soltam a trava no fim da transação.
 
 ### 3.5 Mensagens do Jean
 
 1 por pergunta (2 quando ela precisa perguntar a marca ou o período). Antes, a pergunta que nenhuma leitura pronta
 respondia precisava de um PR.
+
+### 3.6 O que já saiu (o passo 1)
+
+- **As visões** (`sql/187`): as 11 da seção 3.2, com as colunas exatas da lista `scripts/consulta_colunas.json`
+  (travada; o `verificar.mjs` confere que cada visão traz só elas, nenhuma proibida, e que nenhuma expressão cita
+  o número, um HMAC ou um texto, menos a do DDD, liberada na lista; trava 122). Toda visão é
+  `security_barrier` e deixa de fora o contato esquecido, o apagado e o do número que está nos esquecidos. Onde o banco
+  não guarda a coluna pronta, a visão calcula: em `consulta.contatos`, o `criado_em` é a origem registrada (ou a primeira
+  mensagem), o `respondeu` é a entrada depois da primeira saída dela e o `ddd` sai do número brasileiro; em
+  `consulta.lotes`, o tamanho é o número de mensagens e o estado é aprovado, recusado ou esperando; o
+  `consulta.gasto_ia` soma o diário por dia e por modelo (DEC-217).
+- **O usuário** `ml_consulta`: o `sql/187` dá só o `CONNECT`, o uso do `consulta` e o `SELECT` nas visões, se ele
+  existir; nada no `ml` nem no `public` (trava 120). O Jean criou o `ml_consulta` antes do Merge do `sql/188` (a
+  credencial conectou), então as permissões já valem em produção. Os testes `187_consulta_livre.sql` (como o `ml_n8n`) e
+  `187_consulta_ml_consulta.sql` (como o `ml_consulta`) tentam gravar, ler tabela do `ml`, criar tabela e passar do tempo.
+- **O touch point** `geral.consulta_livre`: construído desde o `sql/189` e desligado (trava 87), até o Jean ligar (seção 3.7).
+- **A conferência, os limites, o registro e o dicionário** (`sql/188`), no banco, para o n8n só chamar (a regra fica
+  no banco, não no workflow): a `ml.conferir_consulta` (trava 123: um comando, `SELECT` ou `WITH`, só as visões do
+  `consulta` depois do `FROM`, do `JOIN` e de cada vírgula da lista, também a que vem depois de um `JOIN ... ON`; o
+  parêntese no `FROM` e no `JOIN` só com `SELECT`, sem `JOIN` entre parênteses; o `WITH` só no começo da consulta, e o
+  nome dele vale só ali, depois da própria definição; o `JOIN ... USING` e o `IS DISTINCT FROM` passam; só as
+  funções da lista e sem esquema na frente, sem comentário, ponto e vírgula a mais, cifrão, barra invertida, aspas
+  duplas, `E'...'` nem `U&'...'`; recusa as palavras que gravam ou travam, o `TABLE`, o `set_config`, os `lo_*`, os
+  `pg_*`, o `information_schema` e os tipos do catálogo (`reg...`), e devolve a consulta limpa); a `ml.pode_consultar`
+  (o `geral.consulta_livre` ligado e até 30 consultas na última hora, contadas uma de cada vez com o
+  `pg_advisory_xact_lock`; quando pode, já abre a linha do registro, trava 121); a tabela `ml.consultas_livres` com a
+  `ml.anotar_consulta` (completa a linha: de onde veio, a pergunta, a consulta, se rodou, o motivo, o tempo, as linhas
+  e se cortou; nunca o resultado; os números de 8 dígitos ou mais, também com espaço, hífen, ponto ou parênteses no
+  meio, mascarados na pergunta, na consulta e no motivo); o registro guarda até 30 dias (a
+  `ml.limpar_diario` do 02 o tira todo dia) e sai antes a pedido (a `ml.esquecer_contato` tira as linhas que citam o
+  nome do contato esquecido); e a `ml.dicionario_consulta`
+  (as visões, o que cada uma quer dizer, pelo comentário do `sql/187`, e as colunas com o tipo, lidos do banco; nunca
+  os dados). Nada disso é do `ml_consulta` nem do `ml_leitura`: quem chama é o `ml_n8n`. O `sql/188` repete as
+  permissões do `ml_consulta` do `sql/187`; o usuário já existia quando ele rodou, então elas valem em produção.
+  Teste: `188_consulta_conferir.sql`.
+- **Os parênteses e o tipo próprio** (`sql/189`): a `ml.conferir_consulta` recusa os parênteses desequilibrados fora
+  dos textos entre aspas (a profundidade nunca abaixo de 0 e terminando em 0); sem isso, um `)` a mais fechava o
+  envelope do "Rodar a consulta" antes do `LIMIT 201`. Na conversa recente com o Jean, a resposta da consulta fica com o
+  tipo `consulta`, sem o texto na IA dos comandos. Testes: `189_consulta_parenteses.sql` e
+  `189_consulta_envelope_ml_consulta.sql` (o envelope exato do 56, como o `ml_consulta`).
+- **A ferramenta "Consultar os dados" do 18** (o Projeto) e o **56 - Secretária - Consultar os dados**, que faz a consulta
+  para o 18 e para o 17. Sem a consulta, o 56 devolve o dicionário da `ml.dicionario_consulta` (só com o
+  `geral.consulta_livre` ligado). Com ela: a `ml.pode_consultar` e a `ml.conferir_consulta`; se passam, roda o texto
+  que a conferência devolveu pela credencial "Banco da Maria Luísa (consulta)" (o `ml_consulta`), numa transação com
+  `SET TRANSACTION READ ONLY` e o `SET LOCAL` de 5 segundos e de 1 segundo de espera, até 201 linhas; corta em 200 linhas
+  e 64 KB e diz que cortou; o erro do banco vira só o tipo (passou do tempo propõe um período menor); a
+  `ml.anotar_consulta` completa o registro, nunca com o resultado (a resposta sai do nó que rodou, sem passar pelo
+  banco); a terceira tentativa não roda. O resultado volta
+  marcado como dado, nunca ordem (trava 124). A credencial entrou no `scripts/credenciais.json`, e o `regras_n8n.mjs`
+  confere que só o "Rodar a consulta" do 56 a usa (pelo nome e pelo id), com a consulta e o parâmetro fixos, que nenhum
+  outro nó do 56 usa o `:raw`, que o "Rodar a consulta" só vem do "Rodar?", depois da conferência, que só o 18 e o 17
+  chamam o 56 (em todo `executeWorkflow` e `toolWorkflow`, pelo nome e pelo id) e que só o 56 cita a conferência.
+  Teste: `testes/n8n/consulta_livre.mjs`. Limite conhecido no Projeto: a tentativa é a que a IA do Projeto diz; o que segura é o limite de 30 por hora. No 17, as duas tentativas são do caminho, não da IA.
+- **O comando consultar no 17** (o WhatsApp do Jean), sem o "pode": a IA dos comandos reconhece a pergunta que o estado
+  e o CRM não respondem, e o 17 leva a pergunta do Jean, como ele escreveu, ao 56 (de "whatsapp"). Um caminho reto, sem
+  laço: o dicionário (desligada, ele sabe sem chamar a IA); a IA escreve a consulta ou pergunta de volta (DEC-410); o 56
+  confere, roda e anota; recusada ou com erro na consulta, a IA escreve uma segunda, a última (DEC-409); o resultado vai
+  à IA marcado como dado e a resposta só ao Jean. O limite de 30 por hora, o tempo passado (com o período menor) e a
+  recusa nas duas viram texto pronto, sem IA. Na conversa recente, fica só o tipo, sem o texto. Teste:
+  `testes/n8n/consulta_livre.mjs`.
+
+### 3.7 Como ligar
+
+O que é do Jean, uma vez, antes de ligar o `geral.consulta_livre` (o detalhe; a lista é a saas-standards#2). Nenhuma
+senha passa pelo chat nem pelo repositório.
+
+1. **Criar o usuário**, no terminal do Postgres do projeto `ml` (como o `ml_leitura` e o `ml_painel`):
+
+   ```sql
+   CREATE ROLE ml_consulta LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 1;
+   ALTER ROLE ml_consulta SET statement_timeout = '5s';
+   ALTER ROLE ml_consulta SET lock_timeout = '1s';
+   ALTER ROLE ml_consulta SET default_transaction_read_only = on;
+   \password ml_consulta
+   ```
+
+2. **Tirar do `PUBLIC` as funções de sessão** que o usuário conseguiria usar (os limites conhecidos, na seção 3.4), no
+   mesmo terminal, conectado ao banco `ml`:
+
+   ```sql
+   REVOKE EXECUTE ON FUNCTION pg_advisory_lock(bigint), pg_advisory_lock(integer, integer),
+     pg_advisory_lock_shared(bigint), pg_advisory_lock_shared(integer, integer),
+     pg_try_advisory_lock(bigint), pg_try_advisory_lock(integer, integer),
+     pg_try_advisory_lock_shared(bigint), pg_try_advisory_lock_shared(integer, integer),
+     lo_create(oid), lo_creat(integer), lo_from_bytea(oid, bytea) FROM PUBLIC;
+   ```
+
+   O `ml` só usa as versões `_xact`, que continuam liberadas. Feito: o Jean rodou este passo em 12/12/2026, às 14h44,
+   junto com a criação do `ml_consulta`.
+
+   A senha nova vai só para o gerenciador de senhas. O `CONNECT` e o `SELECT` vêm do `sql/187` e, de novo, do `sql/188`,
+   que só os dão se o usuário já existir. Feito: o Jean criou o `ml_consulta` antes do Merge do `sql/188`, e as
+   permissões entraram com ele.
+3. **A credencial do n8n**, no n8n dela: uma credencial Postgres nova com o usuário `ml_consulta` e essa senha (o mesmo
+   servidor e banco da "Banco da Maria Luísa (leitura)"). Feito: a "Banco da Maria Luísa (consulta)" conectou, e o id
+   dela, que não é segredo, está no `scripts/credenciais.json`.
 
 ## 4. A pesquisa: os padrões que já existem
 
@@ -300,9 +420,46 @@ As travas 115 a 124 (em [travas.md](../travas.md)), a construir pela ordem da se
    (`geral.consulta_livre`).
 2. Antes deste passo, o orquestrador muda o ADR 0009 (o grupo direto, nas duas entradas, seção 2.3). Depois, o
    catálogo das ordens no git e a tradução no 17 (WhatsApp), com o grupo do "pode" igual ao de hoje (tudo com o
-   "pode") até o Jean ligar o grupo direto (`geral.ordens_diretas`, desligado).
+   "pode") até o Jean ligar o grupo direto (`geral.ordens_diretas`, desligado). O ADR 0009 mudou em 12/12/2026 (saas-standards#89).
+   **Saiu:** o catálogo (`manuais/ordens.json`, uma linha por ordem: o item, o que faz, os jeitos de pedir, o que
+   precisa, o grupo, o contrário e os canais; o touch point com as listas `direto_ao_ligar` e `pode_ao_desligar`), o
+   banco (`sql/190`: a `ml.grupo_da_ordem`, a `ml.registrar_ordem_direta`, com o registro e o limite de 20 por hora,
+   a `ml.desfazer_ultima_ordem`, a `ml.guardar_ordem`, que decide se a ordem traduzida sai direta ou espera o "pode",
+   e a limpeza de todo dia, que tira o registro com mais de 30 dias) e a tradução no 17: ligado o
+   `geral.ordens_diretas`, a IA recebe o catálogo e os touch points e devolve o comando, os campos e as outras leituras;
+   com mais de uma leitura, ela pergunta com até 3 opções e nada roda (trava 117); o item direto sai na hora pelo mesmo
+   caminho do "pode", com a frase de confirmação e "Se quiser desfazer, é só falar." quando há contrário; o "desfaz"
+   pede o contrário com o grupo dele; a 21ª da hora espera o "pode", e ela avisa (trava 119); a ordem que já está
+   assim ela só diz, sem registrar (2.2, nós I e J), e a que falhou ou não mudou nada não se desfaz; o registro
+   guarda a frase e os campos mascarados, sem o número (o HMAC e o final), e o "esquecer" o apaga.
 3. A tradução no Projeto, com a aprovação a cada uso de sempre, e a entrada do que só protege em "sempre permitir"
-   (DEC-411).
+   (DEC-411). **Saiu** (`sql/191`, DEC-415): a resposta à pergunta com opções vale só para aquela pergunta e por 15
+   minutos (o 17 guarda só os itens; a mensagem seguinte do Jean a tira; o número sozinho precisa da pergunta em vigor e
+   da IA lendo o mesmo item); no Projeto, o manual traduz a conversa para os comandos da lista fechada, com a aprovação
+   a cada uso, e a ferramenta "Proteger" do 18 (a `ml.proteger_pelo_projeto`, pelo `ml_leitura`) faz sem a aprovação só
+   o que protege: pausar uma missão, ligar o parar tudo e desligar um touch point do grupo direto, registrada e com o
+   limite de 20 por hora. E as sugestões do revisor do #243: a ordem direta que não mudou ou deu erro fica sem efeito, o
+   "pôr na lista" sem o HMAC é recusado, o "esquecer" pega também o primeiro nome no registro, a missão sem envio só com
+   o `aprovar_antes` true, e o "parar tudo" já ligado ela só diz. Com isso, o `geral.ordens_diretas` pode ser ligado
+   pelo Jean (seção 6.1). **E o aviso saiu** (`sql/192`, DEC-416): cada uso da "Proteger", feito, já assim ou
+   recusado, vai ao WhatsApp do Jean em até um minuto (o banco anota só os códigos, a missão e a função; o 32 lê e o
+   30 manda), com o que foi feito, a hora e como desfazer, ou o porquê da recusa; sem a frase dele nem texto de
+   terceiro; a recusa e o já assim até 20 por hora. **E sem perda nem enxurrada** (`sql/193`, DEC-417): o 32 só marca
+   a rodada como avisada depois de o 30 voltar bem; o 30 que falha devolve a rodada para o minuto seguinte (até 5
+   vezes), e o que fica sem aviso (o n8n caiu no meio) nunca sai em dobro: o 01 diz quantos, por e-mail. A recusa
+   "desligado" e o já assim repetidos avisam uma vez por hora por item e motivo, com as vezes ("o Projeto me pediu 7
+   vezes desde as 9h05"), tudo o que o 32 pega numa rodada vira um aviso só, e passados os 20 da hora uma linha
+   "limite" conta quantas vezes o Projeto continuou insistindo.
+
+### 6.1 Como ligar as ordens diretas
+
+O que é do Jean, quando ele quiser (o detalhe; a lista é a saas-standards#2):
+
+1. **No app do Claude**, no conector "n8n Maria Luísa (leitura)", pôr só a "Proteger" e a "Segurar a conversa" em
+   "sempre permitir" (DEC-411); o resto continua pedindo a aprovação a cada uso.
+2. **Ligar o `geral.ordens_diretas`**, pelo Projeto: pedir "liga o geral.ordens_diretas" e aprovar o comando
+   "mudar um touch point" (o 81). Para desligar, o mesmo, com "desliga"; desligado, tudo volta a ser como antes (o 17 pede o "pode" do que
+   pedia, e a "Proteger" recusa).
 
 ## As decisões do Jean (11/12/2026)
 

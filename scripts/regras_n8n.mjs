@@ -25,12 +25,27 @@ export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_con
 // A única ferramenta do 18 que grava, e só protege (DEC-323, trava 104): segurar a conversa de um contato na hora, sem a
 // aprovação do execute_workflow. Pelo nome e pela consulta fixa; o contato vai só como parâmetro.
 export const PROTECAO_18 = { nome: 'Segurar a conversa', consulta: 'SELECT ml.segurar_conversa($1) AS segurada;' };
+// A segunda, e a última (DEC-411, DEC-415, trava 116): a "Proteger" só pausa uma missão, liga o parar tudo ou desliga
+// um touch point do grupo direto, com as ordens diretas ligadas, registrada e com o limite (ml.proteger_pelo_projeto).
+export const PROTEGER_18 = { nome: 'Proteger', consulta: 'SELECT ml.proteger_pelo_projeto($1, $2::jsonb, $3) AS r;' };
 // A busca de empresas (DEC-108): o 07 é o único que chama a SerpAPI, com a credencial dela, e o 18 só chama o 07.
 export const BUSCA = '07 - Sistema - Buscar empresas';
 // A pesquisa na internet (DEC-126): o 08 chama a SerpAPI (o motor geral do Google), com a mesma credencial do 07, e o
 // 18 só chama o 08 pela "Pesquisar na internet". Os dois são só leitura e não usam o banco.
 export const PESQUISA = '08 - Sistema - Pesquisar na internet';
 export const CREDENCIAL_BUSCA = 'SerpAPI (busca de empresas)';
+// A consulta livre (DEC-404; travas 120 a 124): o 56 é o único que entra no banco como o ml_consulta, com a credencial
+// dele, só no "Rodar a consulta" e só com a consulta fixa abaixo (o texto que a ml.conferir_consulta devolveu entra só
+// como o parâmetro $1:raw); a conferência, os limites, o registro e o dicionário (ml.pode_consultar,
+// ml.conferir_consulta, ml.anotar_consulta, ml.dicionario_consulta) também só no 56. Quem chama o 56: só o 18 (a
+// "Consultar os dados") e o 17, nunca a IA das conversas nem um workflow que fala com contato (trava 124).
+export const CONSULTA_LIVRE = '56 - Secretária - Consultar os dados';
+export const CREDENCIAL_CONSULTA = 'Banco da Maria Luísa (consulta)';
+// O id da credencial no n8n dela (o mesmo de scripts/credenciais.json): o "Rodar a consulta" usa esta, pelo nome e pelo id.
+export const CREDENCIAL_CONSULTA_ID = 'JZIsIX2tuQUIEPOo';
+// O parâmetro fixo do "Rodar a consulta": só o texto que a conferência devolveu, nada mais (o $1:raw).
+export const PARAMETRO_CONSULTA = '={{ [ $json.consulta ] }}';
+export const RODAR_CONSULTA = { nome: 'Rodar a consulta', consulta: "SET TRANSACTION READ ONLY;\nSET LOCAL statement_timeout = '5s';\nSET LOCAL lock_timeout = '1s';\nSELECT COALESCE(json_agg(r), '[]'::json) AS linhas FROM (SELECT * FROM ($1:raw) AS q LIMIT 201) AS r;" };
 // O token das melhorias (DEC-294): só Issues e PRs deste repositório, só no 85.
 export const CREDENCIAL_MELHORIAS = 'Token das melhorias (GitHub)';
 // Sem Google no n8n dela (DEC-114): marcar e mudar compromisso só passa pelo conector do Jean, no Projeto. Nenhuma API
@@ -46,7 +61,7 @@ function chama(alvo, nome) {
   return v === 'nome:' + nome || (alvo?.cachedResultName === nome && /^[A-Za-z0-9]{8,40}$/.test(v));
 }
 // As ferramentas do 18 que chamam outro workflow: cada uma só o seu (DEC-108, DEC-126).
-const FERRAMENTAS_18 = { 'Buscar empresas': BUSCA, 'Pesquisar na internet': PESQUISA };
+const FERRAMENTAS_18 = { 'Buscar empresas': BUSCA, 'Pesquisar na internet': PESQUISA, 'Consultar os dados': CONSULTA_LIVRE };
 
 export function perigos(w) {
   const out = [];
@@ -72,12 +87,30 @@ export function perigos(w) {
     }
     if (num === 18 && !['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote',
         '@n8n/n8n-nodes-langchain.toolWorkflow'].includes(n.type))
-      out.push(`o 18 só tem o MCP Server Trigger, os nós do banco, a "Buscar empresas" e a "Pesquisar na internet": "${n.name}" (${n.type}) não pode`);
+      out.push(`o 18 só tem o MCP Server Trigger, os nós do banco, a "Buscar empresas", a "Pesquisar na internet" e a "Consultar os dados": "${n.name}" (${n.type}) não pode`);
     // As ferramentas do 18 que chamam outro workflow (ADR 0009, DEC-108, DEC-126): a "Buscar empresas", que chama o 07, e
     // a "Pesquisar na internet", que chama o 08; nada mais.
     if (num === 18 && n.type === '@n8n/n8n-nodes-langchain.toolWorkflow'
         && (!Object.hasOwn(FERRAMENTAS_18, n.name) || !chama((n.parameters || {}).workflowId, FERRAMENTAS_18[n.name])))
-      out.push(`o nó "${n.name}" do 18 chama outro workflow que não o ${BUSCA} nem o ${PESQUISA}`);
+      out.push(`o nó "${n.name}" do 18 chama outro workflow que não o ${BUSCA}, o ${PESQUISA} nem o ${CONSULTA_LIVRE}`);
+    // A consulta livre (trava 120): a credencial do ml_consulta só no "Rodar a consulta" do 56, com a consulta fixa, na
+    // transação (queryBatching), e o texto da IA só como o $1:raw; o 56 não chama outro workflow nem a rede.
+    for (const c of Object.values(n.credentials || {})) if (c && (c.name === CREDENCIAL_CONSULTA || c.id === CREDENCIAL_CONSULTA_ID)
+        && (num !== 56 || n.name !== RODAR_CONSULTA.nome || n.type !== 'n8n-nodes-base.postgres'
+            || String((n.parameters || {}).query || '') !== RODAR_CONSULTA.consulta
+            || ((n.parameters || {}).options || {}).queryBatching !== 'transaction'))
+      out.push(`o nó "${n.name}" usa a credencial da consulta livre fora do "${RODAR_CONSULTA.nome}" do 56, com a consulta fixa e na transação (trava 120)`);
+    // O "Rodar a consulta" do 56: só a credencial da consulta (o nome e o id), o parâmetro fixo e nenhum outro nó do 56
+    // com o :raw (o texto entra cru só ali, depois da conferência; trava 123).
+    if (num === 56 && n.name === RODAR_CONSULTA.nome) {
+      const cs = Object.values(n.credentials || {});
+      if (cs.length !== 1 || cs[0]?.name !== CREDENCIAL_CONSULTA || cs[0]?.id !== CREDENCIAL_CONSULTA_ID)
+        out.push(`o "${RODAR_CONSULTA.nome}" do 56 não usa só a credencial "${CREDENCIAL_CONSULTA}" (o nome e o id; trava 120)`);
+      if (((n.parameters || {}).options || {}).queryReplacement !== PARAMETRO_CONSULTA)
+        out.push(`o "${RODAR_CONSULTA.nome}" do 56 não usa o parâmetro fixo ${PARAMETRO_CONSULTA} (trava 123)`);
+    } else if (num === 56 && n.type !== 'n8n-nodes-base.stickyNote' && /:raw\b/.test(txt)) out.push(`o nó "${n.name}" do 56 usa o :raw fora do "${RODAR_CONSULTA.nome}" (trava 123)`);
+    if (num === 56 && /^(n8n-nodes-base\.(httpRequest|executeWorkflow)$|@n8n\/n8n-nodes-langchain\.)/.test(n.type || ''))
+      out.push(`o 56 não chama outro workflow, a rede nem a IA: "${n.name}" (${n.type}) não pode (trava 124)`);
     // O 07 (a busca) e o 08 (a pesquisa) não usam o banco: o que o Projeto pede por eles não grava nada (trava 38).
     if ((num === 7 || num === 8) && /postgres/i.test(n.type || '')) out.push(`o nó "${n.name}" do 0${num} usa o banco (trava 38)`);
     // A SerpAPI só no 07 e no 08 (trava 38).
@@ -127,8 +160,11 @@ export function perigos(w) {
     }
     // As quatro consultas do 18 são fixas (DEC-066, DEC-185, DEC-334): o contato da "Ler conversa" vai só como parâmetro.
     if (num === 18 && n.type === 'n8n-nodes-base.postgresTool' && !LEITURAS.includes(String((n.parameters || {}).query || '').trim())
-        && !(n.name === PROTECAO_18.nome && String((n.parameters || {}).query || '').trim() === PROTECAO_18.consulta))
-      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das quatro leituras e da "Segurar a conversa"`);
+        && !(n.name === PROTECAO_18.nome && String((n.parameters || {}).query || '').trim() === PROTECAO_18.consulta)
+        && !(n.name === PROTEGER_18.nome && String((n.parameters || {}).query || '').trim() === PROTEGER_18.consulta))
+      out.push(`o nó "${n.name}" do 18 tem uma consulta fora das quatro leituras, da "Segurar a conversa" e da "Proteger"`);
+    // A "Proteger" só pelo 18 (DEC-415, trava 116).
+    if (/ml\.proteger_pelo_projeto\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" chama a "Proteger" fora do 18 (trava 116)`);
     // Segurar a conversa só pelo 18, a ferramenta de proteção do Projeto (DEC-323, trava 104).
     if (/ml\.segurar_conversa\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" segura a conversa fora do 18 (trava 104)`);
     // Variáveis do servidor: só as três, sempre pelo nome (DEC-050, DEC-058). $env sem nome (o objeto inteiro, uma
@@ -164,6 +200,15 @@ export function perigos(w) {
     // A chave geral da Evolution nunca: nada das rotas de instância (trava 17).
     if (/\/instance\/(create|delete|logout|restart|fetchInstances|setPresence)|\/settings\/set|AUTHENTICATION_API_KEY/i.test(txt)) out.push(`o nó "${n.name}" chama uma rota da chave geral da Evolution`);
   }
+  // No 56, o "Rodar a consulta" só vem do "Rodar?", que só vem do "Preparar a consulta" (depois da conferência,
+  // trava 123): nenhuma ligação pula a conferência.
+  if (num === 56) {
+    const de = alvo => Object.entries(w.connections || {}).flatMap(([orig, c]) => ((c || {}).main || [])
+      .flatMap((saida, i) => (saida || []).filter(l => l && l.node === alvo).map(() => orig + '#' + i)));
+    if (de(RODAR_CONSULTA.nome).join() !== 'Rodar?#0') out.push(`o "${RODAR_CONSULTA.nome}" do 56 recebe de outro nó que não o "Rodar?" (trava 123)`);
+    if (de('Rodar?').join() !== 'Preparar a consulta#0') out.push('o "Rodar?" do 56 recebe de outro nó que não o "Preparar a consulta" (trava 123)');
+    if (de('Preparar a consulta').join() !== 'Pode consultar e conferir#0') out.push('o "Preparar a consulta" do 56 não vem da conferência (trava 123)');
+  }
   return out;
 }
 
@@ -179,6 +224,18 @@ export function regrasDoGit(w) {
     if (/ml\.(ler_estado|ler_conversa|ler_crm)\b/.test(txt) && num !== 18 && num !== 17)
       out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18 e do 17`);
     // O detalhe das instruções do Projeto só pela "Ler o manual" do 18 (DEC-334); o 17 lê o manual inteiro pela ml.ler_manual.
+    // A conferência, os limites, o registro e o dicionário da consulta livre só no 56 (trava 123, DEC-404).
+    if (/ml\.(pode_consultar|conferir_consulta|anotar_consulta|dicionario_consulta)\b/.test(txt) && num !== 56)
+      out.push(`o nó "${n.name}" usa a consulta livre fora do 56 (trava 123)`);
+    // Quem chama o 56: só o 18 e o 17 (trava 124), nunca a IA das conversas (o 21) nem quem fala com contato. Em todo
+    // executeWorkflow e toolWorkflow, pelo nome (o git) e pelo id com o nome guardado (o n8n), como a chama() confere.
+    const alvo = (n.parameters || {}).workflowId;
+    const chamaO56 = chama(alvo, CONSULTA_LIVRE) || (typeof alvo === 'object' && alvo?.cachedResultName === CONSULTA_LIVRE)
+      || String(typeof alvo === 'object' ? alvo?.value || '' : alvo || '').includes(CONSULTA_LIVRE);
+    if (/^(n8n-nodes-base\.executeWorkflow|@n8n\/n8n-nodes-langchain\.toolWorkflow)$/.test(n.type || '') && chamaO56 && num !== 18 && num !== 17)
+      out.push(`o nó "${n.name}" chama a consulta livre fora do 18 e do 17 (trava 124)`);
+    else if (txt.includes(CONSULTA_LIVRE) && num !== 18 && num !== 17 && n.type !== 'n8n-nodes-base.stickyNote')
+      out.push(`o nó "${n.name}" chama a consulta livre fora do 18 e do 17 (trava 124)`);
     if (/ml\.ler_o_manual\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" usa a "Ler o manual" fora do 18 (DEC-334)`);
     // As perguntas do CRM ao Jean gravam cada pergunta como feita: só o 62 as chama, uma vez por dia útil (trava 54).
     if (/ml\.perguntas_do_dia\b/.test(txt) && num !== 62) out.push(`o nó "${n.name}" chama as perguntas do CRM fora do 62 (trava 54)`);

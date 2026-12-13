@@ -1015,6 +1015,17 @@
       }
     },
     {
+      "id": "98fa1dc4-5589-561f-92b0-b6d3e0d14897",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2660,
+        320
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(6::smallint, $1, $2);",
@@ -1022,28 +1033,14 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler a reserva\",\"Montar os pedidos\",\"Na reserva?\",\"Perguntar ao Claude\",\"Ver a resposta do Claude\",\"O Claude respondeu?\",\"Os créditos acabaram?\",\"Esperar (Claude)\",\"Ligar a reserva\",\"A reserva mudou?\",\"Avisar: a OpenAI assumiu\",\"Perguntar à OpenAI\",\"Ver a resposta da OpenAI\",\"A OpenAI respondeu?\",\"Tentar de novo?\",\"Esperar (OpenAI)\",\"Parar a IA\",\"A parada mudou?\",\"Avisar: a IA parou\",\"Devolver: a IA parou\",\"Somar o gasto\",\"Avisar: o Claude falhou\",\"Devolver a resposta\",\"Tentar o Claude de novo?\",\"Avisar hoje?\",\"Avisar o Jean hoje?\",\"Dentro da verba?\",\"Avisar o teto?\",\"Avisar: o teto de verba\",\"Devolver: o teto de verba\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
-      "id": "98fa1dc4-5589-561f-92b0-b6d3e0d14897",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        2660,
-        320
-      ],
-      "executeOnce": true,
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver a resposta\", \"Devolver: a IA parou\", \"Devolver: o teto de verba\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      },
       "id": "3ff9b955-7ef2-5f85-b154-5f16d3512ffd",
       "name": "Devolver o resultado",
       "type": "n8n-nodes-base.code",
@@ -1051,7 +1048,10 @@
       "position": [
         2880,
         320
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver a resposta\", \"Devolver: a IA parou\", \"Devolver: o teto de verba\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      }
     }
   ],
   "connections": {

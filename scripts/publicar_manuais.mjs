@@ -11,8 +11,11 @@ let arquivos = fs.existsSync('manuais') ? fs.readdirSync('manuais').filter(f => 
 // Os manuais dos papéis da empresa de agentes (DEC-204): manuais/papeis/<papel>.md, publicados como papel_<papel>.
 if (fs.existsSync('manuais/papeis')) arquivos.push(...fs.readdirSync('manuais/papeis').filter(f => /^[a-z_]+\.md$/.test(f)).map(f => path.join('manuais', 'papeis', f)));
 // Os conjuntos de teste dos papéis (DEC-244): testes/papeis/<papel>.json, publicados como testes_<papel>.
+// O catálogo das ordens (DEC-404, trava 115): manuais/ordens.json, publicado como ordens (o banco lê o grupo dele).
+if (fs.existsSync('manuais/ordens.json')) arquivos.push(path.join('manuais', 'ordens.json'));
 if (fs.existsSync('testes/papeis')) arquivos.push(...fs.readdirSync('testes/papeis').filter(f => /^[a-z_]+\.json$/.test(f)).map(f => path.join('testes', 'papeis', f)));
 const nomeDoPapel = f => path.dirname(f) === path.join('testes', 'papeis') ? 'testes_' + path.basename(f, '.json')
+  : f === path.join('manuais', 'ordens.json') ? 'ordens'
   : (path.dirname(f) === path.join('manuais', 'papeis') ? 'papel_' : '') + path.basename(f, '.md');
 if (args[0] === '--lista') {
   const mudados = new Set(fs.readFileSync(args[1], 'utf8').split('\n').map(s => s.trim()).filter(Boolean));

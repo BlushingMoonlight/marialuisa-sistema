@@ -5,11 +5,15 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (389)
+## Decisões (393)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-413 | O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado | — |
+| DEC-418 | O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado | — |
+| DEC-417 | O aviso da "Proteger" sem perda, sem enxurrada e com o limite contado | sql/193; trava 76, 116 |
+| DEC-416 | A "Proteger" do Projeto avisa o Jean pelo WhatsApp a cada uso, também na recusa | sql/192; trava 76, 116 |
+| DEC-415 | O passo 3 das ordens diretas: a resposta à pergunta vale 15 minutos, e o Projeto ganha a "Proteger" | sql/191; trava 115, 119, 121 |
+| DEC-414 | Um jeito só de dar uma falha como resolvida, na Maria e na RXSync | — |
 | DEC-412 | O sucesso conta só para a falha cujo nó rodou na execução, e não pelo número do workflow | sql/186; trava 125 |
 | DEC-411 | No Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege | trava 104; trava 118 |
 | DEC-410 | Na consulta livre ambígua, ela pergunta só quando falta a marca ou o período | — |
@@ -523,8 +527,8 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de um contato nunca são traduzidos para ordem. Limite conhecido no Projeto: o n8n (…) | n8n, Projeto |
 | 119 | Toda ordem direta é registrada e confirmada ao Jean com o jeito de desfazer; até 20 por hora, depois o "pode" | banco, n8n |
 | 120 | O usuário `ml_consulta` só tem `SELECT` nas visões do esquema `consulta`: `REVOKE USAGE` nos esquemas `ml` e `public`, sem poder criar nada, as visões com (…) | banco |
-| 121 | Os limites da consulta livre: 200 linhas, 64 KB, 30 por hora, 2 tentativas; o que passa é cortado e dito ao Jean | n8n, banco |
+| 121 | Os limites da consulta livre: 200 linhas, 64 KB, 30 por hora, 2 tentativas; o que passa é cortado e dito ao Jean; o registro guarda até 30 dias e sai antes a (…) | n8n, banco |
 | 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ, nome de empresa nem o esquecido e o apagado; o nome da pessoa (…) | banco, Git |
-| 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco segura (…) | n8n |
+| 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco segura (…) | banco, n8n |
 | 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e (…) | n8n, Projeto |
 | 125 | A falha de um workflow só se resolve com 3 sucessos seguidos do caminho dela depois da última vez que ela se repetiu, nunca pelo silêncio: o "voltou a (…) | banco, n8n, Git |
