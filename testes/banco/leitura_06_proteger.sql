@@ -1,5 +1,5 @@
 -- Teste: o ml_leitura (o 18, a "Proteger") só protege pela ml.proteger_pelo_projeto: não registra, não guarda ordem nem
--- muda nada por outro caminho (DEC-411, DEC-415; trava 116). Roda como o ml_leitura. Dados inventados.
+-- muda nada por outro caminho, nem mexe no aviso ao Jean (DEC-411, DEC-415, DEC-416; trava 116). Roda como o ml_leitura. Dados inventados.
 DO $t$
 BEGIN
   ASSERT ml.proteger_pelo_projeto('aprovar_lote', '{"lote_id": 1}', 'aprova')->>'motivo' = 'nao_so_protege', 'o ml_leitura aprovou um lote';
@@ -15,6 +15,17 @@ BEGIN
   BEGIN UPDATE ml.ordens_diretas SET sem_efeito = true WHERE false; ASSERT false, 'o ml_leitura mudou o registro';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN DELETE FROM ml.perguntas_de_ordem; ASSERT false, 'o ml_leitura tirou a pergunta';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  -- O aviso da "Proteger" (DEC-416): o ml_leitura não lê, não muda e não manda pelo outro caminho.
+  BEGIN PERFORM 1 FROM ml.avisos_da_protecao; ASSERT false, 'o ml_leitura leu os avisos';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN DELETE FROM ml.avisos_da_protecao; ASSERT false, 'o ml_leitura tirou um aviso';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM ml.protecoes_a_avisar(); ASSERT false, 'o ml_leitura marcou os avisos';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM ml.fazer_protecao('parar_tudo', '{}', 'x'); ASSERT false, 'o ml_leitura protegeu sem o aviso';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM ml.anotar_aviso_da_protecao('parar_tudo', '{}', '{"ok": true}'); ASSERT false, 'o ml_leitura anotou um aviso';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END
 $t$;

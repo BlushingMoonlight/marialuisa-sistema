@@ -441,7 +441,10 @@ As travas 115 a 124 (em [travas.md](../travas.md)), a construir pela ordem da se
    limite de 20 por hora. E as sugestões do revisor do #243: a ordem direta que não mudou ou deu erro fica sem efeito, o
    "pôr na lista" sem o HMAC é recusado, o "esquecer" pega também o primeiro nome no registro, a missão sem envio só com
    o `aprovar_antes` true, e o "parar tudo" já ligado ela só diz. Com isso, o `geral.ordens_diretas` pode ser ligado
-   pelo Jean (seção 6.1).
+   pelo Jean (seção 6.1). **E o aviso saiu** (`sql/192`, DEC-416): cada uso da "Proteger", feito, já assim ou
+   recusado, vai ao WhatsApp do Jean em até um minuto (o banco anota só os códigos, a missão e a função; o 32 lê e o
+   30 manda), com o que foi feito, a hora e como desfazer, ou o porquê da recusa; sem a frase dele nem texto de
+   terceiro; a recusa e o já assim até 20 por hora.
 
 ### 6.1 Como ligar as ordens diretas
 
