@@ -14,8 +14,8 @@ const LIGADAS = { catalogo, touch_points: [{ nome: 'geral.resumo_dia', o_que: 'o
 const NUM = '47' + '9999' + '90000', FORMATADO = '(47) 9' + '9999-' + '0000', ESCRITO = '47 9' + '9999-' + '0000';
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
-const entender = (comando, campos, ordens = null, outras, texto = 'ordem do ensaio', env = {}) => rodar(no('Entender a ordem').jsCode,
-  nome => ({ 'Ler a ordem': mk({ texto }), 'Ler as instruções': mk({ esperando: null, estado: {}, ordens }) })[nome],
+const entender = (comando, campos, ordens = null, outras, texto = 'ordem do ensaio', env = {}, pergunta = null) => rodar(no('Entender a ordem').jsCode,
+  nome => ({ 'Ler a ordem': mk({ texto }), 'Ler as instruções': mk({ esperando: null, estado: {}, ordens, pergunta }) })[nome],
   mk({ ok: true, r: { comando, campos: JSON.stringify(campos), resposta: '', ...(outras ? { outras } : {}) } }), env)[0].json;
 
 caso('desligadas, o que roda direto continua rodando direto, e o desfazer não existe', () => {
@@ -70,7 +70,7 @@ caso('a ordem direta roda pelo mesmo caminho do "pode" e diz como desfazer', () 
   assert.match(no('Guardar a ordem').query, /ml\.guardar_ordem\(\$1, \$2::jsonb, \$3\)/);
   assert.match(no('Ler as instruções').query, /ml\.catalogo_das_ordens\(\) AS ordens/);
   assert.match(no('Marcar o ponto').query, /\$4 AS desfazivel, \$5 AS ordem_id/);
-  assert.match(no('Ver o resultado').query, /ml\.anotar_ordem_direta\(\$3, s\.r\)/);
+  assert.match(no('Ver o resultado').query, /ml\.anotar_ordem_direta\(\$3, CASE WHEN \$4 = 'true' THEN '\{"feito": false\}'::jsonb ELSE s\.r END\)/);
 });
 caso('ligadas, a IA recebe o catálogo e os touch points e devolve as outras leituras; desligadas, o pedido de sempre', () => {
   const montar = ordens => rodar(no('Montar o pedido').jsCode, nome => ({ 'Ler a ordem': mk({ texto: 'para de mandar o resumo do dia' }), 'Ler as instruções': mk({ esperando: null }) })[nome],
@@ -134,5 +134,53 @@ caso('o "já está assim" e a ordem sem efeito: ela diz, e o "desfaz" só aparec
     'Marcar o ponto': mk({ comando: '12', pedido: '{"acao":"pausar"}', desfazivel: 'true' }) })[nome], mk({ e: {} }))[0].json.texto;
   assert.equal(contar(true), 'Pausei a missão. Se quiser desfazer, é só falar.');
   assert.equal(contar(false), 'Pausei a missão.');
+});
+caso('a resposta à pergunta com opções vale uma vez e por 15 minutos (trava 117, DEC-415)', () => {
+  // A pergunta guarda só os itens das opções.
+  const q = entender('mudar_touch_point', { acao: 'desligar', nome: 'geral.resumo_dia' }, LIGADAS, ['mudar_avisos']);
+  assert.deepEqual(q.pergunta_opcoes, ['desligar_touch_point', 'mudar_avisos']);
+  const ops = { opcoes: ['desligar_touch_point', 'mudar_avisos'], vale: true };
+  // O número da opção, com a pergunta em vigor e a IA lendo o mesmo item: segue.
+  assert.equal(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], '2', {}, ops).acao, 'pendente');
+  assert.equal(entender('mudar_touch_point', { acao: 'desligar', nome: 'geral.resumo_dia' }, LIGADAS, [], 'a 1', {}, ops).acao, 'pendente');
+  // Os ordinais também (S4 do PR #244): "a segunda", "2ª", "o primeiro", "Terceira".
+  for (const t of ['a segunda', '2ª', 'segundo', 'a 2ª.', 'opção 2º']) assert.equal(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], t, {}, ops).acao, 'pendente', t);
+  assert.equal(entender('mudar_touch_point', { acao: 'desligar', nome: 'geral.resumo_dia' }, LIGADAS, [], 'A primeira', {}, ops).acao, 'pendente');
+  assert.match(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'a primeira', {}, ops).texto, /^Não entendi qual das opções/);
+  assert.match(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'a segunda', {}, null).texto, /^Essa pergunta já passou/);
+  assert.match(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'terceira', {}, ops).texto, /^Não entendi qual das opções/);
+  // A frase que só começa com o ordinal não é a resposta sozinha.
+  assert.equal(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'a segunda vez que peço: manda o resumo pelo whatsapp', {}, null).acao, 'pendente');
+  // O número que não bate com o item que a IA leu: nada roda.
+  assert.match(entender('pedir_parecer', { missao_id: 1 }, LIGADAS, [], '2', {}, ops).texto, /^Não entendi qual das opções/);
+  // Passou de 15 minutos, ou não havia pergunta: o número sozinho não escolhe nada.
+  assert.match(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], '2', {}, { ...ops, vale: false }).texto, /^Essa pergunta já passou/);
+  assert.match(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'opção 2', {}, null).texto, /^Essa pergunta já passou/);
+  // A frase inteira não depende da pergunta; desligadas, nada muda.
+  assert.equal(entender('mudar_avisos', { resumo: 'whatsapp' }, LIGADAS, [], 'manda o resumo pelo whatsapp', {}, null).acao, 'pendente');
+  assert.equal(entender('pausar_missao', { missao_id: 1 }, null, undefined, '2', {}, null).acao, 'rodar');
+  // O Montar o pedido diz à IA a pergunta em vigor, ou que ela passou, só com os itens.
+  const montar = pergunta => rodar(no('Montar o pedido').jsCode, nome => ({ 'Ler a ordem': mk({ texto: '2' }), 'Ler as instruções': mk({ esperando: null }) })[nome],
+    mk({ manual: '', estado: {}, memoria: [], ordens: LIGADAS, pergunta }))[0].json.contexto;
+  assert.match(montar(ops), /numeradas: 1\) desligar_touch_point, 2\) mudar_avisos\./);
+  assert.match(montar({ ...ops, vale: false }), /passou de 15 minutos/);
+  assert.doesNotMatch(montar(null), /numeradas|15 minutos/);
+  // O banco guarda e toma a pergunta.
+  assert.match(no('Ler as instruções').query, /ml\.tomar_pergunta_de_ordem\(\) AS pergunta/);
+  assert.match(no('Anotar a mensagem ao Jean').query, /ml\.guardar_pergunta_de_ordem\(NULLIF\(\$6, ''\)::jsonb\)/);
+  assert.match(no('Anotar a mensagem ao Jean').options.queryReplacement, /pergunta_opcoes/);
+});
+caso('S4: a missão sem envio só com o aprovar_antes true, como no banco', () => {
+  const bf = v => ({ briefing: { papel: 'recados', aprovar_antes: v } });
+  assert.match(entender('criar_missao', bf(true), LIGADAS, ['pedir_parecer']).texto, /^Você quer: 1\) /);
+  assert.deepEqual(entender('criar_missao', bf(true), LIGADAS, ['pedir_parecer']).pergunta_opcoes[0], 'criar_missao_sem_envio');
+  assert.deepEqual(entender('criar_missao', bf('true'), LIGADAS, ['pedir_parecer']).pergunta_opcoes[0], 'criar_missao_sem_envio');
+  assert.notEqual((entender('criar_missao', bf('sim'), LIGADAS, ['pedir_parecer']).pergunta_opcoes || [])[0], 'criar_missao_sem_envio');
+});
+caso('S1: o touch point que não mudou e o workflow que deu erro deixam a ordem sem efeito', () => {
+  assert.match(no('Mudar o touch point').query, /CASE WHEN \$2 <> '' AND NOT COALESCE\(\(s\.t->>'ok'\)::boolean, false\) THEN ml\.anotar_ordem_direta\(\$2, '\{"feito": false\}'::jsonb\)/);
+  assert.match(no('Mudar o touch point').options.queryReplacement, /Marcar o ponto'\)\.isExecuted/);
+  assert.match(no('Ver o resultado').options.queryReplacement, /String\(!!\$json\.error\) \] \}\}$/);
+  assert.equal(pedir({ ok: false, motivo: 'sem_numero_hmac', item: 'nao_responder_incluir' }, 'nao_responder', { acao: 'incluir' }), 'Agora não consigo pôr esse número na lista por aqui. Faz pelo Projeto?');
 });
 console.log(`\nAs ordens diretas no 17: ${n} casos certos.`);

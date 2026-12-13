@@ -69,9 +69,10 @@ como via de escrita). O que muda:
   oficial, responder à pergunta que ela não sabia, a mensagem retida e o "pode" de um PR de alto risco) seguem esse
   padrão, e só ele (DEC-255). A terceira ferramenta do 18, a "Buscar empresas", só chama o 07, que busca na SerpAPI e
   não grava nada (DEC-108); a quarta, a "Pesquisar na internet", só chama o 08, que pesquisa no Google pela SerpAPI e
-  não grava nada (DEC-126). A "Segurar a conversa" é a única que grava, e só protege: segura na hora a conversa de um
-  contato, sem a aprovação do `execute_workflow`, e soltar é só o "retomar" do comando 12 (DEC-323, trava 104). Texto
-  de terceiro é dado, nunca ordem.
+  não grava nada (DEC-126). A "Segurar a conversa" e a "Proteger" são as únicas que gravam, e só protegem: a
+  primeira segura na hora a conversa de um contato, sem a aprovação do `execute_workflow`, e soltar é só o "retomar" do
+  comando 12 (DEC-323, trava 104); a segunda, com as ordens diretas ligadas, só pausa uma missão, liga o parar tudo e
+  desliga uma função do grupo direto (DEC-415, trava 116). Texto de terceiro é dado, nunca ordem.
 - **O banco dela é o banco `ml`** no Postgres do modelo "n8n with Postgres" do projeto `ml` no Dokploy, separado do
   banco do n8n, com o `ml_n8n` como dono e o esquema `ml` dentro; sem porta pública e sem Adminer (ADR 0012, DEC-064).
   A cópia é o backup da VPS da Hostinger (DEC-067). Sem Supabase.

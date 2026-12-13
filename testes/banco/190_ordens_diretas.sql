@@ -117,10 +117,12 @@ BEGIN
   r := ml.guardar_ordem('desfazer', '{}', 'desfaz');
   ASSERT NOT (r->>'direta')::boolean AND r->>'comando' = 'retomar_missao' AND r->>'desfaz' = 'pausar_missao', 'o desfazer do pausar: ' || r::text;
   -- O desfazer de um item com contrário direto sai na hora.
-  r := ml.guardar_ordem('nao_responder', '{"acao": "incluir", "numero": "47999990000"}', 'não responde esse');
+  -- O número vai com o HMAC e o final, como o 17 manda (sem o HMAC, recusado: sql/191, S2).
+  r := ml.guardar_ordem('nao_responder', jsonb_build_object('acao', 'incluir', 'numero', '47999990000', 'numero_hmac', repeat('e', 64), 'final', '0000'), 'não responde esse');
   ASSERT (r->>'direta')::boolean, 'o incluir não saiu direto: ' || r::text;
   r := ml.guardar_ordem('desfazer', '{}', 'desfaz');
-  ASSERT NOT (r->>'direta')::boolean AND r->>'comando' = 'nao_responder' AND r->'campos'->>'acao' = 'tirar', 'o desfazer do incluir: ' || r::text;
+  -- O contrário é o tirar (o número não entrou de fato aqui, que o 17 não rodou: o tirar responde que já está assim).
+  ASSERT r->>'comando' = 'nao_responder' AND r->'campos'->>'acao' = 'tirar', 'o desfazer do incluir: ' || r::text;
   -- Sem contrário.
   r := ml.guardar_ordem('pedir_parecer', '{"missao_id": 1}', 'parecer');
   ASSERT (r->>'direta')::boolean AND NOT (r->>'desfazivel')::boolean, 'o parecer: ' || r::text;

@@ -4,8 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-415**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-416**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-415 — O passo 3 das ordens diretas: a resposta à pergunta vale 15 minutos, e o Projeto ganha a "Proteger"
+
+13/12/2026. Pedido do Jean, depois do Merge do PR #243 (o passo 2), passado pelo orquestrador: as Pendências do #243
+para o passo 3 e as 4 sugestões do revisor. Aplica a DEC-404 e a DEC-411. `sql/191`; o 17 e o 18; travas 115 a 119
+e 121. O fluxo: `docs/fluxo/conversa.md`, seção 6. O `geral.ordens_diretas` continua desligado: liga o Jean.
+
+- **A resposta à pergunta com opções** (trava 117): o 17 guarda só os itens das opções (`ml.perguntas_de_ordem`, a
+  última pergunta, nunca a frase do Jean). A mensagem seguinte dele a tira (`ml.tomar_pergunta_de_ordem`), então ela
+  vale uma vez, e só por 15 minutos. A mensagem que é só o número de uma opção ("2", "a 2", "opção 2", "a segunda", "2ª") precisa da
+  pergunta em vigor e da IA lendo o mesmo item dessa opção; senão, nada roda, e ela diz que a pergunta passou ou
+  pergunta de novo. A IA recebe a pergunta em vigor no contexto, só com os itens.
+- **A tradução no Projeto** (DEC-411): a aprovação do app a cada uso continua para todo comando da lista fechada; o
+  manual do Projeto diz como entender a ordem em conversa, perguntar com até 3 opções e nunca tomar o lido como ordem.
+- **A entrada do que só protege:** a ferramenta "Proteger" do 18 (`ml.proteger_pelo_projeto`, pelo `ml_leitura`),
+  que o Jean pode pôr em "sempre permitir". Só três itens: pausar uma missão, ligar o parar tudo e desligar um touch
+  point do grupo direto. Só com o `geral.ordens_diretas` ligado; com o parar tudo ligado, só o próprio parar tudo.
+  Registrada como ordem direta (de "projeto"), com o limite de 20 por hora e o desfazer pelo comando, com a aprovação.
+  O resto, até o desligar que tira uma proteção, é recusado e vai pelo comando. O `regras_n8n.mjs` só aceita essa
+  consulta, com esse nome, no 18.
+- **As sugestões do revisor do #243:** S1, a ordem direta do touch point que não mudou e a do workflow chamado que deu
+  erro antes do "Ver o resultado" ficam sem efeito (o desfazer não as pega). S2, a `ml.guardar_ordem` recusa o "pôr
+  nos Números que ela não responde" sem o `numero_hmac` (`sem_numero_hmac`). S3, o "esquecer" tira também o registro
+  das ordens diretas e da consulta livre que cita a pessoa só pelo primeiro nome, como palavra inteira, de 3 letras ou
+  mais (`ml.cita_nome`), menos "Maria", "Luísa" e "Jean", que estão nas ordens do próprio Jean ("Maria, pausa..."); a pessoa esquecida continua escolhida pelo número interno, com o "pode", então o risco é só
+  sair também o registro de outra pessoa com o mesmo primeiro nome, que é registro e não pessoa. S4, o 17 dá a
+  missão sem envio só com o `aprovar_antes` true, como o banco.
+- **O "parar tudo" já ligado:** com as ordens diretas ligadas, ela diz que já está, sem registrar e sem pedir o "pode",
+  mesmo com o parar tudo segurando o touch point (`ml.ordens_diretas_pelo_jean`, o interruptor do Jean). O teste que
+  faltou entrou.
 
 ## DEC-414 — Um jeito só de dar uma falha como resolvida, na Maria e na RXSync
 
