@@ -4,8 +4,31 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-417**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-418**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-417 — O aviso da "Proteger" sem perda, sem enxurrada e com o limite contado
+
+13/12/2026. Pedido do Jean, passado pelo orquestrador: as 3 melhorias do revisor do PR #245, antes de ligar o
+`geral.ordens_diretas`. Completa a DEC-416. `sql/193`; o 32, o 30 e o 01; travas 76 e 116. O fluxo:
+`docs/fluxo/conversa.md`, seção 6. O `geral.ordens_diretas` continua desligado: liga o Jean.
+
+- **Sem aviso perdido:** o 32 pega a rodada (`ml.protecoes_da_rodada`, com um lote, no lugar da
+  `ml.protecoes_a_avisar`, que saiu) e só a marca como avisada depois de o 30 voltar bem (`ml.protecoes_avisadas`). O
+  30 que falha devolve a rodada inteira para o minuto seguinte (`ml.protecoes_devolver`) e falha o 32, para o 01
+  saber; na 5ª falha, ela fica sem aviso. A rodada presa 15 minutos (o n8n caiu no meio) também fica sem aviso: nunca
+  sai em dobro, porque pode ter saído. O que ficou sem aviso o 01 conta, de hora em hora, uma vez, no alarme
+  `protecao_sem_aviso`, por e-mail (é o sistema que não conseguiu avisar, DEC-300).
+- **Sem enxurrada:** a recusa "desligado" e o "já estava assim" repetidos juntam-se numa linha por item e motivo, com as
+  vezes; avisada essa, a seguinte espera completar 1 hora. E tudo o que o 32 pega na rodada (até 20) vira um aviso só,
+  uma linha por parte ("Desde as 9h05, o Projeto me pediu 7 vezes para ligar o parar tudo, e eu não fiz..."). O feito
+  continua um por uso (ele já tem o limite de 20 por hora da trava 119), e a missão só vem pelo nome quando a rodada é
+  de uma parte.
+- **Acima do limite:** passados 20 avisos de recusa e de "já assim" na hora, uma linha "limite" por hora conta quantas
+  vezes o Projeto continuou insistindo ("o Projeto pediu pela Proteger mais 6 vezes, além dos 20 avisos de recusa desta
+  hora").
+- **O que não muda:** só códigos e números do banco, sem a frase do Jean nem texto de terceiro; a consulta do 18 e a
+  `ml.proteger_pelo_projeto`; uma falha ao anotar nunca desfaz a proteção.
 
 ## DEC-416 — A "Proteger" do Projeto avisa o Jean pelo WhatsApp a cada uso, também na recusa
 
@@ -26,7 +49,9 @@ fluxo: `docs/fluxo/conversa.md`, seção 6. O `geral.ordens_diretas` continua de
   cada minuto, lê até 10 pela `ml.protecoes_a_avisar` e chama o 30, como o 75 faz com os freios. A consulta do 18 não
   muda. Uma falha ao anotar nunca desfaz a proteção.
 - **O limite:** a recusa e o "já assim" avisam até 20 por hora (o Projeto que insiste não enche o WhatsApp do Jean); o
-  feito já tem o limite de 20 por hora da trava 119. O aviso sai em 30 dias, como o registro das ordens diretas.
+  feito já tem o limite de 20 por hora da trava 119. O aviso sai em 30 dias, como o registro das ordens diretas. Desde
+  a DEC-417, o aviso só fica marcado depois de o 30 voltar bem, o repetido avisa uma vez por hora, a rodada vira um
+  aviso só e o que passa do limite é contado.
 
 ## DEC-415 — O passo 3 das ordens diretas: a resposta à pergunta vale 15 minutos, e o Projeto ganha a "Proteger"
 

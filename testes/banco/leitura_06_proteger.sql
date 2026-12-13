@@ -21,7 +21,11 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN DELETE FROM ml.avisos_da_protecao; ASSERT false, 'o ml_leitura tirou um aviso';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
-  BEGIN PERFORM ml.protecoes_a_avisar(); ASSERT false, 'o ml_leitura marcou os avisos';
+  BEGIN PERFORM ml.protecoes_da_rodada(); ASSERT false, 'o ml_leitura pegou os avisos';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM ml.protecoes_avisadas('00000000-0000-0000-0000-000000000000'); ASSERT false, 'o ml_leitura marcou os avisos';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM ml.protecoes_devolver('00000000-0000-0000-0000-000000000000'); ASSERT false, 'o ml_leitura devolveu os avisos';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN PERFORM ml.fazer_protecao('parar_tudo', '{}', 'x'); ASSERT false, 'o ml_leitura protegeu sem o aviso';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
