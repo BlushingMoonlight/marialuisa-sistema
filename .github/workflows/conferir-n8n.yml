@@ -79,6 +79,8 @@ jobs:
         run: node testes/n8n/reuniao_oferece.mjs
       - name: Testar a consulta livre (DEC-404, travas 120 a 124)
         run: node testes/n8n/consulta_livre.mjs
+      - name: Testar as ordens diretas no 17 (DEC-406, DEC-407; travas 116, 117 e 119)
+        run: node testes/n8n/ordens_diretas.mjs
       - name: Testar as faixas dos workflows (DEC-255)
         run: node testes/n8n/faixas.mjs
       - name: Testar a API dos negócios e o comando dos touch points (DEC-256)
