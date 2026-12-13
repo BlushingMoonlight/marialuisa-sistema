@@ -444,7 +444,12 @@ As travas 115 a 124 (em [travas.md](../travas.md)), a construir pela ordem da se
    pelo Jean (seção 6.1). **E o aviso saiu** (`sql/192`, DEC-416): cada uso da "Proteger", feito, já assim ou
    recusado, vai ao WhatsApp do Jean em até um minuto (o banco anota só os códigos, a missão e a função; o 32 lê e o
    30 manda), com o que foi feito, a hora e como desfazer, ou o porquê da recusa; sem a frase dele nem texto de
-   terceiro; a recusa e o já assim até 20 por hora.
+   terceiro; a recusa e o já assim até 20 por hora. **E sem perda nem enxurrada** (`sql/193`, DEC-417): o 32 só marca
+   a rodada como avisada depois de o 30 voltar bem; o 30 que falha devolve a rodada para o minuto seguinte (até 5
+   vezes), e o que fica sem aviso (o n8n caiu no meio) nunca sai em dobro: o 01 diz quantos, por e-mail. A recusa
+   "desligado" e o já assim repetidos avisam uma vez por hora por item e motivo, com as vezes ("o Projeto me pediu 7
+   vezes desde as 9h05"), tudo o que o 32 pega numa rodada vira um aviso só, e passados os 20 da hora uma linha
+   "limite" conta quantas vezes o Projeto continuou insistindo.
 
 ### 6.1 Como ligar as ordens diretas
 
