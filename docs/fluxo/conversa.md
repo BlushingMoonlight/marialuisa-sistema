@@ -428,8 +428,11 @@ As travas 115 a 124 (em [travas.md](../travas.md)), a construir pela ordem da se
    `geral.ordens_diretas`, a IA recebe o catálogo e os touch points e devolve o comando, os campos e as outras leituras;
    com mais de uma leitura, ela pergunta com até 3 opções e nada roda (trava 117); o item direto sai na hora pelo mesmo
    caminho do "pode", com a frase de confirmação e "Se quiser desfazer, é só falar." quando há contrário; o "desfaz"
-   pede o contrário com o grupo dele; a 21ª da hora espera o "pode", e ela avisa (trava 119). **Falta:** a resposta à
-   pergunta valer só para aquela pergunta, por 15 minutos (hoje ela é lida com a conversa recente, trava 100).
+   pede o contrário com o grupo dele; a 21ª da hora espera o "pode", e ela avisa (trava 119); a ordem que já está
+   assim ela só diz, sem registrar (2.2, nós I e J), e a que falhou ou não mudou nada não se desfaz; o registro
+   guarda a frase e os campos mascarados, sem o número (o HMAC e o final), e o "esquecer" o apaga. **Falta:** a
+   resposta à pergunta valer só para aquela pergunta, por 15 minutos (hoje ela é lida com a conversa recente,
+   trava 100). O `geral.ordens_diretas` só liga depois disso (trava 117).
 3. A tradução no Projeto, com a aprovação a cada uso de sempre, e a entrada do que só protege em "sempre permitir"
    (DEC-411).
 

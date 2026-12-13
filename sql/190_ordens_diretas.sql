@@ -27,18 +27,38 @@ CREATE TABLE IF NOT EXISTS ml.ordens_diretas (
   de          text        NOT NULL CHECK (de IN ('whatsapp', 'projeto')),
   desfaz      bigint      REFERENCES ml.ordens_diretas (id) ON DELETE SET NULL,
   feita_em    timestamptz NOT NULL DEFAULT now(),
-  desfeita_em timestamptz
+  desfeita_em timestamptz,
+  sem_efeito  boolean     NOT NULL DEFAULT false
 );
 COMMENT ON TABLE  ml.ordens_diretas IS 'O registro das ordens diretas do Jean, as que saem sem o "pode" (trava 119, DEC-404): até 20 por hora; a última, em até 24 horas, se desfaz pelo contrário do catálogo (DEC-407). Guarda até 30 dias.';
 COMMENT ON COLUMN ml.ordens_diretas.id IS 'O número da ordem direta.';
 COMMENT ON COLUMN ml.ordens_diretas.item IS 'O item do catálogo das ordens (manuais/ordens.json).';
-COMMENT ON COLUMN ml.ordens_diretas.campos IS 'Os campos da ordem, já conferidos pelo n8n (trava 115).';
+COMMENT ON COLUMN ml.ordens_diretas.campos IS 'Os campos da ordem, já conferidos pelo n8n (trava 115), sem o número (o "numero" sai; fica o numero_hmac e o final, como na lista dos Números que ela não responde) e com as sequências de 8 dígitos ou mais mascaradas.';
 COMMENT ON COLUMN ml.ordens_diretas.frase IS 'A frase do Jean que virou a ordem, com os números de 8 dígitos ou mais mascarados.';
 COMMENT ON COLUMN ml.ordens_diretas.de IS 'De onde veio: o WhatsApp do Jean (o 17) ou o Projeto (o 18 e a lista fechada).';
 COMMENT ON COLUMN ml.ordens_diretas.desfaz IS 'Quando esta ordem é o desfazer de outra, o número da ordem desfeita.';
 COMMENT ON COLUMN ml.ordens_diretas.feita_em IS 'Quando ela saiu.';
 COMMENT ON COLUMN ml.ordens_diretas.desfeita_em IS 'Quando o Jean a desfez (o contrário saiu direto); vazio se não foi desfeita.';
+COMMENT ON COLUMN ml.ordens_diretas.sem_efeito IS 'A ordem rodou e não mudou nada (o comando falhou ou recusou): não se desfaz.';
 CREATE INDEX IF NOT EXISTS ordens_diretas_feita_em ON ml.ordens_diretas (feita_em);
+
+-- Os campos que ficam no registro (dado de terceiro): sem o número (sai o "numero", em qualquer nível; o numero_hmac e o
+-- final ficam) e com cada texto pela ml.mascarar_digitos; número solto de 8 dígitos ou mais vira ########.
+CREATE OR REPLACE FUNCTION ml.campos_do_registro(p jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  RETURN CASE jsonb_typeof(p)
+    WHEN 'string' THEN to_jsonb(ml.mascarar_digitos(p #>> '{}'))
+    WHEN 'number' THEN CASE WHEN length(regexp_replace(p::text, '\D', '', 'g')) >= 8 THEN to_jsonb('########'::text) ELSE p END
+    WHEN 'object' THEN COALESCE((SELECT jsonb_object_agg(e.key, ml.campos_do_registro(e.value)) FROM jsonb_each(p) e WHERE e.key NOT IN ('numero', 'numeros')), '{}'::jsonb)
+    WHEN 'array' THEN COALESCE((SELECT jsonb_agg(ml.campos_do_registro(a.v) ORDER BY a.o) FROM jsonb_array_elements(p) WITH ORDINALITY a(v, o)), '[]'::jsonb)
+    ELSE p END;
+END
+$fn$;
+COMMENT ON FUNCTION ml.campos_do_registro(jsonb) IS 'Os campos da ordem direta como ficam no registro: sem o número e com os dígitos longos mascarados (dado de terceiro, trava 119).';
 
 -- O grupo de uma ordem, só pelo catálogo do git (trava 116): 'direto', 'pode', ou vazio quando o item não está no
 -- catálogo (o n8n recusa, trava 115) ou o catálogo não foi publicado. O touch point: ligar é direto só nos da lista
@@ -95,7 +115,7 @@ BEGIN
     RETURN jsonb_build_object('direta', false, 'motivo', 'limite');
   END IF;
   INSERT INTO ml.ordens_diretas (item, campos, frase, de, desfaz)
-  VALUES (p_item, COALESCE(p_campos, '{}'::jsonb), left(ml.mascarar_digitos(p_frase), 2000), p_de, p_desfaz)
+  VALUES (p_item, ml.campos_do_registro(COALESCE(p_campos, '{}'::jsonb)), left(ml.mascarar_digitos(p_frase), 2000), p_de, p_desfaz)
   RETURNING id INTO v;
   IF p_desfaz IS NOT NULL THEN
     UPDATE ml.ordens_diretas SET desfeita_em = now() WHERE id = p_desfaz AND desfeita_em IS NULL;
@@ -120,6 +140,7 @@ BEGIN
   SELECT * INTO o FROM ml.ordens_diretas ORDER BY id DESC LIMIT 1;
   IF NOT FOUND OR o.feita_em < now() - interval '24 hours' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nada_a_desfazer'); END IF;
   IF o.desfeita_em IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_desfeita', 'item', o.item); END IF;
+  IF o.sem_efeito THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_efeito', 'item', o.item); END IF;
   BEGIN cat := ml.ler_manual('ordens')::jsonb; EXCEPTION WHEN others THEN cat := NULL; END;
   SELECT x->>'contrario' INTO c FROM jsonb_array_elements(COALESCE(cat->'itens', '[]'::jsonb)) x WHERE x->>'item' = o.item LIMIT 1;
   IF c IS NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_contrario', 'item', o.item); END IF;
@@ -129,6 +150,25 @@ BEGIN
 END
 $fn$;
 COMMENT ON FUNCTION ml.desfazer_ultima_ordem() IS 'O desfazer: o contrário da última ordem direta, em até 24 horas, com os mesmos campos e o grupo do contrário (DEC-407; trava 116). Só lê; o n8n faz.';
+
+-- Depois de rodar: a ordem direta que não mudou nada (o comando falhou ou recusou) fica sem efeito, e não se desfaz.
+-- Devolve se ela se desfaz (para a frase "Se quiser desfazer, é só falar.").
+CREATE OR REPLACE FUNCTION ml.anotar_ordem_direta(p_id text, p_resultado jsonb)
+RETURNS boolean
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  IF COALESCE(p_id, '') !~ '^[0-9]{1,18}$' THEN RETURN false; END IF;
+  IF NOT COALESCE((p_resultado->>'feito')::boolean, false) THEN
+    UPDATE ml.ordens_diretas SET sem_efeito = true WHERE id = p_id::bigint;
+    RETURN false;
+  END IF;
+  RETURN COALESCE((ml.desfazer_ultima_ordem()->>'ok')::boolean, false)
+    AND (SELECT max(id) FROM ml.ordens_diretas) = p_id::bigint;
+END
+$fn$;
+COMMENT ON FUNCTION ml.anotar_ordem_direta(text, jsonb) IS 'Workflow 17, depois do comando: a ordem direta que não mudou nada fica sem efeito e não se desfaz; devolve se ela se desfaz (DEC-407; trava 119).';
 
 -- O que passa de 30 dias sai do registro (a limpeza de todo dia, a ml.limpar_diario do 02, abaixo).
 CREATE OR REPLACE FUNCTION ml.limpar_ordens_diretas()
@@ -182,6 +222,11 @@ AS $fn$
   SELECT CASE p_comando
     WHEN 'nao_responder' THEN CASE lower(COALESCE(p_campos->>'acao', '')) WHEN 'incluir' THEN 'nao_responder_incluir' WHEN 'tirar' THEN 'nao_responder_tirar' END
     WHEN 'mudar_touch_point' THEN CASE lower(COALESCE(p_campos->>'acao', '')) WHEN 'ligar' THEN 'ligar_touch_point' WHEN 'desligar' THEN 'desligar_touch_point' END
+    -- A missão sem envio (nada sai antes de o Jean aprovar o lote; o briefing continua antes) é direta; com envio, o "pode".
+    WHEN 'criar_missao' THEN CASE WHEN lower(COALESCE(p_campos->'briefing'->>'aprovar_antes', '')) = 'true'
+                                   AND COALESCE(p_campos->'briefing'->>'papel', '') NOT IN ('secretaria', 'prospeccao')
+                                   AND COALESCE(p_campos->'briefing'->>'tipo_lote', '') <> 'recado'
+                                  THEN 'criar_missao_sem_envio' ELSE 'criar_missao' END
     ELSE p_comando END;
 $fn$;
 COMMENT ON FUNCTION ml.item_da_ordem(text, jsonb) IS 'O item do catálogo das ordens de um comando do 17, com os campos (trava 115).';
@@ -194,6 +239,7 @@ AS $fn$
   SELECT CASE
     WHEN p_item IN ('nao_responder_incluir', 'nao_responder_tirar')
       THEN jsonb_build_object('comando', 'nao_responder', 'campos', COALESCE(p_campos, '{}'::jsonb) || jsonb_build_object('acao', CASE WHEN p_item = 'nao_responder_incluir' THEN 'incluir' ELSE 'tirar' END))
+    WHEN p_item = 'criar_missao_sem_envio' THEN jsonb_build_object('comando', 'criar_missao', 'campos', COALESCE(p_campos, '{}'::jsonb))
     WHEN p_item IN ('ligar_touch_point', 'desligar_touch_point')
       THEN jsonb_build_object('comando', 'mudar_touch_point', 'campos', jsonb_build_object('acao', CASE WHEN p_item = 'ligar_touch_point' THEN 'ligar' ELSE 'desligar' END, 'nome', p_campos->>'nome'))
     ELSE jsonb_build_object('comando', p_item, 'campos', COALESCE(p_campos, '{}'::jsonb) - 'acao') END;
@@ -231,6 +277,18 @@ BEGIN
     IF NOT COALESCE((x->>'ok')::boolean, false) THEN
       RETURN jsonb_build_object('ok', false, 'motivo', 'touch_point_' || COALESCE(x->>'motivo', 'nao_deu'), 'comando', c, 'campos', k);
     END IF;
+  END IF;
+  -- Já está assim (conversa.md, seção 2.2, passo 6): ela diz que já está, sem registrar nada e sem mudar o rótulo do
+  -- número que já está na lista (o "esquecido a pedido" continua). Só com as ordens diretas ligadas; desligadas, como hoje.
+  IF ml.touch_point_ligado('geral.ordens_diretas') AND (CASE ml.item_da_ordem(c, k)
+      WHEN 'pausar_missao' THEN EXISTS (SELECT 1 FROM ml.missoes m WHERE m.id::text = k->>'missao_id' AND m.estado = 'pausada')
+      WHEN 'retomar_missao' THEN EXISTS (SELECT 1 FROM ml.missoes m WHERE m.id::text = k->>'missao_id' AND m.estado = 'em_andamento')
+      WHEN 'parar_tudo' THEN COALESCE((SELECT g.parado FROM ml.estado_geral g WHERE g.id), false)
+      WHEN 'desligar_parar_tudo' THEN NOT COALESCE((SELECT g.parado FROM ml.estado_geral g WHERE g.id), false)
+      WHEN 'nao_responder_incluir' THEN EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k->>'numero_hmac')
+      WHEN 'nao_responder_tirar' THEN k ? 'numero_hmac' AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k->>'numero_hmac')
+      ELSE false END) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'ja_esta', 'item', ml.item_da_ordem(c, k), 'comando', c, 'campos', k);
   END IF;
   r := ml.registrar_ordem_direta(ml.item_da_ordem(c, k), k, p_frase, 'whatsapp', v_desfaz);
   IF COALESCE((r->>'direta')::boolean, false) THEN
@@ -305,6 +363,92 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.limpar_diario() IS 'Workflow 02, todo dia: o diário e os totais por dia guardam 6 meses; os totais por mês ficam (DEC-217); a frase da pessoa, o texto retido e a pergunta "pra todos" saem em 6 meses, e a resposta recusada em 90 dias (DEC-259); o registro da consulta livre e o das ordens diretas saem em 30 dias (travas 119 e 121).';
 
+-- O "esquecer" (a ml.esquecer_contato do sql/188, com o mesmo texto) tira também o registro das ordens diretas que cita
+-- a pessoa (trava 119).
+CREATE OR REPLACE FUNCTION ml.esquecer_contato(p_contato bigint, p_nao_responder boolean, p_agradecer boolean, p_mensagem text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  k ml.contatos; v jsonb; v_ids bigint[]; v_missoes bigint[]; v_lids text[]; v_lote bigint; v_final text; v_lista boolean := false;
+BEGIN
+  v := ml.ver_esquecer(p_contato);
+  IF NOT (v->>'ok')::boolean THEN RETURN ml.recusar_comando('esquecer', NULL, v->>'motivo'); END IF;
+  SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
+  v_ids := ARRAY(SELECT x.id FROM ml.contatos x WHERE x.numero_hmac = k.numero_hmac AND x.esquecido_em IS NULL ORDER BY x.id);
+  -- Fica só o número embaralhado (e o resumo do e-mail), para a importação dos contatos antigos da AVX nunca trazer a
+  -- pessoa de volta (DEC-331): de todas as marcas no "esquecer" do Jean; só da marca que pediu quando vem do
+  -- pessoa.esquecer de um negócio (a ml.api_esquecer_pessoa marca isso na transação).
+  INSERT INTO ml.esquecidos (numero_hmac, marca)
+  SELECT DISTINCT h, COALESCE(NULLIF(current_setting('ml.esquecer_marca', true), ''), 'todas') FROM unnest(ARRAY[k.numero_hmac]
+    || ARRAY(SELECT ml.marca_do_email(x.email) FROM ml.contatos x WHERE x.id = ANY (v_ids) AND x.email IS NOT NULL)) h
+  ON CONFLICT DO NOTHING;
+  v_missoes := ARRAY(SELECT DISTINCT x.missao_id FROM ml.contatos x WHERE x.id = ANY (v_ids));
+  v_lids := ARRAY(SELECT x.lid_hmac FROM ml.contatos x WHERE x.id = ANY (v_ids) AND x.lid_hmac IS NOT NULL);
+  v_final := NULLIF(right(regexp_replace(COALESCE(k.numero, ''), '\D', '', 'g'), 4), '');
+  -- O parecer que cita a pessoa sai inteiro (o texto pode ter o nome e o que ela disse); o Jean pode pedir outro.
+  UPDATE ml.pareceres p SET citacoes = '[]', texto = 'Parecer apagado porque o Jean pediu para esquecer um contato desta missão (DEC-142).'
+  WHERE EXISTS (SELECT 1 FROM jsonb_array_elements(p.citacoes) e
+                WHERE (e->>'contato_id') ~ '^[0-9]{1,18}$' AND (e->>'contato_id')::bigint = ANY (v_ids));
+  -- O registro da consulta livre que cita o nome da pessoa (na pergunta do Jean ou na consulta) sai junto (trava 121).
+  DELETE FROM ml.consultas_livres c
+  WHERE EXISTS (SELECT 1 FROM (SELECT x.nome FROM ml.contatos x WHERE x.id = ANY (v_ids)
+                              UNION SELECT p.nome FROM ml.pessoas p WHERE p.numero_hmac = k.numero_hmac OR p.lid_hmac = ANY (v_lids)) n
+                WHERE NULLIF(btrim(n.nome), '') IS NOT NULL
+                  AND (position(lower(btrim(n.nome)) IN lower(COALESCE(c.pergunta, ''))) > 0
+                       OR position(lower(btrim(n.nome)) IN lower(COALESCE(c.consulta, ''))) > 0));
+  -- O registro das ordens diretas que cita a pessoa (o contato, o número embaralhado ou o nome, na frase ou nos campos)
+  -- sai junto (trava 119): guarda até 30 dias e sai antes a pedido.
+  DELETE FROM ml.ordens_diretas o
+  WHERE (o.campos->>'contato_id') ~ '^[0-9]{1,18}$' AND (o.campos->>'contato_id')::bigint = ANY (v_ids)
+     OR o.campos->>'numero_hmac' = k.numero_hmac
+     OR EXISTS (SELECT 1 FROM (SELECT x.nome FROM ml.contatos x WHERE x.id = ANY (v_ids)
+                               UNION SELECT p.nome FROM ml.pessoas p WHERE p.numero_hmac = k.numero_hmac OR p.lid_hmac = ANY (v_lids)) n
+                WHERE NULLIF(btrim(n.nome), '') IS NOT NULL
+                  AND (position(lower(btrim(n.nome)) IN lower(COALESCE(o.frase, ''))) > 0
+                       OR position(lower(btrim(n.nome)) IN lower(o.campos::text)) > 0));
+  -- As conversas, o combinado, os recados, as fichas e o teto, de todas as missões com o mesmo número; as mensagens de
+  -- fora do mesmo número (que já não têm texto) e o que ele escreveu num grupo.
+  DELETE FROM ml.mensagens WHERE contato_id = ANY (v_ids) OR (contato_id IS NULL AND numero_hmac = k.numero_hmac)
+    OR (direcao = 'entrada' AND numero_hmac = k.numero_hmac);
+  DELETE FROM ml.campos_extraidos WHERE contato_id = ANY (v_ids);
+  DELETE FROM ml.recados WHERE contato_id = ANY (v_ids);
+  DELETE FROM ml.fichas_passagem WHERE contato_id = ANY (v_ids);
+  DELETE FROM ml.tetos_avisados WHERE contato_id = ANY (v_ids);
+  DELETE FROM ml.sem_numero_avisados WHERE lid_hmac = ANY (v_lids);
+  -- O CRM da pessoa (a pessoa, as relações, a linha do tempo) sai junto (DEC-142, DEC-181).
+  DELETE FROM ml.pessoas WHERE numero_hmac = k.numero_hmac OR lid_hmac = ANY (v_lids);
+  -- A ordem de esquecer usada não guarda mais nada da pessoa (o agradecimento, o final do número): só "feito".
+  UPDATE ml.ordens_pendentes SET campos = '{"feito": true}'
+  WHERE comando = 'esquecer' AND (campos->>'contato_id') ~ '^[0-9]{1,18}$' AND (campos->>'contato_id')::bigint = ANY (v_ids);
+  IF p_agradecer THEN
+    -- Fica só o contato (o número, sem o resto), fora das conversas, até o agradecimento sair; a limpeza o apaga.
+    DELETE FROM ml.contatos WHERE id = ANY (v_ids) AND id <> k.id;
+    UPDATE ml.contatos SET ativo = false, apagado_em = now(), esquecido_em = now(), nome = 'esquecido a pedido do Jean',
+      horario_atendimento = NULL, negocio_interesse = NULL WHERE id = k.id;
+    INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em)
+    VALUES (k.missao_id, 'agradecimento', true, now()) RETURNING id INTO v_lote;
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado)
+    VALUES (k.id, k.numero_hmac, v_lote, 'saida', p_mensagem, 'texto', 'na_fila');
+  ELSE
+    DELETE FROM ml.contatos WHERE id = ANY (v_ids);
+  END IF;
+  -- A missão que ficou sem ninguém termina, fora a secretária e a permanente da marca (DEC-387), que nunca encerram.
+  UPDATE ml.missoes mi SET estado = 'encerrada', encerrada_em = now()
+  WHERE mi.id = ANY (v_missoes) AND mi.papel <> 'secretaria' AND NOT mi.permanente AND mi.estado <> 'encerrada'
+    AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.missao_id = mi.id AND x.esquecido_em IS NULL);
+  IF p_nao_responder AND v_final IS NOT NULL THEN
+    INSERT INTO ml.nao_responder (numero_hmac, final_numero, rotulo) VALUES (k.numero_hmac, v_final, 'esquecido a pedido')
+    ON CONFLICT (numero_hmac) DO NOTHING;
+    v_lista := true;
+  END IF;
+  PERFORM ml.anotar_comando('esquecer', NULL, true, NULL);
+  RETURN jsonb_build_object('ok', true, 'apagados', v - 'ok' - 'nome' - 'contato_id' - 'tipo', 'nao_responder', v_lista, 'agradecer', p_agradecer);
+END
+$fn$;
+COMMENT ON FUNCTION ml.esquecer_contato(bigint, boolean, boolean, text) IS 'O "esquecer" (DEC-142): apaga as conversas e os dados da pessoa em todas as missões com o mesmo número, e o CRM dela, menos as travas (o bloqueio, a lista do não, os números vistos); só pela ml.esquecer (DEC-170, DEC-181); fica só o número embaralhado em ml.esquecidos, para a importação da AVX recusar (DEC-331). A permanente da marca não encerra quando fica vazia (DEC-387). O registro da consulta livre que cita o nome da pessoa sai junto (trava 121), e o das ordens diretas que cita a pessoa também (trava 119).';
+
 REVOKE ALL ON FUNCTION ml.grupo_da_ordem(text, jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.registrar_ordem_direta(text, jsonb, text, text, bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.desfazer_ultima_ordem() FROM PUBLIC;
@@ -315,3 +459,6 @@ REVOKE ALL ON FUNCTION ml.comando_do_item(text, jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.guardar_ordem(text, jsonb, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.pedir_mudar_touch_point(text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.limpar_diario() FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.campos_do_registro(jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.anotar_ordem_direta(text, jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.esquecer_contato(bigint, boolean, boolean, text) FROM PUBLIC;
