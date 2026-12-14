@@ -19,7 +19,7 @@ O que existe, workflow por workflow:
 | 71 - Ler as pesquisas | lê o Batch da Pesquisadora e grava a ficha (DEC-240) | de 15 em 15 minutos | sem pesquisa pedida, nada a ler |
 | 72 - Supervisionar | a Supervisora, nas exceções da conversa (seção 6; DEC-241) | chamado pelo 21 | vale só nas missões da empresa |
 | 73 - Liberar contato | tira da pausa um contato escalado (seção 6; DEC-227, DEC-241) | pelo Projeto e pelo 17 | roda hoje: libera também as escaladas "pergunta" e "retida" fora da empresa (DEC-259, DEC-400) |
-| 74 - Bora trabalhar | grava a cerca: ligar, pausar, retomar, retomar uma frente, mudar a verba e a meta (seção 2; DEC-242) | pelo Projeto, com a aprovação do Jean no app | nunca foi chamado com uma cerca aprovada |
+| 74 - Bora trabalhar | grava a cerca: ligar, pausar, retomar, retomar uma frente, mudar a verba e a meta (seção 2; DEC-242) | pelo Projeto, com a aprovação do Jean no app | nenhuma cerca aprovada até 14/12/2026 |
 | 75 - Avisar os freios | avisa o Jean da frente freada (seção 7; DEC-242) | de minuto em minuto | sem frente, nada freia |
 | 76 - Diretora | o plano da semana (seção 8; DEC-243, DEC-304, DEC-305) | de hora em hora | sem a cerca ligada, não pede plano (`cerca_nao_ligada`) |
 | 77 - Decidir o plano | o "veta o plano N" (seção 8; DEC-305) | pelo Projeto | sem plano, nada a vetar |
@@ -28,9 +28,9 @@ O que existe, workflow por workflow:
 | 80 - Testar o modelo | roda o conjunto de testes do papel e muda a tabela de modelos só com todos os casos certos (seção 9; DEC-244) | de 5 em 5 minutos | só com uma troca pedida |
 | 81 - Mudar touch point | liga, desliga e mostra os touch points (DEC-256) | pelo Projeto | não depende da cerca |
 | 82 - Trocar o número | o número novo na instância de sempre (DEC-261, DEC-307) | pelo Projeto | o `geral.trocar_numero`, desligado até precisar |
-| 83 - Analista | a conta da noite, a análise e a volta atrás (seção 9; DEC-280) | de hora em hora | sem a cerca ligada, não pede análise |
-| 84 - Painel de TV | a leitura do painel, só totais ([`painel.md`](painel.md); DEC-282, DEC-298) | pela página do painel | o `geral.painel`, ligado em 06/12 (DEC-298) |
-| 85 - Melhorias | os pedidos de melhoria dela, só como Issue ou comentário (DEC-294, DEC-382) | todo dia, às 7h | o `geral.melhorias`, ligado em 11/12 (DEC-382) |
+| 83 - Analista | a conta da noite, a análise e a volta atrás (seção 9; DEC-280) | de hora em hora | sem a cerca ligada, não pede análise (a conta da noite roda e não manda nada) |
+| 84 - Painel de TV | a leitura do painel, só totais ([`painel.md`](painel.md); DEC-282, DEC-298) | pela página do painel | o `geral.painel`, construído na DEC-298 e ligado pelo Jean em 06/12 |
+| 85 - Melhorias | os pedidos de melhoria dela, só como Issue ou comentário (DEC-294, DEC-382) | todo dia, às 7h | o `geral.melhorias`, ligado pelo Jean em 11/12 (DEC-382) |
 | 86 - Sondar o mercado | mede as cidades que a Diretora pediu, só os totais (seção 8; DEC-304) | de 30 em 30 minutos | sem a cerca ligada, nada a sondar |
 
 ## 1. As camadas e a regra de ouro
