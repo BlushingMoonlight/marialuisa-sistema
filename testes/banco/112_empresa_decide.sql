@@ -24,9 +24,7 @@ BEGIN
            'verba_mes', 40, 'teto_dia', 3, 'aberturas', ab)))->>'motivo' = 'regiao_invalida', 'a região que não existe';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object(
            'verba_mes', 40, 'teto_dia', 3, 'aberturas', ab)))->>'motivo' = 'cerca_incompleta', 'a cerca sem região nem frente';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object('regiao', 'Brasil',
-           'verba_mes', 40, 'teto_dia', 3, 'aberturas', '{"padaria": ["Oi! Uma pergunta rápida?"]}'::jsonb)))->>'motivo'
-         = 'cerca_incompleta', 'a cerca sem negócio com o teste';
+  -- Com a região, o negócio da cerca é sempre a RXSync (DEC-418): a cerca só de aberturas de outro negócio não vale mais.
   r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object('regiao', 'brasil',
          'verba_mes', 40, 'teto_dia', 3, 'aberturas', ab)));
   ASSERT (r->>'ok')::boolean AND r->>'regiao' = 'Brasil' AND jsonb_array_length(r->'frentes') = 0, 'ligar com a região: ' || r::text;

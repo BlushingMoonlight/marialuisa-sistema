@@ -34,16 +34,14 @@ BEGIN
 
   -- O comando confere tudo.
   ASSERT ml.bora_trabalhar('{"acao": "pausar"}')->>'motivo' = 'cerca_nao_ligada', 'pausar sem cerca';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0,nicho}', '"padarias"')))->>'motivo' = 'nicho_sem_teste', 'o nicho sem teste';
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0,nicho}', '"padarias"')))->>'motivo' = 'nicho_sem_abertura', 'o nicho sem roteiro (DEC-418)';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0,negocio}', '"avx"')))->>'motivo' = 'negocio_do_nicho', 'o negócio do nicho';
   -- A AVX ficou só com o site (DEC-331, trava 108): a frente da AVX não entra na cerca.
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0}', '{"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}')))->>'motivo' = 'avx_so_site', 'a frente da AVX';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"verba_mes": 601}'))->>'motivo' = 'verba_fora_do_teto', 'a verba acima de R$ 600';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"teto_dia": 41}'))->>'motivo' = 'teto_dia_fora', 'o teto do dia acima de R$ 40';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"janela": {}}'))->>'motivo' = 'janela_invalida', 'a janela';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{aberturas,rxsync}', '["Oi? Tudo bem? Vocês indicam automação?"]')))->>'motivo' = 'abertura_pergunta', 'duas perguntas';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{aberturas,rxsync}', '["Sou uma IA do escritório. Vocês indicam automação?"]')))->>'motivo' = 'abertura_cita_ia', 'a abertura que cita a IA';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca - 'aberturas'))->>'motivo' = 'sem_abertura', 'sem abertura';
+  -- As aberturas não vêm mais na cerca (DEC-418): cada nicho usa a testada dele, no lote do dia.
   ASSERT (SELECT estado FROM ml.cerca) = 'sem_cerca', 'a recusa gravou a cerca';
 
   -- Ligada: a missão da frente anda.
