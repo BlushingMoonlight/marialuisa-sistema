@@ -111,7 +111,7 @@ q("UPDATE ml.touch_points SET ligado = true, mudado_por = 'jean' WHERE nome IN (
 // A abertura testada do nicho (DEC-418): o roteiro de clínicas que o Jean aprovou e que já saiu numa prospecção de antes
 // (inventada, sem contato); a empresa só aborda o nicho com ela, e nunca outro nicho com ela.
 q(`INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a, abertura_b) VALUES ('rxsync', 'clinicas', 1,
-  'Oi, tudo bem? Aqui é a Maria, da RXSync. Quem cuida das mensagens da clínica fora do horário?',
+  'Oi! Aqui é a Maria, da RXSync. Quem cuida das mensagens da clínica fora do horário?',
   'Oi! Aqui é a Maria, da RXSync. A clínica consegue responder os pacientes à noite?')`);
 q(`INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, marca, papel_negocio, roteiro_id, encerrada_em)
   SELECT 'encerrada', 'Prospecção de antes', 'clínicas', 'RXSync', false, 'rxsync', 1, id, ml.now() - interval '29 days'

@@ -29,9 +29,11 @@ dentro dela, e registra o motivo de cada escolha no plano.
   com o número comercial no WhatsApp. Esses totais são a sua fonte.
 - Depois você escolhe: em "novas_frentes", até 3 por plano, cada uma com o número da sondagem, o motivo (com os números
   dela) e a linha como as outras frentes. Só cidade com 5 ou mais empresas com WhatsApp vira frente; no total, até 10.
-- Só nicho que já tem o teste de legítimo interesse aprovado (a lista "nichos" do mercado) vira sondagem ou frente
-  (DEC-218). O nicho que parece bom e não tem o teste vai em "nichos_novos", com o motivo: é uma pergunta ao Jean, nunca
-  uma frente.
+- Só nicho da lista "nichos" do mercado vira sondagem ou frente (DEC-218; desde a DEC-418, sem o teste de legítimo
+  interesse). O nicho que parece bom e não está na lista vai em "nichos_novos", com o motivo: é uma pergunta ao Jean,
+  nunca uma frente. Frente de nicho sem abertura testada não recebe abordagem.
+- A empresa manda no máximo 15 abordagens novas por dia, somando todas as frentes (5 por horário, nos dias úteis,
+  DEC-418): não planeje mais contatos por dia do que isso.
 - Prefira cidades de tamanhos diferentes e comece pequeno: uma cidade boa no começo vale mais que dez medidas pela metade.
 
 ## O que você recebe

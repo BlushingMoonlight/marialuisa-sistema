@@ -49,6 +49,7 @@ BEGIN
   ASSERT ml.horario_de_abordagem('2026-12-19 09:00-03') IS NULL, 'sábado';
   ASSERT ml.horario_de_abordagem('2026-12-20 09:00-03') IS NULL, 'domingo';
 
+  ASSERT ml.chave_do_nicho('a') IS NULL AND ml.chave_do_nicho('Dentistas!') = 'dentistas', 'a chave curta ou com sinal';
   -- A cota de agora: 5 no horário e nenhuma a mais; a mesma mensagem não conta duas vezes; fora do horário, nenhuma.
   ASSERT ml.abordagens_livres_hoje() = 15, 'o dia começa com 15';
   FOR i IN 1..7 LOOP
@@ -56,11 +57,14 @@ BEGIN
   END LOOP;
   IF ml.horario_de_abordagem(now()) IS NULL THEN
     ASSERT ok = 0, 'abordagem fora do horário';
+    ASSERT ml.cota_do_horario_cheia(), 'a fila liberaria fora do horário';
   ELSE
     ASSERT ok = 5, 'o horário deixou ' || ok;
     ASSERT ml.contar_abordagem(-1), 'a mesma mensagem não passou de novo';
     ASSERT (SELECT count(*) FROM ml.abordagens) = 5, 'a mesma mensagem contou duas vezes';
     ASSERT ml.abordagens_livres_hoje() = 10, 'o que sobra hoje';
+    -- Com as 5 do horário, a liberar_envio segura a primeira mensagem (ela vai ao fim da fila e não prende as outras).
+    ASSERT ml.cota_do_horario_cheia(), 'o horário cheio liberaria';
   END IF;
 END
 $t$;

@@ -134,11 +134,16 @@ gasto e as outras travas.
 | à tarde, das 12h às 16h | até 5 |
 | no fim da tarde, das 16h às 19h | até 5 |
 
-- Os horários são a janela padrão da cerca (DEC-263, das 8h às 19h nos dias úteis) partida em 3; a janela não mudou.
-  No sábado e no domingo, nenhuma abordagem nova; a janela do Jean mais curta corta junto (vale a mais estreita).
-- O banco conta na hora de reservar o envio, antes de cada primeira mensagem (`ml.contar_abordagem`, na
-  `ml.reservar_envio`); a mesma mensagem conta uma vez. A primeira mensagem fora da cota fica na fila e sai no próximo
-  horário com cota; a sobra de um horário não passa para o seguinte.
+- Os horários partem em 3 a janela da empresa: sem a janela do Jean, a cerca grava a padrão (DEC-263) só nos dias
+  úteis, das 8h às 19h, sem o sábado (a menor mudança: as faixas da janela já existiam). No sábado e no domingo,
+  nenhuma abordagem nova; a janela do Jean mais curta corta junto (vale a mais estreita). Os feriados contam como
+  dia útil.
+- O banco confere antes de cada primeira mensagem: a `ml.liberar_envio` segura a que não tem cota no horário
+  (`cota_do_horario`, e ela vai ao fim da fila sem prender as outras), e a `ml.reservar_envio` conta na hora de sair
+  (`ml.contar_abordagem`, com uma trava para dois envios ao mesmo tempo); a mesma mensagem conta uma vez. A primeira
+  mensagem fora da cota sai no próximo horário com cota; a sobra de um horário não passa para o seguinte.
+- A frente cujo nicho não tem abertura testada não é pesquisada nem abre lote (`ml.frentes_do_dia`): nada se gasta nem
+  se grava à toa.
 - O lote do dia não põe na fila mais do que ainda cabe no dia (15 menos as que saíram, menos as que já esperam).
 - As respostas, os retornos e os recados não entram na conta: as conversas com quem já recebeu seguem normais.
 

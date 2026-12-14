@@ -38,9 +38,10 @@ RETURNS text
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT NULLIF(left(btrim(regexp_replace(
+  SELECT CASE WHEN length(k) BETWEEN 2 AND 40 THEN k END
+  FROM (SELECT btrim(left(btrim(regexp_replace(
            translate(lower(btrim(COALESCE(p, ''))), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
-           '[^a-z]+', '_', 'g'), '_'), 40), '');
+           '[^a-z]+', '_', 'g'), '_'), 40), '_') AS k) x;
 $fn$;
 COMMENT ON FUNCTION ml.chave_do_nicho(text) IS 'A chave do nicho (DEC-418): minúsculas, sem acento, só letras e "_", até 40 letras; "Psicólogas" vira psicologas.';
 REVOKE ALL ON FUNCTION ml.chave_do_nicho(text) FROM PUBLIC;
@@ -61,7 +62,7 @@ BEGIN
   SELECT r.* INTO ro FROM ml.roteiros r
   WHERE r.negocio = t.negocio
     AND (CASE WHEN t.roteiro_nicho IS NOT NULL THEN r.nicho = t.roteiro_nicho ELSE ml.chave_do_nicho(r.nicho) = t.nicho END)
-  ORDER BY r.versao DESC, r.id DESC LIMIT 1;
+  ORDER BY r.id DESC LIMIT 1;
   IF NOT FOUND THEN RETURN NULL; END IF;
   -- Testada: a versão que vale já saiu pelo menos uma vez, numa primeira mensagem enviada.
   IF NOT EXISTS (SELECT 1 FROM ml.missoes mi JOIN ml.lotes l ON l.missao_id = mi.id AND l.tipo = 'primeiro'
@@ -120,16 +121,32 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE v_hor text := ml.horario_de_abordagem(now()); v_dia date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
 BEGIN
-  IF EXISTS (SELECT 1 FROM ml.abordagens WHERE mensagem_id = p_mensagem) THEN RETURN true; END IF;
+  -- Fora dos horários (noite, sábado, domingo), nenhuma abordagem sai, nem a que já foi contada e voltou à fila.
   IF v_hor IS NULL THEN RETURN false; END IF;
   PERFORM pg_advisory_xact_lock(hashtext('ml.abordagens'));
+  -- Conferido depois da trava: duas rodadas do 22 com a mesma mensagem não contam duas vezes nem dão erro.
+  IF EXISTS (SELECT 1 FROM ml.abordagens WHERE mensagem_id = p_mensagem) THEN RETURN true; END IF;
   IF (SELECT count(*) FROM ml.abordagens WHERE dia = v_dia AND horario = v_hor) >= 5 THEN RETURN false; END IF;
-  INSERT INTO ml.abordagens (mensagem_id, dia, horario) VALUES (p_mensagem, v_dia, v_hor);
+  INSERT INTO ml.abordagens (mensagem_id, dia, horario) VALUES (p_mensagem, v_dia, v_hor) ON CONFLICT (mensagem_id) DO NOTHING;
   RETURN true;
 END
 $fn$;
 COMMENT ON FUNCTION ml.contar_abordagem(bigint) IS 'A cota de abordagens novas (DEC-418, trava 126): a primeira mensagem da empresa sai só se o horário de agora (manhã, tarde ou fim da tarde, nos dias úteis) tem menos de 5; conta a mensagem uma vez. O que sobra num horário não passa ao seguinte.';
 REVOKE ALL ON FUNCTION ml.contar_abordagem(bigint) FROM PUBLIC;
+
+-- O horário de agora já não tem cota (ou não é horário de abordagem)? A ml.liberar_envio pergunta antes de liberar a
+-- primeira mensagem da empresa: sem cota, ela volta ao fim da fila (o 22 marca a tentativa) e não prende as outras.
+CREATE OR REPLACE FUNCTION ml.cota_do_horario_cheia()
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT ml.horario_de_abordagem(now()) IS NULL
+      OR (SELECT count(*) FROM ml.abordagens a WHERE a.dia = (now() AT TIME ZONE 'America/Sao_Paulo')::date
+            AND a.horario = ml.horario_de_abordagem(now())) >= 5;
+$fn$;
+COMMENT ON FUNCTION ml.cota_do_horario_cheia() IS 'Sem cota de abordagem agora (DEC-418, trava 126): fora dos horários dos dias úteis ou com as 5 do horário já contadas.';
+REVOKE ALL ON FUNCTION ml.cota_do_horario_cheia() FROM PUBLIC;
 
 -- Quantas abordagens novas cabem ainda hoje (15 menos as contadas): o lote do dia não põe na fila mais do que isso; a
 -- cota de cada horário fica na hora de mandar (a ml.contar_abordagem).
@@ -283,8 +300,9 @@ BEGIN
       RETURN ml.recusar_comando(v_cmd, NULL, 'teto_dia_fora');
     END IF;
     -- A janela da cerca: a que o Jean aprovou ou, sem ela, a padrão (DEC-263); uma faixa (início e fim) ou as faixas.
+    -- Sem a janela do Jean, a da empresa: a padrão só nos dias úteis, das 8h às 19h (DEC-263, DEC-418), sem o sábado.
     v_jan := CASE WHEN jsonb_typeof(ce->'janela') IS NULL OR jsonb_typeof(ce->'janela') = 'null'
-                  THEN ml.janela_padrao() ELSE ce->'janela' END;
+                  THEN '{"faixas": [{"dias": [1, 2, 3, 4, 5], "inicio": "08:00", "fim": "19:00"}]}'::jsonb ELSE ce->'janela' END;
     IF NOT ml.janela_valida(v_jan) OR NOT ((v_jan ? 'inicio' AND v_jan ? 'fim') OR v_jan ? 'faixas') THEN
       RETURN ml.recusar_comando(v_cmd, NULL, 'janela_invalida');
     END IF;
@@ -782,3 +800,154 @@ AS $fn$
 $fn$;
 COMMENT ON FUNCTION ml.cerca_resumo() IS 'A cerca (com a região, DEC-304), as frentes (de quem escolheu e o motivo da Diretora, com a meta de cada uma, quem pôs e quando, DEC-288, e a pausa e a abertura da Analista), as últimas sondagens, os planos (com as cidades pedidas, os nichos novos e as frases da Diretora marcadas), a semana, o gasto da empresa, a tabela de modelos, a última troca (com o "só testar", DEC-303) e as últimas análises (com as frases da Analista marcadas), para a "Ler estado" (DEC-210, DEC-243, DEC-280): sem texto de conversa nem número.';
 REVOKE ALL ON FUNCTION ml.cerca_resumo() FROM PUBLIC;
+
+-- A ml.liberar_envio do sql/122, com a cota de abordagens novas (o revisor do PR: sem ela aqui, a primeira mensagem
+-- sem cota ficava no começo da fila do 22 e prendia as outras).
+CREATE OR REPLACE FUNCTION ml.liberar_envio(p_mensagem bigint)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  g ml.estado_geral;
+  m ml.mensagens;
+  k ml.contatos;
+  mi ml.missoes;
+  l ml.lotes;
+  v_descartar text;
+BEGIN
+  SELECT * INTO g FROM ml.estado_geral WHERE id;
+  SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem FOR UPDATE;
+  IF NOT FOUND OR m.estado <> 'na_fila' OR m.direcao <> 'saida' THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'nao_esta_na_fila'); END IF;
+  IF g.parado THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'parar_tudo'); END IF;              -- trava 13
+  IF NOT g.numero_no_ar THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'numero_fora'); END IF;   -- trava 12
+  IF EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = m.numero_hmac) THEN v_descartar := 'bloqueado';      -- trava 1
+  ELSIF EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = m.numero_hmac) THEN v_descartar := 'nao_responder'; -- trava 28
+  ELSIF m.contato_id IS NULL THEN v_descartar := 'sem_contato';
+  END IF;
+  IF v_descartar IS NULL THEN
+    SELECT * INTO k FROM ml.contatos WHERE id = m.contato_id;
+    SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
+    IF m.lote_id IS NOT NULL THEN SELECT * INTO l FROM ml.lotes WHERE id = m.lote_id; END IF;
+    IF k.estado = 'saiu' THEN v_descartar := 'saiu';
+    ELSIF l.recusado THEN v_descartar := 'lote_recusado';
+    -- Quem só pediu a resposta (o pedido do titular, DEC-312, trava 95): nada por iniciativa dela, nem pelo contato de
+    -- outra missão da mesma marca com o mesmo número (a pedida, a cobrança, a vez da retomada, o retorno, o lote da
+    -- prospecção). A resposta a quem escreveu e a ordem do Jean (o recado, o agradecimento) seguem. O retorno que a
+    -- própria pessoa pediu na conversa passa: só o ligado a um pedido válido dela, um por pedido (DEC-327, trava 107).
+    ELSIF (m.iniciativa IS NOT NULL OR m.retorno OR (m.lote_id IS NOT NULL AND COALESCE(l.tipo, '') NOT IN ('recado', 'agradecimento')))
+          AND EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = m.numero_hmac AND x.so_responder
+                        AND x.esquecido_em IS NULL AND x.apagado_em IS NULL
+                        AND x.marca IS NOT DISTINCT FROM COALESCE(k.marca, mi.marca))
+          AND NOT (m.retorno AND m.iniciativa IS NULL AND m.lote_id IS NULL
+                   AND EXISTS (SELECT 1 FROM ml.retornos_pedidos p
+                               WHERE p.mensagem_id = COALESCE(m.parte_de, m.id) AND p.contato_id = m.contato_id
+                                 AND p.cancelado_em IS NULL)) THEN v_descartar := 'so_responder';
+    ELSIF mi.estado = 'encerrada' AND COALESCE(l.tipo, '') <> 'agradecimento' AND NOT m.depois_da_missao THEN v_descartar := 'missao_encerrada';
+    END IF;
+  END IF;
+  IF v_descartar IS NOT NULL THEN
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = v_descartar WHERE id = m.id;
+    RETURN jsonb_build_object('liberar', false, 'motivo', v_descartar);
+  END IF;
+  -- Fica na fila (trava 7, a pausa e o horário).
+  IF m.lote_id IS NOT NULL AND NOT l.liberado THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'lote_nao_liberado'); END IF;
+  -- Só o agradecimento e a resposta a quem voltou depois da missão (DEC-178) chegam aqui com a missão encerrada; a
+  -- resposta depois da missão não espera a missão (ela já acabou, ou o contato saiu dela), menos a pausa.
+  -- A missão pausada segura também a resposta a quem saiu dela como "não atende".
+  IF mi.estado = 'encerrada' OR (m.depois_da_missao AND mi.estado <> 'pausada') THEN NULL;
+  -- O recado do Jean sai com a missão pausada ou com o parecer pronto (DEC-097); na que ainda espera a aprovação do
+  -- primeiro lote, espera com ela, para não chegar antes da primeira mensagem.
+  -- O agradecimento também (o do "esquecer", DEC-145).
+  ELSIF mi.estado <> 'em_andamento' AND NOT (COALESCE(l.tipo, '') IN ('recado', 'agradecimento') AND mi.estado IN ('pausada', 'parecer_pronto')) THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'missao_' || mi.estado);
+  END IF;
+  -- O jean.tudo desligado segura tudo do papel 1 (a parte pessoal), menos a ordem do Jean (o recado e o agradecimento),
+  -- como a pausa (DEC-308). Os papéis 2, 3 e 4 não passam por aqui.
+  IF COALESCE(mi.marca, 'jean') = 'jean' AND COALESCE(mi.papel_negocio, CASE WHEN mi.papel = 'prospeccao' THEN 4 ELSE 1 END) = 1
+     AND COALESCE(l.tipo, '') NOT IN ('recado', 'agradecimento') AND NOT ml.touch_point_ligado('jean.tudo') THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'jean_parado');
+  END IF;
+  -- A janela e o horário limitam só a iniciativa dela; a resposta a quem escreveu e a ordem do Jean (o recado, o
+  -- agradecimento) saem na hora (DEC-093, DEC-097).
+  -- A parte 2 ou 3 de uma mensagem cuja primeira já saiu (a abertura em duas, a resposta separada) continua o que
+  -- começou: não espera de novo a janela nem o ritmo (DEC-195).
+  -- A mensagem por iniciativa dela (a pedida, a cobrança, a vez da retomada) espera a janela, mesmo a quem já escreveu
+  -- (DEC-277): ela entrou na fila na janela, mas a pausa ou o número fora podem tê-la segurado até a noite.
+  IF (m.iniciativa IS NOT NULL OR NOT ml.sai_na_hora(m.id)) AND NOT ml.continua_parte(m.id)
+     AND (NOT ml.dentro_da_janela(mi.janela, now()) OR NOT ml.dentro_da_janela(k.horario_atendimento, now())) THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'fora_do_horario');                                       -- trava 2
+  END IF;
+  -- O ritmo da prospecção, o que o Jean mandou no briefing (trava 30, DEC-101): só a iniciativa dela.
+  IF mi.papel = 'prospeccao' AND NOT ml.sai_na_hora(m.id) AND NOT ml.continua_parte(m.id) THEN
+    v_descartar := ml.ritmo_segura(mi.id);
+    -- O retorno (DEC-182) segue o ritmo (o por dia e o intervalo), mas o "parar em" do ritmo só para as aberturas: o
+    -- acompanhamento de quem se interessou precisa chegar a um fim (DEC-184).
+    IF v_descartar = 'ritmo_parou' AND m.retorno THEN v_descartar := NULL; END IF;
+    IF v_descartar IS NOT NULL THEN RETURN jsonb_build_object('liberar', false, 'motivo', v_descartar); END IF;
+  END IF;
+  -- A cota de abordagens novas (DEC-418, trava 126): a primeira mensagem da empresa, sem cota no horário, volta ao fim
+  -- da fila (o 22 marca a tentativa) e não prende as outras; a ml.reservar_envio conta de verdade, na hora de sair.
+  IF mi.da_empresa AND COALESCE(l.tipo, '') = 'primeiro' AND m.parte_de IS NULL
+     AND NOT EXISTS (SELECT 1 FROM ml.abordagens a WHERE a.mensagem_id = m.id) AND ml.cota_do_horario_cheia() THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'cota_do_horario');
+  END IF;
+  RETURN jsonb_build_object('liberar', true, 'motivo', NULL);
+END
+$fn$;
+COMMENT ON FUNCTION ml.liberar_envio(bigint) IS 'As travas na hora de enviar: o parar tudo, o jean.tudo no papel 1 (menos a ordem do Jean, DEC-308), o número, o bloqueio, a lista do não responder, quem só pediu a resposta (nada por iniciativa dela, DEC-312, trava 95, menos o retorno que a própria pessoa pediu, um por pedido, DEC-327, trava 107), o lote, a missão, a janela e o horário (menos para a resposta, a ordem do Jean e a parte que continua uma mensagem) e o ritmo da prospecção (o retorno também, menos o parar em), e a cota de abordagens novas da empresa (DEC-418) (DEC-093, DEC-097, DEC-101, DEC-178, DEC-182, DEC-195); a iniciativa marcada espera a janela também a quem já escreveu (DEC-277).';
+REVOKE ALL ON FUNCTION ml.liberar_envio(bigint) FROM PUBLIC;
+
+
+-- A ml.frentes_do_dia do sql/091, sem a frente cujo nicho não tem abertura testada.
+CREATE OR REPLACE FUNCTION ml.frentes_do_dia()
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  c      ml.cerca;
+  g      jsonb := ml.gasto_da_empresa();
+  v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
+  f      ml.frentes;
+  t      ml.trabalho_dia;
+  pf     jsonb;
+  v_cota integer;
+  v_pr   integer;
+  v_pes  boolean;
+  v_lote boolean;
+  v_out  jsonb := '[]';
+BEGIN
+  SELECT * INTO c FROM ml.cerca WHERE id;
+  IF c.estado IS DISTINCT FROM 'ligada' THEN RETURN jsonb_build_object('motivo', 'cerca_nao_ligada', 'frentes', '[]'::jsonb); END IF;
+  IF NOT ml.dentro_da_janela(c.janela, now()) THEN RETURN jsonb_build_object('motivo', 'fora_da_janela', 'frentes', '[]'::jsonb); END IF;
+  IF (g->>'hoje')::numeric >= c.teto_dia_reais OR (g->>'mes')::numeric >= c.verba_mes_reais THEN
+    RETURN jsonb_build_object('motivo', 'verba_da_cerca', 'frentes', '[]'::jsonb);
+  END IF;
+  FOR f IN SELECT * FROM ml.frentes WHERE estado = 'ativa' ORDER BY id LOOP
+    CONTINUE WHEN NOT ml.frente_abre_lote(f.id);
+    -- O nicho sem abertura testada não é pesquisado nem recebe lote (DEC-418): nada se gasta nem se grava à toa.
+    CONTINUE WHEN ml.abertura_do_nicho(f.nicho) IS NULL;
+    pf := ml.plano_da_frente(f.id);
+    v_cota := COALESCE((pf->>'contatos_dia')::integer, 0);
+    CONTINUE WHEN v_cota = 0;
+    INSERT INTO ml.trabalho_dia (dia, frente_id) VALUES (v_hoje, f.id) ON CONFLICT DO NOTHING;
+    SELECT * INTO t FROM ml.trabalho_dia WHERE dia = v_hoje AND frente_id = f.id FOR UPDATE;
+    v_pr := (SELECT count(*) FROM ml.leads l WHERE l.negocio = f.negocio AND l.nicho = f.nicho AND l.cidade = f.cidade
+               AND l.estado IN ('com_ficha', 'sem_ficha') AND l.usado_em IS NULL);
+    -- Sem a pesquisa de hoje, a conta de horas é falsa, nunca nula (a frente pesquisa primeiro).
+    v_lote := t.lote_em IS NULL AND v_pr > 0 AND (v_pr >= v_cota OR COALESCE(t.pesquisa_em < now() - interval '3 hours', false));
+    v_pes := t.lote_em IS NULL AND v_pr < v_cota AND (t.pesquisa_em IS NULL OR t.pesquisa_em < now() - interval '3 hours') AND NOT v_lote;
+    IF v_pes THEN UPDATE ml.trabalho_dia SET pesquisa_em = now() WHERE dia = v_hoje AND frente_id = f.id; END IF;
+    IF v_pes OR v_lote THEN
+      v_out := v_out || jsonb_build_object('frente', f.id, 'negocio', f.negocio, 'nicho', f.nicho, 'cidade', f.cidade,
+        'termo', (SELECT termo FROM ml.testes_li WHERE nicho = f.nicho), 'quantos', LEAST(20, v_cota * 2),
+        'pesquisar', v_pes, 'lote', v_lote);
+    END IF;
+  END LOOP;
+  RETURN jsonb_build_object('motivo', NULL, 'frentes', v_out);
+END
+$fn$;
+COMMENT ON FUNCTION ml.frentes_do_dia() IS 'Desde a DEC-418, só a frente cujo nicho tem abertura testada. Workflow 78: o que cada frente faz agora (pesquisar, o lote), só com a cerca ligada, a frente ativa no plano que vale e fora da pausa da Analista, na janela e na verba da cerca (DEC-210, DEC-243, DEC-280, trava 60).';
+REVOKE ALL ON FUNCTION ml.frentes_do_dia() FROM PUBLIC;
+

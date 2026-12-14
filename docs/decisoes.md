@@ -23,15 +23,17 @@ exigido) **e completa a DEC-210, a DEC-242 e a DEC-243.** `sql/194`; travas 60 e
   base legal), o teto de gasto (o da cerca e o da `ml.verba`), as aberturas aprovadas e todas as outras travas (os
   freios, a Revisora, o "não incomodar", a janela).
 - **15 abordagens novas por dia:** a abordagem é a primeira mensagem da empresa a um contato novo. São 5 por horário,
-  em 3 horários, só de segunda a sexta: de manhã (8h às 12h), à tarde (12h às 16h) e no fim da tarde (16h às 19h), a
-  janela padrão da cerca (DEC-263) partida em 3, sem mudar a janela. O banco conta na hora de reservar o envio, antes
-  de cada primeira mensagem (`ml.contar_abordagem`, `ml.abordagens`); a mesma mensagem conta uma vez. O que não sai num
+  em 3 horários, só de segunda a sexta: de manhã (8h às 12h), à tarde (12h às 16h) e no fim da tarde (16h às 19h).
+  Sem a janela do Jean, a cerca grava a padrão (DEC-263) só nos dias úteis, sem o sábado; os feriados contam como dia
+  útil. O banco confere antes de cada primeira mensagem: a `ml.liberar_envio` segura a que não tem cota no horário (ela
+  vai ao fim da fila), e a `ml.reservar_envio` conta na hora de sair (`ml.contar_abordagem`, `ml.abordagens`); a mesma
+  mensagem conta uma vez. O que não sai num
   horário fica na fila e não aumenta a cota do seguinte. O lote do dia não põe na fila mais do que ainda cabe no dia.
   As respostas, os retornos e os recados não entram na conta.
 - **Cada nicho com a abertura testada dele:** a abertura do nicho é a do roteiro que o Jean aprovou para ele
   (`ml.roteiros`, DEC-105), na versão que vale, e só depois de ela ter saído pelo menos uma vez numa prospecção
   (`ml.abertura_do_nicho`). A abertura de um nicho nunca vai a outro; nicho sem abertura testada não recebe abordagem
-  (o lote dele para com `sem_abertura`). A cerca não leva mais aberturas: o nicho novo entra na cerca pelo roteiro dele
+  (a frente dele não pesquisa nem abre lote). A cerca não leva mais aberturas: o nicho novo entra na cerca pelo roteiro dele
   (`nicho_sem_abertura` sem roteiro), e a resposta do "ligar" mostra ao Jean os nichos que ainda não têm abertura
   testada. Nada se inventa: só os roteiros já aprovados.
 - **A Analista** escolhe entre a A e a B da abertura testada do nicho da frente (no lugar das da cerca).
