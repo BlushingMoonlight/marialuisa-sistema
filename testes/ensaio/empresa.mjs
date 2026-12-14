@@ -110,14 +110,17 @@ if (process.env.ENSAIO_IA === 'openai') q("UPDATE ml.estado_geral SET ia_reserva
 q("UPDATE ml.touch_points SET ligado = true, mudado_por = 'jean' WHERE nome IN ('geral.resumo_semana', 'geral.resumo_dia', 'geral.avisos_de_negocio', 'geral.melhorias')");
 // A abertura testada do nicho (DEC-418): o roteiro de clínicas que o Jean aprovou e que já saiu numa prospecção de antes
 // (inventada, sem contato); a empresa só aborda o nicho com ela, e nunca outro nicho com ela.
-q(`WITH ro AS (INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a, abertura_b) VALUES ('rxsync', 'clinicas', 1,
-     'Oi, tudo bem? Aqui é a Maria, da RXSync. Quem cuida das mensagens da clínica fora do horário?',
-     'Oi! Aqui é a Maria, da RXSync. A clínica consegue responder os pacientes à noite?') RETURNING id),
-   mt AS (INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, marca, papel_negocio, roteiro_id, encerrada_em)
-          SELECT 'encerrada', 'Prospecção de antes', 'clínicas', 'RXSync', false, 'rxsync', 1, id, ml.now() - interval '29 days' FROM ro RETURNING id),
-   lt AS (INSERT INTO ml.lotes (missao_id, codigo, tipo, liberado) SELECT id, 'ENS418', 'primeiro', true FROM mt RETURNING id)
- INSERT INTO ml.mensagens (lote_id, numero_hmac, direcao, texto, estado, enviada_em)
- SELECT id, encode(sha256('ensaio418'::bytea), 'hex'), 'saida', NULL, 'enviada', ml.now() - interval '30 days' FROM lt`);
+q(`INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a, abertura_b) VALUES ('rxsync', 'clinicas', 1,
+  'Oi, tudo bem? Aqui é a Maria, da RXSync. Quem cuida das mensagens da clínica fora do horário?',
+  'Oi! Aqui é a Maria, da RXSync. A clínica consegue responder os pacientes à noite?')`);
+q(`INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, marca, papel_negocio, roteiro_id, encerrada_em)
+  SELECT 'encerrada', 'Prospecção de antes', 'clínicas', 'RXSync', false, 'rxsync', 1, id, ml.now() - interval '29 days'
+  FROM ml.roteiros WHERE negocio = 'rxsync' AND nicho = 'clinicas' AND versao = 1`);
+q(`INSERT INTO ml.lotes (missao_id, codigo, tipo, liberado) SELECT id, 'ENS418', 'primeiro', true FROM ml.missoes
+  WHERE objetivo = 'Prospecção de antes'`);
+q(`INSERT INTO ml.mensagens (lote_id, numero_hmac, direcao, texto, estado, enviada_em)
+  SELECT id, encode(sha256('ensaio418'::bytea), 'hex'), 'saida', NULL, 'enviada', ml.now() - interval '30 days'
+  FROM ml.lotes WHERE codigo = 'ENS418'`);
 
 const projeto = (wf, corpo) => m.rodar(wf, { tipo: 'webhook', itens: [{ body: corpo, headers: {} }] });
 const ultimo = its => (its[its.length - 1] || {}).json || {};
