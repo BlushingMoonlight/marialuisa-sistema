@@ -4,8 +4,39 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-418**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-419**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-418 — A empresa de agentes trabalha sozinha: sem o teste de legítimo interesse, 15 abordagens por dia e a abertura de cada nicho
+
+14/12/2026. Decisão do Jean, passada pelo orquestrador. **Muda a DEC-218** (o teste de legítimo interesse deixa de ser
+exigido) **e completa a DEC-210, a DEC-242 e a DEC-243.** `sql/194`; travas 60 e 126. O fluxo:
+`docs/fluxo/empresa.md`, seções 2, 3 e 8.
+
+- **Sozinha, como já existe:** a empresa trabalha nos dias úteis, só para a RXSync, com clínicas e consultórios, pela
+  cerca que o Jean aprova uma vez (o "bora trabalhar").
+- **Sem o teste de legítimo interesse:** o Jean assume o risco jurídico. A cerca não pede mais o teste do nicho
+  (`nicho_sem_teste` saiu); a `ml.testes_li` fica como a lista dos nichos da empresa, com a versão e o documento do
+  teste opcionais, e o lead novo guarda a versão só se o nicho tiver uma. A base legal continua registrada como o
+  legítimo interesse (art. 7º, IX).
+- **O que fica como está:** o opt-out na hora e para sempre, o registro da origem de cada contato (a origem, a data e a
+  base legal), o teto de gasto (o da cerca e o da `ml.verba`), as aberturas aprovadas e todas as outras travas (os
+  freios, a Revisora, o "não incomodar", a janela).
+- **15 abordagens novas por dia:** a abordagem é a primeira mensagem da empresa a um contato novo. São 5 por horário,
+  em 3 horários, só de segunda a sexta: de manhã (8h às 12h), à tarde (12h às 16h) e no fim da tarde (16h às 19h).
+  Sem a janela do Jean, a cerca grava a padrão (DEC-263) só nos dias úteis, sem o sábado; os feriados contam como dia
+  útil. O banco confere antes de cada primeira mensagem: a `ml.liberar_envio` segura a que não tem cota no horário (ela
+  vai ao fim da fila), e a `ml.reservar_envio` conta na hora de sair (`ml.contar_abordagem`, `ml.abordagens`); a mesma
+  mensagem conta uma vez. O que não sai num
+  horário fica na fila e não aumenta a cota do seguinte. O lote do dia não põe na fila mais do que ainda cabe no dia.
+  As respostas, os retornos e os recados não entram na conta.
+- **Cada nicho com a abertura testada dele:** a abertura do nicho é a do roteiro que o Jean aprovou para ele
+  (`ml.roteiros`, DEC-105), na versão que vale, e só depois de ela ter saído pelo menos uma vez numa prospecção
+  (`ml.abertura_do_nicho`). A abertura de um nicho nunca vai a outro; nicho sem abertura testada não recebe abordagem
+  (a frente dele não pesquisa nem abre lote). A cerca não leva mais aberturas: o nicho novo entra na cerca pelo roteiro dele
+  (`nicho_sem_abertura` sem roteiro), e a resposta do "ligar" mostra ao Jean os nichos que ainda não têm abertura
+  testada. Nada se inventa: só os roteiros já aprovados.
+- **A Analista** escolhe entre a A e a B da abertura testada do nicho da frente (no lugar das da cerca).
 
 ## DEC-417 — O aviso da "Proteger" sem perda, sem enxurrada e com o limite contado
 
@@ -4069,6 +4100,9 @@ comando, não muda nada e não lê conversa: lê os totais do diário de bordo (
 leitura (trava 70). O desenho e a construção são os PRs 9 e 10 da ordem; o tipo da TV é a Q-106.
 
 ## DEC-218 — O teste de legítimo interesse por nicho e o registro de cada contato
+
+**Mudada pela DEC-418:** o teste de legítimo interesse deixou de ser exigido para o nicho entrar na cerca; o registro de
+cada contato (a origem, a data e a base legal) continua.
 
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 14). A base legal da prospecção é o legítimo
 interesse (LGPD, art. 7º, IX, e art. 10).

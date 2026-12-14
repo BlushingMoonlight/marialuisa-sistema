@@ -106,7 +106,8 @@ BEGIN
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"janela": {"inicio": "10:00"}}'))->>'motivo' = 'janela_invalida', 'a janela pela metade';
   r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca));
   ASSERT (r->>'ok')::boolean, 'a cerca sem janela recusada: ' || r::text;
-  ASSERT (SELECT janela FROM ml.cerca WHERE id) = ml.janela_padrao(), 'a cerca sem a padrão';
+  -- Sem a janela do Jean, a da empresa: a padrão só nos dias úteis, sem o sábado (DEC-418).
+  ASSERT (SELECT janela FROM ml.cerca WHERE id) = '{"faixas": [{"dias": [1, 2, 3, 4, 5], "inicio": "08:00", "fim": "19:00"}]}'::jsonb, 'a cerca sem a padrão dos dias úteis';
   r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"janela": {"faixas": [{"inicio": "09:00", "fim": "17:00"}]}}'));
   ASSERT (r->>'ok')::boolean, 'a cerca com faixas recusada: ' || r::text;
   ASSERT (SELECT janela FROM ml.cerca WHERE id) = '{"faixas": [{"inicio": "09:00", "fim": "17:00"}]}', 'a cerca com faixas';

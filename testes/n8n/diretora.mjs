@@ -105,7 +105,7 @@ caso('o 30: o plano e o relatório, sem dois-pontos e sem somar os negócios', (
   // O plano com as escolhas da Diretora (DEC-304, DEC-305): as frentes novas, as cidades medidas e o nicho novo.
   const esc = aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 16 semana 1 valendo frentes_novas 2 sondagens 0 nichos_novos 1' }).texto;
   assert.match(esc, /2 frentes novas, com o motivo/);
-  assert.match(esc, /um nicho novo, que só entra com o teste/);
+  assert.match(esc, /um nicho novo, que só entra com o roteiro que você aprova/);
   assert.doesNotMatch(esc, /medir/);
   assert.match(esc, /veta o plano 16/);
   assert.match(aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 17 semana 1 recusado (fora_da_regiao)' }).texto, /uma cidade fora da região/);

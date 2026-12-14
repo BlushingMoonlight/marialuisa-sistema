@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (392)
+## Decisões (393)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-418 | A empresa de agentes trabalha sozinha: sem o teste de legítimo interesse, 15 abordagens por dia e a abertura de cada nicho | sql/194; trava 60, 126 |
 | DEC-417 | O aviso da "Proteger" sem perda, sem enxurrada e com o limite contado | sql/193; trava 76, 116 |
 | DEC-416 | A "Proteger" do Projeto avisa o Jean pelo WhatsApp a cada uso, também na recusa | sql/192; trava 76, 116 |
 | DEC-415 | O passo 3 das ordens diretas: a resposta à pergunta vale 15 minutos, e o Projeto ganha a "Proteger" | sql/191; trava 115, 119, 121 |
@@ -169,8 +170,8 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-246 | A Maria como funcionária de todos os negócios: as decisões do Jean e o plano | — |
 | DEC-245 | O que a Maria diz na retomada de cadastros do RXSync | — |
 | DEC-244 | Como a troca de modelo entrou | sql/073; trava 63; trava 62; trava 23 |
-| DEC-243 | Como a Diretora, o plano e o trabalho do dia entraram (mudou em parte: DEC-304, DEC-305) | trava 60; workflow 76; workflow 78 |
-| DEC-242 | Como a cerca e os freios entraram | sql/071; trava 60; trava 61; workflow 74 |
+| DEC-243 | Como a Diretora, o plano e o trabalho do dia entraram (mudou em parte: DEC-304, DEC-305, DEC-418) | trava 60; workflow 76; workflow 78 |
+| DEC-242 | Como a cerca e os freios entraram (mudou em parte: DEC-418) | sql/071; trava 60; trava 61; workflow 74 |
 | DEC-241 | Como a Supervisora e as escaladas entraram | sql/070; trava 1; trava 59; trava 23; trava 69; workflow 72 |
 | DEC-240 | Como a Pesquisadora entrou | sql/069; trava 38; workflow 70 |
 | DEC-239 | A transcrição do áudio entra no teto | sql/068; workflow 20 |
@@ -194,7 +195,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-221 | O endereço da agenda na variável do servidor | trava 56 |
 | DEC-220 | O repositório público `marialuisa-painel`, só para o painel de TV | trava 70 |
 | DEC-219 | O painel de TV: um panorama em 3D, só para olhar (mudou em parte: DEC-281) | trava 70 |
-| DEC-218 | O teste de legítimo interesse por nicho e o registro de cada contato | — |
+| DEC-218 | O teste de legítimo interesse por nicho e o registro de cada contato (mudou em parte: DEC-418) | — |
 | DEC-217 | O diário de bordo: tudo o que a empresa faz, sem texto, por 6 meses | — |
 | DEC-216 | De onde vêm os leads: o Google Maps e o CNPJ ativo (o CNPJ saiu na DEC-224) (mudou em parte: DEC-224) | trava 26 |
 | DEC-215 | O conjunto de testes da Revisora (mudou em parte: DEC-235, DEC-236) | — |
@@ -202,7 +203,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-213 | O fechamento na empresa de agentes (mudou em parte: DEC-319) | — |
 | DEC-212 | As escaladas vão ao WhatsApp do Jean na hora | — |
 | DEC-211 | O freio por dano | — |
-| DEC-210 | A cerca do "bora trabalhar" substitui o briefing por missão (mudou em parte: DEC-304) | trava 7 |
+| DEC-210 | A cerca do "bora trabalhar" substitui o briefing por missão (mudou em parte: DEC-304, DEC-418) | trava 7 |
 | DEC-208 | A Diretora divide a verba pelo resultado | — |
 | DEC-207 | RXSync e AVX ao mesmo tempo, com as métricas separadas | — |
 | DEC-206 | A verba: teto de R$ 150 por mês (mudou em parte: DEC-343) | trava 62; trava 27 |
@@ -402,7 +403,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (125)
+## Travas (126)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -531,3 +532,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco segura (…) | banco, n8n |
 | 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e (…) | n8n, Projeto |
 | 125 | A falha de um workflow só se resolve com 3 sucessos seguidos do caminho dela depois da última vez que ela se repetiu, nunca pelo silêncio: o "voltou a (…) | banco, n8n, Git |
+| 126 | A empresa sozinha: no máximo 15 abordagens novas por dia, 5 por horário, só nos dias úteis, contadas pelo banco antes de cada primeira mensagem, sem passar o (…) | banco |
