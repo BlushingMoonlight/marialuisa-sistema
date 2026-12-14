@@ -253,8 +253,12 @@ await caso('as aberturas saem pela fila, uma por vez e no ritmo, só do lote lib
   confere(env.length >= 2, 'nada saiu');
   const nums = new Set(q("SELECT k.numero FROM ml.contatos k JOIN ml.mensagens x ON x.contato_id = k.id JOIN ml.lotes l ON l.id = x.lote_id WHERE l.liberado").map(x => x.numero));
   confere(env.every(x => nums.has(x.para.replace(/\D/g, ''))), 'saiu para quem não está num lote liberado');
-  const textos = new Set(q('SELECT abertura_a FROM ml.roteiros').map(x => x.abertura_a));
-  confere(env.every(x => textos.has(x.texto)), 'abertura fora das aprovadas na cerca');
+  // A abertura do nicho (DEC-418): a A ou a B do roteiro dele, nunca outra; e no máximo 5 por horário (trava 126).
+  const textos = new Set(q('SELECT abertura_a, abertura_b FROM ml.roteiros').flatMap(x => [x.abertura_a, x.abertura_b]).filter(Boolean));
+  confere(env.every(x => textos.has(x.texto)), 'abertura fora das do roteiro do nicho');
+  const porHorario = q('SELECT dia, horario, count(*)::int AS n FROM ml.abordagens GROUP BY 1, 2');
+  nota('abordagens por horário: ' + JSON.stringify(porHorario));
+  confere(porHorario.every(x => x.n <= 5), 'mais de 5 abordagens num horário');
 });
 
 // Cada aviso ao Jean (o 30): o evento, o detalhe, se é alarme do sistema (ml.aviso_do_sistema) e por onde foi.
