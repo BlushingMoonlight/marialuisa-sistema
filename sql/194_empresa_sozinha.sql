@@ -1,7 +1,10 @@
 -- 194_empresa_sozinha.sql — A empresa de agentes trabalhando sozinha, como o Jean decidiu em 14/12/2026 (DEC-418,
 -- trava 126; muda a DEC-218 e completa a DEC-210 e a DEC-242).
+-- Quem usa: o 74 (a ml.bora_trabalhar), o 78 (a ml.lote_do_dia) e o 22 (a ml.reservar_envio).
+-- Pode rodar de novo: sim. ALTER ... IF NOT EXISTS / DROP NOT NULL, CREATE TABLE IF NOT EXISTS, CREATE OR REPLACE.
+-- Apaga dado: não.
 --
--- O que é, em 3 partes:
+-- O que é: em 3 partes.
 --   1. Sem o teste de legítimo interesse na cerca: o nicho não precisa mais do teste em docs/juridico/ para entrar numa
 --      frente. A ml.testes_li continua como a lista dos nichos da empresa (as frentes, os leads e as buscas apontam para
 --      ela), com a versão e o documento do teste opcionais; o lead novo guarda a versão só se o nicho tiver uma. O
@@ -14,9 +17,6 @@
 --   3. A abertura por nicho: cada nicho usa só a abertura testada dele, a do roteiro do nicho que o Jean aprovou
 --      (ml.roteiros, DEC-105) e que já saiu pelo menos uma vez numa prospecção; a ml.lote_do_dia usa a dela no lugar das
 --      aberturas da cerca, e nicho sem abertura testada não recebe abordagem. A cerca não leva mais aberturas.
--- Quem usa: o 74 (a ml.bora_trabalhar), o 78 (a ml.lote_do_dia) e o 22 (a ml.reservar_envio).
--- Pode rodar de novo: sim. ALTER ... IF NOT EXISTS / DROP NOT NULL, CREATE TABLE IF NOT EXISTS, CREATE OR REPLACE.
--- Apaga dado: não.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
