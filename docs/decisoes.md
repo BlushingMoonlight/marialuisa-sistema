@@ -4,8 +4,49 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-426**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-429**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-428 — O "›" dos caminhos sai como "›" em todo envio dela
+
+15/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Muda em parte a DEC-098 e a DEC-119** (as aspas
+angulares). `sql/197`; workflows 17 e 30.
+
+- **O defeito:** num recado do Jean, o sinal "›" dos caminhos ("Agenda › Nova consulta") chegou ao contato como aspas.
+  A troca acontecia na origem, na limpeza dos sinais (a `ml.limpar_sinais`, que o 22 passa em toda mensagem da fila):
+  toda aspa angular, também o "›" sozinho, virava aspas. A Evolution e o escape não mexiam nele.
+- **Agora:** as aspas angulares em par ("‹modelo›", "«modelo»") e as que sobram ("«", "»", "‹") viram aspas; só o
+  "›" sozinho fica, no que vai ao
+  contato (a `ml.limpar_sinais`) e no que vai ao Jean (a limpeza do 30 e a do 17, a mesma regra).
+- **Teste:** `testes/banco/197_escalada_lembrete_e_missao_encerrada` e `testes/n8n/escaladas_esperando.mjs`.
+
+## DEC-427 — Encerrar a missão fecha as escaladas dela
+
+15/12/2026. Defeito visto em 14/12/2026, passado pelo orquestrador. `sql/197`; trava 130.
+
+- **O defeito:** uma escalada ficou aberta depois de a missão dela ser encerrada, e foi fechada à mão em 14/12.
+- **Agora:** encerrar a missão (fora a permanente, que reabre com o lead novo e guarda a escalada para o Jean
+  liberar, DEC-365), por qualquer caminho (o comando do 12, o esquecer, o fim do lote, a API), fecha as
+  escaladas dos contatos dela que esperam o Jean ou que foram liberadas e ainda não foram usadas: o estado novo
+  "fechada", com `fechada_por` = `missao_encerrada` e `fechada_em`. A fechada não lembra, não conta no painel nem na
+  "Ler estado". O contato fica como a missão deixou.
+- **As que já estão abertas assim:** o `sql/197` não mexe nelas. A limpeza é um SQL à parte, que muda dado de produção
+  e espera o ok do Jean (descrito no PR).
+- **Teste:** `testes/banco/197_escalada_lembrete_e_missao_encerrada`.
+
+## DEC-426 — A escalada sem resposta do Jean volta a ele num lembrete por dia
+
+15/12/2026. Defeito visto em 07/12/2026 (a missão ficou pausada uma semana sem lembrar o Jean), passado pelo
+orquestrador. `sql/197`; workflows 93 e 30; trava 130.
+
+- **Agora:** a escalada que espera o Jean desde um dia anterior volta a ele pelo WhatsApp (trava 76), num aviso só por
+  dia com todas as que esperam, na primeira checagem entre 9h e 18h de Brasília, nunca no dia em que abriu, como o
+  lembrete por dia dos Alertas do RXSync (rxsync-sistema DEC-386). O aviso diz, de cada uma, o número, o negócio,
+  desde quando e o que destrava (DEC-421, DEC-425); até 10 e "mais N no Projeto"; nunca o texto do contato.
+- **Por que um só por dia:** um aviso por escalada, ou de hora em hora, viraria barulho; a primeira checagem da faixa
+  junta tudo. Sai todos os dias, também no sábado e no domingo, como o lembrete do RXSync: a conversa parada não espera
+  o fim de semana.
+- **Teste:** `testes/banco/197_escalada_lembrete_e_missao_encerrada` e `testes/n8n/escaladas_esperando.mjs`.
 
 ## DEC-425 — Nos avisos ao Jean, a data e o título abreviado com ponto
 

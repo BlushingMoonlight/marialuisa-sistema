@@ -572,6 +572,9 @@ aviso "Um contato respondeu" diz que ela não responde, e por quê, quando a con
 | O 93, a cada minuto | `mensagens` (sem resposta), `contatos` (pausado, segurado), `missoes` (pausada), `escaladas` (esperando) | `contatos.resposta_avisada_em` e `sem_resposta_avisada_em`; o aviso ao 30, sem o texto |
 | "libera a escalada N, e a resposta" (o 73) | `escaladas`, `contatos`, `missoes` (da empresa?) | a resposta na fila com `palavras_do_jean`; a escalada usada |
 
+A pergunta e a retida que esperam o Jean desde um dia anterior voltam a ele num lembrete por dia, e a missão encerrada
+fecha as escaladas dela ([empresa.md](empresa.md), seção 6.1; DEC-426, DEC-427, trava 130).
+
 ### 3.6 A retomada de quem parou no meio
 
 Vale para **todos** que pararam no meio e deixaram telefone, com ou sem a caixa marcada (DEC-247). São dois gatilhos:
