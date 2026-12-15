@@ -15,8 +15,8 @@
 --      horário e que parou por outro motivo não segura a vez de ninguém: a outra frente usa o horário. O limite de 5 por
 --      horário e 15 por dia continua na ml.contar_abordagem, com a trava (pg_advisory_xact_lock) antes da conta.
 --   2. A escalada fechada (DEC-430): o "libera a escalada N" numa escalada que a missão encerrada fechou (DEC-427)
---      respondia "Essa escalada já foi liberada.". Agora o 17 recebe o motivo "fechada", a data e a hora e o porquê
---      gravado (fechada_por), e diz isso ao Jean.
+--      respondia "Essa escalada já foi liberada.". Agora o 17 recebe o motivo "fechada", a data e a hora, o porquê
+--      gravado (fechada_por) e se o contato continua pausado, e diz isso ao Jean.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -51,7 +51,9 @@ AS $fn$
       AND NOT (m.tentou_em IS NOT NULL
                AND (m.tentou_em AT TIME ZONE 'America/Sao_Paulo')::date = agora.dia
                AND ml.horario_de_abordagem(m.tentou_em) IS NOT DISTINCT FROM agora.hor
-               AND (m.cota_esperou_em IS NULL OR m.cota_esperou_em < m.tentou_em))
+               AND (m.cota_esperou_em IS NULL OR m.cota_esperou_em < m.tentou_em)
+               -- A que a fila já mandou sair (o enviando_em gravado com a tentou_em) não está presa: está saindo.
+               AND m.enviando_em IS DISTINCT FROM m.tentou_em)
       AND COALESCE((SELECT u.n FROM usadas u WHERE u.frente_id = mi.frente_id), 0)
           < COALESCE((SELECT u.n FROM usadas u WHERE u.frente_id = minha.f), 0))
   FROM minha;
@@ -118,6 +120,9 @@ BEGIN
   IF e.estado = 'fechada' THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'fechada', 'escalada_id', e.id, 'fechada_por', e.fechada_por,
                               'quando', ml.quando_foi(e.fechada_em, now()),
+                              -- A escalada fechada não tira a pausa do contato (só a liberação tira, DEC-241): o 17
+                              -- não promete resposta a quem continua pausado.
+                              'pausado', EXISTS (SELECT 1 FROM ml.contatos k WHERE k.id = e.contato_id AND k.pausado_em IS NOT NULL),
                               'hora', to_char(e.fechada_em AT TIME ZONE 'America/Sao_Paulo', 'HH24"h"MI'));
   END IF;
   IF e.estado <> 'esperando' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_liberada', 'escalada_id', e.id); END IF;
@@ -126,5 +131,5 @@ BEGIN
                                  'orientacao', COALESCE(ml.frase_limpa(p_orientacao, 500), ''));
 END
 $fn$;
-COMMENT ON FUNCTION ml.pedir_liberar_contato(bigint, text) IS 'Workflow 17: a resposta do Jean a uma escalada espera o "pode" (DEC-227, trava 29); a escalada fechada volta com o motivo "fechada", a data, a hora e o porquê gravado (DEC-430), nunca como liberada.';
+COMMENT ON FUNCTION ml.pedir_liberar_contato(bigint, text) IS 'Workflow 17: a resposta do Jean a uma escalada espera o "pode" (DEC-227, trava 29); a escalada fechada volta com o motivo "fechada", a data, a hora, o porquê gravado e se o contato continua pausado (DEC-430), nunca como liberada.';
 REVOKE ALL ON FUNCTION ml.pedir_liberar_contato(bigint, text) FROM PUBLIC;

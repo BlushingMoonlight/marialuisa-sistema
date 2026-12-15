@@ -332,9 +332,11 @@ flowchart TD
   estado vira "fechada", com o motivo `missao_encerrada` e a hora. A escalada fechada não lembra, não conta no "Esperam
   você" do painel e não aparece na "Ler estado".
 - **O "libera" da escalada fechada (DEC-430):** o 17 responde que ela foi fechada, quando (a data e a hora) e por quê
-  (o motivo gravado), que não libera mais, e o caminho do manual para falar com a pessoa: se ela voltar a escrever, a
-  Maria responde uma vez e avisa o que for novo (DEC-178); para escrever antes, o recado pelo Projeto, que só sai se o
-  contato tiver outra conversa aberta, ou uma missão nova. Nunca "já foi liberada".
+  (o motivo gravado), que não libera mais, e o que acontece com a pessoa: o contato da escalada que esperava continua
+  pausado (a fechada não tira a pausa) e, se escrever, a Maria não responde; sem a pausa, ela responde uma vez e avisa
+  o que for novo (DEC-178). Para falar com a pessoa: o recado pelo Projeto, que só sai se o contato tiver outra
+  conversa aberta na mesma marca, ou uma missão nova. Nunca "já foi liberada". A pausa ao fechar fica para o Jean
+  (Q-158).
 
 | Passo | Lê | Grava |
 | --- | --- | --- |

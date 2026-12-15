@@ -13,12 +13,14 @@ paralelo de 10 e 11/12/2026 acabaram).
 
 - **O defeito:** o "libera a escalada N" numa escalada que a missão encerrada fechou (DEC-427) respondia "Essa
   escalada já foi liberada.", o que não é verdade.
-- **Agora:** a `ml.pedir_liberar_contato` devolve o motivo "fechada", a data ("hoje" ou "em DD/MM", DEC-425), a hora e
-  o porquê gravado (`fechada_por`), sem criar ordem pendente. O 17 diz ao Jean que ela foi fechada, quando e por quê,
-  que não libera mais, e o caminho que o manual já dá para falar com a pessoa depois do fim da missão: se ela voltar a
-  escrever, a Maria responde uma vez e avisa o que for novo (DEC-178); para escrever antes, o recado pelo Projeto, que
-  só sai se o contato tiver outra conversa aberta (DEC-354), ou uma missão nova (DEC-195). A escalada liberada ou usada
-  continua com "Essa escalada já foi liberada.".
+- **Agora:** a `ml.pedir_liberar_contato` devolve o motivo "fechada", a data ("hoje" ou "em DD/MM", DEC-425), a hora,
+  o porquê gravado (`fechada_por`) e se o contato continua pausado, sem criar ordem pendente. O 17 diz ao Jean que ela
+  foi fechada, quando e por quê, que não libera mais, e o que acontece com a pessoa: a escalada que esperava deixa o
+  contato pausado (a fechada não tira a pausa; só a liberação tira, DEC-241), e então, se ela voltar a escrever, a Maria
+  não responde; sem a pausa (a liberada ainda não usada), ela responde uma vez e avisa o que for novo (DEC-178). Para
+  falar com a pessoa, o caminho que o manual já dá: o recado pelo Projeto, que só sai se o contato tiver outra conversa
+  aberta na mesma marca (DEC-354), ou uma missão nova (DEC-195). A escalada liberada ou usada continua com "Essa
+  escalada já foi liberada.". Se a pausa deve sair junto quando a missão fecha a escalada fica para o Jean (Q-158).
 - **Teste:** `testes/banco/198_vez_da_frente_e_escalada_fechada` e `testes/n8n/avisos_de_negocio.mjs`.
 
 ## DEC-429 — A frente da vez que não consegue mandar perde a vez no horário
@@ -33,7 +35,9 @@ paralelo de 10 e 11/12/2026 acabaram).
   `ml.cota_do_horario_cheia(mensagem)` e pela `ml.contar_abordagem`). A mensagem tentada neste horário e parada por
   outro motivo não segura a vez de ninguém, e a outra frente usa o horário. No horário seguinte, a frente presa volta a
   esperar até a fila tentá-la de novo. O limite de 5 por horário e 15 por dia continua na `ml.contar_abordagem`, com a
-  conta depois da trava (sem corrida entre dois envios).
+  conta depois da trava (sem corrida entre dois envios). A mensagem que a fila já mandou sair (o `enviando_em` gravado
+  com a `tentou_em`) não conta como presa. Ficam como antes, segurando a vez: a que espera o intervalo do ritmo (a fila
+  não marca a tentativa, e ela sai em minutos) e a que a fila não chegou a ler na rodada.
 - **Teste:** `testes/banco/198_vez_da_frente_e_escalada_fechada` (a frente presa leva 1 sem o `sql/198` e 5 com ele; o
   dia fecha em 15).
 

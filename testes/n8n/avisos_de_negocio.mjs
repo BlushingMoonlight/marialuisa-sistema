@@ -204,11 +204,15 @@ caso('o 17: o "libera" da pergunta diz o alcance (só essa pessoa, ou pra todos 
 });
 caso('o 17: o "libera" de uma escalada fechada diz quando e por quê, nunca "já foi liberada" (DEC-430)', () => {
   const contar = o => rodar(no(w17, 'Contar a liberação').parameters.jsCode, {}, { o })[0].json.texto;
-  const t = contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'em 13/12', hora: '14h30' });
+  // O contato que continua pausado (a escalada que esperava): ela não promete resposta.
+  const t = contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'em 13/12', hora: '14h30', pausado: true });
   assert.match(t, /^A escalada 7 foi fechada em 13\/12 às 14h30, porque a missão do contato foi encerrada, e não libero mais\./);
-  assert.match(t, /Se a pessoa voltar a escrever, eu respondo uma vez e te aviso se for algo novo\./);
-  assert.match(t, /recado, que só sai se o contato tiver outra conversa aberta, ou uma missão nova\.$/);
-  assert.doesNotMatch(t, /já foi liberada/);
+  assert.match(t, /O contato continua pausado, então, se a pessoa voltar a escrever, eu não respondo\./);
+  assert.doesNotMatch(t, /respondo uma vez|já foi liberada/);
+  assert.match(t, /recado, que só sai se o contato tiver outra conversa aberta na mesma marca, ou uma missão nova\.$/);
+  // Sem a pausa (a liberada ainda não usada): a resposta de uma vez depois da missão (DEC-178).
+  assert.match(contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'hoje', hora: '09h05', pausado: false }),
+    /Se a pessoa voltar a escrever, eu respondo uma vez e te aviso se for algo novo\./);
   assert.match(contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'hoje', hora: '09h05' }), /fechada hoje às 09h05, porque/);
   assert.equal(contar({ ok: false, motivo: 'ja_liberada', escalada_id: 7 }), 'Essa escalada já foi liberada.');
 });
