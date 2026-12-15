@@ -1,6 +1,6 @@
 -- Teste: a missão encerrada que fecha a escalada tira a pausa do contato (DEC-432, trava 130), fora a permanente, sem
 -- mexer na conversa segurada nem na escalada de outra missão; e a limpeza do sql/200 fecha as escaladas antigas abertas
--- de missão já encerrada e tira a pausa delas. Dados inventados.
+-- de missão já encerrada e tira a pausa delas, sem fechar a que nasceu depois do fim. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -50,7 +50,10 @@ BEGIN
          'mexeu na escalada ou na pausa de outra missão';
   -- O "libera a escalada N" diz que ela responde uma vez (o contato não está mais pausado).
   r := ml.pedir_liberar_contato(e1, NULL);
-  ASSERT r->>'motivo' = 'fechada' AND NOT (r->>'pausado')::boolean, 'o libera da fechada: ' || r::text;
+  ASSERT r->>'motivo' = 'fechada' AND NOT (r->>'pausado')::boolean AND NOT (r->>'segurada')::boolean, 'o libera da fechada: ' || r::text;
+  -- A conversa segurada pelo Projeto não recebe resposta: o "libera" diz isso, nunca "eu respondo uma vez".
+  r := ml.pedir_liberar_contato(e2, NULL);
+  ASSERT r->>'motivo' = 'fechada' AND (r->>'segurada')::boolean, 'o libera da fechada com a conversa segurada: ' || r::text;
 
   -- 2. A permanente encerrada não fecha nem tira a pausa (ela reabre com o lead novo, DEC-365).
   UPDATE ml.missoes SET permanente = true WHERE id = m2;
@@ -66,6 +69,13 @@ BEGIN
   UPDATE ml.missoes SET estado = 'encerrada' WHERE id = m2;
   ALTER TABLE ml.missoes ENABLE TRIGGER fechar_escaladas_da_missao;
   ASSERT (SELECT estado FROM ml.escaladas WHERE id = e3) = 'esperando', 'o caso antigo não ficou aberto para o teste';
+
+  -- 4. A escalada que nasceu depois do fim (a pessoa voltou a escrever e pediu os dados, LGPD) a limpeza não fecha:
+  -- o gatilho nunca fecharia, e ela fica esperando o Jean, com o contato pausado.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k1, h1, 'entrada', 'texto inventado', 'recebida') RETURNING id INTO msg;
+  e1 := (ml.escalar_contato(k1, msg, 'escalar', 'lgpd', 'Frase inventada.')->>'escalada_id')::bigint;
+  UPDATE ml.escaladas SET criada_em = now() + interval '1 minute' WHERE id = e1;   -- na mesma transação, now() não anda
+  PERFORM set_config('teste200.e_depois', e1::text, true);
 END
 $t$;
 -- A limpeza é a do sql/200, rodada de novo (ele pode rodar de novo).
@@ -73,11 +83,17 @@ $t$;
 DO $t$
 BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.escaladas e JOIN ml.contatos c ON c.id = e.contato_id JOIN ml.missoes mi ON mi.id = c.missao_id
-                     WHERE mi.estado = 'encerrada' AND NOT mi.permanente AND e.estado IN ('esperando', 'liberada')),
+                     WHERE mi.estado = 'encerrada' AND NOT mi.permanente AND e.estado IN ('esperando', 'liberada')
+                       AND e.criada_em <= mi.encerrada_em),
          'a limpeza deixou escalada aberta de missão encerrada';
+  ASSERT (SELECT estado FROM ml.escaladas WHERE id = current_setting('teste200.e_depois')::bigint) = 'esperando',
+         'a limpeza fechou a escalada que nasceu depois do fim da missão';
+  ASSERT (SELECT k.pausado_em IS NOT NULL FROM ml.escaladas e JOIN ml.contatos k ON k.id = e.contato_id
+          WHERE e.id = current_setting('teste200.e_depois')::bigint), 'a limpeza tirou a pausa da escalada que nasceu depois do fim';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
                      WHERE mi.estado = 'encerrada' AND NOT mi.permanente AND k.pausado_em IS NOT NULL
-                       AND EXISTS (SELECT 1 FROM ml.escaladas e WHERE e.contato_id = k.id AND e.fechada_por = 'missao_encerrada')),
+                       AND EXISTS (SELECT 1 FROM ml.escaladas e WHERE e.contato_id = k.id AND e.fechada_por = 'missao_encerrada')
+                       AND NOT EXISTS (SELECT 1 FROM ml.escaladas e WHERE e.contato_id = k.id AND e.estado = 'esperando')),
          'a limpeza deixou contato pausado com a escalada fechada';
   ASSERT (SELECT count(*) FROM ml.contatos WHERE nome = 'Ciclana Pausa Exemplo' AND pausado_em IS NULL) = 1, 'a limpeza não tirou a pausa do caso antigo';
 END

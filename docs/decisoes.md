@@ -11,7 +11,7 @@ paralelo de 10 e 11/12/2026 acabaram).
 
 15/12/2026. Decisões do Jean de 15/12/2026, 13h58, passadas pelo orquestrador. **Responde a Q-158; completa a DEC-427
 e muda a resposta da DEC-430** (o contato da escalada fechada não fica mais pausado). `sql/200`; trava 130; workflows
-17 (só o comentário) e 30.
+17 e 30.
 
 - **A pausa sai junto:** a missão encerrada só responde (ela não puxa conversa, mas responde quem escreve). Então,
   quando ela fecha a escalada (DEC-427), o contato sai da pausa que a escalada ou a Supervisora pôs
@@ -22,11 +22,13 @@ e muda a resposta da DEC-430** (o contato da escalada fechada não fica mais pau
   escalada (DEC-365).
 - **O "libera a escalada N" numa escalada fechada (DEC-430):** como o contato não fica mais pausado, o 17 e o 73 dizem
   que ela foi fechada, quando e por quê, que não libera mais, e que, se a pessoa voltar a escrever, ela responde uma vez
-  e avisa o que for novo. O texto de "continua pausado" fica só para o contato que outra escalada pausou depois.
+  e avisa o que for novo. O texto de "continua pausado" fica só para o contato que outra escalada pausou depois; e, se a
+  conversa estiver segurada pelo Projeto, dizem que ela continua segurada e que ela não responde.
 - **A limpeza das escaladas antigas (o ok do Jean ao SQL do #252):** o `sql/200` fecha as escaladas que esperam o Jean
-  ou foram liberadas e não usadas, de contatos cuja missão (não permanente) já estava encerrada, com o motivo
+  ou foram liberadas e não usadas, abertas antes do fim de uma missão (não permanente) já encerrada, com o motivo
   `missao_encerrada` e a hora, e tira a pausa desses contatos (também a dos que o gatilho do `sql/197` fechou antes desta
-  regra). Não apaga nada. O número de linhas sai no registro da aplicação, sem dado de contato.
+  regra). A que nasceu depois do fim (quem voltou a escrever e pediu os dados, por exemplo) o gatilho nunca fecharia, e
+  fica esperando o Jean. Não apaga nada. O número de linhas sai no registro da aplicação, sem dado de contato.
 - **Nos avisos da vez do site (o 30):** desde a DEC-364 a vez escreve no máximo 2 vezes (a resposta e uma retomada), mas
   o aviso só dizia "e retomo" com 3; com 2, dizia "uma vez". Agora, com 2, diz "e retomo uma vez, se a pessoa não
   responder". E saiu do 30 a última fórmula de sistema que sobrava no código ("(nome do contato, texto de terceiro)",
