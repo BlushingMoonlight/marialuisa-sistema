@@ -4,8 +4,83 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-422**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-426**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-425 — Nos avisos ao Jean, a data e o título abreviado com ponto
+
+15/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Muda em parte a DEC-375** (a data como uma pessoa
+diz). `sql/196`; workflows 30 e 22.
+
+- **O defeito:** os avisos diziam "ontem" (e "há 3 dias") no lugar da data, e o aviso lido no dia seguinte ficava
+  errado; e o nome do contato perdia o ponto do título ("Dra Ana"), porque a limpeza do nome tirava todo ponto.
+- **Agora:** a `ml.quando_foi` diz "hoje" ou a data ("em 13/12", com o ano quando é de outro ano), nunca "ontem" nem
+  "há N dias"; o 30 só aceita esses dois formatos. O aviso de que ela ficou fora do ar (o 22) diz "desde o dia 13/12"
+  também quando foi no dia anterior. No 30, o título abreviado no começo de uma palavra do nome (Dr, Dra, Sr, Sra, Srta,
+  Prof, Profa) volta com o ponto; o artigo pelo nome (DEC-379) continua neutro com o título.
+- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica` e `testes/n8n/avisos_de_negocio.mjs`.
+
+## DEC-424 — A resposta automática de ausência e de saudação não recebe resposta como pessoa
+
+15/12/2026. Defeito de 14/12/2026, passado pelo orquestrador; corrigida no mesmo PR pelo revisor. **Completa a DEC-370
+e a DEC-373.** `sql/196`; trava 129; workflow 21.
+
+- **O defeito:** um contato respondeu com a mensagem de ausência da empresa (o texto pronto do WhatsApp Business), a
+  IA não marcou o robô, e ela respondeu como se fosse uma pessoa, fora do roteiro. Com a prospecção falando com
+  empresas, a mensagem de ausência e a de saudação vão chegar muito.
+- **O padrão (pesquisado):** o WhatsApp Business tem duas mensagens prontas que o aplicativo manda sozinho: a de
+  ausência (fora do horário ou sempre: "no momento não estamos disponíveis", "nosso horário de atendimento é...",
+  "retornaremos assim que possível", "esta é uma mensagem automática") e a de saudação (ao primeiro contato ou depois de
+  14 dias sem conversa: "seja bem-vindo", "obrigado por entrar em contato"). São frases de empresa, no plural ou
+  impessoais.
+- **A regra:** a mensagem do contato só conta como resposta automática com as três coisas juntas:
+  1. **o texto pronto** (`ml.resposta_automatica`): só frases de empresa, ancoradas ("esta é uma mensagem automática",
+     "fora do horário de atendimento", "não estamos disponíveis", "retornaremos assim que possível", "seja bem-vindo à",
+     "obrigado por entrar em contato com"); nunca a palavra solta ("é mensagem automática?") nem o "obrigado pelo
+     contato", que a pessoa também escreve; e **nunca com "?"**, nem a saudação que pergunta "como podemos ajudar?";
+  2. **a hora** (`ml.entrada_automatica`): o aplicativo manda a ausência e a saudação sozinho, assim que recebe a
+     mensagem, com o celular da empresa conectado. A entrada conta só quando chega **até 5 minutos depois de uma
+     mensagem dela que saiu**, ou quando é **a primeira entrada do contato depois da abertura** (o celular estava fora
+     da internet e mandou mais tarde). Quem escreve primeiro nunca conta;
+  3. **nenhum sinal de pessoa da IA** nesta resposta (o 21 manda): perguntou se é IA, pediu para sair, ou o estado
+     interessado, lead, quer fechar ou proposta recebida.
+- **Agora:** com as três, a resposta dela não sai já na primeira (descartada, motivo `resposta_automatica`), mesmo
+  que a IA não tenha visto o robô, e o contato fica marcado como robô (DEC-370): nada a frio enquanto isso. Ela espera a
+  resposta de uma pessoa, e a pessoa que responde tira a marca (DEC-372). O menu de atendimento continua como no
+  manual (DEC-194): uma mensagem curta pedindo uma pessoa.
+- **A correção do revisor do #251:** na primeira versão, a frase solta calava a Maria diante de pessoas ("Isso é
+  mensagem automática?", "Obrigado pelo contato! Tenho interesse", "Estamos em horário de almoço, já já respondo",
+  "Agora estou fora do horário, amanhã te respondo"). Essas frases agora são testes negativos.
+- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica` e `testes/n8n/chamar_depois.mjs`.
+
+## DEC-423 — A cota de abordagens repartida entre as frentes
+
+15/12/2026. Defeito visto no ensaio da empresa, passado pelo orquestrador. **Completa a DEC-418.** `sql/196`; trava 126.
+
+- **O defeito:** as 5 abordagens de cada horário saíam na ordem da fila; a frente com o lote mais velho gastava o
+  horário inteiro e a outra esperava o próximo.
+- **Agora:** as 5 do horário vão por vez entre as frentes que têm primeira mensagem esperando (na fila, de um lote
+  liberado, com a frente trabalhando): uma frente só pega mais uma quando nenhuma outra que espera tem menos do que ela
+  no horário (`ml.vez_da_frente`, na `ml.liberar_envio` e, depois da trava, na `ml.contar_abordagem`). Com duas
+  frentes, 3 e 2; com uma, as 5. Continua no máximo 5 por horário e 15 por dia, e o que sobra não passa ao horário
+  seguinte.
+- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica`.
+
+## DEC-422 — O alarme do teto de verba não se perde
+
+15/12/2026. Defeito visto no ensaio da empresa (marialuisa-sistema#248), passado pelo orquestrador. **Completa a
+DEC-225.** `sql/196`; trava 128; workflow 06.
+
+- **O defeito (a causa):** a `ml.verba_livre()` marcava o corte e devolvia o "avisar" a quem a chamasse primeiro. O 70,
+  o 76 e o 83 chamam a mesma função para saber se há verba, e não avisam; quando um deles chegava antes do 06, o corte
+  ficava marcado, o "avisar" se gastava ali, e o 06 nunca mandava o e-mail. O corte da IA funcionava. Já falhava antes
+  do ensaio: desde que o 70, o 76 e o 83 leem a verba pela mesma função, sempre que um deles chegava ao teto antes de
+  uma conversa.
+- **Agora:** a marca do corte e a do alarme são duas (`ml.verba.avisada`). Só o 06 (a `ml.verba_livre(true)`) recebe o
+  "avisar" e marca o alarme como dado, uma vez por corte; o 70, o 76 e o 83 leem sem gastar. O corte que ficou mais de
+  5 minutos sem alarme (o 06 não rodou, ou caiu antes de avisar) sai pelo 01, de hora em hora, por e-mail. Quando a
+  verba volta, o 05 tira as duas marcas.
+- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica`.
 
 ## DEC-421 — A resposta do Jean à pergunta e à resposta retida sai com as palavras dele
 
