@@ -90,7 +90,7 @@ caso('o 30: quem voltou ao site com outro número, como uma pessoa contando (o c
     vez: { gatilho: 'ficha.iniciada', vezes: 1 } }, { conhecida: true, desde: 'em 08/12', ultima: 'site', outro_numero: true });
   assert.equal(a.assunto, 'Maria Luísa, Voltou um lead da RXSync');
   assert.equal(a.texto, 'Na RXSync, a Lorena, da Clínica Exemplo, aquela que passou pelo site em 08/12, voltou e começou o cadastro no site agora, desta vez com outro número, terminado em 0891. '
-    + 'Não mando nada agora, deixo terminar. Se o cadastro não terminar, chamo 2 horas depois, na janela, para ajudar com o que faltou, uma vez. Se não quiser, desligue a ficha do RXSync.');
+    + 'Não mando nada agora, deixo terminar. Se o cadastro não terminar, chamo meia hora depois, na janela, para ajudar com o que faltou, e, se a pessoa não responder, mais uma vez 24 horas depois. Se não quiser, desligue a ficha do RXSync.');
 });
 
 caso('o 30: o contexto em cada aviso de um contato, antes da novidade', () => {

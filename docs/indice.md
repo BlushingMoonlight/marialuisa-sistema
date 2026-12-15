@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (407)
+## Decisões (409)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-435 | Os avisos que diziam só "um contato" contam quem é | sql/201; trava 111; workflow 20, 21, 30, 61 |
+| DEC-434 | Na prospecção, a missão encerrada só responde: nenhum retorno depois do fim (a Q-160) | sql/201; trava 52 |
+| DEC-433 | O cadastro parado no meio: meia hora depois e, sem resposta, mais uma 24 horas depois (a Q-159) | sql/201; trava 109; workflow 30 |
 | DEC-432 | A missão encerrada que fecha a escalada tira a pausa do contato (a Q-158) | sql/200; trava 130; workflow 17, 30 |
 | DEC-431 | As pendências do #253 e o gasto da IA no painel de TV | sql/199; trava 131; workflow 17, 73 |
 | DEC-430 | O "libera a escalada N" numa escalada fechada diz que ela foi fechada | sql/198; workflow 17 |
@@ -73,7 +76,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-368 | O aviso de IA que saiu: a passagem no registro e o "saiu" no painel | sql/136 |
 | DEC-367 | O desconto que o Jean prende a uma coisa segura para o "pode", e o valor que ele negou não vale como preço | sql/136; trava 42 |
 | DEC-365 | A missão permanente nunca deixa um lead do site sem resposta | sql/152 |
-| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria | — |
+| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria (mudou em parte: DEC-434) | — |
 | DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
 | DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
@@ -82,7 +85,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-354 | O recado a um contato do banco, sem o Jean digitar o número | sql/141; trava 110 |
 | DEC-353 | O aviso de que o contato respondeu sai pelo servidor | sql/141; trava 110; workflow 93, 30 |
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
-| DEC-351 | O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só | sql/140; trava 109 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
 | DEC-347 | O aviso de IA sai inteiro: a primeira mensagem não cita a IA | sql/135; workflow 30 |
 | DEC-346 | O lead do site sem trava, e o Jean sem trava (mudou em parte: DEC-400) | sql/134 |
@@ -240,9 +242,9 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-189 | O "agora não" sem data aparece no resumo aos 90 dias | — |
 | DEC-188 | Junta empresa só com certeza | — |
 | DEC-187 | Os avisos do CRM: só na hora, e o resumo quando o Jean pedir | — |
-| DEC-186 | O retorno da proposta | — |
+| DEC-186 | O retorno da proposta (mudou em parte: DEC-434) | — |
 | DEC-185 | O comando "atualizar o CRM" e as perguntas dela ao Jean (mudou em parte: DEC-352) | — |
-| DEC-184 | Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228) | trava 47 |
+| DEC-184 | Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228) (mudou em parte: DEC-434) | trava 47 |
 | DEC-183 | Sem retorno a quem nunca respondeu, salvo um que o Jean ligue | — |
 | DEC-182 | Dois retornos, e o fim deles (mudou em parte: DEC-364) | trava 2 |
 | DEC-181 | O CRM guarda 6 meses da última conversa; o "pare" sai na hora (mudou em parte: DEC-342) | trava 1 |

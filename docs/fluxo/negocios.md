@@ -379,7 +379,7 @@ flowchart TD
 - O evento de mais de 72 horas também não vai ao aviso do lead (o 90): entra no CRM e na origem, e é só.
 
 **Como ficou nas entradas do RXSync (DEC-276), com o touch point de cada uma ligado** (os horários mudaram na DEC-350
-e na DEC-351: o pedido de demonstração e o mini teste escrevem na hora; o cadastro parado, 2 horas depois, uma vez só): cada entrada abre a vez dela,
+e na DEC-351: o pedido de demonstração e o mini teste escrevem na hora; o cadastro parado, meia hora depois e, sem resposta, mais uma 24 horas depois, DEC-433): cada entrada abre a vez dela,
 como a ficha da AVX (seção 3.8). A ficha iniciada liga pelo `rxsync.ficha` e espera 30 minutos pela concluída; o pedido
 de demonstração liga pelo `rxsync.demonstracao` e começa na hora, porque o site promete "Nossa equipe chama você no
 WhatsApp". O aviso ao Jean sai no começo e diz quantas vezes ela vai escrever. O primeiro contato sai 1 hora depois, na
@@ -579,18 +579,22 @@ fecha as escaladas dela ([empresa.md](empresa.md), seção 6.1; DEC-426, DEC-427
 
 Vale para **todos** que pararam no meio e deixaram telefone, com ou sem a caixa marcada (DEC-247). São dois gatilhos:
 
-- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em 2 horas):
-  uma mensagem só, 2 horas depois, e nada mais sem resposta (DEC-351);
+- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em meia hora):
+  a primeira mensagem meia hora depois e, sem resposta, uma segunda 24 horas depois da primeira; depois, nada mais
+  (DEC-433, que substituiu a DEC-351);
 - **o contato que não respondeu ou não marcou:** o mini teste, o pedido de demonstração e a ficha da AVX, que são de
   envio único, contados a partir do `mini_teste.concluido` ou do `formulario.enviado` (seção 3.8).
 
 ```mermaid
 flowchart TD
-  A0[cadastro iniciado e não concluído em 2 horas] --> B0[a vez já foi no aviso do lead novo, na hora]
-  B0 --> E0[contato único, 2 horas depois, dentro da janela]
+  A0[cadastro iniciado e não concluído em meia hora] --> B0[a vez já foi no aviso do lead novo, na hora]
+  B0 --> E0[contato 1: meia hora depois, dentro da janela]
   E0 --> F0{a pessoa respondeu?}
   F0 -- sim --> G
-  F0 -- não --> L0[fim: nada mais]
+  F0 -- não --> E1[contato 2: 24 horas depois do 1, dentro da janela]
+  E1 --> F1{respondeu?}
+  F1 -- sim --> G
+  F1 -- não --> L0[fim: nada mais]
   A[formulário e mini teste] --> B[a vez vai no aviso do lead novo, na hora: um aviso só]
   B --> E[contato 1: na hora, dentro da janela]
   E --> F{a pessoa respondeu?}
@@ -609,8 +613,8 @@ para o evento de até 72 horas e para quem ainda não conversa com ela na marca 
 todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
 
 **Como ficou desde a DEC-350 e a DEC-351 (10/12/2026):** a vez do pedido de demonstração, do mini teste e da ficha da
-AVX começa na hora, e o 1º contato sai na mesma rodada, na janela; o cadastro parado espera 2 horas e escreve uma vez
-só. A pessoa entra no CRM na hora, como lead quente. O Jean recebe um aviso só, o do lead novo, que leva a vez; o aviso
+AVX começa na hora, e o 1º contato sai na mesma rodada, na janela; o cadastro parado espera meia hora e escreve até 2
+vezes, a segunda 24 horas depois da primeira (DEC-433, que substituiu a DEC-351 em 15/12/2026). A pessoa entra no CRM na hora, como lead quente. O Jean recebe um aviso só, o do lead novo, que leva a vez; o aviso
 do começo só sai quando o do lead não a levou (o lead que desistiu, o resumo do teto). O texto abaixo é o histórico.
 
 **Como ficou no passo 6 (DEC-260):** o 61 confere de meia em meia hora; o aviso ao Jean sai no começo (30 minutos
@@ -1350,7 +1354,7 @@ flowchart TD
 
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
-| Abrir e avisar | a entrada do site | a vez, na hora, e um aviso ao Jean | a DEC-350 e a DEC-351 (`sql/140`), sem mudança aqui | o CRM e a vez |
+| Abrir e avisar | a entrada do site | a vez, na hora, e um aviso ao Jean | a DEC-350 e a DEC-433 (`sql/140` e `sql/201`), sem mudança aqui | o CRM e a vez |
 | Primeira | a vez (o 93) | o texto do 21 no modo "retomada", sem a apresentação fixa | o que a pessoa fez, o conhecimento | a mensagem na fila (`ml.gravar_retomada`) |
 | Balões | a entrada no meio dos balões | o resto descartado (`respondeu_a_primeira`) | a hora em que o balão anterior saiu | o estado da parte (`ml.parte_pode_sair`, `ml.tirar_respostas_na_fila`) |
 | Retida | a conferência da fila (o 22) | o aviso com o motivo e o "pode" | o motivo e o texto | a ordem `soltar_mensagem` do último aviso, por 2 horas (`ml.aviso_da_retida`, `ml.esperar_o_pode`) |

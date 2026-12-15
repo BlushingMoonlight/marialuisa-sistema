@@ -4,8 +4,55 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-433**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-436**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-435 — Os avisos que diziam só "um contato" contam quem é
+
+15/12/2026. Pendência do #255, pela regra do Jean de 08/12/2026: o aviso conta como uma pessoa, com o contexto primeiro
+(quem é, de onde ele a conhece ou o que já aconteceu), e só então a novidade e o que ele decide. **Completa a DEC-375**
+(o contexto do aviso, que o #255 acertou no aviso do site). `sql/201`; trava 111; workflows 20, 21, 30 e 61.
+
+- **Quais avisos:** a escalada e a pausa da Supervisora (que diziam o apelido, "a conversa c-..."), o "voltou depois da
+  missão", o teto de respostas, o fim dos retornos, o "voltou a escrever" e a mensagem depois do parecer (que diziam
+  "um contato" ou "um lead").
+- **Como:** o 20, o 21 e o 61 mandam no detalhe só o número do contato; a escalada já levava o número dela. A
+  `ml.contexto_do_aviso` acha o contato por esse número (nunca pelo apelido nem chutando) e devolve, além do contexto da
+  DEC-375, o nome do contato (limpo), o negócio e o final do número. O 30 começa por quem é ("Na prospecção de
+  clínicas, na RXSync, Clínica Exemplo, que conversou comigo em 10/12, precisa de você...") e só então a novidade.
+- **Sem inventar:** quando o banco não tem o contato, o nome ou o contexto, o aviso diz o que tem (a missão, o negócio,
+  a data da última conversa) ou fica no texto de antes. Nunca o número inteiro nem o texto da conversa (trava 111).
+- **Teste:** `testes/banco/201_cadastro_parado_e_missao_encerrada` e `testes/n8n/avisos_com_quem_e.mjs`.
+
+## DEC-434 — Na prospecção, a missão encerrada só responde: nenhum retorno depois do fim (a Q-160)
+
+15/12/2026. Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160. Muda em parte a DEC-184, a DEC-186
+e a DEC-364** (o acompanhamento do lead com a relação aberta, também o retorno da proposta, não puxa mais conversa
+depois do fim da missão de prospecção). `sql/201`; trava 52.
+
+- **A regra:** na prospecção, a missão encerrada só responde. O retorno combinado ao lead com a conversa aberta não sai
+  depois do fim da missão; se a pessoa escrever, ela responde (DEC-178), e o novo vai ao Jean.
+- **Como:** a `ml.retornos_maximos` dá 0 quando a missão dos retornos (`ml.missao_dos_retornos`) é de prospecção e está
+  encerrada. Assim o retorno não sai pela `ml.retornos_a_fazer` nem pela `ml.retorno_vale`, e a relação chega a um fim
+  pela `ml.fim_dos_retornos` (trava 52: toda oportunidade chega a um fim), com o aviso do fim dos retornos ao Jean quando
+  ela já era lead. Não muda a missão permanente do site nem as outras missões.
+- **Teste:** `testes/banco/201_cadastro_parado_e_missao_encerrada`.
+
+## DEC-433 — O cadastro parado no meio: meia hora depois e, sem resposta, mais uma 24 horas depois (a Q-159)
+
+15/12/2026. Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-159; substitui a DEC-351**
+(as 2 horas e a vez única). `sql/201`; trava 109; workflow 30.
+
+- **A regra:** quem começou o cadastro no site do RXSync e não terminou recebe a primeira mensagem da Maria meia hora
+  depois; se não responder, uma segunda 24 horas depois da primeira; depois disso, nada mais.
+- **Como:** a `ml.abrir_retomada` abre a vez do `ficha.iniciada` meia hora depois do evento; a `ml.vezes_do_caso` dá 2,
+  com ou sem o `rxsync.retomada`; o gatilho `ml.cadastro_parado_24_horas` põe a segunda 24 horas depois da primeira (a
+  `ml.retomadas_a_fazer` marcaria o dia útil seguinte).
+- **O que continua:** a janela padrão de horário de envio e o opt-out; se a ficha for concluída ou a pessoa responder, a
+  vez para (DEC-276); o "pare", a lista do não, o evento com mais de 72 horas e quem já conversa com ela na marca.
+- **No aviso ao Jean (o 30):** "chamo meia hora depois, na janela, ..., e, se a pessoa não responder, mais uma vez 24
+  horas depois".
+- **Teste:** `testes/banco/201_cadastro_parado_e_missao_encerrada` (e os 81, 93, 140 e 151 com as 2 vezes).
 
 ## DEC-432 — A missão encerrada que fecha a escalada tira a pausa do contato (a Q-158)
 
@@ -1090,7 +1137,7 @@ trava 42). No `sql/136`.
 
 10/12/2026. Regra do Jean de 08/12; o alcance, decisão dele de 10/12, 18h09 ("o que o Jean manda ela faz, sem trava
 contra ele"), passada pelo orquestrador. **Completa a DEC-182, a DEC-196, a DEC-276 e a DEC-342** (que fica: a missão
-do Jean não tem trava).
+do Jean não tem trava). **Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, nenhum retorno sai.
 
 - **Vale só na iniciativa dela:** a prospecção da empresa de agentes, a indicação, as retomadas e os retornos
   automáticos. A missão que o Jean cria fica fora (a `ml.no_crm_recente` segue sempre falsa).
@@ -1227,7 +1274,7 @@ padrão. Em 10/12, a pergunta "horario_do_lead" deixou duas leads paradas, esper
 - Ficam as duas perguntas que só o Jean sabe responder: se a reunião que passou aconteceu e qual é o próximo passo
   depois da reunião.
 
-## DEC-351 — O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só
+## DEC-351 — O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só (substituída pela DEC-433)
 
 10/12/2026. Decisão do Jean: a pessoa que começou o cadastro no site do RXSync e parou no meio recebe uma mensagem da
 Maria 2 horas depois ("no dia seguinte a pessoa pode já ter fechado com outro"), uma vez só, e nada mais se não
@@ -4782,6 +4829,9 @@ O resumo do CRM vai só quando o Jean pede.
 CRM" (DEC-185). Ela marca "proposta enviada". Três dias úteis depois, ela pergunta à pessoa se viu e se ficou alguma
 dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou condição vão ao Jean na hora.
 
+**Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, o retorno da proposta também não sai; ela só
+responde.
+
 ## DEC-185 — O comando "atualizar o CRM" e as perguntas dela ao Jean
 
 03/12/2026. Resposta do Jean à Q-083.
@@ -4800,7 +4850,8 @@ dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou co
 ## DEC-184 — Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228)
 
 03/12/2026. Resposta do Jean à Q-082. **Muda a DEC-178 e, no PR que constrói o acompanhamento, a trava 47 na
-prospecção.** Quem já se interessou continua
+prospecção.** **Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, ela só responde, e os retornos
+não saem. Quem já se interessou continua
 sendo acompanhado depois do fim da prospecção, com a conversa e os retornos. O acompanhamento dela vai até um destes
 fins:
 - fechou;
