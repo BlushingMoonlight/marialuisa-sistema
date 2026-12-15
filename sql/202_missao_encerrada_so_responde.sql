@@ -1,18 +1,20 @@
 -- 202_missao_encerrada_so_responde.sql — Na prospecção, a missão encerrada só responde, para tudo (DEC-437, sobre a
--- DEC-434): o retorno da proposta também para, e a relação aberta de uma prospecção encerrada fecha na rodada seguinte
--- do 61, sem esperar a data marcada do retorno que não vem mais; o aviso do fim diz que a missão acabou.
+-- DEC-434): o retorno da proposta também para, e a relação aberta de uma prospecção encerrada fecha depois da janela de
+-- silêncio de sempre, sem esperar a data de um retorno que não vem mais; o aviso do fim diz que a missão acabou.
 -- Quem usa: o 61 (a ml.retornos_a_fazer e a ml.fim_dos_retornos) e o 30 (o aviso do fim dos retornos, pelo detalhe).
 -- Pode rodar de novo: sim. CREATE OR REPLACE.
 -- Apaga dado: não. Muda dado de produção: só funções, mas, na primeira rodada do 61 depois dele, a relação aberta de uma
---   prospecção já encerrada fecha de uma vez, mesmo com a data do retorno ainda por vir (a ml.fim_dos_retornos): antes do
+--   prospecção já encerrada e em silêncio fecha de uma vez, mesmo com a data do retorno ainda por vir (a ml.fim_dos_retornos): antes do
 --   lead, vira perdido sem aviso; do lead em diante, um aviso de fim dos retornos ao Jean por relação, dizendo que a
 --   missão acabou. Precisa do ok do Jean antes do Merge (DEC-222). Para contar antes, no terminal do Postgres do ml:
 --   SELECT r.etapa, count(*) FROM ml.relacoes r JOIN ml.missoes mi ON mi.id = ml.missao_dos_retornos(r.id)
 --   WHERE r.aberta AND mi.papel = 'prospeccao' AND mi.estado = 'encerrada' GROUP BY 1;
 --
 -- O que é: em 3 partes.
---   1. A ml.prospeccao_encerrada: a relação cuja missão dos retornos é de prospecção e está encerrada.
---   2. A ml.retornos_a_fazer (sobre a do sql/155): na prospecção encerrada, o fim não espera a data marcada.
+--   1. A ml.prospeccao_encerrada (a missão dos retornos é de prospecção e está encerrada) e a
+--      ml.fim_da_prospeccao_encerrada (e já passou a janela de silêncio de sempre desde a última mensagem).
+--   2. A ml.retornos_a_fazer (sobre a do sql/155): na prospecção encerrada, o fim não espera a data marcada, só o
+--      silêncio; a conversa que está acontecendo segue (DEC-184).
 --   3. A ml.fim_dos_retornos (sobre a do sql/061): a mesma exceção, a linha do tempo diz que a missão acabou, e a volta
 --      leva "missao_encerrada", para o 30 contar isso ao Jean (DEC-435).
 -- O retorno da proposta (DEC-186) já não saía desde o sql/201 (a ml.retornos_maximos dá 0 na prospecção encerrada); a
@@ -32,6 +34,23 @@ AS $fn$
 $fn$;
 COMMENT ON FUNCTION ml.prospeccao_encerrada(bigint) IS 'A missão dos retornos da relação é de prospecção e está encerrada: ela só responde, nenhum retorno, e a relação fecha (DEC-434, DEC-437).';
 REVOKE ALL ON FUNCTION ml.prospeccao_encerrada(bigint) FROM PUBLIC;
+
+-- O fim da relação na prospecção encerrada: a janela de silêncio de sempre, contada da última mensagem (o
+-- retorno_base_em), com os prazos da ml.agendar_retorno (sql/061): 5 dias úteis no contatado, 3 na proposta enviada e 2
+-- nas outras etapas. Não espera a data de um retorno que não vem mais (o "agora não" com data, o retorno da proposta), e
+-- não corta a conversa que está acontecendo (DEC-184, DEC-437).
+CREATE OR REPLACE FUNCTION ml.fim_da_prospeccao_encerrada(p_relacao bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT ml.prospeccao_encerrada(r.id) AND r.retorno_base_em IS NOT NULL
+         AND ml.somar_dias_uteis(r.retorno_base_em, CASE WHEN r.etapa = 'contatado' THEN 5
+                                                         WHEN r.etapa = 'proposta_enviada' THEN 3 ELSE 2 END) <= now()
+  FROM ml.relacoes r WHERE r.id = p_relacao;
+$fn$;
+COMMENT ON FUNCTION ml.fim_da_prospeccao_encerrada(bigint) IS 'Na prospecção encerrada, a relação já pode fechar: passou a janela de silêncio de sempre desde a última mensagem (5 dias úteis no contatado, 3 na proposta, 2 nas outras), sem esperar a data de um retorno que não vem mais (DEC-437).';
+REVOKE ALL ON FUNCTION ml.fim_da_prospeccao_encerrada(bigint) FROM PUBLIC;
 
 -- ---------- 2. O fim sem esperar a data marcada (sobre a do sql/155, DEC-437) ----------
 CREATE OR REPLACE FUNCTION ml.retornos_a_fazer(p_limite integer)
@@ -61,9 +80,9 @@ BEGIN
     JOIN ml.tipos_crm t ON t.chave = r.tipo AND t.retornos
     JOIN ml.contatos k ON k.id = r.contato_id
     JOIN ml.missoes mi ON mi.id = k.missao_id
-    -- Na prospecção encerrada (DEC-434, DEC-437), o fim não espera a data marcada: nenhum retorno vem, e a relação fecha
-    -- na rodada seguinte (trava 52).
-    WHERE r.aberta AND (r.retorno_em <= now() OR ml.prospeccao_encerrada(r.id)) AND NOT r.retornos_parados
+    -- Na prospecção encerrada (DEC-434, DEC-437), o fim não espera a data de um retorno que não vem mais: vem depois da
+    -- janela de silêncio de sempre, contada da última mensagem (trava 52).
+    WHERE r.aberta AND (r.retorno_em <= now() OR ml.fim_da_prospeccao_encerrada(r.id)) AND NOT r.retornos_parados
       -- Quem espera o Jean (precisa do Jean, quer fechar) não recebe retorno: o silêncio é dele.
       AND k.estado NOT IN ('saiu', 'precisa_do_jean', 'quer_fechar') AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.pessoa_id = r.pessoa_id
       AND mi.estado <> 'pausada'
@@ -83,7 +102,7 @@ BEGIN
    LIMIT v_resta);
 END
 $fn$;
-COMMENT ON FUNCTION ml.retornos_a_fazer(integer) IS 'Workflow 61: os retornos que podem sair agora (na janela da missão de origem e no horário da empresa, até 10 por dia, os mais quentes primeiro) e os que acabaram; nada com o "parar tudo" ou o "pausa os retornos"; a quem só pediu a resposta, só o retorno que a pessoa pediu, vencido (DEC-182, DEC-185, DEC-192, DEC-228, DEC-327, DEC-370, travas 52 e 107); na prospecção encerrada, o fim sem esperar a data marcada (DEC-437).';
+COMMENT ON FUNCTION ml.retornos_a_fazer(integer) IS 'Workflow 61: os retornos que podem sair agora (na janela da missão de origem e no horário da empresa, até 10 por dia, os mais quentes primeiro) e os que acabaram; nada com o "parar tudo" ou o "pausa os retornos"; a quem só pediu a resposta, só o retorno que a pessoa pediu, vencido (DEC-182, DEC-185, DEC-192, DEC-228, DEC-327, DEC-370, travas 52 e 107); na prospecção encerrada, o fim depois da janela de silêncio, sem esperar a data de um retorno que não vem mais (DEC-437).';
 REVOKE ALL ON FUNCTION ml.retornos_a_fazer(integer) FROM PUBLIC;
 
 -- ---------- 3. O fim dos retornos da prospecção encerrada (sobre a do sql/061, DEC-437) ----------
@@ -97,8 +116,8 @@ BEGIN
   SELECT * INTO r FROM ml.relacoes WHERE id = p_relacao FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false); END IF;
   v_encerrada := ml.prospeccao_encerrada(r.id);
-  -- Na prospecção encerrada, não espera a data marcada: o retorno não vem mais (DEC-437).
-  IF NOT r.aberta OR (r.retorno_em > now() AND NOT v_encerrada)
+  -- Na prospecção encerrada, não espera a data de um retorno que não vem mais, só a janela de silêncio (DEC-437).
+  IF NOT r.aberta OR (r.retorno_em > now() AND NOT ml.fim_da_prospeccao_encerrada(r.id))
      OR r.retornos_feitos < ml.retornos_maximos(r.id) THEN
     RETURN jsonb_build_object('ok', false);
   END IF;
@@ -120,5 +139,5 @@ BEGIN
                             'missao_encerrada', v_encerrada);
 END
 $fn$;
-COMMENT ON FUNCTION ml.fim_dos_retornos(bigint) IS 'Workflow 61: o fim dos retornos; antes do lead (o contatado e o conversando também), perdido sem resposta; do lead em diante, o aviso ao Jean (DEC-182, DEC-187, DEC-228); na prospecção encerrada, sem esperar a data marcada, e o aviso diz que a missão acabou (DEC-437).';
+COMMENT ON FUNCTION ml.fim_dos_retornos(bigint) IS 'Workflow 61: o fim dos retornos; antes do lead (o contatado e o conversando também), perdido sem resposta; do lead em diante, o aviso ao Jean (DEC-182, DEC-187, DEC-228); na prospecção encerrada, depois da janela de silêncio, sem esperar a data de um retorno que não vem mais, e o aviso diz que a missão acabou (DEC-437).';
 REVOKE ALL ON FUNCTION ml.fim_dos_retornos(bigint) FROM PUBLIC;

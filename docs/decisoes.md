@@ -16,9 +16,11 @@ confirma a mudança em parte da DEC-186. `sql/202`; travas 52 e 111; workflows 3
 - **A regra:** depois do fim da missão de prospecção, nada sai por iniciativa dela para quem veio dessa missão: nem o
   retorno combinado, nem o da proposta (DEC-186), nem o que a pessoa pediu. Quem escrever tem a resposta (DEC-178), e o
   novo vai ao Jean. O que o Jean manda pelo comando continua dele (DEC-364).
-- **O fim da relação (trava 52):** a relação aberta de uma prospecção encerrada fecha na rodada seguinte do 61, sem
-  esperar a data marcada do retorno que não vem mais (o "agora não" com data, o retorno da proposta ou o retorno
-  combinado), pela `ml.fim_dos_retornos`, como no fim de sempre: antes do lead, perdido sem resposta e sem aviso; do lead
+- **O fim da relação (trava 52):** a relação aberta de uma prospecção encerrada fecha depois da janela de silêncio de
+  sempre, contada da última mensagem (5 dias úteis no contatado, 3 na proposta enviada e 2 nas outras etapas, os prazos
+  da `ml.agendar_retorno`), sem esperar a data de um retorno que não vem mais (o "agora não" com data, o retorno da
+  proposta ou o retorno combinado). A conversa que está acontecendo segue, com o acompanhamento (DEC-184). Fecha pela
+  `ml.fim_dos_retornos`, como no fim de sempre: antes do lead, perdido sem resposta e sem aviso; do lead
   em diante, a etapa fica e o Jean recebe o aviso. Quem espera o Jean, o retorno parado pelo Jean e o resto das
   conferências da `ml.retornos_a_fazer` continuam como estão.
 - **O aviso (DEC-435):** o do fim por causa da missão encerrada conta quem é, o que aconteceu ("ainda estava em aberto
@@ -46,7 +48,7 @@ confirma a mudança em parte da DEC-186. `sql/202`; travas 52 e 111; workflows 3
 
 ## DEC-434 — Na prospecção, a missão encerrada só responde: nenhum retorno depois do fim (a Q-160)
 
-15/12/2026. **Completada pela DEC-437** (também o retorno da proposta, e a relação fecha sem esperar a data marcada). Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160. Muda em parte a DEC-184, a DEC-186
+15/12/2026. **Completada pela DEC-437** (também o retorno da proposta, e a relação fecha depois do silêncio, sem esperar a data de um retorno que não vem mais). Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160. Muda em parte a DEC-184, a DEC-186
 e a DEC-364** (o acompanhamento do lead com a relação aberta, também o retorno da proposta, não puxa mais conversa
 depois do fim da missão de prospecção). `sql/201`; trava 52.
 

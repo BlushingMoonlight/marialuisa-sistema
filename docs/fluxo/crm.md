@@ -157,8 +157,9 @@ abre no primeiro contato da prospecção (DEC-228), ou no interessado fora dela,
 
 Continua depois do fim da prospecção: a conversa fica no mesmo contato da missão, com o manual da prospecção, e as
 respostas saem com a missão encerrada. Os retornos, não: a missão de prospecção encerrada só responde, para tudo
-(DEC-434, DEC-437), e a relação chega ao fim pela `ml.fim_dos_retornos` na rodada seguinte do 61, sem esperar a data
-marcada do retorno, com o aviso ao Jean quando ela já era lead (o aviso diz que a missão acabou).
+(DEC-434, DEC-437), e a relação chega ao fim pela `ml.fim_dos_retornos` depois da janela de silêncio de sempre (5 dias
+úteis no contatado, 3 na proposta, 2 nas outras etapas, desde a última mensagem), sem esperar a data de um retorno que
+não vem mais; a conversa que está acontecendo segue. O fim leva o aviso ao Jean quando ela já era lead (o aviso diz que a missão acabou).
 
 **O que o Jean contar** reabre um passo dela: a proposta enviada abre o retorno da proposta (DEC-186; na prospecção, só enquanto a missão não acabou, DEC-434 e DEC-437); o "agora não"
 com data abre a volta na data. **Toda oportunidade tem um fim:** nada fica aberto para sempre. Se nada andar, a relação

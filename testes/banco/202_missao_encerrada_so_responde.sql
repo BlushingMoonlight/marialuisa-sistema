@@ -1,11 +1,12 @@
 -- Teste: na prospecção, a missão encerrada só responde, para tudo (sql/202, DEC-437, sobre a DEC-434; trava 52).
--- Dados inventados. O retorno da proposta não sai depois do fim; a relação aberta fecha na rodada seguinte, sem esperar a data
--- marcada do retorno; o aviso diz que a missão acabou; a missão em andamento segue como antes.
+-- Dados inventados. O retorno da proposta não sai depois do fim; a conversa que acontece segue; depois da janela de
+-- silêncio, a relação fecha sem esperar a data do retorno; o aviso diz que a missão acabou; a missão em andamento segue.
 BEGIN;
 DO $t$
 DECLARE
-  m bigint; m2 bigint; k bigint; k2 bigint; k3 bigint; p bigint; p2 bigint; p3 bigint;
-  rel bigint; rel2 bigint; rel3 bigint; r jsonb;
+  m bigint; m2 bigint; k bigint; k2 bigint; k3 bigint; k4 bigint; p bigint; p2 bigint; p3 bigint; p4 bigint;
+  rel bigint; rel2 bigint; rel3 bigint; rel4 bigint; r jsonb;
+  h4 text := encode(sha256('encerrada202d'::bytea), 'hex');
   h text := encode(sha256('encerrada202a'::bytea), 'hex'); h2 text := encode(sha256('encerrada202b'::bytea), 'hex');
   h3 text := encode(sha256('encerrada202c'::bytea), 'hex');
   todo_dia jsonb := '{"dias":[1,2,3,4,5,6,7]}';
@@ -28,8 +29,12 @@ BEGIN
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo)
   VALUES (m2, 'empresa', 'Terceira Inventada 202', '5548944202003', h3, 'pesquisa', 'Inventada', 'Legítimo interesse (art. 7º, IX, da LGPD)', 'respondeu', true)
   RETURNING id, pessoa_id INTO k3, p3;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo)
+  VALUES (m, 'empresa', 'Quarta Inventada 202', '5548944202004', h4, 'pesquisa', 'Inventada', 'Legítimo interesse (art. 7º, IX, da LGPD)', 'respondeu', false)
+  RETURNING id, pessoa_id INTO k4, p4;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
-  VALUES (k, h, 'entrada', 'Uma resposta inventada.', 'recebida', now() - interval '1 day'),
+  VALUES (k4, h4, 'entrada', 'Uma resposta inventada.', 'recebida', now() - interval '10 minutes'),
+         (k, h, 'entrada', 'Uma resposta inventada.', 'recebida', now() - interval '1 day'),
          (k2, h2, 'entrada', 'Uma resposta inventada.', 'recebida', now() - interval '1 day'),
          (k3, h3, 'entrada', 'Uma resposta inventada.', 'recebida', now() - interval '1 day');
   SELECT id INTO rel FROM ml.relacoes WHERE pessoa_id = p AND tipo = 'venda_rxsync';
@@ -44,6 +49,14 @@ BEGIN
   IF rel3 IS NULL THEN
     INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, contato_id) VALUES (p3, 'venda_rxsync', 'interessado', k3) RETURNING id INTO rel3;
   END IF;
+  SELECT id INTO rel4 FROM ml.relacoes WHERE pessoa_id = p4 AND tipo = 'venda_rxsync';
+  IF rel4 IS NULL THEN
+    INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, contato_id) VALUES (p4, 'venda_rxsync', 'interessado', k4) RETURNING id INTO rel4;
+  END IF;
+  -- Um interessado que escreveu há 10 minutos: a conversa está acontecendo.
+  UPDATE ml.relacoes SET etapa = 'interessado', contato_id = k4, aberta = true, fim = NULL, retornos_feitos = 0,
+    retornos_parados = false, retorno_base_em = now() - interval '10 minutes' WHERE id = rel4;
+  PERFORM ml.agendar_retorno(rel4);
   -- A proposta enviada hoje (o retorno da proposta, DEC-186, vence 3 dias úteis depois) e o "agora não" para daqui a
   -- dois meses: as duas datas ainda por vir.
   UPDATE ml.relacoes SET etapa = 'proposta_enviada', contato_id = k, aberta = true, fim = NULL, retornos_feitos = 0,
@@ -72,7 +85,17 @@ BEGIN
          'a missão encerrada mandou um retorno';
   PERFORM ml.agendar_retorno(rel);
 
-  -- 3. A relação aberta fecha na rodada seguinte, sem esperar a data marcada (trava 52).
+  -- 3. A conversa que está acontecendo segue (DEC-184): nada fecha antes da janela de silêncio de sempre.
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id IN (rel, rel2, rel4)),
+         'fechou antes do silêncio';
+  ASSERT NOT (ml.fim_dos_retornos(rel4)->>'ok')::boolean, 'fechou quem escreveu há 10 minutos';
+  ASSERT (SELECT aberta FROM ml.relacoes WHERE id = rel4), 'o interessado que conversa perdeu o acompanhamento';
+
+  -- 4. Passado o silêncio (a última mensagem há 10 dias), a relação fecha sem esperar a data do retorno que não vem mais
+  -- (o retorno da proposta daqui a 2 dias, o "agora não" daqui a 2 meses; trava 52).
+  UPDATE ml.relacoes SET retorno_base_em = now() - interval '10 days', retorno_em = now() + interval '2 days' WHERE id = rel;
+  UPDATE ml.relacoes SET retorno_base_em = now() - interval '10 days' WHERE id = rel2;
+  ASSERT (SELECT retorno_em > now() + interval '30 days' FROM ml.relacoes WHERE id = rel2), 'o agora não perdeu a data';
   ASSERT (SELECT count(*) FROM ml.retornos_a_fazer(10) f WHERE f.acao = 'fim' AND f.relacao_id IN (rel, rel2)) = 2,
          'a relação da missão encerrada ficou esperando a data';
   -- A proposta enviada (lead em diante): o aviso ao Jean, dizendo que a missão acabou.
@@ -88,11 +111,11 @@ BEGIN
   -- Fechada, não fecha de novo.
   ASSERT NOT (ml.fim_dos_retornos(rel)->>'ok')::boolean, 'fechou duas vezes';
 
-  -- 4. A outra missão, em andamento, segue como antes.
+  -- 5. A outra missão, em andamento, segue como antes.
   ASSERT (SELECT aberta FROM ml.relacoes WHERE id = rel3), 'a missão em andamento perdeu a relação';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel3), 'a missão em andamento fechou antes da data';
 
-  -- 5. O aviso continua dizendo quem é (DEC-435): o detalhe com o "missao_encerrada" do 61 ainda acha o contato.
+  -- 6. O aviso continua dizendo quem é (DEC-435): o detalhe com o "missao_encerrada" do 61 ainda acha o contato.
   r := ml.contexto_do_aviso('fim_dos_retornos', m::text, jsonb_build_object('contato', k, 'missao_encerrada', true)::text);
   ASSERT r->>'nome' = 'Empresa Inventada 202' AND r->>'final' = '2001', 'o contexto do fim: ' || COALESCE(r::text, 'nulo');
 END
