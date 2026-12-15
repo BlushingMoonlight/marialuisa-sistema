@@ -366,6 +366,9 @@ senha passa pelo chat nem pelo repositório.
 3. **A credencial do n8n**, no n8n dela: uma credencial Postgres nova com o usuário `ml_consulta` e essa senha (o mesmo
    servidor e banco da "Banco da Maria Luísa (leitura)"). Feito: a "Banco da Maria Luísa (consulta)" conectou, e o id
    dela, que não é segredo, está no `scripts/credenciais.json`.
+4. **Ligar o `geral.consulta_livre`**, pelo Projeto, quando o Jean quiser: pedir "liga o geral.consulta_livre" e aprovar o
+   comando "mudar um touch point" (o 81), como na seção 6.1. Para desligar, o mesmo, com "desliga"; desligada, a
+   "Consultar os dados" só devolve que está desligada. O estado dos passos: [`docs/planos/so-conversa-passos-2-e-3.md`](../planos/so-conversa-passos-2-e-3.md).
 
 ## 4. A pesquisa: os padrões que já existem
 

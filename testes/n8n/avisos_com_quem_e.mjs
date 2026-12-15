@@ -57,4 +57,16 @@ caso('o 20, o 21 e o 61 mandam o número do contato no detalhe', () => {
   const d61 = JSON.stringify(ler('61 - CRM - Retornos').nodes.map(x => x.parameters));
   assert.match(d61, /jsonb_build_object\('contato', rl\.contato_id\)/);
 });
+caso('o fim dos retornos porque a missão de prospecção acabou (DEC-437)', () => {
+  // O 61 manda o "missao_encerrada" (o jsonb do banco tem o espaço depois dos dois-pontos).
+  const r = aviso('fim_dos_retornos', '{"contato": 5, "missao_encerrada": true}', cx);
+  assert.match(r.texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, .* ainda estava em aberto quando a missão acabou\. Como a missão encerrada só responde, não faço mais retornos\. Se a pessoa escrever, eu respondo\. Não marquei como perdido, o próximo passo é seu\./);
+  assert.ok(!r.texto.includes('parou de responder'), 'o aviso disse que a pessoa parou de responder');
+  // Sem o banco, quem é some, e a novidade fica.
+  assert.match(aviso('fim_dos_retornos', '{"missao_encerrada":true}', null).texto, /^Na prospecção de clínicas, um lead ainda estava em aberto quando a missão acabou\./);
+  // O "false" ou outra chave não mudam o aviso.
+  assert.match(aviso('fim_dos_retornos', '{"contato": 5, "missao_encerrada": false}', cx).texto, /parou de responder/);
+  const d61 = no(ler('61 - CRM - Retornos'), 'Fechar os que acabaram').parameters.query;
+  assert.match(d61, /f\.f->>'missao_encerrada'[\s\S]*jsonb_build_object\('missao_encerrada', true\)/);
+});
 console.log(`Os avisos com quem é: ${n} casos certos.`);
