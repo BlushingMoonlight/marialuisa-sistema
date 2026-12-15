@@ -1,0 +1,21 @@
+# Dependabot: só os alertas e as atualizações de segurança (ADR 0016, Actions econômico).
+# - As atualizações de versão ficam desligadas (open-pull-requests-limit: 0); a de segurança
+#   não depende do agendamento: sai quando o GitHub publica um alerta para uma dependência daqui.
+# - As correções de segurança saem juntas, num pull request só (o grupo "seguranca").
+# - A única dependência deste repositório são as Actions dos workflows (sem npm, pip nem Docker).
+# - O PR do Dependabot segue a regra de sempre: revisão e Merge pelo orquestrador.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    labels: []
+    commit-message:
+      prefix: "Segurança"
+    groups:
+      seguranca:
+        applies-to: security-updates
+        patterns:
+          - "*"
