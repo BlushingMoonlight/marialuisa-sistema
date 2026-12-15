@@ -11,9 +11,22 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-158**.
+Próximo número livre: **Q-159**.
 
 ## Em aberto
+
+### Q-158 — A missão encerrada tira a pausa do contato da escalada que ela fecha?
+
+De: [`docs/fluxo/empresa.md`](fluxo/empresa.md), seção 6.1; DEC-427, DEC-430.
+
+Encerrar a missão fecha a escalada que esperava o Jean (DEC-427), mas o contato continua pausado: só a liberação tira a
+pausa (DEC-241). Assim, se a pessoa voltar a escrever depois do fim da missão, a Maria não responde, nem a resposta de
+uma vez da DEC-178, e o "libera a escalada N" já não serve (a escalada está fechada). Hoje o 17 diz isso ao Jean
+(DEC-430). Tirar a pausa junto mudaria uma proteção (a pausa da LGPD, da resposta hostil e do risco de bloqueio).
+
+**Sugestão:** manter a pausa nas escaladas de LGPD, hostil e risco de bloqueio (a pessoa não deve receber nada sem o
+Jean) e tirar nas outras (a pergunta, o preço, o desconto, o interessado), para que quem voltar receba a resposta de
+uma vez da DEC-178 e o Jean seja avisado do que for novo.
 
 ### Q-150 — O texto do lembrete de indicação no check-in do 30º dia
 

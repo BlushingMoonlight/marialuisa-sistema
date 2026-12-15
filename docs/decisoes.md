@@ -4,8 +4,42 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-429**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-431**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-430 — O "libera a escalada N" numa escalada fechada diz que ela foi fechada
+
+15/12/2026. Defeito passado pelo orquestrador. **Completa a DEC-427.** `sql/198`; workflow 17.
+
+- **O defeito:** o "libera a escalada N" numa escalada que a missão encerrada fechou (DEC-427) respondia "Essa
+  escalada já foi liberada.", o que não é verdade.
+- **Agora:** a `ml.pedir_liberar_contato` devolve o motivo "fechada", a data ("hoje" ou "em DD/MM", DEC-425), a hora,
+  o porquê gravado (`fechada_por`) e se o contato continua pausado, sem criar ordem pendente. O 17 diz ao Jean que ela
+  foi fechada, quando e por quê, que não libera mais, e o que acontece com a pessoa: a escalada que esperava deixa o
+  contato pausado (a fechada não tira a pausa; só a liberação tira, DEC-241), e então, se ela voltar a escrever, a Maria
+  não responde; sem a pausa (a liberada ainda não usada), ela responde uma vez e avisa o que for novo (DEC-178). Para
+  falar com a pessoa, o caminho que o manual já dá: o recado pelo Projeto, que só sai se o contato tiver outra conversa
+  aberta na mesma marca (DEC-354), ou uma missão nova (DEC-195). A escalada liberada ou usada continua com "Essa
+  escalada já foi liberada.". Se a pausa deve sair junto quando a missão fecha a escalada fica para o Jean (Q-158).
+- **Teste:** `testes/banco/198_vez_da_frente_e_escalada_fechada` e `testes/n8n/avisos_de_negocio.mjs`.
+
+## DEC-429 — A frente da vez que não consegue mandar perde a vez no horário
+
+15/12/2026. Defeito passado pelo orquestrador. **Completa a DEC-423.** `sql/198`; trava 131.
+
+- **O defeito:** as 5 abordagens de cada horário vão por vez entre as frentes que têm mensagem esperando (DEC-423). A
+  frente da vez presa por outro motivo (o horário de atendimento do contato fora de todos os horários, a janela da
+  missão) continuava contando como "esperando": a outra frente aguardava a vez dela e o horário sobrava, todo dia.
+- **Agora:** a frente só segura a vez com uma mensagem que pode sair: a que a fila ainda não tentou neste horário, ou
+  cuja última tentativa parou só na cota ou na vez (a marca `mensagens.cota_esperou_em`, gravada pela
+  `ml.cota_do_horario_cheia(mensagem)` e pela `ml.contar_abordagem`). A mensagem tentada neste horário e parada por
+  outro motivo não segura a vez de ninguém, e a outra frente usa o horário. No horário seguinte, a frente presa volta a
+  esperar até a fila tentá-la de novo. O limite de 5 por horário e 15 por dia continua na `ml.contar_abordagem`, com a
+  conta depois da trava (sem corrida entre dois envios). A mensagem que a fila já mandou sair (o `enviando_em` gravado
+  com a `tentou_em`) não conta como presa. Ficam como antes, segurando a vez: a que espera o intervalo do ritmo (a fila
+  não marca a tentativa, e ela sai em minutos) e a que a fila não chegou a ler na rodada.
+- **Teste:** `testes/banco/198_vez_da_frente_e_escalada_fechada` (a frente presa leva 1 sem o `sql/198` e 5 com ele; o
+  dia fecha em 15).
 
 ## DEC-428 — O "›" dos caminhos sai como "›" em todo envio dela
 
