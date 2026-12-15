@@ -5,8 +5,10 @@
 --   ml.retornos_a_fazer e a ml.fim_dos_retornos, que leem a ml.retornos_maximos), o 21 (a ml.retorno_vale), o 30 (a
 --   ml.contexto_do_aviso) e o 20 (a ml.receber_e_atender).
 -- Pode rodar de novo: sim. CREATE OR REPLACE e DROP TRIGGER IF EXISTS.
--- Apaga dado: não. Muda dado de produção: não (só funções e um gatilho; a vez já aberta segue a regra nova na próxima
---   rodada, e a relação de missão encerrada chega ao fim na hora do retorno que venceria).
+-- Apaga dado: não. Muda dado de produção: só funções e um gatilho, mas, na primeira rodada do 61 depois dele, a relação
+--   aberta de uma prospecção já encerrada com o retorno vencido chega ao fim de uma vez (a ml.fim_dos_retornos): antes do
+--   lead, vira perdido sem aviso; do lead em diante, um aviso de fim dos retornos ao Jean por relação (DEC-434). A vez do
+--   cadastro parado já aberta segue a regra nova na próxima rodada.
 --
 -- O que é: em 6 partes.
 --   1. A ml.abrir_retomada (sobre a do sql/140): o cadastro que parou no meio abre a vez meia hora depois (eram 2 horas).
@@ -20,7 +22,8 @@
 --   5. A ml.contexto_do_aviso (sobre a do sql/177): aceita a escalada, a pausa da Supervisora, o "voltou depois da
 --      missão", o teto de respostas, o fim dos retornos, o "voltou a escrever" e a mensagem depois do parecer, e, com o
 --      contato achado pelo número dele ou da escalada, devolve também quem é (o nome, o negócio e o final do número).
---   6. A ml.receber_e_atender (sobre a do sql/147): o "voltou a escrever" leva o contato antigo, para o aviso dizer quem é.
+--   6. A ml.receber_e_atender (sobre a do sql/147): o "voltou a escrever" leva o contato antigo, e a mensagem depois do
+--      parecer, o contato dela, para o aviso dizer quem é.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -337,8 +340,16 @@ BEGIN
   IF r->>'acao' = 'transcrever' AND (r->>'contato_id') ~ '^[0-9]{1,18}$' THEN
     UPDATE ml.contatos SET audio_chegou_em = now() WHERE id = (r->>'contato_id')::bigint;
   END IF;
+  -- A mensagem depois do parecer (DEC-435): a ml.receber_mensagem não devolve o contato nesse ramo; ele vai junto, pelo
+  -- número que escreveu e pela missão do aviso, só para o aviso dizer quem é. Nada mais no 20 lê esta chave.
+  IF r->>'aviso' = 'mensagem_depois_do_parecer' AND r->>'contato_id' IS NULL AND COALESCE(r->>'missao_id', '') ~ '^[0-9]{1,18}$' THEN
+    SELECT k.id INTO v_contato_antigo FROM ml.contatos k
+    WHERE k.numero_hmac IN (p_hmac_pessoa, p_hmac_conversa) AND k.missao_id = (r->>'missao_id')::bigint AND k.apagado_em IS NULL
+    ORDER BY k.ativo DESC, k.id DESC LIMIT 1;
+    IF v_contato_antigo IS NOT NULL THEN r := r || jsonb_build_object('contato_do_aviso', v_contato_antigo); END IF;
+  END IF;
   RETURN r;
 END
 $fn$;
-COMMENT ON FUNCTION ml.receber_e_atender(text, text, boolean, text, text, text[], text, text) IS 'Workflow 20: a ml.receber_mensagem, a secretária (DEC-110), o aviso de quem voltou, com o contato antigo (DEC-140, DEC-435), a mensagem guardada da missão pausada (DEC-145) e a marca do áudio na transcrição (DEC-357).';
+COMMENT ON FUNCTION ml.receber_e_atender(text, text, boolean, text, text, text[], text, text) IS 'Workflow 20: a ml.receber_mensagem, a secretária (DEC-110), o aviso de quem voltou, com o contato antigo, e a mensagem depois do parecer, com o contato (DEC-140, DEC-435), a mensagem guardada da missão pausada (DEC-145) e a marca do áudio na transcrição (DEC-357).';
 REVOKE ALL ON FUNCTION ml.receber_e_atender(text, text, boolean, text, text, text[], text, text) FROM PUBLIC;

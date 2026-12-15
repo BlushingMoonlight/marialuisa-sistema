@@ -76,7 +76,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-368 | O aviso de IA que saiu: a passagem no registro e o "saiu" no painel | sql/136 |
 | DEC-367 | O desconto que o Jean prende a uma coisa segura para o "pode", e o valor que ele negou não vale como preço | sql/136; trava 42 |
 | DEC-365 | A missão permanente nunca deixa um lead do site sem resposta | sql/152 |
-| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria | — |
+| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria (mudou em parte: DEC-434) | — |
 | DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
 | DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
@@ -242,9 +242,9 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-189 | O "agora não" sem data aparece no resumo aos 90 dias | — |
 | DEC-188 | Junta empresa só com certeza | — |
 | DEC-187 | Os avisos do CRM: só na hora, e o resumo quando o Jean pedir | — |
-| DEC-186 | O retorno da proposta | — |
+| DEC-186 | O retorno da proposta (mudou em parte: DEC-434) | — |
 | DEC-185 | O comando "atualizar o CRM" e as perguntas dela ao Jean (mudou em parte: DEC-352) | — |
-| DEC-184 | Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228) | trava 47 |
+| DEC-184 | Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228) (mudou em parte: DEC-434) | trava 47 |
 | DEC-183 | Sem retorno a quem nunca respondeu, salvo um que o Jean ligue | — |
 | DEC-182 | Dois retornos, e o fim deles (mudou em parte: DEC-364) | trava 2 |
 | DEC-181 | O CRM guarda 6 meses da última conversa; o "pare" sai na hora (mudou em parte: DEC-342) | trava 1 |

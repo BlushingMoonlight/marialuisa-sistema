@@ -26,9 +26,9 @@ paralelo de 10 e 11/12/2026 acabaram).
 
 ## DEC-434 — Na prospecção, a missão encerrada só responde: nenhum retorno depois do fim (a Q-160)
 
-15/12/2026. Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160; muda em parte a DEC-184
-e a DEC-364** (o acompanhamento do lead com a relação aberta não puxa mais conversa depois do fim da missão de
-prospecção). `sql/201`; trava 52.
+15/12/2026. Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160. Muda em parte a DEC-184, a DEC-186
+e a DEC-364** (o acompanhamento do lead com a relação aberta, também o retorno da proposta, não puxa mais conversa
+depois do fim da missão de prospecção). `sql/201`; trava 52.
 
 - **A regra:** na prospecção, a missão encerrada só responde. O retorno combinado ao lead com a conversa aberta não sai
   depois do fim da missão; se a pessoa escrever, ela responde (DEC-178), e o novo vai ao Jean.
@@ -1137,7 +1137,7 @@ trava 42). No `sql/136`.
 
 10/12/2026. Regra do Jean de 08/12; o alcance, decisão dele de 10/12, 18h09 ("o que o Jean manda ela faz, sem trava
 contra ele"), passada pelo orquestrador. **Completa a DEC-182, a DEC-196, a DEC-276 e a DEC-342** (que fica: a missão
-do Jean não tem trava).
+do Jean não tem trava). **Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, nenhum retorno sai.
 
 - **Vale só na iniciativa dela:** a prospecção da empresa de agentes, a indicação, as retomadas e os retornos
   automáticos. A missão que o Jean cria fica fora (a `ml.no_crm_recente` segue sempre falsa).
@@ -4829,6 +4829,9 @@ O resumo do CRM vai só quando o Jean pede.
 CRM" (DEC-185). Ela marca "proposta enviada". Três dias úteis depois, ela pergunta à pessoa se viu e se ficou alguma
 dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou condição vão ao Jean na hora.
 
+**Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, o retorno da proposta também não sai; ela só
+responde.
+
 ## DEC-185 — O comando "atualizar o CRM" e as perguntas dela ao Jean
 
 03/12/2026. Resposta do Jean à Q-083.
@@ -4847,7 +4850,8 @@ dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou co
 ## DEC-184 — Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228)
 
 03/12/2026. Resposta do Jean à Q-082. **Muda a DEC-178 e, no PR que constrói o acompanhamento, a trava 47 na
-prospecção.** Quem já se interessou continua
+prospecção.** **Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, ela só responde, e os retornos
+não saem. Quem já se interessou continua
 sendo acompanhado depois do fim da prospecção, com a conversa e os retornos. O acompanhamento dela vai até um destes
 fins:
 - fechou;

@@ -25,7 +25,7 @@ caso('a escalada sem o banco: o texto de antes', () => {
 });
 caso('a pausa da Supervisora', () => {
   const r = aviso('contato_pausado', 'escalada 13 c-1a2b3c4d (hostil)', cx);
-  assert.match(r.texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, .*está com a conversa pausada pela Supervisora, porque ela tem uma resposta hostil\. Nada sai ao contato/);
+  assert.match(r.texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, .*está com a conversa pausada pela Supervisora, porque a conversa tem uma resposta hostil\. Nada sai ao contato/);
 });
 caso('o teto de respostas, o fim dos retornos e a mensagem depois do parecer', () => {
   const s = { nome: 'Pessoa Inventada', marca: 'AVX', final: '1234', conhecida: false };
@@ -41,9 +41,19 @@ caso('quem volta depois da missão e o "voltou a escrever"', () => {
   assert.match(aviso('voltou_a_escrever', '{"contato":5}', cx, 'o orçamento das placas').texto, /^No orçamento das placas, na RXSync, Clínica Inventada, .* voltou a escrever\. Não respondi/);
   assert.match(aviso('voltou_a_escrever', '', null, 'o orçamento das placas').texto, /^Quem conversou comigo no orçamento das placas voltou a escrever/);
 });
-caso('o 20 e o 61 mandam o número do contato no detalhe', () => {
-  const d20 = JSON.stringify(no(ler('20 - Conversas - Receber mensagem'), 'Avisar o Jean').parameters);
-  assert.match(d20, /contato_antigo/);
+// A expressão do n8n ("={{ ... }}") rodada de verdade, com o $json e o $ de mentira.
+const expr = (v, $json, $ = () => ({ first: () => ({ json: {} }) })) => new Function('$json', '$', 'return (' + v.replace(/^=\{\{/, '').replace(/\}\}$/, '') + ');')($json, $);
+caso('o 20, o 21 e o 61 mandam o número do contato no detalhe', () => {
+  const d20 = no(ler('20 - Conversas - Receber mensagem'), 'Avisar o Jean').parameters.workflowInputs.value.detalhe;
+  assert.equal(expr(d20, { r: { aviso: 'teto_de_respostas', contato_id: 5 } }), '{"contato":5}');
+  assert.equal(expr(d20, { r: { aviso: 'voltou_a_escrever', contato_antigo: 6 } }), '{"contato":6}');
+  assert.equal(expr(d20, { r: { aviso: 'mensagem_depois_do_parecer', contato_do_aviso: 7 } }), '{"contato":7}');
+  assert.equal(expr(d20, { r: { aviso: 'mensagem_de_fora' } }), '');
+  const d21 = no(ler('21 - Conversas - Responder'), 'Avisar o Jean').parameters.workflowInputs.value.detalhe;
+  const ctx = () => ({ first: () => ({ json: { c: { contato_id: 8 } } }) });
+  assert.equal(expr(d21, { g: { aviso: 'depois_da_missao' } }, ctx), '{"contato":8}');
+  assert.equal(expr(d21, { g: { aviso: 'outro', detalhe: 'x' } }, ctx), 'x');
+  assert.equal(expr(d21, { g: { aviso: 'outro' } }, ctx), '');
   const d61 = JSON.stringify(ler('61 - CRM - Retornos').nodes.map(x => x.parameters));
   assert.match(d61, /jsonb_build_object\('contato', rl\.contato_id\)/);
 });

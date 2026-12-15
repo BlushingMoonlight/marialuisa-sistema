@@ -750,7 +750,7 @@
           "value": {
             "evento": "={{ $json.r.aviso }}",
             "missao_id": "={{ $json.r.missao_id ? String($json.r.missao_id) : '' }}",
-            "detalhe": "={{ (.r.contato_id || .r.contato_antigo) ? JSON.stringify({ contato: Number(.r.contato_id || .r.contato_antigo) }) : '' }}"
+            "detalhe": "={{ ($json.r.contato_id || $json.r.contato_antigo || $json.r.contato_do_aviso) ? JSON.stringify({ contato: Number($json.r.contato_id || $json.r.contato_antigo || $json.r.contato_do_aviso) }) : '' }}"
           },
           "matchingColumns": [],
           "schema": [

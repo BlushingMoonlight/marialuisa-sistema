@@ -75,6 +75,7 @@ BEGIN
   ELSE
     UPDATE ml.relacoes SET etapa = 'interessado', contato_id = k2 WHERE id = rel;
   END IF;
+  UPDATE ml.relacoes SET aberta = true WHERE id = rel;
   ASSERT ml.retornos_maximos(rel) = 1, 'a missão em andamento perdeu o retorno: ' || ml.retornos_maximos(rel);
   UPDATE ml.missoes SET estado = 'encerrada' WHERE id = m;
   ASSERT ml.retornos_maximos(rel) = 0, 'a missão encerrada ainda tem retorno';
@@ -82,6 +83,9 @@ BEGIN
   PERFORM ml.agendar_retorno(rel);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.acao = 'retorno' AND f.contato_id = k2),
          'a missão encerrada mandou o retorno';
+  -- A relação chega ao fim (trava 52): nada fica aberto para sempre.
+  PERFORM ml.fim_dos_retornos(f.relacao_id) FROM ml.retornos_a_fazer(10) f WHERE f.acao = 'fim' AND f.contato_id = k2;
+  ASSERT NOT (SELECT aberta FROM ml.relacoes WHERE id = rel), 'a relação da missão encerrada ficou aberta';
   -- Fora da prospecção, nada muda: a missão permanente do site segue como antes.
   ASSERT (SELECT estado FROM ml.missoes WHERE id = mp) <> 'encerrada', 'a missão permanente encerrou';
 
@@ -96,6 +100,10 @@ BEGIN
   r := ml.contexto_do_aviso('escalada', m::text, 'escalada ' || e || ' Empresa (preco)');
   ASSERT r->>'nome' = 'Empresa Inventada 201' AND r->>'marca' = 'RXSync' AND (r->>'conhecida')::boolean, 'a escalada: ' || COALESCE(r::text, 'nulo');
   ASSERT ml.contexto_do_aviso('escalada', m::text, 'um contato sem número') IS NULL, 'a escalada sem número chutou';
+  -- A mensagem depois do parecer leva o contato (a ml.receber_mensagem não devolve nesse ramo).
+  UPDATE ml.missoes SET estado = 'parecer_pronto' WHERE id = m;
+  r := ml.receber_e_atender(h2, h2, false, 'Uma mensagem inventada.', 'texto', '{}', NULL, NULL);
+  ASSERT r->>'aviso' = 'mensagem_depois_do_parecer' AND (r->>'contato_do_aviso')::bigint = k2, 'o parecer sem o contato: ' || r::text;
   -- O caminho antigo (pelo final e pelo nome) não ganha o nome do banco: o detalhe já trazia.
   r := ml.contexto_do_aviso('lead_novo', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Pessoa', 'final', '1001')::text);
   ASSERT r IS NULL OR NOT (r ? 'nome'), 'o caminho antigo ganhou o nome';

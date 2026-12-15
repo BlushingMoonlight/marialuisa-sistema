@@ -159,7 +159,7 @@ Continua depois do fim da prospecção: a conversa fica no mesmo contato da miss
 respostas saem com a missão encerrada. Os retornos, não: a missão de prospecção encerrada só responde (DEC-434), e a
 relação chega ao fim pela `ml.fim_dos_retornos`, com o aviso ao Jean quando ela já era lead.
 
-**O que o Jean contar** reabre um passo dela: a proposta enviada abre o retorno da proposta (DEC-186); o "agora não"
+**O que o Jean contar** reabre um passo dela: a proposta enviada abre o retorno da proposta (DEC-186; na prospecção, só enquanto a missão não acabou, DEC-434); o "agora não"
 com data abre a volta na data. **Toda oportunidade tem um fim:** nada fica aberto para sempre. Se nada andar, a relação
 sai pelos 6 meses (DEC-181).
 
