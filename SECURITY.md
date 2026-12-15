@@ -1,6 +1,6 @@
 # Segurança
 
-Achou uma falha de segurança em o sistema da Maria Luísa? Obrigado por avisar em particular. Este repositório é público:
+Achou uma falha de segurança no sistema da Maria Luísa? Obrigado por avisar em particular. Este repositório é público:
 **não abra Issue, pull request nem discussão pública sobre a falha.**
 
 ## Como avisar
