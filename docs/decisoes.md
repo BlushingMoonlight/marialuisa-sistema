@@ -20,8 +20,8 @@ a DEC-289** (a verba do painel) e o "edited" das Actions (ADR 0016, item 13). `s
 - **As duas esperas curtas da vez da frente:** a mensagem da outra frente que espera o ritmo da prospecção (o intervalo,
   que a fila não marca, ou o limite do dia da missão) e a que a fila não leu numa rodada anterior do mesmo horário (uma
   rodada marcou a espera da cota depois de ela entrar na fila, e ela não foi tentada desde então) não seguram mais a
-  vez: a frente que esperava por elas passa como nas outras. Na mesma rodada, a que ainda não foi lida segura a vez,
-  como antes. A conta do ritmo sem a trava saiu para a `ml.ritmo_agora`, que a vez pergunta; a `ml.ritmo_segura` é a
+  vez: a frente que esperava por elas passa como nas outras. Seguram a vez, como antes: a que está saindo (a fila já a
+  escolheu), a que parou só na cota (DEC-429) e, na mesma rodada, a que ainda não foi lida. A conta do ritmo sem a trava saiu para a `ml.ritmo_agora`, que a vez pergunta; a `ml.ritmo_segura` é a
   trava e a mesma conta. O limite de 5 por horário e 15 por dia continua na `ml.contar_abordagem`, depois da trava.
 - **O gasto da IA no painel:** a TV mostrava R$ 0 porque contava só o gasto da empresa de agentes (a
   `ml.gasto_da_empresa()`) contra a verba da cerca; com a cerca desligada e sem missão da empresa no mês, os dois davam
@@ -33,8 +33,8 @@ a DEC-289** (a verba do painel) e o "edited" das Actions (ADR 0016, item 13). `s
   mas o job dela, pulado, tinha o mesmo nome do teste e ficava por cima dele no mesmo commit (no PR vale a última
   conferência de cada nome): o teste aparecia como pulado. E duas edições seguidas cancelavam uma à outra. Agora, nas
   Actions "Conferir n8n e SQL", "Régua" e "Testar o banco", a edição sem base nova roda num grupo só dela (com o número
-  da rodada) e o job pulado tem outro nome ("(edição do PR)"); a "Verificar", que confere o título, roda a edição num
-  grupo só dela e não cancela a rodada do push. A troca de base continua no grupo do PR e roda tudo.
+  da rodada) e o job pulado tem outro nome ("(edição do PR)"). A troca de base continua no grupo do PR e roda tudo. A
+  "Verificar" fica como estava: ela não tem job pulado, e a edição confere o mesmo commit com o título novo (trava 67).
 - **Teste:** `testes/banco/199_pendencias_do_253_e_verba_do_painel` e `testes/n8n/avisos_de_negocio.mjs`.
 
 ## DEC-430 — O "libera a escalada N" numa escalada fechada diz que ela foi fechada

@@ -31,7 +31,7 @@ caso('todo job tem limite de tempo', () => {
 
 caso('os workflows de PR cancelam a rodada velha do mesmo PR', () => {
   for (const { f, y } of todos.filter(x => /^  pull_request:/m.test(x.y))) {
-    assert.match(y, /^concurrency:\n(?:  #.*\n)*  group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}(?:\$\{\{ github\.event\.action == 'edited' (?:&& !github\.event\.changes\.base )?&& format\('-edicao-\{0\}', github\.run_id\) \|\| '' \}\})?\n  cancel-in-progress: true$/m, f);
+    assert.match(y, /^concurrency:\n(?:  #.*\n)*  group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}(?:\$\{\{ github\.event\.action == 'edited' && !github\.event\.changes\.base && format\('-edicao-\{0\}', github\.run_id\) \|\| '' \}\})?\n  cancel-in-progress: true$/m, f);
   }
 });
 
@@ -45,8 +45,8 @@ caso('a edição do PR não cancela nem cobre o teste: grupo só dela e o job pu
     assert.ok(y.includes(`  ${job}:\n`) && y.includes(`    name: \${{ github.event.action == 'edited' && !github.event.changes.base && '${job} (edição do PR)' || '${job}' }}\n`), f + ' sem o nome da edição');
     assert.match(y, /github\.event\.action != 'edited' \|\| github\.event\.changes\.base != null/, f + ' pulou a troca de base');
   }
-  // O Verificar confere o título na edição: roda inteiro, num grupo só dela.
-  assert.match(de('verificar.yml'), /^  group: .*github\.event\.action == 'edited' && format\('-edicao-\{0\}', github\.run_id\)/m);
+  // O Verificar não tem job pulado: a edição confere o mesmo commit com o título novo, e cancelar a rodada do push é o certo.
+  assert.match(de('verificar.yml'), /^  group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}\n/m);
 });
 
 caso('a publicação, a cópia, o vigia e os testes do dia não cancelam', () => {

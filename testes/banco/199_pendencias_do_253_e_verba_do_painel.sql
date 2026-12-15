@@ -2,8 +2,8 @@
 --   1. A escalada fechada pelo Projeto: o "liberar contato" (o 73) numa escalada que a missão encerrada fechou volta com
 --      o motivo "fechada", quando, por quê e o contato ainda pausado, como o 17, e não muda a escalada nem a pausa.
 --   2. As duas esperas curtas: a mensagem da outra frente que espera o ritmo da prospecção e a que a fila não leu numa
---      rodada anterior do horário não seguram a vez; a que parou só na cota segura, como antes, e na mesma rodada a que
---      ainda não foi lida também. A ml.ritmo_segura continua com a mesma conta.
+--      rodada anterior do horário não seguram a vez; a que parou só na cota (também com a marca de outra depois, ou
+--      recusada na reserva) e a que está saindo seguram, como antes, e na mesma rodada a que ainda não foi lida também. A ml.ritmo_segura continua com a mesma conta.
 --   3. O painel de TV: o gasto da IA inteira (a Maria também, não só a empresa) contra o teto da IA.
 BEGIN;
 -- O relógio do teste: as funções do ml leem a ml.now() antes da pg_catalog.now().
@@ -69,6 +69,21 @@ BEGIN
   -- A que a rodada anterior leu e parou só na cota segura a vez (DEC-429).
   UPDATE ml.mensagens SET tentou_em = '2026-12-16 09:58-03', cota_esperou_em = '2026-12-16 09:58-03' WHERE id IN (b1, b2);
   ASSERT NOT ml.vez_da_frente(b1), 'a que parou só na cota perdeu a vez';
+  -- A que parou só na cota às 09h58 continua segurando depois de outra marca às 09h59 (a fila só a relê em 5 minutos).
+  UPDATE ml.mensagens SET tentou_em = '2026-12-16 09:58-03', cota_esperou_em = '2026-12-16 09:58-03' WHERE id = b2;
+  UPDATE ml.mensagens SET tentou_em = '2026-12-16 09:59-03', cota_esperou_em = '2026-12-16 09:59-03' WHERE id = b1;
+  ASSERT NOT ml.vez_da_frente(b1), 'a que parou só na cota perdeu a vez com a marca de outra';
+  -- A recusada na reserva (a marca dela mesma depois da tentativa) segura.
+  UPDATE ml.mensagens SET tentou_em = '2026-12-16 09:58-03', cota_esperou_em = '2026-12-16 09:59-03' WHERE id = b2;
+  ASSERT NOT ml.vez_da_frente(b1), 'a recusada na reserva tirou a vez de si mesma';
+  -- A que está saindo segura, também com a marca de outra depois e com o ritmo contando a missão dela como intervalo.
+  UPDATE ml.mensagens SET tentou_em = ml.now() - interval '10 seconds', enviando_em = ml.now() - interval '10 seconds', cota_esperou_em = NULL WHERE id = b2;
+  UPDATE ml.mensagens SET tentou_em = ml.now() - interval '5 seconds', cota_esperou_em = ml.now() - interval '5 seconds' WHERE id = b1;
+  UPDATE ml.missoes SET ritmo_prospeccao = '{"por_dia": 5}' WHERE id = m2;
+  ASSERT ml.ritmo_agora(m2) = 'intervalo', 'o ritmo não contou a que está saindo: ' || COALESCE(ml.ritmo_agora(m2), 'nada');
+  ASSERT NOT ml.vez_da_frente(b1), 'a que está saindo perdeu a vez';
+  UPDATE ml.missoes SET ritmo_prospeccao = NULL WHERE id = m2;
+  UPDATE ml.mensagens SET enviando_em = NULL WHERE id = b2;
   -- O limite continua: com a manhã cheia, nada mais conta.
   INSERT INTO ml.abordagens (mensagem_id, dia, horario)
   SELECT -g, date '2026-12-16', 'manha' FROM generate_series(1, 4) g;

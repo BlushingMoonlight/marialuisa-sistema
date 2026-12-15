@@ -11,9 +11,10 @@
 --      respondia "já liberada". Agora volta com o motivo "fechada", quando, por quê e se o contato continua pausado, a
 --      mesma conta do 17 (a ml.escalada_fechada, nova, usada pelas duas), e o 73 diz o mesmo texto do WhatsApp.
 --   2. As duas esperas curtas (DEC-431): a mensagem da outra frente que espera o ritmo da prospecção (o intervalo, que a
---      fila não marca) e a que a fila não leu numa rodada anterior deste horário não seguram mais a vez da frente da
---      frente. A conta do ritmo sem a trava sai da ml.ritmo_segura para a ml.ritmo_agora, que a vez pode perguntar. O
---      limite de 5 por horário e 15 por dia continua na ml.contar_abordagem, depois da trava.
+--      fila não marca) e a que a fila não leu numa rodada anterior deste horário não seguram mais a vez da frente dela;
+--      a que está saindo e a que parou só na cota seguram, como antes. A conta do ritmo sem a trava sai da
+--      ml.ritmo_segura para a ml.ritmo_agora, que a vez pode perguntar. O limite de 5 por horário e 15 por dia continua
+--      na ml.contar_abordagem, depois da trava.
 --   3. O painel de TV mostrava R$ 0 de gasto: a ml.painel_numeros contava só o gasto da empresa de agentes contra a
 --      verba da cerca, e com a cerca desligada e sem missão da empresa no mês os dois ficavam em zero. Agora mostra o
 --      gasto da IA inteira (a ml.verba_conta, pelo diário) contra o teto da IA (a ml.verba, DEC-343). As chaves são as
@@ -50,7 +51,6 @@ DECLARE e ml.escaladas; r jsonb;
 BEGIN
   SELECT * INTO e FROM ml.escaladas WHERE id = p_escalada;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nao_achei'); END IF;
-  -- A fechada (DEC-430): nunca "já foi liberada"; o 17 diz quando, por quê e o que o Jean pode fazer.
   -- A fechada (DEC-430): nunca "já foi liberada"; o 17 diz quando, por quê e o que o Jean pode fazer.
   IF e.estado = 'fechada' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'fechada') || ml.escalada_fechada(e.id); END IF;
   IF e.estado <> 'esperando' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_liberada', 'escalada_id', e.id); END IF;
@@ -224,17 +224,23 @@ AS $fn$
                AND (m.cota_esperou_em IS NULL OR m.cota_esperou_em < m.tentou_em)
                -- A que a fila já mandou sair (o enviando_em gravado com a tentou_em) não está presa: está saindo.
                AND m.enviando_em IS DISTINCT FROM m.tentou_em)
-      -- As duas esperas curtas (DEC-431): a que espera o ritmo da prospecção (o intervalo, o limite do dia; a fila não
-      -- marca a tentativa no intervalo) não segura a vez, como a presa.
-      AND (mi.papel IS DISTINCT FROM 'prospeccao' OR ml.ritmo_agora(mi.id) IS NULL)
-      -- E a que a fila não leu numa rodada anterior deste horário (a rodada acabou antes dela): uma rodada já marcou a
-      -- espera da cota depois de a mensagem entrar na fila, e ela não foi tentada desde então. Na mesma rodada (o mesmo
-      -- instante), a que ainda não foi lida segura a vez, como antes.
-      AND NOT EXISTS (SELECT 1 FROM ml.mensagens r
-                      WHERE r.cota_esperou_em < now() AND r.cota_esperou_em > m.criada_em
-                        AND (r.cota_esperou_em AT TIME ZONE 'America/Sao_Paulo')::date = agora.dia
-                        AND ml.horario_de_abordagem(r.cota_esperou_em) IS NOT DISTINCT FROM agora.hor
-                        AND (m.tentou_em IS NULL OR m.tentou_em < r.cota_esperou_em))
+      -- As duas esperas curtas (DEC-431), só para a mensagem que não está saindo (a que a fila escolheu grava o
+      -- enviando_em, e o ritmo conta a missão dela como no intervalo por 5 minutos):
+      AND (m.enviando_em > now() - interval '5 minutes'
+           OR (-- a que espera o ritmo da prospecção (o intervalo, que a fila não marca, ou o limite do dia) não segura a
+               -- vez, como a presa;
+               (mi.papel IS DISTINCT FROM 'prospeccao' OR ml.ritmo_agora(mi.id) IS NULL)
+               -- e a que a fila ainda não tentou neste horário também não, se uma rodada anterior deste horário já
+               -- marcou a espera da cota de outra mensagem depois de esta entrar na fila (a rodada acabou antes dela).
+               -- Na mesma rodada (o mesmo instante), a que ainda não foi lida segura a vez, como antes; a tentada neste
+               -- horário segue a regra da DEC-429, acima.
+               AND NOT ((m.tentou_em IS NULL
+                         OR (m.tentou_em AT TIME ZONE 'America/Sao_Paulo')::date <> agora.dia
+                         OR ml.horario_de_abordagem(m.tentou_em) IS DISTINCT FROM agora.hor)
+                        AND EXISTS (SELECT 1 FROM ml.mensagens r
+                                    WHERE r.id <> m.id AND r.cota_esperou_em < now() AND r.cota_esperou_em > m.criada_em
+                                      AND (r.cota_esperou_em AT TIME ZONE 'America/Sao_Paulo')::date = agora.dia
+                                      AND ml.horario_de_abordagem(r.cota_esperou_em) IS NOT DISTINCT FROM agora.hor))))
       AND COALESCE((SELECT u.n FROM usadas u WHERE u.frente_id = mi.frente_id), 0)
           < COALESCE((SELECT u.n FROM usadas u WHERE u.frente_id = minha.f), 0))
   FROM minha;
