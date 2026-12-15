@@ -22,7 +22,8 @@ diz). `sql/196`; workflows 30 e 22.
 
 ## DEC-424 — A resposta automática de ausência e de saudação não recebe resposta como pessoa
 
-15/12/2026. Defeito de 14/12/2026, passado pelo orquestrador. **Completa a DEC-370 e a DEC-373.** `sql/196`; trava 129.
+15/12/2026. Defeito de 14/12/2026, passado pelo orquestrador; corrigida no mesmo PR pelo revisor. **Completa a DEC-370
+e a DEC-373.** `sql/196`; trava 129; workflow 21.
 
 - **O defeito:** um contato respondeu com a mensagem de ausência da empresa (o texto pronto do WhatsApp Business), a
   IA não marcou o robô, e ela respondeu como se fosse uma pessoa, fora do roteiro. Com a prospecção falando com
@@ -32,13 +33,25 @@ diz). `sql/196`; workflows 30 e 22.
   "retornaremos assim que possível", "esta é uma mensagem automática") e a de saudação (ao primeiro contato ou depois de
   14 dias sem conversa: "seja bem-vindo", "obrigado por entrar em contato"). São frases de empresa, no plural ou
   impessoais.
-- **Agora:** a `ml.resposta_automatica` reconhece esse texto pronto (só frases de empresa; a pessoa que escreve na
-  primeira pessoa, "não estou podendo agora", não cai). Com a última mensagem do contato automática, a resposta dela
-  não sai já na primeira (descartada, motivo `resposta_automatica`), mesmo que a IA não tenha visto o robô, e o
-  contato fica marcado como robô (DEC-370): nada a frio enquanto isso. Ela espera a resposta de uma pessoa, e a pessoa
-  que responde tira a marca (DEC-372). O menu de atendimento continua como no manual (DEC-194): uma mensagem curta
-  pedindo uma pessoa.
-- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica`.
+- **A regra:** a mensagem do contato só conta como resposta automática com as três coisas juntas:
+  1. **o texto pronto** (`ml.resposta_automatica`): só frases de empresa, ancoradas ("esta é uma mensagem automática",
+     "fora do horário de atendimento", "não estamos disponíveis", "retornaremos assim que possível", "seja bem-vindo à",
+     "obrigado por entrar em contato com"); nunca a palavra solta ("é mensagem automática?") nem o "obrigado pelo
+     contato", que a pessoa também escreve; e **nunca com "?"**, nem a saudação que pergunta "como podemos ajudar?";
+  2. **a hora** (`ml.entrada_automatica`): o aplicativo manda a ausência e a saudação sozinho, assim que recebe a
+     mensagem, com o celular da empresa conectado. A entrada conta só quando chega **até 5 minutos depois de uma
+     mensagem dela que saiu**, ou quando é **a primeira entrada do contato depois da abertura** (o celular estava fora
+     da internet e mandou mais tarde). Quem escreve primeiro nunca conta;
+  3. **nenhum sinal de pessoa da IA** nesta resposta (o 21 manda): perguntou se é IA, pediu para sair, ou o estado
+     interessado, lead, quer fechar ou proposta recebida.
+- **Agora:** com as três, a resposta dela não sai já na primeira (descartada, motivo `resposta_automatica`), mesmo
+  que a IA não tenha visto o robô, e o contato fica marcado como robô (DEC-370): nada a frio enquanto isso. Ela espera a
+  resposta de uma pessoa, e a pessoa que responde tira a marca (DEC-372). O menu de atendimento continua como no
+  manual (DEC-194): uma mensagem curta pedindo uma pessoa.
+- **A correção do revisor do #251:** na primeira versão, a frase solta calava a Maria diante de pessoas ("Isso é
+  mensagem automática?", "Obrigado pelo contato! Tenho interesse", "Estamos em horário de almoço, já já respondo",
+  "Agora estou fora do horário, amanhã te respondo"). Essas frases agora são testes negativos.
+- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica` e `testes/n8n/chamar_depois.mjs`.
 
 ## DEC-423 — A cota de abordagens repartida entre as frentes
 

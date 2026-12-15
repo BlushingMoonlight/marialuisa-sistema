@@ -10,7 +10,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-425 | Nos avisos ao Jean, a data e o título abreviado com ponto | sql/196; workflow 30, 22 |
-| DEC-424 | A resposta automática de ausência e de saudação não recebe resposta como pessoa | sql/196; trava 129 |
+| DEC-424 | A resposta automática de ausência e de saudação não recebe resposta como pessoa | sql/196; trava 129; workflow 21 |
 | DEC-423 | A cota de abordagens repartida entre as frentes | sql/196; trava 126 |
 | DEC-422 | O alarme do teto de verba não se perde | sql/196; trava 128; workflow 06 |
 | DEC-421 | A resposta do Jean à pergunta e à resposta retida sai com as palavras dele | sql/195; trava 127 |
@@ -542,4 +542,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 126 | A empresa sozinha: no máximo 15 abordagens novas por dia, 5 por horário, só nos dias úteis, contadas pelo banco antes de cada primeira mensagem e repartidas (…) | banco |
 | 127 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê, e a resposta do Jean sai com as palavras dele: a mensagem que ficou sem resposta vira um aviso ao (…) | banco |
 | 128 | O alarme do teto de verba nunca se perde: o corte da IA pelo teto do dia ou do mês sempre vira o alarme por e-mail ao Jean, uma vez por corte, venha o corte de (…) | banco, n8n |
-| 129 | A resposta automática não é uma pessoa: a mensagem de ausência ou de saudação do WhatsApp Business não recebe resposta como se fosse de uma pessoa, já na (…) | banco |
+| 129 | A resposta automática não é uma pessoa, e a pessoa nunca é calada como robô: a mensagem de ausência ou de saudação do WhatsApp Business não recebe resposta (…) | banco, n8n |

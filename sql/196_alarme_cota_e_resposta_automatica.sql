@@ -2,7 +2,7 @@
 -- DEC-425; travas 126, 128 e 129). Travado (trava 67): cita o teto de verba.
 -- Quem usa: o 06 (a ml.verba_livre(true), que avisa), o 05 (a ml.verba_livre_agora), o 01 (a
 -- ml.vigiar_falhas_e_comandos), o 22 (a ml.liberar_envio e a ml.reservar_envio, pela ml.contar_abordagem), o 21 (a
--- ml.marcar_so_robo e a ml.desmarcar_so_robo) e o 30 (a ml.quando_foi, pela ml.contexto_do_aviso).
+-- ml.marcar_so_robo e a ml.desmarcar_so_robo, com o sinal de pessoa da IA) e o 30 (a ml.quando_foi, pela ml.contexto_do_aviso).
 -- Pode rodar de novo: sim. ADD COLUMN IF NOT EXISTS, DROP FUNCTION IF EXISTS e CREATE OR REPLACE.
 -- Apaga dado: não.
 --
@@ -17,7 +17,10 @@
 --      menos do que ela no horário. Continua no máximo 5 por horário e 15 por dia.
 --   3. A resposta automática (DEC-424, trava 129): a mensagem de ausência e a de saudação do WhatsApp Business (o texto
 --      que a empresa deixa pronto e o aplicativo manda sozinho) é reconhecida pelo banco, mesmo que a IA não veja: conta
---      como robô (DEC-370), a resposta dela não sai já na primeira, e ela espera a resposta de uma pessoa.
+--      como robô (DEC-370), a resposta dela não sai já na primeira, e ela espera a resposta de uma pessoa. Só conta com
+--      as três coisas juntas: o texto pronto de empresa (padrões ancorados, nunca com "?"), a hora (até 5 minutos depois
+--      de uma mensagem dela, ou a primeira entrada depois da abertura) e nenhum sinal de pessoa da IA (perguntou se é IA,
+--      interesse, lead, quer fechar, proposta, pediu para sair).
 --   4. A data nos avisos ao Jean (DEC-425): "hoje" ou a data ("em 13/12"), nunca "ontem" nem "há 3 dias".
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
@@ -327,40 +330,64 @@ LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE
-    WHEN t ~ '(mensagem|resposta) automatica'
-      OR t ~ 'fora (do|de) (nosso |nossos )?(horario|expediente)'
+    -- Com "?" é uma pessoa perguntando (até "isso é mensagem automática?", que é perguntar se ela é IA): nunca conta.
+    WHEN strpos(t, '?') > 0 THEN NULL
+    -- A ausência: frases de empresa, ancoradas. "Esta é uma mensagem automática" (a declaração, não a palavra solta);
+    -- "fora do horário de atendimento" (não "estou fora do horário"); "não estamos disponíveis"; "estamos ausentes";
+    -- "retornaremos assim que possível"; "nosso horário de atendimento é".
+    WHEN t ~ '(esta|essa|isto|isso) e uma (mensagem|resposta) automatica'
+      OR t ~ '^(mensagem|resposta) automatica\M'
+      OR t ~ 'fora do (nosso )?horario de (atendimento|funcionamento)'
+      OR t ~ 'fora do (nosso )?expediente'
       OR t ~ 'nao estamos (disponiveis|atendendo|online|on line)'
-      OR t ~ 'estamos (ausentes|indisponiveis|fora do escritorio|em horario de almoco|de ferias|em recesso)'
-      OR t ~ 'no momento (nao (estamos|podemos)|estamos (ausentes|indisponiveis|fechados))'
-      OR t ~ '(retornaremos|responderemos|entraremos em contato)( o (seu )?contato| sua mensagem| com voce)? (assim que|em breve|o mais (breve|rapido)|no proximo dia|no (proximo )?horario)'
-      OR t ~ 'em breve (retornaremos|responderemos|entraremos em contato|um de nossos|uma de nossas|nossa equipe)'
-      OR t ~ 'nosso horario de atendimento (e|eh|:)'
+      OR t ~ 'estamos (ausentes|indisponiveis|fora do escritorio)'
+      OR t ~ '(retornaremos|responderemos)( o (seu )?contato| a sua mensagem| sua mensagem)? (assim que (possivel|pudermos)|em breve|o mais (breve|rapido) possivel|no proximo (dia|horario) util)'
+      OR t ~ 'em breve (retornaremos|responderemos|entraremos em contato|um de nossos atendentes|uma de nossas atendentes|nossa equipe)'
+      OR t ~ 'nosso horario de (atendimento|funcionamento) (e|eh|:)'
       THEN 'ausencia'
-    WHEN t ~ 'seja(m)? (muito )?bem ?-? ?vind[oa]s?'
-      OR t ~ '(obrigad[oa]s?|agradecemos) (por|pelo|o seu|seu|pela sua|sua) (entrar em contato|contato|mensagem)'
-      OR t ~ 'agradecemos (o|seu|o seu) contato'
+    -- A saudação: o boas-vindas e o "obrigado por entrar em contato" (nunca o "obrigado pelo contato" solto, que a pessoa
+    -- também escreve).
+    WHEN t ~ 'seja(m)? (muito )?bem ?-? ?vind[oa]s? (a|ao|na|no)\M'
+      OR t ~ '(obrigad[oa]s?|agradecemos) por entrar em contato (com|conosco)'
       THEN 'saudacao'
   END
-  FROM (SELECT regexp_replace(translate(lower(COALESCE(p_texto, '')), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
+  FROM (SELECT regexp_replace(translate(lower(btrim(COALESCE(p_texto, ''))), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
                               '\s+', ' ', 'g') AS t) x;
 $fn$;
-COMMENT ON FUNCTION ml.resposta_automatica(text) IS 'A mensagem de ausência ou de saudação do WhatsApp Business pelo texto pronto (DEC-424, trava 129): ausencia, saudacao ou nada; só frases de empresa, nunca a pessoa na primeira pessoa.';
+COMMENT ON FUNCTION ml.resposta_automatica(text) IS 'O texto pronto da mensagem de ausência ou de saudação do WhatsApp Business (DEC-424, trava 129): ausencia, saudacao ou nada; só frases de empresa, ancoradas, e nunca com "?". Sozinho não basta: a ml.entrada_automatica confere também a hora.';
 REVOKE ALL ON FUNCTION ml.resposta_automatica(text) FROM PUBLIC;
 
--- A última mensagem do contato é uma resposta automática? O tipo, ou nada.
-CREATE OR REPLACE FUNCTION ml.entrada_automatica(p_contato bigint)
+-- A última mensagem do contato é uma resposta automática? O tipo, ou nada. As três coisas juntas (DEC-424, trava 129):
+--   - o texto pronto (ml.resposta_automatica, sem "?");
+--   - a hora: o aplicativo manda a ausência e a saudação sozinho, assim que recebe a mensagem (com o celular da empresa
+--     conectado): a entrada chega até 5 minutos depois de uma mensagem dela que saiu; ou é a primeira entrada do contato
+--     depois da abertura (o celular estava fora da internet e mandou mais tarde). Quem escreve primeiro nunca conta;
+--   - nenhum sinal de pessoa da IA nesta resposta (p_humano): perguntou se é IA, mostrou interesse, é lead, quer
+--     fechar, mandou proposta ou pediu para sair.
+DROP FUNCTION IF EXISTS ml.entrada_automatica(bigint);
+CREATE OR REPLACE FUNCTION ml.entrada_automatica(p_contato bigint, p_humano boolean DEFAULT false)
 RETURNS text
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT ml.resposta_automatica(e.texto) FROM ml.mensagens e
-  WHERE e.contato_id = p_contato AND e.direcao = 'entrada' ORDER BY e.id DESC LIMIT 1;
+  SELECT ml.resposta_automatica(e.texto)
+  FROM (SELECT x.* FROM ml.mensagens x WHERE x.contato_id = p_contato AND x.direcao = 'entrada' ORDER BY x.id DESC LIMIT 1) e
+  WHERE NOT COALESCE(p_humano, false)
+    AND (EXISTS (SELECT 1 FROM ml.mensagens s
+                 WHERE s.contato_id = p_contato AND s.direcao = 'saida' AND s.estado = 'enviada'
+                   AND s.enviada_em <= e.criada_em AND s.enviada_em > e.criada_em - interval '5 minutes')
+         OR (EXISTS (SELECT 1 FROM ml.mensagens s
+                     WHERE s.contato_id = p_contato AND s.direcao = 'saida' AND s.estado = 'enviada' AND s.enviada_em <= e.criada_em)
+             AND NOT EXISTS (SELECT 1 FROM ml.mensagens o
+                             WHERE o.contato_id = p_contato AND o.direcao = 'entrada' AND o.id <> e.id AND o.criada_em <= e.criada_em)));
 $fn$;
-COMMENT ON FUNCTION ml.entrada_automatica(bigint) IS 'Workflow 21: se a última mensagem do contato é a resposta automática de ausência ou de saudação (DEC-424, trava 129).';
-REVOKE ALL ON FUNCTION ml.entrada_automatica(bigint) FROM PUBLIC;
+COMMENT ON FUNCTION ml.entrada_automatica(bigint, boolean) IS 'Workflow 21: se a última mensagem do contato é a resposta automática de ausência ou de saudação (DEC-424, trava 129): o texto pronto, sem "?", até 5 minutos depois de uma mensagem dela ou a primeira entrada depois da abertura, e sem sinal de pessoa da IA.';
+REVOKE ALL ON FUNCTION ml.entrada_automatica(bigint, boolean) FROM PUBLIC;
 
--- A marca do robô, a do sql/156, com a resposta automática sem resposta já na primeira.
-CREATE OR REPLACE FUNCTION ml.marcar_so_robo(p_contato bigint)
+-- A marca do robô, a do sql/156, com a resposta automática sem resposta já na primeira. O p_humano é o sinal de pessoa
+-- da IA nesta resposta (o 21): com ele, a resposta dela nunca é descartada como resposta automática.
+DROP FUNCTION IF EXISTS ml.marcar_so_robo(bigint);
+CREATE OR REPLACE FUNCTION ml.marcar_so_robo(p_contato bigint, p_humano boolean DEFAULT false)
 RETURNS boolean
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
@@ -390,7 +417,7 @@ BEGIN
   -- O robô seguido (DEC-373): a resposta dela à mensagem automática não sai. A resposta automática de ausência ou de
   -- saudação (DEC-424, trava 129) não recebe resposta já na primeira: ela espera a resposta de uma pessoa. Só a dela a esta conversa (sem lote: o
   -- recado e a ordem do Jean ficam), gravada depois da última entrada do contato.
-  IF v_seguidas >= 2 OR ml.entrada_automatica(k.id) IS NOT NULL THEN
+  IF v_seguidas >= 2 OR ml.entrada_automatica(k.id, p_humano) IS NOT NULL THEN
     v_ultima := (SELECT max(e.criada_em) FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada');
     UPDATE ml.mensagens m SET estado = 'descartada', motivo = CASE WHEN v_seguidas >= 2 THEN 'robo_seguido' ELSE 'resposta_automatica' END
     WHERE m.contato_id = k.id AND m.direcao = 'saida' AND NOT m.retorno AND m.lote_id IS NULL
@@ -399,11 +426,12 @@ BEGIN
   RETURN k.so_robo_em IS NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.marcar_so_robo(bigint) IS 'Workflow 21: grava que só um robô respondeu e conta a seguida; na prospecção, para os retornos dela para a pessoa e tira da fila o retorno; da segunda seguida em diante, a resposta dela não sai (DEC-370, DEC-373); a resposta automática de ausência ou de saudação não recebe resposta já na primeira (DEC-424, trava 129).';
-REVOKE ALL ON FUNCTION ml.marcar_so_robo(bigint) FROM PUBLIC;
+COMMENT ON FUNCTION ml.marcar_so_robo(bigint, boolean) IS 'Workflow 21: grava que só um robô respondeu e conta a seguida; na prospecção, para os retornos dela para a pessoa e tira da fila o retorno; da segunda seguida em diante, a resposta dela não sai (DEC-370, DEC-373); a resposta automática de ausência ou de saudação não recebe resposta já na primeira (DEC-424, trava 129).';
+REVOKE ALL ON FUNCTION ml.marcar_so_robo(bigint, boolean) FROM PUBLIC;
 
--- A marca sai, a do sql/170, menos na resposta automática.
-CREATE OR REPLACE FUNCTION ml.desmarcar_so_robo(p_contato bigint)
+-- A marca sai, a do sql/170, menos na resposta automática. O p_humano é o sinal de pessoa da IA nesta resposta (o 21).
+DROP FUNCTION IF EXISTS ml.desmarcar_so_robo(bigint);
+CREATE OR REPLACE FUNCTION ml.desmarcar_so_robo(p_contato bigint, p_humano boolean DEFAULT false)
 RETURNS boolean
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
@@ -413,9 +441,10 @@ BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
   IF NOT FOUND THEN RETURN false; END IF;
   -- A resposta automática (a mensagem de ausência ou de saudação do WhatsApp Business, DEC-424, trava 129) não é uma
-  -- pessoa, mesmo que a IA não tenha visto: conta como robô, a resposta dela não sai e a marca fica.
-  IF ml.entrada_automatica(k.id) IS NOT NULL THEN
-    PERFORM ml.marcar_so_robo(k.id);
+  -- pessoa, mesmo que a IA não tenha visto: conta como robô, a resposta dela não sai e a marca fica. Só com o texto
+  -- pronto, na hora dele e sem sinal de pessoa da IA (ml.entrada_automatica).
+  IF ml.entrada_automatica(k.id, p_humano) IS NOT NULL THEN
+    PERFORM ml.marcar_so_robo(k.id, p_humano);
     RETURN false;
   END IF;
   v_tinha := ml.so_robo_na_pessoa(k.id);
@@ -444,8 +473,8 @@ BEGIN
   RETURN true;
 END
 $fn$;
-COMMENT ON FUNCTION ml.desmarcar_so_robo(bigint) IS 'Workflow 21: uma pessoa respondeu depois do robô; a marca sai da pessoa e do mesmo número, a contagem volta a 0 e os retornos que o robô parou voltam, menos os que o Jean parou (DEC-372, DEC-385); a resposta automática de ausência ou de saudação nunca tira a marca: conta como robô (DEC-424, trava 129).';
-REVOKE ALL ON FUNCTION ml.desmarcar_so_robo(bigint) FROM PUBLIC;
+COMMENT ON FUNCTION ml.desmarcar_so_robo(bigint, boolean) IS 'Workflow 21: uma pessoa respondeu depois do robô; a marca sai da pessoa e do mesmo número, a contagem volta a 0 e os retornos que o robô parou voltam, menos os que o Jean parou (DEC-372, DEC-385); a resposta automática de ausência ou de saudação nunca tira a marca: conta como robô (DEC-424, trava 129).';
+REVOKE ALL ON FUNCTION ml.desmarcar_so_robo(bigint, boolean) FROM PUBLIC;
 
 -- ---------- 4. A data nos avisos ao Jean ----------
 -- A do sql/160: "hoje" ou a data ("em 13/12", com o ano quando é de outro ano), nunca "ontem" nem "há 3 dias": o aviso

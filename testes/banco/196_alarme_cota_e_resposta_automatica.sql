@@ -3,8 +3,10 @@
 --      vez por corte; o corte sem alarme por mais de 5 minutos sai pelo 01; quando a verba volta, as marcas saem.
 --   2. A cota repartida: com duas frentes esperando, as 5 do horário vão por vez (3 e 2), nunca mais de 5; a frente
 --      sozinha usa as 5.
---   3. A resposta automática: a ausência e a saudação do WhatsApp Business são reconhecidas; a pessoa, não; a resposta
---      dela à primeira mensagem automática não sai, e a resposta automática não tira a marca do robô.
+--   3. A resposta automática: a ausência e a saudação do WhatsApp Business são reconhecidas só pelo texto pronto (sem
+--      "?"), na hora dela (até 5 minutos depois de uma mensagem dela, ou a primeira entrada depois da abertura) e sem sinal
+--      de pessoa da IA; as frases de pessoa do revisor do #251 nunca calam a Maria; a resposta dela à primeira mensagem
+--      automática não sai, e a resposta automática não tira a marca do robô.
 --   4. A data nos avisos: "hoje" ou "em DD/MM", nunca "ontem".
 BEGIN;
 -- O relógio do teste: uma quarta-feira às 9h de Brasília (o horário da manhã), para a cota não depender da hora em que o
@@ -13,7 +15,7 @@ CREATE FUNCTION ml.now() RETURNS timestamptz LANGUAGE sql STABLE AS $$ SELECT ti
 DO $t$
 DECLARE
   r jsonb; ev record; n int; f1 bigint; f2 bigint; m1 bigint; m2 bigint; l1 bigint; l2 bigint; k bigint; mt bigint;
-  ids1 bigint[] := '{}'; ids2 bigint[] := '{}'; v_id bigint; i int; ok1 int := 0; ok2 int := 0; s bigint;
+  ids1 bigint[] := '{}'; ids2 bigint[] := '{}'; v_id bigint; i int; ok1 int := 0; ok2 int := 0; s bigint; v_txt text;
 BEGIN
   -- ---------- 1. O alarme do teto ----------
   -- O gasto do mês passa do teto (o diário só cresce; a linha fica só neste teste).
@@ -101,39 +103,82 @@ BEGIN
   ASSERT ml.vez_da_frente(-1), 'sem frente, não era a vez';
 
   -- ---------- 3. A resposta automática ----------
+  -- O texto pronto: os positivos.
   ASSERT ml.resposta_automatica('Olá! No momento não estamos disponíveis. Retornaremos o seu contato assim que possível.') = 'ausencia', 'a ausência padrão';
   ASSERT ml.resposta_automatica('Obrigado pela mensagem! Nosso horário de atendimento é de segunda a sexta, das 8h às 18h.') = 'ausencia', 'o horário de atendimento';
   ASSERT ml.resposta_automatica('Estamos fora do horário de atendimento. Em breve retornaremos.') = 'ausencia', 'fora do horário';
   ASSERT ml.resposta_automatica('Esta é uma mensagem automática.') = 'ausencia', 'a mensagem automática';
-  ASSERT ml.resposta_automatica('Olá, seja bem-vindo à Clínica Exemplo! Como podemos ajudar?') = 'saudacao', 'a saudação';
+  ASSERT ml.resposta_automatica('Olá, seja bem-vindo à Clínica Exemplo! Logo falamos com você.') = 'saudacao', 'a saudação';
   ASSERT ml.resposta_automatica('Olá! Obrigada por entrar em contato com a Clínica Exemplo.') = 'saudacao', 'a saudação com obrigada';
+  -- Os negativos: a pessoa de verdade (o revisor do #251) e a pergunta, que nunca conta (nem a saudação que pergunta).
+  ASSERT ml.resposta_automatica('Isso é mensagem automática?') IS NULL, 'a pergunta "é mensagem automática?" calou a Maria';
+  ASSERT ml.resposta_automatica('É resposta automática ou tem alguém aí?') IS NULL, 'perguntar se é IA calou a Maria';
+  ASSERT ml.resposta_automatica('Obrigado pelo contato! Tenho interesse sim, pode mandar') IS NULL, 'o interesse virou robô';
+  ASSERT ml.resposta_automatica('No momento não podemos, a doutora está atendendo') IS NULL, 'a recepção ocupada virou robô';
+  ASSERT ml.resposta_automatica('Estamos em horário de almoço, já já respondo') IS NULL, 'o almoço virou robô';
+  ASSERT ml.resposta_automatica('Agora estou fora do horário, amanhã te respondo') IS NULL, 'a pessoa fora do horário virou robô';
+  ASSERT ml.resposta_automatica('Olá, seja bem-vindo à Clínica Exemplo! Como podemos ajudar?') IS NULL, 'o texto com pergunta contou';
   ASSERT ml.resposta_automatica('Oi, tudo bem. Como funciona?') IS NULL, 'a pessoa virou robô';
   ASSERT ml.resposta_automatica('Não estou podendo agora, me chama amanhã') IS NULL, 'a pessoa na primeira pessoa virou robô';
   ASSERT ml.resposta_automatica('Quem fala? Não entendi') IS NULL, 'a pergunta de uma pessoa virou robô';
   ASSERT ml.resposta_automatica(NULL) IS NULL AND ml.resposta_automatica('') IS NULL, 'o texto vazio';
 
-  -- A conversa: a abertura saiu, a ausência chegou e a resposta dela (gravada pelo 21) não sai, já na primeira.
+  -- A conversa: a abertura saiu às 8h; a ausência chega 30 segundos depois (a primeira entrada depois da abertura).
   INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, marca, papel_negocio)
   VALUES ('em_andamento', 'Teste', 'clínicas', 'RXSync', false, 'rxsync', 4) RETURNING id INTO mt;
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
   VALUES (mt, 'empresa', 'Clínica Exemplo', '5500000' || '196001', encode(sha256('t196k'::bytea), 'hex'), 'pesquisa', 'teste', 'teste')
   RETURNING id INTO k;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado)
-  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'entrada', 'Olá! No momento não estamos disponíveis. Retornaremos o seu contato assim que possível.', 'recebida');
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado)
-  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'saida', 'Resposta inventada da IA.', 'na_fila') RETURNING id INTO s;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em, criada_em)
+  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'saida', 'Abertura inventada.', 'enviada', ml.now() - interval '60 minutes', ml.now() - interval '61 minutes');
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'entrada', 'Olá! No momento não estamos disponíveis. Retornaremos o seu contato assim que possível.', 'recebida', ml.now() - interval '59 minutes 30 seconds');
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'saida', 'Resposta inventada da IA.', 'na_fila', ml.now() - interval '59 minutes') RETURNING id INTO s;
   ASSERT ml.entrada_automatica(k) = 'ausencia', 'a ausência na conversa';
+  -- Com um sinal de pessoa da IA (perguntou se é IA, interesse, lead, sair), nunca conta.
+  ASSERT ml.entrada_automatica(k, true) IS NULL, 'o sinal de pessoa da IA não valeu';
   -- A IA não viu o robô (o 21 chama a desmarcar): o banco vê, marca e a resposta não sai; a marca fica.
   ASSERT ml.desmarcar_so_robo(k) = false, 'a resposta automática tirou a marca';
   ASSERT (SELECT so_robo_em IS NOT NULL FROM ml.contatos WHERE id = k), 'a resposta automática não marcou o robô';
   ASSERT (SELECT estado = 'descartada' AND motivo = 'resposta_automatica' FROM ml.mensagens WHERE id = s), 'a resposta à ausência saiu';
   -- Uma pessoa responde depois: a marca sai e a conversa segue (DEC-372).
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado)
-  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'entrada', 'Oi, aqui é da recepção. Pode falar.', 'recebida');
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado)
-  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'saida', 'Outra resposta inventada.', 'na_fila') RETURNING id INTO s;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'entrada', 'Oi, aqui é da recepção. Pode falar.', 'recebida', ml.now() - interval '40 minutes');
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'saida', 'Outra resposta inventada.', 'na_fila', ml.now() - interval '39 minutes') RETURNING id INTO s;
   ASSERT ml.desmarcar_so_robo(k), 'a pessoa não tirou a marca';
   ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = s), 'a resposta à pessoa não ficou na fila';
+  -- A conversa já andou: a resposta dela saiu às 8h30. O texto de ausência 20 minutos depois não é a primeira entrada nem
+  -- chega na hora: é uma pessoa, e conta como pessoa.
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = ml.now() - interval '30 minutes' WHERE id = s;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'entrada', 'Estamos fora do horário de atendimento. Em breve retornaremos.', 'recebida', ml.now() - interval '10 minutes');
+  ASSERT ml.entrada_automatica(k) IS NULL, 'o texto fora da hora contou como automático';
+  -- O mesmo texto 1 minuto depois da mensagem dela: aí sim, automático.
+  UPDATE ml.mensagens SET criada_em = ml.now() - interval '29 minutes' WHERE contato_id = k AND direcao = 'entrada'
+    AND texto LIKE 'Estamos fora do horário%';
+  ASSERT ml.entrada_automatica(k) = 'ausencia', 'a ausência na hora não contou';
+  -- As frases de pessoa (o revisor do #251), na hora mais arriscada (1 minuto depois da mensagem dela): nada se cala.
+  FOREACH v_txt IN ARRAY ARRAY['Isso é mensagem automática?', 'É resposta automática ou tem alguém aí?',
+      'Obrigado pelo contato! Tenho interesse sim, pode mandar', 'No momento não podemos, a doutora está atendendo',
+      'Estamos em horário de almoço, já já respondo', 'Agora estou fora do horário, amanhã te respondo'] LOOP
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+    VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'entrada', v_txt, 'recebida', ml.now() - interval '29 minutes');
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+    VALUES (k, encode(sha256('t196k'::bytea), 'hex'), 'saida', 'Resposta inventada.', 'na_fila', ml.now() - interval '28 minutes') RETURNING id INTO s;
+    ASSERT ml.entrada_automatica(k) IS NULL, 'a frase de pessoa contou como automática: ' || v_txt;
+    PERFORM ml.desmarcar_so_robo(k);
+    ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = s), 'a resposta à pessoa foi descartada: ' || v_txt;
+    ASSERT (SELECT so_robo_em IS NULL FROM ml.contatos WHERE id = k), 'a pessoa ficou marcada como robô: ' || v_txt;
+  END LOOP;
+  -- Quem escreve primeiro (nenhuma mensagem dela antes) nunca é resposta automática.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (mt, 'empresa', 'Clínica Exemplo 2', '5500000' || '196002', encode(sha256('t196k2'::bytea), 'hex'), 'pesquisa', 'teste', 'teste')
+  RETURNING id INTO k;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k, encode(sha256('t196k2'::bytea), 'hex'), 'entrada', 'Esta é uma mensagem automática.', 'recebida', ml.now() - interval '5 minutes');
+  ASSERT ml.entrada_automatica(k) IS NULL, 'quem escreveu primeiro contou como automático';
 
   -- ---------- 4. A data nos avisos ----------
   ASSERT ml.quando_foi(timestamptz '2026-12-16 08:00-03', timestamptz '2026-12-16 18:00-03') = 'hoje', 'hoje';
