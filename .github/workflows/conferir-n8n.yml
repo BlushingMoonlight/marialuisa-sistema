@@ -113,6 +113,8 @@ jobs:
         run: node testes/n8n/antes_de_ligar.mjs
       - name: O aviso de que o contato respondeu (DEC-353)
         run: node testes/n8n/resposta_do_contato.mjs
+      - name: O lembrete das escaladas que esperam o Jean e o "›" dos caminhos (DEC-426, DEC-428)
+        run: node testes/n8n/escaladas_esperando.mjs
       - name: Testar os sub-workflows ligados e a chamada à agenda
         run: node testes/n8n/chamados.mjs
       - name: Testar o aviso com o banco fora, o envio e o LID

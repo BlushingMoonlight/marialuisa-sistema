@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (400)
+## Decisões (403)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-428 | O "›" dos caminhos sai como "›" em todo envio dela | sql/197; workflow 17, 30 |
+| DEC-427 | Encerrar a missão fecha as escaladas dela | sql/197; trava 130 |
+| DEC-426 | A escalada sem resposta do Jean volta a ele num lembrete por dia | sql/197; trava 130; workflow 93, 30 |
 | DEC-425 | Nos avisos ao Jean, a data e o título abreviado com ponto | sql/196; workflow 30, 22 |
 | DEC-424 | A resposta automática de ausência e de saudação não recebe resposta como pessoa | sql/196; trava 129; workflow 21 |
 | DEC-423 | A cota de abordagens repartida entre as frentes | sql/196; trava 126 |
@@ -300,7 +303,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-122 | As mensagens seguidas viram uma só (mudou em parte: DEC-173) | — |
 | DEC-121 | O "pode" com o final dos números, o nome de fora como texto de terceiro, e a Fase 2 fechada | — |
 | DEC-120 | O n8n mais robusto: o contato só com LID, o aviso com o banco fora, o envio sem duplicata e os modelos | — |
-| DEC-119 | O Toada na lista fechada, mais emojis e mais sinais (mudou em parte: DEC-403) | — |
+| DEC-119 | O Toada na lista fechada, mais emojis e mais sinais (mudou em parte: DEC-403, DEC-428) | — |
 | DEC-118 | A saída, o fechar e o "é IA" mais certos | — |
 | DEC-117 | A chave do Claude entra na segunda, 07/12/2026, às 16h30 | — |
 | DEC-116 | O código aberto sai dos objetivos | — |
@@ -321,7 +324,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-101 | Um número para tudo, e o ritmo da prospecção é o do Jean | trava 30 |
 | DEC-100 | A busca de empresas é pela SerpAPI | — |
 | DEC-099 | A mesma ordem não roda duas vezes, e o acerto da missão 1 | — |
-| DEC-098 | Ela fala com o Jean como uma pessoa, e sem dois-pontos nem travessão (mudou em parte: DEC-121) | — |
+| DEC-098 | Ela fala com o Jean como uma pessoa, e sem dois-pontos nem travessão (mudou em parte: DEC-121, DEC-428) | — |
 | DEC-097 | O que o Jean manda é cumprido na hora, e o "pode" não tem código (mudou em parte: DEC-124, DEC-147) | trava 29 |
 | DEC-096 | O texto cru das instruções do Projeto, para colar | — |
 | DEC-095 | Ler pelo WhatsApp do Jean: como estão as missões e o que um contato respondeu | — |
@@ -410,7 +413,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (129)
+## Travas (130)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -543,3 +546,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 127 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê, e a resposta do Jean sai com as palavras dele: a mensagem que ficou sem resposta vira um aviso ao (…) | banco |
 | 128 | O alarme do teto de verba nunca se perde: o corte da IA pelo teto do dia ou do mês sempre vira o alarme por e-mail ao Jean, uma vez por corte, venha o corte de (…) | banco, n8n |
 | 129 | A resposta automática não é uma pessoa, e a pessoa nunca é calada como robô: a mensagem de ausência ou de saudação do WhatsApp Business não recebe resposta (…) | banco, n8n |
+| 130 | A escalada que espera o Jean nunca some do radar dele, e a de missão encerrada não fica aberta: a escalada que espera desde um dia anterior volta ao WhatsApp (…) | banco, n8n |
