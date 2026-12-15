@@ -4,7 +4,8 @@
 --      frente presa solta no meio do horário cheio e quando a conta é pedida sem passar pela fila (a conferência depois da
 --      trava); no horário seguinte, com as duas podendo, a vez volta a ser repartida.
 --   2. A escalada fechada: o "libera a escalada N" numa escalada que a missão encerrada fechou volta com o motivo
---      "fechada", a data, a hora, o porquê gravado e o contato ainda pausado, sem ordem pendente; a liberada continua "ja_liberada".
+--      "fechada", a data, a hora, o porquê gravado e o contato fora da pausa (DEC-432, sql/200), sem ordem pendente; a
+--      liberada continua "ja_liberada".
 BEGIN;
 -- O relógio do teste, que anda: as funções do ml leem a ml.now() antes da pg_catalog.now().
 DO $$ BEGIN PERFORM set_config('t198.agora', '2026-12-16 09:00-03', true); END $$;   -- uma quarta-feira, de manhã
@@ -129,8 +130,8 @@ BEGIN
   ASSERT r->>'motivo' = 'fechada', 'a fechada não voltou como fechada: ' || r::text;
   ASSERT r->>'fechada_por' = 'missao_encerrada' AND r->>'quando' = 'hoje' AND r->>'hora' = '14h30'
          AND (r->>'escalada_id')::bigint = e1, 'a fechada sem quando ou por quê: ' || r::text;
-  -- A escalada que esperava deixa o contato pausado (a fechada não tira a pausa): o 17 não promete resposta.
-  ASSERT (r->>'pausado')::boolean, 'a fechada não disse que o contato continua pausado: ' || r::text;
+  -- Desde a DEC-432 (sql/200), a missão encerrada tira a pausa ao fechar: o 17 diz que ela responde uma vez.
+  ASSERT NOT (r->>'pausado')::boolean, 'a fechada disse que o contato continua pausado: ' || r::text;
   ASSERT (SELECT count(*) FROM ml.ordens_pendentes) = n, 'a fechada criou uma ordem pendente';
   -- No dia seguinte, a data.
   PERFORM set_config('t198.agora', '2026-12-17 10:00-03', true);

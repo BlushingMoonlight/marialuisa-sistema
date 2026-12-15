@@ -1,6 +1,7 @@
 -- Dados inventados. Teste: o sql/199 (DEC-431; travas 126 e 131).
 --   1. A escalada fechada pelo Projeto: o "liberar contato" (o 73) numa escalada que a missão encerrada fechou volta com
---      o motivo "fechada", quando, por quê e o contato ainda pausado, como o 17, e não muda a escalada nem a pausa.
+--      o motivo "fechada", quando, por quê e se o contato está pausado (desde a DEC-432, fora da pausa), como o 17, e não
+--      muda a escalada nem a pausa.
 --   2. As duas esperas curtas: a mensagem da outra frente que espera o ritmo da prospecção e a que a fila não leu numa
 --      rodada anterior do horário não seguram a vez; a que parou só na cota (também com a marca de outra depois, ou
 --      recusada na reserva) e a que está saindo seguram, como antes, e na mesma rodada a que ainda não foi lida também. A ml.ritmo_segura continua com a mesma conta.
@@ -111,11 +112,11 @@ BEGIN
   r := ml.liberar_contato(e1, 'Diga que eu ligo amanhã.');
   ASSERT NOT (r->>'ok')::boolean AND r->>'motivo' = 'fechada', 'o 73 não devolveu fechada: ' || r::text;
   ASSERT r->>'fechada_por' = 'missao_encerrada' AND r->>'quando' = 'hoje' AND r->>'hora' = '14h30'
-         AND (r->>'escalada_id')::bigint = e1 AND (r->>'pausado')::boolean, 'o 73 sem quando, por quê ou a pausa: ' || r::text;
+         AND (r->>'escalada_id')::bigint = e1 AND NOT (r->>'pausado')::boolean, 'o 73 sem quando, por quê ou a pausa: ' || r::text;
   -- A mesma conta do 17.
   ASSERT (r - 'ok' - 'motivo') = (ml.pedir_liberar_contato(e1, '') - 'ok' - 'motivo'), 'o 73 e o 17 contam diferente';
   ASSERT (SELECT estado = 'fechada' FROM ml.escaladas WHERE id = e1), 'o "liberar" mudou a escalada fechada';
-  ASSERT (SELECT pausado_em IS NOT NULL FROM ml.contatos WHERE id = kk), 'o "liberar" tirou a pausa';
+  ASSERT (SELECT pausado_em IS NULL FROM ml.contatos WHERE id = kk), 'o "liberar" pausou de novo';
 
   -- ---------- 3. O gasto da IA no painel de TV ----------
   -- A IA da Maria (fora da empresa) aparece no gasto (antes, só a da empresa contava, e sem ela ficava R$ 0).

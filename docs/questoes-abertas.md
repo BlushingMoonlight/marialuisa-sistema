@@ -11,22 +11,37 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-159**.
+Próximo número livre: **Q-161**.
 
 ## Em aberto
 
-### Q-158 — A missão encerrada tira a pausa do contato da escalada que ela fecha?
+### Q-159 — A retomada do cadastro parado no meio sai 2 horas ou 24 horas depois?
 
-De: [`docs/fluxo/empresa.md`](fluxo/empresa.md), seção 6.1; DEC-427, DEC-430.
+De: a regra do "não incomodar" do Jean de 08/12/2026 (conferida no PR da DEC-432); DEC-351.
 
-Encerrar a missão fecha a escalada que esperava o Jean (DEC-427), mas o contato continua pausado: só a liberação tira a
-pausa (DEC-241). Assim, se a pessoa voltar a escrever depois do fim da missão, a Maria não responde, nem a resposta de
-uma vez da DEC-178, e o "libera a escalada N" já não serve (a escalada está fechada). Hoje o 17 diz isso ao Jean
-(DEC-430). Tirar a pausa junto mudaria uma proteção (a pausa da LGPD, da resposta hostil e do risco de bloqueio).
+A regra de 08/12 diz: cadastro no site sem mensagem na hora, só uma 24 horas depois se não terminou, e nada mais sem
+resposta. O código segue a DEC-351, decisão do Jean de 10/12, que pôs a espera em 2 horas ("no dia seguinte a pessoa
+pode já ter fechado com outro"). O resto já vale: nada na hora, uma mensagem só e nada mais sem resposta. Como a DEC-351
+é mais nova, o PR não mudou a espera.
 
-**Sugestão:** manter a pausa nas escaladas de LGPD, hostil e risco de bloqueio (a pessoa não deve receber nada sem o
-Jean) e tirar nas outras (a pergunta, o preço, o desconto, o interessado), para que quem voltar receba a resposta de
-uma vez da DEC-178 e o Jean seja avisado do que for novo.
+**Sugestão:** manter as 2 horas da DEC-351 (a decisão mais nova). Se o Jean quiser 24 horas, é um `sql/` novo com a
+`ml.abrir_retomada` esperando 24 horas no `ficha.iniciada`, o texto do aviso do 30 ("chamo 2 horas depois") e a trava
+109.
+
+### Q-160 — Na prospecção, o retorno ao lead sai depois de a missão ser encerrada?
+
+De: a regra do "não incomodar" do Jean de 08/12/2026 e a decisão de 15/12/2026 ("a missão encerrada só responde");
+DEC-178, DEC-184, DEC-228, DEC-364.
+
+A missão encerrada só responde, e a DEC-364 diz que isso já valia. Mas, pela DEC-184 e pela DEC-228, quem tem a
+relação aberta no CRM (o lead que se interessou) continua acompanhado depois do fim da missão, e o retorno dele (um só,
+DEC-364) ainda sai com a missão encerrada (`ml.retornos_a_fazer` e `ml.retorno_vale`). É ela puxando conversa depois do
+fim. Também o "se em 3 dias úteis ela não falar nada, eu pergunto se viu" da proposta que o Jean anota no CRM é um
+retorno.
+
+**Sugestão:** manter o retorno do lead com a relação aberta (é o acompanhamento do CRM que o Jean pediu na DEC-184, não
+a missão) e tirar só o do contato sem relação aberta, que já não tem retorno hoje. Se o Jean quiser que nada saia depois
+do fim, é um `sql/` novo com a missão encerrada fora da `ml.retornos_a_fazer` e da `ml.retorno_vale`.
 
 ### Q-150 — O texto do lembrete de indicação no check-in do 30º dia
 
@@ -200,6 +215,7 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-155 → DEC-409 (os limites da consulta livre: 5 segundos, 200 linhas, 64 KB, 30 por hora)
 - Q-156 → DEC-410 (na consulta ambígua, pergunta só quando falta a marca ou o período)
 - Q-157 → DEC-411 (no Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege)
+- Q-158 → DEC-432 (a missão encerrada que fecha a escalada tira a pausa do contato)
 
 ## Fontes
 

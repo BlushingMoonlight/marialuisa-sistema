@@ -319,7 +319,7 @@ flowchart TD
   E --> F[um lembrete só por dia, com todas as que esperam desde um dia anterior]
   F --> C
   A --> G{a missão do contato é encerrada?}
-  G -- sim, por qualquer caminho --> H[(a escalada fecha: estado fechada, fechada_por missao_encerrada)]
+  G -- sim, por qualquer caminho --> H[(a escalada fecha: estado fechada, fechada_por missao_encerrada; o contato sai da pausa)]
   H --> I[nada mais lembra]
 ```
 
@@ -332,19 +332,19 @@ flowchart TD
 - **A missão encerrada (DEC-427):** encerrar a missão (fora a permanente, que reabre com o lead novo, DEC-365, e
   guarda a escalada para o Jean liberar), por qualquer caminho (o comando, o esquecer, o fim do lote, a
   API), fecha as escaladas dos contatos dela que esperam o Jean ou que foram liberadas e ainda não foram usadas: o
-  estado vira "fechada", com o motivo `missao_encerrada` e a hora. A escalada fechada não lembra, não conta no "Esperam
-  você" do painel e não aparece na "Ler estado".
+  estado vira "fechada", com o motivo `missao_encerrada` e a hora, e o contato sai da pausa, porque a missão encerrada
+  só responde (DEC-432). A escalada fechada não lembra, não conta no "Esperam você" do painel e não aparece na "Ler
+  estado".
 - **O "libera" da escalada fechada (DEC-430):** o 17 responde que ela foi fechada, quando (a data e a hora) e por quê
-  (o motivo gravado), que não libera mais, e o que acontece com a pessoa: o contato da escalada que esperava continua
-  pausado (a fechada não tira a pausa) e, se escrever, a Maria não responde; sem a pausa, ela responde uma vez e avisa
-  o que for novo (DEC-178). Para falar com a pessoa: o recado pelo Projeto, que só sai se o contato tiver outra
-  conversa aberta na mesma marca, ou uma missão nova. Nunca "já foi liberada". A pausa ao fechar fica para o Jean
-  (Q-158).
+  (o motivo gravado), que não libera mais, e o que acontece com a pessoa: sem a pausa (a missão encerrada a tira ao
+  fechar, DEC-432), ela responde uma vez e avisa o que for novo (DEC-178); só se outra escalada pausou o contato depois,
+  ela não responde. Para falar com a pessoa: o recado pelo Projeto, que só sai se o contato tiver outra conversa aberta
+  na mesma marca, ou uma missão nova. Nunca "já foi liberada".
 
 | Passo | Lê | Grava |
 | --- | --- | --- |
 | O 93, a cada minuto (`ml.escaladas_para_lembrar`) | `escaladas` (esperando, de outro dia), `contatos` (a marca; o esquecido e o apagado ficam fora) | `escaladas.lembrada_em`; o aviso "escaladas_esperando" ao 30, sem o texto |
-| A missão encerrada (o gatilho `ml.fechar_escaladas_da_missao`) | `missoes` (o estado), `contatos` (a missão) | `escaladas.estado`, `fechada_em` e `fechada_por` |
+| A missão encerrada (o gatilho `ml.fechar_escaladas_da_missao`) | `missoes` (o estado), `contatos` (a missão) | `escaladas.estado`, `fechada_em` e `fechada_por`; `contatos.pausado_em` e `pausa` (DEC-432) |
 
 ## 7. O freio por dano (DEC-211)
 

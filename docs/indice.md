@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (406)
+## Decisões (407)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-432 | A missão encerrada que fecha a escalada tira a pausa do contato (a Q-158) | sql/200; trava 130; workflow 17, 30 |
 | DEC-431 | As pendências do #253 e o gasto da IA no painel de TV | sql/199; trava 131; workflow 17, 73 |
 | DEC-430 | O "libera a escalada N" numa escalada fechada diz que ela foi fechada | sql/198; workflow 17 |
 | DEC-429 | A frente da vez que não consegue mandar perde a vez no horário | sql/198; trava 131 |

@@ -4,8 +4,37 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-432**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-433**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-432 — A missão encerrada que fecha a escalada tira a pausa do contato (a Q-158)
+
+15/12/2026. Decisões do Jean de 15/12/2026, 13h58, passadas pelo orquestrador. **Responde a Q-158; completa a DEC-427
+e muda a resposta da DEC-430** (o contato da escalada fechada não fica mais pausado). `sql/200`; trava 130; workflows
+17 e 30.
+
+- **A pausa sai junto:** a missão encerrada só responde (ela não puxa conversa, mas responde quem escreve). Então,
+  quando ela fecha a escalada (DEC-427), o contato sai da pausa que a escalada ou a Supervisora pôs
+  (`contatos.pausado_em` e `pausa`), em todo tipo de escalada, como o Jean decidiu (a sugestão de manter a pausa na
+  LGPD, na hostil e no risco de bloqueio não foi a escolhida). Quem voltar a escrever recebe a resposta de uma vez da
+  DEC-178, e o Jean é avisado do que for novo. Não mudam: a conversa segurada pelo Projeto (`segurada_em`, só o
+  "retomar" solta), a saída, o bloqueio e a lista dos que ela não responde; e a missão permanente, que não fecha a
+  escalada (DEC-365).
+- **O "libera a escalada N" numa escalada fechada (DEC-430):** como o contato não fica mais pausado, o 17 e o 73 dizem
+  que ela foi fechada, quando e por quê, que não libera mais, e que, se a pessoa voltar a escrever, ela responde uma vez
+  e avisa o que for novo. O texto de "continua pausado" fica só para o contato que outra escalada pausou depois; e, se a
+  conversa estiver segurada pelo Projeto, dizem que ela continua segurada e que ela não responde.
+- **A limpeza das escaladas antigas (o ok do Jean ao SQL do #252):** o `sql/200` fecha as escaladas que esperam o Jean
+  ou foram liberadas e não usadas, abertas antes do fim de uma missão (não permanente) já encerrada, com o motivo
+  `missao_encerrada` e a hora, e tira a pausa desses contatos (também a dos que o gatilho do `sql/197` fechou antes desta
+  regra). A que nasceu depois do fim (quem voltou a escrever e pediu os dados, por exemplo) o gatilho nunca fecharia, e
+  fica esperando o Jean. Não apaga nada. O número de linhas sai no registro da aplicação, sem dado de contato.
+- **Nos avisos da vez do site (o 30):** desde a DEC-364 a vez escreve no máximo 2 vezes (a resposta e uma retomada), mas
+  o aviso só dizia "e retomo" com 3; com 2, dizia "uma vez". Agora, com 2, diz "e retomo uma vez, se a pessoa não
+  responder". E saiu do 30 a última fórmula de sistema que sobrava no código ("(nome do contato, texto de terceiro)",
+  que já não aparecia em nenhum aviso; DEC-375).
+- **Teste:** `testes/banco/200_escalada_fechada_tira_a_pausa` (e os 198 e 199 com o contato fora da pausa) e
+  `testes/n8n/antes_de_ligar.mjs`.
 
 ## DEC-431 — As pendências do #253 e o gasto da IA no painel de TV
 
