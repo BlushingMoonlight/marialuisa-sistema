@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (393)
+## Decisões (396)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-421 | A resposta do Jean à pergunta e à resposta retida sai com as palavras dele | sql/195; trava 127 |
+| DEC-420 | O aviso de que o contato respondeu diz a verdade quando ela não vai responder | sql/195; trava 127; workflow 30 |
+| DEC-419 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê | sql/195; trava 127; workflow 93, 30 |
 | DEC-418 | A empresa de agentes trabalha sozinha: sem o teste de legítimo interesse, 15 abordagens por dia e a abertura de cada nicho | sql/194; trava 60, 126 |
 | DEC-417 | O aviso da "Proteger" sem perda, sem enxurrada e com o limite contado | sql/193; trava 76, 116 |
 | DEC-416 | A "Proteger" do Projeto avisa o Jean pelo WhatsApp a cada uso, também na recusa | sql/192; trava 76, 116 |
@@ -154,7 +157,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) | sql/079; workflow 17, 21, 24, 30, 31 |
 | DEC-261 | A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano) (mudou em parte: DEC-300, DEC-307) | sql/078; trava 12, 17, 78; workflow 04, 07, 17, 20, 22, 25, 30, 82 |
 | DEC-260 | A retomada, a pessoa única por marca, a missão permanente e a reunião por marca, desligadas (o passo 6 do plano) (mudou em parte: DEC-263) | sql/077; trava 87; workflow 21, 30, 55, 61 |
-| DEC-259 | Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano) (mudou em parte: DEC-309) | sql/076; trava 87; workflow 21, 30, 17 |
+| DEC-259 | Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano) (mudou em parte: DEC-309, DEC-421) | sql/076; trava 87; workflow 21, 30, 17 |
 | DEC-258 | O conhecimento de cada marca entra nas conversas, desligado (o passo 4 do plano) | sql/075; workflow 21, 06, 24, 30 |
 | DEC-257 | A Pesquisadora lê só a primeira página do site e só os fatos da empresa | trava 23, 68 |
 | DEC-256 | A API dos negócios entrou, desligada (o passo 3 do plano) | sql/074; workflow 90, 93, 81 |
@@ -403,7 +406,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (126)
+## Travas (127)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -533,3 +536,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e (…) | n8n, Projeto |
 | 125 | A falha de um workflow só se resolve com 3 sucessos seguidos do caminho dela depois da última vez que ela se repetiu, nunca pelo silêncio: o "voltou a (…) | banco, n8n, Git |
 | 126 | A empresa sozinha: no máximo 15 abordagens novas por dia, 5 por horário, só nos dias úteis, contadas pelo banco antes de cada primeira mensagem, sem passar o (…) | banco |
+| 127 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê, e a resposta do Jean sai com as palavras dele: a mensagem que ficou sem resposta vira um aviso ao (…) | banco |

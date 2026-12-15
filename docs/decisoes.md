@@ -4,8 +4,63 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-419**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-422**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-421 — A resposta do Jean à pergunta e à resposta retida sai com as palavras dele
+
+14/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Muda em parte a DEC-259** (a resposta do Jean ia à
+Maria, que a reescrevia). `sql/195`; trava 127.
+
+- **O defeito:** no "libera a escalada N, e a resposta", a Maria reescrevia a resposta do Jean e acrescentava fatos que
+  tirou da conversa (uma data); a conferência de saída (trava 80) segurava a versão dela, a conversa voltava ao Jean
+  como resposta retida, e de novo, em volta. O recado, que sai com as palavras do Jean, funcionava.
+- **Agora:** na pergunta e na resposta retida, com a resposta escrita, fora das missões da empresa e fora do chat do
+  suporte, a `ml.liberar_contato` põe a resposta do Jean na fila do contato como ele escreveu (até 3 balões, pela linha
+  em branco, como toda resposta), sem a IA, e o 73 não chama o 21. Nenhum fato é acrescentado, e a conferência das
+  respostas dela na fila (`ml.desmentidos_na_fila`, trava 103) não segura o que o Jean escreveu
+  (`mensagens.palavras_do_jean`). Como no recado, o 22 tira só os sinais de sempre (dois-pontos, travessão) e passa a
+  `ml.conferir_saida` (emoji, se dizer humana, fechar ou pagar, CPF e CNPJ, dado do Jean) e a conferência de venda (o
+  nome do Jean para fora, `cita_o_jean`, trava 101); o "pra todos" continua igual. A conta de quando a resposta sai
+  literal é uma só (`ml.resposta_do_jean_literal`), para a liberação e para o aviso que diz como destravar.
+- **O que fica como estava:** o "libera a escalada N" sem resposta (ela responde à última mensagem da pessoa, sem a
+  Supervisora), as escaladas da empresa (a orientação vai à Maria) e o chat do suporte (DEC-400, ela responde como quem
+  sabe).
+
+## DEC-420 — O aviso de que o contato respondeu diz a verdade quando ela não vai responder
+
+14/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Completa a DEC-353.** `sql/195`, workflow 30; trava
+127.
+
+- **O defeito:** com a conversa parada por uma escalada, o aviso dizia "Eu sigo a conversa pelo roteiro e pelo
+  conhecimento, sem esperar você", e ela não respondia nada.
+- **Agora:** a `ml.respostas_para_avisar` manda junto o porquê de ela não responder (`ml.por_que_nao_responde`): o
+  contato pausado por uma escalada (com o número dela), a conversa segurada pelo Projeto ou a missão pausada. O 30 diz
+  que ela não responde, o porquê e o que o Jean manda para destravar: "libera a escalada N, e a resposta, que sai como
+  você escrever" na pergunta e na resposta retida que saem literais (DEC-421), e "libera a escalada N, e o que eu faço"
+  nas que passam pela IA (a empresa, o suporte, as outras escaladas); pedir no Projeto para retomar a conversa; retomar
+  a missão. Sem o porquê, o texto de antes.
+
+## DEC-419 — Quem escreve recebe resposta, ou o Jean sabe na hora por quê
+
+14/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Completa a DEC-069, a DEC-145 e a DEC-353.**
+`sql/195`, workflows 93 e 30; trava 127.
+
+- **O defeito:** mensagens prontas de quem queria começar ficaram "sem resposta da IA", e o Jean só soube ao abrir a
+  conversa. A mensagem fica assim quando a IA falha (o 06 deu erro ou devolveu fora do esquema) e quando chega com a
+  missão pausada (fica guardada para a volta, DEC-145); a do contato pausado ou da conversa segurada fica sem resposta.
+  Em nenhum dos casos o Jean era avisado daquela pessoa.
+- **Agora:** a `ml.respostas_para_avisar` (o 93, a cada minuto) leva também a mensagem que ficou sem resposta, e o 30
+  avisa "Uma mensagem ficou sem resposta" com o porquê e o que destrava: a IA que deu erro (ela tenta de novo de hora
+  em hora, até 3 vezes, e o Jean pode mandar o recado já), a missão pausada, o contato pausado por uma escalada e a
+  conversa segurada. Uma vez por contato a cada hora (`contatos.sem_resposta_avisada_em`), sem o texto da pessoa.
+- **Fica de fora:** os contatos das missões da empresa de agentes (a empresa tem os alarmes dela: a Supervisora, os
+  freios e o relatório), a IA parada e o teto de verba (já avisam o Jean uma vez, e o 05 responde quando voltam), o
+  áudio ainda na transcrição, a mensagem que a resposta fixa atendeu, a que já tem resposta, a que abriu a escalada que
+  espera ou veio antes dela (o aviso da escalada já saiu), quem saiu, o grupo, a lista do não e os bloqueados. A mesma
+  mensagem não vira dois avisos.
+- **Sem o banco nesta sessão:** a causa da conversa de 14/12 foi achada pelo código, não pela conversa; os casos acima
+  cobrem as duas causas possíveis (a IA que falhou e a missão pausada).
 
 ## DEC-418 — A empresa de agentes trabalha sozinha: sem o teste de legítimo interesse, 15 abordagens por dia e a abertura de cada nicho
 
@@ -3257,6 +3312,9 @@ reunião. **Substituída em parte pela DEC-263:** a missão permanente nasce com
 - A missão permanente nasce no primeiro evento, e não no SQL, para nada mudar com a retomada desligada.
 
 ## DEC-259 — Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano)
+
+**Mudou em parte pela DEC-421:** a resposta do Jean à pergunta e à resposta retida sai com as palavras dele, sem
+passar pela Maria (fora da empresa e do suporte).
 
 05/12/2026. O passo 5 da seção 10 do [plano](planos/maria-funcionaria.md), no `sql/076` e nos workflows 21, 30 e 17.
 Tudo depende do touch point novo `geral.avisos_de_negocio`, construído e desligado (trava 87): desligado, os avisos, as

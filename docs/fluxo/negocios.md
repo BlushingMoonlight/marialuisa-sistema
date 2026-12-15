@@ -523,7 +523,8 @@ Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta p
 "pergunta", sem pausar o contato (com o conhecimento ligado, a pessoa já ouviu que ela vai confirmar). O aviso leva a empresa, o primeiro nome e o
 final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
 diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
-saiu e vai à Maria como orientação, uma vez, para a última mensagem da pessoa, com as conferências de sempre. O "pra
+saiu e vai à fila do contato como ele escreveu, sem a IA nem a conferência das respostas dela (DEC-421, trava 127; antes
+ia à Maria como orientação, que a reescrevia e acrescentava fatos); a `ml.conferir_saida` do 22 vale, como no recado. O "pra
 todos" (com a vírgula depois) fica em `ml.respostas_oficiais`, esperando o PR automático (que, com o "desfaz a última",
 espera o token); número, preço, desconto e exceção ficam recusados. A escalada que pausa (a LGPD, a Supervisora) tira
 a pergunta que espera. O esquecer leva a frase da pessoa, e a limpeza tira os textos em 6 meses.
@@ -554,8 +555,22 @@ A espera curta é texto fixo e passa na revisora de código como qualquer mensag
 negócio, a escalada "retida" guarda a frase da pessoa, o texto que ia sair e as regras que falharam, e o aviso mostra os
 três. No lugar da resposta sai a espera curta da lista fixa (formal na AVX), uma vez por dia por contato, sem reservar
 horário nem mandar material; no retorno e no lembrete, e no pedido para sair, fica o aviso de antes. O Jean
-responde como na pergunta ("libera a escalada N, e o que dizer"); para deixar, não responde. O texto dele vai à Maria
-como orientação e passa pelas conferências, em vez de sair copiado.
+responde como na pergunta ("libera a escalada N, e o que dizer"); para deixar, não responde. O texto dele sai como ele
+escreveu (DEC-421, trava 127), sem a IA: a conferência de datas (trava 80) não segura o que o Jean mandou. Na empresa e
+no chat do suporte, a resposta dele continua indo à Maria. Como no recado, o 22 tira os sinais de sempre (dois-pontos,
+travessão) e passa a conferência de saída e a de venda (o nome do Jean para fora, trava 101).
+
+**Quem escreve e fica sem resposta (DEC-419, DEC-420, trava 127):** a mensagem "sem resposta da IA" (a IA que falhou,
+a missão pausada) e a do contato pausado ou da conversa segurada viram, em até um minuto, o aviso "Uma mensagem ficou
+sem resposta", pelo 93 e pelo 30, com o porquê e o que o Jean manda para destravar ("e a resposta" quando ela sai
+literal, "e o que eu faço" quando vai à IA), uma vez por contato a cada hora, fora da empresa de agentes (que tem os
+alarmes dela) e sem repetir o aviso da escalada. O
+aviso "Um contato respondeu" diz que ela não responde, e por quê, quando a conversa está parada.
+
+| Passo | Lê | Grava |
+| --- | --- | --- |
+| O 93, a cada minuto | `mensagens` (sem resposta), `contatos` (pausado, segurado), `missoes` (pausada), `escaladas` (esperando) | `contatos.resposta_avisada_em` e `sem_resposta_avisada_em`; o aviso ao 30, sem o texto |
+| "libera a escalada N, e a resposta" (o 73) | `escaladas`, `contatos`, `missoes` (da empresa?) | a resposta na fila com `palavras_do_jean`; a escalada usada |
 
 ### 3.6 A retomada de quem parou no meio
 
