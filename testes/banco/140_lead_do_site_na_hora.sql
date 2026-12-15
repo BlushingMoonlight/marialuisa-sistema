@@ -1,7 +1,7 @@
 -- Teste: o lead dos sites na hora (sql/140, DEC-350 a DEC-352, trava 109). Um lead inventado do chat do site vira
 -- contato com o número e lead quente no CRM; a conversa abre já, e o Jean recebe um aviso só (o lead novo, sem o aviso
--- do começo da vez); o pedido de demonstração abre na hora, sem aviso do começo; o cadastro parado abre a vez 2 horas
--- depois, uma vez só, e para quando a ficha é concluída; o lead sem reunião marcada não vira pergunta ao Jean. Dados
+-- do começo da vez); o pedido de demonstração abre na hora, sem aviso do começo; o cadastro parado abre a vez meia hora
+-- depois, escreve 2 vezes (a 2ª, 24 horas depois, no teste 201; DEC-433) e para quando a ficha é concluída; o lead sem reunião marcada não vira pergunta ao Jean. Dados
 -- inventados.
 BEGIN;
 DO $t$
@@ -72,7 +72,7 @@ BEGIN
   END LOOP;
   ASSERT n = 1, 'a vez da demonstração não saiu na hora';
 
-  -- 4. O cadastro que parou no meio: a vez espera 2 horas e escreve uma vez só; o aviso do lead leva a vez, e o
+  -- 4. O cadastro que parou no meio: a vez espera meia hora e escreve 2 vezes (DEC-433); o aviso do lead leva a vez, e o
   -- começo dela não avisa de novo.
   ev := jsonb_build_object('versao', 1, 'evento_id', '7a7e1c2a-9d1f-4c55-8c1e-000000140003', 'tipo', 'ficha.iniciada',
           'ocorrido_em', agora, 'ref_externa', 'CLI-140', 'pessoa', jsonb_build_object('nome', 'Pessoa Inventada do Cadastro', 'telefone', tel3),
@@ -83,25 +83,25 @@ BEGIN
   SELECT id INTO k3 FROM ml.contatos WHERE numero_hmac = h3 AND marca = 'rxsync';
   SELECT id INTO v FROM ml.retomadas WHERE contato_id = k3 AND gatilho = 'ficha.iniciada';
   ASSERT v IS NOT NULL, 'o cadastro parado não abriu a vez';
-  ASSERT ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 1, 'o cadastro parado escreve mais de uma vez';
-  ASSERT (SELECT proximo_em BETWEEN now() + interval '119 minutes' AND now() + interval '121 minutes' FROM ml.retomadas WHERE id = v),
-         'o cadastro parado não espera 2 horas';
+  ASSERT ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 2, 'o cadastro parado não escreve 2 vezes';
+  ASSERT (SELECT proximo_em BETWEEN now() + interval '29 minutes' AND now() + interval '31 minutes' FROM ml.retomadas WHERE id = v),
+         'o cadastro parado não espera meia hora';
   l := ml.leads_para_avisar();
   ASSERT jsonb_array_length(l) = 1 AND (l->0->>'detalhe')::jsonb->'vez'->>'gatilho' = 'ficha.iniciada'
-         AND ((l->0->>'detalhe')::jsonb->'vez'->>'vezes')::int = 1, 'o aviso do cadastro parado sem a vez: ' || l::text;
+         AND ((l->0->>'detalhe')::jsonb->'vez'->>'vezes')::int = 2, 'o aviso do cadastro parado sem a vez: ' || l::text;
   PERFORM ml.leads_avisados(jsonb_build_array(l->0->>'lead_id'));
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k3), 'o cadastro parado saiu antes de 2 horas';
-  -- Passadas as 2 horas: sai uma vez, e a vez acaba (nada mais sem resposta).
-  UPDATE ml.retomadas SET evento_em = evento_em - interval '2 hours', comeca_em = comeca_em - interval '2 hours',
-    proximo_em = proximo_em - interval '2 hours' WHERE id = v;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k3), 'o cadastro parado saiu antes da meia hora';
+  -- Passada a meia hora: sai a 1ª, e a 2ª espera 24 horas (o teste 201 segue até ela).
+  UPDATE ml.retomadas SET evento_em = evento_em - interval '31 minutes', comeca_em = comeca_em - interval '31 minutes',
+    proximo_em = proximo_em - interval '31 minutes' WHERE id = v;
   n := 0;
   FOR x IN SELECT * FROM ml.retomadas_a_fazer(5) LOOP
     ASSERT NOT (x.acao = 'aviso' AND x.contato_id = k3), 'o cadastro parado mandou um segundo aviso';
     IF x.acao = 'contato' AND x.contato_id = k3 THEN n := n + 1; END IF;
   END LOOP;
-  ASSERT n = 1, 'o cadastro parado não saiu em 2 horas';
-  ASSERT (SELECT estado = 'fim' FROM ml.retomadas WHERE id = v), 'o cadastro parado vai escrever de novo';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k3), 'o cadastro parado saiu duas vezes';
+  ASSERT n = 1, 'o cadastro parado não saiu na meia hora';
+  ASSERT (SELECT estado = 'ativa' AND passo = 1 FROM ml.retomadas WHERE id = v), 'o cadastro parado não espera a 2ª';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k3), 'a 2ª do cadastro parado saiu antes de 24 horas';
 
   -- 4b. Quem chegou pelo site e não respondeu não recebe retorno do CRM (DEC-183, DEC-351): com a base de 10 dias
   -- atrás, o que vence é só o fim, nunca um retorno; quem respondeu volta a ter o retorno de sempre (DEC-182).

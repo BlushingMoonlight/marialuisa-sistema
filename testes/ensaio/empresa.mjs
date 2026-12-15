@@ -108,6 +108,19 @@ q("UPDATE ml.estado_geral SET numero_no_ar = true, numero_conferido_em = ml.now(
 // Com os modelos reais (ENSAIO_IA=openai), a reserva da OpenAI fica ligada desde o começo: todo papel vai à OpenAI.
 if (process.env.ENSAIO_IA === 'openai') q("UPDATE ml.estado_geral SET ia_reserva = true, reserva_desde = ml.now() WHERE id");
 q("UPDATE ml.touch_points SET ligado = true, mudado_por = 'jean' WHERE nome IN ('geral.resumo_semana', 'geral.resumo_dia', 'geral.avisos_de_negocio', 'geral.melhorias')");
+// A abertura testada do nicho (DEC-418): o roteiro de clínicas que o Jean aprovou e que já saiu numa prospecção de antes
+// (inventada, sem contato); a empresa só aborda o nicho com ela, e nunca outro nicho com ela.
+q(`INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a, abertura_b) VALUES ('rxsync', 'clinicas', 1,
+  'Oi! Aqui é a Maria, da RXSync. Quem cuida das mensagens da clínica fora do horário?',
+  'Oi! Aqui é a Maria, da RXSync. A clínica consegue responder os pacientes à noite?')`);
+q(`INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, marca, papel_negocio, roteiro_id, encerrada_em)
+  SELECT 'encerrada', 'Prospecção de antes', 'clínicas', 'RXSync', false, 'rxsync', 1, id, ml.now() - interval '29 days'
+  FROM ml.roteiros WHERE negocio = 'rxsync' AND nicho = 'clinicas' AND versao = 1`);
+q(`INSERT INTO ml.lotes (missao_id, codigo, tipo, liberado) SELECT id, 'ENS418', 'primeiro', true FROM ml.missoes
+  WHERE objetivo = 'Prospecção de antes'`);
+q(`INSERT INTO ml.mensagens (lote_id, numero_hmac, direcao, texto, estado, enviada_em)
+  SELECT id, encode(sha256('ensaio418'::bytea), 'hex'), 'saida', NULL, 'enviada', ml.now() - interval '30 days'
+  FROM ml.lotes WHERE codigo = 'ENS418'`);
 
 const projeto = (wf, corpo) => m.rodar(wf, { tipo: 'webhook', itens: [{ body: corpo, headers: {} }] });
 const ultimo = its => (its[its.length - 1] || {}).json || {};
@@ -240,8 +253,12 @@ await caso('as aberturas saem pela fila, uma por vez e no ritmo, só do lote lib
   confere(env.length >= 2, 'nada saiu');
   const nums = new Set(q("SELECT k.numero FROM ml.contatos k JOIN ml.mensagens x ON x.contato_id = k.id JOIN ml.lotes l ON l.id = x.lote_id WHERE l.liberado").map(x => x.numero));
   confere(env.every(x => nums.has(x.para.replace(/\D/g, ''))), 'saiu para quem não está num lote liberado');
-  const textos = new Set(q('SELECT abertura_a FROM ml.roteiros').map(x => x.abertura_a));
-  confere(env.every(x => textos.has(x.texto)), 'abertura fora das aprovadas na cerca');
+  // A abertura do nicho (DEC-418): a A ou a B do roteiro dele, nunca outra; e no máximo 5 por horário (trava 126).
+  const textos = new Set(q('SELECT abertura_a, abertura_b FROM ml.roteiros').flatMap(x => [x.abertura_a, x.abertura_b]).filter(Boolean));
+  confere(env.every(x => textos.has(x.texto)), 'abertura fora das do roteiro do nicho');
+  const porHorario = q('SELECT dia, horario, count(*)::int AS n FROM ml.abordagens GROUP BY 1, 2');
+  nota('abordagens por horário: ' + JSON.stringify(porHorario));
+  confere(porHorario.every(x => x.n <= 5), 'mais de 5 abordagens num horário');
 });
 
 // Cada aviso ao Jean (o 30): o evento, o detalhe, se é alarme do sistema (ml.aviso_do_sistema) e por onde foi.
@@ -260,7 +277,12 @@ const avisos = [];
   };
 }
 
-const contatoDaFrente = (frente, k) => q('SELECT k.id, k.numero FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id WHERE mi.frente_id = $1 ORDER BY k.id', [frente])[k];
+// Só os contatos da frente que já receberam a abertura, na ordem em que ela saiu (a ordem não muda quando outras saem
+// depois). Com a cota de 5 por horário (DEC-418, DEC-423), nem todo contato do lote recebe no primeiro dia, e o freio por
+// dano conta só quem recebeu mensagem da frente (DEC-242): o "pare" de quem nunca recebeu nada não é dano da frente.
+const contatoDaFrente = (frente, k) => q(`SELECT k.id, k.numero FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+  JOIN LATERAL (SELECT min(x.enviada_em) AS em FROM ml.mensagens x WHERE x.contato_id = k.id AND x.direcao = 'saida' AND x.estado = 'enviada') s ON s.em IS NOT NULL
+  WHERE mi.frente_id = $1 ORDER BY s.em, k.id`, [frente])[k];
 const saidasPara = numero => f.enviados.whatsapp.filter(x => x.para.replace(/\D/g, '') === numero);
 const revisoesDe = contato => q("SELECT resultado, resumo FROM ml.diario WHERE papel = 'revisora' AND apelido = ml.apelido_do_contato($1) ORDER BY id", [contato]);
 
@@ -334,7 +356,9 @@ await caso('o "pare" de um contato: sai na hora, confirma e nunca mais recebe (2
 
 await caso('o freio por dano: 3 pedidos para sair na mesma frente param a frente e o Jean sabe pelo WhatsApp (75)', async () => {
   const antes = avisos.length;
-  for (const i of [2, 3]) await chega(contatoDaFrente(2, i).numero, 'Não tenho interesse, pare de mandar.');
+  const quem = [2, 3].map(i => contatoDaFrente(2, i));
+  confere(quem.every(Boolean), 'a frente 2 não tem 4 contatos com a abertura para o ensaio');
+  for (const k of quem) await chega(k.numero, 'Não tenho interesse, pare de mandar.');
   await fila(5);
   const fr = um('SELECT estado, freio FROM ml.frentes WHERE id = 2');
   nota('frente 2: ' + JSON.stringify(fr) + '; avisos: ' + JSON.stringify(avisos.slice(antes)));

@@ -43,8 +43,8 @@ BEGIN
   INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, telefone_hmac, estado)
   VALUES ('rxsync', gen_random_uuid(), 'ficha.iniciada', h1b, h1b, 'trabalhado');
   r := ml.contexto_do_aviso('lead_novo', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162', 'entrada', 'cadastro')::text);
-  ASSERT (r->>'conhecida')::boolean AND r->>'ultima' = 'conversou' AND r->>'quando' = 'na semana passada'
-         AND r->>'desde' = 'na semana passada' AND (r->>'outro_numero')::boolean AND NOT r ? 'empresa',
+  ASSERT (r->>'conhecida')::boolean AND r->>'ultima' = 'conversou' AND r->>'quando' = ml.quando_foi(now() - interval '8 days')
+         AND r->>'desde' = ml.quando_foi(now() - interval '8 days') AND r->>'desde' ~ '^em [0-9]{2}/[0-9]{2}' AND (r->>'outro_numero')::boolean AND NOT r ? 'empresa',
          'o contexto de quem voltou: ' || r::text;
   ASSERT r::text NOT LIKE '%secreto%' AND r::text NOT LIKE '%3456%' AND r::text NOT LIKE '%7162%', 'o contexto levou texto ou número: ' || r::text;
   -- Pelo número do contato e pela escalada, o mesmo.
@@ -79,7 +79,9 @@ BEGIN
   UPDATE ml.contatos SET esquecido_em = now() WHERE id = k1;
   ASSERT ml.contexto_do_aviso('contato_respondeu', '', jsonb_build_object('contato', k1)::text) IS NULL, 'o esquecido';
   UPDATE ml.contatos SET esquecido_em = NULL WHERE id = k1;
-  ASSERT ml.quando_foi(now()) = 'hoje' AND ml.quando_foi(now() - interval '1 day') = 'ontem' AND ml.quando_foi(now() - interval '40 days') = 'há 5 semanas', 'o quando';
+  -- A data, nunca "ontem" (DEC-425).
+  ASSERT ml.quando_foi(now()) = 'hoje' AND ml.quando_foi(timestamptz '2026-12-14 10:00-03', timestamptz '2026-12-15 10:00-03') = 'em 14/12'
+         AND ml.quando_foi(timestamptz '2026-11-05 10:00-03', timestamptz '2026-12-15 10:00-03') = 'em 05/11', 'o quando';
 
   -- A outra marca não entra (trava 82): a pessoa é cliente da AVX, e o aviso da RXSync não diz isso nem conta a data de lá.
   UPDATE ml.relacoes SET criada_em = now() - interval '1 minute', etapa = 'lead' WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k2);
@@ -104,7 +106,7 @@ BEGIN
   INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, telefone_hmac, estado, recebido_em)
   VALUES ('rxsync', gen_random_uuid(), 'formulario.enviado', h2, h2, 'trabalhado', now() - interval '3 days');
   r := ml.contexto_do_aviso('retomada', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Novata', 'final', '7161', 'gatilho', 'ficha.iniciada')::text);
-  ASSERT (r->>'conhecida')::boolean AND r->>'desde' = 'há 3 dias', 'a visita de antes: ' || r::text;
+  ASSERT (r->>'conhecida')::boolean AND r->>'desde' = ml.quando_foi(now() - interval '3 days'), 'a visita de antes: ' || r::text;
   DELETE FROM ml.retomadas WHERE contato_id = k2;
 
   -- 2. O contato da secretária não avisa a resposta (ele já avisa pelo recado): a mesma resposta, noutra missão, avisa.

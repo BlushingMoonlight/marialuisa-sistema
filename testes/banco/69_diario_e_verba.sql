@@ -67,10 +67,11 @@ BEGIN
 
   -- O teto do mês soma as duas empresas: com R$ 20, os R$ 27,95 de agora cortam, e o aviso sai uma vez.
   UPDATE ml.verba SET teto_mes_reais = 20;
-  r := ml.verba_livre();
+  -- Só o 06 (true) recebe o avisar (DEC-422).
+  r := ml.verba_livre(true);
   ASSERT NOT (r->>'ok')::boolean AND r->>'motivo' = 'teto_do_mes' AND (r->>'avisar')::boolean AND (r->>'gasto_mes')::numeric = 27.95,
     'o teto não cortou: ' || r::text;
-  ASSERT NOT (ml.verba_livre()->>'avisar')::boolean, 'avisou duas vezes';
+  ASSERT NOT (ml.verba_livre(true)->>'avisar')::boolean, 'avisou duas vezes';
   ASSERT NOT ml.verba_livre_agora(), 'o 05 mandaria de novo com o teto cortando';
   ASSERT NOT ml.verba_livre_agora(), 'o 05 mandaria de novo com o teto cortando (2)';
   ASSERT (SELECT cortada FROM ml.verba) = 'mes', 'a marca do corte sumiu';

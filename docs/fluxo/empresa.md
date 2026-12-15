@@ -2,10 +2,38 @@
 
 O fluxo da Maria Luísa como uma empresa de agentes (DEC-204 a DEC-220): quem faz o quê, o que cada papel lê e
 entrega, o que o n8n confere, o que vai ao Jean e em que ordem tudo é construído. Sem visual: dados, conexões e
-mensagens do Jean. Para quem constrói os PRs 2 a 10 da ordem (seção 11) e para o revisor de cada um.
+mensagens do Jean. Para quem mexe numa parte dela e para o revisor de cada PR.
 
-Nada daqui está construído ainda. Até cada parte entrar, vale o que existe hoje: o briefing por missão (DEC-004), o
-"aprova o lote" (DEC-003) e as missões de `prospeccao.md`, `secretaria.md` e `orcamento.md`.
+**Estado em 14/12/2026:** tudo daqui está construído (a ordem da seção 11, do PR 2 ao 10, e a DEC-418), e a empresa
+ainda não trabalhou, porque nenhuma cerca foi aprovada pelo Jean. Pela DEC-418, ela trabalha sozinha nos dias úteis, só
+para a RXSync, com clínicas e consultórios: sem o teste de legítimo interesse, no máximo 15 abordagens novas por dia
+(5 de manhã, 5 à tarde e 5 no fim da tarde) e cada nicho só com a abertura testada dele (seções 2, 3 e 8). Os workflows 70 a 86 estão no n8n e ativos, e cada parte da
+empresa confere a cerca antes de agir: sem a cerca ligada, nada da empresa sai (trava 60). Enquanto isso, vale o de
+sempre: o briefing por missão (DEC-004), o "aprova o lote" (DEC-003) e as missões de `prospeccao.md`, `secretaria.md`
+e `orcamento.md`. A AVX ficou só com o site (DEC-331, DEC-336): a cerca é só da RXSync, e o "bora trabalhar" recusa a
+frente da AVX (`avx_so_site`).
+
+O que existe, workflow por workflow:
+
+| Workflow | O que faz | Quando roda | O que o segura hoje |
+| --- | --- | --- | --- |
+| 70 - Pesquisar leads | a busca da frente e a ficha do lead (seção 3; DEC-240, DEC-325) | chamado pelo 78 | só roda pela frente do plano, com a cerca ligada |
+| 71 - Ler as pesquisas | lê o Batch da Pesquisadora e grava a ficha (DEC-240) | de 15 em 15 minutos | sem pesquisa pedida, nada a ler |
+| 72 - Supervisionar | a Supervisora, nas exceções da conversa (seção 6; DEC-241) | chamado pelo 21 | vale só nas missões da empresa |
+| 73 - Liberar contato | tira da pausa um contato escalado (seção 6; DEC-227, DEC-241) | pelo Projeto e pelo 17 | roda hoje: libera também as escaladas "pergunta" e "retida" fora da empresa (DEC-259, DEC-400) |
+| 74 - Bora trabalhar | grava a cerca: ligar, pausar, retomar, retomar uma frente, mudar a verba e a meta (seção 2; DEC-242) | pelo Projeto, com a aprovação do Jean no app | nenhuma cerca aprovada até 14/12/2026 |
+| 75 - Avisar os freios | avisa o Jean da frente freada (seção 7; DEC-242) | de minuto em minuto | sem frente, nada freia |
+| 76 - Diretora | o plano da semana (seção 8; DEC-243, DEC-304, DEC-305) | de hora em hora | sem a cerca ligada, não pede plano (`cerca_nao_ligada`) |
+| 77 - Decidir o plano | o "veta o plano N" (seção 8; DEC-305) | pelo Projeto | sem plano, nada a vetar |
+| 78 - Trabalho do dia | a pesquisa (pelo 70), o lote do dia e o relatório de cada frente (seção 8; DEC-243) | de 15 em 15 minutos | sem a cerca ligada, nenhuma frente (`cerca_nao_ligada`) |
+| 79 - Trocar modelo | anota a troca ou o "só testar" de um papel (seção 9; DEC-244, DEC-303) | pelo Projeto | não depende da cerca |
+| 80 - Testar o modelo | roda o conjunto de testes do papel e muda a tabela de modelos só com todos os casos certos (seção 9; DEC-244) | de 5 em 5 minutos | só com uma troca pedida |
+| 81 - Mudar touch point | liga, desliga e mostra os touch points (DEC-256) | pelo Projeto | não depende da cerca |
+| 82 - Trocar o número | o número novo na instância de sempre (DEC-261, DEC-307) | pelo Projeto | o `geral.trocar_numero`, desligado até precisar |
+| 83 - Analista | a conta da noite, a análise e a volta atrás (seção 9; DEC-280) | de hora em hora | sem a cerca ligada, não pede análise (a conta da noite roda e não manda nada) |
+| 84 - Painel de TV | a leitura do painel, só totais ([`painel.md`](painel.md); DEC-282, DEC-298) | pela página do painel | o `geral.painel`, construído na DEC-298 e ligado pelo Jean em 06/12 |
+| 85 - Melhorias | os pedidos de melhoria dela, só como Issue ou comentário (DEC-294, DEC-382) | todo dia, às 7h | o `geral.melhorias`, ligado pelo Jean em 11/12 (DEC-382) |
+| 86 - Sondar o mercado | mede as cidades que a Diretora pediu, só os totais (seção 8; DEC-304) | de 30 em 30 minutos | sem a cerca ligada, nada a sondar |
 
 ## 1. As camadas e a regra de ouro
 
@@ -54,14 +82,17 @@ O que a cerca guarda, numa linha só do banco, aprovada pelo Jean:
 
 | Campo | O que é |
 | --- | --- |
-| região, ou nichos e cidades | onde buscar: a região ("Brasil" ou um estado, DEC-304), em que a Diretora escolhe as cidades e os nichos, ou as frentes que o Jean der (cada nicho com o seu teste de legítimo interesse, DEC-218) |
+| região, ou nichos e cidades | onde buscar: a região ("Brasil" ou um estado, DEC-304), em que a Diretora escolhe as cidades e os nichos, ou as frentes que o Jean der (o nicho da lista ou o de um roteiro aprovado da RXSync; sem o teste de legítimo interesse desde a DEC-418) |
 | verba do mês e teto do dia | dentro dos R$ 600 e dos R$ 40 por dia (DEC-343) |
 | janela | a hora de falar, junto com o horário do contato (DEC-026); sem a do Jean, a padrão (DEC-263) |
-| aberturas aprovadas | as primeiras mensagens que a Maria pode usar |
+| aberturas | não vêm mais na cerca (DEC-418): cada nicho usa a abertura testada dele, a do roteiro que o Jean aprovou (seção 3) |
 | freios | os da DEC-211 |
-| o que a Analista pode mudar | a escolha entre aberturas aprovadas e a pausa do trabalho novo de uma frente (até 14 dias, DEC-280) |
+| o que a Analista pode mudar | a escolha entre a A e a B da abertura testada do nicho e a pausa do trabalho novo de uma frente (até 14 dias, DEC-280, DEC-418) |
+| a cota de abordagens | fixa, não muda pela cerca: 15 abordagens novas por dia, 5 por horário, só de segunda a sexta (DEC-418, trava 126) |
 
-Mensagens do Jean: 1 para pedir ("bora trabalhar"), 1 para aprovar a cerca que o Projeto montou. Duas mensagens.
+Mensagens do Jean: 1 para pedir ("bora trabalhar"), 1 para aprovar a cerca que o Projeto montou. Duas mensagens. O
+"bora trabalhar" começa pelo Projeto: o comando 74 só entra pelo Projeto, na lista fechada, com a aprovação a cada
+uso (ADR 0009); o WhatsApp do Jean não grava a cerca.
 
 ```mermaid
 flowchart TD
@@ -73,7 +104,7 @@ flowchart TD
   E --> F["Todo dia, na janela"]
   F --> G["1. responder quem escreveu fora do horário"]
   G --> H["2. os retornos vencidos"]
-  H --> I["3. o lote novo"]
+  H --> I["3. o lote novo: até 5 abordagens por horário"]
   I --> K["4. o relatório"]
   E --> L{"Jean pausa ou para tudo?"}
   L -->|sim| M["Cerca desligada:<br/>nada novo sai"]
@@ -84,7 +115,52 @@ Sem a cerca aprovada, nenhuma mensagem sai. Fora do "bora trabalhar", tudo fica 
 Como entrou (DEC-242): a cerca é a `ml.cerca`, gravada só pelo comando 74 (ligar, pausar, retomar, retomar uma frente
 e mudar a verba e a meta), com a aprovação do Jean no app. A missão da empresa só anda com a cerca ligada e a frente
 dela ativa; senão, fica pausada. O "parar tudo" pausa a cerca. A cerca, as frentes e os freios aparecem na "Ler
-estado".
+estado". Desde a DEC-331, a cerca recusa a frente da AVX (`avx_so_site`), as frentes da AVX ficaram "fora" e as
+aberturas da AVX saíram dela.
+
+Como mudou (DEC-418): a cerca não pede mais o teste de legítimo interesse do nicho nem as aberturas. O nicho de uma
+frente é o da lista dos nichos (a `ml.testes_li`, com o teste opcional) ou, novo, o de um roteiro da RXSync que o Jean
+aprovou (`ml.roteiros`, pela chave do nicho: "Psicólogas" vira `psicologas`); sem nenhum dos dois, a cerca recusa
+(`nicho_sem_abertura`). O nicho novo entra na lista ligado ao roteiro dele. A resposta do "ligar" traz os nichos da
+cerca ainda sem abertura testada, para o Projeto mostrar ao Jean: esses não recebem abordagem até a abertura sair numa
+prospecção. Continuam como estavam: o opt-out na hora e para sempre, o registro da origem de cada contato, o teto de
+gasto e as outras travas.
+
+**A cota de abordagens novas (DEC-418, trava 126).** A abordagem é a primeira mensagem da empresa a um contato novo.
+
+| Horário (Brasília, de segunda a sexta) | Abordagens |
+| --- | --- |
+| de manhã, das 8h às 12h | até 5 |
+| à tarde, das 12h às 16h | até 5 |
+| no fim da tarde, das 16h às 19h | até 5 |
+
+- Os horários partem em 3 a janela da empresa: sem a janela do Jean, a cerca grava a padrão (DEC-263) só nos dias
+  úteis, das 8h às 19h, sem o sábado (a menor mudança: as faixas da janela já existiam). No sábado e no domingo,
+  nenhuma abordagem nova; a janela do Jean mais curta corta junto (vale a mais estreita). Os feriados contam como
+  dia útil.
+- O banco confere antes de cada primeira mensagem: a `ml.liberar_envio` segura a que não tem cota no horário
+  (`cota_do_horario`, e ela vai ao fim da fila sem prender as outras), e a `ml.reservar_envio` conta na hora de sair
+  (`ml.contar_abordagem`, com uma trava para dois envios ao mesmo tempo); a mesma mensagem conta uma vez. A primeira
+  mensagem fora da cota sai no próximo horário com cota; a sobra de um horário não passa para o seguinte.
+- As 5 do horário vão por vez entre as frentes que têm primeira mensagem esperando (DEC-423): uma frente só pega mais
+  uma quando nenhuma outra que espera tem menos do que ela no horário (`ml.vez_da_frente`, nas duas conferências acima).
+  Com duas frentes, 3 e 2; com uma só, as 5.
+- A frente da vez que não consegue mandar perde a vez no mesmo horário (DEC-429, trava 131): a mensagem que a fila
+  tentou neste horário e que parou por outro motivo (o horário de atendimento do contato, a janela da missão) não conta
+  como esperando; conta a que a fila ainda não tentou no horário e a que parou só na cota ou na vez (a marca
+  `cota_esperou_em`). A outra frente usa o horário; o limite de 5 e 15 não muda. Também não contam como esperando as
+  duas esperas curtas (DEC-431): a que espera o ritmo da prospecção (o intervalo ou o limite do dia da missão, que a
+  fila não marca) e a que a fila não leu numa rodada anterior do mesmo horário (a rodada acabou antes dela). Na mesma
+  rodada, a que ainda não foi lida conta, como antes.
+- A frente cujo nicho não tem abertura testada não é pesquisada nem abre lote (`ml.frentes_do_dia`): nada se gasta nem
+  se grava à toa.
+- O lote do dia não põe na fila mais do que ainda cabe no dia (15 menos as que saíram, menos as que já esperam).
+- As respostas, os retornos e os recados não entram na conta: as conversas com quem já recebeu seguem normais.
+
+| Entra | Sai | Lê | Grava |
+| --- | --- | --- | --- |
+| a primeira mensagem da empresa, na hora de sair (22) | sai ou espera | `ml.abordagens` (as do horário) | `ml.abordagens` (a mensagem, o dia e o horário; sem texto nem contato) |
+| o lote do dia (78) | até o que cabe hoje | `ml.abordagens`, a fila | a fila |
 
 ## 3. O lead: da busca à primeira mensagem
 
@@ -95,14 +171,25 @@ flowchart TD
   C -->|não passa| X["Descartado, sem pesquisa"]
   C -->|passa| D["Pesquisadora (Batch):<br/>até 3 buscas, cache por nicho e cidade"]
   D --> E["Ficha: até 10 fatos,<br/>cada um com link, trecho e data"]
-  E --> F["Registro do art. 37:<br/>origem, data, base legal, versão do teste"]
-  F --> G["Maria escreve a abertura<br/>de uma abertura aprovada"]
+  E --> F["Registro do art. 37:<br/>origem, data e base legal"]
+  F --> G0{"O nicho tem abertura testada?"}
+  G0 -->|não| Z["Nenhuma abordagem"]
+  G0 -->|sim| G["A abertura do nicho<br/>(a A e a B do roteiro dele)"]
   G --> H["Revisora (seção 5)"]
   H -->|passou| I["Fila, na janela do contato"]
+  I --> I2{"Cota do horário:<br/>menos de 5?"}
+  I2 -->|não| I3["Espera o próximo horário"]
+  I2 -->|sim| I4["Sai"]
   H -->|não passou| Y["Contato espera,<br/>Jean avisado"]
 ```
 
 - A ficha guarda só fatos públicos da empresa; os fatos vencem em 90 dias.
+- A abertura do nicho (DEC-418, trava 126): a do roteiro que o Jean aprovou para aquele nicho (`ml.roteiros`, DEC-105),
+  na versão que vale, só depois de ela ter saído pelo menos uma vez numa prospecção (`ml.abertura_do_nicho`): a de
+  dentista só para dentista, a de psicóloga só para psicóloga. A A vai a metade do lote e a B à outra, como na
+  prospecção; a escolha da Analista vale se for uma das duas. A versão nova do roteiro espera sair numa prospecção
+  antes de a empresa usar. Nada se inventa: nicho sem abertura testada não recebe abordagem (o lote para com
+  `sem_abertura`).
 - Como entrou (DEC-240): o workflow 70 pesquisa, o 71 lê o Batch; o código do banco decide quem vira lead
   (`ml.leads_da_busca`) e grava só o fato com o link do lead e o trecho que está no que o Maps publicou
   (`ml.gravar_ficha_lead`). A Pesquisadora lê só o lugar no Maps (o 07, no modo "lugar"); a página do site da empresa
@@ -219,6 +306,46 @@ Como entrou (DEC-241):
   as últimas 10 mensagens num bloco de texto de terceiro e o manual dela, e devolve só a saída, o tipo, o motivo e a
   orientação; o aviso ao Jean leva o número, o apelido e o tipo, nunca o texto do contato.
 
+### 6.1 A escalada esperando e a missão encerrada (DEC-426, DEC-427, trava 130)
+
+Vale para toda escalada (a da empresa, a pergunta e a retida das conversas de negócio, a LGPD e a do suporte).
+
+```mermaid
+flowchart TD
+  A[a escalada abre] --> B[o aviso da hora ao WhatsApp do Jean]
+  B --> C{o Jean respondeu?}
+  C -- sim --> D[a escalada é liberada, como hoje]
+  C -- "não, e virou o dia" --> E[o 93, a cada minuto, entre 9h e 18h de Brasília]
+  E --> F[um lembrete só por dia, com todas as que esperam desde um dia anterior]
+  F --> C
+  A --> G{a missão do contato é encerrada?}
+  G -- sim, por qualquer caminho --> H[(a escalada fecha: estado fechada, fechada_por missao_encerrada; o contato sai da pausa)]
+  H --> I[nada mais lembra]
+```
+
+- **O lembrete (DEC-426):** a escalada que espera o Jean desde um dia anterior volta a ele pelo WhatsApp (trava 76),
+  num aviso só por dia, com todas as que esperam, na primeira checagem entre 9h e 18h de Brasília, nunca no dia em que
+  ela abriu (o aviso da hora já saiu). É o padrão do lembrete por dia dos Alertas do RXSync (rxsync-sistema DEC-386). O
+  aviso diz, de cada uma, o número, o negócio, desde quando (a data, DEC-425) e o que o Jean manda para destravar
+  ("libera a escalada N, e o que eu faço", ou "e a resposta" na pergunta e na retida, DEC-421); até 10 na lista e "mais
+  N no Projeto". Nunca o texto do contato. Mensagens do Jean: nenhuma nova; a resposta é a de sempre.
+- **A missão encerrada (DEC-427):** encerrar a missão (fora a permanente, que reabre com o lead novo, DEC-365, e
+  guarda a escalada para o Jean liberar), por qualquer caminho (o comando, o esquecer, o fim do lote, a
+  API), fecha as escaladas dos contatos dela que esperam o Jean ou que foram liberadas e ainda não foram usadas: o
+  estado vira "fechada", com o motivo `missao_encerrada` e a hora, e o contato sai da pausa, porque a missão encerrada
+  só responde (DEC-432). A escalada fechada não lembra, não conta no "Esperam você" do painel e não aparece na "Ler
+  estado".
+- **O "libera" da escalada fechada (DEC-430):** o 17 responde que ela foi fechada, quando (a data e a hora) e por quê
+  (o motivo gravado), que não libera mais, e o que acontece com a pessoa: sem a pausa (a missão encerrada a tira ao
+  fechar, DEC-432), ela responde uma vez e avisa o que for novo (DEC-178); só se outra escalada pausou o contato depois,
+  ela não responde. Para falar com a pessoa: o recado pelo Projeto, que só sai se o contato tiver outra conversa aberta
+  na mesma marca, ou uma missão nova. Nunca "já foi liberada".
+
+| Passo | Lê | Grava |
+| --- | --- | --- |
+| O 93, a cada minuto (`ml.escaladas_para_lembrar`) | `escaladas` (esperando, de outro dia), `contatos` (a marca; o esquecido e o apagado ficam fora) | `escaladas.lembrada_em`; o aviso "escaladas_esperando" ao 30, sem o texto |
+| A missão encerrada (o gatilho `ml.fechar_escaladas_da_missao`) | `missoes` (o estado), `contatos` (a missão) | `escaladas.estado`, `fechada_em` e `fechada_por`; `contatos.pausado_em` e `pausa` (DEC-432) |
+
 ## 7. O freio por dano (DEC-211)
 
 ```mermaid
@@ -252,6 +379,8 @@ flowchart TD
   E --> N["Nicho novo: pergunta ao Jean<br/>(só entra com o teste dele)"]
 ```
 
+- Desde a DEC-331, a empresa prospecta só para a RXSync: a Diretora não escolhe mais nicho da AVX, e o que se lê
+  abaixo sobre a AVX (a divisão da verba e a métrica) ficou sem uso.
 - A verba começa 50% em cada negócio e se ajusta toda semana: de 70% a 80% no que passou da barra e de 20% a 30% em
   testes, no máximo 2 testes novos por semana, uma variável por teste.
 - As métricas não se somam: na RXSync, clínica cadastrada ou reunião marcada; na AVX, reunião com o Jean.
@@ -272,7 +401,8 @@ Com a região (DEC-304): a Diretora recebe também o mercado (a região, os nich
 só com os totais) e pede até 5 sondagens por plano; o 86, de 30 em 30 minutos, busca cada uma no Google Maps pelo 07
 (até 20 por dia) e grava quantas empresas e quantas com WhatsApp. Uma hora depois, ela escreve de novo e escolhe até 3
 frentes novas, cada uma de uma sondagem com pelo menos 5 empresas com WhatsApp, dentro da região, com o motivo; até 10
-frentes no total. O nicho sem o teste de legítimo interesse vira só uma pergunta ao Jean (DEC-218). O 78, de 15 em 15 minutos, faz o trabalho do dia de cada frente do plano que vale (pesquisar pelo 70, abrir o
+frentes no total. O nicho fora da lista vira só uma pergunta ao Jean (DEC-218; o teste saiu na DEC-418, e o nicho entra pela cerca com o
+roteiro dele). O 78, de 15 em 15 minutos, faz o trabalho do dia de cada frente do plano que vale (pesquisar pelo 70, abrir o
 lote do dia pela mesma conferência do comando 10) só com a cerca ligada, na janela e na verba da cerca, e manda o
 relatório depois da janela, só com números. A clínica cadastrada pelo link oficial da RXSync conta quando o Jean marca
 o CRM; o link marcado pela frente vem com o PR 11 do plano dos negócios (DEC-254).
@@ -380,6 +510,10 @@ pode mudar e os freios.
 | 9 | o fluxo, a pesquisa e o protótipo do painel de TV ([`painel.md`](painel.md); concluído, DEC-281; o protótipo 2, DEC-286; o protótipo 3, DEC-288) |
 | 10 | a leitura do painel e a entrada da TV, no banco e no n8n, desligadas (concluído, DEC-282); a leitura nova (as passagens e a meta por frente) construída e desligada (concluído, `sql/097`, DEC-289); a página no `marialuisa-painel`, com o protótipo 5 aprovado, o usuário `ml_painel` e a origem da página no 84 (concluído, DEC-296); o 84 com a credencial do `ml_painel` e o `geral.painel` construído e desligado (concluído, DEC-298) |
 
+Depois do PR 10, a AVX saiu da empresa (DEC-331, DEC-336), e a empresa passou a trabalhar sozinha sem o teste de
+legítimo interesse, com a cota de 15 abordagens por dia e a abertura de cada nicho (DEC-418, `sql/194`). O
+`avx.prospeccao` saiu, e os contatos que a prospecção da AVX já tinha ficaram só para responder. Em 14/12/2026, nenhuma cerca foi aprovada, e a empresa não trabalhou.
+
 **Anotado para a segunda etapa, em 14/12/2026 (sem construir):** a Maria receber a foto da agenda de papel de uma
 clínica e montar sozinha a planilha da importação da agenda do RXSync. Pedido do Jean pelo orquestrador, em
 07/12/2026. Como tudo, começa pelo fluxo; a foto traz dados de pacientes da clínica, e o fluxo diz antes onde ela
@@ -389,7 +523,8 @@ fica, por quanto tempo e quem vê.
 
 - O número bloqueado: o WhatsApp pede o consentimento de quem recebe (opt-in), e a mensagem a frio é o que mais
   bloqueia (os freios e o ritmo da trava 30 seguram, não eliminam).
-- A LGPD sem a origem na primeira mensagem (DEC-214), registrada nos testes de legítimo interesse.
+- A LGPD sem a origem na primeira mensagem (DEC-214), registrada nos testes de legítimo interesse; desde a DEC-418, o
+  teste não é mais exigido, e o Jean assume o risco jurídico (o opt-out, o registro da origem e as travas ficam).
 - Os números de referência vêm do e-mail a frio nos Estados Unidos, não do WhatsApp no Brasil: a amostra mínima e a
   barra são do próprio uso (DEC-222, revista na 4ª semana).
 - O conjunto de testes marcado pelo Claude (DEC-215): o Jean corrige por PR.

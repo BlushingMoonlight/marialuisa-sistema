@@ -13,6 +13,15 @@ DECLARE
   itens jsonb;
 BEGIN
   PERFORM ml.marcar_numero(true);
+  -- A abertura testada do nicho (DEC-418): o roteiro de clínicas que já saiu numa prospecção inventada.
+  WITH ro AS (INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a, abertura_b) VALUES ('rxsync', 'clinicas', 1,
+                'Boa tarde! Quem cuida das mensagens da clínica fora do horário?', NULL) RETURNING id),
+       mt AS (INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, marca, papel_negocio, roteiro_id)
+              SELECT 'em_andamento', 'Teste da abertura', 'clínicas', 'RXSync', false, 'rxsync', 1, id FROM ro RETURNING id),
+       lt AS (INSERT INTO ml.lotes (missao_id, codigo, tipo, liberado) SELECT id, 'TST418', 'primeiro', true FROM mt RETURNING id)
+  INSERT INTO ml.mensagens (lote_id, numero_hmac, direcao, texto, estado, enviada_em)
+  SELECT id, encode(sha256('roteiro418'::bytea), 'hex'), 'saida', NULL, 'enviada', now() - interval '1 day' FROM lt;
+  UPDATE ml.missoes SET estado = 'encerrada', encerrada_em = now() WHERE objetivo = 'Teste da abertura';
   PERFORM ml.publicar_manual('negocio_rxsync', 'Manual de teste.', repeat('a', 40));
 
   -- A região: "Brasil" ou a sigla de um estado.
@@ -24,9 +33,7 @@ BEGIN
            'verba_mes', 40, 'teto_dia', 3, 'aberturas', ab)))->>'motivo' = 'regiao_invalida', 'a região que não existe';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object(
            'verba_mes', 40, 'teto_dia', 3, 'aberturas', ab)))->>'motivo' = 'cerca_incompleta', 'a cerca sem região nem frente';
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object('regiao', 'Brasil',
-           'verba_mes', 40, 'teto_dia', 3, 'aberturas', '{"padaria": ["Oi! Uma pergunta rápida?"]}'::jsonb)))->>'motivo'
-         = 'cerca_incompleta', 'a cerca sem negócio com o teste';
+  -- Com a região, o negócio da cerca é sempre a RXSync (DEC-418): a cerca só de aberturas de outro negócio não vale mais.
   r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object('regiao', 'brasil',
          'verba_mes', 40, 'teto_dia', 3, 'aberturas', ab)));
   ASSERT (r->>'ok')::boolean AND r->>'regiao' = 'Brasil' AND jsonb_array_length(r->'frentes') = 0, 'ligar com a região: ' || r::text;

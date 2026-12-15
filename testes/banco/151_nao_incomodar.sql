@@ -55,10 +55,10 @@ BEGIN
   INSERT INTO ml.indicacoes (missao_id, de_contato, motivo) VALUES (m, k, 'no_crm_recente');
   ASSERT ml.retornos_maximos(rel) = 0, 'retorno depois do pedido de encaminhamento';
 
-  -- 6. A vez do site: a resposta e uma retomada só; o cadastro parado, 1.
+  -- 6. A vez do site: a resposta e uma retomada só; o cadastro parado, 2 (DEC-433).
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retomada';
   ASSERT ml.vezes_do_caso('rxsync', 'formulario.enviado') = 2 AND ml.vezes_do_caso('rxsync', 'mini_teste.concluido') = 2
-     AND ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 1, 'as vezes do site';
+     AND ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 2, 'as vezes do site';
 END
 $t$;
 ROLLBACK;

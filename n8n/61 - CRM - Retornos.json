@@ -49,7 +49,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O fim dos retornos (DEC-182): só os que acabaram; nenhum retorno novo aqui.\nSELECT f.f->>'aviso' AS aviso, f.f->>'missao_id' AS missao_id\nFROM ml.retornos_a_fazer(0) r, LATERAL (SELECT ml.fim_dos_retornos(r.relacao_id) AS f) f\nWHERE r.acao = 'fim';",
+        "query": "-- O fim dos retornos (DEC-182): só os que acabaram; nenhum retorno novo aqui.\nSELECT f.f->>'aviso' AS aviso, f.f->>'missao_id' AS missao_id,\n  -- O número do contato, para o aviso dizer quem é (DEC-435); nunca o texto da conversa.\n  (SELECT jsonb_build_object('contato', rl.contato_id)::text FROM ml.relacoes rl WHERE rl.id = r.relacao_id AND rl.contato_id IS NOT NULL) AS detalhe\nFROM ml.retornos_a_fazer(0) r, LATERAL (SELECT ml.fim_dos_retornos(r.relacao_id) AS f) f\nWHERE r.acao = 'fim';",
         "options": {}
       },
       "credentials": {
@@ -116,7 +116,7 @@
           "value": {
             "evento": "={{ $json.aviso }}",
             "missao_id": "={{ String($json.missao_id || '') }}",
-            "detalhe": "={{ '' }}"
+            "detalhe": "={{ String($json.detalhe || '') }}"
           },
           "matchingColumns": [],
           "schema": [

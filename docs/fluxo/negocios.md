@@ -91,7 +91,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat ligado pelo Jean em 06/12 (`sql/094`, DEC-284) |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | ligados pelo Jean em 11/12 (DEC-266) |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in construído e desligado (DEC-266); o lembrete, a construir, com os fatos do conhecimento da RXSync (DEC-418), desligado até o "pode" do Jean |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in construído e desligado (DEC-266); o lembrete, a construir, com os fatos do conhecimento da RXSync (DEC-436), desligado até o "pode" do Jean |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
@@ -105,6 +105,10 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
 | `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync ligado pelo Jean em 06/12 (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX saiu (DEC-331), e o ramo dele saiu do 94 (DEC-337) |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
+
+O `avx.retomada`, o `avx.prospeccao` e o `avx.saida` saíram (DEC-331, DEC-336, DEC-337): não estão a construir e não
+ligam (o 81 recusa o que não está construído). O painel do 81 e a "Ler estado" ainda os mostram como "a construir": o "saiu" do painel (DEC-368) vale só quando o texto do touch point começa por "saiu", e o
+texto destes três (`sql/124`) cita o "saiu" no meio. É só o rótulo; nada deles sai.
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
 lembretes aos contatos). Desligado, nada do papel 1 sai aos contatos: a resposta, o lote, o lembrete e o retorno ficam
@@ -270,7 +274,7 @@ flowchart TD
 | Os resumos | 8, concluído (DEC-262) | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
-| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | a construir, desligado até o "pode" do Jean (DEC-418) | `rxsync.indicacao` |
+| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | a construir, desligado até o "pode" do Jean (DEC-436) | `rxsync.indicacao` |
 | O que ela fez com cada lead, de volta à Central da RXSync (seção 3.21) | concluído (DEC-396, `sql/180`, o 96) | `rxsync.lead` |
 | O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
 | As melhorias que ela pede (a rodada diária saiu, DEC-382 e DEC-394) | 19 a 21 | `geral.melhorias` |
@@ -375,7 +379,7 @@ flowchart TD
 - O evento de mais de 72 horas também não vai ao aviso do lead (o 90): entra no CRM e na origem, e é só.
 
 **Como ficou nas entradas do RXSync (DEC-276), com o touch point de cada uma ligado** (os horários mudaram na DEC-350
-e na DEC-351: o pedido de demonstração e o mini teste escrevem na hora; o cadastro parado, 2 horas depois, uma vez só): cada entrada abre a vez dela,
+e na DEC-351: o pedido de demonstração e o mini teste escrevem na hora; o cadastro parado, meia hora depois e, sem resposta, mais uma 24 horas depois, DEC-433): cada entrada abre a vez dela,
 como a ficha da AVX (seção 3.8). A ficha iniciada liga pelo `rxsync.ficha` e espera 30 minutos pela concluída; o pedido
 de demonstração liga pelo `rxsync.demonstracao` e começa na hora, porque o site promete "Nossa equipe chama você no
 WhatsApp". O aviso ao Jean sai no começo e diz quantas vezes ela vai escrever. O primeiro contato sai 1 hora depois, na
@@ -519,7 +523,8 @@ Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta p
 "pergunta", sem pausar o contato (com o conhecimento ligado, a pessoa já ouviu que ela vai confirmar). O aviso leva a empresa, o primeiro nome e o
 final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
 diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
-saiu e vai à Maria como orientação, uma vez, para a última mensagem da pessoa, com as conferências de sempre. O "pra
+saiu e vai à fila do contato como ele escreveu, sem a IA nem a conferência das respostas dela (DEC-421, trava 127; antes
+ia à Maria como orientação, que a reescrevia e acrescentava fatos); a `ml.conferir_saida` do 22 vale, como no recado. O "pra
 todos" (com a vírgula depois) fica em `ml.respostas_oficiais`, esperando o PR automático (que, com o "desfaz a última",
 espera o token); número, preço, desconto e exceção ficam recusados. A escalada que pausa (a LGPD, a Supervisora) tira
 a pergunta que espera. O esquecer leva a frase da pessoa, e a limpeza tira os textos em 6 meses.
@@ -550,25 +555,46 @@ A espera curta é texto fixo e passa na revisora de código como qualquer mensag
 negócio, a escalada "retida" guarda a frase da pessoa, o texto que ia sair e as regras que falharam, e o aviso mostra os
 três. No lugar da resposta sai a espera curta da lista fixa (formal na AVX), uma vez por dia por contato, sem reservar
 horário nem mandar material; no retorno e no lembrete, e no pedido para sair, fica o aviso de antes. O Jean
-responde como na pergunta ("libera a escalada N, e o que dizer"); para deixar, não responde. O texto dele vai à Maria
-como orientação e passa pelas conferências, em vez de sair copiado.
+responde como na pergunta ("libera a escalada N, e o que dizer"); para deixar, não responde. O texto dele sai como ele
+escreveu (DEC-421, trava 127), sem a IA: a conferência de datas (trava 80) não segura o que o Jean mandou. Na empresa e
+no chat do suporte, a resposta dele continua indo à Maria. Como no recado, o 22 tira os sinais de sempre (dois-pontos,
+travessão) e passa a conferência de saída e a de venda (o nome do Jean para fora, trava 101).
+
+**Quem escreve e fica sem resposta (DEC-419, DEC-420, trava 127):** a mensagem "sem resposta da IA" (a IA que falhou,
+a missão pausada) e a do contato pausado ou da conversa segurada viram, em até um minuto, o aviso "Uma mensagem ficou
+sem resposta", pelo 93 e pelo 30, com o porquê e o que o Jean manda para destravar ("e a resposta" quando ela sai
+literal, "e o que eu faço" quando vai à IA), uma vez por contato a cada hora, fora da empresa de agentes (que tem os
+alarmes dela) e sem repetir o aviso da escalada. O
+aviso "Um contato respondeu" diz que ela não responde, e por quê, quando a conversa está parada.
+
+| Passo | Lê | Grava |
+| --- | --- | --- |
+| O 93, a cada minuto | `mensagens` (sem resposta), `contatos` (pausado, segurado), `missoes` (pausada), `escaladas` (esperando) | `contatos.resposta_avisada_em` e `sem_resposta_avisada_em`; o aviso ao 30, sem o texto |
+| "libera a escalada N, e a resposta" (o 73) | `escaladas`, `contatos`, `missoes` (da empresa?) | a resposta na fila com `palavras_do_jean`; a escalada usada |
+
+A pergunta e a retida que esperam o Jean desde um dia anterior voltam a ele num lembrete por dia, e a missão encerrada
+fecha as escaladas dela ([empresa.md](empresa.md), seção 6.1; DEC-426, DEC-427, trava 130).
 
 ### 3.6 A retomada de quem parou no meio
 
 Vale para **todos** que pararam no meio e deixaram telefone, com ou sem a caixa marcada (DEC-247). São dois gatilhos:
 
-- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em 2 horas):
-  uma mensagem só, 2 horas depois, e nada mais sem resposta (DEC-351);
+- **a ficha iniciada e não concluída:** o cadastro do RXSync (`ficha.iniciada` sem `ficha.concluida` em meia hora):
+  a primeira mensagem meia hora depois e, sem resposta, uma segunda 24 horas depois da primeira; depois, nada mais
+  (DEC-433, que substituiu a DEC-351);
 - **o contato que não respondeu ou não marcou:** o mini teste, o pedido de demonstração e a ficha da AVX, que são de
   envio único, contados a partir do `mini_teste.concluido` ou do `formulario.enviado` (seção 3.8).
 
 ```mermaid
 flowchart TD
-  A0[cadastro iniciado e não concluído em 2 horas] --> B0[a vez já foi no aviso do lead novo, na hora]
-  B0 --> E0[contato único, 2 horas depois, dentro da janela]
+  A0[cadastro iniciado e não concluído em meia hora] --> B0[a vez já foi no aviso do lead novo, na hora]
+  B0 --> E0[contato 1: meia hora depois, dentro da janela]
   E0 --> F0{a pessoa respondeu?}
   F0 -- sim --> G
-  F0 -- não --> L0[fim: nada mais]
+  F0 -- não --> E1[contato 2: 24 horas depois do 1, dentro da janela]
+  E1 --> F1{respondeu?}
+  F1 -- sim --> G
+  F1 -- não --> L0[fim: nada mais]
   A[formulário e mini teste] --> B[a vez vai no aviso do lead novo, na hora: um aviso só]
   B --> E[contato 1: na hora, dentro da janela]
   E --> F{a pessoa respondeu?}
@@ -587,8 +613,8 @@ para o evento de até 72 horas e para quem ainda não conversa com ela na marca 
 todas as marcas, para sempre (DEC-247; trava 1). O limite é a trava 75.
 
 **Como ficou desde a DEC-350 e a DEC-351 (10/12/2026):** a vez do pedido de demonstração, do mini teste e da ficha da
-AVX começa na hora, e o 1º contato sai na mesma rodada, na janela; o cadastro parado espera 2 horas e escreve uma vez
-só. A pessoa entra no CRM na hora, como lead quente. O Jean recebe um aviso só, o do lead novo, que leva a vez; o aviso
+AVX começa na hora, e o 1º contato sai na mesma rodada, na janela; o cadastro parado espera meia hora e escreve até 2
+vezes, a segunda 24 horas depois da primeira (DEC-433, que substituiu a DEC-351 em 15/12/2026). A pessoa entra no CRM na hora, como lead quente. O Jean recebe um aviso só, o do lead novo, que leva a vez; o aviso
 do começo só sai quando o do lead não a levou (o lead que desistiu, o resumo do teto). O texto abaixo é o histórico.
 
 **Como ficou no passo 6 (DEC-260):** o 61 confere de meia em meia hora; o aviso ao Jean sai no começo (30 minutos
@@ -1030,7 +1056,7 @@ A decisão do Jean:
 | Passo | Onde | O que acontece |
 | --- | --- | --- |
 | O link | Central e painel da clínica | cada clínica tem um código de indicação, num link de cadastro com o código |
-| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-042: o mês grátis só depois de a indicada assinar e o pagamento ser confirmado, e o link em Conta › Indicar uma clínica; DEC-418) |
+| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-042: o mês grátis só depois de a indicada assinar e o pagamento ser confirmado, e o link em Conta › Indicar uma clínica; DEC-436) |
 | O cadastro | o 20 | o indicado chega pelo link; o cadastro guarda quem indicou (coluna nova) e marca os 15% |
 | A primeira cobrança do indicado | o 30 e o 24 | a primeira mensalidade do indicado sai com 15% a menos |
 | O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado e passados os 7 dias para desistir com devolução (a oferta oficial, `manuais/negocio_rxsync.md`) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |
@@ -1328,7 +1354,7 @@ flowchart TD
 
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
-| Abrir e avisar | a entrada do site | a vez, na hora, e um aviso ao Jean | a DEC-350 e a DEC-351 (`sql/140`), sem mudança aqui | o CRM e a vez |
+| Abrir e avisar | a entrada do site | a vez, na hora, e um aviso ao Jean | a DEC-350 e a DEC-433 (`sql/140` e `sql/201`), sem mudança aqui | o CRM e a vez |
 | Primeira | a vez (o 93) | o texto do 21 no modo "retomada", sem a apresentação fixa | o que a pessoa fez, o conhecimento | a mensagem na fila (`ml.gravar_retomada`) |
 | Balões | a entrada no meio dos balões | o resto descartado (`respondeu_a_primeira`) | a hora em que o balão anterior saiu | o estado da parte (`ml.parte_pode_sair`, `ml.tirar_respostas_na_fila`) |
 | Retida | a conferência da fila (o 22) | o aviso com o motivo e o "pode" | o motivo e o texto | a ordem `soltar_mensagem` do último aviso, por 2 horas (`ml.aviso_da_retida`, `ml.esperar_o_pode`) |

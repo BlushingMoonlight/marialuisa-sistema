@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-158**.
+Próximo número livre: **Q-161**.
 
 ## Em aberto
 
@@ -175,6 +175,9 @@ Nenhuma.
 - Q-155 → DEC-409 (os limites da consulta livre: 5 segundos, 200 linhas, 64 KB, 30 por hora)
 - Q-156 → DEC-410 (na consulta ambígua, pergunta só quando falta a marca ou o período)
 - Q-157 → DEC-411 (no Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege)
+- Q-158 → DEC-432 (a missão encerrada que fecha a escalada tira a pausa do contato)
+- Q-159 → DEC-433 (o cadastro parado: meia hora depois e, sem resposta, mais uma 24 horas depois; nada mais)
+- Q-160 → DEC-434 (na prospecção, a missão encerrada só responde: nenhum retorno depois do fim)
 
 ## Fontes
 
@@ -235,4 +238,4 @@ Nenhuma.
 - **A abordagem a frio pelo WhatsApp** (consultadas em 02/12/2026; fontes de fornecedores, opinião): mensagem curta,
   com uma pergunta no fim, e a cadência em vez da mensagem única, na [SocialHub](https://www.socialhub.pro/blog/prospeccao-ativa-whatsapp-outbound-scripts-leads-frios-2026/)
   e na [Agendor](https://www.agendor.com.br/blog/prospecao-ativa-whatsapp/).
-- Q-150 → DEC-418 (o lembrete de indicação, em palavras dela, a partir dos fatos do conhecimento da RXSync)
+- Q-150 → DEC-436 (o lembrete de indicação, em palavras dela, a partir dos fatos do conhecimento da RXSync)

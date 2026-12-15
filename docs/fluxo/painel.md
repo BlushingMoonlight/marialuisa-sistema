@@ -19,7 +19,8 @@ saber, em que ordem, de onde vem cada número e como a TV entra. É o passo 1 do
   3. **Como vai cada negócio** (a RXSync, a AVX): o dia de hoje, os 30 dias e o caminho de abordado a resultado.
   4. **Como vai cada frente contra a meta dela:** a meta de cada frente, quem a pôs e quando, e onde a frente está
      (DEC-288).
-  5. **Se a verba está no prumo:** o gasto do mês contra a verba da cerca e o teto do dia.
+  5. **Se a verba está no prumo:** o gasto da IA no mês, da Maria e da empresa, contra o teto da IA do mês e do dia
+     (DEC-343, DEC-431).
 - **Onde é o lugar natural:** a TV só mostra. Agir é no Projeto ou no WhatsApp, como sempre (o painel nunca manda
   comando, não muda nada da Maria e não lê conversa, DEC-219).
 
@@ -40,12 +41,12 @@ por dia: a leitura não grava nada, e o 84 não guarda as execuções que dão c
 | Ordem | O que | De onde | Detalhe |
 | --- | --- | --- | --- |
 | 1 | Esperam você | a soma de: as conversas escaladas que esperam o Jean (`esperam_o_jean` da `ml.totais_do_painel()`), os lotes a aprovar, o plano da Diretora a decidir e as frentes freadas, que só ele retoma | um número só, com a conta por tipo embaixo; zero também aparece, para dizer que nada espera por ele |
-| 2 | Os indicadores do alto | os passos da última hora e de cada 5 minutos dela (o diário de bordo), os abordados de hoje e os de ontem, os leads dos 30 dias e os dos 30 anteriores, as reuniões dos próximos 7 dias, o gasto de hoje contra o teto do dia da cerca | cada um com a comparação, quando há |
+| 2 | Os indicadores do alto | os passos da última hora e de cada 5 minutos dela (o diário de bordo), os abordados de hoje e os de ontem, os leads dos 30 dias e os dos 30 anteriores, as reuniões dos próximos 7 dias, o gasto da IA de hoje contra o teto do dia da IA (DEC-431) | cada um com a comparação, quando há |
 | 3 | A empresa agora | a cerca (sem cerca, ligada ou pausada) e as frentes ativas; por papel, os passos de hoje e o que está fazendo agora; as passagens dos últimos 15 segundos e o total de hoje de cada ligação | o que está fazendo é o tipo do último passo do papel nos últimos 2 minutos, pela lista fixa da seção 3.1; a passagem é só "de quem", "para quem", o tipo e há quantos segundos (seção 3.2) |
 | 4 | Cada negócio | 4 números: os abordados hoje (`hoje.abordados`), os leads dos últimos 30 dias (`leads_30_dias`, somados), as reuniões dos próximos 7 dias (`reunioes_proximos_7_dias`) e, na RXSync, as clínicas em acompanhamento (`clinicas`, somadas), na AVX, os pedidos de orçamento dos 30 dias; os abordados de cada um dos 30 dias; o funil dos 30 dias (abordados, responderam, leads e o resultado do negócio, DEC-207) | só a RXSync e a AVX; a marca de teste e a do Jean ficam de fora |
 | 5 | As frentes | por frente: o número, o negócio, o estado (ativa ou freada), a meta dela (a amostra mínima e os resultados, DEC-288), quem a pôs (o Jean, pelo "mudar verba e meta", ou a Diretora, no plano aprovado; nenhum dos dois, a meta de partida) e a data, os contatos medidos desde a meta (a conta da Analista, `ml.contatos_medidos`, `sql/091`) contra a amostra mínima e os resultados do negócio desses contatos (DEC-207) contra a meta | sem o nicho e sem a cidade (seção 3.3, DEC-289) |
 | 6 | Os passos por hora | os passos de cada papel em cada hora de hoje (o diário de bordo) | só a contagem |
-| 7 | A verba | o gasto de cada dia do mês (`ml.gasto_da_empresa()`) contra a verba do mês da cerca | em reais, sem centavos; a projeção é a conta da página, no ritmo do mês até hoje |
+| 7 | A verba | o gasto da IA de cada dia do mês, como o teto conta (`ml.verba_conta()`, pelo diário: a Maria e a empresa), contra o teto do mês da IA (`ml.verba`, DEC-343, DEC-431) | em reais, sem centavos; a projeção é a conta da página, no ritmo do mês até hoje |
 | 8 | A hora | a hora da leitura | se a leitura falhar, fica o último número e a hora dele, e um aviso de que está sem dado novo; as passagens param |
 
 ### 3.1 A lista fixa do que cada papel faz agora

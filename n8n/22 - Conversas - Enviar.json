@@ -780,7 +780,7 @@
           "value": {
             "evento": "={{ 'fora_do_ar' }}",
             "missao_id": "={{ '' }}",
-            "detalhe": "={{ ($json.f.dias > 1 ? 'desde o dia ' + $json.f.desde + ' às ' + $json.f.de + ' até hoje às ' : $json.f.dias === 1 ? 'desde ontem às ' + $json.f.de + ' até hoje às ' : 'das ' + $json.f.de + ' às ') + $json.f.ate + ($json.f.na_fila > 0 ? ' (' + $json.f.na_fila + (Number($json.f.na_fila) === 1 ? ' mensagem esperava' : ' mensagens esperavam') + ' na fila)' : '') }}"
+            "detalhe": "={{ ($json.f.dias >= 1 ? 'desde o dia ' + $json.f.desde + ' às ' + $json.f.de + ' até hoje às ' : 'das ' + $json.f.de + ' às ') + $json.f.ate + ($json.f.na_fila > 0 ? ' (' + $json.f.na_fila + (Number($json.f.na_fila) === 1 ? ' mensagem esperava' : ' mensagens esperavam') + ' na fila)' : '') }}"
           },
           "matchingColumns": [],
           "schema": [

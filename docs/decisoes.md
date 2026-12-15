@@ -4,10 +4,10 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-419**. A DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-437**. A DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
 
-## DEC-418 — O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado
+## DEC-436 — O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado
 
 11/12/2026. Resposta do Jean à Q-150 (11/12/2026, 13h27). **Completa a DEC-397** (o texto que faltava) e **confirma o
 `pediu_link` da DEC-396**.
@@ -26,6 +26,348 @@ paralelo de 10 e 11/12/2026 acabaram).
   decisão só fecha o desenho, não liga nada. A construção do touch point é um PR à parte.
 - A Q-150 passa para "Respondidas". A seção 3.14 do `docs/fluxo/negocios.md` diz o que ficou decidido.
 - Par: o conhecimento da RXSync (R-042) entra no `rxsync-sistema`, que dá o Merge primeiro.
+
+## DEC-435 — Os avisos que diziam só "um contato" contam quem é
+
+15/12/2026. Pendência do #255, pela regra do Jean de 08/12/2026: o aviso conta como uma pessoa, com o contexto primeiro
+(quem é, de onde ele a conhece ou o que já aconteceu), e só então a novidade e o que ele decide. **Completa a DEC-375**
+(o contexto do aviso, que o #255 acertou no aviso do site). `sql/201`; trava 111; workflows 20, 21, 30 e 61.
+
+- **Quais avisos:** a escalada e a pausa da Supervisora (que diziam o apelido, "a conversa c-..."), o "voltou depois da
+  missão", o teto de respostas, o fim dos retornos, o "voltou a escrever" e a mensagem depois do parecer (que diziam
+  "um contato" ou "um lead").
+- **Como:** o 20, o 21 e o 61 mandam no detalhe só o número do contato; a escalada já levava o número dela. A
+  `ml.contexto_do_aviso` acha o contato por esse número (nunca pelo apelido nem chutando) e devolve, além do contexto da
+  DEC-375, o nome do contato (limpo), o negócio e o final do número. O 30 começa por quem é ("Na prospecção de
+  clínicas, na RXSync, Clínica Exemplo, que conversou comigo em 10/12, precisa de você...") e só então a novidade.
+- **Sem inventar:** quando o banco não tem o contato, o nome ou o contexto, o aviso diz o que tem (a missão, o negócio,
+  a data da última conversa) ou fica no texto de antes. Nunca o número inteiro nem o texto da conversa (trava 111).
+- **Teste:** `testes/banco/201_cadastro_parado_e_missao_encerrada` e `testes/n8n/avisos_com_quem_e.mjs`.
+
+## DEC-434 — Na prospecção, a missão encerrada só responde: nenhum retorno depois do fim (a Q-160)
+
+15/12/2026. Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160. Muda em parte a DEC-184, a DEC-186
+e a DEC-364** (o acompanhamento do lead com a relação aberta, também o retorno da proposta, não puxa mais conversa
+depois do fim da missão de prospecção). `sql/201`; trava 52.
+
+- **A regra:** na prospecção, a missão encerrada só responde. O retorno combinado ao lead com a conversa aberta não sai
+  depois do fim da missão; se a pessoa escrever, ela responde (DEC-178), e o novo vai ao Jean.
+- **Como:** a `ml.retornos_maximos` dá 0 quando a missão dos retornos (`ml.missao_dos_retornos`) é de prospecção e está
+  encerrada. Assim o retorno não sai pela `ml.retornos_a_fazer` nem pela `ml.retorno_vale`, e a relação chega a um fim
+  pela `ml.fim_dos_retornos` (trava 52: toda oportunidade chega a um fim), com o aviso do fim dos retornos ao Jean quando
+  ela já era lead. Não muda a missão permanente do site nem as outras missões.
+- **Teste:** `testes/banco/201_cadastro_parado_e_missao_encerrada`.
+
+## DEC-433 — O cadastro parado no meio: meia hora depois e, sem resposta, mais uma 24 horas depois (a Q-159)
+
+15/12/2026. Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-159; substitui a DEC-351**
+(as 2 horas e a vez única). `sql/201`; trava 109; workflow 30.
+
+- **A regra:** quem começou o cadastro no site do RXSync e não terminou recebe a primeira mensagem da Maria meia hora
+  depois; se não responder, uma segunda 24 horas depois da primeira; depois disso, nada mais.
+- **Como:** a `ml.abrir_retomada` abre a vez do `ficha.iniciada` meia hora depois do evento; a `ml.vezes_do_caso` dá 2,
+  com ou sem o `rxsync.retomada`; o gatilho `ml.cadastro_parado_24_horas` põe a segunda 24 horas depois da primeira (a
+  `ml.retomadas_a_fazer` marcaria o dia útil seguinte).
+- **O que continua:** a janela padrão de horário de envio e o opt-out; se a ficha for concluída ou a pessoa responder, a
+  vez para (DEC-276); o "pare", a lista do não, o evento com mais de 72 horas e quem já conversa com ela na marca.
+- **No aviso ao Jean (o 30):** "chamo meia hora depois, na janela, ..., e, se a pessoa não responder, mais uma vez 24
+  horas depois".
+- **Teste:** `testes/banco/201_cadastro_parado_e_missao_encerrada` (e os 81, 93, 140 e 151 com as 2 vezes).
+
+## DEC-432 — A missão encerrada que fecha a escalada tira a pausa do contato (a Q-158)
+
+15/12/2026. Decisões do Jean de 15/12/2026, 13h58, passadas pelo orquestrador. **Responde a Q-158; completa a DEC-427
+e muda a resposta da DEC-430** (o contato da escalada fechada não fica mais pausado). `sql/200`; trava 130; workflows
+17 e 30.
+
+- **A pausa sai junto:** a missão encerrada só responde (ela não puxa conversa, mas responde quem escreve). Então,
+  quando ela fecha a escalada (DEC-427), o contato sai da pausa que a escalada ou a Supervisora pôs
+  (`contatos.pausado_em` e `pausa`), em todo tipo de escalada, como o Jean decidiu (a sugestão de manter a pausa na
+  LGPD, na hostil e no risco de bloqueio não foi a escolhida). Quem voltar a escrever recebe a resposta de uma vez da
+  DEC-178, e o Jean é avisado do que for novo. Não mudam: a conversa segurada pelo Projeto (`segurada_em`, só o
+  "retomar" solta), a saída, o bloqueio e a lista dos que ela não responde; e a missão permanente, que não fecha a
+  escalada (DEC-365).
+- **O "libera a escalada N" numa escalada fechada (DEC-430):** como o contato não fica mais pausado, o 17 e o 73 dizem
+  que ela foi fechada, quando e por quê, que não libera mais, e que, se a pessoa voltar a escrever, ela responde uma vez
+  e avisa o que for novo. O texto de "continua pausado" fica só para o contato que outra escalada pausou depois; e, se a
+  conversa estiver segurada pelo Projeto, dizem que ela continua segurada e que ela não responde.
+- **A limpeza das escaladas antigas (o ok do Jean ao SQL do #252):** o `sql/200` fecha as escaladas que esperam o Jean
+  ou foram liberadas e não usadas, abertas antes do fim de uma missão (não permanente) já encerrada, com o motivo
+  `missao_encerrada` e a hora, e tira a pausa desses contatos (também a dos que o gatilho do `sql/197` fechou antes desta
+  regra). A que nasceu depois do fim (quem voltou a escrever e pediu os dados, por exemplo) o gatilho nunca fecharia, e
+  fica esperando o Jean. Não apaga nada. O número de linhas sai no registro da aplicação, sem dado de contato.
+- **Nos avisos da vez do site (o 30):** desde a DEC-364 a vez escreve no máximo 2 vezes (a resposta e uma retomada), mas
+  o aviso só dizia "e retomo" com 3; com 2, dizia "uma vez". Agora, com 2, diz "e retomo uma vez, se a pessoa não
+  responder". E saiu do 30 a última fórmula de sistema que sobrava no código ("(nome do contato, texto de terceiro)",
+  que já não aparecia em nenhum aviso; DEC-375).
+- **Teste:** `testes/banco/200_escalada_fechada_tira_a_pausa` (e os 198 e 199 com o contato fora da pausa) e
+  `testes/n8n/antes_de_ligar.mjs`.
+
+## DEC-431 — As pendências do #253 e o gasto da IA no painel de TV
+
+15/12/2026. Pendências do #253 e defeitos passados pelo orquestrador. **Completa a DEC-429 e a DEC-430; muda em parte
+a DEC-289** (a verba do painel) e o "edited" das Actions (ADR 0016, item 13). `sql/199`; workflows
+17 e 73; trava 131; `.github/workflows/`.
+
+- **O "liberar" pelo Projeto numa escalada fechada:** o 73 respondia "já liberada". Agora a `ml.liberar_contato`
+  devolve o motivo "fechada" com a mesma conta da `ml.pedir_liberar_contato` (a `ml.escalada_fechada`: quando, por quê
+  e se o contato continua pausado), sem mudar a escalada nem a pausa, e o 73 devolve o `texto` igual ao do 17 (DEC-430).
+  Depois do "pode" pelo WhatsApp, o 17 diz esse texto.
+- **As duas esperas curtas da vez da frente:** a mensagem da outra frente que espera o ritmo da prospecção (o intervalo,
+  que a fila não marca, ou o limite do dia da missão) e a que a fila não leu numa rodada anterior do mesmo horário (uma
+  rodada marcou a espera da cota depois de ela entrar na fila, e ela não foi tentada desde então) não seguram mais a
+  vez: a frente que esperava por elas passa como nas outras. Seguram a vez, como antes: a que está saindo (a fila já a
+  escolheu), a que parou só na cota (DEC-429) e, na mesma rodada, a que ainda não foi lida. A conta do ritmo sem a trava saiu para a `ml.ritmo_agora`, que a vez pergunta; a `ml.ritmo_segura` é a
+  trava e a mesma conta. O limite de 5 por horário e 15 por dia continua na `ml.contar_abordagem`, depois da trava.
+- **O gasto da IA no painel:** a TV mostrava R$ 0 porque contava só o gasto da empresa de agentes (a
+  `ml.gasto_da_empresa()`) contra a verba da cerca; com a cerca desligada e sem missão da empresa no mês, os dois davam
+  zero, mesmo com a Maria chamando a IA. Agora a verba do painel é a da IA inteira: o gasto de hoje, do mês e de cada
+  dia como o teto conta (a `ml.verba_conta()`, pelo diário) contra o teto da IA do mês e do dia (a `ml.verba`, DEC-343).
+  As chaves da leitura são as mesmas: o `marialuisa-painel` não muda. O corte do trabalho da empresa continua na verba
+  da cerca (a `ml.gasto_da_empresa()`), fora do painel.
+- **O "edited" das Actions:** a edição só do título ou da descrição rodava num grupo à parte e não cancelava o teste,
+  mas o job dela, pulado, tinha o mesmo nome do teste e ficava por cima dele no mesmo commit (no PR vale a última
+  conferência de cada nome): o teste aparecia como pulado. E duas edições seguidas cancelavam uma à outra. Agora, nas
+  Actions "Conferir n8n e SQL", "Régua" e "Testar o banco", a edição sem base nova roda num grupo só dela (com o número
+  da rodada) e o job pulado tem outro nome ("(edição do PR)"). A troca de base continua no grupo do PR e roda tudo. A
+  "Verificar" fica como estava: ela não tem job pulado, e a edição confere o mesmo commit com o título novo (trava 67).
+- **Teste:** `testes/banco/199_pendencias_do_253_e_verba_do_painel` e `testes/n8n/avisos_de_negocio.mjs`.
+
+## DEC-430 — O "libera a escalada N" numa escalada fechada diz que ela foi fechada
+
+15/12/2026. Defeito passado pelo orquestrador. **Completa a DEC-427.** `sql/198`; workflow 17.
+
+- **O defeito:** o "libera a escalada N" numa escalada que a missão encerrada fechou (DEC-427) respondia "Essa
+  escalada já foi liberada.", o que não é verdade.
+- **Agora:** a `ml.pedir_liberar_contato` devolve o motivo "fechada", a data ("hoje" ou "em DD/MM", DEC-425), a hora,
+  o porquê gravado (`fechada_por`) e se o contato continua pausado, sem criar ordem pendente. O 17 diz ao Jean que ela
+  foi fechada, quando e por quê, que não libera mais, e o que acontece com a pessoa: a escalada que esperava deixa o
+  contato pausado (a fechada não tira a pausa; só a liberação tira, DEC-241), e então, se ela voltar a escrever, a Maria
+  não responde; sem a pausa (a liberada ainda não usada), ela responde uma vez e avisa o que for novo (DEC-178). Para
+  falar com a pessoa, o caminho que o manual já dá: o recado pelo Projeto, que só sai se o contato tiver outra conversa
+  aberta na mesma marca (DEC-354), ou uma missão nova (DEC-195). A escalada liberada ou usada continua com "Essa
+  escalada já foi liberada.". Se a pausa deve sair junto quando a missão fecha a escalada fica para o Jean (Q-158).
+- **Teste:** `testes/banco/198_vez_da_frente_e_escalada_fechada` e `testes/n8n/avisos_de_negocio.mjs`.
+
+## DEC-429 — A frente da vez que não consegue mandar perde a vez no horário
+
+15/12/2026. Defeito passado pelo orquestrador. **Completa a DEC-423.** `sql/198`; trava 131.
+
+- **O defeito:** as 5 abordagens de cada horário vão por vez entre as frentes que têm mensagem esperando (DEC-423). A
+  frente da vez presa por outro motivo (o horário de atendimento do contato fora de todos os horários, a janela da
+  missão) continuava contando como "esperando": a outra frente aguardava a vez dela e o horário sobrava, todo dia.
+- **Agora:** a frente só segura a vez com uma mensagem que pode sair: a que a fila ainda não tentou neste horário, ou
+  cuja última tentativa parou só na cota ou na vez (a marca `mensagens.cota_esperou_em`, gravada pela
+  `ml.cota_do_horario_cheia(mensagem)` e pela `ml.contar_abordagem`). A mensagem tentada neste horário e parada por
+  outro motivo não segura a vez de ninguém, e a outra frente usa o horário. No horário seguinte, a frente presa volta a
+  esperar até a fila tentá-la de novo. O limite de 5 por horário e 15 por dia continua na `ml.contar_abordagem`, com a
+  conta depois da trava (sem corrida entre dois envios). A mensagem que a fila já mandou sair (o `enviando_em` gravado
+  com a `tentou_em`) não conta como presa. Ficam como antes, segurando a vez: a que espera o intervalo do ritmo (a fila
+  não marca a tentativa, e ela sai em minutos) e a que a fila não chegou a ler na rodada (as duas saíram na DEC-431).
+- **Teste:** `testes/banco/198_vez_da_frente_e_escalada_fechada` (a frente presa leva 1 sem o `sql/198` e 5 com ele; o
+  dia fecha em 15).
+
+## DEC-428 — O "›" dos caminhos sai como "›" em todo envio dela
+
+15/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Muda em parte a DEC-098 e a DEC-119** (as aspas
+angulares). `sql/197`; workflows 17 e 30.
+
+- **O defeito:** num recado do Jean, o sinal "›" dos caminhos ("Agenda › Nova consulta") chegou ao contato como aspas.
+  A troca acontecia na origem, na limpeza dos sinais (a `ml.limpar_sinais`, que o 22 passa em toda mensagem da fila):
+  toda aspa angular, também o "›" sozinho, virava aspas. A Evolution e o escape não mexiam nele.
+- **Agora:** as aspas angulares em par ("‹modelo›", "«modelo»") e as que sobram ("«", "»", "‹") viram aspas; só o
+  "›" sozinho fica, no que vai ao
+  contato (a `ml.limpar_sinais`) e no que vai ao Jean (a limpeza do 30 e a do 17, a mesma regra).
+- **Teste:** `testes/banco/197_escalada_lembrete_e_missao_encerrada` e `testes/n8n/escaladas_esperando.mjs`.
+
+## DEC-427 — Encerrar a missão fecha as escaladas dela
+
+15/12/2026. Defeito visto em 14/12/2026, passado pelo orquestrador. `sql/197`; trava 130.
+
+- **O defeito:** uma escalada ficou aberta depois de a missão dela ser encerrada, e foi fechada à mão em 14/12.
+- **Agora:** encerrar a missão (fora a permanente, que reabre com o lead novo e guarda a escalada para o Jean
+  liberar, DEC-365), por qualquer caminho (o comando do 12, o esquecer, o fim do lote, a API), fecha as
+  escaladas dos contatos dela que esperam o Jean ou que foram liberadas e ainda não foram usadas: o estado novo
+  "fechada", com `fechada_por` = `missao_encerrada` e `fechada_em`. A fechada não lembra, não conta no painel nem na
+  "Ler estado". O contato fica como a missão deixou.
+- **As que já estão abertas assim:** o `sql/197` não mexe nelas. A limpeza é um SQL à parte, que muda dado de produção
+  e espera o ok do Jean (descrito no PR).
+- **Teste:** `testes/banco/197_escalada_lembrete_e_missao_encerrada`.
+
+## DEC-426 — A escalada sem resposta do Jean volta a ele num lembrete por dia
+
+15/12/2026. Defeito visto em 07/12/2026 (a missão ficou pausada uma semana sem lembrar o Jean), passado pelo
+orquestrador. `sql/197`; workflows 93 e 30; trava 130.
+
+- **Agora:** a escalada que espera o Jean desde um dia anterior volta a ele pelo WhatsApp (trava 76), num aviso só por
+  dia com todas as que esperam, na primeira checagem entre 9h e 18h de Brasília, nunca no dia em que abriu, como o
+  lembrete por dia dos Alertas do RXSync (rxsync-sistema DEC-386). O aviso diz, de cada uma, o número, o negócio,
+  desde quando e o que destrava (DEC-421, DEC-425); até 10 e "mais N no Projeto"; nunca o texto do contato.
+- **Por que um só por dia:** um aviso por escalada, ou de hora em hora, viraria barulho; a primeira checagem da faixa
+  junta tudo. Sai todos os dias, também no sábado e no domingo, como o lembrete do RXSync: a conversa parada não espera
+  o fim de semana.
+- **Teste:** `testes/banco/197_escalada_lembrete_e_missao_encerrada` e `testes/n8n/escaladas_esperando.mjs`.
+
+## DEC-425 — Nos avisos ao Jean, a data e o título abreviado com ponto
+
+15/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Muda em parte a DEC-375** (a data como uma pessoa
+diz). `sql/196`; workflows 30 e 22.
+
+- **O defeito:** os avisos diziam "ontem" (e "há 3 dias") no lugar da data, e o aviso lido no dia seguinte ficava
+  errado; e o nome do contato perdia o ponto do título ("Dra Ana"), porque a limpeza do nome tirava todo ponto.
+- **Agora:** a `ml.quando_foi` diz "hoje" ou a data ("em 13/12", com o ano quando é de outro ano), nunca "ontem" nem
+  "há N dias"; o 30 só aceita esses dois formatos. O aviso de que ela ficou fora do ar (o 22) diz "desde o dia 13/12"
+  também quando foi no dia anterior. No 30, o título abreviado no começo de uma palavra do nome (Dr, Dra, Sr, Sra, Srta,
+  Prof, Profa) volta com o ponto; o artigo pelo nome (DEC-379) continua neutro com o título.
+- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica` e `testes/n8n/avisos_de_negocio.mjs`.
+
+## DEC-424 — A resposta automática de ausência e de saudação não recebe resposta como pessoa
+
+15/12/2026. Defeito de 14/12/2026, passado pelo orquestrador; corrigida no mesmo PR pelo revisor. **Completa a DEC-370
+e a DEC-373.** `sql/196`; trava 129; workflow 21.
+
+- **O defeito:** um contato respondeu com a mensagem de ausência da empresa (o texto pronto do WhatsApp Business), a
+  IA não marcou o robô, e ela respondeu como se fosse uma pessoa, fora do roteiro. Com a prospecção falando com
+  empresas, a mensagem de ausência e a de saudação vão chegar muito.
+- **O padrão (pesquisado):** o WhatsApp Business tem duas mensagens prontas que o aplicativo manda sozinho: a de
+  ausência (fora do horário ou sempre: "no momento não estamos disponíveis", "nosso horário de atendimento é...",
+  "retornaremos assim que possível", "esta é uma mensagem automática") e a de saudação (ao primeiro contato ou depois de
+  14 dias sem conversa: "seja bem-vindo", "obrigado por entrar em contato"). São frases de empresa, no plural ou
+  impessoais.
+- **A regra:** a mensagem do contato só conta como resposta automática com as três coisas juntas:
+  1. **o texto pronto** (`ml.resposta_automatica`): só frases de empresa, ancoradas ("esta é uma mensagem automática",
+     "fora do horário de atendimento", "não estamos disponíveis", "retornaremos assim que possível", "seja bem-vindo à",
+     "obrigado por entrar em contato com"); nunca a palavra solta ("é mensagem automática?") nem o "obrigado pelo
+     contato", que a pessoa também escreve; e **nunca com "?"**, nem a saudação que pergunta "como podemos ajudar?";
+  2. **a hora** (`ml.entrada_automatica`): o aplicativo manda a ausência e a saudação sozinho, assim que recebe a
+     mensagem, com o celular da empresa conectado. A entrada conta só quando chega **até 5 minutos depois de uma
+     mensagem dela que saiu**, ou quando é **a primeira entrada do contato depois da abertura** (o celular estava fora
+     da internet e mandou mais tarde). Quem escreve primeiro nunca conta;
+  3. **nenhum sinal de pessoa da IA** nesta resposta (o 21 manda): perguntou se é IA, pediu para sair, ou o estado
+     interessado, lead, quer fechar ou proposta recebida.
+- **Agora:** com as três, a resposta dela não sai já na primeira (descartada, motivo `resposta_automatica`), mesmo
+  que a IA não tenha visto o robô, e o contato fica marcado como robô (DEC-370): nada a frio enquanto isso. Ela espera a
+  resposta de uma pessoa, e a pessoa que responde tira a marca (DEC-372). O menu de atendimento continua como no
+  manual (DEC-194): uma mensagem curta pedindo uma pessoa.
+- **A correção do revisor do #251:** na primeira versão, a frase solta calava a Maria diante de pessoas ("Isso é
+  mensagem automática?", "Obrigado pelo contato! Tenho interesse", "Estamos em horário de almoço, já já respondo",
+  "Agora estou fora do horário, amanhã te respondo"). Essas frases agora são testes negativos.
+- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica` e `testes/n8n/chamar_depois.mjs`.
+
+## DEC-423 — A cota de abordagens repartida entre as frentes
+
+15/12/2026. Defeito visto no ensaio da empresa, passado pelo orquestrador. **Completa a DEC-418.** `sql/196`; trava 126.
+
+- **O defeito:** as 5 abordagens de cada horário saíam na ordem da fila; a frente com o lote mais velho gastava o
+  horário inteiro e a outra esperava o próximo.
+- **Agora:** as 5 do horário vão por vez entre as frentes que têm primeira mensagem esperando (na fila, de um lote
+  liberado, com a frente trabalhando): uma frente só pega mais uma quando nenhuma outra que espera tem menos do que ela
+  no horário (`ml.vez_da_frente`, na `ml.liberar_envio` e, depois da trava, na `ml.contar_abordagem`). Com duas
+  frentes, 3 e 2; com uma, as 5. Continua no máximo 5 por horário e 15 por dia, e o que sobra não passa ao horário
+  seguinte.
+- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica`.
+
+## DEC-422 — O alarme do teto de verba não se perde
+
+15/12/2026. Defeito visto no ensaio da empresa (marialuisa-sistema#248), passado pelo orquestrador. **Completa a
+DEC-225.** `sql/196`; trava 128; workflow 06.
+
+- **O defeito (a causa):** a `ml.verba_livre()` marcava o corte e devolvia o "avisar" a quem a chamasse primeiro. O 70,
+  o 76 e o 83 chamam a mesma função para saber se há verba, e não avisam; quando um deles chegava antes do 06, o corte
+  ficava marcado, o "avisar" se gastava ali, e o 06 nunca mandava o e-mail. O corte da IA funcionava. Já falhava antes
+  do ensaio: desde que o 70, o 76 e o 83 leem a verba pela mesma função, sempre que um deles chegava ao teto antes de
+  uma conversa.
+- **Agora:** a marca do corte e a do alarme são duas (`ml.verba.avisada`). Só o 06 (a `ml.verba_livre(true)`) recebe o
+  "avisar" e marca o alarme como dado, uma vez por corte; o 70, o 76 e o 83 leem sem gastar. O corte que ficou mais de
+  5 minutos sem alarme (o 06 não rodou, ou caiu antes de avisar) sai pelo 01, de hora em hora, por e-mail. Quando a
+  verba volta, o 05 tira as duas marcas.
+- **Teste:** `testes/banco/196_alarme_cota_e_resposta_automatica`.
+
+## DEC-421 — A resposta do Jean à pergunta e à resposta retida sai com as palavras dele
+
+14/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Muda em parte a DEC-259** (a resposta do Jean ia à
+Maria, que a reescrevia). `sql/195`; trava 127.
+
+- **O defeito:** no "libera a escalada N, e a resposta", a Maria reescrevia a resposta do Jean e acrescentava fatos que
+  tirou da conversa (uma data); a conferência de saída (trava 80) segurava a versão dela, a conversa voltava ao Jean
+  como resposta retida, e de novo, em volta. O recado, que sai com as palavras do Jean, funcionava.
+- **Agora:** na pergunta e na resposta retida, com a resposta escrita, fora das missões da empresa e fora do chat do
+  suporte, a `ml.liberar_contato` põe a resposta do Jean na fila do contato como ele escreveu (até 3 balões, pela linha
+  em branco, como toda resposta), sem a IA, e o 73 não chama o 21. Nenhum fato é acrescentado, e a conferência das
+  respostas dela na fila (`ml.desmentidos_na_fila`, trava 103) não segura o que o Jean escreveu
+  (`mensagens.palavras_do_jean`). Como no recado, o 22 tira só os sinais de sempre (dois-pontos, travessão) e passa a
+  `ml.conferir_saida` (emoji, se dizer humana, fechar ou pagar, CPF e CNPJ, dado do Jean) e a conferência de venda (o
+  nome do Jean para fora, `cita_o_jean`, trava 101); o "pra todos" continua igual. A conta de quando a resposta sai
+  literal é uma só (`ml.resposta_do_jean_literal`), para a liberação e para o aviso que diz como destravar.
+- **O que fica como estava:** o "libera a escalada N" sem resposta (ela responde à última mensagem da pessoa, sem a
+  Supervisora), as escaladas da empresa (a orientação vai à Maria) e o chat do suporte (DEC-400, ela responde como quem
+  sabe).
+
+## DEC-420 — O aviso de que o contato respondeu diz a verdade quando ela não vai responder
+
+14/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Completa a DEC-353.** `sql/195`, workflow 30; trava
+127.
+
+- **O defeito:** com a conversa parada por uma escalada, o aviso dizia "Eu sigo a conversa pelo roteiro e pelo
+  conhecimento, sem esperar você", e ela não respondia nada.
+- **Agora:** a `ml.respostas_para_avisar` manda junto o porquê de ela não responder (`ml.por_que_nao_responde`): o
+  contato pausado por uma escalada (com o número dela), a conversa segurada pelo Projeto ou a missão pausada. O 30 diz
+  que ela não responde, o porquê e o que o Jean manda para destravar: "libera a escalada N, e a resposta, que sai como
+  você escrever" na pergunta e na resposta retida que saem literais (DEC-421), e "libera a escalada N, e o que eu faço"
+  nas que passam pela IA (a empresa, o suporte, as outras escaladas); pedir no Projeto para retomar a conversa; retomar
+  a missão. Sem o porquê, o texto de antes.
+
+## DEC-419 — Quem escreve recebe resposta, ou o Jean sabe na hora por quê
+
+14/12/2026. Defeito visto pelo Jean, passado pelo orquestrador. **Completa a DEC-069, a DEC-145 e a DEC-353.**
+`sql/195`, workflows 93 e 30; trava 127.
+
+- **O defeito:** mensagens prontas de quem queria começar ficaram "sem resposta da IA", e o Jean só soube ao abrir a
+  conversa. A mensagem fica assim quando a IA falha (o 06 deu erro ou devolveu fora do esquema) e quando chega com a
+  missão pausada (fica guardada para a volta, DEC-145); a do contato pausado ou da conversa segurada fica sem resposta.
+  Em nenhum dos casos o Jean era avisado daquela pessoa.
+- **Agora:** a `ml.respostas_para_avisar` (o 93, a cada minuto) leva também a mensagem que ficou sem resposta, e o 30
+  avisa "Uma mensagem ficou sem resposta" com o porquê e o que destrava: a IA que deu erro (ela tenta de novo de hora
+  em hora, até 3 vezes, e o Jean pode mandar o recado já), a missão pausada, o contato pausado por uma escalada e a
+  conversa segurada. Uma vez por contato a cada hora (`contatos.sem_resposta_avisada_em`), sem o texto da pessoa.
+- **Fica de fora:** os contatos das missões da empresa de agentes (a empresa tem os alarmes dela: a Supervisora, os
+  freios e o relatório), a IA parada e o teto de verba (já avisam o Jean uma vez, e o 05 responde quando voltam), o
+  áudio ainda na transcrição, a mensagem que a resposta fixa atendeu, a que já tem resposta, a que abriu a escalada que
+  espera ou veio antes dela (o aviso da escalada já saiu), quem saiu, o grupo, a lista do não e os bloqueados. A mesma
+  mensagem não vira dois avisos.
+- **Sem o banco nesta sessão:** a causa da conversa de 14/12 foi achada pelo código, não pela conversa; os casos acima
+  cobrem as duas causas possíveis (a IA que falhou e a missão pausada).
+
+## DEC-418 — A empresa de agentes trabalha sozinha: sem o teste de legítimo interesse, 15 abordagens por dia e a abertura de cada nicho
+
+14/12/2026. Decisão do Jean, passada pelo orquestrador. **Muda a DEC-218** (o teste de legítimo interesse deixa de ser
+exigido) **e completa a DEC-210, a DEC-242 e a DEC-243.** `sql/194`; travas 60 e 126. O fluxo:
+`docs/fluxo/empresa.md`, seções 2, 3 e 8.
+
+- **Sozinha, como já existe:** a empresa trabalha nos dias úteis, só para a RXSync, com clínicas e consultórios, pela
+  cerca que o Jean aprova uma vez (o "bora trabalhar").
+- **Sem o teste de legítimo interesse:** o Jean assume o risco jurídico. A cerca não pede mais o teste do nicho
+  (`nicho_sem_teste` saiu); a `ml.testes_li` fica como a lista dos nichos da empresa, com a versão e o documento do
+  teste opcionais, e o lead novo guarda a versão só se o nicho tiver uma. A base legal continua registrada como o
+  legítimo interesse (art. 7º, IX).
+- **O que fica como está:** o opt-out na hora e para sempre, o registro da origem de cada contato (a origem, a data e a
+  base legal), o teto de gasto (o da cerca e o da `ml.verba`), as aberturas aprovadas e todas as outras travas (os
+  freios, a Revisora, o "não incomodar", a janela).
+- **15 abordagens novas por dia:** a abordagem é a primeira mensagem da empresa a um contato novo. São 5 por horário,
+  em 3 horários, só de segunda a sexta: de manhã (8h às 12h), à tarde (12h às 16h) e no fim da tarde (16h às 19h).
+  Sem a janela do Jean, a cerca grava a padrão (DEC-263) só nos dias úteis, sem o sábado; os feriados contam como dia
+  útil. O banco confere antes de cada primeira mensagem: a `ml.liberar_envio` segura a que não tem cota no horário (ela
+  vai ao fim da fila), e a `ml.reservar_envio` conta na hora de sair (`ml.contar_abordagem`, `ml.abordagens`); a mesma
+  mensagem conta uma vez. O que não sai num
+  horário fica na fila e não aumenta a cota do seguinte. O lote do dia não põe na fila mais do que ainda cabe no dia.
+  As respostas, os retornos e os recados não entram na conta.
+- **Cada nicho com a abertura testada dele:** a abertura do nicho é a do roteiro que o Jean aprovou para ele
+  (`ml.roteiros`, DEC-105), na versão que vale, e só depois de ela ter saído pelo menos uma vez numa prospecção
+  (`ml.abertura_do_nicho`). A abertura de um nicho nunca vai a outro; nicho sem abertura testada não recebe abordagem
+  (a frente dele não pesquisa nem abre lote). A cerca não leva mais aberturas: o nicho novo entra na cerca pelo roteiro dele
+  (`nicho_sem_abertura` sem roteiro), e a resposta do "ligar" mostra ao Jean os nichos que ainda não têm abertura
+  testada. Nada se inventa: só os roteiros já aprovados.
+- **A Analista** escolhe entre a A e a B da abertura testada do nicho da frente (no lugar das da cerca).
 
 ## DEC-417 — O aviso da "Proteger" sem perda, sem enxurrada e com o limite contado
 
@@ -815,7 +1157,7 @@ trava 42). No `sql/136`.
 
 10/12/2026. Regra do Jean de 08/12; o alcance, decisão dele de 10/12, 18h09 ("o que o Jean manda ela faz, sem trava
 contra ele"), passada pelo orquestrador. **Completa a DEC-182, a DEC-196, a DEC-276 e a DEC-342** (que fica: a missão
-do Jean não tem trava).
+do Jean não tem trava). **Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, nenhum retorno sai.
 
 - **Vale só na iniciativa dela:** a prospecção da empresa de agentes, a indicação, as retomadas e os retornos
   automáticos. A missão que o Jean cria fica fora (a `ml.no_crm_recente` segue sempre falsa).
@@ -952,7 +1294,7 @@ padrão. Em 10/12, a pergunta "horario_do_lead" deixou duas leads paradas, esper
 - Ficam as duas perguntas que só o Jean sabe responder: se a reunião que passou aconteceu e qual é o próximo passo
   depois da reunião.
 
-## DEC-351 — O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só
+## DEC-351 — O cadastro parado no meio: a Maria chama 2 horas depois, uma vez só (substituída pela DEC-433)
 
 10/12/2026. Decisão do Jean: a pessoa que começou o cadastro no site do RXSync e parou no meio recebe uma mensagem da
 Maria 2 horas depois ("no dia seguinte a pessoa pode já ter fechado com outro"), uma vez só, e nada mais se não
@@ -3247,6 +3589,9 @@ reunião. **Substituída em parte pela DEC-263:** a missão permanente nasce com
 
 ## DEC-259 — Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano)
 
+**Mudou em parte pela DEC-421:** a resposta do Jean à pergunta e à resposta retida sai com as palavras dele, sem
+passar pela Maria (fora da empresa e do suporte).
+
 05/12/2026. O passo 5 da seção 10 do [plano](planos/maria-funcionaria.md), no `sql/076` e nos workflows 21, 30 e 17.
 Tudo depende do touch point novo `geral.avisos_de_negocio`, construído e desligado (trava 87): desligado, os avisos, as
 respostas e as escaladas seguem como antes. A única coisa que vale já é o "liga" e o "desliga" de um touch point pelo
@@ -4090,6 +4435,9 @@ leitura (trava 70). O desenho e a construção são os PRs 9 e 10 da ordem; o ti
 
 ## DEC-218 — O teste de legítimo interesse por nicho e o registro de cada contato
 
+**Mudada pela DEC-418:** o teste de legítimo interesse deixou de ser exigido para o nicho entrar na cerca; o registro de
+cada contato (a origem, a data e a base legal) continua.
+
 03/12/2026. Decisão do Jean (plano da empresa de agentes, decisão 14). A base legal da prospecção é o legítimo
 interesse (LGPD, art. 7º, IX, e art. 10).
 - **Um teste por nicho**, no modelo do Anexo II do guia de legítimo interesse da ANPD (fevereiro de 2024): finalidade,
@@ -4501,6 +4849,9 @@ O resumo do CRM vai só quando o Jean pede.
 CRM" (DEC-185). Ela marca "proposta enviada". Três dias úteis depois, ela pergunta à pessoa se viu e se ficou alguma
 dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou condição vão ao Jean na hora.
 
+**Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, o retorno da proposta também não sai; ela só
+responde.
+
 ## DEC-185 — O comando "atualizar o CRM" e as perguntas dela ao Jean
 
 03/12/2026. Resposta do Jean à Q-083.
@@ -4519,7 +4870,8 @@ dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou co
 ## DEC-184 — Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228)
 
 03/12/2026. Resposta do Jean à Q-082. **Muda a DEC-178 e, no PR que constrói o acompanhamento, a trava 47 na
-prospecção.** Quem já se interessou continua
+prospecção.** **Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, ela só responde, e os retornos
+não saem. Quem já se interessou continua
 sendo acompanhado depois do fim da prospecção, com a conversa e os retornos. O acompanhamento dela vai até um destes
 fins:
 - fechou;
