@@ -148,7 +148,10 @@ gasto e as outras travas.
 - A frente da vez que não consegue mandar perde a vez no mesmo horário (DEC-429, trava 131): a mensagem que a fila
   tentou neste horário e que parou por outro motivo (o horário de atendimento do contato, a janela da missão) não conta
   como esperando; conta a que a fila ainda não tentou no horário e a que parou só na cota ou na vez (a marca
-  `cota_esperou_em`). A outra frente usa o horário; o limite de 5 e 15 não muda.
+  `cota_esperou_em`). A outra frente usa o horário; o limite de 5 e 15 não muda. Também não contam como esperando as
+  duas esperas curtas (DEC-431): a que espera o ritmo da prospecção (o intervalo ou o limite do dia da missão, que a
+  fila não marca) e a que a fila não leu numa rodada anterior do mesmo horário (a rodada acabou antes dela). Na mesma
+  rodada, a que ainda não foi lida conta, como antes.
 - A frente cujo nicho não tem abertura testada não é pesquisada nem abre lote (`ml.frentes_do_dia`): nada se gasta nem
   se grava à toa.
 - O lote do dia não põe na fila mais do que ainda cabe no dia (15 menos as que saíram, menos as que já esperam).

@@ -14,12 +14,16 @@ permissions:
 
 concurrency:
   # ADR 0016: um push novo no mesmo PR cancela a rodada velha, que já não vale.
-  # A edição só do título ou da descrição fica num grupo à parte (ADR 0016, item 13).
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edicao' || '' }}
+  # A edição só do título ou da descrição fica num grupo só dela (o número da rodada): não cancela o teste que está
+  # rodando nem outra edição (ADR 0016, item 13; DEC-431).
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-edicao-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
   regua:
+    # A edição só do título ou da descrição pula este job com outro nome: o "pulado" dela não fica por cima do resultado
+    # do teste no mesmo commit (no PR, vale a última conferência de cada nome; DEC-431).
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'regua (edição do PR)' || 'regua' }}
     # ADR 0016, item 13: numa pilha de PRs, só o topo roda. Só o PR com base na main e fora de rascunho; o "edited" só
     # conta quando a base muda. O "Run workflow" roda sempre.
     if: >-
