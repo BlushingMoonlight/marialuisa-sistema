@@ -322,7 +322,8 @@ flowchart TD
   aviso diz, de cada uma, o número, o negócio, desde quando (a data, DEC-425) e o que o Jean manda para destravar
   ("libera a escalada N, e o que eu faço", ou "e a resposta" na pergunta e na retida, DEC-421); até 10 na lista e "mais
   N no Projeto". Nunca o texto do contato. Mensagens do Jean: nenhuma nova; a resposta é a de sempre.
-- **A missão encerrada (DEC-427):** encerrar a missão, por qualquer caminho (o comando, o esquecer, o fim do lote, a
+- **A missão encerrada (DEC-427):** encerrar a missão (fora a permanente, que reabre com o lead novo, DEC-365, e
+  guarda a escalada para o Jean liberar), por qualquer caminho (o comando, o esquecer, o fim do lote, a
   API), fecha as escaladas dos contatos dela que esperam o Jean ou que foram liberadas e ainda não foram usadas: o
   estado vira "fechada", com o motivo `missao_encerrada` e a hora. A escalada fechada não lembra, não conta no "Esperam
   você" do painel e não aparece na "Ler estado".

@@ -85,6 +85,11 @@ BEGIN
   ASSERT (SELECT estado FROM ml.escaladas WHERE id = e1) IN ('fechada', 'usada'), 'a liberada ficou liberada';
   ASSERT (SELECT estado FROM ml.escaladas WHERE id = e3) = 'esperando', 'fechou a escalada de outra missão';
   ASSERT ml.escaladas_para_lembrar(as10 + interval '3 days') ->0->>'detalhe' NOT LIKE '%"esc": ' || e2 || '%', 'lembrou a fechada';
+  -- A permanente encerrada não fecha: ela reabre com o lead novo, e o Jean precisa da escalada para liberar.
+  UPDATE ml.missoes SET permanente = true WHERE id = m2;
+  UPDATE ml.missoes SET estado = 'encerrada', encerrada_em = now() WHERE id = m2;
+  ASSERT (SELECT estado FROM ml.escaladas WHERE id = e3) = 'esperando', 'fechou a escalada da permanente';
+  UPDATE ml.missoes SET permanente = false, estado = 'em_andamento', encerrada_em = NULL WHERE id = m2;
   -- O encerramento por outro caminho (uma atualização direta, como o esquecer e a API fazem) também fecha.
   UPDATE ml.missoes SET estado = 'encerrada', encerrada_em = now() WHERE id = m2;
   ASSERT (SELECT estado = 'fechada' AND fechada_por = 'missao_encerrada' FROM ml.escaladas WHERE id = e3), 'o outro caminho não fechou';
@@ -95,6 +100,9 @@ BEGIN
   ASSERT ml.limpar_sinais('Agenda › Ajustes da agenda › Feriados') = 'Agenda › Ajustes da agenda › Feriados', 'o caminho de 3';
   ASSERT ml.limpar_sinais('o ‹modelo› novo') = 'o "modelo" novo', 'o par simples: ' || ml.limpar_sinais('o ‹modelo› novo');
   ASSERT ml.limpar_sinais('o «modelo» novo') = 'o "modelo" novo', 'o par duplo';
+  ASSERT ml.limpar_sinais('»olá«') = '"olá"', 'o par invertido: ' || ml.limpar_sinais('»olá«');
+  ASSERT ml.limpar_sinais('«a ‹b› c»') = '"a "b" c"', 'o aninhado: ' || ml.limpar_sinais('«a ‹b› c»');
+  ASSERT ml.limpar_sinais('o » sozinho') = 'o " sozinho', 'o » sozinho';
 END
 $t$;
 ROLLBACK;

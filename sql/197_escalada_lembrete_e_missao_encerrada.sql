@@ -13,7 +13,8 @@
 --      vez por dia, num aviso só com todas as que esperam, pelo WhatsApp dele (trava 76), na primeira checagem entre 9h
 --      e 18h de Brasília, nunca no dia em que ela abriu (o aviso da hora já saiu), como o lembrete por dia dos Alertas
 --      do RXSync (rxsync-sistema DEC-386). Antes, a escalada de 07/12/2026 deixou a missão parada uma semana sem lembrar.
---   2. A missão encerrada fecha as escaladas dela (DEC-427): a escalada que espera ou que foi liberada e ainda não foi
+--   2. A missão encerrada fecha as escaladas dela (DEC-427), fora a permanente (ela reabre com o lead novo, DEC-365, e
+--      o contato pausado precisa da escalada para o Jean liberar): a escalada que espera ou que foi liberada e ainda não foi
 --      usada passa a "fechada", com a marca de que fechou porque a missão foi encerrada e a hora. Antes, uma ficou aberta
 --      e foi fechada à mão em 14/12/2026.
 --   3. O "›" dos caminhos (DEC-428): a ml.limpar_sinais trocava toda aspa angular, também o "›" sozinho dos caminhos
@@ -53,6 +54,8 @@ DECLARE
   v_ids   bigint[];
   v_lista jsonb;
 BEGIN
+  -- Duas execuções do 93 ao mesmo tempo não mandam o lembrete duas vezes: a segunda espera a primeira gravar.
+  PERFORM pg_advisory_xact_lock(hashtext('ml.escaladas_para_lembrar'));
   -- Só na faixa de 9h às 18h de Brasília, como o lembrete dos Alertas do RXSync (rxsync-sistema DEC-386).
   IF extract(hour FROM v_local) < 9 OR extract(hour FROM v_local) >= 18 THEN RETURN '[]'::jsonb; END IF;
   -- Uma vez por dia: se alguma já foi lembrada hoje, o lembrete do dia já saiu (todas vão juntas).
@@ -96,18 +99,18 @@ BEGIN
   RETURN NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.fechar_escaladas_da_missao() IS 'Gatilho: a missão encerrada, por qualquer caminho, fecha as escaladas dos contatos dela que esperam o Jean ou que ainda não foram usadas, com a marca missao_encerrada (DEC-427, trava 130).';
+COMMENT ON FUNCTION ml.fechar_escaladas_da_missao() IS 'Gatilho: a missão encerrada (fora a permanente, que reabre com o lead novo e guarda a escalada para o Jean liberar), por qualquer caminho, fecha as escaladas dos contatos dela que esperam o Jean ou que ainda não foram usadas, com a marca missao_encerrada (DEC-427, trava 130).';
 REVOKE ALL ON FUNCTION ml.fechar_escaladas_da_missao() FROM PUBLIC;
 
 DROP TRIGGER IF EXISTS fechar_escaladas_da_missao ON ml.missoes;
 CREATE TRIGGER fechar_escaladas_da_missao
   AFTER UPDATE OF estado ON ml.missoes
-  FOR EACH ROW WHEN (NEW.estado = 'encerrada' AND OLD.estado IS DISTINCT FROM 'encerrada')
+  FOR EACH ROW WHEN (NEW.estado = 'encerrada' AND OLD.estado IS DISTINCT FROM 'encerrada' AND NOT NEW.permanente)
   EXECUTE FUNCTION ml.fechar_escaladas_da_missao();
 
 -- ---------- 3. O "›" dos caminhos ----------
--- A do sql/031, com as aspas angulares só em par (DEC-428): o "‹palavra›" e o "«palavra»" viram aspas; o "›" e o "»"
--- sozinhos, como nos caminhos ("Agenda › Nova consulta"), ficam.
+-- A do sql/031, com as aspas angulares só em par (DEC-428): o "‹palavra›" e o "«palavra»" viram aspas, e o "«", o
+-- "»" e o "‹" que sobram também; só o "›" sozinho, o dos caminhos ("Agenda › Nova consulta"), fica.
 CREATE OR REPLACE FUNCTION ml.limpar_sinais(p_texto text)
 RETURNS text
 LANGUAGE sql IMMUTABLE
@@ -124,7 +127,7 @@ AS $fn$
       '([[:alpha:]]) - ([[:alpha:]])', '\1, \2', 'g'),
       -- As aspas angulares em par viram aspas; o sinal sozinho dos caminhos fica (DEC-428).
       '[«‹]([^«»‹›\n]*)[»›]', '"\1"', 'g'),
-      '[«‹]', '"', 'g'),
+      '[«»‹]', '"', 'g'),
       '[ \t]*(…|\.{2,})', '.', 'g'),
       '[ \t]*(?<![0-9]):(?!//)[ \t]*|[ \t]*:(?![0-9]|//)[ \t]*', ', ', 'g'),
       ',[ \t]*([,.!?])', '\1', 'g'),

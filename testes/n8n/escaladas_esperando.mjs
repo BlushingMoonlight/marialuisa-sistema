@@ -65,6 +65,7 @@ caso('o 30 e o 17: o "›" dos caminhos fica no que vai ao Jean; as aspas angula
     const lim = new Function(js.slice(ini, js.indexOf('\n//', ini)) + '\nreturn limpar;')();
     assert.equal(lim('Abra Agenda › Nova consulta'), 'Abra Agenda › Nova consulta');
     assert.equal(lim('o ‹modelo› e o «outro»'), 'o "modelo" e o "outro"');
+    assert.equal(lim('»olá« e o » sozinho'), '"olá" e o " sozinho');
   }
   const codigos = w17.nodes.map(x => x.parameters.jsCode || '').filter(s => s.includes('const limpar = '));
   assert.ok(codigos.length > 0);

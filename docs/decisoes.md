@@ -15,7 +15,8 @@ angulares). `sql/197`; workflows 17 e 30.
 - **O defeito:** num recado do Jean, o sinal "›" dos caminhos ("Agenda › Nova consulta") chegou ao contato como aspas.
   A troca acontecia na origem, na limpeza dos sinais (a `ml.limpar_sinais`, que o 22 passa em toda mensagem da fila):
   toda aspa angular, também o "›" sozinho, virava aspas. A Evolution e o escape não mexiam nele.
-- **Agora:** só as aspas angulares em par ("‹modelo›", "«modelo»") viram aspas; o "›" sozinho fica, no que vai ao
+- **Agora:** as aspas angulares em par ("‹modelo›", "«modelo»") e as que sobram ("«", "»", "‹") viram aspas; só o
+  "›" sozinho fica, no que vai ao
   contato (a `ml.limpar_sinais`) e no que vai ao Jean (a limpeza do 30 e a do 17, a mesma regra).
 - **Teste:** `testes/banco/197_escalada_lembrete_e_missao_encerrada` e `testes/n8n/escaladas_esperando.mjs`.
 
@@ -24,7 +25,8 @@ angulares). `sql/197`; workflows 17 e 30.
 15/12/2026. Defeito visto em 14/12/2026, passado pelo orquestrador. `sql/197`; trava 130.
 
 - **O defeito:** uma escalada ficou aberta depois de a missão dela ser encerrada, e foi fechada à mão em 14/12.
-- **Agora:** encerrar a missão, por qualquer caminho (o comando do 12, o esquecer, o fim do lote, a API), fecha as
+- **Agora:** encerrar a missão (fora a permanente, que reabre com o lead novo e guarda a escalada para o Jean
+  liberar, DEC-365), por qualquer caminho (o comando do 12, o esquecer, o fim do lote, a API), fecha as
   escaladas dos contatos dela que esperam o Jean ou que foram liberadas e ainda não foram usadas: o estado novo
   "fechada", com `fechada_por` = `missao_encerrada` e `fechada_em`. A fechada não lembra, não conta no painel nem na
   "Ler estado". O contato fica como a missão deixou.
@@ -42,7 +44,8 @@ orquestrador. `sql/197`; workflows 93 e 30; trava 130.
   lembrete por dia dos Alertas do RXSync (rxsync-sistema DEC-386). O aviso diz, de cada uma, o número, o negócio,
   desde quando e o que destrava (DEC-421, DEC-425); até 10 e "mais N no Projeto"; nunca o texto do contato.
 - **Por que um só por dia:** um aviso por escalada, ou de hora em hora, viraria barulho; a primeira checagem da faixa
-  junta tudo.
+  junta tudo. Sai todos os dias, também no sábado e no domingo, como o lembrete do RXSync: a conversa parada não espera
+  o fim de semana.
 - **Teste:** `testes/banco/197_escalada_lembrete_e_missao_encerrada` e `testes/n8n/escaladas_esperando.mjs`.
 
 ## DEC-425 — Nos avisos ao Jean, a data e o título abreviado com ponto
