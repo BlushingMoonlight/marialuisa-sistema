@@ -34,6 +34,9 @@ BEGIN
   VALUES (k1, h1, 'entrada', 'texto inventado', 'recebida', now() - interval '3 minutes') RETURNING id INTO msg;
   r := ml.escalar_contato(k1, msg, 'escalar', 'hostil', 'Frase inventada.');
   e := (r->>'escalada_id')::bigint;
+  -- A mensagem que abriu a escalada não vira um segundo aviso: o da escalada já saiu.
+  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k1),
+         'a mensagem da escalada avisou em dobro';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
   VALUES (k1, h1, 'entrada', 'texto inventado de novo', 'recebida', now() - interval '2 minutes');
   v := ml.respostas_para_avisar();
@@ -41,7 +44,7 @@ BEGIN
   ASSERT r IS NOT NULL, 'o contato pausado ficou sem aviso: ' || v::text;
   d := (r->>'detalhe')::jsonb;
   ASSERT r->>'evento' = 'contato_respondeu' AND d->>'parada' = 'contato_pausado' AND (d->>'esc')::bigint = e
-         AND (d->>'sem_resposta')::boolean AND (d->>'contato')::bigint = k1, 'o detalhe: ' || d::text;
+         AND (d->>'sem_resposta')::boolean AND (d->>'contato')::bigint = k1 AND d->>'como' = 'orientacao', 'o detalhe: ' || d::text;
   ASSERT v::text NOT LIKE '%inventado%' AND v::text NOT LIKE '%3456%', 'o aviso levou o texto ou o número inteiro';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
   VALUES (k1, h1, 'entrada', 'mais um texto', 'recebida', now() - interval '90 seconds');
@@ -57,6 +60,12 @@ BEGIN
   UPDATE ml.estado_geral SET ia_parada = false;
   SELECT x INTO r FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k2;
   ASSERT (r->>'detalhe')::jsonb->>'parada' = 'erro_da_ia', 'a IA que falhou: ' || COALESCE(r::text, 'nada');
+  -- Na missão da empresa de agentes, nada (ela tem os alarmes dela).
+  UPDATE ml.contatos SET sem_resposta_avisada_em = NULL WHERE id = k2;
+  UPDATE ml.missoes SET da_empresa = true WHERE id = m;
+  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k2),
+         'avisou um contato da empresa';
+  UPDATE ml.missoes SET da_empresa = false WHERE id = m;
   -- Já respondida (uma resposta na fila depois), não avisa.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
   VALUES (k4, h4, 'entrada', 'texto inventado', 'sem_resposta_ia', now() - interval '40 seconds'),
@@ -79,6 +88,20 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k4),
          'a mesma mensagem avisou duas vezes';
   UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = m;
+
+  -- O contato pausado com uma pergunta que espera: o Jean destrava com a resposta, que sai como ele escrever.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k3, h3, 'entrada', 'pergunta inventada', 'recebida', now() - interval '20 minutes') RETURNING id INTO msg;
+  INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, frase) VALUES (k3, msg, 'perguntar', 'pergunta', 'Uma pergunta.')
+  RETURNING id INTO e;
+  UPDATE ml.contatos SET pausado_em = now() WHERE id = k3;
+  d := ml.por_que_nao_responde(k3);
+  ASSERT d->>'parada' = 'contato_pausado' AND (d->>'esc')::bigint = e AND d->>'como' = 'resposta', 'a pergunta pede a resposta: ' || d::text;
+  UPDATE ml.missoes SET da_empresa = true WHERE id = m;
+  ASSERT ml.por_que_nao_responde(k3)->>'como' = 'orientacao', 'na empresa, a pergunta vai à IA';
+  UPDATE ml.missoes SET da_empresa = false WHERE id = m;
+  UPDATE ml.escaladas SET estado = 'usada' WHERE id = e;
+  UPDATE ml.contatos SET pausado_em = NULL WHERE id = k3;
 
   -- 4. A resposta do Jean à pergunta sai como ele escreveu, sem a IA (DEC-421): na fila, marcada, a escalada gasta, e o
   -- 73 não chama o 21 (sem mensagem para responder). A conferência das respostas na fila não a segura.

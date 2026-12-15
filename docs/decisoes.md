@@ -19,8 +19,10 @@ Maria, que a reescrevia). `sql/195`; trava 127.
   suporte, a `ml.liberar_contato` põe a resposta do Jean na fila do contato como ele escreveu (até 3 balões, pela linha
   em branco, como toda resposta), sem a IA, e o 73 não chama o 21. Nenhum fato é acrescentado, e a conferência das
   respostas dela na fila (`ml.desmentidos_na_fila`, trava 103) não segura o que o Jean escreveu
-  (`mensagens.palavras_do_jean`). A `ml.conferir_saida` do 22 (emoji, se dizer humana, fechar ou pagar, CPF e CNPJ, dado
-  do Jean) continua valendo, como no recado; o "pra todos" continua igual.
+  (`mensagens.palavras_do_jean`). Como no recado, o 22 tira só os sinais de sempre (dois-pontos, travessão) e passa a
+  `ml.conferir_saida` (emoji, se dizer humana, fechar ou pagar, CPF e CNPJ, dado do Jean) e a conferência de venda (o
+  nome do Jean para fora, `cita_o_jean`, trava 101); o "pra todos" continua igual. A conta de quando a resposta sai
+  literal é uma só (`ml.resposta_do_jean_literal`), para a liberação e para o aviso que diz como destravar.
 - **O que fica como estava:** o "libera a escalada N" sem resposta (ela responde à última mensagem da pessoa, sem a
   Supervisora), as escaladas da empresa (a orientação vai à Maria) e o chat do suporte (DEC-400, ela responde como quem
   sabe).
@@ -34,8 +36,10 @@ Maria, que a reescrevia). `sql/195`; trava 127.
   conhecimento, sem esperar você", e ela não respondia nada.
 - **Agora:** a `ml.respostas_para_avisar` manda junto o porquê de ela não responder (`ml.por_que_nao_responde`): o
   contato pausado por uma escalada (com o número dela), a conversa segurada pelo Projeto ou a missão pausada. O 30 diz
-  que ela não responde, o porquê e o que o Jean manda para destravar: "libera a escalada N, e o que eu faço"; pedir no
-  Projeto para retomar a conversa; retomar a missão. Sem o porquê, o texto de antes.
+  que ela não responde, o porquê e o que o Jean manda para destravar: "libera a escalada N, e a resposta, que sai como
+  você escrever" na pergunta e na resposta retida que saem literais (DEC-421), e "libera a escalada N, e o que eu faço"
+  nas que passam pela IA (a empresa, o suporte, as outras escaladas); pedir no Projeto para retomar a conversa; retomar
+  a missão. Sem o porquê, o texto de antes.
 
 ## DEC-419 — Quem escreve recebe resposta, ou o Jean sabe na hora por quê
 
@@ -50,9 +54,11 @@ Maria, que a reescrevia). `sql/195`; trava 127.
   avisa "Uma mensagem ficou sem resposta" com o porquê e o que destrava: a IA que deu erro (ela tenta de novo de hora
   em hora, até 3 vezes, e o Jean pode mandar o recado já), a missão pausada, o contato pausado por uma escalada e a
   conversa segurada. Uma vez por contato a cada hora (`contatos.sem_resposta_avisada_em`), sem o texto da pessoa.
-- **Fica de fora:** a IA parada e o teto de verba (já avisam o Jean uma vez, e o 05 responde quando voltam), o áudio
-  ainda na transcrição, a mensagem que a resposta fixa atendeu, a que já tem resposta, quem saiu, o grupo, a lista do
-  não e os bloqueados. A mesma mensagem não vira dois avisos.
+- **Fica de fora:** os contatos das missões da empresa de agentes (a empresa tem os alarmes dela: a Supervisora, os
+  freios e o relatório), a IA parada e o teto de verba (já avisam o Jean uma vez, e o 05 responde quando voltam), o
+  áudio ainda na transcrição, a mensagem que a resposta fixa atendeu, a que já tem resposta, a que abriu a escalada que
+  espera ou veio antes dela (o aviso da escalada já saiu), quem saiu, o grupo, a lista do não e os bloqueados. A mesma
+  mensagem não vira dois avisos.
 - **Sem o banco nesta sessão:** a causa da conversa de 14/12 foi achada pelo código, não pela conversa; os casos acima
   cobrem as duas causas possíveis (a IA que falhou e a missão pausada).
 

@@ -557,11 +557,14 @@ três. No lugar da resposta sai a espera curta da lista fixa (formal na AVX), um
 horário nem mandar material; no retorno e no lembrete, e no pedido para sair, fica o aviso de antes. O Jean
 responde como na pergunta ("libera a escalada N, e o que dizer"); para deixar, não responde. O texto dele sai como ele
 escreveu (DEC-421, trava 127), sem a IA: a conferência de datas (trava 80) não segura o que o Jean mandou. Na empresa e
-no chat do suporte, a resposta dele continua indo à Maria.
+no chat do suporte, a resposta dele continua indo à Maria. Como no recado, o 22 tira os sinais de sempre (dois-pontos,
+travessão) e passa a conferência de saída e a de venda (o nome do Jean para fora, trava 101).
 
 **Quem escreve e fica sem resposta (DEC-419, DEC-420, trava 127):** a mensagem "sem resposta da IA" (a IA que falhou,
 a missão pausada) e a do contato pausado ou da conversa segurada viram, em até um minuto, o aviso "Uma mensagem ficou
-sem resposta", pelo 93 e pelo 30, com o porquê e o que o Jean manda para destravar, uma vez por contato a cada hora. O
+sem resposta", pelo 93 e pelo 30, com o porquê e o que o Jean manda para destravar ("e a resposta" quando ela sai
+literal, "e o que eu faço" quando vai à IA), uma vez por contato a cada hora, fora da empresa de agentes (que tem os
+alarmes dela) e sem repetir o aviso da escalada. O
 aviso "Um contato respondeu" diz que ela não responde, e por quê, quando a conversa está parada.
 
 | Passo | Lê | Grava |

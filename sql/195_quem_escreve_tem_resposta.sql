@@ -4,7 +4,7 @@
 -- Apaga dado: não.
 --
 -- O que é: em 3 partes.
---   1. Quem escreve e fica sem resposta (DEC-419): a mensagem que ficou "sem resposta da IA" (a IA que falhou, ou a
+--   1. Quem escreve e fica sem resposta (DEC-419), fora das missões da empresa (que tem os alarmes dela): a mensagem que ficou "sem resposta da IA" (a IA que falhou, ou a
 --      missão pausada, que guarda a mensagem para a volta) e a mensagem do contato pausado por uma escalada ou da
 --      conversa segurada pelo Projeto, que a Maria não responde, viram um aviso ao Jean na hora (o 93 roda a cada
 --      minuto), com o porquê e o que ele manda para destravar. Uma vez por contato a cada hora. Antes, o Jean só ficava
@@ -17,8 +17,9 @@
 --      ele escreveu, sem passar pela IA, como o recado. Antes, a IA reescrevia a resposta e acrescentava fatos da
 --      conversa (uma data), a conferência de saída (trava 80) segurava a versão dela, e a conversa voltava ao Jean, em
 --      volta. A conferência das respostas na fila (a ml.desmentidos_na_fila, trava 103) não segura o que o Jean escreveu;
---      a ml.conferir_saida do 22 (emoji, se dizer humana, fechar ou pagar, CPF e CNPJ, dado do Jean) continua valendo,
---      como no recado. Nas missões da empresa e no suporte, nada muda.
+--      como no recado, o 22 tira os sinais de sempre (dois-pontos, travessão) e passa a ml.conferir_saida (emoji, se dizer
+--      humana, fechar ou pagar, CPF e CNPJ, dado do Jean) e a conferência de venda (o nome do Jean para fora, trava 101).
+--      Nas missões da empresa e no suporte, nada muda.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -30,6 +31,23 @@ ALTER TABLE ml.mensagens ADD COLUMN IF NOT EXISTS palavras_do_jean boolean NOT N
 COMMENT ON COLUMN ml.mensagens.palavras_do_jean IS 'A resposta do Jean a uma pergunta ou a uma resposta retida, na fila como ele escreveu (DEC-421): a conferência das respostas da Maria na fila não a segura.';
 
 -- ---------- 1 e 2. O porquê de ela não responder agora ----------
+-- A resposta do Jean a esta escalada sai como ele escreveu (DEC-421)? Na pergunta e na resposta retida, com a mensagem
+-- da pessoa, fora das missões da empresa e fora do chat do suporte (DEC-400, em que ela responde como quem sabe). A
+-- ml.liberar_contato e o aviso (o que o Jean escreve para destravar) usam a mesma conta.
+CREATE OR REPLACE FUNCTION ml.resposta_do_jean_literal(p_escalada bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE((
+    SELECT e.tipo IN ('pergunta', 'retida') AND e.mensagem_id IS NOT NULL
+       AND NOT COALESCE(mi.da_empresa, false) AND NOT COALESCE(ml.chat_de_suporte(e.contato_id), false)
+    FROM ml.escaladas e JOIN ml.contatos c ON c.id = e.contato_id LEFT JOIN ml.missoes mi ON mi.id = c.missao_id
+    WHERE e.id = p_escalada), false);
+$fn$;
+COMMENT ON FUNCTION ml.resposta_do_jean_literal(bigint) IS 'A resposta do Jean a esta escalada vai à fila como ele escreveu, sem a IA (DEC-421): a pergunta e a retida, fora da empresa e do suporte.';
+REVOKE ALL ON FUNCTION ml.resposta_do_jean_literal(bigint) FROM PUBLIC;
+
 -- O que impede a Maria de responder a este contato agora: a conversa segurada pelo Projeto, o contato pausado por uma
 -- escalada (com o número dela) ou a missão pausada; nada, quando ela responde.
 CREATE OR REPLACE FUNCTION ml.por_que_nao_responde(p_contato bigint)
@@ -39,14 +57,18 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE
     WHEN k.segurada_em IS NOT NULL THEN jsonb_build_object('parada', 'conversa_segurada')
-    WHEN k.pausado_em IS NOT NULL THEN jsonb_strip_nulls(jsonb_build_object('parada', 'contato_pausado',
-      'esc', (SELECT e.id FROM ml.escaladas e WHERE e.contato_id = k.id AND e.estado = 'esperando' ORDER BY e.id DESC LIMIT 1)))
+    WHEN k.pausado_em IS NOT NULL THEN (
+      SELECT jsonb_strip_nulls(jsonb_build_object('parada', 'contato_pausado', 'esc', e.id,
+        -- Como o Jean destrava: "e a resposta" quando ela sai como ele escreveu; "e o que eu faço" quando vai à IA.
+        'como', CASE WHEN e.id IS NULL THEN NULL WHEN ml.resposta_do_jean_literal(e.id) THEN 'resposta' ELSE 'orientacao' END))
+      FROM (SELECT 1) um LEFT JOIN LATERAL (SELECT x.id FROM ml.escaladas x WHERE x.contato_id = k.id AND x.estado = 'esperando'
+                                           ORDER BY x.id DESC LIMIT 1) e ON true)
     WHEN k.ativo AND mi.estado = 'pausada' THEN jsonb_build_object('parada', 'missao_pausada')
   END
   FROM ml.contatos k LEFT JOIN ml.missoes mi ON mi.id = k.missao_id
   WHERE k.id = p_contato;
 $fn$;
-COMMENT ON FUNCTION ml.por_que_nao_responde(bigint) IS 'O que impede a Maria de responder ao contato agora (DEC-419, DEC-420): a conversa segurada, o contato pausado por uma escalada (com o número) ou a missão pausada; nada, quando ela responde.';
+COMMENT ON FUNCTION ml.por_que_nao_responde(bigint) IS 'O que impede a Maria de responder ao contato agora (DEC-419, DEC-420): a conversa segurada, o contato pausado por uma escalada (com o número e como o Jean destrava: a resposta, que sai como ele escreveu, ou o que ela faz) ou a missão pausada; nada, quando ela responde.';
 REVOKE ALL ON FUNCTION ml.por_que_nao_responde(bigint) FROM PUBLIC;
 
 -- A do sql/161, com o porquê no aviso da resposta (DEC-420) e o aviso da mensagem que ficou sem resposta (DEC-419). O 93
@@ -94,8 +116,9 @@ BEGIN
   -- 2. A mensagem que ficou sem resposta (DEC-419): a "sem resposta da IA" (a IA que falhou ou a missão pausada) e a do
   -- contato pausado ou da conversa segurada, que ninguém responde, depois de 1 minuto. Uma vez por contato a cada hora.
   -- Fica de fora: a IA parada e o teto de verba (já avisam o Jean, uma vez, e o 05 responde quando voltarem), o áudio
-  -- ainda na transcrição (a resposta vem com ele), a mensagem que a resposta fixa atendeu, a que já tem resposta, quem
-  -- saiu, o grupo, a lista do não e os bloqueados.
+  -- ainda na transcrição (a resposta vem com ele), a mensagem que a resposta fixa atendeu, a que já tem resposta, a que
+  -- abriu a escalada que espera ou veio antes dela (o aviso da escalada já saiu), quem saiu, o grupo, a lista do não, os
+  -- bloqueados e os contatos das missões da empresa de agentes (a empresa tem os alarmes dela).
   SELECT * INTO g FROM ml.estado_geral WHERE id;
   v_teto := COALESCE((SELECT vb.cortada IS NOT NULL FROM ml.verba vb WHERE vb.id), false);
   FOR x IN
@@ -105,6 +128,8 @@ BEGIN
       AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.tipo <> 'grupo'
       AND (k.sem_resposta_avisada_em IS NULL OR (k.sem_resposta_avisada_em < m.criada_em AND k.sem_resposta_avisada_em < now() - interval '1 hour'))
       AND NOT ml.tratada_pela_fixa(m.id)
+      AND m.id > COALESCE((SELECT max(e.mensagem_id) FROM ml.escaladas e WHERE e.contato_id = k.id AND e.estado = 'esperando'), 0)
+      AND NOT EXISTS (SELECT 1 FROM ml.missoes mi WHERE mi.id = k.missao_id AND mi.da_empresa)
       AND NOT EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = k.id AND s.direcao = 'saida' AND s.id > m.id
                       AND s.estado IN ('na_fila', 'enviada', 'enviando'))
       AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
@@ -182,9 +207,7 @@ BEGIN
   END IF;
   -- A resposta do Jean sai com as palavras dele (DEC-421): na pergunta e na resposta retida, fora das missões da empresa
   -- e fora do chat do suporte (DEC-400, em que ela responde como quem sabe), com a resposta escrita.
-  v_palavras := e.tipo IN ('pergunta', 'retida') AND v_orient IS NOT NULL
-    AND NOT COALESCE((SELECT mi.da_empresa FROM ml.contatos c JOIN ml.missoes mi ON mi.id = c.missao_id WHERE c.id = e.contato_id), false)
-    AND e.mensagem_id IS NOT NULL AND NOT COALESCE(ml.chat_de_suporte(e.contato_id), false);
+  v_palavras := v_orient IS NOT NULL AND ml.resposta_do_jean_literal(e.id);
   -- Liberada mesmo sem orientação: a próxima resposta da Maria a este contato não volta à Supervisora (senão a mesma
   -- mensagem escalaria de novo); a orientação, quando há, vai junto, uma vez.
   UPDATE ml.escaladas SET estado = 'liberada', orientacao = v_orient, liberada_em = now() WHERE id = e.id;

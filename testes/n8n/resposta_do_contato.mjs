@@ -51,6 +51,10 @@ caso('o 30: com a conversa parada, o aviso diz que ela não responde, o porquê 
   assert.doesNotMatch(p.texto, /sigo a conversa|sem esperar você/);
   assert.match(p.texto, /Eu não respondo, porque a conversa está pausada esperando você na escalada 7\./);
   assert.match(p.texto, /me diga libera a escalada 7, e o que eu faço\./);
+  // Na pergunta e na retida, a resposta do Jean sai como ele escreveu (DEC-421): o aviso pede a resposta, nunca "o que eu faço".
+  const q = aviso({ marca: 'RXSync', nome: 'Pessoa', final: '0893', contato: 42, parada: 'contato_pausado', esc: 36, como: 'resposta' });
+  assert.match(q.texto, /me diga libera a escalada 36, e a resposta, que sai como você escrever\./);
+  assert.doesNotMatch(q.texto, /o que eu faço/);
   const m = aviso({ marca: 'RXSync', nome: 'Pessoa', final: '0893', contato: 42, parada: 'missao_pausada', sem_resposta: true });
   assert.equal(m.assunto, 'Maria Luísa, Uma mensagem ficou sem resposta');
   assert.match(m.texto, /escreveu\. Eu não respondo, porque a missão está pausada/);
@@ -60,7 +64,7 @@ caso('o 30: com a conversa parada, o aviso diz que ela não responde, o porquê 
   const e = aviso({ marca: 'AVX', nome: 'Pessoa', final: '0894', contato: 43, parada: 'erro_da_ia', sem_resposta: true });
   assert.match(e.texto, /ficou sem resposta, porque a IA deu erro/);
   assert.match(e.texto, /diga o recado e o contato 43\./);
-  for (const a of [p, m, s, e]) assert.doesNotMatch(a.texto, /:/);
+  for (const a of [p, q, m, s, e]) assert.doesNotMatch(a.texto, /:/);
   // O motivo fora da lista não muda nada: ela segue, como antes.
   assert.match(aviso({ marca: 'AVX', nome: 'Pessoa', final: '0894', contato: 43, parada: 'inventado' }).texto, /Eu sigo a conversa/);
 });

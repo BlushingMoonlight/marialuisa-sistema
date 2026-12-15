@@ -818,7 +818,8 @@ export async function casos(c) {
     m.avancar(70e3);
     await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
     await fila(1);
-    const j = ultimaParaJean(k);
+    // Só os avisos deste contato (o de outro caso pode cair na mesma janela do 93).
+    const j = ultimaParaJean(k).filter(t => t.includes('contato ' + kc + '.') || t.includes('contato ' + kc + ';'));
     exigir(j.some(t => /a missão está pausada/.test(t) && /retome a missão/.test(t)), 'o Jean não soube por quê: ' + JSON.stringify(j));
     exigir(!j.some(t => /sigo a conversa|sem esperar você/.test(t)), 'o aviso disse que ela seguia: ' + JSON.stringify(j));
     exigir(para(LEAD).length === antes && falsos.enviados.ia.length === kia, 'respondeu com a missão pausada');
