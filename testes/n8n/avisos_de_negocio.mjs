@@ -216,6 +216,23 @@ caso('o 17: o "libera" de uma escalada fechada diz quando e por quê, nunca "já
   assert.match(contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'hoje', hora: '09h05' }), /fechada hoje às 09h05, porque/);
   assert.equal(contar({ ok: false, motivo: 'ja_liberada', escalada_id: 7 }), 'Essa escalada já foi liberada.');
 });
+caso('o 73: o "liberar" pelo Projeto numa escalada fechada diz o mesmo que o WhatsApp, nunca "já liberada" (DEC-431)', () => {
+  const w73 = ler('73 - Empresa - Liberar contato');
+  const contar = o => rodar(no(w17, 'Contar a liberação').parameters.jsCode, {}, { o })[0].json.texto;
+  const devolver = (r, acao = 'liberar') => rodar(no(w73, 'Devolver só o resultado').parameters.jsCode,
+    { 'Ver ou liberar': mk({ r }), 'Preparar o pedido': mk({ acao, escalada_id: String(r.escalada_id || '') }) }, {})[0].json;
+  for (const pausado of [true, false]) {
+    const r = { ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'em 13/12', hora: '14h30', pausado };
+    const o = devolver(r);
+    assert.equal(o.ok, false); assert.equal(o.motivo, 'fechada'); assert.equal(o.pausado, pausado);
+    assert.equal(o.texto, contar(r));
+    assert.doesNotMatch(o.texto, /já (foi )?liberada/);
+  }
+  assert.equal(devolver({ ok: false, motivo: 'ja_liberada', escalada_id: 7 }).texto, undefined);
+  // Depois do "pode" pelo WhatsApp, o "Contar ao Jean" do 17 usa o texto que o 73 devolveu.
+  const cj = no(w17, 'Contar ao Jean').parameters.jsCode;
+  assert.match(cj, /ponto\.comando === '73' && r\.motivo === 'fechada'[\s\S]*?\$\('Rodar o 73 \(Liberar contato\)'\)[\s\S]*?l\.texto/);
+});
 caso('o 30: a pergunta do chat do suporte diz suporte e que nada foi dito à clínica (DEC-400)', () => {
   const a = aviso('pergunta_ao_jean', JSON.stringify({ escalada: 13, marca: 'RXSync', nome: 'Ana', final: '0000', frase: 'como troco o horário?', suporte: true }));
   assert.equal(a.assunto, 'Maria Luísa, Uma dúvida de suporte que eu não sei');

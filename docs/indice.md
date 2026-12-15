@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (405)
+## Decisões (406)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-431 | As pendências do #253 e o gasto da IA no painel de TV | sql/199; trava 131; workflow 17, 73 |
 | DEC-430 | O "libera a escalada N" numa escalada fechada diz que ela foi fechada | sql/198; workflow 17 |
 | DEC-429 | A frente da vez que não consegue mandar perde a vez no horário | sql/198; trava 131 |
 | DEC-428 | O "›" dos caminhos sai como "›" em todo envio dela | sql/197; workflow 17, 30 |
@@ -549,4 +550,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 128 | O alarme do teto de verba nunca se perde: o corte da IA pelo teto do dia ou do mês sempre vira o alarme por e-mail ao Jean, uma vez por corte, venha o corte de (…) | banco, n8n |
 | 129 | A resposta automática não é uma pessoa, e a pessoa nunca é calada como robô: a mensagem de ausência ou de saudação do WhatsApp Business não recebe resposta (…) | banco, n8n |
 | 130 | A escalada que espera o Jean nunca some do radar dele, e a de missão encerrada não fica aberta: a escalada que espera desde um dia anterior volta ao WhatsApp (…) | banco, n8n |
-| 131 | A vez da frente na cota não prende o horário: a frente da vez que não consegue mandar perde a vez para a outra no mesmo horário; o limite de 5 por horário e 15 (…) | banco |
+| 131 | A vez da frente na cota não prende o horário: a frente da vez que não consegue mandar perde a vez para a outra no mesmo horário, e também a que espera o ritmo (…) | banco |

@@ -4,8 +4,38 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-431**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
+Próximo número livre: **DEC-432**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
 paralelo de 10 e 11/12/2026 acabaram).
+
+## DEC-431 — As pendências do #253 e o gasto da IA no painel de TV
+
+15/12/2026. Pendências do #253 e defeitos passados pelo orquestrador. **Completa a DEC-429 e a DEC-430; muda em parte
+a DEC-289** (a verba do painel) e o "edited" das Actions (ADR 0016, item 13). `sql/199`; workflows
+17 e 73; trava 131; `.github/workflows/`.
+
+- **O "liberar" pelo Projeto numa escalada fechada:** o 73 respondia "já liberada". Agora a `ml.liberar_contato`
+  devolve o motivo "fechada" com a mesma conta da `ml.pedir_liberar_contato` (a `ml.escalada_fechada`: quando, por quê
+  e se o contato continua pausado), sem mudar a escalada nem a pausa, e o 73 devolve o `texto` igual ao do 17 (DEC-430).
+  Depois do "pode" pelo WhatsApp, o 17 diz esse texto.
+- **As duas esperas curtas da vez da frente:** a mensagem da outra frente que espera o ritmo da prospecção (o intervalo,
+  que a fila não marca, ou o limite do dia da missão) e a que a fila não leu numa rodada anterior do mesmo horário (uma
+  rodada marcou a espera da cota depois de ela entrar na fila, e ela não foi tentada desde então) não seguram mais a
+  vez: a frente que esperava por elas passa como nas outras. Na mesma rodada, a que ainda não foi lida segura a vez,
+  como antes. A conta do ritmo sem a trava saiu para a `ml.ritmo_agora`, que a vez pergunta; a `ml.ritmo_segura` é a
+  trava e a mesma conta. O limite de 5 por horário e 15 por dia continua na `ml.contar_abordagem`, depois da trava.
+- **O gasto da IA no painel:** a TV mostrava R$ 0 porque contava só o gasto da empresa de agentes (a
+  `ml.gasto_da_empresa()`) contra a verba da cerca; com a cerca desligada e sem missão da empresa no mês, os dois davam
+  zero, mesmo com a Maria chamando a IA. Agora a verba do painel é a da IA inteira: o gasto de hoje, do mês e de cada
+  dia como o teto conta (a `ml.verba_conta()`, pelo diário) contra o teto da IA do mês e do dia (a `ml.verba`, DEC-343).
+  As chaves da leitura são as mesmas: o `marialuisa-painel` não muda. O corte do trabalho da empresa continua na verba
+  da cerca (a `ml.gasto_da_empresa()`), fora do painel.
+- **O "edited" das Actions:** a edição só do título ou da descrição rodava num grupo à parte e não cancelava o teste,
+  mas o job dela, pulado, tinha o mesmo nome do teste e ficava por cima dele no mesmo commit (no PR vale a última
+  conferência de cada nome): o teste aparecia como pulado. E duas edições seguidas cancelavam uma à outra. Agora, nas
+  Actions "Conferir n8n e SQL", "Régua" e "Testar o banco", a edição sem base nova roda num grupo só dela (com o número
+  da rodada) e o job pulado tem outro nome ("(edição do PR)"); a "Verificar", que confere o título, roda a edição num
+  grupo só dela e não cancela a rodada do push. A troca de base continua no grupo do PR e roda tudo.
+- **Teste:** `testes/banco/199_pendencias_do_253_e_verba_do_painel` e `testes/n8n/avisos_de_negocio.mjs`.
 
 ## DEC-430 — O "libera a escalada N" numa escalada fechada diz que ela foi fechada
 
@@ -37,7 +67,7 @@ paralelo de 10 e 11/12/2026 acabaram).
   esperar até a fila tentá-la de novo. O limite de 5 por horário e 15 por dia continua na `ml.contar_abordagem`, com a
   conta depois da trava (sem corrida entre dois envios). A mensagem que a fila já mandou sair (o `enviando_em` gravado
   com a `tentou_em`) não conta como presa. Ficam como antes, segurando a vez: a que espera o intervalo do ritmo (a fila
-  não marca a tentativa, e ela sai em minutos) e a que a fila não chegou a ler na rodada.
+  não marca a tentativa, e ela sai em minutos) e a que a fila não chegou a ler na rodada (as duas saíram na DEC-431).
 - **Teste:** `testes/banco/198_vez_da_frente_e_escalada_fechada` (a frente presa leva 1 sem o `sql/198` e 5 com ele; o
   dia fecha em 15).
 

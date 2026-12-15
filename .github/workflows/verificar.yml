@@ -14,8 +14,10 @@ permissions:
   contents: read
 
 concurrency:
-  # ADR 0016: um push novo no mesmo PR cancela a rodada velha, que já não vale.
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # ADR 0016: um push novo no mesmo PR cancela a rodada velha, que já não vale. A edição do título, da descrição ou da
+  # base fica num grupo só dela (o número da rodada): confere o mesmo commit com o título novo e não cancela a rodada
+  # que está conferindo o push (DEC-431).
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event.action == 'edited' && format('-edicao-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:

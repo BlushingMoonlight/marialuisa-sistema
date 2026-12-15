@@ -31,8 +31,22 @@ caso('todo job tem limite de tempo', () => {
 
 caso('os workflows de PR cancelam a rodada velha do mesmo PR', () => {
   for (const { f, y } of todos.filter(x => /^  pull_request:/m.test(x.y))) {
-    assert.match(y, /^concurrency:\n(?:  #.*\n)*  group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}(?:\$\{\{ github\.event\.action == 'edited' && !github\.event\.changes\.base && '-edicao' \|\| '' \}\})?\n  cancel-in-progress: true$/m, f);
+    assert.match(y, /^concurrency:\n(?:  #.*\n)*  group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}(?:\$\{\{ github\.event\.action == 'edited' (?:&& !github\.event\.changes\.base )?&& format\('-edicao-\{0\}', github\.run_id\) \|\| '' \}\})?\n  cancel-in-progress: true$/m, f);
   }
+});
+
+caso('a edição do PR não cancela nem cobre o teste: grupo só dela e o job pulado com outro nome (DEC-431)', () => {
+  // A edição só do título ou da descrição roda num grupo com o número da rodada (não cancela a do push nem outra
+  // edição) e o job dela, pulado, não tem o nome do teste (no PR vale a última conferência de cada nome). A troca de base
+  // fica no grupo do PR e roda tudo.
+  for (const [f, job] of [['conferir-n8n.yml', 'conferir'], ['regua.yml', 'regua'], ['testar-banco.yml', 'testar']]) {
+    const y = de(f);
+    assert.match(y, /^  group: .*github\.event\.action == 'edited' && !github\.event\.changes\.base && format\('-edicao-\{0\}', github\.run_id\)/m, f);
+    assert.ok(y.includes(`  ${job}:\n`) && y.includes(`    name: \${{ github.event.action == 'edited' && !github.event.changes.base && '${job} (edição do PR)' || '${job}' }}\n`), f + ' sem o nome da edição');
+    assert.match(y, /github\.event\.action != 'edited' \|\| github\.event\.changes\.base != null/, f + ' pulou a troca de base');
+  }
+  // O Verificar confere o título na edição: roda inteiro, num grupo só dela.
+  assert.match(de('verificar.yml'), /^  group: .*github\.event\.action == 'edited' && format\('-edicao-\{0\}', github\.run_id\)/m);
 });
 
 caso('a publicação, a cópia, o vigia e os testes do dia não cancelam', () => {
@@ -89,8 +103,8 @@ caso('numa pilha, o pesado só no topo: base na main, fora de rascunho, e o edit
   for (const f of ['testar-banco.yml', 'conferir-n8n.yml', 'regua.yml']) {
     const y = de(f);
     assert.match(y, /^    types: \[opened, synchronize, reopened, ready_for_review, edited\]$/m, f + ' sem os tipos');
-    // A edição sem base nova não cancela o teste do mesmo commit (grupo à parte), e o Run workflow roda sempre.
-    assert.match(y, /group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}\$\{\{ github\.event\.action == 'edited' && !github\.event\.changes\.base && '-edicao' \|\| '' \}\}/, f + ': a edição cancelaria o teste');
+    // A edição sem base nova não cancela o teste do mesmo commit (grupo só dela, DEC-431), e o Run workflow roda sempre.
+    assert.match(y, /group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.head_ref \|\| github\.ref \}\}\$\{\{ github\.event\.action == 'edited' && !github\.event\.changes\.base && format\('-edicao-\{0\}', github\.run_id\) \|\| '' \}\}/, f + ': a edição cancelaria o teste');
     for (const j of jobs(y)) {
       assert.match(j.corpo, /github\.event_name != 'pull_request'/, `${f}, job ${j.nome}, o Run workflow deixaria de rodar`);
       assert.match(j.corpo, /github\.event\.pull_request\.base\.ref == 'main'/, `${f}, job ${j.nome}, sem a base na main`);
