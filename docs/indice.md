@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (403)
+## Decisões (405)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-430 | O "libera a escalada N" numa escalada fechada diz que ela foi fechada | sql/198; workflow 17 |
+| DEC-429 | A frente da vez que não consegue mandar perde a vez no horário | sql/198; trava 131 |
 | DEC-428 | O "›" dos caminhos sai como "›" em todo envio dela | sql/197; workflow 17, 30 |
 | DEC-427 | Encerrar a missão fecha as escaladas dela | sql/197; trava 130 |
 | DEC-426 | A escalada sem resposta do Jean volta a ele num lembrete por dia | sql/197; trava 130; workflow 93, 30 |
@@ -413,7 +415,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (130)
+## Travas (131)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -547,3 +549,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 128 | O alarme do teto de verba nunca se perde: o corte da IA pelo teto do dia ou do mês sempre vira o alarme por e-mail ao Jean, uma vez por corte, venha o corte de (…) | banco, n8n |
 | 129 | A resposta automática não é uma pessoa, e a pessoa nunca é calada como robô: a mensagem de ausência ou de saudação do WhatsApp Business não recebe resposta (…) | banco, n8n |
 | 130 | A escalada que espera o Jean nunca some do radar dele, e a de missão encerrada não fica aberta: a escalada que espera desde um dia anterior volta ao WhatsApp (…) | banco, n8n |
+| 131 | A vez da frente na cota não prende o horário: a frente da vez que não consegue mandar perde a vez para a outra no mesmo horário; o limite de 5 por horário e 15 (…) | banco |

@@ -145,6 +145,10 @@ gasto e as outras travas.
 - As 5 do horário vão por vez entre as frentes que têm primeira mensagem esperando (DEC-423): uma frente só pega mais
   uma quando nenhuma outra que espera tem menos do que ela no horário (`ml.vez_da_frente`, nas duas conferências acima).
   Com duas frentes, 3 e 2; com uma só, as 5.
+- A frente da vez que não consegue mandar perde a vez no mesmo horário (DEC-429, trava 131): a mensagem que a fila
+  tentou neste horário e que parou por outro motivo (o horário de atendimento do contato, a janela da missão) não conta
+  como esperando; conta a que a fila ainda não tentou no horário e a que parou só na cota ou na vez (a marca
+  `cota_esperou_em`). A outra frente usa o horário; o limite de 5 e 15 não muda.
 - A frente cujo nicho não tem abertura testada não é pesquisada nem abre lote (`ml.frentes_do_dia`): nada se gasta nem
   se grava à toa.
 - O lote do dia não põe na fila mais do que ainda cabe no dia (15 menos as que saíram, menos as que já esperam).
@@ -327,6 +331,10 @@ flowchart TD
   API), fecha as escaladas dos contatos dela que esperam o Jean ou que foram liberadas e ainda não foram usadas: o
   estado vira "fechada", com o motivo `missao_encerrada` e a hora. A escalada fechada não lembra, não conta no "Esperam
   você" do painel e não aparece na "Ler estado".
+- **O "libera" da escalada fechada (DEC-430):** o 17 responde que ela foi fechada, quando (a data e a hora) e por quê
+  (o motivo gravado), que não libera mais, e o caminho do manual para falar com a pessoa: se ela voltar a escrever, a
+  Maria responde uma vez e avisa o que for novo (DEC-178); para escrever antes, o recado pelo Projeto, que só sai se o
+  contato tiver outra conversa aberta, ou uma missão nova. Nunca "já foi liberada".
 
 | Passo | Lê | Grava |
 | --- | --- | --- |

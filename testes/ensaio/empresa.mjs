@@ -277,7 +277,12 @@ const avisos = [];
   };
 }
 
-const contatoDaFrente = (frente, k) => q('SELECT k.id, k.numero FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id WHERE mi.frente_id = $1 ORDER BY k.id', [frente])[k];
+// Só os contatos da frente que já receberam a abertura, na ordem em que ela saiu (a ordem não muda quando outras saem
+// depois). Com a cota de 5 por horário (DEC-418, DEC-423), nem todo contato do lote recebe no primeiro dia, e o freio por
+// dano conta só quem recebeu mensagem da frente (DEC-242): o "pare" de quem nunca recebeu nada não é dano da frente.
+const contatoDaFrente = (frente, k) => q(`SELECT k.id, k.numero FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+  JOIN LATERAL (SELECT min(x.enviada_em) AS em FROM ml.mensagens x WHERE x.contato_id = k.id AND x.direcao = 'saida' AND x.estado = 'enviada') s ON s.em IS NOT NULL
+  WHERE mi.frente_id = $1 ORDER BY s.em, k.id`, [frente])[k];
 const saidasPara = numero => f.enviados.whatsapp.filter(x => x.para.replace(/\D/g, '') === numero);
 const revisoesDe = contato => q("SELECT resultado, resumo FROM ml.diario WHERE papel = 'revisora' AND apelido = ml.apelido_do_contato($1) ORDER BY id", [contato]);
 
@@ -351,7 +356,9 @@ await caso('o "pare" de um contato: sai na hora, confirma e nunca mais recebe (2
 
 await caso('o freio por dano: 3 pedidos para sair na mesma frente param a frente e o Jean sabe pelo WhatsApp (75)', async () => {
   const antes = avisos.length;
-  for (const i of [2, 3]) await chega(contatoDaFrente(2, i).numero, 'Não tenho interesse, pare de mandar.');
+  const quem = [2, 3].map(i => contatoDaFrente(2, i));
+  confere(quem.every(Boolean), 'a frente 2 não tem 4 contatos com a abertura para o ensaio');
+  for (const k of quem) await chega(k.numero, 'Não tenho interesse, pare de mandar.');
   await fila(5);
   const fr = um('SELECT estado, freio FROM ml.frentes WHERE id = 2');
   nota('frente 2: ' + JSON.stringify(fr) + '; avisos: ' + JSON.stringify(avisos.slice(antes)));

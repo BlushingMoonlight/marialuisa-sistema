@@ -202,6 +202,16 @@ caso('o 17: o "libera" da pergunta diz o alcance (só essa pessoa, ou pra todos 
   assert.match(contar({ ok: true, escalada_id: 4, tipo: 'pergunta', orientacao: 'para todos os planos tem lembrete' }), /só para essa pessoa\. Pode\?$/);
   assert.match(contar({ ok: true, escalada_id: 4, tipo: 'lgpd', orientacao: 'pra todos' }), /dados pessoais\) e respondo com o que você disse\. Pode\?$/);
 });
+caso('o 17: o "libera" de uma escalada fechada diz quando e por quê, nunca "já foi liberada" (DEC-430)', () => {
+  const contar = o => rodar(no(w17, 'Contar a liberação').parameters.jsCode, {}, { o })[0].json.texto;
+  const t = contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'em 13/12', hora: '14h30' });
+  assert.match(t, /^A escalada 7 foi fechada em 13\/12 às 14h30, porque a missão do contato foi encerrada, e não libero mais\./);
+  assert.match(t, /Se a pessoa voltar a escrever, eu respondo uma vez e te aviso se for algo novo\./);
+  assert.match(t, /recado, que só sai se o contato tiver outra conversa aberta, ou uma missão nova\.$/);
+  assert.doesNotMatch(t, /já foi liberada/);
+  assert.match(contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'hoje', hora: '09h05' }), /fechada hoje às 09h05, porque/);
+  assert.equal(contar({ ok: false, motivo: 'ja_liberada', escalada_id: 7 }), 'Essa escalada já foi liberada.');
+});
 caso('o 30: a pergunta do chat do suporte diz suporte e que nada foi dito à clínica (DEC-400)', () => {
   const a = aviso('pergunta_ao_jean', JSON.stringify({ escalada: 13, marca: 'RXSync', nome: 'Ana', final: '0000', frase: 'como troco o horário?', suporte: true }));
   assert.equal(a.assunto, 'Maria Luísa, Uma dúvida de suporte que eu não sei');
