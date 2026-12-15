@@ -87,6 +87,8 @@ jobs:
         run: node testes/n8n/ordens_diretas.mjs
       - name: Testar o aviso da Proteger ao Jean (DEC-416, trava 116)
         run: node testes/n8n/aviso_da_protecao.mjs
+      - name: Testar os avisos que contam quem é (DEC-435, trava 111)
+        run: node testes/n8n/avisos_com_quem_e.mjs
       - name: Testar as faixas dos workflows (DEC-255)
         run: node testes/n8n/faixas.mjs
       - name: Testar a API dos negócios e o comando dos touch points (DEC-256)

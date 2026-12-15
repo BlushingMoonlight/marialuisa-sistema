@@ -45,7 +45,7 @@ const aviso = d => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
 caso('o 30: cada entrada pelo que a pessoa fez, e quantas vezes', () => {
   assert.match(aviso({ gatilho: 'formulario.enviado', vezes: 1 }), /Na RXSync, Pessoa, do número terminado em 2981, pediu uma demonstração no site agora\. Chamo já, na próxima meia hora, na janela, como o site promete, uma vez\. Se não quiser, desligue a demonstração do RXSync\./);
   assert.match(aviso({ gatilho: 'mini_teste.concluido', vezes: 3 }), /fez o mini teste no site agora\. Chamo já, na próxima meia hora, na janela, para saber como foi, e retomo uma vez, se a pessoa não responder/);
-  assert.match(aviso({ gatilho: 'ficha.iniciada', vezes: 'x' }), /começou o cadastro no site e não terminou\. Chamo agora, na janela[\s\S]*uma vez\. Se não quiser, desligue a ficha do RXSync/);
+  assert.match(aviso({ gatilho: 'ficha.iniciada', vezes: 'x' }), /começou o cadastro no site e não terminou\. Chamo agora, na janela[\s\S]*mais uma vez 24 horas depois\. Se não quiser, desligue a ficha do RXSync/);
   assert.match(aviso({ gatilho: 'mini_teste.concluido', espera: true }), /espero essa conversa acabar/);
   // A AVX continua com o texto do concierge.
   assert.match(aviso({ marca: 'AVX', gatilho: 'formulario.enviado' }), /mandou a ficha do site/);

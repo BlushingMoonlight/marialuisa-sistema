@@ -1,0 +1,50 @@
+// Teste: os avisos que diziam só "um contato" ou o apelido contam quem é (DEC-435, trava 111). Com o contexto do banco
+// (o nome, o negócio, o final do número e o que já aconteceu), o 30 começa por quem é; sem ele, o texto de antes, sem
+// inventar nada. Dados inventados. Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/avisos_com_quem_e.mjs
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
+const no = (w, nome) => w.nodes.find(x => x.name === nome);
+const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], isExecuted: true });
+const rodar = (js, $, $input) => new Function('$', '$input', js)($, $input);
+const w30 = ler('30 - Avisos - Avisar o Jean');
+const js = no(w30, 'Montar o aviso').parameters.jsCode;
+const aviso = (evento, detalhe, contexto, nome = 'a prospecção de clínicas') => rodar(js, n => ({ 'Receber o aviso': mk({ evento, missao_id: '7', detalhe }) })[n],
+  mk({ nome, contexto }))[0].json;
+const cx = { nome: 'Clínica Inventada', marca: 'RXSync', final: '4321', conhecida: true, ultima: 'conversou', quando: '2026-12-10', desde: '2026-12-01' };
+let n = 0;
+const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
+caso('a escalada: quem é antes da novidade, sem o apelido', () => {
+  const r = aviso('escalada', 'escalada 12 c-1a2b3c4d (preco)', cx);
+  assert.match(r.texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, que conversou comigo [^,]*, precisa de você, porque a conversa tem uma pergunta de preço\./);
+  assert.match(r.texto, /libera a escalada 12/);
+  assert.ok(!r.texto.includes('c-1a2b3c4d'), 'o apelido ficou no aviso');
+});
+caso('a escalada sem o banco: o texto de antes', () => {
+  const r = aviso('escalada', 'escalada 12 c-1a2b3c4d (preco)', null);
+  assert.match(r.texto, /^Na prospecção de clínicas, a conversa c-1a2b3c4d tem uma pergunta de preço\./);
+});
+caso('a pausa da Supervisora', () => {
+  const r = aviso('contato_pausado', 'escalada 13 c-1a2b3c4d (hostil)', cx);
+  assert.match(r.texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, .*está com a conversa pausada pela Supervisora, porque ela tem uma resposta hostil\. Nada sai ao contato/);
+});
+caso('o teto de respostas, o fim dos retornos e a mensagem depois do parecer', () => {
+  const s = { nome: 'Pessoa Inventada', marca: 'AVX', final: '1234', conhecida: false };
+  assert.match(aviso('teto_de_respostas', '{"contato":5}', s).texto, /^Na prospecção de clínicas, na AVX, Pessoa Inventada, do número terminado em 1234, me mandou mensagens demais/);
+  assert.match(aviso('fim_dos_retornos', '{"contato":5}', cx).texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, .* parou de responder, e os meus retornos acabaram\./);
+  assert.match(aviso('mensagem_depois_do_parecer', '{"contato":5}', cx).texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, .* me escreveu depois do parecer\./);
+  // Sem o banco, como antes.
+  assert.match(aviso('fim_dos_retornos', '', null).texto, /^Na prospecção de clínicas, um lead parou de responder/);
+  assert.match(aviso('teto_de_respostas', '', null).texto, /^Na prospecção de clínicas, um contato me mandou mensagens demais/);
+});
+caso('quem volta depois da missão e o "voltou a escrever"', () => {
+  assert.match(aviso('depois_da_missao', '{"contato":5}', cx).texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, .* voltou a escrever depois do fim da missão, com algo novo/);
+  assert.match(aviso('voltou_a_escrever', '{"contato":5}', cx, 'o orçamento das placas').texto, /^No orçamento das placas, na RXSync, Clínica Inventada, .* voltou a escrever\. Não respondi/);
+  assert.match(aviso('voltou_a_escrever', '', null, 'o orçamento das placas').texto, /^Quem conversou comigo no orçamento das placas voltou a escrever/);
+});
+caso('o 20 e o 61 mandam o número do contato no detalhe', () => {
+  const d20 = JSON.stringify(no(ler('20 - Conversas - Receber mensagem'), 'Avisar o Jean').parameters);
+  assert.match(d20, /contato_antigo/);
+  const d61 = JSON.stringify(ler('61 - CRM - Retornos').nodes.map(x => x.parameters));
+  assert.match(d61, /jsonb_build_object\('contato', rl\.contato_id\)/);
+});
+console.log(`Os avisos com quem é: ${n} casos certos.`);

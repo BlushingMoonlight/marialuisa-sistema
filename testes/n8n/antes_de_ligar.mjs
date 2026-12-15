@@ -40,7 +40,7 @@ caso('o 30: com a vez aberta, o aviso do lead diz quando e quantas vezes', () =>
   assert.match(a.texto, /Se não quiser, desligue a demonstração do RXSync\.$/);
   assert.doesNotMatch(a.texto, /Eu já vou falar/);
   const b = aviso({ ...base, entrada: 'cadastro', vez: { gatilho: 'ficha.iniciada', vezes: 1 } });
-  assert.match(b.texto, /Não mando nada agora, deixo terminar\. Se o cadastro não terminar, chamo 2 horas depois, na janela, para ajudar com o que faltou, uma vez\./);
+  assert.match(b.texto, /Não mando nada agora, deixo terminar\. Se o cadastro não terminar, chamo meia hora depois, na janela, para ajudar com o que faltou, e, se a pessoa não responder, mais uma vez 24 horas depois\./);
   const c = aviso({ ...base, vez: { gatilho: 'mini_teste.concluido', vezes: 1, espera: true } });
   assert.match(c.texto, /O número já conversa comigo noutro assunto, e eu espero essa conversa acabar para chamar\.$/);
   const d = aviso({ marca: 'AVX', entrada: 'formulario', nome: 'Morador', final: '0892', ela_chama: true,

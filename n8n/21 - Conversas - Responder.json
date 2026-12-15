@@ -385,7 +385,7 @@
           "value": {
             "evento": "={{ $json.g.aviso }}",
             "missao_id": "={{ String($json.g.missao_id || '') }}",
-            "detalhe": "={{ String($json.g.detalhe || '') }}"
+            "detalhe": "={{ String($json.g.detalhe || (($json.g.aviso === 'depois_da_missao' || $json.g.aviso === 'teto_de_respostas') && (($('Ler o contexto').first().json || {}).c || {}).contato_id ? JSON.stringify({ contato: Number((($('Ler o contexto').first().json || {}).c || {}).contato_id) }) : '')) }}"
           },
           "matchingColumns": [],
           "schema": [
