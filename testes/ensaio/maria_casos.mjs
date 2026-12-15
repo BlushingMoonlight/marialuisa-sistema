@@ -802,4 +802,42 @@ export async function casos(c) {
     exigir(!ultimaParaJean(k).some(t => /me responda pode|precisa de você/i.test(t)), 'o Jean teve de responder: ' + JSON.stringify(ultimaParaJean(k)));
     semFalha(k);
   });
+
+  // 28. Os defeitos de 14/12/2026 (DEC-419 a DEC-421, trava 127): com a missão pausada, quem escreve fica sem resposta e o
+  // Jean sabe na hora por quê, sem o "sigo a conversa"; a resposta do Jean à pergunta sai com as palavras dele, pelo 73
+  // e pelo 22, sem a IA reescrever nem a conferência segurar.
+  await caso('sem resposta: o Jean sabe por quê, e a resposta dele à pergunta sai com as palavras dele', async k => {
+    m.ajustar('2026-12-21T13:00:00Z');   // segunda, 10h
+    const LEAD = num('5548984', '550091');
+    const { missao, kc } = await prospectar(LEAD, 'Clínica Sem Resposta Inventada');
+    m.avancar(2 * 3600e3);
+    exigir(m.sql(`SELECT ml.comando_pausar_missao($1, 'pausar', false, '{}', NULL) AS r`, [missao])[0].r.ok, 'a pausa da missão');
+    const kia = falsos.enviados.ia.length, antes = para(LEAD).length;
+    await chega(LEAD, 'Olá, quero começar a usar');
+    await fila(2);
+    m.avancar(70e3);
+    await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    await fila(1);
+    const j = ultimaParaJean(k);
+    exigir(j.some(t => /a missão está pausada/.test(t) && /retome a missão/.test(t)), 'o Jean não soube por quê: ' + JSON.stringify(j));
+    exigir(!j.some(t => /sigo a conversa|sem esperar você/.test(t)), 'o aviso disse que ela seguia: ' + JSON.stringify(j));
+    exigir(para(LEAD).length === antes && falsos.enviados.ia.length === kia, 'respondeu com a missão pausada');
+    // A missão volta; a pessoa pergunta o que o arquivo não responde, e o Jean responde pelo 73.
+    exigir(m.sql(`SELECT ml.comando_pausar_missao($1, 'retomar', false, '{}', NULL) AS r`, [missao])[0].r.ok, 'retomar a missão');
+    const ultima = m.sql(`SELECT max(id) AS id FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'entrada'`, [kc])[0].id;
+    // A escalada "pergunta" como a ml.perguntar_ao_jean grava (o aviso dela tem o caso dele, 80_avisos_de_negocio).
+    const esc = m.sql(`INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, frase) VALUES ($1, $2, 'perguntar', 'pergunta', 'Uma pergunta.') RETURNING id`, [kc, ultima])[0].id;
+    const kia2 = falsos.enviados.ia.length, antes2 = para(LEAD).length;
+    const RESP = 'Sim, a equipe te chama na quinta de manhã para começar';
+    const r73 = await m.tentar('73 - Empresa - Liberar contato', { tipo: 'executeWorkflowTrigger',
+      itens: [{ json: { pedido: JSON.stringify({ acao: 'liberar', escalada_id: String(esc), orientacao: RESP }) } }] });
+    exigir(r73.ok, 'o 73 falhou: ' + r73.erro);
+    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+    await fila(5);
+    const saiu = para(LEAD).slice(antes2).map(x => x.texto);
+    exigir(saiu.length === 1 && saiu[0] === RESP, 'a resposta do Jean não saiu com as palavras dele: ' + JSON.stringify(saiu));
+    exigir(falsos.enviados.ia.length === kia2, 'a resposta do Jean passou pela IA');
+    exigir(!ultimaParaJean(k).some(t => /Uma resposta minha não saiu|Uma resposta não saiu/.test(t)), 'a conferência segurou a resposta do Jean');
+    semFalha(k);
+  });
 }
