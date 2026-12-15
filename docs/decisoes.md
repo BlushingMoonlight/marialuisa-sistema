@@ -4,8 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-436**. A DEC-348, a 349, a 359 a 362, a 366, a 388 e a 389 ficaram sem uso (as sessões em
-paralelo de 10 e 11/12/2026 acabaram).
+Próximo número livre: **DEC-438**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-437 — Na prospecção, a missão encerrada só responde, para tudo: também o retorno da proposta
+
+15/12/2026. Decisão do Jean de 15/12/2026, 18h03, passada pelo orquestrador: o retorno da proposta também para quando a
+missão de prospecção acaba; a missão encerrada só responde, para tudo. **Completa a DEC-434** (a pendência do #256) e
+confirma a mudança em parte da DEC-186. `sql/202`; travas 52 e 111; workflows 30 e 61.
+
+- **A regra:** depois do fim da missão de prospecção, nada sai por iniciativa dela para quem veio dessa missão: nem o
+  retorno combinado, nem o da proposta (DEC-186), nem o que a pessoa pediu. Quem escrever tem a resposta (DEC-178), e o
+  novo vai ao Jean. O que o Jean manda pelo comando continua dele (DEC-364).
+- **O fim da relação (trava 52):** a relação aberta de uma prospecção encerrada fecha depois da janela de silêncio de
+  sempre, contada da última mensagem (5 dias úteis no contatado, 3 na proposta enviada e 2 nas outras etapas, os prazos
+  da `ml.agendar_retorno`), sem esperar a data de um retorno que não vem mais (o "agora não" com data, o retorno da
+  proposta ou o retorno combinado). A conversa que está acontecendo segue, com o acompanhamento (DEC-184). Fecha pela
+  `ml.fim_dos_retornos`, como no fim de sempre: antes do lead, perdido sem resposta e sem aviso; do lead
+  em diante, a etapa fica e o Jean recebe o aviso. Quem espera o Jean, o retorno parado pelo Jean e o resto das
+  conferências da `ml.retornos_a_fazer` continuam como estão.
+- **O aviso (DEC-435):** o do fim por causa da missão encerrada conta quem é, o que aconteceu ("ainda estava em aberto
+  quando a missão acabou") e a novidade (ela não faz mais retornos, responde se a pessoa escrever, e o próximo passo é
+  do Jean), em vez de "parou de responder". O 61 manda no detalhe só o número do contato e a marca `missao_encerrada`.
+- **Teste:** `testes/banco/202_missao_encerrada_so_responde`, `testes/n8n/avisos_com_quem_e.mjs` e
+  `testes/n8n/retornos.mjs`.
 
 ## DEC-435 — Os avisos que diziam só "um contato" contam quem é
 
@@ -26,7 +48,7 @@ paralelo de 10 e 11/12/2026 acabaram).
 
 ## DEC-434 — Na prospecção, a missão encerrada só responde: nenhum retorno depois do fim (a Q-160)
 
-15/12/2026. Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160. Muda em parte a DEC-184, a DEC-186
+15/12/2026. **Completada pela DEC-437** (também o retorno da proposta, e a relação fecha depois do silêncio, sem esperar a data de um retorno que não vem mais). Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160. Muda em parte a DEC-184, a DEC-186
 e a DEC-364** (o acompanhamento do lead com a relação aberta, também o retorno da proposta, não puxa mais conversa
 depois do fim da missão de prospecção). `sql/201`; trava 52.
 
@@ -4829,8 +4851,8 @@ O resumo do CRM vai só quando o Jean pede.
 CRM" (DEC-185). Ela marca "proposta enviada". Três dias úteis depois, ela pergunta à pessoa se viu e se ficou alguma
 dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou condição vão ao Jean na hora.
 
-**Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, o retorno da proposta também não sai; ela só
-responde.
+**Mudou em parte pela DEC-434 e pela DEC-437:** na prospecção, depois do fim da missão, o retorno da proposta também não
+sai; ela só responde (a DEC-437 confirma, pela decisão do Jean de 15/12/2026, 18h03).
 
 ## DEC-185 — O comando "atualizar o CRM" e as perguntas dela ao Jean
 

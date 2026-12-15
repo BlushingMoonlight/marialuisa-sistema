@@ -119,8 +119,9 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   const reservadas = new Set([346, 347, 348, 349, 353, 354, 359, 360, 361, 362, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374,
     // 11/12/2026: as faixas das sessões em paralelo, até a DEC-394 (esta: a DEC-390 a 394).
     ...Array.from({ length: 20 }, (_, i) => 375 + i),
-    // 12/12/2026: a DEC-413 é do PR da Q-150 (#225), que ainda não entrou.
-    413]);
+    // A DEC-413 ficou sem uso: o PR da Q-150 (#225) passou para a DEC-436 (15/12/2026), que fica reservada enquanto ele
+    // não entra (a DEC-437 é do PR seguinte).
+    413, 436]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
