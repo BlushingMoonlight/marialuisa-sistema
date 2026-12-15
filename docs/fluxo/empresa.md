@@ -142,6 +142,9 @@ gasto e as outras travas.
   (`cota_do_horario`, e ela vai ao fim da fila sem prender as outras), e a `ml.reservar_envio` conta na hora de sair
   (`ml.contar_abordagem`, com uma trava para dois envios ao mesmo tempo); a mesma mensagem conta uma vez. A primeira
   mensagem fora da cota sai no próximo horário com cota; a sobra de um horário não passa para o seguinte.
+- As 5 do horário vão por vez entre as frentes que têm primeira mensagem esperando (DEC-423): uma frente só pega mais
+  uma quando nenhuma outra que espera tem menos do que ela no horário (`ml.vez_da_frente`, nas duas conferências acima).
+  Com duas frentes, 3 e 2; com uma só, as 5.
 - A frente cujo nicho não tem abertura testada não é pesquisada nem abre lote (`ml.frentes_do_dia`): nada se gasta nem
   se grava à toa.
 - O lote do dia não põe na fila mais do que ainda cabe no dia (15 menos as que saíram, menos as que já esperam).

@@ -12,7 +12,12 @@ const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const w06 = ler('06 - Sistema - Perguntar à IA');
 
 caso('o 06 confere a verba antes de montar o pedido', () => {
-  assert.match(no(w06, 'Ler a reserva').parameters.query, /ml\.verba_livre\(\) AS verba/);
+  // Só o 06 avisa o teto (DEC-422, trava 128): ele lê com o true; o 70, o 76 e o 83, sem.
+  assert.match(no(w06, 'Ler a reserva').parameters.query, /ml\.verba_livre\(true\) AS verba/);
+  for (const [arq, nome] of [['70 - Empresa - Pesquisar leads', 'Ler os prontos e a verba'], ['76 - Empresa - Diretora', 'Ler os totais e a verba'], ['83 - Empresa - Analista', 'Fazer a rodada']]) {
+    const q = JSON.parse(fs.readFileSync('n8n/' + arq + '.json', 'utf8')).nodes.find(x => x.name === nome).parameters.query;
+    assert.match(q, /ml\.verba_livre\(\) AS verba/, arq + ' gastaria o alarme do teto');
+  }
   assert.deepEqual(liga(w06, 'Ler a reserva'), ['Dentro da verba?']);
   assert.deepEqual(liga(w06, 'Dentro da verba?', 0), ['Montar os pedidos']);
   assert.deepEqual(liga(w06, 'Dentro da verba?', 1), ['Avisar o teto?']);

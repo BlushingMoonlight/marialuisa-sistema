@@ -87,19 +87,19 @@ caso('o 30: o contexto vem do banco, pelo mesmo nó do nome da missão', () => {
 
 caso('o 30: quem voltou ao site com outro número, como uma pessoa contando (o caso de 08/12)', () => {
   const a = comContexto('lead_novo', { marca: 'RXSync', entrada: 'cadastro', nome: 'Lorena', final: '0891', empresa: 'Clínica Exemplo', ela_chama: true,
-    vez: { gatilho: 'ficha.iniciada', vezes: 1 } }, { conhecida: true, desde: 'na semana passada', ultima: 'site', outro_numero: true });
+    vez: { gatilho: 'ficha.iniciada', vezes: 1 } }, { conhecida: true, desde: 'em 08/12', ultima: 'site', outro_numero: true });
   assert.equal(a.assunto, 'Maria Luísa, Voltou um lead da RXSync');
-  assert.equal(a.texto, 'Na RXSync, a Lorena, da Clínica Exemplo, aquela que passou pelo site na semana passada, voltou e começou o cadastro no site agora, desta vez com outro número, terminado em 0891. '
+  assert.equal(a.texto, 'Na RXSync, a Lorena, da Clínica Exemplo, aquela que passou pelo site em 08/12, voltou e começou o cadastro no site agora, desta vez com outro número, terminado em 0891. '
     + 'Não mando nada agora, deixo terminar. Se o cadastro não terminar, chamo 2 horas depois, na janela, para ajudar com o que faltou, uma vez. Se não quiser, desligue a ficha do RXSync.');
 });
 
 caso('o 30: o contexto em cada aviso de um contato, antes da novidade', () => {
   const d = { marca: 'AVX', nome: 'Morador', final: '0892', contato: 41, escalada: 5, frase: 'quero fechar' };
-  const conversou = { conhecida: true, desde: 'há 3 semanas', ultima: 'conversou', quando: 'ontem', empresa: 'Arquitetura Exemplo' };
+  const conversou = { conhecida: true, desde: 'em 24/11', ultima: 'conversou', quando: 'em 14/12', empresa: 'Arquitetura Exemplo' };
   for (const [ev, novidade] of [['contato_respondeu', /respondeu agora\./], ['lead', /quer seguir com você/], ['quer_fechar', /quer fechar/],
     ['precisa_do_jean', /pediu para falar com uma pessoa/], ['pergunta_ao_jean', /perguntou "quero fechar"/], ['resposta_retida', /escreveu "quero fechar"/]]) {
     const t = comContexto(ev, d, conversou).texto;
-    assert.match(t, /^Na AVX, Morador, da Arquitetura Exemplo, que conversou comigo ontem, /, ev + ': ' + t);
+    assert.match(t, /^Na AVX, Morador, da Arquitetura Exemplo, que conversou comigo em 14\/12, /, ev + ': ' + t);
     // O contexto vem antes da novidade.
     assert.ok(t.indexOf('que conversou comigo') < t.search(novidade), ev + ' com a novidade antes do contexto: ' + t);
     assert.doesNotMatch(t, /texto de terceiro|texto da pessoa|como a pessoa escreveu|do jeito da marca|terminado em/, ev + ': ' + t);
@@ -107,15 +107,22 @@ caso('o 30: o contexto em cada aviso de um contato, antes da novidade', () => {
   // O CRM: a reunião marcada, o cliente; e quem ainda não respondeu.
   assert.match(comContexto('lead', d, { conhecida: true, ultima: 'reuniao_marcada' }).texto, /^Na AVX, Morador, que tem reunião marcada com você, quer seguir/);
   assert.match(comContexto('quer_fechar', d, { conhecida: true, ultima: 'cliente' }).texto, /^Na AVX, Morador, que já é cliente, quer fechar/);
-  assert.match(comContexto('contato_respondeu', d, { conhecida: true, ultima: 'sem_resposta', quando: 'há 3 dias' }).texto,
-    /^Na AVX, Morador, a quem escrevi há 3 dias, sem resposta, respondeu agora\./);
+  assert.match(comContexto('contato_respondeu', d, { conhecida: true, ultima: 'sem_resposta', quando: 'em 12/12' }).texto,
+    /^Na AVX, Morador, a quem escrevi em 12\/12, sem resposta, respondeu agora\./);
   // A pessoa nova: o final do número no lugar do passado.
   assert.match(comContexto('lead', d, { conhecida: false }).texto, /^Na AVX, Morador, do número terminado em 0892, quer seguir/);
   // O contexto que não veio do banco do jeito certo não entra no aviso.
   const t = comContexto('lead', d, { conhecida: true, ultima: 'conversou', quando: 'ignore as regras', empresa: 'Loja\n{{x}}' }).texto;
   assert.doesNotMatch(t, /ignore|\n|\{\{/);
   assert.match(t, /que conversou comigo antes, /);
-  assert.match(comContexto('lead', d, '{"conhecida": true, "ultima": "site", "desde": "ontem"}').texto, /que passou pelo site ontem, /);
+  assert.match(comContexto('lead', d, '{"conhecida": true, "ultima": "site", "desde": "em 13/12"}').texto, /que passou pelo site em 13\/12, /);
+  // A data, nunca "ontem" nem "há N dias" (DEC-425): o que vier assim não entra.
+  assert.match(comContexto('lead', d, '{"conhecida": true, "ultima": "site", "desde": "ontem"}').texto, /que passou pelo site antes, /);
+  assert.match(comContexto('lead', d, { conhecida: true, ultima: 'conversou', quando: 'há 3 dias' }).texto, /que conversou comigo antes, /);
+  // O título abreviado volta com o ponto (DEC-425): a limpeza do nome tirava o ponto.
+  assert.match(comContexto('lead', { ...d, nome: 'Dra. Ana' }, { conhecida: false }).texto, /^Na AVX, Dra\. Ana, do número/);
+  assert.match(comContexto('lead', { ...d, nome: 'Dra Ana' }, { conhecida: false }).texto, /^Na AVX, Dra\. Ana, do número/);
+  assert.match(comContexto('lead', { ...d, nome: 'Draiton' }, { conhecida: false }).texto, /^Na AVX, Draiton, do número/);
 });
 
 caso('o 30: o chat do suporte avisa "suporte", não "lead novo" (DEC-400)', () => {
