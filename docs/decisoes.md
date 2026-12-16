@@ -49,7 +49,7 @@ quer ver o andamento de tudo na TV, para não precisar perguntar. **Muda a DEC-2
 frente entram na TV) e completa a DEC-296, no fluxo da seção 3.4 de [`docs/fluxo/painel.md`](fluxo/painel.md), com o
 `sql/208`, o teste 208 e a página no `marialuisa-painel`.
 
-- **"O que está acontecendo agora"**, um bloco novo na cena: a etapa da empresa e o próximo passo, em palavras, com a
+- **"O que está acontecendo agora"**, uma faixa nova no painel: a etapa da empresa e o próximo passo, em palavras, com a
   hora. A porta devolve só os estados que o banco já tem (a cerca e o "parar tudo", a janela da cerca, o último plano e o
   que vale, as sondagens pedidas, a pesquisa do dia e o lote dela no Batch, o lote do dia, as abordagens na fila e as que
   saíram hoje, o teto que segura agora e as falhas abertas), as horas e as contagens; a página monta a frase pela lista
@@ -58,8 +58,9 @@ frente entram na TV) e completa a DEC-296, no fluxo da seção 3.4 de [`docs/flu
   cerca do Jean (ou do plano que ele aprovou), não de terceiro. O resto da trava 70 fica: nenhum nome de pessoa ou de
   empresa contatada, telefone, apelido nem texto.
 - **Até 6 frentes visíveis** na TV, sem o "mais N" quando couberem; acima de 6, a nota diz quantas ficaram de fora.
-- **O lugar na TV:** o bloco fica no alto da cena, com o título "O que está acontecendo agora", e a cena 3D logo abaixo;
-  para ela caber, a fileira de baixo cedeu 40 px à do meio. O nicho e a cidade vão na letra do texto, sem a UF.
+- **O lugar na TV:** uma faixa própria, larga, entre a fileira de cima e a do meio, em cima dos dois negócios, em até 3
+  linhas; a altura vem das caixas dos negócios, mais compactas sem perder nada do que mostram; a cena fica na altura de
+  antes, com os rótulos completos. O nicho e a cidade vão na letra do texto, sem a UF.
 - **Teste:** `testes/banco/208_painel_andamento.sql` (o caso de 16/12 com dados inventados e cada etapa), o 97 (os
   estados novos na lista dos textos permitidos) e o 102 (a frente com o nicho e a cidade); no `marialuisa-painel`, o
   `testes/painel.mjs` com as frases de cada etapa e as 6 frentes.

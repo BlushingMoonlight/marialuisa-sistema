@@ -139,7 +139,7 @@ e as perguntas que ela não sabia chegam ao WhatsApp do Jean na hora, como hoje.
 
 ### 3.4 O que está acontecendo agora (a lista fixa das etapas)
 
-O bloco "O que está acontecendo agora" diz, em até 4 linhas curtas, a etapa da empresa e o próximo passo, com a hora
+A faixa "O que está acontecendo agora" diz, em até 3 linhas curtas, a etapa da empresa e o próximo passo, com a hora
 (DEC-447). A porta devolve só os estados que o banco já tem, as horas (no horário de Brasília) e as contagens (o
 `andamento` da `ml.painel_numeros`, `sql/208`); a página monta cada frase por esta lista, e o estado que não está nela
 não aparece. Os números entre chaves são da porta; "HHhMM" é a hora dela, e o dia entra quando não é hoje.
@@ -152,19 +152,19 @@ não aparece. Os números entre chaves são da porta; "HHhMM" é a hora dela, e 
 | `sem_cerca` | Sem cerca: a empresa não trabalha. Para começar, mande "bora trabalhar" |
 | `pausada`, pelo Jean | Cerca pausada por você às HHhMM |
 | `pausada`, pelo "parar tudo" | Cerca pausada pelo "parar tudo" às HHhMM |
-| `ligada` | Cerca ligada às HHhMM · {N} frente(s) ativa(s) (a nota do título diz só "ligada") |
+| `ligada` | Cerca ligada às HHhMM · {N} ativa(s) |
 
 **Linha 2, o plano da Diretora** (o último da `ml.planos`, só com a cerca ligada), e as sondagens (a `ml.sondagens`):
 
 | Estado | O que a TV diz |
 | --- | --- |
 | nenhum plano | Plano: a Diretora recebe o pedido na próxima rodada (de hora em hora) |
-| `pedido`, pelo Batch | Plano {N} pedido à Diretora às HHhMM · esperando o lote da Anthropic (de minutos a 1 hora) |
+| `pedido`, pelo Batch | Plano {N} pedido à Diretora às HHhMM · no lote da Anthropic (de minutos a 1 h) |
 | `pedido`, um por um | Plano {N} pedido à Diretora às HHhMM: ela está escrevendo |
-| `proposta` | Plano {N} pronto às HHhMM: espera o seu "pode" ou o veto |
+| `proposta` | Plano {N} pronto às HHhMM, espera seu "pode" ou veto |
 | `valendo` | Plano {N} valendo desde HHhMM |
 | `vetado` | Plano {N} vetado às HHhMM: a Diretora refaz na próxima rodada |
-| `recusado` | Plano {N} recusado pelo banco às HHhMM (fora da cerca): a Diretora refaz na próxima rodada |
+| `recusado` | Plano {N} recusado às HHhMM (fora da cerca): a Diretora refaz na próxima rodada |
 | `falhou` | Plano {N} sem resposta boa: a Diretora tenta de novo mais tarde |
 | `substituido` | Plano {N} substituído |
 | sondagens pedidas | e mais, na mesma linha: {N} sondagem(ns) pedida(s) às HHhMM |
@@ -184,14 +184,16 @@ não aparece. Os números entre chaves são da porta; "HHhMM" é a hora dela, e 
 | a pesquisa no lote da Anthropic | Pesquisa das empresas no lote da Anthropic desde HHhMM · esperando as fichas |
 | a pesquisa lida hoje | Fichas lidas às HHhMM · o lote do dia sai na próxima rodada (a cada 15 min) |
 | a pesquisa pedida hoje | Pesquisa das empresas pedida às HHhMM |
-| nada ainda hoje | Próximo: a pesquisa das empresas (a cada 15 min) e o 1º lote de abordagens, até as HHhMM |
+| nada ainda hoje | Próximo: a pesquisa (a cada 15 min) e o 1º lote de abordagens, até as HHhMM |
 
-Com a cerca ligada e sem plano valendo, a linha 3 diz o que vem depois: "Depois: a pesquisa das empresas (a cada 15
-min) e o 1º lote de abordagens, até as HHhMM" (o fim da janela de hoje, quando há). Para a cena caber com as 4 linhas, a
-fileira de baixo da TV cedeu 40 px à do meio.
+Com a cerca ligada e sem plano valendo, a linha 3 diz o que vem depois: "Depois: a pesquisa (a cada 15 min) e o 1º lote
+de abordagens, até as HHhMM" (o fim da janela de hoje, quando há).
 
-**Linha 4, o que pede atenção** (só quando há, na mesma linha): "{N} frente(s) freada(s): só você retoma" e "{N}
-falha(s) aberta(s) no registro técnico". O tipo da falha e o workflow não vão à TV.
+**O que pede atenção** vai no fim da linha 1, só quando há: "{N} freada(s), só você retoma" e "{N} falha(s) aberta(s)" (o
+tipo da falha e o workflow não vão à TV). São no máximo 3 linhas, cada uma curta para caber numa linha da faixa.
+
+**Onde fica:** numa faixa própria, larga, entre a fileira de cima e a do meio, em cima dos dois negócios (que ficaram
+mais compactos, sem perder nada do que mostram); a cena fica ao lado, na altura de antes, com os rótulos completos.
 
 ## 4. A entrada da TV
 
