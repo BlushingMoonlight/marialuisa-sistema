@@ -166,6 +166,8 @@ sobre a AVX ou o RXSync e a indicação), o aviso chega ao Jean na hora, uma vez
 a marca, o primeiro nome e o final do número, a empresa (com o artigo certo, ou "da clínica"/"da empresa" no neutro), a
 frase da pessoa (texto de terceiro; o que ela só escolheu, como a especialidade do mini teste, vai como escolha, nunca
 como "Escreveu"), a entrada e a origem em palavras (sem repetir a entrada, nunca o nome interno, DEC-443), e o que ela faz (se a entrada está ligada, ela já fala com a pessoa; se não, o Jean liga a entrada ou fala ele). O
+comando de parar que o aviso ensina é um touch point que existe: o "desliga a retomada" da marca só vai no aviso com a
+retomada dela existindo e ligada; a da AVX saiu do ar (DEC-331), e o aviso dela não traz a frase (DEC-445). O
 "parar tudo" não o para, porque ele não fala com a pessoa. Os dados da pessoa saem da fila só depois de o aviso sair;
 se o envio falhar, o lead volta em 10 minutos.
 

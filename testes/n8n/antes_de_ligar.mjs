@@ -49,10 +49,11 @@ caso('o 30: com a vez aberta, o aviso do lead diz quando e quantas vezes', () =>
   assert.match(d.texto, /Para eu não chamar mais quem manda a ficha, me diga desliga a ficha da AVX\.$/);
   for (const t of [a.texto, b.texto, c.texto, d.texto]) assert.doesNotMatch(t, /:|\n|\{\{/);
   // O último recurso usa as vezes que vieram, não 3 fixo.
-  assert.match(aviso({ ...base, marca: 'Outra', vez: { gatilho: 'outro', vezes: 1 } }).texto, /Vou falar com a pessoa na janela, uma vez\. /);
+  assert.match(aviso({ ...base, marca: 'Outra', vez: { gatilho: 'outro', vezes: 1 } }).texto, /Vou falar com a pessoa na janela, uma vez\.$/);
+  // A marca sem a retomada ligada não leva o comando de desligar (DEC-445).
   assert.match(aviso({ ...base, marca: 'Outra', vez: { gatilho: 'outro', vezes: 3 } }).texto, /na janela, até 3 vezes em 5 dias/);
   // A resposta e uma retomada (DEC-364): 2 vezes diz "e retomo uma vez", não "uma vez" (DEC-432).
-  assert.match(aviso({ ...base, marca: 'Outra', vez: { gatilho: 'outro', vezes: 2 } }).texto, /Vou falar com a pessoa na janela, e retomo uma vez, se a pessoa não responder\. /);
+  assert.match(aviso({ ...base, marca: 'Outra', vez: { gatilho: 'outro', vezes: 2 } }).texto, /Vou falar com a pessoa na janela, e retomo uma vez, se a pessoa não responder\.$/);
   assert.match(aviso({ ...base, marca: 'RXSync', vez: { gatilho: 'formulario.enviado', vezes: 2 } }).texto, /como o site promete, e retomo uma vez, se a pessoa não responder\./);
   // Sem a vez, o aviso de antes.
   assert.match(aviso(base).texto, /Já vou falar com a pessoa e te conto o que disser\./);

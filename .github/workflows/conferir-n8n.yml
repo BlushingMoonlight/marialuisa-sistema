@@ -71,6 +71,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/conferir_n8n.mjs
+      - name: Cada credencial da RXSync só no caminho e nos workflows dela (DEC-445)
+        run: node testes/n8n/credenciais.mjs
       - name: Testar a cópia e as publicações que não ficaram verdes (DEC-250)
         run: node testes/n8n/copia.mjs
       - name: Testar a comparação com o n8n

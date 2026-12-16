@@ -84,4 +84,14 @@ caso('o 30: a comparação do aviso de IA saiu (DEC-347): o detalhe antigo não 
   const texto = aviso('resumo_semana', det).texto;
   assert.ok(!/aviso de IA/.test(texto), texto);
 });
+caso('o 30: a linha dos casos das clínicas que pararam pela resposta da RXSync, no singular e no plural (DEC-441)', () => {
+  const dia = q => aviso('resumo_dia', JSON.stringify({ dia: '2026-12-16', marcas: [{ marca: 'rxsync', site: {}, parados_pelo_estado: q }] })).texto;
+  assert.equal(dia(1).split('\n')[0], 'Na RXSync, 1 caso das clínicas parou sem mensagem, porque a RXSync disse que não precisava mais.');
+  assert.equal(dia(3).split('\n')[0], 'Na RXSync, 3 casos das clínicas pararam sem mensagem, porque a RXSync disse que não precisavam mais.');
+  // Junto das outras contas, no fim da frase; zero ou fora da forma, a linha não sai.
+  const junto = aviso('resumo_dia', JSON.stringify({ dia: '2026-12-16', marcas: [{ marca: 'rxsync', site: {}, abordados: 2, parados_pelo_estado: 2 }] })).texto;
+  assert.equal(junto.split('\n')[0], 'Na RXSync, abordei 2 empresas pela primeira vez e 2 casos das clínicas pararam sem mensagem, porque a RXSync disse que não precisavam mais.');
+  assert.doesNotMatch(dia(0), /pararam sem mensagem|parou sem mensagem/);
+  assert.doesNotMatch(dia('dois'), /pararam sem mensagem|parou sem mensagem/);
+});
 console.log(`Os resumos: ${n} casos certos.`);
