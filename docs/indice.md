@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (416)
+## Decisões (417)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-444 | A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir | — |
 | DEC-443 | O aviso do lead em palavras: o artigo da empresa, a origem, a escolha que não é "Escreveu" e o comando de parar | workflow 30 |
 | DEC-442 | Dentistas e psicólogas com a abertura testada deles, e o `nicho_sem_abertura` no manual | sql/206; trava 126 |
 | DEC-441 | As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo | sql/205; trava 132; workflow 30 |
@@ -65,10 +66,10 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-386 | O "não é comigo" sem o número também fica sem retorno | sql/171; workflow 21 |
 | DEC-385 | O "parar retornos" do Jean vira uma marca na relação | sql/170 |
 | DEC-384 | A reunião pelos 2 horários livres da agenda do Jean, nas entradas da AVX e da RXSync | trava 112 |
-| DEC-383 | O SQL e os manuais também tentam de novo no ConnectTimeout; Consuelo e Tuca no neutro | — |
+| DEC-383 | O SQL e os manuais também tentam de novo no ConnectTimeout; Consuelo e Tuca no neutro (mudou em parte: DEC-444) | — |
 | DEC-382 | Os pedidos de melhoria da Maria: só comentário; a rodada diária de PR saiu (mudou em parte: DEC-394) | — |
 | DEC-381 | Saem as duas colunas do aviso de IA na tabela de mensagens (apaga dado) | sql/164 |
-| DEC-380 | A publicação no n8n tenta de novo sozinha quando a conexão nem abre | — |
+| DEC-380 | A publicação no n8n tenta de novo sozinha quando a conexão nem abre (mudou em parte: DEC-444) | — |
 | DEC-379 | Nos avisos ao Jean, o artigo pelo primeiro nome | trava 98 |
 | DEC-378 | No aviso, a empresa do CRM só com a relação no negócio do contato | sql/163; trava 111 |
 | DEC-377 | O lote do dia diz o máximo de retornos de hoje | sql/162 |

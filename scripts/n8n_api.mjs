@@ -1,7 +1,7 @@
 // Conversa com a API pública do n8n (Configurações › n8n API). Usa os segredos N8N_URL e N8N_API_KEY (DEC-037).
 // A regra do marcador dos caminhos dos gatilhos (DEC-071).
 import { randomBytes } from 'node:crypto';
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import https from 'node:https';
 export const BASE = (process.env.N8N_URL || '').replace(/\/+$/, '');
 const KEY = process.env.N8N_API_KEY || '';
 
@@ -9,40 +9,128 @@ export function exigirConfig() {
   if (!BASE || !KEY) throw new Error('Faltam os segredos N8N_URL e/ou N8N_API_KEY no GitHub (Settings › Secrets and variables › Actions).');
 }
 
-// Tentar de novo sozinho só quando a conexão nem abriu (DEC-380): o ConnectTimeout da primeira chamada da Action, a
-// conexão recusada, o nome que não resolveu. Nesses casos o pedido não chegou ao n8n, então repetir não aplica nada
-// duas vezes. A conexão que caiu no meio (ECONNRESET) só é repetida na leitura (GET), que não muda nada; a gravação que
-// caiu no meio não é repetida, porque pode ter sido aplicada. Resposta HTTP de erro nunca é repetida aqui.
+// Tentar de novo sozinho (DEC-380, DEC-383, DEC-444). Dois casos:
+// - a conexão nem abriu (o ConnectTimeout, a conexão recusada, o nome que não resolveu, o 503 do proxy sem o n8n atrás):
+//   o pedido não chegou ao n8n, então repetir não aplica nada duas vezes; vale para a leitura e para a gravação;
+// - a conexão caiu no meio (ECONNRESET, o tempo da resposta esgotado, o 502 e o 504 do proxy): a leitura (GET) repete;
+//   a gravação só repete quem disse como: `idempotente` (gravar de novo o mesmo dá o mesmo: o PUT do workflow, o SQL que
+//   o 00 confere na ml.sql_aplicados, o manual) ou `conferir` (relê o estado no n8n; se a gravação já valeu, não repete).
+//   Sem nenhum dos dois, a gravação que caiu no meio não é repetida, porque pode ter sido aplicada.
+// Outra resposta HTTP de erro nunca é repetida aqui (o n8n respondeu).
+// O modo longo (N8N_ESPERA_MAX_S, só na Action "Publicar no banco e no n8n", DEC-444): esperas crescentes até uns
+// 8 minutos no total do processo, e o tempo de conexão de N8N_CONEXAO_S segundos (o fetch do Node desiste em 10 s).
+// Sem as variáveis (a cópia, o vigia, o computador), fica como era: 4 tentativas, 5, 15 e 30 s.
 export const ESPERAS_MS = [5000, 15000, 30000];   // 4 tentativas no total
+export const ESPERAS_LONGAS_MS = [10000, 20000, 30000, 60000, 90000, 120000, 150000];   // 480 s, 8 tentativas
+export const config = {
+  esperaMaxMs: Number(process.env.N8N_ESPERA_MAX_S || 0) * 1000,   // 0 = o modo de sempre
+  conexaoMs: Number(process.env.N8N_CONEXAO_S || 0) * 1000,       // 0 = o fetch do Node (10 s de conexão)
+  respostaMs: 300000,                                               // o mesmo limite do fetch do Node
+};
+let esperadoMs = 0;   // o que este processo já esperou entre tentativas (o teto do modo longo vale para o processo todo)
+export function _zerarEspera() { esperadoMs = 0; }
 const CONEXAO_NAO_ABRIU = /UND_ERR_CONNECT_TIMEOUT|ConnectTimeout|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH/;
-const CONEXAO_CAIU = /ECONNRESET|UND_ERR_SOCKET|EPIPE|ETIMEDOUT|UND_ERR_HEADERS_TIMEOUT|other side closed/;
+const CONEXAO_CAIU = /ECONNRESET|UND_ERR_SOCKET|EPIPE|ETIMEDOUT|UND_ERR_HEADERS_TIMEOUT|UND_ERR_BODY_TIMEOUT|other side closed/;
 const textoDoErro = e => [e && e.name, e && e.code, e && e.message, e && e.cause && e.cause.name, e && e.cause && e.cause.code,
   e && e.cause && e.cause.message].filter(Boolean).join(' ');
-export function vaiTentarDeNovo(metodo, e) {
+// 'abriu' = não repete; 'nao_abriu' = o pedido não chegou; 'caiu' = pode ter chegado.
+export function tipoDaFalha(e) {
   const t = textoDoErro(e);
-  if (CONEXAO_NAO_ABRIU.test(t)) return true;
-  return metodo === 'GET' && CONEXAO_CAIU.test(t);
+  if (CONEXAO_NAO_ABRIU.test(t)) return 'nao_abriu';
+  if (CONEXAO_CAIU.test(t)) return 'caiu';
+  return 'abriu';
+}
+const tipoDoStatus = s => (s === 503 ? 'nao_abriu' : (s === 502 || s === 504 ? 'caiu' : ''));
+export function vaiTentarDeNovo(metodo, e) {
+  const t = tipoDaFalha(e);
+  return t === 'nao_abriu' || (t === 'caiu' && metodo === 'GET');
 }
 // Trocáveis só no teste (testes/n8n/publicar_tenta_de_novo.mjs).
-export const _teste = { fetch: (...a) => fetch(...a), esperar: ms => new Promise(r => setTimeout(r, ms)) };
+export const _teste = { fetch: (url, op) => (config.conexaoMs ? _buscarComTempoDeConexao(url, op) : fetch(url, op)), esperar: ms => new Promise(r => setTimeout(r, ms)) };
 
-export async function buscarComNovasTentativas(metodo, url, opcoes) {
+// O pedido HTTP com o tempo de conexão escolhido (o fetch do Node não deixa mudar os 10 s sem uma biblioteca de fora).
+// Uma conexão nova a cada pedido (agent: false), para o relógio da conexão valer sempre. Devolve um Response, como o fetch.
+export async function _buscarComTempoDeConexao(url, op = {}) {
+  const u = new URL(url);
+  const mod = u.protocol === 'http:' ? http : https;
+  const corpo = op.body === undefined || op.body === null ? null : Buffer.from(op.body);
+  const headers = { ...(op.headers || {}) };
+  if (corpo) headers['content-length'] = String(corpo.length);
+  return await new Promise((ok, falha) => {
+    const req = mod.request(u, { method: op.method || 'GET', headers, agent: false }, res => {
+      const partes = [];
+      res.on('data', c => partes.push(c));
+      res.on('error', falha);
+      res.on('end', () => {
+        const h = new Headers();
+        for (const [k, v] of Object.entries(res.headers)) for (const x of [].concat(v)) h.append(k, String(x));
+        const semCorpo = [204, 205, 304].includes(res.statusCode);
+        ok(new Response(semCorpo ? null : Buffer.concat(partes), { status: res.statusCode, headers: h }));
+      });
+    });
+    const relogio = setTimeout(() => {
+      const e = new Error(`Connect Timeout Error (${config.conexaoMs / 1000} s)`); e.name = 'ConnectTimeoutError'; e.code = 'UND_ERR_CONNECT_TIMEOUT';
+      req.destroy(e);
+    }, config.conexaoMs);
+    req.on('socket', s => s.once(u.protocol === 'http:' ? 'connect' : 'secureConnect', () => clearTimeout(relogio)));
+    req.setTimeout(config.respostaMs, () => { const e = new Error('Headers Timeout Error'); e.code = 'UND_ERR_HEADERS_TIMEOUT'; req.destroy(e); });
+    req.on('error', e => { clearTimeout(relogio); falha(e); });
+    req.on('close', () => clearTimeout(relogio));
+    if (corpo) req.write(corpo);
+    req.end();
+  });
+}
+
+// A espera antes da tentativa i (0 = antes da segunda), ou -1 para desistir.
+function proximaEspera(i) {
+  if (!config.esperaMaxMs) return i < ESPERAS_MS.length ? ESPERAS_MS[i] : -1;
+  if (i >= ESPERAS_LONGAS_MS.length) return -1;
+  const sobra = config.esperaMaxMs - esperadoMs;
+  return sobra > 0 ? Math.min(ESPERAS_LONGAS_MS[i], sobra) : -1;
+}
+
+// opcoes: o do fetch, ou uma função que o monta a cada tentativa (o 00 pede uma prova nova do GitHub a cada uma).
+// cuidado: { idempotente: true } ou { conferir: async () => valor | undefined } (ver acima). Quando o conferir diz que já
+// valeu, devolve { jaValeu: true, valor } no lugar do Response.
+export async function buscarComNovasTentativas(metodo, url, opcoes, cuidado = {}) {
+  const total = (config.esperaMaxMs ? ESPERAS_LONGAS_MS.length : ESPERAS_MS.length) + 1;
   for (let i = 0; ; i++) {
-    try { return await _teste.fetch(url, opcoes); }
-    catch (e) {
-      if (i >= ESPERAS_MS.length || !vaiTentarDeNovo(metodo, e)) throw e;
-      console.log(`::notice title=n8n::${metodo} ${url.replace(BASE, '')}: a conexão falhou antes da resposta (${textoDoErro(e).slice(0, 120)}); tento de novo em ${ESPERAS_MS[i] / 1000} s (tentativa ${i + 2} de ${ESPERAS_MS.length + 1}).`);
-      await _teste.esperar(ESPERAS_MS[i]);
+    let falha, motivo, erro;
+    try {
+      const r = await _teste.fetch(url, typeof opcoes === 'function' ? await opcoes() : opcoes);
+      falha = tipoDoStatus(r.status);
+      if (!falha) return r;
+      motivo = 'HTTP ' + r.status;
+      if (falha === 'caiu' && metodo !== 'GET' && !cuidado.idempotente && !cuidado.conferir) return r;
+    } catch (e) {
+      falha = tipoDaFalha(e); motivo = textoDoErro(e).slice(0, 120);
+      if (falha === 'abriu' || (falha === 'caiu' && metodo !== 'GET' && !cuidado.idempotente && !cuidado.conferir)) throw e;
+      erro = e;
+    }
+    const espera = proximaEspera(i);
+    if (espera < 0) {
+      if (erro) throw erro;
+      throw new Error(`${metodo} ${url.replace(BASE, '')} -> ${motivo} em todas as ${total} tentativas`);
+    }
+    const oque = falha === 'nao_abriu' ? 'a conexão falhou antes da resposta' : 'a conexão caiu no meio';
+    console.log(`::notice title=n8n::${metodo} ${url.replace(BASE, '')}: ${oque} (${motivo}); tento de novo em ${espera / 1000} s (tentativa ${i + 2} de ${total}).`);
+    await _teste.esperar(espera);
+    esperadoMs += espera;
+    // A gravação que pode ter chegado: relê o estado antes de repetir.
+    if (falha === 'caiu' && metodo !== 'GET' && cuidado.conferir) {
+      const valor = await cuidado.conferir();
+      if (valor !== undefined) { console.log(`::notice title=n8n::${metodo} ${url.replace(BASE, '')}: a gravação já tinha valido no n8n; não repito.`); return { jaValeu: true, valor }; }
     }
   }
 }
 
-export async function api(metodo, caminho, corpo) {
+export async function api(metodo, caminho, corpo, cuidado = {}) {
   const r = await buscarComNovasTentativas(metodo, BASE + '/api/v1' + caminho, {
     method: metodo,
     headers: { 'X-N8N-API-KEY': KEY, 'Content-Type': 'application/json', accept: 'application/json' },
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
-  });
+  }, cuidado);
+  if (r && r.jaValeu) return r.valor;
   const txt = await r.text();
   let j; try { j = txt ? JSON.parse(txt) : {}; } catch { j = txt; }
   if (!r.ok) throw new Error(`${metodo} ${caminho} -> HTTP ${r.status}: ${String(txt).slice(0, 400)}`);
@@ -50,6 +138,17 @@ export async function api(metodo, caminho, corpo) {
   if (typeof j !== 'object' || j === null) throw new Error(`${metodo} ${caminho} -> HTTP ${r.status}, mas a resposta não é da API do n8n: ${String(txt).slice(0, 200)}`);
   return j;
 }
+
+// Os "conferir" das gravações da publicação (DEC-444): cada um relê o n8n e devolve algo quando a gravação já valeu.
+const lerOuNada = async id => { try { return await api('GET', '/workflows/' + id); } catch (e) { if (/HTTP 404/.test(e.message)) return null; throw e; } };
+export const jaValeu = {
+  ligado: id => async () => ((await lerOuNada(id))?.active === true ? {} : undefined),
+  desligado: id => async () => ((await lerOuNada(id))?.active === false ? {} : undefined),
+  arquivado: id => async () => { const w = await lerOuNada(id); return !w || w.isArchived ? {} : undefined; },
+  apagado: id => async () => ((await lerOuNada(id)) === null ? {} : undefined),
+  // O workflow novo: o POST só roda quando o nome não existe no n8n; se agora existe um só, é o que este POST criou.
+  criado: nome => async () => { const m = (await listarWorkflows()).filter(w => w.name === nome); return m.length === 1 ? m[0] : undefined; },
+};
 
 // Todos os workflows (sem os arquivados), com paginação.
 export async function listarWorkflows() {

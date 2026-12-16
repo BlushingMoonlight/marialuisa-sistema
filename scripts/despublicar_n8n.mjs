@@ -13,7 +13,7 @@
 // Se o n8n não tiver o arquivamento pela API, apaga (DELETE): o JSON continua no histórico do git.
 // Quem usa: a Action "Publicar no banco e no n8n" (passo 5, depois de publicar os workflows que mudaram).
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
-import { api, listarWorkflows, exigirConfig, chamadosDaPasta } from './n8n_api.mjs';
+import { api, listarWorkflows, exigirConfig, chamadosDaPasta, jaValeu } from './n8n_api.mjs';
 
 const [base, novo] = process.argv.slice(2);
 if (!base || !novo || /^0+$/.test(base)) { console.log('Sem commit de comparação: nenhum workflow para arquivar.'); process.exit(0); }
@@ -48,11 +48,12 @@ for (const arq of apagados) {
   if (!v) { console.log(`::notice title=n8n::${w.name}: já não está no n8n (nada a fazer)`); continue; }
   if (v.name !== w.name) { console.log(`::warning title=Arquivar ${arq}::o id ${v.id} no n8n se chama "${v.name}", não "${w.name}"; não arquivei (confira à mão)`); continue; }
   try {
-    if (v.active) await api('POST', `/workflows/${v.id}/deactivate`);
-    try { await api('POST', `/workflows/${v.id}/archive`); console.log(`::notice title=n8n::${w.name} (desligado e arquivado)`); }
+    // A conexão que cai no meio relê o n8n antes de repetir (DEC-444).
+    if (v.active) await api('POST', `/workflows/${v.id}/deactivate`, undefined, { conferir: jaValeu.desligado(v.id) });
+    try { await api('POST', `/workflows/${v.id}/archive`, undefined, { conferir: jaValeu.arquivado(v.id) }); console.log(`::notice title=n8n::${w.name} (desligado e arquivado)`); }
     catch (e) {
       if (!/HTTP (404|405)/.test(e.message)) throw e;
-      await api('DELETE', `/workflows/${v.id}`); console.log(`::notice title=n8n::${w.name} (desligado e apagado; esta versão do n8n não arquiva pela API)`);
+      await api('DELETE', `/workflows/${v.id}`, undefined, { conferir: jaValeu.apagado(v.id) }); console.log(`::notice title=n8n::${w.name} (desligado e apagado; esta versão do n8n não arquiva pela API)`);
     }
   } catch (e) { falhas++; console.log(`::error title=Arquivar ${arq}::${String(e.message).replace(/\n/g, ' ')}`); }
 }

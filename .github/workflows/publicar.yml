@@ -34,14 +34,22 @@ jobs:
     # Só na main: o "Run workflow" num ramo publicaria os arquivos daquele ramo.
     if: ${{ github.ref == 'refs/heads/main' && !(github.event_name == 'push' && github.event.head_commit.author.name == 'ml-backup' && startsWith(github.event.head_commit.message, '[backup]')) }}
     runs-on: ubuntu-latest
-    # A publicação não cancela (só enfileira, ADR 0016); a mais longa até hoje levou 4 minutos.
-    timeout-minutes: 20
+    # A publicação não cancela (só enfileira, ADR 0016); a mais longa até hoje levou 4 minutos. Com o n8n fora do ar, um
+    # passo espera até 8 minutos pelas novas tentativas (DEC-444) e mais até 30 s por tentativa de conexão: 4 + 8 + 4 e a
+    # folga dão os 30 minutos. O passo que esgota as tentativas falha, e os seguintes não rodam.
+    timeout-minutes: 30
     env:
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
       DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
       # "Publicar TODOS" marcado no Run workflow: publica todos, iguais ou não.
       PUBLICAR_TODOS: ${{ github.event_name == 'workflow_dispatch' && inputs.todos }}
+      # O modo longo das novas tentativas (scripts/n8n_api.mjs, DEC-444): em 16/12/2026 a publicação caiu várias vezes com
+      # o ConnectTimeout de 10 s no passo 1 e passou ao rodar de novo. Todo passo que chama o n8n espera a conexão até
+      # 30 s e tenta de novo com esperas crescentes, até 8 minutos no total do passo, relendo o estado antes de repetir
+      # o que grava.
+      N8N_CONEXAO_S: '30'
+      N8N_ESPERA_MAX_S: '480'
     steps:
       - uses: actions/checkout@v5
         with:
