@@ -163,8 +163,9 @@ decidir deixa de existir (trava 76).
 **O lead novo, sempre ligado (DEC-272, trava 91).** É o primeiro da lista e não se desliga: de qualquer entrada (o
 cadastro, o pedido de demonstração, o mini teste, o chat do site, o formulário da AVX, quem escreve para o número dela
 sobre a AVX ou o RXSync e a indicação), o aviso chega ao Jean na hora, uma vez por pessoa e marca a cada 24 horas, com
-a marca, o primeiro nome e o final do número, a empresa e a frase da pessoa (texto de terceiro), a entrada e a origem,
-e o que ela faz (se a entrada está ligada, ela já fala com a pessoa; se não, o Jean liga a entrada ou fala ele). O
+a marca, o primeiro nome e o final do número, a empresa (com o artigo certo, ou "da clínica"/"da empresa" no neutro), a
+frase da pessoa (texto de terceiro; o que ela só escolheu, como a especialidade do mini teste, vai como escolha, nunca
+como "Escreveu"), a entrada e a origem em palavras (sem repetir a entrada, nunca o nome interno, DEC-443), e o que ela faz (se a entrada está ligada, ela já fala com a pessoa; se não, o Jean liga a entrada ou fala ele). O
 "parar tudo" não o para, porque ele não fala com a pessoa. Os dados da pessoa saem da fila só depois de o aviso sair;
 se o envio falhar, o lead volta em 10 minutos.
 
