@@ -4,8 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-453**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-454**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-453 — Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo
+
+16/12/2026, às 18h27. As respostas do Jean à Q-170 a Q-175; `docs/fluxo/negocios.md`, seção 3.23. A construção vem no
+PR seguinte, desligada (trava 87).
+
+- **Mesmo com o link claro (Q-170):** ela pergunta mesmo quando a `utm_source` ou o `?ref=` já dizem a origem, sem
+  citar o link; não pergunta na prospecção nem na indicação do Jean, que gravam a fonte sem perguntar.
+- **O momento (Q-171):** uma vez por pessoa e marca; nunca na primeira mensagem dela nem antes de a pessoa responder
+  uma vez; depois do próximo passo combinado ou, sem ele, depois da 2ª resposta da pessoa; no fim de uma resposta
+  dela, nunca numa mensagem só para isso; nunca com pergunta da pessoa sem resposta, dificuldade pessoal, irritação,
+  opt-out ou "sem interesse"; fora do limite da descoberta, mas a última da fila; sem segunda pergunta.
+- **A lista fechada (Q-172):** a da seção 3.23.4, uma fonte só (a primeira que a pessoa disser); o "outra" grava só a
+  chave, sem rótulo nem frase; nunca o nome de quem indicou.
+- **A Central da RXSync (Q-173):** a chave vai junto do estado do lead pela API (o contrato do `rxsync-sistema#447`),
+  num par de PRs, depois de a pergunta estar ligada; nunca a frase. A AVX não recebe nada.
+- **As Políticas (Q-174):** antes de ligar, uma linha na Política da RXSync (quem conversa com a assistente virtual) e
+  na da AVX (a linha do formulário), cada uma por PR no site dela, com a versão e a data novas.
+- **O texto (Q-175): não há texto fixo.** Ela pergunta do jeito dela, com as palavras dela, dentro das regras do fluxo
+  (uma vez, nunca na primeira mensagem, nunca junto do preço, do link ou dos horários, sem citar o link, curta e
+  natural, no tom de WhatsApp da marca, sem emojis). As frases da proposta entram no manual só como exemplo de tom,
+  nunca como texto obrigatório.
 
 ## DEC-452 — A mesma pessoa com outro número: as frases do Jean pelo 17, a ficha do site pelo 93 e o touch point construído
 

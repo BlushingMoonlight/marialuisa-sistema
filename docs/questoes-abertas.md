@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-170**.
+Próximo número livre: **Q-176**.
 
 ## Em aberto
 
@@ -199,6 +199,12 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-167 → DEC-446 (a junção se desfaz por 30 dias, por uma frase do Jean)
 - Q-168 → DEC-446 (a ficha do site com o mesmo e-mail e outro nome, ou o mesmo nome e a mesma empresa, vira a sugestão ao Jean)
 - Q-169 → DEC-446 (ela não escreve ao número antigo; quem confirma é o Jean)
+- Q-170 → DEC-453 (pergunta como a pessoa chegou mesmo com o link claro, sem citar o link)
+- Q-171 → DEC-453 (o momento: depois do próximo passo combinado ou da 2ª resposta, no fim de uma resposta dela, uma vez)
+- Q-172 → DEC-453 (a lista fechada da seção 3.23.4; o "outra" só com a chave, sem rótulo)
+- Q-173 → DEC-453 (a chave vai à Central da RXSync pela API, num par de PRs, depois de ligar)
+- Q-174 → DEC-453 (uma linha na Política da RXSync e na da AVX, antes de ligar)
+- Q-175 → DEC-453 (não há texto fixo: ela pergunta do jeito dela; as frases são só exemplo de tom no manual)
 
 ## Fontes
 

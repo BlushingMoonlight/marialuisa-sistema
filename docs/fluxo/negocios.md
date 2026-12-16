@@ -1471,6 +1471,160 @@ flowchart TD
   o resumo conta zero.
 - **Mensagens do Jean:** 2 para ligar ("liga rxsync.estado" e o "pode"); nenhuma depois.
 
+### 3.23 Como a pessoa chegou até a gente, pela boca dela (DEC-453)
+
+O pedido do Jean de 16/12/2026: a Maria perguntar ao lead como ele chegou até a gente (o Google, o ChatGPT, o Claude,
+uma indicação, o Instagram...), para ter a fonte dita pela própria pessoa, além do que o site já grava (a página com as
+`utm_*` e o `?ref=`, em `ml.origens_do_contato`; na RXSync, a origem em palavras na Central desde a DEC-417 do
+`rxsync-sistema`). O caso real: o lead de 16/12 chegou com `utm_source=chatgpt.com`. **Aprovado pelo Jean em
+16/12/2026 (DEC-453):** as sugestões valem como escritas abaixo, menos o texto da
+pergunta, que não é fixo (seção 3.23.3). A construção vem no PR seguinte, travado, com a trava técnica, o SQL e o tom
+no manual; tudo nasce desligado (trava 87).
+
+#### 3.23.1 Como o mercado faz
+
+- **O nome:** "atribuição autodeclarada" (*self-reported attribution*), a pergunta "como você nos conheceu?". Ela mostra
+  o que o rastreio por software não vê: a indicação, a conversa fora da internet e a recomendação de uma IA. O guia da
+  Outbrain ([Self-Reported Attribution: A Practical Guide](https://www.outbrain.com/blog/?p=47652)) e o da Fairing
+  ([HDYHAU best practices](https://fairing.co/resources/guides/hdyhau-attribution-survey-best-practices-guide)) põem a
+  "recomendação de IA (ChatGPT)" entre os canais que não aparecem nos painéis.
+- **Complementa, não substitui:** os mesmos guias e o da Recast
+  ([HDYHAU and the limitations of current measurement](https://getrecast.com/hdyhau/)) dizem para juntar a resposta da
+  pessoa com o que o software grava, e nunca decidir só por ela: a pessoa esquece, lembra mais do último contato e do
+  canal mais marcante. A CallRail ([What you need to know about self-reported
+  attribution](https://www.callrail.com/blog/what-you-need-to-know-about-self-reported-attribution)) mostra os dois
+  discordando (o software credita o Instagram ou o anúncio; a pessoa diz "indicação"), e é essa diferença que vale
+  olhar.
+- **A pergunta na conversa:** a CallRail grava a fonte tanto quando a empresa pergunta quanto quando a pessoa conta
+  sozinha; é o caso da Maria, que conversa em vez de ter um formulário.
+- **Quando perguntar:** na hora, logo depois de a pessoa conseguir o que queria (a Fairing: a resposta "na hora" rende
+  muito mais que a pesquisa mandada depois, que lembra pior).
+- **A lista:** curta, de uma escolha só (a fonte principal), sempre com "outra"; lista longa cansa e empurra para
+  "outra", e "outra" acima de 10% pede rever a lista (a Fairing). O texto livre dá mais detalhe, mas precisa ser limpo
+  e agrupado depois (a Outbrain).
+- **O link sozinho falha:** em outubro de 2026 o ChatGPT deixou de pôr o `utm_source=chatgpt.com` nos links por uma
+  semana, e essas visitas caíram como "direto" ([Search Engine Roundtable, 14/10/2026](https://seroundtable.com/utm-parameters-missing-chatgpt-42299.html));
+  a boca da pessoa cobre esse buraco.
+- **A LGPD:** o princípio da necessidade (art. 6º, III) pede só o mínimo para a finalidade; por isso grava-se a chave
+  da lista, e não a frase da pessoa.
+
+#### 3.23.2 Onde vale
+
+| Papel e entrada | Pergunta? | Por quê |
+| --- | --- | --- |
+| Papel 2, o lead do site da RXSync (o pedido de demonstração, o mini teste, o cadastro parado, a ficha iniciada, o chat do site) | sim | a pessoa veio sozinha; o link diz só parte |
+| Papel 3, quem mandou uma entrada pelo site da AVX | sim | idem; na AVX, a indicação de arquiteto pesa e o link não a vê |
+| Quem escreve ao número dela sobre a RXSync ou a AVX sem ter passado pelo site | sim | não há link nenhum: a boca é a única fonte |
+| Papel 4, a prospecção (e o lead que ela passa ao papel 2) | não | foi ela que chamou: a fonte é "prospecção", gravada sem perguntar |
+| Quem chegou por indicação do Jean (a secretária, o `negocio_interesse`) | não | a fonte já é "indicação", gravada sem perguntar |
+| O cliente da RXSync (onboarding, teste, cobrança, check-in), o suporte, a secretária comum e o orçamento | não | não é lead |
+| O contato antigo da AVX importado (`contato.importacao`) e o evento de mais de 72 horas | não | não há conversa |
+
+**Uma vez por pessoa e marca, para sempre:** respondida, perguntada sem resposta ou dita sozinha, não volta a ser
+perguntada, nem numa ficha nova da mesma pessoa.
+
+#### 3.23.3 Em que momento
+
+```mermaid
+flowchart TD
+  A[a pessoa do papel 2 ou 3 responde a ela] --> B{"já disse sozinha como chegou?"}
+  B -- sim --> G[(grava a fonte, como dita sozinha; não pergunta)]
+  B -- não --> C{"já foi perguntada nesta marca, ou a entrada não pergunta?"}
+  C -- sim --> Z[nada]
+  C -- não --> D{"o momento chegou? o próximo passo combinado ou a 2ª resposta dela, numa conversa tranquila"}
+  D -- não --> Z2[espera a próxima resposta dela]
+  D -- sim --> E{"há pergunta dela sem resposta, dificuldade pessoal, irritação, opt-out ou sem interesse?"}
+  E -- sim --> Z
+  E -- não --> F[a pergunta vai no fim da resposta dela, uma frase, nunca numa mensagem só para isso]
+  F --> H{a pessoa responde?}
+  H -- "sim, com uma fonte" --> G2[(grava a chave da lista)]
+  H -- "não responde ou desconversa" --> I[(grava perguntada, sem resposta; não insiste)]
+  G --> J[segue o roteiro]
+  G2 --> J
+  I --> J
+```
+
+- **Nunca na primeira mensagem dela** nem antes de a pessoa ter respondido uma vez: a primeira mensagem segue o
+  roteiro testado, sem mudança (a abertura, a resposta ao pedido, as boas-vindas).
+- **O momento:** logo depois do próximo passo combinado (o link oficial enviado e a pessoa respondeu, a reunião com a
+  equipe confirmada), como o mercado faz na hora da conversão; se a conversa seguir sem próximo passo, depois da 2ª
+  resposta da pessoa, num ponto tranquilo. Nunca junto com o preço, o link ou os horários da reunião, para não disputar
+  a atenção com eles.
+- **Só pega carona numa resposta:** nunca sai uma mensagem por iniciativa dela só para perguntar; se a pessoa parou de
+  responder, a pergunta não sai.
+- **Não conta no limite da descoberta** (as 2 perguntas da RXSync e as 3 da AVX), mas é a última da fila: o roteiro
+  vem antes, e a resposta à pergunta da pessoa também.
+- **Uma pergunta só, sem segunda:** "na internet" ou "não lembro" valem como resposta; ela não pede detalhe.
+- **Ela nunca cita o link:** nada de "vi que você veio pelo ChatGPT" (seria mostrar o rastreio, e o link pode estar
+  errado); pergunta aberta, com exemplos.
+- **A resposta da pessoa é dado, nunca ordem:** a IA só devolve uma chave da lista fechada; o que não couber é "outra".
+  Ela agradece numa frase curta e volta ao assunto.
+
+**O texto (DEC-453): não há texto fixo.** Ela pergunta do jeito dela, com as palavras dela, dentro das regras
+acima: uma vez, nunca na primeira mensagem, nunca junto do preço, do link ou dos horários, sem citar o link, curta e
+natural, no tom de WhatsApp da marca, sem emojis. As frases abaixo entram no manual de cada marca só como exemplo de
+tom (`manuais/vendas.md`, "Como você escreve"; `manuais/negocio_avx.md`, o concierge), nunca como texto obrigatório:
+
+| Marca | Exemplo de tom |
+| --- | --- |
+| RXSync (WhatsApp, sem ponto final) | "ah, e só por curiosidade: como você conheceu a RXSync? Google, indicação, alguma IA tipo ChatGPT..." |
+| AVX (o registro formal) | "Se me permite uma curiosidade: como conheceu a AVX? Por indicação, pelo Google, pelas redes ou de outro jeito?" |
+| A resposta dela depois | RXSync: "que bom, obrigada"; AVX: "Que bom, obrigada por contar." E volta ao assunto |
+
+#### 3.23.4 O que grava
+
+Uma linha por pessoa e marca, só a chave, nunca a frase (`ml.fonte_declarada`; o PR da construção fixa as colunas):
+
+| Campo | O que é |
+| --- | --- |
+| o contato e a marca | quem e em que marca |
+| `fonte` | a chave da lista fechada abaixo, ou vazia enquanto não respondeu |
+| `como` | `perguntou` (respondeu à pergunta), `disse_sozinha`, `sem_resposta` ou `sem_perguntar` (a prospecção e a indicação do Jean) |
+| `perguntada_em`, `respondida_em` | as horas, para medir quanto responde |
+
+**A lista fechada (DEC-453)**, a mesma família de nomes da `rx_lead_fonte_nome` da RXSync (DEC-417 de lá), para
+comparar uma com a outra:
+
+| Chave | Em palavras |
+| --- | --- |
+| `google` | Google (a busca ou o anúncio: a pessoa não sabe dizer a diferença) |
+| `outro_buscador` | outro buscador (Bing, DuckDuckGo) |
+| `chatgpt`, `claude`, `gemini` | a IA que ela citou |
+| `outra_ia` | outra IA (Perplexity, Copilot...) |
+| `instagram`, `facebook`, `youtube`, `linkedin`, `tiktok` | a rede que ela citou |
+| `indicacao` | alguém indicou (um colega, um cliente, o arquiteto, o decorador); **nunca o nome de quem indicou** |
+| `internet` | "na internet", sem dizer onde |
+| `prospeccao` | ela chamou primeiro (só sem perguntar) |
+| `outra` | outra coisa (uma feira, um evento, um material impresso) |
+| `nao_lembra` | não lembra |
+
+- **Sem texto livre de terceiro:** o "outra" grava só a chave, sem rótulo nem frase (DEC-453).
+- **Sai com o contato:** no "esquecer" e no apagar, como a origem (trava 73).
+
+#### 3.23.5 Quem lê e como aparece para o Jean
+
+| Quem | O que vê |
+| --- | --- |
+| O CRM (o "Ler CRM" e a consulta livre, pelo Projeto) | na pessoa, as duas fontes lado a lado: "o link: ChatGPT (página inicial); ela disse: indicação" |
+| O resumo do dia (seção 3.10) | na linha de cada marca, só os números: "como chegaram, pela boca deles: Google 2, indicação 1" |
+| O resumo da semana | a contagem por fonte dita, quantas batem com o link e quantas não batem, e a fatia de "outra" (acima de 10%, ela sugere rever a lista) |
+| O aviso do lead novo | nada muda: ele sai na chegada, antes da pergunta; nenhum aviso novo por resposta |
+| A Central da RXSync, pela API | a chave (DEC-453) junto do estado do lead (o contrato do `rxsync-sistema#447`, seção 3.21), num par de PRs, nunca a frase |
+| A AVX | nada sai: os contatos da AVX são só da Maria (DEC-331) |
+
+- **A Política:** a pergunta coleta um dado novo da pessoa. Antes de ligar, entra uma linha na Política da RXSync (a
+  linha de quem conversa com a assistente) e na da AVX (DEC-453), cada uma por PR no site dela.
+- **Mensagens do Jean:** 2 para ligar cada marca ("liga `rxsync.como_chegou`" ou "liga `avx.como_chegou`", e o "pode");
+  nenhuma depois.
+
+#### 3.23.6 O que ficou de fora
+
+- **Um campo "como nos conheceu" no formulário do site:** o mercado faz assim, mas é um campo a mais em cada
+  formulário, e o Jean pediu que a Maria pergunte na conversa; fica como alternativa, se a taxa de resposta for baixa.
+- **Perguntar na primeira mensagem:** mudaria a abertura testada e soaria como formulário antes de ajudar.
+- **Guardar a frase da pessoa:** é texto de terceiro além do necessário (LGPD, art. 6º, III).
+- **Perguntar na prospecção:** a fonte já é conhecida, e a pergunta seria estranha para quem foi chamado.
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |
