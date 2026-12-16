@@ -106,7 +106,13 @@ BEGIN
   ASSERT (r->'rxsync'->>'nao_bate')::int = 1 AND (r->'rxsync'->>'total')::int = 1 AND NOT (r->'rxsync'->>'rever_lista')::boolean,
     'o resumo da semana contou errado: ' || r::text;
 
-  -- 8. Sai no esquecer (o contato que fica até o agradecimento) e com o contato.
+  -- 8. Sai no "pare" (como o crm_pare, trava 49).
+  ASSERT EXISTS (SELECT 1 FROM ml.fonte_declarada WHERE contato_id = kb), 'a fonte do Caio não estava lá';
+  INSERT INTO ml.bloqueios (numero_hmac) VALUES (h[2]);
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fonte_declarada WHERE contato_id = kb), 'ficou depois do pare';
+  ASSERT EXISTS (SELECT 1 FROM ml.fonte_declarada WHERE contato_id = kd), 'o pare apagou a fonte de outro número';
+
+  -- 9. Sai no esquecer (o contato que fica até o agradecimento) e com o contato.
   UPDATE ml.contatos SET esquecido_em = now(), ativo = false WHERE id = ka;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fonte_declarada WHERE contato_id = ka), 'ficou depois do esquecer';
   DELETE FROM ml.mensagens WHERE contato_id = kd;

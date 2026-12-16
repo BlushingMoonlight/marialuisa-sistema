@@ -15,14 +15,16 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 - **A tabela `ml.fonte_declarada`:** uma linha por contato (a pessoa numa marca), só a chave da lista fechada
   (`ml.como_chegou_chaves`), o "como" (`perguntou`, `disse_sozinha`, `sem_resposta`, `sem_perguntar`) e as horas;
-  nunca a frase. Sai com o contato e no esquecer (o gatilho `como_chegou_esquecer`).
+  nunca a frase. Sai com o contato, no esquecer (o gatilho `como_chegou_esquecer`) e no "pare" (o gatilho
+  `como_chegou_pare` em `ml.bloqueios`, como o `crm_pare`, trava 49).
 - **O momento no banco:** a `ml.como_chegou_da_conversa` diz se a IA anota e se pode perguntar: só nos papéis 2 e 3 da
   RXSync e da AVX que vieram sozinhos (a origem `site` com uma origem que não seja a importação, `pedido_demonstracao`
   ou `procurou_o_jean`), da 2ª mensagem da pessoa em diante, uma vez. Depois da pergunta, a resposta seguinte grava a
   chave ou "sem resposta", e ela não insiste.
 - **O 21:** com o touch point ligado e só na resposta a uma mensagem da pessoa, a IA recebe a lista fechada e, quando o
   banco deixa, a regra de perguntar com as palavras dela (sem texto fixo, DEC-453), nas regras desta conversa (fora do
-  cache). A "Gravar a resposta" manda só a chave (até 30 letras) e o "perguntou" à `ml.como_chegou_gravar`, que confere
+  cache); com o touch point da marca ligado, os dois campos ficam sempre no esquema, para não criar variantes do prefixo
+  cacheado, e o servidor ignora o que não vale. A "Gravar a resposta" manda só a chave (até 30 letras) e o "perguntou" à `ml.como_chegou_gravar`, que confere
   de novo; a chave fora da lista e a `prospeccao` vinda da IA não gravam (dado, nunca ordem, trava 23).
 - **As leituras prontas no banco:** a `ml.como_chegou_do_contato` (o link e o que a pessoa disse, lado a lado), a
   `ml.como_chegou_do_dia` (por marca, quantos disseram cada fonte) e a `ml.como_chegou_da_semana` (a contagem, quantas

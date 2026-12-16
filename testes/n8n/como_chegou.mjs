@@ -11,8 +11,8 @@ let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const w21 = ler('21 - Conversas - Responder');
 
-const montar = (cc, modo = 'responder') => new Function('$', '$input', no(w21, 'Montar o pedido').parameters.jsCode)(nome => ({
-  'Ler o contexto': mk({ c: { papel: 'negocio', briefing: {}, contato: { tipo: 'pessoa' }, conversa: [], manual: 'm', contato_id: 2 }, materiais: [], como_chegou: cc }),
+const montar = (cc, modo = 'responder', ligado = !!(cc && cc.anotar)) => new Function('$', '$input', no(w21, 'Montar o pedido').parameters.jsCode)(nome => ({
+  'Ler o contexto': mk({ c: { papel: 'negocio', briefing: {}, contato: { tipo: 'pessoa' }, conversa: [], manual: 'm', contato_id: 2 }, materiais: [], como_chegou: cc, como_chegou_ligado: ligado }),
   'Receber o pedido': mk({ modo, mensagem_id: '1' }), 'Usar a mensagem certa': undefined })[nome], mk({}))[0].json;
 const CAMPOS = ['como_chegou_fonte', 'como_chegou_perguntou'];
 const todas = p => p.regras + '\n' + p.regras_da_conversa;
@@ -23,8 +23,17 @@ caso('desligado: a IA não vê nada', () => {
     for (const k of CAMPOS) { assert.ok(!(k in esq.properties), k); assert.ok(!esq.required.includes(k), k); }
     assert.doesNotMatch(todas(p), /como_chegou|conheceu a marca/);
   }
+  assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.touch_point_ligado\(COALESCE\(ml\.marca_do_contato\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\), ''\) \|\| '\.como_chegou'\) AS como_chegou_ligado/);
   assert.match(no(w21, 'Ler o contexto').parameters.query,
     /CASE WHEN \$3 NOT IN \('lembrar', 'retorno', 'retomada'\) THEN ml\.como_chegou_da_conversa\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) END AS como_chegou/);
+});
+
+caso('ligado, fora do momento: os campos ficam no esquema (o mesmo prefixo no cache), sempre vazios', () => {
+  const p = montar(null, 'responder', true); const esq = JSON.parse(p.esquema);
+  for (const k of CAMPOS) { assert.ok(k in esq.properties, k); assert.ok(esq.required.includes(k), k); }
+  assert.deepEqual(esq, JSON.parse(montar({ anotar: true, perguntar: true }).esquema), 'o esquema mudou com o momento');
+  assert.match(p.regras_da_conversa, /sempre vazio e false/);
+  assert.doesNotMatch(p.regras_da_conversa, /você pode perguntar/);
 });
 
 caso('ligado, antes da 2ª mensagem: só anota, nunca pergunta', () => {
@@ -57,7 +66,7 @@ caso('depois de perguntar: agradece e não insiste', () => {
 caso('na iniciativa dela (o retorno, a retomada, o lembrete), nada', () => {
   for (const modo of ['retorno', 'retomada', 'lembrar']) {
     let p; try { p = montar({ anotar: true, perguntar: true }, modo); } catch (e) { continue; }
-    assert.ok(!('como_chegou_fonte' in JSON.parse(p.esquema).properties), modo);
+    assert.doesNotMatch(p.regras_da_conversa, /você pode perguntar|já perguntou como ela conheceu/, modo);
   }
 });
 

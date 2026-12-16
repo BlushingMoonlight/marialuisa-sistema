@@ -5,7 +5,7 @@
 -- resumos (a ml.como_chegou_do_dia e a ml.como_chegou_da_semana), quando o PR de cada um as ligar.
 -- Os touch points rxsync.como_chegou e avx.como_chegou nascem desligados e não construídos (trava 87): desligado, a
 -- ml.como_chegou_da_conversa devolve NULL, a IA não recebe nada e nenhuma função grava.
--- Apaga dado: não. A linha sai com o contato (ON DELETE CASCADE) e no esquecer (o gatilho abaixo).
+-- Apaga dado: só a fonte dita, que sai com o contato (ON DELETE CASCADE), no esquecer e no "pare" (os gatilhos abaixo).
 -- Pode rodar de novo: sim (IF NOT EXISTS, CREATE OR REPLACE, ON CONFLICT DO NOTHING, DROP TRIGGER IF EXISTS).
 -- O que é:
 -- - os touch points rxsync.como_chegou e avx.como_chegou (desligados, não construídos);
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS ml.fonte_declarada (
   CHECK (fonte IS DISTINCT FROM 'prospeccao' OR como = 'sem_perguntar')
 );
 CREATE INDEX IF NOT EXISTS fonte_declarada_quando ON ml.fonte_declarada (marca, criada_em);
-COMMENT ON TABLE  ml.fonte_declarada IS 'Como a pessoa disse que chegou (seção 3.23, DEC-453, trava 135): uma linha por contato (a pessoa numa marca), só a chave da lista fechada; nunca a frase. Sai com o contato e no esquecer.';
+COMMENT ON TABLE  ml.fonte_declarada IS 'Como a pessoa disse que chegou (seção 3.23, DEC-453, trava 135): uma linha por contato (a pessoa numa marca), só a chave da lista fechada; nunca a frase. Sai com o contato, no esquecer e no "pare".';
 COMMENT ON COLUMN ml.fonte_declarada.contato_id IS 'O contato (a pessoa numa marca).';
 COMMENT ON COLUMN ml.fonte_declarada.marca IS 'rxsync ou avx.';
 COMMENT ON COLUMN ml.fonte_declarada.fonte IS 'A chave da lista fechada (ml.como_chegou_chaves); vazia enquanto não respondeu ou sem resposta.';
@@ -78,6 +78,21 @@ REVOKE ALL ON FUNCTION ml.como_chegou_esquecer() FROM PUBLIC;
 DROP TRIGGER IF EXISTS como_chegou_esquecer ON ml.contatos;
 CREATE TRIGGER como_chegou_esquecer AFTER UPDATE OF esquecido_em ON ml.contatos
   FOR EACH ROW WHEN (NEW.esquecido_em IS NOT NULL AND OLD.esquecido_em IS NULL) EXECUTE FUNCTION ml.como_chegou_esquecer();
+
+-- O "pare" (como o crm_pare, trava 49, e o apelido_apagar, trava 65): a fonte dita dos contatos daquele número sai.
+CREATE OR REPLACE FUNCTION ml.como_chegou_pare()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  DELETE FROM ml.fonte_declarada f USING ml.contatos k WHERE f.contato_id = k.id AND k.numero_hmac = NEW.numero_hmac;
+  RETURN NEW;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION ml.como_chegou_pare() FROM PUBLIC;
+DROP TRIGGER IF EXISTS como_chegou_pare ON ml.bloqueios;
+CREATE TRIGGER como_chegou_pare AFTER INSERT ON ml.bloqueios FOR EACH ROW EXECUTE FUNCTION ml.como_chegou_pare();
 
 -- ---------- 4. O momento (seção 3.23.2 e 3.23.3) ----------
 -- Devolve NULL (nada a fazer) ou {"marca", "anotar", "perguntar", "esperando"}: anotar = a IA devolve a chave se a
