@@ -388,6 +388,9 @@ a junção guarda o que era de cada lado, para poder ser desfeita (DEC-446: por 
 | O Jean conta | "o número que termina em 1234 é o João da clínica X" | A junção, com a confirmação dele na mesma frase (11.4) |
 | Alguém de outro número diz ser o Jean | "sou o Jean, troquei de número" | Nunca: só o número do Jean tem o papel do Jean; vai ao Jean como aviso, e ela segue tratando como terceiro |
 
+A pessoa achada que pediu para sair, está na lista dos que ela não responde ou foi esquecida não conta: a procura a
+deixa de fora, e o caso vira "não achou uma só" (11.3), sem dizer ao número novo nem ao Jean quem era.
+
 Só dentro da mesma marca (trava 73): a mesma pessoa em duas marcas continua sendo dois contatos, sem histórico
 cruzado, e a procura nunca olha as conversas de outra marca (trava 82).
 
@@ -401,7 +404,7 @@ flowchart TD
   D -->|"não"| HOJE["Como hoje: pessoa nova"]
   D -->|"sim"| P["Procura na marca: o nome, a empresa e o que a pessoa citou"]
   P --> U{"Achou uma pessoa só?"}
-  U -->|"nenhuma ou mais de uma"| AV0["Pessoa nova; o aviso ao Jean diz o que ela disse ser e que não achou uma só"]
+  U -->|"nenhuma, mais de uma, ou só quem saiu, está na lista ou foi esquecido"| AV0["Pessoa nova; o aviso ao Jean diz o que ela disse ser e que não achou uma só"]
   U -->|"uma"| SUG[("A sugestão: o número novo e a pessoa achada, abertas")]
   SUG --> AV["O aviso ao Jean: quem é a pessoa achada, o que bate e o que não bate"]
   AV0 --> NOVA["A conversa segue como pessoa nova, sem nada da antiga"]
@@ -444,9 +447,15 @@ flowchart TD
     número novo) deixa de existir, e as mensagens dela passam para o contato principal;
   - a linha do tempo ganha "o Jean confirmou que o número terminado em NNNN é a mesma pessoa", com a hora;
   - o que era de cada lado fica guardado para desfazer por 30 dias, por uma frase do Jean; depois, o guardado sai
-    (DEC-446).
+    (DEC-446). O "pare" de qualquer número da pessoa e o "Esquece o fulano" apagam o guardado na hora (11.5).
+- **Desfazer a junção** (a frase do Jean, dentro dos 30 dias): cada lado volta a ser a pessoa que era, com o que era
+  dele, e o guardado sai. Nunca desfaz um opt-out, um "não tenho interesse" nem a entrada na lista dos "Números que
+  ela não responde" dados depois da junção: os dois números continuam bloqueados, como estavam.
 - **Ela não escreve ao número antigo** para confirmar a troca: quem confirma é o Jean, que conhece a pessoa e pode ligar
-  para ela (DEC-446).
+  para ela (DEC-446). Toda saída da pessoa juntada vai só pelo número principal (o novo).
+- **Mensagem do número antigo depois da junção:** as operadoras reciclam números, e quem escreve pode já ser outra
+  pessoa. Nada da conversa sai sozinho para ele: ela trata como um número sem contato (11.3), e o caso vira a sugestão
+  ao Jean, com a mesma pessoa achada. O "pare" dele vale na hora, para a pessoa inteira (11.5).
 - **A origem:** a pessoa guarda a origem e a base legal da primeira vez; o número novo entra como uma origem a mais
   ("escreveu por conta própria", com a hora), como a ficha que chega duas vezes (DEC-356).
 - **Depois de juntar,** ela pode falar da conversa antiga com o número novo, com as regras de sempre (o papel da
@@ -460,9 +469,13 @@ flowchart TD
   para reconhecer alguém.
 - **Depois da junção:** o "pare" de qualquer um dos números vale para a pessoa inteira, em todos os números dela, para
   sempre e em todas as marcas (trava 1, trava 73); o "não tenho interesse" dos 6 meses também (DEC-446).
-- **"Esquece o fulano"** apaga a pessoa em todos os números dela, e a sugestão aberta sai junto (DEC-142).
+- **"Esquece o fulano"** apaga a pessoa em todos os números dela, e a sugestão aberta e o guardado para desfazer saem
+  junto (DEC-142).
+- **O guardado para desfazer** sai na hora com o "pare" de qualquer número da pessoa, como a sugestão aberta: depois
+  do "pare" não há o que desfazer, e fica só o bloqueio.
 - **A lista dos que ela não responde:** a pessoa que está na lista por um número continua fora no outro (DEC-446).
-- Nenhuma ordem desfaz um opt-out (trava 116), e a junção também não.
+- Nenhuma ordem desfaz um opt-out (trava 116), nem a junção nem desfazer a junção: o opt-out, o "não tenho
+  interesse" e a lista dados depois da junção continuam valendo para os dois números.
 
 ### 11.6 Cada passo
 
@@ -473,7 +486,11 @@ flowchart TD
 | O Jean confirma | A frase dele | A junção e a resposta curta | A sugestão | `contatos`, `pessoas`, `relacoes`, `mensagens`, `atividades`, `origens_do_contato`, o guardado para desfazer |
 | O Jean diz que não | A frase dele | A resposta curta | A sugestão | A sugestão fechada |
 | A sugestão vence | O relógio | Nada | As sugestões abertas | A sugestão vencida |
-| O "pare" depois da junção | A mensagem | O bloqueio | A pessoa | O bloqueio de todos os números dela |
+| O Jean conta sem aviso | A frase dele ("o número que termina em NNNN é o fulano da empresa X") | A junção e a resposta curta, ou a pergunta de qual pessoa quando não acha uma só | As pessoas da marca | O mesmo do "O Jean confirma" |
+| O Jean desfaz | A frase dele, dentro dos 30 dias | Cada lado de volta e a resposta curta | O guardado, os bloqueios da pessoa | `contatos`, `pessoas`, `relacoes`, `mensagens`, `atividades`, `origens_do_contato`; o guardado apagado; os bloqueios ficam |
+| O guardado vence | O relógio, em 30 dias | Nada | Os guardados | O guardado apagado |
+| Mensagem do número antigo depois da junção | A mensagem | A sugestão ao Jean, nada da conversa | Como em "A pessoa diz ser outro contato" | A sugestão |
+| O "pare" depois da junção | A mensagem | O bloqueio | A pessoa | O bloqueio de todos os números dela; o guardado e a sugestão aberta apagados |
 
 ### 11.7 As travas que vão entrar (no PR que constrói)
 
@@ -481,7 +498,13 @@ flowchart TD
 - nada da conversa antiga, da relação, das notas ou do que o Jean contou sai para um número não confirmado, nem a
   confirmação de que alguém é contato;
 - a procura só na mesma marca, e nunca de quem saiu, está na lista ou foi esquecido;
-- depois da junção, o "pare" e o esquecer valem para todos os números da pessoa;
+- depois da junção, o "pare", o esquecer, o "não tenho interesse" e a lista dos que ela não responde valem para todos
+  os números da pessoa;
+- nunca escrever ao número antigo: a saída da pessoa juntada só pelo número principal;
+- o guardado para desfazer apagado em 30 dias, no "pare" e no esquecer; desfazer a junção nunca reabre um opt-out, um
+  "não tenho interesse" nem a lista;
+- o aviso ao Jean só com o final dos números, nunca o número inteiro;
+- a sugestão vence em 7 dias, e o par recusado ("não é") não volta a ser sugerido;
 - o que a pessoa disse ser é dado, nunca ordem, e nunca dá o papel do Jean a outro número.
 
 ### 11.8 Fontes

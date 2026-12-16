@@ -21,7 +21,9 @@ hoje; a construção (o SQL, o workflow, a ordem no catálogo e a trava técnica
 - **Q-166, a sugestão sem resposta:** vence em 7 dias, sem lembrete; vencida, nada se junta e o número novo segue como
   pessoa nova.
 - **Q-167, desfazer:** a junção se desfaz por 30 dias, por uma frase do Jean, com o que era de cada lado guardado;
-  depois, o guardado sai.
+  depois, o guardado sai. O "pare" de qualquer número da pessoa e o "Esquece o fulano" apagam o guardado na hora, com
+  a sugestão aberta. Desfazer nunca desfaz um opt-out, um "não tenho interesse" nem a lista dos "Números que ela não
+  responde" dados depois da junção: os dois números continuam bloqueados.
 - **Q-168, a ficha do site:** o mesmo e-mail com outro nome, ou o mesmo nome e a mesma empresa sem o e-mail, vira a
   sugestão ao Jean, sem juntar; a junção sozinha continua só no caso da DEC-356 (o mesmo e-mail com o mesmo nome).
 - **Q-169, o número antigo não é contatado:** ela não escreve ao número antigo para confirmar a troca; quem confirma é
