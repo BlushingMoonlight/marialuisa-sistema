@@ -95,7 +95,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
-| `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | a base no banco e no 21 construída e desligada (DEC-454, `sql/215`); não construídos até o resumo e o CRM mostrarem |
+| `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | a base no banco e no 21, o resumo, o CRM, o "sem perguntar" e o tom no manual construídos e desligados (DEC-454, DEC-455, `sql/215`, `sql/216`); não construídos até as linhas nas Políticas da RXSync e da AVX e a Central da RXSync |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
@@ -867,8 +867,8 @@ desligado: o Jean liga quando precisar trocar.
 
 | Resumo | Quando | O que tem |
 | --- | --- | --- |
-| Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, os casos das clínicas que pararam pela resposta da RXSync (seção 3.22, DEC-441), as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
-| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou |
+| Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, os casos das clínicas que pararam pela resposta da RXSync (seção 3.22, DEC-441), as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando, como chegaram pela boca deles (seção 3.23.5, DEC-455) e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
+| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; como chegaram pela boca deles, quantas batem com o link e a fatia de "outra" (seção 3.23.5, DEC-455); os pedidos de melhoria e o que entrou |
 
 Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
 31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como
@@ -1480,7 +1480,8 @@ uma indicação, o Instagram...), para ter a fonte dita pela própria pessoa, al
 `rxsync-sistema`). O caso real: o lead de 16/12 chegou com `utm_source=chatgpt.com`. **Aprovado pelo Jean em
 16/12/2026 (DEC-453):** as sugestões valem como escritas abaixo, menos o texto da
 pergunta, que não é fixo (seção 3.23.3). A base saiu na DEC-454 (`sql/215`, o 21, a trava 135), desligada; o
-resumo, o CRM e o tom no manual vêm no PR seguinte, e só então os touch points ficam construídos (trava 87).
+resumo, o CRM, o "sem perguntar" e o tom no manual saíram na DEC-455 (`sql/216`, o 30 e o 18), também desligados. Os
+touch points só ficam construídos depois das linhas nas Políticas e da Central da RXSync (trava 87).
 
 #### 3.23.1 Como o mercado faz
 
@@ -1607,14 +1608,18 @@ comparar uma com a outra:
 | Quem | O que vê |
 | --- | --- |
 | O CRM (o "Ler CRM" e a consulta livre, pelo Projeto) | na pessoa, as duas fontes lado a lado: "o link: ChatGPT (página inicial); ela disse: indicação" |
-| O resumo do dia (seção 3.10) | na linha de cada marca, só os números: "como chegaram, pela boca deles: Google 2, indicação 1" |
-| O resumo da semana | a contagem por fonte dita, quantas batem com o link e quantas não batem, e a fatia de "outra" (acima de 10%, ela sugere rever a lista) |
+| O resumo do dia (seção 3.10) | na linha de cada marca, só os números: "3 pessoas contaram como chegaram (Google 2, indicação 1)" (sem dois-pontos, como o resto do resumo; DEC-455) |
+| O resumo da semana | uma linha por marca: a contagem por fonte dita, quantas batem com o link e quantas não batem, e a fatia de "outra" (acima de 10%, ela sugere rever a lista); o "sem perguntar" não entra na conta |
 | O aviso do lead novo | nada muda: ele sai na chegada, antes da pergunta; nenhum aviso novo por resposta |
 | A Central da RXSync, pela API | a chave (DEC-453) junto do estado do lead (o contrato do `rxsync-sistema#447`, seção 3.21), num par de PRs, nunca a frase |
 | A AVX | nada sai: os contatos da AVX são só da Maria (DEC-331) |
 
 - **A Política:** a pergunta coleta um dado novo da pessoa. Antes de ligar, entra uma linha na Política da RXSync (a
   linha de quem conversa com a assistente) e na da AVX (DEC-453), cada uma por PR no site dela.
+- **Desligado, nada aparece** (DEC-455): o CRM e os resumos só mostram como chegou com o `<marca>.como_chegou` ligado.
+- **O "sem perguntar" é só daqui para frente** (DEC-455): a prospecção e a indicação gravam a fonte quando o contato
+  nasce ou muda de origem com o touch point ligado; os contatos que já existem quando ele liga não ganham a fonte de
+  trás, de propósito. O "pare" e os "Números que ela não responde" ficam de fora.
 - **Mensagens do Jean:** 2 para ligar cada marca ("liga `rxsync.como_chegou`" ou "liga `avx.como_chegou`", e o "pode");
   nenhuma depois.
 

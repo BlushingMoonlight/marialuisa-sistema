@@ -4,8 +4,37 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-455**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-456**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-455 — Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado
+
+16/12/2026. `sql/216`; workflows 30 e 18; `manuais/vendas.md` e `manuais/negocio_avx.md`; trava 135; testes
+`testes/banco/216_como_chegou_resumo_e_crm.sql` e `testes/n8n/resumos.mjs`. As Pendências do #274 (DEC-454) que são
+deste repositório, pela seção 3.23.5 do `docs/fluxo/negocios.md`.
+
+- **O resumo do dia e o da semana:** a `ml.resumos_a_mandar` (o 31) junta a `ml.como_chegou_do_dia` e a
+  `ml.como_chegou_da_semana` do `sql/215`, com a chave `como_chegou`, só quando alguém disse como chegou. O 30 escreve,
+  na linha de cada marca do dia, "3 pessoas contaram como chegaram (Google 2, indicação 1)"; na semana, uma linha por
+  marca com a contagem por fonte, quantas batem e quantas não batem com o link e, com "outra" acima de 10%, a sugestão
+  de rever a lista. Só as chaves da lista fechada, em palavras, e números; nunca dado de contato; o "sem perguntar"
+  não entra na conta.
+- **O CRM:** a `ml.ler_crm` (o "Ler CRM" do 18 e do 17) mostra, no retrato da pessoa, por marca, as duas fontes lado a
+  lado (a `ml.como_chegou_no_crm`: "o link: ChatGPT (página inicial); ela disse: indicação"), só chaves em palavras e
+  o caminho da página; com o `<marca>.como_chegou` desligado, nada aparece, nem o link.
+- **Sem perguntar:** o gatilho `como_chegou_sem_perguntar` em `ml.contatos`, com o touch point da marca ligado, grava
+  `prospeccao` na prospecção ativa (as origens `pesquisa` e `indicacao_empresa` na RXSync e na AVX) e `indicacao` na
+  indicação do Jean (`indicacao_jean`) e em quem escreveu dizendo que alguém indicou (`indicacao_terceiro`, na marca do
+  negócio de interesse), com `como = sem_perguntar`; só a chave, nunca quem indicou. A fonte que já estava fica; o
+  número do "pare", os "Números que ela não responde", o contato esquecido e a pesquisa do Jean (sem marca de negócio)
+  ficam de fora. Só daqui para frente, de propósito: os contatos que já existem quando o touch point liga não ganham o
+  "sem perguntar" de trás.
+- **O tom no manual:** as frases da seção 3.23.3 entram em `manuais/vendas.md` ("Como você escreve") e em
+  `manuais/negocio_avx.md` (o concierge) só como exemplo de tom, nunca como texto fixo (DEC-453), e só valem quando as
+  regras da conversa (o 21) deixam perguntar.
+- **Os touch points continuam não construídos:** faltam a linha nas Políticas da RXSync e da AVX (cada uma por PR no
+  site dela) e a chave na Central da RXSync, pela API (o par com o `rxsync-sistema`). Até lá, `rxsync.como_chegou` e
+  `avx.como_chegou` não ligam (o 81 recusa o que não está construído), e nada disto grava nem aparece.
 
 ## DEC-454 — Como a pessoa chegou: a base no banco e no 21, desligada
 
@@ -32,7 +61,8 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **Fica para o próximo PR:** o resumo do dia e o da semana mostrarem esses números (o 31 e o 30), o CRM mostrar as
   duas fontes (o 18, o "Ler CRM"), o `sem_perguntar` da prospecção e da indicação do Jean, o exemplo de tom em
   `manuais/vendas.md` e `manuais/negocio_avx.md`, e o SQL que marca os touch points como construídos. Até lá, eles não
-  ligam (o 81 recusa o que não está construído).
+  ligam (o 81 recusa o que não está construído). O resumo, o CRM, o `sem_perguntar` e o tom no manual saíram na DEC-455;
+  o SQL que marca os touch points como construídos espera as Políticas e a Central da RXSync.
 
 ## DEC-453 — Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo
 
