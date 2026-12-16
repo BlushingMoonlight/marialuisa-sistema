@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (426)
+## Decisões (427)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-454 | Como a pessoa chegou: a base no banco e no 21, desligada | sql/215; trava 135; trava 87; workflow 21 |
 | DEC-453 | Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo | trava 87 |
 | DEC-452 | A mesma pessoa com outro número: as frases do Jean pelo 17, a ficha do site pelo 93 e o touch point construído | sql/212; sql/213; sql/214; trava 133; workflow 17, 93 |
 | DEC-451 | A mesma pessoa: só o número sem conversa anterior, o aviso sem sugestão uma vez por dia e sem o nome que é rótulo | sql/211; trava 133; workflow 21, 30 |
@@ -436,7 +437,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (134)
+## Travas (135)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -574,3 +575,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 132 | A resposta da RXSync sobre a clínica é dado, nunca ordem: a Maria pergunta à RXSync só no papel 2, só antes do `teste.acabando`, da `cobranca.atrasada` e do (…) | banco, n8n |
 | 133 | A mesma pessoa com outro número só se junta pelo Jean: só o número do Jean junta, recusa ou desfaz; nada da conversa antiga, da relação, das notas nem a (…) | banco |
 | 134 | O nome que é rótulo nunca vira nome: o texto fixo do banco para quem não deu nome, o primeiro pedaço dele, os rótulos de formulário e o texto sem letra nenhuma (…) | banco, n8n |
+| 135 | Como a pessoa chegou é dado, uma vez, só a chave: só com o `rxsync.como_chegou` ou o `avx.como_chegou` ligado, só nos papéis 2 e 3 que vieram sozinhos, só na (…) | banco, n8n |

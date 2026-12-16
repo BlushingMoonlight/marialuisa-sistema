@@ -4,8 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-454**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-455**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-454 — Como a pessoa chegou: a base no banco e no 21, desligada
+
+16/12/2026. `sql/215`; workflow 21; trava 135; testes `testes/banco/215_como_chegou.sql` e
+`testes/n8n/como_chegou.mjs`. Constrói a seção 3.23 do `docs/fluxo/negocios.md` (DEC-453), atrás dos touch points
+`rxsync.como_chegou` e `avx.como_chegou`, que nascem desligados e não construídos (trava 87).
+
+- **A tabela `ml.fonte_declarada`:** uma linha por contato (a pessoa numa marca), só a chave da lista fechada
+  (`ml.como_chegou_chaves`), o "como" (`perguntou`, `disse_sozinha`, `sem_resposta`, `sem_perguntar`) e as horas;
+  nunca a frase. Sai com o contato, no esquecer (o gatilho `como_chegou_esquecer`) e no "pare" (o gatilho
+  `como_chegou_pare` em `ml.bloqueios`, como o `crm_pare`, trava 49).
+- **O momento no banco:** a `ml.como_chegou_da_conversa` diz se a IA anota e se pode perguntar: só nos papéis 2 e 3 da
+  RXSync e da AVX que vieram sozinhos (a origem `site` com uma origem que não seja a importação, `pedido_demonstracao`
+  ou `procurou_o_jean`), da 2ª mensagem da pessoa em diante, uma vez. Depois da pergunta, a resposta seguinte grava a
+  chave ou "sem resposta", e ela não insiste.
+- **O 21:** com o touch point ligado e só na resposta a uma mensagem da pessoa, a IA recebe a lista fechada e, quando o
+  banco deixa, a regra de perguntar com as palavras dela (sem texto fixo, DEC-453), nas regras desta conversa (fora do
+  cache); com o touch point da marca ligado, os dois campos ficam sempre no esquema, para não criar variantes do prefixo
+  cacheado, e o servidor ignora o que não vale. A "Gravar a resposta" manda só a chave (até 30 letras) e o "perguntou" à `ml.como_chegou_gravar`, que confere
+  de novo; a chave fora da lista e a `prospeccao` vinda da IA não gravam (dado, nunca ordem, trava 23).
+- **As leituras prontas no banco:** a `ml.como_chegou_do_contato` (o link e o que a pessoa disse, lado a lado), a
+  `ml.como_chegou_do_dia` (por marca, quantos disseram cada fonte) e a `ml.como_chegou_da_semana` (a contagem, quantas
+  batem com o link, quantas não batem e a fatia de "outra", com o aviso acima de 10%).
+- **Fica para o próximo PR:** o resumo do dia e o da semana mostrarem esses números (o 31 e o 30), o CRM mostrar as
+  duas fontes (o 18, o "Ler CRM"), o `sem_perguntar` da prospecção e da indicação do Jean, o exemplo de tom em
+  `manuais/vendas.md` e `manuais/negocio_avx.md`, e o SQL que marca os touch points como construídos. Até lá, eles não
+  ligam (o 81 recusa o que não está construído).
 
 ## DEC-453 — Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo
 

@@ -43,19 +43,19 @@ caso('o 21, ligado: os campos e as regras, iguais para toda conversa (antes do p
 caso('o 21: o que a pessoa disse vai à ml.mesma_pessoa_sugerir como o $38, e nada quando ela não disse', () => {
   const g = no(w21, 'Gravar a resposta').parameters;
   assert.match(g.query, /AND NULLIF\(\$1, ''\) IS NOT NULL AND \$38 <> '' THEN/);
-  assert.match(g.query, /FROM ml\.mesma_pessoa_sugerir\(\$2::bigint, \$38::jsonb\) r\) END AS mp\) mp2;$/);
+  assert.match(g.query, /FROM ml\.mesma_pessoa_sugerir\(\$2::bigint, \$38::jsonb\) r\) END AS mp\) mp2,\n/);
   assert.match(g.query, /mp2\.mp AS mesma_pessoa/);
   // Só a frase da própria mensagem vai ao aviso, cortada.
   assert.match(g.query, /jsonb_set\(r, '\{aviso_jean,frase\}', to_jsonb\(left\(COALESCE\(\(SELECT m\.texto FROM ml\.mensagens m WHERE m\.id = NULLIF\(\$1, ''\)::bigint\), ''\), 300\)\)\)/);
   const qr = g.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, '');
   const v = r => new Function('$json', '$', 'return ' + qr)({ r }, () => ({ first: () => ({ json: { mensagem_id: '1', contato_id: '2', reservar: '' } }) }));
-  assert.equal(v({ resposta: 'Oi' }).length, 38);
-  assert.equal(v({ resposta: 'Oi' }).at(-1), '');
-  assert.equal(v({ resposta: 'Oi', disse_ser_assunto: 'o orçamento' }).at(-1), '', 'só o assunto não procura ninguém');
-  const d = JSON.parse(v({ resposta: 'Oi', disse_ser_nome: 'Paula Inventada', disse_ser_empresa: 'Clínica Inventada', disse_ser_email: '', disse_ser_assunto: 'x'.repeat(500) }).at(-1));
+  assert.equal(v({ resposta: 'Oi' }).length, 39);
+  assert.equal(v({ resposta: 'Oi' }).at(-2), '');
+  assert.equal(v({ resposta: 'Oi', disse_ser_assunto: 'o orçamento' }).at(-2), '', 'só o assunto não procura ninguém');
+  const d = JSON.parse(v({ resposta: 'Oi', disse_ser_nome: 'Paula Inventada', disse_ser_empresa: 'Clínica Inventada', disse_ser_email: '', disse_ser_assunto: 'x'.repeat(500) }).at(-2));
   assert.deepEqual(Object.keys(d), ['nome', 'empresa', 'email', 'assunto', 'diz_ser_jean']);
   assert.equal(d.nome, 'Paula Inventada'); assert.equal(d.assunto.length, 200); assert.equal(d.diz_ser_jean, false);
-  assert.equal(JSON.parse(v({ resposta: 'Oi', diz_ser_jean: true }).at(-1)).diz_ser_jean, true);
+  assert.equal(JSON.parse(v({ resposta: 'Oi', diz_ser_jean: true }).at(-2)).diz_ser_jean, true);
 });
 
 caso('o 21: o aviso vai ao 30 só quando a função devolve o aviso_jean, e conta no sinal de sucesso', () => {

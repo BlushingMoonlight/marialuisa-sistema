@@ -95,6 +95,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
+| `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | a base no banco e no 21 construída e desligada (DEC-454, `sql/215`); não construídos até o resumo e o CRM mostrarem |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
@@ -1478,8 +1479,8 @@ uma indicação, o Instagram...), para ter a fonte dita pela própria pessoa, al
 `utm_*` e o `?ref=`, em `ml.origens_do_contato`; na RXSync, a origem em palavras na Central desde a DEC-417 do
 `rxsync-sistema`). O caso real: o lead de 16/12 chegou com `utm_source=chatgpt.com`. **Aprovado pelo Jean em
 16/12/2026 (DEC-453):** as sugestões valem como escritas abaixo, menos o texto da
-pergunta, que não é fixo (seção 3.23.3). A construção vem no PR seguinte, travado, com a trava técnica, o SQL e o tom
-no manual; tudo nasce desligado (trava 87).
+pergunta, que não é fixo (seção 3.23.3). A base saiu na DEC-454 (`sql/215`, o 21, a trava 135), desligada; o
+resumo, o CRM e o tom no manual vêm no PR seguinte, e só então os touch points ficam construídos (trava 87).
 
 #### 3.23.1 Como o mercado faz
 
