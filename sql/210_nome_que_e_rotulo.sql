@@ -25,13 +25,13 @@ RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- O vazio só é rótulo quando o texto original não tem letra nenhuma: o ml.nome_para_juntar só guarda [a-z0-9 ], e um
+  -- O texto sem letra nenhuma é rótulo, conferido no texto original: o ml.nome_para_juntar só guarda [a-z0-9 ], e um
   -- nome em outro alfabeto (Иван, 李明, محمد) daria vazio. A conferência tira só espaço, algarismo e pontuação ASCII, sem
   -- depender do locale do banco (no locale C, o [[:alpha:]] não pega letra fora do ASCII).
-  SELECT (t IS NULL AND regexp_replace(COALESCE(p_nome, ''), '[[:space:]0-9!-/:-@\[-`{-~]', '', 'g') = '')
+  SELECT COALESCE(regexp_replace(COALESCE(p_nome, ''), '[[:space:]0-9!-/:-@\[-`{-~]', '', 'g') = ''
       OR t LIKE 'quem deixou o telefone%'
       OR t = ANY (ARRAY['quem', 'nome', 'seu nome', 'nome completo',
-                        'sem nome', 'nao informado', 'nao informou', 'desconhecido', 'anonimo', 'usuario', 'visitante'])
+                        'sem nome', 'nao informado', 'nao informou', 'desconhecido', 'anonimo', 'usuario', 'visitante']), false)
   FROM (SELECT ml.nome_para_juntar(p_nome) AS t) x;
 $fn$;
 COMMENT ON FUNCTION ml.nome_e_rotulo(text) IS 'O nome que não é nome (DEC-449, trava 134): o vazio (sem letra nenhuma, em qualquer alfabeto), o texto fixo do banco para quem não deu nome ("Quem deixou o telefone no site da ...") e os rótulos de formulário ("Quem", "Nome", "Não informado"...). O gatilho zz_contato_sem_rotulo troca por vazio; o 30 faz a mesma conferência no aviso.';
