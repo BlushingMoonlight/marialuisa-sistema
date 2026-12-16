@@ -11,9 +11,78 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-170**.
+Próximo número livre: **Q-176**.
 
 ## Em aberto
+
+### Q-170 — Perguntar como a pessoa chegou mesmo quando o link já diz a origem
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.23 (proposta).
+
+O site já grava a origem do link (a `utm_source`, o `?ref=`); quando ele diz, por exemplo, "ChatGPT", a Maria pergunta
+mesmo assim, para confirmar, ou pula a pergunta?
+
+**Sugestão:** perguntar mesmo assim, sem citar o link (nada de "vi que você veio pelo ChatGPT"). A resposta da pessoa e
+o link discordam com frequência (o software vê o último clique; a pessoa lembra da indicação), e é essa diferença que
+o resumo da semana mostra. O link também falha: o ChatGPT ficou uma semana sem a `utm_source` em outubro de 2026. Só
+não pergunta quando a fonte já é certa sem link: a prospecção (ela chamou) e a indicação do Jean.
+
+### Q-171 — O momento da pergunta
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.23.3 (proposta).
+
+Em que ponto da conversa a pergunta entra sem atrapalhar o roteiro testado.
+
+**Sugestão:** uma vez por pessoa e marca, nunca na primeira mensagem dela nem antes de a pessoa responder uma vez; logo
+depois do próximo passo combinado (o link enviado, a reunião confirmada) ou, sem próximo passo, depois da 2ª resposta
+da pessoa; sempre no fim de uma resposta dela, nunca numa mensagem só para isso; nunca com pergunta da pessoa sem
+resposta, dificuldade pessoal, irritação, opt-out ou "sem interesse". Não conta no limite da descoberta (2 na RXSync,
+3 na AVX), mas é a última da fila. Sem segunda pergunta.
+
+### Q-172 — A lista fechada das fontes e o "outra"
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.23.4 (proposta).
+
+As chaves que ela grava e o que fazer com o "outra".
+
+**Sugestão:** a lista da seção 3.23.4 (Google, outro buscador, ChatGPT, Claude, Gemini, outra IA, Instagram, Facebook,
+YouTube, LinkedIn, TikTok, indicação, "na internet", prospecção, outra, não lembra), na família de nomes da origem da
+RXSync (DEC-417 de lá), para comparar uma com a outra; uma fonte só, a primeira que a pessoa disser. No "outra", só a
+chave, sem texto; se o Jean quiser rever a lista pelo que cai em "outra", um rótulo de até 30 letras escrito pela IA
+(por exemplo "feira"), nunca o nome de uma pessoa. Nunca o nome de quem indicou.
+
+### Q-173 — A RXSync recebe a fonte dita pela API
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seções 3.21 e 3.23.5 (proposta).
+
+A Central da RXSync já recebe da Maria o estado de cada lead do site (o contrato do `rxsync-sistema#447`); a fonte dita
+vai junto?
+
+**Sugestão:** sim, num par de PRs (o contrato muda dos dois lados), depois de a pergunta estar ligada: só a chave da
+lista, junto do estado do lead, uma vez; a Central mostra ao lado da origem do link ("ChatGPT (página inicial); disse:
+indicação"). Nunca a frase da pessoa. A AVX não recebe nada: os contatos dela são só da Maria.
+
+### Q-174 — A Política da RXSync e a da AVX
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.23.5 (proposta).
+
+A fonte dita é um dado novo que ela coleta da pessoa. Entra nas Políticas?
+
+**Sugestão:** sim, antes de ligar: na Política da RXSync, na linha de quem conversa com a assistente virtual ("como
+você disse que conheceu a RXSync, quando responder"), e na da AVX, na linha do formulário; a base legal é a da linha
+(o legítimo interesse de saber de onde vêm os clientes), com o mínimo (só a chave). Um PR em cada site, com a versão e a
+data novas.
+
+### Q-175 — O texto da pergunta
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.23.3 (proposta).
+
+Nenhum manual tem essa pergunta, e a Maria não inventa texto. Qual frase ela usa em cada marca?
+
+**Sugestão:** RXSync, no jeito do WhatsApp do `manuais/vendas.md`: "ah, e só por curiosidade: como você conheceu a
+RXSync? Google, indicação, alguma IA tipo ChatGPT..."; AVX, no registro formal do concierge: "Se me permite uma
+curiosidade: como conheceu a AVX? Por indicação, pelo Google, pelas redes ou de outro jeito?". Depois, um "que bom,
+obrigada" curto e a volta ao assunto. O texto aprovado entra no manual de cada marca no PR da construção.
 
 ### Q-150 — O texto do lembrete de indicação no check-in do 30º dia
 
