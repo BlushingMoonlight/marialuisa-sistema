@@ -4,8 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-451**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-452**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-451 — A mesma pessoa: só o número sem conversa anterior, o aviso sem sugestão uma vez por dia e sem o nome que é rótulo
+
+16/12/2026. `sql/211`; workflows 21 e 30; trava 133; testes `testes/banco/211_mesma_pessoa_so_numero_novo.sql` e
+`testes/n8n/mesma_pessoa.mjs`. As correções do revisor do #271 à DEC-450, no mesmo PR.
+
+- **Só o número sem conversa anterior** (seção 11.2 e 11.3 do `docs/fluxo/crm.md`, DEC-446): o fluxo aprovado vale para
+  "um número sem contato". Sem conversa anterior neste número quer dizer nenhum outro contato da marca com o mesmo
+  número e a pessoa ter escrito primeiro (ela não chamou antes, como na prospecção ou num retorno)
+  (`ml.mesma_pessoa_numero_novo`). O 21 só pergunta à IA quem a pessoa diz ser nesse caso, e a
+  `ml.mesma_pessoa_sugerir` confere de novo (motivo `conversa_anterior`). O número antigo depois da junção continua
+  sendo reconhecido, porque o contato dele passou ao número novo.
+- **O aviso sem sugestão, no máximo um por número por dia:** o "não achou uma só", o "outra conversa" e o "diz ser o
+  Jean" saem uma vez por número em cada dia de Brasília (`ml.mesma_pessoa_avisos_do_dia`, só o número embaralhado e o
+  dia); a `ml.mesma_pessoa_vencer` (o 02) apaga a linha no dia seguinte.
+- **O nome que é rótulo nunca vira o primeiro nome do aviso** (DEC-449, trava 134): a `ml.mesma_pessoa_aviso` manda
+  vazio quando a `ml.nome_e_rotulo` diz que é rótulo, e o 30 confere de novo; o aviso diz "uma pessoa".
 
 ## DEC-450 — A mesma pessoa com outro número: a sugestão pelo 21, o aviso pelo 30 e o relógio pelo 02
 
