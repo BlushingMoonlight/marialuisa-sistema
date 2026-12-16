@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-164**.
+Próximo número livre: **Q-170**.
 
 ## Em aberto
 
@@ -28,6 +28,54 @@ dizer o texto (e o link de indicação que ele cita), que entra no conhecimento 
 exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel:
 quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
 RXSync, e sem dizer "garante" nem prometer resultado).
+
+### Q-164 — Na junção, o número antigo sai ou fica?
+
+De: [`docs/fluxo/crm.md`](fluxo/crm.md), seção 11 (a mesma pessoa com outro número, o item 68 da lista central).
+
+Quando o Jean confirma que o número novo é da mesma pessoa, o número novo passa a ser o do contato (como na DEC-356). Falta dizer se o número antigo sai ou fica como um segundo número da pessoa (a pessoa pode ter os dois celulares, ou o antigo pode passar a ser de outra pessoa).
+
+**Sugestão:** fica, como segundo número embaralhado, só para o "pare" e para reconhecer a pessoa; ela escreve só no número novo.
+
+### Q-165 — O "não tenho interesse" e a lista dos que ela não responde valem para todos os números da pessoa?
+
+De: [`docs/fluxo/crm.md`](fluxo/crm.md), seção 11 (a mesma pessoa com outro número, o item 68 da lista central).
+
+Depois da junção, o "pare" de qualquer número vale para a pessoa inteira (trava 1). Falta dizer se o "não tenho interesse" dos 6 meses (DEC-103) e a lista dos "Números que ela não responde" (trava 28) também passam para o outro número.
+
+**Sugestão:** sim, como o "pare": a pessoa é uma só.
+
+### Q-166 — A sugestão de junção sem resposta do Jean: quando vence?
+
+De: [`docs/fluxo/crm.md`](fluxo/crm.md), seção 11 (a mesma pessoa com outro número, o item 68 da lista central).
+
+Ela avisa o Jean uma vez por sugestão. Falta dizer quanto tempo a sugestão fica aberta e se tem lembrete.
+
+**Sugestão:** vence em 7 dias, sem lembrete; vencida, nada se junta e o número novo segue como pessoa nova.
+
+### Q-167 — A junção pode ser desfeita?
+
+De: [`docs/fluxo/crm.md`](fluxo/crm.md), seção 11 (a mesma pessoa com outro número, o item 68 da lista central).
+
+No HubSpot a junção não se desfaz. Aqui, guardar o que era de cada lado permite desfazer um engano do Jean, mas guarda dado por mais tempo.
+
+**Sugestão:** sim, por 30 dias, por uma frase do Jean; depois, o guardado sai.
+
+### Q-168 — A ficha do site com o mesmo e-mail e outro nome, ou o mesmo nome e a mesma empresa sem o e-mail, vira sugestão ao Jean?
+
+De: [`docs/fluxo/crm.md`](fluxo/crm.md), seção 11 (a mesma pessoa com outro número, o item 68 da lista central).
+
+Hoje (DEC-356) esses casos viram contato novo, calado: só o mesmo e-mail com o mesmo nome junta sozinho.
+
+**Sugestão:** vira a sugestão ao Jean, sem juntar; a junção sozinha continua só no caso da DEC-356.
+
+### Q-169 — Ela pode escrever ao número antigo para confirmar a troca?
+
+De: [`docs/fluxo/crm.md`](fluxo/crm.md), seção 11 (a mesma pessoa com outro número, o item 68 da lista central).
+
+Contra o golpe do número novo, a recomendação é confirmar pelo número antigo. Seria uma mensagem por iniciativa dela, a um número que pode já ser de outra pessoa.
+
+**Sugestão:** não; quem confirma é o Jean, que conhece a pessoa e pode ligar para ela.
 
 ## Respondidas
 
