@@ -1616,6 +1616,10 @@ comparar uma com a outra:
 
 - **A Política:** a pergunta coleta um dado novo da pessoa. Antes de ligar, entra uma linha na Política da RXSync (a
   linha de quem conversa com a assistente) e na da AVX (DEC-453), cada uma por PR no site dela.
+- **Desligado, nada aparece** (DEC-455): o CRM e os resumos só mostram como chegou com o `<marca>.como_chegou` ligado.
+- **O "sem perguntar" é só daqui para frente** (DEC-455): a prospecção e a indicação gravam a fonte quando o contato
+  nasce ou muda de origem com o touch point ligado; os contatos que já existem quando ele liga não ganham a fonte de
+  trás, de propósito. O "pare" e os "Números que ela não responde" ficam de fora.
 - **Mensagens do Jean:** 2 para ligar cada marca ("liga `rxsync.como_chegou`" ou "liga `avx.como_chegou`", e o "pode");
   nenhuma depois.
 

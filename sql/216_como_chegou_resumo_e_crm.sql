@@ -39,7 +39,7 @@ COMMENT ON FUNCTION ml.como_chegou_em_palavras(text) IS 'A chave da lista fechad
 REVOKE ALL ON FUNCTION ml.como_chegou_em_palavras(text) FROM PUBLIC;
 
 -- ---------- 2. O CRM: as duas fontes lado a lado ----------
--- {"marca", "texto"} ou NULL (nem link nem fonte). A página é a do site (da primeira origem com utm), só o caminho, com
+-- {"marca", "texto"} ou NULL (nem link nem fonte, ou o <marca>.como_chegou desligado). A página é a do site (da primeira origem com utm), só o caminho, com
 -- letras, números, "/", "-" e "_"; a raiz é a "página inicial". Só chaves em palavras: nunca a frase da pessoa.
 CREATE OR REPLACE FUNCTION ml.como_chegou_no_crm(p_contato bigint)
 RETURNS jsonb
@@ -55,6 +55,8 @@ BEGIN
   v_link := ml.como_chegou_do_link(p_contato);
   IF f.contato_id IS NULL AND v_link IS NULL THEN RETURN NULL; END IF;
   v_marca := COALESCE(f.marca, CASE WHEN k.marca IN ('rxsync', 'avx') THEN k.marca END);
+  -- Desligado, o CRM não mostra nada, nem o link (trava 87).
+  IF v_marca IS NULL OR NOT ml.touch_point_ligado(v_marca || '.como_chegou') THEN RETURN NULL; END IF;
   IF v_link IS NOT NULL THEN
     SELECT lower(regexp_replace(split_part(split_part(COALESCE(o.pagina, ''), '?', 1), '#', 1), '^https?://[^/]+', '')) INTO v_pag
     FROM ml.origens_do_contato o WHERE o.contato_id = p_contato AND o.utm IS NOT NULL ORDER BY o.em LIMIT 1;
@@ -190,7 +192,9 @@ REVOKE ALL ON FUNCTION ml.resumos_a_mandar(timestamptz) FROM PUBLIC;
 
 -- ---------- 5. Sem perguntar: a prospecção e a indicação (seção 3.23.2, DEC-455) ----------
 -- A marca: a do contato (rxsync ou avx) ou, na secretária, o negócio pelo qual chegou por indicação. Só com o
--- <marca>.como_chegou ligado, com o contato ativo, não esquecido e fora dos "pare". Uma vez por contato: se já tem a
+-- <marca>.como_chegou ligado, com o contato ativo, não esquecido, fora dos "pare" e fora dos "Números que ela não
+-- responde". Só daqui para frente: o contato que já existia quando o touch point ligou não ganha a fonte de trás (de
+-- propósito). Uma vez por contato: se já tem a
 -- fonte (perguntada, dita ou sem perguntar), fica a que estava.
 CREATE OR REPLACE FUNCTION ml.como_chegou_sem_perguntar()
 RETURNS trigger
@@ -207,7 +211,8 @@ BEGIN
   v_fonte := CASE WHEN NEW.origem IN ('pesquisa', 'indicacao_empresa') AND NEW.marca IN ('rxsync', 'avx') THEN 'prospeccao'
                   WHEN NEW.origem IN ('indicacao_jean', 'indicacao_terceiro') THEN 'indicacao' END;
   IF v_fonte IS NULL OR NOT ml.touch_point_ligado(v_marca || '.como_chegou') THEN RETURN NULL; END IF;
-  IF NEW.numero_hmac IS NOT NULL AND EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = NEW.numero_hmac) THEN RETURN NULL; END IF;
+  IF NEW.numero_hmac IS NOT NULL AND (EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = NEW.numero_hmac)
+       OR EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = NEW.numero_hmac)) THEN RETURN NULL; END IF;
   INSERT INTO ml.fonte_declarada (contato_id, marca, fonte, como, respondida_em)
   VALUES (NEW.id, v_marca, v_fonte, 'sem_perguntar', now()) ON CONFLICT (contato_id) DO NOTHING;
   RETURN NULL;

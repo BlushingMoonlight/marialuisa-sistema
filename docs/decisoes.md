@@ -21,12 +21,14 @@ deste repositório, pela seção 3.23.5 do `docs/fluxo/negocios.md`.
   não entra na conta.
 - **O CRM:** a `ml.ler_crm` (o "Ler CRM" do 18 e do 17) mostra, no retrato da pessoa, por marca, as duas fontes lado a
   lado (a `ml.como_chegou_no_crm`: "o link: ChatGPT (página inicial); ela disse: indicação"), só chaves em palavras e
-  o caminho da página.
+  o caminho da página; com o `<marca>.como_chegou` desligado, nada aparece, nem o link.
 - **Sem perguntar:** o gatilho `como_chegou_sem_perguntar` em `ml.contatos`, com o touch point da marca ligado, grava
   `prospeccao` na prospecção ativa (as origens `pesquisa` e `indicacao_empresa` na RXSync e na AVX) e `indicacao` na
   indicação do Jean (`indicacao_jean`) e em quem escreveu dizendo que alguém indicou (`indicacao_terceiro`, na marca do
   negócio de interesse), com `como = sem_perguntar`; só a chave, nunca quem indicou. A fonte que já estava fica; o
-  número do "pare", o contato esquecido e a pesquisa do Jean (sem marca de negócio) ficam de fora.
+  número do "pare", os "Números que ela não responde", o contato esquecido e a pesquisa do Jean (sem marca de negócio)
+  ficam de fora. Só daqui para frente, de propósito: os contatos que já existem quando o touch point liga não ganham o
+  "sem perguntar" de trás.
 - **O tom no manual:** as frases da seção 3.23.3 entram em `manuais/vendas.md` ("Como você escreve") e em
   `manuais/negocio_avx.md` (o concierge) só como exemplo de tom, nunca como texto fixo (DEC-453), e só valem quando as
   regras da conversa (o 21) deixam perguntar.
