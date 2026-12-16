@@ -94,6 +94,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir quando houver o texto (Q-150) |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
+| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído no PR da credencial e desligado; liga pelo Jean, com o "pode" |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
@@ -1406,6 +1407,50 @@ flowchart TD
   "erro", a chave ou o lead não conferem (401 ou 404); com "desistiu", o lado da RXSync está desligado (o 503) por 7
   dias. Para desligar: **"desliga rxsync.lead"** e o "pode".
 - **Mensagens do Jean:** 2 para ligar ("liga rxsync.lead" e o "pode"); nenhuma depois.
+
+### 3.22 O estado da clínica, perguntado à RXSync antes de agir (DEC-439)
+
+Antes do teste acabando e da cobrança atrasada, ela pergunta à RXSync como a clínica está **agora** (o contrato do
+`rxsync-sistema#529`, o workflow 49 de lá), porque o aviso que chegou é uma foto do momento e pode estar velho: a clínica
+que já contratou não recebe a oferta do que já tem, e a que já pagou não é cobrada. Trava 132.
+
+```mermaid
+flowchart TD
+  A[o teste.acabando ou a cobranca.atrasada da clínica cliente: o papel 2, com o código] --> L{rxsync.estado ligado?}
+  L -- não --> H[segue como hoje]
+  L -- sim --> S[o caso espera, no máximo 15 minutos]
+  S --> W[o 97, de minuto em minuto: POST /webhook/maria/estado, só tipo e código, com a chave de leitura]
+  W --> R{a resposta}
+  R -- 200, a clínica No ar, no teste acabando --> P1[o caso para: nada sai]
+  R -- 200, a cobrança em dia, na cobrança --> P2[o caso para: nada sai]
+  R -- 200, o resto --> H
+  R -- 404 ou 503 --> H
+  R -- 429, 5xx ou sem resposta --> T[tenta no minuto seguinte]
+  T -- 15 minutos --> H
+  R -- 400, 401, outra clínica ou fora do contrato --> X[segue como hoje; o 97 para com erro e o 01 avisa, sem o código]
+```
+
+| O que entra | O que sai | O que lê | O que grava |
+| --- | --- | --- | --- |
+| o caso aberto pelo evento da clínica (o teste acabando ou a cobrança) | a pergunta `{tipo: "clinica", ref}` à RXSync | o caso, o contato (a marca, o papel e o código) e a resposta (a etapa, a cobrança, o tipo e o código, comparados com valores fixos) | só a decisão no caso (`ml.retomadas.estado_rxsync`: `ja_tem`, `ja_pagou`, `seguir`, `sem_resposta` ou `erro`); nunca a resposta |
+
+- **Só o papel 2 da RXSync** (trava 82): a secretária, a AVX, a prospecção e o lead não perguntam; os outros casos das
+  clínicas também não (Q-162).
+- **A resposta é dado, nunca ordem:** só a etapa "No ar" e a cobrança "em_dia" mudam o que acontece; nada dela vai à IA,
+  à conversa nem ao Jean, e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre. As outras
+  etapas seguem como hoje (Q-161); o caso que parou não avisa o Jean (Q-163).
+- **O erro não vira suposição:** sem a resposta certa, o caso segue como o aviso disse, como antes desta porta.
+- **Nasce desligado** (trava 87): o `rxsync.estado` entra não construído; o PR da credencial o deixa construído e
+  desligado.
+- **A ordem de ligar** (a do `rxsync-sistema#529`; o detalhe, a lista é a saas-standards#2): (1) o lado da RXSync entra
+  desligado (feito); (2) este lado entra desligado (feito); (3) o Jean cria a chave de leitura na RXSync e a credencial
+  "Estado da RXSync (x-ml-chave de leitura)" no n8n dela; (4) o PR da credencial: o 97 com ela (pelo nome e pelo id), o
+  97 ligado e o `rxsync.estado` construído; (5) um SQL num PR da RXSync põe `SIM` na `maria_estado`; (6) o Jean manda
+  **"liga rxsync.estado"** e o "pode". *Confere:* no "Ler estado", o `rxsync.estado` ligado; no próximo teste acabando de
+  uma clínica No ar, nada sai a ela. *Se não der certo:* o 97 para com erro (o 01 avisa): a chave ou o endereço não
+  conferem (401 ou 400). Com a RXSync desligada (o 503), tudo segue como hoje. Para desligar: **"desliga
+  rxsync.estado"** e o "pode".
+- **Mensagens do Jean:** 2 para ligar ("liga rxsync.estado" e o "pode"); nenhuma depois.
 
 ## Mensagens do Jean
 
