@@ -4,8 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-447**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-449**. A DEC-447 é do #268, aberto; a DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-448 — A mesma pessoa com outro número: a base no banco, desligada
+
+16/12/2026. A construção da seção 11 do [`fluxo/crm.md`](fluxo/crm.md), aprovada na DEC-446, na parte do banco.
+`sql/209`; trava 133; teste `testes/banco/209_mesma_pessoa_sugestao.sql`. **Completa a DEC-446 e a DEC-356.**
+
+- **O touch point `geral.mesma_pessoa`** nasce desligado e não construído (trava 87): desligado, nenhuma função grava
+  nada, e tudo segue como hoje (o número novo é uma pessoa nova).
+- **A sugestão** (`ml.mesma_pessoa_sugerir`): a procura só na marca da conversa, pelo nome inteiro, pelo e-mail ou pelo
+  primeiro nome com a empresa (só a empresa é outra pessoa da mesma empresa, DEC-188); nunca quem saiu, está na lista,
+  foi esquecido nem o Jean. Achando uma só, grava a sugestão (sem texto) e devolve só o aviso ao Jean, com o primeiro
+  nome, a empresa, a etapa, a última conversa e os finais dos números; nada vai à conversa. Quem diz ser o Jean vira
+  aviso, nunca sugestão. O número antigo de uma junção que volta a escrever vira a sugestão com a mesma pessoa.
+- **O Jean decide** (`ml.mesma_pessoa_responder`, `ml.mesma_pessoa_jean_conta`, `ml.mesma_pessoa_desfazer`): só o
+  número do Jean; o "não é" fecha e o par não volta; a sugestão vence em 7 dias, sem lembrete
+  (`ml.mesma_pessoa_vencer`).
+- **A junção:** o contato que já existe passa ao número novo, as mensagens da pessoa nova passam para ele, a pessoa
+  nova sai, o número novo entra como uma origem a mais, e a linha do tempo diz o final do número. O número antigo fica
+  em `ml.mesma_pessoa_juncoes`, embaralhado, com o que era de cada lado guardado por 30 dias.
+- **Os gatilhos:** o "pare", a lista, o "não tenho interesse" e o esquecer de qualquer número valem para todos os da
+  pessoa; o "pare" e o esquecer apagam o guardado e a sugestão aberta; nenhuma saída da pessoa juntada vai ao número
+  antigo. Desfazer nunca reabre o bloqueio, a lista nem o "não tenho interesse".
+- **Fica para o PR seguinte:** os workflows 20 e 21 (chamar a sugestão), o 30 (o aviso ao Jean), o 17 e a ordem no
+  catálogo (`manuais/ordens.json`), o 02 (o relógio) e a ficha do site da Q-168; até lá, o touch point fica não
+  construído.
 
 ## DEC-446 — O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169
 
