@@ -155,8 +155,8 @@ caso('o 17: o banco decide pelo número do Jean embaralhado, e a resposta só le
   const doDezesseis = (jean, env) => new Function('$', '$input', '$env', 'require', no(w16, 'Calcular o HMAC').parameters.jsCode)(
     () => mk({ acao: 'incluir', rotulo: '' }), mk({ numero: jean, jean }), env, require)[0].json.hmac_jean;
   const ENV = { ML_HMAC_CHAVE: 'chave-inventada', ML_JEAN_WHATSAPP: 'qualquer' };
-  // A forma única que a ml.normalizar_numero dá para "5547999990000", "47999990000", "(47) 99999-0000",
-  // "047 99999-0000", "4799990000" (sem o 9) e "+55 47 9999-0000" é uma só (conferida no testes/banco/212): o HMAC é o do 16.
+  // Os jeitos de escrever o número (com e sem o 55, com o zero, sem o 9) dão uma forma única só na ml.normalizar_numero
+  // (conferido no testes/banco/212); dela, o HMAC é o mesmo do 16.
   const FORMA = '55' + '47' + '9999' + '90000';
   const p1 = prep(FORMA, ENV);
   assert.match(p1.quem, /^[0-9a-f]{64}$/); assert.equal(p1.quem, doDezesseis(FORMA, ENV), 'o HMAC do Jean não é o do 16');
