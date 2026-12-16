@@ -3,7 +3,7 @@
 // (ml.saida_resultado). Um ramo por negócio, com o endereço fixo (o host precisa estar em scripts/hosts_permitidos.json,
 // trava 26) e a chave da Maria para aquele negócio numa credencial "Header Auth" (cabeçalho x-ml-chave, pelo nome e pelo
 // id de scripts/credenciais.json, DEC-079). Com a lista vazia (como entrou), o 94 não existe.
-// Para ligar um negócio, num PR: o host em hosts_permitidos.json, a credencial em credenciais.json, a linha em
+// Para ligar um negócio, num PR: o host em hosts_permitidos.json, a credencial em credenciais.json (com o host em "hosts", DEC-438), a linha em
 // saida_destinos.json, `node scripts/saida_negocio.mjs --gravar` e um SQL que marca o touch point <marca>.saida como
 // construído. O Jean liga pelo comando 81.
 // Os negócios "a ligar" (a_ligar: a marca, o host e o nome da credencial, sem o id) já têm o endereço e o nome
