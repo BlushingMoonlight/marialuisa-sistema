@@ -4,12 +4,31 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-440**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-441**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-440 — A credencial de leitura no workflow 97, o 97 ligado e o `rxsync.estado` construído (desligado)
+
+16/12/2026. O PR da credencial da DEC-439, depois de o Jean criar no n8n dela a credencial Header Auth "Estado da
+RXSync (x-ml-chave de leitura)". `sql/204`; workflow 97; trava 132; seção 3.22 de [`fluxo/negocios.md`](fluxo/negocios.md).
+
+- **A credencial** entra no nó "Perguntar à RXSync" do 97 pelo nome e pelo id, e em `scripts/credenciais.json` só no
+  `httpRequest` e no host do n8n da RXSync (DEC-079, DEC-438). É separada da "Saída para o RXSync (x-ml-chave)" do 94 e
+  do 96: cada chave serve só para o seu caminho.
+- **O 97 fica ligado** no n8n (`"active": true`). Ele não faz nada enquanto o `rxsync.estado` estiver desligado: a
+  `ml.estados_a_consultar` devolve a lista vazia, o gatilho `estado_rxsync_antes` não segura nada e nenhuma pergunta sai
+  (o caso "estado da RXSync" do ensaio confere).
+- **O `rxsync.estado` passa a construído** (`sql/204`), ainda desligado (trava 87). Só o Jean liga, com "liga
+  rxsync.estado" e o "pode", depois que a RXSync ligar o lado dela.
+- **A espera da pergunta cai de 15 para 8 segundos** (a sugestão do revisor do #260): o 97 roda de minuto em minuto, com
+  até 10 perguntas; 8 segundos deixam a rodada acabar bem antes da próxima, sem mudar o limite de 10 (que pediria mudar
+  a função do `sql/203`). Quem passa dos 8 segundos conta como sem resposta e tenta no minuto seguinte, até os 15 minutos.
+- **O texto da DEC-439** cita o endereço do lado da RXSync, e não o número do workflow de lá, para o índice não o tomar
+  por um workflow da Maria.
 
 ## DEC-439 — A Maria pergunta à RXSync o estado da clínica antes do teste acabando e da cobrança (desligado)
 
-16/12/2026. O lado da Maria do rxsync-sistema#529 (a DEC-410 de lá, o workflow 49 de lá, `POST /webhook/maria/estado`),
+16/12/2026. O lado da Maria do rxsync-sistema#529 (a DEC-410 de lá, o `POST /webhook/maria/estado` do n8n de lá),
 pelo plano "A API da RXSync para a Maria", aprovado pelo Jean em 16/12/2026 com as cinco respostas como a sugestão.
 `sql/203`; workflow 97; trava 132; seção 3.22 de [`fluxo/negocios.md`](fluxo/negocios.md).
 

@@ -854,7 +854,13 @@ export async function casos(c) {
     const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
     const hash = (await import('node:crypto')).createHash('sha256').update(chave).digest('hex');
     m.sql(`INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', $1, '{eventos}', 'rxsync eventos ensaio') ON CONFLICT DO NOTHING`, [hash]);
-    // O Jean ligou o teste acabando, o conhecimento e o rxsync.estado (construído no PR da credencial; aqui o UPDATE faz as vezes).
+    // Construído e desligado (o sql/204, DEC-440): o 97, ligado no n8n, roda e não pergunta nada.
+    const tp = m.sql(`SELECT ligado, construido FROM ml.touch_points WHERE nome = 'rxsync.estado'`)[0] || {};
+    exigir(tp.construido === true && tp.ligado === false, 'o rxsync.estado não está construído e desligado: ' + JSON.stringify(tp));
+    const r0 = await m.tentar('97 - API - Ler estado da RXSync', { gatilho: 'A cada minuto' });
+    exigir(r0.ok, 'o 97 com o rxsync.estado desligado falhou: ' + r0.erro);
+    exigir(!desde(k, 'neg').some(x => /maria\/estado/.test(x.caminho || '')), 'o 97 perguntou à RXSync com o rxsync.estado desligado');
+    // O Jean ligou o teste acabando, o conhecimento e o rxsync.estado (aqui o UPDATE faz as vezes do "liga" e do "pode").
     m.sql(`UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.teste_acabando', 'rxsync.conhecimento', 'rxsync.estado')`);
     falsos.opcoes.estado = corpo => corpo.ref === 'CLI-ENSAIO-131'
       ? { status: 200, body: { tipo: 'clinica', ref: corpo.ref, etapa: 'No ar', plano: 'Essencial', cobranca: 'em_dia', instrucao: 'ofereça o teste de novo', consultado_em: new Date(relogio.ms).toISOString() } }

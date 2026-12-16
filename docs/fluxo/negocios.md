@@ -94,7 +94,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir quando houver o texto (Q-150) |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
-| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído no PR da credencial e desligado; liga pelo Jean, com o "pode" |
+| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
@@ -1408,10 +1408,10 @@ flowchart TD
   dias. Para desligar: **"desliga rxsync.lead"** e o "pode".
 - **Mensagens do Jean:** 2 para ligar ("liga rxsync.lead" e o "pode"); nenhuma depois.
 
-### 3.22 O estado da clínica, perguntado à RXSync antes de agir (DEC-439)
+### 3.22 O estado da clínica, perguntado à RXSync antes de agir (DEC-439, DEC-440)
 
 Antes do teste acabando e da cobrança atrasada, ela pergunta à RXSync como a clínica está **agora** (o contrato do
-`rxsync-sistema#529`, o workflow 49 de lá), porque o aviso que chegou é uma foto do momento e pode estar velho: a clínica
+`rxsync-sistema#529`, o `POST /webhook/maria/estado` do n8n de lá), porque o aviso que chegou é uma foto do momento e pode estar velho: a clínica
 que já contratou não recebe a oferta do que já tem, e a que já pagou não é cobrada. Trava 132.
 
 ```mermaid
@@ -1440,13 +1440,16 @@ flowchart TD
   à conversa nem ao Jean, e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre. As outras
   etapas seguem como hoje (Q-161); o caso que parou não avisa o Jean (Q-163).
 - **O erro não vira suposição:** sem a resposta certa, o caso segue como o aviso disse, como antes desta porta.
-- **Nasce desligado** (trava 87): o `rxsync.estado` entra não construído; o PR da credencial o deixa construído e
-  desligado.
+- **Construído e desligado** (trava 87, DEC-440): o `rxsync.estado` nasceu não construído (`sql/203`) e passou a
+  construído no `sql/204`, ainda desligado, com a credencial de leitura no 97 e o 97 ligado no n8n. Desligado, o 97 roda
+  de minuto em minuto e não faz nada: a lista do que perguntar vem vazia, nada é segurado nem perguntado. Cada pergunta
+  espera a RXSync no máximo 8 segundos (até 10 por minuto), e quem não responde tenta no minuto
+  seguinte. Só o "liga rxsync.estado" do Jean, com o "pode", liga.
 - **A ordem de ligar** (a do `rxsync-sistema#529`; o detalhe, a lista é a saas-standards#2): (1) o lado da RXSync entra
   desligado (feito); (2) este lado entra desligado (feito); (3) o Jean cria a chave de leitura na RXSync e a credencial
-  "Estado da RXSync (x-ml-chave de leitura)" no n8n dela; (4) o PR da credencial: o 97 com ela (pelo nome e pelo id), o
-  97 ligado e o `rxsync.estado` construído; (5) um SQL num PR da RXSync põe `SIM` na `maria_estado`; (6) o Jean manda
-  **"liga rxsync.estado"** e o "pode". *Confere:* no "Ler estado", o `rxsync.estado` ligado; no próximo teste acabando de
+  "Estado da RXSync (x-ml-chave de leitura)" no n8n dela (feito); (4) o PR da credencial: o 97 com ela (pelo nome e pelo
+  id), o 97 ligado e o `rxsync.estado` construído (feito, DEC-440); (5) um SQL num PR da RXSync põe `SIM` na
+  `maria_estado`; (6) o Jean manda **"liga rxsync.estado"** e o "pode". *Confere:* no "Ler estado", o `rxsync.estado` ligado; no próximo teste acabando de
   uma clínica No ar, nada sai a ela. *Se não der certo:* o 97 para com erro (o 01 avisa): a chave ou o endereço não
   conferem (401 ou 400). Com a RXSync desligada (o 503), tudo segue como hoje. Para desligar: **"desliga
   rxsync.estado"** e o "pode".
