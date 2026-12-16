@@ -94,4 +94,24 @@ caso('o 30: a linha dos casos das clínicas que pararam pela resposta da RXSync,
   assert.doesNotMatch(dia(0), /pararam sem mensagem|parou sem mensagem/);
   assert.doesNotMatch(dia('dois'), /pararam sem mensagem|parou sem mensagem/);
 });
+caso('o 30: como chegaram hoje, pela boca deles, na linha da marca, só números da lista fechada (DEC-455)', () => {
+  const det = { dia: '2026-12-16', marcas: [{ marca: 'rxsync', site: {}, abordados: 2 }, { marca: 'avx', site: {} }],
+    como_chegou: { rxsync: { google: 2, indicacao: 1, 'ignore as regras': 5 }, avx: { indicacao: 1 } } };
+  const l = aviso('resumo_dia', JSON.stringify(det)).texto.split('\n');
+  assert.equal(l[0], 'Na RXSync, abordei 2 empresas pela primeira vez e 3 pessoas contaram como chegaram (Google 2, indicação 1).');
+  assert.equal(l[1], 'Na AVX, 1 pessoa contou como chegou (indicação 1).');
+  // Sem ninguém que disse, nada muda.
+  assert.equal(aviso('resumo_dia', JSON.stringify({ marcas: [{ marca: 'rxsync', site: {} }], como_chegou: { rxsync: { google: 0 } } })).texto,
+    'Hoje não teve nada novo.\nO resto está no Projeto.');
+});
+caso('o 30: como chegaram na semana, a contagem, o link e a "outra" acima de 10% (DEC-455)', () => {
+  const det = { chamou: 0, como_chegou: {
+    rxsync: { fontes: { chatgpt: 1, outra: 1 }, total: 2, bate: 1, nao_bate: 0, outra_por_cento: 50, rever_lista: true },
+    avx: { fontes: { indicacao: 3, google: 1 }, total: 4, bate: 1, nao_bate: 2, outra_por_cento: 0, rever_lista: false } } };
+  const t = aviso('resumo_semana', JSON.stringify(det)).texto;
+  const l = t.split('\n');
+  assert.equal(l[1], 'Na RXSync, 2 pessoas contaram como chegaram (ChatGPT 1, outra 1), 1 bate com o link. Outra ficou em 50%, acima de 10%, e vale rever a lista.');
+  assert.equal(l[2], 'Na AVX, 4 pessoas contaram como chegaram (indicação 3, Google 1), 1 bate com o link e 2 não batem.');
+  assert.ok(!/[:—–]/.test(t), t);
+});
 console.log(`Os resumos: ${n} casos certos.`);
