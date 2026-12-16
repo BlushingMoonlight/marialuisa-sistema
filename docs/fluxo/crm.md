@@ -355,8 +355,10 @@ uma:
 
 O item 68 da lista central: a Maria reconhecer a mesma pessoa quando ela aparece com outro número. **O Jean aprovou
 este fluxo e as seis questões dele, respondidas como a sugestão, em 16/12/2026, às 13h35 (DEC-446).** A base no banco
-saiu (`sql/209`, DEC-448, trava 133), atrás do touch point `geral.mesma_pessoa`, desligado e não construído; os
-workflows e a ordem no catálogo vêm no PR seguinte. Até ele ligar, nada muda: o número novo é uma pessoa nova (trava 48), e a junção
+saiu (`sql/209`, DEC-448, trava 133), atrás do touch point `geral.mesma_pessoa`, desligado e não construído. Os workflows 21 (a sugestão),
+30 (o aviso `mesma_pessoa`) e 02 (o relógio) saíram (DEC-450, DEC-451: só o número sem conversa anterior na marca,
+nenhum outro contato com ele e a pessoa escreveu primeiro; o aviso sem sugestão uma vez por número por dia); o 17 com a ordem no catálogo, a ficha do site pelo 93
+e o SQL que marca o touch point construído vêm no PR seguinte. Até ele ligar, nada muda: o número novo é uma pessoa nova (trava 48), e a junção
 automática de hoje é só a do site, pelo mesmo e-mail com o mesmo nome (DEC-356, seção 3 do [`negocios.md`](negocios.md)).
 
 ### 11.1 Como os CRMs conhecidos fazem
@@ -412,7 +414,7 @@ flowchart TD
   NOVA --> J{"O Jean responde?"}
   J -->|"é a mesma"| JUNTA["A junção (11.4)"]
   J -->|"não é"| SEP[("A sugestão fecha; o par não volta")]
-  J -->|"sem resposta"| VENCE[("Em 7 dias, sem lembrete, a sugestão vence; nada se junta")]
+  J -->|"sem resposta"| VENCE[("Em 7 dias, sem lembrete, a sugestão vence; nada se junta; se a pessoa disser de novo quem é, volta (DEC-450)")]
 ```
 
 - **A conversa com o número novo segue como pessoa nova:** ela responde o que a pessoa pede agora, com o manual do
@@ -460,7 +462,8 @@ flowchart TD
   ("escreveu por conta própria", com a hora), como a ficha que chega duas vezes (DEC-356).
 - **Depois de juntar,** ela pode falar da conversa antiga com o número novo, com as regras de sempre (o papel da
   conversa, o "para fora, a equipe", o "pode" para o que o Jean contou).
-- **"Não é":** a sugestão fecha, o par não volta a ser sugerido, e o número novo segue como pessoa nova.
+- **"Não é":** a sugestão fecha, o par não volta a ser sugerido, e o número novo segue como pessoa nova. Só o "não é"
+  é para sempre: a sugestão que venceu em 7 dias sem resposta volta se a pessoa disser de novo quem é (DEC-450).
 
 ### 11.5 O opt-out, o esquecer e a lista
 

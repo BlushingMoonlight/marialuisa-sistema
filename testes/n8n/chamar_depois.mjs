@@ -32,7 +32,7 @@ caso('a "Gravar a resposta" anota o pedido com o $35, só com a resposta gravada
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }),
     { r: { resposta: 'Combinado, te chamo amanhã', estado: 'interessado', chamar_em: '2026-12-25T15:00' } });
-  assert.equal(v.length, 37);
+  assert.equal(v.length, 38);
   assert.equal(v[34], '2026-12-25T15:00');
   const vazio = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }), { r: { resposta: 'oi' } });
   assert.equal(vazio[34], '');
