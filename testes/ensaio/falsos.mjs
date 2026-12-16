@@ -189,7 +189,7 @@ export function servicosFalsos(opcoes = {}) {
     // O GitHub: a leitura (GET) devolve a lista vazia; a criação, a Issue nova.
     if (h === 'api.github.com') { enviados.github.push(p); if (p.metodo === 'GET') return { status: 200, body: [] };
       return { status: 201, body: { number: 1, html_url: 'https://github.invalid/ensaio/1' } }; }
-    // A porta de leitura da RXSync (o workflow 49 de lá, DEC-439): o caso escolhe a resposta (o.estado); sem ele, 503 (desligada).
+    // A porta de leitura da RXSync (o POST /webhook/maria/estado do n8n de lá, DEC-439): o caso escolhe a resposta (o.estado); sem ele, 503 (desligada).
     if (/n8n/.test(h) && /maria\/estado/.test(url.pathname)) { enviados.negocios.push({ host: h, caminho: url.pathname, corpo: p.corpo });
       return o.estado ? o.estado(p.corpo) : { status: 503, body: { erro: 'desligado' } }; }
     if (/n8n/.test(h) && /maria\/saida/.test(url.pathname)) { enviados.negocios.push({ host: h, corpo: p.corpo }); return { status: 202, body: { ok: true } }; }

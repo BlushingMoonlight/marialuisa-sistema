@@ -1,11 +1,12 @@
--- Teste: a pergunta à RXSync antes do teste acabando e da cobrança (sql/203, DEC-439, travas 82, 87 e 132). Desligado,
+-- Teste: a pergunta à RXSync antes do teste acabando e da cobrança (sql/203 e sql/204, DEC-439 e DEC-440, travas 82, 87 e 132). Desligado,
 -- nada é segurado; ligado, só o papel 2 da RXSync espera; a clínica No ar não recebe o teste acabando, a em dia não
 -- recebe a cobrança; o 404, o 503 e o erro seguem como hoje; o 429 tenta de novo; 15 minutos soltam. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE mi bigint; k1 bigint; k2 bigint; k3 bigint; r1 bigint; r2 bigint; r3 bigint; r4 bigint; r5 bigint; v jsonb; x ml.retomadas;
 BEGIN
-  ASSERT (SELECT NOT ligado AND NOT construido FROM ml.touch_points WHERE nome = 'rxsync.estado'), 'o rxsync.estado não nasceu desligado e não construído';
+  -- O sql/204 o deixa construído, ainda desligado (DEC-440): só o Jean liga.
+  ASSERT (SELECT NOT ligado AND construido FROM ml.touch_points WHERE nome = 'rxsync.estado'), 'o rxsync.estado não está construído e desligado';
   mi := ml.missao_permanente('rxsync');
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, ref_externa, marca, papel_negocio)
   VALUES (mi, 'pessoa', 'Clínica Inventada Um', '55000' || '00000001', repeat('a', 64), 'cliente', 'ensaio', 'ensaio', 'a_contatar', true, 'CLI-ENSAIO-901', 'rxsync', 2)
