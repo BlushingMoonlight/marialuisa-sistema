@@ -174,9 +174,7 @@ const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith
 // 11/12/2026: o sql/152 a 154 e o 156 a 159, de outras sessões.
 const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144, 148, 149, 152, 153, 154, 156, 157, 158, 159,
   // 11/12/2026: as faixas das sessões em paralelo, até o sql/179 (esta: o sql/175 a 179).
-  ...Array.from({ length: 16 }, (_, i) => 164 + i),
-  // 16/12/2026: o sql/208 é do #268 (o painel de TV), aberto ao mesmo tempo que o sql/209.
-  208]);
+  ...Array.from({ length: 16 }, (_, i) => 164 + i)]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }
