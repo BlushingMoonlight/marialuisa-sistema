@@ -863,7 +863,7 @@ desligado: o Jean liga quando precisar trocar.
 
 | Resumo | Quando | O que tem |
 | --- | --- | --- |
-| Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
+| Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, os casos das clínicas que pararam pela resposta da RXSync (seção 3.22, DEC-441), as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
 | Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou |
 
 Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
@@ -1408,21 +1408,27 @@ flowchart TD
   dias. Para desligar: **"desliga rxsync.lead"** e o "pode".
 - **Mensagens do Jean:** 2 para ligar ("liga rxsync.lead" e o "pode"); nenhuma depois.
 
-### 3.22 O estado da clínica, perguntado à RXSync antes de agir (DEC-439, DEC-440)
+### 3.22 O estado da clínica, perguntado à RXSync antes de agir (DEC-439 a DEC-441)
 
-Antes do teste acabando e da cobrança atrasada, ela pergunta à RXSync como a clínica está **agora** (o contrato do
+Antes do teste acabando, da cobrança atrasada e do WhatsApp que caiu, ela pergunta à RXSync como a clínica está **agora** (o contrato do
 `rxsync-sistema#529`, o `POST /webhook/maria/estado` do n8n de lá), porque o aviso que chegou é uma foto do momento e pode estar velho: a clínica
-que já contratou não recebe a oferta do que já tem, e a que já pagou não é cobrada. Trava 132.
+que já contratou (ou já saiu) não recebe a oferta do teste, a que já pagou não é cobrada, e a que já reconectou o
+WhatsApp não recebe a mensagem da queda. Trava 132.
 
 ```mermaid
 flowchart TD
-  A[o teste.acabando ou a cobranca.atrasada da clínica cliente: o papel 2, com o código] --> L{rxsync.estado ligado?}
+  A[o teste.acabando, a cobranca.atrasada ou o whatsapp.caiu da clínica cliente: o papel 2, com o código] --> L{rxsync.estado ligado?}
   L -- não --> H[segue como hoje]
   L -- sim --> S[o caso espera, no máximo 15 minutos]
   S --> W[o 97, de minuto em minuto: POST /webhook/maria/estado, só tipo e código, com a chave de leitura]
   W --> R{a resposta}
-  R -- 200, a clínica No ar, no teste acabando --> P1[o caso para: nada sai]
+  R -- 200, No ar, Aguardando dados ou Em implantação, no teste acabando --> P1[o caso para: nada sai]
+  R -- 200, Cancelada ou Dados apagados, no teste acabando --> P1
   R -- 200, a cobrança em dia, na cobrança --> P2[o caso para: nada sai]
+  R -- 200, o WhatsApp conectado, na queda --> P3[o caso para: nada sai]
+  P1 --> C[o resumo do dia conta: só o número]
+  P2 --> C
+  P3 --> C
   R -- 200, o resto --> H
   R -- 404 ou 503 --> H
   R -- 429, 5xx ou sem resposta --> T[tenta no minuto seguinte]
@@ -1432,13 +1438,18 @@ flowchart TD
 
 | O que entra | O que sai | O que lê | O que grava |
 | --- | --- | --- | --- |
-| o caso aberto pelo evento da clínica (o teste acabando ou a cobrança) | a pergunta `{tipo: "clinica", ref}` à RXSync | o caso, o contato (a marca, o papel e o código) e a resposta (a etapa, a cobrança, o tipo e o código, comparados com valores fixos) | só a decisão no caso (`ml.retomadas.estado_rxsync`: `ja_tem`, `ja_pagou`, `seguir`, `sem_resposta` ou `erro`); nunca a resposta |
+| o caso aberto pelo evento da clínica (o teste acabando, a cobrança ou o WhatsApp que caiu) | a pergunta `{tipo: "clinica", ref}` à RXSync; no resumo do dia, a contagem dos casos parados | o caso, o contato (a marca, o papel e o código) e a resposta (a etapa, a cobrança, o `whatsapp_conectado`, o tipo e o código, comparados com valores fixos) | só a decisão no caso (`ml.retomadas.estado_rxsync`: `ja_tem`, `ja_saiu`, `ja_pagou`, `ja_voltou`, `seguir`, `sem_resposta` ou `erro`); nunca a resposta |
 
 - **Só o papel 2 da RXSync** (trava 82): a secretária, a AVX, a prospecção e o lead não perguntam; os outros casos das
-  clínicas também não (Q-162).
-- **A resposta é dado, nunca ordem:** só a etapa "No ar" e a cobrança "em_dia" mudam o que acontece; nada dela vai à IA,
-  à conversa nem ao Jean, e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre. As outras
-  etapas seguem como hoje (Q-161); o caso que parou não avisa o Jean (Q-163).
+  clínicas (o onboarding, o check-in, o cancelamento, a parada) também não (DEC-441).
+- **A resposta é dado, nunca ordem:** só mudam o que acontece, no teste acabando, as etapas "No ar", "Aguardando dados"
+  e "Em implantação" (já contratou) e "Cancelada" e "Dados apagados" (já saiu); na cobrança, a "em_dia"; na
+  queda, o `whatsapp_conectado` igual a true, o campo que a RXSync já devolve (DEC-441). As outras etapas (Em teste,
+  Suspensa, Congelada, Teste encerrado) e o WhatsApp falso ou ausente seguem como hoje. Nada da resposta vai à IA, à
+  conversa nem ao Jean, e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre.
+- **O Jean vê só a contagem** (DEC-441): o resumo do dia diz, na linha da RXSync, quantos casos das clínicas
+  pararam hoje sem mensagem porque a RXSync disse que não precisavam mais; nada de aviso a cada vez, nem o código nem
+  o nome da clínica.
 - **O erro não vira suposição:** sem a resposta certa, o caso segue como o aviso disse, como antes desta porta.
 - **Construído e desligado** (trava 87, DEC-440): o `rxsync.estado` nasceu não construído (`sql/203`) e passou a
   construído no `sql/204`, ainda desligado, com a credencial de leitura no 97 e o 97 ligado no n8n. Desligado, o 97 roda
@@ -1453,6 +1464,8 @@ flowchart TD
   uma clínica No ar, nada sai a ela. *Se não der certo:* o 97 para com erro (o 01 avisa): a chave ou o endereço não
   conferem (401 ou 400). Com a RXSync desligada (o 503), tudo segue como hoje. Para desligar: **"desliga
   rxsync.estado"** e o "pode".
+- **Tudo só com o `rxsync.estado` ligado** (DEC-441): desligado, o teste acabando, a cobrança e a queda saem como antes, e
+  o resumo conta zero.
 - **Mensagens do Jean:** 2 para ligar ("liga rxsync.estado" e o "pode"); nenhuma depois.
 
 ## Mensagens do Jean
