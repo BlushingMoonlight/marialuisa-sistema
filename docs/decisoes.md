@@ -9,7 +9,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-452 — A mesma pessoa com outro número: as frases do Jean pelo 17, a ficha do site pelo 93 e o touch point construído
 
-16/12/2026. `sql/212` e `sql/213`; workflows 17 e 93; `manuais/ordens.json`; trava 133; testes
+16/12/2026. `sql/212`, `sql/213` e `sql/214`; workflows 17 e 93; `manuais/ordens.json`; trava 133; testes
 `testes/banco/212_mesma_pessoa_pelo_jean_e_pelo_site.sql` e `testes/n8n/mesma_pessoa.mjs`. As Pendências do #271.
 
 - **As frases do Jean no 17:** "é a mesma, a sugestão N" e "não é, a sugestão N" (as do aviso do 30), "o número que
@@ -20,8 +20,15 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   grupo direto, só no WhatsApp.
 - **Só o número do Jean, de verdade:** o `dono_hmac` que a `ml.mesma_pessoa_e_o_jean` (`sql/209`) comparava é o número
   dela, o conectado na instância (`sql/108`), e com ele o Jean nunca passava. O banco não guarda o número do Jean;
-  como no 16 (trava 28), o 17 manda o HMAC do `ML_JEAN_WHATSAPP`, e o 20 só leva ao 17 o número do Jean. O banco
-  recusa o vazio, o número dela e o de qualquer contato ou pessoa dela.
+  como no 16 (trava 28), o 17 põe o `ML_JEAN_WHATSAPP` na forma única pela `ml.normalizar_numero` (o nó "Normalizar o
+  número do Jean") e manda o HMAC dela, e o 20 só leva ao 17 o número do Jean. O banco recusa o vazio e o número dela
+  (motivo `so_o_jean`) e, quando o número do Jean também é um contato ou uma pessoa dela (um teste do site), recusa
+  com o motivo `jean_e_contato`, e o 17 diz isso ao Jean, com o caminho (esquecer esse contato e pedir de novo)
+  (`ml.mesma_pessoa_quem_e_jean`, `sql/214`).
+- **Nunca o Jean, de verdade:** o "nunca o Jean" da `ml.mesma_pessoa_procurar` e da `ml.mesma_pessoa_juntar`
+  (`sql/209`) também comparava com o `dono_hmac`. Desde o `sql/214`, a procura e a junção pelo Jean (o "é a mesma" e o
+  "o número que termina em NNNN") recebem o número dele e o excluem (a pessoa, o contato novo e o principal), e o
+  número dela continua excluído; a sugestão pelo 21 e pelo 93, que não têm o número do Jean, segue igual.
 - **O "o número que termina em NNNN é o fulano":** a marca é a única em que o final aparece (ou a que o Jean disse); o
   nome e a empresa saem da frase de todos os jeitos (o nome inteiro, ou o nome antes de um "da", "do", "de" e a
   empresa depois), e ela só junta quando toda leitura que acha alguém acha a mesma pessoa, uma só; senão, pergunta.

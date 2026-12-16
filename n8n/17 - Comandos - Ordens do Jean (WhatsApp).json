@@ -3026,7 +3026,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(17::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber a ordem\",\"Ler a ordem\",\"Só responder?\",\"É o pode?\",\"Pela IA?\",\"Conferir o pode\",\"O pode valeu?\",\"Preparar a ordem confirmada\",\"O pode vai à IA?\",\"Explicar o pode\",\"Ler as instruções\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"Entender a ordem\",\"Esperar o pode?\",\"Guardar a ordem\",\"Pedir o pode\",\"Rodar já?\",\"Responder só?\",\"É o 10?\",\"Rodar o 10 (Criar missão)\",\"É o 11?\",\"Rodar o 11 (Aprovar lote)\",\"É o 12?\",\"Rodar o 12 (Pausar missão)\",\"É o 13?\",\"Rodar o 13 (Parar tudo)\",\"É o 15?\",\"Rodar o 15 (Mudar avisos)\",\"É o 16?\",\"Rodar o 16 (Números que ela não responde)\",\"Marcar o ponto\",\"Ver o resultado\",\"Contar ao Jean\",\"Mandar ao Jean (25)\",\"É o 14?\",\"Rodar o 14 (Pedir parecer)\",\"É o 19?\",\"Rodar o 19 (Mudar janela)\",\"Ler a conversa?\",\"Ler a conversa e o estado\",\"Montar a leitura\",\"Perguntar à IA (06), a leitura\",\"Escrever a leitura\",\"Ver o que saiu\",\"Tirar os sinais\",\"Buscar?\",\"Buscar (07)\",\"Guardar a busca\",\"Contar a busca\",\"Preparar a prospecção?\",\"Preparar a prospecção\",\"Montar a prospecção\",\"É o 50?\",\"Rodar o 50 (Lembrete)\",\"Pedaço de texto?\",\"Guardar o pedaço\",\"Esperar o silêncio\",\"Juntar os pedaços\",\"É o último pedaço?\",\"É o não?\",\"Recusar a ordem\",\"Contar a recusa\",\"Pesquisar?\",\"Pesquisar (08)\",\"Montar a pesquisa\",\"Perguntar à IA (06), a pesquisa\",\"Escrever a pesquisa\",\"É o 54?\",\"Rodar o 54 (Esquecer alguém)\",\"É o 60?\",\"Rodar o 60 (Atualizar o CRM)\",\"Anotar a mensagem ao Jean\",\"Ler o CRM?\",\"Ler o CRM\",\"Montar a leitura do CRM\",\"Guardar o material?\",\"Guardar o material\",\"Tirar o material?\",\"Pedir para tirar o material\",\"É o material?\",\"Tirar o material\",\"Contar o material\",\"Liberar o contato?\",\"Pedir para liberar o contato\",\"Contar a liberação\",\"É o 73?\",\"Rodar o 73 (Liberar contato)\",\"Mudar o touch point?\",\"Pedir para mudar o touch point\",\"Contar o pedido do touch point\",\"É o touch point?\",\"Mudar o touch point\",\"Contar o touch point\",\"Saiu ao Jean?\",\"Consultar?\",\"Pedir o dicionário (56)\",\"Montar a consulta\",\"Pedir a consulta à IA?\",\"Perguntar à IA (06), a consulta\",\"Ler a consulta da IA\",\"Rodar a consulta?\",\"Consultar os dados (56)\",\"Ver a tentativa\",\"Tentar de novo?\",\"Perguntar à IA (06), a segunda consulta\",\"Ler a segunda consulta\",\"Rodar a segunda?\",\"Consultar de novo (56)\",\"Montar a resposta da consulta\",\"Pedir a resposta à IA?\",\"Perguntar à IA (06), a resposta da consulta\",\"Escrever a consulta\",\"Saiu direto?\",\"Mesma pessoa?\",\"Preparar a mesma pessoa\",\"Decidir a mesma pessoa\",\"Contar a mesma pessoa\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Parar: não saiu ao Jean\",\"Devolver o resultado\"] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber a ordem\",\"Ler a ordem\",\"Só responder?\",\"É o pode?\",\"Pela IA?\",\"Conferir o pode\",\"O pode valeu?\",\"Preparar a ordem confirmada\",\"O pode vai à IA?\",\"Explicar o pode\",\"Ler as instruções\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"Entender a ordem\",\"Esperar o pode?\",\"Guardar a ordem\",\"Pedir o pode\",\"Rodar já?\",\"Responder só?\",\"É o 10?\",\"Rodar o 10 (Criar missão)\",\"É o 11?\",\"Rodar o 11 (Aprovar lote)\",\"É o 12?\",\"Rodar o 12 (Pausar missão)\",\"É o 13?\",\"Rodar o 13 (Parar tudo)\",\"É o 15?\",\"Rodar o 15 (Mudar avisos)\",\"É o 16?\",\"Rodar o 16 (Números que ela não responde)\",\"Marcar o ponto\",\"Ver o resultado\",\"Contar ao Jean\",\"Mandar ao Jean (25)\",\"É o 14?\",\"Rodar o 14 (Pedir parecer)\",\"É o 19?\",\"Rodar o 19 (Mudar janela)\",\"Ler a conversa?\",\"Ler a conversa e o estado\",\"Montar a leitura\",\"Perguntar à IA (06), a leitura\",\"Escrever a leitura\",\"Ver o que saiu\",\"Tirar os sinais\",\"Buscar?\",\"Buscar (07)\",\"Guardar a busca\",\"Contar a busca\",\"Preparar a prospecção?\",\"Preparar a prospecção\",\"Montar a prospecção\",\"É o 50?\",\"Rodar o 50 (Lembrete)\",\"Pedaço de texto?\",\"Guardar o pedaço\",\"Esperar o silêncio\",\"Juntar os pedaços\",\"É o último pedaço?\",\"É o não?\",\"Recusar a ordem\",\"Contar a recusa\",\"Pesquisar?\",\"Pesquisar (08)\",\"Montar a pesquisa\",\"Perguntar à IA (06), a pesquisa\",\"Escrever a pesquisa\",\"É o 54?\",\"Rodar o 54 (Esquecer alguém)\",\"É o 60?\",\"Rodar o 60 (Atualizar o CRM)\",\"Anotar a mensagem ao Jean\",\"Ler o CRM?\",\"Ler o CRM\",\"Montar a leitura do CRM\",\"Guardar o material?\",\"Guardar o material\",\"Tirar o material?\",\"Pedir para tirar o material\",\"É o material?\",\"Tirar o material\",\"Contar o material\",\"Liberar o contato?\",\"Pedir para liberar o contato\",\"Contar a liberação\",\"É o 73?\",\"Rodar o 73 (Liberar contato)\",\"Mudar o touch point?\",\"Pedir para mudar o touch point\",\"Contar o pedido do touch point\",\"É o touch point?\",\"Mudar o touch point\",\"Contar o touch point\",\"Saiu ao Jean?\",\"Consultar?\",\"Pedir o dicionário (56)\",\"Montar a consulta\",\"Pedir a consulta à IA?\",\"Perguntar à IA (06), a consulta\",\"Ler a consulta da IA\",\"Rodar a consulta?\",\"Consultar os dados (56)\",\"Ver a tentativa\",\"Tentar de novo?\",\"Perguntar à IA (06), a segunda consulta\",\"Ler a segunda consulta\",\"Rodar a segunda?\",\"Consultar de novo (56)\",\"Montar a resposta da consulta\",\"Pedir a resposta à IA?\",\"Perguntar à IA (06), a resposta da consulta\",\"Escrever a consulta\",\"Saiu direto?\",\"Mesma pessoa?\",\"Normalizar o número do Jean\",\"Preparar a mesma pessoa\",\"Decidir a mesma pessoa\",\"Contar a mesma pessoa\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Parar: não saiu ao Jean\",\"Devolver o resultado\"] }) ] }}"
         }
       },
       "credentials": {
@@ -3931,16 +3931,39 @@
       }
     },
     {
-      "id": "dafe5c01-530a-42d3-a2ba-f88f66bd6a45",
-      "name": "Preparar a mesma pessoa",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "92742eb3-0a18-4a6c-991e-92fe5c4b17f8",
+      "name": "Normalizar o número do Jean",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
       "position": [
         880,
         -800
       ],
       "parameters": {
-        "jsCode": "// O número do Jean embaralhado, como o p_hmac_jean do 16 (trava 28): o 20 só traz ao 17 o número do Jean, e o banco\n// recusa o vazio, o número dela e o de qualquer contato (DEC-452, trava 133). Sem a chave ou o número, vai vazio, e o\n// banco recusa.\nconst j = $input.first().json;\nconst chave = $env.ML_HMAC_CHAVE;\nlet d = String($env.ML_JEAN_WHATSAPP || '').replace(/\\D/g, '');\nif (d.length >= 12 && d.startsWith('55')) d = d.slice(2);\nconst quem = chave && d ? require('crypto').createHmac('sha256', chave).update('55' + d).digest('hex') : '';\nconst num = v => (/^[0-9]{1,9}$/.test(String(v || '')) ? String(v) : '');\nreturn [{ json: { tipo: j.tipo, quem, sugestao_id: num(j.sugestao_id), juncao_id: num(j.juncao_id),\n  final: /^[0-9]{4}$/.test(String(j.final || '')) ? String(j.final) : '', pessoa: String(j.pessoa || '').slice(0, 200),\n  marca: ['avx', 'rxsync'].includes(j.marca) ? j.marca : '' } }];\n"
+        "operation": "executeQuery",
+        "query": "-- O número do Jean na forma única, como no 16 e no 20 (trava 1), antes do HMAC (DEC-452).\nSELECT ml.normalizar_numero($1) AS jean;",
+        "options": {
+          "queryReplacement": "={{ [ $env.ML_JEAN_WHATSAPP || '' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "dafe5c01-530a-42d3-a2ba-f88f66bd6a45",
+      "name": "Preparar a mesma pessoa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -800
+      ],
+      "parameters": {
+        "jsCode": "// O número do Jean embaralhado como no 16 (trava 28): o HMAC da forma única do número (o nó anterior, a\n// ml.normalizar_numero), com a chave do servidor. O 20 só traz ao 17 o número do Jean, e o banco recusa o vazio, o\n// número dela e o de qualquer contato (DEC-452, trava 133). Sem a chave ou o número, vai vazio, e o banco recusa.\nconst j = $('Ler a ordem').first().json;\nconst jean = $input.first().json.jean;\nconst chave = $env.ML_HMAC_CHAVE;\nconst quem = chave && jean ? require('crypto').createHmac('sha256', chave).update(String(jean)).digest('hex') : '';\nconst num = v => (/^[0-9]{1,9}$/.test(String(v || '')) ? String(v) : '');\nreturn [{ json: { tipo: j.tipo, quem, sugestao_id: num(j.sugestao_id), juncao_id: num(j.juncao_id),\n  final: /^[0-9]{4}$/.test(String(j.final || '')) ? String(j.final) : '', pessoa: String(j.pessoa || '').slice(0, 200),\n  marca: ['avx', 'rxsync'].includes(j.marca) ? j.marca : '' } }];\n"
       }
     },
     {
@@ -3949,7 +3972,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        1100,
+        1320,
         -800
       ],
       "parameters": {
@@ -3972,11 +3995,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
+        1540,
         -800
       ],
       "parameters": {
-        "jsCode": "// A frase do Jean sobre a mesma pessoa, dita como uma pessoa: o que fez, só com os finais dos números (nunca o\n// número inteiro), e como desfazer a junção (DEC-452, trava 133).\nconst o = $input.first().json.o || {};\nconst tipo = $input.first().json.tipo;\nconst fin = k => (/^[0-9]{4}$/.test(String(o[k] || '')) ? String(o[k]) : '');\nconst juncao = /^[0-9]{1,18}$/.test(String(o.juncao || '')) ? String(o.juncao) : '';\nif (o.ok === true && tipo === 'nao_e') return [{ json: { texto: 'Certo, não é a mesma pessoa. Não juntei nada, e não sugiro esse par de novo.' } }];\nif (o.ok === true && tipo === 'desfazer') return [{ json: { texto: 'Desfiz a junção. Cada número voltou a ser a pessoa que era'\n  + (fin('final_novo') && fin('final_antigo') ? ' (o terminado em ' + fin('final_novo') + ' e o terminado em ' + fin('final_antigo') + ')' : '')\n  + ', e as duas conversas ficaram seguradas até você soltar pelo Projeto.' } }];\nif (o.ok === true) return [{ json: { texto: 'Juntei. O número terminado em ' + (fin('final_novo') || 'novo') + ' agora é a mesma pessoa do terminado em '\n  + (fin('final_antigo') || 'antigo') + ', com a conversa de antes, e eu falo com ela só pelo número novo.'\n  + (juncao ? ' Se quiser desfazer, me diga desfaz a junção ' + juncao + ', em até 30 dias.' : '') } }];\nconst M = {\n  desligado: 'Isso ainda está desligado. Para eu juntar a mesma pessoa com outro número, me diga liga geral.mesma_pessoa.',\n  so_o_jean: 'Agora não consigo conferir o seu número. Faz isso pelo Projeto?',\n  sem_sugestao: 'Não achei essa sugestão. O número vem no aviso.',\n  sugestao_juntada: 'Essa sugestão já foi juntada.', sugestao_recusada: 'Essa sugestão você já recusou.',\n  sugestao_vencida: 'Essa sugestão venceu, porque passou de 7 dias, e nada se juntou.',\n  sem_juncao: 'Não achei essa junção.', sem_guardado: 'Essa junção passou de 30 dias, ou a pessoa pediu para sair, e não dá mais para desfazer.',\n  outra_conversa: 'Não juntei nem separei, porque essa pessoa tem outra conversa comigo, em outra marca ou noutro contato, e mexeria nela.',\n  fora: 'Não juntei, porque um dos números pediu para sair, está na lista dos que eu não respondo ou foi esquecido.',\n  final_invalido: 'Me diga os 4 últimos números, assim, o número que termina em 1234 é o fulano da empresa tal.',\n  numero_nao_e_um_so: 'Não achei um número só com esse final. Me diga de novo, com os 4 últimos números certos.',\n  qual_marca: 'Esse final aparece na AVX e na RXSync. Me diga de novo com a marca no fim, por exemplo, na RXSync.',\n  pessoa_nao_e_uma_so: 'Não achei uma pessoa só com esse nome. Me diga de novo com o nome inteiro ou com a empresa.',\n  numero_do_jean: 'Esse é o seu número, e ele não se junta a ninguém.', sem_par: 'Não achei os dois números para juntar.',\n  sem_numero: 'Faltou o número de um dos lados, e não juntei.' };\nreturn [{ json: { texto: M[o.motivo] || 'Não consegui fazer isso agora. Me pede de novo?' } }];\n"
+        "jsCode": "// A frase do Jean sobre a mesma pessoa, dita como uma pessoa: o que fez, só com os finais dos números (nunca o\n// número inteiro), e como desfazer a junção (DEC-452, trava 133).\nconst o = $input.first().json.o || {};\nconst tipo = $input.first().json.tipo;\nconst fin = k => (/^[0-9]{4}$/.test(String(o[k] || '')) ? String(o[k]) : '');\nconst juncao = /^[0-9]{1,18}$/.test(String(o.juncao || '')) ? String(o.juncao) : '';\nif (o.ok === true && tipo === 'nao_e') return [{ json: { texto: 'Certo, não é a mesma pessoa. Não juntei nada, e não sugiro esse par de novo.' } }];\nif (o.ok === true && tipo === 'desfazer') return [{ json: { texto: 'Desfiz a junção. Cada número voltou a ser a pessoa que era'\n  + (fin('final_novo') && fin('final_antigo') ? ' (o terminado em ' + fin('final_novo') + ' e o terminado em ' + fin('final_antigo') + ')' : '')\n  + ', e as duas conversas ficaram seguradas até você soltar pelo Projeto.' } }];\nif (o.ok === true) return [{ json: { texto: 'Juntei. O número terminado em ' + (fin('final_novo') || 'novo') + ' agora é a mesma pessoa do terminado em '\n  + (fin('final_antigo') || 'antigo') + ', com a conversa de antes, e eu falo com ela só pelo número novo.'\n  + (juncao ? ' Se quiser desfazer, me diga desfaz a junção ' + juncao + ', em até 30 dias.' : '') } }];\nconst M = {\n  desligado: 'Isso ainda está desligado. Para eu juntar a mesma pessoa com outro número, me diga liga geral.mesma_pessoa.',\n  so_o_jean: 'Agora não consigo conferir o seu número. Faz isso pelo Projeto?',\n  jean_e_contato: 'O seu número também é um contato meu, de um teste no site, por exemplo, e por isso não junto, recuso nem desfaço nada por ele. Me peça para esquecer esse contato e depois me diga de novo.',\n  sem_sugestao: 'Não achei essa sugestão. O número vem no aviso.',\n  sugestao_juntada: 'Essa sugestão já foi juntada.', sugestao_recusada: 'Essa sugestão você já recusou.',\n  sugestao_vencida: 'Essa sugestão venceu, porque passou de 7 dias, e nada se juntou.',\n  sem_juncao: 'Não achei essa junção.', sem_guardado: 'Essa junção passou de 30 dias, ou a pessoa pediu para sair, e não dá mais para desfazer.',\n  outra_conversa: 'Não juntei nem separei, porque essa pessoa tem outra conversa comigo, em outra marca ou noutro contato, e mexeria nela.',\n  fora: 'Não juntei, porque um dos números pediu para sair, está na lista dos que eu não respondo ou foi esquecido.',\n  final_invalido: 'Me diga os 4 últimos números, assim, o número que termina em 1234 é o fulano da empresa tal.',\n  numero_nao_e_um_so: 'Não achei um número só com esse final. Me diga de novo, com os 4 últimos números certos.',\n  qual_marca: 'Esse final aparece na AVX e na RXSync. Me diga de novo com a marca no fim, por exemplo, na RXSync.',\n  pessoa_nao_e_uma_so: 'Não achei uma pessoa só com esse nome. Me diga de novo com o nome inteiro ou com a empresa.',\n  numero_do_jean: 'Esse é o seu número, e ele não se junta a ninguém.', sem_par: 'Não achei os dois números para juntar.',\n  sem_numero: 'Faltou o número de um dos lados, e não juntei.' };\nreturn [{ json: { texto: M[o.motivo] || 'Não consegui fazer isso agora. Me pede de novo?' } }];\n"
       }
     }
   ],
@@ -5515,7 +5538,7 @@
       "main": [
         [
           {
-            "node": "Preparar a mesma pessoa",
+            "node": "Normalizar o número do Jean",
             "type": "main",
             "index": 0
           }
@@ -5550,6 +5573,17 @@
         [
           {
             "node": "Tirar os sinais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar o número do Jean": {
+      "main": [
+        [
+          {
+            "node": "Preparar a mesma pessoa",
             "type": "main",
             "index": 0
           }

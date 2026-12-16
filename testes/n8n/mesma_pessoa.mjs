@@ -141,19 +141,35 @@ caso('o 17: as frases do aviso, a do Jean que conta e o desfazer viram a mesma p
 caso('o 17: o banco decide pelo número do Jean embaralhado, e a resposta só leva os finais', () => {
   const c = w17.connections;
   assert.ok(c['Ler a ordem'].main[0].some(x => x.node === 'Mesma pessoa?'));
-  assert.deepEqual(c['Mesma pessoa?'].main.map(x => x.map(y => y.node)), [['Preparar a mesma pessoa'], []]);
   assert.deepEqual(c['Contar a mesma pessoa'].main[0].map(x => x.node), ['Tirar os sinais']);
   const q = no(w17, 'Decidir a mesma pessoa').parameters.query;
   for (const f of ['ml.mesma_pessoa_responder($2', 'ml.mesma_pessoa_desfazer($2', 'ml.mesma_pessoa_jean_conta_frase($2']) assert.ok(q.includes(f), f);
-  const prep = env => new Function('$input', '$env', 'require', no(w17, 'Preparar a mesma pessoa').parameters.jsCode)(mk({ tipo: 'nao_e', sugestao_id: '3', marca: 'outra' }), env, require)[0].json;
-  const p1 = prep({ ML_HMAC_CHAVE: 'chave-inventada', ML_JEAN_WHATSAPP: '47' + '9999' + '90000' });
-  assert.match(p1.quem, /^[0-9a-f]{64}$/); assert.equal(p1.sugestao_id, '3'); assert.equal(p1.marca, '');
-  assert.equal(prep({}).quem, '', 'sem a chave, o número do Jean vai vazio e o banco recusa');
+  assert.deepEqual(c['Mesma pessoa?'].main.map(x => x.map(y => y.node)), [['Normalizar o número do Jean'], []]);
+  assert.deepEqual(c['Normalizar o número do Jean'].main[0].map(x => x.node), ['Preparar a mesma pessoa']);
+  // Como no 16 e no 20: a ml.normalizar_numero no banco, e só então o HMAC.
+  assert.match(no(w17, 'Normalizar o número do Jean').parameters.query, /SELECT ml\.normalizar_numero\(\$1\) AS jean;$/);
+  assert.equal(no(w17, 'Normalizar o número do Jean').parameters.options.queryReplacement, "={{ [ $env.ML_JEAN_WHATSAPP || '' ] }}");
+  const prep = (jean, env) => new Function('$', '$input', '$env', 'require', no(w17, 'Preparar a mesma pessoa').parameters.jsCode)(
+    () => mk({ tipo: 'nao_e', sugestao_id: '3', marca: 'outra' }), mk({ jean }), env, require)[0].json;
+  const w16 = ler('16 - Comandos - Números que ela não responde');
+  const doDezesseis = (jean, env) => new Function('$', '$input', '$env', 'require', no(w16, 'Calcular o HMAC').parameters.jsCode)(
+    () => mk({ acao: 'incluir', rotulo: '' }), mk({ numero: jean, jean }), env, require)[0].json.hmac_jean;
+  const ENV = { ML_HMAC_CHAVE: 'chave-inventada', ML_JEAN_WHATSAPP: 'qualquer' };
+  // A forma única que a ml.normalizar_numero dá para "5547999990000", "47999990000", "(47) 99999-0000",
+  // "047 99999-0000", "4799990000" (sem o 9) e "+55 47 9999-0000" é uma só (conferida no testes/banco/212): o HMAC é o do 16.
+  const FORMA = '55' + '47' + '9999' + '90000';
+  const p1 = prep(FORMA, ENV);
+  assert.match(p1.quem, /^[0-9a-f]{64}$/); assert.equal(p1.quem, doDezesseis(FORMA, ENV), 'o HMAC do Jean não é o do 16');
+  assert.equal(p1.sugestao_id, '3'); assert.equal(p1.marca, '');
+  assert.equal(prep(null, ENV).quem, '', 'sem o número na forma única, vai vazio e o banco recusa');
+  assert.equal(prep(FORMA, {}).quem, '', 'sem a chave, vai vazio e o banco recusa');
   const contar = (o, tipo) => new Function('$input', no(w17, 'Contar a mesma pessoa').parameters.jsCode)(mk({ o, tipo }))[0].json.texto;
   const j = contar({ ok: true, juncao: 7, final_novo: '1234', final_antigo: '5678' }, 'e_a_mesma');
   assert.match(j, /terminado em 1234 .* terminado em 5678/); assert.match(j, /desfaz a junção 7/);
   assert.doesNotMatch(j + contar({ ok: false, motivo: 'qual_marca' }), /:|—/);
   assert.match(contar({ ok: false, motivo: 'desligado' }), /liga geral\.mesma_pessoa/);
+  // O número do Jean que também é contato (um teste do site): a resposta diz isso, não o "não consigo conferir".
+  assert.match(contar({ ok: false, motivo: 'jean_e_contato' }), /O seu número também é um contato meu/);
   assert.match(contar({ ok: true }, 'nao_e'), /não sugiro esse par de novo/);
   assert.ok(no(w17, 'Anotar que rodou bem').parameters.options.queryReplacement.includes('"Contar a mesma pessoa"'));
 });

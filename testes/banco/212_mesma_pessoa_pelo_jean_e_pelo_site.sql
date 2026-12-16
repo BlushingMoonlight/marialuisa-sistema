@@ -37,7 +37,7 @@ BEGIN
   ASSERT NOT ml.mesma_pessoa_e_o_jean(hm), 'o número dela passou como o Jean';
   ASSERT NOT ml.mesma_pessoa_e_o_jean(h[2]), 'o número de um contato passou como o Jean';
   ASSERT NOT ml.mesma_pessoa_e_o_jean(NULL) AND NOT ml.mesma_pessoa_e_o_jean('abc'), 'o vazio passou';
-  ASSERT (ml.mesma_pessoa_jean_conta_frase(h[2], '2002', 'a Lia da Clínica Inventada Sol', ''))->>'motivo' = 'so_o_jean', 'um contato contou';
+  ASSERT (ml.mesma_pessoa_jean_conta_frase(h[2], '2002', 'a Lia da Clínica Inventada Sol', ''))->>'motivo' IN ('so_o_jean', 'jean_e_contato'), 'um contato contou';
 
   -- 3. A frase: só o primeiro nome sem a empresa não acha uma pessoa só; com a empresa, junta.
   ASSERT (ml.mesma_pessoa_jean_conta_frase(hj, '2002', 'a Lia', ''))->>'motivo' = 'pessoa_nao_e_uma_so', 'juntou só pelo primeiro nome';
@@ -85,6 +85,28 @@ BEGIN
   -- E o Jean responde pelo número da sugestão.
   ASSERT (ml.mesma_pessoa_responder(hm, s, 'nao_e'))->>'motivo' = 'so_o_jean', 'o número dela respondeu';
   ASSERT (ml.mesma_pessoa_responder(hj, s, 'nao_e'))->>'resposta' = 'nao_e', 'o Jean não recusou';
+
+  -- 5. O número do Jean na forma única, como no 16 e no 20: os jeitos de escrever dão o mesmo número (e o mesmo HMAC).
+  ASSERT (SELECT count(DISTINCT ml.normalizar_numero(f)) = 1 AND min(ml.normalizar_numero(f)) = '5547999990000'
+          FROM unnest(ARRAY['5547999990000', '47999990000', '(47) 99999-0000', '047 99999-0000', '4799990000', '+55 47 9999-0000']) f),
+    'os jeitos de escrever o número do Jean deram números diferentes';
+
+  -- 6. Nunca o Jean (sql/214): a procura e a junção pelo Jean excluem o número dele; o número dela continua fora.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (prx, 'pessoa', 'Teo Inventado Brandão', '5548988212006', h[6], 'site', 'teste', 'teste') RETURNING id INTO kc;
+  ASSERT EXISTS (SELECT 1 FROM ml.mesma_pessoa_procurar('rxsync', h[7], '{"nome": "Teo Inventado Brandão"}', NULL)), 'a procura sem o Jean não achou';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_procurar('rxsync', h[7], '{"nome": "Teo Inventado Brandão"}', h[6])), 'a procura achou o número do Jean';
+  UPDATE ml.estado_geral SET dono_hmac = h[6] WHERE id;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_procurar('rxsync', h[7], '{"nome": "Teo Inventado Brandão"}')), 'a procura achou o número dela';
+  UPDATE ml.estado_geral SET dono_hmac = hm WHERE id;
+  ASSERT (ml.mesma_pessoa_juntar('rxsync', ks2, (SELECT pessoa_id FROM ml.contatos WHERE id = kc), h[6]))->>'motivo' = 'numero_do_jean', 'juntou o número do Jean';
+  -- O número do Jean que também é contato (ele testou o site): a resposta clara, e nada se junta, recusa ou desfaz.
+  ASSERT ml.mesma_pessoa_quem_e_jean(h[6]) = 'jean_e_contato' AND ml.mesma_pessoa_quem_e_jean(hm) = 'so_o_jean'
+     AND ml.mesma_pessoa_quem_e_jean(NULL) = 'so_o_jean' AND ml.mesma_pessoa_quem_e_jean(hj) IS NULL, 'o motivo de quem é o Jean veio errado';
+  ASSERT (ml.mesma_pessoa_jean_conta_frase(h[6], '2003', 'a Lia da Clínica Inventada Sol', ''))->>'motivo' = 'jean_e_contato', 'o Jean contato contou';
+  ASSERT (ml.mesma_pessoa_responder(h[6], s, 'nao_e'))->>'motivo' = 'jean_e_contato', 'o Jean contato respondeu';
+  ASSERT (ml.mesma_pessoa_desfazer(h[6], 1))->>'motivo' = 'jean_e_contato', 'o Jean contato desfez';
+  ASSERT (ml.mesma_pessoa_jean_conta(h[6], 'rxsync', '2003', '{"nome": "Lia"}'))->>'motivo' = 'jean_e_contato', 'o Jean contato contou pela de antes';
 END
 $t$;
 ROLLBACK;
