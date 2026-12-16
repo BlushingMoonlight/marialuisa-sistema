@@ -117,6 +117,8 @@ jobs:
         run: node testes/n8n/entradas_rxsync.mjs
       - name: O lead novo (DEC-272)
         run: node testes/n8n/lead_novo.mjs
+      - name: O nome que é rótulo e a marca uma vez no aviso (DEC-449)
+        run: node testes/n8n/nome_rotulo.mjs
       - name: Os ajustes antes de ligar (DEC-285)
         run: node testes/n8n/antes_de_ligar.mjs
       - name: O aviso de que o contato respondeu (DEC-353)

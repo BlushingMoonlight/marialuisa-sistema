@@ -75,6 +75,6 @@ caso('o "agora não" na prospecção, com a data no prazo', () => {
 });
 caso('o 30: o aviso do fim dos retornos de um lead', () => {
   const js = w30.nodes.find(x => (x.parameters.jsCode || '').includes('TEXTOS')).parameters.jsCode;
-  assert.match(js, /fim_dos_retornos: fimNaEncerrada\n\s+\? \['A missão acabou com um lead em aberto',[\s\S]*: \['Um lead parou de responder', \(sabe \? maiuscula\(na \+ quem\) : na \+ 'um lead'\) \+ ' parou de responder, e os meus retornos acabaram\. Não marquei como perdido: o próximo passo é seu/);
+  assert.match(js, /fim_dos_retornos: fimNaEncerrada\n\s+\? \['A missão acabou com um lead em aberto',[\s\S]*: \['Um lead parou de responder', \(sabe \? maiuscula\(naCom\(quem\)\) : na \+ 'um lead'\) \+ ' parou de responder, e os meus retornos acabaram\. Não marquei como perdido: o próximo passo é seu/);
 });
 console.log(`\n${n} casos do retorno passaram.`);

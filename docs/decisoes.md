@@ -4,8 +4,31 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-449**. a DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-450**. a DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-449 — O nome que é rótulo nunca vira nome, e a marca sai uma vez no aviso
+
+16/12/2026. `sql/210`; trava 134; workflow 30; testes `testes/banco/210_nome_que_e_rotulo.sql` e
+`testes/n8n/nome_rotulo.mjs`. Um lead da RXSync que não deu nome no site virou um contato com o nome fixo do banco
+("Quem deixou o telefone no site da RXSync", do `sql/146`). Os avisos ao Jean e o pedido à IA usam o primeiro nome do contato, e saiu
+"Quem" como se fosse o nome da pessoa ("Na RXSync, Quem, do número terminado em ..."); a IA recebia "O primeiro nome
+da pessoa: Quem" e podia chamar a pessoa assim (não chegou a chamar). No mesmo caso, o aviso do "virou lead" dizia a
+marca duas vezes ("No atendimento da RXSync, na RXSync, ..."). **Completa a DEC-435 e a DEC-443.**
+
+- **O nome que é rótulo nunca vira nome** (trava 134): o vazio, o texto fixo do banco, o primeiro pedaço dele ("Quem")
+  e os rótulos de formulário ("Nome", "Seu nome", "Não informado"...). O banco troca por vazio em todo caminho que grava
+  o contato (o gatilho `zz_contato_sem_rotulo`, `sql/210`), e o nome do contato pode ser vazio (era de 1 a 200 letras).
+  Os contatos que já estavam com o nome fixo ficam sem nome; o nome da pessoa no CRM fica como estava. Sem nome, a IA
+  não recebe nome nenhum, e o aviso diz "uma pessoa", com a empresa e o artigo da DEC-443 quando o CRM a conhece.
+- **O 30 confere de novo:** o nome do detalhe e o do contexto que é rótulo saem antes de montar o aviso.
+- **A marca uma vez:** quando o nome da missão já diz a marca ("o atendimento da RXSync"), a abertura sai sem o "na
+  RXSync" do começo; nas outras missões (a prospecção), a marca fica, porque diz de que negócio é a pessoa. Vale para
+  todos os avisos de um contato que começam pela missão (o "virou lead", o "quer fechar", o "precisa de você", a
+  escalada, a pausa, o "voltou a escrever", o fim dos retornos e os outros). O "respondeu agora" não começa pela missão
+  e já dizia a marca uma vez.
+- **Teste:** `testes/banco/210_nome_que_e_rotulo.sql` e `testes/n8n/nome_rotulo.mjs` (o caso de 16/12 com dados
+  inventados).
 
 ## DEC-448 — A mesma pessoa com outro número: a base no banco, desligada
 
