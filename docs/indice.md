@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (422)
+## Decisões (423)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-450 | A mesma pessoa com outro número: a sugestão pelo 21, o aviso pelo 30 e o relógio pelo 02 | trava 133; trava 87 |
 | DEC-449 | O nome que é rótulo nunca vira nome, e a marca sai uma vez no aviso | sql/210; trava 134; workflow 30 |
 | DEC-448 | A mesma pessoa com outro número: a base no banco, desligada | sql/209; trava 133 |
 | DEC-447 | O painel de TV diz o que está acontecendo agora e mostra o nicho e a cidade de cada frente | sql/208 |

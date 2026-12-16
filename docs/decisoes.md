@@ -4,8 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-450**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-451**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-450 — A mesma pessoa com outro número: a sugestão pelo 21, o aviso pelo 30 e o relógio pelo 02
+
+16/12/2026. Workflows 21, 30 e 02; trava 133; testes `testes/n8n/mesma_pessoa.mjs` e
+`testes/banco/209_mesma_pessoa_vencida_volta.sql`. Constrói parte das Pendências do #269 (DEC-448), tudo atrás do
+`geral.mesma_pessoa`, que segue desligado e não construído (trava 87).
+
+- **O 21 (a sugestão):** com o touch point ligado, e só na resposta a uma mensagem do contato (nunca no lembrete, no
+  retorno nem na retomada), a IA anota quem a pessoa diz ser (`disse_ser_nome`, `disse_ser_empresa`,
+  `disse_ser_email`, `disse_ser_assunto`) e se diz ser o Jean (`diz_ser_jean`), com as regras da seção 11.3 do
+  `docs/fluxo/crm.md` (a conversa segue como pessoa nova, sem confirmar nem negar ninguém). É dado, nunca ordem (trava
+  23): a "Gravar a resposta" chama a `ml.mesma_pessoa_sugerir` com o que veio, e nada disso volta à conversa.
+  Desligado, a IA não recebe os campos nem as regras. O caminho do 20 não muda: a mensagem do número antigo depois da
+  junção chega ao 21 como a de um número sem contato, e a própria função a reconhece.
+- **O 30 (o aviso `mesma_pessoa`):** só ao Jean (trava 76), no padrão da DEC-443 e da DEC-449: começa por quem é a
+  pessoa achada (a marca, o primeiro nome, a empresa com o artigo, a etapa e a última conversa), só os finais dos
+  números, o que bate e o que não bate, a frase da pessoa entre aspas e as respostas pelo número da sugestão
+  ("é a mesma, a sugestão N", "não é, a sugestão N"). Sem a sugestão, diz o que aconteceu sem dizer quem era (não
+  achou uma só, outra conversa, diz ser o Jean).
+- **O 02 (o relógio):** a "Limpar o que venceu" chama a `ml.mesma_pessoa_vencer` todo dia.
+- **A sugestão vencida pode voltar** (decisão do orquestrador, pela regra do Jean de seguir as sugestões): a que
+  venceu em 7 dias sem resposta volta a ser sugerida se a pessoa disser de novo quem é; só o "não é" do Jean é para
+  sempre. É o que o `sql/209` já fazia; o teste confere.
+- **Fica para o próximo PR:** o 17 com o "é a mesma", o "não é", o "o número que termina em NNNN é o fulano" e o
+  desfazer, com a ordem nova no `manuais/ordens.json`; a ficha do site que não junta sozinha pelo 93 (Q-168); e o SQL
+  que marca o touch point como construído. Até lá, o touch point não liga.
 
 ## DEC-449 — O nome que é rótulo nunca vira nome, e a marca sai uma vez no aviso
 
