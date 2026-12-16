@@ -9,7 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-449 | O nome que é rótulo nunca vira nome, e a marca sai uma vez no aviso | sql/210; sql/146; trava 134; workflow 30 |
+| DEC-449 | O nome que é rótulo nunca vira nome, e a marca sai uma vez no aviso | sql/210; trava 134; workflow 30 |
 | DEC-448 | A mesma pessoa com outro número: a base no banco, desligada | sql/209; trava 133 |
 | DEC-447 | O painel de TV diz o que está acontecendo agora e mostra o nicho e a cidade de cada frente | sql/208 |
 | DEC-446 | O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169 | — |

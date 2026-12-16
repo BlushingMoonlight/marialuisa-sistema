@@ -11,7 +11,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 16/12/2026. `sql/210`; trava 134; workflow 30; testes `testes/banco/210_nome_que_e_rotulo.sql` e
 `testes/n8n/nome_rotulo.mjs`. Um lead da RXSync que não deu nome no site virou um contato com o nome fixo do banco
-("Quem deixou o telefone no site da RXSync", do `sql/146`). Os avisos ao Jean e o pedido à IA usam o primeiro nome do contato, e saiu
+("Quem deixou o telefone no site da RXSync"). Os avisos ao Jean e o pedido à IA usam o primeiro nome do contato, e saiu
 "Quem" como se fosse o nome da pessoa ("Na RXSync, Quem, do número terminado em ..."); a IA recebia "O primeiro nome
 da pessoa: Quem" e podia chamar a pessoa assim (não chegou a chamar). No mesmo caso, o aviso do "virou lead" dizia a
 marca duas vezes ("No atendimento da RXSync, na RXSync, ..."). **Completa a DEC-435 e a DEC-443.**
