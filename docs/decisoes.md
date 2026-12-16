@@ -4,8 +4,36 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-445**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-446**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-445 — As pendências de 16/12/2026: o nicho recusado pelo nome, o comando da retomada só quando existe e cada credencial da RXSync no caminho dela
+
+16/12/2026. Três pendências dos PRs de 16/12/2026 (#262 a #264), passadas pelo orquestrador. `sql/207`; workflow 30;
+`scripts/credenciais.json` e `scripts/conferir_n8n.mjs`; trava 132; seção 5.2 do detalhe do Projeto;
+[`fluxo/empresa.md`](fluxo/empresa.md) e [`fluxo/negocios.md`](fluxo/negocios.md). **Completa a DEC-418, a DEC-438, a
+DEC-440, a DEC-441, a DEC-442 e a DEC-443.**
+
+- **O nicho recusado pelo nome:** a recusa `nicho_sem_abertura` do 74 traz em `nichos` os nichos das frentes que não
+  estão na lista dos nichos nem têm um roteiro da RXSync de mesma chave, com o nome como o Jean escreveu (até 60
+  letras, sem repetir), para o Projeto dizer quais foram. A ordem das conferências e os outros motivos não mudam, e o
+  registro do comando continua só com o motivo. A seção 5.2 do detalhe do Projeto ganha os outros motivos de recusa
+  da `ml.bora_trabalhar` (`cerca_incompleta`, `regiao_invalida`, `negocio_do_nicho`, `cidade_invalida`,
+  `parar_tudo_ligado`, `numero_fora`, `cerca_nao_ligada`, `cerca_nao_pausada`, `sem_cerca`, `frente_nao_freada`,
+  `frente_invalida`, `frente_sem_meta`, `meta_invalida` e `nada_para_mudar`; o `sem_manual` passa a valer também no
+  "bora trabalhar"), cada um com o que fazer.
+- **O comando da retomada só quando existe:** no ramo genérico da retomada e no do lead novo com a vez aberta, o
+  workflow 30 dizia "me diga desliga a retomada da AVX", um touch point que saiu do ar (DEC-331). Agora o nó "Ler o
+  nome da missão" traz as marcas com o `<marca>.retomada` construído e ligado, e a frase só sai para elas; senão, sai
+  inteira (também com o banco fora e com a marca sem nome, que antes virava "da marca"). Nenhuma frase nova.
+- **Cada credencial da RXSync no caminho dela:** a lista ganha, opcionais, os `caminhos` (o caminho exato do
+  endereço) e os `workflows` (o número) de cada credencial. A de leitura ("Estado da RXSync") só no
+  `/webhook/maria/estado` e no 97; a de escrita ("Saída para o RXSync") só no `/webhook/maria/saida` e no
+  `/webhook/maria/lead`, no 94 e no 96. O `conferir_n8n.mjs` acusa a credencial fora do caminho ou do workflow dela, e
+  duas credenciais do mesmo endereço sem os caminhos ou com um caminho em comum.
+- **Teste:** `testes/banco/207_recusa_do_nicho.sql`; `testes/n8n/resumos.mjs` (a linha do resumo do dia da DEC-441, no
+  singular e no plural), `testes/n8n/retomada.mjs` e `testes/n8n/antes_de_ligar.mjs` (o comando da retomada);
+  `testes/n8n/credenciais.mjs` (o conferidor).
 
 ## DEC-444 — A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir
 

@@ -82,6 +82,32 @@ caso('o 30: o aviso da retomada, com o primeiro nome e o final do número, na ho
   assert.match(b.texto, /Na AVX, a Ana x mandou a ficha do site agora\. O número já conversa comigo noutro assunto/);
   assert.doesNotMatch(b.texto, /final 12/);
 });
+caso('o 30: o comando de desligar a retomada só com o touch point da marca existindo e ligado (DEC-445)', () => {
+  const ler30 = no(w30, 'Ler o nome da missão').parameters.query;
+  assert.match(ler30, /ARRAY\(SELECT t\.marca FROM ml\.touch_points t WHERE t\.nome = t\.marca \|\| '\.retomada' AND t\.ligado AND t\.construido ORDER BY 1\) AS retomadas_ligadas/);
+  const aviso = (evento, detalhe, ligadas) => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
+    { 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) }, { nome: '', retomadas_ligadas: ligadas });
+  // O ramo genérico da retomada (um gatilho fora dos casos fixos), com dados inventados.
+  const ger = marca => JSON.stringify({ marca, gatilho: 'chat.iniciado', nome: 'Ana', final: '0981', espera: false });
+  const frase = /Para eu não retomar mais, me diga desliga a retomada/;
+  assert.match(aviso('retomada', ger('RXSync'), ['rxsync']).texto, /Para eu não retomar mais, me diga desliga a retomada da RXSync\.$/);
+  // A da AVX saiu do ar (DEC-331): sem o touch point ligado, a frase sai inteira, e o aviso termina na frase de antes.
+  const avx = aviso('retomada', ger('AVX'), ['rxsync']).texto;
+  assert.doesNotMatch(avx, frase); assert.match(avx, /se ela não responder\.$/);
+  // Desligada, sem a lista (o banco fora) ou com a lista na forma de texto do Postgres.
+  assert.doesNotMatch(aviso('retomada', ger('RXSync'), []).texto, frase);
+  assert.doesNotMatch(rodar(no(w30, 'Montar o aviso').parameters.jsCode, { 'Receber o aviso': mk({ evento: 'retomada', missao_id: '', detalhe: ger('RXSync') }) },
+    { error: 'o banco caiu' }).texto, frase);
+  assert.match(aviso('retomada', ger('RXSync'), '{avx,rxsync}').texto, /desliga a retomada da RXSync\.$/);
+  // A marca sem nome não vira "da marca".
+  assert.doesNotMatch(aviso('retomada', JSON.stringify({ gatilho: 'chat.iniciado', nome: 'Ana' }), ['rxsync']).texto, /da marca/);
+  // O mesmo no lead novo com a vez aberta, no ramo genérico.
+  const lead = (marca, ligadas) => aviso('lead_novo', JSON.stringify({ marca, entrada: 'chat', nome: 'Ana', final: '0981', ela_chama: true,
+    vez: { gatilho: 'chat.iniciado', vezes: 2 } }), ligadas).texto;
+  assert.match(lead('RXSync', ['rxsync']), /e retomo uma vez, se a pessoa não responder\. Para eu não retomar mais, me diga desliga a retomada da RXSync\./);
+  assert.doesNotMatch(lead('AVX', ['rxsync']), frase);
+  assert.match(lead('AVX', ['rxsync']), /e retomo uma vez, se a pessoa não responder\./);
+});
 caso('o 55 passa a marca da faixa', () => {
   const prep = body => JSON.parse(rodar(no(w55, 'Preparar o pedido').parameters.jsCode, {}, { body }).pedido);
   assert.deepEqual(prep({ acao: 'faixa', marca: 'avx', faixas: [] }), { acao: 'faixa', marca: 'avx', faixas: [] });
