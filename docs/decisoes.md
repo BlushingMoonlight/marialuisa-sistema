@@ -4,8 +4,36 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-439**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-440**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-439 — A Maria pergunta à RXSync o estado da clínica antes do teste acabando e da cobrança (desligado)
+
+16/12/2026. O lado da Maria do rxsync-sistema#529 (a DEC-410 de lá, o workflow 49 de lá, `POST /webhook/maria/estado`),
+pelo plano "A API da RXSync para a Maria", aprovado pelo Jean em 16/12/2026 com as cinco respostas como a sugestão.
+`sql/203`; workflow 97; trava 132; seção 3.22 de [`fluxo/negocios.md`](fluxo/negocios.md).
+
+- **O touch point `rxsync.estado`** nasce desligado e não construído (trava 87): vira construído no PR da credencial
+  (a chave de leitura da RXSync no n8n dela), e só então o Jean liga, com o "pode".
+- **Só o papel 2** (a contratada pela RXSync, trava 82): só o caso da clínica cliente da marca rxsync, com o código da
+  clínica, e só nos dois casos que o plano dá com o que fazer: o `teste.acabando` e a `cobranca.atrasada`. Os papéis 1,
+  3 e 4, o lead e os outros casos das clínicas não perguntam (Q-162).
+- **A ferramenta "Ler estado da RXSync" é o workflow 97** ("API - Ler estado da RXSync"), de minuto em minuto, com a
+  credencial Header Auth "Estado da RXSync (x-ml-chave de leitura)", separada da do 94 e do 96 (a Q-API-2 de lá). A
+  pergunta leva só `{tipo: "clinica", ref}`.
+- **A resposta é dado, nunca ordem:** o banco só compara campos fixos com valores fixos e guarda só a decisão
+  (`ml.retomadas.estado_rxsync`), nunca a resposta; nada dela vai à IA, à conversa nem ao Jean, e nada sai para fora
+  além do que o manual já permite (o caso que segue sai pelo caminho de sempre).
+- **O que ela faz com cada resposta:** 200 da clínica perguntada com a etapa "No ar", o teste acabando para; com a
+  cobrança "em_dia", a cobrança para (os dois com o motivo `resolvido`); o resto do 200 segue. 404 e 503 seguem como
+  hoje, sem supor nada; 429, 5xx e sem resposta tentam no minuto seguinte; 15 minutos sem decisão seguem como hoje; 400,
+  401 e a resposta fora do contrato (de outra clínica, sem os campos) seguem como hoje, e o 97 para com erro (o 01
+  avisa, sem o código). As outras etapas seguem como hoje até o Jean decidir (Q-161); o aviso de que um caso parou
+  também (Q-163).
+- **O caso segura no máximo 15 minutos** (o gatilho `estado_rxsync_antes` adia a primeira vez), só com o touch point
+  ligado; desligado, nada muda no que sai hoje.
+- **Teste:** `testes/banco/203_estado_da_rxsync.sql` e o caso "estado da RXSync" do ensaio da Maria (a Q-API-5: a
+  clínica No ar e em dia não recebe o teste acabando; a com a RXSync desligada recebe como hoje).
 
 ## DEC-438 — As padronizações do lado da Maria: a credencial no serviço dela e a comparação por conteúdo
 

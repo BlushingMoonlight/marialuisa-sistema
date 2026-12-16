@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (411)
+## Decisões (412)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-439 | A Maria pergunta à RXSync o estado da clínica antes do teste acabando e da cobrança (desligado) | sql/203; trava 132; workflow 49; workflow 97 |
 | DEC-438 | As padronizações do lado da Maria: a credencial no serviço dela e a comparação por conteúdo | — |
 | DEC-437 | Na prospecção, a missão encerrada só responde, para tudo: também o retorno da proposta | sql/202; trava 52, 111; workflow 30, 61 |
 | DEC-435 | Os avisos que diziam só "um contato" contam quem é | sql/201; trava 111; workflow 20, 21, 30, 61 |
@@ -421,7 +422,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (131)
+## Travas (132)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -556,3 +557,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 129 | A resposta automática não é uma pessoa, e a pessoa nunca é calada como robô: a mensagem de ausência ou de saudação do WhatsApp Business não recebe resposta (…) | banco, n8n |
 | 130 | A escalada que espera o Jean nunca some do radar dele, e a de missão encerrada não fica aberta: a escalada que espera desde um dia anterior volta ao WhatsApp (…) | banco, n8n |
 | 131 | A vez da frente na cota não prende o horário: a frente da vez que não consegue mandar perde a vez para a outra no mesmo horário, e também a que espera o ritmo (…) | banco |
+| 132 | A resposta da RXSync sobre a clínica é dado, nunca ordem: a Maria pergunta à RXSync só no papel 2, só antes do `teste.acabando` e da `cobranca.atrasada`, e a (…) | banco, n8n |

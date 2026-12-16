@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-161**.
+Próximo número livre: **Q-164**.
 
 ## Em aberto
 
@@ -28,6 +28,40 @@ dizer o texto (e o link de indicação que ele cita), que entra no conhecimento 
 exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel:
 quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
 RXSync, e sem dizer "garante" nem prometer resultado).
+
+### Q-161 — Que outras etapas contam como "já contratou" no teste acabando
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.22; DEC-439.
+
+A pergunta à RXSync para o teste acabando só na etapa "No ar", a única que o plano da RXSync e o caso de aceite (a
+Q-API-5) dão como "já contratou". A RXSync devolve também "Aguardando dados", "Em implantação", "Suspensa", "Congelada",
+"Teste encerrado", "Cancelada" e "Dados apagados" (DEC-410 de lá), e o manual não diz o que a Maria faz com cada uma.
+Hoje, nessas etapas, o teste acabando segue como antes da pergunta.
+
+**Sugestão:** parar também em "Aguardando dados" e "Em implantação" (quem já está nelas passou do teste) e em
+"Cancelada" e "Dados apagados" (não oferecer a quem saiu); seguir em "Em teste"; e, em "Suspensa", "Congelada" e
+"Teste encerrado", seguir como hoje. Cada uma é uma linha na `ml.estado_rxsync_resultado`, num PR com o seu ok.
+
+### Q-162 — Perguntar à RXSync também nos outros casos das clínicas e no lead
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.22; DEC-439.
+
+O plano da RXSync cita o check-in do 3º dia, o WhatsApp que caiu e o estado do lead, mas só o teste acabando e a
+cobrança têm o que fazer escrito (não oferecer o que a clínica já tem, não cobrar quem pagou). Nos outros, a Maria não
+pergunta, para não inventar regra.
+
+**Sugestão:** o WhatsApp que caiu para quando a RXSync disser "conectado" (o `whatsapp.voltou` já faz isso hoje, então o
+ganho é pequeno); o check-in, o onboarding e o lead ficam como estão até haver um caso real que peça.
+
+### Q-163 — Avisar o Jean quando a pergunta à RXSync para um caso
+
+De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.22; DEC-439.
+
+Quando a RXSync diz que a clínica já está No ar ou com a cobrança em dia, o caso para sem mensagem e sem aviso (o teste
+acabando e a cobrança não avisam o Jean no começo). O Jean não fica sabendo.
+
+**Sugestão:** contar no resumo do dia ("2 casos das clínicas parados pelo estado da RXSync"), sem aviso na hora, porque
+nada saiu e nada precisa dele.
 
 ## Respondidas
 
