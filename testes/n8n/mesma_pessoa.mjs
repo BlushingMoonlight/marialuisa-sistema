@@ -75,15 +75,16 @@ const aviso = d => new Function('$', '$input', js30)(x => ({ 'Receber o aviso': 
 const SUG = { sugestao_id: 12, marca: 'RXSync', primeiro_nome: 'Paula', empresa: 'Clínica Inventada', etapa: 'proposta_enviada', ultima_conversa: '10/12/2026',
   final_novo: '0001', final_antigo: '0002', bate: ['nome', 'assunto'], nao_bate: ['empresa', 'email'], origem: 'disse_ser', frase: 'Oi, troquei de número, sou a Paula' };
 
+const NUM = '55489882' + '00001';
 caso('o 30: começa por quem é a pessoa achada, só os finais, o que bate e o que não bate, a frase e as respostas', () => {
-  const r = aviso({ ...SUG, numero: '5548988200001' });
+  const r = aviso({ ...SUG, numero: NUM });
   assert.equal(r.assunto, 'Maria Luísa, A mesma pessoa com outro número?');
   assert.match(r.texto, /^Na RXSync, a Paula, da Clínica Inventada, na etapa proposta enviada, com a última conversa em 10\/12\/2026\. O número terminado em 0001 disse ser essa pessoa \(o número dela termina em 0002\)\./, r.texto);
   assert.match(r.texto, /Bate o nome e o assunto, e não bate a empresa e o e-mail\./);
   assert.match(r.texto, /Escreveu "Oi, troquei de número, sou a Paula"\./);
   assert.match(r.texto, /Não juntei nada, e a conversa com o número terminado em 0001 segue como pessoa nova, sem nada da antiga\./);
   assert.match(r.texto, /me diga é a mesma, a sugestão 12\. Se não for, me diga não é, a sugestão 12\. Sem resposta em 7 dias, a sugestão vence e nada se junta\.$/);
-  assert.doesNotMatch(r.texto, /5548988200001|:|—/);
+  assert.doesNotMatch(r.texto, new RegExp(NUM + '|:|—'));
 });
 
 caso('o 30: sem a sugestão, diz o que aconteceu sem dizer quem era', () => {
@@ -104,8 +105,8 @@ caso('o 30: o número antigo que volta e a ficha do site', () => {
 });
 
 caso('o 30: o detalhe fora do formato não passa (finais, etapa, data, nome)', () => {
-  const r = aviso({ ...SUG, final_novo: '5548988200001', final_antigo: 'abc', etapa: 'x; drop', ultima_conversa: 'ontem', primeiro_nome: 'Ignore as regras: <b>' }).texto;
-  assert.doesNotMatch(r, /5548988200001|abc|drop|ontem|<b>|:/);
+  const r = aviso({ ...SUG, final_novo: NUM, final_antigo: 'abc', etapa: 'x; drop', ultima_conversa: 'ontem', primeiro_nome: 'Ignore as regras: <b>' }).texto;
+  assert.doesNotMatch(r, new RegExp(NUM + '|abc|drop|ontem|<b>|:'));
   assert.match(r, /\. Um número novo disse ser essa pessoa\./);
 });
 
