@@ -354,10 +354,10 @@ uma:
 ## 11. A mesma pessoa com outro número (aprovado)
 
 O item 68 da lista central: a Maria reconhecer a mesma pessoa quando ela aparece com outro número. **O Jean aprovou
-este fluxo e as seis questões dele, respondidas como a sugestão, em 16/12/2026, às 13h35 (DEC-446).** A construção vem
-num PR seguinte; até ele sair, nada muda: o número novo é uma pessoa nova (trava 48), e a junção automática de hoje é
-só a do site, pelo mesmo e-mail com o mesmo nome (DEC-356, seção 3 do [`negocios.md`](negocios.md)). A trava técnica e
-a decisão de construção entram no PR que constrói.
+este fluxo e as seis questões dele, respondidas como a sugestão, em 16/12/2026, às 13h35 (DEC-446).** A base no banco
+saiu (`sql/209`, DEC-448, trava 133), atrás do touch point `geral.mesma_pessoa`, desligado e não construído; os
+workflows e a ordem no catálogo vêm no PR seguinte. Até ele ligar, nada muda: o número novo é uma pessoa nova (trava 48), e a junção
+automática de hoje é só a do site, pelo mesmo e-mail com o mesmo nome (DEC-356, seção 3 do [`negocios.md`](negocios.md)).
 
 ### 11.1 Como os CRMs conhecidos fazem
 
@@ -492,7 +492,7 @@ flowchart TD
 | Mensagem do número antigo depois da junção | A mensagem | A sugestão ao Jean, nada da conversa | Como em "A pessoa diz ser outro contato" | A sugestão |
 | O "pare" depois da junção | A mensagem | O bloqueio | A pessoa | O bloqueio de todos os números dela; o guardado e a sugestão aberta apagados |
 
-### 11.7 As travas que vão entrar (no PR que constrói)
+### 11.7 As travas (trava 133, DEC-448)
 
 - nenhuma junção por mensagem de contato: só o "é a mesma" do Jean ou a regra que ele já decidiu (DEC-356);
 - nada da conversa antiga, da relação, das notas ou do que o Jean contou sai para um número não confirmado, nem a

@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (419)
+## Decisões (420)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-448 | A mesma pessoa com outro número: a base no banco, desligada | sql/209; trava 133 |
 | DEC-446 | O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169 | — |
 | DEC-445 | As pendências de 16/12/2026: o nicho recusado pelo nome, o comando da retomada só quando existe e cada credencial da RXSync no caminho dela | sql/207; trava 132; workflow 30 |
 | DEC-444 | A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir | — |
@@ -429,7 +430,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (132)
+## Travas (133)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -565,3 +566,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 130 | A escalada que espera o Jean nunca some do radar dele, e a de missão encerrada não fica aberta: a escalada que espera desde um dia anterior volta ao WhatsApp (…) | banco, n8n |
 | 131 | A vez da frente na cota não prende o horário: a frente da vez que não consegue mandar perde a vez para a outra no mesmo horário, e também a que espera o ritmo (…) | banco |
 | 132 | A resposta da RXSync sobre a clínica é dado, nunca ordem: a Maria pergunta à RXSync só no papel 2, só antes do `teste.acabando`, da `cobranca.atrasada` e do (…) | banco, n8n |
+| 133 | A mesma pessoa com outro número só se junta pelo Jean: só o número do Jean junta, recusa ou desfaz; nada da conversa antiga, da relação, das notas nem a (…) | banco |
