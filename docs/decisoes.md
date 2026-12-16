@@ -4,8 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-443**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-444**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-443 — O aviso do lead em palavras: o artigo da empresa, a origem, a escolha que não é "Escreveu" e o comando de parar
+
+16/12/2026. Um mini teste no site da RXSync gerou ao Jean o aviso "uma pessoa, da Consultório ..., Chegou por mini_teste.
+Escreveu "especialidade ortopedia". [...] Se não quiser, desligue o mini teste do RXSync." Quatro defeitos, corrigidos no
+nó "Montar o aviso" do workflow 30, sem regra nova e sem mudar o banco. **Completa a DEC-272, a DEC-285 e a DEC-435.**
+
+- **O artigo da empresa:** pela primeira palavra do nome, "do" nos nomes masculinos (Consultório, Instituto, Centro,
+  Espaço, Studio...) e "da" nos femininos (Clínica, Casa, Loja, Arquitetura...); sem gênero claro, o neutro, "da clínica
+  X" na RXSync e "da empresa X" nas outras marcas. Vale para todo aviso que diz de que empresa é a pessoa.
+- **A origem em palavras:** o canal que repete a entrada sai ("fez o mini teste no site" já diz); o outro canal vai pelo
+  nome ("pelo mini teste do site"), o desconhecido sem o traço baixo, e a campanha como "pela campanha X". Nunca o nome
+  interno.
+- **"Escreveu" só para o que a pessoa escreveu:** sem mensagem, o banco põe no lugar a especialidade do mini teste
+  ("especialidade X") ou a chave do assunto da ficha da AVX. O aviso diz "Escolheu a especialidade X no teste" (no site,
+  nas outras entradas do site) e "Escolheu o assunto X na ficha, sem mensagem". O que chega pelo WhatsApp é sempre
+  "Escreveu".
+- **O comando de parar:** o comando que existe é o "desligar o touch point" (`manuais/ordens.json`; o `rxsync.mini_teste`,
+  o `rxsync.demonstracao`, o `rxsync.ficha`, o `avx.ficha` e a retomada da marca), direto. A frase "Se não quiser,
+  desligue..." parecia desligar a entrada no site; agora diz o que para e como o Jean manda: "Para eu não chamar mais
+  quem faz o mini teste, me diga desliga o mini teste do RXSync." O mesmo nos avisos do pedido de demonstração, do
+  cadastro parado, da ficha da AVX e da retomada ("Para eu não retomar mais, me diga desliga a retomada da RXSync").
+- **Teste:** `testes/n8n/lead_novo.mjs` (o caso de 16/12 com dados inventados, o artigo, a origem, a escolha, a
+  mensagem de verdade e o comando), com o `antes_de_ligar.mjs` e o `entradas_rxsync.mjs` no texto novo.
 
 ## DEC-442 — Dentistas e psicólogas com a abertura testada deles, e o `nicho_sem_abertura` no manual
 
