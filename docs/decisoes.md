@@ -4,8 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-446**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-447**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-446 — O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169
+
+16/12/2026, às 13h35. O Jean aprovou o fluxo do item 68 da lista central (seção 11 do
+[`fluxo/crm.md`](fluxo/crm.md)) e respondeu as seis questões dele como a sugestão. Só o fluxo: nada muda no que roda
+hoje; a construção (o SQL, o workflow, a ordem no catálogo e a trava técnica) vem num PR seguinte, com a decisão dela.
+**Completa a DEC-356.**
+
+- **Q-164, o número antigo:** na junção, o número novo passa a ser o do contato, e o antigo fica como segundo número
+  da pessoa, embaralhado, só para o "pare" e para reconhecê-la; ela escreve só no número novo.
+- **Q-165, o opt-out:** depois da junção, o "não tenho interesse" dos 6 meses (DEC-103) e a lista dos "Números que ela
+  não responde" (trava 28) valem para todos os números da pessoa, como o "pare" (trava 1).
+- **Q-166, a sugestão sem resposta:** vence em 7 dias, sem lembrete; vencida, nada se junta e o número novo segue como
+  pessoa nova.
+- **Q-167, desfazer:** a junção se desfaz por 30 dias, por uma frase do Jean, com o que era de cada lado guardado;
+  depois, o guardado sai. O "pare" de qualquer número da pessoa e o "Esquece o fulano" apagam o guardado na hora, com
+  a sugestão aberta. Desfazer nunca desfaz um opt-out, um "não tenho interesse" nem a lista dos "Números que ela não
+  responde" dados depois da junção: os dois números continuam bloqueados.
+- **Q-168, a ficha do site:** o mesmo e-mail com outro nome, ou o mesmo nome e a mesma empresa sem o e-mail, vira a
+  sugestão ao Jean, sem juntar; a junção sozinha continua só no caso da DEC-356 (o mesmo e-mail com o mesmo nome).
+- **Q-169, o número antigo não é contatado:** ela não escreve ao número antigo para confirmar a troca; quem confirma é
+  o Jean, que conhece a pessoa e pode ligar para ela.
 
 ## DEC-445 — As pendências de 16/12/2026: o nicho recusado pelo nome, o comando da retomada só quando existe e cada credencial da RXSync no caminho dela
 

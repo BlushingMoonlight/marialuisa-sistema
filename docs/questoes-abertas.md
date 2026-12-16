@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-164**.
+Próximo número livre: **Q-170**.
 
 ## Em aberto
 
@@ -193,6 +193,12 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-161 → DEC-441 (o teste acabando para também em Aguardando dados, Em implantação, Cancelada e Dados apagados)
 - Q-162 → DEC-441 (o WhatsApp que caiu também pergunta e para com o WhatsApp conectado; nenhum outro caso, nem o lead)
 - Q-163 → DEC-441 (só a contagem dos casos parados, no resumo do dia)
+- Q-164 → DEC-446 (na junção, o número antigo fica como segundo número, embaralhado, só para o "pare" e o reconhecimento)
+- Q-165 → DEC-446 (o "não tenho interesse" e a lista dos que ela não responde valem para todos os números da pessoa)
+- Q-166 → DEC-446 (a sugestão de junção sem resposta vence em 7 dias, sem lembrete)
+- Q-167 → DEC-446 (a junção se desfaz por 30 dias, por uma frase do Jean)
+- Q-168 → DEC-446 (a ficha do site com o mesmo e-mail e outro nome, ou o mesmo nome e a mesma empresa, vira a sugestão ao Jean)
+- Q-169 → DEC-446 (ela não escreve ao número antigo; quem confirma é o Jean)
 
 ## Fontes
 
