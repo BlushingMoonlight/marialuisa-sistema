@@ -8,7 +8,8 @@ DECLARE
   h text[] := ARRAY(SELECT encode(sha256(convert_to('mesma211-' || i, 'UTF8')), 'hex') FROM generate_series(1, 6) i);
   hj text := encode(sha256(convert_to('jean211', 'UTF8')), 'hex');
 BEGIN
-  UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, dono_hmac = hj WHERE id;
+  -- O dono_hmac é o número dela (sql/108), nunca o do Jean (DEC-452): o Jean é o hj que o 17 manda.
+  UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, dono_hmac = encode(sha256(convert_to('maria-numero', 'UTF8')), 'hex') WHERE id;
   prx := ml.missao_permanente('rxsync');
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
   VALUES (prx, 'pessoa', 'Iara Inventada Prates', '5548988211001', h[1], 'site', 'teste', 'teste') RETURNING id INTO ka;
@@ -28,11 +29,13 @@ BEGIN
   UPDATE ml.contatos SET ativo = false WHERE id = kv;
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
   VALUES (ml.missao_permanente('rxsync'), 'pessoa', 'Iara', '5548988211003', h[3], 'site', 'teste', 'teste') RETURNING id INTO kv2;
-  ASSERT kv2 IS NULL OR NOT ml.mesma_pessoa_numero_novo(kv2), 'a conversa antiga contou como número novo';
-  IF kv2 IS NOT NULL THEN
-    r := ml.mesma_pessoa_sugerir(kv2, '{"nome": "Iara Inventada Prates"}');
-    ASSERT r->>'motivo' = 'conversa_anterior' AND NOT (r ? 'aviso_jean'), 'a conversa antiga virou sugestão: ' || r::text;
-  END IF;
+  -- O segundo contato tem de existir: sem ele, a conferência abaixo passaria sozinha (o #271 deixou o "kv2 IS NULL OR").
+  ASSERT kv2 IS NOT NULL, 'o segundo contato do mesmo número não entrou, e o caso não confere nada';
+  ASSERT (SELECT count(*) FROM ml.contatos x WHERE x.numero_hmac = h[3] AND x.marca = 'rxsync') = 2, 'o mesmo número não ficou com dois contatos na marca';
+  ASSERT NOT ml.mesma_pessoa_numero_novo(kv2), 'a conversa antiga contou como número novo';
+  r := ml.mesma_pessoa_sugerir(kv2, '{"nome": "Iara Inventada Prates"}');
+  ASSERT r->>'motivo' = 'conversa_anterior' AND NOT (r ? 'aviso_jean'), 'a conversa antiga virou sugestão: ' || r::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_sugestoes x WHERE x.numero_novo_hmac = h[3]), 'a conversa antiga gravou sugestão';
 
   -- 3. O contato que ela chamou primeiro (a prospecção, um retorno): não é número sem contato.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)

@@ -17,7 +17,8 @@ DECLARE
   h text[] := ARRAY(SELECT encode(sha256(convert_to('mesma209-' || i, 'UTF8')), 'hex') FROM generate_series(1, 10) i);
   hj text := encode(sha256(convert_to('jean209', 'UTF8')), 'hex');
 BEGIN
-  UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, dono_hmac = hj WHERE id;
+  -- O dono_hmac é o número dela (sql/108), nunca o do Jean (DEC-452): o Jean é o hj que o 17 manda.
+  UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, dono_hmac = encode(sha256(convert_to('maria-numero', 'UTF8')), 'hex') WHERE id;
   prx := ml.missao_permanente('rxsync');
   pavx := ml.missao_permanente('avx');
 
@@ -38,7 +39,8 @@ BEGIN
   ASSERT r->>'motivo' = 'desligado', 'desligado procurou: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_sugestoes), 'desligado gravou a sugestão';
   ASSERT (ml.mesma_pessoa_responder(hj, 1, 'e_a_mesma'))->>'motivo' = 'desligado', 'desligado respondeu';
-  ASSERT NOT (SELECT ligado OR construido FROM ml.touch_points WHERE nome = 'geral.mesma_pessoa'), 'o touch point não nasceu desligado e não construído';
+  -- Nasce desligado (trava 87); construído só desde o sql/213 (DEC-452), que o teste 212 confere.
+  ASSERT NOT (SELECT ligado FROM ml.touch_points WHERE nome = 'geral.mesma_pessoa'), 'o touch point não nasceu desligado';
   UPDATE ml.touch_points SET ligado = true, construido = true WHERE nome = 'geral.mesma_pessoa';
 
   -- 2. Outra marca não acha (travas 73 e 82).

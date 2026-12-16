@@ -3,7 +3,8 @@
 // que ela disse (dado, nunca ordem); o aviso vai só ao Jean, pelo 30, começando por quem é a pessoa achada, só com os
 // finais dos números; o 02 vence as sugestões e os guardados todo dia. Dados inventados. Roda na Action "Conferir n8n e
 // SQL" e no computador: node testes/n8n/mesma_pessoa.mjs
-import fs from 'node:fs'; import assert from 'node:assert/strict';
+import fs from 'node:fs'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => w.nodes.find(x => x.name === nome);
 const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], item: { json: o }, isExecuted: true });
@@ -120,5 +121,49 @@ caso('o 30: o primeiro nome que é rótulo vira "uma pessoa" (DEC-449, DEC-451)'
 
 caso('o 02: vence as sugestões e os guardados todo dia', () => {
   assert.match(no(w02, 'Limpar o que venceu').parameters.query, /'mesma_pessoa', ml\.mesma_pessoa_vencer\(\)\) AS resultado;$/);
+});
+// O 17 e o 93 (DEC-452): as frases do Jean e a ficha do site.
+const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)'), w93 = ler('93 - API - Trabalhar eventos');
+const lerOrdem = texto => new Function('$', '$input', no(w17, 'Ler a ordem').parameters.jsCode)(() => null, mk({ texto, tipo: 'texto', encaminhado: 'false' }))[0].json;
+caso('o 17: as frases do aviso, a do Jean que conta e o desfazer viram a mesma pessoa, sem a IA', () => {
+  assert.deepEqual(lerOrdem('é a mesma, a sugestão 12'), { acao: 'mesma_pessoa', tipo: 'e_a_mesma', sugestao_id: '12' });
+  assert.deepEqual(lerOrdem('Não é, a sugestão 12.'), { acao: 'mesma_pessoa', tipo: 'nao_e', sugestao_id: '12' });
+  assert.deepEqual(lerOrdem('desfaz a junção 4'), { acao: 'mesma_pessoa', tipo: 'desfazer', juncao_id: '4' });
+  assert.deepEqual(lerOrdem('o número que termina em 1234 é o João Inventado da Clínica Exemplo'),
+    { acao: 'mesma_pessoa', tipo: 'jean_conta', final: '1234', pessoa: 'o João Inventado da Clínica Exemplo', marca: '' });
+  assert.deepEqual(lerOrdem('o número que termina em 1234 é a Ana Inventada, na RXSync'),
+    { acao: 'mesma_pessoa', tipo: 'jean_conta', final: '1234', pessoa: 'a Ana Inventada', marca: 'rxsync' });
+  // O que não é a frase vai à IA, como sempre; o "pode" continua o "pode".
+  assert.equal(lerOrdem('é a mesma pessoa?').acao, 'ia');
+  assert.equal(lerOrdem('o número que termina em 12 é o João').acao, 'ia');
+  assert.equal(lerOrdem('pode').acao, 'confirmar');
+});
+caso('o 17: o banco decide pelo número do Jean embaralhado, e a resposta só leva os finais', () => {
+  const c = w17.connections;
+  assert.ok(c['Ler a ordem'].main[0].some(x => x.node === 'Mesma pessoa?'));
+  assert.deepEqual(c['Mesma pessoa?'].main.map(x => x.map(y => y.node)), [['Preparar a mesma pessoa'], []]);
+  assert.deepEqual(c['Contar a mesma pessoa'].main[0].map(x => x.node), ['Tirar os sinais']);
+  const q = no(w17, 'Decidir a mesma pessoa').parameters.query;
+  for (const f of ['ml.mesma_pessoa_responder($2', 'ml.mesma_pessoa_desfazer($2', 'ml.mesma_pessoa_jean_conta_frase($2']) assert.ok(q.includes(f), f);
+  const prep = env => new Function('$input', '$env', 'require', no(w17, 'Preparar a mesma pessoa').parameters.jsCode)(mk({ tipo: 'nao_e', sugestao_id: '3', marca: 'outra' }), env, require)[0].json;
+  const p1 = prep({ ML_HMAC_CHAVE: 'chave-inventada', ML_JEAN_WHATSAPP: '47' + '9999' + '90000' });
+  assert.match(p1.quem, /^[0-9a-f]{64}$/); assert.equal(p1.sugestao_id, '3'); assert.equal(p1.marca, '');
+  assert.equal(prep({}).quem, '', 'sem a chave, o número do Jean vai vazio e o banco recusa');
+  const contar = (o, tipo) => new Function('$input', no(w17, 'Contar a mesma pessoa').parameters.jsCode)(mk({ o, tipo }))[0].json.texto;
+  const j = contar({ ok: true, juncao: 7, final_novo: '1234', final_antigo: '5678' }, 'e_a_mesma');
+  assert.match(j, /terminado em 1234 .* terminado em 5678/); assert.match(j, /desfaz a junção 7/);
+  assert.doesNotMatch(j + contar({ ok: false, motivo: 'qual_marca' }), /:|—/);
+  assert.match(contar({ ok: false, motivo: 'desligado' }), /liga geral\.mesma_pessoa/);
+  assert.match(contar({ ok: true }, 'nao_e'), /não sugiro esse par de novo/);
+  assert.ok(no(w17, 'Anotar que rodou bem').parameters.options.queryReplacement.includes('"Contar a mesma pessoa"'));
+});
+caso('o 93: a ficha do site vira só a sugestão, depois dos eventos, e o aviso vai ao 30 com o detalhe', () => {
+  assert.match(no(w93, 'Trabalhar os eventos').parameters.query, /SELECT t\.r, ml\.mesma_pessoa_do_site\(\) AS mp FROM \(SELECT ml\.api_trabalhar_eventos\(\) AS r OFFSET 0\) t;$/);
+  const sep = j => new Function('$input', no(w93, 'Separar os avisos').parameters.jsCode)(mk(j)).map(x => x.json);
+  const d = { sugestao_id: 3, origem: 'site', final_novo: '1234', final_antigo: '5678' };
+  const r = sep({ r: { avisos: [{ evento: 'orcamento_pedido', detalhe: 'x' }] }, mp: { avisos: [{ evento: 'mesma_pessoa', detalhe: d }, { evento: 'outro', detalhe: d }] } });
+  assert.deepEqual(r.map(x => x.evento), ['orcamento_pedido', 'mesma_pessoa']);
+  assert.deepEqual(JSON.parse(r[1].detalhe), d);
+  assert.deepEqual(sep({ r: {}, mp: { avisos: [] } }), []);
 });
 console.log(n + ' casos');
