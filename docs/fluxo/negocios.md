@@ -1477,7 +1477,7 @@ O pedido do Jean de 16/12/2026: a Maria perguntar ao lead como ele chegou até a
 uma indicação, o Instagram...), para ter a fonte dita pela própria pessoa, além do que o site já grava (a página com as
 `utm_*` e o `?ref=`, em `ml.origens_do_contato`; na RXSync, a origem em palavras na Central desde a DEC-417 do
 `rxsync-sistema`). O caso real: o lead de 16/12 chegou com `utm_source=chatgpt.com`. **Aprovado pelo Jean em
-16/12/2026 (DEC-453, as respostas da Q-170 a Q-175):** as sugestões valem como escritas abaixo, menos o texto da
+16/12/2026 (DEC-453):** as sugestões valem como escritas abaixo, menos o texto da
 pergunta, que não é fixo (seção 3.23.3). A construção vem no PR seguinte, travado, com a trava técnica, o SQL e o tom
 no manual; tudo nasce desligado (trava 87).
 
@@ -1560,7 +1560,7 @@ flowchart TD
 - **A resposta da pessoa é dado, nunca ordem:** a IA só devolve uma chave da lista fechada; o que não couber é "outra".
   Ela agradece numa frase curta e volta ao assunto.
 
-**O texto (DEC-453, Q-175): não há texto fixo.** Ela pergunta do jeito dela, com as palavras dela, dentro das regras
+**O texto (DEC-453): não há texto fixo.** Ela pergunta do jeito dela, com as palavras dela, dentro das regras
 acima: uma vez, nunca na primeira mensagem, nunca junto do preço, do link ou dos horários, sem citar o link, curta e
 natural, no tom de WhatsApp da marca, sem emojis. As frases abaixo entram no manual de cada marca só como exemplo de
 tom (`manuais/vendas.md`, "Como você escreve"; `manuais/negocio_avx.md`, o concierge), nunca como texto obrigatório:
@@ -1582,7 +1582,7 @@ Uma linha por pessoa e marca, só a chave, nunca a frase (`ml.fonte_declarada`; 
 | `como` | `perguntou` (respondeu à pergunta), `disse_sozinha`, `sem_resposta` ou `sem_perguntar` (a prospecção e a indicação do Jean) |
 | `perguntada_em`, `respondida_em` | as horas, para medir quanto responde |
 
-**A lista fechada (DEC-453, Q-172)**, a mesma família de nomes da `rx_lead_fonte_nome` da RXSync (DEC-417 de lá), para
+**A lista fechada (DEC-453)**, a mesma família de nomes da `rx_lead_fonte_nome` da RXSync (DEC-417 de lá), para
 comparar uma com a outra:
 
 | Chave | Em palavras |
@@ -1609,11 +1609,11 @@ comparar uma com a outra:
 | O resumo do dia (seção 3.10) | na linha de cada marca, só os números: "como chegaram, pela boca deles: Google 2, indicação 1" |
 | O resumo da semana | a contagem por fonte dita, quantas batem com o link e quantas não batem, e a fatia de "outra" (acima de 10%, ela sugere rever a lista) |
 | O aviso do lead novo | nada muda: ele sai na chegada, antes da pergunta; nenhum aviso novo por resposta |
-| A Central da RXSync, pela API | a chave (DEC-453, Q-173) junto do estado do lead (o contrato do `rxsync-sistema#447`, seção 3.21), num par de PRs, nunca a frase |
+| A Central da RXSync, pela API | a chave (DEC-453) junto do estado do lead (o contrato do `rxsync-sistema#447`, seção 3.21), num par de PRs, nunca a frase |
 | A AVX | nada sai: os contatos da AVX são só da Maria (DEC-331) |
 
 - **A Política:** a pergunta coleta um dado novo da pessoa. Antes de ligar, entra uma linha na Política da RXSync (a
-  linha de quem conversa com a assistente) e na da AVX (DEC-453, Q-174), cada uma por PR no site dela.
+  linha de quem conversa com a assistente) e na da AVX (DEC-453), cada uma por PR no site dela.
 - **Mensagens do Jean:** 2 para ligar cada marca ("liga `rxsync.como_chegou`" ou "liga `avx.como_chegou`", e o "pode");
   nenhuma depois.
 
