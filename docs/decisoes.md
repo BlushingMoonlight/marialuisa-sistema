@@ -4,8 +4,39 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-452**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-453**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-452 — A mesma pessoa com outro número: as frases do Jean pelo 17, a ficha do site pelo 93 e o touch point construído
+
+16/12/2026. `sql/212`, `sql/213` e `sql/214`; workflows 17 e 93; `manuais/ordens.json`; trava 133; testes
+`testes/banco/212_mesma_pessoa_pelo_jean_e_pelo_site.sql` e `testes/n8n/mesma_pessoa.mjs`. As Pendências do #271.
+
+- **As frases do Jean no 17:** "é a mesma, a sugestão N" e "não é, a sugestão N" (as do aviso do 30), "o número que
+  termina em NNNN é o fulano" (com "na AVX" ou "na RXSync" no fim, se o final estiver nas duas) e "desfaz a junção N"
+  (o número vem na resposta da junção). O 17 as lê sem a IA, como o "libera a escalada N", e roda na hora, sem o
+  "pode": o fluxo aprovado pede uma mensagem do Jean (seção 11.4). As três ordens entram no catálogo
+  (`mesma_pessoa_juntar`, com o contrário `mesma_pessoa_desfazer`; `mesma_pessoa_recusar`; `mesma_pessoa_desfazer`),
+  grupo direto, só no WhatsApp.
+- **Só o número do Jean, de verdade:** o `dono_hmac` que a `ml.mesma_pessoa_e_o_jean` (`sql/209`) comparava é o número
+  dela, o conectado na instância (`sql/108`), e com ele o Jean nunca passava. O banco não guarda o número do Jean;
+  como no 16 (trava 28), o 17 põe o `ML_JEAN_WHATSAPP` na forma única pela `ml.normalizar_numero` (o nó "Normalizar o
+  número do Jean") e manda o HMAC dela, e o 20 só leva ao 17 o número do Jean. O banco recusa o vazio e o número dela
+  (motivo `so_o_jean`) e, quando o número do Jean também é um contato ou uma pessoa dela (um teste do site), recusa
+  com o motivo `jean_e_contato`, e o 17 diz isso ao Jean, com o caminho (esquecer esse contato e pedir de novo)
+  (`ml.mesma_pessoa_quem_e_jean`, `sql/214`).
+- **Nunca o Jean, de verdade:** o "nunca o Jean" da `ml.mesma_pessoa_procurar` e da `ml.mesma_pessoa_juntar`
+  (`sql/209`) também comparava com o `dono_hmac`. Desde o `sql/214`, a procura e a junção pelo Jean (o "é a mesma" e o
+  "o número que termina em NNNN") recebem o número dele e o excluem (a pessoa, o contato novo e o principal), e o
+  número dela continua excluído; a sugestão pelo 21 e pelo 93, que não têm o número do Jean, segue igual.
+- **O "o número que termina em NNNN é o fulano":** a marca é a única em que o final aparece (ou a que o Jean disse); o
+  nome e a empresa saem da frase de todos os jeitos (o nome inteiro, ou o nome antes de um "da", "do", "de" e a
+  empresa depois), e ela só junta quando toda leitura que acha alguém acha a mesma pessoa, uma só; senão, pergunta.
+- **A ficha do site pelo 93 (DEC-446):** depois de trabalhar os eventos, a ficha que virou contato novo (a DEC-356 não
+  juntou) com o mesmo e-mail de uma pessoa da marca, ou com o mesmo nome e a mesma empresa, vira só a sugestão ao
+  Jean, pelo aviso do 30; nunca junta sozinha. Cada contato é olhado uma vez; nenhuma ou mais de uma pessoa achada
+  não avisa nada (o contato novo segue calado, como antes).
+- **O touch point construído** (`sql/213`): o `geral.mesma_pessoa` fica construído e desligado; só o Jean liga.
 
 ## DEC-451 — A mesma pessoa: só o número sem conversa anterior, o aviso sem sugestão uma vez por dia e sem o nome que é rótulo
 

@@ -17,7 +17,9 @@ DECLARE
   h text[] := ARRAY(SELECT encode(sha256(convert_to('mesma209-' || i, 'UTF8')), 'hex') FROM generate_series(1, 10) i);
   hj text := encode(sha256(convert_to('jean209', 'UTF8')), 'hex');
 BEGIN
-  UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, dono_hmac = hj WHERE id;
+  -- O dono_hmac é o número dela (sql/108), nunca o do Jean (DEC-452): o Jean é o hj que o 17 manda. Um número de contato
+  -- nunca decide: o motivo é so_o_jean ou jean_e_contato (sql/214).
+  UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, dono_hmac = encode(sha256(convert_to('maria-numero', 'UTF8')), 'hex') WHERE id;
   prx := ml.missao_permanente('rxsync');
   pavx := ml.missao_permanente('avx');
 
@@ -38,7 +40,8 @@ BEGIN
   ASSERT r->>'motivo' = 'desligado', 'desligado procurou: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_sugestoes), 'desligado gravou a sugestão';
   ASSERT (ml.mesma_pessoa_responder(hj, 1, 'e_a_mesma'))->>'motivo' = 'desligado', 'desligado respondeu';
-  ASSERT NOT (SELECT ligado OR construido FROM ml.touch_points WHERE nome = 'geral.mesma_pessoa'), 'o touch point não nasceu desligado e não construído';
+  -- Nasce desligado (trava 87); construído só desde o sql/213 (DEC-452), que o teste 212 confere.
+  ASSERT NOT (SELECT ligado FROM ml.touch_points WHERE nome = 'geral.mesma_pessoa'), 'o touch point não nasceu desligado';
   UPDATE ml.touch_points SET ligado = true, construido = true WHERE nome = 'geral.mesma_pessoa';
 
   -- 2. Outra marca não acha (travas 73 e 82).
@@ -69,7 +72,7 @@ BEGIN
   ASSERT (ml.mesma_pessoa_sugerir(kn, '{"nome": "Paula Inventada Teixeira"}'))->>'motivo' = 'ja_aberta', 'o aviso saiu duas vezes';
 
   -- 4. Só o Jean decide.
-  ASSERT (ml.mesma_pessoa_responder(h[2], s, 'e_a_mesma'))->>'motivo' = 'so_o_jean', 'o próprio número juntou';
+  ASSERT (ml.mesma_pessoa_responder(h[2], s, 'e_a_mesma'))->>'motivo' IN ('so_o_jean', 'jean_e_contato'), 'o próprio número juntou';
   ASSERT (ml.mesma_pessoa_responder(NULL, s, 'e_a_mesma'))->>'motivo' = 'so_o_jean', 'sem número juntou';
   ASSERT (SELECT estado FROM ml.mesma_pessoa_sugestoes WHERE id = s) = 'aberta', 'a sugestão mudou sem o Jean';
   -- "Não é": fecha, e o par não volta.
@@ -135,7 +138,7 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kd, h[5], 'saida', 'Resposta inventada depois.', 'na_fila') RETURNING id INTO m3;
   m4 := (SELECT id FROM ml.mensagens WHERE contato_id = kd AND texto = 'Uma mensagem inventada na fila.');
   -- 10. Desfazer: só o Jean; cada lado de volta; a lista e o "não tenho interesse" ficam.
-  ASSERT (ml.mesma_pessoa_desfazer(h[5], j))->>'motivo' = 'so_o_jean', 'outro número desfez';
+  ASSERT (ml.mesma_pessoa_desfazer(h[5], j))->>'motivo' IN ('so_o_jean', 'jean_e_contato'), 'outro número desfez';
   r := ml.mesma_pessoa_desfazer(hj, j);
   ASSERT (r->>'ok')::boolean, 'desfazer: ' || r::text;
   ASSERT (SELECT numero_hmac = h[4] AND numero = tel[4] FROM ml.contatos WHERE id = kd), 'o contato não voltou ao número antigo';
@@ -156,7 +159,7 @@ BEGIN
   pe := (SELECT pessoa_id FROM ml.contatos WHERE id = ke);
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
   VALUES (prx, 'pessoa', 'Elisa', tel[7], h[7], 'site', 'teste', 'teste') RETURNING id INTO ke2;
-  ASSERT (ml.mesma_pessoa_jean_conta(h[7], 'rxsync', '9007', '{"nome": "Elisa Inventada Moura"}'))->>'motivo' = 'so_o_jean', 'outro número contou';
+  ASSERT (ml.mesma_pessoa_jean_conta(h[7], 'rxsync', '9007', '{"nome": "Elisa Inventada Moura"}'))->>'motivo' IN ('so_o_jean', 'jean_e_contato'), 'outro número contou';
   r := ml.mesma_pessoa_jean_conta(hj, 'rxsync', '9007', '{"nome": "Elisa Inventada Moura"}');
   ASSERT (r->>'ok')::boolean, 'o Jean conta: ' || r::text;
   j := (r->>'juncao')::bigint;

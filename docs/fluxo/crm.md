@@ -357,8 +357,9 @@ O item 68 da lista central: a Maria reconhecer a mesma pessoa quando ela aparece
 este fluxo e as seis questões dele, respondidas como a sugestão, em 16/12/2026, às 13h35 (DEC-446).** A base no banco
 saiu (`sql/209`, DEC-448, trava 133), atrás do touch point `geral.mesma_pessoa`, desligado e não construído. Os workflows 21 (a sugestão),
 30 (o aviso `mesma_pessoa`) e 02 (o relógio) saíram (DEC-450, DEC-451: só o número sem conversa anterior na marca,
-nenhum outro contato com ele e a pessoa escreveu primeiro; o aviso sem sugestão uma vez por número por dia); o 17 com a ordem no catálogo, a ficha do site pelo 93
-e o SQL que marca o touch point construído vêm no PR seguinte. Até ele ligar, nada muda: o número novo é uma pessoa nova (trava 48), e a junção
+nenhum outro contato com ele e a pessoa escreveu primeiro; o aviso sem sugestão uma vez por número por dia). O 17 (as
+frases do Jean, com as três ordens no catálogo), a ficha do site pelo 93 e o touch point construído saíram (DEC-452,
+`sql/212` e `sql/213`). Até o Jean ligar, nada muda: o número novo é uma pessoa nova (trava 48), e a junção
 automática de hoje é só a do site, pelo mesmo e-mail com o mesmo nome (DEC-356, seção 3 do [`negocios.md`](negocios.md)).
 
 ### 11.1 Como os CRMs conhecidos fazem

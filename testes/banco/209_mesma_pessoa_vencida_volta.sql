@@ -6,7 +6,8 @@ DECLARE
   r jsonb; prx bigint; ka bigint; kn bigint; v jsonb;
   hj text := encode(sha256(convert_to('jean209v', 'UTF8')), 'hex');
 BEGIN
-  UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, dono_hmac = hj WHERE id;
+  -- O dono_hmac é o número dela (sql/108), nunca o do Jean (DEC-452): o Jean é o hj que o 17 manda.
+  UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, dono_hmac = encode(sha256(convert_to('maria-numero', 'UTF8')), 'hex') WHERE id;
   prx := ml.missao_permanente('rxsync');
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
   VALUES (prx, 'pessoa', 'Lia Inventada Moraes', '5548988209201', encode(sha256(convert_to('mesma209v-1', 'UTF8')), 'hex'), 'site', 'teste', 'teste') RETURNING id INTO ka;

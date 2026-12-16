@@ -49,7 +49,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.api_trabalhar_eventos() AS r;",
+        "query": "-- Os eventos guardados, e depois a ficha do site que virou contato novo com o mesmo e-mail (ou o mesmo nome com a mesma\n-- empresa) de uma pessoa da marca, que vira só a sugestão ao Jean, sem juntar sozinha (DEC-446, DEC-452, trava 133;\n-- desligado o geral.mesma_pessoa, a lista vem vazia). O OFFSET 0 faz os eventos rodarem antes.\nSELECT t.r, ml.mesma_pessoa_do_site() AS mp FROM (SELECT ml.api_trabalhar_eventos() AS r OFFSET 0) t;",
         "options": {}
       },
       "credentials": {
@@ -69,7 +69,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Os avisos que a ml.api_trabalhar_eventos devolveu (DEC-267): por ora, só o pedido de orçamento da AVX. Um item\n// por aviso, com o evento de uma lista fixa e o detalhe que veio do banco; nada, se não houver.\nconst r = $input.first().json.r || {};\nconst lista = Array.isArray(r.avisos) ? r.avisos : [];\nreturn lista.filter(a => a && a.evento === 'orcamento_pedido')\n  .map(a => ({ json: { evento: a.evento, detalhe: String(a.detalhe || '').slice(0, 300) } }));\n"
+        "jsCode": "// Os avisos que a ml.api_trabalhar_eventos devolveu (DEC-267): o pedido de orçamento da AVX. E os da ficha do site que\n// é a mesma pessoa com outro número (a ml.mesma_pessoa_do_site, DEC-452): o detalhe é o JSON do aviso, só com os finais\n// dos números, que o 30 lê. Um item por aviso, com o evento de uma lista fixa; nada, se não houver.\nconst j = $input.first().json || {};\nconst r = j.r || {};\nconst lista = Array.isArray(r.avisos) ? r.avisos : [];\nconst mp = Array.isArray((j.mp || {}).avisos) ? j.mp.avisos : [];\nreturn [\n  ...lista.filter(a => a && a.evento === 'orcamento_pedido')\n    .map(a => ({ json: { evento: a.evento, detalhe: String(a.detalhe || '').slice(0, 300) } })),\n  ...mp.filter(a => a && a.evento === 'mesma_pessoa' && a.detalhe && typeof a.detalhe === 'object')\n    .map(a => ({ json: { evento: 'mesma_pessoa', detalhe: JSON.stringify(a.detalhe).slice(0, 3000) } })),\n];\n"
       }
     },
     {
