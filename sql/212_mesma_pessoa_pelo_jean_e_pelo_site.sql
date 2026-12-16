@@ -9,7 +9,7 @@
 -- - ml.mesma_pessoa_jean_conta_frase: o "o número que termina em NNNN é o fulano"; acha a marca pelo final (ou a dita)
 --   e só junta quando toda leitura da frase (o nome inteiro, ou o nome e a empresa) acha a mesma pessoa, uma só;
 -- - ml.mesma_pessoa_site_vistos e ml.mesma_pessoa_do_site: a ficha do site que virou contato novo com o mesmo e-mail,
---   ou o mesmo nome com a mesma empresa, de uma pessoa da marca vira só a sugestão ao Jean (Q-168), uma vez por contato.
+--   ou o mesmo nome com a mesma empresa, de uma pessoa da marca vira só a sugestão ao Jean (DEC-446), uma vez por contato.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 
 SET LOCAL lock_timeout = '5s';
@@ -84,7 +84,7 @@ $fn$;
 COMMENT ON FUNCTION ml.mesma_pessoa_jean_conta_frase(text, text, text, text) IS 'Workflow 17: o "o número que termina em NNNN é o fulano" do Jean; acha a marca pelo final (ou a que ele disse) e lê o nome e a empresa da frase de todos os jeitos; só junta (pela ml.mesma_pessoa_jean_conta) quando toda leitura que acha alguém acha a mesma pessoa; senão devolve o que faltou (DEC-452, trava 133).';
 REVOKE ALL ON FUNCTION ml.mesma_pessoa_jean_conta_frase(text, text, text, text) FROM PUBLIC;
 
--- ---------- 3. A ficha do site: só a sugestão ao Jean (Q-168) ----------
+-- ---------- 3. A ficha do site: só a sugestão ao Jean (DEC-446) ----------
 CREATE TABLE IF NOT EXISTS ml.mesma_pessoa_site_vistos (
   contato_id bigint      PRIMARY KEY REFERENCES ml.contatos ON DELETE CASCADE,
   visto_em   timestamptz NOT NULL DEFAULT now()
@@ -119,7 +119,7 @@ BEGIN
     v_campos := jsonb_strip_nulls(jsonb_build_object(
       'nome', CASE WHEN ml.nome_e_rotulo(k.nome) THEN NULL ELSE k.nome END,
       'empresa', k.empresa_site, 'email', k.email, 'origem', 'site'));
-    -- Q-168: o mesmo e-mail (com outro nome), ou o mesmo nome com a mesma empresa; uma pessoa só.
+    -- DEC-446: o mesmo e-mail (com outro nome), ou o mesmo nome com a mesma empresa; uma pessoa só.
     v_achadas := ARRAY(SELECT array_to_string(f.bate, ',') FROM ml.mesma_pessoa_procurar(k.marca, k.numero_hmac, v_campos) f);
     CONTINUE WHEN cardinality(v_achadas) <> 1;
     v_bate := string_to_array(v_achadas[1], ',');
@@ -132,5 +132,5 @@ BEGIN
   RETURN jsonb_build_object('avisos', v_avisos);
 END
 $fn$;
-COMMENT ON FUNCTION ml.mesma_pessoa_do_site() IS 'Workflow 93, depois de trabalhar os eventos: a ficha do site que virou contato novo (a DEC-356 não juntou) com o mesmo e-mail de uma pessoa da marca, ou com o mesmo nome e a mesma empresa, vira só a sugestão ao Jean, sem juntar sozinha (Q-168, DEC-452, trava 133); cada contato uma vez; desligado, nada.';
+COMMENT ON FUNCTION ml.mesma_pessoa_do_site() IS 'Workflow 93, depois de trabalhar os eventos: a ficha do site que virou contato novo (a DEC-356 não juntou) com o mesmo e-mail de uma pessoa da marca, ou com o mesmo nome e a mesma empresa, vira só a sugestão ao Jean, sem juntar sozinha (DEC-446, DEC-452, trava 133); cada contato uma vez; desligado, nada.';
 REVOKE ALL ON FUNCTION ml.mesma_pessoa_do_site() FROM PUBLIC;

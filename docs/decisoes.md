@@ -25,7 +25,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **O "o número que termina em NNNN é o fulano":** a marca é a única em que o final aparece (ou a que o Jean disse); o
   nome e a empresa saem da frase de todos os jeitos (o nome inteiro, ou o nome antes de um "da", "do", "de" e a
   empresa depois), e ela só junta quando toda leitura que acha alguém acha a mesma pessoa, uma só; senão, pergunta.
-- **A ficha do site pelo 93 (Q-168):** depois de trabalhar os eventos, a ficha que virou contato novo (a DEC-356 não
+- **A ficha do site pelo 93 (DEC-446):** depois de trabalhar os eventos, a ficha que virou contato novo (a DEC-356 não
   juntou) com o mesmo e-mail de uma pessoa da marca, ou com o mesmo nome e a mesma empresa, vira só a sugestão ao
   Jean, pelo aviso do 30; nunca junta sozinha. Cada contato é olhado uma vez; nenhuma ou mais de uma pessoa achada
   não avisa nada (o contato novo segue calado, como antes).
