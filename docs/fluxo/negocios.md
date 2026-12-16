@@ -1448,7 +1448,7 @@ flowchart TD
   Suspensa, Congelada, Teste encerrado) e o WhatsApp falso ou ausente seguem como hoje. Nada da resposta vai à IA, à
   conversa nem ao Jean, e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre.
 - **O Jean vê só a contagem** (DEC-441): o resumo do dia diz, na linha da RXSync, quantos casos das clínicas
-  pararam hoje sem mensagem porque a RXSync disse que já estavam resolvidos; nada de aviso a cada vez, nem o código nem
+  pararam hoje sem mensagem porque a RXSync disse que não precisavam mais; nada de aviso a cada vez, nem o código nem
   o nome da clínica.
 - **O erro não vira suposição:** sem a resposta certa, o caso segue como o aviso disse, como antes desta porta.
 - **Construído e desligado** (trava 87, DEC-440): o `rxsync.estado` nasceu não construído (`sql/203`) e passou a

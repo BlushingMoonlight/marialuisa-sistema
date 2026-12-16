@@ -23,7 +23,7 @@ sai hoje. **Completa a DEC-439.**
   nulo e o campo ausente seguem como hoje. O caso espera a pergunta como os outros dois, no máximo 15 minutos.
 - **Q-163, o Jean:** só a contagem, no resumo do dia: a `ml.resumo_do_dia` leva por marca o `parados_pelo_estado` (os
   casos que pararam hoje pela resposta da RXSync), e o workflow 30 escreve na linha da RXSync quantos casos das
-  clínicas pararam sem mensagem porque a RXSync disse que já estavam resolvidos. Nada de aviso a cada vez, nem o código
+  clínicas pararam sem mensagem porque a RXSync disse que não precisavam mais. Nada de aviso a cada vez, nem o código
   nem o nome da clínica.
 - **Teste:** `testes/banco/205_estado_da_rxsync_respostas.sql` (cada etapa, o WhatsApp true, false, texto e ausente, os
   casos que não perguntam e a contagem) e o caso "estado da RXSync: o WhatsApp que já voltou não recebe a mensagem da
