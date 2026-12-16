@@ -15,7 +15,7 @@
 // Uso: node scripts/saida_negocio.mjs --gravar   (grava ou apaga o n8n/94; o que já bate fica como está, e o "id" da
 //                                                  cópia é mantido)
 //      node scripts/saida_negocio.mjs --conferir (o n8n/94 bate com a lista; roda na Action "Conferir n8n e SQL")
-import fs from 'node:fs'; import { aplicar as aplicarSinal } from './sinal_caminho.mjs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url';
+import fs from 'node:fs'; import { aplicar as aplicarSinal } from './sinal_caminho.mjs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url'; import { canonico } from './conteudo_json.mjs';
 
 export const NOME = '94 - API - Avisar a saída';
 export const ARQUIVO = `n8n/${NOME}.json`;
@@ -147,15 +147,13 @@ export function montar(destinos) {
 }
 
 export const texto = w => JSON.stringify(w, null, 2) + '\n';
-// O conteúdo que importa, normalizado: as chaves em ordem, os nós pelo nome e sem o "id" do workflow (o n8n dá o id
+// O conteúdo que importa, normalizado (a canonico do conteudo_json.mjs, DEC-438): as chaves em ordem, os nós pelo nome e sem o "id" do workflow (o n8n dá o id
 // e a cópia diária o grava; ele não muda o que o 94 faz).
-const ordenar = v => Array.isArray(v) ? v.map(ordenar)
-  : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, ordenar(v[k])])) : v;
 export function normal(w) {
   if (!w || typeof w !== 'object') return JSON.stringify(w);
   const { id, ...resto } = w;
   if (Array.isArray(resto.nodes)) resto.nodes = [...resto.nodes].sort((a, b) => String(a && a.name).localeCompare(String(b && b.name)));
-  return JSON.stringify(ordenar(resto));
+  return JSON.stringify(canonico(resto));
 }
 // O texto do arquivo bate com o workflow montado? (JSON inválido não bate.)
 export function bate(textoDoArquivo, w) {

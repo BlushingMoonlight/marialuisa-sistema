@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (410)
+## Decisões (411)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-438 | As padronizações do lado da Maria: a credencial no serviço dela e a comparação por conteúdo | — |
 | DEC-437 | Na prospecção, a missão encerrada só responde, para tudo: também o retorno da proposta | sql/202; trava 52, 111; workflow 30, 61 |
 | DEC-435 | Os avisos que diziam só "um contato" contam quem é | sql/201; trava 111; workflow 20, 21, 30, 61 |
 | DEC-434 | Na prospecção, a missão encerrada só responde: nenhum retorno depois do fim (a Q-160) | sql/201; trava 52 |

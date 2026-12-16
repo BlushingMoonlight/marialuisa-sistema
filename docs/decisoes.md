@@ -4,8 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-438**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-439**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-438 — As padronizações do lado da Maria: a credencial no serviço dela e a comparação por conteúdo
+
+16/12/2026. As padronizações da segunda etapa (a seção 7 do `orquestrador/brainstorm.md` do saas-standards), passadas
+pelo orquestrador, comparando com a RXSync (só lendo o rxsync-sistema). **Completa a DEC-079.** Sem SQL e sem mudança
+de comportamento da Maria: só a conferência dos workflows e a cópia diária.
+
+- **A credencial no serviço dela.** Já era sempre pelo nome e pelo id (DEC-079). Agora o `scripts/credenciais.json`
+  traz também, como o da RXSync, o serviço, os tipos de nó (`nos`) e os endereços (`hosts`) de cada uma, e o
+  `conferir_n8n.mjs` acusa a credencial usada noutro tipo de nó ou, num nó HTTP, noutro endereço (o endereço por
+  expressão também, porque nenhuma credencial dela tem endereço variável). A lista também é conferida: nome, tipo, id
+  válido, serviço, nós e endereços, sem nome nem id repetido.
+- **A comparação por conteúdo, num módulo comum.** O `scripts/conteudo_json.mjs` é o mesmo da RXSync: a ordem das
+  chaves e o espaço não contam, a ordem dos itens conta. A cópia diária (`backup_n8n.mjs`) só grava o arquivo quando o
+  conteúdo muda, e o `conjuntos_regras.mjs` e o `saida_negocio.mjs` comparam por ele; o `conferir_n8n.mjs` confere o
+  próprio módulo.
+- **Os alarmes já eram iguais** (DEC-300, DEC-301, DEC-414; trava 83): a falha do sistema vai só por e-mail, e o
+  WhatsApp do Jean leva só o que vem de pessoa e o trabalho do negócio. Ficam duas diferenças, para o Jean decidir
+  (nas Pendências do PR): o resultado da troca de modelo vai também ao WhatsApp (DEC-341), e a Maria não tem uma tela de
+  Falhas (não tem Central; o painel de TV só mostra os totais, trava 70).
+- **Teste:** o `conferir_n8n.mjs` e os `testes/n8n/saida_negocio.mjs`, `copia.mjs` e `comparacao.mjs`.
 
 ## DEC-437 — Na prospecção, a missão encerrada só responde, para tudo: também o retorno da proposta
 

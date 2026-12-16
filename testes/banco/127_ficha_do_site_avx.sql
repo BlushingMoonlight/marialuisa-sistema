@@ -70,6 +70,11 @@ BEGIN
   ASSERT ret IS NOT NULL, 'a vez da ficha não abriu';
   ASSERT (SELECT (detalhe->>'pedido')::boolean FROM ml.retomadas WHERE id = ret), 'a vez sem a marca do pedido';
   ASSERT ml.vezes_do_caso('avx', 'formulario.enviado') = 1, 'mais de uma vez';
+  -- No CRM dela, sozinho (DEC-350, trava 109): a pessoa da ficha da AVX vira lead quente, com o número no contato.
+  ASSERT (SELECT numero IS NOT NULL AND pessoa_id IS NOT NULL FROM ml.contatos WHERE id = k), 'a ficha da AVX sem o número ou fora do CRM';
+  ASSERT (SELECT r2.etapa = 'lead' AND ml.temperatura(r2.etapa, r2.ultima_resposta_em) = 'quente'
+          FROM ml.relacoes r2 JOIN ml.contatos c2 ON c2.pessoa_id = r2.pessoa_id WHERE c2.id = k LIMIT 1),
+    'a ficha da AVX não está quente no CRM';
   -- Os dois horários de reunião vêm com a ficha.
   ASSERT jsonb_array_length(ml.horarios_para_oferecer(k)) = 2, 'os horários da ficha: ' || ml.horarios_para_oferecer(k)::text;
 
