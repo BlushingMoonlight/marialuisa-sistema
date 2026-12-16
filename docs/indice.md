@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (414)
+## Decisões (415)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-442 | Dentistas e psicólogas com a abertura testada deles, e o `nicho_sem_abertura` no manual | sql/206; trava 126 |
 | DEC-441 | As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo | sql/205; trava 132; workflow 30 |
 | DEC-440 | A credencial de leitura no workflow 97, o 97 ligado e o `rxsync.estado` construído (desligado) | sql/204; trava 132; workflow 97 |
 | DEC-439 | A Maria pergunta à RXSync o estado da clínica antes do teste acabando e da cobrança (desligado) | sql/203; trava 132; workflow 97 |

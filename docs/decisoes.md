@@ -4,8 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-442**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-443**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-442 — Dentistas e psicólogas com a abertura testada deles, e o `nicho_sem_abertura` no manual
+
+16/12/2026. O "bora trabalhar" do Jean (só RXSync; dentistas e psicólogas; Blumenau e Joinville; verba de R$ 150 e teto
+de R$ 25 por dia) foi recusado duas vezes com `nicho_sem_abertura`. `sql/206`; trava 126; seções 4.1 e 5.2 do
+detalhe do Projeto; [`fluxo/empresa.md`](fluxo/empresa.md). **Completa a DEC-418.**
+
+- **A causa:** os roteiros que o Jean aprovou e que saíram nas prospecções de 14/12/2026 têm outro nome de nicho
+  ("clínicas odontológicas", a dos dentistas, e "profissionais de saúde que atendem sozinhos", a das psicólogas), e a
+  cerca procura o nicho pela chave, na lista dos nichos (`ml.testes_li`) ou num roteiro de mesma chave. "dentistas" e
+  "psicologas" não estavam em nenhum dos dois.
+- **A correção:** o `sql/206` põe os dois na lista dos nichos, cada um apontando para o roteiro dele
+  (`ml.testes_li.roteiro_nicho`, do `sql/194`), com o termo da busca ("dentistas", "psicólogas"). A abertura é a da
+  mesma linha da `ml.roteiros` que as missões usaram: nenhum texto é escrito nem copiado, nenhuma palavra muda, e um
+  nicho nunca pega a abertura do outro (trava 126).
+- **A recusa da cerca inteira não é defeito:** é o desenho da DEC-418 em `fluxo/empresa.md` (o nicho desconhecido
+  recusa; o conhecido sem abertura testada entra e volta em `nichos_sem_abertura`). O manual é que dizia só a segunda
+  parte e dava "dentistas" e "psicólogas" como nomes de roteiro: a seção 4.1 passa a dizer as duas, com o teto do dia,
+  e a 5.2 ganha o `nicho_sem_abertura` e o `verba_fora_do_teto` e `teto_dia_fora`.
+- **O teto do dia não muda:** hoje, a `ml.verba` aceita até R$ 40 por dia e R$ 600 por mês (DEC-343); R$ 25 com a verba
+  de R$ 150 cabe.
+- **Teste:** `testes/banco/206_aberturas_dentistas_psicologas.sql`.
 
 ## DEC-441 — As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo
 

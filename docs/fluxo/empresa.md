@@ -121,7 +121,9 @@ aberturas da AVX saíram dela.
 Como mudou (DEC-418): a cerca não pede mais o teste de legítimo interesse do nicho nem as aberturas. O nicho de uma
 frente é o da lista dos nichos (a `ml.testes_li`, com o teste opcional) ou, novo, o de um roteiro da RXSync que o Jean
 aprovou (`ml.roteiros`, pela chave do nicho: "Psicólogas" vira `psicologas`); sem nenhum dos dois, a cerca recusa
-(`nicho_sem_abertura`). O nicho novo entra na lista ligado ao roteiro dele. A resposta do "ligar" traz os nichos da
+(`nicho_sem_abertura`), e a cerca inteira não liga. O nicho novo entra na lista ligado ao roteiro dele. O nicho da lista pode
+apontar para um roteiro de outro nome (`roteiro_nicho`): "dentistas" usa o roteiro "clínicas odontológicas" e
+"psicólogas", o "profissionais de saúde que atendem sozinhos", os das prospecções de 14/12/2026 (DEC-442, `sql/206`). A resposta do "ligar" traz os nichos da
 cerca ainda sem abertura testada, para o Projeto mostrar ao Jean: esses não recebem abordagem até a abertura sair numa
 prospecção. Continuam como estavam: o opt-out na hora e para sempre, o registro da origem de cada contato, o teto de
 gasto e as outras travas.
