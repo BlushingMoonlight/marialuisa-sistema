@@ -205,7 +205,9 @@ AS $fn$
     'marca', s.marca,
     'primeiro_nome', split_part(btrim(p.nome), ' ', 1),
     'empresa', e.nome,
-    'etapa', (SELECT r.etapa FROM ml.relacoes r WHERE r.pessoa_id = p.id ORDER BY r.atualizada_em DESC LIMIT 1),
+    -- A etapa só da marca da sugestão (trava 73).
+    'etapa', (SELECT r.etapa FROM ml.relacoes r JOIN ml.contatos x ON x.id = r.contato_id
+              WHERE r.pessoa_id = p.id AND x.marca = s.marca ORDER BY r.atualizada_em DESC LIMIT 1),
     'ultima_conversa', to_char(p.ultima_conversa_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY'),
     'final_novo', s.final_novo,
     'final_antigo', s.final_antigo,
@@ -216,8 +218,41 @@ AS $fn$
   FROM ml.mesma_pessoa_sugestoes s JOIN ml.pessoas p ON p.id = s.pessoa_id LEFT JOIN ml.empresas e ON e.id = p.empresa_id
   WHERE s.id = p_sugestao;
 $fn$;
-COMMENT ON FUNCTION ml.mesma_pessoa_aviso(bigint) IS 'O aviso ao Jean da sugestão (seção 11.3): a marca, o primeiro nome, a empresa, a etapa, a última conversa, só os finais dos números, o que bate e o que não bate. Só para o Jean (trava 76), nunca para a conversa (trava 133).';
+COMMENT ON FUNCTION ml.mesma_pessoa_aviso(bigint) IS 'O aviso ao Jean da sugestão (seção 11.3): a marca, o primeiro nome, a empresa, a etapa da marca, a última conversa, só os finais dos números, o que bate e o que não bate. Só para o Jean (trava 76), nunca para a conversa (trava 133).';
 REVOKE ALL ON FUNCTION ml.mesma_pessoa_aviso(bigint) FROM PUBLIC;
+
+-- A junção só separa com segurança quando cada número tem um contato só, na marca da junção: a ml.pessoas vale para
+-- todas as marcas, e juntar a pessoa que tem conversa em outra marca (ou outra conversa com o mesmo número) mexeria no
+-- que não é da junção (trava 73). Nesse caso, nada se junta, e o Jean fica sabendo pelo motivo.
+CREATE OR REPLACE FUNCTION ml.mesma_pessoa_separavel(p_contato_principal bigint, p_contato_novo bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  WITH cp AS (SELECT * FROM ml.contatos WHERE id = p_contato_principal), cn AS (SELECT * FROM ml.contatos WHERE id = p_contato_novo)
+  SELECT NOT EXISTS (
+    SELECT 1 FROM ml.contatos x, cp, cn
+    WHERE x.id NOT IN (cp.id, cn.id)
+      AND (x.numero_hmac IN (cp.numero_hmac, cn.numero_hmac)
+           OR (cp.pessoa_id IS NOT NULL AND x.pessoa_id = cp.pessoa_id)
+           OR (cn.pessoa_id IS NOT NULL AND x.pessoa_id = cn.pessoa_id)))
+  AND (SELECT marca FROM cp) = (SELECT marca FROM cn);
+$fn$;
+COMMENT ON FUNCTION ml.mesma_pessoa_separavel(bigint, bigint) IS 'Verdadeiro só quando os dois números têm um contato cada, na mesma marca, e as duas pessoas do CRM não têm outro contato: a junção nunca mexe em outra marca nem em outra conversa (trava 73, trava 133).';
+REVOKE ALL ON FUNCTION ml.mesma_pessoa_separavel(bigint, bigint) FROM PUBLIC;
+
+-- O contato principal da pessoa achada na marca.
+CREATE OR REPLACE FUNCTION ml.mesma_pessoa_principal(p_marca text, p_pessoa bigint)
+RETURNS bigint
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT x.id FROM ml.contatos x
+  WHERE x.pessoa_id = p_pessoa AND x.marca = p_marca AND x.esquecido_em IS NULL AND x.apagado_em IS NULL AND x.estado <> 'saiu'
+  ORDER BY x.ativo DESC, x.id DESC LIMIT 1;
+$fn$;
+COMMENT ON FUNCTION ml.mesma_pessoa_principal(text, bigint) IS 'O contato da pessoa achada na marca da junção (DEC-448).';
+REVOKE ALL ON FUNCTION ml.mesma_pessoa_principal(text, bigint) FROM PUBLIC;
 
 -- ---------- 7. A sugestão ----------
 -- p_contato: o contato do número sem contato (a pessoa nova); p_campos: o que ela disse ser ({nome, empresa, email,
@@ -229,8 +264,8 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
-  k ml.contatos; v_ids bigint[]; v_bate text[]; v_pessoa bigint; v_origem text := 'disse_ser'; s ml.mesma_pessoa_sugestoes;
-  v_final text; v_antigo text; v_achadas integer;
+  k ml.contatos; v_achadas jsonb; v_bate text[]; v_pessoa bigint; v_origem text := 'disse_ser'; s ml.mesma_pessoa_sugestoes;
+  v_final text; v_antigo text;
 BEGIN
   IF NOT ml.touch_point_ligado('geral.mesma_pessoa') THEN RETURN jsonb_build_object('ok', false, 'motivo', 'desligado'); END IF;
   PERFORM ml.mesma_pessoa_vencer();
@@ -240,12 +275,12 @@ BEGIN
   END IF;
   -- Quem saiu, está na lista ou foi esquecido: como hoje, nenhuma procura (travas 1 e 28).
   IF ml.mesma_pessoa_fora(k.numero_hmac, k.marca) THEN RETURN jsonb_build_object('ok', false, 'motivo', 'fora'); END IF;
+  v_final := right(regexp_replace(COALESCE(k.numero, ''), '\D', '', 'g'), 4);
   -- Alguém de outro número diz ser o Jean: nunca. Vai ao Jean como aviso, e ela segue tratando como terceiro.
   IF COALESCE((p_campos->>'diz_ser_jean')::boolean, false) THEN
     RETURN jsonb_build_object('ok', true, 'sugestao', false, 'motivo', 'diz_ser_jean',
-      'aviso_jean', jsonb_build_object('marca', k.marca, 'final_novo', right(regexp_replace(COALESCE(k.numero, ''), '\D', '', 'g'), 4), 'diz_ser_jean', true));
+      'aviso_jean', jsonb_build_object('marca', k.marca, 'final_novo', v_final, 'diz_ser_jean', true));
   END IF;
-  v_final := right(regexp_replace(COALESCE(k.numero, ''), '\D', '', 'g'), 4);
   IF v_final !~ '^[0-9]{4}$' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_numero'); END IF;
   -- O número antigo de uma junção da marca que volta a escrever: a sugestão com a mesma pessoa (11.4).
   SELECT j.pessoa_id INTO v_pessoa FROM ml.mesma_pessoa_juncoes j
@@ -254,15 +289,16 @@ BEGIN
   IF v_pessoa IS NOT NULL THEN
     v_origem := 'numero_antigo'; v_bate := ARRAY['numero_antigo'];
   ELSE
-    SELECT array_agg(f.pessoa_id), count(*) INTO v_ids, v_achadas
+    -- Uma procura só.
+    SELECT COALESCE(jsonb_agg(jsonb_build_object('pessoa_id', f.pessoa_id, 'bate', to_jsonb(f.bate))), '[]') INTO v_achadas
     FROM ml.mesma_pessoa_procurar(k.marca, k.numero_hmac, COALESCE(p_campos, '{}')) f;
-    SELECT f.bate INTO v_bate FROM ml.mesma_pessoa_procurar(k.marca, k.numero_hmac, COALESCE(p_campos, '{}')) f LIMIT 1;
-    IF COALESCE(v_achadas, 0) <> 1 THEN
+    IF jsonb_array_length(v_achadas) <> 1 THEN
       -- Nenhuma, mais de uma, ou só quem saiu: pessoa nova; o aviso diz que não achou uma só, sem dizer quem era.
       RETURN jsonb_build_object('ok', true, 'sugestao', false, 'motivo', 'nao_achou_uma_so',
         'aviso_jean', jsonb_build_object('marca', k.marca, 'final_novo', v_final, 'achou', 'nao_achou_uma_so'));
     END IF;
-    v_pessoa := v_ids[1];
+    v_pessoa := (v_achadas->0->>'pessoa_id')::bigint;
+    v_bate := ARRAY(SELECT jsonb_array_elements_text(v_achadas->0->'bate'));
     IF NULLIF(btrim(p_campos->>'assunto'), '') IS NOT NULL THEN v_bate := v_bate || 'assunto'::text; END IF;
     IF NULLIF(btrim(p_campos->>'origem'), '') = 'site' THEN v_origem := 'site'; END IF;
   END IF;
@@ -274,10 +310,17 @@ BEGIN
   IF EXISTS (SELECT 1 FROM ml.mesma_pessoa_sugestoes x WHERE x.numero_novo_hmac = k.numero_hmac AND x.pessoa_id = v_pessoa AND x.estado = 'aberta') THEN
     RETURN jsonb_build_object('ok', true, 'sugestao', false, 'motivo', 'ja_aberta');
   END IF;
-  SELECT right(regexp_replace(COALESCE(x.numero, ''), '\D', '', 'g'), 4) INTO v_antigo
-  FROM ml.contatos x WHERE x.pessoa_id = v_pessoa AND x.numero IS NOT NULL ORDER BY x.ativo DESC, x.id DESC LIMIT 1;
+  -- Conversa em outra marca ou outra conversa do mesmo número: não dá para juntar sem mexer nela; o Jean fica sabendo,
+  -- só com o final do número novo.
+  IF v_origem <> 'numero_antigo' AND NOT ml.mesma_pessoa_separavel(ml.mesma_pessoa_principal(k.marca, v_pessoa), k.id) THEN
+    RETURN jsonb_build_object('ok', true, 'sugestao', false, 'motivo', 'outra_conversa',
+      'aviso_jean', jsonb_build_object('marca', k.marca, 'final_novo', v_final, 'achou', 'outra_conversa'));
+  END IF;
   IF v_origem = 'numero_antigo' THEN
     v_antigo := (SELECT j.final_novo FROM ml.mesma_pessoa_juncoes j WHERE j.numero_antigo_hmac = k.numero_hmac AND j.pessoa_id = v_pessoa ORDER BY j.juntada_em DESC LIMIT 1);
+  ELSE
+    SELECT right(regexp_replace(COALESCE(x.numero, ''), '\D', '', 'g'), 4) INTO v_antigo
+    FROM ml.contatos x WHERE x.id = ml.mesma_pessoa_principal(k.marca, v_pessoa);
   END IF;
   IF COALESCE(v_antigo, '') !~ '^[0-9]{4}$' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_numero'); END IF;
   INSERT INTO ml.mesma_pessoa_sugestoes (marca, numero_novo_hmac, final_novo, pessoa_id, final_antigo, origem, bate, avisada_em)
@@ -291,7 +334,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'sugestao', true, 'aviso_jean', ml.mesma_pessoa_aviso(s.id));
 END
 $fn$;
-COMMENT ON FUNCTION ml.mesma_pessoa_sugerir(bigint, jsonb) IS 'Workflows 20 e 21: o número sem contato que diz ser alguém (ou o número antigo de uma junção) vira a sugestão ao Jean, com o geral.mesma_pessoa ligado; o aviso_jean vai só ao Jean, só com os finais; nada vai à conversa; o par recusado não volta; quem diz ser o Jean nunca ganha o papel dele (DEC-448, trava 133).';
+COMMENT ON FUNCTION ml.mesma_pessoa_sugerir(bigint, jsonb) IS 'Workflows 20 e 21: o número sem contato que diz ser alguém (ou o número antigo de uma junção) vira a sugestão ao Jean, com o geral.mesma_pessoa ligado; o aviso_jean vai só ao Jean, só com os finais; nada vai à conversa; o par recusado não volta; quem diz ser o Jean nunca ganha o papel dele; com conversa em outra marca, nada se sugere e o Jean fica sabendo (DEC-448, trava 133).';
 REVOKE ALL ON FUNCTION ml.mesma_pessoa_sugerir(bigint, jsonb) FROM PUBLIC;
 
 -- ---------- 8. A junção (interna: só pelas frases do Jean) ----------
@@ -301,14 +344,13 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
-  cn ml.contatos; cp ml.contatos; pp ml.pessoas; pn ml.pessoas; g jsonb; v_msgs bigint[]; v_campos jsonb; v_recados bigint[];
-  v_origem bigint; v_ativ bigint; v_final_novo text; v_final_antigo text; v_id bigint;
+  cn ml.contatos; cp ml.contatos; pp ml.pessoas; pn ml.pessoas; g jsonb; v_msgs bigint[]; v_fila bigint[]; v_campos jsonb;
+  v_recados bigint[]; v_ativs bigint[]; v_notas bigint[]; v_origem bigint; v_ativ bigint; v_final_novo text; v_final_antigo text; v_id bigint;
 BEGIN
+  IF NOT ml.touch_point_ligado('geral.mesma_pessoa') THEN RETURN jsonb_build_object('ok', false, 'motivo', 'desligado'); END IF;
   SELECT * INTO cn FROM ml.contatos WHERE id = p_contato_novo AND marca = p_marca FOR UPDATE;
   SELECT * INTO pp FROM ml.pessoas WHERE id = p_pessoa FOR UPDATE;
-  SELECT * INTO cp FROM ml.contatos x WHERE x.pessoa_id = p_pessoa AND x.marca = p_marca
-    AND x.esquecido_em IS NULL AND x.apagado_em IS NULL AND x.estado <> 'saiu'
-  ORDER BY x.ativo DESC, x.id DESC LIMIT 1 FOR UPDATE;
+  SELECT * INTO cp FROM ml.contatos WHERE id = ml.mesma_pessoa_principal(p_marca, p_pessoa) FOR UPDATE;
   IF cn.id IS NULL OR pp.id IS NULL OR cp.id IS NULL OR cn.id = cp.id OR cn.numero_hmac = cp.numero_hmac THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'sem_par');
   END IF;
@@ -318,35 +360,43 @@ BEGIN
   IF ml.mesma_pessoa_fora(cn.numero_hmac, p_marca) OR ml.mesma_pessoa_fora(cp.numero_hmac, p_marca) THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'fora');
   END IF;
+  -- Nunca mexe em outra marca nem em outra conversa (trava 73): sem separar com segurança, recusa, e o Jean fica sabendo.
+  IF NOT ml.mesma_pessoa_separavel(cp.id, cn.id) THEN RETURN jsonb_build_object('ok', false, 'motivo', 'outra_conversa'); END IF;
   v_final_novo := right(regexp_replace(COALESCE(cn.numero, ''), '\D', '', 'g'), 4);
   v_final_antigo := right(regexp_replace(COALESCE(cp.numero, ''), '\D', '', 'g'), 4);
   IF v_final_novo !~ '^[0-9]{4}$' OR v_final_antigo !~ '^[0-9]{4}$' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_numero'); END IF;
-  SELECT * INTO pn FROM ml.pessoas WHERE (numero_hmac = cn.numero_hmac OR id = cn.pessoa_id) AND id <> pp.id LIMIT 1;
+  SELECT * INTO pn FROM ml.pessoas WHERE id = cn.pessoa_id AND id <> pp.id;
   v_msgs := ARRAY(SELECT id FROM ml.mensagens WHERE contato_id = cn.id);
+  v_fila := ARRAY(SELECT id FROM ml.mensagens WHERE contato_id = cp.id AND direcao = 'saida' AND estado IN ('na_fila', 'sem_resposta_ia') AND numero_hmac = cp.numero_hmac);
   v_campos := (SELECT to_jsonb(c) FROM ml.campos_extraidos c WHERE c.contato_id = cn.id);
   v_recados := ARRAY(SELECT id FROM ml.recados WHERE contato_id = cn.id);
-  -- O que era de cada lado, para desfazer por 30 dias.
+  v_ativs := ARRAY(SELECT id FROM ml.atividades WHERE pessoa_id = pn.id);
+  v_notas := ARRAY(SELECT id FROM ml.notas_pessoa WHERE pessoa_id = pn.id);
+  -- Só o necessário para desfazer: o número de antes do contato principal (sem ele, ela não volta a falar com a pessoa
+  -- verdadeira), o contato e a pessoa da pessoa nova (o cadastro, as relações, sem a linha do tempo nem as notas, que
+  -- passam para a principal e voltam pelos ids) e os ids do que passou. Sai em 30 dias, no "pare" e no esquecer.
   g := jsonb_build_object(
     'cp', jsonb_build_object('numero', cp.numero, 'numero_hmac', cp.numero_hmac, 'lid_hmac', cp.lid_hmac),
     'pp_numero_hmac', pp.numero_hmac,
     'cn', to_jsonb(cn),
     'pn', CASE WHEN pn.id IS NULL THEN NULL ELSE jsonb_build_object(
             'pessoa', to_jsonb(pn),
-            'relacoes', COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM ml.relacoes r WHERE r.pessoa_id = pn.id), '[]'),
-            'atividades', COALESCE((SELECT jsonb_agg(to_jsonb(a)) FROM ml.atividades a WHERE a.pessoa_id = pn.id), '[]'),
-            'notas', COALESCE((SELECT jsonb_agg(to_jsonb(o)) FROM ml.notas_pessoa o WHERE o.pessoa_id = pn.id), '[]')) END,
-    'mensagens', to_jsonb(v_msgs), 'campos', v_campos, 'recados', to_jsonb(v_recados));
+            'relacoes', COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM ml.relacoes r WHERE r.pessoa_id = pn.id), '[]')) END,
+    'atividades', to_jsonb(v_ativs), 'notas', to_jsonb(v_notas),
+    'fila', to_jsonb(v_fila), 'campos', v_campos, 'recados', to_jsonb(v_recados));
   -- As mensagens da pessoa nova passam para o contato principal; a fila do principal sai só pelo número novo.
   UPDATE ml.mensagens SET contato_id = cp.id WHERE id = ANY (v_msgs);
   -- Os campos extraídos são um por contato: os da pessoa nova ficam só no guardado (o principal mantém os dele).
   DELETE FROM ml.campos_extraidos WHERE contato_id = cn.id;
   UPDATE ml.recados SET contato_id = cp.id WHERE id = ANY (v_recados);
+  -- A linha do tempo e as notas da pessoa nova seguem na principal (a linha do tempo dos dois aparece junta).
+  UPDATE ml.atividades SET pessoa_id = pp.id, relacao_id = NULL WHERE id = ANY (v_ativs);
+  UPDATE ml.notas_pessoa SET pessoa_id = pp.id WHERE id = ANY (v_notas);
   -- A pessoa nova deixa de existir (a do CRM e o contato).
   IF pn.id IS NOT NULL THEN DELETE FROM ml.pessoas WHERE id = pn.id; END IF;
   DELETE FROM ml.contatos WHERE id = cn.id;
   UPDATE ml.contatos SET numero = cn.numero, numero_hmac = cn.numero_hmac, lid_hmac = cn.lid_hmac WHERE id = cp.id;
-  UPDATE ml.mensagens SET numero_hmac = cn.numero_hmac
-  WHERE contato_id = cp.id AND direcao = 'saida' AND estado IN ('na_fila', 'sem_resposta_ia') AND numero_hmac = cp.numero_hmac;
+  UPDATE ml.mensagens SET numero_hmac = cn.numero_hmac WHERE id = ANY (v_fila);
   UPDATE ml.pessoas SET numero_hmac = cn.numero_hmac WHERE id = pp.id;
   -- O número novo entra como uma origem a mais (DEC-356); a pessoa guarda a origem e a base legal da primeira vez.
   INSERT INTO ml.origens_do_contato (contato_id, marca, evento, canal, consentimento, base_legal)
@@ -369,8 +419,9 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'juncao', v_id, 'final_novo', v_final_novo, 'final_antigo', v_final_antigo);
 END
 $fn$;
-COMMENT ON FUNCTION ml.mesma_pessoa_juntar(text, bigint, bigint) IS 'Interna (só pela ml.mesma_pessoa_responder e pela ml.mesma_pessoa_jean_conta): junta a pessoa nova na que já existe (seção 11.4), guarda o que era de cada lado por 30 dias e deixa o número antigo como segundo número, embaralhado (DEC-448, trava 133).';
+COMMENT ON FUNCTION ml.mesma_pessoa_juntar(text, bigint, bigint) IS 'Interna (só pela ml.mesma_pessoa_responder e pela ml.mesma_pessoa_jean_conta), com o geral.mesma_pessoa ligado: junta a pessoa nova na que já existe (seção 11.4), só quando cada número tem um contato só, na marca da junção (nunca mexe em outra marca); guarda o necessário para desfazer por 30 dias e deixa o número antigo como segundo número, embaralhado (DEC-448, trava 133).';
 REVOKE ALL ON FUNCTION ml.mesma_pessoa_juntar(text, bigint, bigint) FROM PUBLIC;
+
 
 -- Só o número do Jean decide (o "é a mesma", o "não é", o "o número que termina em NNNN é o fulano" e o desfazer).
 CREATE OR REPLACE FUNCTION ml.mesma_pessoa_e_o_jean(p_quem_hmac text)
@@ -442,13 +493,15 @@ COMMENT ON FUNCTION ml.mesma_pessoa_jean_conta(text, text, text, jsonb) IS 'Work
 REVOKE ALL ON FUNCTION ml.mesma_pessoa_jean_conta(text, text, text, jsonb) FROM PUBLIC;
 
 -- ---------- 9. Desfazer, dentro dos 30 dias ----------
--- Cada lado volta a ser o que era; nunca desfaz um bloqueio, a lista nem o "não tenho interesse" (trava 116).
+-- Cada lado volta a ser o que era; tudo o que passou pelo número novo desde a junção volta à pessoa do número novo, e a
+-- fila de saída dos dois lados fica segurada até o Jean (o "retomar" de sempre); nunca desfaz um bloqueio, a lista nem o
+-- "não tenho interesse" (trava 116).
 CREATE OR REPLACE FUNCTION ml.mesma_pessoa_desfazer(p_quem_hmac text, p_juncao bigint)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE j ml.mesma_pessoa_juncoes; g jsonb; cn ml.contatos; pn ml.pessoas;
+DECLARE j ml.mesma_pessoa_juncoes; g jsonb; cn ml.contatos; pn ml.pessoas; v_fila bigint[];
 BEGIN
   IF NOT ml.touch_point_ligado('geral.mesma_pessoa') THEN RETURN jsonb_build_object('ok', false, 'motivo', 'desligado'); END IF;
   IF NOT ml.mesma_pessoa_e_o_jean(p_quem_hmac) THEN RETURN jsonb_build_object('ok', false, 'motivo', 'so_o_jean'); END IF;
@@ -456,41 +509,50 @@ BEGIN
   SELECT * INTO j FROM ml.mesma_pessoa_juncoes WHERE id = p_juncao FOR UPDATE;
   IF j.id IS NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_juncao'); END IF;
   IF j.guardado IS NULL OR j.contato_id IS NULL OR j.pessoa_id IS NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_guardado'); END IF;
+  -- Desde a junção, o número novo pode ter conversa em outra marca: separar mexeria nela (trava 73).
+  IF EXISTS (SELECT 1 FROM ml.contatos x WHERE x.id <> j.contato_id
+             AND (x.numero_hmac IN (j.numero_antigo_hmac, j.numero_novo_hmac) OR x.pessoa_id = j.pessoa_id)) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'outra_conversa');
+  END IF;
   g := j.guardado;
   cn := jsonb_populate_record(NULL::ml.contatos, g->'cn');
+  v_fila := ARRAY(SELECT jsonb_array_elements_text(g->'fila')::bigint);
   -- O guardado sai junto com a junção (antes de tudo, para o número de antes voltar a ser do contato principal); os
   -- bloqueios, a lista e o "não tenho interesse" ficam como estão.
   DELETE FROM ml.mesma_pessoa_juncoes WHERE id = j.id;
-  -- O contato principal volta ao número de antes; a fila dele, também.
-  UPDATE ml.mensagens SET numero_hmac = g->'cp'->>'numero_hmac'
-  WHERE contato_id = j.contato_id AND direcao = 'saida' AND estado IN ('na_fila', 'sem_resposta_ia')
-    AND NOT id = ANY (ARRAY(SELECT jsonb_array_elements_text(g->'mensagens')::bigint));
+  -- O contato principal volta ao número de antes, com a fila que era dele.
   UPDATE ml.contatos SET numero = g->'cp'->>'numero', numero_hmac = g->'cp'->>'numero_hmac', lid_hmac = g->'cp'->>'lid_hmac'
   WHERE id = j.contato_id;
+  UPDATE ml.mensagens SET numero_hmac = g->'cp'->>'numero_hmac' WHERE contato_id = j.contato_id AND id = ANY (v_fila);
   UPDATE ml.pessoas SET numero_hmac = g->>'pp_numero_hmac' WHERE id = j.pessoa_id;
   -- A pessoa nova volta, com o que era dela.
-  IF g->'pn' IS NOT NULL AND jsonb_typeof(g->'pn') = 'object' THEN
+  IF jsonb_typeof(g->'pn') = 'object' THEN
     pn := jsonb_populate_record(NULL::ml.pessoas, g->'pn'->'pessoa');
     INSERT INTO ml.pessoas OVERRIDING SYSTEM VALUE SELECT pn.*;
   END IF;
   INSERT INTO ml.contatos OVERRIDING SYSTEM VALUE SELECT cn.*;
-  IF g->'pn' IS NOT NULL AND jsonb_typeof(g->'pn') = 'object' THEN
+  IF jsonb_typeof(g->'pn') = 'object' THEN
     INSERT INTO ml.relacoes OVERRIDING SYSTEM VALUE SELECT (jsonb_populate_record(NULL::ml.relacoes, r)).* FROM jsonb_array_elements(g->'pn'->'relacoes') r;
-    INSERT INTO ml.atividades OVERRIDING SYSTEM VALUE SELECT (jsonb_populate_record(NULL::ml.atividades, a)).* FROM jsonb_array_elements(g->'pn'->'atividades') a;
-    INSERT INTO ml.notas_pessoa OVERRIDING SYSTEM VALUE SELECT (jsonb_populate_record(NULL::ml.notas_pessoa, o)).* FROM jsonb_array_elements(g->'pn'->'notas') o;
+    UPDATE ml.atividades SET pessoa_id = pn.id WHERE id = ANY (ARRAY(SELECT jsonb_array_elements_text(g->'atividades')::bigint));
+    UPDATE ml.notas_pessoa SET pessoa_id = pn.id WHERE id = ANY (ARRAY(SELECT jsonb_array_elements_text(g->'notas')::bigint));
   END IF;
-  UPDATE ml.mensagens SET contato_id = cn.id WHERE id = ANY (ARRAY(SELECT jsonb_array_elements_text(g->'mensagens')::bigint));
+  -- Tudo o que está no número novo (o de antes da junção e o de depois, recebido ou na fila) volta ao contato dele: a
+  -- conversa do número novo nunca vai para a pessoa verdadeira.
+  UPDATE ml.mensagens SET contato_id = cn.id WHERE contato_id = j.contato_id AND numero_hmac = j.numero_novo_hmac;
   IF jsonb_typeof(g->'campos') = 'object' THEN
     INSERT INTO ml.campos_extraidos SELECT (jsonb_populate_record(NULL::ml.campos_extraidos, g->'campos')).*;
   END IF;
   UPDATE ml.recados SET contato_id = cn.id WHERE id = ANY (ARRAY(SELECT jsonb_array_elements_text(g->'recados')::bigint));
   DELETE FROM ml.origens_do_contato WHERE id = (g->>'origem_id')::bigint;
   DELETE FROM ml.atividades WHERE id = (g->>'atividade_id')::bigint;
-  RETURN jsonb_build_object('ok', true, 'final_novo', j.final_novo, 'final_antigo', j.final_antigo);
+  -- A fila de saída dos dois lados fica segurada até o Jean.
+  UPDATE ml.contatos SET segurada_em = COALESCE(segurada_em, now()), responder_ao_soltar = NULL WHERE id IN (j.contato_id, cn.id);
+  RETURN jsonb_build_object('ok', true, 'final_novo', j.final_novo, 'final_antigo', j.final_antigo, 'segurados', 2);
 END
 $fn$;
-COMMENT ON FUNCTION ml.mesma_pessoa_desfazer(text, bigint) IS 'Workflow 17: o Jean desfaz a junção dentro dos 30 dias: cada lado volta ao que era, e o guardado sai; nunca reabre o "pare", a lista nem o "não tenho interesse" (DEC-448, trava 133).';
+COMMENT ON FUNCTION ml.mesma_pessoa_desfazer(text, bigint) IS 'Workflow 17: o Jean desfaz a junção dentro dos 30 dias: cada lado volta ao que era, tudo o que está no número novo volta à pessoa do número novo, as duas conversas ficam seguradas até o Jean, e o guardado sai; nunca reabre o "pare", a lista nem o "não tenho interesse"; com conversa em outra marca, recusa (DEC-448, trava 133).';
 REVOKE ALL ON FUNCTION ml.mesma_pessoa_desfazer(text, bigint) FROM PUBLIC;
+
 
 -- ---------- 10. Os gatilhos: o que vale para todos os números da pessoa ----------
 -- O "pare" de qualquer número: o bloqueio de todos, a pessoa fora, a fila descartada, o guardado e a sugestão aberta
@@ -590,7 +652,7 @@ BEGIN
   IF NEW.direcao = 'saida' AND NEW.contato_id IS NOT NULL AND EXISTS (
        SELECT 1 FROM ml.mesma_pessoa_juncoes j
        WHERE j.numero_antigo_hmac = NEW.numero_hmac
-         AND (j.contato_id = NEW.contato_id OR j.pessoa_id = (SELECT x.pessoa_id FROM ml.contatos x WHERE x.id = NEW.contato_id))) THEN
+         AND j.contato_id = NEW.contato_id) THEN
     RAISE EXCEPTION 'mesma_pessoa: a saída da pessoa juntada vai só pelo número principal (trava 133)';
   END IF;
   RETURN NEW;

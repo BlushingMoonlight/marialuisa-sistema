@@ -8,7 +8,10 @@ BEGIN;
 DO $t$
 DECLARE
   r jsonb; prx bigint; pavx bigint; ka bigint; kb bigint; kn bigint; kc bigint; kd bigint; kn2 bigint; kv bigint; ko bigint;
-  ke bigint; ke2 bigint; pa bigint; pd bigint; s bigint; j bigint; m bigint; pe bigint;
+  ke bigint; ke2 bigint; pa bigint; pd bigint; s bigint; j bigint; m bigint; pe bigint; m2 bigint; m3 bigint; m4 bigint;
+  kf bigint; kfa bigint; kg bigint; kh bigint; kha bigint; ki bigint; kj bigint; pf bigint;
+  t2 text[] := ARRAY['5548988209101', '5548988209102', '5548988209103', '5548988209104', '5548988209105', '5548988209106', '5548988209107', '5548988209108'];
+  h2 text[] := ARRAY(SELECT encode(sha256(convert_to('mesma209b-' || i, 'UTF8')), 'hex') FROM generate_series(1, 8) i);
   tel text[] := ARRAY['5548988209001', '5548988209002', '5548988209003', '5548988209004', '5548988209005',
                       '5548988209006', '5548988209007', '5548988209008', '5548988209009', '5548988209010'];
   h text[] := ARRAY(SELECT encode(sha256(convert_to('mesma209-' || i, 'UTF8')), 'hex') FROM generate_series(1, 10) i);
@@ -127,6 +130,10 @@ BEGIN
   INSERT INTO ml.nao_responder (numero_hmac, final_numero, rotulo) VALUES (h[4], '9004', 'teste');
   ASSERT (SELECT final_numero FROM ml.nao_responder WHERE numero_hmac = h[5]) = '9005', 'a lista não levou o número novo';
 
+  -- Depois da junção, uma entrada e uma resposta na fila pelo número novo.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kd, h[5], 'entrada', 'Entrada inventada depois.', 'recebida') RETURNING id INTO m2;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kd, h[5], 'saida', 'Resposta inventada depois.', 'na_fila') RETURNING id INTO m3;
+  m4 := (SELECT id FROM ml.mensagens WHERE contato_id = kd AND texto = 'Uma mensagem inventada na fila.');
   -- 10. Desfazer: só o Jean; cada lado de volta; a lista e o "não tenho interesse" ficam.
   ASSERT (ml.mesma_pessoa_desfazer(h[5], j))->>'motivo' = 'so_o_jean', 'outro número desfez';
   r := ml.mesma_pessoa_desfazer(hj, j);
@@ -134,6 +141,9 @@ BEGIN
   ASSERT (SELECT numero_hmac = h[4] AND numero = tel[4] FROM ml.contatos WHERE id = kd), 'o contato não voltou ao número antigo';
   ASSERT (SELECT numero_hmac FROM ml.contatos WHERE id = kn2) = h[5], 'a pessoa nova não voltou';
   ASSERT (SELECT contato_id FROM ml.mensagens WHERE id = m) = kn2, 'as mensagens não voltaram';
+  ASSERT (SELECT contato_id FROM ml.mensagens WHERE id = m2) = kn2 AND (SELECT contato_id = kn2 AND numero_hmac = h[5] FROM ml.mensagens WHERE id = m3), 'a conversa do número novo foi para a pessoa verdadeira';
+  ASSERT (SELECT contato_id = kd AND numero_hmac = h[4] FROM ml.mensagens WHERE id = m4), 'a fila da pessoa verdadeira não voltou ao número dela';
+  ASSERT (SELECT bool_and(segurada_em IS NOT NULL) FROM ml.contatos WHERE id IN (kd, kn2)), 'a fila dos dois lados não ficou segurada';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_juncoes WHERE id = j), 'o guardado ficou';
   ASSERT EXISTS (SELECT 1 FROM ml.nao_responder WHERE numero_hmac = h[4]) AND EXISTS (SELECT 1 FROM ml.nao_responder WHERE numero_hmac = h[5]), 'desfazer reabriu a lista';
   ASSERT EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = h[4]) AND EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = h[5]), 'desfazer reabriu o não tenho interesse';
@@ -162,6 +172,65 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_juncoes WHERE id = j AND guardado IS NOT NULL), 'o guardado ficou depois do pare';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_sugestoes WHERE estado = 'aberta' AND numero_novo_hmac = h[6]), 'a sugestão aberta ficou depois do pare';
   ASSERT (ml.mesma_pessoa_desfazer(hj, j))->>'motivo' = 'sem_guardado', 'desfez depois do pare';
+
+  -- 13. A mesma pessoa em duas marcas (trava 73): a ml.pessoas vale para todas; juntar mexeria na outra marca, então
+  -- nada se junta, e o Jean fica sabendo; a saída da outra marca segue.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (prx, 'pessoa', 'Fábia Inventada Rocha', t2[1], h2[1], 'site', 'teste', 'teste') RETURNING id INTO kf;
+  UPDATE ml.contatos SET ativo = false WHERE id = kf;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (pavx, 'pessoa', 'Fábia Inventada Rocha', t2[1], h2[1], 'site', 'teste', 'teste') RETURNING id INTO kfa;
+  pf := (SELECT pessoa_id FROM ml.contatos WHERE id = kf);
+  INSERT INTO ml.notas_pessoa (pessoa_id, quem, texto) VALUES (pf, 'jean', 'Nota inventada da Fábia.');
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (prx, 'pessoa', 'Fábia', t2[2], h2[2], 'site', 'teste', 'teste') RETURNING id INTO kg;
+  r := ml.mesma_pessoa_sugerir(kg, '{"nome": "Fábia Inventada Rocha"}');
+  ASSERT r->>'motivo' = 'outra_conversa' AND r->'aviso_jean'->>'achou' = 'outra_conversa', 'sugeriu juntar quem tem conversa em outra marca: ' || r::text;
+  ASSERT position(t2[1] IN r::text) = 0 AND position('Fábia' IN r::text) = 0, 'o aviso de outra conversa disse quem era';
+  ASSERT (ml.mesma_pessoa_jean_conta(hj, 'rxsync', '9102', '{"nome": "Fábia Inventada Rocha"}'))->>'motivo' = 'outra_conversa', 'o Jean juntou quem tem conversa em outra marca';
+  ASSERT (SELECT numero_hmac FROM ml.pessoas WHERE id = pf) = h2[1] AND (SELECT pessoa_id FROM ml.contatos WHERE id = kfa) = pf
+     AND EXISTS (SELECT 1 FROM ml.contatos WHERE id = kg), 'a recusa mexeu em alguém';
+  -- O número novo que já tem conversa em outra marca também não junta.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (prx, 'pessoa', 'Hilda Inventada Souza', t2[3], h2[3], 'site', 'teste', 'teste') RETURNING id INTO kh;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo)
+  VALUES (pavx, 'pessoa', 'Hilda', t2[4], h2[4], 'site', 'teste', 'teste', false) RETURNING id INTO kha;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (prx, 'pessoa', 'Hilda', t2[4], h2[4], 'site', 'teste', 'teste') RETURNING id INTO ki;
+  ASSERT (ml.mesma_pessoa_sugerir(ki, '{"nome": "Hilda Inventada Souza"}'))->>'motivo' = 'outra_conversa', 'juntou o número novo com conversa na AVX';
+  ASSERT EXISTS (SELECT 1 FROM ml.contatos WHERE id = kha AND pessoa_id IS NOT NULL), 'a recusa mexeu na AVX';
+
+  -- 14. Depois da junção, a saída de outra marca ao mesmo número antigo não é travada; o número novo que escreve à
+  -- outra marca impede o desfazer; o "pare" dele leva todos.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (prx, 'pessoa', 'Joana Inventada Dias', t2[5], h2[5], 'site', 'teste', 'teste') RETURNING id INTO kj;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (prx, 'pessoa', 'Joana', t2[6], h2[6], 'site', 'teste', 'teste') RETURNING id INTO kb;
+  r := ml.mesma_pessoa_jean_conta(hj, 'rxsync', '9106', '{"nome": "Joana Inventada Dias"}');
+  ASSERT (r->>'ok')::boolean, 'a junção da Joana: ' || r::text;
+  j := (r->>'juncao')::bigint;
+  -- O número antigo reciclado vira contato da AVX: a saída a ele pela AVX segue.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (pavx, 'pessoa', 'Outra pessoa inventada', t2[5], h2[5], 'site', 'teste', 'teste') RETURNING id INTO kfa;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kfa, h2[5], 'saida', 'Teste inventado da AVX.', 'na_fila');
+  ASSERT (ml.mesma_pessoa_desfazer(hj, j))->>'motivo' = 'outra_conversa', 'desfez com outra conversa no número';
+  PERFORM ml.registrar_saida(h2[6]);
+  ASSERT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = h2[5]), 'o pare do número novo não levou o antigo';
+
+  -- 15. O esquecer depois da junção: a pessoa sai em todos os números, sem apagar a conversa de outra pessoa.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (prx, 'pessoa', 'Lia Inventada Prates', t2[7], h2[7], 'site', 'teste', 'teste') RETURNING id INTO kj;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)
+  VALUES (prx, 'pessoa', 'Lia', t2[8], h2[8], 'site', 'teste', 'teste') RETURNING id INTO kb;
+  r := ml.mesma_pessoa_jean_conta(hj, 'rxsync', '9108', '{"nome": "Lia Inventada Prates"}');
+  ASSERT (r->>'ok')::boolean, 'a junção da Lia: ' || r::text;
+  r := ml.esquecer_contato(kj, false, false, NULL);
+  ASSERT (r->>'ok')::boolean, 'o esquecer: ' || r::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE numero_hmac IN (h2[7], h2[8])), 'ficou contato da pessoa esquecida';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.pessoas WHERE numero_hmac IN (h2[7], h2[8])), 'ficou a pessoa esquecida';
+  ASSERT EXISTS (SELECT 1 FROM ml.esquecidos WHERE numero_hmac = h2[7]) AND EXISTS (SELECT 1 FROM ml.esquecidos WHERE numero_hmac = h2[8]), 'o esquecer não levou os dois números';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_juncoes WHERE numero_novo_hmac = h2[8] AND (guardado IS NOT NULL OR pessoa_id IS NOT NULL OR contato_id IS NOT NULL)), 'o esquecer deixou o guardado';
+  ASSERT EXISTS (SELECT 1 FROM ml.contatos WHERE id = kfa), 'o esquecer apagou a conversa de outra pessoa';
 
   -- 12. O esquecer leva todos os números e o guardado; os 30 dias.
   DELETE FROM ml.mesma_pessoa_juncoes;

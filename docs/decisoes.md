@@ -24,7 +24,16 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   (`ml.mesma_pessoa_vencer`).
 - **A junção:** o contato que já existe passa ao número novo, as mensagens da pessoa nova passam para ele, a pessoa
   nova sai, o número novo entra como uma origem a mais, e a linha do tempo diz o final do número. O número antigo fica
-  em `ml.mesma_pessoa_juncoes`, embaralhado, com o que era de cada lado guardado por 30 dias.
+  em `ml.mesma_pessoa_juncoes`, embaralhado, com o necessário para desfazer guardado por 30 dias (o número de antes do
+  contato principal, o cadastro da pessoa nova e os ids do que passou; a linha do tempo e as notas dela seguem na
+  principal e voltam pelos ids).
+- **Nunca outra marca** (trava 73): a `ml.pessoas` vale para todas as marcas. Por isso a junção só acontece quando cada
+  número tem um contato só, na marca da junção, e as duas pessoas não têm outra conversa
+  (`ml.mesma_pessoa_separavel`); senão, nada se sugere nem se junta, e o aviso ao Jean diz "outra conversa", só com o
+  final do número novo. O desfazer também recusa quando o número ganhou outra conversa depois da junção.
+- **Desfazer** devolve ao contato do número novo tudo o que está no número novo (o de antes e o de depois da junção,
+  recebido ou na fila), devolve a fila da pessoa verdadeira ao número dela e segura as duas conversas até o Jean (o
+  "retomar" de sempre).
 - **Os gatilhos:** o "pare", a lista, o "não tenho interesse" e o esquecer de qualquer número valem para todos os da
   pessoa; o "pare" e o esquecer apagam o guardado e a sugestão aberta; nenhuma saída da pessoa juntada vai ao número
   antigo. Desfazer nunca reabre o bloqueio, a lista nem o "não tenho interesse".
