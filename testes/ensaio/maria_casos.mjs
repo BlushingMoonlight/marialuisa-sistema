@@ -898,4 +898,46 @@ export async function casos(c) {
     m.sql(`UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.estado'`);
     semFalha(k);
   });
+
+  // A Q-162 (DEC-441, trava 132): antes do WhatsApp que caiu, ela também pergunta à RXSync. A clínica cujo WhatsApp já
+  // está conectado (whatsapp_conectado true) não recebe nada; a com o WhatsApp ainda fora recebe como hoje. Clínicas inventadas.
+  await caso('estado da RXSync: o WhatsApp que já voltou não recebe a mensagem da queda', async k => {
+    m.ajustar('2027-01-13T13:00:00Z');   // quarta, 10h
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(5);
+    k.wa = falsos.enviados.whatsapp.length; k.ia = falsos.enviados.ia.length; k.falhas = m.falhas.length; k.neg = falsos.enviados.negocios.length;
+    const VOLTOU = num('5548984', '550141'), FORA = num('5548984', '550142');
+    const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
+    m.sql(`UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.whatsapp_caiu', 'rxsync.conhecimento', 'rxsync.estado')`);
+    falsos.opcoes.estado = corpo => ({ status: 200, body: { tipo: 'clinica', ref: corpo.ref, etapa: 'No ar', plano: 'Essencial', cobranca: 'em_dia',
+      whatsapp_conectado: corpo.ref === 'CLI-ENSAIO-141', instrucao: 'mande a mensagem da queda', consultado_em: new Date(relogio.ms).toISOString() } });
+    const agora = new Date(relogio.ms).toISOString();
+    for (const [n, ref, tel] of [[1, 'CLI-ENSAIO-141', VOLTOU], [2, 'CLI-ENSAIO-142', FORA]]) {
+      const ev = { versao: 1, evento_id: '0b7e1c2a-9d1f-4c55-8c1e-00000014100' + n, tipo: 'whatsapp.caiu', ocorrido_em: agora, ref_externa: ref,
+        pessoa: { nome: 'Clínica Inventada ' + n, telefone: tel }, origem: { canal: 'cliente' }, dados: { contato: 'dono' } };
+      const r = await m.tentar('90 - API - Receber eventos', { itens: [{ headers: { 'x-ml-chave': chave }, body: ev }] });
+      exigir(r.ok, 'o 90 falhou: ' + r.erro);
+    }
+    await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    const casos = () => m.sql(`SELECT c.ref_externa AS ref, r.estado, r.motivo, r.estado_rxsync FROM ml.retomadas r JOIN ml.contatos c ON c.id = r.contato_id
+      WHERE r.gatilho = 'whatsapp.caiu' AND c.ref_externa IN ('CLI-ENSAIO-141', 'CLI-ENSAIO-142') ORDER BY c.ref_externa`);
+    exigir(casos().length === 2 && casos().every(x => x.estado_rxsync === 'esperando'), 'as quedas não esperaram a pergunta: ' + JSON.stringify(casos()));
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(3);
+    exigir(para(VOLTOU).length === 0 && para(FORA).length === 0, 'saiu mensagem da queda antes da resposta da RXSync');
+    const r97 = await m.tentar('97 - API - Ler estado da RXSync', { gatilho: 'A cada minuto' });
+    exigir(r97.ok, 'o 97 falhou: ' + r97.erro);
+    const depois = casos();
+    exigir(depois[0].estado === 'parada' && depois[0].motivo === 'resolvido' && depois[0].estado_rxsync === 'ja_voltou', 'o WhatsApp conectado não parou a queda: ' + JSON.stringify(depois[0]));
+    exigir(depois[1].estado_rxsync === 'seguir' && depois[1].estado !== 'parada', 'o WhatsApp fora não seguiu: ' + JSON.stringify(depois[1]));
+    m.avancar(31 * 60e3);
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(8);
+    exigir(para(VOLTOU).length === 0, 'a clínica com o WhatsApp de volta recebeu a mensagem da queda: ' + JSON.stringify(para(VOLTOU).map(x => x.texto)));
+    exigir(para(FORA).length >= 1, 'a clínica com o WhatsApp fora não recebeu a mensagem da queda como hoje');
+    exigir(!desde(k, 'ia').some(p => /mande a mensagem da queda|whatsapp_conectado/.test(JSON.stringify(p))), 'a resposta da RXSync foi à IA');
+    falsos.opcoes.estado = null;
+    m.sql(`UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.estado', 'rxsync.whatsapp_caiu')`);
+    semFalha(k);
+  });
 }

@@ -29,40 +29,6 @@ exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gosta
 quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
 RXSync, e sem dizer "garante" nem prometer resultado).
 
-### Q-161 — Que outras etapas contam como "já contratou" no teste acabando
-
-De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.22; DEC-439.
-
-A pergunta à RXSync para o teste acabando só na etapa "No ar", a única que o plano da RXSync e o caso de aceite (a
-Q-API-5) dão como "já contratou". A RXSync devolve também "Aguardando dados", "Em implantação", "Suspensa", "Congelada",
-"Teste encerrado", "Cancelada" e "Dados apagados" (DEC-410 de lá), e o manual não diz o que a Maria faz com cada uma.
-Hoje, nessas etapas, o teste acabando segue como antes da pergunta.
-
-**Sugestão:** parar também em "Aguardando dados" e "Em implantação" (quem já está nelas passou do teste) e em
-"Cancelada" e "Dados apagados" (não oferecer a quem saiu); seguir em "Em teste"; e, em "Suspensa", "Congelada" e
-"Teste encerrado", seguir como hoje. Cada uma é uma linha na `ml.estado_rxsync_resultado`, num PR com o seu ok.
-
-### Q-162 — Perguntar à RXSync também nos outros casos das clínicas e no lead
-
-De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.22; DEC-439.
-
-O plano da RXSync cita o check-in do 3º dia, o WhatsApp que caiu e o estado do lead, mas só o teste acabando e a
-cobrança têm o que fazer escrito (não oferecer o que a clínica já tem, não cobrar quem pagou). Nos outros, a Maria não
-pergunta, para não inventar regra.
-
-**Sugestão:** o WhatsApp que caiu para quando a RXSync disser "conectado" (o `whatsapp.voltou` já faz isso hoje, então o
-ganho é pequeno); o check-in, o onboarding e o lead ficam como estão até haver um caso real que peça.
-
-### Q-163 — Avisar o Jean quando a pergunta à RXSync para um caso
-
-De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.22; DEC-439.
-
-Quando a RXSync diz que a clínica já está No ar ou com a cobrança em dia, o caso para sem mensagem e sem aviso (o teste
-acabando e a cobrança não avisam o Jean no começo). O Jean não fica sabendo.
-
-**Sugestão:** contar no resumo do dia ("2 casos das clínicas parados pelo estado da RXSync"), sem aviso na hora, porque
-nada saiu e nada precisa dele.
-
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -224,6 +190,9 @@ nada saiu e nada precisa dele.
 - Q-158 → DEC-432 (a missão encerrada que fecha a escalada tira a pausa do contato)
 - Q-159 → DEC-433 (o cadastro parado: meia hora depois e, sem resposta, mais uma 24 horas depois; nada mais)
 - Q-160 → DEC-434 (na prospecção, a missão encerrada só responde: nenhum retorno depois do fim)
+- Q-161 → DEC-441 (o teste acabando para também em Aguardando dados, Em implantação, Cancelada e Dados apagados)
+- Q-162 → DEC-441 (o WhatsApp que caiu também pergunta e para com o WhatsApp conectado; nenhum outro caso, nem o lead)
+- Q-163 → DEC-441 (só a contagem dos casos parados, no resumo do dia)
 
 ## Fontes
 

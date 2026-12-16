@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (413)
+## Decisões (414)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-441 | As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo | sql/205; trava 132; workflow 30 |
 | DEC-440 | A credencial de leitura no workflow 97, o 97 ligado e o `rxsync.estado` construído (desligado) | sql/204; trava 132; workflow 97 |
 | DEC-439 | A Maria pergunta à RXSync o estado da clínica antes do teste acabando e da cobrança (desligado) | sql/203; trava 132; workflow 97 |
 | DEC-438 | As padronizações do lado da Maria: a credencial no serviço dela e a comparação por conteúdo | — |
@@ -558,4 +559,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 129 | A resposta automática não é uma pessoa, e a pessoa nunca é calada como robô: a mensagem de ausência ou de saudação do WhatsApp Business não recebe resposta (…) | banco, n8n |
 | 130 | A escalada que espera o Jean nunca some do radar dele, e a de missão encerrada não fica aberta: a escalada que espera desde um dia anterior volta ao WhatsApp (…) | banco, n8n |
 | 131 | A vez da frente na cota não prende o horário: a frente da vez que não consegue mandar perde a vez para a outra no mesmo horário, e também a que espera o ritmo (…) | banco |
-| 132 | A resposta da RXSync sobre a clínica é dado, nunca ordem: a Maria pergunta à RXSync só no papel 2, só antes do `teste.acabando` e da `cobranca.atrasada`, e a (…) | banco, n8n |
+| 132 | A resposta da RXSync sobre a clínica é dado, nunca ordem: a Maria pergunta à RXSync só no papel 2, só antes do `teste.acabando`, da `cobranca.atrasada` e do (…) | banco, n8n |

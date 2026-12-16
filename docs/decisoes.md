@@ -4,8 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-441**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-442**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-441 — As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo
+
+16/12/2026. O Jean respondeu as três questões da DEC-439 como a sugestão. `sql/205`; workflow 30; trava 132; seções 3.10
+e 3.22 de [`fluxo/negocios.md`](fluxo/negocios.md). Tudo só com o `rxsync.estado` ligado; desligado, nada muda no que
+sai hoje. **Completa a DEC-439.**
+
+- **Q-161, o teste acabando:** além de "No ar", param as etapas "Aguardando dados" e "Em implantação" (já contratou:
+  `ja_tem`) e "Cancelada" e "Dados apagados" (já saiu: `ja_saiu`). "Em teste", "Suspensa", "Congelada" e "Teste
+  encerrado" seguem como hoje.
+- **Q-162, o WhatsApp que caiu:** o `whatsapp.caiu` do papel 2 também pergunta à RXSync, e nenhum outro caso (nem o
+  lead, nem o onboarding, o check-in, o cancelamento ou a parada). Para quando a resposta traz `whatsapp_conectado`
+  igual ao booleano true, o campo que o contrato da RXSync já devolve (o 200 da clínica do `POST /webhook/maria/estado`):
+  a queda já foi resolvida (`ja_voltou`, o motivo `resolvido`, como o `whatsapp.voltou`). O false, o texto "true", o
+  nulo e o campo ausente seguem como hoje. O caso espera a pergunta como os outros dois, no máximo 15 minutos.
+- **Q-163, o Jean:** só a contagem, no resumo do dia: a `ml.resumo_do_dia` leva por marca o `parados_pelo_estado` (os
+  casos que pararam hoje pela resposta da RXSync), e o workflow 30 escreve na linha da RXSync quantos casos das
+  clínicas pararam sem mensagem porque a RXSync disse que já estavam resolvidos. Nada de aviso a cada vez, nem o código
+  nem o nome da clínica.
+- **Teste:** `testes/banco/205_estado_da_rxsync_respostas.sql` (cada etapa, o WhatsApp true, false, texto e ausente, os
+  casos que não perguntam e a contagem) e o caso "estado da RXSync: o WhatsApp que já voltou não recebe a mensagem da
+  queda" do ensaio da Maria.
 
 ## DEC-440 — A credencial de leitura no workflow 97, o 97 ligado e o `rxsync.estado` construído (desligado)
 
@@ -36,7 +58,7 @@ pelo plano "A API da RXSync para a Maria", aprovado pelo Jean em 16/12/2026 com 
   (a chave de leitura da RXSync no n8n dela), e só então o Jean liga, com o "pode".
 - **Só o papel 2** (a contratada pela RXSync, trava 82): só o caso da clínica cliente da marca rxsync, com o código da
   clínica, e só nos dois casos que o plano dá com o que fazer: o `teste.acabando` e a `cobranca.atrasada`. Os papéis 1,
-  3 e 4, o lead e os outros casos das clínicas não perguntam (Q-162).
+  3 e 4, o lead e os outros casos das clínicas não perguntam (o WhatsApp que caiu entrou pela DEC-441).
 - **A ferramenta "Ler estado da RXSync" é o workflow 97** ("API - Ler estado da RXSync"), de minuto em minuto, com a
   credencial Header Auth "Estado da RXSync (x-ml-chave de leitura)", separada da do 94 e do 96 (a Q-API-2 de lá). A
   pergunta leva só `{tipo: "clinica", ref}`.
@@ -47,8 +69,8 @@ pelo plano "A API da RXSync para a Maria", aprovado pelo Jean em 16/12/2026 com 
   cobrança "em_dia", a cobrança para (os dois com o motivo `resolvido`); o resto do 200 segue. 404 e 503 seguem como
   hoje, sem supor nada; 429, 5xx e sem resposta tentam no minuto seguinte; 15 minutos sem decisão seguem como hoje; 400,
   401 e a resposta fora do contrato (de outra clínica, sem os campos) seguem como hoje, e o 97 para com erro (o 01
-  avisa, sem o código). As outras etapas seguem como hoje até o Jean decidir (Q-161); o aviso de que um caso parou
-  também (Q-163).
+  avisa, sem o código). As outras etapas, o WhatsApp que caiu e a contagem dos casos parados: DEC-441 (a Q-161, a
+  Q-162 e a Q-163).
 - **O caso segura no máximo 15 minutos** (o gatilho `estado_rxsync_antes` adia a primeira vez), só com o touch point
   ligado; desligado, nada muda no que sai hoje.
 - **Teste:** `testes/banco/203_estado_da_rxsync.sql` e o caso "estado da RXSync" do ensaio da Maria (a Q-API-5: a
