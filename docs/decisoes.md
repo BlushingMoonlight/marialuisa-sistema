@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-449**. A DEC-447 é do #268, aberto; a DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-449**. a DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
 
 ## DEC-448 — A mesma pessoa com outro número: a base no banco, desligada
@@ -40,6 +40,30 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **Fica para o PR seguinte:** os workflows 20 e 21 (chamar a sugestão), o 30 (o aviso ao Jean), o 17 e a ordem no
   catálogo (`manuais/ordens.json`), o 02 (o relógio) e a ficha do site da Q-168; até lá, o touch point fica não
   construído.
+
+## DEC-447 — O painel de TV diz o que está acontecendo agora e mostra o nicho e a cidade de cada frente
+
+16/12/2026. O Jean ligou o "bora trabalhar" às 12h49 e, às 13h15, a TV mostrava "Diretora 0", "Pesquisadora 0" e "0
+abordados hoje", sem dizer que o plano 1 estava pedido à Diretora desde as 13h00, esperando o lote da Anthropic. Ele
+quer ver o andamento de tudo na TV, para não precisar perguntar. **Muda a DEC-289 em parte** (o nicho e a cidade da
+frente entram na TV) e completa a DEC-296, no fluxo da seção 3.4 de [`docs/fluxo/painel.md`](fluxo/painel.md), com o
+`sql/208`, o teste 208 e a página no `marialuisa-painel`.
+
+- **"O que está acontecendo agora"**, uma faixa nova no painel: a etapa da empresa e o próximo passo, em palavras, com a
+  hora. A porta devolve só os estados que o banco já tem (a cerca e o "parar tudo", a janela da cerca, o último plano e o
+  que vale, as sondagens pedidas, a pesquisa do dia e o lote dela no Batch, o lote do dia, as abordagens na fila e as que
+  saíram hoje, o teto que segura agora e as falhas abertas), as horas e as contagens; a página monta a frase pela lista
+  fixa da seção 3.4. Nunca o texto da Diretora, a recusa, o tipo da falha nem dado de contato (trava 70).
+- **O nicho e a cidade de cada frente** entram na TV ("dentistas · Blumenau" no lugar de "Frente 1 · RXSync"): são da
+  cerca do Jean (ou do plano que ele aprovou), não de terceiro. O resto da trava 70 fica: nenhum nome de pessoa ou de
+  empresa contatada, telefone, apelido nem texto.
+- **Até 6 frentes visíveis** na TV, sem o "mais N" quando couberem; acima de 6, a nota diz quantas ficaram de fora.
+- **O lugar na TV:** uma faixa própria, larga, entre a fileira de cima e a do meio, em cima dos dois negócios, em até 3
+  linhas; a altura vem das caixas dos negócios, mais compactas sem perder nada do que mostram; a cena fica na altura de
+  antes, com os rótulos completos. O nicho e a cidade vão na letra do texto, sem a UF.
+- **Teste:** `testes/banco/208_painel_andamento.sql` (o caso de 16/12 com dados inventados e cada etapa), o 97 (os
+  estados novos na lista dos textos permitidos) e o 102 (a frente com o nicho e a cidade); no `marialuisa-painel`, o
+  `testes/painel.mjs` com as frases de cada etapa e as 6 frentes.
 
 ## DEC-446 — O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169
 
@@ -2905,7 +2929,7 @@ Vale só com o `<marca>.conhecimento` ligado, como o resto da conferência.
 ## DEC-289 — A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada
 
 05/12/2026. Pedido do orquestrador, na ordem da DEC-288. **Completa a DEC-282, a DEC-286 e a DEC-288; aplica a DEC-288
-no banco.** No fluxo das seções 3.1 a 3.3 de [`docs/fluxo/painel.md`](fluxo/painel.md), com o `sql/097` e o teste 102.
+no banco.** **Mudou em parte pela DEC-447:** o nicho e a cidade da frente entram na TV. No fluxo das seções 3.1 a 3.3 de [`docs/fluxo/painel.md`](fluxo/painel.md), com o `sql/097` e o teste 102.
 A porta continua desligada: o `geral.painel` só liga pelo 81 depois da página, que espera a Q-136.
 
 - **As passagens que faltavam entram no diário**, por gatilhos, na mesma transação do passo, só com de quem, para quem,

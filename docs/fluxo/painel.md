@@ -1,6 +1,6 @@
 # Fluxo: o painel de TV
 
-O fluxo do painel de TV da Maria Luísa (DEC-219, DEC-220, DEC-268, DEC-281, DEC-286, DEC-288, DEC-296; travas 70 e 94): quem olha, o que precisa
+O fluxo do painel de TV da Maria Luísa (DEC-219, DEC-220, DEC-268, DEC-281, DEC-286, DEC-288, DEC-296, DEC-447; travas 70 e 94): quem olha, o que precisa
 saber, em que ordem, de onde vem cada número e como a TV entra. É o passo 1 do método do ADR 0004 do `saas-standards`
 (o fluxo antes da pesquisa, do protótipo e do código). Sem visual: o desenho está na pesquisa
 ([`docs/design/painel/pesquisa.md`](../design/painel/pesquisa.md)) e no protótipo
@@ -13,13 +13,15 @@ saber, em que ordem, de onde vem cada número e como a TV entra. É o passo 1 do
   sala também vê: por isso, nada de texto de conversa, nome nem número de telefone (trava 70).
 - **O que precisa, nesta ordem:**
   1. **Se alguma coisa espera por ele.** É a única coisa que pede ação; o resto é para saber.
-  2. **Se a empresa está trabalhando agora**, e como: os 6 papéis (a Diretora, a Supervisora, a Pesquisadora, a
+  2. **O que está acontecendo agora**, em palavras: a etapa da empresa (a cerca, o plano, a pesquisa, o lote do dia, as
+     abordagens) e o próximo passo, com a hora, para não precisar perguntar (DEC-447).
+  3. **Se a empresa está trabalhando agora**, e como: os 6 papéis (a Diretora, a Supervisora, a Pesquisadora, a
      Maria, a Revisora e a Analista), o que cada um está fazendo agora e as passagens de um para o outro enquanto
      acontecem (de onde sai, para onde vai, a cadeia inteira), sem o conteúdo (DEC-286).
-  3. **Como vai cada negócio** (a RXSync, a AVX): o dia de hoje, os 30 dias e o caminho de abordado a resultado.
-  4. **Como vai cada frente contra a meta dela:** a meta de cada frente, quem a pôs e quando, e onde a frente está
+  4. **Como vai cada negócio** (a RXSync, a AVX): o dia de hoje, os 30 dias e o caminho de abordado a resultado.
+  5. **Como vai cada frente contra a meta dela:** o nicho e a cidade, a meta de cada frente, quem a pôs e quando, e onde a frente está
      (DEC-288).
-  5. **Se a verba está no prumo:** o gasto da IA no mês, da Maria e da empresa, contra o teto da IA do mês e do dia
+  6. **Se a verba está no prumo:** o gasto da IA no mês, da Maria e da empresa, contra o teto da IA do mês e do dia
      (DEC-343, DEC-431).
 - **Onde é o lugar natural:** a TV só mostra. Agir é no Projeto ou no WhatsApp, como sempre (o painel nunca manda
   comando, não muda nada da Maria e não lê conversa, DEC-219).
@@ -42,9 +44,10 @@ por dia: a leitura não grava nada, e o 84 não guarda as execuções que dão c
 | --- | --- | --- | --- |
 | 1 | Esperam você | a soma de: as conversas escaladas que esperam o Jean (`esperam_o_jean` da `ml.totais_do_painel()`), os lotes a aprovar, o plano da Diretora a decidir e as frentes freadas, que só ele retoma | um número só, com a conta por tipo embaixo; zero também aparece, para dizer que nada espera por ele |
 | 2 | Os indicadores do alto | os passos da última hora e de cada 5 minutos dela (o diário de bordo), os abordados de hoje e os de ontem, os leads dos 30 dias e os dos 30 anteriores, as reuniões dos próximos 7 dias, o gasto da IA de hoje contra o teto do dia da IA (DEC-431) | cada um com a comparação, quando há |
+| 2a | O que está acontecendo agora | o `andamento` da porta: a cerca e o "parar tudo", a janela da cerca, o último plano e o que vale, as sondagens pedidas, a pesquisa do dia e o lote dela no Batch, o lote do dia, as abordagens na fila e as que saíram hoje, o teto que segura agora e as falhas abertas (DEC-447) | só estados, horas e contagens; a página monta as frases pela lista fixa da seção 3.4 |
 | 3 | A empresa agora | a cerca (sem cerca, ligada ou pausada) e as frentes ativas; por papel, os passos de hoje e o que está fazendo agora; as passagens dos últimos 15 segundos e o total de hoje de cada ligação | o que está fazendo é o tipo do último passo do papel nos últimos 2 minutos, pela lista fixa da seção 3.1; a passagem é só "de quem", "para quem", o tipo e há quantos segundos (seção 3.2) |
 | 4 | Cada negócio | 4 números: os abordados hoje (`hoje.abordados`), os leads dos últimos 30 dias (`leads_30_dias`, somados), as reuniões dos próximos 7 dias (`reunioes_proximos_7_dias`) e, na RXSync, as clínicas em acompanhamento (`clinicas`, somadas), na AVX, os pedidos de orçamento dos 30 dias; os abordados de cada um dos 30 dias; o funil dos 30 dias (abordados, responderam, leads e o resultado do negócio, DEC-207) | só a RXSync e a AVX; a marca de teste e a do Jean ficam de fora |
-| 5 | As frentes | por frente: o número, o negócio, o estado (ativa ou freada), a meta dela (a amostra mínima e os resultados, DEC-288), quem a pôs (o Jean, pelo "mudar verba e meta", ou a Diretora, no plano aprovado; nenhum dos dois, a meta de partida) e a data, os contatos medidos desde a meta (a conta da Analista, `ml.contatos_medidos`, `sql/091`) contra a amostra mínima e os resultados do negócio desses contatos (DEC-207) contra a meta | sem o nicho e sem a cidade (seção 3.3, DEC-289) |
+| 5 | As frentes | por frente: o número, o negócio, o estado (ativa ou freada), a meta dela (a amostra mínima e os resultados, DEC-288), quem a pôs (o Jean, pelo "mudar verba e meta", ou a Diretora, no plano aprovado; nenhum dos dois, a meta de partida) e a data, os contatos medidos desde a meta (a conta da Analista, `ml.contatos_medidos`, `sql/091`) contra a amostra mínima e os resultados do negócio desses contatos (DEC-207) contra a meta | com o nicho e a cidade da cerca do Jean ("dentistas · Blumenau", DEC-447); até 6 frentes na TV, e acima disso a nota diz quantas ficaram de fora |
 | 6 | Os passos por hora | os passos de cada papel em cada hora de hoje (o diário de bordo) | só a contagem |
 | 7 | A verba | o gasto da IA de cada dia do mês, como o teto conta (`ml.verba_conta()`, pelo diário: a Maria e a empresa), contra o teto do mês da IA (`ml.verba`, DEC-343, DEC-431) | em reais, sem centavos; a projeção é a conta da página, no ritmo do mês até hoje |
 | 8 | A hora | a hora da leitura | se a leitura falhar, fica o último número e a hora dele, e um aviso de que está sem dado novo; as passagens param |
@@ -123,14 +126,74 @@ do protótipo 5 aprovado pelo Jean, lê cada número dela (DEC-296):
   minutos dela; os abordados de hoje e de ontem; os leads dos 30 dias e dos 30 anteriores; por papel, o tipo da seção
   3.1 e os passos de cada hora de hoje; as passagens dos últimos 15 segundos (de quem, para quem, o tipo, há quantos
   segundos e quantas) e o total de hoje de cada ligação; por negócio, os abordados de cada um dos 30 dias e o funil dos
-  30 dias; o gasto de hoje, o de cada dia do mês e o teto do dia; e cada frente com o número, o negócio, o estado, a
-  meta, quem a pôs, a data, os contatos medidos e os resultados. E mais nada (trava 70).
+  30 dias; o gasto de hoje, o de cada dia do mês e o teto do dia; cada frente com o número, o negócio, o nicho e a
+  cidade (DEC-447), o estado, a meta, quem a pôs, a data, os contatos medidos e os resultados; e o andamento da seção
+  3.4. E mais nada (trava 70).
 
-Fora do painel, sempre: texto de mensagem, nome de pessoa ou de empresa, telefone, o apelido do contato, o nicho e a
-cidade da frente, a causa da Analista, a frase da Diretora e qualquer coisa que não seja número ou um tipo da lista fixa
-(trava 70). As
+Fora do painel, sempre: texto de mensagem, nome de pessoa ou de empresa contatada, telefone, o apelido do contato, a
+causa da Analista, a frase da Diretora, a recusa do plano, o tipo da falha e qualquer coisa que não seja número, hora ou
+um tipo da lista fixa (trava 70). A exceção é o nicho e a cidade de cada frente, que são da cerca do Jean, não de
+terceiro (DEC-447). As
 propostas da Analista ao Jean não entram no "esperam você": viram PR, não pedem resposta na hora. As mensagens retidas
 e as perguntas que ela não sabia chegam ao WhatsApp do Jean na hora, como hoje.
+
+### 3.4 O que está acontecendo agora (a lista fixa das etapas)
+
+A faixa "O que está acontecendo agora" diz, em até 3 linhas curtas, a etapa da empresa e o próximo passo, com a hora
+(DEC-447). A porta devolve só os estados que o banco já tem, as horas (no horário de Brasília) e as contagens (o
+`andamento` da `ml.painel_numeros`, `sql/208`); a página monta cada frase por esta lista, e o estado que não está nela
+não aparece. Os números entre chaves são da porta; "HHhMM" é a hora dela, e o dia entra quando não é hoje.
+
+**Linha 1, a cerca** (a `ml.cerca` e o "parar tudo" da `ml.estado_geral`):
+
+| Estado | O que a TV diz |
+| --- | --- |
+| "parar tudo" ligado | Parar tudo ligado: nada sai até você retomar |
+| `sem_cerca` | Sem cerca: a empresa não trabalha. Para começar, mande "bora trabalhar" |
+| `pausada`, pelo Jean | Cerca pausada por você às HHhMM |
+| `pausada`, pelo "parar tudo" | Cerca pausada pelo "parar tudo" às HHhMM |
+| `ligada` | Cerca ligada às HHhMM · {N} ativa(s) |
+
+**Linha 2, o plano da Diretora** (o último da `ml.planos`, só com a cerca ligada), e as sondagens (a `ml.sondagens`):
+
+| Estado | O que a TV diz |
+| --- | --- |
+| nenhum plano | Plano: a Diretora recebe o pedido na próxima rodada (de hora em hora) |
+| `pedido`, pelo Batch | Plano {N} pedido à Diretora às HHhMM · no lote da Anthropic (de minutos a 1 h) |
+| `pedido`, um por um | Plano {N} pedido à Diretora às HHhMM: ela está escrevendo |
+| `proposta` | Plano {N} pronto às HHhMM, espera seu "pode" ou veto |
+| `valendo` | Plano {N} valendo desde HHhMM |
+| `vetado` | Plano {N} vetado às HHhMM: a Diretora refaz na próxima rodada |
+| `recusado` | Plano {N} recusado às HHhMM (fora da cerca): a Diretora refaz na próxima rodada |
+| `falhou` | Plano {N} sem resposta boa: a Diretora tenta de novo mais tarde |
+| `substituido` | Plano {N} substituído |
+| sondagens pedidas | e mais, na mesma linha: {N} sondagem(ns) pedida(s) às HHhMM |
+
+**Linha 3, o trabalho do dia** (só com a cerca ligada e um plano valendo; o primeiro que vale, nesta ordem):
+
+| Estado | O que a TV diz |
+| --- | --- |
+| o teto da IA do dia (`ia_dia`) | Teto da IA do dia atingido: tudo parado até a meia-noite |
+| o teto da IA do mês (`ia_mes`) | Teto da IA do mês atingido: tudo parado até o mês virar ou o teto mudar |
+| o teto do dia da empresa (`cerca_dia`) | Teto do dia da empresa atingido: o trabalho volta amanhã |
+| a verba do mês da empresa (`cerca_mes`) | Verba do mês da empresa no fim: o trabalho para até o mês virar ou a verba mudar |
+| fora da janela, com volta hoje | Fora do horário da cerca: volta às HHhMM |
+| fora da janela, sem volta hoje | Fora do horário da cerca: volta no próximo dia dela |
+| abordagens na fila ou que saíram hoje | Abordagens: {N} saíram hoje (a última às HHhMM), {N} na fila, até as HHhMM |
+| o lote do dia montado | Lote do dia montado às HHhMM, com {N} mensagens (com lote a aprovar: · esperando a sua aprovação) |
+| a pesquisa no lote da Anthropic | Pesquisa das empresas no lote da Anthropic desde HHhMM · esperando as fichas |
+| a pesquisa lida hoje | Fichas lidas às HHhMM · o lote do dia sai na próxima rodada (a cada 15 min) |
+| a pesquisa pedida hoje | Pesquisa das empresas pedida às HHhMM |
+| nada ainda hoje | Próximo: a pesquisa (a cada 15 min) e o 1º lote de abordagens, até as HHhMM |
+
+Com a cerca ligada e sem plano valendo, a linha 3 diz o que vem depois: "Depois: a pesquisa (a cada 15 min) e o 1º lote
+de abordagens, até as HHhMM" (o fim da janela de hoje, quando há).
+
+**O que pede atenção** vai no fim da linha 1, só quando há: "{N} freada(s), só você retoma" e "{N} falha(s) aberta(s)" (o
+tipo da falha e o workflow não vão à TV). São no máximo 3 linhas, cada uma curta para caber numa linha da faixa.
+
+**Onde fica:** numa faixa própria, larga, entre a fileira de cima e a do meio, em cima dos dois negócios (que ficaram
+mais compactos, sem perder nada do que mostram); a cena fica ao lado, na altura de antes, com os rótulos completos.
 
 ## 4. A entrada da TV
 
@@ -188,7 +251,7 @@ flowchart TD
 | pedir o código | o pedido da página | o código no WhatsApp do Jean (pelo 25); a página recebe só "ok" | o touch point, os limites | `ml.painel_codigos` (só o SHA-256) |
 | entrar | o código | a sessão e a lembrança (só na resposta) | `ml.painel_codigos` | `ml.painel_sessoes`, `ml.painel_aparelhos` (só o SHA-256) |
 | renovar | a lembrança | a sessão nova e a lembrança nova | `ml.painel_aparelhos` | `ml.painel_sessoes`, `ml.painel_aparelhos` |
-| ler (a cada 15 segundos) | a sessão | os números, os tipos e as passagens da seção 3 | `ml.totais_do_painel()`, a cerca, as frentes, os lotes, os planos, o diário, o gasto | nada (a limpeza do que venceu fica nos outros passos) |
+| ler (a cada 15 segundos) | a sessão | os números, os tipos, as passagens e o andamento da seção 3 | `ml.totais_do_painel()`, a cerca, o "parar tudo", as frentes, os lotes, os planos, as sondagens, o trabalho do dia, os lotes da pesquisa, as mensagens da empresa (só a contagem), as falhas (só a contagem), o diário, o gasto | nada (a limpeza do que venceu fica nos outros passos) |
 
 O usuário do banco do painel é o `ml_painel`, que só executa a porta do painel e a função dos totais (trava 70; o
 `sql/101` e o teste 106, DEC-296); ele não lê tabela nenhuma, e a entrada grava só nas 3 tabelas do painel (trava 94).

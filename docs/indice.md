@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (420)
+## Decisões (421)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-448 | A mesma pessoa com outro número: a base no banco, desligada | sql/209; trava 133 |
+| DEC-447 | O painel de TV diz o que está acontecendo agora e mostra o nicho e a cidade de cada frente | sql/208 |
 | DEC-446 | O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169 | — |
 | DEC-445 | As pendências de 16/12/2026: o nicho recusado pelo nome, o comando da retomada só quando existe e cada credencial da RXSync no caminho dela | sql/207; trava 132; workflow 30 |
 | DEC-444 | A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir | — |
@@ -145,14 +146,14 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-300 | O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail (mudou em parte: DEC-309, DEC-341) | — |
 | DEC-298 | As credenciais do painel e das saídas: o painel, a AVX e o RXSync construídos e desligados | — |
 | DEC-297 | As saídas da AVX e do RXSync prontas, e os avisos das clínicas como o RXSync manda | — |
-| DEC-296 | O protótipo 5 aprovado e a página do painel de TV no `marialuisa-painel` | — |
+| DEC-296 | O protótipo 5 aprovado e a página do painel de TV no `marialuisa-painel` (mudou em parte: DEC-447) | — |
 | DEC-295 | O painel de TV: o protótipo 5, com mais respiro, um 3D mais vivo e a sala de controle de bom gosto | trava 70 |
 | DEC-294 | O 85 leva as melhorias ao GitHub, e o "não" do Jean fica gravado (mudou em parte: DEC-382, DEC-394) | sql/100; workflow 85 |
 | DEC-293 | O painel de TV: o protótipo 3 não aprovado; o protótipo 4 com ajustes finos na mesma linha | — |
 | DEC-292 | A Diretora propõe a meta de cada frente, depois de 4 semanas de dados de verdade | — |
 | DEC-291 | As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20) (mudou em parte: DEC-382, DEC-394) | sql/099; workflow 85 |
 | DEC-290 | O nome e a data conferidos na saída (trava 80) | sql/098; trava 80 |
-| DEC-289 | A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada | sql/097 |
+| DEC-289 | A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada (mudou em parte: DEC-447) | sql/097 |
 | DEC-288 | O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente (mudou em parte: DEC-305) | — |
 | DEC-287 | O chat do site do RXSync: a vez que falhou volta, e a dúvida que ela não sabia fica | sql/096 |
 | DEC-286 | O painel de TV: o protótipo 2, em 3D, com o fluxo ao vivo e os gráficos | — |
@@ -503,7 +504,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 67 | O que está travado só muda por PR, e o PR diz isso no título; o `verificar.mjs` confere, pela lista do `scripts/travados.json` | Git |
 | 68 | Os leads vêm só do Google Maps, com o número comercial publicado, sem conferência de CNPJ; nunca telefone pessoal de sócio, Instagram ou outra rede social (…) | n8n, banco |
 | 69 | A escalada pausa o contato: o interessado quente, o pedido de LGPD, o risco de bloqueio e a exceção sem saída vão ao WhatsApp do Jean na hora, e o contato (…) | n8n, banco |
-| 70 | O painel de TV só lê os totais e tipos de uma lista fixa, por uma leitura própria só de leitura, sem texto de conversa, número nem nome; o repositório público (…) | n8n, banco, Git |
+| 70 | O painel de TV só lê os totais e tipos de uma lista fixa, por uma leitura própria só de leitura, sem texto de conversa, número de telefone nem nome de pessoa (…) | n8n, banco, Git |
 | 71 | A marca e o papel vêm só da chave do negócio; o corpo com `marca` é recusado; uma chave nunca lê nem escreve outra marca | n8n, banco |
 | 72 | O evento repetido não faz nada duas vezes: o `evento_id` é único por marca | banco |
 | 73 | A mesma pessoa em duas marcas são dois contatos, sem histórico cruzado; o "pare" vale para todas as marcas, para sempre | banco |

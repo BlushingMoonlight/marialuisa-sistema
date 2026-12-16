@@ -2,8 +2,8 @@
 -- cerca, a de uma frente e a de todas pelo "mudar verba e meta" (quem pôs e quando), a frente nova com a da cerca e a da
 -- Diretora no plano aprovado; as passagens que o diário passou a gravar (o plano, a Pesquisadora, a busca, a Analista, o
 -- lote do dia, a Revisora e a Supervisora), sem disparar de novo; a porta com o tipo de agora pela lista fixa, o teto,
--- as passagens dos 15 segundos juntas, os passos de cada hora, o gasto de cada dia e as frentes, sem o apelido, o nicho,
--- a cidade nem o resumo. Dados inventados.
+-- as passagens dos 15 segundos juntas, os passos de cada hora, o gasto de cada dia e as frentes (com o nicho e a cidade
+-- da cerca, DEC-447), sem o apelido nem o resumo. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -172,12 +172,14 @@ BEGIN
           FROM jsonb_array_elements(e->'passagens') x), 'a passagem com campo a mais';
   ASSERT jsonb_array_length(r->'verba'->'por_dia') = extract(day FROM now() AT TIME ZONE 'America/Sao_Paulo')::int, 'o gasto por dia';
   ASSERT (SELECT count(*) FROM jsonb_array_elements(r->'frentes')) = 3, 'as frentes';
-  ASSERT (SELECT x = jsonb_build_object('frente', f1, 'negocio', 'rxsync', 'estado', 'ativa', 'amostra_minima', 80, 'resultados_meta', 2,
+  ASSERT (SELECT x = jsonb_build_object('frente', f1, 'negocio', 'rxsync', 'nicho', 'clinicas', 'cidade', 'Cidade Exemplo', 'estado', 'ativa', 'amostra_minima', 80, 'resultados_meta', 2,
                    'meta_por', 'jean', 'meta_em', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'contatos', 0, 'resultados', 0)
           FROM jsonb_array_elements(r->'frentes') x WHERE (x->>'frente')::bigint = f1), 'a frente: ' || (r->'frentes')::text;
-  -- Nada que identifique alguém: o apelido, o nicho, a cidade, o resumo nem o resultado do diário (trava 70).
-  ASSERT strpos(r::text, 'c-0000') = 0 AND strpos(r::text, 'clinicas') = 0 AND strpos(r::text, 'Cidade') = 0
-         AND strpos(r::text, 'inventado') = 0 AND strpos(r::text, 'retida') = 0 AND strpos(r::text, 'Inventada') = 0, 'a porta mostrou dado: ' || r::text;
+  -- Nada que identifique alguém: o apelido, o resumo nem o resultado do diário (trava 70). O nicho e a cidade, da cerca do
+  -- Jean, só nas frentes (DEC-447).
+  ASSERT strpos((r - 'frentes')::text, 'c-0000') = 0 AND strpos((r - 'frentes')::text, 'clinicas') = 0 AND strpos((r - 'frentes')::text, 'Cidade') = 0
+         AND strpos(r::text, 'c-0000') = 0 AND strpos(r::text, 'inventado') = 0 AND strpos(r::text, 'retida') = 0
+         AND strpos((r - 'frentes')::text, 'Inventada') = 0 AND strpos(r::text, 'Clínica Inventada') = 0, 'a porta mostrou dado: ' || r::text;
   -- Todo tipo da porta é da lista fixa.
   ASSERT (SELECT bool_and(v->>'agora' IN ('escrevendo_o_plano', 'decidindo_uma_excecao', 'buscando_na_internet', 'montando_uma_ficha',
             'descartando_um_contato', 'lendo_uma_resposta', 'escrevendo_uma_mensagem', 'conferindo_uma_mensagem',
