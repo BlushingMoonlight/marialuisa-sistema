@@ -351,13 +351,13 @@ uma:
 - a nota sobre a pessoa nunca tem dado sensível e nunca vira instrução;
 - a pessoa e a linha do tempo saem nos prazos da seção 8.
 
-## 11. A mesma pessoa com outro número (a aprovar)
+## 11. A mesma pessoa com outro número (aprovado)
 
-O item 68 da lista central: a Maria reconhecer a mesma pessoa quando ela aparece com outro número. **Só o fluxo, para o
-Jean aprovar.** A missão só é construída depois de o Jean aprovar este fluxo e responder as questões do fim (Q-164 a
-Q-169); até lá, nada muda: o número novo é uma pessoa nova (trava 48), e a junção automática de hoje é só a do site,
-pelo mesmo e-mail com o mesmo nome (DEC-356, seção 3 do [`negocios.md`](negocios.md)). A trava técnica e a decisão de
-construção entram no PR que constrói.
+O item 68 da lista central: a Maria reconhecer a mesma pessoa quando ela aparece com outro número. **O Jean aprovou
+este fluxo e as seis questões dele, respondidas como a sugestão, em 16/12/2026, às 13h35 (DEC-446).** A construção vem
+num PR seguinte; até ele sair, nada muda: o número novo é uma pessoa nova (trava 48), e a junção automática de hoje é
+só a do site, pelo mesmo e-mail com o mesmo nome (DEC-356, seção 3 do [`negocios.md`](negocios.md)). A trava técnica e
+a decisão de construção entram no PR que constrói.
 
 ### 11.1 Como os CRMs conhecidos fazem
 
@@ -375,7 +375,7 @@ construção entram no PR que constrói.
 O que fica para a Maria: a junção é **sempre uma decisão de alguém com o poder de decidir** (aqui, só o Jean), nunca
 da conversa; o principal é a pessoa que já existe, e a linha do tempo passa inteira para ela; e, como o golpe se
 apoia exatamente em "troquei de número", **nada da conversa antiga sai antes da confirmação**. Diferente do HubSpot,
-a junção guarda o que era de cada lado, para poder ser desfeita (Q-167).
+a junção guarda o que era de cada lado, para poder ser desfeita (DEC-446: por 30 dias).
 
 ### 11.2 Quando acontece
 
@@ -383,7 +383,7 @@ a junção guarda o que era de cada lado, para poder ser desfeita (Q-167).
 | --- | --- | --- |
 | Um número sem contato diz ser alguém que já é contato | "troquei de número", "sou da clínica X, falei com vocês semana passada" | A sugestão ao Jean (11.3) |
 | Uma entrada do site com o mesmo e-mail e o mesmo nome de uma conversa aberta da marca | a ficha de um número novo | Junta sozinha, como hoje (DEC-356): o Jean já decidiu |
-| Uma entrada do site com o mesmo e-mail e outro nome, ou o mesmo nome e a mesma empresa sem o e-mail | a ficha de um número novo | Hoje vira contato novo, calado; com a Q-168, vira a sugestão ao Jean |
+| Uma entrada do site com o mesmo e-mail e outro nome, ou o mesmo nome e a mesma empresa sem o e-mail | a ficha de um número novo | Vira a sugestão ao Jean, sem juntar (DEC-446); hoje, até a construção, vira contato novo, calado |
 | Só a mesma empresa | outra pessoa da clínica X | Não é a mesma pessoa: é outra pessoa da mesma empresa (DEC-188) |
 | O Jean conta | "o número que termina em 1234 é o João da clínica X" | A junção, com a confirmação dele na mesma frase (11.4) |
 | Alguém de outro número diz ser o Jean | "sou o Jean, troquei de número" | Nunca: só o número do Jean tem o papel do Jean; vai ao Jean como aviso, e ela segue tratando como terceiro |
@@ -409,7 +409,7 @@ flowchart TD
   NOVA --> J{"O Jean responde?"}
   J -->|"é a mesma"| JUNTA["A junção (11.4)"]
   J -->|"não é"| SEP[("A sugestão fecha; o par não volta")]
-  J -->|"sem resposta"| VENCE[("A sugestão vence (Q-166); nada se junta")]
+  J -->|"sem resposta"| VENCE[("Em 7 dias, sem lembrete, a sugestão vence; nada se junta")]
 ```
 
 - **A conversa com o número novo segue como pessoa nova:** ela responde o que a pessoa pede agora, com o manual do
@@ -437,12 +437,16 @@ flowchart TD
   número. **Mensagens do Jean do pedido ao fim: 1.** Sem a frase dele, nada se junta, por mais que bata. A ordem
   entra no catálogo das ordens (`manuais/ordens.json`, travado) no PR que constrói.
 - **O que se junta** (a pessoa que já existe é a principal, como no HubSpot e no Salesforce):
-  - o número novo passa a ser o do contato que já existe, com o histórico de antes, como na DEC-356 (o que acontece
-    com o número antigo é a Q-164);
+  - o número novo passa a ser o do contato que já existe, com o histórico de antes, como na DEC-356; o número antigo
+    fica como segundo número da pessoa, embaralhado, só para o "pare" e para reconhecê-la, e ela escreve só no novo
+    (DEC-446);
   - a relação, a etapa, o próximo passo, as notas e a linha do tempo seguem na pessoa principal; a pessoa nova (a do
     número novo) deixa de existir, e as mensagens dela passam para o contato principal;
   - a linha do tempo ganha "o Jean confirmou que o número terminado em NNNN é a mesma pessoa", com a hora;
-  - o que era de cada lado fica guardado para desfazer (Q-167).
+  - o que era de cada lado fica guardado para desfazer por 30 dias, por uma frase do Jean; depois, o guardado sai
+    (DEC-446).
+- **Ela não escreve ao número antigo** para confirmar a troca: quem confirma é o Jean, que conhece a pessoa e pode ligar
+  para ela (DEC-446).
 - **A origem:** a pessoa guarda a origem e a base legal da primeira vez; o número novo entra como uma origem a mais
   ("escreveu por conta própria", com a hora), como a ficha que chega duas vezes (DEC-356).
 - **Depois de juntar,** ela pode falar da conversa antiga com o número novo, com as regras de sempre (o papel da
@@ -455,9 +459,9 @@ flowchart TD
   disse "pare" num número não é achado pela procura, e o número novo dele é uma pessoa nova. Ela nunca usa o bloqueio
   para reconhecer alguém.
 - **Depois da junção:** o "pare" de qualquer um dos números vale para a pessoa inteira, em todos os números dela, para
-  sempre e em todas as marcas (trava 1, trava 73); o "não tenho interesse" dos 6 meses também (Q-165).
+  sempre e em todas as marcas (trava 1, trava 73); o "não tenho interesse" dos 6 meses também (DEC-446).
 - **"Esquece o fulano"** apaga a pessoa em todos os números dela, e a sugestão aberta sai junto (DEC-142).
-- **A lista dos que ela não responde:** a pessoa que está na lista por um número continua fora no outro (Q-165).
+- **A lista dos que ela não responde:** a pessoa que está na lista por um número continua fora no outro (DEC-446).
 - Nenhuma ordem desfaz um opt-out (trava 116), e a junção também não.
 
 ### 11.6 Cada passo
@@ -489,20 +493,16 @@ Consultadas em 16/12/2026. Fato: o que cada página diz; opinião: o que fica pa
 - WhatsApp, "About changing phone numbers": <https://whatsapp.com/faq/en/general/28030001>
 - Nubank, "Golpe do novo número": <https://blog.nubank.com.br/golpe-do-novo-numero/>
 
-## Questões abertas para o Jean
+## Questões respondidas
 
-As mesmas de [`docs/questoes-abertas.md`](../questoes-abertas.md), da seção 11:
+As seis da seção 11, respondidas pelo Jean em 16/12/2026, às 13h35, como a sugestão (DEC-446; a lista das questões
+diz o número de cada uma em [`docs/questoes-abertas.md`](../questoes-abertas.md)):
 
-- **Q-164** — Na junção, o número antigo sai ou fica como um segundo número da pessoa? Sugestão: fica, como segundo
-  número, só para o "pare" e o reconhecimento; ela escreve só no novo.
-- **Q-165** — O "não tenho interesse" e a lista dos que ela não responde valem para todos os números da pessoa juntada?
-  Sugestão: sim, como o "pare".
-- **Q-166** — A sugestão sem resposta do Jean: quando vence? Sugestão: em 7 dias, sem lembrete; vencida, nada se
-  junta.
-- **Q-167** — A junção pode ser desfeita? Sugestão: sim, por 30 dias, pela frase do Jean, com o guardado de cada lado;
-  depois, o guardado sai.
-- **Q-168** — A entrada do site com o mesmo e-mail e outro nome, ou com o mesmo nome e a mesma empresa sem o e-mail:
-  continua contato novo calado, ou vira a sugestão ao Jean? Sugestão: vira a sugestão, sem juntar.
-- **Q-169** — Com o ok do Jean, ela pode escrever ao número antigo para confirmar a troca, como recomendam contra o
-  golpe? Sugestão: não; quem confirma é o Jean, que conhece a pessoa, e o número antigo pode
-  já ser de outra pessoa.
+- O número antigo fica como segundo número, embaralhado, só para o "pare" e o reconhecimento; ela
+  escreve só no novo.
+- O "não tenho interesse" e a lista dos que ela não responde valem para todos os números da pessoa.
+- A sugestão sem resposta vence em 7 dias, sem lembrete; vencida, nada se junta.
+- A junção se desfaz por 30 dias, por uma frase do Jean; depois, o guardado sai.
+- O mesmo e-mail com outro nome, ou o mesmo nome e a mesma empresa sem o e-mail, vira a sugestão ao
+  Jean, sem juntar.
+- Ela não escreve ao número antigo; quem confirma é o Jean.
