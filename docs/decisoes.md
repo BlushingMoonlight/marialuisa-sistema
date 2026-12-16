@@ -4,8 +4,36 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-444**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-445**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-444 — A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir
+
+16/12/2026. Pedido do Jean, pelo orquestrador, depois de a Action "Publicar no banco e no n8n" cair várias vezes em
+16/12 com o ConnectTimeout (o tempo de conexão de 10 s do fetch do Node) no passo "1. Publicar o 00 e o 01" e passar ao
+rodar de novo à mão. As 4 tentativas da DEC-380 (50 s no total) não bastaram. **Muda em parte a DEC-380 e a DEC-383.**
+
+- **Só na Action "Publicar no banco e no n8n"** (as variáveis `N8N_CONEXAO_S` e `N8N_ESPERA_MAX_S` no `publicar.yml`):
+  a cópia, o vigia e o computador ficam como estavam (4 tentativas, 5, 15 e 30 s), porque as Actions deles têm teto de
+  5 e 10 minutos.
+- **O tempo de conexão é de 30 s:** o pedido sai por um cliente próprio do `scripts/n8n_api.mjs` (o `node:https`, uma
+  conexão nova a cada pedido), porque o fetch do Node não deixa mudar os 10 s sem uma biblioteca de fora.
+- **As novas tentativas:** até 8 por chamada, com esperas de 10, 20, 30, 60, 90, 120 e 150 s, e no máximo 8 minutos de
+  espera somados no passo inteiro (todas as chamadas daquele passo). Vale em todo passo que chama o n8n: o 00 e o 01, o
+  SQL, os outros workflows, os manuais e o arquivamento. Um aviso no log a cada tentativa.
+- **Nada roda duas vezes:** a conexão que nem abriu (e o 503 do proxy, sem o n8n atrás) repete, como na DEC-380. A
+  conexão que caiu no meio (e o 502 e o 504 do proxy) repete a leitura; a gravação só repete quando é segura:
+  - o PUT do workflow grava o workflow inteiro de novo (gravar duas vezes dá o mesmo);
+  - o POST que cria um workflow relê a lista do n8n e, se o workflow já nasceu, fica com ele (nunca cria dois);
+  - ligar, desligar, arquivar e apagar releem o workflow e não repetem o que já valeu;
+  - o SQL repete, porque o 00 espera a vez e confere a `ml.sql_aplicados` antes de rodar (o arquivo já aplicado volta
+    "ja_aplicado"); o manual repete, porque o 03 só regrava a mesma cópia. Cada tentativa pede uma prova nova do GitHub.
+  - Qualquer outra gravação que caiu no meio continua sem repetir.
+- **O teto do job passa de 20 para 30 minutos** (ADR 0016): a publicação normal leva até 4 minutos, um passo com o n8n
+  fora do ar espera até 8 minutos mais as tentativas de conexão, e o passo que esgota as tentativas falha (os seguintes
+  não rodam).
+- Teste em `testes/n8n/publicar_tenta_de_novo.mjs` (Action "Conferir n8n e SQL"), com o fetch de mentira e um servidor
+  local para o tempo de conexão.
 
 ## DEC-443 — O aviso do lead em palavras: o artigo da empresa, a origem, a escolha que não é "Escreveu" e o comando de parar
 
