@@ -6,7 +6,7 @@ para o revisor de cada PR. Segue o método de [LEIA-ME.md](LEIA-ME.md): só o fl
 de hoje ([empresa.md](empresa.md)) e à prospecção ([prospeccao.md](prospeccao.md)) só é citado aqui.
 
 **Estado:** aprovado pelo Jean em 17/12/2026, com as sugestões aceitas de antemão (DEC-460), e a construir, em partes
-paralelas (seção 13). Até a construção sair, nada muda no que roda: a AVX fica só com o site (DEC-331), não prospecta
+paralelas (seção 13), e a Política da AVX já saiu (seção 11). Até a construção sair, nada muda no que roda: a AVX fica só com o site (DEC-331), não prospecta
 (DEC-336) e a cerca recusa a frente da AVX (`avx_so_site`, trava 108). A construção muda a DEC-331 e a DEC-336 só na
 prospecção: o site continua chegando direto à Maria como hoje (seção 3.8 de [negocios.md](negocios.md)).
 
@@ -35,12 +35,14 @@ flowchart TD
 | Público | só empresas: escritórios de arquitetura, escritórios de design de interiores, construtoras e incorporadoras de alto padrão | o público da DEC-133 e do material para arquitetos (DEC-177); quem anuncia o serviço publicamente (DEC-103) |
 | Fora | pessoa física a frio, nunca: o morador chega só pelo site, como hoje (DEC-331) | o legítimo interesse vale para a oferta ligada à atividade da empresa ([prospeccao.md](prospeccao.md), seção 3) |
 | Região | Balneário Camboriú, Itapema, Itajaí, Florianópolis e Joinville | a AVX é sediada em Florianópolis, e o prazo e o check-up fora de SC esperam o Jean (DEC-133, DEC-265) |
-| Oferta | só a reunião com a equipe da AVX, gratuita e sem compromisso, de preferência com uma planta, como diz o material | o material termina nela; na AVX, o próximo passo é sempre a reunião (DEC-133, DEC-319) |
+| Oferta | só a reunião com a equipe da AVX, gratuita e sem compromisso, como diz o material; a planta só na reunião, nunca pedida nem recebida na conversa | o material termina nela; na AVX, o próximo passo é sempre a reunião (DEC-133, DEC-319) |
 | Nunca | preço, valor, desconto, condição, comissão ou reserva técnica (a RT só se perguntarem, como o manual já diz) | fechar e valor são do Jean (DEC-002); a trava 42 retém valor da AVX |
 
 Os nichos da AVX, na lista dos nichos da empresa, com o negócio `avx`: `escritorios de arquitetura`,
 `escritorios de design de interiores` e `construtoras e incorporadoras`. Cada um tem o seu roteiro e a sua primeira
-rodada. A ordem: arquitetura primeiro, depois design de interiores, depois construtoras e incorporadoras.
+rodada. O de arquitetura já tem o teste de legítimo interesse
+([`docs/juridico/legitimo-interesse-arquitetura.md`](../juridico/legitimo-interesse-arquitetura.md)); os de design
+de interiores e de construtoras e incorporadoras não têm, e a parte 4 escreve os dois, no mesmo molde. A ordem: arquitetura primeiro, depois design de interiores, depois construtoras e incorporadoras.
 
 ## 3. A abertura, o roteiro e a primeira rodada
 
@@ -59,7 +61,7 @@ flowchart TD
 ```
 
 - **De onde sai o texto:** do material para arquitetos (a automação que não muda o projeto, a tecnologia que some na
-  arquitetura, a obra que não atrasa, o suporte que é da AVX e não do arquiteto, a reunião levando uma planta) e do
+  arquitetura, a obra que não atrasa, o suporte que é da AVX e não do arquiteto, a reunião com a equipe) e do
   "Com quem e para onde" do `manuais/negocio_avx.md`. As frases de redação fechada entram como estão, com a vírgula no
   lugar do travessão (DEC-107).
 - **As duas aberturas** (DEC-105): a A pelo ângulo do projeto ("a automação que não desenha por cima do seu projeto"), a
@@ -67,14 +69,21 @@ flowchart TD
   por que escolheu aquele escritório e uma pergunta aberta sobre o trabalho dele; curta, sem emoji, sem link, sem citar
   a IA nem o Jean, com a origem "do Google" (os limites do `CLAUDE.md`, trava 36, DEC-347). Na construtora e
   incorporadora, o ângulo é o empreendimento de alto padrão e o que deixar previsto na obra (a ficha técnica).
+- **Como o roteiro chega ao banco:** o roteiro de cada nicho fica no `manuais/negocio_avx.md`, aprovado pelo Jean no
+  PR. Antes da primeira rodada, o Projeto faz a pesquisa do nicho, como sempre (DEC-105), e monta o roteiro a partir do
+  do manual, sem trocar o texto aprovado; o "criar missão" grava a versão na `ml.roteiros` com o negócio `avx` e o
+  nicho, e é essa versão que vira a abertura testada depois de sair.
 - **A abertura é por negócio e por nicho:** a da RXSync nunca vai a uma frente da AVX, nem a da AVX a uma da RXSync
   (`ml.roteiros` já guarda o negócio; a leitura da abertura confere os dois).
+- **A construtora como público:** o "nunca cite construtora" do manual da AVX continua para o portfólio e as obras (ela
+  nunca diz que a AVX trabalhou com tal construtora); falar com a construtora que é o contato da conversa é outra coisa
+  e pode.
 - **As objeções do roteiro**, só com o que está no material e no manual: "já tenho um eletricista ou integrador" (o
   ponto único de contato e o suporte da AVX); "meu cliente não pede automação" (a tecnologia some na arquitetura, só o
-  resultado aparece); "a obra já está adiantada" (na casa pronta, "instalação sem obras, em média 7 dias úteis"); "e se
+  resultado aparece); "a obra já está adiantada" (a ficha técnica diz o que ainda dá para deixar previsto em cada ambiente); "e se
   cair a internet" ("processamento 100% local, a casa funciona com ou sem internet"); "quanto custa" ou "qual a RT" (a
   equipe trata na reunião, sem número); "vocês atendem a minha cidade" (no Sul, a equipe confirma na reunião).
-- **Quando chamar o Jean** (o lead): a pessoa aceita a reunião, pede para mandar uma planta, pergunta de valor,
+- **Quando chamar o Jean** (o lead): a pessoa aceita a reunião, quer mandar uma planta, pergunta de valor,
   orçamento ou RT, pede o material por e-mail (DEC-158), ou conta uma obra de alto padrão em fase de projeto.
 
 ## 4. A conversa até a reunião
@@ -86,17 +95,21 @@ do nicho. O que é próprio da AVX:
 flowchart TD
   R["Resposta do escritório"] --> S{"Pediu para sair?"}
   S -->|"sim"| BL[("Bloqueio para sempre, confirmação, fim")]
-  S -->|"não"| E["Escuta primeiro: o tipo de projeto, a fase da obra, o cliente (DEC-392)"]
+  S -->|"não"| E["Escuta primeiro: só o tipo de projeto e a fase da obra (DEC-392, trava 68)"]
   E --> Q{"Em que pé está?"}
   Q -->|"sem interesse"| SI["Agradece, sem insistir; sem_interesse na AVX"]
   Q -->|"quer entender melhor"| MA["Responde pelo roteiro; o material para arquitetos pela biblioteca, quando cabe (DEC-401)"]
   Q -->|"não é comigo"| QD["Pergunta quem cuida dos projetos (a indicação de quem decide)"]
   Q -->|"o que o roteiro chama de lead"| LE["Oferece a reunião com a equipe pelos 2 horários livres da agenda (DEC-384)"]
   MA --> Q
-  LE --> FI[("A ficha de passagem: o escritório, o tipo de obra, a fase, quem decide, a planta, o próximo passo")]
+  LE --> FI[("A ficha de passagem: o escritório, o tipo de obra, a fase, quem decide, tem planta: sim ou não, o próximo passo")]
   FI --> AV["Aviso ao Jean, na hora, com a marca AVX; ele confirma a reunião"]
 ```
 
+- **Só o escritório, nunca o cliente dele** (trava 68, DEC-339): a escuta fica no tipo de projeto e na fase da obra;
+  ela nunca pergunta nem guarda o nome, o endereço, a casa ou a vida do cliente do escritório. A planta é só da reunião
+  com a equipe: ela nunca pede nem recebe planta na conversa; se a pessoa mandar uma, o arquivo vai ao Jean sem a IA
+  ler, e ela responde que a equipe vê na reunião.
 - **O tom:** o do manual da AVX, de quem entende de projeto: o assunto é iluminação e cortinas pensadas no projeto, não
   "tecnologia"; o melhor momento é o projeto executivo, antes do forro e da marcenaria; a promessa é não expor o
   arquiteto diante do cliente. No máximo 2 ou 3 perguntas na conversa toda (DEC-270).
@@ -116,6 +129,9 @@ O mesmo funil do [crm.md](crm.md), com a marca AVX: a empresa entra como contata
 conversando quando responde e segue até a reunião. A pessoa e a empresa são uma só em todas as missões; o escritório
 que já é contato do site da AVX (seção 3.8 de [negocios.md](negocios.md)) não entra numa prospecção (a lista recusa
 quem tem missão aberta ou já falou com a marca). O retorno de quem disse "depois" segue a seção 4 do CRM.
+
+Uma marca não aborda a frio quem já é contato da outra: a abordagem a frio da AVX recusa quem já é contato da RXSync, e
+o inverso, salvo quando o Jean indica a pessoa na missão dele (DEC-342).
 
 ## 6. A cerca, as frentes e a verba
 
@@ -157,7 +173,7 @@ quem tem missão aberta ou já falou com a marca). O retorno de quem disse "depo
 | 140 (nova) | a AVX só prospecta empresas, nos nichos da AVX da lista e nas cidades que o Jean der; a missão de prospecção da AVX e a frente da AVX só com o `avx.prospeccao` ligado (desligado ao nascer, trava 87) |
 
 Continuam iguais: o opt-out na hora e para sempre, a origem de cada contato, a frio uma vez só (DEC-391), a janela, os
-freios, o teto de gasto, a trava 42 e a trava 82.
+freios, o teto de gasto, a trava 42, a trava 68 (só o escritório, nunca o cliente dele) e a trava 82.
 
 ## 9. Os avisos ao Jean
 
@@ -184,32 +200,31 @@ linha 4): a AVX entra com os abordados, os leads e as reuniões, como a RXSync.
 
 ## 11. A Política da AVX
 
-A DEC-226 pede um parágrafo curto na Política da AVX antes de a AVX prospectar: que a AVX contata empresas a partir do
-número comercial publicado no Google, com que finalidade, por quanto tempo guarda e como pedir para sair. Ele entra no
-`avxautomacao`, com a versão e a data novas, **antes da primeira mensagem**; o texto é jurídico e o Jean, formado em
-Direito, revisa no PR.
+O parágrafo que a DEC-226 pede (que a AVX contata empresas a partir do número comercial publicado no Google, com que
+finalidade, por quanto tempo guarda e como pedir para sair) já saiu no `avxautomacao#86`, na versão 11 da Política,
+aprovada pelo Jean em 17/12/2026. Não é mais parte da construção.
 
 ## 12. As mensagens do Jean
 
-Do fim da construção até a empresa trabalhar para a AVX: 2 para ligar o `avx.prospeccao` (o pedido e o "pode"), 3 na
+Do fim da construção até a empresa trabalhar para a AVX (o "liga" só com a Política no ar, seção 11): 2 para ligar
+o `avx.prospeccao` (o pedido e o "pode"), 3 na
 primeira rodada de cada nicho (o pedido da pesquisa, o "manda as primeiras" com o intervalo e o "pode") e 2 na cerca
 (o "bora trabalhar" com a frente da AVX e o "pode").
 
 ## 13. Construção em partes paralelas
 
-Cinco partes independentes, cada uma num agente e num PR, sem mexer nos arquivos das outras. Os arquivos que todas
+Quatro partes independentes, cada uma num agente e num PR, sem mexer nos arquivos das outras. Os arquivos que todas
 tocam só no fim (o `docs/decisoes.md`, com a DEC da parte no topo; o `docs/travas.md`, só a linha da trava da parte; e
 o `docs/indice.md`, gerado) se resolvem assim: cada parte escreve só o seu bloco, e quem entra depois atualiza com a
-`main` e roda `node scripts/indice.mjs --gravar` de novo. A ordem do Merge: 5 e 4 quando quiserem; 1, depois 2, depois
-3. A empresa só fala pela AVX depois das cinco e do "liga" do Jean.
+`main` e roda `node scripts/indice.mjs --gravar` de novo. A ordem do Merge: 4 quando quiser; 1, depois 2, depois 3. A
+empresa só fala pela AVX depois das quatro e do "liga" do Jean.
 
 | Parte | O que faz | Arquivos | Números reservados |
 | --- | --- | --- | --- |
-| 1. A cerca e a verba (travado) | a `ml.bora_trabalhar` aceita a frente da AVX com o `avx.prospeccao` ligado (sai o `avx_so_site`), a lista dos nichos guarda o negócio do roteiro, a parte da verba por negócio (na cerca e na `ml.frentes_do_dia`), a Diretora sem frente nova da AVX (na `ml.gravar_plano`), o relatório do 78 por negócio e o aviso da parte que acabou (o 30); as travas 60, 108 e 126 | `sql/220_prospeccao_avx_cerca.sql`, `testes/banco/220_prospeccao_avx_cerca.sql`, `docs/fluxo/empresa.md`, `n8n/74 - Empresa - Bora trabalhar.json`, `n8n/78 - Empresa - Trabalho do dia.json`, `n8n/30 - Avisos - Avisar o Jean.json` | `sql/220`, a decisão 461, travas 138 e 139 |
-| 2. A missão da AVX | o "criar missão" de prospecção com o negócio `avx` só com o `avx.prospeccao` ligado e só nos nichos da AVX (substitui a DEC-336), o `avx.prospeccao` construído e desligado, os três nichos da AVX na lista, as instruções do Projeto (a recusa nova no lugar do `avx_so_site`, a AVX entre os negócios com manual) | `sql/221_prospeccao_avx_missao.sql`, `testes/banco/221_prospeccao_avx_missao.sql`, `docs/fluxo/prospeccao.md`, `docs/fluxo/negocios.md`, `manuais/projeto_detalhe.md`, `manuais/projeto.md`, `manuais/projeto.txt` | `sql/221`, a decisão 462, trava 140 |
+| 1. A cerca e a verba (travado) | o touch point `avx.prospeccao` construído e desligado, a `ml.bora_trabalhar` aceita a frente da AVX só com ele ligado (sai o `avx_so_site`), a lista dos nichos guarda o negócio do roteiro, a parte da verba por negócio (na cerca e na `ml.frentes_do_dia`), a Diretora sem frente nova da AVX (na `ml.gravar_plano`), o relatório do 78 por negócio e o aviso da parte que acabou (o 30); as travas 60, 108 e 126 | `sql/220_prospeccao_avx_cerca.sql`, `testes/banco/220_prospeccao_avx_cerca.sql`, `docs/fluxo/empresa.md`, `n8n/74 - Empresa - Bora trabalhar.json`, `n8n/78 - Empresa - Trabalho do dia.json`, `n8n/30 - Avisos - Avisar o Jean.json` | `sql/220`, a decisão 461, travas 138 e 139 |
+| 2. A missão da AVX | o "criar missão" de prospecção com o negócio `avx` só com o `avx.prospeccao` ligado e só nos nichos da AVX (substitui a DEC-336; o touch point vem da parte 1), os três nichos da AVX na lista, as instruções do Projeto (a recusa nova no lugar do `avx_so_site`, a AVX entre os negócios com manual) | `sql/221_prospeccao_avx_missao.sql`, `testes/banco/221_prospeccao_avx_missao.sql`, `docs/fluxo/prospeccao.md`, `docs/fluxo/negocios.md`, `manuais/projeto_detalhe.md`, `manuais/projeto.md`, `manuais/projeto.txt` | `sql/221`, a decisão 462, trava 140 |
 | 3. Os papéis (travado) | a Diretora com as duas partes, a Pesquisadora com a ficha da AVX, a Supervisora e a Revisora com os casos da AVX, a Analista pela reunião; os conjuntos de teste de cada papel; o `sql/222` só se a Revisora precisar de regra nova no banco | `manuais/papeis/*.md`, `testes/papeis/`, `n8n/71 - Empresa - Ler as pesquisas.json`, `n8n/72 - Empresa - Supervisionar.json`, `n8n/76 - Empresa - Diretora.json`, `n8n/83 - Empresa - Analista.json` (só os pedidos à IA), `sql/222` se precisar | `sql/222`, a decisão 463, trava 141 se precisar |
-| 4. O manual e os roteiros | a parte da prospecção no manual da AVX (o público, o tom, as objeções, quando chamar o Jean, a indicação, o material) e os roteiros dos três nichos (as aberturas A e B, as objeções, quando chamar), escritos a partir do material, para o Jean aprovar no PR; a AVX de volta no manual de prospecção | `manuais/negocio_avx.md`, `manuais/prospeccao.md`, `manuais/vendas.md` | a decisão 464 |
-| 5. A Política da AVX | o parágrafo da prospecção (seção 11), a versão e a data novas e o `lastmod`; o Jean revisa o texto | no `avxautomacao`: `privacidade.html`, `sitemap.xml`, `DECISOES.md` | a DEC seguinte do `DECISOES.md` de lá |
+| 4. O manual e os roteiros | a parte da prospecção no manual da AVX (o público, o tom, as objeções, quando chamar o Jean, a indicação, o material) e os roteiros dos três nichos (as aberturas A e B, as objeções, quando chamar), escritos a partir do material, para o Jean aprovar no PR; a AVX de volta no manual de prospecção; os testes de legítimo interesse de design de interiores e de construtoras e incorporadoras, no molde do de arquitetura | `manuais/negocio_avx.md`, `manuais/prospeccao.md`, `manuais/vendas.md`, `docs/juridico/legitimo-interesse-design-de-interiores.md`, `docs/juridico/legitimo-interesse-construtoras.md`, `docs/juridico/LEIA-ME.md` | a decisão 464 |
 
 ## As respostas do Jean (DEC-460)
 
@@ -224,6 +239,6 @@ As oito questões do fluxo foram respondidas em 17/12/2026, como as sugestões:
 - **A abertura:** escrita a partir do material para arquitetos, aprovada pelo Jean no PR do manual, com a primeira
   rodada de cada nicho como missão no Projeto.
 - **A métrica:** reunião marcada com a equipe; a amostra e a barra iguais às da RXSync, revistas na 4ª semana.
-- **A Política da AVX:** o parágrafo da prospecção entra antes da primeira mensagem.
+- **A Política da AVX:** o parágrafo da prospecção entra antes da primeira mensagem (saiu no `avxautomacao#86`, v11).
 - **O material na conversa:** pela biblioteca, nunca na primeira mensagem, quando a pessoa pede ou depois do
   interesse.
