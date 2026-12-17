@@ -4,8 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-456**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-457**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-456 — Fluxo aprovado: a Maria no site da AVX
+
+17/12/2026. O Jean aprovou o fluxo de [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md) (o chat da Maria em qualquer
+página e no simulador, e o mordomo da demonstração do app) e aceitou as sugestões da Q-176 a Q-181. Só o fluxo: nada
+muda no que roda hoje; a construção (o SQL, o workflow 98, os dois touch points e as travas técnicas) vem nos PRs
+seguintes, desligada (trava 87), na ordem da seção 8 do fluxo.
+
+- **Q-176, as mensagens por conversa:** 20 por conversa, a Maria e o mordomo somados, e até 23 chamadas à IA (20 mais
+  3 novas tentativas); o resto igual ao mini teste da RXSync: até 6 horas, uma mensagem por vez, 8 conversas por
+  endereço e 3 por contato em 24 horas, 300 no total por dia.
+- **Q-177, a demonstração e o mordomo no site:** sim, só como demonstração; a DEC-239 do `avxautomacao` (PR #85) muda
+  a DEC-221 de lá nessa parte e entra antes deste fluxo. Até o conhecimento da AVX dizer o que o mordomo é para o
+  cliente, ele só mexe na casa da demonstração, e o que for sobre produto vai à Maria e à reunião com a equipe.
+- **Q-178, a parte do chat no manual da AVX:** uma parte curta no `manuais/negocio_avx.md`, escrita a partir do jeito
+  que já existe (o mesmo concierge, até 3 perguntas, uma por vez; ajudar pelos ambientes e pelas categorias do
+  simulador; pedir o nome e o WhatsApp ou o e-mail na primeira ou na segunda resposta, dizendo que a equipe continua
+  por lá; a reunião como sempre). O Jean aprova o texto no PR.
+- **Q-179, a conversa do site com o contato:** com o contato, a conversa do site entra na conversa da pessoa na marca
+  AVX, como texto de terceiro, e segue o prazo de guarda de sempre; sem contato, é apagada em 24 horas.
+- **Q-180, as ações do mordomo:** a lista fechada `luz` (0 a 100), `cortina` (0 a 100), `clima` (desligado ou de 18 a
+  28 graus), `musica` (desligado ou volume de 0 a 100) e `cena` (só as cenas da demonstração), nos cômodos da
+  demonstração; a lista final sai com a planta da demonstração, no PR do site, e muda só por PR nos dois
+  repositórios.
+- **Q-181, a parte do teto do dia:** o chat do site para quando o gasto do dia dele chega à metade do teto do dia
+  (R$ 20 dos R$ 40 da DEC-343), com o aviso técnico uma vez por dia; o resto fica para as conversas do WhatsApp. Não é
+  teto novo: é a parte do que já existe (trava 62).
 
 ## DEC-455 — Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado
 

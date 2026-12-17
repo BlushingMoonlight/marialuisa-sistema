@@ -29,56 +29,6 @@ exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gosta
 quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
 RXSync, e sem dizer "garante" nem prometer resultado).
 
-### Q-176 — Quantas mensagens por conversa no chat do site da AVX
-
-De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 5; o fluxo proposto em 17/12/2026, esperando a aprovação.
-
-O limite segue o modelo do mini teste da RXSync (DEC-042 e DEC-135 do `rxsync-sistema`), que dá 5 mensagens por teste. Para a Maria ajudar a montar a casa, 5 é pouco.
-
-**Sugestão:** 20 mensagens por conversa, a Maria e o mordomo somados, e até 23 chamadas à IA (20 mais 3 novas tentativas); o resto igual ao mini teste: até 6 horas, uma mensagem por vez, 8 conversas por endereço e 3 por contato em 24 horas, 300 no total por dia.
-
-### Q-177 — A demonstração do app e o mordomo voltam ao site da AVX
-
-De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 8; o fluxo proposto em 17/12/2026, esperando a aprovação.
-
-A DEC-221 do `avxautomacao` tirou do site o App AVX, o mordomo, o painel técnico e a mensalidade, e o `verificar_site.mjs` de lá bloqueia a volta. O conhecimento da AVX também não fala do mordomo.
-
-**Sugestão:** Sim, só como demonstração: uma DEC nova no `avxautomacao` muda a DEC-221 nessa parte (o conferidor passa a aceitar a demonstração), e, até o Jean escrever no conhecimento da AVX o que o mordomo é para o cliente, o mordomo só mexe na casa da demonstração, e o que for sobre produto vai à Maria e à reunião com a equipe.
-
-**Já respondida em 17/12/2026:** o Jean decidiu que sim; a DEC-239 do `avxautomacao` (PR #85) muda a DEC-221 nessa parte. Esta questão vira DEC na aprovação deste fluxo. A ordem do Merge: o `avxautomacao#85` (DEC-239) entra antes do PR deste fluxo.
-
-### Q-178 — Quem escreve a parte do chat do site no manual da AVX
-
-De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 8; o fluxo proposto em 17/12/2026, esperando a aprovação.
-
-O `manuais/negocio_avx.md` e o conhecimento da AVX têm o jeito de concierge e a ficha, mas não o chat no site (ajudar a montar a casa pelo simulador, pedir o contato cedo). A Maria não inventa regra.
-
-**Sugestão:** Uma parte curta no `manuais/negocio_avx.md`, escrita a partir do jeito que já existe: o mesmo concierge, até 3 perguntas, uma por vez; ajudar pelos ambientes e pelas categorias do simulador; pedir o nome e o WhatsApp ou o e-mail na primeira ou na segunda resposta, dizendo que a equipe continua por lá; a reunião como sempre. O Jean aprova o texto no PR.
-
-### Q-179 — A conversa do site vai junto quando a pessoa deixa o contato
-
-De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 4; o fluxo proposto em 17/12/2026, esperando a aprovação.
-
-Sem contato, a conversa é apagada 24 horas depois da última mensagem. Com contato, ela pode ir junto para a conversa da pessoa, para a Maria continuar no WhatsApp sabendo do que falaram.
-
-**Sugestão:** Sim: com o contato, a conversa do site entra na conversa da pessoa na marca AVX, como texto de terceiro, e segue o prazo de guarda de sempre; sem contato, apagada em 24 horas.
-
-### Q-180 — A lista fechada das ações do mordomo da demonstração
-
-De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 3; o fluxo proposto em 17/12/2026, esperando a aprovação.
-
-O mordomo só devolve ações de uma lista fechada, que a página aplica na casa da demonstração.
-
-**Sugestão:** `luz` (0 a 100), `cortina` (0 a 100), `clima` (desligado ou de 18 a 28 graus), `musica` (desligado ou volume de 0 a 100) e `cena` (só as cenas da demonstração), nos cômodos da demonstração; a lista final sai com a planta da demonstração, no PR do site, e muda só por PR nos dois repositórios.
-
-### Q-181 — A parte do teto do dia que o chat do site pode usar
-
-De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 5; o fluxo proposto em 17/12/2026, esperando a aprovação.
-
-O chat usa o teto de IA que já existe (R$ 40 por dia, DEC-343), sem teto novo. Com o Sonnet, a conta de perto de R$ 0,50 por conversa depende do cache de prompt (a escrita no cache entra a 1,25x a entrada, trava 62, e só a leitura sai barata). Sem cache, 20 mensagens no Sonnet com cerca de 7 mil tokens de manual e conhecimento em cada chamada saem perto de R$ 3 por conversa: dentro de R$ 20 cabem só poucas dezenas de conversas por dia. Sem um corte, o chat pode gastar o teto inteiro, e o WhatsApp dela pararia junto.
-
-**Sugestão:** O chat do site para quando o gasto do dia dele chegar à metade do teto do dia (R$ 20), com o aviso técnico uma vez por dia; o resto do teto fica para as conversas do WhatsApp. Não é teto novo: é a parte do que já existe.
-
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -255,6 +205,12 @@ O chat usa o teto de IA que já existe (R$ 40 por dia, DEC-343), sem teto novo. 
 - Q-173 → DEC-453 (a chave vai à Central da RXSync pela API, num par de PRs, depois de ligar)
 - Q-174 → DEC-453 (uma linha na Política da RXSync e na da AVX, antes de ligar)
 - Q-175 → DEC-453 (não há texto fixo: ela pergunta do jeito dela; as frases são só exemplo de tom no manual)
+- Q-176 → DEC-456 (20 mensagens por conversa no chat do site da AVX, a Maria e o mordomo somados; o resto igual ao mini teste)
+- Q-177 → DEC-456 (a demonstração e o mordomo voltam ao site só como demonstração, pela DEC-239 do `avxautomacao`)
+- Q-178 → DEC-456 (uma parte curta do chat do site no `manuais/negocio_avx.md`, a partir do jeito que já existe; o Jean aprova o texto no PR)
+- Q-179 → DEC-456 (com o contato, a conversa do site entra na conversa da pessoa na AVX; sem contato, apagada em 24 horas)
+- Q-180 → DEC-456 (a lista fechada do mordomo: luz, cortina, clima, musica e cena, nos cômodos da demonstração)
+- Q-181 → DEC-456 (o chat do site para na metade do teto do dia, R$ 20, com o aviso técnico uma vez por dia)
 
 ## Fontes
 

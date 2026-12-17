@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (428)
+## Decisões (429)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-456 | Fluxo aprovado: a Maria no site da AVX | trava 87; workflow 98 |
 | DEC-455 | Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado | sql/216; trava 135; workflow 30, 18 |
 | DEC-454 | Como a pessoa chegou: a base no banco e no 21, desligada | sql/215; trava 135; trava 87; workflow 21 |
 | DEC-453 | Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo | trava 87 |

@@ -428,8 +428,8 @@ ligado.
 
 O chat do site vira uma entrada curta: a dúvida, o nome e o WhatsApp. Não há caixa de consentimento: quem escreve pede
 a resposta, e a base legal é o pedido do titular (LGPD, art. 7º, V; DEC-312). A resposta vem da Maria, no WhatsApp. Na
-AVX, não há chat por enquanto (DEC-247); o chat da Maria dentro do site da AVX é a proposta de
-[`chat-site-avx.md`](chat-site-avx.md), esperando a aprovação do Jean.
+AVX, não há chat por enquanto (DEC-247); o chat da Maria dentro do site da AVX é o fluxo de
+[`chat-site-avx.md`](chat-site-avx.md), aprovado em 17/12/2026 (DEC-456), a construir, desligado.
 
 ```mermaid
 flowchart TD

@@ -1,9 +1,9 @@
 # Fluxo: a Maria conversando dentro do site da AVX (o chat e o mordomo da demonstração)
 
-O que é: a proposta de missão nova da Maria no papel 3 (contratada pela AVX): conversar com quem visita o site da AVX,
+O que é: a missão nova da Maria no papel 3 (contratada pela AVX): conversar com quem visita o site da AVX,
 em qualquer página e dentro do simulador, e fazer o mordomo da demonstração do app. Só o fluxo, sem visual: o que
-entra e sai, o que lê e grava, os limites, os avisos e as travas propostas. Para o Jean aprovar e para quem for
-construir. **Estado em 17/12/2026: proposta, esperando a aprovação do Jean. Nada é construído antes dela**; depois,
+entra e sai, o que lê e grava, os limites, os avisos e as travas. Para quem for construir. **Estado em 17/12/2026: aprovado pelo Jean, com as
+respostas às seis questões dele como as sugestões (DEC-456).** A construção vem nos PRs seguintes, na ordem da seção 8, e
 cada parte nasce desligada, pelo touch point dela (trava 87). A pesquisa técnica que sustenta as escolhas fica fora
 do repositório (relatórios de 17/12/2026 sobre o chat, a "casa viva" e o Home Assistant); as fontes estão no PR.
 
@@ -89,7 +89,7 @@ confere de novo antes de aplicar; o que não bate vira só a fala):
 { "fala": "texto curto", "acoes": [ { "tipo": "luz", "comodo": "sala", "valor": 40 } ] }
 ```
 
-A lista fechada proposta (Q-180): `luz` (0 a 100), `cortina` (0 a 100), `clima` (desligado ou de 18 a 28 graus),
+A lista fechada (DEC-456): `luz` (0 a 100), `cortina` (0 a 100), `clima` (desligado ou de 18 a 28 graus),
 `musica` (desligado ou volume de 0 a 100) e `cena` (só as cenas da demonstração), em cômodos da demonstração. Nenhuma
 ação fala com casa, aparelho ou servidor de verdade: a casa da demonstração vive toda no navegador.
 
@@ -108,7 +108,8 @@ não sai, e o site recebe só o código. No site, a fala entra só como texto.
 - **Entre páginas:** o site guarda só o id da conversa e as últimas mensagens para redesenhar, na memória da sessão do
   navegador; fechou o site, some. Na volta, conversa nova.
 - **No n8n (a fonte da verdade):** a conversa vive até 6 horas (como o mini teste da RXSync). Sem contato, ela é
-  apagada 24 horas depois da última mensagem. Com contato, o que acontece com ela é a Q-179.
+  apagada 24 horas depois da última mensagem. Com contato, ela entra na conversa da pessoa na marca AVX, como texto
+  de terceiro, e segue o prazo de guarda de sempre (DEC-456).
 - **O "esquecer" e o "pare"** valem como em qualquer conversa da marca, a partir do contato.
 
 ## 5. Os limites: o mesmo modelo do mini teste da RXSync
@@ -117,14 +118,14 @@ O modelo é o do mini teste do site da RXSync, no `rxsync-sistema`: sem CAPTCHA 
 com trava no banco (DEC-135, `sql/059`: `rx_mini_teste_criar` e `rx_mini_teste_reservar`; a versão atual da criação
 está no `sql/121`) e o desenho no `docs/mapa/site.md`, seção "40: mini teste da assistente". O mesmo, aqui:
 
-| Limite | No mini teste da RXSync | No chat da AVX (proposto) |
+| Limite | No mini teste da RXSync | No chat da AVX (DEC-456) |
 | --- | --- | --- |
-| Por conversa | 5 mensagens e até 8 chamadas à IA (5 mais 3 novas tentativas); a chamada que falhou devolve a mensagem, mas conta | 20 mensagens e até 23 chamadas, a Maria e o mordomo somados (Q-176) |
+| Por conversa | 5 mensagens e até 8 chamadas à IA (5 mais 3 novas tentativas); a chamada que falhou devolve a mensagem, mas conta | 20 mensagens e até 23 chamadas, a Maria e o mordomo somados (DEC-456) |
 | Duração e ritmo | até 6 horas, uma mensagem por vez | igual |
 | Por pessoa, em 24 horas | 3 testes por WhatsApp e 8 por endereço | 8 conversas por endereço; com o contato dado, 3 por telefone ou e-mail |
 | No total, por dia | 300 testes | 300 conversas |
 | Ao bater o teto do dia | o aviso uma vez por dia | o aviso técnico uma vez por dia (seção 6) |
-| O dinheiro | a chave da OpenAI só do site, com limite | o teto de verba de sempre (trava 62), e a parte do chat no dia (Q-181) |
+| O dinheiro | a chave da OpenAI só do site, com limite | o teto de verba de sempre (trava 62), e a parte do chat no dia: para na metade do teto do dia, R$ 20 (DEC-456) |
 
 Ao bater qualquer limite, o 98 devolve só o código (`conversa`, `pessoa`, `dia` ou `verba`), sem chamar a IA; a frase
 que a pessoa lê e o caminho para o formulário são do site, no PR de lá. A mensagem tem até 500 letras; a fala, até
@@ -140,7 +141,7 @@ cerca de 400 tokens; ao Claude vão só os últimos 10 turnos.
 | O 98 falhou | a falha de sempre, só o tipo | o 01 e o registro técnico |
 | O resumo do dia | uma linha: as conversas no site e quantas deixaram o contato | o resumo de sempre (DEC-262) |
 
-## 7. As travas propostas (o número sai na construção)
+## 7. As travas (o número sai na construção)
 
 - **O chat do site:** o webhook confere a origem, o tamanho e os campos conhecidos; os limites da seção 5 numa função
   com trava no banco; o id da conversa sorteado pelo banco; o histórico só no banco (o site nunca manda o histórico);
@@ -153,14 +154,15 @@ cerca de 400 tokens; ao Claude vão só os últimos 10 turnos.
   chamada a casa, aparelho ou servidor real; o mordomo não pede contato nem dado pessoal; sem o `avx.mordomo_demo`,
   nada chama a IA.
 
-## 8. A ordem de construir, depois da aprovação
+## 8. A ordem de construir
 
 1. Aqui: o SQL (a conversa, os limites com trava, a limpeza de 24 horas, os dois touch points) e o 98, desligados.
 2. No `avxautomacao`: o chat e a demonstração, pelo método do site (fluxo, prancheta, código), o endereço do 98 na CSP,
    a linha do chat e da IA na Política no mesmo PR (o `CLAUDE.md` de lá pede). A ordem do Merge: o
-   `avxautomacao#85` (a DEC-239 de lá, que muda a DEC-221 e deixa a demonstração voltar) entra antes deste PR de
+   `avxautomacao#85` (a DEC-239 de lá, que muda a DEC-221 e deixa a demonstração voltar) entra antes do PR deste
    fluxo; na construção, o PR daqui (o banco e o 98) entra antes do PR do chat no site, e os dois se citam.
-3. O manual: a parte do chat do site no `manuais/negocio_avx.md` (Q-178), por PR, com o texto do Jean.
+3. O manual: uma parte curta do chat do site no `manuais/negocio_avx.md` (DEC-456), escrita a partir do jeito que já
+   existe, por PR; o Jean aprova o texto no PR.
 4. O Jean liga o `avx.chat_site` e o `avx.mordomo_demo`.
 
 ## 9. Mensagens do Jean
@@ -176,16 +178,20 @@ mensagens de sempre da seção 3.8.
 - O Home Assistant de verdade na demonstração: a casa da demonstração vive no navegador, sem servidor.
 - O WhatsApp no site, em qualquer forma.
 
-## Questões abertas para o Jean
+## As respostas do Jean (DEC-456)
 
-- **Q-176:** quantas mensagens por conversa (sugestão: 20, a Maria e o mordomo somados; o resto igual ao mini teste).
-- **Q-177:** a DEC-221 do `avxautomacao` tirou o App AVX e o mordomo do site, e o conferidor de lá bloqueia; a
-  demonstração volta como demonstração? Já respondida pelo Jean (sim, a DEC-239 do `avxautomacao`); a ordem do Merge:
-  o `avxautomacao#85` antes deste PR.
-- **Q-178:** o manual da AVX não tem a parte do chat do site (ajudar a montar a casa); quem escreve o texto?
-- **Q-179:** a conversa do site vai junto para a conversa do WhatsApp quando a pessoa deixa o contato?
-- **Q-180:** a lista fechada das ações do mordomo.
-- **Q-181:** a parte do teto do dia que o chat pode usar, para o WhatsApp dela nunca parar por causa do site. A conta
-  por conversa depende do cache de prompt (trava 62): sem cache, perto de R$ 3 por conversa no Sonnet.
+As seis questões do fluxo foram respondidas em 17/12/2026, como as sugestões:
 
-As sugestões de cada uma estão em [`questoes-abertas.md`](../questoes-abertas.md).
+- **As mensagens por conversa:** 20 mensagens por conversa, a Maria e o mordomo somados, e até 23 chamadas à IA; o resto igual ao mini
+  teste.
+- **A demonstração e o mordomo no site:** a demonstração e o mordomo voltam ao site só como demonstração (a DEC-239 do `avxautomacao`, PR #85, que
+  entra antes); até o conhecimento da AVX dizer o que o mordomo é, ele só mexe na casa da demonstração, e o que for
+  sobre produto vai à Maria e à reunião com a equipe.
+- **A parte do chat no manual:** uma parte curta no `manuais/negocio_avx.md`, escrita a partir do jeito que já existe; o Jean aprova o
+  texto no PR.
+- **A conversa do site com o contato:** com o contato, a conversa do site entra na conversa da pessoa na marca AVX, como texto de terceiro; sem
+  contato, apagada em 24 horas.
+- **As ações do mordomo:** a lista fechada da seção 3; a final sai com a planta da demonstração, no PR do site, e muda só por PR nos
+  dois repositórios.
+- **A parte do teto do dia:** o chat do site para quando o gasto do dia dele chega à metade do teto do dia (R$ 20), com o aviso técnico
+  uma vez por dia; não é teto novo.
