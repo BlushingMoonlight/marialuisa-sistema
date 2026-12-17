@@ -72,7 +72,7 @@ caso('na iniciativa dela (o retorno, a retomada, o lembrete), nada', () => {
 
 caso('a "Gravar a resposta" manda só a chave e o "perguntou", e o banco confere', () => {
   const g = no(w21, 'Gravar a resposta').parameters;
-  assert.match(g.query, /LATERAL \(SELECT CASE WHEN \(g\.g->>'ok'\)::boolean AND NULLIF\(\$1, ''\) IS NOT NULL AND \$39 <> '' THEN\n\s+ml\.como_chegou_gravar\(\$2::bigint, NULLIF\(\$1, ''\)::bigint, \$39::jsonb\) END AS cc\) cc2;$/);
+  assert.match(g.query, /LATERAL \(SELECT CASE WHEN \(g\.g->>'ok'\)::boolean AND NULLIF\(\$1, ''\) IS NOT NULL AND \$39 <> '' THEN\n\s+ml\.como_chegou_gravar\(\$2::bigint, NULLIF\(\$1, ''\)::bigint, NULLIF\(\$39, ''\)::jsonb\) END AS cc\) cc2;$/);
   const qr = g.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, '');
   const v = (r, cc) => new Function('$json', '$', 'return ' + qr)({ r }, nome => ({ first: () => ({ json: nome === 'Ler o contexto' ? { como_chegou: cc } : { mensagem_id: '1', contato_id: '2', reservar: '' } }) }));
   assert.equal(v({ resposta: 'Oi', como_chegou_fonte: 'google' }, null).at(-1), '', 'desligado mandou');

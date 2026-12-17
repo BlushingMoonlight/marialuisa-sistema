@@ -43,7 +43,7 @@ caso('o 21, ligado: os campos e as regras, iguais para toda conversa (antes do p
 caso('o 21: o que a pessoa disse vai à ml.mesma_pessoa_sugerir como o $38, e nada quando ela não disse', () => {
   const g = no(w21, 'Gravar a resposta').parameters;
   assert.match(g.query, /AND NULLIF\(\$1, ''\) IS NOT NULL AND \$38 <> '' THEN/);
-  assert.match(g.query, /FROM ml\.mesma_pessoa_sugerir\(\$2::bigint, \$38::jsonb\) r\) END AS mp\) mp2,\n/);
+  assert.match(g.query, /FROM ml\.mesma_pessoa_sugerir\(\$2::bigint, NULLIF\(\$38, ''\)::jsonb\) r\) END AS mp\) mp2,\n/);
   assert.match(g.query, /mp2\.mp AS mesma_pessoa/);
   // Só a frase da própria mensagem vai ao aviso, cortada.
   assert.match(g.query, /jsonb_set\(r, '\{aviso_jean,frase\}', to_jsonb\(left\(COALESCE\(\(SELECT m\.texto FROM ml\.mensagens m WHERE m\.id = NULLIF\(\$1, ''\)::bigint\), ''\), 300\)\)\)/);
