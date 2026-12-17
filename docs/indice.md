@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (440)
+## Decisões (441)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-469 | A resposta que a Revisora reteve duas vezes vai ao Jean com as duas tentativas, e ele pode soltá-la | — |
 | DEC-468 | O mordomo do site da AVX ganha o papel dele: o Haiku e uma fala curta | sql/226; trava 63 |
 | DEC-467 | As prospecções antigas ganham a marca do negócio e o papel 4, com o ok do Jean | sql/225 |
 | DEC-466 | O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás | — |
@@ -450,7 +451,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (141)
+## Travas (142)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -595,3 +596,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 139 | A verba é separada por negócio: a AVX tem a sua parte da verba e do teto do dia da cerca e a RXSync o resto; só o Jean muda a divisão, no "bora trabalhar" ou (…) | banco, n8n |
 | 140 | A AVX só prospecta empresas, nos nichos da AVX da lista e nas cidades que o Jean der, e só com o `avx.prospeccao` ligado: o "criar missão" recusa a prospecção (…) | banco, Projeto |
 | 141 | A Revisora nunca deixa passar a outra marca: o juiz responde, em toda mensagem sorteada, a regra dura `marca_certa`; na dúvida, não; o não pede reescrita e (…) | banco |
+| 142 | Depois da segunda retenção da Revisora na prospecção, nada que a IA escreveu sai sem o Jean: o aviso mostra a pergunta e as duas respostas retidas; o "solta a (…) | banco e n8n |

@@ -11,9 +11,22 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-190**.
+Próximo número livre: **Q-191**.
 
 ## Em aberto
+
+### Q-190 — A frase neutra das 2 horas, quando o Jean não responde à resposta retida duas vezes
+
+De: [`docs/fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.1; DEC-469.
+
+Depois da segunda retenção da Revisora, se o Jean não responder em 2 horas dentro da janela, a Maria manda ao contato
+só uma frase neutra já aprovada. Nenhum manual tem essa frase. A única aprovada é a espera curta da lista fixa do banco
+(`ml.espera_curta`, DEC-259, trava 64), que hoje sai na hora, junto com o aviso. Falta o Jean dizer se é ela e se ela
+passa para depois das 2 horas.
+
+**Sugestão:** sim: as mesmas três frases da espera curta ("vou confirmar isso e já te falo", "deixa eu ver isso
+direitinho e te respondo", "vou conferir aqui e volto a falar contigo"; na AVX, as formais), uma por dia por contato,
+só depois das 2 horas na janela e só se a escalada ainda espera.
 
 ### Q-150 — O texto do lembrete de indicação no check-in do 30º dia
 

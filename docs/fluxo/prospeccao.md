@@ -311,6 +311,46 @@ missão acabar segue a mesma regra do orçamento ([orcamento.md](orcamento.md), 
 da conversa, sem insistir; depois, a cortesia fica sem resposta; o que é novo (quer saber mais, pediu preço ou uma
 conversa) vai ao Jean. Não cai na secretária.
 
+### 6.1 A resposta que a Revisora reteve duas vezes (DEC-469, trava 142)
+
+**Estado em 17/12/2026: desenhado, a construir** (a ordem no fim desta seção). Hoje (DEC-235, DEC-259), depois de
+duas reescritas reprovadas o 24 retém, o 21 chama a `ml.registrar_retida` e, com o `geral.avisos_de_negocio` ligado,
+abre a escalada "retida" com a frase da pessoa e **só o último** texto retido, e manda na hora a espera curta da lista
+fixa. Sobra o buraco: o Jean não vê as duas tentativas, não tem como soltar a que a Maria escreveu sem reescrever ele
+mesmo, e, quando a escalada não abre (outra escalada já espera, ou é retorno e lembrete, sem mensagem da pessoa), só
+o aviso seco `revisora_reteve` sai e a conversa se perde.
+
+```mermaid
+flowchart TD
+  A[a 2ª reprovação da Revisora numa conversa de prospecção] --> B[(a escalada retida: a pergunta da pessoa e as duas respostas retidas)]
+  B --> C[aviso ao Jean no WhatsApp dele: a empresa, o final do número, a pergunta e as duas respostas, marcadas como texto de terceiro e da Maria]
+  C --> D{o Jean responde}
+  D -- "libera a escalada N, e o que dizer" --> E[sai o texto dele, como escreveu, depois do pode e da conferência de saída do 22]
+  D -- "solta a resposta N" --> F[sai a última retida, depois do pode e da conferência de saída do 22]
+  F -- a conferência do 22 segura --> G[nada sai; o 17 diz por quê e pede o texto dele]
+  D -- nada em 2 horas, dentro da janela --> H[sai só a frase neutra aprovada, uma por dia por contato; a escalada continua esperando o Jean]
+  D -- nada, fora da janela --> I[as 2 horas contam só dentro da janela; nada sai à noite nem no fim de semana]
+```
+
+| Passo | Lê | Grava | Sai |
+| --- | --- | --- | --- |
+| A 2ª reprovação (o 24, o 21) | a pergunta da pessoa, as duas respostas retidas, as regras que falharam | a escalada "retida" com os dois textos (`ml.escaladas`), o diário | o aviso ao Jean (o 30), uma vez por escalada |
+| "libera a escalada N, e o que dizer" (já existe, o 73) | a escalada | a ordem que espera o "pode" | o texto do Jean, literal (DEC-421, trava 127) |
+| "solta a resposta N" (novo, no catálogo das ordens, grupo "pode") | a escalada e o último texto retido dela | a ordem que espera o "pode"; a escalada usada | a última retida, só se passa na conferência de saída do 22 (preço, link, outra marca, o nome do Jean, nome e data) |
+| 2 horas na janela sem o Jean (uma rotina de 5 em 5 minutos, escolhida na construção) | a escalada esperando, a janela da missão | a frase marcada como saída na escalada | a frase neutra aprovada, uma vez |
+
+- **A frase neutra** só pode ser uma frase já aprovada: a Maria não escreve nada novo. A que existe hoje é a espera curta
+  da lista fixa do banco (`ml.espera_curta`, DEC-259, trava 64: "vou confirmar isso e já te falo" e as outras duas;
+  formal na AVX), que não está num manual. Hoje ela sai na hora; o desenho a leva para as 2 horas. Até o Jean responder
+  a **Q-190**, a construção não muda a espera curta de hoje e entrega só o aviso com as duas respostas e o "solta a
+  resposta N".
+- **Nunca sai:** texto que a IA escreveu depois da segunda retenção, nem a retida no pedido para sair (opt-out: nada
+  sai e ninguém é avisado, como hoje), nem nada à pessoa que saiu, foi esquecida ou está na lista do Jean.
+- **Mensagens do Jean:** 2 (a resposta e o "pode"); para deixar, nenhuma.
+- **A ordem de construir** (um PR, travado, no teto de 1 hora): o `sql` da escalada com o segundo texto e a
+  `ml.soltar_resposta_retida`; o "solta a resposta N" no `manuais/ordens.json` e no 17; o aviso do 30 com os dois
+  textos; depois da Q-190, a frase das 2 horas.
+
 ## 7. O relatório e a melhora a cada rodada (DEC-105)
 
 ```mermaid
@@ -368,4 +408,5 @@ fim de cada rodada, a leitura do relatório e o "pode" da versão nova do roteir
 
 ## Questões abertas para o Jean
 
-Nenhuma. A última (o claim da AVX com travessão) virou a DEC-107.
+- **Q-190:** a frase das 2 horas da seção 6.1 é a espera curta da lista fixa, e ela passa de "na hora" para "depois de
+  2 horas sem o Jean"? Sugestão: sim, as mesmas três frases (formais na AVX), uma por dia por contato.
