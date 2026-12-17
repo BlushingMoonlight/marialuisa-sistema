@@ -11,7 +11,8 @@
 --      é recusada com o `avx.prospeccao` desligado (`avx_prospeccao_desligada`) ou fora dos nichos da AVX da lista
 --      (`nicho_fora_da_avx`); a de outro negócio num nicho da AVX, com `negocio_do_nicho`; a rodada nova e a indicação
 --      numa prospecção da AVX, com o `avx.prospeccao` desligado. O recado do Jean passa sempre (a missão antiga da AVX
---      continua só respondendo, trava 108). O resto da função fica igual. Substitui a DEC-336.
+--      continua só respondendo, trava 108). E, na prospecção nova da AVX, o "pode dizer" leva "a equipe da AVX, que
+--      cuida pessoalmente de cada projeto" no lugar do Jean (trava 101, DEC-333). O resto fica igual. Substitui a DEC-336.
 -- Quem usa: o 10 (o "criar missão" do Projeto e do 17).
 -- Pode rodar de novo: sim (ON CONFLICT DO NOTHING e CREATE OR REPLACE).
 -- Apaga dado: não. Muda dado: até três linhas novas na ml.testes_li.
@@ -328,9 +329,12 @@ BEGIN
   END IF;
   -- Na prospecção nova, o Jean entra no "pode dizer" como ela o apresenta (DEC-130): sem isso, a conferência de saída
   -- reteria toda mensagem que cita o Jean ("isso eu levo ao Jean").
+  -- Na AVX, para fora é sempre a equipe, nunca o nome do Jean (trava 101, DEC-333, DEC-462): a frase do manual da AVX.
   IF v_papel = 'prospeccao' AND NOT (p_briefing ? 'origem') THEN
-    UPDATE ml.missoes SET pode_dizer = array_append(COALESCE(pode_dizer, '{}'), 'o Jean, que cuida pessoalmente da implantação')
-    WHERE id = v_mis AND NOT ('o Jean, que cuida pessoalmente da implantação' = ANY (COALESCE(pode_dizer, '{}')));
+    v_mot := CASE WHEN v_neg = 'avx' THEN 'a equipe da AVX, que cuida pessoalmente de cada projeto'
+                  ELSE 'o Jean, que cuida pessoalmente da implantação' END;
+    UPDATE ml.missoes SET pode_dizer = array_append(COALESCE(pode_dizer, '{}'), v_mot)
+    WHERE id = v_mis AND NOT (v_mot = ANY (COALESCE(pode_dizer, '{}')));
   END IF;
   -- O roteiro entra só com a prospecção nova: a versão nova vale para as próximas empresas (DEC-105).
   IF v_papel = 'prospeccao' AND NOT (p_briefing ? 'origem') AND jsonb_typeof(p_briefing->'roteiro') = 'object' THEN
@@ -351,5 +355,5 @@ BEGIN
   RETURN r || jsonb_build_object('na_fila', n) || v_quem;
 END
 $fn$;
-COMMENT ON FUNCTION ml.comando_criar_missao(jsonb, jsonb, text) IS 'O recado também pelo contato_id ou pelo nome do CRM (DEC-354, sql/141). Workflow 10: a ml.criar_missao com a mensagem do lote na fila; na prospecção, o negócio, o ritmo, o roteiro, as aberturas e quem não pode entrar fora; na secretária, a missão sempre aberta, sem contatos, e o recado do Jean a quem escreveu e a um número novo (DEC-080, DEC-097, DEC-099, DEC-103 a DEC-105, DEC-109, DEC-110, DEC-125, DEC-130); a prospecção de um negócio sem manual é recusada (DEC-164); a busca lembra até onde foi (DEC-167); a abertura não precisa dizer como sair (DEC-177); quem conversou no negócio nos 6 meses e a mesma empresa ficam de fora, e as empresas se ligam pela busca (DEC-181, DEC-188); os retornos e o retorno a frio (DEC-182, DEC-183); a origem pedido_demonstracao (DEC-272); quem já recebeu mensagem a frio dela, de uma lista, fica de fora (DEC-391); a indicação de quem decide pela ordem do Jean, no tipo_lote indicacao (DEC-465); a prospecção da AVX só com o avx.prospeccao ligado e só nos nichos da AVX, e o nicho da AVX só na AVX (DEC-462, trava 140).';
+COMMENT ON FUNCTION ml.comando_criar_missao(jsonb, jsonb, text) IS 'O recado também pelo contato_id ou pelo nome do CRM (DEC-354, sql/141). Workflow 10: a ml.criar_missao com a mensagem do lote na fila; na prospecção, o negócio, o ritmo, o roteiro, as aberturas e quem não pode entrar fora; na secretária, a missão sempre aberta, sem contatos, e o recado do Jean a quem escreveu e a um número novo (DEC-080, DEC-097, DEC-099, DEC-103 a DEC-105, DEC-109, DEC-110, DEC-125, DEC-130); a prospecção de um negócio sem manual é recusada (DEC-164); a busca lembra até onde foi (DEC-167); a abertura não precisa dizer como sair (DEC-177); quem conversou no negócio nos 6 meses e a mesma empresa ficam de fora, e as empresas se ligam pela busca (DEC-181, DEC-188); os retornos e o retorno a frio (DEC-182, DEC-183); a origem pedido_demonstracao (DEC-272); quem já recebeu mensagem a frio dela, de uma lista, fica de fora (DEC-391); a indicação de quem decide pela ordem do Jean, no tipo_lote indicacao (DEC-465); a prospecção da AVX só com o avx.prospeccao ligado e só nos nichos da AVX, e o nicho da AVX só na AVX; na AVX, o pode dizer leva a equipe, nunca o Jean (DEC-462, trava 140, trava 101).';
 REVOKE ALL ON FUNCTION ml.comando_criar_missao(jsonb, jsonb, text) FROM PUBLIC;

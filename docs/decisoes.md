@@ -72,6 +72,8 @@ nas instruções do Projeto (`manuais/projeto.md`, `projeto.txt` e `projeto_deta
   `avx_prospeccao_desligada`) e só num nicho da AVX da lista (senão, `nicho_fora_da_avx`); outro negócio num nicho da
   AVX, `negocio_do_nicho`; a rodada nova e a indicação numa prospecção da AVX, também só com ele ligado. O recado do
   Jean passa sempre: os contatos da prospecção antiga da AVX continuam só respondendo (trava 108).
+- **Para fora, a equipe** (trava 101, DEC-333): na prospecção nova da AVX, o "pode dizer" leva "a equipe da AVX, que
+  cuida pessoalmente de cada projeto" (a frase do manual da AVX), nunca o nome do Jean; a RXSync fica como está.
 - **O touch point é da parte 1**: ela o marca construído e tira o comando antigo ("bora trabalhar"), sem o
   que a `ml.touch_point_ligado` nunca o vê ligado. Até lá, a prospecção da AVX fica recusada, como na DEC-336.
 - **As instruções do Projeto:** a AVX entre os negócios com manual, só empresas, nos nichos dela e nas cidades do Jean;

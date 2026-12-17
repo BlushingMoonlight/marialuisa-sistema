@@ -58,6 +58,10 @@ BEGIN
   ASSERT (r->>'ok')::boolean, 'a missão da AVX não abriu: ' || r::text;
   m := (r->>'missao_id')::bigint;
   ASSERT (SELECT negocio = 'avx' AND papel = 'prospeccao' FROM ml.missoes WHERE id = m), 'a missão não é da AVX';
+  -- Na AVX, o "pode dizer" leva a equipe, nunca o nome do Jean (trava 101, DEC-333).
+  ASSERT (SELECT NOT EXISTS (SELECT 1 FROM unnest(COALESCE(pode_dizer, '{}')) x WHERE x ILIKE '%jean%')
+            AND 'a equipe da AVX, que cuida pessoalmente de cada projeto' = ANY (pode_dizer) FROM ml.missoes WHERE id = m),
+    'o pode dizer da AVX: ' || (SELECT pode_dizer::text FROM ml.missoes WHERE id = m);
 
   -- O nicho da AVX numa prospecção da RXSync: recusado.
   r := ml.comando_criar_missao(b || jsonb_build_object('negocio', 'rxsync', 'roteiro', '{"nicho": "construtoras e incorporadoras"}'::jsonb),
@@ -71,6 +75,9 @@ BEGIN
        jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Clínica Exemplo','numero','47 3456-' || '0225','numero_hmac',h3,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
        'Oi, abertura de teste.');
   ASSERT (r->>'ok')::boolean, 'a prospecção da RXSync não abriu: ' || r::text;
+  -- A RXSync como antes: a frase do Jean, que o sql/118 troca pela equipe da RXSync (trava 101).
+  ASSERT (SELECT 'a equipe da RXSync, que cuida pessoalmente da implantação' = ANY (pode_dizer) FROM ml.missoes WHERE id = (r->>'missao_id')::bigint),
+    'o pode dizer da RXSync mudou';
   ASSERT ml.prospeccao_avx_recusa('{"papel": "orcamento"}') IS NULL, 'o orçamento foi recusado';
 
   -- Desligado de novo: a rodada nova e a indicação na missão da AVX não saem; o recado do Jean passa.
