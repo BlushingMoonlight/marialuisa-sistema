@@ -775,7 +775,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// A resposta da IA, já no JSON do esquema, para quem chamou, com o modelo que respondeu (o teste de uma troca, o 80,\n// confere que foi o modelo em teste, e não a reserva, DEC-244).\nconst s = $('Somar o gasto').first().json;\nreturn [{ json: { ok: true, r: s.r, modelo: s.modelo } }];"
+        "jsCode": "// A resposta da IA, já no JSON do esquema, para quem chamou, com o modelo que respondeu (o teste de uma troca, o 80,\n// confere que foi o modelo em teste, e não a reserva, DEC-244).\nconst s = $('Somar o gasto').first().json;\n// E o custo da chamada em reais (ml.registrar_ia), para quem soma uma parte do gasto (o 98, DEC-459).\nreturn [{ json: { ok: true, r: s.r, modelo: s.modelo, custo_reais: Number((s.uso || {}).custo_reais) || 0 } }];"
       }
     },
     {

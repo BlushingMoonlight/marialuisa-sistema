@@ -4,8 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-459**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-460**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-459 — O chat do site da AVX e o mordomo: o workflow 98, desligado
+
+17/12/2026. `n8n/98 - API - Chat do site da AVX.json`, `sql/219`; travas 136 e 137; teste
+`testes/banco/219_chat_site_avx_98.sql`. O passo 1 da seção 8
+de [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md) (DEC-456), a parte do n8n, depois do banco (DEC-458).
+
+- **O 98** é um webhook público, como o 95 (a origem do site da AVX em `scripts/hosts_permitidos.json`, o cabeçalho
+  `x-avx-origem`, só os campos conhecidos, o HMAC do IP do último salto, execuções sem conteúdo). Chama as funções do
+  `sql/218` na ordem do fluxo e responde ao site só `{conversa, fala, acoes}` ou um código (`desligado`, `conversa`,
+  `ocupada`, `pessoa`, `dia`, `verba`, `segurou`, `pedido`, `indisponivel`). O caminho sai no primeiro Merge.
+- **A IA pelo 06**, no papel da Maria, com o manual e o conhecimento da AVX (`ml.chat_site_ia`) e o cache de prompt de
+  sempre. O 06 devolve também o custo da chamada em reais (`custo_reais`), que o 98 soma na parte do chat no dia.
+  **O mordomo ainda no modelo da Maria:** o Haiku pede o papel `mordomo` na tabela de modelos (trava 63), num PR
+  travado próprio, antes de ligar o `avx.mordomo_demo`.
+- **A conferência de saída** sem contato no banco: a `ml.chat_site_conferir_saida` (a `ml.conferir_saida`, sem segurar
+  o nome da própria AVX; o Jean citado; o marcador; o preço, o link, o telefone e o e-mail só do arquivo da AVX; nenhuma
+  outra marca; o nome e a data e a hora só da conversa).
+- **O contexto sem o contato:** o 98 recusa `@` e sequência de dígitos nos campos do contexto, e o banco ainda passa
+  cada texto dele pela regra fixa do contato (`ml.chat_site_limpar_contexto`) antes de gravar e de ir à IA.
+- **O banco caiu no meio** (o histórico, a conferência ou a gravação): a vez volta (`ml.chat_site_falhou`), o site
+  recebe `indisponivel` e a falha vai ao 01.
+- **Os avisos:** o evento técnico `chat_site_teto` (o teto das conversas do dia ou a parte da verba), uma vez por dia,
+  no 30, nas listas técnicas e na `ml.desviar_tecnico` (resolvido depois de 7 dias sem repetir); a falha vai ao 01
+  depois da resposta à pessoa. O 02 chama a `ml.chat_site_limpar`.
+- **Os touch points** continuam desligados e não construídos (trava 87): desligado, o 98 responde só `desligado`.
 
 ## DEC-458 — O chat do site da AVX e o mordomo: o banco, desligado
 
