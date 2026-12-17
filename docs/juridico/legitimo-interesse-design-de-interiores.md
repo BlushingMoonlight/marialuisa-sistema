@@ -2,8 +2,8 @@
 
 O teste de balanceamento do nicho de os escritórios de design de interiores na prospecção da AVX, no modelo do Anexo II do guia de
 legítimo interesse da ANPD (`LEIA-ME.md`), no mesmo molde do teste dos escritórios de arquitetura
-([legitimo-interesse-arquitetura.md](legitimo-interesse-arquitetura.md)). Escrito com a DEC-464. **Proposta do Claude
-até o Jean conferir e aprovar** (DEC-218): até lá, o nicho não entra na cerca do "bora trabalhar".
+([legitimo-interesse-arquitetura.md](legitimo-interesse-arquitetura.md)). Escrito com a DEC-464. **Revisto e aprovado pelo
+Jean em 17/12/2026, como está** (DEC-218, DEC-464).
 
 ## Cabeçalho
 
@@ -12,7 +12,7 @@ até o Jean conferir e aprovar** (DEC-218): até lá, o nicho não entra na cerc
 | Operação/tratamento | Prospecção comercial de escritórios de design de interiores pelo WhatsApp, feita pela Maria Luísa para a AVX |
 | Data do teste | 17/12/2026 |
 | Atualizações | versão `2026-12-v1`, a primeira (DEC-464) |
-| Preenchido por | o Claude; aguarda a revisão e a aprovação do Jean (DEC-218) |
+| Preenchido por | o Claude; revisto e aprovado pelo Jean em 17/12/2026 (DEC-464) |
 | Dados pessoais tratados | o nome do escritório, o número comercial publicado no Google Maps, a cidade e o bairro, o endereço, o site, a nota e o número de avaliações, a categoria, a origem (a busca e a data) e a conversa, como diz a Política da AVX (versão 11); o escritório pode ser de um designer só, por isso o número é tratado como dado pessoal |
 | Finalidade do tratamento | oferecer ao escritório a automação residencial da AVX para os projetos dos clientes dele |
 | Hipótese legal utilizada | Legítimo interesse (LGPD, art. 7º, IX, e art. 10), da AVX |
@@ -101,12 +101,11 @@ AVX neste tratamento.
 
 | Pergunta | Resposta |
 | --- | --- |
-| É possível utilizar o legítimo interesse nesse tratamento de dados? | **Sim**, com as salvaguardas da Parte 3 (proposta do Claude, aguarda o Jean, DEC-218) |
+| É possível utilizar o legítimo interesse nesse tratamento de dados? | **Sim**, com as salvaguardas da Parte 3 (aprovado pelo Jean, DEC-464) |
 | Comentários adicionais | O ponto fraco é o mesmo do teste da arquitetura: a primeira mensagem sem a origem e sem a saída (DEC-214), compensada pelas salvaguardas e pelo parágrafo da Política (DEC-226), que já saiu. Nenhum dado sensível entra. |
-| Data | 17/12/2026 |
-| Local | não informado |
+| Data | 17/12/2026; aprovado em 17/12/2026 (DEC-464) |
+| Local | não informado (aprovação do Jean pelo orquestrador, DEC-464) |
 
 ## Questões abertas para o Jean
 
-- A aprovação deste teste, como está ou com as mudanças que o Jean pedir (DEC-218). A sugestão: aprovar como está, como
-  o da arquitetura (DEC-339), porque muda só o público e as salvaguardas são as mesmas.
+- Nenhuma. O Jean aprovou o teste como está em 17/12/2026 (DEC-464).

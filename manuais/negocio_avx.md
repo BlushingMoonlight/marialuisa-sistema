@@ -154,7 +154,7 @@ manual de prospecção, o de vendas, este e o roteiro do nicho (a seção "Os ro
 ## Os roteiros dos nichos (DEC-464)
 
 Os roteiros dos três nichos da AVX, escritos a partir do material para arquitetos, da ficha técnica e deste manual,
-para o Jean aprovar no PR. Antes da primeira rodada de cada nicho, o Projeto faz a pesquisa do nicho (DEC-105) e grava
+aprovados pelo Jean em 17/12/2026 (DEC-464). Antes da primeira rodada de cada nicho, o Projeto faz a pesquisa do nicho (DEC-105) e grava
 o roteiro na `ml.roteiros` com o negócio `avx`, sem trocar o texto aprovado aqui. A abertura só vira a abertura
 testada do nicho depois de sair na primeira rodada (trava 126). Cada "/" é uma mensagem. As aberturas começam com "Oi, tudo bem?",
 sem "bom dia" nem "boa tarde": o texto aprovado sai igual a qualquer hora do lote, e o

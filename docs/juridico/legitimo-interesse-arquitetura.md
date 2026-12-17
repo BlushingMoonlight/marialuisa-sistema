@@ -2,8 +2,8 @@
 
 O teste de balanceamento do nicho de escritórios de arquitetura na prospecção da AVX, no modelo do Anexo II do guia de legítimo
 interesse da ANPD (`LEIA-ME.md`). Revisto e aprovado pelo Jean em 09/12/2026, como estava
-(DEC-339); na versão `2026-12-v3` (DEC-464), os retornos e os dados foram alinhados à Política da AVX, versão 11, e a
-versão nova volta à conferência do Jean.
+(DEC-339); na versão `2026-12-v3` (DEC-464), os retornos e os dados foram alinhados à Política da AVX, versão 11, e o
+Jean aprovou a versão nova em 17/12/2026, como está (DEC-464).
 
 ## Cabeçalho
 
@@ -100,13 +100,11 @@ AVX neste tratamento.
 
 | Pergunta | Resposta |
 | --- | --- |
-| É possível utilizar o legítimo interesse nesse tratamento de dados? | **Sim**, com as salvaguardas da Parte 3 (aprovado pelo Jean, DEC-339) |
+| É possível utilizar o legítimo interesse nesse tratamento de dados? | **Sim**, com as salvaguardas da Parte 3 (aprovado pelo Jean, DEC-339; a `2026-12-v3`, DEC-464) |
 | Comentários adicionais | O ponto fraco é a primeira mensagem sem a origem e sem a saída (DEC-214); a revisão foi feita (DEC-339), e o parágrafo da Política (DEC-226) vem agora. Nenhum dado sensível entra. |
-| Data | 03/12/2026; aprovado em 09/12/2026 (DEC-339) |
+| Data | 03/12/2026; aprovado em 09/12/2026 (DEC-339); a `2026-12-v3` aprovada em 17/12/2026 (DEC-464) |
 | Local | não informado (aprovação do Jean pelo orquestrador, DEC-339) |
 
 ## Questões abertas para o Jean
 
-- A conferência da versão `2026-12-v3` (DEC-464): muda só o alinhamento à Política da AVX, versão 11 (um retorno só a
-  quem respondeu e parou, nada a quem nunca respondeu, sem o "com um retorno"; os dados da Política, sem os fatos
-  públicos). A sugestão: aprovar como está.
+- Nenhuma. O Jean aprovou a versão `2026-12-v3` em 17/12/2026 (DEC-464).

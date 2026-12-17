@@ -77,15 +77,15 @@ e o teste de legítimo interesse aprovado (DEC-218).
   reunião gratuita e sem compromisso e a garantia; a ficha de passagem da AVX leva o escritório, o tipo de obra, a fase
   e se tem planta (sim ou não).
 - **Os testes de legítimo interesse** de design de interiores e de construtoras e incorporadoras, no molde do de
-  arquitetura, na versão `2026-12-v1`, como proposta até o Jean aprovar. Os três testes da AVX (o de arquitetura sobe
+  arquitetura, na versão `2026-12-v1`, aprovados pelo Jean em 17/12/2026, como estavam (DEC-218). Os três testes da AVX (o de arquitetura sobe
   para a `2026-12-v3`) ficam alinhados à Política da AVX, versão 11: uma abertura uma vez só (DEC-391), um retorno só a
   quem respondeu e parou (DEC-364), nada a quem nunca respondeu (na AVX, o "com um retorno" da DEC-183 não se usa), e
   só os dados que a Política diz guardar (sem os fatos públicos com o link e a data).
 - **As cidades** são só as que a Política da AVX cobre (o litoral de Santa Catarina e Joinville); outra cidade pede
   mudar a Política antes. **As aberturas** começam com "Oi, tudo bem?", sem cumprimento de hora, porque o texto
   aprovado sai igual a qualquer hora.
-- **Os textos para o Jean aprovar** estão listados no PR: as seis aberturas, as objeções, o quando é lead, a frase do
-  robô de atendimento da AVX e os dois testes.
+- **Aprovado pelo Jean em 17/12/2026, como estava:** as seis aberturas, as objeções, o quando é lead, a frase do robô
+  de atendimento da AVX e os três testes de legítimo interesse (o de arquitetura na `2026-12-v3`).
 
 ## DEC-463 — Os papéis da empresa com a AVX: a Diretora, a Pesquisadora, a Supervisora, a Revisora e a Analista
 
