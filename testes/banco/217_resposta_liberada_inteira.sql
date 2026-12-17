@@ -34,7 +34,7 @@ BEGIN
   r := ml.criar_missao(jsonb_build_object('objetivo','o','publico','p','em_nome_de','o Jean','aprovar_antes',true,
          'janela', '{"dias":[1,2,3,4,5,6,7]}'::jsonb),
         jsonb_build_array(
-          jsonb_build_object('tipo','pessoa','nome','Ciclana Inteira Exemplo','numero','11 3456-72' || '71','numero_hmac',h1,'origem','indicacao_jean','origem_detalhe','s','base_legal','b')));
+          jsonb_build_object('tipo','pessoa','nome','Ciclana Inteira Exemplo','numero','11 93456-72' || '71','numero_hmac',h1,'origem','indicacao_jean','origem_detalhe','s','base_legal','b')));
   ASSERT (r->>'ok')::boolean, 'a missão: ' || r::text;
   m := (r->>'missao_id')::bigint;
   UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = m;
@@ -44,11 +44,28 @@ BEGIN
   -- 3. Com o contato: o e-mail e o telefone dele passam; os de outra pessoa viram marcador.
   v := ml.frase_do_jean('Entre com Ciclana@exemplo.com.br, e o suporte é suporte@exemplo.com.br.', 500, k1);
   ASSERT v = 'Entre com Ciclana@exemplo.com.br, e o suporte é [e-mail]', 'o e-mail: ' || v;
-  v := ml.frase_do_jean('Ligo no (11) 3456-72' || '71 ou no 11 3456-99' || '99', 500, k1);
-  ASSERT v = 'Ligo no (11) 3456-72' || '71 ou no [número]', 'o telefone: ' || v;
+  v := ml.frase_do_jean('Ligo no (11) 93456-72' || '71 ou no 11 93456-99' || '99', 500, k1);
+  ASSERT v = 'Ligo no (11) 93456-72' || '71 ou no [número]', 'o telefone: ' || v;
+  v := ml.frase_do_jean('Ou +55 11 93456-72' || '71', 500, k1);
+  ASSERT v = 'Ou +55 11 93456-72' || '71', 'o telefone com o 55: ' || v;
+  -- Os negativos: o mesmo final noutro DDD (o fixo do 19), o CPF, o número de fora sem o "+" e dois números colados.
+  v := ml.frase_do_jean('O fixo (19) 3456-72' || '71', 500, k1);
+  ASSERT v = 'O fixo ([número]', 'o final igual noutro DDD passou: ' || v;
+  v := ml.frase_do_jean('CPF 123.456.' || '789-09', 500, k1);
+  ASSERT v = 'CPF [número]', 'o CPF passou: ' || v;
+  v := ml.frase_do_jean('Ligue 1 415 555 ' || '0100', 500, k1);
+  ASSERT v = 'Ligue [número]', 'o número de fora passou: ' || v;
+  v := ml.frase_do_jean('Os dois 11 93456-72' || '71 11 93456-99' || '99', 500, k1);
+  ASSERT v = 'Os dois [número]', 'os dois colados passaram: ' || v;
   -- O e-mail de outra pessoa que só contém o dela não passa.
   v := ml.frase_do_jean('o outro: xciclana@exemplo.com.br', 500, k1);
   ASSERT v = 'o outro: [e-mail]', 'o e-mail parecido passou: ' || v;
+
+  -- O contato de grupo (o identificador, não um telefone) nunca passa telefone.
+  UPDATE ml.contatos SET numero = '1203630000' || '0093456727' || '1@g.us' WHERE id = k1;
+  v := ml.frase_do_jean('No 11 93456-72' || '71 ou 120363000000934567271', 500, k1);
+  ASSERT v = 'No [número] ou [número]', 'o grupo passou telefone: ' || v;
+  UPDATE ml.contatos SET numero = ml.normalizar_numero('11 93456-72' || '71') WHERE id = k1;
 
   -- 4. O "libera a escalada N, <resposta>": pelo 17 (a ordem pendente guarda o e-mail dela) e pelo 73 (a fila).
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)

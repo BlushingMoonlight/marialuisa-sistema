@@ -13,7 +13,8 @@
 --      palavra pode ter vindo cortada e sai.
 --   2. ml.frase_do_jean: a mesma limpeza da ml.frase_limpa (uma linha, sem e-mail nem número longo), com o corte da
 --      ml.cortar_sem_quebrar; com o contato, o e-mail e o telefone que JÁ estão gravados no cadastro dele
---      (ml.contatos.email e ml.contatos.numero) passam inteiros; qualquer outro e-mail ou telefone continua trocado.
+--      (ml.contatos.email e ml.contatos.numero, o telefone só pela forma única inteira, nunca o de grupo) passam inteiros;
+--      qualquer outro e-mail ou telefone continua trocado.
 --   3. ml.pedir_liberar_contato e ml.liberar_contato (as do sql/199, o resto igual): a resposta que vai à fila do
 --      contato, com as palavras do Jean (DEC-421), usa a ml.frase_do_jean com o contato; o que fica para a IA (a
 --      orientação da escalada, que a ml.usar_orientacao entrega ao 21) e a resposta "pra todos" (que vai ao arquivo do
@@ -57,7 +58,7 @@ LANGUAGE plpgsql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
-  t text; v_email text; v_numero text; v_dig_contato text; v_tok text; v_dig text;
+  t text; v_email text; v_numero text; v_tok text;
   v_guardados text[] := '{}'; v_marca text; i integer;
 BEGIN
   IF p_texto IS NULL THEN RETURN NULL; END IF;
@@ -65,7 +66,6 @@ BEGIN
   IF p_contato IS NOT NULL THEN
     SELECT NULLIF(lower(btrim(k.email)), ''), NULLIF(btrim(k.numero), '') INTO v_email, v_numero
     FROM ml.contatos k WHERE k.id = p_contato;
-    v_dig_contato := NULLIF(regexp_replace(COALESCE(v_numero, ''), '[^0-9]', '', 'g'), '');
   END IF;
   -- O e-mail do próprio contato: o mesmo que está no cadastro (sem a pontuação em volta, sem diferença de maiúscula)
   -- fica guardado numa marca, que a troca geral não pega, e volta no fim.
@@ -79,12 +79,12 @@ BEGIN
     END LOOP;
   END IF;
   t := regexp_replace(t, '[^[:space:]]+@[^[:space:]]+', '[e-mail]', 'g');
-  -- O telefone do próprio contato: o número do cadastro, escrito com ou sem o 55, com ou sem o 9, com ou sem os sinais.
-  IF v_dig_contato IS NOT NULL AND length(v_dig_contato) >= 10 THEN
+  -- O telefone do próprio contato: só quando a forma única do número escrito (a ml.normalizar_numero, com ou sem o 55,
+  -- o 9 e os sinais) é igual, inteira, ao número do cadastro. O que não vira número de telefone (o CPF, o número de
+  -- fora sem o "+", dois números colados) não passa, e o contato de grupo (o identificador, não um telefone) nunca passa.
+  IF v_numero ~ '^[0-9]{10,15}$' THEN
     FOR v_tok IN SELECT DISTINCT x[1] FROM regexp_matches(t, '(\+?[0-9][0-9 ().-]{7,}[0-9])', 'g') x LOOP
-      v_dig := regexp_replace(v_tok, '[^0-9]', '', 'g');
-      CONTINUE WHEN NOT (length(v_dig) >= 10
-                         AND (right(v_dig_contato, length(v_dig)) = v_dig OR ml.normalizar_numero(v_tok) = v_numero));
+      CONTINUE WHEN NOT COALESCE(ml.normalizar_numero(v_tok) = v_numero, false);
       v_guardados := v_guardados || v_tok;
       v_marca := chr(1) || cardinality(v_guardados) || chr(1);
       t := regexp_replace(t, '(^|[^0-9+])' || regexp_replace(v_tok, '([^[:alnum:][:space:]])', '\\\1', 'g')

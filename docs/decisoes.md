@@ -18,7 +18,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   palavra.
 - **Agora:** a resposta que vai à fila do contato (as palavras do Jean, DEC-421) passa pela `ml.frase_do_jean` com o
   contato: o e-mail e o telefone que **já estão gravados no cadastro desse mesmo contato** (`ml.contatos.email` e
-  `ml.contatos.numero`; o telefone escrito com ou sem o 55, o 9 e os sinais) passam inteiros; qualquer outro e-mail ou
+  `ml.contatos.numero`; o telefone só quando a forma única do número escrito, a `ml.normalizar_numero`, é igual à do cadastro, e nunca no contato de grupo) passam inteiros; qualquer outro e-mail ou
   telefone continua trocado pelo marcador. Vale na ordem pendente do 17 (a `ml.pedir_liberar_contato`, que guarda a
   resposta até o "pode") e na `ml.liberar_contato` do 73.
 - **O corte:** a `ml.cortar_sem_quebrar` corta no fim da última frase que cabe (quando ela guarda 60% ou mais do texto)
