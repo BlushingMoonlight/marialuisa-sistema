@@ -148,7 +148,7 @@ caso('o 21: a retenção passa pelo banco, e a espera curta vai no lugar da resp
   const rr = no(w21, 'Registrar a retida');
   // A mensagem é a mesma da gravação (a "Montar o pedido" troca a foto pela mensagem certa).
   assert.match(rr.parameters.options.queryReplacement, /\$\('Montar o pedido'\)\.first\(\)\.json\.mensagem_id/);
-  assert.match(rr.parameters.query, /SELECT ml\.registrar_retida\(NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::bigint, \$3, \$4, \$5, \$6\) AS q;/);
+  assert.match(rr.parameters.query, /SELECT ml\.registrar_retida\(NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::bigint, \$3, \$4, \$5, \$6, \$7\) AS q;/);
   assert.equal(rr.onError, 'continueRegularOutput'); assert.equal(rr.alwaysOutputData, true);
   assert.deepEqual(rr.credentials.postgres, { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' });
   const av = no(w21, 'Avisar a retenção').parameters.workflowInputs.value;

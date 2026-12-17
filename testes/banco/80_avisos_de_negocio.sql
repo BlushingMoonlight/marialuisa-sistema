@@ -79,11 +79,13 @@ BEGIN
 
   -- A resposta retida (seção 7.5): a escalada com o texto e o motivo, e a espera curta (formal na AVX), uma por dia.
   r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'temos sim, e garanto o melhor preço', 'se_diz_humana');
-  ASSERT r->>'evento' = 'resposta_retida' AND r->>'espera' ~ '^[A-Z]', 'a retida na AVX: ' || r::text;
+  -- Na prospecção, a espera não sai na hora: sai depois de 2 horas sem o Jean (sql/227, DEC-470).
+  ASSERT r->>'evento' = 'resposta_retida' AND r->>'espera' = '' AND ((r->>'detalhe')::jsonb->>'espera_em_2h')::boolean, 'a retida na AVX: ' || r::text;
   esc2 := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
   ASSERT (SELECT tipo = 'retida' AND texto_retido LIKE 'temos sim%' AND motivo_retida = 'se_diz_humana' FROM ml.escaladas WHERE id = esc2), 'o texto e o motivo';
   ASSERT (r->>'detalhe')::jsonb->>'nome' = 'Arquitetura Inventada', 'a empresa pelo nome';
-  v_espera := r->>'espera';
+  v_espera := ml.espera_curta(ka);
+  ASSERT v_espera ~ '^[A-Z]', 'a espera formal na AVX';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (ka, repeat('b', 64), 'saida', v_espera, 'enviada', now());
   ASSERT ml.espera_curta(ka) = '', 'a espera só uma vez no dia';
   ASSERT ml.espera_curta(k) !~ '^[A-Z]' AND ml.espera_curta(k) <> '', 'na RXSync, o tom do WhatsApp';

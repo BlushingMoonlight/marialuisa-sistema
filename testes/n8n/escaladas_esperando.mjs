@@ -16,7 +16,7 @@ caso('o 93: o ramo do lembrete roda a cada minuto, antes do chat, e só passa um
   const saidas = w93.connections['A cada minuto'].main[0].map(x => x.node);
   assert.ok(saidas.includes('Ler as escaladas esperando'));
   assert.equal(saidas.at(-1), 'Quais chats', 'o chat por último (DEC-284)');
-  assert.equal(no(w93, 'Ler as escaladas esperando').parameters.query.split('\n').pop(), 'SELECT ml.escaladas_para_lembrar() AS r;');
+  assert.equal(no(w93, 'Ler as escaladas esperando').parameters.query.split('\n').pop(), 'SELECT ml.escaladas_para_lembrar() AS r, ml.esperas_das_retidas() AS esperas;');
   assert.equal(w93.connections['Ler as escaladas esperando'].main[0][0].node, 'Separar os lembretes');
   assert.equal(w93.connections['Separar os lembretes'].main[0][0].node, 'Avisar o Jean do lembrete');
   assert.equal(w93.connections['Avisar o Jean do lembrete'].main[0][0].node, 'Anotar que rodou bem');

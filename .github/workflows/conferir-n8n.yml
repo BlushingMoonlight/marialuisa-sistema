@@ -219,6 +219,8 @@ jobs:
         run: node testes/n8n/diario.mjs
       - name: Testar a Revisora (DEC-215, DEC-233, DEC-236)
         run: node testes/n8n/revisora.mjs
+      - name: A resposta retida duas vezes (DEC-470, trava 142)
+        run: node testes/n8n/retida_duas_vezes.mjs
       - name: Testar a abertura cortada (DEC-234)
         run: node testes/n8n/abertura_cortada.mjs
       - name: Testar o "Gravar a resposta" e a saída da Revisora (DEC-235)

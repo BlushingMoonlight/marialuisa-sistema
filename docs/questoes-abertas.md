@@ -15,19 +15,6 @@ Próximo número livre: **Q-191**.
 
 ## Em aberto
 
-### Q-190 — A frase neutra das 2 horas, quando o Jean não responde à resposta retida duas vezes
-
-De: [`docs/fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.1; DEC-469.
-
-Depois da segunda retenção da Revisora, se o Jean não responder em 2 horas dentro da janela, a Maria manda ao contato
-só uma frase neutra já aprovada. Nenhum manual tem essa frase. A única aprovada é a espera curta da lista fixa do banco
-(`ml.espera_curta`, DEC-259, trava 64), que hoje sai na hora, junto com o aviso. Falta o Jean dizer se é ela e se ela
-passa para depois das 2 horas.
-
-**Sugestão:** sim: as mesmas três frases da espera curta ("vou confirmar isso e já te falo", "deixa eu ver isso
-direitinho e te respondo", "vou conferir aqui e volto a falar contigo"; na AVX, as formais), uma por dia por contato,
-só depois das 2 horas na janela e só se a escalada ainda espera.
-
 ### Q-150 — O texto do lembrete de indicação no check-in do 30º dia
 
 De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.14; DEC-397.
@@ -232,6 +219,7 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-187 → DEC-460 (a métrica: reunião marcada com a equipe; a amostra e a barra iguais às da RXSync)
 - Q-188 → DEC-460 (a Política da AVX: o parágrafo da prospecção antes da primeira mensagem)
 - Q-189 → DEC-460 (o material na conversa: pela biblioteca, nunca na primeira mensagem)
+- Q-190 → DEC-470 (a frase das 2 horas: a espera curta da lista fixa, uma por dia por contato)
 
 ## Fontes
 
