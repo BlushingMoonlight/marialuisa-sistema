@@ -5,8 +5,8 @@ em qualquer página e dentro do simulador, e fazer o mordomo da demonstração d
 entra e sai, o que lê e grava, os limites, os avisos e as travas. Para quem for construir. **Estado em 17/12/2026: aprovado pelo Jean, com as
 respostas às seis questões dele como as sugestões (DEC-456).** A construção segue a ordem da seção 8, e
 cada parte nasce desligada, pelo touch point dela (trava 87): o banco saiu (`sql/218`, DEC-458, travas 136 e 137) e o
-workflow 98 também (`sql/219`, DEC-459), os dois desligados; o Haiku do mordomo pede o papel `mordomo` na tabela de
-modelos, num PR travado antes de ligar o `avx.mordomo_demo`. A pesquisa técnica que sustenta as escolhas fica fora
+workflow 98 também (`sql/219`, DEC-459), os dois desligados; o mordomo ganhou o papel `mordomo` na tabela de modelos,
+o Haiku com uma fala curta (`sql/226`, DEC-468), antes de ligar o `avx.mordomo_demo`. A pesquisa técnica que sustenta as escolhas fica fora
 do repositório (relatórios de 17/12/2026 sobre o chat, a "casa viva" e o Home Assistant); as fontes estão no PR.
 
 ## 1. O que o Jean decidiu (17/12/2026)
@@ -61,7 +61,7 @@ flowchart TD
   T -- não --> L
   T -- sim --> M{o modo}
   M -- maria --> N[06: Sonnet, com o manual da AVX, o conhecimento da AVX e o histórico lido do banco]
-  M -- mordomo --> O[06: Haiku, com o retrato da casa de demonstração e a lista fechada das ações]
+  M -- mordomo --> O[06 com o papel mordomo: Haiku, teto de saída de 600 tokens, com o retrato da casa de demonstração e a lista fechada das ações]
   N --> P[a conferência de saída de sempre: preço, link, outra marca, o Jean, nome e data]
   O --> Q[o 98 tira toda ação fora da lista fechada]
   Q --> P
@@ -131,7 +131,9 @@ está no `sql/121`) e o desenho no `docs/mapa/site.md`, seção "40: mini teste 
 
 Ao bater qualquer limite, o 98 devolve só o código (`conversa`, `pessoa`, `dia` ou `verba`), sem chamar a IA; a frase
 que a pessoa lê e o caminho para o formulário são do site, no PR de lá. A mensagem tem até 500 letras; a fala, até
-cerca de 400 tokens; ao Claude vão só os últimos 10 turnos.
+cerca de 400 tokens; ao Claude vão só os últimos 10 turnos. O mordomo chama o 06 com o papel `mordomo` (a linha dele na
+tabela de modelos: o Haiku e a reserva `gpt-6-luna`) e o teto de saída de 600 tokens, que cabe a fala de uma ou duas
+frases e até 10 ações; a Maria, com o papel `maria` e o teto de sempre (DEC-468).
 
 ## 6. Os avisos ao Jean
 

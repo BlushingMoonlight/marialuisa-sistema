@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (439)
+## Decisões (440)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-468 | O mordomo do site da AVX ganha o papel dele: o Haiku e uma fala curta | sql/226; trava 63 |
 | DEC-467 | As prospecções antigas ganham a marca do negócio e o papel 4, com o ok do Jean | sql/225 |
 | DEC-466 | O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás | — |
 | DEC-465 | A indicação de quem decide, pela ordem do Jean | sql/221; trava 55 |
