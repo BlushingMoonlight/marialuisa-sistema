@@ -3,11 +3,11 @@
 -- conversa (a Maria e o mordomo somados), uma por vez, a chamada que falhou devolve a mensagem; 8 conversas por endereço;
 -- o contato sai do texto, fica "[contato recebido]" e vai à parte, e vira o formulario.enviado da AVX uma vez; a ação
 -- fora da lista fechada é recusada; o corte por valor na metade do teto do dia, com o aviso uma vez por dia; a limpeza
--- de 24 horas.
+-- de 24 horas, com ou sem contato; a resposta atrasada não solta a vez de outra mensagem; o número espaçado inteiro.
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; cv uuid; cv2 uuid; i int; n bigint;
+  r jsonb; cv uuid; cv2 uuid; i int; n bigint; mg bigint; mg2 bigint;
   h text[] := ARRAY(SELECT encode(sha256(convert_to('chat218-' || g, 'UTF8')), 'hex') FROM generate_series(1, 12) g);
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
@@ -42,6 +42,7 @@ BEGIN
                              '{"ambientes": ["sala"]}', h[1]);
   ASSERT r->>'resultado' = 'ok', 'não abriu: ' || r::text;
   cv := (r->>'conversa')::uuid;
+  mg := (r->>'mensagem')::bigint;
   ASSERT r->'contato'->>'telefone' = '5548988218001' AND r->'contato'->>'email' = 'bia.inventada@exemplo.com.br',
     'o contato não veio à parte: ' || r::text;
   ASSERT r->>'texto' !~ '[0-9]{4}' AND r->>'texto' NOT LIKE '%@%' AND r->>'texto' LIKE '%[contato recebido]%', 'o contato ficou no texto: ' || r::text;
@@ -51,11 +52,27 @@ BEGIN
   r := ml.chat_site_tirar_contato('liga 4799821-8002 ou +55 47 3321 8003, CPF 123.456.789-09, CEP 89460-000');
   ASSERT r->>'telefone' = '5547998218002' AND r->>'texto' !~ '98218002|33218003|789' AND r->>'texto' LIKE '%89460-000%',
     'a regra fixa do telefone: ' || r::text;
+  -- O número espaçado inteiro: nunca cortado no meio, nunca o telefone errado, nenhum dígito sobrando.
+  r := ml.chat_site_tirar_contato('meu número é ( 4 8 )  9 8 8 2 1 - 8 0 0 1 obrigada');
+  ASSERT r->>'telefone' = '5548988218001' AND r->>'texto' = 'meu número é [contato recebido] obrigada', 'o número espaçado: ' || r::text;
+  r := ml.chat_site_tirar_contato('+ 5 5 4 8 9 8 8 2 1 8 0 0 1');
+  ASSERT r->>'telefone' = '5548988218001' AND r->>'texto' !~ '[0-9]', 'o número espaçado com o 55: ' || r::text;
+  r := ml.chat_site_tirar_contato('48.98821.8001');
+  ASSERT r->>'telefone' = '5548988218001' AND r->>'texto' = '[contato recebido]', 'o número com pontos: ' || r::text;
+  -- Dígito colado antes ou depois: a sequência inteira sai, mas não vira telefone (seria o número errado).
+  r := ml.chat_site_tirar_contato('7 48 98821 8001 9');
+  ASSERT r->>'telefone' IS NULL AND r->>'texto' = '[contato recebido]', 'o dígito colado virou telefone: ' || r::text;
+  r := ml.chat_site_tirar_contato('48 98821 8001 48 98821 8002');
+  ASSERT r->>'telefone' IS NULL AND r->>'texto' !~ '[0-9]', 'dois números colados: ' || r::text;
   ASSERT ml.chat_site_tirar_contato('quero 3 luzes e 2 cortinas')->>'texto' = 'quero 3 luzes e 2 cortinas', 'mexeu em texto sem contato';
 
   -- 4. Uma mensagem por vez; a resposta solta a vez.
   ASSERT ml.chat_site_mensagem(cv, 'maria', 'Oi de novo', NULL, h[1])->>'codigo' = 'ocupada', 'duas mensagens ao mesmo tempo';
-  r := ml.chat_site_resposta(cv, 'maria', 'Olá, Bia. Que ambientes você quer?', NULL, NULL, NULL, 0.05);
+  -- A resposta de outra mensagem (a atrasada) não grava nem solta a vez.
+  ASSERT ml.chat_site_resposta(cv, mg + 1000, 'maria', 'atrasada', NULL, NULL, NULL, 0)->>'resultado' = 'sem_vez', 'a resposta atrasada gravou';
+  ASSERT ml.chat_site_falhou(cv, mg + 1000, 0)->>'resultado' = 'sem_vez', 'a falha atrasada soltou a vez';
+  ASSERT (SELECT vez_mensagem FROM ml.chat_site_conversas WHERE id = cv) = mg, 'a vez saiu da mensagem';
+  r := ml.chat_site_resposta(cv, mg, 'maria', 'Olá, Bia. Que ambientes você quer?', NULL, NULL, NULL, 0.05);
   ASSERT r->>'resultado' = 'ok', 'a resposta não gravou: ' || r::text;
   ASSERT (SELECT vez_ate FROM ml.chat_site_conversas WHERE id = cv) IS NULL, 'a vez não saiu';
   ASSERT jsonb_array_length(ml.chat_site_historico(cv)) = 2, 'o histórico não tem as duas mensagens';
@@ -73,13 +90,13 @@ BEGIN
   -- 6. 20 mensagens por conversa, a Maria e o mordomo somados; a chamada que falhou devolve a mensagem, mas conta.
   r := ml.chat_site_mensagem(NULL, 'mordomo', 'Liga a luz da sala', NULL, h[4]);
   cv2 := (r->>'conversa')::uuid;
-  PERFORM ml.chat_site_falhou(cv2, 0.01);
+  PERFORM ml.chat_site_falhou(cv2, (r->>'mensagem')::bigint, 0.01);
   ASSERT (SELECT mensagens FROM ml.chat_site_conversas WHERE id = cv2) = 0
      AND (SELECT chamadas FROM ml.chat_site_conversas WHERE id = cv2) = 1, 'a falha não devolveu a mensagem';
   FOR i IN 1..20 LOOP
     r := ml.chat_site_mensagem(cv2, CASE WHEN i % 2 = 0 THEN 'maria' ELSE 'mordomo' END, 'mensagem ' || i, NULL, h[4]);
     ASSERT r->>'resultado' = 'ok', 'parou antes das 20: ' || i || ' ' || r::text;
-    PERFORM ml.chat_site_resposta(cv2, CASE WHEN i % 2 = 0 THEN 'maria' ELSE 'mordomo' END, 'ok', '[]', '{sala}', NULL, 0);
+    PERFORM ml.chat_site_resposta(cv2, (r->>'mensagem')::bigint, CASE WHEN i % 2 = 0 THEN 'maria' ELSE 'mordomo' END, 'ok', '[]', '{sala}', NULL, 0);
   END LOOP;
   ASSERT ml.chat_site_mensagem(cv2, 'maria', 'a 21ª', NULL, h[4])->>'codigo' = 'conversa', 'passou de 20 mensagens';
   ASSERT jsonb_array_length(ml.chat_site_historico(cv2)) = 20, 'o histórico passou de 10 turnos';
@@ -110,7 +127,7 @@ BEGIN
   ASSERT ml.chat_site_conferir_acoes('"apague tudo"', '{sala}', '{}')->'acoes' = '[]'::jsonb, 'aceitou ação que não é lista';
   r := ml.chat_site_mensagem(NULL, 'mordomo', 'abre o portão', NULL, h[6]);
   cv := (r->>'conversa')::uuid;
-  r := ml.chat_site_resposta(cv, 'mordomo', 'Pronto.', '[{"tipo":"porta","comodo":"sala","valor":1},{"tipo":"cortina","comodo":"sala","valor":0}]', '{sala}', '{}', 0);
+  r := ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'mordomo', 'Pronto.', '[{"tipo":"porta","comodo":"sala","valor":1},{"tipo":"cortina","comodo":"sala","valor":0}]', '{sala}', '{}', 0);
   ASSERT r->'acoes' = '[{"tipo":"cortina","comodo":"sala","valor":0}]'::jsonb AND (r->>'recusadas')::int = 1, 'gravou ação fora da lista: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_mensagens WHERE acoes::text LIKE '%porta%'), 'a ação fora da lista foi gravada';
 
@@ -132,13 +149,13 @@ BEGIN
   ASSERT ml.chat_site_mensagem(NULL, 'maria', 'oi', NULL, h[10])->>'codigo' = 'dia', 'passou de 300 no dia';
   UPDATE ml.chat_site_dia SET conversas = 10 WHERE dia = ml.chat_site_hoje();
 
-  -- 11. A limpeza: sem contato, 24 horas depois da última mensagem; com contato, fica.
+  -- 11. A limpeza: toda conversa, com ou sem contato, 24 horas depois da última mensagem; a de 23 horas fica.
   UPDATE ml.chat_site_conversas SET ultima_em = now() - interval '25 hours';
+  UPDATE ml.chat_site_conversas SET ultima_em = now() - interval '23 hours' WHERE id = cv2;
   r := ml.chat_site_limpar();
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_conversas WHERE contato_em IS NULL), 'a sem contato ficou: ' || r::text;
-  ASSERT (SELECT count(*) FROM ml.chat_site_conversas WHERE contato_em IS NOT NULL) = 1, 'a com contato saiu';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_mensagens m JOIN ml.chat_site_conversas c ON c.id = m.conversa_id WHERE c.contato_em IS NULL),
-    'sobrou mensagem da conversa apagada';
+  ASSERT (r->>'com_contato')::int = 1 AND NOT EXISTS (SELECT 1 FROM ml.chat_site_conversas WHERE contato_em IS NOT NULL), 'a com contato ficou: ' || r::text;
+  ASSERT (SELECT array_agg(id) FROM ml.chat_site_conversas) = ARRAY[cv2], 'a limpeza apagou a de 23 horas ou deixou outra: ' || r::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_mensagens m WHERE m.conversa_id <> cv2), 'sobrou mensagem da conversa apagada';
   ASSERT ml.chat_site_do_dia(ml.chat_site_hoje())->>'com_contato' = '1', 'o resumo do dia';
 END
 $t$;

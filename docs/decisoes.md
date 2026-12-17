@@ -25,13 +25,17 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   `ml.chat_site_do_dia`.
 - **Os limites** são os da DEC-456 e do mini teste da RXSync. Dois detalhes que o fluxo não dizia: a mensagem que chega
   enquanto a anterior espera a IA recebe o código `ocupada` (a vez some sozinha em 2 minutos, se o 98 cair no meio), e
-  o contato sai do texto por regra fixa (todo e-mail e toda sequência de 10 dígitos ou mais, também o número longo que
-  não é telefone); só o telefone que vira número na forma única, ou o e-mail, vai à parte.
+  o contato sai do texto por regra fixa (todo e-mail e toda sequência de dígitos com os separadores, inteira e sem teto de
+  tamanho, de 10 dígitos ou mais, também o número espaçado ou o longo que não é telefone); só a sequência inteira de 10
+  a 13 dígitos que vira número na forma única, ou o e-mail, vai à parte.
 - **O dinheiro:** a parte do chat é a metade do teto do dia que estiver na `ml.verba` (R$ 20 dos R$ 40 hoje), somada
   pelo 98 a cada chamada (o custo que o 06 devolve), com o aviso técnico uma vez por dia; o teto de sempre continua
   pela `ml.verba_conta` (trava 62).
-- **O contato com conversa:** a conversa fica no prazo de sempre (6 meses, DEC-025), ligada ao evento; levá-la à conversa
-  da pessoa na marca AVX é do PR do workflow.
+- **A limpeza:** toda conversa do site, com ou sem contato, sai 24 horas depois da última mensagem. A com contato vai à
+  conversa da pessoa na marca AVX (Q-179), onde o "pare" e o esquecer valem e o prazo é o de sempre; levá-la até lá é do
+  PR do workflow.
+- **As travas de corrida:** o limite de 3 conversas por contato em 24 horas roda com a trava pelo hash do contato; só a
+  resposta ou a falha da mensagem dona da vez grava e solta a vez (a atrasada, depois dos 2 minutos, recebe `sem_vez`).
 
 ## DEC-457 — A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada
 

@@ -6,8 +6,8 @@
 -- (a ml.chat_site_do_dia), quando o PR de cada um as ligar.
 -- Os touch points avx.chat_site e avx.mordomo_demo nascem desligados e não construídos (trava 87): desligado, nenhuma
 -- função grava nada, e a ml.chat_site_mensagem devolve só "desligado".
--- Apaga dado: a conversa sem contato, 24 horas depois da última mensagem; a com contato, no prazo de sempre (6 meses,
--- DEC-025); o dia da conta, depois de 90 dias (a ml.chat_site_limpar).
+-- Apaga dado: toda conversa, com ou sem contato, 24 horas depois da última mensagem (a com contato já foi à conversa
+-- da pessoa na marca AVX, onde o "pare" e o esquecer valem); o dia da conta, depois de 90 dias (a ml.chat_site_limpar).
 -- Pode rodar de novo: sim (IF NOT EXISTS, CREATE OR REPLACE, ON CONFLICT DO NOTHING).
 -- O que é:
 -- - os touch points avx.chat_site e avx.mordomo_demo (desligados, não construídos);
@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS ml.chat_site_conversas (
   mensagens     smallint    NOT NULL DEFAULT 0 CHECK (mensagens BETWEEN 0 AND 20),
   chamadas      smallint    NOT NULL DEFAULT 0 CHECK (chamadas BETWEEN 0 AND 23),
   vez_ate       timestamptz,
+  vez_mensagem  bigint,
   endereco_hash text        NOT NULL CHECK (endereco_hash ~ '^[0-9a-f]{64}$'),
   contato_hash  text        CHECK (contato_hash ~ '^[0-9a-f]{64}$'),
   contato_em    timestamptz,
@@ -65,7 +66,7 @@ CREATE TABLE IF NOT EXISTS ml.chat_site_conversas (
 CREATE INDEX IF NOT EXISTS chat_site_conversas_endereco ON ml.chat_site_conversas (endereco_hash, aberta_em);
 CREATE INDEX IF NOT EXISTS chat_site_conversas_contato ON ml.chat_site_conversas (contato_hash, contato_em) WHERE contato_hash IS NOT NULL;
 CREATE INDEX IF NOT EXISTS chat_site_conversas_ultima ON ml.chat_site_conversas (ultima_em);
-COMMENT ON TABLE  ml.chat_site_conversas IS 'O chat do site da AVX (DEC-456, trava 136): uma linha por conversa, com o id sorteado pelo banco. Sem contato, sai 24 horas depois da última mensagem; com contato, no prazo de sempre.';
+COMMENT ON TABLE  ml.chat_site_conversas IS 'O chat do site da AVX (DEC-456, DEC-458, trava 136): uma linha por conversa, com o id sorteado pelo banco. Sai 24 horas depois da última mensagem, com ou sem contato.';
 COMMENT ON COLUMN ml.chat_site_conversas.id IS 'O id da conversa, sorteado pelo banco (o site só guarda e devolve; nunca escolhe).';
 COMMENT ON COLUMN ml.chat_site_conversas.aberta_em IS 'Quando abriu; a conversa vive até 6 horas.';
 COMMENT ON COLUMN ml.chat_site_conversas.ultima_em IS 'A última mensagem; a limpeza conta daqui.';
@@ -73,6 +74,7 @@ COMMENT ON COLUMN ml.chat_site_conversas.modo IS 'O modo da primeira mensagem: m
 COMMENT ON COLUMN ml.chat_site_conversas.mensagens IS 'As mensagens da pessoa que contam, a Maria e o mordomo somados (até 20); a chamada que falhou devolve a mensagem.';
 COMMENT ON COLUMN ml.chat_site_conversas.chamadas IS 'As chamadas à IA reservadas (até 23); a que falhou continua contando.';
 COMMENT ON COLUMN ml.chat_site_conversas.vez_ate IS 'Uma mensagem por vez: até quando a vez desta mensagem segura a conversa; vazia quando ninguém espera.';
+COMMENT ON COLUMN ml.chat_site_conversas.vez_mensagem IS 'A mensagem da pessoa dona da vez: só a resposta ou a falha dela solta a vez (a resposta atrasada não solta a vez de outra).';
 COMMENT ON COLUMN ml.chat_site_conversas.endereco_hash IS 'O HMAC do IP do último salto, feito pelo 98 com a chave do servidor; nunca o IP.';
 COMMENT ON COLUMN ml.chat_site_conversas.contato_hash IS 'O HMAC do contato que a pessoa deu (o telefone na forma única, ou o e-mail), feito pelo 98; nunca o contato.';
 COMMENT ON COLUMN ml.chat_site_conversas.contato_em IS 'Quando o contato virou o formulario.enviado da AVX.';
@@ -152,10 +154,11 @@ DECLARE
 BEGIN
   v_email := lower(substring(v_t from '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'));
   v_t := regexp_replace(v_t, '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}', c_marca, 'g');
-  -- O telefone: uma sequência de dígitos com os separadores de sempre (espaço, ponto, traço, parênteses, o + na
-  -- frente). Com 10 dígitos ou mais, sai do texto (também o número longo que não é telefone, ou dois colados); com 10 a
-  -- 13 (com o DDD, com ou sem o 55) e na forma única, é o telefone.
-  FOR m IN SELECT regexp_matches(v_t, '\+?\(?[0-9][0-9 ().-]{7,22}[0-9]', 'g') LOOP
+  -- O telefone: a sequência inteira de dígitos com os separadores de sempre (espaço, ponto, traço, parênteses, o + na
+  -- frente), sem teto de tamanho, para nunca cortar um número espaçado no meio. Com 10 dígitos ou mais, a sequência
+  -- inteira sai do texto (também o número longo que não é telefone, ou dois colados); só a sequência inteira com 10 a
+  -- 13 dígitos (com o DDD, com ou sem o 55) e na forma única é o telefone.
+  FOR m IN SELECT regexp_matches(v_t, '(?:[+(][+( ]*)?[0-9][0-9 ().-]*[0-9]', 'g') LOOP
     v_dig := regexp_replace(m[1], '[^0-9]', '', 'g');
     IF length(v_dig) >= 10 THEN
       v_t := replace(v_t, m[1], c_marca);
@@ -253,6 +256,7 @@ BEGIN
   x := ml.chat_site_tirar_contato(v_texto);
   INSERT INTO ml.chat_site_mensagens (conversa_id, quem, texto, contexto)
   VALUES (c.id, 'pessoa', left(x->>'texto', 2000), p_contexto) RETURNING id INTO v_msg;
+  UPDATE ml.chat_site_conversas SET vez_mensagem = v_msg WHERE id = c.id;
 
   RETURN jsonb_build_object('resultado', 'ok', 'conversa', c.id, 'mensagem', v_msg, 'texto', left(x->>'texto', 2000),
     'contato', CASE WHEN x->>'telefone' IS NOT NULL OR x->>'email' IS NOT NULL
@@ -345,7 +349,7 @@ REVOKE ALL ON FUNCTION ml.chat_site_somar_gasto(numeric) FROM PUBLIC;
 
 -- A fala que passou pela conferência de saída: grava a fala (e, no mordomo, só as ações que passam na lista fechada,
 -- conferidas de novo aqui), soma o gasto e solta a vez.
-CREATE OR REPLACE FUNCTION ml.chat_site_resposta(p_conversa uuid, p_modo text, p_fala text, p_acoes jsonb, p_comodos text[], p_cenas text[], p_custo_reais numeric)
+CREATE OR REPLACE FUNCTION ml.chat_site_resposta(p_conversa uuid, p_mensagem bigint, p_modo text, p_fala text, p_acoes jsonb, p_comodos text[], p_cenas text[], p_custo_reais numeric)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
@@ -355,7 +359,9 @@ BEGIN
   PERFORM ml.chat_site_somar_gasto(p_custo_reais);
   SELECT * INTO c FROM ml.chat_site_conversas WHERE id = p_conversa FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('resultado', 'erro', 'campo', 'conversa'); END IF;
-  UPDATE ml.chat_site_conversas SET vez_ate = NULL, ultima_em = now() WHERE id = c.id;
+  -- Só a resposta da mensagem dona da vez grava e solta a vez; a atrasada (a vez passou para outra mensagem) não.
+  IF c.vez_mensagem IS DISTINCT FROM p_mensagem THEN RETURN jsonb_build_object('resultado', 'sem_vez'); END IF;
+  UPDATE ml.chat_site_conversas SET vez_ate = NULL, vez_mensagem = NULL, ultima_em = now() WHERE id = c.id;
   IF NOT ml.chat_site_ligado(p_modo) THEN RETURN jsonb_build_object('resultado', 'desligado'); END IF;
   v_fala := left(btrim(COALESCE(p_fala, '')), 2000);
   IF v_fala = '' THEN RETURN jsonb_build_object('resultado', 'erro', 'campo', 'fala'); END IF;
@@ -366,25 +372,25 @@ BEGIN
     'recusadas', COALESCE((a->>'recusadas')::int, 0));
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_resposta(uuid, text, text, jsonb, text[], text[], numeric) IS 'Workflow 98, depois da conferência de saída: grava a fala (no mordomo, só as ações da lista fechada, trava 137), soma o gasto do chat no dia e solta a vez.';
-REVOKE ALL ON FUNCTION ml.chat_site_resposta(uuid, text, text, jsonb, text[], text[], numeric) FROM PUBLIC;
+COMMENT ON FUNCTION ml.chat_site_resposta(uuid, bigint, text, text, jsonb, text[], text[], numeric) IS 'Workflow 98, depois da conferência de saída: soma o gasto do chat no dia e, só se a vez ainda é da mensagem, grava a fala (no mordomo, só as ações da lista fechada, trava 137) e solta a vez.';
+REVOKE ALL ON FUNCTION ml.chat_site_resposta(uuid, bigint, text, text, jsonb, text[], text[], numeric) FROM PUBLIC;
 
 -- A chamada que falhou ou que a conferência de saída segurou: devolve a mensagem (a chamada continua contando, como no
 -- mini teste), soma o gasto e solta a vez. Nada da fala é gravado.
-CREATE OR REPLACE FUNCTION ml.chat_site_falhou(p_conversa uuid, p_custo_reais numeric)
+CREATE OR REPLACE FUNCTION ml.chat_site_falhou(p_conversa uuid, p_mensagem bigint, p_custo_reais numeric)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
   PERFORM ml.chat_site_somar_gasto(p_custo_reais);
-  UPDATE ml.chat_site_conversas SET mensagens = greatest(mensagens - 1, 0), vez_ate = NULL, ultima_em = now()
-  WHERE id = p_conversa AND vez_ate IS NOT NULL;
+  UPDATE ml.chat_site_conversas SET mensagens = greatest(mensagens - 1, 0), vez_ate = NULL, vez_mensagem = NULL, ultima_em = now()
+  WHERE id = p_conversa AND vez_mensagem = p_mensagem;
   RETURN jsonb_build_object('resultado', CASE WHEN FOUND THEN 'ok' ELSE 'sem_vez' END);
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_falhou(uuid, numeric) IS 'Workflow 98: a chamada que falhou ou foi segurada devolve a mensagem (a chamada conta), soma o gasto e solta a vez (DEC-456).';
-REVOKE ALL ON FUNCTION ml.chat_site_falhou(uuid, numeric) FROM PUBLIC;
+COMMENT ON FUNCTION ml.chat_site_falhou(uuid, bigint, numeric) IS 'Workflow 98: a chamada que falhou ou foi segurada soma o gasto e, só se a vez ainda é da mensagem, devolve a mensagem (a chamada conta) e solta a vez (DEC-456).';
+REVOKE ALL ON FUNCTION ml.chat_site_falhou(uuid, bigint, numeric) FROM PUBLIC;
 
 -- ---------- 9. O contato vira o formulario.enviado da AVX (seção 3 do fluxo; travas 95 e 136) ----------
 -- O 98 manda o contato que a ml.chat_site_mensagem achou, o HMAC do telefone (como o 95) e o HMAC do contato (o
@@ -418,7 +424,8 @@ BEGIN
   IF v_tel IS NULL AND v_email IS NULL THEN RETURN jsonb_build_object('resultado', 'erro', 'campo', 'contato'); END IF;
   IF COALESCE(p_contato_hash, '') !~ '^[0-9a-f]{64}$' THEN RETURN jsonb_build_object('resultado', 'erro', 'campo', 'contato_hash'); END IF;
   IF COALESCE(p_politica_versao, '') !~ '^\d{4}-\d{2}-v\d{1,3}$' THEN RETURN jsonb_build_object('resultado', 'erro', 'campo', 'politica'); END IF;
-  -- 3 conversas por contato em 24 horas.
+  -- 3 conversas por contato em 24 horas, com a trava pelo hash do contato (duas conversas ao mesmo tempo não passam).
+  PERFORM pg_advisory_xact_lock(hashtextextended('chat_site_contato:' || p_contato_hash, 0));
   IF (SELECT count(*) FROM ml.chat_site_conversas
       WHERE contato_hash = p_contato_hash AND contato_em > now() - interval '24 hours') >= (ml.chat_site_limites()->>'por_contato')::int THEN
     RETURN ml.chat_site_limite('pessoa');
@@ -451,17 +458,15 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE v_sem int; v_com int;
 BEGIN
-  -- Sem contato: 24 horas depois da última mensagem (DEC-456, trava 136).
-  DELETE FROM ml.chat_site_conversas WHERE contato_em IS NULL AND ultima_em < now() - interval '24 hours';
-  GET DIAGNOSTICS v_sem = ROW_COUNT;
-  -- Com contato: o prazo de sempre das conversas (6 meses, DEC-025).
-  DELETE FROM ml.chat_site_conversas WHERE contato_em IS NOT NULL AND ultima_em < now() - interval '6 months';
-  GET DIAGNOSTICS v_com = ROW_COUNT;
+  -- Toda conversa, 24 horas depois da última mensagem (DEC-456, DEC-458, trava 136). A com contato não fica aqui: ela
+  -- vai à conversa da pessoa na marca AVX (Q-179), onde o "pare" e o esquecer valem.
+  WITH x AS (DELETE FROM ml.chat_site_conversas WHERE ultima_em < now() - interval '24 hours' RETURNING contato_em)
+  SELECT count(*) FILTER (WHERE contato_em IS NULL), count(*) FILTER (WHERE contato_em IS NOT NULL) INTO v_sem, v_com FROM x;
   DELETE FROM ml.chat_site_dia WHERE dia < ml.chat_site_hoje() - 90;
   RETURN jsonb_build_object('sem_contato', v_sem, 'com_contato', v_com);
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_limpar() IS 'Workflow 02: apaga a conversa do chat do site sem contato 24 horas depois da última mensagem, a com contato em 6 meses e a conta do dia depois de 90 dias (DEC-456, trava 136).';
+COMMENT ON FUNCTION ml.chat_site_limpar() IS 'Workflow 02: apaga toda conversa do chat do site, com ou sem contato, 24 horas depois da última mensagem, e a conta do dia depois de 90 dias (DEC-456, DEC-458, trava 136).';
 REVOKE ALL ON FUNCTION ml.chat_site_limpar() FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.chat_site_do_dia(p_dia date)

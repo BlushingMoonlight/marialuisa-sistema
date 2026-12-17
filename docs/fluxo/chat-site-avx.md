@@ -148,7 +148,7 @@ cerca de 400 tokens; ao Claude vão só os últimos 10 turnos.
   com trava no banco; o id da conversa sorteado pelo banco; o histórico só no banco (o site nunca manda o histórico);
   a execução não guarda conteúdo; o contato só por regra fixa, nunca pelo que a IA escreveu, e tirado do texto (fica
   "[contato recebido]") antes de gravar a mensagem e antes do histórico que vai à IA (trava 81); o contato entra só como o
-  pedido do titular (trava 95); a conversa sem contato apagada em 24 horas; sem o `avx.chat_site`, nada grava nem
+  pedido do titular (trava 95); a conversa do site apagada em 24 horas (a com contato já foi à conversa da pessoa); sem o `avx.chat_site`, nada grava nem
   chama a IA.
 - **O mordomo da demonstração (trava 137):** só as ações da lista fechada, conferidas no 98 contra a lista e as faixas; a fala
   dele passa pela mesma conferência de saída da Maria (preço, link, outra marca, o Jean, nome e data); nenhuma
