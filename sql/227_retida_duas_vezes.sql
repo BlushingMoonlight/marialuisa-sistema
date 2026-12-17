@@ -12,7 +12,8 @@
 --     a espera_em (quando a espera das 2 horas foi decidida) e a pela_maria (a informação do Jean vai à Maria);
 --   - a ml.registrar_retida ganha o 7º argumento (a primeira retida); na prospecção, a espera curta não sai na hora
 --     (muda em parte a DEC-259), e o aviso diz que ela sai depois de 2 horas; fora da prospecção, igual;
---   - a ml.resposta_do_jean_literal diz não quando o Jean respondeu com informação (pela_maria);
+--   - a ml.resposta_do_jean_literal diz não quando o Jean respondeu com informação (pela_maria) e em toda retida da
+--     prospecção: lá, também o "libera a escalada N" vai à Maria como informação (o Jean, 17/12, 14h35);
 --   - a ml.pedir_liberar_contato com o modo (soltar ou responder, só na retida), a ml.soltar_resposta_retida e a
 --     ml.responder_retida;
 --   - a ml.esperas_das_retidas: a escalada retida da prospecção que espera há 2 horas ou mais, dentro da janela da
@@ -81,7 +82,7 @@ $fn$;
 COMMENT ON FUNCTION ml.registrar_retida(bigint, bigint, text, text, text, text) IS 'A assinatura antiga: a mesma, sem a primeira resposta retida (DEC-470).';
 REVOKE ALL ON FUNCTION ml.registrar_retida(bigint, bigint, text, text, text, text) FROM PUBLIC;
 
--- A do sql/195: a informação do Jean (pela_maria) nunca sai literal.
+-- A do sql/195: a informação do Jean (pela_maria) e a resposta à retida da prospecção nunca saem literais.
 CREATE OR REPLACE FUNCTION ml.resposta_do_jean_literal(p_escalada bigint)
 RETURNS boolean
 LANGUAGE sql STABLE
@@ -89,11 +90,12 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE((
     SELECT e.tipo IN ('pergunta', 'retida') AND e.mensagem_id IS NOT NULL AND NOT e.pela_maria
+       AND NOT (e.tipo = 'retida' AND ml.contato_na_prospeccao(e.contato_id))
        AND NOT COALESCE(mi.da_empresa, false) AND NOT COALESCE(ml.chat_de_suporte(e.contato_id), false)
     FROM ml.escaladas e JOIN ml.contatos c ON c.id = e.contato_id LEFT JOIN ml.missoes mi ON mi.id = c.missao_id
     WHERE e.id = p_escalada), false);
 $fn$;
-COMMENT ON FUNCTION ml.resposta_do_jean_literal(bigint) IS 'A resposta do Jean a esta escalada vai à fila como ele escreveu, sem a IA (DEC-421): a pergunta e a retida, fora da empresa e do suporte, e nunca a informação para a Maria (DEC-470).';
+COMMENT ON FUNCTION ml.resposta_do_jean_literal(bigint) IS 'A resposta do Jean a esta escalada vai à fila como ele escreveu, sem a IA (DEC-421): a pergunta e a retida, fora da empresa e do suporte; nunca a informação para a Maria nem a resposta à retida da prospecção (DEC-470).';
 REVOKE ALL ON FUNCTION ml.resposta_do_jean_literal(bigint) FROM PUBLIC;
 
 -- O "pode" da retida (trava 29): soltar a última retida ou responder com a informação do Jean; sem o modo, o de sempre.

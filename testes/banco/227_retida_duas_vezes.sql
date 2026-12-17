@@ -4,6 +4,7 @@
 BEGIN;
 DO $t$
 DECLARE r jsonb; d jsonb; m bigint; mo bigint; k bigint; ko bigint; msg bigint; msgo bigint; esc bigint; n integer;
+  kz bigint; msgz bigint; ez bigint; fora jsonb;
   entra CONSTANT text := 'INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES ($1, $2, ''entrada'', $3, ''recebida'') RETURNING id';
 BEGIN
   PERFORM ml.marcar_numero(true);
@@ -70,6 +71,47 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND NOT (r->>'palavras_do_jean')::boolean AND (r->>'mensagem_id')::bigint = msg AND (r->>'pela_maria')::boolean, 'o responder: ' || r::text;
   ASSERT (SELECT pela_maria AND orientacao IS NOT NULL FROM ml.escaladas WHERE id = esc), 'a orientação para a Maria';
   ASSERT NOT ml.resposta_do_jean_literal(esc), 'nunca literal';
+  -- 6. A espera das 2 horas não sai (0): fora da janela da missão, fora do horário do contato, contato que saiu,
+  -- bloqueado, esquecido, espera já saída no dia, espera_em já gravada.
+  fora := jsonb_build_object('dias', (SELECT jsonb_agg(x) FROM generate_series(1, 7) x
+            WHERE x <> extract(isodow FROM now() AT TIME ZONE 'America/Sao_Paulo')::int), 'inicio', '00:00', 'fim', '23:59');
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
+  VALUES (m, 'empresa', 'Estúdio Inventado', '5511934561' || '003', repeat('f', 64), 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO kz;
+  EXECUTE entra INTO msgz USING kz, repeat('f', 64), 'vocês atendem em Balneário?';
+  r := ml.registrar_retida(kz, msgz, 'revisora_reteve', '', 'atendemos sim, garantido', 'sem_promessa', 'atendemos sim');
+  ez := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
+  UPDATE ml.escaladas SET retida_em = now() - interval '3 hours' WHERE id = ez;
+  UPDATE ml.missoes SET janela = fora WHERE id = m;
+  ASSERT ml.esperas_das_retidas() = 0, 'fora da janela da missão';
+  UPDATE ml.missoes SET janela = NULL WHERE id = m;
+  UPDATE ml.contatos SET horario_atendimento = fora WHERE id = kz;
+  ASSERT ml.esperas_das_retidas() = 0, 'fora do horário do contato';
+  UPDATE ml.contatos SET horario_atendimento = NULL WHERE id = kz;
+  UPDATE ml.contatos SET estado = 'saiu' WHERE id = kz;
+  ASSERT ml.esperas_das_retidas() = 0, 'o contato saiu';
+  UPDATE ml.contatos SET estado = 'respondeu' WHERE id = kz;
+  INSERT INTO ml.bloqueios (numero_hmac) VALUES (repeat('f', 64));
+  ASSERT ml.esperas_das_retidas() = 0, 'bloqueado';
+  DELETE FROM ml.bloqueios WHERE numero_hmac = repeat('f', 64);
+  UPDATE ml.contatos SET esquecido_em = now() WHERE id = kz;
+  ASSERT ml.esperas_das_retidas() = 0, 'esquecido';
+  UPDATE ml.contatos SET esquecido_em = NULL WHERE id = kz;
+  ASSERT (SELECT espera_em IS NULL FROM ml.escaladas WHERE id = ez), 'nenhum caso marcou a espera';
+  -- Já saiu uma espera hoje: nada sai, e a escalada fica marcada (não tenta de novo).
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em)
+  VALUES (kz, repeat('f', 64), 'saida', 'Permita-me confirmar e já retorno.', 'enviada', now());
+  ASSERT ml.esperas_das_retidas() = 0, 'a espera já saiu hoje';
+  ASSERT (SELECT espera_em IS NOT NULL FROM ml.escaladas WHERE id = ez), 'marcada';
+  DELETE FROM ml.mensagens WHERE contato_id = kz AND direcao = 'saida';
+  -- espera_em já gravada: não sai de novo.
+  ASSERT ml.esperas_das_retidas() = 0, 'espera_em já gravada';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = kz AND direcao = 'saida'), 'nada na fila de quem não podia';
+
+  -- 7. Na retida da prospecção, o "libera" também vai à Maria (nunca literal); fora dela, literal como antes.
+  ASSERT NOT ml.resposta_do_jean_literal(ez), 'o libera na retida da prospecção';
+  r := ml.liberar_contato(ez, 'atendemos Balneário, a equipe confirma na reunião');
+  ASSERT (r->>'ok')::boolean AND NOT (r->>'palavras_do_jean')::boolean AND (r->>'mensagem_id')::bigint = msgz, 'o libera vai à Maria: ' || r::text;
+
   -- Outra escalada que não é retida não aceita o modo.
   r := ml.perguntar_ao_jean(ko, msgo, 'pergunta', NULL, NULL);
   IF r IS NOT NULL THEN

@@ -23,13 +23,17 @@ informação". E respondeu a Q-190 ("Sim"; a frase das 2 horas: "Pode"). Constru
   e o Jean recebe o aviso de uma escalada nova.
 - **"solta a retida da escalada N"** (modo `soltar`): a última retida vai à fila como ela escreveu, depois do "pode", e
   o 22 confere a saída de sempre.
-- **"libera a escalada N, e o que dizer"** continua literal (DEC-421, trava 127), e a `soltar_mensagem` continua a da
+- **Nunca as palavras literais na retida da prospecção:** o Jean disse que quer que a Maria fale do jeito dela, não do
+  jeito que ele falou (17/12, 14h35). Por isso, numa retida da prospecção, também o "libera a escalada N, ..." vai à
+  Maria como informação (a `ml.resposta_do_jean_literal` diz não), e o aviso oferece só o "responde" e o "solta".
+  Fora da retida da prospecção, o "libera" continua literal (DEC-421, trava 127), e a `soltar_mensagem` continua a da
   fila (DEC-346). Os dois da retida pedem "retida" e o número; na escalada que não é retida, o 17 recusa.
 - **A frase das 2 horas (a Q-190):** a espera curta da lista fixa (`ml.espera_curta`), uma por dia por contato, pelo 93
-  (`ml.esperas_das_retidas`), na janela da missão e no horário do contato, uma vez por retenção. Na prospecção, a
+  (`ml.esperas_das_retidas`), na janela da missão e no horário do contato, uma vez por retenção. As 2 horas contam no
+  relógio; vencidas fora da janela, a espera sai no primeiro minuto da janela, se ainda não saiu uma no dia. Na prospecção, a
   espera não sai mais na hora; nas outras conversas de negócio, continua na hora (DEC-259, mudou em parte).
-- **Fica de fora:** quando a escalada não abre (outra já espera, retorno ou lembrete), o aviso continua o seco
-  `revisora_reteve`.
+- **A construir (pendência):** quando a escalada não abre (outra já espera, retorno ou lembrete), nada sai, e o aviso
+  também traz as duas respostas e as regras; hoje ele ainda é o seco `revisora_reteve`.
 
 ## DEC-469 — A resposta que a Revisora reteve duas vezes vai ao Jean com as duas tentativas, e ele pode soltá-la
 
