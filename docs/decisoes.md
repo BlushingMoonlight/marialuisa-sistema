@@ -9,15 +9,20 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-469 — A resposta que a Revisora reteve duas vezes vai ao Jean com as duas tentativas, e ele pode soltá-la
 
-17/12/2026. Travado (o desenho de uma trava nova, a 142). Só o fluxo, a construir:
-[`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.1. Muda o caminho da DEC-235 e da DEC-259 na prospecção.
+17/12/2026. Travado (o desenho de uma trava nova, a 142). Só o fluxo, a construir depois do ok do Jean ao fluxo:
+[`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.1. Muda o caminho da DEC-236 (a retenção depois de 2 reescritas) e da DEC-259 na prospecção. As marcas "mudou em parte:
+  DEC-469" na DEC-259 e na trava 64 entram no PR que construir.
 
 - **O aviso:** depois da segunda reprovação da Revisora, a escalada "retida" guarda a pergunta da pessoa e as duas
-  respostas retidas (hoje, só a última), e o aviso ao Jean mostra as três, marcadas (texto de terceiro e texto da
-  Maria), uma vez por escalada.
+  respostas retidas (hoje, só a última) com as regras da Revisora que falharam, e o aviso ao Jean mostra tudo, marcado
+  (texto de terceiro e texto da Maria), uma vez por escalada. Quando a escalada não abre (outra já espera, ou é retorno
+  e lembrete), nada sai ao contato, e o aviso leva o mesmo, sem o "solta": o Jean responde pela escalada que já espera
+  ou pelo recado avulso.
 - **O que o Jean responde:** "libera a escalada N, e o que dizer" (já existe: o texto dele sai literal, DEC-421) ou o
-  comando novo "solta a resposta N", que solta a última retida depois do "pode" e só se ela passa na conferência de
-  saída do 22; se não passa, nada sai, e o 17 diz por quê e pede o texto dele.
+  item novo `soltar_resposta_retida` ("solta a retida da escalada N"), que solta a última retida depois do "pode" e só
+  se ela passa na conferência de saída do 22; se não passa, nada sai, e o 17 diz por quê e pede o texto dele. Não é a
+  `soltar_mensagem` (DEC-346, trava 29), que solta a mensagem que o 22 segurou na fila, sem número: o novo pede sempre o
+  número da escalada e não tem jeito em comum com o "solta" sozinho; sem o número, o 17 recusa e pede o número.
 - **Sem o Jean em 2 horas, dentro da janela:** sai só uma frase neutra já aprovada, uma por dia por contato, e a
   escalada continua esperando o Jean. Nenhum manual tem essa frase; a aprovada é a espera curta da lista fixa
   (DEC-259), que hoje sai na hora. Fica para o Jean na Q-190; até lá, a espera curta segue como hoje.
