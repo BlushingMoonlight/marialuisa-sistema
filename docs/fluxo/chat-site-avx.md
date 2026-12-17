@@ -47,7 +47,8 @@ flowchart TD
   C -- não --> D[desligado: nada grava, nada chama a IA]
   C -- sim --> E{mensagem até 500 letras e contexto só com os campos conhecidos?}
   E -- não --> W[400]
-  E -- sim --> F{conversa nova?}
+  E -- sim --> E2[o 98 acha o telefone e o e-mail por regra fixa e troca por "[contato recebido]" no texto]
+  E2 --> F{conversa nova?}
   F -- sim --> G{(os limites da pessoa e do dia, com trava no banco)}
   G -- passou --> H[(abre a conversa: id sorteado pelo banco)]
   G -- não passou --> L[o código do limite, sem texto da IA]
@@ -59,13 +60,13 @@ flowchart TD
   T -- sim --> M{o modo}
   M -- maria --> N[06: Sonnet, com o manual da AVX, o conhecimento da AVX e o histórico lido do banco]
   M -- mordomo --> O[06: Haiku, com o retrato da casa de demonstração e a lista fechada das ações]
-  N --> P[a conferência de saída de sempre]
+  N --> P[a conferência de saída de sempre: preço, link, outra marca, o Jean, nome e data]
   O --> Q[o 98 tira toda ação fora da lista fechada]
-  P --> R[(grava a fala na conversa)]
-  Q --> R
+  Q --> P
+  P -- passou --> R[(grava a mensagem já sem o contato e a fala)]
+  P -- segurou --> L
   R --> S[responde ao site: a fala e, no mordomo, as ações]
-  A2[a pessoa escreve o telefone ou o e-mail na conversa] --> K[o 98 acha o contato por regra fixa, nunca pelo que a IA escreveu]
-  K --> K2[(o evento formulario.enviado da marca avx, entrada chat do site, pedido do titular, com a versão da Política)]
+  E2 -- achou contato --> K2[(o evento formulario.enviado da marca avx, entrada chat do site, pedido do titular, com a versão da Política)]
   K2 --> K3[o caminho de sempre da seção 3.8: o aviso do lead novo e a resposta uma vez no WhatsApp]
 ```
 
@@ -75,10 +76,10 @@ flowchart TD
 | --- | --- | --- | --- | --- |
 | Webhook (o 98) | o POST do site, com o cabeçalho de origem do site da AVX | `200` com a fala (e as ações, no mordomo), `desligado`, `limite` com o código, `400` ou `503` | — | nada nas execuções do n8n (ADR 0009) |
 | Abrir a conversa | a primeira mensagem, sem id | o id sorteado pelo banco | a contagem do dia por hash do endereço (o IP do último salto, como o 95) | a conversa: o id, a hora, o modo, as contagens e o hash do endereço |
-| Cada mensagem | o id, a mensagem, o modo (`maria` ou `mordomo`) e o contexto curto | a fala | o histórico da conversa **no banco** (o site nunca manda o histórico) | a mensagem da pessoa (texto de terceiro) e a fala dela |
+| Cada mensagem | o id, a mensagem, o modo (`maria` ou `mordomo`) e o contexto curto | a fala | o histórico da conversa **no banco** (o site nunca manda o histórico) | a mensagem da pessoa (texto de terceiro), **já com o telefone e o e-mail trocados por "[contato recebido]"**, e a fala dela |
 | O contexto do simulador | os ambientes e os itens escolhidos, só com os nomes do catálogo do site, até 30 itens de até 60 letras | — | — | junto da mensagem, como dado |
 | O retrato da casa (mordomo) | a hora da demonstração, os cômodos e o estado de cada aparelho, só com as chaves conhecidas | as ações | a lista fechada | nada além da conversa |
-| O contato | o telefone ou o e-mail que a pessoa escreveu, achado por regra fixa (só dígitos, tamanho, formato) | o ok na conversa | — | o evento `formulario.enviado` da marca `avx`, entrada "chat do site", base legal do pedido do titular (trava 95), com a versão da Política |
+| O contato | o telefone ou o e-mail que a pessoa escreveu, achado por regra fixa (só dígitos, tamanho, formato) **antes** de gravar a mensagem e de montar o histórico; no texto fica só "[contato recebido]" | o ok na conversa | — | o evento `formulario.enviado` da marca `avx`, entrada "chat do site", base legal do pedido do titular (trava 95), com a versão da Política |
 | Depois do contato | o evento | o aviso do lead novo e a resposta uma vez no WhatsApp (o `avx.ficha`, seção 3.8) | o CRM | a pessoa no CRM, como qualquer entrada do site |
 
 **O mordomo devolve só isto**, e o 98 confere cada ação de novo, contra a lista fechada, antes de responder (a página
@@ -97,8 +98,10 @@ na mesma conversa e no mesmo histórico. Pergunta de preço, projeto ou visita f
 que é a demonstração e que a Maria, no mesmo chat, ajuda com isso.
 
 **O que vai à IA** (trava 81 e 82): o manual da AVX e o conhecimento da AVX, nunca de outra marca; o histórico como
-texto de terceiro; o contexto do simulador e o retrato da casa como dado. O contato nunca vai à IA. A fala sai pela
-conferência de saída de sempre (preço, link, outra marca, o Jean, nome e data) e, no site, entra só como texto.
+texto de terceiro; o contexto do simulador e o retrato da casa como dado. O contato nunca vai à IA: o 98 o tira do
+texto antes de gravar e antes de montar o histórico, e a IA vê só "[contato recebido]". A fala da Maria e a do
+mordomo saem pela conferência de saída de sempre (preço, link, outra marca, o Jean, nome e data); a que ela segura
+não sai, e o site recebe só o código. No site, a fala entra só como texto.
 
 ## 4. A conversa no tempo
 
@@ -141,10 +144,12 @@ cerca de 400 tokens; ao Claude vão só os últimos 10 turnos.
 
 - **O chat do site:** o webhook confere a origem, o tamanho e os campos conhecidos; os limites da seção 5 numa função
   com trava no banco; o id da conversa sorteado pelo banco; o histórico só no banco (o site nunca manda o histórico);
-  a execução não guarda conteúdo; o contato só por regra fixa, nunca pelo que a IA escreveu; o contato entra só como o
+  a execução não guarda conteúdo; o contato só por regra fixa, nunca pelo que a IA escreveu, e tirado do texto (fica
+  "[contato recebido]") antes de gravar a mensagem e antes do histórico que vai à IA (trava 81); o contato entra só como o
   pedido do titular (trava 95); a conversa sem contato apagada em 24 horas; sem o `avx.chat_site`, nada grava nem
   chama a IA.
-- **O mordomo da demonstração:** só as ações da lista fechada, conferidas no 98 contra a lista e as faixas; nenhuma
+- **O mordomo da demonstração:** só as ações da lista fechada, conferidas no 98 contra a lista e as faixas; a fala
+  dele passa pela mesma conferência de saída da Maria (preço, link, outra marca, o Jean, nome e data); nenhuma
   chamada a casa, aparelho ou servidor real; o mordomo não pede contato nem dado pessoal; sem o `avx.mordomo_demo`,
   nada chama a IA.
 
@@ -152,8 +157,9 @@ cerca de 400 tokens; ao Claude vão só os últimos 10 turnos.
 
 1. Aqui: o SQL (a conversa, os limites com trava, a limpeza de 24 horas, os dois touch points) e o 98, desligados.
 2. No `avxautomacao`: o chat e a demonstração, pelo método do site (fluxo, prancheta, código), o endereço do 98 na CSP,
-   a linha do chat e da IA na Política no mesmo PR (o `CLAUDE.md` de lá pede), e a DEC que muda a DEC-221 de lá
-   (Q-177). Os dois PRs se citam e dizem a ordem do Merge: este primeiro.
+   a linha do chat e da IA na Política no mesmo PR (o `CLAUDE.md` de lá pede). A ordem do Merge: o
+   `avxautomacao#85` (a DEC-239 de lá, que muda a DEC-221 e deixa a demonstração voltar) entra antes deste PR de
+   fluxo; na construção, o PR daqui (o banco e o 98) entra antes do PR do chat no site, e os dois se citam.
 3. O manual: a parte do chat do site no `manuais/negocio_avx.md` (Q-178), por PR, com o texto do Jean.
 4. O Jean liga o `avx.chat_site` e o `avx.mordomo_demo`.
 
@@ -174,10 +180,12 @@ mensagens de sempre da seção 3.8.
 
 - **Q-176:** quantas mensagens por conversa (sugestão: 20, a Maria e o mordomo somados; o resto igual ao mini teste).
 - **Q-177:** a DEC-221 do `avxautomacao` tirou o App AVX e o mordomo do site, e o conferidor de lá bloqueia; a
-  demonstração volta como demonstração?
+  demonstração volta como demonstração? Já respondida pelo Jean (sim, a DEC-239 do `avxautomacao`); a ordem do Merge:
+  o `avxautomacao#85` antes deste PR.
 - **Q-178:** o manual da AVX não tem a parte do chat do site (ajudar a montar a casa); quem escreve o texto?
 - **Q-179:** a conversa do site vai junto para a conversa do WhatsApp quando a pessoa deixa o contato?
 - **Q-180:** a lista fechada das ações do mordomo.
-- **Q-181:** a parte do teto do dia que o chat pode usar, para o WhatsApp dela nunca parar por causa do site.
+- **Q-181:** a parte do teto do dia que o chat pode usar, para o WhatsApp dela nunca parar por causa do site. A conta
+  por conversa depende do cache de prompt (trava 62): sem cache, perto de R$ 3 por conversa no Sonnet.
 
 As sugestões de cada uma estão em [`questoes-abertas.md`](../questoes-abertas.md).

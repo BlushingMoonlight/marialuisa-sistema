@@ -45,7 +45,7 @@ A DEC-221 do `avxautomacao` tirou do site o App AVX, o mordomo, o painel técnic
 
 **Sugestão:** Sim, só como demonstração: uma DEC nova no `avxautomacao` muda a DEC-221 nessa parte (o conferidor passa a aceitar a demonstração), e, até o Jean escrever no conhecimento da AVX o que o mordomo é para o cliente, o mordomo só mexe na casa da demonstração, e o que for sobre produto vai à Maria e à reunião com a equipe.
 
-**Já respondida em 17/12/2026:** o Jean decidiu que sim; a DEC-239 do `avxautomacao` (PR #85) muda a DEC-221 nessa parte. Esta questão vira DEC na aprovação deste fluxo.
+**Já respondida em 17/12/2026:** o Jean decidiu que sim; a DEC-239 do `avxautomacao` (PR #85) muda a DEC-221 nessa parte. Esta questão vira DEC na aprovação deste fluxo. A ordem do Merge: o `avxautomacao#85` (DEC-239) entra antes do PR deste fluxo.
 
 ### Q-178 — Quem escreve a parte do chat do site no manual da AVX
 
@@ -75,7 +75,7 @@ O mordomo só devolve ações de uma lista fechada, que a página aplica na casa
 
 De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 5; o fluxo proposto em 17/12/2026, esperando a aprovação.
 
-O chat usa o teto de IA que já existe (R$ 40 por dia, DEC-343), sem teto novo. Com o Sonnet, cada conversa custa perto de R$ 0,50; 300 conversas num dia passariam do teto inteiro, e o WhatsApp dela pararia junto.
+O chat usa o teto de IA que já existe (R$ 40 por dia, DEC-343), sem teto novo. Com o Sonnet, a conta de perto de R$ 0,50 por conversa depende do cache de prompt (a escrita no cache entra a 1,25x a entrada, trava 62, e só a leitura sai barata). Sem cache, 20 mensagens no Sonnet com cerca de 7 mil tokens de manual e conhecimento em cada chamada saem perto de R$ 3 por conversa: dentro de R$ 20 cabem só poucas dezenas de conversas por dia. Sem um corte, o chat pode gastar o teto inteiro, e o WhatsApp dela pararia junto.
 
 **Sugestão:** O chat do site para quando o gasto do dia dele chegar à metade do teto do dia (R$ 20), com o aviso técnico uma vez por dia; o resto do teto fica para as conversas do WhatsApp. Não é teto novo: é a parte do que já existe.
 
