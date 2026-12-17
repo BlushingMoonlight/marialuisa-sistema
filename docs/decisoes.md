@@ -149,8 +149,9 @@ a Q-190 virou a frase das 2 horas, e tudo foi construído.
   modelo dele só muda por um SQL novo, num PR travado.
 - **A trava 63 e a leitura:** a trava 63 (troca só depois do conjunto de testes) não vale para ele: sem conjunto, o modelo
   dele muda só por SQL novo, num PR travado. A "Ler estado" (só leitura) lista o mordomo na lista de modelos.
-- **O teto de 10 ações:** o esquema do 98 (`ESQ_MORDOMO`) trava `acoes` em `maxItems: 10` e as regras dizem "até 10 ações",
-  para a resposta caber nos 600 tokens e nunca sair cortada (teste `testes/n8n/modelos.mjs`).
+- **O teto de 10 ações:** as regras do 98 (`REGRAS_MORDOMO`) dizem "até 10 ações", para a resposta caber nos 600 tokens, e o
+  "Ver a resposta" corta por código (`acoes.slice(0, 10)`). O esquema `ESQ_MORDOMO` não leva `maxItems`: o structured
+  output do Claude recusa (400) o limite máximo em array (teste `testes/n8n/modelos.mjs`).
 ## DEC-467 — As prospecções antigas ganham a marca do negócio e o papel 4, com o ok do Jean
 
 17/12/2026. Corrige dado em produção, com o ok do Jean (17/12/2026, às 13h20); nada é apagado. Completa a DEC-462. No

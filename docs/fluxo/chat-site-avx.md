@@ -133,7 +133,7 @@ Ao bater qualquer limite, o 98 devolve só o código (`conversa`, `pessoa`, `dia
 que a pessoa lê e o caminho para o formulário são do site, no PR de lá. A mensagem tem até 500 letras; a fala da Maria
 segue o teto de saída de sempre; ao Claude vão só os últimos 10 turnos. O mordomo chama o 06 com o papel `mordomo` (a linha dele na
 tabela de modelos: o Haiku e a reserva `gpt-6-luna`) e o teto de saída de 600 tokens, que cabe a fala de uma ou duas
-frases e até 10 ações; a Maria, com o papel `maria` e o teto de sempre (DEC-468).
+frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite no esquema); a Maria, com o papel `maria` e o teto de sempre (DEC-468).
 
 ## 6. Os avisos ao Jean
 

@@ -66,9 +66,10 @@ caso('o mordomo do site da AVX (DEC-468): o 98 chama com o papel mordomo, o 06 a
   const mo = pedir('mordomo');
   assert.equal(mo.claude.max_tokens, 600); assert.equal(mo.openai.max_completion_tokens, 600);
   for (const p of ['maria', 'revisora', '']) { const r = pedir(p); assert.equal(r.claude.max_tokens, 4000, p); assert.equal(r.openai.max_completion_tokens, 4000, p); }
-  // O teto do 98: no máximo 10 ações, para a resposta caber nos 600 tokens (DEC-468).
+  // O teto do 98: "até 10 ações" nas regras e o corte por código; o esquema NÃO leva maxItems (o Claude recusa, DEC-468).
   const c98 = no(w98, 'Montar o pedido').parameters.jsCode;
-  assert.match(c98, /acoes: \{ type: 'array', maxItems: 10,/); assert.match(c98, /até 10 ações/);
+  assert.match(c98, /até 10 ações/); assert.ok(!/maxItems/.test(c98), 'o esquema do mordomo sem maxItems');
+  assert.match(no(w98, 'Ver a resposta').parameters.jsCode, /x\.r\.acoes\.slice\(0, 10\)/);
   // A linha do mordomo: o Haiku, a reserva do mesmo porte, fora dos 6 papéis da empresa e do "trocar modelo".
   const sql = fs.readFileSync('sql/226_papel_mordomo.sql', 'utf8');
   assert.match(sql, /\('mordomo', 'anthropic', 'claude-haiku-5-5', 'gpt-6-luna', 'low', false\)/);
