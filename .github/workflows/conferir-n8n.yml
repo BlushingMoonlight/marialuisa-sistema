@@ -121,6 +121,8 @@ jobs:
         run: node testes/n8n/nome_rotulo.mjs
       - name: A mesma pessoa com outro número (DEC-450, trava 133)
         run: node testes/n8n/mesma_pessoa.mjs
+      - name: O e-mail do contato pelo Jean (DEC-474)
+        run: node testes/n8n/email_do_contato.mjs
       - name: Como a pessoa chegou (DEC-454, trava 135)
         run: node testes/n8n/como_chegou.mjs
       - name: Os ajustes antes de ligar (DEC-285)

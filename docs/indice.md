@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (444)
+## Decisões (445)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-474 | O Jean grava o e-mail de um contato pelo WhatsApp | sql/232; trava 29 |
 | DEC-473 | A resposta que o Jean libera numa escalada sai como ele escreveu | sql/231; trava 127 |
 | DEC-472 | A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar | sql/230; trava 61 |
 | DEC-470 | A resposta retida duas vezes, construída: o Jean dá a informação e a Maria responde do jeito dela | sql/227; trava 142 |
@@ -486,7 +487,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 26 | O vigia do n8n, fora do n8n | GitHub |
 | 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub |
 | 28 | Os números que ela não responde | n8n, banco |
-| 29 | O número do Jean; a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha | n8n, banco, Dokploy |
+| 29 | O número do Jean; a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha; o e-mail (…) | n8n, banco, Dokploy |
 | 30 | O ritmo da prospecção, o do Jean | n8n, banco |
 | 31 | Quem fala na mensagem a frio | Projeto, Git |
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git |
