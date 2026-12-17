@@ -150,9 +150,9 @@ caso('o que volta da reescrita: passa com o texto novo, ou retém', () => {
   assert.deepEqual(v({ ok: true, resposta: 'nova', tentativas: 1 }), { ok: true, resposta: 'nova', tentativas: 1 });
   assert.equal(v({ error: 'x' }).ok, false);
   const r = rodar(w24, 'Devolver: reteve', { 'Decidir': mk({ falhas: ['longa'], avisar: true }) }, {});
-  assert.deepEqual(r, { ok: false, motivos: ['longa'], avisar: true });
+  assert.deepEqual(r, { ok: false, motivos: ['longa'], avisar: true, ultima: '' });
   const r2 = rodar(w24, 'Devolver: reteve', { 'Decidir': mk({ falhas: ['desconto'], avisar: true }), 'Registrar a retenção': mk({ id: 1 }) }, {});
-  assert.deepEqual(r2, { ok: false, motivos: ['desconto', 'reescrita'], avisar: true });
+  assert.deepEqual(r2, { ok: false, motivos: ['desconto', 'reescrita'], avisar: true, ultima: '' });
 });
 caso('o conjunto de testes da Revisora: pelo menos 30 casos, só com as regras do juiz, com a AVX', () => {
   // As 11 do sql/064 e a marca_certa do sql/224 (DEC-463, trava 141).

@@ -4,10 +4,37 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-470**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-471**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
 
+## DEC-470 — A resposta retida duas vezes, construída: o Jean dá a informação e a Maria responde do jeito dela
+
+17/12/2026. Travado (trava 142). O Jean aprovou o fluxo da DEC-469 às 14h35, com uma mudança: "eu quero que a Maria
+daí fale pro lead do jeito dela, não do jeito que eu falei, porque eu só vou responder o suficiente pra ela ter
+informação". E respondeu a Q-190 ("Sim"; a frase das 2 horas: "Pode"). Construído no `sql/227`, no 17, no 21, no 24, no
+30, no 73 e no 93 ([`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.1; testes
+`testes/banco/227_retida_duas_vezes.sql`, `testes/n8n/retida_duas_vezes.mjs`).
+
+- **A escalada "retida"** guarda as duas respostas (a primeira e a última, que o 24 agora devolve) e as regras; o aviso
+  do 30 mostra a pergunta, as duas, as regras e os três jeitos de responder.
+- **"responde a retida da escalada N: ..."** (novo, modo `responder`): a resposta do Jean é informação, não texto
+  literal. A escalada fica `pela_maria`, a `ml.resposta_do_jean_literal` diz não, e o 73 chama o 21: a Maria escreve do
+  jeito dela, com o manual e o roteiro, e a resposta passa de novo pela Revisora e pelo 22. Segurada de novo, nada sai,
+  e o Jean recebe o aviso de uma escalada nova.
+- **"solta a retida da escalada N"** (modo `soltar`): a última retida vai à fila como ela escreveu, depois do "pode", e
+  o 22 confere a saída de sempre.
+- **"libera a escalada N, e o que dizer"** continua literal (DEC-421, trava 127), e a `soltar_mensagem` continua a da
+  fila (DEC-346). Os dois da retida pedem "retida" e o número; na escalada que não é retida, o 17 recusa.
+- **A frase das 2 horas (a Q-190):** a espera curta da lista fixa (`ml.espera_curta`), uma por dia por contato, pelo 93
+  (`ml.esperas_das_retidas`), na janela da missão e no horário do contato, uma vez por retenção. Na prospecção, a
+  espera não sai mais na hora; nas outras conversas de negócio, continua na hora (DEC-259, mudou em parte).
+- **Fica de fora:** quando a escalada não abre (outra já espera, retorno ou lembrete), o aviso continua o seco
+  `revisora_reteve`.
+
 ## DEC-469 — A resposta que a Revisora reteve duas vezes vai ao Jean com as duas tentativas, e ele pode soltá-la
+
+**Mudou em parte pela DEC-470:** o Jean aprovou o fluxo com a mudança no responder (a informação dele vai à Maria),
+a Q-190 virou a frase das 2 horas, e tudo foi construído.
 
 17/12/2026. Travado (o desenho de uma trava nova, a 142). Só o fluxo, a construir depois do ok do Jean ao fluxo:
 [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.1. Muda o caminho da DEC-236 (a retenção depois de 2 reescritas) e da DEC-259 na prospecção. As marcas "mudou em parte:
@@ -4409,6 +4436,9 @@ reunião. **Substituída em parte pela DEC-263:** a missão permanente nasce com
 
 **Mudou em parte pela DEC-421:** a resposta do Jean à pergunta e à resposta retida sai com as palavras dele, sem
 passar pela Maria (fora da empresa e do suporte).
+
+**Mudou em parte pela DEC-470:** na prospecção, a espera curta da retida sai só depois de 2 horas sem o Jean, e o
+"responde a retida da escalada N" leva a informação dele à Maria.
 
 05/12/2026. O passo 5 da seção 10 do [plano](planos/maria-funcionaria.md), no `sql/076` e nos workflows 21, 30 e 17.
 Tudo depende do touch point novo `geral.avisos_de_negocio`, construído e desligado (trava 87): desligado, os avisos, as

@@ -513,7 +513,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O lembrete das escaladas que esperam o Jean (DEC-426, trava 130): uma vez por dia, na primeira checagem entre 9h e\n-- 18h de Brasília, num aviso só, marcado no banco antes de ir ao 30; nunca o texto.\nSELECT ml.escaladas_para_lembrar() AS r;",
+        "query": "-- O lembrete das escaladas que esperam o Jean (DEC-426, trava 130): uma vez por dia, na primeira checagem entre 9h e\n-- 18h de Brasília, num aviso só, marcado no banco antes de ir ao 30; nunca o texto.\n-- E a espera curta da resposta retida na prospecção, depois de 2 horas sem o Jean, na janela (DEC-470, trava 142).\nSELECT ml.escaladas_para_lembrar() AS r, ml.esperas_das_retidas() AS esperas;",
         "options": {}
       },
       "credentials": {

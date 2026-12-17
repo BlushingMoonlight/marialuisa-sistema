@@ -311,56 +311,47 @@ missão acabar segue a mesma regra do orçamento ([orcamento.md](orcamento.md), 
 da conversa, sem insistir; depois, a cortesia fica sem resposta; o que é novo (quer saber mais, pediu preço ou uma
 conversa) vai ao Jean. Não cai na secretária.
 
-### 6.1 A resposta que a Revisora reteve duas vezes (DEC-469, trava 142)
+### 6.1 A resposta que a Revisora reteve duas vezes (DEC-469, DEC-470, trava 142)
 
-**Estado em 17/12/2026: desenhado, a construir depois do ok do Jean ao fluxo** (a ordem no fim desta seção). Hoje (DEC-236, DEC-259), depois de
-duas reescritas reprovadas o 24 retém, o 21 chama a `ml.registrar_retida` e, com o `geral.avisos_de_negocio` ligado,
-abre a escalada "retida" com a frase da pessoa e **só o último** texto retido, e manda na hora a espera curta da lista
-fixa. Sobra o buraco: o Jean não vê as duas tentativas, não tem como soltar a que a Maria escreveu sem reescrever ele
-mesmo, e, quando a escalada não abre (outra escalada já espera, ou é retorno e lembrete, sem mensagem da pessoa), só
-o aviso seco `revisora_reteve` sai e a conversa se perde.
+**Estado em 17/12/2026: aprovado pelo Jean (às 14h35, com a mudança dele no responder) e construído** (`sql/227`, o
+17, o 21, o 24, o 30, o 73 e o 93; DEC-470). Depois de duas reescritas reprovadas (DEC-236), o 24 retém e devolve a
+última resposta; o 21 chama a `ml.registrar_retida` com as duas, e, com o `geral.avisos_de_negocio` ligado, a escalada
+"retida" guarda a pergunta da pessoa, as duas respostas (a primeira em `texto_retido_antes`, a última em
+`texto_retido`) e as regras que falharam.
 
 ```mermaid
 flowchart TD
-  A[a 2ª reprovação da Revisora numa conversa de prospecção] --> A2{outra escalada já espera, ou é retorno ou lembrete?}
-  A2 -- não --> B[(a escalada retida: a pergunta da pessoa, as duas respostas retidas e as regras que falharam)]
-  A2 -- sim --> Z[nada sai; o aviso ao Jean ganha a pergunta, as duas respostas e as regras, sem número de escalada: ele responde pela escalada que já espera, ou pelo recado avulso]
-  B --> C[aviso ao Jean no WhatsApp dele: a empresa, o final do número, a pergunta, as duas respostas e as regras da Revisora que falharam, marcadas como texto de terceiro e da Maria]
+  A[a 2ª reprovação da Revisora numa conversa de prospecção] --> A2{a escalada abre?}
+  A2 -- não: outra já espera, ou retorno e lembrete --> Z[nada sai; o aviso seco revisora_reteve, como antes]
+  A2 -- sim --> B[(a escalada retida: a pergunta, as duas respostas e as regras; nenhuma espera na hora)]
+  B --> C[aviso ao Jean no WhatsApp dele: a empresa, o final do número, a pergunta, as duas respostas e as regras, e os três jeitos de responder]
   C --> D{o Jean responde}
-  D -- "libera a escalada N, e o que dizer" --> E[sai o texto dele, como escreveu, depois do pode e da conferência de saída do 22]
-  D -- "solta a retida da escalada N" --> F[sai a última retida, depois do pode e da conferência de saída do 22]
-  F -- a conferência do 22 segura --> G[nada sai; o 17 diz por quê e pede o texto dele]
-  D -- nada em 2 horas, dentro da janela --> H[sai só a frase neutra aprovada, uma por dia por contato; a escalada continua esperando o Jean]
-  D -- nada, fora da janela --> I[as 2 horas contam só dentro da janela; nada sai à noite nem no fim de semana]
+  D -- "responde a retida da escalada N: o que ele sabe" --> E[a Maria escreve do jeito dela, com a informação como fato; passa de novo pela Revisora e pelo 22]
+  E -- a Revisora segura de novo --> C
+  D -- "solta a retida da escalada N" --> F[sai a última retida como ela escreveu, depois do pode e da conferência de saída do 22]
+  D -- "libera a escalada N, e o que dizer" --> L[sai o texto dele, literal, depois do pode, como nas outras escaladas]
+  D -- nada em 2 horas --> H[o 93, na janela da missão e no horário do contato: a espera curta da lista fixa, uma por dia por contato; a escalada continua esperando o Jean]
 ```
 
 | Passo | Lê | Grava | Sai |
 | --- | --- | --- | --- |
-| A 2ª reprovação (o 24, o 21) | a pergunta da pessoa, as duas respostas retidas, as regras que falharam | a escalada "retida" com os dois textos e as regras (`ml.escaladas`), o diário | o aviso ao Jean (o 30), uma vez por escalada, com a pergunta, as duas respostas e as regras |
-| A escalada não abre (outra já espera, ou retorno e lembrete, sem mensagem da pessoa) | o mesmo | só o diário | nada ao contato; o aviso ao Jean com a pergunta (quando há), as duas respostas e as regras, sem o "solta" (não há escalada nova); ele responde pela escalada que já espera ou pelo recado avulso (DEC-125) |
-| "libera a escalada N, e o que dizer" (já existe, o 73) | a escalada | a ordem que espera o "pode" | o texto do Jean, literal (DEC-421, trava 127) |
-| "solta a retida da escalada N" (novo item `soltar_resposta_retida` no catálogo das ordens, grupo "pode") | a escalada e o último texto retido dela | a ordem que espera o "pode"; a escalada usada | a última retida, só se passa na conferência de saída do 22 (preço, link, outra marca, o nome do Jean, nome e data) |
-| 2 horas na janela sem o Jean (uma rotina de 5 em 5 minutos, escolhida na construção) | a escalada esperando, a janela da missão | a frase marcada como saída na escalada | a frase neutra aprovada, uma vez |
+| A 2ª reprovação (o 24, o 21) | a pergunta da pessoa, as duas respostas, as regras que falharam | a escalada "retida" (`texto_retido_antes`, `texto_retido`, `motivo_retida`, `retida_em`), o diário | o aviso ao Jean (o 30), sem espera na hora |
+| "responde a retida da escalada N: ..." (o 17, com o "pode"; o 73) | a escalada, a última mensagem da pessoa | a escalada `pela_maria` e a orientação (sem e-mail nem telefone, trava 81) | a resposta que a Maria escreve pelo 21, que passa pela Revisora e pelo 22; segurada de novo, nova escalada e novo aviso |
+| "solta a retida da escalada N" (o 17, com o "pode"; o 73) | a escalada e a última retida | a escalada usada; a fila (`ml.soltar_resposta_retida`) | a última retida, se passa na conferência de saída do 22 |
+| 2 horas sem o Jean (o 93, de minuto em minuto, `ml.esperas_das_retidas`) | a escalada esperando, a janela da missão, o horário do contato | a `espera_em` da escalada | a espera curta (`ml.espera_curta`), uma por dia por contato, uma vez por retenção |
 
-- **Não é a `soltar_mensagem`:** a ordem `soltar_mensagem` que já existe (DEC-346, trava 29; [negocios.md](negocios.md),
-  a retida da fila) solta uma mensagem que a conferência de saída do 22 segurou na fila, pelo "pode" do último aviso
-  (jeitos "solta", "pode soltar essa mensagem"), sem número. O item novo `soltar_resposta_retida` solta o texto que a
-  **Revisora** reteve e que nunca chegou à fila, e pede o **número da escalada** sempre: os jeitos são "solta a retida
-  da escalada N" e "manda a resposta retida da escalada N", nenhum igual ao "solta" sozinho nem sem o número. O 17
-  separa assim: com "escalada" e um número, é o novo; sem número, é a `soltar_mensagem` de sempre; o novo sem o número
-  é recusado, com o pedido do número.
-- **A frase neutra** só pode ser uma frase já aprovada: a Maria não escreve nada novo. A que existe hoje é a espera curta
-  da lista fixa do banco (`ml.espera_curta`, DEC-259, trava 64: "vou confirmar isso e já te falo" e as outras duas;
-  formal na AVX), que não está num manual. Hoje ela sai na hora; o desenho a leva para as 2 horas. Até o Jean responder
-  a **Q-190**, a construção não muda a espera curta de hoje e entrega só o aviso com as duas respostas e o "solta a
-  resposta N".
-- **Nunca sai:** texto que a IA escreveu depois da segunda retenção, nem a retida no pedido para sair (opt-out: nada
-  sai e ninguém é avisado, como hoje), nem nada à pessoa que saiu, foi esquecida ou está na lista do Jean.
+- **Três comandos, sem confusão:** os dois da retida pedem a palavra "retida" e o número da escalada; o 17 os lê antes
+  do "libera a escalada N" (que continua literal, trava 127, DEC-421) e da `soltar_mensagem` (DEC-346, trava 29, a
+  mensagem que o 22 segurou na fila, sem número). Na escalada que não é retida, o 17 recusa os dois e diz para usar o
+  "libera". Sem a informação depois dos dois-pontos, o responder é recusado.
+- **A frase das 2 horas** é a espera curta da lista fixa (DEC-259, trava 64; formal na AVX), a resposta do Jean (DEC-470).
+  Na prospecção ela não sai mais na hora; nas outras conversas de negócio, continua na hora (DEC-259). Se as 2 horas
+  vencem fora da janela, ela sai no primeiro minuto da janela, se a escalada ainda espera.
+- **Nunca sai:** texto novo da IA sem passar pela Revisora; nada no opt-out, a quem saiu, foi esquecido, está bloqueado
+  ou com a conversa segurada.
 - **Mensagens do Jean:** 2 (a resposta e o "pode"); para deixar, nenhuma.
-- **A ordem de construir** (um PR, travado, no teto de 1 hora, depois do ok do Jean a este fluxo): o `sql` da escalada
-  com o segundo texto e as regras e a `ml.soltar_resposta_retida`; o item `soltar_resposta_retida` no
-  `manuais/ordens.json` e no 17; o aviso do 30 com os dois textos e as regras, também quando a escalada não abre; as
-  marcas "mudou em parte: DEC-469" na DEC-259 e na trava 64; depois da Q-190, a frase das 2 horas.
+- **Fica de fora:** a escalada que não abre segue com o aviso seco `revisora_reteve` (as duas respostas nesse aviso
+  ficam nas Pendências do PR).
 
 ## 7. O relatório e a melhora a cada rodada (DEC-105)
 
@@ -419,5 +410,4 @@ fim de cada rodada, a leitura do relatório e o "pode" da versão nova do roteir
 
 ## Questões abertas para o Jean
 
-- **Q-190:** a frase das 2 horas da seção 6.1 é a espera curta da lista fixa, e ela passa de "na hora" para "depois de
-  2 horas sem o Jean"? Sugestão: sim, as mesmas três frases (formais na AVX), uma por dia por contato.
+Nenhuma. A frase das 2 horas foi respondida pelo Jean (DEC-470).
