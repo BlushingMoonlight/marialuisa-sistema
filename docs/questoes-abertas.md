@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-182**.
+Próximo número livre: **Q-190**.
 
 ## Em aberto
 
@@ -211,6 +211,14 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-179 → DEC-456 (com o contato, a conversa do site entra na conversa da pessoa na AVX; sem contato, apagada em 24 horas)
 - Q-180 → DEC-456 (a lista fechada do mordomo: luz, cortina, clima, musica e cena, nos cômodos da demonstração)
 - Q-181 → DEC-456 (o chat do site para na metade do teto do dia, R$ 20, com o aviso técnico uma vez por dia)
+- Q-182 → DEC-460 (o público: só empresas, arquitetura, design de interiores, construtoras e incorporadoras de alto padrão; pessoa física a frio, nunca)
+- Q-183 → DEC-460 (as cidades: Balneário Camboriú, Itapema, Itajaí, Florianópolis e Joinville)
+- Q-184 → DEC-460 (a verba: 30% da verba que já existe para a AVX e 70% para a RXSync, que só o Jean muda)
+- Q-185 → DEC-460 (a cota: as mesmas 15 abordagens por dia, repartidas entre as frentes dos dois negócios)
+- Q-186 → DEC-460 (a abertura: do material para arquitetos, aprovada no PR do manual, com a primeira rodada de cada nicho no Projeto)
+- Q-187 → DEC-460 (a métrica: reunião marcada com a equipe; a amostra e a barra iguais às da RXSync)
+- Q-188 → DEC-460 (a Política da AVX: o parágrafo da prospecção antes da primeira mensagem)
+- Q-189 → DEC-460 (o material na conversa: pela biblioteca, nunca na primeira mensagem)
 
 ## Fontes
 
