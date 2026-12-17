@@ -11,6 +11,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | --- | --- | --- |
 | DEC-466 | O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás | — |
 | DEC-465 | A indicação de quem decide, pela ordem do Jean | sql/221; trava 55 |
+| DEC-462 | A missão de prospecção da AVX: só com o `avx.prospeccao` e só nos nichos da AVX | sql/223; trava 140 |
 | DEC-461 | A prospecção da AVX, parte 1: a cerca e a verba | sql/222; trava 60, 108, 126; trava 138, 139; trava 87 |
 | DEC-460 | Fluxo aprovado: a empresa de agentes prospecta também para a AVX | sql/222; sql/224; trava 87; trava 138, 141 |
 | DEC-459 | O chat do site da AVX e o mordomo: o workflow 98, desligado | sql/219; trava 136, 137 |
@@ -124,7 +125,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-339 | Os dois testes de legítimo interesse foram aprovados pelo Jean, como estão | — |
 | DEC-338 | O contato do site só com e-mail aparece no CRM, junta com a ficha que vier depois, e o resumo fica protegido (Q-147) | trava 1 |
 | DEC-337 | O ramo da AVX sai do workflow 94 (Q-146) | workflow 94 |
-| DEC-336 | A AVX não prospecta, nem pela missão que o Jean cria (Q-145) | — |
 | DEC-335 | A "Segurar a conversa" fica na leitura do Projeto (Q-143) | — |
 | DEC-334 | As instruções do Projeto enxutas: o que vale sempre no projeto.md, o resto pela "Ler o manual" | sql/127; workflow 18; workflow 17 |
 | DEC-333 | O nome do Jean depende da missão: no pessoal, pode; com os clientes e leads das empresas, a equipe | — |
@@ -446,7 +446,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (139)
+## Travas (140)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -589,3 +589,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 137 | O mordomo da demonstração só mexe na casa da demonstração: sem o `avx.mordomo_demo`, nada chama a IA; ele devolve só `{fala, acoes[]}`, e só as ações da lista (…) | banco, n8n, o site confere de novo antes de aplicar |
 | 138 | A frente leva o negócio, e tudo dela é desse negócio: o nicho da frente é o da lista dos nichos ou o de um roteiro aprovado, sempre do mesmo negócio; a frente (…) | banco |
 | 139 | A verba é separada por negócio: a AVX tem a sua parte da verba e do teto do dia da cerca e a RXSync o resto; só o Jean muda a divisão, no "bora trabalhar" ou (…) | banco, n8n |
+| 140 | A AVX só prospecta empresas, nos nichos da AVX da lista e nas cidades que o Jean der, e só com o `avx.prospeccao` ligado: o "criar missão" recusa a prospecção (…) | banco, Projeto |

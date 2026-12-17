@@ -56,6 +56,26 @@ pelo "criar missão"); teste `testes/banco/221_indicacao_pelo_jean.sql`.
   recado avulso (DEC-125). Nesta exceção, o Projeto aceita o número que apareceu numa conversa (a recusa
   `numero_de_conversa` da DEC-169 é do recado avulso), porque tem de ser justamente o da conversa da empresa.
 
+## DEC-462 — A missão de prospecção da AVX: só com o `avx.prospeccao` e só nos nichos da AVX
+
+17/12/2026. A parte 2 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção
+13), aprovada pelo Jean na DEC-460. **Substitui a DEC-336.** No `sql/223` (teste `testes/banco/222_prospeccao_avx_missao.sql`),
+nas instruções do Projeto (`manuais/projeto.md`, `projeto.txt` e `projeto_detalhe.md`) e em `fluxo/prospeccao.md` e
+`fluxo/negocios.md`; trava 140.
+
+- **Os nichos da AVX na lista** (`ml.testes_li`, com o negócio `avx`): `escritorios_de_arquitetura` (com o teste de
+  legítimo interesse de arquitetura), `escritorios_de_design_de_interiores` e `construtoras_e_incorporadoras` (os
+  testes desses dois são da parte 4), cada um com o termo da busca. Sem roteiro: o roteiro de cada um entra
+  na primeira rodada, pelo "criar missão" (seção 3 do fluxo).
+- **O "criar missão"** (a `ml.comando_criar_missao`, pela nova `ml.prospeccao_avx_recusa`, antes de tudo): a
+  prospecção nova com o negócio `avx` só com o `avx.prospeccao` ligado (com o `avx.tudo` e sem o "parar tudo"; senão,
+  `avx_prospeccao_desligada`) e só num nicho da AVX da lista (senão, `nicho_fora_da_avx`); outro negócio num nicho da
+  AVX, `negocio_do_nicho`; a rodada nova e a indicação numa prospecção da AVX, também só com ele ligado. O recado do
+  Jean passa sempre: os contatos da prospecção antiga da AVX continuam só respondendo (trava 108).
+- **O touch point é da parte 1**: ela o marca construído e tira o comando antigo ("bora trabalhar"), sem o
+  que a `ml.touch_point_ligado` nunca o vê ligado. Até lá, a prospecção da AVX fica recusada, como na DEC-336.
+- **As instruções do Projeto:** a AVX entre os negócios com manual, só empresas, nos nichos dela e nas cidades do Jean;
+  a recusa `avx_so_site` dá lugar a `avx_prospeccao_desligada` e `nicho_fora_da_avx`.
 ## DEC-461 — A prospecção da AVX, parte 1: a cerca e a verba
 
 17/12/2026. A parte 1 da construção de [`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md) (seção 13), aprovada na
@@ -2206,7 +2226,7 @@ eventos para revogar, esse PR fica só com o ramo do 94). No workflow 94.
   credencial, do `scripts/credenciais.json`. Não há chave dos eventos da AVX para revogar (DEC-340). O touch point
   `avx.saida` já estava desligado e fora do ar (`sql/124`); a credencial no n8n dela o Jean apaga depois do Merge.
 
-## DEC-336 — A AVX não prospecta, nem pela missão que o Jean cria (Q-145)
+## DEC-336 — A AVX não prospecta, nem pela missão que o Jean cria (Q-145) (substituída pela DEC-462)
 
 09/12/2026. Resposta do Jean à Q-145, contra a sugestão: a AVX fica só com o site, e a Maria recebe tudo o que chega
 por ele (DEC-331). Nenhuma prospecção para a AVX, nem pelo "criar missão" com o negócio `avx`. As instruções do

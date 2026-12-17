@@ -70,6 +70,11 @@ flowchart TD
   do repositório do negócio por PR (DEC-019), e o manual de cada negócio (`manuais/negocio_<nome>.md`, DEC-128). Sem o
   manual do negócio, o Projeto não cria a missão e diz ao Jean que falta o manual, que entra por PR; se o pedido chegar
   assim mesmo, o "criar missão" recusa com `sem_manual` (DEC-164). Na AVX, as frases de redação fechada entram como estão, com a vírgula no lugar do travessão (DEC-107).
+- **A AVX:** só empresas, só nos nichos da AVX da lista (`escritorios de arquitetura`, `escritorios de design de
+  interiores`, `construtoras e incorporadoras`), nas cidades que o Jean der, e só com o `avx.prospeccao` ligado
+  ([prospeccao-avx.md](prospeccao-avx.md); DEC-462, trava 140). O "criar missão" recusa a prospecção nova, a rodada
+  nova e a indicação da AVX com ele desligado (`avx_prospeccao_desligada`), a da AVX fora dos nichos dela
+  (`nicho_fora_da_avx`) e a de outro negócio num nicho da AVX (`negocio_do_nicho`); o recado do Jean passa.
 
 ## 3. A busca dos prospects (no Projeto e pelo WhatsApp do Jean)
 

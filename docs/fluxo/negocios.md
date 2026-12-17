@@ -101,16 +101,16 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
-| `avx.prospeccao` | AVX | a frente do papel 4 | saiu (DEC-331): desligado e fora do ar; o "bora trabalhar" recusa a frente da AVX (`avx_so_site`) |
+| `avx.prospeccao` | AVX | a prospecção da AVX: a missão e a frente do papel 4, só empresas, só nos nichos da AVX e nas cidades do Jean ([prospeccao-avx.md](prospeccao-avx.md)) | desligado: o "criar missão" recusa a prospecção da AVX sem ele (`avx_prospeccao_desligada`) e fora dos nichos dela (`nicho_fora_da_avx`), DEC-462, trava 140; o construído e a cerca são da parte 1 da construção |
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção | saiu (DEC-347): desligado e não construído; a primeira mensagem não cita a IA, e a medição e a comparação saíram |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
 | `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync ligado pelo Jean em 06/12 (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX saiu (DEC-331), e o ramo dele saiu do 94 (DEC-337) |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
 
-O `avx.retomada`, o `avx.prospeccao` e o `avx.saida` saíram (DEC-331, DEC-336, DEC-337): não estão a construir e não
+O `avx.retomada` e o `avx.saida` saíram (DEC-331, DEC-337): não estão a construir e não
 ligam (o 81 recusa o que não está construído). O painel do 81 e a "Ler estado" ainda os mostram como "a construir": o "saiu" do painel (DEC-368) vale só quando o texto do touch point começa por "saiu", e o
-texto destes três (`sql/124`) cita o "saiu" no meio. É só o rótulo; nada deles sai.
+texto destes dois (`sql/124`) cita o "saiu" no meio. É só o rótulo; nada deles sai.
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
 lembretes aos contatos). Desligado, nada do papel 1 sai aos contatos: a resposta, o lote, o lembrete e o retorno ficam
@@ -723,9 +723,9 @@ pessoa vê o erro, para tentar de novo.
 **O que ela faz com a entrada** (DEC-331, trava 108): a resposta é a resposta a um pedido, como a do chat do RXSync
 (seção 3.3): sai uma vez só, com a hora do pedido, e não é iniciativa dela. A 2ª e a 3ª vez (o `avx.retomada`) saíram.
 Se a pessoa responde, a conversa segue pelo 21; se não, nada mais sai: o lote, a pedida, o retorno e a vez da retomada
-para esse número ficam descartados (trava 95). A AVX não entra mais no "bora trabalhar": a cerca recusa a frente da AVX
-(`avx_so_site`), as frentes da AVX ficaram fora e as aberturas da AVX saíram da cerca. Os contatos que a prospecção da
-AVX já tinha ficam só para responder: quem responder é atendido, e nada mais sai por iniciativa dela.
+para esse número ficam descartados (trava 95). A prospecção da AVX volta só pelo `avx.prospeccao`
+([prospeccao-avx.md](prospeccao-avx.md), DEC-462): a missão e a frente da AVX só com ele ligado, e nunca a pessoa física
+a frio. Os contatos que a prospecção antiga da AVX já tinha ficam só para responder: quem responder é atendido, e nada mais sai por iniciativa dela.
 
 **Desligado ao nascer.** O 95 publica ativo, mas o banco só aceita a entrada com o `avx.site` ligado; até lá, o 95
 manda a entrada ao Jean por e-mail e responde ok ao site, e nada entra no banco (nenhuma entrada se perde entre o site
@@ -1652,8 +1652,8 @@ comparar uma com a outra:
 
 - **Q-150:** o texto do lembrete de indicação no check-in do 30º dia (seção 3.14, DEC-397), que não existe no manual
   nem no conhecimento da RXSync; a sugestão está na Q-150 de [`questoes-abertas.md`](../questoes-abertas.md).
-- A AVX não prospecta, nem pela missão que o Jean cria (DEC-336), e o ramo da AVX saiu do 94
-  (DEC-337).
+- A AVX prospecta só empresas, só pelo `avx.prospeccao` e só nos nichos dela (DEC-462, que substitui a DEC-336), e o
+  ramo da AVX saiu do 94 (DEC-337).
 
 As outras: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
 programa de indicação são confirmadas com o Jean no PR 17c.
