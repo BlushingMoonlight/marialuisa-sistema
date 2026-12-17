@@ -45,6 +45,8 @@ A DEC-221 do `avxautomacao` tirou do site o App AVX, o mordomo, o painel técnic
 
 **Sugestão:** Sim, só como demonstração: uma DEC nova no `avxautomacao` muda a DEC-221 nessa parte (o conferidor passa a aceitar a demonstração), e, até o Jean escrever no conhecimento da AVX o que o mordomo é para o cliente, o mordomo só mexe na casa da demonstração, e o que for sobre produto vai à Maria e à reunião com a equipe.
 
+**Já respondida em 17/12/2026:** o Jean decidiu que sim; a DEC-239 do `avxautomacao` (PR #85) muda a DEC-221 nessa parte. Esta questão vira DEC na aprovação deste fluxo.
+
 ### Q-178 — Quem escreve a parte do chat do site no manual da AVX
 
 De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 8; o fluxo proposto em 17/12/2026, esperando a aprovação.
