@@ -56,6 +56,33 @@ pelo "criar missão"); teste `testes/banco/221_indicacao_pelo_jean.sql`.
   recado avulso (DEC-125). Nesta exceção, o Projeto aceita o número que apareceu numa conversa (a recusa
   `numero_de_conversa` da DEC-169 é do recado avulso), porque tem de ser justamente o da conversa da empresa.
 
+## DEC-463 — Os papéis da empresa com a AVX: a Diretora, a Pesquisadora, a Supervisora, a Revisora e a Analista
+
+17/12/2026. Parte 3 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seções 7
+e 13; DEC-460). Travado (trava 67). Nos manuais dos papéis (`manuais/papeis/`), nos pedidos à IA do 72, do 76 e do 83,
+nos conjuntos de teste (`testes/papeis/`), no `sql/224` e na trava 141. Nada fala pela AVX antes das quatro partes e do
+"liga" do `avx.prospeccao` (trava 87); o conhecimento vem do manual e do material da AVX, que a parte 4 escreve.
+
+- **A Diretora (o 76):** cada frente é de um negócio só, e a verba nunca passa de um para o outro: ela move verba só
+  entre as frentes do mesmo negócio, e a soma de cada negócio fica dentro da parte dele. A parte vai no pedido como
+  `cerca.partes`: o 76 lê a `parte_avx` da cerca (a da parte 1; a RXSync com o resto quando a cerca tem a AVX, ou tudo, como
+  a `ml.verba_do_negocio`) e manda, por negócio, a por cento e a verba da semana. A AVX é julgada pela reunião marcada com a equipe; nas frentes da AVX, só
+  a decisão e a verba; sondagem e frente nova são só da RXSync, e o nicho novo da AVX é pergunta ao Jean (o banco
+  recusa o resto, parte 1).
+- **A Pesquisadora:** a ficha do escritório ou da construtora (o que faz, a cidade, o tipo de obra que mostra, o site),
+  nunca o cliente dela nem o nome do sócio. Só no manual: o pedido dela fica no 70, que não muda, e o 71 só lê o que o
+  Batch devolveu, sem pedido à IA.
+- **A Supervisora (o 72):** na conversa pela AVX, escala também a pergunta de valor, preço, orçamento, RT ou comissão,
+  a de prazo ou atendimento fora do Sul e o pedido de reunião sem horário livre na agenda; a orientação nunca cita a outra marca. Ela reconhece a
+  AVX pelas mensagens da Maria: o caso que o 21 manda não traz a marca, e o valor da AVX continua seguro pelo código
+  (trava 42) e pelo banco, que sempre escala o interessado quente.
+- **A Revisora (o `sql/224`, trava 141):** a regra dura `marca_certa` entra na `ml.revisora_regras` (a ordem 12):
+  numa conversa da RXSync ou da AVX, a mensagem fala só pela marca da conversa e nunca cita a outra; na AVX, não
+  promete cidade, prazo fora do Sul nem parceria; fora delas (o orçamento, a secretária do Jean), a resposta é sim. O valor, o desconto e a afirmação fora da redação fechada já eram do código e não mudam.
+- **A Analista (o 83):** julga a frente pela métrica do negócio dela e escolhe só entre as aberturas desse negócio.
+- **Os conjuntos:** 2 casos da AVX na Pesquisadora, 3 na Diretora, 4 na Supervisora, 2 na Analista e 6 na Revisora
+  (`marca_certa`), com as regras e os esquemas copiados dos workflows (`scripts/conjuntos_regras.mjs`). A Maria fica
+  com a parte 4 (o manual e os roteiros).
 ## DEC-462 — A missão de prospecção da AVX: só com o `avx.prospeccao` e só nos nichos da AVX
 
 17/12/2026. A parte 2 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção
