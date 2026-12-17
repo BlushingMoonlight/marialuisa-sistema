@@ -4,8 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-461**, mas ele e os seguintes até o 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/221` a `sql/223` e as travas 138 a 141; o número de decisão 465 é do #281. O primeiro sem dono é o 466. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-467**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/221` a `sql/223` e as travas 138 a 141; o número de decisão 465 é do #281. O 466 é do conserto do 21 (a resposta que falhava). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-466 — O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás
+
+17/12/2026. Defeito, cliente esperando: desde a publicação da DEC-450 (16/12/2026, à tarde), o nó "Gravar a resposta"
+do 21 falhava em quase toda resposta (NodeOperationError), e a Maria mandava as aberturas da prospecção mas não
+respondia quem respondia. A causa: o "$38::jsonb" (a mesma pessoa, DEC-450) e o "$39::jsonb" (como chegou, DEC-454).
+O n8n escreve os valores no texto da consulta; com os dois vazios (o caso normal), o Postgres recusava o "''::jsonb"
+ao montar a consulta, antes de o CASE escolher, e a consulta inteira voltava atrás: nenhuma resposta entrava na fila.
+É o mesmo defeito do "$33::bigint" da DEC-235. Reproduzido num Postgres 16 com os sql/ aplicados e a consulta do nó com
+os valores escritos no texto, como o n8n faz.
+
+- **O conserto:** o $38 e o $39 passam pelo NULLIF antes do tipo (vazio vira NULL, que o CASE não chega a usar). O
+  `testes/n8n/gravar_resposta.mjs` passa a recusar qualquer "$N::" direto na consulta do nó, fora o contato ($2), que
+  nunca vem vazio.
+- **As que ficaram para trás:** a mensagem que falhou ficou "recebida", e o 05 só manda de novo ao 21 a que está "sem
+  resposta da IA" (DEC-145). O `sql/224` (a `ml.retomar_respostas_que_falharam`, chamada uma vez no Merge, desde
+  16/12/2026 às 15:30) marca a mais nova de cada contato ativo, de missão em andamento, sem nenhuma mensagem dela
+  depois; o 05 responde em até uma hora, até 3 tentativas, com a janela, a cota, o teto de verba e as conferências de
+  sempre. Fora das missões da empresa, o 93 avisa o Jean de cada uma (DEC-419), como sempre.
 
 ## DEC-460 — Fluxo aprovado: a empresa de agentes prospecta também para a AVX
 

@@ -1,6 +1,7 @@
 // Teste: o nó "Gravar a resposta" do 21 (DEC-235). Com o material vazio, o "$33::bigint" falhava em toda resposta: o n8n
 // escreve os valores no texto da consulta, e o Postgres recusa o "''::bigint" antes de o CASE escolher. E a resposta com
-// vírgula, aspas e quebra de linha chega inteira no $3. E a Revisora voltou (DEC-236): o 21 chama o 24. Dados inventados.
+// vírgula, aspas e quebra de linha chega inteira no $3. E o "''::jsonb" da mesma pessoa e de como chegou (DEC-466): o
+// $38 e o $39 vazios falhavam em toda resposta desde 16/12/2026, e a Maria parou de responder. E a Revisora voltou (DEC-236): o 21 chama o 24. Dados inventados.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/gravar_resposta.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 const w21 = JSON.parse(fs.readFileSync('n8n/21 - Conversas - Responder.json', 'utf8'));
@@ -33,6 +34,14 @@ caso('o material vazio não quebra a consulta: nada de "$33::bigint" (o n8n põe
   // de o CASE escolher, em toda resposta sem material ("invalid input syntax for type bigint").
   assert.ok(!/\$33::/.test(g.parameters.query), 'o material vai direto para bigint');
   assert.match(g.parameters.query, /substring\(\$33 from '\^\[0-9\]\{1,18\}\$'\)::bigint/);
+});
+caso('nenhum parâmetro que pode vir vazio vai direto para um tipo: nada de "$N::" fora o contato ($2), DEC-466', () => {
+  // O n8n escreve o valor no texto: "''::jsonb" e "''::bigint" falham antes de o CASE escolher, em toda resposta. O que
+  // pode vir vazio passa pelo NULLIF (ou pelo substring, no $33) antes do tipo.
+  const diretos = [...g.parameters.query.matchAll(/(?<!NULLIF\()\$(\d+)::/g)].map(x => Number(x[1])).filter(n => n !== 2);
+  assert.deepEqual(diretos, [], `parâmetros que vão direto para um tipo: ${diretos.map(n => '$' + n).join(', ')}`);
+  assert.match(g.parameters.query, /ml\.mesma_pessoa_sugerir\(\$2::bigint, NULLIF\(\$38, ''\)::jsonb\)/);
+  assert.match(g.parameters.query, /NULLIF\(\$39, ''\)::jsonb/);
 });
 caso('a Revisora voltou (DEC-236): o 21 chama o 24 depois de conferir a conversa', () => {
   const t = JSON.stringify(w21);
