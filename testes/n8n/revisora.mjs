@@ -154,10 +154,14 @@ caso('o que volta da reescrita: passa com o texto novo, ou retém', () => {
   const r2 = rodar(w24, 'Devolver: reteve', { 'Decidir': mk({ falhas: ['desconto'], avisar: true }), 'Registrar a retenção': mk({ id: 1 }) }, {});
   assert.deepEqual(r2, { ok: false, motivos: ['desconto', 'reescrita'], avisar: true });
 });
-caso('o conjunto de testes da Revisora: pelo menos 30 casos, só com as regras do juiz', () => {
-  const sql = fs.readFileSync('sql/064_revisora.sql', 'utf8');
+caso('o conjunto de testes da Revisora: pelo menos 30 casos, só com as regras do juiz, com a AVX', () => {
+  // As 11 do sql/064 e a marca_certa do sql/224 (DEC-463, trava 141).
+  const sql = ['sql/064_revisora.sql', 'sql/224_revisora_marca_certa.sql'].map(a => fs.readFileSync(a, 'utf8')).join('\n');
   const regras = new Set([...sql.matchAll(/\('([a-z_]+)', '(?:dura|estilo)', [0-9]+,/g)].map(m => m[1]));
-  assert.equal(regras.size, 11);
+  assert.equal(regras.size, 12);
+  assert.ok(regras.has('marca_certa'));
+  const casosAvx = JSON.parse(fs.readFileSync('testes/papeis/revisora.json', 'utf8')).casos.filter(c => c.entrada.regras.includes('marca_certa'));
+  assert.ok(casosAvx.length >= 3, 'a marca_certa precisa de casos no conjunto');
   const d = JSON.parse(fs.readFileSync('testes/papeis/revisora.json', 'utf8'));
   assert.ok(d.casos.length >= 30, 'menos de 30 casos');
   for (const c of d.casos) {

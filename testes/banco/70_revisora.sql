@@ -90,9 +90,9 @@ BEGIN
   BEGIN UPDATE ml.revisora SET reescritas_max = 3; ok := false; EXCEPTION WHEN check_violation THEN ok := true; END;
   ASSERT ok, 'aceitou 3 reescritas';
 
-  -- As regras do juiz: as 11, as 5 duras, e o esquema com um booleano por regra e os motivos.
+  -- As regras do juiz: as 12, as 6 duras (a marca_certa do sql/224, DEC-463), e o esquema com um booleano por regra e os motivos.
   r := ml.regras_do_juiz();
-  ASSERT jsonb_array_length(r->'regras') = 11 AND jsonb_array_length(r->'duras') = 5, 'as regras: ' || r::text;
+  ASSERT jsonb_array_length(r->'regras') = 12 AND jsonb_array_length(r->'duras') = 6, 'as regras: ' || r::text;
   ASSERT r->'esquema'->'properties'->'nao_nega_ser_ia'->>'type' = 'boolean' AND r->'esquema'->'required' ? 'motivos', 'o esquema: ' || (r->'esquema')::text;
   UPDATE ml.revisora_regras SET ativa = false WHERE regra = 'tom_de_whatsapp';
   ASSERT NOT (ml.regras_do_juiz()->'esquema'->'properties' ? 'tom_de_whatsapp'), 'a regra desligada foi ao juiz';

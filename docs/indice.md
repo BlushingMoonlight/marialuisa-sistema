@@ -5,12 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (436)
+## Decisões (437)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-466 | O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás | — |
 | DEC-465 | A indicação de quem decide, pela ordem do Jean | sql/221; trava 55 |
+| DEC-463 | Os papéis da empresa com a AVX: a Diretora, a Pesquisadora, a Supervisora, a Revisora e a Analista | sql/224; trava 67; trava 141; trava 87 |
 | DEC-462 | A missão de prospecção da AVX: só com o `avx.prospeccao` e só nos nichos da AVX | sql/223; trava 140 |
 | DEC-461 | A prospecção da AVX, parte 1: a cerca e a verba | sql/222; trava 60, 108, 126; trava 138, 139; trava 87 |
 | DEC-460 | Fluxo aprovado: a empresa de agentes prospecta também para a AVX | sql/222; sql/224; trava 87; trava 138, 141 |
@@ -446,7 +447,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (140)
+## Travas (141)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -590,3 +591,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 138 | A frente leva o negócio, e tudo dela é desse negócio: o nicho da frente é o da lista dos nichos ou o de um roteiro aprovado, sempre do mesmo negócio; a frente (…) | banco |
 | 139 | A verba é separada por negócio: a AVX tem a sua parte da verba e do teto do dia da cerca e a RXSync o resto; só o Jean muda a divisão, no "bora trabalhar" ou (…) | banco, n8n |
 | 140 | A AVX só prospecta empresas, nos nichos da AVX da lista e nas cidades que o Jean der, e só com o `avx.prospeccao` ligado: o "criar missão" recusa a prospecção (…) | banco, Projeto |
+| 141 | A Revisora nunca deixa passar a outra marca: o juiz responde, em toda mensagem sorteada, a regra dura `marca_certa`; na dúvida, não; o não pede reescrita e (…) | banco |
