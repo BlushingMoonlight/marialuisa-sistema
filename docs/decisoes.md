@@ -4,8 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-457**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-458**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-457 — A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada
+
+17/12/2026. Defeito visto pelo Jean, passado pelo orquestrador e aprovado por ele para corrigir. **Completa a DEC-421.**
+`sql/217`; trava 127; teste `testes/banco/217_resposta_liberada_inteira.sql`.
+
+- **O defeito:** a resposta do "libera a escalada N, <resposta>" passava pela `ml.frase_limpa` (DEC-241), que troca
+  todo e-mail por "[e-mail]", todo número longo por "[número]" e corta pelo tamanho com `left()`. O Jean escreveu o
+  e-mail da própria contato para ela entrar no sistema, e saiu "[e-mail]"; outra resposta saiu cortada no meio da
+  palavra.
+- **Agora:** a resposta que vai à fila do contato (as palavras do Jean, DEC-421) passa pela `ml.frase_do_jean` com o
+  contato: o e-mail e o telefone que **já estão gravados no cadastro desse mesmo contato** (`ml.contatos.email` e
+  `ml.contatos.numero`; o telefone escrito com ou sem o 55, o 9 e os sinais) passam inteiros; qualquer outro e-mail ou
+  telefone continua trocado pelo marcador. Vale na ordem pendente do 17 (a `ml.pedir_liberar_contato`, que guarda a
+  resposta até o "pode") e na `ml.liberar_contato` do 73.
+- **O corte:** a `ml.cortar_sem_quebrar` corta no fim da última frase que cabe (quando ela guarda 60% ou mais do texto)
+  ou da última palavra inteira. O 17 e o 73 cortam em 500 letras antes do banco; o texto que chega com 500 conta como
+  já cortado, e a última palavra, que pode ter vindo pela metade, sai.
+- **O que fica como estava:** a orientação que vai à IA (a da escalada, pela `ml.usar_orientacao`) e a resposta "pra
+  todos" (que vai ao arquivo do negócio) continuam sem e-mail nem telefone (trava 81), agora sem cortar palavra; a
+  conferência de saída do 22 (`ml.conferir_saida` e a de venda) continua valendo; a `ml.frase_limpa` dos outros
+  caminhos não muda.
+- **Limite:** o e-mail que não está no cadastro do contato (por exemplo, o contato que só chegou pelo WhatsApp, sem
+  e-mail gravado) continua saindo como "[e-mail]"; para mandar um e-mail que não é dele, o caminho é o recado.
 
 ## DEC-456 — Fluxo aprovado: a Maria no site da AVX
 
