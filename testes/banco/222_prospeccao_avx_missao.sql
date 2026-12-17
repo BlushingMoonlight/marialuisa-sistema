@@ -6,7 +6,7 @@
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; m bigint; b jsonb;
+  r jsonb; m bigint; b jsonb; msg bigint; lt bigint;
   h1 text := encode(sha256('p222a'::bytea), 'hex'); h2 text := encode(sha256('p222b'::bytea), 'hex');
   h3 text := encode(sha256('p222c'::bytea), 'hex');
 BEGIN
@@ -51,6 +51,12 @@ BEGIN
        'Oi, abertura de teste.');
   ASSERT r->>'motivo' = 'nicho_fora_da_avx', 'nicho que não está na lista: ' || r::text;
 
+  -- O nicho antigo `arquitetura` (sql/069) é o mesmo de escritorios_de_arquitetura: sem abordagem nova.
+  r := ml.comando_criar_missao(b || jsonb_build_object('roteiro', '{"nicho": "arquitetura"}'::jsonb), jsonb_build_array(
+         jsonb_build_object('tipo','empresa','nome','Estúdio Exemplo','numero','47 3456-' || '0221','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
+       'Oi, abertura de teste.');
+  ASSERT r->>'motivo' = 'nicho_fora_da_avx', 'o nicho antigo arquitetura: ' || r::text;
+
   -- O nicho da AVX: abre, com o negócio avx.
   r := ml.comando_criar_missao(b, jsonb_build_array(
          jsonb_build_object('tipo','empresa','nome','Estúdio Exemplo','numero','47 3456-' || '0221','numero_hmac',h1,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
@@ -58,6 +64,10 @@ BEGIN
   ASSERT (r->>'ok')::boolean, 'a missão da AVX não abriu: ' || r::text;
   m := (r->>'missao_id')::bigint;
   ASSERT (SELECT negocio = 'avx' AND papel = 'prospeccao' FROM ml.missoes WHERE id = m), 'a missão não é da AVX';
+  -- A marca da AVX e o papel 4, na missão e no contato (o gatilho do sql/074 deixava jean e 1).
+  ASSERT (SELECT marca = 'avx' AND papel_negocio = 4 FROM ml.missoes WHERE id = m), 'a marca e o papel da missão da AVX';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE missao_id = m AND (marca IS DISTINCT FROM 'avx' OR papel_negocio IS DISTINCT FROM 4)),
+    'a marca e o papel do contato da AVX';
   -- Na AVX, o "pode dizer" leva a equipe, nunca o nome do Jean (trava 101, DEC-333).
   ASSERT (SELECT NOT EXISTS (SELECT 1 FROM unnest(COALESCE(pode_dizer, '{}')) x WHERE x ILIKE '%jean%')
             AND 'a equipe da AVX, que cuida pessoalmente de cada projeto' = ANY (pode_dizer) FROM ml.missoes WHERE id = m),
@@ -78,6 +88,30 @@ BEGIN
   -- A RXSync como antes: a frase do Jean, que o sql/118 troca pela equipe da RXSync (trava 101).
   ASSERT (SELECT 'a equipe da RXSync, que cuida pessoalmente da implantação' = ANY (pode_dizer) FROM ml.missoes WHERE id = (r->>'missao_id')::bigint),
     'o pode dizer da RXSync mudou';
+  ASSERT (SELECT marca = 'rxsync' AND papel_negocio = 4 FROM ml.missoes WHERE id = (r->>'missao_id')::bigint), 'a marca e o papel da missão da RXSync';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE missao_id = (r->>'missao_id')::bigint AND (marca IS DISTINCT FROM 'rxsync' OR papel_negocio IS DISTINCT FROM 4)),
+    'a marca e o papel do contato da RXSync';
+
+  -- A abertura da AVX na fila: com o avx.prospeccao desligado, fica na fila; ligado, essa trava não segura.
+  SELECT x.id, x.lote_id INTO msg, lt FROM ml.mensagens x JOIN ml.contatos k ON k.id = x.contato_id
+  WHERE k.missao_id = m AND x.direcao = 'saida' AND x.estado = 'na_fila' LIMIT 1;
+  ASSERT msg IS NOT NULL, 'o teste precisa da abertura da AVX na fila';
+  UPDATE ml.lotes SET liberado = true WHERE id = lt;
+  UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = m;
+  UPDATE ml.touch_points SET ligado = false WHERE nome = 'avx.prospeccao';
+  r := ml.liberar_envio(msg);
+  ASSERT r->>'motivo' = 'avx_prospeccao_desligada', 'a abertura saiu desligada: ' || r::text;
+  ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = msg), 'a abertura saiu da fila';
+  -- A ordem do Jean (o recado) segue, mesmo desligado.
+  UPDATE ml.lotes SET tipo = 'recado' WHERE id = lt;
+  r := ml.liberar_envio(msg);
+  ASSERT r->>'motivo' IS DISTINCT FROM 'avx_prospeccao_desligada', 'o recado ficou preso: ' || r::text;
+  UPDATE ml.lotes SET tipo = 'primeiro' WHERE id = lt;
+  UPDATE ml.mensagens SET estado = 'na_fila' WHERE id = msg;
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'avx.prospeccao';
+  r := ml.liberar_envio(msg);
+  ASSERT r->>'motivo' IS DISTINCT FROM 'avx_prospeccao_desligada', 'ligado, a abertura ficou presa: ' || r::text;
+  UPDATE ml.mensagens SET estado = 'na_fila' WHERE id = msg;
   ASSERT ml.prospeccao_avx_recusa('{"papel": "orcamento"}') IS NULL, 'o orçamento foi recusado';
 
   -- Desligado de novo: a rodada nova e a indicação na missão da AVX não saem; o recado do Jean passa.

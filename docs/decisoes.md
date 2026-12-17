@@ -74,6 +74,15 @@ nas instruções do Projeto (`manuais/projeto.md`, `projeto.txt` e `projeto_deta
   Jean passa sempre: os contatos da prospecção antiga da AVX continuam só respondendo (trava 108).
 - **Para fora, a equipe** (trava 101, DEC-333): na prospecção nova da AVX, o "pode dizer" leva "a equipe da AVX, que
   cuida pessoalmente de cada projeto" (a frase do manual da AVX), nunca o nome do Jean; a RXSync fica como está.
+- **O nicho antigo `arquitetura`** (do `sql/069`) é o mesmo de `escritorios_de_arquitetura`: fica só para os leads
+  antigos, sem abordagem nova (`nicho_fora_da_avx`).
+- **A marca e o papel 4 da prospecção nova** (DEC-256): o gatilho `missoes_marca` (`sql/074`) roda antes de o papel e
+  o negócio serem gravados e deixava toda prospecção do "criar missão" (também a da cerca, pelo 78) com a marca `jean`
+  e o papel 1. Agora a prospecção nova ganha a marca do negócio (`rxsync` ou `avx`) e o papel 4, na missão e nos
+  contatos. As missões que já existem ficam como estão.
+- **A fila** (a `ml.liberar_envio` do `sql/196`): com o `avx.prospeccao` desligado (ou o `avx.tudo`), a iniciativa dela
+  numa prospecção da AVX (a abertura, o lote, o retorno) fica na fila (`avx_prospeccao_desligada`); a resposta a quem
+  escreveu, a ordem do Jean e a parte que continua uma mensagem seguem.
 - **O touch point é da parte 1**: ela o marca construído e tira o comando antigo ("bora trabalhar"), sem o
   que a `ml.touch_point_ligado` nunca o vê ligado. Até lá, a prospecção da AVX fica recusada, como na DEC-336.
 - **As instruções do Projeto:** a AVX entre os negócios com manual, só empresas, nos nichos dela e nas cidades do Jean;

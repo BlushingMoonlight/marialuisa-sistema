@@ -1,22 +1,18 @@
--- 223_prospeccao_avx_missao.sql — A missão de prospecção da AVX (DEC-462, trava 140; a parte 2 de
---   docs/fluxo/prospeccao-avx.md, seção 13).
--- O que é: a AVX volta a prospectar empresas, mas só pelo touch point `avx.prospeccao` (o da parte 1, que nasce
---   desligado, trava 87). Três coisas:
---   1. os três nichos da AVX na lista dos nichos (ml.testes_li, com o negócio `avx`): escritórios de arquitetura (com o
---      teste de legítimo interesse de arquitetura), escritórios de design de interiores e construtoras e incorporadoras
---      (os testes desses dois são da parte 4; até lá, sem teste, como os nichos novos da DEC-418). Sem roteiro: cada
---      nicho usa o roteiro de mesma chave, que só existe depois da primeira rodada (seção 3 do fluxo);
---   2. a ml.prospeccao_avx_recusa: o motivo da recusa da prospecção da AVX, ou nada;
---   3. a ml.comando_criar_missao do sql/221, com só essa conferência no começo: a prospecção nova com o negócio `avx`
---      é recusada com o `avx.prospeccao` desligado (`avx_prospeccao_desligada`) ou fora dos nichos da AVX da lista
---      (`nicho_fora_da_avx`); a de outro negócio num nicho da AVX, com `negocio_do_nicho`; a rodada nova e a indicação
---      numa prospecção da AVX, com o `avx.prospeccao` desligado. O recado do Jean passa sempre (a missão antiga da AVX
---      continua só respondendo, trava 108). E, na prospecção nova da AVX, o "pode dizer" leva "a equipe da AVX, que
---      cuida pessoalmente de cada projeto" no lugar do Jean (trava 101, DEC-333). O resto fica igual. Substitui a DEC-336.
--- Quem usa: o 10 (o "criar missão" do Projeto e do 17).
+-- 223_prospeccao_avx_missao.sql — A missão de prospecção da AVX (DEC-462, trava 140; parte 2 de prospeccao-avx.md).
+-- O que é: os três nichos da AVX na lista; a ml.prospeccao_avx_recusa; a ml.comando_criar_missao (do sql/221) com a
+--   recusa no começo e a marca e o papel 4 da prospecção nova; a ml.liberar_envio (do sql/196) com o avx.prospeccao.
+-- Quem usa: o 10 (o "criar missão") e o 22 (a liberação de cada envio).
 -- Pode rodar de novo: sim (ON CONFLICT DO NOTHING e CREATE OR REPLACE).
--- Apaga dado: não. Muda dado: até três linhas novas na ml.testes_li.
--- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
+-- Apaga dado: não. Muda dado: até três linhas novas na ml.testes_li. Sem BEGIN/COMMIT (já roda numa transação).
+-- O detalhe:
+--   - a prospecção nova da AVX só com o avx.prospeccao ligado (avx_prospeccao_desligada) e só nos três nichos da AVX
+--     do fluxo (nicho_fora_da_avx; o antigo `arquitetura`, do sql/069, fica só para os leads antigos); outro negócio
+--     num nicho da AVX, negocio_do_nicho; a rodada nova e a indicação da AVX também só com ele ligado; o recado passa;
+--   - a prospecção nova ganha a marca do negócio (rxsync ou avx) e o papel 4, na missão e nos contatos: o gatilho
+--     missoes_marca (sql/074) rodava antes de o papel e o negócio serem gravados e deixava a marca jean e o papel 1;
+--   - na AVX, o "pode dizer" leva "a equipe da AVX, que cuida pessoalmente de cada projeto", nunca o Jean (trava 101);
+--   - com o avx.prospeccao desligado, a iniciativa dela numa prospecção da AVX (a abertura, o retorno) fica na fila;
+--     a resposta a quem escreveu e a ordem do Jean seguem. Substitui a DEC-336.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -58,7 +54,12 @@ BEGIN
   SELECT t.negocio INTO v_nneg FROM ml.testes_li t WHERE t.nicho = ml.chave_do_nicho(p_briefing->'roteiro'->>'nicho');
   IF v_neg = 'avx' THEN
     IF NOT ml.touch_point_ligado('avx.prospeccao') THEN RETURN 'avx_prospeccao_desligada'; END IF;
-    IF v_nneg IS DISTINCT FROM 'avx' THEN RETURN 'nicho_fora_da_avx'; END IF;
+    -- Os três nichos do fluxo; o antigo `arquitetura` (sql/069) é o mesmo de escritorios_de_arquitetura e fica só
+    -- para os leads antigos, sem abordagem nova.
+    IF v_nneg IS DISTINCT FROM 'avx' OR ml.chave_do_nicho(p_briefing->'roteiro'->>'nicho') NOT IN
+         ('escritorios_de_arquitetura', 'escritorios_de_design_de_interiores', 'construtoras_e_incorporadoras') THEN
+      RETURN 'nicho_fora_da_avx';
+    END IF;
   ELSIF v_nneg = 'avx' THEN
     RETURN 'negocio_do_nicho';
   END IF;
@@ -68,7 +69,7 @@ $fn$;
 COMMENT ON FUNCTION ml.prospeccao_avx_recusa(jsonb) IS 'A recusa da prospecção da AVX no "criar missão" (DEC-462, trava 140): avx_prospeccao_desligada (a nova, a rodada nova ou a indicação, com o avx.prospeccao desligado), nicho_fora_da_avx (a nova fora dos nichos da AVX da ml.testes_li) ou negocio_do_nicho (outro negócio num nicho da AVX); nada no recado do Jean e no que não é prospecção.';
 REVOKE ALL ON FUNCTION ml.prospeccao_avx_recusa(jsonb) FROM PUBLIC;
 
--- ---------- 3. A ml.comando_criar_missao do sql/221, com só a recusa da DEC-462 no começo ----------
+-- ---------- 3. A ml.comando_criar_missao do sql/221: a recusa no começo, a marca e o papel 4, o pode dizer da AVX ----------
 CREATE OR REPLACE FUNCTION ml.comando_criar_missao(p_briefing jsonb, p_contatos jsonb, p_mensagem text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -324,8 +325,16 @@ BEGIN
       negocio = CASE WHEN v_papel = 'prospeccao' THEN lower(btrim(p_briefing->>'negocio')) END,
       ritmo_prospeccao = CASE WHEN v_papel = 'prospeccao' THEN p_briefing->'ritmo_prospeccao' END,
       retornos = CASE WHEN v_papel = 'prospeccao' THEN (p_briefing->>'retornos')::smallint END,
-      retorno_a_frio = v_papel = 'prospeccao' AND COALESCE((p_briefing->>'retorno_a_frio')::boolean, false)
+      retorno_a_frio = v_papel = 'prospeccao' AND COALESCE((p_briefing->>'retorno_a_frio')::boolean, false),
+      -- A marca e o papel 4 da prospecção (DEC-256, DEC-462): o gatilho missoes_marca rodou antes do papel e do negócio.
+      marca = CASE WHEN v_papel = 'prospeccao' AND v_neg IN ('rxsync', 'avx') THEN v_neg ELSE marca END,
+      papel_negocio = CASE WHEN v_papel = 'prospeccao' THEN 4 ELSE papel_negocio END
     WHERE id = v_mis;
+    IF v_papel = 'prospeccao' THEN
+      UPDATE ml.contatos k SET marca = mi.marca, papel_negocio = mi.papel_negocio
+      FROM ml.missoes mi WHERE mi.id = v_mis AND k.missao_id = v_mis
+        AND (k.marca IS DISTINCT FROM mi.marca OR k.papel_negocio IS DISTINCT FROM mi.papel_negocio);
+    END IF;
   END IF;
   -- Na prospecção nova, o Jean entra no "pode dizer" como ela o apresenta (DEC-130): sem isso, a conferência de saída
   -- reteria toda mensagem que cita o Jean ("isso eu levo ao Jean").
@@ -355,5 +364,109 @@ BEGIN
   RETURN r || jsonb_build_object('na_fila', n) || v_quem;
 END
 $fn$;
-COMMENT ON FUNCTION ml.comando_criar_missao(jsonb, jsonb, text) IS 'O recado também pelo contato_id ou pelo nome do CRM (DEC-354, sql/141). Workflow 10: a ml.criar_missao com a mensagem do lote na fila; na prospecção, o negócio, o ritmo, o roteiro, as aberturas e quem não pode entrar fora; na secretária, a missão sempre aberta, sem contatos, e o recado do Jean a quem escreveu e a um número novo (DEC-080, DEC-097, DEC-099, DEC-103 a DEC-105, DEC-109, DEC-110, DEC-125, DEC-130); a prospecção de um negócio sem manual é recusada (DEC-164); a busca lembra até onde foi (DEC-167); a abertura não precisa dizer como sair (DEC-177); quem conversou no negócio nos 6 meses e a mesma empresa ficam de fora, e as empresas se ligam pela busca (DEC-181, DEC-188); os retornos e o retorno a frio (DEC-182, DEC-183); a origem pedido_demonstracao (DEC-272); quem já recebeu mensagem a frio dela, de uma lista, fica de fora (DEC-391); a indicação de quem decide pela ordem do Jean, no tipo_lote indicacao (DEC-465); a prospecção da AVX só com o avx.prospeccao ligado e só nos nichos da AVX, e o nicho da AVX só na AVX; na AVX, o pode dizer leva a equipe, nunca o Jean (DEC-462, trava 140, trava 101).';
+COMMENT ON FUNCTION ml.comando_criar_missao(jsonb, jsonb, text) IS 'O recado também pelo contato_id ou pelo nome do CRM (DEC-354, sql/141). Workflow 10: a ml.criar_missao com a mensagem do lote na fila; na prospecção, o negócio, o ritmo, o roteiro, as aberturas e quem não pode entrar fora; na secretária, a missão sempre aberta, sem contatos, e o recado do Jean a quem escreveu e a um número novo (DEC-080, DEC-097, DEC-099, DEC-103 a DEC-105, DEC-109, DEC-110, DEC-125, DEC-130); a prospecção de um negócio sem manual é recusada (DEC-164); a busca lembra até onde foi (DEC-167); a abertura não precisa dizer como sair (DEC-177); quem conversou no negócio nos 6 meses e a mesma empresa ficam de fora, e as empresas se ligam pela busca (DEC-181, DEC-188); os retornos e o retorno a frio (DEC-182, DEC-183); a origem pedido_demonstracao (DEC-272); quem já recebeu mensagem a frio dela, de uma lista, fica de fora (DEC-391); a indicação de quem decide pela ordem do Jean, no tipo_lote indicacao (DEC-465); a prospecção da AVX só com o avx.prospeccao ligado e só nos nichos da AVX, e o nicho da AVX só na AVX; na AVX, o pode dizer leva a equipe, nunca o Jean; a prospecção nova com a marca do negócio e o papel 4 (DEC-256, DEC-462, trava 140, trava 101).';
 REVOKE ALL ON FUNCTION ml.comando_criar_missao(jsonb, jsonb, text) FROM PUBLIC;
+
+-- ---------- 4. A ml.liberar_envio do sql/196, com só o avx.prospeccao na prospecção da AVX ----------
+CREATE OR REPLACE FUNCTION ml.liberar_envio(p_mensagem bigint)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  g ml.estado_geral;
+  m ml.mensagens;
+  k ml.contatos;
+  mi ml.missoes;
+  l ml.lotes;
+  v_descartar text;
+BEGIN
+  SELECT * INTO g FROM ml.estado_geral WHERE id;
+  SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem FOR UPDATE;
+  IF NOT FOUND OR m.estado <> 'na_fila' OR m.direcao <> 'saida' THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'nao_esta_na_fila'); END IF;
+  IF g.parado THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'parar_tudo'); END IF;              -- trava 13
+  IF NOT g.numero_no_ar THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'numero_fora'); END IF;   -- trava 12
+  IF EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = m.numero_hmac) THEN v_descartar := 'bloqueado';      -- trava 1
+  ELSIF EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = m.numero_hmac) THEN v_descartar := 'nao_responder'; -- trava 28
+  ELSIF m.contato_id IS NULL THEN v_descartar := 'sem_contato';
+  END IF;
+  IF v_descartar IS NULL THEN
+    SELECT * INTO k FROM ml.contatos WHERE id = m.contato_id;
+    SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
+    IF m.lote_id IS NOT NULL THEN SELECT * INTO l FROM ml.lotes WHERE id = m.lote_id; END IF;
+    IF k.estado = 'saiu' THEN v_descartar := 'saiu';
+    ELSIF l.recusado THEN v_descartar := 'lote_recusado';
+    -- Quem só pediu a resposta (o pedido do titular, DEC-312, trava 95): nada por iniciativa dela, nem pelo contato de
+    -- outra missão da mesma marca com o mesmo número (a pedida, a cobrança, a vez da retomada, o retorno, o lote da
+    -- prospecção). A resposta a quem escreveu e a ordem do Jean (o recado, o agradecimento) seguem. O retorno que a
+    -- própria pessoa pediu na conversa passa: só o ligado a um pedido válido dela, um por pedido (DEC-327, trava 107).
+    ELSIF (m.iniciativa IS NOT NULL OR m.retorno OR (m.lote_id IS NOT NULL AND COALESCE(l.tipo, '') NOT IN ('recado', 'agradecimento')))
+          AND EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = m.numero_hmac AND x.so_responder
+                        AND x.esquecido_em IS NULL AND x.apagado_em IS NULL
+                        AND x.marca IS NOT DISTINCT FROM COALESCE(k.marca, mi.marca))
+          AND NOT (m.retorno AND m.iniciativa IS NULL AND m.lote_id IS NULL
+                   AND EXISTS (SELECT 1 FROM ml.retornos_pedidos p
+                               WHERE p.mensagem_id = COALESCE(m.parte_de, m.id) AND p.contato_id = m.contato_id
+                                 AND p.cancelado_em IS NULL)) THEN v_descartar := 'so_responder';
+    ELSIF mi.estado = 'encerrada' AND COALESCE(l.tipo, '') <> 'agradecimento' AND NOT m.depois_da_missao THEN v_descartar := 'missao_encerrada';
+    END IF;
+  END IF;
+  IF v_descartar IS NOT NULL THEN
+    UPDATE ml.mensagens SET estado = 'descartada', motivo = v_descartar WHERE id = m.id;
+    RETURN jsonb_build_object('liberar', false, 'motivo', v_descartar);
+  END IF;
+  -- Fica na fila (trava 7, a pausa e o horário).
+  IF m.lote_id IS NOT NULL AND NOT l.liberado THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'lote_nao_liberado'); END IF;
+  -- Só o agradecimento e a resposta a quem voltou depois da missão (DEC-178) chegam aqui com a missão encerrada; a
+  -- resposta depois da missão não espera a missão (ela já acabou, ou o contato saiu dela), menos a pausa.
+  -- A missão pausada segura também a resposta a quem saiu dela como "não atende".
+  IF mi.estado = 'encerrada' OR (m.depois_da_missao AND mi.estado <> 'pausada') THEN NULL;
+  -- O recado do Jean sai com a missão pausada ou com o parecer pronto (DEC-097); na que ainda espera a aprovação do
+  -- primeiro lote, espera com ela, para não chegar antes da primeira mensagem.
+  -- O agradecimento também (o do "esquecer", DEC-145).
+  ELSIF mi.estado <> 'em_andamento' AND NOT (COALESCE(l.tipo, '') IN ('recado', 'agradecimento') AND mi.estado IN ('pausada', 'parecer_pronto')) THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'missao_' || mi.estado);
+  END IF;
+  -- O jean.tudo desligado segura tudo do papel 1 (a parte pessoal), menos a ordem do Jean (o recado e o agradecimento),
+  -- como a pausa (DEC-308). Os papéis 2, 3 e 4 não passam por aqui.
+  IF COALESCE(mi.marca, 'jean') = 'jean' AND COALESCE(mi.papel_negocio, CASE WHEN mi.papel = 'prospeccao' THEN 4 ELSE 1 END) = 1
+     AND COALESCE(l.tipo, '') NOT IN ('recado', 'agradecimento') AND NOT ml.touch_point_ligado('jean.tudo') THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'jean_parado');
+  END IF;
+  -- A prospecção da AVX só com o avx.prospeccao ligado (DEC-462, trava 140): desligado (ou o avx.tudo), a iniciativa
+  -- dela (a abertura, o lote, o retorno) fica na fila; a resposta a quem escreveu, a ordem do Jean e a parte que
+  -- continua uma mensagem seguem.
+  IF mi.papel = 'prospeccao' AND mi.negocio = 'avx' AND (m.iniciativa IS NOT NULL OR m.retorno OR NOT ml.sai_na_hora(m.id))
+     AND NOT ml.continua_parte(m.id) AND NOT ml.touch_point_ligado('avx.prospeccao') THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'avx_prospeccao_desligada');
+  END IF;
+  -- A janela e o horário limitam só a iniciativa dela; a resposta a quem escreveu e a ordem do Jean (o recado, o
+  -- agradecimento) saem na hora (DEC-093, DEC-097).
+  -- A parte 2 ou 3 de uma mensagem cuja primeira já saiu (a abertura em duas, a resposta separada) continua o que
+  -- começou: não espera de novo a janela nem o ritmo (DEC-195).
+  -- A mensagem por iniciativa dela (a pedida, a cobrança, a vez da retomada) espera a janela, mesmo a quem já escreveu
+  -- (DEC-277): ela entrou na fila na janela, mas a pausa ou o número fora podem tê-la segurado até a noite.
+  IF (m.iniciativa IS NOT NULL OR NOT ml.sai_na_hora(m.id)) AND NOT ml.continua_parte(m.id)
+     AND (NOT ml.dentro_da_janela(mi.janela, now()) OR NOT ml.dentro_da_janela(k.horario_atendimento, now())) THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'fora_do_horario');                                       -- trava 2
+  END IF;
+  -- O ritmo da prospecção, o que o Jean mandou no briefing (trava 30, DEC-101): só a iniciativa dela.
+  IF mi.papel = 'prospeccao' AND NOT ml.sai_na_hora(m.id) AND NOT ml.continua_parte(m.id) THEN
+    v_descartar := ml.ritmo_segura(mi.id);
+    -- O retorno (DEC-182) segue o ritmo (o por dia e o intervalo), mas o "parar em" do ritmo só para as aberturas: o
+    -- acompanhamento de quem se interessou precisa chegar a um fim (DEC-184).
+    IF v_descartar = 'ritmo_parou' AND m.retorno THEN v_descartar := NULL; END IF;
+    IF v_descartar IS NOT NULL THEN RETURN jsonb_build_object('liberar', false, 'motivo', v_descartar); END IF;
+  END IF;
+  -- A cota de abordagens novas (DEC-418, trava 126), repartida entre as frentes (DEC-423): a primeira mensagem da
+  -- empresa, sem cota no horário ou fora da vez da frente dela, volta ao fim da fila (o 22 marca a tentativa) e não prende
+  -- as outras; a ml.reservar_envio conta de verdade, na hora de sair.
+  IF mi.da_empresa AND COALESCE(l.tipo, '') = 'primeiro' AND m.parte_de IS NULL
+     AND NOT EXISTS (SELECT 1 FROM ml.abordagens a WHERE a.mensagem_id = m.id) AND ml.cota_do_horario_cheia(m.id) THEN
+    RETURN jsonb_build_object('liberar', false, 'motivo', 'cota_do_horario');
+  END IF;
+  RETURN jsonb_build_object('liberar', true, 'motivo', NULL);
+END
+$fn$;
+COMMENT ON FUNCTION ml.liberar_envio(bigint) IS 'As travas na hora de enviar: o parar tudo, o jean.tudo no papel 1 (menos a ordem do Jean, DEC-308), o número, o bloqueio, a lista do não responder, quem só pediu a resposta (nada por iniciativa dela, DEC-312, trava 95, menos o retorno que a própria pessoa pediu, um por pedido, DEC-327, trava 107), o lote, a missão, a janela e o horário (menos para a resposta, a ordem do Jean e a parte que continua uma mensagem) e o ritmo da prospecção (o retorno também, menos o parar em), e a cota de abordagens novas da empresa, repartida entre as frentes (DEC-418, DEC-423) (DEC-093, DEC-097, DEC-101, DEC-178, DEC-182, DEC-195); a iniciativa marcada espera a janela também a quem já escreveu (DEC-277); a iniciativa numa prospecção da AVX só com o avx.prospeccao ligado (DEC-462, trava 140).';
+REVOKE ALL ON FUNCTION ml.liberar_envio(bigint) FROM PUBLIC;
