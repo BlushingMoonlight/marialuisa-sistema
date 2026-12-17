@@ -5,12 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (437)
+## Decisões (438)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-466 | O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás | — |
 | DEC-465 | A indicação de quem decide, pela ordem do Jean | sql/221; trava 55 |
+| DEC-464 | A prospecção da AVX no manual: o público, o tom e os roteiros dos três nichos | trava 87; trava 126 |
 | DEC-463 | Os papéis da empresa com a AVX: a Diretora, a Pesquisadora, a Supervisora, a Revisora e a Analista | sql/224; trava 67; trava 141; trava 87 |
 | DEC-462 | A missão de prospecção da AVX: só com o `avx.prospeccao` e só nos nichos da AVX | sql/223; trava 140 |
 | DEC-461 | A prospecção da AVX, parte 1: a cerca e a verba | sql/222; trava 60, 108, 126; trava 138, 139; trava 87 |
@@ -130,7 +131,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-334 | As instruções do Projeto enxutas: o que vale sempre no projeto.md, o resto pela "Ler o manual" | sql/127; workflow 18; workflow 17 |
 | DEC-333 | O nome do Jean depende da missão: no pessoal, pode; com os clientes e leads das empresas, a equipe | — |
 | DEC-332 | A medida do cache sai do diário, depois do Merge, e os totais somam a escrita no cache (Q-144) | sql/125 |
-| DEC-331 | A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais (mudou em parte: DEC-336, DEC-337, DEC-338, DEC-340, DEC-461) | sql/124; trava 108; workflow 95 |
+| DEC-331 | A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais (mudou em parte: DEC-336, DEC-337, DEC-338, DEC-340, DEC-461, DEC-464) | sql/124; trava 108; workflow 95 |
 | DEC-330 | Cache de prompt de verdade: o fixo antes do ponto e a escrita cobrada certo | sql/123; trava 62; workflow 06, 21, 24, 71, 76, 80 |
 | DEC-329 | O CLAUDE.md enxuto, o revisor pelo risco e o ensaio só dos casos afetados | — |
 | DEC-328 | O índice das decisões e das travas: as sessões leem o índice e buscam o trecho | — |

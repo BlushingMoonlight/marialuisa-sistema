@@ -56,6 +56,31 @@ pelo "criar missão"); teste `testes/banco/221_indicacao_pelo_jean.sql`.
   recado avulso (DEC-125). Nesta exceção, o Projeto aceita o número que apareceu numa conversa (a recusa
   `numero_de_conversa` da DEC-169 é do recado avulso), porque tem de ser justamente o da conversa da empresa.
 
+## DEC-464 — A prospecção da AVX no manual: o público, o tom e os roteiros dos três nichos
+
+17/12/2026. A parte 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seções
+3, 4 e 13), pelo fluxo aprovado na DEC-460. **Muda a DEC-331 e a DEC-336 só no manual:** o `manuais/negocio_avx.md`
+deixa de dizer que a AVX não prospecta. Nada sai por isso: a prospecção da AVX só fala com fora depois das partes 1 a 3
+e do "liga" do `avx.prospeccao` pelo Jean (trava 87), e cada nicho só entra na cerca com a abertura testada (trava 126)
+e o teste de legítimo interesse aprovado (DEC-218).
+
+- **O manual da AVX** ganha "A prospecção de empresas" (o público, as cidades, a oferta, só o escritório e nunca o
+  cliente dele, a planta só na reunião, o tom, a reunião, quem decide, o material e a frio uma vez só) e "Os roteiros
+  dos nichos": as aberturas A e B de arquitetura, design de interiores e construtoras e incorporadoras, as objeções e
+  quando é lead. O texto sai do material para arquitetos, da ficha técnica e do próprio manual, sem frase inventada; as
+  frases de redação fechada entram como estão, com a vírgula no lugar do travessão (DEC-107). O "nunca cite construtora"
+  continua para o portfólio e as obras; falar com a construtora que é o contato pode.
+- **O manual de prospecção** traz a AVX de volta: só empresas, só o escritório (trava 68, DEC-339), o roteiro sempre
+  do negócio da conversa (trava 82), o robô de atendimento, o "não é comigo" e o integrador que já trabalha com o
+  escritório.
+- **O manual de vendas:** a descoberta da AVX fica no tipo de projeto e na fase da obra; a redução de risco da AVX é a
+  reunião gratuita e sem compromisso e a garantia; a ficha de passagem da AVX leva o escritório, o tipo de obra, a fase
+  e se tem planta (sim ou não).
+- **Os testes de legítimo interesse** de design de interiores e de construtoras e incorporadoras, no molde do de
+  arquitetura, na versão `2026-12-v1`, como proposta até o Jean aprovar.
+- **Os textos para o Jean aprovar** estão listados no PR: as seis aberturas, as objeções, o quando é lead, a frase do
+  robô de atendimento da AVX e os dois testes.
+
 ## DEC-463 — Os papéis da empresa com a AVX: a Diretora, a Pesquisadora, a Supervisora, a Revisora e a Analista
 
 17/12/2026. Parte 3 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seções 7
