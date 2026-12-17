@@ -525,7 +525,8 @@ legítimo interesse, com a cota de 15 abordagens por dia e a abertura de cada ni
 
 A AVX volta à empresa pela [`prospeccao-avx.md`](prospeccao-avx.md) (DEC-460), em 4 partes. A parte 1, a cerca e a
 verba, saiu (DEC-461, `sql/222`): o `avx.prospeccao` construído e desligado, a frente da AVX na cerca só com ele
-ligado, a parte de cada negócio na verba, a Diretora sem frente da AVX, o relatório do dia com o gasto de cada negócio
+ligado (desligado, a missão da AVX pausa e nada novo dela sai), a parte de cada negócio na verba (o gasto da pesquisa
+com a frente no diário), a Diretora sem frente da AVX, o relatório do dia com o gasto de cada negócio
 e o aviso da parte que acabou (o 78 pelo 30, evento `parte_da_verba`).
 
 **Anotado para a segunda etapa, em 14/12/2026 (sem construir):** a Maria receber a foto da agenda de papel de uma

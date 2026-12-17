@@ -37,7 +37,20 @@ WHERE nome = 'avx.prospeccao' AND (NOT construido OR comando IS NOT NULL);
 ALTER TABLE ml.cerca ADD COLUMN IF NOT EXISTS parte_avx integer NOT NULL DEFAULT 30 CHECK (parte_avx BETWEEN 0 AND 100);
 COMMENT ON COLUMN ml.cerca.parte_avx IS 'A parte da AVX na verba do mês e no teto do dia da cerca, em por cento (30 ao nascer, DEC-461); a RXSync fica com o resto quando a cerca tem a AVX, ou com tudo. Só o Jean muda, pelo 74.';
 
--- O gasto de hoje e do mês de um negócio: os passos das missões da empresa das frentes dele, pelo diário (DEC-461).
+-- A frente no diário (DEC-461): "<negócio>-<nicho>", o que a parte do negócio soma; nada quando não é uma frente.
+CREATE OR REPLACE FUNCTION ml.chave_da_frente(p_negocio text, p_nicho text)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE WHEN p_negocio IN ('rxsync', 'avx') AND p_nicho ~ '^[a-z0-9_]{2,60}$' THEN p_negocio || '-' || p_nicho END;
+$fn$;
+COMMENT ON FUNCTION ml.chave_da_frente(text, text) IS 'A frente como o diário guarda (negócio-nicho), para o gasto da pesquisa contar na parte do negócio (DEC-461, trava 139).';
+REVOKE ALL ON FUNCTION ml.chave_da_frente(text, text) FROM PUBLIC;
+
+-- O gasto de hoje e do mês de um negócio, pelo diário das frentes dele (DEC-461): a pesquisa (a busca do Google Maps e
+-- as fichas da Pesquisadora, com a frente gravada) e os passos das missões das frentes dele, menos os do contato que
+-- respondeu (as respostas contam só no teto total, como o Projeto e a Diretora).
 CREATE OR REPLACE FUNCTION ml.gasto_do_negocio(p_negocio text)
 RETURNS jsonb
 LANGUAGE sql STABLE
@@ -46,36 +59,49 @@ AS $fn$
   WITH d AS (
     SELECT x.custo_reais, (x.em AT TIME ZONE 'America/Sao_Paulo')::date AS dia FROM ml.diario x
     WHERE x.em >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
-      AND x.missao_id IN (SELECT mi.id FROM ml.missoes mi JOIN ml.frentes f ON f.id = mi.frente_id
-                          WHERE mi.da_empresa AND f.negocio = p_negocio))
+      AND (split_part(COALESCE(x.frente, ''), '-', 1) = p_negocio
+           OR (x.missao_id IN (SELECT mi.id FROM ml.missoes mi JOIN ml.frentes f ON f.id = mi.frente_id
+                               WHERE mi.da_empresa AND f.negocio = p_negocio)
+               AND NOT EXISTS (SELECT 1 FROM ml.apelidos a JOIN ml.mensagens m ON m.contato_id = a.contato_id AND m.direcao = 'entrada'
+                               WHERE a.apelido = x.apelido))))
   SELECT jsonb_build_object(
     'hoje', round(COALESCE(sum(d.custo_reais) FILTER (WHERE d.dia = (now() AT TIME ZONE 'America/Sao_Paulo')::date), 0), 2),
     'mes', round(COALESCE(sum(d.custo_reais), 0), 2))
   FROM d;
 $fn$;
-COMMENT ON FUNCTION ml.gasto_do_negocio(text) IS 'O gasto de hoje e do mês de um negócio na empresa de agentes: os passos das missões das frentes dele, pelo diário (DEC-461, trava 139). O gasto sem frente conta só no teto total (ml.gasto_da_empresa).';
+COMMENT ON FUNCTION ml.gasto_do_negocio(text) IS 'O gasto de hoje e do mês de um negócio na empresa de agentes, pelo diário das frentes dele: a pesquisa com a frente gravada e os passos das missões das frentes dele, menos os do contato que respondeu (DEC-461, trava 139). As respostas, a Diretora e o Projeto contam só no teto total (ml.gasto_da_empresa).';
 REVOKE ALL ON FUNCTION ml.gasto_do_negocio(text) FROM PUBLIC;
 
--- A parte de um negócio na verba da cerca, o gasto dela e se acabou (no dia ou no mês).
+-- A parte de um negócio na verba da cerca, o gasto dela e se acabou (no dia ou no mês). A divisão só vale com a AVX
+-- na cerca e o avx.prospeccao ligado; senão, a RXSync tem a verba inteira, como antes. A parte da AVX é arredondada e
+-- a da RXSync é o resto: as duas somadas nunca passam do total.
 CREATE OR REPLACE FUNCTION ml.verba_do_negocio(p_negocio text)
 RETURNS jsonb
 LANGUAGE plpgsql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
-  c     ml.cerca;
-  v_p   integer;
-  v_mes numeric;
-  v_dia numeric;
-  g     jsonb;
+  c      ml.cerca;
+  v_div  boolean;
+  v_p    integer;
+  v_mes  numeric;
+  v_dia  numeric;
+  v_ames numeric;
+  v_adia numeric;
+  g      jsonb;
 BEGIN
+  IF p_negocio NOT IN ('rxsync', 'avx') THEN RETURN NULL; END IF;
   SELECT * INTO c FROM ml.cerca WHERE id;
-  -- A AVX sempre com a parte dela; a RXSync com o resto só quando a cerca tem a AVX (sem ela, como antes, tudo).
-  v_p := CASE p_negocio WHEN 'avx' THEN c.parte_avx
-                        WHEN 'rxsync' THEN CASE WHEN COALESCE(c.aberturas ? 'avx', false) THEN 100 - c.parte_avx ELSE 100 END END;
-  IF v_p IS NULL THEN RETURN NULL; END IF;
-  v_mes := round(COALESCE(c.verba_mes_reais, 0) * v_p / 100.0, 2);
-  v_dia := round(COALESCE(c.teto_dia_reais, 0) * v_p / 100.0, 2);
+  v_div := COALESCE(c.aberturas ? 'avx', false) AND ml.touch_point_ligado('avx.prospeccao');
+  v_ames := round(COALESCE(c.verba_mes_reais, 0) * c.parte_avx / 100.0, 2);
+  v_adia := round(COALESCE(c.teto_dia_reais, 0) * c.parte_avx / 100.0, 2);
+  IF p_negocio = 'avx' THEN
+    v_p := c.parte_avx; v_mes := v_ames; v_dia := v_adia;
+  ELSIF v_div THEN
+    v_p := 100 - c.parte_avx; v_mes := COALESCE(c.verba_mes_reais, 0) - v_ames; v_dia := COALESCE(c.teto_dia_reais, 0) - v_adia;
+  ELSE
+    v_p := 100; v_mes := COALESCE(c.verba_mes_reais, 0); v_dia := COALESCE(c.teto_dia_reais, 0);
+  END IF;
   g := ml.gasto_do_negocio(p_negocio);
   RETURN jsonb_build_object('negocio', p_negocio, 'parte', v_p, 'verba_mes', v_mes, 'teto_dia', v_dia,
     'hoje', g->'hoje', 'mes', g->'mes',
@@ -83,8 +109,173 @@ BEGIN
                    WHEN (g->>'hoje')::numeric >= v_dia THEN 'dia' END);
 END
 $fn$;
-COMMENT ON FUNCTION ml.verba_do_negocio(text) IS 'A parte de um negócio na verba da cerca (DEC-461, trava 139): a por cento, a verba do mês e o teto do dia dela, o gasto de hoje e do mês e se acabou (dia ou mes). A AVX tem a parte_avx; a RXSync, o resto quando a cerca tem a AVX, ou tudo.';
+COMMENT ON FUNCTION ml.verba_do_negocio(text) IS 'A parte de um negócio na verba da cerca (DEC-461, trava 139): a por cento, a verba do mês e o teto do dia dela, o gasto de hoje e do mês e se acabou (dia ou mes). A AVX tem a parte_avx (arredondada); a RXSync, o resto quando a cerca tem a AVX e o avx.prospeccao está ligado, ou tudo. A soma das partes nunca passa do total.';
 REVOKE ALL ON FUNCTION ml.verba_do_negocio(text) FROM PUBLIC;
+
+-- O gasto da pesquisa com a frente: a busca do Google Maps (o 70) e as fichas do Batch (o 71). As fichas pelo 06 levam
+-- a frente que o 70 passa (o campo frente do 06).
+CREATE OR REPLACE FUNCTION ml.guardar_pagina_frente(p_nicho text, p_cidade text, p_termo text, p_start integer, p_busca jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  b ml.buscas_frente;
+  v_start integer := COALESCE(p_start, 0);
+  v_itens jsonb := CASE WHEN jsonb_typeof(p_busca->'itens') = 'array' THEN p_busca->'itens' ELSE '[]'::jsonb END;
+  v_chamadas integer := CASE WHEN p_busca->>'chamadas' ~ '^[0-9]{1,2}$' THEN LEAST((p_busca->>'chamadas')::integer, 6)
+                             WHEN jsonb_array_length(CASE WHEN jsonb_typeof(p_busca->'itens') = 'array' THEN p_busca->'itens' ELSE '[]'::jsonb END) > 0 THEN 1
+                             ELSE 0 END;
+  v_preco numeric := COALESCE((SELECT (precos -> 'serpapi-maps' ->> 'busca')::numeric FROM ml.ia_config WHERE id), 0);
+  v_cambio numeric := (SELECT cambio FROM ml.verba WHERE id);
+  v_prox jsonb;
+  v_novos jsonb;
+BEGIN
+  IF v_chamadas > 0 THEN
+    -- Com a frente (o negócio e o nicho), para o gasto contar na parte do negócio (DEC-461, trava 139).
+    INSERT INTO ml.diario (papel, operacao, resultado, modelo, custo_usd, custo_reais, resumo, frente)
+    VALUES ('pesquisadora', 'busca', CASE WHEN v_start = 0 THEN 'primeira_pagina' ELSE 'pagina_seguinte' END, 'serpapi-maps',
+            v_chamadas * v_preco, v_chamadas * v_preco * v_cambio, 'chamadas_' || v_chamadas,
+            ml.chave_da_frente((SELECT t.negocio FROM ml.testes_li t WHERE t.nicho = p_nicho), p_nicho));
+  END IF;
+  IF v_start NOT IN (0, 20, 40, 60, 80, 100) OR btrim(COALESCE(p_cidade, '')) = '' OR btrim(COALESCE(p_termo, '')) = '' THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'pagina_invalida', 'itens', '[]'::jsonb);
+  END IF;
+  -- A busca que falhou (sem nenhum item e sem dizer que nada foi achado) não substitui nem junta nada.
+  IF jsonb_array_length(v_itens) = 0 AND COALESCE(p_busca->>'motivo', '') <> 'nada_achado' THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', COALESCE(NULLIF(p_busca->>'motivo', ''), 'busca_falhou'), 'itens', '[]'::jsonb);
+  END IF;
+  v_prox := ml.proxima_valida(p_busca->'proxima', v_start);
+  IF v_start = 0 THEN
+    INSERT INTO ml.buscas_frente (nicho, cidade, termo, itens, buscada_em, proximo_start, ll, paginas, paginada)
+    VALUES (p_nicho, p_cidade, p_termo, v_itens, now(), (v_prox->>'start')::integer, v_prox->>'ll', 1, true)
+    ON CONFLICT (nicho, cidade, termo) DO UPDATE SET itens = EXCLUDED.itens, buscada_em = now(),
+      proximo_start = EXCLUDED.proximo_start, ll = EXCLUDED.ll, paginas = 1, paginada = true;
+    RETURN jsonb_build_object('ok', true, 'guardados', jsonb_array_length(v_itens), 'itens', v_itens,
+      'proxima', v_prox IS NOT NULL);
+  END IF;
+  SELECT * INTO b FROM ml.buscas_frente WHERE nicho = p_nicho AND cidade = p_cidade AND termo = p_termo FOR UPDATE;
+  IF NOT FOUND OR b.proximo_start IS DISTINCT FROM v_start THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'pagina_fora_de_ordem', 'itens', '[]'::jsonb);
+  END IF;
+  -- Só os lugares que a busca ainda não tinha (a mesma empresa pode aparecer em duas páginas).
+  SELECT COALESCE(jsonb_agg(e), '[]'::jsonb) INTO v_novos
+  FROM jsonb_array_elements(v_itens) e
+  WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements(b.itens) x
+                    WHERE x->>'place_id' = e->>'place_id' AND btrim(COALESCE(e->>'place_id', '')) <> '');
+  UPDATE ml.buscas_frente SET itens = b.itens || v_novos, proximo_start = (v_prox->>'start')::integer,
+         ll = CASE WHEN v_prox IS NOT NULL THEN v_prox->>'ll' ELSE b.ll END, paginas = LEAST(b.paginas + 1, 6)
+  WHERE nicho = p_nicho AND cidade = p_cidade AND termo = p_termo;
+  RETURN jsonb_build_object('ok', true, 'guardados', jsonb_array_length(v_novos), 'itens', v_novos,
+    'proxima', v_prox IS NOT NULL);
+END
+$fn$;
+COMMENT ON FUNCTION ml.guardar_pagina_frente(text, text, text, integer, jsonb) IS 'Workflow 70: grava a página da busca da frente (a primeira substitui e o prazo de 7 dias recomeça; a seguinte junta os lugares novos) e o custo de cada chamada à SerpAPI no diário, na verba da cerca (DEC-240, DEC-325). Desde a DEC-461, a linha do diário leva a frente (negócio-nicho), e o custo conta na parte do negócio.';
+REVOKE ALL ON FUNCTION ml.guardar_pagina_frente(text, text, text, integer, jsonb) FROM PUBLIC;
+
+-- O custo do Batch com a frente (o diário só aceita acréscimo, trava 65: a frente entra na mesma linha).
+CREATE OR REPLACE FUNCTION ml.registrar_ia_lote(p_papel text, p_modelo text, p_entrada bigint, p_saida bigint, p_cache bigint,
+                                                p_cache_escrita bigint, p_resultado text,
+                                                p_frente text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_preco jsonb; v_custo numeric; v_cambio numeric; r jsonb;
+BEGIN
+  r := ml.somar_uso(p_modelo, ceil(COALESCE(p_entrada, 0) / 2.0)::bigint, ceil(COALESCE(p_saida, 0) / 2.0)::bigint,
+                    ceil(COALESCE(p_cache, 0) / 2.0)::bigint, ceil(COALESCE(p_cache_escrita, 0) / 2.0)::bigint);
+  v_preco := (SELECT precos -> p_modelo FROM ml.ia_config WHERE id);
+  v_custo := ml.custo_da_resposta(v_preco, p_entrada, p_saida, p_cache, p_cache_escrita) / 2;
+  v_custo := COALESCE(v_custo, 0);   -- o modelo sem preço não trava o lote; o gatilho da tabela de modelos já exige o preço
+  v_cambio := (SELECT cambio FROM ml.verba WHERE id);
+  INSERT INTO ml.diario (papel, manual_versao, operacao, de_quem, para_quem, frente, resultado, empresa, modelo,
+                         tokens_entrada, tokens_saida, tokens_cache, tokens_cache_escrita, custo_usd, custo_reais, cache_acertou)
+  VALUES (p_papel, (SELECT commit_origem FROM ml.manuais WHERE papel = 'papel_' || p_papel), 'batch', p_papel, 'anthropic',
+          CASE WHEN p_frente ~ '^[a-z0-9_-]{1,80}$' THEN p_frente END,
+          CASE WHEN p_resultado ~ '^[a-z_]{1,40}$' THEN p_resultado ELSE 'ok' END, 'anthropic', p_modelo,
+          COALESCE(p_entrada, 0), COALESCE(p_saida, 0), COALESCE(p_cache, 0), COALESCE(p_cache_escrita, 0), v_custo, v_custo * v_cambio,
+          COALESCE(p_cache, 0) > 0);
+  RETURN r || jsonb_build_object('custo_reais', round(v_custo * v_cambio, 4));
+END
+$fn$;
+COMMENT ON FUNCTION ml.registrar_ia_lote(text, text, bigint, bigint, bigint, bigint, text, text) IS 'O custo de uma resposta do Batch, pela metade do preço, com a escrita no cache à parte e a 1,25x a entrada, no diário (operação batch) e no ciclo dos créditos (DEC-205, DEC-240, DEC-330, travas 62 e 65). Com a frente (negócio-nicho), desde a DEC-461.';
+REVOKE ALL ON FUNCTION ml.registrar_ia_lote(text, text, bigint, bigint, bigint, bigint, text, text) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.fechar_lote_pesquisa(p_lote bigint, p_resultados jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE lt ml.pesquisa_lotes; x jsonb; v_lead bigint; v_fichas integer := 0; v_falhas integer := 0; v_vistos bigint[] := '{}';
+        num CONSTANT text := '^[0-9]{1,12}$';
+BEGIN
+  SELECT * INTO lt FROM ml.pesquisa_lotes WHERE id = p_lote FOR UPDATE;
+  IF NOT FOUND OR lt.estado <> 'enviado' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'lote_fechado'); END IF;
+  FOR x IN SELECT y FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_resultados) = 'array' THEN p_resultados ELSE '[]'::jsonb END) y LOOP
+    v_lead := CASE WHEN x->>'lead_id' ~ '^[0-9]{1,18}$' THEN (x->>'lead_id')::bigint END;
+    -- Só os leads do lote, cada um uma vez (uma resposta repetida não cobra duas vezes).
+    IF v_lead IS NULL OR NOT (v_lead = ANY (lt.leads)) OR v_lead = ANY (v_vistos) THEN CONTINUE; END IF;
+    v_vistos := v_vistos || v_lead;
+    IF (x->>'entrada') ~ num THEN
+      PERFORM ml.registrar_ia_lote('pesquisadora', lt.modelo, (x->>'entrada')::bigint,
+                                   CASE WHEN (x->>'saida') ~ num THEN (x->>'saida')::bigint ELSE 0 END,
+                                   CASE WHEN (x->>'cache') ~ num THEN (x->>'cache')::bigint ELSE 0 END,
+                                   CASE WHEN (x->>'escrita') ~ num THEN (x->>'escrita')::bigint ELSE 0 END,
+                                   CASE WHEN (x->>'ok') = 'true' THEN 'ok' ELSE 'falhou' END,
+                                   -- A frente do lead, para contar na parte do negócio (DEC-461).
+                                   (SELECT ml.chave_da_frente(l.negocio, l.nicho) FROM ml.leads l WHERE l.id = v_lead));
+    END IF;
+    IF (x->>'ok') = 'true' AND EXISTS (SELECT 1 FROM ml.leads WHERE id = v_lead AND estado = 'pesquisando') THEN
+      PERFORM ml.gravar_ficha_lead(v_lead, x->'fatos', lt.modelo);
+      v_fichas := v_fichas + 1;
+    END IF;
+  END LOOP;
+  UPDATE ml.leads SET estado = 'falhou', mudou_em = now() WHERE id = ANY (lt.leads) AND estado = 'pesquisando';
+  GET DIAGNOSTICS v_falhas = ROW_COUNT;
+  UPDATE ml.pesquisa_lotes SET estado = 'fechado', fechado_em = now() WHERE id = p_lote;
+  RETURN jsonb_build_object('ok', true, 'fichas', v_fichas, 'falhas', v_falhas);
+END
+$fn$;
+COMMENT ON FUNCTION ml.fechar_lote_pesquisa(bigint, jsonb) IS 'Workflow 71: grava as fichas e o custo do que voltou do Batch (com a escrita no cache à parte, DEC-330) e fecha o lote; o lead sem resposta boa vira falhou (DEC-240). Desde a DEC-461, cada linha do diário leva a frente do lead (negócio-nicho).';
+REVOKE ALL ON FUNCTION ml.fechar_lote_pesquisa(bigint, jsonb) FROM PUBLIC;
+
+-- ---------- 2b. A frente da AVX só trabalha com o avx.prospeccao ligado (trava 138) ----------
+-- A ml.frente_trabalha do sql/071 com o touch point: ela segura o gatilho missoes_da_cerca, a ml.ajustar_missoes_da_empresa
+-- e a ml.reservar_envio. Desligado, nada novo da missão da AVX sai, em qualquer estado.
+CREATE OR REPLACE FUNCTION ml.frente_trabalha(p_frente bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE((SELECT c.estado = 'ligada' FROM ml.cerca c WHERE c.id), false)
+     AND COALESCE((SELECT f.estado = 'ativa' FROM ml.frentes f WHERE f.id = p_frente), false)
+     AND NOT COALESCE((SELECT g.parado FROM ml.estado_geral g WHERE g.id), false)
+     AND (COALESCE((SELECT f.negocio FROM ml.frentes f WHERE f.id = p_frente), '') <> 'avx'
+          OR ml.touch_point_ligado('avx.prospeccao'));
+$fn$;
+COMMENT ON FUNCTION ml.frente_trabalha(bigint) IS 'A frente pode trabalhar agora: a cerca ligada, a frente ativa, sem o "parar tudo" (DEC-210, trava 60) e, na frente da AVX, com o avx.prospeccao ligado (DEC-461, trava 138).';
+REVOKE ALL ON FUNCTION ml.frente_trabalha(bigint) FROM PUBLIC;
+
+-- Ligar ou desligar o avx.prospeccao (ou o avx.tudo) ajusta na hora as missões da empresa: pausa as da AVX ao desligar
+-- e retoma as que a cerca pausou ao ligar.
+CREATE OR REPLACE FUNCTION ml.touch_point_ajusta_empresa()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  IF NEW.nome IN ('avx.prospeccao', 'avx.tudo') AND NEW.ligado IS DISTINCT FROM OLD.ligado THEN
+    PERFORM ml.ajustar_missoes_da_empresa();
+  END IF;
+  RETURN NULL;
+END
+$fn$;
+COMMENT ON FUNCTION ml.touch_point_ajusta_empresa() IS 'Gatilho: o avx.prospeccao ou o avx.tudo mudou, e as missões da empresa se ajustam na hora (DEC-461, trava 138).';
+REVOKE ALL ON FUNCTION ml.touch_point_ajusta_empresa() FROM PUBLIC;
+DROP TRIGGER IF EXISTS touch_point_ajusta_empresa ON ml.touch_points;
+CREATE TRIGGER touch_point_ajusta_empresa AFTER UPDATE OF ligado ON ml.touch_points
+  FOR EACH ROW EXECUTE FUNCTION ml.touch_point_ajusta_empresa();
 
 -- ---------- 3. O negócio do nicho (trava 138) ----------
 -- O da lista dos nichos; sem ele, o do roteiro aprovado de mesma chave (da RXSync ou da AVX), o do negócio que o Jean

@@ -657,7 +657,8 @@
             "imagem_tipo": "",
             "imagens": "",
             "contato_id": "",
-            "papel": "pesquisadora"
+            "papel": "pesquisadora",
+            "frente": "={{ $('Preparar a frente').first().json.negocio + '-' + $('Preparar a frente').first().json.nicho }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -745,6 +746,15 @@
             {
               "id": "papel",
               "displayName": "papel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "frente",
+              "displayName": "frente",
               "required": false,
               "defaultMatch": false,
               "display": true,

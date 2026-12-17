@@ -61,7 +61,7 @@ pelo "criar missão"); teste `testes/banco/221_indicacao_pelo_jean.sql`.
 17/12/2026. A parte 1 da construção de [`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md) (seção 13), aprovada na
 DEC-460. Muda a DEC-331 só na cerca (o site continua como está); muda as travas 60, 108 e 126 e cria as travas 138 e
 139. Nada liga com o Merge: o `avx.prospeccao` nasce construído e desligado (trava 87), e até o Jean ligar tudo segue
-como hoje. O `sql/222`, o 74, o 78 e o 30.
+como hoje. O `sql/222`, o 74, o 78, o 30, o 70 e o 06.
 
 - **O touch point:** o `avx.prospeccao` volta construído e desligado, sem o comando próprio ("bora trabalhar"): o Jean
   liga e desliga pelo 81, com o pedido e o "pode" (as 2 mensagens da seção 12 do fluxo). O ligado nunca muda pelo SQL.
@@ -70,13 +70,17 @@ como hoje. O `sql/222`, o 74, o 78 e o 30.
   roteiro aprovado da RXSync ou da AVX (a `ml.negocio_do_nicho`), e o nicho novo entra na lista com o negócio do roteiro
   dele; o negócio errado continua recusado (`negocio_do_nicho`). A frente da AVX só vem das cidades que o Jean dá: a
   `ml.gravar_plano` recusa a frente nova e a sondagem da AVX (`avx_so_pelo_jean`). A `ml.frentes_do_dia` pula a frente
-  da AVX com o touch point desligado.
+  da AVX com o touch point desligado, e a `ml.frente_trabalha` também: desligado, a missão da AVX pausa na hora (o
+  gatilho do touch point chama a `ml.ajustar_missoes_da_empresa`) e a `ml.reservar_envio` não manda nada novo dela;
+  ligado de novo, ela volta.
 - **A verba (trava 139):** a `ml.cerca.parte_avx` (30 ao nascer, de 0 a 100) é a parte da AVX na verba do mês e no teto
-  do dia da cerca; a RXSync fica com o resto quando a cerca tem a AVX e com tudo quando não tem, para nada mudar na
-  cerca só da RXSync de hoje. Só o Jean muda a parte, no "bora trabalhar" ou no "mudar verba e meta" (o campo
-  `parte_avx`; fora de 0 a 100, `parte_invalida`). O gasto de cada parte é o das missões das frentes do negócio, pelo
-  diário (a `ml.gasto_do_negocio`); o gasto sem frente (a Diretora, a pesquisa das frentes, o Projeto) conta só no teto
-  total, como hoje. Acabada a parte de um negócio (no dia ou no mês, a `ml.verba_do_negocio`), as frentes dele param o
+  do dia da cerca; a RXSync fica com o resto quando a cerca tem a AVX e o `avx.prospeccao` está ligado, e com tudo
+  quando não, para nada ficar parado. A parte da AVX é arredondada e a da RXSync é o resto: a soma nunca passa do total. Só o Jean muda a parte, no "bora trabalhar" ou no "mudar verba e meta" (o campo
+  `parte_avx`; fora de 0 a 100, `parte_invalida`). O gasto de cada parte é o do diário das frentes do negócio (a
+  `ml.gasto_do_negocio`): a pesquisa, com a frente (negócio-nicho) gravada na linha do diário (a busca do Google Maps
+  pela `ml.guardar_pagina_frente`, as fichas do Batch pela `ml.registrar_ia_lote` com a frente e as fichas pelo 06, que
+  recebe a frente do 70), e os passos das missões das frentes, menos os do contato que respondeu. As respostas, a
+  Diretora e o Projeto contam só no teto total, como o fluxo diz. Acabada a parte de um negócio (no dia ou no mês, a `ml.verba_do_negocio`), as frentes dele param o
   trabalho novo (a pesquisa e o lote) e as do outro seguem; as respostas seguem. A Diretora nunca passa da parte de um
   negócio na verba da semana (`verba_fora_da_parte`).
 - **Os avisos:** o 78 manda pelo 30 o `parte_da_verba`, uma vez por dia por negócio (a `ml.parte_da_verba_acabou` e a
