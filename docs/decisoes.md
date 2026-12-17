@@ -4,8 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-458**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-459**. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-458 — O chat do site da AVX e o mordomo: o banco, desligado
+
+17/12/2026. `sql/218`; travas 136 e 137; teste `testes/banco/218_chat_site_avx.sql`. O passo 1 da seção 8 de
+[`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md) (DEC-456), só a parte do banco; o workflow 98 vem no PR seguinte.
+
+- **Os touch points** `avx.chat_site` e `avx.mordomo_demo` nascem desligados e não construídos (trava 87); o mordomo
+  precisa dos dois.
+- **As tabelas:** a conversa (`ml.chat_site_conversas`, com o id sorteado pelo banco, as contagens, a vez e só os HMAC
+  do endereço e do contato), as mensagens (`ml.chat_site_mensagens`, a da pessoa já sem o contato) e a conta do dia
+  (`ml.chat_site_dia`, só números).
+- **As funções que o 98 chama:** a `ml.chat_site_mensagem` (o touch point, os campos, os limites com trava, abre ou
+  reserva a vez, tira o contato e grava), a `ml.chat_site_historico` (os últimos 10 turnos), a
+  `ml.chat_site_conferir_acoes` (a lista fechada), a `ml.chat_site_resposta` (grava a fala, confere as ações de novo,
+  soma o gasto e solta a vez), a `ml.chat_site_falhou` (devolve a mensagem, a chamada conta) e a `ml.chat_site_contato`
+  (o `formulario.enviado` da AVX, pela mesma porta da ficha); o 02 chama a `ml.chat_site_limpar`, e o resumo do dia, a
+  `ml.chat_site_do_dia`.
+- **Os limites** são os da DEC-456 e do mini teste da RXSync. Dois detalhes que o fluxo não dizia: a mensagem que chega
+  enquanto a anterior espera a IA recebe o código `ocupada` (a vez some sozinha em 2 minutos, se o 98 cair no meio), e
+  o contato sai do texto por regra fixa (todo e-mail e toda sequência de 10 dígitos ou mais, também o número longo que
+  não é telefone); só o telefone que vira número na forma única, ou o e-mail, vai à parte.
+- **O dinheiro:** a parte do chat é a metade do teto do dia que estiver na `ml.verba` (R$ 20 dos R$ 40 hoje), somada
+  pelo 98 a cada chamada (o custo que o 06 devolve), com o aviso técnico uma vez por dia; o teto de sempre continua
+  pela `ml.verba_conta` (trava 62).
+- **O contato com conversa:** a conversa fica no prazo de sempre (6 meses, DEC-025), ligada ao evento; levá-la à conversa
+  da pessoa na marca AVX é do PR do workflow.
 
 ## DEC-457 — A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada
 

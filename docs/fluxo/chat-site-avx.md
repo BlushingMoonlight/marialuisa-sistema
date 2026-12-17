@@ -3,8 +3,9 @@
 O que é: a missão nova da Maria no papel 3 (contratada pela AVX): conversar com quem visita o site da AVX,
 em qualquer página e dentro do simulador, e fazer o mordomo da demonstração do app. Só o fluxo, sem visual: o que
 entra e sai, o que lê e grava, os limites, os avisos e as travas. Para quem for construir. **Estado em 17/12/2026: aprovado pelo Jean, com as
-respostas às seis questões dele como as sugestões (DEC-456).** A construção vem nos PRs seguintes, na ordem da seção 8, e
-cada parte nasce desligada, pelo touch point dela (trava 87). A pesquisa técnica que sustenta as escolhas fica fora
+respostas às seis questões dele como as sugestões (DEC-456).** A construção segue a ordem da seção 8, e
+cada parte nasce desligada, pelo touch point dela (trava 87): o banco saiu (`sql/218`, DEC-458, travas 136 e 137); o
+workflow 98 vem no PR seguinte. A pesquisa técnica que sustenta as escolhas fica fora
 do repositório (relatórios de 17/12/2026 sobre o chat, a "casa viva" e o Home Assistant); as fontes estão no PR.
 
 ## 1. O que o Jean decidiu (17/12/2026)
@@ -141,22 +142,23 @@ cerca de 400 tokens; ao Claude vão só os últimos 10 turnos.
 | O 98 falhou | a falha de sempre, só o tipo | o 01 e o registro técnico |
 | O resumo do dia | uma linha: as conversas no site e quantas deixaram o contato | o resumo de sempre (DEC-262) |
 
-## 7. As travas (o número sai na construção)
+## 7. As travas (136 e 137, DEC-458)
 
-- **O chat do site:** o webhook confere a origem, o tamanho e os campos conhecidos; os limites da seção 5 numa função
+- **O chat do site (trava 136):** o webhook confere a origem, o tamanho e os campos conhecidos; os limites da seção 5 numa função
   com trava no banco; o id da conversa sorteado pelo banco; o histórico só no banco (o site nunca manda o histórico);
   a execução não guarda conteúdo; o contato só por regra fixa, nunca pelo que a IA escreveu, e tirado do texto (fica
   "[contato recebido]") antes de gravar a mensagem e antes do histórico que vai à IA (trava 81); o contato entra só como o
   pedido do titular (trava 95); a conversa sem contato apagada em 24 horas; sem o `avx.chat_site`, nada grava nem
   chama a IA.
-- **O mordomo da demonstração:** só as ações da lista fechada, conferidas no 98 contra a lista e as faixas; a fala
+- **O mordomo da demonstração (trava 137):** só as ações da lista fechada, conferidas no 98 contra a lista e as faixas; a fala
   dele passa pela mesma conferência de saída da Maria (preço, link, outra marca, o Jean, nome e data); nenhuma
   chamada a casa, aparelho ou servidor real; o mordomo não pede contato nem dado pessoal; sem o `avx.mordomo_demo`,
   nada chama a IA.
 
 ## 8. A ordem de construir
 
-1. Aqui: o SQL (a conversa, os limites com trava, a limpeza de 24 horas, os dois touch points) e o 98, desligados.
+1. Aqui: o SQL (a conversa, os limites com trava, a limpeza de 24 horas, os dois touch points; saiu no `sql/218`,
+   DEC-458) e o 98, desligados.
 2. No `avxautomacao`: o chat e a demonstração, pelo método do site (fluxo, prancheta, código), o endereço do 98 na CSP,
    a linha do chat e da IA na Política no mesmo PR (o `CLAUDE.md` de lá pede). A ordem do Merge: o
    `avxautomacao#85` (a DEC-239 de lá, que muda a DEC-221 e deixa a demonstração voltar) entra antes do PR deste
