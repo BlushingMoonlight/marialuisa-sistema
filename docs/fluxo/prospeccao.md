@@ -268,6 +268,35 @@ flowchart TD
 
   Uma indicação por contato que indicou (a que veio sem número ganha nova chance quando o número vem). A trava da mesma empresa e a do número que só apareceu numa conversa não valem aqui,
   porque quem decide é o Jean, pelo lote; o resto das travas vale igual.
+
+  **Pela ordem do Jean** (DEC-465): quando a indicação ficou na conversa e o caminho acima não rodou (a conversa é de
+  antes da DEC-196, ou a IA não marcou), o Jean manda, pelo WhatsApp dele ou pelo Projeto, uma mensagem só:
+  "Indicação na prospecção: a (empresa) passou a (nome), (papel), (número com DDD)". Ela escreve a primeira mensagem
+  pelo roteiro (a mesma da indicação automática, que cita quem indicou), mostra o texto e o número e espera o "pode"; com
+  ele, roda o "criar missão" com o tipo `indicacao`, e o servidor faz o mesmo caminho de cima. Depois, o Jean aprova o
+  lote, como sempre. São duas mensagens dele, mais o "aprova o lote".
+
+  ```mermaid
+  flowchart TD
+    J["O Jean: indicação na prospecção, a empresa, o nome, o papel e o número"] --> T["Ela escreve a primeira mensagem pelo roteiro e mostra o texto e o número"]
+    T --> P{"O Jean diz pode?"}
+    P -->|"não"| NADA["Nada acontece"]
+    P -->|"pode"| MI{"A missão é uma prospecção em andamento?"}
+    MI -->|"não"| REC["Ela conta ao Jean por que não deu"]
+    MI -->|"sim"| CO{"A empresa escreveu esse número numa conversa da missão, em qualquer data?"}
+    CO -->|"não"| REC
+    CO -->|"sim"| UMA{"Esse contato já indicou alguém?"}
+    UMA -->|"sim"| REC
+    UMA -->|"não"| MESMO["O mesmo caminho de cima: pode receber, o CRM, a mesma missão e o lote que espera o ok"]
+    MESMO -->|"não pode receber"| REC
+    MESMO --> AV["Aviso ao Jean: o lote para aprovar"]
+    AV --> J2{"O Jean aprova o lote?"}
+    J2 -->|"aprova"| SAI["Sai na janela e no ritmo da missão; quem responder segue a prospecção, com o roteiro"]
+    J2 -->|"recusa"| FORA["A pessoa sai da missão; nada sai"]
+  ```
+
+  A origem do contato fica "indicada por (quem indicou) na conversa da missão, informada pelo Jean". O número que o
+  Jean soube por outro meio (não está na conversa da empresa) não entra por aqui: continua o recado avulso (DEC-125).
 - **Preço, prazo, contrato:** só o que estiver nos fatos do negócio; o resto, o Jean responde. Fechar é sempre do Jean
   (DEC-002). Quem quer fechar recebe a resposta fixa "Que bom! Vou passar para o responsável, que fala com você.", e o
   Jean é avisado.

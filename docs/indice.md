@@ -5,12 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (434)
+## Decisões (435)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-466 | O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás | — |
-| DEC-460 | Fluxo aprovado: a empresa de agentes prospecta também para a AVX | sql/221; sql/223; trava 87; trava 138, 141 |
+| DEC-465 | A indicação de quem decide, pela ordem do Jean | sql/221; trava 55 |
+| DEC-460 | Fluxo aprovado: a empresa de agentes prospecta também para a AVX | sql/222; sql/224; trava 87; trava 138, 141 |
 | DEC-459 | O chat do site da AVX e o mordomo: o workflow 98, desligado | sql/219; trava 136, 137 |
 | DEC-458 | O chat do site da AVX e o mordomo: o banco, desligado | sql/218; trava 136, 137; workflow 98 |
 | DEC-457 | A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada | sql/217; trava 127 |
@@ -502,7 +503,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 52 | O retorno só sai no acompanhamento aberto, na vez dele, dentro da janela da missão de origem, do horário e do ritmo, até 10 por dia; nunca com o "parar tudo" (…) | n8n, banco |
 | 53 | O que o Jean conta só anota: o comando 60 nunca manda mensagem nem cria pessoa; com nenhuma, várias ou uma só por um pedaço do nome, não grava e pergunta qual (…) | banco, n8n |
 | 54 | Ela pergunta ao Jean só o que trava um passo do CRM, uma vez por dia útil, até 3 por dia e cada pergunta uma vez só; sem aviso todo dia e sem resumo às (…) | banco, n8n |
-| 55 | A pessoa indicada pela empresa como quem decide só recebe com o ok do Jean ao lote, e só pelo número que a empresa escreveu na conversa | banco, n8n |
+| 55 | A pessoa indicada pela empresa como quem decide só recebe com o ok do Jean ao lote, e só pelo número que a empresa escreveu na conversa; pela ordem do Jean, o (…) | banco, n8n |
 | 56 | A agenda do Jean: só o 09 lê o endereço secreto e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda, a faixa nem as exceções, que só o comando 55 (…) | n8n, banco, Git |
 | 57 | A biblioteca: só o número do Jean guarda material, pela legenda, e tira só com o pode; até 30, PDF e imagem até 10 MB, vídeo até 16 MB, conferidos pelo (…) | banco, n8n |
 | 58 | Só a Maria fala com fora: a Diretora, a Supervisora, a Pesquisadora, a Revisora e a Analista não têm a Evolution nem a fila entre as ferramentas; só entregam (…) | n8n, Git |
