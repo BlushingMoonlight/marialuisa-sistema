@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-176**.
+Próximo número livre: **Q-182**.
 
 ## Em aberto
 
@@ -205,6 +205,12 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-173 → DEC-453 (a chave vai à Central da RXSync pela API, num par de PRs, depois de ligar)
 - Q-174 → DEC-453 (uma linha na Política da RXSync e na da AVX, antes de ligar)
 - Q-175 → DEC-453 (não há texto fixo: ela pergunta do jeito dela; as frases são só exemplo de tom no manual)
+- Q-176 → DEC-456 (20 mensagens por conversa no chat do site da AVX, a Maria e o mordomo somados; o resto igual ao mini teste)
+- Q-177 → DEC-456 (a demonstração e o mordomo voltam ao site só como demonstração, pela DEC-239 do `avxautomacao`)
+- Q-178 → DEC-456 (uma parte curta do chat do site no `manuais/negocio_avx.md`, a partir do jeito que já existe; o Jean aprova o texto no PR)
+- Q-179 → DEC-456 (com o contato, a conversa do site entra na conversa da pessoa na AVX; sem contato, apagada em 24 horas)
+- Q-180 → DEC-456 (a lista fechada do mordomo: luz, cortina, clima, musica e cena, nos cômodos da demonstração)
+- Q-181 → DEC-456 (o chat do site para na metade do teto do dia, R$ 20, com o aviso técnico uma vez por dia)
 
 ## Fontes
 
