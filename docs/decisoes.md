@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-467**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/221` a `sql/223` e as travas 138 a 141; o número de decisão 465 é do #281. O 466 é do conserto do 21 (a resposta que falhava). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-467**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
 
 ## DEC-466 — O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás
@@ -26,13 +26,43 @@ os valores escritos no texto, como o n8n faz.
   depois; o 05 responde em até uma hora, até 3 tentativas, com a janela, a cota, o teto de verba e as conferências de
   sempre. Fora das missões da empresa, o 93 avisa o Jean de cada uma (DEC-419), como sempre.
 
+## DEC-465 — A indicação de quem decide, pela ordem do Jean
+
+17/12/2026. Pedido do Jean. **Completa a DEC-196.** No `sql/221`, na trava 55 e no `manuais/projeto.md` (o recado
+pelo "criar missão"); teste `testes/banco/221_indicacao_pelo_jean.sql`.
+
+- **O problema:** numa prospecção da RXSync, a recepção de uma clínica passou o número de quem cuida das propostas, numa
+  conversa de antes da DEC-196. O caminho automático não rodou, e o único caminho que sobrava era o recado avulso, que
+  entra na secretária, sem o roteiro de venda.
+- **O comando:** o "criar missão" (o 10), pelo WhatsApp do Jean (o 17, com o "pode") ou pelo Projeto, com o `tipo_lote`
+  `indicacao`, a missão de prospecção em `origem`, um contato só (o `nome`, o `numero` e o papel em `origem_detalhe`) e a
+  primeira mensagem, que ela escreve pelo roteiro (`manuais/prospeccao.md`, "Se indicarem quem decide") e mostra ao
+  Jean antes. Sem comando novo e sem workflow mudado: o 10 já embaralha o número com a chave do servidor.
+- **A mesma regra, sem duplicar:** a `ml.indicacao_do_jean` acha quem indicou (o contato da missão em cuja conversa a
+  empresa escreveu esse número, em qualquer data) e chama a `ml.registrar_indicacao` da DEC-196, com o `p_do_jean`: as
+  mesmas travas de "pode receber", o CRM e a linha do tempo, a pessoa na mesma missão e a primeira mensagem num lote que
+  espera o ok do Jean (o aviso de sempre, "lote para aprovar"; ele aprova pelo comando 11). A origem do contato diz
+  "indicada por ... na conversa da missão ..., informada pelo Jean".
+- **O DDD também confere:** quando a empresa escreveu o número com o DDD, o número que o Jean manda tem de ser o mesmo,
+  inteiro; sem o DDD na conversa, bastam os últimos dígitos. O resultado e o detalhe mostram o número inteiro que vai
+  receber (`ml.numero_por_extenso`), para o Jean conferir antes do "aprova o lote".
+- **As recusas voltam com o motivo** (pela conversa, o 21 continua em silêncio): `numero_fora_da_conversa` (a empresa
+  não escreveu esse número em nenhuma conversa da missão, ou escreveu com outro DDD), `sem_nome`, `contato_fora_da_prospeccao` (a missão não é uma prospecção
+  em andamento), `ja_indicou` (esse contato já indicou alguém), `um_contato_so`, `numero_invalido`, `mesmo_numero`, e as
+  da DEC-196 (`bloqueado`, `nao_responder`, `ja_em_missao_ativa`, `sem_interesse_recente`, `no_crm_recente`,
+  `sem_mensagem`).
+- **Por que o número tem de estar na conversa da empresa:** a indicação é da empresa (trava 55); o Jean só a traz. Assim
+  um texto de terceiro não vira contato novo por esse caminho, e o número que o Jean soube por outro meio continua pelo
+  recado avulso (DEC-125). Nesta exceção, o Projeto aceita o número que apareceu numa conversa (a recusa
+  `numero_de_conversa` da DEC-169 é do recado avulso), porque tem de ser justamente o da conversa da empresa.
+
 ## DEC-460 — Fluxo aprovado: a empresa de agentes prospecta também para a AVX
 
 17/12/2026. Pedido do Jean, pelo orquestrador: a empresa de agentes passa a prospectar também para a AVX, completa e
 natural como a da RXSync. O Jean aprovou o fluxo de [`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md) e aceitou de
 antemão as sugestões da Q-182 a Q-189. Só o fluxo: nada muda no que roda hoje. A construção, que vai mudar a DEC-331 e
 a DEC-336 só na prospecção (o site continua como está), vem em 4 partes paralelas (seção 13 do fluxo), cada uma
-desligada até o Jean ligar o `avx.prospeccao` (trava 87), com o `sql/221` a `sql/223`, os números de decisão 461 a
+desligada até o Jean ligar o `avx.prospeccao` (trava 87), com o `sql/222` a `sql/224`, os números de decisão 461 a
 464 e as travas 138 a 141 reservados.
 
 - **Q-182, o público:** só empresas: escritórios de arquitetura e de design de interiores, construtoras e

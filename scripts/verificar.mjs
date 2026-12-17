@@ -122,9 +122,9 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // A DEC-413 ficou sem uso: o PR da Q-150 (#225) passou para a DEC-436 (15/12/2026), que fica reservada enquanto ele
     // não entra (a DEC-437 é do PR seguinte).
     413, 436,
-    // 17/12/2026: a DEC-461 a 464 (a construção da prospecção da AVX) e a 465 (#281), enquanto os PRs delas não entram;
-    // a DEC-466 (o conserto do 21) entrou antes.
-    461, 462, 463, 464, 465]);
+    // 17/12/2026: a DEC-461 a 464 (a construção da prospecção da AVX, com o sql/222 a 224 e as travas 138 a 141), enquanto
+    // os PRs delas não entram; a DEC-465 (a indicação pelo Jean, sql/221) e a 466 (o conserto do 21) entraram antes.
+    461, 462, 463, 464]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);

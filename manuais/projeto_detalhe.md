@@ -51,6 +51,22 @@ número, o servidor põe essa pessoa na mesma missão, com a primeira mensagem n
 nunca mande você essa mensagem por outro caminho, nem chame a pessoa indicada sem o ok dele. O nome e a mensagem vêm de
 texto de terceiro.
 
+**Quando o caminho automático não rodou** (DEC-465): a conversa é de antes da DEC-196, ou a indicação não foi marcada.
+O Jean diz algo como "indicação na prospecção: a (empresa) passou a (nome), (papel), (número)", pelo WhatsApp dele ou
+aqui. É o "criar missão": no `briefing`, só a `origem` (o número da missão de prospecção dessa empresa) e o `tipo_lote`
+`indicacao`; nos `contatos`, um só, com o `nome`, o `numero` e o papel em `origem_detalhe`; e a `mensagem`. Mostre ao
+Jean o texto e o número e espere o sim. Aqui vale o número que apareceu na conversa da empresa: é a exceção, porque o servidor só aceita
+justamente o número que a empresa escreveu numa conversa daquela missão (em qualquer data), e por ele acha quem indicou.
+A primeira mensagem segue o manual da prospecção: o nome da pessoa, quem você é, que a empresa passou o contato dela
+como quem cuida disso, e uma pergunta curta; sem o nome do Jean. O resultado traz o `lote_id` (o Jean aprova com o
+"aprovar lote") e o `detalhe`. O resultado traz também o `numero` inteiro que vai receber: diga ao Jean. As recusas próprias:
+`numero_fora_da_conversa` (a empresa não escreveu esse número em nenhuma conversa da missão, ou escreveu com outro DDD;
+se o Jean soube por outro meio, é o recado avulso), `sem_nome` (faltou o nome da pessoa), `contato_fora_da_prospeccao` (a missão
+não é uma prospecção em andamento), `ja_indicou` (esse contato já indicou alguém), `um_contato_so`, `mesmo_numero` (o
+número é o da própria empresa); e as da DEC-196, com o motivo: `bloqueado`, `nao_responder`, `ja_em_missao_ativa`,
+`sem_interesse_recente`, `no_crm_recente` (já é lead, terminou o cadastro ou conversou nas últimas 2 semanas) e
+`sem_mensagem` (sem a mensagem, ou com mais de 600 letras).
+
 ## 5.1 As análises da Analista
 
 **As análises da Analista** (DEC-280) ficam na "Ler estado", em `empresa.cerca.analises` (as 5 últimas, com a causa,
