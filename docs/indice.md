@@ -9,7 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-460 | Fluxo aprovado: a empresa de agentes prospecta também para a AVX | sql/220; sql/222; trava 87; trava 138, 141 |
+| DEC-460 | Fluxo aprovado: a empresa de agentes prospecta também para a AVX | sql/221; sql/223; trava 87; trava 138, 141 |
 | DEC-459 | O chat do site da AVX e o mordomo: o workflow 98, desligado | sql/219; trava 136, 137 |
 | DEC-458 | O chat do site da AVX e o mordomo: o banco, desligado | sql/218; trava 136, 137; workflow 98 |
 | DEC-457 | A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada | sql/217; trava 127 |

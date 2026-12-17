@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-461**, mas ele e os seguintes até o 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/220` a `sql/222` e as travas 138 a 141; o número de decisão 465 é do #281. O primeiro sem dono é o 466. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-461**, mas ele e os seguintes até o 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/221` a `sql/223` e as travas 138 a 141; o número de decisão 465 é do #281. O primeiro sem dono é o 466. A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
 
 ## DEC-460 — Fluxo aprovado: a empresa de agentes prospecta também para a AVX
@@ -13,7 +13,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 natural como a da RXSync. O Jean aprovou o fluxo de [`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md) e aceitou de
 antemão as sugestões da Q-182 a Q-189. Só o fluxo: nada muda no que roda hoje. A construção, que vai mudar a DEC-331 e
 a DEC-336 só na prospecção (o site continua como está), vem em 4 partes paralelas (seção 13 do fluxo), cada uma
-desligada até o Jean ligar o `avx.prospeccao` (trava 87), com o `sql/220` a `sql/222`, os números de decisão 461 a
+desligada até o Jean ligar o `avx.prospeccao` (trava 87), com o `sql/221` a `sql/223`, os números de decisão 461 a
 464 e as travas 138 a 141 reservados.
 
 - **Q-182, o público:** só empresas: escritórios de arquitetura e de design de interiores, construtoras e
