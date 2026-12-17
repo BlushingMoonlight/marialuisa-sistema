@@ -4,8 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-473**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-474**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-473 — A resposta que o Jean libera numa escalada sai como ele escreveu
+
+17/12/2026. Pedido do Jean: aprovado por ele em 17/12/2026, às 14h18, com as palavras "O 23 pode ser", sobre o item
+"Ajustar a limpeza de dados nas respostas que você libera, para não esconder o que você quis mandar" (saas-standards#88).
+**Substitui em parte a DEC-457.** No
+`sql/231`, na trava 127 e no [`fluxo/negocios.md`](fluxo/negocios.md); testes
+`testes/banco/231_resposta_do_jean_como_ele_escreveu.sql` e `217_resposta_liberada_inteira.sql`.
+
+- **O problema:** a DEC-457 deixou passar, na resposta do "libera a escalada N, <resposta>", só o e-mail e o telefone já
+  gravados no cadastro do próprio contato. Quem chegou pelo WhatsApp não tem e-mail gravado, e o e-mail que o Jean
+  escreveu saiu de novo como "[e-mail]".
+- **Agora:** a resposta do Jean que vai à fila do contato (a literal, DEC-421) sai **como ele escreveu**, com qualquer
+  e-mail, telefone ou número: é ordem dele, escrita por ele, e ele a vê inteira no "Pode?" antes de sair. Continua numa
+  linha só e sem palavra cortada pelo tamanho (DEC-457).
+- **O que fica como estava:** a orientação que vai à IA (quando a resposta não sai literal) e a resposta "pra todos",
+  que vai ao arquivo do negócio, continuam sem e-mail nem número longo (trava 81); a `ml.frase_limpa` dos outros
+  caminhos, o texto que vem de terceiro e o que a IA escreve continuam limpos; a conferência de saída do 22 continua
+  valendo.
 
 ## DEC-472 — A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar
 
@@ -383,6 +402,8 @@ de [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md) (DEC-456), a parte do n8n,
   resposta ou a falha da mensagem dona da vez grava e solta a vez (a atrasada, depois dos 2 minutos, recebe `sem_vez`).
 
 ## DEC-457 — A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada
+
+Substituída em parte pela DEC-473 (a resposta literal sai como o Jean escreveu, com qualquer e-mail ou telefone).
 
 17/12/2026. Defeito visto pelo Jean, passado pelo orquestrador e aprovado por ele para corrigir. **Completa a DEC-421.**
 `sql/217`; trava 127; teste `testes/banco/217_resposta_liberada_inteira.sql`.

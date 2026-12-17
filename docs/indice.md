@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (443)
+## Decisões (444)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-473 | A resposta que o Jean libera numa escalada sai como ele escreveu | sql/231; trava 127 |
 | DEC-472 | A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar | sql/230; trava 61 |
 | DEC-470 | A resposta retida duas vezes, construída: o Jean dá a informação e a Maria responde do jeito dela | sql/227; trava 142 |
 | DEC-469 | A resposta que a Revisora reteve duas vezes vai ao Jean com as duas tentativas, e ele pode soltá-la (mudou em parte: DEC-470) | trava 64 |
@@ -23,7 +24,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-460 | Fluxo aprovado: a empresa de agentes prospecta também para a AVX | sql/222; sql/224; trava 87; trava 138, 141 |
 | DEC-459 | O chat do site da AVX e o mordomo: o workflow 98, desligado | sql/219; trava 136, 137 |
 | DEC-458 | O chat do site da AVX e o mordomo: o banco, desligado | sql/218; trava 136, 137; workflow 98 |
-| DEC-457 | A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada | sql/217; trava 127 |
+| DEC-457 | A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada (mudou em parte: DEC-473) | sql/217; trava 127 |
 | DEC-456 | Fluxo aprovado: a Maria no site da AVX | trava 87; workflow 98 |
 | DEC-455 | Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado | sql/216; trava 135; workflow 30, 18 |
 | DEC-454 | Como a pessoa chegou: a base no banco e no 21, desligada | sql/215; trava 135; trava 87; workflow 21 |

@@ -530,8 +530,9 @@ Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta p
 final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
 diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
 saiu e vai à fila do contato como ele escreveu, sem a IA nem a conferência das respostas dela (DEC-421, trava 127; antes
-ia à Maria como orientação, que a reescrevia e acrescentava fatos); o e-mail e o telefone gravados no cadastro do
-próprio contato passam inteiros, qualquer outro vira marcador, e o corte do tamanho nunca quebra uma palavra (DEC-457);
+ia à Maria como orientação, que a reescrevia e acrescentava fatos); o e-mail, o telefone e qualquer número que o Jean
+escreveu passam como ele escreveu (DEC-473; a orientação que vai à IA e o "pra todos" continuam sem eles, trava 81), e
+o corte do tamanho nunca quebra uma palavra (DEC-457);
 a `ml.conferir_saida` do 22 vale, como no recado. O "pra
 todos" (com a vírgula depois) fica em `ml.respostas_oficiais`, esperando o PR automático (que, com o "desfaz a última",
 espera o token); número, preço, desconto e exceção ficam recusados. A escalada que pausa (a LGPD, a Supervisora) tira
