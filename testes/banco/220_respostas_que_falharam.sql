@@ -1,4 +1,4 @@
--- Dados inventados. Teste: as mensagens que ficaram sem resposta porque o "Gravar a resposta" do 21 falhava (sql/224,
+-- Dados inventados. Teste: as mensagens que ficaram sem resposta porque o "Gravar a resposta" do 21 falhava (sql/220,
 -- DEC-466) voltam ao 05: só a mais nova de cada contato, sem nada dela depois, de contato ativo e missão em andamento,
 -- dentro das datas; a respondida, a de antes, a de fora das datas e a de quem saiu ficam como estavam.
 BEGIN;

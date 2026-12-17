@@ -1,4 +1,4 @@
--- 224_respostas_que_falharam.sql — As mensagens que ficaram sem resposta porque o "Gravar a resposta" do 21 falhava
+-- 220_respostas_que_falharam.sql — As mensagens que ficaram sem resposta porque o "Gravar a resposta" do 21 falhava
 -- (DEC-466): voltam à IA pelo caminho de sempre, o 05.
 -- Quem usa: este arquivo, uma vez, no Merge (a ml.retomar_respostas_que_falharam); depois, só o Jean, por um SQL novo,
 --   se a mesma coisa acontecer de novo.

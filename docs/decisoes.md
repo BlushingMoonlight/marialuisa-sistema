@@ -21,7 +21,7 @@ os valores escritos no texto, como o n8n faz.
   `testes/n8n/gravar_resposta.mjs` passa a recusar qualquer "$N::" direto na consulta do nó, fora o contato ($2), que
   nunca vem vazio.
 - **As que ficaram para trás:** a mensagem que falhou ficou "recebida", e o 05 só manda de novo ao 21 a que está "sem
-  resposta da IA" (DEC-145). O `sql/224` (a `ml.retomar_respostas_que_falharam`, chamada uma vez no Merge, desde
+  resposta da IA" (DEC-145). O `sql/220` (a `ml.retomar_respostas_que_falharam`, chamada uma vez no Merge, desde
   16/12/2026 às 15:30) marca a mais nova de cada contato ativo, de missão em andamento, sem nenhuma mensagem dela
   depois; o 05 responde em até uma hora, até 3 tentativas, com a janela, a cota, o teto de verba e as conferências de
   sempre. Fora das missões da empresa, o 93 avisa o Jean de cada uma (DEC-419), como sempre.
