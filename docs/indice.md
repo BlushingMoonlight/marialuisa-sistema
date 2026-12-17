@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (430)
+## Decisões (431)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-458 | O chat do site da AVX e o mordomo: o banco, desligado | sql/218; trava 136, 137; workflow 98 |
 | DEC-457 | A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada | sql/217; trava 127 |
 | DEC-456 | Fluxo aprovado: a Maria no site da AVX | trava 87; workflow 98 |
 | DEC-455 | Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado | sql/216; trava 135; workflow 30, 18 |
@@ -440,7 +441,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (135)
+## Travas (137)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -579,3 +580,5 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 133 | A mesma pessoa com outro número só se junta pelo Jean: só o número do Jean junta, recusa ou desfaz; nada da conversa antiga, da relação, das notas nem a (…) | banco |
 | 134 | O nome que é rótulo nunca vira nome: o texto fixo do banco para quem não deu nome, o primeiro pedaço dele, os rótulos de formulário e o texto sem letra nenhuma (…) | banco, n8n |
 | 135 | Como a pessoa chegou é dado, uma vez, só a chave: só com o `rxsync.como_chegou` ou o `avx.como_chegou` ligado, só nos papéis 2 e 3 que vieram sozinhos, só na (…) | banco, n8n |
+| 136 | O chat do site da AVX só com o `avx.chat_site` ligado, com os limites no banco e sem o contato no texto: desligado, nada grava nem chama a IA; o id da conversa (…) | banco, n8n |
+| 137 | O mordomo da demonstração só mexe na casa da demonstração: sem o `avx.mordomo_demo`, nada chama a IA; ele devolve só `{fala, acoes[]}`, e só as ações da lista (…) | banco, n8n, o site confere de novo antes de aplicar |
