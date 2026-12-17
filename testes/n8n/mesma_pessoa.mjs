@@ -120,7 +120,7 @@ caso('o 30: o primeiro nome que é rótulo vira "uma pessoa" (DEC-449, DEC-451)'
 });
 
 caso('o 02: vence as sugestões e os guardados todo dia', () => {
-  assert.match(no(w02, 'Limpar o que venceu').parameters.query, /'mesma_pessoa', ml\.mesma_pessoa_vencer\(\)\) AS resultado;$/);
+  assert.match(no(w02, 'Limpar o que venceu').parameters.query, /'mesma_pessoa', ml\.mesma_pessoa_vencer\(\), 'chat_site', ml\.chat_site_limpar\(\)\) AS resultado;$/);
 });
 // O 17 e o 93 (DEC-452): as frases do Jean e a ficha do site.
 const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)'), w93 = ler('93 - API - Trabalhar eventos');

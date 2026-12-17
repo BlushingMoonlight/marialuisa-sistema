@@ -51,7 +51,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A mesma pessoa com outro número (DEC-448, DEC-450, trava 133): a sugestão aberta há 7 dias vence, sem lembrete, e o\n-- guardado para desfazer sai em 30 dias (ml.mesma_pessoa_vencer; com o geral.mesma_pessoa desligado, não há nada a vencer).\nSELECT ml.limpeza_diaria() || jsonb_build_object('permanente', ml.limpar_permanente(), 'mesma_pessoa', ml.mesma_pessoa_vencer()) AS resultado;",
+        "query": "-- A mesma pessoa com outro número (DEC-448, DEC-450, trava 133): a sugestão aberta há 7 dias vence, sem lembrete, e o\n-- guardado para desfazer sai em 30 dias (ml.mesma_pessoa_vencer; com o geral.mesma_pessoa desligado, não há nada a vencer).\n-- O chat do site da AVX (DEC-456, DEC-458, trava 136): toda conversa sai 24 horas depois da última mensagem, e a conta do\n-- dia depois de 90 dias (ml.chat_site_limpar).\nSELECT ml.limpeza_diaria() || jsonb_build_object('permanente', ml.limpar_permanente(), 'mesma_pessoa', ml.mesma_pessoa_vencer(), 'chat_site', ml.chat_site_limpar()) AS resultado;",
         "options": {}
       },
       "credentials": {
