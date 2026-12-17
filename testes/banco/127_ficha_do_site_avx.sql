@@ -26,10 +26,11 @@ BEGIN
                                               'texto_versao', 'ficha-avx-2026-12-v1', 'marcado_em', agora),
           'dados', jsonb_build_object('assunto', 'Automação de um apartamento inventado'));
 
-  -- 1. Os touch points: o avx.site construído e desligado; a prospecção e a retomada da AVX saíram.
+  -- 1. Os touch points: o avx.site construído e desligado; a retomada da AVX saiu; a prospecção da AVX voltou
+  -- construída e desligada (DEC-461, o sql/222).
   ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'avx.site'), 'o avx.site';
-  ASSERT (SELECT bool_and(NOT construido AND NOT ligado) FROM ml.touch_points WHERE nome IN ('avx.prospeccao', 'avx.retomada')),
-    'a prospecção e a retomada da AVX';
+  ASSERT (SELECT NOT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'avx.retomada'), 'a retomada da AVX';
+  ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'avx.prospeccao'), 'a prospecção da AVX';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.frentes WHERE negocio = 'avx' AND estado <> 'fora'), 'uma frente da AVX ficou';
 
   -- 2. Desligado: 503, e nada entra.
@@ -97,11 +98,11 @@ BEGIN
   VALUES (k, h, 'saida', 'Uma retomada inventada.', 'na_fila', 'retomada') RETURNING id INTO m1;
   ASSERT ml.liberar_envio(m1)->>'motivo' = 'so_responder', 'a iniciativa saiu a quem só pediu a resposta';
 
-  -- 7. O "bora trabalhar" não aceita a AVX.
+  -- 7. O "bora trabalhar" não aceita a AVX com o avx.prospeccao desligado (DEC-461, no lugar do avx_so_site).
   r := ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_build_object(
          'frentes', '[{"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}]'::jsonb,
          'verba_mes', 100, 'teto_dia', 10, 'janela', '{"inicio": "08:00", "fim": "18:00"}'::jsonb)));
-  ASSERT r->>'motivo' = 'avx_so_site', 'a frente da AVX entrou: ' || r::text;
+  ASSERT r->>'motivo' = 'avx_prospeccao_desligada', 'a frente da AVX entrou: ' || r::text;
 
   -- 8. A entrada pela chave da AVX continua igual.
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('avx', chave_avx, '{eventos}', 'avx eventos');

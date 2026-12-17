@@ -10,8 +10,10 @@ para a RXSync, com clínicas e consultórios: sem o teste de legítimo interesse
 (5 de manhã, 5 à tarde e 5 no fim da tarde) e cada nicho só com a abertura testada dele (seções 2, 3 e 8). Os workflows 70 a 86 estão no n8n e ativos, e cada parte da
 empresa confere a cerca antes de agir: sem a cerca ligada, nada da empresa sai (trava 60). Enquanto isso, vale o de
 sempre: o briefing por missão (DEC-004), o "aprova o lote" (DEC-003) e as missões de `prospeccao.md`, `secretaria.md`
-e `orcamento.md`. A AVX ficou só com o site (DEC-331, DEC-336): a cerca é só da RXSync, e o "bora trabalhar" recusa a
-frente da AVX (`avx_so_site`).
+e `orcamento.md`. Desde a DEC-461, a cerca aceita também a frente da AVX, só com o `avx.prospeccao` ligado (construído
+e desligado; o Jean liga pelo "mudar um touch point"), com a parte da AVX na verba (30% ao nascer) e a Diretora sem
+frente da AVX ([`prospeccao-avx.md`](prospeccao-avx.md), parte 1 da seção 13; travas 138 e 139). Até o Jean ligar, a
+AVX fica só com o site, como desde a DEC-331.
 
 O que existe, workflow por workflow:
 
@@ -82,8 +84,9 @@ O que a cerca guarda, numa linha só do banco, aprovada pelo Jean:
 
 | Campo | O que é |
 | --- | --- |
-| região, ou nichos e cidades | onde buscar: a região ("Brasil" ou um estado, DEC-304), em que a Diretora escolhe as cidades e os nichos, ou as frentes que o Jean der (o nicho da lista ou o de um roteiro aprovado da RXSync; sem o teste de legítimo interesse desde a DEC-418) |
+| região, ou nichos e cidades | onde buscar: a região ("Brasil" ou um estado, DEC-304), em que a Diretora escolhe as cidades e os nichos, ou as frentes que o Jean der (o nicho da lista ou o de um roteiro aprovado da RXSync ou da AVX, sempre do negócio da frente; sem o teste de legítimo interesse desde a DEC-418); a frente da AVX só nas cidades que o Jean der e só com o `avx.prospeccao` ligado (DEC-461, trava 138) |
 | verba do mês e teto do dia | dentro dos R$ 600 e dos R$ 40 por dia (DEC-343) |
+| a parte da AVX na verba | a parte da AVX na verba do mês e no teto do dia (30% ao nascer; a RXSync com o resto, ou com tudo quando a cerca não tem a AVX); só o Jean muda, no "bora trabalhar" ou no "mudar verba e meta"; a frente cujo negócio gastou a parte dele para o trabalho novo, e o outro segue (DEC-461, trava 139) |
 | janela | a hora de falar, junto com o horário do contato (DEC-026); sem a do Jean, a padrão (DEC-263) |
 | aberturas | não vêm mais na cerca (DEC-418): cada nicho usa a abertura testada dele, a do roteiro que o Jean aprovou (seção 3) |
 | freios | os da DEC-211 |
@@ -115,8 +118,9 @@ Sem a cerca aprovada, nenhuma mensagem sai. Fora do "bora trabalhar", tudo fica 
 Como entrou (DEC-242): a cerca é a `ml.cerca`, gravada só pelo comando 74 (ligar, pausar, retomar, retomar uma frente
 e mudar a verba e a meta), com a aprovação do Jean no app. A missão da empresa só anda com a cerca ligada e a frente
 dela ativa; senão, fica pausada. O "parar tudo" pausa a cerca. A cerca, as frentes e os freios aparecem na "Ler
-estado". Desde a DEC-331, a cerca recusa a frente da AVX (`avx_so_site`), as frentes da AVX ficaram "fora" e as
-aberturas da AVX saíram dela.
+estado". Desde a DEC-331, a cerca recusava a frente da AVX (`avx_so_site`), as frentes da AVX ficaram "fora" e as
+aberturas da AVX saíram dela. Desde a DEC-461 (`sql/222`), a recusa é a `avx_prospeccao_desligada`: a frente da AVX
+entra com o `avx.prospeccao` ligado, e o nicho novo de um roteiro da AVX entra na lista com o negócio dele.
 
 Como mudou (DEC-418): a cerca não pede mais o teste de legítimo interesse do nicho nem as aberturas. O nicho de uma
 frente é o da lista dos nichos (a `ml.testes_li`, com o teste opcional) ou, novo, o de um roteiro da RXSync que o Jean
@@ -381,10 +385,13 @@ flowchart TD
   E --> N["Nicho novo: pergunta ao Jean<br/>(só entra com o teste dele)"]
 ```
 
-- Desde a DEC-331, a empresa prospecta só para a RXSync: a Diretora não escolhe mais nicho da AVX, e o que se lê
-  abaixo sobre a AVX (a divisão da verba e a métrica) ficou sem uso.
-- A verba começa 50% em cada negócio e se ajusta toda semana: de 70% a 80% no que passou da barra e de 20% a 30% em
-  testes, no máximo 2 testes novos por semana, uma variável por teste.
+- Desde a DEC-461, a empresa prospecta para a RXSync e, com o `avx.prospeccao` ligado, para a AVX: a Diretora não
+  abre frente nem manda medir cidade da AVX (recusa `avx_so_pelo_jean`), e nas frentes da AVX só decide (seguir,
+  testar, pausar) e a verba (trava 138).
+- A verba é partida por negócio (DEC-461, trava 139): a AVX com a parte dela (30% ao nascer) e a RXSync com o resto;
+  a Diretora move verba entre as frentes de um mesmo negócio, nunca entre os negócios (a verba da semana de cada um
+  cabe na parte dele, senão `verba_fora_da_parte`). Dentro do negócio, de 70% a 80% no que passou da barra e de 20% a
+  30% em testes, no máximo 2 testes novos por semana, uma variável por teste.
 - As métricas não se somam: na RXSync, clínica cadastrada ou reunião marcada; na AVX, reunião com o Jean.
 - Uma frente só sai depois da amostra mínima: 50 contatos; passa com ao menos 1 resultado da métrica a cada 50 e
   menos de 3 pedidos para sair; a Diretora revê os dois números na 4ª semana (DEC-222); cada frente tem a sua meta, com quem a pôs e quando:
@@ -515,6 +522,12 @@ pode mudar e os freios.
 Depois do PR 10, a AVX saiu da empresa (DEC-331, DEC-336), e a empresa passou a trabalhar sozinha sem o teste de
 legítimo interesse, com a cota de 15 abordagens por dia e a abertura de cada nicho (DEC-418, `sql/194`). O
 `avx.prospeccao` saiu, e os contatos que a prospecção da AVX já tinha ficaram só para responder. Em 14/12/2026, nenhuma cerca foi aprovada, e a empresa não trabalhou.
+
+A AVX volta à empresa pela [`prospeccao-avx.md`](prospeccao-avx.md) (DEC-460), em 4 partes. A parte 1, a cerca e a
+verba, saiu (DEC-461, `sql/222`): o `avx.prospeccao` construído e desligado, a frente da AVX na cerca só com ele
+ligado (desligado, a missão da AVX pausa e nada novo dela sai), a parte de cada negócio na verba (o gasto da pesquisa
+com a frente no diário), a Diretora sem frente da AVX, o relatório do dia com o gasto de cada negócio
+e o aviso da parte que acabou (o 78 pelo 30, evento `parte_da_verba`).
 
 **Anotado para a segunda etapa, em 14/12/2026 (sem construir):** a Maria receber a foto da agenda de papel de uma
 clínica e montar sozinha a planilha da importação da agenda do RXSync. Pedido do Jean pelo orquestrador, em

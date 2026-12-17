@@ -93,7 +93,10 @@ caso('o 78: de 15 em 15 minutos, só o que o banco devolve, e o relatório pelo 
   assert.equal(no(w78, 'Pesquisar leads (70)').parameters.workflowId.value, 'nome:70 - Empresa - Pesquisar leads');
   const fr = rodar(w78, 'Separar as frentes', {}, mk({ r: { frentes: [{ frente: 3, pesquisar: true }, { frente: 'x' }] } }));
   assert.deepEqual(fr.map(i => i.json.frente), [3]);
-  assert.equal(no(w78, 'Avisar o Jean (30)').parameters.workflowInputs.value.evento, "={{ 'relatorio_empresa' }}");
+  // O relatório e o aviso da parte da verba que acabou (DEC-461), pelo mesmo nó, só com os dois eventos.
+  assert.match(no(w78, 'Ler o relatório').parameters.query, /ml\.relatorio_do_dia\(\).*ml\.parte_da_verba_acabou\(\)/s);
+  assert.equal(no(w78, 'Avisar o Jean (30)').parameters.workflowInputs.value.evento,
+    "={{ $json.evento === 'parte_da_verba' ? 'parte_da_verba' : 'relatorio_empresa' }}");
   assert.doesNotMatch(JSON.stringify(w78), /22 - Conversas|evolution|Evolution|api\.anthropic/);
 });
 caso('o 30: o plano e o relatório, sem dois-pontos e sem somar os negócios', () => {
@@ -117,6 +120,19 @@ caso('o 30: o plano e o relatório, sem dois-pontos e sem somar os negócios', (
   assert.match(r.texto, /R\$ 4,20/);
   for (const x of [a, r]) assert.doesNotMatch(x.texto, /:/);
   assert.match(aviso({ evento: 'relatorio_empresa', missao_id: '', detalhe: 'avx 2 0 0 gasto 0.00' }).texto, /^Na AVX, 2 contatos novos/);
+  // Com o gasto de cada negócio (DEC-461), nunca somados num bloco.
+  const g = aviso({ evento: 'relatorio_empresa', missao_id: '', detalhe: 'rxsync 3 1 0 2.10 avx 1 1 1 1.05 gasto 4.20' }).texto;
+  assert.match(g, /Na RXSync, 3 contatos novos, 1 resposta e 0 clínicas cadastradas ou reuniões\. Gastou R\$ 2,10 com a IA hoje\./);
+  assert.match(g, /Na AVX, 1 contato novo, 1 resposta e 1 reunião com você\. Gastou R\$ 1,05 com a IA hoje\./);
+  assert.match(g, /R\$ 4,20/);
+  assert.doesNotMatch(g, /:/);
+  // A parte da verba que acabou (DEC-461, trava 139): quem parou, até quando e quem segue.
+  const pv = aviso({ evento: 'parte_da_verba', missao_id: '', detalhe: 'avx dia rxsync' }).texto;
+  assert.match(pv, /A parte da AVX na verba de hoje acabou\. A AVX parou o trabalho novo até amanhã, e as respostas seguem\. A RXSync continua\./);
+  assert.doesNotMatch(pv, /:/);
+  assert.match(aviso({ evento: 'parte_da_verba', missao_id: '', detalhe: 'rxsync mes nenhum' }).texto, /até o mês virar/);
+  assert.match(aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 18 semana 2 recusado (avx_so_pelo_jean)' }).texto, /da AVX, que só você escolhe/);
+  assert.match(aviso({ evento: 'plano', missao_id: '', detalhe: 'plano 19 semana 2 recusado (verba_fora_da_parte)' }).texto, /acima da parte dele/);
 });
 caso('o 76: o mercado no pedido (a região, os nichos com o teste, as sondagens) e o plano com as escolhas dela', () => {
   assert.match(no(w76, 'Ler os totais e a verba').parameters.query, /ml\.mercado_para_diretora\(\) AS mercado/);
