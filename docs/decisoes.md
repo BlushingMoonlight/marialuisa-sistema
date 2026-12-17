@@ -4,8 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-468**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-469**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-468 — O mordomo do site da AVX ganha o papel dele: o Haiku e uma fala curta
+
+17/12/2026. Travado (a tabela de modelos, trava 63). Cumpre o que o fluxo aprovado do chat do site já dizia (DEC-456:
+"Haiku no mordomo"; [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 1). No `sql/226`, no 06 e no 98 (testes
+`testes/banco/226_papel_mordomo.sql`, `testes/banco/68_modelos.sql` e `testes/n8n/modelos.mjs`).
+
+- **O defeito:** o 98 chamava o 06 com o papel `maria` nos dois modos, e o mordomo da demonstração saía no modelo da
+  Maria (o Sonnet), com o teto de saída de 4.000 tokens de todos os papéis.
+- **O papel `mordomo`** na tabela de modelos: o Claude Haiku 5.5 (o modelo mais barato da tabela, o mesmo da
+  Pesquisadora e da Revisora), a reserva da OpenAI do mesmo porte (`gpt-6-luna`, DEC-069), o esforço baixo e sem Batch.
+  O diário de bordo aceita o papel, e o gasto dele entra no teto de verba de sempre e na parte do chat no dia (trava 62,
+  DEC-456). O 98 manda `mordomo` no modo mordomo e `maria` no modo maria; o 06 aceita o papel novo (outro nome continua
+  valendo como a Maria).
+- **O teto de saída do mordomo:** 600 tokens, no Claude e na reserva (a fala de uma ou duas frases e até 10 ações da
+  lista fechada, com folga para o JSON); os outros papéis seguem com 4.000. O modo `maria` não muda.
+- **Fora da empresa de agentes:** o mordomo não é um dos 6 papéis (DEC-204): sem manual de papel, sem conjunto de
+  testes, fora do painel de TV e fora do "trocar modelo" (a `ml.trocar_modelo` continua recusando `papel_invalido`). O
+  modelo dele só muda por um SQL novo, num PR travado.
 
 ## DEC-467 — As prospecções antigas ganham a marca do negócio e o papel 4, com o ok do Jean
 

@@ -5,7 +5,8 @@ BEGIN;
 DO $t$
 DECLARE r jsonb; ok boolean;
 BEGIN
-  ASSERT (SELECT count(*) FROM ml.modelos) = 6, 'os 6 papéis';
+  -- Os 6 papéis da empresa e o mordomo do site da AVX (sql/226, DEC-468), fora da empresa.
+  ASSERT (SELECT count(*) FROM ml.modelos WHERE papel <> 'mordomo') = 6 AND (SELECT count(*) FROM ml.modelos) = 7, 'os 6 papéis e o mordomo';
   r := ml.modelo_do_papel('maria');
   ASSERT r->>'empresa' = 'anthropic' AND r->>'modelo' = 'claude-sonnet-5-5' AND r->>'reserva' = 'gpt-6.2-sol'
      AND r->>'esforco' = 'low' AND NOT (r->>'batch')::boolean, 'a Maria: ' || r::text;
