@@ -56,6 +56,35 @@ pelo "criar missão"); teste `testes/banco/221_indicacao_pelo_jean.sql`.
   recado avulso (DEC-125). Nesta exceção, o Projeto aceita o número que apareceu numa conversa (a recusa
   `numero_de_conversa` da DEC-169 é do recado avulso), porque tem de ser justamente o da conversa da empresa.
 
+## DEC-461 — A prospecção da AVX, parte 1: a cerca e a verba
+
+17/12/2026. A parte 1 da construção de [`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md) (seção 13), aprovada na
+DEC-460. Muda a DEC-331 só na cerca (o site continua como está); muda as travas 60, 108 e 126 e cria as travas 138 e
+139. Nada liga com o Merge: o `avx.prospeccao` nasce construído e desligado (trava 87), e até o Jean ligar tudo segue
+como hoje. O `sql/222`, o 74, o 78 e o 30.
+
+- **O touch point:** o `avx.prospeccao` volta construído e desligado, sem o comando próprio ("bora trabalhar"): o Jean
+  liga e desliga pelo 81, com o pedido e o "pode" (as 2 mensagens da seção 12 do fluxo). O ligado nunca muda pelo SQL.
+- **A cerca (trava 138):** a `ml.bora_trabalhar` aceita a frente da AVX só com o `avx.prospeccao` ligado; desligado,
+  recusa com `avx_prospeccao_desligada` (sai o `avx_so_site`). O nicho da frente é o da lista dos nichos ou o de um
+  roteiro aprovado da RXSync ou da AVX (a `ml.negocio_do_nicho`), e o nicho novo entra na lista com o negócio do roteiro
+  dele; o negócio errado continua recusado (`negocio_do_nicho`). A frente da AVX só vem das cidades que o Jean dá: a
+  `ml.gravar_plano` recusa a frente nova e a sondagem da AVX (`avx_so_pelo_jean`). A `ml.frentes_do_dia` pula a frente
+  da AVX com o touch point desligado.
+- **A verba (trava 139):** a `ml.cerca.parte_avx` (30 ao nascer, de 0 a 100) é a parte da AVX na verba do mês e no teto
+  do dia da cerca; a RXSync fica com o resto quando a cerca tem a AVX e com tudo quando não tem, para nada mudar na
+  cerca só da RXSync de hoje. Só o Jean muda a parte, no "bora trabalhar" ou no "mudar verba e meta" (o campo
+  `parte_avx`; fora de 0 a 100, `parte_invalida`). O gasto de cada parte é o das missões das frentes do negócio, pelo
+  diário (a `ml.gasto_do_negocio`); o gasto sem frente (a Diretora, a pesquisa das frentes, o Projeto) conta só no teto
+  total, como hoje. Acabada a parte de um negócio (no dia ou no mês, a `ml.verba_do_negocio`), as frentes dele param o
+  trabalho novo (a pesquisa e o lote) e as do outro seguem; as respostas seguem. A Diretora nunca passa da parte de um
+  negócio na verba da semana (`verba_fora_da_parte`).
+- **Os avisos:** o 78 manda pelo 30 o `parte_da_verba`, uma vez por dia por negócio (a `ml.parte_da_verba_acabou` e a
+  `ml.partes_avisadas`), dizendo qual negócio parou o trabalho novo, até quando e qual segue; o relatório do dia traz o
+  gasto de hoje de cada negócio no bloco dele, nunca somados, e o total da empresa no fim.
+- **O que fica para as outras partes:** o "criar missão" da AVX e as instruções do Projeto (a recusa nova e o campo
+  `parte_avx`) são da parte 2; o pedido da Diretora com as duas partes, da parte 3; o manual e os roteiros, da parte 4.
+
 ## DEC-460 — Fluxo aprovado: a empresa de agentes prospecta também para a AVX
 
 17/12/2026. Pedido do Jean, pelo orquestrador: a empresa de agentes passa a prospectar também para a AVX, completa e
@@ -2263,7 +2292,8 @@ no workflow 17 e nos manuais.
 ## DEC-331 — A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais
 
 **Mudada pela DEC-340:** a chave dos eventos da AVX é revogada depois que o 11 da AVX sair, e a do conhecimento passa
-a ser uma nova, do repositório do site. Completada pela DEC-336, a DEC-337 e a DEC-338.
+a ser uma nova, do repositório do site. Completada pela DEC-336, a DEC-337 e a DEC-338. **Mudada pela DEC-461** só na cerca: a frente da AVX
+volta ao "bora trabalhar" com o `avx.prospeccao` ligado (sai o `avx_so_site`); o site continua como está.
 
 09/12/2026. Decisão do Jean de 08/12, pelo orquestrador, com o acréscimo dele de 09/12 (toda entrada do site e os
 contatos antigos): a AVX fica só com o site, e o n8n da AVX sai do Dokploy. No `sql/124`, no workflow 95, na trava 108,

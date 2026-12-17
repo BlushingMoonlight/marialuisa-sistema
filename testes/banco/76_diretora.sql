@@ -218,7 +218,8 @@ BEGIN
   UPDATE ml.cerca SET janela = '{"inicio": "00:00", "fim": "00:01"}';
   IF (now() AT TIME ZONE 'America/Sao_Paulo')::time >= time '00:01' THEN
     r := to_jsonb(ml.relatorio_do_dia());
-    ASSERT r #>> '{}' ~ '^rxsync [0-9]+ [0-9]+ [0-9]+ gasto 11\.00$', 'o relatório: ' || r::text;
+    -- Com o gasto de hoje de cada negócio (DEC-461): o das missões das frentes dele.
+    ASSERT r #>> '{}' ~ '^rxsync [0-9]+ [0-9]+ [0-9]+ [0-9]+\.[0-9]{2} gasto 11\.00$', 'o relatório: ' || r::text;
     ASSERT ml.relatorio_do_dia() IS NULL, 'o relatório duas vezes';
   END IF;
 END

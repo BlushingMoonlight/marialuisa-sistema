@@ -5,12 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (435)
+## Decisões (436)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-466 | O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás | — |
 | DEC-465 | A indicação de quem decide, pela ordem do Jean | sql/221; trava 55 |
+| DEC-461 | A prospecção da AVX, parte 1: a cerca e a verba | sql/222; trava 60, 108, 126; trava 138, 139; trava 87 |
 | DEC-460 | Fluxo aprovado: a empresa de agentes prospecta também para a AVX | sql/222; sql/224; trava 87; trava 138, 141 |
 | DEC-459 | O chat do site da AVX e o mordomo: o workflow 98, desligado | sql/219; trava 136, 137 |
 | DEC-458 | O chat do site da AVX e o mordomo: o banco, desligado | sql/218; trava 136, 137; workflow 98 |
@@ -128,7 +129,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-334 | As instruções do Projeto enxutas: o que vale sempre no projeto.md, o resto pela "Ler o manual" | sql/127; workflow 18; workflow 17 |
 | DEC-333 | O nome do Jean depende da missão: no pessoal, pode; com os clientes e leads das empresas, a equipe | — |
 | DEC-332 | A medida do cache sai do diário, depois do Merge, e os totais somam a escrita no cache (Q-144) | sql/125 |
-| DEC-331 | A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais (mudou em parte: DEC-336, DEC-337, DEC-338, DEC-340) | sql/124; trava 108; workflow 95 |
+| DEC-331 | A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais (mudou em parte: DEC-336, DEC-337, DEC-338, DEC-340, DEC-461) | sql/124; trava 108; workflow 95 |
 | DEC-330 | Cache de prompt de verdade: o fixo antes do ponto e a escrita cobrada certo | sql/123; trava 62; workflow 06, 21, 24, 71, 76, 80 |
 | DEC-329 | O CLAUDE.md enxuto, o revisor pelo risco e o ensaio só dos casos afetados | — |
 | DEC-328 | O índice das decisões e das travas: as sessões leem o índice e buscam o trecho | — |
@@ -445,7 +446,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (137)
+## Travas (139)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -586,3 +587,5 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 135 | Como a pessoa chegou é dado, uma vez, só a chave: só com o `rxsync.como_chegou` ou o `avx.como_chegou` ligado, só nos papéis 2 e 3 que vieram sozinhos, só na (…) | banco, n8n |
 | 136 | O chat do site da AVX só com o `avx.chat_site` ligado, com os limites no banco e sem o contato no texto: desligado, nada grava nem chama a IA; o id da conversa (…) | banco, n8n |
 | 137 | O mordomo da demonstração só mexe na casa da demonstração: sem o `avx.mordomo_demo`, nada chama a IA; ele devolve só `{fala, acoes[]}`, e só as ações da lista (…) | banco, n8n, o site confere de novo antes de aplicar |
+| 138 | A frente leva o negócio, e tudo dela é desse negócio: o nicho da frente é o da lista dos nichos ou o de um roteiro aprovado, sempre do mesmo negócio; a frente (…) | banco |
+| 139 | A verba é separada por negócio: a AVX tem a sua parte da verba e do teto do dia da cerca e a RXSync o resto; só o Jean muda a divisão, no "bora trabalhar" ou (…) | banco, n8n |

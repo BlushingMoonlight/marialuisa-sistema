@@ -37,6 +37,10 @@ caso('o 74: no MCP, o pedido só com o que o banco confere, e a regra no banco',
   assert.deepEqual(pedir({ acao: 'mudar_verba_meta', frente: 3, amostra_minima: 80, nicho: 'sai' }),
     { acao: 'mudar_verba_meta', frente: '3', amostra_minima: '80' });
   assert.deepEqual(pedir({ acao: 'mudar_verba_meta', frente: null, resultados_meta: 2 }), { acao: 'mudar_verba_meta', resultados_meta: '2' });
+  // A parte da AVX na verba (DEC-461): passa só quando o Jean diz, no ligar e no "mudar verba e meta".
+  assert.equal(p.cerca.parte_avx, undefined);
+  assert.equal(pedir({ acao: 'ligar', cerca: { regiao: 'Brasil', verba_mes: 40, teto_dia: 3, parte_avx: 40 } }).cerca.parte_avx, '40');
+  assert.deepEqual(pedir({ acao: 'mudar_verba_meta', parte_avx: 25 }), { acao: 'mudar_verba_meta', parte_avx: '25' });
   assert.deepEqual(pedir({ acao: 'pausar', cerca: {} }), { acao: 'pausar' });
   assert.doesNotMatch(JSON.stringify(w74), /22 - Conversas|evolution|Evolution/);
 });
