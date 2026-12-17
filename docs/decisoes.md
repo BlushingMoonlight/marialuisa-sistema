@@ -4,8 +4,37 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-471**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-473**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-472 — A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar
+
+17/12/2026. Pedido do Jean, aprovado na fila (saas-standards#88, 17/12/2026). **Substitui em parte a DEC-253.** No
+`sql/230`, no 75, no aviso `frente_voltou` do 30, na trava 61 e na seção 7 do [`fluxo/empresa.md`](fluxo/empresa.md);
+testes `testes/banco/230_frente_volta_com_o_numero.sql` e `testes/n8n/cerca.mjs`.
+
+- **O problema:** o número dela caiu 5 minutos em 16/12, e o freio pelo número fora parou as 4 frentes da cerca até o
+  "retoma a frente N" do Jean; ficaram paradas quase um dia sem ninguém notar.
+- **Agora:** quando o número volta e o 04 o confere no ar por **10 minutos seguidos** (a hora da volta na
+  `ml.estado_geral.numero_no_ar_desde`, gravada por um gatilho, e uma conferência pelo menos 10 minutos depois dela, de
+  no máximo 15 minutos atrás), o 75, no minuto seguinte, solta as frentes freadas **só** pelo `numero_fora` antes dessa
+  volta (`ml.frentes_voltam_com_o_numero`), **numa queda curta, de até 30 minutos** (a hora do freio no máximo 30
+  minutos antes da volta), sem troca do número entre o freio e a volta (nenhuma `ml.trocas_de_numero` acabada depois
+  do freio, nem uma pedida) e com o mesmo dono do número (o `dono_hmac` guardado na hora do freio, em
+  `ml.frentes.dono_na_freada`). As missões delas que o freio pausou voltam junto, pela regra de sempre. O Jean recebe o
+  aviso `frente_voltou`, uma vez por volta, com os números das frentes.
+- **A queda longa e o número trocado:** a frente continua freada, e o Jean recebe uma vez por freio o aviso
+  `frente_nao_voltou` ("continua parada... ficou fora mais de meia hora" ou "foi trocado"), que pede o "retoma a
+  frente N".
+- **O que não volta sozinho:** a frente freada pelos 3 pedidos para sair (só o Jean, trava 61); a frente freada pelo
+  número fora que, na volta, já soma 3 pedidos para sair entre os últimos 50 (o freio passa a ser o dos pedidos, e o
+  aviso do freio sai como sempre); nada com o "parar tudo" ligado; a cerca pausada continua pausada.
+- **Por que 30 minutos de queda:** a queda curta é a do WhatsApp que caiu e voltou; acima de meia hora, ou com o número
+  trocado, algo mudou de verdade, e o Jean decide.
+- **Por que 10 minutos:** o 04 confere o número a cada 5 minutos; 10 minutos seguidos são três conferências no ar, o
+  que separa a queda curta do número que oscila. Uma nova queda zera a conta.
+- **A volta sozinha não é a volta do Jean:** a `retomada_em` não muda, e os pedidos para sair de antes continuam
+  contando no freio dos pedidos.
 
 ## DEC-470 — A resposta retida duas vezes, construída: o Jean dá a informação e a Maria responde do jeito dela
 
@@ -78,7 +107,6 @@ a Q-190 virou a frase das 2 horas, e tudo foi construído.
 - **Fora da empresa de agentes:** o mordomo não é um dos 6 papéis (DEC-204): sem manual de papel, sem conjunto de
   testes, fora do painel de TV e fora do "trocar modelo" (a `ml.trocar_modelo` continua recusando `papel_invalido`). O
   modelo dele só muda por um SQL novo, num PR travado.
-
 ## DEC-467 — As prospecções antigas ganham a marca do negócio e o papel 4, com o ok do Jean
 
 17/12/2026. Corrige dado em produção, com o ok do Jean (17/12/2026, às 13h20); nada é apagado. Completa a DEC-462. No
@@ -4613,6 +4641,8 @@ sessão do RXSync, no PR 11; aqui fica só o lado da Maria (o link marcado e a l
 par do PR 11, com a ordem do Merge escrita nos dois. Até lá, vale a DEC-243 (conta quando o Jean marca o CRM).
 
 ## DEC-253 — O número fora de serviço conta como bloqueado para o freio
+
+Substituída em parte pela DEC-472 (a frente freada só pelo número fora volta sozinha com o número 10 minutos no ar).
 
 04/12/2026. Resposta do Jean à Q-115. O número dela fora de serviço com a cerca ligada continua freando todas as
 frentes, como o "número bloqueado" da DEC-211, e só o Jean solta (trava 61): erra para o lado seguro. A sugestão do

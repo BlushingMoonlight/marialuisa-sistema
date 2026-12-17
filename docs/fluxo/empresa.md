@@ -362,6 +362,12 @@ flowchart LR
   F --> D["Diretora roda de novo"]
   J --> V{"Jean retoma?"}
   V -->|sim| R["Frente volta"]
+  N["Número da Maria fora do ar<br/>com a cerca ligada"] --> F
+  N --> Q{"O número voltou e o 04 o confere<br/>no ar por 10 minutos seguidos?"}
+  Q -->|sim, a frente parou só por isso,<br/>queda de até 30 minutos, mesmo número| R2["Frente volta sozinha,<br/>com as missões que o freio pausou"]
+  Q -->|queda de mais de 30 minutos<br/>ou número trocado| L["Continua parada;<br/>Jean avisado: precisa do retoma"]
+  R2 --> J2["Jean avisado: a frente voltou"]
+  Q -->|a frente já soma 3 pedidos para sair| F2["Continua parada, agora pelos pedidos;<br/>só o Jean retoma"]
 ```
 
 O freio é conta do banco, não da IA; nenhum papel desliga um freio.
@@ -370,6 +376,28 @@ Como entrou (DEC-242): os pedidos para sair contam entre os últimos 50 contatos
 só depois da última volta pelo Jean; o número fora do ar com a cerca ligada freia todas as frentes (DEC-253). O 75
 avisa o Jean no minuto seguinte; ele solta com "retoma a frente N", pelo Projeto, e nada mais solta (nem duas cercas
 seguidas). Com a frente freada, nada da missão dela sai, nem o retorno.
+
+A volta sozinha depois do número fora (DEC-472, que substitui em parte a DEC-253): o freio pelo número fora é uma queda
+do WhatsApp, não um dano às pessoas. Quando o número volta e o 04 o confere no ar por 10 minutos seguidos (a
+`ml.estado_geral.numero_no_ar_desde`, gravada por um gatilho a cada volta, e a última conferência pelo menos 10 minutos
+depois dela, e de no máximo 15 minutos atrás), o 75, no minuto seguinte, solta as frentes freadas **só** pelo
+`numero_fora` antes dessa volta (`ml.frentes_voltam_com_o_numero`), numa queda de até 30 minutos, sem troca do número
+entre o freio e a volta (`ml.trocas_de_numero`) e com o mesmo dono do número (o `dono_hmac` guardado no freio, em
+`ml.frentes.dono_na_freada`). A queda longa e o número trocado ficam freados, e o Jean recebe uma vez o aviso
+`frente_nao_voltou`, que pede o "retoma a frente N". As missões delas que o freio pausou
+(`pausada_pela = 'freio'`) voltam junto, pela `ml.ajustar_missoes_da_empresa` de sempre; a missão que o Jean pausou, a
+que a Supervisora pausou e a frente freada pelos pedidos para sair ficam como estão. Com o "parar tudo" ligado, nada
+volta. A volta sozinha não conta como a volta do Jean: os pedidos para sair de antes continuam contando (a
+`retomada_em` não muda); se a frente já soma 3 entre os últimos 50, ela não volta, o freio passa a ser o dos pedidos e
+o Jean recebe o aviso do freio, como sempre. O Jean recebe pelo 30 o aviso `frente_voltou`, uma vez por volta, com os
+números das frentes que voltaram.
+
+| Dado | Lê | Grava |
+|---|---|---|
+| `ml.estado_geral` | `numero_no_ar`, `numero_no_ar_desde`, `numero_conferido_em`, `parado`, `dono_hmac` | `numero_no_ar_desde` (o gatilho `numero_no_ar_desde`) |
+| `ml.frentes` | `estado`, `freio`, `freada_em`, `retomada_em`, `dono_na_freada`, `volta_negada_em` | `estado`, `freio`, `volta_sozinha_em` (a volta), `freio`, `freada_em`, `avisada_em` (os pedidos), `volta_negada_em` (o aviso de que não volta), `dono_na_freada` (o gatilho `frente_dono_na_freada`) |
+| `ml.trocas_de_numero` | `acabou_em`, `estado` | |
+| `ml.missoes` | `pausada_pela` | `estado`, `retomada_em` (pela `ml.ajustar_missoes_da_empresa`) |
 
 ## 8. O plano da semana e a verba (DEC-207, DEC-208, DEC-304, DEC-305)
 

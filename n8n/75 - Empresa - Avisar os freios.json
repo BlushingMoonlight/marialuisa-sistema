@@ -13,7 +13,7 @@
         -240
       ],
       "parameters": {
-        "content": "## Avisar os freios (75)\n\nO freio por dano é conta do banco, não da IA (DEC-211, trava 61): 3 pedidos para sair entre os últimos 50 contatos de uma frente, ou o número fora do ar com a cerca ligada, param a frente na hora, pelos gatilhos da ml.bloqueios e da ml.estado_geral (sql/071). Este workflow só avisa: a cada minuto, a ml.freios_a_avisar devolve as frentes freadas que o Jean ainda não sabe, e o 30 manda o aviso \"freio\" na hora, sempre (como o número caiu). A frente só volta pelo 74, com o \"retomar_frente\".",
+        "content": "## Avisar os freios (75)\n\nO freio por dano é conta do banco, não da IA (DEC-211, trava 61): 3 pedidos para sair entre os últimos 50 contatos de uma frente, ou o número fora do ar com a cerca ligada, param a frente na hora, pelos gatilhos da ml.bloqueios e da ml.estado_geral (sql/071). Este workflow só avisa: a cada minuto, a ml.freios_a_avisar devolve as frentes freadas que o Jean ainda não sabe, e o 30 manda o aviso \"freio\" na hora, sempre (como o número caiu). A frente volta pelo 74, com o \"retomar_frente\" do Jean, ou, a freada só pelo número fora, sozinha (DEC-472): com o número no ar há 10 minutos seguidos, conferido pelo 04, a ml.frentes_voltam_com_o_numero a solta, com as missões que o freio pausou, e o 30 manda o aviso \"frente_voltou\"; só a queda de até 30 minutos, sem troca do número nem outro dono, e o resto fica freado, com o aviso \"frente_nao_voltou\". O freio pelos pedidos para sair continua só com o Jean.",
         "height": 320,
         "width": 520
       }
@@ -50,7 +50,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT frente_id, detalhe FROM ml.freios_a_avisar();",
+        "query": "-- Os freios que o Jean ainda não sabe (DEC-211) e as frentes freadas pelo número fora, com o número no ar há 10 minutos\n-- seguidos (DEC-472, trava 61): as que voltaram sozinhas (frente_voltou) e as que precisam do \"retoma\" (frente_nao_voltou, a\n-- queda longa ou o número trocado). A volta roda antes, e a que ficou freada pelos pedidos para sair sai no aviso do freio.\nSELECT v.frente_id, v.detalhe, v.evento FROM ml.frentes_voltam_com_o_numero() v\nUNION ALL\nSELECT f.frente_id, f.detalhe, 'freio' AS evento FROM ml.freios_a_avisar() f;",
         "options": {}
       },
       "credentials": {
@@ -115,7 +115,7 @@
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "evento": "={{ 'freio' }}",
+            "evento": "={{ ['frente_voltou', 'frente_nao_voltou'].includes($json.evento) ? $json.evento : 'freio' }}",
             "missao_id": "={{ '' }}",
             "detalhe": "={{ $json.detalhe }}"
           },

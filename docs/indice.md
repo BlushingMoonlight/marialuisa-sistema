@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (442)
+## Decisões (443)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-472 | A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar | sql/230; trava 61 |
 | DEC-470 | A resposta retida duas vezes, construída: o Jean dá a informação e a Maria responde do jeito dela | sql/227; trava 142 |
 | DEC-469 | A resposta que a Revisora reteve duas vezes vai ao Jean com as duas tentativas, e ele pode soltá-la (mudou em parte: DEC-470) | trava 64 |
 | DEC-468 | O mordomo do site da AVX ganha o papel dele: o Haiku e uma fala curta | sql/226; trava 63 |
@@ -209,7 +210,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-256 | A API dos negócios entrou, desligada (o passo 3 do plano) | sql/074; workflow 90, 93, 81 |
 | DEC-255 | As regras da Maria para os negócios entraram (o passo 2 do plano) | trava 71, 88; trava 29 |
 | DEC-254 | O link da RXSync marca de que frente veio a clínica | — |
-| DEC-253 | O número fora de serviço conta como bloqueado para o freio | trava 61 |
+| DEC-253 | O número fora de serviço conta como bloqueado para o freio (mudou em parte: DEC-472) | trava 61 |
 | DEC-252 | O interessado quente da RXSync recebe o link na hora | trava 69 |
 | DEC-251 | A Pesquisadora lê a página do site da empresa | trava 23, 68; trava 68 |
 | DEC-250 | A cópia diária não para pela publicação que uma verde cobriu (mudou em parte: DEC-278) | — |
@@ -516,7 +517,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 58 | Só a Maria fala com fora: a Diretora, a Supervisora, a Pesquisadora, a Revisora e a Analista não têm a Evolution nem a fila entre as ferramentas; só entregam (…) | n8n, Git |
 | 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas; o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar | n8n, banco |
 | 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela; fora do "bora trabalhar", o briefing e o lote de hoje | banco, n8n |
-| 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma | banco, n8n |
+| 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma, fora a (…) | banco, n8n |
 | 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês; a escrita no cache de prompt entra à parte, a 1,25x a (…) | banco, n8n |
 | 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior e o Jean é avisado, pelo WhatsApp e por e-mail. O (…) | n8n, banco |
 | 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é (…) | n8n, banco, Git |
