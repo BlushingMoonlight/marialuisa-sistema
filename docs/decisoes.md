@@ -4,8 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-467**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-468**. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-467 — As prospecções antigas ganham a marca do negócio e o papel 4, com o ok do Jean
+
+17/12/2026. Corrige dado em produção, com o ok do Jean (17/12/2026, às 13h20); nada é apagado. Completa a DEC-462. No
+`sql/225` (teste `testes/banco/225_marca_das_prospeccoes_antigas.sql`).
+
+- **O defeito:** o gatilho `missoes_marca` (`sql/074`) roda antes de o "criar missão" gravar o papel e o negócio, e
+  toda prospecção do comando 10 (a do Projeto e a da cerca, pelo 78) nascia com a marca `jean` e o papel 1, na missão e
+  nos contatos. A DEC-462 consertou só as novas. As antigas da RXSync ficaram sem o conhecimento dela (a
+  `ml.conhecimento_da_conversa` do `sql/075` só o manda com o papel 2 a 4 e marca que não seja `jean`).
+- **A correção** (a `ml.corrigir_marca_das_prospeccoes`, chamada uma vez no Merge): a missão com o papel `prospeccao`,
+  o negócio `rxsync` ou `avx` e a marca `jean` (em andamento, pausada ou encerrada) ganha a marca do negócio e o papel
+  4, como a DEC-462 faz na nova; o contato dela com a marca `jean` também. Devolve quantas missões e quantos contatos
+  mudaram. Pode rodar de novo: na segunda vez, não acha nada.
+- **O que não muda:** a secretária, o orçamento e tudo o que é do Jean (outro papel ou outro negócio), e a missão ou o
+  contato que já tem outra marca.
+- **O que vem junto, pelos gatilhos de sempre:** o "pode dizer" dessas missões troca o Jean pela equipe (DEC-319,
+  trava 101), e, com o `<marca>.como_chegou` ligado, o contato ganha a fonte `prospeccao` sem perguntar (DEC-455). A
+  iniciativa dessas missões deixa de passar pelo `jean.tudo` e segue as travas da marca, como as novas.
+- **O lead que já era lead** fica no papel 4 (a passagem ao papel 2 ou 3 da DEC-258 só acontece quando o contato vira
+  lead); com o papel 4, o conhecimento da marca já vai à conversa.
 
 ## DEC-466 — O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás
 
