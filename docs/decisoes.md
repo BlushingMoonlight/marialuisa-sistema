@@ -4,8 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-474**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-475**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-474 — O Jean grava o e-mail de um contato pelo WhatsApp
+
+17/12/2026. Pedido do Jean, aprovado na fila (saas-standards#88, 17/12/2026; a sugestão do revisor do #277). No
+`sql/232`, no 17, no catálogo das ordens (`manuais/ordens.json`, item `email_do_contato`), na trava 29 e na seção 2.1 do
+[`fluxo/conversa.md`](fluxo/conversa.md); testes `testes/banco/232_email_do_contato_pelo_jean.sql` e
+`testes/n8n/email_do_contato.mjs`.
+
+- **O problema:** não havia como o Jean gravar o e-mail de um contato; o `ml.contatos.email` só vinha do site da AVX
+  (DEC-331).
+- **O comando:** pelo WhatsApp do Jean, "o e-mail da escalada N é ..." (ou "e-mail do contato N, ..."). O 17 reconhece
+  a frase sem a IA, e o banco confere o e-mail (um só, sem espaço, até 254 letras), acha o contato pela escalada ou pelo
+  id do contato e grava, em minúsculas, com a origem "informado pelo Jean em DD/MM/AAAA" (`ml.contatos.email_origem`).
+  A base legal é a do contato.
+- **Direto, sem o "pode":** gravar um dado que o próprio Jean informou não manda nada a ninguém, como a frase da mesma
+  pessoa (DEC-452); a regra do catálogo (DEC-406) põe no "pode" só dinheiro, apagar dado e mensagem para muita gente. O
+  e-mail não vai a ninguém: serve para reconhecer a pessoa quando ela deixa o mesmo e-mail no site da AVX ou da
+  RXSync (a ficha e as sugestões da mesma pessoa, DEC-331, DEC-356, DEC-452), em vez de tratá-la como alguém novo.
+- **As recusas:** o e-mail inválido, o contato que não existe, o esquecido ou apagado, o de grupo e o que pediu para
+  sair (com o motivo, dito ao Jean como uma pessoa diria).
+- **Apagado a pedido:** o esquecer e o apagar tiram o e-mail (o gatilho do `sql/124`) e a origem (o gatilho novo).
 
 ## DEC-473 — A resposta que o Jean libera numa escalada sai como ele escreveu
 
