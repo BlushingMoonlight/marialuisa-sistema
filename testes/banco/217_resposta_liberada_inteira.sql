@@ -1,5 +1,5 @@
 -- Teste: a resposta que o Jean libera numa escalada sai inteira para o contato (DEC-457, trava 127, sql/217): o e-mail e
--- o telefone do próprio contato passam, o de outra pessoa vira marcador, a orientação para a IA fica sem eles e o
+-- o telefone passam (desde a DEC-473, sql/231, qualquer um que o Jean escreveu; antes, o de outra pessoa virava marcador), a orientação para a IA fica sem eles e o
 -- corte nunca quebra uma palavra. Dados inventados.
 BEGIN;
 DO $t$
@@ -41,31 +41,8 @@ BEGIN
   SELECT id INTO k1 FROM ml.contatos WHERE numero_hmac = h1;
   UPDATE ml.contatos SET estado = 'contatado', ativo = true, email = 'ciclana@exemplo.com.br' WHERE id = k1;
 
-  -- 3. Com o contato: o e-mail e o telefone dele passam; os de outra pessoa viram marcador.
-  v := ml.frase_do_jean('Entre com Ciclana@exemplo.com.br, e o suporte é suporte@exemplo.com.br.', 500, k1);
-  ASSERT v = 'Entre com Ciclana@exemplo.com.br, e o suporte é [e-mail]', 'o e-mail: ' || v;
-  v := ml.frase_do_jean('Ligo no (11) 93456-72' || '71 ou no 11 93456-99' || '99', 500, k1);
-  ASSERT v = 'Ligo no (11) 93456-72' || '71 ou no [número]', 'o telefone: ' || v;
-  v := ml.frase_do_jean('Ou +55 11 93456-72' || '71', 500, k1);
-  ASSERT v = 'Ou +55 11 93456-72' || '71', 'o telefone com o 55: ' || v;
-  -- Os negativos: o mesmo final noutro DDD (o fixo do 19), o CPF, o número de fora sem o "+" e dois números colados.
-  v := ml.frase_do_jean('O fixo (19) 3456-72' || '71', 500, k1);
-  ASSERT v = 'O fixo ([número]', 'o final igual noutro DDD passou: ' || v;
-  v := ml.frase_do_jean('CPF 123.456.' || '789-09', 500, k1);
-  ASSERT v = 'CPF [número]', 'o CPF passou: ' || v;
-  v := ml.frase_do_jean('Ligue 1 415 555 ' || '0100', 500, k1);
-  ASSERT v = 'Ligue [número]', 'o número de fora passou: ' || v;
-  v := ml.frase_do_jean('Os dois 11 93456-72' || '71 11 93456-99' || '99', 500, k1);
-  ASSERT v = 'Os dois [número]', 'os dois colados passaram: ' || v;
-  -- O e-mail de outra pessoa que só contém o dela não passa.
-  v := ml.frase_do_jean('o outro: xciclana@exemplo.com.br', 500, k1);
-  ASSERT v = 'o outro: [e-mail]', 'o e-mail parecido passou: ' || v;
-
-  -- O contato de grupo (o identificador, não um telefone) nunca passa telefone.
-  UPDATE ml.contatos SET numero = '1203630000' || '0093456727' || '1@g.us' WHERE id = k1;
-  v := ml.frase_do_jean('No 11 93456-72' || '71 ou 120363000000934567271', 500, k1);
-  ASSERT v = 'No [número] ou [número]', 'o grupo passou telefone: ' || v;
-  UPDATE ml.contatos SET numero = ml.normalizar_numero('11 93456-72' || '71') WHERE id = k1;
+  -- 3. Com o contato (a resposta que vai à fila dele): desde a DEC-473 (sql/231), como o Jean escreveu; o teste dela é
+  -- o testes/banco/231_resposta_do_jean_como_ele_escreveu.sql.
 
   -- 4. O "libera a escalada N, <resposta>": pelo 17 (a ordem pendente guarda o e-mail dela) e pelo 73 (a fila).
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
@@ -74,11 +51,11 @@ BEGIN
   RETURNING id INTO e;
   UPDATE ml.contatos SET pausado_em = now() WHERE id = k1;
   r := ml.pedir_liberar_contato(e, 'Pode entrar com o e-mail ciclana@exemplo.com.br, e o outro@exemplo.com.br não serve');
-  ASSERT r->>'orientacao' = 'Pode entrar com o e-mail ciclana@exemplo.com.br, e o [e-mail] não serve', 'a ordem pendente: ' || r::text;
+  ASSERT r->>'orientacao' = 'Pode entrar com o e-mail ciclana@exemplo.com.br, e o outro@exemplo.com.br não serve', 'a ordem pendente: ' || r::text;
   r := ml.liberar_contato(e, 'Pode entrar com o e-mail ciclana@exemplo.com.br, e o outro@exemplo.com.br não serve');
   ASSERT (r->>'ok')::boolean AND (r->>'palavras_do_jean')::boolean, 'o liberar: ' || r::text;
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k1 AND direcao = 'saida' AND estado = 'na_fila' AND palavras_do_jean
-                   AND texto = 'Pode entrar com o e-mail ciclana@exemplo.com.br, e o [e-mail] não serve'),
+                   AND texto = 'Pode entrar com o e-mail ciclana@exemplo.com.br, e o outro@exemplo.com.br não serve'),
          'a resposta não foi à fila com o e-mail dela';
   -- O que fica para a IA (a orientação da escalada) continua sem o e-mail (trava 81).
   ASSERT (SELECT orientacao FROM ml.escaladas WHERE id = e) = 'Pode entrar com o e-mail [e-mail] e o [e-mail] não serve',
