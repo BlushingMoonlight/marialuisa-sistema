@@ -125,8 +125,9 @@ manual de prospecção, o de vendas, este e o roteiro do nicho (a seção "Os ro
 
 - **O público:** só empresas: escritórios de arquitetura, escritórios de design de interiores e construtoras e
   incorporadoras de alto padrão. Pessoa física a frio, nunca: o morador chega só pelo site (DEC-331).
-- **As cidades:** Balneário Camboriú, Itapema, Itajaí, Florianópolis e Joinville, ou as que o Jean der na cerca. Fora
-  delas, nenhuma abordagem; se perguntarem por outra cidade, vale "Onde a AVX atende", abaixo.
+- **As cidades:** só Balneário Camboriú, Itapema, Itajaí, Florianópolis e Joinville, as que a Política da AVX cobre
+  (o litoral de Santa Catarina e Joinville). Outra cidade pede mudar a Política antes. Fora delas, nenhuma abordagem; se
+  perguntarem por outra cidade, vale "Onde a AVX atende", abaixo.
 - **A oferta:** só a reunião com a equipe da AVX, gratuita e sem compromisso, como diz o material. Nada de preço,
   valor, desconto, condição, comissão nem reserva técnica (a RT só se perguntarem, como na seção dela).
 - **Só o escritório, nunca o cliente dele** (trava 68, DEC-339): a escuta fica no tipo de projeto e na fase da obra.
@@ -155,7 +156,9 @@ manual de prospecção, o de vendas, este e o roteiro do nicho (a seção "Os ro
 Os roteiros dos três nichos da AVX, escritos a partir do material para arquitetos, da ficha técnica e deste manual,
 para o Jean aprovar no PR. Antes da primeira rodada de cada nicho, o Projeto faz a pesquisa do nicho (DEC-105) e grava
 o roteiro na `ml.roteiros` com o negócio `avx`, sem trocar o texto aprovado aqui. A abertura só vira a abertura
-testada do nicho depois de sair na primeira rodada (trava 126). Cada "/" é uma mensagem. A ordem dos nichos:
+testada do nicho depois de sair na primeira rodada (trava 126). Cada "/" é uma mensagem. As aberturas começam com "Oi, tudo bem?",
+sem "bom dia" nem "boa tarde": o texto aprovado sai igual a qualquer hora do lote, e o
+cumprimento pela hora fica para as respostas (DEC-139). A ordem dos nichos:
 arquitetura, design de interiores, construtoras e incorporadoras.
 
 ### As objeções dos três nichos
@@ -187,10 +190,10 @@ fase de projeto.
 
 ### Escritórios de arquitetura
 
-- **Abertura A (o projeto):** "Oi, boa tarde, tudo bem? Aqui é a Maria, da AVX, de automação residencial / Achei o
+- **Abertura A (o projeto):** "Oi, tudo bem? Aqui é a Maria, da AVX, de automação residencial / Achei o
   escritório de vocês no Google, pelos projetos residenciais / Como vocês resolvem a automação nos projetos, pra ela não
   desenhar por cima do que vocês desenharam?"
-- **Abertura B (o cliente que liga):** "Oi, boa tarde, tudo bem? Aqui é a Maria, da AVX, de automação residencial /
+- **Abertura B (o cliente que liga):** "Oi, tudo bem? Aqui é a Maria, da AVX, de automação residencial /
   Achei o escritório de vocês no Google, pelos projetos residenciais / Quando alguma coisa da automação para numa casa
   que vocês entregaram, quem o cliente costuma procurar?"
 - **O que pesa:** o projeto que não muda, a obra que não atrasa e o cliente que não liga para o escritório quando algo
@@ -199,10 +202,10 @@ fase de projeto.
 
 ### Escritórios de design de interiores
 
-- **Abertura A (a parede limpa):** "Oi, boa tarde, tudo bem? Aqui é a Maria, da AVX, de automação residencial / Achei
+- **Abertura A (a parede limpa):** "Oi, tudo bem? Aqui é a Maria, da AVX, de automação residencial / Achei
   o escritório de vocês no Google, pelos projetos de interiores residenciais / Como vocês fazem quando o cliente quer
   automação e o ambiente não pode ficar cheio de teclas na parede?"
-- **Abertura B (o cliente que liga):** "Oi, boa tarde, tudo bem? Aqui é a Maria, da AVX, de automação residencial /
+- **Abertura B (o cliente que liga):** "Oi, tudo bem? Aqui é a Maria, da AVX, de automação residencial /
   Achei o escritório de vocês no Google, pelos projetos de interiores residenciais / Quando alguma coisa da automação
   para num ambiente que vocês entregaram, quem o cliente costuma procurar?"
 - **O que pesa:** as teclas que se multiplicam (um interruptor por circuito, um controle por aparelho, um app por
@@ -211,10 +214,10 @@ fase de projeto.
 
 ### Construtoras e incorporadoras
 
-- **Abertura A (o empreendimento):** "Oi, boa tarde, tudo bem? Aqui é a Maria, da AVX, de automação residencial /
+- **Abertura A (o empreendimento):** "Oi, tudo bem? Aqui é a Maria, da AVX, de automação residencial /
   Achei a construtora de vocês no Google, pelos empreendimentos de alto padrão / Como a automação entra hoje nos
   empreendimentos de vocês, já no projeto ou depois, com cada morador?"
-- **Abertura B (o que deixar previsto):** "Oi, boa tarde, tudo bem? Aqui é a Maria, da AVX, de automação residencial /
+- **Abertura B (o que deixar previsto):** "Oi, tudo bem? Aqui é a Maria, da AVX, de automação residencial /
   Achei a construtora de vocês no Google, pelos empreendimentos de alto padrão / Em que fase da obra vocês costumam
   definir o que deixar previsto pra iluminação e cortinas?"
 - **O que pesa:** o que deixar previsto na obra, família por família (a ficha técnica), e o empreendimento: a AVX faz

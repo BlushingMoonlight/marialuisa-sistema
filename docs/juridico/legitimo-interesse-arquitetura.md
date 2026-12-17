@@ -2,7 +2,8 @@
 
 O teste de balanceamento do nicho de escritórios de arquitetura na prospecção da AVX, no modelo do Anexo II do guia de legítimo
 interesse da ANPD (`LEIA-ME.md`). Revisto e aprovado pelo Jean em 09/12/2026, como estava
-(DEC-339).
+(DEC-339); na versão `2026-12-v3` (DEC-464), os retornos e os dados foram alinhados à Política da AVX, versão 11, e a
+versão nova volta à conferência do Jean.
 
 ## Cabeçalho
 
@@ -10,15 +11,15 @@ interesse da ANPD (`LEIA-ME.md`). Revisto e aprovado pelo Jean em 09/12/2026, co
 | --- | --- |
 | Operação/tratamento | Prospecção comercial de escritórios de arquitetura pelo WhatsApp, feita pela Maria Luísa para a AVX |
 | Data do teste | 03/12/2026 |
-| Atualizações | versão `2026-12-v2` (04/12/2026: sem o CNPJ, DEC-224; o parágrafo na Política, DEC-226); a `2026-12-v1` foi a primeira |
+| Atualizações | versão `2026-12-v3` (17/12/2026, DEC-464: os retornos e os dados alinhados à Política da AVX, versão 11); a `2026-12-v2` (04/12/2026: sem o CNPJ, DEC-224; o parágrafo na Política, DEC-226); a `2026-12-v1` foi a primeira |
 | Preenchido por | o Claude; revisto e aprovado pelo Jean em 09/12/2026 (DEC-339) |
-| Dados pessoais tratados | o nome do escritório, o número comercial publicado no Google Maps, a cidade, a atividade e até 10 fatos públicos do escritório (o site, os projetos que ele mesmo publica); o escritório pode ser de um arquiteto só, por isso o número é tratado como dado pessoal |
+| Dados pessoais tratados | o nome do escritório, o número comercial publicado no Google Maps, a cidade e o bairro, o endereço, o site, a nota e o número de avaliações, a categoria, a origem (a busca e a data) e a conversa, como diz a Política da AVX (versão 11); o escritório pode ser de um arquiteto só, por isso o número é tratado como dado pessoal |
 | Finalidade do tratamento | oferecer ao escritório a automação residencial da AVX para os projetos dos clientes dele |
 | Hipótese legal utilizada | Legítimo interesse (LGPD, art. 7º, IX, e art. 10), da AVX |
 
 ## Parte 1: finalidade
 
-**Natureza dos dados pessoais.** Dados de contato profissional e fatos públicos da empresa. **Nenhum dado sensível**
+**Natureza dos dados pessoais.** Dados de contato profissional e os dados públicos da empresa no Google Maps. **Nenhum dado sensível**
 (art. 5º, II) entra. Além disso, por minimização (e por serem dados de terceiros):
 **nenhuma pergunta sobre a casa, a planta, o endereço ou a vida de um cliente do arquiteto**, e nenhum dado do conselho profissional (o CAU bloqueia robôs). O guia lembra que o legítimo interesse não vale para dado sensível; por isso, o que for sensível
 nunca entra (trava 68).
@@ -42,12 +43,16 @@ Jean aprova (DEC-210), com a verba e os limites dela.
 - É necessário: sem o número comercial não há como apresentar o serviço a quem não conhece a AVX.
 - Meios menos intrusivos: anúncio pago e conteúdo também são usados pelos negócios, mas não chegam a quem não procura;
   o contato direto, curto e com saída, é o meio proporcional para empresas.
-- É proporcional: uma abertura de 1 a 3 linhas, no máximo 2 retornos, cada um com um ângulo novo, e nada depois de um
-  "não".
+- É proporcional: uma abertura de 1 a 3 linhas, uma vez só (DEC-391); a quem respondeu e parou, um retorno só
+  (DEC-364); a quem nunca respondeu, nada, como diz a Política da AVX; e nada depois de um "não". Na AVX, o "com um
+  retorno" (DEC-183, um retorno a quem nunca respondeu) não se usa, porque a Política não prevê essa mensagem.
 
 **Minimização.**
-- Só o necessário: o nome da empresa, o número comercial publicado, a cidade, a atividade e até 10 fatos públicos da
-  empresa, cada um com o link, o trecho e a data, que vencem em 90 dias.
+- Só o necessário, os mesmos dados que a Política da AVX (versão 11, seção 3) diz guardar: o nome da empresa, o
+  telefone comercial que ela publicou, a cidade e o bairro, o endereço, o site, a nota e o número de avaliações, a
+  categoria do negócio, de onde veio o contato (a busca e a data) e a conversa; se a empresa indicar quem cuida do
+  assunto, o nome e o número que ela passou. Os fatos públicos da empresa (o trecho do site com o link e a data) não
+  entram: a Política não os cobre.
 - O que fica de fora: o telefone pessoal de sócio, as redes sociais, a vida pessoal, os dados do CNPJ (a conferência
   saiu, DEC-224) e os conselhos profissionais (DEC-216). Quem falou nos últimos 6 meses ou já está no CRM nem é pesquisado.
 
@@ -87,8 +92,9 @@ AVX neste tratamento.
 - **A guarda:** o diário de bordo guarda 6 meses, sem texto de mensagem; o registro de cada contato (art. 37) guarda a
   origem, a base legal e esta versão do teste (`LEIA-ME.md`).
 - **A Revisora** confere toda mensagem antes de sair, inclusive o tamanho, a pergunta única e o respeito ao pedido para sair (DEC-215).
-- **A transparência:** hoje, só a resposta quando a pessoa pergunta. Com a revisão jurídica feita (DEC-339), um parágrafo
-  curto na Política da AVX (DEC-226): a origem (o número comercial no Google Maps), a finalidade, o prazo e como sair.
+- **A transparência:** a resposta quando a pessoa pergunta e o parágrafo da prospecção na Política da AVX (DEC-226),
+  que já saiu na versão 11: a origem (o número comercial no Google Maps), a finalidade, o prazo e como sair.
+- **A frio, uma vez só** (DEC-391) e **uma marca não aborda a frio quem já é contato da outra** (DEC-460).
 
 ## Conclusão
 
@@ -101,4 +107,6 @@ AVX neste tratamento.
 
 ## Questões abertas para o Jean
 
-- Nenhuma. A revisão jurídica foi feita (DEC-339).
+- A conferência da versão `2026-12-v3` (DEC-464): muda só o alinhamento à Política da AVX, versão 11 (um retorno só a
+  quem respondeu e parou, nada a quem nunca respondeu, sem o "com um retorno"; os dados da Política, sem os fatos
+  públicos). A sugestão: aprovar como está.

@@ -13,13 +13,13 @@ até o Jean conferir e aprovar** (DEC-218): até lá, o nicho não entra na cerc
 | Data do teste | 17/12/2026 |
 | Atualizações | versão `2026-12-v1`, a primeira (DEC-464) |
 | Preenchido por | o Claude; aguarda a revisão e a aprovação do Jean (DEC-218) |
-| Dados pessoais tratados | o nome da construtora ou da incorporadora, o número comercial publicado no Google Maps, a cidade, a atividade e até 10 fatos públicos da empresa (o site, os empreendimentos que ela mesma publica); a empresa costuma ter mais gente, mas o número comercial pode cair no celular de quem atende, por isso ele é tratado como dado pessoal |
+| Dados pessoais tratados | o nome da construtora ou da incorporadora, o número comercial publicado no Google Maps, a cidade e o bairro, o endereço, o site, a nota e o número de avaliações, a categoria, a origem (a busca e a data) e a conversa, como diz a Política da AVX (versão 11); a empresa costuma ter mais gente, mas o número comercial pode cair no celular de quem atende, por isso ele é tratado como dado pessoal |
 | Finalidade do tratamento | oferecer à construtora ou à incorporadora a automação residencial da AVX para os empreendimentos dela |
 | Hipótese legal utilizada | Legítimo interesse (LGPD, art. 7º, IX, e art. 10), da AVX |
 
 ## Parte 1: finalidade
 
-**Natureza dos dados pessoais.** Dados de contato profissional e fatos públicos da empresa. **Nenhum dado sensível**
+**Natureza dos dados pessoais.** Dados de contato profissional e os dados públicos da empresa no Google Maps. **Nenhum dado sensível**
 (art. 5º, II) entra. Além disso, por minimização (e por serem dados de terceiros):
 **nenhuma pergunta sobre os compradores, os moradores, as unidades vendidas ou a vida de alguém ligado ao
 empreendimento**, e nenhum dado de conselho profissional (do engenheiro responsável, por exemplo). O guia lembra que o legítimo interesse não vale para dado sensível; por isso, o que for sensível
@@ -44,12 +44,16 @@ Jean der (DEC-460), dentro da cerca que ele aprova (DEC-210), com a parte da ver
 - É necessário: sem o número comercial não há como apresentar o serviço a quem não conhece a AVX.
 - Meios menos intrusivos: anúncio pago e conteúdo também são usados pelos negócios, mas não chegam a quem não procura;
   o contato direto, curto e com saída, é o meio proporcional para empresas.
-- É proporcional: uma abertura de 1 a 3 linhas, no máximo 2 retornos, cada um com um ângulo novo, e nada depois de um
-  "não".
+- É proporcional: uma abertura de 1 a 3 linhas, uma vez só (DEC-391); a quem respondeu e parou, um retorno só
+  (DEC-364); a quem nunca respondeu, nada, como diz a Política da AVX; e nada depois de um "não". Na AVX, o "com um
+  retorno" (DEC-183, um retorno a quem nunca respondeu) não se usa, porque a Política não prevê essa mensagem.
 
 **Minimização.**
-- Só o necessário: o nome da empresa, o número comercial publicado, a cidade, a atividade e até 10 fatos públicos da
-  empresa, cada um com o link, o trecho e a data, que vencem em 90 dias.
+- Só o necessário, os mesmos dados que a Política da AVX (versão 11, seção 3) diz guardar: o nome da empresa, o
+  telefone comercial que ela publicou, a cidade e o bairro, o endereço, o site, a nota e o número de avaliações, a
+  categoria do negócio, de onde veio o contato (a busca e a data) e a conversa; se a empresa indicar quem cuida do
+  assunto, o nome e o número que ela passou. Os fatos públicos da empresa (o trecho do site com o link e a data) não
+  entram: a Política não os cobre.
 - O que fica de fora: o telefone pessoal de sócio, as redes sociais, a vida pessoal, os dados do CNPJ (a conferência
   saiu, DEC-224) e os conselhos profissionais (DEC-216).
 - Nada do comprador nem do morador: a conversa fica no empreendimento e na obra (o que deixar previsto), nunca nas
@@ -93,7 +97,7 @@ AVX neste tratamento.
 - **A Revisora** confere toda mensagem antes de sair, inclusive o tamanho, a pergunta única e o respeito ao pedido para sair (DEC-215).
 - **A transparência:** a resposta quando a pessoa pergunta e o parágrafo da prospecção na Política da AVX (DEC-226),
   que já saiu na versão 11: a origem (o número comercial no Google Maps), a finalidade, o prazo e como sair.
-- **A frio, uma vez só** (DEC-391) e **uma marca não aborda a frio quem já é contato da outra** (DEC-342).
+- **A frio, uma vez só** (DEC-391) e **uma marca não aborda a frio quem já é contato da outra** (DEC-460).
 
 ## Conclusão
 
