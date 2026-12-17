@@ -115,14 +115,15 @@ Os motivos:
 | `nicho_sem_abertura` | No "bora trabalhar": um nicho das frentes não está na lista dos nichos nem tem um roteiro da RXSync com esse nome, e a cerca inteira não liga (DEC-418, DEC-442). A recusa traz em `nichos` os nichos recusados, com o nome como o Jean escreveu (DEC-445): diga a ele quais foram e confira o nome; o nicho novo entra na lista, ligado ao roteiro testado dele, por PR. A lista vazia quer dizer uma frente sem nicho. O nicho conhecido sem abertura testada não recusa: volta em `nichos_sem_abertura` |
 | `cerca_incompleta` | No "bora trabalhar": a cerca não veio, veio sem a região e sem as frentes, ou com mais de 10 frentes. Monte com o Jean a região ou as frentes (de 1 a 10) e peça a aprovação de novo |
 | `regiao_invalida` | No "bora trabalhar": a região não é `Brasil` nem a sigla de um estado. Pergunte ao Jean qual região |
-| `negocio_do_nicho` | No "bora trabalhar": o `negocio` da frente não é o do nicho na lista dos nichos. Hoje, todo nicho é da RXSync: corrija o `negocio` para `rxsync` |
+| `negocio_do_nicho` | No "bora trabalhar" e no "criar missão": o `negocio` da frente ou da prospecção não é o do nicho na lista dos nichos. Os nichos da AVX (`escritorios de arquitetura`, `escritorios de design de interiores`, `construtoras e incorporadoras`) são só da AVX; os outros, da RXSync: corrija o `negocio` (DEC-462) |
 | `cidade_invalida` | No "bora trabalhar": a cidade de uma frente veio vazia ou com número ou símbolo (só letras, espaço, ponto, apóstrofo e hífen, de 2 a 80). Pergunte ao Jean o nome da cidade |
 | `parar_tudo_ligado`, `numero_fora` | No "bora trabalhar": o "parar tudo" está ligado (no `ligar` e no `retomar`), ou o meu número está fora do ar (no `ligar` e no `retomar_frente`). Diga isso ao Jean; a cerca liga, ou volta, depois que ele soltar o "parar tudo" ou que o número voltar |
 | `cerca_nao_ligada`, `cerca_nao_pausada`, `sem_cerca` | No "bora trabalhar": pausar só a cerca ligada, retomar só a pausada; no "mudar verba e meta", sem nenhuma cerca ainda. Leia o estado da cerca na "Ler estado" e diga ao Jean como ela está; sem cerca, primeiro o `ligar` |
 | `frente_nao_freada`, `frente_invalida`, `frente_sem_meta` | No `retomar_frente`: o número não é de uma frente freada. No "mudar verba e meta" com a `frente`: o número não é de uma frente da cerca, ou veio sem a `amostra_minima` nem os `resultados_meta` (a frente só muda a meta). Confira o número na "Ler estado" e repita |
 | `meta_invalida`, `nada_para_mudar` | No "mudar verba e meta": a `amostra_minima` fora de 20 a 200 ou os `resultados_meta` fora de 1 a 20; ou não veio nada para mudar. Pergunte ao Jean o número que ele quer |
 | `verba_fora_do_teto`, `teto_dia_fora` | No "bora trabalhar" e no "mudar verba e meta": a verba do mês acima de R$ 600, ou o teto do dia acima de R$ 40 ou da verba do mês (DEC-343) |
-| `avx_so_site` | No "bora trabalhar": a AVX ficou só com o site (DEC-331); ela não prospecta para a AVX, e a frente da AVX não entra na cerca. Diga ao Jean que a AVX só recebe quem pede pela ficha do site |
+| `avx_prospeccao_desligada` | No "criar missão" (a prospecção nova, a rodada nova ou a indicação) e no "bora trabalhar" com o `negocio` `avx`: o `avx.prospeccao` está desligado (ou o `avx.tudo`, ou o "parar tudo"). Diga ao Jean que a AVX só prospecta com ele ligado ("liga avx.prospeccao" e o "pode"); o recado dele a quem já conversou passa (DEC-462) |
+| `nicho_fora_da_avx` | No "criar missão" com o `negocio` `avx`: o nicho não é um dos da AVX. Use um deles, com o nome como está na lista: `escritorios de arquitetura`, `escritorios de design de interiores` ou `construtoras e incorporadoras`; nicho novo da AVX só por PR (DEC-462) |
 
 ## 5.3 O CRM
 
@@ -221,8 +222,8 @@ Jean é avisado (conforme a preferência da missão). Para voltar a falar com al
 Procurar clientes para um negócio do Jean, falar com eles a frio pelo WhatsApp e entregar a ele quem tem interesse (o
 lead). O desenho está em `docs/fluxo/prospeccao.md`.
 
-**Só para um negócio com manual** (DEC-164): hoje, a RXSync; a prospecção da AVX saiu (DEC-331), e a AVX ficou só com o
-site. O nome do negócio vai só com letras minúsculas
+**Só para um negócio com manual** (DEC-164): hoje, a RXSync e a AVX. A AVX só prospecta empresas (pessoa física, nunca
+a frio), nos nichos dela e nas cidades que o Jean der, com o `avx.prospeccao` ligado (DEC-462). O nome do negócio vai só com letras minúsculas
 (e `_`), como o nome do arquivo do manual. Para outro negócio, não monte a prospecção: diga
 ao Jean que falta o manual do negócio (os fatos e o preço), que entra por PR, e que a missão abre depois do Merge. Se
 o pedido chegar assim mesmo, o servidor recusa com `sem_manual`.

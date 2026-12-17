@@ -59,7 +59,7 @@ caso('o que vale sempre ficou no projeto.md', () => {
 caso('o texto que saiu do projeto.md está no detalhe', () => {
   for (const s of ['**Antes de toda prospecção, sempre, sem o Jean pedir: a pesquisa do nicho** (DEC-105)', '| `sem_manual` | Na prospecção e no "bora trabalhar":',
     '**O "esquecer alguém"** (DEC-142) apaga sem volta', 'Esta seção também é a instrução do workflow 17', '| trocar o número | 82 - Empresa - Trocar o número |',
-    '**As análises da Analista** (DEC-280)', '**O CRM** (DEC-185, DEC-187) você lê pela "Ler CRM"', '| `avx_so_site` |'])
+    '**As análises da Analista** (DEC-280)', '**O CRM** (DEC-185, DEC-187) você lê pela "Ler CRM"', '| `avx_prospeccao_desligada` |'])
     assert.ok(detalhe.includes(s), `falta no detalhe: ${s}`);
 });
 
