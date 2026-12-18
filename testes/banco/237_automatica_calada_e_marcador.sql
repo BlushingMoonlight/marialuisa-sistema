@@ -20,6 +20,9 @@ BEGIN
   ASSERT ml.resposta_automatica('Recebemos sua mensagem e logo retornamos.') = 'ausencia', 'o recebemos sua mensagem';
   -- A saudação só de padrões fracos que fecha com o fecho pronto (DEC-481): saudação.
   ASSERT ml.resposta_automatica('Bom dia, recebemos sua mensagem. Como podemos ajudar?') = 'saudacao', 'o recebemos com o fecho';
+  -- Os boas-vindas e o "obrigado por entrar em contato" puros continuam saudação.
+  ASSERT ml.resposta_automatica('Seja bem-vinda à Clínica Sorriso!') = 'saudacao', 'o seja bem-vinda puro';
+  ASSERT ml.resposta_automatica('Obrigado por entrar em contato conosco!') = 'saudacao', 'o obrigado por entrar em contato puro';
   -- As pessoas continuam pessoas: a pergunta de verdade, a recepção que responde, a primeira pessoa.
   FOREACH v_txt IN ARRAY ARRAY['Isso é mensagem automática?', 'Como podemos ajudar? Não entendi a proposta',
       'Oi! Atendemos de segunda a sexta, por quê?', 'Obrigado pelo contato! Tenho interesse sim, pode mandar',
@@ -28,7 +31,12 @@ BEGIN
       -- Os padrões fracos com mais alguma coisa de pessoa (o revisor do PR #303): nunca automáticos.
       'Agradecemos o contato, mas não temos interesse', 'Recebemos sua mensagem, a doutora vai ver amanhã',
       'Recebemos sua mensagem sim, pode mandar o valor', 'Veja o catálogo que te mandei',
-      'Boa tarde, bem-vinda a clínica, sou a Ana, quem fala', 'Já será atendido pela Ana', 'Bom dia.'] LOOP
+      'Boa tarde, bem-vinda a clínica, sou a Ana, quem fala', 'Já será atendido pela Ana', 'Bom dia.',
+      -- Sem pontuação, o nome do lugar não engole o resto; e o boas-vindas com o "seja" e o "obrigado por entrar em
+      -- contato" (fortes no sql/196) também são fracos: com frase de pessoa depois, pessoa.
+      'Bem vinda a clinica sorriso a doutora atende terca e quinta',
+      'Obrigada por entrar em contato conosco! Sim, atendemos Unimed.',
+      'Seja bem-vinda à Clínica Sorriso! A doutora atende terça e quinta.'] LOOP
     ASSERT ml.resposta_automatica(v_txt) IS NULL, 'a frase de pessoa contou como automática: ' || v_txt;
   END LOOP;
 

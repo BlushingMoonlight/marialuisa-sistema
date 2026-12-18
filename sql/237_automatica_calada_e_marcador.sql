@@ -26,11 +26,12 @@ COMMENT ON COLUMN ml.mensagens.automatica IS 'Na entrada: ausencia ou saudacao q
 
 -- ---------- 2. O texto pronto, com os padrões que faltavam ----------
 -- A do sql/196 (DEC-424) com mais frases de empresa, em dois grupos:
---   - os padrões fortes (os do sql/196 e o horário com dois-pontos): contam em qualquer ponto do texto, como antes;
+--   - os padrões fortes (os de ausência do sql/196 e o horário com dois-pontos): contam em qualquer ponto do texto;
 --   - os padrões fracos ("recebemos sua mensagem", "agradecemos o seu contato", "será atendido", o catálogo, o
---     "bem-vindo à ..." sem o "seja"), que uma pessoa também escreve: só contam quando o texto não tem mais nada de
---     pessoa. Tirados os fracos, a saudação ("bom dia", "olá"), o fecho pronto de empresa ("e logo retornamos") e o
---     link, não pode sobrar nenhuma letra nem número. "Recebemos sua mensagem, a doutora vai ver amanhã" é pessoa.
+--     "bem-vindo à ..." com ou sem o "seja" e o "obrigado por entrar em contato", que eram fortes no sql/196), que uma
+--     pessoa também escreve: só contam quando o texto não tem mais nada de pessoa. Tirados os fracos, a saudação ("bom
+--     dia", "olá"), o fecho pronto de empresa ("e logo retornamos", "logo falamos com você") e o link, não pode sobrar
+--     nenhuma letra nem número. "Recebemos sua mensagem, a doutora vai ver amanhã" é pessoa.
 -- O "?" continua barrando, menos o fecho pronto da saudação de empresa ("como podemos ajudar?", "em que podemos
 -- ajudar?", no plural), que sai do texto antes da conferência: o resto ainda precisa ser frase pronta, e "isso é
 -- mensagem automática?" continua sendo uma pessoa. O texto só de fracos que fechava com esse fecho é saudação.
@@ -53,31 +54,30 @@ AS $fn$
       OR t ~ 'nosso horario de (atendimento|funcionamento) (e|eh|:)'
       OR t ~ 'horario de (atendimento|funcionamento) ?:'
       THEN 'ausencia'
-    -- A saudação, os padrões fortes do sql/196: o boas-vindas com o "seja" e o "obrigado por entrar em contato".
-    WHEN t ~ 'seja(m)? (muito )?bem ?-? ?vind[oa]s? (a|ao|na|no)\M'
-      OR t ~ '(obrigad[oa]s?|agradecemos) por entrar em contato (com|conosco)'
-      THEN 'saudacao'
     -- Os padrões fracos: só com o resto vazio.
     WHEN t ~ fraco AND regexp_replace(
            regexp_replace(t, fraco || '|\m(ola|oi|bom dia|boa tarde|boa noite|tudo bem|tudo bom)\M'
-                             || '|\m(e )?(logo|ja|em breve) (te )?(retornamos|respondemos)\M'
+                             || '|\m(e )?(logo|ja|em breve) (te )?(retornamos|respondemos|falamos com voce)\M'
                              || '|https?://\S+|www\.\S+|wa\.me/\S+', '', 'g'),
            '[^[:alnum:]]', '', 'g') = ''
-      THEN CASE WHEN t <> t0 OR t ~ '(catalogo|bem ?-? ?vind)' THEN 'saudacao' ELSE 'ausencia' END
+      THEN CASE WHEN t <> t0 OR t ~ '(catalogo|bem ?-? ?vind|por entrar em contato)' THEN 'saudacao' ELSE 'ausencia' END
   END
   FROM (SELECT t0,
                -- O fecho pronto da saudação de empresa, no plural: sai antes do "?".
                regexp_replace(t0, '(como|em que) podemos (te |lhe )?(ajudar|ser uteis?)( (voce|hoje))?\s*\?', '', 'g') AS t,
-               -- Os padrões fracos; o "bem-vindo à ..." leva o nome do lugar até a pontuação.
+               -- Os padrões fracos. O "bem-vindo à ..." (com ou sem o "seja") e o "obrigado por entrar em contato com ..." levam
+               -- o nome do lugar, até 4 palavras, só com a pontuação ou o fim do texto logo depois: sem pontuação, o resto é
+               -- de pessoa ("Bem vinda a clinica sorriso a doutora atende terca e quinta").
                '(recebemos (a )?sua mensagem'
                || '|agradecemos (o seu|seu|o|a sua|sua) (contato|mensagem)'
                || '|(em instantes|em breve|logo|ja) (voce )?sera atendid[oa]'
                || '|(confira|conheca|acesse|veja) (o |o nosso |nosso )catalogo( completo)?'
-               || '|(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no) [^.!,;:]*)' AS fraco
+               || '|(seja(m)? )?(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no) (\S+ ?){1,4}(?=[.!,;:]|$)'
+               || '|(obrigad[oa]s?|agradecemos) por entrar em contato (conosco|com (\S+ ?){1,4}(?=[.!,;:]|$)))' AS fraco
         FROM (SELECT regexp_replace(translate(lower(btrim(COALESCE(p_texto, ''))), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
                                     '\s+', ' ', 'g') AS t0) n) x;
 $fn$;
-COMMENT ON FUNCTION ml.resposta_automatica(text) IS 'O texto pronto da mensagem automática da empresa (DEC-424, DEC-481, trava 129): ausencia, saudacao ou nada; os padrões fortes em qualquer ponto, os fracos (recebemos sua mensagem, agradecemos o contato, será atendido, catálogo, bem-vindo) só com o resto vazio ou só saudação; nunca com "?" (menos o fecho "como podemos ajudar?"). Sozinho não basta: a ml.entrada_automatica confere também a hora.';
+COMMENT ON FUNCTION ml.resposta_automatica(text) IS 'O texto pronto da mensagem automática da empresa (DEC-424, DEC-481, trava 129): ausencia, saudacao ou nada; os padrões fortes em qualquer ponto, os fracos (recebemos sua mensagem, agradecemos o contato, será atendido, catálogo, bem-vindo, obrigado por entrar em contato) só com o resto vazio ou só saudação; nunca com "?" (menos o fecho "como podemos ajudar?"). Sozinho não basta: a ml.entrada_automatica confere também a hora.';
 REVOKE ALL ON FUNCTION ml.resposta_automatica(text) FROM PUBLIC;
 
 -- ---------- 3. Calar a resposta automática logo depois da IA ----------

@@ -45,18 +45,22 @@ seção 3.24 do [`fluxo/negocios.md`](fluxo/negocios.md). Nada liga nem desliga.
 - **A frase de espera:** a `ml.esperas_das_retidas` nunca manda a espera curta para a escalada retida de uma mensagem
   automática (marcada ou com o texto pronto) nem ao contato marcado como robô; a escalada fica decidida, sem mensagem.
   Vale também para as escaladas abertas antes deste conserto.
-- **Os padrões novos (`ml.resposta_automatica`), em dois grupos:** o horário com dois-pontos é forte, como os da
-  DEC-424, e conta em qualquer ponto do texto. Os fracos, que uma pessoa também escreve (o catálogo, o "agradecemos o
-  seu contato", o "recebemos sua mensagem", o "em breve você será atendido", o "olá, bem-vindo à ..." sem o "seja"), só
-  contam quando o texto não tem mais nada de pessoa: tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo
-  retornamos") e o link, não sobra nenhuma letra nem número. Com um padrão forte, o texto já conta por ele. O fecho
+- **Os padrões (`ml.resposta_automatica`), em dois grupos:** os fortes são os de ausência da DEC-424 e o horário com
+  dois-pontos, e contam em qualquer ponto do texto. Os fracos, que uma pessoa também escreve (o catálogo, o "agradecemos
+  o seu contato", o "recebemos sua mensagem", o "em breve você será atendido", o "bem-vindo à ..." com ou sem o "seja" e
+  o "obrigado por entrar em contato", estes dois fortes até aqui), só contam quando o texto não tem mais nada de pessoa:
+  tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo retornamos", "logo falamos com você") e o link,
+  não sobra nenhuma letra nem número. O nome do lugar depois do "bem-vindo à" ou do "entrar em contato com" vai até 4
+  palavras e só com a pontuação ou o fim do texto logo depois. Com um padrão forte, o texto já conta por ele. O fecho
   pronto da saudação de empresa, no plural ("como podemos ajudar?", "em que podemos ajudar?"), sai antes da conferência
   do "?"; o texto só de fracos que fechava com ele é saudação ("Bom dia, recebemos sua mensagem. Como podemos
   ajudar?", como a saudação com o fecho desta DEC; a hora e o sinal de pessoa da IA continuam valendo). As frases de
   pessoa continuam pessoa: as do revisor do #251, "Vi o catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a
   sexta, por quê?", e as do revisor do #303, "Agradecemos o contato, mas não temos interesse", "Recebemos sua mensagem,
   a doutora vai ver amanhã", "Recebemos sua mensagem sim, pode mandar o valor", "Veja o catálogo que te mandei", "Boa
-  tarde, bem-vinda à clínica, sou a Ana, quem fala" e "Já será atendido pela Ana".
+  tarde, bem-vinda à clínica, sou a Ana, quem fala", "Já será atendido pela Ana", "Bem vinda a clinica sorriso a
+  doutora atende terca e quinta" (sem pontuação), "Obrigada por entrar em contato conosco! Sim, atendemos Unimed." e
+  "Seja bem-vinda à Clínica Sorriso! A doutora atende terça e quinta".
 - **O sinal de pessoa da IA, completo:** o "É resposta automática?" do 21 (e a marca do robô na "Gravar a resposta")
   trata como pessoa qualquer estado além do "respondeu" (interessado, lead, sem interesse, agora não, precisa do Jean,
   quer fechar, proposta, e o que vier), o pedido para sair, a pergunta se é IA, o "não é comigo", o horário pedido, o

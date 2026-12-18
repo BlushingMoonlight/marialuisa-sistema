@@ -1678,14 +1678,18 @@ flowchart TD
   "não é comigo", o horário pedido, o dia para chamar, a indicação ou o recado. A pessoa nunca é calada como robô.
 - **Os padrões que faltavam:** o horário com dois-pontos ("Horário de atendimento: ..."), forte como os da DEC-424, conta
   em qualquer ponto do texto. Os fracos, que uma pessoa também escreve (o catálogo, "confira nosso catálogo"; o
-  "agradecemos o seu contato"; o "recebemos sua mensagem"; o "em breve você será atendido"; o "olá, bem-vindo à ..." sem
-  o "seja"), só contam quando o texto não tem mais nada de pessoa: tirados eles, a saudação ("bom dia", "olá"), o fecho
-  pronto ("e logo retornamos") e o link, não sobra nenhuma letra nem número. O fecho "como podemos ajudar?" ou "em que
+  "agradecemos o seu contato"; o "recebemos sua mensagem"; o "em breve você será atendido"; o "bem-vindo à ..." com ou
+  sem o "seja"; o "obrigado por entrar em contato", estes dois fortes na DEC-424), só contam quando o texto não tem mais
+  nada de pessoa: tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo retornamos", "logo falamos com
+  você") e o link, não sobra nenhuma letra nem número; o nome do lugar vai até 4 palavras, com a pontuação ou o fim
+  logo depois. O fecho "como podemos ajudar?" ou "em que
   podemos ajudar?" (no plural) sai antes da conferência do "?", e o texto só de fracos que fechava com ele é saudação
   ("Bom dia, recebemos sua mensagem. Como podemos ajudar?"). Continuam pessoa: "Isso é mensagem automática?", "Vi o
   catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a sexta, por quê?", "Recebemos sua mensagem, a doutora
   vai ver amanhã", "Agradecemos o contato, mas não temos interesse", "Veja o catálogo que te mandei", "Já será atendido
-  pela Ana" e "Boa tarde, bem-vinda à clínica, sou a Ana, quem fala".
+  pela Ana", "Boa tarde, bem-vinda à clínica, sou a Ana, quem fala", "Bem vinda a clinica sorriso a doutora atende
+  terca e quinta", "Obrigada por entrar em contato conosco! Sim, atendemos Unimed." e "Seja bem-vinda à Clínica
+  Sorriso! A doutora atende terça e quinta".
 - **O que grava:** a coluna `automatica` da mensagem de entrada (`ausencia` ou `saudacao`); a marca do robô, como na
   DEC-424 (na prospecção, os retornos dela para a pessoa param); o estado do contato volta de "respondeu" a
   "contatado" quando nenhuma entrada dele é de pessoa. Ela espera a próxima mensagem da pessoa, que tira a marca
