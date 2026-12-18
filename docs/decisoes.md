@@ -51,7 +51,9 @@ seção 3.24 do [`fluxo/negocios.md`](fluxo/negocios.md). Nada liga nem desliga.
   o "obrigado por entrar em contato", estes dois fortes até aqui), só contam quando o texto não tem mais nada de pessoa:
   tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo retornamos", "logo falamos com você") e o link,
   não sobra nenhuma letra nem número. O nome do lugar depois do "bem-vindo à" ou do "entrar em contato com" vai até 4
-  palavras e só com a pontuação ou o fim do texto logo depois. Com um padrão forte, o texto já conta por ele. O fecho
+  palavras e só conta com a pontuação logo depois (`.`, `!`, `,`, `;` ou `:`); o fim do texto não conta, porque "bem
+  vindo ao consultorio pode vir amanha" é uma pessoa (trava 129). O custo, aceito: o boas-vindas sem pontuação nenhuma
+  ("Seja bem-vinda à Clínica Sorriso") não é calado, e a Maria responde normalmente. Com um padrão forte, o texto já conta por ele. O fecho
   pronto da saudação de empresa, no plural ("como podemos ajudar?", "em que podemos ajudar?"), sai antes da conferência
   do "?"; o texto só de fracos que fechava com ele é saudação ("Bom dia, recebemos sua mensagem. Como podemos
   ajudar?", como a saudação com o fecho desta DEC; a hora e o sinal de pessoa da IA continuam valendo). As frases de
@@ -59,7 +61,7 @@ seção 3.24 do [`fluxo/negocios.md`](fluxo/negocios.md). Nada liga nem desliga.
   sexta, por quê?", e as do revisor do #303, "Agradecemos o contato, mas não temos interesse", "Recebemos sua mensagem,
   a doutora vai ver amanhã", "Recebemos sua mensagem sim, pode mandar o valor", "Veja o catálogo que te mandei", "Boa
   tarde, bem-vinda à clínica, sou a Ana, quem fala", "Já será atendido pela Ana", "Bem vinda a clinica sorriso a
-  doutora atende terca e quinta" (sem pontuação), "Obrigada por entrar em contato conosco! Sim, atendemos Unimed." e
+  doutora atende terca e quinta" e "bem vindo ao consultorio pode vir amanha" (sem pontuação), "Obrigada por entrar em contato conosco! Sim, atendemos Unimed." e
   "Seja bem-vinda à Clínica Sorriso! A doutora atende terça e quinta".
 - **O sinal de pessoa da IA, completo:** o "É resposta automática?" do 21 (e a marca do robô na "Gravar a resposta")
   trata como pessoa qualquer estado além do "respondeu" (interessado, lead, sem interesse, agora não, precisa do Jean,

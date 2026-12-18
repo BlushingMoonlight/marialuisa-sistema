@@ -36,7 +36,10 @@ BEGIN
       -- contato" (fortes no sql/196) também são fracos: com frase de pessoa depois, pessoa.
       'Bem vinda a clinica sorriso a doutora atende terca e quinta',
       'Obrigada por entrar em contato conosco! Sim, atendemos Unimed.',
-      'Seja bem-vinda à Clínica Sorriso! A doutora atende terça e quinta.'] LOOP
+      'Seja bem-vinda à Clínica Sorriso! A doutora atende terça e quinta.',
+      -- O nome do lugar só conta com a pontuação logo depois; o fim do texto não conta (o custo aceito: o boas-vindas
+      -- sem pontuação nenhuma não é calado, e a Maria responde).
+      'bem vindo ao consultorio pode vir amanha', 'Seja bem-vinda à Clínica Sorriso'] LOOP
     ASSERT ml.resposta_automatica(v_txt) IS NULL, 'a frase de pessoa contou como automática: ' || v_txt;
   END LOOP;
 

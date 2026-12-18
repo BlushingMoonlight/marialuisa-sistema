@@ -1681,8 +1681,9 @@ flowchart TD
   "agradecemos o seu contato"; o "recebemos sua mensagem"; o "em breve você será atendido"; o "bem-vindo à ..." com ou
   sem o "seja"; o "obrigado por entrar em contato", estes dois fortes na DEC-424), só contam quando o texto não tem mais
   nada de pessoa: tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo retornamos", "logo falamos com
-  você") e o link, não sobra nenhuma letra nem número; o nome do lugar vai até 4 palavras, com a pontuação ou o fim
-  logo depois. O fecho "como podemos ajudar?" ou "em que
+  você") e o link, não sobra nenhuma letra nem número; o nome do lugar vai até 4 palavras, com a pontuação logo
+  depois (o fim do texto não conta: "Seja bem-vinda à Clínica Sorriso", sem pontuação, não é calado, e a Maria
+  responde). O fecho "como podemos ajudar?" ou "em que
   podemos ajudar?" (no plural) sai antes da conferência do "?", e o texto só de fracos que fechava com ele é saudação
   ("Bom dia, recebemos sua mensagem. Como podemos ajudar?"). Continuam pessoa: "Isso é mensagem automática?", "Vi o
   catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a sexta, por quê?", "Recebemos sua mensagem, a doutora

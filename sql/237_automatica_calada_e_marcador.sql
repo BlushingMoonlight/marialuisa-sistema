@@ -66,14 +66,15 @@ AS $fn$
                -- O fecho pronto da saudação de empresa, no plural: sai antes do "?".
                regexp_replace(t0, '(como|em que) podemos (te |lhe )?(ajudar|ser uteis?)( (voce|hoje))?\s*\?', '', 'g') AS t,
                -- Os padrões fracos. O "bem-vindo à ..." (com ou sem o "seja") e o "obrigado por entrar em contato com ..." levam
-               -- o nome do lugar, até 4 palavras, só com a pontuação ou o fim do texto logo depois: sem pontuação, o resto é
-               -- de pessoa ("Bem vinda a clinica sorriso a doutora atende terca e quinta").
+               -- o nome do lugar, até 4 palavras, só com a pontuação logo depois (o fim do texto não conta, trava 129): sem
+               -- pontuação, pode ser pessoa ("bem vindo ao consultorio pode vir amanha"). O custo aceito: o boas-vindas sem
+               -- pontuação nenhuma ("Seja bem-vinda à Clínica Sorriso") não é calado, e a Maria responde.
                '(recebemos (a )?sua mensagem'
                || '|agradecemos (o seu|seu|o|a sua|sua) (contato|mensagem)'
                || '|(em instantes|em breve|logo|ja) (voce )?sera atendid[oa]'
                || '|(confira|conheca|acesse|veja) (o |o nosso |nosso )catalogo( completo)?'
-               || '|(seja(m)? )?(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no) (\S+ ?){1,4}(?=[.!,;:]|$)'
-               || '|(obrigad[oa]s?|agradecemos) por entrar em contato (conosco|com (\S+ ?){1,4}(?=[.!,;:]|$)))' AS fraco
+               || '|(seja(m)? )?(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no) (\S+ ?){1,4}(?=[.!,;:])'
+               || '|(obrigad[oa]s?|agradecemos) por entrar em contato (conosco|com (\S+ ?){1,4}(?=[.!,;:])))' AS fraco
         FROM (SELECT regexp_replace(translate(lower(btrim(COALESCE(p_texto, ''))), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
                                     '\s+', ' ', 'g') AS t0) n) x;
 $fn$;
