@@ -4,8 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-490** (a DEC-490 a 492 são dos PRs abertos #305 e #306, com o `sql/244` e o `sql/245`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485 e a 487 a 489), como o `sql/238`, o `sql/239` e o `sql/242`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-493** (a DEC-490 e a 491 são do PR aberto #306, com o `sql/244`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 489 e a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-492 — As métricas de resposta descontam a mensagem automática da empresa
+
+18/12/2026. A #302, que ficou da DEC-481. **Completa a DEC-481.** `sql/245`; trava 129; teste
+`testes/banco/245_metricas_sem_automatica.sql`. Nada liga nem desliga.
+
+- **O defeito:** a DEC-481 marca a entrada que é a resposta automática da empresa (`ml.mensagens.automatica`) e devolve
+  o contato a "contatado", mas as contas de "respondeu" olhavam só se havia uma entrada: a saudação, a ausência, o
+  horário ou o catálogo contavam como resposta no funil do painel de TV e na taxa de resposta da abertura.
+- **Agora:** as quatro contas contam só a entrada sem a marca (`AND e.automatica IS NULL`): o "responderam" do funil dos
+  30 dias da TV (a `ml.painel_numeros`), o "respondeu" da Analista, que mede a taxa de resposta de cada abertura (a
+  `ml.contatos_medidos`, pela `ml.medir_frente`), as respostas de cada frente para a Diretora e a "Ler estado" (a
+  `ml.totais_das_frentes`) e o "responderam" de cada versão da abertura da prospecção (a `ml.numeros_da_prospeccao`).
+  Quem só teve a mensagem automática fica fora; a pessoa que escreve depois dela entra, como sempre. As taxas do
+  `sql/086` e do `sql/108` citadas na #302 já tinham saído (o `sql/135`); a taxa de resposta da abertura de hoje é a da
+  Analista.
+- **O painel de TV público não muda:** os nomes dos campos são os mesmos, só o número fica certo.
 
 ## DEC-489 — A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo"
 
@@ -176,8 +193,8 @@ seção 3.24 do [`fluxo/negocios.md`](fluxo/negocios.md). Nada liga nem desliga.
   trata como pessoa qualquer estado além do "respondeu" (interessado, lead, sem interesse, agora não, precisa do Jean,
   quer fechar, proposta, e o que vier), o pedido para sair, a pergunta se é IA, o "não é comigo", o horário pedido, o
   dia para chamar, a indicação e o recado. Com qualquer um deles, nada é calado.
-- **Fica para depois (a #302):** as métricas que contam "respondeu" pela existência de uma entrada (o funil do painel de
-  TV, a taxa de resposta) ainda não descontam a entrada marcada como automática; a coluna já está lá para elas.
+- **Feito depois (a #302, DEC-492):** as métricas que contam "respondeu" pela existência de uma entrada (o funil do
+  painel de TV, a taxa de resposta) descontam a entrada marcada como automática.
 - **O que já estava resolvido:** a frase "Pode ser um robô do outro lado." no aviso da correção (DEC-480) e a ordem do
   "Gravar a resposta" (DEC-477) seguem iguais; a falha aberta do "Gravar a resposta" de 17/12 é a da DEC-466 (o
   `''::jsonb` vazio), corrigida e publicada em 17/12 às 12:26, e o `testes/banco/234_ordem_gravar_resposta.sql` roda a
