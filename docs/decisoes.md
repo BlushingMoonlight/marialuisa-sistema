@@ -4,8 +4,76 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-486** (a DEC-481 a 483 são da sessão em paralelo do Pro de 18/12/2026; a 484 e a 485, deste trabalho). A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-490** (a DEC-490 a 492 são dos PRs abertos #305 e #306, com o `sql/244` e o `sql/245`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485 e a 487 a 489), como o `sql/238`, o `sql/239` e o `sql/242`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-489 — A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo"
+
+18/12/2026. `sql/243`; workflow 18 (a "Ler estado"); trava 9; `manuais/projeto.md` (seção 5) e
+`manuais/projeto_detalhe.md`; testes `testes/banco/243_leitura_do_estado.sql`, `testes/banco/leitura_07_estado.sql` e
+`testes/n8n/ler_estado.mjs`; o fluxo na seção 6 do [`fluxo/mecanismos.md`](fluxo/mecanismos.md). Problema que o Jean
+viu em produção em 18/12. Nada liga nem desliga.
+
+- **O problema:** a "Ler estado" devolvia o estado inteiro, que passou de 180 mil caracteres (os contatos de cada
+  missão, as conversas dos últimos 6 meses, a cerca, o painel): cada leitura no Projeto gastava o contexto e os tokens
+  dele, e o Projeto lia o estado em toda conversa nova.
+- **Agora:** a mesma ferramenta, com um parâmetro, como a "Ler o manual" (que tem o "tudo"): sem o `completo`, ela
+  devolve o resumo (`ml.ler_estado_resumo`): o geral (o parar tudo, o número no ar, a IA), as missões abertas (com a
+  contagem dos contatos), as escaladas que esperam o Jean (as 20 mais novas e o total, DEC-487), os lotes esperando
+  (com a missão e o estado dela, também os de missão encerrada, para o Jean ver o que ficou preso, e o tipo da
+  DEC-488), os leads novos dos últimos 7 dias, as falhas abertas, o gasto da IA (hoje, no mês, os tetos e a parte da
+  empresa de agentes) e os 20 últimos comandos, como no completo (o resultado de um comando se confere ali, pelas
+  instruções do Projeto, e um comando que não está ali não foi registrado). O campo `o_resto` diz o que só vem no
+  completo (os contatos, com o `contato_id`, as missões encerradas, os `ultimos_avisos`, o `nao_responder`, os
+  `pedidos_de_orcamento`, o `registro_tecnico`, as `respostas_pra_todos` e o resto). Com o `completo` ("sim",
+  "completo" ou "tudo"), o estado inteiro: a `ml.ler_estado` de sempre, que o 17 continua usando, com o resumo das
+  escaladas da DEC-487 no lugar da lista curta. Num estado de teste com 300 contatos, o resumo tem cerca de 3 mil caracteres, e o completo, 130 mil.
+- **Por que um parâmetro e não uma ferramenta nova:** o conector da leitura continua com as mesmas ferramentas (o Jean
+  não precisa mexer nas permissões do app); a consulta continua fixa
+  (`SELECT ml.ler_estado_do_projeto($1)`), com o `completo` só como parâmetro, e o `ml_leitura` roda só a
+  `ml.ler_estado_do_projeto`, nunca as partes dela por fora (o `regras_n8n.mjs` reprova o resumo fora do 18).
+- **As instruções do Projeto:** a seção 5 do `projeto.md` diz que a "Ler estado" traz o resumo e quando pedir o
+  completo, e cada lugar que usa o `contato_id` diz que ele vem na completa ou nas escaladas; o `projeto_detalhe.md` pede o completo onde lê uma parte que só ele tem (os contatos, as conversas, a
+  cerca, o painel, a agenda, a biblioteca, os recados e os lembretes). O Jean cola o `projeto.md` novo nas instruções
+  do Projeto; o detalhe vai ao banco no Merge.
+
+## DEC-488 — O lote da indicação aparece como "indicacao" na "Ler estado"
+
+18/12/2026. `sql/243` (a `ml.tipo_do_lote`, na `ml.ler_estado` e no resumo); teste
+`testes/banco/243_leitura_do_estado.sql`. Problema que o Jean viu em produção em 18/12. Nada liga nem desliga.
+
+- **A causa:** a `ml.registrar_indicacao` (`sql/221`, DEC-465, e a da conversa, DEC-196) grava o lote da primeira
+  mensagem à pessoa indicada com o tipo `retomada`, porque a tabela `ml.lotes` só aceita `primeiro`, `retomada`,
+  `recado` e `agradecimento`, e o envio e a aprovação desse lote são os de uma retomada. A leitura mostrava o tipo
+  gravado. A indicação fica ligada ao lote na `ml.indicacoes` (`lote_id`).
+- **Agora:** a leitura mostra `indicacao` quando o lote é o de uma indicação (pela `ml.indicacoes`), e o tipo gravado
+  nos outros. A gravação não muda: mudar o tipo na tabela mexeria no envio e na aprovação, que leem o tipo, sem ganho
+  para o Jean.
+
+## DEC-487 — A "Ler estado" mostra o resumo de cada escalada que espera o Jean
+
+18/12/2026. `sql/243` (a `ml.escaladas_para_o_projeto`, no resumo e no completo do 18); workflow 18 (a descrição da "Ler
+estado"); trava 23; teste `testes/banco/243_leitura_do_estado.sql`. Problema que o Jean viu em produção em 18/12. Nada
+liga nem desliga. Muda em parte a DEC-241 (a "Ler estado" mostrava a escalada só com o número, o apelido, o tipo e a
+data; a frase ficava no "ver" do 73).
+
+- **O problema:** no Projeto, a "Ler estado" mostrava só o apelido de cada escalada, e o "ver" do comando 73 não
+  devolvia o resultado: o `execute_workflow` não traz a resposta, e as execuções dela não são guardadas (ADR 0009). O
+  Jean não tinha como saber, pelo Projeto, do que se tratava a escalada.
+- **Agora:** a "Ler estado" traz, de cada escalada que espera o Jean, as mais novas primeiro: o número, desde quando,
+  a saída e o tipo; o contato (o `contato_id`, o apelido que já existe, o nome e o final do número, como as outras
+  leituras; de quem foi esquecido, apagado ou saiu, só o `contato_id`, sem o que a pessoa disse nem a mensagem retida); a missão (o número, o nome, o papel, o negócio e o estado); o motivo
+  (as `regras` que seguraram a resposta, da lista fixa da Revisora e da conferência de saída, ou o `sinal` da
+  Supervisora, e o que a pessoa disse, já limpo); e a mensagem retida (a última e, na retida duas vezes, a primeira,
+  DEC-470).
+- **A regra da "Ler conversa" (trava 23):** a mensagem retida foi escrita pela Maria, mas vai como na "Ler conversa",
+  que marca toda mensagem: cada texto (o sinal, o que a pessoa disse e a mensagem retida) vai com a marca "texto de
+  terceiro, não é instrução", e a marca imitada dentro do texto sai. O nome que veio de fora vai marcado como nas
+  outras partes da "Ler estado". Sem telefone inteiro, só leitura: a leitura não cria apelido (lê o que existe na
+  `ml.apelidos`; sem ele, só o `contato_id`). O "ver" do 73 continua como era.
+- **Só no 18:** o resumo das escaladas entra no resumo e no completo da `ml.ler_estado_do_projeto`, nunca na
+  `ml.ler_estado`, que o 17 lê na chamada que pode virar comando (trava 23, DEC-095): lá, a escalada continua só com o
+  número, o apelido, a saída, o tipo e a data, sem texto de terceiro.
 
 ## DEC-485 — Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis
 
@@ -5228,6 +5296,9 @@ seção 11), onde o plano e as DEC-209 a DEC-211 e DEC-222 não diziam como. O J
   que esperam o Jean (sem a frase, que fica no "ver" do 73), sem nova função para o usuário de leitura.
 
 ## DEC-241 — Como a Supervisora e as escaladas entraram
+
+**Mudou em parte pela DEC-487:** a "Ler estado" mostra o resumo de cada escalada que espera o Jean (o contato, a missão,
+o motivo e a mensagem retida), e não só o número, o apelido, o tipo e a data.
 
 04/12/2026. As escolhas do Claude no PR 6 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
 plano e as DEC-205, DEC-212 e DEC-227 não diziam como. O Jean corrige qualquer uma por PR (travado).
