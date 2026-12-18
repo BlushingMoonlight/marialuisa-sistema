@@ -1624,6 +1624,10 @@ comparar uma com a outra:
 - **A pergunta que não saiu** (DEC-475): quando a resposta que levava a pergunta foi retida, descartada ou ficou sem a
   IA, e nada dela saiu antes da mensagem seguinte da pessoa, a pergunta não vale como feita; essa mensagem não vira
   "sem resposta", e ela pode perguntar de novo no momento certo. A retida por "envio incerto" conta como saída.
+  A pergunta só conta com a resposta que a leva na fila (DEC-476): no teto de respostas, na resposta vazia da IA e na
+  resposta trocada pela fixa do "é IA?", não conta. Limites aceitos (DEC-475, DEC-476): a retida que o Jean solta
+  depois, outra saída no meio (um retorno ou o recado do Jean), a corrida rara com o "pode" e a resposta dividida com a
+  parte da pergunta descartada.
 - **Desligado, nada aparece** (DEC-455): o CRM e os resumos só mostram como chegou com o `<marca>.como_chegou` ligado.
 - **O "sem perguntar" é só daqui para frente** (DEC-455): a prospecção e a indicação gravam a fonte quando o contato
   nasce ou muda de origem com o touch point ligado; os contatos que já existem quando ele liga não ganham a fonte de

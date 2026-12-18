@@ -5,7 +5,7 @@
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; prx bigint; pavx bigint; ka bigint; kb bigint; kc bigint; m bigint;
+  r jsonb; prx bigint; pavx bigint; ka bigint; kb bigint; kc bigint; m bigint; s bigint;
   h text[] := ARRAY(SELECT encode(sha256(convert_to('chegou233-' || i, 'UTF8')), 'hex') FROM generate_series(1, 3) i);
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
@@ -24,19 +24,21 @@ BEGIN
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.como_chegou', 'avx.como_chegou');
 
   -- 2. A pergunta que não saiu: a resposta foi retida pela Revisora.
+  -- A resposta com a pergunta vai para a fila antes (o 21 grava no mesmo comando, DEC-476) e depois é retida.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'saida', 'Resposta inventada', 'na_fila') RETURNING id INTO s;
   r := ml.como_chegou_gravar(ka, m, '{"perguntou": true}');
   ASSERT r->>'gravou' = 'perguntada', 'não gravou a pergunta: ' || r::text;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, motivo) VALUES (ka, h[1], 'saida', 'Resposta inventada', 'retida', 'revisora');
+  UPDATE ml.mensagens SET estado = 'retida', motivo = 'revisora' WHERE id = s;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'entrada', 'Alô?', 'recebida') RETURNING id INTO m;
   r := ml.como_chegou_da_conversa(ka);
   ASSERT (r->>'nao_saiu')::boolean AND NOT (r->>'esperando')::boolean AND (r->>'perguntar')::boolean,
     'a pergunta retida valeu como feita: ' || r::text;
   -- A resposta seguinte não vira "sem_resposta": a linha "perguntada" sai, e ela pode perguntar nesta resposta.
+  -- Agora a resposta foi para a fila: a próxima mensagem da pessoa é a resposta à pergunta.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'saida', 'Resposta inventada', 'na_fila');
   r := ml.como_chegou_gravar(ka, m, '{"fonte": "", "perguntou": true}');
   ASSERT r->>'gravou' = 'perguntada', 'não voltou a valer a pergunta: ' || r::text;
   ASSERT (SELECT como = 'perguntou' AND fonte IS NULL FROM ml.fonte_declarada WHERE contato_id = ka), 'virou sem_resposta';
-  -- Agora a resposta foi para a fila: a próxima mensagem da pessoa é a resposta à pergunta.
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'saida', 'Resposta inventada', 'na_fila');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'entrada', 'Pelo Google', 'recebida') RETURNING id INTO m;
   ASSERT (ml.como_chegou_da_conversa(ka)->>'esperando')::boolean, 'não esperou a resposta';
   r := ml.como_chegou_gravar(ka, m, '{"fonte": "google"}');
@@ -49,8 +51,9 @@ BEGIN
   VALUES (kb, 'avx', 'formulario.enviado', 'formulario', true, 'teste');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'entrada', 'Olá', 'recebida');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'entrada', 'Pode ser', 'recebida') RETURNING id INTO m;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'saida', 'Resposta inventada', 'na_fila') RETURNING id INTO s;
   PERFORM ml.como_chegou_gravar(kb, m, '{"perguntou": true}');
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, motivo) VALUES (kb, h[2], 'saida', 'Resposta inventada', 'retida', 'envio_incerto');
+  UPDATE ml.mensagens SET estado = 'retida', motivo = 'envio_incerto' WHERE id = s;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'entrada', 'Combinado', 'recebida') RETURNING id INTO m;
   r := ml.como_chegou_gravar(kb, m, '{"fonte": ""}');
   ASSERT r->>'gravou' = 'sem_resposta', 'o envio incerto não contou como saída: ' || r::text;

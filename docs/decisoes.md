@@ -4,10 +4,44 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-476**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-477**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
 
+## DEC-476 — Como a pessoa chegou: a pergunta só conta com a resposta que a leva na fila, e a visão com o mesmo "ligado" do CRM
+
+18/12/2026. `sql/234`; trava 135; testes `testes/banco/234_como_chegou_pergunta_que_saiu.sql` (e os `215` e `233`
+ajustados: a resposta com a pergunta vai para a fila antes da gravação, como no 21). Os quatro achados do revisor do
+#295 (DEC-475), antes de o Jean ligar o `rxsync.como_chegou` e o `avx.como_chegou`, que continuam desligados. Muda em
+parte a DEC-475.
+
+- **A pergunta só conta com a resposta que a leva na fila:** a `ml.como_chegou_gravar` grava "perguntada" só quando
+  existe a resposta desta conversa na fila, gravada no mesmo comando do 21, depois da mensagem da pessoa, e que não seja
+  a resposta fixa. No 21, a "Gravar a resposta" roda a `ml.gravar_resposta` e a `ml.sinais_da_resposta` antes, na mesma
+  consulta. Assim, no teto de respostas e na resposta vazia da IA (a `ml.gravar_resposta` devolve `ok` sem enfileirar
+  nada), a pergunta não conta, e a mensagem seguinte da pessoa não vira "sem_resposta". A DEC-475 dizia que o caso
+  "ficou sem a IA" estava coberto; com o teto e a resposta vazia, não estava.
+- **A resposta trocada pela fixa do "é IA?"** (a `ml.sinais_da_resposta`, DEC-118, DEC-146): a fixa não leva a
+  pergunta, e a pergunta não conta. Na leitura, a `ml.como_chegou_da_conversa` também não conta a fixa como a resposta
+  que levou a pergunta (a defesa para a linha que ficou de antes).
+- **A visão `consulta.como_chegou`** usa o mesmo critério do CRM e dos resumos, o da `ml.touch_point_ligado`: ligado,
+  construído, sem comando pendente, com o `<marca>.tudo` ligado e sem o "parar tudo". O critério fica escrito na
+  própria visão, porque o `ml_consulta` não chama nada do esquema `ml` (trava 120). Continua com a `security_barrier` e
+  as mesmas permissões; as colunas não mudam.
+- **Os limites conhecidos, aceitos:** (1) a resposta retida que o Jean deixa sair depois (o "pode" no aviso) leva a
+  pergunta; se ela já tiver perguntado de novo, a pessoa vê a pergunta duas vezes (DEC-475); (2) outra saída no meio:
+  um retorno, o recado do Jean ou outra resposta que sai enquanto a resposta com a pergunta está retida conta como saída,
+  e a pergunta vale como feita sem a pessoa ter visto; a resposta seguinte dela pode virar "sem_resposta"; (3) a corrida
+  rara com o "pode": o Jean solta a resposta retida no mesmo instante em que a pessoa escreve de novo, e a conta pode
+  sair para um lado ou para o outro; (4) a resposta dividida em partes (DEC-127) com a parte da pergunta descartada e a
+  outra parte saindo: a pergunta vale como feita. Nos quatro, o pior caso é perguntar duas vezes ou gravar
+  "sem_resposta" sem a pessoa ter visto a pergunta; nada vai à pessoa sem a regra de sempre, e a chave nunca grava
+  errado.
+
 ## DEC-475 — Como a pessoa chegou, construído: a pergunta que não saiu, a visão da consulta livre e os touch points prontos para ligar
+
+**Mudou em parte pela DEC-476:** a pergunta só conta com a resposta que a leva na fila (o teto, a resposta vazia e a fixa
+do "é IA?" não contam), a visão olha o mesmo "ligado" do CRM, e os limites conhecidos ganharam os casos da outra saída
+no meio, da corrida com o "pode" e da resposta dividida.
 
 18/12/2026. `sql/233`; travas 87, 122 e 135; `scripts/consulta_colunas.json`; testes
 `testes/banco/233_como_chegou_construido.sql` (e os `215`, `216`, `187` e `188` ajustados). O último PR da construção
@@ -26,7 +60,8 @@ fila do Jean.
   não vale como feita: a linha "perguntada" sai, e essa mensagem da pessoa não vira "sem_resposta" (ela pode perguntar
   de novo no momento certo). A retida por "envio incerto" conta como saída, porque a pessoa pode ter visto.
   Limite conhecido: a resposta retida que o Jean deixa sair depois (o "pode" no aviso) leva a pergunta; se ela já
-  tiver perguntado de novo, a pessoa vê a pergunta duas vezes. É raro, e a resposta dela grava do mesmo jeito.
+  tiver perguntado de novo, a pessoa vê a pergunta duas vezes. É raro, e a resposta dela grava do mesmo jeito. Os
+  outros limites aceitos (a outra saída no meio, a corrida com o "pode" e a resposta dividida) estão na DEC-476.
 - **A visão `consulta.como_chegou`** (a Pendência do #275), para a consulta livre: o contato (liga com a
   `consulta.contatos`), a marca, a chave dita, o "como" e as horas; só dos contatos da `consulta.contatos` (sem o
   esquecido e o apagado) e só da marca com o `<marca>.como_chegou` ligado. Nunca a frase, quem indicou, o link nem dado
