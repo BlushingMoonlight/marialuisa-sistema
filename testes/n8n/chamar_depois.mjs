@@ -28,7 +28,7 @@ caso('no orçamento, sem o chamar_em', () => {
 });
 caso('a "Gravar a resposta" anota o pedido com o $35, só com a resposta gravada', () => {
   const g = no(w21, 'Gravar a resposta').parameters;
-  assert.match(g.query, /LATERAL \(SELECT CASE WHEN \(g\.g->>'ok'\)::boolean AND \$35 <> '' THEN ml\.anotar_retorno_pedido\(NULLIF\(\$1, ''\)::bigint, \$2::bigint, \$35\) END AS ped\) ped2,/);
+  assert.match(g.query, /LATERAL \(SELECT CASE WHEN num_nulls\(cor2\.cor\) >= 0 AND \(g\.g->>'ok'\)::boolean AND \$35 <> '' THEN ml\.anotar_retorno_pedido\(NULLIF\(\$1, ''\)::bigint, \$2::bigint, \$35\) END AS ped\) ped2,/);
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }),
     { r: { resposta: 'Combinado, te chamo amanhã', estado: 'interessado', chamar_em: '2026-12-25T15:00' } });
@@ -49,7 +49,7 @@ caso('só um robô respondeu (DEC-370, DEC-372, DEC-373): a IA marca o so_robo; 
   // lead, quer fechar ou proposta ($7); com ele, a mensagem nunca conta como resposta automática.
   const humano = String.raw`$13 = 'true' OR $11 = 'true' OR $7 IN ('interessado', 'lead', 'quer_fechar', 'proposta_recebida')`;
   const re = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  assert.match(g.query, new RegExp(re(`LATERAL (SELECT CASE WHEN NULLIF($1, '') IS NULL OR g.g IS NULL THEN NULL`) + String.raw`\s+`
+  assert.match(g.query, new RegExp(re(`LATERAL (SELECT CASE WHEN num_nulls(ped2.ped) < 0 OR NULLIF($1, '') IS NULL OR g.g IS NULL THEN NULL`) + String.raw`\s+`
     + re(`WHEN $36 = 'true' THEN ml.marcar_so_robo($2::bigint, ${humano})`) + String.raw`\s+`
     + re(`WHEN (g.g->>'ok')::boolean THEN ml.desmarcar_so_robo($2::bigint, ${humano}) END AS robo) robo2,`)));
   const pr = g.options.queryReplacement;

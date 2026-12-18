@@ -178,7 +178,7 @@ caso('o 21: a conferência só no pedido de horário, nunca no retorno, e a rese
   assert.deepEqual(params('retorno', '2026-12-10T10:00'), ['7', '']);
   assert.match(c.query, /CASE WHEN \$2 <> '' THEN ml\.conferir_horario/);
   const g = no21('Gravar a resposta').parameters.query;
-  assert.match(g, /CASE WHEN \(g\.g->>'ok'\)::boolean AND \$32 <> '' AND btrim\(\$3\) <> '' THEN ml\.reservar_horario\(\$2::bigint, \$32\)/, 'a reserva sem a resposta');
+  assert.match(g, /CASE WHEN num_nulls\(ind2\.ind\) >= 0 AND \(g\.g->>'ok'\)::boolean AND \$32 <> '' AND btrim\(\$3\) <> '' THEN ml\.reservar_horario\(\$2::bigint, \$32\)/, 'a reserva sem a resposta');
   assert.deepEqual(w21.connections['Gravar a resposta'].main[0].map(x => x.node).filter(x => x === 'Avisar a reserva?'), ['Avisar a reserva?']);
   assert.equal(no21('Avisar a reserva').parameters.workflowId.value, 'nome:30 - Avisos - Avisar o Jean');
   // A agenda e a disponibilidade nunca vão à IA: o pedido não cita as tabelas nem as funções dela.

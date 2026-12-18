@@ -47,7 +47,7 @@ caso('o "não é comigo" sem o número (DEC-386): a IA marca o nao_e_comigo e a 
   assert.match(js, /'resposta_sem_horario', 'chamar_em', 'nao_e_comigo'\] : \[\]\)/);
   assert.match(js, /- nao_e_comigo \(DEC-386\): true quando a última mensagem da empresa diz que o assunto não é com quem respondeu/);
   const g = no(w21, 'Gravar a resposta').parameters;
-  assert.match(g.query, /LATERAL \(SELECT CASE WHEN \(g\.g->>'ok'\)::boolean AND \$37 = 'true' AND \$26 = '' THEN ml\.marcar_nao_e_comigo\(\$2::bigint\) END AS comigo\) comigo2,\n/);
+  assert.match(g.query, /LATERAL \(SELECT CASE WHEN num_nulls\(robo2\.robo\) >= 0 AND \(g\.g->>'ok'\)::boolean AND \$37 = 'true' AND \$26 = '' THEN ml\.marcar_nao_e_comigo\(\$2::bigint\) END AS comigo\) comigo2,\n/);
   const valores = (r) => new Function('$', '$json', 'return ' + g.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(
     () => mk({ mensagem_id: '1', contato_id: '2', reservar: '' }), { r, ind: {} });
   assert.equal(valores({ nao_e_comigo: true })[36], 'true');

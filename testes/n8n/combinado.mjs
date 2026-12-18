@@ -39,7 +39,7 @@ caso('o pedido leva o combinado como fato, a regra de nunca desdizer e o sinal "
 });
 caso('a "Gravar a resposta" segura a resposta que desdiz e avisa o Jean pelo 30', () => {
   const g = no(w21, 'Gravar a resposta').parameters;
-  assert.match(g.query, /LATERAL \(SELECT ml\.segurar_desmentido\(g\.g, \$2::bigint, \$34\) AS cor\) cor2,\n/);
+  assert.match(g.query, /LATERAL \(SELECT CASE WHEN num_nulls\(mat2\.mat\) >= 0 THEN ml\.segurar_desmentido\(g\.g, \$2::bigint, \$34\) END AS cor\) cor2,\n/);
   assert.match(g.query, /cor2\.cor AS correcao, ped2\.ped AS retorno_pedido, mp2\.mp AS mesma_pessoa\n/);
   assert.match(g.query, /substring\(\$33 from '\^\[0-9\]\{1,18\}\$'\)::bigint/);
   assert.match(g.options.queryReplacement, /\$json\.r\.desdiz === true \? 'true' : \(\(\$json\.revisora \|\| \{\}\)\.tentativas > 0 \? 'reescrita' : 'false'\), String\(\$json\.r\.chamar_em \|\| ''\), String\(\$json\.r\.so_robo === true\), String\(\$json\.r\.nao_e_comigo === true\), /);
