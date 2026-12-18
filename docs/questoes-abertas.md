@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-191**.
+Próximo número livre: **Q-192**.
 
 ## Em aberto
 
@@ -220,6 +220,7 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-188 → DEC-460 (a Política da AVX: o parágrafo da prospecção antes da primeira mensagem)
 - Q-189 → DEC-460 (o material na conversa: pela biblioteca, nunca na primeira mensagem)
 - Q-190 → DEC-470 (a frase das 2 horas: a espera curta da lista fixa, uma por dia por contato)
+- Q-191 → DEC-478 (os momentos e as frases do roteiro depois da segunda retenção: a lista curta por momento, como a sugestão)
 
 ## Fontes
 

@@ -358,6 +358,56 @@ flowchart TD
 - **A construir (pendência):** quando a escalada não abre (outra já espera, ou retorno e lembrete), nada sai, e o aviso
   também traz as duas respostas e as regras. Hoje esse aviso ainda é o seco `revisora_reteve`.
 
+### 6.2 A frase do roteiro quando a Revisora segura duas vezes (DEC-478, trava 143)
+
+**Estado em 18/12/2026: o fluxo e os momentos e as frases do roteiro aprovados pelo Jean às 16h30 (DEC-478); a construir.** Até a
+construção, nada muda no que roda e continua valendo a seção 6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora
+na prospecção, hoje nada sai e a conversa fica parada até ele responder ou até a espera curta das 2 horas.
+
+**A ideia:** depois da segunda reprovação, em vez de deixar a conversa parada, sai **uma frase já aprovada do roteiro da
+missão**, se houver uma que caiba no momento da conversa, e o Jean é avisado do que saiu. Nunca sai texto novo nem
+texto que a IA escreveu ou adaptou: só a frase como o Jean a aprovou no roteiro. Sem frase que caiba, fica como a seção
+6.1.
+
+```mermaid
+flowchart TD
+  A[a 2ª reprovação da Revisora numa conversa de prospecção] --> B{pode sair algo a este contato? sem opt-out, não saiu, não esquecido, sem bloqueio, conversa não segurada, sem o parar tudo}
+  B -- não --> Z[como a seção 6.1: nada sai]
+  B -- sim --> C{o código reconhece o momento pela última mensagem da pessoa, sem a IA? lista fechada de momentos}
+  C -- não reconhece --> Z2[como a seção 6.1: a escalada retida e o aviso ao Jean]
+  C -- reconhece --> D{o roteiro aprovado da missão, na versão deste contato e da marca desta conversa, tem a frase desse momento?}
+  D -- não tem --> Z2
+  D -- tem --> E{essa frase já saiu a este contato? ou já saiu uma frase do roteiro nesta conversa hoje?}
+  E -- já saiu --> Z2
+  E -- não --> F{na janela da missão e no horário do contato?}
+  F -- não --> Z2
+  F -- sim --> G[a frase vai à fila como está no roteiro; o 22 confere a saída de sempre]
+  G -- o 22 segura --> Z2
+  G -- sai --> H[aviso ao Jean: a pergunta da pessoa, as duas retidas, as regras e a frase do roteiro que saiu]
+  H --> I[(a escalada retida fica registrada como respondida pela frase do roteiro; a espera curta das 2 horas não sai)]
+```
+
+| Passo | Lê | Grava | Sai |
+| --- | --- | --- | --- |
+| A 2ª reprovação (o 24, o 21) | a última mensagem da pessoa, a missão, o roteiro do contato (a versão e a marca), as frases que já saíram a ele | o diário (o momento reconhecido e qual frase, sem o texto da pessoa) | nada ainda |
+| A frase cabe (o banco, sem a IA) | a lista fechada de momentos (as palavras fixas), as frases por momento do roteiro aprovado | a fila (a frase como está no roteiro), a marca de que a frase saiu a este contato | a frase, pelo 22, com a conferência de saída de sempre |
+| O aviso (o 30) | a escalada retida, a frase que saiu | a escalada como respondida pela frase do roteiro | o aviso ao Jean, uma vez por retenção |
+
+- **Só frase aprovada:** a frase vem do roteiro que o Jean aprovou (DEC-105), na versão que o contato recebeu, e da marca
+  da conversa (trava 82). Ela sai como está escrita, sem a IA trocar uma palavra; o roteiro nunca muda pelo que o contato
+  escreveu (trava 37).
+- **Só quando cabe, e quem decide é o código:** o momento é reconhecido por palavras fixas, de uma lista fechada (a
+  aprovada pelo Jean, DEC-478), nunca pela IA. Na dúvida, não reconhece, e fica como a seção 6.1.
+- **Uma vez:** a mesma frase nunca sai duas vezes ao mesmo contato, e sai no máximo uma frase do roteiro por conversa por
+  dia por esse caminho.
+- **O resto continua:** a conferência de saída do 22, a janela, o horário do contato, o opt-out, a conversa segurada, o
+  "parar tudo" e a trava da apresentação repetida valem como sempre; o 22 segurou, nada sai, e fica como a seção 6.1.
+- **O Jean sempre sabe:** o aviso diz o que a pessoa escreveu (marcado como texto de terceiro), as duas respostas retidas,
+  as regras e a frase do roteiro que saiu.
+- **Mensagens do Jean:** nenhuma para a frase sair; o aviso só informa. Se ele quiser dizer mais, o recado avulso (DEC-125).
+- **Fora daqui:** as outras conversas de negócio (o orçamento, os clientes, a secretária) continuam com a seção 6.1 e a
+  DEC-259.
+
 ## 7. O relatório e a melhora a cada rodada (DEC-105)
 
 ```mermaid
@@ -415,4 +465,5 @@ fim de cada rodada, a leitura do relatório e o "pode" da versão nova do roteir
 
 ## Questões abertas para o Jean
 
-Nenhuma. A frase das 2 horas foi respondida pelo Jean (DEC-470).
+Nenhuma. A frase das 2 horas foi respondida pelo Jean (DEC-470); os momentos e as frases do roteiro da seção 6.2,
+também: a sugestão aprovada em 18/12/2026, às 16h30 (DEC-478).
