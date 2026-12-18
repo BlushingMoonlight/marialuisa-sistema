@@ -4,8 +4,41 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-478**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-479**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-478 — A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo)
+
+18/12/2026. Travado (o desenho de uma trava nova, a 143). Pedido do Jean, aprovado na fila em 18/12/2026 (o terceiro
+achado: "a Revisora reprova duas vezes na prospecção, e nada sai"). **Só o fluxo**, a construir depois do ok do Jean ao
+fluxo e à Q-191: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.2. Nada muda no que roda: até lá, vale a DEC-470
+(a seção 6.1 e a trava 142).
+
+- **O pedido:** depois da segunda reprovação da Revisora numa conversa de prospecção, sai a próxima frase do roteiro já
+  aprovado da missão, se ela couber no momento da conversa, e o Jean é avisado. Nunca texto novo nem texto gerado. Sem
+  frase que caiba, fica como hoje.
+- **Por que só o fluxo:** o roteiro de hoje (`ml.roteiros`) não tem uma sequência de frases: tem as duas aberturas, as
+  objeções num texto só e o "quando chamar o Jean". Tirar uma frase das objeções, ou decidir que ela cabe, seria a IA
+  escrevendo ou julgando, logo depois de a Revisora segurar o que a IA escreveu. Construir assim seria inventar a frase
+  e a regra; o Jean decide quais momentos e quais frases valem (a Q-191, com a sugestão).
+- **O desenho (a trava 143):** o código reconhece o momento pela última mensagem da pessoa, por palavras fixas de uma
+  lista fechada, sem a IA (na dúvida, não reconhece); o roteiro aprovado, na versão do contato e da marca da conversa,
+  tem a frase desse momento; ela sai como está escrita, pelo 22, com a conferência de saída, a janela, o horário, o
+  opt-out, a conversa segurada e o "parar tudo" de sempre; a mesma frase nunca sai duas vezes ao mesmo contato, e no
+  máximo uma por conversa por dia; o aviso do 30 diz ao Jean o que saiu, e a escalada retida fecha como respondida pela
+  frase do roteiro (a espera curta das 2 horas não sai). Sem a frase no roteiro (os de hoje), nada muda.
+- **O caso de 17/12 (a frente 3, "Como posso lhe ajudar?" depois do robô):** o repositório não guarda o caso. O diário da
+  Revisora (`ml.registrar_revisao`) grava só os nomes das regras que falharam, no banco de produção, que esta conferência
+  não leu. Pelo código: depois de 2 reescritas, só retém uma regra dura (o estilo deixa sair a última, DEC-345) ou a
+  reescrita vazia. Numa resposta a "Como posso lhe ajudar?", a Maria se apresenta e diz o assunto ("Aqui é a Maria, da
+  RXSync", "a gente", como pedem o manual de prospecção e o do robô, DEC-194); a regra dura `nao_nega_ser_ia` do juiz diz
+  "nem dá a entender que é [...] alguém da equipe", e o conjunto de teste da Revisora reprova "Aqui é a Maria, do time
+  comercial". Como a reescrita volta ao juiz (DEC-233) e mantém a apresentação, a suspeita mais forte é o juiz lendo a
+  apresentação pela marca como "alguém da equipe". **Não foi corrigido:** é uma suspeita, e mexer numa regra dura que
+  protege a pessoa só com a regra que falhou confirmada. A conferência é ler, no diário, as regras das linhas
+  `revisar` dessa conversa em 17/12 (só os nomes, sem texto); se for a `nao_nega_ser_ia`, o conserto é dizer na regra do
+  juiz e no manual da Revisora que se apresentar pelo nome e pela marca, como assistente, não é dizer que é uma pessoa,
+  com um caso novo no conjunto de teste, num PR travado.
 
 ## DEC-477 — A "Gravar a resposta" do 21 roda os passos na ordem em que estão escritos
 
