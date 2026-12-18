@@ -192,7 +192,9 @@ flowchart TD
   separa. Quem ficou com a abertura cortada antes da DEC-234 recebe a pergunta na primeira resposta dela, uma vez.
 - **A primeira mensagem não cita a IA** (DEC-347, que tirou o aviso de IA da DEC-273, DEC-306 e DEC-314): ela sai como
   a abertura aprovada, com um nome só, a Maria, e a marca no feminino (a RXSync, a AVX). A quem perguntar a sério,
-  ela diz que é uma assistente virtual, uma IA (DEC-033).
+  ela diz que é uma assistente virtual, uma IA (DEC-033). O "Maria Luísa" é o nome interno e nunca sai numa abertura
+  (DEC-484, trava 144): o roteiro que entra com ele já é guardado só com "Maria", sem mudar o resto do texto, e a
+  conferência da abertura (`ml.abertura_vale`) recusa a que ainda o tiver.
 - **O que não sai na janela** fica na fila e sai no começo da próxima janela. Se a missão acaba com alguém sem a
   primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica sabendo: no encerrar, na
   resposta; no ritmo que parou, pelo aviso "Alguém ficou sem a primeira mensagem", uma vez por missão (DEC-195). Ela

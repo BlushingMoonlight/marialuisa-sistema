@@ -177,7 +177,9 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   ...Array.from({ length: 16 }, (_, i) => 164 + i),
   // 17/12/2026: o sql/228 e o 229 ficaram sem uso (a sessão em paralelo da fila da saas-standards#88 usou só o 226 e
   // o 227).
-  228, 229]);
+  228, 229,
+  // 18/12/2026: o sql/237 a 239, da sessão em paralelo do Pro da leva da Maria de 18/12 (esta: o sql/240 e 241).
+  237, 238, 239]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

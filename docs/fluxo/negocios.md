@@ -1240,7 +1240,16 @@ flowchart TD
     I --> J["O 30 avisa o Jean<br/>com o número do lote"]
     J -->|"aprova o lote N"| K["Sai, e vira combinado"]
     J -->|"recusa"| L["Nada sai"]
+    J -->|"2 dias úteis sem o pode,<br/>ou a missão encerrada (DEC-485)"| V["Cai sem sair<br/>(o lote fecha)"]
 ```
+
+**Nada espera para sempre (DEC-485, trava 145):** a resposta segurada neste lote é uma correção, não um recado do Jean
+(o recado dele nasce liberado e sai na hora, DEC-097), mesmo que o lote seja do tipo recado. Sem o "pode" em 2 dias
+úteis, ela cai sem sair (a mensagem descartada com o motivo `correcao_vencida`, pela `ml.vencer_reservas` do 09, de 15
+em 15 minutos), como a confirmação de reunião (trava 56); o Jean não recebe aviso novo, porque já recebeu o da
+correção. Encerrar a missão, por qualquer caminho, fecha os lotes dela que ainda esperavam (o de abertura com "aprovar
+antes", a correção), com a mensagem descartada como `missao_encerrada`; ficam o agradecimento e a confirmação de reunião
+que espera o ok, que sai mesmo depois do fim e já vence sozinha.
 
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|

@@ -37,7 +37,7 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.contatos WHERE missao_id = m AND versao = 'b') = 2
      AND (SELECT count(*) FROM ml.contatos WHERE missao_id = m AND versao = 'a') = 2, 'as versões não se dividiram';
   ASSERT (SELECT count(*) FROM ml.mensagens x JOIN ml.contatos kk ON kk.id = x.contato_id
-          WHERE kk.missao_id = m AND kk.versao = 'b' AND x.texto LIKE 'Oi, aqui é a Maria Luísa%') = 2, 'a abertura B não foi a quem tem a versão B';
+          WHERE kk.missao_id = m AND kk.versao = 'b' AND x.texto LIKE 'Oi, aqui é a Maria, da Empresa%') = 2, 'a abertura B (só com "Maria", DEC-484) não foi a quem tem a versão B';
   ks := ARRAY(SELECT id FROM ml.contatos WHERE missao_id = m ORDER BY id);
 
   -- O ritmo: uma mensagem a frio por prospecção em cada rodada; duas por dia.
