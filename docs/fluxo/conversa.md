@@ -244,7 +244,7 @@ apagado** (DEC-142): para a consulta, ele não existe.
 | `consulta.frentes` · `consulta.lotes` | as frentes, as metas e os lotes | id, negócio, nicho, cidade, estado, freio, meta, criada em; o lote: tamanho, estado, aprovado em |
 | `consulta.gasto_ia` | quanto a IA gastou, por dia e por modelo | dia, modelo, tokens de entrada, de saída e de cache, custo |
 | `consulta.touch_points` | o que está ligado | nome fixo, empresa, estado, mudou em |
-| `consulta.como_chegou` | como a pessoa disse que chegou (DEC-453), só da marca com o `<marca>.como_chegou` ligado | contato, marca, a chave da lista fechada, como (perguntou, disse sozinha, sem resposta, sem perguntar), perguntada em, respondida em (`sql/233`, DEC-475) |
+| `consulta.como_chegou` | como a pessoa disse que chegou (DEC-453), só da marca com o `<marca>.como_chegou` ligado, pelo mesmo critério do CRM (o `<marca>.tudo` e o "parar tudo", DEC-476) | contato, marca, a chave da lista fechada, como (perguntou, disse sozinha, sem resposta, sem perguntar), perguntada em, respondida em (`sql/233`, `sql/234`; DEC-475, DEC-476) |
 
 ### 3.3 O que fica de fora
 

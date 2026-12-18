@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (446)
+## Decisões (447)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-475 | Como a pessoa chegou, construído: a pergunta que não saiu, a visão da consulta livre e os touch points prontos para ligar | sql/233; trava 87, 122, 135 |
+| DEC-476 | Como a pessoa chegou: a pergunta só conta com a resposta que a leva na fila, e a visão com o mesmo "ligado" do CRM | sql/234; trava 135 |
+| DEC-475 | Como a pessoa chegou, construído: a pergunta que não saiu, a visão da consulta livre e os touch points prontos para ligar (mudou em parte: DEC-476) | sql/233; trava 87, 122, 135 |
 | DEC-474 | O Jean grava o e-mail de um contato pelo WhatsApp | sql/232; trava 29 |
 | DEC-473 | A resposta que o Jean libera numa escalada sai como ele escreveu | sql/231; trava 127 |
 | DEC-472 | A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar | sql/230; trava 61 |

@@ -42,10 +42,10 @@ BEGIN
   -- 3. Da 2ª mensagem em diante pode perguntar; depois espera a resposta; a resposta grava só a chave.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'entrada', 'Quero o link', 'recebida') RETURNING id INTO m2;
   ASSERT (ml.como_chegou_da_conversa(ka)->>'perguntar')::boolean, 'não pôde perguntar na 2ª mensagem';
+  -- A resposta que leva a pergunta (o 21 grava no mesmo comando, antes) foi para a fila (DEC-476).
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'saida', 'Resposta inventada', 'na_fila');
   r := ml.como_chegou_gravar(ka, m2, '{"fonte": "", "perguntou": true}');
   ASSERT r->>'gravou' = 'perguntada', 'não gravou a pergunta: ' || r::text;
-  -- A resposta que leva a pergunta (o 21 grava no mesmo comando) foi para a fila.
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'saida', 'Resposta inventada', 'na_fila');
   r := ml.como_chegou_da_conversa(ka);
   ASSERT (r->>'esperando')::boolean AND NOT (r->>'perguntar')::boolean, 'perguntaria de novo: ' || r::text;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'entrada', 'Uma amiga indicou', 'recebida') RETURNING id INTO m3;
@@ -65,8 +65,9 @@ BEGIN
   VALUES (kb, 'avx', 'formulario.enviado', 'formulario', true, 'teste');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'entrada', 'Olá', 'recebida');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'entrada', 'Quinta serve', 'recebida') RETURNING id INTO mb;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'saida', 'Resposta inventada', 'na_fila') RETURNING id INTO mc;
   PERFORM ml.como_chegou_gravar(kb, mb, '{"perguntou": true}');
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'saida', 'Resposta inventada', 'enviada');
+  UPDATE ml.mensagens SET estado = 'enviada' WHERE id = mc;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'entrada', 'Combinado', 'recebida') RETURNING id INTO mb;
   r := ml.como_chegou_gravar(kb, mb, '{"fonte": ""}');
   ASSERT r->>'gravou' = 'sem_resposta' AND ml.como_chegou_da_conversa(kb) IS NULL, 'insistiria: ' || r::text;
