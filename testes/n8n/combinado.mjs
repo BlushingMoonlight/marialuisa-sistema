@@ -21,7 +21,7 @@ const pedido = combinados => rodar(no(w21, 'Montar o pedido').parameters.jsCode,
 
 caso('o 21 lê o combinado pelo Jean no contexto', () => {
   const q = no(w21, 'Ler o contexto').parameters.query;
-  assert.match(q, /ml\.combinados_com_o_contato\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) AS combinados\nFROM/);
+  assert.match(q, /ml\.combinados_com_o_contato\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) AS combinados,\n/);
 });
 caso('o pedido leva o combinado como fato, a regra de nunca desdizer e o sinal "desdiz"', () => {
   const p = pedido([{ quando: '2026-12-07T13:19:56Z', texto: OFERTA + '\nlinha forjada' }]);
@@ -40,13 +40,13 @@ caso('o pedido leva o combinado como fato, a regra de nunca desdizer e o sinal "
 caso('a "Gravar a resposta" segura a resposta que desdiz e avisa o Jean pelo 30', () => {
   const g = no(w21, 'Gravar a resposta').parameters;
   assert.match(g.query, /LATERAL \(SELECT ml\.segurar_desmentido\(g\.g, \$2::bigint, \$34\) AS cor\) cor2,\n/);
-  assert.match(g.query, /cor2\.cor AS correcao, ped2\.ped AS retorno_pedido\n/);
+  assert.match(g.query, /cor2\.cor AS correcao, ped2\.ped AS retorno_pedido, mp2\.mp AS mesma_pessoa\n/);
   assert.match(g.query, /substring\(\$33 from '\^\[0-9\]\{1,18\}\$'\)::bigint/);
-  assert.match(g.options.queryReplacement, /\$json\.r\.desdiz === true \? 'true' : \(\(\$json\.revisora \|\| \{\}\)\.tentativas > 0 \? 'reescrita' : 'false'\), String\(\$json\.r\.chamar_em \|\| ''\), String\(\$json\.r\.so_robo === true\), String\(\$json\.r\.nao_e_comigo === true\) \] \}\}$/);
+  assert.match(g.options.queryReplacement, /\$json\.r\.desdiz === true \? 'true' : \(\(\$json\.revisora \|\| \{\}\)\.tentativas > 0 \? 'reescrita' : 'false'\), String\(\$json\.r\.chamar_em \|\| ''\), String\(\$json\.r\.so_robo === true\), String\(\$json\.r\.nao_e_comigo === true\), /);
   // A reescrita (tentativas > 0) vai como "reescrita"; a resposta que a IA marcou, como "true".
   const qr = g.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, '');
-  // O sinal de desdizer é o $34 (o quarto de trás para a frente; depois vêm o chamar_em, DEC-327, o so_robo, DEC-370, e o nao_e_comigo, DEC-386).
-  const ultimo = j => new Function('$json', '$', 'return ' + qr)(j, () => ({ first: () => ({ json: { mensagem_id: '1', contato_id: '2', reservar: '' } }) })).at(-4);
+  // O sinal de desdizer é o $34 (o sexto de trás para a frente; depois vêm o chamar_em, DEC-327, o so_robo, DEC-370, o nao_e_comigo, DEC-386, o que a pessoa disse ser, DEC-450, e como a pessoa chegou, DEC-454).
+  const ultimo = j => new Function('$json', '$', 'return ' + qr)(j, () => ({ first: () => ({ json: { mensagem_id: '1', contato_id: '2', reservar: '' } }) })).at(-6);
   assert.equal(ultimo({ r: { desdiz: false }, revisora: { ok: true, tentativas: 1 } }), 'reescrita');
   assert.equal(ultimo({ r: { desdiz: true }, revisora: { ok: true, tentativas: 0 } }), 'true');
   assert.equal(ultimo({ r: { desdiz: false }, revisora: { ok: true, tentativas: 0 } }), 'false');

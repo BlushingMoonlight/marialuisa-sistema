@@ -87,7 +87,9 @@ BEGIN
   ASSERT jsonb_typeof(v->'esperam'->'lotes') = 'number' AND jsonb_typeof(v->'verba'->'gasto_mes') = 'number', 'o que espera e a verba';
   ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v->'marcas') x WHERE x->>'marca' IN ('teste', 'jean')), 'a marca de teste ou a do Jean';
   -- Todo valor é número, menos a hora, o estado da cerca, o nome curto de cada marca e os tipos das listas fixas (o que
-  -- cada papel faz agora, os nós e as operações das passagens, o estado da frente, quem pôs a meta e a data; DEC-289).
+  -- cada papel faz agora, os nós e as operações das passagens, o estado da frente, quem pôs a meta e a data; DEC-289), os
+  -- estados do andamento e as horas dele (DEC-447); o nicho e a cidade da frente, da cerca do Jean, ficam de fora da conta.
+  v := jsonb_set(v, '{frentes}', (SELECT COALESCE(jsonb_agg(x - 'nicho' - 'cidade'), '[]') FROM jsonb_array_elements(v->'frentes') x));
   ASSERT NOT EXISTS (SELECT 1 FROM jsonb_path_query(v, 'strict $.**') x
                      WHERE jsonb_typeof(x) = 'string' AND x NOT IN (v->'em', v->'empresa'->'cerca')
                        AND x #>> '{}' NOT IN ('rxsync', 'avx')
@@ -96,8 +98,11 @@ BEGIN
                              'segurando_uma_mensagem', 'medindo_as_frentes', 'parado_no_teto', 'esperando',
                              'diretora', 'supervisora', 'pesquisadora', 'maria', 'revisora', 'analista', 'n8n', 'jean', 'internet', 'contatos',
                              'chat', 'batch', 'busca', 'receber', 'enviar', 'descartar', 'reter', 'teto', 'revisar', 'transcrever',
-                             'pedir', 'entregar', 'avisar', 'decidir', 'ativa', 'freada', 'partida')
-                       AND x #>> '{}' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'), 'um texto na TV: ' || v::text;
+                             'pedir', 'entregar', 'avisar', 'decidir', 'ativa', 'freada', 'partida',
+                             'sem_cerca', 'ligada', 'pausada', 'parar_tudo', 'dentro', 'fora', 'pedido', 'proposta', 'valendo',
+                             'vetado', 'recusado', 'substituido', 'falhou', 'um_por_um', 'ia_mes', 'ia_dia', 'cerca_mes', 'cerca_dia')
+                       AND x #>> '{}' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+                       AND x #>> '{}' !~ '^([0-9]{4}-[0-9]{2}-[0-9]{2}T)?[0-9]{2}:[0-9]{2}$'), 'um texto na TV: ' || v::text;
   ASSERT position('Inventado' IN v::text) = 0 AND position('secreto' IN v::text) = 0 AND position(tel IN v::text) = 0
      AND position('c-0000b001' IN v::text) = 0, 'nome, texto, número ou apelido na TV';
 

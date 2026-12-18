@@ -75,6 +75,27 @@ para muita gente" (DEC-406):
 | Trocar o número; o "soltar" de uma mensagem retida; o recado a um contato | **Desligar um touch point** (menos os três da linha abaixo), o "parar tudo" e o `<empresa>.tudo` (proteger nunca espera) |
 | Desligar o `<marca>.saida` (ele leva o "pare" e o "esquecer" ao negócio), o `geral.avisos_de_negocio` (os avisos e as perguntas ao Jean) e o `*.aviso_ia` | |
 | Criar missão que já sai com envio; liberar contato | Criar missão (o briefing continua antes de qualquer mensagem) |
+| | Gravar o e-mail de um contato que o Jean informou (DEC-474) |
+
+**O e-mail de um contato (DEC-474).** O Jean escreve no WhatsApp "o e-mail da escalada 4 é fulana@exemplo.com.br" (ou
+"e-mail do contato 12, ..."). O 17 reconhece a frase sem a IA (o `Ler a ordem`), e a `ml.email_do_contato_pelo_jean`
+confere o e-mail (um só, sem espaço), acha o contato pela escalada (o número do aviso) ou pelo id do contato e grava o e-mail no cadastro,
+em minúsculas, com a origem "informado pelo Jean em DD/MM/AAAA" (`ml.contatos.email_origem`; a base legal é a do
+contato). Sai direto, sem o "pode": não manda nada a ninguém, e o Jean troca o e-mail mandando outro. Recusa o contato
+esquecido, apagado, de grupo ou que pediu para sair. O e-mail e a origem saem no esquecer e no apagar (os gatilhos
+`contato_sem_email` e `contato_sem_email_origem`). Serve para reconhecer a pessoa: se ela deixar depois o mesmo e-mail no site da AVX ou da RXSync, ela é esse contato
+(a ficha e as sugestões da mesma pessoa), e não alguém novo. A resposta ao Jean diz o que fez e para que serve, pelo
+apelido do contato, nunca pelo nome nem pelo número. Mensagens do Jean: 1.
+
+```mermaid
+flowchart LR
+  J["Jean: o e-mail da escalada N é ..."] --> L["17: Ler a ordem (sem a IA)"]
+  L --> B["ml.email_do_contato_pelo_jean"]
+  B -->|ok| G["ml.contatos.email e email_origem"]
+  B -->|recusa| R["o motivo"]
+  G --> C["17 conta ao Jean"]
+  R --> C
+```
 
 **Proteger é sempre direto; soltar e gastar pedem o "pode".** O "parar tudo", o desligar, o pausar e o segurar só
 diminuem o que sai, então não esperam ninguém (como a "Segurar a conversa", trava 104). A exceção é o desligar que
@@ -366,6 +387,9 @@ senha passa pelo chat nem pelo repositório.
 3. **A credencial do n8n**, no n8n dela: uma credencial Postgres nova com o usuário `ml_consulta` e essa senha (o mesmo
    servidor e banco da "Banco da Maria Luísa (leitura)"). Feito: a "Banco da Maria Luísa (consulta)" conectou, e o id
    dela, que não é segredo, está no `scripts/credenciais.json`.
+4. **Ligar o `geral.consulta_livre`**, pelo Projeto, quando o Jean quiser: pedir "liga o geral.consulta_livre" e aprovar o
+   comando "mudar um touch point" (o 81), como na seção 6.1. Para desligar, o mesmo, com "desliga"; desligada, a
+   "Consultar os dados" só devolve que está desligada. O estado dos passos: [`docs/planos/so-conversa-passos-2-e-3.md`](../planos/so-conversa-passos-2-e-3.md).
 
 ## 4. A pesquisa: os padrões que já existem
 

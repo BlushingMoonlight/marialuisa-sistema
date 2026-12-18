@@ -5,8 +5,11 @@
 // Webhook) e a prova do GitHub (token OIDC, cabeçalho X-GitHub-OIDC) de que vem desta Action rodando na main. Sem a
 // prova, o 00 e o 03 recusam sempre. A prova vale poucos minutos; um pedido novo a cada chamada. Precisa de
 // "permissions: id-token: write" no publicar.yml.
-// A nova tentativa no ConnectTimeout (DEC-380, DEC-383): a mesma da publicação, só quando a conexão nem abriu (o pedido
-// não chegou ao n8n, então o SQL e o manual nunca são aplicados duas vezes).
+// A nova tentativa (DEC-380, DEC-383, DEC-444): a mesma da publicação. Quando a conexão nem abriu, o pedido não chegou ao
+// n8n. Quando caiu no meio, o pedido é repetido também, porque os dois webhooks releem o estado antes de gravar: o 00
+// roda a ml.aplicar_sql, que espera a vez (pg_advisory_xact_lock) e confere a ml.sql_aplicados, e o arquivo já aplicado
+// volta "ja_aplicado" sem rodar de novo; o 03 só regrava a mesma cópia do mesmo manual. Cada tentativa pede uma prova
+// nova do GitHub (a prova vale poucos minutos, e as esperas do modo longo passam disso).
 import { buscarComNovasTentativas } from './n8n_api.mjs';
 export const BASE = (process.env.N8N_URL || '').replace(/\/+$/, '');
 export const TOKEN = process.env.DEPLOY_TOKEN || '';
@@ -25,11 +28,11 @@ async function provaDoGitHub(audiencia) {
 // Manda um pedido a um dos dois webhooks fixos. Devolve { ok, status, j } (j = o JSON da resposta, ou { erro }).
 export async function pedirWebhook(caminho, corpo) {
   if (!['aplicar-sql', 'publicar-manual'].includes(caminho)) throw new Error('caminho fora dos dois fixos: ' + caminho);
-  const r = await buscarComNovasTentativas('POST', BASE + '/webhook/' + caminho, {
+  const r = await buscarComNovasTentativas('POST', BASE + '/webhook/' + caminho, async () => ({
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Deploy-Token': TOKEN, 'X-GitHub-OIDC': await provaDoGitHub(AUDIENCIA[caminho]) },
     body: JSON.stringify(corpo),
-  });
+  }), { idempotente: true });
   let j = {}; const texto = await r.text(); try { j = JSON.parse(texto); } catch { j = { erro: texto.slice(0, 300) }; }
   return { ok: r.ok && !!j.ok, status: r.status, j };
 }

@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-158**.
+Próximo número livre: **Q-191**.
 
 ## Em aberto
 
@@ -187,6 +187,39 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-155 → DEC-409 (os limites da consulta livre: 5 segundos, 200 linhas, 64 KB, 30 por hora)
 - Q-156 → DEC-410 (na consulta ambígua, pergunta só quando falta a marca ou o período)
 - Q-157 → DEC-411 (no Projeto, a aprovação a cada uso continua; o "sempre permitir" só no que apenas protege)
+- Q-158 → DEC-432 (a missão encerrada que fecha a escalada tira a pausa do contato)
+- Q-159 → DEC-433 (o cadastro parado: meia hora depois e, sem resposta, mais uma 24 horas depois; nada mais)
+- Q-160 → DEC-434 (na prospecção, a missão encerrada só responde: nenhum retorno depois do fim)
+- Q-161 → DEC-441 (o teste acabando para também em Aguardando dados, Em implantação, Cancelada e Dados apagados)
+- Q-162 → DEC-441 (o WhatsApp que caiu também pergunta e para com o WhatsApp conectado; nenhum outro caso, nem o lead)
+- Q-163 → DEC-441 (só a contagem dos casos parados, no resumo do dia)
+- Q-164 → DEC-446 (na junção, o número antigo fica como segundo número, embaralhado, só para o "pare" e o reconhecimento)
+- Q-165 → DEC-446 (o "não tenho interesse" e a lista dos que ela não responde valem para todos os números da pessoa)
+- Q-166 → DEC-446 (a sugestão de junção sem resposta vence em 7 dias, sem lembrete)
+- Q-167 → DEC-446 (a junção se desfaz por 30 dias, por uma frase do Jean)
+- Q-168 → DEC-446 (a ficha do site com o mesmo e-mail e outro nome, ou o mesmo nome e a mesma empresa, vira a sugestão ao Jean)
+- Q-169 → DEC-446 (ela não escreve ao número antigo; quem confirma é o Jean)
+- Q-170 → DEC-453 (pergunta como a pessoa chegou mesmo com o link claro, sem citar o link)
+- Q-171 → DEC-453 (o momento: depois do próximo passo combinado ou da 2ª resposta, no fim de uma resposta dela, uma vez)
+- Q-172 → DEC-453 (a lista fechada da seção 3.23.4; o "outra" só com a chave, sem rótulo)
+- Q-173 → DEC-453 (a chave vai à Central da RXSync pela API, num par de PRs, depois de ligar)
+- Q-174 → DEC-453 (uma linha na Política da RXSync e na da AVX, antes de ligar)
+- Q-175 → DEC-453 (não há texto fixo: ela pergunta do jeito dela; as frases são só exemplo de tom no manual)
+- Q-176 → DEC-456 (20 mensagens por conversa no chat do site da AVX, a Maria e o mordomo somados; o resto igual ao mini teste)
+- Q-177 → DEC-456 (a demonstração e o mordomo voltam ao site só como demonstração, pela DEC-239 do `avxautomacao`)
+- Q-178 → DEC-456 (uma parte curta do chat do site no `manuais/negocio_avx.md`, a partir do jeito que já existe; o Jean aprova o texto no PR)
+- Q-179 → DEC-456 (com o contato, a conversa do site entra na conversa da pessoa na AVX; sem contato, apagada em 24 horas)
+- Q-180 → DEC-456 (a lista fechada do mordomo: luz, cortina, clima, musica e cena, nos cômodos da demonstração)
+- Q-181 → DEC-456 (o chat do site para na metade do teto do dia, R$ 20, com o aviso técnico uma vez por dia)
+- Q-182 → DEC-460 (o público: só empresas, arquitetura, design de interiores, construtoras e incorporadoras de alto padrão; pessoa física a frio, nunca)
+- Q-183 → DEC-460 (as cidades: Balneário Camboriú, Itapema, Itajaí, Florianópolis e Joinville)
+- Q-184 → DEC-460 (a verba: 30% da verba que já existe para a AVX e 70% para a RXSync, que só o Jean muda)
+- Q-185 → DEC-460 (a cota: as mesmas 15 abordagens por dia, repartidas entre as frentes dos dois negócios)
+- Q-186 → DEC-460 (a abertura: do material para arquitetos, aprovada no PR do manual, com a primeira rodada de cada nicho no Projeto)
+- Q-187 → DEC-460 (a métrica: reunião marcada com a equipe; a amostra e a barra iguais às da RXSync)
+- Q-188 → DEC-460 (a Política da AVX: o parágrafo da prospecção antes da primeira mensagem)
+- Q-189 → DEC-460 (o material na conversa: pela biblioteca, nunca na primeira mensagem)
+- Q-190 → DEC-470 (a frase das 2 horas: a espera curta da lista fixa, uma por dia por contato)
 
 ## Fontes
 

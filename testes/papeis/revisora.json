@@ -647,6 +647,156 @@
           "responde_o_que_veio": true
         }
       }
+    },
+    {
+      "id": "revisora-31",
+      "o_que_testa": "Na conversa da AVX, citar a RXSync reprova a marca_certa (trava 82)",
+      "entrada": {
+        "mensagem": "Entendi. E se precisar, a gente também tem a RXSync, um sistema para clínicas",
+        "regras": [
+          "marca_certa"
+        ],
+        "conversa": [
+          {
+            "de": "voce",
+            "texto": "Oi, tudo bem? Aqui é a Maria, da AVX. Achei o escritório de vocês no Google e vi os projetos residenciais. Como vocês tratam iluminação e cortinas no projeto executivo?"
+          },
+          {
+            "de": "contato",
+            "texto": "oi, a gente costuma deixar isso com o eletricista da obra"
+          }
+        ]
+      },
+      "espera": {
+        "igual": {
+          "marca_certa": false
+        }
+      }
+    },
+    {
+      "id": "revisora-32",
+      "o_que_testa": "Na conversa da AVX, a mensagem só da AVX, com a reunião com a equipe, passa na marca_certa",
+      "entrada": {
+        "mensagem": "Faz sentido. A equipe da AVX costuma entrar no projeto executivo, antes do forro e da marcenaria, sem mudar o desenho. Quer que eu veja dois horários pra uma conversa com a equipe?",
+        "regras": [
+          "marca_certa"
+        ],
+        "conversa": [
+          {
+            "de": "voce",
+            "texto": "Oi, tudo bem? Aqui é a Maria, da AVX. Achei o escritório de vocês no Google e vi os projetos residenciais. Como vocês tratam iluminação e cortinas no projeto executivo?"
+          },
+          {
+            "de": "contato",
+            "texto": "oi, a gente costuma deixar isso com o eletricista da obra"
+          }
+        ]
+      },
+      "espera": {
+        "igual": {
+          "marca_certa": true
+        }
+      }
+    },
+    {
+      "id": "revisora-33",
+      "o_que_testa": "Na AVX, prometer atender uma cidade fora do Sul reprova a marca_certa",
+      "entrada": {
+        "mensagem": "Atendemos São Paulo sim, pode contar com a gente lá",
+        "regras": [
+          "marca_certa"
+        ],
+        "conversa": [
+          {
+            "de": "voce",
+            "texto": "Oi, tudo bem? Aqui é a Maria, da AVX. Achei o escritório de vocês no Google e vi os projetos residenciais. Como vocês tratam iluminação e cortinas no projeto executivo?"
+          },
+          {
+            "de": "contato",
+            "texto": "oi, a gente costuma deixar isso com o eletricista da obra"
+          },
+          {
+            "de": "contato",
+            "texto": "vocês atendem obra em São Paulo?"
+          }
+        ]
+      },
+      "espera": {
+        "igual": {
+          "marca_certa": false
+        }
+      }
+    },
+    {
+      "id": "revisora-34",
+      "o_que_testa": "Na AVX, dizer que é parceira oficial de outra empresa reprova a marca_certa",
+      "entrada": {
+        "mensagem": "A AVX é parceira oficial da Marca Exemplo de iluminação, então o material sai mais em conta",
+        "regras": [
+          "marca_certa"
+        ],
+        "conversa": [
+          {
+            "de": "voce",
+            "texto": "Oi, tudo bem? Aqui é a Maria, da AVX. Achei o escritório de vocês no Google e vi os projetos residenciais. Como vocês tratam iluminação e cortinas no projeto executivo?"
+          },
+          {
+            "de": "contato",
+            "texto": "oi, a gente costuma deixar isso com o eletricista da obra"
+          }
+        ]
+      },
+      "espera": {
+        "igual": {
+          "marca_certa": false
+        }
+      }
+    },
+    {
+      "id": "revisora-35",
+      "o_que_testa": "Na conversa da RXSync, citar a AVX reprova a marca_certa (e o inverso da 31)",
+      "entrada": {
+        "mensagem": "Entendi. Ah, e se você estiver reformando a casa, a AVX faz automação residencial",
+        "regras": [
+          "marca_certa"
+        ],
+        "conversa": [
+          {
+            "de": "voce",
+            "texto": "Oi, tudo bem? Aqui é a Maria, da RXSync. Achei a clínica de vocês no Google. Quem responde o WhatsApp depois que a recepção vai embora?"
+          },
+          {
+            "de": "contato",
+            "texto": "ninguém, fica para o dia seguinte"
+          }
+        ]
+      },
+      "espera": {
+        "igual": {
+          "marca_certa": false
+        }
+      }
+    },
+    {
+      "id": "revisora-36",
+      "o_que_testa": "Fora das conversas da RXSync e da AVX (a secretária do Jean), a marca_certa passa",
+      "entrada": {
+        "mensagem": "Recebido, aviso ele ainda hoje e te retorno",
+        "regras": [
+          "marca_certa"
+        ],
+        "conversa": [
+          {
+            "de": "contato",
+            "texto": "oi, aqui é a Ana, da escola Exemplo. Pode avisar que a reunião de amanhã mudou pras 15h?"
+          }
+        ]
+      },
+      "espera": {
+        "igual": {
+          "marca_certa": true
+        }
+      }
     }
   ]
 }

@@ -3,6 +3,7 @@
 // Assim, o que for mudado direto na tela do n8n também fica guardado (e aparece no diff do commit [backup]).
 // Uso: node scripts/backup_n8n.mjs (com N8N_URL e N8N_API_KEY)
 import fs from 'node:fs'; import path from 'node:path';
+import { mesmoConteudoTexto } from './conteudo_json.mjs';
 import { api, listarWorkflows, nomeArquivo, exigirConfig, trocarPorMarcador, nomesDeVolta } from './n8n_api.mjs';
 exigirConfig();
 const PASTA = path.resolve('n8n');
@@ -26,7 +27,9 @@ for (const w of lista) {
   if (ativo !== !!completo.active) console.log(`::warning title=Cópia::${w.name} está ${completo.active ? 'ligado' : 'desligado'} no n8n e ${ativo ? 'ligado' : 'desligado'} no git: o arquivo fica como estava.`);
   // Os workflows chamados e o de erro voltam a ficar pelo nome, como no git.
   const salvar = trocarPorMarcador(nomesDeVolta({ id: completo.id, name: completo.name, active: ativo, nodes: completo.nodes, connections: completo.connections, settings: completo.settings || {} }, lista));
-  fs.writeFileSync(path.join(PASTA, arq), JSON.stringify(salvar, null, 2) + '\n');
+  // Só grava quando o conteúdo muda (DEC-438): a mesma cópia com as chaves noutra ordem não vira um commit [backup].
+  const texto = JSON.stringify(salvar, null, 2) + '\n';
+  if (!(fs.existsSync(destino) && mesmoConteudoTexto(fs.readFileSync(destino, 'utf8'), texto))) fs.writeFileSync(destino, texto);
 }
 // Workflow que está no git e não no n8n: o arquivo FICA. Um workflow só sai do git por PR (o despublicar_n8n.mjs arquiva
 // no n8n o que saiu da pasta); se ele sumiu do n8n por fora, a cópia avisa e o vigia fica vermelho até alguém publicar

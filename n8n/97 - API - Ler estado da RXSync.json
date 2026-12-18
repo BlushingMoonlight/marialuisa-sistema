@@ -1,0 +1,253 @@
+{
+  "id": "b8asOozkKwIRMU8T",
+  "name": "97 - API - Ler estado da RXSync",
+  "active": true,
+  "nodes": [
+    {
+      "id": "ec43aef9-8909-5419-907c-0fef47819988",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 520,
+        "content": "## Ler estado da RXSync (API da RXSync)\n\nDe minuto em minuto: antes do `teste.acabando`, da `cobranca.atrasada` e do `whatsapp.caiu` de uma clínica cliente, a Maria pergunta à RXSync o estado dela pelo webhook `/webhook/maria/estado` (o webhook de estado de lá), só com `{tipo: \"clinica\", ref}` (DEC-439, DEC-441, trava 132).\n\n- só o papel 2 (a contratada pela RXSync, trava 82): a `ml.estados_a_consultar` devolve só esses casos, com o corpo pronto;\n- a chave de leitura vai no cabeçalho `x-ml-chave`, pela credencial \"Estado da RXSync (x-ml-chave de leitura)\", separada da do 94 e do 96 (DEC-440), com 8 segundos de espera por pergunta;\n- a resposta é dado, nunca ordem: a `ml.estado_rxsync_resultado` só compara campos fixos (as etapas de quem já contratou ou já saiu, a cobrança \"em_dia\", o `whatsapp_conectado` true) e guarda só a decisão; nada da resposta vai à IA, à conversa nem ao Jean;\n- 404, 503 e 15 minutos sem decisão: o caso segue como hoje; 429, 5xx e sem resposta: de novo no minuto seguinte; 400, 401 e fora do contrato: segue como hoje, e este workflow para com erro (o 01 avisa, sem o código da clínica).\n\nEste workflow fica ligado (DEC-440), mas não faz nada enquanto o touch point `rxsync.estado` estiver desligado: a lista vem vazia, e nada é segurado nem perguntado. O Jean liga com \"liga rxsync.estado\" e o \"pode\"."
+      }
+    },
+    {
+      "id": "7dbd2513-e293-59b0-95d3-87ced0d9468d",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6d5655ed-e3bb-588f-9f5d-630fac3dc22e",
+      "name": "Ler as perguntas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        840,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "-- As perguntas da vez, com o corpo pronto (DEC-439); a lista vazia, com o rxsync.estado desligado.\nSELECT ml.estados_a_consultar() AS s;"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "e823bbfd-0daf-5bee-8a74-633566be15a4",
+      "name": "Separar as perguntas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Um item por pergunta, com o id do caso e o corpo que o banco montou (só tipo e ref, DEC-439); nada, se não houver.\nconst s = $input.first().json.s;\nconst lista = (Array.isArray(s) ? s : []).filter(a => a && /^[0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object'\n  && Object.keys(a.corpo).sort().join(',') === 'ref,tipo' && a.corpo.tipo === 'clinica');\nreturn lista.map(a => ({ json: { id: String(a.id), corpo: { tipo: 'clinica', ref: String(a.corpo.ref) } } }));"
+      }
+    },
+    {
+      "id": "4d0f5b87-8c8d-5ad3-8ca0-e1ac91d18d77",
+      "name": "Perguntar à RXSync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1280,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/maria/estado",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hDb2vLo47gIT06gF",
+          "name": "Estado da RXSync (x-ml-chave de leitura)"
+        }
+      }
+    },
+    {
+      "id": "6171a315-4a58-5dbe-92fe-7a663ecbb721",
+      "name": "Gravar a decisão",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "position": [
+        1500,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O código HTTP e a resposta de cada pergunta, na mesma ordem da leitura (0: sem resposta); o banco decide e guarda só\n-- a decisão, nunca a resposta (DEC-439, trava 132).\nSELECT ml.estado_rxsync_resultado((x->>'id')::bigint, (x->>'codigo')::integer, x->'corpo') AS estado FROM jsonb_array_elements($1::jsonb) x;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Separar as perguntas').all().map((l, n) => { const r = ($input.all()[n] || { json: {} }).json; const b = r.body && typeof r.body === 'object' && !Array.isArray(r.body) && JSON.stringify(r.body).length <= 2048 ? r.body : null; return { id: l.json.id, codigo: Number(r.statusCode) || 0, corpo: b }; })) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "1ac32bd3-206c-5c72-b079-098cf66a2d24",
+      "name": "Conferir a decisão",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "alwaysOutputData": true,
+      "position": [
+        1720,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// O erro (400, 401 ou a resposta fora do contrato) para com erro, e o 01 avisa (DEC-439): sem o código da clínica.\n// O caso já seguiu como hoje no banco.\nconst ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro');\nif (ruins.length) throw new Error('A pergunta à RXSync deu erro em ' + ruins.length + ' caso(s): confira o endereço e a chave de leitura (DEC-439).');\nreturn [];"
+      }
+    },
+    {
+      "id": "10947bf2-3e0f-5070-9250-3713e7c66e5e",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1940,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(97::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Ler as perguntas\",\"Separar as perguntas\",\"Perguntar à RXSync\",\"Gravar a decisão\",\"Conferir a decisão\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Ler as perguntas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as perguntas": {
+      "main": [
+        [
+          {
+            "node": "Separar as perguntas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar as perguntas": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à RXSync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à RXSync": {
+      "main": [
+        [
+          {
+            "node": "Gravar a decisão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar a decisão": {
+      "main": [
+        [
+          {
+            "node": "Conferir a decisão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir a decisão": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

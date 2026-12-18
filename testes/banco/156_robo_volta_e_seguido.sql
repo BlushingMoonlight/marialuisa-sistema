@@ -64,7 +64,7 @@ BEGIN
   VALUES (ou, 'empresa', 'Fornecedor Inventado 156', '5548988' || '156002', h2, 'pesquisa', 'teste', 'teste', true, 'respondeu')
   RETURNING id INTO k2;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em)
-  VALUES (k2, h2, 'entrada', 'Mensagem automática inventada.', 'texto', 'recebida', now() - interval '10 minutes');
+  VALUES (k2, h2, 'entrada', 'Menu inventado: digite 1 para agendar, 2 para falar com a recepção.', 'texto', 'recebida', now() - interval '10 minutes');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em)
   VALUES (k2, h2, 'saida', 'Resposta inventada um.', 'texto', 'na_fila', now() - interval '9 minutes') RETURNING id INTO r1;
   PERFORM ml.marcar_so_robo(k2);
@@ -73,7 +73,7 @@ BEGIN
   ASSERT (SELECT robo_seguidas FROM ml.contatos WHERE id = k2) = 1, 'a mesma mensagem contou duas vezes';
   ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = r1), 'a resposta à primeira automática não saiu';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em)
-  VALUES (k2, h2, 'entrada', 'Mensagem automática inventada.', 'texto', 'recebida', now() - interval '1 minute') RETURNING id INTO e1;
+  VALUES (k2, h2, 'entrada', 'Menu inventado: digite 1 para agendar, 2 para falar com a recepção.', 'texto', 'recebida', now() - interval '1 minute') RETURNING id INTO e1;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado)
   VALUES (k2, h2, 'saida', 'Resposta inventada dois.', 'texto', 'na_fila') RETURNING id INTO r2;
   INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (ou, 'recado', true, now()) RETURNING id INTO l;

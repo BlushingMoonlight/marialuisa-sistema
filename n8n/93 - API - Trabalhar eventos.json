@@ -14,8 +14,8 @@
       ],
       "parameters": {
         "width": 560,
-        "height": 820,
-        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato, fora a mensagem pedida (abaixo); só o aviso ao Jean pelo 30.\n\nO pedido de orçamento da AVX (`orcamento.pedido`, DEC-267), com o `avx.orcamento_fornecedores` ligado: guardado com os itens limpos em `ml.pedidos_de_orcamento` (30 dias) e avisado ao Jean pelo 30 (\"Separar os avisos\" e \"Avisar o Jean\"); a lista fica na \"Ler estado\".\n\nA mensagem que o negócio pede (`mensagem.pedido`, DEC-274, trava 92), com o `<marca>.mensagem_pedido` ligado: guardada com o nome do modelo, só para quem já conversa com ela na marca; no fim de cada minuto, a `ml.mensagens_pedidas_a_enfileirar` põe na fila o que pode sair na janela, só com o texto do modelo do arquivo oficial, e o 22 manda.\n\nO chat do site do RXSync (`chat.iniciado`, DEC-284), com o `rxsync.chat` ligado: o evento abre a vez do chat (a dúvida fica só nela) e, no último ramo, que roda depois dos eventos e do lead novo (um erro nele não derruba o aviso do lead), \"Quais chats\" (`ml.chats_a_fazer`) traz a vez que sai agora, a qualquer hora, porque foi a pessoa que chamou; \"Responder o chat (21)\" escreve no modo \"retomada\", e a resposta vai à fila sem a marca de iniciativa. Sem aviso ao Jean aqui: o lead novo já avisa, com a dúvida. Se o 21 falhar, a falha do 93 vai ao 01, com o nó, e avisa o Jean, que tem a dúvida pelo aviso do lead novo; a vez volta 10 minutos depois, até 2 vezes, no mesmo 1 dia, e a resposta entra uma vez só (DEC-287).\n\nO lead novo (DEC-272, trava 91), sempre ligado: no ramo de baixo, que roda depois dos eventos (um erro nele não segura o `pessoa.esquecer`), a `ml.leads_para_avisar` devolve os leads de qualquer entrada (o cadastro, o pedido de demonstração, o mini teste, o chat, o formulário da AVX, o WhatsApp e a indicação), reservados por 10 minutos, e cada um vai ao Jean pelo 30 na hora (\"Separar os leads\" e \"Avisar o Jean do lead\"). Só depois de o 30 avisar todos, \"Confirmar os leads avisados\" tira os dados da pessoa da fila (`ml.leads_avisados`); se o 30 falhar, nada se perde: os leads voltam em 10 minutos (até 5 vezes, e a falha do 93 avisa o Jean). Se o ramo de cima falhar, os leads esperam o minuto seguinte, sem perder nada."
+        "height": 940,
+        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato, fora a mensagem pedida (abaixo); só o aviso ao Jean pelo 30.\n\nO pedido de orçamento da AVX (`orcamento.pedido`, DEC-267), com o `avx.orcamento_fornecedores` ligado: guardado com os itens limpos em `ml.pedidos_de_orcamento` (30 dias) e avisado ao Jean pelo 30 (\"Separar os avisos\" e \"Avisar o Jean\"); a lista fica na \"Ler estado\".\n\nA mensagem que o negócio pede (`mensagem.pedido`, DEC-274, trava 92), com o `<marca>.mensagem_pedido` ligado: guardada com o nome do modelo, só para quem já conversa com ela na marca; no fim de cada minuto, a `ml.mensagens_pedidas_a_enfileirar` põe na fila o que pode sair na janela, só com o texto do modelo do arquivo oficial, e o 22 manda.\n\nO chat do site do RXSync (`chat.iniciado`, DEC-284), com o `rxsync.chat` ligado: o evento abre a vez do chat (a dúvida fica só nela) e, no último ramo, que roda depois dos eventos e do lead novo (um erro nele não derruba o aviso do lead), \"Quais chats\" (`ml.chats_a_fazer`) traz a vez que sai agora, a qualquer hora, porque foi a pessoa que chamou; \"Responder o chat (21)\" escreve no modo \"retomada\", e a resposta vai à fila sem a marca de iniciativa. Sem aviso ao Jean aqui: o lead novo já avisa, com a dúvida. Se o 21 falhar, a falha do 93 vai ao 01, com o nó, e avisa o Jean, que tem a dúvida pelo aviso do lead novo; a vez volta 10 minutos depois, até 2 vezes, no mesmo 1 dia, e a resposta entra uma vez só (DEC-287).\n\nO lead novo (DEC-272, trava 91), sempre ligado: no ramo de baixo, que roda depois dos eventos (um erro nele não segura o `pessoa.esquecer`), a `ml.leads_para_avisar` devolve os leads de qualquer entrada (o cadastro, o pedido de demonstração, o mini teste, o chat, o formulário da AVX, o WhatsApp e a indicação), reservados por 10 minutos, e cada um vai ao Jean pelo 30 na hora (\"Separar os leads\" e \"Avisar o Jean do lead\"). Só depois de o 30 avisar todos, \"Confirmar os leads avisados\" tira os dados da pessoa da fila (`ml.leads_avisados`); se o 30 falhar, nada se perde: os leads voltam em 10 minutos (até 5 vezes, e a falha do 93 avisa o Jean). Se o ramo de cima falhar, os leads esperam o minuto seguinte, sem perder nada.\n\nO lembrete das escaladas que esperam o Jean (DEC-426, trava 130), sempre ligado: no ramo antes do chat, a `ml.escaladas_para_lembrar` devolve, uma vez por dia, na primeira checagem entre 9h e 18h de Brasília, as escaladas que esperam desde um dia anterior, num aviso só (\"Separar os lembretes\" e \"Avisar o Jean do lembrete\"), pelo WhatsApp do Jean; a marca do dia fica no banco antes de ir ao 30."
       }
     },
     {
@@ -49,7 +49,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.api_trabalhar_eventos() AS r;",
+        "query": "-- Os eventos guardados, e depois a ficha do site que virou contato novo com o mesmo e-mail (ou o mesmo nome com a mesma\n-- empresa) de uma pessoa da marca, que vira só a sugestão ao Jean, sem juntar sozinha (DEC-446, DEC-452, trava 133;\n-- desligado o geral.mesma_pessoa, a lista vem vazia). O OFFSET 0 faz os eventos rodarem antes.\nSELECT t.r, ml.mesma_pessoa_do_site() AS mp FROM (SELECT ml.api_trabalhar_eventos() AS r OFFSET 0) t;",
         "options": {}
       },
       "credentials": {
@@ -69,7 +69,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Os avisos que a ml.api_trabalhar_eventos devolveu (DEC-267): por ora, só o pedido de orçamento da AVX. Um item\n// por aviso, com o evento de uma lista fixa e o detalhe que veio do banco; nada, se não houver.\nconst r = $input.first().json.r || {};\nconst lista = Array.isArray(r.avisos) ? r.avisos : [];\nreturn lista.filter(a => a && a.evento === 'orcamento_pedido')\n  .map(a => ({ json: { evento: a.evento, detalhe: String(a.detalhe || '').slice(0, 300) } }));\n"
+        "jsCode": "// Os avisos que a ml.api_trabalhar_eventos devolveu (DEC-267): o pedido de orçamento da AVX. E os da ficha do site que\n// é a mesma pessoa com outro número (a ml.mesma_pessoa_do_site, DEC-452): o detalhe é o JSON do aviso, só com os finais\n// dos números, que o 30 lê. Um item por aviso, com o evento de uma lista fixa; nada, se não houver.\nconst j = $input.first().json || {};\nconst r = j.r || {};\nconst lista = Array.isArray(r.avisos) ? r.avisos : [];\nconst mp = Array.isArray((j.mp || {}).avisos) ? j.mp.avisos : [];\nreturn [\n  ...lista.filter(a => a && a.evento === 'orcamento_pedido')\n    .map(a => ({ json: { evento: a.evento, detalhe: String(a.detalhe || '').slice(0, 300) } })),\n  ...mp.filter(a => a && a.evento === 'mesma_pessoa' && a.detalhe && typeof a.detalhe === 'object')\n    .map(a => ({ json: { evento: 'mesma_pessoa', detalhe: JSON.stringify(a.detalhe).slice(0, 3000) } })),\n];\n"
       }
     },
     {
@@ -503,6 +503,103 @@
       }
     },
     {
+      "id": "f2fbb5b6-0b49-4979-995a-63d2a5dcc208",
+      "name": "Ler as escaladas esperando",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        560
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O lembrete das escaladas que esperam o Jean (DEC-426, trava 130): uma vez por dia, na primeira checagem entre 9h e\n-- 18h de Brasília, num aviso só, marcado no banco antes de ir ao 30; nunca o texto.\n-- E a espera curta da resposta retida na prospecção, depois de 2 horas sem o Jean, na janela (DEC-470, trava 142).\nSELECT ml.escaladas_para_lembrar() AS r, ml.esperas_das_retidas() AS esperas;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "32a7614f-f5af-4107-baf6-320a8a60394e",
+      "name": "Separar os lembretes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// O lembrete que a ml.escaladas_para_lembrar devolveu (DEC-426): no máximo um item, com o evento fixo e o detalhe em\n// JSON que veio do banco (o total e, de cada escalada, o número, o negócio, desde quando e como destravar); nada, se não houver.\nconst r = $input.first().json.r;\nconst lista = Array.isArray(r) ? r : [];\nreturn lista.filter(a => a && a.evento === 'escaladas_esperando').slice(0, 1)\n  .map(a => ({ json: { evento: 'escaladas_esperando', missao_id: '', detalhe: String(a.detalhe || '').slice(0, 2000) } }));\n"
+      }
+    },
+    {
+      "id": "cd3b7caf-22d1-45be-9c8b-f99645a01065",
+      "name": "Avisar o Jean do lembrete",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        680,
+        560
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
       "id": "5fa74226-95c6-50ab-a174-7c99fc60d79d",
       "name": "Anotar que rodou bem",
       "type": "n8n-nodes-base.postgres",
@@ -518,7 +615,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(93::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Trabalhar os eventos\",\"Separar os avisos\",\"Avisar o Jean\",\"Ler os leads novos\",\"Separar os leads\",\"Avisar o Jean do lead\",\"Confirmar os leads avisados\",\"Quais chats\",\"Tem chat?\",\"Responder o chat (21)\",\"Ler as respostas\",\"Separar as respostas\",\"Avisar o Jean da resposta\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Trabalhar os eventos\",\"Separar os avisos\",\"Avisar o Jean\",\"Ler os leads novos\",\"Separar os leads\",\"Avisar o Jean do lead\",\"Confirmar os leads avisados\",\"Quais chats\",\"Tem chat?\",\"Responder o chat (21)\",\"Ler as respostas\",\"Separar as respostas\",\"Avisar o Jean da resposta\",\"Ler as escaladas esperando\",\"Separar os lembretes\",\"Avisar o Jean do lembrete\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "credentials": {
@@ -545,6 +642,11 @@
           },
           {
             "node": "Ler as respostas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler as escaladas esperando",
             "type": "main",
             "index": 0
           },
@@ -696,6 +798,39 @@
       ]
     },
     "Responder o chat (21)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as escaladas esperando": {
+      "main": [
+        [
+          {
+            "node": "Separar os lembretes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os lembretes": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean do lembrete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean do lembrete": {
       "main": [
         [
           {

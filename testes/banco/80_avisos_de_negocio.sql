@@ -79,30 +79,31 @@ BEGIN
 
   -- A resposta retida (seção 7.5): a escalada com o texto e o motivo, e a espera curta (formal na AVX), uma por dia.
   r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'temos sim, e garanto o melhor preço', 'se_diz_humana');
-  ASSERT r->>'evento' = 'resposta_retida' AND r->>'espera' ~ '^[A-Z]', 'a retida na AVX: ' || r::text;
+  -- Na prospecção, a espera não sai na hora: sai depois de 2 horas sem o Jean (sql/227, DEC-470).
+  ASSERT r->>'evento' = 'resposta_retida' AND r->>'espera' = '' AND ((r->>'detalhe')::jsonb->>'espera_em_2h')::boolean, 'a retida na AVX: ' || r::text;
   esc2 := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
   ASSERT (SELECT tipo = 'retida' AND texto_retido LIKE 'temos sim%' AND motivo_retida = 'se_diz_humana' FROM ml.escaladas WHERE id = esc2), 'o texto e o motivo';
   ASSERT (r->>'detalhe')::jsonb->>'nome' = 'Arquitetura Inventada', 'a empresa pelo nome';
-  v_espera := r->>'espera';
+  v_espera := ml.espera_curta(ka);
+  ASSERT v_espera ~ '^[A-Z]', 'a espera formal na AVX';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (ka, repeat('b', 64), 'saida', v_espera, 'enviada', now());
   ASSERT ml.espera_curta(ka) = '', 'a espera só uma vez no dia';
   ASSERT ml.espera_curta(k) !~ '^[A-Z]' AND ml.espera_curta(k) <> '', 'na RXSync, o tom do WhatsApp';
 
-  -- A resposta do Jean à pergunta: tira da fila a dela (trava 77), responde à mensagem da escalada e guarda o "pra todos".
+  -- A resposta do Jean à pergunta: tira da fila a dela (trava 77), vai à fila como ele escreveu, sem a IA (DEC-421,
+  -- trava 127), e guarda o "pra todos".
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (k, repeat('a', 64), 'saida', 'vou confirmar e já te falo', 'enviada', now());
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, repeat('a', 64), 'saida', 'uma resposta na fila', 'na_fila') RETURNING id INTO fila;
   r := ml.liberar_contato(esc, 'pra todos, sim, o lembrete do dia anterior vem em todos os planos');
-  ASSERT (r->>'ok')::boolean AND (r->>'mensagem_id')::bigint = msg AND r->>'pra_todos' = 'esperando_pr', 'liberada: ' || r::text;
+  ASSERT (r->>'ok')::boolean AND r->>'mensagem_id' IS NULL AND (r->>'palavras_do_jean')::boolean AND r->>'pra_todos' = 'esperando_pr', 'liberada: ' || r::text;
   ASSERT (SELECT estado = 'descartada' FROM ml.mensagens WHERE id = fila), 'a dela saiu da fila';
   ASSERT (SELECT orientacao = 'sim, o lembrete do dia anterior vem em todos os planos' FROM ml.escaladas WHERE id = esc), 'a orientação sem o pra todos';
   ASSERT EXISTS (SELECT 1 FROM ml.respostas_oficiais WHERE escalada_id = esc AND marca = 'rxsync' AND estado = 'esperando_pr'
                    AND strpos(pergunta, 'lembrete') > 0), 'o pra todos espera o PR';
-  -- Fora das missões da empresa, a orientação do Jean vai à Maria uma vez.
-  r := ml.supervisao(msg, k, 'responder');
-  ASSERT r->>'caminho' = 'seguir' AND r->>'de' = 'jean' AND strpos(r->>'orientacao', 'todos os planos') > 0, 'a orientação: ' || r::text;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, repeat('a', 64), 'saida', 'sim, vem em todos', 'na_fila');
+  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE id = (r->>'na_fila')::bigint AND estado = 'na_fila' AND palavras_do_jean
+                   AND texto = 'sim, o lembrete do dia anterior vem em todos os planos'), 'a resposta do Jean com as palavras dele';
   ASSERT (SELECT estado = 'usada' FROM ml.escaladas WHERE id = esc), 'gasta na fila';
-  ASSERT ml.supervisao(msg, k, 'responder')->>'orientacao' = '', 'uma vez só';
+  ASSERT ml.supervisao(msg, k, 'responder')->>'orientacao' = '', 'nada vai de novo à Maria';
 
   -- Preço, desconto e exceção nunca viram resposta oficial (trava 74).
   r := ml.liberar_contato(esc2, 'pra todos, a visita custa R$ 500');
@@ -134,8 +135,9 @@ BEGIN
   r := ml.liberar_contato(esc2, 'para todos os planos tem lembrete');
   ASSERT r->>'pra_todos' IS NULL AND (SELECT orientacao = 'para todos os planos tem lembrete' FROM ml.escaladas WHERE id = esc2), 'sem a vírgula, só essa pessoa: ' || r::text;
   ASSERT (SELECT estado = 'respondeu' FROM ml.contatos WHERE id = ka), 'o precisa do Jean saiu';
-  -- A resposta do Jean vai à última mensagem da pessoa, mesmo com a conversa andando.
-  ASSERT (r->>'mensagem_id')::bigint = msg2, 'à última mensagem: ' || r::text;
+  -- A resposta do Jean vai à pessoa como ele escreveu, mesmo com a conversa andando (DEC-421).
+  ASSERT r->>'mensagem_id' IS NULL AND (SELECT texto = 'para todos os planos tem lembrete' AND palavras_do_jean FROM ml.mensagens
+         WHERE id = (r->>'na_fila')::bigint), 'com as palavras dele: ' || r::text;
   EXECUTE entra INTO msg2 USING ka, repeat('b', 64), 'e quanto fica?';
   r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', ka, msg2);
   esc2 := ((r->>'detalhe')::jsonb->>'escalada')::bigint;

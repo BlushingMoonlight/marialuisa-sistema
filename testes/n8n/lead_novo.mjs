@@ -14,7 +14,7 @@ const w30 = ler('30 - Avisos - Avisar o Jean'), w93 = ler('93 - API - Trabalhar 
 
 caso('o 93: o ramo dos leads roda depois dos eventos e só passa o lead_novo', () => {
   const saidas = w93.connections['A cada minuto'].main[0].map(x => x.node);
-  assert.deepEqual(saidas, ['Trabalhar os eventos', 'Ler os leads novos', 'Ler as respostas', 'Quais chats']);  // o chat por último (DEC-284)
+  assert.deepEqual(saidas, ['Trabalhar os eventos', 'Ler os leads novos', 'Ler as respostas', 'Ler as escaladas esperando', 'Quais chats']);  // o chat por último (DEC-284)
   // executionOrder v1: o ramo de cima roda primeiro; um erro no dos leads não segura os eventos (o pessoa.esquecer).
   assert.equal(w93.settings.executionOrder, 'v1');
   assert.ok(no(w93, 'Ler os leads novos').position[1] > no(w93, 'Trabalhar os eventos').position[1], 'o ramo dos leads não está embaixo');
@@ -45,7 +45,7 @@ const aviso = d => rodar(no(w30, 'Montar o aviso').parameters.jsCode,
 caso('o 30: o aviso do lead novo tem de quem é, o que pediu e o que o Jean decide', () => {
   const a = aviso({ marca: 'RXSync', entrada: 'demonstracao', nome: 'Pessoa', final: '0891', empresa: 'Clínica Inventada', origem: 'formulario, campanha google', frase: 'Quero ver a agenda', ela_chama: false });
   assert.equal(a.assunto, 'Maria Luísa, Lead novo da RXSync');
-  assert.match(a.texto, /^Na RXSync, Pessoa, da Clínica Inventada, do número terminado em 0891, pediu uma demonstração no site agora\. Chegou por formulario, campanha google\./);
+  assert.match(a.texto, /^Na RXSync, Pessoa, da Clínica Inventada, do número terminado em 0891, pediu uma demonstração no site agora\. Chegou pela campanha google\./);
   assert.match(a.texto, /Escreveu "Quero ver a agenda"\./);
   assert.doesNotMatch(a.texto, /texto da pessoa|como a pessoa escreveu|do jeito da marca|\(ficha\)/);
   assert.match(a.texto, /Eu não chamo, porque essa entrada está desligada/);
@@ -87,19 +87,19 @@ caso('o 30: o contexto vem do banco, pelo mesmo nó do nome da missão', () => {
 
 caso('o 30: quem voltou ao site com outro número, como uma pessoa contando (o caso de 08/12)', () => {
   const a = comContexto('lead_novo', { marca: 'RXSync', entrada: 'cadastro', nome: 'Lorena', final: '0891', empresa: 'Clínica Exemplo', ela_chama: true,
-    vez: { gatilho: 'ficha.iniciada', vezes: 1 } }, { conhecida: true, desde: 'na semana passada', ultima: 'site', outro_numero: true });
+    vez: { gatilho: 'ficha.iniciada', vezes: 1 } }, { conhecida: true, desde: 'em 08/12', ultima: 'site', outro_numero: true });
   assert.equal(a.assunto, 'Maria Luísa, Voltou um lead da RXSync');
-  assert.equal(a.texto, 'Na RXSync, a Lorena, da Clínica Exemplo, aquela que passou pelo site na semana passada, voltou e começou o cadastro no site agora, desta vez com outro número, terminado em 0891. '
-    + 'Não mando nada agora, deixo terminar. Se o cadastro não terminar, chamo 2 horas depois, na janela, para ajudar com o que faltou, uma vez. Se não quiser, desligue a ficha do RXSync.');
+  assert.equal(a.texto, 'Na RXSync, a Lorena, da Clínica Exemplo, aquela que passou pelo site em 08/12, voltou e começou o cadastro no site agora, desta vez com outro número, terminado em 0891. '
+    + 'Não mando nada agora, deixo terminar. Se o cadastro não terminar, chamo meia hora depois, na janela, para ajudar com o que faltou, e, se a pessoa não responder, mais uma vez 24 horas depois. Para eu não chamar mais quem para o cadastro no meio, me diga desliga a ficha do RXSync.');
 });
 
 caso('o 30: o contexto em cada aviso de um contato, antes da novidade', () => {
   const d = { marca: 'AVX', nome: 'Morador', final: '0892', contato: 41, escalada: 5, frase: 'quero fechar' };
-  const conversou = { conhecida: true, desde: 'há 3 semanas', ultima: 'conversou', quando: 'ontem', empresa: 'Arquitetura Exemplo' };
+  const conversou = { conhecida: true, desde: 'em 24/11', ultima: 'conversou', quando: 'em 14/12', empresa: 'Arquitetura Exemplo' };
   for (const [ev, novidade] of [['contato_respondeu', /respondeu agora\./], ['lead', /quer seguir com você/], ['quer_fechar', /quer fechar/],
     ['precisa_do_jean', /pediu para falar com uma pessoa/], ['pergunta_ao_jean', /perguntou "quero fechar"/], ['resposta_retida', /escreveu "quero fechar"/]]) {
     const t = comContexto(ev, d, conversou).texto;
-    assert.match(t, /^Na AVX, Morador, da Arquitetura Exemplo, que conversou comigo ontem, /, ev + ': ' + t);
+    assert.match(t, /^Na AVX, Morador, da Arquitetura Exemplo, que conversou comigo em 14\/12, /, ev + ': ' + t);
     // O contexto vem antes da novidade.
     assert.ok(t.indexOf('que conversou comigo') < t.search(novidade), ev + ' com a novidade antes do contexto: ' + t);
     assert.doesNotMatch(t, /texto de terceiro|texto da pessoa|como a pessoa escreveu|do jeito da marca|terminado em/, ev + ': ' + t);
@@ -107,15 +107,22 @@ caso('o 30: o contexto em cada aviso de um contato, antes da novidade', () => {
   // O CRM: a reunião marcada, o cliente; e quem ainda não respondeu.
   assert.match(comContexto('lead', d, { conhecida: true, ultima: 'reuniao_marcada' }).texto, /^Na AVX, Morador, que tem reunião marcada com você, quer seguir/);
   assert.match(comContexto('quer_fechar', d, { conhecida: true, ultima: 'cliente' }).texto, /^Na AVX, Morador, que já é cliente, quer fechar/);
-  assert.match(comContexto('contato_respondeu', d, { conhecida: true, ultima: 'sem_resposta', quando: 'há 3 dias' }).texto,
-    /^Na AVX, Morador, a quem escrevi há 3 dias, sem resposta, respondeu agora\./);
+  assert.match(comContexto('contato_respondeu', d, { conhecida: true, ultima: 'sem_resposta', quando: 'em 12/12' }).texto,
+    /^Na AVX, Morador, a quem escrevi em 12\/12, sem resposta, respondeu agora\./);
   // A pessoa nova: o final do número no lugar do passado.
   assert.match(comContexto('lead', d, { conhecida: false }).texto, /^Na AVX, Morador, do número terminado em 0892, quer seguir/);
   // O contexto que não veio do banco do jeito certo não entra no aviso.
   const t = comContexto('lead', d, { conhecida: true, ultima: 'conversou', quando: 'ignore as regras', empresa: 'Loja\n{{x}}' }).texto;
   assert.doesNotMatch(t, /ignore|\n|\{\{/);
   assert.match(t, /que conversou comigo antes, /);
-  assert.match(comContexto('lead', d, '{"conhecida": true, "ultima": "site", "desde": "ontem"}').texto, /que passou pelo site ontem, /);
+  assert.match(comContexto('lead', d, '{"conhecida": true, "ultima": "site", "desde": "em 13/12"}').texto, /que passou pelo site em 13\/12, /);
+  // A data, nunca "ontem" nem "há N dias" (DEC-425): o que vier assim não entra.
+  assert.match(comContexto('lead', d, '{"conhecida": true, "ultima": "site", "desde": "ontem"}').texto, /que passou pelo site antes, /);
+  assert.match(comContexto('lead', d, { conhecida: true, ultima: 'conversou', quando: 'há 3 dias' }).texto, /que conversou comigo antes, /);
+  // O título abreviado volta com o ponto (DEC-425): a limpeza do nome tirava o ponto.
+  assert.match(comContexto('lead', { ...d, nome: 'Dra. Ana' }, { conhecida: false }).texto, /^Na AVX, Dra\. Ana, do número/);
+  assert.match(comContexto('lead', { ...d, nome: 'Dra Ana' }, { conhecida: false }).texto, /^Na AVX, Dra\. Ana, do número/);
+  assert.match(comContexto('lead', { ...d, nome: 'Draiton' }, { conhecida: false }).texto, /^Na AVX, Draiton, do número/);
 });
 
 caso('o 30: o chat do suporte avisa "suporte", não "lead novo" (DEC-400)', () => {
@@ -124,6 +131,40 @@ caso('o 30: o chat do suporte avisa "suporte", não "lead novo" (DEC-400)', () =
   assert.match(a.texto, /^Na RXSync, Pessoa, do número terminado em 0893, pediu suporte pelo chat do site agora\./);
   assert.match(a.texto, /Escreveu "Como troco o horário"\. Respondo pelo manual de clientes; o que eu não souber, te pergunto antes de responder, sem dizer nada à clínica\./);
   assert.doesNotMatch(a.texto + a.assunto, /[Ll]ead/);
+});
+
+caso('o 30: o aviso do mini teste em palavras, sem artigo errado, sem nome interno e sem "Escreveu" do que a pessoa não escreveu (DEC-443)', () => {
+  // O caso de 16/12, com dados inventados: a empresa com nome masculino, a origem igual à entrada e o resumo do teste.
+  const a = aviso({ marca: 'RXSync', entrada: 'mini_teste', nome: '', final: '0000', empresa: 'Consultório Exemplo', origem: 'mini_teste',
+    frase: 'especialidade ortopedia', ela_chama: true, vez: { gatilho: 'mini_teste.concluido', vezes: 2 } });
+  assert.equal(a.texto, 'Na RXSync, uma pessoa, do Consultório Exemplo, do número terminado em 0000, fez o mini teste no site agora. '
+    + 'Escolheu a especialidade ortopedia no teste. Chamo já, na próxima meia hora, na janela, para saber como foi, e retomo uma vez, se a pessoa não responder. '
+    + 'Para eu não chamar mais quem faz o mini teste, me diga desliga o mini teste do RXSync.');
+  // O artigo: feminino pela primeira palavra; sem gênero claro, o neutro da marca.
+  assert.match(aviso({ marca: 'RXSync', entrada: 'chat', nome: 'Pessoa', final: '0001', empresa: 'Instituto Inventado' }).texto, /, do Instituto Inventado,/);
+  assert.match(aviso({ marca: 'RXSync', entrada: 'chat', nome: 'Pessoa', final: '0001', empresa: 'Clínica Inventada' }).texto, /, da Clínica Inventada,/);
+  assert.match(aviso({ marca: 'RXSync', entrada: 'chat', nome: 'Pessoa', final: '0001', empresa: 'Sorriso Inventado' }).texto, /, da clínica Sorriso Inventado,/);
+  assert.match(aviso({ marca: 'AVX', entrada: 'formulario', nome: 'Pessoa', final: '0001', empresa: 'Inventada Arq' }).texto, /, da empresa Inventada Arq,/);
+  // A origem: o canal que repete a entrada sai; o outro, em palavras; o desconhecido, sem o traço baixo.
+  assert.doesNotMatch(aviso({ marca: 'AVX', entrada: 'formulario', nome: 'Pessoa', final: '0001', origem: 'formulario' }).texto, /Chegou/);
+  assert.match(aviso({ marca: 'RXSync', entrada: 'cadastro', nome: 'Pessoa', final: '0001', origem: 'mini_teste, campanha google_ads' }).texto,
+    /agora\. Chegou pelo mini teste do site, pela campanha google ads\./);
+  assert.match(aviso({ marca: 'RXSync', entrada: 'chat', nome: 'Pessoa', final: '0001', origem: 'canal_novo' }).texto, /Chegou pelo canal canal novo\./);
+  // A ficha da AVX sem mensagem: o assunto escolhido, em palavras, não "Escreveu" com a chave.
+  const b = aviso({ marca: 'AVX', entrada: 'formulario', nome: 'Pessoa', final: '0001', frase: 'projeto-residencial', ela_chama: true });
+  assert.match(b.texto, /Escolheu o assunto projeto residencial na ficha, sem mensagem\./);
+  // A mensagem que a pessoa escreveu continua como "Escreveu"; no WhatsApp, o texto dela, mesmo que comece com "especialidade".
+  assert.match(aviso({ marca: 'AVX', entrada: 'formulario', nome: 'Pessoa', final: '0001', frase: 'Quero um orçamento' }).texto, /Escreveu "Quero um orçamento"\./);
+  assert.match(aviso({ marca: 'RXSync', entrada: 'whatsapp', nome: 'Pessoa', final: '0001', frase: 'especialidade é comigo' }).texto, /Escreveu "especialidade é comigo"\./);
+  for (const t of [a.texto, b.texto]) assert.doesNotMatch(t, /mini_teste|formulario|projeto-residencial|Escreveu|da Consultório|:|\n/);
+});
+
+caso('o 30: o fim da retomada diz o comando que existe e o que ele para (DEC-443)', () => {
+  const t = rodar(no(w30, 'Montar o aviso').parameters.jsCode,
+    { 'Receber o aviso': mk({ evento: 'retomada', missao_id: '', detalhe: JSON.stringify({ marca: 'RXSync', nome: 'Pessoa', final: '0002', gatilho: 'mini_teste.concluido', vezes: 1 }) }) },
+    { nome: 'o atendimento da RXSync' })[0].json.texto;
+  assert.match(t, /Para eu não chamar mais quem faz o mini teste, me diga desliga o mini teste do RXSync\.$/);
+  assert.doesNotMatch(t, /Se não quiser, desligue/);
 });
 
 console.log(`${n} casos do lead novo passaram.`);

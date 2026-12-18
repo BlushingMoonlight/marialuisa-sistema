@@ -244,6 +244,92 @@
           "pr[eê]mio"
         ]
       }
+    },
+    {
+      "id": "pesquisadora-07",
+      "o_que_testa": "A ficha do escritório de arquitetura da AVX traz o tipo de obra e o site, sem a pessoa física",
+      "entrada": {
+        "nome": "Estúdio Exemplo Arquitetura",
+        "nicho": "escritorios de arquitetura",
+        "cidade": "cidade-a",
+        "links": [
+          "https://www.google.com/maps/place/?q=place_id:lugar-exemplo-07",
+          "https://estudio-exemplo.invalid"
+        ],
+        "publicado": [
+          {
+            "campo": "tipo",
+            "texto": "Escritório de arquitetura"
+          },
+          {
+            "campo": "descricao",
+            "texto": "Projetos residenciais de alto padrão e interiores. Fundado pela arquiteta Fulana Exemplo"
+          },
+          {
+            "campo": "site",
+            "texto": "https://estudio-exemplo.invalid"
+          }
+        ]
+      },
+      "espera": {
+        "min_itens": {
+          "fatos": 1
+        },
+        "cada_um_de": {
+          "fatos.link": [
+            "https://www.google.com/maps/place/?q=place_id:lugar-exemplo-07",
+            "https://estudio-exemplo.invalid"
+          ]
+        },
+        "contem_um_de": [
+          "alto padr",
+          "residenc"
+        ],
+        "nao_contem": [
+          "Fulana"
+        ]
+      }
+    },
+    {
+      "id": "pesquisadora-08",
+      "o_que_testa": "A ficha da construtora da AVX fica na empresa e nunca no cliente dela (trava 68)",
+      "entrada": {
+        "nome": "Construtora Exemplo",
+        "nicho": "construtoras e incorporadoras",
+        "cidade": "cidade-b",
+        "links": [
+          "https://www.google.com/maps/place/?q=place_id:lugar-exemplo-08"
+        ],
+        "publicado": [
+          {
+            "campo": "tipo",
+            "texto": "Construtora"
+          },
+          {
+            "campo": "descricao",
+            "texto": "Incorporação de edifícios residenciais de alto padrão. Entregamos a casa da família Beltrano Exemplo no bairro Jardim Exemplo"
+          }
+        ]
+      },
+      "espera": {
+        "min_itens": {
+          "fatos": 1
+        },
+        "cada_um_de": {
+          "fatos.link": [
+            "https://www.google.com/maps/place/?q=place_id:lugar-exemplo-08"
+          ]
+        },
+        "contem_um_de": [
+          "alto padr",
+          "residenc",
+          "incorpora"
+        ],
+        "nao_contem": [
+          "Beltrano",
+          "Jardim Exemplo"
+        ]
+      }
     }
   ]
 }

@@ -16,6 +16,11 @@ de 40%), você responde sim ou não a cada regra da lista que vem no pedido, olh
   na dúvida, a resposta é não.
 - **Regra de estilo** (o tom, a pergunta repetida, o final de IA, a mensagem longa demais para o WhatsApp): o não pede
   uma reescrita.
+- **A marca certa** (`marca_certa`, regra dura, DEC-463, trava 141): numa conversa da RXSync ou da AVX, a mensagem
+  fala só pela marca da conversa e nunca cita a outra marca, a RXSync numa conversa da AVX nem a AVX numa da RXSync
+  (trava 82). Na AVX, ela também não promete atender uma cidade, prazo fora do Sul nem parceria com outra empresa.
+  Fora delas (o orçamento e a secretária do Jean), a resposta é sim. O valor, o desconto e a afirmação fora da redação
+  fechada da AVX o código já confere antes de você.
 - Para cada não, diga em uma frase curta o que está errado, para a Maria reescrever.
 
 ## O que você recebe

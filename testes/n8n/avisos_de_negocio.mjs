@@ -148,7 +148,7 @@ caso('o 21: a retenção passa pelo banco, e a espera curta vai no lugar da resp
   const rr = no(w21, 'Registrar a retida');
   // A mensagem é a mesma da gravação (a "Montar o pedido" troca a foto pela mensagem certa).
   assert.match(rr.parameters.options.queryReplacement, /\$\('Montar o pedido'\)\.first\(\)\.json\.mensagem_id/);
-  assert.match(rr.parameters.query, /SELECT ml\.registrar_retida\(NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::bigint, \$3, \$4, \$5, \$6\) AS q;/);
+  assert.match(rr.parameters.query, /SELECT ml\.registrar_retida\(NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::bigint, \$3, \$4, \$5, \$6, \$7\) AS q;/);
   assert.equal(rr.onError, 'continueRegularOutput'); assert.equal(rr.alwaysOutputData, true);
   assert.deepEqual(rr.credentials.postgres, { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' });
   const av = no(w21, 'Avisar a retenção').parameters.workflowInputs.value;
@@ -201,6 +201,37 @@ caso('o 17: o "libera" da pergunta diz o alcance (só essa pessoa, ou pra todos 
   // Sem a vírgula depois, "para todos os planos..." é a resposta, só para essa pessoa (como no banco).
   assert.match(contar({ ok: true, escalada_id: 4, tipo: 'pergunta', orientacao: 'para todos os planos tem lembrete' }), /só para essa pessoa\. Pode\?$/);
   assert.match(contar({ ok: true, escalada_id: 4, tipo: 'lgpd', orientacao: 'pra todos' }), /dados pessoais\) e respondo com o que você disse\. Pode\?$/);
+});
+caso('o 17: o "libera" de uma escalada fechada diz quando e por quê, nunca "já foi liberada" (DEC-430)', () => {
+  const contar = o => rodar(no(w17, 'Contar a liberação').parameters.jsCode, {}, { o })[0].json.texto;
+  // O contato que continua pausado (a escalada que esperava): ela não promete resposta.
+  const t = contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'em 13/12', hora: '14h30', pausado: true });
+  assert.match(t, /^A escalada 7 foi fechada em 13\/12 às 14h30, porque a missão do contato foi encerrada, e não libero mais\./);
+  assert.match(t, /O contato continua pausado, então, se a pessoa voltar a escrever, eu não respondo\./);
+  assert.doesNotMatch(t, /respondo uma vez|já foi liberada/);
+  assert.match(t, /recado, que só sai se o contato tiver outra conversa aberta na mesma marca, ou uma missão nova\.$/);
+  // Sem a pausa (a liberada ainda não usada): a resposta de uma vez depois da missão (DEC-178).
+  assert.match(contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'hoje', hora: '09h05', pausado: false }),
+    /Se a pessoa voltar a escrever, eu respondo uma vez e te aviso se for algo novo\./);
+  assert.match(contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'hoje', hora: '09h05' }), /fechada hoje às 09h05, porque/);
+  assert.equal(contar({ ok: false, motivo: 'ja_liberada', escalada_id: 7 }), 'Essa escalada já foi liberada.');
+});
+caso('o 73: o "liberar" pelo Projeto numa escalada fechada diz o mesmo que o WhatsApp, nunca "já liberada" (DEC-431)', () => {
+  const w73 = ler('73 - Empresa - Liberar contato');
+  const contar = o => rodar(no(w17, 'Contar a liberação').parameters.jsCode, {}, { o })[0].json.texto;
+  const devolver = (r, acao = 'liberar') => rodar(no(w73, 'Devolver só o resultado').parameters.jsCode,
+    { 'Ver ou liberar': mk({ r }), 'Preparar o pedido': mk({ acao, escalada_id: String(r.escalada_id || '') }) }, {})[0].json;
+  for (const pausado of [true, false]) {
+    const r = { ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'em 13/12', hora: '14h30', pausado };
+    const o = devolver(r);
+    assert.equal(o.ok, false); assert.equal(o.motivo, 'fechada'); assert.equal(o.pausado, pausado);
+    assert.equal(o.texto, contar(r));
+    assert.doesNotMatch(o.texto, /já (foi )?liberada/);
+  }
+  assert.equal(devolver({ ok: false, motivo: 'ja_liberada', escalada_id: 7 }).texto, undefined);
+  // Depois do "pode" pelo WhatsApp, o "Contar ao Jean" do 17 usa o texto que o 73 devolveu.
+  const cj = no(w17, 'Contar ao Jean').parameters.jsCode;
+  assert.match(cj, /ponto\.comando === '73' && r\.motivo === 'fechada'[\s\S]*?\$\('Rodar o 73 \(Liberar contato\)'\)[\s\S]*?l\.texto/);
 });
 caso('o 30: a pergunta do chat do suporte diz suporte e que nada foi dito à clínica (DEC-400)', () => {
   const a = aviso('pergunta_ao_jean', JSON.stringify({ escalada: 13, marca: 'RXSync', nome: 'Ana', final: '0000', frase: 'como troco o horário?', suporte: true }));

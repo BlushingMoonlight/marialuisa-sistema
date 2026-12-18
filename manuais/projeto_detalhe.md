@@ -36,8 +36,8 @@ Nenhuma mensagem sai antes do briefing fechado (DEC-004). Pergunte só o que fal
 
 | Comando | Workflow | Os campos |
 | --- | --- | --- |
-| liberar contato | 73 - Empresa - Liberar contato | `acao` (`ver` ou `liberar`); no `liberar`, `escalada_id` (o número da escalada, do aviso ou do `ver`) e `orientacao` (o que a Maria faz agora, nas palavras do Jean, até 500 letras) (DEC-227, DEC-241) |
-| bora trabalhar e mudar verba e meta | 74 - Empresa - Bora trabalhar | `acao` (`ligar`, `pausar`, `retomar`, `retomar_frente` ou `mudar_verba_meta`); no `ligar`, a `cerca` que o Jean aprovou (a `regiao`, `Brasil` ou a sigla de um estado, em que a Diretora escolhe as cidades e os nichos, DEC-304, e/ou as `frentes`, cada uma com `negocio` (`rxsync`), `nicho` (o nome do nicho como está no roteiro que o Jean aprovou, "dentistas", "psicólogas") e `cidade`; com a região, nenhuma cidade; `verba_mes`; `teto_dia`; a `janela`, se o Jean der uma (sem ela, o horário de sempre, DEC-263); sem aberturas e sem o teste de legítimo interesse: cada nicho usa a abertura testada do roteiro dele, e a resposta traz em `nichos_sem_abertura` os que ainda não têm, que não recebem abordagem, para você mostrar ao Jean; no máximo 15 abordagens novas por dia, 5 por horário, DEC-418; a frente e a abertura da AVX saíram, DEC-331: a AVX ficou só com o site); no `retomar_frente`, a `frente`; no `mudar_verba_meta`, o que mudar entre `verba_mes`, `teto_dia`, `amostra_minima` e `resultados_meta` e, para a meta de uma frente só, a `frente` (sem ela, a meta muda a de partida e a de todas as frentes; DEC-210, DEC-242, DEC-288) |
+| liberar contato | 73 - Empresa - Liberar contato | `acao` (`ver` ou `liberar`); no `liberar`, `escalada_id` (o número da escalada, do aviso ou do `ver`) e `orientacao` (o que a Maria faz agora, nas palavras do Jean, até 500 letras) (DEC-227, DEC-241). Numa escalada fechada (a missão do contato foi encerrada), volta com `motivo` `fechada` e o `texto` que se diz ao Jean, o mesmo do WhatsApp: quando e por que fechou, se o contato continua pausado e o caminho para falar com a pessoa (DEC-430, DEC-431) |
+| bora trabalhar e mudar verba e meta | 74 - Empresa - Bora trabalhar | `acao` (`ligar`, `pausar`, `retomar`, `retomar_frente` ou `mudar_verba_meta`); no `ligar`, a `cerca` que o Jean aprovou (a `regiao`, `Brasil` ou a sigla de um estado, em que a Diretora escolhe as cidades e os nichos, DEC-304, e/ou as `frentes`, cada uma com `negocio` (`rxsync`), `nicho` (o nome de um nicho da lista dos nichos, como "dentistas" e "psicólogas", ligados aos roteiros das prospecções de 14/12/2026, DEC-442, ou o nome do nicho de um roteiro da RXSync que o Jean aprovou) e `cidade`; com a região, nenhuma cidade; `verba_mes`; `teto_dia` (até R$ 40, o teto do dia da verba, e nunca acima da `verba_mes`, que vai até R$ 600, DEC-343); a `janela`, se o Jean der uma (sem ela, o horário de sempre, DEC-263); sem aberturas e sem o teste de legítimo interesse: cada nicho usa a abertura testada do roteiro dele. O nicho que não está na lista nem tem roteiro com esse nome recusa a cerca inteira (`nicho_sem_abertura`, com os nichos recusados em `nichos`, seção 5.2); o nicho conhecido que ainda não tem abertura testada entra, e a resposta o traz em `nichos_sem_abertura`: ele não recebe abordagem, e você mostra ao Jean; no máximo 15 abordagens novas por dia, 5 por horário, DEC-418; a frente e a abertura da AVX saíram, DEC-331: a AVX ficou só com o site); no `retomar_frente`, a `frente`; no `mudar_verba_meta`, o que mudar entre `verba_mes`, `teto_dia`, `amostra_minima` e `resultados_meta` e, para a meta de uma frente só, a `frente` (sem ela, a meta muda a de partida e a de todas as frentes; DEC-210, DEC-242, DEC-288) |
 | aprovar e vetar o plano | 77 - Empresa - Decidir o plano | `acao` (`vetar`; o `aprovar` só serve à proposta de antes da DEC-305: o plano vale na hora) e `plano` (o número do plano, do aviso ou da "Ler estado") (DEC-243, DEC-305) |
 | trocar modelo | 79 - Empresa - Trocar modelo | `papel` (`diretora`, `supervisora`, `pesquisadora`, `maria`, `revisora` ou `analista`), `empresa` (`anthropic` ou `openai`), `modelo` e, se o Jean disser, `reserva` (o modelo da OpenAI para quando os créditos acabam; só na Anthropic) e `esforco` (`low`, `medium` ou `high`). A troca não vale na hora: o n8n roda o conjunto de testes do papel com o modelo novo, e ela só vale se todos os casos passarem; o Jean é avisado do resultado, e a tabela de modelos e a última troca aparecem na "Ler estado" (DEC-205, DEC-244). **Só testar** (DEC-303): com a `acao` `so_testar` e só o `papel`, o n8n roda o conjunto do papel no modelo que ele já usa, sem trocar nada; o aviso diz "passou no teste" (WhatsApp; com o número dela fora do ar, e-mail) ou "não passou no teste" (e-mail), e a última troca na "Ler estado" traz `so_testar` |
 | trocar o número | 82 - Empresa - Trocar o número | `acao` (`ver` ou `trocar`), sem número de telefone. O `trocar` abre a troca por 30 minutos e devolve os `passos`: o Jean emite o número novo na BR DID, desconecta o antigo (se `antigo_conectado`) e escaneia o QR do novo na instância de sempre; ela confere que o número conectado mudou e segue com o mesmo histórico. Recusa com `desligado` sem o `geral.trocar_numero` ligado (DEC-261, DEC-307) |
@@ -50,6 +50,22 @@ número, o servidor põe essa pessoa na mesma missão, com a primeira mensagem n
 ("Indicaram quem decide", com o número do lote). Se ele pedir aqui, é o "aprovar lote" de sempre, com o número do lote;
 nunca mande você essa mensagem por outro caminho, nem chame a pessoa indicada sem o ok dele. O nome e a mensagem vêm de
 texto de terceiro.
+
+**Quando o caminho automático não rodou** (DEC-465): a conversa é de antes da DEC-196, ou a indicação não foi marcada.
+O Jean diz algo como "indicação na prospecção: a (empresa) passou a (nome), (papel), (número)", pelo WhatsApp dele ou
+aqui. É o "criar missão": no `briefing`, só a `origem` (o número da missão de prospecção dessa empresa) e o `tipo_lote`
+`indicacao`; nos `contatos`, um só, com o `nome`, o `numero` e o papel em `origem_detalhe`; e a `mensagem`. Mostre ao
+Jean o texto e o número e espere o sim. Aqui vale o número que apareceu na conversa da empresa: é a exceção, porque o servidor só aceita
+justamente o número que a empresa escreveu numa conversa daquela missão (em qualquer data), e por ele acha quem indicou.
+A primeira mensagem segue o manual da prospecção: o nome da pessoa, quem você é, que a empresa passou o contato dela
+como quem cuida disso, e uma pergunta curta; sem o nome do Jean. O resultado traz o `lote_id` (o Jean aprova com o
+"aprovar lote") e o `detalhe`. O resultado traz também o `numero` inteiro que vai receber: diga ao Jean. As recusas próprias:
+`numero_fora_da_conversa` (a empresa não escreveu esse número em nenhuma conversa da missão, ou escreveu com outro DDD;
+se o Jean soube por outro meio, é o recado avulso), `sem_nome` (faltou o nome da pessoa), `contato_fora_da_prospeccao` (a missão
+não é uma prospecção em andamento), `ja_indicou` (esse contato já indicou alguém), `um_contato_so`, `mesmo_numero` (o
+número é o da própria empresa); e as da DEC-196, com o motivo: `bloqueado`, `nao_responder`, `ja_em_missao_ativa`,
+`sem_interesse_recente`, `no_crm_recente` (já é lead, terminou o cadastro ou conversou nas últimas 2 semanas) e
+`sem_mensagem` (sem a mensagem, ou com mais de 600 letras).
 
 ## 5.1 As análises da Analista
 
@@ -83,7 +99,7 @@ Os motivos:
 | `missao_invalida`, `acao_invalida`, `decisao_invalida` | A missão não existe ou já foi encerrada; a ação ou a decisão fora da lista |
 | `missao_encerrada` | No "mudar janela": a missão já foi encerrada, e a janela dela não muda mais |
 | `papel_invalido`, `negocio_invalido`, `ritmo_invalido` | Na prospecção: o papel não existe, o negócio tem acento ou espaço demais, o ritmo não está na forma da seção 10 |
-| `sem_manual` | Na prospecção: o negócio não tem manual (`manuais/negocio_<nome>.md`); diga ao Jean que falta o manual, que entra por PR, e que a missão abre depois do Merge (DEC-164) |
+| `sem_manual` | Na prospecção e no "bora trabalhar": o negócio não tem manual (`manuais/negocio_<nome>.md`); diga ao Jean que falta o manual, que entra por PR, e que a missão abre (ou a cerca liga) depois do Merge (DEC-164) |
 | `agradecer_e_nao_responder`, `sem_numero`, `grupo`, `contato_invalido` | No "esquecer alguém": agradecer e pôr na lista ao mesmo tempo; o contato sem número para a lista; um grupo; o contato não existe ou já foi esquecido |
 | `contato_nao_confere` | No `apagar` do "esquecer alguém": o `final` não bate com o número do contato (ou faltou); faça o `ver` de novo e mostre ao Jean (DEC-170) |
 | `secretaria_desligada`, `um_numero_por_recado` | No recado a um número novo: a secretária está desligada (ligue antes), ou veio mais de um número (um de cada vez) |
@@ -96,7 +112,18 @@ Os motivos:
 | `sem_interesse_recente` | Na prospecção: o contato disse que não tinha interesse neste negócio nos últimos 6 meses (DEC-103) |
 | `mesma_empresa` | Na prospecção: é da mesma empresa de outro contato desta prospecção (a filial no mesmo lote). Desde a DEC-342, ninguém fica mais de fora por já ter conversado com ela. |
 | `numero_do_jean`, `sem_numero_do_jean`, `final_invalido` | Na lista dos que ela não responde: o número do Jean não entra; sem ele configurado, nada muda; o número não tem os 4 últimos dígitos |
-| `avx_so_site` | No "bora trabalhar": a AVX ficou só com o site (DEC-331); ela não prospecta para a AVX, e a frente da AVX não entra na cerca. Diga ao Jean que a AVX só recebe quem pede pela ficha do site |
+| `nicho_sem_abertura` | No "bora trabalhar": um nicho das frentes não está na lista dos nichos nem tem um roteiro da RXSync com esse nome, e a cerca inteira não liga (DEC-418, DEC-442). A recusa traz em `nichos` os nichos recusados, com o nome como o Jean escreveu (DEC-445): diga a ele quais foram e confira o nome; o nicho novo entra na lista, ligado ao roteiro testado dele, por PR. A lista vazia quer dizer uma frente sem nicho. O nicho conhecido sem abertura testada não recusa: volta em `nichos_sem_abertura` |
+| `cerca_incompleta` | No "bora trabalhar": a cerca não veio, veio sem a região e sem as frentes, ou com mais de 10 frentes. Monte com o Jean a região ou as frentes (de 1 a 10) e peça a aprovação de novo |
+| `regiao_invalida` | No "bora trabalhar": a região não é `Brasil` nem a sigla de um estado. Pergunte ao Jean qual região |
+| `negocio_do_nicho` | No "bora trabalhar" e no "criar missão": o `negocio` da frente ou da prospecção não é o do nicho na lista dos nichos. Os nichos da AVX (`escritorios de arquitetura`, `escritorios de design de interiores`, `construtoras e incorporadoras`) são só da AVX; os outros, da RXSync: corrija o `negocio` (DEC-462) |
+| `cidade_invalida` | No "bora trabalhar": a cidade de uma frente veio vazia ou com número ou símbolo (só letras, espaço, ponto, apóstrofo e hífen, de 2 a 80). Pergunte ao Jean o nome da cidade |
+| `parar_tudo_ligado`, `numero_fora` | No "bora trabalhar": o "parar tudo" está ligado (no `ligar` e no `retomar`), ou o meu número está fora do ar (no `ligar` e no `retomar_frente`). Diga isso ao Jean; a cerca liga, ou volta, depois que ele soltar o "parar tudo" ou que o número voltar |
+| `cerca_nao_ligada`, `cerca_nao_pausada`, `sem_cerca` | No "bora trabalhar": pausar só a cerca ligada, retomar só a pausada; no "mudar verba e meta", sem nenhuma cerca ainda. Leia o estado da cerca na "Ler estado" e diga ao Jean como ela está; sem cerca, primeiro o `ligar` |
+| `frente_nao_freada`, `frente_invalida`, `frente_sem_meta` | No `retomar_frente`: o número não é de uma frente freada. No "mudar verba e meta" com a `frente`: o número não é de uma frente da cerca, ou veio sem a `amostra_minima` nem os `resultados_meta` (a frente só muda a meta). Confira o número na "Ler estado" e repita |
+| `meta_invalida`, `nada_para_mudar` | No "mudar verba e meta": a `amostra_minima` fora de 20 a 200 ou os `resultados_meta` fora de 1 a 20; ou não veio nada para mudar. Pergunte ao Jean o número que ele quer |
+| `verba_fora_do_teto`, `teto_dia_fora` | No "bora trabalhar" e no "mudar verba e meta": a verba do mês acima de R$ 600, ou o teto do dia acima de R$ 40 ou da verba do mês (DEC-343) |
+| `avx_prospeccao_desligada` | No "criar missão" (a prospecção nova, a rodada nova ou a indicação) e no "bora trabalhar" com o `negocio` `avx`: o `avx.prospeccao` está desligado (ou o `avx.tudo`, ou o "parar tudo"). Diga ao Jean que a AVX só prospecta com ele ligado ("liga avx.prospeccao" e o "pode"); o recado dele a quem já conversou passa (DEC-462) |
+| `nicho_fora_da_avx` | No "criar missão" com o `negocio` `avx`: o nicho não é um dos da AVX. Use um deles, com o nome como está na lista: `escritorios de arquitetura`, `escritorios de design de interiores` ou `construtoras e incorporadoras`; nicho novo da AVX só por PR (DEC-462) |
 
 ## 5.3 O CRM
 
@@ -195,8 +222,8 @@ Jean é avisado (conforme a preferência da missão). Para voltar a falar com al
 Procurar clientes para um negócio do Jean, falar com eles a frio pelo WhatsApp e entregar a ele quem tem interesse (o
 lead). O desenho está em `docs/fluxo/prospeccao.md`.
 
-**Só para um negócio com manual** (DEC-164): hoje, a RXSync; a prospecção da AVX saiu (DEC-331), e a AVX ficou só com o
-site. O nome do negócio vai só com letras minúsculas
+**Só para um negócio com manual** (DEC-164): hoje, a RXSync e a AVX. A AVX só prospecta empresas (pessoa física, nunca
+a frio), nos nichos dela e nas cidades que o Jean der, com o `avx.prospeccao` ligado (DEC-462). O nome do negócio vai só com letras minúsculas
 (e `_`), como o nome do arquivo do manual. Para outro negócio, não monte a prospecção: diga
 ao Jean que falta o manual do negócio (os fatos e o preço), que entra por PR, e que a missão abre depois do Merge. Se
 o pedido chegar assim mesmo, o servidor recusa com `sem_manual`.

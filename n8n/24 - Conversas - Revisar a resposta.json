@@ -444,7 +444,7 @@
         420
       ],
       "parameters": {
-        "jsCode": "// Nada sai (DEC-215): depois das 2 reescritas, no opt-out ou quando a reescrita não veio. O 21 avisa o Jean (avisar).\nconst d = $('Decidir').first().json;\nconst reescrita = $('Registrar a retenção').isExecuted;\nreturn [{ json: { ok: false, motivos: (d.falhas || []).concat(reescrita ? ['reescrita'] : []), avisar: reescrita ? true : d.avisar === true } }];"
+        "jsCode": "// Nada sai (DEC-215): depois das 2 reescritas, no opt-out ou quando a reescrita não veio. O 21 avisa o Jean (avisar).\nconst d = $('Decidir').first().json;\nconst reescrita = $('Registrar a retenção').isExecuted;\n// A última resposta que ela escreveu e ficou retida (a original ou a 2ª reescrita) vai junto: o 21 a guarda na escalada\n// \"retida\", e o Jean pode soltá-la (DEC-470).\nreturn [{ json: { ok: false, motivos: (d.falhas || []).concat(reescrita ? ['reescrita'] : []), avisar: reescrita ? true : d.avisar === true,\n  ultima: String($('Receber a resposta').first().json.resposta || '').slice(0, 2000) } }];"
       }
     },
     {
@@ -808,7 +808,7 @@
         180
       ],
       "parameters": {
-        "jsCode": "// O que a revisão da reescrita decidiu é a resposta deste (passou com o texto novo, ou reteve). Se a chamada falhou,\n// nada sai.\nconst x = $input.first().json || {};\nif (x.ok === true && typeof x.resposta === 'string') return [{ json: { ok: true, resposta: x.resposta, tentativas: x.tentativas } }];\nreturn [{ json: { ok: false, motivos: Array.isArray(x.motivos) ? x.motivos : ['revisao_falhou'], avisar: x.avisar !== false } }];"
+        "jsCode": "// O que a revisão da reescrita decidiu é a resposta deste (passou com o texto novo, ou reteve). Se a chamada falhou,\n// nada sai.\nconst x = $input.first().json || {};\nif (x.ok === true && typeof x.resposta === 'string') return [{ json: { ok: true, resposta: x.resposta, tentativas: x.tentativas } }];\nreturn [{ json: { ok: false, motivos: Array.isArray(x.motivos) ? x.motivos : ['revisao_falhou'], avisar: x.avisar !== false,\n  ultima: typeof x.ultima === 'string' ? x.ultima.slice(0, 2000) : '' } }];"
       }
     },
     {

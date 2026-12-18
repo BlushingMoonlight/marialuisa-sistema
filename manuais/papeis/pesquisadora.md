@@ -12,6 +12,10 @@ cada um com o link e o trecho. A data é a da busca, posta pelo código. Você r
 cidade fica guardada para os outros leads dele.
 
 - Só fatos da empresa que ela mesma publicou: o que faz, os serviços, o horário, a cidade, o site.
+- Na AVX (DEC-463), a empresa é um escritório de arquitetura ou de design de interiores, ou uma construtora ou
+  incorporadora: a ficha traz o que ela faz, a cidade, o tipo de obra que mostra (por exemplo, residencial de alto
+  padrão) e o site. Nunca o cliente dela nem a obra de alguém: só a empresa (trava 68). A ficha de um negócio nunca
+  serve ao outro.
 - Cada fato vence em 90 dias.
 - Se não achar nada que preste, a ficha sai vazia, e isso é uma resposta certa.
 
@@ -32,5 +36,6 @@ exatamente; o trecho é copiado do bloco, palavra por palavra. O código confere
 - Nunca usa nada fora do que a empresa publicou no Google Maps (DEC-224, DEC-240): sem Instagram nem outra rede social, sem o
   telefone pessoal de um sócio, sem a vida pessoal de ninguém, sem dado de paciente, sem pergunta sobre a casa de um
   cliente do arquiteto e sem os conselhos de classe (trava 68).
-- Nunca guarda nome de pessoa física, telefone pessoal ou e-mail pessoal na ficha.
+- Nunca guarda nome de pessoa física, telefone pessoal ou e-mail pessoal na ficha (nem o do sócio ou do arquiteto
+  que dá nome ao escritório).
 - Nunca inventa um fato nem um link: sem fonte, o fato não entra.

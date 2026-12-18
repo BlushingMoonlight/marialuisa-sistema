@@ -64,7 +64,7 @@ BEGIN
   -- Com o rxsync.retomada também: até 2 vezes (a resposta e uma retomada, DEC-364), e a 1ª não é a última.
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.retomada';
   ASSERT ml.vezes_do_caso('rxsync', 'formulario.enviado') = 2 AND ml.vezes_do_caso('rxsync', 'mini_teste.concluido') = 2
-         AND ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 1 AND ml.vezes_do_caso('rxsync', 'ficha.concluida') = 1, 'as vezes com a retomada (o cadastro parado, 1, DEC-351)';
+         AND ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 2 AND ml.vezes_do_caso('rxsync', 'ficha.concluida') = 1, 'as vezes com a retomada (o cadastro parado, 2, DEC-433)';
   ASSERT NOT (ml.contexto_da_retomada(ret)->'retomada'->>'ultimo')::boolean, 'a 1ª não é a última com a retomada';
   -- Desligar a entrada no meio para, mesmo com a retomada ligada.
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.demonstracao';
@@ -83,13 +83,13 @@ BEGIN
   ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '3b7e1c2a-9d1f-4c55-8c1e-000000000202') = 'retomada_aberta', 'o mini teste abriu';
   ASSERT (SELECT comeca_em <= now() FROM ml.retomadas WHERE gatilho = 'mini_teste.concluido'), 'o mini teste começa na hora';
 
-  -- 4. A ficha: a iniciada espera 2 horas; a concluída para e abre as boas-vindas.
+  -- 4. A ficha: a iniciada espera meia hora (DEC-433); a concluída para e abre as boas-vindas.
   ev := ev || jsonb_build_object('tipo', 'ficha.iniciada', 'ref_externa', 'CLI-931', 'pessoa', jsonb_build_object('nome', 'Terceira Pessoa Inventada', 'telefone', tel3));
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.ficha';
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "3b7e1c2a-9d1f-4c55-8c1e-000000000301"}', 400, h3);
   PERFORM ml.api_trabalhar_eventos();
   SELECT id, contato_id INTO ret, k FROM ml.retomadas WHERE gatilho = 'ficha.iniciada';
-  ASSERT (SELECT estado = 'esperando' AND comeca_em > now() + interval '119 minutes' FROM ml.retomadas WHERE id = ret), 'a ficha espera 2 horas (DEC-351)';
+  ASSERT (SELECT estado = 'esperando' AND comeca_em > now() + interval '29 minutes' FROM ml.retomadas WHERE id = ret), 'a ficha espera meia hora (DEC-433)';
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "3b7e1c2a-9d1f-4c55-8c1e-000000000302", "tipo": "ficha.concluida"}', 400, h3);
   PERFORM ml.api_trabalhar_eventos();
   ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '3b7e1c2a-9d1f-4c55-8c1e-000000000302') = 'boas_vindas_abertas', 'as boas-vindas abriram';

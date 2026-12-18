@@ -37,6 +37,10 @@ caso('o 74: no MCP, o pedido só com o que o banco confere, e a regra no banco',
   assert.deepEqual(pedir({ acao: 'mudar_verba_meta', frente: 3, amostra_minima: 80, nicho: 'sai' }),
     { acao: 'mudar_verba_meta', frente: '3', amostra_minima: '80' });
   assert.deepEqual(pedir({ acao: 'mudar_verba_meta', frente: null, resultados_meta: 2 }), { acao: 'mudar_verba_meta', resultados_meta: '2' });
+  // A parte da AVX na verba (DEC-461): passa só quando o Jean diz, no ligar e no "mudar verba e meta".
+  assert.equal(p.cerca.parte_avx, undefined);
+  assert.equal(pedir({ acao: 'ligar', cerca: { regiao: 'Brasil', verba_mes: 40, teto_dia: 3, parte_avx: 40 } }).cerca.parte_avx, '40');
+  assert.deepEqual(pedir({ acao: 'mudar_verba_meta', parte_avx: 25 }), { acao: 'mudar_verba_meta', parte_avx: '25' });
   assert.deepEqual(pedir({ acao: 'pausar', cerca: {} }), { acao: 'pausar' });
   assert.doesNotMatch(JSON.stringify(w74), /22 - Conversas|evolution|Evolution/);
 });
@@ -48,7 +52,9 @@ caso('o 75: a cada minuto, só lê os freios e avisa pelo 30, fora do MCP', () =
   assert.deepEqual(liga(w75, 'Algum freio?', 1), ['Anotar que rodou bem']);
   const av = no(w75, 'Avisar o Jean (30)').parameters;
   assert.equal(av.workflowId.value, 'nome:30 - Avisos - Avisar o Jean');
-  assert.equal(av.workflowInputs.value.evento, "={{ 'freio' }}");
+  // A volta sozinha (DEC-472): a mesma leitura traz as frentes que voltaram, e o evento vem de cada linha.
+  assert.match(no(w75, 'Ler os freios').parameters.query, /v\.evento FROM ml\.frentes_voltam_com_o_numero\(\)[\s\S]*UNION ALL[\s\S]*ml\.freios_a_avisar\(\)/);
+  assert.equal(av.workflowInputs.value.evento, "={{ ['frente_voltou', 'frente_nao_voltou'].includes($json.evento) ? $json.evento : 'freio' }}");
 });
 caso('o 30: o freio diz a frente, o motivo e como retomar, sem dois-pontos', () => {
   const js = no(w30, 'Montar o aviso').parameters.jsCode;
@@ -59,5 +65,18 @@ caso('o 30: o freio diz a frente, o motivo e como retomar, sem dois-pontos', () 
   assert.doesNotMatch(r.texto, /:/);
   const q = aviso({ evento: 'freio', missao_id: '', detalhe: 'frente 4 avx arquitetura (numero_fora)' });
   assert.match(q.texto, /o meu número caiu/);
+  // A volta sozinha (DEC-472): os números das frentes, o porquê e o que continua com o Jean, sem dois-pontos.
+  const v = aviso({ evento: 'frente_voltou', missao_id: '', detalhe: 'frentes 3 5 8' });
+  assert.match(v.texto, /As frentes 3, 5 e 8 voltaram a trabalhar sozinhas/);
+  assert.match(v.texto, /meu número caiu/);
+  assert.match(v.texto, /pedidos para sair continuam esperando você/);
+  assert.doesNotMatch(v.texto, /:/);
+  assert.match(aviso({ evento: 'frente_voltou', missao_id: '', detalhe: 'frentes 4' }).texto, /A frente 4 voltou a trabalhar sozinha,/);
+  assert.match(aviso({ evento: 'frente_voltou', missao_id: '', detalhe: 'outra coisa' }).texto, /Uma frente voltou/);
+  // A que não volta sozinha (DEC-472): a queda longa e o número trocado pedem o "retoma".
+  const l = aviso({ evento: 'frente_nao_voltou', missao_id: '', detalhe: 'frentes 3 (queda_longa)' }).texto;
+  assert.match(l, /A frente 3 continua parada.*mais de meia hora.*retomar a frente 3/);
+  assert.doesNotMatch(l, /:/);
+  assert.match(aviso({ evento: 'frente_nao_voltou', missao_id: '', detalhe: 'frentes 3 5 (numero_trocado)' }).texto, /As frentes 3 e 5 continuam paradas.*foi trocado/);
 });
 console.log(`A cerca e os freios: ${n} casos certos.`);

@@ -32,7 +32,7 @@ caso('a "Gravar a resposta" anota o pedido com o $35, só com a resposta gravada
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const v = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }),
     { r: { resposta: 'Combinado, te chamo amanhã', estado: 'interessado', chamar_em: '2026-12-25T15:00' } });
-  assert.equal(v.length, 37);
+  assert.equal(v.length, 39);
   assert.equal(v[34], '2026-12-25T15:00');
   const vazio = new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }), { r: { resposta: 'oi' } });
   assert.equal(vazio[34], '');
@@ -45,7 +45,19 @@ caso('só um robô respondeu (DEC-370, DEC-372, DEC-373): a IA marca o so_robo; 
   assert.match(r, /so_robo: true só se a última mensagem do contato é automática/);
   const g = no(w21, 'Gravar a resposta').parameters;
   // Só na resposta a uma mensagem do contato ($1) e depois de gravar (g); a pessoa de verdade tira a marca (DEC-372).
-  assert.match(g.query, /LATERAL \(SELECT CASE WHEN NULLIF\(\$1, ''\) IS NULL OR g\.g IS NULL THEN NULL\s+WHEN \$36 = 'true' THEN ml\.marcar_so_robo\(\$2::bigint\)\s+WHEN \(g\.g->>'ok'\)::boolean THEN ml\.desmarcar_so_robo\(\$2::bigint\) END AS robo\) robo2,/);
+  // O sinal de pessoa da IA vai junto (DEC-424, trava 129): perguntou se é IA ($13), pediu para sair ($11), interesse,
+  // lead, quer fechar ou proposta ($7); com ele, a mensagem nunca conta como resposta automática.
+  const humano = String.raw`$13 = 'true' OR $11 = 'true' OR $7 IN ('interessado', 'lead', 'quer_fechar', 'proposta_recebida')`;
+  const re = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert.match(g.query, new RegExp(re(`LATERAL (SELECT CASE WHEN NULLIF($1, '') IS NULL OR g.g IS NULL THEN NULL`) + String.raw`\s+`
+    + re(`WHEN $36 = 'true' THEN ml.marcar_so_robo($2::bigint, ${humano})`) + String.raw`\s+`
+    + re(`WHEN (g.g->>'ok')::boolean THEN ml.desmarcar_so_robo($2::bigint, ${humano}) END AS robo) robo2,`)));
+  const pr = g.options.queryReplacement;
+  // As posições dos sinais no queryReplacement: $7 o estado, $11 o pediu_para_sair, $13 o perguntou_se_e_ia.
+  const lista = pr.replace(/^=\{\{\s*\[\s*/, '').split(/,\s(?=\$json|String|\$\(|\$json)/);
+  assert.match(lista[6], /\$json\.r\.estado/, 'o $7 não é o estado: ' + lista[6]);
+  assert.match(lista[10], /pediu_para_sair/, 'o $11 não é o pediu_para_sair: ' + lista[10]);
+  assert.match(lista[12], /perguntou_se_e_ia/, 'o $13 não é o perguntou_se_e_ia: ' + lista[12]);
   const expr = g.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const f = r2 => new Function('$', '$json', 'return ' + expr)(() => mk({ mensagem_id: '9', contato_id: '1', reservar: '' }), { r: r2 });
   assert.equal(f({ resposta: 'oi', so_robo: true })[35], 'true');

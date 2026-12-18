@@ -5,7 +5,8 @@
 // O que confere:
 //   n8n/: o nome "NN - Área - Nome" e o arquivo com o mesmo nome; "não guardar execuções" no sucesso, no erro e no manual
 //   (trava 14); o fuso de Brasília; o 01 como workflow de erro (menos no próprio 01); toda credencial pelo nome e pelo
-//   id de scripts/credenciais.json, com o tipo certo (DEC-079); nenhum
+//   id de scripts/credenciais.json, com o tipo certo (DEC-079), e só no serviço dela: o tipo de nó e, no HTTP, o
+//   endereço da lista (DEC-438) e, quando a lista diz, só no caminho e nos workflows dela (DEC-445); nenhum
 //   segredo escrito; nenhuma consulta do Postgres por expressão ou com chaves duplas (os valores vão nos parâmetros);
 //   o "Criar o aplicador" do 00 com o mesmo texto do sql/001_sistema.sql; o caminho de todo Webhook e do MCP Server
 //   Trigger é o marcador, menos no 00 e no 03, nunca igual ao webhookId e sem parâmetro (DEC-071); e as regras de
@@ -19,6 +20,7 @@ import fs from 'node:fs'; import path from 'node:path';
 import { perigos, regrasDoGit } from './regras_n8n.mjs';
 import { conferir as conferirSinal } from './sinal_caminho.mjs';
 import { MARCADOR, ehGatilhoComCaminho, caminhoFixo, chamadosDaPasta } from './n8n_api.mjs';
+import { mesmoConteudo } from './conteudo_json.mjs';
 // As credenciais conhecidas: o nome, o tipo e o id (DEC-079).
 const CREDENCIAIS = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8')).credenciais;
 
@@ -27,6 +29,30 @@ const PASTA = iPasta >= 0 ? process.argv[iPasta + 1] : 'n8n';
 const erros = [];
 const erro = (onde, msg) => erros.push(`${onde}: ${msg}`);
 const ERRO_DE_TODOS = 'nome:01 - Sistema - Falhas';
+// Os conferidores comparam JSON pelo conteúdo, não pelo texto (DEC-438): a ordem das chaves não conta, a dos itens conta.
+if (!mesmoConteudo({ a: 1, b: { c: [1, { y: 1, x: 2 }] } }, { b: { c: [1, { x: 2, y: 1 }] }, a: 1 }) || mesmoConteudo({ a: [1, 2] }, { a: [2, 1] }))
+  erro('scripts/conteudo_json.mjs', 'a comparação por conteúdo não funciona');
+// A lista: cada credencial com nome, tipo, id, o serviço, os tipos de nó e os endereços (DEC-438), sem nome nem id repetido.
+CREDENCIAIS.forEach((k, i) => {
+  if (!k.nome || !k.tipo || !k.servico || !Array.isArray(k.nos) || !k.nos.length || !Array.isArray(k.hosts))
+    erro('scripts/credenciais.json', `a credencial ${i + 1} precisa de nome, tipo, servico, nos e hosts (DEC-438)`);
+  if (!/^[A-Za-z0-9]{16}$/.test(String(k.id || ''))) erro('scripts/credenciais.json', `"${k.nome}" sem um id válido do n8n`);
+  if (CREDENCIAIS.findIndex(x => x.nome === k.nome) !== i || CREDENCIAIS.findIndex(x => x.id === k.id) !== i)
+    erro('scripts/credenciais.json', `nome ou id repetido em "${k.nome}"`);
+  // O caminho e o workflow de cada uma (DEC-445): opcionais; o caminho exato, começando por "/", e o workflow pelo número.
+  if (k.caminhos !== undefined && (!Array.isArray(k.caminhos) || !k.caminhos.length || k.caminhos.some(c => !/^\/[A-Za-z0-9/_.-]{1,200}$/.test(String(c)))))
+    erro('scripts/credenciais.json', `"${k.nome}": "caminhos" é uma lista de caminhos exatos, começando por "/" (DEC-445)`);
+  if (k.workflows !== undefined && (!Array.isArray(k.workflows) || !k.workflows.length || k.workflows.some(x => !/^[0-9]{2}$/.test(String(x)))))
+    erro('scripts/credenciais.json', `"${k.nome}": "workflows" é uma lista dos números dos workflows, com 2 dígitos (DEC-445)`);
+  // Duas credenciais no mesmo endereço (a saída e a leitura da RXSync): cada uma com os caminhos dela, sem caminho em comum,
+  // senão nada impede a chave de uma de chamar o caminho da outra (DEC-445).
+  CREDENCIAIS.slice(0, i).filter(x => (x.hosts || []).some(h => (k.hosts || []).includes(h))).forEach(x => {
+    if (!Array.isArray(x.caminhos) || !Array.isArray(k.caminhos))
+      erro('scripts/credenciais.json', `"${x.nome}" e "${k.nome}" chamam o mesmo endereço: as duas precisam de "caminhos" (DEC-445)`);
+    else if (x.caminhos.some(c => k.caminhos.includes(c)))
+      erro('scripts/credenciais.json', `"${x.nome}" e "${k.nome}" têm um caminho em comum: cada caminho é de uma credencial só (DEC-445)`);
+  });
+});
 
 // Quem é chamado por outro workflow fica sempre ligado (a publicação o liga e o vigia o espera ligado): o arquivo diz
 // "active": true, como o 07 (DEC-113).
@@ -100,6 +126,24 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
       if (!conhecida) erro(f, `o nó "${n.name}" usa a credencial "${c.name}", que não está em scripts/credenciais.json`);
       else if (conhecida.tipo !== tipo) erro(f, `o nó "${n.name}" usa "${c.name}" como ${tipo}, mas ela é ${conhecida.tipo}`);
       else if (c.id !== conhecida.id) erro(f, `o nó "${n.name}" cita "${c.name}" sem o id da lista (scripts/credenciais.json): o n8n pode ligar outra credencial do mesmo tipo`);
+      // Só no serviço dela (DEC-438): o tipo de nó da lista e, no HTTP, um endereço da lista escrito por extenso.
+      if (conhecida && Array.isArray(conhecida.nos)) {
+        // Só nos workflows dela, quando a lista diz quais (DEC-445).
+        const nw = String(w.name || '').slice(0, 2);
+        if (Array.isArray(conhecida.workflows) && !conhecida.workflows.includes(nw))
+          erro(f, `o nó "${n.name}" usa "${c.name}" no workflow ${nw || 'sem número'}, que não é dela (só ${conhecida.workflows.join(', ')}; scripts/credenciais.json, DEC-445)`);
+        const tn = String(n.type).split('.').pop();
+        if (!conhecida.nos.includes(tn)) erro(f, `o nó "${n.name}" (${tn}) usa "${c.name}", que é só de ${conhecida.nos.join(', ')} (serviço: ${conhecida.servico})`);
+        else if (tn === 'httpRequest') {
+          const u = String(n.parameters?.url || '').replace(/^=/, '').trim(), h = (u.match(/^https?:\/\/([A-Za-z0-9.-]+)/) || [])[1];
+          if (!h || !(conhecida.hosts || []).includes(h.toLowerCase())) erro(f, `o nó "${n.name}" usa "${c.name}" em ${h || 'um endereço de expressão'}, fora do serviço dela (${conhecida.servico}; scripts/credenciais.json)`);
+          // O caminho dela (DEC-445): o endereço sem a consulta e sem o "#", igual a um da lista.
+          else if (Array.isArray(conhecida.caminhos)) {
+            const cam = u.replace(/^https?:\/\/[A-Za-z0-9.-]+(:[0-9]+)?/, '').replace(/[?#].*$/, '') || '/';
+            if (!conhecida.caminhos.includes(cam)) erro(f, `o nó "${n.name}" usa "${c.name}" no caminho ${cam}, que não é dela (só ${conhecida.caminhos.join(', ')}; scripts/credenciais.json, DEC-445)`);
+          }
+        }
+      }
     }
     if (/postgres/i.test(n.type) && /^=/.test(String(n.parameters?.query || '')))
       erro(f, `o nó "${n.name}" monta a consulta por expressão: passe os valores em "Query Parameters"`);
@@ -130,7 +174,10 @@ const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith
 // 11/12/2026: o sql/152 a 154 e o 156 a 159, de outras sessões.
 const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144, 148, 149, 152, 153, 154, 156, 157, 158, 159,
   // 11/12/2026: as faixas das sessões em paralelo, até o sql/179 (esta: o sql/175 a 179).
-  ...Array.from({ length: 16 }, (_, i) => 164 + i)]);
+  ...Array.from({ length: 16 }, (_, i) => 164 + i),
+  // 17/12/2026: o sql/228 e o 229 ficaram sem uso (a sessão em paralelo da fila da saas-standards#88 usou só o 226 e
+  // o 227).
+  228, 229]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

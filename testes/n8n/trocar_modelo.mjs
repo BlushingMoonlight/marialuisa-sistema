@@ -57,7 +57,7 @@ caso('o 06: o modelo em teste só com a troca, e a resposta diz o modelo que res
   assert.deepEqual(repl({ papel: 'x', troca: "1; DROP" }), ['maria', '']);
   assert.deepEqual(repl({ papel: 'maria' }), ['maria', '']);
   const d = rodar(w06, 'Devolver a resposta', { 'Somar o gasto': mk({ r: { a: 1 }, modelo: 'gpt-6-luna' }) })[0].json;
-  assert.deepEqual(d, { ok: true, r: { a: 1 }, modelo: 'gpt-6-luna' });
+  assert.deepEqual(d, { ok: true, r: { a: 1 }, modelo: 'gpt-6-luna', custo_reais: 0 });
 });
 const troca = (papel, extra = {}) => ({ t: { troca: 7, papel, modelo: 'claude-haiku-5-5', conjunto: conjunto(papel), manual: 'Manual de teste.', hoje: '2026-12-04', ...extra } });
 caso('o 80 monta um pedido por caso, com as regras e o esquema do conjunto e o caso marcado como dado', () => {

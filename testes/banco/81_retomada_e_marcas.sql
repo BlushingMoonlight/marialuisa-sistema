@@ -38,8 +38,8 @@ BEGIN
 
   -- 2. Ligada (o tudo da marca, as entradas e a retomada, DEC-276): o evento é guardado inteiro.
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.tudo', 'rxsync.retomada', 'rxsync.ficha', 'rxsync.demonstracao', 'rxsync.mini_teste');
-  -- O cadastro parado: uma vez só (DEC-351); a demonstração e o mini teste, 2 vezes com a retomada (a resposta e uma retomada, DEC-364).
-  ASSERT ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 1 AND ml.vezes_do_caso('rxsync', 'formulario.enviado') = 2, 'as vezes de cada entrada';
+  -- O cadastro parado: 2 vezes (DEC-433, que substituiu a DEC-351); a demonstração e o mini teste, 2 vezes com a retomada (a resposta e uma retomada, DEC-364).
+  ASSERT ml.vezes_do_caso('rxsync', 'ficha.iniciada') = 2 AND ml.vezes_do_caso('rxsync', 'formulario.enviado') = 2, 'as vezes de cada entrada';
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000000102"}', 400, h);
   ASSERT (SELECT estado = 'a_trabalhar' AND corpo IS NOT NULL FROM ml.api_eventos WHERE evento_id = '0b7e1c2a-9d1f-4c55-8c1e-000000000102'), 'ligada guarda inteiro';
   r := ml.api_trabalhar_eventos();
@@ -52,7 +52,7 @@ BEGIN
   ASSERT ml.missao_permanente('rxsync') = mp AND ml.missao_permanente('jean') IS NULL, 'uma por marca';
   UPDATE ml.missoes SET criada_em = now() - interval '30 days' WHERE id = mp;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.missoes_paradas() p WHERE p.missao_id = mp), 'a permanente perguntou encerro';
-  -- O contato: origem site, a base legal do consentimento, a origem registrada; o cadastro parado esperando 2 horas (DEC-351).
+  -- O contato: origem site, a base legal do consentimento, a origem registrada; o cadastro parado esperando meia hora (DEC-433).
   SELECT id INTO k FROM ml.contatos WHERE origem = 'site' AND marca = 'rxsync';
   ASSERT (SELECT missao_id = mp AND papel_negocio = 2 AND numero = tel AND numero_hmac = h AND ativo AND ref_externa = 'CLI-101'
           AND base_legal LIKE 'consentimento: a caixa do WhatsApp no site da RXSync (texto v1)%' AND nome = 'Pessoa Inventada da Silva'
@@ -60,9 +60,9 @@ BEGIN
   ASSERT (SELECT evento = 'ficha.iniciada' AND canal = 'ficha' AND pagina = '/ficha/' AND utm = 'busca' AND consentimento
           FROM ml.origens_do_contato WHERE contato_id = k), 'a origem';
   SELECT id INTO ret FROM ml.retomadas WHERE contato_id = k;
-  ASSERT (SELECT estado = 'esperando' AND gatilho = 'ficha.iniciada' AND comeca_em > now() + interval '119 minutes'
-          AND proximo_em = comeca_em FROM ml.retomadas WHERE id = ret), 'espera 2 horas';
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'avisou ou saiu antes das 2 horas';
+  ASSERT (SELECT estado = 'esperando' AND gatilho = 'ficha.iniciada' AND comeca_em > now() + interval '29 minutes'
+          AND proximo_em = comeca_em FROM ml.retomadas WHERE id = ret), 'espera meia hora';
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'avisou ou saiu antes da meia hora';
 
   -- 3. A mesma pessoa de novo (o formulário): a mesma pessoa, uma origem a mais, a mesma retomada (trava 73).
   r := ml.api_receber_evento(chave_rx, ev || '{"evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000000103", "tipo": "formulario.enviado", "consentimento": {"whatsapp": false}}', 400, h);
@@ -79,13 +79,13 @@ BEGIN
   ASSERT x.acoes = ARRAY['aviso', 'contato'], 'o começo: ' || x.acoes::text;
   ASSERT (x.det::jsonb)->>'nome' = 'Pessoa' AND (x.det::jsonb)->>'final' = '0981' AND (x.det::jsonb)->>'marca' = 'RXSync', 'o aviso: ' || x.det;
   ASSERT position(tel in x.det) = 0, 'o número inteiro no aviso';
-  -- Uma vez só (DEC-351): o 1º contato é o último.
-  ASSERT (SELECT estado = 'fim' AND passo = 1 AND avisada_em IS NOT NULL FROM ml.retomadas WHERE id = ret), 'o 1º contato contou, e só ele';
+  -- Duas vezes (DEC-433): o 1º contato conta, e a vez segue para a 2ª.
+  ASSERT (SELECT estado = 'ativa' AND passo = 1 AND avisada_em IS NOT NULL FROM ml.retomadas WHERE id = ret), 'o 1º contato contou';
   -- As entradas do RXSync usam o manual de vendas, sem o de prospecção (a pessoa pediu o contato, DEC-276).
   INSERT INTO ml.manuais (papel, texto, commit_origem) SELECT 'vendas', 'MANUAL INVENTADO', repeat('a', 40) WHERE NOT EXISTS (SELECT 1 FROM ml.manuais WHERE papel = 'vendas');
   r := ml.contexto_da_retomada(ret);
   ASSERT (r->>'ok')::boolean AND r->>'papel' = 'prospeccao' AND r->>'negocio' = 'rxsync' AND (r->>'contato_id')::bigint = k, 'o contexto: ' || r::text;
-  ASSERT (r->'retomada'->>'numero')::int = 1 AND (r->'retomada'->>'ultimo')::boolean AND r->'retomada'->>'gatilho' = 'ficha.iniciada'
+  ASSERT (r->'retomada'->>'numero')::int = 1 AND NOT (r->'retomada'->>'ultimo')::boolean AND r->'retomada'->>'gatilho' = 'ficha.iniciada'
          AND r->'retomada'->>'marca' = 'RXSync', 'a retomada no contexto: ' || r::text;
   -- O texto vai à fila e sai pelas travas de sempre (o 22); vazio conta como feito.
   r := ml.gravar_retomada(ret, 'Oi, tudo bem? Vi que você começou a ficha da RXSync.');
@@ -94,9 +94,9 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.fila_para_enviar(5, '{}') f WHERE f.acao = 'enviar' AND f.contato_id = k) = 1, 'não saiu pelo 22';
   PERFORM ml.marcar_enviada((r->>'na_fila')::bigint, NULL, NULL);
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'contatado', 'o contato não ficou contatado';
-  -- Nada mais sem resposta (DEC-351).
-  UPDATE ml.retomadas SET proximo_em = now() - interval '1 minute' WHERE id = ret;
-  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'o cadastro parado escreveu de novo';
+  -- A 2ª só 24 horas depois da 1ª (DEC-433; o teste 201 segue até ela e até o fim): agora, nada.
+  ASSERT (SELECT proximo_em > now() + interval '23 hours' FROM ml.retomadas WHERE id = ret), 'a 2ª não ficou para 24 horas';
+  ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5)) = 0, 'o cadastro parado escreveu de novo antes de 24 horas';
   -- A demonstração, com 2 vezes (a resposta e uma retomada, DEC-364): o começo e o 1º contato na hora (DEC-350); com
   -- algo dele na fila e fora da janela, espera; o 2º, a retomada só.
   DELETE FROM ml.retomadas;
