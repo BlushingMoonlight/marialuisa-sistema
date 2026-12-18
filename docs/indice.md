@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (450)
+## Decisões (451)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-480 | O aviso da correção diz quando do outro lado pode ser um robô | sql/236; trava 103, 129; workflow 21 |
 | DEC-479 | O material que acompanhava a resposta retida pelo compromisso sai junto quando o Jean a solta | sql/235; trava 57 |
 | DEC-478 | A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo) | trava 143 |
 | DEC-477 | A "Gravar a resposta" do 21 roda os passos na ordem em que estão escritos | trava 135 |
