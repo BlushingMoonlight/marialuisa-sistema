@@ -17,7 +17,11 @@ caso('o mesmo bloco nos cinco nós (o 21, o 17 e a reescrita do 24)', () => {
 });
 caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
   // Antes, a conferência do horário pedido escolhe uma das respostas da IA (DEC-197).
-  assert.deepEqual(w21.connections['A IA respondeu?'].main[0], [{ node: 'Conferir o horário', type: 'main', index: 0 }]);
+  // Antes, a resposta automática da empresa sai do caminho (DEC-481): só a que não é automática segue ao horário.
+  assert.deepEqual(w21.connections['A IA respondeu?'].main[0], [{ node: 'É resposta automática?', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['É resposta automática?'].main[0], [{ node: 'Calar a automática?', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Calar a automática?'].main[0], [{ node: 'Anotar que rodou bem', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Calar a automática?'].main[1], [{ node: 'Conferir o horário', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Escolher a resposta do horário'].main[0], [{ node: 'Acabar o tom', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Acabar o tom'].main[0], [{ node: 'Tirar a pergunta repetida', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Tirar a pergunta repetida'].main[0], [{ node: 'Conferir a conversa', type: 'main', index: 0 }]);
@@ -31,6 +35,27 @@ caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
   const ctx = c => nome => ({ 'Ler o contexto': mk({ c }) })[nome];
   const r = new Function('$', '$input', js)(ctx({ briefing: {}, conversa: [] }), mk({ ok: true, r: { resposta: 'Estou vendo aqui.', estado: 'respondeu' } }))[0].json;
   assert.match(r.r.resposta, /^[Tt]ô vendo aqui$/); assert.equal(r.r.estado, 'respondeu'); assert.equal(r.ok, true);
+});
+caso('o 21: o sinal de pessoa da IA nunca deixa calar como resposta automática (DEC-481, trava 129)', () => {
+  const no = w21.nodes.find(x => x.name === 'É resposta automática?');
+  const expr = no.parameters.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, '');
+  const mk = o => ({ first: () => ({ json: o }) });
+  const $ = nome => ({ 'Montar o pedido': mk({ mensagem_id: 7, contato_id: 9 }) })[nome];
+  const humano = r => new Function('$', '$json', 'return ' + expr)($, { r })[2];
+  // Com qualquer estado além do respondeu (o sem_interesse, o agora_nao, o precisa_do_jean...), nada é calado.
+  for (const estado of ['sem_interesse', 'agora_nao', 'precisa_do_jean', 'interessado', 'lead', 'quer_fechar', 'proposta_recebida']) {
+    assert.equal(humano({ estado, resposta: '' }), 'true', estado);
+  }
+  assert.equal(humano({ estado: 'respondeu', pediu_para_sair: true }), 'true');
+  assert.equal(humano({ estado: 'respondeu', nao_e_comigo: true }), 'true');
+  assert.equal(humano({ estado: 'respondeu', horario_pedido: 'amanhã às 10h' }), 'true');
+  // Só o respondeu, sem nenhum sinal: pode ser a resposta automática (o banco confere o texto e a hora).
+  assert.equal(humano({ estado: 'respondeu', resposta: 'Oi', horario_pedido: '' }), 'false');
+  assert.equal(humano(undefined), 'false');
+  // A "Gravar a resposta" manda o mesmo sinal à marca do robô: nenhum estado fixo de fora.
+  const q = w21.nodes.find(x => x.name === 'Gravar a resposta').parameters.query;
+  assert.ok(!q.includes("$7 IN ('interessado'"), 'a Gravar a resposta ainda tem a lista curta');
+  assert.equal(q.split("COALESCE($7, '') NOT IN ('', 'respondeu')").length - 1, 3);
 });
 // Os 5 exemplos: o 1 é a resposta da IA na conversa de teste do número do próprio Jean (sem o nome que estava nela); os
 // outros 4 são os textos "robóticos" de teste do guia de tom (docs/pesquisa/vendas/tom_whatsapp.md, seção 5).

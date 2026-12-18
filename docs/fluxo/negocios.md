@@ -1646,6 +1646,69 @@ comparar uma com a outra:
 - **Guardar a frase da pessoa:** é texto de terceiro além do necessário (LGPD, art. 6º, III).
 - **Perguntar na prospecção:** a fonte já é conhecida, e a pergunta seria estranha para quem foi chamado.
 
+### 3.24 A resposta automática não é resposta, e o campo por preencher não sai (DEC-481, DEC-482)
+
+Defeitos vistos em produção em 17 e 18/12/2026, passados pelo orquestrador; corrigidos no `sql/237` e no 21. Completa a
+seção da resposta automática (DEC-424, trava 129) e a conferência de saída (DEC-258, trava 80). Nada liga nem desliga.
+
+**A resposta automática (DEC-481).** O que acontecia: a saudação, a ausência, o horário de funcionamento ou o catálogo
+que a clínica deixa pronto no WhatsApp Business era conferido só no fim do 21, depois da Revisora. A resposta dela era
+descartada, mas antes disso a retida já tinha aberto a escalada, o aviso já tinha saído, e 2 horas depois a espera
+curta ("deixa eu ver isso direitinho e te respondo") ia à fila; o contato ficava como "respondeu" e contava nas
+métricas. Agora:
+
+```mermaid
+flowchart TD
+  A[mensagem do contato] --> B[o 21: a IA responde]
+  B --> C{"É resposta automática?<br/>o texto pronto, a hora e nenhum sinal de pessoa da IA"}
+  C -- sim --> D["marca a entrada (automatica), marca o robô (DEC-424),<br/>o 'respondeu' só dela volta a 'contatado'"]
+  D --> E[fim: nenhuma resposta, Revisora, retida, escalada, espera ou aviso]
+  C -- não --> F[o caminho de sempre: horário, tom, Revisora, conferência de saída, gravar]
+  G[o 93, de minuto em minuto: a espera das retidas] --> H{"a mensagem da escalada é automática<br/>ou o contato está marcado como robô?"}
+  H -- sim --> I[a escalada fica decidida, sem espera]
+  H -- não --> J[a espera curta de sempre, depois de 2 horas]
+```
+
+- **Onde:** um passo novo do 21, "É resposta automática?", logo depois da IA e antes de tudo (a
+  `ml.calar_resposta_automatica`). Só na resposta a uma mensagem do contato, e só à mais nova dele; no lembrete, no
+  retorno e na retomada, nunca.
+- **As três coisas da DEC-424 continuam juntas:** o texto pronto, a hora (até 5 minutos depois de uma mensagem dela, ou
+  a primeira entrada depois da abertura) e nenhum sinal de pessoa da IA: perguntou se é IA, pediu para sair, qualquer
+  estado além do "respondeu" (interessado, lead, sem interesse, agora não, precisa do Jean, quer fechar, proposta), o
+  "não é comigo", o horário pedido, o dia para chamar, a indicação ou o recado. A pessoa nunca é calada como robô.
+- **Os padrões que faltavam:** o horário com dois-pontos ("Horário de atendimento: ..."), forte como os da DEC-424, conta
+  em qualquer ponto do texto. Os fracos, que uma pessoa também escreve (o catálogo, "confira nosso catálogo"; o
+  "agradecemos o seu contato"; o "recebemos sua mensagem"; o "em breve você será atendido"; o "bem-vindo à ..." com ou
+  sem o "seja"; o "obrigado por entrar em contato", estes dois fortes na DEC-424), só contam quando o texto não tem mais
+  nada de pessoa: tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo retornamos", "logo falamos com
+  você") e o link, não sobra nenhuma letra nem número; o nome do lugar vai até 4 palavras, com a pontuação logo
+  depois (o fim do texto não conta: "Seja bem-vinda à Clínica Sorriso", sem pontuação, não é calado, e a Maria
+  responde). O fecho "como podemos ajudar?" ou "em que
+  podemos ajudar?" (no plural) sai antes da conferência do "?", e o texto só de fracos que fechava com ele é saudação
+  ("Bom dia, recebemos sua mensagem. Como podemos ajudar?"). Continuam pessoa: "Isso é mensagem automática?", "Vi o
+  catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a sexta, por quê?", "Recebemos sua mensagem, a doutora
+  vai ver amanhã", "Agradecemos o contato, mas não temos interesse", "Veja o catálogo que te mandei", "Já será atendido
+  pela Ana", "Boa tarde, bem-vinda à clínica, sou a Ana, quem fala", "Bem vinda a clinica sorriso a doutora atende
+  terca e quinta", "Obrigada por entrar em contato conosco! Sim, atendemos Unimed." e "Seja bem-vinda à Clínica
+  Sorriso! A doutora atende terça e quinta".
+- **O que grava:** a coluna `automatica` da mensagem de entrada (`ausencia` ou `saudacao`); a marca do robô, como na
+  DEC-424 (na prospecção, os retornos dela para a pessoa param); o estado do contato volta de "respondeu" a
+  "contatado" quando nenhuma entrada dele é de pessoa. Ela espera a próxima mensagem da pessoa, que tira a marca
+  (DEC-372).
+- **A frase de espera nunca sai para mensagem automática:** a `ml.esperas_das_retidas` pula a escalada retida cuja
+  mensagem é automática (marcada ou com o texto pronto) e a do contato marcado como robô; a escalada fica decidida,
+  sem mensagem. Vale também para as escaladas abertas antes do conserto.
+- **Mensagens do Jean:** nenhuma nova; ele deixa de receber o aviso e a escalada dessas mensagens.
+
+**O campo por preencher (DEC-482).** O que acontecia: a resposta saiu com o texto "[e-mail]" no lugar do dado, e o dado
+num balão logo depois. A conferência de saída só via as chaves duplas, e só com o conhecimento da marca ligado. Agora a
+conferência de saída do 21 (a `ml.conferir_resposta_na_saida`) retém em toda conversa a resposta com um campo entre colchetes
+("[e-mail]", "[número]", "[nome]", "[nome da clínica]": só letras, até 40) ou entre chaves duplas, com o motivo
+`marcador` de sempre; nada vai à fila (nem o balão seguinte, que é a mesma resposta), e o Jean recebe o aviso da
+retida ("porque tinha um campo por preencher"), ou a escalada retida com o `geral.avisos_de_negocio` ligado. Número
+entre colchetes ("[1]") não conta. O resto da conferência (o preço, o link, a outra marca, o nome e a data) segue só
+com o conhecimento da marca ligado.
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |

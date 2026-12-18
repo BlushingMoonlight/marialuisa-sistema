@@ -117,7 +117,8 @@ BEGIN
   ASSERT ml.resposta_automatica('No momento não podemos, a doutora está atendendo') IS NULL, 'a recepção ocupada virou robô';
   ASSERT ml.resposta_automatica('Estamos em horário de almoço, já já respondo') IS NULL, 'o almoço virou robô';
   ASSERT ml.resposta_automatica('Agora estou fora do horário, amanhã te respondo') IS NULL, 'a pessoa fora do horário virou robô';
-  ASSERT ml.resposta_automatica('Olá, seja bem-vindo à Clínica Exemplo! Como podemos ajudar?') IS NULL, 'o texto com pergunta contou';
+  -- A saudação de empresa que fecha com "como podemos ajudar?" conta desde a DEC-481 (o fecho pronto sai antes do "?").
+  ASSERT ml.resposta_automatica('Olá, seja bem-vindo à Clínica Exemplo! Como podemos ajudar?') = 'saudacao', 'a saudação com o fecho pronto não contou';
   ASSERT ml.resposta_automatica('Oi, tudo bem. Como funciona?') IS NULL, 'a pessoa virou robô';
   ASSERT ml.resposta_automatica('Não estou podendo agora, me chama amanhã') IS NULL, 'a pessoa na primeira pessoa virou robô';
   ASSERT ml.resposta_automatica('Quem fala? Não entendi') IS NULL, 'a pergunta de uma pessoa virou robô';

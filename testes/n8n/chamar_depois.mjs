@@ -45,9 +45,9 @@ caso('só um robô respondeu (DEC-370, DEC-372, DEC-373): a IA marca o so_robo; 
   assert.match(r, /so_robo: true só se a última mensagem do contato é automática/);
   const g = no(w21, 'Gravar a resposta').parameters;
   // Só na resposta a uma mensagem do contato ($1) e depois de gravar (g); a pessoa de verdade tira a marca (DEC-372).
-  // O sinal de pessoa da IA vai junto (DEC-424, trava 129): perguntou se é IA ($13), pediu para sair ($11), interesse,
-  // lead, quer fechar ou proposta ($7); com ele, a mensagem nunca conta como resposta automática.
-  const humano = String.raw`$13 = 'true' OR $11 = 'true' OR $7 IN ('interessado', 'lead', 'quer_fechar', 'proposta_recebida')`;
+  // O sinal de pessoa da IA vai junto (DEC-424, trava 129): perguntou se é IA ($13), pediu para sair ($11) ou qualquer
+  // estado além do respondeu ($7, DEC-481); com ele, a mensagem nunca conta como resposta automática.
+  const humano = String.raw`$13 = 'true' OR $11 = 'true' OR COALESCE($7, '') NOT IN ('', 'respondeu')`;
   const re = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   assert.match(g.query, new RegExp(re(`LATERAL (SELECT CASE WHEN num_nulls(ped2.ped) < 0 OR NULLIF($1, '') IS NULL OR g.g IS NULL THEN NULL`) + String.raw`\s+`
     + re(`WHEN $36 = 'true' THEN ml.marcar_so_robo($2::bigint, ${humano})`) + String.raw`\s+`

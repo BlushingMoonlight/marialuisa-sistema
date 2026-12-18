@@ -4,8 +4,75 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-481**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-483**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-482 — A resposta com um campo por preencher não sai, em toda conversa
+
+18/12/2026. Defeito visto em produção em 17 e 18/12/2026, passado pelo orquestrador. **Completa a DEC-258 e a
+DEC-290.** `sql/237`; workflow 21 (o "Conferir a saída"); trava 80; teste `testes/banco/237_automatica_calada_e_marcador.sql`.
+Nada liga nem desliga.
+
+- **O defeito:** a resposta saiu com o texto "[e-mail]" no lugar do dado, e o dado num balão separado logo depois. A
+  conferência de saída só procurava as chaves duplas ("{{...}}") e só com o `<marca>.conhecimento` ligado.
+- **Agora:** a `ml.conferir_resposta_na_saida` (o "Conferir a saída" do 21) retém em toda conversa a resposta com um campo entre
+  colchetes, só letras, até 40 ("[e-mail]", "[número]", "[nome]", "[nome da clínica]"), ou entre chaves duplas
+  (`ml.tem_marcador`), com o motivo `marcador` de sempre: nada vai à fila, nem o balão seguinte, e o Jean recebe o aviso
+  da retida ("porque tinha um campo por preencher") ou a escalada retida, com o `geral.avisos_de_negocio` ligado. Número
+  entre colchetes ("[1]") não conta. O resto da conferência (o preço, o link, a outra marca, o nome e a data) continua
+  só com o conhecimento da marca ligado (`ml.conferir_conhecimento_na_saida`, sem mudança).
+
+## DEC-481 — A resposta automática da empresa é vista logo depois da IA e não conta como resposta
+
+18/12/2026. Defeitos vistos em produção em 17 e 18/12/2026, passados pelo orquestrador. **Completa a DEC-470. Muda em parte
+a DEC-424: a saudação que fecha com "como podemos ajudar?" passa a contar.** `sql/237`; workflow 21 (o "É
+resposta automática?" e o "Calar a automática?"); trava 129; teste `testes/banco/237_automatica_calada_e_marcador.sql`;
+seção 3.24 do [`fluxo/negocios.md`](fluxo/negocios.md). Nada liga nem desliga.
+
+- **O defeito:** saudações automáticas de clínica (boas-vindas, "fora do horário", horário de funcionamento, catálogo)
+  marcavam o contato como "respondeu", contavam nas métricas da prospecção, geravam resposta da IA e abriam escaladas;
+  e a frase de espera "deixa eu ver isso direitinho e te respondo" saiu para uma mensagem automática, duas horas depois.
+  A causa: a DEC-424 conferia a resposta automática só no fim do "Gravar a resposta" do 21, depois da Revisora. A
+  resposta dela era descartada, mas a retida já tinha aberto a escalada (a `ml.registrar_retida`), o aviso já tinha
+  saído, e a `ml.esperas_das_retidas` (DEC-470) mandava a espera curta 2 horas depois. Os padrões também não pegavam o
+  catálogo, o horário com dois-pontos nem a saudação que fecha com "como podemos ajudar?".
+- **Agora:** o 21 pergunta logo depois da IA (a `ml.calar_resposta_automatica`, com as três coisas da DEC-424: o texto
+  pronto, a hora e nenhum sinal de pessoa da IA). Sendo automática, nada mais roda (nem a Revisora, nem a retida, nem a
+  escalada, nem o aviso, nem a gravação da resposta); a entrada fica marcada (`ml.mensagens.automatica`), o robô é
+  marcado como na DEC-424 e o "respondeu" que só mensagens automáticas trouxeram volta a "contatado". Ela espera a
+  próxima mensagem da pessoa. Só na resposta à mensagem mais nova do contato; no lembrete, no retorno e na retomada,
+  nunca.
+- **A frase de espera:** a `ml.esperas_das_retidas` nunca manda a espera curta para a escalada retida de uma mensagem
+  automática (marcada ou com o texto pronto) nem ao contato marcado como robô; a escalada fica decidida, sem mensagem.
+  Vale também para as escaladas abertas antes deste conserto.
+- **Os padrões (`ml.resposta_automatica`), em dois grupos:** os fortes são os de ausência da DEC-424 e o horário com
+  dois-pontos, e contam em qualquer ponto do texto. Os fracos, que uma pessoa também escreve (o catálogo, o "agradecemos
+  o seu contato", o "recebemos sua mensagem", o "em breve você será atendido", o "bem-vindo à ..." com ou sem o "seja" e
+  o "obrigado por entrar em contato", estes dois fortes até aqui), só contam quando o texto não tem mais nada de pessoa:
+  tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo retornamos", "logo falamos com você") e o link,
+  não sobra nenhuma letra nem número. O nome do lugar depois do "bem-vindo à" ou do "entrar em contato com" vai até 4
+  palavras e só conta com a pontuação logo depois (`.`, `!`, `,`, `;` ou `:`); o fim do texto não conta, porque "bem
+  vindo ao consultorio pode vir amanha" é uma pessoa (trava 129). O custo, aceito: o boas-vindas sem pontuação nenhuma
+  ("Seja bem-vinda à Clínica Sorriso") não é calado, e a Maria responde normalmente. Com um padrão forte, o texto já conta por ele. O fecho
+  pronto da saudação de empresa, no plural ("como podemos ajudar?", "em que podemos ajudar?"), sai antes da conferência
+  do "?"; o texto só de fracos que fechava com ele é saudação ("Bom dia, recebemos sua mensagem. Como podemos
+  ajudar?", como a saudação com o fecho desta DEC; a hora e o sinal de pessoa da IA continuam valendo). As frases de
+  pessoa continuam pessoa: as do revisor do #251, "Vi o catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a
+  sexta, por quê?", e as do revisor do #303, "Agradecemos o contato, mas não temos interesse", "Recebemos sua mensagem,
+  a doutora vai ver amanhã", "Recebemos sua mensagem sim, pode mandar o valor", "Veja o catálogo que te mandei", "Boa
+  tarde, bem-vinda à clínica, sou a Ana, quem fala", "Já será atendido pela Ana", "Bem vinda a clinica sorriso a
+  doutora atende terca e quinta" e "bem vindo ao consultorio pode vir amanha" (sem pontuação), "Obrigada por entrar em contato conosco! Sim, atendemos Unimed." e
+  "Seja bem-vinda à Clínica Sorriso! A doutora atende terça e quinta".
+- **O sinal de pessoa da IA, completo:** o "É resposta automática?" do 21 (e a marca do robô na "Gravar a resposta")
+  trata como pessoa qualquer estado além do "respondeu" (interessado, lead, sem interesse, agora não, precisa do Jean,
+  quer fechar, proposta, e o que vier), o pedido para sair, a pergunta se é IA, o "não é comigo", o horário pedido, o
+  dia para chamar, a indicação e o recado. Com qualquer um deles, nada é calado.
+- **Fica para depois (a #302):** as métricas que contam "respondeu" pela existência de uma entrada (o funil do painel de
+  TV, a taxa de resposta) ainda não descontam a entrada marcada como automática; a coluna já está lá para elas.
+- **O que já estava resolvido:** a frase "Pode ser um robô do outro lado." no aviso da correção (DEC-480) e a ordem do
+  "Gravar a resposta" (DEC-477) seguem iguais; a falha aberta do "Gravar a resposta" de 17/12 é a da DEC-466 (o
+  `''::jsonb` vazio), corrigida e publicada em 17/12 às 12:26, e o `testes/banco/234_ordem_gravar_resposta.sql` roda a
+  consulta de hoje com os valores vazios postos no texto, como o n8n faz.
 
 ## DEC-480 — O aviso da correção diz quando do outro lado pode ser um robô
 
