@@ -4,8 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-479**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-480**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-479 — O material que acompanhava a resposta retida pelo compromisso sai junto quando o Jean a solta
+
+18/12/2026. `sql/235`; trava 57; teste `testes/banco/235_material_com_a_resposta_retida.sql`. Achado do revisor do
+#297 (DEC-477), na fila da saas-standards#88. Nada liga nem desliga.
+
+- **O problema:** no "Gravar a resposta" do 21, os sinais rodam antes do material (DEC-477). Quando o sinal
+  "compromisso" retém a resposta, a `ml.enfileirar_material` procurava só a resposta "na fila" e não punha nada: o
+  material que a IA marcou se perdia, e o "pode" do Jean soltava só o texto, que às vezes dizia "te mando a
+  apresentação".
+- **Agora:** com a resposta retida pelo compromisso, o material entra retido com ela, como a parte seguinte (o mesmo
+  motivo, "compromisso"). A soltura de sempre (`ml.soltar_mensagem`, o "pode" do Jean) solta a resposta e as partes
+  juntas, e o material sai depois da resposta, como antes. Se a conversa andou antes do "pode", os dois viram
+  "substituída" juntos. Enquanto retido, o material não conta como mandado: a próxima resposta pode levá-lo, e então
+  a cópia retida com a resposta anterior (o mesmo material, o mesmo número, retida pelo compromisso) vira
+  "substituída": o "pode" à resposta antiga não solta outra, e nunca há dois materiais iguais na fila (o 05 ao retomar
+  e o 22 ao reescrever respondem de novo sem mensagem nova da pessoa).
+- **Nunca com a fixa do "é IA?":** a resposta trocada pela fixa (tipo "fixa") continua sem material; a função só
+  aceita a resposta de tipo "texto", também quando o compromisso vem marcado junto (a fixa vence, DEC-146).
 
 ## DEC-478 — A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo)
 
