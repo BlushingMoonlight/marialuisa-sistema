@@ -13,7 +13,7 @@ updates:
     open-pull-requests-limit: 0
     labels: []
     commit-message:
-      prefix: "Segurança"
+      prefix: "Segurança (travado)"  # os workflows estão no scripts/travados.json: o título precisa dizer "travado" (trava 67)
     groups:
       seguranca:
         applies-to: security-updates
