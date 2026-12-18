@@ -33,7 +33,10 @@ parte a DEC-475.
   e a pergunta vale como feita sem a pessoa ter visto; a resposta seguinte dela pode virar "sem_resposta"; (3) a corrida
   rara com o "pode": o Jean solta a resposta retida no mesmo instante em que a pessoa escreve de novo, e a conta pode
   sair para um lado ou para o outro; (4) a resposta dividida em partes (DEC-127) com a parte da pergunta descartada e a
-  outra parte saindo: a pergunta vale como feita. Nos quatro, o pior caso é perguntar duas vezes ou gravar
+  outra parte saindo: a pergunta vale como feita; (5) a resposta que desdiz o que já foi dito, que a
+  `ml.segurar_desmentido` põe num lote à espera do "pode" do Jean (DEC-322): ela está na fila, e a pergunta conta como
+  feita; se a pessoa escrever antes de o Jean decidir, a mensagem dela pode virar "sem_resposta"; se o Jean recusar, a
+  defesa da pergunta que não saiu (`nao_saiu`) resolve. Nos cinco, o pior caso é perguntar duas vezes ou gravar
   "sem_resposta" sem a pessoa ter visto a pergunta; nada vai à pessoa sem a regra de sempre, e a chave nunca grava
   errado.
 
@@ -41,7 +44,7 @@ parte a DEC-475.
 
 **Mudou em parte pela DEC-476:** a pergunta só conta com a resposta que a leva na fila (o teto, a resposta vazia e a fixa
 do "é IA?" não contam), a visão olha o mesmo "ligado" do CRM, e os limites conhecidos ganharam os casos da outra saída
-no meio, da corrida com o "pode" e da resposta dividida.
+no meio, da corrida com o "pode", da resposta dividida e da resposta segura para o "pode" do Jean.
 
 18/12/2026. `sql/233`; travas 87, 122 e 135; `scripts/consulta_colunas.json`; testes
 `testes/banco/233_como_chegou_construido.sql` (e os `215`, `216`, `187` e `188` ajustados). O último PR da construção
@@ -61,7 +64,8 @@ fila do Jean.
   de novo no momento certo). A retida por "envio incerto" conta como saída, porque a pessoa pode ter visto.
   Limite conhecido: a resposta retida que o Jean deixa sair depois (o "pode" no aviso) leva a pergunta; se ela já
   tiver perguntado de novo, a pessoa vê a pergunta duas vezes. É raro, e a resposta dela grava do mesmo jeito. Os
-  outros limites aceitos (a outra saída no meio, a corrida com o "pode" e a resposta dividida) estão na DEC-476.
+  outros limites aceitos (a outra saída no meio, a corrida com o "pode", a resposta dividida e a resposta segura para o "pode" do Jean) estão
+  na DEC-476.
 - **A visão `consulta.como_chegou`** (a Pendência do #275), para a consulta livre: o contato (liga com a
   `consulta.contatos`), a marca, a chave dita, o "como" e as horas; só dos contatos da `consulta.contatos` (sem o
   esquecido e o apagado) e só da marca com o `<marca>.como_chegou` ligado. Nunca a frase, quem indicou, o link nem dado

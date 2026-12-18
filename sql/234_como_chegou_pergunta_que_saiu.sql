@@ -1,18 +1,11 @@
 -- 234_como_chegou_pergunta_que_saiu.sql — Como a pessoa chegou: a pergunta só conta quando a resposta que a leva foi
 -- para a fila, e a visão da consulta livre com o mesmo "ligado" do CRM e dos resumos (DEC-476, muda em parte a DEC-475;
 -- trava 135; seção 3.23 do docs/fluxo/negocios.md).
--- O que é: os ajustes do revisor do #295, antes de o Jean ligar o `rxsync.como_chegou` e o `avx.como_chegou`:
---   1. a ml.como_chegou_gravar do sql/233 grava "perguntada" só quando a resposta que leva a pergunta está na fila agora
---      (uma saída deste contato gravada no mesmo comando, depois da mensagem da pessoa, que não seja a resposta fixa).
---      No teto de respostas e na resposta vazia da IA, nada foi para a fila: a pergunta não conta. Na pergunta "é IA?",
---      a ml.sinais_da_resposta troca a resposta pela fixa (sem a pergunta) antes, no mesmo comando do 21: não conta;
---   2. a ml.como_chegou_da_conversa do sql/233, na pergunta que não saiu, não conta a resposta fixa como a que levou a
---      pergunta (a defesa de leitura, para a linha que ficou de antes);
---   3. a visão consulta.como_chegou passa a olhar o mesmo critério da ml.touch_point_ligado (ligado, construído, sem
---      comando pendente, o <marca>.tudo ligado e sem o "parar tudo"), escrito na própria visão: o ml_consulta não chama
---      nada do esquema ml (trava 120). Continua com a security_barrier e as mesmas permissões.
--- Quem usa: o 21 (as funções, na "Ler o contexto" e na "Gravar a resposta") e a "Consultar os dados" do 18 e do 17 (a
---   visão, pelo ml_consulta).
+-- O que é: os ajustes do revisor do #295, antes de ligar: 1. a ml.como_chegou_gravar grava "perguntada" só com a
+--   resposta que leva a pergunta na fila (deste contato, do mesmo comando do 21, depois da mensagem da pessoa, nunca a
+--   fixa): no teto, na resposta vazia e na fixa do "é IA?" não conta; 2. a ml.como_chegou_da_conversa não conta a fixa;
+--   3. a visão consulta.como_chegou com o critério da ml.touch_point_ligado escrito nela (trava 120), security_barrier.
+-- Quem usa: o 21 (as funções) e a "Consultar os dados" do 18 e do 17 (a visão, pelo ml_consulta).
 -- Pode rodar de novo: sim. Só CREATE OR REPLACE e GRANT. Apaga dado: não.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
