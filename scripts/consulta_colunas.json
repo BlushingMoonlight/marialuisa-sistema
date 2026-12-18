@@ -15,6 +15,7 @@
     "frentes": ["id", "negocio", "nicho", "cidade", "estado", "freio", "meta", "criada_em"],
     "lotes": ["id", "missao", "tamanho", "estado", "aprovado_em", "criado_em"],
     "gasto_ia": ["dia", "modelo", "tokens_entrada", "tokens_saida", "tokens_cache", "tokens_cache_escrita", "custo_usd", "custo_reais"],
-    "touch_points": ["nome", "empresa", "ligado", "mudado_em"]
+    "touch_points": ["nome", "empresa", "ligado", "mudado_em"],
+    "como_chegou": ["contato", "marca", "fonte", "como", "perguntada_em", "respondida_em"]
   }
 }

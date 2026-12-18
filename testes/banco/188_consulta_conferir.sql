@@ -170,9 +170,9 @@ BEGIN
   ASSERT ml.pode_consultar('projeto', 'a trigésima primeira')->>'motivo' = 'limite de 30 consultas por hora', 'passou de 30 por hora';
   ASSERT (SELECT count(*) FROM ml.consultas_livres) = 30, 'o limite anotou a recusada';
 
-  -- 7. O dicionário: as 11 visões, com o que cada uma quer dizer e as colunas; nenhum dado.
+  -- 7. O dicionário: as 12 visões (a consulta.como_chegou do sql/233), com o que cada uma quer dizer e as colunas; nenhum dado.
   d := ml.dicionario_consulta();
-  ASSERT jsonb_array_length(d) = 11, 'o dicionário tem ' || jsonb_array_length(d) || ' visões';
+  ASSERT jsonb_array_length(d) = 12, 'o dicionário tem ' || jsonb_array_length(d) || ' visões';
   ASSERT (SELECT bool_and(e->>'o_que' IS NOT NULL AND jsonb_array_length(e->'colunas') > 0) FROM jsonb_array_elements(d) e),
     'visão sem o que quer dizer ou sem colunas';
   ASSERT (SELECT count(*) FROM jsonb_array_elements(d) e, jsonb_array_elements(e->'colunas') c

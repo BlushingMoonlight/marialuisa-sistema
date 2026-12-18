@@ -14,6 +14,7 @@ BEGIN
   -- 1. Lê as visões.
   SELECT count(*) INTO n FROM consulta.contatos;
   SELECT count(*) INTO n FROM consulta.mensagens WHERE direcao = 'entrada';
+  SELECT count(*) INTO n FROM consulta.como_chegou;  -- a visão do sql/233 (DEC-475)
   SELECT count(*) INTO n FROM consulta.touch_points WHERE nome = 'geral.consulta_livre';
   ASSERT n = 1, 'não viu o geral.consulta_livre';
 
