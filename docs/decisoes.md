@@ -4,8 +4,34 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-475**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-476**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-475 — Como a pessoa chegou, construído: a pergunta que não saiu, a visão da consulta livre e os touch points prontos para ligar
+
+18/12/2026. `sql/233`; travas 87, 122 e 135; `scripts/consulta_colunas.json`; testes
+`testes/banco/233_como_chegou_construido.sql` (e os `215`, `216`, `187` e `188` ajustados). O último PR da construção
+de "como a pessoa chegou" (seção 3.23 do [`fluxo/negocios.md`](fluxo/negocios.md), DEC-453 a DEC-455), pelo item 92 da
+fila do Jean.
+
+- **O que faltava para ligar já está pronto:** as linhas nas Políticas (a da RXSync na v41, rxsync-sistema DEC-418; a
+  da AVX, na linha da assistente virtual e na seção 3 da Política dela). A chave na Central da RXSync **não é
+  pré-requisito**: pela DEC-453 (Q-173), ela vai à Central num par de PRs **depois** de a pergunta estar ligada. A DEC-454
+  e a DEC-455 diziam que os touch points esperavam a Central; esta decisão corrige isso.
+- **Os touch points construídos:** `rxsync.como_chegou` e `avx.como_chegou` passam a construídos e continuam
+  **desligados** (trava 87). Desligado, nada muda: a IA não recebe nada, nada grava e nada aparece. O Jean liga cada
+  marca com 2 mensagens ("liga rxsync.como_chegou" ou "liga avx.como_chegou", e o "pode").
+- **A pergunta que não saiu (a Pendência 7 do #274):** quando a resposta que levava a pergunta foi retida, descartada
+  ou ficou sem a IA, e nenhuma resposta dela foi para a fila ou saiu antes da mensagem seguinte da pessoa, a pergunta
+  não vale como feita: a linha "perguntada" sai, e essa mensagem da pessoa não vira "sem_resposta" (ela pode perguntar
+  de novo no momento certo). A retida por "envio incerto" conta como saída, porque a pessoa pode ter visto.
+  Limite conhecido: a resposta retida que o Jean deixa sair depois (o "pode" no aviso) leva a pergunta; se ela já
+  tiver perguntado de novo, a pessoa vê a pergunta duas vezes. É raro, e a resposta dela grava do mesmo jeito.
+- **A visão `consulta.como_chegou`** (a Pendência do #275), para a consulta livre: o contato (liga com a
+  `consulta.contatos`), a marca, a chave dita, o "como" e as horas; só dos contatos da `consulta.contatos` (sem o
+  esquecido e o apagado) e só da marca com o `<marca>.como_chegou` ligado. Nunca a frase, quem indicou, o link nem dado
+  de contato. A coluna nova entra na lista travada `scripts/consulta_colunas.json` (trava 122).
+- **Fica para depois de ligar:** a chave na Central da RXSync pela API (o par com o `rxsync-sistema`, Q-173).
 
 ## DEC-474 — O Jean grava o e-mail de um contato pelo WhatsApp
 
@@ -482,6 +508,8 @@ seguintes, desligada (trava 87), na ordem da seção 8 do fluxo.
 
 ## DEC-455 — Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado
 
+**Mudou em parte pela DEC-475:** a Central da RXSync não era pré-requisito para construir (DEC-453, Q-173); os touch points ficaram construídos no `sql/233`.
+
 16/12/2026. `sql/216`; workflows 30 e 18; `manuais/vendas.md` e `manuais/negocio_avx.md`; trava 135; testes
 `testes/banco/216_como_chegou_resumo_e_crm.sql` e `testes/n8n/resumos.mjs`. As Pendências do #274 (DEC-454) que são
 deste repositório, pela seção 3.23.5 do `docs/fluxo/negocios.md`.
@@ -510,6 +538,8 @@ deste repositório, pela seção 3.23.5 do `docs/fluxo/negocios.md`.
   `avx.como_chegou` não ligam (o 81 recusa o que não está construído), e nada disto grava nem aparece.
 
 ## DEC-454 — Como a pessoa chegou: a base no banco e no 21, desligada
+
+**Mudou em parte pela DEC-475:** a pergunta que não saiu não vale como feita, e os touch points ficaram construídos no `sql/233`.
 
 16/12/2026. `sql/215`; workflow 21; trava 135; testes `testes/banco/215_como_chegou.sql` e
 `testes/n8n/como_chegou.mjs`. Constrói a seção 3.23 do `docs/fluxo/negocios.md` (DEC-453), atrás dos touch points

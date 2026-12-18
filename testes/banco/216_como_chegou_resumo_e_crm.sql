@@ -1,5 +1,5 @@
 -- Dados inventados. Teste: como a pessoa chegou, o resumo, o CRM e a fonte sem perguntar (sql/216, DEC-455, trava 135):
--- os touch points continuam desligados e não construídos; desligado, o gatilho não grava e o CRM não mostra nada; ligado, a prospecção grava
+-- os touch points ficam desligados (construídos desde o sql/233); desligado, o gatilho não grava e o CRM não mostra nada; ligado, a prospecção grava
 -- "prospeccao" e a indicação do Jean e a de terceiro gravam "indicacao", sem perguntar e só a chave; a fonte que já
 -- estava fica; o "pare", os "Números que ela não responde" e a missão do Jean ficam de fora; o CRM mostra as duas fontes lado a lado; o resumo do dia e o
 -- da semana levam só os números de quem disse, e nada quando ninguém disse.
@@ -14,9 +14,9 @@ DECLARE
   segunda_1800 timestamptz := timestamp '2026-12-07 18:00' AT TIME ZONE 'America/Sao_Paulo';
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
-  -- 1. Os touch points continuam desligados e não construídos (faltam as Políticas e a Central).
-  ASSERT (SELECT count(*) FROM ml.touch_points WHERE nome IN ('rxsync.como_chegou', 'avx.como_chegou') AND NOT ligado AND NOT construido) = 2,
-    'os touch points não ficaram desligados e não construídos';
+  -- 1. Os touch points ficam desligados (construídos desde o sql/233, DEC-475).
+  ASSERT (SELECT count(*) FROM ml.touch_points WHERE nome IN ('rxsync.como_chegou', 'avx.como_chegou') AND NOT ligado AND construido) = 2,
+    'os touch points não ficaram desligados e construídos';
   prx := ml.missao_permanente('rxsync');
   pavx := ml.missao_permanente('avx');
 

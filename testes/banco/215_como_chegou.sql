@@ -1,7 +1,7 @@
 -- Dados inventados. Teste: como a pessoa chegou (sql/215, DEC-453, DEC-454, trava 135): desligado, nada; nunca antes da
 -- 2ª mensagem da pessoa; uma vez por pessoa e marca; a chave fora da lista não grava; a "prospeccao" nunca pela IA;
 -- sem resposta não pergunta de novo; o cliente, a prospecção e o importado ficam de fora; sai no esquecer; os
--- resumos contam só números; os touch points nascem desligados e não construídos.
+-- resumos contam só números; os touch points ficam desligados (construídos desde o sql/233).
 BEGIN;
 DO $t$
 DECLARE
@@ -9,8 +9,8 @@ DECLARE
   h text[] := ARRAY(SELECT encode(sha256(convert_to('chegou215-' || i, 'UTF8')), 'hex') FROM generate_series(1, 6) i);
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
-  ASSERT (SELECT count(*) FROM ml.touch_points WHERE nome IN ('rxsync.como_chegou', 'avx.como_chegou') AND NOT ligado AND NOT construido) = 2,
-    'os touch points não nasceram desligados e não construídos';
+  ASSERT (SELECT count(*) FROM ml.touch_points WHERE nome IN ('rxsync.como_chegou', 'avx.como_chegou') AND NOT ligado AND construido) = 2,
+    'os touch points não ficaram desligados e construídos (sql/233)';
   prx := ml.missao_permanente('rxsync');
   pavx := ml.missao_permanente('avx');
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, marca, papel_negocio)
@@ -44,6 +44,8 @@ BEGIN
   ASSERT (ml.como_chegou_da_conversa(ka)->>'perguntar')::boolean, 'não pôde perguntar na 2ª mensagem';
   r := ml.como_chegou_gravar(ka, m2, '{"fonte": "", "perguntou": true}');
   ASSERT r->>'gravou' = 'perguntada', 'não gravou a pergunta: ' || r::text;
+  -- A resposta que leva a pergunta (o 21 grava no mesmo comando) foi para a fila.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'saida', 'Resposta inventada', 'na_fila');
   r := ml.como_chegou_da_conversa(ka);
   ASSERT (r->>'esperando')::boolean AND NOT (r->>'perguntar')::boolean, 'perguntaria de novo: ' || r::text;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h[1], 'entrada', 'Uma amiga indicou', 'recebida') RETURNING id INTO m3;
@@ -64,6 +66,7 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'entrada', 'Olá', 'recebida');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'entrada', 'Quinta serve', 'recebida') RETURNING id INTO mb;
   PERFORM ml.como_chegou_gravar(kb, mb, '{"perguntou": true}');
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'saida', 'Resposta inventada', 'enviada');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kb, h[2], 'entrada', 'Combinado', 'recebida') RETURNING id INTO mb;
   r := ml.como_chegou_gravar(kb, mb, '{"fonte": ""}');
   ASSERT r->>'gravou' = 'sem_resposta' AND ml.como_chegou_da_conversa(kb) IS NULL, 'insistiria: ' || r::text;

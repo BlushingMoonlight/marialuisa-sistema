@@ -244,6 +244,7 @@ apagado** (DEC-142): para a consulta, ele não existe.
 | `consulta.frentes` · `consulta.lotes` | as frentes, as metas e os lotes | id, negócio, nicho, cidade, estado, freio, meta, criada em; o lote: tamanho, estado, aprovado em |
 | `consulta.gasto_ia` | quanto a IA gastou, por dia e por modelo | dia, modelo, tokens de entrada, de saída e de cache, custo |
 | `consulta.touch_points` | o que está ligado | nome fixo, empresa, estado, mudou em |
+| `consulta.como_chegou` | como a pessoa disse que chegou (DEC-453), só da marca com o `<marca>.como_chegou` ligado | contato, marca, a chave da lista fechada, como (perguntou, disse sozinha, sem resposta, sem perguntar), perguntada em, respondida em (`sql/233`, DEC-475) |
 
 ### 3.3 O que fica de fora
 
@@ -294,7 +295,7 @@ respondia precisava de um PR.
 
 ### 3.6 O que já saiu (o passo 1)
 
-- **As visões** (`sql/187`): as 11 da seção 3.2, com as colunas exatas da lista `scripts/consulta_colunas.json`
+- **As visões** (`sql/187`, e a `consulta.como_chegou` no `sql/233`): as 12 da seção 3.2, com as colunas exatas da lista `scripts/consulta_colunas.json`
   (travada; o `verificar.mjs` confere que cada visão traz só elas, nenhuma proibida, e que nenhuma expressão cita
   o número, um HMAC ou um texto, menos a do DDD, liberada na lista; trava 122). Toda visão é
   `security_barrier` e deixa de fora o contato esquecido, o apagado e o do número que está nos esquecidos. Onde o banco

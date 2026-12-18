@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (445)
+## Decisões (446)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-475 | Como a pessoa chegou, construído: a pergunta que não saiu, a visão da consulta livre e os touch points prontos para ligar | sql/233; trava 87, 122, 135 |
 | DEC-474 | O Jean grava o e-mail de um contato pelo WhatsApp | sql/232; trava 29 |
 | DEC-473 | A resposta que o Jean libera numa escalada sai como ele escreveu | sql/231; trava 127 |
 | DEC-472 | A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar | sql/230; trava 61 |
@@ -27,8 +28,8 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-458 | O chat do site da AVX e o mordomo: o banco, desligado | sql/218; trava 136, 137; workflow 98 |
 | DEC-457 | A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada (mudou em parte: DEC-473) | sql/217; trava 127 |
 | DEC-456 | Fluxo aprovado: a Maria no site da AVX | trava 87; workflow 98 |
-| DEC-455 | Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado | sql/216; trava 135; workflow 30, 18 |
-| DEC-454 | Como a pessoa chegou: a base no banco e no 21, desligada | sql/215; trava 135; trava 87; workflow 21 |
+| DEC-455 | Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado (mudou em parte: DEC-475) | sql/216; trava 135; workflow 30, 18 |
+| DEC-454 | Como a pessoa chegou: a base no banco e no 21, desligada (mudou em parte: DEC-475) | sql/215; trava 135; trava 87; workflow 21 |
 | DEC-453 | Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo | trava 87 |
 | DEC-452 | A mesma pessoa com outro número: as frases do Jean pelo 17, a ficha do site pelo 93 e o touch point construído | sql/212; sql/213; sql/214; trava 133; workflow 17, 93 |
 | DEC-451 | A mesma pessoa: só o número sem conversa anterior, o aviso sem sugestão uma vez por dia e sem o nome que é rótulo | sql/211; trava 133; workflow 21, 30 |

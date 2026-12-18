@@ -54,7 +54,7 @@ BEGIN
   SELECT count(*) INTO n FROM pg_class c JOIN pg_namespace s ON s.oid = c.relnamespace
   WHERE s.nspname = 'consulta' AND c.relkind = 'v' AND NOT COALESCE(c.reloptions @> ARRAY['security_barrier=true'], false);
   ASSERT n = 0, n || ' visão(ões) sem security_barrier';
-  ASSERT (SELECT count(*) FROM pg_views WHERE schemaname = 'consulta') = 11, 'as 11 visões da seção 3.2';
+  ASSERT (SELECT count(*) FROM pg_views WHERE schemaname = 'consulta') = 12, 'as 12 visões da seção 3.2 (a 12ª, consulta.como_chegou, do sql/233)';
 
   -- 4. O ml_consulta: SELECT em toda visão do consulta, e nada no ml nem no public (trava 120).
   SELECT count(*) INTO n FROM pg_class c JOIN pg_namespace s ON s.oid = c.relnamespace

@@ -95,7 +95,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
-| `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | a base no banco e no 21, o resumo, o CRM, o "sem perguntar" e o tom no manual construídos e desligados (DEC-454, DEC-455, `sql/215`, `sql/216`); não construídos até as linhas nas Políticas da RXSync e da AVX e a Central da RXSync |
+| `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
@@ -1611,7 +1611,7 @@ comparar uma com a outra:
 
 | Quem | O que vê |
 | --- | --- |
-| O CRM (o "Ler CRM" e a consulta livre, pelo Projeto) | na pessoa, as duas fontes lado a lado: "o link: ChatGPT (página inicial); ela disse: indicação" |
+| O CRM (o "Ler CRM" e a consulta livre, pelo Projeto) | na pessoa, as duas fontes lado a lado: "o link: ChatGPT (página inicial); ela disse: indicação"; na consulta livre, a visão `consulta.como_chegou` (o contato, a marca, a chave, o "como" e as horas; só da marca ligada; DEC-475) |
 | O resumo do dia (seção 3.10) | na linha de cada marca, só os números: "3 pessoas contaram como chegaram (Google 2, indicação 1)" (sem dois-pontos, como o resto do resumo; DEC-455) |
 | O resumo da semana | uma linha por marca: a contagem por fonte dita, quantas batem com o link e quantas não batem, e a fatia de "outra" (acima de 10%, ela sugere rever a lista); o "sem perguntar" não entra na conta |
 | O aviso do lead novo | nada muda: ele sai na chegada, antes da pergunta; nenhum aviso novo por resposta |
@@ -1619,7 +1619,11 @@ comparar uma com a outra:
 | A AVX | nada sai: os contatos da AVX são só da Maria (DEC-331) |
 
 - **A Política:** a pergunta coleta um dado novo da pessoa. Antes de ligar, entra uma linha na Política da RXSync (a
-  linha de quem conversa com a assistente) e na da AVX (DEC-453), cada uma por PR no site dela.
+  linha de quem conversa com a assistente) e na da AVX (DEC-453), cada uma por PR no site dela. Já entraram: a da
+  RXSync na v41 (rxsync-sistema DEC-418) e a da AVX (DEC-475).
+- **A pergunta que não saiu** (DEC-475): quando a resposta que levava a pergunta foi retida, descartada ou ficou sem a
+  IA, e nada dela saiu antes da mensagem seguinte da pessoa, a pergunta não vale como feita; essa mensagem não vira
+  "sem resposta", e ela pode perguntar de novo no momento certo. A retida por "envio incerto" conta como saída.
 - **Desligado, nada aparece** (DEC-455): o CRM e os resumos só mostram como chegou com o `<marca>.como_chegou` ligado.
 - **O "sem perguntar" é só daqui para frente** (DEC-455): a prospecção e a indicação gravam a fonte quando o contato
   nasce ou muda de origem com o touch point ligado; os contatos que já existem quando ele liga não ganham a fonte de
