@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (451)
+## Decisões (453)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-482 | A resposta com um campo por preencher não sai, em toda conversa | sql/237; trava 80; workflow 21 |
+| DEC-481 | A resposta automática da empresa é vista logo depois da IA e não conta como resposta | sql/237; trava 129; workflow 21 |
 | DEC-480 | O aviso da correção diz quando do outro lado pode ser um robô | sql/236; trava 103, 129; workflow 21 |
 | DEC-479 | O material que acompanhava a resposta retida pelo compromisso sai junto quando o Jean a solta | sql/235; trava 57 |
 | DEC-478 | A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo) | trava 143 |
@@ -63,7 +65,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-427 | Encerrar a missão fecha as escaladas dela | sql/197; trava 130 |
 | DEC-426 | A escalada sem resposta do Jean volta a ele num lembrete por dia | sql/197; trava 130; workflow 93, 30 |
 | DEC-425 | Nos avisos ao Jean, a data e o título abreviado com ponto | sql/196; workflow 30, 22 |
-| DEC-424 | A resposta automática de ausência e de saudação não recebe resposta como pessoa | sql/196; trava 129; workflow 21 |
+| DEC-424 | A resposta automática de ausência e de saudação não recebe resposta como pessoa (mudou em parte: DEC-481) | sql/196; trava 129; workflow 21 |
 | DEC-423 | A cota de abordagens repartida entre as frentes | sql/196; trava 126 |
 | DEC-422 | O alarme do teto de verba não se perde | sql/196; trava 128; workflow 06 |
 | DEC-421 | A resposta do Jean à pergunta e à resposta retida sai com as palavras dele | sql/195; trava 127 |

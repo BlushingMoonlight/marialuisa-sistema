@@ -173,7 +173,8 @@ caso('o 21: a IA escreve as três respostas, e o servidor escolhe pela agenda, s
 caso('o 21: a conferência só no pedido de horário, nunca no retorno, e a reserva só com a resposta gravada', () => {
   const c = no21('Conferir o horário').parameters;
   const params = (modo, hp) => new Function('$', '$json', 'return ' + c.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(
-    nome => mk(nome === 'Receber o pedido' ? { modo } : { contato_id: '7' }), { r: { horario_pedido: hp } });
+    // O pedido de horário vem do item da IA pelo nome do nó (DEC-481: o "É resposta automática?" fica no meio).
+    nome => mk(nome === 'Receber o pedido' ? { modo } : nome === 'A IA respondeu?' ? { r: { horario_pedido: hp } } : { contato_id: '7' }), {});
   assert.deepEqual(params('responder', '2026-12-10T10:00'), ['7', '2026-12-10T10:00']);
   assert.deepEqual(params('retorno', '2026-12-10T10:00'), ['7', '']);
   assert.match(c.query, /CASE WHEN \$2 <> '' THEN ml\.conferir_horario/);

@@ -17,7 +17,11 @@ caso('o mesmo bloco nos cinco nós (o 21, o 17 e a reescrita do 24)', () => {
 });
 caso('o 21: a resposta da IA passa pelo acabamento antes de gravar', () => {
   // Antes, a conferência do horário pedido escolhe uma das respostas da IA (DEC-197).
-  assert.deepEqual(w21.connections['A IA respondeu?'].main[0], [{ node: 'Conferir o horário', type: 'main', index: 0 }]);
+  // Antes, a resposta automática da empresa sai do caminho (DEC-481): só a que não é automática segue ao horário.
+  assert.deepEqual(w21.connections['A IA respondeu?'].main[0], [{ node: 'É resposta automática?', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['É resposta automática?'].main[0], [{ node: 'Calar a automática?', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Calar a automática?'].main[0], [{ node: 'Anotar que rodou bem', type: 'main', index: 0 }]);
+  assert.deepEqual(w21.connections['Calar a automática?'].main[1], [{ node: 'Conferir o horário', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Escolher a resposta do horário'].main[0], [{ node: 'Acabar o tom', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Acabar o tom'].main[0], [{ node: 'Tirar a pergunta repetida', type: 'main', index: 0 }]);
   assert.deepEqual(w21.connections['Tirar a pergunta repetida'].main[0], [{ node: 'Conferir a conversa', type: 'main', index: 0 }]);

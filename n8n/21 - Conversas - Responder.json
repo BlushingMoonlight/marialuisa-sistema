@@ -1083,7 +1083,7 @@
         "operation": "executeQuery",
         "query": "-- O horário que a pessoa pediu cabe na agenda do Jean, na disponibilidade dele e nas reservas (DEC-197)? Só lê; sem\n-- horário pedido (ou fora da prospecção), nada.\nSELECT CASE WHEN $2 <> '' THEN ml.conferir_horario(NULLIF($1, '')::bigint, $2) END AS hor;",
         "options": {
-          "queryReplacement": "={{ [ String($('Montar o pedido').first().json.contato_id || ''), ['retorno', 'retomada'].includes($('Receber o pedido').first().json.modo) ? '' : String(($json.r || {}).horario_pedido || '') ] }}"
+          "queryReplacement": "={{ [ String($('Montar o pedido').first().json.contato_id || ''), ['retorno', 'retomada'].includes($('Receber o pedido').first().json.modo) ? '' : String((($('A IA respondeu?').first().json || {}).r || {}).horario_pedido || '') ] }}"
         }
       },
       "credentials": {
@@ -1636,7 +1636,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A conferência de saída (trava 80, DEC-258): com o conhecimento da marca ligado, o valor em reais só da tabela, o\n-- link só do arquivo, nenhum marcador sobrando e nenhuma outra marca do Jean; o nome com que chama a pessoa e a data e\n-- a hora só do dado, com o horário pedido conferido de novo na agenda (DEC-290). Desligado, ok.\nSELECT ml.conferir_conhecimento_na_saida(NULLIF($1, '')::bigint, $2, $3) AS s;",
+        "query": "-- A conferência de saída (trava 80): em toda conversa, nenhum campo por preencher ([e-mail], [número], [nome] ou chaves\n-- duplas, DEC-482); com o conhecimento da marca ligado, também o valor em reais só da tabela, o link só do arquivo e\n-- nenhuma outra marca do Jean; o nome com que chama a pessoa e a data e a hora só do dado, com o horário pedido\n-- conferido de novo na agenda (DEC-258, DEC-290).\nSELECT ml.conferir_resposta_na_saida(NULLIF($1, '')::bigint, $2, $3) AS s;",
         "options": {
           "queryReplacement": "={{ [ String((($('Ler o contexto').first().json || {}).c || {}).contato_id || ''), String(($json.r && $json.r.resposta) || ''), String(($json.r && $json.r.horario_pedido) || '') ] }}"
         }
@@ -1894,7 +1894,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(21::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler o contexto\",\"Tem o que fazer?\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"A IA respondeu?\",\"Gravar a resposta\",\"Avisar o Jean?\",\"Avisar o Jean\",\"Guardar para depois\",\"Avisar o recado?\",\"Avisar o recado\",\"Esperar o silêncio?\",\"Esperar o silêncio\",\"Quem responde\",\"Esta responde?\",\"Usar a mensagem certa\",\"Avisar a ficha?\",\"Avisar a ficha\",\"Acabar o tom\",\"Tem foto?\",\"Guardar a foto\",\"Ler as fotos\",\"Quanto esperar\",\"Tirar a pergunta repetida\",\"Conferir a conversa\",\"É retorno?\",\"Gravar o retorno\",\"Embaralhar o número indicado\",\"Avisar a indicação?\",\"Avisar a indicação\",\"Conferir o horário\",\"Escolher a resposta do horário\",\"Avisar a reserva?\",\"Avisar a reserva\",\"Preparar a revisão\",\"Revisar a resposta (24)\",\"Usar a revisada\",\"Avisar a retenção?\",\"Avisar a retenção\",\"Voltar à resposta\",\"Tirar a pergunta repetida de novo\",\"Conferir a conversa de novo\",\"Fechar a revisão\",\"Ler a supervisão\",\"Seguir com a Maria?\",\"Supervisionar (72)\",\"Seguir depois da Supervisora?\",\"Conferir a saída\",\"Segurar a saída\",\"Registrar a retida\",\"Avisar a correção?\",\"Avisar a correção\",\"Avisar a mesma pessoa?\",\"Avisar a mesma pessoa\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler o contexto\",\"Tem o que fazer?\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"A IA respondeu?\",\"Gravar a resposta\",\"Avisar o Jean?\",\"Avisar o Jean\",\"Guardar para depois\",\"Avisar o recado?\",\"Avisar o recado\",\"Esperar o silêncio?\",\"Esperar o silêncio\",\"Quem responde\",\"Esta responde?\",\"Usar a mensagem certa\",\"Avisar a ficha?\",\"Avisar a ficha\",\"Acabar o tom\",\"Tem foto?\",\"Guardar a foto\",\"Ler as fotos\",\"Quanto esperar\",\"Tirar a pergunta repetida\",\"Conferir a conversa\",\"É retorno?\",\"Gravar o retorno\",\"Embaralhar o número indicado\",\"Avisar a indicação?\",\"Avisar a indicação\",\"Conferir o horário\",\"Escolher a resposta do horário\",\"Avisar a reserva?\",\"Avisar a reserva\",\"Preparar a revisão\",\"Revisar a resposta (24)\",\"Usar a revisada\",\"Avisar a retenção?\",\"Avisar a retenção\",\"Voltar à resposta\",\"Tirar a pergunta repetida de novo\",\"Conferir a conversa de novo\",\"Fechar a revisão\",\"Ler a supervisão\",\"Seguir com a Maria?\",\"Supervisionar (72)\",\"Seguir depois da Supervisora?\",\"Conferir a saída\",\"Segurar a saída\",\"Registrar a retida\",\"Avisar a correção?\",\"Avisar a correção\",\"Avisar a mesma pessoa?\",\"Avisar a mesma pessoa\",\"É resposta automática?\",\"Calar a automática?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
       "credentials": {
@@ -1915,6 +1915,63 @@
       ],
       "parameters": {
         "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar a correção\", \"Avisar a ficha\", \"Avisar a indicação\", \"Avisar a reserva\", \"Avisar o Jean\", \"Avisar o recado\", \"Guardar a foto\", \"Guardar para depois\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      }
+    },
+    {
+      "id": "6f1d2c3a-4b5e-4f60-9a71-81c2d3e4f5a6",
+      "name": "É resposta automática?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1210,
+        480
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A resposta automática da empresa não é resposta (DEC-481, trava 129): logo depois da IA e antes da Revisora, a mensagem\n-- do contato que esta execução responde é a ausência, a saudação, o horário ou o catálogo pronto (o texto, a hora e\n-- nenhum sinal de pessoa da IA, DEC-424)? Então nada mais roda: nem a Revisora, nem a retida, nem a escalada, nem o\n-- aviso, nem a gravação; a entrada fica marcada, o robô é marcado e o \"respondeu\" volta. No lembrete, no retorno e na\n-- retomada ($1 vazio), nunca.\nSELECT ml.calar_resposta_automatica(NULLIF($1, '')::bigint, NULLIF($2, '')::bigint, $3 = 'true') AS a;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Montar o pedido').first().json.mensagem_id || ''), String($('Montar o pedido').first().json.contato_id || ''), String(($json.r || {}).perguntou_se_e_ia === true || ($json.r || {}).pediu_para_sair === true || ['interessado', 'lead', 'quer_fechar', 'proposta_recebida'].includes(String(($json.r || {}).estado || ''))) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "7a2e3d4b-5c6f-4071-8b82-92d3e4f5a6b7",
+      "name": "Calar a automática?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8b3f4e5c-6d70-4182-9c93-a3e4f5a6b7c8",
+              "leftValue": "={{ ($json.a || {}).calar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       }
     }
   ],
@@ -2025,7 +2082,7 @@
       "main": [
         [
           {
-            "node": "Conferir o horário",
+            "node": "É resposta automática?",
             "type": "main",
             "index": 0
           }
@@ -2610,6 +2667,35 @@
         [
           {
             "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É resposta automática?": {
+      "main": [
+        [
+          {
+            "node": "Calar a automática?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calar a automática?": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Conferir o horário",
             "type": "main",
             "index": 0
           }
