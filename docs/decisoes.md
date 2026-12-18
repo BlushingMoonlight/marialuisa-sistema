@@ -45,11 +45,22 @@ seção 3.24 do [`fluxo/negocios.md`](fluxo/negocios.md). Nada liga nem desliga.
 - **A frase de espera:** a `ml.esperas_das_retidas` nunca manda a espera curta para a escalada retida de uma mensagem
   automática (marcada ou com o texto pronto) nem ao contato marcado como robô; a escalada fica decidida, sem mensagem.
   Vale também para as escaladas abertas antes deste conserto.
-- **Os padrões novos (`ml.resposta_automatica`):** o catálogo, o horário com dois-pontos, o "agradecemos o seu
-  contato", o "recebemos sua mensagem", o "em breve você será atendido", o "olá, bem-vindo à ..." sem o "seja" e o fecho
-  pronto da saudação de empresa, no plural ("como podemos ajudar?", "em que podemos ajudar?"), que sai antes da
-  conferência do "?". O resto ainda precisa ser frase pronta, e as frases de pessoa (as do revisor do #251, "Vi o
-  catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a sexta, por quê?") continuam pessoa.
+- **Os padrões novos (`ml.resposta_automatica`), em dois grupos:** o horário com dois-pontos é forte, como os da
+  DEC-424, e conta em qualquer ponto do texto. Os fracos, que uma pessoa também escreve (o catálogo, o "agradecemos o
+  seu contato", o "recebemos sua mensagem", o "em breve você será atendido", o "olá, bem-vindo à ..." sem o "seja"), só
+  contam quando o texto não tem mais nada de pessoa: tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo
+  retornamos") e o link, não sobra nenhuma letra nem número. Com um padrão forte, o texto já conta por ele. O fecho
+  pronto da saudação de empresa, no plural ("como podemos ajudar?", "em que podemos ajudar?"), sai antes da conferência
+  do "?"; o texto só de fracos que fechava com ele é saudação ("Bom dia, recebemos sua mensagem. Como podemos
+  ajudar?", como a saudação com o fecho desta DEC; a hora e o sinal de pessoa da IA continuam valendo). As frases de
+  pessoa continuam pessoa: as do revisor do #251, "Vi o catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a
+  sexta, por quê?", e as do revisor do #303, "Agradecemos o contato, mas não temos interesse", "Recebemos sua mensagem,
+  a doutora vai ver amanhã", "Recebemos sua mensagem sim, pode mandar o valor", "Veja o catálogo que te mandei", "Boa
+  tarde, bem-vinda à clínica, sou a Ana, quem fala" e "Já será atendido pela Ana".
+- **O sinal de pessoa da IA, completo:** o "É resposta automática?" do 21 (e a marca do robô na "Gravar a resposta")
+  trata como pessoa qualquer estado além do "respondeu" (interessado, lead, sem interesse, agora não, precisa do Jean,
+  quer fechar, proposta, e o que vier), o pedido para sair, a pergunta se é IA, o "não é comigo", o horário pedido, o
+  dia para chamar, a indicação e o recado. Com qualquer um deles, nada é calado.
 - **Fica para depois (a #302):** as métricas que contam "respondeu" pela existência de uma entrada (o funil do painel de
   TV, a taxa de resposta) ainda não descontam a entrada marcada como automática; a coluna já está lá para elas.
 - **O que já estava resolvido:** a frase "Pode ser um robô do outro lado." no aviso da correção (DEC-480) e a ordem do

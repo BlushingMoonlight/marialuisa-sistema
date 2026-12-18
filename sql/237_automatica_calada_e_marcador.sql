@@ -10,9 +10,9 @@
 --     (ml.calar_resposta_automatica): sendo automática, nada mais roda (nem a Revisora, nem a retida, nem o aviso, nem a
 --     gravação), a entrada fica marcada (ml.mensagens.automatica), o robô é marcado como na DEC-424 e o "respondeu" que
 --     só ela trouxe volta a "contatado". A espera das retidas nunca sai para a escalada de uma mensagem automática nem a
---     um contato marcado como robô. E os padrões conhecidos que faltavam (o catálogo, o horário de funcionamento com
---     dois-pontos, o "agradecemos o seu contato", o "recebemos sua mensagem", o "em breve você será atendido", o
---     "olá, bem-vindo" sem o "seja", e a saudação que fecha com "como podemos ajudar?").
+--     um contato marcado como robô. E os padrões conhecidos que faltavam: o horário de funcionamento com dois-pontos
+--     (forte) e, só quando o texto não tem mais nada de pessoa, o catálogo, o "agradecemos o seu contato", o "recebemos
+--     sua mensagem", o "em breve você será atendido", o "olá, bem-vindo" sem o "seja" e o fecho "como podemos ajudar?".
 --   - DEC-482: a conferência de saída (trava 80) retém em toda conversa a resposta com um campo por preencher entre
 --     colchetes ("[e-mail]", "[número]", "[nome]") ou entre chaves duplas, com o motivo "marcador" de sempre, e o Jean é
 --     avisado; antes, só com o conhecimento da marca ligado e só as chaves duplas.
@@ -25,9 +25,15 @@ ALTER TABLE ml.mensagens ADD COLUMN IF NOT EXISTS automatica text;
 COMMENT ON COLUMN ml.mensagens.automatica IS 'Na entrada: ausencia ou saudacao quando o 21 viu a resposta automática da empresa (DEC-481, trava 129); vazia nas mensagens de pessoa. Não conta como resposta.';
 
 -- ---------- 2. O texto pronto, com os padrões que faltavam ----------
--- A do sql/196 (DEC-424) com mais frases de empresa. O "?" continua barrando, menos o fecho pronto da saudação de empresa
--- ("como podemos ajudar?", "em que podemos ajudar?", no plural), que sai do texto antes da conferência: o resto ainda
--- precisa ser uma frase pronta, e "isso é mensagem automática?" continua sendo uma pessoa.
+-- A do sql/196 (DEC-424) com mais frases de empresa, em dois grupos:
+--   - os padrões fortes (os do sql/196 e o horário com dois-pontos): contam em qualquer ponto do texto, como antes;
+--   - os padrões fracos ("recebemos sua mensagem", "agradecemos o seu contato", "será atendido", o catálogo, o
+--     "bem-vindo à ..." sem o "seja"), que uma pessoa também escreve: só contam quando o texto não tem mais nada de
+--     pessoa. Tirados os fracos, a saudação ("bom dia", "olá"), o fecho pronto de empresa ("e logo retornamos") e o
+--     link, não pode sobrar nenhuma letra nem número. "Recebemos sua mensagem, a doutora vai ver amanhã" é pessoa.
+-- O "?" continua barrando, menos o fecho pronto da saudação de empresa ("como podemos ajudar?", "em que podemos
+-- ajudar?", no plural), que sai do texto antes da conferência: o resto ainda precisa ser frase pronta, e "isso é
+-- mensagem automática?" continua sendo uma pessoa. O texto só de fracos que fechava com esse fecho é saudação.
 CREATE OR REPLACE FUNCTION ml.resposta_automatica(p_texto text)
 RETURNS text
 LANGUAGE sql IMMUTABLE
@@ -35,8 +41,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE
     WHEN strpos(t, '?') > 0 THEN NULL
-    -- A ausência (as do sql/196 e as novas: o horário com dois-pontos, o "agradecemos o seu contato", o "recebemos sua
-    -- mensagem", o "em breve você será atendido").
+    -- A ausência, os padrões fortes (os do sql/196 e o horário com dois-pontos).
     WHEN t ~ '(esta|essa|isto|isso) e uma (mensagem|resposta) automatica'
       OR t ~ '^(mensagem|resposta) automatica\M'
       OR t ~ 'fora do (nosso )?horario de (atendimento|funcionamento)'
@@ -47,25 +52,32 @@ AS $fn$
       OR t ~ 'em breve (retornaremos|responderemos|entraremos em contato|um de nossos atendentes|uma de nossas atendentes|nossa equipe)'
       OR t ~ 'nosso horario de (atendimento|funcionamento) (e|eh|:)'
       OR t ~ 'horario de (atendimento|funcionamento) ?:'
-      OR t ~ 'agradecemos (o seu|seu|o|a sua|sua) (contato|mensagem)'
-      OR t ~ 'recebemos (a )?sua mensagem'
-      OR t ~ '(em instantes|em breve|logo|ja) (voce )?sera atendid[oa]'
       THEN 'ausencia'
-    -- A saudação: o boas-vindas (com o "seja" ou logo depois do "olá"), o "obrigado por entrar em contato" e o catálogo
-    -- que a empresa deixa pronto.
+    -- A saudação, os padrões fortes do sql/196: o boas-vindas com o "seja" e o "obrigado por entrar em contato".
     WHEN t ~ 'seja(m)? (muito )?bem ?-? ?vind[oa]s? (a|ao|na|no)\M'
-      OR t ~ '^(ola|oi|bom dia|boa tarde|boa noite)[!,. ]+(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no)\M'
       OR t ~ '(obrigad[oa]s?|agradecemos) por entrar em contato (com|conosco)'
-      OR t ~ '(confira|conheca|acesse|veja) (o |o nosso |nosso )catalogo'
       THEN 'saudacao'
+    -- Os padrões fracos: só com o resto vazio.
+    WHEN t ~ fraco AND regexp_replace(
+           regexp_replace(t, fraco || '|\m(ola|oi|bom dia|boa tarde|boa noite|tudo bem|tudo bom)\M'
+                             || '|\m(e )?(logo|ja|em breve) (te )?(retornamos|respondemos)\M'
+                             || '|https?://\S+|www\.\S+|wa\.me/\S+', '', 'g'),
+           '[^[:alnum:]]', '', 'g') = ''
+      THEN CASE WHEN t <> t0 OR t ~ '(catalogo|bem ?-? ?vind)' THEN 'saudacao' ELSE 'ausencia' END
   END
-  FROM (SELECT regexp_replace(
-                 regexp_replace(translate(lower(btrim(COALESCE(p_texto, ''))), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
-                                '\s+', ' ', 'g'),
-                 -- O fecho pronto da saudação de empresa, no plural: sai antes do "?".
-                 '(como|em que) podemos (te |lhe )?(ajudar|ser uteis?)( (voce|hoje))?\s*\?', '', 'g') AS t) x;
+  FROM (SELECT t0,
+               -- O fecho pronto da saudação de empresa, no plural: sai antes do "?".
+               regexp_replace(t0, '(como|em que) podemos (te |lhe )?(ajudar|ser uteis?)( (voce|hoje))?\s*\?', '', 'g') AS t,
+               -- Os padrões fracos; o "bem-vindo à ..." leva o nome do lugar até a pontuação.
+               '(recebemos (a )?sua mensagem'
+               || '|agradecemos (o seu|seu|o|a sua|sua) (contato|mensagem)'
+               || '|(em instantes|em breve|logo|ja) (voce )?sera atendid[oa]'
+               || '|(confira|conheca|acesse|veja) (o |o nosso |nosso )catalogo( completo)?'
+               || '|(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no) [^.!,;:]*)' AS fraco
+        FROM (SELECT regexp_replace(translate(lower(btrim(COALESCE(p_texto, ''))), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
+                                    '\s+', ' ', 'g') AS t0) n) x;
 $fn$;
-COMMENT ON FUNCTION ml.resposta_automatica(text) IS 'O texto pronto da mensagem automática da empresa (DEC-424, DEC-481, trava 129): ausencia, saudacao ou nada; só frases de empresa, ancoradas, e nunca com "?" (menos o fecho "como podemos ajudar?" da saudação). Sozinho não basta: a ml.entrada_automatica confere também a hora.';
+COMMENT ON FUNCTION ml.resposta_automatica(text) IS 'O texto pronto da mensagem automática da empresa (DEC-424, DEC-481, trava 129): ausencia, saudacao ou nada; os padrões fortes em qualquer ponto, os fracos (recebemos sua mensagem, agradecemos o contato, será atendido, catálogo, bem-vindo) só com o resto vazio ou só saudação; nunca com "?" (menos o fecho "como podemos ajudar?"). Sozinho não basta: a ml.entrada_automatica confere também a hora.';
 REVOKE ALL ON FUNCTION ml.resposta_automatica(text) FROM PUBLIC;
 
 -- ---------- 3. Calar a resposta automática logo depois da IA ----------

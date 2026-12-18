@@ -1,7 +1,7 @@
 -- Dados inventados. Teste: o sql/237 (DEC-481 e DEC-482; travas 129 e 80).
 --   1. Os padrões novos da resposta automática (o catálogo, o horário com dois-pontos, o "agradecemos o seu contato", o
 --      "recebemos sua mensagem", o "em breve você será atendido", o "olá, bem-vindo", a saudação que fecha com "como
---      podemos ajudar?") e as frases de pessoa, que continuam pessoa.
+--      podemos ajudar?") e as frases de pessoa, que continuam pessoa: os padrões fracos só contam com o resto vazio.
 --   2. Calar a automática logo depois da IA: a entrada marcada, o robô marcado, o "respondeu" volta a "contatado",
 --      nenhuma escalada; com o sinal de pessoa da IA, na mensagem velha ou sem mensagem (o lembrete), nada.
 --   3. A espera das retidas nunca para a escalada de uma mensagem automática nem ao contato marcado como robô.
@@ -14,15 +14,21 @@ BEGIN
   -- ---------- 1. Os padrões ----------
   ASSERT ml.resposta_automatica('Olá! Seja bem-vindo à Clínica Exemplo. Como podemos ajudar?') = 'saudacao', 'a saudação que fecha com "como podemos ajudar?"';
   ASSERT ml.resposta_automatica('Olá, bem-vinda ao Consultório Exemplo! Em que podemos te ajudar hoje?') = 'saudacao', 'o "olá, bem-vinda" sem o "seja"';
-  ASSERT ml.resposta_automatica('Confira nosso catálogo: (link inventado)') = 'saudacao', 'o catálogo';
+  ASSERT ml.resposta_automatica('Confira nosso catálogo: https://exemplo.com/catalogo') = 'saudacao', 'o catálogo com o link';
   ASSERT ml.resposta_automatica('Horário de atendimento: segunda a sexta, 8h às 18h. Sábado, 8h às 12h.') = 'ausencia', 'o horário com dois-pontos';
   ASSERT ml.resposta_automatica('Agradecemos o seu contato! Em instantes você será atendido.') = 'ausencia', 'o agradecemos e o será atendido';
   ASSERT ml.resposta_automatica('Recebemos sua mensagem e logo retornamos.') = 'ausencia', 'o recebemos sua mensagem';
+  -- A saudação só de padrões fracos que fecha com o fecho pronto (DEC-481): saudação.
+  ASSERT ml.resposta_automatica('Bom dia, recebemos sua mensagem. Como podemos ajudar?') = 'saudacao', 'o recebemos com o fecho';
   -- As pessoas continuam pessoas: a pergunta de verdade, a recepção que responde, a primeira pessoa.
   FOREACH v_txt IN ARRAY ARRAY['Isso é mensagem automática?', 'Como podemos ajudar? Não entendi a proposta',
       'Oi! Atendemos de segunda a sexta, por quê?', 'Obrigado pelo contato! Tenho interesse sim, pode mandar',
       'Agora estou fora do horário, amanhã te respondo', 'Bem-vindo seja quem vier, mas a doutora não está',
-      'Vi o catálogo de vocês, quanto custa?', 'Recebi sua mensagem, pode falar'] LOOP
+      'Vi o catálogo de vocês, quanto custa?', 'Recebi sua mensagem, pode falar',
+      -- Os padrões fracos com mais alguma coisa de pessoa (o revisor do PR #303): nunca automáticos.
+      'Agradecemos o contato, mas não temos interesse', 'Recebemos sua mensagem, a doutora vai ver amanhã',
+      'Recebemos sua mensagem sim, pode mandar o valor', 'Veja o catálogo que te mandei',
+      'Boa tarde, bem-vinda a clínica, sou a Ana, quem fala', 'Já será atendido pela Ana', 'Bom dia.'] LOOP
     ASSERT ml.resposta_automatica(v_txt) IS NULL, 'a frase de pessoa contou como automática: ' || v_txt;
   END LOOP;
 

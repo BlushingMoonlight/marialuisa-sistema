@@ -1673,14 +1673,19 @@ flowchart TD
   `ml.calar_resposta_automatica`). Só na resposta a uma mensagem do contato, e só à mais nova dele; no lembrete, no
   retorno e na retomada, nunca.
 - **As três coisas da DEC-424 continuam juntas:** o texto pronto, a hora (até 5 minutos depois de uma mensagem dela, ou
-  a primeira entrada depois da abertura) e nenhum sinal de pessoa da IA (perguntou se é IA, pediu para sair,
-  interessado, lead, quer fechar, proposta). A pessoa nunca é calada como robô.
-- **Os padrões que faltavam:** o catálogo ("confira nosso catálogo"), o horário com dois-pontos ("Horário de
-  atendimento: ..."), o "agradecemos o seu contato", o "recebemos sua mensagem", o "em breve você será atendido", o
-  "olá, bem-vindo à ..." sem o "seja" e a saudação que fecha com "como podemos ajudar?" ou "em que podemos ajudar?" (o
-  fecho pronto, no plural, sai antes da conferência do "?"; o resto ainda precisa ser frase pronta). "Isso é mensagem
-  automática?", "Vi o catálogo de vocês, quanto custa?" e "Oi! Atendemos de segunda a sexta, por quê?" continuam
-  pessoa.
+  a primeira entrada depois da abertura) e nenhum sinal de pessoa da IA: perguntou se é IA, pediu para sair, qualquer
+  estado além do "respondeu" (interessado, lead, sem interesse, agora não, precisa do Jean, quer fechar, proposta), o
+  "não é comigo", o horário pedido, o dia para chamar, a indicação ou o recado. A pessoa nunca é calada como robô.
+- **Os padrões que faltavam:** o horário com dois-pontos ("Horário de atendimento: ..."), forte como os da DEC-424, conta
+  em qualquer ponto do texto. Os fracos, que uma pessoa também escreve (o catálogo, "confira nosso catálogo"; o
+  "agradecemos o seu contato"; o "recebemos sua mensagem"; o "em breve você será atendido"; o "olá, bem-vindo à ..." sem
+  o "seja"), só contam quando o texto não tem mais nada de pessoa: tirados eles, a saudação ("bom dia", "olá"), o fecho
+  pronto ("e logo retornamos") e o link, não sobra nenhuma letra nem número. O fecho "como podemos ajudar?" ou "em que
+  podemos ajudar?" (no plural) sai antes da conferência do "?", e o texto só de fracos que fechava com ele é saudação
+  ("Bom dia, recebemos sua mensagem. Como podemos ajudar?"). Continuam pessoa: "Isso é mensagem automática?", "Vi o
+  catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a sexta, por quê?", "Recebemos sua mensagem, a doutora
+  vai ver amanhã", "Agradecemos o contato, mas não temos interesse", "Veja o catálogo que te mandei", "Já será atendido
+  pela Ana" e "Boa tarde, bem-vinda à clínica, sou a Ana, quem fala".
 - **O que grava:** a coluna `automatica` da mensagem de entrada (`ausencia` ou `saudacao`); a marca do robô, como na
   DEC-424 (na prospecção, os retornos dela para a pessoa param); o estado do contato volta de "respondeu" a
   "contatado" quando nenhuma entrada dele é de pessoa. Ela espera a próxima mensagem da pessoa, que tira a marca
