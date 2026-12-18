@@ -19,7 +19,10 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **Agora:** com a resposta retida pelo compromisso, o material entra retido com ela, como a parte seguinte (o mesmo
   motivo, "compromisso"). A soltura de sempre (`ml.soltar_mensagem`, o "pode" do Jean) solta a resposta e as partes
   juntas, e o material sai depois da resposta, como antes. Se a conversa andou antes do "pode", os dois viram
-  "substituída" juntos. Enquanto retido, o material não conta como mandado: a próxima resposta pode levá-lo.
+  "substituída" juntos. Enquanto retido, o material não conta como mandado: a próxima resposta pode levá-lo, e então
+  a cópia retida com a resposta anterior (o mesmo material, o mesmo número, retida pelo compromisso) vira
+  "substituída": o "pode" à resposta antiga não solta outra, e nunca há dois materiais iguais na fila (o 05 ao retomar
+  e o 22 ao reescrever respondem de novo sem mensagem nova da pessoa).
 - **Nunca com a fixa do "é IA?":** a resposta trocada pela fixa (tipo "fixa") continua sem material; a função só
   aceita a resposta de tipo "texto", também quando o compromisso vem marcado junto (a fixa vence, DEC-146).
 

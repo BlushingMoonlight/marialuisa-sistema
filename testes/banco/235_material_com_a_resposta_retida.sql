@@ -4,7 +4,7 @@
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; b jsonb; m bigint; k bigint; k2 bigint; resp bigint; mat bigint; x bigint;
+  r jsonb; b jsonb; m bigint; k bigint; k2 bigint; resp bigint; resp2 bigint; mat bigint; x bigint; x2 bigint;
   h1 text := encode(sha256('i235a'::bytea), 'hex'); h2 text := encode(sha256('i235b'::bytea), 'hex');
   pdf text := encode('\x255044462d312e340a'::bytea || convert_to(repeat('x', 200), 'UTF8'), 'base64');
 BEGIN
@@ -38,6 +38,21 @@ BEGIN
     'o material não ficou retido com a resposta';
   -- Retido, não sai nem conta como mandado; e não sai antes do "pode".
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND tipo = 'material' AND estado = 'na_fila') = 0, 'o material saiu sem o pode';
+  -- 1b. Uma resposta nova sem mensagem nova da pessoa (o 05 ao retomar, o 22 ao reescrever), também retida pelo
+  -- compromisso, leva o mesmo material: a cópia retida da anterior vira "substituída", e o "pode" à resposta antiga não
+  -- solta outro material. Nunca dois iguais na fila.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, h1, 'saida', 'Te mando a apresentação já já', 'na_fila') RETURNING id INTO resp2;
+  PERFORM ml.sinais_da_resposta(jsonb_build_object('ok', true, 'na_fila', resp2), k, 'true', 'false');
+  x2 := ml.enfileirar_material(k, mat);
+  ASSERT x2 IS NOT NULL AND (SELECT estado = 'retida' AND parte_de = resp2 FROM ml.mensagens WHERE id = x2), 'o material não foi com a resposta nova';
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'substituida' FROM ml.mensagens WHERE id = x), 'a cópia retida da anterior ficou';
+  r := ml.soltar_mensagem(m, resp);
+  ASSERT r->>'ok' = 'true' AND (r->>'soltas')::int = 1, 'a soltura da antiga levou material: ' || r::text;
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND tipo = 'material' AND material_id = mat AND estado IN ('na_fila', 'retida')) = 1,
+    'dois materiais iguais na fila';
+  -- A antiga sai sem o material; a nova continua retida com ele. Para o caso seguinte, a antiga já saiu.
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = resp;
+  resp := resp2; x := x2;
   -- 2. O Jean solta a resposta: o material sai junto, depois dela.
   r := ml.soltar_mensagem(m, resp);
   ASSERT r->>'ok' = 'true' AND (r->>'soltas')::int = 2, 'a soltura: ' || r::text;

@@ -4,7 +4,9 @@
 --   a resposta, a ml.enfileirar_material só procurava a resposta "na_fila" e não punha nada: o material que a IA marcou
 --   se perdia, e o "pode" do Jean soltava só o texto. Agora, com a resposta retida pelo compromisso, o material entra
 --   retido com ela (a parte seguinte, motivo "compromisso"), e a ml.soltar_mensagem, que solta a cabeça e as partes,
---   solta os dois juntos. Se a conversa andou, os dois viram "substituída" juntos, como antes. A fixa do "é IA?" (tipo
+--   solta os dois juntos. Se a conversa andou, os dois viram "substituída" juntos, como antes. Uma resposta nova que
+--   leva o mesmo material (o 05 ou o 22 respondendo de novo) torna "substituída" a cópia retida da anterior: nunca dois
+--   materiais iguais na fila. A fixa do "é IA?" (tipo
 --   "fixa") continua sem material: a função só aceita a resposta de tipo "texto".
 -- Quem usa: o 21 (o "Gravar a resposta"); a soltura é a de sempre, pelo 17 (ml.soltar_mensagem).
 -- Pode rodar de novo: sim. Só CREATE OR REPLACE. Apaga dado: não.
@@ -40,6 +42,12 @@ BEGIN
   ORDER BY id DESC LIMIT 1;
   IF NOT FOUND THEN RETURN NULL; END IF;
   v_retida := v_ultima.estado = 'retida';
+  -- Uma cópia só: o mesmo material que ficou retido com uma resposta anterior (o 05 ao retomar ou o 22 ao reescrever
+  -- responderam de novo, sem mensagem nova da pessoa) vira "substituída", e o "pode" à resposta antiga não o solta outra
+  -- vez. Vai só com esta resposta.
+  UPDATE ml.mensagens x SET estado = 'descartada', motivo = 'substituida'
+  WHERE x.numero_hmac = k.numero_hmac AND x.material_id = ma.id AND x.tipo = 'material'
+    AND x.estado = 'retida' AND x.motivo = 'compromisso';
   -- Herda a marca da resposta: a resposta a quem voltou depois da missão sai com ela encerrada, e o material também.
   -- Com a resposta retida, o material fica retido com ela e só sai quando o Jean soltar a resposta.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, motivo, parte_de, material_id, depois_da_missao)
