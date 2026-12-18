@@ -4,8 +4,41 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-477**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-478**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-477 — A "Gravar a resposta" do 21 roda os passos na ordem em que estão escritos
+
+18/12/2026. Workflow 21 ("Gravar a resposta"); trava 135; teste `testes/banco/234_ordem_gravar_resposta.sql`. O achado
+do revisor do #296 (DEC-476), na fila da saas-standards#88. Sem SQL novo; nada liga nem desliga.
+
+- **O problema:** a consulta da "Gravar a resposta" chama as funções da resposta em 13 passos no FROM (a saída pela IA,
+  a resposta, a proposta, os sinais, quem decide, a reunião, o material, o desmentido, o retorno pedido, o robô, o "não
+  é comigo", a mesma pessoa e como a pessoa chegou). Só a resposta esperava a saída de forma explícita; o resto só
+  esperava a resposta, e a ordem entre eles ficava com o Postgres. Com 13 passos, o Postgres 16 já usa o GEQO (o
+  `geqo_threshold` é 12), e a ordem muda com os valores da mensagem: com o material, o robô e o retorno pedido juntos,
+  a `ml.como_chegou_gravar` rodava antes da `ml.sinais_da_resposta`, e a pergunta de como a pessoa chegou contava na
+  resposta que depois virava a fixa do "é IA?" (a DEC-476 dependia dessa ordem). Outra versão ou configuração do
+  Postgres mudaria a ordem sem aviso.
+- **A regra:** os passos rodam na ordem em que estão escritos na consulta, que é a que os comentários dela já
+  descreviam: a saída e a retirada da fila, a resposta, a proposta, os sinais (a fixa e a retida), quem decide, a
+  reunião, o material, o desmentido, o retorno pedido, o robô, o "não é comigo", a mesma pessoa e, por último, como a
+  pessoa chegou. O SELECT do alto (o aviso de negócio, o recado, a ficha, o tempo de uma pessoa e o lead quente) roda
+  depois do FROM inteiro, como antes.
+- **Como:** cada passo cita o anterior dentro do próprio CASE (`num_nulls(<passo anterior>) >= 0`, sempre verdade; no
+  robô, `< 0` no ramo que devolve vazio). Um passo LATERAL que cita outro só roda depois dele, em qualquer plano,
+  também no GEQO. A resposta passou a citar a saída no CASE (além do WHERE), e a proposta, a resposta. Nenhuma função
+  mudou, e o resultado de cada passo é o mesmo; o que muda é só que a ordem deixa de depender do plano. Foi a forma de
+  mexer menos: o `SET LOCAL geqo = off` não cabe numa consulta só do n8n e não fixaria a ordem entre passos sem
+  dependência; a CTE MATERIALIZED também só roda na ordem em que é lida.
+- **O teste** roda a consulta de verdade, tirada do JSON do 21, com os valores postos no texto como o n8n faz: confere
+  no plano (EXPLAIN VERBOSE) a ordem escrita, no plano normal e em seis sementes do GEQO, e o resultado nos casos
+  normal (a pergunta conta), teto, resposta vazia e fixa do "é IA?" (não conta), em todos esses planos. Com a consulta
+  de antes, ele falha no plano normal e, no resultado, na fixa do "é IA?" com uma das sementes.
+- **O efeito, além da pergunta:** antes, conforme o plano, o desmentido podia rodar antes do material (o material
+  ficava fora) ou depois (o material ia junto para o lote à espera do "pode" do Jean), e o robô antes ou depois do
+  desmentido. Agora é sempre a ordem escrita: o material vai com a resposta para o lote do desmentido, e o robô roda
+  depois do desmentido (a resposta já no lote não é descartada pelo robô; o Jean decide no "pode").
 
 ## DEC-476 — Como a pessoa chegou: a pergunta só conta com a resposta que a leva na fila, e a visão com o mesmo "ligado" do CRM
 
