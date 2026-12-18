@@ -360,8 +360,8 @@ flowchart TD
 
 ### 6.2 A frase do roteiro quando a Revisora segura duas vezes (DEC-478, trava 143)
 
-**Estado em 18/12/2026: só o fluxo, a aprovar pelo Jean; nada muda no que roda.** Até o ok dele ao fluxo e à Q-191,
-continua valendo a seção 6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora
+**Estado em 18/12/2026: o fluxo e os momentos e as frases do roteiro aprovados pelo Jean às 16h30 (DEC-478); a construir.** Até a
+construção, nada muda no que roda e continua valendo a seção 6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora
 na prospecção, hoje nada sai e a conversa fica parada até ele responder ou até a espera curta das 2 horas.
 
 **A ideia:** depois da segunda reprovação, em vez de deixar a conversa parada, sai **uma frase já aprovada do roteiro da
@@ -397,7 +397,7 @@ flowchart TD
   da conversa (trava 82). Ela sai como está escrita, sem a IA trocar uma palavra; o roteiro nunca muda pelo que o contato
   escreveu (trava 37).
 - **Só quando cabe, e quem decide é o código:** o momento é reconhecido por palavras fixas, de uma lista fechada (a
-  Q-191), nunca pela IA. Na dúvida, não reconhece, e fica como a seção 6.1.
+  aprovada pelo Jean, DEC-478), nunca pela IA. Na dúvida, não reconhece, e fica como a seção 6.1.
 - **Uma vez:** a mesma frase nunca sai duas vezes ao mesmo contato, e sai no máximo uma frase do roteiro por conversa por
   dia por esse caminho.
 - **O resto continua:** a conferência de saída do 22, a janela, o horário do contato, o opt-out, a conversa segurada, o
@@ -465,8 +465,5 @@ fim de cada rodada, a leitura do relatório e o "pode" da versão nova do roteir
 
 ## Questões abertas para o Jean
 
-- **Q-191** (seção 6.2): o roteiro de hoje não tem "a próxima frase": tem as duas aberturas, as objeções num texto só e o
-  "quando chamar o Jean". Quais são os momentos e as frases aprovadas de cada um? A sugestão está em
-  [`questoes-abertas.md`](../questoes-abertas.md).
-
-A frase das 2 horas foi respondida pelo Jean (DEC-470).
+Nenhuma. A frase das 2 horas foi respondida pelo Jean (DEC-470); os momentos e as frases do roteiro da seção 6.2,
+também: a sugestão aprovada em 18/12/2026, às 16h30 (DEC-478).

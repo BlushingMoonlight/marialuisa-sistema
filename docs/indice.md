@@ -9,7 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-478 | A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo) | trava 142 |
+| DEC-478 | A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo) | trava 143 |
 | DEC-477 | A "Gravar a resposta" do 21 roda os passos na ordem em que estão escritos | trava 135 |
 | DEC-476 | Como a pessoa chegou: a pergunta só conta com a resposta que a leva na fila, e a visão com o mesmo "ligado" do CRM | sql/234; trava 135 |
 | DEC-475 | Como a pessoa chegou, construído: a pergunta que não saiu, a visão da consulta livre e os touch points prontos para ligar (mudou em parte: DEC-476) | sql/233; trava 87, 122, 135 |

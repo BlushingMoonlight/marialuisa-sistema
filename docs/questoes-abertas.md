@@ -29,28 +29,6 @@ exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gosta
 quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
 RXSync, e sem dizer "garante" nem prometer resultado).
 
-### Q-191 — Os momentos e as frases do roteiro que saem quando a Revisora segura duas vezes
-
-De: [`docs/fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.2; DEC-478.
-
-O Jean pediu que, depois da segunda reprovação da Revisora na prospecção, saia a próxima frase do roteiro já aprovado,
-se ela couber no momento, e nunca texto novo. Mas o roteiro de hoje (`ml.roteiros`) não tem uma sequência de frases:
-tem a abertura A, a abertura B, as objeções com as respostas num texto só e o "quando chamar o Jean". Escolher um
-trecho das objeções, ou decidir que ele "cabe", seria a IA escrevendo ou julgando, e é isso que a Revisora acabou de
-segurar. Falta o Jean dizer quais momentos e quais frases valem.
-
-**Sugestão:** cada roteiro ganha, numa versão nova aprovada pelo Jean (como toda mudança de roteiro, DEC-105, trava
-37), uma lista curta de **frases por momento**, só para momentos que o código reconhece por palavras fixas, sem a IA:
-
-- **só cumprimentou ou perguntou em que pode ajudar** ("oi", "boa tarde", "pois não", "como posso ajudar", "em que
-  posso ajudar"): a pergunta da abertura, refeita, sem explicar o produto (DEC-230). Foi o caso da frente 3 em 17/12;
-- **"não é comigo"** ("não sou eu que vejo isso", "isso é com o dono"): "Com quem eu falo sobre isso, e qual o melhor
-  horário?" (DEC-230, já no manual);
-- **o robô de atendimento respondeu** (o menu ou o formulário): a frase do manual da DEC-194, da marca da conversa.
-
-Sem a lista num roteiro (os de hoje), nada muda: fica como a seção 6.1. A escalada retida em que a frase saiu fecha
-como respondida pela frase do roteiro, e a espera curta das 2 horas não sai.
-
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -242,6 +220,7 @@ como respondida pela frase do roteiro, e a espera curta das 2 horas não sai.
 - Q-188 → DEC-460 (a Política da AVX: o parágrafo da prospecção antes da primeira mensagem)
 - Q-189 → DEC-460 (o material na conversa: pela biblioteca, nunca na primeira mensagem)
 - Q-190 → DEC-470 (a frase das 2 horas: a espera curta da lista fixa, uma por dia por contato)
+- Q-191 → DEC-478 (os momentos e as frases do roteiro depois da segunda retenção: a lista curta por momento, como a sugestão)
 
 ## Fontes
 

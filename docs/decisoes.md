@@ -9,10 +9,10 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-478 — A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo)
 
-18/12/2026. Travado (o desenho de uma trava nova, a 143). Pedido do Jean, aprovado na fila em 18/12/2026 (o terceiro
-achado: "a Revisora reprova duas vezes na prospecção, e nada sai"). **Só o fluxo**, a construir depois do ok do Jean ao
-fluxo e à Q-191: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.2. Nada muda no que roda: até lá, vale a DEC-470
-(a seção 6.1 e a trava 142).
+18/12/2026. Travado (o desenho de uma trava nova, a trava 143). Pedido do Jean, aprovado na fila em 18/12/2026 (o
+terceiro achado: "a Revisora reprova duas vezes na prospecção, e nada sai"). **O fluxo e a sugestão da Q-191 foram
+aprovados pelo Jean em 18/12/2026, às 16h30; a construir**: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.2.
+Nada muda no que roda até a construção: até lá, vale a DEC-470 (a seção 6.1).
 
 - **O pedido:** depois da segunda reprovação da Revisora numa conversa de prospecção, sai a próxima frase do roteiro já
   aprovado da missão, se ela couber no momento da conversa, e o Jean é avisado. Nunca texto novo nem texto gerado. Sem
@@ -20,7 +20,8 @@ fluxo e à Q-191: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.2. Nad
 - **Por que só o fluxo:** o roteiro de hoje (`ml.roteiros`) não tem uma sequência de frases: tem as duas aberturas, as
   objeções num texto só e o "quando chamar o Jean". Tirar uma frase das objeções, ou decidir que ela cabe, seria a IA
   escrevendo ou julgando, logo depois de a Revisora segurar o que a IA escreveu. Construir assim seria inventar a frase
-  e a regra; o Jean decide quais momentos e quais frases valem (a Q-191, com a sugestão).
+  e a regra; o Jean decide quais momentos e quais frases valem (a Q-191, com a sugestão, que ele aprovou em
+  18/12/2026, às 16h30: cada roteiro ganha, numa versão nova aprovada por ele, a lista curta das frases por momento).
 - **O desenho (a trava 143):** o código reconhece o momento pela última mensagem da pessoa, por palavras fixas de uma
   lista fechada, sem a IA (na dúvida, não reconhece); o roteiro aprovado, na versão do contato e da marca da conversa,
   tem a frase desse momento; ela sai como está escrita, pelo 22, com a conferência de saída, a janela, o horário, o
