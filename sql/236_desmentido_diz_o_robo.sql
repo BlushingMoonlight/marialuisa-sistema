@@ -67,18 +67,21 @@ BEGIN
     'detalhe_robo', v_cab || '. Pode ser um robô do outro lado. O texto é este, ' || v_txt || v_pode);
 END
 $fn$;
-COMMENT ON FUNCTION ml.segurar_desmentido(jsonb, bigint, text) IS 'Workflow 21: a resposta que desdiz o que já foi dito vai inteira para um lote que espera o "pode" do Jean (DEC-322, DEC-345, trava 103); devolve o aviso "correcao", com o texto de sempre e o texto com o robô do outro lado (detalhe_robo), que a ml.correcao_com_robo escolhe (DEC-480).';
+COMMENT ON FUNCTION ml.segurar_desmentido(jsonb, bigint, text) IS 'Workflows 21 e 22: só a resposta que desdiz o que já foi dito (a frase ou o sinal da IA) vai inteira para um lote que espera o "pode" do Jean, com o aviso "correcao" (DEC-322, trava 103); a reescrita e a primeira resposta depois de um recado do Jean seguem sozinhas (DEC-345); devolve o aviso "correcao", com o texto de sempre e o texto com o robô do outro lado (detalhe_robo), que a ml.correcao_com_robo escolhe (DEC-480).';
 REVOKE ALL ON FUNCTION ml.segurar_desmentido(jsonb, bigint, text) FROM PUBLIC;
 
 -- ---------- A escolha do texto, depois da marca do robô ----------
--- p_so_robo: a IA viu que a última mensagem do contato é automática (o sinal so_robo do 21). p_humano: o sinal de pessoa
+-- p_so_robo: a IA viu que a última mensagem do contato é automática (o sinal so_robo do 21), e esta é a resposta a uma
+-- mensagem do contato (no lembrete, com o $1 vazio, o 21 passa false). p_humano: o sinal de pessoa
 -- da IA, o mesmo que vai à ml.marcar_so_robo. O robô conta com as mesmas condições em que a marca descarta a resposta:
 -- a segunda seguida ou a resposta automática de ausência ou de saudação. Sem o aviso, devolve o que recebeu.
 CREATE OR REPLACE FUNCTION ml.correcao_com_robo(p_cor jsonb, p_contato bigint, p_so_robo boolean, p_humano boolean)
 RETURNS jsonb
-LANGUAGE sql STABLE
+LANGUAGE sql VOLATILE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
+  -- VOLATILE, e não STABLE: chamada na mesma consulta em que a ml.marcar_so_robo sobe o robo_seguidas, ela precisa ver a
+  -- escrita da marca (uma função STABLE lê o estado do começo da consulta e não veria a segunda seguida).
   SELECT CASE
     WHEN p_cor IS NULL OR NOT (p_cor ? 'detalhe_robo') THEN p_cor
     WHEN COALESCE(p_so_robo, false)

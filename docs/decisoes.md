@@ -23,6 +23,9 @@ fila da saas-standards#88. Nada liga nem desliga.
   mensagem como a segunda seguida ou como resposta automática (as mesmas condições em que a `ml.marcar_so_robo`
   descarta a resposta fora do lote), com o sinal de pessoa da IA de sempre. O fim do aviso ("me responda pode" ou o
   número do lote) e o lote não mudam. O texto do contato nunca é recortado para isso.
+- **Na mesma consulta:** a `ml.correcao_com_robo` é VOLATILE, para ver o `robo_seguidas` que a marca do robô acabou de
+  subir no FROM (STABLE leria o estado do começo da consulta e nunca diria o robô seguido); o teste roda a consulta
+  inteira do 21. No lembrete (o `$1` vazio, sem mensagem do contato), nunca diz robô.
 
 ## DEC-479 — O material que acompanhava a resposta retida pelo compromisso sai junto quando o Jean a solta
 
