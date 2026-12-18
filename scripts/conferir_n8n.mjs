@@ -178,9 +178,9 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   // 17/12/2026: o sql/228 e o 229 ficaram sem uso (a sessão em paralelo da fila da saas-standards#88 usou só o 226 e
   // o 227).
   228, 229,
-  // 18/12/2026: o sql/238, o 239 e o 242 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram o 237,
-  // o 240, o 241 e o 243); o sql/244 e o 245 são dos PRs abertos #305 e #306.
-  238, 239, 242, 244, 245]);
+  // 18/12/2026: o sql/238, o 239, o 242 e o 246 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram
+  // o 237, o 240, o 241, o 243 e o 245); o sql/244 é do PR aberto #306.
+  238, 239, 242, 244, 246]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

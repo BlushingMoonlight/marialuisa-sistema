@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (458)
+## Decisões (459)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-492 | As métricas de resposta descontam a mensagem automática da empresa | sql/245; trava 129 |
 | DEC-489 | A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo" | sql/243; trava 9; workflow 18 |
 | DEC-488 | O lote da indicação aparece como "indicacao" na "Ler estado" | sql/243 |
 | DEC-487 | A "Ler estado" mostra o resumo de cada escalada que espera o Jean | sql/243; trava 23; workflow 18 |
