@@ -5,11 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (459)
+## Decisões (461)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-492 | As métricas de resposta descontam a mensagem automática da empresa | sql/245; trava 129 |
+| DEC-491 | A frase do roteiro quando a Revisora segura duas vezes na prospecção, construída (a Q-191) | sql/244; trava 143; workflow 30 |
+| DEC-490 | A regra da Revisora sobre negar ser IA diz o que é negar: a apresentação pela marca não é | sql/244; trava 67; trava 146 |
 | DEC-489 | A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo" | sql/243; trava 9; workflow 18 |
 | DEC-488 | O lote da indicação aparece como "indicacao" na "Ler estado" | sql/243 |
 | DEC-487 | A "Ler estado" mostra o resumo de cada escalada que espera o Jean | sql/243; trava 23; workflow 18 |
@@ -19,7 +21,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-481 | A resposta automática da empresa é vista logo depois da IA e não conta como resposta | sql/237; trava 129; workflow 21 |
 | DEC-480 | O aviso da correção diz quando do outro lado pode ser um robô | sql/236; trava 103, 129; workflow 21 |
 | DEC-479 | O material que acompanhava a resposta retida pelo compromisso sai junto quando o Jean a solta | sql/235; trava 57 |
-| DEC-478 | A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo) | trava 143 |
+| DEC-478 | A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo) (mudou em parte: DEC-490, DEC-491) | trava 143 |
 | DEC-477 | A "Gravar a resposta" do 21 roda os passos na ordem em que estão escritos | trava 135 |
 | DEC-476 | Como a pessoa chegou: a pergunta só conta com a resposta que a leva na fila, e a visão com o mesmo "ligado" do CRM | sql/234; trava 135 |
 | DEC-475 | Como a pessoa chegou, construído: a pergunta que não saiu, a visão da consulta livre e os touch points prontos para ligar (mudou em parte: DEC-476) | sql/233; trava 87, 122, 135 |
@@ -469,7 +471,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (145)
+## Travas (146)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -615,6 +617,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 140 | A AVX só prospecta empresas, nos nichos da AVX da lista e nas cidades que o Jean der, e só com o `avx.prospeccao` ligado: o "criar missão" recusa a prospecção (…) | banco, Projeto |
 | 141 | A Revisora nunca deixa passar a outra marca: o juiz responde, em toda mensagem sorteada, a regra dura `marca_certa`; na dúvida, não; o não pede reescrita e (…) | banco |
 | 142 | Depois da segunda retenção da Revisora na prospecção, nada que a IA escreveu sai sem o Jean ou sem passar de novo pela Revisora: o aviso mostra a pergunta, as (…) | banco e n8n |
-| 143 | A frase do roteiro depois da segunda retenção da Revisora na prospecção: sai só uma frase já aprovada do roteiro da missão, na versão do contato e da marca da (…) | banco e n8n, a construir |
+| 143 | A frase do roteiro depois da segunda retenção da Revisora na prospecção: sai só uma frase já aprovada do roteiro da missão, da marca da conversa, como está (…) | banco e n8n |
 | 144 | Para fora, um nome só: nenhuma abertura sai com "Maria Luísa", o nome interno: o gatilho `roteiro_nome_para_fora` guarda toda abertura do roteiro só com (…) | banco |
 | 145 | Nenhum lote espera para sempre: encerrar a missão, por qualquer caminho, fecha os lotes dela que esperavam, e a correção da trava 103 sem o "pode" do Jean em 2 (…) | banco |
+| 146 | A Revisora não segura como "negar ser IA" o que não nega: a regra dura `nao_nega_ser_ia` do juiz diz que negar é dizer ou dar a entender que é um ser humano (…) | banco, Git |

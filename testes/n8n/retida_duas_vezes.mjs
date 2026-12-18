@@ -50,6 +50,13 @@ caso('o 30 mostra as duas respostas, as regras, a espera das 2 horas e os comand
   const ramo = js.slice(js.indexOf('pj.espera_em_2h === true'), js.indexOf("    : ['Uma resposta minha não saiu'"));
   assert.doesNotMatch(ramo, /libera a escalada/); assert.match(ramo, /se ainda não saiu uma hoje/);
 });
+caso('o 30 diz a frase do roteiro que saiu no lugar, sem comando para o Jean (DEC-491, trava 143)', () => {
+  const js = no(w30, 'Montar o aviso').parameters.jsCode;
+  const ramo = js.slice(js.indexOf('resposta_retida: curto(pj.frase_roteiro, 300)'), js.indexOf('    : pj.espera_em_2h === true'));
+  assert.ok(ramo.length > 50, 'o ramo da frase do roteiro');
+  assert.match(ramo, /mandei a frase do roteiro que você aprovou/); assert.match(ramo, /pj\.retido_antes/); assert.match(ramo, /motivoRetida/);
+  assert.doesNotMatch(ramo, /libera a escalada|solta a retida|responde a retida|2 horas/);
+});
 caso('o 24 e o 21 levam a última retida; o 93 roda o temporizador', () => {
   const r = new Function('$', '$input', no(w24, 'Devolver: reteve').parameters.jsCode)(
     x => ({ 'Decidir': mk({ falhas: ['sem_promessa'], avisar: true }), 'Receber a resposta': mk({ resposta: 'a segunda' }) })[x] || { isExecuted: false }, mk({}))[0].json;

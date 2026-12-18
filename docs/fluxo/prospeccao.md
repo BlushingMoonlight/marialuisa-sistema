@@ -362,9 +362,11 @@ flowchart TD
 
 ### 6.2 A frase do roteiro quando a Revisora segura duas vezes (DEC-478, trava 143)
 
-**Estado em 18/12/2026: o fluxo e os momentos e as frases do roteiro aprovados pelo Jean às 16h30 (DEC-478); a construir.** Até a
-construção, nada muda no que roda e continua valendo a seção 6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora
-na prospecção, hoje nada sai e a conversa fica parada até ele responder ou até a espera curta das 2 horas.
+**Estado em 18/12/2026: o fluxo e os momentos e as frases do roteiro aprovados pelo Jean às 16h30 (DEC-478) e construídos**
+(`sql/244` e o aviso do 30; DEC-491). As frases entram no roteiro numa versão nova aprovada pelo Jean (as
+`frases_por_momento`, pelo `trocar_briefing` do comando 12); sem elas num roteiro (os de hoje), nada muda e vale a seção
+6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora na prospecção, nada saía e a
+conversa ficava parada até ele responder ou até a espera curta das 2 horas.
 
 **A ideia:** depois da segunda reprovação, em vez de deixar a conversa parada, sai **uma frase já aprovada do roteiro da
 missão**, se houver uma que caiba no momento da conversa, e o Jean é avisado do que saiu. Nunca sai texto novo nem
@@ -398,6 +400,11 @@ flowchart TD
 - **Só frase aprovada:** a frase vem do roteiro que o Jean aprovou (DEC-105), na versão que o contato recebeu, e da marca
   da conversa (trava 82). Ela sai como está escrita, sem a IA trocar uma palavra; o roteiro nunca muda pelo que o contato
   escreveu (trava 37).
+- **Os momentos e as frases (DEC-491):** `cumprimento` (só "oi", "boa tarde", "pois não", "como posso lhe
+  ajudar", "em que posso ajudar"), `nao_e_comigo` ("não sou eu que vejo isso", "isso é com o dono", sem o número de quem
+  decide) e `robo` (o menu, como "digite 1", ou o formulário, como "nome completo" e "data de nascimento"). Os textos já
+  testados estão no manual de prospecção: a pergunta da abertura do próprio roteiro, "Com quem eu falo sobre isso, e qual
+  o melhor horário?" e a frase do robô da marca (DEC-194, DEC-230). O Jean os aprova na versão do roteiro.
 - **Só quando cabe, e quem decide é o código:** o momento é reconhecido por palavras fixas, de uma lista fechada (a
   aprovada pelo Jean, DEC-478), nunca pela IA. Na dúvida, não reconhece, e fica como a seção 6.1.
 - **Uma vez:** a mesma frase nunca sai duas vezes ao mesmo contato, e sai no máximo uma frase do roteiro por conversa por
