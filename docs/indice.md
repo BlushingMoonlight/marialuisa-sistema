@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (455)
+## Decisões (458)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-489 | A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo" | sql/243; trava 9; workflow 18 |
+| DEC-488 | O lote da indicação aparece como "indicacao" na "Ler estado" | sql/243 |
+| DEC-487 | A "Ler estado" mostra o resumo de cada escalada que espera o Jean | sql/243; trava 23; workflow 18 |
 | DEC-485 | Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis | sql/241; trava 103, 145; workflow 09 |
 | DEC-484 | Para fora, só "Maria": as aberturas perdem o "Luísa" | sql/240; trava 144 |
 | DEC-482 | A resposta com um campo por preencher não sai, em toda conversa | sql/237; trava 80; workflow 21 |
@@ -234,7 +237,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-244 | Como a troca de modelo entrou | sql/073; trava 63; trava 62; trava 23 |
 | DEC-243 | Como a Diretora, o plano e o trabalho do dia entraram (mudou em parte: DEC-304, DEC-305, DEC-418) | trava 60; workflow 76; workflow 78 |
 | DEC-242 | Como a cerca e os freios entraram (mudou em parte: DEC-418) | sql/071; trava 60; trava 61; workflow 74 |
-| DEC-241 | Como a Supervisora e as escaladas entraram | sql/070; trava 1; trava 59; trava 23; trava 69; workflow 72 |
+| DEC-241 | Como a Supervisora e as escaladas entraram (mudou em parte: DEC-487) | sql/070; trava 1; trava 59; trava 23; trava 69; workflow 72 |
 | DEC-240 | Como a Pesquisadora entrou | sql/069; trava 38; workflow 70 |
 | DEC-239 | A transcrição do áudio entra no teto | sql/068; workflow 20 |
 | DEC-238 | O teto de R$ 15 por dia desde já (mudou em parte: DEC-300, DEC-343) | sql/068 |
