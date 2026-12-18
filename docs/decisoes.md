@@ -4,8 +4,28 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-480**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-481**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-480 — O aviso da correção diz quando do outro lado pode ser um robô
+
+18/12/2026. `sql/236`; workflow 21 (o SELECT do alto do "Gravar a resposta"); travas 103 e 129; testes
+`testes/banco/236_desmentido_diz_o_robo.sql` e `testes/n8n/combinado.mjs`. Achado do revisor do #297 (DEC-477), na
+fila da saas-standards#88. Nada liga nem desliga.
+
+- **O problema:** no "Gravar a resposta" do 21, o desmentido roda antes da marca do robô (DEC-477). A resposta a um
+  robô em sequência (DEC-373) ou a uma resposta automática de ausência ou de saudação (DEC-424, trava 129) que desdiz
+  algo vai para o lote do desmentido e espera o "pode" do Jean (a marca do robô não descarta o que está num lote), e o
+  aviso "correção" não dizia que do outro lado era robô: o Jean decidia sem saber.
+- **Agora:** a `ml.segurar_desmentido` devolve também o texto do aviso com a frase que os outros avisos usam para robô,
+  "Pode ser um robô do outro lado.", logo depois de "eu segurei"; a `ml.correcao_com_robo`, no SELECT do alto (que roda
+  depois do FROM inteiro, também da marca do robô), escolhe esse texto quando a IA viu o robô e a marca contou esta
+  mensagem como a segunda seguida ou como resposta automática (as mesmas condições em que a `ml.marcar_so_robo`
+  descarta a resposta fora do lote), com o sinal de pessoa da IA de sempre. O fim do aviso ("me responda pode" ou o
+  número do lote) e o lote não mudam. O texto do contato nunca é recortado para isso.
+- **Na mesma consulta:** a `ml.correcao_com_robo` é VOLATILE, para ver o `robo_seguidas` que a marca do robô acabou de
+  subir no FROM (STABLE leria o estado do começo da consulta e nunca diria o robô seguido); o teste roda a consulta
+  inteira do 21. No lembrete (o `$1` vazio, sem mensagem do contato), nunca diz robô.
 
 ## DEC-479 — O material que acompanhava a resposta retida pelo compromisso sai junto quando o Jean a solta
 

@@ -1259,6 +1259,9 @@ flowchart TD
   menos a neutra (só agradece, confirma ou cumprimenta). É a conferência do código para o que nenhuma frase pega. A
   reescrita da Revisora numa conversa com recado dele também espera.
 - **Toda origem:** o retorno, a retomada e o lembrete passam pela mesma conferência na fila do 22, antes de sair.
+- **O robô do outro lado:** quando a resposta segurada respondia a um robô em sequência ou a uma resposta automática de
+  ausência ou de saudação (trava 129), o aviso `correcao` diz isso com a frase dos outros avisos, "Pode ser um robô do
+  outro lado." (DEC-480); o resto do aviso e o "pode" ficam iguais.
 - **Mensagens do Jean:** 1 ("aprova o lote N" ou "recusa"), aqui ou no Projeto; sem resposta, nada sai.
 
 ### 3.18 Segurar a conversa na hora e reler antes de responder ao lead quente (DEC-323, DEC-324)
