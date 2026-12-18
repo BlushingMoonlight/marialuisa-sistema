@@ -203,7 +203,8 @@ flowchart TD
 - **Travas:** só o número do Jean guarda material (DEC-061); arquivo de outra pessoa nunca entra na biblioteca. O
   material sai só pela fila, com a janela e a conferência de saída, nunca na abertura a frio, e no máximo uma vez por
   pessoa. Vale também na resposta a quem voltou depois do fim da missão (DEC-203); no retorno do CRM, que é
-  iniciativa dela, não. Quando cabe é o manual do negócio que diz, em PR (DEC-006). A IA vê só o número, o nome e o tipo, nunca o
+  iniciativa dela, não. Com a resposta retida pelo compromisso, o material fica retido com ela e sai junto quando
+  o Jean a solta; com a fixa do "é IA?", nunca (DEC-479). Quando cabe é o manual do negócio que diz, em PR (DEC-006). A IA vê só o número, o nome e o tipo, nunca o
   arquivo. Tudo isso é a trava 57.
 - **Como fica no servidor:** a tabela `ml.materiais` (`sql/059`); o 20 passa o arquivo do Jean ao 17, que guarda
   (`ml.guardar_material`) e tira (`ml.pedir_tirar_material`, com o pode); o 21 recebe a lista do que cabe
