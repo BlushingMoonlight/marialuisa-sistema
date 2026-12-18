@@ -4,9 +4,50 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-483**. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-486** (a DEC-481 a 483 são da sessão em paralelo do Pro de 18/12/2026; a 484 e a 485, deste trabalho). A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
 
+## DEC-485 — Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis
+
+18/12/2026. Pedido do Jean (os problemas vistos em produção em 17 e 18/12/2026), com o ok dele para a limpeza.
+`sql/241`; workflow 09 (pela `ml.vencer_reservas`, sem mudar o workflow); travas 103 e 145; teste
+`testes/banco/241_lotes_presos.sql`; seção 3.17 do `docs/fluxo/negocios.md`.
+
+- **O que a "Ler estado" mostrava:** três lotes esperando havia dias. Dois de abertura, de missões com "aprovar antes"
+  encerradas em 04/12: o encerramento descartava as mensagens da fila, mas o lote não era fechado (nem liberado nem
+  recusado) e aparecia em `lotes_esperando` para sempre. E um do tipo "recado" na missão do atendimento da RXSync,
+  desde 14/12: não era um recado do Jean (o recado dele nasce liberado e sai na hora, DEC-097), e sim uma resposta da
+  Maria segurada pela trava 103 (a correção usa um lote do tipo recado e espera o "pode"). A correção não tinha prazo,
+  ao contrário da confirmação de reunião (2 dias úteis, trava 56).
+- **Agora:** encerrar uma missão, por qualquer caminho (o gatilho `missao_encerrada_fecha_lotes` na `ml.missoes`),
+  fecha os lotes dela que esperavam: o lote fica recusado, e a mensagem que não saiu é descartada como
+  `missao_encerrada`. Ficam o agradecimento e a confirmação de reunião que espera o ok (ela sai mesmo depois do fim da
+  missão, DEC-197, e já vence sozinha). A correção sem o "pode" em 2 dias úteis cai sem sair (`correcao_vencida`),
+  pela `ml.vencer_correcoes`, que a `ml.vencer_reservas` do 09 chama de 15 em 15 minutos; sem aviso novo, porque o
+  Jean já recebeu o da correção. A trava 103 continua: nada que desdiz sai sem o "pode".
+- **A limpeza (altera dado em produção, com o ok do Jean de 18/12/2026):** o `sql/241` roda a mesma regra uma vez,
+  nunca por número: fecha os lotes que esperam em missões encerradas e faz vencer as correções com mais de 2 dias
+  úteis. Nada é mandado a ninguém, e nenhuma linha é apagada.
+
+## DEC-484 — Para fora, só "Maria": as aberturas perdem o "Luísa"
+
+18/12/2026. Pedido do Jean (os problemas vistos em produção em 18/12/2026), na linha da DEC-314 e da DEC-347 (um nome
+só para fora). `sql/240`; trava 144; testes `testes/banco/240_nome_para_fora_so_maria.sql` e
+`testes/banco/20_prospeccao.sql`; o `docs/fluxo/prospeccao.md`.
+
+- **O problema:** as aberturas dos roteiros da RXSync do bora trabalhar (a A e a B, na `ml.roteiros`) saíam com "Sou
+  a Maria Luísa" e "Maria Luísa aqui". Os roteiros moram só no banco (o Projeto os grava pela `ml.guardar_roteiro`),
+  não no git; os manuais já diziam "Aqui é a Maria". O acabamento do tom (DEC-143) troca o nome só na resposta da IA, e a
+  abertura sai como foi aprovada.
+- **Agora:** só o nome muda, e o resto do texto testado fica igual. O `sql/240` troca "Maria Luísa" por "Maria" nos
+  roteiros que estão no banco (o roteiro guarda o mesmo número e continua testado, trava 126), nas aberturas da cerca,
+  na escolha da Analista de cada frente e nas primeiras mensagens que ainda não saíram. O gatilho
+  `roteiro_nome_para_fora` faz o mesmo em todo roteiro novo ou mudado; a `ml.guardar_roteiro` compara já com o nome
+  certo (o roteiro que só difere no "Luísa" não vira versão nova); e a `ml.abertura_vale` recusa a abertura com o nome
+  interno (`abertura_nome`). O nome de outra pessoa ("Mariana Luísa") não muda.
+- **O que fica:** "Maria Luísa" continua o nome interno (o Projeto, os avisos ao Jean, o e-mail técnico). A marca no
+  masculino que alguns roteiros ainda têm ("do RXSync") não mudou aqui, porque o pedido foi trocar só o nome (fica nas
+  Pendências do PR).
 ## DEC-482 — A resposta com um campo por preencher não sai, em toda conversa
 
 18/12/2026. Defeito visto em produção em 17 e 18/12/2026, passado pelo orquestrador. **Completa a DEC-258 e a

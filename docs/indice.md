@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (453)
+## Decisões (455)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-485 | Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis | sql/241; trava 103, 145; workflow 09 |
+| DEC-484 | Para fora, só "Maria": as aberturas perdem o "Luísa" | sql/240; trava 144 |
 | DEC-482 | A resposta com um campo por preencher não sai, em toda conversa | sql/237; trava 80; workflow 21 |
 | DEC-481 | A resposta automática da empresa é vista logo depois da IA e não conta como resposta | sql/237; trava 129; workflow 21 |
 | DEC-480 | O aviso da correção diz quando do outro lado pode ser um robô | sql/236; trava 103, 129; workflow 21 |
@@ -463,7 +465,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (143)
+## Travas (145)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -610,3 +612,5 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 141 | A Revisora nunca deixa passar a outra marca: o juiz responde, em toda mensagem sorteada, a regra dura `marca_certa`; na dúvida, não; o não pede reescrita e (…) | banco |
 | 142 | Depois da segunda retenção da Revisora na prospecção, nada que a IA escreveu sai sem o Jean ou sem passar de novo pela Revisora: o aviso mostra a pergunta, as (…) | banco e n8n |
 | 143 | A frase do roteiro depois da segunda retenção da Revisora na prospecção: sai só uma frase já aprovada do roteiro da missão, na versão do contato e da marca da (…) | banco e n8n, a construir |
+| 144 | Para fora, um nome só: nenhuma abertura sai com "Maria Luísa", o nome interno: o gatilho `roteiro_nome_para_fora` guarda toda abertura do roteiro só com (…) | banco |
+| 145 | Nenhum lote espera para sempre: encerrar a missão, por qualquer caminho, fecha os lotes dela que esperavam, e a correção da trava 103 sem o "pode" do Jean em 2 (…) | banco |
