@@ -9,9 +9,14 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-498 — O valor vazio nas consultas do n8n e a mesma pessoa escolhida pelo número
 
-19/12/2026. Pedido do orquestrador (as Pendências do #282 e do #273). **Completa a DEC-466** (o valor vazio no 21) **e
-a DEC-452** (trava 133). Sem SQL novo (o `sql/249` ficou sem uso); nada liga nem desliga; nenhum dado muda.
+19/12/2026. Pedido do orquestrador (as Pendências do #282 e do #273). **Completa a DEC-466** (o valor vazio no 21), **a
+DEC-452** (trava 133) **e a DEC-470** (o ensaio da empresa). Sem SQL novo (o `sql/249` ficou sem uso); nada liga nem desliga; nenhum dado muda.
 
+- **O caso 85 do ensaio da empresa:** falhava na `main` sem nenhuma melhoria aberta. O 85 e a `ml.ver_melhorias`
+  estavam certos; o teste copiava a escalada de menor número achando que era a da Supervisora, mas desde a DEC-470 a
+  resposta que a Revisora reteve duas vezes vira antes a pergunta ao Jean (`perguntar`, com o
+  `geral.avisos_de_negocio` ligado), que a `ml.ver_melhorias` não conta de propósito. O teste copia agora a escalada da
+  Supervisora (`pausar` ou `escalar`).
 - **O valor vazio:** o n8n escreve cada valor no texto da consulta, e um `$N::bigint` (ou `::jsonb`, `::integer`,
   `::boolean`, `::uuid`, `::numeric`) que recebe `''` faz o Postgres recusar a consulta inteira, antes de o CASE
   escolher (o defeito do 21 de 16/12/2026). Os 122 `$N::tipo` diretos de 39 workflows (o 17, o 20, o 24, o 70 e os

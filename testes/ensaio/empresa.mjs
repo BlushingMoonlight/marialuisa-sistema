@@ -490,8 +490,12 @@ await caso('o veto de um plano: as frentes novas dele saem e nada mais sai a ela
 
 await caso('as melhorias viram Issues no GitHub falso às 7h (85), sem texto de conversa', async () => {
   // O sinal que se repete: a Supervisora escalou o mesmo tipo 3 vezes em 7 dias na marca (2 cópias da escalada do caso
-  // da Supervisora, injetadas). As leituras de hora em hora (GET) não contam: só a Issue criada (POST).
-  q("INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, frase, estado, orientacao) SELECT contato_id, mensagem_id, saida, tipo, frase, 'usada', orientacao FROM ml.escaladas WHERE id = (SELECT min(id) FROM ml.escaladas) UNION ALL SELECT contato_id, mensagem_id, saida, tipo, frase, 'usada', orientacao FROM ml.escaladas WHERE id = (SELECT min(id) FROM ml.escaladas)");
+  // da Supervisora, injetadas). As leituras de hora em hora (GET) não contam: só a Issue criada (POST). A escalada
+  // copiada é a da Supervisora (pausar ou escalar): a da resposta retida duas vezes, que vem antes, é a pergunta ao Jean
+  // ("perguntar", DEC-470), e a ml.ver_melhorias não a conta (DEC-498).
+  const SUP = "(SELECT min(id) FROM ml.escaladas WHERE saida IN ('pausar', 'escalar') AND tipo <> 'interessado_quente')";
+  confere(um('SELECT ' + SUP + ' AS id').id, 'a escalada da Supervisora não está no banco');
+  q(`INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, frase, estado, orientacao) SELECT contato_id, mensagem_id, saida, tipo, frase, 'usada', orientacao FROM ml.escaladas WHERE id = ${SUP} UNION ALL SELECT contato_id, mensagem_id, saida, tipo, frase, 'usada', orientacao FROM ml.escaladas WHERE id = ${SUP}`);
   const antes = f.enviados.github.length;
   await ate('2026-12-10T07:30:00');
   const gh = f.enviados.github.slice(antes).filter(x => x.metodo === 'POST' && /\/issues$/.test(x.url));
