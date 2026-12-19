@@ -4,8 +4,29 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-497**. A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-500**. A DEC-497 e a DEC-498 são das sessões em paralelo de 19/12/2026 (com o `sql/248` e o `sql/249`); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-499 — O resumo do painel pelo WhatsApp do Jean, construído e desligado
+
+19/12/2026. Pedido do Jean (a construção do fluxo aprovado pela DEC-495, [`fluxo/painel-whatsapp.md`](fluxo/painel-whatsapp.md),
+seção 11). **Travado:** trava 70 (ampliada) e trava 87. `sql/250`; testes `testes/banco/250_painel_whatsapp.sql` e
+`testes/n8n/painel_whatsapp.mjs`. Nada liga aqui: o `geral.painel_whatsapp` nasce construído e desligado.
+
+- **A leitura:** a `ml.painel_whatsapp(pela_lista)` diz, numa leitura só e sem gravar nada, se o resumo sai e devolve os
+  números da `ml.painel_numeros()`, a mesma porta da TV. A credencial do 17 (o `ml_n8n`) ganha, escrita, só a execução da
+  porta; a credencial do painel continua só no 84 (DEC-298).
+- **O 17:** a lista fixa das frases ("painel", "como tá o painel", "como tá a empresa" e as outras da seção 3 do fluxo),
+  no código, sem IA, passa antes do "pode"; a IA ganha a leitura `resumo_painel`, que só escolhe. O "Escrever o painel"
+  monta a mensagem pelo modelo fixo, na ordem da TV e com as frases do "Agora" da TV palavra por palavra; o "Tirar os
+  sinais" deixa os dois-pontos dela (só o emoji sai). A leitura que falha ou passa de 10 segundos vira "Não consegui ler
+  o painel agora. Tente de novo em alguns minutos." e a falha `painel_sem_leitura` no registro de falhas, só com o tipo.
+- **O que a construção fixou:** a conversa pendente que passa na frente da lista fixa é a ordem que espera o "pode" e a
+  pergunta com opções dos últimos 15 minutos; com ela, ou com o touch point desligado, a frase segue para a IA, como
+  antes. Pela IA, com o touch point desligado, ela diz como ligar. O "parar tudo" não segura o resumo: ele só vai ao Jean.
+- **"touch points":** a lista dos touch points passa a ser "touch points", no WhatsApp e no Projeto (o manual, seção 16
+  do detalhe, `docs/produto/operar.md` e o teste 54 da etapa 6); o "painel" é o resumo (o teste 67).
+- **Como ligar:** "liga geral.painel_whatsapp" e o "pode" (2 mensagens do Jean).
 
 ## DEC-496 — Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única
 
