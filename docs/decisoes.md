@@ -4,8 +4,30 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-497**. A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-499**. A DEC-497 é da sessão em paralelo de 19/12/2026, como o `sql/248`. A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-498 — O valor vazio nas consultas do n8n e a mesma pessoa escolhida pelo número
+
+19/12/2026. Pedido do orquestrador (as Pendências do #282 e do #273). **Completa a DEC-466** (o valor vazio no 21) **e
+a DEC-452** (trava 133). Sem SQL novo (o `sql/249` ficou sem uso); nada liga nem desliga; nenhum dado muda.
+
+- **O valor vazio:** o n8n escreve cada valor no texto da consulta, e um `$N::bigint` (ou `::jsonb`, `::integer`,
+  `::boolean`, `::uuid`, `::numeric`) que recebe `''` faz o Postgres recusar a consulta inteira, antes de o CASE
+  escolher (o defeito do 21 de 16/12/2026). Os 122 `$N::tipo` diretos de 39 workflows (o 17, o 20, o 24, o 70 e os
+  outros) passam pelo `NULLIF($N, '')` antes do tipo: o vazio vira nulo, e a função decide (recusa ou não faz nada)
+  em vez de a execução cair. Ficam de fora o `::text`, que aceita o vazio, o contato (`$2`) do "Gravar a resposta" do
+  21, que nunca vem vazio, e a ferramenta "Proteger" do 18, de consulta fixa na trava 116. Os geradores do 94 e do 96
+  (`scripts/saida_negocio.mjs`, `scripts/lead_negocio.mjs`) escrevem a forma nova. O `testes/n8n/valor_vazio.mjs`
+  recusa o `$N::tipo` direto em qualquer nó Postgres e, com o Postgres de teste, põe `''` em todos os `$N` de cada
+  consulta e pede o plano ao banco: nenhuma cai por "invalid input syntax" (na `main`, caíam umas 80).
+- **A mesma pessoa pelo número:** com as ordens diretas ligadas, a IA do 17 podia pôr as três ordens da mesma pessoa
+  (juntar, recusar, desfazer) numa pergunta com opções, mas o "2" do Jean voltava como "não entendi", porque essas
+  ordens só eram lidas pela frase. Agora a IA pode devolvê-las como comando, e a "Entender a ordem" só aceita quando é
+  a opção que o Jean escolheu pelo número na pergunta em vigor (a trava 117 de sempre) e com os números (a sugestão, a
+  junção, o final) e a pessoa que o próprio Jean escreveu na conversa recente. Aceita, segue o caminho da frase (o
+  "Mesma pessoa?", o número do Jean embaralhado, o banco confere o touch point); senão, ela pede a frase com o número.
+  Pela IA, fora da resposta pelo número, nada junta nem recusa.
 
 ## DEC-496 — Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única
 

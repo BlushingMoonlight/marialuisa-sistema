@@ -91,7 +91,7 @@ export function montar(d) {
   }, {
     id: idDe('Gravar o resultado'), name: 'Gravar o resultado', type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: [1500, 200], executeOnce: true,
     parameters: { operation: 'executeQuery',
-      query: '-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-396).\nSELECT ml.lead_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer) AS estado FROM jsonb_array_elements($1::jsonb) x;',
+      query: '-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-396).\nSELECT ml.lead_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer) AS estado FROM jsonb_array_elements(NULLIF($1, \'\')::jsonb) x;',
       options: { queryReplacement: `={{ [ JSON.stringify($('Separar os leads').all().map((l, n) => ({ id: l.json.id, codigo: Number(($input.all()[n] || { json: {} }).json.statusCode) || 0 }))) ] }}` } },
     credentials: BANCO,
   }, {

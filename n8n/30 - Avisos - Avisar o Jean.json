@@ -302,7 +302,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O nome da missão (DEC-106) e o contexto do aviso de um contato (DEC-375): quem é a pessoa e o que já aconteceu, só\n-- fatos do banco, nunca texto de conversa.\n-- As marcas com a retomada existindo e ligada (DEC-445): só a elas o aviso diz o comando de desligar a retomada.\nSELECT ml.nome_da_missao(CASE WHEN $1 ~ '^[0-9]{1,18}$' THEN $1::bigint END) AS nome, ml.contexto_do_aviso($2, $1, $3) AS contexto,\n  ARRAY(SELECT t.marca FROM ml.touch_points t WHERE t.nome = t.marca || '.retomada' AND t.ligado AND t.construido ORDER BY 1) AS retomadas_ligadas;",
+        "query": "-- O nome da missão (DEC-106) e o contexto do aviso de um contato (DEC-375): quem é a pessoa e o que já aconteceu, só\n-- fatos do banco, nunca texto de conversa.\n-- As marcas com a retomada existindo e ligada (DEC-445): só a elas o aviso diz o comando de desligar a retomada.\nSELECT ml.nome_da_missao(CASE WHEN $1 ~ '^[0-9]{1,18}$' THEN NULLIF($1, '')::bigint END) AS nome, ml.contexto_do_aviso($2, $1, $3) AS contexto,\n  ARRAY(SELECT t.marca FROM ml.touch_points t WHERE t.nome = t.marca || '.retomada' AND t.ligado AND t.construido ORDER BY 1) AS retomadas_ligadas;",
         "options": {
           "queryReplacement": "={{ [ String($json.missao_id || ''), String($json.evento || ''), String($json.detalhe || '') ] }}"
         }

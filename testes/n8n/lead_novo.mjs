@@ -31,7 +31,7 @@ caso('o 93: o ramo dos leads roda depois dos eventos e só passa o lead_novo', (
   assert.ok(!no(w93, 'Avisar o Jean do lead').onError, 'o aviso do lead segue depois de falhar');
   const cf = no(w93, 'Confirmar os leads avisados');
   assert.equal(cf.executeOnce, true);
-  assert.match(cf.parameters.query, /ml\.leads_avisados\(\$1::jsonb\)/);
+  assert.match(cf.parameters.query, /ml\.leads_avisados\(NULLIF\(\$1, ''\)::jsonb\)/);
   const ids = new Function('$', 'return ' + cf.parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, ''))(
     () => ({ all: () => [{ json: { lead_id: '7' } }, { json: { lead_id: '9' } }] }));
   assert.deepEqual(ids, ['["7","9"]']);

@@ -78,7 +78,7 @@ caso('o 60: o Projeto e o 17 viram os mesmos campos, com tamanho máximo', () =>
   assert.equal(rodar(js, () => null, mk({ pedido: 'não é json' }))[0].json.campos, '{}');
 });
 caso('o 60: só anota, pela função do banco; o nome volta marcado', () => {
-  assert.match(no(w60, 'Anotar no CRM').parameters.query, /SELECT ml\.comando_atualizar_crm\(\$1::jsonb\) AS r;/);
+  assert.match(no(w60, 'Anotar no CRM').parameters.query, /SELECT ml\.comando_atualizar_crm\(NULLIF\(\$1, ''\)::jsonb\) AS r;/);
   assert.deepEqual(no(w60, 'Anotar no CRM').credentials, { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } });
   assert.ok(!w60.nodes.some(x => /executeWorkflow$|httpRequest|evolution/i.test(x.type)), 'o 60 chama outro workflow ou manda algo');
   const dev = rodar(no(w60, 'Devolver só o resultado').parameters.jsCode, nome => ({ 'Anotar no CRM': mk({ r: { ok: false, motivo: 'qual_pessoa', acao: 'etapa',

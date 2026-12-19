@@ -273,7 +273,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A tabela de modelos muda só com todos os casos do conjunto certos (trava 63); o motivo diz se a IA não respondeu\n-- ou se a reserva respondeu no lugar do modelo novo.\nSELECT ml.fechar_troca($1::bigint, $2::jsonb, NULLIF($3, '')) AS r;",
+        "query": "-- A tabela de modelos muda só com todos os casos do conjunto certos (trava 63); o motivo diz se a IA não respondeu\n-- ou se a reserva respondeu no lugar do modelo novo.\nSELECT ml.fechar_troca(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb, NULLIF($3, '')) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.troca, $json.resultados, $json.motivo || '' ] }}"
         }
