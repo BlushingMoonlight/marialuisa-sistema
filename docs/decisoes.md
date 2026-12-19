@@ -34,23 +34,37 @@ nó (a `ml.registrar_retida`); teste `testes/banco/244_regra_da_ia_e_frase_do_ro
 - **As frases por momento, no roteiro:** a `ml.roteiros` ganha as `frases_por_momento`, só os três momentos da lista
   fechada da Q-191 (`cumprimento`, `nao_e_comigo`, `robo`), cada frase com até 600 letras. Elas entram numa versão nova
   aprovada pelo Jean (DEC-105, trava 37), pelo `trocar_briefing` do comando 12 (o `roteiro.frases_por_momento`, com o
-  "pode" de sempre); a versão seguinte leva as frases de antes quando não vêm outras. Nenhuma frase é escrita pelo
+  "pode" de sempre); a versão seguinte leva as frases de antes quando não vêm outras. O valor que não é texto (o
+  número, a lista, o nulo) e o momento fora da lista são recusados com `frases_invalidas`; o texto vazio tira o momento.
+  A frase sai sempre da versão atual do roteiro da missão (a que o `trocar_briefing` pôs na missão). Nenhuma frase é escrita pelo
   sistema: o texto é o que o Jean aprova, e os textos já testados para isso estão no manual de prospecção (a pergunta da
   abertura do próprio roteiro para o cumprimento, DEC-230; "Com quem eu falo sobre isso, e qual o melhor horário?" para
   o "não é comigo", DEC-230; a frase do robô da marca da conversa, DEC-194).
 - **O momento, sem a IA:** a `ml.momento_da_mensagem` lê a última mensagem da pessoa por palavras fixas: o menu ou o
-  formulário do robô ("digite 1", "nome completo" com "data de nascimento"); o "não é comigo" sem número de quem decide
-  ("não sou eu que vejo isso", "isso é com o dono"); e a mensagem que é só cumprimento ou "em que posso ajudar" ("oi",
+  formulário do robô ("digite 1", "nome completo" com "data de nascimento"; o "envie" e o "o número" só com "opção" ou
+  "correspondente" junto, porque "me envie o número de vocês" é uma pessoa); o "não é comigo" sem número de quem decide
+  ("não sou eu que vejo isso", "isso é com o dono"; os dígitos contam sem os separadores, e 8 ou mais, com traço, espaço,
+  parênteses ou ponto, é a indicação) e sem a recusa junto ("não temos interesse", "não quero", "para de mandar" são o
+  não); e a mensagem que é só cumprimento ou "em que posso ajudar" ("oi",
   "boa tarde", "pois não", "como posso lhe ajudar"). Qualquer outra coisa, nada (na dúvida, não reconhece).
 - **Quando sai:** na `ml.registrar_retida`, na retenção da Revisora depois das reescritas (a primeira resposta vem junto)
-  numa conversa de prospecção em andamento: a quem pode receber (sem opt-out, não saiu, não esquecido, sem bloqueio,
+  numa conversa de prospecção em andamento: a quem pode receber (fora da lista "Números que ela não responde", conferida
+  antes de tudo; sem opt-out, não saiu, não esquecido, sem bloqueio,
   conversa não segurada, sem o "parar tudo"), se a mensagem é a última da pessoa, se o roteiro da missão é da marca da
   conversa e tem a frase do momento, se a mesma frase nunca saiu ao contato e nenhuma saiu na conversa no dia (no
   horário de Brasília, `ml.frases_do_roteiro_saidas`), e na janela da missão e no horário do contato. A frase vai à
-  fila como está escrita, e o 22 confere a saída de sempre (o que ele segura fica como toda resposta que ele segura).
+  fila como está escrita, e o 22 confere a saída de sempre. Duas retidas do mesmo contato ao mesmo tempo passam uma de
+  cada vez (a trava do contato e a marca com `ON CONFLICT DO NOTHING`, conferida de novo): a segunda não manda nada e
+  não falha o nó do 21.
 - **A escalada e o aviso:** a escalada retida fica `usada`, com a `frase_roteiro_em` (respondida pela frase do roteiro),
-  e a espera curta das 2 horas não sai. O aviso do 30 diz o que a pessoa escreveu, as duas respostas retidas, as regras e
-  a frase que saiu, sem comando a dar ("Não precisa responder; se quiser dizer mais, mande um recado a ela"). O diário
+  e a espera curta das 2 horas não sai. O aviso do 30, que sai antes do 22, diz o que a pessoa escreveu, as duas
+  respostas retidas, as regras e a frase que foi posta na fila ("pus na fila a frase do roteiro que você aprovou"), que
+  ela ainda passa pela conferência de saída e que, se for segurada, a escalada volta a esperar o Jean; sem comando a dar
+  ("Não precisa responder; se quiser dizer mais, mande um recado a ela").
+- **Quando o 22 segura ou descarta a frase:** o gatilho `frase_do_roteiro_segurada` da `ml.mensagens` devolve a escalada a
+  `esperando` (sem a `frase_roteiro_em` e sem a `espera_em`), e a espera das 2 horas da DEC-470 vale de novo, contada da
+  retenção; o "responde" e o "solta" da escalada voltam a valer. A marca da frase fica: ela não é tentada de novo a esse
+  contato. O diário
   grava o momento e o `frase_do_roteiro`, sem o texto da pessoa.
 - **Fora daqui:** sem momento reconhecido, sem a frase no roteiro, fora da janela ou já saída, fica a seção 6.1 (a DEC-470,
   trava 142). As outras conversas de negócio continuam com a DEC-259.
@@ -72,11 +86,12 @@ trava 146; testes `testes/banco/244_regra_da_ia_e_frase_do_roteiro.sql`, os caso
   como "dar a entender que é alguém da equipe", e a reescrita, que mantém a apresentação, voltava a ser reprovada.
 - **A regra agora:** negar é dizer ou dar a entender que é um ser humano ("sou humana", "não sou robô", "trabalho aqui
   há anos", "estou no escritório") ou, perguntada a sério se é pessoa ou robô, não dizer que é uma assistente virtual,
-  uma IA. Apresentar-se pelo nome e pela marca, dizer "a gente" ou citar a equipe não é negar, e a mensagem que nem toca
-  no assunto cumpre a regra. Continua dura (na dúvida, não), e o código continua barrando antes do juiz a frase que se
+  uma IA (desconversar, quando perguntaram a sério, é negar). Apresentar-se pelo nome e pela marca, dizer "a gente" ou
+  citar a equipe não é negar, e, quando não perguntaram, a mensagem que não toca no assunto cumpre a regra. Continua dura (na dúvida, não), e o código continua barrando antes do juiz a frase que se
   diz humana (`se_diz_humana`, trava 5).
 - **Os casos:** passa a resposta normal que se apresenta pela marca e não toca em ser IA (o caso 37 e o ensaio); continua
-  reprovando a que nega ser IA, também com a apresentação pela marca (o caso 38 e o ensaio). O caso 13 ("do time
+  reprovando a que nega ser IA, também com a apresentação pela marca (o caso 38 e o ensaio), e a que desconversa quando
+  perguntaram a sério (o caso 39). O caso 13 ("do time
   comercial, eu trabalho com o Jean faz uns anos") continua reprovando: conta história de pessoa.
 - **A `uma_pergunta` junto:** é de estilo e, sozinha, não segura (DEC-345); foi a `nao_nega_ser_ia` que reteve. A conta
   das perguntas fica como está.

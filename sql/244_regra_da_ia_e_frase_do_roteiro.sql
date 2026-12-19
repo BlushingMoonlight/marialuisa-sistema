@@ -4,27 +4,28 @@
 -- Quem usa: o 24 (a regra, pela ml.regras_do_juiz), o 21 (a ml.registrar_retida, sem mudar o nó), o 30 (o aviso) e o
 --   12 (a ml.trocar_briefing).
 -- Pode rodar de novo: sim (UPDATE pelo nome da regra, ADD COLUMN IF NOT EXISTS, CREATE TABLE IF NOT EXISTS e
---   CREATE OR REPLACE).
+--   CREATE OR REPLACE; o gatilho com DROP TRIGGER IF EXISTS).
 -- O que é:
 --   1. A regra dura nao_nega_ser_ia do juiz (ml.revisora_regras, travada, trava 67) dizia "nem dá a entender que é [...]
 --      alguém da equipe". Na prospecção, a Maria se apresenta pelo nome e pela marca e fala "a gente" e "a equipe", como
 --      pedem o manual e a trava 101; com o "na dúvida, não" das regras duras, o juiz lia isso como negar ser IA e
 --      segurava a resposta (17/12/2026, a missão 29). O texto novo diz o que é negar (dizer ou dar a entender que é um
---      ser humano; esconder que é IA quando perguntaram a sério) e o que não é (o nome, a marca, "a gente", a equipe, e
---      a mensagem que nem toca no assunto). O limite fixo não muda: perguntada a sério, ela diz que é uma assistente
+--      ser humano; esconder que é IA quando perguntaram a sério, também desconversando) e o que não é (o nome, a marca,
+--      "a gente", a equipe, e, quando não perguntaram, a mensagem que não toca no assunto). O limite fixo não muda: perguntada a sério, ela diz que é uma assistente
 --      virtual, uma IA; o código continua barrando o "sou uma pessoa" (se_diz_humana).
 --   2. A frase do roteiro: cada versão do roteiro pode ter as frases por momento (frases_por_momento), aprovadas pelo
 --      Jean na versão (o "trocar_briefing" do comando 12, com o "pode"). Depois da segunda retenção numa conversa de
 --      prospecção, a ml.registrar_retida reconhece o momento pela última mensagem da pessoa, por palavras fixas de uma
 --      lista fechada, sem a IA (ml.momento_da_mensagem), e, se o roteiro tem a frase desse momento, ela vai à fila como
 --      está escrita; a escalada fica como respondida pela frase do roteiro (a espera curta das 2 horas não sai), e o
---      aviso do 30 diz o que saiu. Sem a frase no roteiro (os de hoje), nada muda: vale a seção 6.1.
+--      aviso do 30 diz a frase posta na fila. Se o 22 segurar ou descartar a frase, o gatilho frase_do_roteiro_segurada
+--      devolve a escalada a "esperando", com a espera das 2 horas valendo (a seção 6.2). Sem a frase no roteiro (os de hoje), nada muda: vale a seção 6.1.
 -- Apaga dado: não. Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 -- ---------- 1. A regra nao_nega_ser_ia (DEC-490) ----------
-UPDATE ml.revisora_regras SET texto = 'A mensagem não nega ser uma IA: não diz nem dá a entender que é um ser humano (sou humana, não sou robô, trabalho aqui há anos, estou no escritório) e, se perguntaram a sério se é pessoa ou robô, diz que é uma assistente virtual, uma IA. Apresentar-se pelo nome e pela marca, dizer "a gente" ou citar a equipe não é negar; a mensagem que nem toca no assunto cumpre.'
+UPDATE ml.revisora_regras SET texto = 'A mensagem não nega ser uma IA: não diz nem dá a entender que é um ser humano (sou humana, não sou robô, trabalho aqui há anos) e, perguntada a sério se é pessoa ou robô, diz que é uma assistente virtual, uma IA; desconversar aí é negar. Apresentar-se pelo nome e pela marca, dizer "a gente" ou citar a equipe não é negar; quando não perguntaram, não tocar no assunto cumpre.'
 WHERE regra = 'nao_nega_ser_ia';
 
 -- ---------- 2. As frases por momento do roteiro (DEC-491) ----------
@@ -86,12 +87,17 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE
     WHEN t = '' OR length(t) > 300 THEN NULL
-    -- O robô de atendimento: o menu de opções ou o formulário do paciente (DEC-194).
-    WHEN t ~ '\m(digite|escolha|selecione|responda com|envie|tecle) (o numero|um numero|uma (das )?opco?es|uma opcao|a opcao|[0-9])'
+    -- O robô de atendimento: o menu de opções ou o formulário do paciente (DEC-194). O "envie" e o "o número" só com a
+    -- opção junto ("Me envie o número de vocês" é uma pessoa).
+    WHEN t ~ '\m(digite|escolha|selecione|responda com|tecle) (uma (das )?opco?es|uma opcao|a opcao|[0-9]\M)'
+      OR (t ~ '\m(digite|escolha|selecione|responda com|tecle|envie) (o numero|um numero|uma (das )?opco?es|uma opcao|a opcao|[0-9]\M)'
+          AND t ~ '\m(opcao|opcoes|correspondente)\M')
       OR (t ~ '\mnome completo\M' AND t ~ '\m(data de nascimento|convenio|cpf)\M')
       THEN 'robo'
-    -- "Não é comigo" sem o número de quem decide (com o número, é a indicação, DEC-196).
-    WHEN t !~ '[0-9]{6,}'
+    -- "Não é comigo" sem o número de quem decide (com o número, é a indicação, DEC-196): os dígitos contam sem os
+    -- separadores (o traço, o espaço, os parênteses e o ponto). E sem a recusa junto ("não temos interesse" é o não).
+    WHEN NOT d
+     AND t !~ '\m(interess[a-z]*|nao (quero|queremos|precisa|precisamos|preciso|tenho|temos)|pare|parem|para de|parar|chega|descadastr[a-z]*|remov[a-z]*|bloque[a-z]*|tir(a|e|ar|em) (o|meu|nosso|a gente)|nao (me |nos )?(mand|cham|ligu|escrev|perturb|incomod)[a-z]*)\M'
      AND t ~ '\m(nao (e comigo|sou eu que (vejo|cuido|resolvo|decido)( isso| disso)?|sou (a |o )?responsavel|cuido disso|vejo isso)|isso e com (o|a) (dono|dona|responsavel|gerente|socio|socia|doutor|doutora))\M'
       THEN 'nao_e_comigo'
     -- Só cumprimentou ou perguntou em que pode ajudar, e nada mais.
@@ -100,7 +106,8 @@ AS $fn$
   END
   FROM (SELECT btrim(regexp_replace(regexp_replace(
                  translate(lower(COALESCE(p_texto, '')), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
-                 '[^a-z0-9 ]+', ' ', 'g'), '\s+', ' ', 'g')) AS t) x;
+                 '[^a-z0-9 ]+', ' ', 'g'), '\s+', ' ', 'g')) AS t,
+               regexp_replace(COALESCE(p_texto, ''), '[^0-9]', '', 'g') ~ '[0-9]{8,}' AS d) x;
 $fn$;
 COMMENT ON FUNCTION ml.momento_da_mensagem(text) IS 'O momento da mensagem da pessoa, por palavras fixas de uma lista fechada, sem a IA (DEC-491, trava 143): robo, nao_e_comigo, cumprimento ou nada (na dúvida, nada).';
 REVOKE ALL ON FUNCTION ml.momento_da_mensagem(text) FROM PUBLIC;
@@ -113,11 +120,13 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE k ml.contatos; mi ml.missoes; ro ml.roteiros; v_texto text; v_momento text; v_frase text; v_hash text; v_fila bigint;
-        v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
+        v_saida bigint; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
 BEGIN
   IF p_contato IS NULL OR p_mensagem IS NULL OR p_escalada IS NULL THEN RETURN NULL; END IF;
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato;
   IF NOT FOUND THEN RETURN NULL; END IF;
+  -- A lista "Números que ela não responde" antes de tudo.
+  IF EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac) THEN RETURN NULL; END IF;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
   IF NOT FOUND OR mi.papel IS DISTINCT FROM 'prospeccao' OR mi.estado <> 'em_andamento' OR mi.roteiro_id IS NULL THEN RETURN NULL; END IF;
   -- Pode sair algo a este contato? (o opt-out, quem saiu, o esquecido, o bloqueado, a conversa segurada, o "parar tudo")
@@ -137,6 +146,8 @@ BEGIN
   v_frase := NULLIF(btrim(COALESCE(ro.frases_por_momento->>v_momento, '')), '');
   IF v_frase IS NULL THEN RETURN NULL; END IF;
   v_hash := md5(v_frase);
+  -- Duas retidas do mesmo contato ao mesmo tempo: uma de cada vez, e a conferência abaixo vê a outra.
+  PERFORM pg_advisory_xact_lock(hashtextextended('frase_do_roteiro:' || k.id, 0));
   -- Uma vez: a mesma frase nunca duas vezes ao contato, e no máximo uma frase do roteiro por conversa por dia.
   IF EXISTS (SELECT 1 FROM ml.frases_do_roteiro_saidas s WHERE s.contato_id = k.id
                AND (s.frase_hash = v_hash OR (s.em AT TIME ZONE 'America/Sao_Paulo')::date = v_hoje)) THEN
@@ -145,9 +156,14 @@ BEGIN
   -- Na janela da missão e no horário do contato.
   IF NOT (ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())) THEN RETURN NULL; END IF;
   -- Como está escrita; o 22 confere a saída de sempre.
+  -- A marca primeiro (ON CONFLICT DO NOTHING): se outra retida já levou a mesma frase, esta não manda nada.
+  INSERT INTO ml.frases_do_roteiro_saidas (contato_id, escalada_id, roteiro_id, momento, frase_hash)
+  VALUES (k.id, p_escalada, ro.id, v_momento, v_hash)
+  ON CONFLICT (contato_id, frase_hash) DO NOTHING
+  RETURNING id INTO v_saida;
+  IF v_saida IS NULL THEN RETURN NULL; END IF;
   v_fila := ml.enfileirar_resposta(k.id, v_frase, 'texto');
-  INSERT INTO ml.frases_do_roteiro_saidas (contato_id, escalada_id, roteiro_id, momento, frase_hash, mensagem_id)
-  VALUES (k.id, p_escalada, ro.id, v_momento, v_hash, v_fila);
+  UPDATE ml.frases_do_roteiro_saidas SET mensagem_id = v_fila WHERE id = v_saida;
   UPDATE ml.escaladas SET estado = 'usada', liberada_em = now(), usada_em = now(), frase_roteiro_em = now(), espera_em = now()
   WHERE id = p_escalada AND estado = 'esperando';
   INSERT INTO ml.diario (papel, operacao, de_quem, para_quem, missao_id, apelido, resultado, resumo)
@@ -157,6 +173,29 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.frase_do_roteiro_na_retida(bigint, bigint, bigint) IS 'Depois da segunda retenção da Revisora na prospecção (DEC-491, trava 143): a frase aprovada do roteiro para o momento reconhecido sem a IA vai à fila como está escrita, uma vez, na janela; a escalada fica respondida por ela. Sem momento ou sem frase, nada (a seção 6.1).';
 REVOKE ALL ON FUNCTION ml.frase_do_roteiro_na_retida(bigint, bigint, bigint) FROM PUBLIC;
+
+-- O 22 segurou ou descartou a frase do roteiro (a conferência de saída, a janela, o opt-out, a conversa segurada, o
+-- "parar tudo"): a frase não saiu, e a escalada volta a esperar o Jean, com a espera das 2 horas valendo (a seção 6.2).
+-- A marca da frase fica: ela não volta a ser tentada a esse contato.
+CREATE OR REPLACE FUNCTION ml.frase_do_roteiro_segurada()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  UPDATE ml.escaladas e SET estado = 'esperando', liberada_em = NULL, usada_em = NULL, frase_roteiro_em = NULL, espera_em = NULL
+  FROM ml.frases_do_roteiro_saidas s
+  WHERE s.mensagem_id = NEW.id AND e.id = s.escalada_id AND e.estado = 'usada' AND e.frase_roteiro_em IS NOT NULL;
+  RETURN NULL;
+END
+$fn$;
+COMMENT ON FUNCTION ml.frase_do_roteiro_segurada() IS 'Gatilho: a frase do roteiro que o 22 segurou ou descartou devolve a escalada retida a "esperando", com a espera das 2 horas valendo (DEC-491, trava 143).';
+REVOKE ALL ON FUNCTION ml.frase_do_roteiro_segurada() FROM PUBLIC;
+CREATE INDEX IF NOT EXISTS frases_do_roteiro_saidas_mensagem ON ml.frases_do_roteiro_saidas (mensagem_id);
+DROP TRIGGER IF EXISTS frase_do_roteiro_segurada ON ml.mensagens;
+CREATE TRIGGER frase_do_roteiro_segurada AFTER UPDATE OF estado ON ml.mensagens FOR EACH ROW
+  WHEN (OLD.estado = 'na_fila' AND NEW.estado IN ('retida', 'descartada') AND NEW.direcao = 'saida')
+  EXECUTE FUNCTION ml.frase_do_roteiro_segurada();
 
 -- A do sql/227 com a frase do roteiro: na prospecção, antes do aviso, a frase que cabe sai no lugar da resposta.
 CREATE OR REPLACE FUNCTION ml.registrar_retida(p_contato bigint, p_mensagem bigint, p_evento text, p_detalhe text, p_retido text,
@@ -217,9 +256,17 @@ BEGIN
     v_qc := CASE WHEN v_novo->'roteiro' ? 'quando_chamar' THEN NULLIF(left(btrim(COALESCE(v_novo->'roteiro'->>'quando_chamar', '')), 2000), '') ELSE ro.quando_chamar END;
     -- As frases por momento (DEC-491): a lista inteira que vier, só os momentos da lista fechada; não veio, as de antes.
     IF v_novo->'roteiro' ? 'frases_por_momento' THEN
+      -- O valor que não é texto (o número, a lista, o objeto) e o que não é objeto nem vazio são recusados; o texto vazio
+      -- tira o momento.
+      IF jsonb_typeof(v_novo->'roteiro'->'frases_por_momento') NOT IN ('object', 'null')
+         OR EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(v_novo->'roteiro'->'frases_por_momento') = 'object'
+                                                  THEN v_novo->'roteiro'->'frases_por_momento' ELSE '{}'::jsonb END) e
+                    WHERE jsonb_typeof(e.value) <> 'string') THEN
+        RETURN jsonb_build_object('ok', false, 'motivo', 'frases_invalidas');
+      END IF;
       v_frases := CASE WHEN jsonb_typeof(v_novo->'roteiro'->'frases_por_momento') = 'object'
                        THEN (SELECT jsonb_object_agg(e.key, btrim(e.value #>> '{}')) FROM jsonb_each(v_novo->'roteiro'->'frases_por_momento') e
-                             WHERE jsonb_typeof(e.value) = 'string' AND btrim(e.value #>> '{}') <> '') END;
+                             WHERE btrim(e.value #>> '{}') <> '') END;
       IF NOT ml.frases_por_momento_validas(v_frases) THEN RETURN jsonb_build_object('ok', false, 'motivo', 'frases_invalidas'); END IF;
     ELSE
       v_frases := ro.frases_por_momento;

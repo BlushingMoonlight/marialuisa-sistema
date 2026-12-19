@@ -8,6 +8,7 @@ BEGIN
   -- 1. A regra: diz o que é negar e o que não é; continua dura, e o limite fixo continua no texto.
   SELECT texto INTO t FROM ml.revisora_regras WHERE regra = 'nao_nega_ser_ia' AND tipo = 'dura' AND ativa;
   ASSERT t LIKE '%assistente virtual, uma IA%' AND t LIKE '%pelo nome e pela marca%' AND t LIKE '%não é negar%'
+     AND t LIKE '%quando não perguntaram%' AND t LIKE '%desconversar%' AND t NOT LIKE '%nem toca%'
      AND t NOT LIKE '%alguém da equipe%', 'o texto da regra: ' || COALESCE(t, '(nenhum)');
   ASSERT (SELECT ml.regras_do_juiz()->'duras') ? 'nao_nega_ser_ia', 'a regra continua dura no juiz';
 
@@ -19,6 +20,21 @@ BEGIN
   ASSERT ml.momento_da_mensagem('Não sou eu que vejo isso') = 'nao_e_comigo', 'não é comigo';
   ASSERT ml.momento_da_mensagem('isso é com o dono') = 'nao_e_comigo', 'é com o dono';
   ASSERT ml.momento_da_mensagem('isso é com o dono, fala no 4899' || '9990000') IS NULL, 'com o número é a indicação';
+  -- O número formatado (o traço, o espaço, os parênteses, o ponto) também é a indicação.
+  ASSERT ml.momento_da_mensagem('Isso é com o dono, o número dele é 47 9999' || '9-0000') IS NULL, 'o número com traço';
+  ASSERT ml.momento_da_mensagem('isso é com o dono: (47) 9999' || '9 0000') IS NULL, 'o número com parênteses e espaço';
+  ASSERT ml.momento_da_mensagem('não sou o responsável, liga no 47 9 9999 ' || '0000') IS NULL, 'o número com espaços';
+  ASSERT ml.momento_da_mensagem('não sou eu que cuido disso, fala no 47.9999' || '9.0000') IS NULL, 'o número com pontos';
+  -- A recusa junto não é o "não é comigo".
+  ASSERT ml.momento_da_mensagem('Não sou o responsável, não temos interesse') IS NULL, 'não temos interesse';
+  ASSERT ml.momento_da_mensagem('não sou o responsável e não quero mais mensagem') IS NULL, 'não quero';
+  ASSERT ml.momento_da_mensagem('não é comigo, não precisamos disso') IS NULL, 'não precisamos';
+  ASSERT ml.momento_da_mensagem('não é comigo, para de mandar mensagem') IS NULL, 'para de mandar';
+  ASSERT ml.momento_da_mensagem('não é comigo, me remove da lista') IS NULL, 'remove';
+  -- A pessoa que pede o número não é o robô.
+  ASSERT ml.momento_da_mensagem('Me envie o número de vocês que eu passo pro dono') IS NULL, 'envie o número';
+  ASSERT ml.momento_da_mensagem('Envie o número da opção desejada') = 'robo', 'envie com a opção';
+  ASSERT ml.momento_da_mensagem('Digite o número correspondente ao setor') = 'robo', 'o número correspondente';
   ASSERT ml.momento_da_mensagem('Digite 1 para agendar, 2 para falar com a recepção') = 'robo', 'o menu';
   ASSERT ml.momento_da_mensagem('Informe nome completo, data de nascimento e convênio') = 'robo', 'o formulário';
   ASSERT ml.momento_da_mensagem('vocês fazem projeto junto com o arquiteto?') IS NULL, 'a pergunta comum';
@@ -50,6 +66,10 @@ BEGIN
 
   -- 5. A versão nova pelo trocar_briefing, com as frases (só da lista fechada).
   ASSERT ml.trocar_briefing(m, '{"roteiro": {"frases_por_momento": {"outro": "x"}}}')->>'motivo' = 'frases_invalidas', 'momento fora da lista';
+  ASSERT ml.trocar_briefing(m, '{"roteiro": {"frases_por_momento": {"cumprimento": 12}}}')->>'motivo' = 'frases_invalidas', 'o número não é texto';
+  ASSERT ml.trocar_briefing(m, '{"roteiro": {"frases_por_momento": {"robo": ["x"]}}}')->>'motivo' = 'frases_invalidas', 'a lista não é texto';
+  ASSERT ml.trocar_briefing(m, '{"roteiro": {"frases_por_momento": {"robo": null}}}')->>'motivo' = 'frases_invalidas', 'o nulo não é texto';
+  ASSERT ml.trocar_briefing(m, '{"roteiro": {"frases_por_momento": ["x"]}}')->>'motivo' = 'frases_invalidas', 'a lista no lugar do objeto';
   r := ml.trocar_briefing(m, jsonb_build_object('roteiro', jsonb_build_object('frases_por_momento', jsonb_build_object(
          'cumprimento', 'Como vocês atendem o WhatsApp à noite?',
          'nao_e_comigo', 'Com quem eu falo sobre isso, e qual o melhor horário?'))));
@@ -70,6 +90,16 @@ BEGIN
   ASSERT (SELECT estado = 'usada' AND frase_roteiro_em IS NOT NULL FROM ml.escaladas WHERE id = esc), 'a escalada respondida pela frase';
   UPDATE ml.escaladas SET retida_em = now() - interval '3 hours' WHERE id = esc;
   ASSERT ml.esperas_das_retidas() = 0, 'a espera das 2 horas não sai';
+  -- 6b. O 22 segura a frase (a conferência de saída): a escalada volta a esperar o Jean, e a espera das 2 horas sai.
+  UPDATE ml.mensagens SET estado = 'retida', motivo = 'teste' WHERE contato_id = k AND direcao = 'saida' AND estado = 'na_fila';
+  ASSERT (SELECT estado = 'esperando' AND frase_roteiro_em IS NULL AND usada_em IS NULL AND espera_em IS NULL FROM ml.escaladas WHERE id = esc),
+    'a escalada volta a esperar: ' || (SELECT row_to_json(e)::text FROM ml.escaladas e WHERE id = esc);
+  ASSERT ml.esperas_das_retidas() = 1, 'a espera das 2 horas sai';
+  ASSERT (SELECT espera_em IS NOT NULL FROM ml.escaladas WHERE id = esc), 'a espera marcada';
+  -- A marca da frase fica: ela não volta a ser tentada a esse contato.
+  ASSERT EXISTS (SELECT 1 FROM ml.frases_do_roteiro_saidas WHERE escalada_id = esc), 'a marca fica';
+  UPDATE ml.escaladas SET estado = 'fechada' WHERE id = esc;
+  DELETE FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida';
 
   -- 7. No máximo uma por conversa por dia (outro momento, no mesmo dia: nada).
   EXECUTE entra INTO msg USING k, repeat('a', 64), 'Não sou eu que vejo isso';
@@ -107,6 +137,27 @@ BEGIN
   EXECUTE entra USING k2, repeat('b', 64), 'alô?';
   ASSERT ml.frase_do_roteiro_na_retida(k2, msg, 0) IS NULL, 'a mensagem não é a última';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'saida'), 'nada na fila do segundo';
+
+  -- 9. A lista "Números que ela não responde", antes de tudo.
+  EXECUTE entra INTO msg USING k2, repeat('b', 64), 'Oi';
+  INSERT INTO ml.nao_responder (numero_hmac, final_numero, rotulo) VALUES (repeat('b', 64), '0442', 'teste');
+  ASSERT ml.frase_do_roteiro_na_retida(k2, msg, 0) IS NULL, 'a lista "não responde"';
+  DELETE FROM ml.nao_responder WHERE numero_hmac = repeat('b', 64);
+
+  -- 10. A mesma frase já marcada por outra retida (a corrida): ON CONFLICT DO NOTHING, nada na fila, sem erro.
+  INSERT INTO ml.frases_do_roteiro_saidas (contato_id, roteiro_id, momento, frase_hash, em)
+  VALUES (k2, rot, 'cumprimento', md5('Como vocês atendem o WhatsApp à noite?'), now() - interval '2 days');
+  ASSERT ml.frase_do_roteiro_na_retida(k2, msg, 0) IS NULL, 'a frase já marcada';
+  DELETE FROM ml.frases_do_roteiro_saidas WHERE contato_id = k2;
+
+  -- 11. O 22 descarta a frase: a escalada também volta a esperar.
+  r := ml.registrar_retida(k2, msg, 'revisora_reteve', '', 'Oi! Somos a RXSync. Posso explicar?', 'uma_pergunta', 'Oi, tudo bem? Posso explicar?');
+  d := (r->>'detalhe')::jsonb; esc := (d->>'escalada')::bigint;
+  ASSERT d->>'momento' = 'cumprimento', 'a frase ao segundo: ' || r::text;
+  UPDATE ml.mensagens SET estado = 'descartada', motivo = 'teste' WHERE contato_id = k2 AND direcao = 'saida' AND estado = 'na_fila';
+  ASSERT (SELECT estado = 'esperando' FROM ml.escaladas WHERE id = esc), 'descartada: a escalada volta a esperar';
+  -- A frase que saiu não mexe na escalada.
+  UPDATE ml.escaladas SET estado = 'fechada' WHERE id = esc;
 END
 $t$;
 ROLLBACK;
