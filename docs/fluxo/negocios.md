@@ -1727,7 +1727,7 @@ Pendências do #251, do #303 e do #264, corrigidas no `sql/251` e no 21. Complet
 ```mermaid
 flowchart TD
   A[mensagem do contato] --> B[o 21: o silêncio, a supervisão, as fotos]
-  B --> C{"Pular a IA?<br/>o texto pronto, a hora e nenhum sinal de pessoa no texto"}
+  B --> C{"Pular a IA?<br/>o texto inteiro é o texto pronto, sem sobra,<br/>a hora e nenhum sinal de pessoa no texto"}
   C -- sim --> D["o mesmo da 3.24: marca a entrada, marca o robô,<br/>o 'respondeu' só dela volta a 'contatado'"]
   D --> E[fim: a IA não é chamada]
   C -- "não ou na dúvida" --> F[o pedido à IA, como antes]
@@ -1745,11 +1745,13 @@ flowchart TD
 - **A IA não é chamada para a resposta automática:** o 21 confere antes do pedido à IA (o "Pular a IA?", a
   `ml.calar_antes_da_ia`), com o mesmo teste da 3.24; no lugar do sinal de pessoa da IA, que ainda não existe, o sinal
   de pessoa do próprio texto (a primeira pessoa, o interesse, o pedido para sair ou parar, o "número errado", o
-  "engano", o pedido para ligar ou chamar, a pergunta se é robô, o "sim" e o passado). Na dúvida, a IA é chamada, e o
+  "engano", o pedido para ligar ou chamar, a pergunta se é robô, o "sim" e o passado) e, mais forte, o texto inteiro
+  pronto (`ml.so_texto_pronto`): tirando os padrões, as saudações, o horário, a pontuação e os links, não pode sobrar
+  nada; qualquer sobra ("Não estamos atendendo representantes") chama a IA. Na dúvida, a IA é chamada, e o
   "É resposta automática?" de depois da IA confere de novo com o sinal dela. O que acontece depois de calada é o mesmo
   de antes. No lembrete, no retorno e na retomada, nunca.
-- **A espera das retidas** decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto pronto, a hora e nenhum
-  sinal de pessoa no texto), e não mais só pelo texto: o texto pronto de uma pessoa, fora da hora, ganha a espera.
+- **A espera das retidas** decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto pronto inteiro, a hora e
+  nenhum sinal de pessoa no texto), e não mais só pelo texto: o texto pronto de uma pessoa, fora da hora, ganha a espera.
 - **O aviso "respondeu" do 93** (`ml.respostas_para_avisar`): a entrada marcada como automática nunca conta; a de texto
   pronto ainda sem a marca espera 3 minutos (o tempo de o 21 conferir); e a automática não esconde a pessoa que escreve
   logo depois dela.

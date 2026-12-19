@@ -41,4 +41,24 @@ caso('a consulta usa o NULLIF e a mensagem só no modo de responder', () => {
   for (const modo of ['lembrar', 'retorno', 'retomada']) assert.deepEqual(args({ modo, mensagem_id: 41 }), ['', '7']);
 });
 
+caso('só o texto pronto inteiro é calado antes da IA: qualquer sobra vai à IA (trava 129)', () => {
+  const sql = fs.readFileSync('sql/251_automatica_sem_ia.sql', 'utf8');
+  const fn = sql.slice(sql.indexOf('CREATE OR REPLACE FUNCTION ml.calar_antes_da_ia'));
+  // O sinal de pessoa que vai à ml.calar_resposta_automatica inclui a sobra (NOT ml.so_texto_pronto), e na dúvida é pessoa.
+  assert.match(fn.slice(0, fn.indexOf('$fn$;')), /ml\.texto_de_pessoa\(e\.texto\) OR NOT ml\.so_texto_pronto\(e\.texto\)[\s\S]*, true\)\)/);
+  assert.match(sql, /AND NOT ml\.texto_de_pessoa\(e\.texto\) AND ml\.so_texto_pronto\(e\.texto\)/);
+  // Os casos da revisão do #317 estão no teste do banco, do lado dos que vão à IA (nada calado, nada marcado).
+  const teste = fs.readFileSync('testes/banco/251_automatica_sem_ia.sql', 'utf8');
+  const aIA = teste.slice(teste.indexOf('A primeira entrada depois da abertura'), teste.indexOf("calou a pessoa antes da IA"));
+  for (const t of ['Não estamos atendendo representantes', 'Não estamos atendendo representantes, obrigado',
+    'Fora do horário de atendimento, retornaremos em breve. Já temos sistema',
+    'Estamos fora do horário de atendimento, mas já usamos outro sistema obrigado',
+    'Agora estamos fora do horário de atendimento, fala com a recepção amanhã',
+    'Fora do horário de atendimento. Fale com a doutora no 47 ' + '99999-0000', // inventado, em duas partes
+    'Nosso horário de atendimento é de seg a sex. Pode vir']) assert.ok(aIA.includes(`'${t}'`), 'falta no teste do banco: ' + t);
+  // E o que deve ser calado continua no teste (a mensagem só de ausência e só a saudação do robô).
+  assert.ok(teste.includes("ASSERT (r->>'calar')::boolean AND r->>'tipo' = 'ausencia'"));
+  assert.ok(teste.includes("ASSERT (r->>'calar')::boolean AND r->>'tipo' = 'saudacao'"));
+});
+
 console.log(`${n} casos passaram.`);

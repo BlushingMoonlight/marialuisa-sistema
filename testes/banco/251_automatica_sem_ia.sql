@@ -7,6 +7,9 @@
 --      a pessoa que escreve depois da automática é avisada.
 --   5. A fila do 22 retém o campo por preencher de qualquer origem, com o aviso da mensagem retida; a que o Jean soltou sai.
 --   6. O lead sem mensagem fica sem frase (nada de "especialidade X").
+--   7. Só o texto pronto inteiro é calado antes da IA (ml.so_texto_pronto): qualquer sobra ("Não estamos atendendo
+--      representantes", "Fora do horário de atendimento. Já temos sistema") vai à IA, também na primeira entrada depois
+--      da abertura, sem limite de tempo; a mensagem só de ausência, só de saudação ou só o horário continua calada.
 BEGIN;
 DO $t$
 DECLARE r jsonb; m bigint; k bigint; k2 bigint; k3 bigint; e1 bigint; esc bigint; s1 bigint; v_txt text; n integer;
@@ -127,6 +130,60 @@ BEGIN
     jsonb_build_object('evento_id', 'ev-251-2', 'ocorrido_em', now()::text, 'pessoa', jsonb_build_object('nome', 'Bia Teste', 'telefone', '5500000251005'),
                        'dados', jsonb_build_object('mensagem', 'Quero ver a demonstração', 'especialidade', 'pediatria')), 'f' || repeat('2', 63), false), 'o lead com mensagem';
   ASSERT (SELECT frase = 'Quero ver a demonstração' FROM ml.leads_novos WHERE marca = 'rxsync' ORDER BY id DESC LIMIT 1), 'a mensagem não ficou como frase';
+  -- ---------- 7. Só o texto pronto inteiro é calado antes da IA ----------
+  FOREACH v_txt IN ARRAY ARRAY['Não estamos atendendo representantes',
+      'Não estamos atendendo representantes, obrigado',
+      'Fora do horário de atendimento, retornaremos em breve. Já temos sistema',
+      'Estamos fora do horário de atendimento, mas já usamos outro sistema obrigado',
+      'Agora estamos fora do horário de atendimento, fala com a recepção amanhã',
+      'Fora do horário de atendimento. Fale com a doutora no 47 99999-0000',
+      'Nosso horário de atendimento é de seg a sex. Pode vir',
+      'Não estamos atendendo no momento, procure outra clínica',
+      'Fora do expediente. Já temos fornecedor',
+      'Estamos ausentes. Não temos interesse',
+      'Horário de atendimento: segunda a sexta, 8h às 18h. Manda o material por e-mail',
+      'Esta é uma mensagem automática. A clínica fechou',
+      'Recebemos sua mensagem. Pode mandar o orçamento',
+      'Olá! Seja bem-vindo à Clínica Exemplo. Já temos automação'] LOOP
+    ASSERT NOT ml.so_texto_pronto(v_txt), 'a sobra contou como texto pronto: ' || v_txt;
+  END LOOP;
+  FOREACH v_txt IN ARRAY ARRAY['Estamos fora do horário de atendimento. Em breve retornaremos.',
+      'Desculpe, estamos fora do horário de atendimento.',
+      'Olá! No momento não estamos disponíveis. Retornaremos o seu contato assim que possível.',
+      'Obrigado pela mensagem! Nosso horário de atendimento é de segunda a sexta, das 8h às 18h.',
+      'Horário de atendimento: segunda a sexta, 8h às 18h. Sábado, 8h às 12h.',
+      'Esta é uma mensagem automática.',
+      'Olá! Seja bem-vindo à Clínica Exemplo. Como podemos ajudar?',
+      'Olá, bem-vinda ao Consultório Exemplo! Em que podemos te ajudar hoje?',
+      'Confira nosso catálogo: https://exemplo.com/catalogo',
+      'Agradecemos o seu contato! Em instantes você será atendido.',
+      'Recebemos sua mensagem e logo retornamos.',
+      'Obrigado por entrar em contato conosco!'] LOOP
+    ASSERT ml.so_texto_pronto(v_txt), 'o texto pronto inteiro não contou: ' || v_txt;
+  END LOOP;
+  -- A primeira entrada depois da abertura (sem limite de tempo): a sobra vai à IA, nada marcado; só a ausência é calada.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
+  VALUES (m, 'empresa', 'Clínica Sete', '5500000' || '251007', 'a' || repeat('7', 63), 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO k;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em, criada_em)
+  VALUES (k, 'a' || repeat('7', 63), 'saida', 'Abertura inventada.', 'enviada', now() - interval '3 days', now() - interval '3 days');
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k, 'a' || repeat('7', 63), 'entrada', 'x', 'recebida', now()) RETURNING id INTO e1;
+  FOREACH v_txt IN ARRAY ARRAY['Não estamos atendendo representantes', 'Não estamos atendendo representantes, obrigado',
+      'Fora do horário de atendimento, retornaremos em breve. Já temos sistema',
+      'Estamos fora do horário de atendimento, mas já usamos outro sistema obrigado',
+      'Agora estamos fora do horário de atendimento, fala com a recepção amanhã',
+      'Fora do horário de atendimento. Fale com a doutora no 47 99999-0000',
+      'Nosso horário de atendimento é de seg a sex. Pode vir'] LOOP
+    UPDATE ml.mensagens SET texto = v_txt WHERE id = e1;
+    ASSERT NOT (ml.calar_antes_da_ia(e1, k)->>'calar')::boolean, 'calou a pessoa antes da IA: ' || v_txt;
+    ASSERT (SELECT automatica IS NULL FROM ml.mensagens WHERE id = e1) AND (SELECT so_robo_em IS NULL FROM ml.contatos WHERE id = k),
+      'marcou a pessoa como robô: ' || v_txt;
+    ASSERT ml.mensagem_automatica(e1) IS NULL, 'a espera das retidas viu a pessoa como automática: ' || v_txt;
+  END LOOP;
+  UPDATE ml.mensagens SET texto = 'Olá! No momento não estamos disponíveis. Retornaremos o seu contato assim que possível.' WHERE id = e1;
+  ASSERT ml.mensagem_automatica(e1) = 'ausencia', 'a ausência só não contou na espera';
+  r := ml.calar_antes_da_ia(e1, k);
+  ASSERT (r->>'calar')::boolean AND r->>'tipo' = 'ausencia', 'a mensagem só de ausência não foi calada: ' || r::text;
 END
 $t$;
 ROLLBACK;

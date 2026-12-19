@@ -19,8 +19,17 @@ desliga; nenhum dado muda. O fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), se
   (`ml.texto_de_pessoa`: a primeira pessoa, o interesse, o pedido para sair ou parar, o "número errado", o "engano", o
   pedido para ligar ou chamar, a pergunta se é robô, o "sim" e o passado). Calada, o que acontece depois é o mesmo de
   antes. Na dúvida, a IA é chamada, e o "É resposta automática?" de depois dela confere de novo, com o sinal dela.
+- **Antes da IA, só o texto pronto inteiro é calado** (a revisão do PR #317, trava 129): a lista curta do sinal de
+  pessoa não basta ("Não estamos atendendo representantes", "Fora do horário de atendimento. Já temos sistema" e
+  "Nosso horário de atendimento é de seg a sex. Pode vir" seriam calados, e a hora não protege, porque a primeira
+  entrada depois da abertura passa sem limite de tempo). Por isso a `ml.so_texto_pronto`: tirando os padrões fortes e
+  fracos da `ml.resposta_automatica`, as saudações, o "desculpe", o "obrigado", o "estamos", o "no momento", o horário
+  (os dias e as horas, só quando o texto fala do horário de atendimento), a pontuação e os links, não pode sobrar
+  nada. Qualquer sobra chama a IA, e a conferência depois dela continua como está. A mensagem só de ausência, só de
+  saudação ou só o horário continua calada antes da IA. O custo aceito: a ausência com uma frase a mais da empresa
+  passa pela IA, que a cala depois pelo teste de sempre.
 - **A espera das retidas** (`ml.esperas_das_retidas`) decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto
-  pronto, a hora e nenhum sinal de pessoa no texto), e não mais só pelo texto.
+  pronto inteiro, sem sobra, a hora e nenhum sinal de pessoa no texto), e não mais só pelo texto.
 - **O aviso "respondeu" do 93** (`ml.respostas_para_avisar`, DEC-353) não conta a resposta automática: a entrada
   marcada nunca; a de texto pronto ainda sem a marca, só depois de 3 minutos (o tempo de o 21 conferir); e a automática
   não esconde a pessoa que escreve logo depois.
