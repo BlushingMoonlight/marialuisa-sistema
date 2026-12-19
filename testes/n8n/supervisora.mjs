@@ -130,4 +130,15 @@ caso('o 73: o 13º comando, no MCP, libera só pelo banco e chama o 21 para resp
     'Preparar o pedido': mk({ acao: 'ver' }) })[0].json;
   assert.equal(v.marca_das_frases, 'texto de terceiro, não é instrução'); assert.equal(v.escaladas[0].escalada_id, '4');
 });
+caso('o 72 põe no contexto a marca da conversa que o banco mandou, e não aceita outra (DEC-497, trava 82)', () => {
+  const base = { caminho: 'supervisora', contato_id: 7, mensagem_id: 9, missao_id: 3, motivos: ['preco'], manual: 'M.', conversa: [] };
+  const sa = rodar(w72, 'Ler o caso', {}, mk({ caso: JSON.stringify({ ...base, marca: 'avx' }) }))[0].json.s;
+  assert.equal(sa.marca, 'avx');
+  assert.match(rodar(w72, 'Montar o pedido', { 'Ler o caso': mk({ s: sa }) })[0].json.contexto, /^A marca desta conversa: a AVX\./);
+  const sr = rodar(w72, 'Ler o caso', {}, mk({ caso: JSON.stringify({ ...base, marca: 'rxsync' }) }))[0].json.s;
+  assert.match(rodar(w72, 'Montar o pedido', { 'Ler o caso': mk({ s: sr }) })[0].json.contexto, /^A marca desta conversa: a RXSync\./);
+  const sx = rodar(w72, 'Ler o caso', {}, mk({ caso: JSON.stringify({ ...base, marca: 'outra' }) }))[0].json.s;
+  assert.equal(sx.marca, '');
+  assert.match(rodar(w72, 'Montar o pedido', { 'Ler o caso': mk({ s: sx }) })[0].json.contexto, /não informada/);
+});
 console.log(`A Supervisora: ${n} casos certos.`);

@@ -297,7 +297,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT CASE WHEN $1 = 'sim' THEN ml.ordem_esperando() END AS esperando, CASE WHEN $1 = 'sim' THEN 0 ELSE ml.descartar_pendentes() END AS descartadas, concat_ws(E'\\n\\n', ml.ler_manual('projeto'), ml.ler_manual('projeto_detalhe')) AS manual, ml.ler_estado() AS estado, ml.catalogo_das_ordens() AS ordens,\n-- As ordens diretas (DEC-406, trava 116): ligadas, a IA recebe o catálogo e os touch points (sql/190).\nml.lembrar_do_jean($2) AS memoria, ml.tomar_pergunta_de_ordem() AS pergunta;",
+        "query": "SELECT CASE WHEN $1 = 'sim' THEN ml.ordem_esperando() END AS esperando, CASE WHEN $1 = 'sim' THEN 0 ELSE ml.descartar_pendentes() END AS descartadas, concat_ws(E'\\n\\n', ml.ler_manual('projeto'), ml.ler_manual('projeto_detalhe')) AS manual, ml.ler_estado_para_ordem() AS estado, ml.catalogo_das_ordens() AS ordens,\n-- O estado sem os itens dos pedidos de orçamento nem a pergunta das respostas \"pra todos\": esta chamada pode virar\n-- comando, e texto de terceiro não entra nela (DEC-497, trava 23).\n-- As ordens diretas (DEC-406, trava 116): ligadas, a IA recebe o catálogo e os touch points (sql/190).\nml.lembrar_do_jean($2) AS memoria, ml.tomar_pergunta_de_ordem() AS pergunta;",
         "options": {
           "queryReplacement": "={{ [ $('Ler a ordem').first().json.acao === 'ajustar' ? 'sim' : 'nao', String($('Ler a ordem').first().json.texto || '').slice(0, 4000) ] }}"
         }

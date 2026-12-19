@@ -4,8 +4,35 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-497**. A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-498**. A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-497 — O "esquecer" leva todos os textos da escalada, o guardado tem prazo e as marcas não se misturam na Supervisora, na Revisora e na Pesquisadora
+
+19/12/2026. Pedido do orquestrador (os achados do revisor do #301, do #284 e do #292). **Completa a DEC-142 e a DEC-259**
+(o esquecer e a guarda dos textos), **a DEC-470** (as duas retidas), **a DEC-489** (a leitura do estado), **a DEC-463**
+(a `marca_certa`, trava 141) e **a DEC-331 e a DEC-474** (a junção pelo e-mail). `sql/248`; teste
+`testes/banco/248_esquecer_tudo_e_marca_certa.sql`. Nada liga nem desliga.
+
+- **O esquecer leva tudo da escalada:** o contato esquecido ou apagado perdia a frase da pessoa e a última retida, mas
+  ficavam a frase da Supervisora (`escaladas.frase`, escrita a partir da conversa) e a primeira retida
+  (`texto_retido_antes`). O gatilho `ml.esquecer_textos_da_escalada` leva as quatro; o acerto único limpa as escaladas de
+  quem já foi esquecido ou apagado.
+- **O guardado tem prazo:** a `ml.limpar_diario` (o 02, todo dia) tira também a frase da Supervisora e a primeira retida
+  em 6 meses, e os pedidos de orçamento da AVX em 30 dias (antes, só saíam quando o 93 rodava).
+- **O 17 sem texto de terceiro:** a "Ler as instruções" do 17, a chamada que pode virar comando, lê a
+  `ml.ler_estado_para_ordem`: os pedidos de orçamento só com o número, a marca, a data e quantos itens, e as respostas
+  "pra todos" sem a pergunta do contato (trava 23). O 18 continua com a `ml.ler_estado` inteira, com a marca de texto de
+  terceiro.
+- **A Supervisora recebe a marca:** o caso da `ml.supervisao` leva a marca da conversa (`ml.marca_do_contato`), e o 72 a
+  põe no contexto do pedido; vale a marca do sistema, e não o que a Maria escreveu (trava 82).
+- **A marca certa também pelo código:** a `ml.revisar_codigo` reprova sempre, como dura `marca_certa`, a mensagem que
+  escreve a outra marca (a RXSync numa conversa da AVX, a AVX numa da RXSync; `ml.cita_a_outra_marca`); o juiz sorteado
+  continua com o resto da regra (a cidade, o prazo fora do Sul, a parceria). O 24 diz à reescrita o que corrigir.
+- **O negócio da frente no 70:** o contexto do pedido da Pesquisadora diz de qual negócio é a frente.
+- **A junção pelo e-mail, conferida:** o e-mail que o Jean grava num contato da RXSync (DEC-474) não junta a pessoa num
+  contato da AVX: a importação do site da AVX, a mesma pessoa com outro número e a procura da mesma pessoa só olham os
+  contatos da marca. A `ml.marca_do_email` só resume o e-mail para a lista dos esquecidos. Sem mudança; o teste segura.
 
 ## DEC-496 — Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única
 
