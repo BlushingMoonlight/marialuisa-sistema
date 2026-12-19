@@ -1,9 +1,9 @@
 -- 248_esquecer_tudo_e_marca_certa.sql — O "esquecer" leva todos os textos da escalada, o que é guardado tem prazo, o 17
--- lê o estado sem texto de terceiro, a Supervisora recebe a marca e a marca_certa também pelo código (DEC-497; travas
+-- lê o estado sem os itens dos pedidos de orçamento nem a pergunta das respostas "pra todos", a Supervisora recebe a marca e a marca_certa também pelo código (DEC-497; travas
 -- 23, 82 e 141).
 -- O que é: (1) o gatilho ml.esquecer_textos_da_escalada leva também a frase da Supervisora e a primeira retida, com o
 --   acerto único de quem já foi esquecido ou apagado; (2) a ml.limpar_diario tira esses textos em 6 meses e os pedidos de
---   orçamento em 30 dias, todo dia; (3) a ml.ler_estado_para_ordem, o estado do 17 sem texto de terceiro (trava 23); (4) a
+--   orçamento em 30 dias, todo dia; (3) a ml.ler_estado_para_ordem, o estado do 17 sem os itens dos pedidos de orçamento nem a pergunta das respostas "pra todos" (trava 23); (4) a
 --   ml.supervisao leva a marca da conversa ao 72; (5) a ml.cita_a_outra_marca na ml.revisar_codigo (a marca_certa pelo código).
 -- Quem usa: o 02 (a limpeza), o 17 ("Ler as instruções"), o 21 e o 72 (a supervisão) e o 24 (a Revisora).
 -- Pode rodar de novo: sim (CREATE OR REPLACE; o acerto só limpa o que ainda tem texto). Apaga dado: sim, só texto de
@@ -75,7 +75,7 @@ $fn$;
 COMMENT ON FUNCTION ml.limpar_diario() IS 'Workflow 02, todo dia: o diário e os totais por dia guardam 6 meses; os totais por mês ficam (DEC-217); a frase da pessoa, a frase da Supervisora, as duas respostas retidas e a pergunta "pra todos" saem em 6 meses, e a resposta recusada em 90 dias (DEC-259, DEC-497); o registro da consulta livre, o das ordens diretas e os pedidos de orçamento saem em 30 dias (travas 119 e 121; DEC-497).';
 REVOKE ALL ON FUNCTION ml.limpar_diario() FROM PUBLIC;
 
--- ---------- 3. O estado para o 17, sem texto de terceiro ----------
+-- ---------- 3. O estado para o 17, sem os itens dos orçamentos nem a pergunta das respostas "pra todos" ----------
 -- A chamada do 17 pode virar comando (trava 23): os pedidos de orçamento vão só com o número, a marca, a data e quantos
 -- itens; as respostas "pra todos", sem a pergunta (que é do contato). O resto é a ml.ler_estado.
 CREATE OR REPLACE FUNCTION ml.ler_estado_para_ordem()

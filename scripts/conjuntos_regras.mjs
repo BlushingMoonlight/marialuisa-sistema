@@ -21,7 +21,7 @@ export function doWorkflow(papel) {
     return { regras: r.regras, esquema: JSON.parse(r.esquema), formato: 'conversa' };
   }
   if (papel === 'pesquisadora') {
-    const r = rodar(wf('70'), 'Montar os pedidos', {}, { leads: [{ lead_id: 1, nome: 'n', nicho: 'clinicas', cidade: 'c', links: [], dados: [] }],
+    const r = rodar(wf('70'), 'Montar os pedidos', { 'Preparar a frente': { negocio: 'rxsync' } }, { leads: [{ lead_id: 1, nome: 'n', nicho: 'clinicas', cidade: 'c', links: [], dados: [] }],
       m: { modelo: 'm', empresa: 'openai' }, manual: 'M', verba: { ok: true } });
     return { regras: r.pedidos[0].regras, esquema: JSON.parse(r.pedidos[0].esquema), formato: 'empresa' };
   }
