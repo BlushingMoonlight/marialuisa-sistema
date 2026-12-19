@@ -41,7 +41,7 @@ COMMENT ON FUNCTION ml.domingo_de_pascoa(integer) IS 'O domingo de Páscoa do an
 REVOKE ALL ON FUNCTION ml.domingo_de_pascoa(integer) FROM PUBLIC;
 
 -- O dia é feriado nacional? Os fixos da lei e a Sexta-feira da Paixão (2 dias antes da Páscoa). Carnaval e Corpus
--- Christi são ponto facultativo, não feriado nacional, e ficam de fora (Q-NNN em docs/questoes-abertas.md).
+-- Christi são ponto facultativo, não feriado nacional, e ficam de fora (Q-193 em docs/questoes-abertas.md).
 CREATE OR REPLACE FUNCTION ml.feriado_nacional(p_dia date)
 RETURNS boolean
 LANGUAGE sql IMMUTABLE
