@@ -7,6 +7,8 @@
 -- piorar o contrapeso, e a pausa acaba; o sinal velho sai. O "hoje" da conferência é fixo, passado ao banco. Dados
 -- inventados.
 BEGIN;
+-- O teste não depende de hoje ser feriado nacional (DEC-501): o feriado fica no teste 252.
+CREATE OR REPLACE FUNCTION ml.feriado_nacional(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT false $$;
 DO $t$
 DECLARE
   r jsonb; f bigint; m bigint; a bigint; a2 bigint; k bigint; i int; n jsonb; v text;
