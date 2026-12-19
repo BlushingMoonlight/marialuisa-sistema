@@ -604,7 +604,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Esta execução responde? Se sim, a resposta dela que ainda não saiu dá lugar à nova, escrita com a conversa inteira\n-- (DEC-122, DEC-173).\nSELECT s.q, CASE WHEN (s.q->>'responder')::boolean THEN ml.tirar_respostas_na_fila((SELECT contato_id FROM ml.mensagens WHERE id = $1::bigint)) END AS tiradas\nFROM (SELECT ml.quem_responde($1::bigint) AS q) s;",
+        "query": "-- Esta execução responde? Se sim, a resposta dela que ainda não saiu dá lugar à nova, escrita com a conversa inteira\n-- (DEC-122, DEC-173).\nSELECT s.q, CASE WHEN (s.q->>'responder')::boolean THEN ml.tirar_respostas_na_fila((SELECT contato_id FROM ml.mensagens WHERE id = NULLIF($1, '')::bigint)) END AS tiradas\nFROM (SELECT ml.quem_responde(NULLIF($1, '')::bigint) AS q) s;",
         "options": {
           "queryReplacement": "={{ [ String($('Receber o pedido').first().json.mensagem_id || '') ] }}"
         }
@@ -866,7 +866,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Quanto tempo sem mensagem nova antes de responder: de 8 a 12 segundos, de 15 a 20 com áudio (DEC-344).\nSELECT ml.silencio_segundos($1::bigint) AS s;",
+        "query": "-- Quanto tempo sem mensagem nova antes de responder: de 8 a 12 segundos, de 15 a 20 com áudio (DEC-344).\nSELECT ml.silencio_segundos(NULLIF($1, '')::bigint) AS s;",
         "options": {
           "queryReplacement": "={{ [ String($json.mensagem_id || '') ] }}"
         }

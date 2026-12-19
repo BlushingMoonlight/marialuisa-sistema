@@ -187,7 +187,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O custo pela metade no diário (DEC-205, trava 65) e o plano conferido com a cerca (trava 60).\nSELECT ml.fechar_plano_lote($1::bigint, $2::jsonb) AS r;",
+        "query": "-- O custo pela metade no diário (DEC-205, trava 65) e o plano conferido com a cerca (trava 60).\nSELECT ml.fechar_plano_lote(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.plano_id, JSON.stringify($json.resultado) ] }}"
         }
@@ -374,7 +374,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O lote que a Anthropic aceitou; sem ele, o pedido falha na hora (DEC-243).\nSELECT ml.anotar_lote_plano($1::bigint, $2) AS anotado;",
+        "query": "-- O lote que a Anthropic aceitou; sem ele, o pedido falha na hora (DEC-243).\nSELECT ml.anotar_lote_plano(NULLIF($1, '')::bigint, $2) AS anotado;",
         "options": {
           "queryReplacement": "={{ [ String($('Anotar o pedido (Batch)').first().json.plano_id), String($json.id || '') ] }}"
         }
@@ -621,7 +621,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O plano conferido com a cerca (trava 60); sem resposta da IA, o pedido falha e ela tenta de novo depois de 6 horas.\n-- O gasto já entrou no diário pelo 06.\nSELECT ml.gravar_plano($1::bigint, $2::jsonb, $3::boolean) AS r;",
+        "query": "-- O plano conferido com a cerca (trava 60); sem resposta da IA, o pedido falha e ela tenta de novo depois de 6 horas.\n-- O gasto já entrou no diário pelo 06.\nSELECT ml.gravar_plano(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb, NULLIF($3, '')::boolean) AS r;",
         "options": {
           "queryReplacement": "={{ [ String($('Anotar o pedido (06)').first().json.plano_id), JSON.stringify($json.r && typeof $json.r === 'object' ? $json.r : null), String($json.ok === true) ] }}"
         }

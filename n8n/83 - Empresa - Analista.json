@@ -187,7 +187,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O custo pela metade no diário (DEC-205, trava 65) e a análise conferida pelo banco (trava 66).\nSELECT ml.fechar_analise_lote($1::bigint, $2::jsonb) AS r;",
+        "query": "-- O custo pela metade no diário (DEC-205, trava 65) e a análise conferida pelo banco (trava 66).\nSELECT ml.fechar_analise_lote(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.analise_id, JSON.stringify($json.resultado) ] }}"
         }
@@ -279,7 +279,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Anota o pedido antes de mandar o lote: um por vez (duas rodadas não pedem duas análises).\nSELECT ml.pedir_analise($1::bigint, 'batch', $2) AS analise_id;",
+        "query": "-- Anota o pedido antes de mandar o lote: um por vez (duas rodadas não pedem duas análises).\nSELECT ml.pedir_analise(NULLIF($1, '')::bigint, 'batch', $2) AS analise_id;",
         "options": {
           "queryReplacement": "={{ [ $json.analise, $json.modelo ] }}"
         }
@@ -374,7 +374,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O lote que a Anthropic aceitou; sem ele, o pedido falha na hora (DEC-280).\nSELECT ml.anotar_lote_analise($1::bigint, $2) AS anotado;",
+        "query": "-- O lote que a Anthropic aceitou; sem ele, o pedido falha na hora (DEC-280).\nSELECT ml.anotar_lote_analise(NULLIF($1, '')::bigint, $2) AS anotado;",
         "options": {
           "queryReplacement": "={{ [ String($('Anotar o pedido (Batch)').first().json.analise_id), String($json.id || '') ] }}"
         }
@@ -431,7 +431,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Anota o pedido antes de chamar a IA: um por vez.\nSELECT ml.pedir_analise($1::bigint, 'um_por_um', $2) AS analise_id;",
+        "query": "-- Anota o pedido antes de chamar a IA: um por vez.\nSELECT ml.pedir_analise(NULLIF($1, '')::bigint, 'um_por_um', $2) AS analise_id;",
         "options": {
           "queryReplacement": "={{ [ $json.analise, $json.modelo ] }}"
         }
@@ -621,7 +621,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A análise conferida pelo banco (trava 66), que aplica a mudança de dado; sem resposta da IA, o pedido falha.\n-- O gasto já entrou no diário pelo 06.\nSELECT ml.gravar_analise($1::bigint, $2::jsonb, $3::boolean) AS r;",
+        "query": "-- A análise conferida pelo banco (trava 66), que aplica a mudança de dado; sem resposta da IA, o pedido falha.\n-- O gasto já entrou no diário pelo 06.\nSELECT ml.gravar_analise(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb, NULLIF($3, '')::boolean) AS r;",
         "options": {
           "queryReplacement": "={{ [ String($('Anotar o pedido (06)').first().json.analise_id), JSON.stringify($json.r && typeof $json.r === 'object' ? $json.r : null), String($json.ok === true) ] }}"
         }

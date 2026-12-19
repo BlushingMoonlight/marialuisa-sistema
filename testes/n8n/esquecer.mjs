@@ -56,7 +56,7 @@ caso('o 54: pelo 17, sempre "apagar" com os campos; pelo Projeto, "ver" ou "apag
   assert.equal(JSON.parse(rodar(js, () => null, mk({ body: { acao: 'apagar', contato_id: '12', final: 'final 98765-0701' } }))[0].json.campos).final, '0701');
   assert.ok(!('codigo' in p));
   const q = no(w54, 'Ver ou apagar').parameters.query;
-  assert.match(q, /ml\.conferir_esquecer\(\$2::jsonb\)/); assert.match(q, /ml\.esquecer\(\$2::jsonb\)/); assert.ok(!/pedir_esquecer|pelo_codigo/.test(q));
+  assert.match(q, /ml\.conferir_esquecer\(NULLIF\(\$2, ''\)::jsonb\)/); assert.match(q, /ml\.esquecer\(NULLIF\(\$2, ''\)::jsonb\)/); assert.ok(!/pedir_esquecer|pelo_codigo/.test(q));
 });
 caso('o 54: só o "apagar" do Projeto avisa o Jean, com o "esquecido"', () => {
   const se = no(w54, 'Avisar o Jean?').parameters.conditions.conditions[0].leftValue;

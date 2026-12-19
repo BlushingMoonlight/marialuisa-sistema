@@ -3,7 +3,8 @@
 O Jean pergunta à Maria, pelo WhatsApp dele, "como tá o painel?" ou "como tá a empresa?", e recebe os números do painel
 de TV numa mensagem curta, organizada para ler no celular (DEC-495). É o passo 1 do método (o fluxo antes de tudo,
 [`LEIA-ME.md`](LEIA-ME.md)): aqui só o fluxo, os dados, as mensagens do Jean e as travas, sem visual. **Estado:** aprovado pelo Jean em 19/12/2026, às 10h25, com a
-pergunta do "painel" respondida como a sugestão (DEC-495), e a construir (seção 11). Liga com o
+pergunta do "painel" respondida como a sugestão (DEC-495), e construído pela DEC-499 (seção 11), desligado até o Jean ligar o
+`geral.painel_whatsapp`. Liga com o
 painel de TV ([`painel.md`](painel.md)), de onde vêm a ordem e os números, e com as perguntas do Jean pelo WhatsApp
 (DEC-095, [`negocios.md`](negocios.md), seção 1.3).
 
@@ -170,10 +171,18 @@ SQL novo, sem ler tabela nenhuma a mais.
 
 ## 11. A construção, depois da aprovação
 
-Um PR só, com a ordem: o SQL da permissão da porta à credencial do 17; o touch point `geral.painel_whatsapp`, desligado;
+Concluída pela DEC-499 (`sql/250`, o 17, `testes/banco/250_painel_whatsapp.sql` e
+`testes/n8n/painel_whatsapp.mjs`), num PR só, com a ordem: o SQL da permissão da porta à credencial do 17; o touch point `geral.painel_whatsapp`, desligado;
 no 17, a lista fixa das frases, a leitura nova no catálogo da IA, o modelo da mensagem e a falha; o teste da mensagem
 contra a trava 70; o manual da secretária do Jean com a pergunta nova; e a troca do "painel" pelo "touch points" na
 lista dos touch points (DEC-495).
+
+O que a construção fixou: a conversa pendente que passa na frente da lista fixa é a ordem que espera o "pode" e a
+pergunta com opções dos últimos 15 minutos (as conversas pendentes que o 17 guarda; o briefing é do Projeto, e o "resumo"
+do "mudar avisos" não está na lista); pela IA, com o touch point desligado, ela responde "O resumo do painel ainda está
+desligado. Para ligar, me diga liga geral.painel_whatsapp."; a mensagem sai com os dois-pontos e o "·" das frases da TV
+(o "Tirar os sinais" do 17 só tira o emoji dela); a falha vai ao registro de falhas do 01 (`ml.registrar_falha`, só o
+tipo `painel_sem_leitura`), que segue a trava 83, e 3 leituras boas seguidas a fecham.
 
 ## Questões abertas para o Jean
 

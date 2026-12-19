@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (465)
+## Decisões (467)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-499 | O resumo do painel pelo WhatsApp do Jean, construído e desligado | sql/250; trava 70; trava 87 |
+| DEC-498 | O valor vazio nas consultas do n8n e a mesma pessoa escolhida pelo número | sql/249; trava 133 |
 | DEC-497 | O "esquecer" leva todos os textos da escalada, o guardado tem prazo e as marcas não se misturam na Supervisora, na Revisora e na Pesquisadora | sql/248; trava 141 |
 | DEC-496 | Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única | sql/247; trava 101; trava 135 |
 | DEC-495 | Fluxo aprovado: o resumo do painel pelo WhatsApp do Jean | trava 70 |

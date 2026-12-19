@@ -17,7 +17,7 @@ caso('o 74: no MCP, o pedido só com o que o banco confere, e a regra no banco',
   assert.equal(w74.settings.availableInMCP, true);
   assert.deepEqual(liga(w74, 'Receber o comando'), ['Preparar o pedido']);
   assert.deepEqual(liga(w74, 'Preparar o pedido'), ['Rodar o comando']);
-  assert.match(no(w74, 'Rodar o comando').parameters.query, /^SELECT ml\.bora_trabalhar\(\$1::jsonb\) AS r;$/);
+  assert.match(no(w74, 'Rodar o comando').parameters.query, /^SELECT ml\.bora_trabalhar\(NULLIF\(\$1, ''\)::jsonb\) AS r;$/);
   const pedir = b => JSON.parse(rodar(w74, 'Preparar o pedido', {}, mk({ body: b }))[0].json.pedido);
   const p = pedir({ acao: 'ligar', extra: 'sai', cerca: { frentes: [{ negocio: 'rxsync', nicho: 'clinicas', cidade: 'Cidade Exemplo', x: 1 }],
     verba_mes: 100, teto_dia: 10, janela: { inicio: '09:00', fim: '18:00', dias: [1, 2, 'x'] },

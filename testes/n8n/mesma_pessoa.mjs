@@ -173,6 +173,47 @@ caso('o 17: o banco decide pelo número do Jean embaralhado, e a resposta só le
   assert.match(contar({ ok: true }, 'nao_e'), /não sugiro esse par de novo/);
   assert.ok(no(w17, 'Anotar que rodou bem').parameters.options.queryReplacement.includes('"Contar a mesma pessoa"'));
 });
+caso('o 17: a opção da mesma pessoa escolhida pelo número vai ao mesmo caminho da frase (DEC-498)', () => {
+  const catalogo = JSON.parse(fs.readFileSync('manuais/ordens.json', 'utf8'));
+  const ordens = { catalogo, touch_points: [] };
+  const MEM = [{ quem: 'jean', texto: 'a sugestão 12, junta ou não junta? e o número que termina em 1234 é o João Inventado, na RXSync' }, { quem: 'maria', tipo: 'resposta', texto: 'Você quer: 1) juntar, 2) dizer que não é?' }];
+  const entender = (comando, campos, { texto = '1', opcoes = ['mesma_pessoa_juntar', 'mesma_pessoa_recusar'], vale = true, memoria = MEM, diretas = ordens } = {}) =>
+    new Function('$', '$input', '$env', 'require', no(w17, 'Entender a ordem').parameters.jsCode)(nome => ({ 'Ler a ordem': mk({ texto }),
+      'Ler as instruções': mk({ esperando: null, estado: {}, ordens: diretas, pergunta: opcoes ? { opcoes, vale } : null, memoria }) })[nome],
+    mk({ ok: true, r: { comando, campos: JSON.stringify(campos), resposta: '', outras: [] } }), {}, require)[0].json;
+  assert.deepEqual(entender('mesma_pessoa_juntar', { sugestao_id: 12 }), { acao: 'mesma_pessoa', tipo: 'e_a_mesma', sugestao_id: '12' });
+  assert.deepEqual(entender('mesma_pessoa_recusar', { sugestao_id: '12' }, { texto: 'a 2' }), { acao: 'mesma_pessoa', tipo: 'nao_e', sugestao_id: '12' });
+  assert.deepEqual(entender('mesma_pessoa_juntar', { final: '1234', pessoa: 'João Inventado', marca: 'rxsync' }),
+    { acao: 'mesma_pessoa', tipo: 'jean_conta', final: '1234', pessoa: 'João Inventado', marca: 'rxsync' });
+  assert.deepEqual(entender('mesma_pessoa_desfazer', { juncao_id: 4 }, { texto: 'a segunda', opcoes: ['desfazer', 'mesma_pessoa_desfazer'], memoria: [{ quem: 'jean', texto: 'desfaz a 4' }] }),
+    { acao: 'mesma_pessoa', tipo: 'desfazer', juncao_id: '4' });
+  // O número que o Jean não escreveu (a IA inventou ou trocou) não vale: ela pede a frase, e nada vai ao banco.
+  for (const r of [entender('mesma_pessoa_juntar', { sugestao_id: 13 }), entender('mesma_pessoa_juntar', { sugestao_id: 2 }),
+    entender('mesma_pessoa_juntar', { final: '9999', pessoa: 'João Inventado' }), entender('mesma_pessoa_juntar', { final: '1234', pessoa: 'Maria Outra' }),
+    entender('mesma_pessoa_juntar', { sugestao_id: 12 }, { memoria: [] })]) {
+    assert.equal(r.acao, 'responder'); assert.match(r.texto, /me diga assim, com o número: é a mesma, a sugestão 3/);
+  }
+  // Fora da resposta pelo número (sem a pergunta, a pergunta vencida, o texto livre, desligadas), nada vai direto.
+  assert.match(entender('mesma_pessoa_juntar', { sugestao_id: 12 }, { opcoes: null }).texto, /Essa pergunta já passou/);
+  assert.match(entender('mesma_pessoa_juntar', { sugestao_id: 12 }, { vale: false }).texto, /Essa pergunta já passou/);
+  assert.match(entender('mesma_pessoa_recusar', { sugestao_id: 12 }).texto, /Não entendi qual das opções/, 'a opção 1 era juntar');
+  assert.match(entender('mesma_pessoa_juntar', { sugestao_id: 12 }, { texto: 'junta a sugestão 12 com o outro' }).texto, /me diga assim/);
+  assert.match(entender('mesma_pessoa_juntar', { sugestao_id: 12 }, { diretas: null }).texto, /me diga assim/);
+  // A IA só conhece as três ordens com as diretas ligadas; a Entender a ordem leva ao "Mesma pessoa?", e a preparação lê dela.
+  const c = w17.connections;
+  assert.ok(c['Entender a ordem'].main[0].some(x => x.node === 'Mesma pessoa?'));
+  const pj = no(w17, 'Preparar a mesma pessoa').parameters.jsCode;
+  assert.match(pj, /\$\('Entender a ordem'\)\.isExecuted \? \$\('Entender a ordem'\)\.first\(\)\.json : \$\('Ler a ordem'\)\.first\(\)\.json/);
+  const prep = de => new Function('$', '$input', '$env', 'require', pj)(nome => ({ 'Entender a ordem': de === 'entender' ? mk({ tipo: 'e_a_mesma', sugestao_id: '12' }) : { isExecuted: false },
+    'Ler a ordem': mk({ tipo: 'nao_e', sugestao_id: '3' }) })[nome], mk({ jean: '55' + '47' + '9999' + '90000' }), { ML_HMAC_CHAVE: 'chave-inventada' }, require)[0].json;
+  assert.deepEqual([prep('entender').tipo, prep('entender').sugestao_id], ['e_a_mesma', '12']);
+  assert.deepEqual([prep('ler').tipo, prep('ler').sugestao_id], ['nao_e', '3']);
+  const montar = (ord) => new Function('$', '$input', no(w17, 'Montar o pedido').parameters.jsCode)(nome => ({ 'Ler a ordem': mk({ texto: '1' }) })[nome],
+    mk({ ordens: ord, estado: {}, memoria: [], pergunta: null, manual: 'm' }))[0].json;
+  const enumDe = ord => { const p = montar(ord); return JSON.parse(p.esquema).properties.comando.enum; };
+  assert.ok(['mesma_pessoa_juntar', 'mesma_pessoa_recusar', 'mesma_pessoa_desfazer'].every(x => enumDe(ordens).includes(x)));
+  assert.ok(!enumDe(null).some(x => x.startsWith('mesma_pessoa')));
+});
 caso('o 93: a ficha do site vira só a sugestão, depois dos eventos, e o aviso vai ao 30 com o detalhe', () => {
   assert.match(no(w93, 'Trabalhar os eventos').parameters.query, /SELECT t\.r, ml\.mesma_pessoa_do_site\(\) AS mp FROM \(SELECT ml\.api_trabalhar_eventos\(\) AS r OFFSET 0\) t;$/);
   const sep = j => new Function('$input', no(w93, 'Separar os avisos').parameters.jsCode)(mk(j)).map(x => x.json);

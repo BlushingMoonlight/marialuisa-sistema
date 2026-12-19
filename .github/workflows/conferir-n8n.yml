@@ -243,6 +243,8 @@ jobs:
         run: node testes/n8n/analista.mjs
       - name: O painel de TV (o 84)
         run: node testes/n8n/painel.mjs
+      - name: O resumo do painel pelo WhatsApp do Jean (o 17, DEC-499)
+        run: node testes/n8n/painel_whatsapp.mjs
       - name: Conferir as regras e o esquema dos conjuntos de teste (os mesmos dos workflows)
         run: node scripts/conjuntos_regras.mjs --conferir
       - name: O chat do site do RXSync (o 21 e o 93, DEC-284)
@@ -269,3 +271,5 @@ jobs:
         run: node testes/n8n/cache_prefixo.mjs
       - name: As instruções do Projeto enxutas, o detalhe pela "Ler o manual" do 18 e o 17 com os dois (DEC-334)
         run: node testes/n8n/ler_o_manual.mjs
+      - name: O valor vazio nas consultas, com o NULLIF antes do tipo (DEC-498)
+        run: node testes/n8n/valor_vazio.mjs

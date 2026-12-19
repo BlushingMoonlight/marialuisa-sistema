@@ -86,6 +86,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.melhorias` | todas | os pedidos de melhoria dela, só como Issue ou comentário (seção 3.13, DEC-382) | ligado em 11/12 (DEC-294, DEC-382) |
 | `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | ligado em produção (DEC-259, DEC-309) |
 | `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | ligado pelo Jean em 06/12 (DEC-298): o 84 entra como o `ml_painel` |
+| `geral.painel_whatsapp` | todas | o resumo do painel pelo WhatsApp do Jean, em números, só a ele ([`painel-whatsapp.md`](painel-whatsapp.md)) | construído e desligado (DEC-499, `sql/250`); liga pelo Jean, com o "pode" |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat ligado pelo Jean em 06/12 (`sql/094`, DEC-284) |
@@ -133,7 +134,7 @@ flowchart TD
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
 
 - **"touch points"**, no WhatsApp ou no Projeto: ela mostra a lista, por empresa, com o estado de cada um (o "painel"
-  trará o resumo do painel, a construir, DEC-495, [`painel-whatsapp.md`](painel-whatsapp.md));
+  traz o resumo do painel, construído pela DEC-499, [`painel-whatsapp.md`](painel-whatsapp.md));
 - **"liga rxsync.retomada"** e **"desliga rxsync.retomada"**: ela mostra o que muda e espera o "pode" (trava 29);
 - **pelo Projeto:** o mesmo, pelo comando "mudar um touch point" da lista fechada (ADR 0009, alterado pelo ADR 0014).
 
@@ -1732,7 +1733,7 @@ com o conhecimento da marca ligado.
 | Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" ou o `soltar_conversa` do 12, com a aprovação (DEC-323, DEC-346) |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
 | Ver os touch points | 1 ("touch points") |
-| Ver o resumo do painel (a construir) | 1 ("painel", "como tá a empresa" e parecidas; DEC-495) |
+| Ver o resumo do painel | 1 ("painel", "como tá a empresa" e parecidas; DEC-495, DEC-499), com o `geral.painel_whatsapp` ligado |
 
 ## Questões abertas para o Jean
 
