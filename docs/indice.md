@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (461)
+## Decisões (463)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-495 | Fluxo aprovado: o resumo do painel pelo WhatsApp do Jean | trava 70 |
+| DEC-494 | Tudo o que falta mora só na saas-standards#88; aqui fica o detalhe | — |
+| DEC-493 | Os PDFs da AVX são os da própria AVX: o CamLift sai, ficam 3 | — |
 | DEC-492 | As métricas de resposta descontam a mensagem automática da empresa | sql/245; trava 129 |
 | DEC-491 | A frase do roteiro quando a Revisora segura duas vezes na prospecção, construída (a Q-191) | sql/244; trava 143; workflow 30 |
 | DEC-490 | A regra da Revisora sobre negar ser IA diz o que é negar: a apresentação pela marca não é | sql/244; trava 67; trava 146 |
@@ -95,7 +98,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-404 | A Maria só conversa e a consulta livre aos dados dela: o fluxo | — |
 | DEC-403 | O Toada sai da Maria | — |
 | DEC-402 | A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu | — |
-| DEC-401 | Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem | — |
+| DEC-401 | Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem (mudou em parte: DEC-493) | — |
 | DEC-400 | No chat do suporte, o que ela não sabe vai ao Jean antes de qualquer resposta | sql/183; trava 114; workflow 21; workflow 30; workflow 73 |
 | DEC-399 | O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes (mudou em parte: DEC-400) | sql/188; sql/182 |
 | DEC-398 | Sai o valor `ok_do_jean` das ordens; a revisão do agente fica com o orquestrador | sql/181; trava 29 |
@@ -217,7 +220,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
 | DEC-266 | As clínicas clientes do RXSync, do lado da Maria | sql/081; workflow 61 |
 | DEC-265 | Onde a AVX atende: o que o site diz | — |
-| DEC-264 | As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe | — |
 | DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |
 | DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) | sql/079; workflow 17, 21, 24, 30, 31 |
 | DEC-261 | A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano) (mudou em parte: DEC-300, DEC-307) | sql/078; trava 12, 17, 78; workflow 04, 07, 17, 20, 22, 25, 30, 82 |

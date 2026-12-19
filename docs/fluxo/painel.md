@@ -25,6 +25,9 @@ saber, em que ordem, de onde vem cada número e como a TV entra. É o passo 1 do
      (DEC-343, DEC-431).
 - **Onde é o lugar natural:** a TV só mostra. Agir é no Projeto ou no WhatsApp, como sempre (o painel nunca manda
   comando, não muda nada da Maria e não lê conversa, DEC-219).
+- **Longe da TV:** os mesmos números, em resumo, chegam ao WhatsApp do Jean quando ele pergunta ("como tá o painel?"),
+  da mesma porta e pela mesma lista fixa: [`painel-whatsapp.md`](painel-whatsapp.md) (DEC-495, o fluxo aprovado pelo Jean
+  em 19/12/2026, a construir).
 
 ## 2. Toques
 
@@ -267,7 +270,7 @@ O usuário do banco do painel é o `ml_painel`, que só executa a porta do paine
 
 O usuário `ml_painel` e a credencial "Banco da Maria Luísa (painel)" existem, e o 84 entra no banco por ela (DEC-298;
 o `regras_n8n.mjs` recusa o 84 com outra credencial e essa credencial fora do 84). O que falta é do Jean, na ordem
-(o detalhe; a lista é a saas-standards#2). Nenhuma senha passa pelo chat nem pelo repositório.
+(o detalhe; a lista é a saas-standards#88). Nenhuma senha passa pelo chat nem pelo repositório.
 
 1. **Ligar:** mande "liga geral.painel" e responda "pode". O que conferir, e o que fazer se não aparecer, está na seção
    3.16 de [`negocios.md`](negocios.md), passo 1.

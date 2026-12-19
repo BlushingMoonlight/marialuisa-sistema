@@ -355,7 +355,7 @@ respondia precisava de um PR.
 
 ### 3.7 Como ligar
 
-O que é do Jean, uma vez, antes de ligar o `geral.consulta_livre` (o detalhe; a lista é a saas-standards#2). Nenhuma
+O que é do Jean, uma vez, antes de ligar o `geral.consulta_livre` (o detalhe; a lista é a saas-standards#88). Nenhuma
 senha passa pelo chat nem pelo repositório.
 
 1. **Criar o usuário**, no terminal do Postgres do projeto `ml` (como o `ml_leitura` e o `ml_painel`):
@@ -478,7 +478,7 @@ As travas 115 a 124 (em [travas.md](../travas.md)), a construir pela ordem da se
 
 ### 6.1 Como ligar as ordens diretas
 
-O que é do Jean, quando ele quiser (o detalhe; a lista é a saas-standards#2):
+O que é do Jean, quando ele quiser (o detalhe; a lista é a saas-standards#88):
 
 1. **No app do Claude**, no conector "n8n Maria Luísa (leitura)", pôr só a "Proteger" e a "Segurar a conversa" em
    "sempre permitir" (DEC-411); o resto continua pedindo a aprovação a cada uso.

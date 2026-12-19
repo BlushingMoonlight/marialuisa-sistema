@@ -189,5 +189,5 @@ Dúvida sobre o que ela fez: pergunte "e o Paulo?" e ela lê a conversa. Ela só
 - **O painel de TV:** só mostra totais, sem nada para tocar (trava 70). É o site do `marialuisa-painel`. Liga com "liga geral.painel"; o código de entrada chega no seu WhatsApp (DEC-219, trava 94; o
   passo a passo em `docs/fluxo/painel.md`, seção 7).
 - **O GitHub:** `marialuisa-sistema` tem os PRs (o orquestrador faz o Merge), as Issues "Fase N, índice" e o registro
-  técnico. A lista do que você faz à mão é a saas-standards#2. Para achar uma regra: `docs/indice.md`; o resumo da
+  técnico. A lista do que você faz à mão é a saas-standards#88. Para achar uma regra: `docs/indice.md`; o resumo da
   Maria: `docs/produto/visao.md`.

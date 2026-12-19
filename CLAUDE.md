@@ -8,7 +8,7 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 - **Alinhamento perfeito:** o PR escreve a doc no estado de **depois do merge** ("saiu", "concluída", nunca "aberto" sobre si mesmo); o último PR de um trabalho fecha tudo; Issues e índice são atualizados logo depois do merge.
 - **Transversal é ADR; local é DEC; ADR vence DEC.**
 - **Banco:** mora no projeto de cada um no Dokploy, no Postgres do modelo "n8n with Postgres", num banco separado do banco do n8n (ADR 0012). **Sem Supabase.** Mudança de banco só por plano aprovado — não migre nem adapte por conta própria.
-- **Tarefas do Jean:** a lista única do que o Jean faz à mão é a Issue "Tarefas do Jean" do `saas-standards` (saas-standards#2, ADR 0015); só o orquestrador escreve nela. A sessão não mantém lista própria: termina cada resultado com "O que o Jean faz à mão", só o obrigatório, passo a passo.
+- **Uma lista só:** tudo o que falta, de todos os projetos (inclusive o que o Jean faz à mão), mora só na Issue saas-standards#88 (ADR 0024); só o orquestrador escreve nela, e nenhum outro arquivo guarda pendência. A sessão não mantém lista própria: termina cada resultado com "O que o Jean faz à mão", só o obrigatório, passo a passo.
 - **GitHub Actions econômico (ADR 0016):** todo workflow de PR com `concurrency` e `cancel-in-progress` (a publicação e a cópia não cancelam), `timeout-minutes`, `paths` nos testes pesados (os de tela só quando mexe em tela; PR só de `docs/` roda só a conferência leve), o leve antes do pesado, cache, só `ubuntu-latest` e rotina agendada no mínimo necessário.
 - **Começo, meio e fim (ADR 0018):** todo prompt diz quando está pronto; chegou lá, pare e responda. Achado novo que não impede o fim vai para as Pendências do PR, não vira trabalho agora (só segurança, dado de terceiro, cliente parado ou dinheiro entram na hora). No máximo 3 itens por prompt e teto duro de 1 hora: perto disso, abra o PR com o que está pronto, liste o que faltou e pare; uma rodada de revisor por PR e só os testes do que mudou; o cliente esperando vem antes da melhoria; abra o PR e pare, sem esperar a CI longa.
 - **Recurso compartilhado: pare e pergunte.** A VPS da Hostinger e o Dokploy são de todos os projetos (ADR 0011); dentro deles, cada projeto tem o seu n8n, banco e Evolution, sem nada dividido entre projetos. A "Central RXSync" é o painel admin do RXSync e **fica**.
@@ -26,8 +26,8 @@ DECs de cada regra, as listas longas) está em [`docs/contexto.md`](docs/context
 
 O bloco acima vale inteiro. O que muda (o detalhe: [`docs/contexto.md`](docs/contexto.md), seção 2):
 
-- **Sem site e sem clientes dela:** tudo fica aqui, privado (o único público é o `marialuisa-painel`, sem dado
-  nenhum); quem manda é só o Jean, e quem ela contata é terceiro, cujos dados nunca entram no repositório.
+- **Sem site e sem clientes dela:** tudo fica aqui, público de propósito, sem dado de terceiro (o `marialuisa-painel`
+  também é público, sem dado nenhum); quem manda é só o Jean, e quem ela contata é terceiro, cujos dados nunca entram no repositório.
 - **Os quatro papéis não se misturam** (trava 82): cada conversa tem uma marca e um papel, e a IA recebe só o manual
   e o conhecimento deles ([`docs/fluxo/negocios.md`](docs/fluxo/negocios.md)). Cada parte entra **desligada** e só
   liga pelo touch point dela (trava 87).
@@ -122,8 +122,8 @@ O texto completo: [`docs/contexto.md`](docs/contexto.md), seção 7.
   que a aplica; a que muda outra marca a antiga como "substituída por DEC-NNN". ADR vence DEC.
 - Perguntas em [`docs/questoes-abertas.md`](docs/questoes-abertas.md) (`Q-NNN`); respondida, vira DEC e passa para
   "Respondidas" (`- Q-NNN → DEC-NNN`) no mesmo PR.
-- Issues neste repositório ("Fase N — índice"). As tarefas do Jean não ficam aqui: os documentos dizem "o detalhe; a
-  lista é a saas-standards#2".
+- Issues neste repositório ("Fase N — índice"), só com o detalhe: tudo o que falta, também as tarefas do Jean, mora
+  na saas-standards#88 (ADR 0024, DEC-494); os documentos dizem "o detalhe; a lista é a saas-standards#88".
 
 ## Dados de terceiros
 

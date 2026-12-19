@@ -9,9 +9,9 @@ Como funciona:
 - quando o Jean responde, a resposta vira uma decisão (`DEC-NNN` em [decisoes.md](decisoes.md)) e a questão passa para
   "Respondidas", no mesmo PR;
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
-- o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
+- o que o Jean faz à mão não fica aqui: a lista é a saas-standards#88 (ADR 0024, DEC-494).
 
-Próximo número livre: **Q-192**.
+Próximo número livre: **Q-193**.
 
 ## Em aberto
 
@@ -221,6 +221,7 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-189 → DEC-460 (o material na conversa: pela biblioteca, nunca na primeira mensagem)
 - Q-190 → DEC-470 (a frase das 2 horas: a espera curta da lista fixa, uma por dia por contato)
 - Q-191 → DEC-491 (os momentos e as frases do roteiro depois da segunda retenção: a lista curta por momento, como a sugestão, aprovada no fluxo da DEC-478 e construída)
+- Q-192 → DEC-495 ("painel" e as perguntas parecidas trazem o resumo novo; a lista dos touch points passa a ser "touch points", como a sugestão)
 
 ## Fontes
 
