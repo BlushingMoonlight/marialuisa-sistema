@@ -28,7 +28,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 18/12/2026. Travado (a trava 143 e o 30). **Constrói a DEC-478** (o fluxo e a Q-191, aprovados pelo Jean em 18/12/2026, às
 16h30): [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.2. `sql/244`; workflow 30 (o aviso); o 21 sem mudança de
-nó (a `ml.registrar_retida`); teste `testes/banco/244_regra_da_ia_e_frase_do_roteiro.sql` e o caso novo de
+nó (a `ml.registrar_retida` e a `ml.tirar_respostas_na_fila`); teste `testes/banco/244_regra_da_ia_e_frase_do_roteiro.sql` e o caso novo de
 `testes/n8n/retida_duas_vezes.mjs`. Nada liga nem desliga: sem as frases num roteiro (os de hoje), nada muda.
 
 - **As frases por momento, no roteiro:** a `ml.roteiros` ganha as `frases_por_momento`, só os três momentos da lista
@@ -44,8 +44,10 @@ nó (a `ml.registrar_retida`); teste `testes/banco/244_regra_da_ia_e_frase_do_ro
   formulário do robô ("digite 1", "nome completo" com "data de nascimento"; o "envie" e o "o número" só com "opção" ou
   "correspondente" junto, porque "me envie o número de vocês" é uma pessoa); o "não é comigo" sem número de quem decide
   ("não sou eu que vejo isso", "isso é com o dono"; os dígitos contam sem os separadores, e 8 ou mais, com traço, espaço,
-  parênteses ou ponto, é a indicação) e sem a recusa junto ("não temos interesse", "não quero", "para de mandar" são o
-  não); e a mensagem que é só cumprimento ou "em que posso ajudar" ("oi",
+  parênteses ou ponto, é a indicação), sem o nome de alguém nem um e-mail ("é com a Ana do financeiro", "manda e-mail
+  para ...": quem indicou não ouve "com quem eu falo?"; "com o dono" e "com o financeiro", sem nome, continuam o "não é
+  comigo") e sem a recusa junto ("não temos interesse", "não quero", "para de mandar", "sai da minha lista", "me
+  esquece", "sai fora" e o "para" no fim da mensagem são o não); e a mensagem que é só cumprimento ou "em que posso ajudar" ("oi",
   "boa tarde", "pois não", "como posso lhe ajudar"). Qualquer outra coisa, nada (na dúvida, não reconhece).
 - **Quando sai:** na `ml.registrar_retida`, na retenção da Revisora depois das reescritas (a primeira resposta vem junto)
   numa conversa de prospecção em andamento: a quem pode receber (fora da lista "Números que ela não responde", conferida
@@ -56,6 +58,18 @@ nó (a `ml.registrar_retida`); teste `testes/banco/244_regra_da_ia_e_frase_do_ro
   fila como está escrita, e o 22 confere a saída de sempre. Duas retidas do mesmo contato ao mesmo tempo passam uma de
   cada vez (a trava do contato e a marca com `ON CONFLICT DO NOTHING`, conferida de novo): a segunda não manda nada e
   não falha o nó do 21.
+- **O robô (DEC-194, DEC-370, DEC-373, DEC-424):** a frase do robô vai só ao primeiro menu ou formulário. À resposta
+  automática de ausência ou de saudação e ao segundo robô seguido, nada sai (a `ml.marcar_so_robo` do "Gravar a resposta"
+  do 21 descartaria a frase na mesma execução, depois de o aviso dizer que ela foi para a fila): fica a seção 6.1. Se o
+  22 segurar a frase do robô, a escalada volta a esperar o Jean, mas a espera curta das 2 horas não vai ao contato
+  marcado como robô (DEC-481, trava 129): só o Jean responde.
+- **A fila do 21:** o "Gravar a resposta" do 21 roda logo depois do "Registrar a retida" e chama a
+  `ml.tirar_respostas_na_fila`, que tirava a frase recém-posta como `substituida` (a frase nunca saía, a escalada voltava
+  a esperar e o aviso já tinha dito que ela estava na fila). Agora a função poupa a frase do roteiro, com as partes dela,
+  enquanto a pessoa não escreveu de novo depois dela; se escreveu, a conversa andou, a frase sai da fila como a resposta
+  velha de sempre, e a escalada volta a esperar o Jean. As outras saídas da fila do 21 e do 22 (a resposta velha de 24
+  horas, a retomada, a conversa que andou, o opt-out, o bloqueio, a conferência de saída) continuam valendo para a
+  frase e devolvem a escalada pelo gatilho abaixo.
 - **A escalada e o aviso:** a escalada retida fica `usada`, com a `frase_roteiro_em` (respondida pela frase do roteiro),
   e a espera curta das 2 horas não sai. O aviso do 30, que sai antes do 22, diz o que a pessoa escreveu, as duas
   respostas retidas, as regras e a frase que foi posta na fila ("pus na fila a frase do roteiro que você aprovou"), que
@@ -74,7 +88,7 @@ nó (a `ml.registrar_retida`); teste `testes/banco/244_regra_da_ia_e_frase_do_ro
 18/12/2026. Travado (a regra do juiz, `ml.revisora_regras`, e o manual da Revisora, trava 67). Defeito visto em produção:
 em 17/12/2026, às 16h09 (a missão 29), a Revisora segurou a resposta duas vezes por `nao_nega_ser_ia` (com a
 `uma_pergunta`), e a resposta não negava ser IA. Confirma a suspeita da DEC-478. `sql/244`; `manuais/papeis/revisora.md`;
-trava 146; testes `testes/banco/244_regra_da_ia_e_frase_do_roteiro.sql`, os casos 37 e 38 de
+trava 146; testes `testes/banco/244_regra_da_ia_e_frase_do_roteiro.sql`, os casos 37, 38 e 39 de
 `testes/papeis/revisora.json` e o caso "Revisora, a regra da IA" do ensaio da Maria.
 
 - **Onde a regra mora:** o texto da regra está na `ml.revisora_regras` (`sql/067`), que a `ml.regras_do_juiz` lê e o 24

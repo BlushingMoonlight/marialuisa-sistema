@@ -1,7 +1,8 @@
 -- 244_regra_da_ia_e_frase_do_roteiro.sql — A regra nao_nega_ser_ia sem o falso positivo da apresentação (DEC-490) e a
 -- frase do roteiro depois da segunda retenção da Revisora na prospecção (DEC-491, trava 143; docs/fluxo/prospeccao.md,
 -- seção 6.2; a Q-191).
--- Quem usa: o 24 (a regra, pela ml.regras_do_juiz), o 21 (a ml.registrar_retida, sem mudar o nó), o 30 (o aviso) e o
+-- Quem usa: o 24 (a regra, pela ml.regras_do_juiz), o 21 (a ml.registrar_retida e a ml.tirar_respostas_na_fila, sem mudar
+--   os nós), o 30 (o aviso) e o
 --   12 (a ml.trocar_briefing).
 -- Pode rodar de novo: sim (UPDATE pelo nome da regra, ADD COLUMN IF NOT EXISTS, CREATE TABLE IF NOT EXISTS e
 --   CREATE OR REPLACE; o gatilho com DROP TRIGGER IF EXISTS).
@@ -20,6 +21,9 @@
 --      está escrita; a escalada fica como respondida pela frase do roteiro (a espera curta das 2 horas não sai), e o
 --      aviso do 30 diz a frase posta na fila. Se o 22 segurar ou descartar a frase, o gatilho frase_do_roteiro_segurada
 --      devolve a escalada a "esperando", com a espera das 2 horas valendo (a seção 6.2). Sem a frase no roteiro (os de hoje), nada muda: vale a seção 6.1.
+--   3. A ml.tirar_respostas_na_fila (a do sql/134) poupa a frase do roteiro: no 21, o "Gravar a resposta" roda logo
+--      depois do "Registrar a retida" e tirava a frase recém-posta na fila como "substituida". A frase só sai da fila
+--      quando a pessoa escreveu de novo depois dela (a conversa andou).
 -- Apaga dado: não. Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -95,9 +99,13 @@ AS $fn$
       OR (t ~ '\mnome completo\M' AND t ~ '\m(data de nascimento|convenio|cpf)\M')
       THEN 'robo'
     -- "Não é comigo" sem o número de quem decide (com o número, é a indicação, DEC-196): os dígitos contam sem os
-    -- separadores (o traço, o espaço, os parênteses e o ponto). E sem a recusa junto ("não temos interesse" é o não).
+    -- separadores (o traço, o espaço, os parênteses e o ponto). Nem com o nome de alguém ("é com a Ana do financeiro")
+    -- ou um e-mail ("manda e-mail para ..."): quem indicou não ouve "com quem eu falo?". E sem a recusa junto ("não
+    -- temos interesse", "sai da minha lista", "me esquece", "sai fora", o "para" no fim: é o não).
     WHEN NOT d
-     AND t !~ '\m(interess[a-z]*|nao (quero|queremos|precisa|precisamos|preciso|tenho|temos)|pare|parem|para de|parar|chega|descadastr[a-z]*|remov[a-z]*|bloque[a-z]*|tir(a|e|ar|em) (o|meu|nosso|a gente)|nao (me |nos )?(mand|cham|ligu|escrev|perturb|incomod)[a-z]*)\M'
+     AND NOT ind
+     AND t !~ '\m(interess[a-z]*|nao (quero|queremos|precisa|precisamos|preciso|tenho|temos)|pare|parem|para de|parar|chega|descadastr[a-z]*|remov[a-z]*|bloque[a-z]*|tir(a|e|ar|em) (o|meu|nosso|a gente)|nao (me |nos )?(mand|cham|ligu|escrev|perturb|incomod|procur)[a-z]*|sai (da|de|do|fora|daqui)|me esquec[ae]|esquec[ae] (de )?(mim|nos|a gente))\M'
+     AND t !~ '\mpara$'
      AND t ~ '\m(nao (e comigo|sou eu que (vejo|cuido|resolvo|decido)( isso| disso)?|sou (a |o )?responsavel|cuido disso|vejo isso)|isso e com (o|a) (dono|dona|responsavel|gerente|socio|socia|doutor|doutora))\M'
       THEN 'nao_e_comigo'
     -- Só cumprimentou ou perguntou em que pode ajudar, e nada mais.
@@ -107,7 +115,17 @@ AS $fn$
   FROM (SELECT btrim(regexp_replace(regexp_replace(
                  translate(lower(COALESCE(p_texto, '')), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
                  '[^a-z0-9 ]+', ' ', 'g'), '\s+', ' ', 'g')) AS t,
-               regexp_replace(COALESCE(p_texto, ''), '[^0-9]', '', 'g') ~ '[0-9]{8,}' AS d) x;
+               regexp_replace(COALESCE(p_texto, ''), '[^0-9]', '', 'g') ~ '[0-9]{8,}' AS d) x0,
+       LATERAL (SELECT strpos(COALESCE(p_texto, ''), '@') > 0 OR t ~ '\me ?mail\M'
+                  OR EXISTS (SELECT 1 FROM regexp_matches(t, '\mcom (?:o |a |os |as )?(?:(?:meu|minha|nosso|nossa|seu|sua|sr|sra|dona|dr|dra|doutor|doutora) )?([a-z]+)', 'g') w(c)
+                             WHERE w.c[1] NOT IN ('dono', 'dona', 'donos', 'responsavel', 'responsaveis', 'gerente', 'gerencia', 'socio', 'socia',
+                               'socios', 'diretor', 'diretora', 'diretoria', 'proprietario', 'proprietaria', 'chefe', 'chefia', 'doutor',
+                               'doutora', 'medico', 'medica', 'financeiro', 'comercial', 'administrativo', 'administracao', 'setor',
+                               'departamento', 'pessoal', 'equipe', 'rh', 'ti', 'compras', 'recepcao', 'secretaria', 'secretario', 'outro',
+                               'outra', 'outros', 'ele', 'ela', 'eles', 'elas', 'quem', 'isso', 'isto', 'esse', 'essa', 'este', 'esta',
+                               'aquele', 'aquela', 'voce', 'voces', 'vcs', 'meu', 'minha', 'nosso', 'nossa', 'marido', 'esposa', 'mulher',
+                               'escritorio', 'empresa', 'clinica', 'consultorio', 'loja', 'matriz', 'central', 'atendimento', 'suporte',
+                               'gestao', 'parte', 'pessoa', 'pessoas', 'gente', 'alguem', 'ninguem', 'eu', 'a', 'o')) AS ind) x1;
 $fn$;
 COMMENT ON FUNCTION ml.momento_da_mensagem(text) IS 'O momento da mensagem da pessoa, por palavras fixas de uma lista fechada, sem a IA (DEC-491, trava 143): robo, nao_e_comigo, cumprimento ou nada (na dúvida, nada).';
 REVOKE ALL ON FUNCTION ml.momento_da_mensagem(text) FROM PUBLIC;
@@ -140,6 +158,13 @@ BEGIN
   SELECT texto INTO v_texto FROM ml.mensagens WHERE id = p_mensagem AND contato_id = k.id AND direcao = 'entrada';
   v_momento := ml.momento_da_mensagem(v_texto);
   IF v_momento IS NULL THEN RETURN NULL; END IF;
+  -- O robô (DEC-370, DEC-373, DEC-424): a resposta automática de ausência ou de saudação não recebe nada, e o segundo
+  -- robô seguido também não; o "Gravar a resposta" do 21 (a ml.marcar_so_robo) descartaria a frase na mesma execução, e
+  -- o aviso do 30 já teria dito que ela foi para a fila. A frase do robô vai só ao primeiro menu ou formulário.
+  IF ml.entrada_automatica(k.id, false) IS NOT NULL
+     OR (k.so_robo_em IS NOT NULL AND k.robo_seguidas >= 1 AND k.robo_ultima_entrada IS DISTINCT FROM p_mensagem) THEN
+    RETURN NULL;
+  END IF;
   -- O roteiro aprovado da missão, na marca desta conversa.
   SELECT * INTO ro FROM ml.roteiros WHERE id = mi.roteiro_id;
   IF NOT FOUND OR ro.negocio IS DISTINCT FROM COALESCE(k.marca, mi.negocio) THEN RETURN NULL; END IF;
@@ -229,6 +254,70 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.registrar_retida(bigint, bigint, text, text, text, text, text) IS 'Workflow 21: a resposta que não saiu (DEC-259); a escalada "retida" com as duas respostas (a primeira e a última) e as regras; na prospecção, a frase do roteiro que cabe sai no lugar (DEC-491, trava 143) ou a espera curta só depois de 2 horas sem o Jean (DEC-470, trava 142).';
 REVOKE ALL ON FUNCTION ml.registrar_retida(bigint, bigint, text, text, text, text, text) FROM PUBLIC;
+
+-- A do sql/134 com a frase do roteiro poupada (DEC-491, trava 143): o resto é igual.
+CREATE OR REPLACE FUNCTION ml.tirar_respostas_na_fila(p_contato bigint)
+RETURNS integer
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE n integer := 0; m integer;
+BEGIN
+  -- A resposta dela que ainda não saiu, inteira (também a parte cuja primeira já saiu: a nova lê o que ele disse).
+  -- A que está saindo agora (o "digitando...") não volta atrás.
+  UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida'
+  WHERE contato_id = p_contato AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND tipo = 'texto'
+    AND COALESCE(iniciativa, '') NOT IN ('pedida', 'cobranca')
+    AND (enviando_em IS NULL OR enviando_em < now() - interval '5 minutes')
+    -- A frase do roteiro da retida (DEC-491, trava 143), com as partes dela, fica: o "Gravar a resposta" do 21 roda logo
+    -- depois do "Registrar a retida", e ela é a resposta desta mensagem. Só sai se a pessoa escreveu de novo depois dela.
+    AND NOT EXISTS (SELECT 1 FROM ml.frases_do_roteiro_saidas s
+                    WHERE s.contato_id = p_contato AND s.mensagem_id IS NOT NULL
+                      AND (ml.mensagens.id = s.mensagem_id OR ml.mensagens.parte_de = s.mensagem_id)
+                      AND NOT EXISTS (SELECT 1 FROM ml.mensagens e
+                                      WHERE e.contato_id = p_contato AND e.direcao = 'entrada' AND e.id > s.mensagem_id));
+  GET DIAGNOSTICS m = ROW_COUNT; n := n + m;
+  -- A resposta dela que ficou retida (fora a conversa segurada e o envio incerto) também dá lugar à nova, e o "pode"
+  -- que esperava por ela sai: nada velho se solta depois (DEC-346).
+  UPDATE ml.ordens_pendentes o SET descartada = true
+  WHERE o.comando = 'soltar_mensagem' AND o.usada_em IS NULL AND NOT o.descartada
+    AND EXISTS (SELECT 1 FROM ml.mensagens x
+                WHERE x.id = NULLIF(regexp_replace(COALESCE(o.campos->>'mensagem_id', ''), '[^0-9]', '', 'g'), '')::bigint
+                  AND x.contato_id = p_contato AND x.lote_id IS NULL);
+  UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida'
+  WHERE contato_id = p_contato AND direcao = 'saida' AND estado = 'retida' AND lote_id IS NULL AND tipo = 'texto'
+    AND COALESCE(iniciativa, '') NOT IN ('pedida', 'cobranca')
+    AND COALESCE(motivo, '') NOT IN ('segurada') AND NOT ml.nao_se_solta(motivo)
+    AND tentativas = 0;
+  GET DIAGNOSTICS m = ROW_COUNT; n := n + m;
+  -- Os balões dela (a abertura, a rodada nova) que ainda não saíram: cancelados; o recado do Jean sai inteiro.
+  UPDATE ml.mensagens x SET estado = 'descartada', motivo = 'respondeu_a_primeira'
+  FROM ml.lotes l
+  WHERE l.id = x.lote_id AND l.tipo <> 'recado' AND x.contato_id = p_contato AND x.direcao = 'saida'
+    AND x.estado = 'na_fila' AND x.parte_de IS NOT NULL
+    AND (x.enviando_em IS NULL OR x.enviando_em < now() - interval '5 minutes');
+  GET DIAGNOSTICS m = ROW_COUNT; n := n + m;
+  -- E a fila não reescreve depois deles: quem responde é o 21, agora (nada em dobro).
+  UPDATE ml.mensagens h SET baloes_conferidos_em = now()
+  FROM ml.lotes l
+  WHERE l.id = h.lote_id AND l.tipo <> 'recado' AND h.contato_id = p_contato AND h.direcao = 'saida'
+    AND h.parte_de IS NULL AND h.baloes_conferidos_em IS NULL AND h.estado = 'enviada';
+  -- A correção que esperava o "pode" dá lugar à resposta nova (DEC-346): as duas não saem.
+  UPDATE ml.ordens_pendentes o SET descartada = true
+  WHERE o.comando = 'aprovar_lote' AND o.usada_em IS NULL AND NOT o.descartada
+    AND EXISTS (SELECT 1 FROM ml.correcoes c JOIN ml.lotes l ON l.id = c.lote_id
+                WHERE c.contato_id = p_contato AND NOT l.liberado AND NOT l.recusado AND l.id::text = o.campos->>'lote_id');
+  UPDATE ml.lotes l SET recusado = true, decidido_em = now()
+  FROM ml.correcoes c WHERE c.lote_id = l.id AND c.contato_id = p_contato AND NOT l.liberado AND NOT l.recusado;
+  UPDATE ml.mensagens x SET estado = 'descartada', motivo = 'substituida'
+  FROM ml.correcoes c JOIN ml.lotes l ON l.id = c.lote_id
+  WHERE x.lote_id = c.lote_id AND c.contato_id = p_contato AND l.recusado AND x.estado = 'na_fila';
+  GET DIAGNOSTICS m = ROW_COUNT; n := n + m;
+  RETURN n;
+END
+$fn$;
+COMMENT ON FUNCTION ml.tirar_respostas_na_fila(bigint) IS 'Workflow 21, ao gravar a resposta nova: tira o que dela ainda não saiu ao contato (a resposta inteira, os balões dela, a correção que esperava o "pode"), para a nova ler o que ele disse e nada sair em dobro; o recado do Jean, a pedida e a cobrança ficam (DEC-346); a frase do roteiro da retida também, até a pessoa escrever de novo (DEC-491, trava 143).';
+REVOKE ALL ON FUNCTION ml.tirar_respostas_na_fila(bigint) FROM PUBLIC;
 
 -- A do sql/133 com as frases por momento (DEC-491): o "trocar_briefing" (o comando 12, com o "pode" do Jean) aceita o
 -- roteiro.frases_por_momento; a versão nova leva as frases, e as que não vieram ficam as da versão de antes.

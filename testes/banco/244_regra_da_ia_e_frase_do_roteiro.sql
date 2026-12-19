@@ -2,7 +2,7 @@
 -- do roteiro depois da segunda retenção da Revisora na prospecção (DEC-491, trava 143).
 BEGIN;
 DO $t$
-DECLARE r jsonb; d jsonb; m bigint; k bigint; k2 bigint; msg bigint; esc bigint; rot bigint; t text;
+DECLARE r jsonb; d jsonb; m bigint; k bigint; k2 bigint; k3 bigint; k4 bigint; msg bigint; msg0 bigint; esc bigint; rot bigint; t text; fila bigint;
   entra CONSTANT text := 'INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES ($1, $2, ''entrada'', $3, ''recebida'') RETURNING id';
 BEGIN
   -- 1. A regra: diz o que é negar e o que não é; continua dura, e o limite fixo continua no texto.
@@ -31,6 +31,18 @@ BEGIN
   ASSERT ml.momento_da_mensagem('não é comigo, não precisamos disso') IS NULL, 'não precisamos';
   ASSERT ml.momento_da_mensagem('não é comigo, para de mandar mensagem') IS NULL, 'para de mandar';
   ASSERT ml.momento_da_mensagem('não é comigo, me remove da lista') IS NULL, 'remove';
+  ASSERT ml.momento_da_mensagem('não cuido disso, sai da minha lista') IS NULL, 'sai da minha lista';
+  ASSERT ml.momento_da_mensagem('não é comigo, me esquece') IS NULL, 'me esquece';
+  ASSERT ml.momento_da_mensagem('Não é comigo, sai fora') IS NULL, 'sai fora';
+  ASSERT ml.momento_da_mensagem('Não é comigo, para.') IS NULL, 'o para no fim';
+  ASSERT ml.momento_da_mensagem('não é comigo, para quem devo passar?') = 'nao_e_comigo', 'o para no meio não é recusa';
+  -- Quem indica um nome ou um e-mail não ouve "com quem eu falo?".
+  ASSERT ml.momento_da_mensagem('Não é comigo, é com a Ana do financeiro') IS NULL, 'o nome de quem decide';
+  ASSERT ml.momento_da_mensagem('não sou o responsável, fala com o dr Carlos') IS NULL, 'o nome com o título';
+  ASSERT ml.momento_da_mensagem('não sou eu que vejo isso, manda e-mail para financeiro@exemplo.com.br') IS NULL, 'o e-mail';
+  ASSERT ml.momento_da_mensagem('não é comigo, manda um email pro setor') IS NULL, 'o e-mail sem o endereço';
+  ASSERT ml.momento_da_mensagem('não é comigo, é com o financeiro') = 'nao_e_comigo', 'o setor, sem nome, é "não é comigo"';
+  ASSERT ml.momento_da_mensagem('não é comigo, isso é com o dono') = 'nao_e_comigo', 'o dono, sem nome';
   -- A pessoa que pede o número não é o robô.
   ASSERT ml.momento_da_mensagem('Me envie o número de vocês que eu passo pro dono') IS NULL, 'envie o número';
   ASSERT ml.momento_da_mensagem('Envie o número da opção desejada') = 'robo', 'envie com a opção';
@@ -158,6 +170,58 @@ BEGIN
   ASSERT (SELECT estado = 'esperando' FROM ml.escaladas WHERE id = esc), 'descartada: a escalada volta a esperar';
   -- A frase que saiu não mexe na escalada.
   UPDATE ml.escaladas SET estado = 'fechada' WHERE id = esc;
+
+  -- 12. A ordem do 21: o "Registrar a retida" põe a frase na fila e o "Gravar a resposta" chama a
+  -- ml.tirar_respostas_na_fila logo depois. A frase continua na fila e a escalada respondida.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
+  VALUES (m, 'empresa', 'Laboratório Inventado', '5511934562' || '443', repeat('c', 64), 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO k3;
+  UPDATE ml.contatos SET marca = 'rxsync' WHERE id = k3;
+  EXECUTE entra INTO msg USING k3, repeat('c', 64), 'Não sou eu que vejo isso';
+  r := ml.registrar_retida(k3, msg, 'revisora_reteve', '', 'Entendi! Somos a RXSync. Com quem falo?', 'uma_pergunta', 'Entendi, tudo bem? Com quem falo?');
+  d := (r->>'detalhe')::jsonb; esc := (d->>'escalada')::bigint;
+  ASSERT d->>'momento' = 'nao_e_comigo', 'a frase ao terceiro: ' || r::text;
+  PERFORM ml.tirar_respostas_na_fila(k3);
+  SELECT mensagem_id INTO fila FROM ml.frases_do_roteiro_saidas WHERE contato_id = k3;
+  ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = fila), 'a tirar_respostas_na_fila tirou a frase do roteiro: '
+         || (SELECT row_to_json(x)::text FROM (SELECT estado, motivo FROM ml.mensagens WHERE id = fila) x);
+  ASSERT (SELECT estado = 'usada' AND frase_roteiro_em IS NOT NULL FROM ml.escaladas WHERE id = esc), 'a escalada continua respondida pela frase';
+  -- Uma resposta comum na fila continua saindo dela (a regra de sempre, DEC-346).
+  PERFORM ml.enfileirar_resposta(k3, 'Resposta velha inventada', 'texto');
+  PERFORM ml.tirar_respostas_na_fila(k3);
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'substituida' FROM ml.mensagens WHERE contato_id = k3 AND texto = 'Resposta velha inventada'), 'a resposta comum sai';
+  ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = fila), 'a frase fica';
+  -- A pessoa escreveu de novo antes de a frase sair: a conversa andou, a frase sai da fila e a escalada volta a esperar.
+  EXECUTE entra USING k3, repeat('c', 64), 'alô?';
+  PERFORM ml.tirar_respostas_na_fila(k3);
+  ASSERT (SELECT estado = 'descartada' AND motivo = 'substituida' FROM ml.mensagens WHERE id = fila), 'a frase velha sai depois da mensagem nova';
+  ASSERT (SELECT estado = 'esperando' FROM ml.escaladas WHERE id = esc), 'a escalada volta a esperar o Jean';
+  UPDATE ml.escaladas SET estado = 'fechada' WHERE id = esc;
+
+  -- 13. O robô (DEC-194, DEC-373): a frase do robô vai ao primeiro menu; ao segundo robô seguido, não (a
+  -- ml.marcar_so_robo do "Gravar a resposta" a descartaria na mesma execução, e o aviso já teria dito que saiu).
+  r := ml.trocar_briefing(m, '{"roteiro": {"frases_por_momento": {"robo": "Gostaria de falar com uma pessoa da equipe, por favor."}}}');
+  ASSERT (r->>'ok')::boolean, 'o roteiro com a frase do robô: ' || r::text;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
+  VALUES (m, 'empresa', 'Ótica Inventada', '5511934562' || '444', repeat('d', 64), 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO k4;
+  UPDATE ml.contatos SET marca = 'rxsync' WHERE id = k4;
+  EXECUTE entra INTO msg0 USING k4, repeat('d', 64), 'Digite 1 para agendar, 2 para falar com a recepção';
+  UPDATE ml.contatos SET so_robo_em = now(), robo_seguidas = 1, robo_ultima_entrada = msg0 WHERE id = k4;
+  EXECUTE entra INTO msg USING k4, repeat('d', 64), 'Digite 1 para agendar, 2 para falar com a recepção';
+  ASSERT ml.frase_do_roteiro_na_retida(k4, msg, 0) IS NULL, 'o segundo robô seguido não recebe a frase';
+  -- O primeiro menu (a marca do robô ainda nesta mensagem, como o 21 a grava depois): a frase do robô sai.
+  UPDATE ml.contatos SET so_robo_em = NULL, robo_seguidas = 0, robo_ultima_entrada = NULL WHERE id = k4;
+  r := ml.registrar_retida(k4, msg, 'revisora_reteve', '', 'Oi! Somos a RXSync. Posso explicar?', 'uma_pergunta', 'Oi, tudo bem? Posso explicar?');
+  d := (r->>'detalhe')::jsonb; esc := (d->>'escalada')::bigint;
+  ASSERT d->>'momento' = 'robo' AND d->>'frase_roteiro' LIKE 'Gostaria de falar%', 'a frase ao primeiro menu: ' || r::text;
+  -- Se o 22 a segurar, a escalada volta a esperar, mas a espera curta das 2 horas não vai ao robô (DEC-481, trava 129):
+  -- só o Jean responde.
+  UPDATE ml.contatos SET so_robo_em = now(), robo_seguidas = 1, robo_ultima_entrada = msg WHERE id = k4;
+  UPDATE ml.mensagens SET estado = 'retida', motivo = 'teste' WHERE contato_id = k4 AND direcao = 'saida' AND estado = 'na_fila';
+  ASSERT (SELECT estado = 'esperando' FROM ml.escaladas WHERE id = esc), 'o robô: a escalada volta a esperar';
+  UPDATE ml.escaladas SET retida_em = now() - interval '3 hours' WHERE id = esc;
+  PERFORM ml.esperas_das_retidas();
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k4 AND direcao = 'saida' AND estado = 'na_fila'), 'a espera curta não vai ao robô';
+  ASSERT (SELECT espera_em IS NOT NULL AND estado = 'esperando' FROM ml.escaladas WHERE id = esc), 'a escalada segue esperando o Jean';
 END
 $t$;
 ROLLBACK;

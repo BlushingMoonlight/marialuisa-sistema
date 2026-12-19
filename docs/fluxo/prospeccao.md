@@ -405,7 +405,9 @@ flowchart TD
   escreveu (trava 37).
 - **Os momentos e as frases (DEC-491):** `cumprimento` (só "oi", "boa tarde", "pois não", "como posso lhe
   ajudar", "em que posso ajudar"), `nao_e_comigo` ("não sou eu que vejo isso", "isso é com o dono", sem o número de quem
-  decide, contado sem os separadores, e sem a recusa junto, como "não temos interesse") e `robo` (o menu, como "digite 1", ou o formulário, como "nome completo" e "data de nascimento"). Os textos já
+  decide, contado sem os separadores, sem o nome de alguém nem um e-mail, como "é com a Ana do financeiro" ou "manda
+  e-mail para ...", e sem a recusa junto, como "não temos interesse", "sai da minha lista", "me esquece", "sai fora" ou o
+  "para" no fim) e `robo` (o menu, como "digite 1", ou o formulário, como "nome completo" e "data de nascimento"). Os textos já
   testados estão no manual de prospecção: a pergunta da abertura do próprio roteiro, "Com quem eu falo sobre isso, e qual
   o melhor horário?" e a frase do robô da marca (DEC-194, DEC-230). O Jean os aprova na versão do roteiro.
 - **Só quando cabe, e quem decide é o código:** o momento é reconhecido por palavras fixas, de uma lista fechada (a
@@ -415,6 +417,14 @@ flowchart TD
 - **O resto continua:** a conferência de saída do 22, a janela, o horário do contato, o opt-out, a conversa segurada, o
   "parar tudo" e a trava da apresentação repetida valem como sempre; o 22 segurou ou descartou, nada sai, e a escalada
   volta a esperar o Jean como a seção 6.1 (a espera das 2 horas vale; a mesma frase não é tentada de novo).
+- **O robô (DEC-194, DEC-373, DEC-481):** a frase do robô vai só ao primeiro menu ou formulário. À resposta automática
+  de ausência ou de saudação e ao segundo robô seguido, nada sai (o 21 descartaria a frase na mesma execução, depois do
+  aviso): fica a seção 6.1. Se o 22 segurar a frase do robô, a escalada volta a esperar o Jean, mas a espera curta das 2
+  horas não sai, porque ela nunca vai ao contato marcado como robô (trava 129): só o Jean responde. É o desenho
+  aprovado: a espera curta é uma frase para pessoa, e o robô só recebe a frase do robô.
+- **A fila do 21:** a resposta nova do 21 tira da fila o que dela ainda não saiu (DEC-346), menos a frase do roteiro
+  desta retida, que fica até sair; se a pessoa escrever de novo antes, a conversa andou, a frase sai da fila e a
+  escalada volta a esperar o Jean.
 - **O Jean sempre sabe:** o aviso diz o que a pessoa escreveu (marcado como texto de terceiro), as duas respostas retidas,
   as regras e a frase do roteiro posta na fila, e que, se o 22 a segurar, a escalada volta a esperar.
 - **Mensagens do Jean:** nenhuma para a frase sair; o aviso só informa. Se ele quiser dizer mais, o recado avulso (DEC-125).
